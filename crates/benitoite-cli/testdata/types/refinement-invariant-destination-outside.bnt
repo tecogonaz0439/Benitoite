@@ -1,0 +1,10 @@
+import Benitoite.Reference
+type Month = Integer{v | 1 <= v and v <= 12}
+// T = Month を選んでも、入力 13 の義務は残る。
+function sample() -> Unit uses State
+  bind r: Reference[Month] <- Reference.new(13)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

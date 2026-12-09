@@ -23667,6 +23667,65 @@
   },
   {
     "group": "golden",
+    "name": "testdata/types/refinement-invariant-destination-accepted.bnt",
+    "version": 21,
+    "excluded": [],
+    "scopes": {
+      "inScope": 2
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-invariant-destination-function-parameter.bnt",
+    "version": 21,
+    "excluded": [
+      "Some(E0474)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-invariant-destination-later.bnt",
+    "version": 21,
+    "excluded": [],
+    "scopes": {
+      "inScope": 2
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-invariant-destination-outside.bnt",
+    "version": 21,
+    "excluded": [
+      "Some(E0474)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-invariant-destination-setter-run.bnt",
+    "version": 21,
+    "excluded": [],
+    "scopes": {
+      "inScope": 2
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
     "name": "testdata/types/refinement-nested-measure-accepted.bnt",
     "version": 21,
     "excluded": [],
@@ -24912,6 +24971,69 @@
     "version": 21,
     "excluded": [
       "Some(E0476)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/scope-at-expected-index-accepted.bnt",
+    "version": 21,
+    "excluded": [],
+    "scopes": {
+      "inScope": 2
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/scope-at-expected-index-rejected.bnt",
+    "version": 21,
+    "excluded": [
+      "Some(E0519)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/scope-at-projection-before-literal.bnt",
+    "version": 21,
+    "excluded": [
+      "Some(E0519)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/scope-at-projection-before-run.bnt",
+    "version": 21,
+    "excluded": [
+      "Some(E0519)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/scope-at-projection-before-widening.bnt",
+    "version": 21,
+    "excluded": [
+      "Some(E0519)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/scope-at-two-projections-rejected.bnt",
+    "version": 21,
+    "excluded": [
+      "Some(E0519)"
     ],
     "scopes": {},
     "coverage": null

@@ -1,6 +1,6 @@
 # 型システム
 
-> この文書は、[英語版](../../../design/01-spec/01-06-type-system.md)（`docs/design/01-spec/01-06-type-system.md`）の日本語の訳である。訳の元: 英語版 `docs/design/01-spec/01-06-type-system.md`（blob `487ebd5f9d8f2751946fd475a809a79f42e39c87`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/01-spec/01-06-type-system.md)（`docs/design/01-spec/01-06-type-system.md`）の日本語の訳である。訳の元: 英語版 `docs/design/01-spec/01-06-type-system.md`（blob `f1633556194f39ae6b27bebdd71844b1736818f4`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -78,7 +78,7 @@
 
 【決定】`Scope.PathBases` は、実行ごとに固定したパスの起点（path base）と秘密の範囲の一覧を保持する不透明標準型である。範囲引数（scope argument）と型引数を持たず、構築・更新・表現のパターン・自動アクセサ・等値・鍵・Show・Codec を提供しない。`Process.pathBases()` だけが発行し、型に `Process.Environment` を持つ。この関数はエフェクト（effect）の操作ではなく、`handle` の節に書けない。
 
-【決定】`Scope.checkPathInAt(bases: PathBases, pattern: String, path: String)` は、成功型にパスの範囲 R を持つ `Result[Scope.PathIn[R], Scope.ScopeError]` を返す純粋（pure）な検査である。R は既知の直接のパターンがあればその範囲とし、未知なら期待する結果型から選ぶ。どちらもなければ Top とする。既知の添字を期待型で上書きしない。静的に確定した起点付き・secrets の範囲も保つ。動的なパターンと対象は渡した bases で解決し、動的な条件と静的な R の両方への所属を検査する。期待型だけから成功を仮定しない。旧 `checkPath`・`checkPathIn` は絶対形だけを扱い、`checkPathIn` の確定した添字が起点付き・secrets なら E0520 とする。
+【決定】`Scope.checkPathInAt(bases: PathBases, pattern: String, path: String)` は、成功型にパスの範囲 R を持つ `Result[Scope.PathIn[R], Scope.ScopeError]` を返す純粋（pure）な検査である。R は、書いた型（束縛の注釈・戻り値の型・引数の型・関数型の中の注釈。呼び出しより後の行の注釈も含む）が確定させるときはその期待型の添字とし、書いた Top も採る。書いた型が確定させないときは、既知の直接のパターンがあればその範囲とし、未知のパターンなら Top とする。射影・拡大の出どころが未知であることだけを理由に要求された Top は、既知のパターンの添字を上書きせず、その射影・拡大を `unknownSource` で拒否する。静的に確定した起点付き・secrets の範囲も保つ。動的なパターンと対象は渡した bases で解決し、動的な条件と静的な R の両方への所属を検査する。期待型だけから成功を仮定しない。旧 `checkPath`・`checkPathIn` は絶対形だけを扱い、`checkPathIn` の確定した添字が起点付き・secrets なら E0520 とする。
 
 【決定】At の Result を一度保存し、同じ `Result.Ok` から得た成功値を直接射影・明示拡大する位置では、文の位置に加えて式の内側でもその由来を読む。関数の引数・構成子（constructor）の引数・照合の腕・補間・レコード（record）の欄・二項演算の被演算子・else-if・try・パイプ（pipe）も対象である。ラムダ（lambda）の入口では外側の由来を忘れ、ラムダ（lambda）自身の本体の At から得た由来だけを使う。未知の値や別名に非 Top の所属を与えず、異なる起点（path base）への拡大も認めない。旧検査の式内の位置にはこの規則を適用しない。
 

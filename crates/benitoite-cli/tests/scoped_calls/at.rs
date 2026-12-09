@@ -263,6 +263,27 @@ end function"#;
 }
 
 #[test]
+fn at_expected_index_checks_static_and_dynamic_ranges() {
+    // AtCallAdmissible.mk / checkAt: 期待型の添字を選び、実行時は動的なパターンと
+    // 静的な添字の両方を検査する。型検査と組込み単体では VM への受け渡しを観測できない。
+    for (annotation, pattern, path, expected) in [
+        // checkAt.ok: 両方の内側。保存した絶対パスを返す。
+        ("{root}/**", "{root}/data/**", "/project/data/a", "/project/data/a"),
+        // checkAt.dynamicCondition: 期待型の上限には入るが、パターンの外。
+        ("{root}/**", "{root}/data/**", "/project/other", "dynamic-condition"),
+        // checkAt.staticIndex: パターンの内側だが、期待型の上限の外。
+        ("{root}/data/a/**", "{root}/data/**", "/project/data/b", "static-index"),
+    ] {
+        at_support::checked(
+            "",
+            &format!(r#"bind checked: Result[Scope.PathIn["{annotation}"], Scope.ScopeError] <- Scope.checkPathInAt(bases: bases, pattern: "{pattern}", path: "{path}")"#),
+            at_support::env(None, None),
+            expected,
+        );
+    }
+}
+
+#[test]
 fn at_static_index_failure() {
     // AtCallAdmissible.text / checkAt: 動的条件を満たしても注釈の上限を検査する。
     for (pattern, path, expected) in [

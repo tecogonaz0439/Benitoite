@@ -1,0 +1,15 @@
+// spec: 01-06 Scoped opaque standard types
+import Benitoite.Unofficial.Scope
+// 期待型の広い添字で検査した値を、狭い添字へ拡大できない。
+function sample(bases: Scope.PathBases, path: String) -> String
+  bind checked: Result[Scope.PathIn["{root}/**"], Scope.ScopeError] <- Scope.checkPathInAt(bases: bases, pattern: "{root}/data/**", path: path)
+  return match checked with
+  case Result.Ok(value) ->
+    bind narrow: Scope.PathIn["{root}/data/**"] <- Scope.widenPathIn(path: value)
+    Scope.pathInValue(path: narrow)
+  case Result.Error(_) -> "missing"
+  end match
+end function
+function main() -> Unit
+  ()
+end function

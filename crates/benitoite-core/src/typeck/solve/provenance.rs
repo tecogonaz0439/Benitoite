@@ -59,6 +59,11 @@ struct OriginComponent {
     declaration: Option<Reason>,
 }
 impl Provenance {
+    /// 由来の連結成分の根。値の流れの同一性を外の段から照合するために読む。
+    pub(super) fn component_root(&self, v: u32) -> u32 {
+        self.root(v)
+    }
+
     fn root(&self, mut v: u32) -> u32 {
         while let Some(node) = self.components.get(&v) {
             if node.parent == v {

@@ -62,8 +62,10 @@ pub(super) struct ScopedCalls {
     pending_at: Vec<PendingAt>,
     accepted_at: std::collections::BTreeSet<NodeId>,
     /// 必須の判定が未知か予算の超過で Top を要求し、元の型に Top の制約を加えた射影・拡大。
-    /// 制約の理由の位置（元の引数）、呼び出し、範囲付きの型の種類の組。
-    top_required: Vec<(Span, NodeId, BuiltinTypeId)>,
+    /// 制約の理由の位置（元の引数）、呼び出し、範囲付きの型の種類、Top を要求した
+    /// 引数の型変数の組。At の成功型が同じ型変数へ解けたとき、その射影・拡大の拒否を
+    /// At の型の不一致から E0519 へ移すために読む。
+    top_required: Vec<(Span, NodeId, BuiltinTypeId, u32)>,
     /// Top の制約が Top でない元の型とぶつかった呼び出しと、その元の型の添字、保留した E0401。
     /// 受理で E0519 にし、できなければ保留した E0401 を出す。
     deferred_rejections: Vec<(NodeId, RangeIndex, crate::diag::Diagnostic)>,
@@ -682,17 +684,26 @@ impl Body<'_, '_> {
         if r.kind != (ReasonKind::CallArg { index: 1 }) {
             return None;
         }
-        let &(_, call, kind) = self
+        let &(_, call, kind, _) = self
             .scoped_calls
             .top_required
             .iter()
-            .find(|(span, _, _)| *span == r.span)?;
-        let expected = candidate_index(solver, expected, kind)?;
-        let found = candidate_index(solver, found, kind)?;
-        match (expected == RangeIndex::TOP, found == RangeIndex::TOP) {
-            (true, false) => Some((call, found)),
-            (false, true) => Some((call, expected)),
-            (true, true) | (false, false) => None,
+            .find(|(span, _, _, _)| *span == r.span)?;
+        let expected = candidate_index(solver, expected, kind);
+        let found = candidate_index(solver, found, kind);
+        match (expected, found) {
+            (Some(expected), Some(found)) => {
+                match (expected == RangeIndex::TOP, found == RangeIndex::TOP) {
+                    (true, false) => Some((call, found)),
+                    (false, true) => Some((call, expected)),
+                    (true, true) | (false, false) => None,
+                }
+            }
+            // At の成功型がまだ変数のときも、選んだリテラルの添字を射影・拡大の
+            // 拒否として保留する。
+            (Some(expected), None) if expected != RangeIndex::TOP => Some((call, expected)),
+            (None, Some(found)) if found != RangeIndex::TOP => Some((call, found)),
+            (Some(_), None) | (None, Some(_)) | (None, None) => None,
         }
     }
 
@@ -907,14 +918,47 @@ fn resolve_at(
     let mut waiting = Vec::new();
     for pending in std::mem::take(&mut ctx.scoped_calls.pending_at) {
         let expected = candidate_index(solver, &pending.source, BuiltinTypeId::PATH_IN);
-        if pending.literal.is_none()
-            && expected.is_none()
-            && (!final_pass || !can_default(&pending.source))
+        // 射影・拡大が由来の未知で求めた Top は、書いた注釈の添字ではない。
+        // リテラルのパターンがあるときは、その Top でパターンの添字を置き換えず、
+        // 射影・拡大の拒否として E0519 を保留する。宣言した型（引数・戻り値・
+        // 束縛の注釈・関数型の中）から来た Top は、位置によらず期待型として採る。
+        let projection_top = if expected == Some(RangeIndex::TOP)
+            && pending.literal.is_some()
+            && solver.scope_annotation(&pending.source).is_none()
+        {
+            let source_provenance = if let ITy::Var(variable) = &pending.source {
+                Some(solver.provenance_root(variable.0))
+            } else {
+                None
+            };
+            ctx.scoped_calls
+                .top_required
+                .iter()
+                .find(|(span, call, kind, variable)| {
+                    *kind == BuiltinTypeId::PATH_IN
+                        && *call != pending.call
+                        && span.file == pending.span.file
+                        && source_provenance
+                            .is_some_and(|source| solver.provenance_root(*variable) == source)
+                })
+                .copied()
+        } else {
+            None
+        };
+        let expected = if projection_top.is_some() {
+            None
+        } else {
+            expected
+        };
+        // 注釈の添字は、リテラルのパターンより先に選ぶ（Lean AtCallAdmissible）。
+        // 期待型がまだ解けないうちは最後の巡まで待ち、注釈が後から届く形も同じ巡で読む。
+        if expected.is_none()
+            && (!final_pass || pending.literal.is_none() && !can_default(&pending.source))
         {
             waiting.push(pending);
             continue;
         }
-        let index = pending.literal.or(expected).unwrap_or(RangeIndex::TOP);
+        let index = expected.or(pending.literal).unwrap_or(RangeIndex::TOP);
         // 範囲の種類と番号を、閉じた添字も開いた添字も同じ署名で検査する
         // （Lean AtCallAdmissible / AtCallAdmissibleR）。効果からは逆算しない。
         let Some(signature) = ctx.decls.out.range_signatures.get(pending.binding) else {
@@ -925,10 +969,14 @@ fn resolve_at(
             ctx.diagnostic(at_scope_error(pending.span));
             continue;
         }
+        let rejection_reason = projection_top.map_or_else(
+            || reason(pending.span, ReasonKind::ScopeResult),
+            |(span, _, _, _)| reason(span, ReasonKind::CallArg { index: 1 }),
+        );
         constraints.push(Constraint::Equal {
             expected: opaque_index(BuiltinTypeId::PATH_IN, index.clone()),
             found: pending.source,
-            reason: reason(pending.span, ReasonKind::ScopeResult),
+            reason: rejection_reason,
         });
         ctx.remember_range_names(std::slice::from_ref(&index));
         if let Some(analysis) = &mut ctx.scoped_calls.analysis {
@@ -1086,15 +1134,18 @@ fn resolve_selected(
                         })
                     })
                 });
-        if requires_top && matches!(solver.zonk(&pending.source), ITy::Var(_)) {
-            ctx.scoped_calls
-                .top_required
-                .push((pending.source_span, pending.call, pending.kind));
+        if requires_top && let ITy::Var(variable) = solver.zonk(&pending.source) {
+            ctx.scoped_calls.top_required.push((
+                pending.source_span,
+                pending.call,
+                pending.kind,
+                variable.0,
+            ));
             // パイプの左辺は、引数の流れ込みの制約の位置が左辺の式になる。
             if let Some(span) = pipe_left_span(ctx, pending.call) {
                 ctx.scoped_calls
                     .top_required
-                    .push((span, pending.call, pending.kind));
+                    .push((span, pending.call, pending.kind, variable.0));
             }
             constraints.push(Constraint::Equal {
                 expected: opaque(pending.kind, RangeExpr::TOP),

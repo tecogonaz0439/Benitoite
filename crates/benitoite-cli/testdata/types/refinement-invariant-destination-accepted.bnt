@@ -1,0 +1,10 @@
+import Benitoite.Reference
+type Month = Integer{v | 1 <= v and v <= 12}
+// 不変の位置の行き先から T = Month を決め、3 を Month で検査する。
+function sample() -> Unit uses State
+  bind r: Reference[Month] <- Reference.new(3)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

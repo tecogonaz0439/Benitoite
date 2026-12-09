@@ -229,6 +229,86 @@ pub(in crate::typeck) fn constraint_has_layers(c: &Constraint) -> bool {
         | Constraint::Refine(_) => false,
     }
 }
+/// 層の述語が、その層の値の束縛より外の型の束縛（関数型の引数など）を読むか。
+/// 型の中の束縛子を読む層は、閉じた型引数として採れない
+/// （設計書 02-05「Destination-driven type arguments and element types」）。
+fn layers_reference_outer_bound(layers: &Layers) -> bool {
+    let Some(layer) = layers else {
+        return false;
+    };
+    let mut preds = vec![&*layer.pred];
+    let mut terms = Vec::new();
+    while let Some(pred) = preds.pop() {
+        match pred {
+            crate::types::refine::Pred::True | crate::types::refine::Pred::False => {}
+            crate::types::refine::Pred::Eq(left, right)
+            | crate::types::refine::Pred::Le(left, right)
+            | crate::types::refine::Pred::Lt(left, right) => {
+                terms.push(left);
+                terms.push(right);
+            }
+            crate::types::refine::Pred::Compare { left, right, .. } => {
+                terms.push(left);
+                terms.push(right);
+            }
+            crate::types::refine::Pred::FloatClass { value, .. }
+            | crate::types::refine::Pred::DecimalRepresented(value)
+            | crate::types::refine::Pred::CharactersIn { text: value, .. }
+            | crate::types::refine::Pred::Member { value, .. }
+            | crate::types::refine::Pred::ConstructorIs { value, .. } => terms.push(value),
+            crate::types::refine::Pred::And(left, right)
+            | crate::types::refine::Pred::Or(left, right) => {
+                preds.push(left);
+                preds.push(right);
+            }
+            crate::types::refine::Pred::Not(argument) => preds.push(argument),
+        }
+    }
+    while let Some(term) = terms.pop() {
+        match term {
+            crate::types::refine::Term::Var(crate::types::refine::TermVar::Bound(index)) => {
+                if *index > 0 {
+                    return true;
+                }
+            }
+            crate::types::refine::Term::Var(
+                crate::types::refine::TermVar::Local(_)
+                | crate::types::refine::TermVar::ArgSlot { .. },
+            )
+            | crate::types::refine::Term::Integer(_)
+            | crate::types::refine::Term::Character(_)
+            | crate::types::refine::Term::Float64(_)
+            | crate::types::refine::Term::Float32(_)
+            | crate::types::refine::Term::Decimal { .. }
+            | crate::types::refine::Term::Boolean(_)
+            | crate::types::refine::Term::Unit
+            | crate::types::refine::Term::String(_)
+            | crate::types::refine::Term::BytesValue(_)
+            | crate::types::refine::Term::TargetValue(_) => {}
+            crate::types::refine::Term::ListValue(items)
+            | crate::types::refine::Term::SetValue(items) => {
+                terms.extend(items.iter().flatten());
+            }
+            crate::types::refine::Term::MapValue { keys, values } => {
+                terms.extend(keys.iter().flatten());
+                terms.extend(values.iter().flatten());
+            }
+            crate::types::refine::Term::DataValue { fields, .. } => {
+                terms.extend(fields.iter().flatten());
+            }
+            crate::types::refine::Term::Field(_, inner)
+            | crate::types::refine::Term::Measure(_, inner)
+            | crate::types::refine::Term::Neg(inner)
+            | crate::types::refine::Term::Scale(_, inner) => terms.push(inner),
+            crate::types::refine::Term::Add(left, right) => {
+                terms.push(left);
+                terms.push(right);
+            }
+        }
+    }
+    false
+}
+
 fn core(ty: &ITy) -> ITy {
     let mut ty = ty;
     while let ITy::Refined(r) = ty {
@@ -1066,6 +1146,21 @@ impl LayerState {
             }
         }
     }
+    /// 型の形の各原子の極性を、`atoms` と同じ前順で求める。変数は芯の形を辿るので、
+    /// 変数の内側の位置の極性も行き先の候補と対応する。
+    fn atom_polarities(&self, ty: &ITy, ctx: &Body<'_, '_>) -> Vec<Polarity> {
+        let mut base = ty;
+        while let ITy::Refined(refined) = base {
+            base = &refined.base;
+        }
+        if let ITy::Var(variable) = base
+            && let Some(shape) = self.shapes.get(&Owner::Variable(variable.0))
+        {
+            return polarities(shape, ctx);
+        }
+        polarities(ty, ctx)
+    }
+
     /// 書き出す型引数・要素型だけに、検査の行き先から層を選ぶ。
     /// 合成した束縛と共有する位置、義務の無い辺を持つ位置は対象にしない
     /// （設計書 02-05「Destination-driven type arguments and element types」）。固定から逆向きに到達する位置だけを選び、
@@ -1113,25 +1208,35 @@ impl LayerState {
                 }
             }
         }
+
+        // 不変の行き先の規則は、パターンの保護より後に類を候補へ戻すことがある。
+        // 書き出す型引数・要素型の集合は、保護を外す前のもので判定する。
+        let seeds = eligible.clone();
         eligible.retain(|id| {
             !protected.contains(id)
                 && self.classes.get(*id).is_some_and(|class| {
                     class.fixed.is_empty() && class.sources.iter().all(|source| source.checked)
                 })
         });
-        if eligible.is_empty() {
+        if seeds.is_empty() {
             self.pairs = pairs;
             return;
         }
         let mut candidates = BTreeMap::<usize, Vec<Atom>>::new();
+
+        // 不変の位置の行き先は、値の辺がすべて正の位置の義務付きの流れであることを
+        // 確かめてから、型引数の層として採る（設計書 02-05「Destination-driven type arguments and element types」）。
+        let mut invariant_candidates = BTreeMap::<usize, Vec<Atom>>::new();
+        let mut non_positive_incoming = HashSet::new();
+
         for pair in &pairs {
             if pair.kind != PairKind::Flow {
                 continue;
             }
             let from = self.atoms(&pair.a);
             let to = self.atoms(&pair.b);
-            let from_polarities = polarities(&solver.zonk(&pair.a), ctx);
-            let to_polarities = polarities(&solver.zonk(&pair.b), ctx);
+            let from_polarities = self.atom_polarities(&solver.zonk(&pair.a), ctx);
+            let to_polarities = self.atom_polarities(&solver.zonk(&pair.b), ctx);
             if from.len() != to.len()
                 || from.len() != from_polarities.len()
                 || to.len() != to_polarities.len()
@@ -1146,15 +1251,43 @@ impl LayerState {
                 // 行き先の負の位置は型引数の下限、不変の位置は等号であり、
                 // 入力を強める候補にはできない。不変の入力も元の型を固定する
                 // （Ty.LeQ.dependentFn・TypeArgsLe）。
-                if (from_polarity != Polarity::Positive || to_polarity != Polarity::Positive)
-                    && let Atom::Cell(id) = &from
-                {
-                    protected.insert(self.root(*id));
+                if let Atom::Cell(id) = &from {
+                    // 不変の位置の行き先は層が一つに揃うときだけ採る。値の辺が
+                    // すべて正の位置の義務付きの流れであることは、下の
+                    // non_positive_incoming で確かめる（F3）。
+                    if pair.checked
+                        && from_polarity == Polarity::Both
+                        && to_polarity == Polarity::Both
+                    {
+                        invariant_candidates
+                            .entry(self.root(*id))
+                            .or_default()
+                            .push(to.clone());
+                    } else if from_polarity != Polarity::Positive
+                        || to_polarity != Polarity::Positive
+                    {
+                        protected.insert(self.root(*id));
+                    }
                 }
-                if (from_polarity == Polarity::Both || to_polarity == Polarity::Both)
-                    && let Atom::Cell(id) = &to
-                {
-                    protected.insert(self.root(*id));
+                // 不変の位置の値の辺でも、値の型がまだ変数で、行き先から
+                // 型引数を決められるなら、F3 の「固定した出どころ」ではない。
+                let source_is_fixed = match &from {
+                    Atom::Fixed(_) => true,
+                    Atom::Cell(other) => self
+                        .classes
+                        .get(self.root(*other))
+                        .is_some_and(|class| !class.fixed.is_empty()),
+                };
+                if let Atom::Cell(id) = &to {
+                    if from_polarity == Polarity::Both || to_polarity == Polarity::Both {
+                        protected.insert(self.root(*id));
+                    }
+                    if !pair.checked
+                        || to_polarity == Polarity::Negative
+                        || to_polarity == Polarity::Both && source_is_fixed
+                    {
+                        non_positive_incoming.insert(self.root(*id));
+                    }
                 }
                 if !pair.checked
                     || from_polarity != Polarity::Positive
@@ -1178,6 +1311,11 @@ impl LayerState {
                             }
                             fixed => fixed,
                         };
+                        if matches!(&to, Atom::Fixed(layers) if layers_reference_outer_bound(layers))
+                        {
+                            protected.insert(id);
+                            continue;
+                        }
                         candidates.entry(id).or_default().push(to);
                     }
                 }
@@ -1229,9 +1367,77 @@ impl LayerState {
                         }
                         fixed => fixed,
                     };
+                    if matches!(&to, Atom::Fixed(layers) if layers_reference_outer_bound(layers)) {
+                        protected.insert(id);
+                        continue;
+                    }
                     candidates.entry(id).or_default().push(to);
                 }
             }
+        }
+
+        // 不変の位置の行き先は、値の辺がすべて正の位置の義務付きの流れで、
+        // 行き先の層が一つに揃うときにだけ採る。層がまだ変数の行き先も、
+        // 固定の層までの距離を測る既存の順序に渡す（設計書 02-05
+        // 「Destination-driven type arguments and element types」）。
+        let mut invariant_selected = BTreeMap::new();
+        for (id, destinations) in invariant_candidates {
+            if !seeds.contains(&id) {
+                continue;
+            }
+            let Some(class) = self.classes.get(id) else {
+                continue;
+            };
+            if !class.fixed.is_empty() || class.sources.iter().any(|source| !source.checked) {
+                continue;
+            }
+            if non_positive_incoming.contains(&id) {
+                protected.insert(id);
+                continue;
+            }
+            // 既に固定した層へ向かう行き先は、固定の層として読む。まだ決まって
+            // いない行き先は、距離を測る既存の順序にセルのまま渡す。
+            let mut normalized = Vec::with_capacity(destinations.len());
+            let mut valid = true;
+            for atom in destinations {
+                let atom = match atom {
+                    Atom::Cell(other) => {
+                        let other = self.root(other);
+                        match self
+                            .classes
+                            .get(other)
+                            .and_then(|class| class.fixed.first().cloned())
+                            .flatten()
+                        {
+                            Some(layer) => Atom::Fixed(Some(layer)),
+                            None => Atom::Cell(other),
+                        }
+                    }
+                    fixed => fixed,
+                };
+                // 層の無い行き先と、自分自身へ戻る行き先は対象から外す。
+                match &atom {
+                    Atom::Fixed(None) => valid = false,
+                    Atom::Cell(other) => valid &= self.root(*other) != id,
+                    Atom::Fixed(Some(layer)) => {
+                        valid &= !layers_reference_outer_bound(&Some(layer.clone()));
+                    }
+                }
+                normalized.push(atom);
+            }
+            if !valid {
+                protected.insert(id);
+                continue;
+            }
+            protected.remove(&id);
+            invariant_selected.insert(id, normalized);
+        }
+
+        // 不変の行き先がある類は、その層を型引数にし、正・負の位置の行き先は
+        // 第三相の元の義務で検査する。正の位置の候補とは混ぜない。
+        candidates.retain(|id, _| !invariant_selected.contains_key(id));
+        for (id, destinations) in invariant_selected {
+            candidates.insert(id, destinations);
         }
         candidates.retain(|id, _| !protected.contains(id));
         self.pairs = pairs;
@@ -1456,7 +1662,7 @@ impl LayerState {
                             annotated.insert(root);
                         }
                     }
-                    if self.atom_has_fixed_layer(&to)
+                    if self.atom_has_destination(&to)
                         && let Atom::Cell(from) = from
                     {
                         annotated.insert(self.root(from));
@@ -1490,6 +1696,22 @@ impl LayerState {
                     class.default_base = true;
                 }
             }
+        }
+    }
+
+    /// 原子が行き先の規則で層を選ぶ類のセルか。固定の層を持つセルと、
+    /// 行き先から決める候補を持つセルは、注釈の層が流れる先として扱う
+    /// （設計書 02-05「Destination-driven type arguments and element types」）。
+    fn atom_has_destination(&self, atom: &Atom) -> bool {
+        match atom {
+            Atom::Fixed(layer) => layer.is_some(),
+            Atom::Cell(id) => self.classes.get(self.root(*id)).is_some_and(|class| {
+                class.fixed.iter().any(Option::is_some)
+                    || class
+                        .destinations
+                        .iter()
+                        .any(|atom| !matches!(atom, Atom::Fixed(None)))
+            }),
         }
     }
 

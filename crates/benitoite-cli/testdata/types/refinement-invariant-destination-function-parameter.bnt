@@ -1,0 +1,14 @@
+import Benitoite.Unofficial.IO.Console
+// 行き先の関数型の引数 n を読む層は、閉じた型引数に採らない（正の位置の経路）。
+function mkF[T](x: T) -> function(n: Integer) -> T
+  return lambda(n: Integer) -> T
+    return x
+  end lambda
+end function
+function needSmall(k: Integer{v | v < 5}) -> Unit uses Console.Write
+  Console.writeLine("small=${k}")
+end function
+function main() -> Unit uses Console.Write
+  bind f: function(n: Integer) -> Integer{v | v < n} <- mkF(x: 100)
+  needSmall(k: f(n: 5))
+end function

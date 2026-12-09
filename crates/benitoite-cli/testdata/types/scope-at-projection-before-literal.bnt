@@ -1,0 +1,16 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.Process
+// 射影を持つラムダを At より前に書く。射影は由来が未知なので、At のリテラルの添字を Top で上書きしない。
+function sample(bases: Scope.PathBases, path: String) -> String
+  bind proj <- lambda(r) -> String
+    return match r with
+    case Result.Ok(v) -> Scope.pathInValue(path: v)
+    case Result.Error(_) -> "missing"
+    end match
+  end lambda
+  bind c <- Scope.checkPathInAt(bases: bases, pattern: "{root}/data/**", path: path)
+  return proj(c)
+end function
+function main() -> Unit
+  ()
+end function

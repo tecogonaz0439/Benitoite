@@ -956,14 +956,63 @@ fn at_dynamic_pattern_uses_expected_index() {
             false,
             Some(RangeIndex::var(0)),
         ),
-        // Lean: AtCallAdmissible.mk、既知の pattern の添字を期待型で置き換えない。
+        // Lean: AtCallAdmissible.mk、期待型の添字を選ぶ。既知の pattern の添字を
+        // 期待型で置き換えない、という古い規則は使わない。
         (
             "conflicting literal",
             "",
             "[\"{cwd}/data/**\"]",
             "\"data/**\"",
             false,
-            None,
+            Some(RangeIndex::fixed_expr(RangeExpr::Based(
+                PathBase::Cwd,
+                PathPattern::parse("/data/**").unwrap(),
+            ))),
+        ),
+        // Lean: AtCallAdmissible.mk、期待型の添字をリテラルの pattern より先に選ぶ。
+        (
+            "expected wider than literal",
+            "",
+            "[\"{root}/**\"]",
+            "\"{root}/data/**\"",
+            true,
+            Some(RangeIndex::fixed_expr(RangeExpr::Based(
+                PathBase::Root,
+                PathPattern::parse("/**").unwrap(),
+            ))),
+        ),
+        // Lean: AtCallAdmissible.mk、戻り値の狭い添字を選ぶ。実行時は両方を検査する。
+        (
+            "expected narrower than literal",
+            "",
+            "[\"{root}/data/a/**\"]",
+            "\"{root}/data/**\"",
+            false,
+            Some(RangeIndex::fixed_expr(RangeExpr::Based(
+                PathBase::Root,
+                PathPattern::parse("/data/a/**").unwrap(),
+            ))),
+        ),
+        // Lean: AtCallAdmissible.mk、起点の違う期待型の添字を選ぶ。
+        (
+            "expected different base",
+            "",
+            "[\"{cwd}/**\"]",
+            "\"{root}/data/**\"",
+            false,
+            Some(RangeIndex::fixed_expr(RangeExpr::Based(
+                PathBase::Cwd,
+                PathPattern::parse("/**").unwrap(),
+            ))),
+        ),
+        // Lean: AtCallAdmissibleR.instR、範囲パラメータを期待型の添字にする。
+        (
+            "range parameter from expected literal",
+            "[range R: path]",
+            "[R]",
+            "\"{root}/data/**\"",
+            false,
+            Some(RangeIndex::var(0)),
         ),
     ];
     for (name, parameters, index, pattern, binding, expected) in rows {
@@ -1028,6 +1077,141 @@ end function"#,
         "{diagnostics:#?}"
     );
     assert_eq!(indices, [RangeIndex::TOP]);
+}
+
+#[test]
+fn at_argument_position_selects_expected_index() {
+    use crate::types::scope::expr::{PathBase, RangeExpr};
+    // Lean: AtCallAdmissible.mk、引数の位置の狭い期待型の添字を選ぶ。
+    let (indices, diagnostics) = at_call_indices(
+        r#"function keep(checked: Result[Scope.PathIn["{root}/**"], Scope.ScopeError]) -> Unit
+ ()
+end function
+function sample(bases: Scope.PathBases, path: String) -> Unit
+ keep(checked: Scope.checkPathInAt(bases: bases, pattern: "{root}/data/**", path: path))
+end function"#,
+        "checkPathInAt",
+    );
+    assert!(
+        !diagnostics.iter().any(Diagnostic::is_error),
+        "{diagnostics:#?}"
+    );
+    assert_eq!(
+        indices,
+        [RangeIndex::fixed_expr(RangeExpr::Based(
+            PathBase::Root,
+            PathPattern::parse("/**").unwrap(),
+        ))]
+    );
+}
+
+#[test]
+fn at_declared_top_is_selected_in_argument_and_return_positions() {
+    // Lean: AtCallAdmissible.mk、宣言した引数・戻り値の Top を期待型の添字に選ぶ。
+    let parameter = r#"function keep(checked: Result[Scope.PathIn, Scope.ScopeError]) -> Unit
+ ()
+end function
+function sample(bases: Scope.PathBases, path: String) -> Unit
+ keep(checked: Scope.checkPathInAt(bases: bases, pattern: "{root}/data/**", path: path))
+end function"#;
+    let result = r#"function sample(bases: Scope.PathBases, path: String) -> Result[Scope.PathIn, Scope.ScopeError]
+ return Scope.checkPathInAt(bases: bases, pattern: "{root}/data/**", path: path)
+end function"#;
+    for (name, source) in [("argument", parameter), ("return", result)] {
+        let (indices, diagnostics) = at_call_indices(source, "checkPathInAt");
+        assert!(
+            !diagnostics.iter().any(Diagnostic::is_error),
+            "{name}: {diagnostics:#?}"
+        );
+        assert_eq!(indices, [RangeIndex::TOP], "{name}");
+    }
+}
+
+#[test]
+fn at_unannotated_literal_keeps_index_through_widening() {
+    use crate::types::scope::expr::{PathBase, RangeExpr};
+    // Lean: AtCallAdmissible.mk、注釈の無いリテラルの添字を保ち、拡大を同じ由来で通す。
+    let (indices, diagnostics) = at_call_indices(
+        r#"function sample(bases: Scope.PathBases, path: String) -> String
+ bind checked <- Scope.checkPathInAt(bases: bases, pattern: "{root}/data/**", path: path)
+ return match checked with
+ case Result.Ok(value) ->
+  bind wide: Scope.PathIn["{root}/**"] <- Scope.widenPathIn(path: value)
+  Scope.pathInValue(path: wide)
+ case Result.Error(_) -> "missing"
+ end match
+end function"#,
+        "checkPathInAt",
+    );
+    assert!(
+        !diagnostics.iter().any(Diagnostic::is_error),
+        "{diagnostics:#?}"
+    );
+    assert_eq!(
+        indices,
+        [RangeIndex::fixed_expr(RangeExpr::Based(
+            PathBase::Root,
+            PathPattern::parse("/data/**").unwrap(),
+        ))]
+    );
+}
+
+#[test]
+fn at_later_annotation_selects_expected_index() {
+    use crate::types::scope::expr::{PathBase, RangeExpr};
+    // Lean: AtCallAdmissible.mk、束縛の後の注釈から期待型の添字を選ぶ。
+    let (indices, diagnostics) = at_call_indices(
+        r#"function sample(bases: Scope.PathBases, path: String) -> Unit
+ bind checked <- Scope.checkPathInAt(bases: bases, pattern: "{root}/data/**", path: path)
+ bind later: Result[Scope.PathIn["{root}/**"], Scope.ScopeError] <- checked
+ ()
+end function"#,
+        "checkPathInAt",
+    );
+    assert!(
+        !diagnostics.iter().any(Diagnostic::is_error),
+        "{diagnostics:#?}"
+    );
+    assert_eq!(
+        indices,
+        [RangeIndex::fixed_expr(RangeExpr::Based(
+            PathBase::Root,
+            PathPattern::parse("/**").unwrap(),
+        ))]
+    );
+}
+
+#[test]
+fn at_partial_application_does_not_select_expected_index() {
+    use crate::diag::DiagCode;
+    // Lean: AtCallAdmissible.text、穴のある部分適用は狭い添字を推論しない。
+    let (_, diagnostics) = at_call_indices(
+        r#"function sample(bases: Scope.PathBases) -> Unit
+ bind k: function(path: String) -> Result[Scope.PathIn["{root}/**"], Scope.ScopeError] <- Scope.checkPathInAt(bases: bases, pattern: "{root}/data/**", path: _)
+ ()
+end function"#,
+        "checkPathInAt",
+    );
+    assert!(
+        diagnostics.iter().any(|d| d.code == Some(DiagCode::E0401)),
+        "{diagnostics:#?}"
+    );
+}
+
+#[test]
+fn at_invalid_literal_is_rejected_with_expected_annotation() {
+    use crate::diag::DiagCode;
+    // Lean: parsePatternText、形式不良のリテラルは期待型があっても E0459。
+    let (_, diagnostics) = at_call_indices(
+        r#"function sample(bases: Scope.PathBases, path: String) -> Result[Scope.PathIn["{root}/**"], Scope.ScopeError]
+ return Scope.checkPathInAt(bases: bases, pattern: "data/../x", path: path)
+end function"#,
+        "checkPathInAt",
+    );
+    assert!(
+        diagnostics.iter().any(|d| d.code == Some(DiagCode::E0459)),
+        "{diagnostics:#?}"
+    );
 }
 
 #[test]
@@ -1599,6 +1783,15 @@ fn at_projection_and_widening_preserve_provenance_and_base() {
             "\"{root}/data/a\"",
             "",
             "bind wide: Scope.PathIn[\"{cwd}/data/**\"] <- Scope.widenPathIn(path: value)\n bind projected <- Scope.pathInValue(path: wide)\n return projected",
+            Some("notCovered"),
+        ),
+        // Lean: RangeExpr.Covers、期待型の広い添字から狭い添字へは拡大できない。
+        (
+            "narrow projection from expected",
+            "",
+            "\"{root}/data/**\"",
+            ": Result[Scope.PathIn[\"{root}/**\"], Scope.ScopeError]",
+            "bind narrow: Scope.PathIn[\"{root}/data/**\"] <- Scope.widenPathIn(path: value)\n bind projected <- Scope.pathInValue(path: narrow)\n return projected",
             Some("notCovered"),
         ),
         // Lean: RangeExpr.Covers、絶対形と起点付きは相互に覆わない。

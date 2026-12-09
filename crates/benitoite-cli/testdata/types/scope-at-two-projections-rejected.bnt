@@ -1,0 +1,24 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.Process
+// 先の射影は動的なパターンの At の値で、リテラルの At とは関係が無い。E0519 は後の射影（14:26）に出す。
+function sample(bases: Scope.PathBases, path: String, other: String) -> String
+  bind d <- Scope.checkPathInAt(bases: bases, pattern: other, path: path)
+  bind projD <- lambda() -> String
+    return match d with
+    case Result.Ok(v) -> Scope.pathInValue(path: v)
+    case Result.Error(_) -> "missing"
+    end match
+  end lambda
+  bind proj <- lambda(r) -> String
+    return match r with
+    case Result.Ok(v) -> Scope.pathInValue(path: v)
+    case Result.Error(_) -> "missing"
+    end match
+  end lambda
+  bind c <- Scope.checkPathInAt(bases: bases, pattern: "{root}/data/**", path: path)
+  bind a <- projD()
+  return proj(c)
+end function
+function main() -> Unit
+  ()
+end function

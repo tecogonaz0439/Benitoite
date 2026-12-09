@@ -1,0 +1,19 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.Process
+import Benitoite.Unofficial.IO.Console
+// 射影を先に書いた形を実行しようとする。検査で射影の位置の unknownSource として断る。
+function sample(bases: Scope.PathBases, path: String) -> String
+  bind proj <- lambda(r) -> String
+    return match r with
+    case Result.Ok(v) -> Scope.pathInValue(path: v)
+    case Result.Error(_) -> "missing"
+    end match
+  end lambda
+  bind c <- Scope.checkPathInAt(bases: bases, pattern: "{root}/data/**", path: path)
+  return proj(c)
+end function
+function main() -> Unit uses Process.Environment, Console.Write
+  bind bases <- Process.pathBases()
+  Console.writeLine(sample(bases: bases, path: "/etc/passwd"))
+  Console.writeLine(sample(bases: bases, path: "data/x"))
+end function

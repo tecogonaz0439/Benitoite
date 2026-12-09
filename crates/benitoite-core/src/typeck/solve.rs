@@ -616,6 +616,11 @@ impl Solver {
     pub fn require_type(&mut self, ty: ITy, r: Reason) {
         self.required.push((ty, r));
     }
+    /// 由来の連結成分の根を読む。
+    pub(in crate::typeck) fn provenance_root(&self, v: u32) -> u32 {
+        self.provenance.component_root(v)
+    }
+
     fn root(&self, v: TyVar) -> TyVar {
         let mut v = v;
         while let Some(n) = usize::try_from(v.0).ok().and_then(|i| self.vars.get(i)) {

@@ -1,0 +1,22 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.Process
+// 射影を持つラムダを先に書き、At の成功値の拡大を後に置く。射影の拒否は書く順によらない。
+function sample(bases: Scope.PathBases, path: String) -> String
+  bind proj <- lambda(r) -> String
+    return match r with
+    case Result.Ok(v) -> Scope.pathInValue(path: v)
+    case Result.Error(_) -> "missing"
+    end match
+  end lambda
+  bind c <- Scope.checkPathInAt(bases: bases, pattern: "{root}/data/**", path: path)
+  bind first <- proj(c)
+  return match c with
+  case Result.Ok(v2) ->
+    bind w: Scope.PathIn["{root}/**"] <- Scope.widenPathIn(path: v2)
+    Scope.pathInValue(path: w)
+  case Result.Error(_) -> first
+  end match
+end function
+function main() -> Unit
+  ()
+end function

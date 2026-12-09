@@ -12738,6 +12738,589 @@ fn destination_rule_follows_lean() {
             "type Pos = Integer{v | 0 < v}\ntype Nat = Integer{v | 0 <= v}\ntype Small = Integer{v | v < 3}\nfunction need(n: Pos) -> Unit\n  ()\nend function\nfunction needL(xs: List[Pos]) -> Unit\n  ()\nend function\nfunction idT[T](x: T) -> T\n  return x\nend function\nfunction takeL(n: Integer, xs: List[Integer{v | v < n}]) -> Unit\n  ()\nend function\nfunction both[T](x: T) -> Result[T, T]\n  return Result.Ok(x)\nend function\nfunction f() -> Unit\n  bind r: Result[Integer, Pos] <- both(x: 1)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             Some(C::E0474),
         ),
+        // Lean: E_CallDirect / valTelInfo / TypeArgsLe.invariant_cons。束縛の注釈の
+        // 不変の位置から T = Month を決め、3 を Month で検査する。
+        (
+            "invariant destination binding",
+            r#"import Benitoite.Reference
+type Month = Integer{v | 1 <= v and v <= 12}
+function f() -> Unit uses State
+  bind r: Reference[Month] <- Reference.new(3)
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"#,
+            None,
+        ),
+        // Lean: E_ReturnTail / E_CallDirect / TypeArgsLe.invariant_cons。戻り値の注釈から
+        // T = Month を決め、3 を Month で検査する。
+        (
+            "invariant destination return",
+            r#"import Benitoite.Reference
+type Month = Integer{v | 1 <= v and v <= 12}
+function f() -> Reference[Month] uses State
+  return Reference.new(3)
+end function
+function main() -> Unit
+  ()
+end function
+"#,
+            None,
+        ),
+        // Lean: E_CallDirect / TelLe.param / TypeArgsLe.invariant_cons。引数の位置の
+        // 不変の行き先から T = Month を決める。
+        (
+            "invariant destination argument",
+            r#"import Benitoite.Reference
+type Month = Integer{v | 1 <= v and v <= 12}
+function keepMonth(r: Reference[Month]) -> Unit
+  ()
+end function
+function f() -> Unit uses State
+  keepMonth(r: Reference.new(3))
+end function
+function main() -> Unit
+  ()
+end function
+"#,
+            None,
+        ),
+        // Lean: E_List / TypeArgsLe.invariant_cons。リストの要素の不変の行き先から
+        // T = Month を決め、両方の要素を Month で検査する。
+        (
+            "invariant destination list element",
+            r#"import Benitoite.Reference
+type Month = Integer{v | 1 <= v and v <= 12}
+function f() -> Unit uses State
+  bind rs: List[Reference[Month]] <- [Reference.new(3), Reference.new(12)]
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"#,
+            None,
+        ),
+        // Lean: E_CallDirect / valTelInfo。T = Month の下の入力 13 の義務が残る。
+        (
+            "invariant destination rejects outside layer",
+            r#"import Benitoite.Reference
+type Month = Integer{v | 1 <= v and v <= 12}
+function f() -> Unit uses State
+  bind r: Reference[Month] <- Reference.new(13)
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"#,
+            Some(C::E0474),
+        ),
+        // Lean: E_CallDirect / valTelInfo。束縛の後の注釈から T = Month を決め、
+        // 3 を Month で検査する。行き先を直接の期待型に限らない。
+        (
+            "later annotation chooses invariant destination",
+            r#"import Benitoite.Reference
+type Month = Integer{v | 1 <= v and v <= 12}
+function f() -> Unit uses State
+  bind v <- Reference.new(3)
+  bind r: Reference[Month] <- v
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"#,
+            None,
+        ),
+        // Lean: E_CallDirect / valTelInfo。同じ形でも 13 の義務が残るので断る。
+        (
+            "later annotation keeps the input obligation",
+            r#"import Benitoite.Reference
+type Month = Integer{v | 1 <= v and v <= 12}
+function f() -> Unit uses State
+  bind v <- Reference.new(13)
+  bind r: Reference[Month] <- v
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"#,
+            Some(C::E0474),
+        ),
+        // Lean: E_CallDirect / E_Fun / TypeArgsLe.invariant_cons。関数の引数の位置の
+        // 内側の不変の行き先から T = Month を決め、3 を Month で検査する。
+        (
+            "invariant destination inside a function argument",
+            r#"import Benitoite.Reference
+type Month = Integer{v | 1 <= v and v <= 12}
+function mkSetter[T](x: T) -> function(r: Reference[T]) -> Unit
+  return lambda(r) ()
+end function
+function f() -> Unit
+  bind s: function(r: Reference[Month]) -> Unit <- mkSetter(x: 3)
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"#,
+            None,
+        ),
+        // Lean: E_CallDirect / valTelInfo。関数の引数の位置の内側でも 13 の義務が残る。
+        (
+            "invariant destination inside a function argument rejects 13",
+            r#"import Benitoite.Reference
+type Month = Integer{v | 1 <= v and v <= 12}
+function mkSetter[T](x: T) -> function(r: Reference[T]) -> Unit
+  return lambda(r) ()
+end function
+function f() -> Unit
+  bind s: function(r: Reference[Month]) -> Unit <- mkSetter(x: 13)
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"#,
+            Some(C::E0474),
+        ),
+        // Lean: E_CallDirect / TypeArgsLe.invariant_cons。不変の行き先の層が
+        // 揃わないので、行き先から T を決めない。
+        (
+            "conflicting invariant destinations",
+            r#"import Benitoite.Reference
+type Month = Integer{v | 1 <= v and v <= 12}
+type Small = Integer{v | v < 3}
+function both2[T](x: T) -> Result[Reference[T], Reference[T]] uses State
+  return Result.Ok(Reference.new(x))
+end function
+function f() -> Unit uses State
+  bind r: Result[Reference[Month], Reference[Small]] <- both2(x: 1)
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"#,
+            Some(C::E0401),
+        ),
+        // Lean: E_CallDirect / Ty.LeQ.data / TypeArgsLe.invariant_cons。不変の行き先から
+        // T = Month を決め、正の位置の行き先 Pos はその T の下で検査する。
+        (
+            "invariant and positive destinations",
+            r#"import Benitoite.Reference
+type Month = Integer{v | 1 <= v and v <= 12}
+type Pos = Integer{v | 0 < v}
+function pair[T](x: T) -> Result[Reference[T], T] uses State
+  return Result.Ok(Reference.new(x))
+end function
+function f() -> Unit uses State
+  bind r: Result[Reference[Month], Pos] <- pair(x: 3)
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"#,
+            None,
+        ),
+        // Lean: E_CallDirect / Ty.LeQ.data。T = Month の下の正の位置の行き先 Small を
+        // 12 が満たさないので断る。
+        (
+            "invariant and positive destinations check the positive one",
+            r#"import Benitoite.Reference
+type Month = Integer{v | 1 <= v and v <= 12}
+type Small = Integer{v | v < 3}
+function pair[T](x: T) -> Result[Reference[T], T] uses State
+  return Result.Ok(Reference.new(x))
+end function
+function f() -> Unit uses State
+  bind r: Result[Reference[Month], Small] <- pair(x: 12)
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"#,
+            Some(C::E0474),
+        ),
+        // Lean: E_CallDirect / valTelInfo。閉じた型引数が無いので受理しない。
+        // 不変の行き先の篩が、行き先の関数型の前の引数 n を読む。
+        (
+            "invariant destination reads a function parameter",
+            r#"import Benitoite.Reference
+function mkS[T](x: T) -> function(n: Integer, r: Reference[T]) -> Unit uses State
+  return lambda(n: Integer, r: Reference[T]) -> Unit uses State
+    Reference.set(reference: r, value: x)
+  end lambda
+end function
+function f() -> Unit uses State
+  bind s: function(n: Integer, r: Reference[Integer{v | v < n}]) -> Unit uses State <- mkS(x: 100)
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"#,
+            Some(C::E0401),
+        ),
+        // Lean: E_CallDirect / valTelInfo。閉じた型引数が無いので受理しない。
+        // 戻り値の関数型の引数 n を読む不変の行き先。
+        (
+            "invariant destination return reads a function parameter",
+            r#"import Benitoite.Reference
+function mkS[T](x: T) -> function(n: Integer, r: Reference[T]) -> Unit uses State
+  return lambda(n: Integer, r: Reference[T]) -> Unit uses State
+    Reference.set(reference: r, value: x)
+  end lambda
+end function
+function build() -> function(n: Integer, r: Reference[Integer{v | v < n}]) -> Unit uses State
+  return mkS(x: 100)
+end function
+function main() -> Unit
+  ()
+end function
+"#,
+            Some(C::E0401),
+        ),
+        // Lean: E_CallDirect / valTelInfo。閉じた型引数が無いので受理しない。
+        // 同じ名前の局所があっても、行き先の関数型の引数 n を読む層は採らない。
+        (
+            "invariant destination captures a local name",
+            r#"import Benitoite.Reference
+function mkS[T](x: T) -> function(n: Integer, r: Reference[T]) -> Unit uses State
+  return lambda(n: Integer, r: Reference[T]) -> Unit uses State
+    Reference.set(reference: r, value: x)
+  end lambda
+end function
+function f() -> Unit uses State
+  bind n <- 1000
+  bind s: function(n: Integer, r: Reference[Integer{v | v < n}]) -> Unit uses State <- mkS(x: 100)
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"#,
+            Some(C::E0401),
+        ),
+        // Lean: E_CallDirect / valTelInfo。閉じた型引数が無いので受理しない。
+        (
+            "invariant destination reads a function parameter and accepts the input",
+            r#"import Benitoite.Reference
+function mkS[T](x: T) -> function(n: Integer, r: Reference[T]) -> Unit uses State
+  return lambda(n: Integer, r: Reference[T]) -> Unit uses State
+    Reference.set(reference: r, value: x)
+  end lambda
+end function
+function f() -> Unit uses State
+  bind s: function(n: Integer, r: Reference[Integer{v | v < n}]) -> Unit uses State <- mkS(x: 3)
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"#,
+            Some(C::E0401),
+        ),
+        // Lean: E_CallDirect / valTelInfo。閉じた型引数が無いので受理しない。
+        // 束縛してから後の注釈へ流す形。
+        (
+            "invariant destination later reads a function parameter",
+            r#"import Benitoite.Reference
+function mkS[T](x: T) -> function(n: Integer, r: Reference[T]) -> Unit uses State
+  return lambda(n: Integer, r: Reference[T]) -> Unit uses State
+    Reference.set(reference: r, value: x)
+  end lambda
+end function
+function f() -> Unit uses State
+  bind s0 <- mkS(x: 100)
+  bind s: function(n: Integer, r: Reference[Integer{v | v < n}]) -> Unit uses State <- s0
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"#,
+            Some(C::E0401),
+        ),
+        // Lean: E_CallDirect / valTelInfo。閉じた型引数が無いので受理しない。
+        // 関数型の結果の参照の内側の層が、前の引数 n を読む。
+        (
+            "invariant destination result reads a function parameter",
+            r#"import Benitoite.Reference
+function mkR[T](x: T) -> function(n: Integer) -> Reference[T] uses State
+  return lambda(n: Integer) -> Reference[T] uses State
+    return Reference.new(x)
+  end lambda
+end function
+function f() -> Unit uses State
+  bind r: function(n: Integer) -> Reference[Integer{v | v < n}] uses State <- mkR(x: 100)
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"#,
+            Some(C::E0401),
+        ),
+        // Lean: E_CallDirect / valTelInfo。閉じた型引数が無いので受理しない。
+        // 既存の正の位置の経路でも、行き先の関数型の引数 n を読む層を採らない。
+        (
+            "positive destination reads a function parameter",
+            r#"import Benitoite.Unofficial.IO.Console
+function mkF[T](x: T) -> function(n: Integer) -> T
+  return lambda(n: Integer) -> T
+    return x
+  end lambda
+end function
+function f() -> Unit uses Console.Write
+  bind g: function(n: Integer) -> Integer{v | v < n} <- mkF(x: 100)
+  bind got <- g(n: 5)
+  Console.writeLine("${got}")
+end function
+function main() -> Unit
+  ()
+end function
+"#,
+            Some(C::E0474),
+        ),
+        // Lean: E_CallDirect / valTelInfo。閉じた型引数が無いので受理しない。
+        // 正の位置の経路で、結果を狭い注釈へ渡す形。
+        (
+            "positive destination reads a function parameter with a narrower result",
+            r#"import Benitoite.Unofficial.IO.Console
+function mkF[T](x: T) -> function(n: Integer) -> T
+  return lambda(n: Integer) -> T
+    return x
+  end lambda
+end function
+function needSmall(k: Integer{v | v < 5}) -> Unit uses Console.Write
+  Console.writeLine("small=${k}")
+end function
+function main() -> Unit uses Console.Write
+  bind g: function(n: Integer) -> Integer{v | v < n} <- mkF(x: 100)
+  needSmall(k: g(n: 5))
+end function
+"#,
+            Some(C::E0474),
+        ),
+        // Lean: E_CallDirect / valTelInfo。閉じた型引数が無いので受理しない。
+        // 正の位置の経路で、束縛してから後の注釈へ流す形。
+        (
+            "positive destination later reads a function parameter",
+            r#"import Benitoite.Unofficial.IO.Console
+function mkF[T](x: T) -> function(n: Integer) -> T
+  return lambda(n: Integer) -> T
+    return x
+  end lambda
+end function
+function needSmall(k: Integer{v | v < 5}) -> Unit uses Console.Write
+  Console.writeLine("small=${k}")
+end function
+function main() -> Unit uses Console.Write
+  bind g0 <- mkF(x: 100)
+  bind g: function(n: Integer) -> Integer{v | v < n} <- g0
+  needSmall(k: g(n: 5))
+end function
+"#,
+            Some(C::E0474),
+        ),
+        // Lean: E_CallDirect / valTelInfo。閉じた型引数が無いので受理しない。
+        // 引数の位置の行き先の関数型が、前の引数 n を読む。
+        (
+            "argument position reads a function parameter",
+            r#"import Benitoite.Unofficial.IO.Console
+function mkF[T](x: T) -> function(n: Integer) -> T
+  return lambda(n: Integer) -> T
+    return x
+  end lambda
+end function
+function needSmall(k: Integer{v | v < 5}) -> Unit uses Console.Write
+  Console.writeLine("small=${k}")
+end function
+function use(f: function(n: Integer) -> Integer{v | v < n}) -> Unit uses Console.Write
+  needSmall(k: f(n: 5))
+end function
+function main() -> Unit uses Console.Write
+  use(f: mkF(x: 100))
+end function
+"#,
+            Some(C::E0474),
+        ),
+        // Lean: E_CallDirect / valTelInfo。閉じた型引数が無いので受理しない。
+        // 宣言した戻り値の関数型が、前の引数 n を読む。
+        (
+            "return position reads a function parameter",
+            r#"import Benitoite.Unofficial.IO.Console
+function mkF[T](x: T) -> function(n: Integer) -> T
+  return lambda(n: Integer) -> T
+    return x
+  end lambda
+end function
+function needSmall(k: Integer{v | v < 5}) -> Unit uses Console.Write
+  Console.writeLine("small=${k}")
+end function
+function make() -> function(n: Integer) -> Integer{v | v < n}
+  return mkF(x: 100)
+end function
+function main() -> Unit uses Console.Write
+  bind f <- make()
+  needSmall(k: f(n: 5))
+end function
+"#,
+            Some(C::E0474),
+        ),
+        // Lean: E_CallDirect / valTelInfo。閉じた型引数が無いので受理しない。
+        // 入れ子の関数型の外側の引数 n（Bound 2）を読む。
+        (
+            "nested function outer parameter",
+            r#"import Benitoite.Unofficial.IO.Console
+function mkG[T](x: T) -> function(n: Integer) -> function(m: Integer) -> T
+  return lambda(n: Integer) -> function(m: Integer) -> T
+    return lambda(m: Integer) -> T
+      return x
+    end lambda
+  end lambda
+end function
+function needSmall(k: Integer{v | v < 5}) -> Unit uses Console.Write
+  Console.writeLine("small=${k}")
+end function
+function main() -> Unit uses Console.Write
+  bind g: function(n: Integer) -> function(m: Integer) -> Integer{v | v < n} <- mkG(x: 100)
+  bind h <- g(n: 5)
+  needSmall(k: h(m: 0))
+end function
+"#,
+            Some(C::E0474),
+        ),
+        // Lean: E_CallDirect / valTelInfo。閉じた型引数が無いので受理しない。
+        // 入れ子の関数型の内側の引数 m（Bound 1）を読む。
+        (
+            "nested function inner parameter",
+            r#"import Benitoite.Unofficial.IO.Console
+function mkG[T](x: T) -> function(n: Integer) -> function(m: Integer) -> T
+  return lambda(n: Integer) -> function(m: Integer) -> T
+    return lambda(m: Integer) -> T
+      return x
+    end lambda
+  end lambda
+end function
+function needSmall(k: Integer{v | v < 5}) -> Unit uses Console.Write
+  Console.writeLine("small=${k}")
+end function
+function main() -> Unit uses Console.Write
+  bind g: function(n: Integer) -> function(m: Integer) -> Integer{v | v < m} <- mkG(x: 100)
+  bind h <- g(n: 0)
+  needSmall(k: h(m: 5))
+end function
+"#,
+            Some(C::E0474),
+        ),
+        // Lean: E_CallDirect / valTelInfo。閉じた型引数が無いので受理しない。
+        // 行き先の関数型の前の引数 xs の measure を読む。
+        (
+            "measure of a function parameter",
+            r#"import Benitoite.Unofficial.IO.Console
+function mkF[T](x: T) -> function(xs: List[Integer]) -> T
+  return lambda(xs: List[Integer]) -> T
+    return x
+  end lambda
+end function
+function main() -> Unit uses Console.Write
+  bind f: function(xs: List[Integer]) -> Integer{v | v < List.length(xs)} <- mkF(x: 100)
+  Console.writeLine("${f(xs: [1, 2])}")
+end function
+"#,
+            Some(C::E0474),
+        ),
+        // Lean: E_CallDirect / valTelInfo。型引数の中で閉じた依存の関数型は受理する。
+        (
+            "closed dependent function type argument",
+            r#"import Benitoite.Unofficial.IO.Console
+function wrap[T](x: T) -> Option[T]
+  return Option.Some(x)
+end function
+function dec(n: Integer) -> Integer{v | v < n}
+  return n - 1
+end function
+function main() -> Unit uses Console.Write
+  bind o: Option[function(n: Integer) -> Integer{v | v < n}] <- wrap(x: dec)
+  match o with
+  case Option.Some(f) -> Console.writeLine("${f(n: 5)}")
+  case Option.None -> ()
+  end match
+end function
+"#,
+            None,
+        ),
+        // Lean: E_CallDirect / valTelInfo。自分の引数 k を読む戻り値の層は、
+        // 呼び出しの文脈で閉じているので受理する。
+        (
+            "function parameter in a return layer",
+            r#"import Benitoite.Reference
+import Benitoite.Unofficial.IO.Console
+function r(k: Integer) -> Reference[Integer{v | v < k}] uses State
+  return Reference.new(k - 1)
+end function
+function o(k: Integer) -> Option[Integer{v | v < k}]
+  return Option.Some(k - 1)
+end function
+function main() -> Unit uses State, Console.Write
+  bind x <- Reference.get(r(k: 5))
+  Console.writeLine("${x}")
+  match o(k: 5) with
+  case Option.Some(y) -> Console.writeLine("${y}")
+  case Option.None -> ()
+  end match
+end function
+"#,
+            None,
+        ),
+        // Lean: E_CallDirect / valTelInfo。ラムダの戻り値の層が自分の引数 n を読む形は、
+        // 呼び出しの文脈で閉じているので受理する。
+        (
+            "lambda parameter in a return layer",
+            r#"import Benitoite.Reference
+function main() -> Unit uses State
+  bind f: function(n: Integer) -> Option[Integer{v | v < n}] <- lambda(n: Integer) -> Option[Integer{v | v < n}]
+    return Option.Some(n - 1)
+  end lambda
+  bind g: function(n: Integer) -> Reference[Integer{v | v < n}] uses State <- lambda(n: Integer) -> Reference[Integer{v | v < n}] uses State
+    return Reference.new(n - 1)
+  end lambda
+  ()
+end function
+"#,
+            None,
+        ),
+        // Lean: E_CallDirect / valTelInfo。正の位置の行き先の層が文脈の局所 k を読む形は、
+        // 呼び出しの文脈で閉じているので受理する。
+        (
+            "positive local in a destination layer",
+            r#"import Benitoite.Unofficial.IO.Console
+function mkF[T](x: T) -> function(n: Integer) -> T
+  return lambda(n: Integer) -> T
+    return x
+  end lambda
+end function
+function needSmall(k: Integer{v | v < 5}) -> Unit uses Console.Write
+  Console.writeLine("small=${k}")
+end function
+function run(k: Integer{v | v = 5}) -> Unit uses Console.Write
+  bind f: function(n: Integer) -> Integer{v | v < k} <- mkF(x: k - 1)
+  needSmall(k: f(n: 100))
+end function
+function main() -> Unit uses Console.Write
+  run(k: 5)
+end function
+"#,
+            None,
+        ),
     ];
     let mut failures = Vec::new();
     for (name, source, expected) in rows {

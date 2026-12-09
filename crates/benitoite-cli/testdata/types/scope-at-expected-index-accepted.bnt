@@ -1,0 +1,10 @@
+// spec: 01-06 Scoped opaque standard types
+import Benitoite.Unofficial.Scope
+// 期待型の添字は、リテラルのパターンの添字より先に選ぶ。実行時は両方を検査する。
+function sample(bases: Scope.PathBases, path: String) -> Unit
+  bind r: Result[Scope.PathIn["{root}/**"], Scope.ScopeError] <- Scope.checkPathInAt(bases: bases, pattern: "{root}/data/**", path: path)
+  ()
+end function
+function main() -> Unit
+  ()
+end function
