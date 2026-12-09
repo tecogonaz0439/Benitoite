@@ -1,0 +1,9 @@
+// spec: 01-07 Closed scope arguments
+import Benitoite.Unofficial.Network.Http
+// 不変の位置（Reference の要素）では、正規形の異なる閉じた範囲を同じ型とみなさない。
+function widen(r: Reference[Http.RequestIn["192.168.1.0/25", 443]]) -> Reference[Http.RequestIn["192.168.1.0/24", 443]]
+  return r
+end function
+function main() -> Unit
+  ()
+end function

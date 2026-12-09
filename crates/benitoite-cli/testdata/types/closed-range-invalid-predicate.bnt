@@ -1,0 +1,18 @@
+// spec: 01-07 Closed scope arguments
+import Benitoite.Unofficial.Scope
+// 篩へ写す述語のリテラルのパターンでも、閉じた範囲の整形式を満たさない形を拒否する。
+function hostBits(h: String{v | Scope.hostMatches(pattern: "192.168.1.10/24", host: v)}) -> Unit
+  ()
+end function
+function emptySegment(p: String{v | Scope.pathMatches(pattern: "/tmp//x", path: v)}) -> Unit
+  ()
+end function
+function network(h: String{v | Scope.hostMatches(pattern: "192.168.1.0/24", host: v)}) -> Unit
+  ()
+end function
+function exact(h: String{v | Scope.hostMatches(pattern: "192.168.1.10/32", host: v)}) -> Unit
+  ()
+end function
+function main() -> Unit
+  ()
+end function
