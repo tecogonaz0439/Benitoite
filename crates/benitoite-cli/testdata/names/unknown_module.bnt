@@ -1,0 +1,5 @@
+// spec: 01-03 Resolution of qualified names
+function main() -> Unit
+  bind _ <- Lst.map([1], lambda(value: Integer) return value end lambda)
+  return ()
+end function

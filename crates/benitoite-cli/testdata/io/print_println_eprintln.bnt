@@ -1,0 +1,10 @@
+// spec: 01-07 Timing and order of IO
+// spec: 01-07 Built-in effects
+// spec: 01-07 Built-in functions that perform IO
+import Benitoite.Unofficial.IO.Console
+
+function main() -> Unit uses Console.Write
+  Console.write("print")
+  Console.writeLine("println")
+  return Console.writeErrorLine("stderr")
+end function

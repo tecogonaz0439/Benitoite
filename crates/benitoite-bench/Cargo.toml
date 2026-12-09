@@ -1,0 +1,23 @@
+[package]
+name = "benitoite-bench"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+benitoite-cli = { path = "../benitoite-cli" }
+benitoite-core = { path = "../benitoite-core" }
+benitoite-std = { path = "../benitoite-std" }
+benitoite-vm = { path = "../benitoite-vm" }
+benitoite-wasmhost = { path = "../benitoite-wasmhost" }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+wasm-encoder = { workspace = true }
+wasmparser = { workspace = true }
+wasmtime = { workspace = true }
+wat = { workspace = true }

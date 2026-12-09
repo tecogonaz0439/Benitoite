@@ -1,0 +1,6 @@
+import Benitoite.Unofficial.NonEmptyList
+function probe[U](seed: U) -> U
+  return NonEmptyList.head([seed])
+end function
+function main() -> Unit
+end function

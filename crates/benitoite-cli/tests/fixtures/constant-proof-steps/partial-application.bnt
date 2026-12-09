@@ -1,0 +1,28 @@
+const base: Integer{v | 10 < v} = 20
+const positive: Integer{v | 0 < v and 1 < v and 2 < v} = base
+
+data Pair
+  Pair(Integer, Integer)
+end data
+
+function need(a: Integer, b: Integer{v | 0 < v}) -> Integer
+  return a + b
+end function
+
+@proofSteps(5000)
+function partialFunction() -> Integer
+  bind _ <- need(a: _, b: positive)
+  return 0
+end function
+
+@proofSteps(5000)
+function partialConstructor() -> Integer
+  bind _ <- Pair.Pair(_, positive)
+  return 0
+end function
+
+function main() -> Unit
+  bind _ <- partialFunction()
+  bind _ <- partialConstructor()
+  return ()
+end function

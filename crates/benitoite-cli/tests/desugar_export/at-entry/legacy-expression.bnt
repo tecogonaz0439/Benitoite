@@ -1,0 +1,8 @@
+import Benitoite.Unofficial.Scope
+function sample(input: String, pattern: String) -> String
+ bind checked <- Scope.checkPathIn(pattern: pattern, path: input)
+ return match checked with
+ case Result.Ok(value) -> "${Scope.pathInValue(path: value)}"
+ case Result.Error(_) -> "missing"
+ end match
+end function

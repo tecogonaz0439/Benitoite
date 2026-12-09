@@ -1,0 +1,12 @@
+data Cell[T]
+  Cell(function(x: T) -> T)
+end data
+function use(s: Cell[Integer{v | 0 < v}]) -> Unit
+  ()
+end function
+function main() -> Unit
+  bind s: Cell[Integer] <- Cell.Cell(lambda(x: Integer) -> Integer
+    return x
+  end lambda)
+  use(s: s)
+end function

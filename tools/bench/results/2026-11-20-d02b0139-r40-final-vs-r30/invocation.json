@@ -1,0 +1,15 @@
+{
+  "command": [
+    "tools/bench/compare/run.py",
+    "--tier",
+    "short",
+    "--state",
+    "before=922bfdd7b74d2c272055c44b7dbdd1f0f2c4b6d0",
+    "--state",
+    "after=d02b013967d33f047e1fdf47d18fb071a9ef9bad",
+    "--name",
+    "r40-final-vs-r30"
+  ],
+  "seconds": 124.840432083,
+  "resumed": false
+}

@@ -1,0 +1,9 @@
+function positive(amount: Integer{v | 0 < v}) -> Integer
+  return amount
+end function
+function caller(count: Integer{v | v < 10}) -> Integer
+  return positive(amount: count)
+end function
+function main() -> Unit
+  ()
+end function

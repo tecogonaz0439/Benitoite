@@ -1,0 +1,307 @@
+{
+  "section": "16.8",
+  "phase_seconds": {
+    "verify": 0.010354374999991478,
+    "cli": 0.15651116600000137,
+    "warmup": 0.010624125000020967,
+    "probe_warmup": 0.008944748999965668,
+    "rss": 0,
+    "stages": 0.04464249999992376,
+    "alloc": 0,
+    "external_observer": 0
+  },
+  "measurements": {
+    "bridge-shared-8": {
+      "before": {
+        "verify": [
+          0.005301000000002887
+        ],
+        "warmup": [
+          0.005560291000023199
+        ],
+        "cli": [
+          0.005153041999989227,
+          0.005350832999994282,
+          0.005363375000001724,
+          0.005190083999991657,
+          0.005050082999986216
+        ],
+        "control_cli": [
+          0.009993334000000687,
+          0.010243875000014668,
+          0.01097087499999816,
+          0.010454833000011376,
+          0.011081125000004022
+        ],
+        "stages": [
+          0.004506749999990234,
+          0.00498091599999384,
+          0.004792374999993854,
+          0.004405458000007911,
+          0.004204499999985956
+        ],
+        "probe_warmup": [
+          0.004686957999979313
+        ],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": [],
+        "probe_results": [
+          {
+            "seconds": 0.004506749999990234,
+            "status": 0,
+            "stdout": "{\"bridge_from_heap\":3.583e-6,\"bridge_time\":0.000020375,\"bridge_to_heap\":0.000016792,\"edges\":16,\"heap_nodes\":9,\"observation\":7,\"unique_nodes\":9}\n",
+            "stderr": ""
+          },
+          {
+            "seconds": 0.00498091599999384,
+            "status": 0,
+            "stdout": "{\"bridge_from_heap\":4.083e-6,\"bridge_time\":0.000022,\"bridge_to_heap\":0.000017917,\"edges\":16,\"heap_nodes\":9,\"observation\":7,\"unique_nodes\":9}\n",
+            "stderr": ""
+          },
+          {
+            "seconds": 0.004792374999993854,
+            "status": 0,
+            "stdout": "{\"bridge_from_heap\":3.208e-6,\"bridge_time\":0.0000195,\"bridge_to_heap\":0.000016292,\"edges\":16,\"heap_nodes\":9,\"observation\":7,\"unique_nodes\":9}\n",
+            "stderr": ""
+          },
+          {
+            "seconds": 0.004405458000007911,
+            "status": 0,
+            "stdout": "{\"bridge_from_heap\":3.75e-6,\"bridge_time\":0.000020208,\"bridge_to_heap\":0.000016458,\"edges\":16,\"heap_nodes\":9,\"observation\":7,\"unique_nodes\":9}\n",
+            "stderr": ""
+          },
+          {
+            "seconds": 0.004204499999985956,
+            "status": 0,
+            "stdout": "{\"bridge_from_heap\":3.667e-6,\"bridge_time\":0.000019209000000000002,\"bridge_to_heap\":0.000015542,\"edges\":16,\"heap_nodes\":9,\"observation\":7,\"unique_nodes\":9}\n",
+            "stderr": ""
+          }
+        ],
+        "bridge_from_heap": [
+          3.583e-06,
+          4.083e-06,
+          3.208e-06,
+          3.75e-06,
+          3.667e-06
+        ],
+        "bridge_time": [
+          2.0375e-05,
+          2.2e-05,
+          1.95e-05,
+          2.0208e-05,
+          1.9209000000000002e-05
+        ],
+        "bridge_to_heap": [
+          1.6792e-05,
+          1.7917e-05,
+          1.6292e-05,
+          1.6458e-05,
+          1.5542e-05
+        ],
+        "edges": [
+          16,
+          16,
+          16,
+          16,
+          16
+        ],
+        "heap_nodes": [
+          9,
+          9,
+          9,
+          9,
+          9
+        ],
+        "observation": [
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "unique_nodes": [
+          9,
+          9,
+          9,
+          9,
+          9
+        ]
+      },
+      "after": {
+        "verify": [
+          0.004838874999990139
+        ],
+        "warmup": [
+          0.005063833999997769
+        ],
+        "cli": [
+          0.005475541999999223,
+          0.004584458000010727,
+          0.005189583000003495,
+          0.004377791000024445,
+          0.004999249999997346
+        ],
+        "control_cli": [
+          0.010776499999991529,
+          0.010160750000011376,
+          0.010535040999997136,
+          0.010050000000006776,
+          0.01021295900000041
+        ],
+        "stages": [
+          0.004302249999994956,
+          0.004353916999974672,
+          0.004445291999985557,
+          0.0041457499999921765,
+          0.0045052920000046015
+        ],
+        "probe_warmup": [
+          0.004257790999986355
+        ],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": [],
+        "probe_results": [
+          {
+            "seconds": 0.004302249999994956,
+            "status": 0,
+            "stdout": "{\"bridge_from_heap\":4.25e-6,\"bridge_time\":0.000020499999999999997,\"bridge_to_heap\":0.00001625,\"edges\":16,\"heap_nodes\":9,\"observation\":7,\"unique_nodes\":9}\n",
+            "stderr": ""
+          },
+          {
+            "seconds": 0.004353916999974672,
+            "status": 0,
+            "stdout": "{\"bridge_from_heap\":3.583e-6,\"bridge_time\":0.000018083,\"bridge_to_heap\":0.0000145,\"edges\":16,\"heap_nodes\":9,\"observation\":7,\"unique_nodes\":9}\n",
+            "stderr": ""
+          },
+          {
+            "seconds": 0.004445291999985557,
+            "status": 0,
+            "stdout": "{\"bridge_from_heap\":4.084e-6,\"bridge_time\":0.000019792,\"bridge_to_heap\":0.000015708,\"edges\":16,\"heap_nodes\":9,\"observation\":7,\"unique_nodes\":9}\n",
+            "stderr": ""
+          },
+          {
+            "seconds": 0.0041457499999921765,
+            "status": 0,
+            "stdout": "{\"bridge_from_heap\":3.917e-6,\"bridge_time\":0.000019,\"bridge_to_heap\":0.000015083,\"edges\":16,\"heap_nodes\":9,\"observation\":7,\"unique_nodes\":9}\n",
+            "stderr": ""
+          },
+          {
+            "seconds": 0.0045052920000046015,
+            "status": 0,
+            "stdout": "{\"bridge_from_heap\":3.5e-6,\"bridge_time\":0.000019125,\"bridge_to_heap\":0.000015625,\"edges\":16,\"heap_nodes\":9,\"observation\":7,\"unique_nodes\":9}\n",
+            "stderr": ""
+          }
+        ],
+        "bridge_from_heap": [
+          4.25e-06,
+          3.583e-06,
+          4.084e-06,
+          3.917e-06,
+          3.5e-06
+        ],
+        "bridge_time": [
+          2.0499999999999997e-05,
+          1.8083e-05,
+          1.9792e-05,
+          1.9e-05,
+          1.9125e-05
+        ],
+        "bridge_to_heap": [
+          1.625e-05,
+          1.45e-05,
+          1.5708e-05,
+          1.5083e-05,
+          1.5625e-05
+        ],
+        "edges": [
+          16,
+          16,
+          16,
+          16,
+          16
+        ],
+        "heap_nodes": [
+          9,
+          9,
+          9,
+          9,
+          9
+        ],
+        "observation": [
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "unique_nodes": [
+          9,
+          9,
+          9,
+          9,
+          9
+        ]
+      }
+    }
+  },
+  "outputs": {
+    "bridge-shared-8": {
+      "commands": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/3c0d927c651fc4a6e2bd5dffdaab73eeed68234c-default/timing-probe",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/bridge-shared-8/shared-951eb203fa390444/main.bnt",
+          "bridge",
+          "shared",
+          "8"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/826a10bf1ce4635d7794a642d0ce0fea6268f59c-default/timing-probe",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/bridge-shared-8/shared-951eb203fa390444/main.bnt",
+          "bridge",
+          "shared",
+          "8"
+        ]
+      },
+      "controls": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/3c0d927c651fc4a6e2bd5dffdaab73eeed68234c-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/826a10bf1ce4635d7794a642d0ce0fea6268f59c-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.005301000000002887,
+          "status": 0,
+          "stdout": "{\"bridge_from_heap\":3.541e-6,\"bridge_time\":0.000052541,\"bridge_to_heap\":0.000049,\"edges\":16,\"heap_nodes\":9,\"observation\":7,\"unique_nodes\":9}\n",
+          "stderr": "",
+          "validation": "verified"
+        },
+        "after": {
+          "seconds": 0.004838874999990139,
+          "status": 0,
+          "stdout": "{\"bridge_from_heap\":3.875e-6,\"bridge_time\":0.000036083,\"bridge_to_heap\":0.000032208,\"edges\":16,\"heap_nodes\":9,\"observation\":7,\"unique_nodes\":9}\n",
+          "stderr": "",
+          "validation": "verified"
+        }
+      }
+    }
+  }
+}

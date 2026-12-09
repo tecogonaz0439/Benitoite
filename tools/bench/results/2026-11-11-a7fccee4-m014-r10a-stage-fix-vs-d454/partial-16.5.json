@@ -1,0 +1,1221 @@
+{
+  "section": "16.5",
+  "phase_seconds": {
+    "verify": 0.371560584,
+    "cli": 3.6705115829999926
+  },
+  "measurements": {
+    "build-string-builder-8-0": {
+      "before": {
+        "verify": [
+          0.016697792000000433
+        ],
+        "warmup": [
+          0.016871000000001857
+        ],
+        "cli": [
+          0.016582999999997128,
+          0.01633712499999973,
+          0.016553707999996448,
+          0.017152875000000734,
+          0.016752250000003244
+        ],
+        "control_cli": [
+          0.016757458999997255,
+          0.016182000000000585,
+          0.016165915999998504,
+          0.01594275000000067,
+          0.01599858300000534
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.01691662500000035
+        ],
+        "warmup": [
+          0.01747058299999793
+        ],
+        "cli": [
+          0.016635333000003527,
+          0.017012332999996715,
+          0.016716000000002396,
+          0.016622375000004297,
+          0.016929999999995005
+        ],
+        "control_cli": [
+          0.016190957999995703,
+          0.015792707999999323,
+          0.01655791600000356,
+          0.01650008300000394,
+          0.016926208000000997
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    },
+    "build-string-builder-all-8-0": {
+      "before": {
+        "verify": [
+          0.01669266700000005
+        ],
+        "warmup": [
+          0.01698824999999715
+        ],
+        "cli": [
+          0.01687058299999933,
+          0.016519416999997816,
+          0.016542916999995327,
+          0.0170427910000015,
+          0.016999750000003644
+        ],
+        "control_cli": [
+          0.016721042000000352,
+          0.0159443330000002,
+          0.016192332999999337,
+          0.0162924170000025,
+          0.016046624999994208
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.017154957999999887
+        ],
+        "warmup": [
+          0.017173292000002505
+        ],
+        "cli": [
+          0.016814374999995607,
+          0.016811750000002235,
+          0.016822916000002408,
+          0.017036791000002438,
+          0.016870666999999173
+        ],
+        "control_cli": [
+          0.01672666700000036,
+          0.016199915999997927,
+          0.016022417000002065,
+          0.016226792000004764,
+          0.016437332999998944
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    },
+    "build-string-concatenate-8-0": {
+      "before": {
+        "verify": [
+          0.0166887090000003
+        ],
+        "warmup": [
+          0.0167837079999984
+        ],
+        "cli": [
+          0.01744154099999662,
+          0.017048834000000568,
+          0.016075125000000412,
+          0.016741833000004647,
+          0.016251040999996746
+        ],
+        "control_cli": [
+          0.01657041699999695,
+          0.016419542000001286,
+          0.01618429100000185,
+          0.016108707999997307,
+          0.016107375000004254
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.01648449999999979
+        ],
+        "warmup": [
+          0.016522874999999715
+        ],
+        "cli": [
+          0.017068334000001073,
+          0.016621166000000187,
+          0.016758708000004674,
+          0.01707666699999777,
+          0.017083542000001728
+        ],
+        "control_cli": [
+          0.017070500000002653,
+          0.016819292000000985,
+          0.016464833999997097,
+          0.01643566599999957,
+          0.01694916699999993
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    },
+    "build-string-join-8-0": {
+      "before": {
+        "verify": [
+          0.01634845799999951
+        ],
+        "warmup": [
+          0.01666162499999757
+        ],
+        "cli": [
+          0.016488833000003922,
+          0.016343208000002107,
+          0.01625020899999896,
+          0.0167484999999985,
+          0.01679504100000173
+        ],
+        "control_cli": [
+          0.01636337500000451,
+          0.016415874999999858,
+          0.01630483399999605,
+          0.016492917000000773,
+          0.016331208000003983
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.01682137500000014
+        ],
+        "warmup": [
+          0.016569499999995685
+        ],
+        "cli": [
+          0.01666804100000263,
+          0.016200791999999353,
+          0.016590207999996665,
+          0.016404250000000786,
+          0.01692358300000052
+        ],
+        "control_cli": [
+          0.016183124999997744,
+          0.01601220799999936,
+          0.016449999999998965,
+          0.016006792000005987,
+          0.016464917000000412
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    },
+    "build-list-builder-8-0": {
+      "before": {
+        "verify": [
+          0.01726145800000012
+        ],
+        "warmup": [
+          0.01653162499999894
+        ],
+        "cli": [
+          0.0168075839999986,
+          0.016663459000000103,
+          0.01697983300000061,
+          0.01690541700000381,
+          0.01672179100000193
+        ],
+        "control_cli": [
+          0.016226375000002236,
+          0.016127416999999866,
+          0.016103292000003933,
+          0.016455542000002765,
+          0.016623416000001612
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.016677542000000045
+        ],
+        "warmup": [
+          0.01729012499999527
+        ],
+        "cli": [
+          0.01668275000000108,
+          0.01681599999999861,
+          0.016595332999997936,
+          0.01620370799999904,
+          0.017497165999998288
+        ],
+        "control_cli": [
+          0.016475542000002008,
+          0.016174875000004363,
+          0.016296957999998085,
+          0.016169250000004354,
+          0.016682208999995396
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    },
+    "build-list-builder-all-8-0": {
+      "before": {
+        "verify": [
+          0.016665708000000556
+        ],
+        "warmup": [
+          0.01671579099999576
+        ],
+        "cli": [
+          0.016961792000003584,
+          0.016760916999999154,
+          0.016299000000003616,
+          0.01657716599999759,
+          0.016611499999996227
+        ],
+        "control_cli": [
+          0.016563374999996938,
+          0.016324875000002237,
+          0.01641087499999827,
+          0.01635133300000291,
+          0.01598291699999521
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.016914666999999994
+        ],
+        "warmup": [
+          0.016965333999998222
+        ],
+        "cli": [
+          0.016778416000001073,
+          0.01652812500000067,
+          0.016738916999997855,
+          0.01674462500000118,
+          0.016894374999999684
+        ],
+        "control_cli": [
+          0.016150291999998956,
+          0.016201000000002352,
+          0.016235708000003513,
+          0.016525167000004615,
+          0.016381125000002328
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    },
+    "build-list-concatenate-8-0": {
+      "before": {
+        "verify": [
+          0.016679165999999412
+        ],
+        "warmup": [
+          0.016811040999996862
+        ],
+        "cli": [
+          0.017265125000001547,
+          0.01710787500000066,
+          0.017897707999999568,
+          0.017037957999995967,
+          0.017238708999997243
+        ],
+        "control_cli": [
+          0.016268875000001515,
+          0.016244125000000054,
+          0.01654533399999991,
+          0.01638824999999855,
+          0.016738082999999904
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.016540541999999547
+        ],
+        "warmup": [
+          0.01727866699999936
+        ],
+        "cli": [
+          0.017595999999997503,
+          0.016680917000002182,
+          0.017096499999993853,
+          0.0164022919999951,
+          0.017191957999997953
+        ],
+        "control_cli": [
+          0.016180458000000897,
+          0.01596166599999549,
+          0.01675600000000088,
+          0.01655837499999535,
+          0.016563750000003097
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    },
+    "build-list-fold-8-0": {
+      "before": {
+        "verify": [
+          0.01702741600000035
+        ],
+        "warmup": [
+          0.016826625000000206
+        ],
+        "cli": [
+          0.016945749999997872,
+          0.016756542000003094,
+          0.0168937910000011,
+          0.01701716699999878,
+          0.0168757080000006
+        ],
+        "control_cli": [
+          0.016199208000003296,
+          0.016396542000002512,
+          0.016063416999998026,
+          0.016080875000000106,
+          0.017228124999995487
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.016870542000000377
+        ],
+        "warmup": [
+          0.016646833000002914
+        ],
+        "cli": [
+          0.01662604199999862,
+          0.01672687500000336,
+          0.01694270800000197,
+          0.016608707999999694,
+          0.017191166000003477
+        ],
+        "control_cli": [
+          0.016904999999994175,
+          0.016287334000004705,
+          0.01736774999999824,
+          0.01612108300000159,
+          0.016309624999998107
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    },
+    "build-bytes-builder-8-0": {
+      "before": {
+        "verify": [
+          0.016674582999999465
+        ],
+        "warmup": [
+          0.01735254200000469
+        ],
+        "cli": [
+          0.01661225000000144,
+          0.01802016599999945,
+          0.018054124999999033,
+          0.01709412499999985,
+          0.016444874999997694
+        ],
+        "control_cli": [
+          0.016683791999994924,
+          0.017484625000001586,
+          0.01819808299999437,
+          0.016166333000001032,
+          0.01613420800000398
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.01679150000000007
+        ],
+        "warmup": [
+          0.01715237499999489
+        ],
+        "cli": [
+          0.016742374999999754,
+          0.016871458000004225,
+          0.017266249999998706,
+          0.01769649999999956,
+          0.01731900000000053
+        ],
+        "control_cli": [
+          0.0163067909999981,
+          0.016989416000001256,
+          0.0171137090000002,
+          0.016395165999995243,
+          0.016542332999996745
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    },
+    "build-bytes-builder-all-8-0": {
+      "before": {
+        "verify": [
+          0.01678291600000037
+        ],
+        "warmup": [
+          0.016861792000000264
+        ],
+        "cli": [
+          0.01728091599999715,
+          0.017064417000000276,
+          0.017290125000002377,
+          0.016942833000001656,
+          0.016891791999995576
+        ],
+        "control_cli": [
+          0.015998916000000918,
+          0.01579875000000186,
+          0.016466917000002468,
+          0.016143792000001156,
+          0.016896791999997163
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.016796958999999667
+        ],
+        "warmup": [
+          0.017373499999997932
+        ],
+        "cli": [
+          0.017044167000001664,
+          0.01684891700000435,
+          0.01700937500000066,
+          0.016953082999997093,
+          0.017270374999995397
+        ],
+        "control_cli": [
+          0.01639033400000045,
+          0.015980500000004838,
+          0.016338374999996574,
+          0.015962083999994547,
+          0.01651300000000333
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    },
+    "build-bytes-concatenate-8-0": {
+      "before": {
+        "verify": [
+          0.017329791999999955
+        ],
+        "warmup": [
+          0.01703187499999359
+        ],
+        "cli": [
+          0.01700587500000239,
+          0.01665333400000435,
+          0.016914208999999403,
+          0.01701604200000162,
+          0.016822124999997357
+        ],
+        "control_cli": [
+          0.01665016700000166,
+          0.016367375000001516,
+          0.016748042000003238,
+          0.016150957999997217,
+          0.01641116699999401
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.017059041999999636
+        ],
+        "warmup": [
+          0.01708916699999463
+        ],
+        "cli": [
+          0.01703287499999817,
+          0.016871041000001696,
+          0.01711862500000194,
+          0.0181771670000046,
+          0.017014166999999247
+        ],
+        "control_cli": [
+          0.01673983300000259,
+          0.01623112499999735,
+          0.016730792000004158,
+          0.016998958999998592,
+          0.016633917000000054
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    }
+  },
+  "outputs": {
+    "build-string-builder-8-0": {
+      "commands": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/d45496400db21773da4f023bef74f74e64711f4b-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/build-string-builder-8-0/shared-aedc574c623fd305/main.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/a7fccee474d26abc456f14834c60c52b2c39f4ad-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/build-string-builder-8-0/shared-aedc574c623fd305/main.bnt"
+        ]
+      },
+      "controls": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/d45496400db21773da4f023bef74f74e64711f4b-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/a7fccee474d26abc456f14834c60c52b2c39f4ad-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.016697792000000433,
+          "status": 0,
+          "stdout": "16\n",
+          "stderr": "",
+          "validation": "verified"
+        },
+        "after": {
+          "seconds": 0.01691662500000035,
+          "status": 0,
+          "stdout": "16\n",
+          "stderr": "",
+          "validation": "verified"
+        }
+      }
+    },
+    "build-string-builder-all-8-0": {
+      "commands": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/d45496400db21773da4f023bef74f74e64711f4b-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/build-string-builder-all-8-0/shared-db7ab45f9c12a070/main.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/a7fccee474d26abc456f14834c60c52b2c39f4ad-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/build-string-builder-all-8-0/shared-db7ab45f9c12a070/main.bnt"
+        ]
+      },
+      "controls": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/d45496400db21773da4f023bef74f74e64711f4b-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/a7fccee474d26abc456f14834c60c52b2c39f4ad-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.01669266700000005,
+          "status": 0,
+          "stdout": "16\n",
+          "stderr": "",
+          "validation": "verified"
+        },
+        "after": {
+          "seconds": 0.017154957999999887,
+          "status": 0,
+          "stdout": "16\n",
+          "stderr": "",
+          "validation": "verified"
+        }
+      }
+    },
+    "build-string-concatenate-8-0": {
+      "commands": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/d45496400db21773da4f023bef74f74e64711f4b-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/build-string-concatenate-8-0/shared-18417871e5179779/main.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/a7fccee474d26abc456f14834c60c52b2c39f4ad-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/build-string-concatenate-8-0/shared-18417871e5179779/main.bnt"
+        ]
+      },
+      "controls": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/d45496400db21773da4f023bef74f74e64711f4b-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/a7fccee474d26abc456f14834c60c52b2c39f4ad-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.0166887090000003,
+          "status": 0,
+          "stdout": "16\n",
+          "stderr": "",
+          "validation": "verified"
+        },
+        "after": {
+          "seconds": 0.01648449999999979,
+          "status": 0,
+          "stdout": "16\n",
+          "stderr": "",
+          "validation": "verified"
+        }
+      }
+    },
+    "build-string-join-8-0": {
+      "commands": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/d45496400db21773da4f023bef74f74e64711f4b-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/build-string-join-8-0/shared-38036235b4287bd3/main.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/a7fccee474d26abc456f14834c60c52b2c39f4ad-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/build-string-join-8-0/shared-38036235b4287bd3/main.bnt"
+        ]
+      },
+      "controls": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/d45496400db21773da4f023bef74f74e64711f4b-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/a7fccee474d26abc456f14834c60c52b2c39f4ad-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.01634845799999951,
+          "status": 0,
+          "stdout": "16\n",
+          "stderr": "",
+          "validation": "verified"
+        },
+        "after": {
+          "seconds": 0.01682137500000014,
+          "status": 0,
+          "stdout": "16\n",
+          "stderr": "",
+          "validation": "verified"
+        }
+      }
+    },
+    "build-list-builder-8-0": {
+      "commands": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/d45496400db21773da4f023bef74f74e64711f4b-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/build-list-builder-8-0/shared-827f5946b590049b/main.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/a7fccee474d26abc456f14834c60c52b2c39f4ad-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/build-list-builder-8-0/shared-827f5946b590049b/main.bnt"
+        ]
+      },
+      "controls": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/d45496400db21773da4f023bef74f74e64711f4b-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/a7fccee474d26abc456f14834c60c52b2c39f4ad-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.01726145800000012,
+          "status": 0,
+          "stdout": "16\n",
+          "stderr": "",
+          "validation": "verified"
+        },
+        "after": {
+          "seconds": 0.016677542000000045,
+          "status": 0,
+          "stdout": "16\n",
+          "stderr": "",
+          "validation": "verified"
+        }
+      }
+    },
+    "build-list-builder-all-8-0": {
+      "commands": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/d45496400db21773da4f023bef74f74e64711f4b-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/build-list-builder-all-8-0/shared-72d8cdf451b1f65d/main.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/a7fccee474d26abc456f14834c60c52b2c39f4ad-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/build-list-builder-all-8-0/shared-72d8cdf451b1f65d/main.bnt"
+        ]
+      },
+      "controls": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/d45496400db21773da4f023bef74f74e64711f4b-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/a7fccee474d26abc456f14834c60c52b2c39f4ad-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.016665708000000556,
+          "status": 0,
+          "stdout": "16\n",
+          "stderr": "",
+          "validation": "verified"
+        },
+        "after": {
+          "seconds": 0.016914666999999994,
+          "status": 0,
+          "stdout": "16\n",
+          "stderr": "",
+          "validation": "verified"
+        }
+      }
+    },
+    "build-list-concatenate-8-0": {
+      "commands": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/d45496400db21773da4f023bef74f74e64711f4b-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/build-list-concatenate-8-0/shared-9fa05c4c609e39f2/main.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/a7fccee474d26abc456f14834c60c52b2c39f4ad-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/build-list-concatenate-8-0/shared-9fa05c4c609e39f2/main.bnt"
+        ]
+      },
+      "controls": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/d45496400db21773da4f023bef74f74e64711f4b-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/a7fccee474d26abc456f14834c60c52b2c39f4ad-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.016679165999999412,
+          "status": 0,
+          "stdout": "16\n",
+          "stderr": "",
+          "validation": "verified"
+        },
+        "after": {
+          "seconds": 0.016540541999999547,
+          "status": 0,
+          "stdout": "16\n",
+          "stderr": "",
+          "validation": "verified"
+        }
+      }
+    },
+    "build-list-fold-8-0": {
+      "commands": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/d45496400db21773da4f023bef74f74e64711f4b-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/build-list-fold-8-0/shared-0ffd6b07a29089f9/main.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/a7fccee474d26abc456f14834c60c52b2c39f4ad-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/build-list-fold-8-0/shared-0ffd6b07a29089f9/main.bnt"
+        ]
+      },
+      "controls": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/d45496400db21773da4f023bef74f74e64711f4b-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/a7fccee474d26abc456f14834c60c52b2c39f4ad-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.01702741600000035,
+          "status": 0,
+          "stdout": "16\n",
+          "stderr": "",
+          "validation": "verified"
+        },
+        "after": {
+          "seconds": 0.016870542000000377,
+          "status": 0,
+          "stdout": "16\n",
+          "stderr": "",
+          "validation": "verified"
+        }
+      }
+    },
+    "build-bytes-builder-8-0": {
+      "commands": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/d45496400db21773da4f023bef74f74e64711f4b-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/build-bytes-builder-8-0/shared-91eb43b922a3d3e9/main.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/a7fccee474d26abc456f14834c60c52b2c39f4ad-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/build-bytes-builder-8-0/shared-91eb43b922a3d3e9/main.bnt"
+        ]
+      },
+      "controls": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/d45496400db21773da4f023bef74f74e64711f4b-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/a7fccee474d26abc456f14834c60c52b2c39f4ad-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.016674582999999465,
+          "status": 0,
+          "stdout": "16\n",
+          "stderr": "",
+          "validation": "verified"
+        },
+        "after": {
+          "seconds": 0.01679150000000007,
+          "status": 0,
+          "stdout": "16\n",
+          "stderr": "",
+          "validation": "verified"
+        }
+      }
+    },
+    "build-bytes-builder-all-8-0": {
+      "commands": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/d45496400db21773da4f023bef74f74e64711f4b-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/build-bytes-builder-all-8-0/shared-9abbbf1dc5da2622/main.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/a7fccee474d26abc456f14834c60c52b2c39f4ad-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/build-bytes-builder-all-8-0/shared-9abbbf1dc5da2622/main.bnt"
+        ]
+      },
+      "controls": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/d45496400db21773da4f023bef74f74e64711f4b-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/a7fccee474d26abc456f14834c60c52b2c39f4ad-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.01678291600000037,
+          "status": 0,
+          "stdout": "16\n",
+          "stderr": "",
+          "validation": "verified"
+        },
+        "after": {
+          "seconds": 0.016796958999999667,
+          "status": 0,
+          "stdout": "16\n",
+          "stderr": "",
+          "validation": "verified"
+        }
+      }
+    },
+    "build-bytes-concatenate-8-0": {
+      "commands": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/d45496400db21773da4f023bef74f74e64711f4b-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/build-bytes-concatenate-8-0/shared-79cbeddd0bf316ac/main.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/a7fccee474d26abc456f14834c60c52b2c39f4ad-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/build-bytes-concatenate-8-0/shared-79cbeddd0bf316ac/main.bnt"
+        ]
+      },
+      "controls": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/d45496400db21773da4f023bef74f74e64711f4b-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/a7fccee474d26abc456f14834c60c52b2c39f4ad-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.017329791999999955,
+          "status": 0,
+          "stdout": "16\n",
+          "stderr": "",
+          "validation": "verified"
+        },
+        "after": {
+          "seconds": 0.017059041999999636,
+          "status": 0,
+          "stdout": "16\n",
+          "stderr": "",
+          "validation": "verified"
+        }
+      }
+    }
+  }
+}

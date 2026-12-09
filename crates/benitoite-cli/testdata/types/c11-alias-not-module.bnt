@@ -1,0 +1,8 @@
+// spec: 01-02 Type aliases (first release)
+type UserId = Integer
+function bad() -> String
+  return UserId.toString(1)
+end function
+function main() -> Unit
+  ()
+end function

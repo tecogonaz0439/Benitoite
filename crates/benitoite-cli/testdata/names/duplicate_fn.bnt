@@ -1,0 +1,10 @@
+// spec: 01-03 Top-level namespace
+function value() -> Integer
+  return 1
+end function
+	function value() -> Integer
+  return 2
+end function
+function main() -> Unit
+  return ()
+end function

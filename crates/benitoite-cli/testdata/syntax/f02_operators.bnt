@@ -1,0 +1,11 @@
+// spec: 01-02 Operator precedence and associativity
+// spec: 01-01 Line breaks as separators
+function check(x: Integer) -> Boolean
+  return not (x <> 0)
+    or (x div 2 mod 2 = 0)
+      and (x + 1 * 2 >= 4)
+end function
+
+function main() -> Unit
+  bind _ <- check(4)
+end function

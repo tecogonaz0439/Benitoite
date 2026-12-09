@@ -1,0 +1,8 @@
+// spec: 01-01 Comments
+// spec: 01-01 String literals
+import Benitoite.Unofficial.IO.Console
+
+function main() -> Unit uses Console.Write
+  // This comment does not start a string.
+  return Console.writeLine("// this is text") // This is a trailing comment.
+end function

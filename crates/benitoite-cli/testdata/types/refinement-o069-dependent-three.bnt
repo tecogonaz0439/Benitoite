@@ -1,0 +1,11 @@
+// 依存する関数型の引数が三つのとき、葉の述語が前の引数を名前で読む形。反例と求める
+// 条件は、内側から数えた番号ではなく引数の名前（`b`）で示す。
+function apply(f: function(a: Integer, b: Integer, c: Integer{v | 0 < v}) -> Unit) -> Unit
+  f(a: 1, b: 2, c: 3)
+end function
+function main() -> Unit
+  bind g <- lambda(a: Integer, b: Integer, c: Integer{v | b < v}) -> Unit
+    ()
+  end lambda
+  apply(f: g)
+end function

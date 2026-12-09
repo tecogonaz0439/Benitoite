@@ -1,0 +1,13 @@
+import Benitoite.Unofficial.Scope
+function sample(bases: Scope.PathBases, input: String) -> String
+ bind checked <- Scope.checkPathIn(pattern: "/data/a", path: input)
+ return match checked with
+ case Result.Ok(value) -> bind original <- Scope.pathInValue(path: value)
+ bind wide: Scope.PathIn <- Scope.widenPathIn(path: value)
+ bind middle <- Scope.pathInValue(path: wide)
+ bind top: Scope.PathIn <- Scope.widenPathIn(path: wide)
+ bind final <- Scope.pathInValue(path: top)
+ original + middle + final
+ case Result.Error(_) -> "missing"
+ end match
+end function

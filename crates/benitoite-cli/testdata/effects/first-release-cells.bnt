@@ -1,0 +1,12 @@
+// spec: 01-07 Mutable cells (first release)
+function countNonEmpty(lines: List[String]) -> Integer uses State
+  bind n <- Reference.new(0)
+  List.forEach(xs: lines, f: lambda(value)
+    if String.trim(value) <> "" then Reference.set(reference: n, value: Reference.get(n) + 1) end if
+  end lambda)
+  return Reference.get(n)
+end function
+
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,37 @@
+[package]
+name = "benitoite-vm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+default = ["gc-mark-sweep"]
+gc-mark-sweep = []
+gc-stress = ["benitoite-core/gc-stress"]
+heap-verify = ["benitoite-core/heap-verify"]
+heap-per-object = []
+test-hooks = ["benitoite-core/test-hooks"]
+
+[dependencies]
+benitoite-core = { path = "../benitoite-core" }
+getrandom = { workspace = true }
+httparse = { workspace = true }
+jiff = { workspace = true }
+mio = { workspace = true }
+rustix = { workspace = true }
+serde_json = { workspace = true }
+signal-hook = { workspace = true }
+signal-hook-mio = { workspace = true }
+
+[dev-dependencies]
+benitoite-core = { path = "../benitoite-core", features = ["test-hooks"] }
+benitoite-vm = { path = ".", features = ["test-hooks"] }
+benitoite-std = { path = "../benitoite-std", features = ["test-hooks"] }
+benitoite-wasmhost = { path = "../benitoite-wasmhost" }
+benitoite-refinterp = { path = "../benitoite-refinterp" }
+wat = { workspace = true }

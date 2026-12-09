@@ -1,0 +1,6 @@
+// spec: 01-03 Resolution of qualified names
+import Benitoite.String as S
+
+function main() -> Unit
+  bind _ <- S.length("abc")
+end function

@@ -1,0 +1,19 @@
+function need(n: Integer{v | v = 1}) -> Unit
+  ()
+end function
+
+function probe(flag: Boolean) -> Unit
+  bind y <- (1)
+  if flag then
+    shadow y <- y
+    need(n: y)
+  else
+    shadow y <- (1)
+    need(n: y)
+  end if
+  bind last <- (1)
+end function
+
+function main() -> Unit
+  ()
+end function

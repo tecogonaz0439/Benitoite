@@ -1,0 +1,13 @@
+// spec: 01-07 Closed scope arguments
+import Benitoite.Unofficial.Scope
+function main() -> Unit
+  // 旧の checkPathIn が断る相対形・起点付きの字面は、At が受けるので案内を付ける。
+  bind relativePattern <- Scope.checkPathIn(pattern: "data/**", path: "/data/a")
+  bind basedPattern <- Scope.checkPathIn(pattern: "{root}/data/**", path: "/data/a")
+  bind relativeTarget <- Scope.checkPathIn(pattern: "/data/**", path: "data/a")
+  // At も断る字面、PathIn を返さない checkPath、絶対形どうしの不所属には案内を付けない。
+  bind malformed <- Scope.checkPathIn(pattern: "/data/../**", path: "/data/a")
+  bind unchecked <- Scope.checkPath(pattern: "data/**", path: "/data/a")
+  bind outside <- Scope.checkPathIn(pattern: "/data/**", path: "/other/a")
+  ()
+end function

@@ -1,0 +1,6 @@
+function need(n: Integer, x: Integer{v | v < n}) -> Unit
+  ()
+end function
+function use(k: Integer) -> Unit
+  need(n: k, x: k - 1)
+end function

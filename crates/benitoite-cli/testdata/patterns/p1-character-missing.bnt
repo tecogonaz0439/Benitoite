@@ -1,0 +1,9 @@
+// spec: 01-05 Exhaustiveness checking
+function incomplete(c: Character) -> Unit
+  match c with
+  case 'a' -> ()
+  end match
+end function
+function main() -> Unit
+  ()
+end function

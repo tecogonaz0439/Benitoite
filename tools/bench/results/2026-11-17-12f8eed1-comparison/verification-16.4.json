@@ -1,0 +1,274 @@
+{
+  "property-seven-24-20-1000-all-ok": {
+    "before": {
+      "seconds": 0.045231625000013764,
+      "status": 0,
+      "stdout": "reduced=[7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7]\nmessage=bad\nshrinks=20\nshrinkWork=689\nlimitReached=true\n",
+      "stderr": "",
+      "validation": "verified"
+    },
+    "after": {
+      "seconds": 0.046983582999985174,
+      "status": 0,
+      "stdout": "reduced=[7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7]\nmessage=bad\nshrinks=20\nshrinkWork=689\nlimitReached=true\n",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "property-seven-24-20-1000-always-error": {
+    "before": {
+      "seconds": 0.04539241699998797,
+      "status": 0,
+      "stdout": "reduced=[]\nmessage=bad\nshrinks=1\nshrinkWork=4\nlimitReached=false\n",
+      "stderr": "",
+      "validation": "verified"
+    },
+    "after": {
+      "seconds": 0.045919540999989295,
+      "status": 0,
+      "stdout": "reduced=[]\nmessage=bad\nshrinks=1\nshrinkWork=4\nlimitReached=false\n",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "property-distinct-24-20-1000-all-ok": {
+    "before": {
+      "seconds": 0.045540916000021525,
+      "status": 0,
+      "stdout": "reduced=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]\nmessage=bad\nshrinks=20\nshrinkWork=251\nlimitReached=true\n",
+      "stderr": "",
+      "validation": "verified"
+    },
+    "after": {
+      "seconds": 0.04458587499999567,
+      "status": 0,
+      "stdout": "reduced=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]\nmessage=bad\nshrinks=20\nshrinkWork=251\nlimitReached=true\n",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "property-distinct-24-20-1000-always-error": {
+    "before": {
+      "seconds": 0.044955458000004,
+      "status": 0,
+      "stdout": "reduced=[]\nmessage=bad\nshrinks=1\nshrinkWork=4\nlimitReached=false\n",
+      "stderr": "",
+      "validation": "verified"
+    },
+    "after": {
+      "seconds": 0.04411241700000801,
+      "status": 0,
+      "stdout": "reduced=[]\nmessage=bad\nshrinks=1\nshrinkWork=4\nlimitReached=false\n",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "property-zero-24-20-1000-all-ok": {
+    "before": {
+      "seconds": 0.04713391699999647,
+      "status": 0,
+      "stdout": "reduced=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]\nmessage=bad\nshrinks=5\nshrinkWork=504\nlimitReached=false\n",
+      "stderr": "",
+      "validation": "verified"
+    },
+    "after": {
+      "seconds": 0.04647558400000662,
+      "status": 0,
+      "stdout": "reduced=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]\nmessage=bad\nshrinks=5\nshrinkWork=504\nlimitReached=false\n",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "property-zero-24-20-1000-always-error": {
+    "before": {
+      "seconds": 0.04634337499999219,
+      "status": 0,
+      "stdout": "reduced=[]\nmessage=bad\nshrinks=1\nshrinkWork=4\nlimitReached=false\n",
+      "stderr": "",
+      "validation": "verified"
+    },
+    "after": {
+      "seconds": 0.045031708999999864,
+      "status": 0,
+      "stdout": "reduced=[]\nmessage=bad\nshrinks=1\nshrinkWork=4\nlimitReached=false\n",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "property-max-24-20-1000-all-ok": {
+    "before": {
+      "seconds": 0.04690495799999894,
+      "status": 0,
+      "stdout": "reduced=[9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807]\nmessage=bad\nshrinks=20\nshrinkWork=681\nlimitReached=true\n",
+      "stderr": "",
+      "validation": "verified"
+    },
+    "after": {
+      "seconds": 0.04600995799998486,
+      "status": 0,
+      "stdout": "reduced=[9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807]\nmessage=bad\nshrinks=20\nshrinkWork=681\nlimitReached=true\n",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "property-max-24-20-1000-always-error": {
+    "before": {
+      "seconds": 0.04421329199999491,
+      "status": 0,
+      "stdout": "reduced=[]\nmessage=bad\nshrinks=1\nshrinkWork=4\nlimitReached=false\n",
+      "stderr": "",
+      "validation": "verified"
+    },
+    "after": {
+      "seconds": 0.04479316699999458,
+      "status": 0,
+      "stdout": "reduced=[]\nmessage=bad\nshrinks=1\nshrinkWork=4\nlimitReached=false\n",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "order-string-candidates": {
+    "before": {
+      "seconds": 0.04401483300000564,
+      "status": 0,
+      "stdout": "[\"\\\"\\\"\", \"\\\"🙂Z\\\"\", \"\\\"あZ\\\"\", \"\\\"あé\\\"\", \"\\\"é🙂Z\\\"\", \"\\\"あ🙂Z\\\"\", \"\\\"あéZ\\\"\", \"\\\"あé🙂\\\"\"]\n",
+      "stderr": "",
+      "validation": "verified"
+    },
+    "after": {
+      "seconds": 0.04386604100000113,
+      "status": 0,
+      "stdout": "[\"\\\"\\\"\", \"\\\"🙂Z\\\"\", \"\\\"あZ\\\"\", \"\\\"あé\\\"\", \"\\\"é🙂Z\\\"\", \"\\\"あ🙂Z\\\"\", \"\\\"あéZ\\\"\", \"\\\"あé🙂\\\"\"]\n",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "order-string-all-ok": {
+    "before": {
+      "seconds": 0.04492433300001153,
+      "status": 0,
+      "stdout": "reduced=\"あé🙂Z\"\nmessage=bad\nshrinks=20\nshrinkWork=266\nlimitReached=true\n",
+      "stderr": "",
+      "validation": "verified"
+    },
+    "after": {
+      "seconds": 0.04497766599999409,
+      "status": 0,
+      "stdout": "reduced=\"あé🙂Z\"\nmessage=bad\nshrinks=20\nshrinkWork=266\nlimitReached=true\n",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "order-string-always-error": {
+    "before": {
+      "seconds": 0.04505341600000179,
+      "status": 0,
+      "stdout": "reduced=\"\"\nmessage=bad\nshrinks=1\nshrinkWork=4\nlimitReached=false\n",
+      "stderr": "",
+      "validation": "verified"
+    },
+    "after": {
+      "seconds": 0.045117207999993525,
+      "status": 0,
+      "stdout": "reduced=\"\"\nmessage=bad\nshrinks=1\nshrinkWork=4\nlimitReached=false\n",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "order-map-candidates": {
+    "before": {
+      "seconds": 0.04437004100000763,
+      "status": 0,
+      "stdout": "[\"[Pair(\\\"z\\\", 7), Pair(\\\"é\\\", 1)]\", \"[Pair(\\\"a\\\", 3), Pair(\\\"é\\\", 1)]\", \"[Pair(\\\"a\\\", 3), Pair(\\\"z\\\", 7)]\", \"[Pair(\\\"a\\\", 0), Pair(\\\"z\\\", 7), Pair(\\\"é\\\", 1)]\", \"[Pair(\\\"a\\\", 1), Pair(\\\"z\\\", 7), Pair(\\\"é\\\", 1)]\", \"[Pair(\\\"a\\\", 3), Pair(\\\"z\\\", 0), Pair(\\\"é\\\", 1)]\", \"[Pair(\\\"a\\\", 3), Pair(\\\"z\\\", 3), Pair(\\\"é\\\", 1)]\", \"[Pair(\\\"a\\\", 3), Pair(\\\"z\\\", 1), Pair(\\\"é\\\", 1)]\"]\n",
+      "stderr": "",
+      "validation": "verified"
+    },
+    "after": {
+      "seconds": 0.043885375000002114,
+      "status": 0,
+      "stdout": "[\"[Pair(\\\"z\\\", 7), Pair(\\\"é\\\", 1)]\", \"[Pair(\\\"a\\\", 3), Pair(\\\"é\\\", 1)]\", \"[Pair(\\\"a\\\", 3), Pair(\\\"z\\\", 7)]\", \"[Pair(\\\"a\\\", 0), Pair(\\\"z\\\", 7), Pair(\\\"é\\\", 1)]\", \"[Pair(\\\"a\\\", 1), Pair(\\\"z\\\", 7), Pair(\\\"é\\\", 1)]\", \"[Pair(\\\"a\\\", 3), Pair(\\\"z\\\", 0), Pair(\\\"é\\\", 1)]\", \"[Pair(\\\"a\\\", 3), Pair(\\\"z\\\", 3), Pair(\\\"é\\\", 1)]\", \"[Pair(\\\"a\\\", 3), Pair(\\\"z\\\", 1), Pair(\\\"é\\\", 1)]\"]\n",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "order-map-all-ok": {
+    "before": {
+      "seconds": 0.0449128749999943,
+      "status": 0,
+      "stdout": "reduced=[Pair(\"a\", 3), Pair(\"z\", 7), Pair(\"é\", 1)]\nmessage=bad\nshrinks=9\nshrinkWork=71\nlimitReached=false\n",
+      "stderr": "",
+      "validation": "verified"
+    },
+    "after": {
+      "seconds": 0.04527358299998241,
+      "status": 0,
+      "stdout": "reduced=[Pair(\"a\", 3), Pair(\"z\", 7), Pair(\"é\", 1)]\nmessage=bad\nshrinks=9\nshrinkWork=71\nlimitReached=false\n",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "order-map-always-error": {
+    "before": {
+      "seconds": 0.044638332999994645,
+      "status": 0,
+      "stdout": "reduced=[]\nmessage=bad\nshrinks=3\nshrinkWork=11\nlimitReached=false\n",
+      "stderr": "",
+      "validation": "verified"
+    },
+    "after": {
+      "seconds": 0.044226459000014984,
+      "status": 0,
+      "stdout": "reduced=[]\nmessage=bad\nshrinks=3\nshrinkWork=11\nlimitReached=false\n",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "order-record-candidates": {
+    "before": {
+      "seconds": 0.04543166700000256,
+      "status": 0,
+      "stdout": "[\"0,3\", \"3,3\", \"1,3\", \"7,0\", \"7,1\"]\n",
+      "stderr": "",
+      "validation": "verified"
+    },
+    "after": {
+      "seconds": 0.044570042000003696,
+      "status": 0,
+      "stdout": "[\"0,3\", \"3,3\", \"1,3\", \"7,0\", \"7,1\"]\n",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "order-record-all-ok": {
+    "before": {
+      "seconds": 0.04579716699998926,
+      "status": 0,
+      "stdout": "reduced=7,3\nmessage=bad\nshrinks=5\nshrinkWork=15\nlimitReached=false\n",
+      "stderr": "",
+      "validation": "verified"
+    },
+    "after": {
+      "seconds": 0.044343125000011696,
+      "status": 0,
+      "stdout": "reduced=7,3\nmessage=bad\nshrinks=5\nshrinkWork=15\nlimitReached=false\n",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "order-record-always-error": {
+    "before": {
+      "seconds": 0.045243750000025784,
+      "status": 0,
+      "stdout": "reduced=0,0\nmessage=bad\nshrinks=2\nshrinkWork=13\nlimitReached=false\n",
+      "stderr": "",
+      "validation": "verified"
+    },
+    "after": {
+      "seconds": 0.04427175000000716,
+      "status": 0,
+      "stdout": "reduced=0,0\nmessage=bad\nshrinks=2\nshrinkWork=13\nlimitReached=false\n",
+      "stderr": "",
+      "validation": "verified"
+    }
+  }
+}

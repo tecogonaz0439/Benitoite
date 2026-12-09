@@ -1,0 +1,15 @@
+{
+  "command": [
+    "tools/bench/compare/run.py",
+    "--tier",
+    "short",
+    "--state",
+    "before=80e8127a4f7edff946529153b2002666cc35edc1",
+    "--state",
+    "after=a7fccee474d26abc456f14834c60c52b2c39f4ad",
+    "--name",
+    "m014-r10a-stage-fix"
+  ],
+  "seconds": 130.360021291,
+  "resumed": false
+}

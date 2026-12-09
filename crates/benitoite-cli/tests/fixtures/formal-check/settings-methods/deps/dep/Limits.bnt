@@ -1,0 +1,18 @@
+public function inherits(x: Integer{v | 0 <= v}) -> Integer{v | -1 <= v}
+  return x
+end function
+
+trait Measure[T]
+  function measure(x: Integer{v | 0 < v}, tag: T) -> Integer{v | 1 < v}
+end trait
+
+implement Measure[Boolean]
+  function measure(x: Integer{v | 0 < v}, tag: Boolean) -> Integer{v | 1 < v}
+    return x + 1
+  end function
+end implement
+
+public function probe() -> Unit
+  bind _ <- Measure.measure(x: 1, tag: true)
+  return ()
+end function

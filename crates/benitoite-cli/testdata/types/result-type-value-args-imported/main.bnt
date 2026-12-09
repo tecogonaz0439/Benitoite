@@ -1,0 +1,11 @@
+// spec: 01-02 Type aliases (first release)
+import Lib.Bounds as Bounds
+
+function identity(value: Bounds.Exact(0)) -> Bounds.Exact(0)
+  return value
+end function
+
+function main() -> Unit
+  bind _: Integer <- identity(0)
+  ()
+end function

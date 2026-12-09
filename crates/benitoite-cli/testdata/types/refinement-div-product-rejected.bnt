@@ -1,0 +1,9 @@
+function divCase(x: Integer{v | v div 2 = 0}) -> Unit
+  ()
+end function
+function productCase(a: Integer, b: Integer, x: Integer{v | v = a * b}) -> Unit
+  ()
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Separate from timings; choose INPUT and STATE, then run profile_summary.py.
+set -eu
+: "${INPUT:?absolute input path required}"
+: "${STATE:=after}"
+mkdir -p /Users/tecogonaz/src/Benitoite/tools/bench/results/2026-11-17-a5782b3c-comparison/profiles
+: "${COMMAND:=check}"
+if [ "$STATE" = before ]; then
+ BENITOITE_DEV_IO_MODE=direct samply record --save-only --unstable-presymbolicate -o /Users/tecogonaz/src/Benitoite/tools/bench/results/2026-11-17-a5782b3c-comparison/profiles/before.json.gz -- /Users/tecogonaz/src/Benitoite/target/bench/builds/46f3ff1ea104039c1a1cb777f94b91e864ab0f91-default/release/benitoite "$COMMAND" "$INPUT"
+fi
+if [ "$STATE" = after ]; then
+ BENITOITE_DEV_IO_MODE=direct samply record --save-only --unstable-presymbolicate -o /Users/tecogonaz/src/Benitoite/tools/bench/results/2026-11-17-a5782b3c-comparison/profiles/after.json.gz -- /Users/tecogonaz/src/Benitoite/target/bench/builds/a5782b3c592581badd9164c29c4feb0de37a7745-default/release/benitoite "$COMMAND" "$INPUT"
+fi

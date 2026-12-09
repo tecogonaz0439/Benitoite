@@ -1,0 +1,913 @@
+{
+  "section": "runtime",
+  "phase_seconds": {
+    "verify": 0.3848042089999808,
+    "cli": 3.57624716899997,
+    "warmup": 0.39755558500002053,
+    "probe_warmup": 0,
+    "rss": 0,
+    "stages": 0,
+    "alloc": 0,
+    "external_observer": 0
+  },
+  "measurements": {
+    "runtime-fib-short": {
+      "before": {
+        "verify": [
+          0.02129666600001201
+        ],
+        "warmup": [
+          0.020752958000002764
+        ],
+        "cli": [
+          0.02096229200000721,
+          0.021376459000009618,
+          0.02113441699998475,
+          0.021738292000009096,
+          0.021242583000002924
+        ],
+        "control_cli": [
+          0.0181677079999929,
+          0.01858808299999737,
+          0.01849287500002106,
+          0.01867150000001061,
+          0.018330791000011004
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.021266124999982594
+        ],
+        "warmup": [
+          0.02107899999998608
+        ],
+        "cli": [
+          0.021622499999978118,
+          0.021287208000018154,
+          0.021542457999998987,
+          0.022603875000015705,
+          0.021699000000012347
+        ],
+        "control_cli": [
+          0.01856729200000018,
+          0.018535041999996338,
+          0.01876466600000981,
+          0.018870500000019774,
+          0.018767499999995607
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    },
+    "runtime-loop-short": {
+      "before": {
+        "verify": [
+          0.027430083000012928
+        ],
+        "warmup": [
+          0.030582834000000503
+        ],
+        "cli": [
+          0.0297765830000003,
+          0.029326375000010785,
+          0.028588167000009435,
+          0.029506917000020394,
+          0.02936616699997785
+        ],
+        "control_cli": [
+          0.020258250000011913,
+          0.019682500000016034,
+          0.020201291999995874,
+          0.020956417000007832,
+          0.020441209000011895
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.027134833000019398
+        ],
+        "warmup": [
+          0.030027416999985235
+        ],
+        "cli": [
+          0.03313287499997841,
+          0.03588933300000008,
+          0.028933375000008255,
+          0.029455584000004364,
+          0.02850349999999935
+        ],
+        "control_cli": [
+          0.02151570800000968,
+          0.023421750000011343,
+          0.020107082999999193,
+          0.020511874999982638,
+          0.01961508299999082
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    },
+    "runtime-list-short": {
+      "before": {
+        "verify": [
+          0.0326449580000201
+        ],
+        "warmup": [
+          0.034491874999986294
+        ],
+        "cli": [
+          0.035294292000003225,
+          0.038613125000011905,
+          0.036893125000005966,
+          0.03941020799999251,
+          0.038325500000013335
+        ],
+        "control_cli": [
+          0.019644083000002865,
+          0.021963124999984984,
+          0.021032375000004322,
+          0.02180283399999894,
+          0.02187962499999685
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.03286566699998161
+        ],
+        "warmup": [
+          0.03426558399999635
+        ],
+        "cli": [
+          0.03781237499998724,
+          0.04017262499999674,
+          0.039970375000024205,
+          0.03658637499998463,
+          0.037497541000021783
+        ],
+        "control_cli": [
+          0.021253290999993624,
+          0.021642499999984466,
+          0.02344195800000648,
+          0.02096195799998668,
+          0.02108479099999272
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    },
+    "runtime-tree-short": {
+      "before": {
+        "verify": [
+          0.021534792000011294
+        ],
+        "warmup": [
+          0.023351165999997647
+        ],
+        "cli": [
+          0.023946999999992613,
+          0.023899875000012116,
+          0.023719375000013088,
+          0.02230366599999911,
+          0.021883750000000646
+        ],
+        "control_cli": [
+          0.020487165999981016,
+          0.020881542000012132,
+          0.020328833000007762,
+          0.01935124999999971,
+          0.01877016700001377
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.02193787499999189
+        ],
+        "warmup": [
+          0.024355000000014115
+        ],
+        "cli": [
+          0.024983458999997765,
+          0.024056540999993103,
+          0.023087042000014435,
+          0.022670666999999867,
+          0.022260084000009783
+        ],
+        "control_cli": [
+          0.020447042000000692,
+          0.02058408399997802,
+          0.020206791999981988,
+          0.01910774999998921,
+          0.018693083000016486
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    },
+    "runtime-eval-short": {
+      "before": {
+        "verify": [
+          0.025856624999988753
+        ],
+        "warmup": [
+          0.025998999999984562
+        ],
+        "cli": [
+          0.02735737499997981,
+          0.02569454100000712,
+          0.026001000000007934,
+          0.025633083000002443,
+          0.025262916999992058
+        ],
+        "control_cli": [
+          0.019117915999999013,
+          0.018530333000001065,
+          0.018045499999999493,
+          0.01797741699999733,
+          0.017997875000020258
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.026362541999986888
+        ],
+        "warmup": [
+          0.02630708300000606
+        ],
+        "cli": [
+          0.0272482919999959,
+          0.026755999999977575,
+          0.02679783299998917,
+          0.02633883400000059,
+          0.025534332999995968
+        ],
+        "control_cli": [
+          0.019725790999984838,
+          0.0179745420000188,
+          0.018682874999996102,
+          0.017785540999994964,
+          0.01870349999998666
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    },
+    "runtime-string-short": {
+      "before": {
+        "verify": [
+          0.020365499999996928
+        ],
+        "warmup": [
+          0.019807583000016393
+        ],
+        "cli": [
+          0.02068712499999492,
+          0.02035870800000339,
+          0.020604708999997,
+          0.02121020899997461,
+          0.021283583000013095
+        ],
+        "control_cli": [
+          0.018895749999984446,
+          0.01835629199999289,
+          0.018593291000001955,
+          0.019511083999987022,
+          0.019886834000004683
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.020654457999995657
+        ],
+        "warmup": [
+          0.022055958999999348
+        ],
+        "cli": [
+          0.02077208299999711,
+          0.02120733399999608,
+          0.020260583000009547,
+          0.020197249999995392,
+          0.020916459000005716
+        ],
+        "control_cli": [
+          0.01845791700000632,
+          0.0185888339999849,
+          0.01874745799997868,
+          0.018389792000022,
+          0.019239165999977104
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    },
+    "runtime-println-short": {
+      "before": {
+        "verify": [
+          0.020453292000013334
+        ],
+        "warmup": [
+          0.021111959000023717
+        ],
+        "cli": [
+          0.02051583299999038,
+          0.020411499999994476,
+          0.02022650000000681,
+          0.02024595800000384,
+          0.020492582999992237
+        ],
+        "control_cli": [
+          0.01870825000000309,
+          0.018631084000020337,
+          0.018357915999985153,
+          0.018094457999978886,
+          0.018687749999998005
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.02035937499999818
+        ],
+        "warmup": [
+          0.021229042000015852
+        ],
+        "cli": [
+          0.020779708999981494,
+          0.020521666999997024,
+          0.020527041999997664,
+          0.019913333000005196,
+          0.020015833000002203
+        ],
+        "control_cli": [
+          0.01845712499999763,
+          0.018248625000012453,
+          0.018118334000007508,
+          0.018198208999990584,
+          0.018382209000009198
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    },
+    "runtime-lines-short": {
+      "before": {
+        "verify": [
+          0.02165604099999996
+        ],
+        "warmup": [
+          0.021118583000003355
+        ],
+        "cli": [
+          0.021107666999995445,
+          0.021988792000001922,
+          0.02164687499998763,
+          0.021404582999991817,
+          0.02147245799997677
+        ],
+        "control_cli": [
+          0.018230208000005632,
+          0.018526583999999957,
+          0.019220000000018445,
+          0.01818975000000478,
+          0.018298708000003217
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      },
+      "after": {
+        "verify": [
+          0.021348375000002306
+        ],
+        "warmup": [
+          0.02102054200000225
+        ],
+        "cli": [
+          0.021076792000002342,
+          0.021834667000007357,
+          0.02173670900000957,
+          0.021635415999980978,
+          0.021677041999993207
+        ],
+        "control_cli": [
+          0.01835900000000379,
+          0.018600165999998808,
+          0.018774500000006356,
+          0.01856579099998612,
+          0.018551124999987678
+        ],
+        "stages": [],
+        "probe_warmup": [],
+        "typeck": [],
+        "load_parse": [],
+        "reparse": [],
+        "resolve": [],
+        "rss": [],
+        "rss_bytes": [],
+        "alloc": []
+      }
+    }
+  },
+  "outputs": {
+    "runtime-fib-short": {
+      "commands": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/303cb67485ed78eeb37a66d66db215fc54962e8e-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/runtime-fib-short/shared-523cfb034e81cbc2/main.bnt",
+          "20"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/01cc2a1d60996e964095cf05ad9a3deb08217f7a-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/runtime-fib-short/shared-523cfb034e81cbc2/main.bnt",
+          "20"
+        ]
+      },
+      "controls": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/303cb67485ed78eeb37a66d66db215fc54962e8e-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/01cc2a1d60996e964095cf05ad9a3deb08217f7a-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.02129666600001201,
+          "status": 0,
+          "stdout": "6765\n",
+          "stderr": "",
+          "validation": "verified"
+        },
+        "after": {
+          "seconds": 0.021266124999982594,
+          "status": 0,
+          "stdout": "6765\n",
+          "stderr": "",
+          "validation": "verified"
+        }
+      }
+    },
+    "runtime-loop-short": {
+      "commands": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/303cb67485ed78eeb37a66d66db215fc54962e8e-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/runtime-loop-short/shared-59e0e7fdf3bc172b/main.bnt",
+          "100000"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/01cc2a1d60996e964095cf05ad9a3deb08217f7a-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/runtime-loop-short/shared-59e0e7fdf3bc172b/main.bnt",
+          "100000"
+        ]
+      },
+      "controls": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/303cb67485ed78eeb37a66d66db215fc54962e8e-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/01cc2a1d60996e964095cf05ad9a3deb08217f7a-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.027430083000012928,
+          "status": 0,
+          "stdout": "4999950000\n",
+          "stderr": "",
+          "validation": "verified"
+        },
+        "after": {
+          "seconds": 0.027134833000019398,
+          "status": 0,
+          "stdout": "4999950000\n",
+          "stderr": "",
+          "validation": "verified"
+        }
+      }
+    },
+    "runtime-list-short": {
+      "commands": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/303cb67485ed78eeb37a66d66db215fc54962e8e-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/runtime-list-short/shared-ae918f635718b437/main.bnt",
+          "10000"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/01cc2a1d60996e964095cf05ad9a3deb08217f7a-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/runtime-list-short/shared-ae918f635718b437/main.bnt",
+          "10000"
+        ]
+      },
+      "controls": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/303cb67485ed78eeb37a66d66db215fc54962e8e-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/01cc2a1d60996e964095cf05ad9a3deb08217f7a-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.0326449580000201,
+          "status": 0,
+          "stdout": "74985000\n",
+          "stderr": "",
+          "validation": "verified"
+        },
+        "after": {
+          "seconds": 0.03286566699998161,
+          "status": 0,
+          "stdout": "74985000\n",
+          "stderr": "",
+          "validation": "verified"
+        }
+      }
+    },
+    "runtime-tree-short": {
+      "commands": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/303cb67485ed78eeb37a66d66db215fc54962e8e-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/runtime-tree-short/shared-375206c323c3f8ac/main.bnt",
+          "12"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/01cc2a1d60996e964095cf05ad9a3deb08217f7a-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/runtime-tree-short/shared-375206c323c3f8ac/main.bnt",
+          "12"
+        ]
+      },
+      "controls": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/303cb67485ed78eeb37a66d66db215fc54962e8e-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/01cc2a1d60996e964095cf05ad9a3deb08217f7a-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.021534792000011294,
+          "status": 0,
+          "stdout": "4096\n",
+          "stderr": "",
+          "validation": "verified"
+        },
+        "after": {
+          "seconds": 0.02193787499999189,
+          "status": 0,
+          "stdout": "4096\n",
+          "stderr": "",
+          "validation": "verified"
+        }
+      }
+    },
+    "runtime-eval-short": {
+      "commands": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/303cb67485ed78eeb37a66d66db215fc54962e8e-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/runtime-eval-short/shared-d1d8c8c1624ea8d4/main.bnt",
+          "100"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/01cc2a1d60996e964095cf05ad9a3deb08217f7a-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/runtime-eval-short/shared-d1d8c8c1624ea8d4/main.bnt",
+          "100"
+        ]
+      },
+      "controls": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/303cb67485ed78eeb37a66d66db215fc54962e8e-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/01cc2a1d60996e964095cf05ad9a3deb08217f7a-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.025856624999988753,
+          "status": 0,
+          "stdout": "4175100\n",
+          "stderr": "",
+          "validation": "verified"
+        },
+        "after": {
+          "seconds": 0.026362541999986888,
+          "status": 0,
+          "stdout": "4175100\n",
+          "stderr": "",
+          "validation": "verified"
+        }
+      }
+    },
+    "runtime-string-short": {
+      "commands": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/303cb67485ed78eeb37a66d66db215fc54962e8e-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/runtime-string-short/shared-dc1945a23e551c7a/main.bnt",
+          "10000"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/01cc2a1d60996e964095cf05ad9a3deb08217f7a-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/runtime-string-short/shared-dc1945a23e551c7a/main.bnt",
+          "10000"
+        ]
+      },
+      "controls": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/303cb67485ed78eeb37a66d66db215fc54962e8e-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/01cc2a1d60996e964095cf05ad9a3deb08217f7a-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.020365499999996928,
+          "status": 0,
+          "stdout": "10002\n",
+          "stderr": "",
+          "validation": "verified"
+        },
+        "after": {
+          "seconds": 0.020654457999995657,
+          "status": 0,
+          "stdout": "10002\n",
+          "stderr": "",
+          "validation": "verified"
+        }
+      }
+    },
+    "runtime-println-short": {
+      "commands": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/303cb67485ed78eeb37a66d66db215fc54962e8e-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/runtime-println-short/shared-16e30c804ccd983e/main.bnt",
+          "1000"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/01cc2a1d60996e964095cf05ad9a3deb08217f7a-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/runtime-println-short/shared-16e30c804ccd983e/main.bnt",
+          "1000"
+        ]
+      },
+      "controls": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/303cb67485ed78eeb37a66d66db215fc54962e8e-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/01cc2a1d60996e964095cf05ad9a3deb08217f7a-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.020453292000013334,
+          "status": 0,
+          "stdout": "line 0\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\nline 31\nline 32\nline 33\nline 34\nline 35\nline 36\nline 37\nline 38\nline 39\nline 40\nline 41\nline 42\nline 43\nline 44\nline 45\nline 46\nline 47\nline 48\nline 49\nline 50\nline 51\nline 52\nline 53\nline 54\nline 55\nline 56\nline 57\nline 58\nline 59\nline 60\nline 61\nline 62\nline 63\nline 64\nline 65\nline 66\nline 67\nline 68\nline 69\nline 70\nline 71\nline 72\nline 73\nline 74\nline 75\nline 76\nline 77\nline 78\nline 79\nline 80\nline 81\nline 82\nline 83\nline 84\nline 85\nline 86\nline 87\nline 88\nline 89\nline 90\nline 91\nline 92\nline 93\nline 94\nline 95\nline 96\nline 97\nline 98\nline 99\nline 100\nline 101\nline 102\nline 103\nline 104\nline 105\nline 106\nline 107\nline 108\nline 109\nline 110\nline 111\nline 112\nline 113\nline 114\nline 115\nline 116\nline 117\nline 118\nline 119\nline 120\nline 121\nline 122\nline 123\nline 124\nline 125\nline 126\nline 127\nline 128\nline 129\nline 130\nline 131\nline 132\nline 133\nline 134\nline 135\nline 136\nline 137\nline 138\nline 139\nline 140\nline 141\nline 142\nline 143\nline 144\nline 145\nline 146\nline 147\nline 148\nline 149\nline 150\nline 151\nline 152\nline 153\nline 154\nline 155\nline 156\nline 157\nline 158\nline 159\nline 160\nline 161\nline 162\nline 163\nline 164\nline 165\nline 166\nline 167\nline 168\nline 169\nline 170\nline 171\nline 172\nline 173\nline 174\nline 175\nline 176\nline 177\nline 178\nline 179\nline 180\nline 181\nline 182\nline 183\nline 184\nline 185\nline 186\nline 187\nline 188\nline 189\nline 190\nline 191\nline 192\nline 193\nline 194\nline 195\nline 196\nline 197\nline 198\nline 199\nline 200\nline 201\nline 202\nline 203\nline 204\nline 205\nline 206\nline 207\nline 208\nline 209\nline 210\nline 211\nline 212\nline 213\nline 214\nline 215\nline 216\nline 217\nline 218\nline 219\nline 220\nline 221\nline 222\nline 223\nline 224\nline 225\nline 226\nline 227\nline 228\nline 229\nline 230\nline 231\nline 232\nline 233\nline 234\nline 235\nline 236\nline 237\nline 238\nline 239\nline 240\nline 241\nline 242\nline 243\nline 244\nline 245\nline 246\nline 247\nline 248\nline 249\nline 250\nline 251\nline 252\nline 253\nline 254\nline 255\nline 256\nline 257\nline 258\nline 259\nline 260\nline 261\nline 262\nline 263\nline 264\nline 265\nline 266\nline 267\nline 268\nline 269\nline 270\nline 271\nline 272\nline 273\nline 274\nline 275\nline 276\nline 277\nline 278\nline 279\nline 280\nline 281\nline 282\nline 283\nline 284\nline 285\nline 286\nline 287\nline 288\nline 289\nline 290\nline 291\nline 292\nline 293\nline 294\nline 295\nline 296\nline 297\nline 298\nline 299\nline 300\nline 301\nline 302\nline 303\nline 304\nline 305\nline 306\nline 307\nline 308\nline 309\nline 310\nline 311\nline 312\nline 313\nline 314\nline 315\nline 316\nline 317\nline 318\nline 319\nline 320\nline 321\nline 322\nline 323\nline 324\nline 325\nline 326\nline 327\nline 328\nline 329\nline 330\nline 331\nline 332\nline 333\nline 334\nline 335\nline 336\nline 337\nline 338\nline 339\nline 340\nline 341\nline 342\nline 343\nline 344\nline 345\nline 346\nline 347\nline 348\nline 349\nline 350\nline 351\nline 352\nline 353\nline 354\nline 355\nline 356\nline 357\nline 358\nline 359\nline 360\nline 361\nline 362\nline 363\nline 364\nline 365\nline 366\nline 367\nline 368\nline 369\nline 370\nline 371\nline 372\nline 373\nline 374\nline 375\nline 376\nline 377\nline 378\nline 379\nline 380\nline 381\nline 382\nline 383\nline 384\nline 385\nline 386\nline 387\nline 388\nline 389\nline 390\nline 391\nline 392\nline 393\nline 394\nline 395\nline 396\nline 397\nline 398\nline 399\nline 400\nline 401\nline 402\nline 403\nline 404\nline 405\nline 406\nline 407\nline 408\nline 409\nline 410\nline 411\nline 412\nline 413\nline 414\nline 415\nline 416\nline 417\nline 418\nline 419\nline 420\nline 421\nline 422\nline 423\nline 424\nline 425\nline 426\nline 427\nline 428\nline 429\nline 430\nline 431\nline 432\nline 433\nline 434\nline 435\nline 436\nline 437\nline 438\nline 439\nline 440\nline 441\nline 442\nline 443\nline 444\nline 445\nline 446\nline 447\nline 448\nline 449\nline 450\nline 451\nline 452\nline 453\nline 454\nline 455\nline 456\nline 457\nline 458\nline 459\nline 460\nline 461\nline 462\nline 463\nline 464\nline 465\nline 466\nline 467\nline 468\nline 469\nline 470\nline 471\nline 472\nline 473\nline 474\nline 475\nline 476\nline 477\nline 478\nline 479\nline 480\nline 481\nline 482\nline 483\nline 484\nline 485\nline 486\nline 487\nline 488\nline 489\nline 490\nline 491\nline 492\nline 493\nline 494\nline 495\nline 496\nline 497\nline 498\nline 499\nline 500\nline 501\nline 502\nline 503\nline 504\nline 505\nline 506\nline 507\nline 508\nline 509\nline 510\nline 511\nline 512\nline 513\nline 514\nline 515\nline 516\nline 517\nline 518\nline 519\nline 520\nline 521\nline 522\nline 523\nline 524\nline 525\nline 526\nline 527\nline 528\nline 529\nline 530\nline 531\nline 532\nline 533\nline 534\nline 535\nline 536\nline 537\nline 538\nline 539\nline 540\nline 541\nline 542\nline 543\nline 544\nline 545\nline 546\nline 547\nline 548\nline 549\nline 550\nline 551\nline 552\nline 553\nline 554\nline 555\nline 556\nline 557\nline 558\nline 559\nline 560\nline 561\nline 562\nline 563\nline 564\nline 565\nline 566\nline 567\nline 568\nline 569\nline 570\nline 571\nline 572\nline 573\nline 574\nline 575\nline 576\nline 577\nline 578\nline 579\nline 580\nline 581\nline 582\nline 583\nline 584\nline 585\nline 586\nline 587\nline 588\nline 589\nline 590\nline 591\nline 592\nline 593\nline 594\nline 595\nline 596\nline 597\nline 598\nline 599\nline 600\nline 601\nline 602\nline 603\nline 604\nline 605\nline 606\nline 607\nline 608\nline 609\nline 610\nline 611\nline 612\nline 613\nline 614\nline 615\nline 616\nline 617\nline 618\nline 619\nline 620\nline 621\nline 622\nline 623\nline 624\nline 625\nline 626\nline 627\nline 628\nline 629\nline 630\nline 631\nline 632\nline 633\nline 634\nline 635\nline 636\nline 637\nline 638\nline 639\nline 640\nline 641\nline 642\nline 643\nline 644\nline 645\nline 646\nline 647\nline 648\nline 649\nline 650\nline 651\nline 652\nline 653\nline 654\nline 655\nline 656\nline 657\nline 658\nline 659\nline 660\nline 661\nline 662\nline 663\nline 664\nline 665\nline 666\nline 667\nline 668\nline 669\nline 670\nline 671\nline 672\nline 673\nline 674\nline 675\nline 676\nline 677\nline 678\nline 679\nline 680\nline 681\nline 682\nline 683\nline 684\nline 685\nline 686\nline 687\nline 688\nline 689\nline 690\nline 691\nline 692\nline 693\nline 694\nline 695\nline 696\nline 697\nline 698\nline 699\nline 700\nline 701\nline 702\nline 703\nline 704\nline 705\nline 706\nline 707\nline 708\nline 709\nline 710\nline 711\nline 712\nline 713\nline 714\nline 715\nline 716\nline 717\nline 718\nline 719\nline 720\nline 721\nline 722\nline 723\nline 724\nline 725\nline 726\nline 727\nline 728\nline 729\nline 730\nline 731\nline 732\nline 733\nline 734\nline 735\nline 736\nline 737\nline 738\nline 739\nline 740\nline 741\nline 742\nline 743\nline 744\nline 745\nline 746\nline 747\nline 748\nline 749\nline 750\nline 751\nline 752\nline 753\nline 754\nline 755\nline 756\nline 757\nline 758\nline 759\nline 760\nline 761\nline 762\nline 763\nline 764\nline 765\nline 766\nline 767\nline 768\nline 769\nline 770\nline 771\nline 772\nline 773\nline 774\nline 775\nline 776\nline 777\nline 778\nline 779\nline 780\nline 781\nline 782\nline 783\nline 784\nline 785\nline 786\nline 787\nline 788\nline 789\nline 790\nline 791\nline 792\nline 793\nline 794\nline 795\nline 796\nline 797\nline 798\nline 799\nline 800\nline 801\nline 802\nline 803\nline 804\nline 805\nline 806\nline 807\nline 808\nline 809\nline 810\nline 811\nline 812\nline 813\nline 814\nline 815\nline 816\nline 817\nline 818\nline 819\nline 820\nline 821\nline 822\nline 823\nline 824\nline 825\nline 826\nline 827\nline 828\nline 829\nline 830\nline 831\nline 832\nline 833\nline 834\nline 835\nline 836\nline 837\nline 838\nline 839\nline 840\nline 841\nline 842\nline 843\nline 844\nline 845\nline 846\nline 847\nline 848\nline 849\nline 850\nline 851\nline 852\nline 853\nline 854\nline 855\nline 856\nline 857\nline 858\nline 859\nline 860\nline 861\nline 862\nline 863\nline 864\nline 865\nline 866\nline 867\nline 868\nline 869\nline 870\nline 871\nline 872\nline 873\nline 874\nline 875\nline 876\nline 877\nline 878\nline 879\nline 880\nline 881\nline 882\nline 883\nline 884\nline 885\nline 886\nline 887\nline 888\nline 889\nline 890\nline 891\nline 892\nline 893\nline 894\nline 895\nline 896\nline 897\nline 898\nline 899\nline 900\nline 901\nline 902\nline 903\nline 904\nline 905\nline 906\nline 907\nline 908\nline 909\nline 910\nline 911\nline 912\nline 913\nline 914\nline 915\nline 916\nline 917\nline 918\nline 919\nline 920\nline 921\nline 922\nline 923\nline 924\nline 925\nline 926\nline 927\nline 928\nline 929\nline 930\nline 931\nline 932\nline 933\nline 934\nline 935\nline 936\nline 937\nline 938\nline 939\nline 940\nline 941\nline 942\nline 943\nline 944\nline 945\nline 946\nline 947\nline 948\nline 949\nline 950\nline 951\nline 952\nline 953\nline 954\nline 955\nline 956\nline 957\nline 958\nline 959\nline 960\nline 961\nline 962\nline 963\nline 964\nline 965\nline 966\nline 967\nline 968\nline 969\nline 970\nline 971\nline 972\nline 973\nline 974\nline 975\nline 976\nline 977\nline 978\nline 979\nline 980\nline 981\nline 982\nline 983\nline 984\nline 985\nline 986\nline 987\nline 988\nline 989\nline 990\nline 991\nline 992\nline 993\nline 994\nline 995\nline 996\nline 997\nline 998\nline 999\ndone 1000\n",
+          "stderr": "",
+          "validation": "verified"
+        },
+        "after": {
+          "seconds": 0.02035937499999818,
+          "status": 0,
+          "stdout": "line 0\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\nline 31\nline 32\nline 33\nline 34\nline 35\nline 36\nline 37\nline 38\nline 39\nline 40\nline 41\nline 42\nline 43\nline 44\nline 45\nline 46\nline 47\nline 48\nline 49\nline 50\nline 51\nline 52\nline 53\nline 54\nline 55\nline 56\nline 57\nline 58\nline 59\nline 60\nline 61\nline 62\nline 63\nline 64\nline 65\nline 66\nline 67\nline 68\nline 69\nline 70\nline 71\nline 72\nline 73\nline 74\nline 75\nline 76\nline 77\nline 78\nline 79\nline 80\nline 81\nline 82\nline 83\nline 84\nline 85\nline 86\nline 87\nline 88\nline 89\nline 90\nline 91\nline 92\nline 93\nline 94\nline 95\nline 96\nline 97\nline 98\nline 99\nline 100\nline 101\nline 102\nline 103\nline 104\nline 105\nline 106\nline 107\nline 108\nline 109\nline 110\nline 111\nline 112\nline 113\nline 114\nline 115\nline 116\nline 117\nline 118\nline 119\nline 120\nline 121\nline 122\nline 123\nline 124\nline 125\nline 126\nline 127\nline 128\nline 129\nline 130\nline 131\nline 132\nline 133\nline 134\nline 135\nline 136\nline 137\nline 138\nline 139\nline 140\nline 141\nline 142\nline 143\nline 144\nline 145\nline 146\nline 147\nline 148\nline 149\nline 150\nline 151\nline 152\nline 153\nline 154\nline 155\nline 156\nline 157\nline 158\nline 159\nline 160\nline 161\nline 162\nline 163\nline 164\nline 165\nline 166\nline 167\nline 168\nline 169\nline 170\nline 171\nline 172\nline 173\nline 174\nline 175\nline 176\nline 177\nline 178\nline 179\nline 180\nline 181\nline 182\nline 183\nline 184\nline 185\nline 186\nline 187\nline 188\nline 189\nline 190\nline 191\nline 192\nline 193\nline 194\nline 195\nline 196\nline 197\nline 198\nline 199\nline 200\nline 201\nline 202\nline 203\nline 204\nline 205\nline 206\nline 207\nline 208\nline 209\nline 210\nline 211\nline 212\nline 213\nline 214\nline 215\nline 216\nline 217\nline 218\nline 219\nline 220\nline 221\nline 222\nline 223\nline 224\nline 225\nline 226\nline 227\nline 228\nline 229\nline 230\nline 231\nline 232\nline 233\nline 234\nline 235\nline 236\nline 237\nline 238\nline 239\nline 240\nline 241\nline 242\nline 243\nline 244\nline 245\nline 246\nline 247\nline 248\nline 249\nline 250\nline 251\nline 252\nline 253\nline 254\nline 255\nline 256\nline 257\nline 258\nline 259\nline 260\nline 261\nline 262\nline 263\nline 264\nline 265\nline 266\nline 267\nline 268\nline 269\nline 270\nline 271\nline 272\nline 273\nline 274\nline 275\nline 276\nline 277\nline 278\nline 279\nline 280\nline 281\nline 282\nline 283\nline 284\nline 285\nline 286\nline 287\nline 288\nline 289\nline 290\nline 291\nline 292\nline 293\nline 294\nline 295\nline 296\nline 297\nline 298\nline 299\nline 300\nline 301\nline 302\nline 303\nline 304\nline 305\nline 306\nline 307\nline 308\nline 309\nline 310\nline 311\nline 312\nline 313\nline 314\nline 315\nline 316\nline 317\nline 318\nline 319\nline 320\nline 321\nline 322\nline 323\nline 324\nline 325\nline 326\nline 327\nline 328\nline 329\nline 330\nline 331\nline 332\nline 333\nline 334\nline 335\nline 336\nline 337\nline 338\nline 339\nline 340\nline 341\nline 342\nline 343\nline 344\nline 345\nline 346\nline 347\nline 348\nline 349\nline 350\nline 351\nline 352\nline 353\nline 354\nline 355\nline 356\nline 357\nline 358\nline 359\nline 360\nline 361\nline 362\nline 363\nline 364\nline 365\nline 366\nline 367\nline 368\nline 369\nline 370\nline 371\nline 372\nline 373\nline 374\nline 375\nline 376\nline 377\nline 378\nline 379\nline 380\nline 381\nline 382\nline 383\nline 384\nline 385\nline 386\nline 387\nline 388\nline 389\nline 390\nline 391\nline 392\nline 393\nline 394\nline 395\nline 396\nline 397\nline 398\nline 399\nline 400\nline 401\nline 402\nline 403\nline 404\nline 405\nline 406\nline 407\nline 408\nline 409\nline 410\nline 411\nline 412\nline 413\nline 414\nline 415\nline 416\nline 417\nline 418\nline 419\nline 420\nline 421\nline 422\nline 423\nline 424\nline 425\nline 426\nline 427\nline 428\nline 429\nline 430\nline 431\nline 432\nline 433\nline 434\nline 435\nline 436\nline 437\nline 438\nline 439\nline 440\nline 441\nline 442\nline 443\nline 444\nline 445\nline 446\nline 447\nline 448\nline 449\nline 450\nline 451\nline 452\nline 453\nline 454\nline 455\nline 456\nline 457\nline 458\nline 459\nline 460\nline 461\nline 462\nline 463\nline 464\nline 465\nline 466\nline 467\nline 468\nline 469\nline 470\nline 471\nline 472\nline 473\nline 474\nline 475\nline 476\nline 477\nline 478\nline 479\nline 480\nline 481\nline 482\nline 483\nline 484\nline 485\nline 486\nline 487\nline 488\nline 489\nline 490\nline 491\nline 492\nline 493\nline 494\nline 495\nline 496\nline 497\nline 498\nline 499\nline 500\nline 501\nline 502\nline 503\nline 504\nline 505\nline 506\nline 507\nline 508\nline 509\nline 510\nline 511\nline 512\nline 513\nline 514\nline 515\nline 516\nline 517\nline 518\nline 519\nline 520\nline 521\nline 522\nline 523\nline 524\nline 525\nline 526\nline 527\nline 528\nline 529\nline 530\nline 531\nline 532\nline 533\nline 534\nline 535\nline 536\nline 537\nline 538\nline 539\nline 540\nline 541\nline 542\nline 543\nline 544\nline 545\nline 546\nline 547\nline 548\nline 549\nline 550\nline 551\nline 552\nline 553\nline 554\nline 555\nline 556\nline 557\nline 558\nline 559\nline 560\nline 561\nline 562\nline 563\nline 564\nline 565\nline 566\nline 567\nline 568\nline 569\nline 570\nline 571\nline 572\nline 573\nline 574\nline 575\nline 576\nline 577\nline 578\nline 579\nline 580\nline 581\nline 582\nline 583\nline 584\nline 585\nline 586\nline 587\nline 588\nline 589\nline 590\nline 591\nline 592\nline 593\nline 594\nline 595\nline 596\nline 597\nline 598\nline 599\nline 600\nline 601\nline 602\nline 603\nline 604\nline 605\nline 606\nline 607\nline 608\nline 609\nline 610\nline 611\nline 612\nline 613\nline 614\nline 615\nline 616\nline 617\nline 618\nline 619\nline 620\nline 621\nline 622\nline 623\nline 624\nline 625\nline 626\nline 627\nline 628\nline 629\nline 630\nline 631\nline 632\nline 633\nline 634\nline 635\nline 636\nline 637\nline 638\nline 639\nline 640\nline 641\nline 642\nline 643\nline 644\nline 645\nline 646\nline 647\nline 648\nline 649\nline 650\nline 651\nline 652\nline 653\nline 654\nline 655\nline 656\nline 657\nline 658\nline 659\nline 660\nline 661\nline 662\nline 663\nline 664\nline 665\nline 666\nline 667\nline 668\nline 669\nline 670\nline 671\nline 672\nline 673\nline 674\nline 675\nline 676\nline 677\nline 678\nline 679\nline 680\nline 681\nline 682\nline 683\nline 684\nline 685\nline 686\nline 687\nline 688\nline 689\nline 690\nline 691\nline 692\nline 693\nline 694\nline 695\nline 696\nline 697\nline 698\nline 699\nline 700\nline 701\nline 702\nline 703\nline 704\nline 705\nline 706\nline 707\nline 708\nline 709\nline 710\nline 711\nline 712\nline 713\nline 714\nline 715\nline 716\nline 717\nline 718\nline 719\nline 720\nline 721\nline 722\nline 723\nline 724\nline 725\nline 726\nline 727\nline 728\nline 729\nline 730\nline 731\nline 732\nline 733\nline 734\nline 735\nline 736\nline 737\nline 738\nline 739\nline 740\nline 741\nline 742\nline 743\nline 744\nline 745\nline 746\nline 747\nline 748\nline 749\nline 750\nline 751\nline 752\nline 753\nline 754\nline 755\nline 756\nline 757\nline 758\nline 759\nline 760\nline 761\nline 762\nline 763\nline 764\nline 765\nline 766\nline 767\nline 768\nline 769\nline 770\nline 771\nline 772\nline 773\nline 774\nline 775\nline 776\nline 777\nline 778\nline 779\nline 780\nline 781\nline 782\nline 783\nline 784\nline 785\nline 786\nline 787\nline 788\nline 789\nline 790\nline 791\nline 792\nline 793\nline 794\nline 795\nline 796\nline 797\nline 798\nline 799\nline 800\nline 801\nline 802\nline 803\nline 804\nline 805\nline 806\nline 807\nline 808\nline 809\nline 810\nline 811\nline 812\nline 813\nline 814\nline 815\nline 816\nline 817\nline 818\nline 819\nline 820\nline 821\nline 822\nline 823\nline 824\nline 825\nline 826\nline 827\nline 828\nline 829\nline 830\nline 831\nline 832\nline 833\nline 834\nline 835\nline 836\nline 837\nline 838\nline 839\nline 840\nline 841\nline 842\nline 843\nline 844\nline 845\nline 846\nline 847\nline 848\nline 849\nline 850\nline 851\nline 852\nline 853\nline 854\nline 855\nline 856\nline 857\nline 858\nline 859\nline 860\nline 861\nline 862\nline 863\nline 864\nline 865\nline 866\nline 867\nline 868\nline 869\nline 870\nline 871\nline 872\nline 873\nline 874\nline 875\nline 876\nline 877\nline 878\nline 879\nline 880\nline 881\nline 882\nline 883\nline 884\nline 885\nline 886\nline 887\nline 888\nline 889\nline 890\nline 891\nline 892\nline 893\nline 894\nline 895\nline 896\nline 897\nline 898\nline 899\nline 900\nline 901\nline 902\nline 903\nline 904\nline 905\nline 906\nline 907\nline 908\nline 909\nline 910\nline 911\nline 912\nline 913\nline 914\nline 915\nline 916\nline 917\nline 918\nline 919\nline 920\nline 921\nline 922\nline 923\nline 924\nline 925\nline 926\nline 927\nline 928\nline 929\nline 930\nline 931\nline 932\nline 933\nline 934\nline 935\nline 936\nline 937\nline 938\nline 939\nline 940\nline 941\nline 942\nline 943\nline 944\nline 945\nline 946\nline 947\nline 948\nline 949\nline 950\nline 951\nline 952\nline 953\nline 954\nline 955\nline 956\nline 957\nline 958\nline 959\nline 960\nline 961\nline 962\nline 963\nline 964\nline 965\nline 966\nline 967\nline 968\nline 969\nline 970\nline 971\nline 972\nline 973\nline 974\nline 975\nline 976\nline 977\nline 978\nline 979\nline 980\nline 981\nline 982\nline 983\nline 984\nline 985\nline 986\nline 987\nline 988\nline 989\nline 990\nline 991\nline 992\nline 993\nline 994\nline 995\nline 996\nline 997\nline 998\nline 999\ndone 1000\n",
+          "stderr": "",
+          "validation": "verified"
+        }
+      }
+    },
+    "runtime-lines-short": {
+      "commands": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/303cb67485ed78eeb37a66d66db215fc54962e8e-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/runtime-lines-short/shared-3e66dbbdeb024653/main.bnt",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/runtime-lines-short/shared-3e66dbbdeb024653/lines.txt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/01cc2a1d60996e964095cf05ad9a3deb08217f7a-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/runtime-lines-short/shared-3e66dbbdeb024653/main.bnt",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/runtime-lines-short/shared-3e66dbbdeb024653/lines.txt"
+        ]
+      },
+      "controls": {
+        "before": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/303cb67485ed78eeb37a66d66db215fc54962e8e-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ],
+        "after": [
+          "/Users/tecogonaz/src/Benitoite/target/bench/builds/01cc2a1d60996e964095cf05ad9a3deb08217f7a-default/release/benitoite",
+          "run",
+          "--diagnostics=json",
+          "/Users/tecogonaz/src/Benitoite/target/bench/compare/empty.bnt"
+        ]
+      },
+      "verified": {
+        "before": {
+          "seconds": 0.02165604099999996,
+          "status": 0,
+          "stdout": "1000\n",
+          "stderr": "",
+          "validation": "verified"
+        },
+        "after": {
+          "seconds": 0.021348375000002306,
+          "status": 0,
+          "stdout": "1000\n",
+          "stderr": "",
+          "validation": "verified"
+        }
+      }
+    }
+  }
+}

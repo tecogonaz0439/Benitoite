@@ -1,0 +1,8 @@
+// spec: 01-06 Operator typing
+// spec: 01-04 Character
+function main() -> Unit
+    bind _ <- true + false
+    bind _ <- 'a' * 'b'
+    bind _ <- [1] < [2]
+    return ()
+end function

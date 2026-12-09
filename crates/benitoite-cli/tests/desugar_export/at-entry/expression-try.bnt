@@ -1,0 +1,8 @@
+import Benitoite.Unofficial.Scope
+function sample(bases: Scope.PathBases, input: String) -> Result[String, Scope.ScopeError]
+ bind checked <- Scope.checkPathInAt(bases: bases, pattern: "{root}/a", path: input)
+ return match checked with
+ case Result.Ok(value) -> Result.Ok(try Result.Ok(Scope.pathInValue(path: value)))
+ case Result.Error(error) -> Result.Error(error)
+ end match
+end function

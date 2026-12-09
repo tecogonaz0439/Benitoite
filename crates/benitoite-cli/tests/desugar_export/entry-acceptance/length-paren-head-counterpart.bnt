@@ -1,0 +1,6 @@
+function need(xs: List[Integer], k: Integer{v | v = List.length(xs)}) -> Unit
+ ()
+end function
+function main() -> Unit
+ need(xs: [1, 2, 3], k: 3)
+end function

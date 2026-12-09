@@ -1,0 +1,9 @@
+// spec: 01-02 File header
+// spec: 01-03 Dependency declarations and `package.bnt`
+language "0.0.15"
+dependency Textkit
+  path "deps/textkit"
+end dependency
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,12 @@
+// spec: 01-05 Type declarations
+function no_list_argument(value: List) -> Unit
+    return ()
+end function
+
+function too_many_option_arguments(value: Option[Integer, Integer]) -> Unit
+    return ()
+end function
+
+function main() -> Unit
+    return ()
+end function

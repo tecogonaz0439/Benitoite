@@ -1,0 +1,12 @@
+// spec: 01-05 Exhaustiveness checking
+// spec: 01-05 Types defined by the prelude
+function describe(value: Option[Integer]) -> String
+    return match value with
+        case Option.Some(1) -> "one"
+        case Option.None -> "none"
+    end match
+end function
+
+function main() -> Unit
+    return ()
+end function

@@ -1,0 +1,7 @@
+// 文字列の等号の原子だけに現れる変数は、候補に値が無い。
+function other(s: String{v | v = "abc"}) -> String{v | v = "abd"}
+  return s
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,7 @@
+// spec: 01-04 Integer
+// spec: 01-08 Stopping on runtime errors
+import Benitoite.Unofficial.IO.Console
+
+function main() -> Unit uses Console.Write
+  return Console.writeLine(Integer.toString(-9223372036854775808 - 1))
+end function

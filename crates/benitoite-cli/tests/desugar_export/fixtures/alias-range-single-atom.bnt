@@ -1,0 +1,19 @@
+import Benitoite.Unofficial.IO.File
+
+type Read[range P: path] = function() -> Unit uses File.Read[P]
+
+function tmp(f: Read["{tmp}/data/**"]) -> Unit
+  ()
+end function
+
+function root(f: Read["{root}/data/**"]) -> Unit
+  ()
+end function
+
+function secrets(f: Read["{secrets}"]) -> Unit
+  ()
+end function
+
+function main() -> Unit
+  ()
+end function

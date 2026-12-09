@@ -1,0 +1,53 @@
+// spec: 01-02 External function declarations
+// 関門: 実際のゲストとパッケージを CLI で使い、組み込み版との契約を比べる。
+// 空の一致・バイト位置・置換・診断の違いは型変換のテストだけでは捕まらない。
+dependency WasmRegex
+  path "../libraries.files/wasm-regex"
+end dependency
+import Benitoite.Trait
+import Benitoite.Unofficial.Regex
+import Benitoite.Unofficial.Json
+import Benitoite.Unofficial.IO.Console
+import WasmRegex.Pattern
+
+function native(value: Regex.Match) -> Triple[String, Integer, Integer]
+  return Triple(Regex.matchText(value), Regex.matchByteStart(value), Regex.matchByteEnd(value))
+end function
+
+function guest(value: Pattern.Found) -> Triple[String, Integer, Integer]
+  return Triple(Pattern.matchText(value), Pattern.matchByteStart(value), Pattern.matchByteEnd(value))
+end function
+
+function quoted(s: String) -> String
+  return Json.stringify(Json.Value.String(s))
+end function
+
+function compare(source: String, text: String) -> Result[Unit, String] uses State, Console.Write
+  bind a <- Regex.compile(source)
+  bind c <- Pattern.compile(source)
+  return match Pair(a, c) with
+    case Pair(Result.Error(x), Result.Error(y)) ->
+      bind pure <- Pattern.isMatchOnce(source: source, text: text) = Result.Error(x) and Pattern.findAllOnce(source: source, text: text) = Result.Error(x) and Pattern.countOnce(source: source, text: text) = Result.Error(x)
+      Console.writeLine("error " + quoted(x) + " | resource=${x = y} pure=${pure}")
+      if x = y and pure then Result.Ok(()) else Result.Error("compile mismatch") end if
+    case Pair(Result.Ok(x), Result.Ok(y)) ->
+      bind am <- Regex.isMatch(pattern: x, text: text)
+      bind first <- Option.map(o: Regex.find(pattern: x, text: text), f: native)
+      bind all <- List.map(xs: Regex.findAll(pattern: x, text: text), f: native)
+      bind replacement <- Regex.replaceAll(pattern: x, text: text, replacement: "$1\\literal")
+      bind resource <- Pattern.isMatch(pattern: y, text: text) = am and Option.map(o: Pattern.find(pattern: y, text: text), f: guest) = first and List.map(xs: Pattern.findAll(pattern: y, text: text), f: guest) = all and Pattern.replaceAll(pattern: y, text: text, replacement: "$1\\literal") = replacement and Pattern.count(pattern: y, text: text) = List.length(all)
+      bind reused <- Pattern.isMatch(pattern: y, text: text) = am and List.map(xs: Pattern.findAll(pattern: y, text: text), f: guest) = all
+      bind pure <- Pattern.isMatchOnce(source: source, text: text) = Result.Ok(am) and Result.map(r: Pattern.findAllOnce(source: source, text: text), f: lambda(value: List[Pattern.Found]) -> List[Triple[String, Integer, Integer]] return List.map(xs: value, f: guest) end lambda) = Result.Ok(all) and Pattern.countOnce(source: source, text: text) = Result.Ok(List.length(all))
+      Console.writeLine(quoted(source) + " " + quoted(text) + " | A=${am} first=${Trait.Show.show(first)} all=${Trait.Show.show(all)} replace=" + quoted(replacement) + " | resource=${resource} reused=${reused} pure=${pure}")
+      if resource and reused and pure then Result.Ok(()) else Result.Error("match mismatch") end if
+    case _ -> Result.Error("compile status mismatch")
+  end match
+end function
+
+function main() -> Result[Unit, String] uses State, Console.Write
+  bind cases <- [Pair("[a-z]+", "one 12 two"), Pair("a*", "aa日b"), Pair("\\b", "é 日"), Pair("", "é😀"), Pair("(.)", "é😀"), Pair("\\w+", "日本語 café"), Pair("z+", "abc"), Pair("a*", ""), Pair("(", "x"), Pair("[", "x"), Pair(String.repeat(s: "é", n: 2100) + "(", "x")]
+  return List.fold(xs: cases, initial: Result.Ok(()), f: lambda(acc: Result[Unit, String], value: Pair[String, String]) -> Result[Unit, String] uses State, Console.Write
+    bind _ <- try acc
+    return compare(source: Pair.first(value), text: Pair.second(value))
+  end lambda)
+end function

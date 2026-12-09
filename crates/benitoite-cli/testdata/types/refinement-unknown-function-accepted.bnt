@@ -1,0 +1,4 @@
+type LengthMeasure(xs: List[Integer]) = Integer{r | List.length(xs) = r}
+function main() -> Unit
+  ()
+end function

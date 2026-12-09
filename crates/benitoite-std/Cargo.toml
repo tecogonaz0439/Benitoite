@@ -1,0 +1,34 @@
+[package]
+name = "benitoite-std"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+gc-stress = ["benitoite-core/gc-stress", "benitoite-vm/gc-stress"]
+test-hooks = ["benitoite-core/test-hooks", "benitoite-vm/test-hooks"]
+
+[dependencies]
+benitoite-core = { path = "../benitoite-core" }
+benitoite-vm = { path = "../benitoite-vm" }
+base64 = { workspace = true }
+csv-core = { workspace = true }
+jiff = { workspace = true }
+regex = { workspace = true }
+rustix = { workspace = true }
+rustls = { workspace = true }
+rustls-graviola = { workspace = true }
+serde_core = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+ureq = { workspace = true }
+ureq-proto = { workspace = true }
+
+[dev-dependencies]
+benitoite-core = { path = "../benitoite-core", features = ["test-hooks"] }
+benitoite-vm = { path = "../benitoite-vm", features = ["test-hooks"] }

@@ -1,0 +1,10 @@
+// spec: 01-03 Modules and imports (first release)
+// spec: 01-03 Standard library namespace and prelude (first release)
+import Lib.Text
+import Lib.Geometry.Shape as GShape
+import Benitoite.Unofficial.IO.Console
+
+function main() -> Unit uses Console.Write
+  Console.writeLine(Text.slug("Hello World"))
+  Console.writeLine(Integer.toString(GShape.area(3)))
+end function

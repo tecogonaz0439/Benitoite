@@ -1,0 +1,13 @@
+// spec: 01-07 Built-in functions that perform IO
+// 06-04「Test execution」: テストの中の Process.exit はそのテストだけを終え、失敗として報告する。
+import Benitoite.Unofficial.IO.Process
+
+@test
+function exits() -> Unit uses Process.Exit
+  return Process.exit(3)
+end function
+
+@test
+function after() -> Unit uses Assert.Check, Process.Environment
+  Assert.equal(actual: Process.arguments(), expected: [])
+end function

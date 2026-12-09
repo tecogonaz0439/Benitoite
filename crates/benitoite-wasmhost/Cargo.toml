@@ -1,0 +1,30 @@
+[package]
+name = "benitoite-wasmhost"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+test-hooks = []
+
+[dependencies]
+benitoite-core = { path = "../benitoite-core" }
+benitoite-vm = { path = "../benitoite-vm" }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+wasm-encoder = { workspace = true }
+wasmparser = { workspace = true }
+wasmtime = { workspace = true }
+
+[dev-dependencies]
+benitoite-core = { path = "../benitoite-core", features = ["test-hooks"] }
+benitoite-vm = { path = "../benitoite-vm", features = ["test-hooks"] }
+benitoite-std = { path = "../benitoite-std", features = ["test-hooks"] }
+benitoite-wasmhost = { path = ".", features = ["test-hooks"] }
+benitoite-refinterp = { path = "../benitoite-refinterp" }
+wat = { workspace = true }

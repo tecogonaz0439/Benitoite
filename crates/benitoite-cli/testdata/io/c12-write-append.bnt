@@ -1,0 +1,14 @@
+// spec: 01-07 High-impact operations (first release)
+// spec: 01-07 Timing and order of IO
+// 関門: 書き込み・追記後に読み返した内容を守り、書き込みの順序と完了の接続漏れを捕まえる。
+// CLI への接続と診断・出力を守る。段ごとのテストではこの接続を通らず、専用の差し込み口は要らない。
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.IO.File
+
+function main() -> Result[Unit, String] uses File.Read, File.Write, Console.Write
+  bind _ <- try File.writeText(path: "output.txt", text: "first\n") |> Result.mapError(r: _, f: lambda(error) return IOError.message(error) end lambda)
+  bind _ <- try File.appendText(path: "output.txt", text: "second\n") |> Result.mapError(r: _, f: lambda(error) return IOError.message(error) end lambda)
+  bind text <- try File.readText("output.txt") |> Result.mapError(r: _, f: lambda(error) return IOError.message(error) end lambda)
+  Console.write(text)
+  return Result.Ok(())
+end function

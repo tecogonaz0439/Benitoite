@@ -1,0 +1,223 @@
+//! 字句（設計書 02-03「Tokens」、01-01）。
+
+use crate::base::Span;
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum TokenKind {
+    LowerIdent,
+    UpperIdent,
+    IntLit,
+    FloatLit,
+    /// `Decimal` のリテラル（`1.25m`）
+    DecimalLit,
+    /// 文字列補間を含まない文字列リテラル（複数行の文字列と raw 文字列を含む）
+    StringLit,
+    /// 補間の開始: 開きの引用符から最初の `${` まで
+    StrStart,
+    /// 補間の中間: 式の後の `}` から次の `${` まで
+    StrMid,
+    /// 補間の終わり: 最後の式の後の `}` から閉じの引用符まで
+    StrEnd,
+    CharLit,
+    // キーワード（02-03「Tokens」のキーワードの表）
+    KwAnd,
+    KwBind,
+    KwCase,
+    KwConst,
+    KwData,
+    KwDie,
+    KwDiv,
+    KwDo,
+    KwEffect,
+    KwElse,
+    KwEnd,
+    KwFalse,
+    KwFunction,
+    KwHandle,
+    KwIf,
+    KwImplement,
+    KwImport,
+    KwLambda,
+    KwBlock,
+    KwLazy,
+    KwMatch,
+    KwMod,
+    KwNot,
+    KwOr,
+    KwPublic,
+    KwRecord,
+    KwResume,
+    KwReturn,
+    KwShadow,
+    KwThen,
+    KwTrait,
+    KwTrue,
+    KwTry,
+    KwType,
+    KwUses,
+    KwWith,
+    // 演算子と区切り記号（01-01「Operators and delimiters」）
+    /// `+`
+    Plus,
+    /// `-`
+    Minus,
+    /// `*`
+    Star,
+    /// `/`
+    Slash,
+    /// `=`
+    Eq,
+    /// `<>`
+    NotEq,
+    /// `<`
+    Lt,
+    /// `<=`
+    Le,
+    /// `>`
+    Gt,
+    /// `>=`
+    Ge,
+    /// `|>`
+    PipeGt,
+    /// `->`
+    Arrow,
+    /// `<-`
+    LeftArrow,
+    /// `:`
+    Colon,
+    /// `,`
+    Comma,
+    /// `.`
+    Dot,
+    /// `..`
+    DotDot,
+    /// `&`
+    Amp,
+    /// `@`
+    At,
+    LParen,
+    RParen,
+    LBracket,
+    RBracket,
+    /// `_` 一文字
+    Underscore,
+    /// 改行の印。字句の切り出しの工程だけが作る
+    LineBreak,
+    /// 改行の判定で残った改行字句（NEWLINE）
+    Newline,
+    /// 字句を切り出す工程が誤りを報告済みの字句（許されない文字、誤りを含むリテラルなど）。
+    /// 構文解析器は、期待していた構文の誤りのノードにし、新たな構文エラーを報告しない
+    Error,
+    /// 字句に使えない記号（`;`・`{`・`}`・`==`・`!=`・`&&`・`||`・`!`・`=>`・`%`・`?`・`#`・`|` など）。
+    /// 値は `TokenValue::Symbol`。構文解析器が文脈で修正案を選んで報告する（02-03「Lexical errors」）
+    BadSymbol,
+    /// ファイルの終わり。span の長さは 0
+    Eof,
+}
+
+/// 整数リテラルの符号と幅を指定する接尾辞。
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum IntegerSuffix {
+    S8,
+    S16,
+    S32,
+    S64,
+    U8,
+    U16,
+    U32,
+    U64,
+}
+
+/// 浮動小数リテラルの幅を指定する接尾辞。
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum FloatSuffix {
+    F32,
+    F64,
+}
+
+/// 字句が持つ値（02-03「Tokens」の表）。
+#[derive(Clone, PartialEq, Debug)]
+pub enum TokenValue {
+    None,
+    /// 識別子の綴り
+    Ident(String),
+    /// 基数（2・8・10・16）と、接頭辞と `_` を除いた数字列
+    Int {
+        radix: u32,
+        digits: String,
+    },
+    /// `_` を除いた字面
+    Float(String),
+    /// 接尾辞付きの整数。数字列は接頭辞・下線・接尾辞を含まない。
+    WidthInt {
+        radix: u32,
+        digits: String,
+        suffix: IntegerSuffix,
+    },
+    /// 接尾辞付きの浮動小数。字面は下線・接尾辞を含まない。
+    WidthFloat {
+        text: String,
+        suffix: FloatSuffix,
+    },
+    /// `_` と接尾辞 `m` を除いた字面
+    Decimal(String),
+    /// エスケープを解いた後の文字列。複数行の文字列は字下げを除き行末の `\` を処理した後、
+    /// raw 文字列は書いた文字の並びそのもの。`StrStart`・`StrMid`・`StrEnd` はその部分の文字列
+    Str(String),
+    /// エスケープを解いた後のスカラー値
+    Char(char),
+    /// `BadSymbol` の記号の字面
+    Symbol(String),
+}
+
+/// 字句の種類・範囲・物理行・値（設計書 02-03「Tokens」）。
+#[derive(Clone, PartialEq, Debug)]
+pub struct Token {
+    pub kind: TokenKind,
+    pub span: Span,
+    /// `span.start` が属する物理行。1 起点。
+    pub start_line: u32,
+    /// 排他的な `span.end` が属する物理行。1 起点。
+    pub end_line: u32,
+    pub value: TokenValue,
+}
+
+/// 外側の先読みでは文字列全体を飛ばし、現在の補間の閉じで止まる。
+/// 字句列を一度辿り、補間の入れ子の中の記号を外側へ見せない（02-03「Nested interpolation」）。
+pub(crate) fn outside_strings(tokens: &[Token]) -> impl Iterator<Item = &Token> {
+    let mut nesting = 0_usize;
+    tokens
+        .iter()
+        .scan((), move |(), token| {
+            if token.kind == TokenKind::StrStart {
+                nesting = nesting.saturating_add(1);
+            } else if matches!(token.kind, TokenKind::StrMid | TokenKind::StrEnd) && nesting == 0 {
+                return None;
+            } else if token.kind == TokenKind::StrEnd {
+                nesting = nesting.saturating_sub(1);
+            } else if nesting == 0 {
+                return Some(Some(token));
+            }
+            Some(None)
+        })
+        .flatten()
+}
+
+/// コメントの種類（02-03「Comments and documentation comments」）。
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum CommentKind {
+    /// `//`（`////` 以上を含む）
+    Plain,
+    /// `///`: 直後の宣言の説明
+    Doc,
+    /// `//!`: ファイルのモジュールの説明
+    ModuleDoc,
+}
+
+/// コメント一つ。本文は `//`・`///`・`//!` の後から行末まで（改行を含まない）。
+#[derive(Clone, PartialEq, Debug)]
+pub struct Comment {
+    pub span: Span,
+    pub kind: CommentKind,
+    pub text: String,
+}

@@ -1,0 +1,41 @@
+[
+  {
+    "label": "classes-300",
+    "status": "判定不能",
+    "value": null,
+    "threshold": 0.0043496374999989484,
+    "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+  },
+  {
+    "label": "interval-range-64",
+    "status": "退行の疑い",
+    "value": 0.012524792999997203,
+    "threshold": 0.0026813790999995037
+  },
+  {
+    "label": "interval-range-256",
+    "status": "退行の疑い",
+    "value": 0.07892145799999639,
+    "threshold": 0.004180262500000254
+  },
+  {
+    "label": "interval-http-256",
+    "status": "判定不能",
+    "value": null,
+    "threshold": 0.003496720800001185,
+    "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+  },
+  {
+    "label": "runtime-list-short",
+    "status": "退行の疑い",
+    "value": 0.024485875000010537,
+    "threshold": 0.003125845799999638
+  },
+  {
+    "label": "bridge-shared-8",
+    "status": "判定不能",
+    "value": null,
+    "threshold": null,
+    "reason": "入力不足、標本数不足、または差し引きが計時のぶれ以下"
+  }
+]

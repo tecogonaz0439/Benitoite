@@ -1,0 +1,30 @@
+// spec: 01-02 Attributes (first release)
+@proofSteps(1)
+function smallest() -> Unit
+  ()
+end function
+
+@proofSteps(1_000)
+function underscored() -> Unit
+  ()
+end function
+
+@proofSteps(200000)
+function slow(n: Integer) -> Integer
+  return n
+end function
+
+@proofSteps(200000u64)
+function suffixedUnsigned() -> Unit
+  ()
+end function
+
+@proofSteps(1_000s32)
+function suffixedSigned() -> Unit
+  ()
+end function
+
+@proofSteps(300u8)
+function suffixedOutOfByteRange() -> Unit
+  ()
+end function

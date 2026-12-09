@@ -1,0 +1,12 @@
+data Sink[T]
+  Sink(function(x: T) -> Unit)
+end data
+function use(s: Sink[Integer]) -> Unit
+  ()
+end function
+function main() -> Unit
+  bind s: Sink[Integer{v | 0 < v}] <- Sink.Sink(lambda(x: Integer{v | 0 < v}) -> Unit
+    ()
+  end lambda)
+  use(s: s)
+end function

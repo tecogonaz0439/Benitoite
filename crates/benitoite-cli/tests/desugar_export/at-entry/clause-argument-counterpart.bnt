@@ -1,0 +1,23 @@
+import Benitoite.Unofficial.Scope
+function expectChecked[range R: path](witness: Scope.PathIn[R], checked: Result[Scope.PathIn[R], Scope.ScopeError]) -> Unit
+ ()
+end function
+effect Source
+ function fetch[range R: path](witness: Scope.PathIn[R]) -> String
+end effect
+function sample(first: Scope.PathIn, bases: Scope.PathBases, pattern: String, path: String) -> String
+ return handle
+  fetch(witness: first)
+ with
+ case fetch(witness) ->
+  bind checked <- Scope.checkPathInAt(bases: bases, pattern: pattern, path: path)
+  bind _ <- expectChecked(witness: witness, checked: checked)
+  bind rendered <- match checked with
+  case Result.Ok(value) ->
+   bind projected <- Scope.pathInValue(path: value)
+   projected
+  case Result.Error(_) -> "error"
+  end match
+  resume(rendered)
+ end handle
+end function

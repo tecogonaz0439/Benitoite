@@ -1,0 +1,10 @@
+import Benitoite.Unofficial.Scope
+function sample(raw: String) -> Unit
+ bind checked <- Scope.checkPathIn(pattern: "/data/a", path: raw)
+ match checked with
+ case Result.Ok(value) ->
+  bind wide: Scope.PathIn <- Scope.widenPathIn(path: value)
+  ()
+ case Result.Error(_) -> ()
+ end match
+end function

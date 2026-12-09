@@ -1,0 +1,96 @@
+// spec: 01-12 Surface checking and acceptance with refinements
+import Benitoite.Unofficial.IO.Console
+
+function g(n: Integer) -> Integer
+  return n
+end function
+
+record P
+  a: Integer
+end record
+
+function add(x: Integer) -> Integer
+  bind y <- x + 1
+  return y
+end function
+
+function literal() -> Integer
+  bind y <- 1 + 2
+  return y
+end function
+
+function annotated(x: Integer) -> Integer
+  bind y <- x + 1
+  bind z: Integer <- y
+  return z
+end function
+
+function negated(x: Integer) -> Integer
+  bind y <- -x
+  return y
+end function
+
+function condition(x: Integer) -> Integer
+  bind y <- x + 1
+  bind c <- y > 0
+  bind d <- c and true
+  if d then
+    return y
+  end if
+  return 0
+end function
+
+function sum(x: Integer, z: Integer) -> Integer
+  bind y <- x + z
+  return y
+end function
+
+function throughCall(x: Integer) -> Integer
+  bind y <- x + 1
+  return g(n: y)
+end function
+
+function throughList(x: Integer) -> List[Integer]
+  bind y <- x + 1
+  return [y]
+end function
+
+function throughRecord(x: Integer) -> P
+  bind y <- x + 1
+  return P(a: y)
+end function
+
+function throughPipe(x: Integer) -> Integer
+  bind y <- x + 1
+  return y |> g(n: _)
+end function
+
+function interpolated(x: Integer) -> String
+  bind y <- x + 1
+  return "${y}"
+end function
+
+function matched(x: Integer) -> Integer
+  bind y <- x + 1
+  return match y with
+    case 0 -> 0
+    case _ -> y
+  end match
+end function
+
+function main() -> Unit uses Console.Write
+  Console.writeLine(Integer.toString(add(x: 1)))
+  Console.writeLine(Integer.toString(literal()))
+  Console.writeLine(Integer.toString(annotated(x: 4)))
+  Console.writeLine(Integer.toString(negated(x: 2)))
+  Console.writeLine(Integer.toString(condition(x: 1)))
+  Console.writeLine(Integer.toString(condition(x: -1)))
+  Console.writeLine(Integer.toString(sum(x: 1, z: 2)))
+  Console.writeLine(Integer.toString(throughCall(x: 3)))
+  Console.writeLine(Integer.toString(List.length(throughList(x: 5))))
+  Console.writeLine(Integer.toString(P.a(throughRecord(x: 6))))
+  Console.writeLine(Integer.toString(throughPipe(x: 7)))
+  Console.writeLine(interpolated(x: 8))
+  Console.writeLine(Integer.toString(matched(x: 9)))
+  Console.writeLine(Integer.toString(0 + 1))
+end function

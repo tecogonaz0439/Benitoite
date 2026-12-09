@@ -1,0 +1,17 @@
+// spec: 01-02 External function declarations
+dependency Fuzzy
+  path "../libraries.files/fuzzy"
+end dependency
+import Benitoite.Unofficial.IO.Console
+import Fuzzy.Distance
+function main() -> Unit uses Console.Write
+  Console.writeLine(match Distance.closest(word: "buy mlk", candidates: ["wash dishes", "buy milk", "send mail"], limit: 3) with
+    case Option.Some(s) -> s
+    case Option.None -> "none"
+  end match)
+  Console.writeLine(match Distance.closest(word: "xyz", candidates: ["abc"], limit: 1) with
+    case Option.Some(s) -> s
+    case Option.None -> "none"
+  end match)
+  Console.writeLine("${Distance.distance(a: "日本語🦀", b: "日本🦀")}")
+end function

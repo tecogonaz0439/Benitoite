@@ -1,0 +1,8 @@
+// spec: 01-02 Attributes (first release)
+// 06-04「Checking expectations」「Reporting results」: Assert.isTrue の失敗は文字列を示す。
+
+@test("positive")
+function positive() -> Unit uses Assert.Check
+  bind n <- 0 - 3
+  Assert.isTrue(condition: n > 0, message: "n must be positive")
+end function

@@ -1,0 +1,8 @@
+import Benitoite.Reference
+function take(r: Reference[Integer{v | 0 < v}]) -> Unit
+  ()
+end function
+function main() -> Unit uses State
+  bind r: Reference[Integer] <- Reference.new(5)
+  take(r: r)
+end function

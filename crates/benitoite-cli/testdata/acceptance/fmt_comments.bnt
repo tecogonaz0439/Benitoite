@@ -1,0 +1,19 @@
+// spec: 01-01 Comments
+// spec: 01-02 Documentation comments (first release)
+// 受け入れ: 00-03「First release」の完了条件の、コメントを含むスクリプトへの fmt（07-03「Mapping acceptance examples to specification sections」）。
+// 06-03「Comments」: 行末のコメント、コメントだけの行、ドキュメントコメントを整形の後も保つ。
+import Benitoite.Unofficial.IO.Console
+/// Adds the tax to a price.
+  /// The rate is a percentage.
+function withTax(price: Integer, rate: Integer) -> Integer
+      // integer division rounds down
+  return price + price * rate div 100    // the tax part
+end function
+function main() -> Unit uses Console.Write
+    // print one line per price
+  bind prices <- [100, 250]   // sample prices
+  List.forEach(xs: prices, f: lambda(value)
+  Console.writeLine(Integer.toString(withTax(price: value, rate: 10)))  // with 10 percent
+  end lambda)
+// the last comment
+end function

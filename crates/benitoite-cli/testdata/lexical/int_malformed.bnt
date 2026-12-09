@@ -1,0 +1,13 @@
+// spec: 01-01 Token kinds
+// spec: 01-01 Integer literals
+// spec: 01-01 Characters immediately following numeric literals
+function main() -> Unit
+  bind _ <- 007
+  bind _ <- 1__0
+  bind _ <- 0x
+  bind _ <- 0XFF
+  bind _ <- 12abc
+  bind _ <- 0xfg
+  bind _ <- 1_
+  return ()
+end function

@@ -1,0 +1,46 @@
+[
+  {
+    "key": {
+      "group": "entry-acceptance",
+      "input": "contravariant-value-bad",
+      "kind": "program",
+      "name": null
+    },
+    "rust": {
+      "status": "rejected",
+      "code": "E0474",
+      "location": {
+        "start": 158,
+        "end": 159
+      }
+    },
+    "lean": {
+      "status": "rejected",
+      "counterpart": "contravariant-value",
+      "reason": "type or certificate check failed",
+      "path": [
+        0,
+        0,
+        1
+      ]
+    },
+    "comparison": "expectedRejection"
+  },
+  {
+    "key": {
+      "group": "entry-acceptance",
+      "input": "range-f2",
+      "kind": "program",
+      "name": null
+    },
+    "rust": {
+      "status": "accepted",
+      "code": null,
+      "location": null
+    },
+    "lean": {
+      "status": "accepted"
+    },
+    "comparison": "matched"
+  }
+]

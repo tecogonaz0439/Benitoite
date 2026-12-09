@@ -1,0 +1,4 @@
+import Benitoite.Unofficial.Scope
+function sample[range R: path](p: Scope.PathIn[R], q: Scope.PathIn) -> String
+ return Scope.pathInValue(path: q)
+end function

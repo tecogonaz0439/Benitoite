@@ -1,0 +1,10 @@
+// spec: 01-06 Function types and effects
+import Benitoite.Unofficial.IO.Console
+
+function duplicate[effect E](action: function() -> Unit uses E) -> Unit uses Console.Write, Console.Write
+    return ()
+end function
+
+function main() -> Unit
+    return ()
+end function

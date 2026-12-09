@@ -1,0 +1,11 @@
+// spec: 01-07 IO failures
+// spec: 01-07 Built-in functions that perform IO
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.IO.File
+
+function main() -> Unit uses Console.Write, File.Read
+  return match File.readText("input.txt") with
+    case Result.Ok(contents) -> Console.writeLine(Integer.toString(List.length(String.lines(contents))))
+    case Result.Error(_) -> Console.writeLine("read failed")
+  end match
+end function

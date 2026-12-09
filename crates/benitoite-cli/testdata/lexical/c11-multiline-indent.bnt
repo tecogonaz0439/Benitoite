@@ -1,0 +1,6 @@
+// spec: 01-01 Multiline strings and raw strings (first release)
+function main() -> Unit
+  bind text <- """
+ bad
+    """
+end function

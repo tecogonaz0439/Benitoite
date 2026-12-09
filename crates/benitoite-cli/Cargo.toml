@@ -1,0 +1,65 @@
+[package]
+name = "benitoite-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+# crates.io へ公開しない（05-01「Building from source」）。cargo-about の private.ignore で一覧から自身を外す
+publish = false
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "benitoite"
+path = "src/main.rs"
+
+[features]
+default = ["gc-mark-sweep"]
+gc-mark-sweep = ["benitoite-vm/gc-mark-sweep"]
+gc-stress = [
+    "benitoite-core/gc-stress",
+    "benitoite-vm/gc-stress",
+    "benitoite-std/gc-stress",
+    "benitoite-refinterp/gc-stress",
+]
+heap-verify = [
+    "benitoite-core/heap-verify",
+    "benitoite-vm/heap-verify",
+]
+heap-per-object = ["benitoite-vm/heap-per-object"]
+alloc-stats = []
+formal-exchange = ["serde_json/arbitrary_precision", "benitoite-core/formal-exchange"]
+# リリースのスクリプトが生成した licenses/THIRD_PARTY_LICENSES を埋め込む（05-01「License notices」）
+bundled-licenses = []
+
+[dependencies]
+benitoite-core = { path = "../benitoite-core" }
+benitoite-vm = { path = "../benitoite-vm" }
+benitoite-std = { path = "../benitoite-std" }
+benitoite-wasmhost = { path = "../benitoite-wasmhost" }
+getrandom = { workspace = true }
+jiff = { workspace = true }
+rustix = { workspace = true }
+serde_core = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+signal-hook = { workspace = true }
+unicode-width = { workspace = true }
+ureq = { workspace = true }
+wasmtime = { workspace = true }
+
+[dev-dependencies]
+benitoite-core = { path = "../benitoite-core", features = ["test-hooks"] }
+benitoite-vm = { path = "../benitoite-vm", features = ["test-hooks"] }
+benitoite-refinterp = { path = "../benitoite-refinterp" }
+wat = { workspace = true }
+
+[[example]]
+name = "answer_proof_queries"
+required-features = ["formal-exchange"]
+test = true
+
+[[example]]
+name = "binding_relation_inventory"
+required-features = ["formal-exchange"]

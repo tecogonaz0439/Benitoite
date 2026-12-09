@@ -1,0 +1,10 @@
+// spec: 01-03 Scope of local bindings
+data Shape
+  Rect(Integer, Integer)
+end data
+
+function main() -> Unit
+  return match Shape.Rect(1, 2) with
+    case Shape.Rect(width, width) -> ()
+  end match
+end function

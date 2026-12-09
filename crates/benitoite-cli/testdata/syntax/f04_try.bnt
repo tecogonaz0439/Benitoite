@@ -1,0 +1,10 @@
+// spec: 01-02 Returning `Result.Error` and `Option.None` to the caller (first release)
+function parseAndIncrement(text: String) -> Result[Integer, String]
+  bind value <- try Integer.parse(text) |> Option.okOr(o: _, error: "invalid integer")
+  return Result.Ok(value + 1)
+end function
+
+function main() -> Unit
+  bind _ <- parseAndIncrement("41")
+  ()
+end function

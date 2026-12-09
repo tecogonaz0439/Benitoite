@@ -1,0 +1,1 @@
+{"kind":"check","severity":"error","code":"E0401","message":"mismatched types","primary":{"file":"testdata/types/condition_not_bool.bnt","start":{"line":4,"column":18,"offset":115},"end":{"line":4,"column":19,"offset":116},"label":"expected `Boolean`, found `Integer`"},"secondary":[],"notes":["a condition must have type `Boolean`"],"helps":[]}

@@ -1,0 +1,12 @@
+// spec: 01-07 Strings received from outside
+// spec: 01-07 Built-in functions that perform IO
+// spec: 01-04 String
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.IO.File
+
+function main() -> Unit uses Console.Write, File.Read
+  return match File.readText("input.txt") with
+    case Result.Ok(_) -> Console.writeLine("unexpected success")
+    case Result.Error(_) -> Console.writeLine("invalid UTF-8 rejected")
+  end match
+end function

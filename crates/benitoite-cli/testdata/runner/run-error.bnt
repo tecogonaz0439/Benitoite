@@ -1,0 +1,7 @@
+// spec: 01-09 Representing failures
+import Benitoite.Unofficial.IO.Console
+
+function main() -> Result[Unit, String] uses Console.Write
+    Console.writeLine("before error")
+    return Result.Error("failed")
+end function

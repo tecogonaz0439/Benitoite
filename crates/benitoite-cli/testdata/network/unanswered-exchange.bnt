@@ -1,0 +1,19 @@
+// spec: 01-10 Release timing and order
+// 設計書 03-09「Server」。
+// 関門: with の解放で生成した 500 を本物のクライアントが Result.Ok として読む。
+import Benitoite.Unofficial.Network.Http
+import Benitoite.Unofficial.IO.Console
+
+function main() -> Result[Unit, String] uses Http.Listen, Http.Connect, Console.Write, State
+  with listener = try Http.listen(host: "127.0.0.1", port: 0) |> Result.mapError(r: _, f: lambda(error) return NetworkError.message(error) end lambda), group = TaskGroup.open() do
+    bind server <- TaskGroup.spawn(group: group, action: lambda()
+      with exchange = try Http.accept(listener) |> Result.mapError(r: _, f: lambda(error) return NetworkError.message(error) end lambda) do
+        return Result.Ok(())
+      end with
+    end lambda)
+    bind response <- try Http.get("http://127.0.0.1:" + Integer.toString(Http.listenerPort(listener)) + "/") |> Result.mapError(r: _, f: lambda(error) return NetworkError.message(error) end lambda)
+    bind _ <- try Task.await(server)
+    Console.writeLine(Integer.toString(Http.Response.status(response)))
+    return Result.Ok(())
+  end with
+end function

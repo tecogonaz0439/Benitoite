@@ -1,0 +1,10 @@
+warning[W0405]: this host pattern matches only IPv4-mapped IPv6 addresses
+  --> testdata/warnings/w0405-effect.bnt:3:44
+   |
+ 3 | function fetch() -> Unit uses Http.Connect["::ffff:192.0.2.1", 443]
+   |                                            ^^^^^^^^^^^^^^^^^^ matches only ::ffff:0:0/96
+   |
+   = note: a target with an IPv4-mapped IPv6 address is rejected as an invalid target, so no target can match this pattern
+   = help: to allow an IPv4 address, write it in IPv4 form, such as `192.0.2.1`
+
+warning: 1 warning emitted

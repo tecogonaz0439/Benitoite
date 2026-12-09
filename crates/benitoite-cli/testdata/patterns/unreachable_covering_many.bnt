@@ -1,0 +1,13 @@
+// spec: 01-05 Unreachable branch checking
+function classify(value: Option[Boolean]) -> Unit
+    return match value with
+        case Option.Some(true) -> ()
+        case Option.Some(false) -> ()
+        case Option.Some(_) -> ()
+        case Option.None -> ()
+    end match
+end function
+
+function main() -> Unit
+    return ()
+end function

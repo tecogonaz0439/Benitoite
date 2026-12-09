@@ -1,0 +1,11 @@
+// spec: 01-03 Top-level namespace
+// spec: 01-03 Resolution of unqualified names
+data Shape
+  Circle(Integer)
+end data
+
+function main() -> Unit
+  bind _ <- Shape
+  bind _ <- Circle(1)
+  return ()
+end function

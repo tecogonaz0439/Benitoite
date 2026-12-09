@@ -1,0 +1,9 @@
+// spec: 01-03 Modules and imports (first release)
+// 06-04「Test execution」: ディレクトリの下のファイルのテストをパスの辞書順に実行する。
+// 取り込まれるモジュールのテストは、そのファイル自身の行として一度だけ出る。
+import Lib.Text
+
+@test
+function usesLib() -> Unit uses Assert.Check
+  Assert.equal(actual: Text.message(), expected: "hello")
+end function

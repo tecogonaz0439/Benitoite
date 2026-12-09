@@ -1,0 +1,50 @@
+// spec: 01-05 Exhaustiveness checking
+import Benitoite.Unofficial.IO.Console
+
+function month(n: Integer{v | 1 <= v and v <= 12}) -> Integer
+  return match n with
+    case 1 -> 10
+    case 2 -> 20
+    case 3 -> 30
+    case 4 -> 40
+    case 5 -> 50
+    case 6 -> 60
+    case 7 -> 70
+    case 8 -> 80
+    case 9 -> 90
+    case 10 -> 100
+    case 11 -> 110
+    case 12 -> 120
+  end match
+end function
+
+function monthWild(n: Integer{v | 1 <= v and v <= 12}) -> Integer
+  return match n with
+    case 0..20 -> 1
+  end match
+end function
+
+function monthBind(n: Integer{v | 1 <= v and v <= 12}) -> Integer
+  bind 1..12 <- n
+  return n + 100
+end function
+
+// 値を作れない初期の領域（非空・長さの等号）の `match` も、判定の木へ変換できる
+// ことをこのケースのコンパイルで確かめる。呼び出しは値を作れないので行わない。
+function nonemptyHead(xs: List[Integer]{v | 0 < List.length(v)}) -> Integer
+  return match xs with
+    case [x, ..rest] -> x
+  end match
+end function
+
+function exactTwo(xs: List[Integer]{v | List.length(v) = 2}) -> Integer
+  return match xs with
+    case [a, ..rest] -> a
+  end match
+end function
+
+function main() -> Unit uses Console.Write
+  Console.writeLine(Integer.toString(month(n: 1) + month(n: 2) + month(n: 3) + month(n: 4) + month(n: 5) + month(n: 6) + month(n: 7) + month(n: 8) + month(n: 9) + month(n: 10) + month(n: 11) + month(n: 12)))
+  Console.writeLine(Integer.toString(monthWild(n: 12)))
+  Console.writeLine(Integer.toString(monthBind(n: 3)))
+end function

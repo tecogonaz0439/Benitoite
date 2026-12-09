@@ -1,0 +1,12 @@
+// spec: 01-07 Closed scope arguments
+import Benitoite.Unofficial.Scope
+const mapped: String = "::ffff:192.0.2.1"
+function allowed(host: String) -> Boolean
+  return match Scope.checkHost(pattern: mapped, host: host) with
+    case Result.Ok(_) -> true
+    case Result.Error(_) -> false
+  end match
+end function
+function main() -> Unit
+  ()
+end function

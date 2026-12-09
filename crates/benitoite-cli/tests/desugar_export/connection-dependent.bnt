@@ -1,0 +1,8 @@
+function same(n: Integer) -> Integer{v | v = n}
+  return n
+end function
+
+function dependent() -> Integer
+  bind f <- same
+  return f(n: 1)
+end function

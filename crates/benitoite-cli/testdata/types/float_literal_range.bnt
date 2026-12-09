@@ -1,0 +1,6 @@
+// spec: 01-04 Float
+function main() -> Unit
+    bind _ <- 1e308
+    bind _ <- 1e309
+    return ()
+end function

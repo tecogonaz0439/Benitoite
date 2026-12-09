@@ -1,0 +1,7 @@
+// spec: 01-02 Attributes (first release)
+// 06-04「Checking expectations」「Reporting results」: Assert.notEqual の失敗は両方の値を示す。
+
+@test
+function differ() -> Unit uses Assert.Check
+  Assert.notEqual(actual: [1, 2], expected: [1, 2])
+end function

@@ -1,0 +1,7 @@
+// spec: 01-02 External function declarations
+import Benitoite.Unofficial.IO.Console
+@external("wasm", "x.wasm", "add")
+function add(a: Integer, b: Integer) -> Integer{x | a < x}
+function main() -> Unit uses Console.Write
+  Console.writeLine("${add(a: 20, b: 22)}")
+end function

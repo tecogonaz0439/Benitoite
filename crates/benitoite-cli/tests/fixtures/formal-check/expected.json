@@ -1,0 +1,29 @@
+[
+  {
+    "name": "settings-entry",
+    "path": "settings-entry",
+    "dependency": {"value": 100000, "source": "default"},
+    "bodies": [
+      {"owner": "root", "definition": "fixed", "file": "main.bnt", "line": 4, "value": 9000, "source": "function", "query": "required"},
+      {"owner": "root", "definition": "inherits", "file": "main.bnt", "line": 8, "value": 17000, "source": "entryPackage", "query": "required"},
+      {"owner": "root", "definition": "main", "file": "main.bnt", "line": 12, "value": 17000, "source": "entryPackage", "query": "optional"},
+      {"owner": "package:Dep", "definition": "Dep.Limits.inherits", "file": "deps/dep/Limits.bnt", "line": 1, "value": 100000, "source": "default", "query": "required"}
+    ]
+  },
+  {
+    "name": "settings-methods",
+    "path": "settings-methods",
+    "dependency": {"value": 12000, "source": "dependencyPackage"},
+    "bodies": [
+      {"owner": "root", "definition": "fixed", "file": "main.bnt", "line": 4, "value": 9000, "source": "function", "query": "required"},
+      {"owner": "root", "definition": "inherits", "file": "main.bnt", "line": 8, "value": 17000, "source": "entryPackage", "query": "required"},
+      {"owner": "root", "definition": "main", "file": "main.bnt", "line": 31, "value": 17000, "source": "entryPackage", "query": "optional"},
+      {"owner": "package:Dep", "definition": "Dep.Limits.inherits", "file": "deps/dep/Limits.bnt", "line": 1, "value": 12000, "source": "dependencyPackage", "query": "required"},
+      {"owner": "root", "definition": "Measure[Unit].measure", "file": "main.bnt", "line": 17, "value": 17000, "source": "entryPackage", "query": "required"},
+      {"owner": "root", "definition": "probe", "file": "main.bnt", "line": 22, "value": 17000, "source": "entryPackage", "query": "optional"},
+      {"owner": "root", "definition": "noQuery", "file": "main.bnt", "line": 27, "value": 17000, "source": "entryPackage", "query": "none"},
+      {"owner": "package:Dep", "definition": "Measure[Boolean].measure", "file": "deps/dep/Limits.bnt", "line": 10, "value": 12000, "source": "dependencyPackage", "query": "required"},
+      {"owner": "package:Dep", "definition": "Dep.Limits.probe", "file": "deps/dep/Limits.bnt", "line": 15, "value": 12000, "source": "dependencyPackage", "query": "optional"}
+    ]
+  }
+]

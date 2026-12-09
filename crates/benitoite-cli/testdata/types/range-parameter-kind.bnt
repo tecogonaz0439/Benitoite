@@ -1,0 +1,17 @@
+// spec: 01-06 Scoped opaque standard types
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+import Benitoite.Unofficial.Network.Http
+function host[range R: host](p: Scope.PathIn[R]) -> Unit
+  ()
+end function
+function path[range R: path](p: Scope.PathIn[R]) -> Unit uses Http.Connect[R]
+  ()
+end function
+type Endpoint[range E: endpoint] = Http.RequestIn[E]
+function aliased[range R: path](request: Endpoint[R]) -> Unit
+  ()
+end function
+function main() -> Unit
+  ()
+end function

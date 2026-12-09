@@ -1,0 +1,9 @@
+// spec: 01-07 Timing and order of IO
+// spec: 01-08 Stopping on runtime errors
+import Benitoite.Unofficial.IO.Console
+
+function main() -> Unit uses Console.Write
+  Console.write("output before error\n")
+  bind quotient <- 1 div 0
+  return Console.writeLine(Integer.toString(quotient))
+end function

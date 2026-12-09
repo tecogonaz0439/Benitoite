@@ -1,0 +1,6 @@
+function name(text: String{s | String.characterCount(s) < 1}) -> String{s | String.byteLength(s) < 1}
+  return text
+end function
+function main() -> Unit
+  ()
+end function

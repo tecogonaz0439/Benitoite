@@ -1,0 +1,7 @@
+// 長さから作った文字列 "aaa" は前提 `s = "xyz"` を満たさない。
+function shorter(x: Integer{v | v = 3}, s: String{v | String.characterCount(v) = x and v = "xyz"}) -> String{v | String.characterCount(v) < 3}
+  return s
+end function
+function main() -> Unit
+  ()
+end function

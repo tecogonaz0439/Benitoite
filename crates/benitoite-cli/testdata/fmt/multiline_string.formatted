@@ -1,0 +1,17 @@
+// spec: 01-01 Multiline strings and raw strings (first release)
+// 06-03「Multiline strings」
+import Benitoite.IO.Console
+
+function main() -> Unit uses Console.Write
+  bind deeper <- """
+    first
+      indented${1}
+
+    last
+    """
+  bind shallower <- r"""
+    raw \n
+    """
+  Console.writeLine(deeper)
+  Console.writeLine(shallower)
+end function

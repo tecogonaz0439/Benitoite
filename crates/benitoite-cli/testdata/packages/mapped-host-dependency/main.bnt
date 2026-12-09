@@ -1,0 +1,9 @@
+// spec: 01-07 Closed scope arguments
+dependency Hostkit
+  path "deps/hostkit"
+end dependency
+import Benitoite.Unofficial.Network.Http
+import Hostkit.Hosts
+function main() -> Unit uses Http.Connect["::ffff:203.0.113.9", 443]
+  ()
+end function

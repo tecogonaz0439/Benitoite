@@ -1,0 +1,4 @@
+// spec: 01-03 Visibility (first release)
+public function slug(text: String) -> String
+  return String.replace(s: String.trim(text), old: " ", new: "-")
+end function

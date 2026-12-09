@@ -1,0 +1,7 @@
+// spec: 01-03 Visibility (first release)
+// spec: 01-03 Modules and imports (first release)
+import Lib.Text
+
+function main() -> Unit
+  bind _ <- Text.slug("Hello World")
+end function

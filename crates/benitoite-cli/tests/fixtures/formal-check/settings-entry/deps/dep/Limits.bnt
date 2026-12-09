@@ -1,0 +1,3 @@
+public function inherits(x: Integer{v | 0 <= v}) -> Integer{v | -1 <= v}
+  return x
+end function

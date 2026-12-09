@@ -1,0 +1,19 @@
+// spec: 01-01 Multiline strings and raw strings (first release)
+// spec: 01-02 String interpolation (first release)
+import Benitoite.Unofficial.IO.Console
+function main() -> Unit uses Console.Write
+  bind name <- "Ada"
+  bind text <- """
+    Hello, ${name}
+      indented
+
+    joined\
+    line
+    """
+  Console.writeLine(text)
+  Console.writeLine(r"\n${name}")
+  Console.writeLine(r"""
+    \n${name}\
+    ""
+    """)
+end function

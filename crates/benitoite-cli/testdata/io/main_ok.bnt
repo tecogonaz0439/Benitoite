@@ -1,0 +1,7 @@
+// spec: 01-07 Program entry point
+import Benitoite.Unofficial.IO.Console
+
+function main() -> Result[Unit, String] uses Console.Write
+  Console.writeLine("main returned ok")
+  return Result.Ok(())
+end function

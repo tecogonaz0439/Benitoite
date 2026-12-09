@@ -1,0 +1,12 @@
+// spec: 01-06 Scoped opaque standard types
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+function undeclared(p: Scope.PathIn[R]) -> Unit uses File.Read[R]
+  ()
+end function
+function typed() -> Unit uses File.Read[Integer]
+  ()
+end function
+function main() -> Unit
+  ()
+end function

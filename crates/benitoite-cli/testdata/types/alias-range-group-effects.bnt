@@ -1,0 +1,27 @@
+import Benitoite.Unofficial.IO.File
+import Benitoite.Unofficial.Network.Http
+type Eff[range P: path, range E: endpoint] = function() -> Unit uses File.Read[P], Http.Connect[E]
+type Multi[range P: path, range Q: path, range E: endpoint] = function() -> Unit uses File.Read[P], File.Write[Q], Http.Connect[E]
+type Read[range P: path] = function() -> Unit uses File.Read[P]
+function direct[range R: path](f: function() -> Unit uses File.Read[R], Http.Connect["api.example.com", 443]) -> Unit
+  ()
+end function
+function names[range R: path, range S: endpoint](f: Eff[R, S]) -> Unit
+  ()
+end function
+function mixed[range R: path](f: Eff[R, "api.example.com", 443]) -> Unit
+  ()
+end function
+function mixedRows[range R: path, range S: path](f: Multi[S, R, "api.example.com", 443]) -> Unit
+  ()
+end function
+function directOne[range R: path](f: function() -> Unit uses File.Read[R]) -> Unit
+  ()
+end function
+function aliasOne[range R: path](f: Read[R]) -> Unit
+  ()
+end function
+
+function main() -> Unit
+  ()
+end function

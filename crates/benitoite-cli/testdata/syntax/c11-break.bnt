@@ -1,0 +1,7 @@
+// spec: 01-02 Pattern matching
+function main() -> Unit
+  match 1 with
+    case _ -> ()
+    break
+  end match
+end function

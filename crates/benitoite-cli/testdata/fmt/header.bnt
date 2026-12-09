@@ -1,0 +1,13 @@
+// spec: 01-02 File header
+language    "0.0.6"
+dependency Textkit
+// 手元のパス
+       path    "../textkit"
+end dependency
+package Textkit
+        license "MIT"
+end package
+import Benitoite.String
+function main() -> Unit
+  ()
+end function

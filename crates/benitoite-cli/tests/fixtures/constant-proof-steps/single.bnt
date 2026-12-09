@@ -1,0 +1,12 @@
+const base: Integer{v | 10 < v} = 20
+const positive: Integer{v | 0 < v and 1 < v and 2 < v} = base
+
+@proofSteps(1)
+function value() -> Integer
+  return positive
+end function
+
+function main() -> Unit
+  bind _ <- value()
+  return ()
+end function

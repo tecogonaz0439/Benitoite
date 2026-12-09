@@ -1,0 +1,9 @@
+// spec: 01-03 Top-level namespace
+data Some
+  Item
+end data
+
+function main() -> Unit
+  bind _ <- Some.Item
+  return ()
+end function

@@ -1,0 +1,38 @@
+// spec: 01-11 Cancellation
+// spec: 01-10 Release timing and order
+// spec: 01-10 Use of released resources
+// 関門: 敗者が開いた Reader の解放を守り、取り消しの解放漏れを捕まえる。共有セルで開いたことを確認し、切り替えの時機に依存しない。
+// CLI への接続と診断・出力を守る。段ごとのテストではこの接続を通らず、専用の差し込み口は要らない。
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.IO.File
+import Benitoite.Unofficial.IO.Clock
+
+
+function waitForReader(saved: Reference[Option[File.Reader]]) -> Integer uses State
+  return match Reference.get(saved) with
+    case Option.None -> waitForReader(saved)
+    case Option.Some(_) -> 42
+  end match
+end function
+
+function main() -> Result[Unit, String] uses State, File.Read, Clock.Time, Console.Write
+  bind saved: Reference[Option[File.Reader]] <- Reference.new(Option.None)
+  bind winner <- Task.race([
+    lambda()
+      with reader = try File.openReader("input.txt") |> Result.mapError(r: _, f: lambda(error) return IOError.message(error) end lambda) do
+        Reference.set(reference: saved, value: Option.Some(reader))
+        Clock.sleep(3600000)
+        return Result.Ok(1)
+      end with
+    end lambda,
+    lambda() return Result.Ok(waitForReader(saved)) end lambda
+  ])
+  Console.writeLine(if winner = Option.Some(Result.Ok(42)) then "cancelled reader task" else "wrong winner" end if)
+  match Reference.get(saved) with
+    case Option.Some(reader) ->
+      bind _ <- File.readLine(reader)
+      ()
+    case Option.None -> ()
+  end match
+  return Result.Ok(())
+end function

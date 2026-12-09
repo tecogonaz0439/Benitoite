@@ -1,0 +1,6 @@
+// spec: 01-02 Grammar
+type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}
+
+function pick[T](xs: List[T], i: Bounded(List.length(xs))) -> T
+  return List.at(xs: xs, i: i)
+end function

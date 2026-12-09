@@ -1,0 +1,22 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+import Benitoite.Unofficial.IO.Process
+function apply(n: Integer, action: function() -> String) -> String
+ return action()
+end function
+function sample(bases: Scope.PathBases, input: String, pattern: String) -> Integer uses File.Read, Process.Exit, State
+ bind xs <- [with reader = try File.openReader(input) or die do
+ bind f <- apply(n: 1, action: lambda() -> String
+ return match 0 with
+ case _ ->
+  bind r <- Scope.checkPathInAt(bases: bases, pattern: pattern, path: input)
+  match r with
+  case Result.Ok(v) -> Scope.pathInValue(path: v)
+  case Result.Error(_) -> "missing"
+  end match
+ end match
+ end lambda)
+ 0
+ end with]
+ return 0
+end function

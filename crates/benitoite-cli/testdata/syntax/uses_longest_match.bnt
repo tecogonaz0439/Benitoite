@@ -1,0 +1,14 @@
+// spec: 01-02 Grammar
+import Benitoite.Unofficial.IO.Console
+
+function accepts(callback: function(action: (function() -> Unit uses Console.Write), value: Integer) -> Unit) -> Unit
+  return ()
+end function
+
+function returnsCallback() -> function() -> Unit uses Console.Write
+  return lambda() -> Unit uses Console.Write return Console.writeLine("callback") end lambda
+end function
+
+function main() -> Unit
+  return ()
+end function

@@ -1,0 +1,7 @@
+// spec: 01-06 Type inference and type annotations
+// 06-04「Test execution」: 検査の誤りのあるファイルのテストは実行せず、ほかのファイルのテストは実行する。
+
+@test
+function bad() -> Unit
+  return 1
+end function

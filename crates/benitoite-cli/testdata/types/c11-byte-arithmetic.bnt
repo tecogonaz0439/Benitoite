@@ -1,0 +1,7 @@
+// spec: 01-04 Byte (first release)
+function bad(x: Byte) -> Byte
+  return x + x
+end function
+function main() -> Unit
+  ()
+end function

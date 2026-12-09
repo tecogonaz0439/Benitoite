@@ -1,0 +1,12 @@
+function zero() -> Integer{v | v = 0}
+ return 0
+end function
+function apply(n: Integer, g: function(x: Integer{v | v < n}) -> Unit) -> Unit
+ ()
+end function
+function need(n: Integer, k: Integer{v | v < n}) -> Unit
+ ()
+end function
+function main() -> Unit
+ apply(n: zero(), g: lambda(x: Integer{v | v < 0}) need(n: 0, k: x) end lambda)
+end function

@@ -1,0 +1,18 @@
+//! Explicit runtime checks of refinement types. Unofficial.
+
+import Benitoite.Trait
+
+/// The expected type, shown in the same format as diagnostics. Do not parse this text.
+public record CheckError
+  expected: String
+end record
+
+/// Checks value against the refinement of the expected result type. Annotate the result when the refinement is not unique.
+@builtin("Refinement.check")
+public function check[T, U](value: T) -> Result[U, CheckError]
+
+implement Trait.Show[CheckError]
+  function show(x: CheckError) -> String
+    return "Refinement.CheckError(${CheckError.expected(x)})"
+  end function
+end implement

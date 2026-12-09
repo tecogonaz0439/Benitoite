@@ -1,0 +1,7 @@
+// spec: 01-08 Resource exhaustion
+// spec: 01-04 String
+import Benitoite.Unofficial.IO.Console
+
+function main() -> Unit uses Console.Write
+  return Console.writeLine(Integer.toString(String.byteLength(String.repeat(s: "ab", n: 1000000000))))
+end function

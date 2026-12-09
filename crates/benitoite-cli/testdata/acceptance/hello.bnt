@@ -1,0 +1,6 @@
+// spec: 01-07 Program entry point
+import Benitoite.Unofficial.IO.Console
+
+function main() -> Unit uses Console.Write
+  return Console.writeLine("Hello, world!")
+end function

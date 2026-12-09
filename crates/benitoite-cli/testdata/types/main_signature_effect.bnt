@@ -1,0 +1,4 @@
+// spec: 01-07 Program entry point
+function main[effect E](action: function() -> Unit uses E) -> Unit uses E
+    return ()
+end function

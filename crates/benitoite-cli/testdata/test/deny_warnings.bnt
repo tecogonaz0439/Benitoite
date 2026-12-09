@@ -1,0 +1,8 @@
+// spec: 01-02 Attributes (first release)
+// 06-01「`test` command line (first release)」: --deny-warnings では警告のあるファイルのテストを実行しない。
+
+@test
+function warns() -> Result[Unit, String]
+  bind _ <- 1 div 0
+  return Result.Ok(())
+end function

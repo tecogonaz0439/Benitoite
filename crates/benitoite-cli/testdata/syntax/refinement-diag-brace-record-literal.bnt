@@ -1,0 +1,11 @@
+// spec: 01-02 Records (first release)
+record Point
+  x: Integer
+  y: Integer
+end record
+
+function main() -> Unit
+  bind p <- Point { x: 1,
+    y: 2 }
+  ()
+end function

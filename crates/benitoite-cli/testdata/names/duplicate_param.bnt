@@ -1,0 +1,9 @@
+// spec: 01-03 Scope of local bindings
+function duplicate(value: Integer, value: Integer) -> Integer
+  return value
+end function
+
+function main() -> Unit
+  bind _callback <- lambda(value: Integer, value: Integer) return value end lambda
+  return ()
+end function

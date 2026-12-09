@@ -1,0 +1,12 @@
+// spec: 01-02 Pipes
+// spec: 01-02 Placeholders for partial application
+function add(x: Integer, y: Integer) -> Integer
+  return x + y
+end function
+
+function main() -> Unit
+  bind result <- 1
+    |> add(x: _, y: 2)
+    |> add(x: _, y: 3)
+  bind _ <- result
+end function

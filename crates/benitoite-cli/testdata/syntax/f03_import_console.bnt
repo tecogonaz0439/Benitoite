@@ -1,0 +1,6 @@
+// spec: 01-02 Modules and imports (first release)
+import Benitoite.Unofficial.IO.Console
+
+function main() -> Unit uses Console.Write
+  Console.writeLine("done")
+end function

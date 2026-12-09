@@ -1,0 +1,1 @@
+{"kind":"check","severity":"error","code":"E0401","message":"mismatched types","primary":{"file":"testdata/types/mismatch_if_branches.bnt","start":{"line":4,"column":40,"offset":135},"end":{"line":4,"column":41,"offset":136},"label":"expected `String`, found `Integer`"},"secondary":[],"notes":["the branches of `if` must have compatible types"],"helps":[]}

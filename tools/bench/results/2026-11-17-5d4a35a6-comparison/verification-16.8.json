@@ -1,0 +1,18 @@
+{
+  "bridge-shared-8": {
+    "before": {
+      "seconds": 0.005654959000011672,
+      "status": 0,
+      "stdout": "{\"bridge_from_heap\":4e-6,\"bridge_time\":0.000046125,\"bridge_to_heap\":0.000042125,\"edges\":16,\"heap_nodes\":9,\"observation\":7,\"unique_nodes\":9}\n",
+      "stderr": "",
+      "validation": "verified"
+    },
+    "after": {
+      "seconds": 0.005176957999992737,
+      "status": 0,
+      "stdout": "{\"bridge_from_heap\":3.709e-6,\"bridge_time\":0.000029293000000000002,\"bridge_to_heap\":0.000025584,\"edges\":16,\"heap_nodes\":9,\"observation\":7,\"unique_nodes\":9}\n",
+      "stderr": "",
+      "validation": "verified"
+    }
+  }
+}

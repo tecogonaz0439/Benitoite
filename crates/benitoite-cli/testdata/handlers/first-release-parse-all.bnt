@@ -1,0 +1,22 @@
+// spec: 01-06 Typing effect declarations and handlers (first release)
+effect Abort
+  function fail[T](message: String) -> T
+end effect
+
+function parseAll(texts: List[String]) -> Result[List[Integer], String]
+  return handle
+    Result.Ok(List.map(xs: texts, f: lambda(value)
+      return match Integer.parse(value) with
+        case Option.Some(n) -> n
+        case Option.None -> fail("bad: " + value)
+      end match
+    end lambda))
+  with
+    case fail(message) ->
+      Result.Error(message)
+  end handle
+end function
+
+function main() -> Unit
+  ()
+end function

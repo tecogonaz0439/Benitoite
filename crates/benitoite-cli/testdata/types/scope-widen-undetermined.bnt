@@ -1,0 +1,10 @@
+// spec: 01-07 Closed scope arguments
+import Benitoite.Unofficial.Scope
+// 狭い注釈だけを持つ引数の拡大は由来が分からないので、範囲が決まらず Top で判定したことを主文で述べる。
+function widen(raw: Scope.PathIn["/data/**"]) -> Unit
+  bind value: Scope.PathIn["/data/a"] <- Scope.widenPathIn(path: raw)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

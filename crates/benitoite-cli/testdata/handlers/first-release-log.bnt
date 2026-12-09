@@ -1,0 +1,22 @@
+// spec: 01-07 User-defined effects and handlers (first release)
+import Benitoite.Unofficial.IO.Console
+
+effect Log
+  function write(message: String) -> Unit
+end effect
+
+function process(items: List[String]) -> Integer uses Log
+  List.forEach(xs: items, f: lambda(value) write("item: " + value) end lambda)
+  return List.length(items)
+end function
+
+function main() -> Unit uses Console.Write
+  bind count <- handle
+    process(["a", "b"])
+  with
+    case write(message) ->
+      Console.writeLine(message)
+      resume(())
+  end handle
+  Console.writeLine(Integer.toString(count))
+end function

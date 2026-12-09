@@ -1,0 +1,9 @@
+import Benitoite.Unofficial.Network.Http
+type Relay[range First: endpoint, range Second: endpoint] = function(first: Http.RequestIn[First], second: Http.RequestIn[Second]) -> Unit
+function probe(f: Relay["source.example.com", 80..81, "target.example.com", 443]) -> Unit
+  ()
+end function
+
+function main() -> Unit
+  ()
+end function

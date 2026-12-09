@@ -1,0 +1,6 @@
+function probe() -> Unit
+  bind xs: List[Integer]{v | List.length(v) = 2} <- [1, 2]
+  ()
+end function
+function main() -> Unit
+end function

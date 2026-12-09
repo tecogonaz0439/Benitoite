@@ -1,0 +1,12 @@
+// spec: 01-07 Closed scope arguments
+import Benitoite.Unofficial.Scope
+// 旧の checkPathIn は絶対形の上限だけを受ける。起点付きと secrets の上限には At を案内する。
+function based(p: String) -> Result[Scope.PathIn["{root}/data/**"], Scope.ScopeError]
+  return Scope.checkPathIn(pattern: "/data/**", path: p)
+end function
+function secret(p: String) -> Result[Scope.PathIn["{secrets}"], Scope.ScopeError]
+  return Scope.checkPathIn(pattern: "/data/**", path: p)
+end function
+function main() -> Unit
+  ()
+end function

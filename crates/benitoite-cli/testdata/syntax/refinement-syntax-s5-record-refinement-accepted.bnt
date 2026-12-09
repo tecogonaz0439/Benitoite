@@ -1,0 +1,7 @@
+// spec: 01-02 Grammar
+record Span
+  low: Integer
+  high: Integer
+end record
+
+type ValidSpan = Span{s | Span.low(s) <= Span.high(s)}

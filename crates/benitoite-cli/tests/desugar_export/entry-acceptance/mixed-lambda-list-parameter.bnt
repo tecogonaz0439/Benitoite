@@ -1,0 +1,12 @@
+function makeList(xs: List[Integer]{v | List.length(v) = 3}) -> List[Integer]{v | List.length(v) = 3}
+ return xs
+end function
+function need(xs: List[Integer], g: function(x: Integer{v | v < List.length(xs)}) -> Unit) -> Unit
+ ()
+end function
+function belowThree(x: Integer{v | v < 3}) -> Unit
+ ()
+end function
+function use(xs: List[Integer]{v | List.length(v) = 3}) -> Unit
+ need(xs: makeList(xs: xs), g: lambda(x) belowThree(x: x) end lambda)
+end function

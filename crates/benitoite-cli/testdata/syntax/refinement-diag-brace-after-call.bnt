@@ -1,0 +1,10 @@
+// spec: 01-02 Blocks and statements
+function g() -> Integer
+  return 1
+end function
+
+function main() -> Unit
+  g() { bind y <- 1
+    return ()
+  }
+end function

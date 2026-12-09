@@ -1,0 +1,56 @@
+// 06-03「Inter-token spacing」: 範囲パラメータの `range` と種類は型パラメータの並びの中で整える
+type Input[range R: path] = Scope.PathIn[R]
+
+type Endpoint[range E: endpoint] = Http.RequestIn[E]
+
+function readInput[range R: path](path: Scope.PathIn[R]) -> Result[String, IOError] uses File.Read[R]
+  return File.readTextIn(path: path)
+end function
+
+function host[range H: host](p: Scope.PathIn[H]) -> Unit
+  ()
+end function
+
+function both[range R: path, range E: endpoint, T](p: Scope.PathIn[R], q: Http.RequestIn[E], x: T) -> T uses File.Read[R, "/tmp/**"], Http.Connect[E]
+  return x
+end function
+
+function forward[range R: path](path: Scope.PathIn[R], next: function(path: Scope.PathIn[R]) -> Unit uses File.Read[R]) -> Unit uses File.Read[R]
+  return next(path: path)
+end function
+
+function split[
+  range R: path,
+  range E: endpoint
+](p: Scope.PathIn[R]) -> Unit
+  ()
+end function
+
+trait Reader[T]
+  function read[range R: path](value: T, path: Scope.PathIn[R]) -> Unit uses File.Read[R]
+end trait
+
+implement Reader[Integer]
+  function read[range R: path](value: Integer, path: Scope.PathIn[R]) -> Unit uses File.Read[R]
+    ()
+  end function
+end implement
+
+effect Fetch
+  function fetch[range E: endpoint](req: Http.RequestIn[E]) -> Unit
+end effect
+
+type Api[range P: path, range E: endpoint] = function(path: Scope.PathIn[P], request: Http.RequestIn[E]) -> Unit
+
+type HostOnly[range H: host] = Unit
+
+function aliasGroup(f: Api["/data/**", "api.example.com", 443], g: Api[
+  "/data/**",
+  "api.example.com", 443
+]) -> Unit
+  ()
+end function
+
+function singleAlias(request: Endpoint["api.example.com", 443], host: HostOnly["api.example.com"]) -> Unit
+  ()
+end function

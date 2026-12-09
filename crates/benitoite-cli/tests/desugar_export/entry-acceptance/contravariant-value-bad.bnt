@@ -1,0 +1,3 @@
+function probe(n: Integer, xs: List[Integer{v | v < n}], g: function(value: Integer{v | v < n - 1}) -> Integer) -> List[Integer]
+  return List.map(xs: xs, f: g)
+end function

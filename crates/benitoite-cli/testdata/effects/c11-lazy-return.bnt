@@ -1,0 +1,4 @@
+// spec: 01-02 Explicit laziness (first release)
+function main() -> Unit
+  bind x <- lazy return 1 end lazy
+end function

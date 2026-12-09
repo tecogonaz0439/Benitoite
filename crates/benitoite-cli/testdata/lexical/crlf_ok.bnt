@@ -1,0 +1,7 @@
+// spec: 01-01 Line breaks
+// spec: 01-01 Line breaks as separators
+import Benitoite.Unofficial.IO.Console
+
+function main() -> Unit uses Console.Write
+  return Console.writeLine("CRLF")
+end function

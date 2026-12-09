@@ -1,0 +1,8 @@
+function need(n: Integer{v | v = 1}) -> Unit
+  ()
+end function
+
+function main() -> Unit
+  bind y: Integer <- 1
+  need(n: y)
+end function

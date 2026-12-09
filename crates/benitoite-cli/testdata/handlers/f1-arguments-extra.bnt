@@ -1,0 +1,6 @@
+// spec: 01-07 Typed failures
+import Benitoite.Unofficial.Failure
+function bad() -> Unit uses Failure.Fail[String, Integer]
+end function
+function main() -> Unit
+end function

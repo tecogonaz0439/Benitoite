@@ -1,0 +1,31 @@
+// spec: 01-02 Type aliases (first release)
+import Benitoite.Unofficial.Scope
+
+type Bad = Unit()
+type Plain = Integer
+type WithAdvice = Plain(1)
+type EmptyApplication = Plain()
+
+const number: List[Integer()] = []
+record Entry
+  value: Unit()
+end record
+
+data Choice
+  Single(Unit())
+end data
+
+@external("wasm", "x.wasm", "bnt:test/api@0.1.0#opaque")
+type Opaque
+
+function probe[T](choice: Choice(), value: T()) -> Unit
+  ()
+end function
+
+function importedValue(value: Opaque(), entry: Entry()) -> Unit
+  ()
+end function
+
+function scoped[range R: path](path: Scope.PathIn[R]()) -> Unit
+  ()
+end function

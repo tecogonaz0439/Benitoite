@@ -1,0 +1,11 @@
+// spec: 01-07 IO failures
+// spec: 01-07 Built-in functions that perform IO
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.IO.File
+
+function main() -> Unit uses Console.Write, File.Read
+  return match File.readText("missing.txt") with
+    case Result.Ok(_) -> Console.writeLine("unexpected success")
+    case Result.Error(_) -> Console.writeLine("error branch")
+  end match
+end function

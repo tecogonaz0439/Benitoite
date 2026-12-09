@@ -1,0 +1,8 @@
+// spec: 01-02 Constants (first release)
+const n: Integer = 3
+function bad() -> Integer
+  return n()
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,16 @@
+// spec: 01-08 Stopping on runtime errors
+import Benitoite.Unofficial.IO.Console
+
+function descend(n: Integer) -> Integer
+  return if n = 0 then
+    1 div 0
+  else
+    bind value <- descend(n - 1)
+    value + 1
+  end if
+end function
+
+function main() -> Unit uses Console.Write
+  bind ignored <- descend(24)
+  return Console.writeLine(Integer.toString(ignored))
+end function

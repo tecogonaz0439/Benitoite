@@ -1,0 +1,11 @@
+// spec: 01-03 Importing dependency packages
+dependency Textkit
+  path "deps/textkit"
+end dependency
+dependency OtherPkg
+  path "deps/other"
+end dependency
+import Textkit.Slug
+function main() -> Unit
+  ()
+end function

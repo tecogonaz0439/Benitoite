@@ -1,0 +1,816 @@
+{
+  "higher-0-0": {
+    "before": {
+      "seconds": 0.013602375000000055,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.015648915999999957,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.00192775,\"reparse\":0.001511417,\"resolve\":0.000917208,\"typeck\":0.005779042}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.009522625000000007,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "higher-1-0": {
+    "before": {
+      "seconds": 0.014953499999999842,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.016400334000000072,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.001867917,\"reparse\":0.001551541,\"resolve\":0.000961916,\"typeck\":0.006962125}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.009777625000000123,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "classes-0": {
+    "before": {
+      "seconds": 0.020669958000000044,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.022499625000000023,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002596792,\"reparse\":0.002296417,\"resolve\":0.001358458,\"typeck\":0.010648541}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.012340291999999975,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "higher-0-300": {
+    "before": {
+      "seconds": 0.0316049169999999,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.03404120799999988,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002722208,\"reparse\":0.002463625,\"resolve\":0.001189916,\"typeck\":0.021784958}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.031004208000000144,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "higher-1-300": {
+    "before": {
+      "seconds": 0.035032541999999944,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.0359379580000001,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.0026355,\"reparse\":0.002334125,\"resolve\":0.001203625,\"typeck\":0.023807166}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.03385404099999967,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "classes-300": {
+    "before": {
+      "seconds": 0.0435689159999999,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.04566816700000009,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.003940208,\"reparse\":0.003597958,\"resolve\":0.002407291,\"typeck\":0.029430917}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.040540499999999646,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "depth-0-8": {
+    "before": {
+      "seconds": 0.015682625000000172,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.017311625000000053,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.0019465,\"reparse\":0.001556625,\"resolve\":0.000972834,\"typeck\":0.007358834}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.011242749999999635,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "depth-1-8": {
+    "before": {
+      "seconds": 0.01581595899999977,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.017514790999999974,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.001868333,\"reparse\":0.001515125,\"resolve\":0.000966833,\"typeck\":0.007586667}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.011433250000000061,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "f1-nofail-call": {
+    "before": {
+      "seconds": 0.014996125000000138,
+      "status": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0515\",\"message\":\"cannot establish that the remaining effects exclude Failure.Fail\",\"primary\":{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/f1-nofail-call/shared-08c3a971718fd73d/main.bnt\",\"start\":{\"line\":9,\"column\":9,\"offset\":391},\"end\":{\"line\":9,\"column\":20,\"offset\":402},\"label\":\"\"},\"secondary\":[],\"notes\":[],\"helps\":[{\"message\":\"declare Failure.Fail in the callback signature, handle failures inside the callback, or move the handle boundary\",\"edits\":[]}]}\n",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.01642483299999986,
+        "status": 0,
+        "stdout": "{\"errors\":1,\"load_parse\":0.001862833,\"reparse\":0.001514167,\"resolve\":0.000963125,\"typeck\":0.006757875}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.010100250000000255,
+      "status": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0515\",\"message\":\"cannot establish that the remaining effects exclude Failure.Fail\",\"primary\":{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/f1-nofail-call/shared-08c3a971718fd73d/main.bnt\",\"start\":{\"line\":9,\"column\":9,\"offset\":391},\"end\":{\"line\":9,\"column\":20,\"offset\":402},\"label\":\"\"},\"secondary\":[],\"notes\":[],\"helps\":[{\"message\":\"declare Failure.Fail in the callback signature, handle failures inside the callback, or move the handle boundary\",\"edits\":[]}]}\n",
+      "validation": "verified"
+    }
+  },
+  "f1-join-effects": {
+    "before": {
+      "seconds": 0.014451500000000284,
+      "status": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0514\",\"message\":\"incompatible failure types `String` and `Integer` in one effect set\",\"primary\":{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/f1-join-effects/shared-78490a96392a57de/main.bnt\",\"start\":{\"line\":5,\"column\":9,\"offset\":169},\"end\":{\"line\":5,\"column\":33,\"offset\":193},\"label\":\"\"},\"secondary\":[],\"notes\":[],\"helps\":[{\"message\":\"convert errors explicitly in a failure clause before joining effects\",\"edits\":[]}]}\n",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.016952750000000183,
+        "status": 0,
+        "stdout": "{\"errors\":1,\"load_parse\":0.001898625,\"reparse\":0.001615625,\"resolve\":0.0010435,\"typeck\":0.007146083}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.01048775000000024,
+      "status": 2,
+      "stdout": "",
+      "stderr": "{\"kind\":\"check\",\"severity\":\"error\",\"code\":\"E0514\",\"message\":\"incompatible failure types `String` and `Integer` in one effect set\",\"primary\":{\"file\":\"/Users/tecogonaz/src/Benitoite/target/bench/compare/inputs/f1-join-effects/shared-78490a96392a57de/main.bnt\",\"start\":{\"line\":5,\"column\":9,\"offset\":169},\"end\":{\"line\":5,\"column\":33,\"offset\":193},\"label\":\"\"},\"secondary\":[],\"notes\":[],\"helps\":[{\"message\":\"convert errors explicitly in a failure clause before joining effects\",\"edits\":[]}]}\n",
+      "validation": "verified"
+    }
+  },
+  "control-16.3": {
+    "before": {
+      "seconds": 0.013543666999999981,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.01520445799999992,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.001901209,\"reparse\":0.001470042,\"resolve\":0.000947542,\"typeck\":0.005752791}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.009629625000000086,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-bind-64": {
+    "before": {
+      "seconds": 0.014082125000000278,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.01587312499999971,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.001913875,\"reparse\":0.001512708,\"resolve\":0.001008834,\"typeck\":0.005930875}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.010103417000000281,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-bind-256": {
+    "before": {
+      "seconds": 0.014361625000000267,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.016923832999999888,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002000791,\"reparse\":0.001690125,\"resolve\":0.001097917,\"typeck\":0.006511625}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.010677458999999612,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-add-64": {
+    "before": {
+      "seconds": 0.014131749999999776,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.01551045800000006,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.001865375,\"reparse\":0.001509375,\"resolve\":0.000945625,\"typeck\":0.005806042}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.010055292000000104,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-add-256": {
+    "before": {
+      "seconds": 0.01602691700000003,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.01725362499999994,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.00188,\"reparse\":0.001517125,\"resolve\":0.000978583,\"typeck\":0.00751225}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.011618750000000233,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-flow-64": {
+    "before": {
+      "seconds": 0.014698249999999913,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.0164992500000003,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.001949375,\"reparse\":0.0016015,\"resolve\":0.001018292,\"typeck\":0.006597458}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.01143695900000008,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-flow-256": {
+    "before": {
+      "seconds": 0.0180653340000001,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.020632834000000155,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002399875,\"reparse\":0.002072458,\"resolve\":0.001252959,\"typeck\":0.009233208}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.016211041000000037,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-range-0": {
+    "before": {
+      "seconds": 0.021363916999999955,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.025505750000000216,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002951584,\"reparse\":0.002668875,\"resolve\":0.001524833,\"typeck\":0.012404792}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.012972167000000034,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-range-64": {
+    "before": {
+      "seconds": 0.02600429199999965,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.028762833000000043,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.003083292,\"reparse\":0.00270575,\"resolve\":0.00170025,\"typeck\":0.015540167}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.02781512500000005,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-range-256": {
+    "before": {
+      "seconds": 0.04188279099999992,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.044611999999999874,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.004308542,\"reparse\":0.003858458,\"resolve\":0.002487959,\"typeck\":0.027403292}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.06716716600000039,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-http-0": {
+    "before": {
+      "seconds": 0.02282095900000014,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.025392750000000408,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002994583,\"reparse\":0.002494459,\"resolve\":0.001505208,\"typeck\":0.012123917}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.013205790999999856,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-http-64": {
+    "before": {
+      "seconds": 0.02718575000000012,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.028763875000000105,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.003260875,\"reparse\":0.002821083,\"resolve\":0.001747459,\"typeck\":0.014755042}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.01810849999999986,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-http-256": {
+    "before": {
+      "seconds": 0.03509083299999993,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.03767245799999985,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.004172334,\"reparse\":0.003797834,\"resolve\":0.0025805,\"typeck\":0.021051125}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.03085899999999997,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-width-Integer8-64": {
+    "before": {
+      "seconds": 0.0149715829999999,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.01651625000000001,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.001949917,\"reparse\":0.001556083,\"resolve\":0.000981416,\"typeck\":0.006446583}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.01186920899999988,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-width-Integer8-256": {
+    "before": {
+      "seconds": 0.019192499999999946,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.019735166000000248,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002206166,\"reparse\":0.001859708,\"resolve\":0.0010665,\"typeck\":0.0090355}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.016348625000000006,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-width-Integer16-64": {
+    "before": {
+      "seconds": 0.015271333000000276,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.016450499999999924,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.001922167,\"reparse\":0.001589833,\"resolve\":0.000964125,\"typeck\":0.006561416}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.011896791999999934,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-width-Integer16-256": {
+    "before": {
+      "seconds": 0.018102541000000194,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.020146999999999693,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.0023,\"reparse\":0.001952334,\"resolve\":0.001080584,\"typeck\":0.0093875}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.01630204099999988,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-width-Integer32-64": {
+    "before": {
+      "seconds": 0.015478583000000157,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.016342665999999895,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.001943333,\"reparse\":0.001569167,\"resolve\":0.001005583,\"typeck\":0.006464791}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.011510458000000057,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-width-Integer32-256": {
+    "before": {
+      "seconds": 0.01854933400000025,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.02021158399999967,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002288958,\"reparse\":0.001939083,\"resolve\":0.001074667,\"typeck\":0.009255291}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.01663179200000009,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-width-Integer64-64": {
+    "before": {
+      "seconds": 0.015126500000000043,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.016990708000000243,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.001978375,\"reparse\":0.001641333,\"resolve\":0.000971042,\"typeck\":0.006726833}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.011620875000000197,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-width-Integer64-256": {
+    "before": {
+      "seconds": 0.018955082999999817,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.019548084000000188,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002201292,\"reparse\":0.001867584,\"resolve\":0.00108675,\"typeck\":0.00905025}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.016677374999999994,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-width-UnsignedInteger16-64": {
+    "before": {
+      "seconds": 0.015546249999999873,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.016422125000000065,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.0019225,\"reparse\":0.00164,\"resolve\":0.000930542,\"typeck\":0.006440542}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.011240458000000064,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-width-UnsignedInteger16-256": {
+    "before": {
+      "seconds": 0.01749520800000015,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.019013333000000188,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002154125,\"reparse\":0.001864208,\"resolve\":0.001027625,\"typeck\":0.008764791}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.015828667000000074,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-width-UnsignedInteger32-64": {
+    "before": {
+      "seconds": 0.0151411669999999,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.01586362500000016,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.001883125,\"reparse\":0.001553167,\"resolve\":0.000930084,\"typeck\":0.006413708}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.011522833999999982,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-width-UnsignedInteger32-256": {
+    "before": {
+      "seconds": 0.01880462500000002,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.019286417,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.0021665,\"reparse\":0.001866792,\"resolve\":0.001045583,\"typeck\":0.008752916}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.01624099999999995,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-width-UnsignedInteger64-64": {
+    "before": {
+      "seconds": 0.016085125000000033,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.016887708000000057,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.001939333,\"reparse\":0.001691958,\"resolve\":0.000953,\"typeck\":0.006636459}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.011718083999999962,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  },
+  "interval-width-UnsignedInteger64-256": {
+    "before": {
+      "seconds": 0.0176308749999996,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified",
+      "probe_verified": {
+        "seconds": 0.019670499999999702,
+        "status": 0,
+        "stdout": "{\"errors\":0,\"load_parse\":0.002191083,\"reparse\":0.001945916,\"resolve\":0.001046875,\"typeck\":0.0089155}\n",
+        "stderr": ""
+      }
+    },
+    "after": {
+      "seconds": 0.01638879200000032,
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "validation": "verified"
+    }
+  }
+}

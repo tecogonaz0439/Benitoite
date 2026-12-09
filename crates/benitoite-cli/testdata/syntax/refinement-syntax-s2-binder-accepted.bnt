@@ -1,0 +1,2 @@
+// spec: 01-02 Grammar
+type Length[T] = List[T]{xs | 0 < List.length(xs)}

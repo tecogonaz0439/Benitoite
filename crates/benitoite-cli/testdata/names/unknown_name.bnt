@@ -1,0 +1,18 @@
+// spec: 01-03 Kinds of names
+// spec: 01-03 Resolution of unqualified names
+function prince() -> Integer
+  return 0
+end function
+function printer() -> Integer
+  return 1
+end function
+function pointed() -> Integer
+  return 2
+end function
+function pointer() -> Integer
+  return 3
+end function
+function main() -> Unit
+  bind _ <- printe()
+  return ()
+end function

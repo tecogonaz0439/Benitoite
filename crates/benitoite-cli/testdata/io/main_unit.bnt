@@ -1,0 +1,9 @@
+// spec: 01-07 Program entry point
+// spec: 01-04 Unit
+// spec: 01-08 Program execution
+import Benitoite.Unofficial.IO.Console
+
+function main() -> Unit uses Console.Write
+  Console.writeLine("main returned unit")
+  return ()
+end function

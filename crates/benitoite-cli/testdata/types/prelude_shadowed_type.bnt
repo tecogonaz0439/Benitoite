@@ -1,0 +1,8 @@
+// spec: 01-03 Standard library namespace and prelude (first release)
+record Result
+  value: Integer
+end record
+
+function main() -> Unit
+  bind r: Result <- Benitoite.Result.Ok(1)
+end function

@@ -1,0 +1,15 @@
+// spec: 01-03 Shadowing
+// spec: 01-03 Scope of local bindings
+import Benitoite.Unofficial.IO.Console
+
+function main() -> Unit uses Console.Write
+  bind x <- 1
+  bind result <- if true then
+    shadow x <- 2
+    shadow x <- x + 1
+    x
+  else
+    x
+  end if
+  return Console.writeLine(Integer.toString(result * 10 + x))
+end function

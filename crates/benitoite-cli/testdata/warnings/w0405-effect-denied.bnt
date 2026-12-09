@@ -1,0 +1,8 @@
+// spec: 01-07 Closed scope arguments
+import Benitoite.Unofficial.Network.Http
+function fetch() -> Unit uses Http.Connect["::ffff:192.0.2.1", 443]
+  ()
+end function
+function main() -> Unit
+  ()
+end function

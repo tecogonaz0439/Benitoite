@@ -1,0 +1,11 @@
+// spec: 01-06 Type aliases (first release)
+type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}
+
+function f(i: Bounded) -> Integer
+  return i
+end function
+
+function main() -> Unit
+  bind g <- lambda(n: Integer) -> Bounded (n)
+  ()
+end function

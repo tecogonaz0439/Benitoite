@@ -1,0 +1,27 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+import Benitoite.Unofficial.IO.Process
+function sample(bases: Scope.PathBases, input: String) -> String uses File.Read, Process.Exit, State
+ bind checked <- Scope.checkPathInAt(bases: bases, pattern: "{root}/a", path: input)
+ bind _ <- [with reader = try File.openReader(input) or die do
+ match 0 with
+ case 0 -> match 1 with
+ case 0 -> match checked with
+ case Result.Ok(v0) -> ()
+ case Result.Error(_) -> ()
+ end match
+ case 1 -> match checked with
+ case Result.Ok(v1) -> ()
+ case Result.Error(_) -> ()
+ end match
+ case _ -> ()
+ end match
+ case _ -> ()
+ end match
+ 0
+ end with]
+ return match checked with
+ case Result.Ok(value) -> Scope.pathInValue(path: value)
+ case Result.Error(_) -> "missing"
+ end match
+end function

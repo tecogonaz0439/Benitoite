@@ -1,0 +1,15 @@
+// spec: 01-06 Expression effects
+// spec: 01-06 Function types and effects
+// spec: 01-07 Timing and order of IO
+import Benitoite.Unofficial.IO.Console
+
+function make_action() -> (function() -> Unit uses Console.Write)
+    return lambda()
+        return Console.writeLine("from lambda")
+    end lambda
+end function
+
+function main() -> Unit uses Console.Write
+    bind action <- make_action()
+    return action()
+end function

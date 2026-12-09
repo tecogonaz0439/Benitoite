@@ -1,0 +1,12 @@
+// spec: 01-02 Programs and declarations
+trait Echo[T]
+  function echo(value: T) -> Unit()
+end trait
+
+effect Notify
+  function notify() -> Unit()
+end effect
+
+function asType(value: function() -> Unit()) -> Unit
+  ()
+end function

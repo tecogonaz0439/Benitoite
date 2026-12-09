@@ -1,0 +1,13 @@
+// spec: 01-02 Programs and declarations
+import Benitoite.Unofficial.IO.Console
+
+type Bounded(n: Integer) = Integer{i | i = n}
+
+function exact() -> Bounded(0)
+  return 0
+end function
+
+function main() -> Unit uses Console.Write (Console.writeLine("ok"))
+  bind noop <- lambda() -> Unit ()
+  noop()
+end function

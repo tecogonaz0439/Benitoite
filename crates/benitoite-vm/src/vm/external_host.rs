@@ -1,0 +1,33 @@
+//! VM が外部の関数を呼ぶ境界（設計書 02-09「Executing external functions」）。
+
+use std::sync::{Arc, atomic::AtomicBool};
+
+use crate::runtime::Stop;
+use crate::runtime::heap::{NoGcCtx, Value};
+use benitoite_core::bytecode::program::ExternalTable;
+
+/// 中断は VM の停止の経路へ返し、実行時エラーと区別する。
+#[derive(Debug)]
+pub enum ExternalFailure {
+    Interrupted,
+    Stop(Stop),
+}
+impl From<Stop> for ExternalFailure {
+    fn from(stop: Stop) -> Self {
+        Self::Stop(stop)
+    }
+}
+
+/// 一回の実行で使う外部関数の実装。実行スレッドの外へ渡すことは求めない。
+pub trait ExternalHost: std::fmt::Debug {
+    /// 渡された番号の関数を、VM の回収しない区間内で呼ぶ。
+    /// 中断の共有の印は最初の呼び出しでだけ渡される。
+    fn call<'e>(
+        &mut self,
+        interrupt: Option<Arc<AtomicBool>>,
+        table: &ExternalTable,
+        index: u32,
+        ctx: &NoGcCtx<'e>,
+        args: &[Value<'e>],
+    ) -> Result<Value<'e>, ExternalFailure>;
+}

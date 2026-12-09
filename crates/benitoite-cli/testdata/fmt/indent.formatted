@@ -1,0 +1,30 @@
+// spec: 01-02 Blocks and statements
+// 06-03「Indentation」
+import Benitoite.IO.Console
+
+function classify(n: Integer) -> String
+  if n < 0 then
+    return "negative"
+  else if n = 0 then
+    return "zero"
+  else
+    bind label <- match n with
+      case 1 -> "one"
+      case _ ->
+        "many"
+    end match
+    return label
+  end if
+end function
+
+function main() -> Unit uses Console.Write
+  List.forEach(xs: [1, 2], f: lambda(value)
+    Console.writeLine(classify(value))
+  end lambda)
+  bind total <- 1
+    + 2
+    + 3
+  Console.writeLine(
+    "${total}"
+  )
+end function

@@ -1,0 +1,20 @@
+// spec: 01-02 Grammar
+// spec: 01-01 Line breaks as separators
+import Benitoite.Unofficial.IO.Console
+
+function main() -> Unit uses Console.Write
+  bind price <- 7
+  bind quantity <- 6
+  bind total <- price
+    * quantity
+
+  bind count <- [1, 2, 3]
+    |> List.filter(p: lambda(value: Integer) return value > 1 end lambda)
+    |> List.length
+
+  return if true then
+    Console.writeLine(Integer.toString(total + count))
+  else
+    Console.writeLine("bad")
+  end if
+end function

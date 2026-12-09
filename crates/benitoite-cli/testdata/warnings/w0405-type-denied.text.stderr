@@ -1,0 +1,11 @@
+error[W0405]: this host pattern matches only IPv4-mapped IPv6 addresses
+  --> testdata/warnings/w0405-type-denied.bnt:3:43
+   |
+ 3 | function describe(request: Http.RequestIn["::ffff:192.0.2.0/120", 443]) -> Unit
+   |                                           ^^^^^^^^^^^^^^^^^^^^^^ matches only ::ffff:0:0/96
+   |
+   = note: a target with an IPv4-mapped IPv6 address is rejected as an invalid target, so no target can match this pattern
+   = note: treated as an error because of `--deny-warnings`
+   = help: to allow an IPv4 address, write it in IPv4 form, such as `192.0.2.1`
+
+error: could not check testdata/warnings/w0405-type-denied.bnt due to 1 previous error

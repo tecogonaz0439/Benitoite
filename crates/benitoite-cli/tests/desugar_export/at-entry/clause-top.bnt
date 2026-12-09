@@ -1,0 +1,13 @@
+import Benitoite.Unofficial.Scope
+effect Source
+ function fetch[range R: path](witness: Scope.PathIn[R]) -> String
+end effect
+function sample(first: Scope.PathIn) -> String
+ return handle
+  fetch(witness: first)
+ with
+ case fetch(witness) ->
+  bind projected <- Scope.pathInValue(path: first)
+  resume(projected)
+ end handle
+end function

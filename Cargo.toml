@@ -1,0 +1,95 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/benitoite-core",
+    "crates/benitoite-vm",
+    "crates/benitoite-std",
+    "crates/benitoite-wasmhost",
+    "crates/benitoite-cli",
+    "crates/benitoite-server",
+    "crates/benitoite-refinterp",
+    "crates/benitoite-bench",
+]
+exclude = ["fuzz"]
+
+[workspace.package]
+version = "0.0.15"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.100"
+
+[workspace.dependencies]
+base64 = { version = "=0.23.1", default-features = false, features = ["std"] }
+csv-core = "=0.1.13"
+httparse = "=1.10.1"
+getrandom = "=0.4.3"
+jiff = { version = "=0.2.37", default-features = false, features = ["std", "tz-system", "tzdb-zoneinfo"] }
+mio = { version = "=1.2.4", default-features = false, features = ["os-poll", "os-ext", "net"] }
+regex = "=1.13.1"
+rustix = { version = "=1.1.6", default-features = false, features = ["std", "fs"] }
+serde_core = { version = "=1.0.229", default-features = false }
+serde_json = { version = "=1.0.157", features = ["float_roundtrip"] }
+sha2 = { version = "=0.11.0", default-features = false, features = ["alloc"] }
+signal-hook = "=0.4.5"
+signal-hook-mio = { version = "=0.3.0", features = ["support-v1_0"] }
+unicode-width = { version = "=0.2.2", default-features = false, features = ["cjk"] }
+ureq = { version = "=3.4.2", default-features = false, features = ["rustls-no-provider", "platform-verifier"] }
+ureq-proto = { version = "=0.6.4", default-features = false, features = ["client"] }
+rustls = { version = "=0.23.46", default-features = false, features = ["std", "tls12"] }
+rustls-graviola = "=0.4.0"
+wasmtime = { version = "=51.0.1", default-features = false, features = ["runtime", "component-model", "std", "cranelift"] }
+# wasm-encoder 0.263.0 と必須依存 leb128fmt 0.1.0 の Cargo.toml の license を deny.toml と照合した。
+# 両方とも MIT / Apache-2.0 の許可範囲に入る。
+wasm-encoder = { version = "=0.263.0", default-features = false, features = ["std", "component-model"] }
+# Wasmtime と同じ版で、補助の追加前にコアインスタンス数を見積もる。
+wasmparser = { version = "=0.263.0", default-features = false, features = ["std", "component-model"] }
+wat = "=1.263.0"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+wildcard_enum_match_arm = "deny"
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+indexing_slicing = "deny"
+arithmetic_side_effects = "deny"
+let_underscore_must_use = "deny"
+clone_on_ref_ptr = "deny"
+undocumented_unsafe_blocks = "deny"
+multiple_unsafe_ops_per_block = "deny"
+
+[profile.release]
+overflow-checks = true
+panic = "unwind"
+
+# debug の検査でも大きな WASM コンポーネントを短時間でコンパイルするため、実行系とコンパイラを最適化する（設計書 07-03「実装の規約と静的な検査」）。
+# cargo tree で本体から Wasmtime・Cranelift に至る依存を確かめ、aarch64 の macOS で測った構成のクレートを選んだ。
+[profile.dev.package.cranelift-codegen]
+opt-level = 2
+[profile.dev.package.cranelift-frontend]
+opt-level = 2
+[profile.dev.package.cranelift-entity]
+opt-level = 2
+[profile.dev.package.cranelift-bforest]
+opt-level = 2
+[profile.dev.package.cranelift-bitset]
+opt-level = 2
+[profile.dev.package.cranelift-native]
+opt-level = 2
+[profile.dev.package.regalloc2]
+opt-level = 2
+[profile.dev.package.wasmtime]
+opt-level = 2
+[profile.dev.package.wasmtime-environ]
+opt-level = 2
+[profile.dev.package.wasmtime-internal-cranelift]
+opt-level = 2
+[profile.dev.package.wasmtime-internal-core]
+opt-level = 2
+[profile.dev.package.wasmparser]
+opt-level = 2

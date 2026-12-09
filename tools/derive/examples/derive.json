@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "targets": [
+    {
+      "source": "People.bnt",
+      "type": "People.Person",
+      "region": "person",
+      "json": {
+        "encode": "encodePerson",
+        "decode": "decodePerson",
+        "keys": {
+          "displayName": "display_name"
+        }
+      },
+      "property": {
+        "generator": "genPerson",
+        "shrinker": "shrinkPerson"
+      },
+      "show": true
+    },
+    {
+      "source": "Address.bnt",
+      "type": "Address.Address",
+      "region": "address",
+      "json": {
+        "encode": "encodeAddress",
+        "decode": "decodeAddress"
+      },
+      "property": {
+        "generator": "genAddress",
+        "shrinker": "shrinkAddress"
+      },
+      "show": true,
+      "order": true
+    },
+    {
+      "source": "Bounded.bnt",
+      "type": "Bounded.Sample",
+      "region": "sample",
+      "json": {
+        "encode": "encodeSample",
+        "decode": "decodeSample"
+      },
+      "property": {
+        "generator": "genSample",
+        "shrinker": "shrinkSample"
+      }
+    },
+    {
+      "source": "Bounded.bnt",
+      "type": "Bounded.Window",
+      "region": "window",
+      "json": {
+        "encode": "encodeWindow",
+        "decode": "decodeWindow"
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+#!/usr/bin/env benitoite
+//! Entry module.
+// spec: 01-03 Modules and imports (first release)
+// spec: 01-03 Visibility (first release)
+// spec: 01-03 Starting module (first release)
+// spec: 01-02 Records (first release)
+// spec: 01-05 Records (first release)
+// spec: 01-01 Shebang lines (first release)
+import Lib.Data as D
+import Lib.Use
+import Benitoite.Unofficial.IO.Console
+const count: Integer = D.base + 1
+function main() -> Unit uses Console.Write
+  bind p <- D.Person(age: count, name: "Ada")
+  bind next <- D.Person(..p, age: Use.age(p) + 1)
+  bind D.Person(name: name, ..) <- next
+  Console.writeLine("${name}: ${D.Person.age(next)} / ${D.Person.age(p)}")
+end function

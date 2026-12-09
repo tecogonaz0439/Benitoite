@@ -1,0 +1,18 @@
+// spec: 01-06 Scoped opaque standard types
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.Failure
+effect Source
+  function fetch() -> Unit
+end effect
+function failures() -> Unit uses Failure.Fail[String, Integer]
+  ()
+end function
+function scoped() -> Unit uses Source["/data/**"]
+  ()
+end function
+function ranged[range R: path](p: Scope.PathIn[R]) -> Unit uses Source[R]
+  ()
+end function
+function main() -> Unit
+  ()
+end function

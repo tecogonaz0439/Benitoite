@@ -1,0 +1,8 @@
+// spec: 01-07 Program entry point
+// spec: 01-07 Built-in functions that perform IO
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.IO.Process
+
+function main() -> Unit uses Console.Write, Process.Environment
+  return Console.writeLine(String.join(xs: Process.arguments(), separator: "|"))
+end function

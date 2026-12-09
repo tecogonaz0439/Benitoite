@@ -1,0 +1,17 @@
+// spec: 01-02 Type classes (first release)
+import Benitoite.Trait
+
+record Person
+  name: String
+end record
+
+implement Trait.Show[Person]
+  function show(x: Person) -> String
+    return Person.name(x)
+  end function
+end implement
+
+function main() -> Unit
+  bind _ <- Trait.Show.show(Person(name: "Benitoite"))
+  ()
+end function

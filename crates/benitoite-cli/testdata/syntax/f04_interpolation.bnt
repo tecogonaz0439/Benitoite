@@ -1,0 +1,9 @@
+// spec: 01-02 String interpolation (first release)
+function format(name: String, count: Integer) -> String
+  return "${name}: ${count} items"
+end function
+
+function main() -> Unit
+  bind _ <- format(name: "Benitoite", count: 3)
+  ()
+end function

@@ -1,0 +1,53 @@
+// 篩が現れる交換の出力の位置を一度ずつ通す固定の入力（設計書 07-04）。
+// 各関数の形は formal/Benitoite/Exchange/UserRefinedEntryExamples.lean の同名の入力に揃える。
+
+// summaryJson: 篩付きの別名を header に書き、引数の篩で受けた値を型引数を通して返す。
+type NonEmpty = List[Integer]{v | 0 < List.length(v)}
+
+function probe(xs: NonEmpty) -> NonEmpty
+  bind ys <- id(value: xs)
+  return ys
+end function
+
+function id[T](value: T) -> T
+  return value
+end function
+
+// localJson: 引数を参照する結果の篩を持つ関数を、局所の変数で呼ぶ。
+function localResult(x: Integer) -> Integer{r | r = x}
+  bind y <- same(n: x)
+  return y
+end function
+
+// nonvalueJson: 同じ関数を値でない式で呼ぶ。
+function nonvalueResult(x: Integer) -> Integer
+  bind y <- same(n: block
+    x
+  end block)
+  return y
+end function
+
+function same(n: Integer) -> Integer{r | r = n}
+  return n
+end function
+
+// clampRefinedJson: 比較の枝の事実で結果の篩を示す。
+function clamp(low: Integer, high: Integer{h | low <= h}, r: Integer)
+  -> Integer{x | low <= x and x <= high}
+  if low <= r then
+    if r <= high then
+      return r
+    end if
+    return high
+  end if
+  return low
+end function
+
+// StandardRefinedEntryExamples.mapJson・headJson: 標準の宣言と組込みの表を参照する。
+function mapped(xs: List[Integer], f: function(value: Integer) -> Integer) -> List[Integer]
+  return List.map(xs: xs, f: f)
+end function
+
+function first(xs: List[Integer]) -> Option[Integer]
+  return List.head(xs: xs)
+end function

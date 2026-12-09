@@ -1,0 +1,8 @@
+record Span
+  low: Integer{h | h <= high}
+  high: Integer
+end record
+
+function main() -> Unit
+  return ()
+end function

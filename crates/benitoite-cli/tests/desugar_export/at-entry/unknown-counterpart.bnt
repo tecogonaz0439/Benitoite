@@ -1,0 +1,4 @@
+import Benitoite.Unofficial.Scope
+function sample(other: Scope.PathIn) -> String
+ return Scope.pathInValue(path: other)
+end function

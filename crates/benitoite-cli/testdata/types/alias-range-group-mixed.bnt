@@ -1,0 +1,10 @@
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.Network.Http
+type Api[range E: endpoint, range P: path] = function(path: Scope.PathIn[P], request: Http.RequestIn[E]) -> Unit
+function probe[range R: endpoint](f: Api[R, "/data/**"]) -> Unit
+  ()
+end function
+
+function main() -> Unit
+  ()
+end function

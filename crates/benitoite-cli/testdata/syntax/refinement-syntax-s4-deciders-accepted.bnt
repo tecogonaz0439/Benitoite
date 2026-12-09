@@ -1,0 +1,4 @@
+// spec: 01-02 Grammar
+type NotNaN = Float{v | not Float.isNaN(v)}
+
+type Maybe[T] = Option[T]{o | Option.isSome(o) or Option.isNone(o)}

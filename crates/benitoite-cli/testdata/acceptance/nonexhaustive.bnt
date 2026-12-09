@@ -1,0 +1,15 @@
+// spec: 01-05 Exhaustiveness checking
+data Toggle
+  On
+  Off
+end data
+
+function is_on(value: Toggle) -> Boolean
+  return match value with
+    case Toggle.On -> true
+  end match
+end function
+
+function main() -> Unit
+  return if is_on(Toggle.On) then () else () end if
+end function

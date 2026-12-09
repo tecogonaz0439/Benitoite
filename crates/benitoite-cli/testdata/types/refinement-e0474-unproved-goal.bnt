@@ -1,0 +1,7 @@
+// 長さから作った文字列 "aaa" は条件 `v <> "bbb"` を満たすので、反例にならない。
+function notB(s: String{v | String.characterCount(v) = 3}) -> String{v | v <> "bbb"}
+  return s
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,27 @@
+// spec: 01-06 Scoped opaque standard types
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+function read[range R: path](path: Scope.PathIn[R]) -> String uses File.Read[R]
+  return match File.readTextIn(path: path) with
+    case Result.Ok(t) -> t
+    case Result.Error(_) -> ""
+  end match
+end function
+function tick[range R: path]() -> Unit uses File.Read[R]
+  ()
+end function
+// 期待型が範囲を決めない関数の値と、引数と結果の期待が範囲を決めない呼び出しは、
+// Top で補わずに範囲が決まらないとして断る。
+function bound() -> Unit
+  bind g <- read
+  ()
+end function
+function piped(p: Scope.PathIn["/data/**"]) -> String uses File.Read["/data/**"]
+  return p |> read
+end function
+function effectOnly() -> Unit uses File.Read
+  tick()
+end function
+function main() -> Unit
+  ()
+end function

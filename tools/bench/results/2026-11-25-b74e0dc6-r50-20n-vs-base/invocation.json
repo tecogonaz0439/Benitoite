@@ -1,0 +1,31 @@
+{
+  "command": [
+    "tools/bench/compare/run.py",
+    "--tier",
+    "short",
+    "--section",
+    "runtime",
+    "--section",
+    "16.2",
+    "--section",
+    "16.3",
+    "--section",
+    "16.4",
+    "--section",
+    "16.6",
+    "--section",
+    "16.7",
+    "--section",
+    "16.8",
+    "--section",
+    "16.9",
+    "--state",
+    "before=00afbf01e334c946b10ac6c6810338078ff770fc",
+    "--state",
+    "after=b74e0dc6918890b5867955f1cd7a459a6451b916",
+    "--name",
+    "r50-20n-vs-base"
+  ],
+  "seconds": 29.717288959,
+  "resumed": false
+}

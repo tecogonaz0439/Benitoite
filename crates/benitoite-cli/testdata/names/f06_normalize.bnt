@@ -1,0 +1,11 @@
+// spec: 01-03 Shadowing
+function normalize(text: String) -> String
+  shadow text <- String.trim(text)
+  shadow text <- String.replace(s: text, old: "\t", new: " ")
+  bind words <- String.split(s: text, separator: " ")
+  return String.join(xs: words, separator: " ")
+end function
+
+function main() -> Unit
+  bind _ <- normalize(" hello\tworld ")
+end function

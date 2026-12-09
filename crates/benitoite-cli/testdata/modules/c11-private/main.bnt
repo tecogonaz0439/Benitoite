@@ -1,0 +1,5 @@
+// spec: 01-03 Visibility (first release)
+import Lib
+function main() -> Unit
+  Lib.hidden()
+end function

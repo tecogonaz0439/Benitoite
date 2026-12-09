@@ -1,0 +1,27 @@
+[package]
+name = "benitoite-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+# crates.io へ公開しない（05-01「Building from source」）。cargo-about の private.ignore で一覧から自身を外す
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+formal-exchange = []
+gc-stress = []
+heap-verify = []
+test-hooks = []
+
+[dependencies]
+regex = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+unicode-width = { workspace = true }
+
+[dev-dependencies]
+getrandom = { workspace = true }
+serde_core = { workspace = true }

@@ -1,0 +1,10 @@
+// spec: 01-03 Importing dependency packages
+dependency Textkit
+  path "deps/textkit"
+end dependency
+import Benitoite.Unofficial.IO.Console
+import Textkit.Slug
+function main() -> Unit uses Console.Write
+  Console.writeLine(Slug.slug("  Hello   World "))
+  Console.writeLine(Slug.truncate(text: "こんにちは世界", width: 5))
+end function

@@ -1,0 +1,16 @@
+// spec: 01-06 Polymorphism
+// spec: 01-05 Types defined by the prelude
+// spec: 01-06 Types of standard library functions
+import Benitoite.Unofficial.IO.Console
+
+function getOr[T](value: Option[T], fallback: T) -> T
+    return match value with
+        case Option.Some(item) -> item
+        case Option.None -> fallback
+    end match
+end function
+
+function main() -> Unit uses Console.Write
+    Console.writeLine(Integer.toString(getOr(value: Option.Some(7), fallback: 0)))
+    return Console.writeLine(getOr(value: Option.Some("ready"), fallback: "fallback"))
+end function

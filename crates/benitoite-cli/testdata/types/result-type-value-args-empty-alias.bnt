@@ -1,0 +1,10 @@
+// spec: 01-02 Type aliases (first release)
+import Benitoite.Unofficial.NonEmptyList
+
+type Plain = Integer
+
+function main() -> Unit
+  bind x: Plain() <- 1
+  bind _xs: NonEmptyList.NonEmptyList[Integer]() <- [x]
+  ()
+end function

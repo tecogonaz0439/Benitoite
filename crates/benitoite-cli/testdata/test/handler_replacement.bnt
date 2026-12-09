@@ -1,0 +1,20 @@
+// spec: 01-07 User-defined effects and handlers (first release)
+// 06-04「Substituting built-in operations」の File.readText の例。実際のファイルに触れない（app.conf は作業ディレクトリにない）。
+import Benitoite.Unofficial.IO.File
+
+function readPort(path: String) -> Result[Integer, String] uses File.Read
+  bind text <- try File.readText(path) |> Result.mapError(r: _, f: lambda(error) return IOError.message(error) end lambda)
+  return Integer.parse(String.trim(text)) |> Option.okOr(o: _, error: "not a number")
+end function
+
+@test("readPort reads the number in the file")
+function readPortReadsNumber() -> Unit uses Assert.Check, File.Read
+  bind result <- handle
+    readPort("app.conf")
+  with
+    case File.readText(path) ->
+      Assert.equal(actual: path, expected: "app.conf")
+      resume(Result.Ok("8080\n"))
+  end handle
+  Assert.equal(actual: result, expected: Result.Ok(8080))
+end function

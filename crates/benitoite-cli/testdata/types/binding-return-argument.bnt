@@ -1,0 +1,25 @@
+function need(n: Integer{v | v = 2}) -> Unit
+  ()
+end function
+
+function positive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function probe(x: Integer) -> Integer{v | v = 1}
+  bind y <- 1
+  if 0 < x then
+    positive(n: x)
+    need(n: y + 1)
+    return y
+  else
+    block
+      bind y2 <- y
+      return y2
+    end block
+  end if
+end function
+
+function main() -> Unit
+  ()
+end function

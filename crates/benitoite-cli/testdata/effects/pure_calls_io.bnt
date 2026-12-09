@@ -1,0 +1,14 @@
+// spec: 01-06 Expression effects
+// spec: 01-07 Built-in functions that perform IO
+// spec: 01-07 Distinguishing effect types from permission control
+// spec: 01-07 Built-in effects
+import Benitoite.Unofficial.IO.Console
+
+function greet(name: String) -> Unit
+    return Console.writeLine("Hello, " + name)
+end function
+
+function main() -> Unit
+    greet("Ada")
+    return ()
+end function

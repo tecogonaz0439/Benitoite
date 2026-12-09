@@ -1,0 +1,8 @@
+function needLt(xs: List[Integer], k: Integer{v | v < List.length(xs) + v}) -> Unit
+  return ()
+end function
+function probe(n: Integer) -> Unit
+  return needLt(xs: [1, 2], k: n)
+end function
+function main() -> Unit
+end function

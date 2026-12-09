@@ -1,0 +1,784 @@
+//! Standard type classes. Import `Benitoite.Trait` and write `Trait.Show.show(x)`.
+
+import Benitoite.Unofficial.Scope
+
+/// The result of comparing two values.
+public data Ordering
+  Less
+  Equal
+  Greater
+end data
+
+/// Values that can be shown as text close to how they are written in code.
+public trait Show[T]
+  /// Returns the text of `x`.
+  function show(x: T) -> String
+end trait
+
+/// Values with a total order.
+public trait Order[T]
+  /// Compares `x` with `y`.
+  function compare(x: T, y: T) -> Ordering
+end trait
+
+/// Values that can be combined.
+public trait Semigroup[T]
+  /// Combines `x` and `y`.
+  function combine(x: T, y: T) -> T
+end trait
+
+/// Values that can be combined and have an empty value.
+public trait Monoid[T: Semigroup]
+  /// Returns the empty value.
+  function empty() -> T
+end trait
+
+/// Containers whose values can be transformed.
+public trait Functor[F[_]]
+  /// Applies `f` to each value inside `x`.
+  function map[A, B, effect E](x: F[A], f: function(value: A) -> B uses E) -> F[B] uses E
+end trait
+
+/// Functors that can wrap a value and apply wrapped functions.
+public trait Applicative[F[_]: Functor]
+  /// Wraps `x`.
+  function pure[A](x: A) -> F[A]
+  /// Applies the functions in `fs` to the values in `x`.
+  function apply[A, B, effect E](fs: F[function(value: A) -> B uses E], x: F[A]) -> F[B] uses E
+end trait
+
+/// Applicatives whose computations can depend on earlier values.
+public trait Monad[F[_]: Applicative]
+  /// Applies `f` to each value inside `x` and flattens the results.
+  function flatMap[A, B, effect E](x: F[A], f: function(value: A) -> F[B] uses E) -> F[B] uses E
+end trait
+
+/// Two-parameter containers whose first value can be transformed while keeping the second type.
+public trait Functor2[F[_, _]]
+  /// Applies `f` to the successful value inside `x`, keeping its second type.
+  function map[A, B, X, effect E](x: F[A, X], f: function(value: A) -> B uses E) -> F[B, X] uses E
+end trait
+
+/// Two-parameter functors that can wrap a value and apply a wrapped function.
+public trait Applicative2[F[_, _]: Functor2]
+  /// Wraps `x`. Annotate the result when its second type cannot be inferred.
+  function pure[A, X](x: A) -> F[A, X]
+  /// Applies the wrapped function to `x`; the Result implementation prefers an error in `fs`.
+  function apply[A, B, X, effect E](fs: F[(function(value: A) -> B uses E), X], x: F[A, X]) -> F[B, X] uses E
+end trait
+
+/// Two-parameter applicatives whose computations can depend on earlier values.
+public trait Monad2[F[_, _]: Applicative2]
+  /// Applies `f` to the successful value inside `x`, keeping its second type.
+  function flatMap[A, B, X, effect E](x: F[A, X], f: function(value: A) -> F[B, X] uses E) -> F[B, X] uses E
+end trait
+
+/// Containers whose values can be combined in order.
+public trait Foldable[F[_]]
+  /// Combines the values from the first with `f`, starting from `initial`.
+  function fold[A, B, effect E](x: F[A], initial: B, f: function(acc: B, value: A) -> B uses E) -> B uses E
+end trait
+
+/// Containers that can be walked through with an applicative effect.
+public trait Traversable[F[_]: Functor & Foldable]
+  /// Applies `f` to each value in order and collects the results inside `G`.
+  function traverse[G[_]: Applicative, A, B, effect E](x: F[A], f: function(value: A) -> G[B] uses E) -> G[F[B]] uses E
+end trait
+
+@builtin("Trait.showString")
+function showString(s: String) -> String
+
+@builtin("Trait.showCharacter")
+function showCharacter(c: Character) -> String
+
+// Show
+
+// 表示用の入力を4096バイトに収め、引用後は一引数2000バイト以内にする。
+// 切り詰めは引用前に行い、完成したエスケープ・引用符・括弧を残す。UTF-8の境目を最大三バイト戻す
+// （設計書 03-06「Scope」）。保存した入力そのものは変えない。
+function limited(text: String) -> String
+  return if String.byteLength(text) <= 4096 then text else prefix(text: text, stop: 4093) + "..." end if
+end function
+
+function prefix(text: String, stop: Integer) -> String
+  return match String.byteSlice(s: text, start: 0, stop: stop) with
+    case Option.Some(value) -> value
+    case Option.None -> prefix(text: text, stop: stop - 1)
+  end match
+end function
+
+function quoted(text: String) -> String
+  return fitQuoted(limited(text))
+end function
+
+function fitQuoted(text: String) -> String
+  bind shown <- Show.show(text)
+  return if String.byteLength(shown) <= 2000 then shown
+  else fitQuoted(prefix(text: text, stop: String.byteLength(text) div 2) + "...") end if
+end function
+
+function renderStrings(name: String, first: String, second: String) -> String
+  bind a <- quoted(first)
+  bind b <- quoted(second)
+  bind omitted <- String.byteLength(first) > 4096 or String.byteLength(second) > 4096 or a <> Show.show(limited(first)) or b <> Show.show(limited(second))
+  return "${name}(${a}, ${b})" + if omitted then "..." else "" end if
+end function
+
+// At の各欄を引用後600バイト以内にし、五つの表示欄と固定部分を4096バイト以内にする。
+// secrets の解決済み一覧を読む前に要約する（設計書 03-06「Scope」）。
+function atQuoted(text: String) -> String
+  return atFitQuoted(limited(text))
+end function
+
+function atFitQuoted(text: String) -> String
+  bind shown <- Show.show(text)
+  return if String.byteLength(shown) <= 600 then shown
+  else atFitQuoted(prefix(text: text, stop: String.byteLength(text) div 2) + "...") end if
+end function
+
+function atWords(parts: List[String], separator: String) -> String
+  return atWordsLoop(parts: parts, separator: separator, result: "")
+end function
+
+function atWordsLoop(parts: List[String], separator: String, result: String) -> String
+  return if String.byteLength(result) > 4096 then limited(result)
+  else match parts with
+    case [] -> result
+    case [first, ..rest] -> atWordsLoop(parts: rest, separator: separator, result: result + if result = "" then "" else separator end if + limited(first))
+  end match end if
+end function
+
+function atBase(base: Scope.PathBase) -> String
+  return match base with
+    case Scope.PathBase.Root -> "Root"
+    case Scope.PathBase.Cwd -> "Cwd"
+    case Scope.PathBase.Home -> "Home"
+    case Scope.PathBase.Work -> "Work"
+    case Scope.PathBase.Tmp -> "Tmp"
+  end match
+end function
+
+function atFailure(failure: Scope.AtFailure) -> String
+  return match failure with
+    case Scope.AtFailure.Unbound(base) -> "Unbound(${atBase(base)})"
+    case Scope.AtFailure.SecretsUnbound -> "SecretsUnbound"
+    case Scope.AtFailure.InvalidPattern -> "InvalidPattern"
+    case Scope.AtFailure.InvalidTarget -> "InvalidTarget"
+    case Scope.AtFailure.DynamicCondition -> "DynamicCondition"
+    case Scope.AtFailure.StaticIndex -> "StaticIndex"
+  end match
+end function
+
+function atPath(pattern: Scope.PathPattern) -> String
+  return match pattern with
+    case Scope.PathPattern.Exact(parts) -> "/" + atWords(parts: parts, separator: "/")
+    case Scope.PathPattern.Tree(parts) -> if List.isEmpty(parts) then "/**" else "/" + atWords(parts: parts, separator: "/") + "/**" end if
+  end match
+end function
+
+function atAddress(address: Scope.IPAddress) -> String
+  bind family <- match Scope.IPAddress.family(address) with
+    case Scope.IPFamily.V4 -> "V4"
+    case Scope.IPFamily.V6 -> "V6"
+  end match
+  return "${family}:" + Bytes.toHex(Scope.IPAddress.bytes(address))
+end function
+
+function atHostTarget(host: Scope.HostTarget) -> String
+  return match host with
+    case Scope.HostTarget.Name(parts) -> atWords(parts: parts, separator: ".")
+    case Scope.HostTarget.IP(address) -> atAddress(address)
+  end match
+end function
+
+function atHostPattern(host: Scope.HostPattern) -> String
+  return match host with
+    case Scope.HostPattern.Name(pattern) -> match pattern with
+      case Scope.NamePattern.Exact(parts) -> atWords(parts: parts, separator: ".")
+      case Scope.NamePattern.One(parts) -> "*." + atWords(parts: parts, separator: ".")
+      case Scope.NamePattern.Many(parts) -> "**." + atWords(parts: parts, separator: ".")
+    end match
+    case Scope.HostPattern.IP(pattern) -> match pattern with
+      case Scope.IPPattern.Exact(address) -> atAddress(address)
+      case Scope.IPPattern.CIDR(cidr) -> Bytes.toHex(Scope.CIDR.network(cidr)) + "/${Scope.CIDR.prefixLength(cidr)}"
+    end match
+  end match
+end function
+
+function atAtom(atom: Scope.RangeAtom) -> String
+  return match atom with
+    case Scope.RangeAtom.Top -> "Top"
+    case Scope.RangeAtom.Path(pattern) -> "Path(" + atPath(pattern) + ")"
+    case Scope.RangeAtom.Host(pattern) -> "Host(" + atHostPattern(pattern) + ")"
+    case Scope.RangeAtom.Endpoint(pattern) ->
+      bind ports <- Scope.EndpointPattern.ports(pattern)
+      "Endpoint(" + atHostPattern(Scope.EndpointPattern.host(pattern)) + ":${Scope.PortRange.minimum(ports)}..${Scope.PortRange.maximum(ports)})"
+  end match
+end function
+
+function atExpression(expression: Scope.RangeExpression) -> String
+  return match expression with
+    case Scope.RangeExpression.Absolute(atom) -> atAtom(atom)
+    case Scope.RangeExpression.Based(base, pattern) -> "Based(${atBase(base)}, " + atPath(pattern) + ")"
+    case Scope.RangeExpression.Secrets -> "{secrets}"
+  end match
+end function
+
+function atOriginal(input: Scope.AtInput) -> String
+  return match input with
+    case Scope.AtInput.Text(text) -> "Text(" + atQuoted(text) + ")"
+    case Scope.AtInput.Pattern(expression) -> "Pattern(" + atQuoted(atExpression(expression)) + ")"
+  end match
+end function
+
+function atTarget(target: Scope.Target) -> String
+  return match target with
+    case Scope.Target.Path(parts) -> "Path(/" + atWords(parts: parts, separator: "/") + ")"
+    case Scope.Target.Host(host) -> "Host(" + atHostTarget(host) + ")"
+    case Scope.Target.Endpoint(endpoint) -> "Endpoint(" + atHostTarget(Scope.Endpoint.host(endpoint)) + ":${Scope.Endpoint.port(endpoint)})"
+  end match
+end function
+
+function atSecrets(detail: Scope.AtDetail) -> Boolean
+  return match Scope.AtDetail.parsedPattern(detail) with
+    case Option.Some(Scope.RangeExpression.Secrets) -> true
+    case _ -> match Scope.AtDetail.originalPattern(detail) with
+      case Scope.AtInput.Pattern(Scope.RangeExpression.Secrets) -> true
+      case Scope.AtInput.Text(text) -> text = "{secrets}"
+      case _ -> false
+    end match
+  end match
+end function
+
+function atAtoms(atoms: List[Scope.RangeAtom], result: String) -> String
+  return if String.byteLength(result) > 4096 then limited(result)
+  else match atoms with
+    case [] -> result
+    case [first, ..rest] -> atAtoms(atoms: rest, result: result + if result = "" then "" else ", " end if + limited(atAtom(first)))
+  end match end if
+end function
+
+function renderAt(detail: Scope.AtDetail) -> String
+  bind patterns <- match Scope.AtDetail.resolvedPatterns(detail) with
+    case Option.None -> "None"
+    case Option.Some(atoms) -> if atSecrets(detail) then "secrets(${List.length(atoms)} atoms)"
+    else "Some([" + atQuoted(atAtoms(atoms: atoms, result: "")) + "])" end if
+  end match
+  bind target <- match Scope.AtDetail.resolvedTarget(detail) with
+    case Option.None -> "None"
+    case Option.Some(value) -> "Some(" + atQuoted(atTarget(value)) + ")"
+  end match
+  return "At(${atFailure(Scope.AtDetail.failure(detail))}, originalPattern=${atOriginal(Scope.AtDetail.originalPattern(detail))}, originalTarget=${atOriginal(Scope.AtDetail.originalTarget(detail))}, resolvedPatterns=${patterns}, resolvedTarget=${target})"
+end function
+
+implement Show[Scope.ScopeError]
+  function show(x: Scope.ScopeError) -> String
+    return match x with
+      case Scope.ScopeError.InvalidPattern(pattern, reason) -> renderStrings(name: "InvalidPattern", first: pattern, second: reason)
+      case Scope.ScopeError.InvalidTarget(target, reason) -> renderStrings(name: "InvalidTarget", first: target, second: reason)
+      case Scope.ScopeError.InvalidPortRange(minimum, maximum) -> "InvalidPortRange(${minimum}, ${maximum})"
+      case Scope.ScopeError.InvalidPort(port) -> "InvalidPort(${port})"
+      case Scope.ScopeError.OutsideScope(pattern, target) -> renderStrings(name: "OutsideScope", first: pattern, second: target)
+      case Scope.ScopeError.PortOutsideScope(minimum, maximum, port) -> "PortOutsideScope(${minimum}, ${maximum}, ${port})"
+      case Scope.ScopeError.At(detail) -> renderAt(detail)
+    end match
+  end function
+end implement
+
+implement Show[IOError]
+  function show(x: IOError) -> String
+    return IOError.message(x)
+  end function
+end implement
+
+implement Show[NetworkError]
+  function show(x: NetworkError) -> String
+    return NetworkError.message(x)
+  end function
+end implement
+
+implement Show[Integer]
+  function show(x: Integer) -> String
+    return Integer.toString(x)
+  end function
+end implement
+
+implement Show[Float]
+  function show(x: Float) -> String
+    return Float.toString(x)
+  end function
+end implement
+
+implement Show[Integer8]
+  function show(x: Integer8) -> String
+    return Integer8.toString(x)
+  end function
+end implement
+
+implement Show[Integer16]
+  function show(x: Integer16) -> String
+    return Integer16.toString(x)
+  end function
+end implement
+
+implement Show[Integer32]
+  function show(x: Integer32) -> String
+    return Integer32.toString(x)
+  end function
+end implement
+
+implement Show[UnsignedInteger16]
+  function show(x: UnsignedInteger16) -> String
+    return UnsignedInteger16.toString(x)
+  end function
+end implement
+
+implement Show[UnsignedInteger32]
+  function show(x: UnsignedInteger32) -> String
+    return UnsignedInteger32.toString(x)
+  end function
+end implement
+
+implement Show[UnsignedInteger64]
+  function show(x: UnsignedInteger64) -> String
+    return UnsignedInteger64.toString(x)
+  end function
+end implement
+
+implement Show[Float32]
+  function show(x: Float32) -> String
+    return Float32.toString(x)
+  end function
+end implement
+
+implement Show[Decimal]
+  function show(x: Decimal) -> String
+    return Decimal.toString(x)
+  end function
+end implement
+
+implement Show[Byte]
+  function show(x: Byte) -> String
+    return Byte.toString(x)
+  end function
+end implement
+
+implement Show[Character]
+  function show(x: Character) -> String
+    return showCharacter(x)
+  end function
+end implement
+
+implement Show[String]
+  function show(x: String) -> String
+    return showString(x)
+  end function
+end implement
+
+implement Show[Boolean]
+  function show(x: Boolean) -> String
+    return if x then "true" else "false" end if
+  end function
+end implement
+
+implement Show[Unit]
+  function show(x: Unit) -> String
+    return "()"
+  end function
+end implement
+
+implement[T: Show] Show[List[T]]
+  function show(x: List[T]) -> String
+    bind items <- List.map(xs: x, f: lambda(value) return Show.show(value) end lambda)
+    return "[" + String.join(xs: items, separator: ", ") + "]"
+  end function
+end implement
+
+implement[T: Show] Show[Option[T]]
+  function show(x: Option[T]) -> String
+    return match x with
+      case Option.Some(v) -> "Option.Some(" + Show.show(v) + ")"
+      case Option.None -> "Option.None"
+    end match
+  end function
+end implement
+
+implement[A: Show, B: Show] Show[Pair[A, B]]
+  function show(x: Pair[A, B]) -> String
+    bind Pair(a, b) <- x
+    return "Pair(" + Show.show(a) + ", " + Show.show(b) + ")"
+  end function
+end implement
+
+implement[A: Show, B: Show, C: Show] Show[Triple[A, B, C]]
+  function show(x: Triple[A, B, C]) -> String
+    bind Triple(a, b, c) <- x
+    return "Triple(" + Show.show(a) + ", " + Show.show(b) + ", " + Show.show(c) + ")"
+  end function
+end implement
+
+// Order
+
+implement Order[Integer]
+  function compare(x: Integer, y: Integer) -> Ordering
+    return if x < y then Ordering.Less else if y < x then Ordering.Greater else Ordering.Equal end if
+  end function
+end implement
+
+implement Order[Float]
+  function compare(x: Float, y: Float) -> Ordering
+    if Float.isNaN(x) then
+      return if Float.isNaN(y) then Ordering.Equal else Ordering.Greater end if
+    end if
+    if Float.isNaN(y) then
+      return Ordering.Less
+    end if
+    return if x < y then Ordering.Less else if y < x then Ordering.Greater else Ordering.Equal end if
+  end function
+end implement
+
+implement Order[Integer8]
+  function compare(x: Integer8, y: Integer8) -> Ordering
+    return if x < y then Ordering.Less else if y < x then Ordering.Greater else Ordering.Equal end if
+  end function
+end implement
+
+implement Order[Integer16]
+  function compare(x: Integer16, y: Integer16) -> Ordering
+    return if x < y then Ordering.Less else if y < x then Ordering.Greater else Ordering.Equal end if
+  end function
+end implement
+
+implement Order[Integer32]
+  function compare(x: Integer32, y: Integer32) -> Ordering
+    return if x < y then Ordering.Less else if y < x then Ordering.Greater else Ordering.Equal end if
+  end function
+end implement
+
+implement Order[UnsignedInteger16]
+  function compare(x: UnsignedInteger16, y: UnsignedInteger16) -> Ordering
+    return if x < y then Ordering.Less else if y < x then Ordering.Greater else Ordering.Equal end if
+  end function
+end implement
+
+implement Order[UnsignedInteger32]
+  function compare(x: UnsignedInteger32, y: UnsignedInteger32) -> Ordering
+    return if x < y then Ordering.Less else if y < x then Ordering.Greater else Ordering.Equal end if
+  end function
+end implement
+
+implement Order[UnsignedInteger64]
+  function compare(x: UnsignedInteger64, y: UnsignedInteger64) -> Ordering
+    return if x < y then Ordering.Less else if y < x then Ordering.Greater else Ordering.Equal end if
+  end function
+end implement
+
+implement Order[Float32]
+  function compare(x: Float32, y: Float32) -> Ordering
+    if Float32.isNaN(x) then
+      return if Float32.isNaN(y) then Ordering.Equal else Ordering.Greater end if
+    end if
+    if Float32.isNaN(y) then
+      return Ordering.Less
+    end if
+    return if x < y then Ordering.Less else if y < x then Ordering.Greater else Ordering.Equal end if
+  end function
+end implement
+
+implement Order[Decimal]
+  function compare(x: Decimal, y: Decimal) -> Ordering
+    return if x < y then Ordering.Less else if y < x then Ordering.Greater else Ordering.Equal end if
+  end function
+end implement
+
+implement Order[Byte]
+  function compare(x: Byte, y: Byte) -> Ordering
+    return if x < y then Ordering.Less else if y < x then Ordering.Greater else Ordering.Equal end if
+  end function
+end implement
+
+implement Order[Character]
+  function compare(x: Character, y: Character) -> Ordering
+    return if x < y then Ordering.Less else if y < x then Ordering.Greater else Ordering.Equal end if
+  end function
+end implement
+
+implement Order[String]
+  function compare(x: String, y: String) -> Ordering
+    return if x < y then Ordering.Less else if y < x then Ordering.Greater else Ordering.Equal end if
+  end function
+end implement
+
+implement Order[Boolean]
+  function compare(x: Boolean, y: Boolean) -> Ordering
+    return if x = y then Ordering.Equal else if y then Ordering.Less else Ordering.Greater end if
+  end function
+end implement
+
+implement Order[Unit]
+  function compare(x: Unit, y: Unit) -> Ordering
+    return Ordering.Equal
+  end function
+end implement
+
+implement[T: Order] Order[List[T]]
+  function compare(x: List[T], y: List[T]) -> Ordering
+    return compareListsFrom(x: x, y: y, i: 0)
+  end function
+end implement
+
+function compareListsFrom[T: Order](x: List[T], y: List[T], i: Integer) -> Ordering
+  return match Pair(List.get(xs: x, i: i), List.get(xs: y, i: i)) with
+    case Pair(Option.None, Option.None) -> Ordering.Equal
+    case Pair(Option.None, Option.Some(_)) -> Ordering.Less
+    case Pair(Option.Some(_), Option.None) -> Ordering.Greater
+    case Pair(Option.Some(a), Option.Some(b)) ->
+      match Order.compare(x: a, y: b) with
+        case Ordering.Equal -> compareListsFrom(x: x, y: y, i: i + 1)
+        case other -> other
+      end match
+  end match
+end function
+
+implement[T: Order] Order[Option[T]]
+  function compare(x: Option[T], y: Option[T]) -> Ordering
+    return match Pair(x, y) with
+      case Pair(Option.Some(a), Option.Some(b)) -> Order.compare(x: a, y: b)
+      case Pair(Option.Some(_), Option.None) -> Ordering.Less
+      case Pair(Option.None, Option.Some(_)) -> Ordering.Greater
+      case Pair(Option.None, Option.None) -> Ordering.Equal
+    end match
+  end function
+end implement
+
+implement[A: Order, B: Order] Order[Pair[A, B]]
+  function compare(x: Pair[A, B], y: Pair[A, B]) -> Ordering
+    bind Pair(a1, b1) <- x
+    bind Pair(a2, b2) <- y
+    return match Order.compare(x: a1, y: a2) with
+      case Ordering.Equal -> Order.compare(x: b1, y: b2)
+      case other -> other
+    end match
+  end function
+end implement
+
+implement[A: Order, B: Order, C: Order] Order[Triple[A, B, C]]
+  function compare(x: Triple[A, B, C], y: Triple[A, B, C]) -> Ordering
+    bind Triple(a1, b1, c1) <- x
+    bind Triple(a2, b2, c2) <- y
+    return match Order.compare(x: a1, y: a2) with
+      case Ordering.Equal ->
+        match Order.compare(x: b1, y: b2) with
+          case Ordering.Equal -> Order.compare(x: c1, y: c2)
+          case other -> other
+        end match
+      case other -> other
+    end match
+  end function
+end implement
+
+// Semigroup and Monoid
+
+implement Semigroup[String]
+  function combine(x: String, y: String) -> String
+    return x + y
+  end function
+end implement
+
+implement Monoid[String]
+  function empty() -> String
+    return ""
+  end function
+end implement
+
+implement[T] Semigroup[List[T]]
+  function combine(x: List[T], y: List[T]) -> List[T]
+    return List.concatenate(xs: x, ys: y)
+  end function
+end implement
+
+implement[T] Monoid[List[T]]
+  function empty() -> List[T]
+    return []
+  end function
+end implement
+
+// Functor, Applicative, Monad, Foldable, and Traversable for Option
+
+implement Functor[Option]
+  function map[A, B, effect E](x: Option[A], f: function(value: A) -> B uses E) -> Option[B] uses E
+    return Option.map(o: x, f: f)
+  end function
+end implement
+
+implement Applicative[Option]
+  function pure[A](x: A) -> Option[A]
+    return Option.Some(x)
+  end function
+
+  function apply[A, B, effect E](fs: Option[function(value: A) -> B uses E], x: Option[A]) -> Option[B] uses E
+    return match Pair(fs, x) with
+      case Pair(Option.Some(f), Option.Some(v)) -> Option.Some(f(v))
+      case _ -> Option.None
+    end match
+  end function
+end implement
+
+implement Monad[Option]
+  function flatMap[A, B, effect E](x: Option[A], f: function(value: A) -> Option[B] uses E) -> Option[B] uses E
+    return Option.andThen(o: x, f: f)
+  end function
+end implement
+
+implement Foldable[Option]
+  function fold[A, B, effect E](x: Option[A], initial: B, f: function(acc: B, value: A) -> B uses E) -> B uses E
+    return match x with
+      case Option.Some(v) -> f(acc: initial, value: v)
+      case Option.None -> initial
+    end match
+  end function
+end implement
+
+implement Traversable[Option]
+  function traverse[G[_]: Applicative, A, B, effect E](x: Option[A], f: function(value: A) -> G[B] uses E) -> G[Option[B]] uses E
+    return match x with
+      case Option.None -> Applicative.pure(Option.None)
+      case Option.Some(v) -> Functor.map(x: f(v), f: lambda(value) return Option.Some(value) end lambda)
+    end match
+  end function
+end implement
+
+// Functor, Applicative, Monad, Foldable, and Traversable for List
+
+implement Functor[List]
+  function map[A, B, effect E](x: List[A], f: function(value: A) -> B uses E) -> List[B] uses E
+    return List.map(xs: x, f: f)
+  end function
+end implement
+
+implement Applicative[List]
+  function pure[A](x: A) -> List[A]
+    return [x]
+  end function
+
+  function apply[A, B, effect E](fs: List[function(value: A) -> B uses E], x: List[A]) -> List[B] uses E
+    return applyFrom(fs: fs, xs: x, i: 0, acc: [])
+  end function
+end implement
+
+function applyFrom[A, B, effect E](fs: List[function(value: A) -> B uses E], xs: List[A], i: Integer, acc: List[B]) -> List[B] uses E
+  return match List.get(xs: fs, i: i) with
+    case Option.None -> acc
+    case Option.Some(f) -> applyFrom(fs: fs, xs: xs, i: i + 1, acc: List.concatenate(xs: acc, ys: List.map(xs: xs, f: f)))
+  end match
+end function
+
+implement Monad[List]
+  function flatMap[A, B, effect E](x: List[A], f: function(value: A) -> List[B] uses E) -> List[B] uses E
+    return flatMapFrom(xs: x, f: f, i: 0, acc: [])
+  end function
+end implement
+
+function flatMapFrom[A, B, effect E](xs: List[A], f: function(value: A) -> List[B] uses E, i: Integer, acc: List[B]) -> List[B] uses E
+  return match List.get(xs: xs, i: i) with
+    case Option.None -> acc
+    case Option.Some(v) -> flatMapFrom(xs: xs, f: f, i: i + 1, acc: List.concatenate(xs: acc, ys: f(v)))
+  end match
+end function
+
+implement Foldable[List]
+  function fold[A, B, effect E](x: List[A], initial: B, f: function(acc: B, value: A) -> B uses E) -> B uses E
+    return List.fold(xs: x, initial: initial, f: f)
+  end function
+end implement
+
+implement Traversable[List]
+  function traverse[G[_]: Applicative, A, B, effect E](x: List[A], f: function(value: A) -> G[B] uses E) -> G[List[B]] uses E
+    return traverseFrom(xs: x, f: f, i: 0, acc: Applicative.pure([]))
+  end function
+end implement
+
+function traverseFrom[G[_]: Applicative, A, B, effect E](xs: List[A], f: function(value: A) -> G[B] uses E, i: Integer, acc: G[List[B]]) -> G[List[B]] uses E
+  return match List.get(xs: xs, i: i) with
+    case Option.None -> acc
+    case Option.Some(v) ->
+      bind appendTo <- Functor.map(x: acc, f: lambda(value) return appendToList(value) end lambda)
+      traverseFrom(xs: xs, f: f, i: i + 1, acc: Applicative.apply(fs: appendTo, x: f(v)))
+  end match
+end function
+
+// Functor2, Applicative2, and Monad2 for Result
+
+implement Functor2[Result]
+  function map[A, B, X, effect E](x: Result[A, X], f: function(value: A) -> B uses E) -> Result[B, X] uses E
+    return Result.map(r: x, f: f)
+  end function
+end implement
+
+implement Applicative2[Result]
+  function pure[A, X](x: A) -> Result[A, X]
+    return Result.Ok(x)
+  end function
+
+  function apply[A, B, X, effect E](fs: Result[(function(value: A) -> B uses E), X], x: Result[A, X]) -> Result[B, X] uses E
+    return match fs with
+      case Result.Error(error) -> Result.Error(error)
+      case Result.Ok(f) -> Result.map(r: x, f: f)
+    end match
+  end function
+end implement
+
+implement Monad2[Result]
+  function flatMap[A, B, X, effect E](x: Result[A, X], f: function(value: A) -> Result[B, X] uses E) -> Result[B, X] uses E
+    return Result.andThen(r: x, f: f)
+  end function
+end implement
+
+// Show, Semigroup, and Monoid for Map and Set
+
+implement[K: key & Show, V: Show] Show[Map[K, V]]
+  function show(x: Map[K, V]) -> String
+    bind items <- List.map(xs: Map.toList(x), f: lambda(value) return Show.show(value) end lambda)
+    return "Map.fromList([" + String.join(xs: items, separator: ", ") + "])"
+  end function
+end implement
+
+implement[T: key & Show] Show[Set[T]]
+  function show(x: Set[T]) -> String
+    bind items <- List.map(xs: Set.toList(x), f: lambda(value) return Show.show(value) end lambda)
+    return "Set.fromList([" + String.join(xs: items, separator: ", ") + "])"
+  end function
+end implement
+
+implement[K: key, V] Semigroup[Map[K, V]]
+  function combine(x: Map[K, V], y: Map[K, V]) -> Map[K, V]
+    // この本体は長さの事実を使わないため、型引数へ残さず通常の型で結合する
+    // （設計書 02-05「Constraint solving」）。
+    bind left: List[Pair[K, V]] <- Map.toList(x)
+    bind right: List[Pair[K, V]] <- Map.toList(y)
+    bind entries: List[Pair[K, V]] <- List.concatenate(xs: left, ys: right)
+    return Map.fromList(entries)
+  end function
+end implement
+
+implement[K: key, V] Monoid[Map[K, V]]
+  function empty() -> Map[K, V]
+    return Map.empty()
+  end function
+end implement
+
+implement[T: key] Semigroup[Set[T]]
+  function combine(x: Set[T], y: Set[T]) -> Set[T]
+    return Set.union(a: x, b: y)
+  end function
+end implement
+
+implement[T: key] Monoid[Set[T]]
+  function empty() -> Set[T]
+    return Set.empty()
+  end function
+end implement
+
+function appendToList[A](xs: List[A]) -> function(value: A) -> List[A]
+  return lambda(value) return List.append(xs: xs, x: value)
+end function

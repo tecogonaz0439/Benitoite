@@ -1,0 +1,5 @@
+import Benitoite.Unofficial.Scope
+function sample[range R: path](p: Scope.PathIn[R], q: Scope.PathIn) -> String
+ bind wide: Scope.PathIn <- Scope.widenPathIn(path: q)
+ return Scope.pathInValue(path: wide)
+end function

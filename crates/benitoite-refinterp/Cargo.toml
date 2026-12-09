@@ -1,0 +1,29 @@
+[package]
+name = "benitoite-refinterp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+gc-stress = [
+    "benitoite-core/gc-stress",
+    "benitoite-vm/gc-stress",
+    "benitoite-std/gc-stress",
+]
+
+[dependencies]
+benitoite-core = { path = "../benitoite-core" }
+benitoite-vm = { path = "../benitoite-vm" }
+benitoite-std = { path = "../benitoite-std" }
+benitoite-wasmhost = { path = "../benitoite-wasmhost" }
+
+[dev-dependencies]
+benitoite-core = { path = "../benitoite-core", features = ["test-hooks"] }
+benitoite-vm = { path = "../benitoite-vm", features = ["test-hooks"] }
+benitoite-std = { path = "../benitoite-std", features = ["test-hooks"] }
+wat = { workspace = true }
