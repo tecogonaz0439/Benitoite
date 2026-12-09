@@ -1,0 +1,19 @@
+// spec: 01-07 Closed scope arguments
+import Benitoite.Unofficial.Network.Http
+// 型の範囲の位置と別名の範囲の実引数でも、閉じた範囲の整形式を満たさない形を拒否する。
+type Connect[range E: endpoint] = function() -> Unit uses Http.Connect[E]
+function hostBits(r: Http.RequestIn["192.168.1.10/24", 443]) -> Unit
+  ()
+end function
+function reversed(r: Http.RequestIn["api.example.com", 500..400]) -> Unit
+  ()
+end function
+function aliasHostBits(f: Connect["10.0.0.1/8", 443]) -> Unit
+  ()
+end function
+function aliasReversed(f: Connect["api.example.com", 500..400]) -> Unit
+  ()
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,12 @@
+// spec: 01-07 Closed scope arguments
+import Benitoite.Unofficial.Network.Http
+// 最大の prefix の CIDR は完全一致へ正規化するので、同じ範囲の型として受理する。
+function keep(r: Http.RequestIn["192.168.1.10/32", 443]) -> Http.RequestIn["192.168.1.10", 443]
+  return r
+end function
+function keepV6(r: Http.RequestIn["2001:db8::1/128", 443]) -> Http.RequestIn["2001:db8::1", 443]
+  return r
+end function
+function main() -> Unit
+  ()
+end function

@@ -1,0 +1,22 @@
+// spec: 01-07 Closed scope arguments
+import Benitoite.Unofficial.Network.Http
+// 閉じた範囲の整形式を満たさない効果の範囲を拒否する。補完や切り下げで受理しない。
+// 下端が上端を超えるポートの区間。
+function reversed() -> Unit uses Http.Connect["api.example.com", 500..400]
+  ()
+end function
+// host bits が 0 でない IPv4 の CIDR。
+function hostBitsV4() -> Unit uses Http.Connect["192.168.1.10/24", 443]
+  ()
+end function
+// host bits が 0 でない IPv6 の CIDR。
+function hostBitsV6() -> Unit uses Http.Connect["2001:db8::1/32", 443]
+  ()
+end function
+// 族の幅を超える prefix。
+function longPrefix() -> Unit uses Http.Connect["192.168.1.0/33", 443]
+  ()
+end function
+function main() -> Unit
+  ()
+end function
