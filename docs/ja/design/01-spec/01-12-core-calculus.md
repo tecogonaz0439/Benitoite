@@ -1,6 +1,6 @@
 # コア計算と脱糖
 
-> この文書は、[英語版](../../../design/01-spec/01-12-core-calculus.md)（`docs/design/01-spec/01-12-core-calculus.md`）の日本語の訳である。訳の元: 英語版 `docs/design/01-spec/01-12-core-calculus.md`（blob `7cdf68130388e3bfef13ce65079449bcdd2a9665`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/01-spec/01-12-core-calculus.md)（`docs/design/01-spec/01-12-core-calculus.md`）の日本語の訳である。訳の元: 英語版 `docs/design/01-spec/01-12-core-calculus.md`（blob `7e5ddcbe8047d4b188be6da6cca8fc50feceb38f`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -4916,7 +4916,7 @@ CoreAssumptions は、制約のない閉じた型の具体化、組み込みの�
     B.isResource o = true → ∃ r, B.releaseResponse v r
 ```
 
-`ContTy P B σ Ψ R e k a b Eb Re` は、先頭と末尾の R と効果を区別する。`StateTyE P B σ Eb` は run・matchRun・error・exit の四状態について同じ末尾 Eb を保ち、末尾の R を none とする。継続（continuation）の最終の結果型は状態ごとに存在量化し、添字にしない。このため、保存の定理（構成の `config_preservation`・`config_steps_preservation` と、旧の関係の `legacy_preservation`・`legacy_steps_preservation`）は遷移先の状態が何らかの結果型で型付くことを述べ、開始時の計算の結果型と正常に返却した値の篩型（refinement type）を結ぶことは結論しない。全四状態は `State.RangesClosed` も要求する。run は実行する閉包・継続（continuation）・ストア（store）、matchRun は照合値・捕捉・腕・継続（continuation）・ストア（store）、error/exit は継続（continuation）・ストア（store）の範囲閉性を持つ。捕捉の some の保持値、継続（continuation）の保存コード、通常セル・thunk・保存継続・専用Listの要素まで読む。`Val.atError` の不活性な診断（diagnostic）の保存領域へは降りず、`checkedRequest` の保持要求には深さ0の範囲閉性を求める。run は `StoreOk`、入力なしの `ClosureTy`、計算の効果の構造上の包含（structural inclusion）、継続の型付け（continuation typing）、閉性と保持値の適格性を持つ。matchRun は、実際の値が捕捉元の被検査値を閉じたものであること、元の match の閉包、`MatchPrefix`、腕と捕捉の閉性・適格性も持つ。error/exit はストア（store）と継続の型付け（continuation typing）と閉性を持つ。`StateTy` は `σ.Valid` と、`BuiltinOnly P B Eb` を満たす Eb が存在して `StateTyE` が成り立つことの連言である。
+`ContTy P B σ Ψ R e k a b Eb Re` は、先頭と末尾の R と効果を区別する。`StateTyE P B σ Eb` は run・matchRun・error・exit の四状態について同じ末尾 Eb を保ち、末尾の R を none とする。継続（continuation）の最終の結果型は状態ごとに存在量化し、添字にしない。このため、保存の定理（構成の `config_preservation`・`config_steps_preservation` と、旧の関係の `legacy_preservation`・`legacy_steps_preservation`）は遷移先の状態が何らかの結果型で型付くことを述べ、開始時の計算の結果型と正常に返却した値の篩型（refinement type）を結ぶことは結論しない。`StateTyR P B σ Eb A` は、同じ四状態の型付けで最終の結果型を A に固定したものであり、`StateTyE` は、ある A について `StateTyR` が成り立つことと同値である（`stateTyE_iff_exists_result`）。その保存（`StateTyR.step_preserved`・`StateTyR.steps_preserved`、構成の `ConfigTyR.steps_preserved`）は同じ A を保ち、「確かめる性質」の系 `config_return_meaning` はこれを使って両者を結ぶ。全四状態は `State.RangesClosed` も要求する。run は実行する閉包・継続（continuation）・ストア（store）、matchRun は照合値・捕捉・腕・継続（continuation）・ストア（store）、error/exit は継続（continuation）・ストア（store）の範囲閉性を持つ。捕捉の some の保持値、継続（continuation）の保存コード、通常セル・thunk・保存継続・専用Listの要素まで読む。`Val.atError` の不活性な診断（diagnostic）の保存領域へは降りず、`checkedRequest` の保持要求には深さ0の範囲閉性を求める。run は `StoreOk`、入力なしの `ClosureTy`、計算の効果の構造上の包含（structural inclusion）、継続の型付け（continuation typing）、閉性と保持値の適格性を持つ。matchRun は、実際の値が捕捉元の被検査値を閉じたものであること、元の match の閉包、`MatchPrefix`、腕と捕捉の閉性・適格性も持つ。error/exit はストア（store）と継続の型付け（continuation typing）と閉性を持つ。`StateTy` は `σ.Valid` と、`BuiltinOnly P B Eb` を満たす Eb が存在して `StateTyE` が成り立つことの連言である。
 
 CaptureOk は None の位置に任意の Ground な値を保存できる。その位置の値には通常値の型付けを要求しない。StateTyE の閉性と Adequate σ だけからは、その全ての位置に残る閉包の専用参照が実在するセルを指すとはいえない。`HiddenCaptureBoundary.hidden_slot_counterexample` は、空のストア（store）と return Unit の計算に、存在しない専用場所7を参照する閉包を None の位置で保存した具体の状態を構成する。閉性・適格性・StateTyE は成り立つが、その位置の閉包の先頭の専用操作の参照の有効性は成り立たない。`empty_capture_accepts` は同じ返却本体と空の捕捉でその必要条件も満たす。これらは保持する全位置を調べる条件の境界を表し、実行の保存の反例を主張しない。
 
@@ -5155,6 +5155,19 @@ def ConfigEffectSoundnessStatement (P : Program) (B : Builtins) (σ : PathEnv)
 
 明示の解放関数の事象は、署名の潜在効果 `State` から継続（continuation）の末尾の効果に被覆されるので、空の効果の実行では起きない。同じ前提の実行の事象の列は空で、資源表は空のままである（`config_effect_soundness_resources`）。
 
+保存の系として、正常な返却の値は開始の閉包の結果型を満たす（`config_return_meaning`）。正常な返却 `State.NormalReturn s v` は、`q.view = .ret v` である実行の状態 `.run q [] μ` であり、`State.Final` の第一の腕である。失敗、終了、照合の途中の状態と、計算が返却でない実行の状態（未処理の操作の呼出しで止まった状態を含む。`State.NormalReturn.not_unhandledOp`）は、正常な返却でない。前提は、開始の効果を任意にしたエフェクトの健全性（effect soundness）の前提である。
+
+```lean
+def ConfigReturnMeaningStatement (P : Program) (B : Builtins) (σ : PathEnv)
+    (reply : Builtins.StatefulResponses) : Prop :=
+  P.WellFormed → P.WellTyped B → P.EffectsOk B → B.StatefulCoreAssumptions P reply →
+    ∀ q A e, ClosureTy P B StoreTy.empty [] none q A e → StartCondition P B σ q →
+      ∀ evs c v, ConfigSteps P B σ reply (Config.initial q) evs c → c.state.NormalReturn v →
+        Ty.Annotation P [] [] A ∧ ValueMeaning P (fun _ => none) A v
+```
+
+結論は、A が閉じた型であり、v が篩の述語を含む A の意味を満たすことを述べる。正規形の篩型（refinement type） `{v: a | p}` のときは、v が a の意味を満たし、述語 p が真になる（`config_return_refinement`）。この言明は核の開始の閉包について述べる。表層の `main` の結果型は `Unit` か `Result[Unit,String]` である（後述の `Surface.Program.HasMain`）。
+
 資源表を持たない旧の関係 `Step`・`Steps` についての定理（`legacy_progress`・`legacy_preservation`・`legacy_effect_soundness` など）は、資源表に依らない状態の一段について構成の主定理の証明が使う補題であり、公開の主定理ではない。旧の進行は、専用の二区分を持たない表に限る。資源を扱わない旧の模型は、資源表を保つ応答表 `Builtins.legacyResponses` で構成へ埋め込め、その下の構成の一段と旧の関係の一段は、資源表を保って同じラベルで対応する。`nonresource_guarantees` は、構成の主定理だけから、この模型の旧の進行・保存・エフェクトの健全性（effect soundness）・到達先の対象健全性を同じ前提で取り出す。
 
 保存は継続（continuation）の末尾の効果を保つ。IOは操作の表の所属と型付きの実引数から、解放（release）は継続（continuation）の全解放枠から、起点発行は閉包の効果の被覆（covering）から、事象に必要な原子を得る。発行のラベルは `handledSelected` が除かないため、処理節の有無によらず末尾へ残る。`MainEffects` の `StateTyE.no_event` と `StateTyE.no_unhandledOp` が、空の末尾の効果についてこの二条件を示す。
@@ -5164,7 +5177,7 @@ def ConfigEffectSoundnessStatement (P : Program) (B : Builtins) (σ : PathEnv)
 
 標準の宣言を含む利用者のプログラム P には、`StandardModel.included_guarantees` で主定理を適用する。前提は、名前の一覧 L の整形式、仮定側の名前の一覧が標準の一覧であること（`L.io = ioNames`・`L.state = stateNames`・`L.resources = resourceNames`）、仮定側の応答の契約（contract） `CompletedResponseContract P (complete L T A) reply`、P の data 宣言の有限の一覧 `DataTable P`、標準の宣言の包含 `Includes externals P`、完成した表の仮定側の契約（contract） `Completion L T A`、P の宣言表の上の外部宣言表の構造検証 `P.ExternalWF`、同じ完成した表 `complete L T A` での追加宣言の検査 `Program.Additions (program externals) P (complete L T A)` である。外部宣言が空であることは要求しない。外部宣言表の構造検証は、利用者の data とレコード（record）を含む P の宣言表の上で受ける。理由: 外部関数の引数と結果には利用者のレコード（record）と data を使えるので（03-10「型の対応」）、標準の data だけを持つ合成プログラムの上の構造検証を前提にすると、その外部宣言を持つプログラムに主定理を適用できないためである。合成プログラムの上の構造検証は P の上の構造検証を導くので（`Includes.externalWF`）、従来の形の前提からも同じ結論を得る。data 宣言の一覧は、全構成子（constructor）の lookup との一致、名前の重複がないこと、制約の要約の収束、変性（variance）の検査を含む。追加宣言の検査は脱糖（desugaring）の型保存から受ける義務であり、この系が表層の検査器の受理から直接導くものではない。
 
-結論の `ProgramGuarantees P (complete L T A) σ (completeResponses L T A reply)` は、完成した表と完成した応答表についての、構成の進行、一段と実行列の保存、実行関数の健全性、開始の型付け、一段と到達先の対象健全性（IO の形と事象一般の形）、エフェクトの健全性（effect soundness）とその資源表の形・ラムダ名の条件を型付けから供給する形を持つ。開始の閉包の型付け・開始の条件・実行列、実行関数の応答と場所の選択は、それぞれの結論の前提に残る。同じ前提から状態付きの応答を読まない `StandardModel.included_legacy_guarantees` は、旧の関係の結論の束 `LegacyProgramGuarantees` を返す。Task・TaskGroup の七名は完成した表で署名を持たず、それらを呼ぶプログラムはこの系の範囲に含まれない。
+結論の `ProgramGuarantees P (complete L T A) σ (completeResponses L T A reply)` は、完成した表と完成した応答表についての、構成の進行、一段と実行列の保存、実行関数の健全性、開始の型付け、一段と到達先の対象健全性（IO の形と事象一般の形）、エフェクトの健全性（effect soundness）とその資源表の形・ラムダ名の条件を型付けから供給する形、正常な返却値の結果型（`return_meaning`）を持つ。開始の閉包の型付け・開始の条件・実行列、実行関数の応答と場所の選択は、それぞれの結論の前提に残る。同じ前提から状態付きの応答を読まない `StandardModel.included_legacy_guarantees` は、旧の関係の結論の束 `LegacyProgramGuarantees` を返す。Task・TaskGroup の七名は完成した表で署名を持たず、それらを呼ぶプログラムはこの系の範囲に含まれない。
 
 篩を含む表層のプログラムには、`Surface.surface_guarantees` を適用する。この系と表層の受理の系は、仮定側の `CompletedResponseContract` と、IO・状態・資源の名前の一覧の一致を受け、同じ完成表と状態付き応答表で構成の保証 `ProgramGuarantees` を返す。`Surface.linkProgram` は、収集した型の宣言を使い、利用者の定義を脱糖して優先し、残る標準の核の本体をそのまま保持する。`CheckedUnder p q`、表層の整形式、q の宣言と結合後の P の対応 `Realizes`、`q.B = complete L T A` を受け、`link_additions` が性質1から同じ表の Additions を構成する。範囲パラメータを持つ本体も全具体化の性質1を使う。標準の包含・data の一覧・Completion は、それぞれ別の前提である。外部宣言表の構造検証は、`Realizes` の外部宣言の整形式の欄が結合後の P の宣言表の上で持ち、別の前提として重ねない。核のプログラムの整形式を checker の結論として仮定せず、表層の整形式と標準の包含から構成する。実入口の系 `Surface.checkProgramAccepted_guarantees`・`checkProgramAccepted_main` は、準備後の入力と本体へこれらの条件を適用し、元のソースの `Accepted` と、準備後の本体を結合した核の保証を返す。入力の健全性と名前の完全性は元の入力から移し、有限支持・宣言表の拡張・完成表との一致・宣言の実現・表層の整形式は準備後について受ける。main の形と開始条件も同じ準備後の本体と表にそろえる。
 
