@@ -1,6 +1,6 @@
 # 形式意味論と検証
 
-> この文書は、[英語版](../../../design/07-quality/07-04-formal-semantics.md)（`docs/design/07-quality/07-04-formal-semantics.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-04-formal-semantics.md`（blob `a2378f3b7d4ba42febf4ed53814f175d9b587f2b`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/07-quality/07-04-formal-semantics.md)（`docs/design/07-quality/07-04-formal-semantics.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-04-formal-semantics.md`（blob `98d65a47e4f82baae491a433e8bc63d6a5267863`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -1401,6 +1401,7 @@ Lean の `E_Const` は定数式（constant expression）の形の制限を形式
 | StandardOperatorArguments・StandardIntegerOperatorResponse・StandardFloatOperatorResponse・StandardDecimalOperatorResponse・StandardStringOperatorResponse・StandardOperatorResponse | 単相の原署名の全引数、34演算子実名と具体δの応答契約（contract）。正常値の型・Ground・AdequateResult・非exit。Floatは標準Model、Decimalは係数の保存・表現可能性・丸めと除算の拒否、Stringは長さ上限とUTF-8順序を使う |
 | StandardStructuralEqualityResponse | Full署名の全引数と構造δ。scalar-domainを前提にしない。正常値はBoolean、構造の失敗はInternalComparison。元のT・Equality sat・注釈を保持し、応答の型・Ground・AdequateResult・非exitを結論する。Boolean を結論するのは正常の枝だけであり、型の付いた Equality の入力で `structuralEqual` が `none` を返す失敗の枝が起きないことは結論しない。 |
 | FiniteStepPreservation | 同節の既存76保存葉への一段の分配と、同じ有限 Steps に沿う StateTyE の保存。PのWellFormed・WellTyped・EffectsOk、BのCoreAssumptions、σ.Validを受ける。EffectsOkは既存の宣言の対応であり、意味の新しい仮定欄を設けない。具体の表でEffectsOkを計算しmarkの実遷移へ適用する |
+| StateTyping（`StateTyR`・`ConfigTyR`）、FiniteStepPreservation（`StateTyR.step_preserved`・`StateTyR.steps_preserved`・`ConfigTyR.steps_preserved`）、MainReturn | 「篩を含む状態の型付け」と「確かめる性質」。`StateTyR P B σ Eb A` は、状態の型付け `StateTyE` が状態ごとに存在量化する継続（continuation）の最終の結果型を A に固定したものである。`StateTyE` は、ある A について `StateTyR` が成り立つことと同値である（`stateTyE_iff_exists_result`）。一歩の保存の葉を A が一段で変わらない形に述べ直し、既存の `StateTyE` の葉は言明を変えずに系として残す。`config_return_meaning`（`ConfigReturnMeaningStatement`）は、開始の条件の下で開始の閉包が A で型付き、開始の構成からの構成の有限列が正常な返却に至るなら、A が閉じた型（`Ty.Annotation P [] [] A`）であり、返却値が A の意味（`ValueMeaning`）を満たすことを示す。篩型（refinement type） `{v: a \| p}` のときは、返却値が a と p を満たす（`config_return_refinement`）。正常な返却（`State.NormalReturn`）は `State.Final` の第一の腕であり、継続（continuation）が空で値を返す実行の状態である。`error`・`exit` の状態、照合の途中の状態、未処理のエフェクト（effect）の呼出しを含む呼出しで止まった状態を含まない。前提は構成の保存と開始の型付けの前提と同じであり、新しい信頼条件を加えない |
 | FirstReturn | 同節の指定した継続（continuation）での最初のretまでの有限な導出。各途中状態がその返却境界でないという構文上の証拠と実Stepを持ち、元のStepsと正常終点・有限保存へ射影する。一般のCont等号のBool計算を主張しない。外側Fail handlerによる中断・別helperへの再呼出しも最初の同じkでのretとなる20歩の例を持ち、この関係を同じ呼出しの識別とはしない |
 | StandardListBodies | 同節の List.map/filter と mapFrom/filterFrom の通常 core 本体。Option の具体宣言と網羅性、同じ再帰定義の lookup、get/append/整数加算の具体署名、型変数（type variable）の空制約の成功から、四本の Row.BodyTyped と同じ Def.WellTyped を構成する。callback は一度束縛し、潜在効果へ無失敗の条件を加えない。具体の有限宣言と satB の ListModel に四本を適用する。None の五歩・Some の七歩、同じ子Stepsの正常束縛と失敗の事象/理由/ストア（store）の保持、有限保存を使う実append直前のU.norm型の取得も持つ。末端の同じ継続（continuation）への再到達と最初の呼出しの返却を区別する実15歩の例を含む |
 | StandardKeySummary・StandardKeySound | 同節の同じ有限宣言と収束した要約から欄の鍵制約への移送、等値と鍵の成功時の依存位置の一致、全有限値から KeyShape・KeySlots・KeyPairs・閉じたスロット・実コードへの接続。Table と P.VarianceValid、閉文脈の型付けと鍵制約を入力にする。Map の縮約の存在に値側の鍵化を要求しない |
