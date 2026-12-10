@@ -3803,12 +3803,16 @@ fn interval_reports_keep_coverage_and_counts_independent_of_acceptance() {
     }
     bounded.push_str(" return 1 div z\nend function\n");
     // 大きい一式の番号付け停止と、複数本体による全体上限を区別する。
+    // 一式は、結果型が被演算子を読まない乗算の被演算子に置く。`return` の直下の加算では、
+    // 結果型が被演算子を読むので、値でない被演算子を隠れた束縛へ出し（設計書 02-05
+    // 「Hoisting non-value arguments」）、一つの大きい式にならない。
     let mut expression = String::from("1");
     for _ in 0..15 {
         expression = format!("({expression} + {expression})");
     }
-    let unidentified =
-        format!("function risky() -> Integer\n bind _ <- ()\n return {expression}\nend function\n");
+    let unidentified = format!(
+        "function risky() -> Integer\n bind _ <- ()\n return {expression} * 1\nend function\n"
+    );
     let whole = (0..15)
         .map(|index| bounded.replace("risky(", &format!("risky{index}(")))
         .collect::<String>();

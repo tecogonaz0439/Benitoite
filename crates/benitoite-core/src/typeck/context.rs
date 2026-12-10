@@ -320,6 +320,12 @@ pub(super) struct Body<'a, 'd> {
     pub reported_body_values: HashSet<Span>,
     /// LambdaReturn の理由のブロックの位置から、最後の式の位置への対応。
     pub lambda_body_ends: HashMap<Span, Span>,
+    /// 明示の `block` 式の出口。位置・出口の型・入る前の値の文脈。
+    /// 出口で文脈に無い局所を負・両方の位置で読む型は、この値が使われなくても断る
+    /// （Lean のブロックの出口の閉じ方、設計書 02-05「Closing call result types」）。
+    pub(super) block_exits: Vec<(Span, ITy, Option<ValueCtxId>)>,
+    /// 文脈に無い局所を示す E0474 を出し済みの局所。ブロックの出口の診断を重ねないために持つ。
+    pub(super) absent_locals_reported: HashSet<BindingId>,
 }
 impl<'a, 'd> Body<'a, 'd> {
     /// 宣言の本体を持たない制約検査の文脈。篩の判定の予算は与えない。
@@ -488,6 +494,8 @@ impl<'a, 'd> Body<'a, 'd> {
             body_returns: HashMap::new(),
             reported_body_values: HashSet::new(),
             lambda_body_ends: HashMap::new(),
+            block_exits: vec![],
+            absent_locals_reported: HashSet::new(),
         }
     }
     /// 本体の診断では、剛な型の名前と未確定の型の表示を全経路で揃える。
@@ -1294,7 +1302,11 @@ impl<'a, 'd> Body<'a, 'd> {
         // 入力の構造は型生成より前に収集済み。番号付けに必要な補間の
         // 変換の有無だけを補い、型確定後の区間解析へ依存させない。
         for (node, ty) in self.interp_types.iter() {
-            let ty = self.solver.zonk(ty);
+            let mut ty = self.solver.zonk(ty);
+            // 変換器の有無は基の型で決める（篩の付いた String も変換しない）。
+            while let ITy::Refined(refined) = ty {
+                ty = refined.base;
+            }
             if !matches!(ty, ITy::Var(_) | ITy::Error) {
                 let converter = !matches!(ty, ITy::Con(TyCon::Builtin(b), ref args, _) if b == crate::types::builtin::BuiltinTypeId::STRING && args.is_empty());
                 self.decls.scope_inputs.interpolation(node, converter);
@@ -2860,6 +2872,142 @@ impl<'a, 'd> Body<'a, 'd> {
         })
     }
 
+    /// 明示の `block` 式の出口を記録する（生成側の `Expr::Block` から呼ぶ）。
+    pub(super) fn record_block_exit(&mut self, span: Span, ty: ITy, saved: Option<ValueCtxId>) {
+        self.block_exits.push((span, ty, saved));
+    }
+
+    /// 型が負・両方の位置で文脈に無い局所を読むか。その局所を `out` へ集める。
+    /// 正の位置で読む層は出口で除かれるので、断らない（Lean の `outerTypeAt`）。
+    fn collect_non_positive_absent(
+        &self,
+        ty: &ITy,
+        present: &HashSet<BindingId>,
+        polarity: Polarity,
+        out: &mut Vec<BindingId>,
+    ) {
+        match ty {
+            ITy::Refined(refined) => {
+                if polarity != Polarity::Positive && pred_has_absent_locals(&refined.pred, present)
+                {
+                    let mut terms = Vec::new();
+                    collect_pred_terms(&refined.pred, &mut terms);
+                    let mut locals = Vec::new();
+                    for term in &terms {
+                        collect_term_locals(term, &mut locals);
+                    }
+                    for binding in locals {
+                        if !present.contains(&binding) && !out.contains(&binding) {
+                            out.push(binding);
+                        }
+                    }
+                }
+                self.collect_non_positive_absent(&refined.base, present, polarity, out);
+            }
+            ITy::Fn(function) => {
+                for param in &function.params {
+                    self.collect_non_positive_absent(param, present, polarity.flip(), out);
+                }
+                self.collect_non_positive_absent(&function.ret, present, polarity, out);
+                for failure in &function.effect.failures {
+                    self.collect_non_positive_absent(failure, present, Polarity::Both, out);
+                }
+            }
+            ITy::Con(con, args, _) => {
+                let variances = self.con_variances(con, args.len());
+                for (index, arg) in args.iter().enumerate() {
+                    let variance = variances.get(index).copied().unwrap_or(Variance::Invariant);
+                    self.collect_non_positive_absent(arg, present, polarity.compose(variance), out);
+                }
+            }
+            ITy::App(_, args) => {
+                for arg in args {
+                    self.collect_non_positive_absent(
+                        arg,
+                        present,
+                        polarity.compose(Variance::Invariant),
+                        out,
+                    );
+                }
+            }
+            ITy::Var(_) | ITy::Param(_) | ITy::Rigid { .. } | ITy::Error => {}
+        }
+    }
+
+    /// ブロックの出口で文脈に無い局所を読む型の E0474。判定をしていないので既知の
+    /// 事実・反例は付けず、行き先の位置と求める型だけを示す（`absent_local` と同じ形）。
+    /// 文脈に無い局所が隠れた束縛（`$n`）なら、その層は型の表示から消えるので、
+    /// 消えた旨を先頭の注記で示す（設計書 02-10「Diagnostic codes」）。
+    fn block_exit_diagnostic(&self, span: Span, goal: &Ty, hidden_absent: bool) -> Diagnostic {
+        let site = super::text::RefineSite {
+            span,
+            position: super::text::RefinePosition::BlockExit,
+        };
+        let mut diagnostic = self.with_refine_names(|names| {
+            let condition = Self::refine_condition(names, Some(goal), None, &[]);
+            super::text::refine_failure(
+                crate::diag::DiagBuilder::new(crate::diag::DiagCode::E0474).primary(span),
+                None,
+                &site,
+                names,
+                Some(&condition),
+            )
+            .note("absent_local")
+            .build()
+        });
+        if hidden_absent {
+            diagnostic
+                .notes
+                .insert(0, super::text::HIDDEN_REFINEMENT_OMITTED.to_owned());
+        }
+        diagnostic
+    }
+
+    /// 明示の `block` 式の出口を確かめる。出口の型が入る前の文脈に無い局所を
+    /// 負・両方の位置で読むなら、その値を使う義務が無くても断る（Lean のブロックの
+    /// 出口と同じ判定）。使う義務で既に断った局所は重ねて断らない。
+    fn check_block_exits(&mut self, closings: &[Closing]) {
+        let exits = std::mem::take(&mut self.block_exits);
+        for (span, ty, saved) in exits {
+            let zonked = self.solver.zonk(&ty);
+            if self.solver.unresolved_type(&zonked) || self.solver.contains_error(&zonked) {
+                continue;
+            }
+            let closed = close_type_in(&self.solver, self.decls.resolved, &zonked, closings, true)
+                .unwrap_or(zonked);
+            let mut locals = Vec::new();
+            collect_ty_locals(&closed, &mut locals);
+            let present = match saved {
+                Some(context) => self.present_locals(context, &locals),
+                None => HashSet::new(),
+            };
+            let mut absent = Vec::new();
+            self.collect_non_positive_absent(&closed, &present, Polarity::Positive, &mut absent);
+            if absent.is_empty()
+                || absent
+                    .iter()
+                    .all(|binding| self.absent_locals_reported.contains(binding))
+            {
+                continue;
+            }
+            let goal = self.solver.finalize(&closed, self.decls.resolved);
+            let hidden_absent = absent.iter().any(|binding| {
+                self.decls
+                    .resolved
+                    .bindings
+                    .get(*binding)
+                    .is_some_and(|info| {
+                        info.name.starts_with(crate::pipeline::hoist::HIDDEN_PREFIX)
+                    })
+            });
+            let diagnostic = self.block_exit_diagnostic(span, &goal, hidden_absent);
+            self.diagnostics.push(diagnostic);
+            for binding in absent {
+                self.absent_locals_reported.insert(binding);
+            }
+        }
+    }
+
     /// 判定が反例か候補不足を返した義務の E0474。拒否した葉が求める条件、行き先の位置、
     /// 型の値域の事実を除いた前提、確かめた反例か候補不足の理由を示す。前提を引けない
     /// 場合は、その旨を注記する（設計書 02-10「Refinement decision diagnostics」）。
@@ -2948,15 +3096,6 @@ impl<'a, 'd> Body<'a, 'd> {
         for (node, record) in self.call_results.iter() {
             records.push((node, record.open.clone(), record.candidates.clone()));
         }
-        // 期待型の位置（束縛の注釈・`return` など）の流れの位置。この位置の
-        // 呼び出しは Lean の `exprAs` と同じく、結果型の内側のスロットを期待型への
-        // 部分型で検査する（推論の位置では断る）。
-        let direct_spans: HashSet<Span> = self
-            .refine_obligations
-            .iter()
-            .filter(|obligation| direct_refinement_position(&obligation.reason.kind))
-            .map(|obligation| obligation.reason.span)
-            .collect();
         let mut closings: Vec<Closing> = Vec::new();
         for (node, open, candidates) in records {
             let Some(context) = self.call_contexts.get(node).copied() else {
@@ -2964,25 +3103,13 @@ impl<'a, 'd> Body<'a, 'd> {
             };
             let zonked = self.solver.zonk(&open);
             let span = self.expr_spans.get(&node).copied();
-            let expected = self.expected_calls.contains(&node)
-                || span.is_some_and(|span| direct_spans.contains(&span));
-            let non_positive = self.slot_reads_non_positive(&zonked, node);
-            // 頂上より内側（芯）のスロットを読む結果型は、Lean の `outerValues?` の
-            // `valueSlotsFree` が受理しない。推論の位置なら断る（期待型の位置と
-            // 束縛は `exprAs` を通るので、従来どおり閉じる）。
-            let mut core = &zonked;
-            while let ITy::Refined(refined) = core {
-                core = &refined.base;
-            }
-            let inner_slot =
-                !non_positive && !expected && arg_slot_calls_in_ty(core).contains(&node);
-            if non_positive || inner_slot {
-                let note = if non_positive {
-                    "contravariant_slot"
-                } else {
-                    "inner_slot"
-                };
-                self.reject_slot_call(node, note, span);
+            // 全体の極性が負か両方の位置でスロットを読む結果型は、閉じると前提が消えて
+            // 受理が広がるので断る。全体が正の位置（頂上・芯の共変の位置・反転を二度通る
+            // 位置）だけを読む結果型は、推論の位置でも Lean の極性付きの `outerValues?` と
+            // 同じく、値の項で置き換えるか層を除いて閉じる（設計書 02-05「Closing call
+            // result types」）。
+            if self.slot_reads_non_positive(&zonked, node) {
+                self.reject_slot_call(node, "contravariant_slot", span);
             }
             if self.solver.unresolved_type(&zonked) || self.solver.contains_error(&zonked) {
                 continue;
@@ -3525,7 +3652,10 @@ impl<'a, 'd> Body<'a, 'd> {
     }
 
     fn finish_refine_obligations(&mut self) {
-        if self.refine_obligations.is_empty() && self.binding_values.is_empty() {
+        if self.refine_obligations.is_empty()
+            && self.binding_values.is_empty()
+            && self.block_exits.is_empty()
+        {
             return;
         }
         let Some(BodyProof {
@@ -3649,6 +3779,11 @@ impl<'a, 'd> Body<'a, 'd> {
                     let goal = self.solver.finalize(&to, self.decls.resolved);
                     let diagnostic = self.absent_local_diagnostic(&obligation.reason, &goal);
                     self.diagnostics.push(diagnostic);
+                    for binding in &needed_locals {
+                        if !present.contains(binding) {
+                            self.absent_locals_reported.insert(*binding);
+                        }
+                    }
                     continue;
                 };
                 obligation.from = from;
@@ -3801,6 +3936,11 @@ impl<'a, 'd> Body<'a, 'd> {
                 else {
                     let diagnostic = self.absent_local_diagnostic(&obligation.reason, &to);
                     self.diagnostics.push(diagnostic);
+                    for binding in &needed_locals {
+                        if !present.contains(binding) {
+                            self.absent_locals_reported.insert(*binding);
+                        }
+                    }
                     continue;
                 };
                 (entries_len, has_fact, context)
@@ -4037,6 +4177,17 @@ impl<'a, 'd> Body<'a, 'd> {
                             .arg("op", "flow")
                             .primary(span)
                             .build();
+                        // 不変の位置の不一致で表示が同じときは、表示できない層の違いである
+                        // （隠れた局所を読む層など）。同じ行き先の注記を足す
+                        // （設計書 02-10「Diagnostic codes」）。
+                        if matches!(mismatch, super::refine_check::Mismatch::Invariant)
+                            && expected == found
+                        {
+                            diagnostic.notes.insert(
+                                0,
+                                super::solve::layers::text::HIDDEN_LAYER_CONFLICT.to_owned(),
+                            );
+                        }
                         // 断った位置と比べた向きを、篩の判定の拒否と同じ語で示す
                         // （設計書 02-05「Diagnostic codes for refinement checking」）。
                         if let Some((path, point)) = super::refine_check::mismatch_point(
@@ -4142,6 +4293,8 @@ impl<'a, 'd> Body<'a, 'd> {
             }));
             condition_work.extend(work);
         }
+        // 義務の無いブロックの出口も、負・両方の位置で文脈に無い局所を読む型なら断る。
+        self.check_block_exits(&closings);
         self.decls.out.refine_obligations.extend(outcomes);
         self.decls.out.refine_results.extend(results);
         self.decls.out.refine_leaves.extend(leaves);

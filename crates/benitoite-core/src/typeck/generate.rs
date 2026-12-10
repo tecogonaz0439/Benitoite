@@ -521,7 +521,14 @@ pub(super) fn expr(ctx: &mut Body<'_, '_>, e: &Expr) -> ITy {
         Expr::Pipe(p) => pipe(ctx, p),
         Expr::If(e) => if_expr(ctx, e),
         Expr::Match(e) => match_expr(ctx, e),
-        Expr::Block(e) => ctx.block(&e.body),
+        Expr::Block(e) => {
+            // 出口の型が入る前の文脈に無い局所を負・両方の位置で読むかは、型を
+            // 確定した後に確かめる（設計書 02-05「Closing call result types」）。
+            let saved = ctx.value_context;
+            let ty = ctx.block(&e.body);
+            ctx.record_block_exit(e.span, ty.clone(), saved);
+            ty
+        }
         Expr::Lambda(e) => lambda(ctx, e),
         Expr::Return(e) => return_expr(ctx, e),
         Expr::Try(_) | Expr::Lazy(_) | Expr::With(_) | Expr::Handle(_) | Expr::Resume(_) => {
@@ -642,6 +649,27 @@ pub(super) fn name(ctx: &mut Body<'_, '_>, e: &NameExpr, direct_with: bool) -> I
                 _ => function,
             }
         }
+        BindingKind::Field { .. } => {
+            let (function, _, _) = ctx.instantiate(e.id, e.span, id);
+            // 取り出しの関数の結果型は、基の型に欄の観測の関係を付けた型である（Lean の
+            // `accessorRet`、設計書 01-12「Calls」）。宣言の型の表（`decl_types`）は基の型の
+            // ままにし、関係は欄の束縛を鍵にした `record_refinements` から結果へ足す。
+            // 関係は自己（番号 0）と引数（番号 1）だけを読み、呼び出しは関係を持つ署名の
+            // 結果として引数を値の項かスロットへ置き換える。
+            match (ctx.decls.out.record_refinements.get(id), function) {
+                (Some(pred), ITy::Fn(inner)) => ITy::Fn(Box::new(IFnTy {
+                    contract: inner.contract.clone(),
+                    params: inner.params.clone(),
+                    ret: ITy::Refined(Box::new(IRefinedTy {
+                        base: inner.ret.clone(),
+                        binder: BinderName("value".to_string()),
+                        pred: crate::types::refine::SharedPred::new(pred.clone()),
+                    })),
+                    effect: inner.effect.clone(),
+                })),
+                (_, function) => function,
+            }
+        }
         BindingKind::Fn
         | BindingKind::BuiltinFn(_)
         | BindingKind::ImplFn { .. }
@@ -649,7 +677,6 @@ pub(super) fn name(ctx: &mut Body<'_, '_>, e: &NameExpr, direct_with: bool) -> I
         | BindingKind::BuiltinType(_)
         | BindingKind::Alias
         | BindingKind::ExternalType
-        | BindingKind::Field { .. }
         | BindingKind::Trait
         | BindingKind::Effect
         | BindingKind::BuiltinEffect(_)

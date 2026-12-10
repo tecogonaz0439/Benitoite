@@ -26,6 +26,9 @@ use crate::typeck::TypeckOutput;
 /// 本体を検査せず、生成道具へ宣言を渡す入口。
 #[path = "pipeline/declarations.rs"]
 pub mod declarations;
+/// 値でない引数を文の位置へ出す段（設計書 02-05「Hoisting non-value arguments」）。
+#[path = "pipeline/hoist.rs"]
+pub mod hoist;
 /// 篩の判定の上限と会計の集計。
 #[path = "pipeline/proof_steps.rs"]
 pub mod proof_steps;
@@ -723,6 +726,7 @@ fn check_stages_counted(
                 origin,
             );
             append_stage(&mut result, diagnostics, &hidden_warnings);
+            hoist::expand(&loaded.modules, &mut loaded.asts, &mut resolved, &mut ids);
             // 位置の式の誤りはErrorへ置換済みなので、独立した型の誤りも報告する。
             let (types, diagnostics) = crate::typeck::typecheck_with(
                 &loaded.modules,

@@ -307,6 +307,9 @@ pub(super) const NO_KNOWN_FACTS: &str = "none beyond the types' value ranges";
 pub(super) const TRUNCATED: &str = "…";
 /// 名前を引けない局所の呼び方。
 pub(super) const UNNAMED_LOCAL: &str = "a local value";
+/// 表示から消えた、隠れた束縛を読む層の注記。隠れた束縛は利用者が書いた名前を
+/// 持たないので、型の表示では層ごと落ちる（設計書 02-10「Diagnostic codes」）。
+pub(super) const HIDDEN_REFINEMENT_OMITTED: &str = "the destination type has a refinement that is omitted from this display because it refers to an unnamed intermediate value";
 /// 反例の中の、名前を引けない関数型の前の引数。
 const UNNAMED_PARAMETER: &str = "an earlier parameter of the function type";
 /// 反例の後ろの変数を数だけで示す句（`, and 18446744073709551615 more`）が収まる
@@ -351,6 +354,8 @@ pub(crate) enum RefinePosition {
     Invariant { ty: String, index: Option<usize> },
     /// 関数型の効果の行。`effect` は覆われない効果の表示である。
     EffectRow { effect: String },
+    /// 明示の `block` の出口で外へ出る値。
+    BlockExit,
 }
 
 /// 篩の判定の拒否の主位置と行き先の位置。
@@ -727,6 +732,9 @@ fn position_text(position: &RefinePosition, names: &crate::types::TyNames<'_>) -
             PositionText::RequiredBy(format!("argument {index} of constructor `{constructor}`"))
         }
         RefinePosition::Annotation(kind) => reason_position(kind, names),
+        RefinePosition::BlockExit => {
+            PositionText::RequiredBy("the value leaving a `block`".to_owned())
+        }
     }
 }
 

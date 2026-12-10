@@ -6452,16 +6452,18 @@ fn pipe_call_result_cannot_move_a_contravariant_slot() {
 }
 
 #[test]
-fn inner_covariant_slot_is_rejected_at_inference_positions() {
-    // E_CallDirectValues は元の5で Tel を具体化し、内側の篩にもスロットを残さない。
-    // valueOf? が失敗する条件式では E_CallDirect / closeCallResult が従来どおり
-    // 内側のスロットを拒否する。外側の非値の呼び出し・間接呼び出しは変えない。
+fn inner_covariant_slot_is_closed_at_inference_positions() {
+    // E_CallDirectValues は元の値で Tel を具体化し、内側の篩にもスロットを残さない。
+    // valueOf? が失敗する引数（`if`）では E_CallDirect / closeCallResult が閉じる。
+    // 全体が正の位置（リストの要素、結果型の関数の結果）だけでスロットを読む層は、
+    // Lean の極性付きの `outerValues?` と同じく層を除いて閉じ、受理する
+    // （設計書 02-05「Closing call result types」）。
     let mk = "function mk(n: Integer) -> List[Integer{v | v = n}]\n  return [n]\nend function\n";
     let need_l = "function needL(xs: List[Integer]) -> Unit\n  ()\nend function\n";
     let mk_fn = "function mk(n: Integer) -> function(x: Integer) -> Integer{v | v = n}\n  return lambda(x: Integer) -> Integer{v | v = n}\n    return n\n  end lambda\nend function\n";
     let need_f = "function needF(h: function(x: Integer) -> Integer) -> Unit\n  ()\nend function\n";
 
-    for (argument, direct) in [("5", true), ("if true then 5 else 5 end if", false)] {
+    for argument in ["5", "if true then 5 else 5 end if"] {
         for source in [
             format!(
                 "{mk}{need_l}function main() -> Unit\n  needL(xs: mk(n: {argument}))\nend function"
@@ -6474,26 +6476,37 @@ fn inner_covariant_slot_is_rejected_at_inference_positions() {
             ),
         ] {
             let (_, _, _, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
-            if direct {
-                assert!(
-                    diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
-                    "{source}: {diagnostics:#?}"
-                );
-            } else {
-                assert!(
-                    diagnostics
-                        .iter()
-                        .any(|diagnostic| diagnostic.code == Some(C::E0474)),
-                    "{source}: {diagnostics:#?}"
-                );
-            }
             assert!(
-                diagnostics
-                    .iter()
-                    .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+                diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
                 "{source}: {diagnostics:#?}"
             );
         }
+    }
+
+    // 対照: 関数の引数（負の位置）でスロットを読む層は、閉じると前提が消えるので、
+    // 値でない引数では `contravariant_slot` で断る。失敗の型（両方の位置）で引数を読む
+    // 署名は、宣言の検査が先に内部の誤りにするので（基準の版も同じ）、ソースからは作れない。
+    let mk_contra = "function mk(n: Integer) -> function(x: Integer{v | v = n}) -> Integer\n  return lambda(x: Integer{v | v = n}) -> Integer\n    return x\n  end lambda\nend function\n";
+    let need_c = "function needC(h: function(x: Integer{v | v = 5}) -> Integer) -> Unit\n  ()\nend function\n";
+    {
+        let source = format!(
+            "{mk_contra}{need_c}function main() -> Unit\n  needC(h: mk(n: if true then 5 else 5 end if))\nend function"
+        );
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.code == Some(C::E0474)
+                    && diagnostic.notes.iter().any(|note| note
+                        .contains("checked in the opposite direction or in both directions"))),
+            "{source}: {diagnostics:#?}"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+            "{source}: {diagnostics:#?}"
+        );
     }
 
     let accepted_annotation = format!(
@@ -8408,7 +8421,10 @@ fn accessor_result_has_field_relation() {
     // 宣言の篩を結果の事実として足さないことを、拒否の行でも確かめる。
     // `Span.high(s)` の結果型は `v = Span.high(s)` であり、`Span.low(s) <= v` は
     // 出ない（Lean の `accessorPred`）。
-    let rejected = "record Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\nfunction take(s: Span, high: Integer{v | Span.low(s) <= v}) -> Unit\n  ()\nend function\n@proofSteps(100000)\nfunction main() -> Unit\n  bind s <- Span(low: 0, high: 1)\n  take(s: s, high: Span.high(s))\n  ()\nend function";
+    // `s` を引数にして、構築の式の結果型（record 全体の篩）から事実を得ない形にする。
+    // 構築した値なら `Span.low(s) <= Span.high(s)` が構築の結果型から得られ、関係
+    // `v = Span.high(s)` と合わせて受理する（下の `accepted`）。
+    let rejected = "record Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\nfunction take(s: Span, high: Integer{v | Span.low(s) <= v}) -> Unit\n  ()\nend function\n@proofSteps(100000)\nfunction probe(s: Span) -> Unit\n  take(s: s, high: Span.high(s))\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -8420,6 +8436,12 @@ fn accessor_result_has_field_relation() {
         diagnostics
             .iter()
             .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+        "{diagnostics:#?}"
+    );
+    let accepted = "record Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\nfunction take(s: Span, high: Integer{v | Span.low(s) <= v}) -> Unit\n  ()\nend function\n@proofSteps(100000)\nfunction main() -> Unit\n  bind s <- Span(low: 0, high: 1)\n  take(s: s, high: Span.high(s))\n  ()\nend function";
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", accepted)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
         "{diagnostics:#?}"
     );
 }

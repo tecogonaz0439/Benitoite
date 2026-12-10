@@ -2685,15 +2685,31 @@ end function
                 &[(label, &reordered, Expect::Accept)],
             );
         }
-        // Lean: CheckArguments.head / signatureInstance / Expr.valueOf?。
-        // 一般の呼び出しは値でなく、その結果を参照する型引数を外のΓで形成できない。
+        // 束縛の右辺の呼び出しの値でない引数は、結果型がその引数を読むので、隠れた束縛へ
+        // 出してから呼ぶ（設計書 02-05「Hoisting non-value arguments」）。交換の表層は
+        // `bind $1 <- three()`、`bind g <- make(n: $1)` であり、上の local と同じ形になる。
         let nonvalue = format!(
             "{}\nfunction three() -> Integer return 3 end function",
             source.replace("make(n: 3)", "make(n: three())")
         );
         run_rows(
             "dependent function result/nonvalue",
-            &[(label, &nonvalue, Expect::Reject(C::E0407))],
+            &[(label, &nonvalue, Expect::Accept)],
+        );
+        // Lean: CheckArguments.head / signatureInstance / Expr.valueOf?。
+        // 出さない位置（呼び出しの関数の位置）の一般の呼び出しは値でなく、その結果を
+        // 参照する型引数を外のΓで形成できない。
+        let callee = format!(
+            "{}\nfunction three() -> Integer return 3 end function",
+            source.replace(
+                "bind g <- make(n: 3)\n bind c <- g(value: 2)",
+                "bind c <- make(n: three())(value: 2)"
+            )
+        );
+        assert_ne!(callee, nonvalue, "{label}: the callee form must differ");
+        run_rows(
+            "dependent function result/nonvalue callee",
+            &[(label, &callee, Expect::Reject(C::E0407))],
         );
     }
 }
@@ -3979,13 +3995,24 @@ end function"#,
                 Expect::Accept,
             ),
             (
-                // #guard rejected lengthMapJson（closeCallResult / outerType: 外側の
-                // List.length の引数は値でないので、それを参照する層は呼び出しの外で落ちる）。
-                // 値でない引数を参照する層を外へ持ち出さないため、長さの精密化後も断る。
-                "length of a non-value map cannot relate to xs",
+                // 束縛の右辺では、List.length の結果型が引数を読むので、値でない引数
+                // `List.map(…)` を隠れた束縛へ出す（設計書 02-05「Hoisting non-value
+                // arguments」）。出した局所は長さの関係を持ち、層が呼び出しの外へ残る。
+                "length of a hoisted map relates to xs",
                 r#"function probe(xs: List[Integer], f: function(value: Integer) -> Integer) -> Integer{v | v = List.length(xs)}
   bind n <- List.length(xs: List.map(xs: xs, f: f))
   return n
+end function"#,
+                Expect::Accept,
+            ),
+            (
+                // #guard rejected lengthMapJson（closeCallResult / outerType: 外側の
+                // List.length の引数は値でないので、それを参照する層は呼び出しの外で落ちる）。
+                // 出さない位置（結果型が引数を読まない呼び出しの引数）では、値でない引数を
+                // 参照する層を外へ持ち出さないため、長さの精密化後も断る。
+                "length of a non-value map cannot relate to xs",
+                r#"function probe(xs: List[Integer], f: function(value: Integer) -> Integer, k: function(n: Integer{v | v = List.length(xs)}) -> Integer) -> Integer
+  return k(n: List.length(xs: List.map(xs: xs, f: f)))
 end function"#,
                 Expect::Reject(C::E0474),
             ),

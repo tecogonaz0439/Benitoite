@@ -1981,14 +1981,26 @@ impl Surface<'_> {
             positions.push(*position);
         }
         let result = self.p.types.expr_types.get(call.id).required("call type")?;
-        self.refinement_call(
-            call.id,
-            usize::try_from(plan.arity).required("exchange prepare_refinement_call")?,
-            arguments,
-            positions,
-            result,
-        )
-        .required("invalid refinement call")?;
+        // パイプの左辺を挿入した呼出しは、左辺の項で内側の層も閉じる（Lean の
+        // `inferPipeFuel` の `closeCallResult`、設計書 02-05「Closing call result types」）。
+        let registered = if plan.inserted_first {
+            self.refinement_call_inserted(
+                call.id,
+                usize::try_from(plan.arity).required("exchange prepare_refinement_call")?,
+                arguments,
+                positions,
+                result,
+            )
+        } else {
+            self.refinement_call(
+                call.id,
+                usize::try_from(plan.arity).required("exchange prepare_refinement_call")?,
+                arguments,
+                positions,
+                result,
+            )
+        };
+        registered.required("invalid refinement call")?;
 
         Ok(())
     }
@@ -4598,7 +4610,7 @@ impl Surface<'_> {
                 .get(v.id)
                 .required("pipe type")?
                 .clone();
-            self.refinement_call(v.id, f.params.len(), vec![inserted], vec![0], &result)
+            self.refinement_call_inserted(v.id, f.params.len(), vec![inserted], vec![0], &result)
                 .required("invalid pipe refinement call")?;
         }
         let rhs = if matches!(v.rhs.as_ref(), a::Expr::Name(_)) {

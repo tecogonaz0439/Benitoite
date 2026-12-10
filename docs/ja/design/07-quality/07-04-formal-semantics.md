@@ -1,6 +1,6 @@
 # 形式意味論と検証
 
-> この文書は、[英語版](../../../design/07-quality/07-04-formal-semantics.md)（`docs/design/07-quality/07-04-formal-semantics.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-04-formal-semantics.md`（blob `c77a4178d4974eaeaa6c46e3a1c53d7e62ec8cc9`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/07-quality/07-04-formal-semantics.md)（`docs/design/07-quality/07-04-formal-semantics.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-04-formal-semantics.md`（blob `7601ef4ec125f998f75ee7a38da3fe3f918d9cee`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -824,6 +824,7 @@ checkInteger の成功は公開の minimum・maximum・value をこの順で呼�
 
 - 標準ライブラリ（standard library）の関数と実装の宣言のシグネチャ。標準ライブラリ（standard library）の本体は検査しない。
 - 処理系（language implementation）の書き出し（JSON）から表層の構文への変換が、処理系（language implementation）の型検査（type checking）の出力を写していること。変換は `partial def` で書いた交換用の表現の関数であり、証明の対象にしない。
+- 処理系（language implementation）が値でない引数のために入れる隠れた束縛（02-05「値でない引数を文の位置へ出す」）が、ソースの意味を保つこと。書き出しはこれらを普通の `bind` の文として書き、Lean は書き出した表層を検査し脱糖する。ソースの文と書き出した文が、出した引数をそれぞれ一度、同じ順に評価することは処理系の変換の性質であり、Lean では証明しない。
 - 処理系（language implementation）の型検査（type checking）の出力の型と効果。原子の有限の一覧は入力の JSON の全体から集め、一覧にない原子を持つ入力は準備の段で断る（`Exchange.CheckInput.prepare`）ので、原子の所属は信頼しない。
 
 組み込みの関数（built-in function）の表（名前、型パラメータ（type parameter）と制約、引数と戻り値の型、エフェクト（effect））は、処理系（language implementation）の表を書き出して Lean で具体的な組み込みの関数（built-in function）の欄にする。等値と鍵の制約と演算子の型の集まりは、01-06 の規則を写した判定の関数で定め（`Release/BuiltinTable.lean`）、型検査（type checking）の判定の結果は信頼しない。内部の `%Format.<基本型名>` は `Exchange/Builtins.lean` の `validateFormat` で、`Surface.FormatSpec.headName` と `converterType` に照合する。値の書式化（formatting）を行う未知の頭、契約名や引数・戻り値の型の不一致、型・効果パラメータ、効果、非純粋（impure）な種類、操作や型クラスの制約（type class constraint）を拒否する。この照合は交換境界の検査であり、δや信頼条件 `Builtins.CoreAssumptions` に数の書式化（formatting）・表示の幅（display width）の算法の仮定を加えない。

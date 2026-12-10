@@ -145,6 +145,32 @@ impl Surface<'_> {
         positions: Vec<u32>,
         base: &Ty,
     ) -> Result<(), MappingError> {
+        self.refinement_call_inner(call, arity, arguments, positions, base, false)
+    }
+
+    /// パイプの左辺を挿入した呼出し。Lean の `inferPipeFuel` の `closeCallResult` は
+    /// 左辺の項で内側の層も閉じる（設計書 02-05「Closing call result types」）ため、
+    /// 基の内側がスロットを参照していても、値の項を持つ引数の層は置換して残す。
+    pub(crate) fn refinement_call_inserted(
+        &mut self,
+        call: NodeId,
+        arity: usize,
+        arguments: Vec<ClosingArgument>,
+        positions: Vec<u32>,
+        base: &Ty,
+    ) -> Result<(), MappingError> {
+        self.refinement_call_inner(call, arity, arguments, positions, base, true)
+    }
+
+    fn refinement_call_inner(
+        &mut self,
+        call: NodeId,
+        arity: usize,
+        arguments: Vec<ClosingArgument>,
+        positions: Vec<u32>,
+        base: &Ty,
+        close_inner: bool,
+    ) -> Result<(), MappingError> {
         if positions.len() != arguments.len() {
             return Err(error("refinement call positions length mismatch"));
         }
@@ -156,7 +182,8 @@ impl Surface<'_> {
                 return Err(error("invalid refinement call positions"));
             }
         }
-        let eligible = arguments.len() == arity && value_slots_free(base.base(), call);
+        let eligible =
+            arguments.len() == arity && (close_inner || value_slots_free(base.base(), call));
         self.refinement_mapping.calls.insert(
             call,
             ClosingCall {

@@ -13,7 +13,7 @@ use crate::types::variance::Polarity;
 use crate::types::{TyCon, builtin::BuiltinTypeId as B};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 
-mod text {
+pub(in crate::typeck) mod text {
     pub const HIDDEN_LAYER_CONFLICT: &str =
         "the types have different refinements that are omitted from this type display";
 }
@@ -172,8 +172,12 @@ struct Class {
     destination_checks: Vec<Atom>,
     // 不変の位置では演算子から推論した層だけを採らない（設計書 02-05「Destination-driven type arguments and element types」）。
     invariant: bool,
-    // 生成する型の負・不変の位置で、新しく選ぶ型引数の頂上だけを基にする。
+    // 生成する型の負・不変の位置で、新しく選ぶ型引数の層を基にする。
     default_base: bool,
+    // 頂上ではなく内側の位置では、隠れた束縛（`$n`）を読む層だけを基にして、
+    // 利用者が書いた篩の層は残す。選んだ層を見てから決めるので、既定化の印だけでは
+    // 決めず、`decide_components` が選んだ層を読むときに外す。
+    default_base_hidden: bool,
     decided_operator: bool,
     scopes: Vec<usize>,
     cyclic: bool,
@@ -1637,8 +1641,14 @@ impl LayerState {
         self.shapes = shapes;
     }
 
-    /// 引数の元の型や固定した層は変更せず、選べる型引数の頂上の類だけを印す。
-    /// 既に構築した不変な型の内側には降りない（設計書 02-05「Determining refinement layers」）。
+    /// 引数の元の型や固定した層は変更せず、選べる型引数の類を印す。
+    /// 不変の位置の型引数を実引数の型から決めるときは、頂上の層を外して基の型で
+    /// 決める。内側の層は、隠れた束縛（`$n`）を読む層だけを外す。隠れた束縛は
+    /// 値でない引数を出す段が作った局所であり、その層を型引数に残すと、後で別の値を
+    /// 書き込む義務が、利用者が書いたわけではない層の有無で断られるためである。
+    /// 利用者が書いた篩の層（定数や名前の局所を読む層、注釈の層）は残すことで、
+    /// 取り出した値の篩を型の主張に使える
+    /// （設計書 02-05「Determining refinement layers」）。
     #[inline(never)]
     fn mark_default_arguments(&mut self, ctx: &Body<'_, '_>) {
         let defaults = non_positive_result_arguments(ctx, &self.rules, &self.immediate_pipes);
@@ -1688,15 +1698,45 @@ impl LayerState {
         }
         self.pairs = pairs;
         for variable in defaults {
-            if let Some(id) = self.cells.get(&(Owner::Variable(variable), 0)) {
-                let root = self.root(*id);
-                if !annotated.contains(&root)
-                    && let Some(class) = self.classes.get_mut(root)
-                {
-                    class.default_base = true;
+            // 頂上のセルだけを今までどおり基にする。内側のセルは選んだ層が隠れた
+            // 束縛を読むときだけ基にする印を付ける。固定した層は
+            // `decide_components` が先に守る。
+            let cells: Vec<(usize, usize)> = self
+                .cells
+                .range((Owner::Variable(variable), 0)..=(Owner::Variable(variable), usize::MAX))
+                .map(|((_, position), id)| (*position, self.root(*id)))
+                .collect();
+            for (position, root) in cells {
+                if position == 0 {
+                    if !annotated.contains(&root)
+                        && let Some(class) = self.classes.get_mut(root)
+                    {
+                        class.default_base = true;
+                    }
+                } else if let Some(class) = self.classes.get_mut(root) {
+                    class.default_base_hidden = true;
                 }
             }
         }
+    }
+
+    /// 選んだ層が、値でない引数を出す段が作った隠れた束縛（`$n`）を読むか。
+    /// 名前の無い局所として表示から消える層であり、型引数に残すと後の義務が
+    /// 利用者の書いた篩ではない層で断られる。定数や名前の局所を読む層は対象でない
+    /// （設計書 02-05「Determining refinement layers」）。
+    fn layer_reads_hidden_binding(ctx: &Body<'_, '_>, layer: &Layers) -> bool {
+        let Some(layer) = layer else {
+            return false;
+        };
+        let mut locals = Vec::new();
+        crate::typeck::context::pred_free_locals(&layer.pred, &mut locals);
+        locals.iter().any(|binding| {
+            ctx.decls
+                .resolved
+                .bindings
+                .get(*binding)
+                .is_some_and(|info| info.name.starts_with(crate::pipeline::hoist::HIDDEN_PREFIX))
+        })
     }
 
     /// 原子が行き先の規則で層を選ぶ類のセルか。固定の層を持つセルと、
@@ -2082,6 +2122,8 @@ impl LayerState {
                 if !class.fixed.is_empty() {
                     continue;
                 }
+                // 内側の位置では、選んだ層が隠れた束縛を読むときだけ基にする。
+                let hidden_only = class.default_base_hidden;
                 // 型引数の選択だけを基にする。元の Flow とその義務は後段へ残す。
                 if class.default_base {
                     if let Some(class) = self.classes.get_mut(id) {
@@ -2102,6 +2144,12 @@ impl LayerState {
                     {
                         continue;
                     }
+                    let selected =
+                        if hidden_only && Self::layer_reads_hidden_binding(ctx, &selected) {
+                            None
+                        } else {
+                            selected
+                        };
                     if let Some(class) = self.classes.get_mut(id) {
                         class.decided = selected;
                     }
@@ -2146,6 +2194,10 @@ impl LayerState {
                 if !has_rule && sources.iter().all(|s| s.checked) {
                     selected = self.join_sources(solver, ctx, id, &sources);
                     selected_operator = self.sources_are_operator(&sources, &selected);
+                }
+                if hidden_only && Self::layer_reads_hidden_binding(ctx, &selected) {
+                    selected = None;
+                    selected_operator = false;
                 }
                 if let Some(class) = self.classes.get_mut(id) {
                     class.decided = selected;

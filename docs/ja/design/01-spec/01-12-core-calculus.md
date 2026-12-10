@@ -1,6 +1,6 @@
 # コア計算と脱糖
 
-> この文書は、[英語版](../../../design/01-spec/01-12-core-calculus.md)（`docs/design/01-spec/01-12-core-calculus.md`）の日本語の訳である。訳の元: 英語版 `docs/design/01-spec/01-12-core-calculus.md`（blob `bc79c654382291f0e5558b7d63825de67f632adc`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/01-spec/01-12-core-calculus.md)（`docs/design/01-spec/01-12-core-calculus.md`）の日本語の訳である。訳の元: 英語版 `docs/design/01-spec/01-12-core-calculus.md`（blob `0c2c574cb3ec717600f81db53a8dbf8dc8a2a78e`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -547,6 +547,7 @@ Lean の通常の直接呼び出しは、関数・組み込み・操作・メソ
 - 展開を含むリストは、要素の型、`concat_T` に当たる呼ぶ値、展開の前の要素の並び、展開の式、展開の後の要素の並びを持つ。文字列補間（string interpolation）は、部分の並び、式の並び、変換の呼ぶ値の並びを持つ。部分は、断片（文字列の定数）、`String` の式、`String` 以外の型 T の式（T を持つ）の三種であり、式の並びは式の部分に、変換の呼ぶ値の並びは `String` 以外の型の式の部分に、それぞれ書いた順に対応する。呼ぶ値は、型検査（type checking）が決めた関数の名前（型引数とエフェクト引数を持つ）を表層の式として持つ。
 - レコード（record）は、構成子（constructor）が一つの代数的データ型（algebraic data type）の構成子（constructor）の宣言で表す。フィールドの名前は、名前解決で宣言の中の位置（0 から数える）に置き換えてある。構築は、構成子（constructor）、型引数、書いた順のフィールドの位置の並び、書いた順の式の並びを持つ。更新は、構成子（constructor）、e の型の型引数、フィールドの総数、書き換えるフィールドの位置の並び、元の式 e、書いた順の式の並びを持つ。パターンは、構成子（constructor）、フィールドの総数、書いた順の位置の並び、子のパターンの並びを持つ。レコード（record）のパターンが束縛する変数は、宣言の順に並べたコアのパターン（書いていない位置を `_` にしたもの）の照合の順に番号を付ける（書いた順ではない）。
 - プログラムは、フィールドを取り出す関数の表 `accessors`（関数の名前から、構成子と宣言の中のフィールドの位置の組を引く表）を持つ。脱糖（desugaring）は、この表の項目ごとに、取り出す関数の定義を作って Σ に加える。関数の名前を引く `lookupFun` は、普通の関数の定義の表 `defs` を先に引き、そこになければ `accessors` と構成子（constructor）の表から取り出す関数を作る。表層の型付け（surface typing）が引く関数の宣言と、脱糖した Σ は、同じ `lookupFun` を使う。
+- 結果型が値でない引数を読む呼び出しのその引数は、処理系（language implementation）が文の位置の隠れた束縛へ既に出している（02-05「値でない引数を文の位置へ出す」）。書き出した表層は、これらの束縛を、呼び出しを含んでいた文の前に、ソースの順に普通の `bind` の文として書く。`bind n <- f(x: g(y))` は、`bind _ <- g(y)` の後に `bind n <- f(x: local 0)` が続く形で現れ、後の番号は一つずれる。表層の構文はこれらのための別の形を持たず、表層の型付けは普通の `B_Bind` と `E_CallDirectValues` の規則で扱う。
 - トップレベルの定数（constant）の参照は、宣言の型と、定数式（constant expression）の本体を、参照の位置に埋め込んだ形で表す。本体の中の定数（constant）の参照も同じく埋め込むので、入力は有限の木である（定数どうしの参照が循環しないことは入力の前提である）。定数（constant）の参照は型引数を持たず、本体は局所の束縛を参照しない。
 
 【決定】メソッドと利用者の操作の表層の構文は、呼出し又は値化の位置で選んだ範囲列を持つ。節は範囲の束縛数も持つ。Lean の構成子（constructor）の末尾は次のとおりである。省略時は範囲列が空、束縛数が0となる。
@@ -3796,7 +3797,7 @@ refinedのselfとTel.paramの下ではupValueTermsを使う。恒等・合成・
 
 `ValueSlot.retainableAt`は元の層の構文だけを読む。整数のeq/le/ltには整数のvar/add/neg/scaleと適合する七測度の直接のvar位置を許す。scalarの比較の両位置、Stringの文字域、Float二幅の分類はFieldAtomの直接の項位置だけを許し、dataのconstructorIsは所有元の全構成子（constructor）の宣言順の列に含まれるものだけを許す。and/or/notは全ての子の条件を満たす必要がある。field・member・decimalRepresentedなど、対応する観測関係から移せない位置に元のスロットを読む層は、置換前に全体を除く。関係を持たないsortや値の式でない引数も、そのスロットを読まない層だけを残す。層を除くこと自体でプログラムを断らない。
 
-`retainableLayer`は全スロットについて元の層を独立に調べるので判定の列挙順に依らない（retainableLayer_perm）。証明書（certificate）は元の番号の昇順に移送する。他のスロットを移しても保持条件を失わず（retainableAt_replace）、持ち上げた像は他のスロットを読まない（lifted_image_free）ため、二つの移送は交換できる（replacePred_commute）。実際の結果はreplaceLayerの同時置換で計算し、slots_uniqueとreplaceLayer_slots_permは生成するスロットの番号の一意性と並べ替えに対する同時置換の不変性を示す。証明書（certificate）の順次置換と構造が一致することもconvertで再検査する。valueSlotsFreeは頂上より内側の型・効果・依存列の束縛を保護し、古いスロットが内側へ残るときは従来のouterTypeを使う。valueSlotsFree_roundtripは、その条件の下で外へ出して戻した型が元と同じであることを示す。
+`retainableLayer`は全スロットについて元の層を独立に調べるので判定の列挙順に依らない（retainableLayer_perm）。証明書（certificate）は元の番号の昇順に移送する。他のスロットを移しても保持条件を失わず（retainableAt_replace）、持ち上げた像は他のスロットを読まない（lifted_image_free）ため、二つの移送は交換できる（replacePred_commute）。実際の結果はreplaceLayerの同時置換で計算し、slots_uniqueとreplaceLayer_slots_permは生成するスロットの番号の一意性と並べ替えに対する同時置換の不変性を示す。証明書（certificate）の順次置換と構造が一致することもconvertで再検査する。valueSlotsFreeは頂上より内側の型・効果・依存列の束縛を保護する。古いスロットが内側へ残るときは、`closeOuter` が全ての位置をその極性で閉じる。正の位置（関数の引数や反変の型引数で二度反転して正になる位置を含む）では、頂上の層と同じ保持の条件で層を置き換えるか除き、スロットの番号と値の項は囲む依存列の深さだけ持ち上げる（`Slot.lift`）。負または両方の向きの位置（関数の引数、反変・不変の型引数、`Map` の鍵、潜在する失敗の型）でスロットを読む層があれば、`closeOuter` は `none` を返す。証明書は、正の枠では元の型から閉じた型へ、負の枠では閉じた型から元の型へ向くので、`TelCertificate.param` と `TypeArgsCertificate.contravariant` をそのまま使う。`outerValues?` は両端を `convert` で留め、検査器が証明書の全体を再検査するので、この組み立ては信頼しない。`closeOuter` が `none` を返すときは従来の `outerType` を使う。ブロックの出口と呼び出しの従来の候補は、値の項を持たないスロットで同じ閉じ方を使う（`outerTypeAt`）。valueSlotsFree_roundtripは、その条件の下で外へ出して戻した型が元と同じであることを示す。
 
 `valueSlotTransfer`は元の層pと関係fieldRelation s cs none (var i) uの各連言が実際の前提列にあること、構文上の保持条件、置換後の目標の構造を検査する有限の葉である。恒等の移送は元のpだけを要求する。retainableAt_soundは全置換・全解釈で移送前後の意味の一致を証明し、transferLeaf_completeは全てのtrue入力に対して外部の証明書（certificate）や探索なしにraw検査できる葉を生成する。元の型と案内を独立検査する宣言的な規則は変更しない。
 

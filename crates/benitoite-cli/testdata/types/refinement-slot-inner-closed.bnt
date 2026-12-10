@@ -3,5 +3,6 @@ function wrap(n: Integer) -> List[Integer{v | v = n}]
 end function
 function main() -> Unit
   bind xs <- 5 |> wrap()
+  bind ys: List[Integer{v | v = 5}] <- xs
   ()
 end function

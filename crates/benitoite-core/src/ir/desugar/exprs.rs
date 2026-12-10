@@ -1618,7 +1618,9 @@ impl State<'_> {
                     segment.span,
                 )?;
                 bind(self, c, &mut pending)?
-            } else if *ty == basic(BuiltinTypeId::STRING) {
+            } else if basic_id(ty).is_ok_and(|b| b == BuiltinTypeId::STRING) {
+                // 篩の付いた String も変換しない。交換の書き出しと Lean の `InterpPart.toSurface` は
+                // 基の型だけで変換器を選ぶ（設計書 01-12「String interpolation」）。
                 v
             } else {
                 let id = table::interpolation_builtin(basic_id(ty)?).ok_or_else(|| {

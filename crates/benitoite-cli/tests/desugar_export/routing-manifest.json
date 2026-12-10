@@ -24398,6 +24398,19 @@
   },
   {
     "group": "golden",
+    "name": "testdata/types/refinement-e0474-block-exit-negative.bnt",
+    "version": 22,
+    "excluded": [
+      "Some(E0474)",
+      "Some(E0474)",
+      "Some(E0474)",
+      "Some(E0474)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
     "name": "testdata/types/refinement-e0474-const.bnt",
     "version": 22,
     "excluded": [
@@ -24483,16 +24496,6 @@
     "version": 22,
     "excluded": [
       "Some(E0474)",
-      "Some(E0474)"
-    ],
-    "scopes": {},
-    "coverage": null
-  },
-  {
-    "group": "golden",
-    "name": "testdata/types/refinement-e0474-slot-inner.bnt",
-    "version": 22,
-    "excluded": [
       "Some(E0474)"
     ],
     "scopes": {},
@@ -25653,6 +25656,19 @@
     "excluded": [],
     "scopes": {
       "inScope": 7
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-slot-inner-closed.bnt",
+    "version": 22,
+    "excluded": [],
+    "scopes": {
+      "inScope": 2
     },
     "coverage": {
       "matches": 0,

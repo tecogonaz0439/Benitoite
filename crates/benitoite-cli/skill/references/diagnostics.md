@@ -1892,8 +1892,7 @@ A type parameter has no fixed refinement sort, so it cannot be the type of a val
 
 - Kind: check (error)
 - Message: the refinement condition is not satisfied
-- `contravariant_slot`: the refinement of a parameter of the result's function type depends on a call argument, so it cannot be moved outside the call
-- `inner_slot`: the result's refinement depends on a call argument inside a type constructor; at this position only the inferred type is available, so write the type where the value is bound or expected
+- `contravariant_slot`: the result's refinement at a position checked in the opposite direction or in both directions depends on a call argument, so it cannot be moved outside the call
 - `required`: the destination requires `{predicate}`
 - `required_type`: the destination type is `{ty}`
 - `required_hidden`: the destination's refinement condition refers to a call argument or an unnamed value, so it is not shown

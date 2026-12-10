@@ -815,10 +815,11 @@ fn bare_callee_binding(ctx: &Body<'_, '_>, callee: &Expr) -> Option<BindingId> {
 /// 後続の引数の義務に使わない。
 ///
 /// 種類は関数（外部の関数と制約の辞書を受け取る関数を含む）・組込み・操作・型クラスの
-/// メソッドに限る。中間表現の `ir/desugar/exprs.rs` の `Callee::keeps_values` は、これに
-/// 加えて欄の関数（`BindingKind::Field`）と生成判定関数（`BindingKind::Tester`）の
-/// 呼び出しでも値の引数を束縛しない。型検査はその二つを全てスロットで検査するので、
-/// 型検査が狭い側の差であり、受理と実行の意味は変わらない。
+/// メソッド・欄の取り出しの関数（`BindingKind::Field`）に限る。取り出しの関数は Lean では
+/// 宣言の関数（`accessorDecl`）なので、値の引数を保つ直接の呼び出しになる（設計書 01-12
+/// 「Calls」）。中間表現の `ir/desugar/exprs.rs` の `Callee::keeps_values` は、これに加えて
+/// 生成判定関数（`BindingKind::Tester`）の呼び出しでも値の引数を束縛しない。型検査は
+/// それを全てスロットで検査するので、型検査が狭い側の差であり、受理と実行の意味は変わらない。
 fn is_direct_value_callee(ctx: &Body<'_, '_>, binding: Option<BindingId>) -> bool {
     binding
         .and_then(|id| ctx.decls.resolved.bindings.get(id))
@@ -829,6 +830,7 @@ fn is_direct_value_callee(ctx: &Body<'_, '_>, binding: Option<BindingId>) -> boo
                     | BindingKind::BuiltinFn(_)
                     | BindingKind::Op { .. }
                     | BindingKind::Method { .. }
+                    | BindingKind::Field { .. }
             )
         })
 }

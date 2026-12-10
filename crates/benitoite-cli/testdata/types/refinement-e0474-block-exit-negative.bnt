@@ -1,0 +1,48 @@
+function contra(n: Integer) -> function(x: Integer{v | v = n}) -> Integer
+  return lambda(x: Integer{v | v = n}) -> Integer
+    return x
+  end lambda
+end function
+function size(xs: List[Integer]) -> Integer
+  return List.length(xs: xs)
+end function
+function unusedAnf() -> Unit
+  bind f <- block
+    bind m <- size(xs: [3])
+    contra(n: m)
+  end block
+  ()
+end function
+function unusedHoisted(seed: Integer) -> Unit
+  bind g <- block
+    bind f <- contra(n: seed + 1)
+    f
+  end block
+  ()
+end function
+function unusedLambda(seed: Integer) -> Unit
+  bind l <- lambda() -> Integer
+    bind g <- block
+      bind j <- seed + 1
+      contra(n: j)
+    end block
+    return 0
+  end lambda
+  bind z <- l()
+  ()
+end function
+function unusedNested(seed: Integer) -> Unit
+  bind g <- block
+    bind j <- seed + 1
+    block
+      contra(n: j)
+    end block
+  end block
+  ()
+end function
+function main() -> Unit
+  unusedAnf()
+  unusedHoisted(seed: 2)
+  unusedLambda(seed: 2)
+  unusedNested(seed: 2)
+end function

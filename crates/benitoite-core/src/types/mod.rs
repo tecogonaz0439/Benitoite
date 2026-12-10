@@ -2246,7 +2246,13 @@ fn show_arithmetic_operand(
 
 /// 局所の束縛の名前。名前解決の表に無ければ `None`。
 fn local_display_name<'a>(id: BindingId, names: &'a TyNames<'_>) -> Option<&'a str> {
-    names.bindings.get(id).map(|binding| binding.name.as_str())
+    // 値でない引数を出した隠れた束縛は、利用者が書いた名前を持たないので、呼び出しの
+    // 引数と同じく名前の無い値として扱う（設計書 02-05「Hoisting non-value arguments」）。
+    names
+        .bindings
+        .get(id)
+        .map(|binding| binding.name.as_str())
+        .filter(|name| !name.starts_with(crate::pipeline::hoist::HIDDEN_PREFIX))
 }
 
 /// 欄の観測の表示名（型の名前と欄の名前）。宣言の欄に引けなければ `None`。

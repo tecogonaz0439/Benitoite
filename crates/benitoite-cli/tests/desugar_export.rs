@@ -2912,9 +2912,11 @@ fn export_refined_call_results_follow_lean_closing() {
             "localJson",
             "function probe(x: Integer) -> Integer{r | r = x}\n bind y <- same(n: x)\n return y\nend function\n",
         ),
-        // closeCallResult / nonvalueJson: 非値を読む一層を除去する。
+        // 値でない引数を隠れた束縛へ出す（設計書 02-05「Hoisting non-value arguments」）。
+        // 出した局所は値なので localJson と同じ一層が残る（nonvalueHoistedJson）。
+        // 出さない位置の closeCallResult（非値を読む一層の除去）は、下の opaque と mixed が通す。
         (
-            "nonvalueJson",
+            "nonvalueHoistedJson",
             "function probe(x: Integer) -> Integer\n bind y <- same(n: block\n x\n end block)\n return y\nend function\n",
         ),
         // outerType / escapingJson: 内側0、束縛の文脈を出る時1層を除去する。
@@ -2928,9 +2930,15 @@ fn export_refined_call_results_follow_lean_closing() {
         );
         let actual = refined_user_definitions(&source);
         assert_user_surfaces(&actual, &lean_user_refined_json(name));
-        let ty = &actual[0]["scope"]["inScope"]["surface"]["body"]["bind"]["ty"];
+        let body = &actual[0]["scope"]["inScope"]["surface"]["body"];
+        let ty = if name == "nonvalueHoistedJson" {
+            assert_eq!(body["bind"]["ty"], json!({"base":{"name":"Integer"}}));
+            &body["bind"]["rest"]["bind"]["ty"]
+        } else {
+            &body["bind"]["ty"]
+        };
         let retained = usize::from(ty.get("refined").is_some());
-        let dropped = if name == "localJson" { 0 } else { 1 };
+        let dropped = usize::from(name == "escapingJson");
         assert_eq!(1 - retained, dropped, "{name}: dropped layers");
         if name == "escapingJson" {
             let inner = &actual[0]["scope"]["inScope"]["surface"]["body"]["bind"]["expr"]["block"]
@@ -2956,21 +2964,30 @@ fn export_refined_call_results_follow_lean_closing() {
     // 値の引数は localJson と同じ一層（元の局所 x、結果の層の中で var 1）、値でない引数は
     // nonvalueJson と同じく層を除いた Integer である。外側の型を内側の呼び出しより先に
     // 書き出すと、閉じ方が未登録の ArgSlot を引いて止まる。
+    // 外側の式は、結果型が引数を読まない `keep` の引数に置く。`return` の直下の呼び出しの
+    // 結果型が引数を読むと、値でない引数を隠れた束縛へ出すので（設計書 02-05「Hoisting
+    // non-value arguments」）、内側の呼び出しが外側の式の型の中に残らない。
     let nested = refined_user_definitions(
         "record Box[T]\n  value: T\nend record\n\
-         function listed(x: Integer) -> Integer\n return List.length(xs: [same(n: x)])\nend function\n\
+         function listed(x: Integer) -> Integer\n return keep(v: List.length(xs: [same(n: x)]))\nend function\n\
          function boxed(x: Integer) -> Box[Integer]\n return Box(value: same(n: x))\nend function\n\
-         function paired(x: Integer) -> Integer\n return Pair.second(Pair(same(n: x), 1))\nend function\n\
-         function opaque(x: Integer) -> Integer\n return List.length(xs: [same(n: block\n x\n end block)])\nend function\n\
-         function same(n: Integer) -> Integer{r | r = n}\n return n\nend function\n",
+         function paired(x: Integer) -> Integer\n return keep(v: Pair.second(Pair(same(n: x), 1)))\nend function\n\
+         function opaque(x: Integer) -> Integer\n return keep(v: List.length(xs: [same(n: block\n x\n end block)]))\nend function\n\
+         function same(n: Integer) -> Integer{r | r = n}\n return n\nend function\n\
+         function keep(v: Integer) -> Integer\n return v\nend function\n",
     );
     let inner = |name: &str| -> Value {
         let prefix = format!("{name} (");
-        nested
+        let returned = nested
             .iter()
             .find(|d| d["name"].as_str().unwrap().starts_with(&prefix))
             .unwrap()["scope"]["inScope"]["surface"]["body"]["last"]["expr"]["returnE"]["inner"]
-            .clone()
+            .clone();
+        if name == "boxed" {
+            returned
+        } else {
+            returned["call"]["args"][0].clone()
+        }
     };
     let kept = json!({"refined":{"base":{"base":{"name":"Integer"}},"predicate":{"eq":{"left":{"var":{"index":0}},"right":{"var":{"index":1}}}}}});
     let integer = json!({"base":{"name":"Integer"}});
@@ -3027,6 +3044,39 @@ fn project_tail_returns(value: &mut Value) {
         Value::Array(values) => values.iter_mut().for_each(project_tail_returns),
         Value::Object(fields) => fields.values_mut().for_each(project_tail_returns),
         Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => {}
+    }
+}
+
+// 関門: 値でない引数を隠れた束縛へ出す形（設計書 02-05「Hoisting non-value arguments」）を、
+// UserRefinedEntryExamples の三つの独立入力と照合する。Lean はこの表層を既存の規則
+// （B_Bind・E_CallDirectValues）で受理する（#guard accepted）。結果型は篩を持たせず、
+// 論理の照会（証明書の要る問い）を作らない形にした。出した局所を読む層が束縛の型に
+// 残ることは、Lean の #guard が型の字面で確かめる。
+// - hoistedBindJson: 束縛の右辺の入れ子の呼出し。内側の呼出しを出す（P2-b の形）。
+// - hoistedContraJson: 結果の関数型の引数（負の位置）が引数を読む呼出し。値でない引数を出す（P3）。
+//   P3 の `seed + 1` の形は、出さずに手で書いた `bind y <- seed + 1` と同じく、加算の関係の照会に
+//   Lean の証明書が要るので、ここでは呼出しの引数にした。
+// - hoistedReturnOpJson: return の右辺の演算。被演算子の呼出しと、その引数の呼出しを順に出す（r10）。
+const HOISTED_EXAMPLES: [(&str, &str); 3] = [
+    (
+        "hoistedBindJson",
+        "function probe(seed: Integer) -> Integer\n bind m <- same(n: same(n: seed))\n return m\nend function\nfunction same(n: Integer) -> Integer{r | r = n}\n return n\nend function\n",
+    ),
+    (
+        "hoistedContraJson",
+        "function probe(seed: Integer) -> Integer\n bind f <- contra(n: same(n: seed))\n return 0\nend function\nfunction contra(n: Integer) -> function(x: Integer{v | v = n}) -> Integer\n return lambda(x: Integer{v | v = n}) -> Integer\n return x\n end lambda\nend function\nfunction same(n: Integer) -> Integer{r | r = n}\n return n\nend function\n",
+    ),
+    (
+        "hoistedReturnOpJson",
+        "function probe(seed: Integer) -> Integer\n return same(n: same(n: seed)) + 1\nend function\nfunction same(n: Integer) -> Integer{r | r = n}\n return n\nend function\n",
+    ),
+];
+
+#[test]
+fn export_hoisted_arguments_follow_lean_examples() {
+    for (name, source) in HOISTED_EXAMPLES {
+        let actual = refined_user_definitions(source);
+        assert_user_surfaces(&actual, &lean_user_refined_json(name));
     }
 }
 
@@ -3333,7 +3383,7 @@ fn export_refined_positions_are_covered() {
     const LEAN: &str = "/input/definitions/0/scope/inScope/surface";
     let summary = lean_user_refined_json("summaryJson");
     let local = lean_user_refined_json("localJson");
-    let nonvalue = lean_user_refined_json("nonvalueJson");
+    let nonvalue = lean_user_refined_json("nonvalueHoistedJson");
     let clamp = lean_user_refined_json("clampRefinedJson");
     let map_json = lean_standard_refined_json("mapJson");
     let head_json = lean_standard_refined_json("headJson");
@@ -3443,11 +3493,18 @@ fn export_refined_positions_are_covered() {
     // 固定ソース上の四つの頭を、Lean の固定例にある依存列の引数名・結果の述語と照合する。
     const BOUND_CALLEE: &str = "/body/bind/expr/expr/call/callee";
     const RETURNED_CALLEE: &str = "/body/last/expr/expr/returnE/inner/expr/call/callee";
+    const HOISTED_CALLEE: &str = "/body/bind/rest/bind/expr/expr/call/callee";
     let same_header = &local["input"]["definitions"][1]["scope"]["inScope"]["surface"]["header"];
     let map_header = &map_json["stdlib"]["functions"][0]["header"];
     for (definition, pointer, call_source, header) in [
         ("localResult", BOUND_CALLEE, "same(n: x)", same_header),
-        ("nonvalueResult", BOUND_CALLEE, "same(n: block", same_header),
+        // 値でない引数を隠れた束縛へ出した後の呼び出し（nonvalueHoistedJson）。
+        (
+            "nonvalueResult",
+            HOISTED_CALLEE,
+            "same(n: block",
+            same_header,
+        ),
         (
             "first",
             RETURNED_CALLEE,
@@ -3529,9 +3586,9 @@ fn export_refined_positions_are_covered() {
         (
             "E",
             // decodeTy / Header / Expr.call（summaryJson の let）、E_CallDirectValues / B_Bind
-            // （localJson、置換して保持する一層）、closeCallResult / outerType（nonvalueJson、
-            // 値でない引数を読む一層を除いた Integer）の #guard。
-            "summaryJson; localJson; nonvalueJson",
+            // （localJson、置換して保持する一層）、値でない引数を隠れた束縛へ出した形
+            // （nonvalueHoistedJson、出した局所の Integer と、それを読む一層）の #guard。
+            "summaryJson; localJson; nonvalueHoistedJson",
             PositionExpect::Same(vec![
                 (
                     "probe let",
@@ -3544,9 +3601,14 @@ fn export_refined_positions_are_covered() {
                     at(&local, &format!("{LEAN}/body/bind/ty")),
                 ),
                 (
-                    "nonvalueResult let（値でない式で呼ぶ）",
+                    "nonvalueResult hidden let（値でない引数を出した局所）",
                     surface("nonvalueResult")["body"]["bind"]["ty"].clone(),
                     at(&nonvalue, &format!("{LEAN}/body/bind/ty")),
+                ),
+                (
+                    "nonvalueResult let（出した局所で呼ぶ）",
+                    surface("nonvalueResult")["body"]["bind"]["rest"]["bind"]["ty"].clone(),
+                    at(&nonvalue, &format!("{LEAN}/body/bind/rest/bind/ty")),
                 ),
             ]),
         ),
@@ -3618,7 +3680,8 @@ fn export_refined_positions_are_covered() {
         ),
         (
             "H",
-            // #guard rejected nonvalueBeyondJson: 除いた層の先の事実を結果に主張する。
+            // #guard rejected nonvalueBeyondJson: どの事実からも出ない主張を結果に書く。処理系は
+            // 値でない引数を隠れた束縛へ出す形で検査するが、出した局所の層 r = $1 からも出ない。
             "nonvalueBeyondJson",
             PositionExpect::Rejected {
                 from: "function nonvalueResult(x: Integer) -> Integer\n",

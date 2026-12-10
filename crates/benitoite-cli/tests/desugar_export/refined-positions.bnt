@@ -19,7 +19,8 @@ function localResult(x: Integer) -> Integer{r | r = x}
   return y
 end function
 
-// nonvalueJson: 同じ関数を値でない式で呼ぶ。
+// nonvalueHoistedJson: 同じ関数を値でない式で呼ぶ。束縛の右辺の呼び出しの結果型が引数を
+// 読むので、値でない引数を隠れた束縛へ出してから呼ぶ（設計書 02-05）。
 function nonvalueResult(x: Integer) -> Integer
   bind y <- same(n: block
     x

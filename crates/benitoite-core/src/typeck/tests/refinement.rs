@@ -7611,6 +7611,74 @@ end function"#,
             "",
             ArgumentShape::FailureRefined,
         ),
+        // Lean: CheckArguments.head / Ty.LeQ.forget / TypeArgsLe.invariant_cons。
+        // 定数を読む内側の層は、隠れた束縛を読まないので型引数に残り、取り出した値を
+        // その篩つきの型で返せる。
+        (
+            "invariant nested constant layer is kept",
+            r###"import Benitoite.Reference
+function below(n: Integer) -> List[Integer{v | v < n}]
+  return []
+end function
+function probe() -> List[Integer{v | v < 3}] uses State
+  bind r <- Reference.new(value: below(n: 3))
+  bind v <- Reference.get(reference: r)
+  return v
+end function
+function main() -> Unit
+  ()
+end function
+"###,
+            None,
+            "new",
+            ArgumentShape::Nested,
+        ),
+        // Lean: CheckArguments.head / Ty.LeQ.forget / TypeArgsLe.invariant_cons。
+        // 隠れた束縛を読む内側の層は型引数で外側へ残らないので、別の値を書ける。
+        // 書き出した型引数には依存列の項として残るが、交換では基の型になる。
+        (
+            "invariant nested hidden layer accepts replacement",
+            r###"import Benitoite.Reference
+function below(n: Integer) -> List[Integer{v | v < n}]
+  return []
+end function
+function probe() -> Integer uses State
+  bind xs <- below(n: 2 + 1)
+  bind r <- Reference.new(value: xs)
+  Reference.set(reference: r, value: [7, 8])
+  bind v <- Reference.get(reference: r)
+  return List.length(v)
+end function
+function main() -> Unit
+  ()
+end function
+"###,
+            None,
+            "new",
+            ArgumentShape::Nested,
+        ),
+        // Lean: CheckArguments.head / Ty.LeQ.forget / TypeArgsLe.invariant_cons。
+        // 名前の局所を読む内側の層は残るので、それを破る書き込みは断る。
+        (
+            "invariant nested named layer is kept",
+            r###"import Benitoite.Reference
+function below(n: Integer) -> List[Integer{v | v < n}]
+  return []
+end function
+function probe(k: Integer) -> Unit uses State
+  bind xs <- below(n: k)
+  bind r <- Reference.new(value: xs)
+  Reference.set(reference: r, value: [k + 10])
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"###,
+            Some(C::E0401),
+            "new",
+            ArgumentShape::Nested,
+        ),
     ];
     for (label, source, expected, callee, shape) in rows {
         let (load, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
