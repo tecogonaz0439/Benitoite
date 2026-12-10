@@ -1,0 +1,61 @@
+// 範囲変数を含む型で組込みの多相の関数を具体化する形を受理する。範囲で量化した実装のメソッドの本体では
+// 実装の範囲変数 `R` を、範囲を持たない実装のメソッドと関数では自身の範囲変数 `S` を、型引数に持つ。
+// リストの関数、リストの照合、`Map` の値、`lazy` と `Lazy.force`、`Reference`、範囲で狭めた効果を持つ
+// 関数の型を使い、量化した実装は閉じた範囲・Top・呼出し元の範囲変数の辞書から呼ぶ。
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+
+trait Count[T]
+  function count(value: T) -> Integer
+  function keep(value: T) -> Option[T]
+  function hold(value: T) -> T uses State
+end trait
+
+implement[range R: path] Count[Scope.PathIn[R]]
+  function count(value: Scope.PathIn[R]) -> Integer
+    bind a <- List.append(xs: [value], x: value)
+    bind b <- List.reverse(xs: a)
+    bind m <- Map.set(m: Map.empty(), k: "a", value: value)
+    bind l <- lazy b end lazy
+    bind readers: List[function(path: Scope.PathIn[R]) -> Result[String, IOError] uses File.Read[R]] <- []
+    return List.length(xs: Lazy.force(l)) + Map.size(m: m) + List.length(xs: readers)
+  end function
+  function keep(value: Scope.PathIn[R]) -> Option[Scope.PathIn[R]]
+    return match [value, value] with
+      case [first, ..rest] -> List.head(xs: rest)
+      case _ -> List.get(xs: [value], i: 0)
+    end match
+  end function
+  function hold(value: Scope.PathIn[R]) -> Scope.PathIn[R] uses State
+    bind r <- Reference.new(value: value)
+    Reference.set(reference: r, value: value)
+    return Reference.get(reference: r)
+  end function
+end implement
+
+trait Use[T]
+  function use[range S: path](value: T, p: Scope.PathIn[S]) -> Integer
+end trait
+
+implement Use[Integer]
+  function use[range S: path](value: Integer, p: Scope.PathIn[S]) -> Integer
+    return List.length(xs: List.append(xs: [p], x: p)) + value
+  end function
+end implement
+
+function countOpen[range S: path](p: Scope.PathIn[S]) -> Integer
+  return List.length(xs: [p]) + Count.count(value: p) + Use.use(value: 1, p: p)
+end function
+
+function useClosed(p: Scope.PathIn["/data/**"]) -> Integer uses State
+  bind kept <- Count.hold(value: p)
+  return Count.count(value: kept)
+end function
+
+function useTop(p: Scope.PathIn) -> Option[Scope.PathIn]
+  return Count.keep(value: p)
+end function
+
+function main() -> Unit
+  return ()
+end function

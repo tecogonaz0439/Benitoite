@@ -1,0 +1,77 @@
+// 範囲で量化した実装の辞書を、呼出しの辞書の引数として渡す形を受理する。型パラメータの制約を持つ関数・
+// 効果の操作・型クラスのメソッド自身の制約へ、閉じた範囲・Top・呼出し元の範囲変数の辞書を渡す。
+// 辞書の引数の辞書（`Show[List[T]]` の実装の引数）と、実装のメソッドの本体の範囲変数を添字に持つ辞書も渡す。
+import Benitoite.Unofficial.Scope
+
+trait Show[T]
+  function show(value: T) -> String
+end trait
+
+implement[range R: path] Show[Scope.PathIn[R]]
+  function show(value: Scope.PathIn[R]) -> String
+    return "path"
+  end function
+end implement
+
+implement[T: Show] Show[List[T]]
+  function show(value: List[T]) -> String
+    return "list"
+  end function
+end implement
+
+trait Pair[T]
+  function pair[U: Show](value: T, other: U) -> String
+end trait
+
+implement Pair[Integer]
+  function pair[U: Show](value: Integer, other: U) -> String
+    return Show.show(value: other)
+  end function
+end implement
+
+trait Other[T]
+  function other(value: T) -> String
+end trait
+
+implement[range R: path] Other[Scope.PathIn[R]]
+  function other(value: Scope.PathIn[R]) -> String
+    return viaGeneric(value: value)
+  end function
+end implement
+
+effect Source
+  function fetch[T: Show](value: T) -> String
+end effect
+
+function viaGeneric[T: Show](value: T) -> String
+  return Show.show(value: value)
+end function
+
+function useClosed(p: Scope.PathIn["/data/**"]) -> String
+  bind a <- viaGeneric(value: p)
+  bind b <- viaGeneric(value: [p])
+  bind c <- Pair.pair(value: 1, other: p)
+  bind d <- Other.other(value: p)
+  return "${a} ${b} ${c} ${d}"
+end function
+
+function useTop(p: Scope.PathIn) -> String
+  bind a <- viaGeneric(value: p)
+  bind c <- Pair.pair(value: 1, other: p)
+  return "${a} ${c}"
+end function
+
+function useOpen[range S: path](p: Scope.PathIn[S]) -> String
+  bind a <- viaGeneric(value: p)
+  bind b <- viaGeneric(value: [p])
+  bind c <- Pair.pair(value: 1, other: p)
+  return "${a} ${b} ${c}"
+end function
+
+function useOperation(p: Scope.PathIn["/data/**"]) -> String uses Source
+  return fetch(value: p)
+end function
+
+function main() -> Unit
+  return ()
+end function

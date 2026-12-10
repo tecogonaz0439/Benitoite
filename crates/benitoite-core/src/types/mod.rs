@@ -750,6 +750,9 @@ pub struct ImplDef {
     pub methods: Vec<BindingId>,
     /// 上位の型クラスの辞書の求め方を、`TraitDef::supers` の順に並べたもの（02-05「Implementation checks」）
     pub supers: Vec<DictExpr>,
+    /// 実装の範囲パラメータの種類（`implement[range R: k]`）。範囲パラメータを持たない実装では空
+    /// （設計書 01-06「Type classes (first release)」）。
+    pub ranges: Vec<crate::types::scope::Kind>,
 }
 
 /// エフェクトの定義。ソースの宣言と、標準専用の Fail の宣言を含む。
@@ -776,6 +779,9 @@ pub enum DictExpr {
         impl_decl: NodeId,
         type_args: Vec<TypeArg>,
         args: Vec<DictExpr>,
+        /// 実装の範囲パラメータへ渡す範囲の添字（範囲パラメータを持たない実装では空）。
+        /// 呼出し元の範囲変数か閉じた範囲である（設計書 02-05「Resolving type class constraints」）。
+        ranges: Vec<crate::types::builtin::RangeIndex>,
     },
     /// 操作の節が受け取った辞書。節の所属を外側の定義の制約番号と区別する。
     Clause {

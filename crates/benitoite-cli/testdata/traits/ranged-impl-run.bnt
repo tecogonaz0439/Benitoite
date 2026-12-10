@@ -1,0 +1,77 @@
+// 範囲で量化した実装のメソッドを実行で呼ぶ。閉じた範囲・Top・開いた範囲の三つの呼出しと、
+// メソッドの本体が実装の範囲変数を範囲の値として使う形（範囲パラメータを持つ関数の呼出しとラムダ）、
+// 上位の型クラスの辞書の式が量化した実装を閉じた範囲と Top で使う形を確かめる。
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.Console
+
+trait Show[T]
+  function show(value: T) -> String
+end trait
+
+implement[range R: path] Show[Scope.PathIn[R]]
+  function show(value: Scope.PathIn[R]) -> String
+    bind f <- lambda(x: Scope.PathIn[R]) -> String return describe(p: x) end lambda
+    return f(x: value)
+  end function
+end implement
+
+function describe[range S: path](p: Scope.PathIn[S]) -> String
+  return "path"
+end function
+
+function showOpen[range R: path](p: Scope.PathIn[R]) -> String
+  return Show.show(value: p)
+end function
+
+trait Sub[T: Show]
+  function sub(value: T) -> String
+end trait
+
+implement Sub[Scope.PathIn["/data/**"]]
+  function sub(value: Scope.PathIn["/data/**"]) -> String
+    return "sub"
+  end function
+end implement
+
+trait TopSub[T: Show]
+  function topSub(value: T) -> String
+end trait
+
+implement TopSub[Scope.PathIn]
+  function topSub(value: Scope.PathIn) -> String
+    return "top sub"
+  end function
+end implement
+
+function viaSub[T: Sub](value: T) -> String
+  return "${Sub.sub(value: value)} ${Show.show(value: value)}"
+end function
+
+function viaTopSub[T: TopSub](value: T) -> String
+  return "${TopSub.topSub(value: value)} ${Show.show(value: value)}"
+end function
+
+function closedCase(p: Scope.PathIn["/data/**"]) -> Unit uses Console.Write
+  Console.writeLine(text: "closed ${Show.show(value: p)}")
+  Console.writeLine(text: "closed ${viaSub(value: p)}")
+  Console.writeLine(text: "open ${showOpen(p: p)}")
+end function
+
+function topCase(q: Scope.PathIn) -> Unit uses Console.Write
+  Console.writeLine(text: "top ${Show.show(value: q)}")
+  Console.writeLine(text: "top ${viaTopSub(value: q)}")
+  Console.writeLine(text: "open ${showOpen(p: q)}")
+end function
+
+function main() -> Unit uses Console.Write
+  match Scope.checkPathIn(pattern: "/data/**", path: "/data/a") with
+    case Result.Ok(p) -> closedCase(p: p)
+    case Result.Error(_) -> Console.writeLine(text: "error")
+  end match
+  match Scope.checkPathIn(pattern: "/data/**", path: "/data/b") with
+    case Result.Ok(p) ->
+      bind q: Scope.PathIn <- Scope.widenPathIn(path: p)
+      topCase(q: q)
+    case Result.Error(_) -> Console.writeLine(text: "error")
+  end match
+end function

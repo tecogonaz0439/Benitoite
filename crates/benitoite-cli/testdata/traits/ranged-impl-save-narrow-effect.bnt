@@ -1,0 +1,21 @@
+// 呼出し側の uses File.Write[R] は宣言の File.Write（Top）を覆えない（E0519）。
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+trait Keep[T]
+  function keep(value: T) -> T
+end trait
+trait Store[T]
+  function store(value: T) -> Unit uses File.Write
+end trait
+
+implement[range R: path] Store[Scope.PathIn[R]]
+  function store(value: Scope.PathIn[R]) -> Unit uses File.Write
+    return ()
+  end function
+end implement
+function save[range R: path](p: Scope.PathIn[R]) -> Unit uses File.Write[R]
+  Store.store(value: p)
+end function
+function main() -> Unit
+  return ()
+end function

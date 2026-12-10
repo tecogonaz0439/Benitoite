@@ -1,0 +1,90 @@
+// 範囲で量化した実装のメソッドの本体が、実装の範囲変数 R を Scope.checkPathInAt の結果型に使う。
+// 実行時の辞書の範囲の値を "/etc/passwd" の判定で観測する（閉じた範囲 "/data/**" の辞書では rejected、
+// Top の辞書では ok）。直接の呼出し、範囲パラメータを持つ関数、型パラメータの制約（辞書の引数）、
+// 上位の型クラスの辞書の四つの経路を、閉じた範囲と Top の両方で通る。
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.Process
+import Benitoite.Unofficial.IO.Console
+
+trait Probe[T]
+  function probe(value: T, bases: Scope.PathBases, path: String) -> String
+end trait
+
+implement[range R: path] Probe[Scope.PathIn[R]]
+  function probe(value: Scope.PathIn[R], bases: Scope.PathBases, path: String) -> String
+    bind c: Result[Scope.PathIn[R], Scope.ScopeError] <- Scope.checkPathInAt(bases: bases, pattern: "/**", path: path)
+    return match c with
+      case Result.Ok(_) -> "ok"
+      case Result.Error(_) -> "rejected"
+    end match
+  end function
+end implement
+
+trait Sub[T: Probe]
+  function sub(value: T) -> String
+end trait
+
+implement Sub[Scope.PathIn["/data/**"]]
+  function sub(value: Scope.PathIn["/data/**"]) -> String
+    return "sub"
+  end function
+end implement
+
+trait TopSub[T: Probe]
+  function topSub(value: T) -> String
+end trait
+
+implement TopSub[Scope.PathIn]
+  function topSub(value: Scope.PathIn) -> String
+    return "topsub"
+  end function
+end implement
+
+function openCall[range S: path](value: Scope.PathIn[S], bases: Scope.PathBases, path: String) -> String
+  return Probe.probe(value: value, bases: bases, path: path)
+end function
+
+function genericCall[T: Probe](value: T, bases: Scope.PathBases, path: String) -> String
+  return Probe.probe(value: value, bases: bases, path: path)
+end function
+
+function viaSub[T: Sub](value: T, bases: Scope.PathBases, path: String) -> String
+  return Probe.probe(value: value, bases: bases, path: path)
+end function
+
+function viaTopSub[T: TopSub](value: T, bases: Scope.PathBases, path: String) -> String
+  return Probe.probe(value: value, bases: bases, path: path)
+end function
+
+function show(label: String, a: String, b: String) -> Unit uses Console.Write
+  Console.writeLine(text: "${label} data=${a} etc=${b}")
+end function
+
+function closedCase(p: Scope.PathIn["/data/**"], bases: Scope.PathBases) -> Unit uses Console.Write
+  show(label: "closed-direct", a: Probe.probe(value: p, bases: bases, path: "/data/x"), b: Probe.probe(value: p, bases: bases, path: "/etc/passwd"))
+  show(label: "closed-open", a: openCall(value: p, bases: bases, path: "/data/x"), b: openCall(value: p, bases: bases, path: "/etc/passwd"))
+  show(label: "closed-generic", a: genericCall(value: p, bases: bases, path: "/data/x"), b: genericCall(value: p, bases: bases, path: "/etc/passwd"))
+  show(label: "closed-super", a: viaSub(value: p, bases: bases, path: "/data/x"), b: viaSub(value: p, bases: bases, path: "/etc/passwd"))
+end function
+
+function topCase(q: Scope.PathIn, bases: Scope.PathBases) -> Unit uses Console.Write
+  show(label: "top-direct", a: Probe.probe(value: q, bases: bases, path: "/data/x"), b: Probe.probe(value: q, bases: bases, path: "/etc/passwd"))
+  show(label: "top-open", a: openCall(value: q, bases: bases, path: "/data/x"), b: openCall(value: q, bases: bases, path: "/etc/passwd"))
+  show(label: "top-generic", a: genericCall(value: q, bases: bases, path: "/data/x"), b: genericCall(value: q, bases: bases, path: "/etc/passwd"))
+  show(label: "top-super", a: viaTopSub(value: q, bases: bases, path: "/data/x"), b: viaTopSub(value: q, bases: bases, path: "/etc/passwd"))
+end function
+
+function main() -> Unit uses Process.Environment, Console.Write
+  bind bases <- Process.pathBases()
+  match Scope.checkPathIn(pattern: "/data/**", path: "/data/a") with
+    case Result.Ok(p) ->
+      closedCase(p: p, bases: bases)
+    case Result.Error(_) -> Console.writeLine(text: "error")
+  end match
+  match Scope.checkPathIn(pattern: "/data/**", path: "/data/b") with
+    case Result.Ok(p) ->
+      bind q: Scope.PathIn <- Scope.widenPathIn(path: p)
+      topCase(q: q, bases: bases)
+    case Result.Error(_) -> Console.writeLine(text: "error")
+  end match
+end function

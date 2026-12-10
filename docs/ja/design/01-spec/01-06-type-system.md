@@ -1,6 +1,6 @@
 # 型システム
 
-> この文書は、[英語版](../../../design/01-spec/01-06-type-system.md)（`docs/design/01-spec/01-06-type-system.md`）の日本語の訳である。訳の元: 英語版 `docs/design/01-spec/01-06-type-system.md`（blob `f1633556194f39ae6b27bebdd71844b1736818f4`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/01-spec/01-06-type-system.md)（`docs/design/01-spec/01-06-type-system.md`）の日本語の訳である。訳の元: 英語版 `docs/design/01-spec/01-06-type-system.md`（blob `91b0b0ac39f4733c5a8ed18ce3a4432328a3706a`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -578,6 +578,7 @@ end implement
 - 実装の対象は、型構成子（type constructor）に相異なる型パラメータ（type parameter）を並べた形か、型パラメータ（type parameter）を持たない型に限る。型構成子（type constructor）を引数にとる型クラス（type class）の実装では、対象は引数の個数が合う型構成子（type constructor）の名前（`Option`）である。
 - 実装の型パラメータ（type parameter）は、`implement` の直後に宣言し、制約を付けてよい（`implement[T: Show] Show[Option[T]]`）。実装の型パラメータ（type parameter）は、すべて実装の対象に現れなければならない（`implement[T, U] Show[Option[T]]` は誤り）。
 - 関数の型は、実装の対象にできない。
+- 実装は、型パラメータ（type parameter）の代わりに範囲パラメータ（range parameter）をちょうど一つ宣言し、それを範囲の添字を持つ標準の型の範囲として使ってよい（`implement[range R: path] Keep[Scope.PathIn[R]]`）。範囲は変数そのものであり、`"{R}/x"` のような式や閉じた範囲は置けない。この実装は、対象の型の全ての範囲（`Top`、閉じた範囲、呼出し元の範囲変数）について辞書を供給する。初回リリースでは二つの制限がある。そのメソッドは自身の範囲パラメータ（range parameter）を宣言できず、その型クラス（type class）は上位の型クラスを持てない。コア計算（core calculus）はこれらの制限を要しない（[コア計算と脱糖](01-12-core-calculus.md)の「型クラス」）。制限は、初回リリースを、処理系と形式化の検査器がともに確かめる形に留めるためのものである。呼出しは型クラス（type class）の宣言のメソッドの型で型付けるので、呼出し側は `R` で狭めたエフェクト（effect）ではなく、宣言のエフェクト（effect）（例えば範囲が `Top` の `File.Write`）を覆わなければならない。次の一貫性の規則は同じ（型クラス, 型構成子）の組に当てはまるので、この実装は、同じ型の `Top` や特定の範囲の実装と並べられない。
 
 【決定】型クラス（type class） `C` を型 `T` に実装する `implement` は、`C` を宣言したモジュール（module）か、`T` を宣言したモジュール（module）にしか書けない。それ以外のモジュール（module）に書いた実装（孤立した実装、orphan instance）は誤りとする。標準ライブラリ（standard library）の型クラス（type class）を標準ライブラリ（standard library）の型に実装することは、利用者にはできない。プログラムの中で、同じ型クラス（type class）と型構成子（type constructor）の組に二つの実装を書くと誤りとする。
 

@@ -2912,15 +2912,14 @@ fn range_parameter_is_rejected_on_data() {
 }
 
 #[test]
-fn range_parameter_is_rejected_on_impl_head() {
-    // 実装の頭は、範囲パラメータを宣言できる所有者ではない。メソッドと操作を
-    // 受理するようになっても、実装の頭へは広げない（設計書 02-04「Declaration checks」）。
+fn range_parameter_is_accepted_on_impl_head() {
+    // 実装の頭は範囲パラメータを一つ宣言できる所有者である。頭の形（対象の範囲がその変数そのもの
+    // であること）は名前の解決ではなく型検査が確かめる（設計書 02-04「Declaration checks」、
+    // 02-05「Implementation checks」）。
     let source = "trait C[T]\n  function m(x: T) -> Unit\nend trait\nimplement[range R: path] C[Integer]\n  function m(x: Integer) -> Unit\n    ()\n  end function\nend implement\nfunction main() -> Unit\n  ()\nend function\n";
-    let (load, out, _) = resolve_files(&[("main.bnt", source)]);
+    let (_, out, _) = resolve_files(&[("main.bnt", source)]);
     let errors: Vec<_> = out.diagnostics.iter().filter(|d| d.is_error()).collect();
-    assert_eq!(errors.len(), 1, "{:?}", out.diagnostics);
-    assert_eq!(errors[0].code, Some(DiagCode::E0345), "{errors:?}");
-    assert_eq!(primary(&load, &out, DiagCode::E0345), "R");
+    assert!(errors.is_empty(), "{:?}", out.diagnostics);
 }
 
 #[test]

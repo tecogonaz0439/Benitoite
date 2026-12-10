@@ -470,6 +470,7 @@ fn heap_constants_keep_identity_when_only_the_cache_roots_them() {
                     name: "Cached[Unit]".into(),
                     trait_,
                     dict_arity: 0,
+                    range_arity: 0,
                     methods: vec![leaf],
                     supers: vec![],
                 });

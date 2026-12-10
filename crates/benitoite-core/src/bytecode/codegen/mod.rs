@@ -258,6 +258,19 @@ impl<'p> Gen<'p> {
             .get(binding)
             .map_or(Ok(0), |s| count(s.kinds.len()))
     }
+    /// 実装のメソッドなら、実装の範囲パラメータの数と実装の制約の辞書の数を返す。ほかの定義では (0, 0)。
+    fn method_impl_ranges(&self, def: &LowerDef) -> CgResult<(u32, u32)> {
+        let DefKind::Method { impl_decl, .. } = def.kind else {
+            return Ok((0, 0));
+        };
+        let imp = self
+            .input
+            .impls
+            .iter()
+            .find(|imp| imp.impl_decl == impl_decl)
+            .ok_or_else(|| internal("unknown implementation of a method"))?;
+        Ok((count(imp.ranges.len())?, count(imp.dict_params.len())?))
+    }
     fn definition(&mut self, def: &'p LowerDef, index: ProtoIdx) -> CgResult<()> {
         let mut fg = Box::new(self.fn_gen(def, true));
         fg.analysis = std::rc::Rc::new(BodyAnalysis::new(
@@ -274,15 +287,34 @@ impl<'p> Gen<'p> {
             fg.bind(Key::Var(p.var), Loc::Reg(r))?;
         }
         let range_count = self.range_count(def.binding)?;
+        // 範囲で量化した実装のメソッドでは、範囲の番号の先頭を実装の範囲変数が占める。その値は
+        // 呼出しの引数でなく、メソッドを引いた辞書が持つ（設計書 02-08「Runtime scope arguments」）。
+        let (impl_ranges, impl_dicts) = self.method_impl_ranges(def)?;
+        let own_ranges = range_count
+            .checked_sub(impl_ranges)
+            .ok_or_else(|| internal("method range parameters disagree with implementation"))?;
         fg.range_params =
-            u16::try_from(range_count).map_err(|_| internal("too many range parameters"))?;
-        for i in 0..range_count {
+            u16::try_from(own_ranges).map_err(|_| internal("too many range parameters"))?;
+        for i in impl_ranges..range_count {
             let r = fg.alloc();
             fg.bind(Key::Range(i), Loc::Reg(r))?;
         }
         for p in &def.params {
             let r = fg.alloc();
             fg.bind(Key::Var(p.id), Loc::Reg(r))?;
+        }
+        for i in 0..impl_ranges {
+            let r = fg.alloc();
+            fg.emit(
+                Instr::abc(
+                    Opcode::GetDict,
+                    r16(r),
+                    r16(impl_dicts.saturating_add(i)),
+                    0,
+                ),
+                Some(def.span),
+            )?;
+            fg.bind(Key::Range(i), Loc::Reg(r))?;
         }
         self.comp(&mut fg, &def.body, Target::Tail, &Reads::default())?;
         let origin = match def.origin {
@@ -297,7 +329,7 @@ impl<'p> Gen<'p> {
             DefOrigin::StdlibHelper => ProtoOrigin::StdlibHelper,
         };
         let params = count(def.dict_params.len().saturating_add(def.params.len()))?
-            .checked_add(range_count)
+            .checked_add(own_ranges)
             .ok_or_else(|| internal("parameter count overflow"))?;
         let proto = self.finish(*fg, def.name.clone(), origin, None, params)?;
         self.set_proto(index, proto)

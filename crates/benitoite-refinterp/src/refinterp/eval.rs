@@ -335,12 +335,17 @@ impl<'p> Machine<'p> {
                 .cloned()
                 .ok_or_else(|| fault("implementation dictionary missing")),
             DictKind::Impl {
-                impl_decl, args, ..
+                impl_decl,
+                args,
+                ranges,
+                ..
             } => Ok(Value::Dict {
                 code: DictCode::Impl(*impl_decl),
                 args: Rc::new(Values {
                     items: self.dicts(args, env)?,
                 }),
+                // V-Dict の値は閉じた範囲の列を持つ（設計書 01-12「Type classes」）。
+                ranges: close_ranges(ranges, &env.ranges)?,
             }),
             // V-Super は値の形を残す。上位の実装の循環を E-Super の遷移で扱う（設計書 01-12「Type classes」）。
             DictKind::Super { of, index } => Ok(Value::Dict {
@@ -348,6 +353,7 @@ impl<'p> Machine<'p> {
                 args: Rc::new(Values {
                     items: vec![self.dict(of, env)?],
                 }),
+                ranges: Rc::from([]),
             }),
         }
     }
@@ -358,7 +364,7 @@ impl<'p> Machine<'p> {
         let mut current = dict;
         let mut path = vec![];
         loop {
-            let Value::Dict { code, args } = &current else {
+            let Value::Dict { code, args, ranges } = &current else {
                 return Err(fault("method dictionary is not a dictionary"));
             };
             match code {
@@ -384,8 +390,12 @@ impl<'p> Machine<'p> {
                         .supers
                         .get(number(index)?)
                         .ok_or_else(|| fault("super projection out of range"))?;
+                    // 上位の辞書の式は実装の範囲変数を辞書の範囲で具体化する（01-12 の V↑S）。
                     let env = Env {
-                        ranges: Rc::default(),
+                        ranges: Rc::new(RangeEnv {
+                            params: Rc::clone(ranges),
+                            ..RangeEnv::default()
+                        }),
                         vars: vec![],
                         builders: HashMap::new(),
                         impl_dicts: Rc::clone(args),
@@ -401,6 +411,7 @@ impl<'p> Machine<'p> {
                 args: Rc::new(Values {
                     items: vec![current],
                 }),
+                ranges: Rc::from([]),
             };
         }
         Ok(current)
@@ -802,6 +813,7 @@ impl<'p> Machine<'p> {
                 let Value::Dict {
                     code,
                     args: impl_dicts,
+                    ranges: impl_ranges,
                 } = &dict
                 else {
                     return Err(fault("method receiver is not dictionary"));
@@ -826,6 +838,13 @@ impl<'p> Machine<'p> {
                             .methods
                             .get(number(method)?)
                             .ok_or_else(|| fault("method index out of range"))?;
+                        // 実装のメソッドの範囲の番号は、実装の範囲変数を先に、メソッド自身の範囲を後に並べる
+                        // （設計書 01-06「Type classes (first release)」）。
+                        let ranges = if impl_ranges.is_empty() {
+                            ranges
+                        } else {
+                            impl_ranges.iter().chain(ranges.iter()).cloned().collect()
+                        };
                         self.enter_def(def, dicts, args, Rc::clone(impl_dicts), ranges)
                     }
                 }

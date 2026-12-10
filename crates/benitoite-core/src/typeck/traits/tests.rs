@@ -275,6 +275,7 @@ fn concrete(impl_decl: NodeId) -> DictExpr {
         impl_decl,
         type_args: vec![],
         args: vec![],
+        ranges: vec![],
     }
 }
 #[test]
@@ -309,8 +310,44 @@ fn show_example_records_nested_dictionaries_and_method_values() {
                 crate::types::builtin::RangeIndex::TOP
             ))],
             args: vec![concrete(p)],
+            ranges: vec![],
         }]
     );
+}
+/// 範囲で量化した実装の辞書は、実装の範囲パラメータへ渡す範囲を記録する。呼出し元の範囲変数・
+/// 閉じた範囲・Top の三つの呼出しを、同じ実装の辞書の `ranges` で区別する。
+#[test]
+fn ranged_implementation_dictionaries_record_their_ranges() {
+    let s = include_str!("../../../../benitoite-cli/testdata/traits/ranged-impl-accept.bnt");
+    let (l, _, t) = clean(s);
+    let ranges = |occurrence| match dict(&l, &t, s, "Keep.keep", occurrence).as_slice() {
+        [
+            DictExpr::Impl {
+                type_args,
+                args,
+                ranges,
+                ..
+            },
+        ] => {
+            assert!(
+                type_args.is_empty() && args.is_empty(),
+                "{type_args:?} {args:?}"
+            );
+            ranges.clone()
+        }
+        other => panic!("expected one implementation dictionary: {other:?}"),
+    };
+    // keepOpen は自身の範囲変数 0 番を渡す。
+    assert_eq!(ranges(0), [crate::types::builtin::RangeIndex::var(0)]);
+    // keepFixed は閉じた範囲 "/data/**" を渡す。
+    let fixed = ranges(1);
+    assert_eq!(fixed.len(), 1);
+    assert!(
+        fixed[0].absolute_range().is_some() && fixed[0] != crate::types::builtin::RangeIndex::TOP,
+        "{fixed:?}"
+    );
+    // keepTop は Top を渡す。
+    assert_eq!(ranges(2), [crate::types::builtin::RangeIndex::TOP]);
 }
 #[test]
 fn supertraits_and_result_annotations_select_dictionaries() {
@@ -342,6 +379,7 @@ fn supertraits_and_result_annotations_select_dictionaries() {
             impl_decl: semi_list,
             type_args: vec![TypeArg::Ty(Ty::Param(0))],
             args: vec![],
+            ranges: vec![],
         }]
     );
 }
@@ -766,6 +804,7 @@ fn permuted_implementation_arguments_and_method_dictionaries_keep_their_order() 
                     )),
                 ],
                 args: vec![string, integer.clone()],
+                ranges: vec![],
             },
             integer,
         ]

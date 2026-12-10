@@ -419,7 +419,16 @@ fn expand<'a>(node: Node<'a>, work: &mut Vec<Work<'a>>) {
             DictKind::Param(x) => work.push(Work::Node(Node::Ref(Key::Var(*x)))),
             DictKind::ImplParam(i) => work.push(Work::Node(Node::Ref(Key::ImplParam(*i)))),
             DictKind::Super { of, .. } => work.push(Work::Node(Node::Dict(of))),
-            DictKind::Impl { args, .. } => dicts(work, args),
+            DictKind::Impl { args, ranges, .. } => {
+                // 辞書の値は制約の辞書の後に実装の範囲の値を持つ（emit.rs の `DictKind::Impl`）。
+                // 範囲変数は関数の値が捕らえる鍵になるので、制約の辞書と同じく辿る。
+                for range in ranges.iter().rev() {
+                    if let Some(key) = Key::range(range) {
+                        work.push(Work::Node(Node::Ref(key)));
+                    }
+                }
+                dicts(work, args);
+            }
         },
         Node::Val(v) => match &v.kind {
             ValKind::Var(x) => work.push(Work::Node(Node::Ref(Key::Var(*x)))),

@@ -1,5 +1,9 @@
 //! 実装の形・一貫性・上位の辞書・メソッドの型を検査する（設計書 02-05「Implementation checks」）。
-use super::{class_name, collect::show, solve};
+use super::{
+    class_name,
+    collect::{show, show_with_ranges},
+    solve,
+};
 use crate::base::{BindingId, Span};
 use crate::diag::{DiagBuilder, DiagCode};
 use crate::syntax::ast::{ImplDecl, Item, TypeParamDecl, TypeParamKind};
@@ -12,6 +16,10 @@ use crate::typeck::{
 use crate::types::*;
 use std::collections::{BTreeMap, BTreeSet};
 
+/// 実装が範囲パラメータを持つか（`implement[range R: k] C[O[R]]`）。
+pub(super) fn is_ranged(d: &Decls<'_>, id: crate::base::NodeId) -> bool {
+    d.out.impls.get(id).is_some_and(|i| !i.ranges.is_empty())
+}
 pub(super) fn invalid(d: &Decls<'_>, i: &ImplDef) -> bool {
     d.invalid.contains(&i.class) || i.methods.iter().any(|m| d.invalid.contains(m))
 }
@@ -183,7 +191,63 @@ pub(super) fn check(d: &mut Decls<'_>) {
         }
     }
 }
+/// 範囲パラメータを持つ実装の頭の形を検査する。形は `implement[range R: k] C[O[R]]` に限る。
+/// 範囲パラメータは一つで型パラメータを持たず、対象は範囲の添字がその変数そのものの標準の型である。
+/// メソッドは自身の範囲パラメータを持たず、型クラスは上位の型クラスを持たない（設計書 01-06「Type classes (first release)」、
+/// 02-05「Implementation checks」）。範囲パラメータを持たない実装では何もしないで `false` を返す。
+fn check_ranged_shape(d: &mut Decls<'_>, source: &ImplDecl, i: &ImplDef) -> bool {
+    let ranges: Vec<&TypeParamDecl> = source
+        .type_params
+        .iter()
+        .filter(|p| matches!(p.kind, TypeParamKind::Range(_)))
+        .collect();
+    let Some(first) = ranges.first() else {
+        return false;
+    };
+    let shaped = ranges.len() == 1
+        && source.type_params.len() == 1
+        && matches!(&i.target, TypeArg::Ty(Ty::Con(_, args, ix))
+            if args.is_empty() && *ix == crate::types::builtin::RangeIndex::var(0));
+    if !shaped {
+        let at = ranges.get(1).unwrap_or(first);
+        d.diagnostics.push(
+            DiagBuilder::new(DiagCode::E0345)
+                .primary(at.name.span)
+                .note("impl_shape")
+                .build_variant("impl_form_message"),
+        );
+        return true;
+    }
+    if d.out
+        .traits
+        .get(i.class)
+        .is_some_and(|t| !t.supers.is_empty())
+    {
+        d.diagnostics.push(
+            DiagBuilder::new(DiagCode::E0345)
+                .primary(first.name.span)
+                .note("impl_supers")
+                .build_variant("impl_form_message"),
+        );
+    }
+    for f in &source.fns {
+        for p in &f.decl.type_params {
+            if matches!(p.kind, TypeParamKind::Range(_)) {
+                d.diagnostics.push(
+                    DiagBuilder::new(DiagCode::E0345)
+                        .primary(p.name.span)
+                        .note("impl_method")
+                        .build_variant("impl_method_message"),
+                );
+            }
+        }
+    }
+    true
+}
 fn check_shape(d: &mut Decls<'_>, source: &ImplDecl, i: &ImplDef) {
+    if check_ranged_shape(d, source, i) {
+        return;
+    }
     let mut used = BTreeSet::new();
     let valid = match &i.target {
         TypeArg::Ty(Ty::Con(_, args, _)) => args.iter().all(|t| {
@@ -267,13 +331,19 @@ fn check_methods(d: &mut Decls<'_>, source: &ImplDecl, i: &ImplDef) {
         // メソッド自身の範囲パラメータは、宣言の順を番号とする。実装が同じ個数・
         // 同じ種類を同じ順で宣言しているかを、型の照合とは独立に確かめる
         // （設計書 02-05「Implementation checks」）。名前は位置で対応させるので比べない。
+        // 範囲で量化した実装のメソッドの範囲の列は、実装の範囲パラメータを先に含む。メソッド自身の
+        // 範囲パラメータはその後ろに並ぶので、実装の分を除いて比べる（設計書 01-06「Type classes (first release)」）。
+        let own_ranges = |found: &crate::types::signature::RangeSignature| {
+            found.kinds.get(i.ranges.len()..).unwrap_or(&[]).to_vec()
+        };
         let same_ranges = match (
             d.out.range_signatures.get(*method),
             d.out.range_signatures.get(*implementation),
         ) {
-            (Some(declared), Some(found)) => declared.kinds == found.kinds,
+            (Some(declared), Some(found)) => declared.kinds == own_ranges(found),
             (None, None) => true,
-            (Some(_), None) | (None, Some(_)) => false,
+            (None, Some(found)) => own_ranges(found).is_empty(),
+            (Some(_), None) => false,
         };
         let same_constraints = found
             .class_constraints
@@ -320,9 +390,16 @@ fn check_methods(d: &mut Decls<'_>, source: &ImplDecl, i: &ImplDef) {
             let expected_ranges = trait_method_ranges(d, i.class, *method)
                 .map_or_else(String::new, |params| range_declarations(&params));
             let found_ranges = implementation_ranges(d, source, *implementation);
-            let expected_shown =
-                with_ranges(&expected_ranges, show(d, &expected_names, &expected_ty));
-            let found_shown = with_ranges(&found_ranges, show(d, &found, &found.fn_ty()));
+            // 範囲で量化した実装では、範囲変数の番号の先頭が実装の範囲パラメータなので、その名前で表示する。
+            let impl_ranges = d.resolved.range_param_names(source.id);
+            let expected_shown = with_ranges(
+                &expected_ranges,
+                show_with_ranges(d, &expected_names, &expected_ty, &impl_ranges),
+            );
+            let found_shown = with_ranges(
+                &found_ranges,
+                show_with_ranges(d, &found, &found.fn_ty(), &impl_ranges),
+            );
             let mut diag = DiagBuilder::new(if valid {
                 DiagCode::E0454
             } else {

@@ -10,6 +10,7 @@ impl State<'_> {
                 impl_decl,
                 type_args,
                 args,
+                ranges,
             } => {
                 let info = self
                     .types
@@ -17,6 +18,14 @@ impl State<'_> {
                     .get(*impl_decl)
                     .ok_or_else(|| error(format!("missing impls for {impl_decl:?}")))?;
                 let arg = match &info.target {
+                    // 範囲で量化した実装の対象 `O[R]` は、辞書の範囲で添字を置き換える（01-12 の V-Dict）。
+                    TypeArg::Ty(Ty::Con(c, a, _)) if let Some(range) = ranges.first() => {
+                        TypeArg::Ty(Ty::Con(
+                            *c,
+                            a.iter().map(|t| t.subst(type_args, &[])).collect(),
+                            range.clone(),
+                        ))
+                    }
                     TypeArg::Ty(t) => TypeArg::Ty(t.subst(type_args, &[])),
                     TypeArg::Head(TyHead::Param(i)) => type_args
                         .get(usize::try_from(*i).map_err(|_| error("type argument overflow"))?)
@@ -32,6 +41,7 @@ impl State<'_> {
                             .iter()
                             .map(|d| self.dict(d, span))
                             .collect::<Result<_, _>>()?,
+                        ranges: ranges.clone(),
                     },
                     class: info.class,
                     arg,

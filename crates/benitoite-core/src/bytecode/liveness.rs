@@ -183,7 +183,12 @@ pub fn reg_use(
             let imp = program
                 .impl_info(ImplIdx(u32::from(b)))
                 .ok_or_else(|| site.error("implementation is missing"))?;
-            site.read_range(&mut result.reads, c, u32::from(imp.dict_arity))?;
+            // 辞書は制約の辞書の後に実装の範囲の値を読む（02-08「Runtime scope arguments」）。
+            site.read_range(
+                &mut result.reads,
+                c,
+                u32::from(imp.dict_arity).saturating_add(u32::from(imp.range_arity)),
+            )?;
             result.write = Some(a);
         }
         Opcode::Method | Opcode::TailMethod => {
@@ -784,6 +789,7 @@ mod tests {
                 name: "impl".to_owned(),
                 trait_: TraitIdx(0),
                 dict_arity: 2,
+                range_arity: 0,
                 methods: vec![],
                 supers: vec![],
             });

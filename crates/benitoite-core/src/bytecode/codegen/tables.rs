@@ -219,6 +219,7 @@ impl Gen<'_> {
             name: imp.name.clone(),
             trait_: class,
             dict_arity: r16(count(imp.dict_params.len())?),
+            range_arity: r16(count(imp.ranges.len())?),
             methods,
             supers: Vec::new(),
         });
@@ -250,14 +251,29 @@ impl Gen<'_> {
     fn recipe(&mut self, dict: &DictVal) -> CgResult<DictRecipe> {
         match &dict.kind {
             DictKind::Impl {
-                impl_decl, args, ..
+                impl_decl,
+                args,
+                ranges,
+                ..
             } => {
                 let imp = self.implementation(*impl_decl)?;
                 let args = args
                     .iter()
                     .map(|d| self.recipe(d))
                     .collect::<CgResult<_>>()?;
-                Ok(DictRecipe::Impl { imp, args })
+                // 上位の型クラスの辞書の式は実装の宣言だけから決まるので、範囲は閉じている
+                // （範囲パラメータを持つ実装は上位の型クラスを持つ型クラスを実装できない。
+                // 設計書 01-06「Type classes (first release)」）。
+                let ranges = ranges
+                    .iter()
+                    .map(|range| {
+                        range
+                            .range()
+                            .ok_or_else(|| internal("open range in a supertrait recipe"))
+                            .and_then(|closed| self.closed_range(closed))
+                    })
+                    .collect::<CgResult<_>>()?;
+                Ok(DictRecipe::Impl { imp, args, ranges })
             }
             DictKind::ImplParam(i) => Ok(DictRecipe::Param(r16(*i))),
             DictKind::Super { of, index } => Ok(DictRecipe::Super {

@@ -1,0 +1,36 @@
+// 範囲で量化した実装のメソッドの署名と本体に、範囲変数 R を含む型の篩を置く。
+// 署名: 引数 List[PathIn[R]]{a | 0 < List.length(a)}。本体: 同じ篩を bind の注釈と関数の引数に使う。
+// 閉じた範囲と Top の両方から呼ぶ。全比較は篩の照会の証明書つきで Lean の実入口と比べる。
+import Benitoite.Unofficial.Scope
+
+function needPos[T](acc: List[T]{a | 0 < List.length(a)}) -> Integer
+  return List.length(xs: acc)
+end function
+
+trait Count[T]
+  function count(xs: List[T]{a | 0 < List.length(a)}) -> Integer
+  function pair(value: T) -> Integer
+end trait
+
+implement[range R: path] Count[Scope.PathIn[R]]
+  function count(xs: List[Scope.PathIn[R]]{a | 0 < List.length(a)}) -> Integer
+    return List.length(xs: xs)
+  end function
+
+  function pair(value: Scope.PathIn[R]) -> Integer
+    bind xs: List[Scope.PathIn[R]]{a | 0 < List.length(a)} <- [value, value]
+    return needPos(acc: xs)
+  end function
+end implement
+
+function useClosed(p: Scope.PathIn["/data/**"]) -> Integer
+  return Count.count(xs: [p]) + Count.pair(value: p)
+end function
+
+function useTop(p: Scope.PathIn) -> Integer
+  return Count.count(xs: [p]) + Count.pair(value: p)
+end function
+
+function main() -> Unit
+  return ()
+end function

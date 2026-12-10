@@ -92,13 +92,13 @@ Built-in references `BuiltinRef` carry finalized range sequences. Code generatio
 | Move | `MOVE A B` | `R[A] ← R[B]` |
 | | `LOADK A Bx` | `R[A] ← K[Bx]`, constructing the value from description `K[Bx]` ("Constant table" below) |
 | | `GETCAP A B` | `R[A] ←` the `B`-th captured value of the currently running function value |
-| | `GETDICT A B` | `R[A] ←` the `B`-th implementation-constraint dictionary carried by the dictionary from which the running method was dispatched ("Dictionaries and method calls" below) |
+| | `GETDICT A B` | `R[A] ←` the `B`-th field carried by the dictionary from which the running method was dispatched: an implementation-constraint dictionary when `B` is less than the implementation's constraint dictionary count, and otherwise a range value for the implementation's range parameters ("Dictionaries and method calls" below) |
 | Functions | `CLOSURE A Bx` | Construct a function value from prototype `P[Bx]` and values collected per its capture table, storing into `R[A]` |
 | | `CALL A B C` | Call function `R[B]` with arguments `R[B+1]`…`R[B+C]`, storing the result in `R[A]` |
 | | `TAILCALL B C` | Tail-call function `R[B]` with arguments `R[B+1]`…`R[B+C]` |
 | | `RETURN A` | Return `R[A]` to the caller, first releasing any resources opened by the running function |
 | | `ESCAPE A` | Exit to the innermost function boundary with result `R[A]` ("Function boundaries" below) |
-| Type classes | `DICT A B C` | Construct a dictionary for implementation `B` from implementation-constraint dictionaries starting at `R[C]` (count from the implementation table), storing into `R[A]` |
+| Type classes | `DICT A B C` | Construct a dictionary for implementation `B` from implementation-constraint dictionaries followed by range values for its range parameters, starting at `R[C]` (both counts from the implementation table), storing into `R[A]` |
 | | `SUPER A B C` | Extract the `C`-th superclass dictionary of dictionary `R[B]` into `R[A]` |
 | | `METHOD A B C` | Call method `C` of dictionary `R[B]` with arguments starting at `R[B+1]` (count from the type class table), storing the result in `R[A]` |
 | | `TAILMETHOD B C` | Tail-call method `C` of dictionary `R[B]` with arguments starting at `R[B+1]` |
@@ -250,7 +250,7 @@ Paths through `N` that do not execute `jump k` place `N`'s result into `r` and r
 | Function `λ(x̄). M` | Create a prototype and emit `CLOSURE` |
 | Constructor application | `CON`, or `CONR` when conditions in "In-place reuse" below hold |
 | List | `LIST` |
-| Dictionary `I[T̄](V̄)` | Place in constant table and emit `LOADK` if implementation `I` has no constraint dictionaries; otherwise emit `DICT` |
+| Dictionary `I[T̄; R̄](V̄)` | Place in constant table and emit `LOADK` if implementation `I` has neither constraint dictionaries nor range parameters; otherwise emit `DICT` |
 | Superclass dictionary `V↑S` | `SUPER`; stacked `↑` emit stacked `SUPER` |
 | Implementation constraint dictionary parameter `d` | `GETDICT` |
 
@@ -310,21 +310,22 @@ Top-level functions, implementation methods, and standard library source functio
 
 ### Dictionaries and method calls
 
-[Decision] Type class constraints are implemented by passing implementation dictionaries as arguments. A runtime dictionary is a pair of an implementation index and a sequence of dictionaries for that implementation's type-parameter constraints. Dictionaries of implementations with no type-parameter constraints are created once as constants.
+[Decision] Type class constraints are implemented by passing implementation dictionaries as arguments. A runtime dictionary is a pair of an implementation index and a sequence of fields: the dictionaries for that implementation's type-parameter constraints, followed by the range values for its range parameters (`R̄` of `I[T̄; R̄](V̄)`; range values are described in "Runtime scope arguments" in [VM](02-08-vm.md)). The implementation table records both counts. Dictionaries of implementations with neither type-parameter constraints nor range parameters are created once as constants.
 
 [Provisional] Each prototype records, per `METHOD` and `TAILMETHOD` instruction, the type class (index into the type class table) of the called method, because in a function taking a dictionary parameter the dictionary register alone does not determine the type class or argument count (method arity in the type class table). Liveness information and the verifier use this record to determine which registers the instruction reads.
 
-[Provisional] `METHOD` looks up the implementation table by the dictionary's implementation index and calls method `C`'s prototype. The called method's body reads implementation-constraint dictionaries (`d̄` in the core calculus) from the dispatch dictionary via `GETDICT`; thus methods capture no free variables and take no extra parameter for those dictionaries.
+[Provisional] `METHOD` looks up the implementation table by the dictionary's implementation index and calls method `C`'s prototype. The called method's body reads implementation-constraint dictionaries (`d̄` in the core calculus) from the dispatch dictionary via `GETDICT`; thus methods capture no free variables and take no extra parameter for those dictionaries. A method of an implementation with range parameters likewise loads the implementation's range values from the dispatch dictionary with `GETDICT` at its start, and binds them to the implementation's range variables; its prototype's range-parameter count covers only the method's own range parameters, so the method takes the same hidden arguments as the type class declaration's method.
 
 [Provisional] Per-superclass dictionary construction in the implementation table is represented as a dictionary expression of the form below, lowered by the same rules as desugaring from `Uj` of core calculus implementation definitions ("Type classes" in [Core calculus and desugaring](../01-spec/01-12-core-calculus.md)):
 
 ```text
-dict_expr ::= impl I (dict_expr, …)    (dictionary of implementation I; empty arguments if I has no constraint dictionaries)
+dict_expr ::= impl I (dict_expr, …; r, …) (dictionary of implementation I; empty arguments if I has no constraint dictionaries,
+                                          and r are indices of closed ranges in the range table for I's range parameters)
             | constraint_dict i        (the i-th constraint dictionary of this implementation)
             | dict_expr ↑ j            (the j-th superclass dictionary)
 ```
 
-`SUPER` evaluates the `C`-th superclass dictionary expression of the dictionary's implementation using that dictionary's sequence of constraint dictionaries. Dictionary expression depth is fixed by the program's type class and implementation declarations and does not depend on runtime values.
+`SUPER` evaluates the `C`-th superclass dictionary expression of the dictionary's implementation using that dictionary's sequence of constraint dictionaries. Dictionary expression depth is fixed by the program's type class and implementation declarations and does not depend on runtime values. Ranges in a dictionary expression are closed: the type class of an implementation with range parameters cannot have superclasses, so a superclass dictionary expression never refers to an implementation's own range variables.
 
 ### Tail calls
 
@@ -344,7 +345,7 @@ dict_expr ::= impl I (dict_expr, …)    (dictionary of implementation I; empty 
 | Category | Counts that must fit in 16 bits |
 |---|---|
 | Per-prototype limits | Register count, constant-index list length, branch table count, and handler-descriptor index list length of a single prototype |
-| Whole-program limits | Entry counts of constructor table, built-in function references, external function references, implementation table, and operation table (encoded in `B` of `CON`, `PRIM`, `IO`, `EXT`, `DICT`, and `PERFORM` respectively); method count and superclass count per type class, and constraint dictionary count per implementation (encoded in `C` of `METHOD`, `TAILMETHOD`, and `SUPER` and `B` of `GETDICT` respectively) |
+| Whole-program limits | Entry counts of constructor table, built-in function references, external function references, implementation table, and operation table (encoded in `B` of `CON`, `PRIM`, `IO`, `EXT`, `DICT`, and `PERFORM` respectively); method count and superclass count per type class, and the count of constraint dictionaries and range values per implementation (encoded in `C` of `METHOD`, `TAILMETHOD`, and `SUPER` and `B` of `GETDICT` respectively) |
 
 Per-prototype caps are 65,535 registers and 65,536 entries each for constant-index lists, branch tables, and handler-descriptor index lists. Whole-program caps are 65,535 entries each for table entries and per-type-class/per-implementation counts.
 

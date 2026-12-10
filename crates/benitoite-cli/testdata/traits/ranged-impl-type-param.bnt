@@ -1,0 +1,18 @@
+// 範囲パラメータを持つ実装は型パラメータを持てない（E0345）。
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+trait Keep[T]
+  function keep(value: T) -> T
+end trait
+trait Store[T]
+  function store(value: T) -> Unit uses File.Write
+end trait
+
+implement[T, range R: path] Keep[Pair[T, Scope.PathIn[R]]]
+  function keep(value: Pair[T, Scope.PathIn[R]]) -> Pair[T, Scope.PathIn[R]]
+    return value
+  end function
+end implement
+function main() -> Unit
+  return ()
+end function

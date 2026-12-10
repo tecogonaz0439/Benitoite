@@ -449,7 +449,6 @@ Implementations and the functions inside them are not marked `public`.
 - `builtin`: the lowercase constraints are `equality` and `key`; traits are written with an uppercase name
 - `ordered`: `ordered` can only be used in the standard library
 - `range`: write `range {param}: {kind}`; a range parameter is declared with `range`
-- `range_impl_head`: `{kind}` is a range parameter kind, but an implementation head cannot take range parameters; only functions, type aliases, methods, and effect operations take them
 
 A lowercase name in a constraint must be one of the built-in constraints.
 
@@ -1203,9 +1202,14 @@ A refinement binder is a value name inside the predicate, so it must differ from
 
 - Kind: check (error)
 - Message: a range parameter cannot be declared here
-- Label: only functions, type aliases, methods, and effect operations take range parameters
+- Label: only functions, type aliases, methods, implementations, and effect operations take range parameters, and only in the allowed forms
+- `impl_shape`: an implementation with a range parameter takes exactly one range parameter and no type parameters, and its target is a standard ranged type whose range is that parameter, as in `implement[range R: path] Keep[Scope.PathIn[R]]`
+- `impl_method`: a method of an implementation with a range parameter cannot declare its own range parameters
+- `impl_supers`: an implementation with a range parameter cannot implement a type class that has supertraits
+- `impl_form_message`: this implementation cannot take a range parameter in this form
+- `impl_method_message`: a method of an implementation with a range parameter cannot declare a range parameter
 
-A range parameter describes the scope of a value or effect. Only functions, type aliases, trait methods, implementation methods, and effect operations can declare one. Data and record declarations, type class heads, and implementation heads cannot.
+A range parameter describes the scope of a value or effect. Only functions, type aliases, trait methods, implementation methods, implementations, and effect operations can declare one. Data and record declarations and type class heads cannot. An implementation declares at most one range parameter, uses it as the range of its target (`implement[range R: path] Keep[Scope.PathIn[R]]`), and has no type parameters. Two further restrictions apply in this release: its methods cannot declare their own range parameters, and its type class cannot have supertraits.
 
 ## E0346
 
@@ -1474,7 +1478,7 @@ Comparing values or using them as keys requires `equality` or `key` on a type pa
 
 - Kind: check (error)
 - Message: the constraint `{constraint}` cannot be written here
-- `range_kind`: `{constraint}` is a range parameter kind, but this declaration cannot take range parameters; only functions, type aliases, methods, and effect operations take them
+- `range_kind`: `{constraint}` is a range parameter kind, but this declaration cannot take range parameters; only functions, type aliases, methods, implementations, and effect operations take them
 - `range_declaration`: declare `range {param}: {constraint}` on a function or type alias that uses this type
 
 Type declarations cannot have constraints. Built-in constraints can be written on value type parameters of functions, methods, and implementations, but not on type constructor parameters or supertraits. A range parameter is written `range R: path` and cannot be declared on data, record, or external type declarations.

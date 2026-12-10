@@ -1361,6 +1361,7 @@ impl<'a> Checker<'a> {
                 impl_decl,
                 tys,
                 args,
+                ranges,
             } => {
                 let def = self.impls.get(impl_decl).copied();
                 match def {
@@ -1370,6 +1371,12 @@ impl<'a> Checker<'a> {
                             "implementation type arguments",
                             tys.len(),
                             i.type_params.len(),
+                        );
+                        self.count(
+                            dict.origin,
+                            "implementation ranges",
+                            ranges.len(),
+                            i.ranges.len(),
                         );
                         // 実装の β の制約は、ImplFn の Scheme の先頭 k 個にも残る
                         // （`types` のモジュールの説明）。
@@ -1391,7 +1398,14 @@ impl<'a> Checker<'a> {
                             env,
                             dict.origin,
                         );
-                        Some((i.class, subst_arg(&i.target, tys, &[])))
+                        // 範囲で量化した実装の対象 `O[R]` は、辞書の範囲で添字を置き換える（01-12 の V-Dict）。
+                        let target = match (&i.target, ranges.first()) {
+                            (TypeArg::Ty(Ty::Con(c, a, _)), Some(r)) => {
+                                TypeArg::Ty(Ty::Con(*c, a.clone(), r.clone()))
+                            }
+                            _ => i.target.clone(),
+                        };
+                        Some((i.class, subst_arg(&target, tys, &[])))
                     }
                     None => {
                         for d in args {
@@ -3468,6 +3482,7 @@ end function
                 impl_decl: SUPER_IMPL,
                 tys: vec![],
                 args: vec![],
+                ranges: vec![],
             },
             SUPER,
             TypeArg::Ty(int()),
@@ -3712,6 +3727,7 @@ end function
             type_params: vec![],
             target: TypeArg::Ty(int()),
             dict_params: vec![],
+            ranges: vec![],
             supers: vec![],
             methods: vec![super_int],
             span: span(201),
@@ -3724,6 +3740,7 @@ end function
             type_params: vec!["T".into()],
             target: TypeArg::Ty(target.clone()),
             dict_params: vec![constraint],
+            ranges: vec![],
             supers: vec![],
             methods: vec![super_option],
             span: span(202),
@@ -3736,6 +3753,7 @@ end function
             type_params: vec!["T".into()],
             target: TypeArg::Ty(target),
             dict_params: vec![constraint],
+            ranges: vec![],
             supers: vec![dict(
                 DictKind::Impl {
                     impl_decl: generic_super,
@@ -3746,6 +3764,7 @@ end function
                         TypeArg::Ty(Ty::Param(0)),
                         22,
                     )],
+                    ranges: vec![],
                 },
                 SUPER,
                 TypeArg::Ty(Ty::Con(
@@ -3768,6 +3787,7 @@ end function
                 impl_decl: IMPL,
                 tys: vec![TypeArg::Ty(int())],
                 args: vec![concrete_dict(24)],
+                ranges: vec![],
             },
             SHOW,
             TypeArg::Ty(target.clone()),
@@ -3855,6 +3875,7 @@ end function
                 impl_decl: IMPL,
                 tys: vec![TypeArg::Ty(int())],
                 args: vec![concrete_dict(24)],
+                ranges: vec![],
             },
             SHOW,
             TypeArg::Ty(Ty::Con(
@@ -3984,6 +4005,7 @@ end function
             type_params: vec![],
             target: TypeArg::Head(TyHead::Con(TyCon::Adt(OPTION))),
             dict_params: vec![],
+            ranges: vec![],
             supers: vec![],
             methods: vec![m],
             span: span(201),
@@ -4001,6 +4023,7 @@ end function
                         impl_decl: IMPL,
                         tys: vec![],
                         args: vec![],
+                        ranges: vec![],
                     },
                     class,
                     head,
@@ -4911,6 +4934,7 @@ end function
             type_params: vec!["T".into()],
             target: TypeArg::Ty(target),
             dict_params: vec![],
+            ranges: vec![],
             supers: vec![],
             methods: vec![method],
             span: span(201),
@@ -4928,6 +4952,7 @@ end function
                             impl_decl: IMPL,
                             tys: vec![TypeArg::Ty(ty)],
                             args: vec![],
+                            ranges: vec![],
                         },
                         SHOW,
                         TypeArg::Ty(list.clone()),

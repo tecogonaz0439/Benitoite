@@ -185,6 +185,7 @@ fn die_failure_core_has_one_message_then_one_cause_and_canonical_exit() {
                         impl_decl: implementation.impl_decl,
                         tys: vec![],
                         args: vec![],
+                        ranges: vec![],
                     }
                 };
                 Comp {

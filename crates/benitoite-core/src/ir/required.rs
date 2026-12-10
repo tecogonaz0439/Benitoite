@@ -351,6 +351,7 @@ impl<'a> Collector<'a> {
                         impl_decl,
                         tys,
                         args,
+                        ..
                     } => {
                         self.pending.push(Node::Impl(*impl_decl));
                         for arg in tys {

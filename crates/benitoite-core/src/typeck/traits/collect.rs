@@ -298,6 +298,7 @@ fn collect_impl(d: &mut Decls<'_>, i: &ImplDecl, module: ModuleId) {
             class_constraints: s.class_constraints.clone(),
             methods,
             supers: vec![],
+            ranges: scope.ranges.clone(),
         },
     );
     for f in &i.fns {
@@ -355,6 +356,16 @@ pub(super) fn has_param(t: &Ty, p: u32) -> bool {
     }
 }
 pub(super) fn show(d: &Decls<'_>, s: &Scheme, t: &Ty) -> String {
+    show_with_ranges(d, s, t, &[])
+}
+/// `range_params` は範囲変数の番号の先頭からの名前である。範囲で量化した実装のメソッドの型では、
+/// 実装の範囲パラメータの名前を渡す（設計書 01-06「Type classes (first release)」）。
+pub(super) fn show_with_ranges(
+    d: &Decls<'_>,
+    s: &Scheme,
+    t: &Ty,
+    range_params: &[String],
+) -> String {
     let names: Vec<_> = s.type_params.iter().map(|p| p.name.clone()).collect();
     t.show(&TyNames {
         bindings: &d.resolved.bindings,
@@ -362,7 +373,7 @@ pub(super) fn show(d: &Decls<'_>, s: &Scheme, t: &Ty) -> String {
         effects: &d.out.effects,
         type_params: &names,
         effect_params: &s.effect_params,
-        range_params: &[],
+        range_params,
         clause_ranges: &[],
     })
 }

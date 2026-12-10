@@ -1,0 +1,18 @@
+// 実装の範囲パラメータは一つに限る（E0345）。
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+trait Keep[T]
+  function keep(value: T) -> T
+end trait
+trait Store[T]
+  function store(value: T) -> Unit uses File.Write
+end trait
+
+implement[range R: path, range S: path] Keep[Scope.PathIn[R]]
+  function keep(value: Scope.PathIn[R]) -> Scope.PathIn[R]
+    return value
+  end function
+end implement
+function main() -> Unit
+  return ()
+end function

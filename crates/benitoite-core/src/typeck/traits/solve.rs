@@ -224,12 +224,17 @@ fn resolve_normalized(
         TypeArg::Head(_) => &crate::types::builtin::RangeIndex::TOP,
         TypeArg::Ty(_) => return Err(Failure::Suppressed),
     };
-    if ix != target_ix {
+    // 範囲で量化した実装（`implement[range R: k] C[O[R]]`）の対象の添字は実装の範囲変数 0 番であり、
+    // 呼出しの添字（閉じた範囲・Top・呼出し元の範囲変数）をその変数に当てる。それ以外の実装は添字の
+    // 一致を求める（設計書 02-05「Resolving type class constraints」）。
+    let quantified = super::impls::is_ranged(d, *id);
+    if !quantified && ix != target_ix {
         return Err(Failure::Missing {
             class,
             arg: normalized.clone(),
         });
     }
+    let ranges = if quantified { vec![ix.clone()] } else { vec![] };
     // 型の数えは TypeBudget と同じく Con/App と Fn の引数・戻り値を一節ずつ数える。
     // 写す前に予算を検査し、大きな型を持つ辞書も止める。
     if let TypeArg::Ty(Ty::Con(_, params, _)) = &i.target {
@@ -290,6 +295,7 @@ fn resolve_normalized(
             impl_decl: *id,
             type_args,
             args: dicts,
+            ranges,
         },
         bounds,
     })

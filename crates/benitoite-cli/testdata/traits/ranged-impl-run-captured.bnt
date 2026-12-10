@@ -1,0 +1,70 @@
+// 範囲で量化した実装の辞書を、関数の値（ラムダ・部分適用・ハンドラの節・List.map の関数）の中で作る。
+// 辞書の範囲が呼出し元の範囲変数 S のとき、関数の値は S の値を捕らえる。実行時の辞書の範囲の値を
+// "/etc/passwd" の判定で観測する（閉じた範囲 "/data/**" では rejected、Top では ok）。
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.Process
+import Benitoite.Unofficial.IO.Console
+
+trait Probe[T]
+  function probe(value: T, bases: Scope.PathBases, path: String) -> String
+end trait
+
+implement[range R: path] Probe[Scope.PathIn[R]]
+  function probe(value: Scope.PathIn[R], bases: Scope.PathBases, path: String) -> String
+    bind c: Result[Scope.PathIn[R], Scope.ScopeError] <- Scope.checkPathInAt(bases: bases, pattern: "/**", path: path)
+    return match c with
+      case Result.Ok(_) -> "ok"
+      case Result.Error(_) -> "rejected"
+    end match
+  end function
+end implement
+
+function viaProbe[T: Probe](value: T, bases: Scope.PathBases, path: String) -> String
+  return Probe.probe(value: value, bases: bases, path: path)
+end function
+
+effect Ask
+  function ask(value: Integer) -> Integer
+end effect
+
+function byLambda[range S: path](p: Scope.PathIn[S], bases: Scope.PathBases) -> String
+  bind g <- lambda() return Probe.probe(value: p, bases: bases, path: "/etc/passwd")
+  return g()
+end function
+
+function byPartial[range S: path](p: Scope.PathIn[S], bases: Scope.PathBases) -> String
+  bind g <- Probe.probe(value: _, bases: bases, path: "/etc/passwd")
+  return g(p)
+end function
+
+function byHandler[range S: path](p: Scope.PathIn[S], bases: Scope.PathBases) -> String
+  return handle Integer.toString(n: ask(value: 1)) with
+    case ask(v) -> viaProbe(value: p, bases: bases, path: "/etc/passwd")
+  end handle
+end function
+
+function byMap[range S: path](p: Scope.PathIn[S], bases: Scope.PathBases) -> String
+  bind xs <- List.map(xs: [p], f: lambda(value) return viaProbe(value: value, bases: bases, path: "/etc/passwd"))
+  return match List.head(xs: xs) with
+    case Option.Some(s) -> s
+    case Option.None -> "none"
+  end match
+end function
+
+function show[range S: path](label: String, p: Scope.PathIn[S], bases: Scope.PathBases) -> Unit uses Console.Write
+  Console.writeLine(text: "${label} lambda=${byLambda(p: p, bases: bases)} partial=${byPartial(p: p, bases: bases)} handler=${byHandler(p: p, bases: bases)} map=${byMap(p: p, bases: bases)}")
+end function
+
+function main() -> Unit uses Process.Environment, Console.Write
+  bind bases <- Process.pathBases()
+  match Scope.checkPathIn(pattern: "/data/**", path: "/data/a") with
+    case Result.Ok(p) -> show(label: "closed", p: p, bases: bases)
+    case Result.Error(_) -> Console.writeLine(text: "error")
+  end match
+  match Scope.checkPathIn(pattern: "/data/**", path: "/data/b") with
+    case Result.Ok(p) ->
+      bind q: Scope.PathIn <- Scope.widenPathIn(path: p)
+      show(label: "top", p: q, bases: bases)
+    case Result.Error(_) -> Console.writeLine(text: "error")
+  end match
+end function

@@ -666,6 +666,7 @@ fn implementation(
         type_params,
         target: info.target.clone(),
         dict_params: info.class_constraints.clone(),
+        ranges: info.ranges.clone(),
         supers,
         methods,
         span: decl.span,

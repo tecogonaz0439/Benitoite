@@ -1,0 +1,21 @@
+// Top の頭の実装は開いた範囲 R の値に辞書を供給しない（E0705）。
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+trait Keep[T]
+  function keep(value: T) -> T
+end trait
+trait Store[T]
+  function store(value: T) -> Unit uses File.Write
+end trait
+
+implement Keep[Scope.PathIn]
+  function keep(value: Scope.PathIn) -> Scope.PathIn
+    return value
+  end function
+end implement
+function keepOpen[range R: path](p: Scope.PathIn[R]) -> Scope.PathIn[R]
+  return Keep.keep(value: p)
+end function
+function main() -> Unit
+  return ()
+end function

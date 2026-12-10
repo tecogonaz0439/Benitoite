@@ -1,6 +1,6 @@
 # コア計算と脱糖
 
-> この文書は、[英語版](../../../design/01-spec/01-12-core-calculus.md)（`docs/design/01-spec/01-12-core-calculus.md`）の日本語の訳である。訳の元: 英語版 `docs/design/01-spec/01-12-core-calculus.md`（blob `7e5ddcbe8047d4b188be6da6cca8fc50feceb38f`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/01-spec/01-12-core-calculus.md)（`docs/design/01-spec/01-12-core-calculus.md`）の日本語の訳である。訳の元: 英語版 `docs/design/01-spec/01-12-core-calculus.md`（blob `bc79c654382291f0e5558b7d63825de67f632adc`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -569,7 +569,7 @@ Lean の通常の直接呼び出しは、関数・組み込み・操作・メソ
 
 `MethodRangeExamples.store_load_two_ranges` は、同じ辞書変数とメソッドをTopとSecretsの二つの適格な範囲で型付け、引数・結果・実装本体の型注釈（type annotation）の違いを確認する。`OperationRangeExamples.source_fetch_resume_same_range` は、引数と結果の `List` の中にも同じ範囲を保ち、その結果型を要求する `resume` の導出を示す。二重の節の下で外側だけを具体化する構文の等式は `nested_code_keeps_two_binders` で確認する。`RangeProgramExamples` は、同じ非空の宣言を持つプログラムについて、形成・型付け・効果の対応・組み込みの信頼条件・開始の条件を構成し、実際の `Step` と保存・進行を適用する。
 
-`Surface.MethodOperationRangeExamples` は、値化・直接呼出し・部分適用（partial application）・パイプ（pipe）の実際のchecker成功と同じ入力の有限な表層導出、及び脱糖後の範囲列を確認する。操作の入れ子の結果型を使う二重の節と、種類が同じでも範囲が違う値を `resume` に返す拒否も含む。実装の頭の自由な範囲変数（range variable）は深さ0の形成条件と `OpenRangeFormationCheck.ty` が断る。`checkImpl` は本体の型付けを検査する入口であり、実装の頭の形成条件そのものを結論しない。宣言と実装が別々に記した範囲パラメータの個数・種類・順や名前の対応は、この核と型の情報を付けた表層の構文（elaborated surface syntax）にはなく、ソースの名前解決・型検査（type checking）の対象である。
+`Surface.MethodOperationRangeExamples` は、値化・直接呼出し・部分適用（partial application）・パイプ（pipe）の実際のchecker成功と同じ入力の有限な表層導出、及び脱糖後の範囲列を確認する。操作の入れ子の結果型を使う二重の節と、種類が同じでも範囲が違う値を `resume` に返す拒否も含む。実装の頭の範囲変数（range variable）は、実装の範囲パラメータの個数の深さの形成条件と `OpenRangeFormationCheck.ty` が検査する。`checkImpl` は本体の型付けを検査する入口であり、実装の頭の形成条件そのものを結論しない。宣言と実装が別々に記した範囲パラメータの個数・種類・順や名前の対応は、この核と型の情報を付けた表層の構文（elaborated surface syntax）にはなく、ソースの名前解決・型検査（type checking）の対象である。
 
 【決定】拡張可能な型（extensible type）の形式化では、`Surface.Declarations` に本体の `view : CoverageView` を持たせる。既定値は `closedView` である。篩付きの表層の `ViewExhaustive D view A ps`（`Surface.Rules`）は、view が許す構成子（constructor）の追加（`ViewFutureExtension view D.core P'`）を施したどの宣言表 P' でも `Exhaustive P' A ps` が成り立つことである。checker は判定 `exhaustiveWithView` の成功からこの証拠を作る（`Surface.CheckPatterns`）。`ViewExhaustive.exhaustive` により、`D.core` での `Exhaustive D.core A ps` を導き、ソースの match/bind の型保存へ渡す。
 
@@ -789,13 +789,15 @@ interpolate op (.formatted T spec :: ps) (v :: vs) (h :: hs) acc =
 型          A ::= … | Dict[Cl, τ]              （型クラス Cl の、τ についての辞書）
                  | α[Ā]                        （型構成子を表す型パラメータ α の適用）
             τ ::= A | φ                        （φ は型構成子。高カインドの型パラメータを含む）
-値          V ::= … | I[T̄](V̄)                  （実装 I の型パラメータを T̄ にし、実装の制約の辞書 V̄ を与えた辞書）
+値          V ::= … | I[T̄; R̄](V̄)               （実装 I の型パラメータを T̄ にし、範囲パラメータへ閉じた範囲 R̄ を渡し、実装の制約の辞書 V̄ を与えた辞書）
                  | V↑S                         （辞書 V から取り出した、上位の型クラス S の辞書）
 計算        M ::= … | V.m[S̄; Ē](W̄)            （辞書 V のメソッド m を、m の型パラメータ S̄ とエフェクト変数 Ē で呼ぶ）
-定義        d ::= … | impl I[β̄](d̄ : Dict[Cl', β̄']) : Dict[Cl, τ] = { S1 = U1, …, Sl = Ul; m1 = D1, …, mk = Dk }
+定義        d ::= … | impl I[β̄; κ̄](d̄ : Dict[Cl', β̄']) : Dict[Cl, τ] = { S1 = U1, …, Sl = Ul; m1 = D1, …, mk = Dk }
 ```
 
 - 実装の定義は、実装の型パラメータ（type parameter） β̄、実装の制約ごとの辞書の引数 d̄、メソッドごとの本体の定義 D を持つ。各 D は、トップレベルの関数の定義と同じ形である。
+- 【決定】実装の定義は、範囲パラメータ（range parameter）の種類の列 `κ̄ = κ1, …, κk` も持つ（Lean の `ImplDecl.rparams`。ソースの形は `implement[range R: k] C[O[R]]`。[型システム](01-06-type-system.md)の「型クラス（初回リリース版）」）。対象 `τ`、上位の辞書 `Uj`、メソッドの本体は、実装の範囲パラメータを範囲変数として参照する。辞書の値 `I[T̄; R̄](V̄)` は、それらへ閉じた範囲 `R̄` を渡す。`Fits(R̄, κ̄)`（Lean の `RangesFit`）は、`R̄` と `κ̄` の長さが等しく、各 `Ri` が種類 `κi` の、整形式で正規形の閉じた範囲であることを表す。`X⟨R̄⟩` は、`X` の範囲変数 `0..k-1` を `R̄` で具体化する（Lean の `instR`）。メソッドの本体の中では、メソッド自身の `p` 個の範囲パラメータを先に（`0..p-1`）、実装の範囲パラメータを後に（`p..p+k-1`）番号付ける。`X⟨R̄⟩p` は、変数 `p..p+k-1` を `R̄` で具体化する（Lean の `substR p`）。範囲パラメータの種類 `κ̄` は、メソッドのエフェクト変数 `ρ̄` と別の記号で書く。メソッドの呼出しは、メソッド自身の範囲パラメータへ渡す範囲 `R̄` も持つ（`V.m[S̄; Ē; R̄](W̄)`）。下の規則は、それを `E-Meth` にだけ書き、ほかでは省く。範囲パラメータを持たない実装では `κ̄` と `R̄` は空であり、`τ⟨⟩ = τ` なので、下の規則は範囲の無い規則と同じになる。
+- 【決定】ソースの言語は、範囲パラメータを持つ実装を、範囲パラメータが一つ、型パラメータが無く、対象がその範囲パラメータを範囲に持つ標準の範囲付きの型であり、メソッドが自身の範囲パラメータを持たず、型クラスが上位の型クラスを持たない形に制限する（[型システム](01-06-type-system.md)の「型クラス（初回リリース版）」）。下の規則はこれらの制限を要しない。表層の言語の Lean の検査器は、後の二つを確かめる。
 - 型クラスの制約（type class constraint）を持つ関数は、制約ごとに `Dict[Cl, α]` 型の引数を、値の引数の前に持つ。この規則は、トップレベルの関数の定義 f と、実装の中のメソッドの定義 D の両方に当てはまる。メソッドが自分の型クラスの制約（type class constraint）を持つとき、D の引数の並び x̄ は、その制約の辞書の引数を値の引数の前に含む。
 - 型パラメータ（type parameter） α が型構成子（type constructor）を表すとき、型の中の `α[Ā]` は、α を置き換えた型構成子（type constructor）を Ā に適用した型である。
 - 【決定】型クラス（type class） Cl が上位の型クラス（superclass） S1, …, Sl を持つとき（[型システム](01-06-type-system.md)の「型クラス（初回リリース版）」）、Cl の実装の定義は、各 Sj の τ についての辞書 Uj を持つ。Uj は値であり、実装の制約の辞書の引数 d̄ を使ってよい。`V↑S` は、辞書 V が持つ上位の型クラス（superclass） S の辞書を取り出す。上位の型クラス（superclass）の上位の型クラス（superclass）の辞書は、`↑` を重ねて取り出す（`V↑Monoid↑Semigroup`）。
@@ -803,10 +805,10 @@ interpolate op (.formatted T spec :: ps) (v :: vs) (h :: hs) acc =
 - 型クラス（type class）の引数を戻り値の型にだけ含むメソッド（`Monoid.empty()` など）のために、新しい規則は要らない。辞書は型検査（type checking）が制約ごとに決め、脱糖（desugaring）はほかのメソッドの呼び出しと同じく、その辞書を使う。
 
 ```text
-(V-Dict)  Σ に impl I[β̄](d̄ : Dict[Cl', β̄']) : Dict[Cl, τ] = { … } がある
-          Γ ⊢v Vi : Dict[Cl'i, β'i][T̄/β̄]（各 i）
+(V-Dict)  Σ に impl I[β̄; κ̄](d̄ : Dict[Cl', β̄']) : Dict[Cl, τ] = { … } がある
+          Fits(R̄, κ̄)     Γ ⊢v Vi : Dict[Cl'i, β'i][T̄/β̄]（各 i）
           ─────────────────────────────────────────────
-          Γ ⊢v I[T̄](V̄) : Dict[Cl, τ[T̄/β̄]]
+          Γ ⊢v I[T̄; R̄](V̄) : Dict[Cl, τ⟨R̄⟩[T̄/β̄]]
 
 (V-Super) Γ ⊢v V : Dict[Cl, τ]     S は Cl の上位の型クラス
           ─────────────────────────────────────────────
@@ -818,22 +820,27 @@ interpolate op (.formatted T spec :: ps) (v :: vs) (h :: hs) acc =
           ─────────────────────────────────────────────
           Γ ⊢c V.m[S̄; Ē](W̄) : Bθ ! εθ
 
-(E-Meth)  ⟨I[T̄](V̄).m[S̄; Ē](W̄), K⟩  →  ⟨M θ [V̄/d̄][W̄/x̄], K ⟩
-            ただし I の定義の m の本体が fn m[γ̄; ρ̄](n̄; x̄:Ā) : B ! ε = M であり、θ = [T̄/β̄, S̄/γ̄, Ē/ρ̄]
-            （x̄ は、m 自身の制約の辞書の引数を含む）
+(E-Meth)  ⟨I[T̄; R̄I](V̄).m[S̄; Ē; R̄](W̄), K⟩  →  ⟨M⟨R̄I⟩p⟨R̄⟩ θ [V̄/d̄][W̄/x̄], K ⟩
+            ただし I の定義の m の本体が fn m[γ̄; ρ̄](n̄; x̄:Ā) : B ! ε = M であり、m は p 個の範囲パラメータを宣言し、
+            R̄I と R̄ は閉じており、θ = [T̄/β̄, S̄/γ̄, Ē/ρ̄]
+            （x̄ は、m 自身の制約の辞書の引数を含む。範囲パラメータを持たないメソッドでは R̄ は空）
 
 (E-Super) ⟨V.m[S̄; Ē](W̄), K⟩  →  ⟨V'.m[S̄; Ē](W̄), K⟩     ただし V ⇝ V'
-            I[T̄](V̄)↑Sj ⇝ Uj [T̄/β̄][V̄/d̄]（Uj は I の定義の Sj の辞書）     V ⇝ V' のとき V↑S ⇝ V'↑S
+            I[T̄; R̄](V̄)↑Sj ⇝ Uj⟨R̄⟩[T̄/β̄][V̄/d̄]     R̄ が閉じており |R̄| = |κ̄| のとき（Uj は I の定義の Sj の辞書）
+            V ⇝ V' のとき V↑S ⇝ V'↑S
 
-(D-Impl)  Cl[P] のメソッド mj の型を ∀γ̄j ρ̄j. (n̄j:Āj) → Bj ! εj とし、θ = [τ/P] とする（各 j）
+(D-Impl)  Fits(R̄I, κ̄) を満たす全ての R̄I について、θ = [τ⟨R̄I⟩/P] とし、
+          Cl[P] のメソッド mj の型を ∀γ̄j ρ̄j. (n̄j:Āj) → Bj ! εj、その範囲パラメータの個数を pj とする（各 j）
           Dj = fn mj[γ̄j; ρ̄j](n̄j; x̄j:Ājθ) : Bjθ ! εjθ = Mj     NamesWF(n̄j, Āj)
-          d̄ : Dict[Cl', β̄'], x̄j : Ājθ; Bjθ ⊢c Mj : Bjθ ! εjθ（各 j）
-          Cl の上位の型クラスを S1, …, Sl とする     d̄ : Dict[Cl', β̄'] ⊢v Ui : Dict[Si, τ]（各 i）
+          d̄ : Dict[Cl', β̄'], x̄j : Ājθ; Bjθ ⊢c Mj⟨R̄I⟩pj : Bjθ ! εjθ（各 j。mj 自身の範囲パラメータの下で）
+          Cl の上位の型クラスを S1, …, Sl とする     d̄ : Dict[Cl', β̄'] ⊢v Ui⟨R̄I⟩ : Dict[Si, τ⟨R̄I⟩]（各 i）
           ─────────────────────────────────────────────
-          impl I[β̄](d̄ : Dict[Cl', β̄']) : Dict[Cl, τ] = { S1 = U1, …, Sl = Ul; m1 = D1, …, mk = Dk } は型が付く
+          impl I[β̄; κ̄](d̄ : Dict[Cl', β̄']) : Dict[Cl, τ] = { S1 = U1, …, Sl = Ul; m1 = D1, …, mk = Dk } は型が付く
 ```
 
-`↑` を含む辞書は値であり、メソッドの呼び出しの辞書になるまでそのまま受け渡す。メソッドの呼び出しの辞書が `↑` を含むときは、E-Super が `↑` を一段ずつ取り出し、実装の辞書 `I[T̄](V̄)` の形になったところで E-Meth を使う。V-Super と E-Super により、`↑` で取り出した辞書は、上位の型クラス（superclass）の実装の辞書と同じ働きをする。E-Super を値の等しさでなく遷移として定めるのは、上位の型クラス（superclass）の辞書が互いを指す実装の定義で、実装の辞書に行き着かずに進行が破れるのを避けるためである（そのような定義では、E-Super の遷移が終わらない）。
+`↑` を含む辞書は値であり、メソッドの呼び出しの辞書になるまでそのまま受け渡す。メソッドの呼び出しの辞書が `↑` を含むときは、E-Super が `↑` を一段ずつ取り出し、実装の辞書 `I[T̄; R̄](V̄)` の形になったところで E-Meth を使う。V-Super と E-Super により、`↑` で取り出した辞書は、上位の型クラス（superclass）の実装の辞書と同じ働きをする。E-Super を値の等しさでなく遷移として定めるのは、上位の型クラス（superclass）の辞書が互いを指す実装の定義で、実装の辞書に行き着かずに進行が破れるのを避けるためである（そのような定義では、E-Super の遷移が終わらない）。
+
+E-Super は、`R̄` の長さが I の範囲パラメータの個数と等しいことを求める（Lean の `Val.superStep`）。E-Meth は、`R̄I` と `R̄` の長さを宣言の個数と比べない。型の付いた辞書では、V-Dict が `Fits(R̄, κ̄)` を求めるので、二つの条件は一致する。進行と保存の証明は、型の付いた辞書だけを使う。
 
 D-Implの各メソッド本体は、対象型を代入する前の署名から得た`Qsig(Āj, Bj, εj)`で検査する。上位クラスの辞書は空Qで型付けする。
 
@@ -3505,7 +3512,7 @@ def Covers (n : Nat) (outer inner : Eff) : Prop :=
 
 許容を読む葉は、全ての適格な具体化について、関数の制約の照合と組込みの型引数の許容を要求する。組込みの葉は、宣言した深さでの署名の形成 `PrimSig.Scoped` も要求する。これらは値の置換の仮定から導く条件ではなく、表層の葉で検査する条件である。`Surface.RangeStandard.admits_instR` と `sat_instR` は合成表の全lookupについて許容と制約の照合の保存を示し、`signature_ranges` は同じ表の署名の範囲の形成を示す。
 
-全具体化を量化する葉は `Primitive`・`Satisfies`・`Admits`・`Signature`・`MethodRows`・`ExternalAdmits`・`RangesAdmit` である。`Surface.OpenLeafFormation` は、開いた範囲の深さで一度検査する型・行・依存列の形成、個数・kind・行とQの上限・NoFailの照合を定める。`PrimitiveCheck`・`AdmitsCheck` と標準表の保存から、`RangeStandard.primitive_of_check`・`satisfies_of_check`・`admits_of_check` が対応する葉を導く。任意の表でも、範囲閉の型引数は元の正規形（normal form）を保つので、一度の許容と制約の照合から同じ葉を得る。`SignatureCheck.sound` は開いた署名の形成から、型・行の代入と範囲の具体化の交換を使い、具体化後の署名の全欄を導く。`MethodRowsCheck.sound` は行の形成とNoFailの照合の保存を使う。単相の外部署名の許容は、空の型引数列から `external_of_check` で得る。
+全具体化を量化する葉は `Primitive`・`Satisfies`・`Admits`・`Signature`・`MethodRows`・`ExternalAdmits`・`RangesAdmit` である。`Surface.OpenLeafFormation` は、開いた範囲の深さで一度検査する型・行・依存列の形成、個数・kind・行とQの上限・NoFailの照合を定める。`PrimitiveCheck`・`AdmitsCheck` と標準表の保存から、`RangeStandard.primitive_of_check`・`satisfies_of_check`・`admits_of_check` が対応する葉を導く。任意の表でも、範囲閉の型引数は元の正規形（normal form）を保つので、一度の許容と制約の照合から同じ葉を得る。制約の関係が宣言の要約から読む関係であることを構成時に確かめた表（`RangeAdmission.sat`）では、開いた範囲を含む型引数についても、`PredicateRangeLeaves.satisfies_of_check`・`admits_of_check` で `Satisfies`・`Admits` を得る。そのような表は、持つ組込みの署名の許容が範囲の具体化で保たれることも構成時に確かめている（`RangeAdmission.primitive`）ので、開いた範囲を含む型引数についても、`PredicateRangeLeaves.primitive_of_instR` で `Primitive` を得る。`SignatureCheck.sound` は開いた署名の形成から、型・行の代入と範囲の具体化の交換を使い、具体化後の署名の全欄を導く。`MethodRowsCheck.sound` は行の形成とNoFailの照合の保存を使う。単相の外部署名の許容は、空の型引数列から `external_of_check` で得る。
 
 標準表の範囲の許容は `RangeArguments` と `RangeStandard.RangeCheck` を一度照合する。全Top、一引数の対象操作、widenの二つの添字の被覆（covering）を区別し、`ranges_of_check` が全具体化の `RangesAdmit` を導く。任意の表の固定範囲だけの呼出しは、元の範囲の許容から `ranges_of_fixed` で導く。型・効果・依存列の範囲閉性は `Surface.OpenRangeFormationCheck` が構文と原子の有限支持を走査して確認する。型・行の `WF` と、効果の原子の範囲の上限の検査を区別する。
 
@@ -3801,7 +3808,7 @@ refinedのselfとTel.paramの下ではupValueTermsを使う。恒等・合成・
 
 `CheckFinite` は、案内に現れる型・効果を有限の原子の一覧に対する表現へ写し、その結果の支持を入力条件によらず示す。支持を満たす案内では写す前後が等しい（`guide_eq`）。実入口の健全性は、計算した案内のこの支持と `guideSound` を合成して得る。案内の支持を外部の前提に足さない。宣言の本体は `inferBlockExpected` が署名の結果型・効果を末尾の式へ渡し、値の篩の導入も同じ規則で再検査する。ハンドラ（handler）の推論は、継続（continuation）ごとの再開の引数の効果を集めて反復し、生成した案内で厳密な検査を行う。
 
-`Check.BuiltinSource` は、任意の組込みの表、宣言データから構成する標準表、判定の内部行を加えた標準表、範囲の許容を真とする表と、名前解決した内部行を元の構成元の表へ重ねた表を区別する。標準表の構成子（constructor） `.standard P B h` は、宣言データから構成した表 B と構成の等号 `h : B = StandardModel.builtins P` を持つ（既定値は構成した表と `rfl`）。判定の内部行を加えた標準表の構成子（constructor） `.predicates T rows B h` も同じく、構成した表 B と `h : B = PredicateProjection.Table.builtins T rows` を持つ。重ねた表 `.resolved base rows` は、元の構成元の表の署名と応答を、内部行の署名と応答で上書きする（`predicateOverlay`）。`Check.Input.B` は、構成元が持つ表か、元の表に内部行を重ねた表を返す。構成元が表を値として持ち、重ねる操作は内部行の署名と応答だけを計算するので、検査器と受理の関数、実入口の準備（`CheckPreparation.prepare`）はどの構成元でも実行できる。理由: 標準表の構成は応答の欄に実行できない定義を含むので、構成元が表を値として持たないと、表を読む検査器全体が実行できなくなるためである。任意の表では、開いた型引数の範囲閉性を検査して元の許容を使う。標準表では `RangeStandard` の具体化保存から許容の葉を導く。範囲許容を真とする構成は、元の表の許容の保存を仮定せず、実際に読む表の `admitsR` を定義する。範囲引数（scope argument）の個数と種類は別に検査する。`.custom B` は元の B と定義的に同じである。
+`Check.BuiltinSource` は、任意の組込みの表、宣言データから構成する標準表、判定の内部行を加えた標準表、範囲の許容を真とする表と、名前解決した内部行を元の構成元の表へ重ねた表を区別する。標準表の構成子（constructor） `.standard P B h` は、宣言データから構成した表 B と構成の等号 `h : B = StandardModel.builtins P` を持つ（既定値は構成した表と `rfl`）。判定の内部行を加えた標準表の構成子（constructor） `.predicates T rows B h` も同じく、構成した表 B と `h : B = PredicateProjection.Table.builtins T rows` を持つ。重ねた表 `.resolved base rows` は、元の構成元の表の署名と応答を、内部行の署名と応答で上書きする（`predicateOverlay`）。`Check.Input.B` は、構成元が持つ表か、元の表に内部行を重ねた表を返す。構成元が表を値として持ち、重ねる操作は内部行の署名と応答だけを計算するので、検査器と受理の関数、実入口の準備（`CheckPreparation.prepare`）はどの構成元でも実行できる。理由: 標準表の構成は応答の欄に実行できない定義を含むので、構成元が表を値として持たないと、表を読む検査器全体が実行できなくなるためである。任意の表では、開いた型引数の範囲閉性を検査して元の許容を使う。検査した表（`.checkedCustom B ranges`）は、その制約の関係と宣言の要約の制約の関係の等号（`RangeAdmission.sat`）と、組込みの署名の許容の範囲の具体化での保存（`RangeAdmission.primitive`）も持つので、制約の葉、関数の許容の葉と組込みの許容の葉は、開いた範囲を含む型引数を受ける（`constraintTypeArguments`）。標準表では `RangeStandard` の具体化保存から許容の葉を導く。範囲許容を真とする構成は、元の表の許容の保存を仮定せず、実際に読む表の `admitsR` を定義する。範囲引数（scope argument）の個数と種類は別に検査する。`.custom B` は元の B と定義的に同じである。
 
 `CheckOpen` は、宣言した範囲の種類列の下で同じ97規則を検査する。`CheckOpenFormation` は、その深さで注釈・署名・組込みの宣言を検査し、`CheckOpenArgumentLeaves` は七つの全具体化の葉を有限な検査から構成する。範囲写像は原子の有限一覧を走査して計算し、`CheckOpenRangeSupport` が支持の検査成功から数学的な写像との一致を示す。構成子（constructor）の欄の範囲閉性は `constructorsClosed` で実際に検査し、一覧の完全性と合わせて使う。この検査の成功を外部の信頼条件にしない。`CheckOpenInfer` は同じソースから型・効果・案内を計算し、`CheckOpen.guideSound` と `checkBlockAt_sound` が再検査の成功を `OpenSurface` の導出へ写す。
 

@@ -1,0 +1,13 @@
+// 範囲パラメータを持つ実装のメソッドは、自身の範囲パラメータを宣言できない（E0345）。
+import Benitoite.Unofficial.Scope
+trait Keep[T]
+  function keep(value: T) -> T
+end trait
+implement[range R: path] Keep[Scope.PathIn[R]]
+  function keep[range S: path](value: Scope.PathIn[R]) -> Scope.PathIn[R]
+    return value
+  end function
+end implement
+function main() -> Unit
+  return ()
+end function

@@ -241,8 +241,14 @@ pub struct TraitInfo {
 /// 上位の型クラスの辞書の作り方（02-07「Dictionaries and method calls」の辞書の式）。
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum DictRecipe {
-    /// 実装の辞書。`args` はその実装の制約の辞書の作り方（制約を持たなければ空）
-    Impl { imp: ImplIdx, args: Vec<DictRecipe> },
+    /// 実装の辞書。`args` はその実装の制約の辞書の作り方（制約を持たなければ空）、`ranges` は
+    /// 実装の範囲パラメータへ渡す閉じた範囲の、範囲の表（`CompiledProgram::ranges`）の番号
+    /// （範囲パラメータを持たなければ空）
+    Impl {
+        imp: ImplIdx,
+        args: Vec<DictRecipe>,
+        ranges: Vec<u32>,
+    },
     /// この実装の i 番目の制約の辞書
     Param(u16),
     /// 上位の型クラスの `index` 番目の辞書
@@ -257,6 +263,9 @@ pub struct ImplInfo {
     pub trait_: TraitIdx,
     /// 実装の型パラメータの制約の辞書の数
     pub dict_arity: u16,
+    /// 実装の範囲パラメータの数。辞書の値は、制約の辞書の後に範囲の値をこの数だけ持つ
+    /// （02-08「Runtime scope arguments」）
+    pub range_arity: u16,
     /// メソッドの原型（型クラスのメソッドの順）
     pub methods: Vec<ProtoIdx>,
     /// 上位の型クラスの辞書の作り方（型クラスの上位の型クラスの順）

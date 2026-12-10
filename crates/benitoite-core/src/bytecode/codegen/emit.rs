@@ -1424,16 +1424,26 @@ impl<'p> Gen<'p> {
                 Ok(())
             }
             DictKind::Impl {
-                impl_decl, args, ..
+                impl_decl,
+                args,
+                ranges,
+                ..
             } => {
                 let index = self.implementation(*impl_decl)?;
-                if args.is_empty() {
+                if args.is_empty() && ranges.is_empty() {
                     let k = self.constant(ConstDesc::Dict(index))?;
                     fg.load(dst, k, Some(d.origin))
                 } else {
+                    // 辞書の値は制約の辞書の後に実装の範囲の値を持つ（設計書 02-08「Runtime scope arguments」）。
                     let mark = fg.next_reg;
-                    let base = fg.alloc_block(count(args.len())?);
+                    let base = fg.alloc_block(count(args.len().saturating_add(ranges.len()))?);
                     self.dicts(fg, args, base)?;
+                    self.range_values(
+                        fg,
+                        ranges,
+                        base.saturating_add(count(args.len())?),
+                        d.origin,
+                    )?;
                     fg.emit(
                         Instr::abc(Opcode::Dict, r16(dst), r16(index.0), r16(base)),
                         Some(d.origin),
@@ -1639,6 +1649,19 @@ impl<'p> Gen<'p> {
         fg.release(mark);
         Ok(())
     }
+    /// 閉じた範囲の式を範囲の表に置き、その番号を返す（設計書 02-08「Runtime scope arguments」）。
+    pub(super) fn closed_range(
+        &mut self,
+        closed: &crate::types::scope::expr::RangeExpr,
+    ) -> CgResult<u32> {
+        if let Some(i) = self.out.ranges.iter().position(|r| r == closed) {
+            count(i)
+        } else {
+            let i = count(self.out.ranges.len())?;
+            self.out.ranges.push(closed.clone());
+            Ok(i)
+        }
+    }
     #[inline(never)]
     fn range_values(
         &mut self,
@@ -1650,13 +1673,7 @@ impl<'p> Gen<'p> {
         for (i, range) in ranges.iter().enumerate() {
             let dst = base.saturating_add(count(i)?);
             if let Some(closed) = range.range() {
-                let index = if let Some(i) = self.out.ranges.iter().position(|r| r == closed) {
-                    count(i)?
-                } else {
-                    let i = count(self.out.ranges.len())?;
-                    self.out.ranges.push(closed.clone());
-                    i
-                };
+                let index = self.closed_range(closed)?;
                 let k = self.constant(ConstDesc::Int(i64::from(index)))?;
                 fg.load(dst, k, Some(origin))?;
             } else if let Some(key) = Key::range(range) {

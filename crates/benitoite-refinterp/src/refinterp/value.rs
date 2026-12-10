@@ -20,7 +20,13 @@ pub(super) enum Value {
     Location(usize),
     Resource(ResourceId),
     Opaque(u32),
-    Dict { code: DictCode, args: Rc<Values> },
+    /// 辞書。`ranges` は実装の範囲パラメータへ渡した閉じた範囲（01-12 の `I[T̄; R̄](V̄)` の R̄。
+    /// 上位の型クラスの辞書と範囲パラメータを持たない実装では空）
+    Dict {
+        code: DictCode,
+        args: Rc<Values>,
+        ranges: Rc<[benitoite_core::types::scope::expr::RangeExpr]>,
+    },
     Map(Rc<Values>),
     Set(Rc<Values>),
     Int(i64),
@@ -31,10 +37,16 @@ pub(super) enum Value {
     Unit,
     Str(Rc<str>),
     Bytes(Rc<[u8]>),
-    Ctor { tag: u32, args: Rc<Values> },
+    Ctor {
+        tag: u32,
+        args: Rc<Values>,
+    },
     List(Rc<Values>),
     Func(Rc<Closure>),
-    IoError { kind: u32, reason: Rc<str> },
+    IoError {
+        kind: u32,
+        reason: Rc<str>,
+    },
     Int8(i8),
     Int16(i16),
     Int32(i32),

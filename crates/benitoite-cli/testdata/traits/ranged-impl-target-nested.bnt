@@ -1,0 +1,14 @@
+// 対象が範囲付きの型を中に持つ型の頭は断る（E0345）。対象は範囲の添字を持つ標準の型そのものに限る。
+import Benitoite.Unofficial.Scope
+trait Keep[T]
+  function keep(value: T) -> T
+end trait
+
+implement[range R: path] Keep[List[Scope.PathIn[R]]]
+  function keep(value: List[Scope.PathIn[R]]) -> List[Scope.PathIn[R]]
+    return value
+  end function
+end implement
+function main() -> Unit
+  return ()
+end function

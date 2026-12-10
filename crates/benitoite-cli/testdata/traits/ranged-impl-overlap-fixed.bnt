@@ -1,0 +1,19 @@
+// 量化した頭と特定の範囲の頭は同じ（型クラス, 型構成子）に並べられない（E0702）。
+import Benitoite.Unofficial.Scope
+trait Keep[T]
+  function keep(value: T) -> T
+end trait
+
+implement[range R: path] Keep[Scope.PathIn[R]]
+  function keep(value: Scope.PathIn[R]) -> Scope.PathIn[R]
+    return value
+  end function
+end implement
+implement Keep[Scope.PathIn["/data/**"]]
+  function keep(value: Scope.PathIn["/data/**"]) -> Scope.PathIn["/data/**"]
+    return value
+  end function
+end implement
+function main() -> Unit
+  return ()
+end function

@@ -212,6 +212,10 @@ pub enum DictKind {
         impl_decl: NodeId,
         tys: Vec<TypeArg>,
         args: Vec<DictVal>,
+        /// 実装の範囲パラメータへ渡す範囲（01-12 の `I[T̄; R̄](V̄)` の R̄）。閉じた範囲と呼出し元の範囲変数を持つ。
+        /// コード生成は関数の範囲パラメータと同じく範囲の値へ下ろし、辞書の値に持たせる
+        /// （設計書 02-08「Runtime scope arguments」）。
+        ranges: Vec<crate::types::builtin::RangeIndex>,
     },
     /// 上位の型クラスの辞書 `V↑S`。`index` は `V` の型クラスの上位の型クラスの並び（`TraitDef::supers`）の位置
     Super { of: Box<DictVal>, index: u32 },
@@ -520,6 +524,9 @@ pub struct ImplDef<C> {
     pub target: TypeArg,
     /// 実装の型パラメータの制約（辞書 d̄ の順）
     pub dict_params: Vec<ClassConstraint>,
+    /// 実装の範囲パラメータの種類（01-12 の `impl I[β̄; κ̄]` の κ̄）。範囲パラメータを持たない実装では空。
+    /// メソッドの本体では、実装の範囲変数が範囲の番号の先頭を占める（設計書 01-06「Type classes (first release)」）
+    pub ranges: Vec<crate::types::scope::Kind>,
     /// 上位の型クラスの辞書 Ū（`TraitDef::supers` の順）
     pub supers: Vec<DictVal>,
     /// メソッドの定義（`TraitDef::methods` の順）

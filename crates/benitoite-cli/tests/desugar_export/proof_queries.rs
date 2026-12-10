@@ -1671,7 +1671,7 @@ mod tests {
             json!({"header":{"proofSteps":null},"implementation":owner,"method":method,
                 "effectiveProofSteps":steps})
         };
-        corpus["version"] = json!(21);
+        corpus["version"] = json!(22);
         let input = &mut corpus["inputs"][0];
         input["classes"] = json!([
             {"name":"class:1","methods":[{"name":"meth:1"}]},
@@ -1706,7 +1706,7 @@ mod tests {
             answer(&bytes, builtins.as_bytes(), stdlib.as_bytes(), &queries)
         };
         let response =
-            answer_for(&corpus, request.clone(), true).expect("corpus 21 selected limit");
+            answer_for(&corpus, request.clone(), true).expect("corpus 22 selected limit");
         let row = &response["responses"][0];
         assert_eq!(row["path"], body_path);
         assert_eq!(row["index"], 0);
@@ -1732,7 +1732,7 @@ mod tests {
         let mut wrong = corpus.clone();
         wrong["version"] = json!(20);
         let error = answer_for(&wrong, request.clone(), true).expect_err("old version");
-        assert_eq!(error, "invalid corpus version, expected 21");
+        assert_eq!(error, "invalid corpus version, expected 22");
 
         let mut wrong = corpus.clone();
         wrong["inputs"][0]["definitions"][1]["scope"]["inScope"]["surface"]["method"] =
@@ -1993,7 +1993,7 @@ mod tests {
             "profile": catalog["profile"],
             "digest": digest(CATALOG).expect("catalog digest")
         });
-        let corpus = json!({"version":21,"standardTable":identity,"inputs":[{
+        let corpus = json!({"version":22,"standardTable":identity,"inputs":[{
             "group":"fixture","name":"depth","excluded":[],"logicCertificates":[],
             "dataTypes":[],"records":[],"classes":[],"impls":[],
             "constants":[],

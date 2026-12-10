@@ -68,6 +68,7 @@ fn implementation(
         name: name.into(),
         trait_,
         dict_arity,
+        range_arity: 0,
         methods: vec![method],
         supers,
     });
@@ -297,6 +298,7 @@ fn superclass_recipes_select_the_correct_dictionary() {
             0 => DictRecipe::Impl {
                 imp: leaf_imp,
                 args: vec![],
+                ranges: vec![],
             },
             1 => DictRecipe::Param(0),
             2 => DictRecipe::Super {
@@ -309,6 +311,7 @@ fn superclass_recipes_select_the_correct_dictionary() {
                     of: Box::new(DictRecipe::Param(0)),
                     index: 0,
                 }],
+                ranges: vec![],
             },
             _ => unreachable!(),
         };

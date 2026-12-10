@@ -1794,6 +1794,7 @@ impl Surface<'_> {
                 impl_decl,
                 type_args,
                 args,
+                ranges,
             } => {
                 if let Some(reason) = unsupported_target(
                     &self
@@ -1814,10 +1815,23 @@ impl Surface<'_> {
                     .iter()
                     .map(|d| self.dictionary(d, env))
                     .collect::<Result<_, String>>()?;
-                tagged(
-                    "impl",
-                    json!({"name":impl_name(*impl_decl),"tys":tys,"args":args}),
-                )
+                let ranges: Vec<_> = ranges
+                    .iter()
+                    .map(|r| self.range_index(r))
+                    .collect::<Result<_, String>>()?;
+                // 範囲パラメータを持つ実装の辞書だけを `implRanges` で書き、従来の辞書の形を保つ
+                // （設計書 07-04「Exchange format versions」）。
+                if ranges.is_empty() {
+                    tagged(
+                        "impl",
+                        json!({"name":impl_name(*impl_decl),"tys":tys,"args":args}),
+                    )
+                } else {
+                    tagged(
+                        "implRanges",
+                        json!({"name":impl_name(*impl_decl),"tys":tys,"args":args,"ranges":ranges}),
+                    )
+                }
             }
             DictExpr::Clause {
                 clause,
@@ -5250,6 +5264,7 @@ impl Core<'_> {
                 impl_decl,
                 tys,
                 args,
+                ranges,
             } => {
                 if let Some(reason) = unsupported_target(
                     &self
@@ -5271,10 +5286,15 @@ impl Core<'_> {
                     .iter()
                     .map(|d| self.dictionary(d, env))
                     .collect::<Result<_, String>>()?;
-                tagged(
-                    "dict",
-                    json!({"name":impl_name(*impl_decl),"tys":tys,"args":args}),
-                )
+                let ranges: Vec<_> = ranges
+                    .iter()
+                    .map(|r| self.surface.range_index(r))
+                    .collect::<Result<_, String>>()?;
+                let mut dict = json!({"name":impl_name(*impl_decl),"tys":tys,"args":args});
+                if !ranges.is_empty() {
+                    set_json_field(&mut dict, "ranges", json!(ranges))?;
+                }
+                tagged("dict", dict)
             }
             c::DictKind::Param(var) => match env.iter().rev().position(|s| s.variable(*var)) {
                 Some(index) => tagged("var", json!({"index":index})),
@@ -8279,6 +8299,7 @@ pub fn named_class_tables(p: &CheckedProgram, core: &c::CoreProgram) -> Result<V
             i.methods.iter().map(|m| m.binding).collect::<Vec<_>>()
         );
         require_eq!(info.supers.len(), i.supers.len());
+        require_eq!(info.ranges, i.ranges);
         let cl = p
             .types
             .traits
@@ -8313,13 +8334,20 @@ pub fn named_class_tables(p: &CheckedProgram, core: &c::CoreProgram) -> Result<V
             effects: EffectSet::empty(),
             wrote_io_all: false,
         };
+        // 実装の行の対象と制約は、実装の範囲パラメータの文脈で書く（07-04「Exchange format versions」）。
+        // 型クラスの行が残した範囲の上限を引き継がない。
+        s.range_bound = Some(info.ranges.len());
         let header = s.header(&scheme)?;
-        impls.push(
-            json!({"name":impl_name(i.impl_decl),"tparams":json_field(&header, "tparams")?,
+        let mut entry = json!({"name":impl_name(i.impl_decl),"tparams":json_field(&header, "tparams")?,
             "dictParams":s.dict_params(&info.class_constraints)?,"cls":class_name(i.class),
-            "target":s.type_arg(&info.target)?}),
-        );
+            "target":s.type_arg(&info.target)?});
+        if !info.ranges.is_empty() {
+            let kinds: Vec<_> = info.ranges.iter().map(|k| scope_export::kind(*k)).collect();
+            set_json_field(&mut entry, "rparams", json!(kinds))?;
+        }
+        impls.push(entry);
     }
+    s.range_bound = None;
     require!(
         s.outside.is_empty(),
         "unsupported class/implementation declaration: {:?}",

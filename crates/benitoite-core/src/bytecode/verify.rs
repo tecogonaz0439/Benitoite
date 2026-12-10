@@ -131,7 +131,7 @@ fn verify_tables(p: &CompiledProgram) -> Result<(), VerifyError> {
                     .impl_info(*imp)
                     .ok_or_else(|| error(id, None, "constant implementation is missing"))?;
                 check(
-                    info.dict_arity == 0,
+                    info.dict_arity == 0 && info.range_arity == 0,
                     "constant dictionary requires parameters",
                 )?;
             }
@@ -180,13 +180,20 @@ fn verify_tables(p: &CompiledProgram) -> Result<(), VerifyError> {
         let mut pending: Vec<_> = info.supers.iter().collect();
         while let Some(recipe) = pending.pop() {
             match recipe {
-                DictRecipe::Impl { imp, args } => {
+                DictRecipe::Impl { imp, args, ranges } => {
                     let target = p.impl_info(*imp).ok_or_else(|| {
                         error(id, None, "dictionary recipe implementation is missing")
                     })?;
                     check(
-                        args.len() == usize::from(target.dict_arity),
+                        args.len() == usize::from(target.dict_arity)
+                            && ranges.len() == usize::from(target.range_arity),
                         "dictionary recipe arity mismatch",
+                    )?;
+                    check(
+                        ranges
+                            .iter()
+                            .all(|r| usize::try_from(*r).is_ok_and(|r| r < p.ranges.len())),
+                        "dictionary recipe range is missing",
                     )?;
                     pending.extend(args);
                 }
@@ -328,9 +335,11 @@ fn verify_proto(p: &CompiledProgram, id: ProtoIdx, proto: &Proto) -> Result<(), 
             Opcode::Con | Opcode::ConR => p
                 .ctor(CtorIdx(u32::from(instr.b())))
                 .map(|info| (instr.c(), info.arity)),
-            Opcode::Dict => p
-                .impl_info(ImplIdx(u32::from(instr.b())))
-                .map(|info| (instr.c(), info.dict_arity)),
+            Opcode::Dict => p.impl_info(ImplIdx(u32::from(instr.b()))).and_then(|info| {
+                info.dict_arity
+                    .checked_add(info.range_arity)
+                    .map(|n| (instr.c(), n))
+            }),
             Opcode::Perform => p
                 .op(OpIdx(u32::from(instr.b())))
                 .map(|info| (instr.c(), info.arity)),
@@ -781,6 +790,7 @@ mod tests {
                 name: "T[Unit]".into(),
                 trait_: TraitIdx(0),
                 dict_arity: 1,
+                range_arity: 0,
                 methods: vec![ProtoIdx(2)],
                 supers: vec![DictRecipe::Param(0)],
             }],
@@ -1050,12 +1060,14 @@ mod tests {
                 p.impls[0].supers[0] = DictRecipe::Impl {
                     imp: ImplIdx(99),
                     args: vec![],
+                    ranges: vec![],
                 }
             }),
             ("recipe arity", None, |p| {
                 p.impls[0].supers[0] = DictRecipe::Impl {
                     imp: ImplIdx(0),
                     args: vec![],
+                    ranges: vec![],
                 }
             }),
             ("recipe parameter", None, |p| {

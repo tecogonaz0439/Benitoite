@@ -511,7 +511,7 @@ pub fn execute<'p, 'e>(
                 builder_instruction(ctx, proto, calls, window, instr, opcode)?;
                 return Ok(after_alloc(state, ctx));
             }
-            Opcode::GetDict => traits::get_dict(window, calls, ctx, instr)?,
+            Opcode::GetDict => traits::get_dict(program, window, calls, ctx, instr)?,
             Opcode::Dict => {
                 traits::dict(program, window, ctx, instr)?;
                 return Ok(after_alloc(state, ctx));

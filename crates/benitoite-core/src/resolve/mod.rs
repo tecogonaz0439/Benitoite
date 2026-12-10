@@ -252,8 +252,33 @@ impl ResolveOutput {
     ///
     /// 範囲変数の番号は宣言ごとに振るので、型を表示する本体の宣言から名前を引く。診断と
     /// 実行時の値 `CheckError.expected` が同じ名前の表で型を表示するために共有する
-    /// （設計書 03-06「Refinement」）。
+    /// （設計書 03-06「Refinement」）。範囲で量化した実装のメソッドでは、実装の範囲パラメータが
+    /// 範囲の番号の先頭を占めるので、実装の名前をメソッド自身の名前の前に並べる
+    /// （設計書 01-06「Type classes (first release)」）。
     pub fn range_param_names(&self, owner: NodeId) -> Vec<String> {
+        let own = self.declared_range_param_names(owner);
+        let implementation = self
+            .decls
+            .get(owner)
+            .and_then(|id| self.bindings.get(*id))
+            .and_then(|binding| {
+                if let BindingKind::ImplFn { impl_decl } = binding.kind {
+                    Some(impl_decl)
+                } else {
+                    None
+                }
+            });
+        match implementation {
+            Some(impl_decl) => {
+                let mut names = self.declared_range_param_names(impl_decl);
+                names.extend(own);
+                names
+            }
+            None => own,
+        }
+    }
+    /// 宣言 `owner` 自身が宣言した範囲パラメータの名前を、宣言の順に並べる。
+    fn declared_range_param_names(&self, owner: NodeId) -> Vec<String> {
         let mut names = self
             .bindings
             .iter()

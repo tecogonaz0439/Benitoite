@@ -1,0 +1,14 @@
+// 範囲パラメータを対象の範囲に使わない頭は断る（E0345）。
+import Benitoite.Unofficial.Scope
+trait Keep[T]
+  function keep(value: T) -> T
+end trait
+
+implement[range R: path] Keep[Scope.PathIn["/data/**"]]
+  function keep(value: Scope.PathIn["/data/**"]) -> Scope.PathIn["/data/**"]
+    return value
+  end function
+end implement
+function main() -> Unit
+  return ()
+end function

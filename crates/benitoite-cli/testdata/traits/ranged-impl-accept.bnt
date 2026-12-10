@@ -1,0 +1,44 @@
+// 範囲で量化した実装の頭（implement[range R: path] C[O[R]]）。開いた範囲・閉じた範囲・Top の呼出しと、
+// 宣言と同じ効果で書いたメソッドを、宣言の効果（Top）で呼ぶ形を受理する。
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+
+trait Keep[T]
+  function keep(value: T) -> T
+end trait
+
+implement[range R: path] Keep[Scope.PathIn[R]]
+  function keep(value: Scope.PathIn[R]) -> Scope.PathIn[R]
+    return value
+  end function
+end implement
+
+function keepOpen[range R: path](p: Scope.PathIn[R]) -> Scope.PathIn[R]
+  return Keep.keep(value: p)
+end function
+
+function keepFixed(p: Scope.PathIn["/data/**"]) -> Scope.PathIn["/data/**"]
+  return Keep.keep(value: p)
+end function
+
+function keepTop(p: Scope.PathIn) -> Scope.PathIn
+  return Keep.keep(value: p)
+end function
+
+trait Store[T]
+  function store(value: T) -> Unit uses File.Write
+end trait
+
+implement[range R: path] Store[Scope.PathIn[R]]
+  function store(value: Scope.PathIn[R]) -> Unit uses File.Write
+    return ()
+  end function
+end implement
+
+function save[range R: path](p: Scope.PathIn[R]) -> Unit uses File.Write
+  Store.store(value: p)
+end function
+
+function main() -> Unit
+  return ()
+end function

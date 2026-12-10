@@ -810,25 +810,18 @@ pub(super) fn parse_type_params(
     depth: u32,
     full: bool,
 ) -> PResult<Vec<TypeParamDecl>> {
-    parse_type_params_in(p, depth, full, false, false)
-}
-/// 実装の頭の型パラメータを読む。関数と同じ並びで読むが、実装の頭は範囲パラメータを
-/// 持てない（名前解決が E0345 で断る）ので、`[R: path]` に `range` を足す修正案を
-/// 付けない。足すと E0345 になる（設計書 02-10「Suggestions」）。
-pub(super) fn parse_impl_type_params(p: &mut Parser, depth: u32) -> PResult<Vec<TypeParamDecl>> {
-    parse_type_params_in(p, depth, true, false, true)
+    parse_type_params_in(p, depth, full, false)
 }
 /// 型の別名の型パラメータを読む。範囲パラメータを書けるので、`[R: path]` の
 /// `range` の書き忘れにも範囲パラメータの修正案を添える。
 pub(super) fn parse_alias_type_params(p: &mut Parser, depth: u32) -> PResult<Vec<TypeParamDecl>> {
-    parse_type_params_in(p, depth, false, true, false)
+    parse_type_params_in(p, depth, false, true)
 }
 fn parse_type_params_in(
     p: &mut Parser,
     depth: u32,
     full: bool,
     alias: bool,
-    impl_head: bool,
 ) -> PResult<Vec<TypeParamDecl>> {
     if !p.eat(TokenKind::LBracket) {
         return Ok(Vec::new());
@@ -843,7 +836,7 @@ fn parse_type_params_in(
             allow_empty: false,
             indexed: false,
         },
-        |p, depth, out| push_type_param(p, depth, full, alias, impl_head, out),
+        |p, depth, out| push_type_param(p, depth, full, alias, out),
         |_, _| {},
     )
 }
@@ -875,20 +868,6 @@ fn report_missing_range_keyword(p: &mut Parser, name: &Name, kind: &Name) {
             .build(),
     );
 }
-/// 実装の頭の `[R: path]`。関数の頭と同じ E0222 にするが、`range` を足す置き換えは
-/// 付けず、実装の頭が範囲パラメータを持てないことを注記で示す（data・record の E0425 の
-/// `range_kind` と同じ趣旨。設計書 02-10「Suggestions」）。
-fn report_range_kind_in_impl_head(p: &mut Parser, name: &Name, kind: &Name) {
-    p.report(
-        DiagBuilder::new(DiagCode::E0222)
-            .arg("name", &kind.text)
-            .arg("param", &name.text)
-            .arg("kind", &kind.text)
-            .primary(kind.span)
-            .note("range_impl_head")
-            .build(),
-    );
-}
 /// 範囲パラメータを持てない宣言（data・record・外部の型）の `[R: path]`。制約の誤りの
 /// E0425 に、範囲パラメータの種類の語であることと、書ける宣言を添える。
 fn report_range_kind_not_allowed(p: &mut Parser, name: &Name, kind: &Name) {
@@ -915,7 +894,6 @@ fn push_type_param(
     depth: u32,
     full: bool,
     alias: bool,
-    impl_head: bool,
     out: &mut Vec<TypeParamDecl>,
 ) -> PResult<()> {
     p.enter(depth)?;
@@ -1004,11 +982,9 @@ fn push_type_param(
                 if matches!(kind, TypeParamKind::Value)
                     && range_parameter_kind(&constraint.text).is_some()
                 {
-                    if impl_head {
-                        report_range_kind_in_impl_head(p, &name, &constraint);
-                    } else {
-                        report_missing_range_keyword(p, &name, &constraint);
-                    }
+                    // 実装の頭も範囲パラメータを一つ持てるので、関数の頭と同じ修正案を付ける
+                    // （設計書 01-06「Type classes (first release)」・02-10「Suggestions」）。
+                    report_missing_range_keyword(p, &name, &constraint);
                 } else if let Some(kind) = traits::builtin_constraint(p, &constraint) {
                     constraints.push(ConstraintRef::Builtin {
                         span: constraint.span,
@@ -1886,7 +1862,7 @@ mod tests {
             assert_eq!(
                 diagnostic.notes,
                 [
-                    "`path` is a range parameter kind, but this declaration cannot take range parameters; only functions, type aliases, methods, and effect operations take them"
+                    "`path` is a range parameter kind, but this declaration cannot take range parameters; only functions, type aliases, methods, implementations, and effect operations take them"
                 ],
                 "{source}"
             );

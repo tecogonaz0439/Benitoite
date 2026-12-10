@@ -1,0 +1,16 @@
+// 量化した実装の頭の範囲変数が、メソッドの引数の関数型の引数（逆変の位置）に現れる形を受理する。
+import Benitoite.Unofficial.Scope
+trait Apply[T]
+  function apply(value: T, f: function(x: T) -> Boolean) -> Boolean
+end trait
+implement[range R: path] Apply[Scope.PathIn[R]]
+  function apply(value: Scope.PathIn[R], f: function(x: Scope.PathIn[R]) -> Boolean) -> Boolean
+    return f(x: value)
+  end function
+end implement
+function useApply[range R: path](p: Scope.PathIn[R], g: function(x: Scope.PathIn[R]) -> Boolean) -> Boolean
+  return Apply.apply(value: p, f: g)
+end function
+function main() -> Unit
+  return ()
+end function

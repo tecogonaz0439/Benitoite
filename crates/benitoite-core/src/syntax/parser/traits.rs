@@ -133,7 +133,7 @@ pub(super) fn parse_impl_decl(p: &mut Parser, depth: u32) -> PResult<Item> {
     p.enter(depth)?;
     let start = p.pos;
     let opened = p.bump().span;
-    let type_params = types::parse_impl_type_params(p, depth)?;
+    let type_params = types::parse_type_params(p, depth, true)?;
     let from = p.pos;
     let path = p.qual_name(true)?;
     let class = ClassRef {

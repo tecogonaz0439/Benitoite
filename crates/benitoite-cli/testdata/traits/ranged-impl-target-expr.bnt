@@ -1,0 +1,14 @@
+// 対象の添字が範囲変数そのものでなく範囲の式である頭は断る（E0520）。
+import Benitoite.Unofficial.Scope
+trait Keep[T]
+  function keep(value: T) -> T
+end trait
+
+implement[range R: path] Keep[Scope.PathIn["{R}/x"]]
+  function keep(value: Scope.PathIn["{R}/x"]) -> Scope.PathIn["{R}/x"]
+    return value
+  end function
+end implement
+function main() -> Unit
+  return ()
+end function

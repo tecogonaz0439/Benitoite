@@ -1,0 +1,18 @@
+// 実装のメソッドの uses File.Write[R] は宣言の効果の構造上の部分集合でない（E0711）。
+import Benitoite.Unofficial.Scope
+import Benitoite.Unofficial.IO.File
+trait Keep[T]
+  function keep(value: T) -> T
+end trait
+trait Store[T]
+  function store(value: T) -> Unit uses File.Write
+end trait
+
+implement[range R: path] Store[Scope.PathIn[R]]
+  function store(value: Scope.PathIn[R]) -> Unit uses File.Write[R]
+    return ()
+  end function
+end implement
+function main() -> Unit
+  return ()
+end function

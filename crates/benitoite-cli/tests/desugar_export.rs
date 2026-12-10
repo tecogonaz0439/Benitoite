@@ -176,7 +176,7 @@ end function
             builtins["version"].as_u64(),
             stdlib["version"].as_u64()
         ),
-        (Some(21), Some(10), Some(10))
+        (Some(22), Some(10), Some(10))
     );
     fs::remove_dir_all(dir).unwrap();
 }
@@ -454,7 +454,7 @@ end function
     stream.finish(&dir, "external");
     let corpus: Value =
         serde_json::from_slice(&fs::read(dir.join("external-corpus.json")).unwrap()).unwrap();
-    assert_eq!(corpus["version"], 21);
+    assert_eq!(corpus["version"], 22);
     let input = &corpus["inputs"][0];
     assert_eq!(input["excluded"], json!([]));
     let rows = input["externals"].as_array().unwrap();
@@ -1701,6 +1701,116 @@ fn export_independent_program_exchange() {
     assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
     independent.export("golden", "independent-program", checked, &stdlib);
     independent.finish(&output, "independent-program");
+}
+
+// 関門: 範囲で量化した実装を含むプログラムを交換へ書き出す（設計書 07-04「Exchange format versions」）。
+// 実装の行の rparams、表層の辞書の implRanges、核の辞書の ranges、メソッドの本体の rangeParams を
+// 確かめる。書き出した組は、形式化の実入口の例（RangedImplEntryExamples）の入力の写しと
+// バイトで一致しなければならない。写しは formal-shared に置き、形式化の検査の shared の単位が
+// 形式化の側の文書との一致を照合する（設計書 07-04「Tools and locations」）。書き出しが変わったら、
+// 形式化の側の文書を書き出し直し、その写しを formal-shared に置き直す。
+#[test]
+fn export_ranged_implementations() {
+    let output = export_directory("ranged-impl");
+    let stdlib = exchange::complete_stdlib().expect("checked standard library");
+    let mut stream = CorpusStream::new(&output, "ranged-impl-");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("testdata/traits");
+    let names = [
+        "ranged-impl-accept",
+        "ranged-impl-contravariant",
+        "ranged-impl-run",
+        "ranged-impl-dict-argument",
+        "ranged-impl-run-range-value",
+        "ranged-impl-builtin-type-argument",
+    ];
+    for name in names {
+        let source = fs::read(root.join(format!("{name}.bnt"))).unwrap();
+        let checked = pipeline::check_text(
+            name,
+            &source,
+            CheckOptions {
+                require_main: false,
+                deny_warnings: false,
+            },
+        );
+        assert_eq!(
+            checked.error_count(),
+            0,
+            "{name}: {:?}",
+            checked.diagnostics
+        );
+        stream.export("golden", name, checked, &stdlib);
+    }
+    stream.finish(&output, "ranged-impl");
+    let corpus: Value =
+        serde_json::from_slice(&fs::read(output.join("ranged-impl-corpus.json")).unwrap()).unwrap();
+    let inputs = corpus["inputs"].as_array().expect("corpus inputs");
+    assert_eq!(inputs.len(), names.len());
+    let text = serde_json::to_string(&corpus).unwrap();
+    for input in inputs {
+        let name = input["name"].as_str().unwrap();
+        assert!(
+            input["excluded"].as_array().unwrap().is_empty(),
+            "{name}: {}",
+            input["excluded"]
+        );
+        let impls = input["impls"].as_array().expect("implementation rows");
+        let ranged: Vec<_> = impls
+            .iter()
+            .filter(|i| i.get("rparams").is_some())
+            .collect();
+        assert!(!ranged.is_empty(), "{name}: no ranged implementation row");
+        for row in &ranged {
+            assert_eq!(row["rparams"], json!(["path"]), "{name}: {row}");
+            assert_eq!(row["tparams"], json!([]), "{name}: {row}");
+        }
+        // 範囲パラメータを持たない実装の行は rparams を書かない（table 10 と corpus 21 の形を保つ）。
+        assert!(
+            impls
+                .iter()
+                .filter(|i| i.get("rparams").is_none())
+                .all(|i| i.as_object().unwrap().len() == 5),
+            "{name}: {impls:?}"
+        );
+        // メソッドの本体は、実装の範囲パラメータを範囲の文脈に持つ。
+        let bodies: Vec<_> = input["definitions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|d| d["scope"]["inScope"]["surface"].as_object())
+            .filter(|s| s["implementation"].is_string() && !s["method"].is_null())
+            .collect();
+        assert!(
+            bodies
+                .iter()
+                .any(|s| s["header"]["rangeParams"] == json!(["path"])),
+            "{name}: no method body with the implementation range"
+        );
+    }
+    for key in ["\"implRanges\"", "\"ranges\""] {
+        assert!(text.contains(key), "missing {key} in the exported corpus");
+    }
+    let copies: [(&str, &[u8]); 3] = [
+        (
+            "corpus",
+            include_bytes!("../formal-shared/Benitoite/Exchange/ranged-impl/corpus.json"),
+        ),
+        (
+            "builtins",
+            include_bytes!("../formal-shared/Benitoite/Exchange/ranged-impl/builtins.json"),
+        ),
+        (
+            "stdlib",
+            include_bytes!("../formal-shared/Benitoite/Exchange/ranged-impl/stdlib.json"),
+        ),
+    ];
+    for (role, copy) in copies {
+        let exported = fs::read(output.join(format!("ranged-impl-{role}.json"))).unwrap();
+        assert!(
+            exported == copy,
+            "ranged-impl-{role}.json differs from the formal-shared copy of the Lean example input"
+        );
+    }
 }
 
 // 関門: 交換形式は Return 直下の ConstRef だけを計算へ置き換える。

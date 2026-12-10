@@ -856,7 +856,9 @@ impl Resolver<'_> {
                 }
             }
             Item::Impl(d) => {
-                self.type_parameters(&mut ctx, d.id, &d.type_params, false);
+                // 実装の頭は範囲パラメータを持てる。形の制限（範囲パラメータは一つ、型パラメータは
+                // なし、対象の範囲がその変数そのもの）は型検査が確かめる（設計書 02-05「Implementation checks」）。
+                self.type_parameters(&mut ctx, d.id, &d.type_params, true);
                 self.name(&mut ctx, d.class.id, &d.class.path, Position::Class);
                 // 対象の型の篩は、その位置で見える定数と関数を値として引ける。
                 ctx.refinements = true;

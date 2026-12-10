@@ -1,0 +1,21 @@
+// 範囲パラメータを持つ実装は、上位の型クラスを持つ型クラスを実装できない（E0345）。
+import Benitoite.Unofficial.Scope
+trait Base[T]
+  function base(value: T) -> T
+end trait
+trait Sub[T: Base]
+  function sub(value: T) -> T
+end trait
+implement Base[Scope.PathIn]
+  function base(value: Scope.PathIn) -> Scope.PathIn
+    return value
+  end function
+end implement
+implement[range R: path] Sub[Scope.PathIn[R]]
+  function sub(value: Scope.PathIn[R]) -> Scope.PathIn[R]
+    return value
+  end function
+end implement
+function main() -> Unit
+  return ()
+end function
