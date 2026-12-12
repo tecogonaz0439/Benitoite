@@ -1014,8 +1014,8 @@ end function
         ("method", &[], "method(x)"),
         // directCallee = none（局所の頭）の callComp: 頭を束縛してから全ての引数を束縛する。
         ("apply", &["return f", "return x"], "let0(let1)"),
-        // desugarExpr の .conCall: 構成子の呼び出しは全ての引数を束縛する。
-        ("constructor", &["return x"], "return ctor1(let0)"),
+        // desugarExpr の .conCall: 全ての引数が欄の値なら束縛せずに直接並べる。
+        ("constructor", &[], "return ctor1(x)"),
         // desugarExpr の .pipe と callComp 1 [.var 0]: パイプの右辺の呼び出しは全ての引数を束縛する。
         ("piped", &["return x", "return Int(1)"], "two(let0, let1)"),
         // desugarExpr の .partialCall と desugarHoleArgs: 穴でない式は値でも束縛する
@@ -1071,36 +1071,20 @@ function fields(p: Person) -> String
 end function
 "#;
     let p = compile(source);
-    let CompKind::Let {
-        var: age,
-        bound,
-        body,
-    } = &def(&p, "make").body.kind
+    // 全ての欄の値がリテラルなので、束縛を作らず宣言の順に直接並べる
+    // （設計書 01-12「Records」）。
+    let CompKind::Return(Val {
+        kind: ValKind::Ctor { args, .. },
+        ..
+    }) = &def(&p, "make").body.kind
     else {
         panic!()
     };
     assert!(matches!(
-        &bound.kind,
-        CompKind::Return(Val {
-            kind: ValKind::Const(Const::Int(3)),
-            ..
-        })
+        &args[0].kind,
+        ValKind::Const(Const::Str(name)) if name == "n"
     ));
-    let CompKind::Let {
-        var: name, body, ..
-    } = &body.kind
-    else {
-        panic!()
-    };
-    let CompKind::Return(Val {
-        kind: ValKind::Ctor { args, .. },
-        ..
-    }) = &body.kind
-    else {
-        panic!()
-    };
-    assert!(matches!(args[0].kind, ValKind::Var(id) if id == name.id));
-    assert!(matches!(args[1].kind, ValKind::Var(id) if id == age.id));
+    assert!(matches!(args[1].kind, ValKind::Const(Const::Int(3))));
     let update = terminal(&def(&p, "update").body);
     let CompKind::Match { rows, arms, .. } = &update.kind else {
         panic!()

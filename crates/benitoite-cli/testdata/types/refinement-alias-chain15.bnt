@@ -1,0 +1,33 @@
+record Box
+  value: Integer
+end record
+
+function valueOf(b: Box) -> Integer{r | r = Box.value(b)}
+  return Box.value(b)
+end function
+
+function chain(b: Box) -> Integer{r | r = Box.value(b)}
+  bind c0 <- b
+  bind c1 <- c0
+  bind c2 <- c1
+  bind c3 <- c2
+  bind c4 <- c3
+  bind c5 <- c4
+  bind c6 <- c5
+  bind c7 <- c6
+  bind c8 <- c7
+  bind c9 <- c8
+  bind c10 <- c9
+  bind c11 <- c10
+  bind c12 <- c11
+  bind c13 <- c12
+  bind c14 <- c13
+  bind c15 <- c14
+  bind n <- valueOf(b: c15)
+  return n
+end function
+
+function main() -> Unit
+  bind _ <- chain(b: Box(value: 3))
+  return ()
+end function

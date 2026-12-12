@@ -1,0 +1,16 @@
+record Box
+  value: Integer
+end record
+
+function id(b: Box) -> Integer{r | r = Box.value(b)}
+  return Box.value(b)
+end function
+
+function f(seed: Integer) -> Integer{r | r = seed}
+  return id(b: Box(value: seed))
+end function
+
+function main() -> Unit
+  bind _ <- f(seed: 5)
+  return ()
+end function

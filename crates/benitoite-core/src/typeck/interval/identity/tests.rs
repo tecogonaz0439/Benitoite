@@ -104,9 +104,10 @@ pub(in crate::typeck::interval) fn fixture_files_batched(
             scheme,
         );
         // 本番の本体と同じ根の事実から値を読み、義務の文脈を欠かさない。
-        body.push_value_context(crate::typeck::infer::ValueCtxEntry::Fact(
-            crate::types::refine::Pred::True,
-        ));
+        body.push_value_context(crate::typeck::infer::ValueCtxEntry::Fact {
+            pred: crate::types::refine::Pred::True,
+            append: true,
+        });
         match definition.source {
             BodySource::Function {
                 declaration,

@@ -1,0 +1,16 @@
+record Box
+  value: Integer
+end record
+
+function f(b: Box, k: Integer, j: Integer) -> Integer{r | r = k}
+  return k
+end function
+
+function g(n: Integer{v | v > 1}) -> Integer{r | r > 0}
+  return f(b: Box(value: 1), k: n, j: n + 1)
+end function
+
+function main() -> Unit
+  bind _ <- g(n: 5)
+  return ()
+end function

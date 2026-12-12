@@ -2,7 +2,7 @@
 //!
 //! Lean の `Linear`・`LinearStep`・`EqualityMode`・`EqProof`・`Refutation`・
 //! `PreparedLeaf`・`Certificate` に一対一に対応する型を置く。`BuiltinLemma` は
-//! Rust が出力して検査する 15 構成子に一対一に対応する。Lean の内部生成に使う
+//! Rust が出力して検査する 21 構成子に一対一に対応する。Lean の内部生成に使う
 //! `valueBindingRefl`・`valueSlotTransfer` は出力しない
 //! （設計書 01-12「Closed predicate evaluation and capture」）。
 //! 証明書は証明書・反証・等号の三つの配列に節を平らに持ち、木に限る。子の番号は
@@ -18,7 +18,7 @@
 //! （設計書 01-12「Refinement coefficients and primitive-operation accounting」）。
 
 use super::steps::{ActionSink, Cleanup, Operation, Phase, ProofStop, StepMeter};
-use crate::types::refine::{ConName, Pred, Sort, Term};
+use crate::types::refine::{ConName, FieldRef, Pred, Sort, Term};
 
 /// 反証の節の番号。反証の配列の添字であり、別の配列の番号とは区別する。
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
@@ -101,7 +101,7 @@ pub enum EqNode {
     Measure(EqIx),
 }
 
-/// 登録済みの論理補題。Rust が出力して検査する 15 構成子を持つ。
+/// 登録済みの論理補題。Rust が出力して検査する 21 構成子を持つ。
 /// Lean の内部生成に使う `valueBindingRefl`・`valueSlotTransfer` は出力しない
 /// （設計書 01-12「Closed predicate evaluation and capture」）。
 #[derive(Clone, PartialEq, Eq, Debug)]
@@ -141,6 +141,26 @@ pub enum BuiltinLemma {
     Measured,
     /// 要素を並べたリストの値の長さは要素の位置の数である（Lean の `listValueLength`）。
     ListValueLength,
+    /// `dataEq` の反射性。
+    DataEqRefl,
+    /// 参照した `dataEq` の事実の列で、葉の述語の左辺から右辺までをつなぐ鎖。
+    DataEqChain,
+    /// 同じ閉じた深い見方を持つ二項の `dataEq`。
+    DataEqClosed,
+    /// `dataEq` の下での欄の合同。
+    DataEqFieldCongr {
+        /// 欄の射影。
+        reference: FieldRef,
+        /// 関係を結ぶ構成子の名前の列。
+        constructors: Vec<ConName>,
+    },
+    /// 構成子の値の欄の射影。
+    DataEqConstructedField {
+        /// 欄の射影。
+        reference: FieldRef,
+        /// 関係を結ぶ構成子の名前の列。
+        constructors: Vec<ConName>,
+    },
 }
 
 /// 検査に渡す葉。Lean の `PreparedLeaf` と同じ欄を持つ。
@@ -1172,6 +1192,11 @@ mod tests {
             // Lean の宣言では `valueBindingRefl`・`valueSlotTransfer` の後の 16 番目である。
             // Rust はその二つを持たないので、番号は Rust の宣言の順で数える。
             BuiltinLemma::ListValueLength => 14,
+            BuiltinLemma::DataEqRefl => 15,
+            BuiltinLemma::DataEqChain => 16,
+            BuiltinLemma::DataEqClosed => 17,
+            BuiltinLemma::DataEqFieldCongr { .. } => 18,
+            BuiltinLemma::DataEqConstructedField { .. } => 19,
         }
     }
 

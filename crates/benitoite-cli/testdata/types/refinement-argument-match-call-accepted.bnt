@@ -1,0 +1,23 @@
+record Box
+  value: Integer
+end record
+
+function f(b: Box, k: Integer) -> Integer{r | r = k}
+  return k
+end function
+
+function h(x: Integer{v | v > 0}) -> Integer
+  return x
+end function
+
+function g(n: Integer) -> Integer
+  return h(x: match n > 0 with
+    case true -> f(b: Box(value: 1), k: n)
+    case false -> 1
+  end match)
+end function
+
+function main() -> Unit
+  bind _ <- g(n: 5)
+  return ()
+end function

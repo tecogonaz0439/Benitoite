@@ -2736,7 +2736,10 @@ fn test_body<'a>(
         crate::typeck::decls::Scope::default(),
         crate::typeck::decls::scheme(vec![], crate::typeck::decls::unit()),
     );
-    body.push_value_context(ValueCtxEntry::Fact(Pred::True));
+    body.push_value_context(ValueCtxEntry::Fact {
+        pred: Pred::True,
+        append: true,
+    });
     body
 }
 fn test_expr() -> Expr {
@@ -2849,7 +2852,10 @@ fn value_context_lists_bindings_in_scope() {
     let mut body = test_body(&mut decls);
     body.locals.insert(BindingId(1), integer_ity());
     body.locals.insert(BindingId(2), integer_refined_ity());
-    body.push_value_context(ValueCtxEntry::Fact(Pred::True));
+    body.push_value_context(ValueCtxEntry::Fact {
+        pred: Pred::True,
+        append: true,
+    });
     body.push_value_context(ValueCtxEntry::Binding {
         binding: BindingId(1),
         ty: integer_ity(),
@@ -2864,12 +2870,12 @@ fn value_context_lists_bindings_in_scope() {
         .iter()
         .filter_map(|entry| match entry {
             ValueCtxEntry::Binding { binding, .. } => Some(*binding),
-            ValueCtxEntry::Arg { .. } | ValueCtxEntry::Fact(_) => None,
+            ValueCtxEntry::Arg { .. } | ValueCtxEntry::Fact { .. } => None,
         })
         .collect();
     assert_eq!(bindings, vec![BindingId(2), BindingId(1)]);
     assert!(matches!(chain.first(), Some(ValueCtxEntry::Binding { .. })));
-    assert!(matches!(chain.last(), Some(ValueCtxEntry::Fact(_))));
+    assert!(matches!(chain.last(), Some(ValueCtxEntry::Fact { .. })));
     let _: ValueCtxId = context;
 }
 // 関門: 別名の型引数の中の欄の取り出しの頭を局所の値として数えず、
@@ -3301,7 +3307,7 @@ fn refine_outcomes_contain_no_type_variables() {
                 | crate::typeck::OutCtxEntry::Arg { ty, .. } => {
                     assert!(!type_contains_variable(ty), "{outcome:#?}");
                 }
-                crate::typeck::OutCtxEntry::Fact(_) => {}
+                crate::typeck::OutCtxEntry::Fact { .. } => {}
             }
         }
     }
@@ -3528,6 +3534,7 @@ fn body_annotation_uses_local_value_ids() {
         | Pred::CharactersIn { .. }
         | Pred::Member { .. }
         | Pred::ConstructorIs { .. }
+        | Pred::DataEq(..)
         | Pred::And(..)
         | Pred::Or(..)
         | Pred::Not(_) => panic!("unexpected predicate {:?}", refined.pred()),
@@ -3671,7 +3678,9 @@ fn refine_obligation_context_excludes_closed_and_later_bindings() {
                 .bindings
                 .get(*binding)
                 .map(|binding| binding.name.clone()),
-            crate::typeck::OutCtxEntry::Arg { .. } | crate::typeck::OutCtxEntry::Fact(_) => None,
+            crate::typeck::OutCtxEntry::Arg { .. } | crate::typeck::OutCtxEntry::Fact { .. } => {
+                None
+            }
         })
         .collect();
     assert!(!names.iter().any(|name| name == "before"), "{names:?}");
@@ -3866,7 +3875,9 @@ fn refine_obligation_context_excludes_match_arm_bindings() {
                 .bindings
                 .get(*binding)
                 .map(|binding| binding.name.clone()),
-            crate::typeck::OutCtxEntry::Arg { .. } | crate::typeck::OutCtxEntry::Fact(_) => None,
+            crate::typeck::OutCtxEntry::Arg { .. } | crate::typeck::OutCtxEntry::Fact { .. } => {
+                None
+            }
         })
         .collect();
     assert!(!names.iter().any(|name| name == "a"), "{names:?}");
@@ -5692,7 +5703,9 @@ fn context_binding(outcome: &RefineOutcome, resolved: &ResolveOutput, name: &str
                 .get(*binding)
                 .filter(|candidate| candidate.name.as_str() == name)
                 .map(|_| *binding),
-            crate::typeck::OutCtxEntry::Arg { .. } | crate::typeck::OutCtxEntry::Fact(_) => None,
+            crate::typeck::OutCtxEntry::Arg { .. } | crate::typeck::OutCtxEntry::Fact { .. } => {
+                None
+            }
         })
         .unwrap_or_else(|| panic!("義務の文脈に {name} が無い: {outcome:#?}"))
 }
@@ -5708,7 +5721,7 @@ fn context_type(outcome: &RefineOutcome, binding: BindingId) -> &Ty {
             } if *candidate == binding => Some(ty),
             crate::typeck::OutCtxEntry::Binding { .. }
             | crate::typeck::OutCtxEntry::Arg { .. }
-            | crate::typeck::OutCtxEntry::Fact(_) => None,
+            | crate::typeck::OutCtxEntry::Fact { .. } => None,
         })
         .unwrap_or_else(|| panic!("義務の文脈に束縛 {binding:?} が無い: {outcome:#?}"))
 }

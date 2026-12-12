@@ -85,6 +85,17 @@ pub fn check_raw<S: ActionSink>(
                 _ => Ok(false),
             }
         }
+        // 鎖の葉は、引数を空に限り、参照した `dataEq` の事実の列で両端をつなぐ
+        // （Lean の `dataEqChainCheck` と同じ手続き）。
+        BuiltinLemma::DataEqChain => {
+            if !leaf.arguments.is_empty() || leaf.references.is_empty() {
+                return Ok(false);
+            }
+            let Pred::DataEq(left, right) = &leaf.predicate else {
+                return Ok(false);
+            };
+            data_eq_chain_check(left, &leaf.references, right, fact, phase, meter)
+        }
         // Lean の一般の腕。参照を空に限り、補題に応じた候補の生成との構造の
         // 一致で照合する。
         BuiltinLemma::MeasureNonnegative
@@ -98,7 +109,11 @@ pub fn check_raw<S: ActionSink>(
         | BuiltinLemma::FloatCompareClass
         | BuiltinLemma::FieldAtom { .. }
         | BuiltinLemma::Measured
-        | BuiltinLemma::ListValueLength => {
+        | BuiltinLemma::ListValueLength
+        | BuiltinLemma::DataEqRefl
+        | BuiltinLemma::DataEqClosed
+        | BuiltinLemma::DataEqFieldCongr { .. }
+        | BuiltinLemma::DataEqConstructedField { .. } => {
             if !leaf.references.is_empty() {
                 return Ok(false);
             }
@@ -108,6 +123,36 @@ pub fn check_raw<S: ActionSink>(
             any_pred_eq(&leaf.predicate, &built, phase, meter)
         }
     }
+}
+
+/// 参照した事実の列で、始点から終点まで `dataEq` の等式をつなぐ。
+/// 各段の向きは、今の端点が事実の左辺と構造で一致すれば左から右、右辺と一致すれば
+/// 右から左とする（Lean の `dataEqChainCheck` と同じ）。
+fn data_eq_chain_check<S: ActionSink>(
+    left: &Term,
+    references: &[u32],
+    right: &Term,
+    fact: &mut FactReader<'_, S>,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<bool, ProofStop> {
+    let mut current = left.clone();
+    for &reference in references {
+        let Some(predicate) = fact(reference, meter)? else {
+            return Ok(false);
+        };
+        let Pred::DataEq(step_left, step_right) = &predicate else {
+            return Ok(false);
+        };
+        if term_eq(&current, step_left, phase, meter)? {
+            current = step_right.clone();
+        } else if term_eq(&current, step_right, phase, meter)? {
+            current = step_left.clone();
+        } else {
+            return Ok(false);
+        }
+    }
+    term_eq(&current, right, phase, meter)
 }
 
 /// 作った候補のどれかと述語が構造で一致するか。候補を一つずつ比べ、最初に
@@ -812,7 +857,8 @@ mod tests {
             | Pred::FloatClass { .. }
             | Pred::DecimalRepresented(..)
             | Pred::CharactersIn { .. }
-            | Pred::Member { .. } => {}
+            | Pred::Member { .. }
+            | Pred::DataEq(..) => {}
         }
     }
 
@@ -1591,10 +1637,75 @@ mod tests {
                 | BuiltinLemma::CharacterCodeRange
                 | BuiltinLemma::CharacterCompare
                 | BuiltinLemma::FloatCompareClass
-                | BuiltinLemma::ListValueLength => Vec::new(),
+                | BuiltinLemma::ListValueLength
+                | BuiltinLemma::DataEqRefl
+                | BuiltinLemma::DataEqChain
+                | BuiltinLemma::DataEqClosed
+                | BuiltinLemma::DataEqFieldCongr { .. }
+                | BuiltinLemma::DataEqConstructedField { .. } => Vec::new(),
             };
             assert_eq!(actual, expected, "候補の入口が二つに分かれている");
         }
+    }
+
+    /// `dataEqChain` の受理と拒否。Lean の `BuiltinLogicExamples` と同じ表。
+    #[test]
+    fn data_eq_chain_accepts_and_rejects() {
+        let data_eq = |left: u32, right: u32| Pred::DataEq(var(left), var(right));
+        let chain = |predicate: Pred, arguments: Vec<Term>, references: Vec<u32>| {
+            leaf(predicate, BuiltinLemma::DataEqChain, arguments, references)
+        };
+        // 受理: 順向き・逆向き・混ざった向き・長さ1。
+        assert!(run_check_with_facts(
+            &chain(data_eq(0, 2), vec![], vec![0, 1]),
+            &[data_eq(0, 1), data_eq(1, 2)],
+        ));
+        assert!(run_check_with_facts(
+            &chain(data_eq(0, 2), vec![], vec![0, 1]),
+            &[data_eq(1, 0), data_eq(2, 1)],
+        ));
+        assert!(run_check_with_facts(
+            &chain(data_eq(0, 2), vec![], vec![0, 1]),
+            &[data_eq(0, 1), data_eq(2, 1)],
+        ));
+        assert!(run_check_with_facts(
+            &chain(data_eq(0, 1), vec![], vec![0]),
+            &[data_eq(1, 0)],
+        ));
+        // 拒否: 引数あり・参照なし・述語が dataEq でない・範囲外・原子でない事実・
+        // 端点の不一致・終点の不一致。
+        assert!(!run_check_with_facts(
+            &chain(data_eq(0, 1), vec![var(0)], vec![0]),
+            &[data_eq(0, 1)],
+        ));
+        assert!(!run_check_with_facts(
+            &chain(data_eq(0, 0), vec![], vec![]),
+            &[data_eq(0, 1)],
+        ));
+        assert!(!run_check_with_facts(
+            &chain(Pred::True, vec![], vec![0]),
+            &[data_eq(0, 1)],
+        ));
+        assert!(!run_check_with_facts(
+            &chain(data_eq(0, 2), vec![], vec![5]),
+            &[data_eq(0, 1), data_eq(1, 2)],
+        ));
+        assert!(!run_check_with_facts(
+            &chain(data_eq(0, 1), vec![], vec![0]),
+            &[not(data_eq(0, 1))],
+        ));
+        assert!(!run_check_with_facts(
+            &chain(data_eq(0, 2), vec![], vec![0]),
+            &[and(data_eq(0, 1), data_eq(1, 2))],
+        ));
+        assert!(!run_check_with_facts(
+            &chain(data_eq(0, 2), vec![], vec![0]),
+            &[data_eq(1, 2)],
+        ));
+        assert!(!run_check_with_facts(
+            &chain(data_eq(0, 2), vec![], vec![0]),
+            &[data_eq(0, 1)],
+        ));
     }
 
     // 関門: 葉の検査が渡された段で数える。証明書の検査器が呼ぶとき
@@ -1655,9 +1766,9 @@ mod tests {
         and(first, rest)
     }
 
-    /// Lean の `constructorFieldRelation` をテスト側で写したもの。
+    /// Lean の `fieldRelation` の data の腕をテスト側で写したもの。
     ///
-    /// 構成子は渡された順に、右の入れ子で包む。
+    /// 構成子は渡された順に、右の入れ子で包み、最後に `dataEq` の連言を足す。
     fn expected_constructor_field_relation(
         constructors: &[ConName],
         left: &Term,
@@ -1673,7 +1784,7 @@ mod tests {
                 rest,
             );
         }
-        rest
+        and(rest, Pred::DataEq(left.clone(), right.clone()))
     }
 
     /// Lean の `fieldRelation` のうち、`fieldCandidates` の比較の行が使う 7 sort を

@@ -188,9 +188,85 @@ pub(super) fn back_substitute<S: ActionSink>(
         values.push(Rational::integer(0));
     }
     let stages = elimination.stages();
-    let mut key = width_usize;
-    while key > 0 {
-        key = key.checked_sub(1).ok_or(ProofStop::Malformed)?;
+    if !elimination.optimized() {
+        // 改善を使わない照会は、基準どおり鍵の位置の逆順に選び、後に置いた
+        // 全ての鍵の係数を数える。
+        let mut key = width_usize;
+        while key > 0 {
+            key = key.checked_sub(1).ok_or(ProofStop::Malformed)?;
+            let stage = stages.get(key).ok_or(ProofStop::Malformed)?;
+            let mut lower: Option<Rational> = None;
+            let mut upper: Option<Rational> = None;
+            for row_index in stage {
+                meter.work(phase, Operation::Node)?;
+                let Some((coefficients, bound)) = elimination.row(*row_index) else {
+                    return Err(ProofStop::Malformed);
+                };
+                let coefficient = *coefficients.get(key).ok_or(ProofStop::Malformed)?;
+                meter.work(phase, Operation::CompareWord)?;
+                if coefficient == 0 {
+                    continue;
+                }
+                let mut rest = Rational::integer(0);
+                let start = key.checked_add(1).ok_or(ProofStop::Malformed)?;
+                for index in start..width_usize {
+                    let later = *coefficients.get(index).ok_or(ProofStop::Malformed)?;
+                    meter.work(phase, Operation::CompareWord)?;
+                    if later == 0 {
+                        continue;
+                    }
+                    let value = *values.get(index).ok_or(ProofStop::Malformed)?;
+                    let scaled = value.mul(Rational::integer(later), phase, meter)?;
+                    rest = rest.add(scaled, phase, meter)?;
+                }
+                let bound = Rational::integer(bound);
+                let candidate = bound.sub(rest, phase, meter)?.div(
+                    Rational::integer(coefficient),
+                    phase,
+                    meter,
+                )?;
+                if coefficient > 0 {
+                    match upper {
+                        None => upper = Some(candidate),
+                        Some(current) => {
+                            if candidate.compare(current, phase, meter)? == Ordering::Less {
+                                upper = Some(candidate);
+                            }
+                        }
+                    }
+                } else {
+                    match lower {
+                        None => lower = Some(candidate),
+                        Some(current) => {
+                            if candidate.compare(current, phase, meter)? == Ordering::Greater {
+                                lower = Some(candidate);
+                            }
+                        }
+                    }
+                }
+            }
+            let chosen = match (lower, upper) {
+                (Some(low), Some(high)) => {
+                    if low.compare(high, phase, meter)? == Ordering::Greater {
+                        return Err(ProofStop::Malformed);
+                    }
+                    low
+                }
+                (Some(low), None) => low.add(Rational::integer(1), phase, meter)?,
+                (None, Some(high)) => high.sub(Rational::integer(1), phase, meter)?,
+                (None, None) => Rational::integer(0),
+            };
+            let slot = values.get_mut(key).ok_or(ProofStop::Malformed)?;
+            meter.work(phase, Operation::Element)?;
+            *slot = chosen;
+        }
+        return Ok(());
+    }
+    // 消去した順の逆順に値を選ぶ。式の中の、後に消した鍵の係数だけが
+    // 既に選んだ値に掛かる（先に消した鍵の係数はその段の式で 0 である）。
+    let order = elimination.order();
+    for (position, &key_u32) in order.iter().enumerate().rev() {
+        let key = usize::try_from(key_u32).map_err(|_| ProofStop::Malformed)?;
         let stage = stages.get(key).ok_or(ProofStop::Malformed)?;
         let mut lower: Option<Rational> = None;
         let mut upper: Option<Rational> = None;
@@ -204,9 +280,11 @@ pub(super) fn back_substitute<S: ActionSink>(
             if coefficient == 0 {
                 continue;
             }
-            let start = key.checked_add(1).ok_or(ProofStop::Malformed)?;
             let mut rest = Rational::integer(0);
-            for index in start..width_usize {
+            let start = position.checked_add(1).ok_or(ProofStop::Malformed)?;
+            let later_keys = order.get(start..).ok_or(ProofStop::Malformed)?;
+            for &later_u32 in later_keys {
+                let index = usize::try_from(later_u32).map_err(|_| ProofStop::Malformed)?;
                 let later = *coefficients.get(index).ok_or(ProofStop::Malformed)?;
                 meter.work(phase, Operation::CompareWord)?;
                 if later == 0 {

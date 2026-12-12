@@ -4,7 +4,7 @@ use super::*;
 use benitoite_core::resolve::BindingKind;
 
 const CORPUS_VERSION: u32 = 3;
-const EMBEDDED_SURFACE_VERSION: u32 = 19;
+const EMBEDDED_SURFACE_VERSION: u32 = 20;
 
 #[path = "interval/manifest.rs"]
 pub(crate) mod manifest;

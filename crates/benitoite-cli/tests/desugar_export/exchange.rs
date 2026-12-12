@@ -1977,7 +1977,12 @@ impl Surface<'_> {
                 .expr_types
                 .get(expression.id())
                 .required("argument type")?;
-            arguments.push(self.source_closing_argument(ty, expression, env)?);
+            // 型検査の束縛した引数の候補（`candidate.or(bound)`）に合わせる。
+            // 直接の頭の呼び出しで、値の引数でない構成子の呼出し・record の構成には
+            // 構成した値の項を閉じ方の候補に入れる。挿入のある呼び出しでは型検査も
+            // 束縛の候補を作らない。
+            let bound = !plan.inserted_first && self.direct_head(call);
+            arguments.push(self.source_closing_argument(ty, expression, env, bound)?);
             positions.push(*position);
         }
         let result = self.p.types.expr_types.get(call.id).required("call type")?;
@@ -2005,13 +2010,46 @@ impl Surface<'_> {
         Ok(())
     }
 
+    /// 呼び出しの頭が直接の頭か（型検査の `direct_value_head`。裸の名前で、
+    /// 関数・組込み・操作・メソッド・欄の取り出しの束縛に限る）。
+    fn direct_head(&self, call: &a::CallExpr) -> bool {
+        let a::Expr::Name(name) = call.callee.as_ref() else {
+            return false;
+        };
+        let Some(binding) = self.p.resolved.refs.get(name.id).copied() else {
+            return false;
+        };
+        self.p
+            .resolved
+            .bindings
+            .get(binding)
+            .is_some_and(|binding| {
+                matches!(
+                    binding.kind,
+                    BindingKind::Fn
+                        | BindingKind::BuiltinFn(_)
+                        | BindingKind::Op { .. }
+                        | BindingKind::Method { .. }
+                        | BindingKind::Field { .. }
+                )
+            })
+    }
+
     fn source_closing_argument(
         &self,
         ty: &Ty,
         expression: &a::Expr,
         env: &[SurfaceSlot],
+        bound: bool,
     ) -> Result<refined::ClosingArgument, String> {
-        let mut closing = self.closing_argument(ty, self.refinement_value(expression, env)?)?;
+        // 直接の値の項が無いときだけ、束縛した値の項を閉じ方の候補にする
+        // （型検査の `candidate.or(bound)`。`bound` のときだけ呼ぶ側が決める）。
+        let value = match self.refinement_value(expression, env)? {
+            Some(value) => Some(value),
+            None if bound => self.bound_value(expression, env)?,
+            None => None,
+        };
+        let mut closing = self.closing_argument(ty, value)?;
         if closing.value.is_none()
             && closing.annotation_value.is_none()
             && matches!(
@@ -2262,6 +2300,187 @@ impl Surface<'_> {
             | ConstValue::Map(_)
             | ConstValue::Set(_) => None,
         })
+    }
+
+    /// 型検査の `value_candidate` のうち、直接の値にならない構成子の呼出しと
+    /// record の構成の項を作る（Lean の `Expr.valueOf?` の `.conCall`・`.record`）。
+    /// 全の引数・欄が値でなければ項にしない。
+    #[inline(never)]
+    fn bound_value(&self, mut e: &a::Expr, env: &[SurfaceSlot]) -> Result<Option<Term>, String> {
+        while let a::Expr::Paren(p) = e {
+            e = &p.inner;
+        }
+        match e {
+            a::Expr::Call(call) => self.bound_constructor_value(call, env),
+            a::Expr::Record(record) => self.bound_record_value(record, env),
+            a::Expr::Lit(_)
+            | a::Expr::Interp(_)
+            | a::Expr::Name(_)
+            | a::Expr::Unit(_)
+            | a::Expr::Paren(_)
+            | a::Expr::List(_)
+            | a::Expr::Binary(_)
+            | a::Expr::Unary(_)
+            | a::Expr::Pipe(_)
+            | a::Expr::If(_)
+            | a::Expr::Match(_)
+            | a::Expr::Lambda(_)
+            | a::Expr::Return(_)
+            | a::Expr::Try(_)
+            | a::Expr::Block(_)
+            | a::Expr::Lazy(_)
+            | a::Expr::With(_)
+            | a::Expr::Handle(_)
+            | a::Expr::Resume(_)
+            | a::Expr::Error(_) => Ok(None),
+        }
+    }
+
+    /// 欄の位置の値の項。リストは要素が全て値のときだけ値にする
+    /// （型検査の `field_candidate`）。
+    #[inline(never)]
+    fn field_value(&self, mut e: &a::Expr, env: &[SurfaceSlot]) -> Result<Option<Term>, String> {
+        while let a::Expr::Paren(p) = e {
+            e = &p.inner;
+        }
+        if let a::Expr::List(list) = e {
+            let mut terms = Vec::with_capacity(list.elems.len());
+            for element in &list.elems {
+                let a::ListElem::Expr(element) = element else {
+                    return Ok(None);
+                };
+                let Some(term) = self.bound_or_refinement_value(element, env)? else {
+                    return Ok(None);
+                };
+                terms.push(Some(term));
+            }
+            return Ok(Some(Term::ListValue(terms)));
+        }
+        self.bound_or_refinement_value(e, env)
+    }
+
+    fn bound_or_refinement_value(
+        &self,
+        e: &a::Expr,
+        env: &[SurfaceSlot],
+    ) -> Result<Option<Term>, String> {
+        match self.refinement_value(e, env)? {
+            Some(value) => Ok(Some(value)),
+            None => self.bound_value(e, env),
+        }
+    }
+
+    fn bound_constructor_value(
+        &self,
+        call: &a::CallExpr,
+        env: &[SurfaceSlot],
+    ) -> Result<Option<Term>, String> {
+        use benitoite_core::types::refine::ConName;
+        let a::Expr::Name(name) = call.callee.as_ref() else {
+            return Ok(None);
+        };
+        let Some(binding) = self.p.resolved.refs.get(name.id).copied() else {
+            return Ok(None);
+        };
+        let Some(info) = self.p.resolved.bindings.get(binding) else {
+            return Ok(None);
+        };
+        if !matches!(info.kind, BindingKind::Ctor { .. }) {
+            return Ok(None);
+        }
+        let Some(scheme) = self.p.types.decl_types.get(binding) else {
+            return Ok(None);
+        };
+        if scheme.params.len() != call.args.len() {
+            return Ok(None);
+        }
+        let mut fields = vec![None; scheme.params.len()];
+        for (source, arg) in call.args.iter().enumerate() {
+            let (position, value) = match arg {
+                a::Arg::Expr(value) => (source, value),
+                a::Arg::Named(named) => {
+                    let a::ArgValue::Expr(value) = &named.value else {
+                        return Ok(None);
+                    };
+                    let Some(position) = scheme
+                        .param_names
+                        .iter()
+                        .position(|name| name == &named.name.text)
+                    else {
+                        return Ok(None);
+                    };
+                    (position, value)
+                }
+                a::Arg::Placeholder(_) => return Ok(None),
+            };
+            let Some(slot) = fields.get_mut(position) else {
+                return Ok(None);
+            };
+            if slot.is_some() {
+                return Ok(None);
+            }
+            let Some(term) = self.field_value(value, env)? else {
+                return Ok(None);
+            };
+            *slot = Some(term);
+        }
+        Ok(Some(Term::DataValue {
+            constructor: ConName::declared(binding),
+            fields,
+        }))
+    }
+
+    fn bound_record_value(
+        &self,
+        record: &a::RecordExpr,
+        env: &[SurfaceSlot],
+    ) -> Result<Option<Term>, String> {
+        use benitoite_core::types::refine::ConName;
+        if record.base.is_some() {
+            return Ok(None);
+        }
+        let Some(adt) = self.p.resolved.refs.get(record.id).copied() else {
+            return Ok(None);
+        };
+        let Some(info) = self.p.types.adts.get(adt) else {
+            return Ok(None);
+        };
+        let Some(declared) = info.record.as_ref() else {
+            return Ok(None);
+        };
+        let Some(ctor) = info.ctors.first() else {
+            return Ok(None);
+        };
+        let Some(scheme) = self.p.types.decl_types.get(ctor.binding) else {
+            return Ok(None);
+        };
+        if scheme.params.len() != declared.len() {
+            return Ok(None);
+        }
+        let mut fields = vec![None; declared.len()];
+        for field in &record.fields {
+            let Some(position) = declared.iter().position(|f| f.name == field.name.text) else {
+                return Ok(None);
+            };
+            let Some(slot) = fields.get_mut(position) else {
+                return Ok(None);
+            };
+            if slot.is_some() {
+                return Ok(None);
+            }
+            let Some(term) = self.field_value(&field.value, env)? else {
+                return Ok(None);
+            };
+            *slot = Some(term);
+        }
+        // 欠けた欄のある構成は型検査で断られるため、値の項にしない。
+        if fields.iter().any(|field| field.is_none()) {
+            return Ok(None);
+        }
+        Ok(Some(Term::DataValue {
+            constructor: ConName::declared(ctor.binding),
+            fields,
+        }))
     }
 
     pub(super) fn ty(&mut self, ty: &Ty) -> Result<Value, String> {
@@ -4581,7 +4800,7 @@ impl Surface<'_> {
             .expr_types
             .get(v.lhs.id())
             .required("pipe left type")?;
-        let inserted = self.source_closing_argument(ty, &v.lhs, env)?;
+        let inserted = self.source_closing_argument(ty, &v.lhs, env, false)?;
         // 直接の呼び出しへの挿入（E_PipeConCall・E_PipeCallDirect・E_PipeCall）は、
         // 呼び出しの節点の位置 0 に左辺を置く。
         if let a::Expr::Call(c) = v.rhs.as_ref()

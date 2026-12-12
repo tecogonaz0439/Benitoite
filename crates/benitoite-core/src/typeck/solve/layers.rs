@@ -246,6 +246,7 @@ fn layers_reference_outer_bound(layers: &Layers) -> bool {
         match pred {
             crate::types::refine::Pred::True | crate::types::refine::Pred::False => {}
             crate::types::refine::Pred::Eq(left, right)
+            | crate::types::refine::Pred::DataEq(left, right)
             | crate::types::refine::Pred::Le(left, right)
             | crate::types::refine::Pred::Lt(left, right) => {
                 terms.push(left);
@@ -2643,7 +2644,10 @@ pub(in crate::typeck) mod observations {
             false,
         );
         let mut ctx = Body::for_definition(decls, id, scope, scheme).unwrap();
-        ctx.push_value_context(ValueCtxEntry::Fact(Pred::True));
+        ctx.push_value_context(ValueCtxEntry::Fact {
+            pred: Pred::True,
+            append: true,
+        });
         ctx.owner = Some(function.id);
         ctx.return_annotation = Some(function.ret.span());
         ctx.prepare_scope(id);

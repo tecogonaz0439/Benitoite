@@ -38,6 +38,8 @@ mod text {
     pub const OR: &str = " or ";
     pub const NOT: &str = "not ";
     pub const EQUAL: &str = " = ";
+    /// 内部の `dataEq` の表示の接尾辞（設計書 02-05「Implication decision procedure」）。
+    pub const DATA_EQ_SUFFIX: &str = " have equal observable fields";
     pub const NOT_EQUAL: &str = " <> ";
     pub const LESS: &str = " < ";
     pub const LESS_EQUAL: &str = " <= ";
@@ -1537,6 +1539,7 @@ fn pred_references_own_values(pred: &refine::Pred, own: u64, opened: u64) -> boo
         match pred {
             refine::Pred::True | refine::Pred::False => {}
             refine::Pred::Eq(left, right)
+            | refine::Pred::DataEq(left, right)
             | refine::Pred::Le(left, right)
             | refine::Pred::Lt(left, right) => {
                 if term_references_own_values(left, own, opened)
@@ -1997,6 +2000,12 @@ fn show_pred_leaf(
             out.push_str(text::EQUAL);
             show_term(right, binder, names, bounds, out);
         }
+        Pred::DataEq(left, right) => {
+            show_term(left, binder, names, bounds, out);
+            out.push_str(text::AND);
+            show_term(right, binder, names, bounds, out);
+            out.push_str(text::DATA_EQ_SUFFIX);
+        }
         Pred::Le(left, right) => {
             show_term(left, binder, names, bounds, out);
             out.push_str(text::LESS_EQUAL);
@@ -2302,7 +2311,10 @@ fn refinement_is_displayable(pred: &refine::Pred, names: &TyNames<'_>, bounds: &
     while let Some(pred) = preds.pop() {
         match pred {
             Pred::True | Pred::False => {}
-            Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
+            Pred::Eq(left, right)
+            | Pred::Le(left, right)
+            | Pred::Lt(left, right)
+            | Pred::DataEq(left, right) => {
                 terms.push(left);
                 terms.push(right);
             }

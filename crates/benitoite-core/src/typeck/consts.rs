@@ -80,7 +80,10 @@ pub(super) fn check(d: &mut Decls<'_>) {
             ctx.ret = None;
             // 定数の値も利用者の値である。本体と同じ根の事実から文脈を始め、
             // 篩の位置への流れを見落とさない。
-            ctx.push_value_context(ValueCtxEntry::Fact(crate::types::refine::Pred::True));
+            ctx.push_value_context(ValueCtxEntry::Fact {
+                pred: crate::types::refine::Pred::True,
+                append: true,
+            });
             let ty = ctx.expr(&c.value);
             let mut r = reason(c.value.span(), ReasonKind::ConstValue);
             r.related = Some(c.ty.span());

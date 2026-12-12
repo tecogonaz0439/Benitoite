@@ -19,7 +19,8 @@ enum Callee<'a> {
 impl Callee<'_> {
     /// 値の引数を束縛せずに渡す頭か。Lean の `S/Desugar.lean` の `directCallee` が `some` を返す
     /// 頭（束縛しない名前・辞書付きの関数・メソッド・操作）に当たる。構成子の呼び出しは Lean では
-    /// 別の式（`conCall`）であり、全ての引数を束縛するので含めない（設計書 01-12「Calls」）。
+    /// 別の式（`conCall`）であり、欄の値でない引数を含むときは全ての引数を束縛するので含めない
+    /// （設計書 01-12「Calls」）。全ての引数が欄の値のときの束縛しない形は `call` で別に扱う。
     fn keeps_values(&self) -> bool {
         match self {
             Callee::Value(..) | Callee::Refine(_) | Callee::Method(..) => true,
@@ -568,21 +569,38 @@ impl State<'_> {
         let mut pending = vec![];
         let callee = self.prepare(&e.callee, &mut pending, span, e.id)?;
         // 直接の頭の呼び出しは、値の引数を束縛せずに元の値のまま渡し、値でない引数だけを
-        // 書いた順に一度ずつ束縛する。パイプの挿入値を持つ呼び出しと、束縛した頭・構成子の
+        // 書いた順に一度ずつ束縛する。パイプの挿入値を持つ呼び出しと、束縛した頭の
         // 呼び出しは、全ての引数を書いた順に束縛する（設計書 01-12「Calls」、Lean の
         // `desugarCall` と、パイプの `callComp`・構成子の `conCall`）。値の評価は効果を持たない
-        // ので、評価の順と回数は変わらない。
+        // ので、評価の順と回数は変わらない。構成子の呼び出しで全ての引数が欄の値なら、
+        // 束縛せずに直接の値を並べる（同「Calls」の構成子の行）。
         let keeps_values = inserted.is_none() && callee.keeps_values();
         // 計画の目標型は既に閉じているため、入れ子の検査も元の位置で評価する
         // （設計書 02-06「Desugaring」）。値の保存と宣言順の配置は通常の呼び出しと共通である。
         let mut source = Vec::with_capacity(e.args.len());
-        for arg in &e.args {
-            let arg = arg.expr().ok_or_else(|| error("unexpanded placeholder"))?;
-            source.push(if keeps_values {
-                self.direct_argument(arg, &mut pending)?
-            } else {
-                self.eval(arg, &mut pending)?
-            });
+        let mut field_values = inserted.is_none() && matches!(callee, Callee::Ctor { .. });
+        if field_values {
+            for arg in &e.args {
+                let arg = arg.expr().ok_or_else(|| error("unexpanded placeholder"))?;
+                match self.field_value(arg)? {
+                    Some(value) => source.push(value),
+                    None => {
+                        field_values = false;
+                        source.clear();
+                        break;
+                    }
+                }
+            }
+        }
+        if !field_values {
+            for arg in &e.args {
+                let arg = arg.expr().ok_or_else(|| error("unexpanded placeholder"))?;
+                source.push(if keeps_values {
+                    self.direct_argument(arg, &mut pending)?
+                } else {
+                    self.eval(arg, &mut pending)?
+                });
+            }
         }
         let args = planned_arguments(&plan, inserted, source)?;
         Ok(finish(pending, self.invoke(callee, args, span)?, span))
@@ -625,22 +643,15 @@ impl State<'_> {
         let ast::Expr::List(list) = expression else {
             return Ok(None);
         };
-        for element in &list.elems {
-            let ast::ListElem::Expr(element) = element else {
-                return Ok(None);
-            };
-            if !self.value_expression(element)? {
-                return Ok(None);
-            }
-        }
+        // 要素は Lean の `valueOf?` の値（構成子の呼出しと record の構成を含む）でなければ
+        // リストを束縛せずに渡さない（設計書 01-12「Calls」）。
         let mut values = Vec::with_capacity(list.elems.len());
         for element in &list.elems {
             let ast::ListElem::Expr(element) = element else {
-                return Err(error("value list contains a spread"));
+                return Ok(None);
             };
-            let comp = self.expr(element, Position::Other)?;
-            let CompKind::Return(value) = comp.kind else {
-                return Err(error("value list element does not desugar to a value"));
+            let Some(value) = self.term_value(element)? else {
+                return Ok(None);
             };
             values.push(value);
         }
@@ -652,7 +663,8 @@ impl State<'_> {
         Ok(Some(value(ValKind::List(values), ty, list.span)))
     }
 
-    /// 式が Lean の `Expr.valueOf?` の値の式か。局所の名前・リテラル・直接の負のリテラル・`()`・
+    /// 式が引数の位置で束縛せずに渡す値（Lean の `Expr.argValueOf?` のうち構成子の呼出しと
+    /// record の構成を除いた形）か。局所の名前・リテラル・直接の負のリテラル・`()`・
     /// 引数の無い構成子に限る。括弧は中の値として読む。
     /// 構成子の名前は、脱糖が引数の無い構成子の値を返したときだけ値の式とする（引数を持つ
     /// 構成子はラムダであり、Lean の `conValue` に当たる）。
@@ -723,6 +735,156 @@ impl State<'_> {
             | ast::Expr::Resume(_)
             | ast::Expr::Error(_) => false,
         })
+    }
+
+    /// 欄の位置の値（Lean の `Expr.fieldValueOf?`）なら、その値を束縛せずに返す。
+    /// 全ての要素が値の式であるリストも欄の値とする（設計書 01-12「Calls」「Records」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
+    #[inline(never)]
+    fn field_value(&mut self, mut e: &ast::Expr) -> Result<Option<CoreVal>, InternalError> {
+        while let ast::Expr::Paren(paren) = e {
+            e = &paren.inner;
+        }
+        let ast::Expr::List(list) = e else {
+            return self.term_value(e);
+        };
+        let mut values = Vec::with_capacity(list.elems.len());
+        for element in &list.elems {
+            let ast::ListElem::Expr(element) = element else {
+                return Ok(None);
+            };
+            let Some(value) = self.term_value(element)? else {
+                return Ok(None);
+            };
+            values.push(value);
+        }
+        Ok(Some(value(
+            ValKind::List(values),
+            self.ty(list.id)?,
+            list.span,
+        )))
+    }
+
+    /// 値の式（Lean の `Expr.valueOf?`）なら、その値を束縛せずに返す。
+    /// 全ての引数が欄の値である構成子の呼出しと、更新でない record の構成を含む
+    /// （設計書 01-12「Calls」「Records」）。
+    // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
+    #[inline(never)]
+    fn term_value(&mut self, mut e: &ast::Expr) -> Result<Option<CoreVal>, InternalError> {
+        while let ast::Expr::Paren(paren) = e {
+            e = &paren.inner;
+        }
+        match e {
+            ast::Expr::Call(call) => {
+                let ast::Expr::Name(name) = call.callee.as_ref() else {
+                    return Ok(None);
+                };
+                let id = self.reference(name.id)?;
+                let BindingKind::Ctor { data, tag } = self.binding(id)?.kind else {
+                    return Ok(None);
+                };
+                if call.args.iter().any(|a| a.placeholder().is_some()) {
+                    return Ok(None);
+                }
+                let mut source = Vec::with_capacity(call.args.len());
+                for arg in &call.args {
+                    let arg = arg.expr().ok_or_else(|| error("unexpanded placeholder"))?;
+                    let Some(value) = self.field_value(arg)? else {
+                        return Ok(None);
+                    };
+                    source.push(value);
+                }
+                let targs = self.targs(name.id, id)?;
+                let erased = targs.erase_refinements();
+                let Ty::Fn(f) = super::decls::erase_scheme(self.declared(id)?.clone())
+                    .fn_ty()
+                    .subst(&erased.tys, &erased.effects)
+                else {
+                    return Err(error("constructor scheme is not a function"));
+                };
+                let tys = value_types(&targs)?;
+                let plan = self.call_plan(call, false)?;
+                let args = planned_arguments(&plan, None, source)?;
+                Ok(Some(value(
+                    ValKind::Ctor {
+                        adt: data,
+                        tag,
+                        tys,
+                        args,
+                    },
+                    f.ret,
+                    call.span,
+                )))
+            }
+            ast::Expr::Record(record) => {
+                if record.base.is_some() {
+                    return Ok(None);
+                }
+                let adt = self.reference(record.id)?;
+                let fields = self
+                    .types
+                    .adts
+                    .get(adt)
+                    .and_then(|a| a.record.as_ref())
+                    .cloned()
+                    .ok_or_else(|| error("missing record fields"))?;
+                let mut written: BTreeMap<BindingId, &ast::Expr> = BTreeMap::new();
+                for field in &record.fields {
+                    written.insert(self.reference(field.id)?, &field.value);
+                }
+                let mut args = Vec::with_capacity(fields.len());
+                for field in &fields {
+                    let Some(expr) = written.get(&field.binding) else {
+                        return Ok(None);
+                    };
+                    let Some(value) = self.field_value(expr)? else {
+                        return Ok(None);
+                    };
+                    args.push(value);
+                }
+                let tys = value_types(&self.targs(record.id, adt)?)?;
+                let ty = self.ty(record.id)?;
+                Ok(Some(value(
+                    ValKind::Ctor {
+                        adt,
+                        tag: 0,
+                        tys,
+                        args,
+                    },
+                    ty,
+                    record.span,
+                )))
+            }
+            ast::Expr::Lit(_)
+            | ast::Expr::Interp(_)
+            | ast::Expr::Name(_)
+            | ast::Expr::Unit(_)
+            | ast::Expr::Paren(_)
+            | ast::Expr::List(_)
+            | ast::Expr::Binary(_)
+            | ast::Expr::Unary(_)
+            | ast::Expr::Pipe(_)
+            | ast::Expr::If(_)
+            | ast::Expr::Match(_)
+            | ast::Expr::Lambda(_)
+            | ast::Expr::Return(_)
+            | ast::Expr::Try(_)
+            | ast::Expr::Block(_)
+            | ast::Expr::Lazy(_)
+            | ast::Expr::With(_)
+            | ast::Expr::Handle(_)
+            | ast::Expr::Resume(_)
+            | ast::Expr::Error(_) => {
+                if !self.value_expression(e)? {
+                    return Ok(None);
+                }
+                let comp = self.expr(e, Position::Other)?;
+                let CompKind::Return(value) = comp.kind else {
+                    return Err(error("value expression does not desugar to a value"));
+                };
+                Ok(Some(value))
+            }
+        }
     }
 
     /// 対応表は検査済みの出力であり、欠落や不正を位置指定で補わない（設計書 02-06「Desugaring」）。
@@ -1494,6 +1656,43 @@ impl State<'_> {
             .adts
             .field_types(adt, 0, &tys)
             .ok_or_else(|| error("missing record field types"))?;
+        // 更新でなく、全ての欄の値が欄の位置の値なら束縛せずに直接並べる
+        // （設計書 01-12「Records」の構築の行）。
+        if e.base.is_none() {
+            let mut written_expr: BTreeMap<BindingId, &ast::Expr> = BTreeMap::new();
+            for f in &e.fields {
+                written_expr.insert(self.reference(f.id)?, &f.value);
+            }
+            let mut args = Vec::with_capacity(fields.len());
+            let mut all_field_values = true;
+            for field in &fields {
+                match written_expr.get(&field.binding) {
+                    Some(expr) => match self.field_value(expr)? {
+                        Some(value) => args.push(value),
+                        None => {
+                            all_field_values = false;
+                            break;
+                        }
+                    },
+                    None => {
+                        all_field_values = false;
+                        break;
+                    }
+                }
+            }
+            if all_field_values {
+                return Ok(returned(value(
+                    ValKind::Ctor {
+                        adt,
+                        tag: 0,
+                        tys,
+                        args,
+                    },
+                    ty,
+                    e.span,
+                )));
+            }
+        }
         let mut pending = vec![];
         let base = e
             .base

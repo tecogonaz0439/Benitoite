@@ -374,6 +374,7 @@ impl Surface<'_> {
             Pred::ConstructorIs { value, constructor } => {
                 json!({"constructorIs":{"value":term(value)?,"constructor":self.constructor(constructor)?}})
             }
+            Pred::DataEq(a, b) => tagged("dataEq", json!({"left":term(a)?,"right":term(b)?})),
             Pred::And(..) | Pred::Or(..) | Pred::Not(..) => {
                 return Err(error("predicate chain sent as atom"));
             }
@@ -664,6 +665,25 @@ fn direct(value: &Value, focus: &Value) -> bool {
     !contains(value, focus) || value == focus
 }
 
+/// 欄の射影の列の最終結果の sort。受け手の列が対象スロットに至るときだけ
+/// 意味を持ち、スロット自身は data として数える（Lean の `ValueSlot.chainResult`）。
+fn chain_result(value: &Value, focus: &Value) -> Option<String> {
+    if value == focus {
+        return Some("data".to_string());
+    }
+    let field = value.get("field")?;
+    if chain_result(field.get("receiver")?, focus).as_deref() != Some("data") {
+        return None;
+    }
+    field.get("ref")?.get("result")?.as_str().map(str::to_owned)
+}
+
+/// data の位置か（Lean の `ValueSlot.dataPosition`。スロットを含まない項と、
+/// スロット根の射影の列で最終結果が data の項）。
+fn data_position(value: &Value, focus: &Value) -> bool {
+    !contains(value, focus) || chain_result(value, focus).as_deref() == Some("data")
+}
+
 fn integer_position(value: &Value, focus: &Value, sort: &Sort) -> bool {
     let mut pending = vec![value];
     while let Some(value) = pending.pop() {
@@ -691,6 +711,12 @@ fn integer_position(value: &Value, focus: &Value, sort: &Sort) -> bool {
                     | (Sort::Set, Some("setSize"))
             );
             if m["argument"] != *focus || !allowed {
+                return false;
+            }
+        } else if value.get("field").is_some() {
+            // Lean の `ValueSlot.integerPosition` の `.field` の腕。スロットが
+            // data のとき、射影の列の最終結果が integer の項だけを保つ。
+            if *sort != Sort::Data || chain_result(value, focus).as_deref() != Some("integer") {
                 return false;
             }
         } else {
@@ -762,6 +788,13 @@ fn retainable(
             if p["width"] != expected || !direct(&p["value"], focus) {
                 return Ok(false);
             }
+        } else if let Some(p) = p.get("dataEq") {
+            if *s != Sort::Data
+                || !data_position(&p["left"], focus)
+                || !data_position(&p["right"], focus)
+            {
+                return Ok(false);
+            }
         } else if let Some(p) = p.get("constructorIs") {
             let constructors = arg
                 .constructors
@@ -770,7 +803,7 @@ fn retainable(
                 .collect::<Result<Vec<_>, _>>()?;
             if *s != Sort::Data
                 || !constructors.iter().any(|c| p["constructor"] == *c)
-                || !direct(&p["value"], focus)
+                || !data_position(&p["value"], focus)
             {
                 return Ok(false);
             }
@@ -871,6 +904,7 @@ fn predicate_uses_call(pred: &Pred, call: NodeId) -> bool {
             Pred::Eq(a, b)
             | Pred::Le(a, b)
             | Pred::Lt(a, b)
+            | Pred::DataEq(a, b)
             | Pred::Compare {
                 left: a, right: b, ..
             } => terms.extend([a, b]),
@@ -1336,11 +1370,14 @@ fn field_predicates_match_lean_json(surface: &mut Surface<'_>, scope: &Refinemen
         (
             Sort::Data,
             and(
-                iff(is_constructor(0, &left), is_constructor(0, &right)),
                 and(
-                    iff(is_constructor(1, &left), is_constructor(1, &right)),
-                    json!("truth"),
+                    iff(is_constructor(0, &left), is_constructor(0, &right)),
+                    and(
+                        iff(is_constructor(1, &left), is_constructor(1, &right)),
+                        json!("truth"),
+                    ),
                 ),
+                json!({"dataEq":{"left":left,"right":right}}),
             ),
         ),
     ];

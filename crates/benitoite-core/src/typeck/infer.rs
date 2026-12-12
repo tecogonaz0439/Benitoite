@@ -313,7 +313,13 @@ pub enum ValueCtxEntry {
         ty: ITy,
     },
     /// 文脈に溜めた事実。この段では作らず、後の段が作る。
-    Fact(refine::Pred),
+    /// `append` が真なら Lean の `Φ ++ [pred]`（if・`and`・`or` の枝の事実）、
+    /// 偽なら `pred :: Φ`（match の腕・guard・除外の事実）である。問い合わせの
+    /// 前提を作るときの事実どうしの順（Φ の順）に使う。
+    Fact {
+        pred: refine::Pred,
+        append: bool,
+    },
 }
 
 /// 型とエフェクトの変数から独立した関数の契約の変数。

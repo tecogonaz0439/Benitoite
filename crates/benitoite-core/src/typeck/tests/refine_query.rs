@@ -222,7 +222,10 @@ fn annotation_obligation_becomes_query() {
                 binding,
                 ty: context_ty,
             },
-            OutCtxEntry::Fact(fact),
+            OutCtxEntry::Fact {
+                pred: fact,
+                append: true,
+            },
         ],
     ))
     .unwrap();
@@ -511,7 +514,9 @@ fn typeck_outcome_becomes_query() {
         .iter()
         .find_map(|entry| match entry {
             OutCtxEntry::Binding { binding, ty } if *ty == base => Some(*binding),
-            OutCtxEntry::Binding { .. } | OutCtxEntry::Arg { .. } | OutCtxEntry::Fact(_) => None,
+            OutCtxEntry::Binding { .. } | OutCtxEntry::Arg { .. } | OutCtxEntry::Fact { .. } => {
+                None
+            }
         })
         .unwrap_or_else(|| panic!("the parameter context is missing: {outcome:#?}"));
     let shape = leaf_query(outcome).unwrap();
@@ -641,7 +646,10 @@ fn site_query_without_binders_matches_leaf_query() {
                         binding,
                         ty: refined(builtin(B::INTEGER8), Pred::Lt(Term::Integer(0), self_var())),
                     },
-                    OutCtxEntry::Fact(fact),
+                    OutCtxEntry::Fact {
+                        pred: fact,
+                        append: true,
+                    },
                 ],
             ),
             LeafKind::Introduce,

@@ -835,8 +835,10 @@ end function"
                 assert_eq!(record.usage.limit, record.limit.value, "{record:?}");
                 match expected {
                     LeafClass::StepsExceeded => assert_eq!(record.usage.used, record.usage.limit),
-                    LeafClass::Representation => assert!(record.usage.used < record.usage.limit),
-                    LeafClass::Proved | LeafClass::Refuted | LeafClass::Unproved => {
+                    LeafClass::Representation | LeafClass::Refuted => {
+                        assert!(record.usage.used < record.usage.limit)
+                    }
+                    LeafClass::Proved | LeafClass::Unproved => {
                         panic!("unexpected class {expected:?}");
                     }
                 }

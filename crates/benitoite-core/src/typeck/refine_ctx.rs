@@ -150,6 +150,9 @@ pub(super) struct PendingFact {
     pub(super) cond: ITy,
     /// 真の枝か偽の枝か。
     pub(super) value: bool,
+    /// Lean の事実の列での置き方。真なら `Φ ++ [pred]`（if・`and`・`or` の
+    /// 枝の事実）、偽なら `pred :: Φ`（guard の事実）。
+    pub(super) append: bool,
 }
 
 /// `if`・`else if`・`and`・`or`・guard の枝に、条件の型の事実の節を足す。
@@ -162,12 +165,30 @@ pub(super) fn push_branch_fact(
     cond: &ITy,
     value: bool,
 ) -> Option<ValueCtxId> {
+    push_branch_fact_kind(ctx, cond, value, true)
+}
+
+/// guard の事実（Lean の `pred.open true :: facts`。腕の事実の前に置く）。
+pub(super) fn push_guard_fact(ctx: &mut Body<'_, '_>, cond: &ITy) -> Option<ValueCtxId> {
+    push_branch_fact_kind(ctx, cond, true, false)
+}
+
+fn push_branch_fact_kind(
+    ctx: &mut Body<'_, '_>,
+    cond: &ITy,
+    value: bool,
+    append: bool,
+) -> Option<ValueCtxId> {
     ctx.value_context?;
-    let context = ctx.push_value_context(ValueCtxEntry::Fact(Pred::True));
+    let context = ctx.push_value_context(ValueCtxEntry::Fact {
+        pred: Pred::True,
+        append,
+    });
     ctx.pending_facts.push(PendingFact {
         context,
         cond: cond.clone(),
         value,
+        append,
     });
     Some(context)
 }
@@ -189,19 +210,23 @@ pub(super) fn branch_fact(cond: &ITy, value: bool) -> Option<Pred> {
     Some(crate::types::refine::and_of_conjuncts(opened))
 }
 
-/// 頂上の層を値で開く。比較の型付けの規則が付ける同値の層は、`predicateIff` を
-/// 開いた選言ではなく、真偽の値に対応する側の述語へ開く（`comparison_branch_atom`）。
+/// 頂上の層を値で開く（Lean の `Pred.open`）。比較の型付けの規則が付ける
+/// 同値の層（`predicateIff (boolCond self true) P`）も、開いた選言のまま
+/// 事実にする（Lean の `branchFacts` が `p.open value` で作る形。比較の条件の
+/// 真の枝は `(true = true ∧ P) ∨ (¬(true = true) ∧ ¬P)` になる）。
+/// 対応する側の述語への近道は事実の形には使わない。ただし「使える」原子の
+/// 判定（`comparison_branch_atom` が指す形）には残す（`resolve_pending_facts`）。
 pub(super) fn open_branch_atom_value(atom: &Pred, value: bool) -> Pred {
-    comparison_branch_atom(atom, value).unwrap_or_else(|| open_branch_atom(atom, value))
+    open_branch_atom(atom, value)
 }
 
-/// 比較の結果の型の層 `predicateIff (boolCond self true) P` を、値で開いた事実にする。
+/// 比較の結果の型の層 `predicateIff (boolCond self true) P` への近道。
+/// 真の枝の `P`、偽の枝の `¬P` を返す。
 ///
-/// Lean の比較の型付けの規則（設計書 02-05「Branch and matching facts」）は、結果の型を
-/// 「自己が真であることと関係 `P` の同値」にする。真の枝では `P`、偽の枝では
-/// `¬P` が成り立つので、枝の事実の仕組み（`branch_atoms`）もこの層だけは
-/// 開いた選言ではなく対応する側の述語にする。`P` が自己を読む場合も、
-/// 同じ値で開いた述語だけを返す（同値の定義から真偽それぞれの側が従う）。
+/// 事実の形には使わない（事実は開いた選言で作る。`open_branch_atom_value`）。
+/// 残すのは、原子が「使える」かの判定だけである。比較の型付けの規則が
+/// 保証するこの形なら、開いた選言の事実を証明に使える（`resolve_pending_facts`
+/// の原子の判定。Lean も同じ層に外部の証明書を渡して枝の事実にする）。
 ///
 /// 形は Lean の `predicateIff` の定義（`or (and p q) (and (not p) (not q))`、
 /// `p = boolCond (var 0) true`）に限る。`Eq` を使う同値の言い換えは、Lean の
@@ -508,7 +533,12 @@ fn retainable_at(
         Pred::ConstructorIs { value, constructor } => {
             *sort == Sort::Data
                 && constructors.contains(constructor)
-                && direct_position(call, index, value)
+                && data_position(call, index, value)
+        }
+        Pred::DataEq(left, right) => {
+            *sort == Sort::Data
+                && data_position(call, index, left)
+                && data_position(call, index, right)
         }
         Pred::And(left, right) | Pred::Or(left, right) => {
             retainable_at(sort, constructors, call, index, left)
@@ -540,6 +570,50 @@ fn integer_position(sort: &Sort, call: NodeId, index: u32, term: &Term) -> bool 
             integer_position(sort, call, index, left) && integer_position(sort, call, index, right)
         }
         Term::Neg(inner) | Term::Scale(_, inner) => integer_position(sort, call, index, inner),
+        Term::Field(..) => {
+            *sort == Sort::Data && chain_result(call, index, term) == Some(Sort::Integer)
+        }
+        Term::Var(_)
+        | Term::Integer(_)
+        | Term::Character(_)
+        | Term::Float64(_)
+        | Term::Float32(_)
+        | Term::Decimal { .. }
+        | Term::Boolean(_)
+        | Term::Unit
+        | Term::String(_)
+        | Term::ListValue(_)
+        | Term::BytesValue(_)
+        | Term::MapValue { .. }
+        | Term::SetValue(_)
+        | Term::DataValue { .. }
+        | Term::TargetValue(_) => false,
+    }
+}
+
+/// 焦点のスロットを直接の変数としてだけ読む位置か（Lean の `directPosition`）。
+fn direct_position(call: NodeId, index: u32, term: &Term) -> bool {
+    if !term_uses_slot_at(term, call, index) {
+        return true;
+    }
+    matches!(
+        term,
+        Term::Var(TermVar::ArgSlot { call: other, index: other_index })
+            if *other == call && *other_index == index
+    )
+}
+
+/// 焦点のスロットを根とする欄の射影の列の、最終結果の sort（Lean の `ValueSlot.chainResult`）。
+fn chain_result(call: NodeId, index: u32, term: &Term) -> Option<Sort> {
+    match term {
+        Term::Var(TermVar::ArgSlot {
+            call: other,
+            index: other_index,
+        }) if *other == call && *other_index == index => Some(Sort::Data),
+        Term::Field(field, inner) => match chain_result(call, index, inner) {
+            Some(Sort::Data) => Some(field.result.clone()),
+            _ => None,
+        },
         Term::Var(_)
         | Term::Integer(_)
         | Term::Character(_)
@@ -555,20 +629,16 @@ fn integer_position(sort: &Sort, call: NodeId, index: u32, term: &Term) -> bool 
         | Term::SetValue(_)
         | Term::DataValue { .. }
         | Term::TargetValue(_)
-        | Term::Field(_, _) => false,
+        | Term::Measure(..)
+        | Term::Add(..)
+        | Term::Neg(_)
+        | Term::Scale(..) => None,
     }
 }
 
-/// 焦点のスロットを直接の変数としてだけ読む位置か（Lean の `directPosition`）。
-fn direct_position(call: NodeId, index: u32, term: &Term) -> bool {
-    if !term_uses_slot_at(term, call, index) {
-        return true;
-    }
-    matches!(
-        term,
-        Term::Var(TermVar::ArgSlot { call: other, index: other_index })
-            if *other == call && *other_index == index
-    )
+/// 焦点のスロットを、直接か欄の射影の列を通してだけ読む位置か（Lean の `ValueSlot.dataPosition`）。
+fn data_position(call: NodeId, index: u32, term: &Term) -> bool {
+    !term_uses_slot_at(term, call, index) || chain_result(call, index, term) == Some(Sort::Data)
 }
 
 /// 測度がその sort の入力を取るか（Lean の `ValueSlot.measured`）。
@@ -614,6 +684,10 @@ fn replace_slots(call: NodeId, pred: &Pred, slots: &[Slot]) -> Pred {
         Pred::True => Pred::True,
         Pred::False => Pred::False,
         Pred::Eq(left, right) => Pred::Eq(
+            replace_slot_term(call, left, slots),
+            replace_slot_term(call, right, slots),
+        ),
+        Pred::DataEq(left, right) => Pred::DataEq(
             replace_slot_term(call, left, slots),
             replace_slot_term(call, right, slots),
         ),
@@ -815,7 +889,10 @@ fn pred_uses_slot_at(pred: &Pred, call: NodeId, index: u32) -> bool {
 fn pred_atom_uses_slot_at(pred: &Pred, call: NodeId, index: u32) -> bool {
     match pred {
         Pred::True | Pred::False => false,
-        Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
+        Pred::Eq(left, right)
+        | Pred::Le(left, right)
+        | Pred::Lt(left, right)
+        | Pred::DataEq(left, right) => {
             term_uses_slot_at(left, call, index) || term_uses_slot_at(right, call, index)
         }
         Pred::Compare { left, right, .. } => {
@@ -1124,22 +1201,6 @@ pub(super) struct PendingArmFact {
     pub(super) matched_facts: Vec<Pred>,
 }
 
-/// パターンが腕の事実の対象になるか。事実を作らないパターン（変数・ワイルドカード・
-/// 要素の無いリストの残りだけの形）では、値の文脈の節も作らない（確保を増やさない）。
-pub(super) fn pattern_yields_arm_test(pattern: &Pattern) -> bool {
-    match pattern {
-        Pattern::Wildcard(_) | Pattern::Var(_) | Pattern::Error(_) => false,
-        Pattern::List(list) => {
-            !(list.before.is_empty() && list.after.is_empty() && list.rest.is_some())
-        }
-        Pattern::Unit(_)
-        | Pattern::Lit(_)
-        | Pattern::Range(_)
-        | Pattern::Ctor(_)
-        | Pattern::Record(_) => true,
-    }
-}
-
 /// 腕の事実の対象として値の文脈へ積む型。
 ///
 /// 欄の事実を作りうる match では、型引数を保った型を渡す（欄の型の具体化に要る）。
@@ -1271,9 +1332,9 @@ fn scrutinee_slot_type(ctx: &Body<'_, '_>, scrutinee: &Term) -> Option<ITy> {
                 index: at_index,
                 ty,
             } if at == call && at_index == index => Some(ty.clone()),
-            ValueCtxEntry::Binding { .. } | ValueCtxEntry::Arg { .. } | ValueCtxEntry::Fact(_) => {
-                None
-            }
+            ValueCtxEntry::Binding { .. }
+            | ValueCtxEntry::Arg { .. }
+            | ValueCtxEntry::Fact { .. } => None,
         })
 }
 

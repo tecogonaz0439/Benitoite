@@ -63,6 +63,7 @@ pub fn conjuncts<S: ActionSink>(
             | Pred::CharactersIn { .. }
             | Pred::Member { .. }
             | Pred::ConstructorIs { .. }
+            | Pred::DataEq(..)
             | Pred::Or(..)
             | Pred::Not(..) => {
                 out.push(clone_pred(pred, phase, meter)?);
@@ -155,7 +156,8 @@ fn linear_keys<S: ActionSink>(
                 | Pred::DecimalRepresented(..)
                 | Pred::CharactersIn { .. }
                 | Pred::Member { .. }
-                | Pred::ConstructorIs { .. } => {}
+                | Pred::ConstructorIs { .. }
+                | Pred::DataEq(..) => {}
             },
             KeyTask::Term(term) => match term {
                 Term::Integer(_) => {}
@@ -228,6 +230,57 @@ impl KeyTable {
             table.index.entry(hash).or_default().push(position);
         }
         Ok(table)
+    }
+
+    /// 鍵を一つ末尾へ足す。`from_keys` の一要素分の仕事（hash と二つの生成）を数える。
+    pub fn push_key<S: ActionSink>(
+        &mut self,
+        key: Term,
+        phase: Phase,
+        meter: &mut StepMeter<'_, S>,
+    ) -> Result<(), ProofStop> {
+        let hash = term_hash(&key, phase, meter)?;
+        let position = u32::try_from(self.keys.len()).map_err(|_| ProofStop::Malformed)?;
+        meter.work(phase, Operation::Element)?;
+        meter.work(phase, Operation::Element)?;
+        self.keys.push(key);
+        self.index.entry(hash).or_default().push(position);
+        Ok(())
+    }
+
+    /// 末尾の鍵を取り除く。hash の候補の列からその位置を外す。
+    pub fn pop_last<S: ActionSink>(
+        &mut self,
+        phase: Phase,
+        meter: &mut StepMeter<'_, S>,
+    ) -> Result<(), ProofStop> {
+        let Some(key) = self.keys.pop() else {
+            return Err(ProofStop::Malformed);
+        };
+        let position = u32::try_from(self.keys.len()).map_err(|_| ProofStop::Malformed)?;
+        let hash = term_hash(&key, phase, meter)?;
+        meter.work(phase, Operation::Element)?;
+        let mut empty = false;
+        if let Some(list) = self.index.get_mut(&hash) {
+            let mut index = 0;
+            while index < list.len() {
+                meter.work(phase, Operation::CompareWord)?;
+                match list.get(index) {
+                    Some(&candidate) if candidate == position => {
+                        list.remove(index);
+                    }
+                    Some(_) => {
+                        index = index.saturating_add(1);
+                    }
+                    None => break,
+                }
+            }
+            empty = list.is_empty();
+        }
+        if empty {
+            self.index.remove(&hash);
+        }
+        Ok(())
     }
 
     /// 鍵の数。O(1) の読み出しなので計上しない。

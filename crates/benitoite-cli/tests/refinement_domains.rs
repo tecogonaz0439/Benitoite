@@ -4404,7 +4404,7 @@ end function"
             ),
             (
                 // callback の結果を捨てると、累積の長さが進めた添字より1小さい。処理系は変えた引数の
-                // 位置で、反例を示せずに段数の上限で決められないとして断る（E0475）。
+                // 位置で、反例を示せずに断る。基の版でも既定の歩数を超えて E0475 になる。
                 "mapFrom drops the callback result",
                 &skipped,
                 Expect::Reject(C::E0475),
@@ -5574,6 +5574,7 @@ end function",
  bind out: List[List[Integer]{r | List.length(r) = 3}] <- [final]
  return out
 end function",
+            // 基の版でも既定の歩数を超えて E0475 になる（反例は示せない）。
             Expect::Reject(C::E0475),
         ),
     ]);

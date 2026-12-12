@@ -1,0 +1,19 @@
+function g(n: Integer) -> Integer{v | v >= 4}
+  return match n > 0 with
+    case true -> match n > 1 with
+        case true -> match n > 2 with
+            case true -> match n > 3 with
+                case true -> n
+                case false -> 4
+              end match
+            case false -> 4
+          end match
+        case false -> 4
+      end match
+    case false -> 4
+  end match
+end function
+
+function main() -> Unit
+  ()
+end function

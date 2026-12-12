@@ -464,7 +464,10 @@ fn pred_bytes(pred: &Pred) -> Result<usize, LowerError> {
         bytes = add_bytes(bytes, size_of::<Pred>())?;
         match pred {
             Pred::True | Pred::False => {}
-            Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
+            Pred::Eq(left, right)
+            | Pred::Le(left, right)
+            | Pred::Lt(left, right)
+            | Pred::DataEq(left, right) => {
                 bytes = add_bytes(bytes, term_bytes(left)?)?;
                 bytes = add_bytes(bytes, term_bytes(right)?)?;
             }

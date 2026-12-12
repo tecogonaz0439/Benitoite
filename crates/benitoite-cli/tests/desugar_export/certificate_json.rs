@@ -4,7 +4,7 @@ use benitoite_core::proof::certificate::{
     LinearStep, PreparedLeaf, RefIx, RefutationNode,
 };
 use benitoite_core::proof::steps::{Action, Cleanup, Operation, Phase};
-use benitoite_core::types::refine::{ConName, Pred, Sort, Term};
+use benitoite_core::types::refine::{ConName, FieldRef, Pred, Sort, Term};
 use serde_json::{Map, Value, json};
 use std::collections::HashSet;
 
@@ -70,6 +70,16 @@ impl NodeImage {
 pub(super) trait Syntax: Sized {
     fn predicate(&mut self, predicate: &Pred, under_hole: bool) -> Result<Value, String>;
     fn term(&mut self, term: &Term) -> Result<Value, String>;
+    /// 欄の参照の JSON。欄の項の `ref` 欄を取り出す既定の実装で、二つの実装が
+    /// 欄の項を書く形に合わせる。
+    fn field_ref(&mut self, reference: &FieldRef) -> Result<Value, String> {
+        let field = self.term(&Term::Field(reference.clone(), Box::new(Term::Unit)))?;
+        Ok(field
+            .get("field")
+            .and_then(|body| body.get("ref"))
+            .cloned()
+            .unwrap_or(Value::Null))
+    }
     fn constructor(&self, constructor: &ConName) -> Result<String, String>;
     fn sort(&self, sort: &Sort) -> Value;
     fn integer(&self, value: i128) -> Value;
@@ -298,6 +308,29 @@ impl<S: Syntax> Encoder<'_, S> {
             }
             BuiltinLemma::Measured => json!("measured"),
             BuiltinLemma::ListValueLength => json!("listValueLength"),
+            BuiltinLemma::DataEqRefl => json!("dataEqRefl"),
+            BuiltinLemma::DataEqChain => json!("dataEqChain"),
+            BuiltinLemma::DataEqClosed => json!("dataEqClosed"),
+            BuiltinLemma::DataEqFieldCongr {
+                reference,
+                constructors,
+            } => {
+                let constructors = constructors
+                    .iter()
+                    .map(|constructor| self.syntax.constructor(constructor))
+                    .collect::<Result<Vec<_>, _>>()?;
+                json!({"dataEqFieldCongr":{"ref":self.syntax.field_ref(reference)?,"constructors":constructors}})
+            }
+            BuiltinLemma::DataEqConstructedField {
+                reference,
+                constructors,
+            } => {
+                let constructors = constructors
+                    .iter()
+                    .map(|constructor| self.syntax.constructor(constructor))
+                    .collect::<Result<Vec<_>, _>>()?;
+                json!({"dataEqConstructedField":{"ref":self.syntax.field_ref(reference)?,"constructors":constructors}})
+            }
         };
         let predicate = self.syntax.predicate(&leaf.predicate, false)?;
         let arguments = leaf

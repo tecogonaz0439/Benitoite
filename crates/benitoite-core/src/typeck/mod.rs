@@ -73,6 +73,11 @@ pub struct ConditionQuery {
     pub attempt: ConditionAttempt,
     pub route: ConditionRoute,
     pub leaf: refine_check::LeafRecord,
+    /// 開発用の計測だけが読む、試行の文脈にあった根でない事実の節の数。
+    /// 根の `True` の事実と、`True` へ置き換わった事実は数えない。
+    pub branch_facts: u32,
+    /// 開発用の計測だけが読む、義務の記録する文脈にあった照合する値のスロットの数。
+    pub matched_slots: u32,
 }
 
 /// 採らなかった試行も含む、一つの義務の問い合わせの会計
@@ -209,7 +214,9 @@ pub enum OutCtxEntry {
     /// 呼び出しの評価済みの引数と、その確定した型。
     Arg { call: NodeId, index: u32, ty: Ty },
     /// 値の事実。この段は作らず、篩の判定を受け持つ段が作る。
-    Fact(refine::Pred),
+    /// `append` は `infer::ValueCtxEntry::Fact` の種類と同じである
+    /// （真なら `Φ ++ [pred]`、偽なら `pred :: Φ`）。
+    Fact { pred: refine::Pred, append: bool },
 }
 
 /// 関数に宣言された `@proofSteps(n)` の値と元位置（02-05「Output」）。

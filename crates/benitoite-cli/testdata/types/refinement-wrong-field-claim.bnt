@@ -1,0 +1,24 @@
+record Inner
+  value: Integer
+  other: Integer
+end record
+
+record Outer
+  inner: Inner
+end record
+
+function valueOf(b: Inner) -> Integer{r | r = Inner.value(b)}
+  return Inner.value(b)
+end function
+
+// 誤った主張: other を value と取り違える（断るべき）
+function deep(o: Outer) -> Integer{r | r = Inner.other(Outer.inner(o))}
+  bind c <- o
+  bind i <- Outer.inner(c)
+  bind n <- valueOf(b: i)
+  return n
+end function
+
+function main() -> Unit
+  return ()
+end function

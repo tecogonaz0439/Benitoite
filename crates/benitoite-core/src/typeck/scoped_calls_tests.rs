@@ -359,9 +359,10 @@ fn fixture(
         let scheme = decls.out.decl_types.get(owner).unwrap().clone();
         let module = resolved.bindings.get(owner).unwrap().module;
         let mut body = Body::new(&mut decls, module, Scope::default(), scheme);
-        body.push_value_context(super::infer::ValueCtxEntry::Fact(
-            crate::types::refine::Pred::True,
-        ));
+        body.push_value_context(super::infer::ValueCtxEntry::Fact {
+            pred: crate::types::refine::Pred::True,
+            append: true,
+        });
         for (parameter, ty) in function.params.iter().zip(body.scheme.params.clone()) {
             body.locals
                 .insert(*resolved.decls.get(parameter.id).unwrap(), lift(&ty));

@@ -474,7 +474,8 @@ pub fn normalize<S: ActionSink>(
                     | Pred::DecimalRepresented(..)
                     | Pred::CharactersIn { .. }
                     | Pred::Member { .. }
-                    | Pred::ConstructorIs { .. } => {
+                    | Pred::ConstructorIs { .. }
+                    | Pred::DataEq(..) => {
                         let atom = clone_pred(pred, phase, meter)?;
                         values.push(arena.push(
                             NnfNode::Literal { atom, negative },

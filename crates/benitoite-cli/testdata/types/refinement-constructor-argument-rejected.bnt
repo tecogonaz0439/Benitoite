@@ -1,0 +1,17 @@
+record Big
+  f0: Integer
+  f1: Integer
+end record
+
+function use(b: Big{v | Big.f0(v) = Big.f1(v)}) -> Integer
+  return Big.f0(b)
+end function
+
+function f() -> Integer
+  return use(b: Big(f0: 1, f1: 2))
+end function
+
+function main() -> Unit
+  bind _ <- f()
+  return ()
+end function

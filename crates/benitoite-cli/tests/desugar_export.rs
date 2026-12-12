@@ -176,7 +176,7 @@ end function
             builtins["version"].as_u64(),
             stdlib["version"].as_u64()
         ),
-        (Some(22), Some(10), Some(10))
+        (Some(23), Some(10), Some(10))
     );
     fs::remove_dir_all(dir).unwrap();
 }
@@ -454,7 +454,7 @@ end function
     stream.finish(&dir, "external");
     let corpus: Value =
         serde_json::from_slice(&fs::read(dir.join("external-corpus.json")).unwrap()).unwrap();
-    assert_eq!(corpus["version"], 22);
+    assert_eq!(corpus["version"], 23);
     let input = &corpus["inputs"][0];
     assert_eq!(input["excluded"], json!([]));
     let rows = input["externals"].as_array().unwrap();

@@ -10,17 +10,20 @@
 //! （設計書 01-12「Surface checking and acceptance with refinements」）。
 use super::limits::FIELD_RELATION_BUILD_STEPS;
 use super::refine_query::{site_query, value_query};
-use super::{ConditionAttempt, ConditionQuery, ConditionRoute, ConditionWork, RefineOutcome};
-use crate::base::{BindingId, BindingMap};
+use super::{
+    ConditionAttempt, ConditionQuery, ConditionRoute, ConditionWork, OutCtxEntry, RefineOutcome,
+};
+use crate::base::{BindingId, BindingMap, NodeId};
 use crate::proof::certificate::Malformation;
 use crate::proof::decide::decide;
 use crate::proof::outcome::{Decision, ProofMeasures, ProofOutcome, UnknownReason};
 use crate::proof::query::{LogicQuery, QueryError, StepLimit};
 use crate::proof::steps::StepUsage;
 use crate::types::builtin::{BuiltinTypeId, RangeIndex};
-use crate::types::refine::{FieldRef, Sort, SortError};
+use crate::types::refine::{FieldRef, Pred, Sort, SortError};
 use crate::types::variance::Variance;
 use crate::types::{AdtTable, EffectSet, FnTy, Ty, TyCon};
+use std::collections::HashSet;
 
 /// 欄を取り出す関数の結果に付ける観測の関係（Lean の `accessorPred`）。
 ///
@@ -778,6 +781,9 @@ impl LeafRecord {
 /// 選択とは別に、同じ義務で行った全ての問い合わせを数える。
 pub(super) struct ConditionRecorder {
     work: Result<ConditionWork, WorkFailure>,
+    /// 次の試行の文脈から数えた、開発用の計測の欄（根でない事実と照合する値のスロット）。
+    branch_facts: u32,
+    matched_slots: u32,
 }
 
 pub(super) enum WorkFailure {
@@ -794,6 +800,40 @@ impl ConditionRecorder {
                 queries: 0,
                 attempts: record_attempts.then(Vec::new),
             }),
+            branch_facts: 0,
+            matched_slots: 0,
+        }
+    }
+
+    /// 次に記録する試行について、開発用の計測の欄を数える。根でない事実は
+    /// 試行の文脈（絞った後）から、照合する値のスロットは義務の記録する
+    /// 文脈（全節）から数える。スロットは絞りで落ちても、その腕の仮の事実の
+    /// 節が残って使用数に影響するためである。試行を記録しないときは数えない
+    /// （判定の費用を増やさない）。
+    pub(super) fn begin_attempt(
+        &mut self,
+        outcome: &RefineOutcome,
+        recorded_ctx: &[OutCtxEntry],
+        match_slot_calls: &HashSet<NodeId>,
+    ) {
+        self.branch_facts = 0;
+        self.matched_slots = 0;
+        if !matches!(&self.work, Ok(work) if work.attempts.is_some()) {
+            return;
+        }
+        for entry in &outcome.ctx {
+            if let OutCtxEntry::Fact { pred, .. } = entry
+                && *pred != Pred::True
+            {
+                self.branch_facts = self.branch_facts.saturating_add(1);
+            }
+        }
+        for entry in recorded_ctx {
+            if let OutCtxEntry::Arg { call, .. } = entry
+                && match_slot_calls.contains(call)
+            {
+                self.matched_slots = self.matched_slots.saturating_add(1);
+            }
         }
     }
 
@@ -804,8 +844,10 @@ impl ConditionRecorder {
         record: Result<LeafRecord, Malformation>,
     ) {
         // 記録の不具合で別経路や再試行の選び方を変えず、最初の不具合を本体の診断へ渡す。
+        let (branch_facts, matched_slots) = (self.branch_facts, self.matched_slots);
         if let Ok(work) = &mut self.work
-            && let Err(error) = add_condition_query(work, attempt, route, record)
+            && let Err(error) =
+                add_condition_query(work, attempt, route, record, branch_facts, matched_slots)
         {
             self.work = Err(error);
         }
@@ -829,6 +871,8 @@ fn add_condition_query(
     attempt: ConditionAttempt,
     route: ConditionRoute,
     record: Result<LeafRecord, Malformation>,
+    branch_facts: u32,
+    matched_slots: u32,
 ) -> Result<(), WorkFailure> {
     let leaf = record.map_err(WorkFailure::Rejected)?;
     // 別々の上限で実行した手数を足すため、一回の上限では切り詰めない
@@ -843,6 +887,8 @@ fn add_condition_query(
             attempt,
             route,
             leaf,
+            branch_facts,
+            matched_slots,
         });
     }
     Ok(())

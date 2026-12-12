@@ -86,6 +86,7 @@ pub(super) fn attempt_branch<S: ActionSink>(
     tree: &mut CertificateTree,
     meter: &mut StepMeter<'_, S>,
     measures: &mut ProofMeasures,
+    optimized: bool,
 ) -> Result<Attempt, ProofStop> {
     // 区間の速い経路と差分の速い経路で算術の矛盾を探す。
     if let Some(index) = interval::close_interval(keys, facts, next_fact, tree, meter, measures)? {
@@ -98,11 +99,12 @@ pub(super) fn attempt_branch<S: ActionSink>(
     }
     // 有理数の解が無ければ FM が閉じる。閉じなければ、その消去の記録を整数の
     // 判断へ渡し、同じ消去をやり直さずに有理数の解を選ぶ。
-    let elimination =
-        match fm::close_fourier_motzkin(keys, facts, next_fact, tree, meter, measures)? {
-            fm::FourierMotzkin::Closed(index) => return Ok(Attempt::Closed(index)),
-            fm::FourierMotzkin::Feasible(elimination) => elimination,
-        };
+    let elimination = match fm::close_fourier_motzkin(
+        keys, facts, next_fact, tree, meter, measures, optimized,
+    )? {
+        fm::FourierMotzkin::Closed(index) => return Ok(Attempt::Closed(index)),
+        fm::FourierMotzkin::Feasible(elimination) => elimination,
+    };
     // 線形の鍵が無い枝の整数の割当は空であり、分枝する鍵も無い。後ろ向きの
     // 代入を走らせずに空の割当を返す（空は「作れなかった」と同じ扱いである）。
     if keys.is_empty() {
@@ -113,6 +115,25 @@ pub(super) fn attempt_branch<S: ActionSink>(
         integer::IntegerDecision::Split { key, cut } => Ok(Attempt::Split { key, cut }),
         integer::IntegerDecision::NoCandidate => Ok(Attempt::Model(Vec::new())),
     }
+}
+
+/// 区間と差分の速い経路だけを試す。
+///
+/// 探索の途中では、葉を足す前に速い経路で閉じるかだけを見る。前提に `dataEq` の
+/// ある照会では、消去と整数の判断を合同閉包の葉の後に回す。それ以外の照会では
+/// 全ての算術を先に試す（設計書 02-05「Implication decision procedure」）。
+pub fn close_branch_fast<S: ActionSink>(
+    keys: &KeyTable,
+    facts: &[(u32, Linear)],
+    next_fact: u32,
+    tree: &mut CertificateTree,
+    meter: &mut StepMeter<'_, S>,
+    measures: &mut ProofMeasures,
+) -> Result<Option<RefIx>, ProofStop> {
+    if let Some(index) = interval::close_interval(keys, facts, next_fact, tree, meter, measures)? {
+        return Ok(Some(index));
+    }
+    difference::close_difference(keys, facts, next_fact, tree, meter, measures)
 }
 
 /// 枝の葉の線形式に算術を試す。
@@ -129,7 +150,23 @@ pub fn close_branch<S: ActionSink>(
     meter: &mut StepMeter<'_, S>,
     measures: &mut ProofMeasures,
 ) -> ArithOutcome {
-    match attempt_branch(keys, facts, next_fact, tree, meter, measures) {
+    close_branch_mode(keys, facts, next_fact, tree, meter, measures, false)
+}
+
+/// 改善した消去順と式の再利用を使うか指定して、枝の葉の線形式に算術を試す。
+///
+/// `dataEq` のある照会だけを改善の対象にし、それ以外は基準の順序と数えを保つ
+/// （設計書 02-05「Implication decision procedure」）。
+pub fn close_branch_mode<S: ActionSink>(
+    keys: &KeyTable,
+    facts: &[(u32, Linear)],
+    next_fact: u32,
+    tree: &mut CertificateTree,
+    meter: &mut StepMeter<'_, S>,
+    measures: &mut ProofMeasures,
+    optimized: bool,
+) -> ArithOutcome {
+    match attempt_branch(keys, facts, next_fact, tree, meter, measures, optimized) {
         Ok(Attempt::Closed(index)) => ArithOutcome::Closed(index),
         Ok(Attempt::Model(values)) => ArithOutcome::Model(values),
         Ok(Attempt::Split { key, cut }) => {
@@ -140,7 +177,7 @@ pub fn close_branch<S: ActionSink>(
                 tree,
                 meter,
                 measures,
-                (key, cut),
+                (key, cut, optimized),
             ) {
                 Ok(outcome) => outcome,
                 Err(stop) => ArithOutcome::Stopped(stop),
@@ -657,7 +694,7 @@ mod tests {
         with_meter(u64::MAX, NoRecord, |meter| {
             let mut measures = ProofMeasures::default();
             let closed =
-                fm::close_fourier_motzkin(&keys, &facts, 4, &mut tree, meter, &mut measures);
+                fm::close_fourier_motzkin(&keys, &facts, 4, &mut tree, meter, &mut measures, false);
             assert!(
                 matches!(closed, Ok(fm::FourierMotzkin::Feasible(_))),
                 "有理数の解があるのに消去と丸めが閉じた"
@@ -920,6 +957,8 @@ mod tests {
     /// 1 なので、丸めでも小さくならない。係数の大きさは利用者の項の係数から作れるので、
     /// 表現外は steps の超過とは別の停止として扱う
     /// （設計書 01-12「Refinement coefficients and primitive-operation accounting」）。
+    /// `y` にも負の式 `−y ≤ 0` を足し、`x`（正1・負1）から先に消す順でも結合が
+    /// 必ず溢れる形にする（`y` を先に消すと溢れずに解けてしまうため）。
     fn huge_coefficient_query() -> (Pred, Pred, Vec<(u32, Linear)>) {
         let huge = (1_i128 << 70) + 1;
         let other = -((1_i128 << 70) - 1);
@@ -931,6 +970,7 @@ mod tests {
         let facts = vec![
             (0, linear(vec![huge, 1, 0, 0], 0)),
             (1, linear(vec![other, 1, 0, 0], -1)),
+            (2, linear(vec![0, -1, 0, 0], 0)),
         ];
         (premise, Pred::False, facts)
     }
@@ -944,12 +984,12 @@ mod tests {
     #[test]
     fn large_coefficients_stop_as_representation() {
         let (premise, goal, facts) = huge_coefficient_query();
-        assert_fast_paths_do_not_close(&premise, &goal, &facts, 2);
+        assert_fast_paths_do_not_close(&premise, &goal, &facts, 3);
         let keys = keys_for(&premise, &goal);
         let mut tree = CertificateTree::new();
         let (result, usage, log) = with_meter(u64::MAX, ActionLog::default(), |meter| {
             let mut measures = ProofMeasures::default();
-            close_branch(&keys, &facts, 2, &mut tree, meter, &mut measures)
+            close_branch(&keys, &facts, 3, &mut tree, meter, &mut measures)
         });
         assert_eq!(
             result,
@@ -982,13 +1022,13 @@ mod tests {
     #[test]
     fn same_query_with_small_limit_stops_as_steps() {
         let (premise, goal, facts) = huge_coefficient_query();
-        assert_fast_paths_do_not_close(&premise, &goal, &facts, 2);
+        assert_fast_paths_do_not_close(&premise, &goal, &facts, 3);
         let keys = keys_for(&premise, &goal);
 
         let mut tree = CertificateTree::new();
         let (result, usage, unlimited) = with_meter(u64::MAX, ActionLog::default(), |meter| {
             let mut measures = ProofMeasures::default();
-            close_branch(&keys, &facts, 2, &mut tree, meter, &mut measures)
+            close_branch(&keys, &facts, 3, &mut tree, meter, &mut measures)
         });
         assert_eq!(
             result,
@@ -1022,7 +1062,7 @@ mod tests {
         let mut tree = CertificateTree::new();
         let (result, usage, log) = with_meter(limit, ActionLog::default(), |meter| {
             let mut measures = ProofMeasures::default();
-            close_branch(&keys, &facts, 2, &mut tree, meter, &mut measures)
+            close_branch(&keys, &facts, 3, &mut tree, meter, &mut measures)
         });
         assert_eq!(
             result,
@@ -1229,7 +1269,7 @@ mod tests {
         with_meter(u64::MAX, NoRecord, |meter| {
             let mut measures = ProofMeasures::default();
             let closed =
-                fm::close_fourier_motzkin(&keys, &facts, 4, &mut tree, meter, &mut measures);
+                fm::close_fourier_motzkin(&keys, &facts, 4, &mut tree, meter, &mut measures, false);
             assert!(
                 matches!(closed, Ok(fm::FourierMotzkin::Feasible(_))),
                 "消去と丸めが整数の隙間を閉じた"
@@ -1359,7 +1399,15 @@ mod tests {
         let mut tree = CertificateTree::new();
         let (elimination, _, _) = with_meter(u64::MAX, NoRecord, |meter| {
             let mut measures = ProofMeasures::default();
-            match fm::close_fourier_motzkin(&keys, &facts, 4, &mut tree, meter, &mut measures) {
+            match fm::close_fourier_motzkin(
+                &keys,
+                &facts,
+                4,
+                &mut tree,
+                meter,
+                &mut measures,
+                false,
+            ) {
                 Ok(fm::FourierMotzkin::Feasible(elimination)) => elimination,
                 _ => panic!("消去が有理数の解を返さない"),
             }

@@ -11,11 +11,12 @@
 //! Lean の `_ => []` と同じく空の列を返す。
 
 use super::super::certificate::BuiltinLemma;
+use super::super::closed::{constructors_equal, data_see_in, term_is_closed};
 use super::super::steps::{ActionSink, Operation, Phase, ProofStop, StepMeter};
 use super::super::term::{clone_term, term_eq};
 use super::field;
 use crate::types::refine::{
-    Comparison, ConName, FloatClass, FloatWidth, Measure, Pred, Sort, Term,
+    Comparison, ConName, FieldRef, FloatClass, FloatWidth, Measure, Pred, Sort, Term,
 };
 use crate::types::scope;
 
@@ -155,6 +156,18 @@ pub fn candidates<S: ActionSink>(
             _ => Ok(Vec::new()),
         },
         BuiltinLemma::ListValueLength => list_value_length(arguments, phase, meter),
+        BuiltinLemma::DataEqRefl => data_eq_refl(arguments, phase, meter),
+        // 鎖の葉の候補は空である（検査は参照した事実で決める。Lean の `.dataEqChain, _ => []`）。
+        BuiltinLemma::DataEqChain => Ok(Vec::new()),
+        BuiltinLemma::DataEqClosed => data_eq_closed(arguments, phase, meter),
+        BuiltinLemma::DataEqFieldCongr {
+            reference,
+            constructors,
+        } => data_eq_field_congr(reference, constructors, arguments, phase, meter),
+        BuiltinLemma::DataEqConstructedField {
+            reference,
+            constructors,
+        } => data_eq_constructed_field(reference, constructors, arguments, phase, meter),
         // 閉じた葉と長さの葉の候補は空である（Lean の `_ => []`）。
         BuiltinLemma::Closed | BuiltinLemma::LengthNonnegative => Ok(Vec::new()),
     }
@@ -1007,6 +1020,133 @@ fn float_zero<S: ActionSink>(
 }
 
 /// 等号の節を一つ作り、その生成を数える。
+fn data_eq_pred<S: ActionSink>(
+    left: &Term,
+    right: &Term,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Pred, ProofStop> {
+    let left = clone_term(left, phase, meter)?;
+    let right = clone_term(right, phase, meter)?;
+    meter.work(phase, Operation::Element)?;
+    Ok(Pred::DataEq(left, right))
+}
+
+fn data_eq_refl<S: ActionSink>(
+    arguments: &[Term],
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Vec<Pred>, ProofStop> {
+    let [term] = arguments else {
+        return Ok(Vec::new());
+    };
+    Ok(vec![data_eq_pred(term, term, phase, meter)?])
+}
+
+fn data_eq_closed<S: ActionSink>(
+    arguments: &[Term],
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Vec<Pred>, ProofStop> {
+    let [left, right] = arguments else {
+        return Ok(Vec::new());
+    };
+    if !term_is_closed(left, phase, meter)? || !term_is_closed(right, phase, meter)? {
+        return Ok(Vec::new());
+    }
+    // 深い見方が得られない項（大きな整数の欄など）は候補にしない。既定値に
+    // 潰すと異なる値が等しく見えるためである。
+    let (Some(left_seen), Some(right_seen)) = (
+        data_see_in(left, None, phase, meter)?,
+        data_see_in(right, None, phase, meter)?,
+    ) else {
+        return Ok(Vec::new());
+    };
+    if left_seen != right_seen {
+        return Ok(Vec::new());
+    }
+    Ok(vec![data_eq_pred(left, right, phase, meter)?])
+}
+
+fn field_term<S: ActionSink>(
+    reference: &FieldRef,
+    term: &Term,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Term, ProofStop> {
+    let term = clone_term(term, phase, meter)?;
+    meter.work(phase, Operation::Element)?;
+    Ok(Term::Field(reference.clone(), Box::new(term)))
+}
+
+fn data_eq_field_congr<S: ActionSink>(
+    reference: &FieldRef,
+    constructors: &[ConName],
+    arguments: &[Term],
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Vec<Pred>, ProofStop> {
+    let [left, right] = arguments else {
+        return Ok(Vec::new());
+    };
+    let premise = data_eq_pred(left, right, phase, meter)?;
+    let left_field = field_term(reference, left, phase, meter)?;
+    let right_field = field_term(reference, right, phase, meter)?;
+    let conclusion = field::field_relation(
+        &reference.result,
+        constructors,
+        None,
+        &left_field,
+        &right_field,
+        phase,
+        meter,
+    )?;
+    Ok(vec![implication(premise, conclusion, phase, meter)?])
+}
+
+fn data_eq_constructed_field<S: ActionSink>(
+    reference: &FieldRef,
+    constructors: &[ConName],
+    arguments: &[Term],
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Vec<Pred>, ProofStop> {
+    let [value @ Term::DataValue { fields, .. }, argument] = arguments else {
+        return Ok(Vec::new());
+    };
+    let Term::DataValue { constructor, .. } = value else {
+        return Ok(Vec::new());
+    };
+    if !constructors_equal(
+        constructor,
+        &ConName::declared(reference.constructor),
+        phase,
+        meter,
+    )? {
+        return Ok(Vec::new());
+    }
+    let slot = usize::try_from(reference.position)
+        .ok()
+        .and_then(|index| fields.get(index));
+    let Some(Some(slot_term)) = slot else {
+        return Ok(Vec::new());
+    };
+    if !term_eq(slot_term, argument, phase, meter)? {
+        return Ok(Vec::new());
+    }
+    let field = field_term(reference, value, phase, meter)?;
+    let conclusion = field::field_relation(
+        &reference.result,
+        constructors,
+        None,
+        &field,
+        argument,
+        phase,
+        meter,
+    )?;
+    Ok(vec![conclusion])
+}
+
 fn equal<S: ActionSink>(
     left: Term,
     right: Term,

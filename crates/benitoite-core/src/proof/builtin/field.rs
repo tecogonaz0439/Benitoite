@@ -112,7 +112,11 @@ pub fn field_relation<S: ActionSink>(
         Sort::Bytes => measure_equality(&Measure::BytesLength, left, right, phase, meter),
         Sort::Map => measure_equality(&Measure::MapSize, left, right, phase, meter),
         Sort::Set => measure_equality(&Measure::SetSize, left, right, phase, meter),
-        Sort::Data => constructor_field_relation(constructors, left, right, phase, meter),
+        Sort::Data => {
+            let constructors = constructor_field_relation(constructors, left, right, phase, meter)?;
+            let equal = data_eq_pred(left, right, phase, meter)?;
+            conjunction(constructors, equal, phase, meter)
+        }
         Sort::Target(_) => truth(phase, meter),
     }
 }
@@ -252,6 +256,19 @@ pub fn measured_candidates<S: ActionSink>(
         out.push(equal(left, right, phase, meter)?);
     }
     Ok(out)
+}
+
+/// `dataEq` の節を作る。両辺を複製し、複製と節の生成を数える。
+fn data_eq_pred<S: ActionSink>(
+    left: &Term,
+    right: &Term,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Pred, ProofStop> {
+    let left = clone_term(left, phase, meter)?;
+    let right = clone_term(right, phase, meter)?;
+    meter.work(phase, Operation::Element)?;
+    Ok(Pred::DataEq(left, right))
 }
 
 /// 二つの値の関係を、その sort の観測の連言で表す（Lean の `floatFieldRelation`）。

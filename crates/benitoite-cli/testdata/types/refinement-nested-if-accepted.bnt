@@ -1,0 +1,20 @@
+function need(n: Integer{v | v >= 4}) -> Integer
+  return n
+end function
+
+function g(n: Integer) -> Integer
+  if n > 0 then
+    if n > 1 then
+      if n > 2 then
+        if n > 3 then
+          return need(n: n)
+        end if
+      end if
+    end if
+  end if
+  return 0
+end function
+
+function main() -> Unit
+  ()
+end function

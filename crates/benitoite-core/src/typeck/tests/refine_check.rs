@@ -1612,6 +1612,7 @@ fn named_argument_slots_keep_nested_function_depth() {
         | Pred::CharactersIn { .. }
         | Pred::Member { .. }
         | Pred::ConstructorIs { .. }
+        | Pred::DataEq(..)
         | Pred::And(..)
         | Pred::Or(..)
         | Pred::Not(_) => panic!("unexpected predicate {pred:?}"),
@@ -2396,7 +2397,10 @@ fn pred_integers(pred: &Pred) -> Vec<i128> {
     while let Some(pred) = preds.pop() {
         match pred {
             Pred::True | Pred::False => {}
-            Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
+            Pred::Eq(left, right)
+            | Pred::Le(left, right)
+            | Pred::Lt(left, right)
+            | Pred::DataEq(left, right) => {
                 terms.push(left);
                 terms.push(right);
             }
@@ -2459,7 +2463,10 @@ fn pred_arg_slot_call(pred: &Pred) -> Option<NodeId> {
     while let Some(pred) = preds.pop() {
         match pred {
             Pred::True | Pred::False => {}
-            Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
+            Pred::Eq(left, right)
+            | Pred::Le(left, right)
+            | Pred::Lt(left, right)
+            | Pred::DataEq(left, right) => {
                 terms.push(left);
                 terms.push(right);
             }
@@ -2533,7 +2540,8 @@ fn first_constructor_binding(pred: &Pred) -> Option<BindingId> {
         | Pred::FloatClass { .. }
         | Pred::DecimalRepresented(..)
         | Pred::CharactersIn { .. }
-        | Pred::Member { .. } => None,
+        | Pred::Member { .. }
+        | Pred::DataEq(..) => None,
     }
 }
 
@@ -2815,7 +2823,7 @@ fn slot_type_and_obligation_share_relation() {
             crate::typeck::OutCtxEntry::Arg { ty, .. } if ty == &outcome.from => Some(ty),
             crate::typeck::OutCtxEntry::Binding { .. }
             | crate::typeck::OutCtxEntry::Arg { .. }
-            | crate::typeck::OutCtxEntry::Fact(_) => None,
+            | crate::typeck::OutCtxEntry::Fact { .. } => None,
         })
         .unwrap_or_else(|| panic!("the argument slot is missing: {outcome:#?}"));
     assert_eq!(argument, &outcome.from, "{outcome:#?}");
@@ -2894,7 +2902,8 @@ fn float_argument_relation_follows_lean() {
                     | Pred::DecimalRepresented(..)
                     | Pred::CharactersIn { .. }
                     | Pred::Member { .. }
-                    | Pred::ConstructorIs { .. } => {}
+                    | Pred::ConstructorIs { .. }
+                    | Pred::DataEq(..) => {}
                 }
             }
             found
@@ -3305,7 +3314,7 @@ fn context_binding_type(outcome: &crate::typeck::RefineOutcome, binding: Binding
             } if *present == binding => Some(ty),
             crate::typeck::OutCtxEntry::Binding { .. }
             | crate::typeck::OutCtxEntry::Arg { .. }
-            | crate::typeck::OutCtxEntry::Fact(_) => None,
+            | crate::typeck::OutCtxEntry::Fact { .. } => None,
         })
         .unwrap_or_else(|| panic!("the binding {binding:?} is not in the context: {outcome:#?}"))
 }
@@ -3532,6 +3541,7 @@ fn let_relation_shadow() {
             | Pred::CharactersIn { .. }
             | Pred::Member { .. }
             | Pred::ConstructorIs { .. }
+            | Pred::DataEq(..)
             | Pred::And(..)
             | Pred::Or(..)
             | Pred::Not(_)
@@ -3643,7 +3653,8 @@ fn let_relation_float() {
                     | Pred::DecimalRepresented(..)
                     | Pred::CharactersIn { .. }
                     | Pred::Member { .. }
-                    | Pred::ConstructorIs { .. } => {}
+                    | Pred::ConstructorIs { .. }
+                    | Pred::DataEq(..) => {}
                 }
             }
             found
@@ -3651,9 +3662,9 @@ fn let_relation_float() {
         .count();
     assert_eq!(classes, 6, "the six float classes are missing: {leaves:#?}");
 
-    // `bind y <- 1.5` の関係は有限の分類を持つが、既定の `@proofSteps` では行き先の
-    // NaN を反証できず E0475（打ち切り）になる。Lean もこの形を受理しないが、
-    // 分類の評価で断る点が違う。今の振る舞いを固定する。
+    // `bind y <- 1.5` の関係は有限の分類を持つが、行き先の NaN は示せない。
+    // 関係だけでは行き先の分類を導けないため、証明は得られない。基の版でも
+    // 既定の歩数を超えて E0475 になる。Lean もこの形を受理しない。今の振る舞いを固定する。
     let rejected_source = "function needNaN(x: Float{v | Float.isNaN(v)}) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind y <- 1.5\n  needNaN(x: y)\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected_source)], false);
     assert!(
@@ -3714,7 +3725,10 @@ fn collect_pred_terms<'a>(pred: &'a Pred, out: &mut Vec<&'a Term>) {
     while let Some(pred) = pending.pop() {
         match pred {
             Pred::True | Pred::False => {}
-            Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
+            Pred::Eq(left, right)
+            | Pred::Le(left, right)
+            | Pred::Lt(left, right)
+            | Pred::DataEq(left, right) => {
                 out.push(left);
                 out.push(right);
             }
@@ -7407,7 +7421,10 @@ fn whole_refinement_observes_field(
     let mut terms = Vec::new();
     while let Some(pred) = preds.pop() {
         match pred {
-            Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
+            Pred::Eq(left, right)
+            | Pred::Le(left, right)
+            | Pred::Lt(left, right)
+            | Pred::DataEq(left, right) => {
                 terms.push(left);
                 terms.push(right);
             }
@@ -8515,19 +8532,24 @@ fn accessor_of_record_field_relates_the_record_constructor() {
             },
             Box::new(Term::Var(TermVar::Bound(1))),
         );
-        // predicateIff (constructorIs a c) (constructorIs b c) を truth へ畳む。
+        // predicateIff (constructorIs a c) (constructorIs b c) を truth へ畳み、
+        // 最後に dataEq の連言を足す（Lean の `fieldRelation` の data の腕）。
+        let data_eq = Pred::DataEq(result.clone(), observed.clone());
         let expected = Pred::And(
-            Box::new(Pred::Or(
-                Box::new(Pred::And(
-                    Box::new(is(result.clone())),
-                    Box::new(is(observed.clone())),
+            Box::new(Pred::And(
+                Box::new(Pred::Or(
+                    Box::new(Pred::And(
+                        Box::new(is(result.clone())),
+                        Box::new(is(observed.clone())),
+                    )),
+                    Box::new(Pred::And(
+                        Box::new(Pred::Not(Box::new(is(result)))),
+                        Box::new(Pred::Not(Box::new(is(observed)))),
+                    )),
                 )),
-                Box::new(Pred::And(
-                    Box::new(Pred::Not(Box::new(is(result)))),
-                    Box::new(Pred::Not(Box::new(is(observed)))),
-                )),
+                Box::new(Pred::True),
             )),
-            Box::new(Pred::True),
+            Box::new(data_eq),
         );
         assert_eq!(
             out.record_refinements.get(field(outer, index)),
@@ -8969,7 +8991,7 @@ fn branch_fact_leaves(out: &crate::typeck::TypeckOutput) -> Vec<Pred> {
     let mut leaves = Vec::new();
     for outcome in &out.refine_obligations {
         for entry in &outcome.ctx {
-            if let crate::typeck::OutCtxEntry::Fact(pred) = entry {
+            if let crate::typeck::OutCtxEntry::Fact { pred, .. } = entry {
                 let mut atoms = Vec::new();
                 crate::types::refine::extend_conjuncts(&mut atoms, pred);
                 leaves.extend(atoms);
@@ -9004,7 +9026,7 @@ fn context_local_term(
             }
             crate::typeck::OutCtxEntry::Binding { .. }
             | crate::typeck::OutCtxEntry::Arg { .. }
-            | crate::typeck::OutCtxEntry::Fact(_) => None,
+            | crate::typeck::OutCtxEntry::Fact { .. } => None,
         })
         .unwrap_or_else(|| {
             panic!("the local {name} must be in the obligation context: {outcome:#?}")
@@ -9020,6 +9042,19 @@ fn boolean_eq(left: Term, right: Term) -> Pred {
         left,
         right,
     }
+}
+
+/// 比較の同値の層 `predicateIff (v = true) p` を値 `value` で開いた選言。
+/// Lean の `branchFacts` が置く枝の事実の形である。
+fn opened_comparison(atom: Pred, value: bool) -> Pred {
+    let cond = boolean_eq(Term::Boolean(value), Term::Boolean(true));
+    Pred::Or(
+        Box::new(Pred::And(Box::new(cond.clone()), Box::new(atom.clone()))),
+        Box::new(Pred::And(
+            Box::new(Pred::Not(Box::new(cond))),
+            Box::new(Pred::Not(Box::new(atom))),
+        )),
+    )
 }
 
 /// 整数の 0 より大きい。
@@ -9042,10 +9077,10 @@ fn branch_facts_follow_lean() {
     // 行 1: 条件が `{Boolean | 0 < x}` の局所。真の枝の事実は `p.open true`。
     // 行 2: 条件が判定の関数 `Shape.isCircle(c)` の呼び出し。結果の型は
     // `Boolean{testerPred}` で、`testerPred.open true` は選言の原子である。
-    // `factsEntailed` は `logicProof` の直接の `use` か閉じた結論を要求し、
-    // `A2L-conditional-limit` の形は既定の候補生成で閉じない（`candidate` の
-    // `booleanConflict` は否定の二原子だけを見る）。処理系もこの事実を型付けの
-    // 根拠にしない。
+    // `factsEntailed` は `logicProof` の直接の `use` か閉じた結論を要求する。
+    // この判定関数の形は「使える」原子ではないので、処理系も事実にしない
+    // （受理を広げないための判定。Lean の照会のループでの受理の確かめが済む
+    // までは広げない）。
     // 行 3: 篩の無い `Boolean` には事実が無い。
     let need = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
     let local = format!(
@@ -9354,7 +9389,9 @@ fn predicate_function_fact_follows_lean() {
 fn comparison_condition_gives_branch_fact() {
     // Lean の 比較・算術の型付けの大小比較の結果は
     // `Boolean{v | v = true iff p}`（`predicateIff (boolCond self true) p`）である。
-    // `S/CheckInfer.lean` の `branchFacts` は真の枝に `p`、偽の枝に `not p` を置く。
+    // `S/CheckInfer.lean` の `branchFacts` はこの層を `p.open value` で開いた
+    // 選言を置く。真の枝は `(true = true ∧ p) ∨ (¬(true = true) ∧ ¬p)`、
+    // 偽の枝は `(false = true ∧ p) ∨ (¬(false = true) ∧ ¬p)` である。
     // Lean の `integer_true_branch`・`integer_false_branch` と同じ形を確かめる。
     let need = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
     let accepted = format!(
@@ -9367,11 +9404,14 @@ fn comparison_condition_gives_branch_fact() {
     );
     let leaves = branch_fact_leaves(&out);
     assert!(
-        has_branch_fact(&leaves, &positive_term(local_term(&resolved, "x"))),
-        "the true branch does not carry `0 < x`: {leaves:#?}"
+        has_branch_fact(
+            &leaves,
+            &opened_comparison(positive_term(local_term(&resolved, "x")), true)
+        ),
+        "the true branch does not carry the opened comparison disjunction: {leaves:#?}"
     );
 
-    // 偽の枝は `not (0 < x)` であり、`needPositive` を満たさない（E0474）。
+    // 偽の枝の開いた選言からは `0 < x` が出ず、`needPositive` を満たさない（E0474）。
     let rejected = format!(
         "{need}function f(x: Integer) -> Unit\n  if x > 0 then\n    ()\n  else\n    needPositive(n: x)\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
@@ -9386,15 +9426,302 @@ fn comparison_condition_gives_branch_fact() {
     assert!(
         has_branch_fact(
             &leaves,
-            &Pred::Not(Box::new(positive_term(local_term(&resolved, "x"))))
+            &opened_comparison(positive_term(local_term(&resolved, "x")), false)
         ),
-        "the false branch does not carry `not (0 < x)`: {leaves:#?}"
+        "the false branch does not carry the opened comparison disjunction: {leaves:#?}"
     );
     assert!(
         diagnostics
             .iter()
             .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
         "{diagnostics:#?}"
+    );
+}
+
+#[test]
+fn evaluated_argument_and_branch_call_keep_their_contexts() {
+    // Lean の直接の呼出しは評価する引数を全て新しい値へ束縛し、前条件と期待型の
+    // 照会をその `env` の下で作る（`CheckOpenInfer` の `.call`）。処理系も
+    // 束縛の関係を作れた呼び出しでは評価する引数の節を照会へ残し、期待型の下の
+    // 枝の義務は親の条件の下で呼び出しの文脈へ付け替える。義務の主語である
+    // スロット自身の節は残さず（関係が二度入らない）、義務の文脈がその
+    // 呼び出しの文脈であるときだけ残す（持ち主の条件）。
+    use crate::typeck::context::{Body, SlotKeep};
+    use std::collections::HashSet;
+    // 評価する引数 `j: n + 1` を併せ持つ結果の位置の呼出し。
+    let evaluated = "record Box\n  value: Integer\nend record\nfunction f(b: Box, k: Integer, j: Integer) -> Integer{r | r = k}\n  return k\nend function\nfunction g(n: Integer{v | v > 1}) -> Integer{r | r > 0}\n  return f(b: Box(value: 1), k: n, j: n + 1)\nend function\nfunction main() -> Unit\n  bind _ <- g(n: 5)\n  return ()\nend function";
+    let out = accepted(evaluated);
+    let returns = obligations_with_reason(&out, &ReasonKind::Return);
+    assert!(
+        returns
+            .iter()
+            .any(|outcome| outcome.ctx.iter().any(|entry| {
+                matches!(entry, crate::typeck::OutCtxEntry::Arg { index: 2, .. })
+            })),
+        "the result obligation must carry the evaluated argument `j`: {returns:#?}"
+    );
+
+    // 期待型の下の if の枝の末尾の呼出し。枝の義務の文脈に `Box` の引数と
+    // 枝の事実が残る。
+    let branch_source = "record Box\n  value: Integer\nend record\nfunction f(b: Box, k: Integer) -> Integer{r | r = k}\n  return k\nend function\nfunction g(n: Integer) -> Integer{r | r > 0}\n  return if n > 0 then f(b: Box(value: 1), k: n) else 1 end if\nend function\nfunction main() -> Unit\n  bind _ <- g(n: 5)\n  return ()\nend function";
+    let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", branch_source)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+    let branches = obligations_with_reason(&out, &ReasonKind::IfBranches);
+    assert!(
+        branches.iter().any(|outcome| {
+            outcome
+                .ctx
+                .iter()
+                .any(|entry| matches!(entry, crate::typeck::OutCtxEntry::Arg { index: 0, .. }))
+                && outcome.ctx.iter().any(|entry| {
+                    matches!(entry, crate::typeck::OutCtxEntry::Fact { pred, append: true } if *pred
+                    == opened_comparison(
+                        positive_term(local_term(&resolved, "n")),
+                        true
+                    ))
+                })
+        }),
+        "the branch obligation must carry the call argument and the branch fact: {branches:#?}"
+    );
+
+    // 前条件の照会では、主語であるスロット自身の `Arg` の節を残さない。
+    let own_source = "record Big\n  f0: Integer\n  f1: Integer\nend record\nfunction use(b: Big{v | Big.f0(v) = Big.f1(v)}) -> Integer\n  return Big.f0(b)\nend function\nfunction f(s: Integer) -> Integer\n  return use(b: Big(f0: s, f1: s))\nend function\nfunction main() -> Unit\n  bind _ <- f(s: 5)\n  return ()\nend function";
+    let out = accepted(own_source);
+    let arguments = obligations_with_reason(&out, &ReasonKind::CallArg { index: 1 });
+    let outcome = arguments
+        .iter()
+        .find(|outcome| {
+            outcome
+                .ctx
+                .iter()
+                .any(|entry| matches!(entry, crate::typeck::OutCtxEntry::Arg { .. }))
+        })
+        .unwrap_or_else(|| panic!("no slot obligation: {arguments:#?}"));
+    let own = outcome
+        .ctx
+        .iter()
+        .find_map(|entry| match entry {
+            crate::typeck::OutCtxEntry::Arg { call, index, .. } => Some((*call, *index)),
+            crate::typeck::OutCtxEntry::Binding { .. }
+            | crate::typeck::OutCtxEntry::Fact { .. } => None,
+        })
+        .unwrap_or_else(|| panic!("no argument slot in context: {outcome:#?}"));
+    let kept: HashSet<(NodeId, u32)> = outcome
+        .ctx
+        .iter()
+        .filter_map(|entry| match entry {
+            crate::typeck::OutCtxEntry::Arg { call, index, .. } => Some((*call, *index)),
+            crate::typeck::OutCtxEntry::Binding { .. }
+            | crate::typeck::OutCtxEntry::Fact { .. } => None,
+        })
+        .collect();
+    let narrowed = Body::relevant_out_context(
+        &outcome.ctx,
+        &outcome.from,
+        &outcome.to,
+        outcome.value.as_ref(),
+        SlotKeep {
+            slots: &kept,
+            own: Some(own),
+            owner: Some(Some(own.0)),
+        },
+    );
+    assert!(
+        !narrowed.iter().any(|entry| {
+            matches!(entry, crate::typeck::OutCtxEntry::Arg { call, index, .. } if (*call, *index) == own)
+        }),
+        "the own slot must not be kept: {narrowed:#?}"
+    );
+    let kept_anyway = Body::relevant_out_context(
+        &outcome.ctx,
+        &outcome.from,
+        &outcome.to,
+        outcome.value.as_ref(),
+        SlotKeep {
+            slots: &kept,
+            own: None,
+            owner: Some(Some(own.0)),
+        },
+    );
+    assert!(
+        kept_anyway.iter().any(|entry| {
+            matches!(entry, crate::typeck::OutCtxEntry::Arg { call, index, .. } if (*call, *index) == own)
+        }),
+        "control: the slot is kept without the own exclusion: {kept_anyway:#?}"
+    );
+
+    // ラムダの本体の義務へは、外側の呼び出しの評価する引数を持ち込まない
+    // （持ち主の条件）。この形は E0474 のままである。
+    let lambda_source = "record Box\n  value: Integer\nend record\nfunction chk(x: Integer) -> Integer{r | r = x and x > 0}\n  return chk(x: x)\nend function\nfunction f7(b: Box, j: Integer, h: function() -> Integer{r | r > 0}) -> Integer\n  return h()\nend function\nfunction g(n: Integer) -> Integer\n  return f7(b: Box(value: 1), j: chk(x: n), h: lambda() -> Integer{r | r > 0}\n    return n\n  end lambda)\nend function\nfunction main() -> Unit\n  bind _ <- g(n: 5)\n  return ()\nend function";
+    let (_, _, out, diagnostics) = check_files(&[("main.bnt", lambda_source)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0474)),
+        "the lambda body must not borrow the outer evaluated argument: {diagnostics:#?}"
+    );
+    let returns = obligations_with_reason(&out, &ReasonKind::Return);
+    let outcome = returns
+        .iter()
+        .find(|outcome| {
+            outcome
+                .ctx
+                .iter()
+                .any(|entry| matches!(entry, crate::typeck::OutCtxEntry::Arg { index: 1, .. }))
+        })
+        .unwrap_or_else(|| panic!("no lambda return obligation: {returns:#?}"));
+    let kept: HashSet<(NodeId, u32)> = outcome
+        .ctx
+        .iter()
+        .filter_map(|entry| match entry {
+            crate::typeck::OutCtxEntry::Arg { call, index, .. } => Some((*call, *index)),
+            crate::typeck::OutCtxEntry::Binding { .. }
+            | crate::typeck::OutCtxEntry::Fact { .. } => None,
+        })
+        .collect();
+    let narrowed = Body::relevant_out_context(
+        &outcome.ctx,
+        &outcome.from,
+        &outcome.to,
+        outcome.value.as_ref(),
+        SlotKeep {
+            slots: &kept,
+            own: None,
+            owner: Some(None),
+        },
+    );
+    assert!(
+        !narrowed
+            .iter()
+            .any(|entry| { matches!(entry, crate::typeck::OutCtxEntry::Arg { index: 1, .. }) }),
+        "the outer evaluated argument must not be kept for the lambda body: {narrowed:#?}"
+    );
+    let kept_anyway = Body::relevant_out_context(
+        &outcome.ctx,
+        &outcome.from,
+        &outcome.to,
+        outcome.value.as_ref(),
+        SlotKeep {
+            slots: &kept,
+            own: None,
+            owner: None,
+        },
+    );
+    assert!(
+        kept_anyway
+            .iter()
+            .any(|entry| { matches!(entry, crate::typeck::OutCtxEntry::Arg { index: 1, .. }) }),
+        "control: the argument is kept without the owner condition: {kept_anyway:#?}"
+    );
+}
+
+#[test]
+fn branch_fact_premise_order_follows_phi() {
+    // 前提は Lean の `Γ.facts ++ Φ` の順（型の事実の後ろに事実）。事実どうしは
+    // Φ の順である。else if の内側の枝では外側の偽の事実が内側の真の事実より
+    // 前にあり、guard の事実は腕の事実より前にある。
+    use crate::typeck::refine_query::{QueryShape, leaf_query};
+    let need = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
+    let else_if = format!(
+        "{need}function g(x: Integer, y: Integer) -> Unit\n  if x > 0 then\n    ()\n  else if y > 0 then\n    needPositive(n: y)\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function"
+    );
+    let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", else_if.as_str())], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+    let branches = obligations_with_reason(&out, &ReasonKind::IfBranches);
+    let inner = opened_comparison(positive_term(local_term(&resolved, "y")), true);
+    let outcome = out
+        .refine_obligations
+        .iter()
+        .find(|outcome| {
+            outcome.ctx.iter().any(|entry| {
+                matches!(entry, crate::typeck::OutCtxEntry::Fact { pred, append: true } if *pred == inner)
+            })
+        })
+        .unwrap_or_else(|| panic!("no inner branch obligation: {branches:#?}"));
+    let QueryShape::Leaf(query) = leaf_query(outcome).unwrap_or_else(|error| panic!("{error:?}"))
+    else {
+        panic!("expected a leaf query: {outcome:#?}")
+    };
+    let outer = opened_comparison(positive_term(local_term(&resolved, "x")), false);
+    let outer_pos = query
+        .premises
+        .iter()
+        .position(|pred| *pred == outer)
+        .unwrap_or_else(|| panic!("outer fact missing: {:#?}", query.premises));
+    let inner_pos = query
+        .premises
+        .iter()
+        .position(|pred| *pred == inner)
+        .unwrap_or_else(|| panic!("inner fact missing: {:#?}", query.premises));
+    assert!(
+        outer_pos < inner_pos,
+        "the outer false fact must precede the inner true fact: {:#?}",
+        query.premises
+    );
+    // 型の事実（`y` の値域）の後ろに事実が来る。
+    let range = Pred::Le(
+        Term::Integer(i128::from(i64::MIN)),
+        local_term(&resolved, "y"),
+    );
+    let range_pos = query
+        .premises
+        .iter()
+        .position(|pred| *pred == range)
+        .unwrap_or_else(|| panic!("range fact missing: {:#?}", query.premises));
+    assert!(
+        range_pos < outer_pos,
+        "branch facts must follow the type facts: {:#?}",
+        query.premises
+    );
+
+    // guard の事実は腕の事実より前にある。
+    let guard_source = "function need(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction g(x: Integer, y: Integer) -> Integer\n  return match y with\n    case 0 if x > 0 -> need(n: x)\n    case _ -> 1\n  end match\nend function\nfunction main() -> Unit\n  bind _ <- g(x: 5, y: 0)\n  return ()\nend function";
+    let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", guard_source)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+    let guard_fact = opened_comparison(positive_term(local_term(&resolved, "x")), true);
+    let arms = obligations_with_reason(&out, &ReasonKind::MatchArms);
+    let call_args = obligations_with_reason(&out, &ReasonKind::CallArg { index: 1 });
+    let outcome = arms
+        .iter()
+        .chain(call_args.iter())
+        .find(|outcome| {
+            outcome.ctx.iter().any(|entry| {
+                matches!(entry, crate::typeck::OutCtxEntry::Fact { pred, append: false } if *pred == guard_fact)
+            })
+        })
+        .unwrap_or_else(|| panic!("no guarded arm obligation: {arms:#?}"));
+    let QueryShape::Leaf(query) = leaf_query(outcome).unwrap_or_else(|error| panic!("{error:?}"))
+    else {
+        panic!("expected a leaf query: {outcome:#?}")
+    };
+    let guard_pos = query
+        .premises
+        .iter()
+        .position(|pred| *pred == guard_fact)
+        .unwrap_or_else(|| panic!("guard fact missing: {:#?}", query.premises));
+    let arm_pos = query
+        .premises
+        .iter()
+        .position(|pred| {
+            matches!(
+                pred,
+                Pred::Eq(Term::Var(TermVar::ArgSlot { .. }), Term::Integer(0))
+            )
+        })
+        .unwrap_or_else(|| panic!("arm fact missing: {:#?}", query.premises));
+    assert!(
+        guard_pos < arm_pos,
+        "the guard fact must precede the arm fact: {:#?}",
+        query.premises
     );
 }
 
@@ -9457,7 +9784,7 @@ fn float_comparison_follows_lean() {
     );
 
     // NaN の行: NaN は `x > 0.0` を偽にするが `x <= 0.0` も偽にする。
-    // 偽の枝の事実 `not (x > 0.0)` から `x <= 0.0` は出ない（E0474）。
+    // 偽の枝の事実（比較の開いた選言）から `x <= 0.0` は出ない（E0474）。
     let rejected = "function f(x: Float) -> Unit\n  if x > 0.0 then\n    ()\n  else\n    bind y: Float{v | v <= 0.0} <- x\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
@@ -9474,8 +9801,8 @@ fn float_comparison_follows_lean() {
         right: Term::Float64(0.0f64.to_bits()),
     };
     assert!(
-        has_branch_fact(&leaves, &Pred::Not(Box::new(comparison))),
-        "the false branch does not carry the negated IEEE comparison: {leaves:#?}"
+        has_branch_fact(&leaves, &opened_comparison(comparison, false)),
+        "the false branch does not carry the opened IEEE comparison disjunction: {leaves:#?}"
     );
     assert!(
         diagnostics
@@ -9691,7 +10018,10 @@ fn pred_has_field(pred: &Pred) -> bool {
     while let Some(pred) = pending.pop() {
         match pred {
             Pred::True | Pred::False => {}
-            Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
+            Pred::Eq(left, right)
+            | Pred::Le(left, right)
+            | Pred::Lt(left, right)
+            | Pred::DataEq(left, right) => {
                 if term_has_field(left) || term_has_field(right) {
                     return true;
                 }
@@ -9740,7 +10070,8 @@ fn pred_contains(pred: &Pred, wanted: &dyn Fn(&Pred) -> bool) -> bool {
         | Pred::DecimalRepresented(..)
         | Pred::CharactersIn { .. }
         | Pred::Member { .. }
-        | Pred::ConstructorIs { .. } => false,
+        | Pred::ConstructorIs { .. }
+        | Pred::DataEq(..) => false,
     }
 }
 
@@ -9823,7 +10154,7 @@ fn match_arm_facts_follow_lean() {
                 .ctx
                 .iter()
                 .filter_map(|entry| match entry {
-                    crate::typeck::OutCtxEntry::Fact(pred) => Some(pred.clone()),
+                    crate::typeck::OutCtxEntry::Fact { pred, .. } => Some(pred.clone()),
                     crate::typeck::OutCtxEntry::Binding { .. }
                     | crate::typeck::OutCtxEntry::Arg { .. } => None,
                 })
@@ -9838,7 +10169,7 @@ fn match_arm_facts_follow_lean() {
                 .ctx
                 .iter()
                 .filter_map(|entry| match entry {
-                    crate::typeck::OutCtxEntry::Fact(pred) => Some(pred.clone()),
+                    crate::typeck::OutCtxEntry::Fact { pred, .. } => Some(pred.clone()),
                     crate::typeck::OutCtxEntry::Binding { .. }
                     | crate::typeck::OutCtxEntry::Arg { .. } => None,
                 })
@@ -9855,7 +10186,8 @@ fn match_arm_facts_follow_lean() {
     );
     assert!(
         !leaves_contain(&first, &|pred| matches!(pred, Pred::Not(inner)
-            if matches!(inner.as_ref(), Pred::ConstructorIs { .. }))),
+            if matches!(inner.as_ref(), Pred::ConstructorIs { .. }
+            | Pred::DataEq(..)))),
         "the first arm must not carry its own exclusion: {first:#?}"
     );
     assert!(
@@ -9881,7 +10213,7 @@ fn match_arm_facts_follow_lean() {
             .ctx
             .iter()
             .filter_map(|entry| match entry {
-                crate::typeck::OutCtxEntry::Fact(pred) => Some(pred.clone()),
+                crate::typeck::OutCtxEntry::Fact { pred, .. } => Some(pred.clone()),
                 crate::typeck::OutCtxEntry::Binding { .. }
                 | crate::typeck::OutCtxEntry::Arg { .. } => None,
             })
@@ -10620,7 +10952,7 @@ end function"#
             if reject && obligation.ctx.iter().any(|entry| matches!(entry, crate::typeck::OutCtxEntry::Binding { binding, .. } if *binding == c)) {
                 checked_second = true;
                 for entry in &obligation.ctx {
-                    if let crate::typeck::OutCtxEntry::Fact(pred) = entry {
+                    if let crate::typeck::OutCtxEntry::Fact { pred, .. } = entry {
                         assert!(
                             !pred_contains(
                                 pred,
@@ -15044,4 +15376,41 @@ fn refine_note_keys_are_in_the_tables() {
     for key in &because {
         assert!(has(DiagCode::E0401, key), "E0401 has no note `{key}`");
     }
+}
+
+// 関門: 直接の頭の呼び出しの引数の構成子の値・record の構成は、直接の値にせず
+// 束縛してスロットの関係を付け、Lean の `argPlan` の evaluate と同じ判定にする
+// （設計書 02-05「Value terms and binding relations」）。
+// 欄の等号を篩に持つ関数への構成子の値の引数は受理し、欄の多い形は既定の上限で断る。
+#[test]
+fn bound_constructor_argument_is_checked_with_slot_relation() {
+    let accepted2 = "record Big\n  f0: Integer\n  f1: Integer\nend record\n\nfunction use(b: Big{v | Big.f0(v) = Big.f1(v)}) -> Integer\n  return Big.f0(b)\nend function\n\nfunction f(s: Integer) -> Integer\n  return use(b: Big(f0: s, f1: s))\nend function\n\nfunction main() -> Unit\n  bind _ <- f(s: 5)\n  return ()\nend function\n";
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", accepted2)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+
+    let accepted_x05 = "record Box\n  value: Integer\nend record\n\nfunction id(b: Box) -> Integer{r | r = Box.value(b)}\n  return Box.value(b)\nend function\n\nfunction f(seed: Integer) -> Integer{r | r = seed}\n  return id(b: Box(value: seed))\nend function\n\nfunction main() -> Unit\n  bind _ <- f(seed: 5)\n  return ()\nend function\n";
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", accepted_x05)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+
+    // 署名に篩も依存も無い呼び出しでは、束縛の関係を作らず義務も作らない。
+    let free = "record Box\n  value: Integer\nend record\n\nfunction f(b: Box) -> Integer\n  return Box.value(b)\nend function\n\nfunction g(n: Integer) -> Integer\n  return f(b: Box(value: n))\nend function\n\nfunction main() -> Unit\n  bind _ <- g(n: 5)\n  return ()\nend function\n";
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", free)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+
+    // 欄が 12 個の形は既定の上限では閉じず、拒否する（上限を外せば受理する）。
+    let rejected12 = "record Big\n  f0: Integer\n  f1: Integer\n  f2: Integer\n  f3: Integer\n  f4: Integer\n  f5: Integer\n  f6: Integer\n  f7: Integer\n  f8: Integer\n  f9: Integer\n  f10: Integer\n  f11: Integer\nend record\n\nfunction use(b: Big{v | Big.f0(v) = Big.f1(v) and Big.f1(v) = Big.f2(v) and Big.f2(v) = Big.f3(v) and Big.f3(v) = Big.f4(v) and Big.f4(v) = Big.f5(v) and Big.f5(v) = Big.f6(v) and Big.f6(v) = Big.f7(v) and Big.f7(v) = Big.f8(v) and Big.f8(v) = Big.f9(v) and Big.f9(v) = Big.f10(v) and Big.f10(v) = Big.f11(v)}) -> Integer\n  return Big.f0(b)\nend function\n\nfunction f(s: Integer) -> Integer\n  return use(b: Big(f0: s, f1: s, f2: s, f3: s, f4: s, f5: s, f6: s, f7: s, f8: s, f9: s, f10: s, f11: s))\nend function\n\nfunction main() -> Unit\n  bind _ <- f(s: 5)\n  return ()\nend function\n";
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected12)], false);
+    assert!(
+        diagnostics.iter().any(|diagnostic| diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
 }

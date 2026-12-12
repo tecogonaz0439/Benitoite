@@ -405,7 +405,10 @@ fn pred_escapes_value_binders(pred: &refine::Pred, depth: u32) -> bool {
     while let Some(pred) = preds.pop() {
         match pred {
             Pred::True | Pred::False => {}
-            Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
+            Pred::Eq(left, right)
+            | Pred::Le(left, right)
+            | Pred::Lt(left, right)
+            | Pred::DataEq(left, right) => {
                 terms.push(left);
                 terms.push(right);
             }

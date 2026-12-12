@@ -63,8 +63,28 @@ pub fn term_hash<S: ActionSink>(
     phase: Phase,
     meter: &mut StepMeter<'_, S>,
 ) -> Result<u64, ProofStop> {
+    run_hash(vec![HashTask::Term(term)], phase, meter)
+}
+
+/// 述語の hash。等しい述語が等しい値を返すことを保つ。値は探索で原子の
+/// 対照を絞るためのもので、項の同一性は構造の一致で決める（衝突してよい）。
+///
+/// 節を一つ訪ねるごとに `Operation::Node` を、文字列とバイト列の byte ごとに
+/// `Operation::ReadByte` を数える（`term_hash` と同じ）。
+pub fn pred_hash<S: ActionSink>(
+    pred: &Pred,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<u64, ProofStop> {
+    run_hash(vec![HashTask::Pred(pred)], phase, meter)
+}
+
+fn run_hash<S: ActionSink>(
+    mut tasks: Vec<HashTask<'_>>,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<u64, ProofStop> {
     let mut hasher = FnvHasher::new();
-    let mut tasks = vec![HashTask::Term(term)];
     while let Some(task) = tasks.pop() {
         match task {
             HashTask::Term(term) => {
@@ -120,6 +140,60 @@ pub fn term_hash<S: ActionSink>(
                         coefficient.hash(&mut hasher);
                         tasks.push(HashTask::Term(argument));
                     }
+                }
+            }
+            HashTask::Pred(pred) => {
+                meter.work(phase, Operation::Node)?;
+                hasher.write_u8(pred_tag(pred));
+                match pred {
+                    Pred::True | Pred::False => {}
+                    Pred::Eq(left, right)
+                    | Pred::Le(left, right)
+                    | Pred::Lt(left, right)
+                    | Pred::DataEq(left, right) => {
+                        tasks.push(HashTask::Term(right));
+                        tasks.push(HashTask::Term(left));
+                    }
+                    Pred::Compare {
+                        sort,
+                        op,
+                        left,
+                        right,
+                    } => {
+                        sort.hash(&mut hasher);
+                        op.hash(&mut hasher);
+                        tasks.push(HashTask::Term(right));
+                        tasks.push(HashTask::Term(left));
+                    }
+                    Pred::FloatClass {
+                        width,
+                        class,
+                        value,
+                    } => {
+                        width.hash(&mut hasher);
+                        class.hash(&mut hasher);
+                        tasks.push(HashTask::Term(value));
+                    }
+                    Pred::DecimalRepresented(term) => tasks.push(HashTask::Term(term)),
+                    Pred::CharactersIn { text, lo, hi } => {
+                        lo.hash(&mut hasher);
+                        hi.hash(&mut hasher);
+                        tasks.push(HashTask::Term(text));
+                    }
+                    Pred::Member { kind, value, range } => {
+                        kind.hash(&mut hasher);
+                        range.hash(&mut hasher);
+                        tasks.push(HashTask::Term(value));
+                    }
+                    Pred::ConstructorIs { value, constructor } => {
+                        hash_conname(constructor, &mut hasher, phase, meter)?;
+                        tasks.push(HashTask::Term(value));
+                    }
+                    Pred::And(left, right) | Pred::Or(left, right) => {
+                        tasks.push(HashTask::Pred(right));
+                        tasks.push(HashTask::Pred(left));
+                    }
+                    Pred::Not(argument) => tasks.push(HashTask::Pred(argument)),
                 }
             }
             HashTask::Slots { slots, next } => {
@@ -246,6 +320,14 @@ pub fn check_sorts<S: ActionSink>(
                 pending.push(left);
             }
             Pred::Not(argument) => pending.push(argument),
+            Pred::DataEq(left, right) => {
+                if let Err(error) = expect_sort(left, Sort::Data, ctx, phase, meter)? {
+                    return Ok(Err(error));
+                }
+                if let Err(error) = expect_sort(right, Sort::Data, ctx, phase, meter)? {
+                    return Ok(Err(error));
+                }
+            }
             Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
                 if let Err(error) = expect_sort(left, Sort::Integer, ctx, phase, meter)? {
                     return Ok(Err(error));
@@ -539,7 +621,11 @@ fn run_eq<S: ActionSink>(
                     (Pred::True, Pred::True) | (Pred::False, Pred::False) => {}
                     (Pred::Eq(left_left, left_right), Pred::Eq(right_left, right_right))
                     | (Pred::Le(left_left, left_right), Pred::Le(right_left, right_right))
-                    | (Pred::Lt(left_left, left_right), Pred::Lt(right_left, right_right)) => {
+                    | (Pred::Lt(left_left, left_right), Pred::Lt(right_left, right_right))
+                    | (
+                        Pred::DataEq(left_left, left_right),
+                        Pred::DataEq(right_left, right_right),
+                    ) => {
                         tasks.push(EqTask::Term(left_right, right_right));
                         tasks.push(EqTask::Term(left_left, right_left));
                     }
@@ -742,6 +828,7 @@ impl Hasher for FnvHasher {
 /// hash の待ち。
 enum HashTask<'a> {
     Term(&'a Term),
+    Pred(&'a Pred),
     /// 位置の並び。`next` の位置から一つずつ進める。
     Slots {
         slots: &'a [Option<Term>],
@@ -772,6 +859,27 @@ fn term_tag(term: &Term) -> u8 {
         Term::Add(..) => 17,
         Term::Neg(..) => 18,
         Term::Scale(..) => 19,
+    }
+}
+
+/// 述語の構成子の印。hash の値の先頭に書く。
+fn pred_tag(pred: &Pred) -> u8 {
+    match pred {
+        Pred::True => 0,
+        Pred::False => 1,
+        Pred::Eq(..) => 2,
+        Pred::Le(..) => 3,
+        Pred::Lt(..) => 4,
+        Pred::Compare { .. } => 5,
+        Pred::FloatClass { .. } => 6,
+        Pred::DecimalRepresented(..) => 7,
+        Pred::CharactersIn { .. } => 8,
+        Pred::Member { .. } => 9,
+        Pred::ConstructorIs { .. } => 10,
+        Pred::DataEq(..) => 11,
+        Pred::And(..) => 12,
+        Pred::Or(..) => 13,
+        Pred::Not(..) => 14,
     }
 }
 
@@ -1335,6 +1443,12 @@ pub(super) fn rebuild_pred<'a, S: ActionSink>(
                             range: range.clone(),
                         });
                     }
+                    Pred::DataEq(left, right) => {
+                        let left = rebuild_term(left, opening, phase, meter)?;
+                        let right = rebuild_term(right, opening, phase, meter)?;
+                        meter.work(phase, Operation::Element)?;
+                        work = Work::Deliver(Pred::DataEq(left, right));
+                    }
                     Pred::ConstructorIs { value, constructor } => {
                         let value = rebuild_term(value, opening, phase, meter)?;
                         meter.work(phase, Operation::Element)?;
@@ -1403,7 +1517,10 @@ enum SizeTask<'a> {
 fn push_size_pred<'a>(tasks: &mut Vec<SizeTask<'a>>, pred: &'a Pred) {
     match pred {
         Pred::True | Pred::False => {}
-        Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
+        Pred::Eq(left, right)
+        | Pred::Le(left, right)
+        | Pred::Lt(left, right)
+        | Pred::DataEq(left, right) => {
             tasks.push(SizeTask::Term(right));
             tasks.push(SizeTask::Term(left));
         }
@@ -1951,7 +2068,10 @@ mod tests {
             match task {
                 Task::Pred(pred) => match pred {
                     Pred::True | Pred::False => {}
-                    Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
+                    Pred::Eq(left, right)
+                    | Pred::Le(left, right)
+                    | Pred::Lt(left, right)
+                    | Pred::DataEq(left, right) => {
                         tasks.push(Task::Term(right));
                         tasks.push(Task::Term(left));
                     }

@@ -351,6 +351,7 @@ pub(super) fn assert_measures(measures: &Value, queried: bool) {
 
 pub(super) const SHIFT: &str = "function shift(x: Integer{v | v > 0}) -> Integer{v | v > 1}\n  return x + 1\nend function\nfunction main() -> Unit\n  ()\nend function\n";
 pub(super) const STEPS: &str = "@proofSteps(1000)\nfunction limited(x1: Integer{v | v = 0 or v = 1}, x2: Integer{v | v = 0 or v = 2}, x3: Integer{v | v = 0 or v = 3}, x4: Integer{v | v = 0 or v = 4}, s: Integer{v | v = x1 + x2 + x3 + x4}) -> Integer{v | v <= 10}\n  return s\nend function\nfunction inherited(x1: Integer{v | v = 0 or v = 1}, x2: Integer{v | v = 0 or v = 2}, x3: Integer{v | v = 0 or v = 3}, x4: Integer{v | v = 0 or v = 4}, s: Integer{v | v = x1 + x2 + x3 + x4}) -> Integer{v | v <= 10}\n  return s\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+// 大きな係数を含む入力。結合が保存幅を超え、E0481 で拒否する。
 const REPRESENTATION: &str = "function inherited(x: Integer, y: Integer{v | 1152921504606846977 * x + v <= 0 and v - 1152921504606846975 * x <= -1}) -> Integer{v | v = 0}\n  return y\nend function\n@proofSteps(50000)\nfunction limited(x: Integer, y: Integer{v | 1152921504606846977 * x + v <= 0 and v - 1152921504606846975 * x <= -1}) -> Integer{v | v = 0}\n  return y\nend function\nfunction main() -> Unit\n  ()\nend function\n";
 
 // 関門: 実 CLI の入口選択と CLI の優先順を、診断の位置・終了状態で確かめる。
@@ -1620,5 +1621,137 @@ fn implementation_method_limits_reach_queries_and_cli_reports() {
                 assert_eq!(functions, proof["functions"]);
             }
         }
+    }
+}
+
+// 関門: `dataEq` を含まない照会の使用数が、基準の版の値と一致する。
+// 探索の改善は `dataEq` のある照会にだけ使い、無い照会は基準の順序と数えを保つ
+// （設計書 02-05「Implication decision procedure」）。ここに固定する値は、
+// 基準の版の実行ファイルで測った最大使用数である。
+#[test]
+fn data_eq_free_queries_keep_baseline_proof_steps() {
+    let directory = TestDirectory::new();
+    let cases: [(&str, &str, &[&str], u64); 7] = [
+        (
+            "known-facts-limit.bnt",
+            include_str!("../../testdata/types/refinement-e0474-known-facts-limit.bnt"),
+            &["E0474"],
+            37581,
+        ),
+        (
+            "literal-display.bnt",
+            include_str!("../../testdata/types/refinement-e0474-literal-display.bnt"),
+            &["E0474", "E0474", "E0474", "E0474", "E0474", "E0474"],
+            47948,
+        ),
+        (
+            "counterexample-show.bnt",
+            include_str!("../../testdata/types/refinement-e0474-counterexample-show.bnt"),
+            &[
+                "E0474", "E0474", "E0474", "E0474", "E0474", "E0474", "E0474",
+            ],
+            68071,
+        ),
+        (
+            "unproved-goal.bnt",
+            include_str!("../../testdata/types/refinement-e0474-unproved-goal.bnt"),
+            &["E0474"],
+            9052,
+        ),
+        (
+            "unproved-premise.bnt",
+            include_str!("../../testdata/types/refinement-e0474-unproved-premise.bnt"),
+            &["E0474"],
+            13923,
+        ),
+        (
+            "coefficient-representation.bnt",
+            include_str!("../../testdata/types/refinement-e0481-coefficient-representation.bnt"),
+            &["E0481", "E0481"],
+            6203,
+        ),
+        // 署名に篩も依存も無い呼び出しへ構成子の値を渡す形。束縛の関係も義務も作らない。
+        (
+            "constructor-argument-free.bnt",
+            "record Box\n  value: Integer\nend record\n\nfunction f(b: Box) -> Integer\n  return Box.value(b)\nend function\n\nfunction g(n: Integer) -> Integer\n  return f(b: Box(value: n))\nend function\n\nfunction main() -> Unit\n  bind _ <- g(n: 5)\n  return ()\nend function\n",
+            &[],
+            0,
+        ),
+    ];
+    for (name, source, codes, expected_used) in cases {
+        let script = directory.write(name, source);
+        let value = check_report(&directory, &script, &[]);
+        let actual_codes: Vec<&str> = value["diagnostics"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|diagnostic| diagnostic["code"].as_str().unwrap())
+            .collect();
+        assert_eq!(actual_codes, codes, "{name}: {value}");
+        assert_eq!(
+            value["proofSteps"]["maxUsed"].as_u64(),
+            Some(expected_used),
+            "{name}: {value}"
+        );
+    }
+    // 欄の射影だけを含む照会（`dataEq` の原子を持たない）も、義務ごとの使用数を
+    // 基準の値に固定する。改善した契機の収集は `dataEq` のある照会にだけ使う
+    // （設計書 02-05「Implication decision procedure」）。ただし `either` の
+    // 二つの照会は枝の事実を持つため、開いた選言の枝の事実により基準の歩数から
+    // 変わる（設計書 02-05「Decision limits and steps accounting」の範囲）。
+    let field_projection_cases = [
+        (
+            "field-projection-list.bnt",
+            "record R\n  items: List[Integer]\n  name: String\n  n: Integer{v | 0 < v}\nend record\nfunction size(r: R) -> Integer{v | 0 <= v}\n  return List.length(R.items(r))\nend function\nfunction size2(r: R, s: R) -> Integer{v | 0 <= v}\n  return List.length(R.items(r)) + List.length(R.items(s))\nend function\nfunction nameLen(r: R) -> Integer{v | 0 <= v}\n  return String.byteLength(R.name(r))\nend function\nfunction pos(r: R, s: R) -> Integer{v | 1 < v}\n  return R.n(r) + R.n(s)\nend function\nfunction either(r: R, k: Integer{v | v < 0 or 5 < v}) -> Integer{v | 0 <= v}\n  if k < 0 then\n    return List.length(R.items(r))\n  else\n    return k + List.length(R.items(r))\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            vec![
+                ("either", "type", "proved", 16832),
+                ("either", "type", "proved", 47405),
+                ("nameLen", "type", "proved", 6904),
+                ("pos", "type", "unproved", 3491),
+                ("size", "type", "proved", 4918),
+                ("size2", "type", "stepsExceeded", 100000),
+            ],
+        ),
+        (
+            "field-projection-window.bnt",
+            "record Span\n  low: Integer\n  high: Integer\nend record\ntype Window = Span{s | Span.low(s) <= Span.high(s)}\nfunction widen(s: Window, d: Integer{v | 0 <= v}) -> Window\n  return Span(low: Span.low(s) - d, high: Span.high(s) + d)\nend function\nfunction shift(s: Window, d: Integer) -> Integer{v | v <= 0}\n  return Span.low(s) - Span.high(s)\nend function\nfunction bad(s: Window, d: Integer) -> Integer{v | v < 0}\n  return Span.low(s) - Span.high(s)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            vec![
+                ("bad", "type", "unproved", 5154),
+                ("shift", "type", "proved", 16257),
+                ("widen", "type", "unproved", 1712),
+            ],
+        ),
+    ];
+    for (name, source, expected) in field_projection_cases {
+        let script = directory.write(name, source);
+        let value = check_report_with_attempts(&directory, &script, &[], true);
+        let mut actual: Vec<(String, String, String, u64)> = Vec::new();
+        for condition in value["proofSteps"]["work"]["conditionDetails"]
+            .as_array()
+            .unwrap()
+        {
+            for attempt in condition["attempts"].as_array().unwrap() {
+                actual.push((
+                    condition["symbol"].as_str().unwrap().to_owned(),
+                    attempt["route"].as_str().unwrap().to_owned(),
+                    attempt["outcome"].as_str().unwrap().to_owned(),
+                    attempt["used"].as_u64().unwrap(),
+                ));
+            }
+        }
+        actual.sort();
+        let mut expected: Vec<(String, String, String, u64)> = expected
+            .into_iter()
+            .map(|(symbol, route, outcome, used)| {
+                (
+                    symbol.to_owned(),
+                    route.to_owned(),
+                    outcome.to_owned(),
+                    used,
+                )
+            })
+            .collect();
+        expected.sort();
+        assert_eq!(actual, expected, "{name}: {value}");
     }
 }

@@ -279,6 +279,10 @@ pub fn rewrite_position<S: ActionSink>(
                         pending.push(PositionTask::Pred(left));
                     }
                     Pred::Not(argument) => pending.push(PositionTask::Pred(argument)),
+                    Pred::DataEq(left, right) => {
+                        pending.push(PositionTask::VarsIn(right));
+                        pending.push(PositionTask::VarsIn(left));
+                    }
                     Pred::Compare { left, right, .. } => {
                         pending.push(PositionTask::VarsIn(right));
                         pending.push(PositionTask::VarsIn(left));

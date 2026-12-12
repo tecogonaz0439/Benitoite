@@ -420,7 +420,8 @@ fn proof_attempt_value(query: &ConditionQuery) -> Value {
     json!({
         "context": context, "route": route, "outcome": outcome,
         "used": query.leaf.usage.used, "limit": step_limit_value(query.leaf.limit),
-        "certificateNodes": query.leaf.measures.certificate_nodes
+        "certificateNodes": query.leaf.measures.certificate_nodes,
+        "branchFacts": query.branch_facts, "matchedSlots": query.matched_slots
     })
 }
 

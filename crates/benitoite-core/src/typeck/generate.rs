@@ -372,7 +372,10 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
                 return;
             }
         }
-        ctx.push_value_context(ValueCtxEntry::Fact(crate::types::refine::Pred::True));
+        ctx.push_value_context(ValueCtxEntry::Fact {
+            pred: crate::types::refine::Pred::True,
+            append: true,
+        });
         ctx.handler_overrides = selections;
         ctx.owner = Some(f.id);
         ctx.return_annotation = Some(f.ret.span());
@@ -1034,7 +1037,7 @@ fn apply(
         if let (Some(Some(candidate)), Some(obligation)) = (candidates.get(index), flow.1)
             && let Ok(position) = u32::try_from(index)
         {
-            ctx.push_slot_value(node, position, candidate.clone(), Some(obligation));
+            ctx.push_slot_value(node, position, candidate.clone(), Some(obligation), false);
         }
     }
     ctx.value_context = saved;
@@ -1178,7 +1181,7 @@ fn apply_dependent(
         if let (Some(Some(candidate)), Some(obligation)) = (candidates.get(index), flow.1)
             && let Ok(position) = u32::try_from(index)
         {
-            ctx.push_slot_value(node, position, candidate.clone(), Some(obligation));
+            ctx.push_slot_value(node, position, candidate.clone(), Some(obligation), false);
         }
     }
     ctx.value_context = saved;
@@ -1621,6 +1624,10 @@ pub(super) fn mark_expected_call(ctx: &mut Body<'_, '_>, e: &Expr, destination: 
                 }
                 for arm in &branch.arms {
                     if let Some(Stmt::Expr(last)) = arm.body.stmts.last() {
+                        // 腕の義務の位置（腕の本体）から末尾の呼び出しを引く
+                        // （`close_call_results` の枝の付け替え用。記録はこの
+                        // 側に置き、if・match の再帰の枠へ局所や呼び出しを足さない）。
+                        record_branch_tail(ctx, arm.body.span, last);
                         pending.push(last);
                     }
                 }
@@ -1648,6 +1655,42 @@ pub(super) fn mark_expected_call(ctx: &mut Body<'_, '_>, e: &Expr, destination: 
         }
     }
 }
+/// 期待型の下の枝の末尾の式が（括弧を除いて）呼び出しなら、枝の義務の
+/// 位置からその呼び出しを引けるように記録する。
+#[inline(never)]
+fn record_branch_tail(ctx: &mut Body<'_, '_>, span: Span, last: &Expr) {
+    let mut expr = last;
+    loop {
+        match expr {
+            Expr::Paren(paren) => expr = paren.inner.as_ref(),
+            Expr::Call(call) => {
+                ctx.branch_tail_calls.insert(span, call.id);
+                return;
+            }
+            Expr::Lit(_)
+            | Expr::Interp(_)
+            | Expr::Name(_)
+            | Expr::Unit(_)
+            | Expr::List(_)
+            | Expr::Record(_)
+            | Expr::Binary(_)
+            | Expr::Unary(_)
+            | Expr::Pipe(_)
+            | Expr::If(_)
+            | Expr::Match(_)
+            | Expr::Lambda(_)
+            | Expr::Return(_)
+            | Expr::Try(_)
+            | Expr::Block(_)
+            | Expr::Lazy(_)
+            | Expr::With(_)
+            | Expr::Handle(_)
+            | Expr::Resume(_)
+            | Expr::Error(_) => return,
+        }
+    }
+}
+
 /// else if の鎖も明示の積み重ねで辿り、各枝の末尾だけに期待型を渡す。
 /// 途中の文は Unit の検査を保つ（設計書 02-05「Constraint generation」）。
 fn mark_expected_if<'a>(
@@ -1662,11 +1705,14 @@ fn mark_expected_if<'a>(
                 .insert(branch.id, destination.clone());
         }
         if let Some(Stmt::Expr(last)) = branch.then_block.stmts.last() {
+            // if の枝の義務の位置は末尾の式の位置（`branch_reason`）。
+            record_branch_tail(ctx, last.span(), last);
             pending.push(last);
         }
         match &branch.else_branch {
             Some(ElseBranch::Block(block)) => {
                 if let Some(Stmt::Expr(last)) = block.stmts.last() {
+                    record_branch_tail(ctx, last.span(), last);
                     pending.push(last);
                 }
                 break;
@@ -1881,6 +1927,10 @@ fn abstract_lambda_pred(pred: &Pred, locals: &[BindingId], depth: usize) -> Pred
         Pred::True => Pred::True,
         Pred::False => Pred::False,
         Pred::Eq(left, right) => Pred::Eq(
+            abstract_lambda_term(left, locals, depth),
+            abstract_lambda_term(right, locals, depth),
+        ),
+        Pred::DataEq(left, right) => Pred::DataEq(
             abstract_lambda_term(left, locals, depth),
             abstract_lambda_term(right, locals, depth),
         ),
@@ -2818,7 +2868,7 @@ fn list(ctx: &mut Body<'_, '_>, e: &ListExpr) -> ITy {
                         && let (Some(index), Some(candidate), Some(obligation)) =
                             (slot_index, candidate, obligation)
                     {
-                        ctx.push_slot_value(list_node, index, candidate, Some(obligation));
+                        ctx.push_slot_value(list_node, index, candidate, Some(obligation), false);
                     }
                 }
             }
@@ -3105,37 +3155,21 @@ fn facts_ready(scrutinee: &ITy) -> bool {
     }
 }
 
-/// 照合する値のスロットと腕の事実を作るか。
+/// 照合する値のスロットを作るか。
 ///
-/// 対象の型が sort を持たず、腕のパターンも試験を作らないときは、Lean の
-/// `scrutObs` が `none` になるのと同じく事実が無い。対象の型に頂上の篩が無い
-/// match では、対象のスロットを読む義務が無いので事実も作らない（確保を増やさない）。
+/// Lean の `.matchE` と同じく、照合する値を型に篩が無くても常に文脈へ
+/// 束縛する。ここで型を辿らない（深い型の複製を増やさない）。sort を持つと
+/// 分かる形（`slot_sort`）と、解けば sort を持ちうる型変数だけを対象にする。
+/// sort を持たない型（関数型など）は、スロットの sort を引けないので作らない。
 #[inline(never)]
-fn match_needs_slot(scrutinee: &ITy, e: &MatchExpr) -> bool {
-    if !e.arms.iter().any(|arm| {
-        arm.patterns
-            .iter()
-            .any(super::refine_ctx::pattern_yields_arm_test)
-    }) {
-        return false;
-    }
-    // ここで型を辿らない（深い型の複製を増やさない）。sort を持つと分かる形と、
-    // 解けば sort を持ちうる型変数だけを対象にする。
-    // 対象の型に頂上の篩が無い match（篩を書かないデータ・数値・リストの照合）は、
-    // 対象のスロットを読む義務が無いので、腕の事実も節も作らない。Lean の
-    // `E_Match` は対象を文脈へ足すが、処理系では義務の文脈に増やすだけで受理に
-    // 使われない。篩を書かないプログラムの確保を増やさないための省略である。
+fn match_needs_slot(scrutinee: &ITy) -> bool {
     match scrutinee {
         ITy::Var(_) => true,
-        ITy::Refined(refined) => {
-            matches!(refined.base, ITy::Var(_)) || super::refine_ctx::slot_sort(scrutinee).is_some()
+        ITy::Refined(_) | ITy::Con(..) => {
+            super::refine_ctx::slot_sort(scrutinee).is_some()
+                || matches!(scrutinee, ITy::Refined(r) if matches!(r.base, ITy::Var(_)))
         }
-        ITy::Con(..)
-        | ITy::Fn(_)
-        | ITy::Param(_)
-        | ITy::App(..)
-        | ITy::Rigid { .. }
-        | ITy::Error => false,
+        ITy::Fn(_) | ITy::Param(_) | ITy::App(..) | ITy::Rigid { .. } | ITy::Error => false,
     }
 }
 
@@ -3158,9 +3192,10 @@ fn open_scrutinee_slot(
     e: &MatchExpr,
     scrutinee: &ITy,
 ) -> Option<ValueCtxId> {
-    if !match_needs_slot(scrutinee, e) {
+    if !match_needs_slot(scrutinee) {
         return None;
     }
+    ctx.match_slot_calls.insert(e.id);
     let field_capable = match_field_capable(e);
     Some(ctx.push_value_context(ValueCtxEntry::Arg {
         call: e.id,
@@ -3187,7 +3222,11 @@ fn push_arm_facts(
         let facts = super::refine_ctx::arm_facts_with_tests(ctx, &scrutinee, patterns, &[]);
         if !facts.is_empty() {
             let pred = crate::types::refine::and_of_conjuncts(facts);
-            ctx.push_value_context(ValueCtxEntry::Fact(pred));
+            // 腕の事実は Lean の `事実 :: Φ` の形で前に置く。
+            ctx.push_value_context(ValueCtxEntry::Fact {
+                pred,
+                append: false,
+            });
         }
         return;
     }
@@ -3201,7 +3240,10 @@ fn push_arm_facts(
     if field_pattern.is_none() && matched_facts.is_empty() {
         return;
     }
-    let context = ctx.push_value_context(ValueCtxEntry::Fact(Pred::True));
+    let context = ctx.push_value_context(ValueCtxEntry::Fact {
+        pred: Pred::True,
+        append: false,
+    });
     // 欄の事実はパターンの型の経路を読む。単一の選択肢で根が構成子のときだけ
     // 写しを持ち、リストや変数の深いパターンを写さない。
     ctx.pending_arm_facts
@@ -3223,8 +3265,8 @@ fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
     let join_context = value_context_id(ctx);
     let saved_context = ctx.value_context;
     // 照合する値のスロット。Lean の `.matchE` が対象を新しい値へ束縛することに
-    // 当たり、外側の局所とは同一視しない。事実を作らない match（変数・ワイルド
-    // カードだけの腕）では節を作らない（篩を書かないプログラムの確保を増やさない）。
+    // 当たり、外側の局所とは同一視しない。型に篩が無くても常に束縛する
+    // （`match_needs_slot`。sort を持たない型では作らない）。
     let slot = open_scrutinee_slot(ctx, e, &scrutinee);
     // 型引数を持たない型（data・record・基の型）は、生成の時点で欄の型が
     // 確定している。型引数を持つ型と型変数は、解いた後まで述語を待つ。
@@ -3281,7 +3323,11 @@ fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
             && let Some(pred) =
                 super::refine_ctx::excluded_arm_pred(ctx, &slot_value, &arm.patterns)
         {
-            exclusion_context = Some(ctx.push_value_context(ValueCtxEntry::Fact(pred)));
+            // 除外の事実も前に置く（Lean の `excluded ++ Φ`）。
+            exclusion_context = Some(ctx.push_value_context(ValueCtxEntry::Fact {
+                pred,
+                append: false,
+            }));
         }
     }
     ctx.value_context = saved_context;

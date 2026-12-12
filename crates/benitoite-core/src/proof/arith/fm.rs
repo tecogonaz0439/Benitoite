@@ -39,6 +39,8 @@
 //! 数える。乗数の最大公約数と割り算も一操作ずつ数える。捨てる組も、作った数の分
 //! だけ数える。組の数が上限に届いたら、計上器が `StepsExhausted` を返して止まる。
 
+use std::collections::HashMap;
+
 use super::super::certificate::{CertificateTree, Linear, LinearStep, RefIx, RefutationNode};
 use super::super::coefficient::{Binary, CoefficientFailure, binary, neg};
 use super::super::keys::KeyTable;
@@ -90,10 +92,14 @@ enum Origin {
 pub(super) struct Elimination {
     /// 消去の途中の式。事実と `Combine`・`Round` で作った式を含む。
     rows: Vec<Row>,
-    /// 鍵の位置ごとの、消す前の段の式の位置。消去の対象にしなかった鍵は空である。
+    /// 鍵の位置ごとの、消す前の段の式の位置。消去対象にしなかった鍵は空である。
     stages: Vec<Vec<u32>>,
     /// 全ての鍵を消した後に残った式の位置。
     current: Vec<u32>,
+    /// 消去した順。後ろ向きの代入はこの逆順に値を選ぶ。
+    order: Vec<u32>,
+    /// 改善した消去順と式の再利用を使ったか。後ろ向きの代入の数えを分ける。
+    optimized: bool,
 }
 
 impl Elimination {
@@ -103,6 +109,8 @@ impl Elimination {
             rows: Vec::new(),
             stages: Vec::new(),
             current: Vec::new(),
+            order: Vec::new(),
+            optimized: false,
         }
     }
 
@@ -112,7 +120,19 @@ impl Elimination {
             rows,
             stages: eliminated.stages,
             current: eliminated.current,
+            order: eliminated.order,
+            optimized: eliminated.optimized,
         }
+    }
+
+    /// 消去した順。後ろ向きの代入が読む。
+    pub(super) fn order(&self) -> &[u32] {
+        &self.order
+    }
+
+    /// 改善した消去順を使ったか。後ろ向きの代入が読む。
+    pub(super) fn optimized(&self) -> bool {
+        self.optimized
     }
 
     /// 段の並び。有理数の解の後ろ向きの代入が読む。
@@ -155,6 +175,10 @@ struct Eliminated {
     stages: Vec<Vec<u32>>,
     /// 全ての鍵を消した後に残った式の位置。
     current: Vec<u32>,
+    /// 消去した順。
+    order: Vec<u32>,
+    /// 改善した消去順と式の再利用を使ったか。
+    optimized: bool,
 }
 
 /// 二つの式の結合の結果。
@@ -191,6 +215,7 @@ pub(super) fn close_fourier_motzkin<S: ActionSink>(
     tree: &mut CertificateTree,
     meter: &mut StepMeter<'_, S>,
     measures: &mut ProofMeasures,
+    optimized: bool,
 ) -> Result<FourierMotzkin, ProofStop> {
     let width = keys.len();
     let Ok(width_usize) = usize::try_from(width) else {
@@ -270,7 +295,7 @@ pub(super) fn close_fourier_motzkin<S: ActionSink>(
     // まず丸めずに消去する。丸めは表現外の停止より後に試すので、保存幅を超える
     // 結合はここで `CoefficientRepresentation` として止まる。ただし、その停止を
     // そのまま返さず、丸めで係数が小さくなるなら丸めた消去を試す（下）。
-    let unrounded = match eliminate(width, &mut rows, &current, &active, meter) {
+    let unrounded = match eliminate(width, &mut rows, &current, &active, meter, optimized) {
         Ok(EliminateOutcome::Contradiction(contradiction)) => {
             return close_with_row(contradiction, &rows, next_fact, tree, meter, measures)
                 .map(FourierMotzkin::Closed);
@@ -320,7 +345,7 @@ pub(super) fn close_fourier_motzkin<S: ActionSink>(
             None => Err(ProofStop::CoefficientRepresentation),
         };
     }
-    match eliminate(width, &mut rows, &tightened, &active, meter) {
+    match eliminate(width, &mut rows, &tightened, &active, meter, optimized) {
         Ok(EliminateOutcome::Contradiction(contradiction)) => {
             close_with_row(contradiction, &rows, next_fact, tree, meter, measures)
                 .map(FourierMotzkin::Closed)
@@ -390,11 +415,53 @@ fn eliminate<S: ActionSink>(
     initial: &[u32],
     active: &[u32],
     meter: &mut StepMeter<'_, S>,
+    optimized: bool,
 ) -> Result<EliminateOutcome, ProofStop> {
+    // 同じ係数と上端の式を二度作らない。結合の組が増えると同じ式が繰り返し
+    // 作られ、段の式の並びが膨らむためである。写しの照合は式の要素ごとに
+    // 数える。既にある式の位置を使っても、その式の導出は変わらない。
+    // この改善と消去順の改善は、`dataEq` のある照会でのみ使う（設計書 02-05
+    // 「Implication decision procedure」）。それ以外の照会は基準の順序と数えを保つ。
+    let mut row_by_form: HashMap<(Vec<i128>, i128), u32> = HashMap::new();
+    if optimized {
+        for (position, row) in rows.iter().enumerate() {
+            for _ in &row.coefficients {
+                meter.work(PHASE, Operation::Element)?;
+            }
+            row_by_form
+                .entry((row.coefficients.clone(), row.bound))
+                .or_insert(u32::try_from(position).map_err(|_| ProofStop::Malformed)?);
+        }
+    }
     let mut current: Vec<u32> = Vec::new();
     for row_index in initial {
         meter.work(PHASE, Operation::Element)?;
-        current.push(*row_index);
+        if !optimized {
+            current.push(*row_index);
+            continue;
+        }
+        let position = usize::try_from(*row_index).map_err(|_| ProofStop::Malformed)?;
+        let row = rows.get(position).ok_or(ProofStop::Malformed)?;
+        for _ in &row.coefficients {
+            meter.work(PHASE, Operation::Element)?;
+        }
+        // 同じ形の式が既にあるなら、その位置を今の段へ入れる（重複は除く）。
+        // 落とすと、その形の制約が段から抜けて完全性を損なうためである。
+        let existing = row_by_form
+            .get(&(row.coefficients.clone(), row.bound))
+            .copied()
+            .ok_or(ProofStop::Malformed)?;
+        let mut present = false;
+        for &candidate in &current {
+            meter.work(PHASE, Operation::Node)?;
+            if candidate == existing {
+                present = true;
+                break;
+            }
+        }
+        if !present {
+            current.push(existing);
+        }
     }
 
     // 後ろ向きの代入が鍵の位置で段を引けるよう、消去しない鍵も含めて段を持つ。
@@ -405,7 +472,62 @@ fn eliminate<S: ActionSink>(
         stages.push(Vec::new());
     }
 
-    for key in active {
+    // 消去の順を、初めの式の並びでの正と負の数の積が小さい鍵からにする。
+    // 積の大きい鍵を先に消すと結合の組が増えて式の並びが膨らむためである。
+    // 数える走査と候補の比較は、その仕事の直前に数える。改善を使わない照会は、
+    // 基準どおり鍵の位置の順に消す。
+    let mut order: Vec<u32> = Vec::new();
+    if !optimized {
+        order.extend_from_slice(active);
+    }
+    let mut counts: Vec<(u32, u64, u64)> = Vec::new();
+    for &key in if optimized { active } else { &[] } {
+        let key_index = usize::try_from(key).map_err(|_| ProofStop::Malformed)?;
+        let mut positives_count: u64 = 0;
+        let mut negatives_count: u64 = 0;
+        for row_index in &current {
+            meter.work(PHASE, Operation::Node)?;
+            let position = usize::try_from(*row_index).map_err(|_| ProofStop::Malformed)?;
+            let row = rows.get(position).ok_or(ProofStop::Malformed)?;
+            meter.work(PHASE, Operation::CompareWord)?;
+            let coefficient = *row
+                .coefficients
+                .get(key_index)
+                .ok_or(ProofStop::Malformed)?;
+            if coefficient > 0 {
+                positives_count = positives_count.checked_add(1).ok_or(ProofStop::Malformed)?;
+            } else if coefficient < 0 {
+                negatives_count = negatives_count.checked_add(1).ok_or(ProofStop::Malformed)?;
+            }
+        }
+        counts.push((key, positives_count, negatives_count));
+    }
+    while !counts.is_empty() {
+        let mut best = 0usize;
+        for index in 1..counts.len() {
+            meter.work(PHASE, Operation::CompareWord)?;
+            let (candidate_key, candidate_pos, candidate_neg) =
+                counts.get(index).copied().ok_or(ProofStop::Malformed)?;
+            let (best_key, best_pos, best_neg) =
+                counts.get(best).copied().ok_or(ProofStop::Malformed)?;
+            let candidate_rank = (
+                candidate_pos.saturating_mul(candidate_neg),
+                candidate_pos.saturating_add(candidate_neg),
+                candidate_key,
+            );
+            let best_rank = (
+                best_pos.saturating_mul(best_neg),
+                best_pos.saturating_add(best_neg),
+                best_key,
+            );
+            if candidate_rank < best_rank {
+                best = index;
+            }
+        }
+        order.push(counts.remove(best).0);
+    }
+
+    for key in &order {
         let key_index = usize::try_from(*key).map_err(|_| ProofStop::Malformed)?;
         let Some(stage) = stages.get_mut(key_index) else {
             return Err(ProofStop::Malformed);
@@ -491,6 +613,35 @@ fn eliminate<S: ActionSink>(
                     meter,
                 )?;
 
+                // 同じ式が既にあるなら作り直さず、その位置を次の段へ運ぶ。
+                let form = (combined.coefficients.clone(), combined.bound);
+                if optimized {
+                    for _ in &combined.coefficients {
+                        meter.work(PHASE, Operation::Element)?;
+                    }
+                }
+                if optimized && let Some(&existing) = row_by_form.get(&form) {
+                    if combined.all_zero && combined.bound < 0 {
+                        return Ok(EliminateOutcome::Contradiction(existing));
+                    }
+                    if combined.all_zero {
+                        continue;
+                    }
+                    let mut present = false;
+                    for &candidate in &next {
+                        meter.work(PHASE, Operation::Node)?;
+                        if candidate == existing {
+                            present = true;
+                            break;
+                        }
+                    }
+                    if !present {
+                        meter.work(PHASE, Operation::Element)?;
+                        next.push(existing);
+                    }
+                    continue;
+                }
+
                 if combined.all_zero {
                     // 零係数の式は、上端が負なら矛盾、非負なら恒真である。
                     meter.work(PHASE, Operation::CompareWord)?;
@@ -527,6 +678,9 @@ fn eliminate<S: ActionSink>(
                     }),
                     fact: None,
                 });
+                if optimized {
+                    row_by_form.insert(form, row);
+                }
                 meter.work(PHASE, Operation::Element)?;
                 next.push(row);
             }
@@ -555,7 +709,12 @@ fn eliminate<S: ActionSink>(
             return Ok(EliminateOutcome::Contradiction(*row_index));
         }
     }
-    Ok(EliminateOutcome::Feasible(Eliminated { stages, current }))
+    Ok(EliminateOutcome::Feasible(Eliminated {
+        stages,
+        current,
+        order,
+        optimized,
+    }))
 }
 
 /// 正の乗数二つの最大公約数を求め、両方をその値で割る。

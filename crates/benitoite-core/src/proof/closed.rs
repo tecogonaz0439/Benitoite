@@ -193,7 +193,8 @@ fn eval_pred_in<S: ActionSink>(
                     | Pred::DecimalRepresented(_)
                     | Pred::CharactersIn { .. }
                     | Pred::Member { .. }
-                    | Pred::ConstructorIs { .. }) => {
+                    | Pred::ConstructorIs { .. }
+                    | Pred::DataEq(..)) => {
                         values.push(eval_atom(atom, assignment, phase, meter)?);
                     }
                 }
@@ -653,7 +654,7 @@ enum WalkTask<'a> {
 ///
 /// 項の節を一つ訪ねるごとに `Operation::Node` を、位置を一つ（`None` を含む）
 /// 訪ねるごとにも `Operation::Node` を、その仕事の直前に数える。
-fn term_is_closed<S: ActionSink>(
+pub(crate) fn term_is_closed<S: ActionSink>(
     term: &Term,
     phase: Phase,
     meter: &mut StepMeter<'_, S>,
@@ -835,7 +836,10 @@ fn assignment_sorts<'a, S: ActionSink>(
                 preds.push(left);
             }
             Pred::Not(argument) => preds.push(argument),
-            Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
+            Pred::Eq(left, right)
+            | Pred::Le(left, right)
+            | Pred::Lt(left, right)
+            | Pred::DataEq(left, right) => {
                 terms.push(WalkTask::Term(right));
                 terms.push(WalkTask::Term(left));
             }
@@ -934,6 +938,474 @@ fn assignment_sorts<'a, S: ActionSink>(
     Ok(Some(sorts))
 }
 
+/// 値の項（変数と演算を含まない項）か。深い値でもスタックを使わずに見る。
+fn is_value_term(term: &Term) -> bool {
+    let mut pending = vec![term];
+    while let Some(term) = pending.pop() {
+        match term {
+            Term::Var(_)
+            | Term::Field(..)
+            | Term::Measure(..)
+            | Term::Add(..)
+            | Term::Neg(_)
+            | Term::Scale(..) => return false,
+            Term::Integer(_)
+            | Term::Character(_)
+            | Term::Float64(_)
+            | Term::Float32(_)
+            | Term::Decimal { .. }
+            | Term::Boolean(_)
+            | Term::Unit
+            | Term::String(_)
+            | Term::BytesValue(_)
+            | Term::TargetValue(_) => {}
+            Term::ListValue(slots) | Term::SetValue(slots) => {
+                pending.extend(slots.iter().flatten());
+            }
+            Term::DataValue { fields, .. } => {
+                pending.extend(fields.iter().flatten());
+            }
+            Term::MapValue { keys, values } => {
+                pending.extend(keys.iter().flatten());
+                pending.extend(values.iter().flatten());
+            }
+        }
+    }
+    true
+}
+
+fn default_host() -> scope::HostTarget {
+    match scope::HostTarget::parse("localhost") {
+        Ok(host) => host,
+        Err(_) => match scope::HostTarget::parse("127.0.0.1") {
+            Ok(host) => host,
+            Err(_) => scope::HostTarget::Ip(scope::IpAddress::V4(2130706433)),
+        },
+    }
+}
+
+fn default_path() -> scope::Path {
+    // `Path::parse` は "/" を無条件に受理する（types::scope の定義の最初の分岐）。
+    match scope::Path::parse("/") {
+        Ok(path) => path,
+        Err(_) => match scope::Path::from_parts(Vec::new()) {
+            Ok(path) => path,
+            Err(_) => unreachable!("Path::parse は斜線だけの入力を受理する"),
+        },
+    }
+}
+
+fn default_target_value(kind: &scope::Kind) -> Term {
+    let target = match kind {
+        scope::Kind::Path => scope::Target::Path(default_path()),
+        scope::Kind::Host => scope::Target::Host(default_host()),
+        scope::Kind::Endpoint => scope::Target::Endpoint(scope::Endpoint {
+            host: default_host(),
+            port: scope::Port::new(0),
+        }),
+    };
+    Term::TargetValue(target)
+}
+
+fn default_closed_value<S: ActionSink>(
+    sort: &Sort,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<ClosedValue, ProofStop> {
+    Ok(match sort {
+        Sort::Integer => ClosedValue::Integer(WideInt::from_i128(0, phase, meter)?),
+        Sort::Character => ClosedValue::Term(Term::Character('\0')),
+        Sort::Float64 => ClosedValue::Term(Term::Float64(0)),
+        Sort::Float32 => ClosedValue::Term(Term::Float32(0)),
+        Sort::Decimal => ClosedValue::Term(Term::Decimal {
+            coefficient: 0,
+            scale: 0,
+        }),
+        Sort::Boolean => ClosedValue::Term(Term::Boolean(false)),
+        Sort::Unit => ClosedValue::Term(Term::Unit),
+        Sort::String => ClosedValue::Term(Term::String(std::sync::Arc::from(String::new()))),
+        Sort::List => ClosedValue::Term(Term::ListValue(Vec::new())),
+        Sort::Bytes => ClosedValue::Term(Term::BytesValue(std::sync::Arc::from(Vec::<u8>::new()))),
+        Sort::Map => ClosedValue::Term(Term::MapValue {
+            keys: Vec::new(),
+            values: Vec::new(),
+        }),
+        Sort::Set => ClosedValue::Term(Term::SetValue(Vec::new())),
+        Sort::Data => ClosedValue::Term(Term::DataValue {
+            constructor: ConName::empty(),
+            fields: Vec::new(),
+        }),
+        Sort::Target(kind) => ClosedValue::Term(default_target_value(kind)),
+    })
+}
+
+fn normalize_data_value(value: Option<ClosedValue>) -> ClosedValue {
+    match value {
+        Some(value @ ClosedValue::Term(Term::DataValue { .. })) => value,
+        _ => ClosedValue::Term(Term::DataValue {
+            constructor: ConName::empty(),
+            fields: Vec::new(),
+        }),
+    }
+}
+
+fn integer_d<S: ActionSink>(
+    value: Option<ClosedValue>,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<WideInt, ProofStop> {
+    match value {
+        Some(ClosedValue::Integer(wide)) => Ok(wide),
+        _ => WideInt::from_i128(0, phase, meter),
+    }
+}
+
+/// 射影の列を値へ適用する（Lean の `projectPath`）。
+fn project_path_value<S: ActionSink>(
+    refs: &[FieldRef],
+    mut value: Option<ClosedValue>,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Option<ClosedValue>, ProofStop> {
+    for reference in refs {
+        meter.work(phase, Operation::Node)?;
+        let equal = match &value {
+            Some(ClosedValue::Term(Term::DataValue { constructor, .. })) => constructors_equal(
+                constructor,
+                &ConName::declared(reference.constructor),
+                phase,
+                meter,
+            )?,
+            _ => false,
+        };
+        value = Some(match &value {
+            Some(ClosedValue::Term(Term::DataValue { fields, .. })) if equal => {
+                let slot = usize::try_from(reference.position)
+                    .ok()
+                    .and_then(|index| fields.get(index));
+                match slot {
+                    Some(Some(slot_term)) => {
+                        let slot_value = closed_from_term(slot_term.clone(), phase, meter)?;
+                        match value_sort(&slot_value) {
+                            Some(found) if found == reference.result => slot_value,
+                            _ => default_closed_value(&reference.result, phase, meter)?,
+                        }
+                    }
+                    _ => default_closed_value(&reference.result, phase, meter)?,
+                }
+            }
+            _ => default_closed_value(&reference.result, phase, meter)?,
+        });
+    }
+    Ok(value)
+}
+
+fn field_path_last_result(refs: &[FieldRef]) -> Sort {
+    match refs.last() {
+        Some(reference) => reference.result.clone(),
+        None => Sort::Data,
+    }
+}
+
+/// 射影の列を付けた項の全域の解釈（Lean の `interpretPath`）。
+fn interpret_path_in<'a, S: ActionSink>(
+    mut refs: Vec<FieldRef>,
+    mut term: &'a Term,
+    assignment: Option<&'a [(TermVar, Term)]>,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Option<ClosedValue>, ProofStop> {
+    loop {
+        meter.work(phase, Operation::Node)?;
+        match term {
+            Term::Field(reference, receiver) => {
+                refs.insert(0, reference.clone());
+                term = receiver;
+            }
+            Term::DataValue {
+                constructor,
+                fields,
+            } if !refs.is_empty() => {
+                let (head, tail) = match refs.split_first() {
+                    Some(pair) => pair,
+                    None => unreachable!("refs は空でない"),
+                };
+                let head = head.clone();
+                if !constructors_equal(
+                    constructor,
+                    &ConName::declared(head.constructor),
+                    phase,
+                    meter,
+                )? {
+                    return Ok(Some(default_closed_value(
+                        &field_path_last_result(&refs),
+                        phase,
+                        meter,
+                    )?));
+                }
+                let slot = usize::try_from(head.position)
+                    .ok()
+                    .and_then(|index| fields.get(index));
+                match slot {
+                    Some(Some(slot_term)) => {
+                        // 欄の項の解釈の sort が射影の結果の sort と違うときは既定値を返す
+                        // （Lean の `interpretPath` の確かめ）。
+                        if let Some(slot_value) = interpret_in(slot_term, assignment, phase, meter)?
+                            && value_sort(&slot_value) != Some(head.result.clone())
+                        {
+                            return Ok(Some(default_closed_value(
+                                &field_path_last_result(&refs),
+                                phase,
+                                meter,
+                            )?));
+                        }
+                        term = slot_term;
+                        refs = tail.to_vec();
+                    }
+                    _ => {
+                        return Ok(Some(default_closed_value(
+                            &field_path_last_result(&refs),
+                            phase,
+                            meter,
+                        )?));
+                    }
+                }
+            }
+            Term::Var(_)
+            | Term::Integer(_)
+            | Term::Character(_)
+            | Term::Float64(_)
+            | Term::Float32(_)
+            | Term::Decimal { .. }
+            | Term::Boolean(_)
+            | Term::Unit
+            | Term::String(_)
+            | Term::ListValue(_)
+            | Term::BytesValue(_)
+            | Term::MapValue { .. }
+            | Term::SetValue(_)
+            | Term::TargetValue(_)
+            | Term::Measure(..)
+            | Term::Add(..)
+            | Term::Neg(_)
+            | Term::Scale(..)
+            | Term::DataValue { .. } => {
+                let value = interpret_in(term, assignment, phase, meter)?;
+                return project_path_value(&refs, value, phase, meter);
+            }
+        }
+    }
+}
+
+/// 全域の解釈（Lean の `Term.interpret`）。`None` は未観測の変数だけである。
+fn interpret_in<S: ActionSink>(
+    term: &Term,
+    assignment: Option<&[(TermVar, Term)]>,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Option<ClosedValue>, ProofStop> {
+    meter.work(phase, Operation::Node)?;
+    match term {
+        Term::Var(variable) => match assignment {
+            Some(assignment) => match lookup_assignment(assignment, variable, phase, meter)? {
+                Some(assigned) => {
+                    if term_is_closed(assigned, phase, meter)? {
+                        interpret_in(assigned, None, phase, meter)
+                    } else {
+                        Ok(None)
+                    }
+                }
+                None => Ok(None),
+            },
+            None => Ok(None),
+        },
+        Term::Field(reference, receiver) => {
+            interpret_path_in(vec![reference.clone()], receiver, assignment, phase, meter)
+        }
+        Term::Add(left, right) => {
+            let left = integer_d(interpret_in(left, assignment, phase, meter)?, phase, meter)?;
+            let right = integer_d(interpret_in(right, assignment, phase, meter)?, phase, meter)?;
+            Ok(Some(ClosedValue::Integer(left.add(&right, phase, meter)?)))
+        }
+        Term::Neg(argument) => {
+            let value = integer_d(
+                interpret_in(argument, assignment, phase, meter)?,
+                phase,
+                meter,
+            )?;
+            Ok(Some(ClosedValue::Integer(value.neg(phase, meter)?)))
+        }
+        Term::Scale(coefficient, argument) => {
+            let value = integer_d(
+                interpret_in(argument, assignment, phase, meter)?,
+                phase,
+                meter,
+            )?;
+            let coefficient = WideInt::from_i128(*coefficient, phase, meter)?;
+            Ok(Some(ClosedValue::Integer(
+                coefficient.mul(&value, phase, meter)?,
+            )))
+        }
+        Term::Measure(measure, argument) => {
+            let value = interpret_in(argument, assignment, phase, meter)?;
+            match value {
+                Some(value) => match measure_value(measure, value, phase, meter)? {
+                    Some(measured) => Ok(Some(measured)),
+                    None => Ok(Some(ClosedValue::Integer(WideInt::from_i128(
+                        0, phase, meter,
+                    )?))),
+                },
+                None => Ok(Some(ClosedValue::Integer(WideInt::from_i128(
+                    0, phase, meter,
+                )?))),
+            }
+        }
+        // 残りの項は解釈と観測が一致する（Lean の `Term.interpret` の各腕）。
+        Term::Integer(_)
+        | Term::Character(_)
+        | Term::Float64(_)
+        | Term::Float32(_)
+        | Term::Decimal { .. }
+        | Term::Boolean(_)
+        | Term::Unit
+        | Term::String(_)
+        | Term::ListValue(_)
+        | Term::BytesValue(_)
+        | Term::MapValue { .. }
+        | Term::SetValue(_)
+        | Term::DataValue { .. }
+        | Term::TargetValue(_) => eval_term_in(term, assignment, phase, meter),
+    }
+}
+
+/// 深い見方の射影（Lean の `dataSeeView`）。代入は欄の項の解釈でのみ使う。
+fn data_see_view_in<'a, S: ActionSink>(
+    mut refs: Vec<FieldRef>,
+    term: &'a Term,
+    assignment: Option<&'a [(TermVar, Term)]>,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Option<ClosedValue>, ProofStop> {
+    let mut cur = term;
+    loop {
+        meter.work(phase, Operation::Node)?;
+        match cur {
+            Term::Field(reference, receiver) => {
+                refs.insert(0, reference.clone());
+                cur = receiver;
+            }
+            Term::DataValue {
+                constructor,
+                fields,
+            } => {
+                if refs.is_empty() {
+                    let mut out = Vec::new();
+                    for slot in fields {
+                        match slot {
+                            None => out.push(None),
+                            Some(slot_term) => {
+                                let viewed = data_view_in(slot_term, assignment, phase, meter)?;
+                                match viewed {
+                                    None => out.push(None),
+                                    Some(value) => match closed_to_term(value, phase, meter)? {
+                                        Some(term) => out.push(Some(term)),
+                                        // 欄の観測を項へ写せないときは観測全体を評価不能にする
+                                        // （`eval_term_in` の Slots の腕と同じ扱い）。
+                                        None => return Ok(None),
+                                    },
+                                }
+                            }
+                        }
+                    }
+                    return Ok(Some(ClosedValue::Term(Term::DataValue {
+                        constructor: constructor.clone(),
+                        fields: out,
+                    })));
+                }
+                let (head, tail) = match refs.split_first() {
+                    Some(pair) => pair,
+                    None => unreachable!("refs は空でない"),
+                };
+                let head = head.clone();
+                if !constructors_equal(
+                    constructor,
+                    &ConName::declared(head.constructor),
+                    phase,
+                    meter,
+                )? {
+                    return Ok(None);
+                }
+                // 深い見方の結果の sort は `data` であるため、結果の sort が `data` でない
+                // 射影の段では深い見方は失敗する（Lean の `dataSeeView` の確かめ）。
+                if head.result != Sort::Data {
+                    return Ok(None);
+                }
+                let slot = usize::try_from(head.position)
+                    .ok()
+                    .and_then(|index| fields.get(index));
+                match slot {
+                    Some(Some(slot_term)) => {
+                        cur = slot_term;
+                        refs = tail.to_vec();
+                    }
+                    _ => return Ok(None),
+                }
+            }
+            Term::Var(_)
+            | Term::Integer(_)
+            | Term::Character(_)
+            | Term::Float64(_)
+            | Term::Float32(_)
+            | Term::Decimal { .. }
+            | Term::Boolean(_)
+            | Term::Unit
+            | Term::String(_)
+            | Term::ListValue(_)
+            | Term::BytesValue(_)
+            | Term::MapValue { .. }
+            | Term::SetValue(_)
+            | Term::TargetValue(_)
+            | Term::Measure(..)
+            | Term::Add(..)
+            | Term::Neg(_)
+            | Term::Scale(..) => return Ok(None),
+        }
+    }
+}
+
+/// 深い見方（Lean の `dataViewG`）。
+fn data_view_in<S: ActionSink>(
+    term: &Term,
+    assignment: Option<&[(TermVar, Term)]>,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Option<ClosedValue>, ProofStop> {
+    if is_value_term(term) {
+        return eval_term_in(term, None, phase, meter);
+    }
+    meter.work(phase, Operation::Node)?;
+    match data_see_view_in(Vec::new(), term, assignment, phase, meter)? {
+        Some(value) => Ok(Some(value)),
+        None => interpret_in(term, assignment, phase, meter),
+    }
+}
+
+/// `data` の観測への深い見方（Lean の `dataSeeG`）。
+///
+/// 深い見方が得られない項は `None` とする。大きな整数の欄のように観測を項へ
+/// 写せない項を既定の data の値に潰すと、異なる二つの値が等しく見えるためである
+/// （評価不能を既定値に変えない。設計書 01-12「Closed predicate evaluation and
+/// capture」）。観測できたが sort が `data` でない項は Lean と同じく既定値にする。
+pub fn data_see_in<S: ActionSink>(
+    term: &Term,
+    assignment: Option<&[(TermVar, Term)]>,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Option<ClosedValue>, ProofStop> {
+    let viewed = data_view_in(term, assignment, phase, meter)?;
+    Ok(viewed.map(|value| normalize_data_value(Some(value))))
+}
+
 /// 一つの原子を評価する。観測できない項があれば `None`。
 fn eval_atom<S: ActionSink>(
     atom: &Pred,
@@ -946,6 +1418,15 @@ fn eval_atom<S: ActionSink>(
         Pred::False => Ok(Some(false)),
         Pred::Eq(left, right) => {
             integer_relation(left, right, &Comparison::Eq, assignment, phase, meter)
+        }
+        Pred::DataEq(..) => {
+            // 代入の有無によらず `dataEq` を評価で決めない（Lean の
+            // `Pred.atomReady` が `dataEq` で偽であり、`evalWith` は決めない）。
+            // 両辺が閉じ深い見方が等しい場合の証明は、閉じた葉ではなく
+            // `dataEqClosed` の葉（探索側）で行う（設計書 01-12「Closed predicate
+            // evaluation and capture」）。`closed_true` は空の代入を `Some` で渡すため、
+            // 代入の有無で分けてはならない。
+            Ok(None)
         }
         Pred::Le(left, right) => {
             integer_relation(left, right, &Comparison::Le, assignment, phase, meter)
@@ -2019,7 +2500,7 @@ fn compare_constructors<S: ActionSink>(
 }
 
 /// 二つの構成子の名前が等しいか。比較の仕事は `compare_constructors` が数える。
-fn constructors_equal<S: ActionSink>(
+pub(crate) fn constructors_equal<S: ActionSink>(
     left: &ConName,
     right: &ConName,
     phase: Phase,
@@ -2908,6 +3389,77 @@ mod tests {
             .unwrap(),
             "値の変数が残る述語は closedTrue の成功にしない"
         );
+    }
+
+    // 関門: `dataEq` は代入の有無によらず閉じた評価で決めない（Lean の
+    // `Pred.atomReady` が `dataEq` で偽）。空の代入で評価する `closed_true` も
+    // 決めず、大きな整数の欄を持つ異なる値も既定値に潰して等しくしない。
+    #[test]
+    fn data_eq_is_never_closed_evaluable() {
+        let red = data("Red", vec![]);
+        let blue = data("Blue", vec![]);
+        let rows = [
+            ("same_closed", Pred::DataEq(red.clone(), red.clone())),
+            ("different_closed", Pred::DataEq(red, blue)),
+            (
+                "open_same",
+                Pred::DataEq(Term::Var(TermVar::Bound(0)), Term::Var(TermVar::Bound(0))),
+            ),
+        ];
+        for (name, pred) in rows {
+            assert_eq!(
+                run_closed(&pred),
+                None,
+                "row {name}: dataEq は閉じた評価で決めない"
+            );
+            assert!(
+                !with_meter(u64::MAX, NoRecord, |meter| closed_true(
+                    &pred, SEARCH, meter
+                ))
+                .0
+                .unwrap(),
+                "row {name}: closed_true は dataEq を成功にしない"
+            );
+        }
+        // 代入がある評価でも決めない。
+        let assignment = [(TermVar::Bound(0), data("Red", vec![]))];
+        assert_eq!(
+            with_meter(u64::MAX, NoRecord, |meter| {
+                eval_pred_with(
+                    &Pred::DataEq(Term::Var(TermVar::Bound(0)), data("Red", vec![])),
+                    &assignment,
+                    SEARCH,
+                    meter,
+                )
+            })
+            .0
+            .unwrap(),
+            None,
+            "代入があっても dataEq は評価で決めない"
+        );
+        // 大きな整数の欄を持つ異なる値は、深い見方で等しくならない。
+        let half: i128 = 85_070_591_730_234_615_865_843_651_857_942_052_864;
+        let boxed = |slot: Term| data("Box", vec![Some(slot)]);
+        let left = Term::Add(Box::new(integer(half)), Box::new(integer(half)));
+        let right = Term::Add(
+            Box::new(Term::Add(Box::new(integer(half)), Box::new(integer(half)))),
+            Box::new(integer(1)),
+        );
+        let left_seen = with_meter(u64::MAX, NoRecord, |meter| {
+            data_see_in(&boxed(left), None, SEARCH, meter)
+        })
+        .0
+        .unwrap();
+        let right_seen = with_meter(u64::MAX, NoRecord, |meter| {
+            data_see_in(&boxed(right), None, SEARCH, meter)
+        })
+        .0
+        .unwrap();
+        assert_eq!(
+            left_seen, None,
+            "i128 を超える欄の深い見方は既定値に潰さず評価不能にする"
+        );
+        assert_eq!(right_seen, None);
     }
 
     // 関門: 文字列の値からの所属が Lean の `stringMember` と同じになる。入口は

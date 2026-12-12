@@ -1,0 +1,21 @@
+record Box
+  value: Integer
+end record
+
+function f(b: Box) -> Integer{r | r = Box.value(b)}
+  bind c0 <- b
+  bind c1 <- c0
+  bind c2 <- c1
+  bind c3 <- c2
+  bind c4 <- c3
+  bind c5 <- c4
+  bind c6 <- c5
+  bind c7 <- c6
+  bind c8 <- c7
+  return Box.value(c8)
+end function
+
+function main() -> Unit
+  bind _ <- f(b: Box(value: 3))
+  return ()
+end function

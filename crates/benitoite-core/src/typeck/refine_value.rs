@@ -5,8 +5,9 @@
 //! 決めるのに使う。値を新しい変数へ束縛する位置（呼び出しの引数・リストの要素・record の欄・
 //! 演算子の被演算子・文字列補間）では候補を渡さない。
 use super::context::Body;
+use crate::base::BindingId;
 use crate::resolve::BindingKind;
-use crate::syntax::ast::{Expr, ListElem, UnOp};
+use crate::syntax::ast::{Arg, ArgValue, CallExpr, Expr, ListElem, RecordExpr, UnOp};
 use crate::types::builtin::BuiltinTypeId;
 use crate::types::refine::{self, ConName, Term, TermVar};
 use crate::types::{ConstValue, Ty, TyCon};
@@ -30,8 +31,21 @@ pub(super) enum ValueCandidate {
 
 /// Lean の `Expr.argValueOf?`。リストの要素には `valueOf?` の値だけを許し、
 /// 入れ子のリスト・展開・計算を値として扱わない（設計書 01-12「Calls」）。
+/// 構成子の呼出しと record の構成は引数の位置では値にしない（Lean の
+/// `argValueOf?` と同じく、束縛して渡す形になる）。束縛した引数の関係の項は
+/// この関数では作らず、呼び出し側が `value_candidate` から作る。
 #[inline(never)]
 pub(super) fn argument_candidate(ctx: &Body<'_, '_>, e: &Expr) -> Option<ValueCandidate> {
+    if matches!(strip_parens(e), Expr::Call(_) | Expr::Record(_)) {
+        return None;
+    }
+    field_candidate(ctx, e)
+}
+
+/// 構成子の呼出しと record の構成の欄の位置の値（Lean の `Expr.fieldValueOf?`）。
+/// リストの要素には `valueOf?` の値だけを許す。
+#[inline(never)]
+fn field_candidate(ctx: &Body<'_, '_>, e: &Expr) -> Option<ValueCandidate> {
     let Expr::List(list) = strip_parens(e) else {
         return value_candidate(ctx, e);
     };
@@ -63,11 +77,11 @@ pub(super) fn value_candidate(ctx: &Body<'_, '_>, e: &Expr) -> Option<ValueCandi
             .lit_values
             .get(unary.id)
             .and_then(|value| literal_candidate(value, true)),
+        Expr::Call(call) => constructor_candidate(ctx, call),
+        Expr::Record(record) => record_candidate(ctx, record),
         Expr::Interp(_)
         | Expr::Paren(_)
         | Expr::List(_)
-        | Expr::Call(_)
-        | Expr::Record(_)
         | Expr::Binary(_)
         | Expr::Unary(_)
         | Expr::Pipe(_)
@@ -83,6 +97,145 @@ pub(super) fn value_candidate(ctx: &Body<'_, '_>, e: &Expr) -> Option<ValueCandi
         | Expr::Resume(_)
         | Expr::Error(_) => None,
     }
+}
+
+/// 呼出しの頭が構成子の名前なら、その束縛を返す。
+fn constructor_binding(ctx: &Body<'_, '_>, call: &CallExpr) -> Option<BindingId> {
+    let Expr::Name(name) = call.callee.as_ref() else {
+        return None;
+    };
+    let binding = ctx.decls.reference(name.id)?;
+    if ctx.decls.invalid.contains(&binding) {
+        return None;
+    }
+    match ctx.decls.resolved.bindings.get(binding)?.kind {
+        BindingKind::Ctor { .. } => Some(binding),
+        BindingKind::Fn
+        | BindingKind::BuiltinFn(_)
+        | BindingKind::ImplFn { .. }
+        | BindingKind::Const
+        | BindingKind::Data
+        | BindingKind::BuiltinType(_)
+        | BindingKind::Alias
+        | BindingKind::ExternalType
+        | BindingKind::Record
+        | BindingKind::Field { .. }
+        | BindingKind::Tester { .. }
+        | BindingKind::Trait
+        | BindingKind::Method { .. }
+        | BindingKind::Effect
+        | BindingKind::BuiltinEffect(_)
+        | BindingKind::Op { .. }
+        | BindingKind::Module(_)
+        | BindingKind::NamespaceRoot
+        | BindingKind::TypeParam { .. }
+        | BindingKind::EffectVar { .. }
+        | BindingKind::RangeParam { .. }
+        | BindingKind::Local(_)
+        | BindingKind::RefinementBinder => None,
+    }
+}
+
+/// 名前のノードで具体化した構成子の欄の型の列（型付けの後にだけ得られる）。
+fn instantiated_params(
+    ctx: &Body<'_, '_>,
+    node: crate::base::NodeId,
+    binding: BindingId,
+) -> Option<Vec<Ty>> {
+    let scheme = ctx.decls.out.decl_types.get(binding)?;
+    let (args, effects) = ctx.type_args.get(node)?;
+    Some(
+        scheme
+            .params
+            .iter()
+            .map(|param| {
+                let ty = super::context::substitute(param, args, effects);
+                ctx.solver.finalize(&ty, ctx.decls.resolved)
+            })
+            .collect(),
+    )
+}
+
+/// 全ての引数が欄の位置の値である構成子の呼出しの候補（Lean の `Expr.valueOf?` の `.conCall`）。
+/// 欄の整数などの幅は、具体化した欄の型で決めて項にする。
+#[inline(never)]
+fn constructor_candidate(ctx: &Body<'_, '_>, call: &CallExpr) -> Option<ValueCandidate> {
+    let Expr::Name(name) = call.callee.as_ref() else {
+        return None;
+    };
+    let binding = constructor_binding(ctx, call)?;
+    let scheme = ctx.decls.out.decl_types.get(binding)?;
+    if scheme.params.len() != call.args.len() {
+        return None;
+    }
+    let params = instantiated_params(ctx, name.id, binding)?;
+    let mut fields = vec![None; scheme.params.len()];
+    for (source, arg) in call.args.iter().enumerate() {
+        let (position, value) = match arg {
+            Arg::Expr(value) => (source, value),
+            Arg::Named(named) => {
+                let ArgValue::Expr(value) = &named.value else {
+                    return None;
+                };
+                (
+                    scheme
+                        .param_names
+                        .iter()
+                        .position(|name| name == &named.name.text)?,
+                    value,
+                )
+            }
+            Arg::Placeholder(_) => return None,
+        };
+        let slot = fields.get_mut(position)?;
+        if slot.is_some() {
+            return None;
+        }
+        let candidate = field_candidate(ctx, value)?;
+        *slot = Some(value_term(&candidate, params.get(position)?)?);
+    }
+    Some(ValueCandidate::Term(Term::DataValue {
+        constructor: ConName::declared(binding),
+        fields,
+    }))
+}
+
+/// 全ての欄が欄の位置の値である record の構成の候補（Lean の `Expr.valueOf?` の `.record`）。
+/// 更新の形は値にしない。欄の幅は具体化した欄の型で決める。
+#[inline(never)]
+fn record_candidate(ctx: &Body<'_, '_>, record: &RecordExpr) -> Option<ValueCandidate> {
+    if record.base.is_some() {
+        return None;
+    }
+    let id = ctx.decls.reference(record.id)?;
+    if ctx.decls.invalid.contains(&id) {
+        return None;
+    }
+    let adt = ctx.decls.out.adts.get(id)?;
+    let declared = adt.record.clone()?;
+    let ctor = adt.ctors.first()?;
+    let params = instantiated_params(ctx, record.id, ctor.binding)?;
+    if params.len() != declared.len() {
+        return None;
+    }
+    let mut fields = vec![None; declared.len()];
+    for field in &record.fields {
+        let position = declared.iter().position(|f| f.name == field.name.text)?;
+        let slot = fields.get_mut(position)?;
+        if slot.is_some() {
+            return None;
+        }
+        let candidate = field_candidate(ctx, &field.value)?;
+        *slot = Some(value_term(&candidate, params.get(position)?)?);
+    }
+    // 欠けた欄のある構成は型検査で断られるため、値の候補にしない。
+    if fields.iter().any(|field| field.is_none()) {
+        return None;
+    }
+    Some(ValueCandidate::Term(Term::DataValue {
+        constructor: ConName::declared(ctor.binding),
+        fields,
+    }))
 }
 
 /// 候補を確定した型の幅で項にする。幅が決まらない・幅に収まらないなら None。

@@ -1,0 +1,66 @@
+function need(n: Integer{v | v >= 25}) -> Integer
+  return n
+end function
+
+@proofSteps(200000)
+function g(n: Integer) -> Integer
+  if n < 0 then
+    return 0
+  else if n < 1 then
+    return 1
+  else if n < 2 then
+    return 2
+  else if n < 3 then
+    return 3
+  else if n < 4 then
+    return 4
+  else if n < 5 then
+    return 5
+  else if n < 6 then
+    return 6
+  else if n < 7 then
+    return 7
+  else if n < 8 then
+    return 8
+  else if n < 9 then
+    return 9
+  else if n < 10 then
+    return 10
+  else if n < 11 then
+    return 11
+  else if n < 12 then
+    return 12
+  else if n < 13 then
+    return 13
+  else if n < 14 then
+    return 14
+  else if n < 15 then
+    return 15
+  else if n < 16 then
+    return 16
+  else if n < 17 then
+    return 17
+  else if n < 18 then
+    return 18
+  else if n < 19 then
+    return 19
+  else if n < 20 then
+    return 20
+  else if n < 21 then
+    return 21
+  else if n < 22 then
+    return 22
+  else if n < 23 then
+    return 23
+  else if n < 24 then
+    return 24
+  else if n < 25 then
+    return 25
+  else
+    return need(n: n)
+  end if
+end function
+
+function main() -> Unit
+  ()
+end function

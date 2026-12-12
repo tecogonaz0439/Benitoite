@@ -30,7 +30,7 @@
 //! 一つずつ数え、上限が尽きたときはその操作を行わずに
 //! `SearchResult::Stopped(ProofStop::StepsExhausted)` を返す。
 
-use super::arith::{ArithOutcome, close_branch, close_interval};
+use super::arith::{ArithOutcome, close_branch_fast, close_branch_mode, close_interval};
 use super::certificate::{
     BuiltinLemma, CertIx, CertificateNode, CertificateTree, CheckFailure, EqIx, EqNode, Linear,
     LinearStep, PreparedLeaf, RefIx, RefutationNode,
@@ -41,13 +41,13 @@ use super::outcome::{Candidate, ProofMeasures, UnrealizedReason};
 use super::query::VarSorts;
 use super::realize::candidate_from_model;
 use super::steps::{ActionSink, Operation, Phase, ProofStop, StepMeter};
-use super::term::{clone_pred, clone_term, pred_size};
-use crate::types::refine::{Pred, Sort};
+use super::term::{clone_pred, clone_term, pred_hash, pred_size, term_eq};
+use crate::types::refine::{Pred, Sort, Term};
 
 mod atoms;
 mod branch;
 
-use atoms::{SearchKeys, Wrapper, apply_leaf, close_atom_at};
+use atoms::{SearchKeys, Wrapper, apply_leaf_trigger, close_atom_at, collect_leaf_triggers};
 use branch::{Branch, Mark};
 
 /// 探索の段。探索の仕事はこの段で数える。
@@ -162,19 +162,23 @@ fn close_constant_fact_at<'id, S: ActionSink>(
 ///
 /// 事実を先頭から一つずつ読み、位置を一つずつ数えて進める。中身の無い位置は無いが、
 /// あったとしても数えて進める。見つからなければ `Ok(None)` を返す。
+/// `checked` は前回までに矛盾なく読み終えた事実の数で、変わっていない接頭辞は
+/// 読み直さない。枝を戻すときは呼び手が `checked` を 0 へ戻す。
 fn close_constant_fact<'id, S: ActionSink>(
     branch: &Branch<'id>,
     arena: &NnfArena,
     tree: &mut CertificateTree,
     meter: &mut StepMeter<'id, S>,
+    checked: &mut usize,
 ) -> Result<Option<RefIx>, ProofStop> {
-    let mut position: u32 = 0;
+    let mut position = u32::try_from(*checked).map_err(|_| ProofStop::Malformed)?;
     while branch.fact(position).is_some() {
         if let Some(index) = close_constant_fact_at(branch, position, arena, tree, meter)? {
             return Ok(Some(index));
         }
         position = position.checked_add(1).ok_or(ProofStop::Malformed)?;
     }
+    *checked = usize::try_from(position).map_err(|_| ProofStop::Malformed)?;
     Ok(None)
 }
 
@@ -216,6 +220,257 @@ fn linear_facts<'id, S: ActionSink>(
         position = position.checked_add(1).ok_or(ProofStop::Malformed)?;
     }
     Ok(facts)
+}
+
+/// 算術の結果の写し一件。鍵の数、保存した時点の鍵の表の写し、線形式の
+/// 事実の並び、整数の割当。鍵の表は失敗した候補の取り消しで位置が再利用
+/// されるため、係数だけでなく鍵の項の一致も照合に要る。
+type ArithCacheEntry = (u32, Vec<Term>, Vec<(u32, Linear)>, Vec<(u32, i128)>);
+
+/// 速い経路で閉じなかった線形式の事実の写し一件。鍵の数、鍵の表の写しと
+/// 事実の並び。
+type CheapCacheEntry = (u32, Vec<Term>, Vec<(u32, Linear)>);
+
+/// 鍵の表の先頭 `width` 件を写す。複製は項の節ごとに数える。
+fn keys_snapshot<S: ActionSink>(
+    table: &KeyTable,
+    width: u32,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Vec<Term>, ProofStop> {
+    let mut snapshot = Vec::new();
+    let mut index: u32 = 0;
+    while index < width {
+        let term = table.get(index).ok_or(ProofStop::Malformed)?;
+        snapshot.push(clone_term(term, PHASE, meter)?);
+        index = index.checked_add(1).ok_or(ProofStop::Malformed)?;
+    }
+    Ok(snapshot)
+}
+
+/// 保存した鍵の表の写しと、現在の鍵の表の同じ位置が一致するか。
+/// 節の組を比べる仕事は `term_eq` が数える。
+fn keys_snapshot_match<S: ActionSink>(
+    snapshot: &[Term],
+    table: &KeyTable,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<bool, ProofStop> {
+    for (position, term) in snapshot.iter().enumerate() {
+        let index = u32::try_from(position).map_err(|_| ProofStop::Malformed)?;
+        let Some(current) = table.get(index) else {
+            return Ok(false);
+        };
+        if !term_eq(term, current, PHASE, meter)? {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+/// 算術の結果の写しから、鍵の数と線形式の事実が一致する割当を引く。
+///
+/// 事実を一つ読むごとに `Operation::Node` を、係数と上端を比べるごとに
+/// `Operation::CompareWord` を数える。写しの複製は要素ごとに数える。
+fn arith_cache_lookup<S: ActionSink>(
+    cache: &[ArithCacheEntry],
+    table: &KeyTable,
+    width: u32,
+    facts: &[(u32, Linear)],
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Option<Vec<(u32, i128)>>, ProofStop> {
+    for (cached_width, cached_keys, cached_facts, cached_model) in cache {
+        meter.work(PHASE, Operation::Node)?;
+        if cached_facts.len() != facts.len() {
+            continue;
+        }
+        if !keys_snapshot_match(cached_keys, table, meter)? {
+            continue;
+        }
+        // 鍵の表は枝をまたいで伸びるため、係数の列の長さが違っても、不足分を
+        // 0 と読んで比べる（算術の段と同じ扱い）。一致した写しの割当は、増えた
+        // 鍵の位置に 0 を足して現在の幅に合わせる（増えた位置の係数は 0 のため、
+        // その割当は現在の事実も満たす）。
+        if linear_facts_match(cached_facts, facts, meter)? {
+            let mut values = Vec::new();
+            for value in cached_model {
+                meter.work(PHASE, Operation::Element)?;
+                values.push(*value);
+            }
+            for index in *cached_width..width {
+                meter.work(PHASE, Operation::Element)?;
+                values.push((index, 0));
+            }
+            return Ok(Some(values));
+        }
+    }
+    Ok(None)
+}
+
+/// 算術の結果を写しへ足す。事実と割当の複製を要素ごとに数える。
+fn arith_cache_store<S: ActionSink>(
+    cache: &mut Vec<ArithCacheEntry>,
+    width: u32,
+    table: &KeyTable,
+    facts: &[(u32, Linear)],
+    model: &[(u32, i128)],
+    meter: &mut StepMeter<'_, S>,
+) -> Result<(), ProofStop> {
+    let stored_keys = keys_snapshot(table, width, meter)?;
+    let mut stored_facts = Vec::new();
+    for (position, linear) in facts {
+        meter.work(PHASE, Operation::Element)?;
+        let mut coefficients = Vec::new();
+        for coefficient in &linear.coefficients {
+            meter.work(PHASE, Operation::Element)?;
+            coefficients.push(*coefficient);
+        }
+        stored_facts.push((
+            *position,
+            Linear {
+                coefficients,
+                bound: linear.bound,
+            },
+        ));
+    }
+    let mut stored_model = Vec::new();
+    for value in model {
+        meter.work(PHASE, Operation::Element)?;
+        stored_model.push(*value);
+    }
+    meter.work(PHASE, Operation::Element)?;
+    cache.push((width, stored_keys, stored_facts, stored_model));
+    Ok(())
+}
+
+/// 線形式の事実の並びが一致するか。鍵の表の伸びに合わせて、不足分の係数を
+/// 0 と読む。事実を一つ読むごとに `Operation::Node` を、係数と上端を比べる
+/// ごとに `Operation::CompareWord` を数える。
+fn linear_facts_match<S: ActionSink>(
+    cached: &[(u32, Linear)],
+    facts: &[(u32, Linear)],
+    meter: &mut StepMeter<'_, S>,
+) -> Result<bool, ProofStop> {
+    if cached.len() != facts.len() {
+        return Ok(false);
+    }
+    for ((cached_position, cached_linear), (position, linear)) in cached.iter().zip(facts.iter()) {
+        meter.work(PHASE, Operation::Node)?;
+        if cached_position != position {
+            return Ok(false);
+        }
+        let width_max = cached_linear
+            .coefficients
+            .len()
+            .max(linear.coefficients.len());
+        for index in 0..width_max {
+            meter.work(PHASE, Operation::CompareWord)?;
+            let cached_coefficient = cached_linear.coefficients.get(index).copied().unwrap_or(0);
+            let coefficient = linear.coefficients.get(index).copied().unwrap_or(0);
+            if cached_coefficient != coefficient {
+                return Ok(false);
+            }
+        }
+        meter.work(PHASE, Operation::CompareWord)?;
+        if cached_linear.bound != linear.bound {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+/// 速い経路で閉じなかった事実の写しに、一致するものがあるか。
+fn cheap_cache_contains<S: ActionSink>(
+    cache: &[CheapCacheEntry],
+    table: &KeyTable,
+    facts: &[(u32, Linear)],
+    meter: &mut StepMeter<'_, S>,
+) -> Result<bool, ProofStop> {
+    for (_, cached_keys, cached_facts) in cache {
+        meter.work(PHASE, Operation::Node)?;
+        if !keys_snapshot_match(cached_keys, table, meter)? {
+            continue;
+        }
+        if linear_facts_match(cached_facts, facts, meter)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// 速い経路で閉じなかった事実を写しへ足す。事実の複製を要素ごとに数える。
+fn cheap_cache_store<S: ActionSink>(
+    cache: &mut Vec<CheapCacheEntry>,
+    width: u32,
+    table: &KeyTable,
+    facts: &[(u32, Linear)],
+    meter: &mut StepMeter<'_, S>,
+) -> Result<(), ProofStop> {
+    let stored_keys = keys_snapshot(table, width, meter)?;
+    let mut stored_facts = Vec::new();
+    for (position, linear) in facts {
+        meter.work(PHASE, Operation::Element)?;
+        let mut coefficients = Vec::new();
+        for coefficient in &linear.coefficients {
+            meter.work(PHASE, Operation::Element)?;
+            coefficients.push(*coefficient);
+        }
+        stored_facts.push((
+            *position,
+            Linear {
+                coefficients,
+                bound: linear.bound,
+            },
+        ));
+    }
+    meter.work(PHASE, Operation::Element)?;
+    cache.push((width, stored_keys, stored_facts));
+    Ok(())
+}
+
+/// 全ての算術の結果。証明書の節を足して閉じたか、整数の割当かである。
+enum FullArith {
+    /// 証明書の節を足して閉じた（節の根）。
+    Closed(RefIx),
+    /// 全ての事実を満たす整数の割当。
+    Model(Vec<(u32, i128)>),
+}
+
+/// 全ての算術を一度試す。同じ線形式の事実の写しがあれば、閉じなかった割当を
+/// 使い回す（小さい事実集合では照合と保存を省く）。
+fn run_full_arith<S: ActionSink>(
+    keys: &SearchKeys,
+    facts: &[(u32, Linear)],
+    next_fact: u32,
+    tree: &mut CertificateTree,
+    meter: &mut StepMeter<'_, S>,
+    measures: &mut ProofMeasures,
+    cache: &mut Vec<ArithCacheEntry>,
+) -> Result<FullArith, ProofStop> {
+    let optimized = keys.optimized();
+    let width = keys.table().len();
+    // 写しの照合と保存は、`dataEq` のある照会でのみ使う（基準の数えを保つ）。
+    let use_cache = optimized && facts.len() >= 16;
+    if use_cache && let Some(values) = arith_cache_lookup(cache, keys.table(), width, facts, meter)?
+    {
+        return Ok(FullArith::Model(values));
+    }
+    match close_branch_mode(
+        keys.table(),
+        facts,
+        next_fact,
+        tree,
+        meter,
+        measures,
+        optimized,
+    ) {
+        ArithOutcome::Closed(index) => Ok(FullArith::Closed(index)),
+        ArithOutcome::Stopped(stop) => Err(stop),
+        ArithOutcome::Model(values) => {
+            if use_cache {
+                arith_cache_store(cache, width, keys.table(), facts, &values, meter)?;
+            }
+            Ok(FullArith::Model(values))
+        }
+    }
 }
 
 /// 選言を捨てて待ちを進めた結果。
@@ -279,6 +534,8 @@ fn discard_trial<'id, S: ActionSink>(
     tree: &mut CertificateTree,
     meter: &mut StepMeter<'id, S>,
     measures: &mut ProofMeasures,
+    hashes: &mut Vec<Option<(u64, bool)>>,
+    optimized: bool,
 ) -> Result<TrialResult, ProofStop> {
     let mut steps: Vec<TrialStep> = Vec::new();
 
@@ -332,7 +589,9 @@ fn discard_trial<'id, S: ActionSink>(
                         tree, &steps, index, meter,
                     )?));
                 }
-                if let Some(index) = close_atom_at(branch, arena, next_fact, tree, meter)? {
+                if let Some(index) =
+                    close_atom_at(branch, arena, next_fact, tree, meter, hashes, optimized)?
+                {
                     return Ok(TrialResult::Closed(wrap_trial_steps(
                         tree, &steps, index, meter,
                     )?));
@@ -442,6 +701,37 @@ fn copy_lemma<S: ActionSink>(
         }
         BuiltinLemma::Measured => BuiltinLemma::Measured,
         BuiltinLemma::ListValueLength => BuiltinLemma::ListValueLength,
+        BuiltinLemma::DataEqRefl => BuiltinLemma::DataEqRefl,
+        BuiltinLemma::DataEqChain => BuiltinLemma::DataEqChain,
+        BuiltinLemma::DataEqClosed => BuiltinLemma::DataEqClosed,
+        BuiltinLemma::DataEqFieldCongr {
+            reference,
+            constructors,
+        } => {
+            let mut copied = Vec::new();
+            for constructor in constructors {
+                meter.work(ASSEMBLE_PHASE, Operation::Element)?;
+                copied.push(constructor.clone());
+            }
+            BuiltinLemma::DataEqFieldCongr {
+                reference: reference.clone(),
+                constructors: copied,
+            }
+        }
+        BuiltinLemma::DataEqConstructedField {
+            reference,
+            constructors,
+        } => {
+            let mut copied = Vec::new();
+            for constructor in constructors {
+                meter.work(ASSEMBLE_PHASE, Operation::Element)?;
+                copied.push(constructor.clone());
+            }
+            BuiltinLemma::DataEqConstructedField {
+                reference: reference.clone(),
+                constructors: copied,
+            }
+        }
     })
 }
 
@@ -750,10 +1040,16 @@ fn run<'id, S: ActionSink>(
     // 前提を、各前提の連言の葉を左から並べた列へほどき、一つの連言へ組み直す。
     // 葉は一つずつ数えて積む（長さに比例する移しを一回の操作として数えない）。
     let mut flat: Vec<Pred> = Vec::new();
+    // 前提の連言の葉に `dataEq` があるか。葉の段で算術を後回しにするかの安い検査に使う
+    // （既に数えている葉の走査で見るので、新しい計上は増やさない）。
+    let mut query_has_data_eq = false;
     for premise in premises {
         let leaves = conjuncts(premise, PHASE, meter)?;
         for leaf in leaves {
             meter.work(PHASE, Operation::Element)?;
+            if matches!(leaf, Pred::DataEq(..)) {
+                query_has_data_eq = true;
+            }
             flat.push(leaf);
         }
     }
@@ -765,7 +1061,7 @@ fn run<'id, S: ActionSink>(
     let mut key_terms = Vec::new();
     pred_linear_keys(&premise, &mut key_terms, PHASE, meter)?;
     pred_linear_keys(goal, &mut key_terms, PHASE, meter)?;
-    let mut keys = SearchKeys::from_terms(key_terms, meter)?;
+    let mut keys = SearchKeys::from_terms_mode(key_terms, meter, query_has_data_eq)?;
 
     // `and premise (not goal)` を作り、正の極性で否定標準形へ正規化する。
     // 節の生成は `normalize` が数える。`not goal` と `and` の二節も数える。
@@ -828,6 +1124,10 @@ fn run<'id, S: ActionSink>(
     let mut frames: Vec<Frame> = Vec::new();
     // 現在の枝で、閉じた葉の上に重ねる遷移。外側から内側の順に積む。
     let mut pending: Vec<Wrapper> = Vec::new();
+    // `pending` と並ぶ、補題の種類の番号と述語の hash。`Consume` は `None`。
+    let mut pending_hashes: Vec<Option<(u8, u64)>> = Vec::new();
+    // 既に足した補題の索引。`pending_hashes` は取り出すときの対応付けに使う。
+    let mut pending_index: std::collections::HashSet<(u8, u64)> = std::collections::HashSet::new();
     // 現在の枝が属する `cases` の、外側の遷移の数。
     let mut boundary: usize = 0;
     // 葉が閉じたときの節。閉じていなければ `None`。
@@ -836,16 +1136,38 @@ fn run<'id, S: ActionSink>(
     // 数が変わらなければ同じ事実に対する算術をやり直さない。`None` はやり直す印で、
     // 枝を出たときに戻す。
     let mut arithmetic_at: Option<usize> = None;
+    // 定数の矛盾の走査で矛盾なく読み終えた事実の数。枝を戻すときに 0 へ戻す。
+    let mut constant_checked: usize = 0;
+    // 事実ごとの原子の hash と符号。枝を戻すときは事実の数へ切り詰める。
+    let mut literal_hashes: Vec<Option<(u64, bool)>> = Vec::new();
+    // 前回の全ての算術（速い経路を含む段とは別に、消去と整数の判断）を試したときの
+    // 線形式の事実の数。後回しの段で同じ事実に対して二度試さないために使う。
+    let mut full_arith_at: Option<usize> = None;
     // 前回の算術が見た線形式の事実と、返した整数の割当。算術を飛ばした葉でも、
     // 開いた枝の候補を作るために使う。
     let mut last_facts: Vec<(u32, Linear)> = Vec::new();
-    let mut last_model: Vec<(u32, i128)> = Vec::new();
+    let mut last_model: Option<Vec<(u32, i128)>> = None;
+    // 枝をまたいで使い回す算術の結果。鍵の数と線形式の事実（位置・係数・上端）が
+    // 同じ枝では、算術が閉じないことと整数の割当は同じであるため、閉じなかった
+    // 結果だけを写しておく。証明書の節を足す結果は枝ごとに違うため写さない。
+    let mut arith_cache: Vec<ArithCacheEntry> = Vec::new();
+    // 速い経路で閉じなかった線形式の事実の写し。同じ事実の枝では速い経路も
+    // 閉じないため、枝をまたいで速い経路を省ける。
+    let mut cheap_cache: Vec<CheapCacheEntry> = Vec::new();
 
     loop {
         if let Some(mut index) = closed.take() {
             // いま閉じた枝の遷移を、内側から順に重ねる。
             while pending.len() > boundary {
                 let wrapper = pending.pop().ok_or(ProofStop::Malformed)?;
+                if query_has_data_eq {
+                    meter.work(PHASE, Operation::Node)?;
+                    if let Some(Some(entry)) = pending_hashes.pop() {
+                        pending_index.remove(&entry);
+                    }
+                } else {
+                    let _ = pending_hashes.pop();
+                }
                 index = match wrapper {
                     Wrapper::Consume => {
                         push_refutation(tree, RefutationNode::Consume(index), meter)?
@@ -886,6 +1208,9 @@ fn run<'id, S: ActionSink>(
                     branch.leave(mark, meter)?;
                     arena.truncate(arena_mark, PHASE, meter)?;
                     arithmetic_at = None;
+                    full_arith_at = None;
+                    constant_checked = 0;
+                    literal_hashes.truncate(branch.fact_len());
                     if branch.pop_todo(meter)?.is_none() {
                         return Err(ProofStop::Malformed);
                     }
@@ -910,6 +1235,9 @@ fn run<'id, S: ActionSink>(
                     branch.leave(mark, meter)?;
                     arena.truncate(arena_mark, PHASE, meter)?;
                     arithmetic_at = None;
+                    full_arith_at = None;
+                    constant_checked = 0;
+                    literal_hashes.truncate(branch.fact_len());
                     let cases = push_refutation(tree, RefutationNode::Cases(left, index), meter)?;
                     boundary = base;
                     closed = Some(cases);
@@ -921,7 +1249,12 @@ fn run<'id, S: ActionSink>(
         // 待ちが空なら枝の葉である。定数の矛盾と区間・差分の算術の矛盾の順に
         // 閉じる根拠を探す。原子の矛盾は、原子を事実へ移したときに閉じている。
         if branch.todo_head().is_none() {
-            if let Some(index) = close_constant_fact(branch, arena, tree, meter)? {
+            if !query_has_data_eq {
+                constant_checked = 0;
+            }
+            if let Some(index) =
+                close_constant_fact(branch, arena, tree, meter, &mut constant_checked)?
+            {
                 closed = Some(index);
                 continue;
             }
@@ -931,50 +1264,229 @@ fn run<'id, S: ActionSink>(
             // 導出の期待する式は、ここで閉じた枝の時点の探索の鍵の位置で記録する。
             // 後に調べる枝が葉の鍵を足しても、全ての枝が閉じた後に最終の鍵の表で
             // 組み立て直すので、幅や番号の食い違いは起きない。
-            // 葉を足しても線形式の事実が増えていなければ、同じ事実に対する算術を
-            // やり直さない。前回の事実の数と割当をそのまま使う。
+            // 葉を足しても線形式の事実が増えていなければ、同じ事実に対する速い
+            // 経路をやり直さない。前回の事実の数をそのまま使う。
             let linear_count = branch.linear_fact_count();
+            // 前提に `dataEq` がある照会だけ、消去と整数の判断を `dataEq` の葉の
+            // 後に試す。合同閉包で導いた欄の等号を算術に渡すためで、葉を足す前に
+            // 消去を繰り返さない。`dataEq` の無い照会は従来どおり全ての算術を
+            // 先に試し、契機の収集は算術の後にだけ行う。
+            let deferred = query_has_data_eq;
             if arithmetic_at != Some(linear_count) {
                 last_facts = linear_facts(branch, arena, meter)?;
                 let next_fact =
                     u32::try_from(branch.fact_len()).map_err(|_| ProofStop::Malformed)?;
-                // 算術の段が整数の割当を返したら、葉を足せなかったときに候補にする。
-                last_model =
-                    match close_branch(keys.table(), &last_facts, next_fact, tree, meter, measures)
+                if deferred {
+                    // 途中では区間と差分の速い経路だけを試す。速い経路で閉じなかった
+                    // 事実は写しに残し、同じ事実の枝では速い経路を省く。
+                    let width = keys.table().len();
+                    // 小さい事実集合では照合と保存の方が速い経路より高くつくため、
+                    // 写しは事実の多い枝でのみ使う。
+                    let use_cheap_cache = last_facts.len() >= 16;
+                    if !use_cheap_cache
+                        || !cheap_cache_contains(&cheap_cache, keys.table(), &last_facts, meter)?
                     {
-                        ArithOutcome::Closed(index) => {
+                        if let Some(index) = close_branch_fast(
+                            keys.table(),
+                            &last_facts,
+                            next_fact,
+                            tree,
+                            meter,
+                            measures,
+                        )? {
                             closed = Some(index);
                             continue;
                         }
-                        ArithOutcome::Stopped(stop) => return Err(stop),
-                        ArithOutcome::Model(values) => values,
-                    };
+                        if use_cheap_cache {
+                            cheap_cache_store(
+                                &mut cheap_cache,
+                                width,
+                                keys.table(),
+                                &last_facts,
+                                meter,
+                            )?;
+                        }
+                    }
+                } else {
+                    match run_full_arith(
+                        &keys,
+                        &last_facts,
+                        next_fact,
+                        tree,
+                        meter,
+                        measures,
+                        &mut arith_cache,
+                    )? {
+                        FullArith::Closed(index) => {
+                            closed = Some(index);
+                            continue;
+                        }
+                        FullArith::Model(values) => last_model = Some(values),
+                    }
+                    full_arith_at = Some(linear_count);
+                }
                 arithmetic_at = Some(linear_count);
             }
-            // 登録済みの補題の葉を一つ足す。足せなければ開いた枝として止める。
-            match apply_leaf(branch, arena, &mut keys, &pending, meter)? {
-                Some(leaf) => {
-                    measures.generated_constraints =
-                        measures.generated_constraints.saturating_add(1);
-                    pending.push(Wrapper::Builtin(Box::new(leaf)));
+            if deferred {
+                // 合同閉包の段: 契機を一度集め、`dataEq` の族の葉をまとめて足す。
+                // 足した葉の結論は待ちへ積まれ、通常の遷移で事実になる。新しい
+                // `dataEq` の事実で類が併合されれば、次の葉の段で閉包を作り直す。
+                let triggers = collect_leaf_triggers(branch, arena, &keys, &pending, meter)?;
+                let mut applied_any = false;
+                for trigger in &triggers {
+                    // まとめて足すのは鎖・欄の合同と構成値の射影だけにする。反射・
+                    // 閉じた場合の葉は、算術で閉じないときに一つずつ足す
+                    // （下の残りの契機の段）。欄の合同の結論が算術の事実になるため、
+                    // 合同の段の後に算術を一度試せば閉じる形が多い。
+                    if !matches!(
+                        trigger,
+                        atoms::Trigger::DataEqChain { .. }
+                            | atoms::Trigger::DataEqFieldCongr { .. }
+                            | atoms::Trigger::DataEqConstructed { .. }
+                    ) {
+                        continue;
+                    }
+                    if let Some(leaf) = apply_leaf_trigger(
+                        branch,
+                        arena,
+                        &mut keys,
+                        &pending,
+                        meter,
+                        &pending_index,
+                        trigger,
+                    )? {
+                        measures.generated_constraints =
+                            measures.generated_constraints.saturating_add(1);
+                        pending_hashes.push(Some((
+                            atoms::lemma_tag(&leaf.lemma),
+                            pred_hash(&leaf.predicate, PHASE, meter)?,
+                        )));
+                        pending.push(Wrapper::Builtin(Box::new(leaf)));
+                        meter.work(PHASE, Operation::Node)?;
+                        if let Some(Some(entry)) = pending_hashes.last().copied() {
+                            pending_index.insert(entry);
+                        }
+                        applied_any = true;
+                    }
+                }
+                if applied_any {
                     continue;
                 }
-                None => {
-                    // 枝の全ての鍵に値があるときだけ、鍵の項と値の組の候補を作る。
-                    // 値の無い鍵は 0 で埋めず、空の候補と理由を返す。
-                    let candidate = candidate_from_model(
-                        keys.table(),
+                if full_arith_at != Some(linear_count) {
+                    let next_fact =
+                        u32::try_from(branch.fact_len()).map_err(|_| ProofStop::Malformed)?;
+                    match run_full_arith(
+                        &keys,
                         &last_facts,
-                        &last_model,
-                        UnrealizedReason::UnconstrainedAtom,
+                        next_fact,
+                        tree,
                         meter,
-                    )?;
-                    return Ok(Outcome::Open(match candidate {
-                        Some(candidate) => candidate,
-                        None => open_candidate(),
-                    }));
+                        measures,
+                        &mut arith_cache,
+                    )? {
+                        FullArith::Closed(index) => {
+                            closed = Some(index);
+                            continue;
+                        }
+                        FullArith::Model(values) => last_model = Some(values),
+                    }
+                    full_arith_at = Some(linear_count);
+                }
+                // 残りの契機（測度・反射など）は一つずつ足す。
+                let mut applied_leaf = None;
+                for trigger in &triggers {
+                    if matches!(
+                        trigger,
+                        atoms::Trigger::DataEqChain { .. }
+                            | atoms::Trigger::DataEqFieldCongr { .. }
+                            | atoms::Trigger::DataEqConstructed { .. }
+                    ) {
+                        continue;
+                    }
+                    if let Some(leaf) = apply_leaf_trigger(
+                        branch,
+                        arena,
+                        &mut keys,
+                        &pending,
+                        meter,
+                        &pending_index,
+                        trigger,
+                    )? {
+                        applied_leaf = Some(leaf);
+                        break;
+                    }
+                }
+                if let Some(leaf) = applied_leaf {
+                    measures.generated_constraints =
+                        measures.generated_constraints.saturating_add(1);
+                    if query_has_data_eq {
+                        pending_hashes.push(Some((
+                            atoms::lemma_tag(&leaf.lemma),
+                            pred_hash(&leaf.predicate, PHASE, meter)?,
+                        )));
+                    } else {
+                        pending_hashes.push(None);
+                    }
+                    pending.push(Wrapper::Builtin(Box::new(leaf)));
+                    if query_has_data_eq {
+                        meter.work(PHASE, Operation::Node)?;
+                        if let Some(Some(entry)) = pending_hashes.last().copied() {
+                            pending_index.insert(entry);
+                        }
+                    }
+                    continue;
+                }
+            } else {
+                let triggers = collect_leaf_triggers(branch, arena, &keys, &pending, meter)?;
+                let mut applied_leaf = None;
+                for trigger in &triggers {
+                    if let Some(leaf) = apply_leaf_trigger(
+                        branch,
+                        arena,
+                        &mut keys,
+                        &pending,
+                        meter,
+                        &pending_index,
+                        trigger,
+                    )? {
+                        applied_leaf = Some(leaf);
+                        break;
+                    }
+                }
+                if let Some(leaf) = applied_leaf {
+                    measures.generated_constraints =
+                        measures.generated_constraints.saturating_add(1);
+                    if query_has_data_eq {
+                        pending_hashes.push(Some((
+                            atoms::lemma_tag(&leaf.lemma),
+                            pred_hash(&leaf.predicate, PHASE, meter)?,
+                        )));
+                    } else {
+                        pending_hashes.push(None);
+                    }
+                    pending.push(Wrapper::Builtin(Box::new(leaf)));
+                    if query_has_data_eq {
+                        meter.work(PHASE, Operation::Node)?;
+                        if let Some(Some(entry)) = pending_hashes.last().copied() {
+                            pending_index.insert(entry);
+                        }
+                    }
+                    continue;
                 }
             }
+            // 枝の全ての鍵に値があるときだけ、鍵の項と値の組の候補を作る。
+            // 値の無い鍵は 0 で埋めず、空の候補と理由を返す。
+            let candidate = candidate_from_model(
+                keys.table(),
+                &last_facts,
+                last_model.as_deref().unwrap_or(&[]),
+                UnrealizedReason::UnconstrainedAtom,
+                meter,
+            )?;
+            return Ok(Outcome::Open(match candidate {
+                Some(candidate) => candidate,
+                None => open_candidate(),
+            }));
         }
 
         let Some(head) = branch.todo_head() else {
@@ -990,12 +1502,14 @@ fn run<'id, S: ActionSink>(
             NnfNode::Truth => {
                 branch.pop_todo(meter)?;
                 pending.push(Wrapper::Consume);
+                pending_hashes.push(None);
             }
             // 偽を読むと枝はその場で閉じる（Lean の `.falsity :: _ => true`）。
             // 証明書の `consume` の子は読まれないので、木の規則を満たす節を置く。
             NnfNode::Falsity => {
                 let placeholder = push_refutation(tree, RefutationNode::CloseLinear(0), meter)?;
                 pending.push(Wrapper::Consume);
+                pending_hashes.push(None);
                 closed = Some(placeholder);
             }
             // 線形は事実の末尾へ移す。
@@ -1005,6 +1519,7 @@ fn run<'id, S: ActionSink>(
                 measures.appended_facts = measures.appended_facts.saturating_add(1);
                 measures.generated_constraints = measures.generated_constraints.saturating_add(1);
                 pending.push(Wrapper::Consume);
+                pending_hashes.push(None);
             }
             // 原子は事実の末尾へ移し、その時点で既にある反対の符号の原子と対に
             // なるかを調べる。`closeAtom` は待ちを読まないので、選言を展開する前に
@@ -1015,12 +1530,21 @@ fn run<'id, S: ActionSink>(
                 measures.appended_facts = measures.appended_facts.saturating_add(1);
                 measures.generated_constraints = measures.generated_constraints.saturating_add(1);
                 pending.push(Wrapper::Consume);
+                pending_hashes.push(None);
                 let last = branch
                     .fact_len()
                     .checked_sub(1)
                     .ok_or(ProofStop::Malformed)?;
                 let position = u32::try_from(last).map_err(|_| ProofStop::Malformed)?;
-                if let Some(index) = close_atom_at(branch, arena, position, tree, meter)? {
+                if let Some(index) = close_atom_at(
+                    branch,
+                    arena,
+                    position,
+                    tree,
+                    meter,
+                    &mut literal_hashes,
+                    query_has_data_eq,
+                )? {
                     closed = Some(index);
                 }
             }
@@ -1030,6 +1554,7 @@ fn run<'id, S: ActionSink>(
                 branch.push_todo(*right, meter)?;
                 branch.push_todo(*left, meter)?;
                 pending.push(Wrapper::Consume);
+                pending_hashes.push(None);
             }
             // 選言は二つの試行の後、どちらも閉じないときだけ `cases` で左右の枝に
             // 分ける。
@@ -1038,49 +1563,68 @@ fn run<'id, S: ActionSink>(
                 // 読まないので、選言を展開せずに枝を閉じられる（設計書 01-12
                 // 「Core calculus formalization with refinements」）。原子の矛盾は、原子を事実へ移した
                 // ときに調べてあるので、ここでは定数の矛盾だけを読む。
-                if let Some(index) = close_constant_fact(branch, arena, tree, meter)? {
+                if !query_has_data_eq {
+                    constant_checked = 0;
+                }
+                if let Some(index) =
+                    close_constant_fact(branch, arena, tree, meter, &mut constant_checked)?
+                {
                     closed = Some(index);
                     continue;
                 }
 
                 // 第二の試行: 選言を捨て、残りの待ちで閉じられるか。閉じない
                 // ときは試行の変更を印へ戻してから `cases` で展開する。
+                // `dataEq` のある照会ではこの試行を省く。残りの待ちの走査が
+                // 選言の数に対して二乗に増え、束縛の関係の選言では閉じないためである。
                 let mark = branch.enter();
                 let arena_mark = arena.len();
-                let trial_root = match discard_trial(branch, arena, tree, meter, measures)? {
-                    TrialResult::Closed(root) => Some(root),
-                    TrialResult::TryArithmetic { steps, next_fact } => {
-                        let mut linear_disjunction = head <= premise_root;
-                        for child in [left_todo, right_todo] {
-                            if !linear_disjunction {
-                                break;
-                            }
-                            meter.work(PHASE, Operation::Node)?;
-                            linear_disjunction =
-                                matches!(arena.get(*child), Some(NnfNode::Linear(_)));
-                        }
-                        if linear_disjunction {
-                            // 場合分けが必要かもしれないので、差分・消去・割当の探索は
-                            // 後回しにし、上下端の矛盾だけを先に調べる。
-                            let facts = linear_facts(branch, arena, meter)?;
-                            match close_interval(
-                                keys.table(),
-                                &facts,
-                                next_fact,
-                                tree,
-                                meter,
-                                measures,
-                            ) {
-                                Ok(Some(root)) => {
-                                    Some(wrap_trial_steps(tree, &steps, root, meter)?)
+                let trial_root = if query_has_data_eq {
+                    None
+                } else {
+                    match discard_trial(
+                        branch,
+                        arena,
+                        tree,
+                        meter,
+                        measures,
+                        &mut literal_hashes,
+                        query_has_data_eq,
+                    )? {
+                        TrialResult::Closed(root) => Some(root),
+                        TrialResult::TryArithmetic { steps, next_fact } => {
+                            let mut linear_disjunction = head <= premise_root;
+                            for child in [left_todo, right_todo] {
+                                if !linear_disjunction {
+                                    break;
                                 }
-                                // 矛盾が見つからないか、端の演算を表現できない場合は
-                                // 試行を採らず、元の枝に戻って場合分けする。
-                                Ok(None) | Err(ProofStop::CoefficientRepresentation) => None,
-                                Err(stop) => return Err(stop),
+                                meter.work(PHASE, Operation::Node)?;
+                                linear_disjunction =
+                                    matches!(arena.get(*child), Some(NnfNode::Linear(_)));
                             }
-                        } else {
-                            None
+                            if linear_disjunction {
+                                // 場合分けが必要かもしれないので、差分・消去・割当の探索は
+                                // 後回しにし、上下端の矛盾だけを先に調べる。
+                                let facts = linear_facts(branch, arena, meter)?;
+                                match close_interval(
+                                    keys.table(),
+                                    &facts,
+                                    next_fact,
+                                    tree,
+                                    meter,
+                                    measures,
+                                ) {
+                                    Ok(Some(root)) => {
+                                        Some(wrap_trial_steps(tree, &steps, root, meter)?)
+                                    }
+                                    // 矛盾が見つからないか、端の演算を表現できない場合は
+                                    // 試行を採らず、元の枝に戻って場合分けする。
+                                    Ok(None) | Err(ProofStop::CoefficientRepresentation) => None,
+                                    Err(stop) => return Err(stop),
+                                }
+                            } else {
+                                None
+                            }
                         }
                     }
                 };
@@ -1090,6 +1634,9 @@ fn run<'id, S: ActionSink>(
                 }
                 branch.leave(mark, meter)?;
                 arithmetic_at = None;
+                full_arith_at = None;
+                constant_checked = 0;
+                literal_hashes.truncate(branch.fact_len());
 
                 // 第三: どちらも閉じないので、検査器と同じ `cases` で両枝へ分ける。
                 let outer = pending.len();
@@ -3100,6 +3647,164 @@ mod tests {
     /// 値が決まった literal を他の補題の契機にしない。
     ///
     /// 一行目は種 2226 の形（`¬(x ≤char x)` と閉じて真の `'c' != 'd'`）、二行目は
+    /// `dataEq c b` と `n = Field r c` から欄の合同の葉で `n = Field r b` が閉じる。
+    ///
+    /// Eq の原子は線形制約になるため、欄の項は鍵の表からも集める。閉じた証明書は
+    /// 検査器（`proof::kernel::check_certificate`）で受理されることを確かめる。
+    #[test]
+    fn data_eq_field_congr_closes_alias_obligation() {
+        use crate::base::BindingId;
+        use crate::types::refine::FieldRef;
+        let reference = FieldRef {
+            owner: BindingId(0),
+            constructor: BindingId(1),
+            position: 0,
+            result: Sort::Integer,
+        };
+        let c = var(0);
+        let b = var(1);
+        let n = var(2);
+        let field_c = Term::Field(reference.clone(), Box::new(c.clone()));
+        let field_b = Term::Field(reference.clone(), Box::new(b.clone()));
+        let premises = vec![Pred::Eq(n.clone(), field_c), Pred::DataEq(c, b)];
+        let goal = Pred::Eq(n, field_b);
+        let (result, usage, _) = run_search(&premises, &goal);
+        let tree = closed_tree(result);
+        assert_checked(&premises, &goal, &tree);
+        assert_eq!(usage.reserved, 0);
+        assert!(
+            usage.used < DEFAULT_PROOF_STEPS,
+            "steps {} over default {}",
+            usage.used,
+            DEFAULT_PROOF_STEPS
+        );
+
+        // 構成値を直接返す形: 前提なしで射影の葉だけで閉じる。
+        let seed = var(0);
+        let dv = Term::DataValue {
+            constructor: crate::types::refine::ConName::declared(BindingId(1)),
+            fields: vec![Some(seed.clone())],
+        };
+        let goal2 = Pred::Eq(Term::Field(reference.clone(), Box::new(dv)), seed.clone());
+        let (result2, usage2, _) = run_search(&[], &goal2);
+        let tree2 = closed_tree(result2);
+        assert_checked(&[], &goal2, &tree2);
+        assert_eq!(usage2.reserved, 0);
+        assert!(
+            usage2.used < DEFAULT_PROOF_STEPS,
+            "steps2 {} over default {}",
+            usage2.used,
+            DEFAULT_PROOF_STEPS
+        );
+    }
+
+    /// 別名の連鎖の `dataEq` の事実から、欄の合同で閉じる（合同閉包の形）。
+    ///
+    /// `n = Field r v0` と `dataEq v0 v1 ∧ … ∧ dataEq v4 v5` から
+    /// `n = Field r v5` を導く。前提の向きが逆の行も、対称の葉を経て閉じる。
+    /// どちらも既定の上限の内で閉じ、閉じた証明書は検査器で受理される。
+    #[test]
+    fn data_eq_alias_chain_closes_with_field_congr() {
+        use crate::base::BindingId;
+        use crate::types::refine::FieldRef;
+        let reference = FieldRef {
+            owner: BindingId(0),
+            constructor: BindingId(1),
+            position: 0,
+            result: Sort::Integer,
+        };
+        let field = |index: u32| Term::Field(reference.clone(), Box::new(var(index)));
+        let rows: [Vec<Pred>; 2] = [
+            (0..5)
+                .map(|index| Pred::DataEq(var(index), var(index + 1)))
+                .collect(),
+            (0..5)
+                .map(|index| Pred::DataEq(var(index + 1), var(index)))
+                .collect(),
+        ];
+        for (row, chain) in rows.into_iter().enumerate() {
+            let name = ["順向き", "逆向き"][row];
+            let mut premises = vec![Pred::Eq(var(9), field(0))];
+            premises.extend(chain);
+            let goal = Pred::Eq(var(9), field(5));
+            let (result, usage, _) = run_search(&premises, &goal);
+            let tree = closed_tree(result);
+            assert_checked(&premises, &goal, &tree);
+            assert_eq!(usage.reserved, 0, "{name}: 終わりの予約数");
+            assert!(
+                usage.used < DEFAULT_PROOF_STEPS,
+                "{name}: steps {} over default {}",
+                usage.used,
+                DEFAULT_PROOF_STEPS
+            );
+        }
+    }
+
+    /// 正の事実が無くても、同じ項どうしの `dataEq` と閉じた等号は示せる。
+    ///
+    /// ゴール `dataEq x x` は反射の葉で、閉じた二つの構成値の等号は
+    /// `dataEqClosed` の葉で示す。欄の整数が `i128` を超える（`2^127`）異なる
+    /// 二つの構成値の等号は示せない（大きな整数を既定値に潰さない）。
+    #[test]
+    fn data_eq_refl_and_closed_close_without_positive_facts() {
+        let x = var(0);
+        let goal = Pred::DataEq(x.clone(), x);
+        let (result, usage, _) = run_search(&[], &goal);
+        let tree = closed_tree(result);
+        assert_checked(&[], &goal, &tree);
+        assert_eq!(usage.reserved, 0);
+        assert!(
+            usage.used < DEFAULT_PROOF_STEPS,
+            "steps {} over default {}",
+            usage.used,
+            DEFAULT_PROOF_STEPS
+        );
+
+        let half: i128 = 85_070_591_730_234_615_865_843_651_857_942_052_864;
+        let boxed = |slot: Term| Term::DataValue {
+            constructor: crate::types::refine::ConName::from_text("Box"),
+            fields: vec![Some(slot)],
+        };
+        let equal = boxed(Term::Add(
+            Box::new(Term::Integer(half)),
+            Box::new(Term::Integer(half)),
+        ));
+        let bigger = boxed(Term::Add(
+            Box::new(Term::Add(
+                Box::new(Term::Integer(half)),
+                Box::new(Term::Integer(half)),
+            )),
+            Box::new(Term::Integer(1)),
+        ));
+        let rows: [(Pred, bool); 3] = [
+            (Pred::DataEq(equal.clone(), equal.clone()), true),
+            (
+                Pred::DataEq(boxed(Term::Integer(1)), boxed(Term::Integer(1))),
+                true,
+            ),
+            (Pred::DataEq(equal, bigger), false),
+        ];
+        for (goal, proved) in rows {
+            let (result, usage, _) = run_search(&[], &goal);
+            if proved {
+                let tree = closed_tree(result);
+                assert_checked(&[], &goal, &tree);
+            } else {
+                assert!(
+                    matches!(result, SearchResult::Open(_)),
+                    "異なる大きな整数の等号が証明されてしまう: {goal:?}"
+                );
+            }
+            assert_eq!(usage.reserved, 0);
+            assert!(
+                usage.used < DEFAULT_PROOF_STEPS,
+                "steps {} over default {}",
+                usage.used,
+                DEFAULT_PROOF_STEPS
+            );
+        }
+    }
+
     /// 種 11966 の形（`¬(x ≤char x)` と閉じて真の `'a' ≤char 'b'`）である。閉じて
     /// 真の正の literal を `Closed` 以外の契機に使うと、閉じるのに要る反射的な比較の
     /// 葉が後回しになり、既定の上限を超える。どちらも既定の上限の内で閉じる（Lean の

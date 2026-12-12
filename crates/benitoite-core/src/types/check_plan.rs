@@ -787,6 +787,7 @@ fn predicate_terms(pred: &Pred) -> Vec<&Term> {
     while let Some(pred) = pending.pop() {
         match pred {
             Pred::Eq(a, b)
+            | Pred::DataEq(a, b)
             | Pred::Le(a, b)
             | Pred::Lt(a, b)
             | Pred::Compare {

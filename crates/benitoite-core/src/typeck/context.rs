@@ -86,6 +86,10 @@ pub(super) struct SlotValue {
     pub candidate: super::refine_value::ValueCandidate,
     /// そのスロットの値の義務の `refine_obligations` の番号（流れが義務を作らなければ None）。
     pub obligation: Option<usize>,
+    /// 直接の頭の呼び出しで、値でない構成子の呼出し・record の構成を束縛した関係か。
+    /// 真のときだけ、照会がそのスロットを読まなくても関係の節を判定の前提に残す
+    /// （Lean の related の候補は束縛した全引数の関係を前提に入れる）。
+    pub bound: bool,
 }
 
 /// 注釈の無い通常名の束縛。`finish_refine_obligations` で確定した右辺の型 `a` と
@@ -242,6 +246,26 @@ pub(super) struct Body<'a, 'd> {
     pub pending_arm_facts: Vec<super::refine_ctx::PendingArmFact>,
     /// 値の式の引数・リストの要素・record の欄のスロット（設計書 02-05「Value terms and binding relations」）。
     pub slot_values: Vec<SlotValue>,
+    /// 束縛した呼び出しの引数の関係を実際に作ったスロット。照会が読まないときも
+    /// 前提に残す対象を、直接の値の関係と区別するための印。
+    pub bound_slot_relations: HashSet<(NodeId, u32)>,
+    /// 直接の頭の呼び出しの評価する引数（Lean の `argPlan` の evaluate）と、
+    /// その引数の義務の番号。束縛の関係を作れた呼び出しでは、読まなくても
+    /// 前提へ残す集合（`kept_call_slots`）と、義務の主語の表を作る材料にする。
+    pub evaluated_slots: Vec<(NodeId, u32, Option<usize>)>,
+    /// 束縛の関係を作れた呼び出しについて、照会が読まなくても残すスロット。
+    /// 束縛した引数（`bound_slot_relations`）と、その呼び出しの評価する
+    /// 引数を含む（Lean の related の候補は評価する全引数を束縛する）。
+    pub kept_call_slots: HashSet<(NodeId, u32)>,
+    /// 義務の番号から、その義務の主語であるスロット。主語のスロット自身の
+    /// `Arg` の節は、その照会へ残さない（関係が二度入るのを防ぐ）。
+    pub own_slot_obligations: HashMap<usize, (NodeId, u32)>,
+    /// 期待型の下の枝の義務の位置から、枝の末尾の呼び出し。
+    /// `mark_expected_call`・`mark_expected_if` が記録する。
+    pub branch_tail_calls: HashMap<Span, NodeId>,
+    /// 照合する値のスロット（`Arg` の節の `call`）を持つ match の式。
+    /// 開発用の試行の記録で、そのスロットを持つ照会を区別するために使う。
+    pub match_slot_calls: HashSet<NodeId>,
     /// 展開 `..e` を含むリストの式。要素型を行き先の要素型へ置き換えると、展開の
     /// 側の要素を検査せずにリスト全体を受理してしまうので、要素型を変えない。
     pub spread_lists: HashSet<NodeId>,
@@ -448,6 +472,12 @@ impl<'a, 'd> Body<'a, 'd> {
             pending_facts: vec![],
             pending_arm_facts: Vec::new(),
             slot_values: vec![],
+            bound_slot_relations: HashSet::new(),
+            evaluated_slots: Vec::new(),
+            kept_call_slots: HashSet::new(),
+            own_slot_obligations: HashMap::new(),
+            branch_tail_calls: HashMap::new(),
+            match_slot_calls: HashSet::new(),
             spread_lists: HashSet::new(),
             list_elements: BTreeMap::new(),
             slot_bases: HashMap::new(),
@@ -869,6 +899,7 @@ impl<'a, 'd> Body<'a, 'd> {
         index: u32,
         candidate: super::refine_value::ValueCandidate,
         obligation: Option<usize>,
+        bound: bool,
     ) {
         if let Some(obligation) = obligation
             && let super::refine_value::ValueCandidate::Term(Term::Var(TermVar::Local(binding))) =
@@ -883,6 +914,7 @@ impl<'a, 'd> Body<'a, 'd> {
             index,
             candidate,
             obligation,
+            bound,
         });
     }
 
@@ -1433,11 +1465,12 @@ impl<'a, 'd> Body<'a, 'd> {
             let Some(slot) = self.slot_values.get(slot_index) else {
                 continue;
             };
-            let (call, index, candidate, obligation_index) = (
+            let (call, index, candidate, obligation_index, bound) = (
                 slot.call,
                 slot.index,
                 slot.candidate.clone(),
                 slot.obligation,
+                slot.bound,
             );
             let Some(obligation_index) = obligation_index else {
                 continue;
@@ -1507,6 +1540,32 @@ impl<'a, 'd> Body<'a, 'd> {
             }
             if let Some(obligation) = self.refine_obligations.get_mut(obligation_index) {
                 obligation.from = related;
+            }
+            // 関係を実際に作った束縛の引数だけを印す。作れなかったスロットは
+            // `Arg` の型が元のままなので、読まない照会へ残さない。
+            if bound {
+                self.bound_slot_relations.insert((call, index));
+            }
+        }
+        // 束縛の関係を作れた呼び出しの評価する引数は、照会が読まなくても
+        // 前提へ残す。関係を作れなかった束縛の引数も評価する引数なので
+        // 同じ呼び出しでは残す（Lean も評価する全てを束縛する）。あわせて、
+        // 評価する引数自身の義務は主語のスロットとして記録し、その照会では
+        // 自身の `Arg` の節を残さない（関係が主語とスロットに二度入らない）。
+        let bound_calls: HashSet<NodeId> = self
+            .bound_slot_relations
+            .iter()
+            .map(|(call, _)| *call)
+            .collect();
+        self.kept_call_slots = self.bound_slot_relations.clone();
+        for (call, index, obligation) in &self.evaluated_slots {
+            if !bound_calls.contains(call) {
+                continue;
+            }
+            self.kept_call_slots.insert((*call, *index));
+            if let Some(obligation) = obligation {
+                self.own_slot_obligations
+                    .insert(*obligation, (*call, *index));
             }
         }
     }
@@ -1707,7 +1766,7 @@ impl<'a, 'd> Body<'a, 'd> {
                         crate::resolve::LocalKind::BindVar
                     ))
                 ),
-                ValueCtxEntry::Arg { .. } | ValueCtxEntry::Fact(_) => true,
+                ValueCtxEntry::Arg { .. } | ValueCtxEntry::Fact { .. } => true,
             };
             let link = if kept {
                 u32::try_from(index).unwrap_or(NO_CONTEXT_LINK)
@@ -1751,7 +1810,18 @@ impl<'a, 'd> Body<'a, 'd> {
         {
             return entries;
         }
-        self.obligation_context(context, from, to, value, false)
+        self.obligation_context(
+            context,
+            from,
+            to,
+            value,
+            false,
+            SlotKeep {
+                slots: &self.kept_call_slots,
+                own: None,
+                owner: None,
+            },
+        )
     }
 
     /// 外の `None` は速い経路を使えないこと（局所を参照する節がある、表が使えない）、
@@ -1784,7 +1854,7 @@ impl<'a, 'd> Body<'a, 'd> {
                     let resolved = lift(&self.solver.finalize(ty, self.decls.resolved));
                     collect_ty_locals(&resolved, &mut locals);
                 }
-                ValueCtxEntry::Fact(pred) => {
+                ValueCtxEntry::Fact { pred, .. } => {
                     if pred_mentions_local(pred) {
                         let mut terms = Vec::new();
                         collect_pred_terms(pred, &mut terms);
@@ -1875,7 +1945,7 @@ impl<'a, 'd> Body<'a, 'd> {
                     &mut locals,
                 );
             }
-            ValueCtxEntry::Fact(pred) => {
+            ValueCtxEntry::Fact { pred, .. } => {
                 if pred_mentions_local(pred) {
                     return KeptEntryState::Local;
                 }
@@ -2022,7 +2092,7 @@ impl<'a, 'd> Body<'a, 'd> {
             ValueCtxEntry::Binding { ty, .. } | ValueCtxEntry::Arg { ty, .. } => {
                 collect_ty_locals(&lift(&self.solver.finalize(ty, self.decls.resolved)), out);
             }
-            ValueCtxEntry::Fact(pred) => {
+            ValueCtxEntry::Fact { pred, .. } => {
                 if pred_mentions_local(pred) {
                     let mut terms = Vec::new();
                     collect_pred_terms(pred, &mut terms);
@@ -2064,6 +2134,7 @@ impl<'a, 'd> Body<'a, 'd> {
         to: &Ty,
         value: Option<&Term>,
         narrow: bool,
+        keep: SlotKeep<'_>,
     ) -> Result<Vec<ValueCtxEntry>, UnresolvedContextType> {
         // 文脈の鎖を節の写しの列にせず、節への参照の列として辿る。鎖の全体を
         // 写すと、本体の長さと義務の数の積になり、長い本体で義務が多いと
@@ -2087,7 +2158,10 @@ impl<'a, 'd> Body<'a, 'd> {
             from,
             to,
             value,
-            narrow,
+            ObligationContextKeep {
+                narrow,
+                bound_slots: keep,
+            },
         )
     }
 
@@ -2099,15 +2173,26 @@ impl<'a, 'd> Body<'a, 'd> {
     /// スロットの事実だけを足すので、落としても証明に要る事実は失わない。
     /// 前提を減らすことは受理を狭める側にだけ働く。
     ///
+    /// ただし、直接の頭の呼び出しで束縛した引数の関係（構成子の呼出し・record の
+    /// 構成の、`dataEq` を含む関係）は、照会がそのスロットを読まなくても残す。
+    /// Lean の related の候補は束縛した全引数の関係を前提に入れるため、落とすと
+    /// 処理系の照会が Lean の照会の部分集合になり、一対一に対応しない。束縛でない
+    /// 引数の節の絞り込みは従来どおりである。束縛の関係を作れた呼び出しでは、
+    /// その評価する引数も同じく残す（Lean は評価する全引数を束縛する）。
+    /// ただし、義務の主語であるスロット自身の節は残さず（関係が二度入らない）、
+    /// 義務の文脈がその呼び出しの全引数の文脈であるときだけ残す（持ち主の条件。
+    /// ラムダの本体のような外側の呼び出しの文脈でない義務へは残さない）。
+    ///
     /// 残す `Binding` の型と `Fact` の述語が引数のスロットを読むなら、その
     /// `Arg` の節も残す。残さないと、文脈の型の sort を引けずに問い合わせが
     /// 内部の不具合（`IllSorted`・`OpenContext`）で失敗する（設計書 02-05「Connecting refinement obligations to decision」）。
     /// 依存の閉包を求めるだけで、新しく前提にする節は無い。
-    fn relevant_out_context(
+    pub(super) fn relevant_out_context(
         ctx: &[OutCtxEntry],
         from: &Ty,
         to: &Ty,
         value: Option<&Term>,
+        bound_slots: SlotKeep<'_>,
     ) -> Vec<OutCtxEntry> {
         // Binding と Fact は必ず残す。引数の節が無ければ、スロットの閉包を
         // 作っても同じ列なので、型と述語を写して走査しない（設計書 02-05「Value terms and binding relations」）。
@@ -2133,8 +2218,10 @@ impl<'a, 'd> Body<'a, 'd> {
                     continue;
                 }
                 let needed = match entry {
-                    OutCtxEntry::Arg { call, index, .. } => slots.contains(&(*call, *index)),
-                    OutCtxEntry::Binding { .. } | OutCtxEntry::Fact(_) => true,
+                    OutCtxEntry::Arg { call, index, .. } => {
+                        slots.contains(&(*call, *index)) || bound_slots.keeps((*call, *index))
+                    }
+                    OutCtxEntry::Binding { .. } | OutCtxEntry::Fact { .. } => true,
                 };
                 if !needed {
                     continue;
@@ -2152,7 +2239,7 @@ impl<'a, 'd> Body<'a, 'd> {
                         collect_ty_slots(&ty, &mut slots);
                     }
                     // 分岐の事実と判定の関数の事実も引数のスロットを読む。
-                    OutCtxEntry::Fact(pred) => collect_pred_slots(pred, &mut slots),
+                    OutCtxEntry::Fact { pred, .. } => collect_pred_slots(pred, &mut slots),
                 }
                 if let Some(slot) = kept.get_mut(index) {
                     *slot = true;
@@ -2206,7 +2293,7 @@ impl<'a, 'd> Body<'a, 'd> {
                         break false;
                     }
                 }
-                ValueCtxEntry::Fact(_) => {}
+                ValueCtxEntry::Fact { .. } => {}
             }
             current = entry.parent;
         };
@@ -3091,6 +3178,23 @@ impl<'a, 'd> Body<'a, 'd> {
     /// ほかの位置の義務と、値の文脈・注釈の無い束縛の seed の型は閉じた型にする。
     /// 型検査の外へ出す `expr_types` は閉じる前の型のままにし、交換の書き出しへ
     /// 閉じた型を出さない（設計書 02-05「Determining refinement layers」）。
+    /// 呼び出しの文脈から、その呼び出しの `Arg` の節を除いた親の文脈。
+    /// 付け替えで前提に加わるのがその呼び出しの `Arg` の節だけであることの
+    /// 確かめに使う（親の条件。枝の外や引数の中の事実を持ち込まない）。
+    fn call_context_parent(&self, mut id: ValueCtxId, call: NodeId) -> Option<ValueCtxId> {
+        loop {
+            let entry = self.value_contexts.get(usize::try_from(id.0).ok()?)?;
+            match &entry.entry {
+                ValueCtxEntry::Arg { call: owner, .. } if *owner == call => id = entry.parent?,
+                ValueCtxEntry::Arg { .. }
+                | ValueCtxEntry::Binding { .. }
+                | ValueCtxEntry::Fact { .. } => {
+                    return Some(id);
+                }
+            }
+        }
+    }
+
     fn close_call_results(&mut self) -> Vec<Closing> {
         let mut records = Vec::new();
         for (node, record) in self.call_results.iter() {
@@ -3143,7 +3247,33 @@ impl<'a, 'd> Body<'a, 'd> {
                 part: false,
             });
         }
-        if closings.is_empty() {
+        // 直接の頭の呼び出しで束縛した引数の関係を持つ呼び出しは、結果型が
+        // スロットを読まなくても、期待型の位置の義務の文脈をその呼び出しの
+        // 文脈へ付ける。結果型の生成が直接の値へ置き換えた形では、閉じる対象の
+        // スロットが結果型に残らず、上の閉じた型の列に入らない。Lean の
+        // `exprAs` の照会は束縛した全引数の関係を前提に入れるため、文脈を
+        // 付け替えなければ関係が前提に届かない。束縛でない引数の `Arg` の節は、
+        // 従来どおり判定の閉包で読むときだけ残る（`relevant_out_context` の
+        // 束縛の印は、関係を実際に作れたスロットに限る）。
+        // 位置から束縛した呼び出しの文脈を引く表。同じ位置に複数の対応が
+        // 並ぶときは、先に積んだものを使う（閉じた型の表と同じ）。
+        let mut bound_at: HashMap<Span, (NodeId, ValueCtxId)> = HashMap::new();
+        let mut bound_calls: std::collections::HashSet<NodeId> = Default::default();
+        {
+            for slot in &self.slot_values {
+                if slot.bound {
+                    bound_calls.insert(slot.call);
+                }
+            }
+            for (node, context) in self.call_contexts.iter() {
+                if bound_calls.contains(&node)
+                    && let Some(span) = self.expr_spans.get(&node).copied()
+                {
+                    bound_at.entry(span).or_insert((node, *context));
+                }
+            }
+        }
+        if closings.is_empty() && bound_at.is_empty() {
             return closings;
         }
         // 直接の流れは、型の一致ではなく出どころの式のノード（その呼び出し自身）で
@@ -3158,15 +3288,59 @@ impl<'a, 'd> Body<'a, 'd> {
                 closing_at.entry(span).or_insert(index);
             }
         }
-        let mut directs: Vec<Option<(ValueCtxId, Ty)>> = vec![None; self.refine_obligations.len()];
+        // 診断の芯を持つ直接の付け替え（閉じた型のある呼び出し）と、芯を持たない
+        // 付け替え（束縛の関係だけを届ける呼び出し）を区別する。後者では型の
+        // 閉じ方は従来のままにし、文脈だけを付け替える。
+        let mut directs: Vec<Option<(ValueCtxId, Option<Ty>)>> =
+            vec![None; self.refine_obligations.len()];
         for (index, obligation) in self.refine_obligations.iter().enumerate() {
-            if !direct_refinement_position(&obligation.reason.kind) {
+            // 期待型の下の if・match の枝の義務は、枝の末尾の呼び出しの
+            // 文脈へ付け替える（設計書 02-05「Closing call result types」）。
+            // Lean の `exprAs` は枝の中でも呼び出しの全引数を束縛した `env` の
+            // 下で比べる。付け替えは、親の条件（呼び出しの文脈からその
+            // 呼び出しの `Arg` の節を除くと元の枝の文脈になる）で限るため、
+            // 前提に加わるのはその呼び出しの `Arg` の節だけである。
+            let branch = matches!(
+                obligation.reason.kind,
+                ReasonKind::IfBranches | ReasonKind::MatchArms
+            );
+            if !direct_refinement_position(&obligation.reason.kind) && !branch {
                 continue;
             }
-            let Some(closing) = closing_at
+            if branch {
+                let Some(call) = self.branch_tail_calls.get(&obligation.reason.span).copied()
+                else {
+                    continue;
+                };
+                if !bound_calls.contains(&call) {
+                    continue;
+                }
+                let Some(context) = self.call_contexts.get(call).copied() else {
+                    continue;
+                };
+                if self.call_context_parent(context, call) != Some(obligation.ctx) {
+                    continue;
+                }
+                if let Some(slot) = directs.get_mut(index) {
+                    *slot = Some((context, None));
+                }
+                continue;
+            }
+            let closing = closing_at
                 .get(&obligation.reason.span)
-                .and_then(|position| closings.get(*position))
-            else {
+                .and_then(|position| closings.get(*position));
+            let (context, base) = if let Some(closing) = closing {
+                let from = self.solver.finalize(&obligation.from, self.decls.resolved);
+                // 診断には閉じる前の型の芯（利用者が読める形）を出す。
+                (closing.context, Some(core_ty(&from).clone()))
+            } else if let Some((call, context)) = bound_at.get(&obligation.reason.span).copied() {
+                // 親の条件に当たらない付け替えはしない（前提に加わるのは
+                // その呼び出しの `Arg` の節だけであることを局所で示す）。
+                if self.call_context_parent(context, call) != Some(obligation.ctx) {
+                    continue;
+                }
+                (context, None)
+            } else {
                 continue;
             };
             // 値の項か流す型が、呼び出しの全引数の文脈に無い局所を読むなら、
@@ -3174,39 +3348,43 @@ impl<'a, 'd> Body<'a, 'd> {
             let value_locals = obligation
                 .value
                 .as_ref()
-                .is_none_or(|value| self.term_locals_present(closing.context, value));
+                .is_none_or(|value| self.term_locals_present(context, value));
             let mut from_locals = Vec::new();
             collect_ty_locals(&obligation.from, &mut from_locals);
-            if value_locals && self.locals_present_in(closing.context, &from_locals) {
-                let from = self.solver.finalize(&obligation.from, self.decls.resolved);
-                // 診断には閉じる前の型の芯（利用者が読める形）を出す。
-                if let Some(slot) = directs.get_mut(index) {
-                    *slot = Some((closing.context, core_ty(&from).clone()));
-                }
+            if value_locals
+                && self.locals_present_in(context, &from_locals)
+                && let Some(slot) = directs.get_mut(index)
+            {
+                *slot = Some((context, base));
             }
         }
         for (index, obligation) in self.refine_obligations.iter_mut().enumerate() {
             let from = self.solver.finalize(&obligation.from, self.decls.resolved);
             let direct = direct_refinement_position(&obligation.reason.kind);
-            if let Some(Some((context, base))) = directs.get(index) {
+            if let Some(Some((context, base))) = directs.get(index).cloned() {
                 // 閉じる前の型を、呼び出しの全引数の文脈の下で検査する。
-                obligation.ctx = *context;
-                let base = base.clone();
-                self.slot_bases.insert(index, base);
-                continue;
+                obligation.ctx = context;
+                if let Some(base) = base {
+                    self.slot_bases.insert(index, base);
+                    continue;
+                }
+                // 束縛の関係だけの付け替えでは、型の閉じ方は従来どおり下で行う。
             }
-            if let Some(closed) = close_type_in(
-                &self.solver,
-                self.decls.resolved,
-                &obligation.from,
-                &closings,
-                true,
-            ) {
+            if !closings.is_empty()
+                && let Some(closed) = close_type_in(
+                    &self.solver,
+                    self.decls.resolved,
+                    &obligation.from,
+                    &closings,
+                    true,
+                )
+            {
                 // 診断には閉じる前の型の芯（利用者が読める形）を出す。
                 self.slot_bases.insert(index, core_ty(&from).clone());
                 obligation.from = closed;
             }
             if !direct
+                && !closings.is_empty()
                 && let Some(closed) = close_type_in(
                     &self.solver,
                     self.decls.resolved,
@@ -3223,9 +3401,12 @@ impl<'a, 'd> Body<'a, 'd> {
             }
         }
         for context in &mut self.value_contexts {
+            if closings.is_empty() {
+                break;
+            }
             let ty = match &mut context.entry {
                 ValueCtxEntry::Binding { ty, .. } | ValueCtxEntry::Arg { ty, .. } => ty,
-                ValueCtxEntry::Fact(_) => continue,
+                ValueCtxEntry::Fact { .. } => continue,
             };
             if let Some(closed) =
                 close_type_in(&self.solver, self.decls.resolved, ty, &closings, true)
@@ -3234,6 +3415,9 @@ impl<'a, 'd> Body<'a, 'd> {
             }
         }
         for record in &mut self.binding_values {
+            if closings.is_empty() {
+                break;
+            }
             if let Some(closed) = close_type_in(
                 &self.solver,
                 self.decls.resolved,
@@ -3452,10 +3636,12 @@ impl<'a, 'd> Body<'a, 'd> {
     /// Lean の `branchProofs` は候補の証明書を検査し、`factsHints` は採用した
     /// 証明書を案内に載せる。独立検査で証明できない事実は受理の根拠にしない。
     /// 処理系は事実の原子を、条件の型の原子と同じ（自己を値に
-    /// 置き換えても変わらない）か、閉じて真の原子だけに限る。否定標準形の選言を
-    /// 割って等式で置き換える証明（`A2L-conditional-limit`）は、処理系の完全な
-    /// 探索では閉じるが Lean の既定の候補生成では閉じないので、ここでは事実に
-    /// 使わない（設計書 01-12「Surface checking and acceptance with refinements」の原則 P1）。
+    /// 置き換えても変わらない）か、閉じて真の原子か、比較の同値の層だけに限る。
+    /// 使えない原子（判定の関数の形など）を含む条件からは事実を作らない。
+    /// その形を事実にすると受理が広がるため、Lean の照会のループでの受理の
+    /// 確かめが済むまでは広げない（設計書 01-12「Surface checking and
+    /// acceptance with refinements」の原則 P1）。比較の同値の層の事実は
+    /// Lean の `branchFacts` と同じ開いた選言で作る（`branch_fact`）。
     fn resolve_pending_facts(&mut self, closings: &[Closing], limit: StepLimit) {
         let facts = std::mem::take(&mut self.pending_facts);
         for fact in facts {
@@ -3507,7 +3693,10 @@ impl<'a, 'd> Body<'a, 'd> {
                 .ok()
                 .and_then(|index| self.value_contexts.get_mut(index))
             {
-                context.entry = ValueCtxEntry::Fact(pred);
+                context.entry = ValueCtxEntry::Fact {
+                    pred,
+                    append: fact.append,
+                };
             }
         }
     }
@@ -3527,7 +3716,7 @@ impl<'a, 'd> Body<'a, 'd> {
                 .and_then(|index| self.value_contexts.get(index))
                 .and_then(|context| match &context.entry {
                     ValueCtxEntry::Arg { ty, .. } => Some(ty.clone()),
-                    ValueCtxEntry::Binding { .. } | ValueCtxEntry::Fact(_) => None,
+                    ValueCtxEntry::Binding { .. } | ValueCtxEntry::Fact { .. } => None,
                 });
             // 全値の呼び出しはスロットを閉じる書き換えを経由しないので、節の型が
             // 解決済みの変数のまま残りうる。腕の事実は展開した型の篩で判定する
@@ -3557,7 +3746,11 @@ impl<'a, 'd> Body<'a, 'd> {
                 .ok()
                 .and_then(|index| self.value_contexts.get_mut(index))
             {
-                context.entry = ValueCtxEntry::Fact(pred);
+                // 腕の事実は前に置く種類のままにする（仮の節で付けた種類）。
+                context.entry = ValueCtxEntry::Fact {
+                    pred,
+                    append: false,
+                };
             }
         }
     }
@@ -3605,14 +3798,14 @@ impl<'a, 'd> Body<'a, 'd> {
                 // 局所を読まない事実（対象のスロットだけを読む腕の除外など）は、
                 // 走査せずに残す。長い match の腕ごとに事実を写すときの確保を
                 // 増やさない（設計書 02-05「Branch and matching facts」）。
-                ValueCtxEntry::Fact(pred) => {
+                ValueCtxEntry::Fact { pred, append } => {
                     if pred_mentions_local(&pred) {
                         self.note_pred_locals_present(context, &pred, present);
                         if pred_has_absent_locals(&pred, present) {
                             continue;
                         }
                     }
-                    out.push(OutCtxEntry::Fact(pred));
+                    out.push(OutCtxEntry::Fact { pred, append });
                 }
             }
         }
@@ -3712,6 +3905,15 @@ impl<'a, 'd> Body<'a, 'd> {
         let mut kept_states = vec![KeptEntryState::Unknown; context_links.len()];
         // 局所ごとの `Binding` の節の位置。局所を読む自明な義務が最初に要るときに作る。
         let mut binding_entries: Option<HashMap<BindingId, Option<usize>>> = None;
+        // 束縛した引数の関係を作ったスロット。判定の閉包で読まないときも残す印として写す。
+        let kept_slots = self.kept_call_slots.clone();
+        let own_slots = self.own_slot_obligations.clone();
+        // 義務の文脈から、その文脈を持つ呼び出しを引く表（持ち主の条件）。
+        // 同じ文脈を持つ呼び出しが複数あるときは、先のものを所有者にする。
+        let mut call_owner: HashMap<ValueCtxId, NodeId> = HashMap::new();
+        for (node, context) in self.call_contexts.iter() {
+            call_owner.entry(*context).or_insert(node);
+        }
         for (obligation_index, obligation) in self.refine_obligations.iter().enumerate() {
             // 閉じた型が、その義務の文脈に無い局所（ブロックの外へ出た局所）を読む
             // ことがある。共変の位置の層は除き（受理を狭める側）、逆変・不変の
@@ -3930,7 +4132,7 @@ impl<'a, 'd> Body<'a, 'd> {
                 let entries_len = entries.len();
                 let has_fact = entries
                     .iter()
-                    .any(|entry| matches!(entry, ValueCtxEntry::Fact(_)));
+                    .any(|entry| matches!(entry, ValueCtxEntry::Fact { .. }));
                 let Some(context) =
                     self.out_context_entries_checked(entries, obligation.ctx, &mut present)
                 else {
@@ -3963,12 +4165,21 @@ impl<'a, 'd> Body<'a, 'd> {
             // 再試行は絞る前の受理を保つ（設計書 02-05「Connecting refinement obligations to decision」）。
             // 文脈が短いときは、絞っても証明の手数は尽きない。狭い文脈を作り直さず、
             // 全節の文脈で判定する（結果は受理を広げない側で同じ）。
+            // 読まなくても残すのは、義務の文脈がその呼び出しの全引数の文脈
+            // そのものであるときだけである（持ち主の条件。束縛の関係と
+            // 評価する引数の両方に掛ける）。
+            let bound_slots = SlotKeep {
+                slots: &kept_slots,
+                own: own_slots.get(&obligation_index).copied(),
+                owner: Some(call_owner.get(&obligation.ctx).copied()),
+            };
             let all_relevant = || {
                 Self::relevant_out_context(
                     &full_outcome.ctx,
                     &full_outcome.from,
                     &full_outcome.to,
                     full_outcome.value.as_ref(),
+                    bound_slots,
                 )
             };
             let (attempt, narrowed_ctx) =
@@ -3982,6 +4193,7 @@ impl<'a, 'd> Body<'a, 'd> {
                         &full_outcome.to,
                         full_outcome.value.as_ref(),
                         true,
+                        bound_slots,
                     )
                     && let Some(context) =
                         self.out_context_entries_checked(entries, obligation.ctx, &mut present)
@@ -3993,6 +4205,7 @@ impl<'a, 'd> Body<'a, 'd> {
                             &full_outcome.from,
                             &full_outcome.to,
                             full_outcome.value.as_ref(),
+                            bound_slots,
                         ),
                     )
                 } else {
@@ -4008,6 +4221,7 @@ impl<'a, 'd> Body<'a, 'd> {
             // （設計書 02-05「Decision limits and steps accounting」）。
             let mut recorder = ConditionRecorder::new(self.decls.record_attempts);
             let mut check_attempt = |outcome: &RefineOutcome, attempt| {
+                recorder.begin_attempt(outcome, &full_outcome.ctx, &self.match_slot_calls);
                 super::refine_check::check_outcome_recorded(
                     outcome,
                     &self.decls.out.data_variances,
@@ -4062,7 +4276,7 @@ impl<'a, 'd> Body<'a, 'd> {
                             index: *index,
                             ty: ty.erase_refinements(),
                         }),
-                        OutCtxEntry::Fact(_) => None,
+                        OutCtxEntry::Fact { .. } => None,
                     })
                     .collect();
                 let reduced = RefineOutcome {
@@ -4496,14 +4710,63 @@ pub(super) fn obligation_context_with(
     to: &Ty,
     value: Option<&Term>,
 ) -> Option<Vec<ValueCtxEntry>> {
-    obligation_context_refs(chain, solver, resolved, from, to, value, false).ok()
+    obligation_context_refs(
+        chain,
+        solver,
+        resolved,
+        from,
+        to,
+        value,
+        ObligationContextKeep {
+            narrow: false,
+            bound_slots: SlotKeep {
+                slots: &HashSet::new(),
+                own: None,
+                owner: None,
+            },
+        },
+    )
+    .ok()
+}
+
+/// 義務の文脈を絞るかと、読まなくても残す束縛の引数の関係の印をまとめたもの。
+struct ObligationContextKeep<'a> {
+    narrow: bool,
+    bound_slots: SlotKeep<'a>,
+}
+
+/// 読まなくても残すスロットの集合と、その例外（設計書 02-05「Value terms and
+/// binding relations」）。残すのは、束縛の関係を作れた呼び出しについて、
+///
+/// - 義務の主語であるスロット自身の `Arg` の節は残さない（関係が二度入らない）。
+/// - 義務の文脈がその呼び出しの全引数の文脈そのものであるときだけ残す
+///   （持ち主の条件。ラムダの本体や後の引数の中の入れ子の呼び出しの照会へ、
+///   外側の呼び出しの引数を持ち込まない。Lean は評価する引数を元の `Γ` の
+///   下で推論する）。
+#[derive(Clone, Copy)]
+pub(super) struct SlotKeep<'a> {
+    pub(super) slots: &'a HashSet<(NodeId, u32)>,
+    /// この義務の主語であるスロット（残さない）。
+    pub(super) own: Option<(NodeId, u32)>,
+    /// `None` なら呼び出しを問わない。`Some(owner)` なら、その呼び出しの
+    /// 引数だけを残す（`owner` が `None` のときは残さない）。
+    pub(super) owner: Option<Option<NodeId>>,
+}
+
+impl SlotKeep<'_> {
+    fn keeps(&self, slot: (NodeId, u32)) -> bool {
+        self.own != Some(slot)
+            && self.owner.is_none_or(|owner| owner == Some(slot.0))
+            && self.slots.contains(&slot)
+    }
 }
 
 /// 節への参照の列に対して `obligation_context_with` と同じ絞り方をする。
 /// `Body::obligation_context` は節を写さずに参照を集める。
 ///
 /// `narrow` が真のときは、義務の型と値の項が参照する局所とスロットから辿る
-/// 閉包に含まれる `Binding`・`Arg` だけを残す。`Fact` は自由な局所又はスロットを
+/// 閉包に含まれる `Binding`・`Arg` だけを残す（束縛した引数の関係の `Arg` は
+/// 読まなくても閉包に含める）。`Fact` は自由な局所又はスロットを
 /// 閉包と共有するときだけ残す。事実の変数を閉包へは足さない。事実を足すと、
 /// 一つの事実（欄の関係）が対象のスロットを閉包へ入れ、そのスロットを読む
 /// 前の腕の除外が全て入って、腕の数に対して二乗で積まれる。
@@ -4514,8 +4777,10 @@ fn obligation_context_refs(
     from: &Ty,
     to: &Ty,
     value: Option<&Term>,
-    narrow: bool,
+    keep: ObligationContextKeep<'_>,
 ) -> Result<Vec<ValueCtxEntry>, UnresolvedContextType> {
+    let narrow = keep.narrow;
+    let bound_slots = keep.bound_slots;
     let mut bindings = Vec::new();
     // スロットの閉包は `narrow` のときだけ使う。全節を記録するときは作らない。
     let mut slots = Vec::new();
@@ -4550,8 +4815,8 @@ fn obligation_context_refs(
                     ValueCtxEntry::Binding { binding, .. } => bindings.contains(binding),
                     ValueCtxEntry::Arg {
                         call, index: slot, ..
-                    } => slots.contains(&(*call, *slot)),
-                    ValueCtxEntry::Fact(pred) => {
+                    } => slots.contains(&(*call, *slot)) || bound_slots.keeps((*call, *slot)),
+                    ValueCtxEntry::Fact { pred, .. } => {
                         // 閉包が空なら、事実の変数を閉包へ足さない規則の下で
                         // どの事実も共有しない。述語を走査しない。
                         if bindings.is_empty() && slots.is_empty() {
@@ -4577,7 +4842,7 @@ fn obligation_context_refs(
                                 ))
                             )
                     }
-                    ValueCtxEntry::Arg { .. } | ValueCtxEntry::Fact(_) => true,
+                    ValueCtxEntry::Arg { .. } | ValueCtxEntry::Fact { .. } => true,
                 }
             };
             if !needed {
@@ -4607,7 +4872,7 @@ fn obligation_context_refs(
                         collect_ty_slots(&resolved, &mut slots);
                     }
                 }
-                ValueCtxEntry::Fact(pred) => {
+                ValueCtxEntry::Fact { pred, .. } => {
                     // 事実の変数は閉包へ足さない（上の説明）。
                     if !narrow && pred_mentions_local(pred) {
                         let mut terms = Vec::new();
@@ -4676,7 +4941,9 @@ pub(super) fn out_context_entries(
                     ty: solver.finalize(&ty, resolved),
                 });
             }
-            ValueCtxEntry::Fact(pred) => context.push(OutCtxEntry::Fact(pred)),
+            ValueCtxEntry::Fact { pred, append } => {
+                context.push(OutCtxEntry::Fact { pred, append })
+            }
         }
     }
     Some(context)
@@ -5029,6 +5296,7 @@ fn collect_pred_terms<'a>(pred: &'a crate::types::refine::Pred, out: &mut Vec<&'
         match pred {
             crate::types::refine::Pred::True | crate::types::refine::Pred::False => {}
             crate::types::refine::Pred::Eq(left, right)
+            | crate::types::refine::Pred::DataEq(left, right)
             | crate::types::refine::Pred::Le(left, right)
             | crate::types::refine::Pred::Lt(left, right) => {
                 out.push(left);
@@ -5611,9 +5879,10 @@ fn flatten_join_sources_uncached(
 fn pred_mentions_local(pred: &Pred) -> bool {
     match pred {
         Pred::True | Pred::False => false,
-        Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
-            term_mentions_local(left) || term_mentions_local(right)
-        }
+        Pred::Eq(left, right)
+        | Pred::Le(left, right)
+        | Pred::Lt(left, right)
+        | Pred::DataEq(left, right) => term_mentions_local(left) || term_mentions_local(right),
         Pred::Compare { left, right, .. } => {
             term_mentions_local(left) || term_mentions_local(right)
         }

@@ -308,8 +308,9 @@ pub(super) fn branch_and_bound<S: ActionSink>(
     tree: &mut CertificateTree,
     meter: &mut StepMeter<'_, S>,
     measures: &mut ProofMeasures,
-    split: (u32, i128),
+    split: (u32, i128, bool),
 ) -> Result<ArithOutcome, ProofStop> {
+    let (split_key, split_cut, optimized) = split;
     let mut staging = CertificateTree::new();
     let mut extras: Vec<(u32, Linear)> = Vec::new();
     let mut tasks: Vec<BranchTask> = Vec::new();
@@ -317,7 +318,7 @@ pub(super) fn branch_and_bound<S: ActionSink>(
         &mut tasks,
         BranchTask::Solve {
             next_fact,
-            split: Some(split),
+            split: Some((split_key, split_cut)),
         },
         meter,
     )?;
@@ -395,6 +396,7 @@ pub(super) fn branch_and_bound<S: ActionSink>(
                         &mut staging,
                         meter,
                         measures,
+                        optimized,
                     );
                     let discarded = discard_facts(facts, meter);
                     let attempt = match attempt {

@@ -587,6 +587,7 @@ impl<'a> Collector<'a> {
         match pred {
             Pred::True | Pred::False => {}
             Pred::Eq(a, b)
+            | Pred::DataEq(a, b)
             | Pred::Le(a, b)
             | Pred::Lt(a, b)
             | Pred::Compare {

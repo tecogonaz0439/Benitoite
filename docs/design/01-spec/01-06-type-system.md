@@ -465,6 +465,8 @@ When an operand's type is still a type variable, it carries an "is an equality t
 
 [Provisional] `=` on algebraic data types is `true` when constructors match and all corresponding arguments compare equal with `=`; on lists when lengths match and all corresponding elements compare equal; on sets when element sets match; on maps when key sets match and corresponding values compare equal; on `Bytes` when lengths and all bytes match. Comparisons of `Float` and `Float32` components follow IEEE 754 (`Option.Some(0.0 / 0.0) = Option.Some(0.0 / 0.0)` is `false`). `a <> b` is the negation of `a = b`.
 
+[Decision] Inside refinement checking only, data values are also related by equality of their observable fields: constructors must match and every field that a predicate can observe must be equal recursively, while unobserved fields (functions, references, lazies, and values without a sort) are not compared. This internal relation is weaker than `=`: two values differing only in unobserved fields are related by it but are not `=`-equal. Users cannot write this relation in a refinement predicate, and `Refinement.check` never evaluates it, because it cannot appear in a user-written predicate (01-12 "Closed predicate evaluation and capture"). No predicate can read the unobserved fields, so deriving facts from this relation does not change the meaning of runtime `=` or of any user predicate. Diagnostics display a fact of this relation as "`x` and `y` have equal observable fields" (02-10 "Refinement decision diagnostics").
+
 Ordering comparison operators cannot be used on algebraic data types, lists, maps, sets, or `Bytes`.
 
 ### Key types (first release)

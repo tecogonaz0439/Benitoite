@@ -642,7 +642,10 @@ fn predicate_variables_are_realized<S: ActionSink>(
                         tasks.push(VariableTask::Pred(left));
                     }
                     Pred::Not(argument) => tasks.push(VariableTask::Pred(argument)),
-                    Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
+                    Pred::Eq(left, right)
+                    | Pred::Le(left, right)
+                    | Pred::Lt(left, right)
+                    | Pred::DataEq(left, right) => {
                         tasks.push(VariableTask::Term(right));
                         tasks.push(VariableTask::Term(left));
                     }

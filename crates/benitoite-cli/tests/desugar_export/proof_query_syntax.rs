@@ -412,6 +412,10 @@ impl Syntax<'_> {
                     ),
                 }
             }
+            "dataEq" => {
+                exact(body, &["left", "right"])?;
+                Pred::DataEq(term("left")?, term("right")?)
+            }
             "and" | "or" => {
                 exact(body, &["left", "right"])?;
                 let (left, right) = (pred("left")?, pred("right")?);
@@ -682,6 +686,7 @@ impl Syntax<'_> {
                 "kind":kind_name(kind),"value":term(value)?,"range":scope::write_range(range)}}),
             Pred::ConstructorIs { value, constructor } => json!({"constructorIs":{
                 "value":term(value)?,"constructor":self.constructor_name(constructor)?}}),
+            Pred::DataEq(a, b) => json!({"dataEq":{"left":term(a)?,"right":term(b)?}}),
             Pred::And(a, b) => json!({"and":{"left":pred(a)?,"right":pred(b)?}}),
             Pred::Or(a, b) => json!({"or":{"left":pred(a)?,"right":pred(b)?}}),
             Pred::Not(p) => json!({"not":{"argument":pred(p)?}}),

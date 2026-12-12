@@ -1299,10 +1299,15 @@ mod tests {
         sorts
             .insert(TermVar::Bound(1), Sort::Integer)
             .expect("y の sort");
+        // `y` にも負の式 `−y ≤ 0` を足す。`y` を先に消す順でも `x` の結合で
+        // 必ず保存幅を超える形にする（`arith` の同名の問いと同じ）。
         LogicQuery {
             premises: vec![and(
-                le(add(scale(huge, var(0)), var(1)), int(0)),
-                le(add(scale(other, var(0)), var(1)), int(-1)),
+                and(
+                    le(add(scale(huge, var(0)), var(1)), int(0)),
+                    le(add(scale(other, var(0)), var(1)), int(-1)),
+                ),
+                le(scale(-1, var(1)), int(0)),
             )],
             goal: Pred::False,
             sorts,

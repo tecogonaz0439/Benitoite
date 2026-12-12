@@ -47,7 +47,10 @@ impl LogicQuery {
                     preds.push(left);
                 }
                 Pred::Not(argument) => preds.push(argument),
-                Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
+                Pred::Eq(left, right)
+                | Pred::Le(left, right)
+                | Pred::Lt(left, right)
+                | Pred::DataEq(left, right) => {
                     terms.push(right);
                     terms.push(left);
                 }

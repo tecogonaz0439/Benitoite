@@ -213,7 +213,7 @@ pub(super) fn guard(ctx: &mut Body<'_, '_>, g: &Expr) {
     );
     // ガードが真の腕では、ガードの型の全ての篩を真で開いた事実を使える
     // （Lean の `HasArmsQ.guarded` と `inferArmsFuel`。設計書 02-05「Branch and matching facts」）。
-    super::refine_ctx::push_branch_fact(ctx, &ty, true);
+    super::refine_ctx::push_guard_fact(ctx, &ty);
     ctx.add(Constraint::EffSub {
         relation: crate::typeck::infer::EffectRelation::Structural,
         sub: effect,

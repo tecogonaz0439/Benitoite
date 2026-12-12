@@ -19,6 +19,16 @@ struct CallArgument {
     hole: bool,
     /// 値の式なら、その値の項の候補。引数のスロットの関係の型を作る。
     candidate: Option<super::refine_value::ValueCandidate>,
+    /// 直接の頭の呼び出しで `candidate` が無い構成子の呼出し・record の構成の、
+    /// 束縛した値の項の候補（Lean の `Exprs.argPlan` の evaluate の束縛の関係の項）。
+    /// スロットの関係と結果型を閉じる方だけが読み、直接の値と義務の自己には使わない。
+    bound: Option<super::refine_value::ValueCandidate>,
+    /// 直接の頭の呼び出しで値の引数でない式（Lean の `argPlan` の evaluate）。
+    /// Lean は評価する引数を新しい値へ束縛して型付けし、その束縛を
+    /// 前提と結果の照会へ入れるため、束縛の関係を作れた呼び出しでは
+    /// 読まなくても残す対象として記録する（設計書 02-05「Value terms and
+    /// binding relations」）。
+    evaluated: bool,
 }
 /// 範囲パラメータを持つ利用者の関数の呼び出しで、宣言の範囲を先に具体化するための情報。
 #[derive(Clone)]
@@ -384,7 +394,7 @@ pub(super) fn prepare(
         if let Some(candidate) = candidate
             && let Some(obligation) = obligation
         {
-            ctx.push_slot_value(call.node, 0, candidate, Some(obligation));
+            ctx.push_slot_value(call.node, 0, candidate, Some(obligation), false);
         }
         ctx.value_context = saved;
         constraints.push(flow);
@@ -572,7 +582,7 @@ fn evaluate_arguments(
         Vec::new()
     };
     for (source, arg) in e.args.iter().enumerate() {
-        let (ty, mut r, hole, candidate) = if let Some(value) = arg.expr() {
+        let (ty, mut r, hole, candidate, bound, evaluated) = if let Some(value) = arg.expr() {
             if context_needed && user_module && ctx.value_context.is_some() && is_lambda_expr(value)
             {
                 for later in source.saturating_add(1)..e.args.len() {
@@ -629,20 +639,29 @@ fn evaluate_arguments(
             // （Lean の `HasFixedQ` が固定の式を宣言の型へ型付ける形）。穴は式を
             // 持たないので候補を作らない。部分適用の固定式には関係の型 `R` を
             // 足さない（設計書 02-05「Generating refinement obligations」）。
-            let candidate = (super::generate::is_user_module(ctx)
+            let direct = partial_ret.is_none() && inserted.is_none() && direct_value_head(ctx, e);
+            let gate = super::generate::is_user_module(ctx)
                 && ctx.value_context.is_some()
                 // 署名に篩も依存も無い呼び出しのリテラルは、スロットの関係を作らない
                 // （`candidate_keeps_relation` が偽）。項を作っても使われない。
-                && !(!context_needed && is_literal_expr(value)))
-            .then(|| {
-                if partial_ret.is_none() && inserted.is_none() && direct_value_head(ctx, e) {
-                    super::refine_value::argument_candidate(ctx, value)
-                } else {
-                    super::refine_value::value_candidate(ctx, value)
-                }
-            })
-            .flatten();
-            (ty, r, false, candidate)
+                && !(!context_needed && is_literal_expr(value));
+            let candidate = gate
+                .then(|| {
+                    if direct {
+                        super::refine_value::argument_candidate(ctx, value)
+                    } else {
+                        super::refine_value::value_candidate(ctx, value)
+                    }
+                })
+                .flatten();
+            // 直接の頭で値の引数でない式は、Lean の `argPlan` の evaluate と同じく
+            // 束縛して渡す。その関係の項は `value_candidate` から作る。この位置で
+            // 値が返るのは、全ての引数が欄の値である構成子の呼出しと record の構成に限る。
+            let bound = (direct && gate && candidate.is_none())
+                .then(|| super::refine_value::value_candidate(ctx, value))
+                .flatten();
+            let evaluated = direct && gate && candidate.is_none();
+            (ty, r, false, candidate, bound, evaluated)
         } else if let Some(p) = arg.placeholder() {
             let ty = ctx.fresh_ty();
             ctx.record_type(p.id, ty.clone());
@@ -652,6 +671,8 @@ fn evaluate_arguments(
                 reason(p.span, ReasonKind::CallArg { index: 0 }),
                 true,
                 None,
+                None,
+                false,
             )
         } else {
             ctx.value_context = outer_context;
@@ -689,6 +710,8 @@ fn evaluate_arguments(
             reason: r,
             hole,
             candidate,
+            bound,
+            evaluated,
         });
     }
     ctx.value_context = outer_context;
@@ -1182,6 +1205,8 @@ pub(super) fn generate(
             reason: reason(value.span(), ReasonKind::CallArg { index: 1 }),
             hole: false,
             candidate,
+            bound: None,
+            evaluated: false,
         }
     });
     // 利用者の範囲パラメータ付き関数も先に引数を検査する。宣言の範囲変数を含む
@@ -2382,7 +2407,9 @@ fn resolve_arguments(
             && let Ok(index) = usize::try_from(*position)
             && let Some(slot) = candidates.get_mut(index)
         {
-            *slot = a.candidate.clone();
+            // 結果型を閉じる候補は、直接の値でない束縛の引数も読む
+            // （Lean の `closeValues` の候補の `outerValues?`）。
+            *slot = a.candidate.clone().or_else(|| a.bound.clone());
         }
     }
     // 全引数を積んだ後の文脈を呼び出しごとに記録する。結果型や期待型の下の
@@ -2497,11 +2524,20 @@ fn resolve_arguments(
         constraints.push(flow.0);
         // 値の式の引数は、確定した型と値の項から作る関係の型を、スロットの `Arg` の型と
         // 義務の `from` の両方に置き換える（設計書 02-05「Value terms and binding relations」）。
+        // 候補が直接の値でなく束縛した値の項のときだけ、その印を残す。照会が
+        // スロットを読まないときも関係を前提に残す対象をここで決める。
+        let bound = a.candidate.is_none() && a.bound.is_some();
+        // 評価する引数は、束縛の関係を作れた呼び出しでのみ「読まなくても残す」
+        // 対象になる。その場合に、その引数自身の前条件の照会では自身の節を
+        // 残さないための主語の対応も記録する（`finish_slot_values`）。
+        if a.evaluated && user_module && !refinement_free {
+            ctx.evaluated_slots.push((node, position, flow.1));
+        }
         if value_slots
-            && let Some(candidate) = a.candidate.take()
+            && let Some(candidate) = a.candidate.take().or_else(|| a.bound.take())
             && let Some(obligation) = flow.1
         {
-            ctx.push_slot_value(node, position, candidate, Some(obligation));
+            ctx.push_slot_value(node, position, candidate, Some(obligation), bound);
         }
     }
     if user_module {
@@ -2643,6 +2679,8 @@ pub(super) fn builder(
             hole: false,
             // builder の操作の値は関係の型を作らない（設計書 02-05「Generating refinement obligations」）。
             candidate: None,
+            bound: None,
+            evaluated: false,
         });
     }
     let effect = super::context::fixed(crate::types::EffectSet::empty());
@@ -3036,7 +3074,10 @@ impl HoleTelescope {
         while let Some(pred) = preds.pop() {
             match pred {
                 Pred::True | Pred::False => {}
-                Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
+                Pred::Eq(left, right)
+                | Pred::Le(left, right)
+                | Pred::Lt(left, right)
+                | Pred::DataEq(left, right) => {
                     terms.push(right);
                     terms.push(left);
                 }
@@ -3169,7 +3210,10 @@ impl HoleTelescope {
         while let Some(pred) = preds.pop() {
             match pred {
                 Pred::True | Pred::False => {}
-                Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
+                Pred::Eq(left, right)
+                | Pred::Le(left, right)
+                | Pred::Lt(left, right)
+                | Pred::DataEq(left, right) => {
                     terms.push(right);
                     terms.push(left);
                 }

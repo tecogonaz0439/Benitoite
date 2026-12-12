@@ -175,7 +175,8 @@ impl Output<'_> {
             | Pred::DecimalRepresented(_)
             | Pred::CharactersIn { .. }
             | Pred::Member { .. }
-            | Pred::ConstructorIs { .. } => self.predicate_atom(p),
+            | Pred::ConstructorIs { .. }
+            | Pred::DataEq(..) => self.predicate_atom(p),
         }
     }
     pub(super) fn check_field_type(&self, ty: &Ty) -> Result<(), Error> {
@@ -252,6 +253,7 @@ impl Output<'_> {
             Pred::ConstructorIs { value, constructor } => {
                 json!({"tag":"constructorIs","value":self.term(value)?,"constructor":self.constructor_name(constructor)?})
             }
+            Pred::DataEq(l, r) => self.predicate_relation("dataEq", l, r)?,
             Pred::And(..) | Pred::Or(..) | Pred::Not(..) => return Err(text::INVALID_SCHEMA.into()),
         })
     }

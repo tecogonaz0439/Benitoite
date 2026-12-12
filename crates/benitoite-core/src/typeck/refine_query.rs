@@ -192,8 +192,8 @@ pub fn leaf_query(outcome: &RefineOutcome) -> Result<QueryShape, QueryError> {
     let mut sorts = VarSorts::new();
     insert_value(&mut sorts, TermVar::Bound(0), base)?;
     // `Φ`（事実の節）は Lean の `(Γ.facts ++ Φ).map Pred.lift` の後半に当たる。
-    // 文脈の型の事実（前半）の後ろへ、節の順にまとめて置く。
-    let mut facts: Vec<Pred> = Vec::new();
+    // 文脈の型の事実（前半）の後ろへ、Lean の Φ の順に並べて置く（`phi_order`）。
+    let mut facts: Vec<(Pred, bool)> = Vec::new();
     for entry in &outcome.ctx {
         match entry {
             OutCtxEntry::Binding { binding, ty } => {
@@ -213,17 +213,17 @@ pub fn leaf_query(outcome: &RefineOutcome) -> Result<QueryShape, QueryError> {
                 // から引けるようにする。
                 insert_value(&mut sorts, var, ty)?;
             }
-            OutCtxEntry::Fact(pred) => {
+            OutCtxEntry::Fact { pred, append } => {
                 // Lean の `Φ` の番号は値の文脈の位置であり、問い合わせの自己
                 // （番号 0）を空けるために `Pred.lift` で一つ上げる。
                 let Some(lifted) = pred.shift(1, 0) else {
                     return Err(QueryError::OpenContext);
                 };
-                facts.push(lifted);
+                facts.push((lifted, *append));
             }
         }
     }
-    premises.extend(facts);
+    premises.extend(phi_order(facts));
 
     Ok(QueryShape::Leaf(Box::new(LogicQuery {
         premises,
@@ -314,6 +314,8 @@ fn site_query_with(
     }
     // 外の文脈の節は Lean の `Ctx.extend` で n 回移されている。自己は `Local`・
     // `ArgSlot` に開くので、残る `Bound` は本体の文脈が指せない外の値であり、断る。
+    // 事実の節は型の事実の後ろへまとめる（Lean の `Γ.facts ++ Φ` の順）。
+    let mut site_facts: Vec<(Pred, bool)> = Vec::new();
     for entry in &outcome.ctx {
         match entry {
             OutCtxEntry::Binding { binding, ty } => {
@@ -331,14 +333,15 @@ fn site_query_with(
                 insert_value(&mut sorts, var.clone(), &shifted)?;
                 open_facts_within(&shifted, &Term::Var(var), None, &mut premises, carrier)?;
             }
-            OutCtxEntry::Fact(pred) => {
+            OutCtxEntry::Fact { pred, append } => {
                 // Lean の `Φ.map Pred.lift` の n 回と `assumptions` の lift の一回を
                 // 合わせて n + 1 だけ持ち上げる。
                 let lifted = pred.shift(lifted_facts, 0).ok_or(QueryError::OpenContext)?;
-                premises.push(lifted);
+                site_facts.push((lifted, *append));
             }
         }
     }
+    premises.extend(phi_order(site_facts));
 
     Ok(LogicQuery {
         premises,
@@ -393,6 +396,8 @@ fn value_query_with(
 
     let mut premises = Vec::new();
     let mut sorts = VarSorts::new();
+    // 事実の節は型の事実の後ろへまとめる（Lean の `Γ.facts ++ Φ` の順）。
+    let mut value_facts: Vec<(Pred, bool)> = Vec::new();
     for entry in &outcome.ctx {
         match entry {
             OutCtxEntry::Binding { binding, ty } => {
@@ -408,19 +413,43 @@ fn value_query_with(
                 insert_value(&mut sorts, var.clone(), ty)?;
                 open_facts_within(ty, &Term::Var(var), None, &mut premises, carrier)?;
             }
-            OutCtxEntry::Fact(pred) => {
+            OutCtxEntry::Fact { pred, append } => {
                 // E_Refine の前提は `Γ.facts ++ Φ` であり、`assumptions` と違って
                 // 自己の分の lift をしない。
-                premises.push(pred.clone());
+                value_facts.push((pred.clone(), *append));
             }
         }
     }
+    premises.extend(phi_order(value_facts));
 
     Ok(Some(LogicQuery {
         premises,
         goal,
         sorts,
     }))
+}
+
+/// 文脈の順（内側が先）の事実を Lean の Φ の順へ並べ直す。
+///
+/// Lean は if・`and`・`or` の事実を外側の列の後ろへ足し（`Φ ++ [pred]`）、
+/// match の腕・guard・除外の事実を前に置く（`pred :: Φ`）。外側から辿り、
+/// 後ろへ足す事実は末尾へ、前に置く事実は先頭へ置く。本体の根の `True` と、
+/// 使えない原子で `True` に置き換わった事実は最後に置く。
+fn phi_order(facts: Vec<(Pred, bool)>) -> Vec<Pred> {
+    let mut deque: std::collections::VecDeque<Pred> = std::collections::VecDeque::new();
+    let mut roots = Vec::new();
+    for (pred, append) in facts.into_iter().rev() {
+        if pred == Pred::True {
+            roots.push(pred);
+        } else if append {
+            deque.push_back(pred);
+        } else {
+            deque.push_front(pred);
+        }
+    }
+    let mut out: Vec<Pred> = deque.into_iter().collect();
+    out.extend(roots);
+    out
 }
 
 /// 文脈の値の変数を sort の表へ入れる。sort を持たない型（型パラメータ・関数・Reference など）の
@@ -495,7 +524,10 @@ fn bound_out_of_range(pred: &Pred, allowed: Option<u32>) -> bool {
     while let Some(pred) = preds.pop() {
         match pred {
             Pred::True | Pred::False => {}
-            Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
+            Pred::Eq(left, right)
+            | Pred::Le(left, right)
+            | Pred::Lt(left, right)
+            | Pred::DataEq(left, right) => {
                 terms.push(right);
                 terms.push(left);
             }

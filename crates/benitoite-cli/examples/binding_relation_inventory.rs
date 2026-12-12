@@ -494,7 +494,7 @@ fn context(
                 OutCtxEntry::Arg { call, index, ty } => {
                     json!({"call":call.0,"index":index,"type":error(ty)})
                 }
-                OutCtxEntry::Fact(fact) => json!({"fact":error(fact)}),
+                OutCtxEntry::Fact { pred: fact, .. } => json!({"fact":error(fact)}),
             })
         })
         .collect()

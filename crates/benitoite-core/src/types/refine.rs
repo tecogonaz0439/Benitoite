@@ -1676,6 +1676,8 @@ pub enum Pred {
         /// 期待する構成子の名前。
         constructor: ConName,
     },
+    /// 二つの項の観測できる欄が等しい（内部の述語。利用者の篩には書けない）。
+    DataEq(Term, Term),
     /// 二つの述語がともに成り立つ。
     And(Box<Pred>, Box<Pred>),
     /// 二つの述語のどちらかが成り立つ。
@@ -1699,9 +1701,10 @@ fn pred_rank(pred: &Pred) -> u8 {
         Pred::CharactersIn { .. } => 8,
         Pred::Member { .. } => 9,
         Pred::ConstructorIs { .. } => 10,
-        Pred::And(..) => 11,
-        Pred::Or(..) => 12,
-        Pred::Not(..) => 13,
+        Pred::DataEq(..) => 11,
+        Pred::And(..) => 12,
+        Pred::Or(..) => 13,
+        Pred::Not(..) => 14,
     }
 }
 
@@ -1741,6 +1744,7 @@ fn clone_pred_spine<'a>(mut cursor: &'a Pred, frames: &mut Vec<CloneFrame<'a>>) 
             Pred::True => return Pred::True,
             Pred::False => return Pred::False,
             Pred::Eq(left, right) => return Pred::Eq(left.clone(), right.clone()),
+            Pred::DataEq(left, right) => return Pred::DataEq(left.clone(), right.clone()),
             Pred::Le(left, right) => return Pred::Le(left.clone(), right.clone()),
             Pred::Lt(left, right) => return Pred::Lt(left.clone(), right.clone()),
             Pred::Compare {
@@ -1798,6 +1802,7 @@ fn clone_pred_spine<'a>(mut cursor: &'a Pred, frames: &mut Vec<CloneFrame<'a>>) 
 fn eq_pred_leaf(left: &Pred, right: &Pred) -> bool {
     match (left, right) {
         (Pred::True, Pred::True) | (Pred::False, Pred::False) => true,
+        (Pred::DataEq(a1, b1), Pred::DataEq(a2, b2)) => a1 == a2 && b1 == b2,
         (Pred::Eq(a1, b1), Pred::Eq(a2, b2))
         | (Pred::Le(a1, b1), Pred::Le(a2, b2))
         | (Pred::Lt(a1, b1), Pred::Lt(a2, b2)) => a1 == a2 && b1 == b2,
@@ -1870,6 +1875,7 @@ fn eq_pred_leaf(left: &Pred, right: &Pred) -> bool {
 fn cmp_pred_leaf(left: &Pred, right: &Pred) -> Ordering {
     match (left, right) {
         (Pred::True, Pred::True) | (Pred::False, Pred::False) => Ordering::Equal,
+        (Pred::DataEq(a1, b1), Pred::DataEq(a2, b2)) => a1.cmp(a2).then_with(|| b1.cmp(b2)),
         (Pred::Eq(a1, b1), Pred::Eq(a2, b2))
         | (Pred::Le(a1, b1), Pred::Le(a2, b2))
         | (Pred::Lt(a1, b1), Pred::Lt(a2, b2)) => a1.cmp(a2).then_with(|| b1.cmp(b2)),
@@ -1948,7 +1954,10 @@ fn cmp_pred_leaf(left: &Pred, right: &Pred) -> Ordering {
 fn hash_pred_leaf<H: Hasher>(pred: &Pred, state: &mut H) {
     match pred {
         Pred::True | Pred::False => {}
-        Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
+        Pred::Eq(left, right)
+        | Pred::Le(left, right)
+        | Pred::Lt(left, right)
+        | Pred::DataEq(left, right) => {
             left.hash(state);
             right.hash(state);
         }
@@ -1997,6 +2006,7 @@ fn debug_pred_leaf(pred: &Pred, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         Pred::True => f.write_str("True"),
         Pred::False => f.write_str("False"),
         Pred::Eq(left, right) => f.debug_tuple("Eq").field(left).field(right).finish(),
+        Pred::DataEq(left, right) => f.debug_tuple("DataEq").field(left).field(right).finish(),
         Pred::Le(left, right) => f.debug_tuple("Le").field(left).field(right).finish(),
         Pred::Lt(left, right) => f.debug_tuple("Lt").field(left).field(right).finish(),
         Pred::Compare {
@@ -2148,7 +2158,8 @@ impl Hash for Pred {
                 | Pred::DecimalRepresented(..)
                 | Pred::CharactersIn { .. }
                 | Pred::Member { .. }
-                | Pred::ConstructorIs { .. }) => hash_pred_leaf(leaf, state),
+                | Pred::ConstructorIs { .. }
+                | Pred::DataEq(..)) => hash_pred_leaf(leaf, state),
             }
         }
     }
@@ -2220,7 +2231,8 @@ fn take_pred_children(pred: &mut Pred, out: &mut Vec<Pred>) {
         | Pred::DecimalRepresented(..)
         | Pred::CharactersIn { .. }
         | Pred::Member { .. }
-        | Pred::ConstructorIs { .. } => {}
+        | Pred::ConstructorIs { .. }
+        | Pred::DataEq(..) => {}
     }
 }
 
@@ -2402,6 +2414,7 @@ pub(crate) fn extend_conjuncts(out: &mut Vec<Pred>, pred: &Pred) {
             | Pred::CharactersIn { .. }
             | Pred::Member { .. }
             | Pred::ConstructorIs { .. }
+            | Pred::DataEq(..)
             | Pred::Or(..)
             | Pred::Not(_)) => out.push(leaf.clone()),
         }
@@ -2438,6 +2451,7 @@ pub(crate) fn is_conjunct_normal(pred: &Pred) -> bool {
             | Pred::CharactersIn { .. }
             | Pred::Member { .. }
             | Pred::ConstructorIs { .. }
+            | Pred::DataEq(..)
             | Pred::Or(..)
             | Pred::Not(_) => return true,
         }
@@ -2765,6 +2779,12 @@ impl Pred {
                             right.shift(k, cutoff)?,
                         ));
                     }
+                    Self::DataEq(left, right) => {
+                        work = Work::Deliver(Self::DataEq(
+                            left.shift(k, cutoff)?,
+                            right.shift(k, cutoff)?,
+                        ));
+                    }
                     Self::Compare {
                         sort,
                         op,
@@ -2890,6 +2910,9 @@ impl Pred {
                     Self::Lt(left, right) => {
                         work = Work::Deliver(Self::Lt(left.bind(env), right.bind(env)));
                     }
+                    Self::DataEq(left, right) => {
+                        work = Work::Deliver(Self::DataEq(left.bind(env), right.bind(env)));
+                    }
                     Self::Compare {
                         sort,
                         op,
@@ -2991,6 +3014,10 @@ impl Pred {
                     left.expect_sort(Sort::Integer, ctx)?;
                     right.expect_sort(Sort::Integer, ctx)?;
                 }
+                Self::DataEq(left, right) => {
+                    left.expect_sort(Sort::Data, ctx)?;
+                    right.expect_sort(Sort::Data, ctx)?;
+                }
                 Self::Compare {
                     sort,
                     op,
@@ -3039,7 +3066,10 @@ impl Pred {
         while let Some(pred) = preds.pop() {
             match pred {
                 Pred::True | Pred::False => {}
-                Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
+                Pred::Eq(left, right)
+                | Pred::Le(left, right)
+                | Pred::Lt(left, right)
+                | Pred::DataEq(left, right) => {
                     terms.push(left);
                     terms.push(right);
                 }
@@ -3993,6 +4023,7 @@ mod tests {
                 | Pred::CharactersIn { .. }
                 | Pred::Member { .. }
                 | Pred::ConstructorIs { .. }
+                | Pred::DataEq(..)
                 | Pred::Not(..) => leaves.push(node),
             }
         }

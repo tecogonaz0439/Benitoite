@@ -1,0 +1,22 @@
+record Box
+  value: Integer
+end record
+
+function chk(x: Integer) -> Integer{r | r = x and x > 0}
+  return chk(x: x)
+end function
+
+function f7(b: Box, j: Integer, h: function() -> Integer{r | r > 0}) -> Integer
+  return h()
+end function
+
+function g(n: Integer) -> Integer
+  return f7(b: Box(value: 1), j: chk(x: n), h: lambda() -> Integer{r | r > 0}
+    return n
+  end lambda)
+end function
+
+function main() -> Unit
+  bind _ <- g(n: 5)
+  return ()
+end function

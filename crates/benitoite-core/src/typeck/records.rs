@@ -259,7 +259,7 @@ pub(super) fn expr(ctx: &mut Body<'_, '_>, e: &RecordExpr) -> ITy {
                 && let (Some(index), Some(candidate), Some(obligation)) =
                     (slot_index, candidate, obligation)
             {
-                ctx.push_slot_value(e.id, index, candidate, Some(obligation));
+                ctx.push_slot_value(e.id, index, candidate, Some(obligation), false);
             }
         }
         ctx.value_context = outer_context;
@@ -410,7 +410,7 @@ fn create_pending_fields(
             super::generate::flow_with_reason(ctx, item.ty.clone(), to, item.reason.clone())
             && let Some(candidate) = &item.candidate
         {
-            ctx.push_slot_value(e.id, position, candidate.clone(), Some(obligation));
+            ctx.push_slot_value(e.id, position, candidate.clone(), Some(obligation), false);
         }
         ctx.value_context = saved;
     }
@@ -703,6 +703,9 @@ fn reduce_fields(pred: &Pred, fields: &[Option<Term>]) -> Pred {
         Pred::True => Pred::True,
         Pred::False => Pred::False,
         Pred::Eq(left, right) => Pred::Eq(reduce_term(left, fields), reduce_term(right, fields)),
+        Pred::DataEq(left, right) => {
+            Pred::DataEq(reduce_term(left, fields), reduce_term(right, fields))
+        }
         Pred::Le(left, right) => Pred::Le(reduce_term(left, fields), reduce_term(right, fields)),
         Pred::Lt(left, right) => Pred::Lt(reduce_term(left, fields), reduce_term(right, fields)),
         Pred::Compare {

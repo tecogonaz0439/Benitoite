@@ -1,0 +1,24 @@
+function need(n: Integer{v | v >= 0}) -> Integer
+  return n
+end function
+
+@proofSteps(20000000)
+function g(t0: Integer{v | v > 0}, t1: Integer{v | v > t0}, t2: Integer{v | v > t1}, t3: Integer{v | v > t2}, n: Integer) -> Integer
+  if n < 0 then
+    return 0
+  else if n < t0 then
+    return need(n: n)
+  else if n < t1 then
+    return need(n: n - t0)
+  else if n < t2 then
+    return need(n: n - t1)
+  else if n < t3 then
+    return need(n: n - t2)
+  else
+    return need(n: n - t0)
+  end if
+end function
+
+function main() -> Unit
+  ()
+end function

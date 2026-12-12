@@ -1,0 +1,62 @@
+record Big
+  f0: Integer
+  f1: Integer
+  f2: Integer
+  f3: Integer
+  f4: Integer
+  f5: Integer
+  f6: Integer
+  f7: Integer
+end record
+
+function get0(b: Big) -> Integer{r | r = Big.f0(b)}
+  return Big.f0(b)
+end function
+
+function get1(b: Big) -> Integer{r | r = Big.f1(b)}
+  return Big.f1(b)
+end function
+
+function get2(b: Big) -> Integer{r | r = Big.f2(b)}
+  return Big.f2(b)
+end function
+
+function get3(b: Big) -> Integer{r | r = Big.f3(b)}
+  return Big.f3(b)
+end function
+
+function get4(b: Big) -> Integer{r | r = Big.f4(b)}
+  return Big.f4(b)
+end function
+
+function get5(b: Big) -> Integer{r | r = Big.f5(b)}
+  return Big.f5(b)
+end function
+
+function get6(b: Big) -> Integer{r | r = Big.f6(b)}
+  return Big.f6(b)
+end function
+
+function get7(b: Big) -> Integer{r | r = Big.f7(b)}
+  return Big.f7(b)
+end function
+
+function many(b: Big) -> Integer{r | r = Big.f0(b) + Big.f7(b)}
+  bind c <- b
+  bind d <- c
+  bind e <- d
+  bind x0 <- get0(b: e)
+  bind x1 <- get1(b: e)
+  bind x2 <- get2(b: e)
+  bind x3 <- get3(b: e)
+  bind x4 <- get4(b: e)
+  bind x5 <- get5(b: e)
+  bind x6 <- get6(b: e)
+  bind x7 <- get7(b: e)
+  return x0 + x7
+end function
+
+function main() -> Unit
+  bind _ <- many(b: Big(f0: 0, f1: 1, f2: 2, f3: 3, f4: 4, f5: 5, f6: 6, f7: 7))
+  return ()
+end function
