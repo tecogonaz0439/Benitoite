@@ -123,6 +123,7 @@ fn unparen(mut value: &Value) -> &Value {
     value
 }
 
+// 局所の名前・リテラル・直接の負のリテラル・`()`・引数の無い構成子（Lean の `value`）。
 fn value_argument(value: &Value) -> bool {
     matches!(
         tagged(unparen(value)).0,
@@ -139,11 +140,37 @@ fn value_argument(value: &Value) -> bool {
     )
 }
 
+// 値の式（Lean の `termValue`、脱糖の `term_value`）。全ての引数が欄の位置の値である
+// 構成子の呼出しと record の構成も値とする。
+fn term_value(value: &Value) -> bool {
+    match tagged(unparen(value)) {
+        ("conCall" | "record", row) => row
+            .get("args")
+            .and_then(Value::as_array)
+            .is_some_and(|args| args.iter().all(field_value)),
+        _ => value_argument(value),
+    }
+}
+
+// 欄の位置の値（Lean の `fieldValue`、脱糖の `field_value`）。全ての要素が値の式である
+// リストも欄の位置の値とする。
+fn field_value(value: &Value) -> bool {
+    match unparen(value).get("list").and_then(|row| row.get("elems")) {
+        Some(items) => items
+            .as_array()
+            .is_some_and(|items| items.iter().all(term_value)),
+        None => term_value(value),
+    }
+}
+
+// 直接呼出しで束縛して渡す実引数（Lean の `argumentValue` の否定、脱糖の
+// `argument_list_value` と `value_expression` の否定）。全ての要素が値の式であるリストは
+// 値として除き、頂上の構成子の呼出しと record の構成は束縛する。
 fn evaluated_argument(value: &Value) -> bool {
     if let Some(list) = unparen(value).get("list").and_then(|row| row.get("elems")) {
         return !list
             .as_array()
-            .is_some_and(|items| items.iter().all(value_argument));
+            .is_some_and(|items| items.iter().all(term_value));
     }
     !value_argument(value)
 }

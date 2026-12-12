@@ -1,6 +1,6 @@
 # コア計算と脱糖
 
-> この文書は、[英語版](../../../design/01-spec/01-12-core-calculus.md)（`docs/design/01-spec/01-12-core-calculus.md`）の日本語の訳である。訳の元: 英語版 `docs/design/01-spec/01-12-core-calculus.md`（blob `67c6df1355058f9b83f9949b0dfb2137490c9e67`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/01-spec/01-12-core-calculus.md)（`docs/design/01-spec/01-12-core-calculus.md`）の日本語の訳である。訳の元: 英語版 `docs/design/01-spec/01-12-core-calculus.md`（blob `1a1516ef0d18c7758a59d9e5c8f62bee8e8997a3`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -1251,7 +1251,7 @@ Eff.Covers Γ Φ ε ec
 Ty.Annotation D.core C Γ b
 ```
 
-結果は同じ文脈の `b ! ε` である。開いた規則は同じ範囲の種類列 `ks` を使い、注釈を `Ty.AnnotationR` で検査する。`ArgVal.con` は引数なし構成子（constructor）について、宣言の照合、型引数の個数と kind、空の欄、注釈を要求する。値の抽出だけでは受理せず、各引数の型・部分型・後続の具体化を `ValsTel` で再検査する。メソッドも全値の規則を使う。外部は、宣言の照合と外部呼び出しの許容条件を保った専用の `E_CallExternalValues` を使い、`Tel.bind (typeEnv ts) d.parameters` を元の Γ・Φ の実値で具体化する。
+結果は同じ文脈の `b ! ε` である。開いた規則は同じ範囲の種類列 `ks` を使い、注釈を `Ty.AnnotationR` で検査する。`ArgVal.con` は構成子の値を、宣言の照合、型引数の個数と kind、宣言された欄の型の整形式（開いた判定では深さ 0 での範囲の閉性も）、data 型の注釈、型引数で具体化した欄の型に対する各欄の値で検査する（`ArgFields`。欄の型の注釈、欄の値自身の `ArgVal` の型、欄の型への部分型）。推論した型は素の data 型 `.data cd.data ts` であり、record の構成でも同じである。構成子が record の構成子なら、`ArgVal.con` は、record 全体の篩（`RecordDecl.refinement`。record の欄の篩と欄どうしの依存を持つ。構成子の宣言は欄の基の型だけを持つ）が、欄の値から作る値の項 `.dataValue c` について事実から導けることも求める（`E_RecordRefined` と同じ義務）。欄のない構成子の値の案内は、欄を持たない record の構成子だけを受け付け、その全体の篩は `true` である。この事実は結果の型に付けない。期待する型が篩を持つときは既存の `refine` の枝が値の項で証明を求める。リストのリテラルの中でなく直接の呼出しの実引数に直接書いた record の構成は、`Expr.argValueOf?` が頂上の構成子の呼出しと record の構成を除くので、従来どおり束縛し、record の規則で検査する。述語の呼出しの受け手（`E_PredicateCall`、`E_PredicateProject` の取り出しの連鎖の根）は、それらを除かない `Expr.valueOf?` で読むので、欄を持つ構成子の値の受け手は、record 全体の篩を含めて `ArgVal.con` で検査する。値の抽出だけでは受理せず、各引数の型・部分型・後続の具体化を `ValsTel` で再検査する。メソッドも全値の規則を使う。外部は、宣言の照合と外部呼び出しの許容条件を保った専用の `E_CallExternalValues` を使い、`Tel.bind (typeEnv ts) d.parameters` を元の Γ・Φ の実値で具体化する。
 
 非値を含む直接の呼び出しは `E_CallDirect`、外部は `E_CallExternal` を使う。`Exprs.argPlan` は `argValueOf?` が返す値を `ArgPlan.direct`、失敗した元の式を `ArgPlan.evaluate` に写し、ソース順を保つ。`Exprs.values?` は同じ計画から全値だけを抽出する。`args.evaluated` は計画の評価する式だけを並べた列であり、`HasTypesQ` でその型列 `as` を検査する。`k = as.length` とすると、計画の対応から k は `argEvals args.argPlan` の長さと等しい。元の引数数と位置数の一致、`CallOk`、次の判断を要求する。
 
@@ -3844,6 +3844,8 @@ refinedのselfとTel.paramの下ではupValueTermsを使う。恒等・合成・
 実引数の列の開始位置を r とすると、宣言順（辞書を含む）の i 番目の値は r/2^i/1 に置き、推論した型から期待型への比較は (r/2^i/3, 0) に置く。i は 0 から数える。理由: 実引数の比較を規則の位置 p に置くと、同じ位置の番号 0 を使う構築全体の篩などの義務と鍵が重なるためである。各比較を値の位置からも分けることで、実引数の評価や他の引数の比較と異なる鍵で証明書（certificate）を引ける。
 
 実引数の型の義務が値や別の義務と重ならないことは `argumentObligation_ne_value`・`argumentObligation_injective`・`argumentObligation_ne_child`・`argumentObligation_ne_binary` が示す。二つの実引数列の非一致は、推論で使う二つの開始位置について `callArgumentLists_ne` が示す。リストの**値**を検査する `inferArg` は、その値の位置 p から p/0 を要素の列の開始位置とする。`inferElems` は 0 始まりの i 番目の値を p/0/1^i/0、要素の型の比較を (p/0/1^i/2, 1) に置く。要素の値と型の比較の位置の非一致は `elementCertificates_ne` が示す。
+
+欄を持つ構成子の値（record の構成を含む）を検査する `inferArg` は、その値の位置 p から p/1 を欄の列の開始位置とし、`inferFields` は 0 始まりの i 番目の欄の値を p/1/1^i/0、推論した型から、書いた型引数で具体化した欄の型への比較を (p/1/1^i/2, 1) に置く。案内の枝は `ArgGuide.conFields` で、`CheckArguments.fields` と `CheckOpenArguments.fields` が再検査する。理由: 値の位置の子 0 は、その値に導入する篩の芯と、リストの値の要素の列の開始位置にすでに使っている。欄を子 1 から始めると、値がどの枝を取るかに依らず、欄の問い合わせがそれらの鍵と重ならない。期待する型の篩の下で検査する構成子の値は芯の位置 p/0 に置くので、その欄は p/0/1 から始まる。欄の列と子 0 の非一致は `fieldCertificates_ne` が示す。構成子が record の構成子なら、値の項についての record 全体の篩の証明を (p, 1) に置く。理由: 位置 p の番号 0 はその値に導入する篩の証明に使い、欄は p/1 の下にある。この証明は `ArgGuide.conFields` の `record` が持ち、その鍵が両者と異なることは `recordValueCertificate_ne` が示す。
 
 `inferLe_binary_queries` は、部分型の推論が作る全ての問い合わせが、開始位置から子 0・1 だけをたどることを示す。`joinCertificates_ne` はこれを順方向と逆方向の推論に適用して、再帰中に番号を 0 に戻した葉を含め、両方向の問い合わせの位置が重ならないことを示す。結果の比較と型の伸張の位置は `result_ne_coercion` が区別し、record の篩と型の伸張が作る問い合わせの位置の非一致は `recordProof_ne_coercion` が示す。
 

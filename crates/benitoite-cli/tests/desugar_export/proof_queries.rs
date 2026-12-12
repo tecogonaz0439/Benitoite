@@ -1915,6 +1915,94 @@ mod tests {
     }
 
     #[test]
+    fn constants_after_list_arguments_of_constructor_values_use_declaration_limits() {
+        // 直接の呼出しの値でない実引数の列は、検査器と同じく、全ての要素が値の式（引数を持つ
+        // 構成子の呼出しと record の構成を含む）であるリストを除いて番号を振る。
+        let [corpus, builtins, stdlib, queries] = depth_documents(1, 1);
+        let mut corpus = parse("fixture corpus", corpus.as_bytes()).expect("corpus");
+        let mut queries = parse("fixture queries", queries.as_bytes()).expect("queries");
+        let template = queries["queryRows"][0].clone();
+        let row = |path: &[u32], production: u64| {
+            let mut row = template.clone();
+            row["path"] = json!(path);
+            row["productionLimit"] = json!(production);
+            row["comparisonLimit"] = json!(production * 10);
+            row
+        };
+        corpus["inputs"][0]["constants"] = json!([
+            {"package":"root","name":"first","ty":null,"body":"unit","effectiveProofSteps":100_000},
+            {"package":"root","name":"second","ty":null,"body":"unit","effectiveProofSteps":300}
+        ]);
+        let reference = |name| json!({"constName":{"name":name}});
+        let con_call = json!({"conCall":{"name":"con:1:0","tys":[],"args":["unit"]}});
+        let record = json!({"record":{"name":"con:2:0","tys":[],"positions":[0],
+            "args":[{"list":{"elem":null,"elems":[con_call.clone()]}}]}});
+        let evaluated = json!({"call":{"callee":{"funName":{}},"args":[]}});
+        // 本体の子 0 → 引数列の子 0 → 値でない実引数の i 番目（子 1 を i 回）→ 定数の子 0。
+        let first = |shift: usize| {
+            let mut path = vec![0, 0, 1, 0, 0];
+            path.extend(std::iter::repeat_n(1, shift));
+            path
+        };
+        for (element, shift) in [(con_call, 0), (record, 0), (evaluated, 1)] {
+            let surface = &mut corpus["inputs"][0]["definitions"][0]["scope"]["inScope"]["surface"];
+            surface["effectiveProofSteps"] = json!(5_000);
+            surface["body"] = json!({"last":{"expr":{"call":{"callee":{"funName":{}},"args":[
+                {"paren":{"inner":{"list":{"elem":null,"elems":[element]}}}},
+                reference("first"),
+                reference("second")
+            ]}}}});
+            let bytes = serde_json::to_vec(&corpus).expect("serialize the list argument corpus");
+            queries["basis"]["corpusSha256"] =
+                json!(digest(&bytes).expect("hash the list argument corpus"));
+            let at = |base: Vec<u32>, tail: &[u32]| {
+                let mut path = base;
+                path.extend_from_slice(tail);
+                path
+            };
+            let first_reference = at(first(shift), &[0, 20]);
+            let first_initializer = at(first(shift), &[0, 0, 20]);
+            let second_initializer = at(first(shift), &[1, 0, 0, 20]);
+            queries["queryRows"] = json!([
+                row(&first_reference, 5_000),
+                row(&first_initializer, 100_000),
+                row(&second_initializer, 300)
+            ]);
+            let respond = |request: &Value| {
+                answer(
+                    &bytes,
+                    builtins.as_bytes(),
+                    stdlib.as_bytes(),
+                    &serde_json::to_vec(request).expect("serialize the list argument queries"),
+                )
+            };
+            let responses =
+                respond(&queries).unwrap_or_else(|error| panic!("shift {shift}: {error}"));
+            let rows = responses["responses"]
+                .as_array()
+                .expect("the list argument response has a rows array");
+            assert_eq!(rows.len(), 3);
+            assert!(rows.iter().all(|row| row["status"] == "proved"));
+
+            // 一つ目の定数は呼出し元の上限でなく宣言元の上限、二つ目の定数は一つ目の行でなく
+            // 自分の行を引く。
+            for (index, path, forged) in [
+                (1, &first_initializer, 5_000_u64),
+                (2, &second_initializer, 100_000),
+            ] {
+                let mut wrong = queries.clone();
+                wrong["queryRows"][index] = row(path, forged);
+                let error =
+                    respond(&wrong).expect_err("the initializer uses its declaration limit");
+                assert!(
+                    error.contains("productionLimit differs"),
+                    "shift {shift}: {error}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn catalog_body_keeps_its_fixed_limit_in_a_multiplied_exchange() {
         let [corpus, builtins, stdlib, queries] = depth_documents(1, 1);
         let mut stdlib: Value = parse("fixture stdlib", stdlib.as_bytes()).expect("stdlib");
