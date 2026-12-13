@@ -2515,8 +2515,8 @@ fn push_exit_fact(ctx: &mut Body<'_, '_>, e: &Expr) {
         for node in tails {
             ctx.exit_facts.push((node, context));
         }
-        // `or` の条件では、Lean は条件の位置の篩付きの `or` の版の照会で偽の枝の事実を作り、
-        // 示せなければ事実を渡さない（`E_IfOnly`）。同じ照会を後で作って数える。
+        // `or` の条件では、Lean は偽の枝の事実から q を示す照会を作り、示せなければ事実を
+        // 渡さない（`E_IfOnly`）。同じ照会を後で作って数える。
         if or_condition && let Some(if_context) = if_context {
             let mut nodes = Vec::new();
             let root = or_tree(&i.cond, &mut nodes);

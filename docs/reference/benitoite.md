@@ -1221,7 +1221,7 @@ function main() -> Unit
 end function
 ```
 
-The paths are followed through the last statement of each block: the branch may end with a nested `if`/`else` or a `match` without guards whose branches and arms all end with `return`. For an `or` condition, the following statements know the negation of each side when the checker proves those facts within the proof step limit (a long `or` may need a larger `@proofSteps`); after an `else if` chain without a final `else` whose branches all end that way, they know the negation of every condition. A `match` on a local list variable whose earlier arms are `[]` and end that way, followed by one final `_` or variable arm, passes `0 < List.length(xs)` to the following statements. A branch that ends by raising a failure (`Failure.raise`) is not treated as ending.
+The paths are followed through the last statement of each block: the branch may end with a nested `if`/`else` or a `match` without guards whose branches and arms all end with `return`. For an `or` condition, the following statements know the negation of each side when the checker proves the negation of the whole condition from them within the proof step limit (a long `or` may need a larger `@proofSteps`); after an `else if` chain without a final `else` whose branches all end that way, they know the negation of every condition. A `match` on a local list variable whose earlier arms are `[]` and end that way, followed by one final `_` or variable arm, passes `0 < List.length(xs)` to the following statements. A branch that ends by raising a failure (`Failure.raise`) is not treated as ending.
 
 ```benitoite check
 import Benitoite.Unofficial.NonEmptyList

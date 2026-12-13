@@ -9362,18 +9362,19 @@ fn exiting_branch_forms_pass_false_facts_to_rest() {
 }
 
 #[test]
-fn exit_or_fact_needs_the_or_version_queries() {
-    // `or` の条件の早い `return` の後へ渡す事実は、Lean の条件の位置の篩付きの `or` の版と
-    // 同じ照会で確かめる。照会を本体の上限の中で示せなければ事実を渡さず、交換の `return` の
-    // 型も書かない（Lean の `E_IfOnly` への戻り）。事実を使わない後ろの文は受理を変えない。
+fn exit_or_fact_needs_the_q_query() {
+    // `or` の条件の早い `return` の後へ渡す事実は、Lean と同じく葉の偽の事実から q を示す照会で
+    // 確かめる（条件の位置の篩付きの `or` の版は構造的な証明書で示し、照会にしない）。照会を本体の
+    // 上限の中で示せなければ事実を渡さず、交換の `return` の型も書かない（Lean の `E_IfOnly` への
+    // 戻り）。事実を使わない後ろの文は受理を変えない。
     let head = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
     let tail = "function main() -> Unit\n  ()\nend function";
     let body = |attribute: &str, argument: &str| {
         format!(
-            "{head}{attribute}function g(x: Integer, y: Integer) -> Unit\n  if x <= 0 or y = 0 or y = 1 or y = 2 then return () end if\n  needPositive(n: {argument})\nend function\n{tail}"
+            "{head}{attribute}function g(x: Integer, y: Integer) -> Unit\n  if x <= 0 or y = 0 or y = 1 or y = 2 or y = 3 then return () end if\n  needPositive(n: {argument})\nend function\n{tail}"
         )
     };
-    // 既定の上限では、外側の段の部分型の照会を示せない。
+    // 既定の上限では、葉が 5 個の q の照会を示せない。
     let source = body("", "x");
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
     assert!(

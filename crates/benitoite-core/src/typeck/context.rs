@@ -183,9 +183,9 @@ pub enum OrNode {
 }
 
 /// `or` の条件の早い `return` の後へ偽の枝の事実を渡す if の材料。Lean は条件の位置の
-/// 篩付きの `or` の版（`CheckInfer` の `.or` の `orType`）の照会と、偽の枝の事実から q を
-/// 示す `.ifOnly` の照会を作り、示せなければ事実を渡さない（`E_IfOnly`）。処理系も同じ
-/// 照会を同じ前提と結論で作り、本体の上限で判定する（`check_exit_or_versions`）。
+/// 篩付きの `or` の版（`CheckInfer` の `.or` の `orType`）を構造的な証明書で作り、偽の枝の
+/// 事実から q を示す `.ifOnly` の照会だけを作り、示せなければ事実を渡さない（`E_IfOnly`）。
+/// 処理系も q の照会を同じ前提と結論で作り、本体の上限で判定する（`check_exit_or_versions`）。
 #[derive(Clone, Debug)]
 pub struct ExitOrPlan {
     /// 後ろの文へ渡す事実 q の節。
@@ -3929,14 +3929,14 @@ impl<'a, 'd> Body<'a, 'd> {
     /// `or` の条件の早い `return` の後へ渡す事実 q を、Lean の判定と同じく照会で確かめる。
     ///
     /// Lean は条件の位置の篩付きの `or` の版（`CheckInfer` の `.or` の `orType`）を、入れ子の
-    /// 各段で作る。左辺の事実（左辺が版を持てば、その版の偽の事実を子の位置 27 で、持たなければ
-    /// 左辺の型の偽の事実を `branchFacts` で示し、示せない事実を落とす）と右辺の偽の事実を
-    /// 並べた事実の列で `Boolean{v | v = true or (G1 and … and Gn)}` を作り、右辺からこの型への
-    /// 部分型（子の位置 3）と真の枝の `true`（子の位置 2）を示せたときだけ版を持つ。`.ifOnly`
-    /// は版の偽の事実を示し（示せない事実を落とす）、その事実から q（子の位置 2）を示せなければ、
-    /// 事実を渡さない `E_IfOnly` に戻る。処理系はこれらの照会を同じ前提と結論で作り、本体の
-    /// 上限で判定する。どれかを示せず q を示せなければ、q の節を `True` にする（交換の `return`
-    /// の型も書かない）。照会は判定にだけ使い、義務の記録（`--report=json` の照会）には加えない。
+    /// 各段で作る。版の型は事実ごとの選言の連言 `Boolean{v | (v = true or G1) and … and
+    /// (v = true or Gn)}` であり、版の事実・右辺から版の型への部分型・真の枝の `true` は、
+    /// 推論が構造から作る証明書で示し、照会にも本体の上限にも数えない。偽の枝の事実は、
+    /// 葉の型の篩を偽で開いた述語を左から右へ並べた列である。`.ifOnly` は、その事実から q
+    /// （子の位置 2）を示せなければ、事実を渡さない `E_IfOnly` に戻る。処理系はこの q の照会
+    /// だけを同じ前提と結論で作り、本体の上限で判定する。示せなければ、q の節を `True` にする
+    /// （交換の `return` の型も書かない）。照会は判定にだけ使い、義務の記録（`--report=json` の
+    /// 照会）には加えない。
     fn check_exit_or_versions(&mut self, closings: &[Closing], def: BindingId, limit: StepLimit) {
         if self.exit_or_plans.is_empty() {
             return;
@@ -3977,86 +3977,35 @@ impl<'a, 'd> Body<'a, 'd> {
         }
     }
 
-    /// `.ifOnly` の判定。条件の版の偽の事実を示し、示せた事実の下で q を示せるか。
+    /// `.ifOnly` の判定。条件の偽の事実の下で q を示せるか。
     fn exit_or_fact_holds(&self, check: &ExitOrCheck<'_>, q: &Pred) -> bool {
-        let Some(version) = self.or_version(check, check.plan.root, &[], 0) else {
+        let Some(facts) = self.or_false_facts(check, check.plan.root, 0) else {
             return false;
         };
-        // 版が無いとき、偽の枝の事実は条件の型（篩の無い Boolean）から作るので空である。
-        let kept = match version {
-            Some((b, facts)) => match self.kept_false_facts(check, &b, &facts, &[]) {
-                Some(kept) => kept,
-                None => return false,
-            },
-            None => Vec::new(),
-        };
-        self.exit_or_value_holds(check, &kept, q)
+        self.exit_or_value_holds(check, &facts, q)
     }
 
-    /// 木の節 `index` の `or` の版（型と事実の列）。`extra` は if の文脈の Φ の後ろに足す事実
-    /// （外側から内側の順）である。外の `None` は照会を作れないこと（事実を渡さない側へ倒す）、
-    /// 内の `None` は版が無いことを表す。
-    fn or_version(
+    /// 木の節 `index` の偽の事実。葉は型の篩を偽で開いた述語、`or` の節は左辺と右辺の事実を
+    /// この順に並べた列である（Lean の `or` の版の事実 `rn.drop Φ.length ++ rns`）。`None` は
+    /// 事実を作れないこと（事実を渡さない側へ倒す）を表す。
+    fn or_false_facts(
         &self,
         check: &ExitOrCheck<'_>,
         index: usize,
-        extra: &[Pred],
         depth: usize,
-    ) -> Option<Option<(Ty, Vec<Pred>)>> {
-        // 木の深さは条件の葉の数で決まる。深すぎる木は照会を作らずに事実を渡さない側へ倒す。
+    ) -> Option<Vec<Pred>> {
+        // 木の深さは条件の葉の数で決まる。深すぎる木は事実を渡さない側へ倒す。
         if depth > EXIT_OR_DEPTH_LIMIT {
             return None;
         }
-        let OrNode::Or(left, right) = *check.plan.nodes.get(index)? else {
-            return Some(None);
-        };
-        // 左辺の事実。左辺が版を持てば版の型と事実（子の位置 27）、そうでなければ左辺の型の
-        // 偽の事実（`branchFacts`）を示し、示せたものを残す。
-        let left_version = match check.plan.nodes.get(left)? {
-            OrNode::Or(..) => self.or_version(check, left, extra, depth.saturating_add(1))?,
-            OrNode::Leaf(_) => None,
-        };
-        let left_kept = match left_version {
-            Some((lt, facts)) => self.kept_false_facts(check, &lt, &facts, extra)?,
-            None => {
-                let lt = self.or_node_type(check, left)?;
-                let facts = self.false_atoms(check, left)?;
-                self.kept_false_facts(check, &lt, &facts, extra)?
+        match *check.plan.nodes.get(index)? {
+            OrNode::Leaf(_) => self.false_atoms(check, index),
+            OrNode::Or(left, right) => {
+                let mut facts = self.or_false_facts(check, left, depth.saturating_add(1))?;
+                facts.extend(self.or_false_facts(check, right, depth.saturating_add(1))?);
+                Some(facts)
             }
-        };
-        let mut right_extra = extra.to_vec();
-        right_extra.extend(left_kept.iter().cloned());
-        // 右辺の偽の事実。右辺が版を持てばその事実、そうでなければ右辺の型の篩を偽で開いた述語。
-        let right_version = match check.plan.nodes.get(right)? {
-            OrNode::Or(..) => {
-                self.or_version(check, right, &right_extra, depth.saturating_add(1))?
-            }
-            OrNode::Leaf(_) => None,
-        };
-        let (rt, right_facts) = match right_version {
-            Some((rt, facts)) => (rt, facts),
-            None => (
-                self.or_node_type(check, right)?,
-                self.false_atoms(check, right)?,
-            ),
-        };
-        let mut facts = left_kept;
-        facts.extend(right_facts);
-        if facts.is_empty() {
-            return Some(None);
         }
-        let b = self.or_version_type(&facts)?;
-        // 右辺は左辺の偽の事実の下で b へ広げる（子の位置 3）。
-        let sub = self.exit_or_sub_holds(check, &rt, &b, &right_extra)?;
-        // 真の枝の true は b の篩を左の選言肢で満たす（子の位置 2）。
-        let truth = self.exit_or_true_holds(check, &b, extra)?;
-        Some((sub && truth).then_some((b, facts)))
-    }
-
-    /// 木の節の確定した型。`or` の節は篩の無い Boolean である（Lean の `.or` の結果の型）。
-    fn or_node_type(&self, check: &ExitOrCheck<'_>, index: usize) -> Option<Ty> {
-        let ty = self.or_node_ity(check, index)?;
-        Some(self.solver.finalize(&ty, self.decls.resolved))
     }
 
     fn or_node_ity(&self, check: &ExitOrCheck<'_>, index: usize) -> Option<ITy> {
@@ -4092,24 +4041,6 @@ impl<'a, 'd> Body<'a, 'd> {
         )
     }
 
-    /// 条件の位置の `or` の型 `Boolean{v | v = true or (G1 and … and Gn)}`（Lean の `orType`）。
-    fn or_version_type(&self, facts: &[Pred]) -> Option<Ty> {
-        let mut shifted = Vec::with_capacity(facts.len());
-        for fact in facts {
-            shifted.push(fact.shift(1, 0)?);
-        }
-        let pred = Pred::Or(
-            Box::new(Pred::Compare {
-                sort: Sort::Boolean,
-                op: crate::types::refine::Comparison::Eq,
-                left: Term::Var(TermVar::Bound(0)),
-                right: Term::Boolean(true),
-            }),
-            Box::new(crate::types::refine::and_of_conjuncts(shifted)),
-        );
-        Some(self.refined_boolean(pred))
-    }
-
     fn refined_boolean(&self, pred: Pred) -> Ty {
         let ty = ITy::Refined(Box::new(IRefinedTy {
             base: super::generate::basic(crate::types::builtin::BuiltinTypeId::BOOLEAN),
@@ -4117,64 +4048,6 @@ impl<'a, 'd> Body<'a, 'd> {
             pred: crate::types::refine::SharedPred::new(pred),
         }));
         self.solver.finalize(&ty, self.decls.resolved)
-    }
-
-    /// 型 `t` の値が偽である下で、事実 `facts` の各々を示す（Lean の `branchProofs`。前提は
-    /// `(Γ.extend t).facts ++ boolCond (var 0) false :: Φ.map lift`）。示せた事実を返す。
-    fn kept_false_facts(
-        &self,
-        check: &ExitOrCheck<'_>,
-        t: &Ty,
-        facts: &[Pred],
-        extra: &[Pred],
-    ) -> Option<Vec<Pred>> {
-        let mut kept = Vec::new();
-        for fact in facts {
-            let goal = self.refined_boolean(fact.shift(1, 0)?);
-            let context = self.exit_or_context(check, t, &goal, extra, None)?;
-            let proved = super::refine_query::branch_query(&context, t, false, fact)
-                .ok()
-                .is_some_and(|query| {
-                    super::refine_check::fact_query_proved(query, &self.decls.out.adts, check.limit)
-                });
-            if proved {
-                kept.push(fact.clone());
-            }
-        }
-        Some(kept)
-    }
-
-    /// 右辺の型 `rt` から版の型 `b` への部分型（Lean の `inferLe Γ rn (child path 3) 0 rt b`）。
-    fn exit_or_sub_holds(
-        &self,
-        check: &ExitOrCheck<'_>,
-        rt: &Ty,
-        b: &Ty,
-        extra: &[Pred],
-    ) -> Option<bool> {
-        let context = self.exit_or_context(check, rt, b, extra, None)?;
-        let outcome = self.exit_or_outcome(check, rt.clone(), b.clone(), context, None);
-        let Ok(sites) = super::refine_check::decompose(rt, b, &self.decls.out.data_variances)
-        else {
-            return Some(false);
-        };
-        for site in &sites {
-            let proved = super::refine_query::site_query(&outcome, site)
-                .ok()
-                .is_some_and(|query| {
-                    super::refine_check::fact_query_proved(query, &self.decls.out.adts, check.limit)
-                });
-            if !proved {
-                return Some(false);
-            }
-        }
-        Some(true)
-    }
-
-    /// 真の枝の `true` が版の篩を満たす（Lean の `logicProofAt Γ (Γ.facts ++ Φ) (child path 2) 0`
-    /// の `orPred.open true`）。
-    fn exit_or_true_holds(&self, check: &ExitOrCheck<'_>, b: &Ty, extra: &[Pred]) -> Option<bool> {
-        Some(self.exit_or_value_query_holds(check, b, extra))
     }
 
     /// 偽の枝の事実の下で q を示す（Lean の `.ifOnly` の `logicProofAt Γ (Γ.facts ++ fn)
