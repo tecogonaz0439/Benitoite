@@ -1454,12 +1454,13 @@ fn if_expr(ctx: &mut Body<'_, '_>, e: &IfExpr) -> ITy {
         push_if_true_facts(ctx, &e.cond, &c);
         let a = expected_branch_block(ctx, e.id, &e.then_block);
         // 分岐の事実は枝の外の文へ残さない（Lean の `B_Seq`）。`if … return` の
-        // 後の文にも足さない。
+        // 後の文へ渡す偽の枝の事実は、`block` が文の並びで足す（Lean の `B_SeqFacts`）。
         ctx.value_context = outer;
         a
     };
     match &e.else_branch {
         None => {
+            remember_if_only_condition(ctx, e.id, &c);
             equal(
                 ctx,
                 basic(B::UNIT),
@@ -2134,27 +2135,20 @@ fn lambda(ctx: &mut Body<'_, '_>, e: &LambdaExpr) -> ITy {
     // 登録した後に変換する。引数より先に変換すると、結果型が引数を観測できない。
     let all_params = param_bindings.len() == e.params.len();
     let ret = match &e.ret {
-        Some(t) => {
-            let outer = ctx.decls.lambda_result.replace(t.span());
-            let ty = ctx.annotation(t);
-            ctx.decls.lambda_result = outer;
-            let ty = ctx.solver.known(ty);
-            if all_params {
-                bind_result_locals(&ty, &param_bindings)
-            } else {
-                ty
-            }
-        }
+        Some(t) => lambda_annotated_result(ctx, t, all_params, &param_bindings),
         // 注釈の無い結果型は、期待型の結果を採る（期待型の引数を指す番号は
         // このラムダの局所へ移す）。本体の `return` はこの型への流れとして
         // 義務が残るので、結果型を本体の型と等号で結ばない。
-        None => match expected
-            .as_ref()
-            .filter(|function| all_params && adoptable_lambda_position(ctx, &function.ret))
-        {
-            Some(function) => bind_result_locals(&function.ret, &param_bindings),
-            None => ctx.fresh_ty(),
-        },
+        None => {
+            ctx.lambda_return_expected.push(None);
+            match expected
+                .as_ref()
+                .filter(|function| all_params && adoptable_lambda_position(ctx, &function.ret))
+            {
+                Some(function) => bind_result_locals(&function.ret, &param_bindings),
+                None => ctx.fresh_ty(),
+            }
+        }
     };
     let old_annotation = std::mem::replace(
         &mut ctx.return_annotation,
@@ -2164,6 +2158,7 @@ fn lambda(ctx: &mut Body<'_, '_>, e: &LambdaExpr) -> ITy {
     ctx.lambda_stack.push(e.id);
     let body = ctx.block_in(&e.body, effect.clone(), Some(ret.clone()));
     ctx.lambda_stack.pop();
+    ctx.lambda_return_expected.pop();
     ctx.return_owner = old_owner;
     ctx.return_annotation = old_annotation;
     let result = lambda_result(ctx, e, ret, effect, params, body, &param_bindings);
@@ -2284,6 +2279,31 @@ fn lambda_result(
         effect: value_effect,
     }))
 }
+/// else の無い if の真の枝が必ず抜けるとき、偽の枝の事実 q を後ろの文の文脈の最後に置く
+/// （Lean の `E_IfOnlyFacts`・`B_SeqFacts`。Φ' は Φ ++ [q]）。抜ける判定は Lean の
+/// `Block.Exits` と同じ構文の判定（`always_block`）である。q を交換の `return` の型
+/// `Unit{u | q}` に書くので、真の枝の最後の文が `return` そのものの形に限る。
+/// 直前の else の無い if の条件の型を、文の並びの `push_exit_fact` のために残す。
+#[inline(never)]
+fn remember_if_only_condition(ctx: &mut Body<'_, '_>, node: NodeId, cond: &ITy) {
+    ctx.last_if_only_condition = Some((node, cond.clone()));
+}
+#[inline(never)]
+fn push_exit_fact(ctx: &mut Body<'_, '_>, e: &Expr) {
+    let Some((node, cond)) = ctx.last_if_only_condition.take() else {
+        return;
+    };
+    let Expr::If(i) = e else { return };
+    if i.id != node || i.else_branch.is_some() || !always_block(&i.then_block) {
+        return;
+    }
+    let Some(Stmt::Expr(Expr::Return(ret))) = i.then_block.stmts.last() else {
+        return;
+    };
+    if let Some(context) = super::refine_ctx::push_branch_fact(ctx, &cond, false) {
+        ctx.exit_facts.push((ret.id, context));
+    }
+}
 #[inline(never)]
 pub(super) fn block(ctx: &mut Body<'_, '_>, b: &Block) -> ITy {
     let mut result = basic(B::UNIT);
@@ -2309,6 +2329,7 @@ pub(super) fn block(ctx: &mut Body<'_, '_>, b: &Block) -> ITy {
                         e.span(),
                         ReasonKind::ExprStmt,
                     );
+                    push_exit_fact(ctx, e);
                 }
             }
             Stmt::Error(_) => result = ITy::Error,
@@ -3263,6 +3284,17 @@ fn push_arm_facts(
         });
 }
 
+/// 照合する値が（括弧を剥がした後で）局所の変数なら、スロットに元の値との関係を付ける
+/// （Lean の `.matchE` の `bindValue .related`）。関係は `finish_match_slot_values` が作る。
+#[inline(never)]
+fn record_match_slot_value(ctx: &mut Body<'_, '_>, e: &MatchExpr) {
+    if let Some(
+        candidate @ super::refine_value::ValueCandidate::Term(Term::Var(TermVar::Local(_))),
+    ) = super::refine_value::value_candidate(ctx, &e.scrutinee)
+    {
+        ctx.match_slot_values.push((e.id, candidate));
+    }
+}
 #[inline(never)]
 fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
     let scrutinee = ctx.expr(&e.scrutinee);
@@ -3275,6 +3307,9 @@ fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
     // 当たり、外側の局所とは同一視しない。型に篩が無くても常に束縛する
     // （`match_needs_slot`。sort を持たない型では作らない）。
     let slot = open_scrutinee_slot(ctx, e, &scrutinee);
+    if slot.is_some() {
+        record_match_slot_value(ctx, e);
+    }
     // 型引数を持たない型（data・record・基の型）は、生成の時点で欄の型が
     // 確定している。型引数を持つ型と型変数は、解いた後まで述語を待つ。
     // どちらも型を辿る判定にしない（深い型の複製を増やさない）。
@@ -3357,9 +3392,52 @@ fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
     result
 }
 
+/// ラムダの結果型の注釈を変換する。注釈の型そのもの（既知の型変数にする前の型）を、
+/// 本体の `return` の期待型として `lambda_return_expected` に積む。
+#[inline(never)]
+fn lambda_annotated_result(
+    ctx: &mut Body<'_, '_>,
+    t: &TypeExpr,
+    all_params: bool,
+    param_bindings: &[BindingId],
+) -> ITy {
+    let outer = ctx.decls.lambda_result.replace(t.span());
+    let ty = ctx.annotation(t);
+    ctx.decls.lambda_result = outer;
+    let annotated = if all_params {
+        bind_result_locals(&ty, param_bindings)
+    } else {
+        ty.clone()
+    };
+    ctx.lambda_return_expected.push(Some(annotated));
+    let ty = ctx.solver.known(ty);
+    if all_params {
+        bind_result_locals(&ty, param_bindings)
+    } else {
+        ty
+    }
+}
+
+/// `return` の期待型。結果型を注釈したラムダでは、注釈を指す既知の型変数の代わりに
+/// 注釈の型そのものを、if・match の枝へ期待型として渡す（Lean の `E_Lam` は注釈の結果型の下で本体を型付ける）。
+#[inline(never)]
+fn return_destination(ctx: &Body<'_, '_>) -> Option<ITy> {
+    let ret = ctx.ret.clone()?;
+    if matches!(ctx.return_owner, ReturnOwner::Lambda) {
+        Some(
+            ctx.lambda_return_expected
+                .last()
+                .cloned()
+                .flatten()
+                .unwrap_or(ret),
+        )
+    } else {
+        Some(ret)
+    }
+}
 #[inline(never)]
 fn return_expr(ctx: &mut Body<'_, '_>, e: &ReturnExpr) -> ITy {
-    let destination = ctx.ret.clone();
+    let destination = return_destination(ctx);
     mark_expected_call(ctx, &e.value, destination.as_ref());
     let t = ctx.expr(&e.value);
     if let Some(ret) = ctx.ret.clone() {

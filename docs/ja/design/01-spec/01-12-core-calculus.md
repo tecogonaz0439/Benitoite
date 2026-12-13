@@ -4424,6 +4424,8 @@ let の到達先の型付けでは、前半と後半の計算を外側の効果�
 
 【決定】`C_If` は Boolean 値 v の観測 `v.toTerm? = some t` を要求し、真枝を `boolCond t true :: Φ`、偽枝を `boolCond t false :: Φ` で検査する。`boolCond` は Boolean の等号の述語である。Refinement の計算には短絡 And/Or の独立の構成子（constructor）はない。この規則と、真偽の if 遷移に対する経路条件の代表がある。
 
+【決定】表層の判断は、else の無い `if` の真の枝が全ての経路で終わる（`Block.Exits`）とき、偽の枝の事実を同じブロックの後ろの文へ渡す。`E_IfOnlyFacts` は、その `if` を `Unit{u | q}` で型付ける。`q` は案内から読む事実である（`Refinement.Surface.Rules`）。前提は `E_IfOnly` と同じものに、偽の枝の事実 `Φn` からの `Entails (Γ.facts ++ Φn) q` と、`Unit{u | q}` の `Ty.Annotation` を加えたものである。`B_SeqFacts` は、`e` が `Unit{u | q}` の型を持ち終わらないとき、`e; rest` の `rest` を `Φ ++ [q]` の下で検査する。検査器は `q` を真の枝を終える `return` の `ty` から読み（corpus 24。07-04「交換の形式の版」）、含意は自分で確かめる証明書で示すので、書き出し側を信じない。脱糖と核は変えず、性質 1 は両方の規則を `E_IfOnly`・`B_Seq` と同じ脱糖の項で扱う。`match` の照合する値が括弧を剥がした後で局所の変数なら、検査器はその値を変数との関係付きで束縛する（`bindValue .related`）。照合する値についての腕の事実は、その変数についても成り立つ。
+
 照合の規則は、照合する型の宣言と網羅性を別々に要求する。完全な形は次のとおりである。
 
 ```lean

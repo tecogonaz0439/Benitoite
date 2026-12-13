@@ -331,6 +331,14 @@ impl Solver {
             layers.scopes.push((ty.clone(), context));
         }
     }
+    /// handle の失敗の型の範囲を登録する。範囲の外の局所を読む層は基の型に落ちる
+    /// （設計書 02-05「Determining refinement layers」）。
+    pub(super) fn layer_failure_scope(&mut self, ty: &ITy, context: Option<ValueCtxId>) {
+        if let Some(layers) = &mut self.layers {
+            layers.failure_scopes.insert(layers.scopes.len());
+            layers.scopes.push((ty.clone(), context));
+        }
+    }
     pub(super) fn layer_try(&mut self, source: ITy, target: ITy) {
         if let Some(layers) = &mut self.layers {
             layers.tries.push((source, target));

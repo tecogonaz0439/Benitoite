@@ -180,6 +180,9 @@ struct Class {
     default_base_hidden: bool,
     decided_operator: bool,
     scopes: Vec<usize>,
+    // handle の失敗の型の範囲を持つ類。演算子の層に限らず、範囲の外の局所を読む層を
+    // 基の型に落とす（handle の外へ節の局所を参照する篩を出さない）。
+    failure_scoped: bool,
     cyclic: bool,
 }
 pub(in crate::typeck) struct TryReturn {
@@ -209,6 +212,8 @@ pub(in crate::typeck) struct LayerState {
     classes: Vec<Class>,
     shapes: BTreeMap<Owner, ITy>,
     pub scopes: Vec<(ITy, Option<ValueCtxId>)>,
+    /// `scopes` のうち、handle の失敗の型の範囲の番号。
+    pub failure_scopes: HashSet<usize>,
     /// 層の類の根ごとの、`cells` の順で最初のセル。`decide` の初めに作り、`join_sources` が
     /// 引く。`decide` の間はセルも類の結びも変わらないので、作り直さない。
     class_cells: BTreeMap<usize, (Owner, usize)>,
@@ -1084,6 +1089,17 @@ impl LayerState {
         let right = self.atoms(&pair.b);
         match pair.kind {
             PairKind::Equal if !self.pair_is_use(pair) => self.equate(&left, &right, false),
+            // Fail の型の等しさは、両側が推論のセルである位置だけを同じ類にする。handle の
+            // 失敗の型が本体の raise の失敗の型と同じ層を読む。書いた型の層は類へ移さない。
+            PairKind::Equal if pair.reason.kind == ReasonKind::FailureType => {
+                if left.len() == right.len() {
+                    for (a, b) in left.iter().zip(&right) {
+                        if matches!((a, b), (Atom::Cell(_), Atom::Cell(_))) {
+                            self.equate(std::slice::from_ref(a), std::slice::from_ref(b), false);
+                        }
+                    }
+                }
+            }
             PairKind::Equal => {}
             PairKind::Base if pair.reason.kind != ReasonKind::Return => {
                 self.equate(&left, &right, true)
@@ -1512,6 +1528,7 @@ impl LayerState {
                 continue;
             };
             let ty = ty.clone();
+            let failure = self.failure_scopes.contains(&index);
             // 頂上と入れ子を同じセルの列で扱う。Equal で共有する位置の全てが、
             // 範囲の外へ出せる層だけを読む（設計書 02-05「Closing call result types」）。
             for atom in self.atoms(&ty) {
@@ -1519,6 +1536,7 @@ impl LayerState {
                     let root = self.root(id);
                     if let Some(class) = self.classes.get_mut(root) {
                         class.scopes.push(index);
+                        class.failure_scoped |= failure;
                     }
                 }
             }
@@ -2159,10 +2177,12 @@ impl LayerState {
                 let rules = class.rules.clone();
                 let mut sources = class.sources.clone();
                 let invariant = class.invariant;
+                let failure_scoped = class.failure_scoped;
                 // 元の出どころの頂上は保ち、この位置への寄与だけを層なしにする。
                 for source in &mut sources {
-                    if self.atom_is_operator(&source.atom)
-                        && (invariant
+                    let operator = self.atom_is_operator(&source.atom);
+                    if (operator || failure_scoped)
+                        && ((operator && invariant)
                             || !self.layer_in_scope(ctx, id, &self.atom_layer(&source.atom)))
                     {
                         source.atom = Atom::Fixed(None);
@@ -2182,7 +2202,9 @@ impl LayerState {
                     let value = self.evaluate_rule(solver, ctx, rule);
                     let mut layer = flatten(&value).get(position).cloned().flatten();
                     let mut operator = self.rule_is_operator(rule, position, &layer);
-                    if operator && (invariant || !self.layer_in_scope(ctx, id, &layer)) {
+                    if (operator && (invariant || !self.layer_in_scope(ctx, id, &layer)))
+                        || (failure_scoped && !self.layer_in_scope(ctx, id, &layer))
+                    {
                         layer = None;
                         operator = false;
                     }

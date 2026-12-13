@@ -277,6 +277,9 @@ pub struct TypeckOutput {
     pub builder_ops: NodeMap<BuilderOperation>,
     pub call_plans: NodeMap<CallPlan>,
     pub expr_types: NodeMap<Ty>,
+    /// else の無い if の真の枝が `return` で終わり、後ろの文へ偽の枝の事実 q を渡すときの、
+    /// その `return` の交換の型 `Unit{u | q}`（Lean の `E_IfOnlyFacts`・`B_SeqFacts`）。
+    pub exit_return_types: NodeMap<Ty>,
     /// 式の型とは別に、右辺との関係を新たに加えた束縛型を束縛文のノードで持つ。
     pub(crate) related_binding_types: crate::base::NodeMap<crate::types::Ty>,
     pub type_args: NodeMap<TypeArgs>,

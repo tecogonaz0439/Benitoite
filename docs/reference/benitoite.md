@@ -1160,7 +1160,9 @@ A field refinement cannot refer to its own or a later field (E0343), and a refin
 
 When a value flows into a refined position, the checker must prove that the known facts (parameter types, branch conditions, precise result types of operators and standard functions, and so on) imply the destination predicate. Conditions that become known facts include the condition of an `if` or `else if` in its true branch, and the negated condition in its `else` branch; the sides of an `and` in condition position, in the true branch; a `match` guard that is a comparison, a generated constructor test, or a Boolean variable bound to a comparison; the `true` and `false` arms of a `match` on a comparison (`match 0 < x with case true -> ...`); and the right operand of a short-circuit `and` or `or`. This proof is static: it runs during `check`, before anything executes.
 
-Three familiar shapes do not make the needed fact known. First, a `match` arm pattern gives facts about the matched value's own slot, not about the original variable: inside a `Shape.Circle(_)` arm, passing the matched `s` to a parameter requiring `Shape.isCircle(t)` is not proved (E0474). Use the generated constructor test in an `if` condition instead, as in `if Shape.isCircle(s) then needCircle(s) end if`. Second, comparing a call result directly in a condition does not relate that result to its argument: `if 0 < List.length(xs) then List.at(xs: xs, i: 0) end if` is rejected with E0474. Bind the result first (`bind n <- List.length(xs: xs)`, then compare `0 < n`); see [Fixing E0474 and E0475](#fixing-e0474-and-e0475). Third, a `not` condition and an `or` condition give no fact in either branch, and an `and` inside a guard does not expose its sides as facts. Write each test positively and exclude the cases one at a time with `else if`: instead of `if x <= 0 or 100 < x then () else needPositive(x) end if`, write `if x <= 0 then () else if 100 < x then () else needPositive(x) end if`.
+A `match` on a local variable relates the matched value to that variable, so the arm's facts also hold for the variable: inside the `Shape.Circle(_)` arm of `match s with`, passing `s` to a parameter requiring `Shape.isCircle(t)` is proved. When the matched expression is not a local variable, the arm pattern gives facts only about the matched value itself.
+
+Two familiar shapes do not make the needed fact known. First, comparing a call result directly in a condition does not relate that result to its argument: `if 0 < List.length(xs) then List.at(xs: xs, i: 0) end if` is rejected with E0474. Bind the result first (`bind n <- List.length(xs: xs)`, then compare `0 < n`); see [Fixing E0474 and E0475](#fixing-e0474-and-e0475). Second, a `not` condition and an `or` condition give no fact in either branch, and an `and` inside a guard does not expose its sides as facts. Write each test positively and exclude the cases one at a time with `else if`: instead of `if x <= 0 or 100 < x then () else needPositive(x) end if`, write `if x <= 0 then () else if 100 < x then () else needPositive(x) end if`.
 
 The proof search for each obligation has its own step budget. The default limit is 100000 steps per proof query (counting version `proof-steps-v1`); it can be set with `--proof-steps`, in package settings, or per function with `@proofSteps(n)` on a top-level function or an `implement` method. Exhausting the budget is E0475. A condition that is not proved is E0474; its report names the required condition and where it is required, lists known facts when available, and shows a counterexample only when one was confirmed with concrete values.
 
@@ -1200,7 +1202,26 @@ invalid
 
 E0474 means the known facts do not prove the destination predicate. The usual fixes are to establish the fact in a branch, state it in an annotation, weaken the destination predicate, or check at runtime.
 
-Establish the fact where the value is used. A fact learned in a branch does not survive an early `return`: after `if x <= 0 then return () end if`, the checker does not keep `0 < x` for what follows, so this is rejected:
+Establish the fact where the value is used. After an `if` without `else` whose branch always ends with `return`, the following statements of the same block know the negation of the condition: after `if x <= 0 then return () end if`, the checker keeps `0 < x`, so this is accepted:
+
+```benitoite check
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function f(x: Integer) -> Unit
+  if x <= 0 then
+    return ()
+  end if
+  needPositive(x)
+end function
+
+function main() -> Unit
+  bind _ <- f(1)
+end function
+```
+
+A branch that does not always end passes no fact to the following statements, so this is rejected:
 
 ```benitoite error
 function needPositive(n: Integer{v | 0 < v}) -> Unit
@@ -1209,7 +1230,7 @@ end function
 
 function f(x: Integer) -> Unit
   if x <= 0 then
-    return ()
+    ()
   end if
   needPositive(x)
 end function

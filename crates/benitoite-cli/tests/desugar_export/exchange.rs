@@ -4043,7 +4043,15 @@ impl Surface<'_> {
                 )
             }
             a::Expr::Return(v) => {
-                let ret = self.annotation(v.id, position, None)?;
+                // 後ろの文へ偽の枝の事実 q を渡す if の真の枝の `return` は、`Unit{u | q}` を書く
+                // （Lean の `E_IfOnlyFacts` が q をこの型から読む）。
+                let ret = match self.p.types.exit_return_types.get(v.id) {
+                    Some(ty) if position.control() == Position::Other => {
+                        let ty = ty.clone();
+                        self.ty(&ty)?
+                    }
+                    _ => self.annotation(v.id, position, None)?,
+                };
                 let inner = self.expr_at(
                     &v.value,
                     env,

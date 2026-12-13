@@ -1136,7 +1136,9 @@ end function
 
 値が篩付きの位置へ流れるとき、検査器は、既知の事実（パラメータの型、分岐の条件、演算子と標準の関数の精密な結果型など）が行き先の述語を含意することを示さなければならない。既知の事実になる条件には、次の形がある。`if`・`else if` の条件（真の枝）とその否定（`else` の枝）、条件の位置の `and` の両辺（真の枝）、比較・生成した構成子の検査・比較を束縛した Boolean の変数の `match` のガード、比較の `match` の `true` と `false` の腕（`match 0 < x with case true -> ...`）、短絡の `and`・`or` の右の被演算子である。この証明は静的であり、何も実行する前に `check` で行う。
 
-次の三つの形では、必要な事実は得られない。第1に、`match` の腕のパターンは、照合した値のスロットについての事実を与えるだけで、元の変数についての事実を与えない。`Shape.Circle(_)` の腕の中で、照合した `s` を `Shape.isCircle(t)` を要求する引数へ渡しても示せない（E0474）。代わりに、生成した構成子の検査を `if` の条件に使う（`if Shape.isCircle(s) then needCircle(s) end if`）。第2に、条件の中で呼び出しの結果を直接比べると、その結果と引数の関係は得られない。`if 0 < List.length(xs) then List.at(xs: xs, i: 0) end if` は E0474 で拒否する。先に束縛する（`bind n <- List.length(xs: xs)` の後に `0 < n` と比べる）。「E0474 と E0475 の直し方」を参照する。第3に、`not` の条件と `or` の条件は、どちらの枝にも事実を与えず、ガードの中の `and` もその両辺の事実を与えない。それぞれの条件を正の形で書き、`else if` で一つずつ除く。`if x <= 0 or 100 < x then () else needPositive(x) end if` ではなく、`if x <= 0 then () else if 100 < x then () else needPositive(x) end if` と書く。
+局所の変数を照合する `match` は、照合した値をその変数と関係付けるので、腕の事実はその変数についても成り立つ。`match s with` の `Shape.Circle(_)` の腕の中で、`s` を `Shape.isCircle(t)` を要求する引数へ渡すと示せる。照合する式が局所の変数でないときは、腕のパターンは照合した値そのものについての事実だけを与える。
+
+次の二つの形では、必要な事実は得られない。第1に、条件の中で呼び出しの結果を直接比べると、その結果と引数の関係は得られない。`if 0 < List.length(xs) then List.at(xs: xs, i: 0) end if` は E0474 で拒否する。先に束縛する（`bind n <- List.length(xs: xs)` の後に `0 < n` と比べる）。「E0474 と E0475 の直し方」を参照する。第2に、`not` の条件と `or` の条件は、どちらの枝にも事実を与えず、ガードの中の `and` もその両辺の事実を与えない。それぞれの条件を正の形で書き、`else if` で一つずつ除く。`if x <= 0 or 100 < x then () else needPositive(x) end if` ではなく、`if x <= 0 then () else if 100 < x then () else needPositive(x) end if` と書く。
 
 各義務の証明の探索には、照会ごとの steps の予算がある。既定は照会ごとに100000手（数え方の版は `proof-steps-v1`）であり、`--proof-steps`・パッケージの設定・トップレベルの関数か `implement` のメソッドへの `@proofSteps(n)` で選べる。予算を使い切れば E0475 である。条件を示せなければ E0474 であり、その報告は要求された条件と要求された位置を示し、得られれば既知の事実を並べ、具体の値で確かめた反例がある場合だけ反例を示す。
 
@@ -1176,7 +1178,26 @@ invalid
 
 E0474 は、既知の事実が行き先の述語を示せないことを意味する。いつもの直し方は、枝で事実を確立すること、注釈で事実を述べること、行き先の述語を弱めること、実行時に検査することである。
 
-事実は、値を使う場所で確立する。枝で学んだ事実は早い `return` を越えて残らない。`if x <= 0 then return () end if` の後に、検査器はその後の文について `0 < x` を保たない。そのため次は拒否する。
+事実は、値を使う場所で確立する。else の無い `if` の枝が必ず `return` で終わるとき、同じブロックの後ろの文は条件の否定を知る。`if x <= 0 then return () end if` の後に、検査器はその後の文について `0 < x` を保つ。そのため次は受理する。
+
+```benitoite check
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function f(x: Integer) -> Unit
+  if x <= 0 then
+    return ()
+  end if
+  needPositive(x)
+end function
+
+function main() -> Unit
+  bind _ <- f(1)
+end function
+```
+
+必ず終わるとは限らない枝は、後ろの文へ事実を渡さない。そのため次は拒否する。
 
 ```benitoite error
 function needPositive(n: Integer{v | 0 < v}) -> Unit
@@ -1185,7 +1206,7 @@ end function
 
 function f(x: Integer) -> Unit
   if x <= 0 then
-    return ()
+    ()
   end if
   needPositive(x)
 end function

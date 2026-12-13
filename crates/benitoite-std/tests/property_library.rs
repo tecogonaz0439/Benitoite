@@ -555,7 +555,8 @@ end function
             ),
             Accept,
         ),
-        // .seq と .returnE は、後続の文へ条件の否定を追加しない。
+        // E_IfOnlyFacts・B_SeqFacts: 真の枝が return で抜ける .ifOnly の後の文は、
+        // 条件の否定を使える。
         (
             "negative fact after early return",
             format!(
@@ -563,6 +564,21 @@ end function
 function negative(x: Integer) -> Integer{{v | 0 <= v}}
   if x < 0 then
     return 0
+  end if
+  return x
+end function
+"#
+            ),
+            Accept,
+        ),
+        // 真の枝が抜けない .ifOnly は、後続の文へ条件の否定を渡さない。
+        (
+            "no negative fact without an early return",
+            format!(
+                r#"{imports}
+function negative(x: Integer) -> Integer{{v | 0 <= v}}
+  if x < 0 then
+    ()
   end if
   return x
 end function

@@ -432,6 +432,7 @@ fn finish<'d>(
         );
     }
     let error_ty = ctx.fresh_ty();
+    ctx.solver.layer_failure_scope(&error_ty, ctx.value_context);
     let mut seen = BTreeMap::new();
     let mut clauses = vec![];
     let mut rigid_clause_types = vec![];

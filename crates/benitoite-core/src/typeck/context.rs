@@ -244,6 +244,16 @@ pub(super) struct Body<'a, 'd> {
     pub pending_facts: Vec<super::refine_ctx::PendingFact>,
     /// match の腕の事実を、解いた後の型から作るための材料（Lean の `HasArmsQ`）。
     pub pending_arm_facts: Vec<super::refine_ctx::PendingArmFact>,
+    /// 直前に型付けた else の無い if の、ノードと条件の型（`block` が後ろの文の事実に使う）。
+    pub last_if_only_condition: Option<(NodeId, ITy)>,
+    /// 入れ子のラムダごとの、結果型の注釈の型（`return` の期待型として枝へ渡す）。注釈の無い
+    /// ラムダは `None` を積む。
+    pub lambda_return_expected: Vec<Option<ITy>>,
+    /// 後ろの文へ渡した偽の枝の事実の節と、真の枝の終わりの `return` のノード。
+    pub exit_facts: Vec<(NodeId, ValueCtxId)>,
+    /// 照合する値が（括弧を剥がした後で）局所の変数の match と、その値の候補。
+    /// 照合する値のスロットの型に元の変数との関係を付ける（Lean の `.matchE` の `bindValue .related`）。
+    pub match_slot_values: Vec<(NodeId, super::refine_value::ValueCandidate)>,
     /// 値の式の引数・リストの要素・record の欄のスロット（設計書 02-05「Value terms and binding relations」）。
     pub slot_values: Vec<SlotValue>,
     /// 束縛した呼び出しの引数の関係を実際に作ったスロット。照会が読まないときも
@@ -471,6 +481,10 @@ impl<'a, 'd> Body<'a, 'd> {
             refine_obligation_sources: HashMap::new(),
             pending_facts: vec![],
             pending_arm_facts: Vec::new(),
+            last_if_only_condition: None,
+            lambda_return_expected: Vec::new(),
+            exit_facts: Vec::new(),
+            match_slot_values: Vec::new(),
             slot_values: vec![],
             bound_slot_relations: HashSet::new(),
             evaluated_slots: Vec::new(),
@@ -3701,6 +3715,79 @@ impl<'a, 'd> Body<'a, 'd> {
         }
     }
 
+    /// 局所の変数を照合する match のスロットの型を、確定した型 `a` と変数の項 `t` の関係の型
+    /// `R(a, t)` にする（Lean の `.matchE` が照合する値に付ける `bindValue .related`）。
+    /// 関係を作れない型（sort の無い型、範囲の対象など）では元の型のままにする。
+    fn finish_match_slot_values(&mut self, limit: StepLimit) {
+        for (call, candidate) in std::mem::take(&mut self.match_slot_values) {
+            let positions: Vec<usize> = self
+                .value_contexts
+                .iter()
+                .enumerate()
+                .filter(|(_, context)| {
+                    matches!(&context.entry, ValueCtxEntry::Arg { call: c, index: 0, .. } if *c == call)
+                })
+                .map(|(position, _)| position)
+                .collect();
+            let Some(&first) = positions.first() else {
+                continue;
+            };
+            let Some(ValueCtxEntry::Arg { ty, .. }) =
+                self.value_contexts.get(first).map(|context| &context.entry)
+            else {
+                continue;
+            };
+            let ty = self.solver.zonk(ty);
+            if self.solver.unresolved_type(&ty) || self.solver.contains_error(&ty) {
+                continue;
+            }
+            let a = self.solver.finalize(&ty, self.decls.resolved);
+            let Some(term) = super::refine_value::value_term(&candidate, &a) else {
+                continue;
+            };
+            let Ok(first_id) = u32::try_from(first) else {
+                continue;
+            };
+            if !self.term_locals_present(ValueCtxId(first_id), &term) {
+                continue;
+            }
+            let Some((_, related)) = self.relation_type(&a, &term, limit) else {
+                continue;
+            };
+            for position in positions {
+                if let Some(context) = self.value_contexts.get_mut(position)
+                    && let ValueCtxEntry::Arg { ty, .. } = &mut context.entry
+                {
+                    *ty = related.clone();
+                }
+            }
+        }
+    }
+
+    /// 後ろの文へ渡した事実 q を、真の枝の終わりの `return` の交換の型 `Unit{u | q}` にする。
+    /// 事実が `True`（使えない原子を含む条件など）なら書かず、Lean も事実を渡さない形になる。
+    fn record_exit_return_types(&mut self) {
+        for (node, context) in std::mem::take(&mut self.exit_facts) {
+            let pred = usize::try_from(context.0)
+                .ok()
+                .and_then(|index| self.value_contexts.get(index))
+                .and_then(|context| match &context.entry {
+                    ValueCtxEntry::Fact { pred, .. } if *pred != Pred::True => Some(pred.clone()),
+                    ValueCtxEntry::Fact { .. }
+                    | ValueCtxEntry::Binding { .. }
+                    | ValueCtxEntry::Arg { .. } => None,
+                });
+            let Some(pred) = pred else { continue };
+            let ty = ITy::Refined(Box::new(super::infer::IRefinedTy {
+                base: super::generate::basic(crate::types::builtin::BuiltinTypeId::UNIT),
+                binder: BinderName("value".to_string()),
+                pred: crate::types::refine::SharedPred::new(pred),
+            }));
+            let ty = self.solver.finalize(&ty, self.decls.resolved);
+            self.decls.out.exit_return_types.insert(node, ty);
+        }
+    }
+
     /// match の腕の事実を、確定した照合する値の型とパターンの束縛の型から作る
     /// （Lean の `HasArmsQ` の `pathFacts`・`fieldFacts`・`excludedTests`）。
     ///
@@ -3873,7 +3960,9 @@ impl<'a, 'd> Body<'a, 'd> {
         // 条件が呼び出しなら、事実も閉じた結果型から作る（開いたスロットを前提に
         // 残さない）。義務の文脈を写す前に材料をそろえる（設計書 01-12「Surface checking and acceptance with refinements」）。
         self.resolve_pending_facts(&closings, BRANCH_FACT_BUILD_LIMIT);
+        self.record_exit_return_types();
         // 腕の事実も、確定した照合する値の型とパターンの束縛の型から作る。
+        self.finish_match_slot_values(FIELD_RELATION_BUILD_LIMIT);
         self.resolve_pending_arm_facts();
         // リストの要素型は第二相で選び、型引数・要素・リスト全体の義務が共有する。
         // 選んだ型が外側の引数スロットを読むときの文脈だけをここで整える

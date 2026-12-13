@@ -1227,8 +1227,9 @@ end function"#,
                 Expect::Reject(C::E0474),
             ),
             (
-                // NonEmptyListEntryExamples.outerMatchDef false / (f) 照合の腕の外側の xs の拒否（実入口の #guard）。
-                "outer scrutinee is not refined by a list pattern",
+                // NonEmptyListEntryExamples.outerMatchDef false / (f) 照合する値が局所の変数なので、
+                // 腕の事実が外側の xs にも成り立つ（実入口の #guard の受理）。
+                "outer scrutinee is refined by a list pattern",
                 r#"import Benitoite.Unofficial.NonEmptyList
 function use(xs: List[Integer]) -> Integer
   return match xs with
@@ -1236,7 +1237,7 @@ function use(xs: List[Integer]) -> Integer
     case [] -> 0
   end match
 end function"#,
-                Expect::Reject(C::E0474),
+                Expect::Accept,
             ),
             (
                 // NonEmptyListEntryExamples.outerMatchDef true / (f 対照) 同じ腕の h の受理（実入口の #guard）。
@@ -5713,8 +5714,8 @@ fn expected_branch_merges_preserve_checking_boundaries() {
         ],
     );
 
-    // Lean の E_Match の対象は新しい値であり、
-    // 外側の values と同一視しない（NonEmptyListEntryExamples.outerMatchDef false）。
+    // Lean の E_Match は、照合する値が局所の変数なら、新しい値をその変数との関係付きで束縛する
+    // （NonEmptyListEntryExamples.outerMatchDef false）。腕の事実が外側の values にも成り立つ。
     let source = r#"function refined(values: List[Integer]) -> Result[List[Integer]{v | 0 < List.length(v)}, String]
   return match values with
     case [] -> Result.Error("empty")
@@ -5722,18 +5723,11 @@ fn expected_branch_merges_preserve_checking_boundaries() {
   end match
 end function"#;
     let result = check(source, &[]);
-    let ok_arm = u32::try_from(source.find("Result.Ok(values)").unwrap()).unwrap();
     let errors: Vec<_> = result.diagnostics.iter().filter(|d| d.is_error()).collect();
-    assert!(!errors.is_empty(), "the outer values must remain unrefined");
-    for error in errors {
-        assert_eq!(error.kind, ReportKind::Check);
-        assert_eq!(error.code, Some(C::E0474));
-        let span = error.primary.as_ref().unwrap().span;
-        assert!(
-            span.start.0 >= ok_arm,
-            "Error arm must be accepted: {error:#?}"
-        );
-    }
+    assert!(
+        errors.is_empty(),
+        "the outer values are refined by the arm: {errors:#?}"
+    );
 }
 // Lean: ExpectedBranchEntryExamples。各行のコメントは同ファイルの定義と
 // `#guard expected_branch%` のラベルを指す。「なし」「あり」は検査する証明書を渡さない入力と、
@@ -5917,13 +5911,12 @@ fn expected_branch_rows_follow_lean_entry() {
             Expect::Reject(C::E0474),
         ),
         // lambdaDef id。#guard「(G 末尾) 拒否（証明書なし）」「(G 末尾) 受理（証明書あり）」
-        // （`.returnE` で書いた形も「(G returnE) 受理（証明書あり）」）。Lean は証明書付きで受理するが、
-        // 処理系はラムダの return の if へ期待の型を渡さず E0474 で断る。処理系が Lean より狭い
-        // 食い違い（P1 の違反ではない）であり、この行は今の処理系の判断を固定する。
+        // （`.returnE` で書いた形も「(G returnE) 受理（証明書あり）」）。処理系は、ラムダの注釈した
+        // 結果の型を return の if へ期待の型として渡し、Lean と同じく受理する。
         (
             "lambda returns a conditional expression",
             lambda("if y >= 0 then y else 0 end if"),
-            Expect::Reject(C::E0474),
+            Expect::Accept,
         ),
         // lambdaElseDef。#guard「(G 対照 偽の枝) 拒否」。
         (

@@ -9272,6 +9272,75 @@ fn if_return_adds_no_fact_to_rest() {
 }
 
 #[test]
+fn if_return_passes_false_fact_to_rest() {
+    // 真の枝が `return` で終わる else の無い if は、偽の枝の事実を後ろの文へ渡す
+    // （Lean の `E_IfOnlyFacts`・`B_SeqFacts`）。終わらない枝の後ろには渡さない。
+    let accepted = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction g(x: Integer) -> Unit\n  if x <= 0 then\n    return ()\n  end if\n  needPositive(n: x)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let (_, _, out, diagnostics) = check_files(&[("main.bnt", accepted)], false);
+    assert!(diagnostics.is_empty(), "{diagnostics:#?}");
+    assert_eq!(
+        out.exit_return_types.iter().count(),
+        1,
+        "the return carries Unit{{u | q}}"
+    );
+    let rejected = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction log(x: Integer) -> Unit\n  ()\nend function\nfunction g2(x: Integer) -> Unit\n  if x <= 0 then\n    log(x)\n  end if\n  needPositive(n: x)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let (_, _, out, diagnostics) = check_files(&[("main.bnt", rejected)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0474)),
+        "{diagnostics:#?}"
+    );
+    assert_eq!(out.exit_return_types.iter().count(), 0);
+}
+
+#[test]
+fn lambda_return_if_reads_annotated_result() {
+    // 結果型を注釈したラムダの `return` の if は、注釈の型を枝の期待型にする（Lean の `E_Lam`）。
+    let accepted = "function f() -> Integer\n  bind g <- lambda(y: Integer) -> Integer{v | 0 <= v}\n    return if y >= 0 then y else 0 end if\n  end lambda\n  return g(y: 1)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", accepted)], false);
+    assert!(diagnostics.is_empty(), "{diagnostics:#?}");
+    let rejected = "function f() -> Integer\n  bind g <- lambda(y: Integer) -> Integer{v | 0 <= v}\n    return if y >= 0 then y else 0 - 1 end if\n  end lambda\n  return g(y: 1)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0474)),
+        "{diagnostics:#?}"
+    );
+}
+
+#[test]
+fn handled_failure_keeps_raised_refinement() {
+    // handle の失敗の型は本体の raise の失敗の型と同じ層を読み、節の値に篩が残る。
+    let source = |bound: u32| {
+        format!(
+            "import Benitoite.Unofficial.Failure\nfunction need(n: Integer{{v | {bound} < v}}) -> Unit\n  ()\nend function\nfunction f(p: Integer{{v | 0 < v}}) -> Unit\n  return handle Failure.raise(error: p) with\n    case Failure.raise(error) -> need(n: error)\n  end handle\nend function\nfunction main() -> Unit\n  ()\nend function"
+        )
+    };
+    let accepted = source(0);
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", accepted.as_str())], false);
+    assert!(diagnostics.is_empty(), "{diagnostics:#?}");
+    let rejected = source(1);
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected.as_str())], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0474)),
+        "{diagnostics:#?}"
+    );
+}
+
+#[test]
+fn match_on_local_relates_slot_to_variable() {
+    // 局所の変数を照合する match は、腕の欄の事実を元の変数の事実へ写す（Lean の `.matchE` の
+    // `bindValue .related`）。
+    let accepted = "record Box\n  value: Integer\nend record\nfunction unbox(b: Box) -> Integer{v | v = Box.value(b)}\n  return match b with\n    case Box(value: v) -> v\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", accepted)], false);
+    assert!(diagnostics.is_empty(), "{diagnostics:#?}");
+}
+
+#[test]
 fn return_uses_branch_facts() {
     // Lean の `E_ReturnTail`・`E_ReturnOther` は `return` の値を現在の文脈 Φ の下で
     // 結果型へ合わせる。Φ には `E_If`・`E_ElseIf`・`HasArmsQ.guarded`・`E_And`・
