@@ -1,0 +1,13 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+@proofSteps(185)
+function f(x: Integer, y: Integer{v | 0 < v}, s: String) -> Unit
+  if x <= 0 then return () end if
+  needPositive(n: 1)
+end function
+
+function main() -> Unit
+  f(x: 1, y: 1, s: "a")
+end function

@@ -153,6 +153,10 @@ pub(super) struct PendingFact {
     /// Lean の事実の列での置き方。真なら `Φ ++ [pred]`（if・`and`・`or` の
     /// 枝の事実）、偽なら `pred :: Φ`（guard の事実）。
     pub(super) append: bool,
+    /// 後ろの文へ渡す事実で、ほかに偽の枝の事実を連言に加える条件の型
+    /// （`or` の各辺、`else if` の連なりの各条件。`push_exit_fact`）。
+    /// 条件ごとに事実を作り、作れない条件（`True`）は連言から除く。
+    pub(super) more: Vec<ITy>,
 }
 
 /// `if`・`else if`・`and`・`or`・guard の枝に、条件の型の事実の節を足す。
@@ -189,6 +193,27 @@ fn push_branch_fact_kind(
         cond: cond.clone(),
         value,
         append,
+        more: Vec::new(),
+    });
+    Some(context)
+}
+
+/// 後ろの文へ渡す事実の節を足す。各条件の偽の枝の事実の連言である
+/// （Lean の `E_IfOnlyFacts` の q。`or` の条件では両辺の偽の事実、`else if` の
+/// 連なりでは各条件の偽の事実を、Lean の偽の枝の事実の列と同じ条件ごとに作る）。
+pub(super) fn push_exit_conjunction(ctx: &mut Body<'_, '_>, conds: &[ITy]) -> Option<ValueCtxId> {
+    let (first, rest) = conds.split_first()?;
+    ctx.value_context?;
+    let context = ctx.push_value_context(ValueCtxEntry::Fact {
+        pred: Pred::True,
+        append: true,
+    });
+    ctx.pending_facts.push(PendingFact {
+        context,
+        cond: first.clone(),
+        value: false,
+        append: true,
+        more: rest.to_vec(),
     });
     Some(context)
 }

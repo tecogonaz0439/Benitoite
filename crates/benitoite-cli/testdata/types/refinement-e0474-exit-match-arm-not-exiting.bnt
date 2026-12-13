@@ -1,0 +1,14 @@
+import Benitoite.Unofficial.NonEmptyList
+
+function h(xs: List[Integer]) -> Integer
+  match xs with
+    case [] -> ()
+    case _ -> ()
+  end match
+  bind first <- NonEmptyList.head(value: xs)
+  return first
+end function
+
+function main() -> Unit
+  bind _ <- h(xs: [1])
+end function

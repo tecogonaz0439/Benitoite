@@ -246,6 +246,10 @@ pub(super) struct Body<'a, 'd> {
     pub pending_arm_facts: Vec<super::refine_ctx::PendingArmFact>,
     /// 直前に型付けた else の無い if の、ノードと条件の型（`block` が後ろの文の事実に使う）。
     pub last_if_only_condition: Option<(NodeId, ITy)>,
+    /// 腕の事実を後ろの文へ渡す形の match（`exit_match_shape`）の候補と、その事実 q。
+    /// 文の並びが候補を置き、`match_expr` がスロットを作れたときに q を残す。
+    pub exit_matches: HashMap<NodeId, Pred>,
+    pub exit_match_fact: Option<(NodeId, Pred)>,
     /// 入れ子のラムダごとの、結果型の注釈の型（`return` の期待型として枝へ渡す）。注釈の無い
     /// ラムダは `None` を積む。
     pub lambda_return_expected: Vec<Option<ITy>>,
@@ -482,6 +486,8 @@ impl<'a, 'd> Body<'a, 'd> {
             pending_facts: vec![],
             pending_arm_facts: Vec::new(),
             last_if_only_condition: None,
+            exit_matches: HashMap::new(),
+            exit_match_fact: None,
             lambda_return_expected: Vec::new(),
             exit_facts: Vec::new(),
             match_slot_values: Vec::new(),
@@ -3656,52 +3662,85 @@ impl<'a, 'd> Body<'a, 'd> {
     /// 確かめが済むまでは広げない（設計書 01-12「Surface checking and
     /// acceptance with refinements」の原則 P1）。比較の同値の層の事実は
     /// Lean の `branchFacts` と同じ開いた選言で作る（`branch_fact`）。
+    /// 条件の型 `cond` の、値 `value` の枝の事実（`resolve_pending_facts`）。
+    fn pending_fact_pred(
+        &mut self,
+        cond: &ITy,
+        value: bool,
+        closings: &[Closing],
+        limit: StepLimit,
+    ) -> Pred {
+        let cond = self.solver.zonk(cond);
+        let cond =
+            close_type_in(&self.solver, self.decls.resolved, &cond, closings, true).unwrap_or(cond);
+        if arg_slot_calls_in_ty(&cond).is_empty() {
+            let atoms = super::refine_ctx::branch_atoms(&cond).unwrap_or_default();
+            let mut usable = 0usize;
+            for atom in &atoms {
+                // 比較の結果の同値の層は、オペレーターの型付けの規則が
+                // 真偽それぞれの側の述語を保証する。Lean も同じ層に外部の
+                // 証明書を渡して枝の事実にする（Lean の `integer_true_branch`）。
+                let comparison = super::refine_ctx::comparison_branch_atom(atom, value);
+                let opened = comparison
+                    .clone()
+                    .unwrap_or_else(|| super::refine_ctx::open_branch_atom(atom, value));
+                // Lean の `logicProof` の直接の `use` と閉じた結論の候補。
+                let direct = atoms.contains(&opened);
+                let closed = crate::proof::steps::with_meter(
+                    limit.value,
+                    crate::proof::steps::NoRecord,
+                    |meter| {
+                        crate::proof::closed::closed_true(
+                            &opened,
+                            crate::proof::steps::Phase::Input,
+                            meter,
+                        )
+                    },
+                )
+                .0
+                .unwrap_or(false);
+                if comparison.is_some() || direct || closed {
+                    usable = usable.saturating_add(1);
+                }
+            }
+            let all_usable = usable == atoms.len();
+            if all_usable {
+                super::refine_ctx::branch_fact(&cond, value).unwrap_or(Pred::True)
+            } else {
+                // 証明できない原子を含む事実は、連言の一部だけを残さない
+                // （Lean の `factsEntailed` は事実の全体を要求する）。
+                Pred::True
+            }
+        } else {
+            Pred::True
+        }
+    }
+
     fn resolve_pending_facts(&mut self, closings: &[Closing], limit: StepLimit) {
         let facts = std::mem::take(&mut self.pending_facts);
         for fact in facts {
-            let cond = self.solver.zonk(&fact.cond);
-            let cond = close_type_in(&self.solver, self.decls.resolved, &cond, closings, true)
-                .unwrap_or(cond);
-            let pred = if arg_slot_calls_in_ty(&cond).is_empty() {
-                let atoms = super::refine_ctx::branch_atoms(&cond).unwrap_or_default();
-                let mut usable = 0usize;
-                for atom in &atoms {
-                    // 比較の結果の同値の層は、オペレーターの型付けの規則が
-                    // 真偽それぞれの側の述語を保証する。Lean も同じ層に外部の
-                    // 証明書を渡して枝の事実にする（Lean の `integer_true_branch`）。
-                    let comparison = super::refine_ctx::comparison_branch_atom(atom, fact.value);
-                    let opened = comparison
-                        .clone()
-                        .unwrap_or_else(|| super::refine_ctx::open_branch_atom(atom, fact.value));
-                    // Lean の `logicProof` の直接の `use` と閉じた結論の候補。
-                    let direct = atoms.contains(&opened);
-                    let closed = crate::proof::steps::with_meter(
-                        limit.value,
-                        crate::proof::steps::NoRecord,
-                        |meter| {
-                            crate::proof::closed::closed_true(
-                                &opened,
-                                crate::proof::steps::Phase::Input,
-                                meter,
-                            )
-                        },
-                    )
-                    .0
-                    .unwrap_or(false);
-                    if comparison.is_some() || direct || closed {
-                        usable = usable.saturating_add(1);
+            let first = self.pending_fact_pred(&fact.cond, fact.value, closings, limit);
+            let pred = if fact.more.is_empty() {
+                first
+            } else {
+                // 条件ごとの事実のうち作れたものの連言（Lean は条件ごとに事実を示し、
+                // 示せない事実を落とす）。一つも作れなければ `True` にする。
+                let mut parts: Vec<Pred> = Vec::new();
+                for p in std::iter::once(first).chain(
+                    fact.more
+                        .iter()
+                        .map(|cond| self.pending_fact_pred(cond, fact.value, closings, limit))
+                        .collect::<Vec<_>>(),
+                ) {
+                    if p != Pred::True {
+                        parts.push(p);
                     }
                 }
-                let all_usable = usable == atoms.len();
-                if all_usable {
-                    super::refine_ctx::branch_fact(&cond, fact.value).unwrap_or(Pred::True)
-                } else {
-                    // 証明できない原子を含む事実は、連言の一部だけを残さない
-                    // （Lean の `factsEntailed` は事実の全体を要求する）。
+                if parts.is_empty() {
                     Pred::True
+                } else {
+                    crate::types::refine::and_of_conjuncts(parts)
                 }
-            } else {
-                Pred::True
             };
             if let Some(context) = usize::try_from(fact.context.0)
                 .ok()
@@ -3729,36 +3768,37 @@ impl<'a, 'd> Body<'a, 'd> {
                 })
                 .map(|(position, _)| position)
                 .collect();
-            let Some(&first) = positions.first() else {
-                continue;
-            };
-            let Some(ValueCtxEntry::Arg { ty, .. }) =
-                self.value_contexts.get(first).map(|context| &context.entry)
-            else {
-                continue;
-            };
-            let ty = self.solver.zonk(ty);
-            if self.solver.unresolved_type(&ty) || self.solver.contains_error(&ty) {
-                continue;
-            }
-            let a = self.solver.finalize(&ty, self.decls.resolved);
-            let Some(term) = super::refine_value::value_term(&candidate, &a) else {
-                continue;
-            };
-            let Ok(first_id) = u32::try_from(first) else {
-                continue;
-            };
-            if !self.term_locals_present(ValueCtxId(first_id), &term) {
-                continue;
-            }
-            let Some((_, related)) = self.relation_type(&a, &term, limit) else {
-                continue;
-            };
+            // 同じ match のスロットの節が複数の鎖にあるとき（同じ式を二度型付けるときなど）、
+            // 節ごとに型と、関係の項の局所がその節の文脈にあるかを確かめる。
             for position in positions {
+                let Some(ValueCtxEntry::Arg { ty, .. }) = self
+                    .value_contexts
+                    .get(position)
+                    .map(|context| &context.entry)
+                else {
+                    continue;
+                };
+                let ty = self.solver.zonk(ty);
+                if self.solver.unresolved_type(&ty) || self.solver.contains_error(&ty) {
+                    continue;
+                }
+                let a = self.solver.finalize(&ty, self.decls.resolved);
+                let Some(term) = super::refine_value::value_term(&candidate, &a) else {
+                    continue;
+                };
+                let Ok(id) = u32::try_from(position) else {
+                    continue;
+                };
+                if !self.term_locals_present(ValueCtxId(id), &term) {
+                    continue;
+                }
+                let Some((_, related)) = self.relation_type(&a, &term, limit) else {
+                    continue;
+                };
                 if let Some(context) = self.value_contexts.get_mut(position)
                     && let ValueCtxEntry::Arg { ty, .. } = &mut context.entry
                 {
-                    *ty = related.clone();
+                    *ty = related;
                 }
             }
         }

@@ -2280,32 +2280,222 @@ fn lambda_result(
     }))
 }
 /// else の無い if の真の枝が必ず抜けるとき、偽の枝の事実 q を後ろの文の文脈の最後に置く
-/// （Lean の `E_IfOnlyFacts`・`B_SeqFacts`。Φ' は Φ ++ [q]）。抜ける判定は Lean の
-/// `Block.Exits` と同じ構文の判定（`always_block`）である。q を交換の `return` の型
-/// `Unit{u | q}` に書くので、真の枝の最後の文が `return` そのものの形に限る。
+/// （Lean の `E_IfOnlyFacts`・`B_SeqFacts`。Φ' は Φ ++ [q]）。q を交換の型 `Unit{u | q}` に
+/// 書くので、真の枝は、最後の文を辿って `return` に着く形に限る（`exit_tails`）。`else if` の
+/// 連なりで、最後の else が無く、全ての枝がその形のときは、各条件の偽の事実の連言を q にする
+/// （Lean の `E_ElseIf` は二つの枝の型 `Unit{u | q}` を結ぶ）。
 /// 直前の else の無い if の条件の型を、文の並びの `push_exit_fact` のために残す。
 #[inline(never)]
 fn remember_if_only_condition(ctx: &mut Body<'_, '_>, node: NodeId, cond: &ITy) {
     ctx.last_if_only_condition = Some((node, cond.clone()));
 }
-#[inline(never)]
-fn push_exit_fact(ctx: &mut Body<'_, '_>, e: &Expr) {
-    let Some((node, cond)) = ctx.last_if_only_condition.take() else {
-        return;
-    };
-    let Expr::If(i) = e else { return };
-    if i.id != node || i.else_branch.is_some() || !always_block(&i.then_block) {
+/// 必ず抜ける枝の、型を決める経路の終わりの `return` と `match` を集める。Lean のブロックの
+/// 型は最後の文の型であり、`if`・`else` は二つの枝の型を、`match` は注釈の型を持つ。
+/// 最後の文を辿って全ての経路が `return` に着くときだけ真を返す（`Block.Exits` より狭い）。
+fn exit_tails(b: &Block, out: &mut Vec<NodeId>) -> bool {
+    match b.stmts.last() {
+        Some(Stmt::Expr(e)) => exit_tail_expr(e, out),
+        Some(Stmt::Bind(_) | Stmt::Error(_)) | None => false,
+    }
+}
+fn exit_tail_expr(e: &Expr, out: &mut Vec<NodeId>) -> bool {
+    match e {
+        Expr::Return(r) => {
+            out.push(r.id);
+            true
+        }
+        Expr::Paren(p) => exit_tail_expr(&p.inner, out),
+        Expr::Block(b) => exit_tails(&b.body, out),
+        Expr::If(i) => exit_tail_if(i, out),
+        Expr::Match(m) => {
+            if m.arms.is_empty() || m.arms.iter().any(|a| a.guard.is_some()) {
+                return false;
+            }
+            for arm in &m.arms {
+                if !exit_tails(&arm.body, out) {
+                    return false;
+                }
+            }
+            out.push(m.id);
+            true
+        }
+        Expr::Lit(_)
+        | Expr::Interp(_)
+        | Expr::Name(_)
+        | Expr::Unit(_)
+        | Expr::List(_)
+        | Expr::Call(_)
+        | Expr::Record(_)
+        | Expr::Binary(_)
+        | Expr::Unary(_)
+        | Expr::Pipe(_)
+        | Expr::Lambda(_)
+        | Expr::Try(_)
+        | Expr::Lazy(_)
+        | Expr::With(_)
+        | Expr::Handle(_)
+        | Expr::Resume(_)
+        | Expr::Error(_) => false,
+    }
+}
+fn exit_tail_if(i: &IfExpr, out: &mut Vec<NodeId>) -> bool {
+    exit_tails(&i.then_block, out)
+        && match &i.else_branch {
+            Some(ElseBranch::Block(b)) => exit_tails(b, out),
+            Some(ElseBranch::If(n)) => exit_tail_if(n, out),
+            None => false,
+        }
+}
+/// `or` の木（括弧を含む）の葉。後ろの文へ渡す事実は各葉の偽の事実の連言である
+/// （Lean の条件の位置の篩付きの `or` の版）。
+fn or_leaves<'a>(e: &'a Expr, out: &mut Vec<&'a Expr>) {
+    if let Expr::Paren(p) = e {
+        return or_leaves(&p.inner, out);
+    }
+    if let Expr::Binary(b) = e
+        && b.op == BinOp::Or
+    {
+        or_leaves(&b.lhs, out);
+        or_leaves(&b.rhs, out);
         return;
     }
-    let Some(Stmt::Expr(Expr::Return(ret))) = i.then_block.stmts.last() else {
+    out.push(e);
+}
+/// 腕の事実を後ろの文へ渡す match の形。最後の腕だけが終わらず、そのパターンは変数か
+/// `_` で、前の腕は全て `[]` のパターンで、最後の文を辿って `return` に着く。ガードは無い。
+/// 後ろの文へ渡す事実は、前の腕の除外（Lean の `excludedTests`）`0 < List.length(xs)` を、
+/// 照合する値のスロットから元の変数 `xs` へ写したものである（リストの関係は長さの等式）。
+fn exit_match_shape(e: &MatchExpr) -> bool {
+    let Some((last, earlier)) = e.arms.split_last() else {
+        return false;
+    };
+    !earlier.is_empty()
+        && e.arms.iter().all(|arm| arm.guard.is_none())
+        && matches!(
+            last.patterns.as_slice(),
+            [Pattern::Wildcard(_) | Pattern::Var(_)]
+        )
+        && !always_block(&last.body)
+        && earlier.iter().all(|arm| {
+            arm.patterns.iter().all(|p| {
+                matches!(p, Pattern::List(l)
+                    if l.before.is_empty() && l.rest.is_none() && l.after.is_empty())
+            }) && exit_tails(&arm.body, &mut Vec::new())
+        })
+}
+/// 文の並び（最後の文を除く）の match が `exit_match_shape` で、照合する値が局所の変数なら、q の候補を置く。
+#[inline(never)]
+fn set_exit_matches(ctx: &mut Body<'_, '_>, b: &Block) {
+    let Some((_, earlier)) = b.stmts.split_last() else {
         return;
     };
-    if let Some(context) = super::refine_ctx::push_branch_fact(ctx, &cond, false) {
-        ctx.exit_facts.push((ret.id, context));
+    for s in earlier {
+        if let Stmt::Expr(e) = s {
+            set_exit_match(ctx, e);
+        }
+    }
+}
+fn set_exit_match(ctx: &mut Body<'_, '_>, e: &Expr) {
+    let Expr::Match(m) = e else { return };
+    if !exit_match_shape(m) {
+        return;
+    }
+    let Some(super::refine_value::ValueCandidate::Term(term @ Term::Var(TermVar::Local(_)))) =
+        super::refine_value::value_candidate(ctx, &m.scrutinee)
+    else {
+        return;
+    };
+    let q = Pred::Lt(
+        Term::Integer(0),
+        Term::Measure(crate::types::refine::Measure::ListLength, Box::new(term)),
+    );
+    ctx.exit_matches.insert(m.id, q);
+}
+/// `match_expr` が結果の型を `Unit{u | q}` にした match の後ろの文へ q を置き、前の腕の
+/// 終わりの `return` と match の交換の型に `Unit{u | q}` を記録する。
+#[inline(never)]
+fn push_exit_match_fact(ctx: &mut Body<'_, '_>, e: &Expr) {
+    let Expr::Match(m) = e else { return };
+    let Some((node, q)) = ctx.exit_match_fact.take() else {
+        return;
+    };
+    if node != m.id || ctx.value_context.is_none() {
+        return;
+    }
+    let context = ctx.push_value_context(ValueCtxEntry::Fact {
+        pred: q,
+        append: true,
+    });
+    let mut tails = vec![m.id];
+    if let Some((_, earlier)) = m.arms.split_last() {
+        for arm in earlier {
+            exit_tails(&arm.body, &mut tails);
+        }
+    }
+    for node in tails {
+        ctx.exit_facts.push((node, context));
+    }
+}
+#[inline(never)]
+fn push_exit_fact(ctx: &mut Body<'_, '_>, e: &Expr) {
+    push_exit_match_fact(ctx, e);
+    let Some((node, last_cond)) = ctx.last_if_only_condition.take() else {
+        return;
+    };
+    let Expr::If(first) = e else { return };
+    // `if c1 then … else if c2 then … else if cn then … end if` の各枝が終わりで抜ける形。
+    let mut tails = Vec::new();
+    let mut chain = Vec::new();
+    let mut i = first;
+    loop {
+        if !always_block(&i.then_block) || !exit_tails(&i.then_block, &mut tails) {
+            return;
+        }
+        chain.push(i);
+        match &i.else_branch {
+            None => break,
+            Some(ElseBranch::If(next)) => i = next,
+            Some(ElseBranch::Block(_)) => return,
+        }
+    }
+    if i.id != node {
+        return;
+    }
+    // 前の条件は今の偽の枝の事実（条件の型の事実）を、最後の条件は `or` の両辺の偽の事実を使う。
+    let mut conds = Vec::new();
+    let earlier_conds = chain.split_last().map_or(&[][..], |(_, earlier)| earlier);
+    for earlier in earlier_conds {
+        match ctx.expr_types.get(earlier.cond.id()) {
+            Some(ty) => conds.push(ty.clone()),
+            None => return,
+        }
+    }
+    let mut leaves = Vec::new();
+    or_leaves(&i.cond, &mut leaves);
+    if leaves.len() > 1 {
+        for leaf in leaves {
+            match ctx.expr_types.get(leaf.id()) {
+                Some(ty) => conds.push(ty.clone()),
+                None => return,
+            }
+        }
+    } else {
+        conds.push(last_cond);
+    }
+    let context = if let [only] = conds.as_slice() {
+        super::refine_ctx::push_branch_fact(ctx, only, false)
+    } else {
+        super::refine_ctx::push_exit_conjunction(ctx, &conds)
+    };
+    if let Some(context) = context {
+        for node in tails {
+            ctx.exit_facts.push((node, context));
+        }
     }
 }
 #[inline(never)]
 pub(super) fn block(ctx: &mut Body<'_, '_>, b: &Block) -> ITy {
+    set_exit_matches(ctx, b);
     let mut result = basic(B::UNIT);
     for (i, s) in b.stmts.iter().enumerate() {
         match s {
@@ -3295,10 +3485,51 @@ fn record_match_slot_value(ctx: &mut Body<'_, '_>, e: &MatchExpr) {
         ctx.match_slot_values.push((e.id, candidate));
     }
 }
+/// 文の並びが置いた `exit_matches` の候補が、この match のものなら取り出す。
+#[inline(never)]
+fn take_exit_match(ctx: &mut Body<'_, '_>, node: NodeId) -> Option<Pred> {
+    if ctx.exit_matches.is_empty() {
+        return None;
+    }
+    ctx.exit_matches.remove(&node)
+}
+/// 腕の事実を後ろの文へ渡す match は、結果の型を `Unit{u | q}` にする（Lean の `E_Match` の
+/// 結果の型。交換の `matchE` の型）。終わらない腕は、その腕の文脈で `Unit{u | q}` へ型付ける。
+/// 照合する値のスロットと元の変数の関係が無いと q を示せないので、スロットを作れたときに限る。
+/// 返す真偽は、前の腕の除外の事実を積むか（Lean の `excludedTests`）である。
+#[inline(never)]
+fn exit_match_result(ctx: &mut Body<'_, '_>, e: &MatchExpr, slot: bool, result: &mut ITy) -> bool {
+    // 照合する値は局所の変数なので、候補は照合する値の型付けの後に取り出してよい。
+    let Some(q) = take_exit_match(ctx, e.id) else {
+        return false;
+    };
+    if !slot
+        || !ctx
+            .match_slot_values
+            .last()
+            .is_some_and(|(id, _)| *id == e.id)
+    {
+        return false;
+    }
+    let destination = ITy::Refined(Box::new(super::infer::IRefinedTy {
+        base: basic(B::UNIT),
+        binder: BinderName("value".to_string()),
+        pred: crate::types::refine::SharedPred::new(q.clone()),
+    }));
+    ctx.expected_destinations.insert(e.id, destination.clone());
+    for arm in &e.arms {
+        if let Some(Stmt::Expr(last)) = arm.body.stmts.last() {
+            mark_expected_call(ctx, last, Some(&destination));
+        }
+    }
+    ctx.exit_match_fact = Some((e.id, q));
+    *result = destination;
+    true
+}
 #[inline(never)]
 fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
     let scrutinee = ctx.expr(&e.scrutinee);
-    let result = expected_branch_result(ctx, e.id);
+    let mut result = expected_branch_result(ctx, e.id);
     let mut sources = Vec::with_capacity(e.arms.len());
     // 合流の含意は、腕のパターンの事実を積む前の文脈で判定する。
     let join_context = value_context_id(ctx);
@@ -3310,6 +3541,7 @@ fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
     if slot.is_some() {
         record_match_slot_value(ctx, e);
     }
+    let exit_exclusions = exit_match_result(ctx, e, slot.is_some(), &mut result);
     // 型引数を持たない型（data・record・基の型）は、生成の時点で欄の型が
     // 確定している。型引数を持つ型と型変数は、解いた後まで述語を待つ。
     // どちらも型を辿る判定にしない（深い型の複製を増やさない）。
@@ -3346,21 +3578,25 @@ fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
         let t = ctx.block(&arm.body);
         let value = block_value_candidate(ctx, &arm.body);
         let arm_reason = reason(arm.body.span, ReasonKind::MatchArms);
-        // 腕の合流の出どころを記録する（Lean の `E_Match` と `inferArmsFuel` の
-        // `joinType`、第7.2.6節）。
-        sources.push(JoinSource {
-            ty: t.clone(),
-            ctx: join_context,
-            value: value.clone(),
-            reason: arm_reason.clone(),
-        });
-        flow_with_reason_value(ctx, t, result.clone(), arm_reason, value);
+        // 腕の事実を後ろの文へ渡す match の抜ける腕は、終わりの `return` の交換の型を
+        // `Unit{u | q}` にするので、Lean も照会を作らない（`return` の型をそのまま結ぶ）。
+        if !(exit_exclusions && always_block(&arm.body)) {
+            // 腕の合流の出どころを記録する（Lean の `E_Match` と `inferArmsFuel` の
+            // `joinType`、第7.2.6節）。
+            sources.push(JoinSource {
+                ty: t.clone(),
+                ctx: join_context,
+                value: value.clone(),
+                reason: arm_reason.clone(),
+            });
+            flow_with_reason_value(ctx, t, result.clone(), arm_reason, value);
+        }
         // 次の腕は、前の腕の除外の鎖の下で読む。腕の束縛と事実は外へ残さない。
         ctx.value_context = exclusion_context.or(slot).or(saved_context);
         // 最後の腕の除外は、後の腕が無いので作らない。
         if arm.guard.is_none()
             && slot.is_some()
-            && field_capable
+            && (field_capable || exit_exclusions)
             && arm_index.saturating_add(1) < e.arms.len()
             && let Some(pred) =
                 super::refine_ctx::excluded_arm_pred(ctx, &slot_value, &arm.patterns)

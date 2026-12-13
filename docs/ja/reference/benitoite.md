@@ -1178,7 +1178,7 @@ invalid
 
 E0474 は、既知の事実が行き先の述語を示せないことを意味する。いつもの直し方は、枝で事実を確立すること、注釈で事実を述べること、行き先の述語を弱めること、実行時に検査することである。
 
-事実は、値を使う場所で確立する。else の無い `if` の枝が必ず `return` で終わるとき、同じブロックの後ろの文は条件の否定を知る。`if x <= 0 then return () end if` の後に、検査器はその後の文について `0 < x` を保つ。そのため次は受理する。
+事実は、値を使う場所で確立する。else の無い `if` の枝が全ての経路で `return` に着くとき、同じブロックの後ろの文は条件の否定を知る。`if x <= 0 then return () end if` の後に、検査器はその後の文について `0 < x` を保つ。そのため次は受理する。
 
 ```benitoite check
 function needPositive(n: Integer{v | 0 < v}) -> Unit
@@ -1194,6 +1194,37 @@ end function
 
 function main() -> Unit
   bind _ <- f(1)
+end function
+```
+
+経路は各ブロックの最後の文を辿る。枝は、全ての枝と腕が `return` で終わる入れ子の `if`・`else` や `match` で終わってもよい。`or` の条件では、後ろの文は両辺の否定を知る。最後の `else` の無い `else if` の連なりで全ての枝がそう終わるときは、全ての条件の否定を知る。局所のリストの変数を照合する `match` で、前の腕が `[]` でそう終わり、最後の腕が一つの `_` か変数の腕なら、後ろの文へ `0 < List.length(xs)` を渡す。失敗を上げて終わる枝（`Failure.raise`）は終わると見ない。
+
+```benitoite check
+import Benitoite.Unofficial.NonEmptyList
+
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function f(x: Integer, y: Integer) -> Unit
+  if x <= 0 or y <= 0 then
+    return ()
+  end if
+  needPositive(x)
+  needPositive(y)
+end function
+
+function first(xs: List[Integer]) -> Integer
+  match xs with
+    case [] -> return 0
+    case _ -> ()
+  end match
+  return NonEmptyList.head(value: xs)
+end function
+
+function main() -> Unit
+  bind _ <- f(x: 1, y: 1)
+  bind _ <- first(xs: [1])
 end function
 ```
 

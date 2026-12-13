@@ -1202,7 +1202,7 @@ invalid
 
 E0474 means the known facts do not prove the destination predicate. The usual fixes are to establish the fact in a branch, state it in an annotation, weaken the destination predicate, or check at runtime.
 
-Establish the fact where the value is used. After an `if` without `else` whose branch always ends with `return`, the following statements of the same block know the negation of the condition: after `if x <= 0 then return () end if`, the checker keeps `0 < x`, so this is accepted:
+Establish the fact where the value is used. After an `if` without `else` whose branch reaches `return` on every path, the following statements of the same block know the negation of the condition: after `if x <= 0 then return () end if`, the checker keeps `0 < x`, so this is accepted:
 
 ```benitoite check
 function needPositive(n: Integer{v | 0 < v}) -> Unit
@@ -1218,6 +1218,37 @@ end function
 
 function main() -> Unit
   bind _ <- f(1)
+end function
+```
+
+The paths are followed through the last statement of each block: the branch may end with a nested `if`/`else` or a `match` whose branches and arms all end with `return`. For an `or` condition, the following statements know the negation of each side; after an `else if` chain without a final `else` whose branches all end that way, they know the negation of every condition. A `match` on a local list variable whose earlier arms are `[]` and end that way, followed by one final `_` or variable arm, passes `0 < List.length(xs)` to the following statements. A branch that ends by raising a failure (`Failure.raise`) is not treated as ending.
+
+```benitoite check
+import Benitoite.Unofficial.NonEmptyList
+
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function f(x: Integer, y: Integer) -> Unit
+  if x <= 0 or y <= 0 then
+    return ()
+  end if
+  needPositive(x)
+  needPositive(y)
+end function
+
+function first(xs: List[Integer]) -> Integer
+  match xs with
+    case [] -> return 0
+    case _ -> ()
+  end match
+  return NonEmptyList.head(value: xs)
+end function
+
+function main() -> Unit
+  bind _ <- f(x: 1, y: 1)
+  bind _ <- first(xs: [1])
 end function
 ```
 

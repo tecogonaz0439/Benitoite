@@ -4037,9 +4037,18 @@ impl Surface<'_> {
                     "rangeParams":self.coverage_range_params(),
                     "scrutineeTy":scrutinee_ty,
                     "arms":coverage_arms}));
+                // 後ろの文へ事実 q を渡す if の真の枝の終わりの `match` は、`Unit{u | q}` を書く
+                // （`return` と同じ。Lean は真の枝の型からこの q を読む）。
+                let ret = match self.p.types.exit_return_types.get(v.id) {
+                    Some(ty) if position.control() == Position::Other => {
+                        let ty = ty.clone();
+                        self.ty(&ty)?
+                    }
+                    _ => self.annotation(v.id, position, Some(v))?,
+                };
                 tagged(
                     "matchE",
-                    json!({"ret":self.annotation(v.id,position,Some(v))?,"scrutinee":scrutinee,"arms":arms}),
+                    json!({"ret":ret,"scrutinee":scrutinee,"arms":arms}),
                 )
             }
             a::Expr::Return(v) => {

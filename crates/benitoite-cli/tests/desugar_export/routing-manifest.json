@@ -25942,5 +25942,133 @@
     ],
     "scopes": {},
     "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-exit-or.bnt",
+    "version": 24,
+    "excluded": [],
+    "scopes": {
+      "inScope": 3
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-exit-nested-if.bnt",
+    "version": 24,
+    "excluded": [],
+    "scopes": {
+      "inScope": 3
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-exit-match-tail.bnt",
+    "version": 24,
+    "excluded": [],
+    "scopes": {
+      "inScope": 3
+    },
+    "coverage": {
+      "matches": 1,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-exit-match-arm.bnt",
+    "version": 24,
+    "excluded": [],
+    "scopes": {
+      "inScope": 2
+    },
+    "coverage": {
+      "matches": 1,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-exit-else-if-chain.bnt",
+    "version": 24,
+    "excluded": [],
+    "scopes": {
+      "inScope": 3
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-exit-step-limit.bnt",
+    "version": 24,
+    "excluded": [],
+    "scopes": {
+      "inScope": 3
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-e0474-exit-and.bnt",
+    "version": 24,
+    "excluded": [
+      "Some(E0474)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-e0474-exit-else-not-exiting.bnt",
+    "version": 24,
+    "excluded": [
+      "Some(E0474)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-e0474-exit-else-if-not-exiting.bnt",
+    "version": 24,
+    "excluded": [
+      "Some(E0474)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-e0474-exit-match-arm-not-exiting.bnt",
+    "version": 24,
+    "excluded": [
+      "Some(E0474)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-e0474-exit-or-weaker.bnt",
+    "version": 24,
+    "excluded": [
+      "Some(E0474)"
+    ],
+    "scopes": {},
+    "coverage": null
   }
 ]

@@ -9244,9 +9244,10 @@ end function"
 }
 
 #[test]
-fn if_return_adds_no_fact_to_rest() {
-    // `B_Seq` は `if … return` の後の文に枝の事実を足さない。`b` は篩の無い
-    // `Boolean` であり、`needFalse` の位置に `b = false` の事実は無い。
+fn if_return_on_unrefined_condition_adds_no_fact_to_rest() {
+    // 条件 `b` の型は篩の無い `Boolean` なので、偽の枝の事実が無く（Lean の `branchFacts`
+    // は篩の無い型から事実を作らない）、`if … return` の後の文へ渡す事実も無い。
+    // `needFalse` の位置に `b = false` の事実は無い。
     let source = "function needFalse(b: Boolean{v | v = false}) -> Unit\n  ()\nend function\nfunction f(b: Boolean) -> Unit\n  if b then\n    return ()\n  end if\n  needFalse(b)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
@@ -9292,6 +9293,72 @@ fn if_return_passes_false_fact_to_rest() {
         "{diagnostics:#?}"
     );
     assert_eq!(out.exit_return_types.iter().count(), 0);
+}
+
+#[test]
+fn exiting_branch_forms_pass_false_facts_to_rest() {
+    // 真の枝の終わりの文を辿って全ての経路が `return` に着く形（入れ子の if・else、
+    // 全ての腕が抜ける match）、`or` の条件（両辺の偽の事実の連言）、最後の else の無い
+    // `else if` の連なり（各条件の偽の事実の連言）は、事実を後ろの文へ渡す。
+    let head = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
+    let tail = "function main() -> Unit\n  ()\nend function";
+    let accepted = [
+        (
+            "or",
+            "function g(x: Integer, y: Integer) -> Unit\n  if x <= 0 or y <= 0 then return () end if\n  needPositive(n: x)\n  needPositive(n: y)\nend function\n",
+            1,
+        ),
+        (
+            "nested",
+            "function g(x: Integer, y: Integer) -> Unit\n  if x <= 0 then\n    if y = 0 then return () else return () end if\n  end if\n  needPositive(n: x)\nend function\n",
+            2,
+        ),
+        (
+            "match",
+            "function g(x: Integer, b: Boolean) -> Unit\n  if x <= 0 then\n    match b with\n      case true -> return ()\n      case false -> return ()\n    end match\n  end if\n  needPositive(n: x)\nend function\n",
+            3,
+        ),
+        (
+            "chain",
+            "function g(x: Integer, y: Integer) -> Unit\n  if x <= 0 then\n    return ()\n  else if y <= 0 then\n    return ()\n  end if\n  needPositive(n: x)\n  needPositive(n: y)\nend function\n",
+            2,
+        ),
+    ];
+    for (name, body, returns) in accepted {
+        let source = format!("{head}{body}{tail}");
+        let (_, _, out, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
+        assert!(diagnostics.is_empty(), "{name}: {diagnostics:#?}");
+        assert_eq!(
+            out.exit_return_types.iter().count(),
+            returns,
+            "{name}: each exiting return (and the match) carries Unit{{u | q}}"
+        );
+    }
+    // 終わらない経路が残る形は事実を渡さない。
+    let rejected = [
+        (
+            "nested",
+            "function g(x: Integer, y: Integer) -> Unit\n  if x <= 0 then\n    if y = 0 then return () else () end if\n  end if\n  needPositive(n: x)\nend function\n",
+        ),
+        (
+            "chain",
+            "function g(x: Integer, y: Integer) -> Unit\n  if x <= 0 then\n    return ()\n  else if y <= 0 then\n    ()\n  end if\n  needPositive(n: x)\nend function\n",
+        ),
+        (
+            "and",
+            "function g(x: Integer, y: Integer) -> Unit\n  if x <= 0 and y <= 0 then return () end if\n  needPositive(n: x)\nend function\n",
+        ),
+    ];
+    for (name, body) in rejected {
+        let source = format!("{head}{body}{tail}");
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.code == Some(C::E0474)),
+            "{name}: {diagnostics:#?}"
+        );
+    }
 }
 
 #[test]
