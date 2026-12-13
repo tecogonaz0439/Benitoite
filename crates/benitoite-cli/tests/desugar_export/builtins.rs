@@ -302,6 +302,8 @@ pub fn complete_stdlib() -> Result<CheckedProgram, String> {
 pub(crate) enum V19BuiltinKey {
     Primitive(BuiltinId),
     RefinedComparison(BuiltinId),
+    /// `=`・`<>`（真なら `<>`）の、スカラーの被演算子の型の精密な別名。
+    RefinedEquality(BuiltinTypeId, bool),
     Operation(BuiltinId),
     Effect(BuiltinEffectId),
     Opaque(BuiltinTypeId),
@@ -326,6 +328,11 @@ impl V19BuiltinKey {
                     "primitive",
                     operator_exchange_name(op, operand, registered_primitive(id)?)?,
                 )
+            }
+            Self::RefinedEquality(operand, negated) => {
+                let (name, _) = refined_equality(negated, operand)
+                    .ok_or_else(|| format!("operand has no refined equality: {operand:?}"))?;
+                ("primitive", name)
             }
             Self::Operation(id) => {
                 if table::builtin_kind(id) != Some(table::EntryKind::EffectOp) {
@@ -391,6 +398,11 @@ pub(super) fn standard_primitive_keys() -> Result<Vec<V19BuiltinKey>, String> {
             && refined_comparison(op, operand)?.is_some()
         {
             keys.push(V19BuiltinKey::RefinedComparison(id));
+        }
+        if let table::EntryKind::Equality { negated } = kind {
+            for operand in REFINED_EQUALITY_OPERANDS {
+                keys.push(V19BuiltinKey::RefinedEquality(operand, negated));
+            }
         }
     }
     Ok(keys)
@@ -1310,8 +1322,6 @@ fn builtin_effect_rows(p: &CheckedProgram, stdlib: &CheckedProgram) -> Result<Ef
 
 // StandardOperatorPrecision.Entry.signature の大小比較。引数と基の結果型は登録の署名から取る。
 fn refined_comparison_scheme(id: BuiltinId, op: Comparison, sort: Sort) -> Result<Scheme, String> {
-    use types::refine::BinderName;
-
     // 結果が 0、宣言順の右引数が 1、左引数が 2。
     let left = Term::Var(TermVar::Bound(2));
     let right = Term::Var(TermVar::Bound(1));
@@ -1333,6 +1343,15 @@ fn refined_comparison_scheme(id: BuiltinId, op: Comparison, sort: Sort) -> Resul
             right,
         }
     };
+    let mut scheme = table::builtin_scheme(id).required("registered comparison signature")?;
+    scheme.ret = refined_boolean_result(scheme.ret, relation);
+    Ok(scheme)
+}
+
+// 真偽の結果に、自己が真であることと関係の同値を付ける（形式化の `predicateIff (boolCond (var 0) true)`）。
+fn refined_boolean_result(ret: Ty, relation: Pred) -> Ty {
+    use types::refine::BinderName;
+
     let is_true = Pred::Compare {
         sort: Sort::Boolean,
         op: Comparison::Eq,
@@ -1346,8 +1365,42 @@ fn refined_comparison_scheme(id: BuiltinId, op: Comparison, sort: Sort) -> Resul
             Pred::Not(Box::new(relation)),
         )),
     );
-    let mut scheme = table::builtin_scheme(id).required("registered comparison signature")?;
-    scheme.ret = Ty::refined(scheme.ret, BinderName("result".into()), predicate);
+    Ty::refined(ret, BinderName("result".into()), predicate)
+}
+
+// StandardEqualityPrecision.Entry.signature。型パラメータは一つで制約を持たず、引数の型は基の
+// スカラーの型である。型パラメータの名前と結果の基の型は、登録の `%eq`・`%ne` の署名から取る。
+fn refined_equality_scheme(
+    id: BuiltinId,
+    negated: bool,
+    operand: BuiltinTypeId,
+    sort: Sort,
+) -> Result<Scheme, String> {
+    // 結果が 0、宣言順の右引数が 1、左引数が 2。
+    let left = Term::Var(TermVar::Bound(2));
+    let right = Term::Var(TermVar::Bound(1));
+    let relation = match (&sort, negated) {
+        (Sort::Integer, false) => Pred::Eq(left, right),
+        (Sort::Integer, true) => Pred::Not(Box::new(Pred::Eq(left, right))),
+        (_, negated) => Pred::Compare {
+            sort,
+            op: if negated {
+                Comparison::Ne
+            } else {
+                Comparison::Eq
+            },
+            left,
+            right,
+        },
+    };
+    let mut scheme = table::builtin_scheme(id).required("registered equality signature")?;
+    let [parameter] = scheme.type_params.as_mut_slice() else {
+        return Err("equality must have one type parameter".to_owned());
+    };
+    parameter.builtin = None;
+    let base = Ty::Con(TyCon::Builtin(operand), Vec::new(), RangeIndex::TOP);
+    scheme.params = vec![base.clone(), base];
+    scheme.ret = refined_boolean_result(scheme.ret, relation);
     Ok(scheme)
 }
 
@@ -1452,6 +1505,26 @@ fn builtin_tables(
                     None,
                 )?);
                 range_signatures.push((name, ranges));
+            }
+        }
+        if let table::EntryKind::Equality { negated } = entry {
+            for operand in REFINED_EQUALITY_OPERANDS {
+                let (name, sort) = refined_equality(negated, operand)
+                    .ok_or_else(|| format!("operand has no refined equality: {operand:?}"))?;
+                if all_primitives || used.contains(&name) {
+                    let scheme = refined_equality_scheme(id, negated, operand, sort)?;
+                    let ranges = table::builtin_range_signature(id)
+                        .required("registered equality ranges")?;
+                    prims.push(export_prim(
+                        &mut surface,
+                        &name,
+                        &scheme,
+                        &ranges,
+                        "pure",
+                        None,
+                    )?);
+                    range_signatures.push((name, ranges));
+                }
             }
         }
         if !all_primitives && owner.is_none() && !used.contains(decl.name) {

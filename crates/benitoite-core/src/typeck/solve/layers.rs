@@ -2757,6 +2757,10 @@ impl PendingOperator {
                         };
                         predicate_iff(relation.clone(), relation)
                     }
+                    PreciseBinary::Equal(sort) => {
+                        let relation = equality_relation(op, sort, left_slot, right_slot);
+                        predicate_iff(relation.clone(), relation)
+                    }
                     PreciseBinary::Add => Pred::Eq(
                         Term::Var(TermVar::Bound(0)),
                         Term::Add(Box::new(left_slot), Box::new(right_slot)),
@@ -2813,6 +2817,8 @@ impl PendingOperator {
 enum PreciseBinary {
     /// 大小比較。結果は Bool で、自己が真であることと関係の同値。
     Compare(Sort),
+    /// スカラーの等号・不等号。結果は Bool で、自己が真であることと関係の同値。
+    Equal(Sort),
     /// 整数の加算。結果は同じ整数幅で、`v = lhs + rhs`。
     Add,
     /// 整数の減算。結果は同じ整数幅で、`v = lhs - rhs`。
@@ -2821,7 +2827,7 @@ enum PreciseBinary {
 
 /// 演算子の精密な関係を選ぶ。被演算子の型が確定していて、精密な関係を与える
 /// sort のときだけ選ぶ（Float・Decimal の算術、乗算・除算・剰余、String の
-/// 大小比較、多相の eq/ne は対象外。設計書 02-05「Determining refinement layers」）。
+/// 大小比較、スカラーでない型の eq/ne は対象外。設計書 02-05「Determining refinement layers」）。
 fn precise_binary(op: BinOp, left: &ITy, right: &ITy) -> Option<PreciseBinary> {
     let left = base_builtin(left)?;
     let right = base_builtin(right)?;
@@ -2829,6 +2835,10 @@ fn precise_binary(op: BinOp, left: &ITy, right: &ITy) -> Option<PreciseBinary> {
         BinOp::Lt | BinOp::Le | BinOp::Gt | BinOp::Ge => {
             let sort = comparison_sort(left)?;
             (sort == comparison_sort(right)?).then_some(PreciseBinary::Compare(sort))
+        }
+        BinOp::Eq | BinOp::Ne => {
+            let sort = equality_sort(left)?;
+            (left == right).then_some(PreciseBinary::Equal(sort))
         }
         BinOp::Add if integer_arithmetic(left) && integer_arithmetic(right) => {
             Some(PreciseBinary::Add)
@@ -2842,8 +2852,6 @@ fn precise_binary(op: BinOp, left: &ITy, right: &ITy) -> Option<PreciseBinary> {
         | BinOp::Div
         | BinOp::IntDiv
         | BinOp::Mod
-        | BinOp::Eq
-        | BinOp::Ne
         | BinOp::And
         | BinOp::Or => None,
     }
@@ -2885,6 +2893,37 @@ fn comparison_sort(builtin: B) -> Option<Sort> {
         B::FLOAT => Some(Sort::Float64),
         B::FLOAT32 => Some(Sort::Float32),
         _ => None,
+    }
+}
+
+/// 等号・不等号の結果に付ける sort。大小比較の型に Boolean・String・Unit を加えた十五の
+/// スカラーの型に限る。data・list・map・set などの構造の比較には精密な行を置かない。
+fn equality_sort(builtin: B) -> Option<Sort> {
+    match builtin {
+        B::BOOLEAN => Some(Sort::Boolean),
+        B::STRING => Some(Sort::String),
+        B::UNIT => Some(Sort::Unit),
+        other => comparison_sort(other),
+    }
+}
+
+/// 等号・不等号の関係。整数の各幅と Byte は整数の等号とその否定、ほかの型は `compare`
+/// とし、篩の `=`・`<>` の写しと同じ形にする（形式化の `StandardEqualityPrecision.Kind.atom`）。
+fn equality_relation(op: BinOp, sort: Sort, left: Term, right: Term) -> Pred {
+    let negated = op == BinOp::Ne;
+    if sort == Sort::Integer {
+        let eq = Pred::Eq(left, right);
+        return if negated { Pred::Not(Box::new(eq)) } else { eq };
+    }
+    Pred::Compare {
+        sort,
+        op: if negated {
+            Comparison::Ne
+        } else {
+            Comparison::Eq
+        },
+        left,
+        right,
     }
 }
 

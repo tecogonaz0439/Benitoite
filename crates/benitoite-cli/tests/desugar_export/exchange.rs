@@ -5113,6 +5113,66 @@ fn refined_comparison_name(name: &str) -> String {
     format!("{name}.refined")
 }
 
+/// `=`・`<>` の精密な別名を持つ十五のスカラーの型。並びは形式化の
+/// `StandardEqualityPrecision.entries` と同じである。
+pub(super) const REFINED_EQUALITY_OPERANDS: [BuiltinTypeId; 15] = [
+    BuiltinTypeId::INTEGER8,
+    BuiltinTypeId::INTEGER16,
+    BuiltinTypeId::INTEGER32,
+    BuiltinTypeId::INTEGER,
+    BuiltinTypeId::UNSIGNED_INTEGER16,
+    BuiltinTypeId::UNSIGNED_INTEGER32,
+    BuiltinTypeId::UNSIGNED_INTEGER64,
+    BuiltinTypeId::BYTE,
+    BuiltinTypeId::CHARACTER,
+    BuiltinTypeId::FLOAT32,
+    BuiltinTypeId::FLOAT,
+    BuiltinTypeId::DECIMAL,
+    BuiltinTypeId::BOOLEAN,
+    BuiltinTypeId::STRING,
+    BuiltinTypeId::UNIT,
+];
+
+/// `=`・`<>` の被演算子がスカラーの型のとき、精密な別名の交換名と、篩の原子の sort を返す
+/// （形式化の `StandardEqualityPrecision.Entry.name`・`Kind.sort`）。整数の各幅と Byte の
+/// 原子は整数の等号、ほかの型は `compare` である（篩の写しと同じ形）。
+fn refined_equality(negated: bool, operand: BuiltinTypeId) -> Option<(String, Sort)> {
+    let sort = match operand {
+        BuiltinTypeId::INTEGER
+        | BuiltinTypeId::INTEGER8
+        | BuiltinTypeId::INTEGER16
+        | BuiltinTypeId::INTEGER32
+        | BuiltinTypeId::UNSIGNED_INTEGER16
+        | BuiltinTypeId::UNSIGNED_INTEGER32
+        | BuiltinTypeId::UNSIGNED_INTEGER64
+        | BuiltinTypeId::BYTE => Sort::Integer,
+        BuiltinTypeId::CHARACTER => Sort::Character,
+        BuiltinTypeId::FLOAT32 => Sort::Float32,
+        BuiltinTypeId::FLOAT => Sort::Float64,
+        BuiltinTypeId::DECIMAL => Sort::Decimal,
+        BuiltinTypeId::BOOLEAN => Sort::Boolean,
+        BuiltinTypeId::STRING => Sort::String,
+        BuiltinTypeId::UNIT => Sort::Unit,
+        _ => return None,
+    };
+    let module = operand.def()?.name;
+    let op = if negated { "notEqual" } else { "equal" };
+    Some((format!("%{module}.{op}.refined"), sort))
+}
+
+/// 核の `%eq`・`%ne` の型実引数が一つのスカラーの型なら、精密な別名の名前にする。
+/// 形式化の脱糖は、表層の被演算子の型から演算子の表（`makeOpPrim`）で同じ名前を選ぶ。
+fn equality_exchange_name(negated: bool, targs: &TypeArgs, name: &str) -> String {
+    if let [TypeArg::Ty(Ty::Con(TyCon::Builtin(id), args, _))] = targs.tys.as_slice()
+        && args.is_empty()
+        && let Some((alias, _)) = refined_equality(negated, *id)
+    {
+        alias
+    } else {
+        name.to_owned()
+    }
+}
+
 fn integer_refinement_value(pred: &Pred) -> Option<Term> {
     let mut pending = vec![pred];
     let (mut lower, mut upper) = (None, None);
@@ -5186,6 +5246,13 @@ pub fn operators() -> Vec<Value> {
             json!({"op":op,"operand":tagged("base",json!({"name":ty.def().unwrap().name})),"name":name})
         })
         .collect();
+    // スカラーの被演算子の精密な別名を、多相の行より前に置く（`makeOpPrim` は最初に合う行を選ぶ）。
+    for operand in REFINED_EQUALITY_OPERANDS {
+        for (op, negated) in [("eq", false), ("ne", true)] {
+            let (name, _) = refined_equality(negated, operand).expect("refined equality operand");
+            result.push(json!({"op":op,"operand":tagged("base",json!({"name":operand.def().unwrap().name})),"name":name}));
+        }
+    }
     for (op, name) in [("eq", table::EQUALITY), ("ne", table::INEQUALITY)] {
         let id = table::equality_builtin(op == "ne").unwrap();
         let s = table::builtin_scheme(id).unwrap();
@@ -5658,9 +5725,11 @@ impl Core<'_> {
                     table::EntryKind::Operator { op, operand } => {
                         operator_exchange_name(op, operand, name)?
                     }
+                    table::EntryKind::Equality { negated } => {
+                        equality_exchange_name(negated, targs, name)
+                    }
                     table::EntryKind::Declared
                     | table::EntryKind::EffectOp
-                    | table::EntryKind::Equality { .. }
                     | table::EntryKind::ListPattern(_)
                     | table::EntryKind::Format { .. }
                     | table::EntryKind::Interpolation { .. } => name.to_owned(),

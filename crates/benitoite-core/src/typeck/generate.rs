@@ -1219,7 +1219,14 @@ fn defer_binary_relation(
     if !ctx.solver.records_layers()
         || !matches!(
             e.op,
-            BinOp::Add | BinOp::Sub | BinOp::Lt | BinOp::Le | BinOp::Gt | BinOp::Ge
+            BinOp::Add
+                | BinOp::Sub
+                | BinOp::Lt
+                | BinOp::Le
+                | BinOp::Gt
+                | BinOp::Ge
+                | BinOp::Eq
+                | BinOp::Ne
         )
     {
         return;

@@ -3112,16 +3112,49 @@ fn export_refined_comparisons_match_lean_json() {
             assert_eq!(entry["name"], format!("%{kind}.{name}.refined"));
         }
     }
-    // 精密な比較へ切り替える範囲に無い演算子の通常名を維持する。
+    // StandardEqualityPrecision.Entry.name / entries。十五のスカラーの型ごとの等号の別名。
+    for kind in [
+        "Integer8",
+        "Integer16",
+        "Integer32",
+        "Integer",
+        "UnsignedInteger16",
+        "UnsignedInteger32",
+        "UnsignedInteger64",
+        "Byte",
+        "Character",
+        "Float32",
+        "Float",
+        "Decimal",
+        "Boolean",
+        "String",
+        "Unit",
+    ] {
+        for (op, name) in [("eq", "equal"), ("ne", "notEqual")] {
+            let entry = operators
+                .iter()
+                .find(|e| e["op"] == op && e["operand"] == json!({"base":{"name":kind}}))
+                .unwrap();
+            assert_eq!(entry["name"], format!("%{kind}.{name}.refined"));
+        }
+    }
+    // 精密な比較へ切り替える範囲に無い演算子の通常名を維持する。被演算子を問わない
+    // `%eq`・`%ne` の行は、スカラーでない型のために別名の後ろに残す。
     for (op, name) in [
         ("add", "%Integer.add"),
         ("mul", "%Integer.multiply"),
         ("eq", "%eq"),
+        ("ne", "%ne"),
     ] {
         let entry = operators
             .iter()
             .find(|e| {
-                e["op"] == op && (op == "eq" || e["operand"] == json!({"base":{"name":"Integer"}}))
+                e["op"] == op
+                    && if op == "eq" || op == "ne" {
+                        e["operand"].is_null()
+                    } else {
+                        e["operand"] == json!({"base":{"name":"Integer"}})
+                    }
             })
             .unwrap();
         assert_eq!(entry["name"], name);
@@ -3940,7 +3973,14 @@ end function
                 .collect();
             let mut arguments: Vec<String> = exchange_nodes(&scope["core"]["body"], "prim")
                 .into_iter()
-                .filter(|prim| prim["name"] == "%eq" || prim["name"] == "%ne")
+                .filter(|prim| {
+                    // スカラーの被演算子は精密な別名（`%<型>.equal.refined` など）を選ぶ。
+                    let name = prim["name"].as_str().unwrap();
+                    name == "%eq"
+                        || name == "%ne"
+                        || name.ends_with(".equal.refined")
+                        || name.ends_with(".notEqual.refined")
+                })
                 .map(|prim| {
                     let [argument] = prim["tys"].as_array().unwrap().as_slice() else {
                         panic!("equality has one type argument: {prim}")

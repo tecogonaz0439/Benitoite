@@ -473,6 +473,36 @@ const COMPOSED: &[(&str, &str)] = &[
     ("p456", "%Integer16.negate.refined"),
     ("p457", "%Integer32.negate.refined"),
     ("p458", "%Integer.negate.refined"),
+    ("p462", "%Integer8.equal.refined"),
+    ("p463", "%Integer8.notEqual.refined"),
+    ("p464", "%Integer16.equal.refined"),
+    ("p465", "%Integer16.notEqual.refined"),
+    ("p466", "%Integer32.equal.refined"),
+    ("p467", "%Integer32.notEqual.refined"),
+    ("p468", "%Integer.equal.refined"),
+    ("p469", "%Integer.notEqual.refined"),
+    ("p470", "%UnsignedInteger16.equal.refined"),
+    ("p471", "%UnsignedInteger16.notEqual.refined"),
+    ("p472", "%UnsignedInteger32.equal.refined"),
+    ("p473", "%UnsignedInteger32.notEqual.refined"),
+    ("p474", "%UnsignedInteger64.equal.refined"),
+    ("p475", "%UnsignedInteger64.notEqual.refined"),
+    ("p476", "%Byte.equal.refined"),
+    ("p477", "%Byte.notEqual.refined"),
+    ("p478", "%Character.equal.refined"),
+    ("p479", "%Character.notEqual.refined"),
+    ("p480", "%Float32.equal.refined"),
+    ("p481", "%Float32.notEqual.refined"),
+    ("p482", "%Float.equal.refined"),
+    ("p483", "%Float.notEqual.refined"),
+    ("p484", "%Decimal.equal.refined"),
+    ("p485", "%Decimal.notEqual.refined"),
+    ("p486", "%Boolean.equal.refined"),
+    ("p487", "%Boolean.notEqual.refined"),
+    ("p488", "%String.equal.refined"),
+    ("p489", "%String.notEqual.refined"),
+    ("p490", "%Unit.equal.refined"),
+    ("p491", "%Unit.notEqual.refined"),
     ("p377", "Scope.checkPathInAt"),
 ];
 
@@ -758,6 +788,126 @@ const MODEL_ONLY: &[(&str, &str)] = &[
     (
         "%Integer.negate.refined",
         "p458: 通常側と精密側の内部名を分ける模型。Rust は同じ番号の精密署名を使う",
+    ),
+    (
+        "%Integer8.equal.refined",
+        "p462: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%Integer8.notEqual.refined",
+        "p463: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%Integer16.equal.refined",
+        "p464: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%Integer16.notEqual.refined",
+        "p465: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%Integer32.equal.refined",
+        "p466: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%Integer32.notEqual.refined",
+        "p467: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%Integer.equal.refined",
+        "p468: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%Integer.notEqual.refined",
+        "p469: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%UnsignedInteger16.equal.refined",
+        "p470: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%UnsignedInteger16.notEqual.refined",
+        "p471: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%UnsignedInteger32.equal.refined",
+        "p472: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%UnsignedInteger32.notEqual.refined",
+        "p473: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%UnsignedInteger64.equal.refined",
+        "p474: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%UnsignedInteger64.notEqual.refined",
+        "p475: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%Byte.equal.refined",
+        "p476: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%Byte.notEqual.refined",
+        "p477: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%Character.equal.refined",
+        "p478: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%Character.notEqual.refined",
+        "p479: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%Float32.equal.refined",
+        "p480: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%Float32.notEqual.refined",
+        "p481: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%Float.equal.refined",
+        "p482: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%Float.notEqual.refined",
+        "p483: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%Decimal.equal.refined",
+        "p484: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%Decimal.notEqual.refined",
+        "p485: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%Boolean.equal.refined",
+        "p486: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%Boolean.notEqual.refined",
+        "p487: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%String.equal.refined",
+        "p488: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%String.notEqual.refined",
+        "p489: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%Unit.equal.refined",
+        "p490: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
+    ),
+    (
+        "%Unit.notEqual.refined",
+        "p491: スカラーの等号の精密な別名の模型。Rust は %eq・%ne の登録に精密な Scheme を付けて書き出す",
     ),
 ];
 
