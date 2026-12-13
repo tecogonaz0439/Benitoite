@@ -1,6 +1,6 @@
 # Benitoite 言語リファレンス
 
-> この文書は、[英語版](../../reference/benitoite.md)（`docs/reference/benitoite.md`）の日本語の訳である。訳の元: 英語版 `docs/reference/benitoite.md`（blob `2129af0fafeac5453616a75abca2ec1c9942cbf5`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../reference/benitoite.md)（`docs/reference/benitoite.md`）の日本語の訳である。訳の元: 英語版 `docs/reference/benitoite.md`（blob `0e8bb7f9cb22724cc7a1178cd2757ad495263a2e`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 <!--
 このファイルのコードの例の検査の方法（crates/benitoite-cli/tests/reference_examples.rs）:
@@ -32,6 +32,7 @@ Benitoite は、静的に型付けされた関数型のスクリプト言語で�
 6. [関数とラムダ](#6-関数とラムダ)
 7. [データ型、レコード、パターンマッチ](#7-データ型レコードパターンマッチ)
 8. [定数と型の別名](#8-定数と型の別名)
+   - [篩型](#篩型)
 9. [エラー: `Option`、`Result`、`try`](#9-エラー-optionresulttry)
 10. [エフェクト](#10-エフェクト)
 11. [エフェクトハンドラ](#11-エフェクトハンドラ)
@@ -947,6 +948,8 @@ invalid input
 
 閉じた型に `@extensible` を加えると、以前は受理した外部の照合や分解の束縛を拒否することがある。拡張可能なデータ型への構成子の追加は、外部のソースのパターンの網羅性を保つ。ただし、以前 `Other` と分類した値に新しい構成子を割り当てる場合など、同じ結果を保証するものではない。構成子の削除・改名・フィールドの変更は、この保証の範囲外である。属性を取り除くと、構成子の集合を閉じたものとする契約になり、将来の形の分岐が到達不能になることがある。この属性によって、呼び出し側が構成子を追加できるようにはならない。実行時の構成子のタグ、ABI、等価性、キーの制約は従来の規則を保つ。[WIT の構造の照合](#wasm-を通じた外部の関数と型)は別の契約であり、引き続き厳密な一致を要する。
 
+型に述語を付ける篩型については、次の節の[篩型](#篩型)を参照する。
+
 ## 8. 定数と型の別名
 
 `const` は、トップレベルで定数を宣言する。型は必須であり、値はプログラムの実行の前に計算できなければならない。使えるのは、リテラル、ほかの定数、構成子、レコード、リスト、演算子、定数の文字列補間、`Map.fromList`、`Set.fromList`、`Map.empty()`、`Set.empty()` である。定数は、括弧を付けずに名前で参照する。
@@ -1002,6 +1005,350 @@ end function
 ```output
 listening on 8080
 Not Found
+```
+
+### 篩型
+
+篩型（refinement type）は、任意の型に述語を付ける。`Integer{v | 0 <= v}` は、`0 <= v` を満たす整数の型である。`{` の後の名前が束縛名（binder）であり、説明する値への小文字の名前である。篩型は、型を書ける場所であればどこにでも現れる。パラメータ（parameter）と戻り値の型、型引数の内側（`List[Integer{v | 0 < v}]` など）、欄の型、束縛の注釈である。述語は、束縛名と、関数型の前のパラメータと、囲む型の別名の値引数を参照できる。束縛名が影になるパラメータと同じ名前のときは、別の束縛名を選ぶ。ただし、`implement` 宣言の対象の型には書けない（E0479）。
+
+型の別名は値引数を取れ、その述語は値引数を使える。
+
+```benitoite check
+type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}
+
+function next(i: Bounded(10)) -> Integer{v | 1 <= v and v <= 10}
+  return i + 1
+end function
+
+function main() -> Unit
+  bind _ <- next(3)
+end function
+```
+
+後のパラメータの型は前のパラメータを参照でき、結果の型はすべてのパラメータを参照できる。
+
+```benitoite check
+function pick(xs: List[Integer], i: Integer{k | 0 <= k and k < List.length(xs)}) -> Integer
+  return List.at(xs: xs, i: i)
+end function
+
+function max(a: Integer, b: Integer) -> Integer{r | a <= r and b <= r and (r = a or r = b)}
+  return if a >= b then a else b end if
+end function
+
+function main() -> Unit
+  bind _ <- pick(xs: [10, 20], i: 1)
+  bind _ <- max(a: 1, b: 2)
+end function
+```
+
+篩付きの値は、基の型が期待される場所であればどこでも使え、検査器が含意を示せる弱い篩が期待される場所でも使える。`Integer{v | v < 10}` は `Integer{w | w <= 10}` の位置へ渡せ、`List[Integer{v | 0 < v}]` は `List[Integer]` の位置へ渡せる。逆の向きは自動ではない。ふつうの `Integer` は、証明か実行時の検査なしに `Integer{v | 0 < v}` にはならない（後述の「E0474 と E0475 の直し方」）。`Set` の要素・`Map` の鍵・`Reference` の中身のような不変の型引数の位置では、篩を含めて同じ型でなければならず、どちらの向きの忘却も受理しない。
+
+#### 書ける述語
+
+述語は、項（term）のあいだの比較と比較の論理結合から作る。項にできるのは次である。
+
+- 束縛名と、見えているほかの値の変数（前のパラメータ、型の別名の値引数、後述する前のレコードの欄）。
+- リテラル: 任意の幅の整数、浮動小数点数か10進のリテラル、文字、文字列、`true`・`false`、`()`。
+- 欄の射影: レコードのアクセサ（`Span.low(s)` など。連鎖できる）と、9個の `Range` の射影（`minimum`・`maximum`・`value`・`lengthMinimum`・`lengthMaximum`・`checkedLength`・`lengthValues`・`indexValue`・`indexValues`）を対応する欄の観測として読むもの。
+- 変数か欄の射影の連鎖に適用した *measure*（下の表）。
+- 項どうしの整数の算術: `+`・`-`（二項と単項）と、一方が整数リテラルの場合の `*`（`2 * v`・`v * 2` など）。
+
+比較（`=`・`<>`・`<`・`<=`・`>`・`>=`）は項を組み合わせる。許す比較は被演算子の型で決まる。
+
+| 被演算子の型 | 比較 |
+|---|---|
+| 任意の整数の型（`Byte` を含む） | 6種類すべて |
+| `Character`・`Decimal`・`Float`・`Float32` | 6種類すべて |
+| `Boolean`・`String`・`Unit` | `=` と `<>` だけ |
+| リスト・写像・集合・バイト列・レコードとデータ型・範囲付きの対象の値・型パラメータ・関数型 | なし |
+
+裸の Boolean の変数は述語にならない。`b = true` と書く。述語は `and`・`or`・`not` と括弧で組み合わせる。`0 <= v < 10` のような比較の連鎖は不正である。`0 <= v and v < 10` と書く。
+
+標準の関数7つを項として使える。これらを *measure* と呼ぶ。一つだけ引数を取り、その引数は変数か欄の射影の連鎖でなければならない。リストのリテラルや別の measure の呼び出しのような計算した引数は E0470 で拒否する。
+
+| measure | 引数 | 結果 |
+|---|---|---|
+| `List.length(xs)` | `List[T]` | 要素の数 |
+| `Bytes.length(b)` | `Bytes` | バイト数 |
+| `String.characterCount(s)` | `String` | Unicode スカラー値の数 |
+| `String.byteLength(s)` | `String` | UTF-8 のバイト数 |
+| `Map.size(m)` | `Map[K, V]` | 項目の数 |
+| `Set.size(s)` | `Set[T]` | 要素の数 |
+| `Character.toInteger(c)` | `Character` | Unicode スカラー値 |
+
+述語として直接使える呼び出しは4種類ある。
+
+- データ型について生成した *構成子の検査*（`Shape.isCircle(s)` など）。引数はそのデータ型の値でなければならない。生成した構成子の検査は利用者のプログラムで宣言したデータ型についてだけ作り、標準ライブラリ（standard library）の `Option`・`Result` などのデータ型には無い。ふつうの関数は、名前が検査に見えても述語の呼び出しにならない。たとえば `Option.isSome` と `Option.isNone` は述語に書けない。
+- `Float` と `Float32` の分類の検査 `isNaN`・`isFinite`・`isInfinite`・`isPositiveInfinity`・`isNegativeInfinity`・`isPositiveZero`・`isNegativeZero` を、幅の合う値に適用するもの（`Float.isFinite(y)` など）。
+- `String.charactersIn(text: t, minimum: 'a', maximum: 'z')`。両端は文字リテラルでなければならない。
+- `Scope.pathMatches(pattern: "/data/**", path: p)` と `Scope.hostMatches(pattern: "192.168.1.0/24", host: h)`。パターンは文字列リテラルでなければならず、パスの場合は絶対パターンでなければならない。
+
+```benitoite check
+import Benitoite.Unofficial.Scope
+
+data Shape
+  Circle(Float)
+  Square(Float)
+end data
+
+type CircleOnly = Shape{s | Shape.isCircle(s)}
+type Lowercase = String{t | String.charactersIn(text: t, minimum: 'a', maximum: 'z')}
+type DataPath = String{p | Scope.pathMatches(pattern: "/data/**", path: p)}
+type ShortText = String{t | 1 <= String.characterCount(t) and String.byteLength(t) <= 64}
+type Finite = Float{y | Float.isFinite(y)}
+
+function main() -> Unit
+  bind c: CircleOnly <- Shape.Circle(1.0)
+  bind t: Lowercase <- "abc"
+  bind p: DataPath <- "/data/x.txt"
+  bind s: ShortText <- "hi"
+  bind f: Finite <- 1.5
+end function
+```
+
+述語の中のそのほかのものは E0469 で拒否する。`div`・`mod`・`/`、整数リテラルでないものの積（`a * b` など）、ふつうの関数（利用者の述語の関数を含む）の呼び出し、項としての定数（constant）の名前（リテラルを書く）、`if`・`match`・ラムダ・リストかレコードのリテラル、計算した値への measure の適用（E0470）である。型パラメータ（type parameter）の型の値には比べられる sort がないため、述語の比較に現れない。
+
+#### レコードとデータ型の篩
+
+レコードの宣言では、欄の頂上の篩が前の欄を参照できる。それはレコード全体の条件の一部となり、構築と更新で再び検査する。その欄の条件だけでは、ふつうの `Span` 型で受け取った値はその関係を既知の事実として持たない。`s: Span` を取る関数が `low <= high` を使うには、後述の `ValidSpan` のように、レコード全体の篩を型に書く必要がある。
+
+```benitoite check
+record Span
+  low: Integer
+  high: Integer{h | low <= h}
+end record
+
+type ValidSpan = Span{s | Span.low(s) <= Span.high(s)}
+
+function width(s: ValidSpan) -> Integer{r | 0 <= r}
+  return Span.high(s) - Span.low(s)
+end function
+
+function main() -> Unit
+  bind _ <- width(Span(low: 1, high: 3))
+end function
+```
+
+欄の篩は、その欄自身と後の欄を参照できない（E0343）。欄の型の内側の篩（`List[...]` の内側など）は、前の欄をまったく参照できない（E0480）。条件は欄の頂上の篩に書く。データ型の構成子の欄は互いに参照できない。`data Ordered / Ordered(Integer{v | 0 < v}, Integer{w | v < w}) / end data` では、`v` は2番目の欄の型の有効範囲にない。構成子のデータどうしの関係は、欄をレコードにまとめ、上記の `ValidSpan` のようにレコードの欄の射影で条件を書く。構成子の検査（`Shape.isCircle(s)` など）は、どの構成子かを示すだけで、構成子の位置の欄を読めないため、構成子の値の欄どうしの関係は書けない。
+
+#### 静的な検査・実行時の検査・steps の上限
+
+値が篩付きの位置へ流れるとき、検査器は、既知の事実（パラメータの型、分岐の条件、演算子と標準の関数の精密な結果型など）が行き先の述語を含意することを示さなければならない。既知の事実になる条件には、次の形がある。`if`・`else if` の条件（真の枝）とその否定（`else` の枝）、条件の位置の `and` の両辺（真の枝）、比較・生成した構成子の検査・比較を束縛した Boolean の変数の `match` のガード、比較の `match` の `true` と `false` の腕（`match 0 < x with case true -> ...`）、短絡の `and`・`or` の右の被演算子である。この証明は静的であり、何も実行する前に `check` で行う。
+
+次の三つの形では、必要な事実は得られない。第1に、`match` の腕のパターンは、照合した値のスロットについての事実を与えるだけで、元の変数についての事実を与えない。`Shape.Circle(_)` の腕の中で、照合した `s` を `Shape.isCircle(t)` を要求する引数へ渡しても示せない（E0474）。代わりに、生成した構成子の検査を `if` の条件に使う（`if Shape.isCircle(s) then needCircle(s) end if`）。第2に、条件の中で呼び出しの結果を直接比べると、その結果と引数の関係は得られない。`if 0 < List.length(xs) then List.at(xs: xs, i: 0) end if` は E0474 で拒否する。先に束縛する（`bind n <- List.length(xs: xs)` の後に `0 < n` と比べる）。「E0474 と E0475 の直し方」を参照する。第3に、`not` の条件と `or` の条件は、どちらの枝にも事実を与えず、ガードの中の `and` もその両辺の事実を与えない。それぞれの条件を正の形で書き、`else if` で一つずつ除く。`if x <= 0 or 100 < x then () else needPositive(x) end if` ではなく、`if x <= 0 then () else if 100 < x then () else needPositive(x) end if` と書く。
+
+各義務の証明の探索には、照会ごとの steps の予算がある。既定は照会ごとに100000手（数え方の版は `proof-steps-v1`）であり、`--proof-steps`・パッケージの設定・トップレベルの関数か `implement` のメソッドへの `@proofSteps(n)` で選べる。予算を使い切れば E0475 である。条件を示せなければ E0474 であり、その報告は要求された条件と要求された位置を示し、得られれば既知の事実を並べ、具体の値で確かめた反例がある場合だけ反例を示す。
+
+`Refinement.check` は検査を実行時へ移す。`Benitoite.Unofficial.Refinement` をインポートし、期待型が篩付きの結果型を与える位置で呼ぶ。
+
+```benitoite
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.Refinement
+
+type Port = Integer{p | 1 <= p and p <= 65535}
+
+function toPort(n: Integer) -> Result[Port, Refinement.CheckError]
+  return Refinement.check(n)
+end function
+
+function showPort(n: Integer) -> String
+  return match toPort(n) with
+    case Result.Ok(p) -> "${p}"
+    case Result.Error(_) -> "invalid"
+  end match
+end function
+
+function main() -> Unit uses Console.Write
+  Console.writeLine(showPort(8080))
+  Console.writeLine(showPort(0))
+end function
+```
+
+```output
+8080
+invalid
+```
+
+`check[T, U](value: T)` は `Result[U, Refinement.CheckError]` を返す。`U` は期待型（戻り値の型か束縛の注釈）から決める。一意に決まらなければ呼び出しは拒否する（E0407）。結果に注釈を付ける。`U` は、外側の篩を足した `T` か、`T` そのものでなければならない。入力は基の型 `T` に対して検査する。そのため、より強い篩を持つ値は忘却してから検査できる。実行時には、実際の値（捕捉した値があれば置換して）に外側の述語を評価する。`true` なら同じ値を入れた `Result.Ok` を返し、`false` か評価不能なら、期待型を表示する `CheckError` を入れた `Result.Error` を返す。検査器が静的にも示せる条件であっても、実行時の検査は消去しない。評価するのは最も外側の述語だけである。`check` は型の内側の篩を作れない。たとえば `List[Integer]` を `List[Integer{v | 0 < v}]` にはできない。要素については、要素ごとに `Refinement.check` で検査し、失敗を処理して、検査済みの要素を集める。
+
+#### E0474 と E0475 の直し方
+
+E0474 は、既知の事実が行き先の述語を示せないことを意味する。いつもの直し方は、枝で事実を確立すること、注釈で事実を述べること、行き先の述語を弱めること、実行時に検査することである。
+
+事実は、値を使う場所で確立する。枝で学んだ事実は早い `return` を越えて残らない。`if x <= 0 then return () end if` の後に、検査器はその後の文について `0 < x` を保たない。そのため次は拒否する。
+
+```benitoite error
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function f(x: Integer) -> Unit
+  if x <= 0 then
+    return ()
+  end if
+  needPositive(x)
+end function
+
+function main() -> Unit
+  bind _ <- f(1)
+end function
+```
+
+```diagnostic
+error[E0474]: the refinement condition is not satisfied
+  = note: the destination requires `0 < v`
+  = note: required by argument `n` of `needPositive`
+```
+
+使う側を、その条件が示す枝の中へ移す。
+
+```benitoite check
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function f(x: Integer) -> Unit
+  if 0 < x then
+    needPositive(x)
+  end if
+end function
+
+function main() -> Unit
+  bind _ <- f(1)
+end function
+```
+
+呼び出しの結果は、束縛してから比べる。条件の中で `List.length(xs)` を直接比べ、その枝の中で `List.at(xs: xs, i: 0)` を呼んでも E0474 で拒否する。その枝では、比べた呼び出しの結果と `xs` の関係が得られないためである。先に束縛すれば、その関係を保てる。
+
+```benitoite check
+function firstOr(xs: List[Integer]) -> Integer
+  bind n <- List.length(xs: xs)
+  if 0 < n then
+    return List.at(xs: xs, i: 0)
+  end if
+  return 0
+end function
+
+function main() -> Unit
+  bind _ <- firstOr([1])
+end function
+```
+
+必要な事実を、値が束縛される場所の注釈で述べる。注釈がなければ、篩を比べられない `if` の枝は、両方の篩を忘れて合流するため、束縛した値は基の型だけを持つ。注釈は各枝を述べた型に対して検査する。
+
+```benitoite check
+function pickOne(c: Boolean) -> Integer{v | 0 < v}
+  bind y: Integer{v | 0 < v} <- if c then 1 else 2 end if
+  return y
+end function
+
+function main() -> Unit
+  bind _ <- pickOne(true)
+end function
+```
+
+より強い条件が要らないときは行き先を弱める。出どころの篩が行き先の弱い述語を含意すれば受理し、基の型への忘却も受理する。
+
+```benitoite check
+function needNonNegative(n: Integer{v | 0 <= v}) -> Unit
+  ()
+end function
+
+function f(x: Integer{v | 0 < v}) -> Unit
+  needNonNegative(x)
+end function
+
+function main() -> Unit
+  bind _ <- f(1)
+end function
+```
+
+要素の型だけから要素の篩は含意されない。そのため、ふつうの `List[Integer]` を正の要素が要求される戻り値として返すと拒否する。代わりに、要素ごとに `Refinement.check` で検査し、成功を集める。
+
+```benitoite error
+function requirePositive(xs: List[Integer]) -> List[Integer{x | 0 < x}]
+  return xs
+end function
+
+function main() -> Unit
+  bind _ <- requirePositive([1])
+end function
+```
+
+```diagnostic
+error[E0474]: the refinement condition is not satisfied
+  = note: the destination requires `0 < x`
+  = note: the returned value must match the declared return type
+  = help: check each list element at runtime with `Refinement.check`, handle any failures, and collect the checked elements
+```
+
+要素ごとに検査して成功を集めれば、通った値だけを保てる。`[3, 0, 5]` からは2要素が残る。
+
+```benitoite
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.Refinement
+
+type Positive = Integer{x | 0 < x}
+
+function checkOne(n: Integer) -> Result[Positive, Refinement.CheckError]
+  return Refinement.check(n)
+end function
+
+function positives(xs: List[Integer]) -> List[Positive]
+  bind empty: List[Positive] <- []
+  return List.fold(xs: xs, initial: empty, f: lambda(acc: List[Positive], value: Integer) -> List[Positive]
+    return match checkOne(value) with
+      case Result.Ok(p) -> List.append(xs: acc, x: p)
+      case Result.Error(_) -> acc
+    end match
+  end lambda)
+end function
+
+function main() -> Unit uses Console.Write
+  Console.writeLine("${List.length(xs: positives([3, 0, 5]))}")
+end function
+```
+
+```output
+2
+```
+
+値が実行時にしか分からないときは、上で示したように `Refinement.check` を使い、`Error` の場合を処理する。そうすれば検査器に静的な証明は要らない。適用できる場合は E0474 の報告もこの直し方を示す。
+
+E0475 は、判定の前に証明の探索が照会ごとの steps の予算を使い切ったことを意味する。4つの選言のパラメータの篩が一つの和へ流れる次の形は、既定の予算を使い切る。
+
+```benitoite error
+function inherited(x1: Integer{v | v = 0 or v = 1}, x2: Integer{v | v = 0 or v = 2},
+                   x3: Integer{v | v = 0 or v = 3}, x4: Integer{v | v = 0 or v = 4},
+                   s: Integer{v | v = x1 + x2 + x3 + x4}) -> Integer{v | v <= 10}
+  return s
+end function
+
+function main() -> Unit
+  bind _ <- inherited
+end function
+```
+
+```diagnostic
+error[E0475]: the refinement condition could not be decided within the proof steps
+  = note: used 100000 of 100000 proof steps for this proof query (limit: the default; counting: proof-steps-v1)
+  = help: raise the limit with `@proofSteps(n)`
+```
+
+囲む関数かメソッドの予算を上げるか、注釈で中間の事実を述べるか、明示の `if` か `match` で条件を分割して、各枝がより少ない steps で済むようにする。予算を上げると、その本体の検査のすべての照会に当てはまり、プログラム全体には当てはまらない。
+
+```benitoite check
+@proofSteps(1000000)
+function inherited(x1: Integer{v | v = 0 or v = 1}, x2: Integer{v | v = 0 or v = 2},
+                   x3: Integer{v | v = 0 or v = 3}, x4: Integer{v | v = 0 or v = 4},
+                   s: Integer{v | v = x1 + x2 + x3 + x4}) -> Integer{v | v <= 10}
+  return s
+end function
+
+function main() -> Unit
+  bind _ <- inherited
+end function
 ```
 
 ## 9. エラー: `Option`、`Result`、`try`

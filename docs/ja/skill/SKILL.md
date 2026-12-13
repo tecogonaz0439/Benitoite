@@ -1,6 +1,6 @@
 # Benitoite
 
-> この文書は、[英語版](../../../crates/benitoite-cli/skill/SKILL.md)（`crates/benitoite-cli/skill/SKILL.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/SKILL.md`（blob `a47ebb2972df5551042326c80031a63ca2998721`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../../crates/benitoite-cli/skill/SKILL.md)（`crates/benitoite-cli/skill/SKILL.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/SKILL.md`（blob `56685fa5f2f34486005f6fff906b52be4c3811a5`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 原文の前付けを次に示す。この訳では説明用の `text` ブロックであり、実際の YAML frontmatter ではない。`{{benitoite-version}}` は英語の Skill を取得・インストールするときに置換するための印であり、この説明の写しには残す。
 
@@ -139,6 +139,34 @@ Benitoite は、静的に型付けされる関数型のスクリプト言語で�
 - エフェクトを直接または呼び出しを通して行う関数は、すべてそのエフェクトを `uses` の後に並べる。ネットワークのエフェクト（`Http.Connect`、`Http.Listen`）は `IO.All` に含まれない。
 - 値が `Unit` でない文は誤りである。各 `Result` を、`try`、`match`、`bind _ <-` のどれかで処理する。
 - `Process.shell` は、その文字列を `/bin/sh -c` で実行する。POSIX の sh だけを書く。bash の配列、`[[ ]]`、`{a,b}` の展開、`$'...'` は使わない。シェルの機能が要らないときは、引数の並びを渡す `Process.run` を使う。
+
+## 篩型
+
+篩型（refinement type）は、型に述語を付ける。`Integer{v | 0 <= v}`・`List[Integer{v | 0 < v}]` などである。束縛名は説明する値を指し、パラメータ（parameter）・戻り値・欄・型引数・注釈の位置に現れる（ただし `implement` 宣言の対象には書けない）。後のパラメータと結果は前のパラメータを参照でき、型の別名（type alias）はその述語で使う値引数を取れる（`type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}`）。完全な規則と例は、言語リファレンスの[篩型](https://github.com/tecogonaz0439/Benitoite/blob/v0.0.15/docs/reference/benitoite.md#refinement-types)を読む。
+
+述語に書ける項は次だけである。有効範囲（scope）の変数（束縛名、前のパラメータ、型の別名の値引数、前のレコード（record）の欄）、リテラル、レコードの欄の射影（`Span.low(s)` など。9個の `Range` の射影も含む）、変数か欄の射影の連鎖に適用した measure の `List.length`・`Bytes.length`・`String.characterCount`・`String.byteLength`・`Map.size`・`Set.size`・`Character.toInteger`（それ以外は E0470）、整数の `+`・`-`と、一方が整数リテラルである場合の `*` である。裸の Boolean の変数ではなく `b = true` と書いて、`and`・`or`・`not` で比較を組み合わせる。比較は被演算子の型に従う。整数の型・`Character`・`Decimal`・`Float`・`Float32` は6種類すべて、`Boolean`・`String`・`Unit` は `=` と `<>` だけ、リスト・写像・集合・バイト列・レコードとデータ型・範囲付きの対象の値・型パラメータ・関数はなしである。述語の呼び出しは、生成した構成子（constructor）の検査（`Shape.isCircle(s)` など。生成するのは利用者が宣言したデータ型だけであり、標準ライブラリ（standard library）の `Option`・`Result` には無い）、`Float`/`Float32` の分類の検査、文字リテラルの端点を持つ `String.charactersIn`、リテラルのパターンを持つ `Scope.pathMatches`/`hostMatches` に限る。そのほかは E0469 である。`div`・`mod`・`/`、変数どうしの積、ふつうの関数や利用者の関数の呼び出し（`Option.isSome` を含む）、項としての定数（constant）の名前、`if`・`match`・ラムダ（lambda）・リストかレコードのリテラルである。レコードの欄の頂上の篩は前の欄だけを参照できる。後の欄は E0343、前の欄への入れ子の参照は E0480 である。
+
+検査器は、既知の事実から篩を静的に示す。パラメータの型、`if`・`else if` の条件（その枝の内側と、`else` の枝でのその否定）、条件の位置の `and` の両辺、比較・生成した構成子の検査・比較を束縛した Boolean の変数の `match` のガード、比較の `match` の `true`・`false` の腕、短絡の `and`・`or` の右の被演算子、演算子と標準の関数の精密な結果型である。`match` の腕のパターンは、照合した元の変数についての事実を与えず、条件の中で呼び出しの結果（`List.length(xs)` など）を直接比べるとその引数との関係は得られず（先に束縛してから比べる）、`not` と `or` の条件はどちらの枝にも事実を与えない（正の条件で書き、`if x <= 0 then () else if 100 < x then () else needPositive(x) end if` のように `else if` で一つずつ除く）。事実は早い `return` を越えて残らない（`if x <= 0 then return () end if` の後に `0 < x` は残らない）。比べられない篩を持つ `if` の枝を合流すると、束縛に注釈を付けない限り忘却される。篩付きの値は基の型へ忘却でき、検査器が含意で示せる弱い篩へも渡せる。逆は証明を要する。要素の篩は要素の型だけからは推論しない。
+
+```benitoite check
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function f(x: Integer) -> Unit
+  if 0 < x then
+    needPositive(x)
+  end if
+end function
+
+function main() -> Unit
+  bind _ <- f(1)
+end function
+```
+
+E0474（示せない）では、その注記（要求された条件、位置、既知の事実、確かめた反例）を読み、事実を示す枝で確立するか、束縛の注釈で述べるか、行き先の述語を弱めるか、実行時に検査する。E0475（steps の予算を使い切った。既定は照会ごとに100000手）では、`if` か `match` で条件を分割するか、中間の事実に注釈するか、囲む関数へ `@proofSteps(n)` で上限を上げる。E0469・E0470・E0474・E0475 は `references/diagnostics.md` を参照する。
+
+実行時にしか分からない値には、`Benitoite.Unofficial.Refinement` をインポートし、期待型（戻り値の型か注釈）が篩付きの結果型を決める位置で `Refinement.check(value)` を返す。`Result.Error` の場合を処理する。評価するのは最も外側の述語だけであるため、要素の篩には要素ごとに検査し、コレクションを作り直す。
 
 完全なスクリプトの例:
 

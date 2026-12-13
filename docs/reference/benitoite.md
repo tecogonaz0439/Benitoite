@@ -29,6 +29,7 @@ Benitoite is a statically typed functional scripting language. A script is a `.b
 6. [Functions and lambdas](#6-functions-and-lambdas)
 7. [Data types, records, and pattern matching](#7-data-types-records-and-pattern-matching)
 8. [Constants and type aliases](#8-constants-and-type-aliases)
+   - [Refinement types](#refinement-types)
 9. [Errors: `Option`, `Result`, and `try`](#9-errors-option-result-and-try)
 10. [Effects](#10-effects)
 11. [Effect handlers](#11-effect-handlers)
@@ -975,6 +976,8 @@ Missing future shapes report `E0601` for `match`, or `E0607` for a binding patte
 
 Adding `@extensible` to a closed type can reject external matches and destructuring bindings that were previously accepted. Adding constructors to an extensible data type preserves the exhaustiveness of external source patterns; it does not guarantee the same results, including when values formerly classified as `Other` receive a new constructor. Removing or renaming constructors, or changing their fields, is outside that guarantee. Removing the attribute commits to a closed constructor set and can make a branch for future shapes unreachable. The attribute does not let callers add constructors. Runtime constructor tags, ABI, equality, and key constraints keep their existing rules. [WIT structural matching](#external-functions-and-types-through-wasm) is a separate contract and still requires an exact match.
 
+To attach a predicate to a type, see [Refinement types](#refinement-types) in the next section.
+
 ## 8. Constants and type aliases
 
 `const` declares a constant at the top level. The type is required, and the value must be computable before the program runs: literals, other constants, constructors, records, lists, operators, interpolation of constants, and `Map.fromList`, `Set.fromList`, `Map.empty()`, `Set.empty()`. Refer to a constant by its name, without parentheses.
@@ -1026,6 +1029,350 @@ end function
 ```output
 listening on 8080
 Not Found
+```
+
+### Refinement types
+
+A *refinement type* attaches a predicate to any type: `Integer{v | 0 <= v}` is the type of integers satisfying `0 <= v`. The name after `{` is the *binder*: a lowercase name for the value being described. A refinement type can appear wherever a type can appear: in a parameter or return type, inside a type argument such as `List[Integer{v | 0 < v}]`, in a field type, and in a binding annotation. The predicate may refer to the binder, to earlier parameters of the enclosing function type, and to value arguments of an enclosing type alias. The binder must not have the same name as a parameter it would shadow; choose a different binder name in that case. A refinement type cannot, however, be written as the target type of an `implement` declaration (E0479).
+
+A type alias can take value arguments, and its predicate can use them:
+
+```benitoite check
+type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}
+
+function next(i: Bounded(10)) -> Integer{v | 1 <= v and v <= 10}
+  return i + 1
+end function
+
+function main() -> Unit
+  bind _ <- next(3)
+end function
+```
+
+Later parameter types may refer to earlier parameters, and a result type may refer to all parameters:
+
+```benitoite check
+function pick(xs: List[Integer], i: Integer{k | 0 <= k and k < List.length(xs)}) -> Integer
+  return List.at(xs: xs, i: i)
+end function
+
+function max(a: Integer, b: Integer) -> Integer{r | a <= r and b <= r and (r = a or r = b)}
+  return if a >= b then a else b end if
+end function
+
+function main() -> Unit
+  bind _ <- pick(xs: [10, 20], i: 1)
+  bind _ <- max(a: 1, b: 2)
+end function
+```
+
+A refined value can be used wherever its base type is expected, and wherever a weaker refinement is expected when the checker can prove the implication: an `Integer{v | v < 10}` can be passed to an `Integer{w | w <= 10}` position, and a `List[Integer{v | 0 < v}]` can be passed to a `List[Integer]` position. The reverse direction is not automatic: a plain `Integer` does not become `Integer{v | 0 < v}` without a proof or a runtime check (see [Fixing E0474 and E0475](#fixing-e0474-and-e0475) below). In invariant type-argument positions such as `Set` elements, `Map` keys, and `Reference` contents, the two types must instead be the same including the refinement; forgetting is not accepted there in either direction.
+
+#### Predicates you can write
+
+A predicate is built from comparisons and logic over *terms*. A term can be:
+
+- the binder or another visible value variable (an earlier parameter, an alias value argument, or an earlier record field; see below);
+- a literal: an integer of any width, a floating-point or decimal literal, a character, a string, `true` or `false`, or `()`;
+- a field projection: a record accessor such as `Span.low(s)`, possibly chained, and the nine `Range` projections (`minimum`, `maximum`, `value`, `lengthMinimum`, `lengthMaximum`, `checkedLength`, `lengthValues`, `indexValue`, `indexValues`) read as observations of the corresponding fields;
+- a *measure* applied to a variable or a chain of field projections (see the table below);
+- integer arithmetic over terms: `+`, `-` (binary and unary), and `*` only when one side is an integer literal, as in `2 * v` or `v * 2`.
+
+Comparisons (`=`, `<>`, `<`, `<=`, `>`, `>=`) combine terms, subject to the type of the operands:
+
+| Operand types | Comparisons |
+|---|---|
+| any integer type (including `Byte`) | all six |
+| `Character`, `Decimal`, `Float`, `Float32` | all six |
+| `Boolean`, `String`, `Unit` | `=` and `<>` only |
+| lists, maps, sets, bytes, records and data types, scoped target values, type parameters, function types | none |
+
+A bare Boolean variable is not a predicate; write `b = true`. Predicates combine with `and`, `or`, and `not`, and with parentheses. Comparison chains such as `0 <= v < 10` are not valid; write `0 <= v and v < 10`.
+
+Seven standard functions can be used as terms. They are called *measures*; each takes exactly one argument, and the argument must be a variable or a chain of field projections. A computed argument, such as a list literal or another measure call, is rejected with E0470.
+
+| Measure | Argument | Result |
+|---|---|---|
+| `List.length(xs)` | `List[T]` | number of elements |
+| `Bytes.length(b)` | `Bytes` | number of bytes |
+| `String.characterCount(s)` | `String` | number of Unicode scalar values |
+| `String.byteLength(s)` | `String` | number of UTF-8 bytes |
+| `Map.size(m)` | `Map[K, V]` | number of entries |
+| `Set.size(s)` | `Set[T]` | number of elements |
+| `Character.toInteger(c)` | `Character` | Unicode scalar value |
+
+Four kinds of calls can be used directly as predicates:
+
+- a *constructor test* generated for a data type, such as `Shape.isCircle(s)`: the argument must be a value of that data type. Generated constructor tests are produced only for data types declared in user programs; standard-library data types such as `Option` and `Result` have none. Ordinary functions are not predicate calls, even when their names look like tests; for example, `Option.isSome` and `Option.isNone` cannot be written inside a predicate.
+- the `Float` and `Float32` classification tests `isNaN`, `isFinite`, `isInfinite`, `isPositiveInfinity`, `isNegativeInfinity`, `isPositiveZero`, and `isNegativeZero`, applied to a value of the matching width, such as `Float.isFinite(y)`;
+- `String.charactersIn(text: t, minimum: 'a', maximum: 'z')`, where both bounds must be character literals;
+- `Scope.pathMatches(pattern: "/data/**", path: p)` and `Scope.hostMatches(pattern: "192.168.1.0/24", host: h)`, where the pattern must be a string literal and, for paths, an absolute pattern.
+
+```benitoite check
+import Benitoite.Unofficial.Scope
+
+data Shape
+  Circle(Float)
+  Square(Float)
+end data
+
+type CircleOnly = Shape{s | Shape.isCircle(s)}
+type Lowercase = String{t | String.charactersIn(text: t, minimum: 'a', maximum: 'z')}
+type DataPath = String{p | Scope.pathMatches(pattern: "/data/**", path: p)}
+type ShortText = String{t | 1 <= String.characterCount(t) and String.byteLength(t) <= 64}
+type Finite = Float{y | Float.isFinite(y)}
+
+function main() -> Unit
+  bind c: CircleOnly <- Shape.Circle(1.0)
+  bind t: Lowercase <- "abc"
+  bind p: DataPath <- "/data/x.txt"
+  bind s: ShortText <- "hi"
+  bind f: Finite <- 1.5
+end function
+```
+
+Anything else inside a predicate is rejected with E0469: `div`, `mod`, and `/`; a product of two non-literals such as `a * b`; a call to an ordinary function, including a user-defined predicate function; a constant name used as a term (write the literal instead); an `if`, a `match`, a lambda, or a list or record literal; and a measure applied to a computed value (E0470). A value of a type parameter type has no comparable sort, so it cannot appear in a comparison inside a predicate.
+
+#### Refinements on records and data types
+
+In a record declaration, the top-level refinement of a field may refer to earlier fields. It becomes part of the whole-record condition and is checked again on construction and on update. That field condition alone does not become a known fact for a value received at the plain record type: a function taking `s: Span` cannot use `low <= high` unless the whole-record refinement is written in its type, as `ValidSpan` below.
+
+```benitoite check
+record Span
+  low: Integer
+  high: Integer{h | low <= h}
+end record
+
+type ValidSpan = Span{s | Span.low(s) <= Span.high(s)}
+
+function width(s: ValidSpan) -> Integer{r | 0 <= r}
+  return Span.high(s) - Span.low(s)
+end function
+
+function main() -> Unit
+  bind _ <- width(Span(low: 1, high: 3))
+end function
+```
+
+A field refinement cannot refer to its own or a later field (E0343), and a refinement nested inside a field's type, such as inside `List[...]`, cannot refer to an earlier field at all (E0480); put the condition in the field's top-level refinement instead. The fields of a data constructor cannot refer to each other: in `data Ordered / Ordered(Integer{v | 0 < v}, Integer{w | v < w}) / end data`, the name `v` is not in scope in the second field type. To relate constructor data, put the fields in a record instead and write the condition there over the record's field projections, as with `ValidSpan` above. A constructor test such as `Shape.isCircle(s)` says which constructor a value is, but it cannot read a constructor's positional field, so it cannot relate the fields of a constructor value.
+
+#### Static checking, runtime checking, and the step limit
+
+When a value flows into a refined position, the checker must prove that the known facts (parameter types, branch conditions, precise result types of operators and standard functions, and so on) imply the destination predicate. Conditions that become known facts include the condition of an `if` or `else if` in its true branch, and the negated condition in its `else` branch; the sides of an `and` in condition position, in the true branch; a `match` guard that is a comparison, a generated constructor test, or a Boolean variable bound to a comparison; the `true` and `false` arms of a `match` on a comparison (`match 0 < x with case true -> ...`); and the right operand of a short-circuit `and` or `or`. This proof is static: it runs during `check`, before anything executes.
+
+Three familiar shapes do not make the needed fact known. First, a `match` arm pattern gives facts about the matched value's own slot, not about the original variable: inside a `Shape.Circle(_)` arm, passing the matched `s` to a parameter requiring `Shape.isCircle(t)` is not proved (E0474). Use the generated constructor test in an `if` condition instead, as in `if Shape.isCircle(s) then needCircle(s) end if`. Second, comparing a call result directly in a condition does not relate that result to its argument: `if 0 < List.length(xs) then List.at(xs: xs, i: 0) end if` is rejected with E0474. Bind the result first (`bind n <- List.length(xs: xs)`, then compare `0 < n`); see [Fixing E0474 and E0475](#fixing-e0474-and-e0475). Third, a `not` condition and an `or` condition give no fact in either branch, and an `and` inside a guard does not expose its sides as facts. Write each test positively and exclude the cases one at a time with `else if`: instead of `if x <= 0 or 100 < x then () else needPositive(x) end if`, write `if x <= 0 then () else if 100 < x then () else needPositive(x) end if`.
+
+The proof search for each obligation has its own step budget. The default limit is 100000 steps per proof query (counting version `proof-steps-v1`); it can be set with `--proof-steps`, in package settings, or per function with `@proofSteps(n)` on a top-level function or an `implement` method. Exhausting the budget is E0475. A condition that is not proved is E0474; its report names the required condition and where it is required, lists known facts when available, and shows a counterexample only when one was confirmed with concrete values.
+
+`Refinement.check` moves the check to runtime. Import `Benitoite.Unofficial.Refinement` and call it where the expected type gives the refined result type:
+
+```benitoite
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.Refinement
+
+type Port = Integer{p | 1 <= p and p <= 65535}
+
+function toPort(n: Integer) -> Result[Port, Refinement.CheckError]
+  return Refinement.check(n)
+end function
+
+function showPort(n: Integer) -> String
+  return match toPort(n) with
+    case Result.Ok(p) -> "${p}"
+    case Result.Error(_) -> "invalid"
+  end match
+end function
+
+function main() -> Unit uses Console.Write
+  Console.writeLine(showPort(8080))
+  Console.writeLine(showPort(0))
+end function
+```
+
+```output
+8080
+invalid
+```
+
+`check[T, U](value: T)` returns `Result[U, Refinement.CheckError]`. `U` is determined from the expected type (a return type or a binding annotation); when it cannot be determined uniquely, the call is rejected (E0407), so annotate the result. `U` must be `T` with an outer refinement added, or `T` itself; the input is checked against the base type `T`, so a value with a stronger refinement can be forgotten and then checked. At runtime the outer predicate is evaluated on the actual value (with any captured values substituted): `true` gives `Result.Ok` holding the same value, and `false` or an unevaluable predicate gives `Result.Error` holding a `CheckError` that displays the expected type. A runtime check is not removed because the checker could also prove the condition statically. Only the outermost predicate is evaluated: `check` cannot introduce a refinement inside the type, such as turning a `List[Integer]` into a `List[Integer{v | 0 < v}]`. For elements, check each element with `Refinement.check`, handle any failure, and collect the checked elements.
+
+#### Fixing E0474 and E0475
+
+E0474 means the known facts do not prove the destination predicate. The usual fixes are to establish the fact in a branch, state it in an annotation, weaken the destination predicate, or check at runtime.
+
+Establish the fact where the value is used. A fact learned in a branch does not survive an early `return`: after `if x <= 0 then return () end if`, the checker does not keep `0 < x` for what follows, so this is rejected:
+
+```benitoite error
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function f(x: Integer) -> Unit
+  if x <= 0 then
+    return ()
+  end if
+  needPositive(x)
+end function
+
+function main() -> Unit
+  bind _ <- f(1)
+end function
+```
+
+```diagnostic
+error[E0474]: the refinement condition is not satisfied
+  = note: the destination requires `0 < v`
+  = note: required by argument `n` of `needPositive`
+```
+
+Move the use into the branch whose condition proves it:
+
+```benitoite check
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function f(x: Integer) -> Unit
+  if 0 < x then
+    needPositive(x)
+  end if
+end function
+
+function main() -> Unit
+  bind _ <- f(1)
+end function
+```
+
+Bind a call result before comparing it. Comparing `List.length(xs)` directly in a condition and then calling `List.at(xs: xs, i: 0)` inside that branch is rejected with E0474, because the comparison does not relate the call result to `xs` there. Binding the length first keeps that relation:
+
+```benitoite check
+function firstOr(xs: List[Integer]) -> Integer
+  bind n <- List.length(xs: xs)
+  if 0 < n then
+    return List.at(xs: xs, i: 0)
+  end if
+  return 0
+end function
+
+function main() -> Unit
+  bind _ <- firstOr([1])
+end function
+```
+
+State the needed fact in an annotation where the value is bound. Without an annotation, the branches of an `if` whose refinements cannot be compared are joined by forgetting both refinements, so the bound value has only the base type; the annotation checks each branch against the stated type instead:
+
+```benitoite check
+function pickOne(c: Boolean) -> Integer{v | 0 < v}
+  bind y: Integer{v | 0 < v} <- if c then 1 else 2 end if
+  return y
+end function
+
+function main() -> Unit
+  bind _ <- pickOne(true)
+end function
+```
+
+Weaken the destination when the stronger condition is not needed. A source refinement that implies a weaker destination is accepted, as is forgetting to the base type:
+
+```benitoite check
+function needNonNegative(n: Integer{v | 0 <= v}) -> Unit
+  ()
+end function
+
+function f(x: Integer{v | 0 < v}) -> Unit
+  needNonNegative(x)
+end function
+
+function main() -> Unit
+  bind _ <- f(1)
+end function
+```
+
+An element refinement is not implied by the element type alone, so returning a plain `List[Integer]` where positive elements are required is rejected; check each element with `Refinement.check` and collect the successes instead:
+
+```benitoite error
+function requirePositive(xs: List[Integer]) -> List[Integer{x | 0 < x}]
+  return xs
+end function
+
+function main() -> Unit
+  bind _ <- requirePositive([1])
+end function
+```
+
+```diagnostic
+error[E0474]: the refinement condition is not satisfied
+  = note: the destination requires `0 < x`
+  = note: the returned value must match the declared return type
+  = help: check each list element at runtime with `Refinement.check`, handle any failures, and collect the checked elements
+```
+
+Checking each element and collecting the successes keeps the values that pass and drops the rest; from `[3, 0, 5]` it keeps 2 elements:
+
+```benitoite
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.Refinement
+
+type Positive = Integer{x | 0 < x}
+
+function checkOne(n: Integer) -> Result[Positive, Refinement.CheckError]
+  return Refinement.check(n)
+end function
+
+function positives(xs: List[Integer]) -> List[Positive]
+  bind empty: List[Positive] <- []
+  return List.fold(xs: xs, initial: empty, f: lambda(acc: List[Positive], value: Integer) -> List[Positive]
+    return match checkOne(value) with
+      case Result.Ok(p) -> List.append(xs: acc, x: p)
+      case Result.Error(_) -> acc
+    end match
+  end lambda)
+end function
+
+function main() -> Unit uses Console.Write
+  Console.writeLine("${List.length(xs: positives([3, 0, 5]))}")
+end function
+```
+
+```output
+2
+```
+
+When the value is only known at runtime, use `Refinement.check` as shown above and handle the `Error` case; the checker then needs no static proof. The E0474 report also suggests this fix whenever it applies.
+
+E0475 means the proof search exhausted the per-query step budget before deciding. This shape, with four disjunctive parameter refinements feeding one sum, exhausts the default budget:
+
+```benitoite error
+function inherited(x1: Integer{v | v = 0 or v = 1}, x2: Integer{v | v = 0 or v = 2},
+                   x3: Integer{v | v = 0 or v = 3}, x4: Integer{v | v = 0 or v = 4},
+                   s: Integer{v | v = x1 + x2 + x3 + x4}) -> Integer{v | v <= 10}
+  return s
+end function
+
+function main() -> Unit
+  bind _ <- inherited
+end function
+```
+
+```diagnostic
+error[E0475]: the refinement condition could not be decided within the proof steps
+  = note: used 100000 of 100000 proof steps for this proof query (limit: the default; counting: proof-steps-v1)
+  = help: raise the limit with `@proofSteps(n)`
+```
+
+Raise the budget for the enclosing function or method, state an intermediate fact in an annotation, or split the condition with an explicit `if` or `match` so that each branch needs fewer steps. Raising the limit applies to every proof query in that body's checking, not to the whole program:
+
+```benitoite check
+@proofSteps(1000000)
+function inherited(x1: Integer{v | v = 0 or v = 1}, x2: Integer{v | v = 0 or v = 2},
+                   x3: Integer{v | v = 0 or v = 3}, x4: Integer{v | v = 0 or v = 4},
+                   s: Integer{v | v = x1 + x2 + x3 + x4}) -> Integer{v | v <= 10}
+  return s
+end function
+
+function main() -> Unit
+  bind _ <- inherited
+end function
 ```
 
 ## 9. Errors: `Option`, `Result`, and `try`

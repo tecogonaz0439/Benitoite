@@ -1,6 +1,6 @@
 # 型検査器
 
-> この文書は、[英語版](../../../design/02-impl/02-05-typechecker.md)（`docs/design/02-impl/02-05-typechecker.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-05-typechecker.md`（blob `ad42f5f7653578c4fea1d98de6460eaae55d6267`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/02-impl/02-05-typechecker.md)（`docs/design/02-impl/02-05-typechecker.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-05-typechecker.md`（blob `dd025c64f6b4ef001b113daf2ee77d2a43c2df61`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -488,7 +488,7 @@ main/test の報告全体と各 Target は、追加欄 `intervalAnalysis` に `b
 
 型パラメータ（type parameter）と範囲パラメータを併せ持つ別名に閉じた範囲（closed range）が渡された場合は、型引数と正規化後の範囲引数（scope argument）の個数を展開前に別々に照合する。角括弧の要素数による従来の個数検査で拒否していた入力には、その診断（diagnostic）を保つ。
 
-【決定】標準ライブラリ（standard library）の組み込みの関数（built-in function）のうち、構成子（constructor）の判定やデータ型の欄の観測を含み表層で書けない精密な結果型を持つもの（`List.head`・`List.tail`）は、組み込みの関数（built-in function）の表が型を与える。表の型の篩を除いた基が、標準ライブラリのソース（standard library source）の宣言のシグネチャと一致することを、呼び出し側が使う前に照合する。一致しなければ処理系の不具合（internal error）とする。表で与えるのはこの二つだけであり、表層で書ける精密な署名は標準ライブラリのソース（standard library source）の宣言に書く（[標準ライブラリ](../03-interop/03-06-stdlib.md#list)）。理由: ソースの署名と表の食い違いを隠さず、表層で書けない契約（contract）だけを処理系（language implementation）の表に置くためである。
+【決定】標準ライブラリ（standard library）の組み込みの関数（built-in function）のうち、`Option` の構成子（constructor）の検査か、データ型の構成子の位置の欄の観測を要し、どちらも表層で書けない精密な結果型を持つもの（`List.head`・`List.tail`）は、組み込みの関数（built-in function）の表が型を与える。表の型の篩を除いた基が、標準ライブラリのソース（standard library source）の宣言のシグネチャと一致することを、呼び出し側が使う前に照合する。一致しなければ処理系の不具合（internal error）とする。表で与えるのはこの二つだけであり、表層で書ける精密な署名は標準ライブラリのソース（standard library source）の宣言に書く（[標準ライブラリ](../03-interop/03-06-stdlib.md#list)）。理由: ソースの署名と表の食い違いを隠さず、表層で書けない契約（contract）だけを処理系（language implementation）の表に置くためである。
 
 【決定】`Benitoite.Range` の `CheckedInteger`・`CheckedLength`・`CheckedIndex` の三型は、名前の型を内部の型へ写すときに、欄の篩をレコード（record）全体へ移した述語を篩に持つ型へ写す。利用者のレコード（record）は、欄に篩を持っても名前の型のまま写す。三型の全体の述語は、別名やほかのレコード（record）の欄がこれらの型を読む前に確定させる。理由: 形式化の標準の依存列は、この三型だけを篩付きのデータ型として明示するためである（[標準ライブラリ](../03-interop/03-06-stdlib.md#range)）。
 
@@ -900,7 +900,7 @@ Result の対象の失敗型と関数の戻り値の失敗型は、第二相で�
 
 【決定】`if`・`else if`・ガード（guard）・`and`・`or` の経路の事実は、確定した Boolean の条件型の頂上の篩から作る。真の枝では自己を真、偽の枝では偽で開く（`p.open value`。形式化の `branchFacts` と同じ形である）。精密な比較の結果型が持つ「自己が真であることと元の比較の同値」の形は、真側では `(true = true ∧ P) ∨ (¬(true = true) ∧ ¬P)`、偽側では `(false = true ∧ P) ∨ (¬(false = true) ∧ ¬P)` という開いた選言として使う。元の比較 `P` だけ、またはその否定だけを使わない。事実は、頂上の原子が全て使えるとき（条件型の原子そのもの、閉じて真の原子、比較の同値の層）だけ作る。使えない原子（判定の関数の形）を含む条件からは事実を作らず、その形への受理の拡大は形式化の照会のループでの受理の確かめが済むまで行わない。理由: 条件を推論した時点で型変数（type variable）が残っていても、第一相で決まった被演算子の型に従う事実を使うためである。Float の偽側を整数の順序の補集合へ強めない。また、枝の照会の前提が形式化の related の照会とそろう。
 
-【決定】`if`・`else if` の条件の式そのものが `and`（括弧で囲んだものを含む）のときは、左辺の真の事実を加えてから右辺を検査し、真の枝へ両辺の事実を左から順に加える。入れ子の `and` も同じ順に辿る。偽の枝と、`if` の後の文には事実を残さない。`or`・`not`・`match` のガード（guard）、条件の位置にない `and` は従来の規則を使い、`and` の式の型は篩の無い Boolean のままである。各辺の事実は、比較の精密な結果型と演算子の関係の既存の規則（前述の「篩の層の決定」）から作り、`and` のために新しい関係を作らない。値でない引数を持つ呼び出しの境界で事実が落ちる規則も変えない。例えば、`if 0 <= i and i < List.length(xs) then List.at(xs: xs, i: i) … end if` を受理する。形式化の条件の位置の `E_And` と同じ範囲である（[コア計算](../01-spec/01-12-core-calculus.md#演算子)）。
+【決定】`if`・`else if` の条件の式そのものが `and`（括弧で囲んだものを含む）のときは、左辺の真の事実を加えてから右辺を検査し、真の枝へ両辺の事実を左から順に加える。入れ子の `and` も同じ順に辿る。偽の枝と、`if` の後の文には事実を残さない。`or`・`not`・`match` のガード（guard）、条件の位置にない `and` は従来の規則を使い、`and` の式の型は篩の無い Boolean のままである。各辺の事実は、比較の精密な結果型と演算子の関係の既存の規則（前述の「篩の層の決定」）から作り、`and` のために新しい関係を作らない。値でない引数を持つ呼び出しの境界で事実が落ちる規則も変えない。条件の中で `List.length(xs)` を直接比べると添字が範囲にあることは示せないため、`if 0 <= i and i < List.length(xs) then List.at(xs: xs, i: i) … end if` は E0474 で拒否する。先に束縛する（`bind n <- List.length(xs: xs)` の後に `if 0 <= i and i < n then List.at(xs: xs, i: i) … end if`）と受理する。形式化の条件の位置の `E_And` と同じ範囲である（[コア計算](../01-spec/01-12-core-calculus.md#演算子)）。
 
 `match` は、照合する値の型が確定してから、照合したパターンの試験、先行するガード（guard）のない腕の除外、取り出した欄と束縛した値の関係を文脈へ加える。照合する値は専用のスロットで区別する。型に sort がある照合する値（sort を後で得うる未確定の型変数を含む）は、型に篩が無くても常にそのスロットへ束縛する。形式化の `.matchE` が対象を常に文脈へ足す形に合わせる。欄の関係は、単一の選択肢（alternative）で根が構成子（constructor）かレコード（record）のときに、公開する欄の経路と sort に従って作る。任意の入れ子のパターンに欄の関係があるとは仮定しない。各事実は、その腕の本体とガード（guard）で有効な文脈にだけ置く。
 

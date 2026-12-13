@@ -133,6 +133,34 @@ A script that passes `check` performs no built-in operation outside the `uses` o
 - A statement whose value is not `Unit` is an error: handle each `Result` with `try`, `match`, or `bind _ <-`.
 - `Process.shell` runs its string with `/bin/sh -c`. Write only POSIX sh: no bash arrays, no `[[ ]]`, no `{a,b}` expansion, no `$'...'`. Prefer `Process.run` with an argument list when no shell feature is needed.
 
+## Refinement types
+
+A refinement type attaches a predicate to a type: `Integer{v | 0 <= v}`, `List[Integer{v | 0 < v}]`. The binder names the described value and can appear in parameter, return, field, type-argument, and annotation positions (but not as the target of an `implement` declaration); later parameters and results can refer to earlier parameters, and a type alias can take value arguments used in its predicate (`type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}`). See [Refinement types](https://github.com/tecogonaz0439/Benitoite/blob/v0.0.15/docs/reference/benitoite.md#refinement-types) in the language reference for the full rules and examples.
+
+Write only these terms in a predicate: variables in scope (the binder, earlier parameters, alias value arguments, earlier record fields), literals, record field projections such as `Span.low(s)` (and the nine `Range` projections), the measures `List.length`, `Bytes.length`, `String.characterCount`, `String.byteLength`, `Map.size`, `Set.size`, and `Character.toInteger` applied to a variable or a field-projection chain (E0470 otherwise), and integer `+` and `-`, and `*` when one side is an integer literal. Combine comparisons with `and`, `or`, and `not` (write `b = true`, not a bare Boolean variable). Comparisons follow the operand types: all six for integer types, `Character`, `Decimal`, `Float`, and `Float32`; only `=` and `<>` for `Boolean`, `String`, and `Unit`; none for lists, maps, sets, bytes, records and data values, scoped target values, type parameters, and functions. Direct predicate calls are limited to generated constructor tests such as `Shape.isCircle(s)` (generated only for data types declared in user programs; standard-library `Option` and `Result` have none), the `Float`/`Float32` classification tests, `String.charactersIn` with character-literal bounds, and `Scope.pathMatches`/`hostMatches` with a literal pattern. Everything else is E0469: `div`, `mod`, `/`, a product of two variables, ordinary or user-defined function calls (including `Option.isSome`), constant names as terms, `if`, `match`, lambdas, and list or record literals. A record field's top-level refinement may refer to earlier fields only; later fields are E0343 and nested references to earlier fields are E0480.
+
+The checker proves a refinement statically from known facts: parameter types, the condition of an `if`/`else if` in the branch it chooses and its negation in the `else` branch, the sides of a condition-position `and`, a `match` guard that is a comparison, a generated constructor test, or a Boolean variable bound to a comparison, the `true`/`false` arms of a `match` on a comparison, the right operand of a short-circuit `and`/`or`, and precise operator and standard-function result types. A `match` arm pattern does not give a fact about the original variable it matched, a call result compared directly in a condition (such as `List.length(xs)`) does not relate to its argument (bind it first, then compare the bound variable), and a `not` or `or` condition gives no fact in either branch (write positive tests and exclude cases one at a time with `else if`, as in `if x <= 0 then () else if 100 < x then () else needPositive(x) end if`). A fact does not survive an early `return` (`if x <= 0 then return () end if` does not keep `0 < x` afterwards), and joining `if` branches with incomparable refinements forgets them unless you annotate the binding. A refined value can be forgotten to its base type or a weaker refinement the checker proves by implication; the reverse needs a proof. Element refinements are never inferred from the element type alone.
+
+```benitoite check
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function f(x: Integer) -> Unit
+  if 0 < x then
+    needPositive(x)
+  end if
+end function
+
+function main() -> Unit
+  bind _ <- f(1)
+end function
+```
+
+For E0474 (not proved), read its notes (required condition, position, known facts, confirmed counterexample) and either establish the fact in the branch that proves it, state it in a binding annotation, weaken the destination predicate, or check at runtime. For E0475 (step budget exhausted; the default is 100000 steps per proof query), split the condition with `if` or `match`, annotate an intermediate fact, or raise the limit with `@proofSteps(n)` on the enclosing function. See `references/diagnostics.md` for E0469, E0470, E0474, and E0475.
+
+For values known only at runtime, `import Benitoite.Unofficial.Refinement` and return `Refinement.check(value)` where the expected type (return type or annotation) determines the refined result type; handle the `Result.Error` case. Only the outermost predicate is evaluated, so element refinements need a check per element and a rebuilt collection.
+
 A complete script:
 
 ```files

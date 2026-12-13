@@ -1,6 +1,6 @@
 # ランタイム
 
-> この文書は、[英語版](../../../design/02-impl/02-09-runtime.md)（`docs/design/02-impl/02-09-runtime.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-09-runtime.md`（blob `83909af958e704cc3e828bead45d7d70f57b3c4e`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/02-impl/02-09-runtime.md)（`docs/design/02-impl/02-09-runtime.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-09-runtime.md`（blob `38f05ae32b55cef9be397a3eb6cf8d9e34f750d5`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -95,7 +95,7 @@ VM の実行の手順、ハンドラ（handler）の継続（continuation）、�
 
 ### 篩の検査の共有処理
 
-【決定】`runtime::refine_check` は、消去前の型から作った計画を用いて、実行時の値の部分観測と閉じた述語の評価を行う。`value_term` は観測できる位置を項へ写し、観測しない位置は None として保持する。`environment` は計画の自由変数を実際の捕捉値・外部の実引数に対応させる。値と再帰する data は明示の作業列で辿り、処理系（language implementation）の呼び出しスタックに値の深さを対応させない。
+【決定】`runtime::refine_check` は、消去前の型から作った計画を用いて、実行時の値の部分観測と閉じた述語の評価を行う。閉じた述語の評価には `benitoite-core` の `proof::closed` の `eval_pred_with` を使い、静的な判定の中の閉じた評価と、具体の値による反例の確かめに使うのと同じ一つの閉じた評価器とする。実行時の篩の検査のために別の評価器は保たない（[型システム](../01-spec/01-06-type-system.md)の「明示的な篩の実行時検査」）。`value_term` は観測できる位置を項へ写し、観測しない位置は None として保持する。`environment` は計画の自由変数を実際の捕捉値・外部の実引数に対応させる。値と再帰する data は明示の作業列で辿り、処理系（language implementation）の呼び出しスタックに値の深さを対応させない。
 
 【決定】`accepts` は内側の検査の後に外側の篩の層（refinement layer）を評価する。`Refinement.check` は最上位の層だけ、外部の結果は List の要素・Map の鍵と値・Set の要素・data の欄など全入れ子を検査する。大きさの観測に代わりの項を使う場合も、鍵と要素の篩の検査は元の値で行う。偽・閉じた評価の不能は不成立とし、計画の番号・宣言・環境・値のタグと欄数の不整合は `Stop::Internal` とする。項へ変換できない値を、篩に属するとみなさない。
 

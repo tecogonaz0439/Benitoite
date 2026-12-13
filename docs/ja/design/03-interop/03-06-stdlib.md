@@ -1,6 +1,6 @@
 # 標準ライブラリ
 
-> この文書は、[英語版](../../../design/03-interop/03-06-stdlib.md)（`docs/design/03-interop/03-06-stdlib.md`）の日本語の訳である。訳の元: 英語版 `docs/design/03-interop/03-06-stdlib.md`（blob `31f7553b9d96a1ae169361435e53f38a12299bb8`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/03-interop/03-06-stdlib.md)（`docs/design/03-interop/03-06-stdlib.md`）の日本語の訳である。訳の元: 英語版 `docs/design/03-interop/03-06-stdlib.md`（blob `0185a26e911d67fa267030200d10f2ddca35168f`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -531,9 +531,9 @@ W0404 はシフトの直接引数に限り、`Process.exit`・`Http.Listen.liste
 
 末尾への追加と添字での参照は対数時間なので、`List.append` で末尾に一つずつ加えてリストを作ってよく、添字で要素を順に読んでもよい。
 
-【決定】表の篩付きの結果型は、呼び出しの結果と引数の長さの関係を表す。呼び出し側はその関係を事実として使える（`List.append(xs: xs, x: 1)` の結果は非空、`List.map` の結果は `xs` と同じ長さ）。`List.head` と `List.tail` の宣言の型は表のとおり篩を持たないが、型検査（type checking）は組み込みの関数（built-in function）の表から、表層で書けない精密な結果型を与える。`List.head(xs)` の結果は「`Option.None` でないか、`xs` の長さが 0」、`List.tail(xs)` の結果はそれに加えて「`Option.Some` でないか、`Some` の中身の長さが `xs` の長さより 1 小さい」を篩に持つ。精密な型の篩を除いた基は宣言の型と一致することを、表を使う前に照合する。理由: 構成子（constructor）の判定とデータ型の欄の観測は利用者の篩に書けないが、形式化の標準の署名はこの関係を持つためである。
+【決定】表の篩付きの結果型は、呼び出しの結果と引数の長さの関係を表す。呼び出し側はその関係を事実として使える（`List.append(xs: xs, x: 1)` の結果は非空、`List.map` の結果は `xs` と同じ長さ）。`List.head` と `List.tail` の宣言の型は表のとおり篩を持たないが、型検査（type checking）は組み込みの関数（built-in function）の表から、表層で書けない精密な結果型を与える。`List.head(xs)` の結果は「`Option.None` でないか、`xs` の長さが 0」、`List.tail(xs)` の結果はそれに加えて「`Option.Some` でないか、`Some` の中身の長さが `xs` の長さより 1 小さい」を篩に持つ。精密な型の篩を除いた基は宣言の型と一致することを、表を使う前に照合する。理由: 精密な型は `Option` の構成子（constructor）の検査と、`tail` では `Option.Some` の中身のリストの観測を使う。表層の述語にはこのどちらも `Option` について書けない。`Option.isSome` と `Option.isNone` は、述語に使える生成した構成子の検査ではなく、ふつうの標準ライブラリ（standard library）の関数であり（E0469）、データ型の構成子の位置の欄を読む表層の射影はない。利用者のデータ型の生成した構成子の検査とレコード（record）の欄の射影は利用者の篩に書ける（[型システム](../01-spec/01-06-type-system.md#篩型)）。形式化の標準の署名はこの関係をそのまま持つ。
 
-【決定】`List.at` は、添字が範囲の内にあることを呼び出しの位置で型検査（type checking）が確かめる関数である。範囲は、添字の篩、`List.length` の結果との比較の条件（`if 0 <= i and i < List.length(xs) then List.at(xs: xs, i: i) … end if`）などから示す。示せない呼び出しは E0474 とする。`List.get` の `Option` を返す契約（contract）は変えない。`List.at` の本体は、要素を直接取り出す非公開の組み込みの関数（built-in function）を呼び、範囲の外の添字が届いたときは処理系の不具合（internal error。`Stop::Internal`）として止める。
+【決定】`List.at` は、添字が範囲の内にあることを呼び出しの位置で型検査（type checking）が確かめる関数である。範囲は、添字の篩、先に得た長さとの比較の条件（`bind n <- List.length(xs: xs)` の後に `if 0 <= i and i < n then List.at(xs: xs, i: i) … end if`。条件の中で `List.length(xs)` を直接比べると添字が範囲にあることは示せない）などから示す。示せない呼び出しは E0474 とする。`List.get` の `Option` を返す契約（contract）は変えない。`List.at` の本体は、要素を直接取り出す非公開の組み込みの関数（built-in function）を呼び、範囲の外の添字が届いたときは処理系の不具合（internal error。`Stop::Internal`）として止める。
 
 【決定】リストのリテラルは、長さの篩を持つ期待型の下で、要素の数を長さとする（`bind a: List[Integer]{v | List.length(v) = 2} <- [1, block 2 end block]`）。呼び出しの引数の位置では、全ての要素が値の式（局所の値・リテラル・符号付きのリテラル・Unit・引数のない構成子（constructor）と、それらを括弧で囲んだ式）であるリテラルを、括弧で囲んだものも含めて値として扱い、ほかの引数の依存列と結果型を具体化する。例えば、`takes(xs: [1, 2])` は `xs: List[Integer]{v | List.length(v) = 2}` の引数へ渡せる。要素に値でない式を含むリテラルは、引数の位置では値として扱わない。要素は期待する引数の型の要素型で検査し、期待する型が List でなければ値として扱わない（[型検査器](../02-impl/02-05-typechecker.md#値の項と束縛の関係)）。
 
