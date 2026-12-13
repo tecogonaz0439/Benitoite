@@ -1,0 +1,20 @@
+import Benitoite.Unofficial.NonEmptyList
+
+function f(xs: List[Integer], ys: List[Integer]) -> Integer
+  match xs with
+    case [] -> return 0
+    case _ ->
+      match ys with
+        case [] -> return 1
+        case _ -> ()
+      end match
+      bind b <- NonEmptyList.head(value: ys)
+      ()
+  end match
+  bind a <- NonEmptyList.head(value: xs)
+  return a
+end function
+
+function main() -> Unit
+  bind _ <- f(xs: [1], ys: [2])
+end function

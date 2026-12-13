@@ -173,6 +173,46 @@ struct BodyProof {
     limit: StepLimit,
 }
 
+/// `or` の条件の木の節（括弧を剥がした形）。`Or` は左右の子の番号を持つ。
+#[derive(Clone, Copy, Debug)]
+pub enum OrNode {
+    /// `or` でない式（その式のノード）。
+    Leaf(NodeId),
+    /// `lhs or rhs`。
+    Or(usize, usize),
+}
+
+/// `or` の条件の早い `return` の後へ偽の枝の事実を渡す if の材料。Lean は条件の位置の
+/// 篩付きの `or` の版（`CheckInfer` の `.or` の `orType`）の照会と、偽の枝の事実から q を
+/// 示す `.ifOnly` の照会を作り、示せなければ事実を渡さない（`E_IfOnly`）。処理系も同じ
+/// 照会を同じ前提と結論で作り、本体の上限で判定する（`check_exit_or_versions`）。
+#[derive(Clone, Debug)]
+pub struct ExitOrPlan {
+    /// 後ろの文へ渡す事実 q の節。
+    pub fact: ValueCtxId,
+    /// if の文脈（Lean の `.ifOnly` の Γ・Φ）。
+    pub context: ValueCtxId,
+    /// 条件の木。子は親より前に積む。
+    pub nodes: Vec<OrNode>,
+    /// 根の番号。
+    pub root: usize,
+    /// 条件の位置。
+    pub span: Span,
+}
+
+/// `check_exit_or_versions` が一つの if の照会を作るときの材料。
+struct ExitOrCheck<'a> {
+    plan: &'a ExitOrPlan,
+    closings: &'a [Closing],
+    links: &'a [u32],
+    def: BindingId,
+    limit: StepLimit,
+}
+
+/// `or` の木を辿る深さの上限。木の深さは条件の葉の数で決まり、これを超える条件は
+/// 照会を作らずに事実を渡さない（Rust の再帰の深さを抑える。受理を広げない側）。
+const EXIT_OR_DEPTH_LIMIT: usize = 256;
+
 /// 一つの本体の推論と後検査の記録。子の走査はエフェクトと戻り値を差し替えられる。
 pub(super) struct Body<'a, 'd> {
     pub owner: Option<NodeId>,
@@ -245,11 +285,18 @@ pub(super) struct Body<'a, 'd> {
     /// match の腕の事実を、解いた後の型から作るための材料（Lean の `HasArmsQ`）。
     pub pending_arm_facts: Vec<super::refine_ctx::PendingArmFact>,
     /// 直前に型付けた else の無い if の、ノードと条件の型（`block` が後ろの文の事実に使う）。
-    pub last_if_only_condition: Option<(NodeId, ITy)>,
+    pub last_if_only_condition: Option<(NodeId, ITy, Option<ValueCtxId>)>,
+    /// `or` の条件の早い `return` の後へ事実を渡す if の、`or` の版の照会の材料。
+    pub exit_or_plans: Vec<ExitOrPlan>,
     /// 腕の事実を後ろの文へ渡す形の match（`exit_match_shape`）の候補と、その事実 q。
     /// 文の並びが候補を置き、`match_expr` がスロットを作れたときに q を残す。
     pub exit_matches: HashMap<NodeId, Pred>,
-    pub exit_match_fact: Option<(NodeId, Pred)>,
+    /// 結果の型を `Unit{u | q}` にした match の q と、その型。match のノードを鍵にし、文の
+    /// 並びがその match の文の後で取り出す（腕の中の match の文が外の match の q を取らない）。
+    pub exit_match_fact: HashMap<NodeId, (Pred, ITy)>,
+    /// 結果の型を `Unit{u | q}` にし、後ろの文へ q を置いた match と、q の節と、その型。
+    /// 照合する値のスロットの関係を作れないときに、この形をやめる（`revert_unrelated_exit_matches`）。
+    pub exit_match_forms: Vec<(NodeId, ValueCtxId, ITy)>,
     /// 入れ子のラムダごとの、結果型の注釈の型（`return` の期待型として枝へ渡す）。注釈の無い
     /// ラムダは `None` を積む。
     pub lambda_return_expected: Vec<Option<ITy>>,
@@ -486,8 +533,10 @@ impl<'a, 'd> Body<'a, 'd> {
             pending_facts: vec![],
             pending_arm_facts: Vec::new(),
             last_if_only_condition: None,
+            exit_or_plans: Vec::new(),
             exit_matches: HashMap::new(),
-            exit_match_fact: None,
+            exit_match_fact: HashMap::new(),
+            exit_match_forms: Vec::new(),
             lambda_return_expected: Vec::new(),
             exit_facts: Vec::new(),
             match_slot_values: Vec::new(),
@@ -1376,6 +1425,7 @@ impl<'a, 'd> Body<'a, 'd> {
         for (node, plan) in self.call_plans.take_entries() {
             self.decls.out.call_plans.insert(node, plan);
         }
+        self.revert_unrelated_exit_matches();
         for (node, t) in self.expr_types.iter() {
             self.decls
                 .out
@@ -3771,28 +3821,7 @@ impl<'a, 'd> Body<'a, 'd> {
             // 同じ match のスロットの節が複数の鎖にあるとき（同じ式を二度型付けるときなど）、
             // 節ごとに型と、関係の項の局所がその節の文脈にあるかを確かめる。
             for position in positions {
-                let Some(ValueCtxEntry::Arg { ty, .. }) = self
-                    .value_contexts
-                    .get(position)
-                    .map(|context| &context.entry)
-                else {
-                    continue;
-                };
-                let ty = self.solver.zonk(ty);
-                if self.solver.unresolved_type(&ty) || self.solver.contains_error(&ty) {
-                    continue;
-                }
-                let a = self.solver.finalize(&ty, self.decls.resolved);
-                let Some(term) = super::refine_value::value_term(&candidate, &a) else {
-                    continue;
-                };
-                let Ok(id) = u32::try_from(position) else {
-                    continue;
-                };
-                if !self.term_locals_present(ValueCtxId(id), &term) {
-                    continue;
-                }
-                let Some((_, related)) = self.relation_type(&a, &term, limit) else {
+                let Some(related) = self.match_slot_relation(position, &candidate, limit) else {
                     continue;
                 };
                 if let Some(context) = self.value_contexts.get_mut(position)
@@ -3802,6 +3831,464 @@ impl<'a, 'd> Body<'a, 'd> {
                 }
             }
         }
+    }
+
+    /// 照合する値のスロットの節 `position` の型を、元の変数との関係の型にしたもの。型が
+    /// 確定していない、関係の項の局所が文脈に無い、関係を作れないときは `None`。
+    fn match_slot_relation(
+        &self,
+        position: usize,
+        candidate: &super::refine_value::ValueCandidate,
+        limit: StepLimit,
+    ) -> Option<ITy> {
+        let Some(ValueCtxEntry::Arg { ty, .. }) = self
+            .value_contexts
+            .get(position)
+            .map(|context| &context.entry)
+        else {
+            return None;
+        };
+        let ty = self.solver.zonk(ty);
+        if self.solver.unresolved_type(&ty) || self.solver.contains_error(&ty) {
+            return None;
+        }
+        let a = self.solver.finalize(&ty, self.decls.resolved);
+        let term = super::refine_value::value_term(candidate, &a)?;
+        let id = u32::try_from(position).ok()?;
+        if !self.term_locals_present(ValueCtxId(id), &term) {
+            return None;
+        }
+        self.relation_type(&a, &term, limit)
+            .map(|(_, related)| related)
+    }
+
+    /// 結果の型を `Unit{u | q}` にした match のうち、照合する値のスロットの関係を作れない
+    /// もの（照合する値の型が確定しないなど）は、この形をやめて、腕の事実を後ろの文へ渡さない
+    /// 形に戻す。関係が無いと終わらない腕で q を示せず、`Unit{u | q}` への流れが E0474・E0407
+    /// になるためである。q の節を `True` にし（交換の `return` の型も書かない）、`Unit{u | q}`
+    /// を行き先・出どころとする義務と式の型を `Unit` にする。Lean の `matchE` の型も `Unit` になる。
+    fn revert_unrelated_exit_matches(&mut self) {
+        if self.exit_match_forms.is_empty() {
+            return;
+        }
+        let forms = std::mem::take(&mut self.exit_match_forms);
+        let unit = super::generate::basic(crate::types::builtin::BuiltinTypeId::UNIT);
+        for (call, fact, destination) in forms {
+            let Some(candidate) = self
+                .match_slot_values
+                .iter()
+                .find(|(id, _)| *id == call)
+                .map(|(_, candidate)| candidate.clone())
+            else {
+                continue;
+            };
+            let positions: Vec<usize> = self
+                .value_contexts
+                .iter()
+                .enumerate()
+                .filter(|(_, context)| {
+                    matches!(&context.entry, ValueCtxEntry::Arg { call: c, index: 0, .. } if *c == call)
+                })
+                .map(|(position, _)| position)
+                .collect();
+            let related = !positions.is_empty()
+                && positions.iter().all(|position| {
+                    self.match_slot_relation(*position, &candidate, FIELD_RELATION_BUILD_LIMIT)
+                        .is_some()
+                });
+            if related {
+                continue;
+            }
+            if let Some(context) = usize::try_from(fact.0)
+                .ok()
+                .and_then(|index| self.value_contexts.get_mut(index))
+                && let ValueCtxEntry::Fact { pred, .. } = &mut context.entry
+            {
+                *pred = Pred::True;
+            }
+            for obligation in &mut self.refine_obligations {
+                if obligation.to == destination {
+                    obligation.to = unit.clone();
+                }
+                if obligation.from == destination {
+                    obligation.from = unit.clone();
+                }
+            }
+            let nodes: Vec<NodeId> = self
+                .expr_types
+                .iter()
+                .filter(|(_, ty)| **ty == destination)
+                .map(|(node, _)| node)
+                .collect();
+            for node in nodes {
+                self.expr_types.insert(node, unit.clone());
+            }
+        }
+    }
+
+    /// `or` の条件の早い `return` の後へ渡す事実 q を、Lean の判定と同じく照会で確かめる。
+    ///
+    /// Lean は条件の位置の篩付きの `or` の版（`CheckInfer` の `.or` の `orType`）を、入れ子の
+    /// 各段で作る。左辺の事実（左辺が版を持てば、その版の偽の事実を子の位置 27 で、持たなければ
+    /// 左辺の型の偽の事実を `branchFacts` で示し、示せない事実を落とす）と右辺の偽の事実を
+    /// 並べた事実の列で `Boolean{v | v = true or (G1 and … and Gn)}` を作り、右辺からこの型への
+    /// 部分型（子の位置 3）と真の枝の `true`（子の位置 2）を示せたときだけ版を持つ。`.ifOnly`
+    /// は版の偽の事実を示し（示せない事実を落とす）、その事実から q（子の位置 2）を示せなければ、
+    /// 事実を渡さない `E_IfOnly` に戻る。処理系はこれらの照会を同じ前提と結論で作り、本体の
+    /// 上限で判定する。どれかを示せず q を示せなければ、q の節を `True` にする（交換の `return`
+    /// の型も書かない）。照会は判定にだけ使い、義務の記録（`--report=json` の照会）には加えない。
+    fn check_exit_or_versions(&mut self, closings: &[Closing], def: BindingId, limit: StepLimit) {
+        if self.exit_or_plans.is_empty() {
+            return;
+        }
+        let plans = std::mem::take(&mut self.exit_or_plans);
+        let links = self.always_kept_links();
+        for plan in plans {
+            let Some(q) = self.fact_entry_pred(plan.fact) else {
+                continue;
+            };
+            if q == Pred::True {
+                continue;
+            }
+            let check = ExitOrCheck {
+                plan: &plan,
+                closings,
+                links: &links,
+                def,
+                limit,
+            };
+            if !self.exit_or_fact_holds(&check, &q)
+                && let Some(context) = usize::try_from(plan.fact.0)
+                    .ok()
+                    .and_then(|index| self.value_contexts.get_mut(index))
+                && let ValueCtxEntry::Fact { pred, .. } = &mut context.entry
+            {
+                *pred = Pred::True;
+            }
+        }
+    }
+
+    /// 値の文脈の事実の節の述語。
+    fn fact_entry_pred(&self, fact: ValueCtxId) -> Option<Pred> {
+        let index = usize::try_from(fact.0).ok()?;
+        match &self.value_contexts.get(index)?.entry {
+            ValueCtxEntry::Fact { pred, .. } => Some(pred.clone()),
+            ValueCtxEntry::Binding { .. } | ValueCtxEntry::Arg { .. } => None,
+        }
+    }
+
+    /// `.ifOnly` の判定。条件の版の偽の事実を示し、示せた事実の下で q を示せるか。
+    fn exit_or_fact_holds(&self, check: &ExitOrCheck<'_>, q: &Pred) -> bool {
+        let Some(version) = self.or_version(check, check.plan.root, &[], 0) else {
+            return false;
+        };
+        // 版が無いとき、偽の枝の事実は条件の型（篩の無い Boolean）から作るので空である。
+        let kept = match version {
+            Some((b, facts)) => match self.kept_false_facts(check, &b, &facts, &[]) {
+                Some(kept) => kept,
+                None => return false,
+            },
+            None => Vec::new(),
+        };
+        self.exit_or_value_holds(check, &kept, q)
+    }
+
+    /// 木の節 `index` の `or` の版（型と事実の列）。`extra` は if の文脈の Φ の後ろに足す事実
+    /// （外側から内側の順）である。外の `None` は照会を作れないこと（事実を渡さない側へ倒す）、
+    /// 内の `None` は版が無いことを表す。
+    fn or_version(
+        &self,
+        check: &ExitOrCheck<'_>,
+        index: usize,
+        extra: &[Pred],
+        depth: usize,
+    ) -> Option<Option<(Ty, Vec<Pred>)>> {
+        // 木の深さは条件の葉の数で決まる。深すぎる木は照会を作らずに事実を渡さない側へ倒す。
+        if depth > EXIT_OR_DEPTH_LIMIT {
+            return None;
+        }
+        let OrNode::Or(left, right) = *check.plan.nodes.get(index)? else {
+            return Some(None);
+        };
+        // 左辺の事実。左辺が版を持てば版の型と事実（子の位置 27）、そうでなければ左辺の型の
+        // 偽の事実（`branchFacts`）を示し、示せたものを残す。
+        let left_version = match check.plan.nodes.get(left)? {
+            OrNode::Or(..) => self.or_version(check, left, extra, depth.saturating_add(1))?,
+            OrNode::Leaf(_) => None,
+        };
+        let left_kept = match left_version {
+            Some((lt, facts)) => self.kept_false_facts(check, &lt, &facts, extra)?,
+            None => {
+                let lt = self.or_node_type(check, left)?;
+                let facts = self.false_atoms(check, left)?;
+                self.kept_false_facts(check, &lt, &facts, extra)?
+            }
+        };
+        let mut right_extra = extra.to_vec();
+        right_extra.extend(left_kept.iter().cloned());
+        // 右辺の偽の事実。右辺が版を持てばその事実、そうでなければ右辺の型の篩を偽で開いた述語。
+        let right_version = match check.plan.nodes.get(right)? {
+            OrNode::Or(..) => {
+                self.or_version(check, right, &right_extra, depth.saturating_add(1))?
+            }
+            OrNode::Leaf(_) => None,
+        };
+        let (rt, right_facts) = match right_version {
+            Some((rt, facts)) => (rt, facts),
+            None => (
+                self.or_node_type(check, right)?,
+                self.false_atoms(check, right)?,
+            ),
+        };
+        let mut facts = left_kept;
+        facts.extend(right_facts);
+        if facts.is_empty() {
+            return Some(None);
+        }
+        let b = self.or_version_type(&facts)?;
+        // 右辺は左辺の偽の事実の下で b へ広げる（子の位置 3）。
+        let sub = self.exit_or_sub_holds(check, &rt, &b, &right_extra)?;
+        // 真の枝の true は b の篩を左の選言肢で満たす（子の位置 2）。
+        let truth = self.exit_or_true_holds(check, &b, extra)?;
+        Some((sub && truth).then_some((b, facts)))
+    }
+
+    /// 木の節の確定した型。`or` の節は篩の無い Boolean である（Lean の `.or` の結果の型）。
+    fn or_node_type(&self, check: &ExitOrCheck<'_>, index: usize) -> Option<Ty> {
+        let ty = self.or_node_ity(check, index)?;
+        Some(self.solver.finalize(&ty, self.decls.resolved))
+    }
+
+    fn or_node_ity(&self, check: &ExitOrCheck<'_>, index: usize) -> Option<ITy> {
+        match check.plan.nodes.get(index)? {
+            OrNode::Or(..) => Some(super::generate::basic(
+                crate::types::builtin::BuiltinTypeId::BOOLEAN,
+            )),
+            OrNode::Leaf(node) => {
+                let ty = self.solver.zonk(self.expr_types.get(*node)?);
+                let ty =
+                    close_type_in(&self.solver, self.decls.resolved, &ty, check.closings, true)
+                        .unwrap_or(ty);
+                if self.solver.unresolved_type(&ty)
+                    || self.solver.contains_error(&ty)
+                    || !arg_slot_calls_in_ty(&ty).is_empty()
+                {
+                    return None;
+                }
+                Some(ty)
+            }
+        }
+    }
+
+    /// 節の型の全ての篩を偽で開いた述語（Lean の `refinementPredicates.map (·.open false)`）。
+    fn false_atoms(&self, check: &ExitOrCheck<'_>, index: usize) -> Option<Vec<Pred>> {
+        let ty = self.or_node_ity(check, index)?;
+        let atoms = super::refine_ctx::branch_atoms(&ty).unwrap_or_default();
+        Some(
+            atoms
+                .iter()
+                .map(|atom| super::refine_ctx::open_branch_atom(atom, false))
+                .collect(),
+        )
+    }
+
+    /// 条件の位置の `or` の型 `Boolean{v | v = true or (G1 and … and Gn)}`（Lean の `orType`）。
+    fn or_version_type(&self, facts: &[Pred]) -> Option<Ty> {
+        let mut shifted = Vec::with_capacity(facts.len());
+        for fact in facts {
+            shifted.push(fact.shift(1, 0)?);
+        }
+        let pred = Pred::Or(
+            Box::new(Pred::Compare {
+                sort: Sort::Boolean,
+                op: crate::types::refine::Comparison::Eq,
+                left: Term::Var(TermVar::Bound(0)),
+                right: Term::Boolean(true),
+            }),
+            Box::new(crate::types::refine::and_of_conjuncts(shifted)),
+        );
+        Some(self.refined_boolean(pred))
+    }
+
+    fn refined_boolean(&self, pred: Pred) -> Ty {
+        let ty = ITy::Refined(Box::new(IRefinedTy {
+            base: super::generate::basic(crate::types::builtin::BuiltinTypeId::BOOLEAN),
+            binder: BinderName("value".to_string()),
+            pred: crate::types::refine::SharedPred::new(pred),
+        }));
+        self.solver.finalize(&ty, self.decls.resolved)
+    }
+
+    /// 型 `t` の値が偽である下で、事実 `facts` の各々を示す（Lean の `branchProofs`。前提は
+    /// `(Γ.extend t).facts ++ boolCond (var 0) false :: Φ.map lift`）。示せた事実を返す。
+    fn kept_false_facts(
+        &self,
+        check: &ExitOrCheck<'_>,
+        t: &Ty,
+        facts: &[Pred],
+        extra: &[Pred],
+    ) -> Option<Vec<Pred>> {
+        let mut kept = Vec::new();
+        for fact in facts {
+            let goal = self.refined_boolean(fact.shift(1, 0)?);
+            let context = self.exit_or_context(check, t, &goal, extra, None)?;
+            let proved = super::refine_query::branch_query(&context, t, false, fact)
+                .ok()
+                .is_some_and(|query| {
+                    super::refine_check::fact_query_proved(query, &self.decls.out.adts, check.limit)
+                });
+            if proved {
+                kept.push(fact.clone());
+            }
+        }
+        Some(kept)
+    }
+
+    /// 右辺の型 `rt` から版の型 `b` への部分型（Lean の `inferLe Γ rn (child path 3) 0 rt b`）。
+    fn exit_or_sub_holds(
+        &self,
+        check: &ExitOrCheck<'_>,
+        rt: &Ty,
+        b: &Ty,
+        extra: &[Pred],
+    ) -> Option<bool> {
+        let context = self.exit_or_context(check, rt, b, extra, None)?;
+        let outcome = self.exit_or_outcome(check, rt.clone(), b.clone(), context, None);
+        let Ok(sites) = super::refine_check::decompose(rt, b, &self.decls.out.data_variances)
+        else {
+            return Some(false);
+        };
+        for site in &sites {
+            let proved = super::refine_query::site_query(&outcome, site)
+                .ok()
+                .is_some_and(|query| {
+                    super::refine_check::fact_query_proved(query, &self.decls.out.adts, check.limit)
+                });
+            if !proved {
+                return Some(false);
+            }
+        }
+        Some(true)
+    }
+
+    /// 真の枝の `true` が版の篩を満たす（Lean の `logicProofAt Γ (Γ.facts ++ Φ) (child path 2) 0`
+    /// の `orPred.open true`）。
+    fn exit_or_true_holds(&self, check: &ExitOrCheck<'_>, b: &Ty, extra: &[Pred]) -> Option<bool> {
+        Some(self.exit_or_value_query_holds(check, b, extra))
+    }
+
+    /// 偽の枝の事実の下で q を示す（Lean の `.ifOnly` の `logicProofAt Γ (Γ.facts ++ fn)
+    /// (child path 2) 0 u`）。
+    fn exit_or_value_holds(&self, check: &ExitOrCheck<'_>, kept: &[Pred], q: &Pred) -> bool {
+        let goal = self.refined_boolean(q.clone());
+        self.exit_or_value_query_holds(check, &goal, kept)
+    }
+
+    /// 前提 `Γ.facts ++ Φ ++ extra`、結論 `p.open true`（`goal` は `Boolean{v | p}`）の照会。
+    fn exit_or_value_query_holds(
+        &self,
+        check: &ExitOrCheck<'_>,
+        goal: &Ty,
+        extra: &[Pred],
+    ) -> bool {
+        let boolean = self.solver.finalize(
+            &super::generate::basic(crate::types::builtin::BuiltinTypeId::BOOLEAN),
+            self.decls.resolved,
+        );
+        let Some(context) =
+            self.exit_or_context(check, &boolean, goal, extra, Some(&Term::Boolean(true)))
+        else {
+            return false;
+        };
+        let outcome = self.exit_or_outcome(
+            check,
+            boolean,
+            goal.clone(),
+            context,
+            Some(Term::Boolean(true)),
+        );
+        match super::refine_query::value_query(&outcome) {
+            Ok(Some(query)) => {
+                super::refine_check::fact_query_proved(query, &self.decls.out.adts, check.limit)
+            }
+            Ok(None) | Err(_) => false,
+        }
+    }
+
+    fn exit_or_outcome(
+        &self,
+        check: &ExitOrCheck<'_>,
+        from: Ty,
+        to: Ty,
+        ctx: Vec<OutCtxEntry>,
+        value: Option<Term>,
+    ) -> RefineOutcome {
+        RefineOutcome {
+            def: check.def,
+            from,
+            to,
+            reason: reason(check.plan.span, ReasonKind::IfCondition),
+            ctx,
+            value,
+        }
+    }
+
+    /// if の文脈の記録する節（内側が先）の前に、`extra` の事実を内側から置いた文脈。
+    /// 義務と同じ作り方（記録する文脈 `recorded_obligation_context` と、判定に渡す閉包
+    /// `relevant_out_context`）で作る。`extra` の事実が読む局所も文脈に残す。
+    fn exit_or_context(
+        &self,
+        check: &ExitOrCheck<'_>,
+        from: &Ty,
+        to: &Ty,
+        extra: &[Pred],
+        value: Option<&Term>,
+    ) -> Option<Vec<OutCtxEntry>> {
+        let context = check.plan.context;
+        let reads = if extra.is_empty() {
+            to.clone()
+        } else {
+            let mut shifted = Vec::with_capacity(extra.len());
+            for fact in extra {
+                shifted.push(fact.shift(1, 0)?);
+            }
+            Ty::refined(
+                to.clone(),
+                BinderName("value".to_string()),
+                crate::types::refine::and_of_conjuncts(shifted),
+            )
+        };
+        let mut needed = Vec::new();
+        collect_ty_locals(&lift(from), &mut needed);
+        collect_ty_locals(&lift(&reads), &mut needed);
+        if let Some(value) = value {
+            collect_term_locals(value, &mut needed);
+        }
+        let mut present = self.present_locals(context, &needed);
+        let entries = self
+            .recorded_obligation_context(check.links, context, from, &reads, value)
+            .ok()?;
+        let mut out = self.out_context_entries_checked(entries, context, &mut present)?;
+        let mut ctx: Vec<OutCtxEntry> = extra
+            .iter()
+            .rev()
+            .map(|pred| OutCtxEntry::Fact {
+                pred: pred.clone(),
+                append: true,
+            })
+            .collect();
+        ctx.append(&mut out);
+        Some(Self::relevant_out_context(
+            &ctx,
+            from,
+            &reads,
+            value,
+            SlotKeep {
+                slots: &self.kept_call_slots,
+                own: None,
+                owner: Some(None),
+            },
+        ))
     }
 
     /// 後ろの文へ渡した事実 q を、真の枝の終わりの `return` の交換の型 `Unit{u | q}` にする。
@@ -4000,7 +4487,6 @@ impl<'a, 'd> Body<'a, 'd> {
         // 条件が呼び出しなら、事実も閉じた結果型から作る（開いたスロットを前提に
         // 残さない）。義務の文脈を写す前に材料をそろえる（設計書 01-12「Surface checking and acceptance with refinements」）。
         self.resolve_pending_facts(&closings, BRANCH_FACT_BUILD_LIMIT);
-        self.record_exit_return_types();
         // 腕の事実も、確定した照合する値の型とパターンの束縛の型から作る。
         self.finish_match_slot_values(FIELD_RELATION_BUILD_LIMIT);
         self.resolve_pending_arm_facts();
@@ -4023,6 +4509,11 @@ impl<'a, 'd> Body<'a, 'd> {
         // `blockAs`・`exprAs`、設計書 02-05「Joining types with refinements」）。合流の型そのものは
         // 基底の型の検査にだけ使い、篩は出どころごとに確かめる。
         self.expand_join_obligations(&closings);
+        // `or` の条件の早い `return` の後へ渡す事実は、Lean と同じ `or` の版の照会を本体の上限で
+        // 判定し、示せなければ渡さない形に戻す。文脈の束縛の型（関係の型を含む）がそろった後に
+        // 照会を作り、その後で交換の `return` の型を書く。
+        self.check_exit_or_versions(&closings, def, limit);
+        self.record_exit_return_types();
         // 結果の番号は `refine_obligations` の全体の中の番号である。本体ごとに
         // 義務を書き足すので、この本体の先頭の番号から数える。
         let start = self.decls.out.refine_obligations.len();

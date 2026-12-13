@@ -1138,7 +1138,7 @@ end function
 
 局所の変数を照合する `match` は、照合した値をその変数と関係付けるので、腕の事実はその変数についても成り立つ。`match s with` の `Shape.Circle(_)` の腕の中で、`s` を `Shape.isCircle(t)` を要求する引数へ渡すと示せる。照合する式が局所の変数でないときは、腕のパターンは照合した値そのものについての事実だけを与える。
 
-次の二つの形では、必要な事実は得られない。第1に、条件の中で呼び出しの結果を直接比べると、その結果と引数の関係は得られない。`if 0 < List.length(xs) then List.at(xs: xs, i: 0) end if` は E0474 で拒否する。先に束縛する（`bind n <- List.length(xs: xs)` の後に `0 < n` と比べる）。「E0474 と E0475 の直し方」を参照する。第2に、`not` の条件と `or` の条件は、どちらの枝にも事実を与えず、ガードの中の `and` もその両辺の事実を与えない。それぞれの条件を正の形で書き、`else if` で一つずつ除く。`if x <= 0 or 100 < x then () else needPositive(x) end if` ではなく、`if x <= 0 then () else if 100 < x then () else needPositive(x) end if` と書く。
+次の二つの形では、必要な事実は得られない。第1に、条件の中で呼び出しの結果を直接比べると、その結果と引数の関係は得られない。`if 0 < List.length(xs) then List.at(xs: xs, i: 0) end if` は E0474 で拒否する。先に束縛する（`bind n <- List.length(xs: xs)` の後に `0 < n` と比べる）。「E0474 と E0475 の直し方」を参照する。第2に、`not` の条件と `or` の条件は、どちらの枝にも事実を与えず（早い `return` の `or` の条件は例外で、「E0474 と E0475 の直し方」に書く）、ガードの中の `and` もその両辺の事実を与えない。それぞれの条件を正の形で書き、`else if` で一つずつ除く。`if x <= 0 or 100 < x then () else needPositive(x) end if` ではなく、`if x <= 0 then () else if 100 < x then () else needPositive(x) end if` と書く。
 
 各義務の証明の探索には、照会ごとの steps の予算がある。既定は照会ごとに100000手（数え方の版は `proof-steps-v1`）であり、`--proof-steps`・パッケージの設定・トップレベルの関数か `implement` のメソッドへの `@proofSteps(n)` で選べる。予算を使い切れば E0475 である。条件を示せなければ E0474 であり、その報告は要求された条件と要求された位置を示し、得られれば既知の事実を並べ、具体の値で確かめた反例がある場合だけ反例を示す。
 
@@ -1197,7 +1197,7 @@ function main() -> Unit
 end function
 ```
 
-経路は各ブロックの最後の文を辿る。枝は、全ての枝と腕が `return` で終わる入れ子の `if`・`else` や `match` で終わってもよい。`or` の条件では、後ろの文は両辺の否定を知る。最後の `else` の無い `else if` の連なりで全ての枝がそう終わるときは、全ての条件の否定を知る。局所のリストの変数を照合する `match` で、前の腕が `[]` でそう終わり、最後の腕が一つの `_` か変数の腕なら、後ろの文へ `0 < List.length(xs)` を渡す。失敗を上げて終わる枝（`Failure.raise`）は終わると見ない。
+経路は各ブロックの最後の文を辿る。枝は、全ての枝と腕が `return` で終わる入れ子の `if`・`else` や、ガードの無い `match` で終わってもよい。`or` の条件では、検査器がその事実を証明の手数の上限の中で示せるとき、後ろの文は両辺の否定を知る（長い `or` には大きい `@proofSteps` が要ることがある）。最後の `else` の無い `else if` の連なりで全ての枝がそう終わるときは、全ての条件の否定を知る。局所のリストの変数を照合する `match` で、前の腕が `[]` でそう終わり、最後の腕が一つの `_` か変数の腕なら、後ろの文へ `0 < List.length(xs)` を渡す。失敗を上げて終わる枝（`Failure.raise`）は終わると見ない。
 
 ```benitoite check
 import Benitoite.Unofficial.NonEmptyList

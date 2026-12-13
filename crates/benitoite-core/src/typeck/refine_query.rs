@@ -350,6 +350,56 @@ fn site_query_with(
     })
 }
 
+/// 枝の事実の問い合わせ（Lean の `S/CheckInfer.lean` の `branchProofs`）。
+///
+/// 型 `t` の値（自己、番号 0）が `value` である下で `goal` を示す。前提は Lean と同じく
+/// `(Γ.extend t).facts ++ boolCond (var 0) value :: Φ.map lift` の順（`t` の `Ty.assume`、
+/// 文脈の型の事実、自己の値、事実の節）、結論は `goal.shiftV 1 0` である。
+pub fn branch_query(
+    ctx: &[OutCtxEntry],
+    t: &Ty,
+    value: bool,
+    goal: &Pred,
+) -> Result<LogicQuery, QueryError> {
+    let mut premises = assume(t);
+    let mut sorts = VarSorts::new();
+    insert_value(&mut sorts, TermVar::Bound(0), core(t))?;
+    let mut facts: Vec<(Pred, bool)> = Vec::new();
+    for entry in ctx {
+        match entry {
+            OutCtxEntry::Binding { binding, ty } => {
+                let var = TermVar::Local(*binding);
+                insert_value(&mut sorts, var.clone(), ty)?;
+                open_facts(ty, &Term::Var(var), &mut premises)?;
+            }
+            OutCtxEntry::Arg { call, index, ty } => {
+                let var = TermVar::ArgSlot {
+                    call: *call,
+                    index: *index,
+                };
+                insert_value(&mut sorts, var.clone(), ty)?;
+                open_facts(ty, &Term::Var(var), &mut premises)?;
+            }
+            OutCtxEntry::Fact { pred, append } => {
+                let lifted = pred.shift(1, 0).ok_or(QueryError::OpenContext)?;
+                facts.push((lifted, *append));
+            }
+        }
+    }
+    premises.push(Pred::Compare {
+        sort: refine::Sort::Boolean,
+        op: refine::Comparison::Eq,
+        left: Term::Var(TermVar::Bound(0)),
+        right: Term::Boolean(value),
+    });
+    premises.extend(phi_order(facts));
+    Ok(LogicQuery {
+        premises,
+        goal: goal.shift(1, 0).ok_or(QueryError::OpenContext)?,
+        sorts,
+    })
+}
+
 /// 値の項の頂上の述語の問い合わせ（Lean の `S/CheckInfer.lean` の `coerceExpr` の
 /// `E_Refine`）。
 ///

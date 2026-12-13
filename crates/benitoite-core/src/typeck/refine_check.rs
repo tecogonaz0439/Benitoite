@@ -696,6 +696,17 @@ fn decide_leaf(
     decide(&query, limit)
 }
 
+/// 事実を渡すかを決める照会（義務の記録に加えない照会）を判定し、`Proved` かを返す。
+pub(super) fn fact_query_proved(query: LogicQuery, adts: &AdtTable, limit: StepLimit) -> bool {
+    let result = decide_leaf(query, Some(adts), limit);
+    result.is_ok_and(|outcome| {
+        matches!(
+            outcome.decision,
+            crate::proof::outcome::Decision::Proved { .. }
+        )
+    })
+}
+
 /// 一つの義務の判定。
 #[derive(Clone, PartialEq, Debug)]
 pub enum RefineVerdict {

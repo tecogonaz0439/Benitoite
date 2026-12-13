@@ -1,0 +1,13 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+@proofSteps(150000)
+function g(x: Integer, y: Integer) -> Unit
+  if x <= 0 or y = 0 or y = 1 or y = 2 then return () end if
+  needPositive(n: x)
+end function
+
+function main() -> Unit
+  g(x: 1, y: 100)
+end function

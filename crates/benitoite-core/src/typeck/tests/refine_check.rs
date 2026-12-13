@@ -9362,6 +9362,40 @@ fn exiting_branch_forms_pass_false_facts_to_rest() {
 }
 
 #[test]
+fn exit_or_fact_needs_the_or_version_queries() {
+    // `or` の条件の早い `return` の後へ渡す事実は、Lean の条件の位置の篩付きの `or` の版と
+    // 同じ照会で確かめる。照会を本体の上限の中で示せなければ事実を渡さず、交換の `return` の
+    // 型も書かない（Lean の `E_IfOnly` への戻り）。事実を使わない後ろの文は受理を変えない。
+    let head = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
+    let tail = "function main() -> Unit\n  ()\nend function";
+    let body = |attribute: &str, argument: &str| {
+        format!(
+            "{head}{attribute}function g(x: Integer, y: Integer) -> Unit\n  if x <= 0 or y = 0 or y = 1 or y = 2 then return () end if\n  needPositive(n: {argument})\nend function\n{tail}"
+        )
+    };
+    // 既定の上限では、外側の段の部分型の照会を示せない。
+    let source = body("", "x");
+    let (_, _, out, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0474)),
+        "{diagnostics:#?}"
+    );
+    assert_eq!(out.exit_return_types.iter().count(), 0);
+    // 上限を上げると照会を示せ、事実を渡す。
+    let source = body("@proofSteps(200000)\n", "x");
+    let (_, _, out, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
+    assert!(diagnostics.is_empty(), "{diagnostics:#?}");
+    assert_eq!(out.exit_return_types.iter().count(), 1);
+    // 事実を使わない後ろの文は、事実を渡さなくても受理する。
+    let source = body("", "1");
+    let (_, _, out, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
+    assert!(diagnostics.is_empty(), "{diagnostics:#?}");
+    assert_eq!(out.exit_return_types.iter().count(), 0);
+}
+
+#[test]
 fn lambda_return_if_reads_annotated_result() {
     // 結果型を注釈したラムダの `return` の if は、注釈の型を枝の期待型にする（Lean の `E_Lam`）。
     let accepted = "function f() -> Integer\n  bind g <- lambda(y: Integer) -> Integer{v | 0 <= v}\n    return if y >= 0 then y else 0 end if\n  end lambda\n  return g(y: 1)\nend function\nfunction main() -> Unit\n  ()\nend function";

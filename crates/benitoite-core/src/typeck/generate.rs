@@ -2287,7 +2287,8 @@ fn lambda_result(
 /// 直前の else の無い if の条件の型を、文の並びの `push_exit_fact` のために残す。
 #[inline(never)]
 fn remember_if_only_condition(ctx: &mut Body<'_, '_>, node: NodeId, cond: &ITy) {
-    ctx.last_if_only_condition = Some((node, cond.clone()));
+    // 文脈は if の文脈（Lean の `.ifOnly` の Γ・Φ）。`or` の版の照会をこの文脈で作る。
+    ctx.last_if_only_condition = Some((node, cond.clone(), ctx.value_context));
 }
 /// 必ず抜ける枝の、型を決める経路の終わりの `return` と `match` を集める。Lean のブロックの
 /// 型は最後の文の型であり、`if`・`else` は二つの枝の型を、`match` は注釈の型を持つ。
@@ -2361,6 +2362,24 @@ fn or_leaves<'a>(e: &'a Expr, out: &mut Vec<&'a Expr>) {
     }
     out.push(e);
 }
+/// `or` の木（括弧を剥がす）を `nodes` へ積み、根の番号を返す。葉は `or` でない式である。
+fn or_tree(e: &Expr, nodes: &mut Vec<super::context::OrNode>) -> usize {
+    if let Expr::Paren(p) = e {
+        return or_tree(&p.inner, nodes);
+    }
+    let node = if let Expr::Binary(b) = e
+        && b.op == BinOp::Or
+    {
+        let left = or_tree(&b.lhs, nodes);
+        let right = or_tree(&b.rhs, nodes);
+        super::context::OrNode::Or(left, right)
+    } else {
+        super::context::OrNode::Leaf(e.id())
+    };
+    let index = nodes.len();
+    nodes.push(node);
+    index
+}
 /// 腕の事実を後ろの文へ渡す match の形。最後の腕だけが終わらず、そのパターンは変数か
 /// `_` で、前の腕は全て `[]` のパターンで、最後の文を辿って `return` に着く。ガードは無い。
 /// 後ろの文へ渡す事実は、前の腕の除外（Lean の `excludedTests`）`0 < List.length(xs)` を、
@@ -2412,20 +2431,24 @@ fn set_exit_match(ctx: &mut Body<'_, '_>, e: &Expr) {
     ctx.exit_matches.insert(m.id, q);
 }
 /// `match_expr` が結果の型を `Unit{u | q}` にした match の後ろの文へ q を置き、前の腕の
-/// 終わりの `return` と match の交換の型に `Unit{u | q}` を記録する。
+/// 終わりの `return` と match の交換の型に `Unit{u | q}` を記録する。記録は match の
+/// ノードを鍵にして引くので、腕の中の別の match の文が取り違えない。結果の型を
+/// `Unit{u | q}` にした match は、ここで必ず記録する（記録しないと、抜ける腕を合流から
+/// 除いた処理系の受理に対して、交換の `return` の型が `Unit` のまま残る）。
 #[inline(never)]
 fn push_exit_match_fact(ctx: &mut Body<'_, '_>, e: &Expr) {
     let Expr::Match(m) = e else { return };
-    let Some((node, q)) = ctx.exit_match_fact.take() else {
-        return;
-    };
-    if node != m.id || ctx.value_context.is_none() {
+    if ctx.exit_match_fact.is_empty() {
         return;
     }
+    let Some((q, destination)) = ctx.exit_match_fact.remove(&m.id) else {
+        return;
+    };
     let context = ctx.push_value_context(ValueCtxEntry::Fact {
         pred: q,
         append: true,
     });
+    ctx.exit_match_forms.push((m.id, context, destination));
     let mut tails = vec![m.id];
     if let Some((_, earlier)) = m.arms.split_last() {
         for arm in earlier {
@@ -2439,7 +2462,7 @@ fn push_exit_match_fact(ctx: &mut Body<'_, '_>, e: &Expr) {
 #[inline(never)]
 fn push_exit_fact(ctx: &mut Body<'_, '_>, e: &Expr) {
     push_exit_match_fact(ctx, e);
-    let Some((node, last_cond)) = ctx.last_if_only_condition.take() else {
+    let Some((node, last_cond, if_context)) = ctx.last_if_only_condition.take() else {
         return;
     };
     let Expr::If(first) = e else { return };
@@ -2472,7 +2495,8 @@ fn push_exit_fact(ctx: &mut Body<'_, '_>, e: &Expr) {
     }
     let mut leaves = Vec::new();
     or_leaves(&i.cond, &mut leaves);
-    if leaves.len() > 1 {
+    let or_condition = leaves.len() > 1;
+    if or_condition {
         for leaf in leaves {
             match ctx.expr_types.get(leaf.id()) {
                 Some(ty) => conds.push(ty.clone()),
@@ -2490,6 +2514,19 @@ fn push_exit_fact(ctx: &mut Body<'_, '_>, e: &Expr) {
     if let Some(context) = context {
         for node in tails {
             ctx.exit_facts.push((node, context));
+        }
+        // `or` の条件では、Lean は条件の位置の篩付きの `or` の版の照会で偽の枝の事実を作り、
+        // 示せなければ事実を渡さない（`E_IfOnly`）。同じ照会を後で作って数える。
+        if or_condition && let Some(if_context) = if_context {
+            let mut nodes = Vec::new();
+            let root = or_tree(&i.cond, &mut nodes);
+            ctx.exit_or_plans.push(super::context::ExitOrPlan {
+                fact: context,
+                context: if_context,
+                nodes,
+                root,
+                span: i.cond.span(),
+            });
         }
     }
 }
@@ -3522,7 +3559,7 @@ fn exit_match_result(ctx: &mut Body<'_, '_>, e: &MatchExpr, slot: bool, result: 
             mark_expected_call(ctx, last, Some(&destination));
         }
     }
-    ctx.exit_match_fact = Some((e.id, q));
+    ctx.exit_match_fact.insert(e.id, (q, destination.clone()));
     *result = destination;
     true
 }

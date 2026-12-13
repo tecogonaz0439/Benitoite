@@ -1,0 +1,13 @@
+import Benitoite.Unofficial.NonEmptyList
+
+function main() -> Unit
+  bind f <- lambda(xs) -> Integer
+    match xs with
+      case [] -> ()
+      case _ -> ()
+    end match
+    bind a <- NonEmptyList.head(value: xs)
+    return a
+  end lambda
+  ()
+end function

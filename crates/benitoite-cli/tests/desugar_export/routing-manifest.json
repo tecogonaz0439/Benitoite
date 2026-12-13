@@ -26070,5 +26070,87 @@
     ],
     "scopes": {},
     "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-exit-or-step-limit.bnt",
+    "version": 24,
+    "excluded": [],
+    "scopes": {
+      "inScope": 3
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-e0474-exit-or-step-limit.bnt",
+    "version": 24,
+    "excluded": [
+      "Some(E0474)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-exit-or-fact-unused.bnt",
+    "version": 24,
+    "excluded": [],
+    "scopes": {
+      "inScope": 3
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-exit-match-nested-match.bnt",
+    "version": 24,
+    "excluded": [],
+    "scopes": {
+      "inScope": 2
+    },
+    "coverage": {
+      "matches": 2,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-e0474-exit-match-nested-match.bnt",
+    "version": 24,
+    "excluded": [
+      "Some(E0474)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-exit-match-unresolved-lambda.bnt",
+    "version": 24,
+    "excluded": [],
+    "scopes": {
+      "inScope": 1
+    },
+    "coverage": {
+      "matches": 1,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-e0474-exit-match-unresolved-lambda.bnt",
+    "version": 24,
+    "excluded": [
+      "Some(E0474)"
+    ],
+    "scopes": {},
+    "coverage": null
   }
 ]

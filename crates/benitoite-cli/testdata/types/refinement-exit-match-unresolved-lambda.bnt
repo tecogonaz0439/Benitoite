@@ -1,0 +1,10 @@
+function main() -> Unit
+  bind f <- lambda(xs) -> Integer
+    match xs with
+      case [] -> return 0
+      case _ -> ()
+    end match
+    return 1
+  end lambda
+  ()
+end function
