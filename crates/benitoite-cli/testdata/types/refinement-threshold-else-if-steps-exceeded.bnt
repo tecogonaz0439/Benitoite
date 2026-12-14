@@ -2,7 +2,7 @@ function need(n: Integer{v | v >= 0}) -> Integer
   return n
 end function
 
-function g(t0: Integer{v | v > 0}, t1: Integer{v | v > t0}, t2: Integer{v | v > t1}, t3: Integer{v | v > t2}, n: Integer) -> Integer
+function g(t0: Integer{v | v > 0}, t1: Integer{v | v > t0}, t2: Integer{v | v > t1}, t3: Integer{v | v > t2}, t4: Integer{v | v > t3}, t5: Integer{v | v > t4}, t6: Integer{v | v > t5}, t7: Integer{v | v > t6}, t8: Integer{v | v > t7}, t9: Integer{v | v > t8}, t10: Integer{v | v > t9}, n: Integer) -> Integer
   if n < 0 then
     return 0
   else if n < t0 then
@@ -13,6 +13,20 @@ function g(t0: Integer{v | v > 0}, t1: Integer{v | v > t0}, t2: Integer{v | v > 
     return need(n: n - t1)
   else if n < t3 then
     return need(n: n - t2)
+  else if n < t4 then
+    return need(n: n - t3)
+  else if n < t5 then
+    return need(n: n - t4)
+  else if n < t6 then
+    return need(n: n - t5)
+  else if n < t7 then
+    return need(n: n - t6)
+  else if n < t8 then
+    return need(n: n - t7)
+  else if n < t9 then
+    return need(n: n - t8)
+  else if n < t10 then
+    return need(n: n - t9)
   else
     return need(n: n - t0)
   end if

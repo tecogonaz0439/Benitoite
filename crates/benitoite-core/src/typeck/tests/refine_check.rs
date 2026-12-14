@@ -9045,7 +9045,7 @@ fn boolean_eq(left: Term, right: Term) -> Pred {
 }
 
 /// 比較の同値の層 `predicateIff (v = true) p` を値 `value` で開いた選言。
-/// Lean の `branchFacts` が置く枝の事実の形である。
+/// match の guard の事実の形である（Lean の腕の規則は `pred.open true` を置く）。
 fn opened_comparison(atom: Pred, value: bool) -> Pred {
     let cond = boolean_eq(Term::Boolean(value), Term::Boolean(true));
     Pred::Or(
@@ -9055,6 +9055,18 @@ fn opened_comparison(atom: Pred, value: bool) -> Pred {
             Box::new(Pred::Not(Box::new(atom))),
         )),
     )
+}
+
+/// 比較の同値の層を値 `value` で開き、極性で簡約した事実（真なら `p`、偽なら `p` の否定）。
+/// Lean の `branchFacts`・`openFact` が if・`and`・`or` の枝に置く形である。
+fn simplified_comparison(atom: Pred, value: bool) -> Pred {
+    if value {
+        return atom;
+    }
+    if let Pred::Not(inner) = &atom {
+        return inner.as_ref().clone();
+    }
+    Pred::Not(Box::new(atom))
 }
 
 /// 整数の 0 より大きい。
@@ -9559,9 +9571,8 @@ fn predicate_function_fact_follows_lean() {
 fn comparison_condition_gives_branch_fact() {
     // Lean の 比較・算術の型付けの大小比較の結果は
     // `Boolean{v | v = true iff p}`（`predicateIff (boolCond self true) p`）である。
-    // `S/CheckInfer.lean` の `branchFacts` はこの層を `p.open value` で開いた
-    // 選言を置く。真の枝は `(true = true ∧ p) ∨ (¬(true = true) ∧ ¬p)`、
-    // 偽の枝は `(false = true ∧ p) ∨ (¬(false = true) ∧ ¬p)` である。
+    // `S/CheckInfer.lean` の `branchFacts` はこの層を値で開き、極性で簡約した
+    // 事実を置く（`CheckStructural.openFact`）。真の枝は `p`、偽の枝は `not p` である。
     // Lean の `integer_true_branch`・`integer_false_branch` と同じ形を確かめる。
     let need = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
     let accepted = format!(
@@ -9576,12 +9587,12 @@ fn comparison_condition_gives_branch_fact() {
     assert!(
         has_branch_fact(
             &leaves,
-            &opened_comparison(positive_term(local_term(&resolved, "x")), true)
+            &simplified_comparison(positive_term(local_term(&resolved, "x")), true)
         ),
-        "the true branch does not carry the opened comparison disjunction: {leaves:#?}"
+        "the true branch does not carry the simplified comparison fact: {leaves:#?}"
     );
 
-    // 偽の枝の開いた選言からは `0 < x` が出ず、`needPositive` を満たさない（E0474）。
+    // 偽の枝の事実 `not (0 < x)` からは `0 < x` が出ず、`needPositive` を満たさない（E0474）。
     let rejected = format!(
         "{need}function f(x: Integer) -> Unit\n  if x > 0 then\n    ()\n  else\n    needPositive(n: x)\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
@@ -9596,9 +9607,9 @@ fn comparison_condition_gives_branch_fact() {
     assert!(
         has_branch_fact(
             &leaves,
-            &opened_comparison(positive_term(local_term(&resolved, "x")), false)
+            &simplified_comparison(positive_term(local_term(&resolved, "x")), false)
         ),
-        "the false branch does not carry the opened comparison disjunction: {leaves:#?}"
+        "the false branch does not carry the simplified comparison fact: {leaves:#?}"
     );
     assert!(
         diagnostics
@@ -9648,7 +9659,7 @@ fn evaluated_argument_and_branch_call_keep_their_contexts() {
                 .any(|entry| matches!(entry, crate::typeck::OutCtxEntry::Arg { index: 0, .. }))
                 && outcome.ctx.iter().any(|entry| {
                     matches!(entry, crate::typeck::OutCtxEntry::Fact { pred, append: true } if *pred
-                    == opened_comparison(
+                    == simplified_comparison(
                         positive_term(local_term(&resolved, "n")),
                         true
                     ))
@@ -9804,7 +9815,7 @@ fn branch_fact_premise_order_follows_phi() {
         "{diagnostics:#?}"
     );
     let branches = obligations_with_reason(&out, &ReasonKind::IfBranches);
-    let inner = opened_comparison(positive_term(local_term(&resolved, "y")), true);
+    let inner = simplified_comparison(positive_term(local_term(&resolved, "y")), true);
     let outcome = out
         .refine_obligations
         .iter()
@@ -9818,7 +9829,7 @@ fn branch_fact_premise_order_follows_phi() {
     else {
         panic!("expected a leaf query: {outcome:#?}")
     };
-    let outer = opened_comparison(positive_term(local_term(&resolved, "x")), false);
+    let outer = simplified_comparison(positive_term(local_term(&resolved, "x")), false);
     let outer_pos = query
         .premises
         .iter()
@@ -9954,7 +9965,7 @@ fn float_comparison_follows_lean() {
     );
 
     // NaN の行: NaN は `x > 0.0` を偽にするが `x <= 0.0` も偽にする。
-    // 偽の枝の事実（比較の開いた選言）から `x <= 0.0` は出ない（E0474）。
+    // 偽の枝の事実（比較の否定 `not (x > 0.0)`）から `x <= 0.0` は出ない（E0474）。
     let rejected = "function f(x: Float) -> Unit\n  if x > 0.0 then\n    ()\n  else\n    bind y: Float{v | v <= 0.0} <- x\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
@@ -9971,8 +9982,8 @@ fn float_comparison_follows_lean() {
         right: Term::Float64(0.0f64.to_bits()),
     };
     assert!(
-        has_branch_fact(&leaves, &opened_comparison(comparison, false)),
-        "the false branch does not carry the opened IEEE comparison disjunction: {leaves:#?}"
+        has_branch_fact(&leaves, &simplified_comparison(comparison, false)),
+        "the false branch does not carry the negated IEEE comparison: {leaves:#?}"
     );
     assert!(
         diagnostics

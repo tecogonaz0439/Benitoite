@@ -1,4 +1,4 @@
-function need(n: Integer{v | v >= 25}) -> Integer
+function need(n: Integer{v | v >= 74}) -> Integer
   return n
 end function
 
@@ -56,6 +56,104 @@ function g(n: Integer) -> Integer
     return 24
   else if n < 25 then
     return 25
+  else if n < 26 then
+    return 26
+  else if n < 27 then
+    return 27
+  else if n < 28 then
+    return 28
+  else if n < 29 then
+    return 29
+  else if n < 30 then
+    return 30
+  else if n < 31 then
+    return 31
+  else if n < 32 then
+    return 32
+  else if n < 33 then
+    return 33
+  else if n < 34 then
+    return 34
+  else if n < 35 then
+    return 35
+  else if n < 36 then
+    return 36
+  else if n < 37 then
+    return 37
+  else if n < 38 then
+    return 38
+  else if n < 39 then
+    return 39
+  else if n < 40 then
+    return 40
+  else if n < 41 then
+    return 41
+  else if n < 42 then
+    return 42
+  else if n < 43 then
+    return 43
+  else if n < 44 then
+    return 44
+  else if n < 45 then
+    return 45
+  else if n < 46 then
+    return 46
+  else if n < 47 then
+    return 47
+  else if n < 48 then
+    return 48
+  else if n < 49 then
+    return 49
+  else if n < 50 then
+    return 50
+  else if n < 51 then
+    return 51
+  else if n < 52 then
+    return 52
+  else if n < 53 then
+    return 53
+  else if n < 54 then
+    return 54
+  else if n < 55 then
+    return 55
+  else if n < 56 then
+    return 56
+  else if n < 57 then
+    return 57
+  else if n < 58 then
+    return 58
+  else if n < 59 then
+    return 59
+  else if n < 60 then
+    return 60
+  else if n < 61 then
+    return 61
+  else if n < 62 then
+    return 62
+  else if n < 63 then
+    return 63
+  else if n < 64 then
+    return 64
+  else if n < 65 then
+    return 65
+  else if n < 66 then
+    return 66
+  else if n < 67 then
+    return 67
+  else if n < 68 then
+    return 68
+  else if n < 69 then
+    return 69
+  else if n < 70 then
+    return 70
+  else if n < 71 then
+    return 71
+  else if n < 72 then
+    return 72
+  else if n < 73 then
+    return 73
+  else if n < 74 then
+    return 74
   else
     return need(n: n)
   end if

@@ -435,4 +435,28 @@ mod tests {
             AutomaticOutcome::Rejected
         );
     }
+
+    #[test]
+    fn refutation_search_count_matches_lean() {
+        // 抜ける `or` の q と同じく、選言の前提から連言を示す照会。連言を分けて各項を反証の
+        // 探索で示す。訪問の数は、形式化の `ProofSearchExamples` が同じ前提と結論で
+        // `CheckPropositional.automatic` の `actions.length` として確かめる数と同じである。
+        let premises = vec![
+            Pred::Or(
+                Box::new(Pred::And(Box::new(atom(0)), Box::new(atom(1)))),
+                Box::new(atom(2)),
+            ),
+            Pred::Not(Box::new(atom(2))),
+        ];
+        let goal = Pred::And(Box::new(atom(0)), Box::new(atom(1)));
+        let q = query(premises.clone(), goal.clone());
+        assert_eq!(automatic(&q, 100), AutomaticOutcome::Proved { used: 25 });
+        // 一つの選言を結論にする照会は、結論全体を反証の探索に渡す。
+        let whole = query(premises, Pred::Or(Box::new(atom(0)), Box::new(atom(2))));
+        assert_eq!(
+            automatic(&whole, 100),
+            AutomaticOutcome::Proved { used: 13 }
+        );
+        assert_eq!(automatic(&whole, 12), AutomaticOutcome::Exhausted);
+    }
 }

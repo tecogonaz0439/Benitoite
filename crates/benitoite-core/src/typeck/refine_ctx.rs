@@ -220,14 +220,21 @@ pub(super) fn push_exit_conjunction(ctx: &mut Body<'_, '_>, conds: &[ITy]) -> Op
 
 /// Lean の `branchFacts`。条件の型が `{Bool | p}` のとき、全ての頂上の層の原子を
 /// 内側から連言の原子へ分け、各原子を値 `value` で開いた述語を連言に組み直して返す。
+/// 比較の同値の層は極性で簡約する（`open_fact`。Lean の `CheckStructural.openFact`）。
 ///
-/// Bool でない核からは作らない。`guard` は Lean の `inferArmsFuel` と同じく
-/// 全原子の連言を真で開くので、この関数を `value = true` で使う。
-pub(super) fn branch_fact(cond: &ITy, value: bool) -> Option<Pred> {
+/// Bool でない核からは作らない。`guard` の事実は Lean の `inferArmsFuel` と同じく
+/// 全原子の連言を真で開いた形のまま置くので、`simplify = false` で使う。
+pub(super) fn branch_fact(cond: &ITy, value: bool, simplify: bool) -> Option<Pred> {
     let atoms = branch_atoms(cond)?;
     let opened: Vec<Pred> = atoms
         .iter()
-        .map(|atom| open_branch_atom_value(atom, value))
+        .map(|atom| {
+            if simplify {
+                open_fact(atom, value)
+            } else {
+                open_branch_atom(atom, value)
+            }
+        })
         .collect();
     if opened.is_empty() {
         return None;
@@ -235,27 +242,26 @@ pub(super) fn branch_fact(cond: &ITy, value: bool) -> Option<Pred> {
     Some(crate::types::refine::and_of_conjuncts(opened))
 }
 
-/// 頂上の層を値で開く（Lean の `Pred.open`）。比較の型付けの規則が付ける
-/// 同値の層（`predicateIff (boolCond self true) P`）も、開いた選言のまま
-/// 事実にする（Lean の `branchFacts` が `p.open value` で作る形。比較の条件の
-/// 真の枝は `(true = true ∧ P) ∨ (¬(true = true) ∧ ¬P)` になる）。
-/// 対応する側の述語への近道は事実の形には使わない。ただし「使える」原子の
-/// 判定（`comparison_branch_atom` が指す形）には残す（`resolve_pending_facts`）。
-pub(super) fn open_branch_atom_value(atom: &Pred, value: bool) -> Pred {
-    open_branch_atom(atom, value)
+/// 頂上の層を値で開いた事実（Lean の `CheckStructural.openFact`）。比較の型付けの規則が
+/// 付ける同値の層（`predicateIff (boolCond self true) P`）は、極性で簡約して真の枝の `P`、
+/// 偽の枝の `P` の否定（`not Q` の否定は `Q`）にする。そのほかは `Pred.open` である。
+pub(super) fn open_fact(atom: &Pred, value: bool) -> Pred {
+    comparison_branch_atom(atom, value).unwrap_or_else(|| open_branch_atom(atom, value))
 }
 
-/// 比較の結果の型の層 `predicateIff (boolCond self true) P` への近道。
-/// 真の枝の `P`、偽の枝の `¬P` を返す。
-///
-/// 事実の形には使わない（事実は開いた選言で作る。`open_branch_atom_value`）。
-/// 残すのは、原子が「使える」かの判定だけである。比較の型付けの規則が
-/// 保証するこの形なら、開いた選言の事実を証明に使える（`resolve_pending_facts`
-/// の原子の判定。Lean も同じ層に外部の証明書を渡して枝の事実にする）。
+/// 否定（Lean の `CheckStructural.negateFact`）。`not Q` の否定は `Q` にする。
+fn negate_fact(pred: Pred) -> Pred {
+    if let Pred::Not(inner) = &pred {
+        return inner.as_ref().clone();
+    }
+    Pred::Not(Box::new(pred))
+}
+
+/// 比較の結果の型の層 `predicateIff (boolCond self true) P` を極性で簡約する。
+/// 真の枝の `P`、偽の枝の `P` の否定を返す。この形でなければ `None` である。
 ///
 /// 形は Lean の `predicateIff` の定義（`or (and p q) (and (not p) (not q))`、
-/// `p = boolCond (var 0) true`）に限る。`Eq` を使う同値の言い換えは、Lean の
-/// 規則が作る形ではないので、この近道の対象にしない。
+/// `p = boolCond (var 0) true`）に限る（Lean の `openFact` が照合する形）。
 pub(super) fn comparison_branch_atom(atom: &Pred, value: bool) -> Option<Pred> {
     let Pred::Or(left, right) = atom else {
         return None;
@@ -281,11 +287,7 @@ pub(super) fn comparison_branch_atom(atom: &Pred, value: bool) -> Option<Pred> {
         return None;
     }
     let opened = open_branch_atom(left_body, value);
-    Some(if value {
-        opened
-    } else {
-        Pred::Not(Box::new(opened))
-    })
+    Some(if value { opened } else { negate_fact(opened) })
 }
 
 /// 自己が真であること（Lean の `boolCond (var 0) true`）。

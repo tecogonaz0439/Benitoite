@@ -3711,12 +3711,14 @@ impl<'a, 'd> Body<'a, 'd> {
     /// その形を事実にすると受理が広がるため、Lean の照会のループでの受理の
     /// 確かめが済むまでは広げない（設計書 01-12「Surface checking and
     /// acceptance with refinements」の原則 P1）。比較の同値の層の事実は
-    /// Lean の `branchFacts` と同じ開いた選言で作る（`branch_fact`）。
+    /// 極性で簡約して作る（`branch_fact`。Lean の `branchFacts` の `openFact`）。guard の事実
+    /// （`simplify = false`）は、Lean の腕の規則と同じ開いた選言のまま作る。
     /// 条件の型 `cond` の、値 `value` の枝の事実（`resolve_pending_facts`）。
     fn pending_fact_pred(
         &mut self,
         cond: &ITy,
         value: bool,
+        simplify: bool,
         closings: &[Closing],
         limit: StepLimit,
     ) -> Pred {
@@ -3755,7 +3757,7 @@ impl<'a, 'd> Body<'a, 'd> {
             }
             let all_usable = usable == atoms.len();
             if all_usable {
-                super::refine_ctx::branch_fact(&cond, value).unwrap_or(Pred::True)
+                super::refine_ctx::branch_fact(&cond, value, simplify).unwrap_or(Pred::True)
             } else {
                 // 証明できない原子を含む事実は、連言の一部だけを残さない
                 // （Lean の `factsEntailed` は事実の全体を要求する）。
@@ -3769,7 +3771,8 @@ impl<'a, 'd> Body<'a, 'd> {
     fn resolve_pending_facts(&mut self, closings: &[Closing], limit: StepLimit) {
         let facts = std::mem::take(&mut self.pending_facts);
         for fact in facts {
-            let first = self.pending_fact_pred(&fact.cond, fact.value, closings, limit);
+            let first =
+                self.pending_fact_pred(&fact.cond, fact.value, fact.append, closings, limit);
             let pred = if fact.more.is_empty() {
                 first
             } else {
@@ -3779,7 +3782,9 @@ impl<'a, 'd> Body<'a, 'd> {
                 for p in std::iter::once(first).chain(
                     fact.more
                         .iter()
-                        .map(|cond| self.pending_fact_pred(cond, fact.value, closings, limit))
+                        .map(|cond| {
+                            self.pending_fact_pred(cond, fact.value, fact.append, closings, limit)
+                        })
                         .collect::<Vec<_>>(),
                 ) {
                     if p != Pred::True {
@@ -4030,14 +4035,15 @@ impl<'a, 'd> Body<'a, 'd> {
         }
     }
 
-    /// 節の型の全ての篩を偽で開いた述語（Lean の `refinementPredicates.map (·.open false)`）。
+    /// 節の型の全ての篩を偽で開いた述語（Lean の `refinementPredicates.map (openFact · false)`。
+    /// 比較の同値の層は極性で簡約する）。
     fn false_atoms(&self, check: &ExitOrCheck<'_>, index: usize) -> Option<Vec<Pred>> {
         let ty = self.or_node_ity(check, index)?;
         let atoms = super::refine_ctx::branch_atoms(&ty).unwrap_or_default();
         Some(
             atoms
                 .iter()
-                .map(|atom| super::refine_ctx::open_branch_atom(atom, false))
+                .map(|atom| super::refine_ctx::open_fact(atom, false))
                 .collect(),
         )
     }

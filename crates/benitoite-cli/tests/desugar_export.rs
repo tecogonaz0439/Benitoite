@@ -3165,7 +3165,9 @@ fn export_refined_comparisons_match_lean_json() {
     assert_user_surfaces(&actual, &expected);
     // 証明書は呼出側が明示する有限な入力である。既存の logicCertificates 欄へ含め、
     // ExchangeJson が空の既定値で上書きしないことも実際の出力で確かめる。
-    // accepted clampRefinedJson / rejected clampStatementsNoCertificatesJson がその必要性の根拠。
+    // 比較の事実は比較そのものなので、Lean は証明書なしでも受理する（accepted
+    // clampStatementsNoCertificatesJson）。clampRefinedJson は一つの反証を渡し、それを壊した
+    // clampBadCertificateJson を断ることで、渡した証明書を読むことを確かめる。
     let mut input = json!({"group":"refinement_domains","name":"scalarClampStatementsRefined","excluded":[],"definitions":actual,
         "constants":[],"ops":[],"effects":[],"primOps":[],"classes":[],"impls":[],
         "logicCertificates":expected["input"]["logicCertificates"]});
@@ -3219,7 +3221,7 @@ fn export_refined_comparisons_match_lean_json() {
             .as_array()
             .unwrap()
             .len(),
-        5
+        1
     );
     // 比較の枝で示した結果を H・E・T に通す。CheckInfer の tel の番号に従い、
     // got を一つ束縛した後の型引数では low/high がそれぞれ4/3になる。
