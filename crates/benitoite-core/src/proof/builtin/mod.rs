@@ -120,7 +120,16 @@ pub fn check_raw<S: ActionSink>(
             // 候補の入口は `schema::candidates` 一つである。欄の原子と測度の
             // 関係も、この関数が `builtin::field` の候補へ振り分ける。
             let built = schema::candidates(&leaf.lemma, &leaf.arguments, phase, meter)?;
-            any_pred_eq(&leaf.predicate, &built, phase, meter)
+            if any_pred_eq(&leaf.predicate, &built, phase, meter)? {
+                return Ok(true);
+            }
+            // `booleanApart` の第 3 の候補（真偽の網羅）は、2 候補と一致しないときにだけ作る。
+            if matches!(leaf.lemma, BuiltinLemma::BooleanApart)
+                && let Some(exhaust) = schema::boolean_exhaust(&leaf.arguments, phase, meter)?
+            {
+                return any_pred_eq(&leaf.predicate, &[exhaust], phase, meter);
+            }
+            Ok(false)
         }
     }
 }
@@ -294,6 +303,21 @@ mod tests {
         .0
     }
 
+    /// Lean の `registry` の行（`BuiltinSchema.candidates`）。`booleanApart` は探索の 2 候補の後に
+    /// 葉の検査だけが作る第 3 の候補（真偽の網羅）を並べる。
+    fn registry_candidates(lemma: &BuiltinLemma, arguments: &[Term]) -> Vec<Pred> {
+        let mut out = run_candidates(lemma, arguments).unwrap();
+        if matches!(lemma, BuiltinLemma::BooleanApart) {
+            let exhaust = with_meter(u64::MAX, NoRecord, |meter| {
+                schema::boolean_exhaust(arguments, SEARCH, meter)
+            })
+            .0
+            .unwrap();
+            out.extend(exhaust);
+        }
+        out
+    }
+
     /// 指定した上限で補題の候補を作り、使用数も返す。
     fn run_candidates_with_limit(
         limit: u64,
@@ -357,10 +381,10 @@ mod tests {
         .collect()
     }
 
-    /// `booleanApart` の 2 候補。Lean の `[false, true]` の順に、`t` が両方に等しくならない
-    /// ことを並べる。
+    /// `booleanApart` の 3 候補。Lean の `[false, true]` の順に、`t` が両方に等しくならない
+    /// ことを並べ、最後に `t` が真か偽に等しいこと（真偽の網羅）を置く。
     fn expected_boolean_apart(term: &Term) -> Vec<Pred> {
-        [false, true]
+        let mut out: Vec<Pred> = [false, true]
             .into_iter()
             .map(|value| {
                 not(and(
@@ -368,7 +392,22 @@ mod tests {
                     compare(Sort::Boolean, Comparison::Eq, term.clone(), boolean(!value)),
                 ))
             })
-            .collect()
+            .collect();
+        out.push(Pred::Or(
+            Box::new(compare(
+                Sort::Boolean,
+                Comparison::Eq,
+                term.clone(),
+                boolean(true),
+            )),
+            Box::new(compare(
+                Sort::Boolean,
+                Comparison::Eq,
+                term.clone(),
+                boolean(false),
+            )),
+        ));
+        out
     }
 
     /// `compareComplement` の 22 候補。Lean の `scalarSorts`（7 sort）の等号・非等号の補元 14 と、
@@ -872,7 +911,7 @@ mod tests {
     #[test]
     fn candidates_b01_to_b07_match_lean_registry() {
         // Lean の R/BuiltinLogicExamples.lean の `samples`・`registry` の最初の七つの補題の
-        // 7 行（registry の長さは [1,1,7,2,22,1,1]）を比べる。行ごとに Lean の
+        // 7 行（registry の長さは [1,1,7,3,22,1,1]）を比べる。行ごとに Lean の
         // 宣言 `samples` の葉と、`registry` が作る候補の並びを照らす。比べる入口は
         // proof::builtin::check_raw（Lean の PreparedLeaf.checkRaw。raw の葉だけを
         // 見る段なので、証明書全体の Certificate.check は使わない）。
@@ -956,7 +995,7 @@ mod tests {
             ),
         ];
         for (row, lemma, arguments, expected) in rows {
-            let actual = run_candidates(&lemma, &arguments).unwrap();
+            let actual = registry_candidates(&lemma, &arguments);
             assert_eq!(actual.len(), expected.len(), "{row}: 候補の数");
             for (position, (got, want)) in actual.iter().zip(expected.iter()).enumerate() {
                 assert_eq!(got, want, "{row}: 候補 {position}");

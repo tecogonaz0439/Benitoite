@@ -16,6 +16,7 @@ pub mod linear_step;
 pub mod nnf;
 pub mod outcome;
 mod projection;
+pub mod propositional;
 pub mod query;
 pub mod realize;
 pub mod search;

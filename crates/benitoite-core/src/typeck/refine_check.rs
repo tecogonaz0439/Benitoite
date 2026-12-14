@@ -697,7 +697,15 @@ fn decide_leaf(
 }
 
 /// 事実を渡すかを決める照会（義務の記録に加えない照会）を判定し、`Proved` かを返す。
-pub(super) fn fact_query_proved(query: LogicQuery, adts: &AdtTable, limit: StepLimit) -> bool {
+/// 検査器の推論が外の証明書の無いときに使う自前の探索（Lean の `CheckPropositional.automatic`）を
+/// 先に試し、示せなければ照会の判定（Lean が書き出す照会への答え）に移る。推論の照会
+/// （`logicProofAt`）の成否と手数を Lean と同じにする。
+pub(super) fn inference_query_proved(query: LogicQuery, adts: &AdtTable, limit: StepLimit) -> bool {
+    if let crate::proof::propositional::AutomaticOutcome::Proved { .. } =
+        crate::proof::propositional::automatic(&query, limit.value)
+    {
+        return true;
+    }
     let result = decide_leaf(query, Some(adts), limit);
     result.is_ok_and(|outcome| {
         matches!(

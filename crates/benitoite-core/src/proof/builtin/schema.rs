@@ -212,6 +212,7 @@ fn measure_nonnegative<S: ActionSink>(
 }
 
 /// `booleanApart [t]` は、`t` が偽と真の両方に等しくならないことを 2 候補で返す。
+/// 第 3 の候補（真偽の網羅）は `boolean_exhaust` が作る。
 fn boolean_apart<S: ActionSink>(
     arguments: &[Term],
     phase: Phase,
@@ -244,6 +245,31 @@ fn boolean_apart<S: ActionSink>(
         out.push(negation(both, phase, meter)?);
     }
     Ok(out)
+}
+
+/// `booleanApart [t]` の第 3 の候補（Lean の `BuiltinSchema.candidates` の末尾）。`t` は真か偽の
+/// どちらかに等しい（真偽の網羅）。探索の葉の生成は `candidates` の 2 候補だけを使い、
+/// この候補は葉の検査（`check_raw`）が 2 候補と一致しないときにだけ作る。
+pub fn boolean_exhaust<S: ActionSink>(
+    arguments: &[Term],
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Option<Pred>, ProofStop> {
+    let [term] = arguments else {
+        return Ok(None);
+    };
+    let truth = boolean_term(true, phase, meter)?;
+    let falsity = boolean_term(false, phase, meter)?;
+    let is_true = compare_pred(&Sort::Boolean, &Comparison::Eq, term, &truth, phase, meter)?;
+    let is_false = compare_pred(
+        &Sort::Boolean,
+        &Comparison::Eq,
+        term,
+        &falsity,
+        phase,
+        meter,
+    )?;
+    Ok(Some(disjunction(is_true, is_false, phase, meter)?))
 }
 
 /// `compareComplement [a, b]` は、等号と非等号の補元 14 候補と、文字・十進の

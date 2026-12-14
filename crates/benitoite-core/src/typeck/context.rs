@@ -3934,7 +3934,8 @@ impl<'a, 'd> Body<'a, 'd> {
     /// 推論が構造から作る証明書で示し、照会にも本体の上限にも数えない。偽の枝の事実は、
     /// 葉の型の篩を偽で開いた述語を左から右へ並べた列である。`.ifOnly` は、その事実から q
     /// （子の位置 2）を示せなければ、事実を渡さない `E_IfOnly` に戻る。処理系はこの q の照会
-    /// だけを同じ前提と結論で作り、本体の上限で判定する。示せなければ、q の節を `True` にする
+    /// だけを同じ前提と結論で作り、本体の上限で判定する。判定は Lean の推論と同じく、自前の
+    /// 命題の探索（`proof::propositional`）を先に試し、示せなければ照会の判定に移る。示せなければ、q の節を `True` にする
     /// （交換の `return` の型も書かない）。照会は判定にだけ使い、義務の記録（`--report=json` の
     /// 照会）には加えない。
     fn check_exit_or_versions(&mut self, closings: &[Closing], def: BindingId, limit: StepLimit) {
@@ -4081,9 +4082,11 @@ impl<'a, 'd> Body<'a, 'd> {
             Some(Term::Boolean(true)),
         );
         match super::refine_query::value_query(&outcome) {
-            Ok(Some(query)) => {
-                super::refine_check::fact_query_proved(query, &self.decls.out.adts, check.limit)
-            }
+            Ok(Some(query)) => super::refine_check::inference_query_proved(
+                query,
+                &self.decls.out.adts,
+                check.limit,
+            ),
             Ok(None) | Err(_) => false,
         }
     }

@@ -9362,11 +9362,12 @@ fn exiting_branch_forms_pass_false_facts_to_rest() {
 }
 
 #[test]
-fn exit_or_fact_needs_the_q_query() {
+fn exit_or_fact_uses_the_propositional_search() {
     // `or` の条件の早い `return` の後へ渡す事実は、Lean と同じく葉の偽の事実から q を示す照会で
-    // 確かめる（条件の位置の篩付きの `or` の版は構造的な証明書で示し、照会にしない）。照会を本体の
-    // 上限の中で示せなければ事実を渡さず、交換の `return` の型も書かない（Lean の `E_IfOnly` への
-    // 戻り）。事実を使わない後ろの文は受理を変えない。
+    // 確かめる（条件の位置の篩付きの `or` の版は構造的な証明書で示し、照会にしない）。q は葉の偽の
+    // 事実の連言なので、Lean の推論の自前の探索（連言を分け、前提にそのまま在る項を示す）が
+    // 葉の数に比例する手数で示す。照会を本体の上限の中で示せなければ事実を渡さず、交換の
+    // `return` の型も書かない（Lean の `E_IfOnly` への戻り）。事実を使わない後ろの文は受理を変えない。
     let head = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
     let tail = "function main() -> Unit\n  ()\nend function";
     let body = |attribute: &str, argument: &str| {
@@ -9374,26 +9375,24 @@ fn exit_or_fact_needs_the_q_query() {
             "{head}{attribute}function g(x: Integer, y: Integer) -> Unit\n  if x <= 0 or y = 0 or y = 1 or y = 2 or y = 3 then return () end if\n  needPositive(n: {argument})\nend function\n{tail}"
         )
     };
-    // 既定の上限では、葉が 5 個の q の照会を示せない。
+    // 既定の上限で q を示し、事実を渡す。
     let source = body("", "x");
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
+    assert!(diagnostics.is_empty(), "{diagnostics:#?}");
+    assert_eq!(out.exit_return_types.iter().count(), 1);
+    // 事実で示せない後ろの文は、事実を渡しても断る。
+    let source = body("", "y");
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
     assert!(
         diagnostics
             .iter()
             .any(|diagnostic| diagnostic.code == Some(C::E0474)),
         "{diagnostics:#?}"
     );
-    assert_eq!(out.exit_return_types.iter().count(), 0);
-    // 上限を上げると照会を示せ、事実を渡す。
-    let source = body("@proofSteps(200000)\n", "x");
-    let (_, _, out, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
-    assert!(diagnostics.is_empty(), "{diagnostics:#?}");
-    assert_eq!(out.exit_return_types.iter().count(), 1);
-    // 事実を使わない後ろの文は、事実を渡さなくても受理する。
+    // 事実を使わない後ろの文も受理する。
     let source = body("", "1");
-    let (_, _, out, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
     assert!(diagnostics.is_empty(), "{diagnostics:#?}");
-    assert_eq!(out.exit_return_types.iter().count(), 0);
 }
 
 #[test]
