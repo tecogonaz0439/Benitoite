@@ -257,9 +257,14 @@ fn eval_term_in<S: ActionSink>(
 }
 
 /// 閉じた項を観測し、列・集合・対応・データの値の欄に項があるのにその観測が失敗した項を
-/// 評価不能とする（Lean の `BuiltinSchema.closedObservationExact`。全域のモデルは欄の項を既定値で
-/// 読むので、部分の観測と値が食い違う）。観測そのものは `eval_term` と同じ仕事で行い、
-/// 欄の失敗の記録は仕事に数えない。
+/// 評価不能とする（Lean の `Term.observeExact`。`BuiltinSchema.sameClosedObservation` が使う。
+/// 全域のモデルは欄の項を既定値で読むので、部分の観測と値が食い違う）。欄の失敗は、射影で
+/// 読まない欄や測度の引数の中の欄でも、項のどこかにあれば評価不能とする（Lean は失敗を外側へ
+/// 伝える）。観測そのものは `eval_term` と同じ仕事で行い、欄の失敗の記録は仕事に数えない。
+///
+/// `i128` に収まらない整数の欄は、`closed_to_term` が観測全体を評価不能にする（`eval_term` と
+/// 同じ）。Lean の `Term.observeExact` は数学の整数で値を返すので、その項だけは処理系が断り
+/// Lean が受ける。処理系が受けて Lean が断る形は作らない。
 fn eval_term_exact<S: ActionSink>(
     term: &Term,
     phase: Phase,
@@ -292,7 +297,14 @@ fn eval_term_flagged<S: ActionSink>(
                                     // 置き換える項は閉じた項でなければならない。位置の中に
                                     // 残る変数も Lean の `WF 0` が許さない。
                                     if term_is_closed(assigned, phase, meter)? {
-                                        values.push(eval_term_in(assigned, None, phase, meter)?);
+                                        // 像の項の中の欄の失敗も記録する（仕事は同じ）。
+                                        values.push(eval_term_flagged(
+                                            assigned,
+                                            None,
+                                            phase,
+                                            meter,
+                                            slot_failed,
+                                        )?);
                                     } else {
                                         values.push(None);
                                     }
@@ -1299,6 +1311,10 @@ fn interpret_in<S: ActionSink>(
                 )?))),
             }
         }
+        // 列・集合・対応・データの値は、欄の項を全域の解釈で読む（Lean の `interpretSlots`）。
+        Term::ListValue(_) | Term::MapValue { .. } | Term::SetValue(_) | Term::DataValue { .. } => {
+            interpret_container_in(term, assignment, phase, meter)
+        }
         // 残りの項は解釈と観測が一致する（Lean の `Term.interpret` の各腕）。
         Term::Integer(_)
         | Term::Character(_)
@@ -1308,13 +1324,96 @@ fn interpret_in<S: ActionSink>(
         | Term::Boolean(_)
         | Term::Unit
         | Term::String(_)
-        | Term::ListValue(_)
         | Term::BytesValue(_)
-        | Term::MapValue { .. }
-        | Term::SetValue(_)
-        | Term::DataValue { .. }
         | Term::TargetValue(_) => eval_term_in(term, assignment, phase, meter),
     }
+}
+
+/// 列・集合・対応・データの値の全域の解釈。Lean の `Term.interpret` は欄の項を
+/// `Term.interpret` で読み、観測が失敗した欄の項も既定値などの値を持つ。
+///
+/// まず部分の観測と同じ仕事で観測する。欄の観測が一つも失敗しなければ、観測と全域の解釈は
+/// 同じ値である（Lean の `Term.observeExact_sound`）。失敗したときだけ、欄を全域の解釈で
+/// 読み直す（その分の仕事を足す）。`i128` に収まらない整数の欄は、観測と同じく値の全体を
+/// 評価不能にする。
+fn interpret_container_in<S: ActionSink>(
+    term: &Term,
+    assignment: Option<&[(TermVar, Term)]>,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Option<ClosedValue>, ProofStop> {
+    let mut slot_failed = false;
+    let value = eval_term_flagged(term, assignment, phase, meter, &mut slot_failed)?;
+    if !slot_failed {
+        return Ok(value);
+    }
+    let rebuilt = match term {
+        Term::ListValue(items) => {
+            interpret_slots_in(items, assignment, phase, meter)?.map(Term::ListValue)
+        }
+        Term::SetValue(items) => {
+            interpret_slots_in(items, assignment, phase, meter)?.map(Term::SetValue)
+        }
+        Term::MapValue { keys, values } => {
+            let Some(keys) = interpret_slots_in(keys, assignment, phase, meter)? else {
+                return Ok(None);
+            };
+            interpret_slots_in(values, assignment, phase, meter)?
+                .map(|values| Term::MapValue { keys, values })
+        }
+        Term::DataValue {
+            constructor,
+            fields,
+        } => match interpret_slots_in(fields, assignment, phase, meter)? {
+            Some(fields) => Some(Term::DataValue {
+                constructor: copy_constructor(constructor, phase, meter)?,
+                fields,
+            }),
+            None => None,
+        },
+        Term::Var(_)
+        | Term::Integer(_)
+        | Term::Character(_)
+        | Term::Float64(_)
+        | Term::Float32(_)
+        | Term::Decimal { .. }
+        | Term::Boolean(_)
+        | Term::Unit
+        | Term::String(_)
+        | Term::BytesValue(_)
+        | Term::TargetValue(_)
+        | Term::Field(..)
+        | Term::Measure(..)
+        | Term::Add(..)
+        | Term::Neg(_)
+        | Term::Scale(..) => return Ok(value),
+    };
+    Ok(rebuilt.map(ClosedValue::Term))
+}
+
+/// 欄の列を全域の解釈で読む（Lean の `interpretSlots`）。構文に項の無い欄と、値の無い変数の欄は
+/// `None` の欄にする。値を位置の項へ写せない（`i128` の外の整数）ときは `None` を返す。
+fn interpret_slots_in<S: ActionSink>(
+    items: &[Option<Term>],
+    assignment: Option<&[(TermVar, Term)]>,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Option<Vec<Option<Term>>>, ProofStop> {
+    let mut out = Vec::new();
+    for item in items {
+        meter.work(phase, Operation::Element)?;
+        match item {
+            None => out.push(None),
+            Some(item) => match interpret_in(item, assignment, phase, meter)? {
+                None => out.push(None),
+                Some(value) => match closed_to_term(value, phase, meter)? {
+                    Some(term) => out.push(Some(term)),
+                    None => return Ok(None),
+                },
+            },
+        }
+    }
+    Ok(Some(out))
 }
 
 /// 深い見方の射影（Lean の `dataSeeView`）。代入は欄の項の解釈でのみ使う。
@@ -2924,6 +3023,130 @@ mod tests {
             let actual = run_closed(&row.pred);
             assert_eq!(actual, row.expected, "row {} ({})", row.name, row.lean);
         }
+
+        same_closed_observation_exact_boundaries();
+    }
+
+    /// 閉じた観測の照合の境界。Lean の `BuiltinLogicExamples.lean` の `sameClosedObservation` と
+    /// `candidates .dataEqClosed` の例と同じ項で真偽を固定する（構成子は `Box.Make`、
+    /// 射影は `Box.Make` の位置 0 の整数の欄）。
+    fn same_closed_observation_exact_boundaries() {
+        let box_make = || ConName::declared(BindingId(3));
+        let box_int = |result: Sort| FieldRef {
+            owner: BindingId(0),
+            constructor: BindingId(3),
+            position: 0,
+            result,
+        };
+        let data = |fields: Vec<Option<Term>>| Term::DataValue {
+            constructor: box_make(),
+            fields,
+        };
+        // 観測が失敗する項（整数でない加算）。全域のモデルは既定値で読む。
+        let failing_add = || Term::Add(Box::new(Term::String("x".into())), Box::new(integer(1)));
+        // 位置 0 は読めるが、位置 1 の項の観測が失敗する受け手。
+        let unread_failing = || data(vec![Some(integer(1)), Some(failing_add())]);
+        let same = |left: &Term, right: &Term| {
+            with_meter(u64::MAX, NoRecord, |meter| {
+                same_closed_observation(left, right, SEARCH, meter)
+            })
+            .0
+            .unwrap()
+        };
+
+        // 射影で読まない欄の失敗: 部分の観測は成功するが、照合は受けない。
+        let projected = Term::Field(box_int(Sort::Integer), Box::new(unread_failing()));
+        assert_eq!(
+            integer_value(run_term(&projected)),
+            Some(1),
+            "row exact_unread_slot_observe（Lean: Term.observe）"
+        );
+        assert!(
+            !same(&projected, &integer(1)),
+            "row exact_unread_slot（Lean: sameClosedObservation）"
+        );
+        // `listLength` の引数の中の欄の失敗。
+        let length = Term::Measure(
+            Measure::ListLength,
+            Box::new(Term::ListValue(vec![Some(failing_add())])),
+        );
+        assert_eq!(
+            integer_value(run_term(&length)),
+            Some(1),
+            "row exact_list_length_observe（Lean: Term.observe）"
+        );
+        assert!(
+            !same(&length, &integer(1)),
+            "row exact_list_length（Lean: sameClosedObservation）"
+        );
+        // 入れ子の構成子の深い欄の失敗。
+        assert!(
+            !same(
+                &data(vec![Some(unread_failing())]),
+                &data(vec![Some(data(vec![Some(integer(1)), None]))]),
+            ),
+            "row exact_nested_data（Lean: sameClosedObservation）"
+        );
+        // 失敗の仕方が違う二つの集合と、失敗する欄と欠けた欄の組は受けない。
+        let mismatch = Term::SetValue(vec![Some(Term::Field(
+            box_int(Sort::String),
+            Box::new(data(vec![Some(integer(7))])),
+        ))]);
+        let failing_set = Term::SetValue(vec![Some(failing_add())]);
+        let missing = Term::SetValue(vec![None]);
+        assert!(
+            !same(&mismatch, &failing_set),
+            "row exact_two_failures（Lean: sameClosedObservation）"
+        );
+        assert!(
+            !same(&failing_set, &missing),
+            "row exact_failure_and_missing（Lean: sameClosedObservation）"
+        );
+        // 欠けた欄どうしは受ける。
+        assert!(
+            same(&missing, &missing),
+            "row exact_missing_slots（Lean: sameClosedObservation）"
+        );
+        let partial = Term::ListValue(vec![None, Some(integer(1))]);
+        assert!(
+            same(&partial, &partial),
+            "row exact_missing_and_present（Lean: sameClosedObservation）"
+        );
+        // 失敗の無い閉じた項は、構文が違っても観測が同じなら受ける。
+        assert!(
+            same(
+                &Term::Field(
+                    box_int(Sort::Integer),
+                    Box::new(data(vec![Some(integer(1)), None])),
+                ),
+                &Term::Add(Box::new(integer(0)), Box::new(integer(1))),
+            ),
+            "row exact_projection_and_sum（Lean: sameClosedObservation）"
+        );
+
+        // 深い見方（`dataSeeG`）は、列の欄の観測が失敗する項を全域の解釈で読む。
+        // `Box.Make([x + 1])`（`x` は文字列）は `Box.Make([1])` と同じに見え、
+        // `Box.Make([欠けた欄])` とは違って見える（Lean: candidates .dataEqClosed）。
+        let seen = |term: &Term| {
+            with_meter(u64::MAX, NoRecord, |meter| {
+                data_see_in(term, None, SEARCH, meter)
+            })
+            .0
+            .unwrap()
+        };
+        let failing_list = data(vec![Some(Term::ListValue(vec![Some(failing_add())]))]);
+        let one_list = data(vec![Some(Term::ListValue(vec![Some(integer(1))]))]);
+        let missing_list = data(vec![Some(Term::ListValue(vec![None]))]);
+        assert_eq!(
+            seen(&failing_list),
+            seen(&one_list),
+            "row data_see_failing_list_slot（Lean: dataSeeG）"
+        );
+        assert_ne!(
+            seen(&failing_list),
+            seen(&missing_list),
+            "row data_see_failing_list_slot_missing（Lean: dataSeeG）"
+        );
     }
 
     // 関門: Float の比較がビット列を読み、NaN と符号の違う 0 を Lean の
@@ -4095,7 +4318,7 @@ mod tests {
         );
 
         // 値の欄に項があるのに観測が失敗した集合は、部分の観測が `[none]` で一致しても、
-        // 全域のモデルが欄を既定値で読むので受けない（Lean: BuiltinSchema.closedObservationExact）。
+        // 全域のモデルが欄を既定値で読むので受けない（Lean: Term.observeExact）。
         // 構文の欄が `none` の集合どうしは受ける。
         let failing_slot = Term::SetValue(vec![Some(projection_sort_mismatch)]);
         let failing_add = Term::SetValue(vec![Some(Term::Add(
@@ -4115,7 +4338,7 @@ mod tests {
         assert_eq!(
             exact,
             (false, false, true),
-            "row failing_slot_same_closed_observation（Lean: BuiltinSchema.closedObservationExact）"
+            "row failing_slot_same_closed_observation（Lean: Term.observeExact）"
         );
 
         struct KeyRow {
