@@ -412,10 +412,9 @@ impl Syntax<'_> {
                     ),
                 }
             }
-            // 交換の版を上げるまで、data の観測の等号は前の形 `dataEq` で読む。
-            "dataEq" => {
-                exact(body, &["left", "right"])?;
-                Pred::ObsEq(Sort::Data, term("left")?, term("right")?)
+            "obsEq" => {
+                exact(body, &["sort", "left", "right"])?;
+                Pred::ObsEq(sort(get("sort")?)?, term("left")?, term("right")?)
             }
             "and" | "or" => {
                 exact(body, &["left", "right"])?;
@@ -691,7 +690,8 @@ impl Syntax<'_> {
                 "kind":kind_name(kind),"value":term(value)?,"range":scope::write_range(range)}}),
             Pred::ConstructorIs { value, constructor } => json!({"constructorIs":{
                 "value":term(value)?,"constructor":self.constructor_name(constructor)?}}),
-            Pred::ObsEq(Sort::Data, a, b) => json!({"dataEq":{"left":term(a)?,"right":term(b)?}}),
+            Pred::ObsEq(Sort::Data, a, b) => json!({"obsEq":{
+                "sort":sort_image(&Sort::Data),"left":term(a)?,"right":term(b)?}}),
             Pred::ObsEq(..) => {
                 return Err(String::from("observation equality of a non-data sort"));
             }

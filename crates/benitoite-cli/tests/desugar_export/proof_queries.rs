@@ -116,7 +116,7 @@ pub(super) fn answer_to(
     let document = corpus_reader::Deep(parse("queries", queries)?);
     let document = &document.0;
     exact(document, &["version", "basis", "round", "queryRows"])?;
-    version(document, "queries", 2)?;
+    version(document, "queries", 3)?;
     let round = positive(field(document, "round")?, "round")?;
     let basis = field(document, "basis")?;
     let bundle = Bundle::read(basis, corpus, builtins, stdlib)?;
@@ -158,7 +158,7 @@ pub(super) fn answer_to(
     }
     write_bytes(out, br#"],"round":"#)?;
     write_json(out, &json!(round))?;
-    write_bytes(out, br#","version":2}"#)?;
+    write_bytes(out, br#","version":3}"#)?;
     Ok(summaries)
 }
 
@@ -1671,7 +1671,7 @@ mod tests {
             json!({"header":{"proofSteps":null},"implementation":owner,"method":method,
                 "effectiveProofSteps":steps})
         };
-        corpus["version"] = json!(24);
+        corpus["version"] = json!(25);
         let input = &mut corpus["inputs"][0];
         input["classes"] = json!([
             {"name":"class:1","methods":[{"name":"meth:1"}]},
@@ -1706,7 +1706,7 @@ mod tests {
             answer(&bytes, builtins.as_bytes(), stdlib.as_bytes(), &queries)
         };
         let response =
-            answer_for(&corpus, request.clone(), true).expect("corpus 24 selected limit");
+            answer_for(&corpus, request.clone(), true).expect("corpus 25 selected limit");
         let row = &response["responses"][0];
         assert_eq!(row["path"], body_path);
         assert_eq!(row["index"], 0);
@@ -1732,7 +1732,7 @@ mod tests {
         let mut wrong = corpus.clone();
         wrong["version"] = json!(20);
         let error = answer_for(&wrong, request.clone(), true).expect_err("old version");
-        assert_eq!(error, "invalid corpus version, expected 24");
+        assert_eq!(error, "invalid corpus version, expected 25");
 
         let mut wrong = corpus.clone();
         wrong["inputs"][0]["definitions"][1]["scope"]["inScope"]["surface"]["method"] =
@@ -2081,7 +2081,7 @@ mod tests {
             "profile": catalog["profile"],
             "digest": digest(CATALOG).expect("catalog digest")
         });
-        let corpus = json!({"version":24,"standardTable":identity,"inputs":[{
+        let corpus = json!({"version":25,"standardTable":identity,"inputs":[{
             "group":"fixture","name":"depth","excluded":[],"logicCertificates":[],
             "dataTypes":[],"records":[],"classes":[],"impls":[],
             "constants":[],
@@ -2112,7 +2112,7 @@ mod tests {
                 })
             })
             .collect();
-        let queries = json!({"version":2,"round":1,"basis":{
+        let queries = json!({"version":3,"round":1,"basis":{
             "key":{"group":"fixture","input":"depth","kind":"program","name":null},
             "entry":{"mode":"program","target":null,"variant":"original"},
             "corpusSha256":sha(&corpus),"builtinsSha256":sha(&builtins),"stdlibSha256":sha(&stdlib),

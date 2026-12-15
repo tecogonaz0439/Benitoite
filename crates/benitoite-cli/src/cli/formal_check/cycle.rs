@@ -285,7 +285,7 @@ pub(super) fn compare(
             .args([input.group, input.name, &report]);
         if completed != 0 {
             // 答案の索引は照会・応答の文書とは別の包み形式であり、版 1 のままである
-            // （照会・応答の文書の版は 2。設計書 07-04「Exchange format versions」）。
+            // （照会・応答の文書の版は 3。設計書 07-04「Exchange format versions」）。
             write_json(
                 &answer_path,
                 &json!({"version":1,"runs":[{"basis":basis,"rounds":answers}]}),
@@ -457,7 +457,7 @@ pub(super) fn compare(
                 let query = queries.json()?;
                 equal(
                     field(&query, "version")?,
-                    &json!(2),
+                    &json!(3),
                     text::QUERY_VERSION_DIFFERS,
                 )?;
                 equal(field(&query, "basis")?, &basis, text::QUERY_BASIS_DIFFERS)?;
