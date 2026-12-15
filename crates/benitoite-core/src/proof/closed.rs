@@ -101,7 +101,8 @@ pub fn closed_true<S: ActionSink>(
 /// （Lean の `BuiltinSchema.sameClosedObservation`）。
 ///
 /// Float はビット列、Decimal は係数と scale、列・対応・集合・データは位置の並び、
-/// 対象は起点と対象の値で比べる。数値の等号へ読み替えない。
+/// 対象は起点と対象の値で比べる。数値の等号へ読み替えない。値の欄に項があるのに
+/// その観測が失敗した項は受けない（`eval_term_exact`）。
 pub fn same_closed_observation<S: ActionSink>(
     left: &Term,
     right: &Term,
@@ -111,10 +112,10 @@ pub fn same_closed_observation<S: ActionSink>(
     if !term_is_closed(left, phase, meter)? || !term_is_closed(right, phase, meter)? {
         return Ok(false);
     }
-    let Some(left_value) = eval_term(left, phase, meter)? else {
+    let Some(left_value) = eval_term_exact(left, phase, meter)? else {
         return Ok(false);
     };
-    let Some(right_value) = eval_term(right, phase, meter)? else {
+    let Some(right_value) = eval_term_exact(right, phase, meter)? else {
         return Ok(false);
     };
     match (left_value, right_value) {
@@ -251,6 +252,32 @@ fn eval_term_in<S: ActionSink>(
     phase: Phase,
     meter: &mut StepMeter<'_, S>,
 ) -> Result<Option<ClosedValue>, ProofStop> {
+    let mut slot_failed = false;
+    eval_term_flagged(term, assignment, phase, meter, &mut slot_failed)
+}
+
+/// 閉じた項を観測し、列・集合・対応・データの値の欄に項があるのにその観測が失敗した項を
+/// 評価不能とする（Lean の `BuiltinSchema.closedObservationExact`。全域のモデルは欄の項を既定値で
+/// 読むので、部分の観測と値が食い違う）。観測そのものは `eval_term` と同じ仕事で行い、
+/// 欄の失敗の記録は仕事に数えない。
+fn eval_term_exact<S: ActionSink>(
+    term: &Term,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Option<ClosedValue>, ProofStop> {
+    let mut slot_failed = false;
+    let value = eval_term_flagged(term, None, phase, meter, &mut slot_failed)?;
+    Ok(if slot_failed { None } else { value })
+}
+
+/// `eval_term_in` の本体。値の欄に項があるのに観測が失敗したら `slot_failed` を立てる。
+fn eval_term_flagged<S: ActionSink>(
+    term: &Term,
+    assignment: Option<&[(TermVar, Term)]>,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+    slot_failed: &mut bool,
+) -> Result<Option<ClosedValue>, ProofStop> {
     let mut tasks: Vec<TermTask<'_>> = vec![TermTask::Visit(term)];
     let mut values: Vec<Option<ClosedValue>> = Vec::new();
     while let Some(task) = tasks.pop() {
@@ -344,8 +371,11 @@ fn eval_term_in<S: ActionSink>(
             TermTask::Slots { items, next, set } => {
                 let Some(slot) = items.get(next) else {
                     let mut observed = Vec::new();
-                    for _ in 0..items.len() {
+                    for index in (0..items.len()).rev() {
                         let value = values.pop().ok_or(ProofStop::Malformed)?;
+                        if value.is_none() && matches!(items.get(index), Some(Some(_))) {
+                            *slot_failed = true;
+                        }
                         let slot = match value {
                             None => None,
                             Some(value) => match closed_to_term(value, phase, meter)? {
@@ -403,8 +433,11 @@ fn eval_term_in<S: ActionSink>(
                     continue;
                 }
                 let mut observed_values = Vec::new();
-                for _ in 0..items.len() {
+                for index in (0..items.len()).rev() {
                     let value = values.pop().ok_or(ProofStop::Malformed)?;
+                    if value.is_none() && matches!(items.get(index), Some(Some(_))) {
+                        *slot_failed = true;
+                    }
                     let slot = match value {
                         None => None,
                         Some(value) => match closed_to_term(value, phase, meter)? {
@@ -416,8 +449,11 @@ fn eval_term_in<S: ActionSink>(
                 }
                 observed_values.reverse();
                 let mut observed_keys = Vec::new();
-                for _ in 0..keys.len() {
+                for index in (0..keys.len()).rev() {
                     let value = values.pop().ok_or(ProofStop::Malformed)?;
+                    if value.is_none() && matches!(keys.get(index), Some(Some(_))) {
+                        *slot_failed = true;
+                    }
                     let slot = match value {
                         None => None,
                         Some(value) => match closed_to_term(value, phase, meter)? {
@@ -452,8 +488,11 @@ fn eval_term_in<S: ActionSink>(
                     continue;
                 }
                 let mut observed = Vec::new();
-                for _ in 0..fields.len() {
+                for index in (0..fields.len()).rev() {
                     let value = values.pop().ok_or(ProofStop::Malformed)?;
+                    if value.is_none() && matches!(fields.get(index), Some(Some(_))) {
+                        *slot_failed = true;
+                    }
                     let slot = match value {
                         None => None,
                         Some(value) => match closed_to_term(value, phase, meter)? {
@@ -4053,6 +4092,30 @@ mod tests {
         assert!(
             !same,
             "row field_result_sort_mismatch_same_closed_observation（Lean: BuiltinSchema.sameClosedObservation）"
+        );
+
+        // 値の欄に項があるのに観測が失敗した集合は、部分の観測が `[none]` で一致しても、
+        // 全域のモデルが欄を既定値で読むので受けない（Lean: BuiltinSchema.closedObservationExact）。
+        // 構文の欄が `none` の集合どうしは受ける。
+        let failing_slot = Term::SetValue(vec![Some(projection_sort_mismatch)]);
+        let failing_add = Term::SetValue(vec![Some(Term::Add(
+            Box::new(Term::String("x".into())),
+            Box::new(integer(1)),
+        ))]);
+        let missing = Term::SetValue(vec![None]);
+        let exact = with_meter(u64::MAX, NoRecord, |meter| {
+            Ok::<_, ProofStop>((
+                same_closed_observation(&failing_slot, &failing_add, SEARCH, meter)?,
+                same_closed_observation(&failing_slot, &missing, SEARCH, meter)?,
+                same_closed_observation(&missing, &missing, SEARCH, meter)?,
+            ))
+        })
+        .0
+        .unwrap();
+        assert_eq!(
+            exact,
+            (false, false, true),
+            "row failing_slot_same_closed_observation（Lean: BuiltinSchema.closedObservationExact）"
         );
 
         struct KeyRow {
