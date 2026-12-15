@@ -9568,6 +9568,43 @@ fn predicate_function_fact_follows_lean() {
 // `float_false_branches`・`integer_arithmetic` を読んで決め、実装の出力から写さない。
 
 #[test]
+fn false_branch_facts_keep_negation_forms() {
+    // 偽の枝の事実の形を固定する。整数の `<>` は `not (a = b)` の比較なので、
+    // 偽の枝では `not` を外した `a = b` になる。文字列の `=` の偽の枝は `not (a = b)` である。
+    // Lean の `CheckStructural.openFact` の `#guard` と同じ形である。
+    // 最後の偽の枝の呼出しの照会の文脈に、二つの偽の枝の事実が並ぶ。
+    let source = "function needZero(n: Integer{v | v = 0}) -> Unit\n  ()\nend function\nfunction f(y: Integer, s: String, t: String) -> Unit\n  if y <> 0 then\n    ()\n  else if s = t then\n    ()\n  else\n    needZero(n: y)\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+    let leaves = branch_fact_leaves(&out);
+    let not_equal = Pred::Not(Box::new(Pred::Eq(
+        local_term(&resolved, "y"),
+        Term::Integer(0),
+    )));
+    assert!(
+        has_branch_fact(&leaves, &simplified_comparison(not_equal, false)),
+        "the false branch of `<>` does not carry `y = 0`: {leaves:#?}"
+    );
+    let string_equal = Pred::Compare {
+        sort: Sort::String,
+        op: Comparison::Eq,
+        left: local_term(&resolved, "s"),
+        right: local_term(&resolved, "t"),
+    };
+    assert!(
+        has_branch_fact(&leaves, &Pred::Not(Box::new(string_equal.clone()))),
+        "the false branch of string `=` does not carry `not (s = t)`: {leaves:#?}"
+    );
+    assert_eq!(
+        simplified_comparison(string_equal.clone(), false),
+        Pred::Not(Box::new(string_equal))
+    );
+}
+
+#[test]
 fn comparison_condition_gives_branch_fact() {
     // Lean の 比較・算術の型付けの大小比較の結果は
     // `Boolean{v | v = true iff p}`（`predicateIff (boolCond self true) p`）である。

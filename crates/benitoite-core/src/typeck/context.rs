@@ -3772,7 +3772,7 @@ impl<'a, 'd> Body<'a, 'd> {
         let facts = std::mem::take(&mut self.pending_facts);
         for fact in facts {
             let first =
-                self.pending_fact_pred(&fact.cond, fact.value, fact.append, closings, limit);
+                self.pending_fact_pred(&fact.cond, fact.value, fact.simplify, closings, limit);
             let pred = if fact.more.is_empty() {
                 first
             } else {
@@ -3783,7 +3783,7 @@ impl<'a, 'd> Body<'a, 'd> {
                     fact.more
                         .iter()
                         .map(|cond| {
-                            self.pending_fact_pred(cond, fact.value, fact.append, closings, limit)
+                            self.pending_fact_pred(cond, fact.value, fact.simplify, closings, limit)
                         })
                         .collect::<Vec<_>>(),
                 ) {
