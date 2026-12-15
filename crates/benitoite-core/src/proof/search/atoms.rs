@@ -823,7 +823,7 @@ impl<'id, S: ActionSink> Apply<'_, 'id, S> {
                 right,
                 references,
             } => {
-                let predicate = Pred::DataEq(left.clone(), right.clone());
+                let predicate = Pred::ObsEq(Sort::Data, left.clone(), right.clone());
                 self.try_candidate_refs(LemmaKind::DataEqChain, &[], predicate, references)
             }
             Trigger::DataEqFieldCongr {
@@ -1050,7 +1050,7 @@ impl<'id, S: ActionSink> Apply<'_, 'id, S> {
     /// `dataEq` である照会の反証の前提）からも足せる。
     fn data_eq_arguments_any_sign(&mut self, fact: u32) -> Result<Option<(Term, Term)>, ProofStop> {
         let (atom, _) = literal_at(self.branch, self.arena, fact, self.meter)?;
-        let Pred::DataEq(left, right) = atom else {
+        let Pred::ObsEq(Sort::Data, left, right) = atom else {
             return Ok(None);
         };
         Ok(Some((
@@ -1481,7 +1481,7 @@ fn contains_atom<S: ActionSink>(
             | Pred::CharactersIn { .. }
             | Pred::Member { .. }
             | Pred::ConstructorIs { .. }
-            | Pred::DataEq(..) => {
+            | Pred::ObsEq(..) => {
                 if pred_eq(current, atom, PHASE, meter)? {
                     return Ok(true);
                 }
@@ -1637,7 +1637,11 @@ fn collect_field_and_data_terms_from_term<S: ActionSink>(
                     terms.extend(slots.iter().flatten());
                 }
             }
-            Term::ListValue(slots) | Term::SetValue(slots) => {
+            Term::ListValue(slots)
+            | Term::SetValue(slots)
+            | Term::App {
+                arguments: slots, ..
+            } => {
                 terms.extend(slots.iter().flatten());
             }
             Term::MapValue {
@@ -1675,7 +1679,7 @@ fn collect_field_and_data_terms<S: ActionSink>(
             Pred::Eq(left, right)
             | Pred::Le(left, right)
             | Pred::Lt(left, right)
-            | Pred::DataEq(left, right) => {
+            | Pred::ObsEq(_, left, right) => {
                 terms.push(right);
                 terms.push(left);
             }
@@ -1717,9 +1721,11 @@ fn term_contains_var(term: &Term) -> bool {
         | Term::TargetValue(_) => false,
         Term::Field(_, receiver) => term_contains_var(receiver),
         Term::DataValue { fields, .. } => fields.iter().flatten().any(term_contains_var),
-        Term::ListValue(slots) | Term::SetValue(slots) => {
-            slots.iter().flatten().any(term_contains_var)
-        }
+        Term::ListValue(slots)
+        | Term::SetValue(slots)
+        | Term::App {
+            arguments: slots, ..
+        } => slots.iter().flatten().any(term_contains_var),
         Term::MapValue { keys, values } => {
             keys.iter().flatten().any(term_contains_var)
                 || values.iter().flatten().any(term_contains_var)
@@ -1747,7 +1753,11 @@ fn pred_has_field_or_value(pred: &Pred) -> bool {
             | Term::String(_)
             | Term::BytesValue(_)
             | Term::TargetValue(_) => false,
-            Term::ListValue(slots) | Term::SetValue(slots) => slots.iter().flatten().any(term_has),
+            Term::ListValue(slots)
+            | Term::SetValue(slots)
+            | Term::App {
+                arguments: slots, ..
+            } => slots.iter().flatten().any(term_has),
             Term::MapValue { keys, values } => {
                 keys.iter().flatten().any(term_has) || values.iter().flatten().any(term_has)
             }
@@ -1762,7 +1772,7 @@ fn pred_has_field_or_value(pred: &Pred) -> bool {
         Pred::Eq(left, right)
         | Pred::Le(left, right)
         | Pred::Lt(left, right)
-        | Pred::DataEq(left, right)
+        | Pred::ObsEq(_, left, right)
         | Pred::Compare { left, right, .. } => term_has(left) || term_has(right),
         Pred::FloatClass { value, .. }
         | Pred::DecimalRepresented(value)
@@ -2192,7 +2202,8 @@ fn term_has_constructed_field(term: &Term) -> bool {
             | Term::Measure(..)
             | Term::Add(..)
             | Term::Neg(_)
-            | Term::Scale(..) => false,
+            | Term::Scale(..)
+            | Term::App { .. } => false,
         }
     }
     match term {
@@ -2211,9 +2222,11 @@ fn term_has_constructed_field(term: &Term) -> bool {
         | Term::BytesValue(_)
         | Term::TargetValue(_) => false,
         Term::DataValue { fields, .. } => fields.iter().flatten().any(term_has_constructed_field),
-        Term::ListValue(slots) | Term::SetValue(slots) => {
-            slots.iter().flatten().any(term_has_constructed_field)
-        }
+        Term::ListValue(slots)
+        | Term::SetValue(slots)
+        | Term::App {
+            arguments: slots, ..
+        } => slots.iter().flatten().any(term_has_constructed_field),
         Term::MapValue { keys, values } => keys
             .iter()
             .flatten()
@@ -2231,11 +2244,12 @@ fn term_has_constructed_field(term: &Term) -> bool {
 /// 述語のどこかに `dataEq` の原子か構成子への射影があるか。数えない判定である。
 fn pred_opens_improved_collection(pred: &Pred) -> bool {
     match pred {
-        Pred::DataEq(..) => true,
+        Pred::ObsEq(Sort::Data, ..) => true,
         Pred::True | Pred::False => false,
         Pred::Eq(left, right)
         | Pred::Le(left, right)
         | Pred::Lt(left, right)
+        | Pred::ObsEq(_, left, right)
         | Pred::Compare { left, right, .. } => {
             term_has_constructed_field(left) || term_has_constructed_field(right)
         }
@@ -2437,7 +2451,7 @@ fn collect_triggers_optimized<S: ActionSink>(
             | Pred::Lt(..)
             | Pred::DecimalRepresented(_)
             | Pred::Member { .. }
-            | Pred::DataEq(..)
+            | Pred::ObsEq(..)
             | Pred::And(..)
             | Pred::Or(..)
             | Pred::Not(_) => {}
@@ -2816,7 +2830,7 @@ fn collect_triggers_optimized<S: ActionSink>(
         let Some(&(atom, negative)) = literal_atoms.get(index) else {
             return Err(ProofStop::Malformed);
         };
-        let Pred::DataEq(left, right) = atom else {
+        let Pred::ObsEq(Sort::Data, left, right) = atom else {
             continue;
         };
         let left = clone_term(left, PHASE, meter)?;
@@ -2905,6 +2919,8 @@ fn collect_triggers_optimized<S: ActionSink>(
             push_trigger(&mut triggers, Trigger::DataEqRefl { fact: *fact }, meter)?;
         } else if !term_contains_var(left)
             && !term_contains_var(right)
+            && !left.has_app()
+            && !right.has_app()
             && term_is_closed(left, PHASE, meter)?
             && term_is_closed(right, PHASE, meter)?
             && matches!(
@@ -3492,7 +3508,7 @@ fn predicate_has_float_class<S: ActionSink>(
             | Pred::CharactersIn { .. }
             | Pred::Member { .. }
             | Pred::ConstructorIs { .. }
-            | Pred::DataEq(..) => {}
+            | Pred::ObsEq(..) => {}
         }
     }
     Ok(false)

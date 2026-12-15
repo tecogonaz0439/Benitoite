@@ -268,7 +268,7 @@ fn data_eq_pred<S: ActionSink>(
     let left = clone_term(left, phase, meter)?;
     let right = clone_term(right, phase, meter)?;
     meter.work(phase, Operation::Element)?;
-    Ok(Pred::DataEq(left, right))
+    Ok(Pred::ObsEq(Sort::Data, left, right))
 }
 
 /// 二つの値の関係を、その sort の観測の連言で表す（Lean の `floatFieldRelation`）。

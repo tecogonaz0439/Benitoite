@@ -195,7 +195,7 @@ fn eval_pred_in<S: ActionSink>(
                     | Pred::CharactersIn { .. }
                     | Pred::Member { .. }
                     | Pred::ConstructorIs { .. }
-                    | Pred::DataEq(..)) => {
+                    | Pred::ObsEq(..)) => {
                         values.push(eval_atom(atom, assignment, phase, meter)?);
                     }
                 }
@@ -377,6 +377,9 @@ fn eval_term_flagged<S: ActionSink>(
                         tasks.push(TermTask::Scale(*coefficient));
                         tasks.push(TermTask::Visit(argument));
                     }
+                    // 記号の適用は観測しない（Lean の `Term.observe`・`Term.observeExact` の
+                    // `app` は `none`）。
+                    Term::App { .. } => values.push(None),
                 }
             }
             TermTask::Missing => values.push(None),
@@ -647,7 +650,8 @@ fn closed_from_term<S: ActionSink>(
         | Term::Measure(_, _)
         | Term::Add(_, _)
         | Term::Neg(_)
-        | Term::Scale(_, _)) => Ok(ClosedValue::Term(term)),
+        | Term::Scale(_, _)
+        | Term::App { .. }) => Ok(ClosedValue::Term(term)),
     }
 }
 
@@ -681,7 +685,8 @@ fn term_value_sort(term: &Term) -> Option<Sort> {
         | Term::Measure(_, _)
         | Term::Add(_, _)
         | Term::Neg(_)
-        | Term::Scale(_, _) => None,
+        | Term::Scale(_, _)
+        | Term::App { .. } => None,
     }
 }
 
@@ -717,7 +722,11 @@ pub(crate) fn term_is_closed<S: ActionSink>(
                 meter.work(phase, Operation::Node)?;
                 match term {
                     Term::Var(_) => return Ok(false),
-                    Term::ListValue(items) | Term::SetValue(items) => {
+                    Term::ListValue(items)
+                    | Term::SetValue(items)
+                    | Term::App {
+                        arguments: items, ..
+                    } => {
                         push_walk_slots(&mut pending, items);
                     }
                     Term::MapValue { keys, values } => {
@@ -890,7 +899,7 @@ fn assignment_sorts<'a, S: ActionSink>(
             Pred::Eq(left, right)
             | Pred::Le(left, right)
             | Pred::Lt(left, right)
-            | Pred::DataEq(left, right) => {
+            | Pred::ObsEq(_, left, right) => {
                 terms.push(WalkTask::Term(right));
                 terms.push(WalkTask::Term(left));
             }
@@ -936,7 +945,11 @@ fn assignment_sorts<'a, S: ActionSink>(
                         meter.work(phase, Operation::Element)?;
                         sorts.entries.insert(variable.clone(), sort);
                     }
-                    Term::ListValue(items) | Term::SetValue(items) => {
+                    Term::ListValue(items)
+                    | Term::SetValue(items)
+                    | Term::App {
+                        arguments: items, ..
+                    } => {
                         push_walk_slots(&mut terms, items);
                     }
                     Term::MapValue { keys, values } => {
@@ -999,7 +1012,8 @@ fn is_value_term(term: &Term) -> bool {
             | Term::Measure(..)
             | Term::Add(..)
             | Term::Neg(_)
-            | Term::Scale(..) => return false,
+            | Term::Scale(..)
+            | Term::App { .. } => return false,
             Term::Integer(_)
             | Term::Character(_)
             | Term::Float64(_)
@@ -1240,6 +1254,7 @@ fn interpret_path_in<'a, S: ActionSink>(
             | Term::Add(..)
             | Term::Neg(_)
             | Term::Scale(..)
+            | Term::App { .. }
             | Term::DataValue { .. } => {
                 let value = interpret_in(term, assignment, phase, meter)?;
                 return project_path_value(&refs, value, phase, meter);
@@ -1311,6 +1326,10 @@ fn interpret_in<S: ActionSink>(
                 )?))),
             }
         }
+        // 記号の適用の全域の解釈は記号の意味に依る（Lean の `Term.interpret` の `app`）。
+        // 処理系は記号の意味を持たないので値を返さない。この解釈を読む深い見方の比較
+        // （`dataEqClosed`）は、記号の適用を含む項を候補にしない（Lean の `noApp`）。
+        Term::App { .. } => Ok(None),
         // 列・集合・対応・データの値は、欄の項を全域の解釈で読む（Lean の `interpretSlots`）。
         Term::ListValue(_) | Term::MapValue { .. } | Term::SetValue(_) | Term::DataValue { .. } => {
             interpret_container_in(term, assignment, phase, meter)
@@ -1386,7 +1405,8 @@ fn interpret_container_in<S: ActionSink>(
         | Term::Measure(..)
         | Term::Add(..)
         | Term::Neg(_)
-        | Term::Scale(..) => return Ok(value),
+        | Term::Scale(..)
+        | Term::App { .. } => return Ok(value),
     };
     Ok(rebuilt.map(ClosedValue::Term))
 }
@@ -1506,7 +1526,8 @@ fn data_see_view_in<'a, S: ActionSink>(
             | Term::Measure(..)
             | Term::Add(..)
             | Term::Neg(_)
-            | Term::Scale(..) => return Ok(None),
+            | Term::Scale(..)
+            | Term::App { .. } => return Ok(None),
         }
     }
 }
@@ -1557,7 +1578,7 @@ fn eval_atom<S: ActionSink>(
         Pred::Eq(left, right) => {
             integer_relation(left, right, &Comparison::Eq, assignment, phase, meter)
         }
-        Pred::DataEq(..) => {
+        Pred::ObsEq(..) => {
             // 代入の有無によらず `dataEq` を評価で決めない（Lean の
             // `Pred.atomReady` が `dataEq` で偽であり、`evalWith` は決めない）。
             // 両辺が閉じ深い見方が等しい場合の証明は、閉じた葉ではなく
@@ -2226,7 +2247,8 @@ fn key_of_term<S: ActionSink>(
                     | Term::Measure(_, _)
                     | Term::Add(_, _)
                     | Term::Neg(_)
-                    | Term::Scale(_, _) => results.push(None),
+                    | Term::Scale(_, _)
+                    | Term::App { .. } => results.push(None),
                 }
             }
             KeyTask::Slots { items, next, kind } => {
@@ -3661,11 +3683,18 @@ mod tests {
         let red = data("Red", vec![]);
         let blue = data("Blue", vec![]);
         let rows = [
-            ("same_closed", Pred::DataEq(red.clone(), red.clone())),
-            ("different_closed", Pred::DataEq(red, blue)),
+            (
+                "same_closed",
+                Pred::ObsEq(Sort::Data, red.clone(), red.clone()),
+            ),
+            ("different_closed", Pred::ObsEq(Sort::Data, red, blue)),
             (
                 "open_same",
-                Pred::DataEq(Term::Var(TermVar::Bound(0)), Term::Var(TermVar::Bound(0))),
+                Pred::ObsEq(
+                    Sort::Data,
+                    Term::Var(TermVar::Bound(0)),
+                    Term::Var(TermVar::Bound(0)),
+                ),
             ),
         ];
         for (name, pred) in rows {
@@ -3688,7 +3717,11 @@ mod tests {
         assert_eq!(
             with_meter(u64::MAX, NoRecord, |meter| {
                 eval_pred_with(
-                    &Pred::DataEq(Term::Var(TermVar::Bound(0)), data("Red", vec![])),
+                    &Pred::ObsEq(
+                        Sort::Data,
+                        Term::Var(TermVar::Bound(0)),
+                        data("Red", vec![]),
+                    ),
                     &assignment,
                     SEARCH,
                     meter,

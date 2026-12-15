@@ -3534,7 +3534,7 @@ fn body_annotation_uses_local_value_ids() {
         | Pred::CharactersIn { .. }
         | Pred::Member { .. }
         | Pred::ConstructorIs { .. }
-        | Pred::DataEq(..)
+        | Pred::ObsEq(..)
         | Pred::And(..)
         | Pred::Or(..)
         | Pred::Not(_) => panic!("unexpected predicate {:?}", refined.pred()),

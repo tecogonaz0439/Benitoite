@@ -569,8 +569,10 @@ fn retainable_at(
                 && constructors.contains(constructor)
                 && data_position(call, index, value)
         }
-        Pred::DataEq(left, right) => {
+        // Lean の `retainableAt` の `obsEq r a b`: 焦点も述語も data の sort のときだけ残す。
+        Pred::ObsEq(observed, left, right) => {
             *sort == Sort::Data
+                && *observed == Sort::Data
                 && data_position(call, index, left)
                 && data_position(call, index, right)
         }
@@ -621,7 +623,9 @@ fn integer_position(sort: &Sort, call: NodeId, index: u32, term: &Term) -> bool 
         | Term::MapValue { .. }
         | Term::SetValue(_)
         | Term::DataValue { .. }
-        | Term::TargetValue(_) => false,
+        | Term::TargetValue(_)
+        // 記号の適用は今は sort を持たず、層に残さない（Lean の `integerPosition` の既定）。
+        | Term::App { .. } => false,
     }
 }
 
@@ -666,7 +670,8 @@ fn chain_result(call: NodeId, index: u32, term: &Term) -> Option<Sort> {
         | Term::Measure(..)
         | Term::Add(..)
         | Term::Neg(_)
-        | Term::Scale(..) => None,
+        | Term::Scale(..)
+        | Term::App { .. } => None,
     }
 }
 
@@ -721,7 +726,8 @@ fn replace_slots(call: NodeId, pred: &Pred, slots: &[Slot]) -> Pred {
             replace_slot_term(call, left, slots),
             replace_slot_term(call, right, slots),
         ),
-        Pred::DataEq(left, right) => Pred::DataEq(
+        Pred::ObsEq(sort, left, right) => Pred::ObsEq(
+            sort.clone(),
             replace_slot_term(call, left, slots),
             replace_slot_term(call, right, slots),
         ),
@@ -823,6 +829,16 @@ fn replace_slot_term(call: NodeId, term: &Term, slots: &[Slot]) -> Term {
                 })
                 .collect(),
         ),
+        Term::App { head, arguments } => Term::App {
+            head: head.clone(),
+            arguments: arguments
+                .iter()
+                .map(|item| {
+                    item.as_ref()
+                        .map(|item| replace_slot_term(call, item, slots))
+                })
+                .collect(),
+        },
         Term::MapValue { keys, values } => Term::MapValue {
             keys: keys
                 .iter()
@@ -926,7 +942,7 @@ fn pred_atom_uses_slot_at(pred: &Pred, call: NodeId, index: u32) -> bool {
         Pred::Eq(left, right)
         | Pred::Le(left, right)
         | Pred::Lt(left, right)
-        | Pred::DataEq(left, right) => {
+        | Pred::ObsEq(_, left, right) => {
             term_uses_slot_at(left, call, index) || term_uses_slot_at(right, call, index)
         }
         Pred::Compare { left, right, .. } => {
@@ -970,7 +986,8 @@ fn term_uses_slot_at(term: &Term, call: NodeId, index: u32) -> bool {
         | Term::Measure(_, _)
         | Term::Add(_, _)
         | Term::Neg(_)
-        | Term::Scale(_, _) => term_uses_slot_at_children(term, call, index),
+        | Term::Scale(_, _)
+        | Term::App { .. } => term_uses_slot_at_children(term, call, index),
     }
 }
 
@@ -988,7 +1005,11 @@ fn term_uses_slot_at_children(term: &Term, call: NodeId, index: u32) -> bool {
         | Term::String(_)
         | Term::BytesValue(_)
         | Term::TargetValue(_) => false,
-        Term::ListValue(items) | Term::SetValue(items) => items
+        Term::ListValue(items)
+        | Term::SetValue(items)
+        | Term::App {
+            arguments: items, ..
+        } => items
             .iter()
             .flatten()
             .any(|item| term_uses_slot_at(item, call, index)),

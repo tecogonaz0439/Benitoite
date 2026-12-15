@@ -412,9 +412,10 @@ impl Syntax<'_> {
                     ),
                 }
             }
+            // 交換の版を上げるまで、data の観測の等号は前の形 `dataEq` で読む。
             "dataEq" => {
                 exact(body, &["left", "right"])?;
-                Pred::DataEq(term("left")?, term("right")?)
+                Pred::ObsEq(Sort::Data, term("left")?, term("right")?)
             }
             "and" | "or" => {
                 exact(body, &["left", "right"])?;
@@ -654,6 +655,10 @@ impl Syntax<'_> {
             Term::Scale(k, value) => {
                 json!({"scale":{"coefficient":integer_image(*k),"argument":term(value)?}})
             }
+            // 記号の適用は sort を持たず、照会に現れない。読む側も `app` を受けない。
+            Term::App { .. } => {
+                return Err(String::from("symbol application in a proof query"));
+            }
         })
     }
 
@@ -686,7 +691,10 @@ impl Syntax<'_> {
                 "kind":kind_name(kind),"value":term(value)?,"range":scope::write_range(range)}}),
             Pred::ConstructorIs { value, constructor } => json!({"constructorIs":{
                 "value":term(value)?,"constructor":self.constructor_name(constructor)?}}),
-            Pred::DataEq(a, b) => json!({"dataEq":{"left":term(a)?,"right":term(b)?}}),
+            Pred::ObsEq(Sort::Data, a, b) => json!({"dataEq":{"left":term(a)?,"right":term(b)?}}),
+            Pred::ObsEq(..) => {
+                return Err(String::from("observation equality of a non-data sort"));
+            }
             Pred::And(a, b) => json!({"and":{"left":pred(a)?,"right":pred(b)?}}),
             Pred::Or(a, b) => json!({"or":{"left":pred(a)?,"right":pred(b)?}}),
             Pred::Not(p) => json!({"not":{"argument":pred(p)?}}),

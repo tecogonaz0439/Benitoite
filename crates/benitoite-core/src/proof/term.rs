@@ -22,8 +22,8 @@ use std::hash::{Hash, Hasher};
 
 use super::steps::{ActionSink, Operation, Phase, ProofStop, StepMeter};
 use crate::types::refine::{
-    Comparison, ConName, FieldRef, FloatClass, FloatWidth, Measure, Pred, Sort, SortCtx, SortError,
-    Term, TermVar,
+    AppHead, Comparison, ConName, FieldRef, FloatClass, FloatWidth, Measure, Pred, Sort, SortCtx,
+    SortError, Term, TermVar,
 };
 use crate::types::scope;
 
@@ -140,6 +140,11 @@ fn run_hash<S: ActionSink>(
                         coefficient.hash(&mut hasher);
                         tasks.push(HashTask::Term(argument));
                     }
+                    Term::App { head, arguments } => {
+                        head.hash(&mut hasher);
+                        hasher.write_usize(arguments.len());
+                        push_hash_slots(&mut tasks, arguments);
+                    }
                 }
             }
             HashTask::Pred(pred) => {
@@ -150,7 +155,14 @@ fn run_hash<S: ActionSink>(
                     Pred::Eq(left, right)
                     | Pred::Le(left, right)
                     | Pred::Lt(left, right)
-                    | Pred::DataEq(left, right) => {
+                    | Pred::ObsEq(Sort::Data, left, right) => {
+                        tasks.push(HashTask::Term(right));
+                        tasks.push(HashTask::Term(left));
+                    }
+                    // data 以外の sort だけ、`Compare` の sort と同じく計上せずに sort を混ぜる。
+                    // data の述語の hash の値は sort の欄を足す前と同じである。
+                    Pred::ObsEq(sort, left, right) => {
+                        sort.hash(&mut hasher);
                         tasks.push(HashTask::Term(right));
                         tasks.push(HashTask::Term(left));
                     }
@@ -320,7 +332,14 @@ pub fn check_sorts<S: ActionSink>(
                 pending.push(left);
             }
             Pred::Not(argument) => pending.push(argument),
-            Pred::DataEq(left, right) => {
+            // 篩の整形式は今 data の sort だけを許す（Lean の `Pred.Sorted` の `obsEq`）。
+            Pred::ObsEq(sort, _, _) if *sort != Sort::Data => {
+                return Ok(Err(SortError::Mismatch {
+                    expected: Sort::Data,
+                    found: sort.clone(),
+                }));
+            }
+            Pred::ObsEq(_, left, right) => {
                 if let Err(error) = expect_sort(left, Sort::Data, ctx, phase, meter)? {
                     return Ok(Err(error));
                 }
@@ -621,11 +640,18 @@ fn run_eq<S: ActionSink>(
                     (Pred::True, Pred::True) | (Pred::False, Pred::False) => {}
                     (Pred::Eq(left_left, left_right), Pred::Eq(right_left, right_right))
                     | (Pred::Le(left_left, left_right), Pred::Le(right_left, right_right))
-                    | (Pred::Lt(left_left, left_right), Pred::Lt(right_left, right_right))
-                    | (
-                        Pred::DataEq(left_left, left_right),
-                        Pred::DataEq(right_left, right_right),
+                    | (Pred::Lt(left_left, left_right), Pred::Lt(right_left, right_right)) => {
+                        tasks.push(EqTask::Term(left_right, right_right));
+                        tasks.push(EqTask::Term(left_left, right_left));
+                    }
+                    (
+                        Pred::ObsEq(left_sort, left_left, left_right),
+                        Pred::ObsEq(right_sort, right_left, right_right),
                     ) => {
+                        // sort は計上の外で比べる（data どうしは常に等しい）。
+                        if left_sort != right_sort {
+                            return Ok(false);
+                        }
                         tasks.push(EqTask::Term(left_right, right_right));
                         tasks.push(EqTask::Term(left_left, right_left));
                     }
@@ -859,6 +885,8 @@ fn term_tag(term: &Term) -> u8 {
         Term::Add(..) => 17,
         Term::Neg(..) => 18,
         Term::Scale(..) => 19,
+        // 記号の適用は今の印の後ろに足す（印の番号と列挙の順を保つ）。
+        Term::App { .. } => 20,
     }
 }
 
@@ -876,7 +904,7 @@ fn pred_tag(pred: &Pred) -> u8 {
         Pred::CharactersIn { .. } => 8,
         Pred::Member { .. } => 9,
         Pred::ConstructorIs { .. } => 10,
-        Pred::DataEq(..) => 11,
+        Pred::ObsEq(..) => 11,
         Pred::And(..) => 12,
         Pred::Or(..) => 13,
         Pred::Not(..) => 14,
@@ -934,6 +962,10 @@ fn hash_conname<S: ActionSink>(
 enum SlotsTarget<'a> {
     List(&'a [Option<Term>]),
     Set(&'a [Option<Term>]),
+    App {
+        head: &'a AppHead,
+        arguments: &'a [Option<Term>],
+    },
     Data {
         constructor: &'a ConName,
         fields: &'a [Option<Term>],
@@ -1056,6 +1088,12 @@ fn rebuild_term<'a, S: ActionSink>(
                     Term::SetValue(items) => {
                         work = apply_term_step(
                             start_slots(SlotsTarget::Set(items), phase, meter)?,
+                            &mut frames,
+                        );
+                    }
+                    Term::App { head, arguments } => {
+                        work = apply_term_step(
+                            start_slots(SlotsTarget::App { head, arguments }, phase, meter)?,
                             &mut frames,
                         );
                     }
@@ -1192,7 +1230,11 @@ fn accept_term_frame<'a, S: ActionSink>(
 /// 位置の並びの残りの大きさを返す。対応は鍵と値の二つの並びを持つ。
 fn slots_total(target: &SlotsTarget<'_>) -> Result<usize, ProofStop> {
     let total = match target {
-        SlotsTarget::List(items) | SlotsTarget::Set(items) => items.len(),
+        SlotsTarget::List(items)
+        | SlotsTarget::Set(items)
+        | SlotsTarget::App {
+            arguments: items, ..
+        } => items.len(),
         SlotsTarget::Data { fields, .. } => fields.len(),
         SlotsTarget::Map { keys, values } => keys
             .len()
@@ -1213,7 +1255,11 @@ fn start_slots<'a, S: ActionSink>(
     meter.work_many(phase, Operation::Element, total)?;
     let (keys_capacity, values_capacity) = match &target {
         SlotsTarget::Map { keys, values } => (keys.len(), values.len()),
-        SlotsTarget::List(items) | SlotsTarget::Set(items) => (0, items.len()),
+        SlotsTarget::List(items)
+        | SlotsTarget::Set(items)
+        | SlotsTarget::App {
+            arguments: items, ..
+        } => (0, items.len()),
         SlotsTarget::Data { fields, .. } => (0, fields.len()),
     };
     let done_keys = Vec::with_capacity(keys_capacity);
@@ -1263,7 +1309,11 @@ fn continue_slots<'a, S: ActionSink>(
 /// 位置の並びの `index` 番目を返す。対応は鍵の後ろに値が続く。
 fn slot_at<'a>(target: &SlotsTarget<'a>, index: usize) -> Option<&'a Option<Term>> {
     match target {
-        SlotsTarget::List(items) | SlotsTarget::Set(items) => items.get(index),
+        SlotsTarget::List(items)
+        | SlotsTarget::Set(items)
+        | SlotsTarget::App {
+            arguments: items, ..
+        } => items.get(index),
         SlotsTarget::Data { fields, .. } => fields.get(index),
         SlotsTarget::Map { keys, values } => match keys.get(index) {
             Some(slot) => Some(slot),
@@ -1286,6 +1336,7 @@ fn push_slot_none(
         SlotsTarget::Map { keys, .. } if index < keys.len() => done_keys.push(None),
         SlotsTarget::List(_)
         | SlotsTarget::Set(_)
+        | SlotsTarget::App { .. }
         | SlotsTarget::Data { .. }
         | SlotsTarget::Map { .. } => done_values.push(None),
     }
@@ -1303,6 +1354,7 @@ fn push_slot_some(
         SlotsTarget::Map { keys, .. } if index < keys.len() => done_keys.push(Some(term)),
         SlotsTarget::List(_)
         | SlotsTarget::Set(_)
+        | SlotsTarget::App { .. }
         | SlotsTarget::Data { .. }
         | SlotsTarget::Map { .. } => done_values.push(Some(term)),
     }
@@ -1317,6 +1369,11 @@ fn finish_slots(
     match target {
         SlotsTarget::List(_) => Term::ListValue(done_values),
         SlotsTarget::Set(_) => Term::SetValue(done_values),
+        // 記号と署名は計上の外で写す（対象の値の葉と同じく、Lean の記号の表の写しである）。
+        SlotsTarget::App { head, .. } => Term::App {
+            head: Box::new(head.clone()),
+            arguments: done_values,
+        },
         SlotsTarget::Data { constructor, .. } => Term::DataValue {
             // 構成子の名前は不変の字面を共有するので、写しは O(1) である。
             constructor: constructor.clone(),
@@ -1443,11 +1500,12 @@ pub(super) fn rebuild_pred<'a, S: ActionSink>(
                             range: range.clone(),
                         });
                     }
-                    Pred::DataEq(left, right) => {
+                    Pred::ObsEq(sort, left, right) => {
                         let left = rebuild_term(left, opening, phase, meter)?;
                         let right = rebuild_term(right, opening, phase, meter)?;
                         meter.work(phase, Operation::Element)?;
-                        work = Work::Deliver(Pred::DataEq(left, right));
+                        // sort は計上の外で写す（`Compare` の sort と同じ）。
+                        work = Work::Deliver(Pred::ObsEq(sort.clone(), left, right));
                     }
                     Pred::ConstructorIs { value, constructor } => {
                         let value = rebuild_term(value, opening, phase, meter)?;
@@ -1520,7 +1578,7 @@ fn push_size_pred<'a>(tasks: &mut Vec<SizeTask<'a>>, pred: &'a Pred) {
         Pred::Eq(left, right)
         | Pred::Le(left, right)
         | Pred::Lt(left, right)
-        | Pred::DataEq(left, right) => {
+        | Pred::ObsEq(_, left, right) => {
             tasks.push(SizeTask::Term(right));
             tasks.push(SizeTask::Term(left));
         }
@@ -1544,7 +1602,11 @@ fn push_size_pred<'a>(tasks: &mut Vec<SizeTask<'a>>, pred: &'a Pred) {
 /// 項の子を待ちへ積む。位置は `None` も一つの位置として積む。
 fn push_size_term<'a>(tasks: &mut Vec<SizeTask<'a>>, term: &'a Term) {
     match term {
-        Term::ListValue(items) | Term::SetValue(items) => push_size_slots(tasks, items),
+        Term::ListValue(items)
+        | Term::SetValue(items)
+        | Term::App {
+            arguments: items, ..
+        } => push_size_slots(tasks, items),
         Term::MapValue { keys, values } => {
             push_size_slots(tasks, values);
             push_size_slots(tasks, keys);
@@ -1675,6 +1737,8 @@ pub(super) fn term_sort<S: ActionSink>(
                         tasks.push(SortTask::Push(Sort::Integer));
                         tasks.push(SortTask::Expect(argument, Sort::Integer));
                     }
+                    // 記号の適用は sort を持たない（Lean の `Term.Shape` の `app` は `False`）。
+                    Term::App { .. } => return Ok(Err(SortError::NoSort)),
                 }
             }
             SortTask::Expect(term, expected) => {
@@ -1760,9 +1824,11 @@ fn check_references<S: ActionSink>(
                 pending.push(ReferenceTask::Term(right));
                 pending.push(ReferenceTask::Term(left));
             }
-            Term::ListValue(items) | Term::SetValue(items) => {
-                push_reference_slots(&mut pending, items)
-            }
+            Term::ListValue(items)
+            | Term::SetValue(items)
+            | Term::App {
+                arguments: items, ..
+            } => push_reference_slots(&mut pending, items),
             Term::DataValue { fields, .. } => push_reference_slots(&mut pending, fields),
             Term::MapValue { keys, values } => {
                 push_reference_slots(&mut pending, values);
@@ -2071,7 +2137,7 @@ mod tests {
                     Pred::Eq(left, right)
                     | Pred::Le(left, right)
                     | Pred::Lt(left, right)
-                    | Pred::DataEq(left, right) => {
+                    | Pred::ObsEq(_, left, right) => {
                         tasks.push(Task::Term(right));
                         tasks.push(Task::Term(left));
                     }
@@ -2091,7 +2157,11 @@ mod tests {
                     Pred::Not(argument) => tasks.push(Task::Pred(argument)),
                 },
                 Task::Term(term) => match term {
-                    Term::ListValue(items) | Term::SetValue(items) => {
+                    Term::ListValue(items)
+                    | Term::SetValue(items)
+                    | Term::App {
+                        arguments: items, ..
+                    } => {
                         for slot in items.iter().rev() {
                             tasks.push(Task::Slot(slot));
                         }

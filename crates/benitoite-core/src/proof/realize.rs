@@ -384,7 +384,8 @@ fn realize_key<S: ActionSink>(
         | Term::Field(..)
         | Term::Add(..)
         | Term::Neg(_)
-        | Term::Scale(..) => Ok(Some(UnrealizedReason::UnsupportedKey)),
+        | Term::Scale(..)
+        | Term::App { .. } => Ok(Some(UnrealizedReason::UnsupportedKey)),
     }
 }
 
@@ -645,7 +646,7 @@ fn predicate_variables_are_realized<S: ActionSink>(
                     Pred::Eq(left, right)
                     | Pred::Le(left, right)
                     | Pred::Lt(left, right)
-                    | Pred::DataEq(left, right) => {
+                    | Pred::ObsEq(_, left, right) => {
                         tasks.push(VariableTask::Term(right));
                         tasks.push(VariableTask::Term(left));
                     }
@@ -671,7 +672,11 @@ fn predicate_variables_are_realized<S: ActionSink>(
                             return Ok(false);
                         }
                     }
-                    Term::ListValue(items) | Term::SetValue(items) => {
+                    Term::ListValue(items)
+                    | Term::SetValue(items)
+                    | Term::App {
+                        arguments: items, ..
+                    } => {
                         push_slots(&mut tasks, items);
                     }
                     Term::MapValue { keys, values } => {

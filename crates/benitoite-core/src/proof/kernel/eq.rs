@@ -279,7 +279,7 @@ pub fn rewrite_position<S: ActionSink>(
                         pending.push(PositionTask::Pred(left));
                     }
                     Pred::Not(argument) => pending.push(PositionTask::Pred(argument)),
-                    Pred::DataEq(left, right) => {
+                    Pred::ObsEq(_, left, right) => {
                         pending.push(PositionTask::VarsIn(right));
                         pending.push(PositionTask::VarsIn(left));
                     }
@@ -321,7 +321,8 @@ pub fn rewrite_position<S: ActionSink>(
                     | Term::MapValue { .. }
                     | Term::SetValue(..)
                     | Term::DataValue { .. }
-                    | Term::TargetValue(..) => pending.push(PositionTask::VarsIn(term)),
+                    | Term::TargetValue(..)
+                    | Term::App { .. } => pending.push(PositionTask::VarsIn(term)),
                 }
             }
             PositionTask::VarsIn(term) => {
@@ -338,7 +339,11 @@ pub fn rewrite_position<S: ActionSink>(
                         pending.push(PositionTask::VarsIn(right));
                         pending.push(PositionTask::VarsIn(left));
                     }
-                    Term::ListValue(items) | Term::SetValue(items) => {
+                    Term::ListValue(items)
+                    | Term::SetValue(items)
+                    | Term::App {
+                        arguments: items, ..
+                    } => {
                         push_position_slots(&mut pending, items);
                     }
                     Term::MapValue { keys, values } => {

@@ -3077,7 +3077,7 @@ impl HoleTelescope {
                 Pred::Eq(left, right)
                 | Pred::Le(left, right)
                 | Pred::Lt(left, right)
-                | Pred::DataEq(left, right) => {
+                | Pred::ObsEq(_, left, right) => {
                     terms.push(right);
                     terms.push(left);
                 }
@@ -3133,9 +3133,11 @@ impl HoleTelescope {
                     terms.push(right);
                     terms.push(left);
                 }
-                Term::ListValue(items) | Term::SetValue(items) => {
-                    push_slot_terms(&mut terms, items)
-                }
+                Term::ListValue(items)
+                | Term::SetValue(items)
+                | Term::App {
+                    arguments: items, ..
+                } => push_slot_terms(&mut terms, items),
                 Term::MapValue { keys, values } => {
                     push_slot_terms(&mut terms, values);
                     push_slot_terms(&mut terms, keys);
@@ -3213,7 +3215,7 @@ impl HoleTelescope {
                 Pred::Eq(left, right)
                 | Pred::Le(left, right)
                 | Pred::Lt(left, right)
-                | Pred::DataEq(left, right) => {
+                | Pred::ObsEq(_, left, right) => {
                     terms.push(right);
                     terms.push(left);
                 }
@@ -3268,9 +3270,11 @@ impl HoleTelescope {
                     terms.push(right);
                     terms.push(left);
                 }
-                Term::ListValue(items) | Term::SetValue(items) => {
-                    push_slot_terms(&mut terms, items)
-                }
+                Term::ListValue(items)
+                | Term::SetValue(items)
+                | Term::App {
+                    arguments: items, ..
+                } => push_slot_terms(&mut terms, items),
                 Term::MapValue { keys, values } => {
                     push_slot_terms(&mut terms, values);
                     push_slot_terms(&mut terms, keys);

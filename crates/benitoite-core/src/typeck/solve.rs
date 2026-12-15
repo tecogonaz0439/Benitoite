@@ -5070,7 +5070,7 @@ fn pred_has_bound_at_or_above(pred: &Pred, limit: u32) -> bool {
             Pred::Eq(left, right)
             | Pred::Le(left, right)
             | Pred::Lt(left, right)
-            | Pred::DataEq(left, right) => {
+            | Pred::ObsEq(_, left, right) => {
                 terms.push(left);
                 terms.push(right);
             }
@@ -5114,6 +5114,9 @@ fn pred_has_bound_at_or_above(pred: &Pred, limit: u32) -> bool {
                 terms.extend(values.iter().flatten());
             }
             Term::SetValue(items) => terms.extend(items.iter().flatten()),
+            Term::App {
+                arguments: items, ..
+            } => terms.extend(items.iter().flatten()),
             Term::DataValue { fields, .. } => terms.extend(fields.iter().flatten()),
             Term::Field(_, inner)
             | Term::Measure(_, inner)

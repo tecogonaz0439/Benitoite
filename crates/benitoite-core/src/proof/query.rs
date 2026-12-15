@@ -50,7 +50,7 @@ impl LogicQuery {
                 Pred::Eq(left, right)
                 | Pred::Le(left, right)
                 | Pred::Lt(left, right)
-                | Pred::DataEq(left, right) => {
+                | Pred::ObsEq(_, left, right) => {
                     terms.push(right);
                     terms.push(left);
                 }
@@ -97,7 +97,8 @@ impl LogicQuery {
                 | Term::SetValue(_)
                 | Term::DataValue { .. }
                 | Term::TargetValue(_)
-                | Term::Measure(..) => {}
+                | Term::Measure(..)
+                | Term::App { .. } => {}
             }
         }
     }

@@ -577,7 +577,7 @@ fn bound_out_of_range(pred: &Pred, allowed: Option<u32>) -> bool {
             Pred::Eq(left, right)
             | Pred::Le(left, right)
             | Pred::Lt(left, right)
-            | Pred::DataEq(left, right) => {
+            | Pred::ObsEq(_, left, right) => {
                 terms.push(right);
                 terms.push(left);
             }
@@ -623,7 +623,11 @@ fn bound_out_of_range(pred: &Pred, allowed: Option<u32>) -> bool {
                 terms.push(right);
                 terms.push(left);
             }
-            Term::ListValue(items) | Term::SetValue(items) => push_slots(&mut terms, items),
+            Term::ListValue(items)
+            | Term::SetValue(items)
+            | Term::App {
+                arguments: items, ..
+            } => push_slots(&mut terms, items),
             Term::MapValue { keys, values } => {
                 push_slots(&mut terms, values);
                 push_slots(&mut terms, keys);

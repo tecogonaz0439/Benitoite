@@ -678,7 +678,8 @@ fn integer_record_fields(leaf: &Pred, id: BindingId) -> Option<BTreeSet<usize>> 
             | Term::DataValue { .. }
             | Term::TargetValue(_)
             | Term::Measure(..)
-            | Term::Field(..) => return None,
+            | Term::Field(..)
+            | Term::App { .. } => return None,
         }
     }
     Some(positions)
@@ -703,9 +704,11 @@ fn reduce_fields(pred: &Pred, fields: &[Option<Term>]) -> Pred {
         Pred::True => Pred::True,
         Pred::False => Pred::False,
         Pred::Eq(left, right) => Pred::Eq(reduce_term(left, fields), reduce_term(right, fields)),
-        Pred::DataEq(left, right) => {
-            Pred::DataEq(reduce_term(left, fields), reduce_term(right, fields))
-        }
+        Pred::ObsEq(sort, left, right) => Pred::ObsEq(
+            sort.clone(),
+            reduce_term(left, fields),
+            reduce_term(right, fields),
+        ),
         Pred::Le(left, right) => Pred::Le(reduce_term(left, fields), reduce_term(right, fields)),
         Pred::Lt(left, right) => Pred::Lt(reduce_term(left, fields), reduce_term(right, fields)),
         Pred::Compare {
@@ -781,6 +784,13 @@ fn reduce_term(term: &Term, fields: &[Option<Term>]) -> Term {
                 .map(|item| item.as_ref().map(|item| reduce_term(item, fields)))
                 .collect(),
         ),
+        Term::App { head, arguments } => Term::App {
+            head: head.clone(),
+            arguments: arguments
+                .iter()
+                .map(|item| item.as_ref().map(|item| reduce_term(item, fields)))
+                .collect(),
+        },
         Term::MapValue { keys, values } => Term::MapValue {
             keys: keys
                 .iter()

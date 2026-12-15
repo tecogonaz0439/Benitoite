@@ -91,7 +91,7 @@ pub fn check_raw<S: ActionSink>(
             if !leaf.arguments.is_empty() || leaf.references.is_empty() {
                 return Ok(false);
             }
-            let Pred::DataEq(left, right) = &leaf.predicate else {
+            let Pred::ObsEq(crate::types::refine::Sort::Data, left, right) = &leaf.predicate else {
                 return Ok(false);
             };
             data_eq_chain_check(left, &leaf.references, right, fact, phase, meter)
@@ -150,7 +150,8 @@ fn data_eq_chain_check<S: ActionSink>(
         let Some(predicate) = fact(reference, meter)? else {
             return Ok(false);
         };
-        let Pred::DataEq(step_left, step_right) = &predicate else {
+        let Pred::ObsEq(crate::types::refine::Sort::Data, step_left, step_right) = &predicate
+        else {
             return Ok(false);
         };
         if term_eq(&current, step_left, phase, meter)? {
@@ -897,7 +898,7 @@ mod tests {
             | Pred::DecimalRepresented(..)
             | Pred::CharactersIn { .. }
             | Pred::Member { .. }
-            | Pred::DataEq(..) => {}
+            | Pred::ObsEq(..) => {}
         }
     }
 
@@ -1690,7 +1691,9 @@ mod tests {
     /// `dataEqChain` の受理と拒否。Lean の `BuiltinLogicExamples` と同じ表。
     #[test]
     fn data_eq_chain_accepts_and_rejects() {
-        let data_eq = |left: u32, right: u32| Pred::DataEq(var(left), var(right));
+        let data_eq = |left: u32, right: u32| {
+            Pred::ObsEq(crate::types::refine::Sort::Data, var(left), var(right))
+        };
         let chain = |predicate: Pred, arguments: Vec<Term>, references: Vec<u32>| {
             leaf(predicate, BuiltinLemma::DataEqChain, arguments, references)
         };
@@ -1823,7 +1826,14 @@ mod tests {
                 rest,
             );
         }
-        and(rest, Pred::DataEq(left.clone(), right.clone()))
+        and(
+            rest,
+            Pred::ObsEq(
+                crate::types::refine::Sort::Data,
+                left.clone(),
+                right.clone(),
+            ),
+        )
     }
 
     /// Lean の `fieldRelation` のうち、`fieldCandidates` の比較の行が使う 7 sort を

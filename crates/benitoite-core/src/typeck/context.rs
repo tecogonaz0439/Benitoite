@@ -5495,7 +5495,11 @@ fn collect_term_locals(term: &Term, out: &mut Vec<BindingId>) {
             | Term::String(_)
             | Term::BytesValue(_)
             | Term::TargetValue(_) => {}
-            Term::ListValue(items) | Term::SetValue(items) => {
+            Term::ListValue(items)
+            | Term::SetValue(items)
+            | Term::App {
+                arguments: items, ..
+            } => {
                 pending.extend(items.iter().flatten());
             }
             Term::MapValue { keys, values } => {
@@ -5798,7 +5802,7 @@ fn collect_pred_terms<'a>(pred: &'a crate::types::refine::Pred, out: &mut Vec<&'
         match pred {
             crate::types::refine::Pred::True | crate::types::refine::Pred::False => {}
             crate::types::refine::Pred::Eq(left, right)
-            | crate::types::refine::Pred::DataEq(left, right)
+            | crate::types::refine::Pred::ObsEq(_, left, right)
             | crate::types::refine::Pred::Le(left, right)
             | crate::types::refine::Pred::Lt(left, right) => {
                 out.push(left);
@@ -5910,7 +5914,11 @@ fn collect_term_slots(term: &Term, out: &mut Vec<(NodeId, u32)>) {
             | Term::String(_)
             | Term::BytesValue(_)
             | Term::TargetValue(_) => {}
-            Term::ListValue(items) | Term::SetValue(items) => {
+            Term::ListValue(items)
+            | Term::SetValue(items)
+            | Term::App {
+                arguments: items, ..
+            } => {
                 pending.extend(items.iter().flatten());
             }
             Term::MapValue { keys, values } => {
@@ -5952,7 +5960,11 @@ fn collect_arg_slot_calls_term(term: &Term, out: &mut Vec<NodeId>) {
             | Term::String(_)
             | Term::BytesValue(_)
             | Term::TargetValue(_) => {}
-            Term::ListValue(items) | Term::SetValue(items) => {
+            Term::ListValue(items)
+            | Term::SetValue(items)
+            | Term::App {
+                arguments: items, ..
+            } => {
                 pending.extend(items.iter().flatten());
             }
             Term::MapValue { keys, values } => {
@@ -6384,7 +6396,7 @@ fn pred_mentions_local(pred: &Pred) -> bool {
         Pred::Eq(left, right)
         | Pred::Le(left, right)
         | Pred::Lt(left, right)
-        | Pred::DataEq(left, right) => term_mentions_local(left) || term_mentions_local(right),
+        | Pred::ObsEq(_, left, right) => term_mentions_local(left) || term_mentions_local(right),
         Pred::Compare { left, right, .. } => {
             term_mentions_local(left) || term_mentions_local(right)
         }
@@ -6416,9 +6428,11 @@ fn term_mentions_local(term: &Term) -> bool {
         | Term::String(_)
         | Term::BytesValue(_)
         | Term::TargetValue(_) => false,
-        Term::ListValue(items) | Term::SetValue(items) => {
-            items.iter().flatten().any(term_mentions_local)
-        }
+        Term::ListValue(items)
+        | Term::SetValue(items)
+        | Term::App {
+            arguments: items, ..
+        } => items.iter().flatten().any(term_mentions_local),
         Term::MapValue { keys, values } => {
             keys.iter().chain(values).flatten().any(term_mentions_local)
         }

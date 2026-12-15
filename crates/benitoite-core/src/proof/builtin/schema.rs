@@ -1055,7 +1055,7 @@ fn data_eq_pred<S: ActionSink>(
     let left = clone_term(left, phase, meter)?;
     let right = clone_term(right, phase, meter)?;
     meter.work(phase, Operation::Element)?;
-    Ok(Pred::DataEq(left, right))
+    Ok(Pred::ObsEq(Sort::Data, left, right))
 }
 
 fn data_eq_refl<S: ActionSink>(
@@ -1077,6 +1077,11 @@ fn data_eq_closed<S: ActionSink>(
     let [left, right] = arguments else {
         return Ok(Vec::new());
     };
+    // 記号の適用を含む項は候補にしない（Lean の `dataEqClosed` の `noApp`）。
+    // 深い見方が記号の意味に依るためである。構文だけの照らしで、数えない。
+    if left.has_app() || right.has_app() {
+        return Ok(Vec::new());
+    }
     if !term_is_closed(left, phase, meter)? || !term_is_closed(right, phase, meter)? {
         return Ok(Vec::new());
     }

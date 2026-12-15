@@ -63,7 +63,7 @@ pub fn conjuncts<S: ActionSink>(
             | Pred::CharactersIn { .. }
             | Pred::Member { .. }
             | Pred::ConstructorIs { .. }
-            | Pred::DataEq(..)
+            | Pred::ObsEq(..)
             | Pred::Or(..)
             | Pred::Not(..) => {
                 out.push(clone_pred(pred, phase, meter)?);
@@ -157,7 +157,7 @@ fn linear_keys<S: ActionSink>(
                 | Pred::CharactersIn { .. }
                 | Pred::Member { .. }
                 | Pred::ConstructorIs { .. }
-                | Pred::DataEq(..) => {}
+                | Pred::ObsEq(..) => {}
             },
             KeyTask::Term(term) => match term {
                 Term::Integer(_) => {}
@@ -185,7 +185,8 @@ fn linear_keys<S: ActionSink>(
                 | Term::DataValue { .. }
                 | Term::TargetValue(..)
                 | Term::Field(..)
-                | Term::Measure(..) => {
+                | Term::Measure(..)
+                | Term::App { .. } => {
                     out.push(clone_term(term, phase, meter)?);
                 }
             },

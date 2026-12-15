@@ -142,7 +142,7 @@ fn prove_goal<S: super::steps::ActionSink>(
         | Pred::CharactersIn { .. }
         | Pred::Member { .. }
         | Pred::ConstructorIs { .. }
-        | Pred::DataEq(..)
+        | Pred::ObsEq(..)
         | Pred::Or(..)
         | Pred::Not(_) => search_goal(context, goal, visits, meter),
     }
@@ -261,7 +261,7 @@ fn boolean_value(pred: &Pred) -> Option<(&Term, bool)> {
         | Pred::CharactersIn { .. }
         | Pred::Member { .. }
         | Pred::ConstructorIs { .. }
-        | Pred::DataEq(..)
+        | Pred::ObsEq(..)
         | Pred::And(..)
         | Pred::Or(..)
         | Pred::Not(_) => None,

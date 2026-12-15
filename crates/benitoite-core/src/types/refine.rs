@@ -261,6 +261,77 @@ impl FloatWidth {
     }
 }
 
+/// 記号の署名の各位置の sort（Lean の `SortSlot`）。
+#[derive(Clone, PartialEq, Eq, Hash, Debug, PartialOrd, Ord)]
+pub enum SortSlot {
+    /// sort の決まった型。
+    Fixed(Sort),
+    /// 型変数。番号で区別し、型の代入が書き換える位置を決める。
+    TVar(u32),
+    /// 観測の無い型（関数など）。
+    Unobserved,
+}
+
+/// 篩と効果を消した型（Lean の `ErasedTy`）。記号の署名の結果の data の型引数に使う。
+#[derive(Clone, PartialEq, Eq, Hash, Debug, PartialOrd, Ord)]
+pub enum ErasedTy {
+    /// sort の決まった基本の型。範囲の対象は種類だけを残す。
+    Sort(Sort),
+    /// data の型と、消した型引数の並び。
+    Data {
+        /// data の型の名前。
+        name: std::sync::Arc<str>,
+        /// 消した型引数の並び。
+        arguments: Vec<ErasedTy>,
+    },
+    /// 列の型。
+    List(Box<ErasedTy>),
+    /// 対応の型。
+    Map(Box<ErasedTy>, Box<ErasedTy>),
+    /// 集合の型。
+    Set(Box<ErasedTy>),
+    /// 型変数。
+    TVar(u32),
+    /// 上のどれでもない型。
+    Other,
+}
+
+/// 記号の署名（Lean の `SymbolSig`）。引数と結果の sort の並びと、結果が data のときだけ
+/// data の名前と消した型引数を持つ。
+#[derive(Clone, PartialEq, Eq, Hash, Debug, PartialOrd, Ord)]
+pub struct SymbolSig {
+    /// 引数の位置ごとの sort。
+    pub arguments: Vec<SortSlot>,
+    /// 結果の sort。
+    pub result: SortSlot,
+    /// 結果が data のときの、data の名前と消した型引数。
+    pub result_data: Option<(std::sync::Arc<str>, Vec<ErasedTy>)>,
+}
+
+/// 組込みの論理関数（Lean の `LogicBuiltin`）。行は、論理に新しい演算を入れる単位が足す。
+#[derive(Clone, PartialEq, Eq, Hash, Debug, PartialOrd, Ord)]
+pub enum LogicBuiltin {}
+
+/// 論理の記号（Lean の `SymbolRef`）。
+#[derive(Clone, PartialEq, Eq, Hash, Debug, PartialOrd, Ord)]
+pub enum SymbolRef {
+    /// 利用者の関数。
+    Defined(std::sync::Arc<str>),
+    /// 述語のパラメータ。
+    Param(u32),
+    /// 組込みの論理関数。
+    Builtin(LogicBuiltin),
+}
+
+/// 記号の適用の頭（記号と署名）。`Term` の大きさを変えないよう、箱に入れて持つ。
+#[derive(Clone, PartialEq, Eq, Hash, Debug, PartialOrd, Ord)]
+pub struct AppHead {
+    /// 適用する記号。
+    pub symbol: SymbolRef,
+    /// 記号の署名。
+    pub sig: SymbolSig,
+}
+
 /// 述語の項が参照する値の変数。
 #[derive(Clone, PartialEq, Eq, Hash, Debug, PartialOrd, Ord)]
 pub enum TermVar {
@@ -341,6 +412,15 @@ pub enum Term {
     Neg(Box<Term>),
     /// 項を整数倍する。
     Scale(i128, Box<Term>),
+    /// 記号の適用（Lean の `Term.app`）。引数は位置の並びで、`None` は表していない引数を示す。
+    /// 篩の整形式は今この項に sort を与えない（Lean の `Term.Shape` の `app`）ので、
+    /// 型検査が受ける述語には現れない。
+    App {
+        /// 記号と署名。
+        head: Box<AppHead>,
+        /// 引数の位置の並び。
+        arguments: Vec<Option<Term>>,
+    },
 }
 
 /// 項の構成子を宣言の順に区別する番号。導出の `PartialEq`・`Ord`・`Hash` が
@@ -367,6 +447,7 @@ fn term_rank(term: &Term) -> u8 {
         Term::Add(..) => 17,
         Term::Neg(..) => 18,
         Term::Scale(..) => 19,
+        Term::App { .. } => 20,
     }
 }
 
@@ -385,19 +466,24 @@ enum TermLeaf<'a> {
     TargetValue(&'a scope::Target),
 }
 
-/// 列・集合の位置の並びの種類。
+/// 列・集合・記号の適用の位置の並びの種類。
 #[derive(Clone, Copy)]
-enum SlotKind {
+enum SlotKind<'a> {
     List,
     Set,
+    App(&'a AppHead),
 }
 
-impl SlotKind {
-    /// 組み終えた位置の並びから、列又は集合の項を作る。
+impl SlotKind<'_> {
+    /// 組み終えた位置の並びから、列・集合・記号の適用の項を作る。
     fn build(self, items: Vec<Option<Term>>) -> Term {
         match self {
             SlotKind::List => Term::ListValue(items),
             SlotKind::Set => Term::SetValue(items),
+            SlotKind::App(head) => Term::App {
+                head: Box::new(head.clone()),
+                arguments: items,
+            },
         }
     }
 }
@@ -409,7 +495,7 @@ impl SlotKind {
 enum RebuildFrame<'a> {
     /// 列又は集合の位置の並び。`next` は次に訪ねる位置。
     Slots {
-        kind: SlotKind,
+        kind: SlotKind<'a>,
         items: &'a [Option<Term>],
         next: usize,
         done: Vec<Option<Term>>,
@@ -472,7 +558,7 @@ trait RebuildTerm<'a> {
 
 /// 位置の並びを、`next` から順に組み直す。`None` の位置は訪ねずに残す。
 fn rebuild_slots<'a, R: RebuildTerm<'a>>(
-    kind: SlotKind,
+    kind: SlotKind<'a>,
     items: &'a [Option<Term>],
     mut next: usize,
     mut done: Vec<Option<Term>>,
@@ -769,6 +855,21 @@ fn rebuild_term<'a, R: RebuildTerm<'a>>(
                         }
                     };
                 }
+                Term::App { head, arguments } => {
+                    work = match rebuild_slots(
+                        SlotKind::App(head),
+                        arguments,
+                        0,
+                        Vec::with_capacity(arguments.len()),
+                        rebuilder,
+                    ) {
+                        RebuildStep::Deliver(term) => Work::Deliver(term),
+                        RebuildStep::Visit(frame, child) => {
+                            frames.push(frame);
+                            Work::Visit(child)
+                        }
+                    };
+                }
                 Term::MapValue { keys, values } => {
                     work = match rebuild_map_keys(
                         keys,
@@ -930,7 +1031,8 @@ impl<'a> RebuildTerm<'a> for BindRebuild<'_> {
             | Term::Measure(..)
             | Term::Add(..)
             | Term::Neg(_)
-            | Term::Scale(..) => None,
+            | Term::Scale(..)
+            | Term::App { .. } => None,
         }
     }
 }
@@ -1059,6 +1161,20 @@ impl PartialEq for Term {
                 (Term::ListValue(left), Term::ListValue(right))
                 | (Term::SetValue(left), Term::SetValue(right)) => {
                     if !eq_slots(left, right, &mut pending) {
+                        return false;
+                    }
+                }
+                (
+                    Term::App {
+                        head: left_head,
+                        arguments: left,
+                    },
+                    Term::App {
+                        head: right_head,
+                        arguments: right,
+                    },
+                ) => {
+                    if left_head != right_head || !eq_slots(left, right, &mut pending) {
                         return false;
                     }
                 }
@@ -1229,6 +1345,27 @@ impl Ord for Term {
                         }
                         (Term::ListValue(left), Term::ListValue(right))
                         | (Term::SetValue(left), Term::SetValue(right)) => {
+                            pending.push(TermCmpTask::Slots {
+                                left,
+                                right,
+                                index: 0,
+                            });
+                        }
+                        (
+                            Term::App {
+                                head: left_head,
+                                arguments: left,
+                            },
+                            Term::App {
+                                head: right_head,
+                                arguments: right,
+                            },
+                        ) => {
+                            // 導出の順序と同じく、頭を先に比べ、次に引数の並びを比べる。
+                            let order = left_head.cmp(right_head);
+                            if order != Ordering::Equal {
+                                return order;
+                            }
                             pending.push(TermCmpTask::Slots {
                                 left,
                                 right,
@@ -1425,6 +1562,11 @@ impl Hash for Term {
                             coefficient.hash(state);
                             pending.push(TermHashTask::Term(argument));
                         }
+                        Term::App { head, arguments } => {
+                            head.hash(state);
+                            state.write_usize(arguments.len());
+                            push_hash_slots(&mut pending, arguments);
+                        }
                     }
                 }
                 TermHashTask::Slot(None) => state.write_isize(0),
@@ -1557,6 +1699,13 @@ impl fmt::Debug for Term {
                         pending.push(TermDebugTask::Text(")"));
                         pending.push(TermDebugTask::Term(argument));
                     }
+                    Term::App { head, arguments } => {
+                        f.write_str("App { head: ")?;
+                        write!(f, "{head:?}")?;
+                        f.write_str(", arguments: ")?;
+                        pending.push(TermDebugTask::Text(" }"));
+                        pending.push(TermDebugTask::Slots(arguments));
+                    }
                 },
             }
         }
@@ -1567,7 +1716,11 @@ impl fmt::Debug for Term {
 /// 項の子を取り出し、葉の場所に置き換えて `out` へ積む。
 fn take_term_children(term: &mut Term, out: &mut Vec<Term>) {
     match term {
-        Term::ListValue(items) | Term::SetValue(items) => {
+        Term::ListValue(items)
+        | Term::SetValue(items)
+        | Term::App {
+            arguments: items, ..
+        } => {
             out.extend(std::mem::take(items).into_iter().flatten());
         }
         Term::MapValue { keys, values } => {
@@ -1676,8 +1829,10 @@ pub enum Pred {
         /// 期待する構成子の名前。
         constructor: ConName,
     },
-    /// 二つの項の観測できる欄が等しい（内部の述語。利用者の篩には書けない）。
-    DataEq(Term, Term),
+    /// 二つの項の sort の観測が構造で等しい（Lean の `Pred.obsEq`。内部の述語で、
+    /// 利用者の篩には書けない）。data の sort では観測できる欄が等しいことを表す。
+    /// 篩の整形式は今 data の sort だけを許す（Lean の `Pred.Sorted`）。
+    ObsEq(Sort, Term, Term),
     /// 二つの述語がともに成り立つ。
     And(Box<Pred>, Box<Pred>),
     /// 二つの述語のどちらかが成り立つ。
@@ -1701,7 +1856,7 @@ fn pred_rank(pred: &Pred) -> u8 {
         Pred::CharactersIn { .. } => 8,
         Pred::Member { .. } => 9,
         Pred::ConstructorIs { .. } => 10,
-        Pred::DataEq(..) => 11,
+        Pred::ObsEq(..) => 11,
         Pred::And(..) => 12,
         Pred::Or(..) => 13,
         Pred::Not(..) => 14,
@@ -1744,7 +1899,9 @@ fn clone_pred_spine<'a>(mut cursor: &'a Pred, frames: &mut Vec<CloneFrame<'a>>) 
             Pred::True => return Pred::True,
             Pred::False => return Pred::False,
             Pred::Eq(left, right) => return Pred::Eq(left.clone(), right.clone()),
-            Pred::DataEq(left, right) => return Pred::DataEq(left.clone(), right.clone()),
+            Pred::ObsEq(sort, left, right) => {
+                return Pred::ObsEq(sort.clone(), left.clone(), right.clone());
+            }
             Pred::Le(left, right) => return Pred::Le(left.clone(), right.clone()),
             Pred::Lt(left, right) => return Pred::Lt(left.clone(), right.clone()),
             Pred::Compare {
@@ -1802,7 +1959,7 @@ fn clone_pred_spine<'a>(mut cursor: &'a Pred, frames: &mut Vec<CloneFrame<'a>>) 
 fn eq_pred_leaf(left: &Pred, right: &Pred) -> bool {
     match (left, right) {
         (Pred::True, Pred::True) | (Pred::False, Pred::False) => true,
-        (Pred::DataEq(a1, b1), Pred::DataEq(a2, b2)) => a1 == a2 && b1 == b2,
+        (Pred::ObsEq(s1, a1, b1), Pred::ObsEq(s2, a2, b2)) => s1 == s2 && a1 == a2 && b1 == b2,
         (Pred::Eq(a1, b1), Pred::Eq(a2, b2))
         | (Pred::Le(a1, b1), Pred::Le(a2, b2))
         | (Pred::Lt(a1, b1), Pred::Lt(a2, b2)) => a1 == a2 && b1 == b2,
@@ -1875,7 +2032,11 @@ fn eq_pred_leaf(left: &Pred, right: &Pred) -> bool {
 fn cmp_pred_leaf(left: &Pred, right: &Pred) -> Ordering {
     match (left, right) {
         (Pred::True, Pred::True) | (Pred::False, Pred::False) => Ordering::Equal,
-        (Pred::DataEq(a1, b1), Pred::DataEq(a2, b2)) => a1.cmp(a2).then_with(|| b1.cmp(b2)),
+        // 左・右の後に sort を比べる。data どうしの順序は sort の欄を足す前と同じである
+        // （Lean の `Order.lean` の木は、data 以外の sort だけ子の末尾に sort の葉を足す）。
+        (Pred::ObsEq(s1, a1, b1), Pred::ObsEq(s2, a2, b2)) => {
+            a1.cmp(a2).then_with(|| b1.cmp(b2)).then_with(|| s1.cmp(s2))
+        }
         (Pred::Eq(a1, b1), Pred::Eq(a2, b2))
         | (Pred::Le(a1, b1), Pred::Le(a2, b2))
         | (Pred::Lt(a1, b1), Pred::Lt(a2, b2)) => a1.cmp(a2).then_with(|| b1.cmp(b2)),
@@ -1954,12 +2115,18 @@ fn cmp_pred_leaf(left: &Pred, right: &Pred) -> Ordering {
 fn hash_pred_leaf<H: Hasher>(pred: &Pred, state: &mut H) {
     match pred {
         Pred::True | Pred::False => {}
-        Pred::Eq(left, right)
-        | Pred::Le(left, right)
-        | Pred::Lt(left, right)
-        | Pred::DataEq(left, right) => {
+        Pred::Eq(left, right) | Pred::Le(left, right) | Pred::Lt(left, right) => {
             left.hash(state);
             right.hash(state);
+        }
+        // data の sort は hash に混ぜない。sort の欄を足す前と同じ値にし、索引の候補の
+        // 照合の回数を変えない。data 以外の sort だけ、項の後に sort を混ぜる。
+        Pred::ObsEq(sort, left, right) => {
+            left.hash(state);
+            right.hash(state);
+            if *sort != Sort::Data {
+                sort.hash(state);
+            }
         }
         Pred::Compare {
             sort,
@@ -2006,7 +2173,12 @@ fn debug_pred_leaf(pred: &Pred, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         Pred::True => f.write_str("True"),
         Pred::False => f.write_str("False"),
         Pred::Eq(left, right) => f.debug_tuple("Eq").field(left).field(right).finish(),
-        Pred::DataEq(left, right) => f.debug_tuple("DataEq").field(left).field(right).finish(),
+        Pred::ObsEq(sort, left, right) => f
+            .debug_tuple("ObsEq")
+            .field(sort)
+            .field(left)
+            .field(right)
+            .finish(),
         Pred::Le(left, right) => f.debug_tuple("Le").field(left).field(right).finish(),
         Pred::Lt(left, right) => f.debug_tuple("Lt").field(left).field(right).finish(),
         Pred::Compare {
@@ -2159,7 +2331,7 @@ impl Hash for Pred {
                 | Pred::CharactersIn { .. }
                 | Pred::Member { .. }
                 | Pred::ConstructorIs { .. }
-                | Pred::DataEq(..)) => hash_pred_leaf(leaf, state),
+                | Pred::ObsEq(..)) => hash_pred_leaf(leaf, state),
             }
         }
     }
@@ -2232,7 +2404,7 @@ fn take_pred_children(pred: &mut Pred, out: &mut Vec<Pred>) {
         | Pred::CharactersIn { .. }
         | Pred::Member { .. }
         | Pred::ConstructorIs { .. }
-        | Pred::DataEq(..) => {}
+        | Pred::ObsEq(..) => {}
     }
 }
 
@@ -2414,7 +2586,7 @@ pub(crate) fn extend_conjuncts(out: &mut Vec<Pred>, pred: &Pred) {
             | Pred::CharactersIn { .. }
             | Pred::Member { .. }
             | Pred::ConstructorIs { .. }
-            | Pred::DataEq(..)
+            | Pred::ObsEq(..)
             | Pred::Or(..)
             | Pred::Not(_)) => out.push(leaf.clone()),
         }
@@ -2451,7 +2623,7 @@ pub(crate) fn is_conjunct_normal(pred: &Pred) -> bool {
             | Pred::CharactersIn { .. }
             | Pred::Member { .. }
             | Pred::ConstructorIs { .. }
-            | Pred::DataEq(..)
+            | Pred::ObsEq(..)
             | Pred::Or(..)
             | Pred::Not(_) => return true,
         }
@@ -2540,7 +2712,8 @@ impl Term {
             | Term::Measure(..)
             | Term::Add(..)
             | Term::Neg(_)
-            | Term::Scale(..) => {
+            | Term::Scale(..)
+            | Term::App { .. } => {
                 let mut rebuilder = BindRebuild { env };
                 // この組み直しの葉は失敗しない。
                 match rebuild_term(self, &mut rebuilder) {
@@ -2638,6 +2811,9 @@ impl Term {
                         tasks.push(Task::Push(Sort::Integer));
                         tasks.push(Task::Expect(argument, Sort::Integer));
                     }
+                    // 記号の適用は sort を持たない（Lean の `Term.Shape` の `app` は `False`）。
+                    // 記号の適用を作る単位が、署名の結果の sort を与える。
+                    Term::App { .. } => return Err(SortError::NoSort),
                 },
                 Task::Expect(term, expected) => {
                     tasks.push(Task::Check(expected));
@@ -2680,7 +2856,11 @@ impl Term {
                     pending.push(right);
                     pending.push(left);
                 }
-                Term::ListValue(items) | Term::SetValue(items) => {
+                Term::ListValue(items)
+                | Term::SetValue(items)
+                | Term::App {
+                    arguments: items, ..
+                } => {
                     push_slot_terms(&mut pending, items);
                 }
                 Term::DataValue { fields, .. } => push_slot_terms(&mut pending, fields),
@@ -2779,8 +2959,9 @@ impl Pred {
                             right.shift(k, cutoff)?,
                         ));
                     }
-                    Self::DataEq(left, right) => {
-                        work = Work::Deliver(Self::DataEq(
+                    Self::ObsEq(sort, left, right) => {
+                        work = Work::Deliver(Self::ObsEq(
+                            sort.clone(),
                             left.shift(k, cutoff)?,
                             right.shift(k, cutoff)?,
                         ));
@@ -2910,8 +3091,12 @@ impl Pred {
                     Self::Lt(left, right) => {
                         work = Work::Deliver(Self::Lt(left.bind(env), right.bind(env)));
                     }
-                    Self::DataEq(left, right) => {
-                        work = Work::Deliver(Self::DataEq(left.bind(env), right.bind(env)));
+                    Self::ObsEq(sort, left, right) => {
+                        work = Work::Deliver(Self::ObsEq(
+                            sort.clone(),
+                            left.bind(env),
+                            right.bind(env),
+                        ));
                     }
                     Self::Compare {
                         sort,
@@ -3014,7 +3199,14 @@ impl Pred {
                     left.expect_sort(Sort::Integer, ctx)?;
                     right.expect_sort(Sort::Integer, ctx)?;
                 }
-                Self::DataEq(left, right) => {
+                // 篩の整形式は今 data の sort だけを許す（Lean の `Pred.Sorted` の `obsEq`）。
+                Self::ObsEq(sort, left, right) => {
+                    if *sort != Sort::Data {
+                        return Err(SortError::Mismatch {
+                            expected: Sort::Data,
+                            found: sort.clone(),
+                        });
+                    }
                     left.expect_sort(Sort::Data, ctx)?;
                     right.expect_sort(Sort::Data, ctx)?;
                 }
@@ -3056,6 +3248,46 @@ impl Pred {
     }
 }
 
+impl Term {
+    /// 記号の適用を含むか（Lean の `Term.noApp` の否定）。項の入れ子は明示の積み重ねで辿る。
+    pub fn has_app(&self) -> bool {
+        let mut pending = vec![self];
+        while let Some(term) = pending.pop() {
+            match term {
+                Term::App { .. } => return true,
+                Term::ListValue(items) | Term::SetValue(items) => {
+                    pending.extend(items.iter().flatten());
+                }
+                Term::MapValue { keys, values } => {
+                    pending.extend(keys.iter().flatten());
+                    pending.extend(values.iter().flatten());
+                }
+                Term::DataValue { fields, .. } => pending.extend(fields.iter().flatten()),
+                Term::Field(_, inner)
+                | Term::Measure(_, inner)
+                | Term::Neg(inner)
+                | Term::Scale(_, inner) => pending.push(inner),
+                Term::Add(left, right) => {
+                    pending.push(left);
+                    pending.push(right);
+                }
+                Term::Var(_)
+                | Term::Integer(_)
+                | Term::Character(_)
+                | Term::Float64(_)
+                | Term::Float32(_)
+                | Term::Decimal { .. }
+                | Term::Boolean(_)
+                | Term::Unit
+                | Term::String(_)
+                | Term::BytesValue(_)
+                | Term::TargetValue(_) => {}
+            }
+        }
+        false
+    }
+}
+
 impl Pred {
     /// 篩の束縛名（番号 0）以外の値の変数を含むか。呼び出しの結果の型が引数の値に
     /// 依存するかを調べ、`ArgSlot` に開いてから結果の変数へ結ぶ必要があるかの判定に
@@ -3069,7 +3301,7 @@ impl Pred {
                 Pred::Eq(left, right)
                 | Pred::Le(left, right)
                 | Pred::Lt(left, right)
-                | Pred::DataEq(left, right) => {
+                | Pred::ObsEq(_, left, right) => {
                     terms.push(left);
                     terms.push(right);
                 }
@@ -3103,6 +3335,9 @@ impl Pred {
                     terms.extend(values.iter().flatten());
                 }
                 Term::SetValue(items) => terms.extend(items.iter().flatten()),
+                Term::App {
+                    arguments: items, ..
+                } => terms.extend(items.iter().flatten()),
                 Term::DataValue { fields, .. } => terms.extend(fields.iter().flatten()),
                 Term::Field(_, inner)
                 | Term::Measure(_, inner)
@@ -3135,6 +3370,20 @@ mod tests {
     use std::collections::hash_map::DefaultHasher;
     use std::hash::{Hash, Hasher};
     use std::sync::Arc;
+
+    fn app_term(name: &str, arguments: Vec<Option<Term>>) -> Term {
+        Term::App {
+            head: Box::new(AppHead {
+                symbol: SymbolRef::Defined(Arc::from(name)),
+                sig: SymbolSig {
+                    arguments: vec![SortSlot::Fixed(Sort::Integer); arguments.len()],
+                    result: SortSlot::Fixed(Sort::Integer),
+                    result_data: None,
+                },
+            }),
+            arguments,
+        }
+    }
 
     fn var(index: u32) -> Term {
         Term::Var(TermVar::Bound(index))
@@ -3321,6 +3570,10 @@ mod tests {
         Add(Box<DerivedTerm>, Box<DerivedTerm>),
         Neg(Box<DerivedTerm>),
         Scale(i128, Box<DerivedTerm>),
+        App {
+            head: Box<AppHead>,
+            arguments: Vec<Option<DerivedTerm>>,
+        },
     }
 
     fn derived_slots(slots: &[Option<Term>]) -> Vec<Option<DerivedTerm>> {
@@ -3372,11 +3625,15 @@ mod tests {
             Term::Scale(coefficient, argument) => {
                 DerivedTerm::Scale(*coefficient, Box::new(derived_term(argument)))
             }
+            Term::App { head, arguments } => DerivedTerm::App {
+                head: head.clone(),
+                arguments: derived_slots(arguments),
+            },
         }
     }
 
     // 手書きの `Clone`・等号・順序・hash・`Debug` が、書き換える前の導出と同じである契約を守る。
-    // 20 構成子を一行ずつ並べ、全対の比較も導出の写しと比べる。
+    // 21 構成子を一行ずつ並べ、全対の比較も導出の写しと比べる。
     #[test]
     fn term_impls_match_derived() {
         let field = FieldRef {
@@ -3427,6 +3684,10 @@ mod tests {
             Term::Add(Box::new(Term::Integer(1)), Box::new(Term::Integer(2))),
             Term::Neg(Box::new(Term::Integer(1))),
             Term::Scale(7, Box::new(Term::Integer(1))),
+            app_term("f", vec![Some(Term::Integer(1)), None]),
+            // 記号の適用の頭を引数より先に比べることを、頭と引数の違う組で確かめる。
+            app_term("g", vec![None]),
+            app_term("f", vec![Some(Term::Integer(0)), Some(var(1))]),
             // 同じ構成子で違う値の組。位置の並びの `None` と `Some`、長さの違い、
             // 対応の鍵を値より先に比べること、データの構成子を欄より先に比べること、
             // 欄の参照を受け手より先に比べること、整数倍の係数を引数より先に比べることを、
@@ -4023,7 +4284,7 @@ mod tests {
                 | Pred::CharactersIn { .. }
                 | Pred::Member { .. }
                 | Pred::ConstructorIs { .. }
-                | Pred::DataEq(..)
+                | Pred::ObsEq(..)
                 | Pred::Not(..) => leaves.push(node),
             }
         }

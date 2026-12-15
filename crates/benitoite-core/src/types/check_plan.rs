@@ -787,7 +787,7 @@ fn predicate_terms(pred: &Pred) -> Vec<&Term> {
     while let Some(pred) = pending.pop() {
         match pred {
             Pred::Eq(a, b)
-            | Pred::DataEq(a, b)
+            | Pred::ObsEq(_, a, b)
             | Pred::Le(a, b)
             | Pred::Lt(a, b)
             | Pred::Compare {
@@ -810,9 +810,12 @@ fn term_children(term: &Term) -> Vec<&Term> {
     match term {
         Term::Field(_, t) | Term::Measure(_, t) | Term::Neg(t) | Term::Scale(_, t) => vec![t],
         Term::Add(a, b) => vec![a, b],
-        Term::ListValue(slots) | Term::SetValue(slots) | Term::DataValue { fields: slots, .. } => {
-            slots.iter().flatten().collect()
+        Term::ListValue(slots)
+        | Term::SetValue(slots)
+        | Term::App {
+            arguments: slots, ..
         }
+        | Term::DataValue { fields: slots, .. } => slots.iter().flatten().collect(),
         Term::MapValue { keys, values } => keys.iter().chain(values).flatten().collect(),
         Term::Var(_)
         | Term::Integer(_)

@@ -176,7 +176,7 @@ impl Output<'_> {
             | Pred::CharactersIn { .. }
             | Pred::Member { .. }
             | Pred::ConstructorIs { .. }
-            | Pred::DataEq(..) => self.predicate_atom(p),
+            | Pred::ObsEq(..) => self.predicate_atom(p),
         }
     }
     pub(super) fn check_field_type(&self, ty: &Ty) -> Result<(), Error> {
@@ -253,7 +253,9 @@ impl Output<'_> {
             Pred::ConstructorIs { value, constructor } => {
                 json!({"tag":"constructorIs","value":self.term(value)?,"constructor":self.constructor_name(constructor)?})
             }
-            Pred::DataEq(l, r) => self.predicate_relation("dataEq", l, r)?,
+            Pred::ObsEq(Sort::Data, l, r) => self.predicate_relation("dataEq", l, r)?,
+            // data 以外の sort の観測の等号は篩に書けず、在庫の形も持たない。
+            Pred::ObsEq(..) => return Err(text::INVALID_SCHEMA.into()),
             Pred::And(..) | Pred::Or(..) | Pred::Not(..) => return Err(text::INVALID_SCHEMA.into()),
         })
     }
@@ -284,6 +286,8 @@ impl Output<'_> {
             | Term::Add(..)
             | Term::Neg(..)
             | Term::Scale(..) => self.term_operation(t),
+            // 記号の適用は篩に書けず、在庫の形も持たない。
+            Term::App { .. } => Err(text::INVALID_SCHEMA.into()),
             Term::ListValue(..)
             | Term::SetValue(..)
             | Term::MapValue { .. }
@@ -330,7 +334,8 @@ impl Output<'_> {
             | Term::ListValue(_)
             | Term::MapValue { .. }
             | Term::SetValue(_)
-            | Term::DataValue { .. } => return Err(text::INVALID_SCHEMA.into()),
+            | Term::DataValue { .. }
+            | Term::App { .. } => return Err(text::INVALID_SCHEMA.into()),
         })
     }
     fn term_slots(&self, ts: &[Option<Term>]) -> Result<Vec<Value>, Error> {
@@ -373,7 +378,8 @@ impl Output<'_> {
             | Term::Measure(..)
             | Term::Add(..)
             | Term::Neg(_)
-            | Term::Scale(..) => return Err(text::INVALID_SCHEMA.into()),
+            | Term::Scale(..)
+            | Term::App { .. } => return Err(text::INVALID_SCHEMA.into()),
         })
     }
     #[inline(never)]
@@ -407,7 +413,8 @@ impl Output<'_> {
             | Term::Measure(..)
             | Term::Add(..)
             | Term::Neg(_)
-            | Term::Scale(..) => return Err(text::INVALID_SCHEMA.into()),
+            | Term::Scale(..)
+            | Term::App { .. } => return Err(text::INVALID_SCHEMA.into()),
         })
     }
     fn function_type(

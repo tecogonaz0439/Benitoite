@@ -251,7 +251,7 @@ fn layers_reference_outer_bound(layers: &Layers) -> bool {
         match pred {
             crate::types::refine::Pred::True | crate::types::refine::Pred::False => {}
             crate::types::refine::Pred::Eq(left, right)
-            | crate::types::refine::Pred::DataEq(left, right)
+            | crate::types::refine::Pred::ObsEq(_, left, right)
             | crate::types::refine::Pred::Le(left, right)
             | crate::types::refine::Pred::Lt(left, right) => {
                 terms.push(left);
@@ -296,7 +296,10 @@ fn layers_reference_outer_bound(layers: &Layers) -> bool {
             | crate::types::refine::Term::BytesValue(_)
             | crate::types::refine::Term::TargetValue(_) => {}
             crate::types::refine::Term::ListValue(items)
-            | crate::types::refine::Term::SetValue(items) => {
+            | crate::types::refine::Term::SetValue(items)
+            | crate::types::refine::Term::App {
+                arguments: items, ..
+            } => {
                 terms.extend(items.iter().flatten());
             }
             crate::types::refine::Term::MapValue { keys, values } => {

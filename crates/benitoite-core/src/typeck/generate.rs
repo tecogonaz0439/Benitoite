@@ -1938,7 +1938,8 @@ fn abstract_lambda_pred(pred: &Pred, locals: &[BindingId], depth: usize) -> Pred
             abstract_lambda_term(left, locals, depth),
             abstract_lambda_term(right, locals, depth),
         ),
-        Pred::DataEq(left, right) => Pred::DataEq(
+        Pred::ObsEq(sort, left, right) => Pred::ObsEq(
+            sort.clone(),
             abstract_lambda_term(left, locals, depth),
             abstract_lambda_term(right, locals, depth),
         ),
@@ -2051,6 +2052,16 @@ fn abstract_lambda_term(term: &Term, locals: &[BindingId], depth: usize) -> Term
                 })
                 .collect(),
         ),
+        Term::App { head, arguments } => Term::App {
+            head: head.clone(),
+            arguments: arguments
+                .iter()
+                .map(|item| {
+                    item.as_ref()
+                        .map(|item| abstract_lambda_term(item, locals, depth))
+                })
+                .collect(),
+        },
         Term::DataValue {
             constructor,
             fields,

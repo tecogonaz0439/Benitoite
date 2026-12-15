@@ -587,7 +587,7 @@ impl<'a> Collector<'a> {
         match pred {
             Pred::True | Pred::False => {}
             Pred::Eq(a, b)
-            | Pred::DataEq(a, b)
+            | Pred::ObsEq(_, a, b)
             | Pred::Le(a, b)
             | Pred::Lt(a, b)
             | Pred::Compare {
@@ -621,7 +621,7 @@ impl<'a> Collector<'a> {
                 self.constructor(constructor)?;
                 self.pending.extend(fields.iter().flatten().map(Node::Term));
             }
-            Term::ListValue(ts) | Term::SetValue(ts) => {
+            Term::ListValue(ts) | Term::SetValue(ts) | Term::App { arguments: ts, .. } => {
                 self.pending.extend(ts.iter().flatten().map(Node::Term))
             }
             Term::MapValue { keys, values } => self

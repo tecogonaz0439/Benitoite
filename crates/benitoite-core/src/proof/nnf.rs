@@ -209,7 +209,8 @@ pub fn linearize<S: ActionSink>(
                     | Term::DataValue { .. }
                     | Term::TargetValue(..)
                     | Term::Field(..)
-                    | Term::Measure(..) => match keys.lookup(term, phase, meter)? {
+                    | Term::Measure(..)
+                    | Term::App { .. } => match keys.lookup(term, phase, meter)? {
                         Some(index) => {
                             let coefficients = key_coefficients(width, index, phase, meter)?;
                             values.push((coefficients, 0));
@@ -475,7 +476,7 @@ pub fn normalize<S: ActionSink>(
                     | Pred::CharactersIn { .. }
                     | Pred::Member { .. }
                     | Pred::ConstructorIs { .. }
-                    | Pred::DataEq(..) => {
+                    | Pred::ObsEq(..) => {
                         let atom = clone_pred(pred, phase, meter)?;
                         values.push(arena.push(
                             NnfNode::Literal { atom, negative },

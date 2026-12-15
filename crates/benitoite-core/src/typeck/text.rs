@@ -1049,7 +1049,8 @@ fn counterexample_value(
         | Term::Measure(..)
         | Term::Add(..)
         | Term::Neg(_)
-        | Term::Scale(..) => {
+        | Term::Scale(..)
+        | Term::App { .. } => {
             truncate_display(crate::types::show_refinement_term(value, names), budget)
         }
     }

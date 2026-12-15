@@ -467,7 +467,7 @@ fn pred_bytes(pred: &Pred) -> Result<usize, LowerError> {
             Pred::Eq(left, right)
             | Pred::Le(left, right)
             | Pred::Lt(left, right)
-            | Pred::DataEq(left, right) => {
+            | Pred::ObsEq(_, left, right) => {
                 bytes = add_bytes(bytes, term_bytes(left)?)?;
                 bytes = add_bytes(bytes, term_bytes(right)?)?;
             }
@@ -522,6 +522,10 @@ fn term_bytes(term: &Term) -> Result<usize, LowerError> {
             bytes = add_bytes(bytes, slots_bytes(fields)?)?;
         }
         Term::TargetValue(target) => bytes = add_bytes(bytes, target_bytes(target)?)?,
+        Term::App { arguments, .. } => {
+            bytes = add_bytes(bytes, size_of::<crate::types::refine::AppHead>())?;
+            bytes = add_bytes(bytes, slots_bytes(arguments)?)?;
+        }
         Term::Field(_, value)
         | Term::Measure(_, value)
         | Term::Neg(value)

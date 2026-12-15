@@ -1539,7 +1539,7 @@ fn pred_references_own_values(pred: &refine::Pred, own: u64, opened: u64) -> boo
         match pred {
             refine::Pred::True | refine::Pred::False => {}
             refine::Pred::Eq(left, right)
-            | refine::Pred::DataEq(left, right)
+            | refine::Pred::ObsEq(_, left, right)
             | refine::Pred::Le(left, right)
             | refine::Pred::Lt(left, right) => {
                 if term_references_own_values(left, own, opened)
@@ -1607,7 +1607,11 @@ fn term_references_own_values(term: &refine::Term, own: u64, opened: u64) -> boo
                     .is_some_and(|term| term_references_own_values(term, own, opened))
             })
         }
-        refine::Term::SetValue(elements) => elements.iter().any(|slot| {
+        refine::Term::SetValue(elements)
+        | refine::Term::App {
+            arguments: elements,
+            ..
+        } => elements.iter().any(|slot| {
             slot.as_ref()
                 .is_some_and(|term| term_references_own_values(term, own, opened))
         }),
@@ -2000,7 +2004,7 @@ fn show_pred_leaf(
             out.push_str(text::EQUAL);
             show_term(right, binder, names, bounds, out);
         }
-        Pred::DataEq(left, right) => {
+        Pred::ObsEq(_, left, right) => {
             show_term(left, binder, names, bounds, out);
             out.push_str(text::AND);
             show_term(right, binder, names, bounds, out);
@@ -2158,6 +2162,20 @@ fn show_term(
             show_slots(values, binder, names, bounds, out);
         }
         Term::SetValue(items) => show_slots(items, binder, names, bounds, out),
+        // 記号の適用は表示しない層にだけ現れる（`refinement_is_displayable`）。
+        Term::App { head, arguments } => {
+            match &head.symbol {
+                refine::SymbolRef::Defined(name) => out.push_str(name),
+                refine::SymbolRef::Param(index) => {
+                    out.push('$');
+                    out.push_str(&index.to_string());
+                }
+                refine::SymbolRef::Builtin(builtin) => match *builtin {},
+            }
+            out.push('(');
+            show_slots(arguments, binder, names, bounds, out);
+            out.push(')');
+        }
         Term::DataValue {
             constructor,
             fields,
@@ -2314,7 +2332,7 @@ fn refinement_is_displayable(pred: &refine::Pred, names: &TyNames<'_>, bounds: &
             Pred::Eq(left, right)
             | Pred::Le(left, right)
             | Pred::Lt(left, right)
-            | Pred::DataEq(left, right) => {
+            | Pred::ObsEq(_, left, right) => {
                 terms.push(left);
                 terms.push(right);
             }
@@ -2363,6 +2381,8 @@ fn refinement_is_displayable(pred: &refine::Pred, names: &TyNames<'_>, bounds: &
                 terms.extend(values.iter().flatten());
             }
             refine::Term::SetValue(items) => terms.extend(items.iter().flatten()),
+            // 記号の適用は利用者の篩の書き方を持たないので、この層を表示しない。
+            refine::Term::App { .. } => return false,
             refine::Term::DataValue {
                 constructor,
                 fields,

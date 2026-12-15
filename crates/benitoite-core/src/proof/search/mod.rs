@@ -1047,7 +1047,7 @@ fn run<'id, S: ActionSink>(
         let leaves = conjuncts(premise, PHASE, meter)?;
         for leaf in leaves {
             meter.work(PHASE, Operation::Element)?;
-            if matches!(leaf, Pred::DataEq(..)) {
+            if matches!(leaf, Pred::ObsEq(Sort::Data, ..)) {
                 query_has_data_eq = true;
             }
             flat.push(leaf);
@@ -3666,7 +3666,7 @@ mod tests {
         let n = var(2);
         let field_c = Term::Field(reference.clone(), Box::new(c.clone()));
         let field_b = Term::Field(reference.clone(), Box::new(b.clone()));
-        let premises = vec![Pred::Eq(n.clone(), field_c), Pred::DataEq(c, b)];
+        let premises = vec![Pred::Eq(n.clone(), field_c), Pred::ObsEq(Sort::Data, c, b)];
         let goal = Pred::Eq(n, field_b);
         let (result, usage, _) = run_search(&premises, &goal);
         let tree = closed_tree(result);
@@ -3716,10 +3716,10 @@ mod tests {
         let field = |index: u32| Term::Field(reference.clone(), Box::new(var(index)));
         let rows: [Vec<Pred>; 2] = [
             (0..5)
-                .map(|index| Pred::DataEq(var(index), var(index + 1)))
+                .map(|index| Pred::ObsEq(Sort::Data, var(index), var(index + 1)))
                 .collect(),
             (0..5)
-                .map(|index| Pred::DataEq(var(index + 1), var(index)))
+                .map(|index| Pred::ObsEq(Sort::Data, var(index + 1), var(index)))
                 .collect(),
         ];
         for (row, chain) in rows.into_iter().enumerate() {
@@ -3748,7 +3748,7 @@ mod tests {
     #[test]
     fn data_eq_refl_and_closed_close_without_positive_facts() {
         let x = var(0);
-        let goal = Pred::DataEq(x.clone(), x);
+        let goal = Pred::ObsEq(Sort::Data, x.clone(), x);
         let (result, usage, _) = run_search(&[], &goal);
         let tree = closed_tree(result);
         assert_checked(&[], &goal, &tree);
@@ -3777,12 +3777,12 @@ mod tests {
             Box::new(Term::Integer(1)),
         ));
         let rows: [(Pred, bool); 3] = [
-            (Pred::DataEq(equal.clone(), equal.clone()), true),
+            (Pred::ObsEq(Sort::Data, equal.clone(), equal.clone()), true),
             (
-                Pred::DataEq(boxed(Term::Integer(1)), boxed(Term::Integer(1))),
+                Pred::ObsEq(Sort::Data, boxed(Term::Integer(1)), boxed(Term::Integer(1))),
                 true,
             ),
-            (Pred::DataEq(equal, bigger), false),
+            (Pred::ObsEq(Sort::Data, equal, bigger), false),
         ];
         for (goal, proved) in rows {
             let (result, usage, _) = run_search(&[], &goal);

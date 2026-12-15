@@ -1,6 +1,8 @@
 //! 述語の交換と、Lean の閉じ方に従う変数の像（設計書 07-04「Correspondence with 01-12」）。
 use super::*;
-use benitoite_core::types::refine::{Comparison, ConName, FloatClass, FloatWidth, Measure};
+use benitoite_core::types::refine::{
+    Comparison, ConName, ErasedTy, FloatClass, FloatWidth, Measure, SortSlot, SymbolRef, SymbolSig,
+};
 use benitoite_core::types::scope::{self, HostTarget, Target};
 
 #[cfg(test)]
@@ -73,6 +75,59 @@ fn sort(sort: &Sort) -> Value {
         Sort::Data => json!("data"),
         Sort::Target(kind) => json!({"target":{"kind":scope_export::kind(*kind)}}),
     }
+}
+
+/// 記号の交換の形（Lean の導いた `ToJson SymbolRef`）。
+fn symbol_ref(symbol: &SymbolRef) -> Value {
+    match symbol {
+        SymbolRef::Defined(name) => json!({"defined":{"name":name.as_ref()}}),
+        SymbolRef::Param(index) => json!({"param":{"index":index}}),
+        SymbolRef::Builtin(builtin) => match *builtin {},
+    }
+}
+
+/// 署名の位置の sort の交換の形（Lean の導いた `ToJson SortSlot`）。
+fn sort_slot(slot: &SortSlot) -> Value {
+    match slot {
+        SortSlot::Fixed(s) => json!({"fixed":{"s":sort(s)}}),
+        SortSlot::TVar(index) => json!({"tvar":{"index":index}}),
+        SortSlot::Unobserved => json!("unobserved"),
+    }
+}
+
+/// 消した型の交換の形（Lean の `erasedTyToJson`）。
+fn erased_ty(ty: &ErasedTy) -> Value {
+    match ty {
+        ErasedTy::Sort(s) => json!({"sort":{"s":sort(s)}}),
+        ErasedTy::Data { name, arguments } => {
+            json!({"data":{"d":name.as_ref(),"args":arguments.iter().map(erased_ty).collect::<Vec<_>>()}})
+        }
+        ErasedTy::List(a) => json!({"list":{"a":erased_ty(a)}}),
+        ErasedTy::Map(k, v) => json!({"map":{"k":erased_ty(k),"v":erased_ty(v)}}),
+        ErasedTy::Set(a) => json!({"set":{"a":erased_ty(a)}}),
+        ErasedTy::TVar(index) => json!({"tvar":{"index":index}}),
+        ErasedTy::Other => json!("other"),
+    }
+}
+
+/// 署名の交換の形（Lean の導いた `ToJson SymbolSig`。`resultData` が無ければ欄を書かない）。
+fn symbol_sig(sig: &SymbolSig) -> Value {
+    let mut out = serde_json::Map::new();
+    out.insert(
+        "arguments".to_owned(),
+        Value::Array(sig.arguments.iter().map(sort_slot).collect()),
+    );
+    out.insert("result".to_owned(), sort_slot(&sig.result));
+    if let Some((name, arguments)) = &sig.result_data {
+        out.insert(
+            "resultData".to_owned(),
+            json!([
+                name.as_ref(),
+                arguments.iter().map(erased_ty).collect::<Vec<_>>()
+            ]),
+        );
+    }
+    Value::Object(out)
 }
 
 fn comparison(op: &Comparison) -> &'static str {
@@ -374,7 +429,12 @@ impl Surface<'_> {
             Pred::ConstructorIs { value, constructor } => {
                 json!({"constructorIs":{"value":term(value)?,"constructor":self.constructor(constructor)?}})
             }
-            Pred::DataEq(a, b) => tagged("dataEq", json!({"left":term(a)?,"right":term(b)?})),
+            // 交換の版を上げるまで、data の観測の等号は前の形 `dataEq` で書く（形式化の
+            // `RefinedJson.lean` の一時の形と同じ）。ほかの sort は篩に書けない。
+            Pred::ObsEq(Sort::Data, a, b) => {
+                tagged("dataEq", json!({"left":term(a)?,"right":term(b)?}))
+            }
+            Pred::ObsEq(..) => return Err(error("observation equality of a non-data sort")),
             Pred::And(..) | Pred::Or(..) | Pred::Not(..) => {
                 return Err(error("predicate chain sent as atom"));
             }
@@ -494,6 +554,9 @@ impl Surface<'_> {
                 fields,
             } => {
                 json!({"dataValue":{"constructor":self.data_value_constructor(constructor,fields.len())?,"fields":slot_templates("dataValue","fields",fields,&mut children)}})
+            }
+            Term::App { head, arguments } => {
+                json!({"app":{"symbol":symbol_ref(&head.symbol),"sig":symbol_sig(&head.sig),"arguments":slot_templates("app","arguments",arguments,&mut children)}})
             }
         };
         Ok((value, children))
@@ -904,7 +967,7 @@ fn predicate_uses_call(pred: &Pred, call: NodeId) -> bool {
             Pred::Eq(a, b)
             | Pred::Le(a, b)
             | Pred::Lt(a, b)
-            | Pred::DataEq(a, b)
+            | Pred::ObsEq(_, a, b)
             | Pred::Compare {
                 left: a, right: b, ..
             } => terms.extend([a, b]),
@@ -924,9 +987,10 @@ fn predicate_uses_call(pred: &Pred, call: NodeId) -> bool {
                 terms.push(t)
             }
             Term::Add(a, b) => terms.extend([a.as_ref(), b.as_ref()]),
-            Term::ListValue(a) | Term::SetValue(a) | Term::DataValue { fields: a, .. } => {
-                terms.extend(a.iter().flatten())
-            }
+            Term::ListValue(a)
+            | Term::SetValue(a)
+            | Term::App { arguments: a, .. }
+            | Term::DataValue { fields: a, .. } => terms.extend(a.iter().flatten()),
             Term::MapValue { keys, values } => {
                 terms.extend(keys.iter().flatten());
                 terms.extend(values.iter().flatten());

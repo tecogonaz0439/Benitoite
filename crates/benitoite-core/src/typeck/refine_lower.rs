@@ -487,7 +487,8 @@ fn negate(value: Term) -> LowerResult {
         | Term::Measure(..)
         | Term::Add(..)
         | Term::Neg(_)
-        | Term::Scale(..)) => Ok(Term::Neg(Box::new(other))),
+        | Term::Scale(..)
+        | Term::App { .. }) => Ok(Term::Neg(Box::new(other))),
     }
 }
 
@@ -707,6 +708,8 @@ fn term_sort(term: &Term, sorts: &dyn SortCtx) -> Option<Sort> {
         Term::Field(reference, _) => Some(reference.result.clone()),
         Term::Measure(_, _) => Some(Sort::Integer),
         Term::Add(..) | Term::Neg(_) | Term::Scale(..) => Some(Sort::Integer),
+        // 記号の適用は sort を持たない（Lean の `Term.Shape` の `app`）。
+        Term::App { .. } => None,
     }
 }
 
@@ -845,7 +848,8 @@ fn term_width(term: &Term, names: &dyn TermNames) -> Result<Option<B>, (B, B)> {
         | Term::MapValue { .. }
         | Term::SetValue(_)
         | Term::DataValue { .. }
-        | Term::TargetValue(_) => Ok(None),
+        | Term::TargetValue(_)
+        | Term::App { .. } => Ok(None),
     }
 }
 
@@ -1022,7 +1026,8 @@ fn check_term_literals(term: &Term, width: B, span: Span) -> Result<(), Box<Diag
         | Term::DataValue { .. }
         | Term::TargetValue(_)
         | Term::Field(..)
-        | Term::Measure(..) => Ok(()),
+        | Term::Measure(..)
+        | Term::App { .. } => Ok(()),
     }
 }
 

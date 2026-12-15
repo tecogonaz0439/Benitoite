@@ -1612,7 +1612,7 @@ fn named_argument_slots_keep_nested_function_depth() {
         | Pred::CharactersIn { .. }
         | Pred::Member { .. }
         | Pred::ConstructorIs { .. }
-        | Pred::DataEq(..)
+        | Pred::ObsEq(..)
         | Pred::And(..)
         | Pred::Or(..)
         | Pred::Not(_) => panic!("unexpected predicate {pred:?}"),
@@ -2400,7 +2400,7 @@ fn pred_integers(pred: &Pred) -> Vec<i128> {
             Pred::Eq(left, right)
             | Pred::Le(left, right)
             | Pred::Lt(left, right)
-            | Pred::DataEq(left, right) => {
+            | Pred::ObsEq(_, left, right) => {
                 terms.push(left);
                 terms.push(right);
             }
@@ -2423,7 +2423,11 @@ fn pred_integers(pred: &Pred) -> Vec<i128> {
     while let Some(term) = terms.pop() {
         match term {
             Term::Integer(value) => integers.push(*value),
-            Term::ListValue(items) | Term::SetValue(items) => {
+            Term::ListValue(items)
+            | Term::SetValue(items)
+            | Term::App {
+                arguments: items, ..
+            } => {
                 terms.extend(items.iter().flatten());
             }
             Term::MapValue { keys, values } => {
@@ -2466,7 +2470,7 @@ fn pred_arg_slot_call(pred: &Pred) -> Option<NodeId> {
             Pred::Eq(left, right)
             | Pred::Le(left, right)
             | Pred::Lt(left, right)
-            | Pred::DataEq(left, right) => {
+            | Pred::ObsEq(_, left, right) => {
                 terms.push(left);
                 terms.push(right);
             }
@@ -2489,7 +2493,11 @@ fn pred_arg_slot_call(pred: &Pred) -> Option<NodeId> {
     while let Some(term) = terms.pop() {
         match term {
             Term::Var(TermVar::ArgSlot { call, .. }) => return Some(*call),
-            Term::ListValue(items) | Term::SetValue(items) => {
+            Term::ListValue(items)
+            | Term::SetValue(items)
+            | Term::App {
+                arguments: items, ..
+            } => {
                 terms.extend(items.iter().flatten());
             }
             Term::MapValue { keys, values } => {
@@ -2541,7 +2549,7 @@ fn first_constructor_binding(pred: &Pred) -> Option<BindingId> {
         | Pred::DecimalRepresented(..)
         | Pred::CharactersIn { .. }
         | Pred::Member { .. }
-        | Pred::DataEq(..) => None,
+        | Pred::ObsEq(..) => None,
     }
 }
 
@@ -2903,7 +2911,7 @@ fn float_argument_relation_follows_lean() {
                     | Pred::CharactersIn { .. }
                     | Pred::Member { .. }
                     | Pred::ConstructorIs { .. }
-                    | Pred::DataEq(..) => {}
+                    | Pred::ObsEq(..) => {}
                 }
             }
             found
@@ -3541,7 +3549,7 @@ fn let_relation_shadow() {
             | Pred::CharactersIn { .. }
             | Pred::Member { .. }
             | Pred::ConstructorIs { .. }
-            | Pred::DataEq(..)
+            | Pred::ObsEq(..)
             | Pred::And(..)
             | Pred::Or(..)
             | Pred::Not(_)
@@ -3654,7 +3662,7 @@ fn let_relation_float() {
                     | Pred::CharactersIn { .. }
                     | Pred::Member { .. }
                     | Pred::ConstructorIs { .. }
-                    | Pred::DataEq(..) => {}
+                    | Pred::ObsEq(..) => {}
                 }
             }
             found
@@ -3728,7 +3736,7 @@ fn collect_pred_terms<'a>(pred: &'a Pred, out: &mut Vec<&'a Term>) {
             Pred::Eq(left, right)
             | Pred::Le(left, right)
             | Pred::Lt(left, right)
-            | Pred::DataEq(left, right) => {
+            | Pred::ObsEq(_, left, right) => {
                 out.push(left);
                 out.push(right);
             }
@@ -3769,6 +3777,7 @@ pub(super) fn ty_arg_slots(ty: &Ty) -> Vec<(NodeId, u32)> {
             | Term::BytesValue(_)
             | Term::MapValue { .. }
             | Term::SetValue(_)
+            | Term::App { .. }
             | Term::DataValue { .. }
             | Term::TargetValue(_)
             | Term::Field(..)
@@ -3799,6 +3808,7 @@ fn ty_locals(ty: &Ty) -> Vec<BindingId> {
             | Term::BytesValue(_)
             | Term::MapValue { .. }
             | Term::SetValue(_)
+            | Term::App { .. }
             | Term::DataValue { .. }
             | Term::TargetValue(_)
             | Term::Field(..)
@@ -7424,7 +7434,7 @@ fn whole_refinement_observes_field(
             Pred::Eq(left, right)
             | Pred::Le(left, right)
             | Pred::Lt(left, right)
-            | Pred::DataEq(left, right) => {
+            | Pred::ObsEq(_, left, right) => {
                 terms.push(left);
                 terms.push(right);
             }
@@ -7460,7 +7470,11 @@ fn whole_refinement_observes_field(
                 terms.push(left);
                 terms.push(right);
             }
-            Term::ListValue(items) | Term::SetValue(items) => {
+            Term::ListValue(items)
+            | Term::SetValue(items)
+            | Term::App {
+                arguments: items, ..
+            } => {
                 terms.extend(items.iter().flatten());
             }
             Term::MapValue { keys, values } => {
@@ -8534,7 +8548,7 @@ fn accessor_of_record_field_relates_the_record_constructor() {
         );
         // predicateIff (constructorIs a c) (constructorIs b c) を truth へ畳み、
         // 最後に dataEq の連言を足す（Lean の `fieldRelation` の data の腕）。
-        let data_eq = Pred::DataEq(result.clone(), observed.clone());
+        let data_eq = Pred::ObsEq(Sort::Data, result.clone(), observed.clone());
         let expected = Pred::And(
             Box::new(Pred::And(
                 Box::new(Pred::Or(
@@ -10206,9 +10220,11 @@ fn term_has_field(term: &Term) -> bool {
                 pending.push(left);
                 pending.push(right);
             }
-            Term::ListValue(items) | Term::SetValue(items) => {
-                pending.extend(items.iter().flatten())
-            }
+            Term::ListValue(items)
+            | Term::SetValue(items)
+            | Term::App {
+                arguments: items, ..
+            } => pending.extend(items.iter().flatten()),
             Term::MapValue { keys, values } => {
                 pending.extend(keys.iter().flatten());
                 pending.extend(values.iter().flatten());
@@ -10239,7 +10255,7 @@ fn pred_has_field(pred: &Pred) -> bool {
             Pred::Eq(left, right)
             | Pred::Le(left, right)
             | Pred::Lt(left, right)
-            | Pred::DataEq(left, right) => {
+            | Pred::ObsEq(_, left, right) => {
                 if term_has_field(left) || term_has_field(right) {
                     return true;
                 }
@@ -10289,7 +10305,7 @@ fn pred_contains(pred: &Pred, wanted: &dyn Fn(&Pred) -> bool) -> bool {
         | Pred::CharactersIn { .. }
         | Pred::Member { .. }
         | Pred::ConstructorIs { .. }
-        | Pred::DataEq(..) => false,
+        | Pred::ObsEq(..) => false,
     }
 }
 
@@ -10405,7 +10421,7 @@ fn match_arm_facts_follow_lean() {
     assert!(
         !leaves_contain(&first, &|pred| matches!(pred, Pred::Not(inner)
             if matches!(inner.as_ref(), Pred::ConstructorIs { .. }
-            | Pred::DataEq(..)))),
+            | Pred::ObsEq(..)))),
         "the first arm must not carry its own exclusion: {first:#?}"
     );
     assert!(
