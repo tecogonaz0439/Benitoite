@@ -23,6 +23,19 @@ fn at_entry_requires_explicit_acceptance() {
 // 実 pipeline と既存の交換を使い、本番の差し込み口は追加しない。
 #[test]
 fn exports_at_entry_comparison() {
+    // 長い `else if` の連鎖の入力では、交換の文書の書き出しと読み直しの再帰が試験の既定のスタックを
+    // 超える。検査の段と同じ大きさのスタックを持つスレッドで行う。
+    let thread = std::thread::Builder::new()
+        .name("at-entry-export".into())
+        .stack_size(pipeline::STAGE_STACK_BYTES)
+        .spawn(export_at_entry_comparison)
+        .unwrap();
+    if let Err(payload) = thread.join() {
+        std::panic::resume_unwind(payload);
+    }
+}
+
+fn export_at_entry_comparison() {
     let root = std::env::var_os("BENITOITE_AT_ENTRY_SOURCES")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
@@ -373,13 +386,22 @@ fn exports_at_runtime_correspondence() {
     .unwrap();
 }
 
+/// 写しを読み直す。長い `else if` の連鎖の本体は入れ子が serde_json の既定の上限（128）を超えるので、
+/// 上限を外して読む（書き出す側の `exchange::to_vec` は上限を持たない）。
+fn read_deep_json(bytes: &[u8]) -> Value {
+    let mut deserializer = serde_json::Deserializer::from_slice(bytes);
+    deserializer.disable_recursion_limit();
+    let value = <Value as serde_core::Deserialize>::deserialize(&mut deserializer).unwrap();
+    deserializer.end().unwrap();
+    value
+}
+
 fn write_correspondence_export(export: named::Export, directory: &Path) {
     // AtDelta.core_agrees: 公開の三入力と添字を専用核へ写す。範囲の省略や Top 化はしない。
     // Corpus の正規化で固定範囲を fixed に包んでから、同じ表示を材料にする。
-    let input: Value = serde_json::from_slice(
+    let input = read_deep_json(
         &exchange::to_vec(exchange::Document::Corpus, &export.exchange_inputs()[0]).unwrap(),
-    )
-    .unwrap();
+    );
     let dedicated: Vec<_> = input["definitions"]
         .as_array()
         .unwrap()

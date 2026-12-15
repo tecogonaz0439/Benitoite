@@ -53,6 +53,9 @@ wasmtime = { workspace = true }
 benitoite-core = { path = "../benitoite-core", features = ["test-hooks"] }
 benitoite-vm = { path = "../benitoite-vm", features = ["test-hooks"] }
 benitoite-refinterp = { path = "../benitoite-refinterp" }
+# 試験は、深い入れ子の交換の文書を読み直すときに入れ子の上限を外す（`desugar_export/at_entry.rs`）。
+# 開発の依存だけに足すので、本番の実行ファイルの読み込みの上限は変わらない。
+serde_json = { workspace = true, features = ["unbounded_depth"] }
 wat = { workspace = true }
 
 [[example]]
