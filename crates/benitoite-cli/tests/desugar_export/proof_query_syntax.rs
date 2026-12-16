@@ -690,10 +690,12 @@ impl Syntax<'_> {
                 "kind":kind_name(kind),"value":term(value)?,"range":scope::write_range(range)}}),
             Pred::ConstructorIs { value, constructor } => json!({"constructorIs":{
                 "value":term(value)?,"constructor":self.constructor_name(constructor)?}}),
-            Pred::ObsEq(Sort::Data, a, b) => json!({"obsEq":{
-                "sort":sort_image(&Sort::Data),"left":term(a)?,"right":term(b)?}}),
+            Pred::ObsEq(s, a, b) if matches!(s, Sort::Data | Sort::List) => json!({"obsEq":{
+                "sort":sort_image(s),"left":term(a)?,"right":term(b)?}}),
             Pred::ObsEq(..) => {
-                return Err(String::from("observation equality of a non-data sort"));
+                return Err(String::from(
+                    "observation equality of a sort other than data or list",
+                ));
             }
             Pred::And(a, b) => json!({"and":{"left":pred(a)?,"right":pred(b)?}}),
             Pred::Or(a, b) => json!({"or":{"left":pred(a)?,"right":pred(b)?}}),

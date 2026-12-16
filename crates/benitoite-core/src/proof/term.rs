@@ -332,18 +332,18 @@ pub fn check_sorts<S: ActionSink>(
                 pending.push(left);
             }
             Pred::Not(argument) => pending.push(argument),
-            // 篩の整形式は今 data の sort だけを許す（Lean の `Pred.Sorted` の `obsEq`）。
-            Pred::ObsEq(sort, _, _) if *sort != Sort::Data => {
-                return Ok(Err(SortError::Mismatch {
-                    expected: Sort::Data,
-                    found: sort.clone(),
-                }));
-            }
-            Pred::ObsEq(_, left, right) => {
-                if let Err(error) = expect_sort(left, Sort::Data, ctx, phase, meter)? {
+            // 篩の整形式は data と list の sort を許す（Lean の `Pred.Sorted` の `obsEq`）。
+            Pred::ObsEq(sort, left, right) => {
+                if !matches!(*sort, Sort::Data | Sort::List) {
+                    return Ok(Err(SortError::Mismatch {
+                        expected: Sort::Data,
+                        found: sort.clone(),
+                    }));
+                }
+                if let Err(error) = expect_sort(left, sort.clone(), ctx, phase, meter)? {
                     return Ok(Err(error));
                 }
-                if let Err(error) = expect_sort(right, Sort::Data, ctx, phase, meter)? {
+                if let Err(error) = expect_sort(right, sort.clone(), ctx, phase, meter)? {
                     return Ok(Err(error));
                 }
             }
@@ -1737,8 +1737,20 @@ pub(super) fn term_sort<S: ActionSink>(
                         tasks.push(SortTask::Push(Sort::Integer));
                         tasks.push(SortTask::Expect(argument, Sort::Integer));
                     }
-                    // 記号の適用は sort を持たない（Lean の `Term.Shape` の `app` は `False`）。
-                    Term::App { .. } => return Ok(Err(SortError::NoSort)),
+                    Term::App { head, .. } => {
+                        if let Err(error) = check_references(term, ctx, phase, meter)? {
+                            return Ok(Err(error));
+                        }
+                        match &head.sig.result {
+                            crate::types::refine::SortSlot::Fixed(sort) => {
+                                sorts.push(sort.clone());
+                            }
+                            crate::types::refine::SortSlot::TVar(_)
+                            | crate::types::refine::SortSlot::Unobserved => {
+                                return Ok(Err(SortError::NoSort));
+                            }
+                        }
+                    }
                 }
             }
             SortTask::Expect(term, expected) => {

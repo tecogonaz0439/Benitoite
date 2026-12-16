@@ -2811,9 +2811,18 @@ impl Term {
                         tasks.push(Task::Push(Sort::Integer));
                         tasks.push(Task::Expect(argument, Sort::Integer));
                     }
-                    // 記号の適用は sort を持たない（Lean の `Term.Shape` の `app` は `False`）。
-                    // 記号の適用を作る単位が、署名の結果の sort を与える。
-                    Term::App { .. } => return Err(SortError::NoSort),
+                    // 記号の適用は、署名の結果の sort が fixed のときその sort を持つ
+                    // （Lean の `Term.Shape` の `app`）。結果が型変数か観測の無い型のときは
+                    // sort を持たない。
+                    Term::App { head, .. } => {
+                        term.check_references(ctx)?;
+                        match &head.sig.result {
+                            SortSlot::Fixed(sort) => sorts.push(sort.clone()),
+                            SortSlot::TVar(_) | SortSlot::Unobserved => {
+                                return Err(SortError::NoSort);
+                            }
+                        }
+                    }
                 },
                 Task::Expect(term, expected) => {
                     tasks.push(Task::Check(expected));
@@ -3199,16 +3208,16 @@ impl Pred {
                     left.expect_sort(Sort::Integer, ctx)?;
                     right.expect_sort(Sort::Integer, ctx)?;
                 }
-                // 篩の整形式は今 data の sort だけを許す（Lean の `Pred.Sorted` の `obsEq`）。
+                // 篩の整形式は data と list の sort を許す（Lean の `Pred.Sorted` の `obsEq`）。
                 Self::ObsEq(sort, left, right) => {
-                    if *sort != Sort::Data {
+                    if !matches!(*sort, Sort::Data | Sort::List) {
                         return Err(SortError::Mismatch {
                             expected: Sort::Data,
                             found: sort.clone(),
                         });
                     }
-                    left.expect_sort(Sort::Data, ctx)?;
-                    right.expect_sort(Sort::Data, ctx)?;
+                    left.expect_sort(sort.clone(), ctx)?;
+                    right.expect_sort(sort.clone(), ctx)?;
                 }
                 Self::Compare {
                     sort,

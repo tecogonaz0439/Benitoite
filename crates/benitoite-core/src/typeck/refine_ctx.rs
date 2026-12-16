@@ -569,12 +569,18 @@ fn retainable_at(
                 && constructors.contains(constructor)
                 && data_position(call, index, value)
         }
-        // Lean の `retainableAt` の `obsEq r a b`: 焦点も述語も data の sort のときだけ残す。
+        // Lean の `retainableAt` の `obsEq r a b`: data は焦点も述語も data の sort の
+        // ときに data の位置で残す。list は焦点を読まない層だけを残す（焦点に触れる
+        // 層の位置の判定は、リストの束縛の関係を `obsEq list` に強める変更で足す）。
         Pred::ObsEq(observed, left, right) => {
-            *sort == Sort::Data
+            (*sort == Sort::Data
                 && *observed == Sort::Data
                 && data_position(call, index, left)
-                && data_position(call, index, right)
+                && data_position(call, index, right))
+                || (*sort == Sort::List
+                    && *observed == Sort::List
+                    && !term_uses_slot_at(left, call, index)
+                    && !term_uses_slot_at(right, call, index))
         }
         Pred::And(left, right) | Pred::Or(left, right) => {
             retainable_at(sort, constructors, call, index, left)
@@ -624,7 +630,8 @@ fn integer_position(sort: &Sort, call: NodeId, index: u32, term: &Term) -> bool 
         | Term::SetValue(_)
         | Term::DataValue { .. }
         | Term::TargetValue(_)
-        // 記号の適用は今は sort を持たず、層に残さない（Lean の `integerPosition` の既定）。
+        // 記号の適用は、組込みの記号の行ができてから整数の位置の判定を足す
+        // （Lean の `integerPosition` の `App` の場合）。
         | Term::App { .. } => false,
     }
 }

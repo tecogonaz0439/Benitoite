@@ -429,12 +429,17 @@ impl Surface<'_> {
             Pred::ConstructorIs { value, constructor } => {
                 json!({"constructorIs":{"value":term(value)?,"constructor":self.constructor(constructor)?}})
             }
-            // 観測の等号は sort を持つ。今の篩は data の sort だけを持ち、ほかの sort は篩に書けない。
-            Pred::ObsEq(Sort::Data, a, b) => tagged(
+            // 観測の等号は sort を持つ。篩に書ける sort は data と list である（Lean の
+            // `Pred.Sorted` の `obsEq`）。
+            Pred::ObsEq(s, a, b) if matches!(s, Sort::Data | Sort::List) => tagged(
                 "obsEq",
-                json!({"sort":sort(&Sort::Data),"left":term(a)?,"right":term(b)?}),
+                json!({"sort":sort(s),"left":term(a)?,"right":term(b)?}),
             ),
-            Pred::ObsEq(..) => return Err(error("observation equality of a non-data sort")),
+            Pred::ObsEq(..) => {
+                return Err(error(
+                    "observation equality of a sort other than data or list",
+                ));
+            }
             Pred::And(..) | Pred::Or(..) | Pred::Not(..) => {
                 return Err(error("predicate chain sent as atom"));
             }
@@ -759,6 +764,11 @@ fn integer_position(value: &Value, focus: &Value, sort: &Sort) -> bool {
             }
             continue;
         }
+        if value.get("app").is_some() {
+            // Lean の `ValueSlot.integerPosition` の記号の適用。組込みの行ができるまで
+            // 整数の位置には残さない。
+            return false;
+        }
         if let Some(add) = value.get("add") {
             pending.extend([&add["left"], &add["right"]]);
         } else if let Some(neg) = value.get("neg").or_else(|| value.get("scale")) {
@@ -852,11 +862,17 @@ fn retainable(
                 return Ok(false);
             }
         } else if let Some(p) = p.get("obsEq") {
-            if *s != Sort::Data
-                || p["sort"] != "data"
-                || !data_position(&p["left"], focus)
-                || !data_position(&p["right"], focus)
-            {
+            // Lean の `ValueSlot.retainableAt` の `obsEq`: data は data の位置、
+            // list は焦点を読まない層だけを残す。
+            let data = *s == Sort::Data
+                && p["sort"] == "data"
+                && data_position(&p["left"], focus)
+                && data_position(&p["right"], focus);
+            let list = *s == Sort::List
+                && p["sort"] == "list"
+                && !contains(&p["left"], focus)
+                && !contains(&p["right"], focus);
+            if !data && !list {
                 return Ok(false);
             }
         } else if let Some(p) = p.get("constructorIs") {
