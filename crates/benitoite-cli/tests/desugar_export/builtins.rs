@@ -302,6 +302,8 @@ pub fn complete_stdlib() -> Result<CheckedProgram, String> {
 pub(crate) enum V19BuiltinKey {
     Primitive(BuiltinId),
     RefinedComparison(BuiltinId),
+    /// 整数の `div`・`mod` の精密な別名（登録の演算子の行から作る）。
+    RefinedDivMod(BuiltinId),
     /// `=`・`<>`（真なら `<>`）の、スカラーの被演算子の型の精密な別名。
     RefinedEquality(BuiltinTypeId, bool),
     Operation(BuiltinId),
@@ -323,6 +325,21 @@ impl V19BuiltinKey {
                 };
                 if refined_comparison(op, operand)?.is_none() {
                     return Err(format!("operator has no refined comparison: {id:?}"));
+                }
+                (
+                    "primitive",
+                    operator_exchange_name(op, operand, registered_primitive(id)?)?,
+                )
+            }
+            Self::RefinedDivMod(id) => {
+                let Some(table::EntryKind::Operator { op, operand }) = table::builtin_kind(id)
+                else {
+                    return Err(format!(
+                        "refined primitive is not a registered operator: {id:?}"
+                    ));
+                };
+                if refined_div_mod(op, operand).is_none() {
+                    return Err(format!("operator has no refined div/mod: {id:?}"));
                 }
                 (
                     "primitive",
@@ -398,6 +415,11 @@ pub(super) fn standard_primitive_keys() -> Result<Vec<V19BuiltinKey>, String> {
             && refined_comparison(op, operand)?.is_some()
         {
             keys.push(V19BuiltinKey::RefinedComparison(id));
+        }
+        if let table::EntryKind::Operator { op, operand } = kind
+            && refined_div_mod(op, operand).is_some()
+        {
+            keys.push(V19BuiltinKey::RefinedDivMod(id));
         }
         if let table::EntryKind::Equality { negated } = kind {
             for operand in REFINED_EQUALITY_OPERANDS {
@@ -1348,6 +1370,29 @@ fn refined_comparison_scheme(id: BuiltinId, op: Comparison, sort: Sort) -> Resul
     Ok(scheme)
 }
 
+// StandardDivModPrecision.Entry.signature。型引数は持たず、結果は
+// `result{result = intDiv(left, right)}`（`mod` では intMod）である。
+fn refined_div_mod_scheme(id: BuiltinId, op: c::OperatorKind) -> Result<Scheme, String> {
+    let left = Term::Var(TermVar::Bound(2));
+    let right = Term::Var(TermVar::Bound(1));
+    let builtin = match op {
+        c::OperatorKind::IntDiv => LogicBuiltin::IntDiv,
+        c::OperatorKind::Mod => LogicBuiltin::IntMod,
+        _ => return Err("expected integer div/mod operator".to_owned()),
+    };
+    let relation = Pred::Eq(
+        Term::Var(TermVar::Bound(0)),
+        benitoite_core::types::refine::logic_app(builtin, left, right),
+    );
+    let mut scheme = table::builtin_scheme(id).required("registered div/mod signature")?;
+    scheme.ret = Ty::refined(
+        scheme.ret,
+        types::refine::BinderName("result".into()),
+        relation,
+    );
+    Ok(scheme)
+}
+
 // 真偽の結果に、自己が真であることと関係の同値を付ける（形式化の `predicateIff (boolCond (var 0) true)`）。
 fn refined_boolean_result(ret: Ty, relation: Pred) -> Ty {
     use types::refine::BinderName;
@@ -1506,6 +1551,23 @@ fn builtin_tables(
                 )?);
                 range_signatures.push((name, ranges));
             }
+        }
+        if let table::EntryKind::Operator { op, operand } = entry
+            && let Some((name, _)) = refined_div_mod(op, operand)
+            && (all_primitives || used.contains(&name))
+        {
+            let scheme = refined_div_mod_scheme(id, op)?;
+            let ranges =
+                table::builtin_range_signature(id).required("registered div/mod ranges")?;
+            prims.push(export_prim(
+                &mut surface,
+                &name,
+                &scheme,
+                &ranges,
+                "pure",
+                None,
+            )?);
+            range_signatures.push((name, ranges));
         }
         if let table::EntryKind::Equality { negated } = entry {
             for operand in REFINED_EQUALITY_OPERANDS {

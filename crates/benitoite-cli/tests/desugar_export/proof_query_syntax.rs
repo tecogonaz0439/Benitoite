@@ -2,7 +2,8 @@
 use super::{array, boolean, exact, field, nat, string, u32_value};
 use benitoite_core::base::BindingId;
 use benitoite_core::types::refine::{
-    Comparison, ConName, FieldRef, FloatClass, FloatWidth, Measure, Pred, Sort, Term, TermVar,
+    AppHead, Comparison, ConName, FieldRef, FloatClass, FloatWidth, LogicBuiltin, Measure, Pred,
+    Sort, SortSlot, SymbolRef, SymbolSig, Term, TermVar,
 };
 use benitoite_core::types::scope::Kind;
 use serde_json::{Value, json};
@@ -76,6 +77,101 @@ pub(super) fn sort(value: &Value) -> Result<Sort, String> {
     let body = field(value, "target")?;
     exact(body, &["kind"])?;
     Ok(Sort::Target(kind(field(body, "kind")?)?))
+}
+
+fn sort_slot_image(slot: &SortSlot) -> Value {
+    match slot {
+        SortSlot::Fixed(s) => json!({"fixed":{"s":sort_image(s)}}),
+        SortSlot::TVar(index) => json!({"tvar":{"index":index}}),
+        SortSlot::Unobserved => json!("unobserved"),
+    }
+}
+
+fn read_sort_slot(value: &Value) -> Result<SortSlot, String> {
+    if value == "unobserved" {
+        return Ok(SortSlot::Unobserved);
+    }
+    let (tag, body) = tagged(value)?;
+    match tag {
+        "fixed" => {
+            exact(body, &["s"])?;
+            Ok(SortSlot::Fixed(sort(field(body, "s")?)?))
+        }
+        "tvar" => {
+            exact(body, &["index"])?;
+            Ok(SortSlot::TVar(u32_value(field(body, "index")?)?))
+        }
+        _ => Err(format!("unknown sort slot: {tag}")),
+    }
+}
+
+fn symbol_ref_image(symbol: &SymbolRef) -> Value {
+    match symbol {
+        SymbolRef::Defined(name) => json!({"defined":{"name":name.as_ref()}}),
+        SymbolRef::Param(index) => json!({"param":{"index":index}}),
+        SymbolRef::Builtin(builtin) => json!({"builtin":{"b":builtin.name()}}),
+    }
+}
+
+fn read_symbol_ref(value: &Value) -> Result<SymbolRef, String> {
+    let (tag, body) = tagged(value)?;
+    match tag {
+        "defined" => {
+            exact(body, &["name"])?;
+            Ok(SymbolRef::Defined(string(field(body, "name")?)?.into()))
+        }
+        "param" => {
+            exact(body, &["index"])?;
+            Ok(SymbolRef::Param(u32_value(field(body, "index")?)?))
+        }
+        "builtin" => {
+            exact(body, &["b"])?;
+            match string(field(body, "b")?)? {
+                "intDiv" => Ok(SymbolRef::Builtin(LogicBuiltin::IntDiv)),
+                "intMod" => Ok(SymbolRef::Builtin(LogicBuiltin::IntMod)),
+                name => Err(format!("unknown logic builtin: {name}")),
+            }
+        }
+        _ => Err(format!("unknown symbol reference: {tag}")),
+    }
+}
+
+fn symbol_sig_image(sig: &SymbolSig) -> Result<Value, String> {
+    if sig.result_data.is_some() {
+        return Err(String::from(
+            "symbol signature with result data in a proof query",
+        ));
+    }
+    Ok(
+        json!({"arguments":sig.arguments.iter().map(sort_slot_image).collect::<Vec<_>>(),
+        "result":sort_slot_image(&sig.result),"resultData":Value::Null}),
+    )
+}
+
+fn read_symbol_sig(value: &Value) -> Result<SymbolSig, String> {
+    let body = value
+        .as_object()
+        .ok_or_else(|| String::from("expected symbol signature object"))?;
+    for (key, field) in body {
+        if !matches!(key.as_str(), "arguments" | "result" | "resultData") {
+            return Err(format!("unexpected symbol signature field: {key}"));
+        }
+        if key == "resultData" && !field.is_null() {
+            return Err(String::from(
+                "symbol signature with result data in a proof query",
+            ));
+        }
+    }
+    let arguments = array(field(value, "arguments")?)?
+        .iter()
+        .map(read_sort_slot)
+        .collect::<Result<Vec<_>, _>>()?;
+    let result = read_sort_slot(field(value, "result")?)?;
+    Ok(SymbolSig {
+        arguments,
+        result,
+        result_data: None,
+    })
 }
 
 fn tagged(value: &Value) -> Result<(&str, &Value), String> {
@@ -519,6 +615,16 @@ impl Syntax<'_> {
                     fields,
                 }
             }
+            "app" => {
+                exact(body, &["symbol", "sig", "arguments"])?;
+                let symbol = read_symbol_ref(get("symbol")?)?;
+                let sig = read_symbol_sig(get("sig")?)?;
+                let arguments = self.read_slots(get("arguments")?)?;
+                Term::App {
+                    head: Box::new(AppHead { symbol, sig }),
+                    arguments,
+                }
+            }
             "targetValue" => Term::TargetValue(scope::read_target(body)?),
             "field" => {
                 exact(body, &["ref", "receiver"])?;
@@ -654,9 +760,10 @@ impl Syntax<'_> {
             Term::Scale(k, value) => {
                 json!({"scale":{"coefficient":integer_image(*k),"argument":term(value)?}})
             }
-            // 記号の適用は sort を持たず、照会に現れない。読む側も `app` を受けない。
-            Term::App { .. } => {
-                return Err(String::from("symbol application in a proof query"));
+            Term::App { head, arguments } => {
+                json!({"app":{"symbol":symbol_ref_image(&head.symbol),
+                    "sig":symbol_sig_image(&head.sig)?,
+                    "arguments":self.write_slots(arguments,slots)?}})
             }
         })
     }

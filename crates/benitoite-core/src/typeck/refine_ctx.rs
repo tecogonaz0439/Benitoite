@@ -15,7 +15,8 @@ use crate::proof::query::StepLimit;
 use crate::syntax::ast::Pattern;
 use crate::types::builtin::{BuiltinTypeId as B, RangeIndex};
 use crate::types::refine::{
-    Comparison, ConName, FieldRef, FloatWidth, Measure, Pred, Sort, Term, TermVar, ValueEnv,
+    Comparison, ConName, FieldRef, FloatWidth, LogicBuiltin, Measure, Pred, Sort, SymbolRef, Term,
+    TermVar, ValueEnv, logic_sig,
 };
 use crate::types::{AdtTable, ConstValue, Ty, TyCon};
 
@@ -615,6 +616,17 @@ fn integer_position(sort: &Sort, call: NodeId, index: u32, term: &Term) -> bool 
         Term::Field(..) => {
             *sort == Sort::Data && chain_result(call, index, term) == Some(Sort::Integer)
         }
+        Term::App { head, arguments } => match (&head.symbol, &head.sig, arguments.as_slice()) {
+            (
+                SymbolRef::Builtin(LogicBuiltin::IntDiv | LogicBuiltin::IntMod),
+                sig,
+                [Some(left), Some(right)],
+            ) if *sig == logic_sig() => {
+                integer_position(sort, call, index, left)
+                    && integer_position(sort, call, index, right)
+            }
+            _ => false,
+        },
         Term::Var(_)
         | Term::Integer(_)
         | Term::Character(_)
@@ -629,10 +641,7 @@ fn integer_position(sort: &Sort, call: NodeId, index: u32, term: &Term) -> bool 
         | Term::MapValue { .. }
         | Term::SetValue(_)
         | Term::DataValue { .. }
-        | Term::TargetValue(_)
-        // 記号の適用は、組込みの記号の行ができてから整数の位置の判定を足す
-        // （Lean の `integerPosition` の `App` の場合）。
-        | Term::App { .. } => false,
+        | Term::TargetValue(_) => false,
     }
 }
 

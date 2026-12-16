@@ -21,8 +21,8 @@ use crate::syntax::token::{FloatSuffix, IntegerSuffix};
 use crate::types::Ty;
 use crate::types::builtin::BuiltinTypeId as B;
 use crate::types::refine::{
-    Comparison, ConName, FieldRef, FloatClass, FloatWidth, Measure, Pred, Sort, SortCtx, SortError,
-    Term, TermVar,
+    Comparison, ConName, FieldRef, FloatClass, FloatWidth, LogicBuiltin, Measure, Pred, Sort,
+    SortCtx, SortError, SortSlot, SymbolRef, Term, TermVar, logic_app,
 };
 
 /// 項を写した結果。診断が大きいので `Box` に入れる（Clippy の `result_large_err`）。
@@ -374,12 +374,69 @@ fn lower_binary(
     match binary.op {
         BinOp::Add | BinOp::Sub => lower_sum(resolved, names, binary),
         BinOp::Mul => lower_mul(resolved, names, binary),
-        BinOp::Div | BinOp::IntDiv | BinOp::Mod => Err(operator_error(binary.span, binary.op)),
+        BinOp::IntDiv | BinOp::Mod => lower_div_mod(resolved, names, binary),
+        BinOp::Div => Err(operator_error(binary.span, binary.op)),
         BinOp::Eq | BinOp::Ne | BinOp::Lt | BinOp::Le | BinOp::Gt | BinOp::Ge => {
             Err(unsupported(binary.span, text::REFINEMENT_COMPARISON))
         }
         BinOp::And | BinOp::Or => Err(unsupported(binary.span, text::REFINEMENT_LOGIC)),
     }
+}
+
+/// 整数の `div`・`mod` の除数を、閉じた整数の式から読む。
+fn constant_integer(term: &Term) -> Option<i128> {
+    match term {
+        Term::Integer(value) => Some(*value),
+        Term::Add(left, right) => {
+            Some(constant_integer(left)?.checked_add(constant_integer(right)?)?)
+        }
+        Term::Neg(inner) => Some(constant_integer(inner)?.checked_neg()?),
+        Term::Scale(coefficient, inner) => Some(coefficient.checked_mul(constant_integer(inner)?)?),
+        Term::App { head, arguments } => match head.symbol {
+            SymbolRef::Builtin(LogicBuiltin::IntDiv) => constant_div_mod(arguments, true),
+            SymbolRef::Builtin(LogicBuiltin::IntMod) => constant_div_mod(arguments, false),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+fn constant_div_mod(arguments: &[Option<Term>], divide: bool) -> Option<i128> {
+    let [Some(left), Some(right)] = arguments else {
+        return None;
+    };
+    let left = constant_integer(left)?;
+    let right = constant_integer(right)?;
+    if right == 0 || right == i128::MIN {
+        return None;
+    }
+    if divide {
+        left.checked_div(right)
+    } else {
+        left.checked_rem(right)
+    }
+}
+
+/// 篩の中の整数の `div`・`mod` は、除数が 0 でない整数の定数の式のときだけ受ける。
+fn lower_div_mod(
+    resolved: &ResolvedIndex<'_>,
+    names: &dyn TermNames,
+    binary: &BinaryExpr,
+) -> LowerResult {
+    let left = lower(resolved, names, &binary.lhs)?;
+    let right = lower(resolved, names, &binary.rhs)?;
+    let Some(divisor) = constant_integer(&right) else {
+        return Err(operator_error(binary.span, binary.op));
+    };
+    if divisor == 0 || divisor == i128::MIN {
+        return Err(operator_error(binary.span, binary.op));
+    }
+    let builtin = if binary.op == BinOp::IntDiv {
+        LogicBuiltin::IntDiv
+    } else {
+        LogicBuiltin::IntMod
+    };
+    Ok(logic_app(builtin, left, Term::Integer(divisor)))
 }
 
 /// `+` と `-` の連なりを、長さで再帰を積まないように明示の積み重ねで下りる。
@@ -708,8 +765,12 @@ fn term_sort(term: &Term, sorts: &dyn SortCtx) -> Option<Sort> {
         Term::Field(reference, _) => Some(reference.result.clone()),
         Term::Measure(_, _) => Some(Sort::Integer),
         Term::Add(..) | Term::Neg(_) | Term::Scale(..) => Some(Sort::Integer),
-        // 記号の適用は sort を持たない（Lean の `Term.Shape` の `app`）。
-        Term::App { .. } => None,
+        // 記号の適用は、署名の結果が fixed のときその sort を持つ
+        // （Lean の `Term.Shape` の `app`）。
+        Term::App { head, .. } => match &head.sig.result {
+            SortSlot::Fixed(sort) => Some(sort.clone()),
+            SortSlot::TVar(_) | SortSlot::Unobserved => None,
+        },
     }
 }
 
@@ -836,6 +897,22 @@ fn term_width(term: &Term, names: &dyn TermNames) -> Result<Option<B>, (B, B)> {
             (None, None) => Ok(None),
         },
         Term::Neg(inner) | Term::Scale(_, inner) => term_width(inner, names),
+        Term::App { head, arguments }
+            if matches!(
+                head.symbol,
+                SymbolRef::Builtin(LogicBuiltin::IntDiv | LogicBuiltin::IntMod)
+            ) =>
+        {
+            let [Some(left), Some(right)] = arguments.as_slice() else {
+                return Ok(None);
+            };
+            match (term_width(left, names)?, term_width(right, names)?) {
+                (Some(left), Some(right)) if left == right => Ok(Some(left)),
+                (Some(left), Some(right)) => Err((left, right)),
+                (Some(width), None) | (None, Some(width)) => Ok(Some(width)),
+                (None, None) => Ok(None),
+            }
+        }
         Term::Character(_)
         | Term::Float64(_)
         | Term::Float32(_)
@@ -911,7 +988,12 @@ fn explicit_width_of(expr: &Expr) -> Result<Option<B>, (B, B)> {
             | Literal::Char(_)
             | Literal::Bool(_) => Ok(None),
         },
-        Expr::Binary(binary) if matches!(binary.op, BinOp::Add | BinOp::Sub | BinOp::Mul) => {
+        Expr::Binary(binary)
+            if matches!(
+                binary.op,
+                BinOp::Add | BinOp::Sub | BinOp::Mul | BinOp::IntDiv | BinOp::Mod
+            ) =>
+        {
             match (
                 explicit_width_of(&binary.lhs)?,
                 explicit_width_of(&binary.rhs)?,
@@ -1011,6 +1093,14 @@ fn check_term_literals(term: &Term, width: B, span: Span) -> Result<(), Box<Diag
             check_term_literals(right, width, span)
         }
         Term::Neg(inner) | Term::Scale(_, inner) => check_term_literals(inner, width, span),
+        Term::App { arguments, .. } => {
+            for argument in arguments {
+                if let Some(argument) = argument {
+                    check_term_literals(argument, width, span)?;
+                }
+            }
+            Ok(())
+        }
         Term::Var(_)
         | Term::Character(_)
         | Term::Float64(_)
@@ -1026,8 +1116,7 @@ fn check_term_literals(term: &Term, width: B, span: Span) -> Result<(), Box<Diag
         | Term::DataValue { .. }
         | Term::TargetValue(_)
         | Term::Field(..)
-        | Term::Measure(..)
-        | Term::App { .. } => Ok(()),
+        | Term::Measure(..) => Ok(()),
     }
 }
 

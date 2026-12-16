@@ -82,7 +82,7 @@ fn symbol_ref(symbol: &SymbolRef) -> Value {
     match symbol {
         SymbolRef::Defined(name) => json!({"defined":{"name":name.as_ref()}}),
         SymbolRef::Param(index) => json!({"param":{"index":index}}),
-        SymbolRef::Builtin(builtin) => match *builtin {},
+        SymbolRef::Builtin(builtin) => json!({"builtin":{"b":builtin.name()}}),
     }
 }
 
@@ -110,7 +110,7 @@ fn erased_ty(ty: &ErasedTy) -> Value {
     }
 }
 
-/// 署名の交換の形（Lean の導いた `ToJson SymbolSig`。`resultData` が無ければ欄を書かない）。
+/// 署名の交換の形（Lean の導いた `ToJson SymbolSig`。`resultData` は無いときも `null` で書く）。
 fn symbol_sig(sig: &SymbolSig) -> Value {
     let mut out = serde_json::Map::new();
     out.insert(
@@ -118,15 +118,16 @@ fn symbol_sig(sig: &SymbolSig) -> Value {
         Value::Array(sig.arguments.iter().map(sort_slot).collect()),
     );
     out.insert("result".to_owned(), sort_slot(&sig.result));
-    if let Some((name, arguments)) = &sig.result_data {
-        out.insert(
-            "resultData".to_owned(),
-            json!([
+    out.insert(
+        "resultData".to_owned(),
+        match &sig.result_data {
+            Some((name, arguments)) => json!([
                 name.as_ref(),
                 arguments.iter().map(erased_ty).collect::<Vec<_>>()
             ]),
-        );
-    }
+            None => Value::Null,
+        },
+    );
     Value::Object(out)
 }
 
@@ -752,6 +753,39 @@ fn data_position(value: &Value, focus: &Value) -> bool {
     !contains(value, focus) || chain_result(value, focus).as_deref() == Some("data")
 }
 
+fn logic_app_arguments(value: &Value) -> Option<(&Value, &Value)> {
+    let app = value.get("app")?;
+    let builtin = app.get("symbol")?.get("builtin")?.get("b")?.as_str()?;
+    if !matches!(builtin, "intDiv" | "intMod") {
+        return None;
+    }
+    let sig = app.get("sig")?;
+    let sig_object = sig.as_object()?;
+    let integer_slot = |slot: &Value| {
+        slot.get("fixed")
+            .and_then(|fixed| fixed.get("s"))
+            .and_then(Value::as_str)
+            == Some("integer")
+    };
+    if sig_object
+        .keys()
+        .any(|key| !matches!(key.as_str(), "arguments" | "result" | "resultData"))
+        || sig.get("resultData").is_some_and(|data| !data.is_null())
+        || sig.get("result").is_none_or(|slot| !integer_slot(slot))
+    {
+        return None;
+    }
+    let arguments_sig = sig.get("arguments")?.as_array()?;
+    if arguments_sig.len() != 2 || !arguments_sig.iter().all(integer_slot) {
+        return None;
+    }
+    let arguments = app.get("arguments")?.as_array()?;
+    if arguments.len() != 2 || arguments.iter().any(Value::is_null) {
+        return None;
+    }
+    Some((&arguments[0], &arguments[1]))
+}
+
 fn integer_position(value: &Value, focus: &Value, sort: &Sort) -> bool {
     let mut pending = vec![value];
     while let Some(value) = pending.pop() {
@@ -765,11 +799,11 @@ fn integer_position(value: &Value, focus: &Value, sort: &Sort) -> bool {
             continue;
         }
         if value.get("app").is_some() {
-            // Lean の `ValueSlot.integerPosition` の記号の適用。組込みの行ができるまで
-            // 整数の位置には残さない。
-            return false;
-        }
-        if let Some(add) = value.get("add") {
+            let Some((left, right)) = logic_app_arguments(value) else {
+                return false;
+            };
+            pending.extend([left, right]);
+        } else if let Some(add) = value.get("add") {
             pending.extend([&add["left"], &add["right"]]);
         } else if let Some(neg) = value.get("neg").or_else(|| value.get("scale")) {
             pending.push(&neg["argument"]);

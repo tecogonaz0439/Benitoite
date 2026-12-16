@@ -308,9 +308,47 @@ pub struct SymbolSig {
     pub result_data: Option<(std::sync::Arc<str>, Vec<ErasedTy>)>,
 }
 
-/// 組込みの論理関数（Lean の `LogicBuiltin`）。行は、論理に新しい演算を入れる単位が足す。
-#[derive(Clone, PartialEq, Eq, Hash, Debug, PartialOrd, Ord)]
-pub enum LogicBuiltin {}
+/// 組込みの論理関数（Lean の `LogicBuiltin`）。行は、論理に新しい演算を入れる変更が足す。
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, PartialOrd, Ord)]
+pub enum LogicBuiltin {
+    /// 整数の商（0 へ切り捨て）。
+    IntDiv,
+    /// 整数の余り（符号は被除数）。
+    IntMod,
+}
+
+impl LogicBuiltin {
+    /// 交換と表示に使う名前（形式化の構成子名と同じ）。
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::IntDiv => "intDiv",
+            Self::IntMod => "intMod",
+        }
+    }
+}
+
+/// 整数の `div`・`mod` の組込みの論理関数の署名。
+pub fn logic_sig() -> SymbolSig {
+    SymbolSig {
+        arguments: vec![
+            SortSlot::Fixed(Sort::Integer),
+            SortSlot::Fixed(Sort::Integer),
+        ],
+        result: SortSlot::Fixed(Sort::Integer),
+        result_data: None,
+    }
+}
+
+/// 組込みの論理関数の適用（二引数）。
+pub fn logic_app(builtin: LogicBuiltin, left: Term, right: Term) -> Term {
+    Term::App {
+        head: Box::new(AppHead {
+            symbol: SymbolRef::Builtin(builtin),
+            sig: logic_sig(),
+        }),
+        arguments: vec![Some(left), Some(right)],
+    }
+}
 
 /// 論理の記号（Lean の `SymbolRef`）。
 #[derive(Clone, PartialEq, Eq, Hash, Debug, PartialOrd, Ord)]

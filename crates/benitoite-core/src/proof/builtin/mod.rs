@@ -113,7 +113,8 @@ pub fn check_raw<S: ActionSink>(
         | BuiltinLemma::DataEqRefl
         | BuiltinLemma::DataEqClosed
         | BuiltinLemma::DataEqFieldCongr { .. }
-        | BuiltinLemma::DataEqConstructedField { .. } => {
+        | BuiltinLemma::DataEqConstructedField { .. }
+        | BuiltinLemma::DivMod => {
             if !leaf.references.is_empty() {
                 return Ok(false);
             }
@@ -1683,6 +1684,7 @@ mod tests {
                 | BuiltinLemma::DataEqClosed
                 | BuiltinLemma::DataEqFieldCongr { .. }
                 | BuiltinLemma::DataEqConstructedField { .. } => Vec::new(),
+                BuiltinLemma::DivMod => Vec::new(),
             };
             assert_eq!(actual, expected, "候補の入口が二つに分かれている");
         }

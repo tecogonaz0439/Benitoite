@@ -26,8 +26,8 @@ use super::term::{check_sorts, clone_term, term_eq};
 use super::wide::WideInt;
 use crate::base::{BindingId, NodeId};
 use crate::types::refine::{
-    Comparison, ConName, FieldRef, FloatClass, FloatWidth, Measure, Pred, Sort, SortCtx, Term,
-    TermVar,
+    Comparison, ConName, FieldRef, FloatClass, FloatWidth, LogicBuiltin, Measure, Pred, Sort,
+    SortCtx, SymbolRef, Term, TermVar, logic_sig,
 };
 use crate::types::scope;
 
@@ -243,6 +243,7 @@ enum TermTask<'a> {
     Add,
     Neg,
     Scale(i128),
+    LogicApp(LogicBuiltin),
 }
 
 /// 項を観測する。代入があるときは変数を代入の項へ置き換えて観測する。
@@ -270,6 +271,10 @@ fn eval_term_exact<S: ActionSink>(
     phase: Phase,
     meter: &mut StepMeter<'_, S>,
 ) -> Result<Option<ClosedValue>, ProofStop> {
+    // Lean の `Term.observeExact` は記号の適用を観測しない（`app` の腕は `none`）。
+    if term.has_app() {
+        return Ok(None);
+    }
     let mut slot_failed = false;
     let value = eval_term_flagged(term, None, phase, meter, &mut slot_failed)?;
     Ok(if slot_failed { None } else { value })
@@ -377,9 +382,16 @@ fn eval_term_flagged<S: ActionSink>(
                         tasks.push(TermTask::Scale(*coefficient));
                         tasks.push(TermTask::Visit(argument));
                     }
-                    // 記号の適用は観測しない（Lean の `Term.observe`・`Term.observeExact` の
-                    // `app` は `none`）。
-                    Term::App { .. } => values.push(None),
+                    Term::App { head, arguments } => match (&head.symbol, arguments.as_slice()) {
+                        (SymbolRef::Builtin(builtin), [Some(left), Some(right)])
+                            if head.sig == logic_sig() =>
+                        {
+                            tasks.push(TermTask::LogicApp(*builtin));
+                            tasks.push(TermTask::Visit(right));
+                            tasks.push(TermTask::Visit(left));
+                        }
+                        _ => values.push(None),
+                    },
                 }
             }
             TermTask::Missing => values.push(None),
@@ -598,6 +610,38 @@ fn eval_term_flagged<S: ActionSink>(
                 values.push(Some(ClosedValue::Integer(
                     coefficient.mul(&value, phase, meter)?,
                 )));
+            }
+            TermTask::LogicApp(builtin) => {
+                let right = values.pop().ok_or(ProofStop::Malformed)?;
+                let left = values.pop().ok_or(ProofStop::Malformed)?;
+                let (Some(ClosedValue::Integer(left)), Some(ClosedValue::Integer(right))) =
+                    (left, right)
+                else {
+                    values.push(None);
+                    continue;
+                };
+                let Some(right_i128) = right.to_i128(phase, meter)? else {
+                    values.push(None);
+                    continue;
+                };
+                if right_i128 == 0 {
+                    values.push(None);
+                    continue;
+                }
+                let Some(left_i128) = left.to_i128(phase, meter)? else {
+                    values.push(None);
+                    continue;
+                };
+                let result = match builtin {
+                    LogicBuiltin::IntDiv => left_i128.checked_div(right_i128),
+                    LogicBuiltin::IntMod => left_i128.checked_rem(right_i128),
+                };
+                match result {
+                    Some(result) => values.push(Some(ClosedValue::Integer(WideInt::from_i128(
+                        result, phase, meter,
+                    )?))),
+                    None => values.push(None),
+                }
             }
         }
     }

@@ -702,8 +702,12 @@ fn constant_outside_width_is_rejected() {
 #[test]
 fn div_in_refinement_is_rejected_with_reason() {
     let rows = [
-        ("v div 2", "div"),
-        ("v mod 2", "mod"),
+        ("v div x", "div"),
+        ("v mod x", "mod"),
+        ("v div 0", "div"),
+        ("v mod 0", "mod"),
+        ("v div (0 - 0)", "div"),
+        ("v mod (2 - 2)", "mod"),
         ("v / 2", "/"),
         ("v * x", "*"),
         ("String.trim(\"a\")", "a function call"),
@@ -736,6 +740,42 @@ fn div_in_refinement_is_rejected_with_reason() {
                 );
             }
         }
+    }
+}
+
+#[test]
+fn div_mod_with_constant_divisor_are_lowered() {
+    let rows = [
+        "v div 2",
+        "v mod 2",
+        "v div (1 + 1)",
+        "v mod (0 - 1)",
+        "v mod (2 * 3)",
+        "(v + 1) mod 2",
+    ];
+    let terms: Vec<&str> = rows.iter().map(|term| *term).collect();
+    let (load, out) = resolve(&source_with_terms(&terms));
+    for (index, source_term) in rows.iter().enumerate() {
+        let names = names_for(
+            &load,
+            &out,
+            &format!("f{index}"),
+            &[
+                ("x", Sort::Integer),
+                ("n", Sort::Integer),
+                ("r", Sort::Data),
+            ],
+        );
+        let expr = predicate_rhs(&load, &format!("f{index}"));
+        let term = refine_lower::term(&ResolvedIndex::new(&out), &names, expr)
+            .unwrap_or_else(|diagnostic| panic!("{source_term}: {}", diagnostic.message));
+        assert!(
+            matches!(term, Term::App { ref head, .. }
+                if matches!(head.symbol, crate::types::refine::SymbolRef::Builtin(
+                    crate::types::refine::LogicBuiltin::IntDiv
+                        | crate::types::refine::LogicBuiltin::IntMod))),
+            "{source_term}: {term:?}"
+        );
     }
 }
 // 門: measure の引数に入れ子の measure や関数呼び出しを書けないことを守る。

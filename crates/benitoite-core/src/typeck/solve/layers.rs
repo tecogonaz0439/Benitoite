@@ -8,7 +8,9 @@ use crate::syntax::ast::{BinOp, CallExpr, UnOp};
 use crate::typeck::context::{Body, IArg, JoinRecord, JoinSource};
 use crate::typeck::infer::*;
 use crate::typeck::refine_value::ValueCandidate;
-use crate::types::refine::{BinderName, Comparison, Pred, Sort, Term, TermVar};
+use crate::types::refine::{
+    BinderName, Comparison, LogicBuiltin, Pred, Sort, Term, TermVar, logic_app,
+};
 use crate::types::variance::Polarity;
 use crate::types::{TyCon, builtin::BuiltinTypeId as B};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
@@ -2761,6 +2763,9 @@ impl PendingOperator {
             operands.iter().all(|ty| !ty.has_refinement()),
             "L1: 演算子の芯への層の混入"
         );
+        if matches!(self.op, OpName::Bin(BinOp::IntDiv | BinOp::Mod)) && !ctx.refined_context {
+            return base;
+        }
         let pred = match (self.op, operands.as_slice()) {
             (OpName::Bin(op), [left, right]) => {
                 let Some(precise) = precise_binary(op, left, right) else {
@@ -2796,6 +2801,14 @@ impl PendingOperator {
                             Box::new(left_slot),
                             Box::new(Term::Neg(Box::new(right_slot))),
                         ),
+                    ),
+                    PreciseBinary::IntDiv => Pred::Eq(
+                        Term::Var(TermVar::Bound(0)),
+                        logic_app(LogicBuiltin::IntDiv, left_slot, right_slot),
+                    ),
+                    PreciseBinary::IntMod => Pred::Eq(
+                        Term::Var(TermVar::Bound(0)),
+                        logic_app(LogicBuiltin::IntMod, left_slot, right_slot),
                     ),
                 }
             }
@@ -2848,6 +2861,10 @@ enum PreciseBinary {
     Add,
     /// 整数の減算。結果は同じ整数幅で、`v = lhs - rhs`。
     Sub,
+    /// 整数の商。結果は `v = intDiv(lhs, rhs)`。
+    IntDiv,
+    /// 整数の余り。結果は `v = intMod(lhs, rhs)`。
+    IntMod,
 }
 
 /// 演算子の精密な関係を選ぶ。被演算子の型が確定していて、精密な関係を与える
@@ -2870,6 +2887,12 @@ fn precise_binary(op: BinOp, left: &ITy, right: &ITy) -> Option<PreciseBinary> {
         }
         BinOp::Sub if integer_arithmetic(left) && integer_arithmetic(right) => {
             Some(PreciseBinary::Sub)
+        }
+        BinOp::IntDiv if integer_arithmetic(left) && integer_arithmetic(right) => {
+            Some(PreciseBinary::IntDiv)
+        }
+        BinOp::Mod if integer_arithmetic(left) && integer_arithmetic(right) => {
+            Some(PreciseBinary::IntMod)
         }
         BinOp::Add
         | BinOp::Sub

@@ -274,6 +274,8 @@ pub(super) struct Body<'a, 'd> {
     pub eager_refined_results: BTreeSet<u32>,
     /// この本体で作った篩の義務。解く段がまだ無いので、観測と報告に使う。
     pub refine_obligations: Vec<RefineObligation>,
+    /// この本体の署名・注釈・義務のいずれかに篩の型が現れたか。
+    pub refined_context: bool,
     /// 局所をそのまま返す式とブロックの位置から、参照した束縛を引く。
     pub(super) refine_value_sources: HashMap<Span, BindingId>,
     /// 値の流れの義務ごとの、出どころの束縛。証明に渡す値の項とは別に保つ。
@@ -500,6 +502,8 @@ impl<'a, 'd> Body<'a, 'd> {
         });
         let effect = solver.fresh_effect();
         let ret = Some(lift(&scheme.ret));
+        let refined_context =
+            scheme.params.iter().any(|t| t.has_refinement()) || scheme.ret.has_refinement();
         Self {
             owner: None,
             proof,
@@ -528,6 +532,7 @@ impl<'a, 'd> Body<'a, 'd> {
             expected_destinations: BodyNodeMap::default(),
             eager_refined_results: BTreeSet::new(),
             refine_obligations: vec![],
+            refined_context,
             refine_value_sources: HashMap::new(),
             refine_obligation_sources: HashMap::new(),
             pending_facts: vec![],
@@ -947,6 +952,9 @@ impl<'a, 'd> Body<'a, 'd> {
 
     /// 理由の位置が流す式かブロックを指す義務を積む。合成した義務には使わない。
     pub(super) fn push_refine_flow(&mut self, obligation: RefineObligation) -> usize {
+        if obligation.from.has_refinement() || obligation.to.has_refinement() {
+            self.refined_context = true;
+        }
         let index = self.refine_obligations.len();
         let source = match &obligation.value {
             Some(Term::Var(TermVar::Local(binding))) => Some(*binding),
@@ -1125,7 +1133,11 @@ impl<'a, 'd> Body<'a, 'd> {
         {
             ITy::Error
         } else {
-            lift(&ty)
+            let lifted = lift(&ty);
+            if lifted.has_refinement() {
+                self.refined_context = true;
+            }
+            lifted
         }
     }
     /// 名前付きの呼び出しの解決を待つ局所も、既知の署名の結果の外形を読める。

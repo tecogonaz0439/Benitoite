@@ -16,7 +16,8 @@ use super::super::steps::{ActionSink, Operation, Phase, ProofStop, StepMeter};
 use super::super::term::{clone_term, term_eq};
 use super::field;
 use crate::types::refine::{
-    Comparison, ConName, FieldRef, FloatClass, FloatWidth, Measure, Pred, Sort, Term,
+    Comparison, ConName, FieldRef, FloatClass, FloatWidth, LogicBuiltin, Measure, Pred, Sort, Term,
+    logic_app,
 };
 use crate::types::scope;
 
@@ -168,6 +169,7 @@ pub fn candidates<S: ActionSink>(
             reference,
             constructors,
         } => data_eq_constructed_field(reference, constructors, arguments, phase, meter),
+        BuiltinLemma::DivMod => div_mod(arguments, phase, meter),
         // 閉じた葉と長さの葉の候補は空である（Lean の `_ => []`）。
         BuiltinLemma::Closed | BuiltinLemma::LengthNonnegative => Ok(Vec::new()),
     }
@@ -190,6 +192,135 @@ fn list_value_length<S: ActionSink>(
     let count = integer_term(length, phase, meter)?;
     meter.work(phase, Operation::Element)?;
     Ok(vec![Pred::Eq(measured, count)])
+}
+
+fn div_mod_term<S: ActionSink>(
+    builtin: LogicBuiltin,
+    dividend: &Term,
+    divisor: i128,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Term, ProofStop> {
+    let left = clone_term(dividend, phase, meter)?;
+    let right = integer_term(divisor, phase, meter)?;
+    // 適用の節と二つの引数の位置を作る。
+    meter.work(phase, Operation::Element)?;
+    meter.work(phase, Operation::Element)?;
+    meter.work(phase, Operation::Element)?;
+    Ok(logic_app(builtin, left, right))
+}
+
+fn div_mod_scale<S: ActionSink>(
+    coefficient: i128,
+    argument: &Term,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Term, ProofStop> {
+    let argument = clone_term(argument, phase, meter)?;
+    meter.work(phase, Operation::Element)?;
+    Ok(Term::Scale(coefficient, Box::new(argument)))
+}
+
+fn div_mod_add<S: ActionSink>(
+    left: &Term,
+    right: &Term,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Term, ProofStop> {
+    let left = clone_term(left, phase, meter)?;
+    let right = clone_term(right, phase, meter)?;
+    meter.work(phase, Operation::Element)?;
+    Ok(Term::Add(Box::new(left), Box::new(right)))
+}
+
+fn div_mod_neg<S: ActionSink>(
+    argument: &Term,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Term, ProofStop> {
+    let argument = clone_term(argument, phase, meter)?;
+    meter.work(phase, Operation::Element)?;
+    Ok(Term::Neg(Box::new(argument)))
+}
+
+fn div_mod_eq<S: ActionSink>(
+    left: &Term,
+    right: &Term,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Pred, ProofStop> {
+    let left = clone_term(left, phase, meter)?;
+    let right = clone_term(right, phase, meter)?;
+    meter.work(phase, Operation::Element)?;
+    Ok(Pred::Eq(left, right))
+}
+
+fn div_mod_le<S: ActionSink>(
+    left: &Term,
+    right: &Term,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Pred, ProofStop> {
+    let left = clone_term(left, phase, meter)?;
+    let right = clone_term(right, phase, meter)?;
+    meter.work(phase, Operation::Element)?;
+    Ok(Pred::Le(left, right))
+}
+
+fn div_mod_lt<S: ActionSink>(
+    left: &Term,
+    right: &Term,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Pred, ProofStop> {
+    let left = clone_term(left, phase, meter)?;
+    let right = clone_term(right, phase, meter)?;
+    meter.work(phase, Operation::Element)?;
+    Ok(Pred::Lt(left, right))
+}
+
+fn div_mod<S: ActionSink>(
+    arguments: &[Term],
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Vec<Pred>, ProofStop> {
+    let [dividend, Term::Integer(divisor)] = arguments else {
+        return Ok(Vec::new());
+    };
+    if *divisor == 0 || *divisor == i128::MIN {
+        return Ok(Vec::new());
+    }
+    let limit = divisor
+        .checked_abs()
+        .ok_or(ProofStop::Malformed)?
+        .checked_sub(1)
+        .ok_or(ProofStop::Malformed)?;
+    let quotient = div_mod_term(LogicBuiltin::IntDiv, dividend, *divisor, phase, meter)?;
+    let remainder = div_mod_term(LogicBuiltin::IntMod, dividend, *divisor, phase, meter)?;
+    let scaled = div_mod_scale(*divisor, &quotient, phase, meter)?;
+    let sum = div_mod_add(&scaled, &remainder, phase, meter)?;
+    let relation = div_mod_eq(dividend, &sum, phase, meter)?;
+    let zero = integer_term(0, phase, meter)?;
+    let nonneg_low = div_mod_le(&zero, dividend, phase, meter)?;
+    let remainder_low = div_mod_term(LogicBuiltin::IntMod, dividend, *divisor, phase, meter)?;
+    let nonneg_rem = div_mod_le(&zero, &remainder_low, phase, meter)?;
+    let limit_term = integer_term(limit, phase, meter)?;
+    let remainder_high = div_mod_term(LogicBuiltin::IntMod, dividend, *divisor, phase, meter)?;
+    let upper = div_mod_le(&remainder_high, &limit_term, phase, meter)?;
+    let nonneg_inner = conjunction(nonneg_rem, upper, phase, meter)?;
+    let nonneg = conjunction(nonneg_low, nonneg_inner, phase, meter)?;
+    let below_zero = div_mod_lt(dividend, &zero, phase, meter)?;
+    let neg_limit_term = integer_term(limit, phase, meter)?;
+    let neg_limit = div_mod_neg(&neg_limit_term, phase, meter)?;
+    let neg_remainder_low = div_mod_term(LogicBuiltin::IntMod, dividend, *divisor, phase, meter)?;
+    let neg_low = div_mod_le(&neg_limit, &neg_remainder_low, phase, meter)?;
+    let neg_remainder_high = div_mod_term(LogicBuiltin::IntMod, dividend, *divisor, phase, meter)?;
+    let neg_high = div_mod_le(&neg_remainder_high, &zero, phase, meter)?;
+    let neg_inner = conjunction(neg_low, neg_high, phase, meter)?;
+    let negative = conjunction(below_zero, neg_inner, phase, meter)?;
+    let bounds = disjunction(nonneg, negative, phase, meter)?;
+    let predicate = conjunction(relation, bounds, phase, meter)?;
+    Ok(vec![predicate])
 }
 
 /// `measureNonnegative [t]` は、7 種の measure の非負性をこの順に返す。

@@ -1206,6 +1206,52 @@ fn binary(ctx: &mut Body<'_, '_>, e: &BinaryExpr) -> ITy {
     ctx.value_context = outer;
     binary_constraints(ctx, e, a, b)
 }
+/// 定数の整数の式を畳む。幅付きの整数のリテラルと、加減算・単項の負号を読む。
+fn constant_integer_expression(ctx: &Body<'_, '_>, expr: &Expr) -> Option<i128> {
+    match expr {
+        Expr::Paren(paren) => constant_integer_expression(ctx, &paren.inner),
+        Expr::Lit(lit) => match ctx.decls.out.lit_values.get(lit.id)? {
+            crate::types::ConstValue::Integer(value) => Some(i128::from(*value)),
+            crate::types::ConstValue::Integer8(value) => Some(i128::from(*value)),
+            crate::types::ConstValue::Integer16(value) => Some(i128::from(*value)),
+            crate::types::ConstValue::Integer32(value) => Some(i128::from(*value)),
+            crate::types::ConstValue::UnsignedInteger16(value) => Some(i128::from(*value)),
+            crate::types::ConstValue::UnsignedInteger32(value) => Some(i128::from(*value)),
+            crate::types::ConstValue::UnsignedInteger64(value) => Some(i128::from(*value)),
+            crate::types::ConstValue::Byte(value) => Some(i128::from(*value)),
+            _ => None,
+        },
+        Expr::Unary(unary) if unary.op == UnOp::Neg => {
+            constant_integer_expression(ctx, &unary.operand)?.checked_neg()
+        }
+        Expr::Binary(binary) => {
+            let left = constant_integer_expression(ctx, &binary.lhs)?;
+            let right = constant_integer_expression(ctx, &binary.rhs)?;
+            match binary.op {
+                BinOp::Add => left.checked_add(right),
+                BinOp::Sub => left.checked_sub(right),
+                BinOp::Mul => left.checked_mul(right),
+                BinOp::IntDiv => {
+                    if right == 0 || right == i128::MIN {
+                        None
+                    } else {
+                        left.checked_div(right)
+                    }
+                }
+                BinOp::Mod => {
+                    if right == 0 || right == i128::MIN {
+                        None
+                    } else {
+                        left.checked_rem(right)
+                    }
+                }
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
+
 /// 第二相へ渡すのは出どころの型と値の候補だけであり、ここでは関係を選ばない。
 /// 値の式でない被演算子は closeCallResult が層を除くので保持しない（設計書 02-05「Determining refinement layers」）。
 #[inline(never)]
@@ -1221,6 +1267,8 @@ fn defer_binary_relation(
             e.op,
             BinOp::Add
                 | BinOp::Sub
+                | BinOp::IntDiv
+                | BinOp::Mod
                 | BinOp::Lt
                 | BinOp::Le
                 | BinOp::Gt
@@ -1231,10 +1279,21 @@ fn defer_binary_relation(
     {
         return;
     }
-    let Some(left_value) = super::refine_value::value_candidate(ctx, &e.lhs) else {
+    let constant_operand = |expr: &Expr| -> Option<super::refine_value::ValueCandidate> {
+        if !matches!(e.op, BinOp::IntDiv | BinOp::Mod) {
+            return None;
+        }
+        constant_integer_expression(ctx, expr)
+            .map(|value| super::refine_value::ValueCandidate::Term(Term::Integer(value)))
+    };
+    let Some(left_value) =
+        super::refine_value::value_candidate(ctx, &e.lhs).or_else(|| constant_operand(&e.lhs))
+    else {
         return;
     };
-    let Some(right_value) = super::refine_value::value_candidate(ctx, &e.rhs) else {
+    let Some(right_value) =
+        super::refine_value::value_candidate(ctx, &e.rhs).or_else(|| constant_operand(&e.rhs))
+    else {
         return;
     };
     ctx.solver.layer_operator(

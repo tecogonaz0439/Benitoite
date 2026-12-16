@@ -626,6 +626,22 @@ fn run_eq<S: ActionSink>(
                         }
                         tasks.push(EqTask::Term(left, right));
                     }
+                    (
+                        Term::App {
+                            head: left_head,
+                            arguments: left_arguments,
+                        },
+                        Term::App {
+                            head: right_head,
+                            arguments: right_arguments,
+                        },
+                    ) => {
+                        if left_head != right_head || left_arguments.len() != right_arguments.len()
+                        {
+                            return Ok(false);
+                        }
+                        push_eq_slots(&mut tasks, left_arguments, right_arguments);
+                    }
                     // 構成子が違えば偽である。上の判別で構成子が同じことを確かめて
                     // いるので、この腕へは来ない。
                     _ => return Ok(false),

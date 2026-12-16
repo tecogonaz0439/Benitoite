@@ -727,8 +727,9 @@ fn refined_values_follow_lean_type_adapter() {
         );
     }
 
-    // 区間で `m` が 7 と分かっても、篩の義務は受理しない。篩型の戻り値は
-    // 区間の結果を狭めないので、どちらも E0474 のままである。
+    // 区間で `m` が 7 と分かっても、篩の義務は受理しない。ただし定数の除算の
+    // `14 div 2` には商の関係が付くので、`refined_div` はその関係で受理され、
+    // 区間の結果を狭めない `refined_result` だけが E0474 のままである。
     let rejected = "function refined_div(n: Integer) -> Integer{v | 7 = v}\n bind m <- 14 div 2\n return m\nend function\nfunction refined_result(n: Integer) -> Integer{v | 7 = v}\n return n\nend function\nfunction main() -> Unit\n ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     let codes: Vec<_> = diagnostics
@@ -736,7 +737,7 @@ fn refined_values_follow_lean_type_adapter() {
         .filter(|diagnostic| diagnostic.is_error())
         .map(|diagnostic| diagnostic.code)
         .collect();
-    assert_eq!(codes, vec![Some(crate::diag::DiagCode::E0474); 2]);
+    assert_eq!(codes, vec![Some(crate::diag::DiagCode::E0474)]);
     assert!(
         diagnostics
             .iter()

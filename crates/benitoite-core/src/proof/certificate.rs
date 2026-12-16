@@ -161,6 +161,8 @@ pub enum BuiltinLemma {
         /// 関係を結ぶ構成子の名前の列。
         constructors: Vec<ConName>,
     },
+    /// 0 でない定数の除数による整数の商と余りの関係。
+    DivMod,
 }
 
 /// 検査に渡す葉。Lean の `PreparedLeaf` と同じ欄を持つ。
@@ -1197,6 +1199,7 @@ mod tests {
             BuiltinLemma::DataEqClosed => 17,
             BuiltinLemma::DataEqFieldCongr { .. } => 18,
             BuiltinLemma::DataEqConstructedField { .. } => 19,
+            BuiltinLemma::DivMod => 20,
         }
     }
 

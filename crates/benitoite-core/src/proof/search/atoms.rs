@@ -29,7 +29,8 @@ use super::super::steps::{ActionSink, Operation, Phase, ProofStop, StepMeter};
 use super::super::term::{clone_pred, clone_term, pred_eq, pred_hash, term_eq, term_hash};
 use super::branch::Branch;
 use crate::types::refine::{
-    Comparison, ConName, FieldRef, FloatClass, FloatWidth, Measure, Pred, Sort, Term,
+    Comparison, ConName, FieldRef, FloatClass, FloatWidth, LogicBuiltin, Measure, Pred, Sort,
+    SymbolRef, Term, logic_sig,
 };
 
 /// 探索の段。候補の生成もこの段で数える。
@@ -71,6 +72,7 @@ pub(super) enum LemmaKind {
         reference: FieldRef,
         constructors: Vec<ConName>,
     },
+    DivMod,
 }
 
 impl LemmaKind {
@@ -107,6 +109,7 @@ impl LemmaKind {
                 reference,
                 constructors,
             },
+            Self::DivMod => BuiltinLemma::DivMod,
         }
     }
 
@@ -129,6 +132,7 @@ impl LemmaKind {
             Self::DataEqClosed => 17,
             Self::DataEqFieldCongr { .. } => 18,
             Self::DataEqConstructedField { .. } => 19,
+            Self::DivMod => 20,
         }
     }
 }
@@ -156,6 +160,7 @@ pub(super) fn lemma_tag(lemma: &BuiltinLemma) -> u8 {
         BuiltinLemma::DataEqClosed => 17,
         BuiltinLemma::DataEqFieldCongr { .. } => 18,
         BuiltinLemma::DataEqConstructedField { .. } => 19,
+        BuiltinLemma::DivMod => 20,
     }
 }
 
@@ -342,6 +347,8 @@ pub(super) enum Trigger {
         value: Term,
         slot: Term,
     },
+    /// 鍵の表に、0 でない定数の除数による整数の商または余りの適用がある。
+    DivMod { key: u32 },
 }
 
 /// 枝の事実の `position` 番目が、それより前の反対の符号の原子と対になるなら
@@ -860,6 +867,38 @@ impl<'id, S: ActionSink> Apply<'_, 'id, S> {
                     schema::candidates(&kind.clone().into_lemma(), &arguments, PHASE, self.meter)?;
                 for candidate in candidates {
                     if let Some(leaf) = self.try_candidate(kind.clone(), &arguments, candidate)? {
+                        return Ok(Some(leaf));
+                    }
+                }
+                Ok(None)
+            }
+            Trigger::DivMod { key } => {
+                let Some(term) = self.trigger_key(*key)? else {
+                    return Ok(None);
+                };
+                let (dividend, divisor) = {
+                    let Term::App { arguments, .. } = &term else {
+                        return Ok(None);
+                    };
+                    let [Some(dividend), Some(Term::Integer(divisor))] = arguments.as_slice()
+                    else {
+                        return Ok(None);
+                    };
+                    if *divisor == 0 || *divisor == i128::MIN {
+                        return Ok(None);
+                    }
+                    (clone_term(dividend, PHASE, self.meter)?, *divisor)
+                };
+                let mut leaf_arguments = Vec::new();
+                push_argument(&mut leaf_arguments, dividend, self.meter)?;
+                self.meter.work(PHASE, Operation::Element)?;
+                push_argument(&mut leaf_arguments, Term::Integer(divisor), self.meter)?;
+                let candidates =
+                    schema::candidates(&BuiltinLemma::DivMod, &leaf_arguments, PHASE, self.meter)?;
+                for candidate in candidates {
+                    if let Some(leaf) =
+                        self.try_candidate(LemmaKind::DivMod, &leaf_arguments, candidate)?
+                    {
                         return Ok(Some(leaf));
                     }
                 }
@@ -1793,6 +1832,26 @@ fn pred_has_field_or_value(pred: &Pred) -> bool {
 /// 閉じた述語を最初に置く。閉じて偽の正の literal には `Not(atom)` の葉を足すと、
 /// 枝の正の原子と `closeAtom` の対になってすぐに閉じる。その後に、線形式の鍵と、
 /// 補題の前件になる原子の契機を足す。
+/// 整数の商・余りの適用で、除数が 0 でない整数の定数のものなら、その項を返す。
+fn div_mod_key(term: &Term) -> Option<&Term> {
+    let Term::App { head, arguments } = term else {
+        return None;
+    };
+    let SymbolRef::Builtin(LogicBuiltin::IntDiv | LogicBuiltin::IntMod) = &head.symbol else {
+        return None;
+    };
+    if head.sig != logic_sig() {
+        return None;
+    }
+    let [Some(dividend), Some(Term::Integer(divisor))] = arguments.as_slice() else {
+        return None;
+    };
+    if *divisor == 0 || *divisor == i128::MIN {
+        return None;
+    }
+    Some(dividend)
+}
+
 fn collect_triggers_base<S: ActionSink>(
     branch: &Branch<'_>,
     arena: &NnfArena,
@@ -1815,6 +1874,12 @@ fn collect_triggers_base<S: ActionSink>(
                         continue;
                     }
                     let key = u32::try_from(index).map_err(|_| ProofStop::Malformed)?;
+                    let Some(key_term) = keys.table().get(key) else {
+                        continue;
+                    };
+                    if div_mod_key(key_term).is_some() {
+                        push_trigger(&mut linear_triggers, Trigger::DivMod { key }, meter)?;
+                    }
                     let Some(Term::Measure(measure, argument)) = keys.table().get(key) else {
                         continue;
                     };
@@ -2358,6 +2423,9 @@ fn collect_triggers_optimized<S: ActionSink>(
                     let Some(key_term) = keys.table().get(key) else {
                         continue;
                     };
+                    if div_mod_key(key_term).is_some() {
+                        push_trigger(&mut linear_triggers, Trigger::DivMod { key }, meter)?;
+                    }
                     if matches!(key_term, Term::Field(..) | Term::DataValue { .. })
                         || matches!(
                             key_term,

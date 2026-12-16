@@ -11,7 +11,7 @@ use benitoite_core::typeck::TryKind;
 use benitoite_core::types::builtin::RangeIndex;
 use benitoite_core::types::builtin::{BuiltinTypeClass, BuiltinTypeId};
 use benitoite_core::types::check_plan::{self, EnvBinding, EnvLocal, EnvSource, RefineCheckPlan};
-use benitoite_core::types::refine::{Comparison, Measure, Pred, Sort, Term, TermVar};
+use benitoite_core::types::refine::{Comparison, LogicBuiltin, Measure, Pred, Sort, Term, TermVar};
 use benitoite_core::types::scope::Kind as RangeKind;
 use benitoite_core::types::{
     self, ConstValue, DictExpr, EffectName, EffectSet, Scheme, Ty, TyCon, TyHead, TypeArg, TypeArgs,
@@ -5130,6 +5130,28 @@ fn refined_comparison_name(name: &str) -> String {
     format!("{name}.refined")
 }
 
+/// 整数の `div`・`mod` の精密な別名を持つ七つの整数の型（Byte は含まない）。
+/// 並びは形式化の `StandardDivModPrecision.kinds` と同じである。
+fn refined_div_mod(op: c::OperatorKind, operand: BuiltinTypeId) -> Option<(String, Sort)> {
+    let operation = match op {
+        c::OperatorKind::IntDiv => "div",
+        c::OperatorKind::Mod => "mod",
+        _ => return None,
+    };
+    match operand {
+        BuiltinTypeId::INTEGER
+        | BuiltinTypeId::INTEGER8
+        | BuiltinTypeId::INTEGER16
+        | BuiltinTypeId::INTEGER32
+        | BuiltinTypeId::UNSIGNED_INTEGER16
+        | BuiltinTypeId::UNSIGNED_INTEGER32
+        | BuiltinTypeId::UNSIGNED_INTEGER64 => {}
+        _ => return None,
+    }
+    let module = operand.def()?.name;
+    Some((format!("%{module}.{operation}.refined"), Sort::Integer))
+}
+
 /// `=`・`<>` の精密な別名を持つ十五のスカラーの型。並びは形式化の
 /// `StandardEqualityPrecision.entries` と同じである。
 pub(super) const REFINED_EQUALITY_OPERANDS: [BuiltinTypeId; 15] = [
@@ -5234,6 +5256,8 @@ fn operator_exchange_name(
 ) -> Result<String, String> {
     Ok(if refined_comparison(op, operand)?.is_some() {
         refined_comparison_name(name)
+    } else if let Some((alias, _)) = refined_div_mod(op, operand) {
+        alias
     } else {
         name.to_owned()
     })

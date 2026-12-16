@@ -2170,7 +2170,7 @@ fn show_term(
                     out.push('$');
                     out.push_str(&index.to_string());
                 }
-                refine::SymbolRef::Builtin(builtin) => match *builtin {},
+                refine::SymbolRef::Builtin(builtin) => out.push_str(builtin.name()),
             }
             out.push('(');
             show_slots(arguments, binder, names, bounds, out);

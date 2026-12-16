@@ -331,6 +331,7 @@ impl<S: Syntax> Encoder<'_, S> {
                     .collect::<Result<Vec<_>, _>>()?;
                 json!({"dataEqConstructedField":{"ref":self.syntax.field_ref(reference)?,"constructors":constructors}})
             }
+            BuiltinLemma::DivMod => json!("divMod"),
         };
         let predicate = self.syntax.predicate(&leaf.predicate, false)?;
         let arguments = leaf

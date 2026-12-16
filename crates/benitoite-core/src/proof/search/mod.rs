@@ -732,6 +732,7 @@ fn copy_lemma<S: ActionSink>(
                 constructors: copied,
             }
         }
+        BuiltinLemma::DivMod => BuiltinLemma::DivMod,
     })
 }
 
