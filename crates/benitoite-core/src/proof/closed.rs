@@ -27,7 +27,7 @@ use super::wide::WideInt;
 use crate::base::{BindingId, NodeId};
 use crate::types::refine::{
     Comparison, ConName, FieldRef, FloatClass, FloatWidth, LogicBuiltin, Measure, Pred, Sort,
-    SortCtx, SymbolRef, Term, TermVar, logic_sig,
+    SortCtx, SortSlot, SymbolRef, Term, TermVar,
 };
 use crate::types::scope;
 
@@ -243,7 +243,12 @@ enum TermTask<'a> {
     Add,
     Neg,
     Scale(i128),
-    LogicApp(LogicBuiltin),
+    LogicApp {
+        builtin: LogicBuiltin,
+        result: &'a SortSlot,
+        arguments: &'a [Option<Term>],
+        signature: &'a [SortSlot],
+    },
 }
 
 /// 項を観測する。代入があるときは変数を代入の項へ置き換えて観測する。
@@ -382,13 +387,23 @@ fn eval_term_flagged<S: ActionSink>(
                         tasks.push(TermTask::Scale(*coefficient));
                         tasks.push(TermTask::Visit(argument));
                     }
-                    Term::App { head, arguments } => match (&head.symbol, arguments.as_slice()) {
-                        (SymbolRef::Builtin(builtin), [Some(left), Some(right)])
-                            if head.sig == logic_sig() =>
+                    Term::App { head, arguments } => match &head.symbol {
+                        SymbolRef::Builtin(builtin)
+                            if matches!(head.sig.result, SortSlot::Fixed(_))
+                                && arguments.len() == builtin_arity(*builtin)
+                                && arguments.iter().all(Option::is_some) =>
                         {
-                            tasks.push(TermTask::LogicApp(*builtin));
-                            tasks.push(TermTask::Visit(right));
-                            tasks.push(TermTask::Visit(left));
+                            tasks.push(TermTask::LogicApp {
+                                builtin: *builtin,
+                                result: &head.sig.result,
+                                arguments,
+                                signature: &head.sig.arguments,
+                            });
+                            for slot in arguments.iter().rev() {
+                                if let Some(term) = slot {
+                                    tasks.push(TermTask::Visit(term));
+                                }
+                            }
                         }
                         _ => values.push(None),
                     },
@@ -611,41 +626,204 @@ fn eval_term_flagged<S: ActionSink>(
                     coefficient.mul(&value, phase, meter)?,
                 )));
             }
-            TermTask::LogicApp(builtin) => {
-                let right = values.pop().ok_or(ProofStop::Malformed)?;
-                let left = values.pop().ok_or(ProofStop::Malformed)?;
-                let (Some(ClosedValue::Integer(left)), Some(ClosedValue::Integer(right))) =
-                    (left, right)
-                else {
-                    values.push(None);
-                    continue;
-                };
-                let Some(right_i128) = right.to_i128(phase, meter)? else {
-                    values.push(None);
-                    continue;
-                };
-                if right_i128 == 0 {
+            TermTask::LogicApp {
+                builtin,
+                result: result_slot,
+                arguments,
+                signature,
+            } => {
+                let mut args = Vec::with_capacity(arguments.len());
+                for _ in 0..arguments.len() {
+                    let value = values.pop().ok_or(ProofStop::Malformed)?;
+                    args.push(value);
+                }
+                args.reverse();
+                // 引数の観測が無いとき、または署名の位置の sort と違うときは
+                // 適用の観測を持たない（Lean の `observeAppArgs`）。
+                let checked = args.iter().all(Option::is_some)
+                    && args.iter().zip(signature).all(|(value, slot)| {
+                        match (value.as_ref(), view_sort(slot)) {
+                            (Some(value), Some(expected)) => value_sort(value) == Some(expected),
+                            (Some(_), None) => true,
+                            (None, _) => false,
+                        }
+                    });
+                if !checked {
                     values.push(None);
                     continue;
                 }
-                let Some(left_i128) = left.to_i128(phase, meter)? else {
+                let observed = match builtin {
+                    LogicBuiltin::IntDiv | LogicBuiltin::IntMod => {
+                        let [
+                            Some(ClosedValue::Integer(left)),
+                            Some(ClosedValue::Integer(right)),
+                        ] = args.as_slice()
+                        else {
+                            values.push(None);
+                            continue;
+                        };
+                        let Some(right_i128) = right.to_i128(phase, meter)? else {
+                            values.push(None);
+                            continue;
+                        };
+                        if right_i128 == 0 {
+                            values.push(None);
+                            continue;
+                        }
+                        let Some(left_i128) = left.to_i128(phase, meter)? else {
+                            values.push(None);
+                            continue;
+                        };
+                        let result = match builtin {
+                            LogicBuiltin::IntDiv => left_i128.checked_div(right_i128),
+                            LogicBuiltin::IntMod => left_i128.checked_rem(right_i128),
+                            LogicBuiltin::ListAt | LogicBuiltin::ListSlice => None,
+                        };
+                        match result {
+                            Some(result) => Some(ClosedValue::Integer(WideInt::from_i128(
+                                result, phase, meter,
+                            )?)),
+                            None => None,
+                        }
+                    }
+                    LogicBuiltin::ListAt => {
+                        let [
+                            Some(ClosedValue::Term(Term::ListValue(slots))),
+                            Some(ClosedValue::Integer(index)),
+                        ] = args.as_slice()
+                        else {
+                            values.push(None);
+                            continue;
+                        };
+                        let Some(index) = index.to_i128(phase, meter)? else {
+                            values.push(None);
+                            continue;
+                        };
+                        if index < 0 {
+                            values.push(None);
+                            continue;
+                        }
+                        let Ok(index) = usize::try_from(index) else {
+                            values.push(None);
+                            continue;
+                        };
+                        let Some(Some(term)) = slots.get(index) else {
+                            values.push(None);
+                            continue;
+                        };
+                        if let Term::TargetValue(target) = term
+                            && !target_is_wf(target)
+                        {
+                            values.push(None);
+                            continue;
+                        }
+                        Some(closed_from_term(term.clone(), phase, meter)?)
+                    }
+                    LogicBuiltin::ListSlice => {
+                        let [
+                            Some(ClosedValue::Term(Term::ListValue(slots))),
+                            Some(ClosedValue::Integer(start)),
+                            Some(ClosedValue::Integer(stop)),
+                        ] = args.as_slice()
+                        else {
+                            values.push(None);
+                            continue;
+                        };
+                        let start = start.to_i128(phase, meter)?;
+                        let stop = stop.to_i128(phase, meter)?;
+                        let (Some(start), Some(stop)) = (start, stop) else {
+                            values.push(None);
+                            continue;
+                        };
+                        let length = i128::try_from(slots.len()).ok();
+                        if let Some(length) = length
+                            && 0 <= start
+                            && start <= stop
+                            && stop <= length
+                        {
+                            let start = usize::try_from(start).unwrap_or(slots.len());
+                            let stop = usize::try_from(stop).unwrap_or(slots.len());
+                            let sliced = slots
+                                .get(start..stop)
+                                .map(ToOwned::to_owned)
+                                .unwrap_or_default();
+                            Some(ClosedValue::Term(Term::ListValue(sliced)))
+                        } else {
+                            None
+                        }
+                    }
+                };
+                let Some(observed) = observed else {
                     values.push(None);
                     continue;
                 };
-                let result = match builtin {
-                    LogicBuiltin::IntDiv => left_i128.checked_div(right_i128),
-                    LogicBuiltin::IntMod => left_i128.checked_rem(right_i128),
+                // 結果の sort が署名の結果と違うときは既定値にそろえる
+                // （Lean の `observeApp` の `alignTo`）。
+                let SortSlot::Fixed(expected) = result_slot else {
+                    values.push(None);
+                    continue;
                 };
-                match result {
-                    Some(result) => values.push(Some(ClosedValue::Integer(WideInt::from_i128(
-                        result, phase, meter,
-                    )?))),
-                    None => values.push(None),
+                if value_sort(&observed) == Some(expected.clone()) {
+                    values.push(Some(observed));
+                } else {
+                    values.push(Some(default_closed_value(expected, phase, meter)?));
                 }
             }
         }
     }
     values.pop().ok_or(ProofStop::Malformed)
+}
+
+/// 組込みの論理関数の引数の数。
+fn builtin_arity(builtin: LogicBuiltin) -> usize {
+    match builtin {
+        LogicBuiltin::IntDiv | LogicBuiltin::IntMod | LogicBuiltin::ListAt => 2,
+        LogicBuiltin::ListSlice => 3,
+    }
+}
+
+/// 署名の位置の見方で値をそろえる sort（Lean の `SortSlot.viewSort`）。
+fn view_sort(slot: &SortSlot) -> Option<Sort> {
+    match slot {
+        SortSlot::Fixed(Sort::Decimal)
+        | SortSlot::Fixed(Sort::Float64)
+        | SortSlot::Fixed(Sort::Float32)
+        | SortSlot::Fixed(Sort::Bytes)
+        | SortSlot::Fixed(Sort::Target(_))
+        | SortSlot::TVar(_)
+        | SortSlot::Unobserved => None,
+        SortSlot::Fixed(sort) => Some(sort.clone()),
+    }
+}
+
+/// 範囲の対象が整形式か（Lean の `Scope.Domain.Target.WF`）。
+fn target_is_wf(target: &scope::Target) -> bool {
+    fn name_wf(labels: &[String]) -> bool {
+        !labels.is_empty()
+            && labels.iter().all(|label| {
+                !label.is_empty()
+                    && !label.starts_with('-')
+                    && !label.ends_with('-')
+                    && label
+                        .bytes()
+                        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+            })
+            && !(labels.len() == 4
+                && labels
+                    .iter()
+                    .all(|label| label.bytes().all(|b| b.is_ascii_digit())))
+    }
+    match target {
+        scope::Target::Path(path) => path.parts().iter().all(|part| {
+            !matches!(part.as_str(), "" | "." | "..") && !part.contains(['/', '\\', '\0'])
+        }),
+        scope::Target::Host(scope::HostTarget::Name(name)) => name_wf(name.labels()),
+        scope::Target::Host(scope::HostTarget::Ip(_)) => true,
+        scope::Target::Endpoint(endpoint) => match &endpoint.host {
+            scope::HostTarget::Name(name) => name_wf(name.labels()),
+            scope::HostTarget::Ip(_) => true,
+        },
+    }
 }
 
 /// 観測した値を、位置の中へ置ける閉じた項にする。
@@ -4737,5 +4915,83 @@ mod tests {
             long_used >= short_used.saturating_add(scale_delta.saturating_mul(2)),
             "scale の大きい 0 の Decimal の使用数が scale に比例しない（{short_used} → {long_used}）"
         );
+    }
+
+    /// リストの要素・部分の記号の閉じた観測を Lean の `LogicBuiltin.eval` と
+    /// `observeApp` に合わせる。
+    #[test]
+    fn list_builtins_observe_like_lean() {
+        use crate::types::refine::{AppHead, list_at_app, list_slice_app, list_slice_sig};
+        let list = || {
+            Term::ListValue(vec![
+                Some(integer(10)),
+                Some(integer(20)),
+                Some(integer(30)),
+            ])
+        };
+        // listAt は範囲内の要素を返し、範囲外と欠けた位置は None。
+        assert_eq!(
+            integer_value(run_term(&list_at_app(&Sort::Integer, list(), integer(1)))),
+            Some(20)
+        );
+        for index in [-1, 3] {
+            assert_eq!(
+                run_term(&list_at_app(&Sort::Integer, list(), integer(index))),
+                None
+            );
+        }
+        let missing = Term::ListValue(vec![Some(integer(10)), None]);
+        assert_eq!(
+            run_term(&list_at_app(&Sort::Integer, missing, integer(1))),
+            None
+        );
+        // 署名の結果の sort と観測の sort が違えば既定値にそろえる（observeApp）。
+        assert!(matches!(
+            run_term(&list_at_app(&Sort::Character, list(), integer(0))),
+            Some(ClosedValue::Term(Term::Character('\0')))
+        ));
+        // listAt の引数の sort が署名と違えば観測しない。
+        assert_eq!(
+            run_term(&list_at_app(&Sort::Integer, integer(1), integer(0))),
+            None
+        );
+        // 範囲の対象の要素は、整形式ならそのまま値になる。
+        let target = scope::Target::Path(scope::Path::parse("/a").unwrap());
+        let targets = Term::ListValue(vec![Some(Term::TargetValue(target.clone()))]);
+        assert_eq!(
+            run_term(&list_at_app(
+                &Sort::Target(scope::Kind::Path),
+                targets,
+                integer(0)
+            )),
+            Some(ClosedValue::Term(Term::TargetValue(target)))
+        );
+
+        // listSlice は始め以上・終わりの手前未満の区間を返す。
+        let slice = || list_slice_app(list(), integer(1), integer(3));
+        assert_eq!(
+            run_term(&slice()),
+            Some(ClosedValue::Term(Term::ListValue(vec![
+                Some(integer(20)),
+                Some(integer(30)),
+            ])))
+        );
+        for (start, stop) in [(-1, 2), (2, 1), (0, 4)] {
+            assert_eq!(
+                run_term(&list_slice_app(list(), integer(start), integer(stop))),
+                None
+            );
+        }
+        // 署名の結果が list でないと、観測したリストを既定値にそろえる。
+        let mut sig = list_slice_sig();
+        sig.result = SortSlot::Fixed(Sort::Integer);
+        let wrong_result = Term::App {
+            head: Box::new(AppHead {
+                symbol: SymbolRef::Builtin(LogicBuiltin::ListSlice),
+                sig,
+            }),
+            arguments: vec![Some(list()), Some(integer(1)), Some(integer(3))],
+        };
+        assert_eq!(integer_value(run_term(&wrong_result)), Some(0));
     }
 }

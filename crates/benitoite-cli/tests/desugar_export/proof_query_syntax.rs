@@ -129,6 +129,8 @@ fn read_symbol_ref(value: &Value) -> Result<SymbolRef, String> {
             match string(field(body, "b")?)? {
                 "intDiv" => Ok(SymbolRef::Builtin(LogicBuiltin::IntDiv)),
                 "intMod" => Ok(SymbolRef::Builtin(LogicBuiltin::IntMod)),
+                "listAt" => Ok(SymbolRef::Builtin(LogicBuiltin::ListAt)),
+                "listSlice" => Ok(SymbolRef::Builtin(LogicBuiltin::ListSlice)),
                 name => Err(format!("unknown logic builtin: {name}")),
             }
         }
@@ -853,5 +855,26 @@ impl super::certificate_json::Syntax for Syntax<'_> {
 
     fn integer(&self, value: i128) -> Value {
         integer_image(value)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn list_builtin_symbol_names_round_trip() {
+        for (name, builtin) in [
+            ("listAt", LogicBuiltin::ListAt),
+            ("listSlice", LogicBuiltin::ListSlice),
+        ] {
+            let value = json!({"builtin":{"b":name}});
+            assert_eq!(
+                read_symbol_ref(&value).map_err(|error| error.to_string()),
+                Ok(SymbolRef::Builtin(builtin))
+            );
+            assert_eq!(symbol_ref_image(&SymbolRef::Builtin(builtin)), value);
+        }
+        assert!(read_symbol_ref(&json!({"builtin":{"b":"unknown"}})).is_err());
     }
 }

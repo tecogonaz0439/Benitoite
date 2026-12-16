@@ -733,6 +733,19 @@ fn copy_lemma<S: ActionSink>(
             }
         }
         BuiltinLemma::DivMod => BuiltinLemma::DivMod,
+        BuiltinLemma::ListSliceLength => BuiltinLemma::ListSliceLength,
+        BuiltinLemma::ListAtSlice { sort, constructors } => {
+            let mut copied = Vec::new();
+            for constructor in constructors {
+                meter.work(ASSEMBLE_PHASE, Operation::Element)?;
+                copied.push(constructor.clone());
+            }
+            BuiltinLemma::ListAtSlice {
+                sort: copy_sort(sort),
+                constructors: copied,
+            }
+        }
+        BuiltinLemma::ListSliceWhole => BuiltinLemma::ListSliceWhole,
     })
 }
 
@@ -2648,6 +2661,108 @@ mod tests {
         assert!(
             !matches!(result, SearchResult::Closed(_)),
             "長さ 2 を超えるという偽の主張を閉じた"
+        );
+    }
+
+    /// リストの要素・部分の葉が、新しい記号の項を含む問い合わせを閉じる。
+    #[test]
+    fn list_symbol_leaves_close_like_lean() {
+        use crate::types::refine::{list_at_app, list_slice_app};
+        let x = var(0);
+        let a = var(1);
+        let b = var(2);
+        let i = var(3);
+        let stable = |term: Term| Term::Add(Box::new(term), Box::new(int(0)));
+        let length_x = Term::Measure(Measure::ListLength, Box::new(x.clone()));
+        let width = Term::Add(
+            Box::new(b.clone()),
+            Box::new(Term::Neg(Box::new(a.clone()))),
+        );
+
+        // listSliceLength
+        let slice_length_problem = list_slice_app(x.clone(), stable(a.clone()), stable(b.clone()));
+        let goal = Pred::Eq(
+            Term::Measure(Measure::ListLength, Box::new(slice_length_problem)),
+            width.clone(),
+        );
+        let premises = vec![and(
+            le(int(0), a.clone()),
+            and(le(a.clone(), b.clone()), le(b.clone(), length_x.clone())),
+        )];
+        let (result, _, _) = run_search(&premises, &goal);
+        let tree = closed_tree(result);
+        assert_checked(&premises, &goal, &tree);
+        assert!(
+            builtin_count(&tree, &BuiltinLemma::ListSliceLength) >= 1,
+            "listSliceLength の葉が証明書に無い"
+        );
+
+        // listAtSlice（要素が整数）
+        let inner = list_slice_app(x.clone(), stable(a.clone()), stable(b.clone()));
+        let conclusion = Pred::Eq(
+            list_at_app(&Sort::Integer, inner, stable(i.clone())),
+            list_at_app(
+                &Sort::Integer,
+                x.clone(),
+                Term::Add(Box::new(a.clone()), Box::new(i.clone())),
+            ),
+        );
+        let premises = vec![and(
+            le(int(0), a.clone()),
+            and(
+                le(a.clone(), b.clone()),
+                and(
+                    le(b.clone(), length_x.clone()),
+                    and(le(int(0), i.clone()), Pred::Lt(i.clone(), width)),
+                ),
+            ),
+        )];
+        let (result, _, _) = run_search(&premises, &conclusion);
+        let tree = closed_tree(result);
+        assert_checked(&premises, &conclusion, &tree);
+        assert!(
+            builtin_count(
+                &tree,
+                &BuiltinLemma::ListAtSlice {
+                    sort: Sort::Integer,
+                    constructors: Vec::new(),
+                },
+            ) >= 1,
+            "listAtSlice の葉が証明書に無い"
+        );
+
+        // listSliceWhole
+        let whole_goal = Pred::ObsEq(
+            Sort::List,
+            list_slice_app(
+                x.clone(),
+                int(0),
+                Term::Measure(Measure::ListLength, Box::new(x.clone())),
+            ),
+            x.clone(),
+        );
+        let (result, _, _) = run_search(&[], &whole_goal);
+        let tree = closed_tree(result);
+        assert_checked(&[], &whole_goal, &tree);
+        assert!(
+            builtin_count(&tree, &BuiltinLemma::ListSliceWhole) >= 1,
+            "listSliceWhole の葉が証明書に無い"
+        );
+
+        // dataEqClosed の閉じた obsEq list 候補
+        let root = Term::ListValue(vec![Some(int(1)), Some(int(2)), Some(int(3))]);
+        let mid = Term::ListValue(vec![Some(int(2)), Some(int(3))]);
+        let stop = Term::Add(
+            Box::new(Term::Measure(Measure::ListLength, Box::new(root.clone()))),
+            Box::new(Term::Neg(Box::new(int(0)))),
+        );
+        let list_goal = Pred::ObsEq(Sort::List, mid, list_slice_app(root, int(1), stop));
+        let (result, _, _) = run_search(&[], &list_goal);
+        let tree = closed_tree(result);
+        assert_checked(&[], &list_goal, &tree);
+        assert!(
+            builtin_count(&tree, &BuiltinLemma::DataEqClosed) >= 1,
+            "dataEqClosed の葉が証明書に無い"
         );
     }
 

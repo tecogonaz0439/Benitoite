@@ -16,8 +16,8 @@ use super::super::steps::{ActionSink, Operation, Phase, ProofStop, StepMeter};
 use super::super::term::{clone_term, term_eq};
 use super::field;
 use crate::types::refine::{
-    Comparison, ConName, FieldRef, FloatClass, FloatWidth, LogicBuiltin, Measure, Pred, Sort, Term,
-    logic_app,
+    Comparison, ConName, FieldRef, FloatClass, FloatWidth, LogicBuiltin, Measure, Pred, Sort,
+    SymbolRef, Term, list_at_app, list_slice_app, list_slice_sig, logic_app,
 };
 use crate::types::scope;
 
@@ -170,6 +170,11 @@ pub fn candidates<S: ActionSink>(
             constructors,
         } => data_eq_constructed_field(reference, constructors, arguments, phase, meter),
         BuiltinLemma::DivMod => div_mod(arguments, phase, meter),
+        BuiltinLemma::ListSliceLength => list_slice_length(arguments, phase, meter),
+        BuiltinLemma::ListAtSlice { sort, constructors } => {
+            list_at_slice(sort, constructors, arguments, phase, meter)
+        }
+        BuiltinLemma::ListSliceWhole => list_slice_whole(arguments, phase, meter),
         // 閉じた葉と長さの葉の候補は空である（Lean の `_ => []`）。
         BuiltinLemma::Closed | BuiltinLemma::LengthNonnegative => Ok(Vec::new()),
     }
@@ -321,6 +326,224 @@ fn div_mod<S: ActionSink>(
     let bounds = disjunction(nonneg, negative, phase, meter)?;
     let predicate = conjunction(relation, bounds, phase, meter)?;
     Ok(vec![predicate])
+}
+
+/// `measure` の等号の右辺などに使う和の項を作る。両辺を複製し、節を作る。
+fn add_term<S: ActionSink>(
+    left: &Term,
+    right: &Term,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Term, ProofStop> {
+    let left = clone_term(left, phase, meter)?;
+    let right = clone_term(right, phase, meter)?;
+    meter.work(phase, Operation::Element)?;
+    Ok(Term::Add(Box::new(left), Box::new(right)))
+}
+
+/// 負号の項を作る。引数を複製し、節を作る。
+fn neg_term<S: ActionSink>(
+    argument: &Term,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Term, ProofStop> {
+    let argument = clone_term(argument, phase, meter)?;
+    meter.work(phase, Operation::Element)?;
+    Ok(Term::Neg(Box::new(argument)))
+}
+
+/// 引数のスロットに既定の 0 を渡すための `t + 0`（Lean の `stableInteger`）。
+fn stable_integer<S: ActionSink>(
+    term: &Term,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Term, ProofStop> {
+    let zero = integer_term(0, phase, meter)?;
+    add_term(term, &zero, phase, meter)
+}
+
+/// 左辺と右辺を複製して比較の節を作る。
+fn le_cloned<S: ActionSink>(
+    left: &Term,
+    right: &Term,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Pred, ProofStop> {
+    let left = clone_term(left, phase, meter)?;
+    let right = clone_term(right, phase, meter)?;
+    less_equal(left, right, phase, meter)
+}
+
+fn lt_cloned<S: ActionSink>(
+    left: &Term,
+    right: &Term,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Pred, ProofStop> {
+    let left = clone_term(left, phase, meter)?;
+    let right = clone_term(right, phase, meter)?;
+    less(left, right, phase, meter)
+}
+
+fn eq_cloned<S: ActionSink>(
+    left: &Term,
+    right: &Term,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Pred, ProofStop> {
+    let left = clone_term(left, phase, meter)?;
+    let right = clone_term(right, phase, meter)?;
+    equal(left, right, phase, meter)
+}
+
+/// `listAt(sort, list, index)` の適用を作る（Lean の `listAtTerm`）。
+fn list_at_term<S: ActionSink>(
+    sort: &Sort,
+    list: &Term,
+    index: &Term,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Term, ProofStop> {
+    let list = clone_term(list, phase, meter)?;
+    let index = clone_term(index, phase, meter)?;
+    // 適用の節と二つの引数の位置を作る。
+    meter.work(phase, Operation::Element)?;
+    meter.work(phase, Operation::Element)?;
+    meter.work(phase, Operation::Element)?;
+    Ok(list_at_app(sort, list, index))
+}
+
+/// `listSlice(list, start, stop)` の適用を作る（Lean の `listSliceTerm`）。
+fn list_slice_term<S: ActionSink>(
+    list: &Term,
+    start: &Term,
+    stop: &Term,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Term, ProofStop> {
+    let list = clone_term(list, phase, meter)?;
+    let start = clone_term(start, phase, meter)?;
+    let stop = clone_term(stop, phase, meter)?;
+    // 適用の節と三つの引数の位置を作る。
+    meter.work(phase, Operation::Element)?;
+    meter.work(phase, Operation::Element)?;
+    meter.work(phase, Operation::Element)?;
+    meter.work(phase, Operation::Element)?;
+    Ok(list_slice_app(list, start, stop))
+}
+
+/// 二項の観測の等号を作る。両辺を複製し、節を作る。
+fn obs_eq_pred<S: ActionSink>(
+    sort: &Sort,
+    left: &Term,
+    right: &Term,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Pred, ProofStop> {
+    let left = clone_term(left, phase, meter)?;
+    let right = clone_term(right, phase, meter)?;
+    meter.work(phase, Operation::Element)?;
+    Ok(Pred::ObsEq(sort.clone(), left, right))
+}
+
+/// 関係の整形式か（Lean の `FieldRelation.Valid` の `measure = none` の場合）。
+fn field_relation_valid(sort: &Sort, constructors: &[ConName]) -> bool {
+    match sort {
+        Sort::Target(_) => false,
+        Sort::Data => !constructors.is_empty(),
+        Sort::Integer
+        | Sort::Character
+        | Sort::Float64
+        | Sort::Float32
+        | Sort::Decimal
+        | Sort::Boolean
+        | Sort::Unit
+        | Sort::String
+        | Sort::List
+        | Sort::Bytes
+        | Sort::Map
+        | Sort::Set => true,
+    }
+}
+
+/// `listSliceLength [x, a, b]` は、部分リストの長さが区間の幅に等しいことを返す。
+fn list_slice_length<S: ActionSink>(
+    arguments: &[Term],
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Vec<Pred>, ProofStop> {
+    let [x, a, b] = arguments else {
+        return Ok(Vec::new());
+    };
+    let zero = integer_term(0, phase, meter)?;
+    let le0a = le_cloned(&zero, a, phase, meter)?;
+    let leab = le_cloned(a, b, phase, meter)?;
+    let length_x = measure_term(&Measure::ListLength, x, phase, meter)?;
+    let leblen = le_cloned(b, &length_x, phase, meter)?;
+    let ab_and_length = conjunction(leab, leblen, phase, meter)?;
+    let premise = conjunction(le0a, ab_and_length, phase, meter)?;
+    let stable_a = stable_integer(a, phase, meter)?;
+    let stable_b = stable_integer(b, phase, meter)?;
+    let slice = list_slice_term(x, &stable_a, &stable_b, phase, meter)?;
+    let slice_length = measure_term(&Measure::ListLength, &slice, phase, meter)?;
+    let neg_a = neg_term(a, phase, meter)?;
+    let width = add_term(b, &neg_a, phase, meter)?;
+    let equality = eq_cloned(&slice_length, &width, phase, meter)?;
+    Ok(vec![implication(premise, equality, phase, meter)?])
+}
+
+/// `listAtSlice(sort, cs) [x, a, b, i]` は、部分リストの要素と元のリストの
+/// 対応する要素が要素の sort の関係を持つことを返す。
+fn list_at_slice<S: ActionSink>(
+    sort: &Sort,
+    constructors: &[ConName],
+    arguments: &[Term],
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Vec<Pred>, ProofStop> {
+    let [x, a, b, i] = arguments else {
+        return Ok(Vec::new());
+    };
+    if !field_relation_valid(sort, constructors) {
+        return Ok(Vec::new());
+    }
+    let zero = integer_term(0, phase, meter)?;
+    let le0a = le_cloned(&zero, a, phase, meter)?;
+    let leab = le_cloned(a, b, phase, meter)?;
+    let length_x = measure_term(&Measure::ListLength, x, phase, meter)?;
+    let leblen = le_cloned(b, &length_x, phase, meter)?;
+    let le0i = le_cloned(&zero, i, phase, meter)?;
+    let neg_a = neg_term(a, phase, meter)?;
+    let width = add_term(b, &neg_a, phase, meter)?;
+    let lt_i = lt_cloned(i, &width, phase, meter)?;
+    let index_bounds = conjunction(le0i, lt_i, phase, meter)?;
+    let length_bounds = conjunction(leblen, index_bounds, phase, meter)?;
+    let ab_bounds = conjunction(leab, length_bounds, phase, meter)?;
+    let premise = conjunction(le0a, ab_bounds, phase, meter)?;
+    let stable_a = stable_integer(a, phase, meter)?;
+    let stable_b = stable_integer(b, phase, meter)?;
+    let inner_list = list_slice_term(x, &stable_a, &stable_b, phase, meter)?;
+    let stable_i = stable_integer(i, phase, meter)?;
+    let left = list_at_term(sort, &inner_list, &stable_i, phase, meter)?;
+    let sum = add_term(a, i, phase, meter)?;
+    let right = list_at_term(sort, x, &sum, phase, meter)?;
+    let conclusion = field::field_relation(sort, constructors, None, &left, &right, phase, meter)?;
+    Ok(vec![implication(premise, conclusion, phase, meter)?])
+}
+
+/// `listSliceWhole [x]` は、全体の部分リストと元のリストの観測の等しさを返す。
+fn list_slice_whole<S: ActionSink>(
+    arguments: &[Term],
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Vec<Pred>, ProofStop> {
+    let [x] = arguments else {
+        return Ok(Vec::new());
+    };
+    let zero = integer_term(0, phase, meter)?;
+    let length_x = measure_term(&Measure::ListLength, x, phase, meter)?;
+    let slice = list_slice_term(x, &zero, &length_x, phase, meter)?;
+    Ok(vec![obs_eq_pred(&Sort::List, &slice, x, phase, meter)?])
 }
 
 /// `measureNonnegative [t]` は、7 種の measure の非負性をこの順に返す。
@@ -1208,26 +1431,75 @@ fn data_eq_closed<S: ActionSink>(
     let [left, right] = arguments else {
         return Ok(Vec::new());
     };
-    // 記号の適用を含む項は候補にしない（Lean の `dataEqClosed` の `noApp`）。
+    let mut out = Vec::new();
+    // 記号の適用を含む項は深い見方の候補にしない（Lean の `dataEqClosed` の `noApp`）。
     // 深い見方が記号の意味に依るためである。構文だけの照らしで、数えない。
-    if left.has_app() || right.has_app() {
-        return Ok(Vec::new());
+    if !left.has_app() && !right.has_app() {
+        if term_is_closed(left, phase, meter)? && term_is_closed(right, phase, meter)? {
+            // 深い見方が得られない項（大きな整数の欄など）は候補にしない。既定値に
+            // 潰すと異なる値が等しく見えるためである。
+            if let (Some(left_seen), Some(right_seen)) = (
+                data_see_in(left, None, phase, meter)?,
+                data_see_in(right, None, phase, meter)?,
+            ) && left_seen == right_seen
+            {
+                out.push(data_eq_pred(left, right, phase, meter)?);
+            }
+        }
     }
-    if !term_is_closed(left, phase, meter)? || !term_is_closed(right, phase, meter)? {
-        return Ok(Vec::new());
+    // 左がリストの値、右が全体のスロット列の部分を取り出す適用形なら、
+    // 観測の等号の候補も返す（Lean の `listSliceShapeData`）。
+    if list_slice_shape_data(left, right) {
+        out.push(obs_eq_pred(&Sort::List, left, right, phase, meter)?);
     }
-    // 深い見方が得られない項（大きな整数の欄など）は候補にしない。既定値に
-    // 潰すと異なる値が等しく見えるためである。
-    let (Some(left_seen), Some(right_seen)) = (
-        data_see_in(left, None, phase, meter)?,
-        data_see_in(right, None, phase, meter)?,
-    ) else {
-        return Ok(Vec::new());
+    Ok(out)
+}
+
+/// 左がリストの値、右がその全体からの部分を取り出す `listSlice` の適用で、
+/// スロットの並びと区間が一致するか（Lean の `listSliceShapeData`）。
+pub(crate) fn list_slice_shape_data(left: &Term, right: &Term) -> bool {
+    let Term::ListValue(mid) = left else {
+        return false;
     };
-    if left_seen != right_seen {
-        return Ok(Vec::new());
+    let Term::App { head, arguments } = right else {
+        return false;
+    };
+    if head.symbol != SymbolRef::Builtin(LogicBuiltin::ListSlice) || head.sig != list_slice_sig() {
+        return false;
     }
-    Ok(vec![data_eq_pred(left, right, phase, meter)?])
+    let [
+        Some(Term::ListValue(root)),
+        Some(Term::Integer(lo)),
+        Some(Term::Add(measure, neg)),
+    ] = arguments.as_slice()
+    else {
+        return false;
+    };
+    let Term::Measure(Measure::ListLength, root2) = measure.as_ref() else {
+        return false;
+    };
+    let Term::Neg(hi) = neg.as_ref() else {
+        return false;
+    };
+    let Term::Integer(hi) = hi.as_ref() else {
+        return false;
+    };
+    let Term::ListValue(root2) = root2.as_ref() else {
+        return false;
+    };
+    if root != root2 || *lo < 0 || *hi < 0 {
+        return false;
+    }
+    let (Ok(start), Ok(end)) = (usize::try_from(*lo), usize::try_from(*hi)) else {
+        return false;
+    };
+    let Some(total) = start.checked_add(end) else {
+        return false;
+    };
+    if total > root.len() {
+        return false;
+    }
+    mid.as_slice() == &root[start..root.len() - end]
 }
 
 fn field_term<S: ActionSink>(

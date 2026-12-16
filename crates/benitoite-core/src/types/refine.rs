@@ -315,6 +315,10 @@ pub enum LogicBuiltin {
     IntDiv,
     /// 整数の余り（符号は被除数）。
     IntMod,
+    /// リストの要素（範囲の外では結果の sort の既定値）。
+    ListAt,
+    /// リストの部分（始めと終わりの手前。範囲の外では既定値）。
+    ListSlice,
 }
 
 impl LogicBuiltin {
@@ -323,6 +327,8 @@ impl LogicBuiltin {
         match self {
             Self::IntDiv => "intDiv",
             Self::IntMod => "intMod",
+            Self::ListAt => "listAt",
+            Self::ListSlice => "listSlice",
         }
     }
 }
@@ -347,6 +353,50 @@ pub fn logic_app(builtin: LogicBuiltin, left: Term, right: Term) -> Term {
             sig: logic_sig(),
         }),
         arguments: vec![Some(left), Some(right)],
+    }
+}
+
+/// リストの要素を取り出す組込みの論理関数の署名。結果の sort は要素の型の sort を写す。
+pub fn list_at_sig(sort: &Sort) -> SymbolSig {
+    SymbolSig {
+        arguments: vec![SortSlot::Fixed(Sort::List), SortSlot::Fixed(Sort::Integer)],
+        result: SortSlot::Fixed(sort.clone()),
+        result_data: None,
+    }
+}
+
+/// リストの部分を取り出す組込みの論理関数の署名。
+pub fn list_slice_sig() -> SymbolSig {
+    SymbolSig {
+        arguments: vec![
+            SortSlot::Fixed(Sort::List),
+            SortSlot::Fixed(Sort::Integer),
+            SortSlot::Fixed(Sort::Integer),
+        ],
+        result: SortSlot::Fixed(Sort::List),
+        result_data: None,
+    }
+}
+
+/// リストの要素を取り出す記号の適用。
+pub fn list_at_app(sort: &Sort, list: Term, index: Term) -> Term {
+    Term::App {
+        head: Box::new(AppHead {
+            symbol: SymbolRef::Builtin(LogicBuiltin::ListAt),
+            sig: list_at_sig(sort),
+        }),
+        arguments: vec![Some(list), Some(index)],
+    }
+}
+
+/// リストの部分を取り出す記号の適用。
+pub fn list_slice_app(list: Term, start: Term, stop: Term) -> Term {
+    Term::App {
+        head: Box::new(AppHead {
+            symbol: SymbolRef::Builtin(LogicBuiltin::ListSlice),
+            sig: list_slice_sig(),
+        }),
+        arguments: vec![Some(list), Some(start), Some(stop)],
     }
 }
 

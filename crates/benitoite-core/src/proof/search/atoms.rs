@@ -30,7 +30,7 @@ use super::super::term::{clone_pred, clone_term, pred_eq, pred_hash, term_eq, te
 use super::branch::Branch;
 use crate::types::refine::{
     Comparison, ConName, FieldRef, FloatClass, FloatWidth, LogicBuiltin, Measure, Pred, Sort,
-    SymbolRef, Term, logic_sig,
+    SortSlot, SymbolRef, Term, list_at_sig, list_slice_sig, logic_sig,
 };
 
 /// 探索の段。候補の生成もこの段で数える。
@@ -73,6 +73,12 @@ pub(super) enum LemmaKind {
         constructors: Vec<ConName>,
     },
     DivMod,
+    ListSliceLength,
+    ListAtSlice {
+        sort: Sort,
+        constructors: Vec<ConName>,
+    },
+    ListSliceWhole,
 }
 
 impl LemmaKind {
@@ -110,6 +116,11 @@ impl LemmaKind {
                 constructors,
             },
             Self::DivMod => BuiltinLemma::DivMod,
+            Self::ListSliceLength => BuiltinLemma::ListSliceLength,
+            Self::ListAtSlice { sort, constructors } => {
+                BuiltinLemma::ListAtSlice { sort, constructors }
+            }
+            Self::ListSliceWhole => BuiltinLemma::ListSliceWhole,
         }
     }
 
@@ -133,6 +144,9 @@ impl LemmaKind {
             Self::DataEqFieldCongr { .. } => 18,
             Self::DataEqConstructedField { .. } => 19,
             Self::DivMod => 20,
+            Self::ListSliceLength => 21,
+            Self::ListAtSlice { .. } => 22,
+            Self::ListSliceWhole => 23,
         }
     }
 }
@@ -161,6 +175,9 @@ pub(super) fn lemma_tag(lemma: &BuiltinLemma) -> u8 {
         BuiltinLemma::DataEqFieldCongr { .. } => 18,
         BuiltinLemma::DataEqConstructedField { .. } => 19,
         BuiltinLemma::DivMod => 20,
+        BuiltinLemma::ListSliceLength => 21,
+        BuiltinLemma::ListAtSlice { .. } => 22,
+        BuiltinLemma::ListSliceWhole => 23,
     }
 }
 
@@ -349,6 +366,14 @@ pub(super) enum Trigger {
     },
     /// 鍵の表に、0 でない定数の除数による整数の商または余りの適用がある。
     DivMod { key: u32 },
+    /// リストの全体または部分を取り出す適用がある。
+    ListSliceLength { arguments: Vec<Term> },
+    /// 部分リストの要素を取り出す適用がある。
+    ListAtSlice { sort: Sort, arguments: Vec<Term> },
+    /// 全体の部分リストの適用がある、または全体の部分リストの観測の等号が目標にある。
+    ListSliceWhole { arguments: Vec<Term> },
+    /// 閉じたリストの値と全体からの部分の適用の観測の等号がある。
+    ListObsEqClosed { arguments: Vec<Term> },
 }
 
 /// 枝の事実の `position` 番目が、それより前の反対の符号の原子と対になるなら
@@ -898,6 +923,64 @@ impl<'id, S: ActionSink> Apply<'_, 'id, S> {
                 for candidate in candidates {
                     if let Some(leaf) =
                         self.try_candidate(LemmaKind::DivMod, &leaf_arguments, candidate)?
+                    {
+                        return Ok(Some(leaf));
+                    }
+                }
+                Ok(None)
+            }
+            Trigger::ListSliceLength { arguments } => {
+                let candidates = schema::candidates(
+                    &BuiltinLemma::ListSliceLength,
+                    arguments,
+                    PHASE,
+                    self.meter,
+                )?;
+                for candidate in candidates {
+                    if let Some(leaf) =
+                        self.try_candidate(LemmaKind::ListSliceLength, arguments, candidate)?
+                    {
+                        return Ok(Some(leaf));
+                    }
+                }
+                Ok(None)
+            }
+            Trigger::ListAtSlice { sort, arguments } => {
+                let kind = LemmaKind::ListAtSlice {
+                    sort: sort.clone(),
+                    constructors: Vec::new(),
+                };
+                let candidates =
+                    schema::candidates(&kind.clone().into_lemma(), arguments, PHASE, self.meter)?;
+                for candidate in candidates {
+                    if let Some(leaf) = self.try_candidate(kind.clone(), arguments, candidate)? {
+                        return Ok(Some(leaf));
+                    }
+                }
+                Ok(None)
+            }
+            Trigger::ListSliceWhole { arguments } => {
+                let candidates = schema::candidates(
+                    &BuiltinLemma::ListSliceWhole,
+                    arguments,
+                    PHASE,
+                    self.meter,
+                )?;
+                for candidate in candidates {
+                    if let Some(leaf) =
+                        self.try_candidate(LemmaKind::ListSliceWhole, arguments, candidate)?
+                    {
+                        return Ok(Some(leaf));
+                    }
+                }
+                Ok(None)
+            }
+            Trigger::ListObsEqClosed { arguments } => {
+                let candidates =
+                    schema::candidates(&BuiltinLemma::DataEqClosed, arguments, PHASE, self.meter)?;
+                for candidate in candidates {
+                    if let Some(leaf) =
+                        self.try_candidate(LemmaKind::DataEqClosed, arguments, candidate)?
                     {
                         return Ok(Some(leaf));
                     }
@@ -1852,6 +1935,234 @@ fn div_mod_key(term: &Term) -> Option<&Term> {
     Some(dividend)
 }
 
+/// `listSlice(list, start, stop)` の適用なら、三つの引数の項を返す。
+fn as_list_slice(term: &Term) -> Option<(&Term, &Term, &Term)> {
+    let Term::App { head, arguments } = term else {
+        return None;
+    };
+    if head.symbol != SymbolRef::Builtin(LogicBuiltin::ListSlice) || head.sig != list_slice_sig() {
+        return None;
+    }
+    let [Some(list), Some(start), Some(stop)] = arguments.as_slice() else {
+        return None;
+    };
+    Some((list, start, stop))
+}
+
+/// `listSlice(x, 0, List.length(x))` の形なら `x` を返す。
+fn whole_slice_argument(term: &Term) -> Option<&Term> {
+    let (x, start, stop) = as_list_slice(term)?;
+    if !matches!(start, Term::Integer(0)) {
+        return None;
+    }
+    let Term::Measure(Measure::ListLength, length_of) = stop else {
+        return None;
+    };
+    (length_of.as_ref() == x).then_some(x)
+}
+
+/// 候補の引数の `stableInteger`（`t + 0`）のラップを一つ剥がす。
+///
+/// 候補の述語は引数に `t + 0` を置くので、候補自身の項から契機を集めるときに
+/// ラップを剥がしておかないと、同じ葉を無限に作ってしまう。
+fn unwrap_stable_integer(term: &Term) -> &Term {
+    if let Term::Add(inner, zero) = term
+        && matches!(zero.as_ref(), Term::Integer(0))
+    {
+        return inner.as_ref();
+    }
+    term
+}
+
+/// `listAt(sort, listSlice(x, a, b), i)` の形なら sort と四つの引数を返す。
+fn as_list_at_slice(term: &Term) -> Option<(&Sort, &Term, &Term, &Term, &Term)> {
+    let Term::App { head, arguments } = term else {
+        return None;
+    };
+    if head.symbol != SymbolRef::Builtin(LogicBuiltin::ListAt) {
+        return None;
+    }
+    let [Some(list), Some(index)] = arguments.as_slice() else {
+        return None;
+    };
+    let Term::App {
+        head: slice_head, ..
+    } = list
+    else {
+        return None;
+    };
+    if slice_head.symbol != SymbolRef::Builtin(LogicBuiltin::ListSlice) {
+        return None;
+    }
+    let (x, a, b) = as_list_slice(list)?;
+    let SortSlot::Fixed(sort) = &head.sig.result else {
+        return None;
+    };
+    if head.sig != list_at_sig(sort) {
+        return None;
+    }
+    Some((sort, x, a, b, index))
+}
+
+/// 項の中の `listAt`・`listSlice` の適用から、対応する葉の契機を集める。
+///
+/// 走査は数えない判定であり、契機を作るときだけ項を複製し、契機を一つ積む。
+fn scan_builtin_terms<S: ActionSink>(
+    root: &Term,
+    triggers: &mut Vec<Trigger>,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<(), ProofStop> {
+    let mut pending = vec![root];
+    while let Some(term) = pending.pop() {
+        match term {
+            Term::App { arguments, .. } => {
+                if let Some((x, a, b)) = as_list_slice(term) {
+                    if let Some(x) = whole_slice_argument(term) {
+                        let x = clone_term(x, PHASE, meter)?;
+                        push_trigger(
+                            triggers,
+                            Trigger::ListSliceWhole { arguments: vec![x] },
+                            meter,
+                        )?;
+                    }
+                    let x = clone_term(x, PHASE, meter)?;
+                    let a = clone_term(unwrap_stable_integer(a), PHASE, meter)?;
+                    let b = clone_term(unwrap_stable_integer(b), PHASE, meter)?;
+                    push_trigger(
+                        triggers,
+                        Trigger::ListSliceLength {
+                            arguments: vec![x, a, b],
+                        },
+                        meter,
+                    )?;
+                }
+                if let Some((sort, x, a, b, index)) = as_list_at_slice(term) {
+                    let x = clone_term(x, PHASE, meter)?;
+                    let a = clone_term(unwrap_stable_integer(a), PHASE, meter)?;
+                    let b = clone_term(unwrap_stable_integer(b), PHASE, meter)?;
+                    let index = clone_term(unwrap_stable_integer(index), PHASE, meter)?;
+                    push_trigger(
+                        triggers,
+                        Trigger::ListAtSlice {
+                            sort: copy_sort(sort),
+                            arguments: vec![x, a, b, index],
+                        },
+                        meter,
+                    )?;
+                }
+                for slot in arguments.iter().rev() {
+                    if let Some(term) = slot {
+                        pending.push(term);
+                    }
+                }
+            }
+            Term::ListValue(slots) | Term::SetValue(slots) => {
+                for slot in slots.iter().rev() {
+                    if let Some(term) = slot {
+                        pending.push(term);
+                    }
+                }
+            }
+            Term::MapValue { keys, values } => {
+                for slot in values.iter().rev().chain(keys.iter().rev()) {
+                    if let Some(term) = slot {
+                        pending.push(term);
+                    }
+                }
+            }
+            Term::DataValue { fields, .. } => {
+                for slot in fields.iter().rev() {
+                    if let Some(term) = slot {
+                        pending.push(term);
+                    }
+                }
+            }
+            Term::Field(_, inner)
+            | Term::Measure(_, inner)
+            | Term::Neg(inner)
+            | Term::Scale(_, inner) => pending.push(inner),
+            Term::Add(left, right) => {
+                pending.push(right);
+                pending.push(left);
+            }
+            Term::Var(_)
+            | Term::Integer(_)
+            | Term::Character(_)
+            | Term::Float64(_)
+            | Term::Float32(_)
+            | Term::Decimal { .. }
+            | Term::Boolean(_)
+            | Term::Unit
+            | Term::String(_)
+            | Term::BytesValue(_)
+            | Term::TargetValue(_) => {}
+        }
+    }
+    Ok(())
+}
+
+/// 原子述語の中の項から新しい記号の契機を集める。負の `obsEq list` の目標が
+/// 全体の部分リストと元のリストの等しさなら、その契機も足す。
+fn scan_atom_builtin_terms<S: ActionSink>(
+    atom: &Pred,
+    negative: bool,
+    triggers: &mut Vec<Trigger>,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<(), ProofStop> {
+    let mut pending = vec![atom];
+    while let Some(pred) = pending.pop() {
+        match pred {
+            Pred::And(left, right) | Pred::Or(left, right) => {
+                pending.push(right);
+                pending.push(left);
+            }
+            Pred::Not(argument) => pending.push(argument),
+            Pred::Eq(left, right)
+            | Pred::Le(left, right)
+            | Pred::Lt(left, right)
+            | Pred::ObsEq(_, left, right)
+            | Pred::Compare { left, right, .. } => {
+                scan_builtin_terms(left, triggers, meter)?;
+                scan_builtin_terms(right, triggers, meter)?;
+            }
+            Pred::FloatClass { value, .. }
+            | Pred::DecimalRepresented(value)
+            | Pred::CharactersIn { text: value, .. }
+            | Pred::Member { value, .. }
+            | Pred::ConstructorIs { value, .. } => {
+                scan_builtin_terms(value, triggers, meter)?;
+            }
+            Pred::True | Pred::False => {}
+        }
+    }
+    if negative && let Pred::ObsEq(Sort::List, left, right) = atom {
+        let whole = whole_slice_argument(left)
+            .filter(|x| *x == right)
+            .or_else(|| whole_slice_argument(right).filter(|x| *x == left));
+        if let Some(x) = whole {
+            let x = clone_term(x, PHASE, meter)?;
+            let trigger = Trigger::ListSliceWhole { arguments: vec![x] };
+            if !triggers.contains(&trigger) {
+                push_trigger(triggers, trigger, meter)?;
+            }
+        }
+    }
+    if let Pred::ObsEq(Sort::List, left, right) = atom
+        && schema::list_slice_shape_data(left, right)
+    {
+        let left = clone_term(left, PHASE, meter)?;
+        let right = clone_term(right, PHASE, meter)?;
+        push_trigger(
+            triggers,
+            Trigger::ListObsEqClosed {
+                arguments: vec![left, right],
+            },
+            meter,
+        )?;
+    }
+    Ok(())
+}
+
 fn collect_triggers_base<S: ActionSink>(
     branch: &Branch<'_>,
     arena: &NnfArena,
@@ -1880,6 +2191,7 @@ fn collect_triggers_base<S: ActionSink>(
                     if div_mod_key(key_term).is_some() {
                         push_trigger(&mut linear_triggers, Trigger::DivMod { key }, meter)?;
                     }
+                    scan_builtin_terms(key_term, &mut linear_triggers, meter)?;
                     let Some(Term::Measure(measure, argument)) = keys.table().get(key) else {
                         continue;
                     };
@@ -1941,6 +2253,7 @@ fn collect_triggers_base<S: ActionSink>(
     // 枝を閉じないので足さない。
     for (index, &fact) in literals.iter().enumerate() {
         let (atom, negative) = literal_at(branch, arena, fact, meter)?;
+        scan_atom_builtin_terms(atom, negative, &mut linear_triggers, meter)?;
         if closed_true(atom, PHASE, meter)? {
             if let Some(slot) = decided.get_mut(index) {
                 *slot = true;
@@ -2426,6 +2739,7 @@ fn collect_triggers_optimized<S: ActionSink>(
                     if div_mod_key(key_term).is_some() {
                         push_trigger(&mut linear_triggers, Trigger::DivMod { key }, meter)?;
                     }
+                    scan_builtin_terms(key_term, &mut linear_triggers, meter)?;
                     if matches!(key_term, Term::Field(..) | Term::DataValue { .. })
                         || matches!(
                             key_term,
@@ -2507,6 +2821,7 @@ fn collect_triggers_optimized<S: ActionSink>(
     for (index, &fact) in literals.iter().enumerate() {
         let (atom, negative) = literal_at(branch, arena, fact, meter)?;
         literal_atoms.push((atom, negative));
+        scan_atom_builtin_terms(atom, negative, &mut linear_triggers, meter)?;
         match atom {
             Pred::CharactersIn { .. } => characters_facts.push(index),
             Pred::ConstructorIs { .. } => constructor_facts.push(index),

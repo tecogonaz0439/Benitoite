@@ -753,37 +753,87 @@ fn data_position(value: &Value, focus: &Value) -> bool {
     !contains(value, focus) || chain_result(value, focus).as_deref() == Some("data")
 }
 
-fn logic_app_arguments(value: &Value) -> Option<(&Value, &Value)> {
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum LogicAppKind {
+    IntDiv,
+    IntMod,
+    ListAt,
+    ListSlice,
+}
+
+fn logic_app_arguments(value: &Value) -> Option<(LogicAppKind, Vec<&Value>)> {
     let app = value.get("app")?;
     let builtin = app.get("symbol")?.get("builtin")?.get("b")?.as_str()?;
-    if !matches!(builtin, "intDiv" | "intMod") {
-        return None;
-    }
+    let kind = match builtin {
+        "intDiv" => LogicAppKind::IntDiv,
+        "intMod" => LogicAppKind::IntMod,
+        "listAt" => LogicAppKind::ListAt,
+        "listSlice" => LogicAppKind::ListSlice,
+        _ => return None,
+    };
     let sig = app.get("sig")?;
     let sig_object = sig.as_object()?;
-    let integer_slot = |slot: &Value| {
+    let fixed_slot = |slot: &Value, name: &str| {
         slot.get("fixed")
             .and_then(|fixed| fixed.get("s"))
             .and_then(Value::as_str)
-            == Some("integer")
+            == Some(name)
+    };
+    let fixed_any_sort = |slot: &Value| {
+        slot.get("fixed")
+            .and_then(|fixed| fixed.get("s"))
+            .and_then(Value::as_str)
+            .is_some()
     };
     if sig_object
         .keys()
         .any(|key| !matches!(key.as_str(), "arguments" | "result" | "resultData"))
         || sig.get("resultData").is_some_and(|data| !data.is_null())
-        || sig.get("result").is_none_or(|slot| !integer_slot(slot))
     {
         return None;
     }
+    let result = sig.get("result")?;
+    let result_matches = match kind {
+        LogicAppKind::IntDiv | LogicAppKind::IntMod => fixed_slot(result, "integer"),
+        LogicAppKind::ListAt => fixed_any_sort(result),
+        LogicAppKind::ListSlice => fixed_slot(result, "list"),
+    };
+    if !result_matches {
+        return None;
+    }
     let arguments_sig = sig.get("arguments")?.as_array()?;
-    if arguments_sig.len() != 2 || !arguments_sig.iter().all(integer_slot) {
+    let signature_matches = match kind {
+        LogicAppKind::IntDiv | LogicAppKind::IntMod => {
+            arguments_sig.len() == 2 && arguments_sig.iter().all(|slot| fixed_slot(slot, "integer"))
+        }
+        LogicAppKind::ListAt => {
+            arguments_sig.len() == 2
+                && arguments_sig
+                    .first()
+                    .is_some_and(|slot| fixed_slot(slot, "list"))
+                && arguments_sig
+                    .get(1)
+                    .is_some_and(|slot| fixed_slot(slot, "integer"))
+        }
+        LogicAppKind::ListSlice => {
+            arguments_sig.len() == 3
+                && arguments_sig
+                    .first()
+                    .is_some_and(|slot| fixed_slot(slot, "list"))
+                && arguments_sig
+                    .iter()
+                    .skip(1)
+                    .all(|slot| fixed_slot(slot, "integer"))
+        }
+    };
+    if !signature_matches {
         return None;
     }
     let arguments = app.get("arguments")?.as_array()?;
-    if arguments.len() != 2 || arguments.iter().any(Value::is_null) {
+    if arguments.len() != arguments_sig.len() || arguments.iter().any(Value::is_null) {
         return None;
     }
-    Some((&arguments[0], &arguments[1]))
+    Some((kind, arguments.iter().collect()))
 }
 
 fn integer_position(value: &Value, focus: &Value, sort: &Sort) -> bool {
@@ -799,10 +849,13 @@ fn integer_position(value: &Value, focus: &Value, sort: &Sort) -> bool {
             continue;
         }
         if value.get("app").is_some() {
-            let Some((left, right)) = logic_app_arguments(value) else {
+            let Some((kind, arguments)) = logic_app_arguments(value) else {
                 return false;
             };
-            pending.extend([left, right]);
+            if !matches!(kind, LogicAppKind::IntDiv | LogicAppKind::IntMod) {
+                return false;
+            }
+            pending.extend(arguments);
         } else if let Some(add) = value.get("add") {
             pending.extend([&add["left"], &add["right"]]);
         } else if let Some(neg) = value.get("neg").or_else(|| value.get("scale")) {
@@ -1358,6 +1411,50 @@ pub(crate) fn predicates_match_lean_json() {
             Ok(Image::Kept(expected)),
             "{term:?}"
         );
+    }
+    // 記号の適用（リストの要素・部分）。交換の名前と署名の形を Lean の導出に合わせる。
+    {
+        use benitoite_core::types::refine::{list_at_app, list_slice_app, list_slice_sig};
+        let at_term = list_at_app(&Sort::Integer, bound(0), Term::Integer(1));
+        let at_json = json!({"app":{
+            "symbol":{"builtin":{"b":"listAt"}},
+            "sig":{"arguments":[{"fixed":{"s":"list"}},{"fixed":{"s":"integer"}}],
+                "result":{"fixed":{"s":"integer"}},"resultData":null},
+            "arguments":[{"var":{"index":0}},{"integer":{"value":1}}]}});
+        assert_eq!(
+            surface.term(&at_term, &scope),
+            Ok(Image::Kept(at_json.clone()))
+        );
+        assert_eq!(
+            logic_app_arguments(&at_json).map(|(kind, args)| (kind, args.len())),
+            Some((LogicAppKind::ListAt, 2))
+        );
+        let slice_term = list_slice_app(bound(0), Term::Integer(1), Term::Integer(2));
+        let slice_json = json!({"app":{
+            "symbol":{"builtin":{"b":"listSlice"}},
+            "sig":{"arguments":[{"fixed":{"s":"list"}},{"fixed":{"s":"integer"}},
+                {"fixed":{"s":"integer"}}],
+                "result":{"fixed":{"s":"list"}},"resultData":null},
+            "arguments":[{"var":{"index":0}},{"integer":{"value":1}},
+                {"integer":{"value":2}}]}});
+        assert_eq!(
+            surface.term(&slice_term, &scope),
+            Ok(Image::Kept(slice_json.clone()))
+        );
+        assert_eq!(
+            logic_app_arguments(&slice_json).map(|(kind, args)| (kind, args.len())),
+            Some((LogicAppKind::ListSlice, 3))
+        );
+        // 引数の数と署名の位置の sort が合わない適用は受けない。
+        let mut wrong = slice_json;
+        wrong["app"]["sig"] = json!({
+            "arguments":[{"fixed":{"s":"list"}},{"fixed":{"s":"integer"}}],
+            "result":{"fixed":{"s":"list"}},"resultData":null});
+        assert!(logic_app_arguments(&wrong).is_none());
+        let mut wrong_int = at_json;
+        wrong_int["app"]["sig"]["result"] = json!({"tvar":{"index":0}});
+        assert!(logic_app_arguments(&wrong_int).is_none());
+        assert_eq!(list_slice_sig().arguments.len(), 3);
     }
     // Term.integer / decimal / scale は i128 の全幅を JSON の数として保つ。
     for (term, expected) in [

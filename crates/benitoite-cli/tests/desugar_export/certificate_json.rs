@@ -332,6 +332,18 @@ impl<S: Syntax> Encoder<'_, S> {
                 json!({"dataEqConstructedField":{"ref":self.syntax.field_ref(reference)?,"constructors":constructors}})
             }
             BuiltinLemma::DivMod => json!("divMod"),
+            BuiltinLemma::ListSliceLength => json!("listSliceLength"),
+            BuiltinLemma::ListAtSlice {
+                sort: element_sort,
+                constructors,
+            } => {
+                let constructors = constructors
+                    .iter()
+                    .map(|constructor| self.syntax.constructor(constructor))
+                    .collect::<Result<Vec<_>, _>>()?;
+                json!({"listAtSlice":{"sort":self.syntax.sort(element_sort),"constructors":constructors}})
+            }
+            BuiltinLemma::ListSliceWhole => json!("listSliceWhole"),
         };
         let predicate = self.syntax.predicate(&leaf.predicate, false)?;
         let arguments = leaf

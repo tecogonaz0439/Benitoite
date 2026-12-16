@@ -163,6 +163,17 @@ pub enum BuiltinLemma {
     },
     /// 0 でない定数の除数による整数の商と余りの関係。
     DivMod,
+    /// 部分リストの長さが区間の幅に等しい。
+    ListSliceLength,
+    /// 部分リストの要素が元のリストの要素と要素の sort の関係を持つ。
+    ListAtSlice {
+        /// 要素の sort。
+        sort: Sort,
+        /// 関係を結ぶ構成子の名前の列。
+        constructors: Vec<ConName>,
+    },
+    /// 全体の部分リストが元のリストと観測の構造で等しい。
+    ListSliceWhole,
 }
 
 /// 検査に渡す葉。Lean の `PreparedLeaf` と同じ欄を持つ。
@@ -1200,6 +1211,9 @@ mod tests {
             BuiltinLemma::DataEqFieldCongr { .. } => 18,
             BuiltinLemma::DataEqConstructedField { .. } => 19,
             BuiltinLemma::DivMod => 20,
+            BuiltinLemma::ListSliceLength => 21,
+            BuiltinLemma::ListAtSlice { .. } => 22,
+            BuiltinLemma::ListSliceWhole => 23,
         }
     }
 
@@ -1318,7 +1332,7 @@ mod tests {
         );
         assert_ranks(
             "BuiltinLemma",
-            15,
+            24,
             &[
                 BuiltinLemma::Closed,
                 BuiltinLemma::LengthNonnegative,
@@ -1338,6 +1352,34 @@ mod tests {
                 },
                 BuiltinLemma::Measured,
                 BuiltinLemma::ListValueLength,
+                BuiltinLemma::DataEqRefl,
+                BuiltinLemma::DataEqChain,
+                BuiltinLemma::DataEqClosed,
+                BuiltinLemma::DataEqFieldCongr {
+                    reference: FieldRef {
+                        owner: crate::base::BindingId(1),
+                        constructor: crate::base::BindingId(2),
+                        position: 0,
+                        result: Sort::Integer,
+                    },
+                    constructors: Vec::new(),
+                },
+                BuiltinLemma::DataEqConstructedField {
+                    reference: FieldRef {
+                        owner: crate::base::BindingId(1),
+                        constructor: crate::base::BindingId(2),
+                        position: 0,
+                        result: Sort::Integer,
+                    },
+                    constructors: Vec::new(),
+                },
+                BuiltinLemma::DivMod,
+                BuiltinLemma::ListSliceLength,
+                BuiltinLemma::ListAtSlice {
+                    sort: Sort::Integer,
+                    constructors: Vec::new(),
+                },
+                BuiltinLemma::ListSliceWhole,
             ],
             builtin_lemma_rank,
         );

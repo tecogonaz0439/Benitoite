@@ -114,7 +114,10 @@ pub fn check_raw<S: ActionSink>(
         | BuiltinLemma::DataEqClosed
         | BuiltinLemma::DataEqFieldCongr { .. }
         | BuiltinLemma::DataEqConstructedField { .. }
-        | BuiltinLemma::DivMod => {
+        | BuiltinLemma::DivMod
+        | BuiltinLemma::ListSliceLength
+        | BuiltinLemma::ListAtSlice { .. }
+        | BuiltinLemma::ListSliceWhole => {
             if !leaf.references.is_empty() {
                 return Ok(false);
             }
@@ -216,6 +219,7 @@ mod tests {
     use crate::proof::term::clone_pred;
     use crate::types::refine::{
         Comparison, ConName, FloatClass, FloatWidth, Measure, Pred, Sort, Term, TermVar,
+        list_at_app, list_slice_app,
     };
     use crate::types::scope;
 
@@ -1684,7 +1688,10 @@ mod tests {
                 | BuiltinLemma::DataEqClosed
                 | BuiltinLemma::DataEqFieldCongr { .. }
                 | BuiltinLemma::DataEqConstructedField { .. } => Vec::new(),
-                BuiltinLemma::DivMod => Vec::new(),
+                BuiltinLemma::DivMod
+                | BuiltinLemma::ListSliceLength
+                | BuiltinLemma::ListAtSlice { .. }
+                | BuiltinLemma::ListSliceWhole => Vec::new(),
             };
             assert_eq!(actual, expected, "候補の入口が二つに分かれている");
         }
@@ -2428,5 +2435,206 @@ mod tests {
             vec![0],
         );
         assert!(!run_check_with_facts(&referenced, &[Pred::True]));
+    }
+
+    /// リストの記号の葉の候補と検査を、Lean の `BuiltinSchema` の形で守る。
+    #[test]
+    fn list_symbol_leaves_follow_lean_examples() {
+        let stable = |term: Term| Term::Add(Box::new(term), Box::new(int(0)));
+        let slice = |list: Term, start: Term, stop: Term| list_slice_app(list, start, stop);
+        let at = |sort: &Sort, list: Term, index: Term| list_at_app(sort, list, index);
+        let equal = |left: Term, right: Term| Pred::Eq(left, right);
+        let lt = |left: Term, right: Term| Pred::Lt(left, right);
+        let x = var(0);
+        let a = var(1);
+        let b = var(2);
+        let i = var(3);
+
+        // listSliceLength [x, a, b]
+        let length_x = measure_term(Measure::ListLength, x.clone());
+        let slice_length = measure_term(
+            Measure::ListLength,
+            slice(x.clone(), stable(a.clone()), stable(b.clone())),
+        );
+        let width = Term::Add(
+            Box::new(b.clone()),
+            Box::new(Term::Neg(Box::new(a.clone()))),
+        );
+        let list_slice_length_predicate = implies(
+            and(
+                le(int(0), a.clone()),
+                and(le(a.clone(), b.clone()), le(b.clone(), length_x.clone())),
+            ),
+            equal(slice_length, width),
+        );
+        let arguments = vec![x.clone(), a.clone(), b.clone()];
+        assert_eq!(
+            run_candidates(&BuiltinLemma::ListSliceLength, &arguments).unwrap(),
+            vec![list_slice_length_predicate.clone()]
+        );
+        let slice_length_leaf = leaf(
+            list_slice_length_predicate.clone(),
+            BuiltinLemma::ListSliceLength,
+            arguments.clone(),
+            vec![],
+        );
+        assert!(run_check(&slice_length_leaf));
+        assert!(!run_check(&leaf(
+            Pred::False,
+            BuiltinLemma::ListSliceLength,
+            arguments.clone(),
+            vec![],
+        )));
+        assert!(!run_check(&leaf(
+            list_slice_length_predicate,
+            BuiltinLemma::ListSliceLength,
+            arguments.clone(),
+            vec![0],
+        )));
+        assert!(
+            run_candidates(&BuiltinLemma::ListSliceLength, &[x.clone(), a.clone()])
+                .unwrap()
+                .is_empty()
+        );
+
+        // listAtSlice [x, a, b, i]（要素が整数）
+        let sum = |left: Term, right: Term| Term::Add(Box::new(left), Box::new(right));
+        let premise = and(
+            le(int(0), a.clone()),
+            and(
+                le(a.clone(), b.clone()),
+                and(
+                    le(b.clone(), length_x.clone()),
+                    and(
+                        le(int(0), i.clone()),
+                        lt(i.clone(), sum(b.clone(), Term::Neg(Box::new(a.clone())))),
+                    ),
+                ),
+            ),
+        );
+        let inner = slice(x.clone(), stable(a.clone()), stable(b.clone()));
+        let conclusion = equal(
+            at(&Sort::Integer, inner, stable(i.clone())),
+            at(&Sort::Integer, x.clone(), sum(a.clone(), i.clone())),
+        );
+        let list_at_slice_predicate = implies(premise, conclusion);
+        let arguments_at = vec![x.clone(), a.clone(), b.clone(), i.clone()];
+        let integer_lemma = BuiltinLemma::ListAtSlice {
+            sort: Sort::Integer,
+            constructors: Vec::new(),
+        };
+        assert_eq!(
+            run_candidates(&integer_lemma, &arguments_at).unwrap(),
+            vec![list_at_slice_predicate.clone()]
+        );
+        let list_at_slice_leaf = leaf(
+            list_at_slice_predicate.clone(),
+            integer_lemma.clone(),
+            arguments_at.clone(),
+            vec![],
+        );
+        assert!(run_check(&list_at_slice_leaf));
+        assert!(!run_check(&leaf(
+            Pred::False,
+            integer_lemma,
+            arguments_at.clone(),
+            vec![],
+        )));
+        assert!(!run_check(&leaf(
+            list_at_slice_predicate.clone(),
+            BuiltinLemma::ListAtSlice {
+                sort: Sort::Integer,
+                constructors: Vec::new(),
+            },
+            arguments_at.clone(),
+            vec![0],
+        )));
+        // 範囲の対象と、構成子の無い data には候補を作らない（FieldRelation.Valid）。
+        for invalid in [
+            BuiltinLemma::ListAtSlice {
+                sort: Sort::Target(scope::Kind::Path),
+                constructors: Vec::new(),
+            },
+            BuiltinLemma::ListAtSlice {
+                sort: Sort::Data,
+                constructors: Vec::new(),
+            },
+        ] {
+            assert!(
+                run_candidates(&invalid, &arguments_at).unwrap().is_empty(),
+                "{invalid:?}"
+            );
+        }
+        // data の要素は構成子の列があり、関係の整形式が成り立つときだけ候補を作る。
+        let data_lemma = BuiltinLemma::ListAtSlice {
+            sort: Sort::Data,
+            constructors: vec![ConName::from_text("C")],
+        };
+        assert_eq!(run_candidates(&data_lemma, &arguments_at).unwrap().len(), 1);
+
+        // listSliceWhole [x]
+        let whole_predicate = Pred::ObsEq(
+            Sort::List,
+            slice(
+                x.clone(),
+                int(0),
+                measure_term(Measure::ListLength, x.clone()),
+            ),
+            x.clone(),
+        );
+        assert_eq!(
+            run_candidates(&BuiltinLemma::ListSliceWhole, std::slice::from_ref(&x)).unwrap(),
+            vec![whole_predicate.clone()]
+        );
+        let whole_leaf = leaf(
+            whole_predicate.clone(),
+            BuiltinLemma::ListSliceWhole,
+            vec![x.clone()],
+            vec![],
+        );
+        assert!(run_check(&whole_leaf));
+        assert!(!run_check(&leaf(
+            Pred::False,
+            BuiltinLemma::ListSliceWhole,
+            vec![x],
+            vec![],
+        )));
+
+        // dataEqClosed [mid, listSlice(root, lo, len(root) - hi)] の閉じた obsEq list 候補。
+        let root = Term::ListValue(vec![Some(int(1)), Some(int(2)), Some(int(3))]);
+        let mid = Term::ListValue(vec![Some(int(2)), Some(int(3))]);
+        let slice_rhs = |root: &Term, lo: i128, hi: i128| {
+            let stop = Term::Add(
+                Box::new(measure_term(Measure::ListLength, root.clone())),
+                Box::new(Term::Neg(Box::new(int(hi)))),
+            );
+            slice(root.clone(), int(lo), stop)
+        };
+        let rhs = slice_rhs(&root, 1, 0);
+        let closed_list = Pred::ObsEq(Sort::List, mid.clone(), rhs.clone());
+        assert_eq!(
+            run_candidates(&BuiltinLemma::DataEqClosed, &[mid.clone(), rhs.clone()]).unwrap(),
+            vec![closed_list.clone()]
+        );
+        let closed_leaf = leaf(
+            closed_list,
+            BuiltinLemma::DataEqClosed,
+            vec![mid.clone(), rhs.clone()],
+            vec![],
+        );
+        assert!(run_check(&closed_leaf));
+        // 幅の一致しない左辺、負の区間、逆順の辺では候補を作らない。
+        for (left, right) in [
+            (Term::ListValue(vec![Some(int(2))]), rhs.clone()),
+            (mid.clone(), slice_rhs(&root, -1, 0)),
+            (mid.clone(), slice_rhs(&root, 2, 2)),
+            (rhs.clone(), mid),
+        ] {
+            assert!(
+                run_candidates(&BuiltinLemma::DataEqClosed, &[left, right])
+                    .unwrap()
+                    .is_empty()
+            );
+        }
     }
 }
