@@ -17,7 +17,7 @@ use super::super::term::{clone_term, term_eq};
 use super::field;
 use crate::types::refine::{
     Comparison, ConName, FieldRef, FloatClass, FloatWidth, LogicBuiltin, Measure, Pred, Sort,
-    SymbolRef, Term, list_at_app, list_slice_app, list_slice_sig, logic_app,
+    SortSlot, SymbolRef, Term, list_at_app, list_slice_app, list_slice_sig, logic_app,
 };
 use crate::types::scope;
 
@@ -1432,9 +1432,10 @@ fn data_eq_closed<S: ActionSink>(
         return Ok(Vec::new());
     };
     let mut out = Vec::new();
-    // 記号の適用を含む項は深い見方の候補にしない（Lean の `dataEqClosed` の `noApp`）。
-    // 深い見方が記号の意味に依るためである。構文だけの照らしで、数えない。
-    if !left.has_app() && !right.has_app() {
+    // 深い見方が記号の意味に依らない項だけを候補にする（Lean の `dataEqClosed` の
+    // `cleanModel`: 記号の適用を含まない項と、結果が固定 sort の組込みの適用で
+    // 引数が適用を含まない項）。構文だけの照らしで、数えない。
+    if clean_model(left) && clean_model(right) {
         if term_is_closed(left, phase, meter)? && term_is_closed(right, phase, meter)? {
             // 深い見方が得られない項（大きな整数の欄など）は候補にしない。既定値に
             // 潰すと異なる値が等しく見えるためである。
@@ -1453,6 +1454,21 @@ fn data_eq_closed<S: ActionSink>(
         out.push(obs_eq_pred(&Sort::List, left, right, phase, meter)?);
     }
     Ok(out)
+}
+
+/// 深い見方が記号の意味に依らない項か（Lean の `cleanModel`）。
+fn clean_model(term: &Term) -> bool {
+    if !term.has_app() {
+        return true;
+    }
+    let Term::App { head, arguments } = term else {
+        return false;
+    };
+    matches!(head.symbol, SymbolRef::Builtin(_))
+        && matches!(head.sig.result, SortSlot::Fixed(_))
+        && arguments
+            .iter()
+            .all(|slot| slot.as_ref().is_none_or(|argument| !argument.has_app()))
 }
 
 /// 左がリストの値、右がその全体からの部分を取り出す `listSlice` の適用で、

@@ -3501,11 +3501,10 @@ fn match_needs_slot(scrutinee: &ITy) -> bool {
 /// 欄の関係を作りうる腕（単一の選択肢で根が構成子）を持つか。
 #[inline(never)]
 fn match_field_capable(e: &MatchExpr) -> bool {
-    e.arms.iter().any(|arm| {
-        matches!(
-            arm.patterns.as_slice(),
-            [Pattern::Ctor(_) | Pattern::Record(_)]
-        )
+    e.arms.iter().any(|arm| match arm.patterns.as_slice() {
+        [Pattern::Ctor(_) | Pattern::Record(_)] => true,
+        [Pattern::List(list)] => !list.before.is_empty() || !list.after.is_empty(),
+        _ => false,
     })
 }
 
@@ -3559,6 +3558,9 @@ fn push_arm_facts(
     // リストの残りだけの形）は、仮の節も作らない（確保を増やさない）。
     let field_pattern = match patterns {
         [pattern @ (Pattern::Ctor(_) | Pattern::Record(_))] => Some(pattern.clone()),
+        [pattern @ Pattern::List(list)] if !list.before.is_empty() || !list.after.is_empty() => {
+            Some(pattern.clone())
+        }
         _ => None,
     };
     let (matched_facts, _) = super::refine_ctx::arm_path_facts(ctx, &scrutinee, patterns, &[]);

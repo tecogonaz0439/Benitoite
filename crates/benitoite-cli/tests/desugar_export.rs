@@ -5050,3 +5050,58 @@ fn export_pipe_left_operand_closes_call_result() {
         }})
     );
 }
+
+// リストのパターンの事実（Lean の `inferFieldLinks` と `FieldLink.predicate`）の受理・拒否を、
+// Lean の実入口と同じ形で確かめる。要素の関係は前・残り・後ろの順で、要素の型が篩を持つとき
+// パターンの変数へ移り、持たないときは正しさを導かない。
+#[test]
+fn list_pattern_facts_accept_and_reject_like_lean() {
+    let accepted = [
+        // 前の変数と後ろの変数（`fieldRelation` の整数等号と `listAt` の前後の添字）。
+        "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(xs: List[Integer{v | 0 < v}]) -> Unit\n  match xs with\n  case [a, b] ->\n    needPositive(n: a)\n    needPositive(n: b)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+        // 残りの束縛（`obsEq .list` と `listSlice`）と、後ろの `back` 添字。
+        "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(xs: List[Integer{v | 0 < v}]) -> Unit\n  match xs with\n  case [first, ..rest] ->\n    needPositive(n: first)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(xs: List[Integer{v | 0 < v}]) -> Unit\n  match xs with\n  case [..init, last] ->\n    needPositive(n: last)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+        // NaN の Float 要素でも `floatFieldRelation` は NaN 同士を含み受理する。
+        "function needNaN(x: Float{v | Float.isNaN(v)}) -> Unit\n  ()\nend function\nfunction f(xs: List[Float{v | Float.isNaN(v)}]) -> Unit\n  match xs with\n  case [a, ..rest] ->\n    needNaN(x: a)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+    ];
+    for source in accepted {
+        let checked = pipeline::check_text(
+            "list-facts.bnt",
+            source.as_bytes(),
+            CheckOptions {
+                require_main: true,
+                deny_warnings: false,
+            },
+        );
+        assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
+    }
+    let rejected = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(xs: List[Integer]) -> Unit\n  match xs with\n  case [a, b] ->\n    needPositive(n: a)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let checked = pipeline::check_text(
+        "list-facts-rejected.bnt",
+        rejected.as_bytes(),
+        CheckOptions {
+            require_main: true,
+            deny_warnings: false,
+        },
+    );
+    assert!(
+        checked
+            .diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(benitoite_core::diag::DiagCode::E0474)),
+        "{:?}",
+        checked.diagnostics
+    );
+    // 前後が空の `[..rest]` も受理する。
+    let pure_rest = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(xs: List[Integer]) -> Unit\n  match xs with\n  case [..rest] ->\n    needPositive(n: 1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let checked = pipeline::check_text(
+        "list-facts-pure-rest.bnt",
+        pure_rest.as_bytes(),
+        CheckOptions {
+            require_main: true,
+            deny_warnings: false,
+        },
+    );
+    assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
+}

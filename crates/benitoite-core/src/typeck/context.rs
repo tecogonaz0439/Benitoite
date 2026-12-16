@@ -4239,7 +4239,12 @@ impl<'a, 'd> Body<'a, 'd> {
                 // 経路の事実と欄の関係を、確定した型から作る。対象の型に頂上の
                 // 篩が無いときは、欄の関係の右辺（対象の欄）を読む義務が無いので
                 // 事実にしない（確保を増やさない）。
-                (Some(pattern), Some(_)) if top_refined => {
+                (Some(pattern @ (Pattern::Ctor(_) | Pattern::Record(_))), Some(_))
+                    if top_refined =>
+                {
+                    super::refine_ctx::arm_facts(self, &fact.scrutinee, pattern, &[])
+                }
+                (Some(pattern @ Pattern::List(_)), Some(_)) => {
                     super::refine_ctx::arm_facts(self, &fact.scrutinee, pattern, &[])
                 }
                 (None, Some(_)) if top_refined => fact.matched_facts,
@@ -6023,7 +6028,7 @@ fn same_core_shape(a: &Ty, b: &Ty) -> bool {
 }
 
 /// リストの型の要素型。篩型の外側を辿り、組み込みの `List` の引数一つを返す。
-fn list_element_raw(ty: &ITy) -> Option<&ITy> {
+pub(super) fn list_element_raw(ty: &ITy) -> Option<&ITy> {
     match ty {
         ITy::Refined(refined) => list_element_raw(&refined.base),
         ITy::Con(TyCon::Builtin(crate::types::builtin::BuiltinTypeId::LIST), args, _)

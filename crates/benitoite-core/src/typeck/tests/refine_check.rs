@@ -1708,7 +1708,7 @@ fn nested_function_parameter_is_not_mapped_to_outer_slot() {
             "function g(n: Integer{{v | 100 < v}}, f: function(a: Integer, b: Integer{{v | a < v}}) -> Unit) -> Unit\n  ()\nend function\nfunction caller(m: Integer{{v | 100 < v}}) -> Unit\n  g(n: m, f: {})\nend function\nfunction main() -> Unit\n  ()\nend function",
             row.actual
         );
-        let (_, _, out, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
+        let (_, _, out, diagnostics) = check_files(&[("main.bnt", &source)], false);
         // Lean の `Tel.rawBind` の `.param` と `Ty.rawBind` の `.refined`。`b` の型の
         // 篩は `a` を `Bound(1)` として残し、`n` のスロットを指さない。
         let (_, outcome) = call_argument_outcome(&out, 2);
@@ -15645,6 +15645,149 @@ fn bound_constructor_argument_is_checked_with_slot_relation() {
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected12)], false);
     assert!(
         diagnostics.iter().any(|diagnostic| diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+}
+
+#[test]
+fn list_pattern_field_facts_follow_lean_order() {
+    // Lean: FieldFacts.lean の `inferFieldLinks` のリストの枝。
+    // 前の直接の変数（左から）、残りの束縛、後ろの直接の変数（左から）の順に、
+    // 要素は `fieldRelation` の整数等号、残りは `obsEq .list` と `listSlice` を置く。
+    let declarations = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
+    let check = |pattern: &str| {
+        let fallback = if pattern == "[..lpPureRest]" {
+            ""
+        } else {
+            "  case _ ->\n    ()\n"
+        };
+        let source = format!(
+            "{declarations}function f(xs: List[Integer]) -> Unit\n  match xs with\n  case {pattern} ->\n    needPositive(n: 1)\n{fallback}  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
+        );
+        let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
+        assert!(
+            diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+            "{pattern}: {diagnostics:#?}"
+        );
+        let call = slot_call(&out, |ty| is_builtin(ty, B::LIST));
+        let leaves = branch_fact_leaves(&out);
+        (resolved, leaves, slot_term(call))
+    };
+    let index = |slot: &Term, value: i128| {
+        crate::types::refine::list_at_app(&Sort::Integer, slot.clone(), Term::Integer(value))
+    };
+    let back = |slot: &Term, value: i128| {
+        Term::Add(
+            Box::new(Term::Measure(
+                crate::types::refine::Measure::ListLength,
+                Box::new(slot.clone()),
+            )),
+            Box::new(Term::Neg(Box::new(Term::Integer(value)))),
+        )
+    };
+    let position = |leaves: &[Pred], wanted: &Pred| {
+        leaves
+            .iter()
+            .position(|pred| pred == wanted)
+            .unwrap_or_else(|| panic!("missing {wanted:#?}: {leaves:#?}"))
+    };
+
+    // `[a, b]`: 前の二つの変数を左から。
+    let (resolved, leaves, slot) = check("[lpBeforeA, lpBeforeB]");
+    let a = Pred::Eq(local_term(&resolved, "lpBeforeA"), index(&slot, 0));
+    let b = Pred::Eq(local_term(&resolved, "lpBeforeB"), index(&slot, 1));
+    let (a_at, b_at) = (position(&leaves, &a), position(&leaves, &b));
+    assert!(a_at < b_at, "before の順序が逆: {leaves:#?}");
+
+    // `[first, ..rest]`: 前の要素、その後に残りの `listSlice`。
+    let (resolved, leaves, slot) = check("[lpFirst, ..lpRest]");
+    let first = Pred::Eq(local_term(&resolved, "lpFirst"), index(&slot, 0));
+    let stop = back(&slot, 0);
+    let rest = Pred::ObsEq(
+        Sort::List,
+        local_term(&resolved, "lpRest"),
+        crate::types::refine::list_slice_app(slot.clone(), Term::Integer(1), stop),
+    );
+    let (first_at, rest_at) = (position(&leaves, &first), position(&leaves, &rest));
+    assert!(first_at < rest_at, "残りの順序が逆: {leaves:#?}");
+
+    // `[..init, last]`: 残りの `listSlice` の後に、後ろの要素を `back` の添字で左から。
+    let (resolved, leaves, slot) = check("[..lpInit, lpLast]");
+    let init = Pred::ObsEq(
+        Sort::List,
+        local_term(&resolved, "lpInit"),
+        crate::types::refine::list_slice_app(slot.clone(), Term::Integer(0), back(&slot, 1)),
+    );
+    let last = Pred::Eq(
+        local_term(&resolved, "lpLast"),
+        crate::types::refine::list_at_app(&Sort::Integer, slot.clone(), back(&slot, 1)),
+    );
+    let (init_at, last_at) = (position(&leaves, &init), position(&leaves, &last));
+    assert!(init_at < last_at, "後ろの要素の順序が逆: {leaves:#?}");
+
+    // `[..rest]` と `[]` は前後が空なので事実を作らない。
+    for pattern in ["[..lpPureRest]", "[]"] {
+        let (_, leaves, slot) = check(pattern);
+        let mut pending: Vec<&Pred> = leaves.iter().collect();
+        let mut found = false;
+        while let Some(pred) = pending.pop() {
+            match pred {
+                Pred::Eq(left, right) | Pred::ObsEq(_, left, right) => {
+                    for term in [left, right] {
+                        if let Term::App { head, arguments } = term
+                            && head.symbol
+                                == crate::types::refine::SymbolRef::Builtin(
+                                    crate::types::refine::LogicBuiltin::ListAt,
+                                )
+                            && arguments
+                                .first()
+                                .is_some_and(|slot_arg| slot_arg.as_ref() == Some(&slot))
+                        {
+                            found = true;
+                        }
+                    }
+                }
+                Pred::And(left, right) | Pred::Or(left, right) => {
+                    pending.push(left);
+                    pending.push(right);
+                }
+                Pred::Not(inner) => pending.push(inner),
+                _ => {}
+            }
+        }
+        assert!(!found, "{pattern} にリストの事実を作った: {leaves:#?}");
+    }
+}
+
+#[test]
+fn list_pattern_acceptance_with_refined_elements_and_nan() {
+    // 正の要素のリストの要素の関係と、NaN の Float の要素の関係（Lean の
+    // `fieldRelation` の `.float64` は NaN 同士を含む）で受理する。
+    let positive = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(xs: List[Integer{v | 0 < v}]) -> Unit\n  match xs with\n  case [a, ..rest] ->\n    needPositive(n: a)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", positive)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+    let nan = "function needNaN(x: Float{v | Float.isNaN(v)}) -> Unit\n  ()\nend function\nfunction f(xs: List[Float{v | Float.isNaN(v)}]) -> Unit\n  match xs with\n  case [a, b] ->\n    needNaN(x: a)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", nan)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+    let nan_literal = "function needNaN(x: Float{v | Float.isNaN(v)}) -> Unit\n  ()\nend function\nfunction f(n: Float{v | Float.isNaN(v)}, m: Float{v | Float.isNaN(v)}) -> Unit\n  match [n, m] with\n  case [a, b] ->\n    needNaN(x: a)\n    needNaN(x: b)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", nan_literal)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+
+    // 要素の型が篩を持たないリストからは、要素の正しさを導かない（E0474）。
+    let rejected = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(xs: List[Integer]) -> Unit\n  match xs with\n  case [a, b] ->\n    needPositive(n: a)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
+    assert_eq!(
+        error_codes(&diagnostics),
+        vec![C::E0474],
         "{diagnostics:#?}"
     );
 }

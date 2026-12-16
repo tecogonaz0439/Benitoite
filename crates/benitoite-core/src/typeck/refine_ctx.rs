@@ -1701,6 +1701,9 @@ fn field_facts(
     scrutinee: &Term,
     pattern: &Pattern,
 ) -> Option<Vec<Pred>> {
+    if let Pattern::List(list) = pattern {
+        return list_field_facts(ctx, ty, scrutinee, list);
+    }
     if !matches!(pattern, Pattern::Ctor(_) | Pattern::Record(_)) {
         return None;
     }
@@ -1727,6 +1730,94 @@ fn field_facts(
         facts.push(fact);
     }
     Some(facts)
+}
+
+/// リストのパターン単独の腕の事実（Lean の `inferFieldLinks` のリストの枝）。
+/// 前の直接の変数を左から、残りの束縛、後ろの直接の変数を左から並べる。
+/// `[..rest]` と `[]` のように前後が空なら、事実を作らない。
+fn list_field_facts(
+    ctx: &Body<'_, '_>,
+    ty: &ITy,
+    scrutinee: &Term,
+    list: &crate::syntax::ast::ListPat,
+) -> Option<Vec<Pred>> {
+    if list.before.is_empty() && list.after.is_empty() {
+        return None;
+    }
+    let elem_info = super::context::list_element_raw(ty).and_then(|elem| {
+        let elem = ctx.solver.zonk(elem);
+        if ctx.solver.unresolved_type(&elem) || ctx.solver.contains_error(&elem) {
+            return None;
+        }
+        let sort = slot_sort(&elem)?;
+        if matches!(sort, Sort::Target(_)) {
+            return None;
+        }
+        let constructors = slot_constructors(&elem, &ctx.decls.out.adts);
+        if !relation_enabled(Some(&sort), &constructors) {
+            return None;
+        }
+        Some((sort, constructors))
+    });
+    let mut facts = Vec::new();
+    let push_element = |pattern: &Pattern, index: Term, facts: &mut Vec<Pred>| {
+        let Pattern::Var(variable) = pattern else {
+            return;
+        };
+        let Some((sort, constructors)) = &elem_info else {
+            return;
+        };
+        let Some(binding) = ctx.decls.binding(variable.id) else {
+            return;
+        };
+        let right = crate::types::refine::list_at_app(sort, scrutinee.clone(), index);
+        if let Some(fact) = field_relation_pred(
+            sort,
+            constructors,
+            None,
+            &Term::Var(TermVar::Local(binding)),
+            &right,
+        ) {
+            facts.push(fact);
+        }
+    };
+    for (position, pattern) in list.before.iter().enumerate() {
+        push_element(pattern, Term::Integer(position as i128), &mut facts);
+    }
+    if let Some(rest) = &list.rest
+        && rest.name.is_some()
+        && let Some(binding) = ctx.decls.binding(rest.id)
+    {
+        let stop = Term::Add(
+            Box::new(Term::Measure(
+                Measure::ListLength,
+                Box::new(scrutinee.clone()),
+            )),
+            Box::new(Term::Neg(Box::new(Term::Integer(list.after.len() as i128)))),
+        );
+        let right = crate::types::refine::list_slice_app(
+            scrutinee.clone(),
+            Term::Integer(list.before.len() as i128),
+            stop,
+        );
+        facts.push(Pred::ObsEq(
+            Sort::List,
+            Term::Var(TermVar::Local(binding)),
+            right,
+        ));
+    }
+    for (position, pattern) in list.after.iter().enumerate() {
+        let back = (list.after.len() - position) as i128;
+        let index = Term::Add(
+            Box::new(Term::Measure(
+                Measure::ListLength,
+                Box::new(scrutinee.clone()),
+            )),
+            Box::new(Term::Neg(Box::new(Term::Integer(back)))),
+        );
+        push_element(pattern, index, &mut facts);
+    }
+    if facts.is_empty() { None } else { Some(facts) }
 }
 
 /// 一つの欄の関係の材料（Lean の `FieldLink`）。左辺は束縛した変数、右辺は
