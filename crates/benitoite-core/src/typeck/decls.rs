@@ -5,7 +5,7 @@ use super::limits::{MAX_TYPE_DEPTH, TypeBudget, TypeLimit};
 use super::{AliasDeclTypes, MainInfo, ProofSteps, RecordFieldTypes, TypeckOutput};
 use crate::base::{BindingId, BindingMap, ModuleId, NodeId, SourceTable, Span};
 use crate::diag::internal::{FaultThread, internal_diagnostic};
-use crate::diag::{DiagBuilder, DiagCode, Diagnostic};
+use crate::diag::{DiagBuilder, DiagCode, Diagnostic, Edit};
 use crate::modules::{ModuleKind, ModuleTable};
 use crate::resolve::{BindingKind, LocalKind, ResolveOutput};
 use crate::syntax::ast::*;
@@ -1874,7 +1874,16 @@ impl Decls<'_> {
             let argument = arguments.first()?;
             let position = match argument {
                 Arg::Expr(_) => 0,
-                Arg::Named(named) => self.alias_value_position(alias, &named.name.text, t.span)?,
+                Arg::Named(named) => self.alias_value_position(
+                    alias,
+                    &named.name.text,
+                    t.span,
+                    named.name.span,
+                    alias
+                        .value_params
+                        .first()
+                        .map(|param| param.name.text.as_str()),
+                )?,
                 Arg::Placeholder(_) => {
                     self.value_argument_placeholder(t.span);
                     return None;
@@ -1929,8 +1938,13 @@ impl Decls<'_> {
                     self.value_argument_placeholder(t.span);
                     return None;
                 };
-                let position =
-                    self.alias_value_position(alias, &named.name.text, named.name.span)?;
+                let position = self.alias_value_position(
+                    alias,
+                    &named.name.text,
+                    named.name.span,
+                    named.name.span,
+                    None,
+                )?;
                 let Some(first) = seen.get(position).copied() else {
                     self.diagnostics.push(internal_diagnostic(
                         "check",
@@ -2036,7 +2050,14 @@ impl Decls<'_> {
         Some(terms)
     }
 
-    fn alias_value_position(&mut self, alias: &AliasDecl, name: &str, span: Span) -> Option<usize> {
+    fn alias_value_position(
+        &mut self,
+        alias: &AliasDecl,
+        name: &str,
+        span: Span,
+        label_span: Span,
+        suggested: Option<&str>,
+    ) -> Option<usize> {
         match alias
             .value_params
             .iter()
@@ -2044,21 +2065,28 @@ impl Decls<'_> {
         {
             Some(position) => Some(position),
             None => {
-                self.diagnostics.push(
-                    DiagBuilder::new(DiagCode::E0451)
-                        .arg("name", name)
-                        .arg(
-                            "names",
-                            alias
-                                .value_params
-                                .iter()
-                                .map(|param| param.name.text.as_str())
-                                .collect::<Vec<_>>()
-                                .join(", "),
-                        )
-                        .primary(span)
-                        .build(),
-                );
+                let mut diagnostic = DiagBuilder::new(DiagCode::E0451)
+                    .arg("name", name)
+                    .arg(
+                        "names",
+                        alias
+                            .value_params
+                            .iter()
+                            .map(|param| param.name.text.as_str())
+                            .collect::<Vec<_>>()
+                            .join(", "),
+                    )
+                    .primary(span);
+                if let Some(suggested) = suggested {
+                    diagnostic = diagnostic.arg("suggested", suggested).help_edits(
+                        "rename",
+                        vec![Edit {
+                            span: label_span,
+                            replacement: suggested.to_string(),
+                        }],
+                    );
+                }
+                self.diagnostics.push(diagnostic.build());
                 None
             }
         }

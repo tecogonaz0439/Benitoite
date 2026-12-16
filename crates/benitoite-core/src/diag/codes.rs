@@ -887,7 +887,9 @@ diag_codes! {
         [first: "the first argument uses the other form"]
         "Use named arguments consistently in a call.";
     E0451 Check "this function has no parameter named `{name}`" ""
-        [available: "available parameters, in declaration order: {names}"]
+        [available: "available parameters, in declaration order: {names}",
+         rename: "rename this label to `{suggested}`"]
+        fix [rename]
         "An argument label must name a parameter of the function contract.";
     E0452 Check "the parameter `{name}` is supplied more than once" ""
         [first: "first supplied here"]

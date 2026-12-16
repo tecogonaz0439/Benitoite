@@ -8350,6 +8350,7 @@ fn public_projections_follow_lean_rows() {
         assert_eq!(entry.function, format!("Benitoite.Range.{name}"));
         assert_eq!(entry.record, format!("Benitoite.Range.{owner}"));
         assert_eq!(entry.field, field);
+        assert_eq!(entry.parameter, "checked");
         let record = resolved
             .stdlib(&format!("Benitoite.Range.{owner}"))
             .unwrap();
@@ -9077,4 +9078,127 @@ fn set_size_relation_signatures_match_lean() {
         let binding = resolved.stdlib(&format!("Benitoite.Set.{name}")).unwrap();
         assert_eq!(out.decl_types.get(binding), Some(&expected), "Set.{name}");
     }
+}
+
+// 関門: 篩の中の measure・射影・判定の呼び出しの名前付き引数を宣言の名前と照合し、
+// 違えば E0451 に宣言の名前への置き換えの修正案を付け、正しい名前と位置指定は受理する。
+#[test]
+fn refinement_named_argument_labels_match_declarations() {
+    let prefix = "import Benitoite.Unofficial.Range\nimport Benitoite.Unofficial.Scope\nrecord Box\n  item: Integer\nend record\ndata Shape\n  Circle(Float)\n  Square(Float)\nend data\n";
+    let valid = format!(
+        "{prefix}function okList(xs: List[Integer]{{v | List.length(xs: v) = 1}}) -> Unit\n  ()\nend function\nfunction okPositional(xs: List[Integer]{{v | List.length(v) = 1}}) -> Unit\n  ()\nend function\nfunction okString(s: String{{v | String.byteLength(s: v) = 1 and String.characterCount(s: v) = 1}}) -> Unit\n  ()\nend function\nfunction okBytes(b: Bytes{{v | Bytes.length(b: v) = 0}}) -> Unit\n  ()\nend function\nfunction okMap(m: Map[String, Integer]{{v | Map.size(m: v) = 0}}) -> Unit\n  ()\nend function\nfunction okSet(s: Set[Integer]{{v | Set.size(s: v) = 0}}) -> Unit\n  ()\nend function\nfunction okChar(c: Character{{v | Character.toInteger(c: v) = 0}}) -> Unit\n  ()\nend function\nfunction okRange(c: Range.CheckedInteger{{v | Range.minimum(checked: v) <= Range.maximum(checked: v) and Range.value(checked: v) = Range.minimum(checked: v)}}) -> Unit\n  ()\nend function\nfunction okField(b: Box{{v | Box.item(value: v) = 0}}) -> Unit\n  ()\nend function\nfunction okNested(idx: Range.CheckedIndex[Integer], xs: List[Integer]{{v | List.length(Range.indexValues(checked: idx)) = 0}}) -> Unit\n  ()\nend function\nfunction okShape(s: Shape{{v | Shape.isCircle(value: v)}}) -> Unit\n  ()\nend function\nfunction okFloat(x: Float{{v | Float.isNaN(x: v)}}) -> Unit\n  ()\nend function\nfunction okFloat32(n: Float32{{v | Float32.isNaN(n: v)}}) -> Unit\n  ()\nend function\nfunction okChars(s: String{{v | String.charactersIn(text: v, minimum: 'a', maximum: 'z')}}) -> Unit\n  ()\nend function\nfunction okPath(s: String{{v | Scope.pathMatches(pattern: \"/data/**\", path: v)}}) -> Unit\n  ()\nend function\nfunction okHost(s: String{{v | Scope.hostMatches(pattern: \"*.example.com\", host: v)}}) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function"
+    );
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", valid.as_str())], false);
+    assert!(diagnostics.is_empty(), "{diagnostics:#?}");
+
+    let invalid: &[(&str, &str, &str)] = &[
+        (
+            "function f(xs: List[Integer]{v | List.length(bogus: v) = 1}) -> Unit\n  ()\nend function",
+            "bogus",
+            "xs",
+        ),
+        (
+            "function f(s: String{v | String.byteLength(bogus: v) = 1}) -> Unit\n  ()\nend function",
+            "bogus",
+            "s",
+        ),
+        (
+            "function f(s: String{v | String.characterCount(bogus: v) = 1}) -> Unit\n  ()\nend function",
+            "bogus",
+            "s",
+        ),
+        (
+            "function f(b: Bytes{v | Bytes.length(bogus: v) = 0}) -> Unit\n  ()\nend function",
+            "bogus",
+            "b",
+        ),
+        (
+            "function f(m: Map[String, Integer]{v | Map.size(bogus: v) = 0}) -> Unit\n  ()\nend function",
+            "bogus",
+            "m",
+        ),
+        (
+            "function f(s: Set[Integer]{v | Set.size(bogus: v) = 0}) -> Unit\n  ()\nend function",
+            "bogus",
+            "s",
+        ),
+        (
+            "function f(c: Character{v | Character.toInteger(bogus: v) = 0}) -> Unit\n  ()\nend function",
+            "bogus",
+            "c",
+        ),
+        (
+            "function f(c: Range.CheckedInteger{v | Range.minimum(value: v) <= Range.value(value: v)}) -> Unit\n  ()\nend function",
+            "value",
+            "checked",
+        ),
+        (
+            "function f(b: Box{v | Box.item(bogus: v) = 0}) -> Unit\n  ()\nend function",
+            "bogus",
+            "value",
+        ),
+        (
+            "function f(idx: Range.CheckedIndex[Integer], xs: List[Integer]{v | List.length(Range.indexValues(bogus: idx)) = 0}) -> Unit\n  ()\nend function",
+            "bogus",
+            "checked",
+        ),
+        (
+            "function f(s: Shape{v | Shape.isCircle(bogus: v)}) -> Unit\n  ()\nend function",
+            "bogus",
+            "value",
+        ),
+        (
+            "function f(x: Float{v | Float.isNaN(bogus: v)}) -> Unit\n  ()\nend function",
+            "bogus",
+            "x",
+        ),
+        (
+            "function f(n: Float32{v | Float32.isNaN(bogus: v)}) -> Unit\n  ()\nend function",
+            "bogus",
+            "n",
+        ),
+        (
+            "function f(s: String{v | String.charactersIn(bogus: v, minimum: 'a', maximum: 'z')}) -> Unit\n  ()\nend function",
+            "bogus",
+            "text",
+        ),
+        (
+            "function f(s: String{v | Scope.pathMatches(bogus: \"/data/**\", path: v)}) -> Unit\n  ()\nend function",
+            "bogus",
+            "pattern",
+        ),
+        (
+            "function f(s: String{v | Scope.hostMatches(bogus: \"*.example.com\", host: v)}) -> Unit\n  ()\nend function",
+            "bogus",
+            "pattern",
+        ),
+    ];
+    for (body, wrong, replacement) in invalid {
+        let source = format!("{prefix}{body}\nfunction main() -> Unit\n  ()\nend function");
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
+        assert_eq!(diagnostics.len(), 1, "{body}: {diagnostics:#?}");
+        let diagnostic = &diagnostics[0];
+        assert_eq!(diagnostic.code, Some(C::E0451), "{body}: {diagnostic:#?}");
+        assert_eq!(diagnostic.helps.len(), 1, "{body}: {diagnostic:#?}");
+        assert_eq!(
+            diagnostic.helps[0].message,
+            format!("rename this label to `{replacement}`"),
+            "{body}"
+        );
+        assert_eq!(diagnostic.helps[0].edits.len(), 1);
+        let edit = &diagnostic.helps[0].edits[0];
+        assert_eq!(edit.replacement, *replacement);
+        assert_eq!(edit.span, diagnostic.primary.as_ref().unwrap().span);
+        assert_eq!(
+            &source[edit.span.start.0 as usize..edit.span.end.0 as usize],
+            *wrong,
+            "{body}"
+        );
+    }
+
+    let design = "import Benitoite.Unofficial.Range\nimport Benitoite.Unofficial.Scope\ntype C = Range.CheckedInteger{r | Range.minimum(value: r) <= Range.value(value: r)}\nfunction main() -> Unit\n  ()\nend function";
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", design)], false);
+    assert_eq!(diagnostics.len(), 1, "{diagnostics:#?}");
+    assert_eq!(diagnostics[0].code, Some(C::E0451));
+    assert_eq!(diagnostics[0].helps[0].edits[0].replacement, "checked");
 }

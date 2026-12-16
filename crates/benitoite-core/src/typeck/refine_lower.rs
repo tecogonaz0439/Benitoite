@@ -12,10 +12,10 @@
 use super::resolved_index::ResolvedIndex;
 use crate::base::{BindingId, Span};
 use crate::diag::internal::{FaultThread, internal_diagnostic};
-use crate::diag::{DiagBuilder, DiagCode, Diagnostic};
+use crate::diag::{DiagBuilder, DiagCode, Diagnostic, Edit};
 use crate::resolve::BindingKind;
 use crate::syntax::ast::{
-    Arg, ArgValue, BinOp, BinaryExpr, CallExpr, Expr, Literal, NameExpr, UnOp,
+    Arg, ArgValue, BinOp, BinaryExpr, CallExpr, Expr, Literal, NameExpr, NamedArg, UnOp,
 };
 use crate::syntax::token::{FloatSuffix, IntegerSuffix};
 use crate::types::Ty;
@@ -39,6 +39,8 @@ pub(crate) struct PublicProjection {
     pub record: &'static str,
     /// 欄の名前。
     pub field: &'static str,
+    /// 公開の関数の宣言の引数名。
+    pub parameter: &'static str,
 }
 
 /// 公開名と欄の対応を限定し、一般の純粋な関数の評価へ広げない
@@ -48,46 +50,55 @@ pub(crate) const PUBLIC_PROJECTIONS: &[PublicProjection] = &[
         function: "Benitoite.Range.minimum",
         record: "Benitoite.Range.CheckedInteger",
         field: "minimum",
+        parameter: "checked",
     },
     PublicProjection {
         function: "Benitoite.Range.maximum",
         record: "Benitoite.Range.CheckedInteger",
         field: "maximum",
+        parameter: "checked",
     },
     PublicProjection {
         function: "Benitoite.Range.value",
         record: "Benitoite.Range.CheckedInteger",
         field: "value",
+        parameter: "checked",
     },
     PublicProjection {
         function: "Benitoite.Range.lengthMinimum",
         record: "Benitoite.Range.CheckedLength",
         field: "minimum",
+        parameter: "checked",
     },
     PublicProjection {
         function: "Benitoite.Range.lengthMaximum",
         record: "Benitoite.Range.CheckedLength",
         field: "maximum",
+        parameter: "checked",
     },
     PublicProjection {
         function: "Benitoite.Range.checkedLength",
         record: "Benitoite.Range.CheckedLength",
         field: "length",
+        parameter: "checked",
     },
     PublicProjection {
         function: "Benitoite.Range.lengthValues",
         record: "Benitoite.Range.CheckedLength",
         field: "values",
+        parameter: "checked",
     },
     PublicProjection {
         function: "Benitoite.Range.indexValue",
         record: "Benitoite.Range.CheckedIndex",
         field: "index",
+        parameter: "checked",
     },
     PublicProjection {
         function: "Benitoite.Range.indexValues",
         record: "Benitoite.Range.CheckedIndex",
         field: "values",
+        parameter: "checked",
     },
 ];
 
@@ -218,15 +229,15 @@ fn lower_call(resolved: &ResolvedIndex<'_>, names: &dyn TermNames, call: &CallEx
     let Some(binding) = binding_of(resolved, callee.id) else {
         return Err(internal("refinement call is not resolved"));
     };
-    if let Some(measure) = measure_of(resolved, binding) {
-        let Some(argument) = single_argument(call) else {
+    if let Some((measure, parameter)) = measure_of(resolved, binding) {
+        let Some(argument) = checked_single_argument(call, parameter)? else {
             return Err(unsupported(call.span, text::REFINEMENT_ONE_ARGUMENT));
         };
         let argument = measure_argument(resolved, names, argument)?;
         return Ok(Term::Measure(measure, Box::new(argument)));
     }
-    if let Some(field_binding) = projection_field_binding(resolved, binding)? {
-        return lower_field_call(resolved, names, call, field_binding);
+    if let Some((field_binding, parameter)) = projection_field_binding(resolved, binding)? {
+        return lower_field_call(resolved, names, call, field_binding, parameter);
     }
     if resolved
         .output
@@ -234,7 +245,13 @@ fn lower_call(resolved: &ResolvedIndex<'_>, names: &dyn TermNames, call: &CallEx
         .get(binding)
         .is_some_and(|info| matches!(info.kind, BindingKind::Field { .. }))
     {
-        return lower_field_call(resolved, names, call, binding);
+        return lower_field_call(
+            resolved,
+            names,
+            call,
+            binding,
+            crate::base::parameter_names::VALUE,
+        );
     }
     Err(unsupported(call.span, text::REFINEMENT_FUNCTION_CALL))
 }
@@ -247,8 +264,9 @@ fn lower_field_call(
     names: &dyn TermNames,
     call: &CallExpr,
     binding: BindingId,
+    parameter: &str,
 ) -> LowerResult {
-    let Some(argument) = single_argument(call) else {
+    let Some(argument) = checked_single_argument(call, parameter)? else {
         return Err(unsupported(call.span, text::REFINEMENT_ONE_ARGUMENT));
     };
     let argument = lower(resolved, names, argument)?;
@@ -267,7 +285,7 @@ fn lower_field_call(
 fn projection_field_binding(
     resolved: &ResolvedIndex<'_>,
     binding: BindingId,
-) -> Result<Option<BindingId>, Box<Diagnostic>> {
+) -> Result<Option<(BindingId, &'static str)>, Box<Diagnostic>> {
     let Some(projection) = PUBLIC_PROJECTIONS.iter().find(|projection| {
         resolved
             .standard_names(binding)
@@ -289,7 +307,7 @@ fn projection_field_binding(
             .then_some(id)
         })
         .ok_or_else(|| internal("refinement public projection has no field"))?;
-    Ok(Some(field))
+    Ok(Some((field, projection.parameter)))
 }
 
 /// measure の引数を、変数か公開の射影の欄の連鎖だけから作る。
@@ -342,9 +360,9 @@ fn measure_argument(
         let Some(binding) = binding_of(resolved, callee.id) else {
             return Err(internal("refinement call is not resolved"));
         };
-        let field_binding = match projection_field_binding(resolved, binding)? {
-            Some(field_binding) => field_binding,
-            None => binding,
+        let (field_binding, parameter) = match projection_field_binding(resolved, binding)? {
+            Some((field_binding, parameter)) => (field_binding, parameter),
+            None => (binding, crate::base::parameter_names::VALUE),
         };
         let Some(field) = names.field(field_binding, None) else {
             // 欄でない呼び出しも、measure の引数としては同じ制限に当たる。
@@ -358,7 +376,7 @@ fn measure_argument(
             }
             return Err(nested_measure(call.span));
         };
-        let Some(argument) = single_argument(call) else {
+        let Some(argument) = checked_single_argument(call, parameter)? else {
             return Err(nested_measure(call.span));
         };
         fields.push(field);
@@ -1197,7 +1215,8 @@ fn lower_predicate_call(
     if let Some(info) = resolved.output.bindings.get(binding)
         && let BindingKind::Tester { constructor } = info.kind
     {
-        let Some(argument) = one_argument(call) else {
+        let Some(argument) = checked_single_argument(call, crate::base::parameter_names::VALUE)?
+        else {
             return Err(unsupported(call.span, text::REFINEMENT_PREDICATE_ARGUMENTS));
         };
         let value = term(resolved, names, argument)?;
@@ -1219,7 +1238,8 @@ fn lower_predicate_call(
     };
     match kind {
         PredicateCall::Float { width, classes } => {
-            let Some(argument) = one_argument(call) else {
+            let parameter = float_parameter(&width);
+            let Some(argument) = checked_single_argument(call, parameter)? else {
                 return Err(unsupported(call.span, text::REFINEMENT_PREDICATE_ARGUMENTS));
             };
             let value = term(resolved, names, argument)?;
@@ -1228,7 +1248,8 @@ fn lower_predicate_call(
             Ok(predicate)
         }
         PredicateCall::CharactersIn => {
-            let Some(arguments) = named_arguments(call, &["text", "minimum", "maximum"]) else {
+            let Some(arguments) = checked_named_arguments(call, &["text", "minimum", "maximum"])?
+            else {
                 return Err(unsupported(call.span, text::REFINEMENT_PREDICATE_ARGUMENTS));
             };
             let [text, minimum, maximum] = arguments.as_slice() else {
@@ -1263,7 +1284,7 @@ fn lower_predicate_call(
                     return Err(internal("refinement member has no kind"));
                 }
             };
-            let Some(arguments) = named_arguments(call, &parameters) else {
+            let Some(arguments) = checked_named_arguments(call, &parameters)? else {
                 return Err(unsupported(call.span, text::REFINEMENT_PREDICATE_ARGUMENTS));
             };
             let [pattern, value] = arguments.as_slice() else {
@@ -1301,12 +1322,74 @@ fn lower_predicate_call(
     }
 }
 
-/// 一引数の呼び出しの引数。名前付きの引数もラベルを問わず受ける。
-fn one_argument(call: &CallExpr) -> Option<&Expr> {
-    let [argument] = call.args.as_slice() else {
-        return None;
-    };
-    argument.expr()
+/// 一引数の呼び出しのラベルを宣言の引数名と照合する。位置指定の引数はそのまま受ける。
+fn checked_single_argument<'a>(
+    call: &'a CallExpr,
+    parameter: &str,
+) -> Result<Option<&'a Expr>, Box<Diagnostic>> {
+    if let [Arg::Named(named)] = call.args.as_slice()
+        && named.name.text != parameter
+    {
+        return Err(named_argument_error(named, &[parameter], Some(parameter)));
+    }
+    Ok(single_argument(call))
+}
+
+/// 名前付きの呼び出しのラベルを宣言の引数名と照合する。未知のラベルがあれば E0451 にし、
+/// 唯一の未知のラベルと唯一の未指定の引数名が対応するときは名札の置き換えの修正案を付ける。
+fn checked_named_arguments<'a>(
+    call: &'a CallExpr,
+    parameters: &[&str],
+) -> Result<Option<Vec<&'a Expr>>, Box<Diagnostic>> {
+    let mut known: Vec<&str> = Vec::new();
+    let mut unknown: Vec<&NamedArg> = Vec::new();
+    for argument in &call.args {
+        if let Arg::Named(named) = argument {
+            if parameters.contains(&named.name.text.as_str()) {
+                known.push(named.name.text.as_str());
+            } else {
+                unknown.push(named);
+            }
+        }
+    }
+    if let Some(first) = unknown.first() {
+        let missing: Vec<&str> = parameters
+            .iter()
+            .copied()
+            .filter(|parameter| !known.contains(parameter))
+            .collect();
+        let suggested = (unknown.len() == 1 && missing.len() == 1).then_some(missing[0]);
+        return Err(named_argument_error(first, parameters, suggested));
+    }
+    Ok(named_arguments(call, parameters))
+}
+
+/// 未知の引数名の診断。宣言の引数名の一覧と、一意に決まるときの置き換えの編集を付ける。
+fn named_argument_error(
+    named: &NamedArg,
+    parameters: &[&str],
+    suggested: Option<&str>,
+) -> Box<Diagnostic> {
+    let names = parameters
+        .iter()
+        .map(|parameter| format!("`{parameter}`"))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let mut diagnostic = DiagBuilder::new(DiagCode::E0451)
+        .arg("name", &named.name.text)
+        .arg("names", names)
+        .primary(named.name.span)
+        .note("available");
+    if let Some(suggested) = suggested {
+        diagnostic = diagnostic.arg("suggested", suggested).help_edits(
+            "rename",
+            vec![Edit {
+                span: named.name.span,
+                replacement: suggested.to_string(),
+            }],
+        );
+    }
+    Box::new(diagnostic.build())
 }
 
 /// 名前付きの引数を、宣言順の引数の並びへ戻す。二つ以上の引数は名前付きで書く
@@ -1681,8 +1764,8 @@ fn binding_of(resolved: &ResolvedIndex<'_>, node: crate::base::NodeId) -> Option
     resolved.output.refs.get(node).copied()
 }
 
-/// measure の呼び出しの名前を、標準ライブラリの解決済みの宣言から引く。
-fn measure_of(resolved: &ResolvedIndex<'_>, binding: BindingId) -> Option<Measure> {
+/// measure の呼び出しの名前を、標準ライブラリの解決済みの宣言から引く。引数名も返す。
+fn measure_of(resolved: &ResolvedIndex<'_>, binding: BindingId) -> Option<(Measure, &'static str)> {
     // 同じ束縛に複数の完全名があれば、完全名の昇順で最初に measure の名前であるものを使う。
     resolved
         .standard_names(binding)
@@ -1690,17 +1773,25 @@ fn measure_of(resolved: &ResolvedIndex<'_>, binding: BindingId) -> Option<Measur
         .find_map(|name| measure_name(name))
 }
 
-/// 標準ライブラリの measure の名前。Lean の `Measure` の構成子と同じ組にする。
-fn measure_name(full_name: &str) -> Option<Measure> {
+/// 標準ライブラリの measure の名前と宣言の引数名。Lean の `Measure` の構成子と同じ組にする。
+fn measure_name(full_name: &str) -> Option<(Measure, &'static str)> {
     match full_name {
-        "Benitoite.String.byteLength" => Some(Measure::StringBytes),
-        "Benitoite.String.characterCount" => Some(Measure::StringCharacters),
-        "Benitoite.List.length" => Some(Measure::ListLength),
-        "Benitoite.Bytes.length" => Some(Measure::BytesLength),
-        "Benitoite.Map.size" => Some(Measure::MapSize),
-        "Benitoite.Set.size" => Some(Measure::SetSize),
-        "Benitoite.Character.toInteger" => Some(Measure::CharacterCode),
+        "Benitoite.String.byteLength" => Some((Measure::StringBytes, "s")),
+        "Benitoite.String.characterCount" => Some((Measure::StringCharacters, "s")),
+        "Benitoite.List.length" => Some((Measure::ListLength, "xs")),
+        "Benitoite.Bytes.length" => Some((Measure::BytesLength, "b")),
+        "Benitoite.Map.size" => Some((Measure::MapSize, "m")),
+        "Benitoite.Set.size" => Some((Measure::SetSize, "s")),
+        "Benitoite.Character.toInteger" => Some((Measure::CharacterCode, "c")),
         _ => None,
+    }
+}
+
+/// Float の分類の関数の宣言の引数名。
+fn float_parameter(width: &FloatWidth) -> &'static str {
+    match width {
+        FloatWidth::Binary64 => "x",
+        FloatWidth::Binary32 => "n",
     }
 }
 

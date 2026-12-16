@@ -1912,6 +1912,39 @@ fn resolve_arguments(
     {
         *slot = Some(inserted.reason.span);
     }
+    let unknown_count = call
+        .args
+        .iter()
+        .filter(|argument| {
+            argument
+                .name
+                .as_ref()
+                .is_some_and(|(name, _)| !names.iter().any(|known| known == name))
+        })
+        .count();
+    let mut supplied_names = vec![false; names.len()];
+    if call.inserted.is_some()
+        && let Some(first) = supplied_names.first_mut()
+    {
+        *first = true;
+    }
+    for argument in &call.args {
+        if let Some((name, _)) = &argument.name
+            && let Some(index) = names.iter().position(|known| known == name)
+            && let Some(slot) = supplied_names.get_mut(index)
+        {
+            *slot = true;
+        }
+    }
+    let missing_count = supplied_names.iter().filter(|supplied| !**supplied).count();
+    let rename_target = (unknown_count == 1 && missing_count == 1)
+        .then(|| {
+            supplied_names
+                .iter()
+                .position(|supplied| !*supplied)
+                .map(|index| names[index].as_str())
+        })
+        .flatten();
     let mut positions = Vec::with_capacity(call.args.len());
     let mut invalid = false;
     for (source, a) in call.args.iter().enumerate() {
@@ -1929,14 +1962,21 @@ fn resolve_arguments(
             continue;
         };
         let Some(i) = names.iter().position(|n| n == name) else {
-            ctx.diagnostic(
-                DiagBuilder::new(DiagCode::E0451)
-                    .arg("name", name)
-                    .arg("names", super::text::parameter_names(&names))
-                    .primary(*span)
-                    .note("available")
-                    .build(),
-            );
+            let mut diagnostic = DiagBuilder::new(DiagCode::E0451)
+                .arg("name", name)
+                .arg("names", super::text::parameter_names(&names))
+                .primary(*span)
+                .note("available");
+            if let Some(target) = rename_target {
+                diagnostic = diagnostic.arg("suggested", target).help_edits(
+                    "rename",
+                    vec![Edit {
+                        span: *span,
+                        replacement: target.to_string(),
+                    }],
+                );
+            }
+            ctx.diagnostic(diagnostic.build());
             invalid = true;
             continue;
         };

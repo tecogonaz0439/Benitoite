@@ -2192,7 +2192,10 @@ fn prepared_named_calls_map_known_contracts_and_report_only_the_primary_cause() 
                 d.notes,
                 ["available parameters, in declaration order: `a`, `b`"]
             );
-            assert!(d.helps.is_empty());
+            assert_eq!(d.helps.len(), 1, "{d:#?}");
+            assert_eq!(d.helps[0].message, "rename this label to `b`");
+            assert_eq!(d.helps[0].edits.len(), 1);
+            assert_eq!(d.helps[0].edits[0].replacement, "b");
         }
         if expected == [C::E0453] {
             assert_eq!(
