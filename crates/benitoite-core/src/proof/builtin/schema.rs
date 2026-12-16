@@ -11,7 +11,9 @@
 //! Lean の `_ => []` と同じく空の列を返す。
 
 use super::super::certificate::BuiltinLemma;
-use super::super::closed::{constructors_equal, data_see_in, term_is_closed};
+use super::super::closed::{
+    constructors_equal, data_see_in, observe_as_list_closed, term_is_closed,
+};
 use super::super::steps::{ActionSink, Operation, Phase, ProofStop, StepMeter};
 use super::super::term::{clone_term, term_eq};
 use super::field;
@@ -1449,8 +1451,11 @@ fn data_eq_closed<S: ActionSink>(
         }
     }
     // 左がリストの値、右が全体のスロット列の部分を取り出す適用形なら、
-    // 観測の等号の候補も返す（Lean の `listSliceShapeData`）。
+    // 観測の等号の候補も返す（Lean の `listSliceShapeData`）。そうでなくても、
+    // 閉じた清い項どうしのリストの観測が等しければ `obsEq .list` の候補を返す。
     if list_slice_shape_data(left, right) {
+        out.push(obs_eq_pred(&Sort::List, left, right, phase, meter)?);
+    } else if list_obs_eq_closed_data(left, right, phase, meter)? {
         out.push(obs_eq_pred(&Sort::List, left, right, phase, meter)?);
     }
     Ok(out)
@@ -1469,6 +1474,28 @@ fn clean_model(term: &Term) -> bool {
         && arguments
             .iter()
             .all(|slot| slot.as_ref().is_none_or(|argument| !argument.has_app()))
+}
+
+/// 閉じた清い項どうしで、リストの観測が等しいか（Lean の `listObsEqClosedData`）。
+pub(crate) fn list_obs_eq_closed_data<S: ActionSink>(
+    left: &Term,
+    right: &Term,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<bool, ProofStop> {
+    if !clean_model(left) || !clean_model(right) {
+        return Ok(false);
+    }
+    if !term_is_closed(left, phase, meter)? || !term_is_closed(right, phase, meter)? {
+        return Ok(false);
+    }
+    let Some(left) = observe_as_list_closed(left, phase, meter)? else {
+        return Ok(false);
+    };
+    let Some(right) = observe_as_list_closed(right, phase, meter)? else {
+        return Ok(false);
+    };
+    Ok(left == right)
 }
 
 /// 左がリストの値、右がその全体からの部分を取り出す `listSlice` の適用で、

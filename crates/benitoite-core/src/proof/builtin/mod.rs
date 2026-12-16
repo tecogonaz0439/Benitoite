@@ -2013,9 +2013,12 @@ mod tests {
             (
                 "list",
                 Sort::List,
-                Pred::Eq(
-                    measure_term(Measure::ListLength, left.clone()),
-                    measure_term(Measure::ListLength, right.clone()),
+                and(
+                    Pred::Eq(
+                        measure_term(Measure::ListLength, left.clone()),
+                        measure_term(Measure::ListLength, right.clone()),
+                    ),
+                    Pred::ObsEq(Sort::List, left.clone(), right.clone()),
                 ),
             ),
             (
@@ -2612,9 +2615,10 @@ mod tests {
         };
         let rhs = slice_rhs(&root, 1, 0);
         let closed_list = Pred::ObsEq(Sort::List, mid.clone(), rhs.clone());
+        let closed_data = Pred::ObsEq(Sort::Data, mid.clone(), rhs.clone());
         assert_eq!(
             run_candidates(&BuiltinLemma::DataEqClosed, &[mid.clone(), rhs.clone()]).unwrap(),
-            vec![closed_list.clone()]
+            vec![closed_data, closed_list.clone()]
         );
         let closed_leaf = leaf(
             closed_list,
@@ -2623,18 +2627,21 @@ mod tests {
             vec![],
         );
         assert!(run_check(&closed_leaf));
-        // 幅の一致しない左辺、負の区間、逆順の辺では候補を作らない。
-        for (left, right) in [
-            (Term::ListValue(vec![Some(int(2))]), rhs.clone()),
-            (mid.clone(), slice_rhs(&root, -1, 0)),
-            (mid.clone(), slice_rhs(&root, 2, 2)),
-            (rhs.clone(), mid),
+        // 幅の一致しない左辺、負の区間、逆順の辺は `listSliceShapeData` の形にならない。
+        // 閉じた清いリスト項どうしの観測が等しいときだけ、一般の `obsEq .list` の候補が
+        // 付く（観測の異なる三つでは付かず、同じリストになる最後の一つでは付く）。
+        for (left, right, observed_equal) in [
+            (Term::ListValue(vec![Some(int(2))]), rhs.clone(), false),
+            (mid.clone(), slice_rhs(&root, -1, 0), false),
+            (mid.clone(), slice_rhs(&root, 2, 2), false),
+            (rhs.clone(), mid, true),
         ] {
-            assert!(
-                run_candidates(&BuiltinLemma::DataEqClosed, &[left, right])
-                    .unwrap()
-                    .is_empty()
-            );
+            assert!(!schema::list_slice_shape_data(&left, &right));
+            let candidates = run_candidates(&BuiltinLemma::DataEqClosed, &[left, right]).unwrap();
+            let has_obs_eq_list = candidates
+                .iter()
+                .any(|predicate| matches!(predicate, Pred::ObsEq(Sort::List, ..)));
+            assert_eq!(has_obs_eq_list, observed_equal, "{candidates:#?}");
         }
     }
 }

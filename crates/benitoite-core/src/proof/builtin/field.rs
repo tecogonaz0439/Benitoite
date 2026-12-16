@@ -108,7 +108,14 @@ pub fn field_relation<S: ActionSink>(
         Sort::Decimal | Sort::Boolean | Sort::Unit => {
             compare_pred(sort, &Comparison::Eq, left, right, phase, meter)
         }
-        Sort::List => measure_equality(&Measure::ListLength, left, right, phase, meter),
+        Sort::List => {
+            let measures = measure_equality(&Measure::ListLength, left, right, phase, meter)?;
+            let left = clone_term(left, phase, meter)?;
+            let right = clone_term(right, phase, meter)?;
+            meter.work(phase, Operation::Element)?;
+            let equal = Pred::ObsEq(Sort::List, left, right);
+            conjunction(measures, equal, phase, meter)
+        }
         Sort::Bytes => measure_equality(&Measure::BytesLength, left, right, phase, meter),
         Sort::Map => measure_equality(&Measure::MapSize, left, right, phase, meter),
         Sort::Set => measure_equality(&Measure::SetSize, left, right, phase, meter),

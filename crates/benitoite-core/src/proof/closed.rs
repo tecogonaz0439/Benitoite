@@ -1548,10 +1548,25 @@ fn interpret_in<S: ActionSink>(
                 )?))),
             }
         }
-        // 記号の適用の全域の解釈は記号の意味に依る（Lean の `Term.interpret` の `app`）。
-        // 処理系は記号の意味を持たないので値を返さない。この解釈を読む深い見方の比較
-        // （`dataEqClosed`）は、記号の適用を含む項を候補にしない（Lean の `noApp`）。
-        Term::App { .. } => Ok(None),
+        // 記号の適用の全域の解釈。組込みの記号で結果の sort が固定のものだけを
+        // 評価する（Lean の `Term.interpret` の `app`。定義済み・パラメータの記号は
+        // モデルの意味を要するので値を返さない）。
+        Term::App { head, arguments } => {
+            if let (SymbolRef::Builtin(builtin), SortSlot::Fixed(expected)) =
+                (&head.symbol, &head.sig.result)
+            {
+                interpret_builtin_app(
+                    *builtin,
+                    expected,
+                    &head.sig.arguments,
+                    arguments,
+                    phase,
+                    meter,
+                )
+            } else {
+                Ok(None)
+            }
+        }
         // 列・集合・対応・データの値は、欄の項を全域の解釈で読む（Lean の `interpretSlots`）。
         Term::ListValue(_) | Term::MapValue { .. } | Term::SetValue(_) | Term::DataValue { .. } => {
             interpret_container_in(term, assignment, phase, meter)
@@ -1567,6 +1582,161 @@ fn interpret_in<S: ActionSink>(
         | Term::String(_)
         | Term::BytesValue(_)
         | Term::TargetValue(_) => eval_term_in(term, assignment, phase, meter),
+    }
+}
+
+/// 閉じた値の観測を sort へそろえる（Lean の `Observation.alignTo` の fixed の sort）。
+fn align_closed_value<S: ActionSink>(
+    expected: &Sort,
+    value: ClosedValue,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<ClosedValue, ProofStop> {
+    if value_sort(&value).as_ref() == Some(expected) {
+        Ok(value)
+    } else {
+        default_closed_value(expected, phase, meter)
+    }
+}
+
+/// 結果の sort が固定の組込みの適用を、全域の解釈で評価する
+/// （Lean の `Term.interpret` の `app` と `LogicBuiltin.eval`）。
+fn interpret_builtin_app<S: ActionSink>(
+    builtin: LogicBuiltin,
+    expected: &Sort,
+    signature: &[SortSlot],
+    arguments: &[Option<Term>],
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Option<ClosedValue>, ProofStop> {
+    if arguments.len() != signature.len() || arguments.len() != builtin_arity(builtin) {
+        return Ok(None);
+    }
+    let mut aligned = Vec::with_capacity(arguments.len());
+    for (slot, signature_slot) in arguments.iter().zip(signature.iter()) {
+        let Some(term) = slot else {
+            aligned.push(None);
+            continue;
+        };
+        let Some(value) = interpret_in(term, None, phase, meter)? else {
+            return Ok(None);
+        };
+        let value = match view_sort(signature_slot) {
+            Some(expected) => align_closed_value(&expected, value, phase, meter)?,
+            None => value,
+        };
+        aligned.push(Some(value));
+    }
+    let observed = match builtin {
+        LogicBuiltin::IntDiv | LogicBuiltin::IntMod => match aligned.as_slice() {
+            [
+                Some(ClosedValue::Integer(left)),
+                Some(ClosedValue::Integer(right)),
+            ] => {
+                let Some(left) = left.to_i128(phase, meter)? else {
+                    return Ok(None);
+                };
+                let Some(right) = right.to_i128(phase, meter)? else {
+                    return Ok(None);
+                };
+                if right == 0 {
+                    None
+                } else {
+                    let result = match builtin {
+                        LogicBuiltin::IntDiv => left.checked_div(right),
+                        LogicBuiltin::IntMod => left.checked_rem(right),
+                        _ => None,
+                    };
+                    match result {
+                        Some(result) => Some(ClosedValue::Integer(WideInt::from_i128(
+                            result, phase, meter,
+                        )?)),
+                        None => None,
+                    }
+                }
+            }
+            _ => None,
+        },
+        LogicBuiltin::ListAt => match aligned.as_slice() {
+            [
+                Some(ClosedValue::Term(Term::ListValue(slots))),
+                Some(ClosedValue::Integer(index)),
+            ] => {
+                let Some(index) = index.to_i128(phase, meter)? else {
+                    return Ok(Some(default_closed_value(expected, phase, meter)?));
+                };
+                if index < 0 {
+                    return Ok(Some(default_closed_value(expected, phase, meter)?));
+                }
+                let Ok(index) = usize::try_from(index) else {
+                    return Ok(Some(default_closed_value(expected, phase, meter)?));
+                };
+                match slots.get(index) {
+                    Some(Some(term)) => {
+                        if let Term::TargetValue(target) = term
+                            && !target_is_wf(target)
+                        {
+                            return Ok(Some(default_closed_value(expected, phase, meter)?));
+                        }
+                        Some(closed_from_term(term.clone(), phase, meter)?)
+                    }
+                    _ => None,
+                }
+            }
+            _ => None,
+        },
+        LogicBuiltin::ListSlice => match aligned.as_slice() {
+            [
+                Some(ClosedValue::Term(Term::ListValue(slots))),
+                Some(ClosedValue::Integer(start)),
+                Some(ClosedValue::Integer(stop)),
+            ] => {
+                let Some(start) = start.to_i128(phase, meter)? else {
+                    return Ok(Some(default_closed_value(expected, phase, meter)?));
+                };
+                let Some(stop) = stop.to_i128(phase, meter)? else {
+                    return Ok(Some(default_closed_value(expected, phase, meter)?));
+                };
+                let length = i128::try_from(slots.len()).ok();
+                if let Some(length) = length
+                    && 0 <= start
+                    && start <= stop
+                    && stop <= length
+                {
+                    let start = usize::try_from(start).unwrap_or(slots.len());
+                    let stop = usize::try_from(stop).unwrap_or(slots.len());
+                    let sliced = slots
+                        .get(start..stop)
+                        .map(ToOwned::to_owned)
+                        .unwrap_or_default();
+                    Some(ClosedValue::Term(Term::ListValue(sliced)))
+                } else {
+                    None
+                }
+            }
+            _ => None,
+        },
+    };
+    let result = match observed {
+        Some(value) => align_closed_value(expected, value, phase, meter)?,
+        None => default_closed_value(expected, phase, meter)?,
+    };
+    Ok(Some(result))
+}
+
+/// 閉じた清い項のリストの観測（Lean の `observeAs SymbolModel.empty .. .list`）。
+pub(crate) fn observe_as_list_closed<S: ActionSink>(
+    term: &Term,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Option<ClosedValue>, ProofStop> {
+    let Some(value) = interpret_in(term, None, phase, meter)? else {
+        return Ok(None);
+    };
+    if value_sort(&value) == Some(Sort::List) {
+        Ok(Some(value))
+    } else {
+        Ok(None)
     }
 }
 

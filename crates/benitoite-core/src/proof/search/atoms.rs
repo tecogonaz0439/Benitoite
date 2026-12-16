@@ -2148,7 +2148,8 @@ fn scan_atom_builtin_terms<S: ActionSink>(
         }
     }
     if let Pred::ObsEq(Sort::List, left, right) = atom
-        && schema::list_slice_shape_data(left, right)
+        && (schema::list_slice_shape_data(left, right)
+            || schema::list_obs_eq_closed_data(left, right, PHASE, meter)?)
     {
         let left = clone_term(left, PHASE, meter)?;
         let right = clone_term(right, PHASE, meter)?;

@@ -15791,3 +15791,97 @@ fn list_pattern_acceptance_with_refined_elements_and_nan() {
         "{diagnostics:#?}"
     );
 }
+
+#[test]
+fn list_binding_and_accessor_relations_include_observation_equality() {
+    // Lean: `FieldRelationSyntax.lean` の `fieldRelation` の list の行（長さの等式と
+    // `obsEq .list` の連言）と、`Surface/Basic.lean` の `accessorMeasure` の list を
+    // none にしたこと。値の束縛と record の欄の関係が同じ連言を持つ。
+    let source = "record L41Bag\n  items: List[Integer]\nend record\nfunction needSameLength(a: List[Integer], b: List[Integer]{v | List.length(v) = List.length(a)}) -> Unit\n  ()\nend function\nfunction f(l41Xs: List[Integer], l41Bag: L41Bag) -> Unit\n  bind l41Ys <- l41Xs\n  bind l41Zs <- L41Bag.items(l41Bag)\n  needSameLength(a: l41Xs, b: l41Ys)\n  needSameLength(a: L41Bag.items(l41Bag), b: l41Zs)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+    let bag = type_binding(&resolved, "L41Bag");
+    let xs = local_term(&resolved, "l41Xs");
+    let bag_term = local_term(&resolved, "l41Bag");
+    let items = Term::Field(
+        crate::types::refine::FieldRef {
+            owner: bag,
+            constructor: bag,
+            position: 0,
+            result: Sort::List,
+        },
+        Box::new(bag_term),
+    );
+    let relation = |other: &Term| {
+        (
+            Pred::Eq(
+                Term::Measure(crate::types::refine::Measure::ListLength, Box::new(var(0))),
+                Term::Measure(
+                    crate::types::refine::Measure::ListLength,
+                    Box::new(other.clone()),
+                ),
+            ),
+            Pred::ObsEq(Sort::List, var(0), other.clone()),
+        )
+    };
+    let (xs_length, xs_obs) = relation(&xs);
+    let (items_length, items_obs) = relation(&items);
+    let outcomes: Vec<_> = out.refine_obligations.iter().collect();
+    assert!(!outcomes.is_empty(), "no refinement obligation: {out:#?}");
+    let from_leaves: Vec<Vec<Pred>> = outcomes
+        .iter()
+        .map(|outcome| refined_leaves(&outcome.from))
+        .collect();
+    assert!(
+        from_leaves
+            .iter()
+            .any(|leaves| leaves.contains(&xs_length) && leaves.contains(&xs_obs)),
+        "{from_leaves:#?}"
+    );
+    assert!(
+        from_leaves
+            .iter()
+            .any(|leaves| leaves.contains(&items_length) && leaves.contains(&items_obs)),
+        "{from_leaves:#?}"
+    );
+    // 取り出しの関数の結果の関係も同じ連言である。
+    let field_binding = resolved
+        .bindings
+        .iter()
+        .find_map(|(id, binding)| {
+            matches!(
+                binding.kind,
+                crate::resolve::BindingKind::Field {
+                    record,
+                    index: 0
+                } if record == bag
+            )
+            .then_some(id)
+        })
+        .unwrap_or_else(|| panic!("L41Bag.items の欄が無い"));
+    let bound_items = Term::Field(
+        crate::types::refine::FieldRef {
+            owner: bag,
+            constructor: bag,
+            position: 0,
+            result: Sort::List,
+        },
+        Box::new(Term::Var(TermVar::Bound(1))),
+    );
+    assert_eq!(
+        out.record_refinements.get(field_binding),
+        Some(&Pred::And(
+            Box::new(Pred::Eq(
+                Term::Measure(crate::types::refine::Measure::ListLength, Box::new(var(0)),),
+                Term::Measure(
+                    crate::types::refine::Measure::ListLength,
+                    Box::new(bound_items.clone()),
+                ),
+            )),
+            Box::new(Pred::ObsEq(Sort::List, var(0), bound_items)),
+        ))
+    );
+}

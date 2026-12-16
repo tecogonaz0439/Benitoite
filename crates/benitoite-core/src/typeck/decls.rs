@@ -2488,7 +2488,6 @@ impl Decls<'_> {
             Vec::new()
         };
         let measure = match sort {
-            Sort::List => Some(refine::Measure::ListLength),
             Sort::Bytes => Some(refine::Measure::BytesLength),
             Sort::Map => Some(refine::Measure::MapSize),
             Sort::Set => Some(refine::Measure::SetSize),
@@ -2500,6 +2499,7 @@ impl Decls<'_> {
             | Sort::Boolean
             | Sort::Unit
             | Sort::String
+            | Sort::List
             | Sort::Data
             | Sort::Target(_) => None,
         };

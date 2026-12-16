@@ -2373,9 +2373,12 @@ end record
                     Box::new(var(1)),
                 );
                 let relation = if sort == Sort::List {
-                    Pred::Eq(
-                        Term::Measure(Measure::ListLength, Box::new(var(0))),
-                        Term::Measure(Measure::ListLength, Box::new(observed)),
+                    Pred::And(
+                        Box::new(Pred::Eq(
+                            Term::Measure(Measure::ListLength, Box::new(var(0))),
+                            Term::Measure(Measure::ListLength, Box::new(observed.clone())),
+                        )),
+                        Box::new(Pred::ObsEq(Sort::List, var(0), observed)),
                     )
                 } else {
                     Pred::Eq(var(0), observed)

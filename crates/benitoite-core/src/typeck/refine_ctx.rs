@@ -571,8 +571,7 @@ fn retainable_at(
                 && data_position(call, index, value)
         }
         // Lean の `retainableAt` の `obsEq r a b`: data は焦点も述語も data の sort の
-        // ときに data の位置で残す。list は焦点を読まない層だけを残す（焦点に触れる
-        // 層の位置の判定は、リストの束縛の関係を `obsEq list` に強める変更で足す）。
+        // ときに data の位置で残し、list は焦点も述語も list の sort のときに直接の位置で残す。
         Pred::ObsEq(observed, left, right) => {
             (*sort == Sort::Data
                 && *observed == Sort::Data
@@ -580,8 +579,8 @@ fn retainable_at(
                 && data_position(call, index, right))
                 || (*sort == Sort::List
                     && *observed == Sort::List
-                    && !term_uses_slot_at(left, call, index)
-                    && !term_uses_slot_at(right, call, index))
+                    && direct_position(call, index, left)
+                    && direct_position(call, index, right))
         }
         Pred::And(left, right) | Pred::Or(left, right) => {
             retainable_at(sort, constructors, call, index, left)

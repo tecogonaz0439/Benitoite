@@ -5105,3 +5105,30 @@ fn list_pattern_facts_accept_and_reject_like_lean() {
     );
     assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
 }
+
+// Q41 のリストの束縛の関係（`fieldRelation .list` の長さの等式と `obsEq .list`）と、
+// record の欄のリストの取り出しの関係（`accessorMeasure` の list を none にしたこと）を、
+// 値の束縛と取り出しの両方で通る例を Lean の受理と比べる。
+#[test]
+fn q41_list_relation_and_accessor_measure_accept_like_lean() {
+    let binding = "function needNonneg(xs: List[Integer]{v | 0 <= List.length(v)}) -> Unit\n  ()\nend function\nfunction f(xs: List[Integer]) -> Unit\n  bind ys <- xs\n  needNonneg(xs: ys)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let checked = pipeline::check_text(
+        "q41-bind.bnt",
+        binding.as_bytes(),
+        CheckOptions {
+            require_main: true,
+            deny_warnings: false,
+        },
+    );
+    assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
+    let accessor = "record Q41Bag\n  items: List[Integer]\nend record\nfunction needNonneg(xs: List[Integer]{v | 0 <= List.length(v)}) -> Unit\n  ()\nend function\nfunction f(b: Q41Bag) -> Unit\n  bind ys <- Q41Bag.items(b)\n  needNonneg(xs: ys)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let checked = pipeline::check_text(
+        "q41-accessor.bnt",
+        accessor.as_bytes(),
+        CheckOptions {
+            require_main: true,
+            deny_warnings: false,
+        },
+    );
+    assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
+}
