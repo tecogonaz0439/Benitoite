@@ -1259,7 +1259,17 @@ fn constant_integer_expression(ctx: &Body<'_, '_>, expr: &Expr) -> Option<i128> 
             crate::types::ConstValue::UnsignedInteger32(value) => Some(i128::from(*value)),
             crate::types::ConstValue::UnsignedInteger64(value) => Some(i128::from(*value)),
             crate::types::ConstValue::Byte(value) => Some(i128::from(*value)),
-            _ => None,
+            crate::types::ConstValue::Float(_)
+            | crate::types::ConstValue::String(_)
+            | crate::types::ConstValue::Character(_)
+            | crate::types::ConstValue::Boolean(_)
+            | crate::types::ConstValue::Unit
+            | crate::types::ConstValue::Decimal(_)
+            | crate::types::ConstValue::Ctor { .. }
+            | crate::types::ConstValue::List(_)
+            | crate::types::ConstValue::Map(_)
+            | crate::types::ConstValue::Set(_)
+            | crate::types::ConstValue::Float32(_) => None,
         },
         Expr::Unary(unary) if unary.op == UnOp::Neg => {
             constant_integer_expression(ctx, &unary.operand)?.checked_neg()
@@ -1285,10 +1295,36 @@ fn constant_integer_expression(ctx: &Body<'_, '_>, expr: &Expr) -> Option<i128> 
                         left.checked_rem(right)
                     }
                 }
-                _ => None,
+                BinOp::Div
+                | BinOp::Eq
+                | BinOp::Ne
+                | BinOp::Lt
+                | BinOp::Le
+                | BinOp::Gt
+                | BinOp::Ge
+                | BinOp::And
+                | BinOp::Or => None,
             }
         }
-        _ => None,
+        Expr::Interp(_)
+        | Expr::Name(_)
+        | Expr::Unit(_)
+        | Expr::List(_)
+        | Expr::Call(_)
+        | Expr::Record(_)
+        | Expr::Unary(_)
+        | Expr::Pipe(_)
+        | Expr::If(_)
+        | Expr::Match(_)
+        | Expr::Lambda(_)
+        | Expr::Return(_)
+        | Expr::Try(_)
+        | Expr::Block(_)
+        | Expr::Lazy(_)
+        | Expr::With(_)
+        | Expr::Handle(_)
+        | Expr::Resume(_)
+        | Expr::Error(_) => None,
     }
 }
 
@@ -2272,7 +2308,18 @@ fn lambda(ctx: &mut Body<'_, '_>, e: &LambdaExpr) -> ITy {
     ctx.lambda_return_expected.pop();
     ctx.return_owner = old_owner;
     ctx.return_annotation = old_annotation;
-    let result = lambda_result(ctx, e, ret, effect, params, body, &param_bindings, prologue);
+    let result = lambda_result(
+        ctx,
+        LambdaResultInput {
+            e,
+            ret,
+            effect,
+            params,
+            body,
+            param_bindings: &param_bindings,
+            prologue: &prologue,
+        },
+    );
     ctx.value_context = saved_context;
     result
 }
@@ -2294,9 +2341,11 @@ fn lambda_prologue(ctx: &mut Body<'_, '_>, e: &LambdaExpr) -> Box<LambdaPrologue
         fixed(uses)
     });
     let old_raise = ctx.expected_raise_failures.take();
-    ctx.expected_raise_failures = declared_effect
-        .as_ref()
-        .and_then(|effect| (effect.failures.len() == 1).then(|| effect.failures[0].clone()));
+    ctx.expected_raise_failures = declared_effect.as_ref().and_then(|effect| {
+        (effect.failures.len() == 1)
+            .then(|| effect.failures.first().cloned())
+            .flatten()
+    });
     Box::new(LambdaPrologue {
         declared_effect,
         old_raise,
@@ -2305,22 +2354,29 @@ fn lambda_prologue(ctx: &mut Body<'_, '_>, e: &LambdaExpr) -> Box<LambdaPrologue
 
 // 本体から戻った後の制約・AST の複製を、ラムダの各段の枠から分ける
 // （設計書 02-03「Nesting depth」）。
-#[inline(never)]
-fn lambda_result(
-    ctx: &mut Body<'_, '_>,
-    e: &LambdaExpr,
+struct LambdaResultInput<'a> {
+    e: &'a LambdaExpr,
     ret: ITy,
     effect: IEffect,
     params: Vec<ITy>,
     body: ITy,
-    param_bindings: &[BindingId],
-    prologue: Box<LambdaPrologue>,
-) -> ITy {
-    let LambdaPrologue {
-        declared_effect,
-        old_raise,
-    } = *prologue;
-    ctx.expected_raise_failures = old_raise;
+    param_bindings: &'a [BindingId],
+    prologue: &'a LambdaPrologue,
+}
+
+#[inline(never)]
+fn lambda_result(ctx: &mut Body<'_, '_>, input: LambdaResultInput<'_>) -> ITy {
+    let LambdaResultInput {
+        e,
+        ret,
+        effect,
+        params,
+        body,
+        param_bindings,
+        prologue,
+    } = input;
+    let declared_effect = prologue.declared_effect.clone();
+    ctx.expected_raise_failures = prologue.old_raise.clone();
     let end = body_end(&e.body);
     ctx.body_returns.insert(
         end,

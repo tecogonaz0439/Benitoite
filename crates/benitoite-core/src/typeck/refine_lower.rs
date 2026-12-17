@@ -413,9 +413,24 @@ fn constant_integer(term: &Term) -> Option<i128> {
         Term::App { head, arguments } => match head.symbol {
             SymbolRef::Builtin(LogicBuiltin::IntDiv) => constant_div_mod(arguments, true),
             SymbolRef::Builtin(LogicBuiltin::IntMod) => constant_div_mod(arguments, false),
-            _ => None,
+            SymbolRef::Defined(_) | SymbolRef::Param(_) | SymbolRef::Builtin(_) => None,
         },
-        _ => None,
+        Term::Var(_)
+        | Term::Character(_)
+        | Term::Float64(_)
+        | Term::Float32(_)
+        | Term::Decimal { .. }
+        | Term::Boolean(_)
+        | Term::Unit
+        | Term::String(_)
+        | Term::ListValue(_)
+        | Term::BytesValue(_)
+        | Term::MapValue { .. }
+        | Term::SetValue(_)
+        | Term::DataValue { .. }
+        | Term::TargetValue(_)
+        | Term::Field(..)
+        | Term::Measure(..) => None,
     }
 }
 
@@ -1112,10 +1127,8 @@ fn check_term_literals(term: &Term, width: B, span: Span) -> Result<(), Box<Diag
         }
         Term::Neg(inner) | Term::Scale(_, inner) => check_term_literals(inner, width, span),
         Term::App { arguments, .. } => {
-            for argument in arguments {
-                if let Some(argument) = argument {
-                    check_term_literals(argument, width, span)?;
-                }
+            for argument in arguments.iter().flatten() {
+                check_term_literals(argument, width, span)?;
             }
             Ok(())
         }
@@ -1358,7 +1371,11 @@ fn checked_named_arguments<'a>(
             .copied()
             .filter(|parameter| !known.contains(parameter))
             .collect();
-        let suggested = (unknown.len() == 1 && missing.len() == 1).then_some(missing[0]);
+        let suggested = if unknown.len() == 1 && missing.len() == 1 {
+            missing.first().copied()
+        } else {
+            None
+        };
         return Err(named_argument_error(first, parameters, suggested));
     }
     Ok(named_arguments(call, parameters))

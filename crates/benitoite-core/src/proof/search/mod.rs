@@ -734,7 +734,11 @@ fn copy_lemma<S: ActionSink>(
         }
         BuiltinLemma::DivMod => BuiltinLemma::DivMod,
         BuiltinLemma::ListSliceLength => BuiltinLemma::ListSliceLength,
-        BuiltinLemma::ListAtSlice { sort, constructors } => {
+        BuiltinLemma::ListAtSlice {
+            sort,
+            constructors,
+            result_data,
+        } => {
             let mut copied = Vec::new();
             for constructor in constructors {
                 meter.work(ASSEMBLE_PHASE, Operation::Element)?;
@@ -743,6 +747,7 @@ fn copy_lemma<S: ActionSink>(
             BuiltinLemma::ListAtSlice {
                 sort: copy_sort(sort),
                 constructors: copied,
+                result_data: result_data.clone(),
             }
         }
         BuiltinLemma::ListSliceWhole => BuiltinLemma::ListSliceWhole,
@@ -2700,11 +2705,12 @@ mod tests {
         // listAtSlice（要素が整数）
         let inner = list_slice_app(x.clone(), stable(a.clone()), stable(b.clone()));
         let conclusion = Pred::Eq(
-            list_at_app(&Sort::Integer, inner, stable(i.clone())),
+            list_at_app(&Sort::Integer, inner, stable(i.clone()), None),
             list_at_app(
                 &Sort::Integer,
                 x.clone(),
                 Term::Add(Box::new(a.clone()), Box::new(i.clone())),
+                None,
             ),
         );
         let premises = vec![and(
@@ -2726,6 +2732,7 @@ mod tests {
                 &BuiltinLemma::ListAtSlice {
                     sort: Sort::Integer,
                     constructors: Vec::new(),
+                    result_data: None,
                 },
             ) >= 1,
             "listAtSlice の葉が証明書に無い"

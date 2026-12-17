@@ -4,9 +4,48 @@ use benitoite_core::proof::certificate::{
     LinearStep, PreparedLeaf, RefIx, RefutationNode,
 };
 use benitoite_core::proof::steps::{Action, Cleanup, Operation, Phase};
-use benitoite_core::types::refine::{ConName, FieldRef, Pred, Sort, Term};
+use benitoite_core::types::refine::{ConName, ErasedTy, FieldRef, Pred, Sort, Term};
 use serde_json::{Map, Value, json};
 use std::collections::HashSet;
+fn sort_value(sort: &Sort) -> Value {
+    match sort {
+        Sort::Integer => json!("integer"),
+        Sort::Character => json!("character"),
+        Sort::Float64 => json!("float64"),
+        Sort::Float32 => json!("float32"),
+        Sort::Decimal => json!("decimal"),
+        Sort::Boolean => json!("boolean"),
+        Sort::Unit => json!("unit"),
+        Sort::String => json!("string"),
+        Sort::List => json!("list"),
+        Sort::Bytes => json!("bytes"),
+        Sort::Map => json!("map"),
+        Sort::Set => json!("set"),
+        Sort::Data => json!("data"),
+        Sort::Target(kind) => {
+            let kind = match kind {
+                benitoite_core::types::scope::Kind::Path => "path",
+                benitoite_core::types::scope::Kind::Host => "host",
+                benitoite_core::types::scope::Kind::Endpoint => "endpoint",
+            };
+            json!({"target":{"kind":kind}})
+        }
+    }
+}
+
+fn erased_ty(ty: &ErasedTy) -> Value {
+    match ty {
+        ErasedTy::Sort(s) => json!({"sort":{"s":sort_value(s)}}),
+        ErasedTy::Data { name, arguments } => {
+            json!({"data":{"d":name.as_ref(),"args":arguments.iter().map(erased_ty).collect::<Vec<_>>()}})
+        }
+        ErasedTy::List(a) => json!({"list":{"a":erased_ty(a)}}),
+        ErasedTy::Map(k, v) => json!({"map":{"k":erased_ty(k),"v":erased_ty(v)}}),
+        ErasedTy::Set(a) => json!({"set":{"a":erased_ty(a)}}),
+        ErasedTy::TVar(index) => json!({"tvar":{"index":index}}),
+        ErasedTy::Other => json!("other"),
+    }
+}
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 enum Node {
@@ -336,12 +375,20 @@ impl<S: Syntax> Encoder<'_, S> {
             BuiltinLemma::ListAtSlice {
                 sort: element_sort,
                 constructors,
+                result_data,
             } => {
                 let constructors = constructors
                     .iter()
                     .map(|constructor| self.syntax.constructor(constructor))
                     .collect::<Result<Vec<_>, _>>()?;
-                json!({"listAtSlice":{"sort":self.syntax.sort(element_sort),"constructors":constructors}})
+                let result_data = match result_data {
+                    Some((name, arguments)) => json!([
+                        name.as_ref(),
+                        arguments.iter().map(erased_ty).collect::<Vec<_>>()
+                    ]),
+                    None => Value::Null,
+                };
+                json!({"listAtSlice":{"sort":self.syntax.sort(element_sort),"constructors":constructors,"resultData":result_data}})
             }
             BuiltinLemma::ListSliceWhole => json!("listSliceWhole"),
         };

@@ -1378,7 +1378,15 @@ fn refined_div_mod_scheme(id: BuiltinId, op: c::OperatorKind) -> Result<Scheme, 
     let builtin = match op {
         c::OperatorKind::IntDiv => LogicBuiltin::IntDiv,
         c::OperatorKind::Mod => LogicBuiltin::IntMod,
-        _ => return Err("expected integer div/mod operator".to_owned()),
+        c::OperatorKind::Add
+        | c::OperatorKind::Sub
+        | c::OperatorKind::Mul
+        | c::OperatorKind::Div
+        | c::OperatorKind::Lt
+        | c::OperatorKind::Le
+        | c::OperatorKind::Gt
+        | c::OperatorKind::Ge
+        | c::OperatorKind::Neg => return Err("expected integer div/mod operator".to_owned()),
     };
     let relation = Pred::Eq(
         Term::Var(TermVar::Bound(0)),

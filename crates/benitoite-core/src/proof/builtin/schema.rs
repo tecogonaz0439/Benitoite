@@ -18,8 +18,8 @@ use super::super::steps::{ActionSink, Operation, Phase, ProofStop, StepMeter};
 use super::super::term::{clone_term, term_eq};
 use super::field;
 use crate::types::refine::{
-    Comparison, ConName, FieldRef, FloatClass, FloatWidth, LogicBuiltin, Measure, Pred, Sort,
-    SortSlot, SymbolRef, Term, list_at_app, list_slice_app, list_slice_sig, logic_app,
+    Comparison, ConName, ErasedTy, FieldRef, FloatClass, FloatWidth, LogicBuiltin, Measure, Pred,
+    Sort, SortSlot, SymbolRef, Term, list_at_app, list_slice_app, list_slice_sig, logic_app,
 };
 use crate::types::scope;
 
@@ -173,9 +173,11 @@ pub fn candidates<S: ActionSink>(
         } => data_eq_constructed_field(reference, constructors, arguments, phase, meter),
         BuiltinLemma::DivMod => div_mod(arguments, phase, meter),
         BuiltinLemma::ListSliceLength => list_slice_length(arguments, phase, meter),
-        BuiltinLemma::ListAtSlice { sort, constructors } => {
-            list_at_slice(sort, constructors, arguments, phase, meter)
-        }
+        BuiltinLemma::ListAtSlice {
+            sort,
+            constructors,
+            result_data,
+        } => list_at_slice(sort, constructors, result_data, arguments, phase, meter),
         BuiltinLemma::ListSliceWhole => list_slice_whole(arguments, phase, meter),
         // 閉じた葉と長さの葉の候補は空である（Lean の `_ => []`）。
         BuiltinLemma::Closed | BuiltinLemma::LengthNonnegative => Ok(Vec::new()),
@@ -403,6 +405,7 @@ fn list_at_term<S: ActionSink>(
     sort: &Sort,
     list: &Term,
     index: &Term,
+    result_data: Option<(std::sync::Arc<str>, Vec<ErasedTy>)>,
     phase: Phase,
     meter: &mut StepMeter<'_, S>,
 ) -> Result<Term, ProofStop> {
@@ -412,7 +415,7 @@ fn list_at_term<S: ActionSink>(
     meter.work(phase, Operation::Element)?;
     meter.work(phase, Operation::Element)?;
     meter.work(phase, Operation::Element)?;
-    Ok(list_at_app(sort, list, index))
+    Ok(list_at_app(sort, list, index, result_data))
 }
 
 /// `listSlice(list, start, stop)` の適用を作る（Lean の `listSliceTerm`）。
@@ -499,6 +502,7 @@ fn list_slice_length<S: ActionSink>(
 fn list_at_slice<S: ActionSink>(
     sort: &Sort,
     constructors: &[ConName],
+    result_data: &Option<(std::sync::Arc<str>, Vec<ErasedTy>)>,
     arguments: &[Term],
     phase: Phase,
     meter: &mut StepMeter<'_, S>,
@@ -506,7 +510,9 @@ fn list_at_slice<S: ActionSink>(
     let [x, a, b, i] = arguments else {
         return Ok(Vec::new());
     };
-    if !field_relation_valid(sort, constructors) {
+    if !field_relation_valid(sort, constructors)
+        || (result_data.is_some() && !matches!(sort, Sort::Data))
+    {
         return Ok(Vec::new());
     }
     let zero = integer_term(0, phase, meter)?;
@@ -526,9 +532,16 @@ fn list_at_slice<S: ActionSink>(
     let stable_b = stable_integer(b, phase, meter)?;
     let inner_list = list_slice_term(x, &stable_a, &stable_b, phase, meter)?;
     let stable_i = stable_integer(i, phase, meter)?;
-    let left = list_at_term(sort, &inner_list, &stable_i, phase, meter)?;
+    let left = list_at_term(
+        sort,
+        &inner_list,
+        &stable_i,
+        result_data.clone(),
+        phase,
+        meter,
+    )?;
     let sum = add_term(a, i, phase, meter)?;
-    let right = list_at_term(sort, x, &sum, phase, meter)?;
+    let right = list_at_term(sort, x, &sum, result_data.clone(), phase, meter)?;
     let conclusion = field::field_relation(sort, constructors, None, &left, &right, phase, meter)?;
     Ok(vec![implication(premise, conclusion, phase, meter)?])
 }
@@ -1437,25 +1450,25 @@ fn data_eq_closed<S: ActionSink>(
     // 深い見方が記号の意味に依らない項だけを候補にする（Lean の `dataEqClosed` の
     // `cleanModel`: 記号の適用を含まない項と、結果が固定 sort の組込みの適用で
     // 引数が適用を含まない項）。構文だけの照らしで、数えない。
-    if clean_model(left) && clean_model(right) {
-        if term_is_closed(left, phase, meter)? && term_is_closed(right, phase, meter)? {
-            // 深い見方が得られない項（大きな整数の欄など）は候補にしない。既定値に
-            // 潰すと異なる値が等しく見えるためである。
-            if let (Some(left_seen), Some(right_seen)) = (
-                data_see_in(left, None, phase, meter)?,
-                data_see_in(right, None, phase, meter)?,
-            ) && left_seen == right_seen
-            {
-                out.push(data_eq_pred(left, right, phase, meter)?);
-            }
+    if clean_model(left)
+        && clean_model(right)
+        && term_is_closed(left, phase, meter)?
+        && term_is_closed(right, phase, meter)?
+    {
+        // 深い見方が得られない項（大きな整数の欄など）は候補にしない。既定値に
+        // 潰すと異なる値が等しく見えるためである。
+        if let (Some(left_seen), Some(right_seen)) = (
+            data_see_in(left, None, phase, meter)?,
+            data_see_in(right, None, phase, meter)?,
+        ) && left_seen == right_seen
+        {
+            out.push(data_eq_pred(left, right, phase, meter)?);
         }
     }
     // 左がリストの値、右が全体のスロット列の部分を取り出す適用形なら、
     // 観測の等号の候補も返す（Lean の `listSliceShapeData`）。そうでなくても、
     // 閉じた清い項どうしのリストの観測が等しければ `obsEq .list` の候補を返す。
-    if list_slice_shape_data(left, right) {
-        out.push(obs_eq_pred(&Sort::List, left, right, phase, meter)?);
-    } else if list_obs_eq_closed_data(left, right, phase, meter)? {
+    if list_slice_shape_data(left, right) || list_obs_eq_closed_data(left, right, phase, meter)? {
         out.push(obs_eq_pred(&Sort::List, left, right, phase, meter)?);
     }
     Ok(out)
@@ -1542,7 +1555,11 @@ pub(crate) fn list_slice_shape_data(left: &Term, right: &Term) -> bool {
     if total > root.len() {
         return false;
     }
-    mid.as_slice() == &root[start..root.len() - end]
+    let Some(stop) = root.len().checked_sub(end) else {
+        return false;
+    };
+    root.get(start..stop)
+        .is_some_and(|slice| mid.as_slice() == slice)
 }
 
 fn field_term<S: ActionSink>(

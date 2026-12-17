@@ -296,6 +296,9 @@ pub enum ErasedTy {
     Other,
 }
 
+/// 結果が data のときの data の名前と消した型引数。
+pub type ResultData = Option<(std::sync::Arc<str>, Vec<ErasedTy>)>;
+
 /// 記号の署名（Lean の `SymbolSig`）。引数と結果の sort の並びと、結果が data のときだけ
 /// data の名前と消した型引数を持つ。
 #[derive(Clone, PartialEq, Eq, Hash, Debug, PartialOrd, Ord)]
@@ -357,11 +360,11 @@ pub fn logic_app(builtin: LogicBuiltin, left: Term, right: Term) -> Term {
 }
 
 /// リストの要素を取り出す組込みの論理関数の署名。結果の sort は要素の型の sort を写す。
-pub fn list_at_sig(sort: &Sort) -> SymbolSig {
+pub fn list_at_sig(sort: &Sort, result_data: ResultData) -> SymbolSig {
     SymbolSig {
         arguments: vec![SortSlot::Fixed(Sort::List), SortSlot::Fixed(Sort::Integer)],
         result: SortSlot::Fixed(sort.clone()),
-        result_data: None,
+        result_data,
     }
 }
 
@@ -379,11 +382,16 @@ pub fn list_slice_sig() -> SymbolSig {
 }
 
 /// リストの要素を取り出す記号の適用。
-pub fn list_at_app(sort: &Sort, list: Term, index: Term) -> Term {
+pub fn list_at_app(
+    sort: &Sort,
+    list: Term,
+    index: Term,
+    result_data: Option<(std::sync::Arc<str>, Vec<ErasedTy>)>,
+) -> Term {
     Term::App {
         head: Box::new(AppHead {
             symbol: SymbolRef::Builtin(LogicBuiltin::ListAt),
-            sig: list_at_sig(sort),
+            sig: list_at_sig(sort, result_data),
         }),
         arguments: vec![Some(list), Some(index)],
     }

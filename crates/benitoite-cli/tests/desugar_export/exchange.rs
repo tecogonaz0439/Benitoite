@@ -5136,7 +5136,15 @@ fn refined_div_mod(op: c::OperatorKind, operand: BuiltinTypeId) -> Option<(Strin
     let operation = match op {
         c::OperatorKind::IntDiv => "div",
         c::OperatorKind::Mod => "mod",
-        _ => return None,
+        c::OperatorKind::Add
+        | c::OperatorKind::Sub
+        | c::OperatorKind::Mul
+        | c::OperatorKind::Div
+        | c::OperatorKind::Lt
+        | c::OperatorKind::Le
+        | c::OperatorKind::Gt
+        | c::OperatorKind::Ge
+        | c::OperatorKind::Neg => return None,
     };
     match operand {
         BuiltinTypeId::INTEGER

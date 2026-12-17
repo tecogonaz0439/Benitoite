@@ -399,13 +399,13 @@ fn eval_term_flagged<S: ActionSink>(
                                 arguments,
                                 signature: &head.sig.arguments,
                             });
-                            for slot in arguments.iter().rev() {
-                                if let Some(term) = slot {
-                                    tasks.push(TermTask::Visit(term));
-                                }
+                            for term in arguments.iter().rev().flatten() {
+                                tasks.push(TermTask::Visit(term));
                             }
                         }
-                        _ => values.push(None),
+                        SymbolRef::Defined(_) | SymbolRef::Param(_) | SymbolRef::Builtin(_) => {
+                            values.push(None);
+                        }
                     },
                 }
             }
@@ -1645,7 +1645,7 @@ fn interpret_builtin_app<S: ActionSink>(
                     let result = match builtin {
                         LogicBuiltin::IntDiv => left.checked_div(right),
                         LogicBuiltin::IntMod => left.checked_rem(right),
-                        _ => None,
+                        LogicBuiltin::ListAt | LogicBuiltin::ListSlice => None,
                     };
                     match result {
                         Some(result) => Some(ClosedValue::Integer(WideInt::from_i128(
@@ -5101,28 +5101,33 @@ mod tests {
         };
         // listAt は範囲内の要素を返し、範囲外と欠けた位置は None。
         assert_eq!(
-            integer_value(run_term(&list_at_app(&Sort::Integer, list(), integer(1)))),
+            integer_value(run_term(&list_at_app(
+                &Sort::Integer,
+                list(),
+                integer(1),
+                None
+            ))),
             Some(20)
         );
         for index in [-1, 3] {
             assert_eq!(
-                run_term(&list_at_app(&Sort::Integer, list(), integer(index))),
+                run_term(&list_at_app(&Sort::Integer, list(), integer(index), None)),
                 None
             );
         }
         let missing = Term::ListValue(vec![Some(integer(10)), None]);
         assert_eq!(
-            run_term(&list_at_app(&Sort::Integer, missing, integer(1))),
+            run_term(&list_at_app(&Sort::Integer, missing, integer(1), None)),
             None
         );
         // 署名の結果の sort と観測の sort が違えば既定値にそろえる（observeApp）。
         assert!(matches!(
-            run_term(&list_at_app(&Sort::Character, list(), integer(0))),
+            run_term(&list_at_app(&Sort::Character, list(), integer(0), None)),
             Some(ClosedValue::Term(Term::Character('\0')))
         ));
         // listAt の引数の sort が署名と違えば観測しない。
         assert_eq!(
-            run_term(&list_at_app(&Sort::Integer, integer(1), integer(0))),
+            run_term(&list_at_app(&Sort::Integer, integer(1), integer(0), None)),
             None
         );
         // 範囲の対象の要素は、整形式ならそのまま値になる。
@@ -5132,7 +5137,8 @@ mod tests {
             run_term(&list_at_app(
                 &Sort::Target(scope::Kind::Path),
                 targets,
-                integer(0)
+                integer(0),
+                None
             )),
             Some(ClosedValue::Term(Term::TargetValue(target)))
         );

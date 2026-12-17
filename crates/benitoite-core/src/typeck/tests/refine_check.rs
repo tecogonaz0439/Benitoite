@@ -15681,7 +15681,7 @@ fn list_pattern_field_facts_follow_lean_order() {
         (resolved, leaves, slot_term(call))
     };
     let index = |slot: &Term, value: i128| {
-        crate::types::refine::list_at_app(&Sort::Integer, slot.clone(), Term::Integer(value))
+        crate::types::refine::list_at_app(&Sort::Integer, slot.clone(), Term::Integer(value), None)
     };
     let back = |slot: &Term, value: i128| {
         Term::Add(
@@ -15727,7 +15727,7 @@ fn list_pattern_field_facts_follow_lean_order() {
     );
     let last = Pred::Eq(
         local_term(&resolved, "lpLast"),
-        crate::types::refine::list_at_app(&Sort::Integer, slot.clone(), back(&slot, 1)),
+        crate::types::refine::list_at_app(&Sort::Integer, slot.clone(), back(&slot, 1), None),
     );
     let (init_at, last_at) = (position(&leaves, &init), position(&leaves, &last));
     assert!(init_at < last_at, "後ろの要素の順序が逆: {leaves:#?}");
@@ -15759,7 +15759,16 @@ fn list_pattern_field_facts_follow_lean_order() {
                     pending.push(right);
                 }
                 Pred::Not(inner) => pending.push(inner),
-                _ => {}
+                Pred::True
+                | Pred::False
+                | Pred::Le(..)
+                | Pred::Lt(..)
+                | Pred::Compare { .. }
+                | Pred::FloatClass { .. }
+                | Pred::DecimalRepresented(_)
+                | Pred::CharactersIn { .. }
+                | Pred::Member { .. }
+                | Pred::ConstructorIs { .. } => {}
             }
         }
         assert!(!found, "{pattern} にリストの事実を作った: {leaves:#?}");

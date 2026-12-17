@@ -6703,8 +6703,16 @@ end function"#,
         ),
     ];
     for (label, source, annotated, annotated_code, unresolved_primary) in cases {
+        // 空のリストを長さ 1 や非空に求める三つの形は、注釈の無い source も E0474 で断る
+        // （型の未確定を先に E0407 にしない）。無関係な未確定の型を持つ三つの形は、
+        // 注釈の無い source も受理する。
+        let unannotated_code = match label {
+            "range-empty" | "head-empty" | "need-empty" => Some(C::E0474),
+            "outer-refined" | "block-tester-return" | "phantom_param" => None,
+            _ => Some(C::E0407),
+        };
         for (source, code, primary_text) in [
-            (source, Some(C::E0407), unresolved_primary),
+            (source, unannotated_code, unresolved_primary),
             (annotated, annotated_code, None),
         ] {
             let result = check(source, &[]);

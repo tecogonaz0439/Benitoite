@@ -1731,6 +1731,68 @@ fn field_facts(
     Some(facts)
 }
 
+/// 篩を外した型を、記号の署名の消した型引数（Lean の `ErasedTy`）へ写す。
+fn erased_ty(ty: &ITy) -> crate::types::refine::ErasedTy {
+    use crate::types::refine::ErasedTy;
+    match ty {
+        ITy::Refined(refined) => erased_ty(&refined.base),
+        ITy::Con(TyCon::Adt(data), args, _) => ErasedTy::Data {
+            name: format!("data:{}", data.0).into(),
+            arguments: args.iter().map(erased_ty).collect(),
+        },
+        ITy::Con(TyCon::Builtin(id), args, _) => match *id {
+            B::LIST => ErasedTy::List(Box::new(
+                args.first().map(erased_ty).unwrap_or(ErasedTy::Other),
+            )),
+            B::MAP => {
+                let mut iter = args.iter();
+                let key = iter.next().map(erased_ty).unwrap_or(ErasedTy::Other);
+                let value = iter.next().map(erased_ty).unwrap_or(ErasedTy::Other);
+                ErasedTy::Map(Box::new(key), Box::new(value))
+            }
+            B::SET => ErasedTy::Set(Box::new(
+                args.first().map(erased_ty).unwrap_or(ErasedTy::Other),
+            )),
+            _ => match super::decls::sort_of_ty(&Ty::Con(
+                TyCon::Builtin(*id),
+                Vec::new(),
+                RangeIndex::TOP,
+            )) {
+                Some(sort) => ErasedTy::Sort(sort),
+                None => ErasedTy::Other,
+            },
+        },
+        ITy::Param(index) => ErasedTy::TVar(*index),
+        ITy::Con(TyCon::External(_), _, _)
+        | ITy::Var(_)
+        | ITy::Fn(_)
+        | ITy::App(..)
+        | ITy::Rigid { .. }
+        | ITy::Error => ErasedTy::Other,
+    }
+}
+
+/// 要素の型が data のとき、`listAt` の署名に持たせる名前と消した型引数。
+fn element_result_data(
+    ty: &ITy,
+    sort: &Sort,
+) -> Option<(std::sync::Arc<str>, Vec<crate::types::refine::ErasedTy>)> {
+    if !matches!(sort, Sort::Data) {
+        return None;
+    }
+    let mut core = ty;
+    while let ITy::Refined(refined) = core {
+        core = &refined.base;
+    }
+    let ITy::Con(TyCon::Adt(data), args, _) = core else {
+        return None;
+    };
+    Some((
+        format!("data:{}", data.0).into(),
+        args.iter().map(erased_ty).collect(),
+    ))
+}
+
 /// リストのパターン単独の腕の事実（Lean の `inferFieldLinks` のリストの枝）。
 /// 前の直接の変数を左から、残りの束縛、後ろの直接の変数を左から並べる。
 /// `[..rest]` と `[]` のように前後が空なら、事実を作らない。
@@ -1756,20 +1818,22 @@ fn list_field_facts(
         if !relation_enabled(Some(&sort), &constructors) {
             return None;
         }
-        Some((sort, constructors))
+        let result_data = element_result_data(&elem, &sort);
+        Some((sort, constructors, result_data))
     });
     let mut facts = Vec::new();
     let push_element = |pattern: &Pattern, index: Term, facts: &mut Vec<Pred>| {
         let Pattern::Var(variable) = pattern else {
             return;
         };
-        let Some((sort, constructors)) = &elem_info else {
+        let Some((sort, constructors, result_data)) = &elem_info else {
             return;
         };
         let Some(binding) = ctx.decls.binding(variable.id) else {
             return;
         };
-        let right = crate::types::refine::list_at_app(sort, scrutinee.clone(), index);
+        let right =
+            crate::types::refine::list_at_app(sort, scrutinee.clone(), index, result_data.clone());
         if let Some(fact) = field_relation_pred(
             sort,
             constructors,
@@ -1806,7 +1870,7 @@ fn list_field_facts(
         ));
     }
     for (position, pattern) in list.after.iter().enumerate() {
-        let back = (list.after.len() - position) as i128;
+        let back = list.after.len().saturating_sub(position) as i128;
         let index = Term::Add(
             Box::new(Term::Measure(
                 Measure::ListLength,

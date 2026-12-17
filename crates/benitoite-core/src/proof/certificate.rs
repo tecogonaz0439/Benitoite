@@ -18,7 +18,7 @@
 //! （設計書 01-12「Refinement coefficients and primitive-operation accounting」）。
 
 use super::steps::{ActionSink, Cleanup, Operation, Phase, ProofStop, StepMeter};
-use crate::types::refine::{ConName, FieldRef, Pred, Sort, Term};
+use crate::types::refine::{ConName, ErasedTy, FieldRef, Pred, Sort, Term};
 
 /// 反証の節の番号。反証の配列の添字であり、別の配列の番号とは区別する。
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
@@ -171,6 +171,8 @@ pub enum BuiltinLemma {
         sort: Sort,
         /// 関係を結ぶ構成子の名前の列。
         constructors: Vec<ConName>,
+        /// 要素が data のときの data の名前と消した型引数。
+        result_data: Option<(std::sync::Arc<str>, Vec<ErasedTy>)>,
     },
     /// 全体の部分リストが元のリストと観測の構造で等しい。
     ListSliceWhole,
@@ -1378,6 +1380,7 @@ mod tests {
                 BuiltinLemma::ListAtSlice {
                     sort: Sort::Integer,
                     constructors: Vec::new(),
+                    result_data: None,
                 },
                 BuiltinLemma::ListSliceWhole,
             ],

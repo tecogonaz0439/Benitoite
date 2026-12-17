@@ -2452,7 +2452,17 @@ impl<'a, 'd> Body<'a, 'd> {
         narrow: bool,
         keep: SlotKeep<'_>,
     ) -> Result<Vec<ValueCtxEntry>, UnresolvedContextType> {
-        self.obligation_context_excluding(context, from, to, value, narrow, keep, None)
+        self.obligation_context_excluding(
+            context,
+            from,
+            to,
+            value,
+            narrow,
+            ObligationContextFilter {
+                keep,
+                excluded: None,
+            },
+        )
     }
 
     fn obligation_context_excluding(
@@ -2462,9 +2472,9 @@ impl<'a, 'd> Body<'a, 'd> {
         to: &Ty,
         value: Option<&Term>,
         narrow: bool,
-        keep: SlotKeep<'_>,
-        excluded: Option<&HashSet<usize>>,
+        filter: ObligationContextFilter<'_>,
     ) -> Result<Vec<ValueCtxEntry>, UnresolvedContextType> {
+        let ObligationContextFilter { keep, excluded } = filter;
         // 文脈の鎖を節の写しの列にせず、節への参照の列として辿る。鎖の全体を
         // 写すと、本体の長さと義務の数の積になり、長い本体で義務が多いと
         // 二乗の確保になる（設計書 02-05「Post-body checks」）。
@@ -2497,8 +2507,10 @@ impl<'a, 'd> Body<'a, 'd> {
                     to,
                     value,
                     narrow,
-                    keep,
-                    Some(&excluded),
+                    ObligationContextFilter {
+                        keep,
+                        excluded: Some(&excluded),
+                    },
                 )
             }
             Err(error) => Err(error),
@@ -5549,6 +5561,12 @@ pub(super) fn obligation_context_with(
 struct ObligationContextKeep<'a> {
     narrow: bool,
     bound_slots: SlotKeep<'a>,
+}
+
+/// 引用されない呼び出しの節を除くときの、残すスロットと除く節の集合。
+struct ObligationContextFilter<'a> {
+    keep: SlotKeep<'a>,
+    excluded: Option<&'a HashSet<usize>>,
 }
 
 /// 読まなくても残すスロットの集合と、その例外（設計書 02-05「Value terms and

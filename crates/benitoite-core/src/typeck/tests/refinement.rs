@@ -753,7 +753,7 @@ fn div_mod_with_constant_divisor_are_lowered() {
         "v mod (2 * 3)",
         "(v + 1) mod 2",
     ];
-    let terms: Vec<&str> = rows.iter().map(|term| *term).collect();
+    let terms: Vec<&str> = rows.to_vec();
     let (load, out) = resolve(&source_with_terms(&terms));
     for (index, source_term) in rows.iter().enumerate() {
         let names = names_for(
@@ -9406,7 +9406,12 @@ end function"#;
             Ty::Fn(function) if function.param_names == ["n"] && function.is_dependent() => {
                 Some(function)
             }
-            _ => None,
+            Ty::Con(..)
+            | Ty::Fn(_)
+            | Ty::Param(_)
+            | Ty::App(..)
+            | Ty::Rigid { .. }
+            | Ty::Refined(_) => None,
         })
         .unwrap_or_else(|| panic!("dependent lambda type missing: {out:#?}"));
     assert!(
@@ -9451,7 +9456,12 @@ end function"#;
         .iter()
         .find_map(|(_, ty)| match ty {
             Ty::Fn(function) if function.param_names == ["n"] => Some(function.clone()),
-            _ => None,
+            Ty::Con(..)
+            | Ty::Fn(_)
+            | Ty::Param(_)
+            | Ty::App(..)
+            | Ty::Rigid { .. }
+            | Ty::Refined(_) => None,
         })
         .unwrap_or_else(|| panic!("independent lambda type missing: {out:#?}"));
     assert!(!independent_fn.is_dependent(), "{independent_fn:#?}");

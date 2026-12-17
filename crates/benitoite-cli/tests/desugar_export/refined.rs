@@ -1415,7 +1415,7 @@ pub(crate) fn predicates_match_lean_json() {
     // 記号の適用（リストの要素・部分）。交換の名前と署名の形を Lean の導出に合わせる。
     {
         use benitoite_core::types::refine::{list_at_app, list_slice_app, list_slice_sig};
-        let at_term = list_at_app(&Sort::Integer, bound(0), Term::Integer(1));
+        let at_term = list_at_app(&Sort::Integer, bound(0), Term::Integer(1), None);
         let at_json = json!({"app":{
             "symbol":{"builtin":{"b":"listAt"}},
             "sig":{"arguments":[{"fixed":{"s":"list"}},{"fixed":{"s":"integer"}}],

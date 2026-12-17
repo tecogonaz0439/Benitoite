@@ -29,8 +29,8 @@ use super::super::steps::{ActionSink, Operation, Phase, ProofStop, StepMeter};
 use super::super::term::{clone_pred, clone_term, pred_eq, pred_hash, term_eq, term_hash};
 use super::branch::Branch;
 use crate::types::refine::{
-    Comparison, ConName, FieldRef, FloatClass, FloatWidth, LogicBuiltin, Measure, Pred, Sort,
-    SortSlot, SymbolRef, Term, list_at_sig, list_slice_sig, logic_sig,
+    Comparison, ConName, ErasedTy, FieldRef, FloatClass, FloatWidth, LogicBuiltin, Measure, Pred,
+    ResultData, Sort, SortSlot, SymbolRef, Term, list_at_sig, list_slice_sig, logic_sig,
 };
 
 /// 探索の段。候補の生成もこの段で数える。
@@ -77,6 +77,7 @@ pub(super) enum LemmaKind {
     ListAtSlice {
         sort: Sort,
         constructors: Vec<ConName>,
+        result_data: Option<(std::sync::Arc<str>, Vec<ErasedTy>)>,
     },
     ListSliceWhole,
 }
@@ -117,9 +118,15 @@ impl LemmaKind {
             },
             Self::DivMod => BuiltinLemma::DivMod,
             Self::ListSliceLength => BuiltinLemma::ListSliceLength,
-            Self::ListAtSlice { sort, constructors } => {
-                BuiltinLemma::ListAtSlice { sort, constructors }
-            }
+            Self::ListAtSlice {
+                sort,
+                constructors,
+                result_data,
+            } => BuiltinLemma::ListAtSlice {
+                sort,
+                constructors,
+                result_data,
+            },
             Self::ListSliceWhole => BuiltinLemma::ListSliceWhole,
         }
     }
@@ -369,7 +376,11 @@ pub(super) enum Trigger {
     /// リストの全体または部分を取り出す適用がある。
     ListSliceLength { arguments: Vec<Term> },
     /// 部分リストの要素を取り出す適用がある。
-    ListAtSlice { sort: Sort, arguments: Vec<Term> },
+    ListAtSlice {
+        sort: Sort,
+        result_data: Option<(std::sync::Arc<str>, Vec<ErasedTy>)>,
+        arguments: Vec<Term>,
+    },
     /// 全体の部分リストの適用がある、または全体の部分リストの観測の等号が目標にある。
     ListSliceWhole { arguments: Vec<Term> },
     /// 閉じたリストの値と全体からの部分の適用の観測の等号がある。
@@ -945,10 +956,15 @@ impl<'id, S: ActionSink> Apply<'_, 'id, S> {
                 }
                 Ok(None)
             }
-            Trigger::ListAtSlice { sort, arguments } => {
+            Trigger::ListAtSlice {
+                sort,
+                result_data,
+                arguments,
+            } => {
                 let kind = LemmaKind::ListAtSlice {
                     sort: sort.clone(),
                     constructors: Vec::new(),
+                    result_data: result_data.clone(),
                 };
                 let candidates =
                     schema::candidates(&kind.clone().into_lemma(), arguments, PHASE, self.meter)?;
@@ -1975,7 +1991,7 @@ fn unwrap_stable_integer(term: &Term) -> &Term {
 }
 
 /// `listAt(sort, listSlice(x, a, b), i)` の形なら sort と四つの引数を返す。
-fn as_list_at_slice(term: &Term) -> Option<(&Sort, &Term, &Term, &Term, &Term)> {
+fn as_list_at_slice(term: &Term) -> Option<(&Sort, &ResultData, &Term, &Term, &Term, &Term)> {
     let Term::App { head, arguments } = term else {
         return None;
     };
@@ -1998,10 +2014,11 @@ fn as_list_at_slice(term: &Term) -> Option<(&Sort, &Term, &Term, &Term, &Term)> 
     let SortSlot::Fixed(sort) = &head.sig.result else {
         return None;
     };
-    if head.sig != list_at_sig(sort) {
+    let expected = list_at_sig(sort, None);
+    if head.sig.arguments != expected.arguments || head.sig.result != expected.result {
         return None;
     }
-    Some((sort, x, a, b, index))
+    Some((sort, &head.sig.result_data, x, a, b, index))
 }
 
 /// 項の中の `listAt`・`listSlice` の適用から、対応する葉の契機を集める。
@@ -2036,7 +2053,7 @@ fn scan_builtin_terms<S: ActionSink>(
                         meter,
                     )?;
                 }
-                if let Some((sort, x, a, b, index)) = as_list_at_slice(term) {
+                if let Some((sort, result_data, x, a, b, index)) = as_list_at_slice(term) {
                     let x = clone_term(x, PHASE, meter)?;
                     let a = clone_term(unwrap_stable_integer(a), PHASE, meter)?;
                     let b = clone_term(unwrap_stable_integer(b), PHASE, meter)?;
@@ -2045,36 +2062,29 @@ fn scan_builtin_terms<S: ActionSink>(
                         triggers,
                         Trigger::ListAtSlice {
                             sort: copy_sort(sort),
+                            result_data: result_data.clone(),
                             arguments: vec![x, a, b, index],
                         },
                         meter,
                     )?;
                 }
-                for slot in arguments.iter().rev() {
-                    if let Some(term) = slot {
-                        pending.push(term);
-                    }
+                for term in arguments.iter().rev().flatten() {
+                    pending.push(term);
                 }
             }
             Term::ListValue(slots) | Term::SetValue(slots) => {
-                for slot in slots.iter().rev() {
-                    if let Some(term) = slot {
-                        pending.push(term);
-                    }
+                for term in slots.iter().rev().flatten() {
+                    pending.push(term);
                 }
             }
             Term::MapValue { keys, values } => {
-                for slot in values.iter().rev().chain(keys.iter().rev()) {
-                    if let Some(term) = slot {
-                        pending.push(term);
-                    }
+                for term in values.iter().rev().chain(keys.iter().rev()).flatten() {
+                    pending.push(term);
                 }
             }
             Term::DataValue { fields, .. } => {
-                for slot in fields.iter().rev() {
-                    if let Some(term) = slot {
-                        pending.push(term);
-                    }
+                for term in fields.iter().rev().flatten() {
+                    pending.push(term);
                 }
             }
             Term::Field(_, inner)

@@ -1942,7 +1942,7 @@ fn resolve_arguments(
             supplied_names
                 .iter()
                 .position(|supplied| !*supplied)
-                .map(|index| names[index].as_str())
+                .and_then(|index| names.get(index).map(|name| name.as_str()))
         })
         .flatten();
     let mut positions = Vec::with_capacity(call.args.len());

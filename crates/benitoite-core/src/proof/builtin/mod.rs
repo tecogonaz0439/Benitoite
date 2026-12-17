@@ -1319,6 +1319,7 @@ mod tests {
                 BuiltinLemma::ListAtSlice {
                     sort: Sort::Integer,
                     constructors: Vec::new(),
+                    result_data: None,
                 },
                 vec![var(0), var(1), var(2), var(3)],
                 1,
@@ -2473,7 +2474,7 @@ mod tests {
     fn list_symbol_leaves_follow_lean_examples() {
         let stable = |term: Term| Term::Add(Box::new(term), Box::new(int(0)));
         let slice = |list: Term, start: Term, stop: Term| list_slice_app(list, start, stop);
-        let at = |sort: &Sort, list: Term, index: Term| list_at_app(sort, list, index);
+        let at = |sort: &Sort, list: Term, index: Term| list_at_app(sort, list, index, None);
         let equal = |left: Term, right: Term| Pred::Eq(left, right);
         let lt = |left: Term, right: Term| Pred::Lt(left, right);
         let x = var(0);
@@ -2553,6 +2554,7 @@ mod tests {
         let integer_lemma = BuiltinLemma::ListAtSlice {
             sort: Sort::Integer,
             constructors: Vec::new(),
+            result_data: None,
         };
         assert_eq!(
             run_candidates(&integer_lemma, &arguments_at).unwrap(),
@@ -2576,6 +2578,7 @@ mod tests {
             BuiltinLemma::ListAtSlice {
                 sort: Sort::Integer,
                 constructors: Vec::new(),
+                result_data: None,
             },
             arguments_at.clone(),
             vec![0],
@@ -2585,10 +2588,12 @@ mod tests {
             BuiltinLemma::ListAtSlice {
                 sort: Sort::Target(scope::Kind::Path),
                 constructors: Vec::new(),
+                result_data: None,
             },
             BuiltinLemma::ListAtSlice {
                 sort: Sort::Data,
                 constructors: Vec::new(),
+                result_data: None,
             },
         ] {
             assert!(
@@ -2600,6 +2605,7 @@ mod tests {
         let data_lemma = BuiltinLemma::ListAtSlice {
             sort: Sort::Data,
             constructors: vec![ConName::from_text("C")],
+            result_data: None,
         };
         assert_eq!(run_candidates(&data_lemma, &arguments_at).unwrap().len(), 1);
 

@@ -2,8 +2,8 @@
 use super::{array, boolean, exact, field, nat, string, u32_value};
 use benitoite_core::base::BindingId;
 use benitoite_core::types::refine::{
-    AppHead, Comparison, ConName, FieldRef, FloatClass, FloatWidth, LogicBuiltin, Measure, Pred,
-    Sort, SortSlot, SymbolRef, SymbolSig, Term, TermVar,
+    AppHead, Comparison, ConName, ErasedTy, FieldRef, FloatClass, FloatWidth, LogicBuiltin,
+    Measure, Pred, Sort, SortSlot, SymbolRef, SymbolSig, Term, TermVar,
 };
 use benitoite_core::types::scope::Kind;
 use serde_json::{Value, json};
@@ -138,15 +138,79 @@ fn read_symbol_ref(value: &Value) -> Result<SymbolRef, String> {
     }
 }
 
-fn symbol_sig_image(sig: &SymbolSig) -> Result<Value, String> {
-    if sig.result_data.is_some() {
-        return Err(String::from(
-            "symbol signature with result data in a proof query",
-        ));
+fn erased_ty_image(ty: &ErasedTy) -> Value {
+    match ty {
+        ErasedTy::Sort(s) => json!({"sort":{"s":sort_image(s)}}),
+        ErasedTy::Data { name, arguments } => {
+            json!({"data":{"d":name.as_ref(),"args":arguments.iter().map(erased_ty_image).collect::<Vec<_>>()}})
+        }
+        ErasedTy::List(a) => json!({"list":{"a":erased_ty_image(a)}}),
+        ErasedTy::Map(k, v) => json!({"map":{"k":erased_ty_image(k),"v":erased_ty_image(v)}}),
+        ErasedTy::Set(a) => json!({"set":{"a":erased_ty_image(a)}}),
+        ErasedTy::TVar(index) => json!({"tvar":{"index":index}}),
+        ErasedTy::Other => json!("other"),
     }
+}
+
+fn read_erased_ty(value: &Value) -> Result<ErasedTy, String> {
+    if let Some(name) = value.as_str() {
+        if name == "other" {
+            return Ok(ErasedTy::Other);
+        }
+        return Err(format!("unknown erased type: {name}"));
+    }
+    let (tag, body) = tagged(value)?;
+    match tag {
+        "sort" => {
+            exact(body, &["s"])?;
+            Ok(ErasedTy::Sort(sort(field(body, "s")?)?))
+        }
+        "data" => {
+            exact(body, &["d", "args"])?;
+            let name = string(field(body, "d")?)?;
+            let args = array(field(body, "args")?)?
+                .iter()
+                .map(read_erased_ty)
+                .collect::<Result<Vec<_>, _>>()?;
+            Ok(ErasedTy::Data {
+                name: name.into(),
+                arguments: args,
+            })
+        }
+        "list" => {
+            exact(body, &["a"])?;
+            Ok(ErasedTy::List(Box::new(read_erased_ty(field(body, "a")?)?)))
+        }
+        "map" => {
+            exact(body, &["k", "v"])?;
+            Ok(ErasedTy::Map(
+                Box::new(read_erased_ty(field(body, "k")?)?),
+                Box::new(read_erased_ty(field(body, "v")?)?),
+            ))
+        }
+        "set" => {
+            exact(body, &["a"])?;
+            Ok(ErasedTy::Set(Box::new(read_erased_ty(field(body, "a")?)?)))
+        }
+        "tvar" => {
+            exact(body, &["index"])?;
+            Ok(ErasedTy::TVar(u32_value(field(body, "index")?)?))
+        }
+        _ => Err(format!("unknown erased type: {tag}")),
+    }
+}
+
+fn symbol_sig_image(sig: &SymbolSig) -> Result<Value, String> {
+    let result_data = match &sig.result_data {
+        Some((name, arguments)) => json!([
+            name.as_ref(),
+            arguments.iter().map(erased_ty_image).collect::<Vec<_>>()
+        ]),
+        None => Value::Null,
+    };
     Ok(
         json!({"arguments":sig.arguments.iter().map(sort_slot_image).collect::<Vec<_>>(),
-        "result":sort_slot_image(&sig.result),"resultData":Value::Null}),
+        "result":sort_slot_image(&sig.result),"resultData":result_data}),
     )
 }
 
@@ -154,14 +218,9 @@ fn read_symbol_sig(value: &Value) -> Result<SymbolSig, String> {
     let body = value
         .as_object()
         .ok_or_else(|| String::from("expected symbol signature object"))?;
-    for (key, field) in body {
+    for (key, _) in body {
         if !matches!(key.as_str(), "arguments" | "result" | "resultData") {
             return Err(format!("unexpected symbol signature field: {key}"));
-        }
-        if key == "resultData" && !field.is_null() {
-            return Err(String::from(
-                "symbol signature with result data in a proof query",
-            ));
         }
     }
     let arguments = array(field(value, "arguments")?)?
@@ -169,10 +228,35 @@ fn read_symbol_sig(value: &Value) -> Result<SymbolSig, String> {
         .map(read_sort_slot)
         .collect::<Result<Vec<_>, _>>()?;
     let result = read_sort_slot(field(value, "result")?)?;
+    let result_data = match field(value, "resultData")? {
+        Value::Null => None,
+        data @ (Value::Bool(_)
+        | Value::Number(_)
+        | Value::String(_)
+        | Value::Array(_)
+        | Value::Object(_)) => {
+            let pair = array(data)?;
+            if pair.len() != 2 {
+                return Err(String::from("expected result data pair"));
+            }
+            let name_value = pair
+                .first()
+                .ok_or_else(|| String::from("expected result data pair"))?;
+            let args_value = pair
+                .get(1)
+                .ok_or_else(|| String::from("expected result data pair"))?;
+            let name = string(name_value)?.into();
+            let arguments = array(args_value)?
+                .iter()
+                .map(read_erased_ty)
+                .collect::<Result<Vec<_>, _>>()?;
+            Some((name, arguments))
+        }
+    };
     Ok(SymbolSig {
         arguments,
         result,
-        result_data: None,
+        result_data,
     })
 }
 
