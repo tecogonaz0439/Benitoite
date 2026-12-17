@@ -17,7 +17,7 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use super::certificate::Linear;
-use super::closed::eval_pred_with;
+use super::closed::eval_pred_realized;
 use super::coefficient::{Binary, binary};
 use super::keys::KeyTable;
 use super::outcome::{Candidate, Counterexample, UnrealizedReason};
@@ -286,14 +286,14 @@ pub fn realize<S: ActionSink>(
     }
     for premise in &query.premises {
         meter.work(REALIZE_PHASE, Operation::Node)?;
-        if eval_pred_with(premise, &assignment, REALIZE_PHASE, meter)? != Some(true) {
+        if eval_pred_realized(premise, &assignment, REALIZE_PHASE, meter)? != Some(true) {
             return Ok(Err(with_reason(
                 candidate,
                 UnrealizedReason::PremiseNotTrue,
             )));
         }
     }
-    if eval_pred_with(&query.goal, &assignment, REALIZE_PHASE, meter)? != Some(false) {
+    if eval_pred_realized(&query.goal, &assignment, REALIZE_PHASE, meter)? != Some(false) {
         return Ok(Err(with_reason(candidate, UnrealizedReason::GoalNotFalse)));
     }
     Ok(Ok(Counterexample { assignment }))

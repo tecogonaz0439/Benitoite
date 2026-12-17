@@ -138,6 +138,27 @@ pub fn eval_pred_with<S: ActionSink>(
     phase: Phase,
     meter: &mut StepMeter<'_, S>,
 ) -> Result<Option<bool>, ProofStop> {
+    eval_pred_with_mode(pred, assignment, false, phase, meter)
+}
+
+/// 反例の実現の確認用に、`obsEq list` も閉じた評価で判定する。
+/// 閉じた真の判定（`closed_true`）とは分け、`obsEq data` は評価しない。
+pub fn eval_pred_realized<S: ActionSink>(
+    pred: &Pred,
+    assignment: &[(TermVar, Term)],
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Option<bool>, ProofStop> {
+    eval_pred_with_mode(pred, assignment, true, phase, meter)
+}
+
+fn eval_pred_with_mode<S: ActionSink>(
+    pred: &Pred,
+    assignment: &[(TermVar, Term)],
+    allow_obs_list: bool,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Option<bool>, ProofStop> {
     let Some(sorts) = assignment_sorts(pred, assignment, phase, meter)? else {
         return Ok(None);
     };
@@ -145,7 +166,7 @@ pub fn eval_pred_with<S: ActionSink>(
         Ok(()) => {}
         Err(_) => return Ok(None),
     }
-    eval_pred_in(pred, Some(assignment), phase, meter)
+    eval_pred_in(pred, Some(assignment), allow_obs_list, phase, meter)
 }
 
 /// 述語の評価の待ち。連なりと `Not` の入れ子は明示の積み重ねで下りる。
@@ -160,6 +181,7 @@ enum PredTask<'a> {
 fn eval_pred_in<S: ActionSink>(
     pred: &Pred,
     assignment: Option<&[(TermVar, Term)]>,
+    allow_obs_list: bool,
     phase: Phase,
     meter: &mut StepMeter<'_, S>,
 ) -> Result<Option<bool>, ProofStop> {
@@ -196,7 +218,7 @@ fn eval_pred_in<S: ActionSink>(
                     | Pred::Member { .. }
                     | Pred::ConstructorIs { .. }
                     | Pred::ObsEq(..)) => {
-                        values.push(eval_atom(atom, assignment, phase, meter)?);
+                        values.push(eval_atom(atom, assignment, allow_obs_list, phase, meter)?);
                     }
                 }
             }
@@ -1961,6 +1983,7 @@ pub fn data_see_in<S: ActionSink>(
 fn eval_atom<S: ActionSink>(
     atom: &Pred,
     assignment: Option<&[(TermVar, Term)]>,
+    allow_obs_list: bool,
     phase: Phase,
     meter: &mut StepMeter<'_, S>,
 ) -> Result<Option<bool>, ProofStop> {
@@ -1969,6 +1992,23 @@ fn eval_atom<S: ActionSink>(
         Pred::False => Ok(Some(false)),
         Pred::Eq(left, right) => {
             integer_relation(left, right, &Comparison::Eq, assignment, phase, meter)
+        }
+        Pred::ObsEq(sort, left, right) if allow_obs_list && *sort == Sort::List => {
+            let Some(left_value) = eval_term_in(left, assignment, phase, meter)? else {
+                return Ok(None);
+            };
+            let Some(right_value) = eval_term_in(right, assignment, phase, meter)? else {
+                return Ok(None);
+            };
+            match (left_value, right_value) {
+                (ClosedValue::Term(left), ClosedValue::Term(right))
+                    if matches!(left, Term::ListValue(_))
+                        && matches!(right, Term::ListValue(_)) =>
+                {
+                    Ok(Some(term_eq(&left, &right, phase, meter)?))
+                }
+                _ => Ok(None),
+            }
         }
         Pred::ObsEq(..) => {
             // 代入の有無によらず `dataEq` を評価で決めない（Lean の
@@ -3140,7 +3180,7 @@ mod tests {
     /// 十分な上限で述語を `evalWith` にかける（閉性と sort の関門を通さない）。
     fn run_eval(pred: &Pred) -> Option<bool> {
         with_meter(u64::MAX, NoRecord, |meter| {
-            eval_pred_in(pred, None, SEARCH, meter)
+            eval_pred_in(pred, None, false, SEARCH, meter)
         })
         .0
         .unwrap()

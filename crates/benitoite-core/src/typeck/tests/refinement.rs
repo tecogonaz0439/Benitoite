@@ -9204,7 +9204,7 @@ fn refinement_named_argument_labels_match_declarations() {
 }
 
 // 関門: 型の決まらない局所が義務から参照されないなら、その局所と、それを参照する
-// 型の決まった束縛・事実を記録する文脈から除いて受理する（TODO-351 A''）。
+// 型の決まった束縛・事実を記録する文脈から除いて受理する。
 #[test]
 fn unresolved_context_is_removed_when_obligations_do_not_reference_it() {
     let outer_refined = r#"record P
@@ -9382,7 +9382,7 @@ end function"#;
 }
 
 // 関門: 明示のラムダの潜在の効果の型を引数の下で下ろして受理し、その本体の
-// Failure.raise のエラー型を宣言した失敗の型で照合する（TODO-360 B''）。
+// Failure.raise のエラー型を宣言した失敗の型で照合する。
 #[test]
 fn explicit_lambda_dependent_effect_and_raise() {
     let make = r#"import Benitoite.Unofficial.Failure
@@ -9526,7 +9526,7 @@ end function"#;
 }
 
 // 関門: 部分適用の結果の関数型の潜在の効果を穴の列へ写し、Lean の実入口が受理する
-// 形は受理し、別の Fail が合流する形は E0514 で断る（TODO-360 B''）。
+// 形は受理し、別の Fail が合流する形は E0514 で断る。
 #[test]
 fn partial_application_carries_dependent_failure_types() {
     let choose = r#"import Benitoite.Unofficial.Failure
@@ -9641,7 +9641,7 @@ end function"#;
     );
 }
 
-// 関門: 注釈付きの束縛ならリストのリテラルを束縛できる（TODO-357 は実装しない）。
+// 関門: 注釈付きの束縛ならリストのリテラルを束縛できる。
 #[test]
 fn annotated_list_literal_binding_is_accepted() {
     let source = r#"function needLen(xs: List[Integer]{v | List.length(v) = 2}) -> Unit

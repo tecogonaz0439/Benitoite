@@ -1280,7 +1280,8 @@ fn constant_integer_expression(ctx: &Body<'_, '_>, expr: &Expr) -> Option<i128> 
             match binary.op {
                 BinOp::Add => left.checked_add(right),
                 BinOp::Sub => left.checked_sub(right),
-                BinOp::Mul => left.checked_mul(right),
+                // 積は表層の証明書が結果の値を作れないため畳まない。
+                BinOp::Mul => None,
                 BinOp::IntDiv => {
                     if right == 0 || right == i128::MIN {
                         None
