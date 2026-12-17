@@ -29,6 +29,8 @@ include!("exchange_version.rs");
 const CATALOG: &[u8] =
     include_bytes!("../../formal-shared/Benitoite/Exchange/standard/catalog.json");
 const STANDARD_STEPS: u64 = 40_960;
+/// 証明の照会と応答の文書の版（設計書 07-04「Exchange format versions」）。
+pub(super) const PROOF_DOCUMENT_VERSION: u32 = 4;
 
 // CheckInput.standardImpls が直接構築する本体は束から取り込まない
 // （設計書 07-04「Exchange format versions」）。
@@ -96,7 +98,7 @@ mod text {
     }
 }
 
-/// 照会に答え、応答の文書（`proofResponses` 版 2）を `out` へ一件ずつ書く。
+/// 照会に答え、応答の文書（`proofResponses` 版 4）を `out` へ一件ずつ書く。
 ///
 /// 証明した照会の操作列は、型のまま持って書き出し、書いた後に捨てる。全照会の応答を
 /// JSON の値として最後まで持つと、操作一つに `Map` の節が二つ要り、照会の数とともに
@@ -116,7 +118,7 @@ pub(super) fn answer_to(
     let document = corpus_reader::Deep(parse("queries", queries)?);
     let document = &document.0;
     exact(document, &["version", "basis", "round", "queryRows"])?;
-    version(document, "queries", 3)?;
+    version(document, "queries", u64::from(PROOF_DOCUMENT_VERSION))?;
     let round = positive(field(document, "round")?, "round")?;
     let basis = field(document, "basis")?;
     let bundle = Bundle::read(basis, corpus, builtins, stdlib)?;
@@ -158,7 +160,9 @@ pub(super) fn answer_to(
     }
     write_bytes(out, br#"],"round":"#)?;
     write_json(out, &json!(round))?;
-    write_bytes(out, br#","version":3}"#)?;
+    write_bytes(out, br#","version":"#)?;
+    write_json(out, &json!(PROOF_DOCUMENT_VERSION))?;
+    write_bytes(out, b"}")?;
     Ok(summaries)
 }
 
@@ -1671,7 +1675,7 @@ mod tests {
             json!({"header":{"proofSteps":null},"implementation":owner,"method":method,
                 "effectiveProofSteps":steps})
         };
-        corpus["version"] = json!(25);
+        corpus["version"] = json!(26);
         let input = &mut corpus["inputs"][0];
         input["classes"] = json!([
             {"name":"class:1","methods":[{"name":"meth:1"}]},
@@ -1706,7 +1710,7 @@ mod tests {
             answer(&bytes, builtins.as_bytes(), stdlib.as_bytes(), &queries)
         };
         let response =
-            answer_for(&corpus, request.clone(), true).expect("corpus 25 selected limit");
+            answer_for(&corpus, request.clone(), true).expect("corpus 26 selected limit");
         let row = &response["responses"][0];
         assert_eq!(row["path"], body_path);
         assert_eq!(row["index"], 0);
@@ -1732,7 +1736,7 @@ mod tests {
         let mut wrong = corpus.clone();
         wrong["version"] = json!(20);
         let error = answer_for(&wrong, request.clone(), true).expect_err("old version");
-        assert_eq!(error, "invalid corpus version, expected 25");
+        assert_eq!(error, "invalid corpus version, expected 26");
 
         let mut wrong = corpus.clone();
         wrong["inputs"][0]["definitions"][1]["scope"]["inScope"]["surface"]["method"] =
@@ -2081,7 +2085,7 @@ mod tests {
             "profile": catalog["profile"],
             "digest": digest(CATALOG).expect("catalog digest")
         });
-        let corpus = json!({"version":25,"standardTable":identity,"inputs":[{
+        let corpus = json!({"version":26,"standardTable":identity,"inputs":[{
             "group":"fixture","name":"depth","excluded":[],"logicCertificates":[],
             "dataTypes":[],"records":[],"classes":[],"impls":[],
             "constants":[],
@@ -2112,7 +2116,7 @@ mod tests {
                 })
             })
             .collect();
-        let queries = json!({"version":3,"round":1,"basis":{
+        let queries = json!({"version":4,"round":1,"basis":{
             "key":{"group":"fixture","input":"depth","kind":"program","name":null},
             "entry":{"mode":"program","target":null,"variant":"original"},
             "corpusSha256":sha(&corpus),"builtinsSha256":sha(&builtins),"stdlibSha256":sha(&stdlib),

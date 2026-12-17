@@ -1695,20 +1695,21 @@ fn data_eq_free_queries_keep_baseline_proof_steps() {
         );
     }
     // 欄の射影だけを含む照会（`dataEq` の原子を持たない）も、義務ごとの使用数を
-    // 基準の値に固定する。改善した契機の収集は `dataEq` のある照会にだけ使う
-    // （設計書 02-05「Implication decision procedure」）。ただし `either` の
-    // 二つの照会は枝の事実を持つため、極性で簡約した比較の枝の事実により基準の
-    // 歩数から変わる（設計書 02-05「Decision limits and steps accounting」の範囲）。
+    // 固定する。改善した契機の収集は `dataEq` のある照会にだけ使う
+    // （設計書 02-05「Implication decision procedure」）。ただし list の欄の
+    // 取り出しの関係に `obsEq list` の原子を強めたため、その関係を前提に持つ
+    // `size` と `either` の二つの照会は基準の歩数から変わる。`either` は枝の
+    // 事実も持つ（設計書 02-05「Decision limits and steps accounting」の範囲）。
     let field_projection_cases = [
         (
             "field-projection-list.bnt",
             "record R\n  items: List[Integer]\n  name: String\n  n: Integer{v | 0 < v}\nend record\nfunction size(r: R) -> Integer{v | 0 <= v}\n  return List.length(R.items(r))\nend function\nfunction size2(r: R, s: R) -> Integer{v | 0 <= v}\n  return List.length(R.items(r)) + List.length(R.items(s))\nend function\nfunction nameLen(r: R) -> Integer{v | 0 <= v}\n  return String.byteLength(R.name(r))\nend function\nfunction pos(r: R, s: R) -> Integer{v | 1 < v}\n  return R.n(r) + R.n(s)\nend function\nfunction either(r: R, k: Integer{v | v < 0 or 5 < v}) -> Integer{v | 0 <= v}\n  if k < 0 then\n    return List.length(R.items(r))\n  else\n    return k + List.length(R.items(r))\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             vec![
-                ("either", "type", "proved", 10282),
-                ("either", "type", "proved", 31712),
+                ("either", "type", "proved", 10470),
+                ("either", "type", "proved", 31904),
                 ("nameLen", "type", "proved", 6904),
                 ("pos", "type", "unproved", 3491),
-                ("size", "type", "proved", 4918),
+                ("size", "type", "proved", 5102),
                 ("size2", "type", "stepsExceeded", 100000),
             ],
         ),

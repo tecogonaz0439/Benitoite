@@ -1200,7 +1200,8 @@ mod tests {
     fn check_raw_matches_lean_registry() {
         // Lean の R/ProofReplayExamples.lean の `builtin100` と `alteredBuiltin` の
         // 行を全行通す。builtin100 は R/BuiltinLogicExamples.lean の
-        // `registry.flatten`（12 補題・100 葉）を事実を空にして
+        // `registry.flatten`（16 補題・105 葉。この入口の raw 候補の列は booleanApart の
+        // 第 3 候補を葉の検査だけが作るため 104 葉）を事実を空にして
         // `PreparedLeaf.checkRaw []` に通したものであり、alteredBuiltin は
         // `alteredLeaves` の 6 行を、その Φ を渡して偽になることの全行である。
         // 比べる入口は proof::builtin::check_raw である。
@@ -1232,8 +1233,8 @@ mod tests {
             total += 1;
         }
 
-        // 残る 10 補題の registry の行。行の最後は Lean の registry の葉の数である
-        // （[7,2,22,1,1,16,30,1,6,12]）。
+        // 残る 14 補題の registry の行。行の最後は Lean の registry の葉の数である
+        // （[7,2,22,1,1,16,30,1,6,12,1,1,1,1]）。
         let rows: Vec<(&str, BuiltinLemma, Vec<Term>, usize)> = vec![
             (
                 "measureNonnegative（samples の 3 行目）",
@@ -1301,6 +1302,33 @@ mod tests {
                 vec![var(0), var(1)],
                 12,
             ),
+            (
+                "divMod（samples の 13 行目）",
+                BuiltinLemma::DivMod,
+                vec![var(0), int(2)],
+                1,
+            ),
+            (
+                "listSliceLength（samples の 14 行目）",
+                BuiltinLemma::ListSliceLength,
+                vec![var(0), var(1), var(2)],
+                1,
+            ),
+            (
+                "listAtSlice（samples の 15 行目）",
+                BuiltinLemma::ListAtSlice {
+                    sort: Sort::Integer,
+                    constructors: Vec::new(),
+                },
+                vec![var(0), var(1), var(2), var(3)],
+                1,
+            ),
+            (
+                "listSliceWhole（samples の 16 行目）",
+                BuiltinLemma::ListSliceWhole,
+                vec![var(0)],
+                1,
+            ),
         ];
         for (name, lemma, arguments, length) in rows {
             let registry = run_candidates(&lemma, &arguments).unwrap();
@@ -1311,7 +1339,7 @@ mod tests {
                 total += 1;
             }
         }
-        assert_eq!(total, 100, "builtin100 の葉の数");
+        assert_eq!(total, 104, "registry.flatten の raw 候補の葉の数");
 
         // `alteredBuiltin` の 6 行。行ごとに Lean の Φ を渡す。5 行目は参照が
         // 二つであり、偽になる前に事実を読まない。6 行目は事実を読むが、連言は
