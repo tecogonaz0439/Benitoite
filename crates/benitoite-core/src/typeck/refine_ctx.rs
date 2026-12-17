@@ -1732,26 +1732,41 @@ fn field_facts(
 }
 
 /// 篩を外した型を、記号の署名の消した型引数（Lean の `ErasedTy`）へ写す。
-fn erased_ty(ty: &ITy) -> crate::types::refine::ErasedTy {
+struct EraseScope<'a> {
+    type_order: &'a [usize],
+    clauses: &'a [(NodeId, usize)],
+}
+
+fn erased_ty(scope: &EraseScope<'_>, ty: &ITy) -> crate::types::refine::ErasedTy {
     use crate::types::refine::ErasedTy;
     match ty {
-        ITy::Refined(refined) => erased_ty(&refined.base),
+        ITy::Refined(refined) => erased_ty(scope, &refined.base),
         ITy::Con(TyCon::Adt(data), args, _) => ErasedTy::Data {
             name: format!("data:{}", data.0).into(),
-            arguments: args.iter().map(erased_ty).collect(),
+            arguments: args.iter().map(|arg| erased_ty(scope, arg)).collect(),
         },
         ITy::Con(TyCon::Builtin(id), args, _) => match *id {
             B::LIST => ErasedTy::List(Box::new(
-                args.first().map(erased_ty).unwrap_or(ErasedTy::Other),
+                args.first()
+                    .map(|arg| erased_ty(scope, arg))
+                    .unwrap_or(ErasedTy::Other),
             )),
             B::MAP => {
                 let mut iter = args.iter();
-                let key = iter.next().map(erased_ty).unwrap_or(ErasedTy::Other);
-                let value = iter.next().map(erased_ty).unwrap_or(ErasedTy::Other);
+                let key = iter
+                    .next()
+                    .map(|arg| erased_ty(scope, arg))
+                    .unwrap_or(ErasedTy::Other);
+                let value = iter
+                    .next()
+                    .map(|arg| erased_ty(scope, arg))
+                    .unwrap_or(ErasedTy::Other);
                 ErasedTy::Map(Box::new(key), Box::new(value))
             }
             B::SET => ErasedTy::Set(Box::new(
-                args.first().map(erased_ty).unwrap_or(ErasedTy::Other),
+                args.first()
+                    .map(|arg| erased_ty(scope, arg))
+                    .unwrap_or(ErasedTy::Other),
             )),
             _ => match super::decls::sort_of_ty(&Ty::Con(
                 TyCon::Builtin(*id),
@@ -1762,7 +1777,34 @@ fn erased_ty(ty: &ITy) -> crate::types::refine::ErasedTy {
                 None => ErasedTy::Other,
             },
         },
-        ITy::Param(index) | ITy::Rigid { index, .. } => ErasedTy::TVar(*index),
+        // 交換の書き出し（`Surface::type_index` と `ty_mode` の `Rigid`）と同じ写しで
+        // 番号を作る。外側の型パラメータは実装の並べ替え `type_order` を通し、
+        // `handle` の節を囲む間は節の型パラメータの数だけ内側へずらす。節の型パラメータは、
+        // その節より内側の節の数の分だけずらす。
+        ITy::Param(index) => {
+            let index = usize::try_from(*index).unwrap_or(usize::MAX);
+            let mapped = scope.type_order.get(index).copied().unwrap_or(index);
+            let offset: usize = scope.clauses.iter().map(|(_, count)| *count).sum();
+            ErasedTy::TVar(u32::try_from(mapped.saturating_add(offset)).unwrap_or(u32::MAX))
+        }
+        ITy::Rigid { clause, index } => {
+            let mut offset = 0usize;
+            let mut found = false;
+            for (node, count) in scope.clauses.iter().rev() {
+                if node == clause {
+                    found = true;
+                    break;
+                }
+                offset = offset.saturating_add(*count);
+            }
+            let index = usize::try_from(*index).unwrap_or(usize::MAX);
+            let index = if found {
+                offset.saturating_add(index)
+            } else {
+                index
+            };
+            ErasedTy::TVar(u32::try_from(index).unwrap_or(u32::MAX))
+        }
         ITy::Con(TyCon::External(_), _, _)
         | ITy::Var(_)
         | ITy::Fn(_)
@@ -1773,6 +1815,7 @@ fn erased_ty(ty: &ITy) -> crate::types::refine::ErasedTy {
 
 /// 要素の型が data のとき、`listAt` の署名に持たせる名前と消した型引数。
 fn element_result_data(
+    ctx: &Body<'_, '_>,
     ty: &ITy,
     sort: &Sort,
 ) -> Option<(std::sync::Arc<str>, Vec<crate::types::refine::ErasedTy>)> {
@@ -1786,10 +1829,32 @@ fn element_result_data(
     let ITy::Con(TyCon::Adt(data), args, _) = core else {
         return None;
     };
+    let clauses: Vec<(NodeId, usize)> = ctx
+        .clauses
+        .iter()
+        .map(|clause| (clause.node, clause.type_params))
+        .collect();
+    let scope = EraseScope {
+        type_order: &ctx.type_order,
+        clauses: &clauses,
+    };
     Some((
         format!("data:{}", data.0).into(),
-        args.iter().map(erased_ty).collect(),
+        args.iter().map(|arg| erased_ty(&scope, arg)).collect(),
     ))
+}
+
+#[cfg(test)]
+pub(super) fn erased_ty_for_test(
+    type_order: &[usize],
+    clauses: &[(NodeId, usize)],
+    ty: &ITy,
+) -> crate::types::refine::ErasedTy {
+    let scope = EraseScope {
+        type_order,
+        clauses,
+    };
+    erased_ty(&scope, ty)
 }
 
 /// リストのパターン単独の腕の事実（Lean の `inferFieldLinks` のリストの枝）。
@@ -1817,7 +1882,7 @@ fn list_field_facts(
         if !relation_enabled(Some(&sort), &constructors) {
             return None;
         }
-        let result_data = element_result_data(&elem, &sort);
+        let result_data = element_result_data(ctx, &elem, &sort);
         Some((sort, constructors, result_data))
     });
     let mut facts = Vec::new();

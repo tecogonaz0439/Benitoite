@@ -1387,8 +1387,19 @@ impl Ty {
         names: &TyNames<'_>,
         qualified: &std::collections::BTreeMap<TyCon, String>,
     ) -> String {
+        self.show_qualified_with_bounds(names, qualified, &[])
+    }
+
+    /// 外側の値の束縛の名前を渡して型を描く（`show_ty` の `bounds` と同じ並びで、
+    /// 先頭が `Bound(1)` の名前）。関数の失敗の型が固定の引数を読むことを示すのに使う。
+    pub(crate) fn show_qualified_with_bounds(
+        &self,
+        names: &TyNames<'_>,
+        qualified: &std::collections::BTreeMap<TyCon, String>,
+        bounds: &[&str],
+    ) -> String {
         let mut out = String::new();
-        show_ty(self, names, qualified, &[], &mut out);
+        show_ty(self, names, qualified, bounds, &mut out);
         out
     }
 }

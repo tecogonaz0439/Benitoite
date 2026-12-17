@@ -601,6 +601,8 @@ From lowest to highest precedence:
 
 `==`, `!=`, `&&`, `||`, `!`, and `%` do not exist. `div` rounds toward zero and the sign of `mod` follows the dividend: `-7 div 2` is `-3` and `-7 mod 2` is `-1`. For rounding down, use `Integer.floorDivide` and `Integer.floorModulo`. Integer types have no `/`; use a floating-point or decimal conversion for a fractional result. Ordinary `div` and `mod` results carry the relations `result = intDiv(a, b)` and `result = intMod(a, b)` in the refinement layer; in a refinement predicate, `div` and `mod` are accepted only with a closed constant integer divisor that evaluates without overflow to a nonzero integer.
 
+In an ordinary expression, the constant divisor of `div` or `mod` folds integer literals of any width, parentheses, unary `-`, `+`, `-`, and constant `div` or `mod` without overflow to a nonzero integer. It does not fold a product such as `2 * 3`. For example, `x mod (1 + 5)` is treated like `x mod 6`, so a refinement requiring `x mod 6` accepts it, while `x mod (2 * 3)` is not folded and is rejected with E0474 when that refinement is required.
+
 `=` and `<>` compare values of *equality types*: types with no function types and no built-in opaque types without equality such as `IOError` (`NetworkError`, `Reference`, `Lazy`, `Task`, resources, `Regex.Pattern`, and others are also excluded), and no external types. Lists, maps, sets, options, results, records, and data types are compared by their contents. `<`, `<=`, `>`, and `>=` work only on all the numeric types, `Character`, and `String`. `Float` and `Float32` comparison follow IEEE 754: NaN is not equal to anything, even to itself, so use the corresponding `isNaN` function to detect it.
 
 Operands are evaluated from left to right.

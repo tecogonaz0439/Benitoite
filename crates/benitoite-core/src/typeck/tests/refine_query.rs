@@ -162,6 +162,7 @@ pub(super) fn reason() -> Reason {
         related: None,
         priority: Priority::Normal,
         int_literal: None,
+        call_value_help: false,
     }
 }
 

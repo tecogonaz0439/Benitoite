@@ -1166,8 +1166,16 @@ fn apply_dependent(
     };
     // 呼び出しの関数型は形だけで比べる。引数の篩は引数ごとの義務が扱う
     // （`calls::resolve_arguments` の `result_needs_arg_slots` の分岐と同じ）。
+    let call_value_help = super::calls::ret_needs_arg_slots(&function.ret)
+        || function
+            .effect
+            .failures
+            .iter()
+            .any(super::calls::ret_needs_arg_slots);
     let mut bound_function = function.clone();
     bound_function.effect = bound_effect;
+    let mut call_reason = reason(span, ReasonKind::Call);
+    call_reason.call_value_help = call_value_help;
     ctx.add(Constraint::Equal {
         expected: super::calls::erase_parameter_refinements(&ITy::Fn(Box::new(IFnTy {
             contract: function.contract.clone(),
@@ -1184,7 +1192,7 @@ fn apply_dependent(
         found: super::calls::erase_parameter_refinements(&super::calls::strip_function(&ITy::Fn(
             Box::new(bound_function),
         ))),
-        reason: reason(span, ReasonKind::Call),
+        reason: call_reason,
     });
     ctx.add(Constraint::Equal {
         expected: expected_ret.clone(),
@@ -1225,11 +1233,13 @@ fn apply_dependent(
         }
     }
     ctx.value_context = saved;
+    let mut effect_reason = reason(span, ReasonKind::CallEffect);
+    effect_reason.call_value_help = call_value_help;
     ctx.add(Constraint::EffSub {
         relation: crate::typeck::infer::EffectRelation::Cover,
         sub: effect,
         sup: ctx.effect.clone(),
-        reason: reason(span, ReasonKind::CallEffect),
+        reason: effect_reason,
     });
     ret
 }

@@ -12139,6 +12139,13 @@ fn equal_sites_are_classified() {
             1,
             "Inherited: classification pattern",
         ),
+        (
+            "solve.rs",
+            "note_constraint",
+            "literal",
+            1,
+            "Enumerated: non-shape constraint kind",
+        ),
     ];
     let mut expected = BTreeMap::new();
     for (file, function, form, count, class) in classified {

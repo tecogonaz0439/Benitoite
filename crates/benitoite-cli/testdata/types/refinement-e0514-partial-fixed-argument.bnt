@@ -1,0 +1,11 @@
+// spec: 01-07 Typed failures
+import Benitoite.Unofficial.Failure
+function failAt(a: Integer, b: Integer) -> Unit uses Failure.Fail[Integer{v | v = a}]
+  ()
+end function
+function make() -> function(b: Integer) -> Unit uses Failure.Fail[Integer{v | v = 1}]
+  return failAt(a: 1, b: _)
+end function
+function main() -> Unit
+  ()
+end function

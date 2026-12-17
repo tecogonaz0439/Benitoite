@@ -664,7 +664,16 @@ fn finish<'d>(
         } else {
             ret
         };
+        let clause_type_params = if failure {
+            1
+        } else {
+            ctx.clause_params
+                .get(clause.id)
+                .map_or(0, |params| params.len())
+        };
         ctx.clauses.push(ClauseContext {
+            node: clause.id,
+            type_params: clause_type_params,
             failure,
             op_ret: ret,
             handle_ty: ty.clone(),

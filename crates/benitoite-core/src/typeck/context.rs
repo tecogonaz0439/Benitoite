@@ -60,6 +60,10 @@ pub(super) enum IArg {
 /// 囲むハンドラの節の情報。
 #[derive(Clone)]
 pub(super) struct ClauseContext {
+    /// 節の構文のノード。交換の書き出しの節の並びと同じ鍵で、型パラメータのずれを数える。
+    pub node: NodeId,
+    /// この節が束縛する型パラメータの数（交換の書き出しの `clause_types` と同じ数）。
+    pub type_params: usize,
     pub failure: bool,
     pub op_ret: ITy,
     pub handle_ty: ITy,
@@ -216,6 +220,9 @@ const EXIT_OR_DEPTH_LIMIT: usize = 256;
 /// 一つの本体の推論と後検査の記録。子の走査はエフェクトと戻り値を差し替えられる。
 pub(super) struct Body<'a, 'd> {
     pub owner: Option<NodeId>,
+    /// 定義の型パラメータの並びを、交換の書き出しの並びへ写す表。実装のメソッドで
+    /// だけ並べ替え、それ以外は空（先頭から同じ番号）。
+    pub type_order: Vec<usize>,
     /// 定数でも義務が生じるため、区間解析の `owner` とは別に定義と予算を保持する。
     proof: Option<BodyProof>,
     pub scoped_calls: super::scoped_calls::ScopedCalls,
@@ -440,6 +447,19 @@ impl<'a, 'd> Body<'a, 'd> {
                 message: format!("proof budget definition {definition:?} is not a declaration"),
             })?
             .module;
+        let type_order = if let Some(crate::resolve::BindingKind::ImplFn { impl_decl }) =
+            decls.resolved.bindings.get(definition).map(|b| &b.kind)
+            && let Some(implementation) = decls.out.impls.get(*impl_decl)
+        {
+            let b = implementation.type_params.len();
+            let n = scheme.type_params.len();
+            match n.checked_sub(b) {
+                Some(g) if b > 0 => (g..n).chain(0..g).collect(),
+                _ => Vec::new(),
+            }
+        } else {
+            Vec::new()
+        };
         let inherited = match decls.proof_limits {
             Some(limits) => crate::pipeline::proof_limit_for_module(limits, decls.modules, module)?,
             // 公開の低水準入口には読み込みの設定表を受け取る引数がない。所属が正しい本体は
@@ -468,13 +488,15 @@ impl<'a, 'd> Body<'a, 'd> {
                         "invalid proof step limit for definition {definition:?}: {error:?}"
                     ),
                 })?;
-        Ok(Self::with_proof(
+        let mut body = Self::with_proof(
             decls,
             module,
             scope,
             scheme,
             Some(BodyProof { definition, limit }),
-        ))
+        );
+        body.type_order = type_order;
+        Ok(body)
     }
 
     pub(super) fn refine_owner(&self) -> Option<BindingId> {
@@ -509,6 +531,7 @@ impl<'a, 'd> Body<'a, 'd> {
             scheme.params.iter().any(|t| t.has_refinement()) || scheme.ret.has_refinement();
         Self {
             owner: None,
+            type_order: Vec::new(),
             proof,
             scoped_calls: super::scoped_calls::ScopedCalls::default(),
             active_scope_call: None,
@@ -701,11 +724,42 @@ impl<'a, 'd> Body<'a, 'd> {
         indices: &mut BTreeMap<(NodeId, u32), u32>,
         qualified: &BTreeMap<crate::types::TyCon, String>,
     ) -> String {
+        self.show_type_qualified_with_bounds(solver, t, names, indices, qualified, &[])
+    }
+    /// 関数の引数を指す `Bound` を引数の名前にして型を描く。部分適用の失敗の型が
+    /// 固定の引数を読むことを、利用者の書いた名前で示すために使う。
+    pub(super) fn show_type_with_bounds(
+        &self,
+        solver: &Solver,
+        t: &ITy,
+        bounds: &[&str],
+    ) -> String {
+        let mut names = self.type_param_names();
+        let mut indices = BTreeMap::new();
+        let qualified = self.qualified_type_names(solver, &[t]);
+        self.show_type_qualified_with_bounds(
+            solver,
+            t,
+            &mut names,
+            &mut indices,
+            &qualified,
+            bounds,
+        )
+    }
+    fn show_type_qualified_with_bounds(
+        &self,
+        solver: &Solver,
+        t: &ITy,
+        names: &mut Vec<String>,
+        indices: &mut BTreeMap<(NodeId, u32), u32>,
+        qualified: &BTreeMap<crate::types::TyCon, String>,
+        bounds: &[&str],
+    ) -> String {
         let mut ty = solver.diagnostic_type(t);
         self.name_rigid_types(&mut ty, names, indices);
         let range_params = self.range_param_names();
         let clause_ranges = self.clause_range_names();
-        ty.show_qualified(
+        ty.show_qualified_with_bounds(
             &TyNames {
                 bindings: &self.decls.resolved.bindings,
                 adts: &self.decls.out.adts,
@@ -716,6 +770,7 @@ impl<'a, 'd> Body<'a, 'd> {
                 clause_ranges: &clause_ranges,
             },
             qualified,
+            bounds,
         )
     }
 
@@ -5790,6 +5845,7 @@ pub(super) fn reason(span: Span, kind: ReasonKind) -> Reason {
         related: None,
         priority: Priority::Normal,
         int_literal: None,
+        call_value_help: false,
     }
 }
 pub(super) fn fixed(effects: EffectSet) -> IEffect {

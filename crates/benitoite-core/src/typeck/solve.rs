@@ -497,12 +497,38 @@ impl Solver {
         }
     }
     fn mark_ty_vars(&mut self, ty: &ITy) {
-        let mut pending = vec![ty.clone()];
+        let mut pending = vec![self.zonk(ty)];
+        if let ITy::Var(v) = ty {
+            let root = self.root(*v);
+            let binding = self
+                .vars
+                .get_mut(usize::try_from(root.0).unwrap_or(usize::MAX))
+                .and_then(|node| {
+                    node.constrained = true;
+                    node.binding.clone()
+                });
+            if let Some(binding) = binding {
+                pending.push(binding);
+            }
+        }
+        let mut seen = BTreeSet::new();
         while let Some(ty) = pending.pop() {
+            let ty = self.zonk(&ty);
             match ty {
                 ITy::Var(v) => {
-                    if let Some(node) = self.node_mut(v) {
-                        node.constrained = true;
+                    let root = self.root(v);
+                    if !seen.insert(root.0) {
+                        continue;
+                    }
+                    let binding = self
+                        .vars
+                        .get_mut(usize::try_from(root.0).unwrap_or(usize::MAX))
+                        .and_then(|node| {
+                            node.constrained = true;
+                            node.binding.clone()
+                        });
+                    if let Some(binding) = binding {
+                        pending.push(binding);
                     }
                 }
                 ITy::Con(_, args, _) | ITy::App(_, args) => pending.extend(args),
@@ -518,10 +544,6 @@ impl Solver {
     }
     /// 型の形を制限する制約に現れる型変数を記録する。篩の義務と無関係な未確定の局所を文脈から除く判定で、
     /// 制約の無い変数だけからなる型を見分けるために使う。
-    #[expect(
-        clippy::wildcard_enum_match_arm,
-        reason = "型の形を制限しない制約は記録しない"
-    )]
     pub(super) fn note_constraint(&mut self, constraint: &Constraint) {
         match constraint {
             Constraint::OneOf { ty, .. }
@@ -547,7 +569,11 @@ impl Solver {
                 }
             }
             // Equal・Flow・Base・EffSub・Refine は型の形を制限しない。
-            _ => {}
+            Constraint::Equal { .. }
+            | Constraint::Flow { .. }
+            | Constraint::Base { .. }
+            | Constraint::EffSub { .. }
+            | Constraint::Refine(_) => {}
         }
     }
     pub fn fresh_ty(&mut self) -> ITy {
@@ -1423,8 +1449,12 @@ impl Solver {
             }
             return Ok(());
         }
+        let constrained = self.node(v).is_some_and(|n| n.constrained);
         if let Some(n) = self.node_mut(v) {
             n.binding = Some(t.clone());
+        }
+        if constrained {
+            self.mark_ty_vars(t);
         }
         Ok(())
     }
@@ -2510,7 +2540,15 @@ impl Solver {
         let mut diagnostic = if code == DiagCode::E0514 && escape_shown {
             d.help("escape").build_variant("escape_message")
         } else if code == DiagCode::E0514 {
-            d.help("convert").build()
+            let call_value_help = r.call_value_help
+                || !super::context::arg_slot_calls_in_ty(&zonked_expected).is_empty()
+                || !super::context::arg_slot_calls_in_ty(&zonked_found).is_empty();
+            d.help(if call_value_help {
+                "call_value"
+            } else {
+                "convert"
+            })
+            .build()
         } else {
             d.build()
         };
@@ -4212,6 +4250,7 @@ impl Solver {
                             reason: r,
                         },
                     };
+                    self.note_constraint(&constraint);
                     pending.push((constraint, outer));
                 }
                 ITy::Con(con, args, _) => {
@@ -4275,6 +4314,7 @@ impl Solver {
                                         reason: r.clone(),
                                     }
                                 };
+                                self.note_constraint(&constraint);
                                 let outer = (mode == Bound::Equality)
                                     .then(|| outer.clone().unwrap_or_else(|| ty.clone()));
                                 pending.push((constraint, outer));

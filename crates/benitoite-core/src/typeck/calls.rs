@@ -62,6 +62,8 @@ pub(super) struct PendingCall {
     /// 部分適用の関数型の引数と結果を、穴の列（Lean の `holeTel`）へ写したか。
     /// 写したときは、穴の引数を通常の引数の流れで検査しない。
     partial_mapped: bool,
+    /// 部分適用・パイプ・関数値の呼び出しの E0514 にだけ `call_value` の案内を付ける。
+    call_value_help: bool,
     positional_params: Option<Vec<ITy>>,
     /// 呼び出しの頭の名前の束縛。部分適用・パイプでも範囲付きの関数かを調べる。
     range_callee: Option<BindingId>,
@@ -1313,6 +1315,20 @@ pub(super) fn generate(
         None => partial_ret.unwrap_or_else(|| ctx.fresh_ty()),
     };
     let effect = ctx.fresh_effect();
+    let call_value_help = partial
+        || inserted.is_some()
+        || !matches!(e.callee.as_ref(), Expr::Name(n)
+        if ctx.decls.reference(n.id).is_some_and(|id| {
+            !matches!(
+                ctx.decls.resolved.bindings.get(id).map(|b| &b.kind),
+                Some(BindingKind::Local(_))
+            )
+        }));
+    let mut effect_reason = reason(e.span, ReasonKind::CallEffect);
+    effect_reason.call_value_help = call_value_help
+        && expected_function
+            .as_ref()
+            .is_some_and(|f| f.effect.failures.iter().any(ret_needs_arg_slots));
     ctx.add(Constraint::EffSub {
         relation: if partial {
             crate::typeck::infer::EffectRelation::Structural
@@ -1321,7 +1337,7 @@ pub(super) fn generate(
         },
         sub: effect.clone(),
         sup: ctx.effect.clone(),
-        reason: reason(e.span, ReasonKind::CallEffect),
+        reason: effect_reason,
     });
     let partial_signature = partial.then(|| {
         let latent = ctx.effect.clone();
@@ -1444,6 +1460,7 @@ pub(super) fn generate(
         partial_signature,
         partial_output,
         partial_mapped: mapped.is_some(),
+        call_value_help,
         positional_params,
         parameter_spans: declaration_params(ctx, &e.callee),
         range_callee: bare_callee_binding(ctx, &e.callee),
@@ -2219,24 +2236,29 @@ fn resolve_arguments(
                 }
             }
             match (HoleTelescope { hole, arity }).effect(&function.effect, function.params.len()) {
-                Some(effect) => effect,
-                None => {
+                Ok(effect) => effect,
+                Err(unmappable) => {
                     // 固定の引数を読む失敗の型は Lean の部分適用の規則（ValsTel が固定の引数を
                     // 変数へ束縛し、Eff.Covers の失敗の型が一致しない）で受理されない。
-                    // 元の Bound の効果へ戻さず E0514 で断る。
-                    let expected = function
-                        .effect
-                        .failures
-                        .first()
-                        .map(|ty| ctx.show_type_with(solver, ty))
-                        .unwrap_or_default();
+                    // 元の Bound の効果へ戻さず E0514 で断る。写せなかった型を示し、引数の
+                    // 名前で Bound を表示する。
+                    let bounds: Vec<String> = match solver.resolve_contract(&function.contract) {
+                        IContract::Known(names) if names.len() == function.params.len() => {
+                            names.into_iter().rev().collect()
+                        }
+                        IContract::Known(_) | IContract::Var(_) => {
+                            vec!["_".to_owned(); function.params.len()]
+                        }
+                    };
+                    let bound_names: Vec<&str> = bounds.iter().map(String::as_str).collect();
+                    let shown = ctx.show_type_with_bounds(solver, &unmappable, &bound_names);
                     ctx.diagnostic(
                         crate::diag::DiagBuilder::new(crate::diag::DiagCode::E0514)
-                            .arg("expected", &expected)
-                            .arg("found", &expected)
+                            .arg("found", &shown)
                             .primary(call.span)
-                            .help("convert")
-                            .build(),
+                            .note("fixed_argument")
+                            .help("call_value")
+                            .build_variant("partial_message"),
                     );
                     IEffect {
                         failures: Vec::new(),
@@ -2368,6 +2390,12 @@ fn resolve_arguments(
     }
     let mut call_reason = reason(call.span, ReasonKind::Call);
     call_reason.related = call.declaration_span;
+    call_reason.call_value_help = call.call_value_help
+        && source_function
+            .effect
+            .failures
+            .iter()
+            .any(ret_needs_arg_slots);
     // 引数の位置の篩は、引数ごとの流れと義務で扱う。呼び出しの関数型の比較は
     // 引数の形だけで行い、依存する篩の述語どうしをここで構造の等号に掛けない。
     // 結果の型は、呼び出しの結果に篩を残すため、そのまま結ぶ。
@@ -2905,6 +2933,7 @@ pub(super) fn builder(
         partial_signature: None,
         partial_output: None,
         partial_mapped: false,
+        call_value_help: false,
         positional_params: None,
         range_callee: None,
         callee_node: None,
@@ -3165,18 +3194,15 @@ impl HoleTelescope {
     /// `Failure.Fail[T]` の `T` は不変である。頂上の層を落とさず、穴だけを読む型は
     /// 穴の番号へ厳密に写す。固定の引数を読む型は Lean の部分適用が受理しないので
     /// `None` を返し、呼び出し側が E0514 で断る。
-    fn effect(&self, effect: &IEffect, depth: usize) -> Option<IEffect> {
-        let failures = effect
-            .failures
-            .iter()
-            .map(|failure| {
-                if !self.ty_mappable(failure, depth, self.arity) {
-                    return None;
-                }
-                Some(self.ty(failure, depth, self.arity))
-            })
-            .collect::<Option<Vec<_>>>()?;
-        Some(IEffect {
+    fn effect(&self, effect: &IEffect, depth: usize) -> Result<IEffect, ITy> {
+        let mut failures = Vec::with_capacity(effect.failures.len());
+        for failure in &effect.failures {
+            if !self.ty_mappable(failure, depth, self.arity) {
+                return Err(failure.clone());
+            }
+            failures.push(self.ty(failure, depth, self.arity));
+        }
+        Ok(IEffect {
             failures,
             fixed: effect.fixed.clone(),
             var: effect.var,

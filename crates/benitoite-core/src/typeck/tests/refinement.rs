@@ -9516,9 +9516,8 @@ end function"#;
     // 束縛した変数のまま比べて断る。処理系も受理せず E0514 で断る（P1）。
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", caller)], false);
     assert!(
-        diagnostics
-            .iter()
-            .any(|diagnostic| diagnostic.code == Some(C::E0514)),
+        diagnostics.iter().any(|diagnostic| diagnostic.code == Some(C::E0514)
+            && diagnostic.helps.iter().any(|help| help.message == "use an explicit lambda instead of partial application, call a named function directly, or make the failure type independent of its arguments")),
         "{diagnostics:#?}"
     );
     assert!(
@@ -9535,9 +9534,8 @@ end function"#;
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", &pipe)], false);
     assert!(
-        diagnostics
-            .iter()
-            .any(|diagnostic| diagnostic.code == Some(C::E0514)),
+        diagnostics.iter().any(|diagnostic| diagnostic.code == Some(C::E0514)
+            && diagnostic.helps.iter().any(|help| help.message == "use an explicit lambda instead of partial application, call a named function directly, or make the failure type independent of its arguments")),
         "{diagnostics:#?}"
     );
     // 直接の名前付き呼び出しは Lean も受理し、処理系も受理する。
@@ -9674,8 +9672,8 @@ end function"#;
     );
 }
 
-// 関門: 部分適用の失敗の型は不変なので頂上の篩を落とさず、固定の引数を読む層は
-// 値を項へ写せるときだけ写し、写せないときは E0514 で断る。
+// 関門: 部分適用の失敗の型は不変なので頂上の篩を落とさず、固定の引数を読む型は
+// Lean の部分適用の規則で受理されないため、写せない形として E0514 で断る。
 #[test]
 fn partial_application_failure_type_keeps_fixed_filter() {
     let fail_at = r#"import Benitoite.Unofficial.Failure
@@ -9687,11 +9685,25 @@ end function
         "{fail_at}function make() -> function(b: Integer) -> Unit uses Failure.Fail[Integer]\n  return failAt(a: 1, b: _)\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", &top)], false);
+    let diagnostic = diagnostics
+        .iter()
+        .find(|diagnostic| diagnostic.code == Some(C::E0514))
+        .unwrap_or_else(|| panic!("{diagnostics:#?}"));
     assert!(
-        diagnostics
-            .iter()
-            .any(|diagnostic| diagnostic.code == Some(C::E0514)),
-        "{diagnostics:#?}"
+        diagnostic
+            .message
+            .contains("Failure.Fail[Integer{v | v = a}]"),
+        "{diagnostic:#?}"
+    );
+    assert!(
+        diagnostic.notes.iter().any(|note| note
+            == "the failure type reads a fixed argument; partial application cannot map it to the hole telescope"),
+        "{diagnostic:#?}"
+    );
+    assert!(
+        diagnostic.helps.iter().any(|help| help.message
+            == "use an explicit lambda instead of partial application, call a named function directly, or make the failure type independent of its arguments"),
+        "{diagnostic:#?}"
     );
     assert!(
         diagnostics
@@ -9792,9 +9804,8 @@ function main() -> Unit
 end function"#;
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", pipe)], false);
     assert!(
-        diagnostics
-            .iter()
-            .any(|diagnostic| diagnostic.code == Some(C::E0514)),
+        diagnostics.iter().any(|diagnostic| diagnostic.code == Some(C::E0514)
+            && diagnostic.helps.iter().any(|help| help.message == "use an explicit lambda instead of partial application, call a named function directly, or make the failure type independent of its arguments")),
         "{diagnostics:#?}"
     );
     assert!(
@@ -9866,6 +9877,133 @@ end function"#;
             .iter()
             .any(|diagnostic| diagnostic.code == Some(C::E0407)),
         "{diagnostics:#?}"
+    );
+}
+
+// 関門: 制約の付いた型変数が複合型へ結ばれたときも、その中の型変数に印が伝わり、
+// 未確定の局所を文脈から除く候補にしない。
+#[test]
+fn unresolved_context_removal_propagates_constraints_through_bindings() {
+    let source = r#"function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f() -> Unit
+  bind unused <- []
+  if unused = unused then
+    ()
+  end if
+  needPositive(n: 1)
+  ()
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0407)),
+        "{diagnostics:#?}"
+    );
+    let handle = r#"effect Ping
+  function ping() -> Unit
+end effect
+function f() -> Unit
+  handle
+    ping()
+  with
+    case ping() ->
+      bind unused <- []
+      if unused = unused then
+        ()
+      end if
+      resume(())
+  end handle
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", handle)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0407)),
+        "{diagnostics:#?}"
+    );
+}
+
+// 関門: 本体の定数の除数はリテラル・括弧・負号・加減・定数の div/mod を畳み、積は畳まない。
+#[test]
+fn body_constant_divisors_fold_without_products() {
+    let rows = [
+        ("-(3)", "x mod -3", true),
+        ("(1 + 5)", "x mod 6", true),
+        ("(2 * 3)", "x mod 6", false),
+    ];
+    for (divisor, relation, accepted) in rows {
+        let source = format!(
+            "function f(x: Integer) -> Integer{{v | v = {relation}}}\n  return x mod {divisor}\nend function\nfunction main() -> Unit\n  ()\nend function"
+        );
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", &source)], false);
+        if accepted {
+            assert!(
+                diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+                "{source}\n{diagnostics:#?}"
+            );
+        } else {
+            assert!(
+                diagnostics
+                    .iter()
+                    .any(|diagnostic| diagnostic.code == Some(C::E0474)),
+                "{source}\n{diagnostics:#?}"
+            );
+        }
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+            "{source}\n{diagnostics:#?}"
+        );
+    }
+}
+
+// 関門: 消した型の型変数の番号は交換の書き出しと同じ写し（実装の並べ替えと節の型パラメータの
+// 内側へのずれ）で作る。
+#[test]
+fn erased_type_indices_follow_exchange_order_and_clause_binders() {
+    use crate::types::refine::ErasedTy;
+    let data = TyCon::Adt(BindingId(9));
+    let outer = NodeId(5);
+    let inner = NodeId(7);
+    let ty = ITy::Con(
+        data,
+        vec![
+            ITy::Param(0),
+            ITy::Param(1),
+            ITy::Rigid {
+                clause: outer,
+                index: 1,
+            },
+            ITy::Rigid {
+                clause: inner,
+                index: 1,
+            },
+        ],
+        RangeIndex::TOP,
+    );
+    let erased =
+        crate::typeck::refine_ctx::erased_ty_for_test(&[2, 0, 1], &[(outer, 1), (inner, 2)], &ty);
+    assert_eq!(
+        erased,
+        ErasedTy::Data {
+            name: "data:9".into(),
+            arguments: vec![
+                ErasedTy::TVar(5),
+                ErasedTy::TVar(3),
+                ErasedTy::TVar(3),
+                ErasedTy::TVar(1),
+            ],
+        }
     );
 }
 

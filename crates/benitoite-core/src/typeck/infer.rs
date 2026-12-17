@@ -213,6 +213,9 @@ pub struct Reason {
     pub priority: Priority,
     /// 型を求められた式が整数リテラルのとき、その字面（`Float` の位置の修正案に使う）
     pub int_literal: Option<String>,
+    /// 部分適用・パイプ・関数値の呼び出しの失敗の型の食い違いに、その呼び出し向けの
+    /// 案内（`call_value`）を付けるか。
+    pub call_value_help: bool,
 }
 
 /// 効果の包含に使う関係。型の等号と推論の集合は常に構造を使う。

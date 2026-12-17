@@ -1095,7 +1095,10 @@ diag_codes! {
         "Only the standard Failure.Fail takes exactly one value type argument. Standard File.Read, File.Write and Http.Connect take closed scope arguments or range parameters; other effects take no arguments. A range parameter of an effect operation is declared on the operation itself.";
     E0514 Check "incompatible failure types `Failure.Fail[{expected}]` and `Failure.Fail[{found}]` in one effect set" ""
         [escape_message: "failure type `{found}` cannot leave the clause of `{operation}`",
-         convert: "use an explicit lambda instead of partial application, call a named function directly, or make the failure type independent of its arguments",
+         partial_message: "partial application cannot use failure type `Failure.Fail[{found}]` because the failure type reads a fixed argument",
+         convert: "convert errors explicitly in a failure clause before joining effects",
+         call_value: "use an explicit lambda instead of partial application, call a named function directly, or make the failure type independent of its arguments",
+         fixed_argument: "the failure type reads a fixed argument; partial application cannot map it to the hole telescope",
          individual: "the function's uses is declared here",
          escaped: "`{param}` is a type parameter of the operation `{operation}`; a failure of this type cannot leave the clause",
          escaped_range: "`{param}` is a range parameter of the operation `{operation}`; a failure of this type cannot leave the clause",

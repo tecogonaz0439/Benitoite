@@ -2898,23 +2898,35 @@ impl Term {
                     Term::String(_) => sorts.push(Sort::String),
                     // Lean の `Term.HasSort` は `References` も要求する。列・対応・集合・
                     // データの値の位置は `Term.Shape` が見ないが、`Term.VarsIn` は位置の
-                    // 中の変数も辿るので、位置の中の変数が文脈にあることをここで確かめる。
-                    // 位置の項の sort は見ない。
-                    Term::ListValue(_) => {
+                    // 中の変数も辿るので、位置の中の変数が文脈にあることを確かめる。
+                    // 位置の中の項の sort も Lean の `termAppsFormed?` と同じく再帰的に調べる。
+                    Term::ListValue(items) => {
                         term.check_references(ctx)?;
+                        for item in items.iter().flatten() {
+                            item.apps_formed(ctx)?;
+                        }
                         sorts.push(Sort::List);
                     }
                     Term::BytesValue(_) => sorts.push(Sort::Bytes),
-                    Term::MapValue { .. } => {
+                    Term::MapValue { keys, values } => {
                         term.check_references(ctx)?;
+                        for item in keys.iter().chain(values).flatten() {
+                            item.apps_formed(ctx)?;
+                        }
                         sorts.push(Sort::Map);
                     }
-                    Term::SetValue(_) => {
+                    Term::SetValue(items) => {
                         term.check_references(ctx)?;
+                        for item in items.iter().flatten() {
+                            item.apps_formed(ctx)?;
+                        }
                         sorts.push(Sort::Set);
                     }
-                    Term::DataValue { .. } => {
+                    Term::DataValue { fields, .. } => {
                         term.check_references(ctx)?;
+                        for item in fields.iter().flatten() {
+                            item.apps_formed(ctx)?;
+                        }
                         sorts.push(Sort::Data);
                     }
                     Term::TargetValue(target) => sorts.push(Sort::Target(target.kind())),
@@ -2983,6 +2995,77 @@ impl Term {
             }
         }
         sorts.pop().ok_or(SortError::NoSort)
+    }
+
+    /// この項とその容器の位置の中の記号の適用が、署名の形と固定の引数の sort に合う
+    /// （Lean の `termAppsFormed?`）。容器の位置の中の素の変数は、sort を持たなくても
+    /// 参照できるだけでよい。
+    fn apps_formed(&self, ctx: &dyn SortCtx) -> Result<(), SortError> {
+        match self {
+            Term::Var(_)
+            | Term::Integer(_)
+            | Term::Character(_)
+            | Term::Float64(_)
+            | Term::Float32(_)
+            | Term::Decimal { .. }
+            | Term::Boolean(_)
+            | Term::Unit
+            | Term::String(_)
+            | Term::BytesValue(_)
+            | Term::TargetValue(_) => Ok(()),
+            Term::Field(_, argument) | Term::Measure(_, argument) | Term::Neg(argument) => {
+                argument.apps_formed(ctx)
+            }
+            Term::Scale(_, argument) => argument.apps_formed(ctx),
+            Term::Add(left, right) => {
+                left.apps_formed(ctx)?;
+                right.apps_formed(ctx)
+            }
+            Term::ListValue(items) | Term::SetValue(items) => {
+                for item in items.iter().flatten() {
+                    item.apps_formed(ctx)?;
+                }
+                Ok(())
+            }
+            Term::DataValue { fields, .. } => {
+                for item in fields.iter().flatten() {
+                    item.apps_formed(ctx)?;
+                }
+                Ok(())
+            }
+            Term::MapValue { keys, values } => {
+                for item in keys.iter().chain(values).flatten() {
+                    item.apps_formed(ctx)?;
+                }
+                Ok(())
+            }
+            Term::App { head, arguments } => {
+                if !symbol_sig_ok(&head.symbol, &head.sig)
+                    || head.sig.arguments.len() != arguments.len()
+                {
+                    return Err(SortError::NoSort);
+                }
+                for (slot, argument) in head.sig.arguments.iter().zip(arguments.iter()) {
+                    match (slot, argument) {
+                        (SortSlot::Fixed(expected), Some(argument)) => {
+                            let found = argument.sort_result(ctx)?;
+                            if found != *expected {
+                                return Err(SortError::Mismatch {
+                                    expected: expected.clone(),
+                                    found,
+                                });
+                            }
+                            argument.apps_formed(ctx)?;
+                        }
+                        (SortSlot::TVar(_) | SortSlot::Unobserved, Some(argument)) => {
+                            argument.apps_formed(ctx)?;
+                        }
+                        (_, None) => {}
+                    }
+                }
+                Ok(())
+            }
+        }
     }
 
     /// この項が参照する値の変数が、すべて文脈にあることを確かめる
@@ -4838,6 +4921,41 @@ mod tests {
             index: index.saturating_add(1),
         });
         assert_eq!(other.sort(&context), None);
+    }
+
+    // 列・対応・集合・データの位置の中の記号の適用も、署名と固定の引数の sort を調べる
+    // （Lean の `termAppsFormed?` と同じ強さ）。
+    #[test]
+    fn container_slots_check_nested_term_sorts() {
+        let bad = app_term("f", vec![Some(Term::String(Arc::from("x")))]);
+        let context = TestCtx { bounds: Vec::new() };
+        assert_eq!(bad.sort(&context), None);
+        assert_eq!(
+            Term::ListValue(vec![Some(bad.clone())]).sort(&context),
+            None
+        );
+        assert_eq!(
+            Term::SetValue(vec![Some(Term::Integer(1)), Some(bad.clone())]).sort(&context),
+            None
+        );
+        assert_eq!(
+            Term::MapValue {
+                keys: vec![Some(bad.clone())],
+                values: vec![Some(Term::Integer(1))],
+            }
+            .sort(&context),
+            None
+        );
+        assert_eq!(
+            Term::DataValue {
+                constructor: ConName::declared(BindingId(51)),
+                fields: vec![Some(bad)],
+            }
+            .sort(&context),
+            None
+        );
+        let good = Term::ListValue(vec![Some(Term::Integer(1))]);
+        assert_eq!(good.sort(&context), Some(Sort::List));
     }
 
     fn integer_ty() -> crate::types::Ty {
