@@ -3401,7 +3401,7 @@ abbrev AtError := Detail Val
 
 `Release.Refinement` の `constOK_toApprox` は、`ConstOK B c` と `IntKind.ofRefinementType c.type = some k` から、同じ幅 k の証拠付き整数 n と `c.toApprox = integer k n` を示す。七整数に限る条件であり、Byte・Decimal・String などはこの写しでは other のままである。
 
-論理の項 `Term` は、変数、整数・Character・Float32/64 のビット列・Decimal・Boolean・Unit・String、List/Bytes/Map/Set/data/対象の観測、宣言を照合した欄、measure、整数の加算・符号反転・定数倍、記号の適用 `app f sig xs` からなる。記号の適用は、記号の参照 `SymbolRef`（定義した記号、述語のパラメータ、組み込みの表 `LogicBuiltin` の行のどれか）、署名 `SymbolSig`（引数の `SortSlot` の列、結果の `SortSlot`、消した data の結果の型の省略可能な欄）、引数のスロットの列（観測の無い位置を `none` で保つ）を持つ。組み込みの表は行を持たず、`app` を作る表層の形はまだ無いので、受理する述語は `app` を含まない。述語 `Pred` は、真偽、整数の等号と大小、種類を指定する比較、浮動小数点数の分類、Decimal の表現可能性、文字の範囲、対象の所属、構成子（constructor）の判定、sort を指定する観測の等号（`obsEq s`。内部の原子で利用者の篩には書けない。整形式の述語は data の sort だけを使い、`dataEq a b` は `obsEq data a b` の略記である）、And/Or/Not の15構成子（constructor）である。Lean の任意の命題を項・述語へ格納する欄はない。
+論理の項 `Term` は、変数、整数・Character・Float32/64 のビット列・Decimal・Boolean・Unit・String、List/Bytes/Map/Set/data/対象の観測、宣言を照合した欄、measure、整数の加算・符号反転・定数倍、記号の適用 `app f sig xs` からなる。記号の適用は、記号の参照 `SymbolRef`（定義した記号、述語のパラメータ、組み込みの表 `LogicBuiltin` の行のどれか）、署名 `SymbolSig`（引数の `SortSlot` の列、結果の `SortSlot`、消した data の結果の型の省略可能な欄）、引数のスロットの列（観測の無い位置を `none` で保つ）を持つ。組み込みの表は四行を持つ。`intDiv` と `intMod` は整数二つを取り、除数が 0 でなければ整数を返す（閉じた評価は 0 除算で観測を返さず、そろえでは結果の sort の既定値 0 を使う）。`listAt` はリストと整数の番号を取り、番号が範囲内で要素に観測可能な sort があるとき要素の sort の観測を返す。`listSlice` はリストと二つの整数の端 `a`・`b` を取り、`0 ≤ a ≤ b ≤ List.length(x)` のときリストを返す。表層の述語はこれらの名前を直接は書かない。篩に書いた整数の `div`・`mod` は、閉じた定数の除数を持つとき `intDiv`・`intMod` の `app` へ下ろされ、リストのパターンの事実は `listAt`・`listSlice` の適用を作る（対応する登録済みの葉は `listSliceLength`・`listAtSlice`・`listSliceWhole` である）。述語 `Pred` は、真偽、整数の等号と大小、種類を指定する比較、浮動小数点数の分類、Decimal の表現可能性、文字の範囲、対象の所属、構成子（constructor）の判定、sort を指定する観測の等号（`obsEq s`。内部の原子で利用者の篩には書けない。整形式の述語は data と list の sort を使い、`dataEq a b` は `obsEq data a b` の略記である。list の欄の関係とリストのパターンの事実は `obsEq list` を使う）、And/Or/Not の15構成子（constructor）である。Lean の任意の命題を項・述語へ格納する欄はない。
 
 `Val.toTerm?` は観測できない根を `none` とする。複合値の観測は `List (Option Term)` で各要素・欄を保持するので、関数・Reference・Lazy の欄を観測できなくても、data の根や隣の不変な欄は残せる。`slotBind` は `none` を保つ。全域の構文操作 `termBind` の既定値を、観測の成功の証拠として使わない。
 
@@ -3742,7 +3742,7 @@ Lean の捕捉を持つ実行関係の `Step.E_Lam` は、`q.view = .app f ws`�
 
 #### 値の束縛の観測関係と値の項置換
 
-【決定】`ValueBindingRelation` は、値の項（value term）uと新しい自己値の間の観測関係を作る補助を定める。整数の全幅とByteは整数の等号、Character・Stringは比較等号と対応する測度、Decimal・Bool・Unitは比較等号、Float二幅はIEEE等号又は両辺NaNと六分類の同値、容器は対応する測度、dataは空でない有限の構成子列の判定同値と、深い観測可能な見方の等号（`dataEq`）を使う。元の型の篩を残したRの正規形（normal form）は `Ty.refineNorm a rel` の一層の連言であり、連言の順と重複は既存の正規形（normal form）に従う。targetとsortを持たない型、および構成子列が空のdataには関係を追加せず、元の型を返す。
+【決定】`ValueBindingRelation` は、値の項（value term）uと新しい自己値の間の観測関係を作る補助を定める。整数の全幅とByteは整数の等号、Character・Stringは比較等号と対応する測度、Decimal・Bool・Unitは比較等号、Float二幅はIEEE等号又は両辺NaNと六分類の同値、List は `List.length` の等号と `obsEq list` の連言、Bytes・Map・Set は対応する測度、dataは空でない有限の構成子列の判定同値と、深い観測可能な見方の等号（`dataEq`）を使う。元の型の篩を残したRの正規形（normal form）は `Ty.refineNorm a rel` の一層の連言であり、連言の順と重複は既存の正規形（normal form）に従う。targetとsortを持たない型、および構成子列が空のdataには関係を追加せず、元の型を返す。
 
 ```lean
 def bindingRelationEnabled (s : «Sort») (cs : List ConName) : Bool :=
@@ -3797,9 +3797,9 @@ def Eff.substValueTerms (e : Eff) (σ : Nat → Term) : Eff := Eff.rawSubstV (va
 
 refinedのselfとTel.paramの下ではupValueTermsを使う。恒等・合成・shiftとの一致と持ち上げとの交換をそれぞれの補題で示す。像へ再度置換せず、開いた範囲の添字（range index）と行変数を保つ。呼び出しの結果を外へ出す両推論器の六経路は、Surface.CheckOuterValuesのouterValues?で型と部分型の証明書（certificate）を一緒に作る。値のスロットの像は元の文脈で確定し、頂上の篩の各層へ一度だけ同時置換する。selfを0に保ち、元のスロット番号1からnに対応する値の項（value term）をn+1だけ持ち上げ、最後にunshiftValueで外側の番号へ戻す。注釈なしletの型の補完は上記のLetBindingSourceとLetBindingCompletionを使う。入力の外部証明書（certificate）の鍵を変更しない。会計を伴うLogicCertificateへ包むときは、呼出側が同じ実作業の操作列を供給し、会計の打ち切りを成功へ変えない。raw検査の成功から全実作業の会計との一致は結論しない。
 
-`ValueSlot.retainableAt`は元の層の構文だけを読む。整数のeq/le/ltには整数のvar/add/neg/scaleと適合する七測度の直接のvar位置を許す。scalarの比較の両位置、Stringの文字域、Float二幅の分類はFieldAtomの直接の項位置だけを許し、dataのconstructorIsは所有元の全構成子（constructor）の宣言順の列に含まれるものだけを、スロットを根とする鎖のdata位置で許し、dataのdataEqは両辺がそのようなdata位置で、かつdata sortのときだけ許す。and/or/notは全ての子の条件を満たす必要がある。field・member・decimalRepresentedなど、対応する観測関係から移せない位置に元のスロットを読む層は、置換前に全体を除く。関係を持たないsortや値の式でない引数も、そのスロットを読まない層だけを残す。層を除くこと自体でプログラムを断らない。
+`ValueSlot.retainableAt`は元の層の構文だけを読む。整数のeq/le/ltには整数のvar/add/neg/scaleと適合する七測度の直接のvar位置を許す。scalarの比較の両位置、Stringの文字域、Float二幅の分類はFieldAtomの直接の項位置だけを許し、dataのconstructorIsは所有元の全構成子（constructor）の宣言順の列に含まれるものだけを、スロットを根とする鎖のdata位置で許し、dataのobsEqは両辺がそのようなdata位置でdata sortのときにだけ、listのobsEqは両辺が直接の位置でlist sortのときにだけ許し、整数のintDiv・intModの適用はintegerPositionで両方の引数を整数の位置として許す。and/or/notは全ての子の条件を満たす必要がある。field・member・decimalRepresentedなど、対応する観測関係から移せない位置に元のスロットを読む層は、置換前に全体を除く。関係を持たないsortや値の式でない引数も、そのスロットを読まない層だけを残す。層を除くこと自体でプログラムを断らない。
 
-【決定】`ValueSlot.retainableAt` は、観測の等号（`obsEq`）を data の sort でだけ残し、記号の適用（`app`）の場合を持たない。`integerPosition` も `app` の場合を持たず、処理系の選び方も同じ層を残す。この版の篩は記号の適用も data 以外の sort の観測の等号も作らないので、この制限のために除く層は無い。それらの形の場合は、それらを最初に作る篩の形と一緒に、Lean と処理系に足す。
+【決定】`ValueSlot.retainableAt` は、観測の等号（`obsEq`）を、data の sort では両辺が data の位置にあるとき残し、list の sort では両辺が直接の位置（焦点そのものか、焦点を読まない項）にあるとき残す。`integerPosition` は、`intDiv`・`intMod` の組込みの署名に合う `app` で、二つの引数の位置がともに整数の位置なら許す。スロットを読むほかの記号の適用（`app`）は残さず、処理系の選び方も同じ層を残す。リストの観測の等号は、list の欄の関係を長さの等式と `obsEq list` の連言へ強めたことにより直接の位置で残り、リストのパターンの事実と呼び出しの結果型を閉じる処理も同じ構文を使う。
 
 `retainableLayer`は全スロットについて元の層を独立に調べるので判定の列挙順に依らない（retainableLayer_perm）。証明書（certificate）は元の番号の昇順に移送する。他のスロットを移しても保持条件を失わず（retainableAt_replace）、持ち上げた像は他のスロットを読まない（lifted_image_free）ため、二つの移送は交換できる（replacePred_commute）。実際の結果はreplaceLayerの同時置換で計算し、slots_uniqueとreplaceLayer_slots_permは生成するスロットの番号の一意性と並べ替えに対する同時置換の不変性を示す。証明書（certificate）の順次置換と構造が一致することもconvertで再検査する。valueSlotsFreeは頂上より内側の型・効果・依存列の束縛を保護する。古いスロットが内側へ残るときは、`closeOuter` が全ての位置をその極性で閉じる。正の位置（関数の引数や反変の型引数で二度反転して正になる位置を含む）では、頂上の層と同じ保持の条件で層を置き換えるか除き、スロットの番号と値の項は囲む依存列の深さだけ持ち上げる（`Slot.lift`）。負または両方の向きの位置（関数の引数、反変・不変の型引数、`Map` の鍵、潜在する失敗の型）でスロットを読む層があれば、`closeOuter` は `none` を返す。証明書は、正の枠では元の型から閉じた型へ、負の枠では閉じた型から元の型へ向くので、`TelCertificate.param` と `TypeArgsCertificate.contravariant` をそのまま使う。`outerValues?` は両端を `convert` で留め、検査器が証明書の全体を再検査するので、この組み立ては信頼しない。`closeOuter` が `none` を返すときは従来の `outerType` を使う。ブロックの出口と呼び出しの従来の候補は、値の項を持たないスロットで同じ閉じ方を使う（`outerTypeAt`）。valueSlotsFree_roundtripは、その条件の下で外へ出して戻した型が元と同じであることを示す。
 
@@ -4175,7 +4175,7 @@ information order に当たる `Observation.InfoLE` は、scalar と対象の sn
 
 ### 閉じた述語の評価と捕捉
 
-【決定】`Pred.evalClosed` は、最初に `WF 0` と `Sorted [] none` を検査し、成功したときだけ空の観測環境で `evalWith` を評価する。原子は、必要な観測、種類、比較の許容、対象の所属を解決できることを `atomReady` で確認してから真偽を求める。観測や範囲の解決に失敗した原子の結果は `none` である。path・host の所属の項には、対応する対象の sort に加えて String の sort を許す。String は `TargetText` の `parseTargetInput` で解析し、絶対形の対象への解析が成功した場合に、起点（path base）の写しなしの所属を判定する。解析失敗と相対形の対象は偽とする。範囲の整形式・種類・起点（path base）なしでの解決の検査に失敗した場合は `none` である。対象値は保持する snapshot の規則で判定する。data の値の等号の原子は閉じた評価ができない。`atomReady` は `dataEq` で失敗するので、`dataEq` を含む述語は両辺が閉じていても `evalClosed` の結果は `none` であり、そのような原子は下の登録済みの葉でのみ決める。
+【決定】`Pred.evalClosed` は、最初に `WF 0` と `Sorted [] none` を検査し、成功したときだけ空の観測環境で `evalWith` を評価する。原子は、必要な観測、種類、比較の許容、対象の所属を解決できることを `atomReady` で確認してから真偽を求める。観測や範囲の解決に失敗した原子の結果は `none` である。path・host の所属の項には、対応する対象の sort に加えて String の sort を許す。String は `TargetText` の `parseTargetInput` で解析し、絶対形の対象への解析が成功した場合に、起点（path base）の写しなしの所属を判定する。解析失敗と相対形の対象は偽とする。範囲の整形式・種類・起点（path base）なしでの解決の検査に失敗した場合は `none` である。対象値は保持する snapshot の規則で判定する。観測の等号の原子（`obsEq`。`dataEq` とリストの観測の等号を含む）は閉じた評価ができない。`atomReady` はどの `obsEq` 原子でも失敗するので、それを含む述語は両辺が閉じていても `evalClosed` の結果は `none` であり、そのような原子は下の登録済みの葉（なかでも `dataEqClosed` と `listSliceWhole`）でのみ決める。
 
 `evalWith` の And/Or/Not は強い Kleene の三値（strong Kleene three-valued logic）で定める。T は `some true`、F は `some false`、U は `none` を表す。
 
@@ -4195,7 +4195,7 @@ Not は T/F を反転し、U を保つ。`evalWith` は左右の部分述語の�
 
 構成値を受け手とする欄の全域解釈は、構成子（constructor）が欄の参照と一致し、指定の位置に項があるとき、その項を同じ環境で解釈した結果とする。ただし、その解釈が成功しても欄の参照の結果の sort と違う sort を持つときは、残りの欄の鎖全体の最後の結果の sort の既定の観測を一度に返す。これは自己モデルの `Observation.projectField` と合わせるもので、同じ確かめを鎖の各段で行う。項の解釈が `none` の場合（値の無い変数か記号の適用の場合に限る）は、残りの欄の鎖の最後の結果の sort の既定の観測を返す。構成子（constructor）が一致しないか、指定の位置に項がないときも、欄の結果の sort の既定の観測を返す。構成値全体の解釈は、各欄の部分観測を保持する。受け手が構成値の構文でないときは、受け手の観測の構成子（constructor）・欄・sort を照合し、照合に失敗すれば欄の結果の sort の既定の観測を返す。`Term.observe_sound` は部分観測が成功したとき、全域解釈が同じ観測値を返すことを示す。
 
-内部の原子 `dataEq a b` の意味は、両辺の深い観測可能な見方の等号である。構成値の見方は各欄のスロットを再帰して読み、構成値への欄の射影の見方は指定の位置のスロットを再帰して読み（構成子が一致しないときは全域解釈へ落ちる）、その他の項の見方は data の sort に切り詰めた全域解釈とする（`ClosedEvaluation` の `dataSeeG`）。`Pred.interpret` の `dataEq a b` は二つの見方の構造的等号である。観測できないスロット（関数・参照・遅延・sort のない値）は両辺とも `none` として比べるので、`dataEq` は利用者の `=`（01-06「等値の型」では観測できない欄も比べる）より弱い。どの述語もその欄を読めないため論理の健全性は保たれる。移送と葉に使う四つの性質は、data 結果の欄の合同（`field r a` の見方は `dataSeeG a` だけで決まる）、data でない結果の欄の合同（欄自身の結果の sort で読む）、構成値から指定スロットへの射影（data 結果は `dataSeeG_constructed_field`、一般形は `Term.interpret_constructed_field_eq`）、値の項の見方と実行時の観測との一致である。
+内部の原子 `dataEq a b` の意味は、両辺の深い観測可能な見方の等号である。構成値の見方は各欄のスロットを再帰して読み、構成値への欄の射影の見方は指定の位置のスロットを再帰して読み（構成子が一致しないときは全域解釈へ落ちる）、その他の項の見方は data の sort に切り詰めた全域解釈とする（`ClosedEvaluation` の `dataSeeG`）。`Pred.interpret` の `dataEq a b` は二つの見方の構造的等号である。観測できないスロット（関数・参照・遅延・sort のない値）は両辺とも `none` として比べるので、`dataEq` は利用者の `=`（01-06「等値の型」では観測できない欄も比べる）より弱い。どの述語もその欄を読めないため論理の健全性は保たれる。移送と葉に使う四つの性質は、data 結果の欄の合同（`field r a` の見方は `dataSeeG a` だけで決まる）、data でない結果の欄の合同（欄自身の結果の sort で読む）、構成値から指定スロットへの射影（data 結果は `dataSeeG_constructed_field`、一般形は `Term.interpret_constructed_field_eq`）、値の項の見方と実行時の観測との一致である。 `obsEq .list a b` では、`Pred.interpret` は `observeAs .list a` と `observeAs .list b` の構造の観測を比べる。`fieldRelation` の list の枝は長さの等式とこのリストの観測の等号の連言であり、リストのパターンの事実は残りにこの等号を、要素に `listAt` の項との `fieldRelation` を使う。組込みの行は `LogicBuiltin.eval` で評価する。商と余りは除数が 0 のとき観測を返さず、`listAt` は番号が範囲外か選んだ要素に観測可能な対象が無いとき無く、`listSlice` は `0 ≤ a ≤ b ≤ List.length(x)` の外で観測を返さない。`Term.interpret` はそのとき固定した結果の sort の既定値を使う。登録済みの葉 `divMod`（0 でない定数の除数）、`listSliceLength`、`listAtSlice`（要素の欄の関係）、`listSliceWhole`（全体の部分リストと元のリストの `obsEq .list`）は、ほかの葉と同じく候補の生成と raw 検査で確かめる。
 
 成功の健全性は `Pred.evalWith_sound`・`evalClosed_sound` が二値の `Pred.interpret` との一致として述べる。閉じた述語のすべてが評価できるとはしない。`ClosedObservable` を満たすときの完全性は `evalClosed_complete` にある。`Entails.closed`・`Entails.ground` は、閉じて種類も適合する述語の評価が T のときだけ導出を作る。`Entails` は仮定、真、偽の除去、And/Or/Not、等号・整数の比較、閉じた評価と、証明書（certificate）の検査を使う `checkedAt`・`measured`・`fieldAtom` の21構成子（constructor）を持つ。`checkedAt ν hc hp` は、元の述語pからqへの証明書（certificate）の検査成功hcと、`predBind ν p`の導出hpから、`predBind ν q`を導く。`checked`は恒等置換による導出である。意味上の任意の含意を前提として導出を代用しない。
 
@@ -4252,7 +4252,7 @@ Decimal の表現可能性は、型が運搬する事実から別に得る。Str
 
 `Linear` は数学Intの係数列とboundを持ち、`Holds` は係数と整数環境の内積がbound以下であることを表す。`Linear.toPred keys` は、鍵の各項に係数を掛けて加算する整数述語を作る。意味との対応は、鍵と係数の列長の一致を要求しない。係数に対応する鍵がない位置では、`keyEnv`が整数0を返す。鍵が余る場合は、係数列の末尾で加算を終える。`Linear.toPred_sound_at` は、任意の構文の値置換νを受けた述語の真と、置換された各鍵の整数射影における `Holds` を対応させる。鍵の相異性を要求しない。`Pred.scaled_le_at` と `eq_positive_at` は、同じνの像の上で非負の定数倍と等号を介した正値の含意を示す。閉じた葉と同一原子の正負も、その像の上で扱う。これらは意味の補題であり、`Entails` の追加の構成子（constructor）ではない。
 
-`termEq`・`predEq` は、項20構成子（constructor）と述語14構成子（constructor）の構造の一致を計算し、真であることと構文の等号との同値を証明する。snapshotのnone、各スロットの順序、Floatのビット列を保持する。既存の非計算的なDecidableEqは置き換えない。`KeyTable` は有限の項列であり、`keyIndex` は構造が一致する最初の位置を返す。未登録の項はnoneとなり、成功した位置には元の項がある（`keyIndex_sound`）。
+`termEq`・`predEq` は、項20構成子（constructor）と述語15構成子（constructor）の構造の一致を計算し、真であることと構文の等号との同値を証明する。snapshotのnone、各スロットの順序、Floatのビット列を保持する。既存の非計算的なDecidableEqは置き換えない。`KeyTable` は有限の項列であり、`keyIndex` は構造が一致する最初の位置を返す。未登録の項はnoneとなり、成功した位置には元の項がある（`keyIndex_sound`）。
 
 `linearize keys t` は係数列と定数項の組を返す。整数定数（constant）は零の係数列と定数項、addは係数ごとの和と定数項の和、neg・scaleは係数列と定数項の定数倍に写す。構文を先に分解し、残る項は登録済みの鍵の単位係数と定数項0に写す。各再帰の出力で係数列と鍵列の長さを照合し、加算では左右の列長も照合する。`linearize_length` は成功した出力の列長の一致を示す。`linearize_sound_at` は、任意のνとηについて、置換後の項の整数射影が、置換後の各鍵の整数射影との内積と定数項の和であることを示す。鍵の像の衝突や、元の鍵の像が加算・snapshotになる場合も含む。
 
@@ -4266,7 +4266,7 @@ Decimal の表現可能性は、型が運搬する事実から別に得る。Str
 
 `NNF` はtruth・falsity・線形不等式・符号付き原子・And・Orの6構成子（constructor）を持ち、`toPred`で既存の述語へ符号化する。`normalize keys p negative`は述語の構造と極性からこの形を再計算する。traceは入力にしない。truth/falsityは極性に応じて交換する。整数のeqの正側はa-b≤0とb-a≤0のAnd、負側はa-b≤−1とb-a≤−1のOrとする。leの正側はa-b≤0、負側はb-a≤−1、ltの正側はa-b≤−1、負側はb-a≤0とする。線形化の定数項は右辺から引く。線形化に失敗した比較はnoneとなる。
 
-compare/floatClass/decimalRepresented/charactersIn/member/constructorIs/dataEqの7原子は、その構文と極性を保持する。Floatの順序の否定を別の順序比較へ変えず、部分観測の失敗を定数（constant）の偽へ置き換えない。And/Orの負側にはDe Morganの法則を適用し、Notは極性を反転して子へ進む。停止は入力Predの構造再帰による。`normalize_sound_at`は15構成子（constructor）×2極性の30場合について、`predBind ν (q.toPred keys)`の意味と、元の述語の同じνの像の意味（負側ならその否定）の一致を示す。literalも同じνで置換し、鍵列のmapだけで代用しない。`normalize_sound`は恒等置換の系である。DNFの全枝列は生成しない。
+compare/floatClass/decimalRepresented/charactersIn/member/constructorIs/obsEqの7原子は、その構文と極性を保持する。Floatの順序の否定を別の順序比較へ変えず、部分観測の失敗を定数（constant）の偽へ置き換えない。And/Orの負側にはDe Morganの法則を適用し、Notは極性を反転して子へ進む。停止は入力Predの構造再帰による。`normalize_sound_at`は15構成子（constructor）×2極性の30場合について、`predBind ν (q.toPred keys)`の意味と、元の述語の同じνの像の意味（負側ならその否定）の一致を示す。literalも同じνで置換し、鍵列のmapだけで代用しない。`normalize_sound`は恒等置換の系である。DNFの全枝列は生成しない。
 
 整数の丸めは、除数dが正、元の全係数が出力係数のd倍、出力boundが元のboundの床除算であることを前提とする（`Linear.round_sound`）。係数を丸める規則はない。`integer_split` は、任意の整数xとcutについて `x ≤ cut ∨ cut+1 ≤ x` を示す。反証への合成は左右の両方の否定を入力とする。負のboundの床、`2*x=1` の矛盾、片側だけでは全整数を覆わない例を同じ規則で照合する。機械整数の正常応答とあふれの別は、この数学Intの規則とは区別する。
 
@@ -4307,11 +4307,15 @@ compare/floatClass/decimalRepresented/charactersIn/member/constructorIs/dataEq�
 | listValueLength | 1又は0 | 引数がちょうど一項の要素を並べたリストの値`listValue slots`のとき、`List.length(listValue slots) = slots.length`だけを候補にする。参照列は空。スロットは束縛の変数や観測のないスロットを含んでよい。置換`bindSlots`と観測`observeSlots`がスロットの数を保ち、`Observation.measure`のList長が要素の数を返すことから、`listValueLength_sound_at`で全置換・全解釈の健全性を証明する。閉性や要素の観測の成功は仮定しない。Setの値の大きさは重複を除くので対象にしない |
 | `dataEqRefl` | 1 | 引数aについて`dataEq a a`だけを候補にする。深い見方の等号の反射性 |
 | `dataEqChain` | 0 | 項の引数も候補もない。述語は`dataEq a b`であり、参照列は現在の仮定列のdataEq原子の空でない位置の列で、aからbへ一段ずつ（どちらの向きでも）つなぐ（dataEqChainCheck_sound_at）。深い見方の等号の対称・推移は、長さ1の逆向き・長さ2の鎖の場合である |
-| `dataEqClosed` | 1又は0 | 引数a・bについて、両方が閉じて空の環境での深い見方が構造的に等しいときだけ`dataEq a b`を候補にする。健全性は閉じた項での原子の意味の定義から従い、`dataEq` 自身の閉じた評価は使わない |
+| `dataEqClosed` | 1又は0 | 引数a・bについて、両方が閉じて空の環境での観測が構造的に等しいときだけ`dataEq a b`（リストの観測の枝では、部分リストが全体の形をとるか閉じたリストの観測が一致するとき`obsEq .list a b`）を候補にする。健全性は閉じた項での原子の意味の定義から従い、`dataEq`・`obsEq` 自身の閉じた評価は使わない |
 | `dataEqFieldCongr r cs` | 1 | 引数a・bについて`dataEq a b → fieldRelation r.result cs none (field r a) (field r b)`だけを候補にする。健全性は深い見方の欄の合同（data 結果は O1、ほかの結果の sort は欄自身の結果の sort で O2） |
 | `dataEqConstructedField r cs` | 1又は0 | 引数`dataValue c xs`とaについて、`xs[r.position]? = some (some a')`・`c = r.constructor`・`termEq a' a`のときだけ`fieldRelation r.result cs none (field r (dataValue c xs)) a`を候補にする。健全性は構成値から指定スロットへの射影（O3） |
+| `divMod` | 1又は0 | 引数`[a, k]`が整数の定数`k ≠ 0`のとき、`a = k * intDiv(a, k) + intMod(a, k)`と余りの符号と大きさの範囲を候補にする。除数が 0 や定数でないときは候補を作らない。健全性は七幅の整数の商と余りの法則から従う |
+| `listSliceLength` | 1 | `0 ≤ a ≤ b ≤ List.length(x) → List.length(listSlice(x, a, b)) = b - a`を候補にする。健全性は部分リストの長さの法則 |
+| `listAtSlice` | 1又は0 | 引数`[x, a, b, i]`について、`FieldRelation.Valid sort cs none`のとき、範囲の前提の下で`fieldRelation sort cs none (listAt(sort, listSlice(x, a, b), i)) (listAt(sort, x, a + i))`を候補にする。`listSlice` と番号の引数は `stableInteger` で包む。健全性は要素の関係と部分リストの法則から従う |
+| `listSliceWhole` | 1 | 引数`x`について`obsEq .list (listSlice(x, 0, List.length(x))) x`を候補にする。健全性は全体の部分リストの観測の等号 |
 
-登録種類は22種類である。交換の証明書（certificate）は登録種類の全てを読み、valueBindingRefl・valueSlotTransfer・listValueLengthも同じraw検査で検査する。closedからfloatCompareClassまでの12種類は、表の代表の引数で合計100分岐を持つ。fieldAtomとmeasuredの候補数は、sort・構成子列・引数の形と観測の照合結果で決まる。Floatのfinite・NaN・正負のInfinityは排他的に全体を覆う。正負のゼロはfiniteの部分であり、互いに排他的で、数としては等しい。NaNの節はeqと四つの順序比較の不成立を返す。正のInfinityは有限項より大きく、その項以下にはならず、負のInfinityは有限項より小さく、その項以上にはならない。この節と分類の全被覆から、有限な両端点の間の項がfiniteであることを導ける。比較の対称性・推移性は、成功する比較を前提とする含意であり、NaNへのIEEE等号の反射則を含まない。valueBindingReflは両辺NaNの枝を含む観測関係の反射性である。Decimalは正の10の冪の交差積を使い、IEEEの共通補題は仮数部・指数部の幅を引数にして二幅へ適用する。閉じた比較30形と分類12形は、実際の`evalClosed`の結果に照合する。比較は数の4sortの`a < b`の組に加え、等しい端点と逆向きの端点の48件も照合する。
+登録種類は26種類である。交換の証明書（certificate）は登録種類の全てを読み、valueBindingRefl・valueSlotTransfer・listValueLengthも同じraw検査で検査する。closedからfloatCompareClassまでの12種類は、表の代表の引数で合計100分岐を持つ。fieldAtomとmeasuredの候補数は、sort・構成子列・引数の形と観測の照合結果で決まる。Floatのfinite・NaN・正負のInfinityは排他的に全体を覆う。正負のゼロはfiniteの部分であり、互いに排他的で、数としては等しい。NaNの節はeqと四つの順序比較の不成立を返す。正のInfinityは有限項より大きく、その項以下にはならず、負のInfinityは有限項より小さく、その項以上にはならない。この節と分類の全被覆から、有限な両端点の間の項がfiniteであることを導ける。比較の対称性・推移性は、成功する比較を前提とする含意であり、NaNへのIEEE等号の反射則を含まない。valueBindingReflは両辺NaNの枝を含む観測関係の反射性である。Decimalは正の10の冪の交差積を使い、IEEEの共通補題は仮数部・指数部の幅を引数にして二幅へ適用する。閉じた比較30形と分類12形は、実際の`evalClosed`の結果に照合する。比較は数の4sortの`a < b`の組に加え、等しい端点と逆向きの端点の48件も照合する。
 
 欄の移送の候補は次の有限の節である。比較はCharacter・Decimal・Float二幅・Boolean・String・Unitに限る。dataの構成子判定は指定したcsへの所属を要求する。比較の演算の利用者向けの制限は、別のsortの形成で検査する。decimalRepresented・Stringのmember・列外の構成子（constructor）・dataの内部の欄を移す候補は持たない。
 
@@ -4432,7 +4436,7 @@ let の到達先の型付けでは、前半と後半の計算を外側の効果�
 
 【決定】`C_If` は Boolean 値 v の観測 `v.toTerm? = some t` を要求し、真枝を `boolCond t true :: Φ`、偽枝を `boolCond t false :: Φ` で検査する。`boolCond` は Boolean の等号の述語である。Refinement の計算には短絡 And/Or の独立の構成子（constructor）はない。この規則と、真偽の if 遷移に対する経路条件の代表がある。
 
-【決定】表層の判断は、else の無い `if` の真の枝が全ての経路で終わる（`Block.Exits`）とき、偽の枝の事実を同じブロックの後ろの文へ渡す。`E_IfOnlyFacts` は、その `if` を `Unit{u | q}` で型付ける。`q` は案内から読む事実である（`Refinement.Surface.Rules`）。前提は `E_IfOnly` と同じものに、偽の枝の事実 `Φn` からの `Entails (Γ.facts ++ Φn) q` と、`Unit{u | q}` の `Ty.Annotation` を加えたものである。`B_SeqFacts` は、`e` が `Unit{u | q}` の型を持ち終わらないとき、`e; rest` の `rest` を `Φ ++ [q]` の下で検査する。検査器は `q` を真の枝を終える `return` の `ty` から読み（corpus 25。07-04「交換の形式の版」）、含意は自分で確かめる証明書で示すので、書き出し側を信じない。脱糖と核は変えず、性質 1 は両方の規則を `E_IfOnly`・`B_Seq` と同じ脱糖の項で扱う。`match` の照合する値が括弧を剥がした後で局所の変数なら、検査器はその値を変数との関係付きで束縛する（`bindValue .related`）。照合する値についての腕の事実は、その変数についても成り立つ。偽の枝の事実から `q` を証明の手数の上限の中で示せないときは、検査器はその `if` を `E_IfOnly` で型付け、事実を渡さない。示せない枝の事実を落とすのと同じ扱いである。`B_SeqFacts` は、処理系が事実を置く種類の文（else の無い `if`、`else if`、`match`）にだけ作る。枝を終える `if`・`else` と `match` は、今の `E_If`・`E_ElseIf`・`E_Match` で、結果の型 `Unit{u | q}` により `q` を渡す。同じ型の二つの枝は照会なしに結び、`match` の型はその `ty` から読む。文の `match` は、終わらない唯一の腕の事実を同じ形で渡し、`q` は上の関係で元の変数について書く。`E_Or` は、`E_And` と同じく `lhs or rhs` を任意の型 `b` で型付ける。右辺は左辺の偽の事実の下で `b` で型付け、脱糖の真の枝のリテラル `true` も `b` で型付ける。条件の位置では、検査器は篩付きの結果 `Boolean{v | (v = true or G1) and … and (v = true or Gn)}`（`Gi` は両辺の偽の事実。版は `and` と同じく構造的な証明書で示す）を、偽の事実を後ろの文へ渡す else の無い `if` でだけ使う。`or` のそのほかの使い方の結果は `Boolean` のままである。
+【決定】表層の判断は、else の無い `if` の真の枝が全ての経路で終わる（`Block.Exits`）とき、偽の枝の事実を同じブロックの後ろの文へ渡す。`E_IfOnlyFacts` は、その `if` を `Unit{u | q}` で型付ける。`q` は案内から読む事実である（`Refinement.Surface.Rules`）。前提は `E_IfOnly` と同じものに、偽の枝の事実 `Φn` からの `Entails (Γ.facts ++ Φn) q` と、`Unit{u | q}` の `Ty.Annotation` を加えたものである。`B_SeqFacts` は、`e` が `Unit{u | q}` の型を持ち終わらないとき、`e; rest` の `rest` を `Φ ++ [q]` の下で検査する。検査器は `q` を真の枝を終える `return` の `ty` から読み（corpus 26。07-04「交換の形式の版」）、含意は自分で確かめる証明書で示すので、書き出し側を信じない。脱糖と核は変えず、性質 1 は両方の規則を `E_IfOnly`・`B_Seq` と同じ脱糖の項で扱う。`match` の照合する値が括弧を剥がした後で局所の変数なら、検査器はその値を変数との関係付きで束縛する（`bindValue .related`）。照合する値についての腕の事実は、その変数についても成り立つ。偽の枝の事実から `q` を証明の手数の上限の中で示せないときは、検査器はその `if` を `E_IfOnly` で型付け、事実を渡さない。示せない枝の事実を落とすのと同じ扱いである。`B_SeqFacts` は、処理系が事実を置く種類の文（else の無い `if`、`else if`、`match`）にだけ作る。枝を終える `if`・`else` と `match` は、今の `E_If`・`E_ElseIf`・`E_Match` で、結果の型 `Unit{u | q}` により `q` を渡す。同じ型の二つの枝は照会なしに結び、`match` の型はその `ty` から読む。文の `match` は、終わらない唯一の腕の事実を同じ形で渡し、`q` は上の関係で元の変数について書く。`E_Or` は、`E_And` と同じく `lhs or rhs` を任意の型 `b` で型付ける。右辺は左辺の偽の事実の下で `b` で型付け、脱糖の真の枝のリテラル `true` も `b` で型付ける。条件の位置では、検査器は篩付きの結果 `Boolean{v | (v = true or G1) and … and (v = true or Gn)}`（`Gi` は両辺の偽の事実。版は `and` と同じく構造的な証明書で示す）を、偽の事実を後ろの文へ渡す else の無い `if` でだけ使う。`or` のそのほかの使い方の結果は `Boolean` のままである。
 
 照合の規則は、照合する型の宣言と網羅性を別々に要求する。完全な形は次のとおりである。
 
@@ -4463,26 +4467,71 @@ let の到達先の型付けでは、前半と後半の計算を外側の効果�
 
 `HasTypeArmsQ.plain` は、成功の経路条件を Φ に加えて束縛数だけ移し、束縛と欄の等号を先頭に加えて本体を検査する。`δ` を腕が束縛する型の列、`n = δ.length` とすると、本体の条件は `fieldFacts n obs links ++ liftMany n (pathFacts obs (matchedTests alts) ++ Φ)` である。残りの腕は従来どおり除外の事実だけを Φ に加えて検査する。欄の等号には束縛後の `bindParams Γ δ` での `FactsWF`、経路条件には元の Γ での `FactsWF` を要求する。
 
-`FieldLink` は、並べ替え後の束縛位置 `slot`、左から数えた元の束縛位置 `raw`、構成子（constructor）の欄の経路 `route`、観測する `measure`、判定する構成子（constructor）の有限列 `constructors` を持つ。観測の sort は経路の最後の `FieldRef.result` から読む。`LinksValid alts n links` は各要素について、一つの構成子パターン、`slot < n`、`alt.slots[slot]? = some raw`、元の束縛へ至る `BinderPath`、空でない経路と `FieldRelation.Valid` を検査する。測度を指定するときは入力の sort と欄の sort の一致を、指定しないときは対象以外の sort と data の空でない構成子列を要求する。所有元・型引数・結果の sort と構成子名の宣言は、生成した関係の `FactsWF`（`Pred.Sorted`・`Pred.Declared`・`FieldRef.Declared`）で照合する。or パターンには欄の関係を生成しない。
+`FieldLink` は、並べ替え後の束縛位置 `slot`、左から数えた元の束縛位置 `raw`、構成子（constructor）の欄の経路 `route`、観測する `measure`、判定する構成子（constructor）の有限列 `constructors`、リストの結び付きの種類 `listKind` と要素の sort `elementSort` を持つ。観測の sort は経路の最後の `FieldRef.result` から読み、要素の結び付きでは `elementSort`、残りの結び付きでは `list` とする。`LinksValid alts n links` は構成子の結び付きを従来どおり（一つの構成子パターン、`slot < n`、`alt.slots[slot]? = some raw`、元の束縛へ至る `BinderPath`、空でない経路と `FieldRelation.Valid`）検査し、リストの結び付きを一つのリストのパターンに対して検査する。`ListLinkKind.Valid` は、`.element (.front i)` が前から `i` 番目の束縛変数を指し、`.element (.back k)` が後ろから数えた位置の束縛変数を指し、`.rest before after` が残りを `..x` に束縛して固定の要素を一つ以上持つことを求める。`ListLinkKind.readVal` は対応する要素か部分リストを取り出す。`FieldLink.predicate` は、要素の結び付きには要素と `listAtTerm` の `fieldRelation` を、残りの結び付きには束縛と `listSliceTerm` の `obsEq .list` を作る。測度を指定するときは入力の sort と欄の sort の一致を、指定しないときは対象以外の sort と data の空でない構成子列を要求する。所有元・型引数・結果の sort と構成子名の宣言は、生成した関係の `FactsWF`（`Pred.Sorted`・`Pred.Declared`・`FieldRef.Declared`）で照合する。or パターンには欄の関係を生成しない。
 
 ```lean
+inductive ListIndex where
+  | front (n : Nat)
+  | back (n : Nat)
+
+inductive ListLinkKind where
+  | element (index : ListIndex)
+  | rest (before after : Nat)
+
+def ListLinkKind.readVal (kind : ListLinkKind) (v : Val) : Option Val :=
+  match kind, v with
+  | .element (.front i), .list elems => elems[i]?
+  | .element (.back k), .list elems =>
+      if k ≤ elems.length then elems[elems.length - k]? else none
+  | .rest before after, .list elems =>
+      if before + after ≤ elems.length then
+        some (.list ((elems.drop before).take (elems.length - (before + after))))
+      else none
+  | _, _ => none
+
+/-- リストのパターンでの、生の束縛位置と要素・残りの位置の整合。 -/
+def ListLinkKind.Valid (kind : ListLinkKind) (before : List Pat) (rest : Option ListRest)
+    (after : List Pat) (raw : Nat) : Prop :=
+  match kind with
+  | .element (.front i) =>
+      before[i]? = some .var ∧ raw = Pat.bindersList (before.take i)
+  | .element (.back k) =>
+      ∃ j, k = after.length - j ∧ after[j]? = some .var ∧
+        raw = Pat.bindersList before + (rest.map ListRest.binders).getD 0 +
+          Pat.bindersList (after.take j)
+  | .rest b a =>
+      b = before.length ∧ a = after.length ∧ rest = some .bind ∧
+        raw = Pat.bindersList before ∧ 0 < before.length + after.length
+
 structure FieldLink where
   slot : Nat
   raw : Nat
   route : List FieldRef
   measure : Option Measure
   constructors : List ConName := []
+  listKind : Option ListLinkKind := none
+  elementSort : «Sort» := .integer
 
-/-- 経路の最後に宣言した欄の sort。 -/
 def FieldLink.sort (link : FieldLink) : «Sort» :=
-  ((link.route.getLast?).map FieldRef.result).getD .integer
+  match link.listKind with
+  | some (.element _) => link.elementSort
+  | some (.rest _ _) => .list
+  | none => ((link.route.getLast?).map FieldRef.result).getD .integer
 
-/-- 独立の意味論的前提を置かず、パターンとslotsだけで経路を検査する。 -/
 def FieldLink.Valid (alts : List Alt) (n : Nat) (link : FieldLink) : Prop :=
-  ∃ alt, alts = [alt] ∧ (∃ c ps, alt.pat = .con c ps) ∧
-    link.slot < n ∧ alt.slots[link.slot]? = some link.raw ∧
-    BinderPath alt.pat link.raw link.route ∧ link.route ≠ [] ∧
-    FieldRelation.Valid link.sort link.constructors link.measure
+  match link.listKind with
+  | none =>
+      ∃ alt, alts = [alt] ∧ (∃ c ps, alt.pat = .con c ps) ∧
+        link.slot < n ∧ alt.slots[link.slot]? = some link.raw ∧
+        BinderPath alt.pat link.raw link.route ∧ link.route ≠ [] ∧
+        FieldRelation.Valid link.sort link.constructors link.measure
+  | some kind =>
+      ∃ alt before rest after, alts = [alt] ∧ alt.pat = .list before rest after ∧
+        link.slot < n ∧ alt.slots[link.slot]? = some link.raw ∧
+        ListLinkKind.Valid kind before rest after link.raw ∧
+        (match kind with
+         | .element _ => FieldRelation.Valid link.sort link.constructors none
+         | .rest _ _ => True)
 ```
 
 値と測度の関係は次の定義による。整数は専用の等号、Character・Decimal・Boolean・String・Unit は反射的な `compare eq` を使う。Character は符号位置、String はバイト数と文字数も結ぶ。Float 二幅は IEEE 等号と両辺の NaN の選言に加え、六分類それぞれの判定同値を持つ。data は有限列の全構成子（constructor）の判定を結ぶ。対象の `member` の範囲は有限に列挙できないので、対象の関係を欄の事実に加えない。
@@ -4516,7 +4565,7 @@ def fieldRelation (s : «Sort») (cs : List ConName) (m : Option Measure) (a b :
         (.and (.eq (.measure .stringBytes a) (.measure .stringBytes b))
           (.eq (.measure .stringCharacters a) (.measure .stringCharacters b)))
     | .decimal | .boolean | .unit => .compare s .eq a b
-    | .list => .eq (.measure .listLength a) (.measure .listLength b)
+    | .list => .and (.eq (.measure .listLength a) (.measure .listLength b)) (.obsEq .list a b)
     | .bytes => .eq (.measure .bytesLength a) (.measure .bytesLength b)
     | .map => .eq (.measure .mapSize a) (.measure .mapSize b)
     | .set => .eq (.measure .setSize a) (.measure .setSize b)
@@ -4531,8 +4580,17 @@ def FieldRelation.Valid (s : «Sort») (cs : List ConName) : Option Measure → 
 
 ```lean
 def FieldLink.predicate (n : Nat) (t : Term) (link : FieldLink) : Pred :=
-  fieldRelation link.sort link.constructors link.measure (.var (n-1-link.slot))
-    (routeTerm (termBind (fun i => some (.var (n+i))) t) link.route)
+  match link.listKind with
+  | none =>
+      fieldRelation link.sort link.constructors link.measure (.var (n-1-link.slot))
+        (routeTerm (termBind (fun i => some (.var (n+i))) t) link.route)
+  | some (.element idx) =>
+      fieldRelation link.sort link.constructors none (.var (n-1-link.slot))
+        (listAtTerm link.sort (receiverTerm n t) (listIndexTerm (receiverTerm n t) idx))
+  | some (.rest before after) =>
+      .obsEq .list (.var (n-1-link.slot))
+        (listSliceTerm (receiverTerm n t) (.integer (Int.ofNat before))
+          (.add (.measure .listLength (receiverTerm n t)) (.neg (.integer (Int.ofNat after)))))
 
 def fieldFacts (n : Nat) (obs : Option Term) (links : List FieldLink) : List Pred :=
   match obs with | none => [] | some t => links.map (FieldLink.predicate n t)
@@ -4569,9 +4627,9 @@ def fieldFacts (n : Nat) (obs : Option Term) (links : List FieldLink) : List Pre
 
 `routeTerm` は観測項へ経路の欄を順に適用する。`viewTerm none` はその項、`viewTerm (some m)` は測度 m を適用した項である。新しい束縛の de Bruijn 番号は `n-1-slot`、照合対象の外側の番号は `n+i` とする。理由: 実際の `slots` の並べ替えと捕捉の延長に従って、束縛値の比較・分類・測度・構成子（constructor）の判定を元の欄と結ぶためである。篩型（refinement type）の照合の規則では、構成子（constructor）の腕の文脈へ、照合で明らかになる対象と束縛の関係を加える方式が知られている（Jhala と Vazou のチュートリアルの規則 Chk-Alt は、構成子の結果の型を対象の型へ meet で結ぶ）。本書はこの関係を、欄の観測の比較・分類・測度・構成子（constructor）の判定で表す。出典: Ranjit Jhala, Niki Vazou. “Refinement Types: A Tutorial”. arXiv:2010.07763v1, 2020, §7.3.3. [arXiv:2010.07763](https://arxiv.org/abs/2010.07763)。
 
-`MatchFacts.FieldLink.matched` は任意の巣の経路と実際の照合成功から、選ばれた欄と束縛値の一致を示す。`MatchFacts.field_relation_entails` は同じ観測から関係の閉じた導出を構成する。整数の値・List の長さ・値の比較・Float の分類・構成子（constructor）の判定は `some true` の部分評価から、ほかの測度は `Entails.measured` から導く。`CaptureOk.field_facts` は `CaptureOk.addEntailedFacts` でその導出を任意の捕捉の延長へ追加する。値置換では `fieldFacts_bind` が、型の付いた観測と整形式から部分的な `termBind?` の成功を導く。置換の失敗を既定の観測値へ置き換えて真とする前提を加えない。主な十言明の字面と量化は保つ。
+`MatchFacts.FieldLink.matched` は任意の巣の経路と実際の照合成功から、選ばれた欄と束縛値の一致を示す。`MatchFacts.field_relation_entails` は同じ観測から関係の閉じた導出を構成する。整数の値・List の長さとリストの観測・値の比較・Float の分類・構成子（constructor）の判定は `some true` の部分評価から、ほかの測度と list の欄の関係の長さの成分は `Entails.measured` から導く。リストのパターンの事実はさらに登録済みの `listSliceWhole`・`listAtSlice` の葉（部分リストの長さには `listSliceLength`）を使う。`CaptureOk.field_facts` は `CaptureOk.addEntailedFacts` でその導出を任意の捕捉の延長へ追加する。値置換では `fieldFacts_bind` が、型の付いた観測と整形式から部分的な `termBind?` の成功を導く。置換の失敗を既定の観測値へ置き換えて真とする前提を加えない。主な十言明の字面と量化は保つ。
 
-`Surface.accessorRet c cd k cs` は、欄の型が観測可能な sort を持つとき、基の結果型 `accessorBase cd k` に `accessorPred c cd k cs` の篩を付ける。述語は `fieldRelation (accessorSort cd k) cs (accessorMeasure cd k) (var 0) (field (accessorRef c cd k) (var 1))` である。`accessorMeasure` は List・Bytes・Map・Set の測度を選び、ほかの sort は `none` とする。対象、sort のない型、構成子列が空の data は基の型を返す。`accessorDef_wellTyped` は同じ関係を `accessorLink` の事実から導いて結果へ導入する。
+`Surface.accessorRet c cd k cs` は、欄の型が観測可能な sort を持つとき、基の結果型 `accessorBase cd k` に `accessorPred c cd k cs` の篩を付ける。述語は `fieldRelation (accessorSort cd k) cs (accessorMeasure cd k) (var 0) (field (accessorRef c cd k) (var 1))` である。`accessorMeasure` は Bytes・Map・Set の測度を選び、List とほかの sort は `none` とする。List の欄の関係は長さの等式と `obsEq list` を直接使う。対象、sort のない型、構成子列が空の data は基の型を返す。`accessorDef_wellTyped` は同じ関係を `accessorLink` の事実から導いて結果へ導入する。
 
 表層の `Program.dataConstructors` と `Declarations.dataConstructors` は data ごとの構成子（constructor）の有限列を持つ。`accessorConstructors` は欄の基の data 型の列を選び、`lookupFun` は宣言と本体の生成へ同じ列を渡す。有限材料の `Materials.program` は、既存の `Materials.constructors` をこの欄へ供給する。`Materials.constructors_complete` は実際の宣言の全構成子（constructor）が列に含まれることを示す。核の `ConDecl` は欄の基の型の列を持つ。
 

@@ -1859,7 +1859,7 @@ The literal rounds to infinity in binary32.
 - Message: this expression cannot be used in a refinement type ({reason})
 - `relative_path`: write an absolute pattern such as `/data/**`, or check a relative pattern against the path bases at runtime with `Scope.checkPathInAt(bases: Process.pathBases(), pattern: ..., path: ...)`
 
-A refinement predicate may use variables, literals, arithmetic that the type can hold, registered measures, public field projections, the constructor tests generated for data types, the `Float` and `Float32` classification tests such as `Float.isNaN`, `String.charactersIn`, `Scope.pathMatches`, and `Scope.hostMatches`. Division, a product of two variables, other calls, conditionals, matches, and lambdas are rejected.
+A refinement predicate may use variables, literals, arithmetic that the type can hold (including `div` and `mod` by a closed constant nonzero integer expression that evaluates without overflow), registered measures, public field projections, the constructor tests generated for data types, the `Float` and `Float32` classification tests such as `Float.isNaN`, `String.charactersIn`, `Scope.pathMatches`, and `Scope.hostMatches`. Division by zero, a non-constant divisor, `/`, a product of two variables, other calls, conditionals, matches, and lambdas are rejected. List patterns and list accesses use the internal logical functions `listAt` and `listSlice` and list observation equality; these internal names are not written in predicates.
 
 ## E0470
 

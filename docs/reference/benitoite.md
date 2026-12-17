@@ -599,7 +599,7 @@ From lowest to highest precedence:
 | `-` `not` | Negation | Prefix |
 | `f(...)` | Call | Postfix |
 
-`==`, `!=`, `&&`, `||`, `!`, and `%` do not exist. `div` rounds toward zero and the sign of `mod` follows the dividend: `-7 div 2` is `-3` and `-7 mod 2` is `-1`. For rounding down, use `Integer.floorDivide` and `Integer.floorModulo`. Integer types have no `/`; use a floating-point or decimal conversion for a fractional result.
+`==`, `!=`, `&&`, `||`, `!`, and `%` do not exist. `div` rounds toward zero and the sign of `mod` follows the dividend: `-7 div 2` is `-3` and `-7 mod 2` is `-1`. For rounding down, use `Integer.floorDivide` and `Integer.floorModulo`. Integer types have no `/`; use a floating-point or decimal conversion for a fractional result. Ordinary `div` and `mod` results carry the relations `result = intDiv(a, b)` and `result = intMod(a, b)` in the refinement layer; in a refinement predicate, `div` and `mod` are accepted only with a closed constant integer divisor that evaluates without overflow to a nonzero integer.
 
 `=` and `<>` compare values of *equality types*: types with no function types and no built-in opaque types without equality such as `IOError` (`NetworkError`, `Reference`, `Lazy`, `Task`, resources, `Regex.Pattern`, and others are also excluded), and no external types. Lists, maps, sets, options, results, records, and data types are compared by their contents. `<`, `<=`, `>`, and `>=` work only on all the numeric types, `Character`, and `String`. `Float` and `Float32` comparison follow IEEE 754: NaN is not equal to anything, even to itself, so use the corresponding `isNaN` function to detect it.
 
@@ -1076,7 +1076,7 @@ A predicate is built from comparisons and logic over *terms*. A term can be:
 - a literal: an integer of any width, a floating-point or decimal literal, a character, a string, `true` or `false`, or `()`;
 - a field projection: a record accessor such as `Span.low(s)`, possibly chained, and the nine `Range` projections (`minimum`, `maximum`, `value`, `lengthMinimum`, `lengthMaximum`, `checkedLength`, `lengthValues`, `indexValue`, `indexValues`) read as observations of the corresponding fields;
 - a *measure* applied to a variable or a chain of field projections (see the table below);
-- integer arithmetic over terms: `+`, `-` (binary and unary), and `*` only when one side is an integer literal, as in `2 * v` or `v * 2`.
+- integer arithmetic over terms: `+`, `-` (binary and unary), `*` only when one side is an integer literal, as in `2 * v` or `v * 2`, and `div`/`mod` only when the divisor is a closed constant integer expression (integer literals of any width, unary minus, `+`, `-`, `*`, and constant `div`/`mod`, evaluated without overflow to a nonzero integer). A zero, overflowing, or non-constant divisor is rejected with E0469. For example `Integer{v | v mod 2 = 0}` is accepted.
 
 Comparisons (`=`, `<>`, `<`, `<=`, `>`, `>=`) combine terms, subject to the type of the operands:
 
@@ -1131,7 +1131,9 @@ function main() -> Unit
 end function
 ```
 
-Anything else inside a predicate is rejected with E0469: `div`, `mod`, and `/`; a product of two non-literals such as `a * b`; a call to an ordinary function, including a user-defined predicate function; a constant name used as a term (write the literal instead); an `if`, a `match`, a lambda, or a list or record literal; and a measure applied to a computed value (E0470). A value of a type parameter type has no comparable sort, so it cannot appear in a comparison inside a predicate.
+Anything else inside a predicate is rejected with E0469: `/`; `div` or `mod` with a non-constant divisor; a product of two non-literals such as `a * b`; a call to an ordinary function, including a user-defined predicate function; a constant name used as a term (write the literal instead); an `if`, a `match`, a lambda, or a list or record literal; and a measure applied to a computed value (E0470). A value of a type parameter type has no comparable sort, so it cannot appear in a comparison inside a predicate.
+
+List patterns and list accesses use the internal logical functions `listAt` and `listSlice` together with list observation equality: a pattern element or `List.at` result is related to `listAt` of the scrutinee, a rest or slice is related to `listSlice` of the scrutinee, and list bindings and record list accessors preserve both the length and the observable equality of lists. These internal names are not written in predicates; write `List.at` in an ordinary expression or match the list with a pattern. Ordinary integer `div` and `mod` expressions carry the result relations `result = intDiv(a, b)` and `result = intMod(a, b)` in the refinement layer, including for non-constant divisors, so their results can satisfy predicates about the same quotient or remainder.
 
 #### Refinements on records and data types
 
