@@ -3684,7 +3684,13 @@ fn push_arm_facts(
         index: 0,
     });
     if ready {
-        let facts = super::refine_ctx::arm_facts_with_tests(ctx, &scrutinee, patterns, &[]);
+        let facts = super::refine_ctx::arm_facts_with_tests(
+            ctx,
+            &scrutinee,
+            patterns,
+            &[],
+            &ctx.syntactic_clauses,
+        );
         if !facts.is_empty() {
             let pred = crate::types::refine::and_of_conjuncts(facts);
             // 腕の事実は Lean の `事実 :: Φ` の形で前に置く。
@@ -3714,6 +3720,7 @@ fn push_arm_facts(
     });
     // 欄の事実はパターンの型の経路を読む。単一の選択肢で根が構成子のときだけ
     // 写しを持ち、リストや変数の深いパターンを写さない。
+    let syntactic_clauses = ctx.syntactic_clauses.clone();
     ctx.pending_arm_facts
         .push(super::refine_ctx::PendingArmFact {
             context,
@@ -3721,6 +3728,7 @@ fn push_arm_facts(
             scrutinee,
             field_pattern,
             matched_facts,
+            syntactic_clauses,
         });
 }
 

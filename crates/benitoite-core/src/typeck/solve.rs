@@ -2540,10 +2540,7 @@ impl Solver {
         let mut diagnostic = if code == DiagCode::E0514 && escape_shown {
             d.help("escape").build_variant("escape_message")
         } else if code == DiagCode::E0514 {
-            let call_value_help = r.call_value_help
-                || !super::context::arg_slot_calls_in_ty(&zonked_expected).is_empty()
-                || !super::context::arg_slot_calls_in_ty(&zonked_found).is_empty();
-            d.help(if call_value_help {
+            d.help(if r.call_value_help {
                 "call_value"
             } else {
                 "convert"
@@ -4560,6 +4557,9 @@ impl Solver {
                     if let Some(expected) = target.first() {
                         let mut failure_reason = r.clone();
                         failure_reason.kind = ReasonKind::FailureType;
+                        failure_reason.call_value_help = r.call_value_help
+                            || !super::context::arg_slot_calls_in_ty(expected).is_empty()
+                            || !super::context::arg_slot_calls_in_ty(&ty).is_empty();
                         if let Err(code) = self.equal(expected, &ty, &failure_reason) {
                             let code = if matches!(
                                 code,
@@ -4573,7 +4573,11 @@ impl Solver {
                                 code
                             };
                             if self.failure_reported.insert((r.span, code)) {
-                                self.failure(ctx, code, expected, &ty, &r);
+                                let mut report_reason = r.clone();
+                                report_reason.call_value_help = r.call_value_help
+                                    || !super::context::arg_slot_calls_in_ty(expected).is_empty()
+                                    || !super::context::arg_slot_calls_in_ty(&ty).is_empty();
+                                self.failure(ctx, code, expected, &ty, &report_reason);
                             }
                         }
                     } else if let Some(v) = sup.var {
@@ -4585,6 +4589,9 @@ impl Solver {
                         if let Some(expected) = existing {
                             let mut failure_reason = r.clone();
                             failure_reason.kind = ReasonKind::FailureType;
+                            failure_reason.call_value_help = r.call_value_help
+                                || !super::context::arg_slot_calls_in_ty(&expected).is_empty()
+                                || !super::context::arg_slot_calls_in_ty(&ty).is_empty();
                             if let Err(code) = self.equal(&expected, &ty, &failure_reason) {
                                 let code = if matches!(
                                     code,
@@ -4598,7 +4605,12 @@ impl Solver {
                                     code
                                 };
                                 if self.failure_reported.insert((r.span, code)) {
-                                    self.failure(ctx, code, &expected, &ty, &r);
+                                    let mut report_reason = r.clone();
+                                    report_reason.call_value_help = r.call_value_help
+                                        || !super::context::arg_slot_calls_in_ty(&expected)
+                                            .is_empty()
+                                        || !super::context::arg_slot_calls_in_ty(&ty).is_empty();
+                                    self.failure(ctx, code, &expected, &ty, &report_reason);
                                 }
                             }
                         } else if self.failure_mentions_row(&ty, v) {

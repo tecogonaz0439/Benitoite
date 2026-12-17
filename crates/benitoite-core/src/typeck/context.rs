@@ -60,10 +60,6 @@ pub(super) enum IArg {
 /// 囲むハンドラの節の情報。
 #[derive(Clone)]
 pub(super) struct ClauseContext {
-    /// 節の構文のノード。交換の書き出しの節の並びと同じ鍵で、型パラメータのずれを数える。
-    pub node: NodeId,
-    /// この節が束縛する型パラメータの数（交換の書き出しの `clause_types` と同じ数）。
-    pub type_params: usize,
     pub failure: bool,
     pub op_ret: ITy,
     pub handle_ty: ITy,
@@ -292,6 +288,11 @@ pub(super) struct Body<'a, 'd> {
     /// `finish_refine_obligations` で述語を作る（設計書 01-12「Surface checking and acceptance with refinements」）。
     pub pending_facts: Vec<super::refine_ctx::PendingFact>,
     /// match の腕の事実を、解いた後の型から作るための材料（Lean の `HasArmsQ`）。
+    /// 構文の入れ子の `handle` の節の並び（節のノードと型パラメータの数）。交換の書き出しの
+    /// `clause_types` と同じ並びで、`erased_ty` の型変数のずれを数える。意味の検査で
+    /// 節の範囲を外す処理（guard・部分適用の引数・`try ... die` のメッセージ）は
+    /// `clauses` だけを空にするので、この並びは構文字どおりに残す。
+    pub syntactic_clauses: Vec<(NodeId, usize)>,
     pub pending_arm_facts: Vec<super::refine_ctx::PendingArmFact>,
     /// 直前に型付けた else の無い if の、ノードと条件の型（`block` が後ろの文の事実に使う）。
     pub last_if_only_condition: Option<(NodeId, ITy, Option<ValueCtxId>)>,
@@ -562,6 +563,7 @@ impl<'a, 'd> Body<'a, 'd> {
             refine_value_sources: HashMap::new(),
             refine_obligation_sources: HashMap::new(),
             pending_facts: vec![],
+            syntactic_clauses: Vec::new(),
             pending_arm_facts: Vec::new(),
             last_if_only_condition: None,
             exit_or_plans: Vec::new(),
@@ -4567,11 +4569,21 @@ impl<'a, 'd> Body<'a, 'd> {
                 (Some(pattern @ (Pattern::Ctor(_) | Pattern::Record(_))), Some(_))
                     if top_refined =>
                 {
-                    super::refine_ctx::arm_facts(self, &fact.scrutinee, pattern, &[])
+                    super::refine_ctx::arm_facts(
+                        self,
+                        &fact.scrutinee,
+                        pattern,
+                        &[],
+                        &fact.syntactic_clauses,
+                    )
                 }
-                (Some(pattern @ Pattern::List(_)), Some(_)) => {
-                    super::refine_ctx::arm_facts(self, &fact.scrutinee, pattern, &[])
-                }
+                (Some(pattern @ Pattern::List(_)), Some(_)) => super::refine_ctx::arm_facts(
+                    self,
+                    &fact.scrutinee,
+                    pattern,
+                    &[],
+                    &fact.syntactic_clauses,
+                ),
                 (None, Some(_)) if top_refined => fact.matched_facts,
                 (Some(_), Some(_)) | (None, Some(_)) | (Some(_), None) | (None, None) => Vec::new(),
             };

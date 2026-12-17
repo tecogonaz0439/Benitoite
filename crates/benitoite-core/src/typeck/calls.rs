@@ -2235,6 +2235,7 @@ fn resolve_arguments(
                     arity = arity.saturating_add(1);
                 }
             }
+            let hole_for_names = hole.clone();
             match (HoleTelescope { hole, arity }).effect(&function.effect, function.params.len()) {
                 Ok(effect) => effect,
                 Err(unmappable) => {
@@ -2242,19 +2243,39 @@ fn resolve_arguments(
                     // 変数へ束縛し、Eff.Covers の失敗の型が一致しない）で受理されない。
                     // 元の Bound の効果へ戻さず E0514 で断る。写せなかった型を示し、引数の
                     // 名前で Bound を表示する。
-                    let bounds: Vec<String> = match solver.resolve_contract(&function.contract) {
-                        IContract::Known(names) if names.len() == function.params.len() => {
-                            names.into_iter().rev().collect()
-                        }
+                    let contract_names: Vec<String> = match solver
+                        .resolve_contract(&function.contract)
+                    {
+                        IContract::Known(names) if names.len() == function.params.len() => names,
                         IContract::Known(_) | IContract::Var(_) => {
                             vec!["_".to_owned(); function.params.len()]
                         }
                     };
-                    let bound_names: Vec<&str> = bounds.iter().map(String::as_str).collect();
-                    let shown = ctx.show_type_with_bounds(solver, &unmappable, &bound_names);
+                    let bounds: Vec<&str> =
+                        contract_names.iter().rev().map(String::as_str).collect();
+                    let shown = ctx.show_type_with_bounds(solver, &unmappable, &bounds);
+                    let mut bound_params = std::collections::BTreeSet::new();
+                    collect_failure_bound_params(
+                        &unmappable,
+                        function.params.len(),
+                        &mut bound_params,
+                    );
+                    let mut fixed_names: Vec<&str> = bound_params
+                        .iter()
+                        .filter(|index| hole_for_names.get(**index).copied().flatten().is_none())
+                        .filter_map(|index| contract_names.get(*index).map(String::as_str))
+                        .collect();
+                    if fixed_names.is_empty() {
+                        fixed_names = (0..function.params.len())
+                            .filter(|index| hole_for_names.get(*index).copied().flatten().is_none())
+                            .filter_map(|index| contract_names.get(index).map(String::as_str))
+                            .collect();
+                    }
+                    let fixed = fixed_names.join("`, `");
                     ctx.diagnostic(
                         crate::diag::DiagBuilder::new(crate::diag::DiagCode::E0514)
                             .arg("found", &shown)
+                            .arg("fixed", &fixed)
                             .primary(call.span)
                             .note("fixed_argument")
                             .help("call_value")
@@ -3142,6 +3163,124 @@ fn signature_is_refinement_free(function: &IFnTy) -> bool {
 /// 宣言の引数の位置を、穴を書いた順の番号へ写す。結果型と穴の型の中の宣言の引数への
 /// 参照を、穴の列の `Bound` へ移す。固定した引数への参照は穴の列に無いので、その参照を
 /// 含む篩の層を除く（受理を広げない側にだけ働く。設計書 02-05「Closing call result types」）。
+/// 失敗の型の中の `Bound(k)`（k ≧ 1、関数の引数を指す）を、引数の位置（0 から）に集める。
+fn collect_failure_bound_params(
+    ty: &ITy,
+    depth: usize,
+    out: &mut std::collections::BTreeSet<usize>,
+) {
+    match ty {
+        ITy::Refined(refined) => {
+            collect_failure_bound_params(&refined.base, depth, out);
+            let mut preds = vec![refined.pred.as_ref()];
+            let mut terms = Vec::new();
+            while let Some(pred) = preds.pop() {
+                match pred {
+                    crate::types::refine::Pred::True | crate::types::refine::Pred::False => {}
+                    crate::types::refine::Pred::Eq(a, b)
+                    | crate::types::refine::Pred::Le(a, b)
+                    | crate::types::refine::Pred::Lt(a, b)
+                    | crate::types::refine::Pred::ObsEq(_, a, b) => {
+                        terms.push(a);
+                        terms.push(b);
+                    }
+                    crate::types::refine::Pred::Compare { left, right, .. } => {
+                        terms.push(left);
+                        terms.push(right);
+                    }
+                    crate::types::refine::Pred::FloatClass { value, .. }
+                    | crate::types::refine::Pred::DecimalRepresented(value)
+                    | crate::types::refine::Pred::CharactersIn { text: value, .. }
+                    | crate::types::refine::Pred::Member { value, .. }
+                    | crate::types::refine::Pred::ConstructorIs { value, .. } => terms.push(value),
+                    crate::types::refine::Pred::And(a, b)
+                    | crate::types::refine::Pred::Or(a, b) => {
+                        preds.push(a);
+                        preds.push(b);
+                    }
+                    crate::types::refine::Pred::Not(a) => preds.push(a),
+                }
+            }
+            while let Some(term) = terms.pop() {
+                collect_failure_bound_params_term(term, depth, out);
+            }
+        }
+        ITy::Con(_, args, _) | ITy::App(_, args) => {
+            for arg in args {
+                collect_failure_bound_params(arg, depth, out);
+            }
+        }
+        ITy::Fn(function) => {
+            for (index, param) in function.params.iter().enumerate() {
+                collect_failure_bound_params(param, depth.saturating_add(index), out);
+            }
+            let inner = depth.saturating_add(function.params.len());
+            collect_failure_bound_params(&function.ret, inner, out);
+            for failure in &function.effect.failures {
+                collect_failure_bound_params(failure, inner, out);
+            }
+        }
+        ITy::Var(_) | ITy::Param(_) | ITy::Rigid { .. } | ITy::Error => {}
+    }
+}
+
+fn collect_failure_bound_params_term(
+    term: &crate::types::refine::Term,
+    depth: usize,
+    out: &mut std::collections::BTreeSet<usize>,
+) {
+    use crate::types::refine::Term;
+    match term {
+        Term::Var(crate::types::refine::TermVar::Bound(index)) => {
+            if let Ok(index) = usize::try_from(*index)
+                && index >= 1
+                && index <= depth
+            {
+                out.insert(depth.saturating_sub(index));
+            }
+        }
+        Term::Var(_)
+        | Term::Integer(_)
+        | Term::Character(_)
+        | Term::Float64(_)
+        | Term::Float32(_)
+        | Term::Decimal { .. }
+        | Term::Boolean(_)
+        | Term::Unit
+        | Term::String(_)
+        | Term::BytesValue(_)
+        | Term::TargetValue(_) => {}
+        Term::Field(_, argument)
+        | Term::Measure(_, argument)
+        | Term::Neg(argument)
+        | Term::Scale(_, argument) => collect_failure_bound_params_term(argument, depth, out),
+        Term::Add(left, right) => {
+            collect_failure_bound_params_term(left, depth, out);
+            collect_failure_bound_params_term(right, depth, out);
+        }
+        Term::ListValue(items) | Term::SetValue(items) => {
+            for item in items.iter().flatten() {
+                collect_failure_bound_params_term(item, depth, out);
+            }
+        }
+        Term::MapValue { keys, values } => {
+            for item in keys.iter().chain(values).flatten() {
+                collect_failure_bound_params_term(item, depth, out);
+            }
+        }
+        Term::DataValue { fields, .. } => {
+            for item in fields.iter().flatten() {
+                collect_failure_bound_params_term(item, depth, out);
+            }
+        }
+        Term::App { arguments, .. } => {
+            for item in arguments.iter().flatten() {
+                collect_failure_bound_params_term(item, depth, out);
+            }
+        }
+    }
+}
+
 #[derive(Clone)]
 pub(super) struct HoleTelescope {
     /// 宣言の位置 → 穴を書いた順の番号。

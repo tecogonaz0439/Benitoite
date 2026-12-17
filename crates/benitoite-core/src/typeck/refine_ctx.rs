@@ -1269,6 +1269,9 @@ pub(super) struct PendingArmFact {
     pub(super) field_pattern: Option<Pattern>,
     /// この腕の経路の事実（Lean の `matchedTests`）。
     pub(super) matched_facts: Vec<Pred>,
+    /// 事実を保留に積んだ時点の構文の節の並び。`Body::finish` では `ctx.clauses` が
+    /// 既に空なので、`listAt` の署名の型変数の番号をこの並びから作る。
+    pub(super) syntactic_clauses: Vec<(NodeId, usize)>,
 }
 
 /// 腕の事実の対象として値の文脈へ積む型。
@@ -1310,6 +1313,7 @@ pub(super) fn arm_facts(
     scrutinee: &Term,
     pattern: &Pattern,
     excluded: &[Pattern],
+    syntactic_clauses: &[(NodeId, usize)],
 ) -> Vec<Pred> {
     let Some(ty) = scrutinee_slot_type(ctx, scrutinee) else {
         return Vec::new();
@@ -1324,6 +1328,7 @@ pub(super) fn arm_facts(
         scrutinee,
         std::slice::from_ref(pattern),
         &excluded,
+        syntactic_clauses,
     )
 }
 
@@ -1333,11 +1338,12 @@ pub(super) fn arm_facts_with_tests(
     scrutinee: &Term,
     patterns: &[Pattern],
     excluded: &[PathTest],
+    syntactic_clauses: &[(NodeId, usize)],
 ) -> Vec<Pred> {
     let Some(ty) = scrutinee_slot_type(ctx, scrutinee) else {
         return Vec::new();
     };
-    facts_for(ctx, &ty, scrutinee, patterns, excluded)
+    facts_for(ctx, &ty, scrutinee, patterns, excluded, syntactic_clauses)
 }
 
 /// 腕の経路の事実（Lean の `matchedTests` と `excludedTests`）。型を読まないので
@@ -1416,6 +1422,7 @@ fn facts_for(
     scrutinee: &Term,
     patterns: &[Pattern],
     excluded: &[PathTest],
+    syntactic_clauses: &[(NodeId, usize)],
 ) -> Vec<Pred> {
     let ty = ctx.solver.zonk(ty);
     // 宣言済みでない型（未確定の型・誤りの型）からは事実を作らない。Lean の
@@ -1434,7 +1441,7 @@ fn facts_for(
     let mut facts = Vec::new();
     // Lean の腕の本体の事実は `fieldFacts ++ liftMany (pathFacts matched ++ Φ)`。
     if let [pattern] = patterns
-        && let Some(field) = field_facts(ctx, &ty, scrutinee, pattern)
+        && let Some(field) = field_facts(ctx, &ty, scrutinee, pattern, syntactic_clauses)
     {
         facts.extend(field);
     }
@@ -1699,9 +1706,10 @@ fn field_facts(
     ty: &ITy,
     scrutinee: &Term,
     pattern: &Pattern,
+    syntactic_clauses: &[(NodeId, usize)],
 ) -> Option<Vec<Pred>> {
     if let Pattern::List(list) = pattern {
-        return list_field_facts(ctx, ty, scrutinee, list);
+        return list_field_facts(ctx, ty, scrutinee, list, syntactic_clauses);
     }
     if !matches!(pattern, Pattern::Ctor(_) | Pattern::Record(_)) {
         return None;
@@ -1818,6 +1826,7 @@ fn element_result_data(
     ctx: &Body<'_, '_>,
     ty: &ITy,
     sort: &Sort,
+    syntactic_clauses: &[(NodeId, usize)],
 ) -> Option<(std::sync::Arc<str>, Vec<crate::types::refine::ErasedTy>)> {
     if !matches!(sort, Sort::Data) {
         return None;
@@ -1829,14 +1838,9 @@ fn element_result_data(
     let ITy::Con(TyCon::Adt(data), args, _) = core else {
         return None;
     };
-    let clauses: Vec<(NodeId, usize)> = ctx
-        .clauses
-        .iter()
-        .map(|clause| (clause.node, clause.type_params))
-        .collect();
     let scope = EraseScope {
         type_order: &ctx.type_order,
-        clauses: &clauses,
+        clauses: syntactic_clauses,
     };
     Some((
         format!("data:{}", data.0).into(),
@@ -1865,6 +1869,7 @@ fn list_field_facts(
     ty: &ITy,
     scrutinee: &Term,
     list: &crate::syntax::ast::ListPat,
+    syntactic_clauses: &[(NodeId, usize)],
 ) -> Option<Vec<Pred>> {
     if list.before.is_empty() && list.after.is_empty() {
         return None;
@@ -1882,7 +1887,7 @@ fn list_field_facts(
         if !relation_enabled(Some(&sort), &constructors) {
             return None;
         }
-        let result_data = element_result_data(ctx, &elem, &sort);
+        let result_data = element_result_data(ctx, &elem, &sort, syntactic_clauses);
         Some((sort, constructors, result_data))
     });
     let mut facts = Vec::new();

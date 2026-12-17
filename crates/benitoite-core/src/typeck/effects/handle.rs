@@ -672,13 +672,12 @@ fn finish<'d>(
                 .map_or(0, |params| params.len())
         };
         ctx.clauses.push(ClauseContext {
-            node: clause.id,
-            type_params: clause_type_params,
             failure,
             op_ret: ret,
             handle_ty: ty.clone(),
             rigid_ranges: rigid,
         });
+        ctx.syntactic_clauses.push((clause.id, clause_type_params));
         // 剛な範囲の変数を含む節の効果は、外側の効果と被覆で比べる別の変数へ集める。
         // 組み込みの節の効果の構造上の包含は変えない。
         let open_effect = if rigid {
@@ -695,6 +694,7 @@ fn finish<'d>(
         let t = ctx.block_in(&clause.body, open_effect, ctx.ret.clone());
         ctx.solver.leave_clause();
         ctx.clauses.pop();
+        ctx.syntactic_clauses.pop();
         if rigid {
             rigid_clause_types.push((clause.id, clause.body.span, t.clone()));
             rigid_clause_ids.push(clause.id);

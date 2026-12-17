@@ -9696,8 +9696,10 @@ end function
         "{diagnostic:#?}"
     );
     assert!(
-        diagnostic.notes.iter().any(|note| note
-            == "the failure type reads a fixed argument; partial application cannot map it to the hole telescope"),
+        diagnostic
+            .notes
+            .iter()
+            .any(|note| note == "the failure type mentions `a`, which partial application fixes"),
         "{diagnostic:#?}"
     );
     assert!(
@@ -9818,6 +9820,38 @@ end function"#;
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", &direct)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+}
+
+// 関門: 名前付きの直接の呼出しの合流の E0514 は、部分適用・パイプ・関数値の呼出しの案内ではなく、
+// 失敗の節で変換して合流する基準の案内のままである。
+#[test]
+fn direct_named_join_keeps_convert_help() {
+    let source = r#"import Benitoite.Unofficial.Failure
+function failAt(a: Integer) -> Unit uses Failure.Fail[Integer{v | v = a}]
+  ()
+end function
+function failS() -> Unit uses Failure.Fail[String]
+  ()
+end function
+function join(c: Boolean) -> Unit
+  if c then
+    failAt(a: 1)
+  else
+    failS()
+  end if
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+    assert!(
+        diagnostics.iter().any(|diagnostic| diagnostic.code == Some(C::E0514)
+            && diagnostic.helps.iter().any(|help| help.message
+                == "convert errors explicitly in a failure clause before joining effects")
+            && diagnostic.helps.iter().all(|help| help.message
+                != "use an explicit lambda instead of partial application, call a named function directly, or make the failure type independent of its arguments")),
         "{diagnostics:#?}"
     );
 }
@@ -9967,6 +10001,350 @@ fn body_constant_divisors_fold_without_products() {
     }
 }
 
+fn collect_result_data_in_term(term: &Term, out: &mut Vec<Vec<crate::types::refine::ErasedTy>>) {
+    use crate::types::refine::{LogicBuiltin, SymbolRef};
+    match term {
+        Term::Var(_)
+        | Term::Integer(_)
+        | Term::Character(_)
+        | Term::Float64(_)
+        | Term::Float32(_)
+        | Term::Decimal { .. }
+        | Term::Boolean(_)
+        | Term::Unit
+        | Term::String(_)
+        | Term::BytesValue(_)
+        | Term::TargetValue(_) => {}
+        Term::Field(_, a) | Term::Measure(_, a) | Term::Neg(a) | Term::Scale(_, a) => {
+            collect_result_data_in_term(a, out)
+        }
+        Term::Add(a, b) => {
+            collect_result_data_in_term(a, out);
+            collect_result_data_in_term(b, out);
+        }
+        Term::ListValue(items) | Term::SetValue(items) => {
+            for item in items.iter().flatten() {
+                collect_result_data_in_term(item, out);
+            }
+        }
+        Term::MapValue { keys, values } => {
+            for item in keys.iter().chain(values).flatten() {
+                collect_result_data_in_term(item, out);
+            }
+        }
+        Term::DataValue { fields, .. } => {
+            for item in fields.iter().flatten() {
+                collect_result_data_in_term(item, out);
+            }
+        }
+        Term::App { head, arguments } => {
+            if matches!(head.symbol, SymbolRef::Builtin(LogicBuiltin::ListAt))
+                && let Some((_, args)) = &head.sig.result_data
+            {
+                out.push(args.clone());
+            }
+            for item in arguments.iter().flatten() {
+                collect_result_data_in_term(item, out);
+            }
+        }
+    }
+}
+
+fn collect_result_data_in_pred(pred: &Pred, out: &mut Vec<Vec<crate::types::refine::ErasedTy>>) {
+    let mut terms = Vec::new();
+    let mut preds = vec![pred];
+    while let Some(pred) = preds.pop() {
+        match pred {
+            Pred::True | Pred::False => {}
+            Pred::Eq(a, b) | Pred::Le(a, b) | Pred::Lt(a, b) | Pred::ObsEq(_, a, b) => {
+                terms.push(a);
+                terms.push(b);
+            }
+            Pred::Compare { left, right, .. } => {
+                terms.push(left);
+                terms.push(right);
+            }
+            Pred::FloatClass { value, .. }
+            | Pred::DecimalRepresented(value)
+            | Pred::CharactersIn { text: value, .. }
+            | Pred::Member { value, .. }
+            | Pred::ConstructorIs { value, .. } => terms.push(value),
+            Pred::And(a, b) | Pred::Or(a, b) => {
+                preds.push(a);
+                preds.push(b);
+            }
+            Pred::Not(a) => preds.push(a),
+        }
+    }
+    for term in terms {
+        collect_result_data_in_term(term, out);
+    }
+}
+
+fn collect_result_data_in_ty(ty: &Ty, out: &mut Vec<Vec<crate::types::refine::ErasedTy>>) {
+    match ty {
+        Ty::Con(_, args, _) | Ty::App(_, args) => {
+            for arg in args {
+                collect_result_data_in_ty(arg, out);
+            }
+        }
+        Ty::Fn(function) => {
+            for param in &function.params {
+                collect_result_data_in_ty(param, out);
+            }
+            collect_result_data_in_ty(&function.ret, out);
+            for failure in &function.effects.failures {
+                collect_result_data_in_ty(failure, out);
+            }
+        }
+        Ty::Refined(refined) => {
+            collect_result_data_in_ty(refined.base(), out);
+            collect_result_data_in_pred(refined.pred(), out);
+        }
+        Ty::Param(_) | Ty::Rigid { .. } => {}
+    }
+}
+
+fn checked_list_at_result_data(out: &TypeckOutput) -> Vec<Vec<crate::types::refine::ErasedTy>> {
+    let mut result = Vec::new();
+    for obligation in &out.refine_obligations {
+        collect_result_data_in_ty(&obligation.from, &mut result);
+        collect_result_data_in_ty(&obligation.to, &mut result);
+        if let Some(value) = &obligation.value {
+            collect_result_data_in_term(value, &mut result);
+        }
+        for entry in &obligation.ctx {
+            match entry {
+                crate::typeck::OutCtxEntry::Binding { ty, .. }
+                | crate::typeck::OutCtxEntry::Arg { ty, .. } => {
+                    collect_result_data_in_ty(ty, &mut result)
+                }
+                crate::typeck::OutCtxEntry::Fact { pred, .. } => {
+                    collect_result_data_in_pred(pred, &mut result)
+                }
+            }
+        }
+    }
+    result
+}
+
+// 関門: 実際のプログラムを検査して処理系の作った listAt の resultData の tvar の番号を読む。
+// 外の型パラメータ T の関数の中の型パラメータ U の handle の節では、T は節の分だけ内側へずれ、
+// U は節の番号のままになる。guard の中の match・部分適用の固定の引数・try … die のメッセージの
+// 中の match でも同じである。
+#[test]
+fn checked_handle_list_pattern_result_data_uses_clause_offsets() {
+    let source = r#"data Crate[T]
+  Crate(T)
+end data
+record Bag
+  items: List[Integer]
+end record
+effect Emit
+  function emit[U](value: List[Crate[U]]) -> Unit
+end effect
+function needCrateT[T](c: Crate[T]{v | Crate.isCrate(value: v)}) -> Unit
+  ()
+end function
+function needCrateU[U](c: Crate[U]{v | Crate.isCrate(value: v)}) -> Unit
+  ()
+end function
+function needTwo(xs: List[Integer]{v | List.length(v) = 2}) -> Unit
+  ()
+end function
+function handleCrates[T](outer: List[Crate[T]], counted: List[Integer]{v | List.length(v) = 2}) -> Unit
+  handle
+    emit(value: [])
+  with
+    case emit(items) ->
+      match outer with
+      case [] -> resume(())
+      case [x, ..rest] ->
+        match x with
+        case Crate(v) ->
+          needCrateT(c: x)
+          match items with
+          case [] -> resume(())
+          case [y, ..rest2] ->
+            match y with
+            case Crate(w) ->
+              needCrateU(c: y)
+              bind b <- Bag(items: counted)
+              needTwo(xs: Bag.items(b))
+              resume(())
+            end match
+          end match
+        end match
+      end match
+  end handle
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+    let data = checked_list_at_result_data(&out);
+    let inner = vec![crate::types::refine::ErasedTy::TVar(0)];
+    let outer = vec![crate::types::refine::ErasedTy::TVar(1)];
+    assert!(
+        data.contains(&inner) && data.contains(&outer),
+        "listAt resultData args: {data:#?}"
+    );
+    let check = |source: &str, label: &str| {
+        let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+            "{label}: {diagnostics:#?}"
+        );
+        let data = checked_list_at_result_data(&out);
+        assert!(
+            data.contains(&inner) && data.contains(&outer),
+            "{label}: listAt resultData args: {data:#?}"
+        );
+    };
+    let guard = r#"data Crate[T]
+  Crate(T)
+end data
+effect Emit
+  function emit[U](value: List[Crate[U]]) -> Boolean
+end effect
+function needCrateT[T](c: Crate[T]{v | Crate.isCrate(value: v)}) -> Unit
+  ()
+end function
+function needCrateU[U](c: Crate[U]{v | Crate.isCrate(value: v)}) -> Unit
+  ()
+end function
+function guardCrates[T](outer: List[Crate[T]]) -> Boolean
+  return handle
+    emit(value: [])
+  with
+    case emit(items) ->
+      resume(
+        match outer with
+        case [x, ..rest] if (match items with
+          case [] -> false
+          case [y, ..rest2] ->
+            match y with
+            case Crate(w) ->
+              block
+                needCrateU(c: y)
+                true
+              end block
+            end match
+          end match) ->
+          match x with
+          case Crate(v) ->
+            block
+              needCrateT(c: x)
+              true
+            end block
+          end match
+        case _ -> false
+        end match
+      )
+  end handle
+end function
+function main() -> Unit
+  bind _ <- guardCrates(outer: [])
+  ()
+end function"#;
+    check(guard, "guard");
+    let partial_arg = r#"data Crate[T]
+  Crate(T)
+end data
+effect Emit
+  function emit[U](value: List[Crate[U]]) -> Unit
+end effect
+function needCrateT[T](c: Crate[T]{v | Crate.isCrate(value: v)}) -> Unit
+  ()
+end function
+function needCrateU[U](c: Crate[U]{v | Crate.isCrate(value: v)}) -> Unit
+  ()
+end function
+function consume(flag: Boolean, other: function() -> Unit) -> Unit
+  other()
+end function
+function partialCrates[T](outer: List[Crate[T]]) -> Unit
+  handle
+    emit(value: [])
+  with
+    case emit(items) ->
+      bind g <- consume(flag: match outer with
+        case [] -> false
+        case [x, ..rest] ->
+          match x with
+          case Crate(v) ->
+            match items with
+            case [] -> false
+            case [y, ..rest2] ->
+              match y with
+              case Crate(w) ->
+                block
+                  needCrateT(c: x)
+                  needCrateU(c: y)
+                  true
+                end block
+              end match
+            end match
+          end match
+        end match, other: _)
+      bind _ <- g(other: lambda() return () end lambda)
+      resume(())
+  end handle
+end function
+function main() -> Unit
+  ()
+end function"#;
+    check(partial_arg, "partial argument");
+    let die_message = r#"import Benitoite.Unofficial.IO.Process
+data Crate[T]
+  Crate(T)
+end data
+effect Emit
+  function emit[U](value: List[Crate[U]]) -> Unit
+end effect
+function needCrateT[T](c: Crate[T]{v | Crate.isCrate(value: v)}) -> Unit
+  ()
+end function
+function needCrateU[U](c: Crate[U]{v | Crate.isCrate(value: v)}) -> Unit
+  ()
+end function
+function dieCrates[T](outer: List[Crate[T]], r: Result[Unit, String]) -> Unit uses Process.Exit
+  handle
+    emit(value: [])
+  with
+    case emit(items) ->
+      bind _ <- try r or die(match outer with
+        case [] -> "empty"
+        case [x, ..rest] ->
+          match x with
+          case Crate(v) ->
+            match items with
+            case [] -> "empty items"
+            case [y, ..rest2] ->
+              match y with
+              case Crate(w) ->
+                block
+                  needCrateT(c: x)
+                  needCrateU(c: y)
+                  "done"
+                end block
+              end match
+            end match
+          end match
+        end match)
+      resume(())
+  end handle
+end function
+function main() -> Unit
+  ()
+end function"#;
+    check(die_message, "die message");
+}
+
 // 関門: 消した型の型変数の番号は交換の書き出しと同じ写し（実装の並べ替えと節の型パラメータの
 // 内側へのずれ）で作る。
 #[test]
@@ -9986,22 +10364,22 @@ fn erased_type_indices_follow_exchange_order_and_clause_binders() {
             },
             ITy::Rigid {
                 clause: inner,
-                index: 1,
+                index: 2,
             },
         ],
         RangeIndex::TOP,
     );
     let erased =
-        crate::typeck::refine_ctx::erased_ty_for_test(&[2, 0, 1], &[(outer, 1), (inner, 2)], &ty);
+        crate::typeck::refine_ctx::erased_ty_for_test(&[2, 0, 1], &[(outer, 2), (inner, 3)], &ty);
     assert_eq!(
         erased,
         ErasedTy::Data {
             name: "data:9".into(),
             arguments: vec![
+                ErasedTy::TVar(7),
                 ErasedTy::TVar(5),
-                ErasedTy::TVar(3),
-                ErasedTy::TVar(3),
-                ErasedTy::TVar(1),
+                ErasedTy::TVar(4),
+                ErasedTy::TVar(2),
             ],
         }
     );
