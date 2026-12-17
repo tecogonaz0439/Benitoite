@@ -778,6 +778,39 @@ fn div_mod_with_constant_divisor_are_lowered() {
         );
     }
 }
+// 門: 記号の適用の引数が署名の引数の sort と合わない述語を E0401 で断り、
+// div・mod の右辺のリテラルを畳む前にも幅を照らす。
+#[test]
+fn predicate_app_argument_sorts_and_divisor_widths_are_checked() {
+    let bad = [
+        "function f(s: String) -> Integer{v | s div 2 = 0}\n  return 0\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "record R\n  text: String\nend record\nfunction f(r: R) -> Integer{v | R.text(r) div 2 = 0}\n  return 0\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "function f(xs: List[Integer]) -> Integer{v | (List.length(xs) + \"a\") mod 2 = 0}\n  return 0\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "function f(x: Integer8{v | v mod (200 - 198) = 0}) -> Integer8\n  return 0s8\nend function\nfunction main() -> Unit\n  ()\nend function",
+    ];
+    for source in bad {
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.code == Some(C::E0401)),
+            "{source}\n{diagnostics:#?}"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+            "{source}\n{diagnostics:#?}"
+        );
+    }
+    let good = "function f(x: Integer8{v | v mod (2 - 1) = 0}) -> Integer8\n  return 0s8\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", good)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+}
+
 // 門: measure の引数に入れ子の measure や関数呼び出しを書けないことを守る。
 #[test]
 fn nested_measure_is_rejected() {
@@ -9637,6 +9670,261 @@ end function"#;
             .iter()
             .any(|note| note
                 == "the failure types have the same base type; their refinements differ")),
+        "{diagnostics:#?}"
+    );
+}
+
+// 関門: 部分適用の失敗の型は不変なので頂上の篩を落とさず、固定の引数を読む層は
+// 値を項へ写せるときだけ写し、写せないときは E0514 で断る。
+#[test]
+fn partial_application_failure_type_keeps_fixed_filter() {
+    let fail_at = r#"import Benitoite.Unofficial.Failure
+function failAt(a: Integer, b: Integer) -> Unit uses Failure.Fail[Integer{v | v = a}]
+  ()
+end function
+"#;
+    let top = format!(
+        "{fail_at}function make() -> function(b: Integer) -> Unit uses Failure.Fail[Integer]\n  return failAt(a: 1, b: _)\nend function\nfunction main() -> Unit\n  ()\nend function"
+    );
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", &top)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0514)),
+        "{diagnostics:#?}"
+    );
+    assert!(
+        diagnostics
+            .iter()
+            .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+        "{diagnostics:#?}"
+    );
+    let refined = top.replace(
+        "function make() -> function(b: Integer) -> Unit uses Failure.Fail[Integer]",
+        "function make() -> function(b: Integer) -> Unit uses Failure.Fail[Integer{v | v = 1}]",
+    );
+    // 固定の引数を読む失敗の型は、値を項へ置き換えても Lean の部分適用の規則で
+    // 受理されない（ValsTel が固定の引数を変数へ束縛し、Eff.Covers の失敗の型が合わない）。
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", &refined)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0514)),
+        "{diagnostics:#?}"
+    );
+    assert!(
+        diagnostics
+            .iter()
+            .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+        "{diagnostics:#?}"
+    );
+    let list = r#"import Benitoite.Unofficial.Failure
+function failList(a: Integer, b: Integer) -> Unit uses Failure.Fail[List[Integer{v | v = a}]]
+  ()
+end function
+function make() -> function(b: Integer) -> Unit uses Failure.Fail[List[Integer{v | v = 1}]]
+  return failList(a: 1, b: _)
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", list)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0514)),
+        "{diagnostics:#?}"
+    );
+    // 引数に依存しない失敗の型は Lean も受理する。
+    let independent = r#"import Benitoite.Unofficial.Failure
+function failAt(a: Integer, b: Integer) -> Unit uses Failure.Fail[Integer{v | 0 < v}]
+  ()
+end function
+function make() -> function(b: Integer) -> Unit uses Failure.Fail[Integer{v | 0 < v}]
+  return failAt(a: 1, b: _)
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", independent)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+    let nonvalue = r#"import Benitoite.Unofficial.Failure
+function failAt(a: Integer, b: Integer) -> Unit uses Failure.Fail[Integer{v | v = a}]
+  ()
+end function
+function make(x: Integer) -> function(b: Integer) -> Unit uses Failure.Fail[Integer{v | v = 1}]
+  return failAt(a: x + 1, b: _)
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", nonvalue)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0514)),
+        "{diagnostics:#?}"
+    );
+    assert!(
+        diagnostics
+            .iter()
+            .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+        "{diagnostics:#?}"
+    );
+}
+
+// 関門: 依存する失敗の型を持つ関数へのパイプは Lean と同じく E0514 で断り、
+// 名前付きの直接呼び出しは受理する。
+#[test]
+fn direct_pipe_with_dependent_failure_is_rejected_like_lean() {
+    let pipe = r#"import Benitoite.Unofficial.Failure
+function failAt(n: Integer) -> Unit uses Failure.Fail[Integer{v | v = n}]
+  ()
+end function
+function caller() -> Unit uses Failure.Fail[Integer{v | v = 1}]
+  1 |> failAt
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", pipe)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0514)),
+        "{diagnostics:#?}"
+    );
+    assert!(
+        diagnostics
+            .iter()
+            .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+        "{diagnostics:#?}"
+    );
+    let direct = pipe.replace("1 |> failAt", "failAt(n: 1)");
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", &direct)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+}
+
+// 関門: 未確定の局所を文脈から除く判定は、型変数を作った節ではなく、その型変数に
+// 型の制約が付いているかで決める。制約の無い節内の局所は除いて受理し、
+// 制約の付いた未確定の局所は残して E0407 で断る。
+#[test]
+fn unresolved_context_removal_uses_constraints_not_clause() {
+    let handle_unused = r#"effect Ping
+  function ping() -> Unit
+end effect
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f() -> Unit
+  handle
+    ping()
+  with
+    case ping() ->
+      bind unused <- []
+      needPositive(n: 1)
+      resume(())
+  end handle
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", handle_unused)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+    let handle_constrained =
+        handle_unused.replace("bind unused <- []", "bind unused <- Set.empty()");
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", &handle_constrained)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0407)),
+        "{diagnostics:#?}"
+    );
+    let outside_constrained = r#"function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f() -> Unit
+  bind unused <- Set.empty()
+  needPositive(n: 1)
+  ()
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", outside_constrained)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0407)),
+        "{diagnostics:#?}"
+    );
+}
+
+// 関門: 多相の関数へ空のリストを渡し、義務の型の型変数を確定させて判定を続ける形。制約の無い型変数は既定化して
+// takeEmpty を受理し、長さ 1 を求める takeNonEmpty は E0474 で断る。
+#[test]
+fn polymorphic_empty_list_argument_defaults_and_rejects() {
+    let take_empty = r#"function takeEmpty[U](xs: List[Integer], acc: List[U]{a | List.length(a) = 0}) -> Unit
+  ()
+end function
+function main() -> Unit
+  takeEmpty(xs: [1], acc: [])
+end function"#;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", take_empty)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+    let take_nonempty = take_empty
+        .replace("List.length(a) = 0", "List.length(a) = 1")
+        .replace("takeEmpty", "takeNonEmpty");
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", &take_nonempty)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0474)),
+        "{diagnostics:#?}"
+    );
+    let unrefined = r#"function takeEmpty[U](xs: List[Integer], acc: List[U]) -> Unit
+  ()
+end function
+function main() -> Unit
+  takeEmpty(xs: [1], acc: [])
+end function"#;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", unrefined)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+    let identity = r#"function takeEmpty[U](xs: List[Integer], acc: List[U]) -> Unit
+  ()
+end function
+function identity[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  takeEmpty(xs: [1], acc: identity(x: []))
+end function"#;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", identity)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+    let refined_identity = identity.replace("acc: List[U]", "acc: List[U]{a | List.length(a) = 0}");
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", &refined_identity)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0474)),
         "{diagnostics:#?}"
     );
 }

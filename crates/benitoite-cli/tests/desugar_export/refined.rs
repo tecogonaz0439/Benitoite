@@ -950,15 +950,15 @@ fn retainable(
             }
         } else if let Some(p) = p.get("obsEq") {
             // Lean の `ValueSlot.retainableAt` の `obsEq`: data は data の位置、
-            // list は焦点を読まない層だけを残す。
+            // list は焦点を直接の位置で読む層だけを残す。
             let data = *s == Sort::Data
                 && p["sort"] == "data"
                 && data_position(&p["left"], focus)
                 && data_position(&p["right"], focus);
             let list = *s == Sort::List
                 && p["sort"] == "list"
-                && !contains(&p["left"], focus)
-                && !contains(&p["right"], focus);
+                && direct(&p["left"], focus)
+                && direct(&p["right"], focus);
             if !data && !list {
                 return Ok(false);
             }
@@ -1820,6 +1820,24 @@ pub(crate) fn variables_follow_lean_closing() {
             "row {row}"
         );
     }
+    // obsEq list は、焦点が直接の変数またはスロットなら残す（Lean の `directPosition`）。
+    // 右辺がスロットそのものでも、値の項へ置き換えて層を保つ。
+    surface
+        .refinement_call(
+            call,
+            1,
+            vec![argument(Some(Sort::List), Some(bound(0)))],
+            vec![0],
+            &list_ty(integer_ty()),
+        )
+        .unwrap();
+    let obs_list = Pred::ObsEq(Sort::List, bound(0), slot(call, 0));
+    assert_eq!(
+        surface.predicate(&obs_list, &scope),
+        Ok(Image::Kept(
+            json!({"obsEq":{"sort":"list","left":{"var":{"index":0}},"right":{"var":{"index":1}}}})
+        ))
+    );
     // CallResultClosingExamples.eligible / ineligible: 基の内側の篩がスロットを参照する。
     let nested = list_ty(Ty::refined(
         integer_ty(),

@@ -2218,9 +2218,33 @@ fn resolve_arguments(
                     arity = arity.saturating_add(1);
                 }
             }
-            HoleTelescope { hole, arity }
-                .effect(&function.effect, function.params.len())
-                .unwrap_or_else(|| function.effect.clone())
+            match (HoleTelescope { hole, arity }).effect(&function.effect, function.params.len()) {
+                Some(effect) => effect,
+                None => {
+                    // 固定の引数を読む失敗の型は Lean の部分適用の規則（ValsTel が固定の引数を
+                    // 変数へ束縛し、Eff.Covers の失敗の型が一致しない）で受理されない。
+                    // 元の Bound の効果へ戻さず E0514 で断る。
+                    let expected = function
+                        .effect
+                        .failures
+                        .first()
+                        .map(|ty| ctx.show_type_with(solver, ty))
+                        .unwrap_or_default();
+                    ctx.diagnostic(
+                        crate::diag::DiagBuilder::new(crate::diag::DiagCode::E0514)
+                            .arg("expected", &expected)
+                            .arg("found", &expected)
+                            .primary(call.span)
+                            .help("convert")
+                            .build(),
+                    );
+                    IEffect {
+                        failures: Vec::new(),
+                        fixed: function.effect.fixed.clone(),
+                        var: function.effect.var,
+                    }
+                }
+            }
         } else if call.direct_callee.is_none() {
             // 関数値の呼び出しは、Lean の `E_Call` が実引数を束縛した変数として
             // 潜在の効果を具体化する。値の項へ畳んだり値のスロットへ写したりせず、
@@ -3138,12 +3162,19 @@ impl HoleTelescope {
     }
 
     /// 潜在エフェクトの失敗の型（`depth` 個の引数の束縛の下）を、穴の列の下へ写す。
-    /// 結果型と同じく、固定した引数を読む頂上の層は除き、内側で写せない層は `None`。
+    /// `Failure.Fail[T]` の `T` は不変である。頂上の層を落とさず、穴だけを読む型は
+    /// 穴の番号へ厳密に写す。固定の引数を読む型は Lean の部分適用が受理しないので
+    /// `None` を返し、呼び出し側が E0514 で断る。
     fn effect(&self, effect: &IEffect, depth: usize) -> Option<IEffect> {
         let failures = effect
             .failures
             .iter()
-            .map(|failure| self.result(failure, depth))
+            .map(|failure| {
+                if !self.ty_mappable(failure, depth, self.arity) {
+                    return None;
+                }
+                Some(self.ty(failure, depth, self.arity))
+            })
             .collect::<Option<Vec<_>>>()?;
         Some(IEffect {
             failures,

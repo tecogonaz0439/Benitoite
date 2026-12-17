@@ -1762,12 +1762,11 @@ fn erased_ty(ty: &ITy) -> crate::types::refine::ErasedTy {
                 None => ErasedTy::Other,
             },
         },
-        ITy::Param(index) => ErasedTy::TVar(*index),
+        ITy::Param(index) | ITy::Rigid { index, .. } => ErasedTy::TVar(*index),
         ITy::Con(TyCon::External(_), _, _)
         | ITy::Var(_)
         | ITy::Fn(_)
         | ITy::App(..)
-        | ITy::Rigid { .. }
         | ITy::Error => ErasedTy::Other,
     }
 }

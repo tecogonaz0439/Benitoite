@@ -64,6 +64,8 @@ struct Var {
     // この変数の型に現れてよい剛な型の節。結合と複合型への代入で範囲を狭める
     // （設計書 01-12「Built-in constraints on type parameters」の Δ）。
     clauses: Vec<NodeId>,
+    // この変数がクラス・境界などの型の制約に現れるか（篩の義務と無関係な未確定の局所を文脈から除く判定）。
+    constrained: bool,
 }
 #[derive(Default)]
 struct ContractState {
@@ -494,6 +496,60 @@ impl Solver {
             _ => Ok(()),
         }
     }
+    fn mark_ty_vars(&mut self, ty: &ITy) {
+        let mut pending = vec![ty.clone()];
+        while let Some(ty) = pending.pop() {
+            match ty {
+                ITy::Var(v) => {
+                    if let Some(node) = self.node_mut(v) {
+                        node.constrained = true;
+                    }
+                }
+                ITy::Con(_, args, _) | ITy::App(_, args) => pending.extend(args),
+                ITy::Refined(refined) => pending.push(refined.base),
+                ITy::Fn(function) => {
+                    pending.extend(function.params);
+                    pending.push(function.ret);
+                    pending.extend(function.effect.failures);
+                }
+                ITy::Param(_) | ITy::Rigid { .. } | ITy::Error => {}
+            }
+        }
+    }
+    /// 型の形を制限する制約に現れる型変数を記録する。篩の義務と無関係な未確定の局所を文脈から除く判定で、
+    /// 制約の無い変数だけからなる型を見分けるために使う。
+    #[expect(
+        clippy::wildcard_enum_match_arm,
+        reason = "型の形を制限しない制約は記録しない"
+    )]
+    pub(super) fn note_constraint(&mut self, constraint: &Constraint) {
+        match constraint {
+            Constraint::OneOf { ty, .. }
+            | Constraint::Equality { ty, .. }
+            | Constraint::Key { ty, .. }
+            | Constraint::Resource { ty, .. } => self.mark_ty_vars(ty),
+            Constraint::Class {
+                arg: IClassArg::Ty(ty),
+                ..
+            } => self.mark_ty_vars(ty),
+            Constraint::Class { .. } => {}
+            Constraint::Try {
+                target,
+                action,
+                result,
+                ..
+            } => {
+                self.mark_ty_vars(target);
+                self.mark_ty_vars(result);
+                match action {
+                    TryConstraintAction::Return { ret } => self.mark_ty_vars(ret),
+                    TryConstraintAction::Die { .. } => {}
+                }
+            }
+            // Equal・Flow・Base・EffSub・Refine は型の形を制限しない。
+            _ => {}
+        }
+    }
     pub fn fresh_ty(&mut self) -> ITy {
         let n = u32::try_from(self.vars.len()).unwrap_or(u32::MAX);
         self.vars.push(Var {
@@ -501,6 +557,7 @@ impl Solver {
             fixed: false,
             binding: None,
             clauses: self.clauses.clone(),
+            constrained: false,
         });
         ITy::Var(TyVar(n))
     }
@@ -1289,7 +1346,7 @@ impl Solver {
                     let Some(node) = self.node(v) else {
                         return false;
                     };
-                    if node.binding.is_some() || !node.clauses.is_empty() {
+                    if node.binding.is_some() || node.constrained {
                         return false;
                     }
                 }
@@ -1353,10 +1410,15 @@ impl Solver {
         self.restrict_clauses(t, &clauses)?;
         if let ITy::Var(w) = t {
             let (v, w) = (self.root(v), self.root(*w));
-            if v != w
-                && let Some(n) = self.node_mut(v)
-            {
-                n.parent = w.0;
+            if v != w {
+                let constrained = self.node(v).is_some_and(|n| n.constrained)
+                    || self.node(w).is_some_and(|n| n.constrained);
+                if let Some(n) = self.node_mut(v) {
+                    n.parent = w.0;
+                }
+                if constrained && let Some(n) = self.node_mut(w) {
+                    n.constrained = true;
+                }
                 self.provenance.connect(v.0, w.0);
             }
             return Ok(());
@@ -2469,6 +2531,12 @@ impl Solver {
         }
     }
     pub fn solve(&mut self, ctx: &mut Body<'_, '_>, constraints: Vec<Constraint>) {
+        for constraint in &constraints {
+            self.note_constraint(constraint);
+        }
+        for constraint in &ctx.constraints {
+            self.note_constraint(constraint);
+        }
         self.layers_solving = true;
         let seeds = constraints.iter().any(layers::constraint_has_layers)
             || ctx
@@ -2714,6 +2782,7 @@ impl Solver {
             *self = std::mem::take(&mut ctx.solver);
             let mut special_after = 0usize;
             for c in std::mem::take(&mut ctx.constraints) {
+                self.note_constraint(&c);
                 match c {
                     Constraint::EffSub {
                         sub,
@@ -3121,6 +3190,7 @@ impl Solver {
         let mut normal = Vec::new();
         let mut inferred_returns = Vec::new();
         for constraint in std::mem::take(&mut ctx.constraints) {
+            self.note_constraint(&constraint);
             match constraint {
                 Constraint::EffSub {
                     sub,
@@ -3800,6 +3870,7 @@ impl Solver {
         c: Constraint,
         deferred: &mut Vec<Constraint>,
     ) {
+        self.note_constraint(&c);
         match c {
             Constraint::Equal {
                 expected,
@@ -4041,6 +4112,9 @@ impl Solver {
     ) -> Vec<Constraint> {
         // 部分の比較可能性を検査しても、E0406 は元の式の外側の型を示す。
         // 診断用の型を別に保持し、誤りの伝播は従来どおり部分の型へ行う。
+        for constraint in &bounds {
+            self.note_constraint(constraint);
+        }
         let mut pending: Vec<_> = bounds.into_iter().rev().map(|c| (c, None)).collect();
         let mut unknown = BTreeMap::new();
         let mut waiting = vec![];

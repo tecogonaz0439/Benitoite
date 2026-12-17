@@ -1753,19 +1753,48 @@ pub(super) fn term_sort<S: ActionSink>(
                         tasks.push(SortTask::Push(Sort::Integer));
                         tasks.push(SortTask::Expect(argument, Sort::Integer));
                     }
-                    Term::App { head, .. } => {
+                    Term::App { head, arguments } => {
                         if let Err(error) = check_references(term, ctx, phase, meter)? {
                             return Ok(Err(error));
                         }
-                        match &head.sig.result {
-                            crate::types::refine::SortSlot::Fixed(sort) => {
-                                sorts.push(sort.clone());
-                            }
+                        if !crate::types::refine::symbol_sig_ok(&head.symbol, &head.sig)
+                            || head.sig.arguments.len() != arguments.len()
+                        {
+                            return Ok(Err(SortError::NoSort));
+                        }
+                        let result = match &head.sig.result {
+                            crate::types::refine::SortSlot::Fixed(sort) => sort.clone(),
                             crate::types::refine::SortSlot::TVar(_)
                             | crate::types::refine::SortSlot::Unobserved => {
                                 return Ok(Err(SortError::NoSort));
                             }
+                        };
+                        // 引数の sort は、参照の検査で既に数えた項を二度数えないよう、
+                        // 計上のない sort の検査で確かめる（数えの規則を変えない）。
+                        for (slot, argument) in head.sig.arguments.iter().zip(arguments.iter()) {
+                            match (slot, argument) {
+                                (
+                                    crate::types::refine::SortSlot::Fixed(expected),
+                                    Some(argument),
+                                ) => match argument.sort_result(ctx) {
+                                    Ok(found) if found == *expected => {}
+                                    Ok(found) => {
+                                        return Ok(Err(SortError::Mismatch {
+                                            expected: expected.clone(),
+                                            found,
+                                        }));
+                                    }
+                                    Err(error) => return Ok(Err(error)),
+                                },
+                                (_, Some(argument)) => {
+                                    if let Err(error) = argument.sort_result(ctx) {
+                                        return Ok(Err(error));
+                                    }
+                                }
+                                (_, None) => {}
+                            }
                         }
+                        sorts.push(result);
                     }
                 }
             }

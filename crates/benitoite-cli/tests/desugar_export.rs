@@ -5108,10 +5108,67 @@ fn list_pattern_facts_accept_and_reject_like_lean() {
 
 // リストの束縛の関係（`fieldRelation .list` の長さの等式と `obsEq .list`）と、
 // record の欄のリストの取り出しの関係（`accessorMeasure` の list を none にしたこと）を、
-// 値の束縛と取り出しの両方で通る例を Lean の受理と比べる。
+// 長さの等式を要する義務と、関係に `obsEq .list` が入ることを確かめる。
 #[test]
 fn list_relation_and_accessor_measure_accept_like_lean() {
-    let binding = "function needNonneg(xs: List[Integer]{v | 0 <= List.length(v)}) -> Unit\n  ()\nend function\nfunction f(xs: List[Integer]) -> Unit\n  bind ys <- xs\n  needNonneg(xs: ys)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    fn predicates_in_ty(
+        ty: &benitoite_core::types::Ty,
+        out: &mut Vec<benitoite_core::types::refine::Pred>,
+    ) {
+        match ty {
+            benitoite_core::types::Ty::Refined(refined) => {
+                out.push(refined.pred().clone());
+                predicates_in_ty(refined.base(), out);
+            }
+            benitoite_core::types::Ty::Con(_, arguments, _)
+            | benitoite_core::types::Ty::App(_, arguments) => {
+                for argument in arguments {
+                    predicates_in_ty(argument, out);
+                }
+            }
+            benitoite_core::types::Ty::Fn(function) => {
+                for parameter in &function.params {
+                    predicates_in_ty(parameter, out);
+                }
+                predicates_in_ty(&function.ret, out);
+            }
+            benitoite_core::types::Ty::Param(_) | benitoite_core::types::Ty::Rigid { .. } => {}
+        }
+    }
+    fn has_list_relation(predicate: &benitoite_core::types::refine::Pred) -> (bool, bool) {
+        use benitoite_core::types::refine::{Measure, Pred, Sort, Term};
+        fn walk(predicate: &Pred, length: &mut bool, obs: &mut bool) {
+            match predicate {
+                Pred::Eq(
+                    Term::Measure(Measure::ListLength, _),
+                    Term::Measure(Measure::ListLength, _),
+                ) => *length = true,
+                Pred::ObsEq(Sort::List, _, _) => *obs = true,
+                Pred::And(left, right) | Pred::Or(left, right) => {
+                    walk(left, length, obs);
+                    walk(right, length, obs);
+                }
+                Pred::Not(inner) => walk(inner, length, obs),
+                Pred::Eq(..)
+                | Pred::Le(..)
+                | Pred::Lt(..)
+                | Pred::Compare { .. }
+                | Pred::FloatClass { .. }
+                | Pred::DecimalRepresented(..)
+                | Pred::CharactersIn { .. }
+                | Pred::Member { .. }
+                | Pred::ConstructorIs { .. }
+                | Pred::ObsEq(..)
+                | Pred::True
+                | Pred::False => {}
+            }
+        }
+        let mut length = false;
+        let mut obs = false;
+        walk(predicate, &mut length, &mut obs);
+        (length, obs)
+    }
+    let binding = "function needLength(xs: List[Integer]{v | List.length(v) = 2}) -> Unit\n  ()\nend function\nfunction f(xs: List[Integer]{v | List.length(v) = 2}) -> Unit\n  bind ys <- xs\n  needLength(xs: ys)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let checked = pipeline::check_text(
         "list-relation-bind.bnt",
         binding.as_bytes(),
@@ -5121,7 +5178,24 @@ fn list_relation_and_accessor_measure_accept_like_lean() {
         },
     );
     assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
-    let accessor = "record ListBag\n  items: List[Integer]\nend record\nfunction needNonneg(xs: List[Integer]{v | 0 <= List.length(v)}) -> Unit\n  ()\nend function\nfunction f(b: ListBag) -> Unit\n  bind ys <- ListBag.items(b)\n  needNonneg(xs: ys)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let program = checked.program.unwrap();
+    let outcomes = &program.types.refine_obligations;
+    let mut length_seen = false;
+    let mut obs_seen = false;
+    for outcome in outcomes {
+        for ty in [&outcome.from, &outcome.to] {
+            let mut predicates = Vec::new();
+            predicates_in_ty(ty, &mut predicates);
+            for predicate in &predicates {
+                let (length, obs) = has_list_relation(predicate);
+                length_seen |= length;
+                obs_seen |= obs;
+            }
+        }
+    }
+    assert!(length_seen, "length relation missing: {outcomes:#?}");
+    assert!(obs_seen, "obsEq list relation missing: {outcomes:#?}");
+    let accessor = "record ListBag\n  items: List[Integer]\nend record\nfunction needSameLength(a: List[Integer], b: List[Integer]{v | List.length(v) = List.length(a)}) -> Unit\n  ()\nend function\nfunction f(b: ListBag) -> Unit\n  bind ys <- ListBag.items(b)\n  needSameLength(a: ListBag.items(b), b: ys)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let checked = pipeline::check_text(
         "list-relation-accessor.bnt",
         accessor.as_bytes(),
@@ -5131,4 +5205,27 @@ fn list_relation_and_accessor_measure_accept_like_lean() {
         },
     );
     assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
+    let program = checked.program.unwrap();
+    let outcomes = &program.types.refine_obligations;
+    let mut length_seen = false;
+    let mut obs_seen = false;
+    for outcome in outcomes {
+        for ty in [&outcome.from, &outcome.to] {
+            let mut predicates = Vec::new();
+            predicates_in_ty(ty, &mut predicates);
+            for predicate in &predicates {
+                let (length, obs) = has_list_relation(predicate);
+                length_seen |= length;
+                obs_seen |= obs;
+            }
+        }
+    }
+    assert!(
+        length_seen,
+        "accessor length relation missing: {outcomes:#?}"
+    );
+    assert!(
+        obs_seen,
+        "accessor obsEq list relation missing: {outcomes:#?}"
+    );
 }

@@ -408,6 +408,28 @@ pub fn list_slice_app(list: Term, start: Term, stop: Term) -> Term {
     }
 }
 
+/// 組込みの論理関数の署名の形（Lean の `LogicBuiltin.sigOk`）。
+pub fn logic_builtin_sig_ok(builtin: LogicBuiltin, sig: &SymbolSig) -> bool {
+    match builtin {
+        LogicBuiltin::IntDiv | LogicBuiltin::IntMod => *sig == logic_sig(),
+        LogicBuiltin::ListAt => {
+            sig.arguments == [SortSlot::Fixed(Sort::List), SortSlot::Fixed(Sort::Integer)]
+                && matches!(sig.result, SortSlot::Fixed(_))
+                && (sig.result_data.is_none() || matches!(sig.result, SortSlot::Fixed(Sort::Data)))
+        }
+        LogicBuiltin::ListSlice => *sig == list_slice_sig(),
+    }
+}
+
+/// 記号の署名の形を確かめる。組込みだけが形を持ち、利用者の関数とパラメータは
+/// 呼び出しの制約が署名を作る。
+pub fn symbol_sig_ok(symbol: &SymbolRef, sig: &SymbolSig) -> bool {
+    match symbol {
+        SymbolRef::Builtin(builtin) => logic_builtin_sig_ok(*builtin, sig),
+        SymbolRef::Defined(_) | SymbolRef::Param(_) => true,
+    }
+}
+
 /// 論理の記号（Lean の `SymbolRef`）。
 #[derive(Clone, PartialEq, Eq, Hash, Debug, PartialOrd, Ord)]
 pub enum SymbolRef {
@@ -2828,6 +2850,12 @@ impl Term {
         self.sort_checked(ctx).ok()
     }
 
+    /// sort の誤りを理由ごと返す（証明書の項の検査で、数えを変えずに引数の
+    /// sort を確かめるために公開する）。
+    pub fn sort_result(&self, ctx: &dyn SortCtx) -> Result<Sort, SortError> {
+        self.sort_checked(ctx)
+    }
+
     /// sort の誤りの理由を保ったまま sort を引く。公開の `sort` は理由を捨てる。
     fn sort_checked(&self, ctx: &dyn SortCtx) -> Result<Sort, SortError> {
         enum Task<'a> {
@@ -2910,12 +2938,32 @@ impl Term {
                     // 記号の適用は、署名の結果の sort が fixed のときその sort を持つ
                     // （Lean の `Term.Shape` の `app`）。結果が型変数か観測の無い型のときは
                     // sort を持たない。
-                    Term::App { head, .. } => {
+                    Term::App { head, arguments } => {
                         term.check_references(ctx)?;
+                        if !symbol_sig_ok(&head.symbol, &head.sig)
+                            || head.sig.arguments.len() != arguments.len()
+                        {
+                            return Err(SortError::NoSort);
+                        }
                         match &head.sig.result {
-                            SortSlot::Fixed(sort) => sorts.push(sort.clone()),
+                            SortSlot::Fixed(sort) => {
+                                tasks.push(Task::Push(sort.clone()));
+                            }
                             SortSlot::TVar(_) | SortSlot::Unobserved => {
                                 return Err(SortError::NoSort);
+                            }
+                        }
+                        for (slot, argument) in
+                            head.sig.arguments.iter().zip(arguments.iter()).rev()
+                        {
+                            match (slot, argument) {
+                                (SortSlot::Fixed(expected), Some(argument)) => {
+                                    tasks.push(Task::Expect(argument, expected.clone()));
+                                }
+                                (_, Some(argument)) => {
+                                    argument.sort_checked(ctx)?;
+                                }
+                                (_, None) => {}
                             }
                         }
                     }

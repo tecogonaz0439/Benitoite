@@ -2125,7 +2125,7 @@ Only the standard Failure.Fail takes exactly one value type argument. Standard F
 - Kind: check (error)
 - Message: incompatible failure types `Failure.Fail[{expected}]` and `Failure.Fail[{found}]` in one effect set
 - `escape_message`: failure type `{found}` cannot leave the clause of `{operation}`
-- `convert`: convert errors explicitly in a failure clause before joining effects
+- `convert`: use an explicit lambda instead of partial application, call a named function directly, or make the failure type independent of its arguments
 - `individual`: the function's uses is declared here
 - `escaped`: `{param}` is a type parameter of the operation `{operation}`; a failure of this type cannot leave the clause
 - `escaped_range`: `{param}` is a range parameter of the operation `{operation}`; a failure of this type cannot leave the clause

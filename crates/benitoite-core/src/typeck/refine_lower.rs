@@ -458,6 +458,22 @@ fn lower_div_mod(
 ) -> LowerResult {
     let left = lower(resolved, names, &binary.lhs)?;
     let right = lower(resolved, names, &binary.rhs)?;
+    match term_sort(&left, names) {
+        Some(Sort::Integer) => {}
+        Some(found) => {
+            return Err(sort_error(
+                SortError::Mismatch {
+                    expected: Sort::Integer,
+                    found,
+                },
+                binary.span,
+            ));
+        }
+        None => return Err(sort_error(SortError::NoSort, binary.span)),
+    }
+    if let Ok(Some(width)) = term_width(&left, names) {
+        check_term_literals(&right, width, binary.span)?;
+    }
     let Some(divisor) = constant_integer(&right) else {
         return Err(operator_error(binary.span, binary.op));
     };
@@ -798,12 +814,31 @@ fn term_sort(term: &Term, sorts: &dyn SortCtx) -> Option<Sort> {
         Term::Field(reference, _) => Some(reference.result.clone()),
         Term::Measure(_, _) => Some(Sort::Integer),
         Term::Add(..) | Term::Neg(_) | Term::Scale(..) => Some(Sort::Integer),
-        // 記号の適用は、署名の結果が fixed のときその sort を持つ
-        // （Lean の `Term.Shape` の `app`）。
-        Term::App { head, .. } => match &head.sig.result {
-            SortSlot::Fixed(sort) => Some(sort.clone()),
-            SortSlot::TVar(_) | SortSlot::Unobserved => None,
-        },
+        // 記号の適用は、署名の結果が fixed で、各引数が署名の引数の sort を持つとき
+        // その sort を持つ（Lean の `Term.Shape` の `app`）。
+        Term::App { head, arguments } => {
+            if !crate::types::refine::symbol_sig_ok(&head.symbol, &head.sig)
+                || head.sig.arguments.len() != arguments.len()
+            {
+                return None;
+            }
+            let SortSlot::Fixed(sort) = &head.sig.result else {
+                return None;
+            };
+            let valid = head
+                .sig
+                .arguments
+                .iter()
+                .zip(arguments.iter())
+                .all(|(slot, argument)| match (slot, argument) {
+                    (SortSlot::Fixed(expected), Some(argument)) => {
+                        term_sort(argument, sorts).as_ref() == Some(expected)
+                    }
+                    (_, Some(argument)) => term_sort(argument, sorts).is_some(),
+                    (_, None) => true,
+                });
+            valid.then(|| sort.clone())
+        }
     }
 }
 

@@ -2041,6 +2041,7 @@ impl LayerState {
                 fixed: node.fixed,
                 binding: node.binding.clone(),
                 clauses: node.clauses.clone(),
+                constrained: node.constrained,
             })
             .collect();
         let mut erased = BTreeSet::new();
