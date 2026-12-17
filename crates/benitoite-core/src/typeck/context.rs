@@ -397,6 +397,9 @@ pub(super) struct Body<'a, 'd> {
     pub effect: IEffect,
     pub ret: Option<ITy>,
     pub body_effect: IEffect,
+    /// 明示の `uses` を持つラムダの本体で、`Failure.raise` のエラー型引数を
+    /// 宣言した失敗の型に結ぶ（Lean の `E_Lam` が本体を宣言した効果の下で型付ける形）。
+    pub expected_raise_failures: Option<ITy>,
     pub diagnostics: Vec<Diagnostic>,
     pub return_annotation: Option<Span>,
     /// E0416 の再代入の修正案に使う、比較の文の位置から左辺の名前・右辺の位置への表。
@@ -591,6 +594,7 @@ impl<'a, 'd> Body<'a, 'd> {
             bindings: vec![],
             body_effect: effect.clone(),
             effect,
+            expected_raise_failures: None,
             ret,
             diagnostics: vec![],
             return_annotation: None,
@@ -1094,6 +1098,23 @@ impl<'a, 'd> Body<'a, 'd> {
     pub fn record_type(&mut self, node: NodeId, ty: ITy) {
         self.expr_types.insert(node, ty);
     }
+    /// 本体の位置で見える局所を `ValueContext` にする（注釈と lambda の `uses` の型を、
+    /// 局所を `Local` のまま篩から読めるようにする）。
+    pub(super) fn annotation_values(&self) -> ValueContext {
+        let entries = self.locals.iter().map(|(binding, ty)| {
+            // 未解決のパターンの型変数ではなく、記録済みの右辺又は宣言の型を
+            // 読む。制約を解く順を変えずに、Lean の `Ctx.Readable` と同じ局所の
+            // sort を注釈へ渡す（設計書 02-05「Declaration checks」）。
+            let ty = self.annotation_source_type(ty);
+            // 頭が決まっていれば、その sort を使う。決まっていない型変数を
+            // finalize すると Unit になるので、finalize の結果から sort を引かない。
+            let sort = itu_sort_width_head(&self.solver, &ty).map(|(sort, _)| sort);
+            let ty = self.solver.finalize(&ty, self.decls.resolved);
+            (binding, ty, sort, true)
+        });
+        ValueContext::from_outer(entries.collect::<Vec<_>>())
+    }
+
     pub fn annotation(&mut self, t: &crate::syntax::ast::TypeExpr) -> ITy {
         let before = self.decls.diagnostics.len();
         let before_aliases = self.decls.invalid_alias_uses;
@@ -1102,18 +1123,7 @@ impl<'a, 'd> Body<'a, 'd> {
         // sort を持たない局所も、述語が観測したときに署名と同じ E0469 にするため、
         // 束縛として値の文脈へ入れる。sort が引けないことと、束縛が無いことを混ぜない。
         let values = if type_expr_reads_values(t) {
-            let entries = self.locals.iter().map(|(binding, ty)| {
-                // 未解決のパターンの型変数ではなく、記録済みの右辺又は宣言の型を
-                // 読む。制約を解く順を変えずに、Lean の `Ctx.Readable` と同じ局所の
-                // sort を注釈へ渡す（設計書 02-05「Declaration checks」）。
-                let ty = self.annotation_source_type(ty);
-                // 頭が決まっていれば、その sort を使う。決まっていない型変数を
-                // finalize すると Unit になるので、finalize の結果から sort を引かない。
-                let sort = itu_sort_width_head(&self.solver, &ty).map(|(sort, _)| sort);
-                let ty = self.solver.finalize(&ty, self.decls.resolved);
-                (binding, ty, sort, true)
-            });
-            ValueContext::from_outer(entries.collect::<Vec<_>>())
+            self.annotation_values()
         } else {
             ValueContext::default()
         };
@@ -1888,9 +1898,9 @@ impl<'a, 'd> Body<'a, 'd> {
             collect_term_locals(value, &mut locals);
         }
         if locals.is_empty()
-            && let Some(entries) = self.always_kept_context(links, context)
+            && let Some(Ok(entries)) = self.always_kept_context(links, context)
         {
-            return entries;
+            return Ok(entries);
         }
         self.obligation_context(
             context,
@@ -1971,6 +1981,7 @@ impl<'a, 'd> Body<'a, 'd> {
         links: &[u32],
         context: ValueCtxId,
         seen: &mut [KeptEntryState],
+        excluded: Option<&HashSet<usize>>,
     ) -> Option<Result<(), UnresolvedContextType>> {
         let mut cursor = *links.get(usize::try_from(context.0).ok()?)?;
         while cursor != NO_CONTEXT_LINK {
@@ -1979,6 +1990,13 @@ impl<'a, 'd> Body<'a, 'd> {
             }
             let index = usize::try_from(cursor).ok()?;
             let node = self.value_contexts.get(index)?;
+            if excluded.is_some_and(|excluded| excluded.contains(&index)) {
+                cursor = match node.parent {
+                    None => NO_CONTEXT_LINK,
+                    Some(parent) => *links.get(usize::try_from(parent.0).ok()?)?,
+                };
+                continue;
+            }
             let state = match seen.get(index)? {
                 KeptEntryState::Unknown => {
                     let state = self.kept_entry_state(&node.entry);
@@ -2209,6 +2227,222 @@ impl<'a, 'd> Body<'a, 'd> {
         false
     }
 
+    /// 文脈の鎖を、表の位置と節への参照の列として内側から根まで辿る。
+    fn context_chain_with_indices(&self, context: ValueCtxId) -> Vec<(usize, &ValueCtxEntry)> {
+        let mut chain = Vec::new();
+        let mut current = Some(context);
+        while let Some(id) = current {
+            let Some(index) = usize::try_from(id.0).ok() else {
+                break;
+            };
+            let Some(entry) = self.value_contexts.get(index) else {
+                break;
+            };
+            chain.push((index, &entry.entry));
+            current = entry.parent;
+        }
+        chain
+    }
+
+    /// 型が未確定で、文脈から除く候補にできる節なら、その診断の種類を返す。
+    /// 制約の無い値の型変数だけの型に限る（`IHead::Var`・未確定の契約・制約の付いた
+    /// 型変数・関数型を含む型は、独立の検査で必ず断られることを確かめていないので除かない）。
+    fn prunable_unresolved(&self, entry: &ValueCtxEntry) -> Option<UnresolvedContextType> {
+        match entry {
+            ValueCtxEntry::Binding { binding, ty } => (self.solver.unresolved_type(ty)
+                && self.solver.only_unconstrained_vars(ty))
+            .then_some(UnresolvedContextType::Binding(*binding)),
+            ValueCtxEntry::Arg { call, ty, .. } => (self.solver.unresolved_type(ty)
+                && !defaultable_slot_core(&self.solver, ty)
+                && self.solver.only_unconstrained_vars(ty))
+            .then_some(UnresolvedContextType::Argument(*call)),
+            ValueCtxEntry::Fact { .. } => None,
+        }
+    }
+
+    /// 節が読む局所と引数のスロットを、型は zonk した形から、事実は述語から集める。
+    fn entry_dependencies(
+        &self,
+        entry: &ValueCtxEntry,
+        locals: &mut Vec<BindingId>,
+        slots: &mut Vec<(NodeId, u32)>,
+    ) {
+        match entry {
+            ValueCtxEntry::Binding { ty, .. } | ValueCtxEntry::Arg { ty, .. } => {
+                let ty = self.solver.zonk(ty);
+                collect_ty_locals(&ty, locals);
+                collect_ty_slots(&ty, slots);
+            }
+            ValueCtxEntry::Fact { pred, .. } => {
+                pred_free_locals(pred, locals);
+                collect_pred_slots(pred, slots);
+            }
+        }
+    }
+
+    /// 未確定の型を持つ節のうち、義務の型・値から参照の閉包 R に入らないものを
+    /// 文脈から除く集合を返す。R が未確定の節と交わるときと、除く候補が無いときは
+    /// `Err` を返す（今の E0407 のまま断る）。
+    fn resolve_unresolved_context(
+        &self,
+        chain: &[(usize, &ValueCtxEntry)],
+        from: &Ty,
+        to: &Ty,
+        value: Option<&Term>,
+        fallback: UnresolvedContextType,
+    ) -> Result<HashSet<usize>, UnresolvedContextType> {
+        let mut unresolved = Vec::new();
+        for &(index, entry) in chain {
+            if let Some(error) = self.prunable_unresolved(entry) {
+                unresolved.push((index, error));
+            }
+        }
+        if unresolved.is_empty() {
+            return Err(fallback);
+        }
+        // 篩の無いスカラーへ頂上の篩を忘れるだけの流れ（`Ty.LeQ.forget`）では、
+        // 出どころの頂の篩は判定に使わない。参照の閉包も基の型から取る。
+        let trivial_forget = !to.has_refinement()
+            && matches!(to, Ty::Con(_, args, _) if args.is_empty())
+            && from.base() == to;
+        let r_from = if trivial_forget { from.base() } else { from };
+        let mut r_locals = Vec::new();
+        let mut r_slots = Vec::new();
+        collect_ty_locals(&lift(r_from), &mut r_locals);
+        collect_ty_locals(&lift(to), &mut r_locals);
+        collect_ty_slots(&lift(r_from), &mut r_slots);
+        collect_ty_slots(&lift(to), &mut r_slots);
+        if let Some(value) = value {
+            collect_term_locals(value, &mut r_locals);
+            collect_term_slots(value, &mut r_slots);
+        }
+        let mut r_entries = HashSet::new();
+        loop {
+            let mut changed = false;
+            for &(index, entry) in chain {
+                if r_entries.contains(&index) {
+                    continue;
+                }
+                let needed = match entry {
+                    ValueCtxEntry::Binding { binding, .. } => r_locals.contains(binding),
+                    ValueCtxEntry::Arg {
+                        call, index: slot, ..
+                    } => r_slots.contains(&(*call, *slot)),
+                    ValueCtxEntry::Fact { pred, .. } => {
+                        let mut locals = Vec::new();
+                        pred_free_locals(pred, &mut locals);
+                        let mut slots = Vec::new();
+                        collect_pred_slots(pred, &mut slots);
+                        locals.iter().any(|binding| r_locals.contains(binding))
+                            || slots.iter().any(|slot| r_slots.contains(slot))
+                    }
+                };
+                if needed {
+                    r_entries.insert(index);
+                    self.entry_dependencies(entry, &mut r_locals, &mut r_slots);
+                    changed = true;
+                }
+            }
+            if !changed {
+                break;
+            }
+        }
+        for &(index, error) in &unresolved {
+            if r_entries.contains(&index) {
+                return Err(error);
+            }
+        }
+        let mut excluded = HashSet::new();
+        let mut removed_locals: Vec<BindingId> = Vec::new();
+        let mut removed_slots: Vec<(NodeId, u32)> = Vec::new();
+        fn push_unique<T: PartialEq>(values: &mut Vec<T>, value: T) {
+            if !values.contains(&value) {
+                values.push(value);
+            }
+        }
+        for &(index, _) in &unresolved {
+            excluded.insert(index);
+            let Some((_, entry)) = chain.iter().find(|(position, _)| *position == index) else {
+                return Err(fallback);
+            };
+            match entry {
+                ValueCtxEntry::Binding { binding, .. } => {
+                    push_unique(&mut removed_locals, *binding)
+                }
+                ValueCtxEntry::Arg {
+                    call, index: slot, ..
+                } => push_unique(&mut removed_slots, (*call, *slot)),
+                ValueCtxEntry::Fact { .. } => {}
+            }
+        }
+        loop {
+            let mut changed = false;
+            for &(index, entry) in chain {
+                if excluded.contains(&index) {
+                    continue;
+                }
+                let mut locals = Vec::new();
+                let mut slots = Vec::new();
+                self.entry_dependencies(entry, &mut locals, &mut slots);
+                if locals
+                    .iter()
+                    .any(|binding| removed_locals.contains(binding))
+                    || slots.iter().any(|slot| removed_slots.contains(slot))
+                {
+                    excluded.insert(index);
+                    match entry {
+                        ValueCtxEntry::Binding { binding, .. } => {
+                            push_unique(&mut removed_locals, *binding)
+                        }
+                        ValueCtxEntry::Arg {
+                            call, index: slot, ..
+                        } => push_unique(&mut removed_slots, (*call, *slot)),
+                        ValueCtxEntry::Fact { .. } => {}
+                    }
+                    changed = true;
+                }
+            }
+            if !changed {
+                break;
+            }
+        }
+        for &(index, entry) in chain {
+            if excluded.contains(&index) {
+                continue;
+            }
+            let mut locals = Vec::new();
+            let mut slots = Vec::new();
+            self.entry_dependencies(entry, &mut locals, &mut slots);
+            if locals
+                .iter()
+                .any(|binding| removed_locals.contains(binding))
+                || slots.iter().any(|slot| removed_slots.contains(slot))
+            {
+                return Err(fallback);
+            }
+        }
+        let mut obligation_locals = Vec::new();
+        let mut obligation_slots = Vec::new();
+        collect_ty_locals(&lift(r_from), &mut obligation_locals);
+        collect_ty_locals(&lift(to), &mut obligation_locals);
+        collect_ty_slots(&lift(r_from), &mut obligation_slots);
+        collect_ty_slots(&lift(to), &mut obligation_slots);
+        if let Some(value) = value {
+            collect_term_locals(value, &mut obligation_locals);
+            collect_term_slots(value, &mut obligation_slots);
+        }
+        if obligation_locals
+            .iter()
+            .any(|binding| removed_locals.contains(binding))
+            || obligation_slots
+                .iter()
+                .any(|slot| removed_slots.contains(slot))
+        {
+            return Err(fallback);
+        }
+        Ok(excluded)
+    }
+
     fn obligation_context(
         &self,
         context: ValueCtxId,
@@ -2218,22 +2452,30 @@ impl<'a, 'd> Body<'a, 'd> {
         narrow: bool,
         keep: SlotKeep<'_>,
     ) -> Result<Vec<ValueCtxEntry>, UnresolvedContextType> {
+        self.obligation_context_excluding(context, from, to, value, narrow, keep, None)
+    }
+
+    fn obligation_context_excluding(
+        &self,
+        context: ValueCtxId,
+        from: &Ty,
+        to: &Ty,
+        value: Option<&Term>,
+        narrow: bool,
+        keep: SlotKeep<'_>,
+        excluded: Option<&HashSet<usize>>,
+    ) -> Result<Vec<ValueCtxEntry>, UnresolvedContextType> {
         // 文脈の鎖を節の写しの列にせず、節への参照の列として辿る。鎖の全体を
         // 写すと、本体の長さと義務の数の積になり、長い本体で義務が多いと
         // 二乗の確保になる（設計書 02-05「Post-body checks」）。
-        let mut chain = Vec::new();
-        let mut current = Some(context);
-        while let Some(id) = current {
-            let Some(entry) = usize::try_from(id.0)
-                .ok()
-                .and_then(|index| self.value_contexts.get(index))
-            else {
-                break;
-            };
-            chain.push(&entry.entry);
-            current = entry.parent;
-        }
-        obligation_context_refs(
+        let all = self.context_chain_with_indices(context);
+        let chain: Vec<&ValueCtxEntry> = all
+            .iter()
+            .filter_map(|(index, entry)| {
+                (!excluded.is_some_and(|excluded| excluded.contains(index))).then_some(*entry)
+            })
+            .collect();
+        let result = obligation_context_refs(
             &chain,
             &self.solver,
             self.decls.resolved,
@@ -2244,7 +2486,23 @@ impl<'a, 'd> Body<'a, 'd> {
                 narrow,
                 bound_slots: keep,
             },
-        )
+        );
+        match result {
+            Ok(entries) => Ok(entries),
+            Err(error) if excluded.is_none() => {
+                let excluded = self.resolve_unresolved_context(&all, from, to, value, error)?;
+                self.obligation_context_excluding(
+                    context,
+                    from,
+                    to,
+                    value,
+                    narrow,
+                    keep,
+                    Some(&excluded),
+                )
+            }
+            Err(error) => Err(error),
+        }
     }
 
     /// 証明に使う文脈から、義務の型・値が参照しない引数の節を除く。
@@ -4525,8 +4783,11 @@ impl<'a, 'd> Body<'a, 'd> {
             // 型引数の位置も含め、refl / forget だけで成り立つ包含は、未確定の
             // 型引数によらない。出力と同じ既定化で具体化し、義務の分解と文脈の検査は
             // 下で通常どおり行う（設計書 01-12「Surface checking and acceptance with refinements」）。
+            let unresolved_only_vars = self.solver.only_unconstrained_vars(&obligation.from)
+                && self.solver.only_unconstrained_vars(&obligation.to);
             if (self.solver.unresolved_type(&obligation.from)
                 || self.solver.unresolved_type(&obligation.to))
+                && !unresolved_only_vars
                 && !self.type_independent_subtyping(&from, &to, obligation.value.as_ref())
             {
                 // 誤りの型を含む流れでは、その誤りを報告した制約が型変数を誤りの型にしない
@@ -4599,34 +4860,70 @@ impl<'a, 'd> Body<'a, 'd> {
                     collect_term_locals(value, &mut obligation_locals);
                 }
             }
-            let skip_context = if trivial && obligation_locals.is_empty() {
-                match self.always_kept_resolved(&context_links, obligation.ctx, &mut kept_states) {
-                    Some(Ok(())) => true,
-                    Some(Err(error)) => {
-                        self.diagnostics.push(
-                            self.unresolved_context_diagnostic(error, obligation.reason.span),
-                        );
-                        continue;
+            let skip_context =
+                if trivial && obligation_locals.is_empty() {
+                    match self.always_kept_resolved(
+                        &context_links,
+                        obligation.ctx,
+                        &mut kept_states,
+                        None,
+                    ) {
+                        Some(Ok(())) => true,
+                        Some(Err(error)) => {
+                            let chain = self.context_chain_with_indices(obligation.ctx);
+                            let excluded = match self.resolve_unresolved_context(
+                                &chain,
+                                &from,
+                                &to,
+                                obligation.value.as_ref(),
+                                error,
+                            ) {
+                                Ok(excluded) => excluded,
+                                Err(error) => {
+                                    self.diagnostics.push(self.unresolved_context_diagnostic(
+                                        error,
+                                        obligation.reason.span,
+                                    ));
+                                    continue;
+                                }
+                            };
+                            match self.always_kept_resolved(
+                                &context_links,
+                                obligation.ctx,
+                                &mut kept_states,
+                                Some(&excluded),
+                            ) {
+                                Some(Ok(())) => true,
+                                Some(Err(error)) => {
+                                    self.diagnostics.push(self.unresolved_context_diagnostic(
+                                        error,
+                                        obligation.reason.span,
+                                    ));
+                                    continue;
+                                }
+                                None => false,
+                            }
+                        }
+                        None => false,
                     }
-                    None => false,
-                }
-            } else if trivial {
-                // 義務の型か値の項が局所を読む自明な義務（値と lambda を混ぜた呼び出しの
-                // 値の引数など）。読む局所の節がどれも、確定した型を持ち局所を読まない
-                // 節なら、従来の経路の閉包はその節と常に残す節だけで止まり、未確定の型も
-                // 文脈に無い局所も現れない。このときだけ文脈を省く。そうでなければ従来の
-                // 経路で文脈を作り、同じ診断を同じ位置に出す（性能の short の higher-0-300）。
-                let entries = binding_entries.get_or_insert_with(|| self.binding_entry_indices());
-                self.trivial_context_closed(
-                    &context_links,
-                    obligation.ctx,
-                    &obligation_locals,
-                    entries,
-                    &mut kept_states,
-                )
-            } else {
-                false
-            };
+                } else if trivial {
+                    // 義務の型か値の項が局所を読む自明な義務（値と lambda を混ぜた呼び出しの
+                    // 値の引数など）。読む局所の節がどれも、確定した型を持ち局所を読まない
+                    // 節なら、従来の経路の閉包はその節と常に残す節だけで止まり、未確定の型も
+                    // 文脈に無い局所も現れない。このときだけ文脈を省く。そうでなければ従来の
+                    // 経路で文脈を作り、同じ診断を同じ位置に出す（性能の short の higher-0-300）。
+                    let entries =
+                        binding_entries.get_or_insert_with(|| self.binding_entry_indices());
+                    self.trivial_context_closed(
+                        &context_links,
+                        obligation.ctx,
+                        &obligation_locals,
+                        entries,
+                        &mut kept_states,
+                    )
+                } else {
+                    false
+                };
             let (entries_len, has_fact, context) = if skip_context {
                 (0, false, Vec::new())
             } else {

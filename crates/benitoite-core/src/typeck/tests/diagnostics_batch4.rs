@@ -215,7 +215,7 @@ fn same_named_types_use_one_qualification_table() {
         (
             "function(x: B.Box) -> Unit uses Failure.Fail[B.Box]",
             "function(x: B.Box) -> Unit uses Failure.Fail[A.Box]",
-            "incompatible failure types `B.Box` and `A.Box` in one effect set",
+            "incompatible failure types `Failure.Fail[B.Box]` and `Failure.Fail[A.Box]` in one effect set",
         ),
     ] {
         let source = format!(

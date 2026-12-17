@@ -1,6 +1,6 @@
 //! 式と基本パターンから制約を作る（設計書 02-05「Constraint generation」）。
 use super::{
-    context::{Body, BodyReturn, JoinRecord, JoinSource, ReturnOwner, fixed, lift, reason},
+    context::{Body, BodyReturn, IArg, JoinRecord, JoinSource, ReturnOwner, fixed, lift, reason},
     decls::Decls,
     infer::*,
     refine_ctx::{bind_param_locals, bind_result_locals},
@@ -689,7 +689,21 @@ pub(super) fn name(ctx: &mut Body<'_, '_>, e: &NameExpr, direct_with: bool) -> I
         | BindingKind::TypeParam { .. }
         | BindingKind::RangeParam { .. }
         | BindingKind::EffectVar { .. }
-        | BindingKind::RefinementBinder => ctx.instantiate(e.id, e.span, id).0,
+        | BindingKind::RefinementBinder => {
+            let function = ctx.instantiate(e.id, e.span, id).0;
+            if ctx.decls.index.failure_raise() == Some(id)
+                && let Some(expected) = ctx.expected_raise_failures.clone()
+                && let Some((args, _)) = ctx.type_args.get(e.id).cloned()
+                && let Some(IArg::Ty(error)) = args.get(1)
+            {
+                ctx.add(Constraint::Equal {
+                    expected,
+                    found: error.clone(),
+                    reason: reason(e.span, ReasonKind::Call),
+                });
+            }
+            function
+        }
     }
 }
 /// 構成子を値として使う形の関数型。宣言した欄の型（篩を含む）を引数にする。
@@ -970,7 +984,12 @@ fn apply(
     if let Some(ITy::Fn(function)) = &function
         && function.params.len() == args.len()
         && is_user_module(ctx)
-        && super::calls::ret_needs_arg_slots(&function.ret)
+        && (super::calls::ret_needs_arg_slots(&function.ret)
+            || function
+                .effect
+                .failures
+                .iter()
+                .any(super::calls::ret_needs_arg_slots))
     {
         return apply_dependent(ctx, node, function, args, span);
     }
@@ -1105,35 +1124,6 @@ fn apply_dependent(
         .map(|(index, param)| super::calls::bind_parameter(node, index, param))
         .collect();
     let expected_ret = super::calls::bind_result(node, function.params.len(), &function.ret);
-    // 呼び出しの関数型は形だけで比べる。引数の篩は引数ごとの義務が扱う
-    // （`calls::resolve_arguments` の `result_needs_arg_slots` の分岐と同じ）。
-    ctx.add(Constraint::Equal {
-        expected: super::calls::erase_parameter_refinements(&ITy::Fn(Box::new(IFnTy {
-            contract: function.contract.clone(),
-            params: function
-                .params
-                .iter()
-                .map(super::calls::strip_refined)
-                .collect(),
-            ret: super::calls::strip_refined(&function.ret),
-            effect: effect.clone(),
-        }))),
-        // 呼ぶ値が変数のときも、値の署名から引いた関数の形で引数と結果を消す。
-        // 解く前の変数のままでは、篩を落とした形と変数の値が食い違う。
-        found: super::calls::erase_parameter_refinements(&super::calls::strip_function(&ITy::Fn(
-            Box::new(function.clone()),
-        ))),
-        reason: reason(span, ReasonKind::Call),
-    });
-    ctx.add(Constraint::Equal {
-        expected: expected_ret.clone(),
-        found: ret.clone(),
-        reason: {
-            let mut r = reason(span, ReasonKind::CallArg { index: 0 });
-            r.priority = Priority::Declared;
-            r
-        },
-    });
     let saved = ctx.value_context;
     let user = is_user_module(ctx);
     let mut candidates = Vec::with_capacity(args.len());
@@ -1155,6 +1145,56 @@ fn apply_dependent(
         });
     }
     let call_context = if user { ctx.value_context } else { None };
+    // 関数型の失敗の型も引数の下にあり、パイプの適用では引数をスロットへ写す。
+    // 値の項へ畳むと Lean の `E_PipeCall*` が束縛した変数として具体化する形と
+    // 食い違うので、スロットのまま残す。
+    let bound_effect = IEffect {
+        failures: function
+            .effect
+            .failures
+            .iter()
+            .map(|failure| {
+                if super::calls::ret_needs_arg_slots(failure) {
+                    super::calls::bind_result(node, function.params.len(), failure)
+                } else {
+                    failure.clone()
+                }
+            })
+            .collect(),
+        fixed: function.effect.fixed.clone(),
+        var: function.effect.var,
+    };
+    // 呼び出しの関数型は形だけで比べる。引数の篩は引数ごとの義務が扱う
+    // （`calls::resolve_arguments` の `result_needs_arg_slots` の分岐と同じ）。
+    let mut bound_function = function.clone();
+    bound_function.effect = bound_effect;
+    ctx.add(Constraint::Equal {
+        expected: super::calls::erase_parameter_refinements(&ITy::Fn(Box::new(IFnTy {
+            contract: function.contract.clone(),
+            params: function
+                .params
+                .iter()
+                .map(super::calls::strip_refined)
+                .collect(),
+            ret: super::calls::strip_refined(&function.ret),
+            effect: effect.clone(),
+        }))),
+        // 呼ぶ値が変数のときも、値の署名から引いた関数の形で引数と結果を消す。
+        // 解く前の変数のままでは、篩を落とした形と変数の値が食い違う。
+        found: super::calls::erase_parameter_refinements(&super::calls::strip_function(&ITy::Fn(
+            Box::new(bound_function),
+        ))),
+        reason: reason(span, ReasonKind::Call),
+    });
+    ctx.add(Constraint::Equal {
+        expected: expected_ret.clone(),
+        found: ret.clone(),
+        reason: {
+            let mut r = reason(span, ReasonKind::CallArg { index: 0 });
+            r.priority = Priority::Declared;
+            r
+        },
+    });
     if let Some(id) = call_context {
         ctx.call_contexts.insert(node, id);
         ctx.call_results.insert(
@@ -2225,16 +2265,44 @@ fn lambda(ctx: &mut Body<'_, '_>, e: &LambdaExpr) -> ITy {
         e.ret.as_ref().map(TypeExpr::span),
     );
     let old_owner = std::mem::replace(&mut ctx.return_owner, ReturnOwner::Lambda);
+    let prologue = lambda_prologue(ctx, e);
     ctx.lambda_stack.push(e.id);
     let body = ctx.block_in(&e.body, effect.clone(), Some(ret.clone()));
     ctx.lambda_stack.pop();
     ctx.lambda_return_expected.pop();
     ctx.return_owner = old_owner;
     ctx.return_annotation = old_annotation;
-    let result = lambda_result(ctx, e, ret, effect, params, body, &param_bindings);
+    let result = lambda_result(ctx, e, ret, effect, params, body, &param_bindings, prologue);
     ctx.value_context = saved_context;
     result
 }
+/// ラムダの本体へ入る前に、`uses` の失敗の型を引数の局所の下で下ろし、
+/// 本体の `Failure.raise` が宣言した失敗の型で引数を照合できるようにする。
+/// 再帰するラムダの枠を増やさないよう、局所の写しと退避はこの関数の箱へ置く。
+struct LambdaPrologue {
+    declared_effect: Option<IEffect>,
+    old_raise: Option<ITy>,
+}
+
+#[inline(never)]
+fn lambda_prologue(ctx: &mut Body<'_, '_>, e: &LambdaExpr) -> Box<LambdaPrologue> {
+    let declared_effect = e.uses.as_ref().map(|u| {
+        let annotation_values = ctx.annotation_values();
+        let (uses, _) = ctx
+            .decls
+            .uses_with_values(Some(u), &ctx.scope, Some(&annotation_values));
+        fixed(uses)
+    });
+    let old_raise = ctx.expected_raise_failures.take();
+    ctx.expected_raise_failures = declared_effect
+        .as_ref()
+        .and_then(|effect| (effect.failures.len() == 1).then(|| effect.failures[0].clone()));
+    Box::new(LambdaPrologue {
+        declared_effect,
+        old_raise,
+    })
+}
+
 // 本体から戻った後の制約・AST の複製を、ラムダの各段の枠から分ける
 // （設計書 02-03「Nesting depth」）。
 #[inline(never)]
@@ -2246,7 +2314,13 @@ fn lambda_result(
     params: Vec<ITy>,
     body: ITy,
     param_bindings: &[BindingId],
+    prologue: Box<LambdaPrologue>,
 ) -> ITy {
+    let LambdaPrologue {
+        declared_effect,
+        old_raise,
+    } = *prologue;
+    ctx.expected_raise_failures = old_raise;
     let end = body_end(&e.body);
     ctx.body_returns.insert(
         end,
@@ -2258,22 +2332,21 @@ fn lambda_result(
     );
     ctx.lambda_body_ends.insert(e.body.span, end);
     equal(ctx, basic(B::UNIT), body, end, ReasonKind::FnBody);
-    let exposed = if let Some(u) = &e.uses {
-        let (uses, _) = ctx.decls.uses(Some(u), &ctx.scope);
-        let fixed = fixed(uses);
-        let mut r = reason(e.span, ReasonKind::LambdaUses);
-        r.related = Some(u.span);
-        ctx.add(Constraint::EffSub {
-            relation: crate::typeck::infer::EffectRelation::Cover,
-            sub: effect.clone(),
-            sup: fixed.clone(),
-            reason: r,
-        });
+    let exposed = if let Some(fixed) = declared_effect {
+        if let Some(u) = &e.uses {
+            let mut r = reason(e.span, ReasonKind::LambdaUses);
+            r.related = Some(u.span);
+            ctx.add(Constraint::EffSub {
+                relation: crate::typeck::infer::EffectRelation::Cover,
+                sub: effect.clone(),
+                sup: fixed.clone(),
+                reason: r,
+            });
+        }
         fixed
     } else {
         effect.clone()
     };
-    ctx.lambda_effects.insert(e.id, exposed.clone());
     // 本体の呼び出しを検査した時点ではラムダの宣言した潜在エフェクトが
     // まだ無い。`uses` を書いたラムダは決まったここで、開いた範囲が宣言に
     // 覆われるかを比べる。`uses` を書かないラムダの潜在エフェクトは本体から
@@ -2342,6 +2415,7 @@ fn lambda_result(
     } else {
         (params, ret, exposed)
     };
+    ctx.lambda_effects.insert(e.id, value_effect.clone());
     ITy::Fn(Box::new(IFnTy {
         contract: IContract::Known(e.params.iter().map(|p| p.name.text.clone()).collect()),
         params: value_params,

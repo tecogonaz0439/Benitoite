@@ -218,6 +218,28 @@ impl BoundKind {
     }
 }
 
+/// Flow の芯の比較で、関数型の潜在エフェクトの失敗の型だけは篩を残す。
+/// 失敗の型の篩は義務ではなく効果の不変な成分として比べるためである。
+/// 引数・結果・型引数の篩は、対応する義務が扱うので従来どおり消す。
+fn erase_flow_refinements(ty: &ITy) -> ITy {
+    match ty {
+        ITy::Refined(refined) => erase_flow_refinements(&refined.base),
+        ITy::Con(con, args, index) => ITy::Con(
+            *con,
+            args.iter().map(erase_flow_refinements).collect(),
+            index.clone(),
+        ),
+        ITy::App(head, args) => ITy::App(*head, args.iter().map(erase_flow_refinements).collect()),
+        ITy::Fn(function) => ITy::Fn(Box::new(IFnTy {
+            contract: function.contract.clone(),
+            params: function.params.iter().map(erase_flow_refinements).collect(),
+            ret: erase_flow_refinements(&function.ret),
+            effect: function.effect.clone(),
+        })),
+        ITy::Var(_) | ITy::Param(_) | ITy::Rigid { .. } | ITy::Error => ty.clone(),
+    }
+}
+
 impl Solver {
     pub(super) fn source_signature(&self, ty: &ITy) -> ITy {
         let mut current = ty;
@@ -1257,6 +1279,29 @@ impl Solver {
         }
         false
     }
+    /// 未確定の型が、制約の無い値の型変数だけからなるか。`IHead::Var`・未確定の契約・
+    /// 制約の付いた型変数・関数型を含むときは偽にする（文脈から除く候補にしない）。
+    pub(super) fn only_unconstrained_vars(&self, t: &ITy) -> bool {
+        let mut pending = vec![self.zonk(t)];
+        while let Some(t) = pending.pop() {
+            match t {
+                ITy::Var(v) => {
+                    let Some(node) = self.node(v) else {
+                        return false;
+                    };
+                    if node.binding.is_some() || !node.clauses.is_empty() {
+                        return false;
+                    }
+                }
+                ITy::Con(_, args, _) => pending.extend(args),
+                ITy::Refined(refined) => pending.push(refined.base),
+                ITy::Param(_) | ITy::Rigid { .. } => {}
+                ITy::Fn(_) | ITy::App(..) | ITy::Error => return false,
+            }
+        }
+        true
+    }
+
     pub fn contains_error(&self, t: &ITy) -> bool {
         has_error(&self.zonk(t))
     }
@@ -1744,8 +1789,8 @@ impl Solver {
         let target = self.zonk(to);
         let source = self.zonk(from);
         (
-            super::generate::erase_refinements(&source).unwrap_or(source),
-            super::generate::erase_refinements(&target).unwrap_or(target),
+            erase_flow_refinements(&source),
+            erase_flow_refinements(&target),
         )
     }
     fn flow_inner(&mut self, a: &ITy, b: &ITy, r: &Reason) -> Result<bool, DiagCode> {
@@ -2146,6 +2191,16 @@ impl Solver {
             // 両側が同じ形に見えても、内側の篩が違う（スロットを参照する側の
             // 篩は表示しない）。違いが読めない診断にしない。
             d = d.note("hidden_refinement");
+        }
+        if code == DiagCode::E0514
+            && zonked_expected != zonked_found
+            && (zonked_expected.has_refinement() || zonked_found.has_refinement())
+            && super::generate::erase_refinements(&zonked_expected)
+                == super::generate::erase_refinements(&zonked_found)
+        {
+            // 基の型が同じで篩だけが違う合流は、篩を表示できない場合でも
+            // 何が食い違うかを注記で示す。
+            d = d.note("same_base");
         }
         if code == DiagCode::E0454 {
             d = d.note("contracts");

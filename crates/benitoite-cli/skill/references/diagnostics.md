@@ -1682,6 +1682,7 @@ Use named arguments consistently in a call.
 - Kind: check (error)
 - Message: this function has no parameter named `{name}`
 - `available`: available parameters, in declaration order: {names}
+- `rename`: rename this label to `{suggested}`
 
 An argument label must name a parameter of the function contract.
 
@@ -2122,13 +2123,14 @@ Only the standard Failure.Fail takes exactly one value type argument. Standard F
 ## E0514
 
 - Kind: check (error)
-- Message: incompatible failure types `{expected}` and `{found}` in one effect set
+- Message: incompatible failure types `Failure.Fail[{expected}]` and `Failure.Fail[{found}]` in one effect set
 - `escape_message`: failure type `{found}` cannot leave the clause of `{operation}`
 - `convert`: convert errors explicitly in a failure clause before joining effects
 - `individual`: the function's uses is declared here
 - `escaped`: `{param}` is a type parameter of the operation `{operation}`; a failure of this type cannot leave the clause
 - `escaped_range`: `{param}` is a range parameter of the operation `{operation}`; a failure of this type cannot leave the clause
 - `clause`: the clause of `{operation}`
+- `same_base`: the failure types have the same base type; their refinements differ
 - `escape`: handle the failure inside the clause of `{operation}`, or raise a value whose type does not mention `{param}`
 
 A source computation can have at most one invariant failure type. A failure type that mentions a type or range parameter bound by a handler clause cannot leave that clause.

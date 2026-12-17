@@ -9202,3 +9202,452 @@ fn refinement_named_argument_labels_match_declarations() {
     assert_eq!(diagnostics[0].code, Some(C::E0451));
     assert_eq!(diagnostics[0].helps[0].edits[0].replacement, "checked");
 }
+
+// 関門: 型の決まらない局所が義務から参照されないなら、その局所と、それを参照する
+// 型の決まった束縛・事実を記録する文脈から除いて受理する（TODO-351 A''）。
+#[test]
+fn unresolved_context_is_removed_when_obligations_do_not_reference_it() {
+    let outer_refined = r#"record P
+ a: Integer
+end record
+function main() -> Unit
+ ()
+end function
+function f(n: Integer{v | 0 < v}) -> Unit
+ bind g <- lambda(x)
+ bind z <- P(a: n)
+ ()
+ end lambda
+ ()
+end function"#;
+    let outer_annotated = outer_refined.replace("lambda(x)", "lambda(x: Integer)");
+    let block_refined = r#"data Opt[T]
+ Some(T)
+ None
+end data
+function main() -> Unit
+ ()
+end function
+function f() -> Boolean
+ bind p <- Opt.None
+ bind b <- Opt.isSome(p)
+ return block
+ b
+ end block
+end function"#;
+    let block_annotated =
+        block_refined.replace("bind p <- Opt.None", "bind p: Opt[Integer] <- Opt.None");
+    let phantom = r#"record Phantom[A]
+  tag: Integer{v | 0 < v}
+end record
+function f() -> Unit
+  bind x <- Phantom(tag: 1)
+  ()
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let phantom_annotated = phantom.replace(
+        "bind x <- Phantom(tag: 1)",
+        "bind x: Phantom[Integer] <- Phantom(tag: 1)",
+    );
+    let dangling_typed_binding = r#"function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f() -> Unit
+  bind xs <- []
+  bind g <- lambda(k: Integer{v | v = List.length(xs)})
+    needPositive(n: 1)
+  end lambda
+  ()
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let dangling_fact = r#"function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f() -> Unit
+  bind xs <- []
+  if List.length(xs) > 0 then
+    needPositive(n: 1)
+  end if
+  ()
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let accepted = [
+        outer_refined,
+        outer_annotated.as_str(),
+        block_refined,
+        block_annotated.as_str(),
+        phantom,
+        phantom_annotated.as_str(),
+        dangling_typed_binding,
+        dangling_fact,
+    ];
+    for source in accepted {
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+            "{source}\n{diagnostics:#?}"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+            "{source}\n{diagnostics:#?}"
+        );
+    }
+    let need = "function need[U](xs: List[Integer], acc: List[U]{a | List.length(a) = 1}) -> Unit\n ()\nend function\n";
+    let empty = [
+        format!("{need}function main() -> Unit\n need(xs: [1], acc: [])\nend function"),
+        format!("{need}function main() -> Unit\n bind ys: List[Integer] <- []\n need(xs: [1], acc: ys)\nend function"),
+        "import Benitoite.Unofficial.NonEmptyList\nfunction main() -> Unit\n bind _ <- NonEmptyList.head([])\n ()\nend function".to_string(),
+        "import Benitoite.Unofficial.NonEmptyList\nfunction main() -> Unit\n bind _: Integer <- NonEmptyList.head([])\n ()\nend function".to_string(),
+        r#"import Benitoite.Unofficial.Range
+function index(xs: List[Integer], i: Integer) -> Unit
+ match Range.checkIndex(index: i, values: xs) with
+ case Result.Ok(c) ->
+  bind _ <- Range.getFrom(checked: c, ys: [])
+  ()
+ case Result.Error(_) -> ()
+ end match
+end function
+function main() -> Unit
+ ()
+end function"#.to_string(),
+        r#"import Benitoite.Unofficial.Range
+function index(xs: List[Integer], i: Integer) -> Unit
+ match Range.checkIndex(index: i, values: xs) with
+ case Result.Ok(c) ->
+  bind ys: List[Integer] <- []
+  bind _ <- Range.getFrom(checked: c, ys: ys)
+  ()
+ case Result.Error(_) -> ()
+ end match
+end function
+function main() -> Unit
+ ()
+end function"#.to_string(),
+    ];
+    for source in empty {
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", &source)], false);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| matches!(diagnostic.code, Some(C::E0407 | C::E0474))),
+            "{source}\n{diagnostics:#?}"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+            "{source}\n{diagnostics:#?}"
+        );
+    }
+    // R の局所と U の局所の両方に触れる事実は R に入れる（E0407 を保つ）。
+    let overlap = r#"function needZero(n: Integer{v | v = 0}) -> Unit
+  ()
+end function
+function f(n: Integer) -> Unit
+  bind g <- lambda(x, y)
+    if n = 0 and x = y then
+      needZero(n: n)
+    end if
+    ()
+  end lambda
+  ()
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", overlap)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0407)),
+        "{diagnostics:#?}"
+    );
+    // 束縛だけを参照する型の決まった局所は、束縛とともに除く。
+    let phantom_zero = phantom.replace("tag: 1", "tag: 0");
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", &phantom_zero)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0474)),
+        "{diagnostics:#?}"
+    );
+}
+
+// 関門: 明示のラムダの潜在の効果の型を引数の下で下ろして受理し、その本体の
+// Failure.raise のエラー型を宣言した失敗の型で照合する（TODO-360 B''）。
+#[test]
+fn explicit_lambda_dependent_effect_and_raise() {
+    let make = r#"import Benitoite.Unofficial.Failure
+function make() -> function(n: Integer) -> Integer uses Failure.Fail[Integer{v | v = n}]
+  return lambda(n: Integer) -> Integer uses Failure.Fail[Integer{v | v = n}]
+    return n
+  end lambda
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let (_, _, out, diagnostics) = check_files(&[("main.bnt", make)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+    let lambda = out
+        .expr_types
+        .iter()
+        .find_map(|(_, ty)| match ty {
+            Ty::Fn(function) if function.param_names == ["n"] && function.is_dependent() => {
+                Some(function)
+            }
+            _ => None,
+        })
+        .unwrap_or_else(|| panic!("dependent lambda type missing: {out:#?}"));
+    assert!(
+        lambda
+            .effects
+            .failures
+            .iter()
+            .any(|ty| matches!(ty, Ty::Refined(_))),
+        "{lambda:#?}"
+    );
+    let raise_ok = make.replace("return n", "return Failure.raise(error: n)");
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", &raise_ok)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+    let raise_bad = make.replace("return n", "return Failure.raise(error: n + 1)");
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", &raise_bad)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0474)),
+        "{diagnostics:#?}"
+    );
+    // 引数に依存しない uses のラムダは依存する関数型に倒れない。
+    let independent = r#"import Benitoite.Unofficial.Failure
+function make() -> function(n: Integer) -> Integer uses Failure.Fail[Integer{v | 0 < v}]
+  return lambda(n: Integer) -> Integer uses Failure.Fail[Integer{v | 0 < v}]
+    return n
+  end lambda
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let (_, _, out, diagnostics) = check_files(&[("main.bnt", independent)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+    let independent_fn = out
+        .expr_types
+        .iter()
+        .find_map(|(_, ty)| match ty {
+            Ty::Fn(function) if function.param_names == ["n"] => Some(function.clone()),
+            _ => None,
+        })
+        .unwrap_or_else(|| panic!("independent lambda type missing: {out:#?}"));
+    assert!(!independent_fn.is_dependent(), "{independent_fn:#?}");
+    // 依存する効果を持つ関数値を呼ぶ側（直接呼び出しとパイプ）。
+    let caller = r#"import Benitoite.Unofficial.Failure
+function make() -> function(n: Integer) -> Integer uses Failure.Fail[Integer{v | v = n}]
+  return lambda(n: Integer) -> Integer uses Failure.Fail[Integer{v | v = n}]
+    return n
+  end lambda
+end function
+function caller() -> Integer uses Failure.Fail[Integer{v | v = 5}]
+  bind f <- make()
+  return f(n: 5)
+end function
+function main() -> Unit
+  ()
+end function"#;
+    // 関数値の呼び出しとパイプは、Lean の実入口が引数の下の潜在の効果を
+    // 束縛した変数のまま比べて断る。処理系も受理せず E0514 で断る（P1）。
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", caller)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0514)),
+        "{diagnostics:#?}"
+    );
+    assert!(
+        diagnostics
+            .iter()
+            .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+        "{diagnostics:#?}"
+    );
+    let pipe = caller.replace(
+        "bind f <- make()
+  return f(n: 5)",
+        "bind f <- make()
+  return 5 |> f",
+    );
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", &pipe)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0514)),
+        "{diagnostics:#?}"
+    );
+    // 直接の名前付き呼び出しは Lean も受理し、処理系も受理する。
+    let direct = r#"import Benitoite.Unofficial.Failure
+function choose(value: Integer) -> Integer{v | v = value} uses Failure.Fail[Integer{v | v = value}]
+  return value
+end function
+function caller() -> Integer uses Failure.Fail[Integer{v | v = 5}]
+  return choose(value: 5)
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", direct)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+}
+
+// 関門: 部分適用の結果の関数型の潜在の効果を穴の列へ写し、Lean の実入口が受理する
+// 形は受理し、別の Fail が合流する形は E0514 で断る（TODO-360 B''）。
+#[test]
+fn partial_application_carries_dependent_failure_types() {
+    let choose = r#"import Benitoite.Unofficial.Failure
+function choose(value: Integer) -> Integer{v | v = value} uses Failure.Fail[Integer{v | v = value}]
+  return value
+end function
+"#;
+    let partial = format!(
+        "{choose}function partial() -> function(value: Integer) -> Integer{{v | v = value}} uses Failure.Fail[Integer{{v | v = value}}]\n  return choose(value: _)\nend function\nfunction main() -> Unit\n  ()\nend function"
+    );
+    let fixed_nonvalue = r#"import Benitoite.Unofficial.Failure
+function choose2(a: Integer, b: Integer) -> Integer{v | v = b} uses Failure.Fail[Integer{v | v = b}]
+  return b
+end function
+function wrap(x: Integer) -> function(b: Integer) -> Integer{v | v = b} uses Failure.Fail[Integer{v | v = b}]
+  return choose2(a: x + 1, b: _)
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let reordered = r#"import Benitoite.Unofficial.Failure
+function choose3(x: Integer, y: Integer) -> Integer{v | v = y} uses Failure.Fail[Integer{v | v = y}]
+  return y
+end function
+function wrap() -> function(y: Integer, x: Integer) -> Integer{v | v = y} uses Failure.Fail[Integer{v | v = y}]
+  return choose3(y: _, x: _)
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let bound_partial = r#"import Benitoite.Unofficial.Failure
+function choose(value: Integer) -> Integer{v | v = value} uses Failure.Fail[Integer{v | v = value}]
+  return value
+end function
+function wrap() -> function(value: Integer) -> Integer{v | v = value} uses Failure.Fail[Integer{v | v = value}]
+  bind g <- choose
+  return g(value: _)
+end function
+function main() -> Unit
+  ()
+end function"#;
+    for source in [partial.as_str(), fixed_nonvalue, reordered, bound_partial] {
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+            "{source}\n{diagnostics:#?}"
+        );
+    }
+    // 固定の引数が別の Fail を起こす合流は断る（Lean の実入口でも拒否）。
+    let join = r#"import Benitoite.Unofficial.Failure
+function neg(x: Integer{v | v < 0}) -> Integer uses Failure.Fail[Integer{v | v < 0}]
+  return Failure.raise(error: x)
+end function
+function choose2(a: Integer, b: Integer) -> Integer{v | v = b} uses Failure.Fail[Integer{v | v = b}]
+  return b
+end function
+function wrap() -> function(b: Integer) -> Integer{v | v = b} uses Failure.Fail[Integer{v | v = b}]
+  return choose2(a: neg(x: -1), b: _)
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", join)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0514)),
+        "{diagnostics:#?}"
+    );
+    assert!(
+        diagnostics
+            .iter()
+            .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+        "{diagnostics:#?}"
+    );
+    // 基の型が同じで篩だけが違う合流は、失敗の型を Failure.Fail[...] で示す。
+    let refined_join = r#"import Benitoite.Unofficial.Failure
+function pos(x: Integer{v | 0 < v}) -> Integer uses Failure.Fail[Integer{v | 0 < v}]
+  return Failure.raise(error: x)
+end function
+function neg(x: Integer{v | v < 0}) -> Integer uses Failure.Fail[Integer{v | v < 0}]
+  return Failure.raise(error: x)
+end function
+function both(flag: Boolean) -> Integer
+  if flag then
+    return pos(x: 1)
+  else
+    return neg(x: -1)
+  end if
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", refined_join)], false);
+    let diagnostic = diagnostics
+        .iter()
+        .find(|diagnostic| diagnostic.code == Some(C::E0514))
+        .unwrap_or_else(|| panic!("{diagnostics:#?}"));
+    assert!(
+        diagnostic.message.contains("Failure.Fail[")
+            && diagnostic.message.contains("Integer{v | 0 < v}")
+            && diagnostic.message.contains("Integer{v | v < 0}"),
+        "{diagnostic:#?}"
+    );
+    assert!(
+        diagnostics.iter().any(|diagnostic| diagnostic
+            .notes
+            .iter()
+            .any(|note| note
+                == "the failure types have the same base type; their refinements differ")),
+        "{diagnostics:#?}"
+    );
+}
+
+// 関門: 注釈付きの束縛ならリストのリテラルを束縛できる（TODO-357 は実装しない）。
+#[test]
+fn annotated_list_literal_binding_is_accepted() {
+    let source = r#"function needLen(xs: List[Integer]{v | List.length(v) = 2}) -> Unit
+  ()
+end function
+function f() -> Unit
+  bind ys: List[Integer]{v | List.length(v) = 2} <- [1, 2]
+  needLen(xs: ys)
+  ()
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+}

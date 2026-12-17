@@ -11997,6 +11997,13 @@ fn equal_sites_are_classified() {
     // Mixed は一つの関数内に両方の位置があるもの。Inherited は保持・分類である。
     let classified = [
         ("generate.rs", "equal", "literal", 1, "Inherited: helper"),
+        (
+            "generate.rs",
+            "name",
+            "literal",
+            1,
+            "Use: declared failure type of Failure.raise",
+        ),
         ("generate.rs", "check_function", "helper", 1, "Use: Unit"),
         ("generate.rs", "apply", "helper", 1, "Shape: callee"),
         (

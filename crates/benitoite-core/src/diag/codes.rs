@@ -1093,13 +1093,14 @@ diag_codes! {
          range_declared: "range parameter `{param}` is declared here",
          operation: "to bound the targets of an operation, declare the range parameter on the operation and use it in a scoped type, such as `function fetch[range R: path](path: Scope.PathIn[R]) -> Unit`"]
         "Only the standard Failure.Fail takes exactly one value type argument. Standard File.Read, File.Write and Http.Connect take closed scope arguments or range parameters; other effects take no arguments. A range parameter of an effect operation is declared on the operation itself.";
-    E0514 Check "incompatible failure types `{expected}` and `{found}` in one effect set" ""
+    E0514 Check "incompatible failure types `Failure.Fail[{expected}]` and `Failure.Fail[{found}]` in one effect set" ""
         [escape_message: "failure type `{found}` cannot leave the clause of `{operation}`",
          convert: "convert errors explicitly in a failure clause before joining effects",
          individual: "the function's uses is declared here",
          escaped: "`{param}` is a type parameter of the operation `{operation}`; a failure of this type cannot leave the clause",
          escaped_range: "`{param}` is a range parameter of the operation `{operation}`; a failure of this type cannot leave the clause",
          clause: "the clause of `{operation}`",
+         same_base: "the failure types have the same base type; their refinements differ",
          escape: "handle the failure inside the clause of `{operation}`, or raise a value whose type does not mention `{param}`"]
         "A source computation can have at most one invariant failure type. A failure type that mentions a type or range parameter bound by a handler clause cannot leave that clause.";
     E0515 Check "cannot establish that the remaining effects exclude Failure.Fail" ""

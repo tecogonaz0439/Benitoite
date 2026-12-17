@@ -2177,6 +2177,97 @@ fn resolve_arguments(
         source_function,
         direct_values.as_deref(),
     );
+    // 依存する失敗の型も引数の値の項かスロットへ写す。値の引数から決まる
+    // 失敗の型（`uses Failure.Fail[Integer{v | v = n}]` の n など）を、呼び出しの
+    // 効果で宣言した型と直接に比べられるようにする。
+    let effect_terms = if let Some(terms) = direct_values.as_deref() {
+        terms.to_vec()
+    } else {
+        let mut value_terms = vec![None; source_function.params.len()];
+        for (argument, position) in call
+            .args
+            .iter()
+            .zip(&positions)
+            .map(|(a, p)| (a, *p))
+            .chain(call.inserted.iter().map(|a| (a, 0)))
+        {
+            if let Some(candidate) = &argument.candidate
+                && let Ok(position) = usize::try_from(position)
+                && let Some(slot) = value_terms.get_mut(position)
+            {
+                *slot = super::refine_value::value_term(
+                    candidate,
+                    &solver.finalize(&argument.ty, ctx.decls.resolved),
+                );
+            }
+        }
+        value_terms
+    };
+    let bound_source_function = {
+        let mut function = source_function.clone();
+        let mapped_partial_effect = if partial_mapped {
+            let mut hole = vec![None; function.params.len()];
+            let mut arity = 0usize;
+            for (argument, position) in call.args.iter().zip(&positions) {
+                if argument.hole
+                    && let Some(slot) = usize::try_from(*position)
+                        .ok()
+                        .and_then(|position| hole.get_mut(position))
+                {
+                    *slot = Some(arity);
+                    arity = arity.saturating_add(1);
+                }
+            }
+            HoleTelescope { hole, arity }
+                .effect(&function.effect, function.params.len())
+                .unwrap_or_else(|| function.effect.clone())
+        } else if call.direct_callee.is_none() {
+            // 関数値の呼び出しは、Lean の `E_Call` が実引数を束縛した変数として
+            // 潜在の効果を具体化する。値の項へ畳んだり値のスロットへ写したりせず、
+            // 引数をスロットのまま残し、宣言した失敗の型と一致しない形にする
+            // （`Eff.Covers` は変数を含む失敗の型を受け入れない）。
+            IEffect {
+                failures: function
+                    .effect
+                    .failures
+                    .iter()
+                    .map(|failure| {
+                        if ret_needs_arg_slots(failure) {
+                            bind_result(call.node, function.params.len(), failure)
+                        } else {
+                            failure.clone()
+                        }
+                    })
+                    .collect(),
+                fixed: function.effect.fixed.clone(),
+                var: function.effect.var,
+            }
+        } else {
+            IEffect {
+                failures: function
+                    .effect
+                    .failures
+                    .iter()
+                    .map(|failure| {
+                        if ret_needs_arg_slots(failure) {
+                            bind_parameter_terms(
+                                call.node,
+                                function.params.len(),
+                                failure,
+                                &effect_terms,
+                            )
+                        } else {
+                            failure.clone()
+                        }
+                    })
+                    .collect(),
+                fixed: function.effect.fixed.clone(),
+                var: function.effect.var,
+            }
+        };
+        function.effect = mapped_partial_effect;
+        function
+    };
     // 篩を持ちうる結果を待つ期待型の位置の流れがあれば、引数の流れより先に結果型の
     // 芯を行き先へ合わせる（Solver::hint_awaiting_destination）。
     solver.hint_awaiting_destination(&call.ret, &expected_ret);
@@ -2266,7 +2357,7 @@ fn resolve_arguments(
                 ret: source_function.ret.clone(),
                 effect: call.effect.clone(),
             }))),
-            found: erase_parameter_refinements(&ITy::Fn(Box::new(source_function.clone()))),
+            found: erase_parameter_refinements(&ITy::Fn(Box::new(bound_source_function.clone()))),
             reason: call_reason,
         }
     } else if partial_mapped {
@@ -2281,7 +2372,7 @@ fn resolve_arguments(
                 effect: call.effect,
             }))),
             found: erase_parameter_refinements(&strip_function(&ITy::Fn(Box::new(
-                source_function.clone(),
+                bound_source_function.clone(),
             )))),
             reason: call_reason,
         }
@@ -2296,7 +2387,7 @@ fn resolve_arguments(
             // 呼ぶ値が変数のときは解いた後の関数の形で篩を落とす。解く前の変数の
             // ままでは、篩を落とした形と変数の値が食い違う。
             found: erase_parameter_refinements(&strip_function(&ITy::Fn(Box::new(
-                source_function.clone(),
+                bound_source_function.clone(),
             )))),
             reason: call_reason,
         }
@@ -2308,7 +2399,7 @@ fn resolve_arguments(
                 ret: call.ret.clone(),
                 effect: call.effect,
             }))),
-            found: erase_parameter_refinements(&ITy::Fn(Box::new(source_function.clone()))),
+            found: erase_parameter_refinements(&ITy::Fn(Box::new(bound_source_function.clone()))),
             reason: call_reason,
         }
     };
@@ -3046,6 +3137,21 @@ impl HoleTelescope {
         }
     }
 
+    /// 潜在エフェクトの失敗の型（`depth` 個の引数の束縛の下）を、穴の列の下へ写す。
+    /// 結果型と同じく、固定した引数を読む頂上の層は除き、内側で写せない層は `None`。
+    fn effect(&self, effect: &IEffect, depth: usize) -> Option<IEffect> {
+        let failures = effect
+            .failures
+            .iter()
+            .map(|failure| self.result(failure, depth))
+            .collect::<Option<Vec<_>>>()?;
+        Some(IEffect {
+            failures,
+            fixed: effect.fixed.clone(),
+            var: effect.var,
+        })
+    }
+
     /// 外側の穴の置換だけを作り、入れ子の束縛では環境を持ち上げる。
     /// `bind_ity_values` と同じ規約に揃え、内側の引数の番号を保存する
     /// （設計書 02-05「Determining refinement layers」、Lean の `Tel.rawBind`）。
@@ -3712,7 +3818,12 @@ pub(super) fn bind_parameter(call: NodeId, index: usize, param: &ITy) -> ITy {
 }
 
 #[inline(never)]
-fn bind_parameter_terms(call: NodeId, index: usize, param: &ITy, terms: &[Option<Term>]) -> ITy {
+pub(super) fn bind_parameter_terms(
+    call: NodeId,
+    index: usize,
+    param: &ITy,
+    terms: &[Option<Term>],
+) -> ITy {
     // 引数 `index` の型は `index` 個の値の束縛の下にあり、`Bound(0)` が直前の引数
     // `index − 1` を指す（Lean の `Tel` と `Ty.bind_values` の数え方）。像は
     // `Bound(0)` から順に、対応する位置の評価済みの引数へ写す。

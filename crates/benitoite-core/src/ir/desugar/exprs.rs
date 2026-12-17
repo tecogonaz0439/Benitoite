@@ -990,7 +990,17 @@ impl State<'_> {
             .cloned()
             .ok_or_else(|| error(format!("missing lambda_effects for {:?}", e.id)))?;
         let ty = self.ty(e.id)?;
-        if !matches!(&ty, Ty::Fn(f) if f.effects == effects && f.params == params.iter().map(|p| p.ty.clone()).collect::<Vec<_>>())
+        let raw = self
+            .types
+            .expr_types
+            .get(e.id)
+            .cloned()
+            .ok_or_else(|| error(format!("missing expr_types for {:?}", e.id)))?;
+        let Ty::Fn(raw_fn) = raw.base() else {
+            return Err(error("placeholder call does not have a function type"));
+        };
+        if raw_fn.effects != effects
+            || !matches!(&ty, Ty::Fn(f) if f.params == params.iter().map(|p| p.ty.clone()).collect::<Vec<_>>())
         {
             return Err(error("placeholder signature does not match inferred type"));
         }
@@ -1228,12 +1238,15 @@ impl State<'_> {
             .get(e.id)
             .cloned()
             .ok_or_else(|| error(format!("missing lambda_effects for {:?}", e.id)))?;
+        // IR の型は篩を落とした形を持つ。潜在エフェクトの失敗の型の篩は
+        // 交換の型注釈（`lambda_effects`）に残し、核の値の型では落とす。
         let ty = Ty::Fn(Box::new(crate::types::FnTy {
             param_names: ty.param_names,
             params: params.iter().map(|p| p.ty.clone()).collect(),
             ret: body.ty.clone(),
             effects: eff,
-        }));
+        }))
+        .erase_refinements();
         Ok(returned(value(
             ValKind::Lambda(Box::new(Lambda {
                 param_names: match &ty {

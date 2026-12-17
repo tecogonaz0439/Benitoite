@@ -951,10 +951,7 @@ impl Decls<'_> {
             Ty::Param(_) | Ty::Rigid { .. } => {}
         }
     }
-    pub fn uses(&mut self, uses: Option<&UsesList>, scope: &Scope) -> (EffectSet, bool) {
-        self.uses_with_values(uses, scope, None)
-    }
-    fn uses_with_values(
+    pub(super) fn uses_with_values(
         &mut self,
         uses: Option<&UsesList>,
         scope: &Scope,
