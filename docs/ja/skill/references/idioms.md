@@ -32,6 +32,7 @@
 - [HTTP](#http)
 - [コレクション](#コレクション)
 - [具体的なコンテナと汎用のコンテナ](#具体的なコンテナと汎用のコンテナ)
+- [篩付きの合流と型の推論](#篩付きの合流と型の推論)
 - [レコードとデータ型](#レコードとデータ型)
 - [テストの書き方](#テストの書き方)
 - [補間の静的な書式](#補間の静的な書式)
@@ -674,6 +675,69 @@ total 12
 ```
 
 Character の範囲で Unicode スカラー値の全域を覆う場合は、包括的な最後の分岐は不要である。`case '\u{0}'..'\u{10ffff}' ->` を使うか、`'\u{d7ff}'` と `'\u{e000}'` の間で分ける。レコード、構成子、リストの内部と、全域の範囲を使う bind のパターンにも適用する。その後の包括的な分岐は到達しない（E0602）。コンマで並べた冗長な選択肢は E0608 になる。ガードでは網羅性を成立させず、Integer の範囲には引き続き包括的な分岐を要する。網羅していない文字の match では具体的な未被覆のスカラー値を報告する。例えば `'a'` だけを覆う場合は `'\u{0}'` となる。
+
+## 篩付きの合流と型の推論
+
+関数の引数として直接渡した注釈の無い `if` や `match` は、戻る枝がすべて、署名・注釈・引数の型に見える候補の述語を示すとき、篩付きの合流の型を保つ:
+
+```benitoite check
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function choose(c: Boolean) -> Unit
+  needPositive(n: if c then 1 else 2 end if)
+  needPositive(n: match c with
+    case true -> 1
+    case false -> 2
+  end match)
+end function
+
+function main() -> Unit
+  bind _ <- choose(true)
+end function
+```
+
+本体が通常の検査で通らないとき、呼び出しの型引数と注釈の無いラムダの引数に、見える候補の述語から篩型を推論する。ここでは `List.fold` に明示の型引数もラムダの引数の注釈も要らない:
+
+```benitoite check
+function sumPositive(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
+  return List.fold(xs: xs, initial: 0,
+    f: lambda(acc, value) return acc + value end lambda)
+end function
+
+function main() -> Unit
+  bind _ <- sumPositive(xs: [1, 2])
+end function
+```
+
+推論が証明に届かないとき、E0474 は推論の前の診断のまま、`tried refinement candidates for inference: ...; positions that could not be shown: ...` の注記を加える:
+
+```benitoite error
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  ()
+end function
+
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 11 - acc end lambda)
+  needSmall(n: r)
+  return r
+end function
+
+function main() -> Unit
+  ()
+end function
+```
+
+```diagnostic
+error[E0474]: the refinement condition is not satisfied
+  = note: the destination requires `v <= 10`
+  = note: tried refinement candidates for inference: 0 <= v, v <= 10; positions that could not be shown: type argument 1 of `fold`, type argument 2 of `fold`
+```
+
+候補は呼び出しの型引数や注釈の無いラムダの引数で試した述語、位置はそれを示せなかった場所として読む。明示の注釈を加えるか、枝の事実を強めるか、計算を分ける。最上位の関数の署名は推論しない。注釈の付いたラムダの引数、既定の基の層を持つ型引数（例えば不変の `Reference.new` の内容）、型クラスで制約された型引数、`@external` の関数の型引数、`Failure.raise` の型引数も推論しない。
+
+候補の結合や推論の照会の打ち切りは、その候補又は推論を捨てるだけで E0475 を報告しない。最後の通常の証明の照会だけが E0475 を報告する。上限は属性を書ける宣言でだけ `@proofSteps(n)` によって上げ、それ以外では中間の事実を述べるか条件を分ける。上限がパッケージの設定やコマンドラインに由来するときはその設定を調整する。
 
 ## レコードとデータ型
 

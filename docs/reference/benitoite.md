@@ -1202,6 +1202,95 @@ invalid
 
 `check[T, U](value: T)` returns `Result[U, Refinement.CheckError]`. `U` is determined from the expected type (a return type or a binding annotation); when it cannot be determined uniquely, the call is rejected (E0407), so annotate the result. `U` must be `T` with an outer refinement added, or `T` itself; the input is checked against the base type `T`, so a value with a stronger refinement can be forgotten and then checked. At runtime the outer predicate is evaluated on the actual value (with any captured values substituted): `true` gives `Result.Ok` holding the same value, and `false` or an unevaluable predicate gives `Result.Error` holding a `CheckError` that displays the expected type. A runtime check is not removed because the checker could also prove the condition statically. Only the outermost predicate is evaluated: `check` cannot introduce a refinement inside the type, such as turning a `List[Integer]` into a `List[Integer{v | 0 < v}]`. For elements, check each element with `Refinement.check`, handle any failure, and collect the checked elements.
 
+#### Refined joins and inferred types
+
+When the ordinary join rule for an unannotated `if`, `else if`, or `match` yields only a base type, the checker can still keep a refinement when candidate predicates are visible at the join position and every returning branch proves them under its branch facts. Candidates come from parameter and result signatures, annotations, the parameter types of called functions, and record field types; a candidate must have the branches' common base type (including type arguments and ranges) and may read only locals visible at the join position. A branch that ends on every path through blocks, parentheses, nested `if`/`else`, or `match` arms with `return` or a direct `Failure.raise` does not count as returning and is skipped. The accepted predicates are conjoined into the join type. In particular, an `if` or `match` passed directly as a function argument receives a refined type even though the ordinary join would forget the refinements:
+
+```benitoite check
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function choose(c: Boolean) -> Unit
+  needPositive(n: if c then 1 else 2 end if)
+  needPositive(n: match c with
+    case true -> 1
+    case false -> 2
+  end match)
+end function
+
+function main() -> Unit
+  bind _ <- choose(true)
+end function
+```
+
+When a function body does not pass ordinary checking, the checker can also infer refinement types for call type arguments whose base type is fixed while their refinement layer is open and for unannotated lambda parameters without an expected type. It starts from the candidate predicates visible at each position, checks base matching, visibility of free locals, and formation, and weakens the conjunction through repeated checking until the remaining obligations hold. Inferred types are written as ordinary type annotations in the exchange document and checked by the same annotation rules as user-written annotations. For example, `List.fold` needs no explicit type arguments or lambda parameter annotations here:
+
+```benitoite check
+function sumPositive(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
+  return List.fold(xs: xs, initial: 0,
+    f: lambda(acc, value) return acc + value end lambda)
+end function
+
+function main() -> Unit
+  bind _ <- sumPositive(xs: [1, 2])
+end function
+```
+
+If the body still fails after inference, the report keeps the pre-inference E0474 and adds a note under the key `inference_attempt`:
+
+```benitoite error
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  ()
+end function
+
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 11 - acc end lambda)
+  needSmall(n: r)
+  return r
+end function
+
+function main() -> Unit
+  ()
+end function
+```
+
+```diagnostic
+error[E0474]: the refinement condition is not satisfied
+  = note: the destination requires `v <= 10`
+  = note: tried refinement candidates for inference: 0 <= v, v <= 10; positions that could not be shown: type argument 1 of `fold`, type argument 2 of `fold`
+```
+
+The note lists the predicates tried at the inference positions and the positions that could not show a candidate, such as a call type argument or an unannotated lambda parameter; it appears only when inference was tried and the final body still failed. An explicit annotation, stronger branch facts, or splitting the computation so the candidates follow can resolve the error. When the body succeeds, the inferred annotations are visible in the exchange document, not in the source text.
+
+Not every type is inferred. Top-level function signatures are never inferred. Annotated parameters of lambdas are not inference positions; write the refined parameter type in the lambda annotation. Type arguments with a default base layer (for example, invariant type arguments such as the contents of `Reference.new`, which default to the base type), type arguments constrained by a type class, type arguments of `@external` functions, and type arguments of `Failure.raise` are not inferred. Already determined type arguments stay fixed while inference runs. For example, this lambda body is rejected with E0474 and no `inference_attempt` note because the annotated parameter is not inferred:
+
+```benitoite error
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function make() -> Unit
+  bind g <- lambda(x: Integer)
+    needPositive(n: x)
+    ()
+  end lambda
+  ()
+end function
+
+function main() -> Unit
+  ()
+end function
+```
+
+```diagnostic
+error[E0474]: the refinement condition is not satisfied
+  = note: the destination requires `0 < v`
+  = note: required by argument `n` of `needPositive`
+```
+
+A cutoff inside a candidate join query or an inference query does not report E0475; the checker drops the candidate or returns the positions to their core types and runs the final ordinary check. Only a cutoff in the final proof query produces E0475, with notes for the limit, its source, and the per-query accounting; its guidance raises the limit with `@proofSteps(n)` only where that attribute can be written, and otherwise suggests stating an intermediate fact or splitting the condition.
+
 #### Fixing E0474 and E0475
 
 E0474 means the known facts do not prove the destination predicate. The usual fixes are to establish the fact in a branch, state it in an annotation, weaken the destination predicate, or check at runtime.
@@ -1315,7 +1404,7 @@ function main() -> Unit
 end function
 ```
 
-State the needed fact in an annotation where the value is bound. Without an annotation, the branches of an `if` whose refinements cannot be compared are joined by forgetting both refinements, so the bound value has only the base type; the annotation checks each branch against the stated type instead:
+State the needed type in an annotation where the value is bound when you want to name the refined type explicitly or when candidate joins do not select it. The checker checks each branch of the right-hand side against the annotation instead of using the join result:
 
 ```benitoite check
 function pickOne(c: Boolean) -> Integer{v | 0 < v}
@@ -1416,7 +1505,7 @@ error[E0475]: the refinement condition could not be decided within the proof ste
   = help: raise the limit with `@proofSteps(n)`
 ```
 
-Raise the budget for the enclosing function or method, state an intermediate fact in an annotation, or split the condition with an explicit `if` or `match` so that each branch needs fewer steps. Raising the limit applies to every proof query in that body's checking, not to the whole program:
+Raise the budget for the enclosing function or method, state an intermediate fact in an annotation, or split the condition with an explicit `if` or `match` so that each branch needs fewer steps. Raising the limit applies to every proof query in that body's checking, not to the whole program. A cutoff in a candidate join query or an inference query does not report E0475: the checker drops that candidate or abandons the inference attempt and runs the final ordinary check, which reports E0475 only when one of its own proof queries is cut off. E0475's notes and help identify the limit and its source; they suggest raising the limit with `@proofSteps(n)` only where that attribute can be written, and otherwise suggest stating an intermediate fact or splitting the condition. If the limit comes from package settings or the command line, adjust that setting:
 
 ```benitoite check
 @proofSteps(1000000)

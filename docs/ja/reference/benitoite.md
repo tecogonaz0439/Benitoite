@@ -1178,6 +1178,95 @@ invalid
 
 `check[T, U](value: T)` は `Result[U, Refinement.CheckError]` を返す。`U` は期待型（戻り値の型か束縛の注釈）から決める。一意に決まらなければ呼び出しは拒否する（E0407）。結果に注釈を付ける。`U` は、外側の篩を足した `T` か、`T` そのものでなければならない。入力は基の型 `T` に対して検査する。そのため、より強い篩を持つ値は忘却してから検査できる。実行時には、実際の値（捕捉した値があれば置換して）に外側の述語を評価する。`true` なら同じ値を入れた `Result.Ok` を返し、`false` か評価不能なら、期待型を表示する `CheckError` を入れた `Result.Error` を返す。検査器が静的にも示せる条件であっても、実行時の検査は消去しない。評価するのは最も外側の述語だけである。`check` は型の内側の篩を作れない。たとえば `List[Integer]` を `List[Integer{v | 0 < v}]` にはできない。要素については、要素ごとに `Refinement.check` で検査し、失敗を処理して、検査済みの要素を集める。
 
+#### 篩付きの合流と型の推論
+
+注釈の無い `if`・`else if`・`match` の通常の合流の規則が基の型だけを返すときでも、合流の位置で候補の述語が見え、戻る枝がそれぞれその枝の事実の下で候補を示せれば、検査器は篩付きの型を保てる。候補は、パラメータと結果の署名、注釈、呼び出す関数のパラメータの型、レコードの欄の型から得る。候補は、枝の共通の基の型（型引数と範囲を含む）を持ち、合流の位置で見える局所だけを読み、形成の検査を通らなければならない。ブロック・括弧・入れ子の `if`・`else`・`match` の腕を通る全ての経路が `return` 又は `Failure.raise` の直接の呼び出しで終わる枝は、戻らない枝として除く。受け入れた述語は連言にして合流の型とする。特に、関数の引数として直接渡した `if` や `match` は、通常の合流が篩を忘れる形でも篩付きの型を受け取る:
+
+```benitoite check
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function choose(c: Boolean) -> Unit
+  needPositive(n: if c then 1 else 2 end if)
+  needPositive(n: match c with
+    case true -> 1
+    case false -> 2
+  end match)
+end function
+
+function main() -> Unit
+  bind _ <- choose(true)
+end function
+```
+
+関数の本体が通常の検査で通らないとき、検査器は、核の型が確定して篩の層が未確定の呼び出しの型引数と、期待の型の無い注釈の無いラムダの引数に、篩型を推論できる。各位置で見える候補の述語から始め、核の一致・自由な局所の見える範囲・形成を確かめ、残りの義務が成り立つまで繰り返し検査して連言を弱める。推論した型は交換の文書に通常の型注釈として書き、利用者の注釈と同じ注釈の規則で確かめる。たとえば、次の `List.fold` には明示の型引数もラムダの引数の注釈も要らない:
+
+```benitoite check
+function sumPositive(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
+  return List.fold(xs: xs, initial: 0,
+    f: lambda(acc, value) return acc + value end lambda)
+end function
+
+function main() -> Unit
+  bind _ <- sumPositive(xs: [1, 2])
+end function
+```
+
+推論の後も本体が通らないときは、報告は推論の前の E0474 のまま、鍵 `inference_attempt` の注記を加える:
+
+```benitoite error
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  ()
+end function
+
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 11 - acc end lambda)
+  needSmall(n: r)
+  return r
+end function
+
+function main() -> Unit
+  ()
+end function
+```
+
+```diagnostic
+error[E0474]: the refinement condition is not satisfied
+  = note: the destination requires `v <= 10`
+  = note: tried refinement candidates for inference: 0 <= v, v <= 10; positions that could not be shown: type argument 1 of `fold`, type argument 2 of `fold`
+```
+
+注記は、推論の位置で試した述語と、候補を示せなかった位置（呼び出しの型引数や注釈の無いラムダの引数など）を並べる。推論を試し、最後の本体がなお通らなかったときだけ現れる。明示の注釈、強い枝の事実、候補が流れるように計算を分けることで直せる。本体が通るとき、推論した注釈は交換の文書に現れ、ソースには現れない。
+
+すべての型を推論するわけではない。最上位の関数の署名は推論しない。ラムダの注釈の付いた引数は推論の位置ではない。注釈に篩付きのパラメータの型を書く。既定の基の層を持つ型引数（例えば `Reference.new` の内容のような不変の型引数は基の型へ既定化される）、型クラスで制約された型引数、`@external` の関数の型引数、`Failure.raise` の型引数は推論しない。最初の解で決まった型引数は推論の間固定する。例えば、次のラムダの本体は、注釈の付いた引数を推論しないため、`inference_attempt` の注記を付けずに E0474 で拒否する:
+
+```benitoite error
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function make() -> Unit
+  bind g <- lambda(x: Integer)
+    needPositive(n: x)
+    ()
+  end lambda
+  ()
+end function
+
+function main() -> Unit
+  ()
+end function
+```
+
+```diagnostic
+error[E0474]: the refinement condition is not satisfied
+  = note: the destination requires `0 < v`
+  = note: required by argument `n` of `needPositive`
+```
+
+候補の結合の照会や推論の照会の打ち切りは E0475 を報告しない。検査器は候補を除くか位置を核心の型へ戻して最後の通常の検査を行い、最後の証明の照会の打ち切りだけが E0475 になる。E0475 の注記と案内は上限とその出どころ、照会ごとの会計を示し、属性を書ける宣言では `@proofSteps(n)` で上限を上げる案内を、書けない宣言では中間の事実を注釈に書くか条件を分ける案内を示す。
+
 #### E0474 と E0475 の直し方
 
 E0474 は、既知の事実が行き先の述語を示せないことを意味する。いつもの直し方は、枝で事実を確立すること、注釈で事実を述べること、行き先の述語を弱めること、実行時に検査することである。
@@ -1291,7 +1380,7 @@ function main() -> Unit
 end function
 ```
 
-必要な事実を、値が束縛される場所の注釈で述べる。注釈がなければ、篩を比べられない `if` の枝は、両方の篩を忘れて合流するため、束縛した値は基の型だけを持つ。注釈は各枝を述べた型に対して検査する。
+必要な型を、値を束縛する場所の注釈で述べる。篩付きの型を明示したいときや、候補の結合がその型を選ばないときに使う。検査器は合流の結果ではなく、右辺の各枝を注釈の型に対して検査する。
 
 ```benitoite check
 function pickOne(c: Boolean) -> Integer{v | 0 < v}
@@ -1392,7 +1481,7 @@ error[E0475]: the refinement condition could not be decided within the proof ste
   = help: raise the limit with `@proofSteps(n)`
 ```
 
-囲む関数かメソッドの予算を上げるか、注釈で中間の事実を述べるか、明示の `if` か `match` で条件を分割して、各枝がより少ない steps で済むようにする。予算を上げると、その本体の検査のすべての照会に当てはまり、プログラム全体には当てはまらない。
+囲む関数かメソッドの予算を上げるか、注釈で中間の事実を述べるか、明示の `if` か `match` で条件を分割して、各枝がより少ない steps で済むようにする。予算を上げると、その本体の検査のすべての照会に当てはまり、プログラム全体には当てはまらない。候補の結合の照会や推論の照会の打ち切りは E0475 を報告しない。検査器はその候補を捨てるか推論をやめて最後の通常の検査を行い、最後の証明の照会の打ち切りだけが E0475 になる。E0475 の注記と案内は上限とその出どころを示し、`@proofSteps(n)` を書ける宣言ではその属性で上限を上げる案内を、書けない宣言では中間の事実を注釈に書くか条件を分ける案内を示す。上限がパッケージの設定やコマンドラインに由来するときは、その設定を調整する。
 
 ```benitoite check
 @proofSteps(1000000)

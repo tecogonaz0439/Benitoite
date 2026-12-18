@@ -29,6 +29,7 @@ All examples import the IO modules under `Benitoite.Unofficial`, because those m
 - [HTTP](#http)
 - [Collections](#collections)
 - [Concrete and generic containers](#concrete-and-generic-containers)
+- [Refined joins and inferred types](#refined-joins-and-inferred-types)
 - [Records and data types](#records-and-data-types)
 - [Writing tests](#writing-tests)
 - [Static interpolation formats](#static-interpolation-formats)
@@ -685,6 +686,69 @@ total 12
 ```
 
 Character ranges covering all Unicode scalars need no catch-all: use `case '\u{0}'..'\u{10ffff}' ->`, or split at `'\u{d7ff}'` and `'\u{e000}'`. This also applies inside records, constructors and lists, and to a full-range `bind` pattern. A following catch-all is unreachable (`E0602`); a redundant comma alternative uses `E0608`. Guards do not establish coverage, and Integer ranges still require a catch-all. A non-exhaustive character match reports a concrete missing scalar, such as `'\u{0}'` when only `'a'` is covered.
+
+## Refined joins and inferred types
+
+An unannotated `if` or `match` passed to a refined parameter keeps a refined join type when every returning branch proves a candidate predicate visible from signatures, annotations, or argument types:
+
+```benitoite check
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function choose(c: Boolean) -> Unit
+  needPositive(n: if c then 1 else 2 end if)
+  needPositive(n: match c with
+    case true -> 1
+    case false -> 2
+  end match)
+end function
+
+function main() -> Unit
+  bind _ <- choose(true)
+end function
+```
+
+Call type arguments and unannotated lambda parameters in a body that does not pass ordinary checking are inferred from visible candidate predicates. Here `List.fold` needs no explicit type arguments or lambda parameter annotations:
+
+```benitoite check
+function sumPositive(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
+  return List.fold(xs: xs, initial: 0,
+    f: lambda(acc, value) return acc + value end lambda)
+end function
+
+function main() -> Unit
+  bind _ <- sumPositive(xs: [1, 2])
+end function
+```
+
+When inference does not reach a proof, E0474 keeps the pre-inference diagnostic and adds `tried refinement candidates for inference: ...; positions that could not be shown: ...`:
+
+```benitoite error
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  ()
+end function
+
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 11 - acc end lambda)
+  needSmall(n: r)
+  return r
+end function
+
+function main() -> Unit
+  ()
+end function
+```
+
+```diagnostic
+error[E0474]: the refinement condition is not satisfied
+  = note: the destination requires `v <= 10`
+  = note: tried refinement candidates for inference: 0 <= v, v <= 10; positions that could not be shown: type argument 1 of `fold`, type argument 2 of `fold`
+```
+
+Read the candidates as the predicates tried for call type arguments or unannotated lambda parameters, and the positions as where they could not be shown. Add an annotation, strengthen branch facts, or split the computation. Top-level function signatures are never inferred; annotated lambda parameters, type arguments with a default base layer (for example invariant `Reference.new` contents), type-class-constrained type arguments, `@external` function type arguments, and `Failure.raise` type arguments are not inferred.
+
+A cutoff in a candidate join or inference query drops that candidate or inference attempt without reporting E0475; only the final ordinary proof query reports E0475. Raise the limit with `@proofSteps(n)` only where that attribute is allowed, and otherwise state an intermediate fact or split the condition. If a package setting or the command line supplies the limit, adjust that setting.
 
 ## Records and data types
 
