@@ -2297,6 +2297,93 @@ fn route_combinations_choose_cutoff_over_refuted_or_unproved() {
 }
 
 #[test]
+fn route_combinations_cover_the_whole_table() {
+    // 値の経路（8 種: 無し・受理・不一致・反証・候補不足・打ち切り steps・打ち切り係数・
+    // 問い合わせの失敗）と型の経路（7 種）の全ての組を、結果の表のとおりに回す
+    // （設計書 02-05「Connecting refinement obligations to decision」）。
+    let with_used = |decision: Decision, used: u64| {
+        let mut outcome = proof_outcome(decision);
+        outcome.usage.used = used;
+        outcome
+    };
+    let make = |label: char, site: u32, used: u64| match label {
+        'P' => RefineVerdict::Accepted {
+            usage: vec![StepUsage {
+                limit: 100,
+                used,
+                reserved: 0,
+            }],
+        },
+        'M' => RefineVerdict::Mismatch(Mismatch::Invariant),
+        'R' => leaf_verdict(
+            site,
+            with_used(
+                Decision::Refuted(Counterexample {
+                    assignment: Vec::new(),
+                }),
+                used,
+            ),
+        ),
+        'U' => leaf_verdict(
+            site,
+            with_used(
+                Decision::Unproved(Candidate {
+                    keys: Vec::new(),
+                    reason: UnrealizedReason::GoalNotFalse,
+                }),
+                used,
+            ),
+        ),
+        'S' => leaf_verdict(
+            site,
+            with_used(Decision::Unknown(UnknownReason::StepsExhausted), used),
+        ),
+        'C' => leaf_verdict(
+            site,
+            with_used(
+                Decision::Unknown(UnknownReason::CoefficientRepresentation),
+                used,
+            ),
+        ),
+        'Q' => RefineVerdict::QueryFailed(QueryError::ZeroFunctionLimit),
+        other => panic!("unknown route label {other}"),
+    };
+    let rows: [(&str, &str); 8] = [
+        ("N", "TP TM TR TU TS TC TQ"),
+        ("P", "VP VP VP VP VP VP TQ"),
+        ("M", "TP VM TR TU TS TC TQ"),
+        ("R", "TP VR TR TU TS TC TQ"),
+        ("U", "TP VU TR TU TS TC TQ"),
+        ("S", "TP VS VS VS TS TC TQ"),
+        ("C", "TP VC VC VC TS TC TQ"),
+        ("Q", "VQ VQ VQ VQ VQ VQ VQ"),
+    ];
+    for (value_label, cells) in rows {
+        let value = match value_label {
+            "N" => None,
+            label => Some(make(label.chars().next().unwrap(), 11, 71)),
+        };
+        let cells: Vec<&str> = cells.split_whitespace().collect();
+        assert_eq!(cells.len(), 7, "{value_label}");
+        for (cell, ty_label) in cells.iter().zip(["P", "M", "R", "U", "S", "C", "Q"]) {
+            let route = cell.chars().next().unwrap();
+            let result_label = cell.chars().nth(1).unwrap();
+            let ty = make(ty_label.chars().next().unwrap(), 22, 82);
+            let expected = match route {
+                'V' => make(result_label, 11, 71),
+                'T' => make(result_label, 22, 82),
+                other => panic!("unknown route {other}"),
+            };
+            assert_eq!(
+                combine_routes(value.clone(), ty),
+                expected,
+                "value {value_label}, type {ty_label}"
+            );
+        }
+    }
+}
+
+#[test]
 fn cutoff_route_wins_over_refuted_route_and_reports_its_steps() {
     // 値の経路が上限で打ち切られ、型の経路が反証されたときは、値の経路の
     // 打ち切りの歩数で E0475 を報告する（設計書 02-05「Connecting refinement obligations
