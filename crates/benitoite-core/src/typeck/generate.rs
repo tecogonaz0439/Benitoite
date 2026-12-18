@@ -343,6 +343,11 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
     let mut retries = None;
     let mut declaration_diagnostics = vec![];
     let mut deferred_rejections = vec![];
+    let mut inference_loop: Option<Box<super::inference::InferenceLoop>> = None;
+    let mut inference_ready = false;
+    if d.candidate_probe {
+        d.fixed_inference = std::sync::Arc::new(super::inference::FixedInference::default());
+    }
     loop {
         let mut ctx = match Body::for_definition(d, id, scope, s) {
             Ok(ctx) => ctx,
@@ -462,11 +467,108 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
             }
         }
         if ctx.candidate_probe {
-            let fixed = ctx.select_candidate_joins();
-            for (node, ty) in fixed {
-                ctx.decls.out.join_guides.insert(node, ty);
+            if inference_ready {
+                let fixed = ctx.select_candidate_joins();
+                ctx.decls
+                    .out
+                    .join_guides_by_definition
+                    .insert(id, fixed.clone());
+                for (node, ty) in fixed {
+                    ctx.decls.out.join_guides.insert(node, ty);
+                }
+                if let Some(state) = &inference_loop {
+                    let fixed = (*ctx.decls.fixed_inference).clone();
+                    ctx.decls
+                        .out
+                        .fixed_inference
+                        .types
+                        .extend(fixed.types.iter().map(|(key, ty)| (*key, ty.clone())));
+                    ctx.decls
+                        .out
+                        .fixed_inference_by_definition
+                        .insert(id, fixed);
+                    ctx.decls
+                        .out
+                        .inference_guidance
+                        .by_definition
+                        .insert(id, state.guidance());
+                }
+                return;
             }
-            return;
+            if inference_loop.is_none() {
+                let positions = ctx.collect_inference_positions();
+                if positions.is_empty() {
+                    let fixed = ctx.select_candidate_joins();
+                    ctx.decls
+                        .out
+                        .join_guides_by_definition
+                        .insert(id, fixed.clone());
+                    for (node, ty) in fixed {
+                        ctx.decls.out.join_guides.insert(node, ty);
+                    }
+                    return;
+                }
+                // 推論の型を当てないこの回の結合の案内を、推論を捨てる本体のために残す。
+                let base_guides = ctx.select_candidate_joins();
+                ctx.decls
+                    .out
+                    .base_join_guides_by_definition
+                    .insert(id, base_guides);
+                let Some(limit) = ctx.proof_limit() else {
+                    return;
+                };
+                let presolved = ctx.collect_presolved_type_args();
+                let state = Box::new(super::inference::InferenceLoop::new(
+                    positions, presolved, limit,
+                ));
+                ctx.decls.inference_relation_definitions.insert(id);
+                let fixed = state.fixed(true);
+                ctx.decls.diagnostics.truncate(before);
+                ctx.decls.invalid_alias_uses = before_aliases;
+                ctx.decls.fixed_inference = std::sync::Arc::new(fixed);
+                inference_loop = Some(state);
+                scope = ctx.scope.clone();
+                s = ctx.scheme.clone();
+                selections = std::mem::take(&mut ctx.handler_overrides);
+                continue;
+            }
+            let Some(state) = inference_loop.as_mut() else {
+                return;
+            };
+            let step = ctx.evaluate_inference(state);
+            match step {
+                super::inference::InferenceStepResult::Continue => {
+                    let fixed = state.fixed(true);
+                    ctx.decls.diagnostics.truncate(before);
+                    ctx.decls.invalid_alias_uses = before_aliases;
+                    ctx.decls.fixed_inference = std::sync::Arc::new(fixed);
+                    scope = ctx.scope.clone();
+                    s = ctx.scheme.clone();
+                    selections = std::mem::take(&mut ctx.handler_overrides);
+                    continue;
+                }
+                super::inference::InferenceStepResult::Converged
+                | super::inference::InferenceStepResult::Stopped
+                | super::inference::InferenceStepResult::Exhausted => {
+                    let fixed = if matches!(
+                        step,
+                        super::inference::InferenceStepResult::Exhausted
+                            | super::inference::InferenceStepResult::Stopped
+                    ) {
+                        state.fixed_cores()
+                    } else {
+                        state.fixed(false)
+                    };
+                    ctx.decls.diagnostics.truncate(before);
+                    ctx.decls.invalid_alias_uses = before_aliases;
+                    ctx.decls.fixed_inference = std::sync::Arc::new(fixed);
+                    inference_ready = true;
+                    scope = ctx.scope.clone();
+                    s = ctx.scheme.clone();
+                    selections = std::mem::take(&mut ctx.handler_overrides);
+                    continue;
+                }
+            }
         }
         for diagnostic in declaration_diagnostics {
             if !ctx
@@ -514,6 +616,9 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
         .any(crate::diag::Diagnostic::is_error)
     {
         d.interval.invalidate(f.id);
+        if d.inference_guidance.by_definition.contains_key(&id) {
+            d.out.inference_failed_definitions.insert(id);
+        }
     }
 }
 
@@ -825,6 +930,11 @@ pub(super) fn call(ctx: &mut Body<'_, '_>, e: &CallExpr, insert: Option<&Expr>) 
             }
             return ITy::Error;
         }
+    }
+    if let Expr::Name(n) = e.callee.as_ref()
+        && ctx.candidate_probe
+    {
+        ctx.inference_probe_mut().call_head_nodes.insert(n.id);
     }
     let partial = e.args.iter().any(|a| a.placeholder().is_some());
     if !partial {
@@ -2387,31 +2497,55 @@ fn abstract_lambda_term(term: &Term, locals: &[BindingId], depth: usize) -> Term
     }
 }
 
+/// ラムダの引数一つの型を、推論で固定した型・注釈・期待型の順に決める。
+/// 入れ子のラムダの再帰の枠を大きくしないよう、この関数の外へ置く。
+#[inline(never)]
+fn lambda_param_type(
+    ctx: &mut Body<'_, '_>,
+    lambda: NodeId,
+    expected: Option<&IFnTy>,
+    index: usize,
+    param: &crate::syntax::ast::Param,
+    param_bindings: &[BindingId],
+) -> ITy {
+    let fixed = u32::try_from(index).ok().and_then(|index| {
+        ctx.decls
+            .fixed_inference
+            .get(&super::inference::InferenceKey::LambdaParam { lambda, index })
+            .cloned()
+    });
+    if let Some(ty) = fixed {
+        return bind_param_locals(index, &super::context::lift(&ty), param_bindings);
+    }
+    let t = match &param.ty {
+        Some(t) => ctx.annotation(t),
+        // 注釈の無い引数は、期待型の同じ位置の型から採る。期待型の中の
+        // 前の引数を指す番号は、このラムダの局所へ移す。
+        None => expected
+            .and_then(|function| function.params.get(index))
+            .filter(|param| adoptable_lambda_position(ctx, param))
+            .cloned()
+            .unwrap_or_else(|| ctx.fresh_ty()),
+    };
+    // 注釈は本体の局所を `Local` で参照する。署名の型と同じ規約で、前の引数を
+    // 指す番号があれば局所へ移す（入れ子の関数型の引数はそのまま残す）。
+    bind_param_locals(index, &t, param_bindings)
+}
+
 #[inline(never)]
 fn lambda(ctx: &mut Body<'_, '_>, e: &LambdaExpr) -> ITy {
     let saved_context = ctx.value_context;
     // 期待型の下では、注釈の無い引数と結果はその型を採る。本体の呼び出しが
     // 引数の篩を事実として使えるように、本体を型付ける前に決めておく。
     let expected = expected_lambda_shape(ctx, e.id);
+    let expected_is_none = expected.is_none();
     let effect = ctx.fresh_effect();
     let mut params = vec![];
     let mut param_bindings = Vec::with_capacity(e.params.len());
     for (index, p) in e.params.iter().enumerate() {
-        let t = match &p.ty {
-            Some(t) => ctx.annotation(t),
-            // 注釈の無い引数は、期待型の同じ位置の型から採る。期待型の中の
-            // 前の引数を指す番号は、このラムダの局所へ移す。
-            None => expected
-                .as_ref()
-                .and_then(|function| function.params.get(index))
-                .filter(|param| adoptable_lambda_position(ctx, param))
-                .cloned()
-                .unwrap_or_else(|| ctx.fresh_ty()),
-        };
-        // 注釈は本体の局所を `Local` で参照する。署名の型と同じ規約で、前の引数を
-        // 指す番号があれば局所へ移す（入れ子の関数型の引数はそのまま残す）。
-        let t = bind_param_locals(index, &t, &param_bindings);
+        let t = lambda_param_type(ctx, e.id, expected.as_ref(), index, p, &param_bindings);
         if let Some(id) = ctx.decls.binding(p.id) {
+            ctx.note_inference_lambda_param(e.id, index, id, &t, expected_is_none, p.ty.is_some());
             ctx.locals.insert(id, t.clone());
             ctx.push_value_context(ValueCtxEntry::Binding {
                 binding: id,
@@ -4166,8 +4300,20 @@ fn return_expr(ctx: &mut Body<'_, '_>, e: &ReturnExpr) -> ITy {
     if let Some(ret) = ctx.ret.clone() {
         // 注釈の無い戻りは、値の関係を外へ出さず基の型で流す。関係を流すと、
         // ラムダの期待型（`E_Lam` の注釈の無い結果）が基の型のときに関数型の
-        // 等号の検査へ当たり、受理が狭くなる。
-        let from = if ctx.return_annotation.is_none() {
+        // 等号の検査へ当たり、受理が狭くなる。推論の型を持つ本体（探査の回は
+        // 推論の位置が見つかった後の作り直しの回だけ）では、推論した篩型へ
+        // 本体の値の関係（演算子の結果など）を届けるため、ラムダの期待する
+        // 結果型が既に篩型に決まっているときだけ関係を残す。結果型がまだ
+        // 型変数のときに関係を残すと、その型変数が本体の局所を読む関係の型に
+        // 解け、ラムダの注釈として書き出せない型になる。
+        let keep_relation = ctx.return_annotation.is_some()
+            || (ctx.has_inference_relation_owner()
+                && matches!(ctx.return_owner, ReturnOwner::Lambda)
+                && ctx
+                    .ret
+                    .as_ref()
+                    .is_some_and(|ret| matches!(ctx.solver.zonk(ret), ITy::Refined(_))));
+        let from = if !keep_relation {
             let result = ctx.fresh_ty();
             ctx.add(Constraint::Base {
                 from: t.clone(),
@@ -4183,7 +4329,7 @@ fn return_expr(ctx: &mut Body<'_, '_>, e: &ReturnExpr) -> ITy {
         } else {
             t.clone()
         };
-        if ctx.return_annotation.is_none() {
+        if !keep_relation {
             // 診断済みの値の由来は、層の消去の中間変数で隠さない。
             // 部分的に誤った関数値へ後の注釈が流れても、二次の不一致を作らない。
             let value = ctx.solver.return_value_source(&t, &from);

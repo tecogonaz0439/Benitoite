@@ -1,0 +1,7 @@
+function sumPositive(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
+  return List.fold(xs: xs, initial: 0,
+    f: lambda(acc, value) return acc + value end lambda)
+end function
+function main() -> Unit
+  ()
+end function

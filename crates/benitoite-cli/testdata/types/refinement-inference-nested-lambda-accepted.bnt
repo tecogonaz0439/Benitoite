@@ -1,0 +1,17 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function make() -> Unit
+  bind f <- lambda(x)
+    bind g <- lambda(y)
+      needPositive(n: y)
+      ()
+    end lambda
+    needPositive(n: x)
+    ()
+  end lambda
+  ()
+end function
+function main() -> Unit
+  ()
+end function

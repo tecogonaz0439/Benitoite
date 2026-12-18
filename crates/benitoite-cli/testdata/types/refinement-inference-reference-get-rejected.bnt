@@ -1,0 +1,11 @@
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  ()
+end function
+function f() -> Unit uses State
+  bind r <- Reference.new(3)
+  need(n: Reference.get(r))
+end function
+function main() -> Unit uses State
+  ()
+end function

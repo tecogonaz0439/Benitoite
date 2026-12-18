@@ -1,0 +1,14 @@
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function apply[T](x: Integer{v | 0 < v}, f: function(value: Integer{v | 0 < v}) -> T) -> T
+  return f(value: x)
+end function
+function f() -> Unit
+  bind y <- apply(x: 1, f: lambda(value) return value + value end lambda)
+  needPos(n: y)
+  ()
+end function
+function main() -> Unit
+  ()
+end function

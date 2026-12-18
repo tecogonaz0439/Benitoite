@@ -1,0 +1,11 @@
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 11 - acc end lambda)
+  needSmall(n: r)
+  return r
+end function
+function main() -> Unit
+  ()
+end function

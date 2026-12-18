@@ -3725,7 +3725,7 @@ fn let_relation_excluded_sites() {
         ),
         (
             "pattern",
-            "function main() -> Unit\n  bind Pair(y, z) <- Pair(1, 2)\n  needPositive(n: y)\n  ()\nend function",
+            "data Box2\n  MkBox2(Integer, Integer)\nend data\nfunction main() -> Unit\n  bind Box2.MkBox2(y, z) <- Box2.MkBox2(1, 2)\n  needPositive(n: y)\n  ()\nend function",
         ),
         (
             "constant",
@@ -6065,11 +6065,11 @@ fn lambda_parameter_gets_expected_refinement() {
         "{out:#?}"
     );
 
-    // 拒否 1: 期待型の無い注釈の無い引数は、need の引数の型を借りてはならない
-    // （`E_Lam` の `ps` は期待型からだけ採る）。`need` の位置の `TelLe.param` は
-    // `x` が `100 < x` を満たすことを示せず E0474 である。
-    let no_expected = "function need(x: Integer{v | 100 < v}) -> Unit\n  ()\nend function\nfunction bad() -> Unit\n  bind f <- lambda(x) return need(x) end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
-    let (_, _, out, diagnostics) = check_files(&[("main.bnt", no_expected)], false);
+    // 拒否 1: 注釈の付いたラムダの引数は推論しない（候補の述語による推論は
+    // 期待型の無いラムダの注釈の無い引数だけが対象である）。`need` の位置の
+    // `TelLe.param` は `x` が `100 < x` を満たすことを示せず E0474 である。
+    let annotated_no_expected = "function need(x: Integer{v | 100 < v}) -> Unit\n  ()\nend function\nfunction bad() -> Unit\n  bind f <- lambda(x: Integer) return need(x) end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let (_, _, out, diagnostics) = check_files(&[("main.bnt", annotated_no_expected)], false);
     assert!(
         diagnostics
             .iter()
@@ -14836,6 +14836,8 @@ end function
 fn try_return_does_not_strengthen_earlier_bindings() {
     let rows = [
         // Lean: E_TryResult / CheckOpenInfer.inferExprFuel.tryResult / CheckInfer.inferExprFuel.tryResult。
+        // 拒否は `try` のエラー型の不一致（E0442）で、失敗した篩の義務が無いため候補の探査も
+        // 推論も試さない（f6c は篩の義務の失敗なので推論を試す）。
         (
             "f6",
             r#"type Pos = Integer{v | 0 < v}
@@ -14865,6 +14867,8 @@ end function
             true,
         ),
         // Lean: E_TryResult / CheckOpenInfer.inferExprFuel.tryResult / CheckInfer.inferExprFuel.tryResult。
+        // ただし `makeError` の型引数は候補の述語から推論して `0 < v` に決まり、`1` が
+        // その型を満たすので受理する（推論した型引数は交換の注釈として検査器が確かめる）。
         (
             "f6c",
             r#"type Pos = Integer{v | 0 < v}
@@ -14890,7 +14894,7 @@ function main() -> Unit
   ()
 end function
 "#,
-            true,
+            false,
         ),
         // Lean: E_TryResult / CheckOpenInfer.inferExprFuel.tryResult / CheckInfer.inferExprFuel.tryResult。
         (
@@ -16187,4 +16191,392 @@ fn list_binding_and_accessor_relations_include_observation_equality() {
             Box::new(Pred::ObsEq(Sort::List, var(0), bound_items)),
         ))
     );
+}
+
+fn definition_id(resolved: &crate::resolve::ResolveOutput, name: &str) -> BindingId {
+    resolved
+        .bindings
+        .iter()
+        .find_map(|(id, binding)| {
+            (binding.name == name && matches!(binding.kind, crate::resolve::BindingKind::Fn))
+                .then_some(id)
+        })
+        .unwrap_or_else(|| panic!("function {name} not found"))
+}
+
+#[test]
+fn inference_keeps_a_successful_body_when_another_body_is_discarded() {
+    let source = r#"import Benitoite.Unofficial.NonEmptyList
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  needSmall(n: r)
+  return r
+end function
+function bad() -> Unit
+  bind f <- lambda(xs) -> Integer
+    match xs with
+    case [] -> ()
+    case _ -> ()
+    end match
+    bind a <- NonEmptyList.head(value: xs)
+    return a
+  end lambda
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"#;
+    let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+    let failed = definition_id(&resolved, "bad");
+    let kept = definition_id(&resolved, "flip");
+    let errors: Vec<_> = diagnostics.iter().filter(|d| d.is_error()).collect();
+    assert!(!errors.is_empty(), "{diagnostics:#?}");
+    assert!(
+        errors
+            .iter()
+            .all(|diagnostic| diagnostic.code == Some(C::E0474)),
+        "{diagnostics:#?}"
+    );
+    assert_eq!(out.inference_failed_definitions.len(), 1);
+    assert!(out.inference_failed_definitions.contains(&failed));
+    assert!(!out.inference_failed_definitions.contains(&kept));
+    assert!(
+        errors.iter().any(|diagnostic| diagnostic
+            .notes
+            .iter()
+            .any(|note| note.contains("tried refinement candidates for inference"))),
+        "{diagnostics:#?}"
+    );
+    assert!(
+        out.type_args.iter().any(|(_, arguments)| arguments
+            .tys
+            .iter()
+            .any(|argument| matches!(argument, crate::types::TypeArg::Ty(Ty::Refined(_))))),
+        "the successful body lost its inferred type argument: {:#?}",
+        out.type_args
+    );
+}
+
+#[test]
+fn inference_shared_limit_reverts_and_leaves_the_final_cutoff_ordinary() {
+    let source = r#"function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+@proofSteps(40000)
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  needSmall(n: r)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"#;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+    let errors: Vec<_> = diagnostics.iter().filter(|d| d.is_error()).collect();
+    assert!(
+        !errors.is_empty()
+            && errors
+                .iter()
+                .all(|diagnostic| diagnostic.code == Some(C::E0474)),
+        "{diagnostics:#?}"
+    );
+    assert!(
+        errors.iter().any(|diagnostic| diagnostic
+            .notes
+            .iter()
+            .any(|note| note.contains("tried refinement candidates for inference"))),
+        "{diagnostics:#?}"
+    );
+    let enough = source.replace("@proofSteps(40000)", "@proofSteps(50000)");
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", &enough)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+}
+
+#[test]
+fn inference_excludes_default_base_class_and_failure_raise_type_arguments() {
+    let reference = r#"type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  ()
+end function
+function f() -> Unit uses State
+  bind r <- Reference.new(3)
+  need(n: Reference.get(r))
+end function
+function main() -> Unit
+  ()
+end function
+"#;
+    let (_, _, out, diagnostics) = check_files(&[("main.bnt", reference)], false);
+    let error = diagnostics
+        .iter()
+        .find(|diagnostic| diagnostic.code == Some(C::E0474))
+        .expect("reference rejection");
+    let notes = error.notes.join("\n");
+    assert!(notes.contains("type argument 1 of `get`"), "{notes}");
+    assert!(!notes.contains("type argument 1 of `new`"), "{notes}");
+    assert!(
+        out.inference_guidance
+            .by_definition
+            .values()
+            .all(|info| !info
+                .positions
+                .iter()
+                .any(|position| position.contains("`new`"))),
+        "{:#?}",
+        out.inference_guidance
+    );
+
+    let class = r#"trait Show[T]
+  function show(x: T) -> String
+end trait
+implement Show[Integer]
+  function show(x: Integer) -> String
+    return "int"
+  end function
+end implement
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function same[T: Show](x: T) -> T
+  return x
+end function
+function f() -> Unit
+  needPos(n: same(x: 1))
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"#;
+    let (_, _, _out, diagnostics) = check_files(&[("main.bnt", class)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0474)),
+        "{diagnostics:#?}"
+    );
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic
+            .notes
+            .iter()
+            .any(|note| note.contains("tried refinement candidates for inference"))),
+        "{diagnostics:#?}"
+    );
+
+    let raise = r#"import Benitoite.Unofficial.Failure
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function raiseJoin(c: Boolean, x: Integer{v | 0 < v}) -> Integer uses Failure.Fail[String]
+  bind y <- if c then x else Failure.raise(error: "bad") end if
+  needPositive(n: y)
+  return y
+end function
+function main() -> Unit
+  ()
+end function
+"#;
+    let (_, _, out, diagnostics) = check_files(&[("main.bnt", raise)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+    assert_eq!(out.join_guides.iter().count(), 1, "{out:#?}");
+}
+
+#[test]
+fn inference_is_not_tried_for_the_try_error_type_mismatch() {
+    let source = r#"type Pos = Integer{v | 0 < v}
+function need(x: Pos) -> Unit
+  ()
+end function
+function makeError[T](x: T) -> Result[Unit, T]
+  return Result.Error(x)
+end function
+function f() -> Result[Unit, Pos]
+  bind r <- makeError(x: 1)
+  match r with
+  case Result.Ok(_) -> ()
+  case Result.Error(e) -> need(x: e)
+  end match
+  bind x <- try r or return
+  return Result.Ok(())
+end function
+function main() -> Unit
+  ()
+end function
+"#;
+    let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0442)),
+        "{diagnostics:#?}"
+    );
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic
+            .notes
+            .iter()
+            .any(|note| note.contains("tried refinement candidates for inference"))),
+        "{diagnostics:#?}"
+    );
+    assert!(out.inference_guidance.by_definition.is_empty(), "{out:#?}");
+}
+
+#[test]
+fn inference_falls_back_to_the_join_guide_selected_without_inference() {
+    let source = r#"function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function acceptList(xs: List[Integer]) -> Unit
+  return ()
+end function
+function f(c: Boolean, ne: List[Integer]{v | 0 < List.length(v)}) -> Integer
+  bind y <- if c then 1 else 2 end if
+  needPos(n: y)
+  bind g <- lambda(xs)
+    acceptList(xs: xs)
+    match xs with
+    case [] -> ()
+    case _ -> ()
+    end match
+  end lambda
+  return y
+end function
+function main() -> Unit
+  ()
+end function
+"#;
+    let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+    let failed = definition_id(&resolved, "f");
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+    assert_eq!(out.join_guides.iter().count(), 1, "{out:#?}");
+    assert!(
+        out.inference_failed_definitions.contains(&failed),
+        "{:?}",
+        out.inference_failed_definitions
+    );
+}
+
+#[test]
+fn successful_join_guides_choose_the_base_guide_only_for_discarded_definitions() {
+    use crate::base::{BindingId, NodeId, NodeMap};
+    use crate::types::builtin::{BuiltinTypeId as B, RangeIndex};
+    use std::collections::HashMap;
+    let integer = Ty::Con(TyCon::Builtin(B::INTEGER), Vec::new(), RangeIndex::TOP);
+    let boolean = Ty::Con(TyCon::Builtin(B::BOOLEAN), Vec::new(), RangeIndex::TOP);
+    let mut probe = crate::typeck::TypeckOutput::default();
+    probe.join_guides.insert(NodeId(99), integer.clone());
+    probe.join_guides.insert(NodeId(10), boolean.clone());
+    probe.join_guides.insert(NodeId(20), boolean.clone());
+    probe
+        .join_guides_by_definition
+        .insert(BindingId(1), HashMap::from([(NodeId(10), boolean.clone())]));
+    probe
+        .base_join_guides_by_definition
+        .insert(BindingId(1), HashMap::from([(NodeId(10), integer.clone())]));
+    probe
+        .join_guides_by_definition
+        .insert(BindingId(2), HashMap::from([(NodeId(20), boolean.clone())]));
+    probe
+        .base_join_guides_by_definition
+        .insert(BindingId(2), HashMap::from([(NodeId(20), integer.clone())]));
+    let mut checked = crate::typeck::TypeckOutput::default();
+    checked.inference_failed_definitions.insert(BindingId(1));
+    let guides: NodeMap<Ty> = crate::typeck::successful_join_guides(&probe, &checked);
+    assert_eq!(guides.get(NodeId(99)), Some(&integer));
+    assert_eq!(guides.get(NodeId(10)), Some(&integer));
+    assert_eq!(guides.get(NodeId(20)), Some(&boolean));
+}
+
+#[test]
+fn inference_removes_candidates_on_invariant_mismatch() {
+    let source = r#"function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function id[T](x: T) -> T
+  return x
+end function
+function takeRef[T](r: Reference[T]) -> Unit
+  return ()
+end function
+function f() -> Unit uses State
+  bind r <- Reference.new(value: 3)
+  bind a <- id(x: 1)
+  takeRef(r: r)
+  bind b <- id(x: 2)
+  needPos(n: b)
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"#;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+}
+
+#[test]
+fn discarded_inference_keeps_the_join_guide_of_a_passing_body() {
+    let passing = r#"function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function passing(c: Boolean) -> Integer
+  needPos(n: if c then 1 else 2 end if)
+  return 0
+end function
+"#;
+    let bad = r#"function head(xs: List[Integer]{v | 0 < List.length(v)}) -> Integer
+  return 0
+end function
+function bad() -> Unit
+  bind f <- lambda(xs) -> Integer
+    match xs with
+    case [] -> ()
+    case _ -> ()
+    end match
+    bind a <- head(xs: xs)
+    return a
+  end lambda
+  ()
+end function
+"#;
+    let inference = r#"function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  needSmall(n: r)
+  return r
+end function
+"#;
+    let main = "function main() -> Unit\n  ()\nend function\n";
+    let standalone = format!("{passing}{main}");
+    let discarded = format!("{passing}{bad}{main}");
+    let inferred = format!("{passing}{inference}{main}");
+    let guides = |source: &str| {
+        let (_, _, out, _) = check_files(&[("main.bnt", source)], false);
+        out.join_guides
+            .iter()
+            .map(|(node, ty)| (node, ty.clone()))
+            .collect::<Vec<_>>()
+    };
+    let alone = guides(&standalone);
+    assert_eq!(alone.len(), 1);
+    assert_eq!(guides(&discarded), alone);
+    assert_eq!(guides(&inferred), alone);
 }

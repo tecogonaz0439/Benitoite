@@ -190,6 +190,8 @@ pub(super) struct Solver {
     /// 由来の記録を省くか。標準ライブラリの本体の由来は、利用者の本体の診断に
     /// 使わない。`Solver` は本体ごとに作るので、利用者の本体の記録には及ばない。
     pub(super) skip_provenance: bool,
+    /// 層を推論の位置から除く型変数（既定化の印・固定の層・行き先の規則）。
+    pub(super) layer_excluded_vars: std::collections::HashSet<u32>,
 }
 
 /// 境界の制約の種類。集合の境界だけが集合を持つことを型で表す。

@@ -26165,5 +26165,189 @@
     ],
     "scopes": {},
     "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-inference-fold-sum-accepted.bnt",
+    "version": 27,
+    "excluded": [],
+    "scopes": {
+      "inScope": 2
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-inference-fold-flip-accepted.bnt",
+    "version": 27,
+    "excluded": [],
+    "scopes": {
+      "inScope": 3
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-inference-fold-flip-extra-accepted.bnt",
+    "version": 27,
+    "excluded": [],
+    "scopes": {
+      "inScope": 4
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-inference-two-folds-accepted.bnt",
+    "version": 27,
+    "excluded": [],
+    "scopes": {
+      "inScope": 2
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-inference-range-accepted.bnt",
+    "version": 27,
+    "excluded": [],
+    "scopes": {
+      "inScope": 2
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-inference-lambda-accepted.bnt",
+    "version": 27,
+    "excluded": [],
+    "scopes": {
+      "inScope": 3
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-inference-nested-lambda-accepted.bnt",
+    "version": 27,
+    "excluded": [],
+    "scopes": {
+      "inScope": 3
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-inference-match-accepted.bnt",
+    "version": 27,
+    "excluded": [],
+    "scopes": {
+      "inScope": 2
+    },
+    "coverage": {
+      "matches": 1,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-inference-map-lambda-accepted.bnt",
+    "version": 27,
+    "excluded": [],
+    "scopes": {
+      "inScope": 2
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-inference-lambda-result-var-accepted.bnt",
+    "version": 27,
+    "excluded": [],
+    "scopes": {
+      "inScope": 4
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-inference-lambda-result-relation-accepted.bnt",
+    "version": 27,
+    "excluded": [],
+    "scopes": {
+      "inScope": 4
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-inference-fold-flip-rejected.bnt",
+    "version": 27,
+    "excluded": [
+      "Some(E0474)",
+      "Some(E0474)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-inference-lambda-annotated-rejected.bnt",
+    "version": 27,
+    "excluded": [
+      "Some(E0474)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-inference-reference-get-rejected.bnt",
+    "version": 27,
+    "excluded": [
+      "Some(E0474)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-inference-unannotated-if-rejected.bnt",
+    "version": 27,
+    "excluded": [
+      "Some(E0474)"
+    ],
+    "scopes": {},
+    "coverage": null
   }
 ]

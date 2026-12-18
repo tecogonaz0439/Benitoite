@@ -5699,10 +5699,12 @@ fn expected_branch_merges_preserve_checking_boundaries() {
                 Expect::Reject(C::E0474),
             ),
             (
-                // CheckInfer.joinType: 期待型の無い match も変えない。
-                "unannotated match still loses its refinement",
+                // 期待型の無い match の合流は既存の joinType のままでも、構成子の呼出しの型引数に
+                // 候補を推論して受理する。この試験は処理系の判定だけを確かめる。同じ入力は
+                // golden の入力にも置き、形式化の実入口の比較で受理を確かめる。
+                "unannotated match infers the constructor type arguments",
                 "import Benitoite.Unofficial.NonEmptyList\nfunction f(b: Boolean, xs: NonEmptyList.NonEmptyList[Integer]) -> Result[NonEmptyList.NonEmptyList[Integer], String]\n  bind r <- match b with\n    case true -> Result.Error(\"empty\")\n    case false -> Result.Ok(xs)\n  end match\n  return r\nend function",
-                Expect::Reject(C::E0474),
+                Expect::Accept,
             ),
             (
                 // Rules.E_CallDirectValues / Ty.rawBind.fn / LeQ の反変。

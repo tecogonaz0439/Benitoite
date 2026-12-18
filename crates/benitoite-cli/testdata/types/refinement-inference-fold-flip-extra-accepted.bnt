@@ -1,0 +1,15 @@
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needTiny(n: Integer{v | v <= 5}) -> Unit
+  return ()
+end function
+function flipWithExtra(xs: List[Integer], k: Integer{v | v <= 5}) -> Integer{v | 0 <= v}
+  needTiny(n: k)
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  needSmall(n: r)
+  return r
+end function
+function main() -> Unit
+  ()
+end function

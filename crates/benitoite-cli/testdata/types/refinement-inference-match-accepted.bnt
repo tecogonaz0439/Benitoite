@@ -1,0 +1,11 @@
+import Benitoite.Unofficial.NonEmptyList
+function f(b: Boolean, xs: NonEmptyList.NonEmptyList[Integer]) -> Result[NonEmptyList.NonEmptyList[Integer], String]
+  bind r <- match b with
+    case true -> Result.Error("empty")
+    case false -> Result.Ok(xs)
+  end match
+  return r
+end function
+function main() -> Unit
+  ()
+end function

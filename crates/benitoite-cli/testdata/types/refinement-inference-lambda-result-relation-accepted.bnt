@@ -1,0 +1,17 @@
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function acceptInt(n: Integer) -> Unit
+  return ()
+end function
+function f() -> Unit
+  bind g <- lambda(value)
+    acceptInt(n: value)
+    needPos(n: value)
+    return value + value
+  end lambda
+  ()
+end function
+function main() -> Unit
+  ()
+end function

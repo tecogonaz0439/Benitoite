@@ -1077,6 +1077,18 @@ fn type_route(
     }
 }
 
+/// 分解した一つの葉の問い合わせを判定する。推論の候補の当てはめで、失敗した結論の
+/// 連言を葉ごとに確かめるときに使う。
+pub(super) fn decide_site_query(
+    outcome: &RefineOutcome,
+    site: &SubtypeSite,
+    adts: &AdtTable,
+    limit: StepLimit,
+) -> Result<ProofOutcome, QueryError> {
+    let query = site_query(outcome, site)?;
+    decide_leaf(query, Some(adts), limit)
+}
+
 /// 分解した葉を `decompose` の順に判定し、全て `Proved` なら steps の使用量を返す。
 /// 最初の `Proved` でない葉で止める。
 fn check_leaves(

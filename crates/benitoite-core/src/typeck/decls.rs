@@ -609,6 +609,12 @@ pub(super) struct Decls<'a> {
     pub candidate_probe: bool,
     pub fixed_join_guides:
         std::sync::Arc<std::collections::HashMap<crate::base::NodeId, super::infer::ITy>>,
+    /// 推論で決めた型（本体の生成で使う）。
+    pub fixed_inference: std::sync::Arc<super::inference::FixedInference>,
+    /// 推論を試した本体の診断の案内の材料。
+    pub inference_guidance: std::sync::Arc<super::inference::InferenceGuidance>,
+    /// 推論の型を持つ本体（ラムダの `return` で値の関係を残す本体）。
+    pub inference_relation_definitions: std::collections::HashSet<BindingId>,
     pub asts: &'a [Module],
     pub handler_syntax: BodyNodeMap<&'a HandleExpr>,
     pub sources: &'a SourceTable,
@@ -736,6 +742,9 @@ impl<'a> Decls<'a> {
             candidate_bindings: std::collections::HashSet::new(),
             candidate_probe: false,
             fixed_join_guides: std::sync::Arc::new(std::collections::HashMap::new()),
+            fixed_inference: std::sync::Arc::new(super::inference::FixedInference::default()),
+            inference_guidance: std::sync::Arc::new(super::inference::InferenceGuidance::default()),
+            inference_relation_definitions: std::collections::HashSet::new(),
             asts,
             handler_syntax,
             sources,
@@ -3395,6 +3404,9 @@ pub(super) struct BodyCheckOptions<'a> {
     pub(super) candidate_bindings: Vec<BindingId>,
     pub(super) candidate_probe: bool,
     pub(super) fixed_join_guides: crate::base::NodeMap<crate::types::Ty>,
+    pub(super) fixed_inference: super::inference::FixedInference,
+    pub(super) inference_guidance: super::inference::InferenceGuidance,
+    pub(super) inference_relation_definitions: std::collections::HashSet<BindingId>,
     #[cfg(feature = "formal-exchange")]
     pub(super) observations: Option<&'a mut Vec<serde_json::Value>>,
 }
@@ -3415,6 +3427,9 @@ pub(super) fn check_recorded(
         candidate_bindings,
         candidate_probe,
         fixed_join_guides,
+        fixed_inference,
+        inference_guidance,
+        inference_relation_definitions,
         #[cfg(feature = "formal-exchange")]
         observations,
     } = options;
@@ -3431,6 +3446,9 @@ pub(super) fn check_recorded(
     d.record_attempts = record_attempts;
     d.candidate_bindings = candidate_bindings.into_iter().collect();
     d.candidate_probe = candidate_probe;
+    d.fixed_inference = std::sync::Arc::new(fixed_inference);
+    d.inference_guidance = std::sync::Arc::new(inference_guidance);
+    d.inference_relation_definitions = inference_relation_definitions;
     let fixed_output = fixed_join_guides.clone();
     d.fixed_join_guides = std::sync::Arc::new(
         fixed_join_guides

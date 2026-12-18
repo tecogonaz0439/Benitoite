@@ -279,12 +279,31 @@ pub struct TypeckOutput {
     pub expr_types: NodeMap<Ty>,
     /// 候補の結合で選んだ `.ite`・`.elseIf` の結合の型（交換の `join` の欄に書く）。
     pub join_guides: NodeMap<Ty>,
+    /// 本体ごとの、最終の検査で固定する結合の案内。
+    pub(crate) join_guides_by_definition: std::collections::BTreeMap<
+        crate::base::BindingId,
+        std::collections::HashMap<crate::base::NodeId, Ty>,
+    >,
+    /// 本体ごとの、推論の型を当てない最初の探査の回で選んだ結合の案内。
+    pub(crate) base_join_guides_by_definition: std::collections::BTreeMap<
+        crate::base::BindingId,
+        std::collections::HashMap<crate::base::NodeId, Ty>,
+    >,
     /// else の無い if の真の枝が `return` で終わり、後ろの文へ偽の枝の事実 q を渡すときの、
     /// その `return` の交換の型 `Unit{u | q}`（Lean の `E_IfOnlyFacts`・`B_SeqFacts`）。
     pub exit_return_types: NodeMap<Ty>,
     /// 式の型とは別に、右辺との関係を新たに加えた束縛型を束縛文のノードで持つ。
     pub(crate) related_binding_types: crate::base::NodeMap<crate::types::Ty>,
     pub type_args: NodeMap<TypeArgs>,
+    /// 推論で決めた型（次の本体の検査へ渡すための内部の記録）。
+    pub(crate) fixed_inference: inference::FixedInference,
+    /// 本体ごとの、推論で固定する型。
+    pub(crate) fixed_inference_by_definition:
+        std::collections::BTreeMap<crate::base::BindingId, inference::FixedInference>,
+    /// 推論を試した本体の診断の案内の材料。
+    pub(crate) inference_guidance: inference::InferenceGuidance,
+    /// 推論を固定した検査で、誤りが残って受理に届かなかった本体。
+    pub(crate) inference_failed_definitions: std::collections::BTreeSet<crate::base::BindingId>,
     pub operand_types: NodeMap<Ty>,
     /// 書式の有無によらず、補間の各値の具体化した型。書式と元位置はASTに残す。
     pub interp_types: NodeMap<Ty>,
@@ -416,6 +435,9 @@ pub fn typecheck(
             candidate_bindings: Vec::new(),
             candidate_probe: false,
             fixed_join_guides: crate::base::NodeMap::new(),
+            fixed_inference: Default::default(),
+            inference_guidance: Default::default(),
+            inference_relation_definitions: std::collections::HashSet::new(),
             #[cfg(feature = "formal-exchange")]
             observations: None,
         },
@@ -437,14 +459,20 @@ pub fn typecheck(
             candidate_bindings: failing,
             candidate_probe: true,
             fixed_join_guides: crate::base::NodeMap::new(),
+            fixed_inference: Default::default(),
+            inference_guidance: Default::default(),
+            inference_relation_definitions: std::collections::HashSet::new(),
             #[cfg(feature = "formal-exchange")]
             observations: None,
         },
     );
-    if probe.0.join_guides.iter().next().is_none() {
+    if probe.0.join_guides.iter().next().is_none()
+        && probe.0.fixed_inference.types.is_empty()
+        && probe.0.inference_guidance.by_definition.is_empty()
+    {
         return base;
     }
-    decls::check_recorded(
+    let checked = decls::check_recorded(
         modules,
         asts,
         sources,
@@ -456,11 +484,114 @@ pub fn typecheck(
             record_attempts: false,
             candidate_bindings: Vec::new(),
             candidate_probe: false,
-            fixed_join_guides: probe.0.join_guides,
+            fixed_join_guides: probe.0.join_guides.clone(),
+            fixed_inference: probe.0.fixed_inference.clone(),
+            inference_guidance: probe.0.inference_guidance.clone(),
+            inference_relation_definitions: probe
+                .0
+                .fixed_inference_by_definition
+                .keys()
+                .copied()
+                .collect(),
             #[cfg(feature = "formal-exchange")]
             observations: None,
         },
-    )
+    );
+    if checked.0.inference_failed_definitions.is_empty() {
+        return checked;
+    }
+    let fixed_inference = successful_inference(&probe.0, &checked.0);
+    let inference_guidance = failed_inference_guidance(&probe.0, &checked.0);
+    let fixed_join_guides = successful_join_guides(&probe.0, &checked.0);
+    let inference_relation_definitions = probe
+        .0
+        .fixed_inference_by_definition
+        .keys()
+        .filter(|definition| !checked.0.inference_failed_definitions.contains(definition))
+        .copied()
+        .collect();
+    let failed_definitions = checked.0.inference_failed_definitions.clone();
+    let (mut output, diagnostics) = decls::check_recorded(
+        modules,
+        asts,
+        sources,
+        resolved,
+        require_main,
+        decls::BodyCheckOptions {
+            bodies: StdlibBodies::All,
+            limits: None,
+            record_attempts: false,
+            candidate_bindings: Vec::new(),
+            candidate_probe: false,
+            fixed_join_guides,
+            fixed_inference,
+            inference_guidance,
+            inference_relation_definitions,
+            #[cfg(feature = "formal-exchange")]
+            observations: None,
+        },
+    );
+    output
+        .inference_failed_definitions
+        .extend(failed_definitions);
+    (output, diagnostics)
+}
+
+/// 推論を固定した検査で受理に届かなかった本体を除き、残りにだけ推論の型を適用する。
+fn successful_inference(probe: &TypeckOutput, out: &TypeckOutput) -> inference::FixedInference {
+    let mut fixed = inference::FixedInference::default();
+    for (definition, selection) in &probe.fixed_inference_by_definition {
+        if out.inference_failed_definitions.contains(definition) {
+            continue;
+        }
+        fixed
+            .types
+            .extend(selection.types.iter().map(|(key, ty)| (*key, ty.clone())));
+    }
+    fixed
+}
+
+/// 推論を捨てる本体には、推論の型を当てない最初の探査で選んだ結合の案内を、
+/// 残りの本体には推論の型の下で最後に選んだ案内を使う。
+fn successful_join_guides(probe: &TypeckOutput, out: &TypeckOutput) -> crate::base::NodeMap<Ty> {
+    let mut replaced = std::collections::HashSet::new();
+    for definition in &out.inference_failed_definitions {
+        if let Some(map) = probe.join_guides_by_definition.get(definition) {
+            replaced.extend(map.keys().copied());
+        }
+    }
+    let mut guides = crate::base::NodeMap::new();
+    for (node, ty) in probe.join_guides.iter() {
+        if !replaced.contains(&node) {
+            guides.insert(node, ty.clone());
+        }
+    }
+    for definition in &out.inference_failed_definitions {
+        if let Some(map) = probe.base_join_guides_by_definition.get(definition) {
+            for (node, ty) in map {
+                guides.insert(*node, ty.clone());
+            }
+        }
+    }
+    guides
+}
+
+/// 推論を捨てる本体の案内では、試した位置のすべてを「示せなかった位置」に含める。
+fn failed_inference_guidance(
+    probe: &TypeckOutput,
+    out: &TypeckOutput,
+) -> inference::InferenceGuidance {
+    let mut guidance = probe.inference_guidance.clone();
+    for definition in &out.inference_failed_definitions {
+        if let Some(info) = guidance.by_definition.get_mut(definition) {
+            for position in &info.positions {
+                if !info.failed_positions.contains(position) {
+                    info.failed_positions.push(position.clone());
+                }
+            }
+        }
+    }
+    guidance
 }
 
 fn failing_candidate_bindings(out: &TypeckOutput) -> Vec<crate::base::BindingId> {
@@ -509,6 +640,9 @@ pub(crate) fn typecheck_with(
             candidate_bindings: Vec::new(),
             candidate_probe: false,
             fixed_join_guides: crate::base::NodeMap::new(),
+            fixed_inference: Default::default(),
+            inference_guidance: Default::default(),
+            inference_relation_definitions: std::collections::HashSet::new(),
             #[cfg(feature = "formal-exchange")]
             observations: None,
         },
@@ -530,14 +664,20 @@ pub(crate) fn typecheck_with(
             candidate_bindings: failing,
             candidate_probe: true,
             fixed_join_guides: crate::base::NodeMap::new(),
+            fixed_inference: Default::default(),
+            inference_guidance: Default::default(),
+            inference_relation_definitions: std::collections::HashSet::new(),
             #[cfg(feature = "formal-exchange")]
             observations: None,
         },
     );
-    if probe.0.join_guides.iter().next().is_none() {
+    if probe.0.join_guides.iter().next().is_none()
+        && probe.0.fixed_inference.types.is_empty()
+        && probe.0.inference_guidance.by_definition.is_empty()
+    {
         return base;
     }
-    decls::check_recorded(
+    let checked = decls::check_recorded(
         modules,
         asts,
         sources,
@@ -549,11 +689,57 @@ pub(crate) fn typecheck_with(
             record_attempts,
             candidate_bindings: Vec::new(),
             candidate_probe: false,
-            fixed_join_guides: probe.0.join_guides,
+            fixed_join_guides: probe.0.join_guides.clone(),
+            fixed_inference: probe.0.fixed_inference.clone(),
+            inference_guidance: probe.0.inference_guidance.clone(),
+            inference_relation_definitions: probe
+                .0
+                .fixed_inference_by_definition
+                .keys()
+                .copied()
+                .collect(),
             #[cfg(feature = "formal-exchange")]
             observations: None,
         },
-    )
+    );
+    if checked.0.inference_failed_definitions.is_empty() {
+        return checked;
+    }
+    let fixed_inference = successful_inference(&probe.0, &checked.0);
+    let inference_guidance = failed_inference_guidance(&probe.0, &checked.0);
+    let fixed_join_guides = successful_join_guides(&probe.0, &checked.0);
+    let inference_relation_definitions = probe
+        .0
+        .fixed_inference_by_definition
+        .keys()
+        .filter(|definition| !checked.0.inference_failed_definitions.contains(definition))
+        .copied()
+        .collect();
+    let failed_definitions = checked.0.inference_failed_definitions.clone();
+    let (mut output, diagnostics) = decls::check_recorded(
+        modules,
+        asts,
+        sources,
+        resolved,
+        require_main,
+        decls::BodyCheckOptions {
+            bodies,
+            limits: Some(limits),
+            record_attempts,
+            candidate_bindings: Vec::new(),
+            candidate_probe: false,
+            fixed_join_guides,
+            fixed_inference,
+            inference_guidance,
+            inference_relation_definitions,
+            #[cfg(feature = "formal-exchange")]
+            observations: None,
+        },
+    );
+    output
+        .inference_failed_definitions
+        .extend(failed_definitions);
+    (output, diagnostics)
 }
 
 /// 独立交換の照合用に、呼び出しごとの区間解析の記録も返す内部用入口。
@@ -595,6 +781,9 @@ pub fn typecheck_observed(
             candidate_bindings: Vec::new(),
             candidate_probe: false,
             fixed_join_guides: crate::base::NodeMap::new(),
+            fixed_inference: Default::default(),
+            inference_guidance: Default::default(),
+            inference_relation_definitions: std::collections::HashSet::new(),
             observations: Some(&mut observations),
         },
     );
@@ -616,10 +805,16 @@ pub fn typecheck_observed(
             candidate_bindings: failing,
             candidate_probe: true,
             fixed_join_guides: crate::base::NodeMap::new(),
+            fixed_inference: Default::default(),
+            inference_guidance: Default::default(),
+            inference_relation_definitions: std::collections::HashSet::new(),
             observations: Some(&mut probe_observations),
         },
     );
-    if probe.0.join_guides.iter().next().is_none() {
+    if probe.0.join_guides.iter().next().is_none()
+        && probe.0.fixed_inference.types.is_empty()
+        && probe.0.inference_guidance.by_definition.is_empty()
+    {
         return (base.0, base.1, observations);
     }
     observations.clear();
@@ -635,10 +830,55 @@ pub fn typecheck_observed(
             record_attempts: false,
             candidate_bindings: Vec::new(),
             candidate_probe: false,
-            fixed_join_guides: probe.0.join_guides,
+            fixed_join_guides: probe.0.join_guides.clone(),
+            fixed_inference: probe.0.fixed_inference.clone(),
+            inference_guidance: probe.0.inference_guidance.clone(),
+            inference_relation_definitions: probe
+                .0
+                .fixed_inference_by_definition
+                .keys()
+                .copied()
+                .collect(),
             observations: Some(&mut observations),
         },
     );
+    if output.inference_failed_definitions.is_empty() {
+        return (output, diagnostics, observations);
+    }
+    let fixed_inference = successful_inference(&probe.0, &output);
+    let inference_guidance = failed_inference_guidance(&probe.0, &output);
+    let fixed_join_guides = successful_join_guides(&probe.0, &output);
+    let inference_relation_definitions = probe
+        .0
+        .fixed_inference_by_definition
+        .keys()
+        .filter(|definition| !output.inference_failed_definitions.contains(definition))
+        .copied()
+        .collect();
+    let failed_definitions = output.inference_failed_definitions.clone();
+    observations.clear();
+    let (mut output, diagnostics) = decls::check_recorded(
+        modules,
+        asts,
+        sources,
+        resolved,
+        require_main,
+        decls::BodyCheckOptions {
+            bodies: StdlibBodies::All,
+            limits,
+            record_attempts: false,
+            candidate_bindings: Vec::new(),
+            candidate_probe: false,
+            fixed_join_guides,
+            fixed_inference,
+            inference_guidance,
+            inference_relation_definitions,
+            observations: Some(&mut observations),
+        },
+    );
+    output
+        .inference_failed_definitions
+        .extend(failed_definitions);
     (output, diagnostics, observations)
 }
 
@@ -653,6 +893,7 @@ pub(crate) use decls::declarations as collect_declarations;
 mod effects;
 mod external;
 mod generate;
+mod inference;
 mod interval;
 
 pub use interval::{

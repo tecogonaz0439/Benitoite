@@ -5402,3 +5402,413 @@ fn list_relation_and_accessor_measure_accept_like_lean() {
         "accessor obsEq list relation missing: {outcomes:#?}"
     );
 }
+
+fn inference_type_leaves(ty: &Value) -> Option<Vec<Value>> {
+    let predicate = ty.get("refined")?.get("predicate")?;
+    fn leaves(predicate: &Value, out: &mut Vec<Value>) {
+        if let Some(and) = predicate.get("and") {
+            if let Some(left) = and.get("left") {
+                leaves(left, out);
+            }
+            if let Some(right) = and.get("right") {
+                leaves(right, out);
+            }
+        } else {
+            out.push(predicate.clone());
+        }
+    }
+    let mut out = Vec::new();
+    leaves(predicate, &mut out);
+    Some(out)
+}
+
+fn collect_inference_json(value: &Value, key: &str, out: &mut Vec<Value>) {
+    match value {
+        Value::Object(map) => {
+            if let Some(found) = map.get(key) {
+                out.push(found.clone());
+            }
+            for child in map.values() {
+                collect_inference_json(child, key, out);
+            }
+        }
+        Value::Array(items) => {
+            for item in items {
+                collect_inference_json(item, key, out);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn inference_leaf_zero_le() -> Value {
+    json!({"le": {"left": {"integer": {"value": 0}}, "right": {"var": {"index": 0}}}})
+}
+
+fn inference_leaf_zero_lt() -> Value {
+    json!({"lt": {"left": {"integer": {"value": 0}}, "right": {"var": {"index": 0}}}})
+}
+
+fn inference_leaf_le_ten() -> Value {
+    json!({"le": {"left": {"var": {"index": 0}}, "right": {"integer": {"value": 10}}}})
+}
+
+fn inference_leaf_le_five() -> Value {
+    json!({"le": {"left": {"var": {"index": 0}}, "right": {"integer": {"value": 5}}}})
+}
+
+fn inference_lambda_params(definitions: &Value, names: &[&str]) -> Vec<Vec<Vec<Value>>> {
+    let mut lambdas = Vec::new();
+    collect_inference_json(definitions, "lam", &mut lambdas);
+    let expected_names = Value::Array(names.iter().map(|name| json!(name)).collect());
+    let mut found = Vec::new();
+    for lambda in lambdas {
+        if lambda.get("names") != Some(&expected_names) {
+            continue;
+        }
+        let Some(params) = lambda.get("params").and_then(Value::as_array) else {
+            continue;
+        };
+        let param_leaves: Vec<Vec<Value>> = params
+            .iter()
+            .map(|param| inference_type_leaves(param).unwrap_or_default())
+            .collect();
+        if !found.contains(&param_leaves) {
+            found.push(param_leaves);
+        }
+    }
+    found
+}
+
+fn inference_fun_name_types(definitions: &Value, arity: usize) -> Vec<Vec<Vec<Value>>> {
+    let mut fun_names = Vec::new();
+    collect_inference_json(definitions, "funName", &mut fun_names);
+    let mut found = Vec::new();
+    for fun_name in fun_names {
+        let Some(tys) = fun_name.get("tys").and_then(Value::as_array) else {
+            continue;
+        };
+        if tys.len() != arity {
+            continue;
+        }
+        let leaves: Vec<Vec<Value>> = tys
+            .iter()
+            .map(|ty| inference_type_leaves(ty).unwrap_or_default())
+            .collect();
+        if !found.contains(&leaves) {
+            found.push(leaves);
+        }
+    }
+    found
+}
+
+#[test]
+fn inference_writes_join_accumulator_types_to_corpus() {
+    let sum_positive = "function sumPositive(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}\n  return List.fold(xs: xs, initial: 0,\n    f: lambda(acc, value) return acc + value end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let definitions = Value::Array(refined_user_definitions(sum_positive));
+    let fold_types = inference_fun_name_types(&definitions, 2);
+    assert!(
+        fold_types.iter().any(|tys| {
+            tys.first().is_some_and(|leaves| {
+                leaves.contains(&inference_leaf_zero_lt())
+                    && leaves.contains(&inference_leaf_zero_le())
+            }) && tys
+                .get(1)
+                .is_some_and(|leaves| leaves == &vec![inference_leaf_zero_le()])
+        }),
+        "{fold_types:?}"
+    );
+    let lambdas = inference_lambda_params(&definitions, &["acc", "value"]);
+    assert!(
+        lambdas.iter().any(|params| {
+            params
+                .first()
+                .is_some_and(|leaves| leaves == &vec![inference_leaf_zero_le()])
+                && params.get(1).is_some_and(|leaves| {
+                    leaves.contains(&inference_leaf_zero_lt())
+                        && leaves.contains(&inference_leaf_zero_le())
+                })
+        }),
+        "{lambdas:?}"
+    );
+
+    let flip = "function needSmall(n: Integer{v | v <= 10}) -> Unit\n  return ()\nend function\nfunction flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let definitions = Value::Array(refined_user_definitions(flip));
+    let fold_types = inference_fun_name_types(&definitions, 2);
+    assert!(
+        fold_types.iter().any(|tys| {
+            tys.first().is_some_and(Vec::is_empty)
+                && tys.get(1).is_some_and(|leaves| {
+                    leaves.contains(&inference_leaf_zero_le())
+                        && leaves.contains(&inference_leaf_le_ten())
+                })
+        }),
+        "{fold_types:?}"
+    );
+    let lambdas = inference_lambda_params(&definitions, &["acc", "value"]);
+    assert!(
+        lambdas.iter().any(|params| {
+            params.first().is_some_and(|leaves| {
+                leaves.contains(&inference_leaf_zero_le())
+                    && leaves.contains(&inference_leaf_le_ten())
+            }) && params.get(1).is_some_and(Vec::is_empty)
+        }),
+        "{lambdas:?}"
+    );
+}
+
+#[test]
+fn inference_lambda_result_relation_is_writable() {
+    let source = "function needPos(n: Integer{v | 0 < v}) -> Unit\n  return ()\nend function\nfunction acceptInt(n: Integer) -> Unit\n  return ()\nend function\nfunction f() -> Unit\n  bind g <- lambda(value)\n    acceptInt(n: value)\n    needPos(n: value)\n    return value + value\n  end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let definitions = Value::Array(refined_user_definitions(source));
+    let mut lambdas = Vec::new();
+    collect_inference_json(&definitions, "lam", &mut lambdas);
+    let lambda = lambdas
+        .iter()
+        .find(|lambda| lambda["names"] == json!(["value"]) && lambda.get("ret").is_some())
+        .expect("surface lambda");
+    assert_eq!(lambda["ret"]["base"]["name"], json!("Integer"), "{lambda}");
+}
+
+#[test]
+fn inference_works_in_range_parameterized_function() {
+    let source = "import Benitoite.Unofficial.Scope\nfunction sumPositive[range R: path](p: Scope.PathIn[R], xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}\n  return List.fold(xs: xs, initial: 0,\n    f: lambda(acc, value) return acc + value end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let definitions = Value::Array(refined_user_definitions(source));
+    let fold_types = inference_fun_name_types(&definitions, 2);
+    assert!(
+        fold_types.iter().any(|tys| {
+            tys.first().is_some_and(|leaves| {
+                leaves.contains(&inference_leaf_zero_lt())
+                    && leaves.contains(&inference_leaf_zero_le())
+            }) && tys
+                .get(1)
+                .is_some_and(|leaves| leaves == &vec![inference_leaf_zero_le()])
+        }),
+        "{fold_types:?}"
+    );
+}
+
+#[test]
+fn inference_removes_only_unprovable_conjunct_per_position() {
+    let flip_with_extra = "function needSmall(n: Integer{v | v <= 10}) -> Unit\n  return ()\nend function\nfunction needTiny(n: Integer{v | v <= 5}) -> Unit\n  return ()\nend function\nfunction flipWithExtra(xs: List[Integer], k: Integer{v | v <= 5}) -> Integer{v | 0 <= v}\n  needTiny(n: k)\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let definitions = Value::Array(refined_user_definitions(flip_with_extra));
+    let fold_types = inference_fun_name_types(&definitions, 2);
+    assert!(
+        fold_types.iter().any(|tys| {
+            tys.get(1).is_some_and(|leaves| {
+                leaves.contains(&inference_leaf_zero_le())
+                    && leaves.contains(&inference_leaf_le_ten())
+                    && !leaves.contains(&inference_leaf_le_five())
+            })
+        }),
+        "{fold_types:?}"
+    );
+    let lambdas = inference_lambda_params(&definitions, &["acc", "value"]);
+    assert!(
+        lambdas.iter().any(|params| {
+            params.first().is_some_and(|leaves| {
+                leaves.contains(&inference_leaf_zero_le())
+                    && leaves.contains(&inference_leaf_le_ten())
+                    && !leaves.contains(&inference_leaf_le_five())
+            })
+        }),
+        "{lambdas:?}"
+    );
+
+    let two_folds = "function twoFolds(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}\n  bind a <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\n  bind b <- List.fold(xs: xs, initial: -1, f: lambda(acc, value) return acc - 1 end lambda)\n  return a\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let definitions = Value::Array(refined_user_definitions(two_folds));
+    let fold_types = inference_fun_name_types(&definitions, 2);
+    assert!(
+        fold_types.iter().any(|tys| {
+            tys.get(1)
+                .is_some_and(|leaves| leaves == &vec![inference_leaf_zero_le()])
+        }) && fold_types
+            .iter()
+            .any(|tys| tys.get(1).is_some_and(Vec::is_empty)),
+        "{fold_types:?}"
+    );
+}
+
+#[test]
+fn inference_handles_unannotated_and_nested_lambdas() {
+    let lambda_infer = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  return ()\nend function\nfunction make() -> Unit\n  bind g <- lambda(x)\n    needPositive(n: x)\n    ()\n  end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let definitions = Value::Array(refined_user_definitions(lambda_infer));
+    let lambdas = inference_lambda_params(&definitions, &["x"]);
+    assert!(
+        lambdas.iter().any(|params| {
+            params
+                .first()
+                .is_some_and(|leaves| leaves == &vec![inference_leaf_zero_lt()])
+        }),
+        "{lambdas:?}"
+    );
+
+    let nested = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  return ()\nend function\nfunction make() -> Unit\n  bind f <- lambda(x)\n    bind g <- lambda(y)\n      needPositive(n: y)\n      ()\n    end lambda\n    needPositive(n: x)\n    ()\n  end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let definitions = Value::Array(refined_user_definitions(nested));
+    for name in ["x", "y"] {
+        let lambdas = inference_lambda_params(&definitions, &[name]);
+        assert!(
+            lambdas.iter().any(|params| {
+                params
+                    .first()
+                    .is_some_and(|leaves| leaves == &vec![inference_leaf_zero_lt()])
+            }),
+            "{name}: {lambdas:?}"
+        );
+    }
+
+    let annotated = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  return ()\nend function\nfunction make() -> Unit\n  bind g <- lambda(x: Integer)\n    needPositive(n: x)\n    ()\n  end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let checked = pipeline::check_text(
+        "annotated-lambda.bnt",
+        annotated.as_bytes(),
+        CheckOptions {
+            require_main: false,
+            deny_warnings: false,
+        },
+    );
+    assert_eq!(checked.error_count(), 1, "{:?}", checked.diagnostics);
+    assert_eq!(
+        checked.diagnostics[0].code,
+        Some(benitoite_core::diag::DiagCode::E0474)
+    );
+    assert!(
+        checked.diagnostics[0]
+            .notes
+            .iter()
+            .all(|note| !note.contains("tried refinement candidates")),
+        "{:?}",
+        checked.diagnostics[0].notes
+    );
+
+    let reject = "function needSmall(n: Integer{v | v <= 10}) -> Unit\n  return ()\nend function\nfunction flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 11 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let checked = pipeline::check_text(
+        "flip-reject.bnt",
+        reject.as_bytes(),
+        CheckOptions {
+            require_main: false,
+            deny_warnings: false,
+        },
+    );
+    assert_eq!(checked.error_count(), 2, "{:?}", checked.diagnostics);
+    assert!(
+        checked
+            .diagnostics
+            .iter()
+            .all(|diagnostic| diagnostic.code == Some(benitoite_core::diag::DiagCode::E0474)),
+        "{:?}",
+        checked.diagnostics
+    );
+}
+
+struct TestTempDirectory(PathBuf);
+
+impl Drop for TestTempDirectory {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn test_temp_directory(label: &str) -> TestTempDirectory {
+    let root = std::env::temp_dir().join(format!(
+        "benitoite-{label}-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|duration| duration.as_nanos())
+            .unwrap_or(0)
+    ));
+    fs::create_dir_all(&root).unwrap();
+    TestTempDirectory(root)
+}
+
+fn check_report(path: &Path) -> (Option<i32>, Value) {
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_benitoite"))
+        .arg("check")
+        .arg("--report=json")
+        .arg(path)
+        .env("BENITOITE_DEV_PROOF_ATTEMPTS", "1")
+        .output()
+        .expect("check report");
+    let report = serde_json::from_slice(&output.stdout).unwrap_or(Value::Null);
+    (output.status.code(), report)
+}
+
+fn condition_rows(report: &Value, symbol: &str) -> Vec<Value> {
+    report["proofSteps"]["work"]["conditionDetails"]
+        .as_array()
+        .map_or_else(Vec::new, |rows| {
+            rows.iter()
+                .filter(|row| row["symbol"] == symbol)
+                .map(|row| {
+                    let mut row = row.clone();
+                    row["location"]["file"] = Value::Null;
+                    row
+                })
+                .collect()
+        })
+}
+
+#[test]
+fn accepted_body_queries_match_standalone_beside_an_inference_body() {
+    let accepted = "function use(f: function(value: Integer{v | 0 <= v}) -> Integer) -> Integer\n  return f(value: 1)\nend function\nfunction accepted() -> Integer\n  return use(f: lambda(value) return value + 1 end lambda)\nend function\n";
+    let refined = "function useRefined(f: function(value: Integer) -> Integer{v | v = v}) -> Integer{v | v = v}\n  return f(value: 1)\nend function\nfunction acceptedRefined() -> Integer{v | v = v}\n  return useRefined(f: lambda(value) return value + 0 end lambda)\nend function\n";
+    let standalone = format!("{accepted}{refined}function main() -> Unit\n  ()\nend function\n");
+    let inference = "function needSmall(n: Integer{v | v <= 10}) -> Unit\n  return ()\nend function\nfunction flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\n";
+    let mixed =
+        format!("{accepted}{refined}{inference}function main() -> Unit\n  ()\nend function\n");
+    let temp = test_temp_directory("inference-mixed");
+    let standalone_path = temp.0.join("standalone.bnt");
+    let mixed_path = temp.0.join("mixed.bnt");
+    fs::write(&standalone_path, standalone).unwrap();
+    fs::write(&mixed_path, mixed).unwrap();
+    let (standalone_code, standalone_report) = check_report(&standalone_path);
+    let (mixed_code, mixed_report) = check_report(&mixed_path);
+    assert_eq!(standalone_code, Some(0));
+    assert_eq!(mixed_code, Some(0));
+    for symbol in ["accepted", "acceptedRefined"] {
+        let standalone_rows = condition_rows(&standalone_report, symbol);
+        let mixed_rows = condition_rows(&mixed_report, symbol);
+        assert_eq!(standalone_rows, mixed_rows, "{symbol}");
+        assert!(!standalone_rows.is_empty(), "{symbol}");
+    }
+}
+
+#[test]
+fn passing_body_queries_match_standalone_beside_discarded_and_inferred_bodies() {
+    let passing = "function needPos(n: Integer{v | 0 < v}) -> Unit\n  return ()\nend function\nfunction passing(c: Boolean) -> Integer\n  needPos(n: if c then 1 else 2 end if)\n  return 0\nend function\n";
+    let discarded = "function head(xs: List[Integer]{v | 0 < List.length(v)}) -> Integer\n  return 0\nend function\nfunction bad() -> Unit\n  bind f <- lambda(xs) -> Integer\n    match xs with\n    case [] -> ()\n    case _ -> ()\n    end match\n    bind a <- head(xs: xs)\n    return a\n  end lambda\n  ()\nend function\n";
+    let inferred = "function needSmall(n: Integer{v | v <= 10}) -> Unit\n  return ()\nend function\nfunction flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\n";
+    let main = "function main() -> Unit\n  ()\nend function\n";
+    let temp = test_temp_directory("passing-mixed");
+    let standalone_path = temp.0.join("standalone.bnt");
+    let discarded_path = temp.0.join("discarded.bnt");
+    let inferred_path = temp.0.join("inferred.bnt");
+    fs::write(&standalone_path, format!("{passing}{main}")).unwrap();
+    fs::write(&discarded_path, format!("{passing}{discarded}{main}")).unwrap();
+    fs::write(&inferred_path, format!("{passing}{inferred}{main}")).unwrap();
+    let (standalone_code, standalone_report) = check_report(&standalone_path);
+    let (discarded_code, discarded_report) = check_report(&discarded_path);
+    let (inferred_code, inferred_report) = check_report(&inferred_path);
+    assert_eq!(standalone_code, Some(0));
+    assert_eq!(discarded_code, Some(2));
+    assert_eq!(inferred_code, Some(0));
+    let errors: Vec<_> = discarded_report["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|diagnostic| diagnostic["severity"] == "error")
+        .collect();
+    assert!(
+        errors
+            .iter()
+            .all(|diagnostic| diagnostic["code"] == "E0474"),
+        "{errors:?}"
+    );
+    let standalone_rows = condition_rows(&standalone_report, "passing");
+    assert_eq!(
+        standalone_rows,
+        condition_rows(&discarded_report, "passing")
+    );
+    assert_eq!(standalone_rows, condition_rows(&inferred_report, "passing"));
+    assert!(!standalone_rows.is_empty());
+}

@@ -951,6 +951,17 @@ impl LayerState {
                 "L5: 書き戻しと義務の型"
             );
         }
+        for ((Owner::Variable(variable), _), cell) in &self.cells {
+            let root = self.root(*cell);
+            if let Some(class) = self.classes.get(root)
+                && (class.default_base
+                    || class.default_base_hidden
+                    || !class.fixed.is_empty()
+                    || !class.destinations.is_empty())
+            {
+                solver.layer_excluded_vars.insert(*variable);
+            }
+        }
         for record in &self.try_returns {
             crate::typeck::effects::check_try_layers(ctx, solver, record);
         }

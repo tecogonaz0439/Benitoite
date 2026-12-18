@@ -991,7 +991,8 @@ diag_codes! {
          absent_local: "the condition refers to a local value that is not visible here, because it is bound inside a block or call that has ended",
          check: "check the value at runtime with `Refinement.check` and handle the failure",
          check_elements: "check each list element at runtime with `Refinement.check`, handle any failures, and collect the checked elements",
-         annotate: "state the needed fact in an annotation where the value is bound"]
+         annotate: "state the needed fact in an annotation where the value is bound",
+         inference_attempt: "tried refinement candidates for inference: {candidates}; positions that could not be shown: {positions}"]
         "The value does not satisfy the refinement condition of the destination type. The notes show the condition, where it is required, and the known facts at the failed proof query when available. A counterexample is shown only when one was confirmed with concrete values. When the condition is inside a function type or a type argument, the notes list each enclosing position from the outside in and say whether it is checked in the same or the opposite direction. An annotation on the whole value is suggested only for an outermost refinement. For a refinement on list elements, check the elements individually. Other nested positions get no suggestion for the whole value.";
     E0475 Check "the refinement condition could not be decided within the proof steps" ""
         [steps: "used {used} of {limit} proof steps for this proof query (limit: {source}; counting: {version})",

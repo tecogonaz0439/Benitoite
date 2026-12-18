@@ -1,0 +1,8 @@
+import Benitoite.Unofficial.NonEmptyList
+function f(b: Boolean, xs: NonEmptyList.NonEmptyList[Integer]) -> Option[NonEmptyList.NonEmptyList[Integer]]
+  bind r <- if b then Option.None else Option.Some(xs) end if
+  return r
+end function
+function main() -> Unit
+  ()
+end function
