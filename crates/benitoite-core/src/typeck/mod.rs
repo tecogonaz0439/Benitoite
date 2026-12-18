@@ -78,6 +78,8 @@ pub struct ConditionQuery {
     pub branch_facts: u32,
     /// 開発用の計測だけが読む、義務の記録する文脈にあった照合する値のスロットの数。
     pub matched_slots: u32,
+    /// 候補の述語で行った照会（結合の候補と推論の反復）か。
+    pub candidate_query: bool,
 }
 
 /// 採らなかった試行も含む、一つの義務の問い合わせの会計
@@ -89,6 +91,10 @@ pub struct ConditionWork {
     pub queries: u64,
     /// 明示の要求がある場合だけ、問い合わせを実行順に持つ。
     pub attempts: Option<Vec<ConditionQuery>>,
+    /// 候補の述語で行った照会の会計なら、その本体の束縛と位置。
+    /// 結合の候補は結合ごと、推論は本体の推論の回ごとに一つ作る。
+    pub(crate) candidate_binding: Option<BindingId>,
+    pub(crate) candidate_location: Option<Span>,
 }
 
 /// `main` の情報（01-07「Program entry point」）。
@@ -422,7 +428,7 @@ pub fn typecheck(
     resolved: &ResolveOutput,
     require_main: bool,
 ) -> (TypeckOutput, Vec<Diagnostic>) {
-    let base = decls::check_recorded(
+    let mut base = decls::check_recorded(
         modules,
         asts,
         sources,
@@ -470,9 +476,11 @@ pub fn typecheck(
         && probe.0.fixed_inference.types.is_empty()
         && probe.0.inference_guidance.by_definition.is_empty()
     {
+        merge_candidate_work(&probe.0, &mut base.0, false);
+        base.1.extend(probe_internal_diagnostics(&probe.1));
         return base;
     }
-    let checked = decls::check_recorded(
+    let mut checked = decls::check_recorded(
         modules,
         asts,
         sources,
@@ -498,6 +506,8 @@ pub fn typecheck(
         },
     );
     if checked.0.inference_failed_definitions.is_empty() {
+        merge_candidate_work(&probe.0, &mut checked.0, true);
+        checked.1.extend(probe_internal_diagnostics(&probe.1));
         return checked;
     }
     let fixed_inference = successful_inference(&probe.0, &checked.0);
@@ -511,7 +521,7 @@ pub fn typecheck(
         .copied()
         .collect();
     let failed_definitions = checked.0.inference_failed_definitions.clone();
-    let (mut output, diagnostics) = decls::check_recorded(
+    let (mut output, mut diagnostics) = decls::check_recorded(
         modules,
         asts,
         sources,
@@ -531,10 +541,69 @@ pub fn typecheck(
             observations: None,
         },
     );
+    merge_candidate_work(&probe.0, &mut output, true);
+    diagnostics.extend(probe_internal_diagnostics(&probe.1));
     output
         .inference_failed_definitions
         .extend(failed_definitions);
     (output, diagnostics)
+}
+
+/// 探査の回の候補の照会を、最終の検査の会計へ本体の順に移す。
+fn merge_candidate_work(probe: &TypeckOutput, output: &mut TypeckOutput, before_normal: bool) {
+    let mut candidates: std::collections::BTreeMap<crate::base::BindingId, Vec<ConditionWork>> =
+        std::collections::BTreeMap::new();
+    for work in &probe.condition_work {
+        if let Some(binding) = work.candidate_binding {
+            candidates.entry(binding).or_default().push(work.clone());
+        }
+    }
+    if candidates.is_empty() {
+        return;
+    }
+    let normal = std::mem::take(&mut output.condition_work);
+    let mut merged = Vec::with_capacity(normal.len());
+    let binding_of =
+        |work: &ConditionWork, output: &TypeckOutput| -> Option<crate::base::BindingId> {
+            usize::try_from(work.obligation)
+                .ok()
+                .and_then(|index| output.refine_obligations.get(index))
+                .map(|outcome| outcome.def)
+        };
+    let mut index = 0;
+    while index < normal.len() {
+        let binding = binding_of(&normal[index], output);
+        let start = index;
+        index += 1;
+        while index < normal.len() && binding_of(&normal[index], output) == binding {
+            index += 1;
+        }
+        if let Some(binding) = binding
+            && let Some(works) = candidates.remove(&binding)
+        {
+            if before_normal {
+                merged.extend(works);
+                merged.extend(normal[start..index].iter().cloned());
+            } else {
+                merged.extend(normal[start..index].iter().cloned());
+                merged.extend(works);
+            }
+        } else {
+            merged.extend(normal[start..index].iter().cloned());
+        }
+    }
+    for works in candidates.into_values() {
+        merged.extend(works);
+    }
+    output.condition_work = merged;
+}
+
+fn probe_internal_diagnostics(probe: &[crate::diag::Diagnostic]) -> Vec<crate::diag::Diagnostic> {
+    probe
+        .iter()
+        .filter(|diagnostic| diagnostic.kind == crate::diag::ReportKind::Internal)
+        .cloned()
+        .collect()
 }
 
 /// 推論を固定した検査で受理に届かなかった本体を除き、残りにだけ推論の型を適用する。
@@ -627,7 +696,7 @@ pub(crate) fn typecheck_with(
         limits,
         record_attempts,
     } = proofs;
-    let base = decls::check_recorded(
+    let mut base = decls::check_recorded(
         modules,
         asts,
         sources,
@@ -675,9 +744,11 @@ pub(crate) fn typecheck_with(
         && probe.0.fixed_inference.types.is_empty()
         && probe.0.inference_guidance.by_definition.is_empty()
     {
+        merge_candidate_work(&probe.0, &mut base.0, false);
+        base.1.extend(probe_internal_diagnostics(&probe.1));
         return base;
     }
-    let checked = decls::check_recorded(
+    let mut checked = decls::check_recorded(
         modules,
         asts,
         sources,
@@ -703,6 +774,8 @@ pub(crate) fn typecheck_with(
         },
     );
     if checked.0.inference_failed_definitions.is_empty() {
+        merge_candidate_work(&probe.0, &mut checked.0, true);
+        checked.1.extend(probe_internal_diagnostics(&probe.1));
         return checked;
     }
     let fixed_inference = successful_inference(&probe.0, &checked.0);
@@ -716,7 +789,7 @@ pub(crate) fn typecheck_with(
         .copied()
         .collect();
     let failed_definitions = checked.0.inference_failed_definitions.clone();
-    let (mut output, diagnostics) = decls::check_recorded(
+    let (mut output, mut diagnostics) = decls::check_recorded(
         modules,
         asts,
         sources,
@@ -736,6 +809,8 @@ pub(crate) fn typecheck_with(
             observations: None,
         },
     );
+    merge_candidate_work(&probe.0, &mut output, true);
+    diagnostics.extend(probe_internal_diagnostics(&probe.1));
     output
         .inference_failed_definitions
         .extend(failed_definitions);
@@ -768,7 +843,7 @@ pub fn typecheck_observed(
     limits: Option<&crate::pipeline::ProofLimits>,
 ) -> (TypeckOutput, Vec<Diagnostic>, Vec<serde_json::Value>) {
     let mut observations = Vec::new();
-    let base = decls::check_recorded(
+    let mut base = decls::check_recorded(
         modules,
         asts,
         sources,
@@ -815,10 +890,12 @@ pub fn typecheck_observed(
         && probe.0.fixed_inference.types.is_empty()
         && probe.0.inference_guidance.by_definition.is_empty()
     {
+        merge_candidate_work(&probe.0, &mut base.0, false);
+        base.1.extend(probe_internal_diagnostics(&probe.1));
         return (base.0, base.1, observations);
     }
     observations.clear();
-    let (output, diagnostics) = decls::check_recorded(
+    let (mut output, mut diagnostics) = decls::check_recorded(
         modules,
         asts,
         sources,
@@ -843,6 +920,8 @@ pub fn typecheck_observed(
         },
     );
     if output.inference_failed_definitions.is_empty() {
+        merge_candidate_work(&probe.0, &mut output, true);
+        diagnostics.extend(probe_internal_diagnostics(&probe.1));
         return (output, diagnostics, observations);
     }
     let fixed_inference = successful_inference(&probe.0, &output);
@@ -857,7 +936,7 @@ pub fn typecheck_observed(
         .collect();
     let failed_definitions = output.inference_failed_definitions.clone();
     observations.clear();
-    let (mut output, diagnostics) = decls::check_recorded(
+    let (mut output, mut diagnostics) = decls::check_recorded(
         modules,
         asts,
         sources,
@@ -876,6 +955,8 @@ pub fn typecheck_observed(
             observations: Some(&mut observations),
         },
     );
+    merge_candidate_work(&probe.0, &mut output, true);
+    diagnostics.extend(probe_internal_diagnostics(&probe.1));
     output
         .inference_failed_definitions
         .extend(failed_definitions);

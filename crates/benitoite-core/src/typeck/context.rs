@@ -825,10 +825,22 @@ impl<'a, 'd> Body<'a, 'd> {
             remaining: state.remaining,
             exhausted: false,
         }));
+        let condition_work_start = self.decls.out.condition_work.len();
         if let Some((def, limit, closings)) = self.prepare_refine_obligations() {
             self.check_refine_obligations(def, limit, &closings);
         }
-        self.diagnostics.truncate(diagnostics_before);
+        let inference_work = self
+            .decls
+            .out
+            .condition_work
+            .split_off(condition_work_start);
+        self.record_inference_candidate_work(inference_work);
+        let inference_diagnostics = self.diagnostics.split_off(diagnostics_before);
+        for diagnostic in inference_diagnostics {
+            if diagnostic.kind == crate::diag::ReportKind::Internal {
+                self.decls.diagnostics.push(diagnostic);
+            }
+        }
         let Some(mode) = self.inference_check.take() else {
             state.stopped = true;
             return InferenceStepResult::Stopped;
@@ -881,6 +893,70 @@ impl<'a, 'd> Body<'a, 'd> {
         } else {
             InferenceStepResult::Converged
         }
+    }
+
+    fn record_inference_candidate_work(&mut self, works: Vec<super::ConditionWork>) {
+        let Some(binding) = self.refine_owner() else {
+            // 候補の探査は proof のある本体にだけ走るので、ここへ来ることは無い。
+            self.decls.diagnostics.push(internal_diagnostic(
+                "check",
+                "inference candidate work has no owner",
+                None,
+                FaultThread::Stage,
+            ));
+            return;
+        };
+        let queries = works
+            .iter()
+            .fold(0u64, |total, work| total.saturating_add(work.queries));
+        if queries == 0 {
+            return;
+        }
+        let total_used = works
+            .iter()
+            .fold(0u64, |total, work| total.saturating_add(work.total_used));
+        let attempts = if self.decls.record_attempts {
+            Some(
+                works
+                    .iter()
+                    .filter_map(|work| work.attempts.as_ref())
+                    .flat_map(|attempts| attempts.iter().cloned())
+                    .collect(),
+            )
+        } else {
+            None
+        };
+        let location = self
+            .decls
+            .resolved
+            .bindings
+            .get(binding)
+            .and_then(|info| info.span)
+            .or_else(|| {
+                works.iter().find_map(|work| {
+                    usize::try_from(work.obligation)
+                        .ok()
+                        .and_then(|index| self.decls.out.refine_obligations.get(index))
+                        .map(|outcome| outcome.reason.span)
+                })
+            });
+        let Some(location) = location else {
+            self.decls.diagnostics.push(internal_diagnostic(
+                "check",
+                "inference candidate work has no source location",
+                None,
+                FaultThread::Stage,
+            ));
+            return;
+        };
+        self.decls.out.condition_work.push(super::ConditionWork {
+            obligation: 0,
+            total_used,
+            queries,
+            attempts,
+            candidate_binding: Some(binding),
+            candidate_location: Some(location),
+        });
     }
 
     /// 推論の失敗した義務から、結論に現れる候補の項を特定して除く。
@@ -1259,8 +1335,21 @@ impl<'a, 'd> Body<'a, 'd> {
         let Some(limit) = self.solver.join_limit(self) else {
             return HashMap::new();
         };
+        let Some(binding) = self.refine_owner() else {
+            // 候補の探査は proof のある本体にだけ走るので、ここへ来ることは無い。
+            self.decls.diagnostics.push(internal_diagnostic(
+                "check",
+                "candidate join work has no owner",
+                None,
+                FaultThread::Stage,
+            ));
+            return HashMap::new();
+        };
         let mut fixed = HashMap::new();
         let mut chosen = HashMap::new();
+        let record_attempts = self.decls.record_attempts;
+        let mut candidate_work = Vec::new();
+        let mut work_errors = Vec::new();
         for record in &self.joins {
             if !record.candidates {
                 continue;
@@ -1273,15 +1362,63 @@ impl<'a, 'd> Body<'a, 'd> {
             let Some(node) = record.guide_node else {
                 continue;
             };
-            if let Some(candidate) =
-                super::refine_ctx::candidate_join_type(&self.solver, self, record, limit, &chosen)
-            {
+            let mut recorder = ConditionRecorder::new(record_attempts, true);
+            let candidate = super::refine_ctx::candidate_join_type(
+                &self.solver,
+                self,
+                record,
+                limit,
+                &chosen,
+                &mut recorder,
+            );
+            match recorder.finish(0) {
+                Ok(work) if work.queries > 0 => {
+                    let location = self
+                        .expr_spans
+                        .get(&node)
+                        .copied()
+                        .or_else(|| record.sources.first().map(|source| source.reason.span));
+                    match location {
+                        Some(location) => {
+                            candidate_work.push(super::ConditionWork {
+                                candidate_binding: Some(binding),
+                                candidate_location: Some(location),
+                                ..work
+                            });
+                        }
+                        None => work_errors
+                            .push(String::from("candidate join work has no source location")),
+                    }
+                }
+                Ok(_) => {}
+                Err(failure) => {
+                    let message = match failure {
+                        WorkFailure::Overflow => "candidate join work exceeds u64".to_owned(),
+                        WorkFailure::Rejected(reason) => {
+                            format!(
+                                "candidate join proof rejected on a discarded query: {reason:?}"
+                            )
+                        }
+                    };
+                    work_errors.push(message);
+                }
+            }
+            if let Some(candidate) = candidate {
                 let ty = self.solver.finalize(&candidate, self.decls.resolved);
                 let it = lift(&ty);
                 chosen.insert(record.var.0, it.clone());
                 fixed.insert(node, ty);
             }
         }
+        for message in work_errors {
+            self.decls.diagnostics.push(internal_diagnostic(
+                "check",
+                &message,
+                None,
+                FaultThread::Stage,
+            ));
+        }
+        self.decls.out.condition_work.extend(candidate_work);
         fixed
     }
 
@@ -6085,7 +6222,8 @@ impl<'a, 'd> Body<'a, 'd> {
                 },
                 None => limit,
             };
-            let mut recorder = ConditionRecorder::new(self.decls.record_attempts);
+            let mut recorder =
+                ConditionRecorder::new(self.decls.record_attempts, self.inference_check.is_some());
             let mut check_attempt = |outcome: &RefineOutcome, attempt| {
                 recorder.begin_attempt(outcome, &full_outcome.ctx, &self.match_slot_calls);
                 super::refine_check::check_outcome_recorded(

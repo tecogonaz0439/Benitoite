@@ -319,6 +319,16 @@ pub(super) fn integer_literal(ctx: &Body<'_, '_>, e: &Expr) -> Option<String> {
         | Expr::Error(_) => None,
     }
 }
+fn discard_trial_diagnostics(d: &mut Decls<'_>, before: usize) {
+    let internal: Vec<_> = d.diagnostics[before..]
+        .iter()
+        .filter(|diagnostic| diagnostic.kind == crate::diag::ReportKind::Internal)
+        .cloned()
+        .collect();
+    d.diagnostics.truncate(before);
+    d.diagnostics.extend(internal);
+}
+
 pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
     let Some(block) = &f.body else {
         return;
@@ -523,7 +533,7 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
                 ));
                 ctx.decls.inference_relation_definitions.insert(id);
                 let fixed = state.fixed(true);
-                ctx.decls.diagnostics.truncate(before);
+                discard_trial_diagnostics(&mut ctx.decls, before);
                 ctx.decls.invalid_alias_uses = before_aliases;
                 ctx.decls.fixed_inference = std::sync::Arc::new(fixed);
                 inference_loop = Some(state);
@@ -539,7 +549,7 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
             match step {
                 super::inference::InferenceStepResult::Continue => {
                     let fixed = state.fixed(true);
-                    ctx.decls.diagnostics.truncate(before);
+                    discard_trial_diagnostics(&mut ctx.decls, before);
                     ctx.decls.invalid_alias_uses = before_aliases;
                     ctx.decls.fixed_inference = std::sync::Arc::new(fixed);
                     scope = ctx.scope.clone();
@@ -559,7 +569,7 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
                     } else {
                         state.fixed(false)
                     };
-                    ctx.decls.diagnostics.truncate(before);
+                    discard_trial_diagnostics(&mut ctx.decls, before);
                     ctx.decls.invalid_alias_uses = before_aliases;
                     ctx.decls.fixed_inference = std::sync::Arc::new(fixed);
                     inference_ready = true;

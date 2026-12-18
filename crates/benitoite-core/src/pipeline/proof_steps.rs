@@ -357,7 +357,22 @@ pub(super) fn summarize_with_aliases(
     // 義務と問い合わせは型検査が記録した順のまま残す。同じ位置の義務も統合しない
     // （設計書 02-05「Decision limits and steps accounting」）。
     for work in &types.condition_work {
-        let (outcome, binding) = obligation_binding(types, resolved, work.obligation)?;
+        let (binding, location) = match (work.candidate_binding, work.candidate_location) {
+            (Some(binding), Some(location)) => (binding, location),
+            (None, None) => {
+                let (outcome, _) = obligation_binding(types, resolved, work.obligation)?;
+                (outcome.def, outcome.reason.span)
+            }
+            _ => {
+                return Err(report_error(String::from(
+                    "proof report candidate work lacks a binding or location",
+                )));
+            }
+        };
+        let binding = resolved
+            .bindings
+            .get(binding)
+            .ok_or_else(|| report_error(format!("proof report binding {binding:?} is missing")))?;
         let package = match owner(modules, limits, &rows, binding.module)? {
             Owner::Entry => None,
             Owner::Dependency(index) => Some(index),
@@ -383,7 +398,7 @@ pub(super) fn summarize_with_aliases(
                     None => None,
                 };
                 details.push(ConditionWorkDetail {
-                    location: outcome.reason.span,
+                    location,
                     symbol: binding.name.clone(),
                     alias,
                     total_used: work.total_used,

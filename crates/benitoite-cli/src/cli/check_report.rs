@@ -417,12 +417,18 @@ fn proof_attempt_value(query: &ConditionQuery) -> Value {
         LeafClass::StepsExceeded => "stepsExceeded",
         LeafClass::Representation => "representation",
     };
-    json!({
+    let mut value = json!({
         "context": context, "route": route, "outcome": outcome,
         "used": query.leaf.usage.used, "limit": step_limit_value(query.leaf.limit),
         "certificateNodes": query.leaf.measures.certificate_nodes,
         "branchFacts": query.branch_facts, "matchedSlots": query.matched_slots
-    })
+    });
+    if query.candidate_query
+        && let Some(object) = value.as_object_mut()
+    {
+        object.insert("candidateQuery".to_owned(), Value::Bool(true));
+    }
+    value
 }
 
 fn step_limit_value(limit: StepLimit) -> Value {

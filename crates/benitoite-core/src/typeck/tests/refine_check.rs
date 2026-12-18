@@ -16580,3 +16580,31 @@ end function
     assert_eq!(guides(&discarded), alone);
     assert_eq!(guides(&inferred), alone);
 }
+
+#[test]
+fn rejected_certificate_on_discarded_candidate_query_is_an_internal_error() {
+    for (name, source) in [
+        (
+            "inference",
+            "function needSmall(n: Integer{v | v <= 10}) -> Unit\n  return ()\nend function\nfunction flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+        ),
+        (
+            "join",
+            "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  return ()\nend function\nfunction pickOne(c: Boolean) -> Unit\n  bind y <- if c then 1 else 2 end if\n  needPositive(n: y)\nend function\nfunction main() -> Unit\n  pickOne(c: true)\nend function\n",
+        ),
+    ] {
+        crate::typeck::refine_check::reject_next_candidate_query_for_test();
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+        let internal: Vec<_> = diagnostics
+            .iter()
+            .filter(|diagnostic| {
+                diagnostic.kind == crate::diag::ReportKind::Internal
+                    && diagnostic
+                        .notes
+                        .iter()
+                        .any(|note| note.contains("discarded query"))
+            })
+            .collect();
+        assert_eq!(internal.len(), 1, "{name}: {diagnostics:#?}");
+    }
+}

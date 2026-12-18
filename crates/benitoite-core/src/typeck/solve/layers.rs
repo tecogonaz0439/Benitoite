@@ -2796,6 +2796,7 @@ pub(in crate::typeck) mod observations {
                 binder: BinderName("v".to_owned()),
                 pred: SharedPred::new(Pred::True),
             }))];
+            let mut recorder = crate::typeck::refine_check::ConditionRecorder::new(false, true);
             assert!(
                 candidate_join_type(
                     &ctx.solver,
@@ -2803,6 +2804,7 @@ pub(in crate::typeck) mod observations {
                     &record,
                     StepLimit::default_limit(),
                     &std::collections::HashMap::new(),
+                    &mut recorder,
                 )
                 .is_none()
             );

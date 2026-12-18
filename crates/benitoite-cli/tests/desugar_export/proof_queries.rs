@@ -1667,6 +1667,21 @@ mod tests {
     }
 
     #[test]
+    fn candidate_query_field_is_rejected_by_existing_row_checks() {
+        let [corpus, builtins, stdlib, queries] = depth_documents(1, 1);
+        let mut document: Value = parse("fixture queries", queries.as_bytes()).expect("queries");
+        document["queryRows"][0]["candidateQuery"] = json!(true);
+        let error = answer(
+            corpus.as_bytes(),
+            builtins.as_bytes(),
+            stdlib.as_bytes(),
+            document.to_string().as_bytes(),
+        )
+        .expect_err("candidateQuery is not an exchange query field");
+        assert!(error.contains("unexpected field candidateQuery"), "{error}");
+    }
+
+    #[test]
     fn selected_body_limits_and_response_keys_follow_the_bound_corpus() {
         let [corpus, builtins, stdlib, queries] = depth_documents(1, 1);
         let mut corpus: Value = parse("fixture corpus", corpus.as_bytes()).expect("corpus");

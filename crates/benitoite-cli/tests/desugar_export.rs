@@ -5733,6 +5733,18 @@ fn check_report(path: &Path) -> (Option<i32>, Value) {
     (output.status.code(), report)
 }
 
+fn check_report_plain(path: &Path) -> (Option<i32>, Value) {
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_benitoite"))
+        .arg("check")
+        .arg("--report=json")
+        .arg(path)
+        .env_remove("BENITOITE_DEV_PROOF_ATTEMPTS")
+        .output()
+        .expect("check report");
+    let report = serde_json::from_slice(&output.stdout).unwrap_or(Value::Null);
+    (output.status.code(), report)
+}
+
 fn condition_rows(report: &Value, symbol: &str) -> Vec<Value> {
     report["proofSteps"]["work"]["conditionDetails"]
         .as_array()
@@ -5811,4 +5823,151 @@ fn passing_body_queries_match_standalone_beside_discarded_and_inferred_bodies() 
     );
     assert_eq!(standalone_rows, condition_rows(&inferred_report, "passing"));
     assert!(!standalone_rows.is_empty());
+}
+
+#[test]
+fn candidate_queries_are_marked_only_in_development_attempts() {
+    let flip = "function needSmall(n: Integer{v | v <= 10}) -> Unit\n  return ()\nend function\nfunction flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\n";
+    let pick = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction pickOne(c: Boolean) -> Unit\n  bind y <- if c then 1 else 2 end if\n  needPositive(n: y)\nend function\n";
+    let baseline = "function needOr(a: Integer, k: Integer, b: Integer{v | v >= k or v = a}) -> Unit\n  return ()\nend function\n@proofSteps(25000)\nfunction wasAccepted(c: Boolean, p: Integer{v | 0 < v}, x0: Integer, x: Integer, w: Unit{u | x = x0 or x = x0 + 1 or x = x0 + 2 or x = x0 + 3}) -> Unit\n  bind y <- if c then 1 else 2 end if\n  needOr(a: y, k: x0, b: x)\nend function\n";
+    let main = "function main() -> Unit\n  ()\nend function\n";
+    let temp = test_temp_directory("candidate-queries");
+    for (name, source, marked_expected, expected_work_queries, expected_conditions) in [
+        ("flip", format!("{flip}{main}"), true, 18, (4, 9551, 12363)),
+        ("pick", format!("{pick}{main}"), true, 5, (3, 1044, 1140)),
+        (
+            "baseline",
+            format!("{baseline}{main}"),
+            false,
+            1,
+            (1, 23954, 23954),
+        ),
+    ] {
+        let path = temp.0.join(format!("{name}.bnt"));
+        fs::write(&path, &source).unwrap();
+        let (dev_code, dev) = check_report(&path);
+        let (plain_code, plain) = check_report_plain(&path);
+        assert_eq!(dev_code, Some(0), "{name}: {dev:?}");
+        assert_eq!(plain_code, Some(0), "{name}: {plain:?}");
+        let dev_steps = &dev["proofSteps"];
+        let plain_steps = &plain["proofSteps"];
+        assert_eq!(dev_steps["conditions"], plain_steps["conditions"], "{name}");
+        assert_eq!(dev_steps["maxUsed"], plain_steps["maxUsed"], "{name}");
+        assert_eq!(dev_steps["totalUsed"], plain_steps["totalUsed"], "{name}");
+        assert_eq!(
+            (
+                plain_steps["conditions"]["total"].as_u64().unwrap(),
+                plain_steps["maxUsed"].as_u64().unwrap(),
+                plain_steps["totalUsed"].as_u64().unwrap(),
+            ),
+            expected_conditions,
+            "{name}"
+        );
+        for field in ["queries", "totalUsed", "maxPerCondition"] {
+            assert_eq!(
+                dev_steps["work"][field], plain_steps["work"][field],
+                "{name}: {field}"
+            );
+        }
+        assert!(
+            plain_steps["work"].get("conditionDetails").is_none(),
+            "{name}"
+        );
+        assert!(!plain.to_string().contains("candidateQuery"), "{name}");
+        assert_eq!(
+            plain_steps["work"]
+                .as_object()
+                .unwrap()
+                .keys()
+                .map(String::as_str)
+                .collect::<Vec<_>>(),
+            ["maxPerCondition", "queries", "totalUsed"],
+            "{name}"
+        );
+        let details = dev_steps["work"]["conditionDetails"].as_array().unwrap();
+        let attempts: Vec<&Value> = details
+            .iter()
+            .flat_map(|detail| detail["attempts"].as_array().unwrap())
+            .collect();
+        let marked = attempts
+            .iter()
+            .filter(|attempt| attempt.get("candidateQuery") == Some(&Value::Bool(true)))
+            .count();
+        let unmarked = attempts.len() - marked;
+        assert_eq!(
+            attempts.len() as u64,
+            plain_steps["work"]["queries"].as_u64().unwrap()
+        );
+        if marked_expected {
+            assert!(marked > 0, "{name}: {details:?}");
+            assert!(unmarked > 0, "{name}: {details:?}");
+            assert!(
+                marked as u64 + unmarked as u64
+                    > plain_steps["conditions"]["total"].as_u64().unwrap()
+            );
+        } else {
+            assert_eq!(marked, 0, "{name}: {details:?}");
+            assert_eq!(plain_steps["conditions"]["total"], json!(1), "{name}");
+            assert_eq!(plain_steps["maxUsed"], json!(23954), "{name}");
+            assert_eq!(plain_steps["totalUsed"], json!(23954), "{name}");
+        }
+        assert_eq!(
+            plain_steps["work"]["queries"],
+            json!(expected_work_queries),
+            "{name}"
+        );
+        for detail in details {
+            let detail_attempts = detail["attempts"].as_array().unwrap();
+            let detail_marked = detail_attempts
+                .iter()
+                .filter(|attempt| attempt.get("candidateQuery").is_some())
+                .count();
+            if marked_expected && detail_marked > 0 {
+                assert_eq!(detail_marked, detail_attempts.len(), "{name}: {detail:?}");
+                assert!(
+                    detail_attempts
+                        .iter()
+                        .all(|attempt| attempt["candidateQuery"] == json!(true))
+                );
+            } else {
+                assert_eq!(detail_marked, 0, "{name}: {detail:?}");
+                assert!(
+                    detail_attempts
+                        .iter()
+                        .all(|attempt| attempt.get("candidateQuery").is_none())
+                );
+            }
+        }
+    }
+
+    let standalone_path = temp.0.join("down4-standalone.bnt");
+    let mixed_path = temp.0.join("down4-mixed.bnt");
+    fs::write(&standalone_path, format!("{baseline}{main}")).unwrap();
+    fs::write(&mixed_path, format!("{baseline}{flip}{main}")).unwrap();
+    let (standalone_code, standalone_report) = check_report(&standalone_path);
+    let (mixed_code, mixed_report) = check_report(&mixed_path);
+    assert_eq!(standalone_code, Some(0));
+    assert_eq!(mixed_code, Some(0));
+    let standalone_rows = condition_rows(&standalone_report, "wasAccepted");
+    let mixed_rows = condition_rows(&mixed_report, "wasAccepted");
+    assert_eq!(standalone_rows, mixed_rows);
+    assert!(!standalone_rows.is_empty());
+    assert!(
+        standalone_rows
+            .iter()
+            .flat_map(|row| row["attempts"].as_array().unwrap())
+            .all(|attempt| attempt.get("candidateQuery").is_none())
+    );
+    let symbols: Vec<&str> = mixed_report["proofSteps"]["work"]["conditionDetails"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|row| row["symbol"].as_str().unwrap())
+        .collect();
+    let last_baseline = symbols
+        .iter()
+        .rposition(|symbol| *symbol == "wasAccepted")
+        .unwrap();
+    let first_candidate = symbols.iter().position(|symbol| *symbol == "flip").unwrap();
+    assert!(last_baseline < first_candidate, "{symbols:?}");
 }

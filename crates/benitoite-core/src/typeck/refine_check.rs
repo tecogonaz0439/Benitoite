@@ -797,12 +797,24 @@ impl LeafRecord {
     }
 }
 
+#[cfg(test)]
+thread_local! {
+    static REJECT_CANDIDATE_QUERY: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// 次の候補の照会の葉を独立検査の拒否として扱う（試験だけ）。
+#[cfg(test)]
+pub(crate) fn reject_next_candidate_query_for_test() {
+    REJECT_CANDIDATE_QUERY.with(|flag| flag.set(true));
+}
+
 /// 選択とは別に、同じ義務で行った全ての問い合わせを数える。
 pub(super) struct ConditionRecorder {
     work: Result<ConditionWork, WorkFailure>,
     /// 次の試行の文脈から数えた、開発用の計測の欄（根でない事実と照合する値のスロット）。
     branch_facts: u32,
     matched_slots: u32,
+    candidate_query: bool,
 }
 
 pub(super) enum WorkFailure {
@@ -811,16 +823,19 @@ pub(super) enum WorkFailure {
 }
 
 impl ConditionRecorder {
-    pub(super) fn new(record_attempts: bool) -> Self {
+    pub(super) fn new(record_attempts: bool, candidate_query: bool) -> Self {
         Self {
             work: Ok(ConditionWork {
                 obligation: 0,
                 total_used: 0,
                 queries: 0,
                 attempts: record_attempts.then(Vec::new),
+                candidate_binding: None,
+                candidate_location: None,
             }),
             branch_facts: 0,
             matched_slots: 0,
+            candidate_query,
         }
     }
 
@@ -862,11 +877,25 @@ impl ConditionRecorder {
         route: ConditionRoute,
         record: Result<LeafRecord, Malformation>,
     ) {
+        #[cfg(test)]
+        let record =
+            if self.candidate_query && REJECT_CANDIDATE_QUERY.with(|flag| flag.replace(false)) {
+                Err(Malformation::MissingRoot)
+            } else {
+                record
+            };
         // 記録の不具合で別経路や再試行の選び方を変えず、最初の不具合を本体の診断へ渡す。
         let (branch_facts, matched_slots) = (self.branch_facts, self.matched_slots);
         if let Ok(work) = &mut self.work
-            && let Err(error) =
-                add_condition_query(work, attempt, route, record, branch_facts, matched_slots)
+            && let Err(error) = add_condition_query(
+                work,
+                attempt,
+                route,
+                record,
+                branch_facts,
+                matched_slots,
+                self.candidate_query,
+            )
         {
             self.work = Err(error);
         }
@@ -892,6 +921,7 @@ fn add_condition_query(
     record: Result<LeafRecord, Malformation>,
     branch_facts: u32,
     matched_slots: u32,
+    candidate_query: bool,
 ) -> Result<(), WorkFailure> {
     let leaf = record.map_err(WorkFailure::Rejected)?;
     // 別々の上限で実行した手数を足すため、一回の上限では切り詰めない
@@ -908,6 +938,7 @@ fn add_condition_query(
             leaf,
             branch_facts,
             matched_slots,
+            candidate_query,
         });
     }
     Ok(())

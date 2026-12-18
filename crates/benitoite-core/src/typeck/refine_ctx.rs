@@ -1086,6 +1086,7 @@ pub(super) fn candidate_join_type(
     record: &JoinRecord,
     limit: StepLimit,
     chosen: &std::collections::HashMap<u32, ITy>,
+    recorder: &mut super::refine_check::ConditionRecorder,
 ) -> Option<ITy> {
     let returning: Vec<&super::context::JoinSource> = record
         .sources
@@ -1140,6 +1141,7 @@ pub(super) fn candidate_join_type(
                 source.value.as_ref(),
                 &source.reason,
                 remaining,
+                recorder,
             );
             remaining.value = remaining.value.saturating_sub(used);
             if !ok {
@@ -1366,6 +1368,7 @@ fn candidate_implied(
     value: Option<&super::refine_value::ValueCandidate>,
     reason: &Reason,
     limit: StepLimit,
+    recorder: &mut super::refine_check::ConditionRecorder,
 ) -> (bool, u64) {
     if solver.unresolved_type(from)
         || solver.unresolved_type(to)
@@ -1407,11 +1410,14 @@ fn candidate_implied(
         ctx: ctx_entries,
         value,
     };
-    let verdict = super::refine_check::check_outcome_with_declarations(
+    recorder.begin_attempt(&outcome, &[], &std::collections::HashSet::new());
+    let (verdict, _) = super::refine_check::check_outcome_recorded(
         &outcome,
         &ctx.decls.out.data_variances,
         &ctx.decls.out.adts,
         limit,
+        super::ConditionAttempt::Full,
+        recorder,
     );
     let accepted = matches!(verdict, super::refine_check::RefineVerdict::Accepted { .. });
     let used = match verdict {
