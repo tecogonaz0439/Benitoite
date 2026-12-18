@@ -1137,6 +1137,27 @@ enum Route {
     Type,
 }
 
+/// 経路の判定が、証明の手続きを打ち切った結果か（steps の超過又は係数の表現外）。
+fn cut_off(verdict: &RefineVerdict) -> bool {
+    matches!(
+        verdict,
+        RefineVerdict::NotProved { outcome, .. }
+            if matches!(outcome.decision, Decision::Unknown(_))
+    )
+}
+
+/// 経路の判定が、打ち切りでない篩の条件の失敗（反証又は候補不足）か。
+fn refuted_or_unproved(verdict: &RefineVerdict) -> bool {
+    matches!(
+        verdict,
+        RefineVerdict::NotProved { outcome, .. }
+            if matches!(
+                outcome.decision,
+                Decision::Refuted(_) | Decision::Unproved(_)
+            )
+    )
+}
+
 /// 二つの経路の判定のうち、どちらを結果にするか。`combine_routes` と、葉の会計を
 /// 選ぶ `check_outcome_inner` が同じ表を使う。
 fn chosen_route(value: Option<&RefineVerdict>, ty: &RefineVerdict) -> Route {
@@ -1146,6 +1167,11 @@ fn chosen_route(value: Option<&RefineVerdict>, ty: &RefineVerdict) -> Route {
         (_, RefineVerdict::QueryFailed(_)) => Route::Type,
         (Some(RefineVerdict::Accepted { .. }), _) => Route::Value,
         (_, RefineVerdict::Accepted { .. }) => Route::Type,
+        // どちらかの経路が打ち切られ、どの経路も証明できなかったときは、
+        // 打ち切りの経路の判定を選ぶ。反証又は候補不足の経路の結論を、照会全体の
+        // 結論として示さない（設計書 02-05「Connecting refinement obligations to decision」）。
+        // 両方の経路が打ち切りのときは、下の型の経路の優先を保つ。
+        (Some(value), ty) if cut_off(value) && refuted_or_unproved(ty) => Route::Value,
         // 経路 (1) が `Proved` でないときは経路 (2) の最初の `Proved` でない葉が主である。
         (_, RefineVerdict::NotProved { .. }) => Route::Type,
         (Some(RefineVerdict::NotProved { .. }), _) => Route::Value,
@@ -1158,8 +1184,10 @@ fn chosen_route(value: Option<&RefineVerdict>, ty: &RefineVerdict) -> Route {
 /// 二つの経路の判定を一つにする。
 ///
 /// 受理はどちらかの経路が全ての葉を `Proved` にしたときだけである。処理系の不具合
-/// （`QueryFailed`）は拒否に隠さない。型の経路の最初の `Proved` でない葉を主にし、
-/// 型の経路が分解で失敗したときは値の項の経路の結果を返す（設計書 02-05「Connecting refinement obligations to decision」）。
+/// （`QueryFailed`）は拒否に隠さない。どちらかの経路が打ち切られ、どの経路も証明できなかった
+/// ときは、打ち切られた経路の判定を返す。そうでなければ型の経路の最初の `Proved` でない葉を
+/// 主にし、型の経路が分解で失敗したときは値の項の経路の結果を返す（設計書 02-05
+/// 「Connecting refinement obligations to decision」）。
 pub(super) fn combine_routes(value: Option<RefineVerdict>, ty: RefineVerdict) -> RefineVerdict {
     match (chosen_route(value.as_ref(), &ty), value) {
         (Route::Value, Some(value)) => value,

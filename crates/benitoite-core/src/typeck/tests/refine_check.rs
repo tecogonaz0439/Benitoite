@@ -2147,6 +2147,185 @@ fn route_combinations_prefer_internal_failures() {
 }
 
 #[test]
+fn route_combinations_choose_cutoff_over_refuted_or_unproved() {
+    // どちらかの経路が打ち切られ、どの経路も証明できなかったときは、打ち切りの
+    // 経路の判定と歩数を採る（設計書 02-05「Connecting refinement obligations to decision」）。
+    // 両方の経路が打ち切りのときは型の経路を採り、受理と内部の不具合
+    // （`QueryFailed`・`Rejected`）は打ち切りに隠さない。
+    let with_used = |decision: Decision, used: u64| {
+        let mut outcome = proof_outcome(decision);
+        outcome.usage.used = used;
+        outcome
+    };
+    let accepted = || RefineVerdict::Accepted {
+        usage: vec![StepUsage {
+            limit: 100,
+            used: 7,
+            reserved: 0,
+        }],
+    };
+    let refuted = |site, used| {
+        leaf_verdict(
+            site,
+            with_used(
+                Decision::Refuted(Counterexample {
+                    assignment: Vec::new(),
+                }),
+                used,
+            ),
+        )
+    };
+    let unproved = |site, used| {
+        leaf_verdict(
+            site,
+            with_used(
+                Decision::Unproved(Candidate {
+                    keys: Vec::new(),
+                    reason: UnrealizedReason::GoalNotFalse,
+                }),
+                used,
+            ),
+        )
+    };
+    let steps = |site, used| {
+        leaf_verdict(
+            site,
+            with_used(Decision::Unknown(UnknownReason::StepsExhausted), used),
+        )
+    };
+    let representation = |site, used| {
+        leaf_verdict(
+            site,
+            with_used(
+                Decision::Unknown(UnknownReason::CoefficientRepresentation),
+                used,
+            ),
+        )
+    };
+    let rejected = |site, used| {
+        leaf_verdict(
+            site,
+            with_used(Decision::Rejected(Malformation::MissingRoot), used),
+        )
+    };
+    let failed = || RefineVerdict::QueryFailed(QueryError::ZeroFunctionLimit);
+    let mismatch = || RefineVerdict::Mismatch(Mismatch::Invariant);
+
+    let rows = [
+        (
+            "cutoff value wins over type refutation",
+            Some(steps(3, 91)),
+            refuted(7, 5),
+            steps(3, 91),
+        ),
+        (
+            "cutoff value wins over type unproved",
+            Some(representation(3, 91)),
+            unproved(7, 5),
+            representation(3, 91),
+        ),
+        (
+            "cutoff type wins over value refutation",
+            Some(refuted(3, 5)),
+            representation(7, 91),
+            representation(7, 91),
+        ),
+        (
+            "cutoff type wins over value unproved",
+            Some(unproved(3, 5)),
+            steps(7, 91),
+            steps(7, 91),
+        ),
+        (
+            "both cutoffs keep the type route",
+            Some(steps(3, 91)),
+            representation(7, 92),
+            representation(7, 92),
+        ),
+        (
+            "cutoff value wins over type mismatch",
+            Some(steps(3, 91)),
+            mismatch(),
+            steps(3, 91),
+        ),
+        (
+            "cutoff type wins over value mismatch",
+            Some(mismatch()),
+            representation(7, 92),
+            representation(7, 92),
+        ),
+        (
+            "cutoff does not hide accepted type route",
+            Some(steps(3, 91)),
+            accepted(),
+            accepted(),
+        ),
+        (
+            "cutoff does not hide type query failure",
+            Some(steps(3, 91)),
+            failed(),
+            failed(),
+        ),
+        (
+            "cutoff does not hide value query failure",
+            Some(failed()),
+            steps(7, 91),
+            failed(),
+        ),
+        (
+            "absent value route keeps cutoff type route",
+            None,
+            representation(7, 92),
+            representation(7, 92),
+        ),
+        (
+            "type rejected stays primary over value cutoff",
+            Some(steps(3, 91)),
+            rejected(7, 5),
+            rejected(7, 5),
+        ),
+        (
+            "value acceptance keeps priority over type cutoff",
+            Some(accepted()),
+            steps(7, 91),
+            accepted(),
+        ),
+    ];
+    for (name, value, ty, expected) in rows {
+        assert_eq!(combine_routes(value, ty), expected, "{name}");
+    }
+}
+
+#[test]
+fn cutoff_route_wins_over_refuted_route_and_reports_its_steps() {
+    // 値の経路が上限で打ち切られ、型の経路が反証されたときは、値の経路の
+    // 打ち切りの歩数で E0475 を報告する（設計書 02-05「Connecting refinement obligations
+    // to decision」）。古い判定は型の経路の反例を E0474 として報告した。
+    let source = "@proofSteps(18000)\nfunction maxn(x0: Integer, x1: Integer, x2: Integer, x3: Integer, x4: Integer) -> Integer{r | r >= x0 and r >= x1 and r >= x2 and r >= x3 and r >= x4}\n  return (if x0 >= x1 then (if x0 >= x2 then (if x0 >= x3 then (if x0 >= x4 then x0 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) else (if x2 >= x3 then (if x2 >= x4 then x2 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) end if) else (if x1 >= x2 then (if x1 >= x3 then (if x1 >= x4 then x1 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) else (if x2 >= x3 then (if x2 >= x4 then x2 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) end if) end if)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+    assert_eq!(diagnostics.len(), 16, "{diagnostics:#?}");
+    assert!(
+        diagnostics.iter().all(|d| d.code == Some(C::E0475)),
+        "{diagnostics:#?}"
+    );
+    assert!(
+        diagnostics.iter().all(|d| d
+            .notes
+            .iter()
+            .any(|note| note.contains("used 18000 of 18000"))),
+        "{diagnostics:#?}"
+    );
+    assert_eq!(out.refine_leaves.len(), 16, "{out:#?}");
+    assert!(
+        out.refine_leaves.iter().all(|leaf| leaf.class
+            == crate::typeck::refine_check::LeafClass::StepsExceeded
+            && leaf.usage.used == 18000
+            && leaf.limit.value == 18000),
+        "{out:#?}"
+    );
+}
+
+#[test]
 fn dependent_binder_does_not_escape_through_type_variable() {
     // `mk` の型引数 `T` を `k` の引数 `b` の型 `Integer{v | a < v}`
     // へ結ぶと、`Bound(1)` が `k` の引数 `a` を指したまま `g` の結果の位置（深さ 2）で

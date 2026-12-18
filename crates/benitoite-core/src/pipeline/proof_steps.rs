@@ -855,4 +855,94 @@ end function"
             assert_measures(&report.proof_steps, records);
         }
     }
+
+    // 絞った文脈・全節・事実を除いた文脈の三つの試行で、打ち切りの経路を選び、
+    // 短縮の文脈が反証に変わっても全節の打ち切りの判定と歩数を保つ
+    // （設計書 02-05「Connecting refinement obligations to decision」）。
+    #[test]
+    fn cutoff_route_selection_keeps_attempt_steps() {
+        use ConditionAttempt::{Full, Narrowed, Reduced};
+        use ConditionRoute::{Type, Value};
+
+        let params = (0..5)
+            .map(|i| format!("x{i}: Integer"))
+            .chain((0..16).map(|i| format!("d{i}: Integer")))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let expr = "(if x0 >= x1 then (if x0 >= x2 then (if x0 >= x3 then (if x0 >= x4 then x0 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) else (if x2 >= x3 then (if x2 >= x4 then x2 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) end if) else (if x1 >= x2 then (if x1 >= x3 then (if x1 >= x4 then x1 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) else (if x2 >= x3 then (if x2 >= x4 then x2 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) end if) end if)";
+        let source = format!(
+            "@proofSteps(18000)\nfunction maxn({params}) -> Integer{{r | r >= x0 and r >= x1 and r >= x2 and r >= x3 and r >= x4}}\n  return {expr}\nend function\nfunction main() -> Unit\n  ()\nend function"
+        );
+        let (loaded, resolved, _, diagnostics) = check_files(&[("main.bnt", &source)], false);
+        assert_eq!(
+            diagnostics
+                .iter()
+                .filter(|d| d.is_error())
+                .map(|d| d.code)
+                .collect::<Vec<_>>(),
+            vec![Some(DiagCode::E0475); 16],
+            "{diagnostics:#?}"
+        );
+        let (_, limits) = super::super::resolve_limits(&loaded.limits, &LimitOverrides::default());
+        let (checked, diagnostics) = crate::typeck::typecheck_with(
+            &loaded.modules,
+            &loaded.asts,
+            &loaded.sources,
+            &resolved,
+            false,
+            crate::typeck::StdlibBodies::All,
+            crate::typeck::ProofCheckOptions {
+                limits: &limits,
+                record_attempts: true,
+            },
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .filter(|d| d.is_error())
+                .all(|d| d.code == Some(DiagCode::E0475)),
+            "{:#?}",
+            diagnostics
+        );
+        assert!(
+            checked.refine_leaves.iter().all(|leaf| {
+                leaf.class == LeafClass::StepsExceeded
+                    && leaf.usage.used == 18000
+                    && leaf.limit.value == 18000
+            }),
+            "{:?}",
+            checked.refine_leaves
+        );
+        let attempts = checked
+            .condition_work
+            .iter()
+            .find_map(|work| {
+                let attempts = work.attempts.as_deref()?;
+                (attempts.iter().any(|q| q.attempt == Reduced)).then_some(attempts)
+            })
+            .expect("reduced attempt was not recorded");
+        let outcomes = attempts
+            .iter()
+            .map(|q| (q.attempt, q.route, q.leaf.class, q.leaf.usage.used))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            outcomes,
+            vec![
+                (Narrowed, Value, LeafClass::StepsExceeded, 18000),
+                (Narrowed, Type, LeafClass::Refuted, outcomes[1].3),
+                (Full, Value, LeafClass::StepsExceeded, 18000),
+                (Full, Type, LeafClass::StepsExceeded, 18000),
+                (Reduced, Value, LeafClass::Refuted, outcomes[4].3),
+                (Reduced, Type, LeafClass::Refuted, outcomes[5].3),
+            ],
+            "{outcomes:?}"
+        );
+        assert!(
+            attempts
+                .iter()
+                .filter(|q| matches!(q.attempt, Narrowed | Full) && q.route == Value)
+                .all(|q| q.leaf.class == LeafClass::StepsExceeded && q.leaf.usage.used == 18000),
+            "{outcomes:?}"
+        );
+    }
 }
