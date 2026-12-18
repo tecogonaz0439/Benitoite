@@ -648,6 +648,8 @@ impl LayerState {
             spreads.entry(node).or_default().push(JoinSource {
                 ty: element.clone(),
                 ctx: context,
+                branch_ctx: context,
+                never_returns: false,
                 value: None,
                 reason: pair.reason.clone(),
             });
@@ -674,6 +676,8 @@ impl LayerState {
                 sources.push(JoinSource {
                     ty: obligation.from.clone(),
                     ctx: context,
+                    branch_ctx: context,
+                    never_returns: false,
                     value: candidates.get(index).map(|candidate| (*candidate).clone()),
                     reason: obligation.reason.clone(),
                 });
@@ -687,6 +691,8 @@ impl LayerState {
                 sources,
                 list: true,
                 list_node: Some(node),
+                candidates: false,
+                guide_node: None,
             });
         }
     }
@@ -2292,6 +2298,8 @@ impl LayerState {
             .map(|s| JoinSource {
                 ty: overlay(&base, &mut std::iter::once(self.atom_layer(&s.atom))),
                 ctx: s.context,
+                branch_ctx: s.context,
+                never_returns: false,
                 value: None,
                 reason: s.reason.clone(),
             })
@@ -2301,6 +2309,8 @@ impl LayerState {
             sources,
             list: false,
             list_node: None,
+            candidates: false,
+            guide_node: None,
         };
         crate::typeck::refine_ctx::join_type(solver, ctx, &record, solver.join_limit(ctx))
             .and_then(|ty| flatten(&ty).first().cloned().flatten())
@@ -2638,6 +2648,14 @@ pub(in crate::typeck) mod observations {
     /// 既存の公開入口で前段と宣言を検査し、同じ表を使って生成・解決の境界を観測する。
     /// 大域の観測先を作らず、本体の状態の寿命をこの呼び出しに閉じる。
     pub(in crate::typeck) fn observe(source: &str, mut inspect: impl FnMut(&str, &Body<'_, '_>)) {
+        observe_mut(source, |name, ctx| inspect(name, ctx));
+    }
+
+    /// 解決の後の本体を書き換えられる観測。
+    pub(in crate::typeck) fn observe_mut(
+        source: &str,
+        mut inspect: impl FnMut(&str, &mut Body<'_, '_>),
+    ) {
         let (load, resolved, out, _) = check_files(&[("layers.bnt", source)], false);
         assert!(load.diagnostics.is_empty(), "{:?}", load.diagnostics);
         assert!(
@@ -2658,7 +2676,7 @@ pub(in crate::typeck) mod observations {
     fn observe_function(
         decls: &mut Decls<'_>,
         function: &FnDecl,
-        inspect: &mut impl FnMut(&str, &Body<'_, '_>),
+        inspect: &mut impl FnMut(&str, &mut Body<'_, '_>),
     ) {
         let Some(block) = &function.body else {
             return;
@@ -2716,7 +2734,7 @@ pub(in crate::typeck) mod observations {
         let mut solver = std::mem::take(&mut ctx.solver);
         solver.solve(&mut ctx, constraints);
         ctx.solver = solver;
-        inspect(&function.name.text, &ctx);
+        inspect(&function.name.text, &mut ctx);
         // 第三相を同じ本体で実行し、層を書いた束縛が変わらないことを確かめる。
         // 第三相で型が変わるのは、新たな診断による Error への回復だけとする。
         let before: Vec<_> = (0..ctx.solver.vars.len())
@@ -2737,6 +2755,47 @@ pub(in crate::typeck) mod observations {
                 function.name.text
             );
         }
+    }
+
+    #[test]
+    fn candidate_join_type_requires_matching_core() {
+        use crate::proof::query::StepLimit;
+        use crate::typeck::infer::{IRefinedTy, ITy};
+        use crate::typeck::refine_ctx::candidate_join_type;
+        use crate::types::builtin::RangeIndex;
+        use crate::types::refine::{BinderName, Pred, SharedPred};
+        let source = "function f(flag: Boolean) -> Integer\n  return if flag then 1 else 2 end if\nend function\n";
+        observe_mut(source, |name, ctx| {
+            if name != "f" {
+                return;
+            }
+            let record = ctx
+                .joins
+                .iter()
+                .find(|record| !record.sources.is_empty())
+                .cloned()
+                .expect("join record");
+            let inner = IRefinedTy {
+                base: ITy::Con(TyCon::Builtin(B::INTEGER), Vec::new(), RangeIndex::TOP),
+                binder: BinderName("v".to_owned()),
+                pred: SharedPred::new(Pred::True),
+            };
+            ctx.join_candidates = vec![ITy::Refined(Box::new(IRefinedTy {
+                base: ITy::Refined(Box::new(inner)),
+                binder: BinderName("v".to_owned()),
+                pred: SharedPred::new(Pred::True),
+            }))];
+            assert!(
+                candidate_join_type(
+                    &ctx.solver,
+                    ctx,
+                    &record,
+                    StepLimit::default_limit(),
+                    &std::collections::HashMap::new(),
+                )
+                .is_none()
+            );
+        });
     }
 }
 

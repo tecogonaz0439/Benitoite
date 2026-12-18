@@ -604,6 +604,11 @@ pub(super) struct Decls<'a> {
     pub modules: &'a ModuleTable,
     pub proof_limits: Option<&'a crate::pipeline::ProofLimits>,
     pub record_attempts: bool,
+    /// 候補の結合を試す本体の束縛（候補の探査の回でだけ渡す）。
+    pub candidate_bindings: std::collections::HashSet<BindingId>,
+    pub candidate_probe: bool,
+    pub fixed_join_guides:
+        std::sync::Arc<std::collections::HashMap<crate::base::NodeId, super::infer::ITy>>,
     pub asts: &'a [Module],
     pub handler_syntax: BodyNodeMap<&'a HandleExpr>,
     pub sources: &'a SourceTable,
@@ -728,6 +733,9 @@ impl<'a> Decls<'a> {
             modules,
             proof_limits: None,
             record_attempts: false,
+            candidate_bindings: std::collections::HashSet::new(),
+            candidate_probe: false,
+            fixed_join_guides: std::sync::Arc::new(std::collections::HashMap::new()),
             asts,
             handler_syntax,
             sources,
@@ -3384,6 +3392,9 @@ pub(super) struct BodyCheckOptions<'a> {
     pub(super) bodies: super::StdlibBodies,
     pub(super) limits: Option<&'a crate::pipeline::ProofLimits>,
     pub(super) record_attempts: bool,
+    pub(super) candidate_bindings: Vec<BindingId>,
+    pub(super) candidate_probe: bool,
+    pub(super) fixed_join_guides: crate::base::NodeMap<crate::types::Ty>,
     #[cfg(feature = "formal-exchange")]
     pub(super) observations: Option<&'a mut Vec<serde_json::Value>>,
 }
@@ -3401,6 +3412,9 @@ pub(super) fn check_recorded(
         bodies,
         limits,
         record_attempts,
+        candidate_bindings,
+        candidate_probe,
+        fixed_join_guides,
         #[cfg(feature = "formal-exchange")]
         observations,
     } = options;
@@ -3415,6 +3429,15 @@ pub(super) fn check_recorded(
     d.proof_limits = limits;
     d.out.used_proof_limit_table = limits.is_some();
     d.record_attempts = record_attempts;
+    d.candidate_bindings = candidate_bindings.into_iter().collect();
+    d.candidate_probe = candidate_probe;
+    let fixed_output = fixed_join_guides.clone();
+    d.fixed_join_guides = std::sync::Arc::new(
+        fixed_join_guides
+            .iter()
+            .map(|(node, ty)| (node, super::context::lift(&ty)))
+            .collect(),
+    );
     // 宣言中の補助検査には可変の集合を使い、本体へ入る直前にだけ固定する
     // （設計書 02-05「Resolving type class constraints」）。
     d.impl_index = Some(super::traits::shared_table(&d));
@@ -3423,10 +3446,16 @@ pub(super) fn check_recorded(
     d.out.scope_inputs = std::mem::take(&mut d.scope_inputs).finish();
     super::consts::check(&mut d);
     d.out.skipped_bodies = super::reachable::check_bodies(&mut d, modules, asts, resolved, bodies);
+    for (node, ty) in fixed_output.iter() {
+        d.out.join_guides.insert(node, ty.clone());
+    }
     d.out
         .scope_inputs
         .finish_interpolations(d.scope_inputs.interpolation_map());
     super::scoped_calls::accept_program(&mut d);
+    if d.candidate_probe {
+        return (d.out, d.diagnostics);
+    }
     let tables = super::interval::input::InputTables {
         resolved,
         constants: &d.out.consts,

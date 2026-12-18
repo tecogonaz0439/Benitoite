@@ -137,6 +137,10 @@ pub(super) struct JoinRecord {
     pub list: bool,
     /// リストの式の節点。要素の義務から共通の要素型を引く。
     pub list_node: Option<NodeId>,
+    /// 候補の結合を試すか（`.ite`・`.elseIf`・`match`）。ハンドラとリストは試さない。
+    pub candidates: bool,
+    /// 案内の型を書く `.ite`・`.elseIf` の節点。
+    pub guide_node: Option<NodeId>,
 }
 
 /// 合流の一つの出どころ。値の項は出どころの式の値の候補として持ち、注釈の位置へ
@@ -145,6 +149,10 @@ pub(super) struct JoinRecord {
 pub(super) struct JoinSource {
     pub ty: ITy,
     pub ctx: ValueCtxId,
+    /// 出どころの枝の値の文脈（事実を含む）。候補の照会と最後の照会に使う。
+    pub branch_ctx: ValueCtxId,
+    /// この枝が戻らない（`return`・`Failure.raise`）。候補の照会の対象にしない。
+    pub never_returns: bool,
     pub value: Option<super::refine_value::ValueCandidate>,
     pub reason: Reason,
 }
@@ -237,6 +245,8 @@ pub(super) struct Body<'a, 'd> {
     /// 義務の位置で見える値の文脈。親を辿ると外側の節になる。
     pub value_contexts: Vec<ValueCtx>,
     pub value_context: Option<ValueCtxId>,
+    /// 最後に型付けたブロックの本体で有効だった値の文脈。
+    pub last_block_context: Option<ValueCtxId>,
     /// 結果型を期待型と比べるときに、兄弟の引数のスロットも引けるよう、
     /// 全引数を積んだ後の値の文脈を呼び出しごとに保持する（設計書 02-05「Closing call result types」）。
     pub call_contexts: NodeMap<ValueCtxId>,
@@ -247,6 +257,8 @@ pub(super) struct Body<'a, 'd> {
     /// 合流の変数から `joins` の位置を引く表。後戻りのたびに合流の列を線形に
     /// 探さないために持つ。
     pub join_index: HashMap<u32, usize>,
+    /// 今の規則で本体が通る合流に書く案内（呼び出し先の閉じた篩型から作る）。
+    pub auto_join_guides: HashMap<NodeId, IRefinedTy>,
     /// まだ型を決めていない合流のうち、最も内側のものの `joins` の位置。
     /// 合流は内側から一巡で決め、決まったものを後戻りのたびに回さない。
     pub join_cursor: usize,
@@ -350,6 +362,10 @@ pub(super) struct Body<'a, 'd> {
     pub binding_values: Vec<BindingValue>,
     pub locals: BodyBindingMap<ITy>,
     pub expr_types: BodyNodeMap<ITy>,
+    pub candidate_joins: bool,
+    pub candidate_probe: bool,
+    pub join_candidates: Vec<ITy>,
+    pub fixed_joins: std::sync::Arc<HashMap<NodeId, ITy>>,
     pub source_effects: BodyNodeMap<IEffect>,
     pub expr_spans: HashMap<NodeId, Span>,
     pub call_plans: BodyNodeMap<super::CallPlan>,
@@ -504,6 +520,114 @@ impl<'a, 'd> Body<'a, 'd> {
         self.proof.map(|proof| proof.definition)
     }
 
+    /// 本体の候補の述語を、解く前に制約と文脈の型から集める。
+    pub(super) fn collect_join_candidates(&mut self) {
+        if !self.candidate_joins {
+            return;
+        }
+        let mut candidates = Vec::new();
+        for param in &self.scheme.params {
+            collect_join_candidate_ty(&lift(param), &mut candidates);
+        }
+        collect_join_candidate_ty(&lift(&self.scheme.ret), &mut candidates);
+        for constraint in &self.constraints {
+            match constraint {
+                Constraint::Equal {
+                    expected,
+                    found: found_ty,
+                    ..
+                }
+                | Constraint::Flow {
+                    from: expected,
+                    to: found_ty,
+                    ..
+                }
+                | Constraint::Base {
+                    from: expected,
+                    to: found_ty,
+                    ..
+                } => {
+                    collect_join_candidate_ty(expected, &mut candidates);
+                    collect_join_candidate_ty(found_ty, &mut candidates);
+                }
+                Constraint::OneOf { ty, .. }
+                | Constraint::Equality { ty, .. }
+                | Constraint::Key { ty, .. }
+                | Constraint::Resource { ty, .. } => collect_join_candidate_ty(ty, &mut candidates),
+                Constraint::Class {
+                    arg: IClassArg::Ty(ty),
+                    ..
+                } => collect_join_candidate_ty(ty, &mut candidates),
+                Constraint::Try { target, result, .. } => {
+                    collect_join_candidate_ty(target, &mut candidates);
+                    collect_join_candidate_ty(result, &mut candidates);
+                }
+                Constraint::Refine(obligation) => {
+                    collect_join_candidate_ty(&obligation.from, &mut candidates);
+                    collect_join_candidate_ty(&obligation.to, &mut candidates);
+                }
+                Constraint::Class { .. } | Constraint::EffSub { .. } => {}
+            }
+        }
+        for context in &self.value_contexts {
+            match &context.entry {
+                ValueCtxEntry::Binding { ty, .. } | ValueCtxEntry::Arg { ty, .. } => {
+                    collect_join_candidate_ty(ty, &mut candidates);
+                }
+                ValueCtxEntry::Fact { .. } => {}
+            }
+        }
+        for (_, ty) in self.expr_types.iter() {
+            collect_join_candidate_ty(ty, &mut candidates);
+        }
+        for (_, fields) in self.decls.out.record_field_types.iter() {
+            for ty in &fields.types {
+                collect_join_candidate_ty(&lift(ty), &mut candidates);
+            }
+        }
+        self.join_candidates = candidates;
+    }
+
+    /// 候補の結合を、枝の事実・腕の事実・束縛の関係を実体化した後の型と文脈で選ぶ。
+    pub(super) fn select_candidate_joins(&mut self) -> HashMap<NodeId, Ty> {
+        if !self.candidate_joins || self.joins.is_empty() {
+            return HashMap::new();
+        }
+        let closings = self.close_call_results();
+        self.resolve_pending_facts(&closings, BRANCH_FACT_BUILD_LIMIT);
+        self.finish_match_slot_values(FIELD_RELATION_BUILD_LIMIT);
+        self.resolve_pending_arm_facts();
+        self.finish_slot_values(FIELD_RELATION_BUILD_LIMIT);
+        self.finish_binding_values(FIELD_RELATION_BUILD_LIMIT);
+        let Some(limit) = self.solver.join_limit(self) else {
+            return HashMap::new();
+        };
+        let mut fixed = HashMap::new();
+        let mut chosen = HashMap::new();
+        for record in &self.joins {
+            if !record.candidates {
+                continue;
+            }
+            // 今の規則の結合の型が頂上に篩を持てば、候補で置き換えない
+            // （置き換えると今の篩を落とす）。
+            if matches!(self.solver.zonk(&ITy::Var(record.var)), ITy::Refined(_)) {
+                continue;
+            }
+            let Some(node) = record.guide_node else {
+                continue;
+            };
+            if let Some(candidate) =
+                super::refine_ctx::candidate_join_type(&self.solver, self, record, limit, &chosen)
+            {
+                let ty = self.solver.finalize(&candidate, self.decls.resolved);
+                let it = lift(&ty);
+                chosen.insert(record.var.0, it.clone());
+                fixed.insert(node, ty);
+            }
+        }
+        fixed
+    }
+
     pub(super) fn proof_limit(&self) -> Option<StepLimit> {
         self.proof.map(|proof| proof.limit)
     }
@@ -530,6 +654,10 @@ impl<'a, 'd> Body<'a, 'd> {
         let ret = Some(lift(&scheme.ret));
         let refined_context =
             scheme.params.iter().any(|t| t.has_refinement()) || scheme.ret.has_refinement();
+        let fixed_joins = decls.fixed_join_guides.clone();
+        let candidate_joins =
+            proof.is_some_and(|proof| decls.candidate_bindings.contains(&proof.definition));
+        let candidate_probe = candidate_joins && decls.candidate_probe;
         Self {
             owner: None,
             type_order: Vec::new(),
@@ -545,10 +673,12 @@ impl<'a, 'd> Body<'a, 'd> {
             constraints: vec![],
             value_contexts: vec![],
             value_context: None,
+            last_block_context: None,
             call_contexts: NodeMap::default(),
             call_results: NodeMap::default(),
             joins: vec![],
             join_index: HashMap::new(),
+            auto_join_guides: HashMap::new(),
             join_cursor: 0,
             rejected_slot_calls: HashMap::new(),
             rejected_slot_reported: HashSet::new(),
@@ -586,6 +716,10 @@ impl<'a, 'd> Body<'a, 'd> {
             binding_values: vec![],
             locals: BodyBindingMap::default(),
             expr_types: BodyNodeMap::default(),
+            candidate_joins,
+            candidate_probe,
+            join_candidates: vec![],
+            fixed_joins,
             source_effects: BodyNodeMap::default(),
             expr_spans: HashMap::new(),
             call_plans: BodyNodeMap::default(),
@@ -1111,12 +1245,14 @@ impl<'a, 'd> Body<'a, 'd> {
     pub fn block(&mut self, b: &Block) -> ITy {
         let saved = self.value_context;
         let ty = super::generate::block(self, b);
-        if self.value_context != saved {
+        let final_context = self.value_context;
+        if final_context != saved {
             // 遅れて作る演算子の層も、ブロックの局所を入れ子の型へ残さない。
             // 層の相で範囲を確かめ、書き戻しと義務を同じ選択にする（設計書 02-05「Determining refinement layers」）。
             self.solver.layer_scope(&ty, saved);
         }
         self.value_context = saved;
+        self.last_block_context = final_context;
         ty
     }
     pub fn pattern(&mut self, p: &Pattern) -> ITy {
@@ -1585,6 +1721,19 @@ impl<'a, 'd> Body<'a, 'd> {
             self.decls.out.handlers.insert(node, h.clone());
         }
         self.finish_refine_obligations();
+        if self.diagnostics.iter().all(|d| !d.is_error()) {
+            let auto: Vec<_> = self
+                .auto_join_guides
+                .iter()
+                .map(|(node, refined)| (*node, refined.clone()))
+                .collect();
+            for (node, refined) in auto {
+                let ty = self
+                    .solver
+                    .finalize(&ITy::Refined(Box::new(refined)), self.decls.resolved);
+                self.decls.out.join_guides.insert(node, ty);
+            }
+        }
         self.decls.diagnostics.append(&mut self.diagnostics);
     }
 
@@ -2929,6 +3078,31 @@ impl<'a, 'd> Body<'a, 'd> {
     /// 文脈の全体を集合に写さず、参照する局所だけを近い側から探す。関数の本体の
     /// 長さに比例する集合を義務ごとに作ると、義務の数に対して二乗の費用になる。
     /// 見つかった局所が全て揃った時点で辿るのを止める（局所は直近の束縛ほど近い）。
+    /// 案内の型に書ける局所と、その値の sort。合流の位置の値の文脈の
+    /// `Binding` に在る局所だけを、近い側を優先して集める。
+    fn guide_local_sorts(&self, context: ValueCtxId) -> HashMap<BindingId, Sort> {
+        let mut sorts = HashMap::new();
+        let mut current = Some(context);
+        while let Some(id) = current {
+            let Some(entry) = usize::try_from(id.0)
+                .ok()
+                .and_then(|index| self.value_contexts.get(index))
+            else {
+                break;
+            };
+            if let ValueCtxEntry::Binding { binding, ty } = &entry.entry
+                && !sorts.contains_key(binding)
+            {
+                let finalized = self.solver.finalize(ty, self.decls.resolved);
+                if let Some(sort) = super::decls::sort_of_ty(&finalized) {
+                    sorts.insert(*binding, sort);
+                }
+            }
+            current = entry.parent;
+        }
+        sorts
+    }
+
     fn present_locals(&self, context: ValueCtxId, locals: &[BindingId]) -> HashSet<BindingId> {
         let mut present = HashSet::new();
         if locals.is_empty() {
@@ -3930,6 +4104,72 @@ impl<'a, 'd> Body<'a, 'd> {
         }
     }
 
+    /// 今の規則で本体が通る合流のうち、行き先の篩型へ出どころから示せたものに、
+    /// その行き先の型を案内として記録する。呼び出しの引数の位置で、Lean が合流の型を
+    /// 篩なしにする一方、処理系が出どころごとの義務を展開して受理する形を、Lean の
+    /// 実入口でも同じ案内で受理させるためである。
+    ///
+    /// 案内の型は、行き先の篩型の自由な値を、その合流の位置の値の文脈で見える局所の
+    /// 参照へ置き換えたものである。見えない局所・`Bound(1)` 以上・引数のスロットを
+    /// 参照する型は案内にしない。現在の結合の型が既に頂上に篩を持つ場合は置き換えない。
+    fn note_auto_join_guide(&mut self, var: TyVar, to: &ITy) {
+        let Some(&join_position) = self.join_index.get(&var.0) else {
+            return;
+        };
+        let Some(record) = self.joins.get(join_position).cloned() else {
+            return;
+        };
+        if !record.candidates {
+            return;
+        }
+        let Some(node) = record.guide_node else {
+            return;
+        };
+        if matches!(self.solver.zonk(&ITy::Var(record.var)), ITy::Refined(_)) {
+            return;
+        }
+        let ITy::Refined(refined) = self.solver.zonk(to) else {
+            return;
+        };
+        if self.solver.unresolved_type(&refined.base) || self.solver.contains_error(&refined.base) {
+            return;
+        }
+        let core = super::generate::erase_refinements(&refined.base)
+            .unwrap_or_else(|| refined.base.clone());
+        if core.has_refinement()
+            || self.solver.unresolved_type(&core)
+            || self.solver.contains_error(&core)
+        {
+            return;
+        }
+        for source in record.sources.iter().filter(|source| !source.never_returns) {
+            let ty = self.solver.zonk(&source.ty);
+            let source_core = super::generate::erase_refinements(&ty).unwrap_or(ty);
+            if source_core != core {
+                return;
+            }
+        }
+        let Some(context) = record.sources.first().map(|source| source.ctx) else {
+            return;
+        };
+        let local_sorts = self.guide_local_sorts(context);
+        let core_ty = self.solver.finalize(&core, self.decls.resolved);
+        if !super::refine_ctx::auto_guide_formation_ok(
+            &self.decls.out.adts,
+            &core_ty,
+            refined.as_ref(),
+            &local_sorts,
+        ) {
+            return;
+        }
+        if let Some(existing) = self.auto_join_guides.get_mut(&node) {
+            let combined = Pred::and((*existing.pred).clone(), (*refined.pred).clone());
+            existing.pred = crate::types::refine::SharedPred::new(combined);
+        } else {
+            self.auto_join_guides.insert(node, refined.as_ref().clone());
+        }
+    }
+
     /// 合流の変数を出どころとする義務を、各出どころから同じ行き先への義務に分ける。
     ///
     /// Lean の `exprAs` は、if・match・ハンドラの結果を期待型の下で検査するとき、
@@ -3983,7 +4223,7 @@ impl<'a, 'd> Body<'a, 'd> {
             }
         }
         // 入れ子の合流の展開は、合流の変数ごとに一度だけ行う（`cache`）。
-        let mut expansions: Vec<(usize, Vec<JoinLeaf>)> = Vec::new();
+        let mut expansions: Vec<(usize, TyVar, Vec<JoinLeaf>)> = Vec::new();
         {
             let tables = JoinTables {
                 joins: &self.joins,
@@ -4001,18 +4241,19 @@ impl<'a, 'd> Body<'a, 'd> {
                 if let Some(leaves) = flatten_join_sources(var, &tables, &mut cache, &mut visiting)
                     && !leaves.is_empty()
                 {
-                    expansions.push((index, leaves));
+                    expansions.push((index, var, leaves));
                 }
             }
         }
         let mut appended = Vec::new();
-        for (index, mut leaves) in expansions {
+        for (index, var, mut leaves) in expansions {
             let Some(first) = leaves.first().cloned() else {
                 continue;
             };
             let Some(to) = self.refine_obligations.get(index).map(|o| o.to.clone()) else {
                 continue;
             };
+            self.note_auto_join_guide(var, &to);
             let first_base = first.base.clone();
             if let Some(obligation) = self.refine_obligations.get_mut(index) {
                 *obligation = first.into_obligation(to.clone());
@@ -5872,6 +6113,32 @@ pub(super) fn fixed(effects: EffectSet) -> IEffect {
 }
 pub(super) fn lift(t: &Ty) -> ITy {
     substitute(t, &[], &[])
+}
+
+fn collect_join_candidate_ty(ty: &ITy, out: &mut Vec<ITy>) {
+    let mut pending = vec![ty];
+    while let Some(ty) = pending.pop() {
+        match ty {
+            ITy::Refined(refined) => {
+                if !refined.base.has_refinement()
+                    && !refined.pred.has_free_value()
+                    && !out.iter().any(|candidate| candidate == ty)
+                {
+                    out.push(ty.clone());
+                }
+                pending.push(&refined.base);
+            }
+            ITy::Con(_, args, _) | ITy::App(_, args) => {
+                pending.extend(args);
+            }
+            ITy::Fn(function) => {
+                pending.extend(&function.params);
+                pending.push(&function.ret);
+                pending.extend(&function.effect.failures);
+            }
+            ITy::Var(_) | ITy::Param(_) | ITy::Rigid { .. } | ITy::Error => {}
+        }
+    }
 }
 
 /// 項が参照する局所を集める。重複は除く。

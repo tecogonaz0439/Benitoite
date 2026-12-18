@@ -5852,14 +5852,15 @@ fn expected_branch_rows_follow_lean_entry() {
             ),
             Expect::Reject(C::E0474),
         ),
-        // needNonnegDef・argIfDef。#guard「引数位置の if を期待型なしに推論すると非負を示せない」（証明書の有無によらない）。
-        // 直接の呼び出しは値でない引数を期待の型なしで推論し、if の型は枝の合流になる。
+        // argIfDef。案内の無い入力では needNonnegDef・argIfDef の #guard
+        // 「引数位置の if を期待型なしに推論すると非負を示せない」が断りを期待する。
+        // 処理系は候補の結合で join を書き、Lean の #guard argIfGuideAccepted はその案内で受理する。
         (
             "if at a nonnegative argument",
             format!(
                 "{need}function f(x: Integer) -> Integer\n  return need(k: if x >= 0 then x else 0 end if)\nend function"
             ),
-            Expect::Reject(C::E0474),
+            Expect::Accept,
         ),
         // argIfElseDef。#guard「(E 対照 偽の枝) 拒否」。
         (

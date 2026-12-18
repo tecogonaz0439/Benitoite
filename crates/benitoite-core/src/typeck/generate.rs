@@ -329,6 +329,10 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
     if d.invalid.contains(&id) {
         return;
     }
+    // 候補の探査の回は、候補を試す本体だけを検査する。他の本体の結果は捨てる。
+    if d.candidate_probe && !d.candidate_bindings.contains(&id) {
+        return;
+    }
     let Some(mut s) = d.out.decl_types.get(id).cloned() else {
         return;
     };
@@ -426,6 +430,7 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
             sup: fixed(ctx.scheme.effects.clone()),
             reason: r,
         });
+        ctx.collect_join_candidates();
         ctx.solve();
         if !ctx.handler_revisions.is_empty() {
             // 初回に検査したハンドラの数を再推論の上限とする。選択が Top へ
@@ -455,6 +460,13 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
                 deferred_rejections = ctx.scoped_calls.take_deferred_rejections();
                 continue;
             }
+        }
+        if ctx.candidate_probe {
+            let fixed = ctx.select_candidate_joins();
+            for (node, ty) in fixed {
+                ctx.decls.out.join_guides.insert(node, ty);
+            }
+            return;
         }
         for diagnostic in declaration_diagnostics {
             if !ctx
@@ -1593,12 +1605,17 @@ fn if_expr(ctx: &mut Body<'_, '_>, e: &IfExpr) -> ITy {
         None,
         false,
     );
+    let then_ctx;
     let a = {
         // 真の枝は条件の型の全ての篩を真で開いた事実の下で型付ける
         // （Lean の `E_If`・`E_ElseIf`・`E_IfOnly` の `branchFacts`）。
         let outer = ctx.value_context;
         push_if_true_facts(ctx, &e.cond, &c);
         let a = expected_branch_block(ctx, e.id, &e.then_block);
+        then_ctx = ctx
+            .last_block_context
+            .or(ctx.value_context)
+            .unwrap_or_else(|| value_context_id(ctx));
         // 分岐の事実は枝の外の文へ残さない（Lean の `B_Seq`）。`if … return` の
         // 後の文へ渡す偽の枝の事実は、`block` が文の並びで足す（Lean の `B_SeqFacts`）。
         ctx.value_context = outer;
@@ -1619,20 +1636,28 @@ fn if_expr(ctx: &mut Body<'_, '_>, e: &IfExpr) -> ITy {
         Some(branch) => {
             let outer = ctx.value_context;
             super::refine_ctx::push_branch_fact(ctx, &c, false);
-            let (b, else_reason, else_value) = match branch {
-                ElseBranch::Block(b) => (
-                    expected_branch_block(ctx, e.id, b),
-                    branch_reason(ctx, b),
-                    block_value_candidate(ctx, b),
-                ),
+            let else_fact_ctx = ctx.value_context.unwrap_or_else(|| value_context_id(ctx));
+            let (b, else_reason, else_value, else_final_context) = match branch {
+                ElseBranch::Block(b) => {
+                    let ty = expected_branch_block(ctx, e.id, b);
+                    (
+                        ty,
+                        branch_reason(ctx, b),
+                        block_value_candidate(ctx, b),
+                        ctx.last_block_context,
+                    )
+                }
                 ElseBranch::If(i) => {
                     // else if の式は偽の枝の事実の下で型付ける（Lean の `E_ElseIf`）。
                     let t = if_expr(ctx, i);
                     ctx.record_type(i.id, t.clone());
                     // 入れ子の if は値の式ではないので、候補は無い。
-                    (t, reason(i.span, ReasonKind::IfBranches), None)
+                    (t, reason(i.span, ReasonKind::IfBranches), None, None)
                 }
             };
+            let else_ctx = else_final_context
+                .or(ctx.value_context)
+                .unwrap_or(else_fact_ctx);
             ctx.value_context = outer;
             let result = expected_branch_result(ctx, e.id);
             let then_reason = branch_reason(ctx, &e.then_block);
@@ -1641,20 +1666,108 @@ fn if_expr(ctx: &mut Body<'_, '_>, e: &IfExpr) -> ITy {
             // 合流の型へ結ぶ（Lean の `E_If` の `joinType`、第7.2.6節）。
             // 深い入れ子でも `if_expr` の枠を増やさないよう、出どころの組み立ては
             // 再帰の外の補助へ出す（設計書 02-01「Function calls and the language implementation stack」）。
-            push_join_pair(
+            finish_if_join(
                 ctx,
+                e,
+                branch,
                 &result,
                 (&a, &then_reason, &then_value),
                 (&b, &else_reason, &else_value),
+                then_ctx,
+                else_ctx,
             );
-            flow_with_reason_value(ctx, a, result.clone(), then_reason, then_value);
-            flow_with_reason_value(ctx, b, result.clone(), else_reason, else_value);
             result
         }
     }
 }
 // 分岐の不一致は結果の式を指し、整数から Float への修正案もその式に付ける
 // （設計書 02-05「Constraint generation」「Error reporting and continuing checking」）。
+#[inline(never)]
+fn finish_if_join(
+    ctx: &mut Body<'_, '_>,
+    expression: &IfExpr,
+    branch: &ElseBranch,
+    result: &ITy,
+    left: (&ITy, &Reason, &Option<super::refine_value::ValueCandidate>),
+    right: (&ITy, &Reason, &Option<super::refine_value::ValueCandidate>),
+    left_ctx: ValueCtxId,
+    right_ctx: ValueCtxId,
+) {
+    push_join_pair(ctx, result, left, right, left_ctx, right_ctx, expression.id);
+    let left_never = block_never_returns(ctx, &expression.then_block);
+    let right_never = match branch {
+        ElseBranch::Block(block) => block_never_returns(ctx, block),
+        ElseBranch::If(inner) => if_never_returns(ctx, inner),
+    };
+    if ctx.candidate_joins || !ctx.fixed_joins.is_empty() {
+        if let Some(record) = ctx.joins.last_mut()
+            && record.guide_node == Some(expression.id)
+        {
+            if let Some(source) = record.sources.first_mut() {
+                source.never_returns = left_never;
+            }
+            if let Some(source) = record.sources.get_mut(1) {
+                source.never_returns = right_never;
+            }
+        }
+    }
+    if let Some(fixed) = ctx.fixed_joins.get(&expression.id).cloned() {
+        let saved = ctx.value_context;
+        if left_never {
+            equal(
+                ctx,
+                fixed.clone(),
+                left.0.clone(),
+                expression.then_block.span,
+                ReasonKind::IfBranches,
+            );
+        } else {
+            ctx.value_context = Some(left_ctx);
+            flow_with_reason_value(
+                ctx,
+                left.0.clone(),
+                result.clone(),
+                left.1.clone(),
+                left.2.clone(),
+            );
+        }
+        if right_never {
+            equal(
+                ctx,
+                fixed,
+                right.0.clone(),
+                right.1.span,
+                ReasonKind::IfBranches,
+            );
+        } else {
+            ctx.value_context = Some(right_ctx);
+            flow_with_reason_value(
+                ctx,
+                right.0.clone(),
+                result.clone(),
+                right.1.clone(),
+                right.2.clone(),
+            );
+        }
+        ctx.value_context = saved;
+    } else {
+        flow_with_reason_value(
+            ctx,
+            left.0.clone(),
+            result.clone(),
+            left.1.clone(),
+            left.2.clone(),
+        );
+        flow_with_reason_value(
+            ctx,
+            right.0.clone(),
+            result.clone(),
+            right.1.clone(),
+            right.2.clone(),
+        );
+    }
+}
+
 fn branch_reason(ctx: &Body<'_, '_>, block: &Block) -> Reason {
     match block.stmts.last() {
         Some(Stmt::Expr(expr)) => {
@@ -1687,27 +1800,44 @@ fn push_join_pair(
     result: &ITy,
     left: (&ITy, &Reason, &Option<super::refine_value::ValueCandidate>),
     right: (&ITy, &Reason, &Option<super::refine_value::ValueCandidate>),
+    left_ctx: ValueCtxId,
+    right_ctx: ValueCtxId,
+    node: NodeId,
 ) {
     let context = value_context_id(ctx);
     let sources = vec![
         JoinSource {
             ty: left.0.clone(),
             ctx: context,
+            branch_ctx: left_ctx,
+            never_returns: false,
             value: left.2.clone(),
             reason: left.1.clone(),
         },
         JoinSource {
             ty: right.0.clone(),
             ctx: context,
+            branch_ctx: right_ctx,
+            never_returns: false,
             value: right.2.clone(),
             reason: right.1.clone(),
         },
     ];
-    push_join(ctx, result, sources);
+    push_join_record(ctx, result, sources, true, Some(node));
 }
 
 /// 合流の出どころを記録する（設計書 02-05「Joining types with refinements」）。結果の変数でなければ記録しない。
 pub(super) fn push_join(ctx: &mut Body<'_, '_>, result: &ITy, sources: Vec<JoinSource>) {
+    push_join_record(ctx, result, sources, false, None);
+}
+
+fn push_join_record(
+    ctx: &mut Body<'_, '_>,
+    result: &ITy,
+    sources: Vec<JoinSource>,
+    candidates: bool,
+    guide_node: Option<NodeId>,
+) {
     let ITy::Var(var) = result else {
         return;
     };
@@ -1718,6 +1848,8 @@ pub(super) fn push_join(ctx: &mut Body<'_, '_>, result: &ITy, sources: Vec<JoinS
         sources,
         list: false,
         list_node: None,
+        candidates,
+        guide_node,
     });
 }
 
@@ -1739,6 +1871,8 @@ pub(super) fn push_list_join(
         sources,
         list: true,
         list_node: Some(node),
+        candidates: false,
+        guide_node: None,
     });
 }
 
@@ -3062,6 +3196,90 @@ fn always_block(b: &Block) -> bool {
         .iter()
         .any(|s| matches!(s,Stmt::Expr(e) if always_expr(e)))
 }
+
+#[inline(never)]
+fn block_never_returns(ctx: &Body<'_, '_>, block: &Block) -> bool {
+    if always_block(block) {
+        return true;
+    }
+    let Some(Stmt::Expr(expr)) = block.stmts.last() else {
+        return false;
+    };
+    expr_never_returns(ctx, expr)
+}
+
+#[inline(never)]
+fn expr_never_returns(ctx: &Body<'_, '_>, expr: &Expr) -> bool {
+    let mut current = expr;
+    loop {
+        match current {
+            Expr::Return(_) => return true,
+            Expr::Paren(paren) => current = &paren.inner,
+            Expr::Block(block) => {
+                let Some(Stmt::Expr(inner)) = block.body.stmts.last() else {
+                    return false;
+                };
+                current = inner;
+            }
+            Expr::With(with) => {
+                let Some(Stmt::Expr(inner)) = with.body.stmts.last() else {
+                    return false;
+                };
+                current = inner;
+            }
+            Expr::If(branch) => return if_never_returns(ctx, branch),
+            Expr::Match(m) => {
+                return !m.arms.is_empty()
+                    && m.arms
+                        .iter()
+                        .rev()
+                        .all(|arm| block_never_returns(ctx, &arm.body));
+            }
+            Expr::Call(call) => {
+                return ctx.decls.resolved.stdlib("Benitoite.Failure.raise")
+                    == ctx.decls.reference(call.callee.id());
+            }
+            Expr::Lit(_)
+            | Expr::Interp(_)
+            | Expr::Name(_)
+            | Expr::Unit(_)
+            | Expr::List(_)
+            | Expr::Record(_)
+            | Expr::Binary(_)
+            | Expr::Unary(_)
+            | Expr::Pipe(_)
+            | Expr::Lambda(_)
+            | Expr::Try(_)
+            | Expr::Lazy(_)
+            | Expr::Handle(_)
+            | Expr::Resume(_)
+            | Expr::Error(_) => return false,
+        }
+    }
+}
+
+#[inline(never)]
+fn if_never_returns(ctx: &Body<'_, '_>, branch: &IfExpr) -> bool {
+    let mut then_blocks = Vec::new();
+    let mut current = branch;
+    loop {
+        then_blocks.push(&current.then_block);
+        match &current.else_branch {
+            Some(ElseBranch::Block(block)) => {
+                if !block_never_returns(ctx, block) {
+                    return false;
+                }
+                break;
+            }
+            Some(ElseBranch::If(inner)) => current = inner,
+            None => return false,
+        }
+    }
+    then_blocks
+        .into_iter()
+        .all(|block| block_never_returns(ctx, block))
+}
+
 fn body_end(b: &Block) -> Span {
     match b.stmts.last() {
         Some(Stmt::Expr(e)) => e.span(),
@@ -3313,6 +3531,8 @@ fn list(ctx: &mut Body<'_, '_>, e: &ListExpr) -> ITy {
                     join_sources.push(JoinSource {
                         ty: ty.clone(),
                         ctx: join_context,
+                        branch_ctx: join_context,
+                        never_returns: false,
                         value: candidate.clone(),
                         reason: reason(e.span(), ReasonKind::ListElement),
                     });
@@ -3366,6 +3586,8 @@ fn list(ctx: &mut Body<'_, '_>, e: &ListExpr) -> ITy {
                         join_sources.push(JoinSource {
                             ty: projected,
                             ctx: join_context,
+                            branch_ctx: join_context,
+                            never_returns: false,
                             value: None,
                             reason: reason(s.expr.span(), ReasonKind::ListSpread),
                         });
@@ -3834,6 +4056,10 @@ fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
             super::pattern_ext::guard(ctx, g);
         }
         let t = ctx.block(&arm.body);
+        let arm_ctx = ctx
+            .last_block_context
+            .or(ctx.value_context)
+            .unwrap_or_else(|| value_context_id(ctx));
         let value = block_value_candidate(ctx, &arm.body);
         let arm_reason = reason(arm.body.span, ReasonKind::MatchArms);
         // 腕の事実を後ろの文へ渡す match の抜ける腕は、終わりの `return` の交換の型を
@@ -3844,6 +4070,9 @@ fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
             sources.push(JoinSource {
                 ty: t.clone(),
                 ctx: join_context,
+                branch_ctx: arm_ctx,
+                never_returns: (ctx.candidate_joins || !ctx.fixed_joins.is_empty())
+                    && block_never_returns(ctx, &arm.body),
                 value: value.clone(),
                 reason: arm_reason.clone(),
             });
@@ -3867,7 +4096,7 @@ fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
         }
     }
     ctx.value_context = saved_context;
-    push_join(ctx, &result, sources);
+    push_join_record(ctx, &result, sources, true, Some(e.id));
     ctx.matches.push((
         super::context::MatchInfo {
             arms: e

@@ -3856,7 +3856,7 @@ impl Solver {
 
     /// 義務と同じ上限を使う。本体を持たない制約検査に含意の予算はない
     /// （設計書 02-05「Joining types with refinements」「Decision limits and steps accounting」）。
-    fn join_limit(&self, ctx: &Body<'_, '_>) -> Option<crate::proof::query::StepLimit> {
+    pub(super) fn join_limit(&self, ctx: &Body<'_, '_>) -> Option<crate::proof::query::StepLimit> {
         ctx.proof_limit()
     }
 

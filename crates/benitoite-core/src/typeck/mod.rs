@@ -277,6 +277,8 @@ pub struct TypeckOutput {
     pub builder_ops: NodeMap<BuilderOperation>,
     pub call_plans: NodeMap<CallPlan>,
     pub expr_types: NodeMap<Ty>,
+    /// 候補の結合で選んだ `.ite`・`.elseIf` の結合の型（交換の `join` の欄に書く）。
+    pub join_guides: NodeMap<Ty>,
     /// else の無い if の真の枝が `return` で終わり、後ろの文へ偽の枝の事実 q を渡すときの、
     /// その `return` の交換の型 `Unit{u | q}`（Lean の `E_IfOnlyFacts`・`B_SeqFacts`）。
     pub exit_return_types: NodeMap<Ty>,
@@ -401,6 +403,47 @@ pub fn typecheck(
     resolved: &ResolveOutput,
     require_main: bool,
 ) -> (TypeckOutput, Vec<Diagnostic>) {
+    let base = decls::check_recorded(
+        modules,
+        asts,
+        sources,
+        resolved,
+        require_main,
+        decls::BodyCheckOptions {
+            bodies: StdlibBodies::All,
+            limits: None,
+            record_attempts: false,
+            candidate_bindings: Vec::new(),
+            candidate_probe: false,
+            fixed_join_guides: crate::base::NodeMap::new(),
+            #[cfg(feature = "formal-exchange")]
+            observations: None,
+        },
+    );
+    let failing = failing_candidate_bindings(&base.0);
+    if failing.is_empty() {
+        return base;
+    }
+    let probe = decls::check_recorded(
+        modules,
+        asts,
+        sources,
+        resolved,
+        require_main,
+        decls::BodyCheckOptions {
+            bodies: StdlibBodies::All,
+            limits: None,
+            record_attempts: false,
+            candidate_bindings: failing,
+            candidate_probe: true,
+            fixed_join_guides: crate::base::NodeMap::new(),
+            #[cfg(feature = "formal-exchange")]
+            observations: None,
+        },
+    );
+    if probe.0.join_guides.iter().next().is_none() {
+        return base;
+    }
     decls::check_recorded(
         modules,
         asts,
@@ -411,10 +454,26 @@ pub fn typecheck(
             bodies: StdlibBodies::All,
             limits: None,
             record_attempts: false,
+            candidate_bindings: Vec::new(),
+            candidate_probe: false,
+            fixed_join_guides: probe.0.join_guides,
             #[cfg(feature = "formal-exchange")]
             observations: None,
         },
     )
+}
+
+fn failing_candidate_bindings(out: &TypeckOutput) -> Vec<crate::base::BindingId> {
+    let mut bindings = std::collections::BTreeSet::new();
+    for result in &out.refine_results {
+        if matches!(result.verdict, refine_check::RefineVerdict::Accepted { .. }) {
+            continue;
+        }
+        if let Some(obligation) = out.refine_obligations.get(result.obligation as usize) {
+            bindings.insert(obligation.def);
+        }
+    }
+    bindings.into_iter().collect()
 }
 
 /// 本体の所属から引く予算と、判定の試行を記録するかどうか。
@@ -437,6 +496,47 @@ pub(crate) fn typecheck_with(
         limits,
         record_attempts,
     } = proofs;
+    let base = decls::check_recorded(
+        modules,
+        asts,
+        sources,
+        resolved,
+        require_main,
+        decls::BodyCheckOptions {
+            bodies,
+            limits: Some(limits),
+            record_attempts,
+            candidate_bindings: Vec::new(),
+            candidate_probe: false,
+            fixed_join_guides: crate::base::NodeMap::new(),
+            #[cfg(feature = "formal-exchange")]
+            observations: None,
+        },
+    );
+    let failing = failing_candidate_bindings(&base.0);
+    if failing.is_empty() {
+        return base;
+    }
+    let probe = decls::check_recorded(
+        modules,
+        asts,
+        sources,
+        resolved,
+        require_main,
+        decls::BodyCheckOptions {
+            bodies,
+            limits: Some(limits),
+            record_attempts,
+            candidate_bindings: failing,
+            candidate_probe: true,
+            fixed_join_guides: crate::base::NodeMap::new(),
+            #[cfg(feature = "formal-exchange")]
+            observations: None,
+        },
+    );
+    if probe.0.join_guides.iter().next().is_none() {
+        return base;
+    }
     decls::check_recorded(
         modules,
         asts,
@@ -447,6 +547,9 @@ pub(crate) fn typecheck_with(
             bodies,
             limits: Some(limits),
             record_attempts,
+            candidate_bindings: Vec::new(),
+            candidate_probe: false,
+            fixed_join_guides: probe.0.join_guides,
             #[cfg(feature = "formal-exchange")]
             observations: None,
         },
@@ -479,6 +582,47 @@ pub fn typecheck_observed(
     limits: Option<&crate::pipeline::ProofLimits>,
 ) -> (TypeckOutput, Vec<Diagnostic>, Vec<serde_json::Value>) {
     let mut observations = Vec::new();
+    let base = decls::check_recorded(
+        modules,
+        asts,
+        sources,
+        resolved,
+        require_main,
+        decls::BodyCheckOptions {
+            bodies: StdlibBodies::All,
+            limits,
+            record_attempts: false,
+            candidate_bindings: Vec::new(),
+            candidate_probe: false,
+            fixed_join_guides: crate::base::NodeMap::new(),
+            observations: Some(&mut observations),
+        },
+    );
+    let failing = failing_candidate_bindings(&base.0);
+    if failing.is_empty() {
+        return (base.0, base.1, observations);
+    }
+    let mut probe_observations = Vec::new();
+    let probe = decls::check_recorded(
+        modules,
+        asts,
+        sources,
+        resolved,
+        require_main,
+        decls::BodyCheckOptions {
+            bodies: StdlibBodies::All,
+            limits,
+            record_attempts: false,
+            candidate_bindings: failing,
+            candidate_probe: true,
+            fixed_join_guides: crate::base::NodeMap::new(),
+            observations: Some(&mut probe_observations),
+        },
+    );
+    if probe.0.join_guides.iter().next().is_none() {
+        return (base.0, base.1, observations);
+    }
+    observations.clear();
     let (output, diagnostics) = decls::check_recorded(
         modules,
         asts,
@@ -489,6 +633,9 @@ pub fn typecheck_observed(
             bodies: StdlibBodies::All,
             limits,
             record_attempts: false,
+            candidate_bindings: Vec::new(),
+            candidate_probe: false,
+            fixed_join_guides: probe.0.join_guides,
             observations: Some(&mut observations),
         },
     );

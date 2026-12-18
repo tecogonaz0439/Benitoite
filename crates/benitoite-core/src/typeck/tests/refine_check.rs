@@ -12412,6 +12412,20 @@ fn equal_sites_are_classified() {
             1,
             "Enumerated: non-shape constraint kind",
         ),
+        (
+            "context.rs",
+            "collect_join_candidates",
+            "literal",
+            1,
+            "Inherited: candidate collection from equality constraints",
+        ),
+        (
+            "generate.rs",
+            "finish_if_join",
+            "helper",
+            2,
+            "Use: fixed candidate join type for a non-returning branch",
+        ),
     ];
     let mut expected = BTreeMap::new();
     for (file, function, form, count, class) in classified {

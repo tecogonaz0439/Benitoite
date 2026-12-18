@@ -10465,3 +10465,85 @@ end function"#;
         "{diagnostics:#?}"
     );
 }
+
+// 今の規則の結合の型が頂上に篩を持てば、候補で置き換えない。
+#[test]
+fn candidate_join_does_not_replace_a_refined_current_join() {
+    let source = r#"function need(k: Integer{v | 0 <= v}) -> Integer
+  return k
+end function
+function f(n: Integer, x: Integer{v | v <= n}, y: Integer{v | v <= n}, z: Integer, c: Boolean) -> Integer{v | v <= n}
+  if 0 <= x and 0 <= y then
+    bind m <- if c then x else y end if
+    bind _ <- need(k: if z >= 0 then z else 0 end if)
+    return m
+  end if
+  return n
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+    assert_eq!(
+        out.join_guides.iter().count(),
+        1,
+        "only the need argument join"
+    );
+}
+
+// 偽の枝の束縛を、枝を型付けた後の文脈に含める（真の枝と揃える）。
+#[test]
+fn candidate_join_uses_bindings_from_both_branch_contexts() {
+    let source = r#"function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+function f(x: Integer) -> Integer
+  bind y <- if x < 1 then
+    1
+  else
+    bind w: Integer{v | v = x} <- x
+    w
+  end if
+  needPositive(n: y)
+  return y
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+    assert_eq!(out.join_guides.iter().count(), 1);
+}
+
+// 候補の照会が上限をちょうど使い切ったら、残りの枝を確かめずに候補を採らない。
+#[test]
+fn candidate_join_rejects_when_a_query_exhausts_the_limit_before_later_branches() {
+    let source = r#"function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+@proofSteps(48)
+function pickOne(c: Boolean) -> Integer
+  bind y <- if c then 1 else 2 end if
+  needPositive(n: y)
+  return y
+end function
+function main() -> Unit
+  ()
+end function"#;
+    let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(C::E0475)),
+        "{diagnostics:#?}"
+    );
+    assert!(out.join_guides.iter().next().is_none());
+    assert_eq!(out.refine_results.len(), 1, "{:#?}", out.refine_results);
+}

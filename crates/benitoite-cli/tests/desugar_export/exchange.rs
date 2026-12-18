@@ -4880,11 +4880,19 @@ impl Surface<'_> {
         let value = match &v.else_branch {
             Some(a::ElseBranch::Block(b)) => {
                 let no = self.block(b, env, position)?;
-                tagged("ite", json!({"cond":cond,"yes":yes,"no":no}))
+                let mut fields = json!({"cond":cond,"yes":yes,"no":no});
+                if let Some(join) = self.p.types.join_guides.get(v.id).cloned() {
+                    fields["join"] = self.ty(&join)?;
+                }
+                tagged("ite", fields)
             }
             Some(a::ElseBranch::If(b)) => {
                 let no = self.if_expr(b, env, position)?;
-                tagged("elseIf", json!({"cond":cond,"yes":yes,"no":no}))
+                let mut fields = json!({"cond":cond,"yes":yes,"no":no});
+                if let Some(join) = self.p.types.join_guides.get(v.id).cloned() {
+                    fields["join"] = self.ty(&join)?;
+                }
+                tagged("elseIf", fields)
             }
             None => tagged("ifOnly", json!({"cond":cond,"yes":yes})),
         };

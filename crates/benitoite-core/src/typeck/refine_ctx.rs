@@ -15,8 +15,8 @@ use crate::proof::query::StepLimit;
 use crate::syntax::ast::Pattern;
 use crate::types::builtin::{BuiltinTypeId as B, RangeIndex};
 use crate::types::refine::{
-    Comparison, ConName, FieldRef, FloatWidth, LogicBuiltin, Measure, Pred, Sort, SymbolRef, Term,
-    TermVar, ValueEnv, logic_sig,
+    Comparison, ConName, FieldRef, FloatWidth, LogicBuiltin, Measure, Pred, Sort, SortCtx,
+    SymbolRef, Term, TermVar, ValueEnv, logic_sig,
 };
 use crate::types::{AdtTable, ConstValue, Ty, TyCon};
 
@@ -1065,6 +1065,11 @@ pub(super) fn join_type(
     limit: Option<StepLimit>,
 ) -> Option<ITy> {
     let first = record.sources.first()?;
+    if let Some(node) = record.guide_node
+        && let Some(fixed) = ctx.fixed_joins.get(&node)
+    {
+        return Some(fixed.clone());
+    }
     let context = first.ctx;
     let reason = first.reason.clone();
     let mut joined = first.ty.clone();
@@ -1072,6 +1077,353 @@ pub(super) fn join_type(
         joined = join_pair(solver, ctx, &joined, &source.ty, context, &reason, limit)?;
     }
     Some(joined)
+}
+
+/// 候補の述語を全ての出どころで示せた連言を、結合の型にする。
+pub(super) fn candidate_join_type(
+    solver: &Solver,
+    ctx: &Body<'_, '_>,
+    record: &JoinRecord,
+    limit: StepLimit,
+    chosen: &std::collections::HashMap<u32, ITy>,
+) -> Option<ITy> {
+    let returning: Vec<&super::context::JoinSource> = record
+        .sources
+        .iter()
+        .filter(|source| !source.never_returns)
+        .collect();
+    let first = *returning.first()?;
+    let resolve_source = |source: &super::context::JoinSource| -> ITy {
+        if let ITy::Var(var) = &source.ty
+            && let Some(candidate) = chosen.get(&var.0)
+        {
+            return solver.zonk(candidate);
+        }
+        solver.zonk(&source.ty)
+    };
+    let first_ty = resolve_source(first);
+    let core = super::generate::erase_refinements(&first_ty).unwrap_or_else(|| first_ty.clone());
+    if solver.unresolved_type(&core) || solver.contains_error(&core) || core.has_refinement() {
+        return None;
+    }
+    for source in returning.iter().skip(1) {
+        let ty = resolve_source(source);
+        let source_core = super::generate::erase_refinements(&ty).unwrap_or(ty);
+        if source_core != core {
+            return None;
+        }
+    }
+    let mut remaining = limit;
+    let mut accepted = Vec::new();
+    let mut binder = None;
+    for candidate in &ctx.join_candidates {
+        let ITy::Refined(refined) = candidate else {
+            continue;
+        };
+        let base = solver.zonk(&refined.base);
+        if base != core
+            || refined.pred.has_free_value()
+            || !guide_type_supported(&refined.base)
+            || !candidate_formation_ok(ctx, solver, refined, &core)
+        {
+            continue;
+        }
+        let mut candidate_ok = true;
+        for (index, source) in returning.iter().enumerate() {
+            let source_ty = resolve_source(source);
+            let (ok, used) = candidate_implied(
+                solver,
+                ctx,
+                &source_ty,
+                candidate,
+                source.branch_ctx,
+                source.value.as_ref(),
+                &source.reason,
+                remaining,
+            );
+            remaining.value = remaining.value.saturating_sub(used);
+            if !ok {
+                candidate_ok = false;
+                break;
+            }
+            if remaining.value == 0 && index + 1 < returning.len() {
+                candidate_ok = false;
+                break;
+            }
+        }
+        if candidate_ok {
+            binder.get_or_insert_with(|| refined.binder.clone());
+            accepted.push((*refined.pred).clone());
+            if remaining.value == 0 {
+                break;
+            }
+        }
+    }
+    let binder = binder?;
+    let pred = crate::types::refine::and_of_conjuncts(accepted);
+    Some(ITy::Refined(Box::new(IRefinedTy {
+        base: core,
+        binder,
+        pred: crate::types::refine::SharedPred::new(pred),
+    })))
+}
+
+/// Lean の `CheckInput.guideTypeSupported` に当たる判定。効果の行を持つ型を候補にしない。
+pub(super) fn guide_type_supported(ty: &ITy) -> bool {
+    let mut pending = vec![ty];
+    while let Some(ty) = pending.pop() {
+        match ty {
+            ITy::Fn(_) => return false,
+            ITy::Refined(refined) => pending.push(&refined.base),
+            ITy::Con(_, args, _) | ITy::App(_, args) => pending.extend(args),
+            ITy::Var(_) | ITy::Param(_) | ITy::Rigid { .. } | ITy::Error => {}
+        }
+    }
+    true
+}
+
+struct GuideSortCtx {
+    self_sort: Sort,
+    locals: std::collections::HashMap<BindingId, Sort>,
+}
+
+impl SortCtx for GuideSortCtx {
+    fn bound(&self, index: u32) -> Option<Sort> {
+        (index == 0).then(|| self.self_sort.clone())
+    }
+
+    fn local(&self, id: BindingId) -> Option<Sort> {
+        self.locals.get(&id).cloned()
+    }
+}
+
+/// 案内の型が Lean の `CheckFormation.annotation` を満たすかを、sort と宣言済みの記号で確かめる。
+pub(super) fn candidate_formation_ok(
+    ctx: &Body<'_, '_>,
+    solver: &Solver,
+    refined: &IRefinedTy,
+    core: &ITy,
+) -> bool {
+    let core = solver.finalize(core, ctx.decls.resolved);
+    guide_type_supported(&refined.base)
+        && guide_formation_ok(
+            &ctx.decls.out.adts,
+            &core,
+            refined,
+            &std::collections::HashMap::new(),
+        )
+}
+
+/// 行き先の閉じた篩型から作る案内。参照する局所は、位置の値の文脈で見える
+/// sort 付きの局所に限る。`Bound(1)` 以上と `ArgSlot` は sort を引けず落ちる。
+pub(super) fn auto_guide_formation_ok(
+    adts: &AdtTable,
+    base: &Ty,
+    refined: &IRefinedTy,
+    locals: &std::collections::HashMap<BindingId, Sort>,
+) -> bool {
+    guide_type_supported(&refined.base) && guide_formation_ok(adts, base, refined, locals)
+}
+
+fn guide_formation_ok(
+    adts: &AdtTable,
+    base: &Ty,
+    refined: &IRefinedTy,
+    locals: &std::collections::HashMap<BindingId, Sort>,
+) -> bool {
+    let Some(self_sort) = super::decls::sort_of_ty(base) else {
+        return false;
+    };
+    refined
+        .pred
+        .check_sorts(&GuideSortCtx {
+            self_sort,
+            locals: locals.clone(),
+        })
+        .is_ok()
+        && guide_pred_declared(adts, &refined.pred)
+}
+
+fn guide_pred_declared(adts: &AdtTable, pred: &Pred) -> bool {
+    let mut preds = vec![pred];
+    let mut terms = Vec::new();
+    while let Some(pred) = preds.pop() {
+        match pred {
+            Pred::True | Pred::False => {}
+            Pred::Eq(left, right)
+            | Pred::Le(left, right)
+            | Pred::Lt(left, right)
+            | Pred::ObsEq(_, left, right) => {
+                terms.push(left);
+                terms.push(right);
+            }
+            Pred::Compare { left, right, .. } => {
+                terms.push(left);
+                terms.push(right);
+            }
+            Pred::FloatClass { value, .. }
+            | Pred::DecimalRepresented(value)
+            | Pred::CharactersIn { text: value, .. }
+            | Pred::Member { value, .. }
+            | Pred::ConstructorIs { value, .. } => terms.push(value),
+            Pred::And(left, right) | Pred::Or(left, right) => {
+                preds.push(left);
+                preds.push(right);
+            }
+            Pred::Not(argument) => preds.push(argument),
+        }
+    }
+    while let Some(term) = terms.pop() {
+        match term {
+            Term::Field(reference, receiver) => {
+                if !field_ref_declared(adts, reference) {
+                    return false;
+                }
+                terms.push(receiver);
+            }
+            Term::DataValue {
+                constructor,
+                fields,
+            } => {
+                let Some(binding) = constructor.binding() else {
+                    return false;
+                };
+                let mut found = false;
+                for (_, adt) in adts.adts.iter() {
+                    if let Some(ctor) = adt.ctors.iter().find(|ctor| ctor.binding == binding) {
+                        if ctor.fields.len() != fields.len() {
+                            return false;
+                        }
+                        found = true;
+                        break;
+                    }
+                }
+                if !found {
+                    return false;
+                }
+                terms.extend(fields.iter().flatten());
+            }
+            Term::ListValue(items) | Term::SetValue(items) => {
+                terms.extend(items.iter().flatten());
+            }
+            Term::MapValue { keys, values } => {
+                terms.extend(keys.iter().flatten());
+                terms.extend(values.iter().flatten());
+            }
+            Term::App { arguments, .. } => {
+                terms.extend(arguments.iter().flatten());
+            }
+            Term::Measure(_, argument) | Term::Neg(argument) | Term::Scale(_, argument) => {
+                terms.push(argument)
+            }
+            Term::Add(left, right) => {
+                terms.push(left);
+                terms.push(right);
+            }
+            Term::Var(_)
+            | Term::Integer(_)
+            | Term::Character(_)
+            | Term::Float64(_)
+            | Term::Float32(_)
+            | Term::Decimal { .. }
+            | Term::Boolean(_)
+            | Term::Unit
+            | Term::String(_)
+            | Term::BytesValue(_)
+            | Term::TargetValue(_) => {}
+        }
+    }
+    true
+}
+
+fn field_ref_declared(adts: &AdtTable, reference: &FieldRef) -> bool {
+    let Some(adt) = adts.get(reference.owner) else {
+        return false;
+    };
+    let Some(ctor) = adt
+        .ctors
+        .iter()
+        .find(|ctor| ctor.binding == reference.constructor)
+    else {
+        return false;
+    };
+    let Some(field) = ctor
+        .fields
+        .get(usize::try_from(reference.position).unwrap_or(usize::MAX))
+    else {
+        return false;
+    };
+    super::decls::sort_of_ty(field) == Some(reference.result.clone())
+}
+
+/// 候補の型 `to` を、枝の文脈と値の候補を使って判定する。打ち切りも候補の棄却として扱う。
+fn candidate_implied(
+    solver: &Solver,
+    ctx: &Body<'_, '_>,
+    from: &ITy,
+    to: &ITy,
+    context: ValueCtxId,
+    value: Option<&super::refine_value::ValueCandidate>,
+    reason: &Reason,
+    limit: StepLimit,
+) -> (bool, u64) {
+    if solver.unresolved_type(from)
+        || solver.unresolved_type(to)
+        || solver.contains_error(from)
+        || solver.contains_error(to)
+    {
+        return (false, 0);
+    }
+    let (Some(from), Some(to)) = (
+        solver.finalize_valid(from, ctx.decls.resolved),
+        solver.finalize_valid(to, ctx.decls.resolved),
+    ) else {
+        return (false, 0);
+    };
+    let value = value.and_then(|candidate| super::refine_value::value_term(candidate, &from));
+    let Some(entries) = super::context::obligation_context_with(
+        &ctx.value_context_chain_refs(context),
+        solver,
+        ctx.decls.resolved,
+        &from,
+        &to,
+        value.as_ref(),
+    ) else {
+        return (false, 0);
+    };
+    let Some(ctx_entries) =
+        super::context::out_context_entries(entries, solver, ctx.decls.resolved)
+    else {
+        return (false, 0);
+    };
+    let Some(def) = ctx.refine_owner() else {
+        return (false, 0);
+    };
+    let outcome = super::RefineOutcome {
+        def,
+        from,
+        to,
+        reason: reason.clone(),
+        ctx: ctx_entries,
+        value,
+    };
+    let verdict = super::refine_check::check_outcome_with_declarations(
+        &outcome,
+        &ctx.decls.out.data_variances,
+        &ctx.decls.out.adts,
+        limit,
+    );
+    let accepted = matches!(verdict, super::refine_check::RefineVerdict::Accepted { .. });
+    let used = match verdict {
+        super::refine_check::RefineVerdict::Accepted { usage } => usage
+            .iter()
+            .map(|usage| usage.used)
+            .fold(0u64, u64::saturating_add),
+        super::refine_check::RefineVerdict::NotProved { outcome, .. } => outcome.usage.used,
+        super::refine_check::RefineVerdict::Mismatch(_)
+        | super::refine_check::RefineVerdict::QueryFailed(_) => 0,
+    };
+    (accepted, used.min(limit.value))
 }
 
 /// 明示の要素型を書き出すリストに限り、値との関係を含意の証拠に使う。
@@ -2179,4 +2531,113 @@ fn field_relation_pred(
     )
     .0
     .ok()
+}
+
+#[cfg(test)]
+mod guide_formation_tests {
+    use super::*;
+    use crate::base::BindingId;
+    use crate::types::Ty;
+    use crate::types::builtin::RangeIndex;
+
+    fn integer_ty() -> Ty {
+        Ty::Con(TyCon::Builtin(B::INTEGER), Vec::new(), RangeIndex::TOP)
+    }
+
+    #[test]
+    fn guide_type_supported_rejects_effect_rows() {
+        let function = ITy::Fn(Box::new(IFnTy {
+            contract: super::super::infer::IContract::Known(Vec::new()),
+            params: Vec::new(),
+            ret: ITy::Param(0),
+            effect: IEffect::default(),
+        }));
+        assert!(!guide_type_supported(&function));
+        assert!(guide_type_supported(&ITy::Con(
+            TyCon::Builtin(B::INTEGER),
+            Vec::new(),
+            RangeIndex::TOP,
+        )));
+    }
+
+    #[test]
+    fn guide_formation_checks_sorts_and_declared_projection() {
+        let adts = AdtTable::default();
+        let base = integer_ty();
+        let valid = IRefinedTy {
+            base: ITy::Con(TyCon::Builtin(B::INTEGER), Vec::new(), RangeIndex::TOP),
+            binder: crate::types::refine::BinderName("v".to_owned()),
+            pred: crate::types::refine::SharedPred::new(Pred::Lt(
+                Term::Integer(0),
+                Term::Var(TermVar::Bound(0)),
+            )),
+        };
+        assert!(guide_formation_ok(
+            &adts,
+            &base,
+            &valid,
+            &std::collections::HashMap::new()
+        ));
+        let bad_sort = IRefinedTy {
+            pred: crate::types::refine::SharedPred::new(Pred::Eq(
+                Term::Boolean(true),
+                Term::Integer(0),
+            )),
+            ..valid.clone()
+        };
+        assert!(!guide_formation_ok(
+            &adts,
+            &base,
+            &bad_sort,
+            &std::collections::HashMap::new()
+        ));
+        let undeclared = IRefinedTy {
+            pred: crate::types::refine::SharedPred::new(Pred::Eq(
+                Term::Var(TermVar::Bound(0)),
+                Term::Field(
+                    FieldRef {
+                        owner: BindingId(99),
+                        constructor: BindingId(100),
+                        position: 0,
+                        result: Sort::Integer,
+                    },
+                    Box::new(Term::Var(TermVar::Bound(0))),
+                ),
+            )),
+            ..valid.clone()
+        };
+        assert!(!guide_formation_ok(
+            &adts,
+            &base,
+            &undeclared,
+            &std::collections::HashMap::new()
+        ));
+        let with_local = IRefinedTy {
+            pred: crate::types::refine::SharedPred::new(Pred::Le(
+                Term::Var(TermVar::Local(BindingId(1))),
+                Term::Var(TermVar::Bound(0)),
+            )),
+            ..valid.clone()
+        };
+        let mut locals = std::collections::HashMap::new();
+        locals.insert(BindingId(1), Sort::Integer);
+        assert!(auto_guide_formation_ok(&adts, &base, &with_local, &locals));
+        assert!(!auto_guide_formation_ok(
+            &adts,
+            &base,
+            &with_local,
+            &std::collections::HashMap::new()
+        ));
+        let with_slot = IRefinedTy {
+            pred: crate::types::refine::SharedPred::new(Pred::Eq(
+                Term::Var(TermVar::Bound(0)),
+                Term::Var(TermVar::ArgSlot {
+                    call: crate::base::NodeId(1),
+                    index: 0,
+                }),
+            )),
+            ..valid
+        };
+        assert!(!auto_guide_formation_ok(&adts, &base, &with_slot, &locals));
+    }
 }

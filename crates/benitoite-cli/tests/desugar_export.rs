@@ -176,7 +176,7 @@ end function
             builtins["version"].as_u64(),
             stdlib["version"].as_u64()
         ),
-        (Some(26), Some(10), Some(10))
+        (Some(27), Some(10), Some(10))
     );
     fs::remove_dir_all(dir).unwrap();
 }
@@ -454,7 +454,7 @@ end function
     stream.finish(&dir, "external");
     let corpus: Value =
         serde_json::from_slice(&fs::read(dir.join("external-corpus.json")).unwrap()).unwrap();
-    assert_eq!(corpus["version"], 26);
+    assert_eq!(corpus["version"], 27);
     let input = &corpus["inputs"][0];
     assert_eq!(input["excluded"], json!([]));
     let rows = input["externals"].as_array().unwrap();
@@ -2856,6 +2856,179 @@ fn refined_user_definitions(source: &str) -> Vec<Value> {
         &exchange::to_vec(exchange::Document::Corpus, &json!(definitions)).unwrap(),
     )
     .unwrap()
+}
+
+fn join_fields(value: &Value, count: &mut usize) {
+    match value {
+        Value::Object(map) => {
+            if map.contains_key("join") {
+                *count += 1;
+            }
+            for child in map.values() {
+                join_fields(child, count);
+            }
+        }
+        Value::Array(items) => {
+            for item in items {
+                join_fields(item, count);
+            }
+        }
+        _ => {}
+    }
+}
+
+#[test]
+fn destination_join_guides_follow_visible_locals() {
+    for (source, expected_guides) in [
+        (
+            "function need(n: Integer, k: Integer{v | v <= n}) -> Unit\n  ()\nend function\nfunction f(c: Boolean, n: Integer{v | 2 <= v}) -> Unit\n  need(n: n, k: if c then 1 else 2 end if)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            1usize,
+        ),
+        (
+            "function need(n: Integer, k: Integer{v | v <= n}) -> Unit\n  ()\nend function\nfunction f(c: Boolean) -> Unit\n  bind n <- 5\n  need(n: n, k: if c then 1 else 2 end if)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            1,
+        ),
+        (
+            "function g() -> Integer{v | 2 <= v}\n  return 2\nend function\nfunction need(n: Integer, k: Integer{v | v <= n}) -> Unit\n  ()\nend function\nfunction f(c: Boolean) -> Unit\n  need(n: g(), k: if c then 1 else 2 end if)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            0,
+        ),
+    ] {
+        let checked = pipeline::check_text(
+            "destination-guide.bnt",
+            source.as_bytes(),
+            CheckOptions {
+                require_main: false,
+                deny_warnings: false,
+            },
+        );
+        assert_eq!(
+            checked.error_count(),
+            0,
+            "{source}\n{:?}",
+            checked.diagnostics
+        );
+        let program = checked.program.as_ref().unwrap();
+        assert_eq!(
+            program.types.join_guides.iter().count(),
+            expected_guides,
+            "{source}"
+        );
+    }
+}
+
+#[test]
+fn literal_call_argument_gets_automatic_join_guide() {
+    let source = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(c: Boolean) -> Unit\n  needPositive(n: if c then 1 else 2 end if)\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let checked = pipeline::check_text(
+        "literal-call.bnt",
+        source.as_bytes(),
+        CheckOptions {
+            require_main: false,
+            deny_warnings: false,
+        },
+    );
+    assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
+    let program = checked.program.as_ref().unwrap();
+    assert_eq!(program.types.join_guides.iter().count(), 1);
+}
+
+#[test]
+fn candidate_join_guides_are_exported_with_join_fields() {
+    let source = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n\nrecord PosBox\n  value: Integer{v | 0 < v}\nend record\n\nrecord PosPair\n  left: Integer\n  right: Integer{v | 0 < v}\nend record\n\nfunction clampPos(x: Integer) -> Integer{v | 0 < v}\n  return if x > 0 then x else 1 end if\nend function\n\nfunction pickOne(c: Boolean) -> Integer\n  bind y <- if c then 1 else 2 end if\n  needPositive(n: y)\n  return y\nend function\n\nfunction branchCtx(x: Integer) -> Integer\n  bind y <- if x > 0 then x else 1 end if\n  needPositive(n: y)\n  return y\nend function\n\nfunction ctorPos(x: Integer) -> PosBox\n  return PosBox(value: if x > 0 then x else 1 end if)\nend function\n\nfunction recordPos(x: Integer) -> PosPair\n  return PosPair(left: 1, right: if x > 0 then x else 1 end if)\nend function\n\nfunction takeList(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\n\nfunction listPos(x: Integer) -> Unit\n  bind xs <- [1, if x > 0 then x else 1 end if]\n  takeList(xs: xs)\n  ()\nend function\n\nfunction pipePos(x: Integer) -> Unit\n  if x > 0 then x else 1 end if |> needPositive()\n  ()\nend function\n\nfunction chain(x: Integer) -> Integer\n  bind y <- if x > 0 then x else if x = 0 then 1 else 2 end if\n  needPositive(n: y)\n  return y\nend function\n\nfunction main() -> Unit\n  bind _ <- clampPos(x: 5)\n  bind _ <- pickOne(c: true)\n  bind _ <- branchCtx(x: 5)\n  bind _ <- ctorPos(x: 5)\n  bind _ <- recordPos(x: 5)\n  listPos(x: 5)\n  pipePos(x: 5)\n  bind _ <- chain(x: 5)\n  ()\nend function\n";
+    let definitions = refined_user_definitions(source);
+    let mut count = 0;
+    join_fields(&Value::Array(definitions), &mut count);
+    // clampPos は期待の型が篩付きなので候補の案内を書かない。pickOne・branchCtx・
+    // ctorPos・recordPos・listPos・pipePos の 6 箇所と、入れ子の else if の
+    // 内側・外側の 2 箇所に join が入る。
+    assert_eq!(count, 8);
+    let clamp = refined_user_definitions(
+        "function clampPos(x: Integer) -> Integer{v | 0 < v}\n  return if x > 0 then x else 1 end if\nend function\n",
+    );
+    let mut clamp_count = 0;
+    join_fields(&Value::Array(clamp), &mut clamp_count);
+    assert_eq!(clamp_count, 0);
+}
+
+#[test]
+fn failure_raise_join_exports_join_guide_and_result_type() {
+    let source = "import Benitoite.Unofficial.Failure\nfunction needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction raiseJoin(c: Boolean, x: Integer{v | 0 < v}) -> Integer uses Failure.Fail[String]\n  bind y <- if c then x else Failure.raise(error: \"bad\") end if\n  needPositive(n: y)\n  return y\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let definitions = refined_user_definitions(source);
+    let text = Value::Array(definitions).to_string();
+    let mut count = 0;
+    join_fields(&serde_json::from_str(&text).unwrap(), &mut count);
+    assert_eq!(count, 1, "{text}");
+    assert!(text.contains("\"join\""), "{text}");
+    assert!(
+        text.contains("\"raise\"") && text.contains("\"refined\""),
+        "{text}"
+    );
+}
+
+#[test]
+fn accepted_join_program_keeps_baseline_queries() {
+    let source = "function needOr(a: Integer, k: Integer, b: Integer{v | v >= k or v = a}) -> Unit\n  return ()\nend function\n@proofSteps(25000)\nfunction wasAccepted(c: Boolean, p: Integer{v | 0 < v}, x0: Integer, x: Integer, w: Unit{u | x = x0 or x = x0 + 1 or x = x0 + 2 or x = x0 + 3}) -> Unit\n  bind y <- if c then 1 else 2 end if\n  needOr(a: y, k: x0, b: x)\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let checked = pipeline::check_text(
+        "accepted-join.bnt",
+        source.as_bytes(),
+        CheckOptions {
+            require_main: false,
+            deny_warnings: false,
+        },
+    );
+    assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
+    assert_eq!(checked.proof_steps.conditions.total, 1);
+    assert_eq!(checked.proof_steps.conditions.proved, 1);
+    assert_eq!(checked.proof_steps.max_used, 23954);
+    assert_eq!(checked.proof_steps.total_used, 23954);
+    assert_eq!(checked.proof_steps.work.queries, 1);
+    let definitions = refined_user_definitions(source);
+    let mut count = 0;
+    join_fields(&Value::Array(definitions), &mut count);
+    assert_eq!(count, 0);
+}
+
+#[test]
+fn reference_class_and_mixed_data_rows() {
+    for source in [
+        "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction useRef(r: Reference[Integer]) -> Unit uses State\n  return ()\nend function\nfunction now(c: Boolean, x: Integer{v | 0 < v}) -> Unit uses State\n  bind y <- if c then x else 1 end if\n  needPositive(n: y)\n  bind r <- Reference.new(value: y)\n  useRef(r: r)\nend function\nfunction main() -> Unit uses State\n  now(c: true, x: 5)\nend function\n",
+        "trait Show[T]\n  function show(x: T) -> String\nend trait\nimplement Show[Integer]\n  function show(x: Integer) -> String\n    return \"int\"\n  end function\nend implement\nfunction needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction genericShow[T: Show](value: T) -> String\n  return Show.show(x: value)\nend function\nfunction pickOne(c: Boolean) -> Integer\n  bind y <- if c then 1 else 2 end if\n  needPositive(n: y)\n  return y\nend function\nfunction main() -> Unit\n  bind _ <- genericShow(value: 1)\n  bind _ <- pickOne(c: true)\n  ()\nend function\n",
+        "function need2(a: Integer, k: Integer{v | 0 <= v}) -> Integer\n  return k\nend function\nfunction need3(a: Integer, k: Integer{v | 0 <= v}, m: Integer{v | v = 0}) -> Integer\n  return m\nend function\nfunction f1(x: Integer) -> Integer\n  return need2(a: x, k: if x >= 0 then x else 0 end if)\nend function\nfunction f2(x: Integer) -> Integer\n  return need3(a: x, k: if x >= 0 then x else 0 end if, m: if x >= 0 then 0 else 0 end if)\nend function\nfunction main() -> Unit\n  bind _ <- f1(x: 5)\n  bind _ <- f2(x: 5)\n  ()\nend function\n",
+        "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(c: Boolean) -> Unit\n  needPositive(n: if c then 1 else 2 end if)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+        "function isNonneg(k: Integer{v | 0 <= v}) -> Boolean\n  return true\nend function\nfunction andRight(x: Integer, y: Integer, c: Boolean) -> Integer\n  if 0 <= x and 0 <= y and isNonneg(k: if c then x else y end if) then\n    return 1\n  end if\n  return 0\nend function\nfunction orRight(x: Integer, y: Integer, c: Boolean) -> Integer\n  if 0 <= x or 0 <= y and isNonneg(k: if c then 1 else 2 end if) then\n    return 1\n  end if\n  return 0\nend function\nfunction main() -> Unit\n  bind _ <- andRight(x: 5, y: 2, c: true)\n  bind _ <- orRight(x: 5, y: 2, c: true)\n  ()\nend function\n",
+    ] {
+        let checked = pipeline::check_text(
+            "accepted.bnt",
+            source.as_bytes(),
+            CheckOptions {
+                require_main: false,
+                deny_warnings: false,
+            },
+        );
+        assert_eq!(
+            checked.error_count(),
+            0,
+            "{source}\n{:?}",
+            checked.diagnostics
+        );
+    }
+    let mixed = "data Color\n  Red\n  Green\nend data\ndata Shape\n  Circle(Integer)\n  Square(Integer)\nend data\nfunction needRed(c: Color{v | Color.isRed(v)}) -> Unit\n  ()\nend function\nfunction needShape(s: Shape{v | not Shape.isCircle(v)}) -> Unit\n  ()\nend function\nfunction mixed(flag: Boolean, s: Shape{v | not Shape.isCircle(v)}) -> Unit\n  needShape(s: s)\n  bind c <- if flag then Color.Red else Color.Green end if\n  needRed(c: c)\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let checked = pipeline::check_text(
+        "mixed-data.bnt",
+        mixed.as_bytes(),
+        CheckOptions {
+            require_main: false,
+            deny_warnings: false,
+        },
+    );
+    assert!(
+        checked
+            .diagnostics
+            .iter()
+            .any(|d| d.code == Some(benitoite_core::diag::DiagCode::E0474)),
+        "{:?}",
+        checked.diagnostics
+    );
 }
 
 fn assert_user_surfaces(actual: &[Value], expected: &Value) {

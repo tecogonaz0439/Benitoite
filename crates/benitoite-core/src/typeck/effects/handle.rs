@@ -414,6 +414,8 @@ fn finish<'d>(
     join_sources.push(JoinSource {
         ty: body_ty.clone(),
         ctx: value_context_id(ctx),
+        branch_ctx: ctx.value_context.unwrap_or_else(|| value_context_id(ctx)),
+        never_returns: false,
         value: body_value.clone(),
         reason: body_reason.clone(),
     });
@@ -706,6 +708,8 @@ fn finish<'d>(
         join_sources.push(JoinSource {
             ty: t.clone(),
             ctx: clause_join_context,
+            branch_ctx: ctx.value_context.unwrap_or(clause_join_context),
+            never_returns: false,
             value: clause_value.clone(),
             reason: clause_reason.clone(),
         });
