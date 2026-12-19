@@ -747,13 +747,16 @@ impl<'a, 'd> Body<'a, 'd> {
     }
 
     /// 直接の呼出しで、宣言の引数の型が同じ型引数を含む二つの引数について、
-    /// 片方の式の型の内側の篩が既存の候補と同じ述語なら、もう片方の式をその候補の
-    /// 由来に足す。新しい候補は作らない。
+    /// 片方の式の型の内側の篩が既存の候補と同じ述語で、その候補の由来が片方の
+    /// 式へ流れ込む元か流れる先にあるなら、もう片方の式をその候補の由来に足す。
+    /// 新しい候補は作らない。由来は反復の初めに写したものを使い、増える限り
+    /// 反復して順によらない結果にする。
     pub(super) fn add_shared_argument_origins(&mut self) {
         if !self.candidate_probe {
             return;
         }
-        let mut extra: Vec<(ITy, FlowNode)> = Vec::new();
+        let mut transfers: Vec<(ITy, NodeId, NodeId)> = Vec::new();
+        let mut related_by_argument: BTreeMap<NodeId, BTreeSet<FlowNode>> = BTreeMap::new();
         {
             let Some(probe) = self.inference_probe.as_deref() else {
                 return;
@@ -832,6 +835,9 @@ impl<'a, 'd> Body<'a, 'd> {
                     if found.is_empty() {
                         continue;
                     }
+                    related_by_argument
+                        .entry(argument_i)
+                        .or_insert_with(|| flow.related(&[FlowNode::Expr(argument_i)]));
                     for (j, params_j) in param_sets.iter().enumerate() {
                         if i == j || !params_i.iter().any(|param| params_j.contains(param)) {
                             continue;
@@ -840,16 +846,88 @@ impl<'a, 'd> Body<'a, 'd> {
                             continue;
                         };
                         for refined in &found {
-                            extra.push((refined.clone(), FlowNode::Expr(argument_j)));
+                            transfers.push((refined.clone(), argument_i, argument_j));
                         }
                     }
                 }
             }
         }
-        for (ty, origin) in extra {
-            add_matching_origin(&mut self.join_candidates, &ty, origin);
+        if transfers.is_empty() {
+            return;
+        }
+        let mut changed = true;
+        while changed {
+            changed = false;
+            let join_snapshot: Vec<Vec<FlowNode>> = self
+                .join_candidates
+                .iter()
+                .map(|candidate| candidate.origins.clone())
+                .collect();
+            let probe_snapshot: Vec<Vec<FlowNode>> = self
+                .inference_probe
+                .as_deref()
+                .map(|probe| {
+                    probe
+                        .candidates
+                        .iter()
+                        .map(|candidate| candidate.origins.clone())
+                        .collect()
+                })
+                .unwrap_or_default();
+            let mut join_pending: BTreeMap<usize, Vec<FlowNode>> = BTreeMap::new();
+            let mut probe_pending: BTreeMap<usize, Vec<FlowNode>> = BTreeMap::new();
+            for (ty, argument_i, argument_j) in &transfers {
+                let Some(related) = related_by_argument.get(argument_i) else {
+                    continue;
+                };
+                let origin = FlowNode::Expr(*argument_j);
+                for (index, candidate) in self.join_candidates.iter().enumerate() {
+                    if same_refinement_predicate(&candidate.ty, ty)
+                        && join_snapshot
+                            .get(index)
+                            .is_some_and(|origins| origins.iter().any(|o| related.contains(o)))
+                        && !candidate.origins.contains(&origin)
+                    {
+                        join_pending.entry(index).or_default().push(origin);
+                    }
+                }
+                if let Some(probe) = self.inference_probe.as_deref() {
+                    for (index, candidate) in probe.candidates.iter().enumerate() {
+                        if same_refinement_predicate(&candidate.ty, ty)
+                            && probe_snapshot
+                                .get(index)
+                                .is_some_and(|origins| origins.iter().any(|o| related.contains(o)))
+                            && !candidate.origins.contains(&origin)
+                        {
+                            probe_pending.entry(index).or_default().push(origin);
+                        }
+                    }
+                }
+            }
+            if join_pending.is_empty() && probe_pending.is_empty() {
+                break;
+            }
+            for (index, candidate) in self.join_candidates.iter_mut().enumerate() {
+                if let Some(additions) = join_pending.remove(&index) {
+                    for origin in additions {
+                        if !candidate.origins.contains(&origin) {
+                            candidate.origins.push(origin);
+                            changed = true;
+                        }
+                    }
+                }
+            }
             if let Some(probe) = self.inference_probe.as_mut() {
-                add_matching_origin(&mut probe.candidates, &ty, origin);
+                for (index, candidate) in probe.candidates.iter_mut().enumerate() {
+                    if let Some(additions) = probe_pending.remove(&index) {
+                        for origin in additions {
+                            if !candidate.origins.contains(&origin) {
+                                candidate.origins.push(origin);
+                                changed = true;
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -7781,8 +7859,10 @@ fn remove_mismatch_candidates(
     for container in &containers {
         matched |= remove_terms_in_ty(container, state);
     }
-    if !matched && matches!(point, super::refine_check::MismatchPoint::Invariant { .. }) {
-        matched |= remove_terms_in_ty(&outcome.from, state);
+    if let super::refine_check::MismatchPoint::Invariant { source, .. } = &point
+        && !matched
+    {
+        matched |= remove_terms_in_ty(source, state);
     }
     matched
 }
@@ -7832,15 +7912,12 @@ fn remove_terms_in_ty(ty: &Ty, state: &mut super::inference::InferenceLoop) -> b
     matched
 }
 
-/// 同じ述語の既存の候補に由来を足す。束縛名は候補の型の欄にあり、述語の比較に含めない。
-fn add_matching_origin(candidates: &mut [Candidate], ty: &ITy, origin: FlowNode) {
-    for candidate in candidates {
-        if let (ITy::Refined(candidate_type), ITy::Refined(found)) = (&candidate.ty, ty)
-            && candidate_type.pred == found.pred
-            && !candidate.origins.contains(&origin)
-        {
-            candidate.origins.push(origin);
-        }
+/// 二つの型の最上位の篩の述語が同じか。束縛名は候補の型の欄にあり、比べない。
+fn same_refinement_predicate(a: &ITy, b: &ITy) -> bool {
+    if let (ITy::Refined(a), ITy::Refined(b)) = (a, b) {
+        a.pred == b.pred
+    } else {
+        false
     }
 }
 

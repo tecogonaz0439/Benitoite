@@ -17158,6 +17158,27 @@ end function
 "##,
             false,
         ),
+        (
+            "unrelated need line",
+            r##"type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  return ()
+end function
+function mkr() -> Reference[Pos] uses State
+  return Reference.new(1)
+end function
+function f(c: Boolean) -> Unit uses State
+  // UNRELATED
+  bind r <- mkr()
+  bind y <- if c then 1 else 2 end if
+  Reference.set(reference: r, value: y)
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+            false,
+        ),
     ];
     for (name, template, expected) in cases {
         let source = template.replace("  // UNRELATED\n", "");
@@ -17182,6 +17203,14 @@ end function
         let without = outcome(&source);
         let with = outcome(&extra);
         assert_eq!(without, with, "{name}: unrelated line changed the result");
+        if template.contains("function need(") {
+            let extra_need = template.replace("  // UNRELATED\n", "  need(n: 3)\n");
+            assert_eq!(
+                without,
+                outcome(&extra_need),
+                "{name}: unrelated need line changed the result"
+            );
+        }
         assert_eq!(without.0, expected, "{name}: {source}");
     }
 }
@@ -17385,6 +17414,1651 @@ end function
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", annotated)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+}
+
+#[test]
+fn shared_argument_origins_require_related_candidate_h() {
+    let sources = [
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function mkr() -> Reference[Pos] uses State
+  return Reference.new(1)
+end function
+function f(c: Boolean) -> Unit uses State
+  bind r <- mkr()
+  bind y <- if c then 1 else 2 end if
+  Reference.set(reference: r, value: y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function mkr() -> Reference[Pos] uses State
+  return Reference.new(1)
+end function
+function f(c: Boolean) -> Unit uses State
+  need(n: 3)
+  bind r <- mkr()
+  bind y <- if c then 1 else 2 end if
+  Reference.set(reference: r, value: y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+record RB
+  cell: Reference[Pos]
+end record
+function f(c: Boolean, b: RB) -> Unit uses State
+  bind y <- if c then 1 else 2 end if
+  Reference.set(reference: RB.cell(b), value: y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+record RB
+  cell: Reference[Pos]
+end record
+function f(c: Boolean, b: RB) -> Unit uses State
+  need(n: 3)
+  bind y <- if c then 1 else 2 end if
+  Reference.set(reference: RB.cell(b), value: y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function mkr() -> Reference[Pos] uses State
+  return Reference.new(1)
+end function
+function f(c: Boolean, k: Pos) -> Unit uses State
+  bind r <- mkr()
+  bind y <- if c then 1 else 2 end if
+  Reference.set(reference: r, value: y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function mkr() -> Reference[Pos] uses State
+  return Reference.new(1)
+end function
+function f(c: Boolean) -> Unit uses State
+  bind k: Pos <- 3
+  bind r <- mkr()
+  bind y <- if c then 1 else 2 end if
+  Reference.set(reference: r, value: y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function mkr() -> Reference[Pos] uses State
+  return Reference.new(1)
+end function
+function f(xs: List[Integer]) -> Unit uses State
+  bind r <- mkr()
+  bind y <- List.fold(xs: xs, initial: 1, f: lambda(acc, value) return acc + 1 end lambda)
+  Reference.set(reference: r, value: y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function mkr() -> Reference[Pos] uses State
+  return Reference.new(1)
+end function
+function f(xs: List[Integer]) -> Unit uses State
+  need(n: 3)
+  bind r <- mkr()
+  bind y <- List.fold(xs: xs, initial: 1, f: lambda(acc, value) return acc + 1 end lambda)
+  Reference.set(reference: r, value: y)
+end function
+"##,
+    ];
+    for (index, source) in sources.iter().enumerate() {
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics.iter().any(|diagnostic| diagnostic.is_error()),
+            "negative case {index} was accepted"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+            "negative case {index}: {diagnostics:#?}"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.code == Some(crate::diag::DiagCode::E0401)),
+            "negative case {index}: {diagnostics:#?}"
+        );
+    }
+}
+
+#[test]
+fn shared_argument_origin_mutations_remain_rejected() {
+    let sources = [
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function mkr() -> Reference[Pos] uses State
+  return Reference.new(1)
+end function
+function f(c: Boolean) -> Unit uses State
+  bind r <- mkr()
+  bind y <- if c then 0 else 2 end if
+  Reference.set(reference: r, value: y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function mkr() -> Reference[Pos] uses State
+  return Reference.new(1)
+end function
+function f(c: Boolean) -> Unit uses State
+  need(n: 3)
+  bind r <- mkr()
+  bind y <- if c then 0 else 2 end if
+  Reference.set(reference: r, value: y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+record RB
+  cell: Reference[Pos]
+end record
+function f(c: Boolean, b: RB) -> Unit uses State
+  bind y <- if c then 0 else 2 end if
+  Reference.set(reference: RB.cell(b), value: y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+record RB
+  cell: Reference[Pos]
+end record
+function f(c: Boolean, b: RB) -> Unit uses State
+  need(n: 3)
+  bind y <- if c then 0 else 2 end if
+  Reference.set(reference: RB.cell(b), value: y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function mkr() -> Reference[Pos] uses State
+  return Reference.new(1)
+end function
+function f(c: Boolean, k: Pos) -> Unit uses State
+  bind r <- mkr()
+  bind y <- if c then 0 else 2 end if
+  Reference.set(reference: r, value: y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function mkr() -> Reference[Pos] uses State
+  return Reference.new(1)
+end function
+function f(c: Boolean) -> Unit uses State
+  bind k: Pos <- 3
+  bind r <- mkr()
+  bind y <- if c then 0 else 2 end if
+  Reference.set(reference: r, value: y)
+end function
+"##,
+    ];
+    for (index, source) in sources.iter().enumerate() {
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics.iter().any(|diagnostic| diagnostic.is_error()),
+            "negative case {index} was accepted"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+            "negative case {index}: {diagnostics:#?}"
+        );
+    }
+}
+
+#[test]
+fn review_flow_accepted_refinement_shapes_remain() {
+    let sources = [
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function put[T](a: List[T], b: T) -> List[T]
+  return [b, ..a]
+end function
+function mkl() -> List[Pos]
+  return [1]
+end function
+function f(c: Boolean, a: List[Pos]) -> List[Pos]
+  bind y <- if c then 1 else 2 end if
+  return put(b: y, a: a)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function put[T](a: List[T], b: T) -> List[T]
+  return [b, ..a]
+end function
+function mkl() -> List[Pos]
+  return [1]
+end function
+function f(c: Boolean, a: List[Pos]) -> List[Pos]
+  bind y <- if c then 1 else 2 end if
+  return a |> put(b: y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function put[T](a: List[T], b: T) -> List[T]
+  return [b, ..a]
+end function
+function mkl() -> List[Pos]
+  return [1]
+end function
+function f(c: Boolean, a: List[Pos]) -> List[Pos]
+  bind y <- if c then 1 else 2 end if
+  return y |> put(a: a, b: _)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function put[T](a: List[T], b: T) -> List[T]
+  return [b, ..a]
+end function
+function mkl() -> List[Pos]
+  return [1]
+end function
+function f(c: Boolean, a: List[Pos]) -> List[Pos]
+  bind y <- if c then 1 else 2 end if
+  bind p <- put(a: a, b: _)
+  return p(y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function mkr() -> Reference[Pos] uses State
+  return Reference.new(1)
+end function
+function f(c: Boolean) -> Unit uses State
+  bind r <- mkr()
+  bind y: Pos <- if c then 1 else 2 end if
+  Reference.set(reference: r, value: y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function a2(a: Pos, b: Integer) -> Integer
+  return a + b
+end function
+function f(c: Boolean) -> Integer
+  bind y <- if c then 1 else 2 end if
+  bind g <- a2(b: _, a: _)
+  return g(a: y, b: 0)
+end function
+"##,
+    ];
+    for (index, source) in sources.iter().enumerate() {
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+            "positive case {index}: {diagnostics:#?}"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+            "positive case {index}: {diagnostics:#?}"
+        );
+    }
+}
+
+#[test]
+fn function_value_entry_accepts_review_shapes() {
+    let sources = [
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function f(c: Boolean) -> Unit
+  bind y <- if c then 1 else 2 end if
+  return (lambda(x) return need(n: x) end lambda)(y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function f(c: Boolean) -> Unit
+  bind y <- if c then 1 else 2 end if
+  return y |> (lambda(x) return need(n: x) end lambda)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function f(c: Boolean) -> Unit
+  bind y <- if c then 1 else 2 end if
+  bind g <- if c then lambda(x) return need(n: x) end lambda else lambda(x) return () end lambda end if
+  return g(y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function f(c: Boolean) -> Unit
+  bind y <- if c then 1 else 2 end if
+  bind g <- block
+    lambda(x) return need(n: x) end lambda
+  end block
+  return g(y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function f(c: Boolean) -> Unit
+  bind y <- if c then 1 else 2 end if
+  bind g <- lambda() return lambda(x) return need(n: x) end lambda end lambda
+  return g()(y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function add(a: Pos, b: Integer) -> Integer
+  return a + b
+end function
+function f(c: Boolean) -> Integer
+  bind y <- if c then 1 else 2 end if
+  return add(a: _, b: 1)(y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function add(a: Pos, b: Integer) -> Integer
+  return a + b
+end function
+function f(c: Boolean) -> Integer
+  bind y <- if c then 1 else 2 end if
+  bind g <- if c then add(a: _, b: 1) else add(a: _, b: 2) end if
+  return g(y)
+end function
+"##,
+    ];
+    for (index, source) in sources.iter().enumerate() {
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+            "positive case {index}: {diagnostics:#?}"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+            "positive case {index}: {diagnostics:#?}"
+        );
+    }
+}
+
+#[test]
+fn function_value_entry_mutations_remain_rejected() {
+    let sources = [
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function f(c: Boolean) -> Unit
+  bind y <- if c then 0 else 2 end if
+  return (lambda(x) return need(n: x) end lambda)(y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function f(c: Boolean) -> Unit
+  bind y <- if c then 0 else 2 end if
+  return y |> (lambda(x) return need(n: x) end lambda)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function f(c: Boolean) -> Unit
+  bind y <- if c then 0 else 2 end if
+  bind g <- if c then lambda(x) return need(n: x) end lambda else lambda(x) return () end lambda end if
+  return g(y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function f(c: Boolean) -> Unit
+  bind y <- if c then 0 else 2 end if
+  bind g <- block
+    lambda(x) return need(n: x) end lambda
+  end block
+  return g(y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function f(c: Boolean) -> Unit
+  bind y <- if c then 0 else 2 end if
+  bind g <- lambda() return lambda(x) return need(n: x) end lambda end lambda
+  return g()(y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function add(a: Pos, b: Integer) -> Integer
+  return a + b
+end function
+function f(c: Boolean) -> Integer
+  bind y <- if c then 0 else 2 end if
+  return add(a: _, b: 1)(y)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function add(a: Pos, b: Integer) -> Integer
+  return a + b
+end function
+function f(c: Boolean) -> Integer
+  bind y <- if c then 0 else 2 end if
+  bind g <- if c then add(a: _, b: 1) else add(a: _, b: 2) end if
+  return g(y)
+end function
+"##,
+    ];
+    for (index, source) in sources.iter().enumerate() {
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics.iter().any(|diagnostic| diagnostic.is_error()),
+            "negative case {index} was accepted"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+            "negative case {index}: {diagnostics:#?}"
+        );
+    }
+}
+
+#[test]
+fn builder_append_non_builder_arguments_flow() {
+    let sources = [
+        r##"import Benitoite.ListBuilder
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  return ()
+end function
+function main() -> Unit
+  ()
+end function
+function f(c: Boolean) -> Unit
+  bind b: ListBuilder[Pos] <- ListBuilder.new()
+  bind y <- if c then 1 else 2 end if
+  ListBuilder.append(builder: b, value: y)
+end function
+"##,
+        r##"import Benitoite.ListBuilder
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  return ()
+end function
+function main() -> Unit
+  ()
+end function
+function f(xs: List[Integer]) -> Unit
+  bind b: ListBuilder[Pos] <- ListBuilder.new()
+  bind r <- List.fold(xs: xs, initial: 1, f: lambda(acc, value) return acc + 1 end lambda)
+  ListBuilder.append(builder: b, value: r)
+end function
+"##,
+    ];
+    for (index, source) in sources.iter().enumerate() {
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+            "positive case {index}: {diagnostics:#?}"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+            "positive case {index}: {diagnostics:#?}"
+        );
+    }
+}
+
+#[test]
+fn builder_append_mutation_remains_rejected() {
+    let sources = [r##"import Benitoite.ListBuilder
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  return ()
+end function
+function main() -> Unit
+  ()
+end function
+function f(c: Boolean) -> Unit
+  bind b: ListBuilder[Pos] <- ListBuilder.new()
+  bind y <- if c then 0 else 2 end if
+  ListBuilder.append(builder: b, value: y)
+end function
+"##];
+    for (index, source) in sources.iter().enumerate() {
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics.iter().any(|diagnostic| diagnostic.is_error()),
+            "negative case {index} was accepted"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+            "negative case {index}: {diagnostics:#?}"
+        );
+    }
+}
+
+#[test]
+fn builder_unrelated_and_literal_append_remain_rejected() {
+    let sources = [
+        r##"import Benitoite.ListBuilder
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  return ()
+end function
+function main() -> Unit
+  ()
+end function
+function f(c: Boolean, n: Integer) -> Unit
+  bind b: ListBuilder[Pos] <- ListBuilder.new()
+  ListBuilder.append(builder: b, value: 1)
+  need(n: n)
+end function
+"##,
+        r##"import Benitoite.ListBuilder
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  return ()
+end function
+function main() -> Unit
+  ()
+end function
+function f(c: Boolean) -> Unit
+  bind b: ListBuilder[Pos] <- ListBuilder.new()
+  ListBuilder.append(builder: b, value: 1)
+end function
+"##,
+        r##"import Benitoite.ListBuilder
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  return ()
+end function
+function main() -> Unit
+  ()
+end function
+function f(c: Boolean) -> Unit
+  bind b: ListBuilder[Pos] <- ListBuilder.new()
+  ListBuilder.append(builder: b, value: 1)
+  bind y <- if c then 1 else 2 end if
+  need(n: y)
+end function
+"##,
+    ];
+    for (index, source) in sources.iter().enumerate() {
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics.iter().any(|diagnostic| diagnostic.is_error()),
+            "negative case {index} was accepted"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+            "negative case {index}: {diagnostics:#?}"
+        );
+    }
+}
+
+#[test]
+fn builder_copy_remains_accepted() {
+    let sources = [r##"import Benitoite.ListBuilder
+type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function nl(a: List[Pos]) -> Unit
+  return ()
+end function
+function f(c: Boolean) -> Unit
+  bind b: ListBuilder[Integer] <- ListBuilder.new()
+  bind y <- if c then 1 else 2 end if
+  ListBuilder.append(builder: b, value: y)
+end function
+"##];
+    for (index, source) in sources.iter().enumerate() {
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+            "positive case {index}: {diagnostics:#?}"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+            "positive case {index}: {diagnostics:#?}"
+        );
+    }
+}
+
+#[test]
+fn pipe_name_call_head_candidates_accept() {
+    let sources = [
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function f(c: Boolean) -> Unit
+  bind y <- if c then 1 else 2 end if
+  return y |> need
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function f(c: Boolean) -> Unit
+  bind y <- if c then 1 else 2 end if
+  return y |> (need)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function f(c: Boolean) -> Unit
+  bind y <- if c then 1 else 2 end if
+  return y |> need(n: _)
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function f(c: Boolean) -> Unit
+  bind y <- if c then 1 else 2 end if
+  return y |> need()
+end function
+"##,
+    ];
+    for (index, source) in sources.iter().enumerate() {
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+            "positive case {index}: {diagnostics:#?}"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+            "positive case {index}: {diagnostics:#?}"
+        );
+    }
+}
+
+#[test]
+fn pipe_name_call_head_mutations_remain_rejected() {
+    let sources = [
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function f(c: Boolean) -> Unit
+  bind y <- if c then 0 else 2 end if
+  return y |> need
+end function
+"##,
+        r##"type Pos = Integer{v | 0 < v}
+record Box
+  value: Pos
+end record
+data Wrap
+  Wrap(Pos)
+  Empty
+end data
+effect Ask
+  function ask(n: Integer) -> Pos
+end effect
+effect Tell
+  function tell(n: Pos) -> Unit
+end effect
+function need(n: Pos) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function main() -> Unit
+  ()
+end function
+function f(c: Boolean) -> Unit
+  bind y <- if c then 0 else 2 end if
+  return y |> (need)
+end function
+"##,
+    ];
+    for (index, source) in sources.iter().enumerate() {
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics.iter().any(|diagnostic| diagnostic.is_error()),
+            "negative case {index} was accepted"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+            "negative case {index}: {diagnostics:#?}"
+        );
+    }
+}
+
+#[test]
+fn shared_argument_origin_reaches_a_fixed_point_across_calls() {
+    let source = r##"import Benitoite.Reference
+type Pos = Integer{v | 0 < v}
+function mkr() -> Reference[Pos] uses State
+  return Reference.new(1)
+end function
+function pair[T](a: T, b: T) -> T
+  return a
+end function
+function needRef(n: Reference[Pos]) -> Unit
+  return ()
+end function
+function f(c: Boolean) -> Unit uses State
+  bind q <- mkr()
+  bind r <- mkr()
+  bind z <- pair(a: q, b: r)
+  needRef(n: z)
+  bind y <- if c then 1 else 2 end if
+  Reference.set(reference: z, value: y)
+end function
+function main() -> Unit
+  ()
+end function
+"##;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "chain: {diagnostics:#?}"
+    );
+}
+
+#[test]
+fn invariant_mismatch_removes_only_the_mismatched_source_part() {
+    let source = r##"data Pair2[A, B]
+  Pair2(A, List[function(x: B) -> B])
+end data
+function make[A, B](a: A, b: B, f: function(x: B) -> B) -> Pair2[A, B]
+  return Pair2(a, [f])
+end function
+function needPair(p: Pair2[Integer{v | 0 < v}, Integer]) -> Unit
+  return ()
+end function
+function f(c: Boolean) -> Unit
+  bind p <- make(a: 1, b: 2, f: lambda(x: Integer) return x end lambda)
+  needPair(p: p)
+end function
+function main() -> Unit
+  ()
+end function
+"##;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+}
+
+#[test]
+fn builder_append_all_zero_fold_mutation_remains_rejected() {
+    let source = r##"import Benitoite.ListBuilder
+type Pos = Integer{v | 0 < v}
+function need(n: Pos) -> Unit
+  return ()
+end function
+function main() -> Unit
+  ()
+end function
+function f(xs: List[Integer]) -> Unit
+  bind b: ListBuilder[Pos] <- ListBuilder.new()
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  ListBuilder.append(builder: b, value: r)
+end function
+"##;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+    assert!(
+        diagnostics.iter().any(|diagnostic| diagnostic.is_error()),
         "{diagnostics:#?}"
     );
 }

@@ -6,16 +6,22 @@
 use super::decls::Decls;
 use super::infer::ITy;
 use crate::base::{BindingId, NodeId};
+use crate::resolve::builders::BuilderOp;
 use crate::syntax::ast::*;
 use std::collections::{BTreeMap, BTreeSet};
 
-/// 流れのグラフの節点。式の値と局所の束縛、呼出しの引数からラムダの引数への中継点。
+/// 流れのグラフの節点。式の値と局所の束縛、呼出しの引数からラムダの引数への中継点、
+/// 関数の値になりうる式と束縛の入口。
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub(super) enum FlowNode {
     Expr(NodeId),
     Binding(BindingId),
     /// 呼出しごとの中継点。キーは呼出しの結果の式の節点。
     Relay(NodeId),
+    /// 関数の値になりうる式の入口。
+    Entry(NodeId),
+    /// 束縛の入口。
+    BindingEntry(BindingId),
 }
 
 /// 候補の述語の型と、その述語を書いた場所の由来。
@@ -43,19 +49,20 @@ pub(super) fn add_candidate(out: &mut Vec<Candidate>, ty: ITy, origin: FlowNode)
 struct CallInfo {
     result: NodeId,
     args: Vec<(Option<String>, NodeId)>,
-    /// 呼出しの引数に書いたラムダ（名前を付けたラムダの別名を含む）の引数。
-    callables: Vec<FlowNode>,
 }
 
 #[derive(Default, Debug)]
 pub(super) struct CandidateFlow {
     fwd: BTreeMap<FlowNode, Vec<FlowNode>>,
     bwd: BTreeMap<FlowNode, Vec<FlowNode>>,
-    /// 呼出しの頭の名前の節点 → 呼出しの結果・引数・引数のラムダの引数。
+    /// 入口の辺だけの表。呼出しの引数の関数の値の引数と穴を入口から集める。
+    entry_fwd: BTreeMap<FlowNode, Vec<FlowNode>>,
+    /// 呼出しの頭の名前の節点 → 呼出しの結果・引数。
     calls: BTreeMap<NodeId, CallInfo>,
-    callables: BTreeMap<NodeId, Vec<FlowNode>>,
-    /// ラムダを束縛した局所と、その別名から引数の節点へ。
-    bound_callables: BTreeMap<BindingId, Vec<FlowNode>>,
+    /// ラムダ自身の引数。入口の辺の対象であり、引数の位置にも使う。
+    lambda_params: BTreeMap<NodeId, Vec<FlowNode>>,
+    /// 今辿っているラムダ。そのラムダに属する `return` の値の入口の辺に使う。
+    enclosing_lambda: Option<NodeId>,
 }
 
 fn strip(mut expression: &Expr) -> &Expr {
@@ -65,24 +72,14 @@ fn strip(mut expression: &Expr) -> &Expr {
     expression
 }
 
-impl CandidateFlow {
-    /// ラムダ・部分適用の結果・その別名の束縛が持つ、引数へ流す節点。
-    fn callable_params(&self, decls: &Decls<'_>, expression: &Expr) -> Option<Vec<FlowNode>> {
-        let stripped = strip(expression);
-        if let Expr::Lambda(lambda) = stripped {
-            return self.callables.get(&lambda.id).cloned();
-        }
-        if let Expr::Call(call) = stripped {
-            return self.callables.get(&call.id).cloned();
-        }
-        if let Expr::Name(name) = stripped {
-            return decls
-                .reference(name.id)
-                .and_then(|binding| self.bound_callables.get(&binding).cloned());
-        }
-        None
+fn block_tail_expr(block: &Block) -> Option<&Expr> {
+    match block.stmts.last()? {
+        Stmt::Expr(expression) => Some(expression),
+        Stmt::Bind(_) | Stmt::Error(_) => None,
     }
+}
 
+impl CandidateFlow {
     pub(super) fn build(decls: &Decls<'_>, block: &Block) -> Self {
         let mut flow = Self::default();
         let root = FlowNode::Expr(block.id);
@@ -93,6 +90,11 @@ impl CandidateFlow {
     fn edge(&mut self, from: FlowNode, to: FlowNode) {
         self.fwd.entry(from).or_default().push(to);
         self.bwd.entry(to).or_default().push(from);
+    }
+
+    fn entry_edge(&mut self, from: FlowNode, to: FlowNode) {
+        self.edge(from, to);
+        self.entry_fwd.entry(from).or_default().push(to);
     }
 
     fn block(&mut self, decls: &Decls<'_>, block: &Block, to: FlowNode, owner: FlowNode) {
@@ -111,9 +113,11 @@ impl CandidateFlow {
                     self.pattern(decls, &bind.pattern, from);
                     if let Pattern::Var(variable) = &bind.pattern
                         && let Some(binding) = decls.binding(variable.id)
-                        && let Some(params) = self.callable_params(decls, &bind.value)
                     {
-                        self.bound_callables.insert(binding, params);
+                        self.entry_edge(
+                            FlowNode::BindingEntry(binding),
+                            FlowNode::Entry(bind.value.id()),
+                        );
                     }
                 }
                 Stmt::Error(_) => {}
@@ -160,10 +164,19 @@ impl CandidateFlow {
         // 条件の値は合流へ流さない。呼出しの由来の対応付けのためだけに辿る。
         self.expr(decls, &if_expr.cond, owner);
         let result = FlowNode::Expr(if_expr.id);
+        if let Some(tail) = block_tail_expr(&if_expr.then_block) {
+            self.entry_edge(FlowNode::Entry(if_expr.id), FlowNode::Entry(tail.id()));
+        }
         self.block(decls, &if_expr.then_block, result, owner);
         match &if_expr.else_branch {
-            Some(ElseBranch::Block(block)) => self.block(decls, block, result, owner),
+            Some(ElseBranch::Block(block)) => {
+                if let Some(tail) = block_tail_expr(block) {
+                    self.entry_edge(FlowNode::Entry(if_expr.id), FlowNode::Entry(tail.id()));
+                }
+                self.block(decls, block, result, owner);
+            }
             Some(ElseBranch::If(other)) => {
+                self.entry_edge(FlowNode::Entry(if_expr.id), FlowNode::Entry(other.id));
                 self.if_expr(decls, other, owner);
                 self.edge(FlowNode::Expr(other.id), result);
             }
@@ -173,7 +186,6 @@ impl CandidateFlow {
 
     fn call(&mut self, decls: &Decls<'_>, call: &CallExpr, result: NodeId, piped: Option<NodeId>) {
         let mut args: Vec<(Option<String>, NodeId)> = Vec::new();
-        let mut callables: Vec<FlowNode> = Vec::new();
         let mut argument_nodes: Vec<NodeId> = Vec::new();
         let mut holes: Vec<FlowNode> = Vec::new();
         if let Some(piped) = piped {
@@ -194,50 +206,44 @@ impl CandidateFlow {
             if let Some(expression) = argument.expr() {
                 args.push((name, expression.id()));
                 argument_nodes.push(expression.id());
-                if let Some(params) = self.callable_params(decls, expression) {
-                    callables.extend(params);
-                }
             } else {
                 // 穴にはパイプの左辺の値が入る。左辺の無い部分適用の穴には穴自身の
-                // 節点を置き、穴から呼出しの結果へ流す。
+                // 節点を置き、穴付きの呼出しの入口から穴へ流す。
                 let hole = argument
                     .placeholder()
                     .map_or(call.id, |placeholder| placeholder.id);
                 args.push((name, piped.unwrap_or(hole)));
                 if piped.is_none() {
-                    let hole = FlowNode::Expr(hole);
-                    self.edge(hole, FlowNode::Expr(result));
-                    holes.push(hole);
+                    holes.push(FlowNode::Expr(hole));
                 }
             }
         }
-        if !holes.is_empty() {
-            self.callables.insert(call.id, holes);
-        }
-        let mut targets = callables.clone();
-        if let Expr::Name(name) = strip(&call.callee) {
-            if let Some(binding) = decls.reference(name.id)
-                && let Some(params) = self.bound_callables.get(&binding)
-            {
-                targets.extend(params.iter().copied());
+        if holes.is_empty() {
+            self.entry_edge(FlowNode::Entry(call.id), FlowNode::Entry(call.callee.id()));
+        } else {
+            for hole in &holes {
+                self.entry_edge(FlowNode::Entry(call.id), *hole);
             }
-            self.calls.insert(
-                name.id,
-                CallInfo {
-                    result,
-                    args,
-                    callables,
-                },
-            );
         }
-        if !targets.is_empty() {
-            // 引数の数とラムダの引数の数の積にせず、呼出しごとの中継点を一つ置く。
+        if let Expr::Name(name) = strip(&call.callee) {
+            self.calls.insert(name.id, CallInfo { result, args });
+        }
+        if let Some(operation) = decls.out.builder_ops.get(call.id)
+            && matches!(operation.op, BuilderOp::Append | BuilderOp::AppendAll)
+        {
+            let builder = FlowNode::Binding(operation.builder.0);
+            for argument in &operation.args {
+                self.edge(FlowNode::Expr(*argument), builder);
+            }
+        }
+        if !argument_nodes.is_empty() {
             let relay = FlowNode::Relay(result);
             for node in &argument_nodes {
                 self.edge(FlowNode::Expr(*node), relay);
             }
-            for target in &targets {
-                self.edge(relay, *target);
+            self.edge(relay, FlowNode::Entry(call.callee.id()));
+            for node in &argument_nodes {
+                self.edge(relay, FlowNode::Entry(*node));
             }
         }
     }
@@ -254,9 +260,13 @@ impl CandidateFlow {
             Expr::Name(name) => {
                 if let Some(binding) = decls.reference(name.id) {
                     self.edge(FlowNode::Binding(binding), me);
+                    self.entry_edge(FlowNode::Entry(name.id), FlowNode::BindingEntry(binding));
                 }
             }
-            Expr::Paren(paren) => sub!(&paren.inner),
+            Expr::Paren(paren) => {
+                sub!(&paren.inner);
+                self.entry_edge(FlowNode::Entry(paren.id), FlowNode::Entry(paren.inner.id()));
+            }
             Expr::Interp(interp) => {
                 for segment in &interp.segments {
                     sub!(&segment.expr);
@@ -306,30 +316,26 @@ impl CandidateFlow {
                                 self.edge(FlowNode::Expr(expression.id()), me);
                             }
                         }
+                        self.entry_edge(FlowNode::Entry(pipe.id), FlowNode::Entry(call.id));
                         // パイプの右辺の呼出しはここで一度だけ登録する。
                         self.call(decls, call, pipe.id, Some(pipe.lhs.id()));
                     }
                     Expr::Name(name) => {
                         self.expr(decls, &pipe.rhs, owner);
                         self.edge(FlowNode::Expr(pipe.rhs.id()), me);
+                        self.entry_edge(FlowNode::Entry(pipe.id), FlowNode::Entry(pipe.rhs.id()));
                         let args = vec![(None, pipe.lhs.id())];
                         self.calls.insert(
                             name.id,
                             CallInfo {
                                 result: pipe.id,
                                 args,
-                                callables: Vec::new(),
                             },
                         );
-                        if let Some(binding) = decls.reference(name.id)
-                            && let Some(params) = self.bound_callables.get(&binding).cloned()
-                        {
-                            let relay = FlowNode::Relay(pipe.id);
-                            self.edge(FlowNode::Expr(pipe.lhs.id()), relay);
-                            for target in params {
-                                self.edge(relay, target);
-                            }
-                        }
+                        let relay = FlowNode::Relay(pipe.id);
+                        self.edge(FlowNode::Expr(pipe.lhs.id()), relay);
+                        self.edge(relay, FlowNode::Entry(name.id));
+                        self.edge(relay, FlowNode::Entry(pipe.lhs.id()));
                     }
                     Expr::Lit(_)
                     | Expr::Interp(_)
@@ -353,6 +359,11 @@ impl CandidateFlow {
                     | Expr::Error(_) => {
                         self.expr(decls, &pipe.rhs, owner);
                         self.edge(FlowNode::Expr(pipe.rhs.id()), me);
+                        self.entry_edge(FlowNode::Entry(pipe.id), FlowNode::Entry(pipe.rhs.id()));
+                        let relay = FlowNode::Relay(pipe.id);
+                        self.edge(FlowNode::Expr(pipe.lhs.id()), relay);
+                        self.edge(relay, FlowNode::Entry(pipe.rhs.id()));
+                        self.edge(relay, FlowNode::Entry(pipe.lhs.id()));
                     }
                 }
             }
@@ -367,6 +378,9 @@ impl CandidateFlow {
                     if let Some(guard) = &arm.guard {
                         self.expr(decls, guard, owner);
                     }
+                    if let Some(tail) = block_tail_expr(&arm.body) {
+                        self.entry_edge(FlowNode::Entry(match_expr.id), FlowNode::Entry(tail.id()));
+                    }
                     self.block(decls, &arm.body, me, owner);
                 }
             }
@@ -379,12 +393,29 @@ impl CandidateFlow {
                         params.push(FlowNode::Expr(parameter.id));
                     }
                 }
-                self.callables.insert(lambda.id, params);
+                for param in &params {
+                    self.entry_edge(FlowNode::Entry(lambda.id), *param);
+                }
+                if let Some(tail) = block_tail_expr(&lambda.body)
+                    && !matches!(tail, Expr::Return(_))
+                {
+                    self.entry_edge(FlowNode::Entry(lambda.id), FlowNode::Entry(tail.id()));
+                }
+                self.lambda_params.insert(lambda.id, params);
+                let saved = self.enclosing_lambda.replace(lambda.id);
                 self.block(decls, &lambda.body, me, me);
+                self.enclosing_lambda = saved;
             }
             Expr::Return(ret) => {
                 self.expr(decls, &ret.value, owner);
                 self.edge(FlowNode::Expr(ret.value.id()), owner);
+                self.entry_edge(
+                    FlowNode::Entry(expression.id()),
+                    FlowNode::Entry(ret.value.id()),
+                );
+                if let Some(lambda) = self.enclosing_lambda {
+                    self.entry_edge(FlowNode::Entry(lambda), FlowNode::Entry(ret.value.id()));
+                }
             }
             Expr::Try(try_expr) => {
                 sub!(&try_expr.value);
@@ -396,18 +427,38 @@ impl CandidateFlow {
                     self.expr(decls, message, owner);
                 }
             }
-            Expr::Block(block) => self.block(decls, &block.body, me, owner),
+            Expr::Block(block) => {
+                if let Some(tail) = block_tail_expr(&block.body) {
+                    self.entry_edge(FlowNode::Entry(block.id), FlowNode::Entry(tail.id()));
+                }
+                self.block(decls, &block.body, me, owner);
+            }
             Expr::Lazy(lazy) => self.block(decls, &lazy.body, me, me),
             Expr::With(with) => {
                 for bind in &with.binds {
                     self.expr(decls, &bind.value, owner);
                     self.bind(decls, bind.id, FlowNode::Expr(bind.value.id()));
+                    if let Some(binding) = decls.binding(bind.id) {
+                        self.entry_edge(
+                            FlowNode::BindingEntry(binding),
+                            FlowNode::Entry(bind.value.id()),
+                        );
+                    }
+                }
+                if let Some(tail) = block_tail_expr(&with.body) {
+                    self.entry_edge(FlowNode::Entry(with.id), FlowNode::Entry(tail.id()));
                 }
                 self.block(decls, &with.body, me, owner);
             }
             Expr::Handle(handle) => {
+                if let Some(tail) = block_tail_expr(&handle.body) {
+                    self.entry_edge(FlowNode::Entry(handle.id), FlowNode::Entry(tail.id()));
+                }
                 self.block(decls, &handle.body, me, owner);
                 for clause in &handle.clauses {
+                    if let Some(tail) = block_tail_expr(&clause.body) {
+                        self.entry_edge(FlowNode::Entry(handle.id), FlowNode::Entry(tail.id()));
+                    }
                     self.block(decls, &clause.body, me, owner);
                 }
             }
@@ -447,19 +498,56 @@ impl CandidateFlow {
         related
     }
 
-    /// 型引数の位置の節点。呼出しの結果と、引数に書いたラムダの引数。
+    /// 入口から関数の値の引数と穴を集める。ラムダの入口ではそのラムダ自身の
+    /// 引数だけを集め、本体の入口へは降りない。再帰せずに辿る。
+    fn collect_entry_parameters(&self, start: FlowNode, out: &mut Vec<FlowNode>) {
+        let mut seen = BTreeSet::new();
+        let mut pending = vec![start];
+        while let Some(node) = pending.pop() {
+            if !seen.insert(node) {
+                continue;
+            }
+            if let FlowNode::Entry(id) = node
+                && let Some(params) = self.lambda_params.get(&id)
+            {
+                for param in params {
+                    if !out.contains(param) {
+                        out.push(*param);
+                    }
+                }
+                continue;
+            }
+            if let Some(next) = self.entry_fwd.get(&node) {
+                for target in next {
+                    match target {
+                        FlowNode::Binding(_) | FlowNode::Expr(_) => {
+                            if !out.contains(target) {
+                                out.push(*target);
+                            }
+                        }
+                        FlowNode::Entry(_) | FlowNode::BindingEntry(_) | FlowNode::Relay(_) => {
+                            pending.push(*target);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// 型引数の位置の節点。呼出しの結果と、引数の関数の値の引数・穴。
     pub(super) fn type_arg_position(&self, head: NodeId) -> Option<Vec<FlowNode>> {
         let info = self.calls.get(&head)?;
-        let mut at = Vec::with_capacity(info.callables.len().saturating_add(1));
-        at.push(FlowNode::Expr(info.result));
-        at.extend(info.callables.iter().copied());
+        let mut at = vec![FlowNode::Expr(info.result), FlowNode::Entry(info.result)];
+        for (_, node) in &info.args {
+            self.collect_entry_parameters(FlowNode::Entry(*node), &mut at);
+        }
         Some(at)
     }
 
     pub(super) fn lambda_param_position(&self, lambda: NodeId, index: u32) -> Option<FlowNode> {
         usize::try_from(index)
             .ok()
-            .and_then(|index| self.callables.get(&lambda)?.get(index).copied())
+            .and_then(|index| self.lambda_params.get(&lambda)?.get(index).copied())
     }
 
     /// 直接の呼出しの頭の関数型の引数に対応する、呼出しの引数の式の節点。

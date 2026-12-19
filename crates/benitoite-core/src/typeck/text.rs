@@ -524,7 +524,9 @@ pub(crate) fn mismatch_notes(
     let mut notes = vec![position_note(&site.position, names)];
     notes.extend(path_notes(path, names));
     let last = match point {
-        M::Invariant { container, index } => Some(position_note(
+        M::Invariant {
+            container, index, ..
+        } => Some(position_note(
             &RefinePosition::Invariant {
                 ty: container.show(names),
                 index: index.map(|index| index.saturating_add(1)),

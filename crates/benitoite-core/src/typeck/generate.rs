@@ -4062,6 +4062,15 @@ fn pipe(ctx: &mut Body<'_, '_>, p: &PipeExpr) -> ITy {
         ty
     } else {
         let callee = ctx.expr(&p.rhs);
+        let mut rhs = p.rhs.as_ref();
+        while let Expr::Paren(paren) = rhs {
+            rhs = &paren.inner;
+        }
+        if let Expr::Name(name) = rhs
+            && ctx.candidate_probe
+        {
+            ctx.inference_probe_mut().call_head_nodes.insert(name.id);
+        }
         if let Expr::Call(call) = p.rhs.as_ref()
             && ctx.solver.records_layers()
         {

@@ -140,8 +140,13 @@ pub(crate) enum MismatchPoint {
     /// 契約名（関数型の引数の名前）が合わない。
     Names,
     /// 不変の型引数が等しくない。`container` はその時点の行き先の側の型、`index` は
-    /// 等しくない最初の型引数（0 から数える。引けなければ `None`）である。
-    Invariant { container: Ty, index: Option<usize> },
+    /// 等しくない最初の型引数（0 から数える。引けなければ `None`）、`source` は
+    /// 対応する元の側の部分の型である。
+    Invariant {
+        container: Ty,
+        index: Option<usize>,
+        source: Ty,
+    },
     /// 関数型の効果の行が元の効果を覆わない。`missing` は覆われない元の効果である。
     Effects { missing: EffectSet },
     /// 関数型の効果の Fail の型が等しくない（Fail の型は不変）。`failure` は対応の無い
@@ -268,9 +273,13 @@ impl Decomposer<'_> {
             // 任せる。同じ頭で引数だけが違う形は、不変の位置の比較として断る。
             (Ty::App(from_head, from_args), Ty::App(to_head, to_args)) => {
                 if from_head == to_head && from_args.len() == to_args.len() {
+                    let index = first_unequal(from_args, to_args);
                     Err(self.fail(Mismatch::Invariant, || MismatchPoint::Invariant {
                         container: to.clone(),
-                        index: first_unequal(from_args, to_args),
+                        index,
+                        source: index
+                            .and_then(|index| from_args.get(index).cloned())
+                            .unwrap_or_else(|| from.clone()),
                     }))
                 } else {
                     Err(self.fail(Mismatch::Shape, || MismatchPoint::Shape))
@@ -348,9 +357,15 @@ impl Decomposer<'_> {
             // 外部型の型引数は不変である。
             (TyCon::External(from_id), TyCon::External(to_id)) if from_id == to_id => {
                 if from_args.len() == to_args.len() {
+                    let index = first_unequal(from_args, to_args);
                     Err(self.fail(Mismatch::Invariant, || MismatchPoint::Invariant {
                         container: container(),
-                        index: first_unequal(from_args, to_args),
+                        index,
+                        source: index
+                            .and_then(|index| from_args.get(index).cloned())
+                            .unwrap_or_else(|| {
+                                Ty::Con(*from_con, from_args.to_vec(), from_ix.clone())
+                            }),
                     }))
                 } else {
                     Err(self.fail(Mismatch::Shape, || MismatchPoint::Shape))
@@ -408,6 +423,7 @@ impl Decomposer<'_> {
                         return Err(self.fail(Mismatch::Invariant, || MismatchPoint::Invariant {
                             container: container(),
                             index: Some(index),
+                            source: from.clone(),
                         }));
                     }
                 }
@@ -437,9 +453,17 @@ impl Decomposer<'_> {
                 variance: Variance::Covariant,
             }
         };
-        let invariant = || MismatchPoint::Invariant {
-            container: container(),
-            index: first_unequal(from_args, to_args),
+        let invariant = || {
+            let index = first_unequal(from_args, to_args);
+            MismatchPoint::Invariant {
+                container: container(),
+                index,
+                source: index
+                    .and_then(|index| from_args.get(index).cloned())
+                    .unwrap_or_else(|| {
+                        Ty::Con(TyCon::Builtin(id), from_args.to_vec(), from_ix.clone())
+                    }),
+            }
         };
         match id {
             // `Ty.LeQ.list`: 要素の位置は共変である。
