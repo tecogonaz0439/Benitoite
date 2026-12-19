@@ -14,6 +14,7 @@ pub mod pipeline;
 pub mod prelude;
 pub mod proof;
 pub mod resolve;
+pub mod string_pattern;
 pub mod syntax;
 pub mod typeck;
 pub mod types;
