@@ -117,7 +117,12 @@ pub fn check_raw<S: ActionSink>(
         | BuiltinLemma::DivMod
         | BuiltinLemma::ListSliceLength
         | BuiltinLemma::ListAtSlice { .. }
-        | BuiltinLemma::ListSliceWhole => {
+        | BuiltinLemma::ListSliceWhole
+        | BuiltinLemma::RegexUnsat { .. }
+        | BuiltinLemma::RegexLength { .. }
+        | BuiltinLemma::RegexChars { .. }
+        | BuiltinLemma::CharactersBytes { .. }
+        | BuiltinLemma::RegexPatternOfMatch => {
             if !leaf.references.is_empty() {
                 return Ok(false);
             }
@@ -215,11 +220,12 @@ mod tests {
     /// このモジュールの試験が渡す段。
     const SEARCH: Phase = Phase::Search;
     use crate::proof::certificate::{BuiltinLemma, PreparedLeaf};
+    use crate::proof::regex::{RegexStateTree, RegexTree};
     use crate::proof::steps::{Action, ActionLog, NoRecord, with_meter};
     use crate::proof::term::clone_pred;
     use crate::types::refine::{
         Comparison, ConName, FloatClass, FloatWidth, Measure, Pred, Sort, Term, TermVar,
-        list_at_app, list_slice_app,
+        list_at_app, list_slice_app, regex_match_app, regex_pattern_app,
     };
     use crate::types::scope;
 
@@ -1720,7 +1726,12 @@ mod tests {
                 BuiltinLemma::DivMod
                 | BuiltinLemma::ListSliceLength
                 | BuiltinLemma::ListAtSlice { .. }
-                | BuiltinLemma::ListSliceWhole => Vec::new(),
+                | BuiltinLemma::ListSliceWhole
+                | BuiltinLemma::RegexUnsat { .. }
+                | BuiltinLemma::RegexLength { .. }
+                | BuiltinLemma::RegexChars { .. }
+                | BuiltinLemma::CharactersBytes { .. }
+                | BuiltinLemma::RegexPatternOfMatch => Vec::new(),
             };
             assert_eq!(actual, expected, "候補の入口が二つに分かれている");
         }
@@ -2177,10 +2188,36 @@ mod tests {
                 );
                 expected.extend(expected_field_transfer(&relation, &first, &second));
             }
+            if sort == Sort::String {
+                for (op, value) in [
+                    (Comparison::Eq, true),
+                    (Comparison::Eq, false),
+                    (Comparison::Ne, true),
+                ] {
+                    let atom = |a: &Term, b: &Term| {
+                        compare(
+                            Sort::Boolean,
+                            op.clone(),
+                            regex_match_app(a.clone(), b.clone()),
+                            Term::Boolean(value),
+                        )
+                    };
+                    let first = atom(&left, &third);
+                    let second = atom(&right, &third);
+                    expected.extend(expected_field_transfer(&relation, &first, &second));
+                    let first = atom(&third, &left);
+                    let second = atom(&third, &right);
+                    expected.extend(expected_field_transfer(&relation, &first, &second));
+                }
+            }
             let actual =
                 run_field_candidates(&sort, &[], &[left.clone(), right.clone(), third.clone()])
                     .unwrap();
-            assert_eq!(actual.len(), 24, "比較の {sort:?} の候補の数");
+            assert_eq!(
+                actual.len(),
+                if sort == Sort::String { 36 } else { 24 },
+                "比較の {sort:?} の候補の数"
+            );
             assert_eq!(actual, expected, "比較の {sort:?} の欄の原子");
         }
 
@@ -2677,5 +2714,400 @@ mod tests {
                 .any(|predicate| matches!(predicate, Pred::ObsEq(Sort::List, ..)));
             assert_eq!(has_obs_eq_list, observed_equal, "{candidates:#?}");
         }
+    }
+    fn regex_match_test_atom(text: Term, pattern: Term) -> Pred {
+        compare(
+            Sort::Boolean,
+            Comparison::Eq,
+            regex_match_app(text, pattern),
+            boolean(true),
+        )
+    }
+
+    fn regex_pattern_test_atom(pattern: Term) -> Pred {
+        compare(
+            Sort::Boolean,
+            Comparison::Eq,
+            regex_pattern_app(pattern),
+            boolean(true),
+        )
+    }
+
+    fn regex_unsat_witness(value: u32) -> Vec<RegexStateTree> {
+        vec![
+            RegexStateTree {
+                pos: vec![RegexTree::CharClass(vec![(value, value)])],
+                neg: vec![RegexTree::CharClass(vec![(value, value)])],
+            },
+            RegexStateTree {
+                pos: vec![RegexTree::Epsilon],
+                neg: vec![RegexTree::Epsilon],
+            },
+            RegexStateTree {
+                pos: vec![RegexTree::Empty],
+                neg: Vec::new(),
+            },
+        ]
+    }
+
+    #[test]
+    fn regex_leaves_accept_and_reject_hand_built_leaves() {
+        let text_var = var(0);
+        let pattern_var = var(1);
+
+        // 証人の葉。pos の「a」と neg の「[a]」は同じ文字の類なので同時には成り立たない。
+        let unsat = BuiltinLemma::RegexUnsat {
+            pos: vec!["a".to_string()],
+            neg: vec!["[a]".to_string()],
+            witness: regex_unsat_witness(u32::from('a')),
+        };
+        let unsat_candidates = run_candidates(&unsat, std::slice::from_ref(&text_var)).unwrap();
+        let expected_unsat = implies(
+            regex_match_test_atom(text_var.clone(), text("a")),
+            regex_match_test_atom(text_var.clone(), text("[a]")),
+        );
+        assert_eq!(unsat_candidates, vec![expected_unsat.clone()]);
+        let leaf_unsat = leaf(
+            expected_unsat.clone(),
+            unsat.clone(),
+            vec![text_var.clone()],
+            Vec::new(),
+        );
+        assert!(run_check(&leaf_unsat));
+        let wrong_unsat = leaf(
+            Pred::True,
+            unsat.clone(),
+            vec![text_var.clone()],
+            Vec::new(),
+        );
+        assert!(!run_check(&wrong_unsat));
+        assert!(!run_check(&leaf(
+            expected_unsat.clone(),
+            unsat.clone(),
+            vec![text_var.clone(), pattern_var.clone()],
+            Vec::new(),
+        )));
+        assert!(!run_check(&leaf(
+            expected_unsat.clone(),
+            unsat.clone(),
+            vec![text_var.clone()],
+            vec![0],
+        )));
+
+        // 壊した証人: 閉包の状態を抜く、始めの状態を抜く、区間の境をずらす、別パターンの証人。
+        let valid_witness = regex_unsat_witness(u32::from('a'));
+        let mut shifted = valid_witness.clone();
+        shifted[0] = RegexStateTree {
+            pos: vec![RegexTree::CharClass(vec![(97, 98)])],
+            neg: vec![RegexTree::CharClass(vec![(97, 98)])],
+        };
+        for (name, witness) in [
+            ("drop closure", valid_witness[..2].to_vec()),
+            ("drop start", valid_witness[1..].to_vec()),
+            ("shift boundary", shifted),
+            ("other pattern", regex_unsat_witness(u32::from('b'))),
+        ] {
+            let corrupted = BuiltinLemma::RegexUnsat {
+                pos: vec!["a".to_string()],
+                neg: vec!["[a]".to_string()],
+                witness,
+            };
+            assert_eq!(
+                run_candidates(&corrupted, std::slice::from_ref(&text_var)).unwrap(),
+                Vec::<Pred>::new(),
+                "壊した証人 {name} の候補"
+            );
+            assert!(
+                !run_check(&leaf(
+                    expected_unsat.clone(),
+                    corrupted,
+                    vec![text_var.clone()],
+                    Vec::new(),
+                )),
+                "壊した証人 {name} を受理した"
+            );
+        }
+
+        // 長さの界。pattern "a" の長さは 1 だけである。
+        let length = BuiltinLemma::RegexLength {
+            pattern: "a".to_string(),
+        };
+        let length_candidates = run_candidates(&length, std::slice::from_ref(&text_var)).unwrap();
+        let characters = measure_term(Measure::StringCharacters, text_var.clone());
+        let expected_length = implies(
+            regex_match_test_atom(text_var.clone(), text("a")),
+            and(le(int(1), characters.clone()), le(characters, int(1))),
+        );
+        assert_eq!(length_candidates, vec![expected_length.clone()]);
+        assert!(run_check(&leaf(
+            expected_length.clone(),
+            length.clone(),
+            vec![text_var.clone()],
+            Vec::new(),
+        )));
+        assert!(!run_check(&leaf(
+            implies(
+                regex_match_test_atom(text_var.clone(), text("a")),
+                le(
+                    measure_term(Measure::StringCharacters, text_var.clone()),
+                    int(1)
+                ),
+            ),
+            length.clone(),
+            vec![text_var.clone()],
+            Vec::new(),
+        )));
+        let invalid_length = BuiltinLemma::RegexLength {
+            pattern: "[".to_string(),
+        };
+        assert!(!run_check(&leaf(
+            expected_length.clone(),
+            invalid_length,
+            vec![text_var.clone()],
+            Vec::new(),
+        )));
+        let open_length = BuiltinLemma::RegexLength {
+            pattern: "a+".to_string(),
+        };
+        let open_candidates =
+            run_candidates(&open_length, std::slice::from_ref(&text_var)).unwrap();
+        let expected_open = implies(
+            regex_match_test_atom(text_var.clone(), text("a+")),
+            le(
+                int(1),
+                measure_term(Measure::StringCharacters, text_var.clone()),
+            ),
+        );
+        assert_eq!(open_candidates, vec![expected_open.clone()]);
+
+        // 文字の範囲。
+        let chars = BuiltinLemma::RegexChars {
+            pattern: "[a-z]".to_string(),
+            lo: 'a',
+            hi: 'z',
+        };
+        let chars_candidates = run_candidates(&chars, std::slice::from_ref(&text_var)).unwrap();
+        let expected_chars = implies(
+            regex_match_test_atom(text_var.clone(), text("[a-z]")),
+            characters_in(text_var.clone(), 'a', 'z'),
+        );
+        assert_eq!(chars_candidates, vec![expected_chars.clone()]);
+        assert!(run_check(&leaf(
+            expected_chars.clone(),
+            chars.clone(),
+            vec![text_var.clone()],
+            Vec::new(),
+        )));
+        let out_of_range = BuiltinLemma::RegexChars {
+            pattern: "[a-z]".to_string(),
+            lo: 'b',
+            hi: 'c',
+        };
+        assert!(
+            run_candidates(&out_of_range, std::slice::from_ref(&text_var))
+                .unwrap()
+                .is_empty()
+        );
+
+        // 文字の範囲から UTF-8 のバイト数の界。
+        let bytes = BuiltinLemma::CharactersBytes {
+            lo: 'é', hi: '€'
+        };
+        let bytes_candidates = run_candidates(&bytes, std::slice::from_ref(&text_var)).unwrap();
+        let bytes_measure = measure_term(Measure::StringBytes, text_var.clone());
+        let expected_bytes = implies(
+            characters_in(text_var.clone(), 'é', '€'),
+            and(
+                le(
+                    Term::Scale(
+                        2,
+                        Box::new(measure_term(Measure::StringCharacters, text_var.clone())),
+                    ),
+                    bytes_measure.clone(),
+                ),
+                le(
+                    bytes_measure,
+                    Term::Scale(
+                        3,
+                        Box::new(measure_term(Measure::StringCharacters, text_var.clone())),
+                    ),
+                ),
+            ),
+        );
+        assert_eq!(bytes_candidates, vec![expected_bytes.clone()]);
+        assert!(run_check(&leaf(
+            expected_bytes.clone(),
+            bytes.clone(),
+            vec![text_var.clone()],
+            Vec::new(),
+        )));
+
+        // 一致が真ならパターンは正しい。
+        let pattern_of_match = BuiltinLemma::RegexPatternOfMatch;
+        let pattern_candidates =
+            run_candidates(&pattern_of_match, &[text_var.clone(), pattern_var.clone()]).unwrap();
+        let expected_pattern = implies(
+            regex_match_test_atom(text_var.clone(), pattern_var.clone()),
+            regex_pattern_test_atom(pattern_var.clone()),
+        );
+        assert_eq!(pattern_candidates, vec![expected_pattern.clone()]);
+        assert!(run_check(&leaf(
+            expected_pattern,
+            pattern_of_match,
+            vec![text_var.clone(), pattern_var.clone()],
+            Vec::new(),
+        )));
+        assert!(!run_check(&leaf(
+            Pred::True,
+            BuiltinLemma::RegexPatternOfMatch,
+            vec![text_var.clone(), pattern_var],
+            Vec::new(),
+        )));
+
+        // 値の引数を閉じる形。閉じた文字列の項を持つ候補を、同じ引数で通し、別の引数では断る。
+        let closed_text = text("abc");
+        let closed_cases = vec![
+            (unsat.clone(), vec![closed_text.clone()]),
+            (length.clone(), vec![closed_text.clone()]),
+            (chars.clone(), vec![closed_text.clone()]),
+            (bytes.clone(), vec![closed_text.clone()]),
+            (
+                BuiltinLemma::RegexPatternOfMatch,
+                vec![closed_text.clone(), text("a")],
+            ),
+            (
+                BuiltinLemma::FieldAtom {
+                    sort: Sort::String,
+                    constructors: Vec::new(),
+                },
+                vec![closed_text.clone(), closed_text.clone(), text("a")],
+            ),
+        ];
+        for (lemma, arguments) in closed_cases {
+            let candidates = run_candidates(&lemma, &arguments).unwrap();
+            assert!(!candidates.is_empty());
+            for predicate in candidates {
+                assert!(run_check(&leaf(
+                    predicate.clone(),
+                    lemma.clone(),
+                    arguments.clone(),
+                    Vec::new(),
+                )));
+                assert!(!run_check(&leaf(
+                    predicate,
+                    lemma.clone(),
+                    vec![text_var.clone()],
+                    Vec::new(),
+                )));
+            }
+        }
+    }
+
+    #[test]
+    fn regex_field_transfers_accept_and_reject_hand_built_leaves() {
+        let x = var(0);
+        let y = var(1);
+        let third = var(2);
+        let relation = expected_scalar_field_relation(&Sort::String, &x, &y);
+        let subject = regex_match_test_atom(x.clone(), third.clone());
+        let other_subject = regex_match_test_atom(y.clone(), third.clone());
+        let pattern = regex_match_test_atom(third.clone(), x.clone());
+        let other_pattern = regex_match_test_atom(third.clone(), y.clone());
+        let candidates =
+            run_field_candidates(&Sort::String, &[], &[x.clone(), y.clone(), third.clone()])
+                .unwrap();
+        assert_eq!(candidates.len(), 36);
+        let first_transfer = expected_field_transfer(&relation, &subject, &other_subject);
+        let second_transfer = expected_field_transfer(&relation, &pattern, &other_pattern);
+        assert!(candidates.contains(&first_transfer[0]));
+        assert!(candidates.contains(&first_transfer[1]));
+        assert!(candidates.contains(&second_transfer[0]));
+        assert!(candidates.contains(&second_transfer[1]));
+        let negative = |a: &Term, b: &Term, op: Comparison, value: bool| {
+            compare(
+                Sort::Boolean,
+                op,
+                regex_match_app(a.clone(), b.clone()),
+                Term::Boolean(value),
+            )
+        };
+        for (op, value) in [(Comparison::Eq, false), (Comparison::Ne, true)] {
+            let first = negative(&x, &third, op.clone(), value);
+            let second = negative(&y, &third, op.clone(), value);
+            let transfer = expected_field_transfer(&relation, &first, &second);
+            assert!(candidates.contains(&transfer[0]));
+            assert!(candidates.contains(&transfer[1]));
+            let first = negative(&third, &x, op.clone(), value);
+            let second = negative(&third, &y, op, value);
+            let transfer = expected_field_transfer(&relation, &first, &second);
+            assert!(candidates.contains(&transfer[0]));
+            assert!(candidates.contains(&transfer[1]));
+        }
+
+        let lemma = BuiltinLemma::FieldAtom {
+            sort: Sort::String,
+            constructors: Vec::new(),
+        };
+        // 対象の引数の側の移送。
+        assert!(run_check(&leaf(
+            first_transfer[0].clone(),
+            lemma.clone(),
+            vec![x.clone(), y.clone(), third.clone()],
+            Vec::new(),
+        )));
+        // パターンの引数の側の移送。
+        assert!(run_check(&leaf(
+            second_transfer[0].clone(),
+            lemma.clone(),
+            vec![x.clone(), y.clone(), third.clone()],
+            Vec::new(),
+        )));
+        // 逆向きでない移送と、別の引数の並びは一致しない。
+        let mut reversed = first_transfer[0].clone();
+        if let Pred::Or(_, right) = &mut reversed {
+            **right = first_transfer[1].clone();
+        }
+        assert!(!run_check(&leaf(
+            reversed,
+            lemma.clone(),
+            vec![x.clone(), y.clone(), third.clone()],
+            Vec::new(),
+        )));
+        assert!(!run_check(&leaf(
+            first_transfer[0].clone(),
+            lemma.clone(),
+            vec![x.clone(), third.clone(), y.clone()],
+            Vec::new(),
+        )));
+
+        // 正しさの原子の移送は二引数で作る。
+        let pattern_atom = regex_pattern_test_atom(x.clone());
+        let other_pattern_atom = regex_pattern_test_atom(y.clone());
+        let pattern_candidates =
+            run_field_candidates(&Sort::String, &[], &[x.clone(), y.clone()]).unwrap();
+        let mut expected_patterns =
+            expected_field_transfer(&relation, &pattern_atom, &other_pattern_atom);
+        for (op, value) in [(Comparison::Eq, false), (Comparison::Ne, true)] {
+            let first = compare(
+                Sort::Boolean,
+                op.clone(),
+                regex_pattern_app(x.clone()),
+                Term::Boolean(value),
+            );
+            let second = compare(
+                Sort::Boolean,
+                op,
+                regex_pattern_app(y.clone()),
+                Term::Boolean(value),
+            );
+            expected_patterns.extend(expected_field_transfer(&relation, &first, &second));
+        }
+        assert_eq!(pattern_candidates, expected_patterns);
+        assert!(run_check(&leaf(
+            expected_patterns[0].clone(),
+            lemma,
+            vec![x, y],
+            Vec::new(),
+        )));
     }
 }

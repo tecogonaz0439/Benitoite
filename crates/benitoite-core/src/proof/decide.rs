@@ -345,7 +345,10 @@ mod tests {
     use crate::proof::outcome::{Candidate, UnrealizedReason};
     use crate::proof::query::{DEFAULT_PROOF_STEPS, LimitSource, VarSorts};
     use crate::proof::steps::{Action, ActionLog, Operation};
-    use crate::types::refine::{Comparison, Measure, Pred, Sort, SortError, Term, TermVar};
+    use crate::types::refine::{
+        Comparison, Measure, Pred, Sort, SortError, Term, TermVar, regex_match_app,
+        regex_pattern_app,
+    };
     use crate::types::scope;
 
     /// 束縛の番号の変数。
@@ -361,6 +364,15 @@ mod tests {
     /// `left ≤ right`。
     fn le(left: Term, right: Term) -> Pred {
         Pred::Le(left, right)
+    }
+
+    fn compare(sort: Sort, op: Comparison, left: Term, right: Term) -> Pred {
+        Pred::Compare {
+            sort,
+            op,
+            left,
+            right,
+        }
     }
 
     /// `left ∨ right`。
@@ -1616,5 +1628,367 @@ mod tests {
                 .all(|action| matches!(action, Action::Destroy { .. })),
             "接頭辞の後に仕事を続けた"
         );
+    }
+    fn string_sorts(indices: &[u32]) -> VarSorts {
+        let mut sorts = VarSorts::new();
+        for &index in indices {
+            sorts.insert(TermVar::Bound(index), Sort::String).unwrap();
+        }
+        sorts
+    }
+
+    fn regex_atom(text: Term, pattern: Term) -> Pred {
+        Pred::Compare {
+            sort: Sort::Boolean,
+            op: Comparison::Eq,
+            left: regex_match_app(text, pattern),
+            right: Term::Boolean(true),
+        }
+    }
+
+    fn regex_pattern_atom(pattern: Term) -> Pred {
+        Pred::Compare {
+            sort: Sort::Boolean,
+            op: Comparison::Eq,
+            left: regex_pattern_app(pattern),
+            right: Term::Boolean(true),
+        }
+    }
+
+    fn string_term(value: &str) -> Term {
+        Term::String(std::sync::Arc::from(value))
+    }
+
+    fn string_relation(left: Term, right: Term) -> Pred {
+        Pred::And(
+            Box::new(compare(
+                Sort::String,
+                Comparison::Eq,
+                left.clone(),
+                right.clone(),
+            )),
+            Box::new(Pred::And(
+                Box::new(Pred::Eq(
+                    Term::Measure(Measure::StringBytes, Box::new(left.clone())),
+                    Term::Measure(Measure::StringBytes, Box::new(right.clone())),
+                )),
+                Box::new(Pred::Eq(
+                    Term::Measure(Measure::StringCharacters, Box::new(left)),
+                    Term::Measure(Measure::StringCharacters, Box::new(right)),
+                )),
+            )),
+        )
+    }
+
+    fn has_builtin_leaf(
+        certificate: &CertificateTree,
+        predicate: impl Fn(&BuiltinLemma) -> bool,
+    ) -> bool {
+        (0..certificate.node_count()).any(|index| {
+            let Ok(index) = u32::try_from(index) else {
+                return false;
+            };
+            matches!(
+                certificate.certificate(CertIx(index)),
+                Some(CertificateNode::Leaf(leaf)) if predicate(&leaf.lemma)
+            ) || matches!(
+                certificate.refutation(RefIx(index)),
+                Some(RefutationNode::Builtin(leaf, _)) if predicate(&leaf.lemma)
+            )
+        })
+    }
+
+    #[test]
+    fn regex_leaves_prove_and_realize_builtin_queries() {
+        // 一致の包含: 「a」に一致する文字列は「[a]」に一致する。
+        let inclusion = LogicQuery {
+            premises: vec![regex_atom(var(0), string_term("a"))],
+            goal: regex_atom(var(0), string_term("[a]")),
+            sorts: string_sorts(&[0]),
+        };
+        let outcome = run_query(&inclusion, limit(1_000_000));
+        let Decision::Proved { certificate } = &outcome.decision else {
+            panic!("正規表現の包含が証明されなかった: {:?}", outcome.decision);
+        };
+        assert!(has_builtin_leaf(certificate, |lemma| matches!(
+            lemma,
+            BuiltinLemma::RegexUnsat { .. }
+        )));
+
+        // 長さの界。
+        let length = LogicQuery {
+            premises: vec![regex_atom(var(0), string_term("a"))],
+            goal: le(
+                int(1),
+                Term::Measure(Measure::StringCharacters, Box::new(var(0))),
+            ),
+            sorts: string_sorts(&[0]),
+        };
+        let outcome = run_query(&length, limit(1_000_000));
+        let Decision::Proved { certificate } = &outcome.decision else {
+            panic!("長さの界が証明されなかった: {:?}", outcome.decision);
+        };
+        assert!(has_builtin_leaf(certificate, |lemma| matches!(
+            lemma,
+            BuiltinLemma::RegexLength { .. }
+        )));
+
+        // 文字の範囲。
+        let chars = LogicQuery {
+            premises: vec![regex_atom(var(0), string_term("[a-z]"))],
+            goal: Pred::CharactersIn {
+                text: var(0),
+                lo: 'a',
+                hi: 'z',
+            },
+            sorts: string_sorts(&[0]),
+        };
+        let outcome = run_query(&chars, limit(1_000_000));
+        let Decision::Proved { certificate } = &outcome.decision else {
+            panic!("文字の範囲が証明されなかった: {:?}", outcome.decision);
+        };
+        assert!(has_builtin_leaf(certificate, |lemma| matches!(
+            lemma,
+            BuiltinLemma::RegexChars { .. }
+        )));
+
+        // 文字の範囲からバイト数の界。
+        let bytes_goal = Pred::And(
+            Box::new(le(
+                Term::Scale(
+                    1,
+                    Box::new(Term::Measure(Measure::StringCharacters, Box::new(var(0)))),
+                ),
+                Term::Measure(Measure::StringBytes, Box::new(var(0))),
+            )),
+            Box::new(le(
+                Term::Measure(Measure::StringBytes, Box::new(var(0))),
+                Term::Scale(
+                    1,
+                    Box::new(Term::Measure(Measure::StringCharacters, Box::new(var(0)))),
+                ),
+            )),
+        );
+        let bytes = LogicQuery {
+            premises: vec![
+                regex_atom(var(0), string_term("[a-z]+")),
+                Pred::CharactersIn {
+                    text: var(0),
+                    lo: 'a',
+                    hi: 'z',
+                },
+            ],
+            goal: bytes_goal,
+            sorts: string_sorts(&[0]),
+        };
+        let outcome = run_query(&bytes, limit(1_000_000));
+        let Decision::Proved { certificate } = &outcome.decision else {
+            panic!("バイト数の界が証明されなかった: {:?}", outcome.decision);
+        };
+        assert!(has_builtin_leaf(certificate, |lemma| matches!(
+            lemma,
+            BuiltinLemma::CharactersBytes { .. }
+        )));
+
+        // 一致が真ならパターンは正しい。
+        let pattern = LogicQuery {
+            premises: vec![regex_atom(var(0), var(1))],
+            goal: regex_pattern_atom(var(1)),
+            sorts: string_sorts(&[0, 1]),
+        };
+        let outcome = run_query(&pattern, limit(1_000_000));
+        assert!(
+            matches!(outcome.decision, Decision::Proved { .. }),
+            "正しいパターンの葉が証明されなかった: {:?}",
+            outcome.decision
+        );
+
+        // 文字列の等号による対象側とパターン側の移送。
+        let subject_transfer = LogicQuery {
+            premises: vec![
+                string_relation(var(0), var(1)),
+                regex_atom(var(0), string_term("a")),
+            ],
+            goal: regex_atom(var(1), string_term("a")),
+            sorts: string_sorts(&[0, 1]),
+        };
+        let outcome = run_query(&subject_transfer, limit(1_000_000));
+        let Decision::Proved { certificate } = &outcome.decision else {
+            panic!("対象側の移送が証明されなかった: {:?}", outcome.decision);
+        };
+        assert!(has_builtin_leaf(certificate, |lemma| matches!(
+            lemma,
+            BuiltinLemma::FieldAtom { .. }
+        )));
+
+        let pattern_transfer = LogicQuery {
+            premises: vec![
+                string_relation(var(0), string_term("[a-z]+")),
+                regex_atom(var(1), var(0)),
+            ],
+            goal: regex_atom(var(1), string_term("[a-z]+")),
+            sorts: string_sorts(&[0, 1]),
+        };
+        let outcome = run_query(&pattern_transfer, limit(1_000_000));
+        assert!(
+            matches!(outcome.decision, Decision::Proved { .. }),
+            "パターン側の移送が証明されなかった: {:?}",
+            outcome.decision
+        );
+
+        let pattern_atom_transfer = LogicQuery {
+            premises: vec![string_relation(var(0), var(1)), regex_pattern_atom(var(0))],
+            goal: regex_pattern_atom(var(1)),
+            sorts: string_sorts(&[0, 1]),
+        };
+        let outcome = run_query(&pattern_atom_transfer, limit(1_000_000));
+        assert!(
+            matches!(outcome.decision, Decision::Proved { .. }),
+            "正しさの原子の移送が証明されなかった: {:?}",
+            outcome.decision
+        );
+
+        // 否定の原子の三つの形。どれでも同じ包含になる。
+        let not_eq_true = regex_atom(var(0), string_term("a"));
+        let goal_eq_true = regex_atom(var(0), string_term("[a]"));
+        let forms = [
+            (
+                Pred::Not(Box::new(not_eq_true)),
+                Pred::Not(Box::new(goal_eq_true.clone())),
+            ),
+            (
+                Pred::Compare {
+                    sort: Sort::Boolean,
+                    op: Comparison::Eq,
+                    left: regex_match_app(var(0), string_term("a")),
+                    right: Term::Boolean(false),
+                },
+                Pred::Compare {
+                    sort: Sort::Boolean,
+                    op: Comparison::Eq,
+                    left: regex_match_app(var(0), string_term("[a]")),
+                    right: Term::Boolean(false),
+                },
+            ),
+            (
+                Pred::Compare {
+                    sort: Sort::Boolean,
+                    op: Comparison::Ne,
+                    left: regex_match_app(var(0), string_term("a")),
+                    right: Term::Boolean(true),
+                },
+                Pred::Compare {
+                    sort: Sort::Boolean,
+                    op: Comparison::Ne,
+                    left: regex_match_app(var(0), string_term("[a]")),
+                    right: Term::Boolean(true),
+                },
+            ),
+        ];
+        for (form_index, (premise, goal)) in forms.into_iter().enumerate() {
+            let query = LogicQuery {
+                premises: vec![premise],
+                goal,
+                sorts: string_sorts(&[0]),
+            };
+            let outcome = run_query(&query, limit(1_000_000));
+            assert!(
+                matches!(outcome.decision, Decision::Proved { .. }),
+                "否定の原子の形 {form_index} が証明されなかった: {:?}",
+                outcome.decision
+            );
+        }
+
+        // 片側だけの組: 正の原子が二つ以上で負が無い矛盾と、負の原子だけの矛盾。
+        let positive_only = LogicQuery {
+            premises: vec![
+                regex_atom(var(0), string_term("[0-9]+")),
+                regex_atom(var(0), string_term("[a-z]+")),
+            ],
+            goal: Pred::False,
+            sorts: string_sorts(&[0]),
+        };
+        let outcome = run_query(&positive_only, limit(1_000_000));
+        assert!(
+            matches!(outcome.decision, Decision::Proved { .. }),
+            "正の原子だけの矛盾が証明されなかった: {:?}",
+            outcome.decision
+        );
+        let negative_only = LogicQuery {
+            premises: vec![Pred::Not(Box::new(regex_atom(
+                var(0),
+                string_term("(.|\\n)*"),
+            )))],
+            goal: Pred::False,
+            sorts: string_sorts(&[0]),
+        };
+        let outcome = run_query(&negative_only, limit(1_000_000));
+        assert!(
+            matches!(outcome.decision, Decision::Proved { .. }),
+            "負の原子だけの矛盾が証明されなかった: {:?}",
+            outcome.decision
+        );
+        // 解析できない負のパターンはその原子だけを除き、残りの組で証明する。
+        let invalid_negative = LogicQuery {
+            premises: vec![
+                regex_atom(var(0), string_term("[a-z]+")),
+                Pred::Not(Box::new(regex_atom(var(0), string_term("[")))),
+            ],
+            goal: regex_atom(var(0), string_term("[a-z0-9]+")),
+            sorts: string_sorts(&[0]),
+        };
+        let outcome = run_query(&invalid_negative, limit(1_000_000));
+        assert!(
+            matches!(outcome.decision, Decision::Proved { .. }),
+            "解析できない負の原子を除いた包含が証明されなかった: {:?}",
+            outcome.decision
+        );
+
+        // 反例の文字列は最短の一致しない文字列になる。
+        let refuted = LogicQuery {
+            premises: vec![regex_atom(var(0), string_term("[a-z]+"))],
+            goal: regex_atom(var(0), string_term("a")),
+            sorts: string_sorts(&[0]),
+        };
+        let outcome = run_query(&refuted, limit(1_000_000));
+        let Decision::Refuted(counterexample) = &outcome.decision else {
+            panic!("正規表現の反例が実現されなかった: {:?}", outcome.decision);
+        };
+        assert_eq!(
+            counterexample.assignment,
+            vec![(TermVar::Bound(0), string_term("b"))]
+        );
+    }
+
+    #[test]
+    fn regex_witness_state_growth_stops_at_step_limit() {
+        let cases = [
+            ("[ab]*", "(a|b)*a(a|b){12}"),
+            ("[ab]*", "(a|b)*a(a|b){16}"),
+            ("[ab]*", "(a|b)*a(a|b){24}"),
+            ("(a|b)*b", "(a|b)*a(a|b){24}"),
+        ];
+        for (goal, premise) in cases {
+            let query = LogicQuery {
+                premises: vec![regex_atom(var(0), string_term(premise))],
+                goal: regex_atom(var(0), string_term(goal)),
+                sorts: string_sorts(&[0]),
+            };
+            let start = std::time::Instant::now();
+            let outcome = run_query(&query, limit(100_000));
+            assert!(
+                matches!(
+                    outcome.decision,
+                    Decision::Unknown(UnknownReason::StepsExhausted)
+                ),
+                "{premise} ⊆ {goal}: {:?}",
+                outcome.decision
+            );
+            assert!(
+                start.elapsed() < std::time::Duration::from_secs(10),
+                "{premise} ⊆ {goal} が上限で早く止まらなかった: {:?}",
+                start.elapsed()
+            );
+        }
     }
 }

@@ -751,6 +751,46 @@ fn copy_lemma<S: ActionSink>(
             }
         }
         BuiltinLemma::ListSliceWhole => BuiltinLemma::ListSliceWhole,
+        BuiltinLemma::RegexUnsat { pos, neg, witness } => {
+            let mut copied_pos = Vec::new();
+            for pattern in pos {
+                meter.work(ASSEMBLE_PHASE, Operation::Element)?;
+                copied_pos.push(pattern.clone());
+            }
+            let mut copied_neg = Vec::new();
+            for pattern in neg {
+                meter.work(ASSEMBLE_PHASE, Operation::Element)?;
+                copied_neg.push(pattern.clone());
+            }
+            let mut copied_witness = Vec::new();
+            for state in witness {
+                meter.work(ASSEMBLE_PHASE, Operation::Element)?;
+                copied_witness.push(state.clone());
+            }
+            BuiltinLemma::RegexUnsat {
+                pos: copied_pos,
+                neg: copied_neg,
+                witness: copied_witness,
+            }
+        }
+        BuiltinLemma::RegexLength { pattern } => {
+            meter.work(ASSEMBLE_PHASE, Operation::Element)?;
+            BuiltinLemma::RegexLength {
+                pattern: pattern.clone(),
+            }
+        }
+        BuiltinLemma::RegexChars { pattern, lo, hi } => {
+            meter.work(ASSEMBLE_PHASE, Operation::Element)?;
+            BuiltinLemma::RegexChars {
+                pattern: pattern.clone(),
+                lo: *lo,
+                hi: *hi,
+            }
+        }
+        BuiltinLemma::CharactersBytes { lo, hi } => {
+            BuiltinLemma::CharactersBytes { lo: *lo, hi: *hi }
+        }
+        BuiltinLemma::RegexPatternOfMatch => BuiltinLemma::RegexPatternOfMatch,
     })
 }
 

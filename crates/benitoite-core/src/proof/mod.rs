@@ -19,6 +19,7 @@ mod projection;
 pub mod propositional;
 pub mod query;
 pub mod realize;
+pub mod regex;
 pub mod search;
 pub mod steps;
 pub mod term;

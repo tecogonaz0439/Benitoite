@@ -25,6 +25,11 @@ use super::super::certificate::{
 use super::super::closed::{closed_true, constructors_equal, data_see_in, term_is_closed};
 use super::super::keys::{KeyTable, pred_linear_keys};
 use super::super::nnf::{NnfArena, NnfNode, normalize};
+use super::super::regex::{
+    RegexCompareForm, RegexStateTree, canonical_patterns, effective_positive, is_regex_atom,
+    meter_regex_state, meter_regex_witness_copy, pred_mentions_regex, regex_match_atom_signed,
+    regex_match_atom_signed_form, regex_pattern_atom_signed, regex_pattern_atom_signed_form,
+};
 use super::super::steps::{ActionSink, Operation, Phase, ProofStop, StepMeter};
 use super::super::term::{clone_pred, clone_term, pred_eq, pred_hash, term_eq, term_hash};
 use super::branch::Branch;
@@ -80,6 +85,28 @@ pub(super) enum LemmaKind {
         result_data: Option<(std::sync::Arc<str>, Vec<ErasedTy>)>,
     },
     ListSliceWhole,
+    FieldAtom {
+        sort: Sort,
+        constructors: Vec<ConName>,
+    },
+    RegexUnsat {
+        pos: Vec<String>,
+        neg: Vec<String>,
+        witness: Vec<crate::proof::regex::RegexStateTree>,
+    },
+    RegexLength {
+        pattern: String,
+    },
+    RegexChars {
+        pattern: String,
+        lo: char,
+        hi: char,
+    },
+    CharactersBytes {
+        lo: char,
+        hi: char,
+    },
+    RegexPatternOfMatch,
 }
 
 impl LemmaKind {
@@ -128,6 +155,16 @@ impl LemmaKind {
                 result_data,
             },
             Self::ListSliceWhole => BuiltinLemma::ListSliceWhole,
+            Self::FieldAtom { sort, constructors } => {
+                BuiltinLemma::FieldAtom { sort, constructors }
+            }
+            Self::RegexUnsat { pos, neg, witness } => {
+                BuiltinLemma::RegexUnsat { pos, neg, witness }
+            }
+            Self::RegexLength { pattern } => BuiltinLemma::RegexLength { pattern },
+            Self::RegexChars { pattern, lo, hi } => BuiltinLemma::RegexChars { pattern, lo, hi },
+            Self::CharactersBytes { lo, hi } => BuiltinLemma::CharactersBytes { lo, hi },
+            Self::RegexPatternOfMatch => BuiltinLemma::RegexPatternOfMatch,
         }
     }
 
@@ -154,6 +191,12 @@ impl LemmaKind {
             Self::ListSliceLength => 21,
             Self::ListAtSlice { .. } => 22,
             Self::ListSliceWhole => 23,
+            Self::FieldAtom { .. } => 12,
+            Self::RegexUnsat { .. } => 24,
+            Self::RegexLength { .. } => 25,
+            Self::RegexChars { .. } => 26,
+            Self::CharactersBytes { .. } => 27,
+            Self::RegexPatternOfMatch => 28,
         }
     }
 }
@@ -185,6 +228,11 @@ pub(super) fn lemma_tag(lemma: &BuiltinLemma) -> u8 {
         BuiltinLemma::ListSliceLength => 21,
         BuiltinLemma::ListAtSlice { .. } => 22,
         BuiltinLemma::ListSliceWhole => 23,
+        BuiltinLemma::RegexUnsat { .. } => 24,
+        BuiltinLemma::RegexLength { .. } => 25,
+        BuiltinLemma::RegexChars { .. } => 26,
+        BuiltinLemma::CharactersBytes { .. } => 27,
+        BuiltinLemma::RegexPatternOfMatch => 28,
     }
 }
 
@@ -385,6 +433,23 @@ pub(super) enum Trigger {
     ListSliceWhole { arguments: Vec<Term> },
     /// 閉じたリストの値と全体からの部分の適用の観測の等号がある。
     ListObsEqClosed { arguments: Vec<Term> },
+    /// 正の `regexMatch` の原子がある。
+    RegexMatch { fact: u32 },
+    /// 正の `charactersIn` の原子がある。
+    CharactersBytes { fact: u32 },
+    /// 正の `regexMatch` の原子と、同じ項の負の `charactersIn` の原子がある。
+    RegexChars { match_fact: u32, chars_fact: u32 },
+    /// 同じ対象の項について正負の `regexMatch` の原子の組がある。
+    RegexUnsat {
+        positive: Vec<u32>,
+        negative: Vec<u32>,
+    },
+    /// 正の文字列の等号と正規表現の原子がある。
+    RegexFieldTransfer { equality: u32, regex: u32 },
+    /// Boolean の等号の原子から真偽の網羅を導く。
+    BooleanExhaust { fact: u32 },
+    /// 正の一致の原子と負の正しさの原子がある。
+    RegexPatternOfMatch { match_fact: u32, pattern_fact: u32 },
 }
 
 /// 枝の事実の `position` 番目が、それより前の反対の符号の原子と対になるなら
@@ -1002,6 +1067,371 @@ impl<'id, S: ActionSink> Apply<'_, 'id, S> {
                     }
                 }
                 Ok(None)
+            }
+            Trigger::RegexMatch { fact } => {
+                let (text, pattern_string) = {
+                    let (atom, negative) = literal_at(self.branch, self.arena, *fact, self.meter)?;
+                    if negative {
+                        return Ok(None);
+                    }
+                    let Some((text, pattern, internal, form)) = regex_match_atom_signed_form(atom)
+                    else {
+                        return Ok(None);
+                    };
+                    if !internal || form != RegexCompareForm::EqTrue {
+                        return Ok(None);
+                    }
+                    let Term::String(pattern_string) = pattern else {
+                        return Ok(None);
+                    };
+                    (
+                        clone_term(text, PHASE, self.meter)?,
+                        pattern_string.to_string(),
+                    )
+                };
+                let kind = LemmaKind::RegexLength {
+                    pattern: pattern_string,
+                };
+                let mut arguments = Vec::new();
+                push_argument(&mut arguments, text, self.meter)?;
+                let candidates =
+                    schema::candidates(&kind.clone().into_lemma(), &arguments, PHASE, self.meter)?;
+                for candidate in candidates {
+                    if let Some(leaf) = self.try_candidate(kind.clone(), &arguments, candidate)? {
+                        return Ok(Some(leaf));
+                    }
+                }
+                Ok(None)
+            }
+            Trigger::CharactersBytes { fact } => {
+                let (text, lo, hi) = {
+                    let (atom, negative) = literal_at(self.branch, self.arena, *fact, self.meter)?;
+                    if negative {
+                        return Ok(None);
+                    }
+                    let Pred::CharactersIn { text, lo, hi } = atom else {
+                        return Ok(None);
+                    };
+                    (clone_term(text, PHASE, self.meter)?, *lo, *hi)
+                };
+                let kind = LemmaKind::CharactersBytes { lo, hi };
+                let mut arguments = Vec::new();
+                push_argument(&mut arguments, text, self.meter)?;
+                let candidates =
+                    schema::candidates(&kind.clone().into_lemma(), &arguments, PHASE, self.meter)?;
+                for candidate in candidates {
+                    if let Some(leaf) = self.try_candidate(kind.clone(), &arguments, candidate)? {
+                        return Ok(Some(leaf));
+                    }
+                }
+                Ok(None)
+            }
+            Trigger::RegexChars {
+                match_fact,
+                chars_fact,
+            } => {
+                let (text, pattern, lo, hi) = {
+                    let (match_atom, match_negative) =
+                        literal_at(self.branch, self.arena, *match_fact, self.meter)?;
+                    let Some((text, pattern_term, internal)) = regex_match_atom_signed(match_atom)
+                    else {
+                        return Ok(None);
+                    };
+                    if !effective_positive(internal, match_negative) {
+                        return Ok(None);
+                    }
+                    let Term::String(pattern) = pattern_term else {
+                        return Ok(None);
+                    };
+                    let (chars_atom, chars_negative) =
+                        literal_at(self.branch, self.arena, *chars_fact, self.meter)?;
+                    if !chars_negative {
+                        return Ok(None);
+                    }
+                    let Pred::CharactersIn {
+                        text: chars_text,
+                        lo,
+                        hi,
+                    } = chars_atom
+                    else {
+                        return Ok(None);
+                    };
+                    if !term_eq(text, chars_text, PHASE, self.meter)? {
+                        return Ok(None);
+                    }
+                    (
+                        clone_term(text, PHASE, self.meter)?,
+                        pattern.to_string(),
+                        *lo,
+                        *hi,
+                    )
+                };
+                let kind = LemmaKind::RegexChars { pattern, lo, hi };
+                let mut arguments = Vec::new();
+                push_argument(&mut arguments, text, self.meter)?;
+                let candidates =
+                    schema::candidates(&kind.clone().into_lemma(), &arguments, PHASE, self.meter)?;
+                for candidate in candidates {
+                    if let Some(leaf) = self.try_candidate(kind.clone(), &arguments, candidate)? {
+                        return Ok(Some(leaf));
+                    }
+                }
+                Ok(None)
+            }
+            Trigger::RegexUnsat { positive, negative } => {
+                let (text, pos, neg) = {
+                    let mut text_term: Option<Term> = None;
+                    let mut pos_patterns = Vec::new();
+                    let mut neg_patterns = Vec::new();
+                    for &fact in positive {
+                        let (atom, negative_sign) =
+                            literal_at(self.branch, self.arena, fact, self.meter)?;
+                        let Some((text, pattern_term, internal)) = regex_match_atom_signed(atom)
+                        else {
+                            return Ok(None);
+                        };
+                        if !effective_positive(internal, negative_sign) {
+                            return Ok(None);
+                        }
+                        let Term::String(pattern) = pattern_term else {
+                            return Ok(None);
+                        };
+                        if text_term.is_none() {
+                            text_term = Some(clone_term(text, PHASE, self.meter)?);
+                        } else if let Some(existing) = &text_term
+                            && !term_eq(existing, text, PHASE, self.meter)?
+                        {
+                            return Ok(None);
+                        }
+                        let pattern = pattern.to_string();
+                        if !pos_patterns.contains(&pattern) {
+                            pos_patterns.push(pattern);
+                        }
+                    }
+                    for &fact in negative {
+                        let (atom, negative_sign) =
+                            literal_at(self.branch, self.arena, fact, self.meter)?;
+                        let Some((text, pattern_term, internal)) = regex_match_atom_signed(atom)
+                        else {
+                            return Ok(None);
+                        };
+                        if effective_positive(internal, negative_sign) {
+                            return Ok(None);
+                        }
+                        let Term::String(pattern) = pattern_term else {
+                            return Ok(None);
+                        };
+                        if text_term.is_none() {
+                            text_term = Some(clone_term(text, PHASE, self.meter)?);
+                        } else if let Some(existing) = &text_term
+                            && !term_eq(existing, text, PHASE, self.meter)?
+                        {
+                            return Ok(None);
+                        }
+                        let pattern = pattern.to_string();
+                        if !neg_patterns.contains(&pattern) {
+                            neg_patterns.push(pattern);
+                        }
+                    }
+                    let Some(text) = text_term else {
+                        return Ok(None);
+                    };
+                    (text, pos_patterns, neg_patterns)
+                };
+                let mut arena = crate::string_pattern::RegexArena::new();
+                let mut pos_ids = Vec::new();
+                for pattern in &pos {
+                    self.meter.work(PHASE, Operation::Element)?;
+                    let Ok(id) = crate::string_pattern::parse(&mut arena, pattern) else {
+                        return Ok(None);
+                    };
+                    pos_ids.push(id);
+                }
+                let mut neg_ids = Vec::new();
+                let mut neg_valid = Vec::new();
+                for pattern in &neg {
+                    self.meter.work(PHASE, Operation::Element)?;
+                    let Ok(id) = crate::string_pattern::parse(&mut arena, pattern) else {
+                        continue;
+                    };
+                    neg_valid.push(pattern.clone());
+                    neg_ids.push(id);
+                }
+                if neg_valid.is_empty() && positive.len() < 2 {
+                    return Ok(None);
+                }
+                let witness = {
+                    let meter = &mut *self.meter;
+                    crate::string_pattern::inclusion_witness_with(
+                        &mut arena,
+                        &pos_ids,
+                        &neg_ids,
+                        4096,
+                        |arena_for_state, state| {
+                            meter_regex_state(PHASE, arena_for_state, state, meter)
+                        },
+                    )?
+                };
+                let Some(states) = witness else {
+                    return Ok(None);
+                };
+                meter_regex_witness_copy(PHASE, &arena, &states, self.meter)?;
+                let Some(witness) = states
+                    .iter()
+                    .map(|state| RegexStateTree::from_arena(&arena, state))
+                    .collect::<Option<Vec<_>>>()
+                else {
+                    return Ok(None);
+                };
+                let kind = LemmaKind::RegexUnsat {
+                    pos: canonical_patterns(&pos),
+                    neg: canonical_patterns(&neg_valid),
+                    witness,
+                };
+                let mut arguments = Vec::new();
+                push_argument(&mut arguments, text, self.meter)?;
+                let candidates =
+                    schema::candidates(&kind.clone().into_lemma(), &arguments, PHASE, self.meter)?;
+                for candidate in candidates {
+                    if let Some(leaf) = self.try_candidate(kind.clone(), &arguments, candidate)? {
+                        return Ok(Some(leaf));
+                    }
+                }
+                Ok(None)
+            }
+            Trigger::RegexFieldTransfer { equality, regex } => {
+                let (arguments, kind) = {
+                    let (equality_atom, equality_negative) =
+                        literal_at(self.branch, self.arena, *equality, self.meter)?;
+                    if equality_negative {
+                        return Ok(None);
+                    }
+                    let Pred::Compare {
+                        sort: Sort::String,
+                        op: Comparison::Eq,
+                        left: eq_left,
+                        right: eq_right,
+                    } = equality_atom
+                    else {
+                        return Ok(None);
+                    };
+                    let (regex_atom, _) = literal_at(self.branch, self.arena, *regex, self.meter)?;
+                    let mut arguments = Vec::new();
+                    if let Some((text, pattern, _)) = regex_match_atom_signed(regex_atom) {
+                        let third = if term_eq(text, eq_left, PHASE, self.meter)?
+                            || term_eq(text, eq_right, PHASE, self.meter)?
+                        {
+                            pattern
+                        } else if term_eq(pattern, eq_left, PHASE, self.meter)?
+                            || term_eq(pattern, eq_right, PHASE, self.meter)?
+                        {
+                            text
+                        } else {
+                            return Ok(None);
+                        };
+                        let left = clone_term(eq_left, PHASE, self.meter)?;
+                        let right = clone_term(eq_right, PHASE, self.meter)?;
+                        let third = clone_term(third, PHASE, self.meter)?;
+                        push_argument(&mut arguments, left, self.meter)?;
+                        push_argument(&mut arguments, right, self.meter)?;
+                        push_argument(&mut arguments, third, self.meter)?;
+                    } else if let Some((pattern, _)) = regex_pattern_atom_signed(regex_atom) {
+                        if !(term_eq(pattern, eq_left, PHASE, self.meter)?
+                            || term_eq(pattern, eq_right, PHASE, self.meter)?)
+                        {
+                            return Ok(None);
+                        }
+                        let left = clone_term(eq_left, PHASE, self.meter)?;
+                        let right = clone_term(eq_right, PHASE, self.meter)?;
+                        push_argument(&mut arguments, left, self.meter)?;
+                        push_argument(&mut arguments, right, self.meter)?;
+                    } else {
+                        return Ok(None);
+                    }
+                    (
+                        arguments,
+                        LemmaKind::FieldAtom {
+                            sort: Sort::String,
+                            constructors: Vec::new(),
+                        },
+                    )
+                };
+                let candidates =
+                    schema::candidates(&kind.clone().into_lemma(), &arguments, PHASE, self.meter)?;
+                for candidate in candidates {
+                    if !pred_mentions_regex(&candidate) {
+                        continue;
+                    }
+                    if let Some(leaf) = self.try_candidate(kind.clone(), &arguments, candidate)? {
+                        return Ok(Some(leaf));
+                    }
+                }
+                Ok(None)
+            }
+            Trigger::RegexPatternOfMatch {
+                match_fact,
+                pattern_fact,
+            } => {
+                let (text, pattern) = {
+                    let (match_atom, match_negative) =
+                        literal_at(self.branch, self.arena, *match_fact, self.meter)?;
+                    if match_negative {
+                        return Ok(None);
+                    }
+                    let Some((text, pattern_term, internal, form)) =
+                        regex_match_atom_signed_form(match_atom)
+                    else {
+                        return Ok(None);
+                    };
+                    if !internal || form != RegexCompareForm::EqTrue {
+                        return Ok(None);
+                    }
+                    let (pattern_atom, pattern_negative) =
+                        literal_at(self.branch, self.arena, *pattern_fact, self.meter)?;
+                    let Some((pattern_term2, internal2, _form2)) =
+                        regex_pattern_atom_signed_form(pattern_atom)
+                    else {
+                        return Ok(None);
+                    };
+                    if effective_positive(internal2, pattern_negative) {
+                        return Ok(None);
+                    }
+                    if !term_eq(pattern_term, pattern_term2, PHASE, self.meter)? {
+                        return Ok(None);
+                    }
+                    (
+                        clone_term(text, PHASE, self.meter)?,
+                        clone_term(pattern_term, PHASE, self.meter)?,
+                    )
+                };
+                let kind = LemmaKind::RegexPatternOfMatch;
+                let mut arguments = Vec::new();
+                push_argument(&mut arguments, text, self.meter)?;
+                push_argument(&mut arguments, pattern, self.meter)?;
+                let candidates =
+                    schema::candidates(&kind.clone().into_lemma(), &arguments, PHASE, self.meter)?;
+                for candidate in candidates {
+                    if let Some(leaf) = self.try_candidate(kind.clone(), &arguments, candidate)? {
+                        return Ok(Some(leaf));
+                    }
+                }
+                Ok(None)
+            }
+            Trigger::BooleanExhaust { fact } => {
+                let Some((atom, arguments)) = self.boolean_arguments(*fact)? else {
+                    return Ok(None);
+                };
+                let Some(candidate) = schema::boolean_exhaust(&arguments, PHASE, self.meter)?
+                else {
+                    return Ok(None);
+                };
+                if contains_atom(&candidate, &atom, self.meter)? {
+                    let result =
+                        self.try_candidate(LemmaKind::BooleanApart, &arguments, candidate)?;
+                    Ok(result)
+                } else {
+                    Ok(None)
+                }
             }
             Trigger::Closed { fact, negated } => {
                 let leaf = {
@@ -2174,6 +2604,328 @@ fn scan_atom_builtin_terms<S: ActionSink>(
     Ok(())
 }
 
+/// 鍵の表に、その文字列の項の文字数の鍵があるか。
+fn has_character_count_key<S: ActionSink>(
+    keys: &SearchKeys,
+    text: &Term,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<bool, ProofStop> {
+    let width = keys.table().len();
+    for index in 0..width {
+        let Some(key) = keys.table().get(index) else {
+            continue;
+        };
+        if let Term::Measure(Measure::StringCharacters, argument) = key
+            && term_eq(argument, text, PHASE, meter)?
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// 鍵の表に、その文字列の項のバイト数の鍵があるか。
+fn has_byte_count_key<S: ActionSink>(
+    keys: &SearchKeys,
+    text: &Term,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<bool, ProofStop> {
+    let width = keys.table().len();
+    for index in 0..width {
+        let Some(key) = keys.table().get(index) else {
+            continue;
+        };
+        if let Term::Measure(Measure::StringBytes, argument) = key
+            && term_eq(argument, text, PHASE, meter)?
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// その文字列の項の文字数だけを含む線形式の事実があるか。
+fn has_character_length_fact<S: ActionSink>(
+    branch: &Branch<'_>,
+    arena: &NnfArena,
+    keys: &SearchKeys,
+    text: &Term,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<bool, ProofStop> {
+    let count = u32::try_from(branch.fact_len()).map_err(|_| ProofStop::Malformed)?;
+    for position in 0..count {
+        let fact = branch.fact(position).ok_or(ProofStop::Malformed)?;
+        let Some(NnfNode::Linear(linear)) = arena.get(fact) else {
+            continue;
+        };
+        let mut has = false;
+        let mut only = true;
+        for (index, coefficient) in linear.coefficients.iter().enumerate() {
+            if *coefficient == 0 {
+                continue;
+            }
+            has = true;
+            let Ok(index) = u32::try_from(index) else {
+                only = false;
+                break;
+            };
+            let Some(key) = keys.table().get(index) else {
+                only = false;
+                break;
+            };
+            let matches = matches!(
+                key,
+                Term::Measure(Measure::StringCharacters, argument)
+                    if term_eq(argument, text, PHASE, meter)?
+            );
+            if !matches {
+                only = false;
+                break;
+            }
+        }
+        if has && only {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// 正規表現と文字列の事実から、正規表現・文字の範囲・移送の契機を集める。
+///
+/// 正規表現の事実を含む枝でだけ呼び、他の照会の数えを変えない。
+fn collect_regex_triggers<S: ActionSink>(
+    branch: &Branch<'_>,
+    arena: &NnfArena,
+    keys: &SearchKeys,
+    literals: &[u32],
+    decided: &[bool],
+    triggers: &mut Vec<Trigger>,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<(), ProofStop> {
+    let mut entries: Vec<(u32, &Pred, bool)> = Vec::new();
+    for (index, &fact) in literals.iter().enumerate() {
+        if is_decided(decided, index) {
+            continue;
+        }
+        let (atom, negative) = literal_at(branch, arena, fact, meter)?;
+        entries.push((fact, atom, negative));
+    }
+    let mut match_entries: Vec<(u32, &Pred, bool)> = Vec::new();
+    let mut pattern_entries: Vec<(u32, &Pred, bool)> = Vec::new();
+    let mut characters_entries: Vec<(u32, &Pred, bool)> = Vec::new();
+    let mut string_equalities: Vec<(u32, &Term, &Term)> = Vec::new();
+    for &(fact, atom, negative) in &entries {
+        if regex_match_atom_signed(atom).is_some() {
+            match_entries.push((fact, atom, negative));
+        } else if regex_pattern_atom_signed(atom).is_some() {
+            pattern_entries.push((fact, atom, negative));
+        } else if matches!(atom, Pred::CharactersIn { .. }) {
+            characters_entries.push((fact, atom, negative));
+        }
+        if !negative
+            && let Pred::Compare {
+                sort: Sort::String,
+                op: Comparison::Eq,
+                left,
+                right,
+            } = atom
+        {
+            string_equalities.push((fact, left, right));
+        }
+    }
+    for &(fact, atom, negative) in &match_entries {
+        if !negative
+            && let Some((text, _, internal, form)) = regex_match_atom_signed_form(atom)
+            && internal
+            && form == RegexCompareForm::EqTrue
+            && has_character_count_key(keys, text, meter)?
+            && has_character_length_fact(branch, arena, keys, text, meter)?
+        {
+            push_trigger(triggers, Trigger::RegexMatch { fact }, meter)?;
+        }
+    }
+    // 否定の原子の三つの形を正準の形へ移す。
+    for &(fact, atom, negative) in match_entries.iter().chain(pattern_entries.iter()) {
+        let form = regex_match_atom_signed_form(atom)
+            .map(|(_, _, _, form)| form)
+            .or_else(|| regex_pattern_atom_signed_form(atom).map(|(_, _, form)| form));
+        let swapped_equality = !negative
+            && matches!(
+                atom,
+                Pred::Compare {
+                    left: Term::Boolean(_),
+                    right: Term::App { .. },
+                    op: Comparison::Eq,
+                    ..
+                }
+            );
+        if swapped_equality {
+            push_trigger(triggers, Trigger::ScalarEqSymm { fact }, meter)?;
+        }
+        match form {
+            Some(RegexCompareForm::EqFalse) => {
+                if negative {
+                    push_trigger(triggers, Trigger::BooleanExhaust { fact }, meter)?;
+                } else {
+                    push_trigger(triggers, Trigger::BooleanApart { fact }, meter)?;
+                }
+            }
+            Some(RegexCompareForm::NeTrue) => {
+                push_trigger(triggers, Trigger::CompareComplement { fact }, meter)?;
+            }
+            Some(RegexCompareForm::EqTrue) | None => {}
+        }
+    }
+    // 正の一致の原子と負の正しさの原子の対。
+    for &(match_fact, match_atom, match_negative) in &match_entries {
+        if match_negative {
+            continue;
+        }
+        let Some((_, pattern_term, internal, form)) = regex_match_atom_signed_form(match_atom)
+        else {
+            continue;
+        };
+        if !internal || form != RegexCompareForm::EqTrue {
+            continue;
+        }
+        for &(pattern_fact, pattern_atom, pattern_negative) in &pattern_entries {
+            let Some((pattern_term2, internal2, _)) = regex_pattern_atom_signed_form(pattern_atom)
+            else {
+                continue;
+            };
+            if effective_positive(internal2, pattern_negative) {
+                continue;
+            }
+            if term_eq(pattern_term, pattern_term2, PHASE, meter)? {
+                push_trigger(
+                    triggers,
+                    Trigger::RegexPatternOfMatch {
+                        match_fact,
+                        pattern_fact,
+                    },
+                    meter,
+                )?;
+            }
+        }
+    }
+    let literal_matches: Vec<(u32, &Pred, bool)> = match_entries
+        .iter()
+        .copied()
+        .filter(|(_, atom, _)| {
+            regex_match_atom_signed(atom)
+                .is_some_and(|(_, pattern, _)| matches!(pattern, Term::String(_)))
+        })
+        .collect();
+    let mut used = vec![false; literal_matches.len()];
+    for index in 0..literal_matches.len() {
+        if *used.get(index).ok_or(ProofStop::Malformed)? {
+            continue;
+        }
+        let Some((_, first_atom, _)) = literal_matches.get(index).copied() else {
+            return Err(ProofStop::Malformed);
+        };
+        let Some((first_text, _, _)) = regex_match_atom_signed(first_atom) else {
+            continue;
+        };
+        let mut positive = Vec::new();
+        let mut negative = Vec::new();
+        for (other_index, &(fact, atom, negative_sign)) in literal_matches.iter().enumerate() {
+            if *used.get(other_index).ok_or(ProofStop::Malformed)? {
+                continue;
+            }
+            let Some((text, _, internal)) = regex_match_atom_signed(atom) else {
+                continue;
+            };
+            if !term_eq(first_text, text, PHASE, meter)? {
+                continue;
+            }
+            *used.get_mut(other_index).ok_or(ProofStop::Malformed)? = true;
+            if effective_positive(internal, negative_sign) {
+                positive.push(fact);
+            } else {
+                negative.push(fact);
+            }
+        }
+        if !negative.is_empty() || positive.len() >= 2 {
+            push_trigger(triggers, Trigger::RegexUnsat { positive, negative }, meter)?;
+        }
+    }
+    for &(fact, atom, negative) in &characters_entries {
+        if !negative
+            && let Pred::CharactersIn { text, .. } = atom
+            && has_byte_count_key(keys, text, meter)?
+        {
+            push_trigger(triggers, Trigger::CharactersBytes { fact }, meter)?;
+        }
+    }
+    for &(match_fact, match_atom, match_negative) in &match_entries {
+        if match_negative {
+            continue;
+        }
+        let Some((text, pattern_term, internal, form)) = regex_match_atom_signed_form(match_atom)
+        else {
+            continue;
+        };
+        if !internal || form != RegexCompareForm::EqTrue || !matches!(pattern_term, Term::String(_))
+        {
+            continue;
+        }
+        for &(chars_fact, chars_atom, chars_negative) in &characters_entries {
+            if !chars_negative {
+                continue;
+            }
+            let Pred::CharactersIn {
+                text: chars_text, ..
+            } = chars_atom
+            else {
+                continue;
+            };
+            if term_eq(text, chars_text, PHASE, meter)? {
+                push_trigger(
+                    triggers,
+                    Trigger::RegexChars {
+                        match_fact,
+                        chars_fact,
+                    },
+                    meter,
+                )?;
+            }
+        }
+    }
+    for &(equality_fact, left, right) in &string_equalities {
+        for &(regex_fact, atom, _) in match_entries.iter().chain(pattern_entries.iter()) {
+            let canonical = regex_match_atom_signed_form(atom)
+                .is_some_and(|(_, _, _, form)| form == RegexCompareForm::EqTrue)
+                || regex_pattern_atom_signed_form(atom)
+                    .is_some_and(|(_, _, form)| form == RegexCompareForm::EqTrue);
+            if !canonical {
+                continue;
+            }
+            let involved = if let Some((text, pattern, _)) = regex_match_atom_signed(atom) {
+                term_eq(text, left, PHASE, meter)?
+                    || term_eq(text, right, PHASE, meter)?
+                    || term_eq(pattern, left, PHASE, meter)?
+                    || term_eq(pattern, right, PHASE, meter)?
+            } else if let Some((pattern, _)) = regex_pattern_atom_signed(atom) {
+                term_eq(pattern, left, PHASE, meter)? || term_eq(pattern, right, PHASE, meter)?
+            } else {
+                false
+            };
+            if involved {
+                push_trigger(
+                    triggers,
+                    Trigger::RegexFieldTransfer {
+                        equality: equality_fact,
+                        regex: regex_fact,
+                    },
+                    meter,
+                )?;
+            }
+        }
+    }
+    Ok(())
+}
+
 fn collect_triggers_base<S: ActionSink>(
     branch: &Branch<'_>,
     arena: &NnfArena,
@@ -2259,11 +3011,15 @@ fn collect_triggers_base<S: ActionSink>(
     // これらは `Closed` の契機だけに使い、他の契機からは外す
     // （設計書 01-12「Core calculus formalization with refinements」）。
     let mut decided = vec![false; literals.len()];
+    let mut has_regex_facts = false;
     // 閉じた述語。負の原子が閉じて真なら `atom` を葉にして `closeAtom` の対に
     // する。正の原子が閉じて偽なら `Not(atom)` を葉にする。真の literal の葉は
     // 枝を閉じないので足さない。
     for (index, &fact) in literals.iter().enumerate() {
         let (atom, negative) = literal_at(branch, arena, fact, meter)?;
+        if regex_match_atom_signed(atom).is_some() || regex_pattern_atom_signed(atom).is_some() {
+            has_regex_facts = true;
+        }
         scan_atom_builtin_terms(atom, negative, &mut linear_triggers, meter)?;
         if closed_true(atom, PHASE, meter)? {
             if let Some(slot) = decided.get_mut(index) {
@@ -2299,6 +3055,17 @@ fn collect_triggers_base<S: ActionSink>(
             }
         }
     }
+    if has_regex_facts {
+        collect_regex_triggers(
+            branch,
+            arena,
+            keys,
+            &literals,
+            &decided,
+            &mut triggers,
+            meter,
+        )?;
+    }
     // 線形式の鍵。measure の鍵ごとに、非負性と符号位置の範囲の葉を足す。
     triggers.extend(linear_triggers);
 
@@ -2329,6 +3096,7 @@ fn collect_triggers_base<S: ActionSink>(
         }
         let (atom, negative) = literal_at(branch, arena, fact, meter)?;
         if !negative
+            && !is_regex_atom(atom)
             && matches!(
                 atom,
                 Pred::Compare {
@@ -2347,7 +3115,7 @@ fn collect_triggers_base<S: ActionSink>(
             continue;
         }
         let (atom, negative) = literal_at(branch, arena, fact, meter)?;
-        if negative && matches!(atom, Pred::Compare { .. }) {
+        if negative && !is_regex_atom(atom) && matches!(atom, Pred::Compare { .. }) {
             push_trigger(&mut triggers, Trigger::CompareComplement { fact }, meter)?;
         }
     }
@@ -2819,6 +3587,7 @@ fn collect_triggers_optimized<S: ActionSink>(
     // これらは `Closed` の契機だけに使い、他の契機からは外す
     // （設計書 01-12「Core calculus formalization with refinements」）。
     let mut decided = vec![false; literals.len()];
+    let mut has_regex_facts = false;
     // 原子の写しを一度だけ作り、後の契機の走査で使い回す。原子の種類ごとの
     // 桶（bucket）もここで作り、対の走査は同じ種類の組だけに限る。
     let mut literal_atoms: Vec<(&Pred, bool)> = Vec::new();
@@ -2831,6 +3600,9 @@ fn collect_triggers_optimized<S: ActionSink>(
     // 枝を閉じないので足さない。
     for (index, &fact) in literals.iter().enumerate() {
         let (atom, negative) = literal_at(branch, arena, fact, meter)?;
+        if regex_match_atom_signed(atom).is_some() || regex_pattern_atom_signed(atom).is_some() {
+            has_regex_facts = true;
+        }
         literal_atoms.push((atom, negative));
         scan_atom_builtin_terms(atom, negative, &mut linear_triggers, meter)?;
         match atom {
@@ -2884,6 +3656,17 @@ fn collect_triggers_optimized<S: ActionSink>(
             }
         }
     }
+    if has_regex_facts {
+        collect_regex_triggers(
+            branch,
+            arena,
+            keys,
+            &literals,
+            &decided,
+            &mut triggers,
+            meter,
+        )?;
+    }
     // 線形式の鍵。measure の鍵ごとに、非負性と符号位置の範囲の葉を足す。
     triggers.extend(linear_triggers);
 
@@ -2924,6 +3707,7 @@ fn collect_triggers_optimized<S: ActionSink>(
             return Err(ProofStop::Malformed);
         };
         if !negative
+            && !is_regex_atom(atom)
             && matches!(
                 atom,
                 Pred::Compare {
@@ -2947,7 +3731,7 @@ fn collect_triggers_optimized<S: ActionSink>(
         let Some(&fact) = literals.get(index) else {
             return Err(ProofStop::Malformed);
         };
-        if negative && matches!(atom, Pred::Compare { .. }) {
+        if negative && !is_regex_atom(atom) && matches!(atom, Pred::Compare { .. }) {
             push_trigger(&mut triggers, Trigger::CompareComplement { fact }, meter)?;
         }
     }

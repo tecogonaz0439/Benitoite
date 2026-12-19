@@ -30,7 +30,7 @@ const CATALOG: &[u8] =
     include_bytes!("../../formal-shared/Benitoite/Exchange/standard/catalog.json");
 const STANDARD_STEPS: u64 = 40_960;
 /// 証明の照会と応答の文書の版（設計書 07-04「Exchange format versions」）。
-pub(super) const PROOF_DOCUMENT_VERSION: u32 = 4;
+pub(super) const PROOF_DOCUMENT_VERSION: u32 = 5;
 
 // CheckInput.standardImpls が直接構築する本体は束から取り込まない
 // （設計書 07-04「Exchange format versions」）。
@@ -1690,7 +1690,7 @@ mod tests {
             json!({"header":{"proofSteps":null},"implementation":owner,"method":method,
                 "effectiveProofSteps":steps})
         };
-        corpus["version"] = json!(27);
+        corpus["version"] = json!(28);
         let input = &mut corpus["inputs"][0];
         input["classes"] = json!([
             {"name":"class:1","methods":[{"name":"meth:1"}]},
@@ -1725,7 +1725,7 @@ mod tests {
             answer(&bytes, builtins.as_bytes(), stdlib.as_bytes(), &queries)
         };
         let response =
-            answer_for(&corpus, request.clone(), true).expect("corpus 27 selected limit");
+            answer_for(&corpus, request.clone(), true).expect("corpus 28 selected limit");
         let row = &response["responses"][0];
         assert_eq!(row["path"], body_path);
         assert_eq!(row["index"], 0);
@@ -1751,7 +1751,7 @@ mod tests {
         let mut wrong = corpus.clone();
         wrong["version"] = json!(20);
         let error = answer_for(&wrong, request.clone(), true).expect_err("old version");
-        assert_eq!(error, "invalid corpus version, expected 27");
+        assert_eq!(error, "invalid corpus version, expected 28");
 
         let mut wrong = corpus.clone();
         wrong["inputs"][0]["definitions"][1]["scope"]["inScope"]["surface"]["method"] =
@@ -2100,7 +2100,7 @@ mod tests {
             "profile": catalog["profile"],
             "digest": digest(CATALOG).expect("catalog digest")
         });
-        let corpus = json!({"version":27,"standardTable":identity,"inputs":[{
+        let corpus = json!({"version":28,"standardTable":identity,"inputs":[{
             "group":"fixture","name":"depth","excluded":[],"logicCertificates":[],
             "dataTypes":[],"records":[],"classes":[],"impls":[],
             "constants":[],
@@ -2131,7 +2131,7 @@ mod tests {
                 })
             })
             .collect();
-        let queries = json!({"version":4,"round":1,"basis":{
+        let queries = json!({"version":5,"round":1,"basis":{
             "key":{"group":"fixture","input":"depth","kind":"program","name":null},
             "entry":{"mode":"program","target":null,"variant":"original"},
             "corpusSha256":sha(&corpus),"builtinsSha256":sha(&builtins),"stdlibSha256":sha(&stdlib),

@@ -18,6 +18,7 @@
 //! （設計書 01-12「Refinement coefficients and primitive-operation accounting」）。
 
 use super::steps::{ActionSink, Cleanup, Operation, Phase, ProofStop, StepMeter};
+use crate::proof::regex::RegexStateTree;
 use crate::types::refine::{ConName, ErasedTy, FieldRef, Pred, Sort, Term};
 
 /// 反証の節の番号。反証の配列の添字であり、別の配列の番号とは区別する。
@@ -176,6 +177,38 @@ pub enum BuiltinLemma {
     },
     /// 全体の部分リストが元のリストと観測の構造で等しい。
     ListSliceWhole,
+    /// 正規表現の正負のパターンに同時に一致する文字列が無いことの証人。
+    RegexUnsat {
+        /// 正のパターンの文字列。
+        pos: Vec<String>,
+        /// 負のパターンの文字列。
+        neg: Vec<String>,
+        /// 到達する状態の証人。
+        witness: Vec<RegexStateTree>,
+    },
+    /// 一致する文字列の長さの界。
+    RegexLength {
+        /// パターンの文字列。
+        pattern: String,
+    },
+    /// 一致する文字列の文字の範囲。
+    RegexChars {
+        /// パターンの文字列。
+        pattern: String,
+        /// 許す文字の下限。
+        lo: char,
+        /// 許す文字の上限。
+        hi: char,
+    },
+    /// 文字の範囲から UTF-8 のバイト数の界。
+    CharactersBytes {
+        /// 文字の下限。
+        lo: char,
+        /// 文字の上限。
+        hi: char,
+    },
+    /// 一致が真ならパターンは正しい。
+    RegexPatternOfMatch,
 }
 
 /// 検査に渡す葉。Lean の `PreparedLeaf` と同じ欄を持つ。
@@ -1216,6 +1249,11 @@ mod tests {
             BuiltinLemma::ListSliceLength => 21,
             BuiltinLemma::ListAtSlice { .. } => 22,
             BuiltinLemma::ListSliceWhole => 23,
+            BuiltinLemma::RegexUnsat { .. } => 24,
+            BuiltinLemma::RegexLength { .. } => 25,
+            BuiltinLemma::RegexChars { .. } => 26,
+            BuiltinLemma::CharactersBytes { .. } => 27,
+            BuiltinLemma::RegexPatternOfMatch => 28,
         }
     }
 
@@ -1334,7 +1372,7 @@ mod tests {
         );
         assert_ranks(
             "BuiltinLemma",
-            24,
+            29,
             &[
                 BuiltinLemma::Closed,
                 BuiltinLemma::LengthNonnegative,
@@ -1383,6 +1421,21 @@ mod tests {
                     result_data: None,
                 },
                 BuiltinLemma::ListSliceWhole,
+                BuiltinLemma::RegexUnsat {
+                    pos: Vec::new(),
+                    neg: Vec::new(),
+                    witness: Vec::new(),
+                },
+                BuiltinLemma::RegexLength {
+                    pattern: String::new(),
+                },
+                BuiltinLemma::RegexChars {
+                    pattern: String::new(),
+                    lo: 'a',
+                    hi: 'z',
+                },
+                BuiltinLemma::CharactersBytes { lo: 'a', hi: 'z' },
+                BuiltinLemma::RegexPatternOfMatch,
             ],
             builtin_lemma_rank,
         );

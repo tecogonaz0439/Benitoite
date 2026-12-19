@@ -322,6 +322,10 @@ pub enum LogicBuiltin {
     ListAt,
     /// リストの部分（始めと終わりの手前。範囲の外では既定値）。
     ListSlice,
+    /// 文字列が正規表現の全体に一致するか。
+    RegexMatch,
+    /// 文字列が正規表現のパターンとして正しいか。
+    RegexPattern,
 }
 
 impl LogicBuiltin {
@@ -332,6 +336,8 @@ impl LogicBuiltin {
             Self::IntMod => "intMod",
             Self::ListAt => "listAt",
             Self::ListSlice => "listSlice",
+            Self::RegexMatch => "regexMatch",
+            Self::RegexPattern => "regexPattern",
         }
     }
 }
@@ -356,6 +362,46 @@ pub fn logic_app(builtin: LogicBuiltin, left: Term, right: Term) -> Term {
             sig: logic_sig(),
         }),
         arguments: vec![Some(left), Some(right)],
+    }
+}
+
+/// 正規表現の全体一致の組込みの論理関数の署名。引数は対象の文字列とパターン。
+pub fn regex_match_sig() -> SymbolSig {
+    SymbolSig {
+        arguments: vec![SortSlot::Fixed(Sort::String), SortSlot::Fixed(Sort::String)],
+        result: SortSlot::Fixed(Sort::Boolean),
+        result_data: None,
+    }
+}
+
+/// 正しいパターンかの組込みの論理関数の署名。
+pub fn regex_pattern_sig() -> SymbolSig {
+    SymbolSig {
+        arguments: vec![SortSlot::Fixed(Sort::String)],
+        result: SortSlot::Fixed(Sort::Boolean),
+        result_data: None,
+    }
+}
+
+/// 正規表現の全体一致の記号の適用。
+pub fn regex_match_app(text: Term, pattern: Term) -> Term {
+    Term::App {
+        head: Box::new(AppHead {
+            symbol: SymbolRef::Builtin(LogicBuiltin::RegexMatch),
+            sig: regex_match_sig(),
+        }),
+        arguments: vec![Some(text), Some(pattern)],
+    }
+}
+
+/// 正しいパターンかの記号の適用。
+pub fn regex_pattern_app(pattern: Term) -> Term {
+    Term::App {
+        head: Box::new(AppHead {
+            symbol: SymbolRef::Builtin(LogicBuiltin::RegexPattern),
+            sig: regex_pattern_sig(),
+        }),
+        arguments: vec![Some(pattern)],
     }
 }
 
@@ -418,6 +464,8 @@ pub fn logic_builtin_sig_ok(builtin: LogicBuiltin, sig: &SymbolSig) -> bool {
                 && (sig.result_data.is_none() || matches!(sig.result, SortSlot::Fixed(Sort::Data)))
         }
         LogicBuiltin::ListSlice => *sig == list_slice_sig(),
+        LogicBuiltin::RegexMatch => *sig == regex_match_sig(),
+        LogicBuiltin::RegexPattern => *sig == regex_pattern_sig(),
     }
 }
 

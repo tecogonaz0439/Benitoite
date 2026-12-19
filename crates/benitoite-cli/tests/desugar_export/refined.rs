@@ -1,7 +1,8 @@
 //! 述語の交換と、Lean の閉じ方に従う変数の像（設計書 07-04「Correspondence with 01-12」）。
 use super::*;
 use benitoite_core::types::refine::{
-    Comparison, ConName, ErasedTy, FloatClass, FloatWidth, Measure, SortSlot, SymbolRef, SymbolSig,
+    Comparison, ConName, ErasedTy, FloatClass, FloatWidth, LogicBuiltin, Measure, SortSlot,
+    SymbolRef, SymbolSig, regex_match_sig, regex_pattern_sig,
 };
 use benitoite_core::types::scope::{self, HostTarget, Target};
 
@@ -886,6 +887,69 @@ fn integer_position(value: &Value, focus: &Value, sort: &Sort) -> bool {
     true
 }
 
+fn regex_atom_retainable(compare: &Value, focus: &Value, sort: &Sort) -> bool {
+    if *sort != Sort::String {
+        return false;
+    }
+    if compare.get("sort").and_then(Value::as_str) != Some("boolean") {
+        return false;
+    }
+    let Some(operation) = compare.get("operation").and_then(Value::as_str) else {
+        return false;
+    };
+    let boolean_value = |value: &Value| -> Option<bool> {
+        value
+            .get("boolean")
+            .and_then(|constant| constant.get("value"))
+            .and_then(Value::as_bool)
+    };
+    let Some(left) = compare.get("left") else {
+        return false;
+    };
+    let Some(right) = compare.get("right") else {
+        return false;
+    };
+    let (app, value) = if let Some(app) = left.get("app")
+        && let Some(value) = boolean_value(right)
+    {
+        (app, value)
+    } else if let Some(value) = boolean_value(left)
+        && let Some(app) = right.get("app")
+    {
+        (app, value)
+    } else {
+        return false;
+    };
+    let form_ok = operation == "eq" || (operation == "ne" && value);
+    if !form_ok {
+        return false;
+    }
+    let Some(arguments) = app.get("arguments").and_then(Value::as_array) else {
+        return false;
+    };
+    let Some(symbol) = app.get("symbol") else {
+        return false;
+    };
+    if symbol == &symbol_ref(&SymbolRef::Builtin(LogicBuiltin::RegexMatch))
+        && app.get("sig") == Some(&symbol_sig(&regex_match_sig()))
+    {
+        let [text, pattern] = arguments.as_slice() else {
+            return false;
+        };
+        (direct(text, focus) && !contains(pattern, focus))
+            || (direct(pattern, focus) && !contains(text, focus))
+    } else if symbol == &symbol_ref(&SymbolRef::Builtin(LogicBuiltin::RegexPattern))
+        && app.get("sig") == Some(&symbol_sig(&regex_pattern_sig()))
+    {
+        let [pattern] = arguments.as_slice() else {
+            return false;
+        };
+        direct(pattern, focus)
+    } else {
+        false
+    }
+}
+
 fn retainable(
     raw: &Value,
     focus: &Value,
@@ -909,18 +973,20 @@ fn retainable(
                 return Ok(false);
             }
         } else if let Some(p) = p.get("compare") {
-            if !matches!(
-                s,
-                Sort::Character
-                    | Sort::Decimal
-                    | Sort::Float64
-                    | Sort::Float32
-                    | Sort::Boolean
-                    | Sort::String
-                    | Sort::Unit
-            ) || p["sort"] != sort(s)
-                || !direct(&p["left"], focus)
-                || !direct(&p["right"], focus)
+            let regex_ok = regex_atom_retainable(p, focus, s);
+            if !regex_ok
+                && (!matches!(
+                    s,
+                    Sort::Character
+                        | Sort::Decimal
+                        | Sort::Float64
+                        | Sort::Float32
+                        | Sort::Boolean
+                        | Sort::String
+                        | Sort::Unit
+                ) || p["sort"] != sort(s)
+                    || !direct(&p["left"], focus)
+                    || !direct(&p["right"], focus))
             {
                 return Ok(false);
             }

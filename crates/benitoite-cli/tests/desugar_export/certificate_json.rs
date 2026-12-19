@@ -3,10 +3,64 @@ use benitoite_core::proof::certificate::{
     BuiltinLemma, CertIx, CertificateNode, CertificateTree, EqIx, EqNode, EqualityMode, Linear,
     LinearStep, PreparedLeaf, RefIx, RefutationNode,
 };
+use benitoite_core::proof::regex::{RegexStateTree, RegexTree};
 use benitoite_core::proof::steps::{Action, Cleanup, Operation, Phase};
 use benitoite_core::types::refine::{ConName, ErasedTy, FieldRef, Pred, Sort, Term};
 use serde_json::{Map, Value, json};
 use std::collections::HashSet;
+fn push_regex_tree(tree: &RegexTree, out: &mut Vec<Value>) {
+    match tree {
+        RegexTree::Empty => out.push(json!(0)),
+        RegexTree::Epsilon => out.push(json!(1)),
+        RegexTree::CharClass(ranges) => {
+            if let [(lo, hi)] = ranges.as_slice() {
+                out.push(json!(2));
+                out.push(json!(lo));
+                out.push(json!(hi));
+            } else {
+                out.push(json!(3));
+                out.push(json!(ranges.len()));
+                for (lo, hi) in ranges {
+                    out.push(json!(lo));
+                    out.push(json!(hi));
+                }
+            }
+        }
+        RegexTree::Concat(parts) => {
+            for part in parts {
+                push_regex_tree(part, out);
+            }
+            out.push(json!(4));
+            out.push(json!(parts.len()));
+        }
+        RegexTree::Alt(parts) => {
+            for part in parts {
+                push_regex_tree(part, out);
+            }
+            out.push(json!(5));
+            out.push(json!(parts.len()));
+        }
+        RegexTree::Repeat { body, lo, hi } => {
+            push_regex_tree(body, out);
+            out.push(json!(9));
+            out.push(json!(lo));
+            out.push(json!(hi.map_or(0, |n| n + 1)));
+        }
+    }
+}
+
+fn regex_tree_value(tree: &RegexTree) -> Value {
+    let mut out = Vec::new();
+    push_regex_tree(tree, &mut out);
+    Value::Array(out)
+}
+
+fn regex_state_value(state: &RegexStateTree) -> Value {
+    let pos: Vec<Value> = state.pos.iter().map(regex_tree_value).collect();
+    let neg: Vec<Value> = state.neg.iter().map(regex_tree_value).collect();
+    json!({"pos":pos,"neg":neg})
+}
+
 fn sort_value(sort: &Sort) -> Value {
     match sort {
         Sort::Integer => json!("integer"),
@@ -391,6 +445,30 @@ impl<S: Syntax> Encoder<'_, S> {
                 json!({"listAtSlice":{"sort":self.syntax.sort(element_sort),"constructors":constructors,"resultData":result_data}})
             }
             BuiltinLemma::ListSliceWhole => json!("listSliceWhole"),
+            BuiltinLemma::RegexUnsat { pos, neg, witness } => json!({
+                "regexUnsat": {
+                    "pos": pos,
+                    "neg": neg,
+                    "witness": witness.iter().map(regex_state_value).collect::<Vec<_>>(),
+                }
+            }),
+            BuiltinLemma::RegexLength { pattern } => {
+                json!({"regexLength":{"pattern":pattern}})
+            }
+            BuiltinLemma::RegexChars { pattern, lo, hi } => json!({
+                "regexChars": {
+                    "pattern": pattern,
+                    "lo": u32::from(*lo),
+                    "hi": u32::from(*hi),
+                }
+            }),
+            BuiltinLemma::CharactersBytes { lo, hi } => json!({
+                "charactersBytes": {
+                    "lo": u32::from(*lo),
+                    "hi": u32::from(*hi),
+                }
+            }),
+            BuiltinLemma::RegexPatternOfMatch => json!("regexPatternOfMatch"),
         };
         let predicate = self.syntax.predicate(&leaf.predicate, false)?;
         let arguments = leaf

@@ -256,21 +256,46 @@ fn derivative_table_respects_the_limit() {
     assert!(matches_string(&mut arena, pattern, "ab"));
     assert!(!matches_string(&mut arena, pattern, "ad"));
     let mut runtime = RuntimeArena::new();
-    let mut state = initial_state_for(&mut arena, pattern, &mut runtime);
-    assert!(!runtime.nullable_state(&state));
-    let mut limited = RuntimeTable::with_limit(1);
-    assert_eq!(limited.limit(), 1);
-    state = limited.state_derivative(&mut runtime, &state, 'a');
-    assert!(limited.entries() <= 1);
-    state = limited.state_derivative(&mut runtime, &state, 'b');
+    let start = initial_state_for(&mut arena, pattern, &mut runtime);
+    assert!(!runtime.nullable_state(&start));
+    let mut cached = RuntimeTable::with_limit(&runtime, &start, 1000);
+    assert_eq!(cached.limit(), 1000);
+    let class_a = cached.class_index('a');
+    let mut state = cached.state_derivative(&mut runtime, &start, class_a);
+    assert!(cached.entries() > 0);
+    assert!(cached.entries() <= 1000);
+    let class_b = cached.class_index('b');
+    state = cached.state_derivative(&mut runtime, &state, class_b);
     assert!(runtime.nullable_state(&state));
+    assert!(cached.entries() <= 1000);
+    let mut limited = RuntimeTable::with_limit(&runtime, &start, 1);
+    assert_eq!(limited.limit(), 1);
+    let limited_state = limited.state_derivative(&mut runtime, &start, limited.class_index('a'));
+    assert!(!limited_state.is_empty());
     assert!(limited.entries() <= 1);
-    let mut zero = RuntimeTable::with_limit(0);
-    state = initial_state_for(&mut arena, pattern, &mut runtime);
-    state = zero.state_derivative(&mut runtime, &state, 'a');
-    state = zero.state_derivative(&mut runtime, &state, 'b');
+    let mut zero = RuntimeTable::with_limit(&runtime, &start, 0);
+    let start_again = initial_state_for(&mut arena, pattern, &mut runtime);
+    state = zero.state_derivative(&mut runtime, &start_again, zero.class_index('a'));
+    state = zero.state_derivative(&mut runtime, &state, zero.class_index('b'));
     assert!(runtime.nullable_state(&state));
     assert_eq!(zero.entries(), 0);
+}
+
+#[test]
+fn size_limit_concat_runs_on_a_small_stack() {
+    let handle = std::thread::Builder::new()
+        .stack_size(512 * 1024)
+        .spawn(|| {
+            let mut arena = RegexArena::new();
+            let text = "a".repeat(4096);
+            for pattern in ["a".repeat(4096), "a?".repeat(4096)] {
+                let parsed = parse(&mut arena, &pattern).expect("pattern should parse");
+                let normalized = arena.normalize(parsed);
+                assert!(matches_string(&mut arena, normalized, &text));
+            }
+        })
+        .expect("thread should start");
+    handle.join().expect("thread should finish");
 }
 
 #[test]

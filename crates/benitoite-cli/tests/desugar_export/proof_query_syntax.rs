@@ -131,6 +131,8 @@ fn read_symbol_ref(value: &Value) -> Result<SymbolRef, String> {
                 "intMod" => Ok(SymbolRef::Builtin(LogicBuiltin::IntMod)),
                 "listAt" => Ok(SymbolRef::Builtin(LogicBuiltin::ListAt)),
                 "listSlice" => Ok(SymbolRef::Builtin(LogicBuiltin::ListSlice)),
+                "regexMatch" => Ok(SymbolRef::Builtin(LogicBuiltin::RegexMatch)),
+                "regexPattern" => Ok(SymbolRef::Builtin(LogicBuiltin::RegexPattern)),
                 name => Err(format!("unknown logic builtin: {name}")),
             }
         }
@@ -951,6 +953,8 @@ mod tests {
         for (name, builtin) in [
             ("listAt", LogicBuiltin::ListAt),
             ("listSlice", LogicBuiltin::ListSlice),
+            ("regexMatch", LogicBuiltin::RegexMatch),
+            ("regexPattern", LogicBuiltin::RegexPattern),
         ] {
             let value = json!({"builtin":{"b":name}});
             assert_eq!(

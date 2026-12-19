@@ -17,6 +17,10 @@ use super::super::closed::{
 use super::super::steps::{ActionSink, Operation, Phase, ProofStop, StepMeter};
 use super::super::term::{clone_term, term_eq};
 use super::field;
+use crate::proof::regex::{canonical_patterns, meter_regex_witness};
+use crate::string_pattern::{
+    RegexArena, RegexId, chars_within, check_witness, length_bounds, parse,
+};
 use crate::types::refine::{
     Comparison, ConName, ErasedTy, FieldRef, FloatClass, FloatWidth, LogicBuiltin, Measure, Pred,
     Sort, SortSlot, SymbolRef, Term, list_at_app, list_slice_app, list_slice_sig, logic_app,
@@ -179,9 +183,261 @@ pub fn candidates<S: ActionSink>(
             result_data,
         } => list_at_slice(sort, constructors, result_data, arguments, phase, meter),
         BuiltinLemma::ListSliceWhole => list_slice_whole(arguments, phase, meter),
+        BuiltinLemma::RegexUnsat { pos, neg, witness } => {
+            regex_unsat(pos, neg, witness, arguments, phase, meter)
+        }
+        BuiltinLemma::RegexLength { pattern } => regex_length(pattern, arguments, phase, meter),
+        BuiltinLemma::RegexChars { pattern, lo, hi } => {
+            regex_chars(pattern, *lo, *hi, arguments, phase, meter)
+        }
+        BuiltinLemma::CharactersBytes { lo, hi } => {
+            characters_bytes(*lo, *hi, arguments, phase, meter)
+        }
+        BuiltinLemma::RegexPatternOfMatch => regex_pattern_of_match(arguments, phase, meter),
         // 閉じた葉と長さの葉の候補は空である（Lean の `_ => []`）。
         BuiltinLemma::Closed | BuiltinLemma::LengthNonnegative => Ok(Vec::new()),
     }
+}
+
+fn regex_conjunction<S: ActionSink>(
+    mut atoms: Vec<Pred>,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Pred, ProofStop> {
+    let Some(mut current) = atoms.pop() else {
+        meter.work(phase, Operation::Element)?;
+        return Ok(Pred::True);
+    };
+    while let Some(atom) = atoms.pop() {
+        current = conjunction(atom, current, phase, meter)?;
+    }
+    Ok(current)
+}
+
+fn regex_disjunction<S: ActionSink>(
+    mut atoms: Vec<Pred>,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Pred, ProofStop> {
+    let Some(mut current) = atoms.pop() else {
+        meter.work(phase, Operation::Element)?;
+        return Ok(Pred::False);
+    };
+    while let Some(atom) = atoms.pop() {
+        current = disjunction(atom, current, phase, meter)?;
+    }
+    Ok(current)
+}
+
+fn regex_unsat_predicate<S: ActionSink>(
+    text: &Term,
+    pos: &[String],
+    neg: &[String],
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Pred, ProofStop> {
+    let pos_patterns = canonical_patterns(pos);
+    let neg_patterns = canonical_patterns(neg);
+    let mut pos_atoms = Vec::new();
+    for pattern in &pos_patterns {
+        let pattern = string_term(pattern, phase, meter)?;
+        pos_atoms.push(field::regex_match_atom(text, &pattern, phase, meter)?);
+    }
+    let pos = regex_conjunction(pos_atoms, phase, meter)?;
+    let mut neg_atoms = Vec::new();
+    for pattern in &neg_patterns {
+        let pattern = string_term(pattern, phase, meter)?;
+        neg_atoms.push(field::regex_match_atom(text, &pattern, phase, meter)?);
+    }
+    let neg = regex_disjunction(neg_atoms, phase, meter)?;
+    implication(pos, neg, phase, meter)
+}
+
+fn parse_patterns<S: ActionSink>(
+    arena: &mut RegexArena,
+    patterns: &[String],
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Option<Vec<RegexId>>, ProofStop> {
+    let mut ids = Vec::with_capacity(patterns.len());
+    for pattern in patterns {
+        meter.work(phase, Operation::Element)?;
+        match parse(arena, pattern) {
+            Ok(id) => ids.push(id),
+            Err(_) => return Ok(None),
+        }
+    }
+    Ok(Some(ids))
+}
+
+/// 負のパターンを解析する。解析できないパターンは一致しないことが自明なので除く。
+fn parse_negative_patterns<S: ActionSink>(
+    arena: &mut RegexArena,
+    patterns: &[String],
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<(Vec<String>, Vec<RegexId>), ProofStop> {
+    let mut valid = Vec::new();
+    let mut ids = Vec::new();
+    for pattern in patterns {
+        meter.work(phase, Operation::Element)?;
+        if let Ok(id) = parse(arena, pattern) {
+            valid.push(pattern.clone());
+            ids.push(id);
+        }
+    }
+    Ok((valid, ids))
+}
+
+fn regex_unsat<S: ActionSink>(
+    pos: &[String],
+    neg: &[String],
+    witness: &[crate::proof::regex::RegexStateTree],
+    arguments: &[Term],
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Vec<Pred>, ProofStop> {
+    let [text] = arguments else {
+        return Ok(Vec::new());
+    };
+    let mut arena = RegexArena::new();
+    let Some(pos_ids) = parse_patterns(&mut arena, pos, phase, meter)? else {
+        return Ok(Vec::new());
+    };
+    let (neg_valid, neg_ids) = parse_negative_patterns(&mut arena, neg, phase, meter)?;
+    let mut states = Vec::with_capacity(witness.len());
+    for state in witness {
+        meter.work(phase, Operation::Element)?;
+        states.push(state.intern(&mut arena));
+    }
+    if phase == Phase::CheckCertificate {
+        meter_regex_witness(phase, &arena, &states, meter)?;
+    }
+    if !check_witness(&mut arena, &pos_ids, &neg_ids, &states) {
+        return Ok(Vec::new());
+    }
+    Ok(vec![regex_unsat_predicate(
+        text, pos, &neg_valid, phase, meter,
+    )?])
+}
+
+fn regex_length_bound_predicate<S: ActionSink>(
+    text: &Term,
+    lower: u64,
+    upper: Option<u64>,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Pred, ProofStop> {
+    let count = measure_term(&Measure::StringCharacters, text, phase, meter)?;
+    let lower = integer_term(i128::from(lower), phase, meter)?;
+    let lower_bound = less_equal(lower, count, phase, meter)?;
+    match upper {
+        None => Ok(lower_bound),
+        Some(upper) => {
+            let count_for_upper = measure_term(&Measure::StringCharacters, text, phase, meter)?;
+            let upper = integer_term(i128::from(upper), phase, meter)?;
+            let upper_bound = less_equal(count_for_upper, upper, phase, meter)?;
+            conjunction(lower_bound, upper_bound, phase, meter)
+        }
+    }
+}
+
+fn regex_length<S: ActionSink>(
+    pattern: &str,
+    arguments: &[Term],
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Vec<Pred>, ProofStop> {
+    let [text] = arguments else {
+        return Ok(Vec::new());
+    };
+    let mut arena = RegexArena::new();
+    meter.work(phase, Operation::Element)?;
+    let Ok(id) = parse(&mut arena, pattern) else {
+        return Ok(Vec::new());
+    };
+    let Some(bounds) = length_bounds(&arena, id) else {
+        return Ok(Vec::new());
+    };
+    let pattern = string_term(pattern, phase, meter)?;
+    let premise = field::regex_match_atom(text, &pattern, phase, meter)?;
+    let conclusion = regex_length_bound_predicate(text, bounds.lower, bounds.upper, phase, meter)?;
+    Ok(vec![implication(premise, conclusion, phase, meter)?])
+}
+
+fn regex_chars<S: ActionSink>(
+    pattern: &str,
+    lo: char,
+    hi: char,
+    arguments: &[Term],
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Vec<Pred>, ProofStop> {
+    let [text] = arguments else {
+        return Ok(Vec::new());
+    };
+    let mut arena = RegexArena::new();
+    meter.work(phase, Operation::Element)?;
+    let Ok(id) = parse(&mut arena, pattern) else {
+        return Ok(Vec::new());
+    };
+    if !chars_within(&arena, id, lo, hi) {
+        return Ok(Vec::new());
+    }
+    let pattern = string_term(pattern, phase, meter)?;
+    let premise = field::regex_match_atom(text, &pattern, phase, meter)?;
+    let conclusion = characters_in(text, lo, hi, phase, meter)?;
+    Ok(vec![implication(premise, conclusion, phase, meter)?])
+}
+
+fn characters_bytes_bound<S: ActionSink>(
+    text: &Term,
+    lo: char,
+    hi: char,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Pred, ProofStop> {
+    let lo_scale = i128::try_from(lo.len_utf8()).map_err(|_| ProofStop::Malformed)?;
+    let hi_scale = i128::try_from(hi.len_utf8()).map_err(|_| ProofStop::Malformed)?;
+    let characters = measure_term(&Measure::StringCharacters, text, phase, meter)?;
+    meter.work(phase, Operation::Element)?;
+    let scaled_characters = Term::Scale(lo_scale, Box::new(characters));
+    let bytes = measure_term(&Measure::StringBytes, text, phase, meter)?;
+    let lower = less_equal(scaled_characters, bytes, phase, meter)?;
+    let characters_for_upper = measure_term(&Measure::StringCharacters, text, phase, meter)?;
+    meter.work(phase, Operation::Element)?;
+    let scaled_upper = Term::Scale(hi_scale, Box::new(characters_for_upper));
+    let bytes_for_upper = measure_term(&Measure::StringBytes, text, phase, meter)?;
+    let upper = less_equal(bytes_for_upper, scaled_upper, phase, meter)?;
+    conjunction(lower, upper, phase, meter)
+}
+
+fn characters_bytes<S: ActionSink>(
+    lo: char,
+    hi: char,
+    arguments: &[Term],
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Vec<Pred>, ProofStop> {
+    let [text] = arguments else {
+        return Ok(Vec::new());
+    };
+    let premise = characters_in(text, lo, hi, phase, meter)?;
+    let conclusion = characters_bytes_bound(text, lo, hi, phase, meter)?;
+    Ok(vec![implication(premise, conclusion, phase, meter)?])
+}
+
+fn regex_pattern_of_match<S: ActionSink>(
+    arguments: &[Term],
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Vec<Pred>, ProofStop> {
+    let [text, pattern] = arguments else {
+        return Ok(Vec::new());
+    };
+    let premise = field::regex_match_atom(text, pattern, phase, meter)?;
+    let conclusion = field::regex_pattern_atom(pattern, phase, meter)?;
+    Ok(vec![implication(premise, conclusion, phase, meter)?])
 }
 
 /// `listValueLength [listValue slots]` は `List.length(listValue slots) = slots.length` の

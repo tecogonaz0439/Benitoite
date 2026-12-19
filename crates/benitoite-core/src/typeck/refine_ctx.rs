@@ -16,7 +16,7 @@ use crate::syntax::ast::Pattern;
 use crate::types::builtin::{BuiltinTypeId as B, RangeIndex};
 use crate::types::refine::{
     Comparison, ConName, FieldRef, FloatWidth, LogicBuiltin, Measure, Pred, Sort, SortCtx,
-    SymbolRef, Term, TermVar, ValueEnv, logic_sig,
+    SymbolRef, Term, TermVar, ValueEnv, logic_sig, regex_match_sig, regex_pattern_sig,
 };
 use crate::types::{AdtTable, ConstValue, Ty, TyCon};
 
@@ -532,6 +532,51 @@ fn relation_enabled(sort: Option<&Sort>, constructors: &[ConName]) -> bool {
     }
 }
 
+/// 正規表現の記号の原子を、焦点のスロットを移せる位置だけで読むか
+/// （Lean の `ValueSlot.regexAtomRetainable`）。
+fn regex_compare_retainable(
+    sort: &Sort,
+    call: NodeId,
+    index: u32,
+    compared: &Sort,
+    op: &Comparison,
+    left: &Term,
+    right: &Term,
+) -> bool {
+    if *compared != Sort::Boolean || *sort != Sort::String {
+        return false;
+    }
+    let (application, form_ok) = match (left, right) {
+        (application @ Term::App { .. }, Term::Boolean(value)) => (application, *value),
+        (Term::Boolean(value), application @ Term::App { .. }) => (application, *value),
+        _ => return false,
+    };
+    let form_ok = matches!(
+        (op, form_ok),
+        (Comparison::Eq, true) | (Comparison::Eq, false) | (Comparison::Ne, true)
+    );
+    if !form_ok {
+        return false;
+    }
+    let Term::App { head, arguments } = application else {
+        return false;
+    };
+    match (&head.symbol, arguments.as_slice()) {
+        (SymbolRef::Builtin(LogicBuiltin::RegexMatch), [Some(text), Some(pattern)])
+            if head.sig == regex_match_sig() =>
+        {
+            (direct_position(call, index, text) && !term_uses_slot_at(pattern, call, index))
+                || (direct_position(call, index, pattern) && !term_uses_slot_at(text, call, index))
+        }
+        (SymbolRef::Builtin(LogicBuiltin::RegexPattern), [Some(pattern)])
+            if head.sig == regex_pattern_sig() =>
+        {
+            direct_position(call, index, pattern)
+        }
+        _ => false,
+    }
+}
+
 /// 一つの原子を、焦点のスロットを移せる位置だけを通って読む（Lean の
 /// `ValueSlot.retainableAt`）。
 fn retainable_at(
@@ -550,14 +595,15 @@ fn retainable_at(
         }
         Pred::Compare {
             sort: compared,
+            op,
             left,
             right,
-            ..
         } => {
-            compared == sort
-                && scalar(sort)
-                && direct_position(call, index, left)
-                && direct_position(call, index, right)
+            regex_compare_retainable(sort, call, index, compared, op, left, right)
+                || (compared == sort
+                    && scalar(sort)
+                    && direct_position(call, index, left)
+                    && direct_position(call, index, right))
         }
         Pred::CharactersIn { text, .. } => {
             *sort == Sort::String && direct_position(call, index, text)

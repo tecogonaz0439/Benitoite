@@ -14,8 +14,10 @@
 use super::super::closed::same_closed_observation;
 use super::super::steps::{ActionSink, Operation, Phase, ProofStop, StepMeter};
 use super::super::term::{clone_pred, clone_term};
+use crate::proof::regex::RegexCompareForm;
 use crate::types::refine::{
-    Comparison, ConName, FloatClass, FloatWidth, Measure, Pred, Sort, Term,
+    Comparison, ConName, FloatClass, FloatWidth, Measure, Pred, Sort, Term, regex_match_app,
+    regex_pattern_app,
 };
 
 /// `fieldCandidates` の比較の項を作る 7 sort（Lean の `FieldRelation.Scalar`）。
@@ -183,6 +185,36 @@ pub fn field_candidates<S: ActionSink>(
                     meter,
                 )?);
             }
+            if matches!(sort, Sort::String) {
+                for form in [
+                    RegexCompareForm::EqTrue,
+                    RegexCompareForm::EqFalse,
+                    RegexCompareForm::NeTrue,
+                ] {
+                    let first = regex_match_atom_form(left, third, form, phase, meter)?;
+                    let second = regex_match_atom_form(right, third, form, phase, meter)?;
+                    out.extend(field_transfer(
+                        sort,
+                        constructors,
+                        left,
+                        right,
+                        [first, second],
+                        phase,
+                        meter,
+                    )?);
+                    let first = regex_match_atom_form(third, left, form, phase, meter)?;
+                    let second = regex_match_atom_form(third, right, form, phase, meter)?;
+                    out.extend(field_transfer(
+                        sort,
+                        constructors,
+                        left,
+                        right,
+                        [first, second],
+                        phase,
+                        meter,
+                    )?);
+                }
+            }
             Ok(out)
         }
         [left, right, Term::Character(lo), Term::Character(hi)] => {
@@ -219,22 +251,40 @@ pub fn field_candidates<S: ActionSink>(
                 | Sort::Data
                 | Sort::Target(_) => None,
             };
-            let Some(width) = width else {
-                return Ok(Vec::new());
-            };
             let mut out = Vec::new();
-            for class in &FLOAT_CLASSES {
-                let first = float_class_atom(&width, class, left, phase, meter)?;
-                let second = float_class_atom(&width, class, right, phase, meter)?;
-                out.extend(field_transfer(
-                    sort,
-                    constructors,
-                    left,
-                    right,
-                    [first, second],
-                    phase,
-                    meter,
-                )?);
+            if let Some(width) = width {
+                for class in &FLOAT_CLASSES {
+                    let first = float_class_atom(&width, class, left, phase, meter)?;
+                    let second = float_class_atom(&width, class, right, phase, meter)?;
+                    out.extend(field_transfer(
+                        sort,
+                        constructors,
+                        left,
+                        right,
+                        [first, second],
+                        phase,
+                        meter,
+                    )?);
+                }
+            }
+            if matches!(sort, Sort::String) {
+                for form in [
+                    RegexCompareForm::EqTrue,
+                    RegexCompareForm::EqFalse,
+                    RegexCompareForm::NeTrue,
+                ] {
+                    let first = regex_pattern_atom_form(left, form, phase, meter)?;
+                    let second = regex_pattern_atom_form(right, form, phase, meter)?;
+                    out.extend(field_transfer(
+                        sort,
+                        constructors,
+                        left,
+                        right,
+                        [first, second],
+                        phase,
+                        meter,
+                    )?);
+                }
             }
             Ok(out)
         }
@@ -504,6 +554,75 @@ fn copy_name<S: ActionSink>(
     let count = u64::try_from(text.len()).map_err(|_| ProofStop::Malformed)?;
     meter.work_many(phase, Operation::ReadByte, count)?;
     Ok(ConName::from_text(text))
+}
+
+/// `regexMatch` の比較の三つの形の原子を作る。
+pub(super) fn regex_match_atom_form<S: ActionSink>(
+    text: &Term,
+    pattern: &Term,
+    form: RegexCompareForm,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Pred, ProofStop> {
+    let text = clone_term(text, phase, meter)?;
+    let pattern = clone_term(pattern, phase, meter)?;
+    meter.work(phase, Operation::Element)?;
+    let application = regex_match_app(text, pattern);
+    meter.work(phase, Operation::Element)?;
+    let (op, value) = match form {
+        RegexCompareForm::EqTrue => (Comparison::Eq, true),
+        RegexCompareForm::EqFalse => (Comparison::Eq, false),
+        RegexCompareForm::NeTrue => (Comparison::Ne, true),
+    };
+    Ok(Pred::Compare {
+        sort: Sort::Boolean,
+        op,
+        left: application,
+        right: Term::Boolean(value),
+    })
+}
+
+/// `regexMatch(text, pattern) = true` の原子を作る。
+pub(super) fn regex_match_atom<S: ActionSink>(
+    text: &Term,
+    pattern: &Term,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Pred, ProofStop> {
+    regex_match_atom_form(text, pattern, RegexCompareForm::EqTrue, phase, meter)
+}
+
+/// `regexPattern` の比較の三つの形の原子を作る。
+pub(super) fn regex_pattern_atom_form<S: ActionSink>(
+    pattern: &Term,
+    form: RegexCompareForm,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Pred, ProofStop> {
+    let pattern = clone_term(pattern, phase, meter)?;
+    meter.work(phase, Operation::Element)?;
+    let application = regex_pattern_app(pattern);
+    meter.work(phase, Operation::Element)?;
+    let (op, value) = match form {
+        RegexCompareForm::EqTrue => (Comparison::Eq, true),
+        RegexCompareForm::EqFalse => (Comparison::Eq, false),
+        RegexCompareForm::NeTrue => (Comparison::Ne, true),
+    };
+    Ok(Pred::Compare {
+        sort: Sort::Boolean,
+        op,
+        left: application,
+        right: Term::Boolean(value),
+    })
+}
+
+/// `regexPattern(pattern) = true` の原子を作る。
+pub(super) fn regex_pattern_atom<S: ActionSink>(
+    pattern: &Term,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Pred, ProofStop> {
+    regex_pattern_atom_form(pattern, RegexCompareForm::EqTrue, phase, meter)
 }
 
 /// `compare sort op a b` の節を作る。両辺を複製し、複製と節の生成を数える。

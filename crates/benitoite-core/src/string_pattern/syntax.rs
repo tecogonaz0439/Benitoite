@@ -72,8 +72,8 @@ fn mergeable(a: (u32, u32), b: (u32, u32)) -> bool {
     b.0 <= a.1.saturating_add(1) && !(a.1 == LOW_SCALAR_MAX && b.0 == HIGH_SCALAR_MIN)
 }
 
-/// 区間の列を正準形にする（クリップ、並べ替え、重なりと隣接の併合）。
-pub fn canonical_ranges(ranges: &[(u32, u32)]) -> Vec<(u32, u32)> {
+/// 区間の列を正規化する（クリップ、並べ替え、重なりと隣接の併合）。Lean の `normalizeRanges` と同じ。
+pub fn normalize_ranges(ranges: &[(u32, u32)]) -> Vec<(u32, u32)> {
     let mut clipped = Vec::new();
     for &(lo, hi) in ranges {
         clip_range(lo, hi, &mut clipped);
@@ -93,11 +93,6 @@ pub fn canonical_ranges(ranges: &[(u32, u32)]) -> Vec<(u32, u32)> {
         merged.push(range);
     }
     merged
-}
-
-/// 区間の列を正規化する（クリップ、並べ替え、併合）。Lean の `normalizeRanges` と同じ。
-pub fn normalize_ranges(ranges: &[(u32, u32)]) -> Vec<(u32, u32)> {
-    canonical_ranges(ranges)
 }
 
 /// スカラー値 `n` が区間の列に入るか。
@@ -200,8 +195,6 @@ pub struct RegexArena {
     empty_id: RegexId,
     epsilon_id: RegexId,
     normalize_cache: HashMap<RegexId, RegexId>,
-    nullable_cache: HashMap<RegexId, bool>,
-    concat_cons_cache: HashMap<(RegexId, RegexId), RegexId>,
 }
 
 impl RegexArena {
@@ -213,8 +206,6 @@ impl RegexArena {
             empty_id: RegexId(0),
             epsilon_id: RegexId(0),
             normalize_cache: HashMap::new(),
-            nullable_cache: HashMap::new(),
-            concat_cons_cache: HashMap::new(),
         };
         arena.empty_id = arena.intern_node(RegexNode::Empty);
         arena.epsilon_id = arena.intern_node(RegexNode::Epsilon);
@@ -439,57 +430,6 @@ impl RegexArena {
         }
     }
 
-    /// 正規化した二つの項をこの順に連結し、正規化した連結を返す。Lean の `normalize` の連結と同じ。
-    pub fn concat_cons(&mut self, head: RegexId, tail: RegexId) -> RegexId {
-        if head == self.empty_id || tail == self.empty_id {
-            return self.empty_id;
-        }
-        if head == self.epsilon_id {
-            return tail;
-        }
-        if tail == self.epsilon_id {
-            return head;
-        }
-        if let Some(&found) = self.concat_cons_cache.get(&(head, tail)) {
-            return found;
-        }
-        let mut parts: Vec<RegexId> = Vec::new();
-        match self.node(head).cloned() {
-            Some(RegexNode::Concat(inner)) => parts.extend(inner),
-            Some(_) => parts.push(head),
-            None => {}
-        }
-        match self.node(tail).cloned() {
-            Some(RegexNode::Concat(outer)) => parts.extend(outer),
-            Some(_) => parts.push(tail),
-            None => {}
-        }
-        let empty = self.empty_id;
-        let epsilon = self.epsilon_id;
-        let mut flat = Vec::new();
-        for part in parts {
-            if part == empty {
-                self.concat_cons_cache.insert((head, tail), empty);
-                return empty;
-            }
-            if part != epsilon {
-                flat.push(part);
-            }
-        }
-        let result = match flat.as_slice() {
-            [] => epsilon,
-            [only] => *only,
-            _ => self.intern_concat(flat),
-        };
-        self.concat_cons_cache.insert((head, tail), result);
-        result
-    }
-
-    /// 本体が正規化済みの繰り返しを正規化する。
-    pub fn normalized_repeat(&mut self, body: RegexId, lo: u32, hi: Option<u32>) -> RegexId {
-        self.normalize_repeat(body, lo, hi)
-    }
-
     /// 正規表現を正規化する。Lean の `Regex.normalize` と同じ結果を返す。
     pub fn normalize(&mut self, id: RegexId) -> RegexId {
         if let Some(&normalized) = self.normalize_cache.get(&id) {
@@ -511,61 +451,6 @@ impl RegexArena {
         };
         self.normalize_cache.insert(id, result);
         result
-    }
-
-    /// 空文字列に一致するか。Lean の `Regex.nullable` と同じ。
-    pub fn nullable(&mut self, id: RegexId) -> bool {
-        if let Some(&value) = self.nullable_cache.get(&id) {
-            return value;
-        }
-        let Some(node) = self.node(id).cloned() else {
-            return false;
-        };
-        let value = match node {
-            RegexNode::Empty => false,
-            RegexNode::Epsilon => true,
-            RegexNode::CharClass(_) => false,
-            RegexNode::Concat(parts) => {
-                let mut all = true;
-                for part in parts {
-                    if !self.nullable(part) {
-                        all = false;
-                        break;
-                    }
-                }
-                all
-            }
-            RegexNode::Alt(parts) => {
-                let mut any = false;
-                for part in parts {
-                    if self.nullable(part) {
-                        any = true;
-                        break;
-                    }
-                }
-                any
-            }
-            RegexNode::Repeat { body, lo, hi } => match hi {
-                Some(n) => {
-                    if n < lo {
-                        false
-                    } else if lo == 0 {
-                        true
-                    } else {
-                        self.nullable(body)
-                    }
-                }
-                None => {
-                    if lo == 0 {
-                        true
-                    } else {
-                        self.nullable(body)
-                    }
-                }
-            },
-        };
-        self.nullable_cache.insert(id, value);
-        value
     }
 
     /// 構文木に現れる文字の集まりの区間を全て集める。

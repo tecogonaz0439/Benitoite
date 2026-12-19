@@ -22,8 +22,12 @@ use super::coefficient::{Binary, binary};
 use super::keys::KeyTable;
 use super::outcome::{Candidate, Counterexample, UnrealizedReason};
 use super::query::LogicQuery;
+use super::regex::{
+    meter_regex_state, pred_mentions_regex, regex_match_atom_signed, regex_pattern_atom_signed,
+};
 use super::steps::{ActionSink, Operation, Phase, ProofStop, StepMeter};
 use super::term::clone_term;
+use crate::string_pattern::{RegexArena, parse, shortest_string_with};
 use crate::types::refine::{Measure, Pred, Sort, Term, TermVar};
 
 /// 候補の組み立ての段。探索の葉で行うので、探索の段で数える。
@@ -170,6 +174,8 @@ enum Realized {
     Set(i128),
     /// 文字の符号位置。
     Character(i128),
+    /// 最短の反例文字列。
+    String(String),
 }
 
 impl Realized {
@@ -200,6 +206,7 @@ impl Realized {
             (Realized::Character(existing), Realized::Character(next)) => {
                 conflict(*existing != next)
             }
+            (Realized::String(existing), Realized::String(next)) => conflict(*existing != next),
             // 同じ変数を二つの形（整数の変数と長さなど）で写すことはできない。
             _ => Some(UnrealizedReason::UnsupportedKey),
         }
@@ -267,6 +274,37 @@ pub fn realize<S: ActionSink>(
             return Ok(Err(with_reason(candidate, reason)));
         }
     }
+    if query.premises.iter().any(pred_mentions_regex) || pred_mentions_regex(&query.goal) {
+        match collect_regex_assignments(query, meter)? {
+            Ok(values) => {
+                for (variable, text) in values {
+                    if let Some(existing) = realized.get(&variable) {
+                        match existing {
+                            Realized::String(existing_text) if existing_text == &text => {}
+                            Realized::String(_)
+                            | Realized::Integer(_)
+                            | Realized::Bytes(_)
+                            | Realized::List(_)
+                            | Realized::Map(_)
+                            | Realized::Set(_)
+                            | Realized::Character(_) => {
+                                return Ok(Err(with_reason(
+                                    candidate,
+                                    UnrealizedReason::UnsupportedKey,
+                                )));
+                            }
+                            Realized::StringLengths { .. } => {
+                                realized.insert(variable, Realized::String(text));
+                            }
+                        }
+                    } else {
+                        realized.insert(variable, Realized::String(text));
+                    }
+                }
+            }
+            Err(reason) => return Ok(Err(with_reason(candidate, reason))),
+        }
+    }
     // 鍵に現れない変数は、原子の中にだけ現れる。その値を問い合わせから作れない。
     if !variables_are_realized(query, &realized, meter)? {
         return Ok(Err(with_reason(
@@ -297,6 +335,128 @@ pub fn realize<S: ActionSink>(
         return Ok(Err(with_reason(candidate, UnrealizedReason::GoalNotFalse)));
     }
     Ok(Ok(Counterexample { assignment }))
+}
+
+/// 問い合わせの前提を真、結論を偽にするための正規表現の制約を集める。
+///
+/// 対象とパターンが変数でない閉じた文字列のときだけ制約にし、それ以外の形や
+/// 変数パターンは実現しない理由として断る（誤った反例を作らない）。
+fn collect_regex_assignments<S: ActionSink>(
+    query: &LogicQuery,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Result<BTreeMap<TermVar, String>, UnrealizedReason>, ProofStop> {
+    let mut constraints: BTreeMap<TermVar, Vec<(String, bool)>> = BTreeMap::new();
+    for premise in &query.premises {
+        if let Err(reason) = collect_regex_pred(premise, true, &mut constraints, meter)? {
+            return Ok(Err(reason));
+        }
+    }
+    if let Err(reason) = collect_regex_pred(&query.goal, false, &mut constraints, meter)? {
+        return Ok(Err(reason));
+    }
+    let mut values = BTreeMap::new();
+    for (variable, items) in constraints {
+        meter.work(REALIZE_PHASE, Operation::Node)?;
+        if query.sorts.get(&variable) != Some(Sort::String) {
+            return Ok(Err(UnrealizedReason::UnsupportedKey));
+        }
+        let mut arena = RegexArena::new();
+        let mut pos = Vec::new();
+        let mut neg = Vec::new();
+        for (pattern, must_match) in items {
+            meter.work(REALIZE_PHASE, Operation::CompareWord)?;
+            match parse(&mut arena, &pattern) {
+                Ok(id) => {
+                    if must_match {
+                        pos.push(id);
+                    } else {
+                        neg.push(id);
+                    }
+                }
+                Err(_) => {
+                    if must_match {
+                        return Ok(Err(UnrealizedReason::UnsupportedKey));
+                    }
+                }
+            }
+        }
+        let Some(text) =
+            shortest_string_with(&mut arena, &pos, &neg, 4096, |arena_for_state, state| {
+                meter_regex_state(REALIZE_PHASE, arena_for_state, state, meter)
+            })?
+        else {
+            return Ok(Err(UnrealizedReason::UnsupportedKey));
+        };
+        values.insert(variable, text);
+    }
+    Ok(Ok(values))
+}
+
+fn collect_regex_pred<S: ActionSink>(
+    pred: &Pred,
+    desired: bool,
+    constraints: &mut BTreeMap<TermVar, Vec<(String, bool)>>,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Result<(), UnrealizedReason>, ProofStop> {
+    if !pred_mentions_regex(pred) {
+        return Ok(Ok(()));
+    }
+    meter.work(REALIZE_PHASE, Operation::Node)?;
+    match pred {
+        Pred::Not(inner) => collect_regex_pred(inner, !desired, constraints, meter),
+        Pred::And(left, right) if desired => {
+            if let Err(reason) = collect_regex_pred(left, true, constraints, meter)? {
+                return Ok(Err(reason));
+            }
+            collect_regex_pred(right, true, constraints, meter)
+        }
+        Pred::Or(left, right) if !desired => {
+            if let Err(reason) = collect_regex_pred(left, false, constraints, meter)? {
+                return Ok(Err(reason));
+            }
+            collect_regex_pred(right, false, constraints, meter)
+        }
+        Pred::And(..) | Pred::Or(..) => Ok(Err(UnrealizedReason::UnsupportedKey)),
+        Pred::Compare { .. } => {
+            if let Some((text, pattern, internal)) = regex_match_atom_signed(pred) {
+                let Term::Var(variable) = text else {
+                    return Ok(if matches!(text, Term::String(_)) {
+                        Ok(())
+                    } else {
+                        Err(UnrealizedReason::UnsupportedKey)
+                    });
+                };
+                let Term::String(pattern) = pattern else {
+                    return Ok(Err(UnrealizedReason::UnsupportedKey));
+                };
+                let must_match = if desired { internal } else { !internal };
+                constraints
+                    .entry(variable.clone())
+                    .or_default()
+                    .push((pattern.to_string(), must_match));
+                Ok(Ok(()))
+            } else if let Some((pattern, _internal)) = regex_pattern_atom_signed(pred) {
+                Ok(if matches!(pattern, Term::String(_)) {
+                    Ok(())
+                } else {
+                    Err(UnrealizedReason::UnsupportedKey)
+                })
+            } else {
+                Ok(Ok(()))
+            }
+        }
+        Pred::True
+        | Pred::False
+        | Pred::Eq(..)
+        | Pred::Le(..)
+        | Pred::Lt(..)
+        | Pred::FloatClass { .. }
+        | Pred::DecimalRepresented(_)
+        | Pred::CharactersIn { .. }
+        | Pred::Member { .. }
+        | Pred::ConstructorIs { .. }
+        | Pred::ObsEq(..) => Ok(Ok(())),
+    }
 }
 
 /// 鍵の一組を、変数と具体値の種類へ写す。写せなければ理由を返す。
@@ -526,6 +686,14 @@ fn build_value<S: ActionSink>(
             };
             meter.work(REALIZE_PHASE, Operation::Element)?;
             Term::Character(character)
+        }
+        Realized::String(text) => {
+            let Ok(bytes) = u64::try_from(text.len()) else {
+                return Err(exhaust_budget(meter));
+            };
+            meter.work(REALIZE_PHASE, Operation::Element)?;
+            meter.work_many(REALIZE_PHASE, Operation::ReadByte, bytes)?;
+            Term::String(Arc::from(text))
         }
     };
     Ok(Ok(built))

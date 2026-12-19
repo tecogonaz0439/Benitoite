@@ -11,10 +11,14 @@ pub mod syntax;
 pub use bounds::{LengthBounds, chars_within, length_bounds};
 pub use format::{format_witness, print_regex};
 pub use parser::{ParseError, ParseErrorReason, parse};
-pub use runtime::{RuntimeArena, RuntimeId, RuntimeTable, matches_chars, matches_string};
+pub use runtime::{
+    MatchWork, RuntimeArena, RuntimeEvaluator, RuntimeId, RuntimeTable, matches_chars,
+    matches_string, matches_string_work,
+};
 pub use state::{
-    RegexState, check_witness, deriv_state, inclusion_witness, initial_state, normalize_state,
-    reachable_states, state_bad, state_partition,
+    Expansion, ExpansionOutcome, RegexState, check_witness, deriv_state, expand_states,
+    inclusion_witness, inclusion_witness_with, initial_state, normalize_state, reachable_states,
+    shortest_string, shortest_string_with, state_bad, state_partition,
 };
 pub use syntax::{
     DEPTH_LIMIT, REPEAT_LIMIT, RegexArena, RegexId, RegexNode, SIZE_LIMIT, TABLE_LIMIT,

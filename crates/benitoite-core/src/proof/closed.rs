@@ -25,6 +25,7 @@ use super::steps::{ActionSink, Operation, Phase, ProofStop, StepMeter};
 use super::term::{check_sorts, clone_term, term_eq};
 use super::wide::WideInt;
 use crate::base::{BindingId, NodeId};
+use crate::string_pattern::{RegexArena, RegexId, matches_string_work, parse};
 use crate::types::refine::{
     Comparison, ConName, FieldRef, FloatClass, FloatWidth, LogicBuiltin, Measure, Pred, Sort,
     SortCtx, SortSlot, SymbolRef, Term, TermVar,
@@ -699,7 +700,10 @@ fn eval_term_flagged<S: ActionSink>(
                         let result = match builtin {
                             LogicBuiltin::IntDiv => left_i128.checked_div(right_i128),
                             LogicBuiltin::IntMod => left_i128.checked_rem(right_i128),
-                            LogicBuiltin::ListAt | LogicBuiltin::ListSlice => None,
+                            LogicBuiltin::ListAt
+                            | LogicBuiltin::ListSlice
+                            | LogicBuiltin::RegexMatch
+                            | LogicBuiltin::RegexPattern => None,
                         };
                         match result {
                             Some(result) => Some(ClosedValue::Integer(WideInt::from_i128(
@@ -774,6 +778,9 @@ fn eval_term_flagged<S: ActionSink>(
                             None
                         }
                     }
+                    LogicBuiltin::RegexMatch | LogicBuiltin::RegexPattern => {
+                        regex_builtin_value(builtin, &args, phase, meter)?
+                    }
                 };
                 let Some(observed) = observed else {
                     values.push(None);
@@ -796,11 +803,78 @@ fn eval_term_flagged<S: ActionSink>(
     values.pop().ok_or(ProofStop::Malformed)
 }
 
+/// 正規表現のパターンを解析し、パターンの文字の読取りと解析した木の大きさを数える。
+fn parse_regex_metered<S: ActionSink>(
+    arena: &mut RegexArena,
+    pattern: &str,
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Option<RegexId>, ProofStop> {
+    let Ok(id) = parse(arena, pattern) else {
+        return Ok(None);
+    };
+    let remaining = meter.remaining();
+    if remaining == 0 {
+        return Err(ProofStop::StepsExhausted);
+    }
+    let Some(nodes) = arena.expanded_nodes(id, remaining) else {
+        match meter.work_many(phase, Operation::Node, remaining.saturating_add(1)) {
+            Ok(()) | Err(_) => return Err(ProofStop::StepsExhausted),
+        }
+    };
+    meter.work_many(phase, Operation::Node, nodes)?;
+    Ok(Some(id))
+}
+
+/// `regexMatch` と `regexPattern` の閉じた評価。解析したパターンの大きさと、
+/// 評価器が実際に調べた節の数を数える。二か所の呼び出しはこの関数を通す。
+fn regex_builtin_value<S: ActionSink>(
+    builtin: LogicBuiltin,
+    args: &[Option<ClosedValue>],
+    phase: Phase,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<Option<ClosedValue>, ProofStop> {
+    match builtin {
+        LogicBuiltin::RegexMatch => {
+            let [
+                Some(ClosedValue::Term(Term::String(text))),
+                Some(ClosedValue::Term(Term::String(pattern))),
+            ] = args
+            else {
+                return Ok(None);
+            };
+            let mut arena = RegexArena::new();
+            let Some(id) = parse_regex_metered(&mut arena, pattern.as_ref(), phase, meter)? else {
+                return Ok(Some(ClosedValue::Term(Term::Boolean(false))));
+            };
+            let work = matches_string_work(&mut arena, id, text.as_ref());
+            meter.work_many(phase, Operation::Node, work.nodes)?;
+            Ok(Some(ClosedValue::Term(Term::Boolean(work.matched))))
+        }
+        LogicBuiltin::RegexPattern => {
+            let [Some(ClosedValue::Term(Term::String(pattern)))] = args else {
+                return Ok(None);
+            };
+            let mut arena = RegexArena::new();
+            let valid = parse_regex_metered(&mut arena, pattern.as_ref(), phase, meter)?.is_some();
+            Ok(Some(ClosedValue::Term(Term::Boolean(valid))))
+        }
+        LogicBuiltin::IntDiv
+        | LogicBuiltin::IntMod
+        | LogicBuiltin::ListAt
+        | LogicBuiltin::ListSlice => Ok(None),
+    }
+}
+
 /// 組込みの論理関数の引数の数。
 fn builtin_arity(builtin: LogicBuiltin) -> usize {
     match builtin {
-        LogicBuiltin::IntDiv | LogicBuiltin::IntMod | LogicBuiltin::ListAt => 2,
+        LogicBuiltin::IntDiv
+        | LogicBuiltin::IntMod
+        | LogicBuiltin::ListAt
+        | LogicBuiltin::RegexMatch => 2,
         LogicBuiltin::ListSlice => 3,
+        LogicBuiltin::RegexPattern => 1,
     }
 }
 
@@ -1637,7 +1711,11 @@ fn interpret_builtin_app<S: ActionSink>(
     let mut aligned = Vec::with_capacity(arguments.len());
     for (slot, signature_slot) in arguments.iter().zip(signature.iter()) {
         let Some(term) = slot else {
-            aligned.push(None);
+            if matches!(view_sort(signature_slot), Some(Sort::String)) {
+                aligned.push(Some(ClosedValue::Term(Term::String(Arc::from("")))));
+            } else {
+                aligned.push(None);
+            }
             continue;
         };
         let Some(value) = interpret_in(term, None, phase, meter)? else {
@@ -1667,7 +1745,10 @@ fn interpret_builtin_app<S: ActionSink>(
                     let result = match builtin {
                         LogicBuiltin::IntDiv => left.checked_div(right),
                         LogicBuiltin::IntMod => left.checked_rem(right),
-                        LogicBuiltin::ListAt | LogicBuiltin::ListSlice => None,
+                        LogicBuiltin::ListAt
+                        | LogicBuiltin::ListSlice
+                        | LogicBuiltin::RegexMatch
+                        | LogicBuiltin::RegexPattern => None,
                     };
                     match result {
                         Some(result) => Some(ClosedValue::Integer(WideInt::from_i128(
@@ -1738,6 +1819,9 @@ fn interpret_builtin_app<S: ActionSink>(
             }
             _ => None,
         },
+        LogicBuiltin::RegexMatch | LogicBuiltin::RegexPattern => {
+            regex_builtin_value(builtin, &aligned, phase, meter)?
+        }
     };
     let result = match observed {
         Some(value) => align_closed_value(expected, value, phase, meter)?,
@@ -5209,5 +5293,77 @@ mod tests {
             arguments: vec![Some(list()), Some(integer(1)), Some(integer(3))],
         };
         assert_eq!(integer_value(run_term(&wrong_result)), Some(0));
+    }
+    #[test]
+    fn regex_builtin_closed_evaluation_forms() {
+        use crate::types::refine::{Comparison, regex_match_app, regex_pattern_app};
+        let run = |pred: &Pred| {
+            with_meter(u64::MAX, NoRecord, |meter| {
+                eval_pred(pred, Phase::Realize, meter)
+            })
+            .0
+            .expect("closed regex evaluation stopped")
+        };
+        let text = Term::String(Arc::from("ab"));
+        let pattern = Term::String(Arc::from("a."));
+        let matched = regex_match_app(text.clone(), pattern);
+        let positive = Pred::Compare {
+            sort: Sort::Boolean,
+            op: Comparison::Eq,
+            left: matched.clone(),
+            right: Term::Boolean(true),
+        };
+        let negative_eq = Pred::Compare {
+            sort: Sort::Boolean,
+            op: Comparison::Eq,
+            left: matched.clone(),
+            right: Term::Boolean(false),
+        };
+        let negative_ne = Pred::Compare {
+            sort: Sort::Boolean,
+            op: Comparison::Ne,
+            left: matched,
+            right: Term::Boolean(true),
+        };
+        assert_eq!(run(&positive), Some(true));
+        assert_eq!(run(&negative_eq), Some(false));
+        assert_eq!(run(&negative_ne), Some(false));
+
+        let invalid = regex_match_app(text.clone(), Term::String(Arc::from("[")));
+        let invalid_positive = Pred::Compare {
+            sort: Sort::Boolean,
+            op: Comparison::Eq,
+            left: invalid.clone(),
+            right: Term::Boolean(true),
+        };
+        let invalid_negative = Pred::Compare {
+            sort: Sort::Boolean,
+            op: Comparison::Eq,
+            left: invalid,
+            right: Term::Boolean(false),
+        };
+        assert_eq!(run(&invalid_positive), Some(false));
+        assert_eq!(run(&invalid_negative), Some(true));
+
+        let valid_pattern = regex_pattern_app(Term::String(Arc::from("a.")));
+        let invalid_pattern = regex_pattern_app(Term::String(Arc::from("[")));
+        assert_eq!(
+            run(&Pred::Compare {
+                sort: Sort::Boolean,
+                op: Comparison::Eq,
+                left: valid_pattern,
+                right: Term::Boolean(true),
+            }),
+            Some(true)
+        );
+        assert_eq!(
+            run(&Pred::Compare {
+                sort: Sort::Boolean,
+                op: Comparison::Eq,
+                left: invalid_pattern,
+                right: Term::Boolean(true),
+            }),
+            Some(false)
+        );
     }
 }

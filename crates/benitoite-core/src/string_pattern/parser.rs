@@ -3,8 +3,8 @@
 use std::fmt;
 
 use super::syntax::{
-    DEPTH_LIMIT, REPEAT_LIMIT, RegexArena, RegexId, SIZE_LIMIT, canonical_ranges,
-    complement_ranges, is_scalar,
+    DEPTH_LIMIT, REPEAT_LIMIT, RegexArena, RegexId, SIZE_LIMIT, complement_ranges, is_scalar,
+    normalize_ranges,
 };
 
 /// 解析を断る理由。
@@ -328,7 +328,7 @@ fn parse_class(
         };
         if c == ']' {
             let after = position.saturating_add(1);
-            let canonical = canonical_ranges(&items);
+            let canonical = normalize_ranges(&items);
             let final_ranges = if negated {
                 complement_ranges(&canonical)
             } else {
@@ -417,7 +417,7 @@ pub fn parse(arena: &mut RegexArena, pattern: &str) -> Result<RegexId, ParseErro
     let mut alts: Vec<RegexId> = Vec::new();
     let mut alts_size: u64 = 0;
     let mut stack: Vec<Frame> = Vec::new();
-    let dot = arena.intern_char_class(canonical_ranges(&[(0, 9), (11, 0x10FFFF)]));
+    let dot = arena.intern_char_class(normalize_ranges(&[(0, 9), (11, 0x10FFFF)]));
 
     while let Some(&c) = chars.get(position) {
         match c {
