@@ -434,6 +434,7 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
                 });
                 param_bindings.push(id);
             }
+            ctx.record_user_annotation_type(&t);
             ctx.record_type(p.id, t);
         }
         // 結果型も引数を同じ局所の番号で参照する。`return` と本体の末尾の値の
@@ -444,6 +445,7 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
             lift(&ctx.scheme.ret)
         };
         ctx.ret = Some(ret.clone());
+        ctx.record_user_annotation_type(&ret);
         let ty = ctx.block(block);
         let end = body_end(block);
         ctx.body_returns.insert(
@@ -831,17 +833,22 @@ pub(super) fn name(ctx: &mut Body<'_, '_>, e: &NameExpr, direct_with: bool) -> I
             // ままにし、関係は欄の束縛を鍵にした `record_refinements` から結果へ足す。
             // 関係は自己（番号 0）と引数（番号 1）だけを読み、呼び出しは関係を持つ署名の
             // 結果として引数を値の項かスロットへ置き換える。
-            match (ctx.decls.out.record_refinements.get(id), function) {
-                (Some(pred), ITy::Fn(inner)) => ITy::Fn(Box::new(IFnTy {
-                    contract: inner.contract.clone(),
-                    params: inner.params.clone(),
-                    ret: ITy::Refined(Box::new(IRefinedTy {
+            let relation = ctx.decls.out.record_refinements.get(id).cloned();
+            match (relation, function) {
+                (Some(pred), ITy::Fn(inner)) => {
+                    let ret = ITy::Refined(Box::new(IRefinedTy {
                         base: inner.ret.clone(),
                         binder: BinderName("value".to_string()),
-                        pred: crate::types::refine::SharedPred::new(pred.clone()),
-                    })),
-                    effect: inner.effect.clone(),
-                })),
+                        pred: crate::types::refine::SharedPred::new(pred),
+                    }));
+                    ctx.record_processor_relation_type(&ret);
+                    ITy::Fn(Box::new(IFnTy {
+                        contract: inner.contract.clone(),
+                        params: inner.params.clone(),
+                        ret,
+                        effect: inner.effect.clone(),
+                    }))
+                }
                 (_, function) => function,
             }
         }
@@ -2601,7 +2608,11 @@ fn lambda_param_type(
     };
     // 注釈は本体の局所を `Local` で参照する。署名の型と同じ規約で、前の引数を
     // 指す番号があれば局所へ移す（入れ子の関数型の引数はそのまま残す）。
-    bind_param_locals(index, &t, param_bindings)
+    let bound = bind_param_locals(index, &t, param_bindings);
+    if param.ty.is_some() {
+        ctx.record_user_annotation_type(&bound);
+    }
+    bound
 }
 
 #[inline(never)]
@@ -4355,7 +4366,8 @@ fn lambda_annotated_result(
     } else {
         ty.clone()
     };
-    ctx.lambda_return_expected.push(Some(annotated));
+    ctx.lambda_return_expected.push(Some(annotated.clone()));
+    ctx.record_user_annotation_type(&annotated);
     let ty = ctx.solver.known(ty);
     if all_params {
         bind_result_locals(&ty, param_bindings)

@@ -16840,7 +16840,7 @@ fn inference_iterations_use_base_join_guides_and_raise_bodies_accept() {
 
 #[test]
 fn cutoff_inference_note_names_the_limit() {
-    let source = "record Bounds\n  cap: Integer{v | v <= 10}\nend record\nfunction flip(xs: List[Integer], b: Bounds) -> Integer{v | 0 <= v}\n  bind k <- Bounds.cap(b)\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let source = "@proofSteps(3000)\nfunction flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function\n";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics
@@ -16856,7 +16856,7 @@ fn cutoff_inference_note_names_the_limit() {
         error
             .notes
             .iter()
-            .any(|note| note.contains("stopped at the proof step limit of 100000")),
+            .any(|note| note.contains("stopped at the proof step limit of 3000")),
         "{:?}",
         error.notes
     );
@@ -16998,4 +16998,96 @@ end function
             .iter()
             .any(|work| work.candidate_binding.is_some())
     );
+}
+
+#[test]
+fn record_field_candidates_require_annotations_and_ignore_unrelated_records() {
+    let main = "function main() -> Unit\n  ()\nend function\n";
+    let fold = "function flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\n";
+    let bounds = "record Bounds\n  cap: Integer{v | v <= 10}\nend record\n";
+    let none = format!("{fold}{main}");
+    let unused = format!("{bounds}{fold}{main}");
+    let param = format!(
+        "{bounds}function flip(xs: List[Integer], b: Bounds) -> Integer{{v | 0 <= v}}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\n{main}"
+    );
+    let annot = "function flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r: Integer{v | 0 <= v and v <= 10} <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\n";
+    let annot = format!("{annot}{main}");
+    let projected = format!(
+        "{bounds}function flip(xs: List[Integer], b: Bounds) -> Integer{{v | 0 <= v}}\n  bind k <- Bounds.cap(b)\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\n{main}"
+    );
+    let projected_annot = format!(
+        "{bounds}function flip(xs: List[Integer], b: Bounds) -> Integer{{v | 0 <= v}}\n  bind k <- Bounds.cap(b)\n  bind r: Integer{{v | 0 <= v and v <= 10}} <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\n{main}"
+    );
+    let config = "record Config\n  a0: Integer{v | 0 <= v}\n  b0: Integer{v | v <= 0}\n  a1: Integer{v | 1 <= v}\n  b1: Integer{v | v <= 1}\n  a2: Integer{v | 2 <= v}\n  b2: Integer{v | v <= 2}\n  a3: Integer{v | 3 <= v}\n  b3: Integer{v | v <= 3}\nend record\n";
+    let cfg_unused = format!(
+        "{config}function f(xs: List[Integer{{v | 0 < v}}]) -> Integer{{v | 0 <= v}}\n  return List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\nend function\n{main}"
+    );
+    let cfg_param = format!(
+        "{config}function f(g: Config, xs: List[Integer{{v | 0 < v}}]) -> Integer{{v | 0 <= v}}\n  return List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\nend function\n{main}"
+    );
+    let perf = "record R0\n  a: Integer{v | 0 <= v}\n  b: Integer{v | v <= 0}\nend record\nrecord R1\n  a: Integer{v | 1 <= v}\n  b: Integer{v | v <= 1}\nend record\nrecord R2\n  a: Integer{v | 2 <= v}\n  b: Integer{v | v <= 2}\nend record\nrecord R3\n  a: Integer{v | 3 <= v}\n  b: Integer{v | v <= 3}\nend record\nfunction needPos(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction f(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}\n  return List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    for (name, source) in [
+        ("annot", annot.as_str()),
+        ("projected_annot", projected_annot.as_str()),
+        ("cfg_unused", cfg_unused.as_str()),
+        ("cfg_param", cfg_param.as_str()),
+        ("perf", perf),
+    ] {
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics.iter().all(|d| !d.is_error()),
+            "{name}: {diagnostics:#?}"
+        );
+    }
+    for (name, source) in [
+        ("none", &none),
+        ("unused", &unused),
+        ("param", &param),
+        ("projected", &projected),
+    ] {
+        let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.code == Some(crate::diag::DiagCode::E0474)),
+            "{name}: {diagnostics:#?}"
+        );
+        let notes = diagnostics
+            .iter()
+            .flat_map(|d| d.notes.iter())
+            .collect::<Vec<_>>();
+        assert!(
+            notes.iter().all(|note| !note.contains("Bounds.cap")),
+            "{notes:?}"
+        );
+        assert!(
+            notes
+                .iter()
+                .all(|note| !note.contains("stopped at the proof step limit")),
+            "{notes:?}"
+        );
+        assert!(
+            out.join_guides
+                .iter()
+                .all(|(_, ty)| !format!("{ty:?}").contains("Bounds"))
+        );
+    }
+    let work = |source: &str| {
+        let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.code == Some(crate::diag::DiagCode::E0474)),
+            "{diagnostics:#?}"
+        );
+        out.condition_work
+            .iter()
+            .filter(|work| work.candidate_binding.is_some())
+            .map(|work| (work.queries, work.total_used))
+            .collect::<Vec<_>>()
+    };
+    let base = work(&none);
+    assert!(!base.is_empty());
+    assert_eq!(work(&unused), base);
+    assert_eq!(work(&param), base);
 }

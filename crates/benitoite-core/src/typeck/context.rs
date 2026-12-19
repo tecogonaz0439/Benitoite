@@ -366,6 +366,13 @@ pub(super) struct Body<'a, 'd> {
     pub expr_types: BodyNodeMap<ITy>,
     pub candidate_joins: bool,
     pub candidate_probe: bool,
+    /// 処理系が作った関係の型（欄の取り出しの結果など）。結合と推論の候補に集めない。
+    pub processor_relation_types: Vec<ITy>,
+    /// 利用者が本体の署名・注釈に書いた型。関係の形でも候補から除かない。
+    pub user_annotation_types: Vec<ITy>,
+    /// レコードの構築・更新で実際に書いた欄の宣言の型。構成子の引数の
+    /// 行き先として候補に使う（全レコードの欄は走査しない）。
+    pub constructor_argument_types: Vec<ITy>,
     pub join_candidates: Vec<ITy>,
     pub fixed_joins: std::sync::Arc<HashMap<NodeId, ITy>>,
     pub source_effects: BodyNodeMap<IEffect>,
@@ -569,27 +576,87 @@ impl<'a, 'd> Body<'a, 'd> {
             });
     }
 
+    /// 利用者が書いた型を、候補から関係の型を除くときの例外として覚える。
+    pub(super) fn record_user_annotation_type(&mut self, ty: &ITy) {
+        if matches!(ty, ITy::Refined(_))
+            && !self.user_annotation_types.iter().any(|known| known == ty)
+        {
+            self.user_annotation_types.push(ty.clone());
+        }
+    }
+
+    /// レコードの構築・更新で書いた欄の宣言の型を、構成子の引数の候補として覚える。
+    pub(super) fn record_constructor_argument_type(&mut self, ty: &ITy) {
+        if matches!(ty, ITy::Refined(_))
+            && !self
+                .constructor_argument_types
+                .iter()
+                .any(|known| known == ty)
+        {
+            self.constructor_argument_types.push(ty.clone());
+        }
+        self.record_user_annotation_type(ty);
+    }
+
+    /// 処理系が作った関係の型を、候補から除く対象として覚える。
+    pub(super) fn record_processor_relation_type(&mut self, ty: &ITy) {
+        if matches!(ty, ITy::Refined(_))
+            && !self
+                .processor_relation_types
+                .iter()
+                .any(|known| known == ty)
+        {
+            self.processor_relation_types.push(ty.clone());
+        }
+    }
+
+    /// 処理系が作った関係の型で、利用者の書いた型としても現れていないものか。
+    pub(super) fn is_processor_relation_type(&self, ty: &ITy) -> bool {
+        matches!(ty, ITy::Refined(_))
+            && self
+                .processor_relation_types
+                .iter()
+                .any(|known| known == ty)
+            && !self.user_annotation_types.iter().any(|known| known == ty)
+    }
+
     pub(super) fn collect_join_candidates(&mut self) {
         if !self.candidate_joins {
             return;
         }
         let mut candidates = Vec::new();
+        let mut user_sources = self.user_annotation_types.clone();
+        for ty in &self.constructor_argument_types {
+            collect_join_candidate_ty(ty, &mut candidates);
+            collect_join_candidate_ty(ty, &mut user_sources);
+        }
         if let Some(ret) = &self.ret {
             collect_join_candidate_ty(ret, &mut candidates);
+            collect_join_candidate_ty(ret, &mut user_sources);
         }
         for constraint in &self.constraints {
             match constraint {
                 Constraint::Equal {
                     expected,
                     found: found_ty,
-                    ..
+                    reason,
+                } => {
+                    collect_join_candidate_ty(expected, &mut candidates);
+                    collect_join_candidate_ty(found_ty, &mut candidates);
+                    if matches!(reason.kind, super::infer::ReasonKind::CallArg { index } if index >= 1)
+                    {
+                        collect_join_candidate_ty(expected, &mut user_sources);
+                    }
                 }
-                | Constraint::Flow {
-                    from: expected,
-                    to: found_ty,
-                    ..
+                Constraint::Flow { from, to, reason } => {
+                    collect_join_candidate_ty(from, &mut candidates);
+                    collect_join_candidate_ty(to, &mut candidates);
+                    if matches!(reason.kind, super::infer::ReasonKind::CallArg { index } if index >= 1)
+                    {
+                        collect_join_candidate_ty(to, &mut user_sources);
+                    }
                 }
-                | Constraint::Base {
+                Constraint::Base {
                     from: expected,
                     to: found_ty,
                     ..
@@ -612,6 +679,10 @@ impl<'a, 'd> Body<'a, 'd> {
                 Constraint::Refine(obligation) => {
                     collect_join_candidate_ty(&obligation.from, &mut candidates);
                     collect_join_candidate_ty(&obligation.to, &mut candidates);
+                    if matches!(obligation.reason.kind, super::infer::ReasonKind::CallArg { index } if index >= 1)
+                    {
+                        collect_join_candidate_ty(&obligation.to, &mut user_sources);
+                    }
                 }
                 Constraint::Class { .. } | Constraint::EffSub { .. } => {}
             }
@@ -627,11 +698,13 @@ impl<'a, 'd> Body<'a, 'd> {
         for (_, ty) in self.expr_types.iter() {
             collect_join_candidate_ty(ty, &mut candidates);
         }
-        for (_, fields) in self.decls.out.record_field_types.iter() {
-            for ty in &fields.types {
-                collect_join_candidate_ty(&lift(ty), &mut candidates);
-            }
-        }
+        let candidates: Vec<ITy> = candidates
+            .into_iter()
+            .filter(|candidate| {
+                !self.is_processor_relation_type(candidate)
+                    || user_sources.iter().any(|user| user == candidate)
+            })
+            .collect();
         if self.candidate_probe {
             self.inference_probe_mut().candidates = candidates.clone();
         }
@@ -1689,6 +1762,9 @@ impl<'a, 'd> Body<'a, 'd> {
             expr_types: BodyNodeMap::default(),
             candidate_joins,
             candidate_probe,
+            processor_relation_types: vec![],
+            user_annotation_types: vec![],
+            constructor_argument_types: vec![],
             join_candidates: vec![],
             fixed_joins,
             source_effects: BodyNodeMap::default(),
@@ -2313,6 +2389,7 @@ impl<'a, 'd> Body<'a, 'd> {
             let lifted = lift(&ty);
             if lifted.has_refinement() {
                 self.refined_context = true;
+                self.record_user_annotation_type(&lifted);
             }
             lifted
         }

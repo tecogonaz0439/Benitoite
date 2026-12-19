@@ -100,11 +100,8 @@ pub(super) fn expr(ctx: &mut Body<'_, '_>, e: &RecordExpr) -> ITy {
         Some(fields) if !fields.dependent.is_empty() => fields.dependent.clone(),
         _ => Vec::new(),
     };
-    let declared_fields = if dependent_positions.is_empty() {
-        None
-    } else {
-        super::context::instantiated_field_types(&ctx.decls.out, &ctx.type_args, e.id, id)
-    };
+    let declared_fields =
+        super::context::instantiated_field_types(&ctx.decls.out, &ctx.type_args, e.id, id);
     // 前の欄を参照する欄の義務は、全ての欄の `Arg` を積んだ後に作る。
     let mut pending_fields: Vec<PendingRecordField> = Vec::new();
     // 全体の篩を持つ record の構築と更新は、欄の値のスロットを欄の項にした
@@ -175,6 +172,9 @@ pub(super) fn expr(ctx: &mut Body<'_, '_>, e: &RecordExpr) -> ITy {
             && let Some(p) = params.get(i)
             && let Some(field) = fields.get(i)
         {
+            if let Some(declared_ty) = declared_fields.as_ref().and_then(|types| types.get(i)) {
+                ctx.record_constructor_argument_type(declared_ty);
+            }
             let related = ctx.decls.asts.iter().flat_map(|m| &m.decls).find_map(|d| {
                 let crate::syntax::ast::Item::Record(r) = &d.item else {
                     return None;
