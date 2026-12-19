@@ -636,7 +636,13 @@ impl<'a, 'd> Body<'a, 'd> {
             .into_iter()
             .filter(|candidate| match candidate {
                 ITy::Refined(refined) => !refined.pred.has_free_value(),
-                _ => false,
+                ITy::Var(_)
+                | ITy::Con(..)
+                | ITy::Fn(_)
+                | ITy::Param(_)
+                | ITy::App(..)
+                | ITy::Rigid { .. }
+                | ITy::Error => false,
             })
             .collect();
     }
@@ -1019,7 +1025,10 @@ impl<'a, 'd> Body<'a, 'd> {
                         crate::proof::outcome::Decision::Refuted(counterexample) => {
                             Some(counterexample.clone())
                         }
-                        _ => None,
+                        crate::proof::outcome::Decision::Proved { .. }
+                        | crate::proof::outcome::Decision::Unproved(_)
+                        | crate::proof::outcome::Decision::Unknown(_)
+                        | crate::proof::outcome::Decision::Rejected(_) => None,
                     },
                     RefineVerdict::Mismatch(_)
                     | RefineVerdict::QueryFailed(_)
@@ -1027,12 +1036,16 @@ impl<'a, 'd> Body<'a, 'd> {
                 };
                 let mut failed_leaves = Vec::new();
                 if leaves.len() == 1 {
-                    let leaf = leaves[0].clone();
-                    if state.positions[position]
-                        .terms
-                        .iter()
-                        .any(|term| term.active && term.predicate == leaf)
-                    {
+                    let Some(leaf) = leaves.first().cloned() else {
+                        mark_outcome_positions(outcome, state);
+                        return InferenceFailureOutcome::Stop;
+                    };
+                    if state.positions.get(position).is_some_and(|entry| {
+                        entry
+                            .terms
+                            .iter()
+                            .any(|term| term.active && term.predicate == leaf)
+                    }) {
                         failed_leaves.push(leaf);
                     } else {
                         mark_outcome_positions(outcome, state);
@@ -1164,16 +1177,23 @@ impl<'a, 'd> Body<'a, 'd> {
                 }
                 let mut any = false;
                 for leaf in failed_leaves {
-                    for term in &mut state.positions[position].terms {
-                        if term.active && term.predicate == leaf {
-                            term.active = false;
-                            any = true;
+                    if let Some(entry) = state.positions.get_mut(position) {
+                        for term in &mut entry.terms {
+                            if term.active && term.predicate == leaf {
+                                term.active = false;
+                                any = true;
+                            }
                         }
                     }
                 }
                 if any {
-                    let label = state.positions[position].label.clone();
-                    state.mark_failed_position(&label);
+                    if let Some(label) = state
+                        .positions
+                        .get(position)
+                        .map(|entry| entry.label.clone())
+                    {
+                        state.mark_failed_position(&label);
+                    }
                     InferenceFailureOutcome::Removed
                 } else {
                     mark_outcome_positions(outcome, state);
@@ -1448,7 +1468,7 @@ impl<'a, 'd> Body<'a, 'd> {
         let ret = Some(lift(&scheme.ret));
         let refined_context =
             scheme.params.iter().any(|t| t.has_refinement()) || scheme.ret.has_refinement();
-        let fixed_joins = decls.fixed_join_guides.clone();
+        let fixed_joins = std::sync::Arc::clone(&decls.fixed_join_guides);
         let candidate_joins =
             proof.is_some_and(|proof| decls.candidate_bindings.contains(&proof.definition));
         let candidate_probe = candidate_joins && decls.candidate_probe;
@@ -7098,18 +7118,25 @@ fn remove_terms_in_ty(ty: &Ty, state: &mut super::inference::InferenceLoop) -> b
                     let mut leaves = Vec::new();
                     crate::types::refine::extend_conjuncts(&mut leaves, refined.pred());
                     let mut node_hit = false;
-                    for leaf in leaves {
-                        for term in &mut state.positions[position].terms {
-                            if term.active && term.predicate == leaf {
-                                term.active = false;
-                                node_hit = true;
+                    if let Some(entry) = state.positions.get_mut(position) {
+                        for leaf in leaves {
+                            for term in &mut entry.terms {
+                                if term.active && term.predicate == leaf {
+                                    term.active = false;
+                                    node_hit = true;
+                                }
                             }
                         }
                     }
                     if node_hit {
                         matched = true;
-                        let label = state.positions[position].label.clone();
-                        state.mark_failed_position(&label);
+                        if let Some(label) = state
+                            .positions
+                            .get(position)
+                            .map(|entry| entry.label.clone())
+                        {
+                            state.mark_failed_position(&label);
+                        }
                     }
                 }
                 pending.push(refined.base());
@@ -8200,7 +8227,13 @@ mod tests {
             &crate::base::BindingMap::default(),
             &mut state
         ));
-        assert!(!state.positions[0].terms[0].active);
+        assert!(
+            state
+                .positions
+                .first()
+                .and_then(|entry| entry.terms.first())
+                .is_some_and(|term| !term.active)
+        );
         assert_eq!(state.failed_positions, vec!["type argument 1 of `id`"]);
     }
 }

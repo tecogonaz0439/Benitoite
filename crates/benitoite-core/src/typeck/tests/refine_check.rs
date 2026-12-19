@@ -2413,6 +2413,37 @@ fn cutoff_route_wins_over_refuted_route_and_reports_its_steps() {
 }
 
 #[test]
+fn cutoff_before_refutation_accepts_at_default_limit_and_reports_cutoff_at_40000() {
+    // 選言 16 項の `Unit{u | ...}` を引数に持つ関数の 1 件の義務は、型の経路が先に反証され、
+    // 値の経路の証明は 57,269 歩かかる。既定の上限では受理し、`@proofSteps(40000)` では
+    // 値の経路の打ち切りを型の経路の反証より優先して E0475 を 1 件報告する
+    // （設計書 02-05「Connecting refinement obligations to decision」）。
+    let body = "function cutoffOnValueRoute(x0: Integer, x: Integer, w: Unit{u | x = x0 or x = x0 + 1 or x = x0 + 2 or x = x0 + 3 or x = x0 + 4 or x = x0 + 5 or x = x0 + 6 or x = x0 + 7 or x = x0 + 8 or x = x0 + 9 or x = x0 + 10 or x = x0 + 11 or x = x0 + 12 or x = x0 + 13 or x = x0 + 14 or x = x0 + 15}) -> Integer{v | v >= x0}\n  return x\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let (_, _, out, diagnostics) = check_files(&[("main.bnt", body)], false);
+    assert!(diagnostics.is_empty(), "{diagnostics:#?}");
+    assert_eq!(out.refine_leaves.len(), 1, "{out:#?}");
+    assert_eq!(out.refine_leaves[0].usage.used, 57_269, "{out:#?}");
+    let limited = format!("@proofSteps(40000)\n{body}");
+    let (_, _, out, diagnostics) = check_files(&[("main.bnt", limited.as_str())], false);
+    assert_eq!(diagnostics.len(), 1, "{diagnostics:#?}");
+    assert_eq!(diagnostics[0].code, Some(C::E0475), "{diagnostics:#?}");
+    assert!(
+        diagnostics[0]
+            .notes
+            .iter()
+            .any(|note| note.contains("used 40000 of 40000")),
+        "{diagnostics:#?}"
+    );
+    assert_eq!(out.refine_leaves.len(), 1, "{out:#?}");
+    assert!(
+        out.refine_leaves[0].class == crate::typeck::refine_check::LeafClass::StepsExceeded
+            && out.refine_leaves[0].usage.used == 40_000
+            && out.refine_leaves[0].limit.value == 40_000,
+        "{out:#?}"
+    );
+}
+
+#[test]
 fn dependent_binder_does_not_escape_through_type_variable() {
     // `mk` の型引数 `T` を `k` の引数 `b` の型 `Integer{v | a < v}`
     // へ結ぶと、`Bound(1)` が `k` の引数 `a` を指したまま `g` の結果の位置（深さ 2）で

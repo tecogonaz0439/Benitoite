@@ -1135,11 +1135,13 @@ pub(super) fn candidate_join_type(
             let (ok, used) = candidate_implied(
                 solver,
                 ctx,
-                &source_ty,
-                candidate,
-                source.branch_ctx,
-                source.value.as_ref(),
-                &source.reason,
+                CandidateObligation {
+                    from: &source_ty,
+                    to: candidate,
+                    context: source.branch_ctx,
+                    value: source.value.as_ref(),
+                    reason: &source.reason,
+                },
                 remaining,
                 recorder,
             );
@@ -1148,7 +1150,7 @@ pub(super) fn candidate_join_type(
                 candidate_ok = false;
                 break;
             }
-            if remaining.value == 0 && index + 1 < returning.len() {
+            if remaining.value == 0 && returning.len().saturating_sub(index) > 1 {
                 candidate_ok = false;
                 break;
             }
@@ -1359,17 +1361,28 @@ fn field_ref_declared(adts: &AdtTable, reference: &FieldRef) -> bool {
 }
 
 /// 候補の型 `to` を、枝の文脈と値の候補を使って判定する。打ち切りも候補の棄却として扱う。
+struct CandidateObligation<'a> {
+    from: &'a ITy,
+    to: &'a ITy,
+    context: ValueCtxId,
+    value: Option<&'a super::refine_value::ValueCandidate>,
+    reason: &'a Reason,
+}
+
 fn candidate_implied(
     solver: &Solver,
     ctx: &Body<'_, '_>,
-    from: &ITy,
-    to: &ITy,
-    context: ValueCtxId,
-    value: Option<&super::refine_value::ValueCandidate>,
-    reason: &Reason,
+    obligation: CandidateObligation<'_>,
     limit: StepLimit,
     recorder: &mut super::refine_check::ConditionRecorder,
 ) -> (bool, u64) {
+    let CandidateObligation {
+        from,
+        to,
+        context,
+        value,
+        reason,
+    } = obligation;
     if solver.unresolved_type(from)
         || solver.unresolved_type(to)
         || solver.contains_error(from)

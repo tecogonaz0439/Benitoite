@@ -1711,6 +1711,10 @@ fn data_eq_free_queries_keep_baseline_proof_steps() {
                 ("pos", "type", "unproved", 3491),
                 ("size", "type", "proved", 5102),
                 ("size2", "type", "stepsExceeded", 100000),
+                // 候補の結合の照会。`size2` の `List.length` の呼出しの型引数に
+                // 候補の述語から推論を試す照会が二つ増え、最後の照会の歩数は変わらない。
+                ("size2", "type", "unproved", 6784),
+                ("size2", "type", "unproved", 20203),
             ],
         ),
         (

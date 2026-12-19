@@ -2873,7 +2873,7 @@ fn join_fields(value: &Value, count: &mut usize) {
                 join_fields(item, count);
             }
         }
-        _ => {}
+        Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => {}
     }
 }
 
@@ -5437,7 +5437,7 @@ fn collect_inference_json(value: &Value, key: &str, out: &mut Vec<Value>) {
                 collect_inference_json(item, key, out);
             }
         }
-        _ => {}
+        Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => {}
     }
 }
 
@@ -5704,7 +5704,7 @@ struct TestTempDirectory(PathBuf);
 
 impl Drop for TestTempDirectory {
     fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.0);
+        drop(fs::remove_dir_all(&self.0));
     }
 }
 

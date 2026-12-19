@@ -106,7 +106,13 @@ impl InferencePosition {
 pub(super) fn variable_of(ty: &ITy) -> Option<u32> {
     match ty {
         ITy::Var(TyVar(index)) => Some(*index),
-        _ => None,
+        ITy::Con(..)
+        | ITy::Fn(_)
+        | ITy::Param(_)
+        | ITy::App(..)
+        | ITy::Rigid { .. }
+        | ITy::Error
+        | ITy::Refined(_) => None,
     }
 }
 
@@ -206,7 +212,8 @@ impl InferenceLoop {
 
     pub(crate) fn position_label_by_binder(&self, binder: &str) -> Option<String> {
         self.position_index_by_binder(binder)
-            .map(|index| self.positions[index].label.clone())
+            .and_then(|index| self.positions.get(index))
+            .map(|position| position.label.clone())
     }
 
     pub(crate) fn guidance(&self) -> InferenceAttemptInfo {

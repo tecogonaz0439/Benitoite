@@ -1,0 +1,12 @@
+function needPositive(n: Integer{v | 0 < v}) -> Unit
+  ()
+end function
+
+function pickOne(c: Boolean) -> Unit
+  bind y <- if c then 1 else 0 end if
+  needPositive(n: y)
+end function
+
+function main() -> Unit
+  ()
+end function

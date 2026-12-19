@@ -570,26 +570,22 @@ fn merge_candidate_work(probe: &TypeckOutput, output: &mut TypeckOutput, before_
                 .and_then(|index| output.refine_obligations.get(index))
                 .map(|outcome| outcome.def)
         };
-    let mut index = 0;
-    while index < normal.len() {
-        let binding = binding_of(&normal[index], output);
-        let start = index;
-        index += 1;
-        while index < normal.len() && binding_of(&normal[index], output) == binding {
-            index += 1;
-        }
+    for group in
+        normal.chunk_by(|left, right| binding_of(left, output) == binding_of(right, output))
+    {
+        let binding = group.first().and_then(|work| binding_of(work, output));
         if let Some(binding) = binding
             && let Some(works) = candidates.remove(&binding)
         {
             if before_normal {
                 merged.extend(works);
-                merged.extend(normal[start..index].iter().cloned());
+                merged.extend(group.iter().cloned());
             } else {
-                merged.extend(normal[start..index].iter().cloned());
+                merged.extend(group.iter().cloned());
                 merged.extend(works);
             }
         } else {
-            merged.extend(normal[start..index].iter().cloned());
+            merged.extend(group.iter().cloned());
         }
     }
     for works in candidates.into_values() {

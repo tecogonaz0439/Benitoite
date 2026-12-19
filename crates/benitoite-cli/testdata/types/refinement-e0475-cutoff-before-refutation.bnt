@@ -1,0 +1,8 @@
+@proofSteps(40000)
+function cutoffOnValueRoute(x0: Integer, x: Integer, w: Unit{u | x = x0 or x = x0 + 1 or x = x0 + 2 or x = x0 + 3 or x = x0 + 4 or x = x0 + 5 or x = x0 + 6 or x = x0 + 7 or x = x0 + 8 or x = x0 + 9 or x = x0 + 10 or x = x0 + 11 or x = x0 + 12 or x = x0 + 13 or x = x0 + 14 or x = x0 + 15}) -> Integer{v | v >= x0}
+  return x
+end function
+
+function main() -> Unit
+  ()
+end function

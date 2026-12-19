@@ -3453,7 +3453,7 @@ pub(super) fn check_recorded(
     d.fixed_join_guides = std::sync::Arc::new(
         fixed_join_guides
             .iter()
-            .map(|(node, ty)| (node, super::context::lift(&ty)))
+            .map(|(node, ty)| (node, super::context::lift(ty)))
             .collect(),
     );
     // 宣言中の補助検査には可変の集合を使い、本体へ入る直前にだけ固定する

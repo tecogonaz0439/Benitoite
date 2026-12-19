@@ -24648,6 +24648,16 @@
   },
   {
     "group": "golden",
+    "name": "testdata/types/refinement-e0474-join-pickone-zero-rejected.bnt",
+    "version": 27,
+    "excluded": [
+      "Some(E0474)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
     "name": "testdata/types/refinement-e0474-known-facts-limit.bnt",
     "version": 27,
     "excluded": [
@@ -24754,6 +24764,16 @@
       "matches": 0,
       "bindings": 0
     }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-e0475-cutoff-before-refutation.bnt",
+    "version": 27,
+    "excluded": [
+      "Some(E0475)"
+    ],
+    "scopes": {},
+    "coverage": null
   },
   {
     "group": "golden",

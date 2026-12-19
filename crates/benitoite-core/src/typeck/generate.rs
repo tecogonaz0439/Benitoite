@@ -320,8 +320,10 @@ pub(super) fn integer_literal(ctx: &Body<'_, '_>, e: &Expr) -> Option<String> {
     }
 }
 fn discard_trial_diagnostics(d: &mut Decls<'_>, before: usize) {
-    let internal: Vec<_> = d.diagnostics[before..]
+    let internal: Vec<_> = d
+        .diagnostics
         .iter()
+        .skip(before)
         .filter(|diagnostic| diagnostic.kind == crate::diag::ReportKind::Internal)
         .cloned()
         .collect();
@@ -533,7 +535,7 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
                 ));
                 ctx.decls.inference_relation_definitions.insert(id);
                 let fixed = state.fixed(true);
-                discard_trial_diagnostics(&mut ctx.decls, before);
+                discard_trial_diagnostics(ctx.decls, before);
                 ctx.decls.invalid_alias_uses = before_aliases;
                 ctx.decls.fixed_inference = std::sync::Arc::new(fixed);
                 inference_loop = Some(state);
@@ -549,7 +551,7 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
             match step {
                 super::inference::InferenceStepResult::Continue => {
                     let fixed = state.fixed(true);
-                    discard_trial_diagnostics(&mut ctx.decls, before);
+                    discard_trial_diagnostics(ctx.decls, before);
                     ctx.decls.invalid_alias_uses = before_aliases;
                     ctx.decls.fixed_inference = std::sync::Arc::new(fixed);
                     scope = ctx.scope.clone();
@@ -569,7 +571,7 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
                     } else {
                         state.fixed(false)
                     };
-                    discard_trial_diagnostics(&mut ctx.decls, before);
+                    discard_trial_diagnostics(ctx.decls, before);
                     ctx.decls.invalid_alias_uses = before_aliases;
                     ctx.decls.fixed_inference = std::sync::Arc::new(fixed);
                     inference_ready = true;
@@ -1791,8 +1793,10 @@ fn if_expr(ctx: &mut Body<'_, '_>, e: &IfExpr) -> ITy {
                 e,
                 branch,
                 &result,
-                (&a, &then_reason, &then_value),
-                (&b, &else_reason, &else_value),
+                (
+                    (&a, &then_reason, &then_value),
+                    (&b, &else_reason, &else_value),
+                ),
                 then_ctx,
                 else_ctx,
             );
@@ -1800,6 +1804,12 @@ fn if_expr(ctx: &mut Body<'_, '_>, e: &IfExpr) -> ITy {
         }
     }
 }
+type JoinBranch<'a> = (
+    &'a ITy,
+    &'a Reason,
+    &'a Option<super::refine_value::ValueCandidate>,
+);
+
 // 分岐の不一致は結果の式を指し、整数から Float への修正案もその式に付ける
 // （設計書 02-05「Constraint generation」「Error reporting and continuing checking」）。
 #[inline(never)]
@@ -1808,27 +1818,26 @@ fn finish_if_join(
     expression: &IfExpr,
     branch: &ElseBranch,
     result: &ITy,
-    left: (&ITy, &Reason, &Option<super::refine_value::ValueCandidate>),
-    right: (&ITy, &Reason, &Option<super::refine_value::ValueCandidate>),
+    branches: (JoinBranch<'_>, JoinBranch<'_>),
     left_ctx: ValueCtxId,
     right_ctx: ValueCtxId,
 ) {
+    let (left, right) = branches;
     push_join_pair(ctx, result, left, right, left_ctx, right_ctx, expression.id);
     let left_never = block_never_returns(ctx, &expression.then_block);
     let right_never = match branch {
         ElseBranch::Block(block) => block_never_returns(ctx, block),
         ElseBranch::If(inner) => if_never_returns(ctx, inner),
     };
-    if ctx.candidate_joins || !ctx.fixed_joins.is_empty() {
-        if let Some(record) = ctx.joins.last_mut()
-            && record.guide_node == Some(expression.id)
-        {
-            if let Some(source) = record.sources.first_mut() {
-                source.never_returns = left_never;
-            }
-            if let Some(source) = record.sources.get_mut(1) {
-                source.never_returns = right_never;
-            }
+    if (ctx.candidate_joins || !ctx.fixed_joins.is_empty())
+        && let Some(record) = ctx.joins.last_mut()
+        && record.guide_node == Some(expression.id)
+    {
+        if let Some(source) = record.sources.first_mut() {
+            source.never_returns = left_never;
+        }
+        if let Some(source) = record.sources.get_mut(1) {
+            source.never_returns = right_never;
         }
     }
     if let Some(fixed) = ctx.fixed_joins.get(&expression.id).cloned() {
