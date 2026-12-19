@@ -911,6 +911,14 @@ impl ConditionRecorder {
         self.record(attempt, route, LeafRecord::from_outcome(result));
     }
 
+    /// いままでに記録した照会の手数の合計。試した経路の両方を含む。
+    pub(super) fn total_used(&self) -> u64 {
+        match &self.work {
+            Ok(work) => work.total_used,
+            Err(_) => 0,
+        }
+    }
+
     pub(super) fn finish(self, obligation: u32) -> Result<ConditionWork, WorkFailure> {
         self.work.map(|mut work| {
             work.obligation = obligation;

@@ -5675,7 +5675,7 @@ fn inference_handles_unannotated_and_nested_lambdas() {
         checked.diagnostics[0]
             .notes
             .iter()
-            .all(|note| !note.contains("tried refinement candidates")),
+            .all(|note| !note.contains("inference at ")),
         "{:?}",
         checked.diagnostics[0].notes
     );

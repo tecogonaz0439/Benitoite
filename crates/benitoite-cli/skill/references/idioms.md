@@ -709,7 +709,7 @@ function main() -> Unit
 end function
 ```
 
-Call type arguments and unannotated lambda parameters in a body that does not pass ordinary checking are inferred from visible candidate predicates. Here `List.fold` needs no explicit type arguments or lambda parameter annotations:
+Call type arguments and unannotated lambda parameters in a body that does not pass ordinary checking are inferred from candidate predicates at those positions, narrowed to predicates written where the inferred value flows to or from. Here `List.fold` needs no explicit type arguments or lambda parameter annotations:
 
 ```benitoite check
 function sumPositive(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
@@ -722,7 +722,7 @@ function main() -> Unit
 end function
 ```
 
-When inference does not reach a proof, E0474 keeps the pre-inference diagnostic and adds `tried refinement candidates for inference: ...; positions that could not be shown: ...`:
+Candidate predicates come from enclosing signatures, annotations, called argument types, and constructor argument types, but an unrelated line such as `needSmall(n: 3)` or an unused parameter does not supply a candidate; conditions, guards, `Reference` cells, and effects are not followed. If the needed refinement is not on a flow path, write it in an annotation. When inference does not reach a proof, E0474 keeps the pre-inference diagnostic and adds `inference_attempt` notes in source order for at most eight inference positions with candidates:
 
 ```benitoite error
 function needSmall(n: Integer{v | v <= 10}) -> Unit
@@ -743,10 +743,27 @@ end function
 ```diagnostic
 error[E0474]: the refinement condition is not satisfied
   = note: the destination requires `v <= 10`
-  = note: tried refinement candidates for inference: 0 <= v, v <= 10; positions that could not be shown: type argument 1 of `fold`, type argument 2 of `fold`
+  = note: inference at type argument 1 of `fold` on line 6: tried 0 <= v, v <= 10; none could be shown
+  = note: inference at type argument 2 of `fold` on line 6: tried 0 <= v, v <= 10; none could be shown
 ```
 
-Read the candidates as the predicates tried for call type arguments or unannotated lambda parameters, and the positions as where they could not be shown. Add an annotation, strengthen branch facts, or split the computation. Top-level function signatures are never inferred; annotated lambda parameters, type arguments with a default base layer (for example invariant `Reference.new` contents), type-class-constrained type arguments, `@external` function type arguments, and `Failure.raise` type arguments are not inferred.
+Each note gives the position and source line, the tried candidates, and the outcome (none could be shown, some could not be shown and the rest were not used, or no candidate failed and the result was not used because a condition in the body could not be shown), with the proof step limit when cut off; positions without candidates are omitted, long candidate lists show a remaining count, and extra positions are summarized as `inference was also tried at N more positions`. Add an annotation, strengthen branch facts, or split the computation. For example, annotating the value fixes the rejection caused by the unrelated `needSmall(n: 3)` call:
+
+```benitoite check
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+  needSmall(n: 3)
+  bind r: Integer{v | 0 <= v and v <= 10} <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+```
+
+Top-level function signatures are never inferred; annotated lambda parameters, type arguments with a default base layer (for example invariant `Reference.new` contents), type-class-constrained type arguments, `@external` function type arguments, and `Failure.raise` type arguments are not inferred.
 
 A cutoff in a candidate join or inference query drops that candidate or inference attempt without reporting E0475; only the final ordinary proof query reports E0475. Raise the limit with `@proofSteps(n)` only where that attribute is allowed, and otherwise state an intermediate fact or split the condition. If a package setting or the command line supplies the limit, adjust that setting.
 

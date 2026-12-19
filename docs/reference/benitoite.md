@@ -1204,7 +1204,7 @@ invalid
 
 #### Refined joins and inferred types
 
-When the ordinary join rule for an unannotated `if`, `else if`, or `match` yields only a base type, the checker can still keep a refinement when candidate predicates are visible at the join position and every returning branch proves them under its branch facts. Candidates come from four sources: the enclosing function's parameter and result signatures, annotations in the body, the argument types of called functions, and constructor argument types, including refinements nested inside those types; refinements declared on record fields, call result types, and checker-made relation types are not candidates. A candidate must have the branches' common base type (including type arguments and ranges) and may read only locals visible at the join position. To use a record field's refinement or a called function's result refinement in a candidate join, state it in an annotation on the value (for example, `bind y: Integer{v | 0 <= v and v <= 10} <- ...`). A branch that ends on every path through blocks, parentheses, nested `if`/`else`, or `match` arms with `return` or a direct `Failure.raise` does not count as returning and is skipped. The accepted predicates are conjoined into the join type. In particular, an `if` or `match` passed directly as a function argument receives a refined type even though the ordinary join would forget the refinements:
+When the ordinary join rule for an unannotated `if`, `else if`, or `match` yields only a base type, the checker can still keep a refinement when candidate predicates are visible at the join position and every returning branch proves them under its branch facts. Candidates come from four sources: the enclosing function's parameter and result signatures, annotations in the body, the argument types of called functions, and constructor argument types, including refinements nested inside those types. Only refinements written where the inferred or joined value flows to or from are candidates: a candidate is used at a join or inference position only when its origin is on the value flow from or into that position, and signature refinements follow the same rule. An unrelated line such as `needSmall(n: 3)` or a refinement on an unused parameter is therefore not a candidate. Conditions and guards are not part of the flow, and flows through `Reference` cells or effects are not followed. Refinements declared on record fields, call result types, and checker-made relation types are not candidates either; if the needed refinement is not on a flow path, write it in an annotation. At a direct call whose declared parameter types share a type argument, a refinement inside one argument's expression type with the same predicate as an existing candidate adds another shared-argument expression as an origin of that candidate; this never creates a new candidate. A partial-application hole is treated like a named lambda parameter: its hole node flows to the call result, call arguments flow to the hole, and the hole is the origin of the argument type. A candidate must have the branches' common base type (including type arguments and ranges) and may read only locals visible at the join position. To use a record field's refinement or a called function's result refinement in a candidate join, state it in an annotation on the value (for example, `bind y: Integer{v | 0 <= v and v <= 10} <- ...`). A branch that ends on every path through blocks, parentheses, nested `if`/`else`, or `match` arms with `return` or a direct `Failure.raise` does not count as returning and is skipped. The accepted predicates are conjoined into the join type. In particular, an `if` or `match` passed directly as a function argument receives a refined type even though the ordinary join would forget the refinements:
 
 ```benitoite check
 function needPositive(n: Integer{v | 0 < v}) -> Unit
@@ -1224,7 +1224,7 @@ function main() -> Unit
 end function
 ```
 
-When a function body does not pass ordinary checking, the checker can also infer refinement types for call type arguments whose base type is fixed while their refinement layer is open and for unannotated lambda parameters without an expected type. It starts from the candidate predicates visible at each position, checks base matching, visibility of free locals, and formation, and weakens the conjunction through repeated checking until the remaining obligations hold. Inferred types are written as ordinary type annotations in the exchange document and checked by the same annotation rules as user-written annotations. For example, `List.fold` needs no explicit type arguments or lambda parameter annotations here:
+When a function body does not pass ordinary checking, the checker can also infer refinement types for call type arguments whose base type is fixed while their refinement layer is open and for unannotated lambda parameters without an expected type. It starts from the candidate predicates visible at each position, narrowed by the same value-flow rule including function signatures, checks base matching, visibility of free locals, and formation, and weakens the conjunction through repeated checking until the remaining obligations hold. Inferred types are written as ordinary type annotations in the exchange document and checked by the same annotation rules as user-written annotations. For example, `List.fold` needs no explicit type arguments or lambda parameter annotations here:
 
 ```benitoite check
 function sumPositive(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
@@ -1237,7 +1237,7 @@ function main() -> Unit
 end function
 ```
 
-If the body still fails after inference, the report keeps the pre-inference E0474 and adds a note under the key `inference_attempt`:
+If the body still fails after inference, the report keeps the pre-inference E0474 and adds `inference_attempt` notes for inference positions that have candidates, in source order and at most eight positions per diagnostic. Each note gives the position and its source line, the tried candidates, and the outcome: `none could be shown`, `could not show ...; the rest were not used because a condition in the body could not be shown`, or `not used because a condition in the body could not be shown`; if inference stopped at its proof step limit, the note ends with `stopped at the proof step limit of ...` (after any `could not show ...; `). Positions without candidates are omitted, long candidate lists are shortened with a remaining count, and leftover positions are summarized as `inference was also tried at N more positions` (`position` for one):
 
 ```benitoite error
 function needSmall(n: Integer{v | v <= 10}) -> Unit
@@ -1258,10 +1258,48 @@ end function
 ```diagnostic
 error[E0474]: the refinement condition is not satisfied
   = note: the destination requires `v <= 10`
-  = note: tried refinement candidates for inference: 0 <= v, v <= 10; positions that could not be shown: type argument 1 of `fold`, type argument 2 of `fold`
+  = note: inference at type argument 1 of `fold` on line 6: tried 0 <= v, v <= 10; none could be shown
+  = note: inference at type argument 2 of `fold` on line 6: tried 0 <= v, v <= 10; none could be shown
 ```
 
-The note lists the predicates tried at the inference positions and the positions that could not show a candidate, such as a call type argument or an unannotated lambda parameter; it appears only when inference was tried and the final body still failed. An explicit annotation, stronger branch facts, or splitting the computation so the candidates follow can resolve the error. When the body succeeds, the inferred annotations are visible in the exchange document, not in the source text.
+The notes describe each inference position (a call type argument or an unannotated lambda parameter) separately; they appear only when inference was tried and the final body still failed. An explicit annotation, stronger branch facts, or splitting the computation so the candidates follow can resolve the error. When the body succeeds, the inferred annotations are visible in the exchange document, not in the source text.
+
+An unrelated line such as `needSmall(n: 3)` does not make `v <= 10` a candidate. If the refinement is needed on a path with no candidate, state it in an annotation:
+
+```benitoite error
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+  needSmall(n: 3)
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+```
+
+```diagnostic
+error[E0474]: the refinement condition is not satisfied
+  = note: the destination requires `0 <= v`
+  = note: inference at type argument 1 of `fold` on line 6: tried 0 <= v; none could be shown
+  = note: inference at type argument 2 of `fold` on line 6: tried 0 <= v; none could be shown
+```
+
+```benitoite check
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+  needSmall(n: 3)
+  bind r: Integer{v | 0 <= v and v <= 10} <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+```
 
 Not every type is inferred. Top-level function signatures are never inferred. Annotated parameters of lambdas are not inference positions; write the refined parameter type in the lambda annotation. Type arguments with a default base layer (for example, invariant type arguments such as the contents of `Reference.new`, which default to the base type), type arguments constrained by a type class, type arguments of `@external` functions, and type arguments of `Failure.raise` are not inferred. Already determined type arguments stay fixed while inference runs. For example, this lambda body is rejected with E0474 and no `inference_attempt` note because the annotated parameter is not inferred:
 

@@ -698,7 +698,7 @@ function main() -> Unit
 end function
 ```
 
-本体が通常の検査で通らないとき、呼び出しの型引数と注釈の無いラムダの引数に、見える候補の述語から篩型を推論する。ここでは `List.fold` に明示の型引数もラムダの引数の注釈も要らない:
+本体が通常の検査で通らないとき、呼び出しの型引数と注釈の無いラムダの引数に、その位置で見える候補の述語を、推論する値が流れる先か流れ込む元に書いたものに絞って篩型を推論する。ここでは `List.fold` に明示の型引数もラムダの引数の注釈も要らない:
 
 ```benitoite check
 function sumPositive(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
@@ -711,7 +711,7 @@ function main() -> Unit
 end function
 ```
 
-推論が証明に届かないとき、E0474 は推論の前の診断のまま、`tried refinement candidates for inference: ...; positions that could not be shown: ...` の注記を加える:
+推論が証明に届かないとき、E0474 は推論の前の診断のまま、候補を持つ推論の位置の `inference_attempt` の注記をソースの順に 8 件まで加える:
 
 ```benitoite error
 function needSmall(n: Integer{v | v <= 10}) -> Unit
@@ -732,10 +732,27 @@ end function
 ```diagnostic
 error[E0474]: the refinement condition is not satisfied
   = note: the destination requires `v <= 10`
-  = note: tried refinement candidates for inference: 0 <= v, v <= 10; positions that could not be shown: type argument 1 of `fold`, type argument 2 of `fold`
+  = note: inference at type argument 1 of `fold` on line 6: tried 0 <= v, v <= 10; none could be shown
+  = note: inference at type argument 2 of `fold` on line 6: tried 0 <= v, v <= 10; none could be shown
 ```
 
-候補は呼び出しの型引数や注釈の無いラムダの引数で試した述語、位置はそれを示せなかった場所として読む。明示の注釈を加えるか、枝の事実を強めるか、計算を分ける。最上位の関数の署名は推論しない。注釈の付いたラムダの引数、既定の基の層を持つ型引数（例えば不変の `Reference.new` の内容）、型クラスで制約された型引数、`@external` の関数の型引数、`Failure.raise` の型引数も推論しない。
+各注記は位置と行、試した候補、結果（全て示せなかった、一部を示せず残りは本体の条件を示せなかったため使わなかった、示せなかった候補は無いが本体の条件を示せなかったため使わなかった）を示し、上限で打ち切ったときは証明の手数の上限を示す。候補の無い位置は書かず、候補の一覧が長いときは残りの数を示し、残りの位置は `inference was also tried at N more positions` にまとめる。明示の注釈を加えるか、枝の事実を強めるか、計算を分ける。例えば、無関係な `needSmall(n: 3)` の呼び出しで拒否される形は、値に注釈を書くと通る:
+
+```benitoite check
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+  needSmall(n: 3)
+  bind r: Integer{v | 0 <= v and v <= 10} <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+```
+
+候補の述語は、署名・注釈・呼び出す関数の引数の型・構成子の引数の型から来るが、推論する値が流れる先か流れ込む元に書いた篩だけが候補になる。無関係な行や使わない引数の篩は候補にならず、条件とガード、`Reference` のセル、エフェクトは辿らない。必要な篩が流れの経路に無いときは、注釈に書く。最上位の関数の署名は推論しない。注釈の付いたラムダの引数、既定の基の層を持つ型引数（例えば不変の `Reference.new` の内容）、型クラスで制約された型引数、`@external` の関数の型引数、`Failure.raise` の型引数も推論しない。
 
 候補の結合や推論の照会の打ち切りは、その候補又は推論を捨てるだけで E0475 を報告しない。最後の通常の証明の照会だけが E0475 を報告する。上限は属性を書ける宣言でだけ `@proofSteps(n)` によって上げ、それ以外では中間の事実を述べるか条件を分ける。上限がパッケージの設定やコマンドラインに由来するときはその設定を調整する。
 

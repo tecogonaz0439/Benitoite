@@ -173,7 +173,10 @@ pub(super) fn expr(ctx: &mut Body<'_, '_>, e: &RecordExpr) -> ITy {
             && let Some(field) = fields.get(i)
         {
             if let Some(declared_ty) = declared_fields.as_ref().and_then(|types| types.get(i)) {
-                ctx.record_constructor_argument_type(declared_ty);
+                ctx.record_constructor_argument_type(
+                    declared_ty,
+                    super::candidate_flow::FlowNode::Expr(f.value.id()),
+                );
             }
             let related = ctx.decls.asts.iter().flat_map(|m| &m.decls).find_map(|d| {
                 let crate::syntax::ast::Item::Record(r) = &d.item else {

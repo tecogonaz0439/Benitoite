@@ -1130,7 +1130,7 @@ fn bounded_items(
 }
 
 /// 上限で示さなかった項目の数の句。
-fn and_more(count: usize) -> String {
+pub(super) fn and_more(count: usize) -> String {
     format!("and {count} more")
 }
 

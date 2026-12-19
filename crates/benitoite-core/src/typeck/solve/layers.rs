@@ -2793,15 +2793,38 @@ pub(in crate::typeck) mod observations {
                 binder: BinderName("v".to_owned()),
                 pred: SharedPred::new(Pred::True),
             };
-            ctx.join_candidates = vec![ITy::Refined(Box::new(IRefinedTy {
-                base: ITy::Refined(Box::new(inner)),
-                binder: BinderName("v".to_owned()),
-                pred: SharedPred::new(Pred::True),
-            }))];
+            let Some(guide_node) = record.guide_node else {
+                return;
+            };
+            let flow = {
+                let block = ctx
+                    .decls
+                    .asts
+                    .iter()
+                    .flat_map(|module| &module.decls)
+                    .find_map(|declaration| {
+                        let crate::syntax::ast::Item::Fn(function) = &declaration.item else {
+                            return None;
+                        };
+                        (function.name.text == name)
+                            .then_some(function.body.as_ref())
+                            .flatten()
+                    })
+                    .expect("function body");
+                crate::typeck::candidate_flow::CandidateFlow::build(ctx.decls, block)
+            };
+            ctx.candidate_flow = Some(Box::new(flow));
+            ctx.join_candidates = vec![crate::typeck::candidate_flow::Candidate {
+                ty: ITy::Refined(Box::new(IRefinedTy {
+                    base: ITy::Refined(Box::new(inner)),
+                    binder: BinderName("v".to_owned()),
+                    pred: SharedPred::new(Pred::True),
+                })),
+                origins: vec![crate::typeck::candidate_flow::FlowNode::Expr(guide_node)],
+            }];
             let mut recorder = crate::typeck::refine_check::ConditionRecorder::new(false, true);
             assert!(
                 candidate_join_type(
-                    &ctx.solver,
                     ctx,
                     &record,
                     StepLimit::default_limit(),
@@ -2809,6 +2832,71 @@ pub(in crate::typeck) mod observations {
                     &mut recorder,
                 )
                 .is_none()
+            );
+        });
+    }
+
+    #[test]
+    fn candidate_join_type_reports_missing_flow_node_internally() {
+        use crate::proof::query::StepLimit;
+        use crate::typeck::refine_ctx::candidate_join_type;
+        let source = "function f(flag: Boolean) -> Integer\n  return if flag then 1 else 2 end if\nend function\n";
+        observe_mut(source, |name, ctx| {
+            if name != "f" {
+                return;
+            }
+            let record = ctx
+                .joins
+                .iter()
+                .find(|record| record.candidates && !record.sources.is_empty())
+                .cloned()
+                .expect("join record");
+            let before = ctx.diagnostics.len();
+            let mut recorder = crate::typeck::refine_check::ConditionRecorder::new(false, true);
+            assert!(
+                candidate_join_type(
+                    ctx,
+                    &record,
+                    StepLimit::default_limit(),
+                    &std::collections::HashMap::new(),
+                    &mut recorder,
+                )
+                .is_none()
+            );
+            assert!(
+                ctx.diagnostics[before..].iter().any(|diagnostic| {
+                    diagnostic.kind == crate::diag::ReportKind::Internal
+                        && diagnostic
+                            .notes
+                            .iter()
+                            .any(|note| note.contains("candidate join has no flow graph"))
+                }),
+                "{:#?}",
+                ctx.diagnostics
+            );
+            let mut without_guide = record.clone();
+            without_guide.guide_node = None;
+            let before = ctx.diagnostics.len();
+            assert!(
+                candidate_join_type(
+                    ctx,
+                    &without_guide,
+                    StepLimit::default_limit(),
+                    &std::collections::HashMap::new(),
+                    &mut recorder,
+                )
+                .is_none()
+            );
+            assert!(
+                ctx.diagnostics[before..].iter().any(|diagnostic| {
+                    diagnostic.kind == crate::diag::ReportKind::Internal
+                        && diagnostic
+                            .notes
+                            .iter()
+                            .any(|note| note.contains("candidate join has no guide node"))
+                }),
+                "{:#?}",
+                ctx.diagnostics
             );
         });
     }

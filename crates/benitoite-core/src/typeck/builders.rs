@@ -35,6 +35,7 @@ pub(super) fn declaration(ctx: &mut Body<'_, '_>, bind: &BindStmt, id: BindingId
             }
             let Some(arg) = t.args.first() else { return };
             let ty = ctx.annotation(arg);
+            ctx.record_user_annotation_type(&ty, super::candidate_flow::FlowNode::Binding(id));
             BuilderKind::List(ctx.solver.finalize(&ty, ctx.decls.resolved))
         }
     };

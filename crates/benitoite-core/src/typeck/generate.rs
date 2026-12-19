@@ -432,9 +432,9 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
                     binding: id,
                     ty: t.clone(),
                 });
+                ctx.record_user_annotation_type(&t, super::candidate_flow::FlowNode::Binding(id));
                 param_bindings.push(id);
             }
-            ctx.record_user_annotation_type(&t);
             ctx.record_type(p.id, t);
         }
         // 結果型も引数を同じ局所の番号で参照する。`return` と本体の末尾の値の
@@ -445,7 +445,7 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
             lift(&ctx.scheme.ret)
         };
         ctx.ret = Some(ret.clone());
-        ctx.record_user_annotation_type(&ret);
+        ctx.record_user_annotation_type(&ret, super::candidate_flow::FlowNode::Expr(block.id));
         let ty = ctx.block(block);
         let end = body_end(block);
         ctx.body_returns.insert(
@@ -465,6 +465,14 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
             sup: fixed(ctx.scheme.effects.clone()),
             reason: r,
         });
+        let flow = if ctx.candidate_probe {
+            Some(Box::new(super::candidate_flow::CandidateFlow::build(
+                ctx.decls, block,
+            )))
+        } else {
+            None
+        };
+        ctx.candidate_flow = flow;
         ctx.collect_join_candidates();
         ctx.solve();
         if !ctx.handler_revisions.is_empty() {
@@ -500,6 +508,7 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
             }
         }
         if ctx.candidate_probe {
+            ctx.add_shared_argument_origins();
             if inference_ready {
                 let fixed = ctx.select_candidate_joins();
                 ctx.decls
@@ -1229,6 +1238,7 @@ fn apply(
                 index: u32::try_from(index).unwrap_or(u32::MAX).saturating_add(1),
             },
         );
+        r.node = Some(expression.id());
         r.int_literal = integer_literal(ctx, expression);
         let flow = super::calls::argument_flow(ctx, ty.clone(), param, r);
         ctx.add(flow.0);
@@ -1402,6 +1412,7 @@ fn apply_dependent(
                 index: u32::try_from(index).unwrap_or(u32::MAX).saturating_add(1),
             },
         );
+        r.node = Some(expression.id());
         r.int_literal = integer_literal(ctx, expression);
         let flow = super::calls::argument_flow(ctx, ty.clone(), param, r);
         ctx.add(flow.0);
@@ -1760,8 +1771,10 @@ fn push_if_true_facts(ctx: &mut Body<'_, '_>, expression: &Expr, ty: &ITy) {
     }
 }
 
+/// `if` の条件を型付け、`Boolean` への流れを積む。
+/// 入れ子の `if` で再帰する `if_expr` の枠を増やさないよう、別の関数に置く。
 #[inline(never)]
-fn if_expr(ctx: &mut Body<'_, '_>, e: &IfExpr) -> ITy {
+fn if_head(ctx: &mut Body<'_, '_>, e: &IfExpr) -> ITy {
     let c = if_condition(ctx, &e.cond);
     flow(
         ctx,
@@ -1772,82 +1785,93 @@ fn if_expr(ctx: &mut Body<'_, '_>, e: &IfExpr) -> ITy {
         None,
         false,
     );
-    let then_ctx;
-    let a = {
-        // 真の枝は条件の型の全ての篩を真で開いた事実の下で型付ける
-        // （Lean の `E_If`・`E_ElseIf`・`E_IfOnly` の `branchFacts`）。
-        let outer = ctx.value_context;
-        push_if_true_facts(ctx, &e.cond, &c);
-        let a = expected_branch_block(ctx, e.id, &e.then_block);
-        then_ctx = ctx
-            .last_block_context
-            .or(ctx.value_context)
-            .unwrap_or_else(|| value_context_id(ctx));
-        // 分岐の事実は枝の外の文へ残さない（Lean の `B_Seq`）。`if … return` の
-        // 後の文へ渡す偽の枝の事実は、`block` が文の並びで足す（Lean の `B_SeqFacts`）。
-        ctx.value_context = outer;
-        a
+    c
+}
+
+#[inline(never)]
+fn if_expr(ctx: &mut Body<'_, '_>, e: &IfExpr) -> ITy {
+    let c = if_head(ctx, e);
+    // 真の枝は条件の型の全ての篩を真で開いた事実の下で型付ける
+    // （Lean の `E_If`・`E_ElseIf`・`E_IfOnly` の `branchFacts`）。
+    let outer = ctx.value_context;
+    push_if_true_facts(ctx, &e.cond, &c);
+    let a = expected_branch_block(ctx, e.id, &e.then_block);
+    let then_ctx = ctx
+        .last_block_context
+        .or(ctx.value_context)
+        .unwrap_or_else(|| value_context_id(ctx));
+    // 分岐の事実は枝の外の文へ残さない（Lean の `B_Seq`）。`if … return` の
+    // 後の文へ渡す偽の枝の事実は、`block` が文の並びで足す（Lean の `B_SeqFacts`）。
+    ctx.value_context = outer;
+    let Some(branch) = &e.else_branch else {
+        remember_if_only_condition(ctx, e.id, &c);
+        equal(
+            ctx,
+            basic(B::UNIT),
+            a,
+            e.then_block.span,
+            ReasonKind::IfNoElse,
+        );
+        return basic(B::UNIT);
     };
-    match &e.else_branch {
-        None => {
-            remember_if_only_condition(ctx, e.id, &c);
-            equal(
-                ctx,
-                basic(B::UNIT),
-                a,
-                e.then_block.span,
-                ReasonKind::IfNoElse,
-            );
-            basic(B::UNIT)
+    super::refine_ctx::push_branch_fact(ctx, &c, false);
+    let else_fact_ctx = ctx.value_context.unwrap_or_else(|| value_context_id(ctx));
+    let b = match branch {
+        ElseBranch::Block(b) => expected_branch_block(ctx, e.id, b),
+        ElseBranch::If(i) => {
+            // else if の式は偽の枝の事実の下で型付ける（Lean の `E_ElseIf`）。
+            let t = if_expr(ctx, i);
+            ctx.record_type(i.id, t.clone());
+            t
         }
-        Some(branch) => {
-            let outer = ctx.value_context;
-            super::refine_ctx::push_branch_fact(ctx, &c, false);
-            let else_fact_ctx = ctx.value_context.unwrap_or_else(|| value_context_id(ctx));
-            let (b, else_reason, else_value, else_final_context) = match branch {
-                ElseBranch::Block(b) => {
-                    let ty = expected_branch_block(ctx, e.id, b);
-                    (
-                        ty,
-                        branch_reason(ctx, b),
-                        block_value_candidate(ctx, b),
-                        ctx.last_block_context,
-                    )
-                }
-                ElseBranch::If(i) => {
-                    // else if の式は偽の枝の事実の下で型付ける（Lean の `E_ElseIf`）。
-                    let t = if_expr(ctx, i);
-                    ctx.record_type(i.id, t.clone());
-                    // 入れ子の if は値の式ではないので、候補は無い。
-                    (t, reason(i.span, ReasonKind::IfBranches), None, None)
-                }
-            };
-            let else_ctx = else_final_context
-                .or(ctx.value_context)
-                .unwrap_or(else_fact_ctx);
-            ctx.value_context = outer;
-            let result = expected_branch_result(ctx, e.id);
-            let then_reason = branch_reason(ctx, &e.then_block);
-            let then_value = block_value_candidate(ctx, &e.then_block);
-            // 合流の出どころを記録する。結果の変数は、解く段の後戻りの箇所で
-            // 合流の型へ結ぶ（Lean の `E_If` の `joinType`、第7.2.6節）。
-            // 深い入れ子でも `if_expr` の枠を増やさないよう、出どころの組み立ては
-            // 再帰の外の補助へ出す（設計書 02-01「Function calls and the language implementation stack」）。
-            finish_if_join(
-                ctx,
-                e,
-                branch,
-                &result,
-                (
-                    (&a, &then_reason, &then_value),
-                    (&b, &else_reason, &else_value),
-                ),
-                then_ctx,
-                else_ctx,
-            );
-            result
-        }
-    }
+    };
+    finish_if(ctx, e, branch, (&a, then_ctx), (&b, else_fact_ctx), outer)
+}
+
+/// 両方の枝を型付けた後に、枝の理由と値の候補を集めて合流の出どころを記録する。
+/// 偽の枝の理由と候補は、文脈を `outer` へ戻す前に集める。
+#[inline(never)]
+fn finish_if(
+    ctx: &mut Body<'_, '_>,
+    e: &IfExpr,
+    branch: &ElseBranch,
+    (a, then_ctx): (&ITy, ValueCtxId),
+    (b, else_fact_ctx): (&ITy, ValueCtxId),
+    outer: Option<ValueCtxId>,
+) -> ITy {
+    let (else_reason, else_value, else_final_context) = match branch {
+        ElseBranch::Block(b) => (
+            branch_reason(ctx, b),
+            block_value_candidate(ctx, b),
+            ctx.last_block_context,
+        ),
+        // 入れ子の if は値の式ではないので、候補は無い。
+        ElseBranch::If(i) => (reason(i.span, ReasonKind::IfBranches), None, None),
+    };
+    let else_ctx = else_final_context
+        .or(ctx.value_context)
+        .unwrap_or(else_fact_ctx);
+    ctx.value_context = outer;
+    let result = expected_branch_result(ctx, e.id);
+    let then_reason = branch_reason(ctx, &e.then_block);
+    let then_value = block_value_candidate(ctx, &e.then_block);
+    // 合流の出どころを記録する。結果の変数は、解く段の後戻りの箇所で
+    // 合流の型へ結ぶ（Lean の `E_If` の `joinType`、第7.2.6節）。
+    // 深い入れ子でも `if_expr` の枠を増やさないよう、出どころの組み立ては
+    // 再帰の外の補助へ出す（設計書 02-01「Function calls and the language implementation stack」）。
+    finish_if_join(
+        ctx,
+        e,
+        branch,
+        &result,
+        (
+            (a, &then_reason, &then_value),
+            (b, &else_reason, &else_value),
+        ),
+        then_ctx,
+        else_ctx,
+    );
+    result
 }
 type JoinBranch<'a> = (
     &'a ITy,
@@ -2605,7 +2629,11 @@ fn lambda_param_type(
     // 指す番号があれば局所へ移す（入れ子の関数型の引数はそのまま残す）。
     let bound = bind_param_locals(index, &t, param_bindings);
     if param.ty.is_some() {
-        ctx.record_user_annotation_type(&bound);
+        let origin = ctx.decls.binding(param.id).map_or(
+            super::candidate_flow::FlowNode::Expr(param.id),
+            super::candidate_flow::FlowNode::Binding,
+        );
+        ctx.record_user_annotation_type(&bound, origin);
     }
     bound
 }
@@ -2638,7 +2666,7 @@ fn lambda(ctx: &mut Body<'_, '_>, e: &LambdaExpr) -> ITy {
     // 登録した後に変換する。引数より先に変換すると、結果型が引数を観測できない。
     let all_params = param_bindings.len() == e.params.len();
     let ret = match &e.ret {
-        Some(t) => lambda_annotated_result(ctx, t, all_params, &param_bindings),
+        Some(t) => lambda_annotated_result(ctx, e.id, t, all_params, &param_bindings),
         // 注釈の無い結果型は、期待型の結果を採る（期待型の引数を指す番号は
         // このラムダの局所へ移す）。本体の `return` はこの型への流れとして
         // 義務が残るので、結果型を本体の型と等号で結ばない。
@@ -4349,6 +4377,7 @@ fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
 #[inline(never)]
 fn lambda_annotated_result(
     ctx: &mut Body<'_, '_>,
+    lambda: NodeId,
     t: &TypeExpr,
     all_params: bool,
     param_bindings: &[BindingId],
@@ -4362,7 +4391,7 @@ fn lambda_annotated_result(
         ty.clone()
     };
     ctx.lambda_return_expected.push(Some(annotated.clone()));
-    ctx.record_user_annotation_type(&annotated);
+    ctx.record_user_annotation_type(&annotated, super::candidate_flow::FlowNode::Expr(lambda));
     let ty = ctx.solver.known(ty);
     if all_params {
         bind_result_locals(&ty, param_bindings)
@@ -4598,21 +4627,71 @@ fn pattern_path(p: &CtorPat) -> String {
         .join(".")
 }
 
+/// 束縛の注釈を型にし、候補の由来を付けて記録する。
+/// 入れ子のラムダで再帰する `bind_stmt` の枠を増やさないよう、別の関数に置く。
+#[inline(never)]
+fn bind_annotation(ctx: &mut Body<'_, '_>, bind: &BindStmt) -> Option<ITy> {
+    let ty = ctx.annotation(bind.ty.as_ref()?);
+    let value = super::candidate_flow::FlowNode::Expr(bind.value.id());
+    let origin = match &bind.pattern {
+        Pattern::Var(variable) => ctx
+            .decls
+            .binding(variable.id)
+            .map_or(value, super::candidate_flow::FlowNode::Binding),
+        Pattern::Wildcard(_)
+        | Pattern::Lit(_)
+        | Pattern::Unit(_)
+        | Pattern::Ctor(_)
+        | Pattern::Record(_)
+        | Pattern::Range(_)
+        | Pattern::List(_)
+        | Pattern::Error(_) => value,
+    };
+    ctx.record_user_annotation_type(&ty, origin);
+    Some(ty)
+}
 #[inline(never)]
 fn bind_stmt(ctx: &mut Body<'_, '_>, bind: &BindStmt) {
     if let Some(id) = ctx.decls.resolved.builder_binds.get(bind.id).copied() {
         super::builders::declaration(ctx, bind, id);
         return;
     }
-    let annotation = bind.ty.as_ref().map(|ann| ctx.annotation(ann));
+    let annotation = bind_annotation(ctx, bind);
     mark_expected_call(ctx, &bind.value, annotation.as_ref());
     let t = ctx.expr(&bind.value);
+    let bound = bind_pattern(ctx, bind, annotation, &t);
+    if bind.ty.is_some() {
+        equal(
+            ctx,
+            bound.target.clone(),
+            bound.pattern.clone(),
+            bind.pattern.span(),
+            ReasonKind::Pattern,
+        );
+    }
+    finish_bind(ctx, bind, *bound, t);
+}
+/// 右辺を型付けた後の束縛の行き先とパターンの型。
+struct BoundPattern {
+    candidate: Option<super::refine_value::ValueCandidate>,
+    target: ITy,
+    pattern: ITy,
+}
+/// 右辺から束縛の行き先への流れを積み、パターンを型付ける。右辺の再帰が終わった後
+/// だけで使う局所を `bind_stmt` の枠に置かないよう、別の関数に置く。
+#[inline(never)]
+fn bind_pattern(
+    ctx: &mut Body<'_, '_>,
+    bind: &BindStmt,
+    annotation: Option<ITy>,
+    t: &ITy,
+) -> Box<BoundPattern> {
     // 注釈の無い通常名の束縛で、右辺が値の式なら、確定した右辺の型と値の項から
     // 関係の型を補完する（Lean の `S.LetBindingSource.completeLetType`、
     // 設計書 02-05「Value terms and binding relations」）。由来は AST の注釈の有無とパターンの形で決め、
     // 推論した後の型から注釈の有無を推し量らない。候補は左辺の変数を文脈へ積む前に
     // 取る（shadow の右辺が外側の束縛を指す）。
-    let binding_candidate =
+    let candidate =
         if bind.ty.is_none() && matches!(bind.pattern, Pattern::Var(_)) && is_user_module(ctx) {
             super::refine_value::value_candidate(ctx, &bind.value)
         } else {
@@ -4634,8 +4713,7 @@ fn bind_stmt(ctx: &mut Body<'_, '_>, bind: &BindStmt) {
     } else {
         t.clone()
     };
-    let annotated = bind.ty.is_some();
-    let p = if annotated {
+    let pattern = if bind.ty.is_some() {
         // 注釈を持つ束縛の変数は、パターンの生成の時点で注釈の型へ結ぶ。
         // 未束縛の変数のまま流れを解くと、戻り値の流れが先に変数を返り値の型へ
         // 結び、注釈の型を契約として扱う流れが行き先の篩型へ抜ける（設計書 02-05「Destination-driven type arguments and element types」）。
@@ -4658,19 +4736,20 @@ fn bind_stmt(ctx: &mut Body<'_, '_>, bind: &BindStmt) {
     // この束縛を読む診断が無いので、記録の写しだけが残る。
     if !matches!(bind.pattern, Pattern::Wildcard(_)) {
         ctx.solver
-            .record_binding(&p, &t, bind.ty.as_ref().map(|_| &target));
+            .record_binding(&pattern, t, bind.ty.as_ref().map(|_| &target));
     }
-    if annotated {
-        equal(
-            ctx,
-            target.clone(),
-            p,
-            bind.pattern.span(),
-            ReasonKind::Pattern,
-        );
-    }
+    Box::new(BoundPattern {
+        candidate,
+        target,
+        pattern,
+    })
+}
+/// パターンの比較を積んだ後に、束縛の型と値の由来を記録する。
+#[inline(never)]
+fn finish_bind(ctx: &mut Body<'_, '_>, bind: &BindStmt, bound: BoundPattern, t: ITy) {
+    let target = bound.target;
     ctx.record_type(bind.id, target.clone());
-    if let Some(candidate) = binding_candidate
+    if let Some(candidate) = bound.candidate
         && let Pattern::Var(variable) = &bind.pattern
         && let Some(binding) = ctx.decls.binding(variable.id)
     {

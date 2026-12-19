@@ -1,7 +1,7 @@
 //! 本体ごとの候補の述語による型の推論（Houdini の手続き）の材料。
 
 use super::infer::{ITy, TyVar};
-use crate::base::{BindingId, NodeId};
+use crate::base::{BindingId, NodeId, Span};
 use crate::proof::query::StepLimit;
 use crate::types::Ty;
 use crate::types::refine::{BinderName, Pred, and_of_conjuncts};
@@ -33,15 +33,23 @@ pub(crate) struct InferenceGuidance {
     pub by_definition: BTreeMap<BindingId, InferenceAttemptInfo>,
 }
 
+/// 推論の位置ごとに、候補を試した結果。
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub(crate) struct InferencePositionNote {
+    pub position: String,
+    /// その位置で試した候補の述語の表示（重複を除き、出た順）。
+    pub tried: Vec<String>,
+    /// その位置で示せなかった候補の述語の表示（重複を除き、出た順）。
+    pub failed: Vec<String>,
+    /// ソースの順に並べるための位置。
+    pub span: Option<Span>,
+}
+
 #[derive(Clone, Default, Debug)]
 pub(crate) struct InferenceAttemptInfo {
-    /// 推論を試した候補の述語の表示（重複を除き、出た順）。
-    pub candidates: Vec<String>,
-    /// 推論を試した位置のすべての表示（重複を除き、出た順）。
-    pub positions: Vec<String>,
-    /// 候補を示せなかった位置の表示（重複を除き、出た順）。
-    pub failed_positions: Vec<String>,
-    /// 推論の反復が証明の歩数の上限で打ち切られたか。
+    /// 位置ごとの候補。候補の無い位置は含めない。ソースの順に並べる。
+    pub position_notes: Vec<InferencePositionNote>,
+    /// 本体の証明の歩数の上限で打ち切られたか。
     pub exhausted: bool,
     /// 本体の証明の歩数の上限。
     pub limit_value: u64,
@@ -77,8 +85,8 @@ pub(super) struct InferenceProbe {
     pub call_head_nodes: HashSet<NodeId>,
     /// 期待の型の無いラムダの、注釈の無い引数の記録。
     pub lambda_params: Vec<LambdaParamRecord>,
-    /// 推論の位置に当てる候補の述語（自由な局所を含む）。
-    pub candidates: Vec<ITy>,
+    /// 推論の位置に当てる候補の述語と由来（自由な局所を含む）。
+    pub candidates: Vec<super::candidate_flow::Candidate>,
 }
 
 /// 推論の位置の候補の項。一つの候補の述語を連言の葉に分け、一葉ずつ由来を持つ。
@@ -98,6 +106,7 @@ pub(crate) struct InferencePosition {
     pub core_ty: Ty,
     pub probe_binder: crate::types::refine::BinderName,
     pub terms: Vec<InferenceTerm>,
+    pub span: Option<Span>,
 }
 
 impl InferencePosition {
@@ -130,10 +139,9 @@ pub(crate) struct InferenceLoop {
     /// 本体の通常の照会の上限。
     pub limit: StepLimit,
     pub remaining: StepLimit,
-    pub failed_positions: Vec<String>,
-    pub candidates: Vec<String>,
+    /// 一巡の始めに有効だった項（`positions[p].terms[i]` に対応）。
+    pub round_start_active: Vec<Vec<bool>>,
     pub exhausted: bool,
-    pub stopped: bool,
 }
 
 impl InferenceLoop {
@@ -142,23 +150,13 @@ impl InferenceLoop {
         presolved: Vec<(InferenceKey, Ty)>,
         limit: StepLimit,
     ) -> Self {
-        let mut candidates = Vec::new();
-        for position in &positions {
-            for term in &position.terms {
-                if !candidates.contains(&term.display) {
-                    candidates.push(term.display.clone());
-                }
-            }
-        }
         Self {
             positions,
             presolved,
             limit,
             remaining: limit,
-            failed_positions: Vec::new(),
-            candidates,
+            round_start_active: Vec::new(),
             exhausted: false,
-            stopped: false,
         }
     }
 
@@ -201,11 +199,21 @@ impl InferenceLoop {
         FixedInference { types }
     }
 
-    /// 候補を示せなかった位置を記録する。
-    pub(crate) fn mark_failed_position(&mut self, label: &str) {
-        if !self.failed_positions.iter().any(|seen| seen == label) {
-            self.failed_positions.push(label.to_owned());
-        }
+    /// 一巡の始めに有効だった項か。
+    pub(crate) fn active_at_round_start(&self, position: usize, term: usize) -> bool {
+        self.round_start_active
+            .get(position)
+            .and_then(|terms| terms.get(term))
+            .copied()
+            .unwrap_or(false)
+    }
+
+    /// いま有効な項の数。一巡で新しい項が除かれたかを判定する。
+    pub(crate) fn active_count(&self) -> usize {
+        self.positions
+            .iter()
+            .map(|position| position.terms.iter().filter(|term| term.active).count())
+            .sum()
     }
 
     pub(crate) fn position_index_by_binder(&self, binder: &str) -> Option<usize> {
@@ -214,28 +222,35 @@ impl InferenceLoop {
             .position(|position| position.probe_binder.0 == binder)
     }
 
-    pub(crate) fn position_label_by_binder(&self, binder: &str) -> Option<String> {
-        self.position_index_by_binder(binder)
-            .and_then(|index| self.positions.get(index))
-            .map(|position| position.label.clone())
-    }
-
     pub(crate) fn guidance(&self) -> InferenceAttemptInfo {
-        let mut positions = Vec::new();
+        let mut position_notes = Vec::new();
         for position in &self.positions {
-            if !positions.contains(&position.label) {
-                positions.push(position.label.clone());
+            let mut tried: Vec<String> = Vec::new();
+            let mut failed: Vec<String> = Vec::new();
+            for term in &position.terms {
+                if !tried.contains(&term.display) {
+                    tried.push(term.display.clone());
+                }
+                if !term.active && !failed.contains(&term.display) {
+                    failed.push(term.display.clone());
+                }
             }
+            if tried.is_empty() {
+                continue;
+            }
+            position_notes.push(InferencePositionNote {
+                position: position.label.clone(),
+                tried,
+                failed,
+                span: position.span,
+            });
         }
-        let failed_positions = positions
-            .iter()
-            .filter(|label| self.failed_positions.contains(label))
-            .cloned()
-            .collect();
+        position_notes.sort_by_key(|note| {
+            note.span
+                .map_or((u32::MAX, u32::MAX), |span| (span.file.0, span.start.0))
+        });
         InferenceAttemptInfo {
-            candidates: self.candidates.clone(),
-            positions,
-            failed_positions,
+            position_notes,
             exhausted: self.exhausted,
             limit_value: self.limit.value,
         }
@@ -249,7 +264,8 @@ pub(crate) enum InferenceStepResult {
     Continue,
     /// 除く候補も新しい失敗も無い。この割り当てで止める。
     Converged,
-    /// 結論に候補の項の無い失敗があった。推論をやめる。
+    /// 結論に候補の項の無い失敗があった。推論をやめる。判定手続きが不完全な
+    /// 場合は、後の巡で示せることがあり得るが、その場合も推論をやめる。
     Stopped,
     /// 残りの上限を使い切った。推論をやめて位置を基の型へ戻す。
     Exhausted,

@@ -1180,7 +1180,7 @@ invalid
 
 #### 篩付きの合流と型の推論
 
-注釈の無い `if`・`else if`・`match` の通常の合流の規則が基の型だけを返すときでも、合流の位置で候補の述語が見え、戻る枝がそれぞれその枝の事実の下で候補を示せれば、検査器は篩付きの型を保てる。候補は、囲む関数の引数と結果の署名、本体の注釈、呼び出す関数の引数の型、構成子の引数の型の四つから得る（型の内側の篩も含む）。レコードの欄に宣言した篩、呼出しの結果の型の篩、処理系が作る関係の型は候補にしない。候補は、枝の共通の基の型（型引数と範囲を含む）を持ち、合流の位置で見える局所だけを読み、形成の検査を通らなければならない。レコードの欄の篩または呼び出す関数の結果の篩を候補の合流に使うときは、値の注釈に書く（例: `bind y: Integer{v | 0 <= v and v <= 10} <- ...`）。ブロック・括弧・入れ子の `if`・`else`・`match` の腕を通る全ての経路が `return` 又は `Failure.raise` の直接の呼び出しで終わる枝は、戻らない枝として除く。受け入れた述語は連言にして合流の型とする。特に、関数の引数として直接渡した `if` や `match` は、通常の合流が篩を忘れる形でも篩付きの型を受け取る:
+注釈の無い `if`・`else if`・`match` の通常の合流の規則が基の型だけを返すときでも、合流の位置で候補の述語が見え、戻る枝がそれぞれその枝の事実の下で候補を示せれば、検査器は篩付きの型を保てる。候補は、囲む関数の引数と結果の署名、本体の注釈、呼び出す関数の引数の型、構成子の引数の型の四つから得る（型の内側の篩も含む）。候補になるのは、推論する値又は合流する値が流れる先か、流れ込む元に書いた篩だけである。合流と推論の位置では、由来がその位置から流れる先か、その位置へ流れ込む元にある候補だけを使い、署名の篩にも同じ規則を当てる。そのため、`needSmall(n: 3)` のような無関係な行や、使わない引数の篩は候補にならない。条件とガードは流れに含めず、`Reference` のセルやエフェクトをまたぐ流れも辿らない。レコードの欄に宣言した篩、呼出しの結果の型の篩、処理系が作る関係の型も候補にしない。必要な篩が流れの経路に無いときは、注釈に書く。宣言の引数の型が同じ型引数を含む直接の呼出しでは、一方の引数の式の型の内側にある篩と同じ述語の既存の候補に、もう一方の引数の式を由来として足す（新しい候補は作らない）。部分適用の穴は名前を付けたラムダの引数と同じに扱い、穴の節点から呼出しの結果へ流し、呼出しの引数から穴へ流し、引数の型の由来は穴の節点にする。候補は、枝の共通の基の型（型引数と範囲を含む）を持ち、合流の位置で見える局所だけを読み、形成の検査を通らなければならない。レコードの欄の篩または呼び出す関数の結果の篩を候補の合流に使うときは、値の注釈に書く（例: `bind y: Integer{v | 0 <= v and v <= 10} <- ...`）。ブロック・括弧・入れ子の `if`・`else`・`match` の腕を通る全ての経路が `return` 又は `Failure.raise` の直接の呼び出しで終わる枝は、戻らない枝として除く。受け入れた述語は連言にして合流の型とする。特に、関数の引数として直接渡した `if` や `match` は、通常の合流が篩を忘れる形でも篩付きの型を受け取る:
 
 ```benitoite check
 function needPositive(n: Integer{v | 0 < v}) -> Unit
@@ -1200,7 +1200,7 @@ function main() -> Unit
 end function
 ```
 
-関数の本体が通常の検査で通らないとき、検査器は、核の型が確定して篩の層が未確定の呼び出しの型引数と、期待の型の無い注釈の無いラムダの引数に、篩型を推論できる。各位置で見える候補の述語から始め、核の一致・自由な局所の見える範囲・形成を確かめ、残りの義務が成り立つまで繰り返し検査して連言を弱める。推論した型は交換の文書に通常の型注釈として書き、利用者の注釈と同じ注釈の規則で確かめる。たとえば、次の `List.fold` には明示の型引数もラムダの引数の注釈も要らない:
+関数の本体が通常の検査で通らないとき、検査器は、核の型が確定して篩の層が未確定の呼び出しの型引数と、期待の型の無い注釈の無いラムダの引数に、篩型を推論できる。各位置で見える候補の述語を署名も含めた同じ流れの規則で絞り、核の一致・自由な局所の見える範囲・形成を確かめ、残りの義務が成り立つまで繰り返し検査して連言を弱める。推論した型は交換の文書に通常の型注釈として書き、利用者の注釈と同じ注釈の規則で確かめる。たとえば、次の `List.fold` には明示の型引数もラムダの引数の注釈も要らない:
 
 ```benitoite check
 function sumPositive(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
@@ -1213,7 +1213,7 @@ function main() -> Unit
 end function
 ```
 
-推論の後も本体が通らないときは、報告は推論の前の E0474 のまま、鍵 `inference_attempt` の注記を加える:
+推論の後も本体が通らないときは、報告は推論の前の E0474 のまま、候補を持つ推論の位置の `inference_attempt` の注記をソースの順に一診断あたり 8 件まで加える。各注記は位置と行、試した候補、結果（`none could be shown`、`could not show …; the rest were not used because a condition in the body could not be shown`、`not used because a condition in the body could not be shown` のいずれか）を示し、証明の手数の上限で打ち切ったときは示せなかった候補があれば `could not show …; ` を前に置いて `stopped at the proof step limit of …` で終える。候補の無い位置は書かず、候補の一覧が長いときは残りの数を示し、残りの位置は `inference was also tried at N more positions`（1 件なら `position`）にまとめる:
 
 ```benitoite error
 function needSmall(n: Integer{v | v <= 10}) -> Unit
@@ -1234,10 +1234,48 @@ end function
 ```diagnostic
 error[E0474]: the refinement condition is not satisfied
   = note: the destination requires `v <= 10`
-  = note: tried refinement candidates for inference: 0 <= v, v <= 10; positions that could not be shown: type argument 1 of `fold`, type argument 2 of `fold`
+  = note: inference at type argument 1 of `fold` on line 6: tried 0 <= v, v <= 10; none could be shown
+  = note: inference at type argument 2 of `fold` on line 6: tried 0 <= v, v <= 10; none could be shown
 ```
 
-注記は、推論の位置で試した述語と、候補を示せなかった位置（呼び出しの型引数や注釈の無いラムダの引数など）を並べる。推論を試し、最後の本体がなお通らなかったときだけ現れる。明示の注釈、強い枝の事実、候補が流れるように計算を分けることで直せる。本体が通るとき、推論した注釈は交換の文書に現れ、ソースには現れない。
+注記は、推論の位置（呼び出しの型引数や注釈の無いラムダの引数）ごとに付く。推論を試し、最後の本体がなお通らなかったときだけ現れる。明示の注釈、強い枝の事実、候補が流れるように計算を分けることで直せる。本体が通るとき、推論した注釈は交換の文書に現れ、ソースには現れない。
+
+`needSmall(n: 3)` のような無関係な行は `v <= 10` を候補にしない。必要な篩が候補の無い経路にあるときは、注釈に書く:
+
+```benitoite error
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+  needSmall(n: 3)
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+```
+
+```diagnostic
+error[E0474]: the refinement condition is not satisfied
+  = note: the destination requires `0 <= v`
+  = note: inference at type argument 1 of `fold` on line 6: tried 0 <= v; none could be shown
+  = note: inference at type argument 2 of `fold` on line 6: tried 0 <= v; none could be shown
+```
+
+```benitoite check
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+  needSmall(n: 3)
+  bind r: Integer{v | 0 <= v and v <= 10} <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+```
 
 すべての型を推論するわけではない。最上位の関数の署名は推論しない。ラムダの注釈の付いた引数は推論の位置ではない。注釈に篩付きのパラメータの型を書く。既定の基の層を持つ型引数（例えば `Reference.new` の内容のような不変の型引数は基の型へ既定化される）、型クラスで制約された型引数、`@external` の関数の型引数、`Failure.raise` の型引数は推論しない。最初の解で決まった型引数は推論の間固定する。例えば、次のラムダの本体は、注釈の付いた引数を推論しないため、`inference_attempt` の注記を付けずに E0474 で拒否する:
 

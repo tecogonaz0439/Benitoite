@@ -16279,7 +16279,7 @@ end function
         errors.iter().any(|diagnostic| diagnostic
             .notes
             .iter()
-            .any(|note| note.contains("tried refinement candidates for inference"))),
+            .any(|note| note.contains("inference at "))),
         "{diagnostics:#?}"
     );
     assert!(
@@ -16320,7 +16320,7 @@ end function
         errors.iter().any(|diagnostic| diagnostic
             .notes
             .iter()
-            .any(|note| note.contains("tried refinement candidates for inference"))),
+            .any(|note| note.contains("inference at "))),
         "{diagnostics:#?}"
     );
     let enough = source.replace("@proofSteps(40000)", "@proofSteps(50000)");
@@ -16358,9 +16358,9 @@ end function
             .by_definition
             .values()
             .all(|info| !info
-                .positions
+                .position_notes
                 .iter()
-                .any(|position| position.contains("`new`"))),
+                .any(|position| position.position.contains("`new`"))),
         "{:#?}",
         out.inference_guidance
     );
@@ -16398,7 +16398,7 @@ end function
         diagnostics.iter().all(|diagnostic| !diagnostic
             .notes
             .iter()
-            .any(|note| note.contains("tried refinement candidates for inference"))),
+            .any(|note| note.contains("inference at "))),
         "{diagnostics:#?}"
     );
 
@@ -16456,14 +16456,14 @@ end function
         diagnostics.iter().all(|diagnostic| !diagnostic
             .notes
             .iter()
-            .any(|note| note.contains("tried refinement candidates for inference"))),
+            .any(|note| note.contains("inference at "))),
         "{diagnostics:#?}"
     );
     assert!(out.inference_guidance.by_definition.is_empty(), "{out:#?}");
 }
 
 #[test]
-fn inference_falls_back_to_the_join_guide_selected_without_inference() {
+fn unrelated_signature_candidate_is_narrowed_before_lambda_parameter_inference() {
     let source = r#"function needPos(n: Integer{v | 0 < v}) -> Unit
   return ()
 end function
@@ -16493,11 +16493,10 @@ end function
         "{diagnostics:#?}"
     );
     assert_eq!(out.join_guides.iter().count(), 1, "{out:#?}");
-    assert!(
-        out.inference_failed_definitions.contains(&failed),
-        "{:?}",
-        out.inference_failed_definitions
-    );
+    // `ne` does not flow to the lambda parameter `xs`, so its refinement is not a candidate
+    // for that parameter and inference is not attempted there.
+    assert!(!out.inference_failed_definitions.contains(&failed));
+    assert!(!out.inference_guidance.by_definition.contains_key(&failed));
 }
 
 #[test]
@@ -16839,6 +16838,1604 @@ fn inference_iterations_use_base_join_guides_and_raise_bodies_accept() {
 }
 
 #[test]
+fn inference_fixes_accept_reported_cases() {
+    let sources = [
+        r##"function zz(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  zz(n: 3)
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  needSmall(n: r)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"function zz(n: Integer{v | 0 < v and v <= 10}) -> Unit
+  return ()
+end function
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  zz(n: 3)
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  needSmall(n: r)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind u <- List.fold(xs: xs, initial: 100, f: lambda(acc, value) return acc + value end lambda)
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  needSmall(n: r)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+  return x
+end function
+function lim() -> Integer{v | v <= 10 and v <> 5}
+  return 1
+end function
+function takeRef(r: Reference[Integer]) -> Unit
+  return ()
+end function
+function takeRefNat(r: Reference[Integer{v | 0 <= v}]) -> Unit
+  return ()
+end function
+function idf[T](x: T) -> T
+  return x
+end function
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v} uses State
+  needPos(n: 3)
+  bind c <- Reference.new(0)
+  takeRef(r: c)
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  needSmall(n: r)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+    ];
+    for source in sources {
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+            "{diagnostics:#?}"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+            "{diagnostics:#?}"
+        );
+    }
+}
+
+#[test]
+fn exact_inference_limit_boundary_is_accepted() {
+    let source = r##"import Benitoite.Reference
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+  return x
+end function
+function lim() -> Integer{v | v <= 10 and v <> 5}
+  return 1
+end function
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind _ <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  needSmall(n: r)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##;
+    let with_limit = |limit: u32| {
+        source.replace(
+            "function flip(",
+            &format!("@proofSteps({limit})\nfunction flip("),
+        )
+    };
+    let (_, _, _, accepted_diagnostics) = check_files(&[("main.bnt", &with_limit(42139))], false);
+    assert!(
+        accepted_diagnostics.iter().all(|d| !d.is_error()),
+        "{accepted_diagnostics:#?}"
+    );
+    assert!(
+        accepted_diagnostics
+            .iter()
+            .all(|d| d.kind != crate::diag::ReportKind::Internal),
+        "{accepted_diagnostics:#?}"
+    );
+    let (_, _, _, rejected_diagnostics) = check_files(&[("main.bnt", &with_limit(42138))], false);
+    assert!(
+        rejected_diagnostics
+            .iter()
+            .any(|d| d.code == Some(crate::diag::DiagCode::E0474)),
+        "{rejected_diagnostics:#?}"
+    );
+    assert!(
+        rejected_diagnostics
+            .iter()
+            .all(|d| d.kind != crate::diag::ReportKind::Internal),
+        "{rejected_diagnostics:#?}"
+    );
+}
+
+#[test]
+fn candidate_flow_rules_cover_table_and_ignore_unrelated_lines() {
+    let cases = [
+        (
+            "local name",
+            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+  // UNRELATED
+  bind start: Integer{v | 0 <= v and v <= 10} <- 0
+  bind r <- List.fold(xs: xs, initial: start, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+            true,
+        ),
+        (
+            "bind pattern",
+            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+  // UNRELATED
+  bind r: Integer{v | 0 <= v and v <= 10} <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+            true,
+        ),
+        (
+            "parentheses",
+            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+  // UNRELATED
+  bind r: Integer{v | 0 <= v and v <= 10} <- (List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda))
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+            true,
+        ),
+        (
+            "call and pipe",
+            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+  // UNRELATED
+  bind start: Integer{v | 0 <= v and v <= 10} <- 0
+  bind r <- start |> List.fold(xs: xs, initial: _, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+            true,
+        ),
+        (
+            "named lambda argument and alias",
+            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+  // UNRELATED
+  bind start: Integer{v | 0 <= v and v <= 10} <- 0
+  bind step <- lambda(acc, value) return 10 - acc end lambda
+  bind g <- step
+  bind r <- List.fold(xs: xs, initial: start, f: g)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+            false,
+        ),
+        (
+            "lambda and function body",
+            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function f(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
+  // UNRELATED
+  return List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+            true,
+        ),
+        (
+            "if branch",
+            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function f(c: Boolean, xs: List[Integer]) -> Integer{v | 0 <= v}
+  // UNRELATED
+  bind start: Integer{v | 0 <= v and v <= 10} <- 0
+  bind r <- if c then
+    List.fold(xs: xs, initial: start, f: lambda(acc, value) return 10 - acc end lambda)
+  else
+    start
+  end if
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+            true,
+        ),
+        (
+            "condition is excluded",
+            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+  // UNRELATED
+  bind k: Integer{v | v <= 10} <- 1
+  if k = 1 then
+    bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+    return r
+  end if
+  return 0
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+            false,
+        ),
+        (
+            "non-final expression statement",
+            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+  // UNRELATED
+  needSmall(n: List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda))
+  return 0
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+            false,
+        ),
+    ];
+    for (name, template, expected) in cases {
+        let source = template.replace("  // UNRELATED\n", "");
+        let extra = template.replace("  // UNRELATED\n", "  bind _ <- 0\n");
+        let outcome = |source: &str| {
+            let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+            assert!(
+                diagnostics
+                    .iter()
+                    .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+                "{name}: {diagnostics:#?}"
+            );
+            let accepted = diagnostics.iter().all(|diagnostic| !diagnostic.is_error());
+            let mut codes: Vec<_> = diagnostics
+                .iter()
+                .filter(|diagnostic| diagnostic.is_error())
+                .filter_map(|diagnostic| diagnostic.code)
+                .collect();
+            codes.sort_by_key(|code| *code as u32);
+            (accepted, codes)
+        };
+        let without = outcome(&source);
+        let with = outcome(&extra);
+        assert_eq!(without, with, "{name}: unrelated line changed the result");
+        assert_eq!(without.0, expected, "{name}: {source}");
+    }
+}
+
+#[test]
+fn named_lambda_alias_flows_call_arguments_to_parameters() {
+    let source = r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind start: Integer{v | 0 <= v and v <= 10} <- 0
+  bind step <- lambda(acc, value) return 10 - acc end lambda
+  bind g <- step
+  bind r <- List.fold(xs: xs, initial: start, f: g)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+    let error = diagnostics
+        .iter()
+        .find(|diagnostic| diagnostic.code == Some(crate::diag::DiagCode::E0474))
+        .expect("E0474");
+    assert!(
+        error.notes.iter().any(|note| {
+            note.contains("inference at parameter `acc` of lambda") && note.contains("v <= 10")
+        }),
+        "{:?}",
+        error.notes
+    );
+}
+
+#[test]
+fn signature_candidates_follow_value_flow() {
+    let cases = [
+        (
+            "unused parameter",
+            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function h(xs: List[Integer], k: Integer{v | v <= 10}) -> Integer{v | 0 <= v}
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+            false,
+        ),
+        (
+            "used parameter",
+            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function h(xs: List[Integer], k: Integer{v | 0 <= v and v <= 10}) -> Integer{v | 0 <= v}
+  bind r <- List.fold(xs: xs, initial: k, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+            true,
+        ),
+        (
+            "result not on condition branch",
+            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function h(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  needSmall(n: r)
+  if r = 3 then
+    return 1
+  end if
+  return 2
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+            false,
+        ),
+        (
+            "result other value",
+            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function h(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  needSmall(n: r)
+  return 3
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+            false,
+        ),
+        (
+            "two parameters",
+            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function h(xs: List[Integer], lo: Integer{v | 0 <= v}) -> Unit
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + lo end lambda)
+  needNat(n: r)
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+            true,
+        ),
+        (
+            "bound parameter",
+            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function h(xs: List[Integer], n: Integer{v | 0 < v}) -> Integer
+  bind r <- List.fold(xs: xs, initial: 1, f: lambda(acc, value) return acc + n end lambda)
+  return 100 div r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+            true,
+        ),
+    ];
+    for (name, source, expected) in cases {
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+            "{name}: {diagnostics:#?}"
+        );
+        assert_eq!(
+            diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+            expected,
+            "{name}: {diagnostics:#?}"
+        );
+    }
+}
+
+#[test]
+fn unused_need_small_call_is_not_a_candidate_but_annotation_is() {
+    let rejected = r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+  needSmall(n: 3)
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##;
+    let annotated = r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+  needSmall(n: 3)
+  bind r: Integer{v | 0 <= v and v <= 10} <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == Some(crate::diag::DiagCode::E0474)),
+        "{diagnostics:#?}"
+    );
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", annotated)], false);
+    assert!(
+        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+        "{diagnostics:#?}"
+    );
+}
+
+#[test]
+fn shared_type_argument_and_hole_rules_accept_gi_forms() {
+    let sources = [
+        r##"import Benitoite.Reference
+function f(c: Boolean, g: function(x: Integer{v | 0 < v}) -> Unit) -> Unit
+  bind y <- if c then 1 else 2 end if
+  return g(y)
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function f(c: Boolean) -> Unit
+  bind g <- lambda(x: Integer{v | 0 < v}) return () end lambda
+  bind y <- if c then 1 else 2 end if
+  return g(y)
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function f(xs: List[Integer]) -> Integer{v | 0 < v}
+  bind s: Integer{v | 0 < v} <- 1
+  bind r <- List.fold(xs: xs, initial: s, f: lambda(acc, value) return acc + 1 end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function put[T](a: List[T], b: T) -> List[T]
+  return [b, ..a]
+end function
+function both[T](q: Reference[T], g: function(x: T) -> T, b: T) -> Unit
+  return ()
+end function
+function f(c: Boolean, q: Reference[Integer{v | 0 < v}]) -> Unit
+  bind y <- if c then 1 else 2 end if
+  return both(q: q, g: lambda(x) return x end lambda, b: y)
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function put[T](a: List[T], b: T) -> List[T]
+  return [b, ..a]
+end function
+function both[T](q: Reference[T], g: function(x: T) -> T, b: T) -> Unit
+  return ()
+end function
+function f(c: Boolean, a: List[Integer{v | 0 < v}]) -> List[Integer{v | 0 < v}]
+  bind y <- if c then 1 else 2 end if
+  return put(a: a, b: y)
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function apply[T](g: function(x: T) -> Unit, b: T) -> Unit
+  return g(b)
+end function
+function f(c: Boolean, g: function(x: Integer{v | 0 < v}) -> Unit) -> Unit
+  bind y <- if c then 1 else 2 end if
+  return apply(g: g, b: y)
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function f(c: Boolean, a: List[Integer{v | 0 < v}]) -> List[Integer{v | 0 < v}]
+  bind y <- if c then 1 else 2 end if
+  return [y, ..a]
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function add(a: Integer{v | 0 < v}, b: Integer) -> Integer
+  return a + b
+end function
+function f(c: Boolean) -> Integer
+  bind y <- if c then 1 else 2 end if
+  bind g <- add(a: _, b: 1)
+  return g(y)
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function put[T](a: List[T], b: T) -> List[T]
+  return [b, ..a]
+end function
+function both[T](q: Reference[T], g: function(x: T) -> T, b: T) -> Unit
+  return ()
+end function
+function f(c: Boolean) -> Unit
+  bind a: List[Integer{v | 0 < v}] <- [1]
+  bind y <- if c then 1 else 2 end if
+  bind z <- put(a: a, b: y)
+  needL(a: z)
+end function
+function needL(a: List[Integer{v | 0 < v}]) -> Unit
+  return ()
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function f(xs: List[Integer], q: Reference[Integer{v | 0 < v}]) -> Unit uses State
+  bind r <- List.fold(xs: xs, initial: 1, f: lambda(acc, value) return acc + 1 end lambda)
+  Reference.set(reference: q, value: r)
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function f(xs: List[Integer], q: Reference[Integer]) -> Unit uses State
+  bind r <- List.fold(xs: xs, initial: 1, f: lambda(acc, value) return acc + 1 end lambda)
+  needPos(n: r)
+  Reference.set(reference: q, value: r)
+  ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function f(c: Boolean) -> Unit uses State
+  bind q: Reference[Integer{v | 0 < v}] <- Reference.new(1)
+  bind y <- if c then 1 else 2 end if
+  Reference.set(reference: q, value: y)
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function f(c: Boolean, q: Reference[Integer{v | 0 < v}]) -> Unit uses State
+  bind y <- if c then 1 else 2 end if
+  Reference.set(reference: q, value: y)
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function f(c: Boolean, q: Reference[Integer{v | 0 < v}]) -> Unit uses State
+  Reference.set(reference: q, value: if c then 1 else 2 end if)
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function f(c: Boolean, q: Reference[Integer{v | 0 < v}]) -> Unit uses State
+  if c then 1 else 2 end if |> Reference.set(reference: q, value: _)
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function f(c: Boolean, q: Reference[Integer{v | 0 < v}], k: Reference[Integer]) -> Unit uses State
+  bind y <- if c then 1 else 2 end if
+  Reference.set(reference: k, value: y)
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+    ];
+    for (index, source) in sources.iter().enumerate() {
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
+            "gi accepted case {index}: {diagnostics:#?}"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+            "gi accepted case {index}: {diagnostics:#?}"
+        );
+    }
+}
+
+#[test]
+fn shared_type_argument_and_hole_rules_do_not_widen() {
+    let sources = [
+        r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function f(xs: List[Integer], k: Integer) -> Integer{v | 0 <= v}
+  if k <= 10 and 0 <= k then
+    needSmall(n: k)
+    bind r <- List.fold(xs: xs, initial: k, f: lambda(acc, value) return 10 - acc end lambda)
+    return r
+  else
+    return 0
+  end if
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function f(xs: List[Integer], k: Integer) -> Integer{v | 0 <= v}
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  if k <= 10 then
+    needSmall(n: k)
+  end if
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+  return x
+end function
+function lim() -> Integer{v | v <= 10 and v <> 5}
+  return 1
+end function
+type Small = Integer{v | v <= 10}
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind u: Small <- 3
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+  return x
+end function
+function lim() -> Integer{v | v <= 10 and v <> 5}
+  return 1
+end function
+type Small = Integer{v | v <= 10}
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind u: List[Small] <- [3]
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+  return x
+end function
+function lim() -> Integer{v | v <= 10 and v <> 5}
+  return 1
+end function
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind u: Integer{v | v <= 10} <- 3
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+  return x
+end function
+function lim() -> Integer{v | v <= 10 and v <> 5}
+  return 1
+end function
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind u: List[Integer{v | v <= 10}] <- [3]
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+  return x
+end function
+function lim() -> Integer{v | v <= 10 and v <> 5}
+  return 1
+end function
+data Wrap
+  Wrap(Integer{v | v <= 10})
+end data
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind u <- Wrap.Wrap(3)
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+  return x
+end function
+function lim() -> Integer{v | v <= 10 and v <> 5}
+  return 1
+end function
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind u <- needSmall
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+  return x
+end function
+function lim() -> Integer{v | v <= 10 and v <> 5}
+  return 1
+end function
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind u <- needSmall
+  u(3)
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+  return x
+end function
+function lim() -> Integer{v | v <= 10 and v <> 5}
+  return 1
+end function
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind u <- keep(x: _, unused: 3)
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+  return x
+end function
+function lim() -> Integer{v | v <= 10 and v <> 5}
+  return 1
+end function
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind u <- keep(x: 1, unused: _)
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+  return x
+end function
+function lim() -> Integer{v | v <= 10 and v <> 5}
+  return 1
+end function
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind u <- (lambda(x: Integer{v | v <= 10}) return x end lambda)(3)
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+  return x
+end function
+function lim() -> Integer{v | v <= 10 and v <> 5}
+  return 1
+end function
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind u <- lambda(x: Integer{v | v <= 10}) return x end lambda
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+  return x
+end function
+function lim() -> Integer{v | v <= 10 and v <> 5}
+  return 1
+end function
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind u <- lambda(x: Integer) -> Integer{v | v <= 10} return 3 end lambda
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+  return x
+end function
+function lim() -> Integer{v | v <= 10 and v <> 5}
+  return 1
+end function
+function mk(k: Integer) -> function(n: Integer{v | v <= 10}) -> Unit
+  return lambda(n) () end lambda
+end function
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  mk(1)(3)
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+  return x
+end function
+function lim() -> Integer{v | v <= 10 and v <> 5}
+  return 1
+end function
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  3 |> needSmall
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+  return x
+end function
+function lim() -> Integer{v | v <= 10 and v <> 5}
+  return 1
+end function
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  3 |> needSmall()
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+  return x
+end function
+function lim() -> Integer{v | v <= 10 and v <> 5}
+  return 1
+end function
+record Box
+  size: Integer{v | v <= 10}
+end record
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind u <- Box(size: 3)
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+  return x
+end function
+function lim() -> Integer{v | v <= 10 and v <> 5}
+  return 1
+end function
+record Box
+  size: Integer{v | v <= 10}
+end record
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind u <- Box(size: 3)
+  bind w <- Box(..u, size: 4)
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+  return x
+end function
+function lim() -> Integer{v | v <= 10 and v <> 5}
+  return 1
+end function
+function h(xs: List[Integer], k: Integer{v | v <= 10}) -> Integer{v | 0 <= v}
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  return r
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+  return x
+end function
+function lim() -> Integer{v | v <= 10 and v <> 5}
+  return 1
+end function
+function h(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  needSmall(n: r)
+  if r = 3 then
+    return 1
+  end if
+  return 2
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+  return x
+end function
+function lim() -> Integer{v | v <= 10 and v <> 5}
+  return 1
+end function
+function h(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  needSmall(n: r)
+  return 3
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+        r##"import Benitoite.Reference
+record Cell
+  slot: Reference[Integer{v | 0 < v}]
+end record
+function f(c: Boolean, k: Cell) -> Unit uses State
+  bind y <- if c then 1 else 2 end if
+  Reference.set(reference: Cell.slot(k), value: y)
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"##,
+    ];
+    for (index, source) in sources.iter().enumerate() {
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics.iter().any(|diagnostic| diagnostic.is_error()),
+            "negative case {index} was accepted"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
+            "negative case {index}: {diagnostics:#?}"
+        );
+    }
+}
+
+#[test]
+fn inference_notes_report_lines_outcomes_and_limit_positions() {
+    let unrelated = r##"import Benitoite.Reference
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+  return x
+end function
+function lim() -> Integer{v | v <= 10 and v <> 5}
+  return 1
+end function
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind g0 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  needSmall(n: g0)
+  bind q <- List.length(xs) - 1
+  needPos(n: q)
+  return g0
+end function
+function main() -> Unit
+  ()
+end function
+"##;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", unrelated)], false);
+    let notes: Vec<_> = diagnostics
+        .iter()
+        .filter(|diagnostic| diagnostic.code == Some(crate::diag::DiagCode::E0474))
+        .flat_map(|diagnostic| diagnostic.notes.iter().cloned())
+        .collect();
+    assert!(
+        notes.iter().any(|note| note
+            == "inference at type argument 1 of `fold` on line 18: tried 0 <= v, v <= 10; none could be shown"),
+        "{notes:#?}"
+    );
+    assert!(
+        notes.iter().any(|note| note
+            == "inference at type argument 2 of `fold` on line 18: tried 0 <= v, v <= 10; not used because a condition in the body could not be shown"),
+        "{notes:#?}"
+    );
+    assert!(
+        notes.iter().any(|note| note
+            == "inference at type argument 1 of `length` on line 20: tried 0 < v; none could be shown"),
+        "{notes:#?}"
+    );
+
+    let many = r##"import Benitoite.Reference
+function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+  return x
+end function
+function lim() -> Integer{v | v <= 10 and v <> 5}
+  return 1
+end function
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind g0 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needNat(n: g0)
+  bind g1 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needNat(n: g1)
+  bind g2 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needNat(n: g2)
+  bind g3 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needNat(n: g3)
+  bind g4 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needNat(n: g4)
+  bind g5 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needNat(n: g5)
+  bind g6 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needNat(n: g6)
+  bind g7 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needNat(n: g7)
+  bind g8 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needNat(n: g8)
+  bind g9 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needNat(n: g9)
+  bind g10 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needNat(n: g10)
+  bind g11 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needNat(n: g11)
+  bind g12 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needNat(n: g12)
+  bind g13 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needNat(n: g13)
+  bind g14 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needNat(n: g14)
+  bind g15 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needNat(n: g15)
+  bind g16 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needNat(n: g16)
+  bind g17 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needNat(n: g17)
+  bind g18 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needNat(n: g18)
+  bind g19 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needNat(n: g19)
+  bind q <- List.length(xs) - 1
+  needPos(n: q)
+  needPos(n: q - 1)
+  return 0
+end function
+function main() -> Unit
+  ()
+end function
+"##;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", many)], false);
+    let error = diagnostics
+        .iter()
+        .find(|diagnostic| {
+            diagnostic.code == Some(crate::diag::DiagCode::E0474)
+                && diagnostic
+                    .notes
+                    .iter()
+                    .any(|note| note.starts_with("inference at "))
+        })
+        .expect("E0474 with inference notes");
+    let position_notes: Vec<&String> = error
+        .notes
+        .iter()
+        .filter(|note| note.starts_with("inference at "))
+        .collect();
+    assert_eq!(position_notes.len(), 8, "{:?}", error.notes);
+    assert!(
+        error
+            .notes
+            .iter()
+            .any(|note| note == "inference was also tried at 33 more positions"),
+        "{:?}",
+        error.notes
+    );
+    let lines: Vec<u32> = position_notes
+        .iter()
+        .map(|note| {
+            note.split(" on line ")
+                .nth(1)
+                .and_then(|rest| rest.split(':').next())
+                .and_then(|line| line.parse().ok())
+                .expect("source line")
+        })
+        .collect();
+    assert_eq!(lines, vec![18, 18, 20, 20, 22, 22, 24, 24]);
+
+    let partial = r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind g <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needSmall(n: g)
+  bind q <- List.length(xs) - 1
+  needPos(n: q)
+  return g
+end function
+function main() -> Unit
+  ()
+end function
+"##;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", partial)], false);
+    let notes: Vec<_> = diagnostics
+        .iter()
+        .filter(|diagnostic| diagnostic.code == Some(crate::diag::DiagCode::E0474))
+        .flat_map(|diagnostic| diagnostic.notes.iter().cloned())
+        .collect();
+    assert!(
+        notes.iter().any(|note| note
+            == "inference at type argument 2 of `fold` on line 8: tried 0 <= v, v <= 10; could not show v <= 10; the rest were not used because a condition in the body could not be shown"),
+        "{notes:#?}"
+    );
+    let exhausted = partial.replace("function flip(", "@proofSteps(15000)\nfunction flip(");
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", &exhausted)], false);
+    let notes: Vec<_> = diagnostics
+        .iter()
+        .filter(|diagnostic| diagnostic.code == Some(crate::diag::DiagCode::E0474))
+        .flat_map(|diagnostic| diagnostic.notes.iter().cloned())
+        .collect();
+    assert!(
+        notes.iter().any(|note| note
+            == "inference at type argument 2 of `fold` on line 9: tried 0 <= v, v <= 10; could not show v <= 10; stopped at the proof step limit of 15000"),
+        "{notes:#?}"
+    );
+
+    let singular = r##"function needNat(n: Integer{v | 0 <= v}) -> Unit
+  return ()
+end function
+function needPos(n: Integer{v | 0 < v}) -> Unit
+  return ()
+end function
+function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+  bind g0 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needNat(n: g0)
+  bind g1 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needNat(n: g1)
+  bind g2 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needNat(n: g2)
+  bind g3 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
+  needNat(n: g3)
+  bind q <- List.length(xs) - 1
+  needPos(n: q)
+  return 0
+end function
+function main() -> Unit
+  ()
+end function
+"##;
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", singular)], false);
+    let error = diagnostics
+        .iter()
+        .find(|diagnostic| {
+            diagnostic.code == Some(crate::diag::DiagCode::E0474)
+                && diagnostic
+                    .notes
+                    .iter()
+                    .any(|note| note.starts_with("inference at "))
+        })
+        .expect("E0474 with inference notes");
+    assert_eq!(
+        error
+            .notes
+            .iter()
+            .filter(|note| note.starts_with("inference at "))
+            .count(),
+        8,
+        "{:?}",
+        error.notes
+    );
+    assert!(
+        error
+            .notes
+            .iter()
+            .any(|note| note == "inference was also tried at 1 more position"),
+        "{:?}",
+        error.notes
+    );
+}
+
+#[test]
 fn cutoff_inference_note_names_the_limit() {
     let source = "@proofSteps(3000)\nfunction flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function\n";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
@@ -16866,7 +18463,7 @@ fn cutoff_inference_note_names_the_limit() {
         .iter()
         .filter(|d| d.code == Some(crate::diag::DiagCode::E0474))
         .flat_map(|d| d.notes.iter())
-        .find(|note| note.contains("tried refinement candidates for inference"))
+        .find(|note| note.contains("inference at "))
         .expect("inference note");
     assert!(!note.contains("stopped at the proof step limit"), "{note}");
 }

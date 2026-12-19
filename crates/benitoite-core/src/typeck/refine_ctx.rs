@@ -1081,13 +1081,34 @@ pub(super) fn join_type(
 
 /// 候補の述語を全ての出どころで示せた連言を、結合の型にする。
 pub(super) fn candidate_join_type(
-    solver: &Solver,
-    ctx: &Body<'_, '_>,
+    ctx: &mut Body<'_, '_>,
     record: &JoinRecord,
     limit: StepLimit,
     chosen: &std::collections::HashMap<u32, ITy>,
     recorder: &mut super::refine_check::ConditionRecorder,
 ) -> Option<ITy> {
+    let Some(node) = record.guide_node else {
+        ctx.diagnostics
+            .push(crate::diag::internal::internal_diagnostic(
+                "check",
+                "candidate join has no guide node",
+                None,
+                crate::diag::internal::FaultThread::Stage,
+            ));
+        return None;
+    };
+    let Some(flow) = ctx.candidate_flow.as_deref() else {
+        ctx.diagnostics
+            .push(crate::diag::internal::internal_diagnostic(
+                "check",
+                "candidate join has no flow graph",
+                None,
+                crate::diag::internal::FaultThread::Stage,
+            ));
+        return None;
+    };
+    let related = flow.related(&[super::candidate_flow::FlowNode::Expr(node)]);
+    let solver = &ctx.solver;
     let returning: Vec<&super::context::JoinSource> = record
         .sources
         .iter()
@@ -1122,7 +1143,14 @@ pub(super) fn candidate_join_type(
         if remaining.value == 0 {
             break;
         }
-        let ITy::Refined(refined) = candidate else {
+        if !candidate
+            .origins
+            .iter()
+            .any(|origin| related.contains(origin))
+        {
+            continue;
+        }
+        let ITy::Refined(refined) = &candidate.ty else {
             continue;
         };
         let base = solver.zonk(&refined.base);
@@ -1140,7 +1168,7 @@ pub(super) fn candidate_join_type(
                 ctx,
                 CandidateObligation {
                     from: &source_ty,
-                    to: candidate,
+                    to: &candidate.ty,
                     context: source.branch_ctx,
                     value: source.value.as_ref(),
                     reason: &source.reason,

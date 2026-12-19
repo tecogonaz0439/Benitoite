@@ -523,24 +523,6 @@ fn successful_join_guides(probe: &TypeckOutput, out: &TypeckOutput) -> crate::ba
     guides
 }
 
-/// 推論を捨てる本体の案内では、試した位置のすべてを「示せなかった位置」に含める。
-fn failed_inference_guidance(
-    probe: &TypeckOutput,
-    out: &TypeckOutput,
-) -> inference::InferenceGuidance {
-    let mut guidance = probe.inference_guidance.clone();
-    for definition in &out.inference_failed_definitions {
-        if let Some(info) = guidance.by_definition.get_mut(definition) {
-            for position in &info.positions {
-                if !info.failed_positions.contains(position) {
-                    info.failed_positions.push(position.clone());
-                }
-            }
-        }
-    }
-    guidance
-}
-
 fn failing_candidate_bindings(out: &TypeckOutput) -> Vec<crate::base::BindingId> {
     let mut bindings = std::collections::BTreeSet::new();
     for result in &out.refine_results {
@@ -688,7 +670,7 @@ impl TypecheckInput<'_> {
             return *checked;
         }
         let fixed_inference = successful_inference(&probe.0, &checked.0);
-        let inference_guidance = failed_inference_guidance(&probe.0, &checked.0);
+        let inference_guidance = probe.0.inference_guidance.clone();
         let fixed_join_guides = successful_join_guides(&probe.0, &checked.0);
         let inference_relation_definitions = probe
             .0
@@ -797,6 +779,7 @@ mod consts;
 mod context;
 mod decls;
 pub(crate) use decls::declarations as collect_declarations;
+mod candidate_flow;
 mod effects;
 mod external;
 mod generate;

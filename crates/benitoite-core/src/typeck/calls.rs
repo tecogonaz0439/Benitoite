@@ -636,6 +636,7 @@ fn evaluate_arguments(
                 .unwrap_or_else(|| ctx.expr(value));
             ctx.scoped_calls.expected_value_type = saved;
             let mut r = reason(value.span(), ReasonKind::CallArg { index: 0 });
+            r.node = Some(value.id());
             r.int_literal = integer_literal(ctx, value);
             // 固定の式は、部分適用でも自分の値の項で行き先の篩を確かめる
             // （Lean の `HasFixedQ` が固定の式を宣言の型へ型付ける形）。穴は式を
@@ -668,14 +669,11 @@ fn evaluate_arguments(
             let ty = ctx.fresh_ty();
             ctx.record_type(p.id, ty.clone());
             slots.push(ty.clone());
-            (
-                ty,
-                reason(p.span, ReasonKind::CallArg { index: 0 }),
-                true,
-                None,
-                None,
-                false,
-            )
+            let mut r = reason(p.span, ReasonKind::CallArg { index: 0 });
+            r.node = inserted
+                .and_then(|argument| argument.reason.node)
+                .or(Some(p.id));
+            (ty, r, true, None, None, false)
         } else {
             ctx.value_context = outer_context;
             return false;
@@ -1201,10 +1199,12 @@ pub(super) fn generate(
             && ctx.value_context.is_some())
         .then(|| super::refine_value::value_candidate(ctx, value))
         .flatten();
+        let mut reason = reason(value.span(), ReasonKind::CallArg { index: 1 });
+        reason.node = Some(value.id());
         CallArgument {
             ty,
             name: None,
-            reason: reason(value.span(), ReasonKind::CallArg { index: 1 }),
+            reason,
             hole: false,
             candidate,
             bound: None,
