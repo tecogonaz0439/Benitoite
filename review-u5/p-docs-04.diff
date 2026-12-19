@@ -1,0 +1,461 @@
+diff --git a/docs/ja/design/02-impl/02-05-typechecker.md b/docs/ja/design/02-impl/02-05-typechecker.md
+index 03764554c..40a322c10 100644
+--- a/docs/ja/design/02-impl/02-05-typechecker.md
++++ b/docs/ja/design/02-impl/02-05-typechecker.md
+@@ -894,10 +894,16 @@ Result の対象の失敗型と関数の戻り値の失敗型は、第二相で
+ 
+ 【決定】合流は、二つの出どころの型が同じならその型、一方から他方への部分型の判定が受理なら後者、逆向きの判定が受理なら前者を選ぶ。どちらも受理でなければ、篩を除いた芯が範囲を含めて同じで、未確定の型や誤りの型（error type）を含まない場合にだけ、その芯を選ぶ。理由: 比較できる篩では弱い側を残し、証明できない含意を根拠に合流の型を強めないためである。
+ 
+-`if`・`match`・ハンドラ（handler）の合流は型の比較で決める。リストの要素型の合流だけは、元の要素の値の項（value term）から作れる関係も候補の比較に使う。合流を期待型の下で直接検査する場合は、合流の結果からの義務を各出どころから同じ期待型への義務へ展開する。注釈のない局所に合流の結果を束縛した後は、そこで決めた合流の型を使う。
++`if`・`match`・ハンドラ（handler）の合流は型の比較で決める。リストの要素型の合流だけは、元の要素の値の項（value term）から作れる関係も候補の比較に使う。合流を期待型の下で直接検査する場合は、合流の結果からの義務を各出どころから同じ期待型への義務へ展開する。注釈のない局所に合流の結果を束縛した後は、そこで決めた合流の型を使う。今の規則で通らない本体の候補の結合を選ぶとき、戻らない枝と扱うのは `return` と `Failure.raise` の直接の呼び出しで終わる枝だけである。パイプ・別名・その他の呼び出しは戻る枝のままで候補の含意の照会に含め、満たさない候補は採らない。 今の規則で受理する本体でも、呼び出しの引数の位置の合流の型が篩を持たず、義務の行き先が篩型で、その述語が合流の位置で見える局所だけを参照するとき（引数のスロットや内側の束縛は参照しない）、その行き先の型の自由な値を見える局所へ置き換えた型を、候補と同じ sort と宣言済みの記号の形成の検査の後に案内として書く。値でない引数のスロットを参照する述語は案内にしない。この案内は通常の枝の証明の義務で検査する。
++
++【決定】候補の結合は、通常の合流の規則が最上位に篩を持つ型を返さないとき、`if`・`else if`・`match` に対して検討する。候補の述語は、パラメータと結果の署名、注釈、呼び出す関数の引数の型、レコードの欄の型、合流の位置の値の文脈と式の型から集め、各述語の束縛名を合流の値に置き換える。候補は、芯（型引数と範囲を含む）が枝の共通の芯と一致し、述語が形成の検査を通り、その位置で見える局所だけを読むときだけ残す。戻る枝はそれぞれ、その枝の値の文脈・枝の事実・値の項の下で候補を含意しなければならない。枝が戻らないと見るのは、ブロック・括弧・入れ子の `if`・`else`・`match` の腕を通る全ての経路が `return` 又は `Failure.raise` の直接の呼び出しで終わるときだけである。受け入れた候補の連言を合流の型とし、候補が一つも残らなければ通常の規則の結果を保つ。候補の含意の照会は本体の合流の上限を分け合い、上限を使い切ったとき又は照会が打ち切られたときは、`E0475` を報告せず候補を除く。最後の枝の証明の義務は通常の照会であり、その打ち切りだけを `E0475` として報告する。候補で篩付きになった `if`・`else if` は交換の `join` の欄に、候補で篩付きになった `match` は既存の `matchE` の結果型に、選んだ型を書く。
+ 
+ 【決定】`return`・注釈付きの束縛など期待型が分かる位置の `if`・`else if`・`match` では、篩を持ち型の確定した期待型を各枝の末尾の式へ渡し、各枝から期待型へ直接の流れと篩の義務（refinement obligation）を作る。推論の合流の型を挟まない。`if` の枝の流れと義務は、その枝の条件の事実を積んだ文脈で検査する。例えば、`return if b then Option.None else Option.Some(xs) end if` を `Option[NonEmptyList[Integer]]` の戻り値として受理する。枝の途中の文は従来どおり Unit で検査する。呼び出しの引数の位置では、`if`・`else if` に期待型を渡さず、従来の合流の型で引数の型と比べる。引数の位置の `match` には期待型を渡すが、期待型が引数のスロット（argument slot）を参照するときは渡さない。明示の範囲を含む期待型と、標準ライブラリのソース（standard library source）の本体では、従来の合流の経路を使う。理由: 合流の型を経ると、篩の無い型と篩付きの型の合流が篩の無い側を選び、空の構成子（constructor）の型引数の篩が決まらないためである。引数の位置の `if` は、形式化の直接の呼び出しの規則が値でない引数を期待型なしで推論するので、期待型を渡さない。
+ 
++### 型引数とラムダの引数における候補の述語の推論
++
++【決定】関数の本体の今の規則による検査が通らないとき、呼出しの型引数のうち核が確定して篩の層が決まらないものと、期待の型の無いラムダの注釈の無い引数を、結合の候補と同じ候補の述語から推論する。注釈の付いたラムダの引数、既定化の印の付いた型引数、固定の層・行き先の規則を持つ型引数、型クラス・組込みの制約を持つ型引数、`@external` の関数の型引数、`Failure.raise` の型引数は除く。最初の解で既に決まった型引数は、推論の間その型（篩型ならその型、そうでなければ核心）で固定し、変わるのを推論の位置だけにする。この最初の解の型引数の固定は、推論をやめたとき・共有の上限を使い切ったときにも残り、最後の本体が拒否されて推論を捨て、推論の前の検査へ戻るときだけ、推論の割り当てと一緒に捨てる。各位置は、核の一致、位置の値の文脈で見える自由な局所、形成の検査を通した候補の連言で始める。固定する最初の解の型引数の型にも注釈の形成と自由な局所の見える範囲の検査を掛け、通らない型は固定しない。推論の型を持つ定義のラムダの `return` では、期待する結果型が既に篩型に決まっているときだけ値の関係を残し、推論した篩を示せるようにする。結果型が未確定の型変数のときに関係を残すと、その型変数が本体の局所を読む関係の型に解け、ラムダの注釈として書き出せない型になるため残さない。位置の型を固定して本体を作り直し、推論の位置を前提か結論に持つ義務だけを関数の通常の証明の手数の上限を分け合う一つの上限で検査する。失敗した結論に現れる候補の項だけをその位置から除き（不一致は不一致の位置の型に現れる候補を除く）、結論に候補の項の無い失敗では推論をやめる。残りの上限を使い切ったとき又は推論をやめたときは推論の位置の候補の型を捨ててその位置を核心の型に戻し（最初の解の型引数の固定は残す）、最後の検査を行う。推論の照会の打ち切りは候補又は推論を捨てるだけで `E0475` を報告せず、最後の通常の検査の打ち切りだけを通常の打ち切り（`E0475`）として報告する。推論を試した本体が最後の検査でも受理されないときは、推論を試す前の本体の診断に、鍵 `inference_attempt` の注記（試した候補と示せなかった位置）を E0474 に足して報告し、その本体では推論を捨てる。その本体の最後の検査には、推論の型を当てない回に選んだ結合の案内を使い、ほかの結合の案内（今の規則で通る本体の自動の案内を含む）は保つ。受理されたときは、推論した型引数とラムダの引数の型を交換の文書の通常の型注釈として書き、検査器は既存の注釈の規則で確かめる。今の規則で受理する本体では推論を行わず、照会と報告は変えない。最上位の関数の署名は推論しない。理由: 推論は宣言的な型付けの規則を変えずに各位置の候補の最大の連言を選び、交換の検査器は書かれた注釈を利用者の注釈と同じ形成・型付けの判定で確かめるためである。
++
+ ### 分岐と照合の事実
+ 
+ 【決定】`if`・`else if`・ガード（guard）・`and`・`or` の経路の事実は、確定した Boolean の条件型の頂上の篩から作る。真の枝では自己を真、偽の枝では偽で開く（形式化の `branchFacts` と同じ形である。`CheckStructural.openFact`）。精密な比較の結果型が持つ「自己が真であることと元の比較の同値」の形は、極性で簡約する。真側では比較 `P`、偽側ではその否定を使う。`¬Q` の否定は `Q` とし、`String` の `=` などのほかの原子は `¬(…)` で否定する。ほかの原子は `p.open value` で開く。腕のガードは簡約せず、`p.open true` の開いた形のままにする。形式化の腕の規則がその形に固定するためである。条件の位置の篩付きの `and`・`or` の事実、抜ける `or` の偽の事実とその `q`、診断に示す事実も、同じ簡約した形にする。事実は、頂上の原子が全て使えるとき（条件型の原子そのもの、閉じて真の原子、比較の同値の層）だけ作る。使えない原子（判定の関数の形）を含む条件からは事実を作らず、その形への受理の拡大は形式化の照会のループでの受理の確かめが済むまで行わない。理由: 条件を推論した時点で型変数（type variable）が残っていても、第一相で決まった被演算子の型に従う事実を使うためである。Float の偽側を整数の順序の補集合へ強めない。また、枝の照会の前提が形式化の related の照会とそろう。
+@@ -984,7 +990,7 @@ Result の対象の失敗型と関数の戻り値の失敗型は、第二相で
+ 
+ トップレベルの関数または `implement` 内のメソッドに `@proofSteps(n)` があれば、その本体では属性（attribute）の値と元位置を優先する。指定がなければ選んだ値と出どころを保つ。ラムダ（lambda）とハンドラ（handler）の節は外側の本体の上限を使う。定数（constant）の初期値は宣言元で選んだ上限で検査し、定数（constant）を使用先の型に適合させる義務には使用側の上限を使う。
+ 
+-枝の照会の比較の事実は一つの原子であり、形式化は枝の事実そのものを、証明の手数に数えない構造的な証明書で示す。そのため、手数に数えるのは義務の照会だけである。長い連鎖は、それらの照会で歩数を要する。既定の上限では、次の形が `E0475` で止まる。同じ変数の `else if` 74個以上の連鎖、比較76個以上の入れ子の `if` と `and` の連鎖、21段以上の入れ子の真偽の `match`、順序のある閾値の引数で区切る `else if` の連鎖（閾値11個・`else if` 11個から止まる）。十以上の値の最大値を入れ子の `if` で返す形は、後に書くとおり `E0474` で止まる。外側の関数に `@proofSteps(n)` で上限を上げれば、`E0475` の形は受理される（たとえば `else if` 74個の連鎖は `@proofSteps(200000)` で受理する）。`E0475` の案内はこの手当てを示す。値の経路が上限で打ち切られた後に型の経路が反例を見つける場合、その診断は `E0474` となり、`@proofSteps` の案内は出ない。
++枝の照会の比較の事実は一つの原子であり、形式化は枝の事実そのものを、証明の手数に数えない構造的な証明書で示す。そのため、手数に数えるのは義務の照会だけである。長い連鎖は、それらの照会で歩数を要する。既定の上限では、次の形が `E0475` で止まる。同じ変数の `else if` 74個以上の連鎖、比較76個以上の入れ子の `if` と `and` の連鎖、21段以上の入れ子の真偽の `match`、順序のある閾値の引数で区切る `else if` の連鎖（閾値11個・`else if` 11個から止まる）。十以上の値の最大値を入れ子の `if` で返す形は、後に書くとおり `E0474` で止まる。外側の関数に `@proofSteps(n)` で上限を上げれば、`E0475` の形は受理される（たとえば `else if` 74個の連鎖は `@proofSteps(200000)` で受理する）。`E0475` の案内はこの手当てを示す。候補の結合の照会又は推論の照会の打ち切りは候補又は推論を捨てるだけで `E0475` を報告せず、最後の通常の証明の照会の打ち切りだけを `E0475` として報告する。値の経路が上限で打ち切られた後に型の経路が反例を見つける場合、その診断は `E0474` となり、`@proofSteps` の案内は出ない。
+ 
+ 歩数と順序が基準から変わってよい照会は、次の二つの類だけである。絞った文脈（`relevant_out_context` の後）に本体の根の `True` でない事実の節が一つ以上ある照会と、記録する文脈（全節の文脈）に照合する値のスロット（`call` が `match` の式である `Arg` の節）を持つ照会である。スロット自体が絞りで落ちても、その腕の仮の事実の節が残って照会に届くため、記録する文脈で数える。使えない原子のために `True` に置き換わった事実は数えない。それ以外の基準の照会（「含意の判定の手続き」の `dataEq` の連言も構成子の値への欄の射影も含まない照会）では、歩数と順序を基準のまま保つ。理由: 枝の事実と、常に束縛する照合する値は、基準で既に生じていた照会に届く変更のうちこの二つだけであり、範囲をこの二つに限ることで、無関係な照会の歩数を安定させながら、枝の照会を形式化の照会にそろえられるためである。
+ 
+@@ -996,7 +1002,7 @@ Result の対象の失敗型と関数の戻り値の失敗型は、第二相で
+ 
+ 射影、照合する値の欄、引数のスロット（argument slot）、束縛、リストの合流に使う値の関係と、枝の閉じた事実は、各処理に定めた固定の内部予算（いずれも 100,000）で作る。これらの予算は本体の上限や製品の既定値とは独立しており、関係を作れなくても必須の義務は省かない。型の合流（type join）で候補の含意を判定するときは、本体の上限を使う。
+ 
+-【決定】型検査（type checking）の出力は、採用した試行と経路の葉ごとに判定結果と会計を残す。使用量の `usage.limit` と `limit.value` は打ち切った葉でも一致する。採らなかった試行は採用した葉の集計には含めないが、実行した問い合わせ（query）は全問い合わせの会計に含める。sort の不一致からの回復中は、実行済みの問い合わせ（query）が一件以上なら義務と結果を同じ番号で残し、葉を採用せず診断（diagnostic）も重ねない。採らなかった試行でも、証明書（proof certificate）が独立検査に拒否されたときは内部エラー（internal error。終了状態（exit status） 3）とする。
++【決定】型検査（type checking）の出力は、採用した試行と経路の葉ごとに判定結果と会計を残す。使用量の `usage.limit` と `limit.value` は打ち切った葉でも一致する。採らなかった試行は採用した葉の集計には含めないが、実行した問い合わせ（query）は全問い合わせの会計に含める。sort の不一致からの回復中は、実行済みの問い合わせ（query）が一件以上なら義務と結果を同じ番号で残し、葉を採用せず診断（diagnostic）も重ねない。採らなかった試行でも、証明書（proof certificate）が独立検査に拒否されたときは内部エラー（internal error。終了状態（exit status） 3）とする。候補の述語で行った照会（結合の候補と推論の反復）は候補の照会とし、全照会の会計 `work` には数える（結合の候補は結合ごとに一つ、推論は本体の推論の回ごとに一つの要素とする）が、`conditions`・`maxUsed`・`totalUsed` には数えない。開発用の `conditionDetails.attempts` の行にだけ `candidateQuery` を `true` として付け、本体の最後の照会には付けない。結果を捨てて最終の出力へ移さない検査の回の照会（推論の前の検査や、四度目に替えられる三度目の検査など）は、これまでどおり `work` に入れない。
+ 
+ パイプラインは保存した葉を `CheckResult.proof_steps` に集計し、`typecheck_started` で型検査（type checking）の未着手と件数 0 を区別する。依存の別名（dependency alias）と、各依存の関数が属する依存パッケージの行の位置も検査報告へ渡す。報告の描画では `proof_steps_value` がソース表から関数の位置を得る。位置を引けなければ内部エラーとし、不明な位置を補わない。上限の描画は `limits_value(limits: &EffectiveLimits) -> Value` が行う。集計の欄と null の扱いは [CLI](../06-tooling/06-01-cli.md#main-の非実行の検査報告) に従う。
+ 
+diff --git a/docs/ja/design/02-impl/02-10-diagnostics.md b/docs/ja/design/02-impl/02-10-diagnostics.md
+index 21c2d9224..90606c51d 100644
+--- a/docs/ja/design/02-impl/02-10-diagnostics.md
++++ b/docs/ja/design/02-impl/02-10-diagnostics.md
+@@ -215,13 +215,15 @@ E0821（外部関数の結果型の篩を断る診断（diagnostic））は撤
+ 
+ 具体値で確認できた場合だけ `counterexample` を示す。候補を実現できなかった場合は `unproved` に証明できなかったこととその理由を示す。判定で扱えない項の鍵が原因なら `unsupported` を加える。判定をしていない拒否には反例や候補不足の注記を付けず、局所が呼び出しの外で見えない場合の `absent_local` など、実際の拒否の理由を示す。ブロックの出口では、見えない局所が文の位置へ出した隠れた束縛のような名前の無い中間の値なら、その篩は行き先の型の表示から落ち、名前の無い中間の値を読む篩を表示から省いた旨の注記を付ける。呼び出しの結果の篩のうち、逆向きまたは両方の向きで検査する位置の篩が呼び出しの引数を読むときは、`contravariant_slot` で呼び出しの外へ移せないことを示す。正の位置の層は注記を付けずに閉じる（02-05「呼び出しの結果型の閉じ方」）。
+ 
++推論を試した本体が最後の判定で拒否されたときは、推論を試す前の `E0474` に、鍵 `inference_attempt` の注記（試した候補の述語と示せなかった推論の位置）を足す。この注記は推論を試した場面だけに付け、既存の `E0474`・`E0475` の注記の鍵と共有しない。注記があるときは推論を試し、最後の本体がなお拒否されたことを示し、残りの診断は推論の前の報告のままである。
++
+ 判定で拒否した篩が型の最外層にある場合は、`Refinement.check` で値を検査して失敗を扱うか、束縛の注釈に必要な事実を書くよう案内する。リストの要素型の最外層にある篩では、要素を個別に検査して失敗を扱い、検査を通った要素を集めるよう案内する。それ以外の入れ子では修正案（suggestion）を付けない。理由: 値全体に `Refinement.check` を適用しても、入れ子の型は変わらないためである。
+ 
+ 反例は元の型に属する値を `name = value` の列で示す。値は Show と同じ書式と逃がしを用いる。Bytes は `Bytes.fromList([0x00u8, ...])` の形で示す。割り当ての列全体を 4096 バイト以内に収め、長い引用値は引用符と完全な逃がしを残して短く示し、省略した割り当ての件数は `and {count} more` で示す。依存する関数型の葉の条件・前提・反例には、参照先の引数の名前を使う。証明書（proof certificate）の内部番号は表示しない。
+ 
+ 関数型などを分解した場合は、引数、結果、型引数などの段と比較の向きを外側から順に注記する。反変な引数では比較が逆向きであることを示し、元の値の型が要求する条件を `required_flipped` に、表示できない場合は `required_flipped_hidden` に示す。不変な位置では同じ型を、効果の行では被覆（covering）を要求する。分解の不一致を E0401 で示すときも該当する段を示す。呼び出し元が渡す関数型のエフェクト（effect）の不足を E0501 で報告する場合は、引数の番号と不足するエフェクト（effect）を注記する。パラメータの関数型の `uses` を明記するか、そのエフェクト（effect）を持たない関数を渡すよう案内する。
+ 
+-【決定】E0475 は検査中の本体の一問い合わせ（proof query）の steps 上限内で判定できなかったことを示す。使用数・上限・出どころ・計上の版を示し、参照や呼び出しの行き先の上限は使わない。`@proofSteps` が出どころなら属性（attribute）の位置を示す。診断（diagnostic）の修正案（suggestion）は、中間の事実を注釈に書くか、条件を `if`・`match` で分けるか、属性（attribute）を書ける本体の上限を調整するよう案内する。符号の解説では、パッケージ由来ならその `proof-steps`、CLI 由来なら指定済みの値を調整する案も示す。
++【決定】E0475 は検査中の本体の一問い合わせ（proof query）の steps 上限内で判定できなかったことを示す。使用数・上限・出どころ・計上の版を示し、参照や呼び出しの行き先の上限は使わない。`@proofSteps` が出どころなら属性（attribute）の位置を示す。診断（diagnostic）の修正案（suggestion）は、中間の事実を注釈に書くか、条件を `if`・`match` で分けるか、属性（attribute）を書ける本体の上限を調整するよう案内する。符号の解説では、パッケージ由来ならその `proof-steps`、CLI 由来なら指定済みの値を調整する案も示す。候補の結合の照会又は推論の照会の打ち切りは候補又は推論を捨てるだけで `E0475` を報告せず、最後の通常の証明の照会の打ち切りだけを `E0475` として報告する。
+ 
+ 【決定】E0481 は保存できる係数が符号付き 128 ビット整数であることと、E0475 と同じ会計の四項目を示す。条件を分けるか、定数（constant）を小さくするか、大きな算術を篩の外へ移す案を示し、上限を上げる案は付けない。理由: steps を増やしても係数の表現範囲は変わらないためである。
+ 
+diff --git a/docs/ja/design/06-tooling/06-01-cli.md b/docs/ja/design/06-tooling/06-01-cli.md
+index c84700269..f504f3626 100644
+--- a/docs/ja/design/06-tooling/06-01-cli.md
++++ b/docs/ja/design/06-tooling/06-01-cli.md
+@@ -551,4 +551,4 @@ doc test では通常の入口と各生成例の解析を同じ Target に加え
+ 
+ 【方針】IO の実行方式（IO execution mode。直接呼び出しと、要求と応答。[ランタイム](../02-impl/02-09-runtime.md)）は、利用者向けのオプションにしない。処理系（language implementation）の開発者が性能測定などで切り替えるために、環境変数 `BENITOITE_DEV_IO_MODE` を読む。値は `direct`（直接呼び出し）か `request`（要求と応答）で、既定は `direct` とする。この環境変数は開発用であり、利用者向けの文書には載せず、予告なく変えることがある。
+ 
+-開発用の `BENITOITE_DEV_PROOF_ATTEMPTS=1` を指定すると、デバッグ用・最適化したビルドのどちらでも `check --report=json` の `proofSteps.work.conditionDetails` に条件と試行の内訳を出す。`test --check` や文書の例には出さない。記録する試行には、この開発用の出力でのみ `branchFacts`（試行の絞った文脈の根でない事実の節の数）と `matchedSlots`（義務の記録する文脈の照合する値のスロットの数）を添える。
++開発用の `BENITOITE_DEV_PROOF_ATTEMPTS=1` を指定すると、デバッグ用・最適化したビルドのどちらでも `check --report=json` の `proofSteps.work.conditionDetails` に条件と試行の内訳を出す。`test --check` や文書の例には出さない。記録する試行には、この開発用の出力でのみ `branchFacts`（試行の絞った文脈の根でない事実の節の数）と `matchedSlots`（義務の記録する文脈の照合する値のスロットの数）を添える。候補の照会（結合の候補と推論の反復）の試行には `candidateQuery` を `true` として添え、本体の最後の照会の試行には付けない。候補の照会は `conditionDetails` の要素になり、検査した本体の記録の順に並び、結合の候補は結合ごとに一つ、推論は本体の推論の回ごとに一つとし、`work` には数えるが `conditions`・`maxUsed`・`totalUsed` には数えない。
+diff --git a/docs/ja/design/07-quality/07-04-formal-semantics.md b/docs/ja/design/07-quality/07-04-formal-semantics.md
+index 5c94884d3..86db8180f 100644
+--- a/docs/ja/design/07-quality/07-04-formal-semantics.md
++++ b/docs/ja/design/07-quality/07-04-formal-semantics.md
+@@ -1778,8 +1780,8 @@ Lean の `E_Const` は定数式（constant expression）の形の制限を形式
+ | ファイル単位のエフェクトの宣言（file-level effect declaration。docs/todo の TODO-206 の追加部分） | 対象外 | 名前解決と宣言収集で、直下の関数の最外側の効果行を合併する前処理である。成功した入力は合併済みの Scheme と NoFail を既存の型付き表層へ渡し、型付け・脱糖（desugaring）・主な定理の前提と結論を変えない。元位置の表は診断（diagnostic）と編集用であり、形式化の入力の意味に加えない。整形器は元の AST を使い、移行の inventory は個別の原文・ファイルの宣言の原文と位置・検査済みの上限を分けて保持する。これらの整形・編集の処理も形式化の対象外である |
+ | 表示の幅（display width）の六関数と算法（docs/todo の TODO-272） | 対象外 | Unicode 17.0.0 の既定・CJK の文字列の幅、制御文字の境界、空白による埋め合わせとサイズ検査は、組み込みの δ の実装である。通常の純粋（pure）な関数宣言として既存の型付き表層へ渡し、型付け・脱糖（desugaring）の規則を変えない。両モードの独立した幅と内容の期待値、動的な幅の論理上限による拒否、VM と参照評価の比較で検査する |
+ | 書式付き補間の交換と書式化（formatting）の頭の宣言照合 | 対象外（六つの交換CLIでの独立比較） | `Exchange.FormatSpec` は必須の七欄と省略のnullを入出力し、`InterpPart.formatted` は妥当性と型との適合・個数・頭の直接性を検査する。頭の型・純粋性（purity）は既存の表層検査で確認し、名前と型の対応はConvert、組み込み表への登録は段階 E2 の入口の準備、名前と固定シグネチャは組み込み表の読み取りで照合する。`BenitoiteFormal` の `tests/test_batch5_exchange.py` は29定義の期待コアと網羅性各1件を独立入力で比較し、旧版の入力を拒否する。`Exchange.FormatExamples` は精度省略と明示0の書き戻しを既定ビルドで確認する。Rust出力の独立表層・コアとの照合と六入口の全比較は「書式付き補間の交換形式」に従う。JSON変換とδの算法は証明しない |
+-| 交換の形式の版（範囲・範囲の位置・範囲の列・署名と表のデータの読み書き、corpus 26・table 10） | 対象外（交換の読み書き。全域の部分の補題と既定ビルドの例）。Rust との全関係定義の交換の比較は接続済み | 「交換の形式の版」のとおり。範囲の符号化の往復、名前と行の原子の書き出しの往復と欠落の拒否、表の `admitsR` の判定の健全性を `Exchange/Range.lean`・`Exchange/Convert.lean`・`Exchange/Builtins.lean`・`Exchange/CheckInput.lean` で証明し、`Exchange/RangeExamples.lean` で読み書きの例を確かめる。観測・拒否の理由・必須の判定の入力の読み書き、観測の許可の判定、範囲の入力の検査の一つの節点の健全性を `Exchange/Observe.lean` で示し、`Exchange/ObserveExamples.lean` で例を確かめる。JSON の全体を辿る変換は証明しない。Rust の署名・原子・表データ・本番の必須欄の書き出しは接続している。局所照合の成功と、Rust/Lean の全比較の完了は区別する。範囲の独立入力は `BenitoiteFormal` の `tests/test_range_exchange.py` |
+-| 交換の独立入力と旧版の拒否 | 対象外（六つの交換CLIでの独立比較） | 読者は corpus 26・table 10 だけを受理し、それより前の版を再生成を求めて拒否する（「道具と置き場所」）。`BenitoiteFormal` の `tests/batch4-exchange` の45定義と網羅性6/3件を手書きの期待へ比較する。範囲外の整数は期待コアや未使用の定数（constant）も入口で拒否する。JSON変換を主定理へ含めない |
++| 交換の形式の版（範囲・範囲の位置・範囲の列・署名と表のデータの読み書き、corpus 27・table 10） | 対象外（交換の読み書き。全域の部分の補題と既定ビルドの例）。Rust との全関係定義の交換の比較は接続済み | 「交換の形式の版」のとおり。範囲の符号化の往復、名前と行の原子の書き出しの往復と欠落の拒否、表の `admitsR` の判定の健全性を `Exchange/Range.lean`・`Exchange/Convert.lean`・`Exchange/Builtins.lean`・`Exchange/CheckInput.lean` で証明し、`Exchange/RangeExamples.lean` で読み書きの例を確かめる。観測・拒否の理由・必須の判定の入力の読み書き、観測の許可の判定、範囲の入力の検査の一つの節点の健全性を `Exchange/Observe.lean` で示し、`Exchange/ObserveExamples.lean` で例を確かめる。JSON の全体を辿る変換は証明しない。Rust の署名・原子・表データ・本番の必須欄の書き出しは接続している。局所照合の成功と、Rust/Lean の全比較の完了は区別する。範囲の独立入力は `BenitoiteFormal` の `tests/test_range_exchange.py` |
++| 交換の独立入力と旧版の拒否 | 対象外（六つの交換CLIでの独立比較） | 読者は corpus 27・table 10 だけを受理し、それより前の版を再生成を求めて拒否する（「道具と置き場所」）。`BenitoiteFormal` の `tests/batch4-exchange` の45定義と網羅性6/3件を手書きの期待へ比較する。範囲外の整数は期待コアや未使用の定数（constant）も入口で拒否する。JSON変換を主定理へ含めない |
+ | 幅付きの数（sized numeric type）の交換形式の読み込みと比較 | 対象外 | 【決定】`Benitoite.Exchange` は `Integer64`・`Float64`・`UnsignedInteger8`・`UnsignedInteger` を、それぞれ `Integer`・`Float`・`Byte`・`UnsignedInteger64` として読み替える。比較の前に `canonicalJson` で基本型の名前を正規化する。符号なしの負の値と、32 ビットの範囲を超える `Float32` のビット列を拒否する。理由: 別名を使った出力の比較を可能にし、不正な値を読み替えで受理することを防ぐためである。交換用の変換と比較は証明の対象にしない |
+ | 宣言由来の診断（diagnostic）と型名・整数の警告 | 対象外 | 宣言・束縛・型の部分の依存、偽診断の保留と根の無効化、同名の別宣言の修飾、標準束縛と幅による警告の選択は Rust の診断（diagnostic）の実装であり、形式化した型付け・脱糖（desugaring）の規則を変えない。包んだ値・演算子・再束縛・部分パターン・try の成功型の原因と独立した誤りを、公開の型検査（type checking）で照合する。同名型の根と依存、Fail の内側、整数各幅の境界と未知の被除数、別名と間接呼び出しの対照を検査し、代表の JSON・テキストと --deny-warnings を CLI で確認する |
+ | 自由変数・生存の解析とIR検査の表 | 対象外 | Rustの下位IRの節ごとの範囲、通常値の使用位置・束縛位置、初出順の捕捉一覧と補助原型への共有、局所環境の復元は実装の契約である。型付き表層・コア計算（core calculus）の型付けと脱糖（desugaring）の規則を変えない。安全点（safepoint）を越える値の保持は、公開のコード生成の出力・検証器・実ソースのハンドラ（handler）とlazyと参照セルの実行、独立した経路探索による生存解析の検査で確認する。根（root）の保持はdocのcompile_failと局所のheap-verify/gc-stressでも確認する。専用保持先の下位IRと命令はこの行の実装済みの範囲に含めない |
+diff --git a/docs/ja/reference/benitoite.md b/docs/ja/reference/benitoite.md
+index abfb27005..9e921129d 100644
+--- a/docs/ja/reference/benitoite.md
++++ b/docs/ja/reference/benitoite.md
+@@ -1178,6 +1178,95 @@ invalid
+ 
+ `check[T, U](value: T)` は `Result[U, Refinement.CheckError]` を返す。`U` は期待型（戻り値の型か束縛の注釈）から決める。一意に決まらなければ呼び出しは拒否する（E0407）。結果に注釈を付ける。`U` は、外側の篩を足した `T` か、`T` そのものでなければならない。入力は基の型 `T` に対して検査する。そのため、より強い篩を持つ値は忘却してから検査できる。実行時には、実際の値（捕捉した値があれば置換して）に外側の述語を評価する。`true` なら同じ値を入れた `Result.Ok` を返し、`false` か評価不能なら、期待型を表示する `CheckError` を入れた `Result.Error` を返す。検査器が静的にも示せる条件であっても、実行時の検査は消去しない。評価するのは最も外側の述語だけである。`check` は型の内側の篩を作れない。たとえば `List[Integer]` を `List[Integer{v | 0 < v}]` にはできない。要素については、要素ごとに `Refinement.check` で検査し、失敗を処理して、検査済みの要素を集める。
+ 
++#### 篩付きの合流と型の推論
++
++注釈の無い `if`・`else if`・`match` の通常の合流の規則が基の型だけを返すときでも、合流の位置で候補の述語が見え、戻る枝がそれぞれその枝の事実の下で候補を示せれば、検査器は篩付きの型を保てる。候補は、パラメータと結果の署名、注釈、呼び出す関数のパラメータの型、レコードの欄の型から得る。候補は、枝の共通の基の型（型引数と範囲を含む）を持ち、合流の位置で見える局所だけを読み、形成の検査を通らなければならない。ブロック・括弧・入れ子の `if`・`else`・`match` の腕を通る全ての経路が `return` 又は `Failure.raise` の直接の呼び出しで終わる枝は、戻らない枝として除く。受け入れた述語は連言にして合流の型とする。特に、関数の引数として直接渡した `if` や `match` は、通常の合流が篩を忘れる形でも篩付きの型を受け取る:
++
++```benitoite check
++function needPositive(n: Integer{v | 0 < v}) -> Unit
++  ()
++end function
++
++function choose(c: Boolean) -> Unit
++  needPositive(n: if c then 1 else 2 end if)
++  needPositive(n: match c with
++    case true -> 1
++    case false -> 2
++  end match)
++end function
++
++function main() -> Unit
++  bind _ <- choose(true)
++end function
++```
++
++関数の本体が通常の検査で通らないとき、検査器は、核の型が確定して篩の層が未確定の呼び出しの型引数と、期待の型の無い注釈の無いラムダの引数に、篩型を推論できる。各位置で見える候補の述語から始め、核の一致・自由な局所の見える範囲・形成を確かめ、残りの義務が成り立つまで繰り返し検査して連言を弱める。推論した型は交換の文書に通常の型注釈として書き、利用者の注釈と同じ注釈の規則で確かめる。たとえば、次の `List.fold` には明示の型引数もラムダの引数の注釈も要らない:
++
++```benitoite check
++function sumPositive(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
++  return List.fold(xs: xs, initial: 0,
++    f: lambda(acc, value) return acc + value end lambda)
++end function
++
++function main() -> Unit
++  bind _ <- sumPositive(xs: [1, 2])
++end function
++```
++
++推論の後も本体が通らないときは、報告は推論の前の E0474 のまま、鍵 `inference_attempt` の注記を加える:
++
++```benitoite error
++function needSmall(n: Integer{v | v <= 10}) -> Unit
++  ()
++end function
++
++function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
++  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 11 - acc end lambda)
++  needSmall(n: r)
++  return r
++end function
++
++function main() -> Unit
++  ()
++end function
++```
++
++```diagnostic
++error[E0474]: the refinement condition is not satisfied
++  = note: the destination requires `v <= 10`
++  = note: tried refinement candidates for inference: 0 <= v, v <= 10; positions that could not be shown: type argument 1 of `fold`, type argument 2 of `fold`
++```
++
++注記は、推論の位置で試した述語と、候補を示せなかった位置（呼び出しの型引数や注釈の無いラムダの引数など）を並べる。推論を試し、最後の本体がなお通らなかったときだけ現れる。明示の注釈、強い枝の事実、候補が流れるように計算を分けることで直せる。本体が通るとき、推論した注釈は交換の文書に現れ、ソースには現れない。
++
++すべての型を推論するわけではない。最上位の関数の署名は推論しない。ラムダの注釈の付いた引数は推論の位置ではない。注釈に篩付きのパラメータの型を書く。既定の基の層を持つ型引数（例えば `Reference.new` の内容のような不変の型引数は基の型へ既定化される）、型クラスで制約された型引数、`@external` の関数の型引数、`Failure.raise` の型引数は推論しない。最初の解で決まった型引数は推論の間固定する。例えば、次のラムダの本体は、注釈の付いた引数を推論しないため、`inference_attempt` の注記を付けずに E0474 で拒否する:
++
++```benitoite error
++function needPositive(n: Integer{v | 0 < v}) -> Unit
++  ()
++end function
++
++function make() -> Unit
++  bind g <- lambda(x: Integer)
++    needPositive(n: x)
++    ()
++  end lambda
++  ()
++end function
++
++function main() -> Unit
++  ()
++end function
++```
++
++```diagnostic
++error[E0474]: the refinement condition is not satisfied
++  = note: the destination requires `0 < v`
++  = note: required by argument `n` of `needPositive`
++```
++
++候補の結合の照会や推論の照会の打ち切りは E0475 を報告しない。検査器は候補を除くか位置を核心の型へ戻して最後の通常の検査を行い、最後の証明の照会の打ち切りだけが E0475 になる。E0475 の注記と案内は上限とその出どころ、照会ごとの会計を示し、属性を書ける宣言では `@proofSteps(n)` で上限を上げる案内を、書けない宣言では中間の事実を注釈に書くか条件を分ける案内を示す。
++
+ #### E0474 と E0475 の直し方
+ 
+ E0474 は、既知の事実が行き先の述語を示せないことを意味する。いつもの直し方は、枝で事実を確立すること、注釈で事実を述べること、行き先の述語を弱めること、実行時に検査することである。
+@@ -1291,7 +1380,7 @@ function main() -> Unit
+ end function
+ ```
+ 
+-必要な事実を、値が束縛される場所の注釈で述べる。注釈がなければ、篩を比べられない `if` の枝は、両方の篩を忘れて合流するため、束縛した値は基の型だけを持つ。注釈は各枝を述べた型に対して検査する。
++必要な型を、値を束縛する場所の注釈で述べる。篩付きの型を明示したいときや、候補の結合がその型を選ばないときに使う。検査器は合流の結果ではなく、右辺の各枝を注釈の型に対して検査する。
+ 
+ ```benitoite check
+ function pickOne(c: Boolean) -> Integer{v | 0 < v}
+@@ -1392,7 +1481,7 @@ error[E0475]: the refinement condition could not be decided within the proof ste
+   = help: raise the limit with `@proofSteps(n)`
+ ```
+ 
+-囲む関数かメソッドの予算を上げるか、注釈で中間の事実を述べるか、明示の `if` か `match` で条件を分割して、各枝がより少ない steps で済むようにする。予算を上げると、その本体の検査のすべての照会に当てはまり、プログラム全体には当てはまらない。
++囲む関数かメソッドの予算を上げるか、注釈で中間の事実を述べるか、明示の `if` か `match` で条件を分割して、各枝がより少ない steps で済むようにする。予算を上げると、その本体の検査のすべての照会に当てはまり、プログラム全体には当てはまらない。候補の結合の照会や推論の照会の打ち切りは E0475 を報告しない。検査器はその候補を捨てるか推論をやめて最後の通常の検査を行い、最後の証明の照会の打ち切りだけが E0475 になる。E0475 の注記と案内は上限とその出どころを示し、`@proofSteps(n)` を書ける宣言ではその属性で上限を上げる案内を、書けない宣言では中間の事実を注釈に書くか条件を分ける案内を示す。上限がパッケージの設定やコマンドラインに由来するときは、その設定を調整する。
+ 
+ ```benitoite check
+ @proofSteps(1000000)
+diff --git a/docs/ja/skill/SKILL.md b/docs/ja/skill/SKILL.md
+index b9a77e08f..8c695e2f3 100644
+--- a/docs/ja/skill/SKILL.md
++++ b/docs/ja/skill/SKILL.md
+@@ -146,7 +146,7 @@ Benitoite は、静的に型付けされる関数型のスクリプト言語で
+ 
+ 述語に書ける項は次だけである。有効範囲（scope）の変数（束縛名、前のパラメータ、型の別名の値引数、前のレコード（record）の欄）、リテラル、レコードの欄の射影（`Span.low(s)` など。9個の `Range` の射影も含む）、変数か欄の射影の連鎖に適用した measure の `List.length`・`Bytes.length`・`String.characterCount`・`String.byteLength`・`Map.size`・`Set.size`・`Character.toInteger`（それ以外は E0470）、整数の `+`・`-`、一方が整数リテラルである場合の `*`、および除数が閉じた整数の定数式（任意の幅の整数リテラル、単項の `-`、`+`・`-`・`*`、定数の `div`・`mod`）であり、あふれずに 0 でない整数へ評価するものである場合の `div`・`mod` である。裸の Boolean の変数ではなく `b = true` と書いて、`and`・`or`・`not` で比較を組み合わせる。比較は被演算子の型に従う。整数の型・`Character`・`Decimal`・`Float`・`Float32` は6種類すべて、`Boolean`・`String`・`Unit` は `=` と `<>` だけ、リスト・写像・集合・バイト列・レコードとデータ型・範囲付きの対象の値・型パラメータ・関数はなしである。述語の呼び出しは、生成した構成子（constructor）の検査（`Shape.isCircle(s)` など。生成するのは利用者が宣言したデータ型だけであり、標準ライブラリ（standard library）の `Option`・`Result` には無い）、`Float`/`Float32` の分類の検査、文字リテラルの端点を持つ `String.charactersIn`、リテラルのパターンを持つ `Scope.pathMatches`/`hostMatches` に限る。そのほかは E0469 である。`/`、0・あふれる・定数でない除数を持つ `div`・`mod`、変数どうしの積、ふつうの関数や利用者の関数の呼び出し（`Option.isSome` を含む）、項としての定数（constant）の名前、`if`・`match`・ラムダ（lambda）・リストかレコードのリテラルである。リストのパターンは、内部の論理の関数 `listAt`・`listSlice` とリストの観測の等号を使う。リストのパターンの要素だけが `listAt` に、残りの部分が `listSlice` に関係付けられ、リストの束縛とレコードのリストの欄の取り出しは長さと観測の等号の両方を保つ。ふつうの式の `List.at` の結果は `listAt` に関係付けられない。これらの内部の名前は述語に書かない。ふつうの式では `List.at` を書き、リストはパターンで照合する。レコードの欄の頂上の篩は前の欄だけを参照できる。後の欄は E0343、前の欄への入れ子の参照は E0480 である。
+ 
+-検査器は、既知の事実から篩を静的に示す。パラメータの型、`if`・`else if` の条件（その枝の内側と、`else` の枝でのその否定）、条件の位置の `and` の両辺、比較・生成した構成子の検査・比較を束縛した Boolean の変数の `match` のガード、比較の `match` の `true`・`false` の腕、短絡の `and`・`or` の右の被演算子、演算子と標準の関数の精密な結果型である。ふつうの整数の `div`・`mod` の式は、定数でない除数を含めて篩の層に結果の関係 `result = intDiv(a, b)`・`result = intMod(a, b)` を持つ。局所の変数を照合する `match` は腕の事実をその変数へも渡し（ほかの式を照合するときは照合した値についての事実だけを与える）、条件の中で呼び出しの結果（`List.length(xs)` など）を直接比べるとその引数との関係は得られず（先に束縛してから比べる）、`not` と `or` の条件はどちらの枝にも事実を与えない（正の条件で書き、`if x <= 0 then () else if 100 < x then () else needPositive(x) end if` のように `else if` で一つずつ除く。早い `return` の `or` の条件は、次に書く例外である）。else の無い `if` の枝が、各ブロックの最後の文を辿って（入れ子の `if`・`else` と、ガードの無い `match` の腕を通って）全ての経路で `return` に着くとき、後ろの文は条件の否定を知る（`if x <= 0 then return () end if` の後に `0 < x` が残る）。`or` の条件では、検査器が両辺の否定から条件全体の否定を証明の手数の上限の中で示せるとき両辺の否定を知り（この確かめは、最初の辺の後の辺ごとに一手を数えるので、長い `or` も既定の上限に収まる）、最後の `else` の無い `else if` の連なりで全ての枝がそう終わるときは、全ての条件の否定を知る。局所のリストの変数を照合する `match` で、前の腕が `[]` でそう終わり、最後の腕が一つの `_` か変数の腕なら、後ろの文へ `0 < List.length(xs)` を渡す。必ず終わるとは限らない枝は事実を渡さず、失敗を上げて終わる枝（`Failure.raise`）は終わると見ない。比べられない篩を持つ `if` の枝を合流すると、束縛に注釈を付けない限り忘却される。篩付きの値は基の型へ忘却でき、検査器が含意で示せる弱い篩へも渡せる。逆は証明を要する。要素の篩は要素の型だけからは推論しない。
++検査器は、既知の事実から篩を静的に示す。パラメータの型、`if`・`else if` の条件（その枝の内側と、`else` の枝でのその否定）、条件の位置の `and` の両辺、比較・生成した構成子の検査・比較を束縛した Boolean の変数の `match` のガード、比較の `match` の `true`・`false` の腕、短絡の `and`・`or` の右の被演算子、演算子と標準の関数の精密な結果型である。ふつうの整数の `div`・`mod` の式は、定数でない除数を含めて篩の層に結果の関係 `result = intDiv(a, b)`・`result = intMod(a, b)` を持つ。局所の変数を照合する `match` は腕の事実をその変数へも渡し（ほかの式を照合するときは照合した値についての事実だけを与える）、条件の中で呼び出しの結果（`List.length(xs)` など）を直接比べるとその引数との関係は得られず（先に束縛してから比べる）、`not` と `or` の条件はどちらの枝にも事実を与えない（正の条件で書き、`if x <= 0 then () else if 100 < x then () else needPositive(x) end if` のように `else if` で一つずつ除く。早い `return` の `or` の条件は、次に書く例外である）。else の無い `if` の枝が、各ブロックの最後の文を辿って（入れ子の `if`・`else` と、ガードの無い `match` の腕を通って）全ての経路で `return` に着くとき、後ろの文は条件の否定を知る（`if x <= 0 then return () end if` の後に `0 < x` が残る）。`or` の条件では、検査器が両辺の否定から条件全体の否定を証明の手数の上限の中で示せるとき両辺の否定を知り（この確かめは、最初の辺の後の辺ごとに一手を数えるので、長い `or` も既定の上限に収まる）、最後の `else` の無い `else if` の連なりで全ての枝がそう終わるときは、全ての条件の否定を知る。局所のリストの変数を照合する `match` で、前の腕が `[]` でそう終わり、最後の腕が一つの `_` か変数の腕なら、後ろの文へ `0 < List.length(xs)` を渡す。必ず終わるとは限らない枝は事実を渡さず、失敗を上げて終わる枝（`Failure.raise`）は終わると見ない。候補の述語が見え、戻る枝がすべてそれを示せるときは、注釈の無い `if`・`match` の合流も篩付きの型を保てる。候補を示せないときは従来どおり篩を忘れて合流し、注釈で型を明示できる。篩付きの値は基の型へ忘却でき、検査器が含意で示せる弱い篩へも渡せる。逆は証明を要する。要素の篩は要素の型だけからは推論しない。推論した篩は、署名・注釈・呼び出す関数の引数の型・レコードの欄の型に見える候補の述語から来る。
+ 
+ ふつうの式の `div`・`mod` の定数の除数は、整数リテラル・括弧・単項の `-`・`+`・`-`・定数の `div`・`mod` を畳むが、`2 * 3` のような積は畳まない。`x mod (1 + 5)` は `x mod 6` と同じに扱い、`x mod (2 * 3)` は畳まない。
+ 
+@@ -166,7 +166,42 @@ function main() -> Unit
+ end function
+ ```
+ 
+-E0474（示せない）では、その注記（要求された条件、位置、既知の事実、確かめた反例）を読み、事実を示す枝で確立するか、束縛の注釈で述べるか、行き先の述語を弱めるか、実行時に検査する。E0475（steps の予算を使い切った。既定は照会ごとに100000手）では、`if` か `match` で条件を分割するか、中間の事実に注釈するか、囲む関数へ `@proofSteps(n)` で上限を上げる。E0469・E0470・E0474・E0475 は `references/diagnostics.md` を参照する。
++E0474（示せない）では、その注記（要求された条件、位置、既知の事実、確かめた反例、推論を試して最後の本体がなお通らなかったときの `inference_attempt` の注記）を読み、事実を示す枝で確立するか、束縛の注釈で述べるか、行き先の述語を弱めるか、実行時に検査する。E0475（steps の予算を使い切った。既定は照会ごとに100000手）では、`if` か `match` で条件を分割するか、中間の事実に注釈するか、囲む関数へ `@proofSteps(n)` で上限を上げる。候補の結合の照会や推論の照会の打ち切りは E0475 を報告しない。検査器はその候補を捨てるか推論をやめて最後の通常の検査を行い、E0475 の注記は照会ごとの上限とその出どころを示す。`@proofSteps(n)` を書ける宣言でだけその属性による引き上げを案内し、上限がパッケージの設定やコマンドラインに由来するときはその設定を調整する。E0469・E0470・E0474・E0475 は `references/diagnostics.md` を参照する。
++
++関数の引数として直接渡した `if` や `match` は、見える候補の述語を戻る枝がすべて示すとき、注釈なしで篩付きの合流の型を受け取る:
++
++```benitoite check
++function needPositive(n: Integer{v | 0 < v}) -> Unit
++  ()
++end function
++
++function choose(c: Boolean) -> Unit
++  needPositive(n: if c then 1 else 2 end if)
++  needPositive(n: match c with
++    case true -> 1
++    case false -> 2
++  end match)
++end function
++
++function main() -> Unit
++  bind _ <- choose(true)
++end function
++```
++
++本体が通常の検査で通らないとき、呼び出しの型引数と注釈の無いラムダの引数に、その位置で見える候補の述語から篩型を推論できる:
++
++```benitoite check
++function sumPositive(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
++  return List.fold(xs: xs, initial: 0,
++    f: lambda(acc, value) return acc + value end lambda)
++end function
++
++function main() -> Unit
++  bind _ <- sumPositive(xs: [1, 2])
++end function
++```
++
++推論を試して最後の本体がなお通らないときは、E0474 に `tried refinement candidates for inference: ...; positions that could not be shown: ...` の注記を加える。候補は呼び出しの型引数や注釈の無いラムダの引数で試した述語であり、位置はそれを示せなかった場所である。残りの E0474 は推論の前の報告として読み、明示の注釈を加えるか、枝の事実を強めるか、計算を分ける。最上位の関数の署名は推論しない。注釈の付いたラムダの引数、既定の基の層を持つ型引数（例えば不変の `Reference.new` の内容）、型クラスで制約された型引数、`@external` の関数の型引数、`Failure.raise` の型引数も推論しない。
+ 
+ 実行時にしか分からない値には、`Benitoite.Unofficial.Refinement` をインポートし、期待型（戻り値の型か注釈）が篩付きの結果型を決める位置で `Refinement.check(value)` を返す。`Result.Error` の場合を処理する。評価するのは最も外側の述語だけであるため、要素の篩には要素ごとに検査し、コレクションを作り直す。
+ 
+diff --git a/docs/ja/skill/references/idioms.md b/docs/ja/skill/references/idioms.md
+index ec556c9ef..a69b7591c 100644
+--- a/docs/ja/skill/references/idioms.md
++++ b/docs/ja/skill/references/idioms.md
+@@ -32,6 +32,7 @@
+ - [HTTP](#http)
+ - [コレクション](#コレクション)
+ - [具体的なコンテナと汎用のコンテナ](#具体的なコンテナと汎用のコンテナ)
++- [篩付きの合流と型の推論](#篩付きの合流と型の推論)
+ - [レコードとデータ型](#レコードとデータ型)
+ - [テストの書き方](#テストの書き方)
+ - [補間の静的な書式](#補間の静的な書式)
+@@ -675,6 +676,69 @@ total 12
+ 
+ Character の範囲で Unicode スカラー値の全域を覆う場合は、包括的な最後の分岐は不要である。`case '\u{0}'..'\u{10ffff}' ->` を使うか、`'\u{d7ff}'` と `'\u{e000}'` の間で分ける。レコード、構成子、リストの内部と、全域の範囲を使う bind のパターンにも適用する。その後の包括的な分岐は到達しない（E0602）。コンマで並べた冗長な選択肢は E0608 になる。ガードでは網羅性を成立させず、Integer の範囲には引き続き包括的な分岐を要する。網羅していない文字の match では具体的な未被覆のスカラー値を報告する。例えば `'a'` だけを覆う場合は `'\u{0}'` となる。
+ 
++## 篩付きの合流と型の推論
++
++関数の引数として直接渡した注釈の無い `if` や `match` は、戻る枝がすべて、署名・注釈・引数の型に見える候補の述語を示すとき、篩付きの合流の型を保つ:
++
++```benitoite check
++function needPositive(n: Integer{v | 0 < v}) -> Unit
++  ()
++end function
++
++function choose(c: Boolean) -> Unit
++  needPositive(n: if c then 1 else 2 end if)
++  needPositive(n: match c with
++    case true -> 1
++    case false -> 2
++  end match)
++end function
++
++function main() -> Unit
++  bind _ <- choose(true)
++end function
++```
++
++本体が通常の検査で通らないとき、呼び出しの型引数と注釈の無いラムダの引数に、見える候補の述語から篩型を推論する。ここでは `List.fold` に明示の型引数もラムダの引数の注釈も要らない:
++
++```benitoite check
++function sumPositive(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
++  return List.fold(xs: xs, initial: 0,
++    f: lambda(acc, value) return acc + value end lambda)
++end function
++
++function main() -> Unit
++  bind _ <- sumPositive(xs: [1, 2])
++end function
++```
++
++推論が証明に届かないとき、E0474 は推論の前の診断のまま、`tried refinement candidates for inference: ...; positions that could not be shown: ...` の注記を加える:
++
++```benitoite error
++function needSmall(n: Integer{v | v <= 10}) -> Unit
++  ()
++end function
++
++function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
++  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 11 - acc end lambda)
++  needSmall(n: r)
++  return r
++end function
++
++function main() -> Unit
++  ()
++end function
++```
++
++```diagnostic
++error[E0474]: the refinement condition is not satisfied
++  = note: the destination requires `v <= 10`
++  = note: tried refinement candidates for inference: 0 <= v, v <= 10; positions that could not be shown: type argument 1 of `fold`, type argument 2 of `fold`
++```
++
++候補は呼び出しの型引数や注釈の無いラムダの引数で試した述語、位置はそれを示せなかった場所として読む。明示の注釈を加えるか、枝の事実を強めるか、計算を分ける。最上位の関数の署名は推論しない。注釈の付いたラムダの引数、既定の基の層を持つ型引数（例えば不変の `Reference.new` の内容）、型クラスで制約された型引数、`@external` の関数の型引数、`Failure.raise` の型引数も推論しない。
++
++候補の結合や推論の照会の打ち切りは、その候補又は推論を捨てるだけで E0475 を報告しない。最後の通常の証明の照会だけが E0475 を報告する。上限は属性を書ける宣言でだけ `@proofSteps(n)` によって上げ、それ以外では中間の事実を述べるか条件を分ける。上限がパッケージの設定やコマンドラインに由来するときはその設定を調整する。
++
+ ## レコードとデータ型
+ 
+ `record` は、引数、引数のラベル、束縛、値の参照などの小文字の名前にも使え、宣言の位置では引き続きレコードの宣言を始める。
+diff --git a/docs/reference/benitoite.md b/docs/reference/benitoite.md
+index ae3f0a29f..705e40e5b 100644
+--- a/docs/reference/benitoite.md
++++ b/docs/reference/benitoite.md
+@@ -1202,6 +1202,95 @@ invalid
+ 
+ `check[T, U](value: T)` returns `Result[U, Refinement.CheckError]`. `U` is determined from the expected type (a return type or a binding annotation); when it cannot be determined uniquely, the call is rejected (E0407), so annotate the result. `U` must be `T` with an outer refinement added, or `T` itself; the input is checked against the base type `T`, so a value with a stronger refinement can be forgotten and then checked. At runtime the outer predicate is evaluated on the actual value (with any captured values substituted): `true` gives `Result.Ok` holding the same value, and `false` or an unevaluable predicate gives `Result.Error` holding a `CheckError` that displays the expected type. A runtime check is not removed because the checker could also prove the condition statically. Only the outermost predicate is evaluated: `check` cannot introduce a refinement inside the type, such as turning a `List[Integer]` into a `List[Integer{v | 0 < v}]`. For elements, check each element with `Refinement.check`, handle any failure, and collect the checked elements.
+ 
++#### Refined joins and inferred types
++
++When the ordinary join rule for an unannotated `if`, `else if`, or `match` yields only a base type, the checker can still keep a refinement when candidate predicates are visible at the join position and every returning branch proves them under its branch facts. Candidates come from parameter and result signatures, annotations, the parameter types of called functions, and record field types; a candidate must have the branches' common base type (including type arguments and ranges) and may read only locals visible at the join position. A branch that ends on every path through blocks, parentheses, nested `if`/`else`, or `match` arms with `return` or a direct `Failure.raise` does not count as returning and is skipped. The accepted predicates are conjoined into the join type. In particular, an `if` or `match` passed directly as a function argument receives a refined type even though the ordinary join would forget the refinements:
++
++```benitoite check
++function needPositive(n: Integer{v | 0 < v}) -> Unit
++  ()
++end function
++
++function choose(c: Boolean) -> Unit
++  needPositive(n: if c then 1 else 2 end if)
++  needPositive(n: match c with
++    case true -> 1
++    case false -> 2
++  end match)
++end function
++
++function main() -> Unit
++  bind _ <- choose(true)
++end function
++```
++
++When a function body does not pass ordinary checking, the checker can also infer refinement types for call type arguments whose base type is fixed while their refinement layer is open and for unannotated lambda parameters without an expected type. It starts from the candidate predicates visible at each position, checks base matching, visibility of free locals, and formation, and weakens the conjunction through repeated checking until the remaining obligations hold. Inferred types are written as ordinary type annotations in the exchange document and checked by the same annotation rules as user-written annotations. For example, `List.fold` needs no explicit type arguments or lambda parameter annotations here:
++
++```benitoite check
++function sumPositive(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
++  return List.fold(xs: xs, initial: 0,
++    f: lambda(acc, value) return acc + value end lambda)
++end function
++
++function main() -> Unit
++  bind _ <- sumPositive(xs: [1, 2])
++end function
++```
++
++If the body still fails after inference, the report keeps the pre-inference E0474 and adds a note under the key `inference_attempt`:
++
++```benitoite error
++function needSmall(n: Integer{v | v <= 10}) -> Unit
++  ()
++end function
++
++function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
++  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 11 - acc end lambda)
++  needSmall(n: r)
++  return r
++end function
++
++function main() -> Unit
++  ()
++end function
++```
++
++```diagnostic
++error[E0474]: the refinement condition is not satisfied
++  = note: the destination requires `v <= 10`
++  = note: tried refinement candidates for inference: 0 <= v, v <= 10; positions that could not be shown: type argument 1 of `fold`, type argument 2 of `fold`
++```
++
++The note lists the predicates tried at the inference positions and the positions that could not show a candidate, such as a call type argument or an unannotated lambda parameter; it appears only when inference was tried and the final body still failed. An explicit annotation, stronger branch facts, or splitting the computation so the candidates follow can resolve the error. When the body succeeds, the inferred annotations are visible in the exchange document, not in the source text.
++
++Not every type is inferred. Top-level function signatures are never inferred. Annotated parameters of lambdas are not inference positions; write the refined parameter type in the lambda annotation. Type arguments with a default base layer (for example, invariant type arguments such as the contents of `Reference.new`, which default to the base type), type arguments constrained by a type class, type arguments of `@external` functions, and type arguments of `Failure.raise` are not inferred. Already determined type arguments stay fixed while inference runs. For example, this lambda body is rejected with E0474 and no `inference_attempt` note because the annotated parameter is not inferred:
++
++```benitoite error
++function needPositive(n: Integer{v | 0 < v}) -> Unit
++  ()
++end function
++
++function make() -> Unit
++  bind g <- lambda(x: Integer)
++    needPositive(n: x)
++    ()
++  end lambda
++  ()
++end function
++
++function main() -> Unit
++  ()
++end function
++```
++
++```diagnostic
++error[E0474]: the refinement condition is not satisfied
++  = note: the destination requires `0 < v`
++  = note: required by argument `n` of `needPositive`
++```
++
++A cutoff inside a candidate join query or an inference query does not report E0475; the checker drops the candidate or returns the positions to their core types and runs the final ordinary check. Only a cutoff in the final proof query produces E0475, with notes for the limit, its source, and the per-query accounting; its guidance raises the limit with `@proofSteps(n)` only where that attribute can be written, and otherwise suggests stating an intermediate fact or splitting the condition.
++
+ #### Fixing E0474 and E0475
+ 
+ E0474 means the known facts do not prove the destination predicate. The usual fixes are to establish the fact in a branch, state it in an annotation, weaken the destination predicate, or check at runtime.
+@@ -1315,7 +1404,7 @@ function main() -> Unit
+ end function
+ ```
+ 
+-State the needed fact in an annotation where the value is bound. Without an annotation, the branches of an `if` whose refinements cannot be compared are joined by forgetting both refinements, so the bound value has only the base type; the annotation checks each branch against the stated type instead:
++State the needed type in an annotation where the value is bound when you want to name the refined type explicitly or when candidate joins do not select it. The checker checks each branch of the right-hand side against the annotation instead of using the join result:
+ 
+ ```benitoite check
+ function pickOne(c: Boolean) -> Integer{v | 0 < v}
+@@ -1416,7 +1505,7 @@ error[E0475]: the refinement condition could not be decided within the proof ste
+   = help: raise the limit with `@proofSteps(n)`
+ ```
+ 
+-Raise the budget for the enclosing function or method, state an intermediate fact in an annotation, or split the condition with an explicit `if` or `match` so that each branch needs fewer steps. Raising the limit applies to every proof query in that body's checking, not to the whole program:
++Raise the budget for the enclosing function or method, state an intermediate fact in an annotation, or split the condition with an explicit `if` or `match` so that each branch needs fewer steps. Raising the limit applies to every proof query in that body's checking, not to the whole program. A cutoff in a candidate join query or an inference query does not report E0475: the checker drops that candidate or abandons the inference attempt and runs the final ordinary check, which reports E0475 only when one of its own proof queries is cut off. E0475's notes and help identify the limit and its source; they suggest raising the limit with `@proofSteps(n)` only where that attribute can be written, and otherwise suggest stating an intermediate fact or splitting the condition. If the limit comes from package settings or the command line, adjust that setting:
+ 
+ ```benitoite check
+ @proofSteps(1000000)

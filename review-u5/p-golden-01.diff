@@ -1,0 +1,603 @@
+diff --git a/crates/benitoite-cli/testdata/types/refinement-e0474-exit-match-unresolved-lambda.diag.json b/crates/benitoite-cli/testdata/types/refinement-e0474-exit-match-unresolved-lambda.diag.json
+index ebf220b39..0f74e5df6 100644
+--- a/crates/benitoite-cli/testdata/types/refinement-e0474-exit-match-unresolved-lambda.diag.json
++++ b/crates/benitoite-cli/testdata/types/refinement-e0474-exit-match-unresolved-lambda.diag.json
+@@ -1 +1 @@
+-{"kind":"check","severity":"error","code":"E0474","message":"the refinement condition is not satisfied","primary":{"file":"testdata/types/refinement-e0474-exit-match-unresolved-lambda.bnt","start":{"line":9,"column":40,"offset":210},"end":{"line":9,"column":42,"offset":212},"label":""},"secondary":[],"notes":["the destination requires `0 < List.length(xs)`","required by argument `value` of `head`","known facts: `List.length(xs) = List.length(xs) and xs and xs have equal observable fields`, 2 that refer to call arguments or unnamed values","counterexample: xs = [], xs = []"],"helps":[{"message":"check the value at runtime with `Refinement.check` and handle the failure","edits":[]},{"message":"state the needed fact in an annotation where the value is bound","edits":[]}]}
++{"kind":"check","severity":"error","code":"E0474","message":"the refinement condition is not satisfied","primary":{"file":"testdata/types/refinement-e0474-exit-match-unresolved-lambda.bnt","start":{"line":9,"column":40,"offset":210},"end":{"line":9,"column":42,"offset":212},"label":""},"secondary":[],"notes":["the destination requires `0 < List.length(xs)`","required by argument `value` of `head`","known facts: `List.length(xs) = List.length(xs) and xs and xs have equal observable fields`, 2 that refer to call arguments or unnamed values","counterexample: xs = [], xs = []","tried refinement candidates for inference: 0 < List.length(xs); positions that could not be shown: parameter `xs` of lambda"],"helps":[{"message":"check the value at runtime with `Refinement.check` and handle the failure","edits":[]},{"message":"state the needed fact in an annotation where the value is bound","edits":[]}]}
+diff --git a/crates/benitoite-cli/testdata/types/refinement-e0474-join-pickone-zero-rejected.bnt b/crates/benitoite-cli/testdata/types/refinement-e0474-join-pickone-zero-rejected.bnt
+new file mode 100644
+index 000000000..677955b22
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-e0474-join-pickone-zero-rejected.bnt
+@@ -0,0 +1,12 @@
++function needPositive(n: Integer{v | 0 < v}) -> Unit
++  ()
++end function
++
++function pickOne(c: Boolean) -> Unit
++  bind y <- if c then 1 else 0 end if
++  needPositive(n: y)
++end function
++
++function main() -> Unit
++  ()
++end function
+diff --git a/crates/benitoite-cli/testdata/types/refinement-e0474-join-pickone-zero-rejected.diag.json b/crates/benitoite-cli/testdata/types/refinement-e0474-join-pickone-zero-rejected.diag.json
+new file mode 100644
+index 000000000..63b60bef6
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-e0474-join-pickone-zero-rejected.diag.json
+@@ -0,0 +1 @@
++{"kind":"check","severity":"error","code":"E0474","message":"the refinement condition is not satisfied","primary":{"file":"testdata/types/refinement-e0474-join-pickone-zero-rejected.bnt","start":{"line":7,"column":19,"offset":165},"end":{"line":7,"column":20,"offset":166},"label":""},"secondary":[],"notes":["the destination requires `0 < v`","required by argument `n` of `needPositive`","known facts: `v = y`, 1 that refer to call arguments or unnamed values","counterexample: v = 0, y = 0"],"helps":[{"message":"check the value at runtime with `Refinement.check` and handle the failure","edits":[]},{"message":"state the needed fact in an annotation where the value is bound","edits":[]}]}
+diff --git a/crates/benitoite-cli/testdata/types/refinement-e0474-join-pickone-zero-rejected.exit b/crates/benitoite-cli/testdata/types/refinement-e0474-join-pickone-zero-rejected.exit
+new file mode 100644
+index 000000000..0cfbf0888
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-e0474-join-pickone-zero-rejected.exit
+@@ -0,0 +1 @@
++2
+diff --git a/crates/benitoite-cli/testdata/types/refinement-e0474-join-pickone-zero-rejected.mode b/crates/benitoite-cli/testdata/types/refinement-e0474-join-pickone-zero-rejected.mode
+new file mode 100644
+index 000000000..f03fc12c1
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-e0474-join-pickone-zero-rejected.mode
+@@ -0,0 +1 @@
++check
+diff --git a/crates/benitoite-cli/testdata/types/refinement-e0475-cutoff-before-refutation.bnt b/crates/benitoite-cli/testdata/types/refinement-e0475-cutoff-before-refutation.bnt
+new file mode 100644
+index 000000000..45df1091e
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-e0475-cutoff-before-refutation.bnt
+@@ -0,0 +1,8 @@
++@proofSteps(40000)
++function cutoffOnValueRoute(x0: Integer, x: Integer, w: Unit{u | x = x0 or x = x0 + 1 or x = x0 + 2 or x = x0 + 3 or x = x0 + 4 or x = x0 + 5 or x = x0 + 6 or x = x0 + 7 or x = x0 + 8 or x = x0 + 9 or x = x0 + 10 or x = x0 + 11 or x = x0 + 12 or x = x0 + 13 or x = x0 + 14 or x = x0 + 15}) -> Integer{v | v >= x0}
++  return x
++end function
++
++function main() -> Unit
++  ()
++end function
+diff --git a/crates/benitoite-cli/testdata/types/refinement-e0475-cutoff-before-refutation.diag.json b/crates/benitoite-cli/testdata/types/refinement-e0475-cutoff-before-refutation.diag.json
+new file mode 100644
+index 000000000..89c748d4c
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-e0475-cutoff-before-refutation.diag.json
+@@ -0,0 +1 @@
++{"kind":"check","severity":"error","code":"E0475","message":"the refinement condition could not be decided within the proof steps","primary":{"file":"testdata/types/refinement-e0475-cutoff-before-refutation.bnt","start":{"line":3,"column":10,"offset":342},"end":{"line":3,"column":11,"offset":343},"label":""},"secondary":[{"file":"testdata/types/refinement-e0475-cutoff-before-refutation.bnt","start":{"line":1,"column":13,"offset":12},"end":{"line":1,"column":18,"offset":17},"label":"the limit comes from `@proofSteps` here"}],"notes":["used 40000 of 40000 proof steps for this proof query (limit: the function's `@proofSteps` attribute; counting: proof-steps-v1)","the limit applies to each proof query, not to the whole function"],"helps":[{"message":"state the needed fact in an annotation where the value is bound","edits":[]},{"message":"split the condition with an explicit `if` or `match` so that each branch needs fewer steps","edits":[]},{"message":"raise the limit with `@proofSteps(n)`","edits":[]}]}
+diff --git a/crates/benitoite-cli/testdata/types/refinement-e0475-cutoff-before-refutation.exit b/crates/benitoite-cli/testdata/types/refinement-e0475-cutoff-before-refutation.exit
+new file mode 100644
+index 000000000..0cfbf0888
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-e0475-cutoff-before-refutation.exit
+@@ -0,0 +1 @@
++2
+diff --git a/crates/benitoite-cli/testdata/types/refinement-e0475-cutoff-before-refutation.mode b/crates/benitoite-cli/testdata/types/refinement-e0475-cutoff-before-refutation.mode
+new file mode 100644
+index 000000000..f03fc12c1
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-e0475-cutoff-before-refutation.mode
+@@ -0,0 +1 @@
++check
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-accepted.bnt b/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-accepted.bnt
+new file mode 100644
+index 000000000..e75ee923e
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-accepted.bnt
+@@ -0,0 +1,11 @@
++function needSmall(n: Integer{v | v <= 10}) -> Unit
++  return ()
++end function
++function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
++  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
++  needSmall(n: r)
++  return r
++end function
++function main() -> Unit
++  ()
++end function
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-accepted.exit b/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-accepted.exit
+new file mode 100644
+index 000000000..573541ac9
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-accepted.exit
+@@ -0,0 +1 @@
++0
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-accepted.mode b/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-accepted.mode
+new file mode 100644
+index 000000000..f03fc12c1
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-accepted.mode
+@@ -0,0 +1 @@
++check
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-extra-accepted.bnt b/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-extra-accepted.bnt
+new file mode 100644
+index 000000000..a04409c4a
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-extra-accepted.bnt
+@@ -0,0 +1,15 @@
++function needSmall(n: Integer{v | v <= 10}) -> Unit
++  return ()
++end function
++function needTiny(n: Integer{v | v <= 5}) -> Unit
++  return ()
++end function
++function flipWithExtra(xs: List[Integer], k: Integer{v | v <= 5}) -> Integer{v | 0 <= v}
++  needTiny(n: k)
++  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
++  needSmall(n: r)
++  return r
++end function
++function main() -> Unit
++  ()
++end function
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-extra-accepted.exit b/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-extra-accepted.exit
+new file mode 100644
+index 000000000..573541ac9
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-extra-accepted.exit
+@@ -0,0 +1 @@
++0
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-extra-accepted.mode b/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-extra-accepted.mode
+new file mode 100644
+index 000000000..f03fc12c1
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-extra-accepted.mode
+@@ -0,0 +1 @@
++check
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-rejected.bnt b/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-rejected.bnt
+new file mode 100644
+index 000000000..d9ceedfc7
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-rejected.bnt
+@@ -0,0 +1,11 @@
++function needSmall(n: Integer{v | v <= 10}) -> Unit
++  return ()
++end function
++function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
++  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 11 - acc end lambda)
++  needSmall(n: r)
++  return r
++end function
++function main() -> Unit
++  ()
++end function
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-rejected.diag.json b/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-rejected.diag.json
+new file mode 100644
+index 000000000..7a3039b3b
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-rejected.diag.json
+@@ -0,0 +1,2 @@
++{"kind":"check","severity":"error","code":"E0474","message":"the refinement condition is not satisfied","primary":{"file":"testdata/types/refinement-inference-fold-flip-rejected.bnt","start":{"line":6,"column":16,"offset":240},"end":{"line":6,"column":17,"offset":241},"label":""},"secondary":[],"notes":["the destination requires `v <= 10`","required by argument `n` of `needSmall`","known facts: `v = r`, 1 that refer to call arguments or unnamed values","counterexample: v = 11, r = 11","tried refinement candidates for inference: 0 <= v, v <= 10; positions that could not be shown: type argument 1 of `fold`, type argument 2 of `fold`"],"helps":[{"message":"check the value at runtime with `Refinement.check` and handle the failure","edits":[]},{"message":"state the needed fact in an annotation where the value is bound","edits":[]}]}
++{"kind":"check","severity":"error","code":"E0474","message":"the refinement condition is not satisfied","primary":{"file":"testdata/types/refinement-inference-fold-flip-rejected.bnt","start":{"line":7,"column":10,"offset":252},"end":{"line":7,"column":11,"offset":253},"label":""},"secondary":[],"notes":["the destination requires `0 <= v`","the returned value must match the declared return type","known facts: none beyond the types' value ranges","counterexample: v = -9223372036854775808, r = -9223372036854775808","tried refinement candidates for inference: 0 <= v, v <= 10; positions that could not be shown: type argument 1 of `fold`, type argument 2 of `fold`"],"helps":[{"message":"check the value at runtime with `Refinement.check` and handle the failure","edits":[]},{"message":"state the needed fact in an annotation where the value is bound","edits":[]}]}
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-rejected.exit b/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-rejected.exit
+new file mode 100644
+index 000000000..0cfbf0888
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-rejected.exit
+@@ -0,0 +1 @@
++2
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-rejected.mode b/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-rejected.mode
+new file mode 100644
+index 000000000..f03fc12c1
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-fold-flip-rejected.mode
+@@ -0,0 +1 @@
++check
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-fold-sum-accepted.bnt b/crates/benitoite-cli/testdata/types/refinement-inference-fold-sum-accepted.bnt
+new file mode 100644
+index 000000000..9564e79f2
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-fold-sum-accepted.bnt
+@@ -0,0 +1,7 @@
++function sumPositive(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
++  return List.fold(xs: xs, initial: 0,
++    f: lambda(acc, value) return acc + value end lambda)
++end function
++function main() -> Unit
++  ()
++end function
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-fold-sum-accepted.exit b/crates/benitoite-cli/testdata/types/refinement-inference-fold-sum-accepted.exit
+new file mode 100644
+index 000000000..573541ac9
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-fold-sum-accepted.exit
+@@ -0,0 +1 @@
++0
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-fold-sum-accepted.mode b/crates/benitoite-cli/testdata/types/refinement-inference-fold-sum-accepted.mode
+new file mode 100644
+index 000000000..f03fc12c1
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-fold-sum-accepted.mode
+@@ -0,0 +1 @@
++check
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-lambda-accepted.bnt b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-accepted.bnt
+new file mode 100644
+index 000000000..94111b2aa
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-accepted.bnt
+@@ -0,0 +1,13 @@
++function needPositive(n: Integer{v | 0 < v}) -> Unit
++  return ()
++end function
++function make() -> Unit
++  bind g <- lambda(x)
++    needPositive(n: x)
++    ()
++  end lambda
++  ()
++end function
++function main() -> Unit
++  ()
++end function
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-lambda-accepted.exit b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-accepted.exit
+new file mode 100644
+index 000000000..573541ac9
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-accepted.exit
+@@ -0,0 +1 @@
++0
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-lambda-accepted.mode b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-accepted.mode
+new file mode 100644
+index 000000000..f03fc12c1
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-accepted.mode
+@@ -0,0 +1 @@
++check
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-lambda-annotated-rejected.bnt b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-annotated-rejected.bnt
+new file mode 100644
+index 000000000..4c1a172b7
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-annotated-rejected.bnt
+@@ -0,0 +1,13 @@
++function needPositive(n: Integer{v | 0 < v}) -> Unit
++  return ()
++end function
++function make() -> Unit
++  bind g <- lambda(x: Integer)
++    needPositive(n: x)
++    ()
++  end lambda
++  ()
++end function
++function main() -> Unit
++  ()
++end function
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-lambda-annotated-rejected.diag.json b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-annotated-rejected.diag.json
+new file mode 100644
+index 000000000..0ee1d31d4
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-annotated-rejected.diag.json
+@@ -0,0 +1 @@
++{"kind":"check","severity":"error","code":"E0474","message":"the refinement condition is not satisfied","primary":{"file":"testdata/types/refinement-inference-lambda-annotated-rejected.bnt","start":{"line":6,"column":21,"offset":153},"end":{"line":6,"column":22,"offset":154},"label":""},"secondary":[],"notes":["the destination requires `0 < v`","required by argument `n` of `needPositive`","known facts: `v = x`, 1 that refer to call arguments or unnamed values","counterexample: v = 0, x = 0"],"helps":[{"message":"check the value at runtime with `Refinement.check` and handle the failure","edits":[]},{"message":"state the needed fact in an annotation where the value is bound","edits":[]}]}
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-lambda-annotated-rejected.exit b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-annotated-rejected.exit
+new file mode 100644
+index 000000000..0cfbf0888
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-annotated-rejected.exit
+@@ -0,0 +1 @@
++2
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-lambda-annotated-rejected.mode b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-annotated-rejected.mode
+new file mode 100644
+index 000000000..f03fc12c1
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-annotated-rejected.mode
+@@ -0,0 +1 @@
++check
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-lambda-result-relation-accepted.bnt b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-result-relation-accepted.bnt
+new file mode 100644
+index 000000000..cfbbda1fd
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-result-relation-accepted.bnt
+@@ -0,0 +1,17 @@
++function needPos(n: Integer{v | 0 < v}) -> Unit
++  return ()
++end function
++function acceptInt(n: Integer) -> Unit
++  return ()
++end function
++function f() -> Unit
++  bind g <- lambda(value)
++    acceptInt(n: value)
++    needPos(n: value)
++    return value + value
++  end lambda
++  ()
++end function
++function main() -> Unit
++  ()
++end function
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-lambda-result-relation-accepted.exit b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-result-relation-accepted.exit
+new file mode 100644
+index 000000000..573541ac9
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-result-relation-accepted.exit
+@@ -0,0 +1 @@
++0
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-lambda-result-relation-accepted.mode b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-result-relation-accepted.mode
+new file mode 100644
+index 000000000..f03fc12c1
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-result-relation-accepted.mode
+@@ -0,0 +1 @@
++check
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-lambda-result-var-accepted.bnt b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-result-var-accepted.bnt
+new file mode 100644
+index 000000000..55dba37bf
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-result-var-accepted.bnt
+@@ -0,0 +1,14 @@
++function needPos(n: Integer{v | 0 < v}) -> Unit
++  return ()
++end function
++function apply[T](x: Integer{v | 0 < v}, f: function(value: Integer{v | 0 < v}) -> T) -> T
++  return f(value: x)
++end function
++function f() -> Unit
++  bind y <- apply(x: 1, f: lambda(value) return value + value end lambda)
++  needPos(n: y)
++  ()
++end function
++function main() -> Unit
++  ()
++end function
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-lambda-result-var-accepted.exit b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-result-var-accepted.exit
+new file mode 100644
+index 000000000..573541ac9
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-result-var-accepted.exit
+@@ -0,0 +1 @@
++0
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-lambda-result-var-accepted.mode b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-result-var-accepted.mode
+new file mode 100644
+index 000000000..f03fc12c1
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-lambda-result-var-accepted.mode
+@@ -0,0 +1 @@
++check
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-map-lambda-accepted.bnt b/crates/benitoite-cli/testdata/types/refinement-inference-map-lambda-accepted.bnt
+new file mode 100644
+index 000000000..28f9cb42b
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-map-lambda-accepted.bnt
+@@ -0,0 +1,8 @@
++function sumPositive(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
++  bind ys <- List.map(xs: xs, f: lambda(value) return value + 1 end lambda)
++  return List.fold(xs: xs, initial: 0,
++    f: lambda(acc, value) return acc + value end lambda)
++end function
++function main() -> Unit
++  ()
++end function
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-map-lambda-accepted.exit b/crates/benitoite-cli/testdata/types/refinement-inference-map-lambda-accepted.exit
+new file mode 100644
+index 000000000..573541ac9
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-map-lambda-accepted.exit
+@@ -0,0 +1 @@
++0
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-map-lambda-accepted.mode b/crates/benitoite-cli/testdata/types/refinement-inference-map-lambda-accepted.mode
+new file mode 100644
+index 000000000..f03fc12c1
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-map-lambda-accepted.mode
+@@ -0,0 +1 @@
++check
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-match-accepted.bnt b/crates/benitoite-cli/testdata/types/refinement-inference-match-accepted.bnt
+new file mode 100644
+index 000000000..cb09ca7b6
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-match-accepted.bnt
+@@ -0,0 +1,11 @@
++import Benitoite.Unofficial.NonEmptyList
++function f(b: Boolean, xs: NonEmptyList.NonEmptyList[Integer]) -> Result[NonEmptyList.NonEmptyList[Integer], String]
++  bind r <- match b with
++    case true -> Result.Error("empty")
++    case false -> Result.Ok(xs)
++  end match
++  return r
++end function
++function main() -> Unit
++  ()
++end function
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-match-accepted.exit b/crates/benitoite-cli/testdata/types/refinement-inference-match-accepted.exit
+new file mode 100644
+index 000000000..573541ac9
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-match-accepted.exit
+@@ -0,0 +1 @@
++0
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-match-accepted.mode b/crates/benitoite-cli/testdata/types/refinement-inference-match-accepted.mode
+new file mode 100644
+index 000000000..f03fc12c1
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-match-accepted.mode
+@@ -0,0 +1 @@
++check
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-nested-lambda-accepted.bnt b/crates/benitoite-cli/testdata/types/refinement-inference-nested-lambda-accepted.bnt
+new file mode 100644
+index 000000000..03c88641f
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-nested-lambda-accepted.bnt
+@@ -0,0 +1,17 @@
++function needPositive(n: Integer{v | 0 < v}) -> Unit
++  return ()
++end function
++function make() -> Unit
++  bind f <- lambda(x)
++    bind g <- lambda(y)
++      needPositive(n: y)
++      ()
++    end lambda
++    needPositive(n: x)
++    ()
++  end lambda
++  ()
++end function
++function main() -> Unit
++  ()
++end function
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-nested-lambda-accepted.exit b/crates/benitoite-cli/testdata/types/refinement-inference-nested-lambda-accepted.exit
+new file mode 100644
+index 000000000..573541ac9
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-nested-lambda-accepted.exit
+@@ -0,0 +1 @@
++0
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-nested-lambda-accepted.mode b/crates/benitoite-cli/testdata/types/refinement-inference-nested-lambda-accepted.mode
+new file mode 100644
+index 000000000..f03fc12c1
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-nested-lambda-accepted.mode
+@@ -0,0 +1 @@
++check
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-range-accepted.bnt b/crates/benitoite-cli/testdata/types/refinement-inference-range-accepted.bnt
+new file mode 100644
+index 000000000..1fd4265ae
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-range-accepted.bnt
+@@ -0,0 +1,8 @@
++import Benitoite.Unofficial.Scope
++function sumPositive[range R: path](p: Scope.PathIn[R], xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
++  return List.fold(xs: xs, initial: 0,
++    f: lambda(acc, value) return acc + value end lambda)
++end function
++function main() -> Unit
++  ()
++end function
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-range-accepted.exit b/crates/benitoite-cli/testdata/types/refinement-inference-range-accepted.exit
+new file mode 100644
+index 000000000..573541ac9
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-range-accepted.exit
+@@ -0,0 +1 @@
++0
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-range-accepted.mode b/crates/benitoite-cli/testdata/types/refinement-inference-range-accepted.mode
+new file mode 100644
+index 000000000..f03fc12c1
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-range-accepted.mode
+@@ -0,0 +1 @@
++check
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-reference-get-rejected.bnt b/crates/benitoite-cli/testdata/types/refinement-inference-reference-get-rejected.bnt
+new file mode 100644
+index 000000000..2e59a9d37
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-reference-get-rejected.bnt
+@@ -0,0 +1,11 @@
++type Pos = Integer{v | 0 < v}
++function need(n: Pos) -> Unit
++  ()
++end function
++function f() -> Unit uses State
++  bind r <- Reference.new(3)
++  need(n: Reference.get(r))
++end function
++function main() -> Unit uses State
++  ()
++end function
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-reference-get-rejected.diag.json b/crates/benitoite-cli/testdata/types/refinement-inference-reference-get-rejected.diag.json
+new file mode 100644
+index 000000000..f0ed3d540
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-reference-get-rejected.diag.json
+@@ -0,0 +1 @@
++{"kind":"check","severity":"error","code":"E0474","message":"the refinement condition is not satisfied","primary":{"file":"testdata/types/refinement-inference-reference-get-rejected.bnt","start":{"line":7,"column":11,"offset":149},"end":{"line":7,"column":27,"offset":165},"label":""},"secondary":[],"notes":["the destination requires `0 < v`","required by argument `n` of `need`","known facts: none beyond the types' value ranges","counterexample: v = 0","tried refinement candidates for inference: 0 < v; positions that could not be shown: type argument 1 of `get`"],"helps":[{"message":"check the value at runtime with `Refinement.check` and handle the failure","edits":[]},{"message":"state the needed fact in an annotation where the value is bound","edits":[]}]}
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-reference-get-rejected.exit b/crates/benitoite-cli/testdata/types/refinement-inference-reference-get-rejected.exit
+new file mode 100644
+index 000000000..0cfbf0888
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-reference-get-rejected.exit
+@@ -0,0 +1 @@
++2
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-reference-get-rejected.mode b/crates/benitoite-cli/testdata/types/refinement-inference-reference-get-rejected.mode
+new file mode 100644
+index 000000000..f03fc12c1
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-reference-get-rejected.mode
+@@ -0,0 +1 @@
++check
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-two-folds-accepted.bnt b/crates/benitoite-cli/testdata/types/refinement-inference-two-folds-accepted.bnt
+new file mode 100644
+index 000000000..9fb55311a
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-two-folds-accepted.bnt
+@@ -0,0 +1,8 @@
++function twoFolds(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
++  bind a <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)
++  bind b <- List.fold(xs: xs, initial: -1, f: lambda(acc, value) return acc - 1 end lambda)
++  return a
++end function
++function main() -> Unit
++  ()
++end function
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-two-folds-accepted.exit b/crates/benitoite-cli/testdata/types/refinement-inference-two-folds-accepted.exit
+new file mode 100644
+index 000000000..573541ac9
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-two-folds-accepted.exit
+@@ -0,0 +1 @@
++0
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-two-folds-accepted.mode b/crates/benitoite-cli/testdata/types/refinement-inference-two-folds-accepted.mode
+new file mode 100644
+index 000000000..f03fc12c1
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-two-folds-accepted.mode
+@@ -0,0 +1 @@
++check
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-unannotated-if-rejected.bnt b/crates/benitoite-cli/testdata/types/refinement-inference-unannotated-if-rejected.bnt
+new file mode 100644
+index 000000000..da14ce589
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-unannotated-if-rejected.bnt
+@@ -0,0 +1,8 @@
++import Benitoite.Unofficial.NonEmptyList
++function f(b: Boolean, xs: NonEmptyList.NonEmptyList[Integer]) -> Option[NonEmptyList.NonEmptyList[Integer]]
++  bind r <- if b then Option.None else Option.Some(xs) end if
++  return r
++end function
++function main() -> Unit
++  ()
++end function
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-unannotated-if-rejected.diag.json b/crates/benitoite-cli/testdata/types/refinement-inference-unannotated-if-rejected.diag.json
+new file mode 100644
+index 000000000..0a950fd28
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-unannotated-if-rejected.diag.json
+@@ -0,0 +1 @@
++{"kind":"check","severity":"error","code":"E0474","message":"the refinement condition is not satisfied","primary":{"file":"testdata/types/refinement-inference-unannotated-if-rejected.bnt","start":{"line":4,"column":10,"offset":221},"end":{"line":4,"column":11,"offset":222},"label":""},"secondary":[],"notes":["the destination requires `0 < List.length(xs)`","the returned value must match the declared return type","in type argument 1 of `Option[List[Integer]{xs | 0 < List.length(xs)}]`, which is checked in the same direction","known facts: `0 < List.length(xs)`","the known facts do not imply the condition; no counterexample was confirmed (the candidate needs a non-empty collection)"],"helps":[]}
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-unannotated-if-rejected.exit b/crates/benitoite-cli/testdata/types/refinement-inference-unannotated-if-rejected.exit
+new file mode 100644
+index 000000000..0cfbf0888
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-unannotated-if-rejected.exit
+@@ -0,0 +1 @@
++2
+diff --git a/crates/benitoite-cli/testdata/types/refinement-inference-unannotated-if-rejected.mode b/crates/benitoite-cli/testdata/types/refinement-inference-unannotated-if-rejected.mode
+new file mode 100644
+index 000000000..f03fc12c1
+--- /dev/null
++++ b/crates/benitoite-cli/testdata/types/refinement-inference-unannotated-if-rejected.mode
+@@ -0,0 +1 @@
++check
+diff --git a/crates/benitoite-cli/testdata/types/refinement-invariant-destination-function-parameter.diag.json b/crates/benitoite-cli/testdata/types/refinement-invariant-destination-function-parameter.diag.json
+index 308e734c0..1911877fc 100644
+--- a/crates/benitoite-cli/testdata/types/refinement-invariant-destination-function-parameter.diag.json
++++ b/crates/benitoite-cli/testdata/types/refinement-invariant-destination-function-parameter.diag.json
+@@ -1 +1 @@
+-{"kind":"check","severity":"error","code":"E0474","message":"the refinement condition is not satisfied","primary":{"file":"testdata/types/refinement-invariant-destination-function-parameter.bnt","start":{"line":12,"column":57,"offset":495},"end":{"line":12,"column":68,"offset":506},"label":""},"secondary":[],"notes":["the destination requires `v < n`","the value must match the type annotation","in the result of the function type, which is checked in the same direction","known facts: none beyond the types' value ranges","counterexample: v = 0, n = 0"],"helps":[]}
++{"kind":"check","severity":"error","code":"E0474","message":"the refinement condition is not satisfied","primary":{"file":"testdata/types/refinement-invariant-destination-function-parameter.bnt","start":{"line":12,"column":57,"offset":495},"end":{"line":12,"column":68,"offset":506},"label":""},"secondary":[],"notes":["the destination requires `v < n`","the value must match the type annotation","in the result of the function type, which is checked in the same direction","known facts: none beyond the types' value ranges","counterexample: v = 0, n = 0","tried refinement candidates for inference: v < 5; positions that could not be shown: type argument 1 of `mkF`"],"helps":[]}
+diff --git a/crates/benitoite-cli/testdata/types/refinement-o069-option-in-result.diag.json b/crates/benitoite-cli/testdata/types/refinement-o069-option-in-result.diag.json
+index a66c9deea..ebaaa45ac 100644
+--- a/crates/benitoite-cli/testdata/types/refinement-o069-option-in-result.diag.json
++++ b/crates/benitoite-cli/testdata/types/refinement-o069-option-in-result.diag.json
+@@ -1 +1 @@
+-{"kind":"check","severity":"error","code":"E0474","message":"the refinement condition is not satisfied","primary":{"file":"testdata/types/refinement-o069-option-in-result.bnt","start":{"line":8,"column":12,"offset":220},"end":{"line":8,"column":13,"offset":221},"label":""},"secondary":[],"notes":["the destination requires `0 < v`","required by argument `f` of `apply`","in the result of the function type, which is checked in the same direction","in type argument 1 of `Option[Integer{v | 0 < v}]`, which is checked in the same direction","known facts: none beyond the types' value ranges","counterexample: v = 0, x = 0"],"helps":[]}
++{"kind":"check","severity":"error","code":"E0474","message":"the refinement condition is not satisfied","primary":{"file":"testdata/types/refinement-o069-option-in-result.bnt","start":{"line":8,"column":12,"offset":220},"end":{"line":8,"column":13,"offset":221},"label":""},"secondary":[],"notes":["the destination requires `0 < v`","required by argument `f` of `apply`","in the result of the function type, which is checked in the same direction","in type argument 1 of `Option[Integer{v | 0 < v}]`, which is checked in the same direction","known facts: none beyond the types' value ranges","counterexample: v = 0, x = 0","tried refinement candidates for inference: 0 < v; positions that could not be shown: type argument 1 of `Some`"],"helps":[]}
+diff --git a/crates/benitoite-cli/testdata/types/refinement-o069-standard-signature.diag.json b/crates/benitoite-cli/testdata/types/refinement-o069-standard-signature.diag.json
+index 1e5716aef..b228e3f19 100644
+--- a/crates/benitoite-cli/testdata/types/refinement-o069-standard-signature.diag.json
++++ b/crates/benitoite-cli/testdata/types/refinement-o069-standard-signature.diag.json
+@@ -1 +1 @@
+-{"kind":"check","severity":"error","code":"E0474","message":"the refinement condition is not satisfied","primary":{"file":"testdata/types/refinement-o069-standard-signature.bnt","start":{"line":5,"column":38,"offset":148},"end":{"line":5,"column":39,"offset":149},"label":""},"secondary":[],"notes":["the given value's type requires `0 < v` here, so the destination's type must guarantee it","required by argument `f` of `map`","in parameter `value` of the function type, which is checked in the opposite direction","known facts: 2 that refer to call arguments or unnamed values","counterexample: v = 0"],"helps":[]}
++{"kind":"check","severity":"error","code":"E0474","message":"the refinement condition is not satisfied","primary":{"file":"testdata/types/refinement-o069-standard-signature.bnt","start":{"line":5,"column":38,"offset":148},"end":{"line":5,"column":39,"offset":149},"label":""},"secondary":[],"notes":["the given value's type requires `0 < v` here, so the destination's type must guarantee it","required by argument `f` of `map`","in parameter `value` of the function type, which is checked in the opposite direction","known facts: 2 that refer to call arguments or unnamed values","counterexample: v = 0","tried refinement candidates for inference: 0 < v; positions that could not be shown: type argument 1 of `map`, type argument 2 of `map`"],"helps":[]}

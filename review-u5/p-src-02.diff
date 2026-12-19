@@ -1,0 +1,1780 @@
+diff --git a/crates/benitoite-core/src/typeck/decls.rs b/crates/benitoite-core/src/typeck/decls.rs
+index 1ad60f4ce..9fd51984d 100644
+--- a/crates/benitoite-core/src/typeck/decls.rs
++++ b/crates/benitoite-core/src/typeck/decls.rs
+@@ -604,6 +604,17 @@ pub(super) struct Decls<'a> {
+     pub modules: &'a ModuleTable,
+     pub proof_limits: Option<&'a crate::pipeline::ProofLimits>,
+     pub record_attempts: bool,
++    /// 候補の結合を試す本体の束縛（候補の探査の回でだけ渡す）。
++    pub candidate_bindings: std::collections::HashSet<BindingId>,
++    pub candidate_probe: bool,
++    pub fixed_join_guides:
++        std::sync::Arc<std::collections::HashMap<crate::base::NodeId, super::infer::ITy>>,
++    /// 推論で決めた型（本体の生成で使う）。
++    pub fixed_inference: std::sync::Arc<super::inference::FixedInference>,
++    /// 推論を試した本体の診断の案内の材料。
++    pub inference_guidance: std::sync::Arc<super::inference::InferenceGuidance>,
++    /// 推論の型を持つ本体（ラムダの `return` で値の関係を残す本体）。
++    pub inference_relation_definitions: std::collections::HashSet<BindingId>,
+     pub asts: &'a [Module],
+     pub handler_syntax: BodyNodeMap<&'a HandleExpr>,
+     pub sources: &'a SourceTable,
+@@ -728,6 +739,12 @@ impl<'a> Decls<'a> {
+             modules,
+             proof_limits: None,
+             record_attempts: false,
++            candidate_bindings: std::collections::HashSet::new(),
++            candidate_probe: false,
++            fixed_join_guides: std::sync::Arc::new(std::collections::HashMap::new()),
++            fixed_inference: std::sync::Arc::new(super::inference::FixedInference::default()),
++            inference_guidance: std::sync::Arc::new(super::inference::InferenceGuidance::default()),
++            inference_relation_definitions: std::collections::HashSet::new(),
+             asts,
+             handler_syntax,
+             sources,
+@@ -3384,6 +3401,12 @@ pub(super) struct BodyCheckOptions<'a> {
+     pub(super) bodies: super::StdlibBodies,
+     pub(super) limits: Option<&'a crate::pipeline::ProofLimits>,
+     pub(super) record_attempts: bool,
++    pub(super) candidate_bindings: Vec<BindingId>,
++    pub(super) candidate_probe: bool,
++    pub(super) fixed_join_guides: crate::base::NodeMap<crate::types::Ty>,
++    pub(super) fixed_inference: super::inference::FixedInference,
++    pub(super) inference_guidance: super::inference::InferenceGuidance,
++    pub(super) inference_relation_definitions: std::collections::HashSet<BindingId>,
+     #[cfg(feature = "formal-exchange")]
+     pub(super) observations: Option<&'a mut Vec<serde_json::Value>>,
+ }
+@@ -3401,6 +3424,12 @@ pub(super) fn check_recorded(
+         bodies,
+         limits,
+         record_attempts,
++        candidate_bindings,
++        candidate_probe,
++        fixed_join_guides,
++        fixed_inference,
++        inference_guidance,
++        inference_relation_definitions,
+         #[cfg(feature = "formal-exchange")]
+         observations,
+     } = options;
+@@ -3415,6 +3444,18 @@ pub(super) fn check_recorded(
+     d.proof_limits = limits;
+     d.out.used_proof_limit_table = limits.is_some();
+     d.record_attempts = record_attempts;
++    d.candidate_bindings = candidate_bindings.into_iter().collect();
++    d.candidate_probe = candidate_probe;
++    d.fixed_inference = std::sync::Arc::new(fixed_inference);
++    d.inference_guidance = std::sync::Arc::new(inference_guidance);
++    d.inference_relation_definitions = inference_relation_definitions;
++    let fixed_output = fixed_join_guides.clone();
++    d.fixed_join_guides = std::sync::Arc::new(
++        fixed_join_guides
++            .iter()
++            .map(|(node, ty)| (node, super::context::lift(ty)))
++            .collect(),
++    );
+     // 宣言中の補助検査には可変の集合を使い、本体へ入る直前にだけ固定する
+     // （設計書 02-05「Resolving type class constraints」）。
+     d.impl_index = Some(super::traits::shared_table(&d));
+@@ -3423,10 +3464,16 @@ pub(super) fn check_recorded(
+     d.out.scope_inputs = std::mem::take(&mut d.scope_inputs).finish();
+     super::consts::check(&mut d);
+     d.out.skipped_bodies = super::reachable::check_bodies(&mut d, modules, asts, resolved, bodies);
++    for (node, ty) in fixed_output.iter() {
++        d.out.join_guides.insert(node, ty.clone());
++    }
+     d.out
+         .scope_inputs
+         .finish_interpolations(d.scope_inputs.interpolation_map());
+     super::scoped_calls::accept_program(&mut d);
++    if d.candidate_probe {
++        return (d.out, d.diagnostics);
++    }
+     let tables = super::interval::input::InputTables {
+         resolved,
+         constants: &d.out.consts,
+diff --git a/crates/benitoite-core/src/typeck/effects/handle.rs b/crates/benitoite-core/src/typeck/effects/handle.rs
+index 0de2db4fe..3cd7ef7a7 100644
+--- a/crates/benitoite-core/src/typeck/effects/handle.rs
++++ b/crates/benitoite-core/src/typeck/effects/handle.rs
+@@ -414,6 +414,8 @@ fn finish<'d>(
+     join_sources.push(JoinSource {
+         ty: body_ty.clone(),
+         ctx: value_context_id(ctx),
++        branch_ctx: ctx.value_context.unwrap_or_else(|| value_context_id(ctx)),
++        never_returns: false,
+         value: body_value.clone(),
+         reason: body_reason.clone(),
+     });
+@@ -706,6 +708,8 @@ fn finish<'d>(
+         join_sources.push(JoinSource {
+             ty: t.clone(),
+             ctx: clause_join_context,
++            branch_ctx: ctx.value_context.unwrap_or(clause_join_context),
++            never_returns: false,
+             value: clause_value.clone(),
+             reason: clause_reason.clone(),
+         });
+diff --git a/crates/benitoite-core/src/typeck/generate.rs b/crates/benitoite-core/src/typeck/generate.rs
+index 8b156c5b6..e6838be92 100644
+--- a/crates/benitoite-core/src/typeck/generate.rs
++++ b/crates/benitoite-core/src/typeck/generate.rs
+@@ -319,6 +319,18 @@ pub(super) fn integer_literal(ctx: &Body<'_, '_>, e: &Expr) -> Option<String> {
+         | Expr::Error(_) => None,
+     }
+ }
++fn discard_trial_diagnostics(d: &mut Decls<'_>, before: usize) {
++    let internal: Vec<_> = d
++        .diagnostics
++        .iter()
++        .skip(before)
++        .filter(|diagnostic| diagnostic.kind == crate::diag::ReportKind::Internal)
++        .cloned()
++        .collect();
++    d.diagnostics.truncate(before);
++    d.diagnostics.extend(internal);
++}
++
+ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
+     let Some(block) = &f.body else {
+         return;
+@@ -329,6 +341,10 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
+     if d.invalid.contains(&id) {
+         return;
+     }
++    // 候補の探査の回は、候補を試す本体だけを検査する。他の本体の結果は捨てる。
++    if d.candidate_probe && !d.candidate_bindings.contains(&id) {
++        return;
++    }
+     let Some(mut s) = d.out.decl_types.get(id).cloned() else {
+         return;
+     };
+@@ -339,6 +355,11 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
+     let mut retries = None;
+     let mut declaration_diagnostics = vec![];
+     let mut deferred_rejections = vec![];
++    let mut inference_loop: Option<Box<super::inference::InferenceLoop>> = None;
++    let mut inference_ready = false;
++    if d.candidate_probe {
++        d.fixed_inference = std::sync::Arc::new(super::inference::FixedInference::default());
++    }
+     loop {
+         let mut ctx = match Body::for_definition(d, id, scope, s) {
+             Ok(ctx) => ctx,
+@@ -426,6 +447,7 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
+             sup: fixed(ctx.scheme.effects.clone()),
+             reason: r,
+         });
++        ctx.collect_join_candidates();
+         ctx.solve();
+         if !ctx.handler_revisions.is_empty() {
+             // 初回に検査したハンドラの数を再推論の上限とする。選択が Top へ
+@@ -456,6 +478,110 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
+                 continue;
+             }
+         }
++        if ctx.candidate_probe {
++            if inference_ready {
++                let fixed = ctx.select_candidate_joins();
++                ctx.decls
++                    .out
++                    .join_guides_by_definition
++                    .insert(id, fixed.clone());
++                for (node, ty) in fixed {
++                    ctx.decls.out.join_guides.insert(node, ty);
++                }
++                if let Some(state) = &inference_loop {
++                    let fixed = (*ctx.decls.fixed_inference).clone();
++                    ctx.decls
++                        .out
++                        .fixed_inference
++                        .types
++                        .extend(fixed.types.iter().map(|(key, ty)| (*key, ty.clone())));
++                    ctx.decls
++                        .out
++                        .fixed_inference_by_definition
++                        .insert(id, fixed);
++                    ctx.decls
++                        .out
++                        .inference_guidance
++                        .by_definition
++                        .insert(id, state.guidance());
++                }
++                return;
++            }
++            if inference_loop.is_none() {
++                let positions = ctx.collect_inference_positions();
++                if positions.is_empty() {
++                    let fixed = ctx.select_candidate_joins();
++                    ctx.decls
++                        .out
++                        .join_guides_by_definition
++                        .insert(id, fixed.clone());
++                    for (node, ty) in fixed {
++                        ctx.decls.out.join_guides.insert(node, ty);
++                    }
++                    return;
++                }
++                // 推論の型を当てないこの回の結合の案内を、推論を捨てる本体のために残す。
++                let base_guides = ctx.select_candidate_joins();
++                ctx.decls
++                    .out
++                    .base_join_guides_by_definition
++                    .insert(id, base_guides);
++                let Some(limit) = ctx.proof_limit() else {
++                    return;
++                };
++                let presolved = ctx.collect_presolved_type_args();
++                let state = Box::new(super::inference::InferenceLoop::new(
++                    positions, presolved, limit,
++                ));
++                ctx.decls.inference_relation_definitions.insert(id);
++                let fixed = state.fixed(true);
++                discard_trial_diagnostics(ctx.decls, before);
++                ctx.decls.invalid_alias_uses = before_aliases;
++                ctx.decls.fixed_inference = std::sync::Arc::new(fixed);
++                inference_loop = Some(state);
++                scope = ctx.scope.clone();
++                s = ctx.scheme.clone();
++                selections = std::mem::take(&mut ctx.handler_overrides);
++                continue;
++            }
++            let Some(state) = inference_loop.as_mut() else {
++                return;
++            };
++            let step = ctx.evaluate_inference(state);
++            match step {
++                super::inference::InferenceStepResult::Continue => {
++                    let fixed = state.fixed(true);
++                    discard_trial_diagnostics(ctx.decls, before);
++                    ctx.decls.invalid_alias_uses = before_aliases;
++                    ctx.decls.fixed_inference = std::sync::Arc::new(fixed);
++                    scope = ctx.scope.clone();
++                    s = ctx.scheme.clone();
++                    selections = std::mem::take(&mut ctx.handler_overrides);
++                    continue;
++                }
++                super::inference::InferenceStepResult::Converged
++                | super::inference::InferenceStepResult::Stopped
++                | super::inference::InferenceStepResult::Exhausted => {
++                    let fixed = if matches!(
++                        step,
++                        super::inference::InferenceStepResult::Exhausted
++                            | super::inference::InferenceStepResult::Stopped
++                    ) {
++                        state.fixed_cores()
++                    } else {
++                        state.fixed(false)
++                    };
++                    discard_trial_diagnostics(ctx.decls, before);
++                    ctx.decls.invalid_alias_uses = before_aliases;
++                    ctx.decls.fixed_inference = std::sync::Arc::new(fixed);
++                    inference_ready = true;
++                    scope = ctx.scope.clone();
++                    s = ctx.scheme.clone();
++                    selections = std::mem::take(&mut ctx.handler_overrides);
++                    continue;
++                }
++            }
++        }
+         for diagnostic in declaration_diagnostics {
+             if !ctx
+                 .decls
+@@ -502,6 +628,9 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
+         .any(crate::diag::Diagnostic::is_error)
+     {
+         d.interval.invalidate(f.id);
++        if d.inference_guidance.by_definition.contains_key(&id) {
++            d.out.inference_failed_definitions.insert(id);
++        }
+     }
+ }
+ 
+@@ -814,6 +943,11 @@ pub(super) fn call(ctx: &mut Body<'_, '_>, e: &CallExpr, insert: Option<&Expr>)
+             return ITy::Error;
+         }
+     }
++    if let Expr::Name(n) = e.callee.as_ref()
++        && ctx.candidate_probe
++    {
++        ctx.inference_probe_mut().call_head_nodes.insert(n.id);
++    }
+     let partial = e.args.iter().any(|a| a.placeholder().is_some());
+     if !partial {
+         return call_body(ctx, e, insert, None);
+@@ -1593,12 +1727,17 @@ fn if_expr(ctx: &mut Body<'_, '_>, e: &IfExpr) -> ITy {
+         None,
+         false,
+     );
++    let then_ctx;
+     let a = {
+         // 真の枝は条件の型の全ての篩を真で開いた事実の下で型付ける
+         // （Lean の `E_If`・`E_ElseIf`・`E_IfOnly` の `branchFacts`）。
+         let outer = ctx.value_context;
+         push_if_true_facts(ctx, &e.cond, &c);
+         let a = expected_branch_block(ctx, e.id, &e.then_block);
++        then_ctx = ctx
++            .last_block_context
++            .or(ctx.value_context)
++            .unwrap_or_else(|| value_context_id(ctx));
+         // 分岐の事実は枝の外の文へ残さない（Lean の `B_Seq`）。`if … return` の
+         // 後の文へ渡す偽の枝の事実は、`block` が文の並びで足す（Lean の `B_SeqFacts`）。
+         ctx.value_context = outer;
+@@ -1619,20 +1758,28 @@ fn if_expr(ctx: &mut Body<'_, '_>, e: &IfExpr) -> ITy {
+         Some(branch) => {
+             let outer = ctx.value_context;
+             super::refine_ctx::push_branch_fact(ctx, &c, false);
+-            let (b, else_reason, else_value) = match branch {
+-                ElseBranch::Block(b) => (
+-                    expected_branch_block(ctx, e.id, b),
+-                    branch_reason(ctx, b),
+-                    block_value_candidate(ctx, b),
+-                ),
++            let else_fact_ctx = ctx.value_context.unwrap_or_else(|| value_context_id(ctx));
++            let (b, else_reason, else_value, else_final_context) = match branch {
++                ElseBranch::Block(b) => {
++                    let ty = expected_branch_block(ctx, e.id, b);
++                    (
++                        ty,
++                        branch_reason(ctx, b),
++                        block_value_candidate(ctx, b),
++                        ctx.last_block_context,
++                    )
++                }
+                 ElseBranch::If(i) => {
+                     // else if の式は偽の枝の事実の下で型付ける（Lean の `E_ElseIf`）。
+                     let t = if_expr(ctx, i);
+                     ctx.record_type(i.id, t.clone());
+                     // 入れ子の if は値の式ではないので、候補は無い。
+-                    (t, reason(i.span, ReasonKind::IfBranches), None)
++                    (t, reason(i.span, ReasonKind::IfBranches), None, None)
+                 }
+             };
++            let else_ctx = else_final_context
++                .or(ctx.value_context)
++                .unwrap_or(else_fact_ctx);
+             ctx.value_context = outer;
+             let result = expected_branch_result(ctx, e.id);
+             let then_reason = branch_reason(ctx, &e.then_block);
+@@ -1641,20 +1788,115 @@ fn if_expr(ctx: &mut Body<'_, '_>, e: &IfExpr) -> ITy {
+             // 合流の型へ結ぶ（Lean の `E_If` の `joinType`、第7.2.6節）。
+             // 深い入れ子でも `if_expr` の枠を増やさないよう、出どころの組み立ては
+             // 再帰の外の補助へ出す（設計書 02-01「Function calls and the language implementation stack」）。
+-            push_join_pair(
++            finish_if_join(
+                 ctx,
++                e,
++                branch,
+                 &result,
+-                (&a, &then_reason, &then_value),
+-                (&b, &else_reason, &else_value),
++                (
++                    (&a, &then_reason, &then_value),
++                    (&b, &else_reason, &else_value),
++                ),
++                then_ctx,
++                else_ctx,
+             );
+-            flow_with_reason_value(ctx, a, result.clone(), then_reason, then_value);
+-            flow_with_reason_value(ctx, b, result.clone(), else_reason, else_value);
+             result
+         }
+     }
+ }
++type JoinBranch<'a> = (
++    &'a ITy,
++    &'a Reason,
++    &'a Option<super::refine_value::ValueCandidate>,
++);
++
+ // 分岐の不一致は結果の式を指し、整数から Float への修正案もその式に付ける
+ // （設計書 02-05「Constraint generation」「Error reporting and continuing checking」）。
++#[inline(never)]
++fn finish_if_join(
++    ctx: &mut Body<'_, '_>,
++    expression: &IfExpr,
++    branch: &ElseBranch,
++    result: &ITy,
++    branches: (JoinBranch<'_>, JoinBranch<'_>),
++    left_ctx: ValueCtxId,
++    right_ctx: ValueCtxId,
++) {
++    let (left, right) = branches;
++    push_join_pair(ctx, result, left, right, left_ctx, right_ctx, expression.id);
++    let left_never = block_never_returns(ctx, &expression.then_block);
++    let right_never = match branch {
++        ElseBranch::Block(block) => block_never_returns(ctx, block),
++        ElseBranch::If(inner) => if_never_returns(ctx, inner),
++    };
++    if (ctx.candidate_joins || !ctx.fixed_joins.is_empty())
++        && let Some(record) = ctx.joins.last_mut()
++        && record.guide_node == Some(expression.id)
++    {
++        if let Some(source) = record.sources.first_mut() {
++            source.never_returns = left_never;
++        }
++        if let Some(source) = record.sources.get_mut(1) {
++            source.never_returns = right_never;
++        }
++    }
++    if let Some(fixed) = ctx.fixed_joins.get(&expression.id).cloned() {
++        let saved = ctx.value_context;
++        if left_never {
++            equal(
++                ctx,
++                fixed.clone(),
++                left.0.clone(),
++                expression.then_block.span,
++                ReasonKind::IfBranches,
++            );
++        } else {
++            ctx.value_context = Some(left_ctx);
++            flow_with_reason_value(
++                ctx,
++                left.0.clone(),
++                result.clone(),
++                left.1.clone(),
++                left.2.clone(),
++            );
++        }
++        if right_never {
++            equal(
++                ctx,
++                fixed,
++                right.0.clone(),
++                right.1.span,
++                ReasonKind::IfBranches,
++            );
++        } else {
++            ctx.value_context = Some(right_ctx);
++            flow_with_reason_value(
++                ctx,
++                right.0.clone(),
++                result.clone(),
++                right.1.clone(),
++                right.2.clone(),
++            );
++        }
++        ctx.value_context = saved;
++    } else {
++        flow_with_reason_value(
++            ctx,
++            left.0.clone(),
++            result.clone(),
++            left.1.clone(),
++            left.2.clone(),
++        );
++        flow_with_reason_value(
++            ctx,
++            right.0.clone(),
++            result.clone(),
++            right.1.clone(),
++            right.2.clone(),
++        );
++    }
++}
++
+ fn branch_reason(ctx: &Body<'_, '_>, block: &Block) -> Reason {
+     match block.stmts.last() {
+         Some(Stmt::Expr(expr)) => {
+@@ -1687,27 +1929,44 @@ fn push_join_pair(
+     result: &ITy,
+     left: (&ITy, &Reason, &Option<super::refine_value::ValueCandidate>),
+     right: (&ITy, &Reason, &Option<super::refine_value::ValueCandidate>),
++    left_ctx: ValueCtxId,
++    right_ctx: ValueCtxId,
++    node: NodeId,
+ ) {
+     let context = value_context_id(ctx);
+     let sources = vec![
+         JoinSource {
+             ty: left.0.clone(),
+             ctx: context,
++            branch_ctx: left_ctx,
++            never_returns: false,
+             value: left.2.clone(),
+             reason: left.1.clone(),
+         },
+         JoinSource {
+             ty: right.0.clone(),
+             ctx: context,
++            branch_ctx: right_ctx,
++            never_returns: false,
+             value: right.2.clone(),
+             reason: right.1.clone(),
+         },
+     ];
+-    push_join(ctx, result, sources);
++    push_join_record(ctx, result, sources, true, Some(node));
+ }
+ 
+ /// 合流の出どころを記録する（設計書 02-05「Joining types with refinements」）。結果の変数でなければ記録しない。
+ pub(super) fn push_join(ctx: &mut Body<'_, '_>, result: &ITy, sources: Vec<JoinSource>) {
++    push_join_record(ctx, result, sources, false, None);
++}
++
++fn push_join_record(
++    ctx: &mut Body<'_, '_>,
++    result: &ITy,
++    sources: Vec<JoinSource>,
++    candidates: bool,
++    guide_node: Option<NodeId>,
++) {
+     let ITy::Var(var) = result else {
+         return;
+     };
+@@ -1718,6 +1977,8 @@ pub(super) fn push_join(ctx: &mut Body<'_, '_>, result: &ITy, sources: Vec<JoinS
+         sources,
+         list: false,
+         list_node: None,
++        candidates,
++        guide_node,
+     });
+ }
+ 
+@@ -1739,6 +2000,8 @@ pub(super) fn push_list_join(
+         sources,
+         list: true,
+         list_node: Some(node),
++        candidates: false,
++        guide_node: None,
+     });
+ }
+ 
+@@ -2253,31 +2516,55 @@ fn abstract_lambda_term(term: &Term, locals: &[BindingId], depth: usize) -> Term
+     }
+ }
+ 
++/// ラムダの引数一つの型を、推論で固定した型・注釈・期待型の順に決める。
++/// 入れ子のラムダの再帰の枠を大きくしないよう、この関数の外へ置く。
++#[inline(never)]
++fn lambda_param_type(
++    ctx: &mut Body<'_, '_>,
++    lambda: NodeId,
++    expected: Option<&IFnTy>,
++    index: usize,
++    param: &crate::syntax::ast::Param,
++    param_bindings: &[BindingId],
++) -> ITy {
++    let fixed = u32::try_from(index).ok().and_then(|index| {
++        ctx.decls
++            .fixed_inference
++            .get(&super::inference::InferenceKey::LambdaParam { lambda, index })
++            .cloned()
++    });
++    if let Some(ty) = fixed {
++        return bind_param_locals(index, &super::context::lift(&ty), param_bindings);
++    }
++    let t = match &param.ty {
++        Some(t) => ctx.annotation(t),
++        // 注釈の無い引数は、期待型の同じ位置の型から採る。期待型の中の
++        // 前の引数を指す番号は、このラムダの局所へ移す。
++        None => expected
++            .and_then(|function| function.params.get(index))
++            .filter(|param| adoptable_lambda_position(ctx, param))
++            .cloned()
++            .unwrap_or_else(|| ctx.fresh_ty()),
++    };
++    // 注釈は本体の局所を `Local` で参照する。署名の型と同じ規約で、前の引数を
++    // 指す番号があれば局所へ移す（入れ子の関数型の引数はそのまま残す）。
++    bind_param_locals(index, &t, param_bindings)
++}
++
+ #[inline(never)]
+ fn lambda(ctx: &mut Body<'_, '_>, e: &LambdaExpr) -> ITy {
+     let saved_context = ctx.value_context;
+     // 期待型の下では、注釈の無い引数と結果はその型を採る。本体の呼び出しが
+     // 引数の篩を事実として使えるように、本体を型付ける前に決めておく。
+     let expected = expected_lambda_shape(ctx, e.id);
++    let expected_is_none = expected.is_none();
+     let effect = ctx.fresh_effect();
+     let mut params = vec![];
+     let mut param_bindings = Vec::with_capacity(e.params.len());
+     for (index, p) in e.params.iter().enumerate() {
+-        let t = match &p.ty {
+-            Some(t) => ctx.annotation(t),
+-            // 注釈の無い引数は、期待型の同じ位置の型から採る。期待型の中の
+-            // 前の引数を指す番号は、このラムダの局所へ移す。
+-            None => expected
+-                .as_ref()
+-                .and_then(|function| function.params.get(index))
+-                .filter(|param| adoptable_lambda_position(ctx, param))
+-                .cloned()
+-                .unwrap_or_else(|| ctx.fresh_ty()),
+-        };
+-        // 注釈は本体の局所を `Local` で参照する。署名の型と同じ規約で、前の引数を
+-        // 指す番号があれば局所へ移す（入れ子の関数型の引数はそのまま残す）。
+-        let t = bind_param_locals(index, &t, &param_bindings);
++        let t = lambda_param_type(ctx, e.id, expected.as_ref(), index, p, &param_bindings);
+         if let Some(id) = ctx.decls.binding(p.id) {
++            ctx.note_inference_lambda_param(e.id, index, id, &t, expected_is_none, p.ty.is_some());
+             ctx.locals.insert(id, t.clone());
+             ctx.push_value_context(ValueCtxEntry::Binding {
+                 binding: id,
+@@ -3062,6 +3349,90 @@ fn always_block(b: &Block) -> bool {
+         .iter()
+         .any(|s| matches!(s,Stmt::Expr(e) if always_expr(e)))
+ }
++
++#[inline(never)]
++fn block_never_returns(ctx: &Body<'_, '_>, block: &Block) -> bool {
++    if always_block(block) {
++        return true;
++    }
++    let Some(Stmt::Expr(expr)) = block.stmts.last() else {
++        return false;
++    };
++    expr_never_returns(ctx, expr)
++}
++
++#[inline(never)]
++fn expr_never_returns(ctx: &Body<'_, '_>, expr: &Expr) -> bool {
++    let mut current = expr;
++    loop {
++        match current {
++            Expr::Return(_) => return true,
++            Expr::Paren(paren) => current = &paren.inner,
++            Expr::Block(block) => {
++                let Some(Stmt::Expr(inner)) = block.body.stmts.last() else {
++                    return false;
++                };
++                current = inner;
++            }
++            Expr::With(with) => {
++                let Some(Stmt::Expr(inner)) = with.body.stmts.last() else {
++                    return false;
++                };
++                current = inner;
++            }
++            Expr::If(branch) => return if_never_returns(ctx, branch),
++            Expr::Match(m) => {
++                return !m.arms.is_empty()
++                    && m.arms
++                        .iter()
++                        .rev()
++                        .all(|arm| block_never_returns(ctx, &arm.body));
++            }
++            Expr::Call(call) => {
++                return ctx.decls.resolved.stdlib("Benitoite.Failure.raise")
++                    == ctx.decls.reference(call.callee.id());
++            }
++            Expr::Lit(_)
++            | Expr::Interp(_)
++            | Expr::Name(_)
++            | Expr::Unit(_)
++            | Expr::List(_)
++            | Expr::Record(_)
++            | Expr::Binary(_)
++            | Expr::Unary(_)
++            | Expr::Pipe(_)
++            | Expr::Lambda(_)
++            | Expr::Try(_)
++            | Expr::Lazy(_)
++            | Expr::Handle(_)
++            | Expr::Resume(_)
++            | Expr::Error(_) => return false,
++        }
++    }
++}
++
++#[inline(never)]
++fn if_never_returns(ctx: &Body<'_, '_>, branch: &IfExpr) -> bool {
++    let mut then_blocks = Vec::new();
++    let mut current = branch;
++    loop {
++        then_blocks.push(&current.then_block);
++        match &current.else_branch {
++            Some(ElseBranch::Block(block)) => {
++                if !block_never_returns(ctx, block) {
++                    return false;
++                }
++                break;
++            }
++            Some(ElseBranch::If(inner)) => current = inner,
++            None => return false,
++        }
++    }
++    then_blocks
++        .into_iter()
++        .all(|block| block_never_returns(ctx, block))
++}
++
+ fn body_end(b: &Block) -> Span {
+     match b.stmts.last() {
+         Some(Stmt::Expr(e)) => e.span(),
+@@ -3313,6 +3684,8 @@ fn list(ctx: &mut Body<'_, '_>, e: &ListExpr) -> ITy {
+                     join_sources.push(JoinSource {
+                         ty: ty.clone(),
+                         ctx: join_context,
++                        branch_ctx: join_context,
++                        never_returns: false,
+                         value: candidate.clone(),
+                         reason: reason(e.span(), ReasonKind::ListElement),
+                     });
+@@ -3366,6 +3739,8 @@ fn list(ctx: &mut Body<'_, '_>, e: &ListExpr) -> ITy {
+                         join_sources.push(JoinSource {
+                             ty: projected,
+                             ctx: join_context,
++                            branch_ctx: join_context,
++                            never_returns: false,
+                             value: None,
+                             reason: reason(s.expr.span(), ReasonKind::ListSpread),
+                         });
+@@ -3834,6 +4209,10 @@ fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
+             super::pattern_ext::guard(ctx, g);
+         }
+         let t = ctx.block(&arm.body);
++        let arm_ctx = ctx
++            .last_block_context
++            .or(ctx.value_context)
++            .unwrap_or_else(|| value_context_id(ctx));
+         let value = block_value_candidate(ctx, &arm.body);
+         let arm_reason = reason(arm.body.span, ReasonKind::MatchArms);
+         // 腕の事実を後ろの文へ渡す match の抜ける腕は、終わりの `return` の交換の型を
+@@ -3844,6 +4223,9 @@ fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
+             sources.push(JoinSource {
+                 ty: t.clone(),
+                 ctx: join_context,
++                branch_ctx: arm_ctx,
++                never_returns: (ctx.candidate_joins || !ctx.fixed_joins.is_empty())
++                    && block_never_returns(ctx, &arm.body),
+                 value: value.clone(),
+                 reason: arm_reason.clone(),
+             });
+@@ -3867,7 +4249,7 @@ fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
+         }
+     }
+     ctx.value_context = saved_context;
+-    push_join(ctx, &result, sources);
++    push_join_record(ctx, &result, sources, true, Some(e.id));
+     ctx.matches.push((
+         super::context::MatchInfo {
+             arms: e
+@@ -3937,8 +4319,20 @@ fn return_expr(ctx: &mut Body<'_, '_>, e: &ReturnExpr) -> ITy {
+     if let Some(ret) = ctx.ret.clone() {
+         // 注釈の無い戻りは、値の関係を外へ出さず基の型で流す。関係を流すと、
+         // ラムダの期待型（`E_Lam` の注釈の無い結果）が基の型のときに関数型の
+-        // 等号の検査へ当たり、受理が狭くなる。
+-        let from = if ctx.return_annotation.is_none() {
++        // 等号の検査へ当たり、受理が狭くなる。推論の型を持つ本体（探査の回は
++        // 推論の位置が見つかった後の作り直しの回だけ）では、推論した篩型へ
++        // 本体の値の関係（演算子の結果など）を届けるため、ラムダの期待する
++        // 結果型が既に篩型に決まっているときだけ関係を残す。結果型がまだ
++        // 型変数のときに関係を残すと、その型変数が本体の局所を読む関係の型に
++        // 解け、ラムダの注釈として書き出せない型になる。
++        let keep_relation = ctx.return_annotation.is_some()
++            || (ctx.has_inference_relation_owner()
++                && matches!(ctx.return_owner, ReturnOwner::Lambda)
++                && ctx
++                    .ret
++                    .as_ref()
++                    .is_some_and(|ret| matches!(ctx.solver.zonk(ret), ITy::Refined(_))));
++        let from = if !keep_relation {
+             let result = ctx.fresh_ty();
+             ctx.add(Constraint::Base {
+                 from: t.clone(),
+@@ -3954,7 +4348,7 @@ fn return_expr(ctx: &mut Body<'_, '_>, e: &ReturnExpr) -> ITy {
+         } else {
+             t.clone()
+         };
+-        if ctx.return_annotation.is_none() {
++        if !keep_relation {
+             // 診断済みの値の由来は、層の消去の中間変数で隠さない。
+             // 部分的に誤った関数値へ後の注釈が流れても、二次の不一致を作らない。
+             let value = ctx.solver.return_value_source(&t, &from);
+diff --git a/crates/benitoite-core/src/typeck/inference.rs b/crates/benitoite-core/src/typeck/inference.rs
+new file mode 100644
+index 000000000..dd321781b
+--- /dev/null
++++ b/crates/benitoite-core/src/typeck/inference.rs
+@@ -0,0 +1,258 @@
++//! 本体ごとの候補の述語による型の推論（Houdini の手続き）の材料。
++
++use super::infer::{ITy, TyVar};
++use crate::base::{BindingId, NodeId};
++use crate::proof::query::StepLimit;
++use crate::types::Ty;
++use crate::types::refine::{BinderName, Pred, and_of_conjuncts};
++use std::collections::{BTreeMap, HashMap, HashSet};
++
++/// 推論する位置。型引数の位置は呼び出しの名前の節点と型引数の番号、ラムダの引数は
++/// ラムダの節点と引数の番号で指す。
++#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
++pub(crate) enum InferenceKey {
++    TypeArg { node: NodeId, index: u32 },
++    LambdaParam { lambda: NodeId, index: u32 },
++}
++
++/// 本体の生成へ渡す、推論で決めた型。鍵は推論の位置。
++#[derive(Clone, Default, Debug)]
++pub(crate) struct FixedInference {
++    pub types: HashMap<InferenceKey, Ty>,
++}
++
++impl FixedInference {
++    pub(crate) fn get(&self, key: &InferenceKey) -> Option<&Ty> {
++        self.types.get(key)
++    }
++}
++
++/// 推論を試した本体の診断に添える案内の材料。
++#[derive(Clone, Default, Debug)]
++pub(crate) struct InferenceGuidance {
++    pub by_definition: BTreeMap<BindingId, InferenceAttemptInfo>,
++}
++
++#[derive(Clone, Default, Debug)]
++pub(crate) struct InferenceAttemptInfo {
++    /// 推論を試した候補の述語の表示（重複を除き、出た順）。
++    pub candidates: Vec<String>,
++    /// 推論を試した位置のすべての表示（重複を除き、出た順）。
++    pub positions: Vec<String>,
++    /// 候補を示せなかった位置の表示（重複を除き、出た順）。
++    pub failed_positions: Vec<String>,
++}
++
++/// ラムダの引数のうち、推論の位置になり得るものの記録。
++#[derive(Clone)]
++pub(super) struct LambdaParamRecord {
++    pub lambda: NodeId,
++    pub index: u32,
++    pub binding: BindingId,
++    pub ty: ITy,
++    pub context: Option<super::infer::ValueCtxId>,
++}
++
++/// 推論の反復の一回の判定で使う状態。
++#[derive(Clone)]
++pub(super) struct InferenceCheckState {
++    /// この本体の推論の位置を表す一意の束縛子の名前。
++    pub binders: HashSet<String>,
++    /// 本体の推論で分け合う残りの上限。
++    pub remaining: StepLimit,
++    /// 残りの上限を使い切った。
++    pub exhausted: bool,
++}
++
++/// 本体の候補の探査の回でだけ集める、推論の位置と候補の記録。
++#[derive(Default)]
++pub(super) struct InferenceProbe {
++    /// 型引数の位置の、生成した時点の値の文脈。
++    pub type_arg_contexts: HashMap<NodeId, Option<super::infer::ValueCtxId>>,
++    /// 呼び出しの頭の名前の式の節点。型引数の推論はここに在る型引数だけを対象にする。
++    pub call_head_nodes: HashSet<NodeId>,
++    /// 期待の型の無いラムダの、注釈の無い引数の記録。
++    pub lambda_params: Vec<LambdaParamRecord>,
++    /// 推論の位置に当てる候補の述語（自由な局所を含む）。
++    pub candidates: Vec<ITy>,
++}
++
++/// 推論の位置の候補の項。一つの候補の述語を連言の葉に分け、一葉ずつ由来を持つ。
++#[derive(Clone)]
++pub(crate) struct InferenceTerm {
++    pub predicate: crate::types::refine::Pred,
++    pub binder: crate::types::refine::BinderName,
++    pub display: String,
++    pub active: bool,
++}
++
++/// 一つの推論の位置と、その候補の項。
++#[derive(Clone)]
++pub(crate) struct InferencePosition {
++    pub key: InferenceKey,
++    pub label: String,
++    pub core_ty: Ty,
++    pub probe_binder: crate::types::refine::BinderName,
++    pub terms: Vec<InferenceTerm>,
++}
++
++impl InferencePosition {
++    pub(crate) fn active_terms(&self) -> impl Iterator<Item = &InferenceTerm> {
++        self.terms.iter().filter(|term| term.active)
++    }
++}
++
++/// 型変数の番号。`ITy::Var` から取り出す。
++pub(super) fn variable_of(ty: &ITy) -> Option<u32> {
++    match ty {
++        ITy::Var(TyVar(index)) => Some(*index),
++        ITy::Con(..)
++        | ITy::Fn(_)
++        | ITy::Param(_)
++        | ITy::App(..)
++        | ITy::Rigid { .. }
++        | ITy::Error
++        | ITy::Refined(_) => None,
++    }
++}
++
++/// 本体の推論の反復の状態。
++#[derive(Clone)]
++pub(crate) struct InferenceLoop {
++    pub positions: Vec<InferencePosition>,
++    /// 推論の位置ではないが、最初の解で既に篩型に決まっていた型引数。
++    /// 本体を作り直すときもその型で固定し、ラムダが期待型を具体化できるようにする。
++    pub presolved: Vec<(InferenceKey, Ty)>,
++    /// 本体の通常の照会の上限。
++    pub limit: StepLimit,
++    pub remaining: StepLimit,
++    pub failed_positions: Vec<String>,
++    pub candidates: Vec<String>,
++    pub exhausted: bool,
++    pub stopped: bool,
++}
++
++impl InferenceLoop {
++    pub(crate) fn new(
++        positions: Vec<InferencePosition>,
++        presolved: Vec<(InferenceKey, Ty)>,
++        limit: StepLimit,
++    ) -> Self {
++        let mut candidates = Vec::new();
++        for position in &positions {
++            for term in &position.terms {
++                if !candidates.contains(&term.display) {
++                    candidates.push(term.display.clone());
++                }
++            }
++        }
++        Self {
++            positions,
++            presolved,
++            limit,
++            remaining: limit,
++            failed_positions: Vec::new(),
++            candidates,
++            exhausted: false,
++            stopped: false,
++        }
++    }
++
++    pub(crate) fn probe_binders(&self) -> HashSet<String> {
++        self.positions
++            .iter()
++            .map(|position| position.probe_binder.0.clone())
++            .collect()
++    }
++
++    /// 現在の割り当てを、本体の生成へ渡す型にする。
++    pub(crate) fn fixed(&self, probe: bool) -> FixedInference {
++        let mut types: HashMap<_, _> = self.presolved.iter().cloned().collect();
++        for position in &self.positions {
++            let active: Vec<&InferenceTerm> = position.active_terms().collect();
++            let ty = if active.is_empty() {
++                position.core_ty.clone()
++            } else {
++                let leaves: Vec<Pred> = active.iter().map(|term| term.predicate.clone()).collect();
++                let binder = if probe {
++                    position.probe_binder.clone()
++                } else {
++                    active
++                        .first()
++                        .map_or_else(|| BinderName("v".to_owned()), |term| term.binder.clone())
++                };
++                Ty::refined(position.core_ty.clone(), binder, and_of_conjuncts(leaves))
++            };
++            types.insert(position.key, ty);
++        }
++        FixedInference { types }
++    }
++
++    /// 推論をやめるときに、全ての位置を篩の無い核心の型へ戻す。
++    pub(crate) fn fixed_cores(&self) -> FixedInference {
++        let mut types: HashMap<_, _> = self.presolved.iter().cloned().collect();
++        for position in &self.positions {
++            types.insert(position.key, position.core_ty.clone());
++        }
++        FixedInference { types }
++    }
++
++    /// 候補を示せなかった位置を記録する。
++    pub(crate) fn mark_failed_position(&mut self, label: &str) {
++        if !self.failed_positions.iter().any(|seen| seen == label) {
++            self.failed_positions.push(label.to_owned());
++        }
++    }
++
++    pub(crate) fn position_index_by_binder(&self, binder: &str) -> Option<usize> {
++        self.positions
++            .iter()
++            .position(|position| position.probe_binder.0 == binder)
++    }
++
++    pub(crate) fn position_label_by_binder(&self, binder: &str) -> Option<String> {
++        self.position_index_by_binder(binder)
++            .and_then(|index| self.positions.get(index))
++            .map(|position| position.label.clone())
++    }
++
++    pub(crate) fn guidance(&self) -> InferenceAttemptInfo {
++        let mut positions = Vec::new();
++        for position in &self.positions {
++            if !positions.contains(&position.label) {
++                positions.push(position.label.clone());
++            }
++        }
++        let failed_positions = positions
++            .iter()
++            .filter(|label| self.failed_positions.contains(label))
++            .cloned()
++            .collect();
++        InferenceAttemptInfo {
++            candidates: self.candidates.clone(),
++            positions,
++            failed_positions,
++        }
++    }
++}
++
++/// 推論の反復の一回の結果。
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub(crate) enum InferenceStepResult {
++    /// 候補を除いたので、新しい割り当てでやり直す。
++    Continue,
++    /// 除く候補も新しい失敗も無い。この割り当てで止める。
++    Converged,
++    /// 結論に候補の項の無い失敗があった。推論をやめる。
++    Stopped,
++    /// 残りの上限を使い切った。推論をやめて位置を基の型へ戻す。
++    Exhausted,
++}
++
++/// 推論の失敗した義務の扱い。
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub(crate) enum InferenceFailureOutcome {
++    Removed,
++    Stop,
++    Exhausted,
++}
+diff --git a/crates/benitoite-core/src/typeck/mod.rs b/crates/benitoite-core/src/typeck/mod.rs
+index 00c5c5b82..4926f260e 100644
+--- a/crates/benitoite-core/src/typeck/mod.rs
++++ b/crates/benitoite-core/src/typeck/mod.rs
+@@ -78,6 +78,8 @@ pub struct ConditionQuery {
+     pub branch_facts: u32,
+     /// 開発用の計測だけが読む、義務の記録する文脈にあった照合する値のスロットの数。
+     pub matched_slots: u32,
++    /// 候補の述語で行った照会（結合の候補と推論の反復）か。
++    pub candidate_query: bool,
+ }
+ 
+ /// 採らなかった試行も含む、一つの義務の問い合わせの会計
+@@ -89,6 +91,10 @@ pub struct ConditionWork {
+     pub queries: u64,
+     /// 明示の要求がある場合だけ、問い合わせを実行順に持つ。
+     pub attempts: Option<Vec<ConditionQuery>>,
++    /// 候補の述語で行った照会の会計なら、その本体の束縛と位置。
++    /// 結合の候補は結合ごと、推論は本体の推論の回ごとに一つ作る。
++    pub(crate) candidate_binding: Option<BindingId>,
++    pub(crate) candidate_location: Option<Span>,
+ }
+ 
+ /// `main` の情報（01-07「Program entry point」）。
+@@ -277,12 +283,33 @@ pub struct TypeckOutput {
+     pub builder_ops: NodeMap<BuilderOperation>,
+     pub call_plans: NodeMap<CallPlan>,
+     pub expr_types: NodeMap<Ty>,
++    /// 候補の結合で選んだ `.ite`・`.elseIf` の結合の型（交換の `join` の欄に書く）。
++    pub join_guides: NodeMap<Ty>,
++    /// 本体ごとの、最終の検査で固定する結合の案内。
++    pub(crate) join_guides_by_definition: std::collections::BTreeMap<
++        crate::base::BindingId,
++        std::collections::HashMap<crate::base::NodeId, Ty>,
++    >,
++    /// 本体ごとの、推論の型を当てない最初の探査の回で選んだ結合の案内。
++    pub(crate) base_join_guides_by_definition: std::collections::BTreeMap<
++        crate::base::BindingId,
++        std::collections::HashMap<crate::base::NodeId, Ty>,
++    >,
+     /// else の無い if の真の枝が `return` で終わり、後ろの文へ偽の枝の事実 q を渡すときの、
+     /// その `return` の交換の型 `Unit{u | q}`（Lean の `E_IfOnlyFacts`・`B_SeqFacts`）。
+     pub exit_return_types: NodeMap<Ty>,
+     /// 式の型とは別に、右辺との関係を新たに加えた束縛型を束縛文のノードで持つ。
+     pub(crate) related_binding_types: crate::base::NodeMap<crate::types::Ty>,
+     pub type_args: NodeMap<TypeArgs>,
++    /// 推論で決めた型（次の本体の検査へ渡すための内部の記録）。
++    pub(crate) fixed_inference: inference::FixedInference,
++    /// 本体ごとの、推論で固定する型。
++    pub(crate) fixed_inference_by_definition:
++        std::collections::BTreeMap<crate::base::BindingId, inference::FixedInference>,
++    /// 推論を試した本体の診断の案内の材料。
++    pub(crate) inference_guidance: inference::InferenceGuidance,
++    /// 推論を固定した検査で、誤りが残って受理に届かなかった本体。
++    pub(crate) inference_failed_definitions: std::collections::BTreeSet<crate::base::BindingId>,
+     pub operand_types: NodeMap<Ty>,
+     /// 書式の有無によらず、補間の各値の具体化した型。書式と元位置はASTに残す。
+     pub interp_types: NodeMap<Ty>,
+@@ -401,7 +428,7 @@ pub fn typecheck(
+     resolved: &ResolveOutput,
+     require_main: bool,
+ ) -> (TypeckOutput, Vec<Diagnostic>) {
+-    decls::check_recorded(
++    let mut base = decls::check_recorded(
+         modules,
+         asts,
+         sources,
+@@ -411,10 +438,238 @@ pub fn typecheck(
+             bodies: StdlibBodies::All,
+             limits: None,
+             record_attempts: false,
++            candidate_bindings: Vec::new(),
++            candidate_probe: false,
++            fixed_join_guides: crate::base::NodeMap::new(),
++            fixed_inference: Default::default(),
++            inference_guidance: Default::default(),
++            inference_relation_definitions: std::collections::HashSet::new(),
+             #[cfg(feature = "formal-exchange")]
+             observations: None,
+         },
+-    )
++    );
++    let failing = failing_candidate_bindings(&base.0);
++    if failing.is_empty() {
++        return base;
++    }
++    let probe = decls::check_recorded(
++        modules,
++        asts,
++        sources,
++        resolved,
++        require_main,
++        decls::BodyCheckOptions {
++            bodies: StdlibBodies::All,
++            limits: None,
++            record_attempts: false,
++            candidate_bindings: failing,
++            candidate_probe: true,
++            fixed_join_guides: crate::base::NodeMap::new(),
++            fixed_inference: Default::default(),
++            inference_guidance: Default::default(),
++            inference_relation_definitions: std::collections::HashSet::new(),
++            #[cfg(feature = "formal-exchange")]
++            observations: None,
++        },
++    );
++    if probe.0.join_guides.iter().next().is_none()
++        && probe.0.fixed_inference.types.is_empty()
++        && probe.0.inference_guidance.by_definition.is_empty()
++    {
++        merge_candidate_work(&probe.0, &mut base.0, false);
++        base.1.extend(probe_internal_diagnostics(&probe.1));
++        return base;
++    }
++    let mut checked = decls::check_recorded(
++        modules,
++        asts,
++        sources,
++        resolved,
++        require_main,
++        decls::BodyCheckOptions {
++            bodies: StdlibBodies::All,
++            limits: None,
++            record_attempts: false,
++            candidate_bindings: Vec::new(),
++            candidate_probe: false,
++            fixed_join_guides: probe.0.join_guides.clone(),
++            fixed_inference: probe.0.fixed_inference.clone(),
++            inference_guidance: probe.0.inference_guidance.clone(),
++            inference_relation_definitions: probe
++                .0
++                .fixed_inference_by_definition
++                .keys()
++                .copied()
++                .collect(),
++            #[cfg(feature = "formal-exchange")]
++            observations: None,
++        },
++    );
++    if checked.0.inference_failed_definitions.is_empty() {
++        merge_candidate_work(&probe.0, &mut checked.0, true);
++        checked.1.extend(probe_internal_diagnostics(&probe.1));
++        return checked;
++    }
++    let fixed_inference = successful_inference(&probe.0, &checked.0);
++    let inference_guidance = failed_inference_guidance(&probe.0, &checked.0);
++    let fixed_join_guides = successful_join_guides(&probe.0, &checked.0);
++    let inference_relation_definitions = probe
++        .0
++        .fixed_inference_by_definition
++        .keys()
++        .filter(|definition| !checked.0.inference_failed_definitions.contains(definition))
++        .copied()
++        .collect();
++    let failed_definitions = checked.0.inference_failed_definitions.clone();
++    let (mut output, mut diagnostics) = decls::check_recorded(
++        modules,
++        asts,
++        sources,
++        resolved,
++        require_main,
++        decls::BodyCheckOptions {
++            bodies: StdlibBodies::All,
++            limits: None,
++            record_attempts: false,
++            candidate_bindings: Vec::new(),
++            candidate_probe: false,
++            fixed_join_guides,
++            fixed_inference,
++            inference_guidance,
++            inference_relation_definitions,
++            #[cfg(feature = "formal-exchange")]
++            observations: None,
++        },
++    );
++    merge_candidate_work(&probe.0, &mut output, true);
++    diagnostics.extend(probe_internal_diagnostics(&probe.1));
++    output
++        .inference_failed_definitions
++        .extend(failed_definitions);
++    (output, diagnostics)
++}
++
++/// 探査の回の候補の照会を、最終の検査の会計へ本体の順に移す。
++fn merge_candidate_work(probe: &TypeckOutput, output: &mut TypeckOutput, before_normal: bool) {
++    let mut candidates: std::collections::BTreeMap<crate::base::BindingId, Vec<ConditionWork>> =
++        std::collections::BTreeMap::new();
++    for work in &probe.condition_work {
++        if let Some(binding) = work.candidate_binding {
++            candidates.entry(binding).or_default().push(work.clone());
++        }
++    }
++    if candidates.is_empty() {
++        return;
++    }
++    let normal = std::mem::take(&mut output.condition_work);
++    let mut merged = Vec::with_capacity(normal.len());
++    let binding_of =
++        |work: &ConditionWork, output: &TypeckOutput| -> Option<crate::base::BindingId> {
++            usize::try_from(work.obligation)
++                .ok()
++                .and_then(|index| output.refine_obligations.get(index))
++                .map(|outcome| outcome.def)
++        };
++    for group in
++        normal.chunk_by(|left, right| binding_of(left, output) == binding_of(right, output))
++    {
++        let binding = group.first().and_then(|work| binding_of(work, output));
++        if let Some(binding) = binding
++            && let Some(works) = candidates.remove(&binding)
++        {
++            if before_normal {
++                merged.extend(works);
++                merged.extend(group.iter().cloned());
++            } else {
++                merged.extend(group.iter().cloned());
++                merged.extend(works);
++            }
++        } else {
++            merged.extend(group.iter().cloned());
++        }
++    }
++    for works in candidates.into_values() {
++        merged.extend(works);
++    }
++    output.condition_work = merged;
++}
++
++fn probe_internal_diagnostics(probe: &[crate::diag::Diagnostic]) -> Vec<crate::diag::Diagnostic> {
++    probe
++        .iter()
++        .filter(|diagnostic| diagnostic.kind == crate::diag::ReportKind::Internal)
++        .cloned()
++        .collect()
++}
++
++/// 推論を固定した検査で受理に届かなかった本体を除き、残りにだけ推論の型を適用する。
++fn successful_inference(probe: &TypeckOutput, out: &TypeckOutput) -> inference::FixedInference {
++    let mut fixed = inference::FixedInference::default();
++    for (definition, selection) in &probe.fixed_inference_by_definition {
++        if out.inference_failed_definitions.contains(definition) {
++            continue;
++        }
++        fixed
++            .types
++            .extend(selection.types.iter().map(|(key, ty)| (*key, ty.clone())));
++    }
++    fixed
++}
++
++/// 推論を捨てる本体には、推論の型を当てない最初の探査で選んだ結合の案内を、
++/// 残りの本体には推論の型の下で最後に選んだ案内を使う。
++fn successful_join_guides(probe: &TypeckOutput, out: &TypeckOutput) -> crate::base::NodeMap<Ty> {
++    let mut replaced = std::collections::HashSet::new();
++    for definition in &out.inference_failed_definitions {
++        if let Some(map) = probe.join_guides_by_definition.get(definition) {
++            replaced.extend(map.keys().copied());
++        }
++    }
++    let mut guides = crate::base::NodeMap::new();
++    for (node, ty) in probe.join_guides.iter() {
++        if !replaced.contains(&node) {
++            guides.insert(node, ty.clone());
++        }
++    }
++    for definition in &out.inference_failed_definitions {
++        if let Some(map) = probe.base_join_guides_by_definition.get(definition) {
++            for (node, ty) in map {
++                guides.insert(*node, ty.clone());
++            }
++        }
++    }
++    guides
++}
++
++/// 推論を捨てる本体の案内では、試した位置のすべてを「示せなかった位置」に含める。
++fn failed_inference_guidance(
++    probe: &TypeckOutput,
++    out: &TypeckOutput,
++) -> inference::InferenceGuidance {
++    let mut guidance = probe.inference_guidance.clone();
++    for definition in &out.inference_failed_definitions {
++        if let Some(info) = guidance.by_definition.get_mut(definition) {
++            for position in &info.positions {
++                if !info.failed_positions.contains(position) {
++                    info.failed_positions.push(position.clone());
++                }
++            }
++        }
++    }
++    guidance
++}
++
++fn failing_candidate_bindings(out: &TypeckOutput) -> Vec<crate::base::BindingId> {
++    let mut bindings = std::collections::BTreeSet::new();
++    for result in &out.refine_results {
++        if matches!(result.verdict, refine_check::RefineVerdict::Accepted { .. }) {
++            continue;
++        }
++        if let Some(obligation) = out.refine_obligations.get(result.obligation as usize) {
++            bindings.insert(obligation.def);
++        }
++    }
++    bindings.into_iter().collect()
+ }
+ 
+ /// 本体の所属から引く予算と、判定の試行を記録するかどうか。
+@@ -437,7 +692,31 @@ pub(crate) fn typecheck_with(
+         limits,
+         record_attempts,
+     } = proofs;
+-    decls::check_recorded(
++    let mut base = decls::check_recorded(
++        modules,
++        asts,
++        sources,
++        resolved,
++        require_main,
++        decls::BodyCheckOptions {
++            bodies,
++            limits: Some(limits),
++            record_attempts,
++            candidate_bindings: Vec::new(),
++            candidate_probe: false,
++            fixed_join_guides: crate::base::NodeMap::new(),
++            fixed_inference: Default::default(),
++            inference_guidance: Default::default(),
++            inference_relation_definitions: std::collections::HashSet::new(),
++            #[cfg(feature = "formal-exchange")]
++            observations: None,
++        },
++    );
++    let failing = failing_candidate_bindings(&base.0);
++    if failing.is_empty() {
++        return base;
++    }
++    let probe = decls::check_recorded(
+         modules,
+         asts,
+         sources,
+@@ -447,10 +726,91 @@ pub(crate) fn typecheck_with(
+             bodies,
+             limits: Some(limits),
+             record_attempts,
++            candidate_bindings: failing,
++            candidate_probe: true,
++            fixed_join_guides: crate::base::NodeMap::new(),
++            fixed_inference: Default::default(),
++            inference_guidance: Default::default(),
++            inference_relation_definitions: std::collections::HashSet::new(),
+             #[cfg(feature = "formal-exchange")]
+             observations: None,
+         },
+-    )
++    );
++    if probe.0.join_guides.iter().next().is_none()
++        && probe.0.fixed_inference.types.is_empty()
++        && probe.0.inference_guidance.by_definition.is_empty()
++    {
++        merge_candidate_work(&probe.0, &mut base.0, false);
++        base.1.extend(probe_internal_diagnostics(&probe.1));
++        return base;
++    }
++    let mut checked = decls::check_recorded(
++        modules,
++        asts,
++        sources,
++        resolved,
++        require_main,
++        decls::BodyCheckOptions {
++            bodies,
++            limits: Some(limits),
++            record_attempts,
++            candidate_bindings: Vec::new(),
++            candidate_probe: false,
++            fixed_join_guides: probe.0.join_guides.clone(),
++            fixed_inference: probe.0.fixed_inference.clone(),
++            inference_guidance: probe.0.inference_guidance.clone(),
++            inference_relation_definitions: probe
++                .0
++                .fixed_inference_by_definition
++                .keys()
++                .copied()
++                .collect(),
++            #[cfg(feature = "formal-exchange")]
++            observations: None,
++        },
++    );
++    if checked.0.inference_failed_definitions.is_empty() {
++        merge_candidate_work(&probe.0, &mut checked.0, true);
++        checked.1.extend(probe_internal_diagnostics(&probe.1));
++        return checked;
++    }
++    let fixed_inference = successful_inference(&probe.0, &checked.0);
++    let inference_guidance = failed_inference_guidance(&probe.0, &checked.0);
++    let fixed_join_guides = successful_join_guides(&probe.0, &checked.0);
++    let inference_relation_definitions = probe
++        .0
++        .fixed_inference_by_definition
++        .keys()
++        .filter(|definition| !checked.0.inference_failed_definitions.contains(definition))
++        .copied()
++        .collect();
++    let failed_definitions = checked.0.inference_failed_definitions.clone();
++    let (mut output, mut diagnostics) = decls::check_recorded(
++        modules,
++        asts,
++        sources,
++        resolved,
++        require_main,
++        decls::BodyCheckOptions {
++            bodies,
++            limits: Some(limits),
++            record_attempts,
++            candidate_bindings: Vec::new(),
++            candidate_probe: false,
++            fixed_join_guides,
++            fixed_inference,
++            inference_guidance,
++            inference_relation_definitions,
++            #[cfg(feature = "formal-exchange")]
++            observations: None,
++        },
++    );
++    merge_candidate_work(&probe.0, &mut output, true);
++    diagnostics.extend(probe_internal_diagnostics(&probe.1));
++    output
++        .inference_failed_definitions
++        .extend(failed_definitions);
++    (output, diagnostics)
+ }
+ 
+ /// 独立交換の照合用に、呼び出しごとの区間解析の記録も返す内部用入口。
+@@ -479,7 +839,100 @@ pub fn typecheck_observed(
+     limits: Option<&crate::pipeline::ProofLimits>,
+ ) -> (TypeckOutput, Vec<Diagnostic>, Vec<serde_json::Value>) {
+     let mut observations = Vec::new();
+-    let (output, diagnostics) = decls::check_recorded(
++    let mut base = decls::check_recorded(
++        modules,
++        asts,
++        sources,
++        resolved,
++        require_main,
++        decls::BodyCheckOptions {
++            bodies: StdlibBodies::All,
++            limits,
++            record_attempts: false,
++            candidate_bindings: Vec::new(),
++            candidate_probe: false,
++            fixed_join_guides: crate::base::NodeMap::new(),
++            fixed_inference: Default::default(),
++            inference_guidance: Default::default(),
++            inference_relation_definitions: std::collections::HashSet::new(),
++            observations: Some(&mut observations),
++        },
++    );
++    let failing = failing_candidate_bindings(&base.0);
++    if failing.is_empty() {
++        return (base.0, base.1, observations);
++    }
++    let mut probe_observations = Vec::new();
++    let probe = decls::check_recorded(
++        modules,
++        asts,
++        sources,
++        resolved,
++        require_main,
++        decls::BodyCheckOptions {
++            bodies: StdlibBodies::All,
++            limits,
++            record_attempts: false,
++            candidate_bindings: failing,
++            candidate_probe: true,
++            fixed_join_guides: crate::base::NodeMap::new(),
++            fixed_inference: Default::default(),
++            inference_guidance: Default::default(),
++            inference_relation_definitions: std::collections::HashSet::new(),
++            observations: Some(&mut probe_observations),
++        },
++    );
++    if probe.0.join_guides.iter().next().is_none()
++        && probe.0.fixed_inference.types.is_empty()
++        && probe.0.inference_guidance.by_definition.is_empty()
++    {
++        merge_candidate_work(&probe.0, &mut base.0, false);
++        base.1.extend(probe_internal_diagnostics(&probe.1));
++        return (base.0, base.1, observations);
++    }
++    observations.clear();
++    let (mut output, mut diagnostics) = decls::check_recorded(
++        modules,
++        asts,
++        sources,
++        resolved,
++        require_main,
++        decls::BodyCheckOptions {
++            bodies: StdlibBodies::All,
++            limits,
++            record_attempts: false,
++            candidate_bindings: Vec::new(),
++            candidate_probe: false,
++            fixed_join_guides: probe.0.join_guides.clone(),
++            fixed_inference: probe.0.fixed_inference.clone(),
++            inference_guidance: probe.0.inference_guidance.clone(),
++            inference_relation_definitions: probe
++                .0
++                .fixed_inference_by_definition
++                .keys()
++                .copied()
++                .collect(),
++            observations: Some(&mut observations),
++        },
++    );
++    if output.inference_failed_definitions.is_empty() {
++        merge_candidate_work(&probe.0, &mut output, true);
++        diagnostics.extend(probe_internal_diagnostics(&probe.1));
++        return (output, diagnostics, observations);
++    }
++    let fixed_inference = successful_inference(&probe.0, &output);
++    let inference_guidance = failed_inference_guidance(&probe.0, &output);
++    let fixed_join_guides = successful_join_guides(&probe.0, &output);
++    let inference_relation_definitions = probe
++        .0
++        .fixed_inference_by_definition
++        .keys()
++        .filter(|definition| !output.inference_failed_definitions.contains(definition))
++        .copied()
++        .collect();
++    let failed_definitions = output.inference_failed_definitions.clone();
++    observations.clear();
++    let (mut output, mut diagnostics) = decls::check_recorded(
+         modules,
+         asts,
+         sources,
+@@ -489,9 +942,20 @@ pub fn typecheck_observed(
+             bodies: StdlibBodies::All,
+             limits,
+             record_attempts: false,
++            candidate_bindings: Vec::new(),
++            candidate_probe: false,
++            fixed_join_guides,
++            fixed_inference,
++            inference_guidance,
++            inference_relation_definitions,
+             observations: Some(&mut observations),
+         },
+     );
++    merge_candidate_work(&probe.0, &mut output, true);
++    diagnostics.extend(probe_internal_diagnostics(&probe.1));
++    output
++        .inference_failed_definitions
++        .extend(failed_definitions);
+     (output, diagnostics, observations)
+ }
+ 
+@@ -506,6 +970,7 @@ pub(crate) use decls::declarations as collect_declarations;
+ mod effects;
+ mod external;
+ mod generate;
++mod inference;
+ mod interval;
+ 
+ pub use interval::{
+diff --git a/crates/benitoite-core/src/typeck/refine_check.rs b/crates/benitoite-core/src/typeck/refine_check.rs
+index cc07ff0ac..92c549a49 100644
+--- a/crates/benitoite-core/src/typeck/refine_check.rs
++++ b/crates/benitoite-core/src/typeck/refine_check.rs
+@@ -797,12 +797,24 @@ impl LeafRecord {
+     }
+ }
+ 
++#[cfg(test)]
++thread_local! {
++    static REJECT_CANDIDATE_QUERY: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
++}
++
++/// 次の候補の照会の葉を独立検査の拒否として扱う（試験だけ）。
++#[cfg(test)]
++pub(crate) fn reject_next_candidate_query_for_test() {
++    REJECT_CANDIDATE_QUERY.with(|flag| flag.set(true));
++}
++
+ /// 選択とは別に、同じ義務で行った全ての問い合わせを数える。
+ pub(super) struct ConditionRecorder {
+     work: Result<ConditionWork, WorkFailure>,
+     /// 次の試行の文脈から数えた、開発用の計測の欄（根でない事実と照合する値のスロット）。
+     branch_facts: u32,
+     matched_slots: u32,
++    candidate_query: bool,
+ }
+ 
+ pub(super) enum WorkFailure {
+@@ -811,16 +823,19 @@ pub(super) enum WorkFailure {
+ }
+ 
+ impl ConditionRecorder {
+-    pub(super) fn new(record_attempts: bool) -> Self {
++    pub(super) fn new(record_attempts: bool, candidate_query: bool) -> Self {
+         Self {
+             work: Ok(ConditionWork {
+                 obligation: 0,
+                 total_used: 0,
+                 queries: 0,
+                 attempts: record_attempts.then(Vec::new),
++                candidate_binding: None,
++                candidate_location: None,
+             }),
+             branch_facts: 0,
+             matched_slots: 0,
++            candidate_query,
+         }
+     }
+ 
+@@ -862,11 +877,25 @@ impl ConditionRecorder {
+         route: ConditionRoute,
+         record: Result<LeafRecord, Malformation>,
+     ) {
++        #[cfg(test)]
++        let record =
++            if self.candidate_query && REJECT_CANDIDATE_QUERY.with(|flag| flag.replace(false)) {
++                Err(Malformation::MissingRoot)
++            } else {
++                record
++            };
+         // 記録の不具合で別経路や再試行の選び方を変えず、最初の不具合を本体の診断へ渡す。
+         let (branch_facts, matched_slots) = (self.branch_facts, self.matched_slots);
+         if let Ok(work) = &mut self.work
+-            && let Err(error) =
+-                add_condition_query(work, attempt, route, record, branch_facts, matched_slots)
++            && let Err(error) = add_condition_query(
++                work,
++                attempt,
++                route,
++                record,
++                branch_facts,
++                matched_slots,
++                self.candidate_query,
++            )
+         {
+             self.work = Err(error);
+         }
+@@ -892,6 +921,7 @@ fn add_condition_query(
+     record: Result<LeafRecord, Malformation>,
+     branch_facts: u32,
+     matched_slots: u32,
++    candidate_query: bool,
+ ) -> Result<(), WorkFailure> {
+     let leaf = record.map_err(WorkFailure::Rejected)?;
+     // 別々の上限で実行した手数を足すため、一回の上限では切り詰めない
+@@ -908,6 +938,7 @@ fn add_condition_query(
+             leaf,
+             branch_facts,
+             matched_slots,
++            candidate_query,
+         });
+     }
+     Ok(())
+@@ -1077,6 +1108,18 @@ fn type_route(
+     }
+ }
+ 
++/// 分解した一つの葉の問い合わせを判定する。推論の候補の当てはめで、失敗した結論の
++/// 連言を葉ごとに確かめるときに使う。
++pub(super) fn decide_site_query(
++    outcome: &RefineOutcome,
++    site: &SubtypeSite,
++    adts: &AdtTable,
++    limit: StepLimit,
++) -> Result<ProofOutcome, QueryError> {
++    let query = site_query(outcome, site)?;
++    decide_leaf(query, Some(adts), limit)
++}
++
+ /// 分解した葉を `decompose` の順に判定し、全て `Proved` なら steps の使用量を返す。
+ /// 最初の `Proved` でない葉で止める。
+ fn check_leaves(
+@@ -1137,6 +1180,27 @@ enum Route {
+     Type,
+ }
+ 
++/// 経路の判定が、証明の手続きを打ち切った結果か（steps の超過又は係数の表現外）。
++fn cut_off(verdict: &RefineVerdict) -> bool {
++    matches!(
++        verdict,
++        RefineVerdict::NotProved { outcome, .. }
++            if matches!(outcome.decision, Decision::Unknown(_))
++    )
++}
++
++/// 経路の判定が、打ち切りでない篩の条件の失敗（反証又は候補不足）か。
++fn refuted_or_unproved(verdict: &RefineVerdict) -> bool {
++    matches!(
++        verdict,
++        RefineVerdict::NotProved { outcome, .. }
++            if matches!(
++                outcome.decision,
++                Decision::Refuted(_) | Decision::Unproved(_)
++            )
++    )
++}
++
+ /// 二つの経路の判定のうち、どちらを結果にするか。`combine_routes` と、葉の会計を
+ /// 選ぶ `check_outcome_inner` が同じ表を使う。
+ fn chosen_route(value: Option<&RefineVerdict>, ty: &RefineVerdict) -> Route {
+@@ -1146,6 +1210,11 @@ fn chosen_route(value: Option<&RefineVerdict>, ty: &RefineVerdict) -> Route {
+         (_, RefineVerdict::QueryFailed(_)) => Route::Type,
+         (Some(RefineVerdict::Accepted { .. }), _) => Route::Value,
+         (_, RefineVerdict::Accepted { .. }) => Route::Type,
++        // どちらかの経路が打ち切られ、どの経路も証明できなかったときは、
++        // 打ち切りの経路の判定を選ぶ。反証又は候補不足の経路の結論を、照会全体の
++        // 結論として示さない（設計書 02-05「Connecting refinement obligations to decision」）。
++        // 両方の経路が打ち切りのときは、下の型の経路の優先を保つ。
++        (Some(value), ty) if cut_off(value) && refuted_or_unproved(ty) => Route::Value,
+         // 経路 (1) が `Proved` でないときは経路 (2) の最初の `Proved` でない葉が主である。
+         (_, RefineVerdict::NotProved { .. }) => Route::Type,
+         (Some(RefineVerdict::NotProved { .. }), _) => Route::Value,
+@@ -1158,8 +1227,10 @@ fn chosen_route(value: Option<&RefineVerdict>, ty: &RefineVerdict) -> Route {
+ /// 二つの経路の判定を一つにする。
+ ///
+ /// 受理はどちらかの経路が全ての葉を `Proved` にしたときだけである。処理系の不具合
+-/// （`QueryFailed`）は拒否に隠さない。型の経路の最初の `Proved` でない葉を主にし、
+-/// 型の経路が分解で失敗したときは値の項の経路の結果を返す（設計書 02-05「Connecting refinement obligations to decision」）。
++/// （`QueryFailed`）は拒否に隠さない。どちらかの経路が打ち切られ、どの経路も証明できなかった
++/// ときは、打ち切られた経路の判定を返す。そうでなければ型の経路の最初の `Proved` でない葉を
++/// 主にし、型の経路が分解で失敗したときは値の項の経路の結果を返す（設計書 02-05
++/// 「Connecting refinement obligations to decision」）。
+ pub(super) fn combine_routes(value: Option<RefineVerdict>, ty: RefineVerdict) -> RefineVerdict {
+     match (chosen_route(value.as_ref(), &ty), value) {
+         (Route::Value, Some(value)) => value,

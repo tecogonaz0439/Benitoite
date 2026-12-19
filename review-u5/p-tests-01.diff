@@ -1,0 +1,1821 @@
+diff --git a/crates/benitoite-cli/tests/cli_process/limit_reports.rs b/crates/benitoite-cli/tests/cli_process/limit_reports.rs
+index 14b7846c2..848fe3270 100644
+--- a/crates/benitoite-cli/tests/cli_process/limit_reports.rs
++++ b/crates/benitoite-cli/tests/cli_process/limit_reports.rs
+@@ -1711,6 +1711,10 @@ fn data_eq_free_queries_keep_baseline_proof_steps() {
+                 ("pos", "type", "unproved", 3491),
+                 ("size", "type", "proved", 5102),
+                 ("size2", "type", "stepsExceeded", 100000),
++                // 候補の結合の照会。`size2` の `List.length` の呼出しの型引数に
++                // 候補の述語から推論を試す照会が二つ増え、最後の照会の歩数は変わらない。
++                ("size2", "type", "unproved", 6784),
++                ("size2", "type", "unproved", 20203),
+             ],
+         ),
+         (
+diff --git a/crates/benitoite-cli/tests/desugar_export.rs b/crates/benitoite-cli/tests/desugar_export.rs
+index e0d370bfe..dd7641380 100644
+--- a/crates/benitoite-cli/tests/desugar_export.rs
++++ b/crates/benitoite-cli/tests/desugar_export.rs
+@@ -176,7 +176,7 @@ end function
+             builtins["version"].as_u64(),
+             stdlib["version"].as_u64()
+         ),
+-        (Some(26), Some(10), Some(10))
++        (Some(27), Some(10), Some(10))
+     );
+     fs::remove_dir_all(dir).unwrap();
+ }
+@@ -454,7 +454,7 @@ end function
+     stream.finish(&dir, "external");
+     let corpus: Value =
+         serde_json::from_slice(&fs::read(dir.join("external-corpus.json")).unwrap()).unwrap();
+-    assert_eq!(corpus["version"], 26);
++    assert_eq!(corpus["version"], 27);
+     let input = &corpus["inputs"][0];
+     assert_eq!(input["excluded"], json!([]));
+     let rows = input["externals"].as_array().unwrap();
+@@ -2858,6 +2858,179 @@ fn refined_user_definitions(source: &str) -> Vec<Value> {
+     .unwrap()
+ }
+ 
++fn join_fields(value: &Value, count: &mut usize) {
++    match value {
++        Value::Object(map) => {
++            if map.contains_key("join") {
++                *count += 1;
++            }
++            for child in map.values() {
++                join_fields(child, count);
++            }
++        }
++        Value::Array(items) => {
++            for item in items {
++                join_fields(item, count);
++            }
++        }
++        Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => {}
++    }
++}
++
++#[test]
++fn destination_join_guides_follow_visible_locals() {
++    for (source, expected_guides) in [
++        (
++            "function need(n: Integer, k: Integer{v | v <= n}) -> Unit\n  ()\nend function\nfunction f(c: Boolean, n: Integer{v | 2 <= v}) -> Unit\n  need(n: n, k: if c then 1 else 2 end if)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
++            1usize,
++        ),
++        (
++            "function need(n: Integer, k: Integer{v | v <= n}) -> Unit\n  ()\nend function\nfunction f(c: Boolean) -> Unit\n  bind n <- 5\n  need(n: n, k: if c then 1 else 2 end if)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
++            1,
++        ),
++        (
++            "function g() -> Integer{v | 2 <= v}\n  return 2\nend function\nfunction need(n: Integer, k: Integer{v | v <= n}) -> Unit\n  ()\nend function\nfunction f(c: Boolean) -> Unit\n  need(n: g(), k: if c then 1 else 2 end if)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
++            0,
++        ),
++    ] {
++        let checked = pipeline::check_text(
++            "destination-guide.bnt",
++            source.as_bytes(),
++            CheckOptions {
++                require_main: false,
++                deny_warnings: false,
++            },
++        );
++        assert_eq!(
++            checked.error_count(),
++            0,
++            "{source}\n{:?}",
++            checked.diagnostics
++        );
++        let program = checked.program.as_ref().unwrap();
++        assert_eq!(
++            program.types.join_guides.iter().count(),
++            expected_guides,
++            "{source}"
++        );
++    }
++}
++
++#[test]
++fn literal_call_argument_gets_automatic_join_guide() {
++    let source = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(c: Boolean) -> Unit\n  needPositive(n: if c then 1 else 2 end if)\nend function\nfunction main() -> Unit\n  ()\nend function\n";
++    let checked = pipeline::check_text(
++        "literal-call.bnt",
++        source.as_bytes(),
++        CheckOptions {
++            require_main: false,
++            deny_warnings: false,
++        },
++    );
++    assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
++    let program = checked.program.as_ref().unwrap();
++    assert_eq!(program.types.join_guides.iter().count(), 1);
++}
++
++#[test]
++fn candidate_join_guides_are_exported_with_join_fields() {
++    let source = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n\nrecord PosBox\n  value: Integer{v | 0 < v}\nend record\n\nrecord PosPair\n  left: Integer\n  right: Integer{v | 0 < v}\nend record\n\nfunction clampPos(x: Integer) -> Integer{v | 0 < v}\n  return if x > 0 then x else 1 end if\nend function\n\nfunction pickOne(c: Boolean) -> Integer\n  bind y <- if c then 1 else 2 end if\n  needPositive(n: y)\n  return y\nend function\n\nfunction branchCtx(x: Integer) -> Integer\n  bind y <- if x > 0 then x else 1 end if\n  needPositive(n: y)\n  return y\nend function\n\nfunction ctorPos(x: Integer) -> PosBox\n  return PosBox(value: if x > 0 then x else 1 end if)\nend function\n\nfunction recordPos(x: Integer) -> PosPair\n  return PosPair(left: 1, right: if x > 0 then x else 1 end if)\nend function\n\nfunction takeList(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\n\nfunction listPos(x: Integer) -> Unit\n  bind xs <- [1, if x > 0 then x else 1 end if]\n  takeList(xs: xs)\n  ()\nend function\n\nfunction pipePos(x: Integer) -> Unit\n  if x > 0 then x else 1 end if |> needPositive()\n  ()\nend function\n\nfunction chain(x: Integer) -> Integer\n  bind y <- if x > 0 then x else if x = 0 then 1 else 2 end if\n  needPositive(n: y)\n  return y\nend function\n\nfunction main() -> Unit\n  bind _ <- clampPos(x: 5)\n  bind _ <- pickOne(c: true)\n  bind _ <- branchCtx(x: 5)\n  bind _ <- ctorPos(x: 5)\n  bind _ <- recordPos(x: 5)\n  listPos(x: 5)\n  pipePos(x: 5)\n  bind _ <- chain(x: 5)\n  ()\nend function\n";
++    let definitions = refined_user_definitions(source);
++    let mut count = 0;
++    join_fields(&Value::Array(definitions), &mut count);
++    // clampPos は期待の型が篩付きなので候補の案内を書かない。pickOne・branchCtx・
++    // ctorPos・recordPos・listPos・pipePos の 6 箇所と、入れ子の else if の
++    // 内側・外側の 2 箇所に join が入る。
++    assert_eq!(count, 8);
++    let clamp = refined_user_definitions(
++        "function clampPos(x: Integer) -> Integer{v | 0 < v}\n  return if x > 0 then x else 1 end if\nend function\n",
++    );
++    let mut clamp_count = 0;
++    join_fields(&Value::Array(clamp), &mut clamp_count);
++    assert_eq!(clamp_count, 0);
++}
++
++#[test]
++fn failure_raise_join_exports_join_guide_and_result_type() {
++    let source = "import Benitoite.Unofficial.Failure\nfunction needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction raiseJoin(c: Boolean, x: Integer{v | 0 < v}) -> Integer uses Failure.Fail[String]\n  bind y <- if c then x else Failure.raise(error: \"bad\") end if\n  needPositive(n: y)\n  return y\nend function\nfunction main() -> Unit\n  ()\nend function\n";
++    let definitions = refined_user_definitions(source);
++    let text = Value::Array(definitions).to_string();
++    let mut count = 0;
++    join_fields(&serde_json::from_str(&text).unwrap(), &mut count);
++    assert_eq!(count, 1, "{text}");
++    assert!(text.contains("\"join\""), "{text}");
++    assert!(
++        text.contains("\"raise\"") && text.contains("\"refined\""),
++        "{text}"
++    );
++}
++
++#[test]
++fn accepted_join_program_keeps_baseline_queries() {
++    let source = "function needOr(a: Integer, k: Integer, b: Integer{v | v >= k or v = a}) -> Unit\n  return ()\nend function\n@proofSteps(25000)\nfunction wasAccepted(c: Boolean, p: Integer{v | 0 < v}, x0: Integer, x: Integer, w: Unit{u | x = x0 or x = x0 + 1 or x = x0 + 2 or x = x0 + 3}) -> Unit\n  bind y <- if c then 1 else 2 end if\n  needOr(a: y, k: x0, b: x)\nend function\nfunction main() -> Unit\n  ()\nend function\n";
++    let checked = pipeline::check_text(
++        "accepted-join.bnt",
++        source.as_bytes(),
++        CheckOptions {
++            require_main: false,
++            deny_warnings: false,
++        },
++    );
++    assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
++    assert_eq!(checked.proof_steps.conditions.total, 1);
++    assert_eq!(checked.proof_steps.conditions.proved, 1);
++    assert_eq!(checked.proof_steps.max_used, 23954);
++    assert_eq!(checked.proof_steps.total_used, 23954);
++    assert_eq!(checked.proof_steps.work.queries, 1);
++    let definitions = refined_user_definitions(source);
++    let mut count = 0;
++    join_fields(&Value::Array(definitions), &mut count);
++    assert_eq!(count, 0);
++}
++
++#[test]
++fn reference_class_and_mixed_data_rows() {
++    for source in [
++        "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction useRef(r: Reference[Integer]) -> Unit uses State\n  return ()\nend function\nfunction now(c: Boolean, x: Integer{v | 0 < v}) -> Unit uses State\n  bind y <- if c then x else 1 end if\n  needPositive(n: y)\n  bind r <- Reference.new(value: y)\n  useRef(r: r)\nend function\nfunction main() -> Unit uses State\n  now(c: true, x: 5)\nend function\n",
++        "trait Show[T]\n  function show(x: T) -> String\nend trait\nimplement Show[Integer]\n  function show(x: Integer) -> String\n    return \"int\"\n  end function\nend implement\nfunction needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction genericShow[T: Show](value: T) -> String\n  return Show.show(x: value)\nend function\nfunction pickOne(c: Boolean) -> Integer\n  bind y <- if c then 1 else 2 end if\n  needPositive(n: y)\n  return y\nend function\nfunction main() -> Unit\n  bind _ <- genericShow(value: 1)\n  bind _ <- pickOne(c: true)\n  ()\nend function\n",
++        "function need2(a: Integer, k: Integer{v | 0 <= v}) -> Integer\n  return k\nend function\nfunction need3(a: Integer, k: Integer{v | 0 <= v}, m: Integer{v | v = 0}) -> Integer\n  return m\nend function\nfunction f1(x: Integer) -> Integer\n  return need2(a: x, k: if x >= 0 then x else 0 end if)\nend function\nfunction f2(x: Integer) -> Integer\n  return need3(a: x, k: if x >= 0 then x else 0 end if, m: if x >= 0 then 0 else 0 end if)\nend function\nfunction main() -> Unit\n  bind _ <- f1(x: 5)\n  bind _ <- f2(x: 5)\n  ()\nend function\n",
++        "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(c: Boolean) -> Unit\n  needPositive(n: if c then 1 else 2 end if)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
++        "function isNonneg(k: Integer{v | 0 <= v}) -> Boolean\n  return true\nend function\nfunction andRight(x: Integer, y: Integer, c: Boolean) -> Integer\n  if 0 <= x and 0 <= y and isNonneg(k: if c then x else y end if) then\n    return 1\n  end if\n  return 0\nend function\nfunction orRight(x: Integer, y: Integer, c: Boolean) -> Integer\n  if 0 <= x or 0 <= y and isNonneg(k: if c then 1 else 2 end if) then\n    return 1\n  end if\n  return 0\nend function\nfunction main() -> Unit\n  bind _ <- andRight(x: 5, y: 2, c: true)\n  bind _ <- orRight(x: 5, y: 2, c: true)\n  ()\nend function\n",
++    ] {
++        let checked = pipeline::check_text(
++            "accepted.bnt",
++            source.as_bytes(),
++            CheckOptions {
++                require_main: false,
++                deny_warnings: false,
++            },
++        );
++        assert_eq!(
++            checked.error_count(),
++            0,
++            "{source}\n{:?}",
++            checked.diagnostics
++        );
++    }
++    let mixed = "data Color\n  Red\n  Green\nend data\ndata Shape\n  Circle(Integer)\n  Square(Integer)\nend data\nfunction needRed(c: Color{v | Color.isRed(v)}) -> Unit\n  ()\nend function\nfunction needShape(s: Shape{v | not Shape.isCircle(v)}) -> Unit\n  ()\nend function\nfunction mixed(flag: Boolean, s: Shape{v | not Shape.isCircle(v)}) -> Unit\n  needShape(s: s)\n  bind c <- if flag then Color.Red else Color.Green end if\n  needRed(c: c)\nend function\nfunction main() -> Unit\n  ()\nend function\n";
++    let checked = pipeline::check_text(
++        "mixed-data.bnt",
++        mixed.as_bytes(),
++        CheckOptions {
++            require_main: false,
++            deny_warnings: false,
++        },
++    );
++    assert!(
++        checked
++            .diagnostics
++            .iter()
++            .any(|d| d.code == Some(benitoite_core::diag::DiagCode::E0474)),
++        "{:?}",
++        checked.diagnostics
++    );
++}
++
+ fn assert_user_surfaces(actual: &[Value], expected: &Value) {
+     let expected = expected["input"]["definitions"].as_array().unwrap();
+     assert_eq!(actual.len(), expected.len());
+@@ -5229,3 +5402,572 @@ fn list_relation_and_accessor_measure_accept_like_lean() {
+         "accessor obsEq list relation missing: {outcomes:#?}"
+     );
+ }
++
++fn inference_type_leaves(ty: &Value) -> Option<Vec<Value>> {
++    let predicate = ty.get("refined")?.get("predicate")?;
++    fn leaves(predicate: &Value, out: &mut Vec<Value>) {
++        if let Some(and) = predicate.get("and") {
++            if let Some(left) = and.get("left") {
++                leaves(left, out);
++            }
++            if let Some(right) = and.get("right") {
++                leaves(right, out);
++            }
++        } else {
++            out.push(predicate.clone());
++        }
++    }
++    let mut out = Vec::new();
++    leaves(predicate, &mut out);
++    Some(out)
++}
++
++fn collect_inference_json(value: &Value, key: &str, out: &mut Vec<Value>) {
++    match value {
++        Value::Object(map) => {
++            if let Some(found) = map.get(key) {
++                out.push(found.clone());
++            }
++            for child in map.values() {
++                collect_inference_json(child, key, out);
++            }
++        }
++        Value::Array(items) => {
++            for item in items {
++                collect_inference_json(item, key, out);
++            }
++        }
++        Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => {}
++    }
++}
++
++fn inference_leaf_zero_le() -> Value {
++    json!({"le": {"left": {"integer": {"value": 0}}, "right": {"var": {"index": 0}}}})
++}
++
++fn inference_leaf_zero_lt() -> Value {
++    json!({"lt": {"left": {"integer": {"value": 0}}, "right": {"var": {"index": 0}}}})
++}
++
++fn inference_leaf_le_ten() -> Value {
++    json!({"le": {"left": {"var": {"index": 0}}, "right": {"integer": {"value": 10}}}})
++}
++
++fn inference_leaf_le_five() -> Value {
++    json!({"le": {"left": {"var": {"index": 0}}, "right": {"integer": {"value": 5}}}})
++}
++
++fn inference_lambda_params(definitions: &Value, names: &[&str]) -> Vec<Vec<Vec<Value>>> {
++    let mut lambdas = Vec::new();
++    collect_inference_json(definitions, "lam", &mut lambdas);
++    let expected_names = Value::Array(names.iter().map(|name| json!(name)).collect());
++    let mut found = Vec::new();
++    for lambda in lambdas {
++        if lambda.get("names") != Some(&expected_names) {
++            continue;
++        }
++        let Some(params) = lambda.get("params").and_then(Value::as_array) else {
++            continue;
++        };
++        let param_leaves: Vec<Vec<Value>> = params
++            .iter()
++            .map(|param| inference_type_leaves(param).unwrap_or_default())
++            .collect();
++        if !found.contains(&param_leaves) {
++            found.push(param_leaves);
++        }
++    }
++    found
++}
++
++fn inference_fun_name_types(definitions: &Value, arity: usize) -> Vec<Vec<Vec<Value>>> {
++    let mut fun_names = Vec::new();
++    collect_inference_json(definitions, "funName", &mut fun_names);
++    let mut found = Vec::new();
++    for fun_name in fun_names {
++        let Some(tys) = fun_name.get("tys").and_then(Value::as_array) else {
++            continue;
++        };
++        if tys.len() != arity {
++            continue;
++        }
++        let leaves: Vec<Vec<Value>> = tys
++            .iter()
++            .map(|ty| inference_type_leaves(ty).unwrap_or_default())
++            .collect();
++        if !found.contains(&leaves) {
++            found.push(leaves);
++        }
++    }
++    found
++}
++
++#[test]
++fn inference_writes_join_accumulator_types_to_corpus() {
++    let sum_positive = "function sumPositive(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}\n  return List.fold(xs: xs, initial: 0,\n    f: lambda(acc, value) return acc + value end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function\n";
++    let definitions = Value::Array(refined_user_definitions(sum_positive));
++    let fold_types = inference_fun_name_types(&definitions, 2);
++    assert!(
++        fold_types.iter().any(|tys| {
++            tys.first().is_some_and(|leaves| {
++                leaves.contains(&inference_leaf_zero_lt())
++                    && leaves.contains(&inference_leaf_zero_le())
++            }) && tys
++                .get(1)
++                .is_some_and(|leaves| leaves == &vec![inference_leaf_zero_le()])
++        }),
++        "{fold_types:?}"
++    );
++    let lambdas = inference_lambda_params(&definitions, &["acc", "value"]);
++    assert!(
++        lambdas.iter().any(|params| {
++            params
++                .first()
++                .is_some_and(|leaves| leaves == &vec![inference_leaf_zero_le()])
++                && params.get(1).is_some_and(|leaves| {
++                    leaves.contains(&inference_leaf_zero_lt())
++                        && leaves.contains(&inference_leaf_zero_le())
++                })
++        }),
++        "{lambdas:?}"
++    );
++
++    let flip = "function needSmall(n: Integer{v | v <= 10}) -> Unit\n  return ()\nend function\nfunction flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function\n";
++    let definitions = Value::Array(refined_user_definitions(flip));
++    let fold_types = inference_fun_name_types(&definitions, 2);
++    assert!(
++        fold_types.iter().any(|tys| {
++            tys.first().is_some_and(Vec::is_empty)
++                && tys.get(1).is_some_and(|leaves| {
++                    leaves.contains(&inference_leaf_zero_le())
++                        && leaves.contains(&inference_leaf_le_ten())
++                })
++        }),
++        "{fold_types:?}"
++    );
++    let lambdas = inference_lambda_params(&definitions, &["acc", "value"]);
++    assert!(
++        lambdas.iter().any(|params| {
++            params.first().is_some_and(|leaves| {
++                leaves.contains(&inference_leaf_zero_le())
++                    && leaves.contains(&inference_leaf_le_ten())
++            }) && params.get(1).is_some_and(Vec::is_empty)
++        }),
++        "{lambdas:?}"
++    );
++}
++
++#[test]
++fn inference_lambda_result_relation_is_writable() {
++    let source = "function needPos(n: Integer{v | 0 < v}) -> Unit\n  return ()\nend function\nfunction acceptInt(n: Integer) -> Unit\n  return ()\nend function\nfunction f() -> Unit\n  bind g <- lambda(value)\n    acceptInt(n: value)\n    needPos(n: value)\n    return value + value\n  end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n";
++    let definitions = Value::Array(refined_user_definitions(source));
++    let mut lambdas = Vec::new();
++    collect_inference_json(&definitions, "lam", &mut lambdas);
++    let lambda = lambdas
++        .iter()
++        .find(|lambda| lambda["names"] == json!(["value"]) && lambda.get("ret").is_some())
++        .expect("surface lambda");
++    assert_eq!(lambda["ret"]["base"]["name"], json!("Integer"), "{lambda}");
++}
++
++#[test]
++fn inference_works_in_range_parameterized_function() {
++    let source = "import Benitoite.Unofficial.Scope\nfunction sumPositive[range R: path](p: Scope.PathIn[R], xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}\n  return List.fold(xs: xs, initial: 0,\n    f: lambda(acc, value) return acc + value end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function\n";
++    let definitions = Value::Array(refined_user_definitions(source));
++    let fold_types = inference_fun_name_types(&definitions, 2);
++    assert!(
++        fold_types.iter().any(|tys| {
++            tys.first().is_some_and(|leaves| {
++                leaves.contains(&inference_leaf_zero_lt())
++                    && leaves.contains(&inference_leaf_zero_le())
++            }) && tys
++                .get(1)
++                .is_some_and(|leaves| leaves == &vec![inference_leaf_zero_le()])
++        }),
++        "{fold_types:?}"
++    );
++}
++
++#[test]
++fn inference_removes_only_unprovable_conjunct_per_position() {
++    let flip_with_extra = "function needSmall(n: Integer{v | v <= 10}) -> Unit\n  return ()\nend function\nfunction needTiny(n: Integer{v | v <= 5}) -> Unit\n  return ()\nend function\nfunction flipWithExtra(xs: List[Integer], k: Integer{v | v <= 5}) -> Integer{v | 0 <= v}\n  needTiny(n: k)\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function\n";
++    let definitions = Value::Array(refined_user_definitions(flip_with_extra));
++    let fold_types = inference_fun_name_types(&definitions, 2);
++    assert!(
++        fold_types.iter().any(|tys| {
++            tys.get(1).is_some_and(|leaves| {
++                leaves.contains(&inference_leaf_zero_le())
++                    && leaves.contains(&inference_leaf_le_ten())
++                    && !leaves.contains(&inference_leaf_le_five())
++            })
++        }),
++        "{fold_types:?}"
++    );
++    let lambdas = inference_lambda_params(&definitions, &["acc", "value"]);
++    assert!(
++        lambdas.iter().any(|params| {
++            params.first().is_some_and(|leaves| {
++                leaves.contains(&inference_leaf_zero_le())
++                    && leaves.contains(&inference_leaf_le_ten())
++                    && !leaves.contains(&inference_leaf_le_five())
++            })
++        }),
++        "{lambdas:?}"
++    );
++
++    let two_folds = "function twoFolds(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}\n  bind a <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\n  bind b <- List.fold(xs: xs, initial: -1, f: lambda(acc, value) return acc - 1 end lambda)\n  return a\nend function\nfunction main() -> Unit\n  ()\nend function\n";
++    let definitions = Value::Array(refined_user_definitions(two_folds));
++    let fold_types = inference_fun_name_types(&definitions, 2);
++    assert!(
++        fold_types.iter().any(|tys| {
++            tys.get(1)
++                .is_some_and(|leaves| leaves == &vec![inference_leaf_zero_le()])
++        }) && fold_types
++            .iter()
++            .any(|tys| tys.get(1).is_some_and(Vec::is_empty)),
++        "{fold_types:?}"
++    );
++}
++
++#[test]
++fn inference_handles_unannotated_and_nested_lambdas() {
++    let lambda_infer = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  return ()\nend function\nfunction make() -> Unit\n  bind g <- lambda(x)\n    needPositive(n: x)\n    ()\n  end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n";
++    let definitions = Value::Array(refined_user_definitions(lambda_infer));
++    let lambdas = inference_lambda_params(&definitions, &["x"]);
++    assert!(
++        lambdas.iter().any(|params| {
++            params
++                .first()
++                .is_some_and(|leaves| leaves == &vec![inference_leaf_zero_lt()])
++        }),
++        "{lambdas:?}"
++    );
++
++    let nested = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  return ()\nend function\nfunction make() -> Unit\n  bind f <- lambda(x)\n    bind g <- lambda(y)\n      needPositive(n: y)\n      ()\n    end lambda\n    needPositive(n: x)\n    ()\n  end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n";
++    let definitions = Value::Array(refined_user_definitions(nested));
++    for name in ["x", "y"] {
++        let lambdas = inference_lambda_params(&definitions, &[name]);
++        assert!(
++            lambdas.iter().any(|params| {
++                params
++                    .first()
++                    .is_some_and(|leaves| leaves == &vec![inference_leaf_zero_lt()])
++            }),
++            "{name}: {lambdas:?}"
++        );
++    }
++
++    let annotated = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  return ()\nend function\nfunction make() -> Unit\n  bind g <- lambda(x: Integer)\n    needPositive(n: x)\n    ()\n  end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n";
++    let checked = pipeline::check_text(
++        "annotated-lambda.bnt",
++        annotated.as_bytes(),
++        CheckOptions {
++            require_main: false,
++            deny_warnings: false,
++        },
++    );
++    assert_eq!(checked.error_count(), 1, "{:?}", checked.diagnostics);
++    assert_eq!(
++        checked.diagnostics[0].code,
++        Some(benitoite_core::diag::DiagCode::E0474)
++    );
++    assert!(
++        checked.diagnostics[0]
++            .notes
++            .iter()
++            .all(|note| !note.contains("tried refinement candidates")),
++        "{:?}",
++        checked.diagnostics[0].notes
++    );
++
++    let reject = "function needSmall(n: Integer{v | v <= 10}) -> Unit\n  return ()\nend function\nfunction flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 11 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function\n";
++    let checked = pipeline::check_text(
++        "flip-reject.bnt",
++        reject.as_bytes(),
++        CheckOptions {
++            require_main: false,
++            deny_warnings: false,
++        },
++    );
++    assert_eq!(checked.error_count(), 2, "{:?}", checked.diagnostics);
++    assert!(
++        checked
++            .diagnostics
++            .iter()
++            .all(|diagnostic| diagnostic.code == Some(benitoite_core::diag::DiagCode::E0474)),
++        "{:?}",
++        checked.diagnostics
++    );
++}
++
++struct TestTempDirectory(PathBuf);
++
++impl Drop for TestTempDirectory {
++    fn drop(&mut self) {
++        drop(fs::remove_dir_all(&self.0));
++    }
++}
++
++fn test_temp_directory(label: &str) -> TestTempDirectory {
++    let root = std::env::temp_dir().join(format!(
++        "benitoite-{label}-{}-{}",
++        std::process::id(),
++        std::time::SystemTime::now()
++            .duration_since(std::time::UNIX_EPOCH)
++            .map(|duration| duration.as_nanos())
++            .unwrap_or(0)
++    ));
++    fs::create_dir_all(&root).unwrap();
++    TestTempDirectory(root)
++}
++
++fn check_report(path: &Path) -> (Option<i32>, Value) {
++    let output = std::process::Command::new(env!("CARGO_BIN_EXE_benitoite"))
++        .arg("check")
++        .arg("--report=json")
++        .arg(path)
++        .env("BENITOITE_DEV_PROOF_ATTEMPTS", "1")
++        .output()
++        .expect("check report");
++    let report = serde_json::from_slice(&output.stdout).unwrap_or(Value::Null);
++    (output.status.code(), report)
++}
++
++fn check_report_plain(path: &Path) -> (Option<i32>, Value) {
++    let output = std::process::Command::new(env!("CARGO_BIN_EXE_benitoite"))
++        .arg("check")
++        .arg("--report=json")
++        .arg(path)
++        .env_remove("BENITOITE_DEV_PROOF_ATTEMPTS")
++        .output()
++        .expect("check report");
++    let report = serde_json::from_slice(&output.stdout).unwrap_or(Value::Null);
++    (output.status.code(), report)
++}
++
++fn condition_rows(report: &Value, symbol: &str) -> Vec<Value> {
++    report["proofSteps"]["work"]["conditionDetails"]
++        .as_array()
++        .map_or_else(Vec::new, |rows| {
++            rows.iter()
++                .filter(|row| row["symbol"] == symbol)
++                .map(|row| {
++                    let mut row = row.clone();
++                    row["location"]["file"] = Value::Null;
++                    row
++                })
++                .collect()
++        })
++}
++
++#[test]
++fn accepted_body_queries_match_standalone_beside_an_inference_body() {
++    let accepted = "function use(f: function(value: Integer{v | 0 <= v}) -> Integer) -> Integer\n  return f(value: 1)\nend function\nfunction accepted() -> Integer\n  return use(f: lambda(value) return value + 1 end lambda)\nend function\n";
++    let refined = "function useRefined(f: function(value: Integer) -> Integer{v | v = v}) -> Integer{v | v = v}\n  return f(value: 1)\nend function\nfunction acceptedRefined() -> Integer{v | v = v}\n  return useRefined(f: lambda(value) return value + 0 end lambda)\nend function\n";
++    let standalone = format!("{accepted}{refined}function main() -> Unit\n  ()\nend function\n");
++    let inference = "function needSmall(n: Integer{v | v <= 10}) -> Unit\n  return ()\nend function\nfunction flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\n";
++    let mixed =
++        format!("{accepted}{refined}{inference}function main() -> Unit\n  ()\nend function\n");
++    let temp = test_temp_directory("inference-mixed");
++    let standalone_path = temp.0.join("standalone.bnt");
++    let mixed_path = temp.0.join("mixed.bnt");
++    fs::write(&standalone_path, standalone).unwrap();
++    fs::write(&mixed_path, mixed).unwrap();
++    let (standalone_code, standalone_report) = check_report(&standalone_path);
++    let (mixed_code, mixed_report) = check_report(&mixed_path);
++    assert_eq!(standalone_code, Some(0));
++    assert_eq!(mixed_code, Some(0));
++    for symbol in ["accepted", "acceptedRefined"] {
++        let standalone_rows = condition_rows(&standalone_report, symbol);
++        let mixed_rows = condition_rows(&mixed_report, symbol);
++        assert_eq!(standalone_rows, mixed_rows, "{symbol}");
++        assert!(!standalone_rows.is_empty(), "{symbol}");
++    }
++}
++
++#[test]
++fn passing_body_queries_match_standalone_beside_discarded_and_inferred_bodies() {
++    let passing = "function needPos(n: Integer{v | 0 < v}) -> Unit\n  return ()\nend function\nfunction passing(c: Boolean) -> Integer\n  needPos(n: if c then 1 else 2 end if)\n  return 0\nend function\n";
++    let discarded = "function head(xs: List[Integer]{v | 0 < List.length(v)}) -> Integer\n  return 0\nend function\nfunction bad() -> Unit\n  bind f <- lambda(xs) -> Integer\n    match xs with\n    case [] -> ()\n    case _ -> ()\n    end match\n    bind a <- head(xs: xs)\n    return a\n  end lambda\n  ()\nend function\n";
++    let inferred = "function needSmall(n: Integer{v | v <= 10}) -> Unit\n  return ()\nend function\nfunction flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\n";
++    let main = "function main() -> Unit\n  ()\nend function\n";
++    let temp = test_temp_directory("passing-mixed");
++    let standalone_path = temp.0.join("standalone.bnt");
++    let discarded_path = temp.0.join("discarded.bnt");
++    let inferred_path = temp.0.join("inferred.bnt");
++    fs::write(&standalone_path, format!("{passing}{main}")).unwrap();
++    fs::write(&discarded_path, format!("{passing}{discarded}{main}")).unwrap();
++    fs::write(&inferred_path, format!("{passing}{inferred}{main}")).unwrap();
++    let (standalone_code, standalone_report) = check_report(&standalone_path);
++    let (discarded_code, discarded_report) = check_report(&discarded_path);
++    let (inferred_code, inferred_report) = check_report(&inferred_path);
++    assert_eq!(standalone_code, Some(0));
++    assert_eq!(discarded_code, Some(2));
++    assert_eq!(inferred_code, Some(0));
++    let errors: Vec<_> = discarded_report["diagnostics"]
++        .as_array()
++        .unwrap()
++        .iter()
++        .filter(|diagnostic| diagnostic["severity"] == "error")
++        .collect();
++    assert!(
++        errors
++            .iter()
++            .all(|diagnostic| diagnostic["code"] == "E0474"),
++        "{errors:?}"
++    );
++    let standalone_rows = condition_rows(&standalone_report, "passing");
++    assert_eq!(
++        standalone_rows,
++        condition_rows(&discarded_report, "passing")
++    );
++    assert_eq!(standalone_rows, condition_rows(&inferred_report, "passing"));
++    assert!(!standalone_rows.is_empty());
++}
++
++#[test]
++fn candidate_queries_are_marked_only_in_development_attempts() {
++    let flip = "function needSmall(n: Integer{v | v <= 10}) -> Unit\n  return ()\nend function\nfunction flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\n";
++    let pick = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction pickOne(c: Boolean) -> Unit\n  bind y <- if c then 1 else 2 end if\n  needPositive(n: y)\nend function\n";
++    let baseline = "function needOr(a: Integer, k: Integer, b: Integer{v | v >= k or v = a}) -> Unit\n  return ()\nend function\n@proofSteps(25000)\nfunction wasAccepted(c: Boolean, p: Integer{v | 0 < v}, x0: Integer, x: Integer, w: Unit{u | x = x0 or x = x0 + 1 or x = x0 + 2 or x = x0 + 3}) -> Unit\n  bind y <- if c then 1 else 2 end if\n  needOr(a: y, k: x0, b: x)\nend function\n";
++    let main = "function main() -> Unit\n  ()\nend function\n";
++    let temp = test_temp_directory("candidate-queries");
++    for (name, source, marked_expected, expected_work_queries, expected_conditions) in [
++        ("flip", format!("{flip}{main}"), true, 18, (4, 9551, 12363)),
++        ("pick", format!("{pick}{main}"), true, 5, (3, 1044, 1140)),
++        (
++            "baseline",
++            format!("{baseline}{main}"),
++            false,
++            1,
++            (1, 23954, 23954),
++        ),
++    ] {
++        let path = temp.0.join(format!("{name}.bnt"));
++        fs::write(&path, &source).unwrap();
++        let (dev_code, dev) = check_report(&path);
++        let (plain_code, plain) = check_report_plain(&path);
++        assert_eq!(dev_code, Some(0), "{name}: {dev:?}");
++        assert_eq!(plain_code, Some(0), "{name}: {plain:?}");
++        let dev_steps = &dev["proofSteps"];
++        let plain_steps = &plain["proofSteps"];
++        assert_eq!(dev_steps["conditions"], plain_steps["conditions"], "{name}");
++        assert_eq!(dev_steps["maxUsed"], plain_steps["maxUsed"], "{name}");
++        assert_eq!(dev_steps["totalUsed"], plain_steps["totalUsed"], "{name}");
++        assert_eq!(
++            (
++                plain_steps["conditions"]["total"].as_u64().unwrap(),
++                plain_steps["maxUsed"].as_u64().unwrap(),
++                plain_steps["totalUsed"].as_u64().unwrap(),
++            ),
++            expected_conditions,
++            "{name}"
++        );
++        for field in ["queries", "totalUsed", "maxPerCondition"] {
++            assert_eq!(
++                dev_steps["work"][field], plain_steps["work"][field],
++                "{name}: {field}"
++            );
++        }
++        assert!(
++            plain_steps["work"].get("conditionDetails").is_none(),
++            "{name}"
++        );
++        assert!(!plain.to_string().contains("candidateQuery"), "{name}");
++        assert_eq!(
++            plain_steps["work"]
++                .as_object()
++                .unwrap()
++                .keys()
++                .map(String::as_str)
++                .collect::<Vec<_>>(),
++            ["maxPerCondition", "queries", "totalUsed"],
++            "{name}"
++        );
++        let details = dev_steps["work"]["conditionDetails"].as_array().unwrap();
++        let attempts: Vec<&Value> = details
++            .iter()
++            .flat_map(|detail| detail["attempts"].as_array().unwrap())
++            .collect();
++        let marked = attempts
++            .iter()
++            .filter(|attempt| attempt.get("candidateQuery") == Some(&Value::Bool(true)))
++            .count();
++        let unmarked = attempts.len() - marked;
++        assert_eq!(
++            attempts.len() as u64,
++            plain_steps["work"]["queries"].as_u64().unwrap()
++        );
++        if marked_expected {
++            assert!(marked > 0, "{name}: {details:?}");
++            assert!(unmarked > 0, "{name}: {details:?}");
++            assert!(
++                marked as u64 + unmarked as u64
++                    > plain_steps["conditions"]["total"].as_u64().unwrap()
++            );
++        } else {
++            assert_eq!(marked, 0, "{name}: {details:?}");
++            assert_eq!(plain_steps["conditions"]["total"], json!(1), "{name}");
++            assert_eq!(plain_steps["maxUsed"], json!(23954), "{name}");
++            assert_eq!(plain_steps["totalUsed"], json!(23954), "{name}");
++        }
++        assert_eq!(
++            plain_steps["work"]["queries"],
++            json!(expected_work_queries),
++            "{name}"
++        );
++        for detail in details {
++            let detail_attempts = detail["attempts"].as_array().unwrap();
++            let detail_marked = detail_attempts
++                .iter()
++                .filter(|attempt| attempt.get("candidateQuery").is_some())
++                .count();
++            if marked_expected && detail_marked > 0 {
++                assert_eq!(detail_marked, detail_attempts.len(), "{name}: {detail:?}");
++                assert!(
++                    detail_attempts
++                        .iter()
++                        .all(|attempt| attempt["candidateQuery"] == json!(true))
++                );
++            } else {
++                assert_eq!(detail_marked, 0, "{name}: {detail:?}");
++                assert!(
++                    detail_attempts
++                        .iter()
++                        .all(|attempt| attempt.get("candidateQuery").is_none())
++                );
++            }
++        }
++    }
++
++    let standalone_path = temp.0.join("down4-standalone.bnt");
++    let mixed_path = temp.0.join("down4-mixed.bnt");
++    fs::write(&standalone_path, format!("{baseline}{main}")).unwrap();
++    fs::write(&mixed_path, format!("{baseline}{flip}{main}")).unwrap();
++    let (standalone_code, standalone_report) = check_report(&standalone_path);
++    let (mixed_code, mixed_report) = check_report(&mixed_path);
++    assert_eq!(standalone_code, Some(0));
++    assert_eq!(mixed_code, Some(0));
++    let standalone_rows = condition_rows(&standalone_report, "wasAccepted");
++    let mixed_rows = condition_rows(&mixed_report, "wasAccepted");
++    assert_eq!(standalone_rows, mixed_rows);
++    assert!(!standalone_rows.is_empty());
++    assert!(
++        standalone_rows
++            .iter()
++            .flat_map(|row| row["attempts"].as_array().unwrap())
++            .all(|attempt| attempt.get("candidateQuery").is_none())
++    );
++    let symbols: Vec<&str> = mixed_report["proofSteps"]["work"]["conditionDetails"]
++        .as_array()
++        .unwrap()
++        .iter()
++        .map(|row| row["symbol"].as_str().unwrap())
++        .collect();
++    let last_baseline = symbols
++        .iter()
++        .rposition(|symbol| *symbol == "wasAccepted")
++        .unwrap();
++    let first_candidate = symbols.iter().position(|symbol| *symbol == "flip").unwrap();
++    assert!(last_baseline < first_candidate, "{symbols:?}");
++}
+diff --git a/crates/benitoite-cli/tests/desugar_export/exchange.rs b/crates/benitoite-cli/tests/desugar_export/exchange.rs
+index f5f694254..48bf4cea1 100644
+--- a/crates/benitoite-cli/tests/desugar_export/exchange.rs
++++ b/crates/benitoite-cli/tests/desugar_export/exchange.rs
+@@ -4880,11 +4880,23 @@ impl Surface<'_> {
+         let value = match &v.else_branch {
+             Some(a::ElseBranch::Block(b)) => {
+                 let no = self.block(b, env, position)?;
+-                tagged("ite", json!({"cond":cond,"yes":yes,"no":no}))
++                let fields = if let Some(join) = self.p.types.join_guides.get(v.id).cloned() {
++                    let join = self.ty(&join)?;
++                    json!({"cond":cond,"yes":yes,"no":no,"join":join})
++                } else {
++                    json!({"cond":cond,"yes":yes,"no":no})
++                };
++                tagged("ite", fields)
+             }
+             Some(a::ElseBranch::If(b)) => {
+                 let no = self.if_expr(b, env, position)?;
+-                tagged("elseIf", json!({"cond":cond,"yes":yes,"no":no}))
++                let fields = if let Some(join) = self.p.types.join_guides.get(v.id).cloned() {
++                    let join = self.ty(&join)?;
++                    json!({"cond":cond,"yes":yes,"no":no,"join":join})
++                } else {
++                    json!({"cond":cond,"yes":yes,"no":no})
++                };
++                tagged("elseIf", fields)
+             }
+             None => tagged("ifOnly", json!({"cond":cond,"yes":yes})),
+         };
+diff --git a/crates/benitoite-cli/tests/desugar_export/exchange_version.rs b/crates/benitoite-cli/tests/desugar_export/exchange_version.rs
+index ff2441f9a..4ebc40510 100644
+--- a/crates/benitoite-cli/tests/desugar_export/exchange_version.rs
++++ b/crates/benitoite-cli/tests/desugar_export/exchange_version.rs
+@@ -1,2 +1,2 @@
+ /// corpus の書き手と応答器が共有する版（設計書 07-04「Exchange format versions」）。
+-pub(super) const CORPUS_VERSION: u32 = 26;
++pub(super) const CORPUS_VERSION: u32 = 27;
+diff --git a/crates/benitoite-cli/tests/desugar_export/proof_queries.rs b/crates/benitoite-cli/tests/desugar_export/proof_queries.rs
+index 835becc76..66520509a 100644
+--- a/crates/benitoite-cli/tests/desugar_export/proof_queries.rs
++++ b/crates/benitoite-cli/tests/desugar_export/proof_queries.rs
+@@ -1666,6 +1666,21 @@ mod tests {
+         assert!(rows.iter().all(|row| row["status"] == "proved"));
+     }
+ 
++    #[test]
++    fn candidate_query_field_is_rejected_by_existing_row_checks() {
++        let [corpus, builtins, stdlib, queries] = depth_documents(1, 1);
++        let mut document: Value = parse("fixture queries", queries.as_bytes()).expect("queries");
++        document["queryRows"][0]["candidateQuery"] = json!(true);
++        let error = answer(
++            corpus.as_bytes(),
++            builtins.as_bytes(),
++            stdlib.as_bytes(),
++            document.to_string().as_bytes(),
++        )
++        .expect_err("candidateQuery is not an exchange query field");
++        assert!(error.contains("unexpected field candidateQuery"), "{error}");
++    }
++
+     #[test]
+     fn selected_body_limits_and_response_keys_follow_the_bound_corpus() {
+         let [corpus, builtins, stdlib, queries] = depth_documents(1, 1);
+@@ -1675,7 +1690,7 @@ mod tests {
+             json!({"header":{"proofSteps":null},"implementation":owner,"method":method,
+                 "effectiveProofSteps":steps})
+         };
+-        corpus["version"] = json!(26);
++        corpus["version"] = json!(27);
+         let input = &mut corpus["inputs"][0];
+         input["classes"] = json!([
+             {"name":"class:1","methods":[{"name":"meth:1"}]},
+@@ -1710,7 +1725,7 @@ mod tests {
+             answer(&bytes, builtins.as_bytes(), stdlib.as_bytes(), &queries)
+         };
+         let response =
+-            answer_for(&corpus, request.clone(), true).expect("corpus 26 selected limit");
++            answer_for(&corpus, request.clone(), true).expect("corpus 27 selected limit");
+         let row = &response["responses"][0];
+         assert_eq!(row["path"], body_path);
+         assert_eq!(row["index"], 0);
+@@ -1736,7 +1751,7 @@ mod tests {
+         let mut wrong = corpus.clone();
+         wrong["version"] = json!(20);
+         let error = answer_for(&wrong, request.clone(), true).expect_err("old version");
+-        assert_eq!(error, "invalid corpus version, expected 26");
++        assert_eq!(error, "invalid corpus version, expected 27");
+ 
+         let mut wrong = corpus.clone();
+         wrong["inputs"][0]["definitions"][1]["scope"]["inScope"]["surface"]["method"] =
+@@ -2085,7 +2100,7 @@ mod tests {
+             "profile": catalog["profile"],
+             "digest": digest(CATALOG).expect("catalog digest")
+         });
+-        let corpus = json!({"version":26,"standardTable":identity,"inputs":[{
++        let corpus = json!({"version":27,"standardTable":identity,"inputs":[{
+             "group":"fixture","name":"depth","excluded":[],"logicCertificates":[],
+             "dataTypes":[],"records":[],"classes":[],"impls":[],
+             "constants":[],
+diff --git a/crates/benitoite-cli/tests/refinement_domains.rs b/crates/benitoite-cli/tests/refinement_domains.rs
+index 4945bae01..38aff960b 100644
+--- a/crates/benitoite-cli/tests/refinement_domains.rs
++++ b/crates/benitoite-cli/tests/refinement_domains.rs
+@@ -5699,10 +5699,12 @@ fn expected_branch_merges_preserve_checking_boundaries() {
+                 Expect::Reject(C::E0474),
+             ),
+             (
+-                // CheckInfer.joinType: 期待型の無い match も変えない。
+-                "unannotated match still loses its refinement",
++                // 期待型の無い match の合流は既存の joinType のままでも、構成子の呼出しの型引数に
++                // 候補を推論して受理する。この試験は処理系の判定だけを確かめる。同じ入力は
++                // golden の入力にも置き、形式化の実入口の比較で受理を確かめる。
++                "unannotated match infers the constructor type arguments",
+                 "import Benitoite.Unofficial.NonEmptyList\nfunction f(b: Boolean, xs: NonEmptyList.NonEmptyList[Integer]) -> Result[NonEmptyList.NonEmptyList[Integer], String]\n  bind r <- match b with\n    case true -> Result.Error(\"empty\")\n    case false -> Result.Ok(xs)\n  end match\n  return r\nend function",
+-                Expect::Reject(C::E0474),
++                Expect::Accept,
+             ),
+             (
+                 // Rules.E_CallDirectValues / Ty.rawBind.fn / LeQ の反変。
+@@ -5852,14 +5854,15 @@ fn expected_branch_rows_follow_lean_entry() {
+             ),
+             Expect::Reject(C::E0474),
+         ),
+-        // needNonnegDef・argIfDef。#guard「引数位置の if を期待型なしに推論すると非負を示せない」（証明書の有無によらない）。
+-        // 直接の呼び出しは値でない引数を期待の型なしで推論し、if の型は枝の合流になる。
++        // argIfDef。案内の無い入力では needNonnegDef・argIfDef の #guard
++        // 「引数位置の if を期待型なしに推論すると非負を示せない」が断りを期待する。
++        // 処理系は候補の結合で join を書き、Lean の #guard argIfGuideAccepted はその案内で受理する。
+         (
+             "if at a nonnegative argument",
+             format!(
+                 "{need}function f(x: Integer) -> Integer\n  return need(k: if x >= 0 then x else 0 end if)\nend function"
+             ),
+-            Expect::Reject(C::E0474),
++            Expect::Accept,
+         ),
+         // argIfElseDef。#guard「(E 対照 偽の枝) 拒否」。
+         (
+diff --git a/crates/benitoite-core/src/typeck/tests/refine_check.rs b/crates/benitoite-core/src/typeck/tests/refine_check.rs
+index 9cb0cde02..daf285d2f 100644
+--- a/crates/benitoite-core/src/typeck/tests/refine_check.rs
++++ b/crates/benitoite-core/src/typeck/tests/refine_check.rs
+@@ -2146,6 +2146,303 @@ fn route_combinations_prefer_internal_failures() {
+     }
+ }
+ 
++#[test]
++fn route_combinations_choose_cutoff_over_refuted_or_unproved() {
++    // どちらかの経路が打ち切られ、どの経路も証明できなかったときは、打ち切りの
++    // 経路の判定と歩数を採る（設計書 02-05「Connecting refinement obligations to decision」）。
++    // 両方の経路が打ち切りのときは型の経路を採り、受理と内部の不具合
++    // （`QueryFailed`・`Rejected`）は打ち切りに隠さない。
++    let with_used = |decision: Decision, used: u64| {
++        let mut outcome = proof_outcome(decision);
++        outcome.usage.used = used;
++        outcome
++    };
++    let accepted = || RefineVerdict::Accepted {
++        usage: vec![StepUsage {
++            limit: 100,
++            used: 7,
++            reserved: 0,
++        }],
++    };
++    let refuted = |site, used| {
++        leaf_verdict(
++            site,
++            with_used(
++                Decision::Refuted(Counterexample {
++                    assignment: Vec::new(),
++                }),
++                used,
++            ),
++        )
++    };
++    let unproved = |site, used| {
++        leaf_verdict(
++            site,
++            with_used(
++                Decision::Unproved(Candidate {
++                    keys: Vec::new(),
++                    reason: UnrealizedReason::GoalNotFalse,
++                }),
++                used,
++            ),
++        )
++    };
++    let steps = |site, used| {
++        leaf_verdict(
++            site,
++            with_used(Decision::Unknown(UnknownReason::StepsExhausted), used),
++        )
++    };
++    let representation = |site, used| {
++        leaf_verdict(
++            site,
++            with_used(
++                Decision::Unknown(UnknownReason::CoefficientRepresentation),
++                used,
++            ),
++        )
++    };
++    let rejected = |site, used| {
++        leaf_verdict(
++            site,
++            with_used(Decision::Rejected(Malformation::MissingRoot), used),
++        )
++    };
++    let failed = || RefineVerdict::QueryFailed(QueryError::ZeroFunctionLimit);
++    let mismatch = || RefineVerdict::Mismatch(Mismatch::Invariant);
++
++    let rows = [
++        (
++            "cutoff value wins over type refutation",
++            Some(steps(3, 91)),
++            refuted(7, 5),
++            steps(3, 91),
++        ),
++        (
++            "cutoff value wins over type unproved",
++            Some(representation(3, 91)),
++            unproved(7, 5),
++            representation(3, 91),
++        ),
++        (
++            "cutoff type wins over value refutation",
++            Some(refuted(3, 5)),
++            representation(7, 91),
++            representation(7, 91),
++        ),
++        (
++            "cutoff type wins over value unproved",
++            Some(unproved(3, 5)),
++            steps(7, 91),
++            steps(7, 91),
++        ),
++        (
++            "both cutoffs keep the type route",
++            Some(steps(3, 91)),
++            representation(7, 92),
++            representation(7, 92),
++        ),
++        (
++            "cutoff value wins over type mismatch",
++            Some(steps(3, 91)),
++            mismatch(),
++            steps(3, 91),
++        ),
++        (
++            "cutoff type wins over value mismatch",
++            Some(mismatch()),
++            representation(7, 92),
++            representation(7, 92),
++        ),
++        (
++            "cutoff does not hide accepted type route",
++            Some(steps(3, 91)),
++            accepted(),
++            accepted(),
++        ),
++        (
++            "cutoff does not hide type query failure",
++            Some(steps(3, 91)),
++            failed(),
++            failed(),
++        ),
++        (
++            "cutoff does not hide value query failure",
++            Some(failed()),
++            steps(7, 91),
++            failed(),
++        ),
++        (
++            "absent value route keeps cutoff type route",
++            None,
++            representation(7, 92),
++            representation(7, 92),
++        ),
++        (
++            "type rejected stays primary over value cutoff",
++            Some(steps(3, 91)),
++            rejected(7, 5),
++            rejected(7, 5),
++        ),
++        (
++            "value acceptance keeps priority over type cutoff",
++            Some(accepted()),
++            steps(7, 91),
++            accepted(),
++        ),
++    ];
++    for (name, value, ty, expected) in rows {
++        assert_eq!(combine_routes(value, ty), expected, "{name}");
++    }
++}
++
++#[test]
++fn route_combinations_cover_the_whole_table() {
++    // 値の経路（8 種: 無し・受理・不一致・反証・候補不足・打ち切り steps・打ち切り係数・
++    // 問い合わせの失敗）と型の経路（7 種）の全ての組を、結果の表のとおりに回す
++    // （設計書 02-05「Connecting refinement obligations to decision」）。
++    let with_used = |decision: Decision, used: u64| {
++        let mut outcome = proof_outcome(decision);
++        outcome.usage.used = used;
++        outcome
++    };
++    let make = |label: char, site: u32, used: u64| match label {
++        'P' => RefineVerdict::Accepted {
++            usage: vec![StepUsage {
++                limit: 100,
++                used,
++                reserved: 0,
++            }],
++        },
++        'M' => RefineVerdict::Mismatch(Mismatch::Invariant),
++        'R' => leaf_verdict(
++            site,
++            with_used(
++                Decision::Refuted(Counterexample {
++                    assignment: Vec::new(),
++                }),
++                used,
++            ),
++        ),
++        'U' => leaf_verdict(
++            site,
++            with_used(
++                Decision::Unproved(Candidate {
++                    keys: Vec::new(),
++                    reason: UnrealizedReason::GoalNotFalse,
++                }),
++                used,
++            ),
++        ),
++        'S' => leaf_verdict(
++            site,
++            with_used(Decision::Unknown(UnknownReason::StepsExhausted), used),
++        ),
++        'C' => leaf_verdict(
++            site,
++            with_used(
++                Decision::Unknown(UnknownReason::CoefficientRepresentation),
++                used,
++            ),
++        ),
++        'Q' => RefineVerdict::QueryFailed(QueryError::ZeroFunctionLimit),
++        other => panic!("unknown route label {other}"),
++    };
++    let rows: [(&str, &str); 8] = [
++        ("N", "TP TM TR TU TS TC TQ"),
++        ("P", "VP VP VP VP VP VP TQ"),
++        ("M", "TP VM TR TU TS TC TQ"),
++        ("R", "TP VR TR TU TS TC TQ"),
++        ("U", "TP VU TR TU TS TC TQ"),
++        ("S", "TP VS VS VS TS TC TQ"),
++        ("C", "TP VC VC VC TS TC TQ"),
++        ("Q", "VQ VQ VQ VQ VQ VQ VQ"),
++    ];
++    for (value_label, cells) in rows {
++        let value = match value_label {
++            "N" => None,
++            label => Some(make(label.chars().next().unwrap(), 11, 71)),
++        };
++        let cells: Vec<&str> = cells.split_whitespace().collect();
++        assert_eq!(cells.len(), 7, "{value_label}");
++        for (cell, ty_label) in cells.iter().zip(["P", "M", "R", "U", "S", "C", "Q"]) {
++            let route = cell.chars().next().unwrap();
++            let result_label = cell.chars().nth(1).unwrap();
++            let ty = make(ty_label.chars().next().unwrap(), 22, 82);
++            let expected = match route {
++                'V' => make(result_label, 11, 71),
++                'T' => make(result_label, 22, 82),
++                other => panic!("unknown route {other}"),
++            };
++            assert_eq!(
++                combine_routes(value.clone(), ty),
++                expected,
++                "value {value_label}, type {ty_label}"
++            );
++        }
++    }
++}
++
++#[test]
++fn cutoff_route_wins_over_refuted_route_and_reports_its_steps() {
++    // 値の経路が上限で打ち切られ、型の経路が反証されたときは、値の経路の
++    // 打ち切りの歩数で E0475 を報告する（設計書 02-05「Connecting refinement obligations
++    // to decision」）。古い判定は型の経路の反例を E0474 として報告した。
++    let source = "@proofSteps(18000)\nfunction maxn(x0: Integer, x1: Integer, x2: Integer, x3: Integer, x4: Integer) -> Integer{r | r >= x0 and r >= x1 and r >= x2 and r >= x3 and r >= x4}\n  return (if x0 >= x1 then (if x0 >= x2 then (if x0 >= x3 then (if x0 >= x4 then x0 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) else (if x2 >= x3 then (if x2 >= x4 then x2 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) end if) else (if x1 >= x2 then (if x1 >= x3 then (if x1 >= x4 then x1 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) else (if x2 >= x3 then (if x2 >= x4 then x2 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) end if) end if)\nend function\nfunction main() -> Unit\n  ()\nend function";
++    let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
++    assert_eq!(diagnostics.len(), 16, "{diagnostics:#?}");
++    assert!(
++        diagnostics.iter().all(|d| d.code == Some(C::E0475)),
++        "{diagnostics:#?}"
++    );
++    assert!(
++        diagnostics.iter().all(|d| d
++            .notes
++            .iter()
++            .any(|note| note.contains("used 18000 of 18000"))),
++        "{diagnostics:#?}"
++    );
++    assert_eq!(out.refine_leaves.len(), 16, "{out:#?}");
++    assert!(
++        out.refine_leaves.iter().all(|leaf| leaf.class
++            == crate::typeck::refine_check::LeafClass::StepsExceeded
++            && leaf.usage.used == 18000
++            && leaf.limit.value == 18000),
++        "{out:#?}"
++    );
++}
++
++#[test]
++fn cutoff_before_refutation_accepts_at_default_limit_and_reports_cutoff_at_40000() {
++    // 選言 16 項の `Unit{u | ...}` を引数に持つ関数の 1 件の義務は、型の経路が先に反証され、
++    // 値の経路の証明は 57,269 歩かかる。既定の上限では受理し、`@proofSteps(40000)` では
++    // 値の経路の打ち切りを型の経路の反証より優先して E0475 を 1 件報告する
++    // （設計書 02-05「Connecting refinement obligations to decision」）。
++    let body = "function cutoffOnValueRoute(x0: Integer, x: Integer, w: Unit{u | x = x0 or x = x0 + 1 or x = x0 + 2 or x = x0 + 3 or x = x0 + 4 or x = x0 + 5 or x = x0 + 6 or x = x0 + 7 or x = x0 + 8 or x = x0 + 9 or x = x0 + 10 or x = x0 + 11 or x = x0 + 12 or x = x0 + 13 or x = x0 + 14 or x = x0 + 15}) -> Integer{v | v >= x0}\n  return x\nend function\nfunction main() -> Unit\n  ()\nend function\n";
++    let (_, _, out, diagnostics) = check_files(&[("main.bnt", body)], false);
++    assert!(diagnostics.is_empty(), "{diagnostics:#?}");
++    assert_eq!(out.refine_leaves.len(), 1, "{out:#?}");
++    assert_eq!(out.refine_leaves[0].usage.used, 57_269, "{out:#?}");
++    let limited = format!("@proofSteps(40000)\n{body}");
++    let (_, _, out, diagnostics) = check_files(&[("main.bnt", limited.as_str())], false);
++    assert_eq!(diagnostics.len(), 1, "{diagnostics:#?}");
++    assert_eq!(diagnostics[0].code, Some(C::E0475), "{diagnostics:#?}");
++    assert!(
++        diagnostics[0]
++            .notes
++            .iter()
++            .any(|note| note.contains("used 40000 of 40000")),
++        "{diagnostics:#?}"
++    );
++    assert_eq!(out.refine_leaves.len(), 1, "{out:#?}");
++    assert!(
++        out.refine_leaves[0].class == crate::typeck::refine_check::LeafClass::StepsExceeded
++            && out.refine_leaves[0].usage.used == 40_000
++            && out.refine_leaves[0].limit.value == 40_000,
++        "{out:#?}"
++    );
++}
++
+ #[test]
+ fn dependent_binder_does_not_escape_through_type_variable() {
+     // `mk` の型引数 `T` を `k` の引数 `b` の型 `Integer{v | a < v}`
+@@ -3459,7 +3756,7 @@ fn let_relation_excluded_sites() {
+         ),
+         (
+             "pattern",
+-            "function main() -> Unit\n  bind Pair(y, z) <- Pair(1, 2)\n  needPositive(n: y)\n  ()\nend function",
++            "data Box2\n  MkBox2(Integer, Integer)\nend data\nfunction main() -> Unit\n  bind Box2.MkBox2(y, z) <- Box2.MkBox2(1, 2)\n  needPositive(n: y)\n  ()\nend function",
+         ),
+         (
+             "constant",
+@@ -5799,11 +6096,11 @@ fn lambda_parameter_gets_expected_refinement() {
+         "{out:#?}"
+     );
+ 
+-    // 拒否 1: 期待型の無い注釈の無い引数は、need の引数の型を借りてはならない
+-    // （`E_Lam` の `ps` は期待型からだけ採る）。`need` の位置の `TelLe.param` は
+-    // `x` が `100 < x` を満たすことを示せず E0474 である。
+-    let no_expected = "function need(x: Integer{v | 100 < v}) -> Unit\n  ()\nend function\nfunction bad() -> Unit\n  bind f <- lambda(x) return need(x) end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+-    let (_, _, out, diagnostics) = check_files(&[("main.bnt", no_expected)], false);
++    // 拒否 1: 注釈の付いたラムダの引数は推論しない（候補の述語による推論は
++    // 期待型の無いラムダの注釈の無い引数だけが対象である）。`need` の位置の
++    // `TelLe.param` は `x` が `100 < x` を満たすことを示せず E0474 である。
++    let annotated_no_expected = "function need(x: Integer{v | 100 < v}) -> Unit\n  ()\nend function\nfunction bad() -> Unit\n  bind f <- lambda(x: Integer) return need(x) end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
++    let (_, _, out, diagnostics) = check_files(&[("main.bnt", annotated_no_expected)], false);
+     assert!(
+         diagnostics
+             .iter()
+@@ -12146,6 +12443,20 @@ fn equal_sites_are_classified() {
+             1,
+             "Enumerated: non-shape constraint kind",
+         ),
++        (
++            "context.rs",
++            "collect_join_candidates",
++            "literal",
++            1,
++            "Inherited: candidate collection from equality constraints",
++        ),
++        (
++            "generate.rs",
++            "finish_if_join",
++            "helper",
++            2,
++            "Use: fixed candidate join type for a non-returning branch",
++        ),
+     ];
+     let mut expected = BTreeMap::new();
+     for (file, function, form, count, class) in classified {
+@@ -14556,6 +14867,8 @@ end function
+ fn try_return_does_not_strengthen_earlier_bindings() {
+     let rows = [
+         // Lean: E_TryResult / CheckOpenInfer.inferExprFuel.tryResult / CheckInfer.inferExprFuel.tryResult。
++        // 拒否は `try` のエラー型の不一致（E0442）で、失敗した篩の義務が無いため候補の探査も
++        // 推論も試さない（f6c は篩の義務の失敗なので推論を試す）。
+         (
+             "f6",
+             r#"type Pos = Integer{v | 0 < v}
+@@ -14585,6 +14898,8 @@ end function
+             true,
+         ),
+         // Lean: E_TryResult / CheckOpenInfer.inferExprFuel.tryResult / CheckInfer.inferExprFuel.tryResult。
++        // ただし `makeError` の型引数は候補の述語から推論して `0 < v` に決まり、`1` が
++        // その型を満たすので受理する（推論した型引数は交換の注釈として検査器が確かめる）。
+         (
+             "f6c",
+             r#"type Pos = Integer{v | 0 < v}
+@@ -14610,7 +14925,7 @@ function main() -> Unit
+   ()
+ end function
+ "#,
+-            true,
++            false,
+         ),
+         // Lean: E_TryResult / CheckOpenInfer.inferExprFuel.tryResult / CheckInfer.inferExprFuel.tryResult。
+         (
+@@ -15908,3 +16223,419 @@ fn list_binding_and_accessor_relations_include_observation_equality() {
+         ))
+     );
+ }
++
++fn definition_id(resolved: &crate::resolve::ResolveOutput, name: &str) -> BindingId {
++    resolved
++        .bindings
++        .iter()
++        .find_map(|(id, binding)| {
++            (binding.name == name && matches!(binding.kind, crate::resolve::BindingKind::Fn))
++                .then_some(id)
++        })
++        .unwrap_or_else(|| panic!("function {name} not found"))
++}
++
++#[test]
++fn inference_keeps_a_successful_body_when_another_body_is_discarded() {
++    let source = r#"import Benitoite.Unofficial.NonEmptyList
++function needSmall(n: Integer{v | v <= 10}) -> Unit
++  return ()
++end function
++function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
++  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
++  needSmall(n: r)
++  return r
++end function
++function bad() -> Unit
++  bind f <- lambda(xs) -> Integer
++    match xs with
++    case [] -> ()
++    case _ -> ()
++    end match
++    bind a <- NonEmptyList.head(value: xs)
++    return a
++  end lambda
++  ()
++end function
++function main() -> Unit
++  ()
++end function
++"#;
++    let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
++    let failed = definition_id(&resolved, "bad");
++    let kept = definition_id(&resolved, "flip");
++    let errors: Vec<_> = diagnostics.iter().filter(|d| d.is_error()).collect();
++    assert!(!errors.is_empty(), "{diagnostics:#?}");
++    assert!(
++        errors
++            .iter()
++            .all(|diagnostic| diagnostic.code == Some(C::E0474)),
++        "{diagnostics:#?}"
++    );
++    assert_eq!(out.inference_failed_definitions.len(), 1);
++    assert!(out.inference_failed_definitions.contains(&failed));
++    assert!(!out.inference_failed_definitions.contains(&kept));
++    assert!(
++        errors.iter().any(|diagnostic| diagnostic
++            .notes
++            .iter()
++            .any(|note| note.contains("tried refinement candidates for inference"))),
++        "{diagnostics:#?}"
++    );
++    assert!(
++        out.type_args.iter().any(|(_, arguments)| arguments
++            .tys
++            .iter()
++            .any(|argument| matches!(argument, crate::types::TypeArg::Ty(Ty::Refined(_))))),
++        "the successful body lost its inferred type argument: {:#?}",
++        out.type_args
++    );
++}
++
++#[test]
++fn inference_shared_limit_reverts_and_leaves_the_final_cutoff_ordinary() {
++    let source = r#"function needSmall(n: Integer{v | v <= 10}) -> Unit
++  return ()
++end function
++@proofSteps(40000)
++function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
++  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
++  needSmall(n: r)
++  return r
++end function
++function main() -> Unit
++  ()
++end function
++"#;
++    let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
++    let errors: Vec<_> = diagnostics.iter().filter(|d| d.is_error()).collect();
++    assert!(
++        !errors.is_empty()
++            && errors
++                .iter()
++                .all(|diagnostic| diagnostic.code == Some(C::E0474)),
++        "{diagnostics:#?}"
++    );
++    assert!(
++        errors.iter().any(|diagnostic| diagnostic
++            .notes
++            .iter()
++            .any(|note| note.contains("tried refinement candidates for inference"))),
++        "{diagnostics:#?}"
++    );
++    let enough = source.replace("@proofSteps(40000)", "@proofSteps(50000)");
++    let (_, _, _, diagnostics) = check_files(&[("main.bnt", &enough)], false);
++    assert!(
++        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
++        "{diagnostics:#?}"
++    );
++}
++
++#[test]
++fn inference_excludes_default_base_class_and_failure_raise_type_arguments() {
++    let reference = r#"type Pos = Integer{v | 0 < v}
++function need(n: Pos) -> Unit
++  ()
++end function
++function f() -> Unit uses State
++  bind r <- Reference.new(3)
++  need(n: Reference.get(r))
++end function
++function main() -> Unit
++  ()
++end function
++"#;
++    let (_, _, out, diagnostics) = check_files(&[("main.bnt", reference)], false);
++    let error = diagnostics
++        .iter()
++        .find(|diagnostic| diagnostic.code == Some(C::E0474))
++        .expect("reference rejection");
++    let notes = error.notes.join("\n");
++    assert!(notes.contains("type argument 1 of `get`"), "{notes}");
++    assert!(!notes.contains("type argument 1 of `new`"), "{notes}");
++    assert!(
++        out.inference_guidance
++            .by_definition
++            .values()
++            .all(|info| !info
++                .positions
++                .iter()
++                .any(|position| position.contains("`new`"))),
++        "{:#?}",
++        out.inference_guidance
++    );
++
++    let class = r#"trait Show[T]
++  function show(x: T) -> String
++end trait
++implement Show[Integer]
++  function show(x: Integer) -> String
++    return "int"
++  end function
++end implement
++function needPos(n: Integer{v | 0 < v}) -> Unit
++  return ()
++end function
++function same[T: Show](x: T) -> T
++  return x
++end function
++function f() -> Unit
++  needPos(n: same(x: 1))
++  ()
++end function
++function main() -> Unit
++  ()
++end function
++"#;
++    let (_, _, _out, diagnostics) = check_files(&[("main.bnt", class)], false);
++    assert!(
++        diagnostics
++            .iter()
++            .any(|diagnostic| diagnostic.code == Some(C::E0474)),
++        "{diagnostics:#?}"
++    );
++    assert!(
++        diagnostics.iter().all(|diagnostic| !diagnostic
++            .notes
++            .iter()
++            .any(|note| note.contains("tried refinement candidates for inference"))),
++        "{diagnostics:#?}"
++    );
++
++    let raise = r#"import Benitoite.Unofficial.Failure
++function needPositive(n: Integer{v | 0 < v}) -> Unit
++  ()
++end function
++function raiseJoin(c: Boolean, x: Integer{v | 0 < v}) -> Integer uses Failure.Fail[String]
++  bind y <- if c then x else Failure.raise(error: "bad") end if
++  needPositive(n: y)
++  return y
++end function
++function main() -> Unit
++  ()
++end function
++"#;
++    let (_, _, out, diagnostics) = check_files(&[("main.bnt", raise)], false);
++    assert!(
++        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
++        "{diagnostics:#?}"
++    );
++    assert_eq!(out.join_guides.iter().count(), 1, "{out:#?}");
++}
++
++#[test]
++fn inference_is_not_tried_for_the_try_error_type_mismatch() {
++    let source = r#"type Pos = Integer{v | 0 < v}
++function need(x: Pos) -> Unit
++  ()
++end function
++function makeError[T](x: T) -> Result[Unit, T]
++  return Result.Error(x)
++end function
++function f() -> Result[Unit, Pos]
++  bind r <- makeError(x: 1)
++  match r with
++  case Result.Ok(_) -> ()
++  case Result.Error(e) -> need(x: e)
++  end match
++  bind x <- try r or return
++  return Result.Ok(())
++end function
++function main() -> Unit
++  ()
++end function
++"#;
++    let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
++    assert!(
++        diagnostics
++            .iter()
++            .any(|diagnostic| diagnostic.code == Some(C::E0442)),
++        "{diagnostics:#?}"
++    );
++    assert!(
++        diagnostics.iter().all(|diagnostic| !diagnostic
++            .notes
++            .iter()
++            .any(|note| note.contains("tried refinement candidates for inference"))),
++        "{diagnostics:#?}"
++    );
++    assert!(out.inference_guidance.by_definition.is_empty(), "{out:#?}");
++}
++
++#[test]
++fn inference_falls_back_to_the_join_guide_selected_without_inference() {
++    let source = r#"function needPos(n: Integer{v | 0 < v}) -> Unit
++  return ()
++end function
++function acceptList(xs: List[Integer]) -> Unit
++  return ()
++end function
++function f(c: Boolean, ne: List[Integer]{v | 0 < List.length(v)}) -> Integer
++  bind y <- if c then 1 else 2 end if
++  needPos(n: y)
++  bind g <- lambda(xs)
++    acceptList(xs: xs)
++    match xs with
++    case [] -> ()
++    case _ -> ()
++    end match
++  end lambda
++  return y
++end function
++function main() -> Unit
++  ()
++end function
++"#;
++    let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
++    let failed = definition_id(&resolved, "f");
++    assert!(
++        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
++        "{diagnostics:#?}"
++    );
++    assert_eq!(out.join_guides.iter().count(), 1, "{out:#?}");
++    assert!(
++        out.inference_failed_definitions.contains(&failed),
++        "{:?}",
++        out.inference_failed_definitions
++    );
++}
++
++#[test]
++fn successful_join_guides_choose_the_base_guide_only_for_discarded_definitions() {
++    use crate::base::{BindingId, NodeId, NodeMap};
++    use crate::types::builtin::{BuiltinTypeId as B, RangeIndex};
++    use std::collections::HashMap;
++    let integer = Ty::Con(TyCon::Builtin(B::INTEGER), Vec::new(), RangeIndex::TOP);
++    let boolean = Ty::Con(TyCon::Builtin(B::BOOLEAN), Vec::new(), RangeIndex::TOP);
++    let mut probe = crate::typeck::TypeckOutput::default();
++    probe.join_guides.insert(NodeId(99), integer.clone());
++    probe.join_guides.insert(NodeId(10), boolean.clone());
++    probe.join_guides.insert(NodeId(20), boolean.clone());
++    probe
++        .join_guides_by_definition
++        .insert(BindingId(1), HashMap::from([(NodeId(10), boolean.clone())]));
++    probe
++        .base_join_guides_by_definition
++        .insert(BindingId(1), HashMap::from([(NodeId(10), integer.clone())]));
++    probe
++        .join_guides_by_definition
++        .insert(BindingId(2), HashMap::from([(NodeId(20), boolean.clone())]));
++    probe
++        .base_join_guides_by_definition
++        .insert(BindingId(2), HashMap::from([(NodeId(20), integer.clone())]));
++    let mut checked = crate::typeck::TypeckOutput::default();
++    checked.inference_failed_definitions.insert(BindingId(1));
++    let guides: NodeMap<Ty> = crate::typeck::successful_join_guides(&probe, &checked);
++    assert_eq!(guides.get(NodeId(99)), Some(&integer));
++    assert_eq!(guides.get(NodeId(10)), Some(&integer));
++    assert_eq!(guides.get(NodeId(20)), Some(&boolean));
++}
++
++#[test]
++fn inference_removes_candidates_on_invariant_mismatch() {
++    let source = r#"function needPos(n: Integer{v | 0 < v}) -> Unit
++  return ()
++end function
++function id[T](x: T) -> T
++  return x
++end function
++function takeRef[T](r: Reference[T]) -> Unit
++  return ()
++end function
++function f() -> Unit uses State
++  bind r <- Reference.new(value: 3)
++  bind a <- id(x: 1)
++  takeRef(r: r)
++  bind b <- id(x: 2)
++  needPos(n: b)
++  ()
++end function
++function main() -> Unit
++  ()
++end function
++"#;
++    let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
++    assert!(
++        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
++        "{diagnostics:#?}"
++    );
++}
++
++#[test]
++fn discarded_inference_keeps_the_join_guide_of_a_passing_body() {
++    let passing = r#"function needPos(n: Integer{v | 0 < v}) -> Unit
++  return ()
++end function
++function passing(c: Boolean) -> Integer
++  needPos(n: if c then 1 else 2 end if)
++  return 0
++end function
++"#;
++    let bad = r#"function head(xs: List[Integer]{v | 0 < List.length(v)}) -> Integer
++  return 0
++end function
++function bad() -> Unit
++  bind f <- lambda(xs) -> Integer
++    match xs with
++    case [] -> ()
++    case _ -> ()
++    end match
++    bind a <- head(xs: xs)
++    return a
++  end lambda
++  ()
++end function
++"#;
++    let inference = r#"function needSmall(n: Integer{v | v <= 10}) -> Unit
++  return ()
++end function
++function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
++  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
++  needSmall(n: r)
++  return r
++end function
++"#;
++    let main = "function main() -> Unit\n  ()\nend function\n";
++    let standalone = format!("{passing}{main}");
++    let discarded = format!("{passing}{bad}{main}");
++    let inferred = format!("{passing}{inference}{main}");
++    let guides = |source: &str| {
++        let (_, _, out, _) = check_files(&[("main.bnt", source)], false);
++        out.join_guides
++            .iter()
++            .map(|(node, ty)| (node, ty.clone()))
++            .collect::<Vec<_>>()
++    };
++    let alone = guides(&standalone);
++    assert_eq!(alone.len(), 1);
++    assert_eq!(guides(&discarded), alone);
++    assert_eq!(guides(&inferred), alone);
++}
++
++#[test]
++fn rejected_certificate_on_discarded_candidate_query_is_an_internal_error() {
++    for (name, source) in [
++        (
++            "inference",
++            "function needSmall(n: Integer{v | v <= 10}) -> Unit\n  return ()\nend function\nfunction flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function\n",
++        ),
++        (
++            "join",
++            "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  return ()\nend function\nfunction pickOne(c: Boolean) -> Unit\n  bind y <- if c then 1 else 2 end if\n  needPositive(n: y)\nend function\nfunction main() -> Unit\n  pickOne(c: true)\nend function\n",
++        ),
++    ] {
++        crate::typeck::refine_check::reject_next_candidate_query_for_test();
++        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
++        let internal: Vec<_> = diagnostics
++            .iter()
++            .filter(|diagnostic| {
++                diagnostic.kind == crate::diag::ReportKind::Internal
++                    && diagnostic
++                        .notes
++                        .iter()
++                        .any(|note| note.contains("discarded query"))
++            })
++            .collect();
++        assert_eq!(internal.len(), 1, "{name}: {diagnostics:#?}");
++    }
++}
+diff --git a/crates/benitoite-core/src/typeck/tests/refinement.rs b/crates/benitoite-core/src/typeck/tests/refinement.rs
+index bd6228bfb..2879a731e 100644
+--- a/crates/benitoite-core/src/typeck/tests/refinement.rs
++++ b/crates/benitoite-core/src/typeck/tests/refinement.rs
+@@ -10465,3 +10465,85 @@ end function"#;
+         "{diagnostics:#?}"
+     );
+ }
++
++// 今の規則の結合の型が頂上に篩を持てば、候補で置き換えない。
++#[test]
++fn candidate_join_does_not_replace_a_refined_current_join() {
++    let source = r#"function need(k: Integer{v | 0 <= v}) -> Integer
++  return k
++end function
++function f(n: Integer, x: Integer{v | v <= n}, y: Integer{v | v <= n}, z: Integer, c: Boolean) -> Integer{v | v <= n}
++  if 0 <= x and 0 <= y then
++    bind m <- if c then x else y end if
++    bind _ <- need(k: if z >= 0 then z else 0 end if)
++    return m
++  end if
++  return n
++end function
++function main() -> Unit
++  ()
++end function"#;
++    let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
++    assert!(
++        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
++        "{diagnostics:#?}"
++    );
++    assert_eq!(
++        out.join_guides.iter().count(),
++        1,
++        "only the need argument join"
++    );
++}
++
++// 偽の枝の束縛を、枝を型付けた後の文脈に含める（真の枝と揃える）。
++#[test]
++fn candidate_join_uses_bindings_from_both_branch_contexts() {
++    let source = r#"function needPositive(n: Integer{v | 0 < v}) -> Unit
++  ()
++end function
++function f(x: Integer) -> Integer
++  bind y <- if x < 1 then
++    1
++  else
++    bind w: Integer{v | v = x} <- x
++    w
++  end if
++  needPositive(n: y)
++  return y
++end function
++function main() -> Unit
++  ()
++end function"#;
++    let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
++    assert!(
++        diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
++        "{diagnostics:#?}"
++    );
++    assert_eq!(out.join_guides.iter().count(), 1);
++}
++
++// 候補の照会が上限をちょうど使い切ったら、残りの枝を確かめずに候補を採らない。
++#[test]
++fn candidate_join_rejects_when_a_query_exhausts_the_limit_before_later_branches() {
++    let source = r#"function needPositive(n: Integer{v | 0 < v}) -> Unit
++  ()
++end function
++@proofSteps(48)
++function pickOne(c: Boolean) -> Integer
++  bind y <- if c then 1 else 2 end if
++  needPositive(n: y)
++  return y
++end function
++function main() -> Unit
++  ()
++end function"#;
++    let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
++    assert!(
++        diagnostics
++            .iter()
++            .any(|diagnostic| diagnostic.code == Some(C::E0475)),
++        "{diagnostics:#?}"
++    );
++    assert!(out.join_guides.iter().next().is_none());
++    assert_eq!(out.refine_results.len(), 1, "{:#?}", out.refine_results);
++}
