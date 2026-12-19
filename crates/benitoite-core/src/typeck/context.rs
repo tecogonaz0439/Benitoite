@@ -366,12 +366,10 @@ pub(super) struct Body<'a, 'd> {
     pub expr_types: BodyNodeMap<ITy>,
     pub candidate_joins: bool,
     pub candidate_probe: bool,
-    /// 処理系が作った関係の型（欄の取り出しの結果など）。結合と推論の候補に集めない。
-    pub processor_relation_types: Vec<ITy>,
-    /// 利用者が本体の署名・注釈に書いた型。関係の形でも候補から除かない。
-    pub user_annotation_types: Vec<ITy>,
-    /// レコードの構築・更新で実際に書いた欄の宣言の型。構成子の引数の
-    /// 行き先として候補に使う（全レコードの欄は走査しない）。
+    /// 囲む関数の署名と本体の注釈から集めた候補の型（型の内側の篩も含む）。
+    pub annotation_candidates: Vec<ITy>,
+    /// レコードの構築・更新で実際に書いた欄の宣言の型から集めた候補の型
+    /// （型の内側の篩も含む）。構成子の引数の行き先として候補に使う。
     pub constructor_argument_types: Vec<ITy>,
     pub join_candidates: Vec<ITy>,
     pub fixed_joins: std::sync::Arc<HashMap<NodeId, ITy>>,
@@ -576,48 +574,14 @@ impl<'a, 'd> Body<'a, 'd> {
             });
     }
 
-    /// 利用者が書いた型を、候補から関係の型を除くときの例外として覚える。
+    /// 利用者が書いた型（囲む関数の署名と本体の注釈）から、候補の型を内側まで集める。
     pub(super) fn record_user_annotation_type(&mut self, ty: &ITy) {
-        if matches!(ty, ITy::Refined(_))
-            && !self.user_annotation_types.iter().any(|known| known == ty)
-        {
-            self.user_annotation_types.push(ty.clone());
-        }
+        collect_join_candidate_ty(ty, &mut self.annotation_candidates);
     }
 
-    /// レコードの構築・更新で書いた欄の宣言の型を、構成子の引数の候補として覚える。
+    /// レコードの構築・更新で書いた欄の宣言の型から、構成子の引数の候補を内側まで集める。
     pub(super) fn record_constructor_argument_type(&mut self, ty: &ITy) {
-        if matches!(ty, ITy::Refined(_))
-            && !self
-                .constructor_argument_types
-                .iter()
-                .any(|known| known == ty)
-        {
-            self.constructor_argument_types.push(ty.clone());
-        }
-        self.record_user_annotation_type(ty);
-    }
-
-    /// 処理系が作った関係の型を、候補から除く対象として覚える。
-    pub(super) fn record_processor_relation_type(&mut self, ty: &ITy) {
-        if matches!(ty, ITy::Refined(_))
-            && !self
-                .processor_relation_types
-                .iter()
-                .any(|known| known == ty)
-        {
-            self.processor_relation_types.push(ty.clone());
-        }
-    }
-
-    /// 処理系が作った関係の型で、利用者の書いた型としても現れていないものか。
-    pub(super) fn is_processor_relation_type(&self, ty: &ITy) -> bool {
-        matches!(ty, ITy::Refined(_))
-            && self
-                .processor_relation_types
-                .iter()
-                .any(|known| known == ty)
-            && !self.user_annotation_types.iter().any(|known| known == ty)
+        collect_join_candidate_ty(ty, &mut self.constructor_argument_types);
     }
 
     pub(super) fn collect_join_candidates(&mut self) {
@@ -625,86 +589,67 @@ impl<'a, 'd> Body<'a, 'd> {
             return;
         }
         let mut candidates = Vec::new();
-        let mut user_sources = self.user_annotation_types.clone();
+        for ty in &self.annotation_candidates {
+            collect_join_candidate_ty(ty, &mut candidates);
+        }
         for ty in &self.constructor_argument_types {
             collect_join_candidate_ty(ty, &mut candidates);
-            collect_join_candidate_ty(ty, &mut user_sources);
         }
         if let Some(ret) = &self.ret {
             collect_join_candidate_ty(ret, &mut candidates);
-            collect_join_candidate_ty(ret, &mut user_sources);
         }
+        // 呼ぶ関数の引数の型: 呼び出しの引数の行き先（constraints と refine_obligations）。
         for constraint in &self.constraints {
             match constraint {
                 Constraint::Equal {
-                    expected,
-                    found: found_ty,
-                    reason,
+                    expected, reason, ..
                 } => {
-                    collect_join_candidate_ty(expected, &mut candidates);
-                    collect_join_candidate_ty(found_ty, &mut candidates);
                     if matches!(reason.kind, super::infer::ReasonKind::CallArg { index } if index >= 1)
                     {
-                        collect_join_candidate_ty(expected, &mut user_sources);
+                        collect_join_candidate_ty(expected, &mut candidates);
                     }
                 }
-                Constraint::Flow { from, to, reason } => {
-                    collect_join_candidate_ty(from, &mut candidates);
-                    collect_join_candidate_ty(to, &mut candidates);
+                Constraint::Flow { to, reason, .. } => {
                     if matches!(reason.kind, super::infer::ReasonKind::CallArg { index } if index >= 1)
                     {
-                        collect_join_candidate_ty(to, &mut user_sources);
+                        collect_join_candidate_ty(to, &mut candidates);
                     }
-                }
-                Constraint::Base {
-                    from: expected,
-                    to: found_ty,
-                    ..
-                } => {
-                    collect_join_candidate_ty(expected, &mut candidates);
-                    collect_join_candidate_ty(found_ty, &mut candidates);
-                }
-                Constraint::OneOf { ty, .. }
-                | Constraint::Equality { ty, .. }
-                | Constraint::Key { ty, .. }
-                | Constraint::Resource { ty, .. } => collect_join_candidate_ty(ty, &mut candidates),
-                Constraint::Class {
-                    arg: IClassArg::Ty(ty),
-                    ..
-                } => collect_join_candidate_ty(ty, &mut candidates),
-                Constraint::Try { target, result, .. } => {
-                    collect_join_candidate_ty(target, &mut candidates);
-                    collect_join_candidate_ty(result, &mut candidates);
                 }
                 Constraint::Refine(obligation) => {
-                    collect_join_candidate_ty(&obligation.from, &mut candidates);
-                    collect_join_candidate_ty(&obligation.to, &mut candidates);
                     if matches!(obligation.reason.kind, super::infer::ReasonKind::CallArg { index } if index >= 1)
                     {
-                        collect_join_candidate_ty(&obligation.to, &mut user_sources);
+                        collect_join_candidate_ty(&obligation.to, &mut candidates);
                     }
                 }
-                Constraint::Class { .. } | Constraint::EffSub { .. } => {}
+                Constraint::Base { .. }
+                | Constraint::OneOf { .. }
+                | Constraint::Equality { .. }
+                | Constraint::Key { .. }
+                | Constraint::Resource { .. }
+                | Constraint::Class { .. }
+                | Constraint::Try { .. }
+                | Constraint::EffSub { .. } => {}
             }
         }
-        for context in &self.value_contexts {
-            match &context.entry {
-                ValueCtxEntry::Binding { ty, .. } | ValueCtxEntry::Arg { ty, .. } => {
-                    collect_join_candidate_ty(ty, &mut candidates);
+        for obligation in &self.refine_obligations {
+            if matches!(obligation.reason.kind, super::infer::ReasonKind::CallArg { index } if index >= 1)
+            {
+                collect_join_candidate_ty(&obligation.to, &mut candidates);
+            }
+        }
+        // 呼ぶ関数の引数の型: 直接の呼び出しの頭の関数型の引数の型。
+        if let Some(probe) = self.inference_probe.as_deref() {
+            for (node, ty) in self.expr_types.iter() {
+                if !probe.call_head_nodes.contains(&node) {
+                    continue;
                 }
-                ValueCtxEntry::Fact { .. } => {}
+                if let ITy::Fn(function) = self.solver.zonk(ty) {
+                    for param in &function.params {
+                        collect_join_candidate_ty(param, &mut candidates);
+                    }
+                }
             }
         }
-        for (_, ty) in self.expr_types.iter() {
-            collect_join_candidate_ty(ty, &mut candidates);
-        }
-        let candidates: Vec<ITy> = candidates
-            .into_iter()
-            .filter(|candidate| {
-                !self.is_processor_relation_type(candidate)
-                    || user_sources.iter().any(|user| user == candidate)
-            })
-            .collect();
         if self.candidate_probe {
             self.inference_probe_mut().candidates = candidates.clone();
         }
@@ -1762,8 +1707,7 @@ impl<'a, 'd> Body<'a, 'd> {
             expr_types: BodyNodeMap::default(),
             candidate_joins,
             candidate_probe,
-            processor_relation_types: vec![],
-            user_annotation_types: vec![],
+            annotation_candidates: vec![],
             constructor_argument_types: vec![],
             join_candidates: vec![],
             fixed_joins,

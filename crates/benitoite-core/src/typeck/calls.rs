@@ -2194,18 +2194,6 @@ fn resolve_arguments(
         source_function,
         direct_values.as_deref(),
     );
-    let field_accessor = call.direct_callee.is_some_and(|id| {
-        matches!(
-            ctx.decls.resolved.bindings.get(id).map(|b| &b.kind),
-            Some(BindingKind::Field { .. })
-        )
-    }) || ctx
-        .processor_relation_types
-        .iter()
-        .any(|known| known == &source_function.ret);
-    if field_accessor {
-        ctx.record_processor_relation_type(&expected_ret);
-    }
     // 依存する失敗の型も引数の値の項かスロットへ写す。値の引数から決まる
     // 失敗の型（`uses Failure.Fail[Integer{v | v = n}]` の n など）を、呼び出しの
     // 効果で宣言した型と直接に比べられるようにする。

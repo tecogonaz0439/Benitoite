@@ -1711,16 +1711,13 @@ fn data_eq_free_queries_keep_baseline_proof_steps() {
                 ("pos", "type", "unproved", 3491),
                 ("size", "type", "proved", 5102),
                 ("size2", "type", "stepsExceeded", 100000),
-                // 候補の推論の照会。`size2` の `List.length` の呼出しの型引数に
-                // 候補の述語から推論を試す照会が二つ増え、最後の照会の歩数は変わらない。
-                // 合流の候補が合流の位置で見える局所を読めるようになり、`R` の欄の
-                // 候補が増えたため、候補の照会は残りの上限を使い切るまで続く。
-                ("size2", "type", "stepsExceeded", 24761),
-                ("size2", "type", "unproved", 6784),
-                ("size2", "type", "unproved", 8765),
-                ("size2", "type", "unproved", 18929),
-                ("size2", "type", "unproved", 20203),
-                ("size2", "type", "unproved", 20558),
+                // 候補の推論の照会。候補の集め先を四つ（囲む関数の署名、本体の注釈、
+                // 呼ぶ関数の引数の型、構成子の引数の型）に絞ったため、`size2` の
+                // `List.length` の呼出しの型引数に推論を試す候補の照会は、残りの候補を
+                // 持たない二つの照会（各 5391 歩）だけになり、最後の通常の照会の歩数は
+                // 変わらない。
+                ("size2", "type", "unproved", 5391),
+                ("size2", "type", "unproved", 5391),
             ],
         ),
         (

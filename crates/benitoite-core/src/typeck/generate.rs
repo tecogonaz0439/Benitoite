@@ -833,22 +833,17 @@ pub(super) fn name(ctx: &mut Body<'_, '_>, e: &NameExpr, direct_with: bool) -> I
             // ままにし、関係は欄の束縛を鍵にした `record_refinements` から結果へ足す。
             // 関係は自己（番号 0）と引数（番号 1）だけを読み、呼び出しは関係を持つ署名の
             // 結果として引数を値の項かスロットへ置き換える。
-            let relation = ctx.decls.out.record_refinements.get(id).cloned();
-            match (relation, function) {
-                (Some(pred), ITy::Fn(inner)) => {
-                    let ret = ITy::Refined(Box::new(IRefinedTy {
+            match (ctx.decls.out.record_refinements.get(id).cloned(), function) {
+                (Some(pred), ITy::Fn(inner)) => ITy::Fn(Box::new(IFnTy {
+                    contract: inner.contract.clone(),
+                    params: inner.params.clone(),
+                    ret: ITy::Refined(Box::new(IRefinedTy {
                         base: inner.ret.clone(),
                         binder: BinderName("value".to_string()),
                         pred: crate::types::refine::SharedPred::new(pred),
-                    }));
-                    ctx.record_processor_relation_type(&ret);
-                    ITy::Fn(Box::new(IFnTy {
-                        contract: inner.contract.clone(),
-                        params: inner.params.clone(),
-                        ret,
-                        effect: inner.effect.clone(),
-                    }))
-                }
+                    })),
+                    effect: inner.effect.clone(),
+                })),
                 (_, function) => function,
             }
         }

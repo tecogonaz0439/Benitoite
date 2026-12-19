@@ -13621,17 +13621,17 @@ fn destination_rule_follows_lean() {
             "type Pos = Integer{v | 0 < v}\nfunction mk[T](x: T) -> function(value: T) -> Unit\n  return lambda(value) ()\nend function\ndata Sink[T]\n  Sink(function(value: T) -> Unit)\nend data\nfunction takesInt(value: Integer) -> Unit\n  ()\nend function\nfunction mkSink[T](x: T) -> Sink[T]\n  return Sink.Sink(lambda(value) ())\nend function\nfunction f() -> Unit\n  bind h: Sink[Pos] <- mkSink(x: 0)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
-        // Lean の `E_CallDirect` / `Ty.LeQ.data` と照合する。Pos と Nat が揃わないので、T は出どころの Integer に決める。
+        // 注釈の内側の Pos/Nat が候補になり、T を Pos に推論して両方の位置を満たす（候補が無ければ出どころの Integer に決まり E0474）。
         (
             "p3/d01",
             "type Pos = Integer{v | 0 < v}\ntype Nat = Integer{v | 0 <= v}\ntype Small = Integer{v | v < 3}\nfunction need(n: Pos) -> Unit\n  ()\nend function\nfunction needL(xs: List[Pos]) -> Unit\n  ()\nend function\nfunction idT[T](x: T) -> T\n  return x\nend function\nfunction takeL(n: Integer, xs: List[Integer{v | v < n}]) -> Unit\n  ()\nend function\nfunction both[T](x: T) -> Result[T, T]\n  return Result.Ok(x)\nend function\nfunction f() -> Unit\n  bind r: Result[Pos, Nat] <- both(x: 1)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n",
-            Some(C::E0474),
+            None,
         ),
-        // Lean の対応: E_CallDirect / Ty.LeQ.data。NatとPosの順序でも同じ拒否。含意で強い層を選ばない。
+        // 注釈の内側の Pos/Nat が候補になり、T を Pos に推論して両方の位置を満たす（候補が無ければ出どころの Integer に決まり E0474）。
         (
             "p3/d02",
             "type Pos = Integer{v | 0 < v}\ntype Nat = Integer{v | 0 <= v}\ntype Small = Integer{v | v < 3}\nfunction need(n: Pos) -> Unit\n  ()\nend function\nfunction needL(xs: List[Pos]) -> Unit\n  ()\nend function\nfunction idT[T](x: T) -> T\n  return x\nend function\nfunction takeL(n: Integer, xs: List[Integer{v | v < n}]) -> Unit\n  ()\nend function\nfunction both[T](x: T) -> Result[T, T]\n  return Result.Ok(x)\nend function\nfunction f() -> Unit\n  bind r: Result[Nat, Pos] <- both(x: 1)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n",
-            Some(C::E0474),
+            None,
         ),
         // Lean の対応: E_CallDirect / TypeArgsLe.invariant_cons。Reference.getのTを入力Reference[Integer]から決め、needの義務で断る。
         (
@@ -13639,17 +13639,17 @@ fn destination_rule_follows_lean() {
             "type Pos = Integer{v | 0 < v}\nfunction need(n: Pos) -> Unit\n  ()\nend function\nfunction idT[T](x: T) -> T\n  return x\nend function\nfunction f() -> Unit uses State\n  bind r <- Reference.new(3)\n  need(n: Reference.get(r))\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             Some(C::E0474),
         ),
-        // 値 1 を先に渡す場合の Lean の規則は E_CallDirect / Ty.LeQ.data。層なしとPosが揃わないので出どころから決める。
+        // 注釈の内側の Pos が候補になり、T を Pos に推論するため受理する（候補が無ければ出どころから決まり E0474）。
         (
             "p3/d04-one",
             "type Pos = Integer{v | 0 < v}\ntype Nat = Integer{v | 0 <= v}\ntype Small = Integer{v | v < 3}\nfunction need(n: Pos) -> Unit\n  ()\nend function\nfunction needL(xs: List[Pos]) -> Unit\n  ()\nend function\nfunction idT[T](x: T) -> T\n  return x\nend function\nfunction takeL(n: Integer, xs: List[Integer{v | v < n}]) -> Unit\n  ()\nend function\nfunction both[T](x: T) -> Result[T, T]\n  return Result.Ok(x)\nend function\nfunction f() -> Unit\n  bind r: Result[Pos, Integer] <- both(x: 1)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n",
-            Some(C::E0474),
+            None,
         ),
-        // 値 1 を後に渡す場合の Lean の規則は E_CallDirect / Ty.LeQ.data。層なしとPosが揃わないので出どころから決める。
+        // 注釈の内側の Pos が候補になり、T を Pos に推論するため受理する（候補が無ければ出どころから決まり E0474）。
         (
             "p3/d05-one",
             "type Pos = Integer{v | 0 < v}\ntype Nat = Integer{v | 0 <= v}\ntype Small = Integer{v | v < 3}\nfunction need(n: Pos) -> Unit\n  ()\nend function\nfunction needL(xs: List[Pos]) -> Unit\n  ()\nend function\nfunction idT[T](x: T) -> T\n  return x\nend function\nfunction takeL(n: Integer, xs: List[Integer{v | v < n}]) -> Unit\n  ()\nend function\nfunction both[T](x: T) -> Result[T, T]\n  return Result.Ok(x)\nend function\nfunction f() -> Unit\n  bind r: Result[Integer, Pos] <- both(x: 1)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n",
-            Some(C::E0474),
+            None,
         ),
         // Lean: E_CallDirect / valTelInfo / TypeArgsLe.invariant_cons。束縛の注釈の
         // 不変の位置から T = Month を決め、3 を Month で検査する。
@@ -17090,4 +17090,68 @@ fn record_field_candidates_require_annotations_and_ignore_unrelated_records() {
     assert!(!base.is_empty());
     assert_eq!(work(&unused), base);
     assert_eq!(work(&param), base);
+}
+
+#[test]
+fn call_result_candidates_are_limited_to_four_sources() {
+    let main = "function main() -> Unit\n  ()\nend function\n";
+    let limit = "function limit() -> Integer{v | v <= 10}\n  return 10\nend function\n";
+    let fold = "  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n";
+    let ret_mid = format!(
+        "{limit}function f(xs: List[Integer]) -> Integer{{v | 0 <= v}}\n  bind top <- limit()\n{fold}  return r\nend function\n{main}"
+    );
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", &ret_mid)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|d| d.code == Some(crate::diag::DiagCode::E0474)),
+        "{diagnostics:#?}"
+    );
+    let ret_mid_annot = format!(
+        "function f(xs: List[Integer]) -> Integer{{v | 0 <= v}}\n  bind r: Integer{{v | 0 <= v and v <= 10}} <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\n{main}"
+    );
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", &ret_mid_annot)], false);
+    assert!(
+        diagnostics.iter().all(|d| !d.is_error()),
+        "{diagnostics:#?}"
+    );
+    let plain = format!(
+        "function f(xs: List[Integer]) -> Integer{{v | 0 <= v}}\n{fold}  return r\nend function\n{main}"
+    );
+    let unrelated = format!(
+        "{limit}function f(xs: List[Integer]) -> Integer{{v | 0 <= v}}\n  bind top <- limit()\n{fold}  return r\nend function\n{main}"
+    );
+    let annot_extra = format!(
+        "{limit}function f(xs: List[Integer]) -> Integer{{v | 0 <= v}}\n  bind top <- limit()\n  bind r: Integer{{v | 0 <= v and v <= 10}} <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\n{main}"
+    );
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", &annot_extra)], false);
+    assert!(
+        diagnostics.iter().all(|d| !d.is_error()),
+        "{diagnostics:#?}"
+    );
+    let work = |source: &str, accept: bool| {
+        let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+        if accept {
+            assert!(
+                diagnostics.iter().all(|d| !d.is_error()),
+                "{diagnostics:#?}"
+            );
+        } else {
+            assert!(
+                diagnostics
+                    .iter()
+                    .any(|d| d.code == Some(crate::diag::DiagCode::E0474)),
+                "{diagnostics:#?}"
+            );
+        }
+        out.condition_work
+            .iter()
+            .filter(|work| work.candidate_binding.is_some())
+            .map(|work| (work.queries, work.total_used))
+            .collect::<Vec<_>>()
+    };
+    let base = work(&plain, false);
+    assert!(!base.is_empty());
+    assert_eq!(work(&unrelated, false), base);
+    assert_eq!(work(&annot_extra, true), work(&ret_mid_annot, true));
 }
