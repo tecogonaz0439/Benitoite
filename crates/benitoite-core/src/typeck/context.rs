@@ -139,8 +139,10 @@ pub(super) struct JoinRecord {
     pub list_node: Option<NodeId>,
     /// 候補の結合を試すか（`.ite`・`.elseIf`・`match`）。ハンドラとリストは試さない。
     pub candidates: bool,
-    /// 案内の型を書く `.ite`・`.elseIf` の節点。
+    /// 案内の型を書く `.ite`・`.elseIf`・`match` の節点。
     pub guide_node: Option<NodeId>,
+    /// 合流の案内が `match` の結果型として書かれるか。
+    pub match_guide: bool,
 }
 
 /// 合流の一つの出どころ。値の項は出どころの式の値の候補として持ち、注釈の位置へ
@@ -413,6 +415,8 @@ pub(super) struct Body<'a, 'd> {
     pub clause_range_params: BodyNodeMap<Vec<String>>,
     pub matches: Vec<(MatchInfo, ITy)>,
     pub lambda_returns: Vec<(Block, ITy)>,
+    /// `if`・ブロックが全ての経路で戻らないかの、本体の中の一度だけの計算結果。
+    pub never_returns_cache: std::cell::RefCell<HashMap<NodeId, bool>>,
     /// いま本体を検査しているラムダのノード（外側から内側の順）。
     /// 開いた範囲の組み込みの呼び出しを、宣言した潜在エフェクトと比べる。
     pub lambda_stack: Vec<NodeId>,
@@ -570,10 +574,9 @@ impl<'a, 'd> Body<'a, 'd> {
             return;
         }
         let mut candidates = Vec::new();
-        for param in &self.scheme.params {
-            collect_join_candidate_ty(&lift(param), &mut candidates);
+        if let Some(ret) = &self.ret {
+            collect_join_candidate_ty(ret, &mut candidates);
         }
-        collect_join_candidate_ty(&lift(&self.scheme.ret), &mut candidates);
         for constraint in &self.constraints {
             match constraint {
                 Constraint::Equal {
@@ -635,7 +638,7 @@ impl<'a, 'd> Body<'a, 'd> {
         self.join_candidates = candidates
             .into_iter()
             .filter(|candidate| match candidate {
-                ITy::Refined(refined) => !refined.pred.has_free_value(),
+                ITy::Refined(refined) => !refined.pred.has_unbindable_free_value(),
                 ITy::Var(_)
                 | ITy::Con(..)
                 | ITy::Fn(_)
@@ -840,7 +843,8 @@ impl<'a, 'd> Body<'a, 'd> {
             .out
             .condition_work
             .split_off(condition_work_start);
-        self.record_inference_candidate_work(inference_work);
+        let mut leaf_recorder =
+            super::refine_check::ConditionRecorder::new(self.decls.record_attempts, true);
         let inference_diagnostics = self.diagnostics.split_off(diagnostics_before);
         for diagnostic in inference_diagnostics {
             if diagnostic.kind == crate::diag::ReportKind::Internal {
@@ -848,11 +852,13 @@ impl<'a, 'd> Body<'a, 'd> {
             }
         }
         let Some(mode) = self.inference_check.take() else {
+            self.finish_inference_work(inference_work, leaf_recorder);
             state.stopped = true;
             return InferenceStepResult::Stopped;
         };
         state.remaining = mode.remaining;
         if mode.exhausted {
+            self.finish_inference_work(inference_work, leaf_recorder);
             state.exhausted = true;
             return InferenceStepResult::Exhausted;
         }
@@ -865,6 +871,7 @@ impl<'a, 'd> Body<'a, 'd> {
             .to_vec();
         let mut removed = false;
         let mut stopped = false;
+        let mut exhausted = false;
         for result in results {
             if matches!(result.verdict, RefineVerdict::Accepted { .. }) {
                 continue;
@@ -877,7 +884,12 @@ impl<'a, 'd> Body<'a, 'd> {
                 stopped = true;
                 break;
             };
-            let outcome_kind = self.attribute_inference_failure(&outcome, &result.verdict, state);
+            let outcome_kind = self.attribute_inference_failure(
+                &outcome,
+                &result.verdict,
+                state,
+                &mut leaf_recorder,
+            );
             match outcome_kind {
                 super::inference::InferenceFailureOutcome::Removed => removed = true,
                 super::inference::InferenceFailureOutcome::Stop => {
@@ -885,10 +897,19 @@ impl<'a, 'd> Body<'a, 'd> {
                     break;
                 }
                 super::inference::InferenceFailureOutcome::Exhausted => {
-                    state.exhausted = true;
-                    return InferenceStepResult::Exhausted;
+                    exhausted = true;
+                    break;
                 }
             }
+        }
+        let work_failed = self.finish_inference_work(inference_work, leaf_recorder);
+        if work_failed {
+            state.stopped = true;
+            return InferenceStepResult::Stopped;
+        }
+        if exhausted {
+            state.exhausted = true;
+            return InferenceStepResult::Exhausted;
         }
         if stopped {
             state.stopped = true;
@@ -899,6 +920,37 @@ impl<'a, 'd> Body<'a, 'd> {
         } else {
             InferenceStepResult::Converged
         }
+    }
+
+    fn finish_inference_work(
+        &mut self,
+        mut works: Vec<super::ConditionWork>,
+        recorder: super::refine_check::ConditionRecorder,
+    ) -> bool {
+        let mut failed = false;
+        match recorder.finish(0) {
+            Ok(work) if work.queries > 0 => works.push(work),
+            Ok(_) => {}
+            Err(failure) => {
+                let reason = match failure {
+                    super::refine_check::WorkFailure::Overflow => {
+                        "candidate inference leaf work exceeds u64"
+                    }
+                    super::refine_check::WorkFailure::Rejected(_) => {
+                        "candidate inference leaf proof was rejected"
+                    }
+                };
+                self.decls.diagnostics.push(internal_diagnostic(
+                    "check",
+                    reason,
+                    None,
+                    FaultThread::Stage,
+                ));
+                failed = true;
+            }
+        }
+        self.record_inference_candidate_work(works);
+        failed
     }
 
     fn record_inference_candidate_work(&mut self, works: Vec<super::ConditionWork>) {
@@ -967,10 +1019,11 @@ impl<'a, 'd> Body<'a, 'd> {
 
     /// 推論の失敗した義務から、結論に現れる候補の項を特定して除く。
     fn attribute_inference_failure(
-        &self,
+        &mut self,
         outcome: &RefineOutcome,
         verdict: &RefineVerdict,
         state: &mut super::inference::InferenceLoop,
+        recorder: &mut super::refine_check::ConditionRecorder,
     ) -> super::inference::InferenceFailureOutcome {
         use super::inference::InferenceFailureOutcome;
         match verdict {
@@ -1117,11 +1170,17 @@ impl<'a, 'd> Body<'a, 'd> {
                                         from: site.from.clone(),
                                         to: Ty::refined(base.clone(), binder.clone(), leaf.clone()),
                                     };
-                                    match super::refine_check::decide_site_query(
+                                    recorder.begin_attempt(
+                                        outcome,
+                                        &outcome.ctx,
+                                        &self.match_slot_calls,
+                                    );
+                                    match super::refine_check::decide_site_query_recorded(
                                         outcome,
                                         &leaf_site,
                                         &self.decls.out.adts,
                                         limit,
+                                        recorder,
                                     ) {
                                         Ok(result) => (
                                             matches!(
@@ -1130,7 +1189,13 @@ impl<'a, 'd> Body<'a, 'd> {
                                             ),
                                             result.usage.used,
                                         ),
-                                        Err(_) => {
+                                        Err(error) => {
+                                            self.decls.diagnostics.push(internal_diagnostic(
+                                                "check",
+                                                &format!("inference leaf query failed: {error:?}"),
+                                                None,
+                                                FaultThread::Stage,
+                                            ));
                                             mark_outcome_positions(outcome, state);
                                             return InferenceFailureOutcome::Stop;
                                         }
@@ -1140,13 +1205,19 @@ impl<'a, 'd> Body<'a, 'd> {
                                         to: Ty::refined(base.clone(), binder.clone(), leaf.clone()),
                                         ..outcome.clone()
                                     };
-                                    let verdict =
-                                        super::refine_check::check_outcome_with_declarations(
-                                            &leaf_outcome,
-                                            &self.decls.out.data_variances,
-                                            &self.decls.out.adts,
-                                            limit,
-                                        );
+                                    recorder.begin_attempt(
+                                        &leaf_outcome,
+                                        &leaf_outcome.ctx,
+                                        &self.match_slot_calls,
+                                    );
+                                    let (verdict, _) = super::refine_check::check_outcome_recorded(
+                                        &leaf_outcome,
+                                        &self.decls.out.data_variances,
+                                        &self.decls.out.adts,
+                                        limit,
+                                        super::ConditionAttempt::Full,
+                                        recorder,
+                                    );
                                     match &verdict {
                                         RefineVerdict::Accepted { usage } => (
                                             true,
@@ -1158,8 +1229,17 @@ impl<'a, 'd> Body<'a, 'd> {
                                         RefineVerdict::NotProved { outcome, .. } => {
                                             (false, outcome.usage.used)
                                         }
-                                        RefineVerdict::Mismatch(_)
-                                        | RefineVerdict::QueryFailed(_) => (false, 0),
+                                        RefineVerdict::QueryFailed(error) => {
+                                            self.decls.diagnostics.push(internal_diagnostic(
+                                                "check",
+                                                &format!("inference leaf query failed: {error:?}"),
+                                                None,
+                                                FaultThread::Stage,
+                                            ));
+                                            mark_outcome_positions(outcome, state);
+                                            return InferenceFailureOutcome::Stop;
+                                        }
+                                        RefineVerdict::Mismatch(_) => (false, 0),
                                     }
                                 };
                                 state.remaining.value = state.remaining.value.saturating_sub(used);
@@ -1269,11 +1349,33 @@ impl<'a, 'd> Body<'a, 'd> {
             if !probe.call_head_nodes.contains(&node) {
                 continue;
             }
+            let Some(binding) = self.decls.reference(node) else {
+                continue;
+            };
+            let Some(scheme) = self.decls.out.decl_types.get(binding) else {
+                continue;
+            };
+            if self.decls.resolved.externals.get(binding).is_some()
+                || self.decls.index.failure_raise() == Some(binding)
+            {
+                continue;
+            }
             let context = probe.type_arg_contexts.get(&node).copied().flatten();
             for (index, argument) in args.iter().enumerate() {
                 let super::context::IArg::Ty(ty) = argument else {
                     continue;
                 };
+                let Some(param) = scheme.type_params.get(index) else {
+                    continue;
+                };
+                if param.builtin.is_some()
+                    || scheme
+                        .class_constraints
+                        .iter()
+                        .any(|constraint| usize::try_from(constraint.param).ok() == Some(index))
+                {
+                    continue;
+                }
                 let zonked = self.solver.zonk(ty);
                 if self.solver.unresolved_type(&zonked) || self.solver.contains_error(&zonked) {
                     continue;
@@ -1320,7 +1422,8 @@ impl<'a, 'd> Body<'a, 'd> {
         visit(&self.solver, ty, binders)
     }
 
-    /// 義務の型か文脈の型が、推論の位置の束縛子を含むか。
+    /// 義務の型と値が、推論の位置の束縛子を持つ型を参照するか。
+    /// 文脈の鎖のうち、義務が読む局所とその局所の型が読む局所だけを辿る。
     fn obligation_mentions_inference(
         &self,
         obligation: &RefineObligation,
@@ -1331,14 +1434,68 @@ impl<'a, 'd> Body<'a, 'd> {
         {
             return true;
         }
-        self.value_context_chain_refs(obligation.ctx)
-            .iter()
-            .any(|entry| match entry {
-                ValueCtxEntry::Binding { ty, .. } | ValueCtxEntry::Arg { ty, .. } => {
-                    self.ty_mentions_inference(ty, binders)
+        let mut pending_locals = Vec::new();
+        collect_ty_locals(&obligation.from, &mut pending_locals);
+        collect_ty_locals(&obligation.to, &mut pending_locals);
+        let mut pending_slots = Vec::new();
+        collect_ty_slots(&obligation.from, &mut pending_slots);
+        collect_ty_slots(&obligation.to, &mut pending_slots);
+        if let Some(value) = &obligation.value {
+            collect_term_locals(value, &mut pending_locals);
+            collect_term_slots(value, &mut pending_slots);
+        }
+        let chain = self.value_context_chain_refs(obligation.ctx);
+        let mut binding_types: HashMap<BindingId, &ITy> = HashMap::new();
+        let mut arg_types: HashMap<(NodeId, u32), &ITy> = HashMap::new();
+        for entry in chain {
+            match entry {
+                ValueCtxEntry::Binding { binding, ty } => {
+                    binding_types.entry(*binding).or_insert(ty);
                 }
-                ValueCtxEntry::Fact { .. } => false,
-            })
+                ValueCtxEntry::Arg {
+                    call, index, ty, ..
+                } => {
+                    arg_types.entry((*call, *index)).or_insert(ty);
+                }
+                ValueCtxEntry::Fact { .. } => {}
+            }
+        }
+        let mut seen_locals = HashSet::new();
+        let mut seen_slots = HashSet::new();
+        loop {
+            let mut progressed = false;
+            while let Some(binding) = pending_locals.pop() {
+                if !seen_locals.insert(binding) {
+                    continue;
+                }
+                let Some(ty) = binding_types.get(&binding).copied() else {
+                    continue;
+                };
+                if self.ty_mentions_inference(ty, binders) {
+                    return true;
+                }
+                collect_ty_locals(ty, &mut pending_locals);
+                collect_ty_slots(ty, &mut pending_slots);
+                progressed = true;
+            }
+            while let Some(slot) = pending_slots.pop() {
+                if !seen_slots.insert(slot) {
+                    continue;
+                }
+                let Some(ty) = arg_types.get(&slot).copied() else {
+                    continue;
+                };
+                if self.ty_mentions_inference(ty, binders) {
+                    return true;
+                }
+                collect_ty_locals(ty, &mut pending_locals);
+                collect_ty_slots(ty, &mut pending_slots);
+                progressed = true;
+            }
+            if !progressed {
+                return false;
+            }
+        }
     }
 
     /// 候補の結合を、枝の事実・腕の事実・束縛の関係を実体化した後の型と文脈で選ぶ。
@@ -1575,6 +1732,7 @@ impl<'a, 'd> Body<'a, 'd> {
             return_annotation: None,
             expr_stmts: HashMap::new(),
             body_returns: HashMap::new(),
+            never_returns_cache: std::cell::RefCell::new(HashMap::new()),
             reported_body_values: HashSet::new(),
             lambda_body_ends: HashMap::new(),
             block_exits: vec![],
@@ -2449,11 +2607,23 @@ impl<'a, 'd> Body<'a, 'd> {
         } else {
             note.failed_positions.join(", ")
         };
-        let text = crate::diag::extra_text(
-            crate::diag::DiagCode::E0474,
-            "inference_attempt",
-            &[("candidates", candidates), ("positions", positions)],
-        );
+        let text = if note.exhausted {
+            crate::diag::extra_text(
+                crate::diag::DiagCode::E0474,
+                "inference_attempt_exhausted",
+                &[
+                    ("candidates", candidates),
+                    ("positions", positions),
+                    ("limit", note.limit_value.to_string()),
+                ],
+            )
+        } else {
+            crate::diag::extra_text(
+                crate::diag::DiagCode::E0474,
+                "inference_attempt",
+                &[("candidates", candidates), ("positions", positions)],
+            )
+        };
         for diagnostic in &mut self.diagnostics {
             if diagnostic.code == Some(crate::diag::DiagCode::E0474)
                 && diagnostic.is_error()
@@ -2583,10 +2753,19 @@ impl<'a, 'd> Body<'a, 'd> {
                 .iter()
                 .map(|(node, refined)| (*node, refined.clone()))
                 .collect();
+            let match_nodes: HashSet<NodeId> = self
+                .joins
+                .iter()
+                .filter(|record| record.match_guide)
+                .filter_map(|record| record.guide_node)
+                .collect();
             for (node, refined) in auto {
                 let ty = self
                     .solver
                     .finalize(&ITy::Refined(Box::new(refined)), self.decls.resolved);
+                if match_nodes.contains(&node) {
+                    self.decls.out.expr_types.insert(node, ty.clone());
+                }
                 self.decls.out.join_guides.insert(node, ty);
             }
         }
@@ -3936,7 +4115,10 @@ impl<'a, 'd> Body<'a, 'd> {
     /// 見つかった局所が全て揃った時点で辿るのを止める（局所は直近の束縛ほど近い）。
     /// 案内の型に書ける局所と、その値の sort。合流の位置の値の文脈の
     /// `Binding` に在る局所だけを、近い側を優先して集める。
-    fn guide_local_sorts(&self, context: Option<ValueCtxId>) -> HashMap<BindingId, Sort> {
+    pub(super) fn guide_local_sorts(
+        &self,
+        context: Option<ValueCtxId>,
+    ) -> HashMap<BindingId, Sort> {
         let mut sorts = HashMap::new();
         let mut current = context;
         while let Some(id) = current {
@@ -4981,17 +5163,16 @@ impl<'a, 'd> Body<'a, 'd> {
         let Some(node) = record.guide_node else {
             return;
         };
-        if matches!(self.solver.zonk(&ITy::Var(record.var)), ITy::Refined(_)) {
-            return;
-        }
-        let ITy::Refined(refined) = self.solver.zonk(to) else {
+        let ITy::Refined(destination) = self.solver.zonk(to) else {
             return;
         };
-        if self.solver.unresolved_type(&refined.base) || self.solver.contains_error(&refined.base) {
+        if self.solver.unresolved_type(&destination.base)
+            || self.solver.contains_error(&destination.base)
+        {
             return;
         }
-        let core = super::generate::erase_refinements(&refined.base)
-            .unwrap_or_else(|| refined.base.clone());
+        let core = super::generate::erase_refinements(&destination.base)
+            .unwrap_or_else(|| destination.base.clone());
         if core.has_refinement()
             || self.solver.unresolved_type(&core)
             || self.solver.contains_error(&core)
@@ -5013,17 +5194,140 @@ impl<'a, 'd> Body<'a, 'd> {
         if !super::refine_ctx::auto_guide_formation_ok(
             &self.decls.out.adts,
             &core_ty,
-            refined.as_ref(),
+            destination.as_ref(),
             &local_sorts,
         ) {
             return;
         }
-        if let Some(existing) = self.auto_join_guides.get_mut(&node) {
-            let combined = Pred::and((*existing.pred).clone(), (*refined.pred).clone());
-            existing.pred = crate::types::refine::SharedPred::new(combined);
+        // 元の案内（候補で選んだもの、又は今の規則の合流が持つ篩）を残し、
+        // 行き先の篩を連言に足す。どちらの型も、合流の位置で書ける形で
+        // なければ案内にしない。
+        let mut combined = if let Some(existing) = self.auto_join_guides.get(&node).cloned() {
+            existing
         } else {
-            self.auto_join_guides.insert(node, refined.as_ref().clone());
+            let fixed = match self.fixed_joins.get(&node) {
+                Some(ITy::Refined(fixed)) => Some((**fixed).clone()),
+                Some(
+                    ITy::Var(_)
+                    | ITy::Con(..)
+                    | ITy::Fn(_)
+                    | ITy::Param(_)
+                    | ITy::App(..)
+                    | ITy::Rigid { .. }
+                    | ITy::Error,
+                )
+                | None => None,
+            };
+            let current = match self.solver.zonk(&ITy::Var(record.var)) {
+                ITy::Refined(current) => Some(*current),
+                ITy::Var(_)
+                | ITy::Con(..)
+                | ITy::Fn(_)
+                | ITy::Param(_)
+                | ITy::App(..)
+                | ITy::Rigid { .. }
+                | ITy::Error => None,
+            };
+            match fixed.or(current) {
+                Some(base) => {
+                    let base_core = super::generate::erase_refinements(&base.base)
+                        .unwrap_or_else(|| base.base.clone());
+                    if base_core != core
+                        || !super::refine_ctx::auto_guide_formation_ok(
+                            &self.decls.out.adts,
+                            &core_ty,
+                            &base,
+                            &local_sorts,
+                        )
+                    {
+                        return;
+                    }
+                    base
+                }
+                None => {
+                    self.auto_join_guides
+                        .insert(node, destination.as_ref().clone());
+                    return;
+                }
+            }
+        };
+        let mut leaves = Vec::new();
+        crate::types::refine::extend_conjuncts(&mut leaves, &combined.pred);
+        let mut added = Vec::new();
+        crate::types::refine::extend_conjuncts(&mut added, &destination.pred);
+        for leaf in added {
+            if !leaves.contains(&leaf) {
+                leaves.push(leaf);
+            }
         }
+        combined.pred =
+            crate::types::refine::SharedPred::new(crate::types::refine::and_of_conjuncts(leaves));
+        self.auto_join_guides.insert(node, combined);
+    }
+
+    /// 合流の案内が推論の位置の型に依存しないか。依存する案内は、候補を
+    /// 除いた後の反復に固定しない（最後の検査で改めて選ぶ）。
+    pub(super) fn join_guide_independent_of_inference(
+        &self,
+        node: NodeId,
+        ty: &crate::types::Ty,
+        binders: &HashSet<String>,
+    ) -> bool {
+        let lifted = lift(ty);
+        if self.ty_mentions_inference(&lifted, binders) {
+            return false;
+        }
+        let Some(record) = self
+            .joins
+            .iter()
+            .find(|record| record.guide_node == Some(node))
+        else {
+            return true;
+        };
+        for source in &record.sources {
+            if self.ty_mentions_inference(&source.ty, binders) {
+                return false;
+            }
+            if self
+                .value_context_chain_refs(source.branch_ctx)
+                .iter()
+                .any(|entry| match entry {
+                    ValueCtxEntry::Binding { ty, .. } | ValueCtxEntry::Arg { ty, .. } => {
+                        self.ty_mentions_inference(ty, binders)
+                    }
+                    ValueCtxEntry::Fact { .. } => false,
+                })
+            {
+                return false;
+            }
+        }
+        true
+    }
+
+    /// 合流の変数の内側にある合流の変数を、内側から順に集める。
+    fn nested_join_vars(&self, var: TyVar) -> Vec<TyVar> {
+        fn visit(ctx: &Body<'_, '_>, var: TyVar, out: &mut Vec<TyVar>, seen: &mut BTreeSet<u32>) {
+            let Some(index) = ctx.join_index.get(&var.0).copied() else {
+                return;
+            };
+            let Some(record) = ctx.joins.get(index) else {
+                return;
+            };
+            for source in &record.sources {
+                let ITy::Var(inner) = &source.ty else {
+                    continue;
+                };
+                if *inner == record.var || !seen.insert(inner.0) {
+                    continue;
+                }
+                visit(ctx, *inner, out, seen);
+                out.push(*inner);
+            }
+        }
+        let mut out = Vec::new();
+        let mut seen = BTreeSet::new();
+        visit(self, var, &mut out, &mut seen);
+        out
     }
 
     /// 合流の変数を出どころとする義務を、各出どころから同じ行き先への義務に分ける。
@@ -5109,7 +5413,11 @@ impl<'a, 'd> Body<'a, 'd> {
             let Some(to) = self.refine_obligations.get(index).map(|o| o.to.clone()) else {
                 continue;
             };
-            self.note_auto_join_guide(var, &to);
+            let mut guide_vars = self.nested_join_vars(var);
+            guide_vars.push(var);
+            for guide_var in guide_vars {
+                self.note_auto_join_guide(guide_var, &to);
+            }
             let first_base = first.base.clone();
             if let Some(obligation) = self.refine_obligations.get_mut(index) {
                 *obligation = first.into_obligation(to.clone());
@@ -5856,6 +6164,12 @@ impl<'a, 'd> Body<'a, 'd> {
         // 照会を作り、その後で交換の `return` の型を書く。
         if self.inference_check.is_none() {
             self.check_exit_or_versions(&closings, def, limit);
+        } else {
+            // 推論の反復では、or の版の事実の照会は候補の照会として記録する
+            // 経路がまだ無いため、この検証を行わない。反復は候補の割り当てを
+            // 試すだけで、事実の採否は最後の検査が同じ上限で決める（設計書
+            // 02-05「Branch and matching facts」）。最後の検査で落ちた候補は
+            // 推論全体と一緒に捨てるので、受理の根拠に残らない。
         }
         self.record_exit_return_types();
         Some((def, limit, closings))

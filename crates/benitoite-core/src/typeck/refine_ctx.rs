@@ -1114,18 +1114,21 @@ pub(super) fn candidate_join_type(
             return None;
         }
     }
+    let local_sorts = ctx.guide_local_sorts(Some(first.ctx));
     let mut remaining = limit;
     let mut accepted = Vec::new();
     let mut binder = None;
     for candidate in &ctx.join_candidates {
+        if remaining.value == 0 {
+            break;
+        }
         let ITy::Refined(refined) = candidate else {
             continue;
         };
         let base = solver.zonk(&refined.base);
         if base != core
-            || refined.pred.has_free_value()
             || !guide_type_supported(&refined.base)
-            || !candidate_formation_ok(ctx, solver, refined, &core)
+            || !candidate_formation_ok(ctx, solver, refined, &core, &local_sorts)
         {
             continue;
         }
@@ -1207,15 +1210,11 @@ pub(super) fn candidate_formation_ok(
     solver: &Solver,
     refined: &IRefinedTy,
     core: &ITy,
+    locals: &std::collections::HashMap<BindingId, Sort>,
 ) -> bool {
     let core = solver.finalize(core, ctx.decls.resolved);
     guide_type_supported(&refined.base)
-        && guide_formation_ok(
-            &ctx.decls.out.adts,
-            &core,
-            refined,
-            &std::collections::HashMap::new(),
-        )
+        && guide_formation_ok(&ctx.decls.out.adts, &core, refined, locals)
 }
 
 /// 行き先の閉じた篩型から作る案内。参照する局所は、位置の値の文脈で見える

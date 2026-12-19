@@ -3463,17 +3463,17 @@ pub(super) fn check_recorded(
         super::scope::Inputs::collect(asts, modules, resolved, &d.out.decl_types, &d.out.impls);
     d.out.scope_inputs = std::mem::take(&mut d.scope_inputs).finish();
     super::consts::check(&mut d);
-    d.out.skipped_bodies = super::reachable::check_bodies(&mut d, modules, asts, resolved, bodies);
     for (node, ty) in fixed_output.iter() {
         d.out.join_guides.insert(node, ty.clone());
     }
+    d.out.skipped_bodies = super::reachable::check_bodies(&mut d, modules, asts, resolved, bodies);
     d.out
         .scope_inputs
         .finish_interpolations(d.scope_inputs.interpolation_map());
-    super::scoped_calls::accept_program(&mut d);
     if d.candidate_probe {
         return (d.out, d.diagnostics);
     }
+    super::scoped_calls::accept_program(&mut d);
     let tables = super::interval::input::InputTables {
         resolved,
         constants: &d.out.consts,

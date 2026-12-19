@@ -693,6 +693,7 @@ impl LayerState {
                 list_node: Some(node),
                 candidates: false,
                 guide_node: None,
+                match_guide: false,
             });
         }
     }
@@ -2322,6 +2323,7 @@ impl LayerState {
             list_node: None,
             candidates: false,
             guide_node: None,
+            match_guide: false,
         };
         crate::typeck::refine_ctx::join_type(solver, ctx, &record, solver.join_limit(ctx))
             .and_then(|ty| flatten(&ty).first().cloned().flatten())

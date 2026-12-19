@@ -141,6 +141,11 @@ impl<T> NodeMap<T> {
         }
     }
 
+    pub fn remove(&mut self, id: NodeId) -> Option<T> {
+        let index = usize::try_from(id.0).ok()?;
+        self.slots.get_mut(index).and_then(Option::take)
+    }
+
     pub fn iter(&self) -> impl Iterator<Item = (NodeId, &T)> {
         self.slots.iter().enumerate().filter_map(|(i, v)| {
             let id = NodeId(u32::try_from(i).ok()?);

@@ -41,6 +41,10 @@ pub(crate) struct InferenceAttemptInfo {
     pub positions: Vec<String>,
     /// 候補を示せなかった位置の表示（重複を除き、出た順）。
     pub failed_positions: Vec<String>,
+    /// 推論の反復が証明の歩数の上限で打ち切られたか。
+    pub exhausted: bool,
+    /// 本体の証明の歩数の上限。
+    pub limit_value: u64,
 }
 
 /// ラムダの引数のうち、推論の位置になり得るものの記録。
@@ -232,6 +236,8 @@ impl InferenceLoop {
             candidates: self.candidates.clone(),
             positions,
             failed_positions,
+            exhausted: self.exhausted,
+            limit_value: self.limit.value,
         }
     }
 }

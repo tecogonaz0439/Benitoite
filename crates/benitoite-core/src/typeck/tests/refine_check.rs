@@ -16639,3 +16639,363 @@ fn rejected_certificate_on_discarded_candidate_query_is_an_internal_error() {
         assert_eq!(internal.len(), 1, "{name}: {diagnostics:#?}");
     }
 }
+
+#[test]
+fn inference_iterations_reset_body_output_records() {
+    let main = "function main() -> Unit\n  ()\nend function\n";
+    let accepted = [
+        (
+            "lambda_binding",
+            "function needPos(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction f(n: Integer{v | 0 < v}, k: Integer{v | v <= 5}) -> Integer\n  bind g <- lambda(x)\n    bind y <- x\n    return needPos(n: y)\n  end lambda\n  return g(n)\nend function\n",
+        ),
+        (
+            "if_lambda_binding",
+            "function needPos(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction f(c: Boolean, n: Integer{v | 0 < v}) -> Integer\n  bind z <- if c then 1 else 2 end if\n  bind g <- lambda(x)\n    bind y <- x\n    return needPos(n: y)\n  end lambda\n  return g(n)\nend function\n",
+        ),
+        (
+            "lambda_argument_if",
+            "function needPos(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction f(c: Boolean) -> Integer\n  bind g <- lambda(x)\n    bind y <- x\n    return needPos(n: y)\n  end lambda\n  return g(if c then 1 else 2 end if)\nend function\n",
+        ),
+        (
+            "fold_lambda_bindings",
+            "function needPos(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction f(xs: List[Integer{v | 0 < v}], k: Integer{v | v <= 5}) -> Integer{v | 0 <= v}\n  return List.fold(xs: xs, initial: 0, f: lambda(acc, value)\n    bind a <- acc\n    bind b <- value\n    return a + b\n  end lambda)\nend function\n",
+        ),
+        (
+            "polymorphic_lambda_binding",
+            "function needPos(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction apply[T](x: T, f: function(value: T) -> Integer) -> Integer\n  return f(value: x)\nend function\nfunction f(k: Integer{v | v <= 5}) -> Integer\n  return apply(x: 10, f: lambda(value)\n    bind y <- value\n    return needPos(n: y)\n  end lambda)\nend function\n",
+        ),
+    ];
+    for (name, source) in accepted {
+        let (_, _, _, diagnostics) =
+            check_files(&[("main.bnt", &format!("{source}{main}"))], false);
+        assert!(
+            diagnostics.iter().all(|d| !d.is_error()),
+            "{name}: {diagnostics:#?}"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .all(|d| d.kind != crate::diag::ReportKind::Internal),
+            "{name}: {diagnostics:#?}"
+        );
+    }
+    let rejected = "function needPos(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction id[T](x: T) -> T\n  return x\nend function\nfunction call0(f: function(p: Integer) -> Integer) -> Integer\n  return f(p: 0)\nend function\nrecord Box\n  f: function(p: Integer) -> Integer\nend record\nrecord GBox[T]\n  f: T\nend record\nfunction konst[T](x: T, y: T) -> T\n  return x\nend function\nfunction applyTo[A, B](x: A, f: function(p: A) -> B) -> B\n  return f(p: x)\nend function\nfunction two(a: Integer, f: function(p: Integer{v | 0 < v}) -> Integer) -> Integer\n  return f(p: 1)\nend function\nfunction f() -> Integer\n  bind g <- lambda(p) return needPos(n: p) end lambda\n  bind b <- GBox(f: g)\n  return call0(f: GBox.f(b))\nend function\n";
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", &format!("{rejected}{main}"))], false);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|d| d.code == Some(crate::diag::DiagCode::E0474)),
+        "{diagnostics:#?}"
+    );
+    assert!(
+        diagnostics
+            .iter()
+            .all(|d| d.kind != crate::diag::ReportKind::Internal),
+        "{diagnostics:#?}"
+    );
+}
+
+#[test]
+fn join_guides_keep_call_destinations_and_shapes() {
+    let main = "function main() -> Unit\n  ()\nend function\n";
+    let need = "function needPos(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction needSmall(n: Integer{v | v <= 10}) -> Integer\n  return n\nend function\n";
+    let accepted = [
+        (
+            "mixed_bind_and_call",
+            format!("{need}function needLe(n: Integer, k: Integer{{v | v <= n}}) -> Integer\n  return k\nend function\nfunction f(c: Boolean, n: Integer{{v | 5 <= v}}) -> Integer\n  bind y <- if c then 1 else 2 end if\n  bind a <- needPos(n: y)\n  return needLe(n: n, k: if c then 1 else 2 end if)\nend function\n"),
+        ),
+        (
+            "elseif_mixed",
+            format!("{need}function needLe(n: Integer, k: Integer{{v | v <= n}}) -> Integer\n  return k\nend function\nfunction f(c: Boolean, d: Boolean, n: Integer{{v | 5 <= v}}) -> Integer\n  bind y <- if c then 1 else 2 end if\n  bind a <- needPos(n: y)\n  return needLe(n: n, k: if c then 1 else if d then 2 else 3 end if)\nend function\n"),
+        ),
+        (
+            "nested_mixed",
+            format!("{need}function needLe(n: Integer, k: Integer{{v | v <= n}}) -> Integer\n  return k\nend function\nfunction f(c: Boolean, d: Boolean, n: Integer{{v | 5 <= v}}) -> Integer\n  bind y <- if c then 1 else 2 end if\n  bind a <- needPos(n: y)\n  return needLe(n: n, k: if c then 1 else (if d then 2 else 3 end if) end if)\nend function\n"),
+        ),
+        (
+            "inferred_lambda_mixed",
+            format!("{need}function needLe(n: Integer, k: Integer{{v | v <= n}}) -> Integer\n  return k\nend function\nfunction f(c: Boolean, n: Integer{{v | 5 <= v}}) -> Integer\n  bind a <- needLe(n: n, k: if c then 1 else 2 end if)\n  bind g <- lambda(x) return needPos(n: x) end lambda\n  return g(n)\nend function\n"),
+        ),
+        (
+            "two_destinations",
+            format!("{need}function f(c: Boolean) -> Integer\n  bind y <- if c then 1 else 2 end if\n  bind a <- needPos(n: y)\n  return needSmall(n: y)\nend function\n"),
+        ),
+        (
+            "match_two_destinations",
+            format!("{need}function f(c: Boolean) -> Integer\n  bind y <- match c with\n    case true -> 1\n    case false -> 2\n  end match\n  bind a <- needPos(n: y)\n  return needSmall(n: y)\nend function\n"),
+        ),
+        (
+            "pipe_destination",
+            format!("{need}function f(c: Boolean) -> Integer\n  bind y <- if c then 1 else 2 end if\n  bind a <- needPos(n: y)\n  return y |> needSmall(n: _)\nend function\n"),
+        ),
+        (
+            "lambda_inference_join",
+            format!("{need}function f(c: Boolean, xs: List[Integer{{v | 0 < v}}]) -> Integer{{v | 0 <= v}}\n  return List.fold(xs: xs, initial: 0, f: lambda(acc, value)\n    bind y <- if c then 1 else 2 end if\n    bind a <- needPos(n: y)\n    bind b <- needSmall(n: y)\n    return acc + value\n  end lambda)\nend function\n"),
+        ),
+        (
+            "refined_join_destination",
+            format!("{need}function needLe(n: Integer, k: Integer{{v | v <= n}}) -> Integer\n  return k\nend function\nfunction f(c: Boolean, p: Integer{{v | 0 < v}}, q: Integer{{v | 0 < v}}, n: Integer{{v | p <= v and q <= v}}) -> Integer\n  return needLe(n: n, k: if c then p else q end if)\nend function\nfunction g(c: Boolean, p: Integer{{v | 0 < v}}, q: Integer{{v | 0 < v}}, r: Integer{{v | p <= 5 and q <= 5}}) -> Integer\n  return needPos(n: if c then p else q end if)\nend function\n"),
+        ),
+        (
+            "refined_elseif_and_nested",
+            "function needLe(n: Integer, k: Integer{v | v <= n}) -> Integer\n  return k\nend function\nfunction f(c: Boolean, d: Boolean, p: Integer{v | 0 < v}, q: Integer{v | 0 < v}, r: Integer{v | 0 < v}, n: Integer{v | p <= v and q <= v and r <= v}) -> Integer\n  bind a <- needLe(n: n, k: if c then p else if d then q else r end if)\n  return needLe(n: n, k: if c then p else (if d then q else r end if) end if)\nend function\n".to_owned(),
+        ),
+    ];
+    for (name, source) in accepted {
+        let (_, _, out, diagnostics) =
+            check_files(&[("main.bnt", &format!("{source}{main}"))], false);
+        assert!(
+            diagnostics.iter().all(|d| !d.is_error()),
+            "{name}: {diagnostics:#?}"
+        );
+        if name == "two_destinations" {
+            assert!(
+                out.join_guides
+                    .iter()
+                    .any(|(_, ty)| refined_leaves(ty).len() >= 2),
+                "the combined guide is missing: {:#?}",
+                out.join_guides
+            );
+        }
+    }
+    let negative = [
+        "function needLe(n: Integer, k: Integer{v | v <= n}) -> Integer\n  return k\nend function\nfunction f(c: Boolean, p: Integer{v | 0 < v}, q: Integer{v | 0 < v}, n: Integer{v | p <= v}) -> Integer\n  return needLe(n: n, k: if c then p else q end if)\nend function\n",
+        "function needPos(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction f(c: Boolean) -> Integer\n  bind y <- if c then 1 else 0 end if\n  return needPos(n: y)\nend function\n",
+    ];
+    for source in negative {
+        let (_, _, _, diagnostics) =
+            check_files(&[("main.bnt", &format!("{source}{main}"))], false);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.code == Some(crate::diag::DiagCode::E0474)),
+            "{diagnostics:#?}"
+        );
+    }
+}
+
+#[test]
+fn join_candidates_use_locals_visible_at_the_join_position() {
+    let main = "function main() -> Unit\n  ()\nend function\n";
+    let accepted = [
+        "function f(c: Boolean, n: Integer{v | 5 <= v}) -> Integer{v | v <= n}\n  bind y <- if c then 1 else 2 end if\n  return y\nend function\n",
+        "function f(c: Boolean, n: Integer{v | 5 <= v}) -> Integer{v | v <= 5}\n  bind y <- if c then 1 else 2 end if\n  return y\nend function\n",
+        "function f(n: Integer{v | 5 <= v}) -> Integer{v | v <= n}\n  bind g <- lambda(x)\n    bind z: Integer{v | v <= n} <- x\n    return z\n  end lambda\n  bind q <- g(3)\n  return 1\nend function\n",
+    ];
+    for source in accepted {
+        let (_, _, _, diagnostics) =
+            check_files(&[("main.bnt", &format!("{source}{main}"))], false);
+        assert!(
+            diagnostics.iter().all(|d| !d.is_error()),
+            "{diagnostics:#?}"
+        );
+    }
+    let nested_need = "function nn(x: Integer) -> Integer{v | 0 <= v}\n  return 0\nend function\nfunction needPos(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\n";
+    let rejected = [
+        format!(
+            "{nested_need}function f(c: Boolean, x: Integer) -> Integer\n  bind y <- if c then\n    block\n      bind a <- nn(x: x)\n      bind b <- a + 1\n      b\n    end block\n  else 3 end if\n  return needPos(n: y)\nend function\n"
+        ),
+        format!(
+            "{nested_need}function f(c: Boolean, x: Integer) -> Integer\n  bind y <- if c then\n    bind g <- lambda()\n      bind a <- nn(x: x)\n      bind b <- a + 1\n      return b\n    end lambda\n    g()\n  else 3 end if\n  return needPos(n: y)\nend function\n"
+        ),
+    ];
+    for source in rejected {
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", &source)], false);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.code == Some(crate::diag::DiagCode::E0474)),
+            "{diagnostics:#?}"
+        );
+    }
+}
+
+#[test]
+fn inference_iterations_use_base_join_guides_and_raise_bodies_accept() {
+    let main = "function main() -> Unit\n  ()\nend function\n";
+    let sources = [
+        "function needPos(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction f(c: Boolean, n: Integer{v | 0 < v}) -> Integer\n  bind g <- lambda(x) return needPos(n: x) end lambda\n  bind y <- if c then 1 else 2 end if\n  return needPos(n: y)\nend function\n",
+        "function needPos(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction f(c: Boolean, n: Integer{v | 0 < v}) -> Integer\n  bind y <- if c then 1 else 2 end if\n  bind a <- needPos(n: y)\n  bind g <- lambda(x) return needPos(n: x) end lambda\n  return g(n)\nend function\n",
+        "import Benitoite.Unofficial.Failure\nfunction f(c: Boolean, xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v} uses Failure.Fail[String]\n  bind y <- if c then\n    List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\n  else\n    Failure.raise(error: \"bad\")\n  end if\n  return y\nend function\n",
+        "import Benitoite.Unofficial.Failure\nfunction f(c: Boolean, xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v} uses Failure.Fail[String]\n  bind y <- if c then\n    Failure.raise(error: \"bad\")\n  else\n    List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\n  end if\n  return y\nend function\n",
+        "import Benitoite.Unofficial.Failure\nfunction f(c: Boolean, xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v} uses Failure.Fail[String]\n  bind z <- if c then 1 else Failure.raise(error: \"bad\") end if\n  return List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\nend function\n",
+        "import Benitoite.Unofficial.Failure\nfunction f(c: Boolean, xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v} uses Failure.Fail[String]\n  bind y <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\n  bind z <- if c then 1 else Failure.raise(error: \"bad\") end if\n  return y\nend function\n",
+        "function idf[T](x: T) -> T\n  return x\nend function\nfunction f(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}\n  return idf(x: List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda))\nend function\n",
+    ];
+    for source in sources {
+        let (_, _, _, diagnostics) =
+            check_files(&[("main.bnt", &format!("{source}{main}"))], false);
+        assert!(
+            diagnostics.iter().all(|d| !d.is_error()),
+            "{diagnostics:#?}"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .all(|d| d.kind != crate::diag::ReportKind::Internal),
+            "{diagnostics:#?}"
+        );
+    }
+}
+
+#[test]
+fn cutoff_inference_note_names_the_limit() {
+    let source = "record Bounds\n  cap: Integer{v | v <= 10}\nend record\nfunction flip(xs: List[Integer], b: Bounds) -> Integer{v | 0 <= v}\n  bind k <- Bounds.cap(b)\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+    assert!(
+        diagnostics
+            .iter()
+            .all(|d| d.code != Some(crate::diag::DiagCode::E0475)),
+        "{diagnostics:#?}"
+    );
+    let error = diagnostics
+        .iter()
+        .find(|d| d.code == Some(crate::diag::DiagCode::E0474))
+        .expect("E0474");
+    assert!(
+        error
+            .notes
+            .iter()
+            .any(|note| note.contains("stopped at the proof step limit of 100000")),
+        "{:?}",
+        error.notes
+    );
+    let normal = "function head(xs: List[Integer]{v | 0 < List.length(v)}) -> Integer\n  return 0\nend function\nfunction bad() -> Unit\n  bind f <- lambda(xs) -> Integer\n    match xs with\n    case [] -> ()\n    case _ -> ()\n    end match\n    bind a <- head(xs: xs)\n    return a\n  end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let (_, _, _, diagnostics) = check_files(&[("main.bnt", normal)], false);
+    let note = diagnostics
+        .iter()
+        .filter(|d| d.code == Some(crate::diag::DiagCode::E0474))
+        .flat_map(|d| d.notes.iter())
+        .find(|note| note.contains("tried refinement candidates for inference"))
+        .expect("inference note");
+    assert!(!note.contains("stopped at the proof step limit"), "{note}");
+}
+
+#[test]
+fn candidate_leaf_recorder_counts_queries_and_propagates_rejection() {
+    use crate::proof::certificate::Malformation;
+    use crate::proof::outcome::{Decision, ProofMeasures, ProofOutcome, UnknownReason};
+    use crate::proof::query::{LimitSource, StepLimit};
+    use crate::proof::steps::{STEPS_VERSION, StepUsage};
+    use crate::typeck::refine_check::{ConditionRecorder, WorkFailure};
+    use crate::typeck::{ConditionAttempt, ConditionRoute};
+    let make = |decision| ProofOutcome {
+        decision,
+        usage: StepUsage {
+            limit: 100,
+            used: 7,
+            reserved: 0,
+        },
+        limit: StepLimit {
+            value: 100,
+            source: LimitSource::Default,
+        },
+        version: STEPS_VERSION,
+        measures: ProofMeasures {
+            input_nodes: 0,
+            generated_constraints: 0,
+            certificate_nodes: 0,
+            appended_facts: 0,
+            branches: 0,
+        },
+    };
+    let mut recorder = ConditionRecorder::new(true, true);
+    recorder.record_outcome(
+        ConditionAttempt::Full,
+        ConditionRoute::Type,
+        &make(Decision::Unknown(UnknownReason::StepsExhausted)),
+    );
+    let work = recorder.finish(0).unwrap();
+    assert_eq!(work.queries, 1);
+    assert_eq!(work.total_used, 7);
+    let attempts = work.attempts.unwrap();
+    assert_eq!(attempts.len(), 1);
+    assert!(attempts[0].candidate_query);
+    assert_eq!(attempts[0].leaf.limit.value, 100);
+    let mut rejected = ConditionRecorder::new(false, true);
+    rejected.record_outcome(
+        ConditionAttempt::Full,
+        ConditionRoute::Type,
+        &make(Decision::Rejected(Malformation::MissingRoot)),
+    );
+    assert!(matches!(rejected.finish(0), Err(WorkFailure::Rejected(_))));
+}
+
+#[test]
+fn candidate_work_order_is_independent_of_unrelated_bodies() {
+    let header = "function need0(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
+    let f = "function f(c: Boolean) -> Unit\n  bind y <- if c then 1 else 0 end if\n  need0(n: y)\nend function\n";
+    let g = "function g(c: Boolean) -> Unit\n  bind y <- if c then 1 else 2 end if\n  need0(n: y)\nend function\n";
+    let main = "function main() -> Unit\n  ()\nend function\n";
+    let alone = format!("{header}{f}{main}");
+    let mixed = format!("{header}{f}{g}{main}");
+    let flags = |source: &str| {
+        let (_, _, out, _) = check_files(&[("main.bnt", source)], false);
+        out.condition_work
+            .iter()
+            .map(|work| work.candidate_binding.is_some())
+            .collect::<Vec<_>>()
+    };
+    let alone = flags(&alone);
+    let mixed = flags(&mixed);
+    assert!(!alone.is_empty());
+    assert_eq!(&mixed[..alone.len()], alone.as_slice());
+    assert!(alone.iter().any(|candidate| *candidate));
+    assert!(alone.iter().any(|candidate| !*candidate));
+}
+
+#[test]
+fn handler_reinference_and_inference_coexist() {
+    let source = r#"import Benitoite.Unofficial.IO.File
+effect Tick
+ function tick() -> Integer
+end effect
+function needPos(n: Integer{v | 0 < v}) -> Integer
+ return n
+end function
+function apply[T](x: T, f: function(value: T) -> Integer) -> Integer
+ return f(value: x)
+end function
+function protected() -> Integer uses File.Read["/data/a"]
+ return 1
+end function
+@proofSteps(9000)
+function main() -> Unit uses File.Read["/data/a"]
+ bind run <- lambda(f)
+  return handle f() with
+   case File.readText(path) -> 0
+   case File.openReader(path) -> 0
+   case File.readLine(reader) -> 0
+   case File.readBytes(path) -> 0
+   case File.readTextIn(path) -> 0
+   case File.readBytesIn(path) -> 0
+   case File.readLines(path) -> 0
+   case File.exists(path) -> 0
+   case File.info(path) -> 0
+   case File.listDirectory(path) -> 0
+   case File.walk(path) -> 0
+   case File.canonicalize(path) -> 0
+   case File.readChunk(reader, maximumBytes) -> 0
+  end handle
+ end lambda
+ bind _ <- handle tick() with
+  case tick() -> resume(run(protected))
+ end handle
+ bind _ <- apply(x: 10, f: lambda(value)
+   bind y <- value
+   return needPos(n: y)
+ end lambda)
+end function
+"#;
+    let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+    assert!(
+        diagnostics.iter().all(|d| !d.is_error()),
+        "{diagnostics:#?}"
+    );
+    assert!(out.handler_reinferences > 0, "{diagnostics:#?}");
+    assert!(
+        out.condition_work
+            .iter()
+            .any(|work| work.candidate_binding.is_some())
+    );
+}

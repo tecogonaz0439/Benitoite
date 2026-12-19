@@ -357,6 +357,16 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
     let mut deferred_rejections = vec![];
     let mut inference_loop: Option<Box<super::inference::InferenceLoop>> = None;
     let mut inference_ready = false;
+    let body_output_checkpoint = if d.candidate_probe {
+        Some(super::body_output::BodyOutputCheckpoint::capture(
+            d, block, &f.params,
+        ))
+    } else {
+        None
+    };
+    let mut inference_join_guides: Option<
+        std::sync::Arc<std::collections::HashMap<NodeId, super::infer::ITy>>,
+    > = None;
     if d.candidate_probe {
         d.fixed_inference = std::sync::Arc::new(super::inference::FixedInference::default());
     }
@@ -368,6 +378,12 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
                 return;
             }
         };
+        if inference_loop.is_some()
+            && !inference_ready
+            && let Some(guides) = &inference_join_guides
+        {
+            ctx.fixed_joins = std::sync::Arc::clone(guides);
+        }
         // 問い合わせのない本体にも、判定と同じ上限を残す。ハンドラの再推論は
         // 本体の出どころも上限も変えない（設計書 02-05「Decision limits and steps accounting」）。
         let Some(limit) = ctx.proof_limit() else {
@@ -475,6 +491,9 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
                 ctx.decls.invalid_alias_uses = before_aliases;
                 // 保留した Scope の拒否も、前の巡の診断と同じく次の巡へ持ち越す。
                 deferred_rejections = ctx.scoped_calls.take_deferred_rejections();
+                if let Some(checkpoint) = &body_output_checkpoint {
+                    checkpoint.restore(&mut ctx.decls.out);
+                }
                 continue;
             }
         }
@@ -522,6 +541,18 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
                 }
                 // 推論の型を当てないこの回の結合の案内を、推論を捨てる本体のために残す。
                 let base_guides = ctx.select_candidate_joins();
+                let binders: std::collections::HashSet<String> = positions
+                    .iter()
+                    .map(|position| position.probe_binder.0.clone())
+                    .collect();
+                let independent = base_guides
+                    .iter()
+                    .filter(|(node, ty)| {
+                        ctx.join_guide_independent_of_inference(**node, ty, &binders)
+                    })
+                    .map(|(node, ty)| (*node, super::context::lift(ty)))
+                    .collect();
+                inference_join_guides = Some(std::sync::Arc::new(independent));
                 ctx.decls
                     .out
                     .base_join_guides_by_definition
@@ -539,9 +570,13 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
                 ctx.decls.invalid_alias_uses = before_aliases;
                 ctx.decls.fixed_inference = std::sync::Arc::new(fixed);
                 inference_loop = Some(state);
+                retries = None;
                 scope = ctx.scope.clone();
                 s = ctx.scheme.clone();
                 selections = std::mem::take(&mut ctx.handler_overrides);
+                if let Some(checkpoint) = &body_output_checkpoint {
+                    checkpoint.restore(&mut ctx.decls.out);
+                }
                 continue;
             }
             let Some(state) = inference_loop.as_mut() else {
@@ -554,9 +589,13 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
                     discard_trial_diagnostics(ctx.decls, before);
                     ctx.decls.invalid_alias_uses = before_aliases;
                     ctx.decls.fixed_inference = std::sync::Arc::new(fixed);
+                    retries = None;
                     scope = ctx.scope.clone();
                     s = ctx.scheme.clone();
                     selections = std::mem::take(&mut ctx.handler_overrides);
+                    if let Some(checkpoint) = &body_output_checkpoint {
+                        checkpoint.restore(&mut ctx.decls.out);
+                    }
                     continue;
                 }
                 super::inference::InferenceStepResult::Converged
@@ -575,9 +614,13 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
                     ctx.decls.invalid_alias_uses = before_aliases;
                     ctx.decls.fixed_inference = std::sync::Arc::new(fixed);
                     inference_ready = true;
+                    retries = None;
                     scope = ctx.scope.clone();
                     s = ctx.scheme.clone();
                     selections = std::mem::take(&mut ctx.handler_overrides);
+                    if let Some(checkpoint) = &body_output_checkpoint {
+                        checkpoint.restore(&mut ctx.decls.out);
+                    }
                     continue;
                 }
             }
@@ -1824,15 +1867,23 @@ fn finish_if_join(
 ) {
     let (left, right) = branches;
     push_join_pair(ctx, result, left, right, left_ctx, right_ctx, expression.id);
-    let left_never = block_never_returns(ctx, &expression.then_block);
-    let right_never = match branch {
-        ElseBranch::Block(block) => block_never_returns(ctx, block),
-        ElseBranch::If(inner) => if_never_returns(ctx, inner),
+    let record_matches = (ctx.candidate_joins || !ctx.fixed_joins.is_empty())
+        && ctx
+            .joins
+            .last()
+            .is_some_and(|record| record.guide_node == Some(expression.id));
+    let has_fixed = ctx.fixed_joins.contains_key(&expression.id);
+    let (left_never, right_never) = if record_matches || has_fixed {
+        let left = block_never_returns(ctx, &expression.then_block);
+        let right = match branch {
+            ElseBranch::Block(block) => block_never_returns(ctx, block),
+            ElseBranch::If(inner) => if_never_returns(ctx, inner),
+        };
+        (left, right)
+    } else {
+        (false, false)
     };
-    if (ctx.candidate_joins || !ctx.fixed_joins.is_empty())
-        && let Some(record) = ctx.joins.last_mut()
-        && record.guide_node == Some(expression.id)
-    {
+    if record_matches && let Some(record) = ctx.joins.last_mut() {
         if let Some(source) = record.sources.first_mut() {
             source.never_returns = left_never;
         }
@@ -1979,6 +2030,7 @@ fn push_join_record(
         list_node: None,
         candidates,
         guide_node,
+        match_guide: false,
     });
 }
 
@@ -2002,6 +2054,7 @@ pub(super) fn push_list_join(
         list_node: Some(node),
         candidates: false,
         guide_node: None,
+        match_guide: false,
     });
 }
 
@@ -3352,13 +3405,20 @@ fn always_block(b: &Block) -> bool {
 
 #[inline(never)]
 fn block_never_returns(ctx: &Body<'_, '_>, block: &Block) -> bool {
-    if always_block(block) {
-        return true;
+    if let Some(cached) = ctx.never_returns_cache.borrow().get(&block.id).copied() {
+        return cached;
     }
-    let Some(Stmt::Expr(expr)) = block.stmts.last() else {
-        return false;
+    let result = if always_block(block) {
+        true
+    } else if let Some(Stmt::Expr(expr)) = block.stmts.last() {
+        expr_never_returns(ctx, expr)
+    } else {
+        false
     };
-    expr_never_returns(ctx, expr)
+    ctx.never_returns_cache
+        .borrow_mut()
+        .insert(block.id, result);
+    result
 }
 
 #[inline(never)]
@@ -3390,7 +3450,8 @@ fn expr_never_returns(ctx: &Body<'_, '_>, expr: &Expr) -> bool {
             }
             Expr::Call(call) => {
                 return ctx.decls.resolved.stdlib("Benitoite.Failure.raise")
-                    == ctx.decls.reference(call.callee.id());
+                    == ctx.decls.reference(call.callee.id())
+                    && call.args.iter().all(|arg| arg.placeholder().is_none());
             }
             Expr::Lit(_)
             | Expr::Interp(_)
@@ -3413,24 +3474,30 @@ fn expr_never_returns(ctx: &Body<'_, '_>, expr: &Expr) -> bool {
 
 #[inline(never)]
 fn if_never_returns(ctx: &Body<'_, '_>, branch: &IfExpr) -> bool {
+    if let Some(cached) = ctx.never_returns_cache.borrow().get(&branch.id).copied() {
+        return cached;
+    }
     let mut then_blocks = Vec::new();
     let mut current = branch;
-    loop {
+    let result = loop {
         then_blocks.push(&current.then_block);
         match &current.else_branch {
             Some(ElseBranch::Block(block)) => {
                 if !block_never_returns(ctx, block) {
-                    return false;
+                    break false;
                 }
-                break;
+                break then_blocks
+                    .into_iter()
+                    .all(|block| block_never_returns(ctx, block));
             }
             Some(ElseBranch::If(inner)) => current = inner,
-            None => return false,
+            None => break false,
         }
-    }
-    then_blocks
-        .into_iter()
-        .all(|block| block_never_returns(ctx, block))
+    };
+    ctx.never_returns_cache
+        .borrow_mut()
+        .insert(branch.id, result);
+    result
 }
 
 fn body_end(b: &Block) -> Span {
@@ -4250,6 +4317,9 @@ fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
     }
     ctx.value_context = saved_context;
     push_join_record(ctx, &result, sources, true, Some(e.id));
+    if let Some(record) = ctx.joins.last_mut() {
+        record.match_guide = true;
+    }
     ctx.matches.push((
         super::context::MatchInfo {
             arms: e

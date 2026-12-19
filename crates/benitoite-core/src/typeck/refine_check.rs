@@ -817,6 +817,7 @@ pub(super) struct ConditionRecorder {
     candidate_query: bool,
 }
 
+#[derive(Debug)]
 pub(super) enum WorkFailure {
     Overflow,
     Rejected(Malformation),
@@ -899,6 +900,15 @@ impl ConditionRecorder {
         {
             self.work = Err(error);
         }
+    }
+
+    pub(super) fn record_outcome(
+        &mut self,
+        attempt: ConditionAttempt,
+        route: ConditionRoute,
+        result: &ProofOutcome,
+    ) {
+        self.record(attempt, route, LeafRecord::from_outcome(result));
     }
 
     pub(super) fn finish(self, obligation: u32) -> Result<ConditionWork, WorkFailure> {
@@ -1110,14 +1120,18 @@ fn type_route(
 
 /// 分解した一つの葉の問い合わせを判定する。推論の候補の当てはめで、失敗した結論の
 /// 連言を葉ごとに確かめるときに使う。
-pub(super) fn decide_site_query(
+/// 葉の再照会を、候補の照会の記録器へ記録しながら判定する。
+pub(super) fn decide_site_query_recorded(
     outcome: &RefineOutcome,
     site: &SubtypeSite,
     adts: &AdtTable,
     limit: StepLimit,
+    recorder: &mut ConditionRecorder,
 ) -> Result<ProofOutcome, QueryError> {
     let query = site_query(outcome, site)?;
-    decide_leaf(query, Some(adts), limit)
+    let result = decide_leaf(query, Some(adts), limit)?;
+    recorder.record_outcome(ConditionAttempt::Full, ConditionRoute::Type, &result);
+    Ok(result)
 }
 
 /// 分解した葉を `decompose` の順に判定し、全て `Proved` なら steps の使用量を返す。

@@ -1711,10 +1711,16 @@ fn data_eq_free_queries_keep_baseline_proof_steps() {
                 ("pos", "type", "unproved", 3491),
                 ("size", "type", "proved", 5102),
                 ("size2", "type", "stepsExceeded", 100000),
-                // 候補の結合の照会。`size2` の `List.length` の呼出しの型引数に
+                // 候補の推論の照会。`size2` の `List.length` の呼出しの型引数に
                 // 候補の述語から推論を試す照会が二つ増え、最後の照会の歩数は変わらない。
+                // 合流の候補が合流の位置で見える局所を読めるようになり、`R` の欄の
+                // 候補が増えたため、候補の照会は残りの上限を使い切るまで続く。
+                ("size2", "type", "stepsExceeded", 24761),
                 ("size2", "type", "unproved", 6784),
+                ("size2", "type", "unproved", 8765),
+                ("size2", "type", "unproved", 18929),
                 ("size2", "type", "unproved", 20203),
+                ("size2", "type", "unproved", 20558),
             ],
         ),
         (
@@ -1758,5 +1764,36 @@ fn data_eq_free_queries_keep_baseline_proof_steps() {
             .collect();
         expected.sort();
         assert_eq!(actual, expected, "{name}: {value}");
+    }
+}
+
+#[test]
+fn exhausted_candidate_join_queries_stop_before_zero_limit_attempts() {
+    let directory = TestDirectory::new();
+    for limit in [50, 120] {
+        let mut needs = String::new();
+        for index in 0..6 {
+            needs.push_str(&format!(
+                "function need{index}(n: Integer{{v | {index} < v}}) -> Unit\n  ()\nend function\n"
+            ));
+        }
+        let calls: String = (0..6).map(|i| format!("  need{i}(n: y)\n")).collect();
+        let source = format!(
+            "{needs}@proofSteps({limit})\nfunction f(c: Boolean, p: Integer{{v | 0 < v and v < 100}}, q: Integer{{v | 3 < v and v < 90}}) -> Unit\n  bind y <- if c then p + 0 else q + 0 end if\n{calls}end function\nfunction main() -> Unit\n  ()\nend function\n"
+        );
+        let script = directory.write(&format!("candidate-{limit}.bnt"), &source);
+        let report = check_report_with_attempts(&directory, &script, &[], true);
+        assert_eq!(report["status"], "checkError", "{report}");
+        let zero = report["proofSteps"]["work"]["conditionDetails"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .flat_map(|row| row["attempts"].as_array().unwrap())
+            .filter(|attempt| {
+                attempt.get("candidateQuery") == Some(&json!(true))
+                    && attempt["limit"]["value"] == json!(0)
+            })
+            .count();
+        assert_eq!(zero, 0, "{limit}: {report}");
     }
 }

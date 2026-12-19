@@ -428,168 +428,50 @@ pub fn typecheck(
     resolved: &ResolveOutput,
     require_main: bool,
 ) -> (TypeckOutput, Vec<Diagnostic>) {
-    let mut base = decls::check_recorded(
+    TypecheckInput {
         modules,
         asts,
         sources,
         resolved,
         require_main,
-        decls::BodyCheckOptions {
-            bodies: StdlibBodies::All,
-            limits: None,
-            record_attempts: false,
-            candidate_bindings: Vec::new(),
-            candidate_probe: false,
-            fixed_join_guides: crate::base::NodeMap::new(),
-            fixed_inference: Default::default(),
-            inference_guidance: Default::default(),
-            inference_relation_definitions: std::collections::HashSet::new(),
-            #[cfg(feature = "formal-exchange")]
-            observations: None,
-        },
-    );
-    let failing = failing_candidate_bindings(&base.0);
-    if failing.is_empty() {
-        return base;
+        bodies: StdlibBodies::All,
+        limits: None,
+        record_attempts: false,
     }
-    let probe = decls::check_recorded(
-        modules,
-        asts,
-        sources,
-        resolved,
-        require_main,
-        decls::BodyCheckOptions {
-            bodies: StdlibBodies::All,
-            limits: None,
-            record_attempts: false,
-            candidate_bindings: failing,
-            candidate_probe: true,
-            fixed_join_guides: crate::base::NodeMap::new(),
-            fixed_inference: Default::default(),
-            inference_guidance: Default::default(),
-            inference_relation_definitions: std::collections::HashSet::new(),
-            #[cfg(feature = "formal-exchange")]
-            observations: None,
-        },
-    );
-    if probe.0.join_guides.iter().next().is_none()
-        && probe.0.fixed_inference.types.is_empty()
-        && probe.0.inference_guidance.by_definition.is_empty()
-    {
-        merge_candidate_work(&probe.0, &mut base.0, false);
-        base.1.extend(probe_internal_diagnostics(&probe.1));
-        return base;
-    }
-    let mut checked = decls::check_recorded(
-        modules,
-        asts,
-        sources,
-        resolved,
-        require_main,
-        decls::BodyCheckOptions {
-            bodies: StdlibBodies::All,
-            limits: None,
-            record_attempts: false,
-            candidate_bindings: Vec::new(),
-            candidate_probe: false,
-            fixed_join_guides: probe.0.join_guides.clone(),
-            fixed_inference: probe.0.fixed_inference.clone(),
-            inference_guidance: probe.0.inference_guidance.clone(),
-            inference_relation_definitions: probe
-                .0
-                .fixed_inference_by_definition
-                .keys()
-                .copied()
-                .collect(),
-            #[cfg(feature = "formal-exchange")]
-            observations: None,
-        },
-    );
-    if checked.0.inference_failed_definitions.is_empty() {
-        merge_candidate_work(&probe.0, &mut checked.0, true);
-        checked.1.extend(probe_internal_diagnostics(&probe.1));
-        return checked;
-    }
-    let fixed_inference = successful_inference(&probe.0, &checked.0);
-    let inference_guidance = failed_inference_guidance(&probe.0, &checked.0);
-    let fixed_join_guides = successful_join_guides(&probe.0, &checked.0);
-    let inference_relation_definitions = probe
-        .0
-        .fixed_inference_by_definition
-        .keys()
-        .filter(|definition| !checked.0.inference_failed_definitions.contains(definition))
-        .copied()
-        .collect();
-    let failed_definitions = checked.0.inference_failed_definitions.clone();
-    let (mut output, mut diagnostics) = decls::check_recorded(
-        modules,
-        asts,
-        sources,
-        resolved,
-        require_main,
-        decls::BodyCheckOptions {
-            bodies: StdlibBodies::All,
-            limits: None,
-            record_attempts: false,
-            candidate_bindings: Vec::new(),
-            candidate_probe: false,
-            fixed_join_guides,
-            fixed_inference,
-            inference_guidance,
-            inference_relation_definitions,
-            #[cfg(feature = "formal-exchange")]
-            observations: None,
-        },
-    );
-    merge_candidate_work(&probe.0, &mut output, true);
-    diagnostics.extend(probe_internal_diagnostics(&probe.1));
-    output
-        .inference_failed_definitions
-        .extend(failed_definitions);
-    (output, diagnostics)
+    .run(None)
 }
 
 /// 探査の回の候補の照会を、最終の検査の会計へ本体の順に移す。
-fn merge_candidate_work(probe: &TypeckOutput, output: &mut TypeckOutput, before_normal: bool) {
-    let mut candidates: std::collections::BTreeMap<crate::base::BindingId, Vec<ConditionWork>> =
-        std::collections::BTreeMap::new();
+///
+/// 候補の照会と通常の照会を同じ本体の組にまとめ、本体は束縛の定義順に
+/// 並べる。本体の中では候補の照会を先に置く。ほかの本体で候補が選ばれたか
+/// どうかで、この並びは変わらない（設計書 06-01「Non-executing inspection report for main」）。
+fn merge_candidate_work(probe: &TypeckOutput, output: &mut TypeckOutput) {
+    let mut groups: std::collections::BTreeMap<
+        Option<crate::base::BindingId>,
+        (Vec<ConditionWork>, Vec<ConditionWork>),
+    > = std::collections::BTreeMap::new();
     for work in &probe.condition_work {
         if let Some(binding) = work.candidate_binding {
-            candidates.entry(binding).or_default().push(work.clone());
+            groups
+                .entry(Some(binding))
+                .or_default()
+                .0
+                .push(work.clone());
         }
-    }
-    if candidates.is_empty() {
-        return;
     }
     let normal = std::mem::take(&mut output.condition_work);
-    let mut merged = Vec::with_capacity(normal.len());
-    let binding_of =
-        |work: &ConditionWork, output: &TypeckOutput| -> Option<crate::base::BindingId> {
-            usize::try_from(work.obligation)
-                .ok()
-                .and_then(|index| output.refine_obligations.get(index))
-                .map(|outcome| outcome.def)
-        };
-    for group in
-        normal.chunk_by(|left, right| binding_of(left, output) == binding_of(right, output))
-    {
-        let binding = group.first().and_then(|work| binding_of(work, output));
-        if let Some(binding) = binding
-            && let Some(works) = candidates.remove(&binding)
-        {
-            if before_normal {
-                merged.extend(works);
-                merged.extend(group.iter().cloned());
-            } else {
-                merged.extend(group.iter().cloned());
-                merged.extend(works);
-            }
-        } else {
-            merged.extend(group.iter().cloned());
-        }
+    for work in normal {
+        let binding = usize::try_from(work.obligation)
+            .ok()
+            .and_then(|index| output.refine_obligations.get(index))
+            .map(|outcome| outcome.def);
+        groups.entry(binding).or_default().1.push(work);
     }
-    for works in candidates.into_values() {
-        merged.extend(works);
+    let mut merged = Vec::new();
+    for (_, (mut candidates, normal)) in groups {
+        merged.append(&mut candidates);
+        merged.extend(normal);
     }
     output.condition_work = merged;
 }
@@ -678,6 +560,167 @@ pub(crate) struct ProofCheckOptions<'a> {
     pub(crate) record_attempts: bool,
 }
 
+struct TypecheckInput<'a> {
+    modules: &'a ModuleTable,
+    asts: &'a [Module],
+    sources: &'a SourceTable,
+    resolved: &'a ResolveOutput,
+    require_main: bool,
+    bodies: StdlibBodies,
+    limits: Option<&'a crate::pipeline::ProofLimits>,
+    record_attempts: bool,
+}
+
+struct CandidatePassOptions {
+    candidate_bindings: Vec<crate::base::BindingId>,
+    candidate_probe: bool,
+    fixed_join_guides: crate::base::NodeMap<Ty>,
+    fixed_inference: inference::FixedInference,
+    inference_guidance: inference::InferenceGuidance,
+    inference_relation_definitions: std::collections::HashSet<crate::base::BindingId>,
+}
+
+impl CandidatePassOptions {
+    fn empty() -> Self {
+        Self {
+            candidate_bindings: Vec::new(),
+            candidate_probe: false,
+            fixed_join_guides: crate::base::NodeMap::new(),
+            fixed_inference: inference::FixedInference::default(),
+            inference_guidance: inference::InferenceGuidance::default(),
+            inference_relation_definitions: std::collections::HashSet::new(),
+        }
+    }
+}
+
+impl TypecheckInput<'_> {
+    #[inline(always)]
+    fn pass(
+        &self,
+        options: CandidatePassOptions,
+        observations: Option<&mut Vec<serde_json::Value>>,
+    ) -> Box<(TypeckOutput, Vec<Diagnostic>)> {
+        let CandidatePassOptions {
+            candidate_bindings,
+            candidate_probe,
+            fixed_join_guides,
+            fixed_inference,
+            inference_guidance,
+            inference_relation_definitions,
+        } = options;
+        #[cfg(not(feature = "formal-exchange"))]
+        let _ = observations;
+        Box::new(decls::check_recorded(
+            self.modules,
+            self.asts,
+            self.sources,
+            self.resolved,
+            self.require_main,
+            decls::BodyCheckOptions {
+                bodies: self.bodies,
+                limits: self.limits,
+                record_attempts: self.record_attempts,
+                candidate_bindings,
+                candidate_probe,
+                fixed_join_guides,
+                fixed_inference,
+                inference_guidance,
+                inference_relation_definitions,
+                #[cfg(feature = "formal-exchange")]
+                observations,
+            },
+        ))
+    }
+
+    #[inline(always)]
+    fn run(
+        &self,
+        mut observations: Option<&mut Vec<serde_json::Value>>,
+    ) -> (TypeckOutput, Vec<Diagnostic>) {
+        let mut base = self.pass(CandidatePassOptions::empty(), observations.as_deref_mut());
+        let failing = failing_candidate_bindings(&base.0);
+        if failing.is_empty() {
+            return *base;
+        }
+        let track_observations = observations.is_some();
+        let mut probe_observations = Vec::new();
+        let probe = self.pass(
+            CandidatePassOptions {
+                candidate_bindings: failing,
+                candidate_probe: true,
+                ..CandidatePassOptions::empty()
+            },
+            if track_observations {
+                Some(&mut probe_observations)
+            } else {
+                None
+            },
+        );
+        if probe.0.join_guides.iter().next().is_none()
+            && probe.0.fixed_inference.types.is_empty()
+            && probe.0.inference_guidance.by_definition.is_empty()
+        {
+            merge_candidate_work(&probe.0, &mut base.0);
+            base.1.extend(probe_internal_diagnostics(&probe.1));
+            return *base;
+        }
+        if let Some(observed) = observations.as_deref_mut() {
+            observed.clear();
+        }
+        let mut checked = self.pass(
+            CandidatePassOptions {
+                fixed_join_guides: probe.0.join_guides.clone(),
+                fixed_inference: probe.0.fixed_inference.clone(),
+                inference_guidance: probe.0.inference_guidance.clone(),
+                inference_relation_definitions: probe
+                    .0
+                    .fixed_inference_by_definition
+                    .keys()
+                    .copied()
+                    .collect(),
+                ..CandidatePassOptions::empty()
+            },
+            observations.as_deref_mut(),
+        );
+        if checked.0.inference_failed_definitions.is_empty() {
+            merge_candidate_work(&probe.0, &mut checked.0);
+            checked.1.extend(probe_internal_diagnostics(&probe.1));
+            return *checked;
+        }
+        let fixed_inference = successful_inference(&probe.0, &checked.0);
+        let inference_guidance = failed_inference_guidance(&probe.0, &checked.0);
+        let fixed_join_guides = successful_join_guides(&probe.0, &checked.0);
+        let inference_relation_definitions = probe
+            .0
+            .fixed_inference_by_definition
+            .keys()
+            .filter(|definition| !checked.0.inference_failed_definitions.contains(definition))
+            .copied()
+            .collect();
+        let failed_definitions = checked.0.inference_failed_definitions.clone();
+        if let Some(observed) = observations.as_deref_mut() {
+            observed.clear();
+        }
+        let mut output = self.pass(
+            CandidatePassOptions {
+                fixed_join_guides,
+                fixed_inference,
+                inference_guidance,
+                inference_relation_definitions,
+                ..CandidatePassOptions::empty()
+            },
+            observations,
+        );
+        merge_candidate_work(&probe.0, &mut output.0);
+        output.1.extend(probe_internal_diagnostics(&probe.1));
+        output
+            .0
+            .inference_failed_definitions
+            .extend(failed_definitions);
+        *output
+    }
+}
+
 /// `typecheck` と同じだが、標準のモジュールの本体を `bodies` の範囲だけ検査する。
 pub(crate) fn typecheck_with(
     modules: &ModuleTable,
@@ -692,125 +735,17 @@ pub(crate) fn typecheck_with(
         limits,
         record_attempts,
     } = proofs;
-    let mut base = decls::check_recorded(
+    TypecheckInput {
         modules,
         asts,
         sources,
         resolved,
         require_main,
-        decls::BodyCheckOptions {
-            bodies,
-            limits: Some(limits),
-            record_attempts,
-            candidate_bindings: Vec::new(),
-            candidate_probe: false,
-            fixed_join_guides: crate::base::NodeMap::new(),
-            fixed_inference: Default::default(),
-            inference_guidance: Default::default(),
-            inference_relation_definitions: std::collections::HashSet::new(),
-            #[cfg(feature = "formal-exchange")]
-            observations: None,
-        },
-    );
-    let failing = failing_candidate_bindings(&base.0);
-    if failing.is_empty() {
-        return base;
+        bodies,
+        limits: Some(limits),
+        record_attempts,
     }
-    let probe = decls::check_recorded(
-        modules,
-        asts,
-        sources,
-        resolved,
-        require_main,
-        decls::BodyCheckOptions {
-            bodies,
-            limits: Some(limits),
-            record_attempts,
-            candidate_bindings: failing,
-            candidate_probe: true,
-            fixed_join_guides: crate::base::NodeMap::new(),
-            fixed_inference: Default::default(),
-            inference_guidance: Default::default(),
-            inference_relation_definitions: std::collections::HashSet::new(),
-            #[cfg(feature = "formal-exchange")]
-            observations: None,
-        },
-    );
-    if probe.0.join_guides.iter().next().is_none()
-        && probe.0.fixed_inference.types.is_empty()
-        && probe.0.inference_guidance.by_definition.is_empty()
-    {
-        merge_candidate_work(&probe.0, &mut base.0, false);
-        base.1.extend(probe_internal_diagnostics(&probe.1));
-        return base;
-    }
-    let mut checked = decls::check_recorded(
-        modules,
-        asts,
-        sources,
-        resolved,
-        require_main,
-        decls::BodyCheckOptions {
-            bodies,
-            limits: Some(limits),
-            record_attempts,
-            candidate_bindings: Vec::new(),
-            candidate_probe: false,
-            fixed_join_guides: probe.0.join_guides.clone(),
-            fixed_inference: probe.0.fixed_inference.clone(),
-            inference_guidance: probe.0.inference_guidance.clone(),
-            inference_relation_definitions: probe
-                .0
-                .fixed_inference_by_definition
-                .keys()
-                .copied()
-                .collect(),
-            #[cfg(feature = "formal-exchange")]
-            observations: None,
-        },
-    );
-    if checked.0.inference_failed_definitions.is_empty() {
-        merge_candidate_work(&probe.0, &mut checked.0, true);
-        checked.1.extend(probe_internal_diagnostics(&probe.1));
-        return checked;
-    }
-    let fixed_inference = successful_inference(&probe.0, &checked.0);
-    let inference_guidance = failed_inference_guidance(&probe.0, &checked.0);
-    let fixed_join_guides = successful_join_guides(&probe.0, &checked.0);
-    let inference_relation_definitions = probe
-        .0
-        .fixed_inference_by_definition
-        .keys()
-        .filter(|definition| !checked.0.inference_failed_definitions.contains(definition))
-        .copied()
-        .collect();
-    let failed_definitions = checked.0.inference_failed_definitions.clone();
-    let (mut output, mut diagnostics) = decls::check_recorded(
-        modules,
-        asts,
-        sources,
-        resolved,
-        require_main,
-        decls::BodyCheckOptions {
-            bodies,
-            limits: Some(limits),
-            record_attempts,
-            candidate_bindings: Vec::new(),
-            candidate_probe: false,
-            fixed_join_guides,
-            fixed_inference,
-            inference_guidance,
-            inference_relation_definitions,
-            #[cfg(feature = "formal-exchange")]
-            observations: None,
-        },
-    );
-    merge_candidate_work(&probe.0, &mut output, true);
-    diagnostics.extend(probe_internal_diagnostics(&probe.1));
-    output
-        .inference_failed_definitions
-        .extend(failed_definitions);
-    (output, diagnostics)
+    .run(None)
 }
 
 /// 独立交換の照合用に、呼び出しごとの区間解析の記録も返す内部用入口。
@@ -839,127 +774,22 @@ pub fn typecheck_observed(
     limits: Option<&crate::pipeline::ProofLimits>,
 ) -> (TypeckOutput, Vec<Diagnostic>, Vec<serde_json::Value>) {
     let mut observations = Vec::new();
-    let mut base = decls::check_recorded(
+    let input = TypecheckInput {
         modules,
         asts,
         sources,
         resolved,
         require_main,
-        decls::BodyCheckOptions {
-            bodies: StdlibBodies::All,
-            limits,
-            record_attempts: false,
-            candidate_bindings: Vec::new(),
-            candidate_probe: false,
-            fixed_join_guides: crate::base::NodeMap::new(),
-            fixed_inference: Default::default(),
-            inference_guidance: Default::default(),
-            inference_relation_definitions: std::collections::HashSet::new(),
-            observations: Some(&mut observations),
-        },
-    );
-    let failing = failing_candidate_bindings(&base.0);
-    if failing.is_empty() {
-        return (base.0, base.1, observations);
-    }
-    let mut probe_observations = Vec::new();
-    let probe = decls::check_recorded(
-        modules,
-        asts,
-        sources,
-        resolved,
-        require_main,
-        decls::BodyCheckOptions {
-            bodies: StdlibBodies::All,
-            limits,
-            record_attempts: false,
-            candidate_bindings: failing,
-            candidate_probe: true,
-            fixed_join_guides: crate::base::NodeMap::new(),
-            fixed_inference: Default::default(),
-            inference_guidance: Default::default(),
-            inference_relation_definitions: std::collections::HashSet::new(),
-            observations: Some(&mut probe_observations),
-        },
-    );
-    if probe.0.join_guides.iter().next().is_none()
-        && probe.0.fixed_inference.types.is_empty()
-        && probe.0.inference_guidance.by_definition.is_empty()
-    {
-        merge_candidate_work(&probe.0, &mut base.0, false);
-        base.1.extend(probe_internal_diagnostics(&probe.1));
-        return (base.0, base.1, observations);
-    }
-    observations.clear();
-    let (mut output, mut diagnostics) = decls::check_recorded(
-        modules,
-        asts,
-        sources,
-        resolved,
-        require_main,
-        decls::BodyCheckOptions {
-            bodies: StdlibBodies::All,
-            limits,
-            record_attempts: false,
-            candidate_bindings: Vec::new(),
-            candidate_probe: false,
-            fixed_join_guides: probe.0.join_guides.clone(),
-            fixed_inference: probe.0.fixed_inference.clone(),
-            inference_guidance: probe.0.inference_guidance.clone(),
-            inference_relation_definitions: probe
-                .0
-                .fixed_inference_by_definition
-                .keys()
-                .copied()
-                .collect(),
-            observations: Some(&mut observations),
-        },
-    );
-    if output.inference_failed_definitions.is_empty() {
-        merge_candidate_work(&probe.0, &mut output, true);
-        diagnostics.extend(probe_internal_diagnostics(&probe.1));
-        return (output, diagnostics, observations);
-    }
-    let fixed_inference = successful_inference(&probe.0, &output);
-    let inference_guidance = failed_inference_guidance(&probe.0, &output);
-    let fixed_join_guides = successful_join_guides(&probe.0, &output);
-    let inference_relation_definitions = probe
-        .0
-        .fixed_inference_by_definition
-        .keys()
-        .filter(|definition| !output.inference_failed_definitions.contains(definition))
-        .copied()
-        .collect();
-    let failed_definitions = output.inference_failed_definitions.clone();
-    observations.clear();
-    let (mut output, mut diagnostics) = decls::check_recorded(
-        modules,
-        asts,
-        sources,
-        resolved,
-        require_main,
-        decls::BodyCheckOptions {
-            bodies: StdlibBodies::All,
-            limits,
-            record_attempts: false,
-            candidate_bindings: Vec::new(),
-            candidate_probe: false,
-            fixed_join_guides,
-            fixed_inference,
-            inference_guidance,
-            inference_relation_definitions,
-            observations: Some(&mut observations),
-        },
-    );
-    merge_candidate_work(&probe.0, &mut output, true);
-    diagnostics.extend(probe_internal_diagnostics(&probe.1));
-    output
-        .inference_failed_definitions
-        .extend(failed_definitions);
+        bodies: StdlibBodies::All,
+        limits,
+        record_attempts: false,
+    };
+    let (output, diagnostics) = input.run(Some(&mut observations));
     (output, diagnostics, observations)
 }
 
 mod body_map;
+mod body_output;
 mod builders;
 mod calls;
 mod checked_args;

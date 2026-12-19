@@ -3529,6 +3529,16 @@ impl Pred {
     /// 依存するかを調べ、`ArgSlot` に開いてから結果の変数へ結ぶ必要があるかの判定に
     /// 使う（`typeck::calls` の `ret_needs_arg_slots`）。
     pub fn has_free_value(&self) -> bool {
+        self.has_free_value_where(true)
+    }
+
+    /// 篩の束縛名（番号 0）と局所（`Local`）以外の値の変数を含むか。
+    /// `Bound(1)` 以上と引数のスロットだけを見る。
+    pub fn has_unbindable_free_value(&self) -> bool {
+        self.has_free_value_where(false)
+    }
+
+    fn has_free_value_where(&self, include_local: bool) -> bool {
         let mut preds = vec![self];
         let mut terms = Vec::new();
         while let Some(pred) = preds.pop() {
@@ -3564,7 +3574,12 @@ impl Pred {
                         return true;
                     }
                 }
-                Term::Var(TermVar::Local(_) | TermVar::ArgSlot { .. }) => return true,
+                Term::Var(TermVar::Local(_)) => {
+                    if include_local {
+                        return true;
+                    }
+                }
+                Term::Var(TermVar::ArgSlot { .. }) => return true,
                 Term::ListValue(items) => terms.extend(items.iter().flatten()),
                 Term::MapValue { keys, values } => {
                     terms.extend(keys.iter().flatten());
