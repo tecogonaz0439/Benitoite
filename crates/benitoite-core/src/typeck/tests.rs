@@ -19,6 +19,7 @@ use crate::types::{ConstValue as V, EffectName, Ty, TyCon, TypeArg};
 
 mod diagnostics_batch4;
 mod interpolation_formats;
+mod pattern_constants;
 mod refine_check;
 mod refine_query;
 mod refinement;

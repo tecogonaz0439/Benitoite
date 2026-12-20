@@ -129,6 +129,7 @@ fn value_argument(value: &Value) -> bool {
         tagged(unparen(value)).0,
         "local"
             | "literal"
+            | "constantString"
             | "negFloat"
             | "negDecimal"
             | "negInteger8"
@@ -370,6 +371,7 @@ impl Walk<'_, '_> {
                 self.child(0, block("body")?)?;
                 self.child(1, block("clause")?)?;
             }
+            "constantString" => {}
             _ => {}
         }
         Ok(())

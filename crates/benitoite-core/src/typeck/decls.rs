@@ -159,13 +159,15 @@ impl SortCtx for ValueContext {
 }
 
 /// 述語の写しに名前・sort・幅を渡す文脈。
-struct TermContext<'a> {
+struct TermContext<'a, 'd> {
     values: &'a ValueContext,
     resolved: &'a ResolveOutput,
     adts: &'a AdtTable,
+    /// 型の述語のパターンの定数式を評価する宣言の表。値引数の写しでは使わない。
+    decls: Option<&'a Decls<'d>>,
 }
 
-impl TermContext<'_> {
+impl TermContext<'_, '_> {
     fn field_type(&self, reference: &FieldRef) -> Option<&Ty> {
         let adt = self.adts.get(reference.owner)?;
         let ctor = adt.ctors.first()?;
@@ -173,7 +175,7 @@ impl TermContext<'_> {
     }
 }
 
-impl SortCtx for TermContext<'_> {
+impl SortCtx for TermContext<'_, '_> {
     fn bound(&self, index: u32) -> Option<Sort> {
         self.values.bound(index)
     }
@@ -183,7 +185,13 @@ impl SortCtx for TermContext<'_> {
     }
 }
 
-impl super::refine_lower::TermNames for TermContext<'_> {
+impl super::refine_lower::TermNames for TermContext<'_, '_> {
+    fn pattern_string(&self, expression: &Expr) -> super::consts::PatternString {
+        self.decls
+            .map(|decls| super::consts::pattern_string(decls, expression))
+            .unwrap_or(super::consts::PatternString::Unknown)
+    }
+
     fn variable(&self, binding: BindingId) -> Option<TermVar> {
         self.values.term_var(binding)
     }
@@ -641,6 +649,9 @@ pub(super) struct Decls<'a> {
     pub invalid_impl_targets: BTreeSet<BindingId>,
     /// 型クラスの束縛から引数の種類を引く表。関数のシグネチャの検査は型クラスの表を作る前に走るので、`Decls::new` で全モジュールの宣言から一度だけ作る。
     pub trait_param_kinds: BindingMap<ParamKind>,
+    /// 定数の束縛から本体の式を引く表。パターンの位置の定数式を本体から評価するときに使う。
+    /// `Decls::new` で全モジュールの定数宣言から一度だけ作る。
+    pub const_bodies: BindingMap<&'a Expr>,
     checked_records: [Option<BindingId>; 3],
     aliases: BindingMap<AliasDecl>,
     alias_types: BindingMap<Ty>,
@@ -690,11 +701,27 @@ impl<'a> Decls<'a> {
     ) -> Self {
         // 最初の check_parameters より前に、後方と別モジュールの宣言も引けるようにする。
         let mut trait_param_kinds = BindingMap::default();
+        let mut const_bodies: BindingMap<&'a Expr> = BindingMap::default();
         for top in asts.iter().flat_map(|ast| &ast.decls) {
-            if let Item::Trait(t) = &top.item
-                && let Some(binding) = resolved.decls.get(t.id)
-            {
-                trait_param_kinds.insert(*binding, super::traits::kind(&t.param));
+            match &top.item {
+                Item::Trait(t) => {
+                    if let Some(binding) = resolved.decls.get(t.id) {
+                        trait_param_kinds.insert(*binding, super::traits::kind(&t.param));
+                    }
+                }
+                Item::Const(c) => {
+                    if let Some(binding) = resolved.decls.get(c.id) {
+                        const_bodies.insert(*binding, &c.value);
+                    }
+                }
+                Item::Fn(_)
+                | Item::Impl(_)
+                | Item::Data(_)
+                | Item::Alias(_)
+                | Item::ExternalType(_)
+                | Item::Record(_)
+                | Item::Effect(_)
+                | Item::Error(_) => {}
             }
         }
         let mut handler_syntax = BodyNodeMap::default();
@@ -764,6 +791,7 @@ impl<'a> Decls<'a> {
             lambda_result: None,
             invalid_impl_targets: BTreeSet::new(),
             trait_param_kinds,
+            const_bodies,
             checked_records: STANDARD_CHECKED_RECORD_NAMES.map(|name| resolved.stdlib(name)),
             aliases: BindingMap::default(),
             alias_types: BindingMap::default(),
@@ -1261,12 +1289,16 @@ impl Decls<'_> {
             return unit();
         };
         let inner = values.with_binding(binder, base.clone());
-        let names = TermContext {
-            values: &inner,
-            resolved: self.resolved,
-            adts: &self.out.adts,
+        let result = {
+            let names = TermContext {
+                values: &inner,
+                resolved: self.resolved,
+                adts: &self.out.adts,
+                decls: Some(&*self),
+            };
+            super::refine_lower::predicate(&self.index, &names, &t.pred)
         };
-        match super::refine_lower::predicate(&self.index, &names, &t.pred) {
+        match result {
             Ok(pred) => Ty::refined(base, refine::BinderName(t.binder.text.clone()), pred),
             Err(diagnostic) => {
                 self.diagnostics.push(*diagnostic);
@@ -2012,6 +2044,7 @@ impl Decls<'_> {
             values: use_values,
             resolved: self.resolved,
             adts: &self.out.adts,
+            decls: None,
         };
         let mut terms = Vec::with_capacity(count);
         for (position, expression) in by_position.into_iter().enumerate() {

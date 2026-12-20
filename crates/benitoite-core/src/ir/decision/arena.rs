@@ -213,7 +213,7 @@ enum Atom {
     Wild,
     Var(VarId),
     Int(i64),
-    Str(String),
+    Str(std::sync::Arc<str>),
     Char(char),
     Bool(bool),
     Unit,
@@ -247,7 +247,7 @@ fn atoms(pattern: &CorePat, out: &mut Vec<Atom>) -> Result<(), LowerError> {
         CorePat::Var(v) => out.push(Atom::Var(*v)),
         CorePat::Const(c) => out.push(match c {
             Const::Int(v) => Atom::Int(*v),
-            Const::Str(v) => Atom::Str(v.clone()),
+            Const::Str(v) => Atom::Str(std::sync::Arc::<str>::clone(v)),
             Const::Char(v) => Atom::Char(*v),
             Const::Bool(v) => Atom::Bool(*v),
             Const::Unit => Atom::Unit,

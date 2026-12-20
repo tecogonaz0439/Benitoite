@@ -1,0 +1,19 @@
+function need(s: String{v | String.characterCount(s: v) >= 0}) -> Unit
+  ()
+end function
+
+function plain(s: String) -> String
+  return s
+end function
+
+function keep[T](x: T) -> T
+  return x
+end function
+
+const name: String = "world"
+
+const greeting: String = "Hello, ${name}"
+
+function use() -> String
+  return greeting
+end function

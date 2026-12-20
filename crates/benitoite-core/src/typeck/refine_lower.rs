@@ -130,6 +130,12 @@ pub(crate) trait TermNames: SortCtx {
     fn integer_width(&self, variable: &TermVar) -> Option<B>;
     /// 欄の整数の幅。整数でない欄は `None`。
     fn field_integer_width(&self, reference: &FieldRef) -> Option<B>;
+
+    /// パターンの位置の定数の文字列式の値。写せない定数式は `Unknown` とし、
+    /// 呼び出し側が変数の項の写しへ落とす。
+    fn pattern_string(&self, _expression: &Expr) -> super::consts::PatternString {
+        super::consts::PatternString::Unknown
+    }
 }
 
 /// 述語の式 `expr` を項へ写す。写せない式は利用者向けの診断にする。
@@ -1328,7 +1334,10 @@ fn lower_predicate_call(
                 PredicateCall::HostMatches => {
                     (crate::types::scope::Kind::Host, ["pattern", "host"])
                 }
-                PredicateCall::Float { .. } | PredicateCall::CharactersIn => {
+                PredicateCall::Float { .. }
+                | PredicateCall::CharactersIn
+                | PredicateCall::Matches
+                | PredicateCall::IsPattern => {
                     return Err(internal("refinement member has no kind"));
                 }
             };
@@ -1366,6 +1375,57 @@ fn lower_predicate_call(
             let predicate = Pred::Member { kind, value, range };
             check_predicate_sorts(&predicate, names, call.span)?;
             Ok(predicate)
+        }
+        PredicateCall::Matches => {
+            let Some(arguments) = checked_named_arguments(call, &["text", "pattern"])? else {
+                return Err(unsupported(call.span, text::REFINEMENT_PREDICATE_ARGUMENTS));
+            };
+            let [text, pattern] = arguments.as_slice() else {
+                return Err(unsupported(call.span, text::REFINEMENT_PREDICATE_ARGUMENTS));
+            };
+            let text = lower(resolved, names, text)?;
+            let pattern = lower_pattern(resolved, names, pattern)?;
+            let predicate = Pred::Compare {
+                sort: Sort::Boolean,
+                op: Comparison::Eq,
+                left: crate::types::refine::regex_match_app(text, pattern),
+                right: Term::Boolean(true),
+            };
+            check_predicate_sorts(&predicate, names, call.span)?;
+            Ok(predicate)
+        }
+        PredicateCall::IsPattern => {
+            let Some(argument) = checked_single_argument(call, "text")? else {
+                return Err(unsupported(call.span, text::REFINEMENT_PREDICATE_ARGUMENTS));
+            };
+            let pattern = lower_pattern(resolved, names, argument)?;
+            let predicate = Pred::Compare {
+                sort: Sort::Boolean,
+                op: Comparison::Eq,
+                left: crate::types::refine::regex_pattern_app(pattern),
+                right: Term::Boolean(true),
+            };
+            check_predicate_sorts(&predicate, names, call.span)?;
+            Ok(predicate)
+        }
+    }
+}
+
+/// パターンの引数を項へ写す。定数の文字列式は値を計算して `Term::String` にし、
+/// 定数でない式（変数など）は通常の項の写しへ落とす。
+fn lower_pattern(
+    resolved: &ResolvedIndex<'_>,
+    names: &dyn TermNames,
+    expression: &Expr,
+) -> LowerResult {
+    match names.pattern_string(expression) {
+        super::consts::PatternString::Known(value) => Ok(Term::String(std::sync::Arc::from(value))),
+        super::consts::PatternString::Unknown => term(resolved, names, expression),
+        super::consts::PatternString::BudgetExceeded | super::consts::PatternString::Invalid => {
+            Err(unsupported(
+                expression.span(),
+                text::REFINEMENT_PATTERN_LITERAL,
+            ))
         }
     }
 }
@@ -1526,6 +1586,8 @@ enum PredicateCall {
     CharactersIn,
     PathMatches,
     HostMatches,
+    Matches,
+    IsPattern,
 }
 
 fn predicate_call(full_name: &str) -> Option<PredicateCall> {
@@ -1539,6 +1601,8 @@ fn predicate_call(full_name: &str) -> Option<PredicateCall> {
         "Benitoite.String.charactersIn" => Some(PredicateCall::CharactersIn),
         "Benitoite.Scope.pathMatches" => Some(PredicateCall::PathMatches),
         "Benitoite.Scope.hostMatches" => Some(PredicateCall::HostMatches),
+        "Benitoite.String.matches" => Some(PredicateCall::Matches),
+        "Benitoite.String.isPattern" => Some(PredicateCall::IsPattern),
         _ => None,
     }
 }

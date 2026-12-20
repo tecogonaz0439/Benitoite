@@ -1082,7 +1082,7 @@ end function
     };
     assert!(matches!(
         &args[0].kind,
-        ValKind::Const(Const::Str(name)) if name == "n"
+        ValKind::Const(Const::Str(name)) if name.as_ref() == "n"
     ));
     assert!(matches!(args[1].kind, ValKind::Const(Const::Int(3))));
     let update = terminal(&def(&p, "update").body);

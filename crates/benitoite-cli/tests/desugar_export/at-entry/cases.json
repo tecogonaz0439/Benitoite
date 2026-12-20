@@ -448,5 +448,25 @@
     "name": "legacy-request",
     "lean": "ScopeLower.checkRequest / requestValue / widenRequest",
     "accepted": true
+  },
+  {
+    "name": "k_taut_concat_const",
+    "lean": "CheckAccept.checkProgramAccepted",
+    "accepted": true
+  },
+  {
+    "name": "k_taut_inline_interp",
+    "lean": "CheckAccept.checkProgramAccepted",
+    "accepted": true
+  },
+  {
+    "name": "k_two_consts",
+    "lean": "CheckAccept.checkProgramAccepted",
+    "accepted": true
+  },
+  {
+    "name": "k_plain_interp",
+    "lean": "CheckAccept.checkProgramAccepted",
+    "accepted": true
   }
 ]

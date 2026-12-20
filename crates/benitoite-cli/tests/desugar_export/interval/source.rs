@@ -96,6 +96,7 @@ impl Walk<'_> {
             "withE" => "With",
             "lazyE" => "Lazy",
             "handleE" => "Handle",
+            "constantString" => "Literal",
             "literal"
                 if fields["value"]["integer"]["value"]
                     .as_i64()
@@ -140,7 +141,7 @@ impl Walk<'_> {
             "local" | "funName" | "externalName" | "funDicts" | "methName" | "primName"
             | "opName" | "opDicts" | "raise" | "nullCon" | "conValue" | "literal" | "negInt"
             | "negFloat" | "negDecimal" | "negInteger8" | "negInteger16" | "negInteger32"
-            | "negFloat32" | "unit" => {}
+            | "negFloat32" | "unit" | "constantString" => {}
             "constName" => {
                 let name = f["name"].as_str().unwrap();
                 assert!(

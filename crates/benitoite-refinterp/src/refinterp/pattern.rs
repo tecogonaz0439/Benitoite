@@ -16,7 +16,7 @@ pub(super) fn constant(c: &Const) -> Value {
         Const::UInt32(n) => Value::UInt32(*n),
         Const::UInt64(n) => Value::UInt64(*n),
         Const::Float32(n) => Value::Float32(*n),
-        Const::Str(s) => Value::Str(Rc::from(s.as_str())),
+        Const::Str(s) => Value::Str(Rc::from(s.as_ref())),
         Const::Char(c) => Value::Char(*c),
         Const::Bool(b) => Value::Bool(*b),
         Const::Unit => Value::Unit,

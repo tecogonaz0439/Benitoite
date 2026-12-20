@@ -69,6 +69,7 @@ impl BodyOutputCheckpoint {
             out.try_kinds.remove(*node);
             out.handlers.remove(*node);
             out.lit_values.remove(*node);
+            out.pattern_constants.remove(*node);
             out.range_bounds.remove(*node);
         }
         for span in &self.spans {

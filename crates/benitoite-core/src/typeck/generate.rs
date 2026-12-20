@@ -61,10 +61,27 @@ fn flow_value(
     declared: bool,
 ) -> Option<usize> {
     let r = flow_reason(ctx, e, kind, related, declared);
-    let value = match list_refined_value(e) {
+    let reads_pattern = to.reads_pattern();
+    flow_value_with_pattern(ctx, from, to, e, r, reads_pattern)
+}
+
+/// 目標がパターンを読むかを、注釈の型の変数を置く前の型からも渡せる形。
+fn flow_value_with_pattern(
+    ctx: &mut Body<'_, '_>,
+    from: ITy,
+    to: ITy,
+    e: &Expr,
+    r: Reason,
+    reads_pattern: bool,
+) -> Option<usize> {
+    let mut value = match list_refined_value(e) {
         Some(term) => Some(super::refine_value::ValueCandidate::Term(term)),
         None => super::refine_value::value_candidate(ctx, e),
     };
+    // パターンを読む目標にだけ、定数の文字列式の値を渡す（他の篩の義務の受理を変えない）。
+    if value.is_none() && reads_pattern {
+        value = super::refine_value::use_pattern_constant(ctx, e);
+    }
     flow_with_reason_value(ctx, from, to, r, value)
 }
 
@@ -1997,6 +2014,25 @@ pub(super) fn block_value_candidate(
     }
 }
 
+/// 行き先がパターンを読むときだけ、末尾が文字列の定数式ならその値の候補も作る。
+fn block_pattern_value_candidate(
+    ctx: &mut Body<'_, '_>,
+    block: &Block,
+    to: &ITy,
+) -> Option<super::refine_value::ValueCandidate> {
+    match block.stmts.last() {
+        Some(Stmt::Expr(expr)) => {
+            let value = super::refine_value::value_candidate(ctx, expr);
+            if value.is_none() && to.reads_pattern() {
+                super::refine_value::use_pattern_constant(ctx, expr)
+            } else {
+                value
+            }
+        }
+        Some(Stmt::Bind(_) | Stmt::Error(_)) | None => None,
+    }
+}
+
 /// 二つの出どころの合流を記録する。深い入れ子の if で `if_expr` の枠を増やさない
 /// よう、値の複製と出どころの組み立てをこの補助の中で行う（設計書 02-01
 /// 「Function calls and the language implementation stack」）。
@@ -2298,13 +2334,9 @@ fn expected_branch_block(ctx: &mut Body<'_, '_>, node: NodeId, block: &Block) ->
     if expected_branch_destination(ctx, ctx.expected_destinations.get(node))
         && let Some(destination) = ctx.expected_destinations.get(node).cloned()
     {
-        flow_with_reason_value(
-            ctx,
-            source,
-            destination.clone(),
-            branch_reason(ctx, block),
-            block_value_candidate(ctx, block),
-        );
+        let reason = branch_reason(ctx, block);
+        let value = block_pattern_value_candidate(ctx, block, &destination);
+        flow_with_reason_value(ctx, source, destination.clone(), reason, value);
         return destination;
     }
     source
@@ -4323,7 +4355,7 @@ fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
             .last_block_context
             .or(ctx.value_context)
             .unwrap_or_else(|| value_context_id(ctx));
-        let value = block_value_candidate(ctx, &arm.body);
+        let value = block_pattern_value_candidate(ctx, &arm.body, &result);
         let arm_reason = reason(arm.body.span, ReasonKind::MatchArms);
         // 腕の事実を後ろの文へ渡す match の抜ける腕は、終わりの `return` の交換の型を
         // `Unit{u | q}` にするので、Lean も照会を作らない（`return` の型をそのまま結ぶ）。
@@ -4707,17 +4739,17 @@ fn bind_pattern(
             None
         };
     let target = if let Some(ann) = &bind.ty {
+        let reads_pattern = annotation.as_ref().is_some_and(|ty| ty.reads_pattern());
         let annotation = annotation.unwrap_or(ITy::Error);
         let a = ctx.solver.known(annotation);
-        flow_value(
+        let r = flow_reason(
             ctx,
-            t.clone(),
-            a.clone(),
             &bind.value,
             ReasonKind::BindAnnotation,
             Some(ann.span()),
             true,
         );
+        flow_value_with_pattern(ctx, t.clone(), a.clone(), &bind.value, r, reads_pattern);
         a
     } else {
         t.clone()

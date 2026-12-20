@@ -73,7 +73,7 @@ pub(super) fn scalar(c: &Const) -> ConstDesc {
         Const::UInt32(x) => ConstDesc::UInt32(*x),
         Const::UInt64(x) => ConstDesc::UInt64(*x),
         Const::Float32(x) => ConstDesc::Float32(*x),
-        Const::Str(x) => ConstDesc::Str(x.clone()),
+        Const::Str(x) => ConstDesc::Str(x.as_ref().to_owned()),
         Const::Char(x) => ConstDesc::Char(*x),
         Const::Bool(x) => ConstDesc::Bool(*x),
         Const::Unit => ConstDesc::Unit,

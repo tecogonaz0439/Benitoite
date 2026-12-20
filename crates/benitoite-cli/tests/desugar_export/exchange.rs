@@ -3695,7 +3695,7 @@ impl Surface<'_> {
         env: &[SurfaceSlot],
         position: Position,
     ) -> Result<Value, String> {
-        Ok(match e {
+        let value = match e {
             a::Expr::Lit(v) => tagged("literal", json!({"value":self.literal(v.id)?})),
             a::Expr::Unit(_) => json!("unit"),
             a::Expr::Name(n) => self.name(n, env)?,
@@ -4456,7 +4456,11 @@ impl Surface<'_> {
                 tagged("handleE", json!({"body":body,"clauses":clauses}))
             }
             a::Expr::Error(_) => return Err("checked error expression".to_string()),
-        })
+        };
+        if self.p.types.pattern_constants.get(e.id()).is_some() {
+            return Ok(tagged("constantString", json!({"inner": value})));
+        }
+        Ok(value)
     }
     fn with_binds(
         &mut self,
@@ -5699,7 +5703,7 @@ impl Core<'_> {
             c::Const::UInt32(n) => constant(&ConstValue::UnsignedInteger32(*n)),
             c::Const::UInt64(n) => constant(&ConstValue::UnsignedInteger64(*n)),
             c::Const::Float32(n) => constant(&ConstValue::Float32(*n)),
-            c::Const::Str(n) => constant(&ConstValue::String(n.clone())),
+            c::Const::Str(n) => constant(&ConstValue::String(n.to_string())),
             c::Const::Char(n) => constant(&ConstValue::Character(*n)),
             c::Const::Bool(n) => constant(&ConstValue::Boolean(*n)),
             c::Const::Unit => Ok(json!("unit")),

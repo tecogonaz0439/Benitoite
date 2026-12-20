@@ -358,4 +358,20 @@ impl ITy {
             ITy::Var(_) | ITy::Param(_) | ITy::Rigid { .. } | ITy::Error => false,
         }
     }
+    /// 最上位の篩か、その基の篩の述語が正規表現のパターンを読むか。
+    pub(crate) fn reads_pattern(&self) -> bool {
+        match self {
+            ITy::Refined(refined) => {
+                crate::proof::regex::pred_mentions_regex(&refined.pred)
+                    || refined.base.reads_pattern()
+            }
+            ITy::Var(_)
+            | ITy::Con(..)
+            | ITy::Fn(_)
+            | ITy::Param(_)
+            | ITy::App(..)
+            | ITy::Rigid { .. }
+            | ITy::Error => false,
+        }
+    }
 }

@@ -64,6 +64,9 @@ impl State<'_> {
         e: &ast::Expr,
         position: Position,
     ) -> Result<Comp, InternalError> {
+        if let Some(text) = self.types.pattern_constants.get(e.id()) {
+            return self.pattern_constant(text, e.span());
+        }
         match e {
             ast::Expr::Lit(l) => self.literal(l.id, l.span),
             ast::Expr::Interp(e) => self.interpolation(e),
@@ -102,6 +105,56 @@ impl State<'_> {
             self.ty(node)?,
             span,
         )))
+    }
+    /// パターンを読む目標で値の項にした定数の文字列式を、値のリテラルと同じ形で返す。
+    /// 型は篩の無い String にする（定数の名前の位置の型は篩付きになりうる）。
+    #[inline(never)]
+    fn pattern_constant(
+        &self,
+        text: &std::sync::Arc<str>,
+        span: Span,
+    ) -> Result<Comp, InternalError> {
+        Ok(returned(self.pattern_constant_value(text, span)))
+    }
+    /// 共有した文字列の値を、値のリテラルと同じ形にする。型は篩の無い String である。
+    fn pattern_constant_value(&self, text: &std::sync::Arc<str>, span: Span) -> CoreVal {
+        value(
+            ValKind::Const(Const::Str(std::sync::Arc::<str>::clone(text))),
+            basic(BuiltinTypeId::STRING),
+            span,
+        )
+    }
+    /// 印の付いた式なら、その文字列を返す。括弧は中の式まで見る。
+    fn pattern_constant_text(&self, mut e: &ast::Expr) -> Option<&std::sync::Arc<str>> {
+        loop {
+            if let Some(text) = self.types.pattern_constants.get(e.id()) {
+                return Some(text);
+            }
+            match e {
+                ast::Expr::Paren(paren) => e = &paren.inner,
+                ast::Expr::Lit(_)
+                | ast::Expr::Interp(_)
+                | ast::Expr::Name(_)
+                | ast::Expr::Unit(_)
+                | ast::Expr::List(_)
+                | ast::Expr::Call(_)
+                | ast::Expr::Record(_)
+                | ast::Expr::Binary(_)
+                | ast::Expr::Unary(_)
+                | ast::Expr::Pipe(_)
+                | ast::Expr::If(_)
+                | ast::Expr::Match(_)
+                | ast::Expr::Lambda(_)
+                | ast::Expr::Return(_)
+                | ast::Expr::Try(_)
+                | ast::Expr::Block(_)
+                | ast::Expr::Lazy(_)
+                | ast::Expr::With(_)
+                | ast::Expr::Handle(_)
+                | ast::Expr::Resume(_)
+                | ast::Expr::Error(_) => return None,
+            }
+        }
     }
     /// 01-12「Names and literals」の `(e)` の行。
     // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
@@ -669,6 +722,9 @@ impl State<'_> {
     /// 構成子の名前は、脱糖が引数の無い構成子の値を返したときだけ値の式とする（引数を持つ
     /// 構成子はラムダであり、Lean の `conValue` に当たる）。
     fn value_expression(&self, mut e: &ast::Expr) -> Result<bool, InternalError> {
+        if self.pattern_constant_text(e).is_some() {
+            return Ok(true);
+        }
         while let ast::Expr::Paren(paren) = e {
             e = &paren.inner;
         }
@@ -742,6 +798,9 @@ impl State<'_> {
     // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn field_value(&mut self, mut e: &ast::Expr) -> Result<Option<CoreVal>, InternalError> {
+        if let Some(text) = self.pattern_constant_text(e) {
+            return Ok(Some(self.pattern_constant_value(text, e.span())));
+        }
         while let ast::Expr::Paren(paren) = e {
             e = &paren.inner;
         }
@@ -771,6 +830,9 @@ impl State<'_> {
     // 再帰の入口の枠を小さく保ち、展開で分岐が戻るのを防ぐ（設計書 02-01「Function calls and the language implementation stack」）。
     #[inline(never)]
     fn term_value(&mut self, mut e: &ast::Expr) -> Result<Option<CoreVal>, InternalError> {
+        if let Some(text) = self.pattern_constant_text(e) {
+            return Ok(Some(self.pattern_constant_value(text, e.span())));
+        }
         while let ast::Expr::Paren(paren) = e {
             e = &paren.inner;
         }

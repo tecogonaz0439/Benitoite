@@ -99,6 +99,57 @@ pub(super) fn value_candidate(ctx: &Body<'_, '_>, e: &Expr) -> Option<ValueCandi
     }
 }
 
+/// パターンを読む目標へ流す式の定数の文字列の候補。リテラル・定数の名前・文字列の
+/// 連結・補間で作った文字列の定数式を評価し、`Term::String` の候補にする。
+/// 値の計算の上限は定数の検査と同じ（`typeck::consts::pattern_string`）。
+/// 計算できた式には、核への下ろしと交換の書き出しのため、受け取った節の印を付ける。
+pub(super) fn use_pattern_constant(ctx: &mut Body<'_, '_>, e: &Expr) -> Option<ValueCandidate> {
+    if let Some(value) = ctx.decls.out.pattern_constants.get(e.id()).cloned() {
+        return Some(ValueCandidate::Term(Term::String(value)));
+    }
+    if let Some(binding) = constant_name_binding(ctx, e)
+        && let Some(value) = ctx.decls.out.pattern_constant_cache.get(binding).cloned()
+    {
+        ctx.decls
+            .out
+            .pattern_constants
+            .insert(e.id(), std::sync::Arc::<str>::clone(&value));
+        return Some(ValueCandidate::Term(Term::String(value)));
+    }
+    let super::consts::PatternString::Known(value) = super::consts::pattern_string(ctx.decls, e)
+    else {
+        return None;
+    };
+    let value: std::sync::Arc<str> = value.into();
+    if let Some(binding) = constant_name_binding(ctx, e) {
+        ctx.decls
+            .out
+            .pattern_constant_cache
+            .insert(binding, std::sync::Arc::<str>::clone(&value));
+    }
+    ctx.decls
+        .out
+        .pattern_constants
+        .insert(e.id(), std::sync::Arc::<str>::clone(&value));
+    Some(ValueCandidate::Term(Term::String(value)))
+}
+
+/// 括弧を除いた式が定数の名前なら、その束縛を返す。
+fn constant_name_binding(ctx: &Body<'_, '_>, mut e: &Expr) -> Option<BindingId> {
+    while let Expr::Paren(paren) = e {
+        e = &paren.inner;
+    }
+    let Expr::Name(name) = e else {
+        return None;
+    };
+    let binding = ctx.decls.reference(name.id)?;
+    matches!(
+        ctx.decls.resolved.bindings.get(binding)?.kind,
+        BindingKind::Const
+    )
+    .then_some(binding)
+}
+
 /// 呼出しの頭が構成子の名前なら、その束縛を返す。
 fn constructor_binding(ctx: &Body<'_, '_>, call: &CallExpr) -> Option<BindingId> {
     let Expr::Name(name) = call.callee.as_ref() else {

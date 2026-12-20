@@ -14,10 +14,11 @@ use crate::base::format::{FormatSpec as RuntimeFormatSpec, FormatValue};
 use crate::base::limits::{MAX_LIST_LEN, MAX_STRING_BYTES};
 use crate::base::prim::numeric::{self, ArithmeticError, ArithmeticOp};
 use crate::base::prim::{KeyAtom, cmp_key_atom, float_to_text};
-use crate::base::{BindingId, Span};
+use crate::base::{BindingId, BindingMap, Span};
 use crate::diag::{DiagBuilder, DiagCode};
 use crate::resolve::BindingKind;
 use crate::syntax::ast::*;
+use crate::syntax::token::{FloatSuffix, IntegerSuffix};
 use crate::types::{ConstValue as V, EffectSet, Ty};
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};
@@ -105,7 +106,10 @@ pub(super) fn check(d: &mut Decls<'_>) {
             if refine_free {
                 super::generate::flow_without_obligation(&mut ctx, ty, to, r);
             } else {
-                let value = super::refine_value::value_candidate(&ctx, &c.value);
+                let mut value = super::refine_value::value_candidate(&ctx, &c.value);
+                if value.is_none() && to.reads_pattern() {
+                    value = super::refine_value::use_pattern_constant(&mut ctx, &c.value);
+                }
                 flow_with_reason_value(&mut ctx, ty, to, r, value);
             }
             ctx.solve();
@@ -503,6 +507,391 @@ pub(super) fn argument(d: &Decls<'_>, e: &Expr, budget: &mut EvalBudget) -> Cons
         Err(EvalError::Unavailable) => ConstKnowledge::Unknown,
         Err(EvalError::Arithmetic(..) | EvalError::Duplicate { .. }) => ConstKnowledge::Invalid,
     }
+}
+
+/// パターンの位置に書かれた定数の文字列式の値。元の式の形だけから、AST と
+/// 定数宣言の本体を評価する。値の計算の上限は定数の検査と同じ。
+pub(super) enum PatternString {
+    Known(String),
+    Unknown,
+    BudgetExceeded,
+    Invalid,
+}
+
+/// パターンの定数式を評価する一つの呼び出しの状態。
+struct SourceEval {
+    budget: EvalBudget,
+    active: BTreeSet<BindingId>,
+    cache: BindingMap<V>,
+}
+
+/// リテラル・定数の名前・文字列の連結・補間・整数の三演算で作った定数式を評価する。
+/// 定数の名前は定義の本体を辿り、同じ定数の値は呼び出しの中で使い回す。
+/// 循環する参照では評価しない。
+pub(super) fn pattern_string(d: &Decls<'_>, e: &Expr) -> PatternString {
+    let mut state = SourceEval {
+        budget: EvalBudget::traced(),
+        active: BTreeSet::new(),
+        cache: BindingMap::default(),
+    };
+    match eval_source(d, e, &mut state) {
+        Ok(V::String(value)) => PatternString::Known(value),
+        Ok(_) => PatternString::Unknown,
+        Err(EvalError::Limit(..)) => PatternString::BudgetExceeded,
+        Err(EvalError::Unavailable) => PatternString::Unknown,
+        Err(EvalError::Arithmetic(..) | EvalError::Duplicate { .. }) => PatternString::Invalid,
+    }
+}
+
+/// 宣言の本体の式を評価する。定数の値を検査する前の段からも呼ばれるため、
+/// リテラルは字句から作り、定数の名前は宣言の本体を辿る。
+fn eval_source(d: &Decls<'_>, e: &Expr, state: &mut SourceEval) -> EvalResult {
+    state.budget.charge(size_of::<V>(), e.span())?;
+    match e {
+        Expr::Lit(lit) => source_literal(&lit.lit, false, lit.span, &mut state.budget),
+        Expr::Paren(p) => eval_source(d, &p.inner, state),
+        Expr::Name(n) => eval_source_name(d, n, state),
+        Expr::Interp(i) => {
+            state.budget.slots(i.segments.len(), i.span)?;
+            let mut evaluated = Vec::with_capacity(i.segments.len());
+            for s in &i.segments {
+                evaluated.push(eval_source(d, &s.expr, state)?);
+            }
+            finish_source_interp(i, evaluated, &mut state.budget)
+        }
+        Expr::Unary(u) => {
+            if u.op == UnOp::Neg
+                && let Expr::Lit(lit) = strip_source_parens(&u.operand)
+            {
+                return source_literal(&lit.lit, true, u.span, &mut state.budget);
+            }
+            if u.op != UnOp::Neg {
+                return Err(EvalError::Unavailable);
+            }
+            let value = eval_source(d, &u.operand, state)?;
+            match value {
+                V::Integer(_) | V::Integer8(_) | V::Integer16(_) | V::Integer32(_) => {
+                    unary_value(UnOp::Neg, value, u.span)
+                }
+                V::UnsignedInteger16(_)
+                | V::UnsignedInteger32(_)
+                | V::UnsignedInteger64(_)
+                | V::Float32(_)
+                | V::Float(_)
+                | V::Decimal(_)
+                | V::Unit
+                | V::Byte(_)
+                | V::String(_)
+                | V::Character(_)
+                | V::Boolean(_)
+                | V::Ctor { .. }
+                | V::List(_)
+                | V::Map(_)
+                | V::Set(_) => Err(EvalError::Unavailable),
+            }
+        }
+        Expr::Binary(b) => {
+            if !matches!(b.op, BinOp::Add | BinOp::Sub | BinOp::Mul) {
+                return Err(EvalError::Unavailable);
+            }
+            let lhs = eval_source(d, &b.lhs, state)?;
+            let rhs = eval_source(d, &b.rhs, state)?;
+            source_binary(b.op, lhs, rhs, b.span, &mut state.budget)
+        }
+        Expr::Unit(_)
+        | Expr::Pipe(_)
+        | Expr::If(_)
+        | Expr::Match(_)
+        | Expr::Lambda(_)
+        | Expr::Return(_)
+        | Expr::Try(_)
+        | Expr::Block(_)
+        | Expr::Lazy(_)
+        | Expr::With(_)
+        | Expr::Handle(_)
+        | Expr::Resume(_)
+        | Expr::List(_)
+        | Expr::Record(_)
+        | Expr::Call(_)
+        | Expr::Error(_) => Err(EvalError::Unavailable),
+    }
+}
+
+fn strip_source_parens(mut e: &Expr) -> &Expr {
+    while let Expr::Paren(paren) = e {
+        e = &paren.inner;
+    }
+    e
+}
+
+fn eval_source_name(d: &Decls<'_>, n: &NameExpr, state: &mut SourceEval) -> EvalResult {
+    let id = d.reference(n.id).ok_or(EvalError::Unavailable)?;
+    if !matches!(
+        d.resolved.bindings.get(id).map(|binding| &binding.kind),
+        Some(BindingKind::Const)
+    ) {
+        return Err(EvalError::Unavailable);
+    }
+    if let Some(value) = state.cache.get(id) {
+        let budget = &mut state.budget;
+        if budget.trace && !budget.origins.contains(&id) {
+            budget.charge(64, n.span)?;
+            budget.origins.insert(id);
+        }
+        return budget.clone_value(value, n.span);
+    }
+    let Some(body) = d.const_bodies.get(id).copied() else {
+        return Err(EvalError::Unavailable);
+    };
+    if !state.active.insert(id) {
+        return Err(EvalError::Unavailable);
+    }
+    if state.budget.trace && !state.budget.origins.contains(&id) {
+        state.budget.charge(64, n.span)?;
+        state.budget.origins.insert(id);
+    }
+    let result = eval_source(d, body, state);
+    state.active.remove(&id);
+    if let Ok(value) = &result {
+        state.cache.insert(id, value.clone());
+    }
+    result
+}
+
+fn source_literal(l: &Literal, negative: bool, span: Span, budget: &mut EvalBudget) -> EvalResult {
+    if negative && matches!(l, Literal::Str(_) | Literal::Char(_) | Literal::Bool(_)) {
+        return Err(EvalError::Unavailable);
+    }
+    let value = match l {
+        Literal::Str(s) => V::String(s.clone()),
+        Literal::Char(c) => V::Character(*c),
+        Literal::Bool(b) => V::Boolean(*b),
+        Literal::Int { radix, digits }
+        | Literal::WidthInt {
+            radix,
+            digits,
+            suffix: IntegerSuffix::S64,
+        } => {
+            let magnitude = u64::from_str_radix(digits, *radix).ok();
+            let n = magnitude.and_then(|n| {
+                if negative {
+                    if n == 1_u64 << 63 {
+                        Some(i64::MIN)
+                    } else {
+                        i64::try_from(n).ok().and_then(i64::checked_neg)
+                    }
+                } else {
+                    i64::try_from(n).ok()
+                }
+            });
+            V::Integer(n.ok_or(EvalError::Unavailable)?)
+        }
+        Literal::Float(s)
+        | Literal::WidthFloat {
+            text: s,
+            suffix: FloatSuffix::F64,
+        } => {
+            let v = s
+                .parse::<f64>()
+                .ok()
+                .filter(|v| v.is_finite())
+                .ok_or(EvalError::Unavailable)?;
+            V::Float(if negative { -v } else { v })
+        }
+        Literal::WidthInt {
+            radix,
+            digits,
+            suffix: IntegerSuffix::U8,
+        } => {
+            if negative {
+                return Err(EvalError::Unavailable);
+            }
+            let value = u64::from_str_radix(digits, *radix)
+                .ok()
+                .and_then(|n| u8::try_from(n).ok())
+                .ok_or(EvalError::Unavailable)?;
+            V::Byte(value)
+        }
+        Literal::WidthInt {
+            radix,
+            digits,
+            suffix,
+        } => {
+            let magnitude = u64::from_str_radix(digits, *radix)
+                .ok()
+                .ok_or(EvalError::Unavailable)?;
+            let signed = if negative {
+                if magnitude == 1_u64 << 63 {
+                    Some(i128::from(i64::MIN))
+                } else {
+                    i128::from(magnitude).checked_neg()
+                }
+            } else {
+                Some(i128::from(magnitude))
+            };
+            match suffix {
+                IntegerSuffix::S8 => V::Integer8(
+                    signed
+                        .and_then(|n| i8::try_from(n).ok())
+                        .ok_or(EvalError::Unavailable)?,
+                ),
+                IntegerSuffix::S16 => V::Integer16(
+                    signed
+                        .and_then(|n| i16::try_from(n).ok())
+                        .ok_or(EvalError::Unavailable)?,
+                ),
+                IntegerSuffix::S32 => V::Integer32(
+                    signed
+                        .and_then(|n| i32::try_from(n).ok())
+                        .ok_or(EvalError::Unavailable)?,
+                ),
+                IntegerSuffix::U16 => {
+                    if negative {
+                        return Err(EvalError::Unavailable);
+                    }
+                    V::UnsignedInteger16(
+                        u16::try_from(magnitude).map_err(|_| EvalError::Unavailable)?,
+                    )
+                }
+                IntegerSuffix::U32 => {
+                    if negative {
+                        return Err(EvalError::Unavailable);
+                    }
+                    V::UnsignedInteger32(
+                        u32::try_from(magnitude).map_err(|_| EvalError::Unavailable)?,
+                    )
+                }
+                IntegerSuffix::U64 => {
+                    if negative {
+                        return Err(EvalError::Unavailable);
+                    }
+                    V::UnsignedInteger64(magnitude)
+                }
+                IntegerSuffix::S64 | IntegerSuffix::U8 => return Err(EvalError::Unavailable),
+            }
+        }
+        Literal::WidthFloat {
+            suffix: FloatSuffix::F32,
+            text,
+        } => {
+            let v = text
+                .parse::<f32>()
+                .ok()
+                .filter(|v| v.is_finite())
+                .ok_or(EvalError::Unavailable)?;
+            V::Float32(if negative { -v } else { v })
+        }
+        Literal::Decimal(s) => {
+            let v = crate::base::Decimal::parse_literal(s)
+                .map(|v| if negative { v.negate() } else { v })
+                .ok_or(EvalError::Unavailable)?;
+            V::Decimal(v)
+        }
+    };
+    budget.clone_value(&value, span)
+}
+
+fn source_binary(op: BinOp, a: V, b: V, span: Span, budget: &mut EvalBudget) -> EvalResult {
+    if !matches!(op, BinOp::Add | BinOp::Sub | BinOp::Mul) {
+        return Err(EvalError::Unavailable);
+    }
+    macro_rules! width_integer {
+        ($a:expr, $b:expr, $variant:ident) => {
+            numeric::integer_binary(arithmetic_op(op)?, $a, $b)
+                .map(V::$variant)
+                .map_err(|error| arithmetic_error(error, span))
+        };
+    }
+    match (a, b) {
+        (V::String(a), V::String(b)) if op == BinOp::Add => {
+            let len = a.len().saturating_add(b.len());
+            budget.string(len, span)?;
+            let mut out = String::with_capacity(len);
+            out.push_str(&a);
+            out.push_str(&b);
+            Ok(V::String(out))
+        }
+        (V::Integer(a), V::Integer(b)) => {
+            let value = match op {
+                BinOp::Add => a.checked_add(b),
+                BinOp::Sub => a.checked_sub(b),
+                BinOp::Mul => a.checked_mul(b),
+                BinOp::Div
+                | BinOp::IntDiv
+                | BinOp::Mod
+                | BinOp::Eq
+                | BinOp::Ne
+                | BinOp::Lt
+                | BinOp::Le
+                | BinOp::Gt
+                | BinOp::Ge
+                | BinOp::And
+                | BinOp::Or => None,
+            };
+            value
+                .map(V::Integer)
+                .ok_or(EvalError::Arithmetic(span, super::text::INTEGER_OVERFLOW))
+        }
+        (V::Integer8(a), V::Integer8(b)) => width_integer!(a, b, Integer8),
+        (V::Integer16(a), V::Integer16(b)) => width_integer!(a, b, Integer16),
+        (V::Integer32(a), V::Integer32(b)) => width_integer!(a, b, Integer32),
+        (V::UnsignedInteger16(a), V::UnsignedInteger16(b)) => {
+            width_integer!(a, b, UnsignedInteger16)
+        }
+        (V::UnsignedInteger32(a), V::UnsignedInteger32(b)) => {
+            width_integer!(a, b, UnsignedInteger32)
+        }
+        (V::UnsignedInteger64(a), V::UnsignedInteger64(b)) => {
+            width_integer!(a, b, UnsignedInteger64)
+        }
+        _ => Err(EvalError::Unavailable),
+    }
+}
+
+/// パターンの式の補間で許す書式は、String に対する幅と寄せだけである。
+fn source_string_format(format: &FormatSpec) -> bool {
+    let width_ok = match format.width {
+        Some(width) => width >= 1,
+        None => format.align == FormatAlign::Default,
+    };
+    matches!(format.kind, FormatKind::Default | FormatKind::S)
+        && format.sign == FormatSign::Default
+        && !format.alternate
+        && !format.zero
+        && format.precision.is_none()
+        && width_ok
+}
+
+fn finish_source_interp(i: &InterpExpr, evaluated: Vec<V>, budget: &mut EvalBudget) -> EvalResult {
+    budget.charge(i.segments.len().saturating_mul(size_of::<String>()), i.span)?;
+    let mut fragments = Vec::with_capacity(i.segments.len());
+    let mut len = i.head.len();
+    for (s, value) in i.segments.iter().zip(evaluated) {
+        let fragment = if let Some(format) = &s.format {
+            if !matches!(&value, V::String(_)) || !source_string_format(format) {
+                return Err(EvalError::Unavailable);
+            }
+            format_value(&value, format, budget)?
+        } else if let V::String(text) = value {
+            text
+        } else {
+            // 基本型の書式化は最大でも 128 バイト未満。文字列の値は移動し、複製しない。
+            budget.charge(128, s.expr.span())?;
+            value_text(&value).ok_or(EvalError::Unavailable)?
+        };
+        len = len
+            .saturating_add(fragment.len())
+            .saturating_add(s.tail.len());
+        fragments.push(fragment);
+    }
+    budget.string(len, i.span)?;
+    let mut text = String::with_capacity(len);
+    text.push_str(&i.head);
+    for (fragment, segment) in fragments.iter().zip(&i.segments) {
+        text.push_str(fragment);
+        text.push_str(&segment.tail);
+    }
+    Ok(V::String(text))
 }
 
 fn eval_call(d: &Decls<'_>, c: &CallExpr, budget: &mut EvalBudget) -> EvalResult {
@@ -1471,6 +1860,10 @@ fn eval_interp(d: &Decls<'_>, i: &InterpExpr, budget: &mut EvalBudget) -> EvalRe
     for s in &i.segments {
         evaluated.push(eval(d, &s.expr, budget)?);
     }
+    finish_interp(i, evaluated, budget)
+}
+
+fn finish_interp(i: &InterpExpr, evaluated: Vec<V>, budget: &mut EvalBudget) -> EvalResult {
     budget.charge(i.segments.len().saturating_mul(size_of::<String>()), i.span)?;
     let mut fragments = Vec::with_capacity(i.segments.len());
     let mut len = i.head.len();
@@ -1616,21 +2009,25 @@ fn eval_record(d: &Decls<'_>, r: &RecordExpr, budget: &mut EvalBudget) -> EvalRe
 #[inline(never)]
 fn eval_unary(d: &Decls<'_>, u: &UnaryExpr, budget: &mut EvalBudget) -> EvalResult {
     let v = eval(d, &u.operand, budget)?;
-    match (u.op, v) {
+    unary_value(u.op, v, u.span)
+}
+
+fn unary_value(op: UnOp, v: V, span: Span) -> EvalResult {
+    match (op, v) {
         (UnOp::Not, V::Boolean(b)) => Ok(V::Boolean(!b)),
         (UnOp::Neg, V::Integer(n)) => n
             .checked_neg()
             .map(V::Integer)
-            .ok_or(EvalError::Arithmetic(u.span, super::text::INTEGER_OVERFLOW)),
+            .ok_or(EvalError::Arithmetic(span, super::text::INTEGER_OVERFLOW)),
         (UnOp::Neg, V::Integer8(n)) => numeric::integer_negate(n)
             .map(V::Integer8)
-            .map_err(|e| arithmetic_error(e, u.span)),
+            .map_err(|e| arithmetic_error(e, span)),
         (UnOp::Neg, V::Integer16(n)) => numeric::integer_negate(n)
             .map(V::Integer16)
-            .map_err(|e| arithmetic_error(e, u.span)),
+            .map_err(|e| arithmetic_error(e, span)),
         (UnOp::Neg, V::Integer32(n)) => numeric::integer_negate(n)
             .map(V::Integer32)
-            .map_err(|e| arithmetic_error(e, u.span)),
+            .map_err(|e| arithmetic_error(e, span)),
         (UnOp::Neg, V::Float32(n)) => Ok(V::Float32(-n)),
         (UnOp::Neg, V::Float(n)) => Ok(V::Float(-n)),
         (UnOp::Neg, V::Decimal(n)) => Ok(V::Decimal(n.negate())),

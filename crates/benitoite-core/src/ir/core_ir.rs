@@ -32,7 +32,7 @@ pub struct Var {
 pub enum Const {
     Int(i64),
     Float(f64),
-    Str(String),
+    Str(std::sync::Arc<str>),
     Char(char),
     Bool(bool),
     Unit,

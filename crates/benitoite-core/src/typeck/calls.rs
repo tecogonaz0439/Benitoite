@@ -584,6 +584,8 @@ fn evaluate_arguments(
         Vec::new()
     };
     for (source, arg) in e.args.iter().enumerate() {
+        let parameter_reads_pattern =
+            argument_parameter(ctx, expected, arg, source, offset).is_some_and(ITy::reads_pattern);
         let (ty, mut r, hole, candidate, bound, evaluated) = if let Some(value) = arg.expr() {
             if context_needed && user_module && ctx.value_context.is_some() && is_lambda_expr(value)
             {
@@ -618,7 +620,8 @@ fn evaluate_arguments(
             // 値の位置の期待型を、その式の型付けの間だけ置く。利用者の関数を値と
             // して渡す位置では、この期待型から範囲を一つに決める
             // （設計書 02-05「Inputs for mandatory Scope checking」。決まらなければ受理しない）。
-            let expected = expected
+            let outer_expected = expected;
+            let expected = outer_expected
                 .and_then(|function| {
                     let position = argument_position(ctx, Some(function), arg, source, offset)?;
                     // 宣言の引数の型の前の引数への参照を、この呼び出しの引数のスロットへ
@@ -648,7 +651,7 @@ fn evaluate_arguments(
                 // 署名に篩も依存も無い呼び出しのリテラルは、スロットの関係を作らない
                 // （`candidate_keeps_relation` が偽）。項を作っても使われない。
                 && !(!context_needed && is_literal_expr(value));
-            let candidate = gate
+            let mut candidate = gate
                 .then(|| {
                     if direct {
                         super::refine_value::argument_candidate(ctx, value)
@@ -657,6 +660,9 @@ fn evaluate_arguments(
                     }
                 })
                 .flatten();
+            if candidate.is_none() && parameter_reads_pattern {
+                candidate = super::refine_value::use_pattern_constant(ctx, value);
+            }
             // 直接の頭で値の引数でない式は、Lean の `argPlan` の evaluate と同じく
             // 束縛して渡す。その関係の項は `value_candidate` から作る。この位置で
             // 値が返るのは、全ての引数が欄の値である構成子の呼出しと record の構成に限る。
@@ -961,6 +967,18 @@ fn argument_position(
             source.checked_add(offset)
         }
     }
+}
+
+fn argument_parameter<'a>(
+    ctx: &Body<'_, '_>,
+    expected: Option<&'a IFnTy>,
+    arg: &crate::syntax::ast::Arg,
+    source: usize,
+    offset: usize,
+) -> Option<&'a ITy> {
+    let expected = expected?;
+    let position = argument_position(ctx, Some(expected), arg, source, offset)?;
+    expected.params.get(position)
 }
 
 // 公開名の直接の呼び出しだけに、一致の篩を持つ内部行を与える。

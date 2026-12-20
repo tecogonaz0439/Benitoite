@@ -146,7 +146,7 @@ fn constant(c: &ConstValue) -> Result<Const, InternalError> {
     Ok(match c {
         ConstValue::Integer(v) => Const::Int(*v),
         ConstValue::Float(v) => Const::Float(*v),
-        ConstValue::String(v) => Const::Str(v.clone()),
+        ConstValue::String(v) => Const::Str(v.as_str().into()),
         ConstValue::Character(v) => Const::Char(*v),
         ConstValue::Boolean(v) => Const::Bool(*v),
         ConstValue::Unit => Const::Unit,
