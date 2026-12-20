@@ -491,6 +491,21 @@ pub(super) static BUILTINS: &[BuiltinMetadata] = &[
         arity: 3,
     },
     BuiltinMetadata {
+        name: "String.isPattern",
+        capability: Capability::Pure,
+        arity: 1,
+    },
+    BuiltinMetadata {
+        name: "String.matches",
+        capability: Capability::Pure,
+        arity: 2,
+    },
+    BuiltinMetadata {
+        name: "String.inspectPattern",
+        capability: Capability::Pure,
+        arity: 1,
+    },
+    BuiltinMetadata {
         name: "%Boolean.toString",
         capability: Capability::Pure,
         arity: 1,

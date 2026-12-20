@@ -158,3 +158,44 @@ pub fn chars_within(arena: &RegexArena, id: RegexId, lo: char, hi: char) -> bool
         RegexNode::Repeat { body, .. } => chars_within(arena, *body, lo, hi),
     }
 }
+
+/// 構文木の全ての文字の集まりの最小と最大を返す。
+///
+/// 正規化した区間の列から、サロゲートを避けたスカラー値の最小と最大を取る。
+/// 文字を持たない構文木では `('a', 'a')` を返す。返した範囲には構文木の全ての
+/// 文字が収まるので、`chars_within` が真になる。
+pub fn char_bounds(arena: &RegexArena, id: RegexId) -> Option<(char, char)> {
+    fn visit(arena: &RegexArena, id: RegexId, bounds: &mut Option<(u32, u32)>) -> Option<()> {
+        let node = arena.node(id)?;
+        match node {
+            RegexNode::Empty | RegexNode::Epsilon => {}
+            RegexNode::CharClass(ranges) => {
+                for &(lo, hi) in ranges {
+                    if let Some(minimum) = range_scalar_min(lo, hi) {
+                        *bounds = Some(match *bounds {
+                            Some((current_lo, current_hi)) => (current_lo.min(minimum), current_hi),
+                            None => (minimum, minimum),
+                        });
+                    }
+                    if let Some(maximum) = range_scalar_max(lo, hi) {
+                        *bounds = Some(match *bounds {
+                            Some((current_lo, current_hi)) => (current_lo, current_hi.max(maximum)),
+                            None => (maximum, maximum),
+                        });
+                    }
+                }
+            }
+            RegexNode::Concat(parts) | RegexNode::Alt(parts) => {
+                for &part in parts {
+                    visit(arena, part, bounds)?;
+                }
+            }
+            RegexNode::Repeat { body, .. } => visit(arena, *body, bounds)?,
+        }
+        Some(())
+    }
+    let mut bounds = None;
+    visit(arena, id, &mut bounds)?;
+    let (lo, hi) = bounds.unwrap_or((u32::from('a'), u32::from('a')));
+    Some((char::from_u32(lo)?, char::from_u32(hi)?))
+}

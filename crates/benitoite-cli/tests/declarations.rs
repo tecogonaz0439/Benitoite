@@ -1741,6 +1741,66 @@ fn inventory_v2_preserves_kinds_anonymous_implementations_and_opaque_boundaries(
     );
 }
 
+// 関門: 正規表現の述語を利用者の別名とレコードの欄に書いても在庫が表現し、
+// 標準の宣言に現れる二つの記号の適用も同じ形で書き出されることを確かめる。
+#[test]
+fn inventory_writes_regex_predicate_terms() {
+    let p = Project::new();
+    p.write("main.bnt", "import People\n");
+    p.write(
+        "People.bnt",
+        "public type Digits = String{s | String.matches(text: s, pattern: \"[0-9]+\")}\n\
+         public type Pattern = String{p | String.isPattern(p)}\n\
+         public record Person\n\
+         \x20digits: Digits\n\
+         \x20pattern: Pattern\n\
+         end record\n",
+    );
+    let mut c = config();
+    c["targets"][0]["type"] = json!("People.Person");
+    let inv = derive_inventory::inventory(&p.0, &c, &serde_json::to_vec(&c).unwrap()).unwrap();
+    let wire: Value = serde_json::from_str(&derive_inventory::to_string(&inv).unwrap()).unwrap();
+    let fields = wire["records"]["People.Person"]["fields"]
+        .as_array()
+        .unwrap();
+    assert_eq!(
+        fields[0]["type"]["predicate"],
+        json!({
+            "tag":"compare","sort":"boolean","op":"eq",
+            "left":{
+                "tag":"regexMatch","text":{"tag":"self"},
+                "pattern":{"tag":"string","value":"[0-9]+"}
+            },
+            "right":{"tag":"boolean","value":true}
+        })
+    );
+    assert_eq!(
+        fields[1]["type"]["predicate"],
+        json!({
+            "tag":"compare","sort":"boolean","op":"eq",
+            "left":{"tag":"regexPattern","pattern":{"tag":"self"}},
+            "right":{"tag":"boolean","value":true}
+        })
+    );
+    let matches = &wire["functions"]["Benitoite.String.matches"]["signature"];
+    assert_eq!(
+        matches["params"][1]["type"]["predicate"]["left"],
+        json!({"tag":"regexPattern","pattern":{"tag":"self"}})
+    );
+    assert_eq!(
+        matches["returnType"]["predicate"]["left"]["right"]["left"],
+        json!({
+            "tag":"regexMatch","text":{"tag":"argument","index":1},
+            "pattern":{"tag":"argument","index":0}
+        })
+    );
+    let is_pattern = &wire["functions"]["Benitoite.String.isPattern"]["signature"];
+    assert_eq!(
+        is_pattern["returnType"]["predicate"]["left"]["right"]["left"],
+        json!({"tag":"regexPattern","pattern":{"tag":"argument","index":0}})
+    );
+}
+
 // 関門: 宣言情報の交換境界で、Top・閉じた範囲・標準署名内の変数と被覆の向きを守る。
 // 旧テストは範囲を import できない失敗だけを捕まえ、Top への置換や関係の消失を検出しない。
 // 実際の宣言を読み、独立した期待値へ比較する。公開の差し込み口は増やさない。

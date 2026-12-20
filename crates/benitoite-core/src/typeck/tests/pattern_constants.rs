@@ -13,8 +13,8 @@
 use crate::diag::DiagCode as C;
 use crate::diag::Diagnostic;
 use crate::modules::LoadOutput;
+use crate::resolve::ResolveOutput;
 use crate::resolve::test_support::resolve_files;
-use crate::resolve::{BindingKind, ResolveOutput};
 use crate::string_pattern::{DEPTH_LIMIT, ParseErrorReason, SIZE_LIMIT, parse};
 use crate::syntax::ast::{Expr, Item};
 use crate::typeck::consts::{PatternString, pattern_string};
@@ -22,22 +22,8 @@ use crate::typeck::decls::Decls;
 use crate::typeck::test_support::check_files;
 use crate::typeck::typecheck;
 
-const PREDICATES: &str = "function matches(text: String, pattern: String) -> Boolean\n  return false\nend function\nfunction isPattern(text: String) -> Boolean\n  return false\nend function\n";
-
-/// 利用者の所に置いた判定の関数を、標準ライブラリの宣言として扱う。
-fn label_standard(out: &mut ResolveOutput, name: &str, full_name: &str) {
-    let id = out
-        .bindings
-        .iter()
-        .find_map(|(id, binding)| {
-            (binding.name == name && binding.kind == BindingKind::Fn).then_some(id)
-        })
-        .unwrap_or_else(|| panic!("関数 {name} が無い"));
-    out.stdlib_names.insert(full_name.to_string(), id);
-}
-
 fn typecheck_files(files: &[(&str, &str)]) -> (LoadOutput, ResolveOutput, Vec<Diagnostic>) {
-    let (load, mut out, _) = resolve_files(files);
+    let (load, out, _) = resolve_files(files);
     assert!(
         load.diagnostics.iter().all(|d| !d.is_error()),
         "{:?}",
@@ -48,8 +34,6 @@ fn typecheck_files(files: &[(&str, &str)]) -> (LoadOutput, ResolveOutput, Vec<Di
         "{:?}",
         out.diagnostics
     );
-    label_standard(&mut out, "matches", "Benitoite.String.matches");
-    label_standard(&mut out, "isPattern", "Benitoite.String.isPattern");
     let (_, diagnostics) = typecheck(&load.modules, &load.asts, &load.sources, &out, false);
     (load, out, diagnostics)
 }
@@ -144,10 +128,10 @@ fn closed_regex_match_evaluates_constant_pattern_values() {
 
 #[test]
 fn constant_pattern_values_are_evaluated_from_source() {
-    let source = format!(
-        r#"{PREDICATES}const digits: String = "[0-9]+"
+    let source = String::from(
+        r#"const digits: String = "[0-9]+"
 const date: String = digits + "-" + digits
-const tagged: String = "v${{digits}}"
+const tagged: String = "v${digits}"
 const empty: String = ""
 const emoji: String = "😀"
 const escaped: String = "\n\t\\\"\$"
@@ -158,12 +142,12 @@ const multiline: String = """
 const year: Integer = 4
 const flag: Boolean = true
 const letter: Character = 'あ'
-const numeric: String = "[0-9]{{${{year}}}}"
-const scalar: String = "${{flag}}-${{letter}}"
+const numeric: String = "[0-9]{${year}}"
+const scalar: String = "${flag}-${letter}"
 const nested: String = date + ":" + tagged
-type One = String{{v | v = "x"}}
+type One = String{v | v = "x"}
 const annotated: One = "x"
-"#
+"#,
     );
     let files = [("main.bnt", source.as_str())];
     assert_eq!(evaluate_constant(&files, "digits"), "[0-9]+");
@@ -181,22 +165,22 @@ const annotated: One = "x"
 
 #[test]
 fn constant_patterns_reach_type_predicates_and_obligations() {
-    let source = format!(
-        r#"{PREDICATES}const digits: String = "[0-9]+"
+    let source = String::from(
+        r#"const digits: String = "[0-9]+"
 const date: String = digits + "-" + digits
-const tagged: String = "v${{digits}}"
+const tagged: String = "v${digits}"
 const year: Integer = 4
-const yearly: String = "[0-9]{{${{year}}}}"
+const yearly: String = "[0-9]{${year}}"
 const escapedPattern: String = "[0-9]+\\n"
 const badDigits: String = "abc"
 const badTagged: String = "x12"
 const badYearly: String = "123"
-type Low = String{{s | matches(text: s, pattern: digits)}}
-type Date = String{{s | matches(text: s, pattern: date)}}
-type Tagged = String{{s | matches(text: s, pattern: tagged)}}
-type Yearly = String{{s | matches(text: s, pattern: yearly)}}
-type Escaped = String{{s | matches(text: s, pattern: escapedPattern)}}
-type Pattern = String{{p | isPattern(p)}}
+type Low = String{s | String.matches(text: s, pattern: digits)}
+type Date = String{s | String.matches(text: s, pattern: date)}
+type Tagged = String{s | String.matches(text: s, pattern: tagged)}
+type Yearly = String{s | String.matches(text: s, pattern: yearly)}
+type Escaped = String{s | String.matches(text: s, pattern: escapedPattern)}
+type Pattern = String{p | String.isPattern(p)}
 function needLow(s: Low) -> Unit
   ()
 end function
@@ -233,7 +217,7 @@ function rejectedText() -> Unit
   needYearly(s: badYearly)
   ()
 end function
-"#
+"#,
     );
     let (_, _, diagnostics) = typecheck_files(&[("main.bnt", source.as_str())]);
     let errors = diagnostics
@@ -243,40 +227,40 @@ end function
         .collect::<Vec<_>>();
     // 印の付いた定数の式はリテラルと同じ道を通るため、拒否の形もリテラルの
     // "abc" を渡したときと同じになる。
-    assert_eq!(errors, vec![Some(C::E0475); 3], "{diagnostics:#?}");
+    assert_eq!(errors, vec![Some(C::E0474); 3], "{diagnostics:#?}");
 }
 
 #[test]
 fn constant_values_flow_only_into_pattern_reading_goals() {
-    let source = format!(
-        r#"{PREDICATES}const digits: String = "[0-9]+"
+    let source = String::from(
+        r#"const digits: String = "[0-9]+"
 const text: String = "123"
 const lower: String = "abc"
 const badPattern: String = "["
 const notPattern: String = "("
-function needText(s: String{{v | matches(text: v, pattern: digits)}}) -> Unit
+function needText(s: String{v | String.matches(text: v, pattern: digits)}) -> Unit
   ()
 end function
-function needPattern(p: String{{v | isPattern(v)}}) -> Unit
+function needPattern(p: String{v | String.isPattern(v)}) -> Unit
   ()
 end function
-function needChars(s: String{{v | String.charactersIn(text: v, minimum: 'a', maximum: 'z')}}) -> Unit
+function needChars(s: String{v | String.charactersIn(text: v, minimum: 'a', maximum: 'z')}) -> Unit
   ()
 end function
-function needEqual(s: String{{v | v = "abc"}}) -> Unit
+function needEqual(s: String{v | v = "abc"}) -> Unit
   ()
 end function
-function returnText() -> String{{v | matches(text: v, pattern: digits)}}
+function returnText() -> String{v | String.matches(text: v, pattern: digits)}
   return text
 end function
 function bindText() -> Unit
-  bind x: String{{v | matches(text: v, pattern: digits)}} <- text
+  bind x: String{v | String.matches(text: v, pattern: digits)} <- text
   ()
 end function
 function accepted() -> Unit
   needText(s: text)
   needText(s: "1" + "23")
-  needText(s: "1${{"23"}}")
+  needText(s: "1${"23"}")
   needPattern(p: digits)
   needPattern(p: "a" + "b")
   ()
@@ -288,7 +272,7 @@ function rejected() -> Unit
   needEqual(s: lower)
   ()
 end function
-"#
+"#,
     );
     let (_, _, diagnostics) = typecheck_files(&[("main.bnt", source.as_str())]);
     let errors = diagnostics
@@ -304,16 +288,16 @@ end function
 #[test]
 fn annotated_and_imported_constants_are_available_as_patterns() {
     let helper = "public const digits: String = \"[0-9]+\"\npublic const date: String = digits + \"-\" + digits\n";
-    let main = format!(
+    let main = String::from(
         r#"import Helper as H
-{PREDICATES}type Pattern = String{{p | isPattern(p)}}
-type Low = String{{s | matches(text: s, pattern: H.digits)}}
-type Date = String{{s | matches(text: s, pattern: H.date)}}
+type Pattern = String{p | String.isPattern(p)}
+type Low = String{s | String.matches(text: s, pattern: H.digits)}
+type Date = String{s | String.matches(text: s, pattern: H.date)}
 const low: Low = "123"
 const lowConcat: Low = "1" + "23"
-const lowInterpolated: Low = "1${{"23"}}"
-type FromLow = String{{s | matches(text: s, pattern: lowConcat)}}
-type FromInterpolated = String{{s | matches(text: s, pattern: lowInterpolated)}}
+const lowInterpolated: Low = "1${"23"}"
+type FromLow = String{s | String.matches(text: s, pattern: lowConcat)}
+type FromInterpolated = String{s | String.matches(text: s, pattern: lowInterpolated)}
 function needLow(s: Low) -> Unit
   ()
 end function
@@ -339,7 +323,7 @@ function accepted() -> Unit
   needPattern(p: low)
   ()
 end function
-"#
+"#,
     );
     let (_, _, diagnostics) =
         typecheck_files(&[("main.bnt", main.as_str()), ("Helper.bnt", helper)]);
@@ -353,7 +337,7 @@ end function
 
 #[test]
 fn cyclic_constants_are_rejected_before_pattern_evaluation() {
-    let source = format!("{PREDICATES}const a: String = b\nconst b: String = a\n");
+    let source = String::from("const a: String = b\nconst b: String = a\n");
     let (load, out, _) = {
         let (load, out, _) = resolve_files(&[("main.bnt", source.as_str())]);
         (load, out, ())
@@ -377,7 +361,7 @@ fn invalid_and_oversized_patterns_compute_values_but_are_not_patterns() {
         ")".repeat(DEPTH_LIMIT + 1)
     );
     let source = format!(
-        r#"{PREDICATES}const invalid: String = "["
+        r#"const invalid: String = "["
 const validSize: String = "{valid_size}"
 const oversized: String = "{oversized}"
 const validDepth: String = "{valid_depth}"
@@ -543,7 +527,7 @@ const paddedFormat: String = "${1:5}"
 
 #[test]
 fn out_of_range_pattern_values_are_rejected_by_typechecking() {
-    let mut source = String::from(PREDICATES);
+    let mut source = String::new();
     source.push_str(
         r#"const compared: String = "${1 = 1}"
 const less: String = "${1 < 2}"
@@ -558,7 +542,7 @@ const quotient: String = "${6 div 2}"
 const remainder: String = "${6 mod 2}"
 const numericFormat: String = "${1:d}"
 const paddedFormat: String = "${1:5}"
-type Pattern = String{p | isPattern(p)}
+type Pattern = String{p | String.isPattern(p)}
 function copy(s: String) -> String
   return s
 end function
@@ -604,17 +588,17 @@ end function
 
 #[test]
 fn out_of_range_pattern_predicate_arguments_are_rejected() {
-    let mut source = String::from(PREDICATES);
+    let mut source = String::new();
     source.push_str(
         r#"function copy(s: String) -> String
   return s
 end function
-type IfPattern = String{s | matches(text: s, pattern: if true then "a" else "b" end if)}
-type MatchPattern = String{s | matches(text: s, pattern: match 1 with
+type IfPattern = String{s | String.matches(text: s, pattern: if true then "a" else "b" end if)}
+type MatchPattern = String{s | String.matches(text: s, pattern: match 1 with
   case 1 -> "a"
   case _ -> "b"
 end match)}
-type CallPattern = String{s | matches(text: s, pattern: copy(s: "a"))}
+type CallPattern = String{s | String.matches(text: s, pattern: copy(s: "a"))}
 "#,
     );
     let (_, _, diagnostics) = typecheck_files(&[("main.bnt", source.as_str())]);
@@ -736,7 +720,7 @@ fn typecheck_labeled(
     crate::typeck::TypeckOutput,
     Vec<Diagnostic>,
 ) {
-    let (load, mut out, _) = resolve_files(files);
+    let (load, out, _) = resolve_files(files);
     assert!(
         load.diagnostics.iter().all(|d| !d.is_error()),
         "{:?}",
@@ -747,8 +731,6 @@ fn typecheck_labeled(
         "{:?}",
         out.diagnostics
     );
-    label_standard(&mut out, "matches", "Benitoite.String.matches");
-    label_standard(&mut out, "isPattern", "Benitoite.String.isPattern");
     let (typed, diagnostics) = typecheck(&load.modules, &load.asts, &load.sources, &out, false);
     (load, out, typed, diagnostics)
 }
@@ -856,24 +838,24 @@ fn user_def<'a>(
 
 #[test]
 fn marked_pattern_constant_equals_written_literal_in_core_and_queries() {
-    let constant = format!(
-        r#"{PREDICATES}const digits: String = "[0-9]" + "+"
-function needPattern(p: String{{v | isPattern(v)}}) -> Unit
+    let constant = String::from(
+        r#"const digits: String = "[0-9]" + "+"
+function needPattern(p: String{v | String.isPattern(v)}) -> Unit
   ()
 end function
 function viaConstant() -> Unit
   needPattern(p: digits)
 end function
-"#
+"#,
     );
-    let literal = format!(
-        r#"{PREDICATES}function needPattern(p: String{{v | isPattern(v)}}) -> Unit
+    let literal = String::from(
+        r#"function needPattern(p: String{v | String.isPattern(v)}) -> Unit
   ()
 end function
 function viaLiteral() -> Unit
   needPattern(p: "[0-9]+")
 end function
-"#
+"#,
     );
     let (_, _, constant_typed, constant_core) =
         marked_pattern_constants(&[("main.bnt", constant.as_str())]);
@@ -911,8 +893,8 @@ end function
 
 #[test]
 fn pattern_constants_are_marked_at_every_flow_position() {
-    let source = format!(
-        r#"{PREDICATES}type Pattern = String{{v | isPattern(v)}}
+    let source = String::from(
+        r#"type Pattern = String{v | String.isPattern(v)}
 function needPattern(p: Pattern) -> Unit
   ()
 end function
@@ -941,7 +923,7 @@ function markedParen() -> Unit
   needPattern(p: ("i" + ""))
   ()
 end function
-"#
+"#,
     );
     let (_, _, typed, _) = marked_pattern_constants(&[("main.bnt", source.as_str())]);
     let mut values: Vec<&str> = typed
@@ -960,12 +942,12 @@ end function
 
 #[test]
 fn unmarked_constants_keep_const_ref_in_core() {
-    let source = format!(
-        r#"{PREDICATES}const greeting: String = "Hello"
+    let source = String::from(
+        r#"const greeting: String = "Hello"
 function use() -> String
   return greeting
 end function
-"#
+"#,
     );
     let (_, _, typed, core) = marked_pattern_constants(&[("main.bnt", source.as_str())]);
     assert_eq!(typed.pattern_constants.iter().count(), 0);
@@ -1018,9 +1000,9 @@ fn core_string_arcs(comp: &crate::ir::core_ir::Comp, out: &mut Vec<std::sync::Ar
 
 #[test]
 fn repeated_constant_uses_share_the_marked_value() {
-    let source = format!(
-        r#"{PREDICATES}const shared: String = "a" + "b"
-function needPattern(p: String{{v | isPattern(v)}}) -> Unit
+    let source = String::from(
+        r#"const shared: String = "a" + "b"
+function needPattern(p: String{v | String.isPattern(v)}) -> Unit
   ()
 end function
 function one() -> Unit
@@ -1035,7 +1017,7 @@ function three() -> Unit
   needPattern(p: shared)
   ()
 end function
-"#
+"#,
     );
     let (_, _, typed, core) = marked_pattern_constants(&[("main.bnt", source.as_str())]);
     let map_values: Vec<_> = typed
@@ -1059,4 +1041,317 @@ end function
         arcs.iter()
             .all(|value| std::sync::Arc::ptr_eq(&map_values[0], value))
     );
+}
+
+/// 行き先の型がその場で分かる位置で、定数のパターンとリテラルのパターンが
+/// 同じ核になることを確かめる。
+#[test]
+fn constant_patterns_in_known_destination_positions_match_literals() {
+    let head = r#"type Pattern = String{p | String.isPattern(p)}
+const digits: String = "[0-9]" + "+"
+record Rule
+  name: String
+  pattern: Pattern
+end record
+effect Ask
+  function get() -> Pattern
+end effect
+function needPattern(p: Pattern) -> Unit
+  ()
+end function
+function two(p: Pattern, n: Integer) -> Unit
+  ()
+end function
+function depReturn(p: Pattern) -> String{v | String.characterCount(v) = String.characterCount(p)}
+  return p
+end function
+function many(ps: List[Pattern]) -> Unit
+  ()
+end function
+"#;
+    let cases: &[(&str, &str, &str)] = &[
+        (
+            "pipe-call",
+            "function use() -> Unit\n  @P |> needPattern()\nend function\n",
+            "use",
+        ),
+        (
+            "pipe-name",
+            "function use() -> Unit\n  @P |> needPattern\nend function\n",
+            "use",
+        ),
+        (
+            "pipe-two",
+            "function use() -> Unit\n  @P |> two(n: 1)\nend function\n",
+            "use",
+        ),
+        (
+            "partial",
+            "function use() -> Unit\n  bind f <- two(p: @P, n: _)\n  f(1)\nend function\n",
+            "use",
+        ),
+        (
+            "dependent-return",
+            "function use() -> String\n  return @P |> depReturn\nend function\n",
+            "use",
+        ),
+        (
+            "record",
+            "function use() -> Rule\n  return Rule(name: \"x\", pattern: @P)\nend function\n",
+            "use",
+        ),
+        (
+            "record-local",
+            "function use() -> Rule\n  bind r <- Rule(name: \"x\", pattern: @P)\n  return r\nend function\n",
+            "use",
+        ),
+        (
+            "record-update",
+            "function use(r: Rule) -> Rule\n  return Rule(..r, pattern: @P)\nend function\n",
+            "use",
+        ),
+        (
+            "handle-body",
+            "function use() -> Pattern\n  return handle @P with\n    case get() -> resume(\"[0-9]+\")\n  end handle\nend function\n",
+            "use",
+        ),
+        (
+            "handle-clause",
+            "function use() -> Pattern\n  return handle get() with\n    case get() -> @P\n  end handle\nend function\n",
+            "use",
+        ),
+        (
+            "resume",
+            "function use() -> Pattern\n  return handle get() with\n    case get() -> resume(@P)\n  end handle\nend function\n",
+            "use",
+        ),
+    ];
+    let strip =
+        regex::Regex::new(r"Span \{[^}]*\}|VarId\(\d+\)|NodeId\(\d+\)|BindingId\(\d+\)").unwrap();
+    for (name, body, function) in cases {
+        let literal = format!("{head}{}", body.replace("@P", "\"[0-9]+\""));
+        let constant = format!("{head}{}", body.replace("@P", "digits"));
+        let (_, _, literal_typed, literal_core) =
+            marked_pattern_constants(&[("main.bnt", literal.as_str())]);
+        let (_, _, constant_typed, constant_core) =
+            marked_pattern_constants(&[("main.bnt", constant.as_str())]);
+        assert_eq!(
+            literal_typed.pattern_constants.iter().count(),
+            0,
+            "{name}: literal"
+        );
+        assert!(
+            constant_typed.pattern_constants.iter().count() > 0,
+            "{name}: constant was not marked"
+        );
+        let literal_shape = strip
+            .replace_all(
+                &format!("{:?}", user_def(&literal_core, function).body),
+                "_",
+            )
+            .into_owned();
+        let constant_shape = strip
+            .replace_all(
+                &format!("{:?}", user_def(&constant_core, function).body),
+                "_",
+            )
+            .into_owned();
+        assert_eq!(literal_shape, constant_shape, "{name}");
+    }
+}
+
+/// 行き先の型が後で決まる位置では、注釈の無い定数をパターンに使えない。
+/// 型にパターンの篩を書いた定数なら使える。
+#[test]
+fn pattern_constants_at_late_destinations_need_annotations() {
+    let head = r#"type Pattern = String{p | String.isPattern(p)}
+const plain: String = "[0-9]" + "+"
+const annotated: Pattern = "[0-9]" + "+"
+function needPattern(p: Pattern) -> Unit
+  ()
+end function
+function many(ps: List[Pattern]) -> Unit
+  ()
+end function
+function maybe(p: Option[Pattern]) -> Unit
+  ()
+end function
+"#;
+    let unannotated = [
+        "function use() -> Unit\n  many(ps: [plain])\nend function\n",
+        "function use() -> Unit\n  maybe(p: Option.Some(plain))\nend function\n",
+        "function use() -> Unit\n  bind p <- plain\n  needPattern(p: p)\nend function\n",
+        "function use(b: Boolean) -> Unit\n  needPattern(p: if b then plain else \"a\" end if)\nend function\n",
+    ];
+    for body in unannotated {
+        let (_, _, diagnostics) =
+            typecheck_files(&[("main.bnt", format!("{head}{body}").as_str())]);
+        let errors: Vec<_> = diagnostics.iter().filter(|d| d.is_error()).collect();
+        assert!(!errors.is_empty(), "{body}");
+        assert!(
+            errors
+                .iter()
+                .all(|d| matches!(d.code, Some(C::E0474 | C::E0475))),
+            "{body}: {errors:#?}"
+        );
+    }
+    let annotated = [
+        "function use() -> Unit\n  many(ps: [annotated])\nend function\n",
+        "function use() -> Unit\n  maybe(p: Option.Some(annotated))\nend function\n",
+        "function use() -> Unit\n  bind p <- annotated\n  needPattern(p: p)\nend function\n",
+        "function use(b: Boolean) -> Unit\n  needPattern(p: if b then annotated else \"a\" end if)\nend function\n",
+    ];
+    for body in annotated {
+        let (_, _, diagnostics) =
+            typecheck_files(&[("main.bnt", format!("{head}{body}").as_str())]);
+        assert!(
+            diagnostics.iter().all(|d| !d.is_error()),
+            "{body}: {diagnostics:#?}"
+        );
+    }
+}
+
+#[test]
+fn predicate_pattern_constants_are_recorded_once_for_each_type_position() {
+    let helper = "public const imported: String = \"m\"\n";
+    let main = String::from(
+        r#"import Helper as H
+const named: String = "n"
+const concatenated: String = "c" + "1"
+const interpolated: String = "i${named}"
+const combined2: String = "d" + "2"
+type AliasPattern = String{s | String.matches(text: s, pattern: named)}
+record Holder
+  field: String{v | String.matches(text: v, pattern: interpolated)}
+end record
+function takeArgument(x: String{v | String.matches(text: v, pattern: concatenated)}) -> Unit
+  ()
+end function
+function produceResult() -> String{v | String.matches(text: v, pattern: H.imported)}
+  return "m"
+end function
+function bindAnnotated() -> Unit
+  bind x: String{v | String.matches(text: v, pattern: combined2)} <- "d2"
+  ()
+end function
+function useAlias(x: AliasPattern) -> Unit
+  ()
+end function
+function useHolder(h: Holder) -> Unit
+  ()
+end function
+"#,
+    );
+    let (_, _, typed, diagnostics) =
+        typecheck_labeled(&[("main.bnt", main.as_str()), ("Helper.bnt", helper)]);
+    assert!(
+        diagnostics.iter().all(|d| !d.is_error()),
+        "{diagnostics:#?}"
+    );
+    let mut values: Vec<String> = typed
+        .predicate_pattern_constants
+        .iter()
+        .map(|(_, value)| value.to_string())
+        .collect();
+    values.sort();
+    assert_eq!(values, ["c1", "d2", "in", "m", "n"]);
+}
+
+#[test]
+fn predicate_pattern_constants_are_empty_for_literals_and_non_pattern_types() {
+    let source = r#"type LiteralOnly = String{s | String.matches(text: s, pattern: "[0-9]+")}
+type NonPattern = String{s | String.characterCount(s) > 0}
+function use(x: LiteralOnly, y: NonPattern) -> Unit
+  ()
+end function
+"#;
+    let (_, _, typed, diagnostics) = typecheck_labeled(&[("main.bnt", source)]);
+    assert!(
+        diagnostics.iter().all(|d| !d.is_error()),
+        "{diagnostics:#?}"
+    );
+    assert_eq!(typed.predicate_pattern_constants.iter().count(), 0);
+}
+
+#[test]
+fn regex_byte_length_examples_are_accepted_or_rejected_as_expected() {
+    let accepted = [
+        r#"function f(h: String{s | String.matches(text: s, pattern: "[0-9a-f]{64}")}) -> String{s | String.byteLength(s) = 64}
+  return h
+end function
+"#,
+        r#"function f(h: String{s | String.matches(text: s, pattern: "[0-9a-f]{64}")}) -> String{s | String.byteLength(s) <= 64}
+  return h
+end function
+"#,
+        r#"function f(h: String{s | String.matches(text: s, pattern: "[0-9a-f]{64}")}) -> String{s | String.characterCount(s) = 64}
+  return h
+end function
+"#,
+        r#"function f(h: String{s | String.matches(text: s, pattern: "[0-9a-f]{64}")}) -> String{s | String.byteLength(s) >= 64}
+  return h
+end function
+"#,
+        r#"function f(h: String{s | String.charactersIn(text: s, minimum: '0', maximum: 'f') and String.characterCount(s) = 64}) -> String{s | String.byteLength(s) = 64}
+  return h
+end function
+"#,
+        r#"function f(h: String{s | String.matches(text: s, pattern: "[0-9a-f]{64}")}) -> String{s | String.charactersIn(text: s, minimum: '0', maximum: 'f')}
+  return h
+end function
+"#,
+        r#"function f(h: String{s | String.matches(text: s, pattern: "[あ-ん]{2}")}) -> String{s | String.byteLength(s) = 6}
+  return h
+end function
+"#,
+        r#"function f(h: String{s | String.matches(text: s, pattern: "[a-zあ-ん]{2}")}) -> String{s | String.byteLength(s) <= 6}
+  return h
+end function
+"#,
+    ];
+    for (index, source) in accepted.into_iter().enumerate() {
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+        assert!(
+            diagnostics.iter().all(|d| !d.is_error()),
+            "accepted example {index}: {diagnostics:#?}"
+        );
+    }
+    let rejected = [
+        r#"function f(h: String{s | String.matches(text: s, pattern: "[a-zあ-ん]{2}")}) -> String{s | String.byteLength(s) = 2}
+  return h
+end function
+"#,
+        r#"function f(h: String{s | String.matches(text: s, pattern: "[0-9a-f]+")}) -> String{s | String.byteLength(s) = 64}
+  return h
+end function
+"#,
+    ];
+    for (index, source) in rejected.into_iter().enumerate() {
+        let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
+        let errors: Vec<_> = diagnostics
+            .iter()
+            .filter(|d| d.is_error())
+            .map(|d| d.code)
+            .collect();
+        assert_eq!(
+            errors,
+            vec![Some(C::E0474)],
+            "rejected example {index}: {diagnostics:#?}"
+        );
+    }
+}
+
+#[test]
+fn variable_pattern_names_are_not_recorded_as_predicate_constants() {
+    let source = r#"type Pattern = String{p | String.isPattern(p)}
+function keep(pattern: Pattern, text: String{s | String.matches(text: s, pattern: pattern)}) -> Unit
+  ()
+end function
+"#;
+    let (_, _, typed, diagnostics) = typecheck_labeled(&[("main.bnt", source)]);
+    assert!(
+        diagnostics.iter().all(|d| !d.is_error()),
+        "{diagnostics:#?}"
+    );
+    assert_eq!(typed.predicate_pattern_constants.iter().count(), 0);
 }

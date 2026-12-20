@@ -9,6 +9,9 @@ use std::collections::BTreeMap;
 
 include!("exchange_version.rs");
 
+#[path = "pattern_constants.rs"]
+pub(super) mod pattern_constants;
+
 pub(crate) struct Parts {
     pub(crate) corpus: Value,
     pub(crate) builtins: Value,
@@ -39,12 +42,14 @@ pub(super) fn typed_input_with_coverage(
         None => definitions(p, core)?,
         Some(inventory) => super::exchange::definitions_for_inventory(p, core, Some(inventory))?,
     };
+    let pattern_constants = pattern_constants::pattern_constants_json(p)?;
     let input = json!({
         "group":group,"name":name,"excluded":[],
         "ops":json_field(&tables, "ops")?,"effects":json_field(&tables, "effects")?,
         "primOps":json_field(&tables, "primOps")?,"issuerEffects":json_field(&tables, "issuerEffects")?,
         "handlerObservations":[],"classes":json_field(&classes, "classes")?,
         "impls":json_field(&classes, "impls")?,"definitions":definitions,"constants":constants,
+        "patternConstants":pattern_constants,
     });
     let coverage =
         json!({"group":group,"name":name,"matches":coverage.matches,"bindings":coverage.bindings});

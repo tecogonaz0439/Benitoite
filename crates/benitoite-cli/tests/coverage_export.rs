@@ -863,13 +863,15 @@ fn source_attribute_cases(budget: &mut BudgetStats) -> Vec<Value> {
     let p = checked.program.unwrap();
     let table = &p.types.adts;
     let open: Vec<_> = table.adts.iter().filter(|(_, d)| d.extensible).collect();
-    assert_eq!(open.len(), 5);
+    assert_eq!(open.len(), 7);
     for name in [
         "Kind",
         "Detail",
         "Unused",
         "IOErrorKind",
         "NetworkErrorKind",
+        "PatternErrorReason",
+        "PatternError",
     ] {
         assert!(open.iter().any(|(_, d)| d.name == name));
     }

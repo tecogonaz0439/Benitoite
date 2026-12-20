@@ -28,7 +28,7 @@ use super::regex::{
 use super::steps::{ActionSink, Operation, Phase, ProofStop, StepMeter};
 use super::term::clone_term;
 use crate::string_pattern::{RegexArena, parse, shortest_string_with};
-use crate::types::refine::{Measure, Pred, Sort, Term, TermVar};
+use crate::types::refine::{Comparison, Measure, Pred, Sort, Term, TermVar};
 
 /// 候補の組み立ての段。探索の葉で行うので、探索の段で数える。
 const PHASE: Phase = Phase::Search;
@@ -354,42 +354,183 @@ fn collect_regex_assignments<S: ActionSink>(
     if let Err(reason) = collect_regex_pred(&query.goal, false, &mut constraints, meter)? {
         return Ok(Err(reason));
     }
-    let mut values = BTreeMap::new();
-    for (variable, items) in constraints {
-        meter.work(REALIZE_PHASE, Operation::Node)?;
-        if query.sorts.get(&variable) != Some(Sort::String) {
-            return Ok(Err(UnrealizedReason::UnsupportedKey));
+    let mut equalities: Vec<(TermVar, TermVar)> = Vec::new();
+    let mut literal_equalities: Vec<(TermVar, String)> = Vec::new();
+    for premise in &query.premises {
+        collect_string_equalities(premise, &mut equalities, &mut literal_equalities, meter)?;
+    }
+    let mut parent: BTreeMap<TermVar, TermVar> = BTreeMap::new();
+    for variable in constraints.keys() {
+        parent
+            .entry(variable.clone())
+            .or_insert_with(|| variable.clone());
+    }
+    for (left, right) in &equalities {
+        parent.entry(left.clone()).or_insert_with(|| left.clone());
+        parent.entry(right.clone()).or_insert_with(|| right.clone());
+    }
+    for (variable, _) in &literal_equalities {
+        parent
+            .entry(variable.clone())
+            .or_insert_with(|| variable.clone());
+    }
+    for (left, right) in &equalities {
+        union_variables(&mut parent, left, right);
+    }
+    let variables: Vec<TermVar> = parent.keys().cloned().collect();
+    let mut groups: BTreeMap<TermVar, Vec<TermVar>> = BTreeMap::new();
+    for variable in variables {
+        let root = variable_root(&mut parent, &variable);
+        groups.entry(root).or_default().push(variable);
+    }
+    let mut group_literals: BTreeMap<TermVar, String> = BTreeMap::new();
+    for (variable, literal) in literal_equalities {
+        let root = variable_root(&mut parent, &variable);
+        if let Some(existing) = group_literals.get(&root) {
+            if existing != &literal {
+                return Ok(Err(UnrealizedReason::UnsupportedKey));
+            }
+        } else {
+            group_literals.insert(root, literal);
         }
-        let mut arena = RegexArena::new();
-        let mut pos = Vec::new();
-        let mut neg = Vec::new();
-        for (pattern, must_match) in items {
-            meter.work(REALIZE_PHASE, Operation::CompareWord)?;
-            match parse(&mut arena, &pattern) {
-                Ok(id) => {
-                    if must_match {
-                        pos.push(id);
-                    } else {
-                        neg.push(id);
-                    }
-                }
-                Err(_) => {
-                    if must_match {
-                        return Ok(Err(UnrealizedReason::UnsupportedKey));
-                    }
-                }
+    }
+    let mut values = BTreeMap::new();
+    for (root, members) in groups {
+        meter.work(REALIZE_PHASE, Operation::Node)?;
+        for variable in &members {
+            if query.sorts.get(variable) != Some(Sort::String) {
+                return Ok(Err(UnrealizedReason::UnsupportedKey));
             }
         }
-        let Some(text) =
-            shortest_string_with(&mut arena, &pos, &neg, 4096, |arena_for_state, state| {
-                meter_regex_state(REALIZE_PHASE, arena_for_state, state, meter)
-            })?
-        else {
-            return Ok(Err(UnrealizedReason::UnsupportedKey));
+        let value = if let Some(literal) = group_literals.get(&root) {
+            literal.clone()
+        } else {
+            let mut items = Vec::new();
+            for variable in &members {
+                if let Some(entry) = constraints.get(variable) {
+                    items.extend(entry.iter().cloned());
+                }
+            }
+            if items.is_empty() {
+                String::new()
+            } else {
+                let mut arena = RegexArena::new();
+                let mut pos = Vec::new();
+                let mut neg = Vec::new();
+                for (pattern, must_match) in items {
+                    meter.work(REALIZE_PHASE, Operation::CompareWord)?;
+                    match parse(&mut arena, &pattern) {
+                        Ok(id) => {
+                            if must_match {
+                                pos.push(id);
+                            } else {
+                                neg.push(id);
+                            }
+                        }
+                        Err(_) => {
+                            if must_match {
+                                return Ok(Err(UnrealizedReason::UnsupportedKey));
+                            }
+                        }
+                    }
+                }
+                let Some(text) = shortest_string_with(
+                    &mut arena,
+                    &pos,
+                    &neg,
+                    4096,
+                    |arena_for_state, state| {
+                        meter_regex_state(REALIZE_PHASE, arena_for_state, state, meter)
+                    },
+                )?
+                else {
+                    return Ok(Err(UnrealizedReason::UnsupportedKey));
+                };
+                text
+            }
         };
-        values.insert(variable, text);
+        for variable in members {
+            values.insert(variable, value.clone());
+        }
     }
     Ok(Ok(values))
+}
+
+/// 等号で結ばれた文字列の変数の組の根を返し、経路を根へ縮める。
+fn variable_root(parent: &mut BTreeMap<TermVar, TermVar>, variable: &TermVar) -> TermVar {
+    let mut root = variable.clone();
+    while let Some(next) = parent.get(&root).cloned() {
+        if next == root {
+            break;
+        }
+        root = next;
+    }
+    let mut current = variable.clone();
+    while let Some(next) = parent.get(&current).cloned() {
+        if next == root {
+            break;
+        }
+        parent.insert(current.clone(), root.clone());
+        current = next;
+    }
+    root
+}
+
+/// 二つの文字列の変数を同じ組へまとめる。
+fn union_variables(parent: &mut BTreeMap<TermVar, TermVar>, left: &TermVar, right: &TermVar) {
+    let left_root = variable_root(parent, left);
+    let right_root = variable_root(parent, right);
+    if left_root != right_root {
+        parent.insert(right_root, left_root);
+    }
+}
+
+/// 前提の中の文字列の等号を、変数どうしと変数とリテラルの組に分けて集める。
+fn collect_string_equalities<S: ActionSink>(
+    pred: &Pred,
+    equalities: &mut Vec<(TermVar, TermVar)>,
+    literal_equalities: &mut Vec<(TermVar, String)>,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<(), ProofStop> {
+    meter.work(REALIZE_PHASE, Operation::Node)?;
+    match pred {
+        Pred::And(left, right) => {
+            collect_string_equalities(left, equalities, literal_equalities, meter)?;
+            collect_string_equalities(right, equalities, literal_equalities, meter)
+        }
+        Pred::Compare {
+            sort: Sort::String,
+            op: Comparison::Eq,
+            left,
+            right,
+        } => {
+            match (left, right) {
+                (Term::Var(left), Term::Var(right)) => {
+                    equalities.push((left.clone(), right.clone()));
+                }
+                (Term::Var(variable), Term::String(text))
+                | (Term::String(text), Term::Var(variable)) => {
+                    literal_equalities.push((variable.clone(), text.to_string()));
+                }
+                _ => {}
+            }
+            Ok(())
+        }
+        Pred::Compare { .. } => Ok(()),
+        Pred::True
+        | Pred::False
+        | Pred::Eq(..)
+        | Pred::Le(..)
+        | Pred::Lt(..)
+        | Pred::FloatClass { .. }
+        | Pred::DecimalRepresented(_)
+        | Pred::CharactersIn { .. }
+        | Pred::Member { .. }
+        | Pred::ConstructorIs { .. }
+        | Pred::ObsEq(..)
+        | Pred::Or(..)
+        | Pred::Not(_) => Ok(()),
+    }
 }
 
 fn collect_regex_pred<S: ActionSink>(

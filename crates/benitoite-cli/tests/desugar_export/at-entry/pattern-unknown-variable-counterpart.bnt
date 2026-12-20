@@ -1,0 +1,5 @@
+type Pattern = String{p | String.isPattern(p)}
+
+function probe(text: String, pattern: Pattern) -> Boolean
+  return String.matches(text: text, pattern: pattern)
+end function

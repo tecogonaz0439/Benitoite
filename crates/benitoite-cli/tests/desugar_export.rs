@@ -55,6 +55,124 @@ fn proof_limit_project(name: &str) -> PathBuf {
     path
 }
 
+#[test]
+fn exports_pattern_constants_for_type_predicates() {
+    let dir = export_directory("pattern-constant-type");
+    let path = dir.join("main.bnt");
+    fs::write(
+        &path,
+        r#"
+const base: String = "[0-9]"
+const digits: String = base + "+"
+type ConstantDigits = String{s | String.matches(text: s, pattern: digits)}
+record Holder
+  value: ConstantDigits
+end record
+function main() -> Unit
+  ()
+end function
+"#,
+    )
+    .unwrap();
+    let checked = benitoite_cli::cli::filesystem::check_path(
+        &path,
+        CheckOptions {
+            require_main: true,
+            deny_warnings: false,
+        },
+    )
+    .unwrap();
+    assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
+    let p = checked.program.unwrap();
+    let core = pipeline::desugar_checked(&p).unwrap();
+    let (input, coverage) =
+        program::typed_input("golden", "pattern-constant-type", &p, &core).unwrap();
+    let rows = input["patternConstants"].as_array().unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0]["value"], "[0-9]+");
+    assert!(rows[0]["inner"]["constName"]["name"].is_string());
+    let stdlib = exchange::complete_stdlib().unwrap();
+    let (parts, _) = program::catalog_parts(&p, &core, &stdlib, input, coverage).unwrap();
+    let aliases = parts.corpus["aliases"].as_array().unwrap();
+    assert_eq!(
+        aliases
+            .iter()
+            .filter(|alias| serde_json::to_string(alias).unwrap().contains("\"[0-9]+\""))
+            .count(),
+        1,
+        "{aliases:?}"
+    );
+}
+
+#[test]
+fn exports_pattern_constants_in_value_arguments_and_declaration_types() {
+    let dir = export_directory("pattern-constant-positions");
+    let path = dir.join("main.bnt");
+    fs::write(
+        &path,
+        r#"
+const digits: String = "[0-9]"
+const plus: String = digits + "+"
+const tagged: String = "v${digits}"
+type Pattern = String{p | String.isPattern(p)}
+type Of(p: Pattern) = String{s | String.matches(text: s, pattern: p)}
+type CheckedPattern(p: String{s | String.matches(text: s, pattern: plus)}) = String{s | String.matches(text: s, pattern: plus)}
+function functionType(x: String{s | String.matches(text: s, pattern: plus)}) -> String{s | String.matches(text: s, pattern: plus)}
+  return x
+end function
+function lambdaType() -> Unit
+  bind f <- lambda(x: String{s | String.matches(text: s, pattern: tagged)}) -> (String{s | String.matches(text: s, pattern: tagged)})
+    return x
+  end lambda
+  bind _ <- f(x: "v1")
+  ()
+end function
+effect Probe
+  function ask(x: String{s | String.matches(text: s, pattern: tagged)}) -> String{s | String.matches(text: s, pattern: tagged)}
+end effect
+trait ProbeTrait[T]
+  function check(value: T, x: String{s | String.matches(text: s, pattern: tagged)}) -> String{s | String.matches(text: s, pattern: tagged)}
+end trait
+function aliasValueArgument(x: Of("[0-9]+")) -> String{s | String.matches(text: s, pattern: "[0-9]+")}
+  return x
+end function
+function aliasValueArgumentChecked(x: CheckedPattern("[0-9]+")) -> String{s | String.matches(text: s, pattern: plus)}
+  return x
+end function
+function keep(pattern: Pattern, text: String{s | String.matches(text: s, pattern: pattern)}) -> Unit
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+"#,
+    )
+    .unwrap();
+    let checked = benitoite_cli::cli::filesystem::check_path(
+        &path,
+        CheckOptions {
+            require_main: true,
+            deny_warnings: false,
+        },
+    )
+    .unwrap();
+    assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
+    let p = checked.program.unwrap();
+    let core = pipeline::desugar_checked(&p).unwrap();
+    let (input, coverage) = program::typed_input("golden", "pattern-constant-positions", &p, &core)
+        .expect("pattern constant export");
+    let rows = input["patternConstants"].as_array().unwrap();
+    for value in ["[0-9]+", "v[0-9]"] {
+        assert!(
+            rows.iter().any(|row| row["value"] == value),
+            "missing pattern constant {value}: {rows:?}"
+        );
+    }
+    let stdlib = exchange::complete_stdlib().unwrap();
+    program::catalog_parts(&p, &core, &stdlib, input, coverage)
+        .expect("pattern constant catalog export");
+}
+
 // 型検査の上限が正しくても、本体の所属や属性を交換で取り違えると比較は別の上限を使う。
 #[test]
 fn exported_selected_proof_steps_by_body() {
@@ -176,7 +294,7 @@ end function
             builtins["version"].as_u64(),
             stdlib["version"].as_u64()
         ),
-        (Some(28), Some(10), Some(10))
+        (Some(29), Some(10), Some(10))
     );
     fs::remove_dir_all(dir).unwrap();
 }
@@ -454,7 +572,7 @@ end function
     stream.finish(&dir, "external");
     let corpus: Value =
         serde_json::from_slice(&fs::read(dir.join("external-corpus.json")).unwrap()).unwrap();
-    assert_eq!(corpus["version"], 28);
+    assert_eq!(corpus["version"], 29);
     let input = &corpus["inputs"][0];
     assert_eq!(input["excluded"], json!([]));
     let rows = input["externals"].as_array().unwrap();

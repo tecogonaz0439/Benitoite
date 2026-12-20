@@ -160,7 +160,7 @@ fn range_positioned_builtins_have_no_type_arguments() {
 #[test]
 fn table_names_parts_capabilities_and_schemes_are_consistent() {
     let lengths = [
-        43, 15, 15, 5, 19, 1, 9, 8, 19, 4, 3, 2, 4, 1, 5, 2, 2, 6, 6, 2, 2, 4, 7, 2, 7, 7, 2, 16,
+        43, 15, 15, 5, 22, 1, 9, 8, 19, 4, 3, 2, 4, 1, 5, 2, 2, 6, 6, 2, 2, 4, 7, 2, 7, 7, 2, 16,
         2, 2, 3, 2, 13, 6, 3, 9, 10, 3, 12, 5, 11, 4, 1, 7, 1, 1, 18, 15, 5, 35, 45, 11, 16, 39, 8,
         4, 6, 14, 3, 6, 1, 1, 1, 1,
     ];
@@ -258,11 +258,11 @@ fn table_names_parts_capabilities_and_schemes_are_consistent() {
         );
     }
     assert_eq!(lengths.len(), 64);
-    assert_eq!(names.len(), 542);
-    assert_eq!(capabilities, [459, 16, 67]);
+    assert_eq!(names.len(), 545);
+    assert_eq!(capabilities, [462, 16, 67]);
     assert_eq!(
         lookup_builtin("Benitoite.IO.Process.pathBases"),
-        Some(BuiltinId(539))
+        Some(BuiltinId(542))
     );
     assert!(lookup_builtin("missing.name").is_none());
     let invalid = BuiltinId(u16::MAX);

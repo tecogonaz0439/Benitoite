@@ -40,6 +40,7 @@ use super::nnf::{NnfArena, NnfNode, normalize};
 use super::outcome::{Candidate, ProofMeasures, UnrealizedReason};
 use super::query::VarSorts;
 use super::realize::candidate_from_model;
+use super::regex::pred_mentions_regex;
 use super::steps::{ActionSink, Operation, Phase, ProofStop, StepMeter};
 use super::term::{clone_pred, clone_term, pred_hash, pred_size, term_eq};
 use crate::types::refine::{Pred, Sort, Term};
@@ -1120,7 +1121,12 @@ fn run<'id, S: ActionSink>(
     let mut key_terms = Vec::new();
     pred_linear_keys(&premise, &mut key_terms, PHASE, meter)?;
     pred_linear_keys(goal, &mut key_terms, PHASE, meter)?;
-    let mut keys = SearchKeys::from_terms_mode(key_terms, meter, query_has_data_eq)?;
+    // 正規表現の原子を含む照会でも、重複を省く鍵の追加と既適用の葉の索引を使う。
+    // 一致の葉は長さと byte 数の鍵を重ねて足すので、重複を残すと算術の仕事が
+    // 鍵の数に従って膨らむ。どちらも含まない照会は基準の順序と数えを保つ。
+    let deduplicate =
+        query_has_data_eq || pred_mentions_regex(&premise) || pred_mentions_regex(goal);
+    let mut keys = SearchKeys::from_terms_mode(key_terms, meter, deduplicate)?;
 
     // `and premise (not goal)` を作り、正の極性で否定標準形へ正規化する。
     // 節の生成は `normalize` が数える。`not goal` と `and` の二節も数える。
@@ -1219,7 +1225,7 @@ fn run<'id, S: ActionSink>(
             // いま閉じた枝の遷移を、内側から順に重ねる。
             while pending.len() > boundary {
                 let wrapper = pending.pop().ok_or(ProofStop::Malformed)?;
-                if query_has_data_eq {
+                if deduplicate {
                     meter.work(PHASE, Operation::Node)?;
                     if let Some(Some(entry)) = pending_hashes.pop() {
                         pending_index.remove(&entry);
@@ -1478,7 +1484,7 @@ fn run<'id, S: ActionSink>(
                 if let Some(leaf) = applied_leaf {
                     measures.generated_constraints =
                         measures.generated_constraints.saturating_add(1);
-                    if query_has_data_eq {
+                    if deduplicate {
                         pending_hashes.push(Some((
                             atoms::lemma_tag(&leaf.lemma),
                             pred_hash(&leaf.predicate, PHASE, meter)?,
@@ -1487,7 +1493,7 @@ fn run<'id, S: ActionSink>(
                         pending_hashes.push(None);
                     }
                     pending.push(Wrapper::Builtin(Box::new(leaf)));
-                    if query_has_data_eq {
+                    if deduplicate {
                         meter.work(PHASE, Operation::Node)?;
                         if let Some(Some(entry)) = pending_hashes.last().copied() {
                             pending_index.insert(entry);
@@ -1515,7 +1521,7 @@ fn run<'id, S: ActionSink>(
                 if let Some(leaf) = applied_leaf {
                     measures.generated_constraints =
                         measures.generated_constraints.saturating_add(1);
-                    if query_has_data_eq {
+                    if deduplicate {
                         pending_hashes.push(Some((
                             atoms::lemma_tag(&leaf.lemma),
                             pred_hash(&leaf.predicate, PHASE, meter)?,
@@ -1524,7 +1530,7 @@ fn run<'id, S: ActionSink>(
                         pending_hashes.push(None);
                     }
                     pending.push(Wrapper::Builtin(Box::new(leaf)));
-                    if query_has_data_eq {
+                    if deduplicate {
                         meter.work(PHASE, Operation::Node)?;
                         if let Some(Some(entry)) = pending_hashes.last().copied() {
                             pending_index.insert(entry);

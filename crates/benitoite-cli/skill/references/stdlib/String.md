@@ -192,3 +192,45 @@ public function displayWidthPadEndCJK(s: String, width: Integer) -> String
 ```
 
 Appends U+0020 spaces to reach width in displayWidthCJK units. Returns s when already wide enough or width <= 0.
+
+```benitoite
+public function isPattern(text: String) -> Boolean{r | (r = true and String.isPattern(text)) or (not (r = true) and not String.isPattern(text))}
+```
+
+Returns whether `text` is a pattern that `String.matches` accepts.
+
+```benitoite
+public function matches(text: String, pattern: String{p | String.isPattern(p)}) -> Boolean{r | (r = true and String.matches(text: text, pattern: pattern)) or (not (r = true) and not String.matches(text: text, pattern: pattern))}
+```
+
+Returns whether the whole of `text` matches `pattern`.
+
+```benitoite
+@extensible
+public data PatternErrorReason
+  Malformed
+  OutsideDialect
+  NestedQuantifier
+  RepeatLimit
+  SizeLimit
+  DepthLimit
+end data
+```
+
+Why a pattern was rejected.
+
+```benitoite
+@extensible
+public record PatternError
+  position: Integer
+  reason: PatternErrorReason
+end record
+```
+
+Where and why a pattern was rejected. `position` counts characters from 0.
+
+```benitoite
+public function parsePattern(text: String) -> Result[String{p | String.isPattern(p)}, PatternError]
+```
+
+Checks `text` as a pattern. An error gives the character position, counted from 0, and the reason.

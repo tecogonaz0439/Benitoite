@@ -4,12 +4,14 @@
 
 use benitoite_core::base::display_width::{self as width_algorithm, WidthMode};
 use benitoite_core::base::limits::MAX_STRING_BYTES;
+use benitoite_core::builtin_catalog::table::tags;
+use benitoite_core::string_pattern::{ParseErrorReason, RegexArena, matches_pattern, parse};
 use benitoite_vm::runtime::ResourceError;
 use benitoite_vm::runtime::SizeUnit;
 use benitoite_vm::runtime::Stop;
-use benitoite_vm::runtime::heap::CheckedLen;
 use benitoite_vm::runtime::heap::StrBuf;
 use benitoite_vm::runtime::heap::Value;
+use benitoite_vm::runtime::heap::{CheckedLen, FieldsKind};
 use benitoite_vm::vm::builtin_iface::{BuiltinDecl, PureCtx, builtin};
 
 builtin! {
@@ -316,6 +318,55 @@ builtin! {
     }
 }
 
+builtin! {
+    /// `String.isPattern` の本体。
+    name = "String.isPattern",
+    pure fn is_pattern(ctx, text: &'c str) -> bool {
+        let _ = ctx;
+        Ok(parse(&mut RegexArena::new(), text).is_ok())
+    }
+}
+
+builtin! {
+    /// `String.matches` の本体。
+    name = "String.matches",
+    pure fn matches(ctx, text: &'c str, pattern: &'c str) -> bool {
+        let _ = ctx;
+        Ok(matches_pattern(&mut RegexArena::new(), pattern, text))
+    }
+}
+
+fn parse_error_reason(reason: ParseErrorReason) -> i64 {
+    match reason {
+        ParseErrorReason::Malformed => 1,
+        ParseErrorReason::OutsideDialect => 2,
+        ParseErrorReason::NestedQuantifier => 3,
+        ParseErrorReason::RepeatLimit => 4,
+        ParseErrorReason::SizeLimit => 5,
+        ParseErrorReason::DepthLimit => 6,
+    }
+}
+
+builtin! {
+    /// `String.inspectPattern` の本体。誤りの位置と理由の番号を返す。
+    name = "String.inspectPattern",
+    pure fn inspect_pattern(ctx, text: &'c str) -> Value<'e> {
+        let (position, reason) = match parse(&mut RegexArena::new(), text) {
+            Ok(_) => (0, 0),
+            Err(error) => (
+                i64::try_from(error.position)
+                    .map_err(|_| Stop::Internal("pattern position out of range".into()))?,
+                parse_error_reason(error.reason),
+            ),
+        };
+        ctx.alloc_fields(
+            FieldsKind::Ctor,
+            tags::PAIR,
+            &[Value::Int(position), Value::Int(reason)],
+        )
+    }
+}
+
 /// 部分の項目。番号は表の中の位置で決まるので、末尾以外には加えない。
 pub const DECLS: &[BuiltinDecl] = &[
     byte_length::DECL,
@@ -337,6 +388,9 @@ pub const DECLS: &[BuiltinDecl] = &[
     characters::DECL,
     from_characters::DECL,
     characters_in::DECL,
+    is_pattern::DECL,
+    matches::DECL,
+    inspect_pattern::DECL,
 ];
 
 builtin! {
@@ -443,6 +497,89 @@ mod tests {
                     expected,
                     "{text:?} / {minimum:?}..{maximum:?}"
                 );
+            }
+        });
+    }
+
+    #[test]
+    fn pattern_builtins_report_character_positions_and_reason_numbers() {
+        Heap::new(HeapConfig::default()).epoch(|ctx| {
+            for (pattern, expected) in [
+                ("", true),
+                ("[0-9]+", true),
+                ("(", false),
+                ("[a&&b]", false),
+                ("ab**", false),
+                ("ab{1001}", false),
+            ] {
+                assert_eq!(
+                    direct!(ctx, is_pattern, pattern).unwrap(),
+                    expected,
+                    "{pattern:?}"
+                );
+            }
+            for (text, pattern, expected) in [
+                ("123", "[0-9]+", true),
+                ("abc", "[0-9]+", false),
+                ("v12", "v[0-9]+", true),
+                ("123", "[", false),
+                ("", "", true),
+            ] {
+                assert_eq!(
+                    direct!(ctx, matches, text, pattern).unwrap(),
+                    expected,
+                    "{text:?} / {pattern:?}"
+                );
+            }
+            // 位置は 0 から数えた文字の番号である（"é(" の閉じない括弧は文字の終わりで 2、
+            // byte では 3。"😀a**" の二つ目の "*" は文字で 3、byte では 7）。
+            // 理由の番号は Malformed=1, OutsideDialect=2, NestedQuantifier=3,
+            // RepeatLimit=4, SizeLimit=5, DepthLimit=6 の順である。
+            for (pattern, position, reason) in [
+                ("", 0, 0),
+                ("[0-9]+", 0, 0),
+                ("é(", 2, 1),
+                ("😀a**", 3, 3),
+                ("ab\\d", 3, 2),
+                ("ab**", 3, 3),
+                ("ab{1001}", 3, 4),
+                ("[]", 1, 1),
+            ] {
+                let value = direct!(ctx, inspect_pattern, pattern).unwrap();
+                let actual_position = match ctx.field(value, 0) {
+                    Some(Value::Int(actual_position)) => actual_position,
+                    _ => i64::MIN,
+                };
+                let actual_reason = match ctx.field(value, 1) {
+                    Some(Value::Int(actual_reason)) => actual_reason,
+                    _ => i64::MIN,
+                };
+                assert_eq!(actual_position, position, "{pattern:?}");
+                assert_eq!(actual_reason, reason, "{pattern:?}");
+            }
+            // 位置と理由の番号の範囲を確かめる。正しいパターンは (0, 0)、
+            // 誤りは 1〜6 の理由と 0 以上の文字の位置である。
+            let deep = format!("{}a{}", "(".repeat(101), ")".repeat(101));
+            let oversized = "a".repeat(4097);
+            for pattern in [
+                "(",
+                "[a&&b]",
+                "ab**",
+                "ab{1001}",
+                deep.as_str(),
+                oversized.as_str(),
+            ] {
+                let value = direct!(ctx, inspect_pattern, pattern).unwrap();
+                let position = match ctx.field(value, 0) {
+                    Some(Value::Int(position)) => position,
+                    _ => i64::MIN,
+                };
+                let reason = match ctx.field(value, 1) {
+                    Some(Value::Int(reason)) => reason,
+                    _ => i64::MIN,
+                };
+                assert!(position >= 0, "{pattern:?}");
+                assert!((1..=6).contains(&reason), "{pattern:?}: {reason}");
             }
         });
     }

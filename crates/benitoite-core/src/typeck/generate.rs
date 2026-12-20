@@ -519,7 +519,7 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
                 // 保留した Scope の拒否も、前の巡の診断と同じく次の巡へ持ち越す。
                 deferred_rejections = ctx.scoped_calls.take_deferred_rejections();
                 if let Some(checkpoint) = &body_output_checkpoint {
-                    checkpoint.restore(&mut ctx.decls.out);
+                    checkpoint.restore(ctx.decls);
                 }
                 continue;
             }
@@ -603,7 +603,7 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
                 s = ctx.scheme.clone();
                 selections = std::mem::take(&mut ctx.handler_overrides);
                 if let Some(checkpoint) = &body_output_checkpoint {
-                    checkpoint.restore(&mut ctx.decls.out);
+                    checkpoint.restore(ctx.decls);
                 }
                 continue;
             }
@@ -622,7 +622,7 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
                     s = ctx.scheme.clone();
                     selections = std::mem::take(&mut ctx.handler_overrides);
                     if let Some(checkpoint) = &body_output_checkpoint {
-                        checkpoint.restore(&mut ctx.decls.out);
+                        checkpoint.restore(ctx.decls);
                     }
                     continue;
                 }
@@ -647,7 +647,7 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
                     s = ctx.scheme.clone();
                     selections = std::mem::take(&mut ctx.handler_overrides);
                     if let Some(checkpoint) = &body_output_checkpoint {
-                        checkpoint.restore(&mut ctx.decls.out);
+                        checkpoint.restore(ctx.decls);
                     }
                     continue;
                 }
@@ -1236,8 +1236,18 @@ fn apply(
                 ty: ty.clone(),
             });
         }
+        let parameter = function.as_ref().and_then(|function| match function {
+            ITy::Fn(function) => function.params.get(index),
+            ITy::Var(_)
+            | ITy::Con(..)
+            | ITy::Param(_)
+            | ITy::App(..)
+            | ITy::Rigid { .. }
+            | ITy::Error
+            | ITy::Refined(_) => None,
+        });
         candidates.push(if user {
-            super::refine_value::value_candidate(ctx, expression)
+            super::refine_value::value_candidate_for(ctx, expression, parameter)
         } else {
             None
         });
@@ -1344,8 +1354,9 @@ fn apply_dependent(
                 ty: ty.clone(),
             });
         }
+        let parameter = expected_params.get(index);
         candidates.push(if user {
-            super::refine_value::value_candidate(ctx, expression)
+            super::refine_value::value_candidate_for(ctx, expression, parameter)
         } else {
             None
         });
@@ -2015,20 +2026,13 @@ pub(super) fn block_value_candidate(
 }
 
 /// 行き先がパターンを読むときだけ、末尾が文字列の定数式ならその値の候補も作る。
-fn block_pattern_value_candidate(
+pub(super) fn block_pattern_value_candidate(
     ctx: &mut Body<'_, '_>,
     block: &Block,
     to: &ITy,
 ) -> Option<super::refine_value::ValueCandidate> {
     match block.stmts.last() {
-        Some(Stmt::Expr(expr)) => {
-            let value = super::refine_value::value_candidate(ctx, expr);
-            if value.is_none() && to.reads_pattern() {
-                super::refine_value::use_pattern_constant(ctx, expr)
-            } else {
-                value
-            }
-        }
+        Some(Stmt::Expr(expr)) => super::refine_value::value_candidate_for(ctx, expr, Some(to)),
         Some(Stmt::Bind(_) | Stmt::Error(_)) | None => None,
     }
 }
@@ -2164,6 +2168,12 @@ pub(super) fn mark_expected_call(ctx: &mut Body<'_, '_>, e: &Expr, destination: 
                     }
                 }
             }
+            Expr::Handle(handle) => {
+                if let Some(destination) = destination {
+                    ctx.expected_destinations
+                        .insert(handle.id, destination.clone());
+                }
+            }
             Expr::Lit(_)
             | Expr::Interp(_)
             | Expr::Name(_)
@@ -2181,7 +2191,6 @@ pub(super) fn mark_expected_call(ctx: &mut Body<'_, '_>, e: &Expr, destination: 
             | Expr::Block(_)
             | Expr::Lazy(_)
             | Expr::With(_)
-            | Expr::Handle(_)
             | Expr::Resume(_)
             | Expr::Error(_) => {}
         }

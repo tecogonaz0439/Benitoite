@@ -1456,6 +1456,17 @@ fn refinement_check_matches_vm() {
 "#,
             "",
         ),
+        // Lean: RefinementCheck.accepts・Pred.evalClosed の regexMatch の原子。
+        (
+            "string pattern",
+            r#"type Lower = String{s | String.matches(text: s, pattern: "[a-z]+")}"#,
+            r#"
+  bind yes: Result[Lower, Refinement.CheckError] <- Refinement.check(value: "abc")
+  bind no: Result[Lower, Refinement.CheckError] <- Refinement.check(value: "ab1")
+  return if isOk(yes) and not isOk(no) then Result.Ok(()) else Result.Error("string pattern") end if
+"#,
+            "",
+        ),
         // Lean: RefinementCheck.accepts・RecordDecl.refinement。各行は成功と拒否を含む。
         (
             "record",

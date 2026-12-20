@@ -1,0 +1,3 @@
+function probe(text: String) -> Boolean
+  return String.matches(text: text, pattern: "[")
+end function

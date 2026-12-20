@@ -436,7 +436,7 @@ impl InputStream {
     }
 }
 
-fn tagged(tag: &str, fields: Value) -> Value {
+pub(super) fn tagged(tag: &str, fields: Value) -> Value {
     json!({tag:fields})
 }
 /// 標準の成功腕だけを必須判定の読者の名前へそろえ、他は束縛の番号を保つ。
@@ -501,7 +501,7 @@ fn unsupported(name: &str) -> Value {
     tagged("unsupported", json!({"name":name}))
 }
 
-fn constant(v: &ConstValue) -> Result<Value, String> {
+pub(super) fn constant(v: &ConstValue) -> Result<Value, String> {
     Ok(match v {
         ConstValue::Integer(value) => tagged("integer", json!({"value":value})),
         ConstValue::Float(value) => tagged("float", json!({"bits":value.to_bits().to_string()})),
@@ -1550,11 +1550,11 @@ impl BindingInventory {
 }
 
 pub(super) struct Surface<'a> {
-    p: &'a CheckedProgram,
+    pub(super) p: &'a CheckedProgram,
     coverage: CoverageExport,
     constants: Option<&'a ConstantTable>,
     constant_references: BTreeSet<BindingId>,
-    closed_constant: bool,
+    pub(super) closed_constant: bool,
     pub(super) outside: BTreeSet<String>,
     return_ty: Option<Ty>,
     declared_result: Option<(Ty, usize)>,
@@ -2979,7 +2979,7 @@ impl Surface<'_> {
             .get(id)
             .required("exchange declaration")?)
     }
-    fn reference(&self, id: NodeId) -> Result<BindingId, String> {
+    pub(super) fn reference(&self, id: NodeId) -> Result<BindingId, String> {
         Ok(*self
             .p
             .resolved
@@ -3154,7 +3154,7 @@ impl Surface<'_> {
             a::Pattern::Error(_) => return Err("checked error pattern".to_string()),
         })
     }
-    fn name(&mut self, n: &a::NameExpr, env: &[SurfaceSlot]) -> Result<Value, String> {
+    pub(super) fn name(&mut self, n: &a::NameExpr, env: &[SurfaceSlot]) -> Result<Value, String> {
         let id = self.reference(n.id)?;
         if self.p.resolved.stdlib("Benitoite.Refinement.check") == Some(id) {
             let site = RefinementCheckSite {
@@ -5086,7 +5086,7 @@ impl Surface<'_> {
     }
 }
 
-fn bin_name(op: a::BinOp) -> &'static str {
+pub(super) fn bin_name(op: a::BinOp) -> &'static str {
     match op {
         a::BinOp::Add => "add",
         a::BinOp::Sub => "sub",
@@ -7550,7 +7550,7 @@ fn standard_body_input(
     constants: Value,
 ) -> Value {
     let mut input = json!({"group":"stdlib","name":"standard-bodies",
-        "definitions":definitions,"constants":constants});
+        "definitions":definitions,"constants":constants,"patternConstants":[]});
     for table in [
         named_operation_tables(p, core).expect("exchange declarations"),
         named_class_tables(p, core).expect("exchange declarations"),
@@ -9298,7 +9298,7 @@ fn builder_op(op: benitoite_core::resolve::builders::BuilderOp) -> &'static str 
     }
 }
 
-trait Required<T> {
+pub(super) trait Required<T> {
     fn required(self, context: &str) -> Result<T, String>;
 }
 

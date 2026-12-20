@@ -380,7 +380,7 @@ fn constructor_field_relation<S: ActionSink>(
 ///
 /// `R` を一度作り、逆向きの節のために複製する。二つの節は
 /// `implies (and R p) q` と `implies (and R q) p` である。
-fn field_transfer<S: ActionSink>(
+pub(in crate::proof) fn field_transfer<S: ActionSink>(
     sort: &Sort,
     constructors: &[ConName],
     left: &Term,
@@ -557,7 +557,7 @@ fn copy_name<S: ActionSink>(
 }
 
 /// `regexMatch` の比較の三つの形の原子を作る。
-pub(super) fn regex_match_atom_form<S: ActionSink>(
+pub(in crate::proof) fn regex_match_atom_form<S: ActionSink>(
     text: &Term,
     pattern: &Term,
     form: RegexCompareForm,
@@ -593,7 +593,7 @@ pub(super) fn regex_match_atom<S: ActionSink>(
 }
 
 /// `regexPattern` の比較の三つの形の原子を作る。
-pub(super) fn regex_pattern_atom_form<S: ActionSink>(
+pub(in crate::proof) fn regex_pattern_atom_form<S: ActionSink>(
     pattern: &Term,
     form: RegexCompareForm,
     phase: Phase,

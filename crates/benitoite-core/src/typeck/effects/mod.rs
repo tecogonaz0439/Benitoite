@@ -199,11 +199,12 @@ fn resume_expr(ctx: &mut Body<'_, '_>, e: &ResumeExpr) -> ITy {
     // 継続の入力は操作の結果型の位置へ流す。行き先が篩を持つ場合は、
     // 型の検査に加えて義務も積む（利用者のモジュールだけ）。
     let ty = clause.handle_ty.clone();
-    let candidate = crate::typeck::refine_value::value_candidate(ctx, &e.value);
+    let op_ret = clause.op_ret.clone();
+    let candidate = crate::typeck::refine_value::value_candidate_for(ctx, &e.value, Some(&op_ret));
     generate::flow_with_reason_value(
         ctx,
         value,
-        clause.op_ret.clone(),
+        op_ret,
         reason(e.value.span(), ReasonKind::Resume),
         candidate,
     );

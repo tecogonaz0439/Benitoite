@@ -106,10 +106,7 @@ pub(super) fn check(d: &mut Decls<'_>) {
             if refine_free {
                 super::generate::flow_without_obligation(&mut ctx, ty, to, r);
             } else {
-                let mut value = super::refine_value::value_candidate(&ctx, &c.value);
-                if value.is_none() && to.reads_pattern() {
-                    value = super::refine_value::use_pattern_constant(&mut ctx, &c.value);
-                }
+                let value = super::refine_value::value_candidate_for(&mut ctx, &c.value, Some(&to));
                 flow_with_reason_value(&mut ctx, ty, to, r, value);
             }
             ctx.solve();

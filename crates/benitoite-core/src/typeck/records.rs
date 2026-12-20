@@ -193,10 +193,15 @@ pub(super) fn expr(ctx: &mut Body<'_, '_>, e: &RecordExpr) -> ITy {
             // （設計書 02-05「Generating refinement obligations」）。
             let user_module = is_user_module(ctx);
             let slot_index = u32::try_from(i).ok();
-            let candidate =
-                (user_module && !duplicate && ctx.value_context.is_some() && slot_index.is_some())
-                    .then(|| super::refine_value::value_candidate(ctx, &f.value))
-                    .flatten();
+            let declared_ty = declared_fields.as_ref().and_then(|types| types.get(i));
+            let candidate = (user_module
+                && !duplicate
+                && ctx.value_context.is_some()
+                && slot_index.is_some())
+            .then(|| {
+                super::refine_value::value_candidate_for(ctx, &f.value, declared_ty.or(Some(p)))
+            })
+            .flatten();
             if user_module
                 && !duplicate
                 && ctx.value_context.is_some()

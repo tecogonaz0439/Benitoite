@@ -474,6 +474,41 @@ end function
                 with self.assertRaisesRegex(ValueError, 'derive.invalid_inventory'):
                     derive.validate_inventory(changed, self.root)
 
+    def test_regex_predicate_terms_and_malformed_fields(self):
+        self.source.write_text(
+            'public type Digits = String{s | String.matches(text: s, pattern: "[0-9]+")}\n'
+            'public type Pattern = String{p | String.isPattern(p)}\n'
+            'public record Person\n digits: Digits\n pattern: Pattern\nend record\n')
+        inv = derive.collect(self.root, self.config)
+        derive.validate_inventory(inv, self.root)
+        fields = inv['targets'][0]['fields']
+        self.assertEqual(fields[0]['type']['predicate']['left'],
+                         {'tag': 'regexMatch', 'text': {'tag': 'self'},
+                          'pattern': {'tag': 'string', 'value': '[0-9]+'}})
+        self.assertEqual(fields[1]['type']['predicate']['left'],
+                         {'tag': 'regexPattern', 'pattern': {'tag': 'self'}})
+        self.assertEqual(
+            inv['functions']['Benitoite.String.isPattern']['signature']['returnType']
+            ['predicate']['left']['right']['left'],
+            {'tag': 'regexPattern', 'pattern': {'tag': 'argument', 'index': 0}})
+        self.assertEqual(
+            inv['functions']['Benitoite.String.matches']['signature']['returnType']
+            ['predicate']['left']['right']['left'],
+            {'tag': 'regexMatch', 'text': {'tag': 'argument', 'index': 1},
+             'pattern': {'tag': 'argument', 'index': 0}})
+        malformed = []
+        for term in (fields[0]['type']['predicate']['left'],
+                     fields[1]['type']['predicate']['left']):
+            malformed.append({**term, 'extra': None})
+            malformed.extend({k: v for k, v in term.items() if k != name}
+                             for name in term if name != 'tag')
+        for value in malformed:
+            with self.subTest(value=value):
+                changed = copy.deepcopy(inv)
+                changed['targets'][0]['fields'][0]['type']['predicate']['left'] = value
+                with self.assertRaisesRegex(ValueError, 'derive.invalid_inventory'):
+                    derive.validate_inventory(changed, self.root)
+
     def test_property_refined_target_refusal_precedes_generation_and_leaves_files(self):
         self.config_value['targets'][0].pop('json')
         self.config_value['targets'][0]['property'] = {'generator': 'genPerson', 'shrinker': 'shrinkPerson'}

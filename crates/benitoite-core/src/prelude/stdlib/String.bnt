@@ -128,3 +128,49 @@ public function displayWidthPadStartCJK(s: String, width: Integer) -> String
 /// Appends U+0020 spaces to reach width in displayWidthCJK units. Returns s when already wide enough or width <= 0.
 @builtin("String.displayWidthPadEndCJK")
 public function displayWidthPadEndCJK(s: String, width: Integer) -> String
+
+/// Returns whether `text` is a pattern that `String.matches` accepts.
+@builtin("String.isPattern")
+public function isPattern(text: String) -> Boolean{r | (r = true and String.isPattern(text)) or (not (r = true) and not String.isPattern(text))}
+
+/// Returns whether the whole of `text` matches `pattern`.
+@builtin("String.matches")
+public function matches(text: String, pattern: String{p | String.isPattern(p)}) -> Boolean{r | (r = true and String.matches(text: text, pattern: pattern)) or (not (r = true) and not String.matches(text: text, pattern: pattern))}
+
+/// Why a pattern was rejected.
+@extensible
+public data PatternErrorReason
+  Malformed
+  OutsideDialect
+  NestedQuantifier
+  RepeatLimit
+  SizeLimit
+  DepthLimit
+end data
+
+/// Where and why a pattern was rejected. `position` counts characters from 0.
+@extensible
+public record PatternError
+  position: Integer
+  reason: PatternErrorReason
+end record
+
+/// Checks `text` as a pattern. An error gives the character position, counted from 0, and the reason.
+public function parsePattern(text: String) -> Result[String{p | String.isPattern(p)}, PatternError]
+  return if isPattern(text) then Result.Ok(text)
+  else match inspectPattern(text) with
+    case Pair(position, reason) -> Result.Error(PatternError(position: position, reason: patternError(number: reason)))
+  end match end if
+end function
+
+@builtin("String.inspectPattern")
+function inspectPattern(text: String) -> Pair[Integer, Integer]
+
+function patternError(number: Integer) -> PatternErrorReason
+  return if number = 1 then PatternErrorReason.Malformed
+  else if number = 2 then PatternErrorReason.OutsideDialect
+  else if number = 3 then PatternErrorReason.NestedQuantifier
+  else if number = 4 then PatternErrorReason.RepeatLimit
+  else if number = 5 then PatternErrorReason.SizeLimit
+  else PatternErrorReason.DepthLimit end if
+end function

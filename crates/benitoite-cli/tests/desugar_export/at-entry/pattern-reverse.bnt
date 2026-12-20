@@ -1,0 +1,6 @@
+type LowerHex = String{s | String.matches(text: s, pattern: "[0-9a-f]+")}
+type Sha256Hex = String{s | String.matches(text: s, pattern: "[0-9a-f]{64}")}
+
+function bad(h: LowerHex) -> Sha256Hex
+  return h
+end function

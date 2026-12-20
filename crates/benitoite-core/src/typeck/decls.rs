@@ -165,6 +165,8 @@ struct TermContext<'a, 'd> {
     adts: &'a AdtTable,
     /// 型の述語のパターンの定数式を評価する宣言の表。値引数の写しでは使わない。
     decls: Option<&'a Decls<'d>>,
+    /// リテラルでない定数の式の番号と値を、本体ごとの出力へ記録する。
+    record: Option<&'a std::cell::RefCell<crate::base::NodeMap<std::sync::Arc<str>>>>,
 }
 
 impl TermContext<'_, '_> {
@@ -187,9 +189,18 @@ impl SortCtx for TermContext<'_, '_> {
 
 impl super::refine_lower::TermNames for TermContext<'_, '_> {
     fn pattern_string(&self, expression: &Expr) -> super::consts::PatternString {
-        self.decls
+        let result = self
+            .decls
             .map(|decls| super::consts::pattern_string(decls, expression))
-            .unwrap_or(super::consts::PatternString::Unknown)
+            .unwrap_or(super::consts::PatternString::Unknown);
+        if let (Some(record), super::consts::PatternString::Known(value)) = (self.record, &result)
+            && !matches!(expression, Expr::Lit(_))
+        {
+            record
+                .borrow_mut()
+                .insert(expression.id(), std::sync::Arc::from(value.as_str()));
+        }
+        result
     }
 
     fn variable(&self, binding: BindingId) -> Option<TermVar> {
@@ -630,6 +641,8 @@ pub(super) struct Decls<'a> {
     /// 名前解決の出力の逆引きの表。`Decls::new` で一度だけ作る。
     pub index: super::resolved_index::ResolvedIndex<'a>,
     pub out: TypeckOutput,
+    pub(super) predicate_pattern_constants:
+        std::cell::RefCell<crate::base::NodeMap<std::sync::Arc<str>>>,
     pub checked_args: super::checked_args::CheckedArgsState,
     pub interval: super::interval::AnalysisState<'a>,
     pub scope_inputs: super::scope::Inputs,
@@ -778,6 +791,7 @@ impl<'a> Decls<'a> {
             resolved,
             index: super::resolved_index::ResolvedIndex::new(resolved),
             out: TypeckOutput::default(),
+            predicate_pattern_constants: std::cell::RefCell::default(),
             checked_args: super::checked_args::CheckedArgsState::default(),
             interval: super::interval::AnalysisState::new(asts, modules, resolved),
             scope_inputs: super::scope::Inputs::default(),
@@ -1295,6 +1309,7 @@ impl Decls<'_> {
                 resolved: self.resolved,
                 adts: &self.out.adts,
                 decls: Some(&*self),
+                record: Some(&self.predicate_pattern_constants),
             };
             super::refine_lower::predicate(&self.index, &names, &t.pred)
         };
@@ -2045,6 +2060,7 @@ impl Decls<'_> {
             resolved: self.resolved,
             adts: &self.out.adts,
             decls: None,
+            record: None,
         };
         let mut terms = Vec::with_capacity(count);
         for (position, expression) in by_position.into_iter().enumerate() {
@@ -3472,7 +3488,7 @@ pub(super) fn check_recorded(
             .iter()
             .any(|diag| diag.kind == crate::diag::ReportKind::Internal)
     {
-        return (d.out, d.diagnostics);
+        return finish_output(d);
     }
     d.proof_limits = limits;
     d.out.used_proof_limit_table = limits.is_some();
@@ -3504,7 +3520,7 @@ pub(super) fn check_recorded(
         .scope_inputs
         .finish_interpolations(d.scope_inputs.interpolation_map());
     if d.candidate_probe {
-        return (d.out, d.diagnostics);
+        return finish_output(d);
     }
     super::scoped_calls::accept_program(&mut d);
     let tables = super::interval::input::InputTables {
@@ -3538,6 +3554,12 @@ pub(super) fn check_recorded(
     if d.diagnostics.iter().any(Diagnostic::is_error) {
         d.out.main = None;
     }
+    finish_output(d)
+}
+
+fn finish_output(mut d: Decls<'_>) -> (TypeckOutput, Vec<Diagnostic>) {
+    d.out.predicate_pattern_constants =
+        std::mem::take(&mut *d.predicate_pattern_constants.borrow_mut());
     (d.out, d.diagnostics)
 }
 
@@ -3563,8 +3585,8 @@ pub(crate) fn declarations(
     resolved: &ResolveOutput,
 ) -> (TypeckOutput, Vec<Diagnostic>) {
     let mut d = declaration_context(modules, asts, sources, resolved, false);
-    d.out.alias_types = d.alias_types;
-    (d.out, d.diagnostics)
+    d.out.alias_types = std::mem::take(&mut d.alias_types);
+    finish_output(d)
 }
 
 fn register_proof_steps(d: &mut Decls<'_>, binding: Option<BindingId>, attrs: &[Attribute]) {

@@ -652,7 +652,7 @@ end function
     let operations = named_operation_tables(&p, &core).expect("exchange declarations");
     let (definitions, constants, coverage) = named_program_parts(&p, &core);
     let mut input = json!({"group":"golden","name":"opaque-application","excluded":[],
-        "definitions":definitions,"constants":constants,"classes":[],"impls":[],
+        "definitions":definitions,"constants":constants,"patternConstants":[],"classes":[],"impls":[],
         "ops":operations["ops"],"effects":operations["effects"],"primOps":operations["primOps"],
         "issuerEffects":operations["issuerEffects"],"handlerObservations":[]});
     let mut coverage = json!({"group":"golden","name":"opaque-application",

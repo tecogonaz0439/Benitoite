@@ -18,13 +18,14 @@
 
 use std::collections::HashSet;
 
+use super::super::builtin::field;
 use super::super::builtin::schema;
 use super::super::certificate::{
     BuiltinLemma, CertificateTree, PreparedLeaf, RefIx, RefutationNode,
 };
 use super::super::closed::{closed_true, constructors_equal, data_see_in, term_is_closed};
 use super::super::keys::{KeyTable, pred_linear_keys};
-use super::super::nnf::{NnfArena, NnfNode, normalize};
+use super::super::nnf::{NnfArena, NnfNode, linearize, normalize};
 use super::super::regex::{
     RegexCompareForm, RegexStateTree, canonical_patterns, effective_positive, is_regex_atom,
     meter_regex_state, meter_regex_witness_copy, pred_mentions_regex, regex_match_atom_signed,
@@ -439,17 +440,32 @@ pub(super) enum Trigger {
     CharactersBytes { fact: u32 },
     /// 正の `regexMatch` の原子と、同じ項の負の `charactersIn` の原子がある。
     RegexChars { match_fact: u32, chars_fact: u32 },
+    /// 正の `regexMatch` の原子（リテラルのパターン）と同じ対象の byte 数の鍵がある。
+    RegexCharsForBytes { match_fact: u32 },
     /// 同じ対象の項について正負の `regexMatch` の原子の組がある。
     RegexUnsat {
         positive: Vec<u32>,
         negative: Vec<u32>,
     },
     /// 正の文字列の等号と正規表現の原子がある。
-    RegexFieldTransfer { equality: u32, regex: u32 },
+    RegexFieldTransfer {
+        equality: u32,
+        regex: u32,
+        position: TransferPosition,
+    },
     /// Boolean の等号の原子から真偽の網羅を導く。
     BooleanExhaust { fact: u32 },
     /// 正の一致の原子と負の正しさの原子がある。
     RegexPatternOfMatch { match_fact: u32, pattern_fact: u32 },
+}
+
+/// 文字列の等号が関わる正規表現の原子の位置。
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(super) enum TransferPosition {
+    /// 一致の対象の位置。
+    Subject,
+    /// パターンの位置。
+    Pattern,
 }
 
 /// 枝の事実の `position` 番目が、それより前の反対の符号の原子と対になるなら
@@ -1178,6 +1194,46 @@ impl<'id, S: ActionSink> Apply<'_, 'id, S> {
                 }
                 Ok(None)
             }
+            Trigger::RegexCharsForBytes { match_fact } => {
+                let (text, pattern) = {
+                    let (match_atom, match_negative) =
+                        literal_at(self.branch, self.arena, *match_fact, self.meter)?;
+                    if match_negative {
+                        return Ok(None);
+                    }
+                    let Some((text, pattern_term, _, form)) =
+                        regex_match_atom_signed_form(match_atom)
+                    else {
+                        return Ok(None);
+                    };
+                    if form != RegexCompareForm::EqTrue {
+                        return Ok(None);
+                    }
+                    let Term::String(pattern) = pattern_term else {
+                        return Ok(None);
+                    };
+                    (clone_term(text, PHASE, self.meter)?, pattern.to_string())
+                };
+                self.meter.work(PHASE, Operation::Element)?;
+                let mut arena = crate::string_pattern::RegexArena::new();
+                let Ok(id) = crate::string_pattern::parse(&mut arena, &pattern) else {
+                    return Ok(None);
+                };
+                let Some((lo, hi)) = crate::string_pattern::bounds::char_bounds(&arena, id) else {
+                    return Ok(None);
+                };
+                let kind = LemmaKind::RegexChars { pattern, lo, hi };
+                let mut arguments = Vec::new();
+                push_argument(&mut arguments, text, self.meter)?;
+                let candidates =
+                    schema::candidates(&kind.clone().into_lemma(), &arguments, PHASE, self.meter)?;
+                for candidate in candidates {
+                    if let Some(leaf) = self.try_candidate(kind.clone(), &arguments, candidate)? {
+                        return Ok(Some(leaf));
+                    }
+                }
+                Ok(None)
+            }
             Trigger::RegexUnsat { positive, negative } => {
                 let (text, pos, neg) = {
                     let mut text_term: Option<Term> = None;
@@ -1299,8 +1355,12 @@ impl<'id, S: ActionSink> Apply<'_, 'id, S> {
                 }
                 Ok(None)
             }
-            Trigger::RegexFieldTransfer { equality, regex } => {
-                let (arguments, kind) = {
+            Trigger::RegexFieldTransfer {
+                equality,
+                regex,
+                position,
+            } => {
+                let (arguments, expected) = {
                     let (equality_atom, equality_negative) =
                         literal_at(self.branch, self.arena, *equality, self.meter)?;
                     if equality_negative {
@@ -1309,57 +1369,156 @@ impl<'id, S: ActionSink> Apply<'_, 'id, S> {
                     let Pred::Compare {
                         sort: Sort::String,
                         op: Comparison::Eq,
-                        left: eq_left,
-                        right: eq_right,
+                        left,
+                        right,
                     } = equality_atom
                     else {
                         return Ok(None);
                     };
-                    let (regex_atom, _) = literal_at(self.branch, self.arena, *regex, self.meter)?;
+                    let (regex_atom, regex_negative) =
+                        literal_at(self.branch, self.arena, *regex, self.meter)?;
                     let mut arguments = Vec::new();
-                    if let Some((text, pattern, _)) = regex_match_atom_signed(regex_atom) {
-                        let third = if term_eq(text, eq_left, PHASE, self.meter)?
-                            || term_eq(text, eq_right, PHASE, self.meter)?
-                        {
-                            pattern
-                        } else if term_eq(pattern, eq_left, PHASE, self.meter)?
-                            || term_eq(pattern, eq_right, PHASE, self.meter)?
-                        {
-                            text
-                        } else {
-                            return Ok(None);
-                        };
-                        let left = clone_term(eq_left, PHASE, self.meter)?;
-                        let right = clone_term(eq_right, PHASE, self.meter)?;
-                        let third = clone_term(third, PHASE, self.meter)?;
-                        push_argument(&mut arguments, left, self.meter)?;
-                        push_argument(&mut arguments, right, self.meter)?;
-                        push_argument(&mut arguments, third, self.meter)?;
-                    } else if let Some((pattern, _)) = regex_pattern_atom_signed(regex_atom) {
-                        if !(term_eq(pattern, eq_left, PHASE, self.meter)?
-                            || term_eq(pattern, eq_right, PHASE, self.meter)?)
-                        {
-                            return Ok(None);
+                    let (first, second, x_is_left) = match position {
+                        TransferPosition::Subject => {
+                            let Some((text, pattern, _, form)) =
+                                regex_match_atom_signed_form(regex_atom)
+                            else {
+                                return Ok(None);
+                            };
+                            if form != RegexCompareForm::EqTrue {
+                                return Ok(None);
+                            }
+                            let x_is_left = if term_eq(text, left, PHASE, self.meter)? {
+                                true
+                            } else if term_eq(text, right, PHASE, self.meter)? {
+                                false
+                            } else {
+                                return Ok(None);
+                            };
+                            let first = field::regex_match_atom_form(
+                                left,
+                                pattern,
+                                RegexCompareForm::EqTrue,
+                                PHASE,
+                                self.meter,
+                            )?;
+                            let second = field::regex_match_atom_form(
+                                right,
+                                pattern,
+                                RegexCompareForm::EqTrue,
+                                PHASE,
+                                self.meter,
+                            )?;
+                            let left = clone_term(left, PHASE, self.meter)?;
+                            let right = clone_term(right, PHASE, self.meter)?;
+                            let third = clone_term(pattern, PHASE, self.meter)?;
+                            push_argument(&mut arguments, left, self.meter)?;
+                            push_argument(&mut arguments, right, self.meter)?;
+                            push_argument(&mut arguments, third, self.meter)?;
+                            (first, second, x_is_left)
                         }
-                        let left = clone_term(eq_left, PHASE, self.meter)?;
-                        let right = clone_term(eq_right, PHASE, self.meter)?;
-                        push_argument(&mut arguments, left, self.meter)?;
-                        push_argument(&mut arguments, right, self.meter)?;
+                        TransferPosition::Pattern => {
+                            if let Some((text, pattern, _, form)) =
+                                regex_match_atom_signed_form(regex_atom)
+                            {
+                                if form != RegexCompareForm::EqTrue {
+                                    return Ok(None);
+                                }
+                                let x_is_left = if term_eq(pattern, left, PHASE, self.meter)? {
+                                    true
+                                } else if term_eq(pattern, right, PHASE, self.meter)? {
+                                    false
+                                } else {
+                                    return Ok(None);
+                                };
+                                let first = field::regex_match_atom_form(
+                                    text,
+                                    left,
+                                    RegexCompareForm::EqTrue,
+                                    PHASE,
+                                    self.meter,
+                                )?;
+                                let second = field::regex_match_atom_form(
+                                    text,
+                                    right,
+                                    RegexCompareForm::EqTrue,
+                                    PHASE,
+                                    self.meter,
+                                )?;
+                                let left = clone_term(left, PHASE, self.meter)?;
+                                let right = clone_term(right, PHASE, self.meter)?;
+                                let third = clone_term(text, PHASE, self.meter)?;
+                                push_argument(&mut arguments, left, self.meter)?;
+                                push_argument(&mut arguments, right, self.meter)?;
+                                push_argument(&mut arguments, third, self.meter)?;
+                                (first, second, x_is_left)
+                            } else if let Some((pattern, _, form)) =
+                                regex_pattern_atom_signed_form(regex_atom)
+                            {
+                                if form != RegexCompareForm::EqTrue {
+                                    return Ok(None);
+                                }
+                                let x_is_left = if term_eq(pattern, left, PHASE, self.meter)? {
+                                    true
+                                } else if term_eq(pattern, right, PHASE, self.meter)? {
+                                    false
+                                } else {
+                                    return Ok(None);
+                                };
+                                let first = field::regex_pattern_atom_form(
+                                    left,
+                                    RegexCompareForm::EqTrue,
+                                    PHASE,
+                                    self.meter,
+                                )?;
+                                let second = field::regex_pattern_atom_form(
+                                    right,
+                                    RegexCompareForm::EqTrue,
+                                    PHASE,
+                                    self.meter,
+                                )?;
+                                let left = clone_term(left, PHASE, self.meter)?;
+                                let right = clone_term(right, PHASE, self.meter)?;
+                                push_argument(&mut arguments, left, self.meter)?;
+                                push_argument(&mut arguments, right, self.meter)?;
+                                (first, second, x_is_left)
+                            } else {
+                                return Ok(None);
+                            }
+                        }
+                    };
+                    let clauses = field::field_transfer(
+                        &Sort::String,
+                        &[],
+                        left,
+                        right,
+                        [first, second],
+                        PHASE,
+                        self.meter,
+                    )?;
+                    let forward = !regex_negative == x_is_left;
+                    let mut clauses = clauses.into_iter();
+                    let expected = if forward {
+                        clauses.next()
                     } else {
+                        clauses.nth(1)
+                    };
+                    let Some(expected) = expected else {
                         return Ok(None);
-                    }
-                    (
-                        arguments,
-                        LemmaKind::FieldAtom {
-                            sort: Sort::String,
-                            constructors: Vec::new(),
-                        },
-                    )
+                    };
+                    (arguments, expected)
+                };
+                let kind = LemmaKind::FieldAtom {
+                    sort: Sort::String,
+                    constructors: Vec::new(),
                 };
                 let candidates =
                     schema::candidates(&kind.clone().into_lemma(), &arguments, PHASE, self.meter)?;
                 for candidate in candidates {
                     if !pred_mentions_regex(&candidate) {
+                        continue;
+                    }
+                    if !pred_eq(&candidate, &expected, PHASE, self.meter)? {
                         continue;
                     }
                     if let Some(leaf) = self.try_candidate(kind.clone(), &arguments, candidate)? {
@@ -2738,10 +2897,48 @@ fn collect_regex_triggers<S: ActionSink>(
             && let Some((text, _, internal, form)) = regex_match_atom_signed_form(atom)
             && internal
             && form == RegexCompareForm::EqTrue
-            && has_character_count_key(keys, text, meter)?
-            && has_character_length_fact(branch, arena, keys, text, meter)?
+            && (has_byte_count_key(keys, text, meter)?
+                || (has_character_count_key(keys, text, meter)?
+                    && has_character_length_fact(branch, arena, keys, text, meter)?))
         {
             push_trigger(triggers, Trigger::RegexMatch { fact }, meter)?;
+        }
+    }
+    for &(fact, atom, negative) in &match_entries {
+        if negative {
+            continue;
+        }
+        let Some((text, pattern_term, _, form)) = regex_match_atom_signed_form(atom) else {
+            continue;
+        };
+        if form != RegexCompareForm::EqTrue || !matches!(pattern_term, Term::String(_)) {
+            continue;
+        }
+        if !has_byte_count_key(keys, text, meter)? {
+            continue;
+        }
+        let mut has_positive = false;
+        for &(_, chars_atom, chars_negative) in &characters_entries {
+            if chars_negative {
+                continue;
+            }
+            let Pred::CharactersIn {
+                text: chars_text, ..
+            } = chars_atom
+            else {
+                continue;
+            };
+            if term_eq(text, chars_text, PHASE, meter)? {
+                has_positive = true;
+                break;
+            }
+        }
+        if !has_positive {
+            push_trigger(
+                triggers,
+                Trigger::RegexCharsForBytes { match_fact: fact },
+                meter,
+            )?;
         }
     }
     // 否定の原子の三つの形を正準の形へ移す。
@@ -2850,14 +3047,6 @@ fn collect_regex_triggers<S: ActionSink>(
             push_trigger(triggers, Trigger::RegexUnsat { positive, negative }, meter)?;
         }
     }
-    for &(fact, atom, negative) in &characters_entries {
-        if !negative
-            && let Pred::CharactersIn { text, .. } = atom
-            && has_byte_count_key(keys, text, meter)?
-        {
-            push_trigger(triggers, Trigger::CharactersBytes { fact }, meter)?;
-        }
-    }
     for &(match_fact, match_atom, match_negative) in &match_entries {
         if match_negative {
             continue;
@@ -2893,37 +3082,205 @@ fn collect_regex_triggers<S: ActionSink>(
         }
     }
     for &(equality_fact, left, right) in &string_equalities {
-        for &(regex_fact, atom, _) in match_entries.iter().chain(pattern_entries.iter()) {
-            let canonical = regex_match_atom_signed_form(atom)
-                .is_some_and(|(_, _, _, form)| form == RegexCompareForm::EqTrue)
-                || regex_pattern_atom_signed_form(atom)
-                    .is_some_and(|(_, _, form)| form == RegexCompareForm::EqTrue);
-            if !canonical {
-                continue;
-            }
-            let involved = if let Some((text, pattern, _)) = regex_match_atom_signed(atom) {
-                term_eq(text, left, PHASE, meter)?
-                    || term_eq(text, right, PHASE, meter)?
-                    || term_eq(pattern, left, PHASE, meter)?
-                    || term_eq(pattern, right, PHASE, meter)?
-            } else if let Some((pattern, _)) = regex_pattern_atom_signed(atom) {
-                term_eq(pattern, left, PHASE, meter)? || term_eq(pattern, right, PHASE, meter)?
-            } else {
-                false
-            };
-            if involved {
-                push_trigger(
-                    triggers,
-                    Trigger::RegexFieldTransfer {
-                        equality: equality_fact,
-                        regex: regex_fact,
-                    },
-                    meter,
-                )?;
+        // 移送の節は byte 数と文字数の等号も前提に持つ。枝に無ければ、節を足しても
+        // 前提の否定の枝が閉じないので契機にしない。
+        if !string_measures_equal(branch, arena, keys, left, right, meter)? {
+            continue;
+        }
+        for &(regex_fact, atom, negative) in match_entries.iter().chain(pattern_entries.iter()) {
+            if let Some((text, pattern, _, form)) = regex_match_atom_signed_form(atom) {
+                if form != RegexCompareForm::EqTrue {
+                    continue;
+                }
+                let text_left = term_eq(text, left, PHASE, meter)?;
+                let text_right = if text_left {
+                    false
+                } else {
+                    term_eq(text, right, PHASE, meter)?
+                };
+                if text_left || text_right {
+                    let y = if text_left { right } else { left };
+                    if !match_fact_at(&match_entries, y, pattern, negative, meter)? {
+                        push_trigger(
+                            triggers,
+                            Trigger::RegexFieldTransfer {
+                                equality: equality_fact,
+                                regex: regex_fact,
+                                position: TransferPosition::Subject,
+                            },
+                            meter,
+                        )?;
+                    }
+                }
+                let pattern_left = term_eq(pattern, left, PHASE, meter)?;
+                let pattern_right = if pattern_left {
+                    false
+                } else {
+                    term_eq(pattern, right, PHASE, meter)?
+                };
+                if pattern_left || pattern_right {
+                    let y = if pattern_left { right } else { left };
+                    if !match_fact_at(&match_entries, text, y, negative, meter)? {
+                        push_trigger(
+                            triggers,
+                            Trigger::RegexFieldTransfer {
+                                equality: equality_fact,
+                                regex: regex_fact,
+                                position: TransferPosition::Pattern,
+                            },
+                            meter,
+                        )?;
+                    }
+                }
+            } else if let Some((pattern, _, form)) = regex_pattern_atom_signed_form(atom) {
+                if form != RegexCompareForm::EqTrue {
+                    continue;
+                }
+                let pattern_left = term_eq(pattern, left, PHASE, meter)?;
+                let pattern_right = if pattern_left {
+                    false
+                } else {
+                    term_eq(pattern, right, PHASE, meter)?
+                };
+                if pattern_left || pattern_right {
+                    let y = if pattern_left { right } else { left };
+                    if !pattern_fact_at(&pattern_entries, y, negative, meter)? {
+                        push_trigger(
+                            triggers,
+                            Trigger::RegexFieldTransfer {
+                                equality: equality_fact,
+                                regex: regex_fact,
+                                position: TransferPosition::Pattern,
+                            },
+                            meter,
+                        )?;
+                    }
+                }
             }
         }
     }
     Ok(())
+}
+
+/// 二つの文字列の byte 数の等号と文字数の等号が、両向きの線形式の事実として
+/// 枝にあるか。
+fn string_measures_equal<S: ActionSink>(
+    branch: &Branch<'_>,
+    arena: &NnfArena,
+    keys: &SearchKeys,
+    left: &Term,
+    right: &Term,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<bool, ProofStop> {
+    for measure in [Measure::StringBytes, Measure::StringCharacters] {
+        let left = clone_term(left, PHASE, meter)?;
+        let right = clone_term(right, PHASE, meter)?;
+        let difference = Term::Add(
+            Box::new(Term::Measure(measure.clone(), Box::new(left))),
+            Box::new(Term::Neg(Box::new(Term::Measure(measure, Box::new(right))))),
+        );
+        let Some((coefficients, constant)) = linearize(keys.table(), &difference, PHASE, meter)?
+        else {
+            return Ok(false);
+        };
+        if !has_linear_equality(branch, arena, &coefficients, constant, meter)? {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+/// `coefficients・鍵 + constant = 0` の両向きの不等式が枝の事実にあるか。
+///
+/// 事実の係数の列は、その事実を作った時点の鍵の数で終わる。後の鍵の係数は 0 と読む。
+fn has_linear_equality<S: ActionSink>(
+    branch: &Branch<'_>,
+    arena: &NnfArena,
+    coefficients: &[i128],
+    constant: i128,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<bool, ProofStop> {
+    let (mut upper, mut lower) = (false, false);
+    let count = u32::try_from(branch.fact_len()).map_err(|_| ProofStop::Malformed)?;
+    for position in 0..count {
+        meter.work(PHASE, Operation::Node)?;
+        let fact = branch.fact(position).ok_or(ProofStop::Malformed)?;
+        let Some(NnfNode::Linear(linear)) = arena.get(fact) else {
+            continue;
+        };
+        let (mut same, mut opposite) = (
+            constant.checked_neg() == Some(linear.bound),
+            constant == linear.bound,
+        );
+        for (index, &expected) in coefficients.iter().enumerate() {
+            if !same && !opposite {
+                break;
+            }
+            meter.work(PHASE, Operation::CompareWord)?;
+            let actual = linear.coefficients.get(index).copied().unwrap_or(0);
+            same = same && actual == expected;
+            opposite = opposite && expected.checked_neg() == Some(actual);
+        }
+        upper = upper || same;
+        lower = lower || opposite;
+        if upper && lower {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// 枝の `regexMatch` の原子に、対象 `text`・パターン `pattern`・符号 `negative` の
+/// 正準の形の事実があるか。
+fn match_fact_at<S: ActionSink>(
+    entries: &[(u32, &Pred, bool)],
+    text: &Term,
+    pattern: &Term,
+    negative: bool,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<bool, ProofStop> {
+    for &(_, atom, other_negative) in entries {
+        if other_negative != negative {
+            continue;
+        }
+        let Some((other_text, other_pattern, _, form)) = regex_match_atom_signed_form(atom) else {
+            continue;
+        };
+        if form != RegexCompareForm::EqTrue {
+            continue;
+        }
+        if term_eq(other_text, text, PHASE, meter)?
+            && term_eq(other_pattern, pattern, PHASE, meter)?
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// 枝の `regexPattern` の原子に、パターン `pattern`・符号 `negative` の
+/// 正準の形の事実があるか。
+fn pattern_fact_at<S: ActionSink>(
+    entries: &[(u32, &Pred, bool)],
+    pattern: &Term,
+    negative: bool,
+    meter: &mut StepMeter<'_, S>,
+) -> Result<bool, ProofStop> {
+    for &(_, atom, other_negative) in entries {
+        if other_negative != negative {
+            continue;
+        }
+        let Some((other_pattern, _, form)) = regex_pattern_atom_signed_form(atom) else {
+            continue;
+        };
+        if form != RegexCompareForm::EqTrue {
+            continue;
+        }
+        if term_eq(other_pattern, pattern, PHASE, meter)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 fn collect_triggers_base<S: ActionSink>(
@@ -3012,6 +3369,7 @@ fn collect_triggers_base<S: ActionSink>(
     // （設計書 01-12「Core calculus formalization with refinements」）。
     let mut decided = vec![false; literals.len()];
     let mut has_regex_facts = false;
+    let mut positive_characters: Vec<(usize, &Pred)> = Vec::new();
     // 閉じた述語。負の原子が閉じて真なら `atom` を葉にして `closeAtom` の対に
     // する。正の原子が閉じて偽なら `Not(atom)` を葉にする。真の literal の葉は
     // 枝を閉じないので足さない。
@@ -3019,6 +3377,9 @@ fn collect_triggers_base<S: ActionSink>(
         let (atom, negative) = literal_at(branch, arena, fact, meter)?;
         if regex_match_atom_signed(atom).is_some() || regex_pattern_atom_signed(atom).is_some() {
             has_regex_facts = true;
+        }
+        if !negative && matches!(atom, Pred::CharactersIn { .. }) {
+            positive_characters.push((index, atom));
         }
         scan_atom_builtin_terms(atom, negative, &mut linear_triggers, meter)?;
         if closed_true(atom, PHASE, meter)? {
@@ -3065,6 +3426,21 @@ fn collect_triggers_base<S: ActionSink>(
             &mut triggers,
             meter,
         )?;
+    }
+    for &(index, atom) in &positive_characters {
+        if is_decided(&decided, index) {
+            continue;
+        }
+        let Pred::CharactersIn { text, .. } = atom else {
+            continue;
+        };
+        if !has_byte_count_key(keys, text, meter)? {
+            continue;
+        }
+        let Some(&fact) = literals.get(index) else {
+            return Err(ProofStop::Malformed);
+        };
+        push_trigger(&mut triggers, Trigger::CharactersBytes { fact }, meter)?;
     }
     // 線形式の鍵。measure の鍵ごとに、非負性と符号位置の範囲の葉を足す。
     triggers.extend(linear_triggers);
@@ -3666,6 +4042,27 @@ fn collect_triggers_optimized<S: ActionSink>(
             &mut triggers,
             meter,
         )?;
+    }
+    for &index in &characters_facts {
+        if is_decided(&decided, index) {
+            continue;
+        }
+        let Some(&(atom, negative)) = literal_atoms.get(index) else {
+            return Err(ProofStop::Malformed);
+        };
+        if negative {
+            continue;
+        }
+        let Pred::CharactersIn { text, .. } = atom else {
+            continue;
+        };
+        if !has_byte_count_key(keys, text, meter)? {
+            continue;
+        }
+        let Some(&fact) = literals.get(index) else {
+            return Err(ProofStop::Malformed);
+        };
+        push_trigger(&mut triggers, Trigger::CharactersBytes { fact }, meter)?;
     }
     // 線形式の鍵。measure の鍵ごとに、非負性と符号位置の範囲の葉を足す。
     triggers.extend(linear_triggers);

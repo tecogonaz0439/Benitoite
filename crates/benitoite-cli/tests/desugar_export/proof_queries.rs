@@ -1690,7 +1690,7 @@ mod tests {
             json!({"header":{"proofSteps":null},"implementation":owner,"method":method,
                 "effectiveProofSteps":steps})
         };
-        corpus["version"] = json!(28);
+        corpus["version"] = json!(29);
         let input = &mut corpus["inputs"][0];
         input["classes"] = json!([
             {"name":"class:1","methods":[{"name":"meth:1"}]},
@@ -1751,7 +1751,7 @@ mod tests {
         let mut wrong = corpus.clone();
         wrong["version"] = json!(20);
         let error = answer_for(&wrong, request.clone(), true).expect_err("old version");
-        assert_eq!(error, "invalid corpus version, expected 28");
+        assert_eq!(error, "invalid corpus version, expected 29");
 
         let mut wrong = corpus.clone();
         wrong["inputs"][0]["definitions"][1]["scope"]["inScope"]["surface"]["method"] =
@@ -2100,7 +2100,7 @@ mod tests {
             "profile": catalog["profile"],
             "digest": digest(CATALOG).expect("catalog digest")
         });
-        let corpus = json!({"version":28,"standardTable":identity,"inputs":[{
+        let corpus = json!({"version":29,"standardTable":identity,"inputs":[{
             "group":"fixture","name":"depth","excluded":[],"logicCertificates":[],
             "dataTypes":[],"records":[],"classes":[],"impls":[],
             "constants":[],

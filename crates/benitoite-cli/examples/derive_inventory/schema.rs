@@ -6,7 +6,10 @@ use benitoite_core::{
     syntax::ast::Item,
     types::{
         EffectName, EffectSet, ParamKind, RefinedTy, Scheme, Ty, TyCon, TyHead, TypeArg,
-        refine::{Comparison, FloatClass, FloatWidth, Measure, Pred, Sort, Term, TermVar},
+        refine::{
+            Comparison, FloatClass, FloatWidth, LogicBuiltin, Measure, Pred, Sort, SymbolRef, Term,
+            TermVar, regex_match_sig, regex_pattern_sig,
+        },
         signature::RangeSignature,
     },
 };
@@ -286,8 +289,7 @@ impl Output<'_> {
             | Term::Add(..)
             | Term::Neg(..)
             | Term::Scale(..) => self.term_operation(t),
-            // 記号の適用は篩に書けず、在庫の形も持たない。
-            Term::App { .. } => Err(text::INVALID_SCHEMA.into()),
+            Term::App { .. } => self.term_app(t),
             Term::ListValue(..)
             | Term::SetValue(..)
             | Term::MapValue { .. }
@@ -303,6 +305,31 @@ impl Output<'_> {
             | Term::String(_)
             | Term::BytesValue(_)
             | Term::TargetValue(_) => self.term_leaf(t),
+        }
+    }
+    #[inline(never)]
+    fn term_app(&self, t: &Term) -> Result<Value, Error> {
+        let Term::App { head, arguments } = t else {
+            return Err(text::INVALID_SCHEMA.into());
+        };
+        match &head.symbol {
+            SymbolRef::Builtin(LogicBuiltin::RegexMatch) if head.sig == regex_match_sig() => {
+                let [Some(text), Some(pattern)] = arguments.as_slice() else {
+                    return Err(text::INVALID_SCHEMA.into());
+                };
+                Ok(
+                    json!({"tag":"regexMatch","text":self.term(text)?,"pattern":self.term(pattern)?}),
+                )
+            }
+            SymbolRef::Builtin(LogicBuiltin::RegexPattern) if head.sig == regex_pattern_sig() => {
+                let [Some(pattern)] = arguments.as_slice() else {
+                    return Err(text::INVALID_SCHEMA.into());
+                };
+                Ok(json!({"tag":"regexPattern","pattern":self.term(pattern)?}))
+            }
+            SymbolRef::Defined(_) | SymbolRef::Param(_) | SymbolRef::Builtin(_) => {
+                Err(text::INVALID_SCHEMA.into())
+            }
         }
     }
     #[inline(never)]

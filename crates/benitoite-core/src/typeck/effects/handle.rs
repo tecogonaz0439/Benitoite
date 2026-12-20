@@ -2,7 +2,9 @@
 use super::super::{
     ClauseInfo, HandleInfo,
     context::{Body, ClauseContext, IArg, JoinSource, lift, reason, substitute},
-    generate::{block_value_candidate, flow_with_reason_value, push_join, value_context_id},
+    generate::{
+        block_pattern_value_candidate, flow_with_reason_value, push_join, value_context_id,
+    },
     infer::{Constraint, IEffect, IFnTy, ITy, ReasonKind},
     refine_ctx::{bind_param_terms, bind_result_terms},
 };
@@ -410,7 +412,12 @@ fn finish<'d>(
     // 値の位置（`coerceBlock` から `blockAs`・`B_Last` を経る位置）へ渡す。
     let mut join_sources = Vec::new();
     let body_reason = reason(e.body.span, ReasonKind::HandleBody);
-    let body_value = block_value_candidate(ctx, &e.body);
+    let pattern_target = ctx
+        .expected_destinations
+        .get(e.id)
+        .cloned()
+        .unwrap_or_else(|| ty.clone());
+    let body_value = block_pattern_value_candidate(ctx, &e.body, &pattern_target);
     join_sources.push(JoinSource {
         ty: body_ty.clone(),
         ctx: value_context_id(ctx),
@@ -704,7 +711,7 @@ fn finish<'d>(
         // 節の本体の値も結果の位置へ流し、篩があれば義務にする。節の末尾の値も
         // 合流の出どころであり、値の候補を義務へ渡す。
         let clause_reason = reason(clause.body.span, ReasonKind::HandleClause);
-        let clause_value = block_value_candidate(ctx, &clause.body);
+        let clause_value = block_pattern_value_candidate(ctx, &clause.body, &pattern_target);
         join_sources.push(JoinSource {
             ty: t.clone(),
             ctx: clause_join_context,

@@ -584,8 +584,8 @@ fn evaluate_arguments(
         Vec::new()
     };
     for (source, arg) in e.args.iter().enumerate() {
-        let parameter_reads_pattern =
-            argument_parameter(ctx, expected, arg, source, offset).is_some_and(ITy::reads_pattern);
+        let parameter = argument_parameter(ctx, expected, arg, source, offset);
+        let parameter_reads_pattern = parameter.is_some_and(ITy::reads_pattern);
         let (ty, mut r, hole, candidate, bound, evaluated) = if let Some(value) = arg.expr() {
             if context_needed && user_module && ctx.value_context.is_some() && is_lambda_expr(value)
             {
@@ -656,11 +656,11 @@ fn evaluate_arguments(
                     if direct {
                         super::refine_value::argument_candidate(ctx, value)
                     } else {
-                        super::refine_value::value_candidate(ctx, value)
+                        super::refine_value::value_candidate_for(ctx, value, parameter)
                     }
                 })
                 .flatten();
-            if candidate.is_none() && parameter_reads_pattern {
+            if direct && candidate.is_none() && parameter_reads_pattern {
                 candidate = super::refine_value::use_pattern_constant(ctx, value);
             }
             // 直接の頭で値の引数でない式は、Lean の `argPlan` の evaluate と同じく
@@ -1208,15 +1208,13 @@ pub(super) fn generate(
 ) -> ITy {
     // 左辺は呼ぶ式より先に一度だけ検査する。部分適用では呼ぶ式・固定引数も
     // 生成ラムダの文脈で検査する（設計書 01-02「Placeholders for partial application」）。
-    let inserted = insert.map(|value| {
+    let inserted_gate = partial_ret.is_none()
+        && super::generate::is_user_module(ctx)
+        && ctx.value_context.is_some();
+    let mut inserted = insert.map(|value| {
         let ty = ctx.expr(value);
         // パイプの左辺は、値を新しい変数へ束縛する位置として関係の型を作る。
         // 部分適用の固定式と動的な呼ぶ式の位置には作らない（設計書 02-05「Generating refinement obligations」）。
-        let candidate = (partial_ret.is_none()
-            && super::generate::is_user_module(ctx)
-            && ctx.value_context.is_some())
-        .then(|| super::refine_value::value_candidate(ctx, value))
-        .flatten();
         let mut reason = reason(value.span(), ReasonKind::CallArg { index: 1 });
         reason.node = Some(value.id());
         CallArgument {
@@ -1224,7 +1222,7 @@ pub(super) fn generate(
             name: None,
             reason,
             hole: false,
-            candidate,
+            candidate: None,
             bound: None,
             evaluated: false,
         }
@@ -1309,6 +1307,15 @@ pub(super) fn generate(
     let signature_refinement_free = expected_function
         .as_ref()
         .is_some_and(signature_is_refinement_free);
+    if let Some(argument) = inserted.as_mut()
+        && let Some(value) = insert
+        && inserted_gate
+    {
+        let parameter = expected_function
+            .as_ref()
+            .and_then(|function| function.params.first());
+        argument.candidate = super::refine_value::value_candidate_for(ctx, value, parameter);
+    }
     if !pre_arguments
         && !evaluate_arguments(
             ctx,

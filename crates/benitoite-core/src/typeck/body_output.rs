@@ -4,7 +4,6 @@
 //! 前の回のまま残すと、一度だけ書く表の照合と、最後の回だけを残す記録が
 //! 食い違う（設計書 02-05「Checking unit and procedure」「Output」）。
 
-use super::TypeckOutput;
 use super::decls::Decls;
 use crate::base::{NodeId, Span};
 use crate::syntax::ast::{
@@ -48,7 +47,8 @@ impl BodyOutputCheckpoint {
 
     /// 前の回に書いた本体ごとの記録を消し、最初の状態へ戻す。
     /// 候補の照会の会計 `condition_work` は回をまたいで残す。
-    pub(super) fn restore(&self, out: &mut TypeckOutput) {
+    pub(super) fn restore(&self, d: &mut Decls) {
+        let out = &mut d.out;
         out.refine_obligations.truncate(self.refine_obligations_len);
         out.refine_results.truncate(self.refine_results_len);
         out.refine_leaves.truncate(self.refine_leaves_len);
@@ -70,6 +70,7 @@ impl BodyOutputCheckpoint {
             out.handlers.remove(*node);
             out.lit_values.remove(*node);
             out.pattern_constants.remove(*node);
+            out.predicate_pattern_constants.remove(*node);
             out.range_bounds.remove(*node);
         }
         for span in &self.spans {
@@ -77,6 +78,10 @@ impl BodyOutputCheckpoint {
         }
         for (node, ty) in &self.fixed_join_guides {
             out.join_guides.insert(*node, ty.clone());
+        }
+        let mut record = d.predicate_pattern_constants.borrow_mut();
+        for node in &self.nodes {
+            record.remove(*node);
         }
     }
 }

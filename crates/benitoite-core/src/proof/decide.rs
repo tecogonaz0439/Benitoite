@@ -1991,4 +1991,216 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn regex_transfer_unprovable_queries_stop_under_step_limit() {
+        // 等号が重なっても、証明できない照会が上限を使い切らずに終わること。
+        // `string_relation` は引数の位置の等号と同じく長さの等号を持ち、移送の
+        // 節を足せる。`equality` は利用者が書いた等号で、長さの等号を持たない。
+        let bytes = |index: u32| Term::Measure(Measure::StringBytes, Box::new(var(index)));
+        let equality = |left, right| compare(Sort::String, Comparison::Eq, left, right);
+        let cases = [
+            (
+                "isPattern under equality",
+                LogicQuery {
+                    premises: vec![equality(var(0), var(1))],
+                    goal: regex_pattern_atom(var(1)),
+                    sorts: string_sorts(&[0, 1]),
+                },
+            ),
+            (
+                "Hex under equality",
+                LogicQuery {
+                    premises: vec![equality(var(0), var(1))],
+                    goal: regex_atom(var(1), string_term("[0-9a-f]+")),
+                    sorts: string_sorts(&[0, 1]),
+                },
+            ),
+            (
+                "two equalities",
+                LogicQuery {
+                    premises: vec![equality(var(0), var(1)), equality(var(1), var(2))],
+                    goal: regex_atom(var(2), string_term("[0-9a-f]+")),
+                    sorts: string_sorts(&[0, 1, 2]),
+                },
+            ),
+            (
+                "subject and pattern equalities",
+                LogicQuery {
+                    premises: vec![equality(var(0), var(1))],
+                    goal: regex_atom(var(0), var(1)),
+                    sorts: string_sorts(&[0, 1]),
+                },
+            ),
+            (
+                "wrong literal",
+                LogicQuery {
+                    premises: vec![equality(var(0), string_term("xyz"))],
+                    goal: regex_atom(var(0), string_term("[0-9a-f]+")),
+                    sorts: string_sorts(&[0]),
+                },
+            ),
+            (
+                "matched text under a written equality",
+                LogicQuery {
+                    premises: vec![
+                        regex_atom(var(0), string_term("[0-9a-f]+")),
+                        equality(var(0), var(1)),
+                        string_relation(var(1), var(2)),
+                    ],
+                    goal: regex_atom(var(2), string_term("[0-9a-f]+")),
+                    sorts: string_sorts(&[0, 1, 2]),
+                },
+            ),
+            (
+                "two relations",
+                LogicQuery {
+                    premises: vec![
+                        string_relation(var(0), var(1)),
+                        string_relation(var(1), var(2)),
+                    ],
+                    goal: regex_atom(var(2), string_term("[0-9a-f]+")),
+                    sorts: string_sorts(&[0, 1, 2]),
+                },
+            ),
+            (
+                "wrong byte length under a relation",
+                LogicQuery {
+                    premises: vec![
+                        regex_atom(var(0), string_term("[0-9a-f]{64}")),
+                        string_relation(var(0), var(1)),
+                    ],
+                    goal: Pred::Eq(bytes(1), int(63)),
+                    sorts: string_sorts(&[0, 1]),
+                },
+            ),
+        ];
+        for (name, query) in cases {
+            let outcome = run_query(&query, limit(100_000));
+            assert!(
+                matches!(
+                    outcome.decision,
+                    Decision::Refuted(_) | Decision::Unproved(_)
+                ),
+                "{name}: {:?}",
+                outcome.decision
+            );
+        }
+    }
+
+    #[test]
+    fn regex_bytes_leaves_prove_and_refute_byte_queries() {
+        let bytes = |index: u32| Term::Measure(Measure::StringBytes, Box::new(var(index)));
+        let characters =
+            |index: u32| Term::Measure(Measure::StringCharacters, Box::new(var(index)));
+        let query = |premises: Vec<Pred>, goal: Pred| LogicQuery {
+            premises,
+            goal,
+            sorts: string_sorts(&[0]),
+        };
+        let regex_premise = |pattern: &str| regex_atom(var(0), string_term(pattern));
+        let rows = [
+            (
+                "hex64 byteLength = 64",
+                query(
+                    vec![regex_premise("[0-9a-f]{64}")],
+                    Pred::Eq(bytes(0), int(64)),
+                ),
+                true,
+            ),
+            (
+                "hex64 byteLength <= 64",
+                query(vec![regex_premise("[0-9a-f]{64}")], le(bytes(0), int(64))),
+                true,
+            ),
+            (
+                "hex64 characterCount = 64",
+                query(
+                    vec![regex_premise("[0-9a-f]{64}")],
+                    Pred::Eq(characters(0), int(64)),
+                ),
+                true,
+            ),
+            (
+                "hex64 byteLength >= 64",
+                query(vec![regex_premise("[0-9a-f]{64}")], le(int(64), bytes(0))),
+                true,
+            ),
+            (
+                "charactersIn and characterCount give byteLength = 64",
+                query(
+                    vec![
+                        Pred::CharactersIn {
+                            text: var(0),
+                            lo: '0',
+                            hi: 'f',
+                        },
+                        Pred::Eq(characters(0), int(64)),
+                    ],
+                    Pred::Eq(bytes(0), int(64)),
+                ),
+                true,
+            ),
+            (
+                "hex64 charactersIn",
+                query(
+                    vec![regex_premise("[0-9a-f]{64}")],
+                    Pred::CharactersIn {
+                        text: var(0),
+                        lo: '0',
+                        hi: 'f',
+                    },
+                ),
+                true,
+            ),
+            (
+                "hiragana 2 byteLength = 6",
+                query(
+                    vec![regex_premise("[あ-ん]{2}")],
+                    Pred::Eq(bytes(0), int(6)),
+                ),
+                true,
+            ),
+            (
+                "mixed width byteLength = 2",
+                query(
+                    vec![regex_premise("[a-zあ-ん]{2}")],
+                    Pred::Eq(bytes(0), int(2)),
+                ),
+                false,
+            ),
+            (
+                "mixed width byteLength <= 6",
+                query(vec![regex_premise("[a-zあ-ん]{2}")], le(bytes(0), int(6))),
+                true,
+            ),
+            (
+                "hex plus byteLength = 64",
+                query(
+                    vec![regex_premise("[0-9a-f]+")],
+                    Pred::Eq(bytes(0), int(64)),
+                ),
+                false,
+            ),
+        ];
+        for (name, query, proved) in rows {
+            let outcome = run_query(&query, limit(100_000));
+            if proved {
+                assert!(
+                    outcome.decision.is_proved(),
+                    "{name}: {:?}",
+                    outcome.decision
+                );
+            } else {
+                assert!(
+                    matches!(
+                        outcome.decision,
+                        Decision::Refuted(_) | Decision::Unproved(_)
+                    ),
+                    "{name}: {:?}",
+                    outcome.decision
+                );
+            }
+        }
+    }
 }

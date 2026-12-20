@@ -321,6 +321,8 @@ pub struct TypeckOutput {
     /// パターンを読む目標で、計算した値をそのまま義務に使った定数の文字列式。
     /// 核への下ろしと交換の書き出しは、この式を値のリテラルとして扱う。
     pub pattern_constants: NodeMap<std::sync::Arc<str>>,
+    /// 型の述語のパターンの位置に書いた、リテラルでない定数の式の番号と値。
+    pub predicate_pattern_constants: NodeMap<std::sync::Arc<str>>,
     /// 定数の名前の式を評価した値。同じ定数を多くの所で使うときの共有に使う。
     pub(crate) pattern_constant_cache: BindingMap<std::sync::Arc<str>>,
     pub range_bounds: NodeMap<(ConstValue, ConstValue)>,

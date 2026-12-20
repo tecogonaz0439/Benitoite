@@ -6,7 +6,7 @@
     clippy::arithmetic_side_effects
 )]
 
-use super::bounds::{LengthBounds, chars_within, length_bounds};
+use super::bounds::{LengthBounds, char_bounds, chars_within, length_bounds};
 use super::format::{format_witness, print_regex};
 use super::parser::{ParseError, ParseErrorReason, parse};
 use super::runtime::{RuntimeArena, RuntimeTable, initial_state_for, matches_string};
@@ -143,6 +143,355 @@ fn parser_reports_position() {
 }
 
 #[test]
+fn parser_reports_position_and_reason_table() {
+    // この表は形式化の RegexExamples.lean の表と同じ並び・同じ値である。
+    let mut arena = RegexArena::new();
+    let long_escape = format!("{}\\n", "a".repeat(4096));
+    let long_class = format!("{}[b]", "a".repeat(4096));
+    let long_dot = format!("{}.", "a".repeat(4096));
+    let cases: Vec<(String, usize, ParseErrorReason, &str)> = vec![
+        (
+            "\\".to_string(),
+            0,
+            ParseErrorReason::Malformed,
+            "parseEscape no char",
+        ),
+        (
+            "\\u".to_string(),
+            1,
+            ParseErrorReason::Malformed,
+            "parseEscape u not brace",
+        ),
+        (
+            "\\uX".to_string(),
+            1,
+            ParseErrorReason::Malformed,
+            "parseEscape u not brace",
+        ),
+        (
+            "\\u{".to_string(),
+            0,
+            ParseErrorReason::Malformed,
+            "parseEscape digits end",
+        ),
+        (
+            "\\u{}".to_string(),
+            0,
+            ParseErrorReason::Malformed,
+            "parseEscape zero digits",
+        ),
+        (
+            "\\u{12".to_string(),
+            0,
+            ParseErrorReason::Malformed,
+            "parseEscape digits end",
+        ),
+        (
+            "\\u{1g}".to_string(),
+            4,
+            ParseErrorReason::Malformed,
+            "parseEscape non hex",
+        ),
+        (
+            "\\u{1234567}".to_string(),
+            9,
+            ParseErrorReason::Malformed,
+            "parseEscape seventh digit",
+        ),
+        (
+            "\\u{D800}".to_string(),
+            0,
+            ParseErrorReason::OutsideDialect,
+            "parseEscape non scalar",
+        ),
+        (
+            "\\u{110000}".to_string(),
+            0,
+            ParseErrorReason::OutsideDialect,
+            "parseEscape non scalar",
+        ),
+        (
+            "\\d".to_string(),
+            1,
+            ParseErrorReason::OutsideDialect,
+            "parseEscape disallowed",
+        ),
+        (
+            "a{x}".to_string(),
+            2,
+            ParseErrorReason::Malformed,
+            "parseNumber no digits",
+        ),
+        (
+            "a{,3}".to_string(),
+            2,
+            ParseErrorReason::Malformed,
+            "parseNumber no digits",
+        ),
+        (
+            "a{1001}".to_string(),
+            2,
+            ParseErrorReason::RepeatLimit,
+            "parseNumber over limit",
+        ),
+        (
+            "a{0,1001}".to_string(),
+            4,
+            ParseErrorReason::RepeatLimit,
+            "parseNumber over limit",
+        ),
+        (
+            "(a{64}){65}".to_string(),
+            7,
+            ParseErrorReason::SizeLimit,
+            "repeatSize brace",
+        ),
+        (
+            "a{1".to_string(),
+            1,
+            ParseErrorReason::Malformed,
+            "brace m end",
+        ),
+        (
+            "a{1,2".to_string(),
+            1,
+            ParseErrorReason::Malformed,
+            "brace n not close",
+        ),
+        (
+            "a{5,3}".to_string(),
+            1,
+            ParseErrorReason::Malformed,
+            "brace m greater n",
+        ),
+        (
+            "a{1x}".to_string(),
+            3,
+            ParseErrorReason::Malformed,
+            "brace m separator",
+        ),
+        (
+            "a**".to_string(),
+            2,
+            ParseErrorReason::NestedQuantifier,
+            "quantifier suffix nested",
+        ),
+        (
+            "😀a**".to_string(),
+            3,
+            ParseErrorReason::NestedQuantifier,
+            "quantifier suffix nested",
+        ),
+        (
+            "a+?".to_string(),
+            2,
+            ParseErrorReason::NestedQuantifier,
+            "quantifier suffix nested",
+        ),
+        (
+            "a{2}{3}".to_string(),
+            4,
+            ParseErrorReason::NestedQuantifier,
+            "quantifier suffix nested",
+        ),
+        (
+            "é(".to_string(),
+            2,
+            ParseErrorReason::Malformed,
+            "parseGo unclosed at end",
+        ),
+        (
+            "[a-".to_string(),
+            3,
+            ParseErrorReason::Malformed,
+            "parseClassChar no char",
+        ),
+        (
+            "[a^b]".to_string(),
+            2,
+            ParseErrorReason::Malformed,
+            "parseClassChar caret",
+        ),
+        (
+            "[a-c-e]".to_string(),
+            4,
+            ParseErrorReason::Malformed,
+            "parseClassChar dash",
+        ),
+        (
+            "[a&&b]".to_string(),
+            2,
+            ParseErrorReason::OutsideDialect,
+            "parseClassChar double amp",
+        ),
+        (
+            "[a~~b]".to_string(),
+            2,
+            ParseErrorReason::OutsideDialect,
+            "parseClassChar double tilde",
+        ),
+        (
+            "[".to_string(),
+            1,
+            ParseErrorReason::Malformed,
+            "parseClass no char",
+        ),
+        (
+            "[]".to_string(),
+            1,
+            ParseErrorReason::Malformed,
+            "parseClass immediate close",
+        ),
+        (
+            "[^".to_string(),
+            2,
+            ParseErrorReason::Malformed,
+            "parseClass negated no char",
+        ),
+        (
+            "[^]".to_string(),
+            2,
+            ParseErrorReason::Malformed,
+            "parseClass negated immediate close",
+        ),
+        (
+            "[a".to_string(),
+            2,
+            ParseErrorReason::Malformed,
+            "parseClass unclosed",
+        ),
+        (
+            "[z-a]".to_string(),
+            2,
+            ParseErrorReason::Malformed,
+            "parseClass range order",
+        ),
+        (
+            "(".repeat(101),
+            100,
+            ParseErrorReason::DepthLimit,
+            "parseGo depth",
+        ),
+        (
+            ")".to_string(),
+            0,
+            ParseErrorReason::Malformed,
+            "parseGo unmatched close",
+        ),
+        (
+            "((a{64}){64}|b)".to_string(),
+            14,
+            ParseErrorReason::SizeLimit,
+            "parseGo group size",
+        ),
+        (
+            "(a{64}){64}(b)".to_string(),
+            13,
+            ParseErrorReason::SizeLimit,
+            "parseGo append group",
+        ),
+        (
+            "(a{64}){64}|b|c".to_string(),
+            13,
+            ParseErrorReason::SizeLimit,
+            "parseGo bar size",
+        ),
+        (
+            "a".repeat(4097),
+            4096,
+            ParseErrorReason::SizeLimit,
+            "appendAtom char",
+        ),
+        (
+            long_escape,
+            4096,
+            ParseErrorReason::SizeLimit,
+            "appendAtom escape",
+        ),
+        (
+            long_class,
+            4096,
+            ParseErrorReason::SizeLimit,
+            "appendAtom class",
+        ),
+        (
+            long_dot,
+            4096,
+            ParseErrorReason::SizeLimit,
+            "appendAtom dot",
+        ),
+        (
+            "*".to_string(),
+            0,
+            ParseErrorReason::Malformed,
+            "parseGo malformed star",
+        ),
+        (
+            "+".to_string(),
+            0,
+            ParseErrorReason::Malformed,
+            "parseGo malformed plus",
+        ),
+        (
+            "?".to_string(),
+            0,
+            ParseErrorReason::Malformed,
+            "parseGo malformed question",
+        ),
+        (
+            "{".to_string(),
+            0,
+            ParseErrorReason::Malformed,
+            "parseGo malformed brace",
+        ),
+        (
+            "}".to_string(),
+            0,
+            ParseErrorReason::Malformed,
+            "parseGo malformed close brace",
+        ),
+        (
+            "]".to_string(),
+            0,
+            ParseErrorReason::Malformed,
+            "parseGo malformed close class",
+        ),
+        (
+            "^a".to_string(),
+            0,
+            ParseErrorReason::OutsideDialect,
+            "parseGo caret",
+        ),
+        (
+            "a$".to_string(),
+            1,
+            ParseErrorReason::OutsideDialect,
+            "parseGo dollar",
+        ),
+        (
+            "(".to_string(),
+            1,
+            ParseErrorReason::Malformed,
+            "parseGo unclosed paren",
+        ),
+        (
+            "(a{64}){64}|b".to_string(),
+            13,
+            ParseErrorReason::SizeLimit,
+            "parseGo end size",
+        ),
+    ];
+    for (pattern, position, reason, label) in &cases {
+        let error = parse_err(&mut arena, pattern);
+        assert_eq!(
+            error.position, *position,
+            "position for {label}: {pattern:?}"
+        );
+        assert_eq!(error.reason, *reason, "reason for {label}: {pattern:?}");
+    }
+}
+
+#[test]
 fn normalization_and_print_roundtrip() {
     let mut arena = RegexArena::new();
     for pattern in [
@@ -247,6 +596,66 @@ fn length_and_character_bounds() {
     assert!(!chars_within(&arena, class, 'b', 'c'));
     assert!(chars_within(&arena, epsilon, 'z', 'a'));
     assert!(chars_within(&arena, empty, 'z', 'a'));
+    for (pattern, expected) in [
+        ("[a-c]", Some(('a', 'c'))),
+        ("[0-9a-f]{64}", Some(('0', 'f'))),
+        ("[あ-ん]{2}", Some(('あ', 'ん'))),
+        ("[a-zあ-ん]{2}", Some(('a', 'ん'))),
+        ("[\\u{D7FF}-\\u{E000}]", Some(('\u{D7FF}', '\u{E000}'))),
+        ("a|b", Some(('a', 'b'))),
+        ("", Some(('a', 'a'))),
+    ] {
+        let id = parse_ok(&mut arena, pattern);
+        assert_eq!(
+            char_bounds(&arena, id),
+            expected,
+            "char bounds for {pattern:?}"
+        );
+        if let Some((lo, hi)) = char_bounds(&arena, id) {
+            assert!(
+                chars_within(&arena, id, lo, hi),
+                "chars_within for {pattern:?} with {lo:?}..={hi:?}"
+            );
+        }
+    }
+    assert_eq!(char_bounds(&arena, empty), Some(('a', 'a')));
+    assert!(chars_within(&arena, empty, 'a', 'a'));
+
+    // 生成したパターンの範囲でも、返した最小と最大の範囲に全ての文字が収まる。
+    let mut state = 0x9E37_79B9_7F4A_7C15_u64;
+    let mut next = || {
+        state = state
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        state
+    };
+    let pieces = [
+        "a",
+        "b",
+        "[a-c]",
+        "[0-9a-f]",
+        "[あ-ん]",
+        "[^a-c]",
+        ".",
+        "a?",
+        "(a|b)+",
+        "a{2,3}",
+    ];
+    for _ in 0..200 {
+        let count = (next() % 4) as usize + 1;
+        let mut pattern = String::new();
+        for _ in 0..count {
+            let piece = pieces[(next() % pieces.len() as u64) as usize];
+            pattern.push_str(piece);
+        }
+        if let Ok(id) = parse(&mut arena, &pattern) {
+            let (lo, hi) = char_bounds(&arena, id).expect("generated char bounds");
+            assert!(
+                chars_within(&arena, id, lo, hi),
+                "generated chars_within for {pattern:?} with {lo:?}..={hi:?}"
+            );
+        }
+    }
 }
 
 #[test]

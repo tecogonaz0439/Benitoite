@@ -5,6 +5,7 @@
 //! 決めるのに使う。値を新しい変数へ束縛する位置（呼び出しの引数・リストの要素・record の欄・
 //! 演算子の被演算子・文字列補間）では候補を渡さない。
 use super::context::Body;
+use super::infer::ITy;
 use crate::base::BindingId;
 use crate::resolve::BindingKind;
 use crate::syntax::ast::{Arg, ArgValue, CallExpr, Expr, ListElem, RecordExpr, UnOp};
@@ -97,6 +98,20 @@ pub(super) fn value_candidate(ctx: &Body<'_, '_>, e: &Expr) -> Option<ValueCandi
         | Expr::Resume(_)
         | Expr::Error(_) => None,
     }
+}
+
+/// 値の候補。候補が無く、行き先がパターンを読むときだけ、文字列の定数式の値を使う。
+#[inline(never)]
+pub(super) fn value_candidate_for(
+    ctx: &mut Body<'_, '_>,
+    e: &Expr,
+    to: Option<&ITy>,
+) -> Option<ValueCandidate> {
+    let value = value_candidate(ctx, e);
+    if value.is_none() && to.is_some_and(ITy::reads_pattern) {
+        return use_pattern_constant(ctx, e);
+    }
+    value
 }
 
 /// パターンを読む目標へ流す式の定数の文字列の候補。リテラル・定数の名前・文字列の

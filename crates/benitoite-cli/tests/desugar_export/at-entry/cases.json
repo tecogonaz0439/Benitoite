@@ -468,5 +468,38 @@
     "name": "k_plain_interp",
     "lean": "CheckAccept.checkProgramAccepted",
     "accepted": true
+  },
+  {
+    "name": "pattern-user",
+    "lean": "CheckAccept.checkProgramAccepted",
+    "accepted": true
+  },
+  {
+    "name": "pattern-reverse",
+    "lean": "CheckAccept.checkProgramAccepted",
+    "accepted": false,
+    "counterpart": "pattern-reverse-counterpart.bnt",
+    "code": "E0474"
+  },
+  {
+    "name": "pattern-bad-literal",
+    "lean": "CheckAccept.checkProgramAccepted",
+    "accepted": false,
+    "counterpart": "pattern-bad-literal-counterpart.bnt",
+    "code": "E0474"
+  },
+  {
+    "name": "pattern-unknown-variable",
+    "lean": "CheckAccept.checkProgramAccepted",
+    "accepted": false,
+    "counterpart": "pattern-unknown-variable-counterpart.bnt",
+    "code": "E0474"
+  },
+  {
+    "name": "pattern-unannotated-list",
+    "lean": "CheckAccept.checkProgramAccepted",
+    "accepted": false,
+    "counterpart": "pattern-unannotated-list-counterpart.bnt",
+    "code": "E0474"
   }
 ]

@@ -1,0 +1,108 @@
+import Benitoite.Unofficial.Refinement
+type Digits = String{s | String.matches(text: s, pattern: "[0-9]+")}
+type Hex = String{s | String.matches(text: s, pattern: "[0-9a-f]+")}
+type Sha256Hex = String{s | String.matches(text: s, pattern: "[0-9a-f]{64}")}
+type Pattern = String{p | String.isPattern(p)}
+
+const digit: String = "[0-9]"
+const digits: String = digit + "+"
+const tagged: String = "v${digit}+"
+
+function asDigits(text: String) -> Option[Digits]
+  return if String.matches(text: text, pattern: digits) then Option.Some(text) else Option.None end if
+end function
+
+function viaConstantType(text: String{s | String.matches(text: s, pattern: digits)}) -> Digits
+  return text
+end function
+
+function keep(pattern: Pattern, text: String{s | String.matches(text: s, pattern: pattern)}) -> String{s | String.matches(text: s, pattern: pattern)}
+  return text
+end function
+
+function search(text: String, source: String) -> Boolean
+  return match String.parsePattern(source) with
+    case Result.Ok(pattern) -> String.matches(text: text, pattern: pattern)
+    case Result.Error(_) -> false
+  end match
+end function
+
+function matchesIfPattern(text: String, source: String) -> Boolean
+  return if String.isPattern(source) then String.matches(text: text, pattern: source) else false end if
+end function
+
+function refineThen(text: String) -> Boolean
+  bind checked: Result[Digits, Refinement.CheckError] <- Refinement.check(value: text)
+  return match checked with
+    case Result.Ok(_) -> String.matches(text: text, pattern: digits)
+    case Result.Error(_) -> false
+  end match
+end function
+
+function pipeDigits(text: String) -> Boolean
+  return text |> String.matches(pattern: "[0-9]+")
+end function
+
+function partialDigits(text: String) -> Boolean
+  bind f <- String.matches(text: text, pattern: _)
+  return f("[0-9]+")
+end function
+
+function functionValue(text: String) -> Boolean
+  bind f <- String.matches
+  return f(text: text, pattern: "[0-9]+")
+end function
+
+record Holder
+  pattern: Pattern
+end record
+
+function recordField(text: String) -> Boolean
+  bind h <- Holder(pattern: digits)
+  return String.matches(text: text, pattern: (match h with
+    case Holder(pattern: p) -> p
+  end match))
+end function
+
+function buildHolder() -> Holder
+  return Holder(pattern: digits)
+end function
+
+effect Ask
+  function askText() -> String
+end effect
+
+function handleResult(text: String) -> Boolean
+  bind source: String <- handle askText() with
+    case askText() -> resume(digits)
+  end handle
+  return if String.isPattern(source) then String.matches(text: text, pattern: source) else false end if
+end function
+
+function toHex(h: Sha256Hex) -> Hex
+  return h
+end function
+
+function asHex(t: Hex) -> Hex
+  return t
+end function
+
+function branchTransfer(t: String, fallback: Hex) -> Hex
+  return if String.matches(text: t, pattern: digits) then asHex(t) else fallback end if
+end function
+
+function shaChars(h: Sha256Hex) -> String{s | String.characterCount(s) <= 64}
+  return h
+end function
+
+function hexBytes(h: Sha256Hex) -> String{s | String.byteLength(s) = 64}
+  return h
+end function
+
+function negativeBranch(text: String) -> Boolean
+  return if not String.matches(text: text, pattern: digits) then true else false end if
+end function
+
+function main() -> Unit
+  ()
+end function

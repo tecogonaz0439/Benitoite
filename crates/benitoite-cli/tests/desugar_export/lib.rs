@@ -109,7 +109,7 @@ fn typed_try_exchange_matches_independent_corpus_ten() {
         let definitions = exchange::named_definitions(&p, &core);
         assert_eq!(definitions.len(), 1);
         let mut input = json!({"group":"golden","name":"typed-die","excluded":[],
-            "definitions":definitions,"constants":[],"dataTypes":[]});
+            "definitions":definitions,"constants":[],"patternConstants":[],"dataTypes":[]});
         let operations =
             exchange::named_operation_tables(&p, &core).expect("exchange declarations");
         let classes = exchange::named_class_tables(&p, &core).expect("exchange declarations");

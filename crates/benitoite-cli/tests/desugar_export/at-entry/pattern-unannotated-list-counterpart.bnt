@@ -1,0 +1,10 @@
+type Pattern = String{p | String.isPattern(p)}
+const annotated: Pattern = "[0-9]" + "+"
+
+function many(ps: List[Pattern]) -> Unit
+  ()
+end function
+
+function use() -> Unit
+  many(ps: [annotated])
+end function

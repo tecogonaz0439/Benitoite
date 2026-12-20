@@ -592,6 +592,7 @@ def _validate_inventory(inv, root):
             'field': ('record', 'constructor', 'index', 'sort', 'of'),
             'measure': ('measure', 'of'), 'add': ('left', 'right'),
             'neg': ('value',), 'scale': ('coefficient', 'value'),
+            'regexMatch': ('text', 'pattern'), 'regexPattern': ('pattern',),
         }
         require(isinstance(tag, str) and tag in fields, 'unknown inventory refinement term')
         obj(t, ('tag', *fields[tag]))
@@ -642,6 +643,9 @@ def _validate_inventory(inv, root):
             if tag == 'scale':
                 decimal_integer(t['coefficient'])
             term(t['value'], bindings)
+        elif tag in ('regexMatch', 'regexPattern'):
+            for name in fields[tag]:
+                term(t[name], bindings)
 
     def predicate(p, bindings):
         require(isinstance(p, dict))

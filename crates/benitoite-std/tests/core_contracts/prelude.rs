@@ -504,6 +504,9 @@ const COMPOSED: &[(&str, &str)] = &[
     ("p490", "%Unit.equal.refined"),
     ("p491", "%Unit.notEqual.refined"),
     ("p377", "Scope.checkPathInAt"),
+    ("p506", "String.isPattern"),
+    ("p507", "String.matches"),
+    ("p508", "String.inspectPattern"),
 ];
 
 // 同じ公開名に複数の内部署名を持つ。Rust は元の組込みの番号に精密な Scheme を付ける。
@@ -1783,6 +1786,11 @@ const REGISTRATION_ONLY: &[(&str, &str, &[&str])] = &[
         "prelude/stdlib/Scope.bnt:310",
         "非公開の補助: Body.name に本体なし。呼出元 checkHost・checkPath・checkEndpoint。公開の入口 checkEndpoint・checkHost・checkPath から使用",
         &["Scope.stringError"],
+    ),
+    (
+        "prelude/stdlib/String.bnt",
+        "StandardModelDeclarations.Body.name の関数本体。composed は組込みの一覧なので含まない",
+        &["String.parsePattern", "String.patternError"],
     ),
     (
         "prelude/stdlib/Set.bnt",

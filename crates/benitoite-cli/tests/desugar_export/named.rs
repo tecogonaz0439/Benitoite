@@ -20,7 +20,7 @@ fn checked(source: &str) -> pipeline::CheckResult {
 
 pub(super) fn input(name: &str, definitions: Vec<Value>) -> Value {
     let mut input = json!({"group":"golden","name":name,"excluded":[],"definitions":definitions,
-        "dataTypes":[],"constants":[],"ops":[],"effects":[],"primOps":[],"classes":[],"impls":[]});
+        "dataTypes":[],"constants":[],"patternConstants":[],"ops":[],"effects":[],"primOps":[],"classes":[],"impls":[]});
     input["scopeAcceptance"] = exchange::scope_export::acceptance(&input);
     input
 }
@@ -30,6 +30,9 @@ pub(super) fn write_tables(output: &Path, stem: &str, p: &pipeline::CheckedProgr
     let core = pipeline::desugar_checked(p).expect("desugar named input");
     let (_, _, coverage) = exchange::named_program_parts(p, &core);
     let mut input = input.clone();
+    input["patternConstants"] = json!(
+        super::program::pattern_constants::pattern_constants_json(p).expect("pattern constants")
+    );
     let mut coverage = json!({"group":input["group"],"name":input["name"],
         "matches":coverage.matches,"bindings":coverage.bindings});
     let table = exchange::attach_metadata(p, &mut input, &stdlib, &mut coverage)
@@ -694,6 +697,10 @@ impl Export {
             exchange::named_program_parts_allowing(p, &core, dependent);
         let mut item = input(name, definitions);
         item["constants"] = constants;
+        item["patternConstants"] = json!(
+            super::program::pattern_constants::pattern_constants_json(p)
+                .expect("pattern constants")
+        );
         item["group"] = json!(group);
         let operations = exchange::named_operation_tables(p, &core).expect("exchange declarations");
         // 利用者の操作・クラス・実装も、同じ検査済みの宣言から実名を出す。
@@ -1163,7 +1170,7 @@ fn export_extensible_package() {
         .iter()
         .filter(|d| d["package"] == "stdlib" && d["extensible"] == true)
         .collect();
-    assert_eq!(standard.len(), 5);
+    assert_eq!(standard.len(), 7);
     assert_eq!(
         standard
             .iter()
@@ -1173,6 +1180,8 @@ fn export_extensible_package() {
             ))
             .collect::<Vec<_>>(),
         [
+            ("PatternErrorReason", false),
+            ("PatternError", true),
             ("IOErrorKind", false),
             ("NetworkErrorKind", false),
             ("ParseError", true),
@@ -1233,13 +1242,15 @@ fn export_extensible_source() {
     let input = &export.inputs[0];
     let decls = input["dataTypes"].as_array().unwrap();
     let open: Vec<_> = decls.iter().filter(|d| d["extensible"] == true).collect();
-    assert_eq!(open.len(), 8);
+    assert_eq!(open.len(), 10);
     for name in [
         "Kind",
         "Detail",
         "Unused",
         "IOErrorKind",
         "NetworkErrorKind",
+        "PatternErrorReason",
+        "PatternError",
         "ConversionError",
     ] {
         assert!(open.iter().any(|d| d["typeName"] == name));
@@ -1262,7 +1273,7 @@ fn export_extensible_source() {
         .find(|d| d["name"].as_str().unwrap().contains("inspect ("))
         .unwrap();
     let standard: Vec<_> = open.iter().filter(|d| d["package"] == "stdlib").collect();
-    assert_eq!(standard.len(), 5);
+    assert_eq!(standard.len(), 7);
     assert_eq!(
         author["scope"]["inScope"]["surface"]["coverageView"],
         json!(standard.iter().map(|d| &d["name"]).collect::<Vec<_>>())
