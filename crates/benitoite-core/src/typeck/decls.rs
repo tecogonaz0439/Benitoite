@@ -42,6 +42,18 @@ pub(super) struct Scope {
     pub range_decls: Vec<(String, Span)>,
 }
 
+/// 本体の注釈の中で、その場では正しさを決められなかったパターン。
+pub(super) struct PendingPattern {
+    /// パターンの項（局所か、局所の欄）。
+    pub(super) term: Term,
+    /// `pattern:` に書いた式の範囲。
+    pub(super) span: Span,
+    /// 述語の左の条件のうち、`TermVar::Bound` を含まないもの。
+    pub(super) assumed: Vec<refine::Pred>,
+    /// `String.isPattern` を先に書く案内を足すか。
+    pub(super) order_hint: bool,
+}
+
 /// 型の中の値の束縛。番号 0 が最も内側で、外へ向かって番号が増える。
 #[derive(Clone)]
 struct ValueBinding {
@@ -50,6 +62,8 @@ struct ValueBinding {
     width: Option<B>,
     /// 述語の中の名目型の検査に使う、束縛の型。
     ty: Ty,
+    /// 束縛の型の篩を事実として読む型。`None` は `ty` を使う。
+    fact_ty: Option<Ty>,
     /// 本体の局所の束縛か。局所だけを TermVar::Local に写す。
     local: bool,
 }
@@ -77,6 +91,7 @@ impl ValueContext {
                     sort,
                     width,
                     ty,
+                    fact_ty: None,
                     local,
                 }
             })
@@ -86,18 +101,60 @@ impl ValueContext {
     }
 
     pub(super) fn with_binding(&self, binding: BindingId, ty: Ty) -> Self {
+        self.with_binding_facts(binding, ty, None)
+    }
+
+    pub(super) fn with_binding_facts(
+        &self,
+        binding: BindingId,
+        ty: Ty,
+        fact_ty: Option<Ty>,
+    ) -> Self {
         let sort = sort_of_ty(&ty);
         let width = width_of_ty(&ty);
+        let fact_ty = fact_ty.filter(|fact| fact != &ty);
         let mut bindings = Vec::with_capacity(self.bindings.len().saturating_add(1));
         bindings.push(ValueBinding {
             binding,
             sort,
             width,
             ty,
+            fact_ty,
             local: false,
         });
         bindings.extend(self.bindings.iter().cloned());
         Self { bindings }
+    }
+
+    /// この文脈の局所でない束縛の型の篩を、今の述語の番号に開いて集める。
+    pub(super) fn pattern_facts(&self) -> Vec<refine::Pred> {
+        let mut facts = Vec::new();
+        let mut nonlocal_index = 0u32;
+        for value in &self.bindings {
+            if value.local {
+                continue;
+            }
+            let fact_ty = value.fact_ty.as_ref().unwrap_or(&value.ty);
+            let Ty::Refined(_) = fact_ty else {
+                nonlocal_index = nonlocal_index.saturating_add(1);
+                continue;
+            };
+            let Some(shifted) = fact_ty.shift_values(nonlocal_index, 0) else {
+                nonlocal_index = nonlocal_index.saturating_add(1);
+                continue;
+            };
+            let Ty::Refined(ref shifted_refined) = shifted else {
+                nonlocal_index = nonlocal_index.saturating_add(1);
+                continue;
+            };
+            let opened = shifted_refined.pred().bind(&refine::ValueEnv {
+                images: vec![Some(Term::Var(TermVar::Bound(nonlocal_index)))],
+                shift_rest: 1,
+            });
+            facts.push(opened);
+            nonlocal_index = nonlocal_index.saturating_add(1);
+        }
+        facts
     }
 
     fn term_var(&self, binding: BindingId) -> Option<TermVar> {
@@ -167,6 +224,8 @@ struct TermContext<'a, 'd> {
     decls: Option<&'a Decls<'d>>,
     /// リテラルでない定数の式の番号と値を、本体ごとの出力へ記録する。
     record: Option<&'a std::cell::RefCell<crate::base::NodeMap<std::sync::Arc<str>>>>,
+    /// 写したパターンの項と式の範囲を、写した順に残す。
+    pattern_spans: Option<&'a std::cell::RefCell<Vec<(Term, Span)>>>,
 }
 
 impl TermContext<'_, '_> {
@@ -193,7 +252,8 @@ impl super::refine_lower::TermNames for TermContext<'_, '_> {
             .decls
             .map(|decls| super::consts::pattern_string(decls, expression))
             .unwrap_or(super::consts::PatternString::Unknown);
-        if let (Some(record), super::consts::PatternString::Known(value)) = (self.record, &result)
+        if let (Some(record), super::consts::PatternString::Known { value, .. }) =
+            (self.record, &result)
             && !matches!(expression, Expr::Lit(_))
         {
             record
@@ -201,6 +261,74 @@ impl super::refine_lower::TermNames for TermContext<'_, '_> {
                 .insert(expression.id(), std::sync::Arc::from(value.as_str()));
         }
         result
+    }
+
+    fn pattern_error(
+        &self,
+        expression: &Expr,
+        pattern: &str,
+        error: crate::string_pattern::ParseError,
+        origins: &std::collections::BTreeSet<BindingId>,
+    ) -> Box<Diagnostic> {
+        Box::new(super::pattern_validity::invalid_pattern_diagnostic(
+            self.decls,
+            expression,
+            expression.span(),
+            pattern,
+            error,
+            origins,
+        ))
+    }
+
+    fn pattern_unknown(&self, expression: &Expr) -> Box<Diagnostic> {
+        Box::new(super::pattern_validity::unproved_pattern_diagnostic(
+            self.decls,
+            expression.span(),
+            &std::collections::BTreeSet::new(),
+            false,
+            false,
+        ))
+    }
+
+    fn pattern_failure_has_constant_diagnostic(&self, expression: &Expr) -> bool {
+        let Some(decls) = self.decls else {
+            return false;
+        };
+        let mut found = false;
+        super::consts::visit_expr(expression, &mut |expr| {
+            if found {
+                return;
+            }
+            let Expr::Name(name) = expr else {
+                return;
+            };
+            let Some(binding) = decls.reference(name.id) else {
+                return;
+            };
+            if !matches!(
+                decls.resolved.bindings.get(binding).map(|info| &info.kind),
+                Some(BindingKind::Const)
+            ) {
+                return;
+            }
+            let Some(body) = decls.const_bodies.get(binding).copied() else {
+                return;
+            };
+            if matches!(
+                super::consts::pattern_string(decls, body),
+                super::consts::PatternString::BudgetExceeded
+                    | super::consts::PatternString::Invalid
+            ) {
+                found = true;
+            }
+        });
+        found
+    }
+
+    fn record_pattern(&self, term: &Term, span: Span) {
+        if let Some(spans) = self.pattern_spans {
+            spans.borrow_mut().push((term.clone(), span));
+        }
     }
 
     fn variable(&self, binding: BindingId) -> Option<TermVar> {
@@ -665,6 +793,8 @@ pub(super) struct Decls<'a> {
     /// 定数の束縛から本体の式を引く表。パターンの位置の定数式を本体から評価するときに使う。
     /// `Decls::new` で全モジュールの定数宣言から一度だけ作る。
     pub const_bodies: BindingMap<&'a Expr>,
+    /// 本体の注釈の中で、その場では正しさを決められなかったパターン。
+    pub(super) pending_patterns: Vec<PendingPattern>,
     checked_records: [Option<BindingId>; 3],
     aliases: BindingMap<AliasDecl>,
     alias_types: BindingMap<Ty>,
@@ -806,6 +936,7 @@ impl<'a> Decls<'a> {
             invalid_impl_targets: BTreeSet::new(),
             trait_param_kinds,
             const_bodies,
+            pending_patterns: Vec::new(),
             checked_records: STANDARD_CHECKED_RECORD_NAMES.map(|name| resolved.stdlib(name)),
             aliases: BindingMap::default(),
             alias_types: BindingMap::default(),
@@ -1303,6 +1434,7 @@ impl Decls<'_> {
             return unit();
         };
         let inner = values.with_binding(binder, base.clone());
+        let pattern_spans = std::cell::RefCell::new(Vec::<(Term, Span)>::new());
         let result = {
             let names = TermContext {
                 values: &inner,
@@ -1310,11 +1442,64 @@ impl Decls<'_> {
                 adts: &self.out.adts,
                 decls: Some(&*self),
                 record: Some(&self.predicate_pattern_constants),
+                pattern_spans: Some(&pattern_spans),
             };
             super::refine_lower::predicate(&self.index, &names, &t.pred)
         };
         match result {
-            Ok(pred) => Ty::refined(base, refine::BinderName(t.binder.text.clone()), pred),
+            Ok(pred) => {
+                let unproved = if crate::proof::regex::pred_mentions_regex(&pred) {
+                    let facts = super::pattern_validity::PatternFacts {
+                        context: inner.pattern_facts(),
+                        values: &inner,
+                    };
+                    super::pattern_validity::unproved_patterns(&pred, &facts)
+                } else {
+                    Vec::new()
+                };
+                if !unproved.is_empty() {
+                    let terms: Vec<Term> = unproved.iter().map(|(term, _)| term.clone()).collect();
+                    let order_hint = super::pattern_validity::order_hint_needed(&pred, &terms);
+                    let spans = pattern_spans.borrow();
+                    let mut emitted = BTreeSet::new();
+                    let mut immediate = false;
+                    for (term, assumed) in unproved {
+                        if !emitted.insert(term.clone()) {
+                            continue;
+                        }
+                        let span = spans
+                            .iter()
+                            .find(|(candidate, _)| candidate == &term)
+                            .map_or_else(|| t.pred.span(), |(_, span)| *span);
+                        if super::pattern_validity::term_mentions_local(&term) {
+                            let assumed = assumed
+                                .into_iter()
+                                .filter(|pred| !super::pattern_validity::pred_has_bound(pred))
+                                .collect();
+                            self.pending_patterns.push(PendingPattern {
+                                term,
+                                span,
+                                assumed,
+                                order_hint,
+                            });
+                        } else {
+                            let diagnostic = super::pattern_validity::unproved_pattern_diagnostic(
+                                Some(self),
+                                span,
+                                &BTreeSet::new(),
+                                false,
+                                order_hint,
+                            );
+                            self.diagnostics.push(diagnostic);
+                            immediate = true;
+                        }
+                    }
+                    if immediate {
+                        return unit();
+                    }
+                }
+                Ty::refined(base, refine::BinderName(t.binder.text.clone()), pred)
+            }
             Err(diagnostic) => {
                 self.diagnostics.push(*diagnostic);
                 unit()
@@ -2061,6 +2246,7 @@ impl Decls<'_> {
             adts: &self.out.adts,
             decls: None,
             record: None,
+            pattern_spans: None,
         };
         let mut terms = Vec::with_capacity(count);
         for (position, expression) in by_position.into_iter().enumerate() {
@@ -2764,9 +2950,9 @@ impl Decls<'_> {
                 name: f.name.text.clone(),
                 binding: id,
             });
+            values = values.with_binding_facts(id, base.clone(), Some(ty.clone()));
             field_types.push(ty);
             base_fields.push(base.clone());
-            values = values.with_binding(id, base);
         }
         s.param_names = fields.iter().map(|f| f.name.clone()).collect();
         s.params = base_fields.clone();

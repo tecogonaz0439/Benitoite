@@ -1,0 +1,11 @@
+// 定数の名前と連結で組み立てた誤ったパターンを渡す拒否。使った位置と定数の宣言を示す。
+const prefix: String = "("
+const pattern: String = prefix + "[0-9]+"
+
+function probe(text: String) -> Boolean
+  return String.matches(text: text, pattern: pattern)
+end function
+
+function main() -> Unit
+  ()
+end function

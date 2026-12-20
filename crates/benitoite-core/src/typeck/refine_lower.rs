@@ -136,6 +136,44 @@ pub(crate) trait TermNames: SortCtx {
     fn pattern_string(&self, _expression: &Expr) -> super::consts::PatternString {
         super::consts::PatternString::Unknown
     }
+
+    /// 型の述語の中の正しいパターンでない値の診断。ソースと出どころが引ける文脈が作る。
+    fn pattern_error(
+        &self,
+        expression: &Expr,
+        pattern: &str,
+        error: crate::string_pattern::ParseError,
+        origins: &std::collections::BTreeSet<BindingId>,
+    ) -> Box<Diagnostic> {
+        Box::new(super::pattern_validity::invalid_pattern_diagnostic(
+            None,
+            expression,
+            expression.span(),
+            pattern,
+            error,
+            origins,
+        ))
+    }
+
+    /// 正しいと分からないパターンの診断。定数の評価が別の診断で終わるときは
+    /// `pattern_failure_has_constant_diagnostic` が真になり、ここへは来ない。
+    fn pattern_unknown(&self, expression: &Expr) -> Box<Diagnostic> {
+        Box::new(super::pattern_validity::unproved_pattern_diagnostic(
+            None,
+            expression.span(),
+            &std::collections::BTreeSet::new(),
+            false,
+            false,
+        ))
+    }
+
+    /// 評価に失敗した式の中の定数の本体が、定数の検査でも同じ失敗を報告するか。
+    fn pattern_failure_has_constant_diagnostic(&self, _expression: &Expr) -> bool {
+        false
+    }
+
+    /// 写したパターンの項の式の範囲を、左から順の表へ残す。
+    fn record_pattern(&self, _term: &Term, _span: Span) {}
 }
 
 /// 述語の式 `expr` を項へ写す。写せない式は利用者向けの診断にする。
@@ -1309,7 +1347,11 @@ fn lower_predicate_call(
             let [text, minimum, maximum] = arguments.as_slice() else {
                 return Err(unsupported(call.span, text::REFINEMENT_PREDICATE_ARGUMENTS));
             };
+            let text_span = text.span();
             let text = lower(resolved, names, text)?;
+            if term_sort(&text, names).is_none() {
+                return Err(unsupported(text_span, text::REFINEMENT_NON_PREDICATE));
+            }
             let Some(lo) = character_literal(minimum) else {
                 return Err(unsupported(
                     minimum.span(),
@@ -1383,8 +1425,16 @@ fn lower_predicate_call(
             let [text, pattern] = arguments.as_slice() else {
                 return Err(unsupported(call.span, text::REFINEMENT_PREDICATE_ARGUMENTS));
             };
+            let text_span = text.span();
+            let pattern_span = pattern.span();
             let text = lower(resolved, names, text)?;
-            let pattern = lower_pattern(resolved, names, pattern)?;
+            let pattern = lower_pattern(resolved, names, pattern, true)?;
+            if term_sort(&text, names).is_none() {
+                return Err(unsupported(text_span, text::REFINEMENT_NON_PREDICATE));
+            }
+            if term_sort(&pattern, names).is_none() {
+                return Err(unsupported(pattern_span, text::REFINEMENT_NON_PREDICATE));
+            }
             let predicate = Pred::Compare {
                 sort: Sort::Boolean,
                 op: Comparison::Eq,
@@ -1398,7 +1448,11 @@ fn lower_predicate_call(
             let Some(argument) = checked_single_argument(call, "text")? else {
                 return Err(unsupported(call.span, text::REFINEMENT_PREDICATE_ARGUMENTS));
             };
-            let pattern = lower_pattern(resolved, names, argument)?;
+            let argument_span = argument.span();
+            let pattern = lower_pattern(resolved, names, argument, false)?;
+            if term_sort(&pattern, names).is_none() {
+                return Err(unsupported(argument_span, text::REFINEMENT_NON_PREDICATE));
+            }
             let predicate = Pred::Compare {
                 sort: Sort::Boolean,
                 op: Comparison::Eq,
@@ -1417,15 +1471,33 @@ fn lower_pattern(
     resolved: &ResolvedIndex<'_>,
     names: &dyn TermNames,
     expression: &Expr,
+    check: bool,
 ) -> LowerResult {
     match names.pattern_string(expression) {
-        super::consts::PatternString::Known(value) => Ok(Term::String(std::sync::Arc::from(value))),
-        super::consts::PatternString::Unknown => term(resolved, names, expression),
+        super::consts::PatternString::Known { value, origins } => {
+            if check {
+                let mut arena = crate::string_pattern::RegexArena::new();
+                if let Err(error) = crate::string_pattern::parse(&mut arena, &value) {
+                    return Err(names.pattern_error(expression, &value, error, &origins));
+                }
+            }
+            let term = Term::String(std::sync::Arc::from(value));
+            names.record_pattern(&term, expression.span());
+            Ok(term)
+        }
+        super::consts::PatternString::Unknown => {
+            let term = term(resolved, names, expression)?;
+            names.record_pattern(&term, expression.span());
+            Ok(term)
+        }
         super::consts::PatternString::BudgetExceeded | super::consts::PatternString::Invalid => {
-            Err(unsupported(
-                expression.span(),
-                text::REFINEMENT_PATTERN_LITERAL,
-            ))
+            if names.pattern_failure_has_constant_diagnostic(expression) {
+                let term = Term::String(std::sync::Arc::from(""));
+                names.record_pattern(&term, expression.span());
+                Ok(term)
+            } else {
+                Err(names.pattern_unknown(expression))
+            }
         }
     }
 }

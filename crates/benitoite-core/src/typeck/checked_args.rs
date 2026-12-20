@@ -374,6 +374,27 @@ fn origin_labels(
     diagnostic
 }
 
+/// 同じ出どころの注記を、本体の検査の途中で作る診断にも付ける。順の選択は
+/// `origin_labels` と同じ規則で、宣言の直接参照を優先し、残りを最大 8 件にする。
+pub(super) fn origin_labels_uncached(
+    d: &Decls<'_>,
+    mut diagnostic: DiagBuilder,
+    direct: &BTreeSet<BindingId>,
+) -> DiagBuilder {
+    let labels = select_origin_labels(d, direct);
+    for id in &labels.selected {
+        if let Some(span) = d.resolved.bindings.get(*id).and_then(|b| b.span) {
+            diagnostic = diagnostic.secondary(span, "constant");
+        }
+    }
+    if labels.omitted > 0 {
+        diagnostic = diagnostic
+            .arg("omitted", labels.omitted.to_string())
+            .note("origins_omitted");
+    }
+    diagnostic
+}
+
 fn select_origin_labels(d: &Decls<'_>, direct: &BTreeSet<BindingId>) -> OriginLabels {
     let mut selected: BTreeSet<_> = direct.iter().copied().take(CONST_ORIGIN_LABELS).collect();
     let mut visited = BTreeSet::new();

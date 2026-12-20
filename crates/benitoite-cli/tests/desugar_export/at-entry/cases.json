@@ -486,20 +486,40 @@
     "lean": "CheckAccept.checkProgramAccepted",
     "accepted": false,
     "counterpart": "pattern-bad-literal-counterpart.bnt",
-    "code": "E0474"
+    "code": "E0482"
   },
   {
     "name": "pattern-unknown-variable",
     "lean": "CheckAccept.checkProgramAccepted",
     "accepted": false,
     "counterpart": "pattern-unknown-variable-counterpart.bnt",
-    "code": "E0474"
+    "code": "E0482"
   },
   {
     "name": "pattern-unannotated-list",
     "lean": "CheckAccept.checkProgramAccepted",
     "accepted": false,
     "counterpart": "pattern-unannotated-list-counterpart.bnt",
-    "code": "E0474"
+    "code": "E0482"
+  },
+  {
+    "name": "pattern-variable-parameters",
+    "lean": "CheckAccept.checkProgramAccepted",
+    "accepted": true
+  },
+  {
+    "name": "pattern-predicate-forms",
+    "lean": "CheckAccept.checkProgramAccepted",
+    "accepted": true
+  },
+  {
+    "name": "pattern-annotation-positions",
+    "lean": "CheckAccept.checkProgramAccepted",
+    "accepted": true
+  },
+  {
+    "name": "pattern-bound-annotations",
+    "lean": "CheckAccept.checkProgramAccepted",
+    "accepted": true
   }
 ]

@@ -1,0 +1,8 @@
+// 正しいと分からない変数をパターンに渡す拒否。型で正しさを示す案内を付ける。
+function probe(text: String, pattern: String) -> Boolean
+  return String.matches(text: text, pattern: pattern)
+end function
+
+function main() -> Unit
+  ()
+end function

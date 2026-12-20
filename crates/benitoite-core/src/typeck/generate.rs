@@ -295,6 +295,31 @@ pub(super) fn is_user_module(ctx: &Body<'_, '_>) -> bool {
     })
 }
 
+/// 照合で束縛した局所の型変数から、照合する値の型の構成子と型引数を引く対応を残す。
+pub(super) fn remember_pattern_type(ctx: &mut Body<'_, '_>, pattern_ty: &ITy, expected: &ITy) {
+    if !is_user_module(ctx) {
+        return;
+    }
+    let ITy::Con(con, args, _) = pattern_ty else {
+        return;
+    };
+    for (index, arg) in args.iter().enumerate() {
+        let ITy::Var(variable) = arg else {
+            continue;
+        };
+        let key = ctx.solver.representative(*variable);
+        let sources = ctx.pattern_sources.get_or_insert_with(Box::default);
+        sources.insert(
+            key,
+            super::context::PatternSource {
+                expected: expected.clone(),
+                con: *con,
+                index,
+            },
+        );
+    }
+}
+
 pub(super) fn integer_literal(ctx: &Body<'_, '_>, e: &Expr) -> Option<String> {
     match e {
         Expr::Lit(LitExpr {
@@ -2764,6 +2789,7 @@ fn lambda_prologue(ctx: &mut Body<'_, '_>, e: &LambdaExpr) -> Box<LambdaPrologue
         let (uses, _) = ctx
             .decls
             .uses_with_values(Some(u), &ctx.scope, Some(&annotation_values));
+        ctx.take_pending_patterns();
         fixed(uses)
     });
     let old_raise = ctx.expected_raise_failures.take();
@@ -4559,6 +4585,7 @@ fn pattern_against(ctx: &mut Body<'_, '_>, p: &Pattern, expected: &ITy) -> ITy {
         }
         Pattern::Record(_) | Pattern::List(_) | Pattern::Error(_) => {
             let t = ctx.pattern(p);
+            remember_pattern_type(ctx, &t, expected);
             ctx.add(Constraint::Base {
                 from: expected.clone(),
                 to: t.clone(),
@@ -4589,6 +4616,7 @@ fn ctor_pattern_with(ctx: &mut Body<'_, '_>, p: &CtorPat, expected: Option<&ITy>
         return invalid_ctor_pattern(ctx, p, params.len(), ret);
     }
     if let Some(expected) = expected {
+        remember_pattern_type(ctx, &ret, expected);
         ctx.add(Constraint::Base {
             from: expected.clone(),
             to: ret.clone(),

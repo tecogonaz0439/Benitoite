@@ -1,0 +1,22 @@
+type AliasPattern(p: String{v | String.isPattern(v)}) = String{s | String.matches(text: s, pattern: p)}
+type FunctionPattern = function(p: String{v | String.isPattern(v)}, s: String{t | String.matches(text: t, pattern: p)}) -> Unit
+type SameBinder = String{p | String.isPattern(p) and String.matches(text: "a", pattern: p)}
+
+function transform(p: String{v | String.isPattern(v)}, s: String{t | String.matches(text: t, pattern: p)}) -> String{t | String.matches(text: t, pattern: p)}
+  return s
+end function
+
+function keep(p: String{v | String.isPattern(v)}, s: String{t | String.matches(text: t, pattern: p)}) -> Unit
+  ()
+end function
+
+function forward(p: String{v | String.isPattern(v)}, s: String{t | String.matches(text: t, pattern: p)}) -> Unit
+  bind _ <- transform(p: p, s: s)
+  keep(p: p, s: s)
+  ()
+end function
+
+function main() -> Unit
+  forward(p: "[0-9]+", s: "123")
+  ()
+end function

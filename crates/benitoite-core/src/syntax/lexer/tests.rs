@@ -1270,6 +1270,61 @@ fn multiline_and_raw_values() {
 }
 
 #[test]
+fn literal_char_spans_map_every_decoded_character_to_its_source_range() {
+    let cases = [
+        r#""abc""#,
+        r#""a\nb""#,
+        r#""a\\b""#,
+        r#""a\u{2B}b""#,
+        r#""あ😀x""#,
+        "\"\"\"\r\n  a😀\r\n    b\r\n  \"\"\"",
+        "\"\"\"\n  a\\\n  b\n  \"\"\"",
+        "\"\"\"\n  \\u{2B}\n  x\n  \"\"\"",
+    ];
+    for src in cases {
+        let out = lex_bytes(src.as_bytes());
+        assert_eq!(out.diagnostics, [], "{src:?}");
+        let token = &out.tokens[0];
+        assert_eq!(token.kind, K::StringLit, "{src:?}");
+        let TokenValue::Str(value) = &token.value else {
+            panic!("{src:?}: not a string");
+        };
+        let chars: Vec<char> = value.chars().collect();
+        for position in 0..=chars.len() {
+            let span = literal_char_span(src, token.span, position)
+                .unwrap_or_else(|| panic!("{src:?}: no span at {position}"));
+            assert_eq!(span.file, token.span.file, "{src:?}");
+            let start = usize::try_from(span.start.0).unwrap();
+            let end = usize::try_from(span.end.0).unwrap();
+            let fragment = &src[start..end];
+            if position == chars.len() {
+                assert!(
+                    fragment == "\"" || fragment == "\"\"\"",
+                    "{src:?}: closing quote is {fragment:?}"
+                );
+                continue;
+            }
+            let wrapped = if fragment.contains('\n') || fragment.contains('\r') {
+                format!("\"\"\"\n{fragment}\"\"\"")
+            } else {
+                format!("\"{fragment}\"")
+            };
+            let fragment_out = lex_bytes(wrapped.as_bytes());
+            assert_eq!(fragment_out.diagnostics, [], "{src:?}: {fragment:?}");
+            let TokenValue::Str(fragment_value) = &fragment_out.tokens[0].value else {
+                panic!("{src:?}: fragment {fragment:?} is not a string");
+            };
+            assert_eq!(
+                fragment_value.as_str(),
+                chars[position].to_string(),
+                "{src:?}: position {position}"
+            );
+        }
+        assert!(literal_char_span(src, token.span, chars.len() + 1).is_none());
+    }
+}
+
+#[test]
 fn multiline_errors_keep_original_positions() {
     let cases = [
         ("\"\"\"text\n  ok\n  \"\"\"", DiagCode::E0121, 3, 7),

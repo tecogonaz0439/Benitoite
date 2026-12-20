@@ -2,6 +2,7 @@
 //! 文字列の文脈は局所の積み重ねで扱い、改行の判定は次の工程に委ねる。
 
 mod string;
+pub(crate) use string::literal_char_span;
 
 use super::token::{
     Comment, CommentKind, FloatSuffix, IntegerSuffix, Token, TokenKind, TokenValue,
@@ -584,78 +585,40 @@ impl Lexer<'_> {
 
     /// `\` で始まるエスケープを読む（01-01「String literals」「Character literals」のエスケープの表）。
     fn escape(&mut self, j: usize, limit: usize, quote: Quote) -> (usize, Option<char>) {
-        let next = add(j, 1);
-        let Some(n) = self.byte(next).filter(|_| next < limit) else {
-            // 行の終わりの直前の `\`。リテラルが閉じていないことを、囲むリテラルの誤りとして報告する
-            return (next, None);
-        };
-        let simple = match n {
-            b'n' => Some('\n'),
-            b'r' => Some('\r'),
-            b't' => Some('\t'),
-            b'\\' => Some('\\'),
-            b'"' => Some('"'),
-            b'$' => Some('$'),
-            // `\'` は文字リテラルでだけ使える。文字列リテラルでは誤り（01-01「Character literals」）
-            b'\'' if quote == Quote::Single => Some('\''),
-            _ => None,
-        };
-        if let Some(c) = simple {
-            return (add(j, 2), Some(c));
-        }
-        if n == b'u' {
-            return self.unicode_escape(j, limit, quote);
-        }
-        // 表にない後続。後続が印字できる文字なら、`\` と合わせて誤りのエスケープの字面にする。
-        // 制御文字・見えない文字・正しくない UTF-8 は字面に入れず、`\` だけを誤りとして、
-        // 後続はその文字自身の規則で報告させる
-        let (end, text) = match decode(self.text, next) {
-            Some((c, len)) if !c.is_control() && !is_invisible(c) => {
-                let end = add(next, len);
-                (end, self.lossy(j, end))
+        match read_escape(self.text, j, limit, quote) {
+            EscapeRead::Valid(end, c) => (end, Some(c)),
+            EscapeRead::Truncated => (add(j, 1), None),
+            EscapeRead::Unknown(end) => {
+                // 表にない後続。後続が印字できる文字なら、`\` と合わせて誤りのエスケープの字面にする。
+                // 制御文字・見えない文字・正しくない UTF-8 は字面に入れず、`\` だけを誤りとして、
+                // 後続はその文字自身の規則で報告させる
+                let next = add(j, 1);
+                let text = if end == next {
+                    "\\".to_string()
+                } else {
+                    self.lossy(j, end)
+                };
+                let span = self.span(j, end);
+                self.report(
+                    DiagBuilder::new(DiagCode::E0110)
+                        .arg("escape", text)
+                        .primary(span)
+                        .note(quote.valid_escapes_key()),
+                );
+                (end, None)
             }
-            Some(_) | None => (next, "\\".to_string()),
-        };
-        let span = self.span(j, end);
-        self.report(
-            DiagBuilder::new(DiagCode::E0110)
-                .arg("escape", text)
-                .primary(span)
-                .note(quote.valid_escapes_key()),
-        );
-        (end, None)
-    }
-
-    /// `\u{H}` を読む。H は 1〜6 桁の 16 進数で、Unicode のスカラー値（サロゲートと U+10FFFF を
-    /// 超える値を除く）でなければならない。`j` は `\` の位置。
-    fn unicode_escape(&mut self, j: usize, limit: usize, quote: Quote) -> (usize, Option<char>) {
-        let mut k = add(j, 2);
-        if k < limit && self.byte(k) == Some(b'{') {
-            k = add(k, 1);
-            let digits_start = k;
-            // 閉じの `}` かリテラルの終わりまでを一つのエスケープとし、誤りの字面と span に全体を含める
-            // （`\u{1_2}` を `\u{1` で切らない）。閉じの引用符と次のエスケープの `\` では止める。
-            // 印字できない文字でも止め、その文字はそれ自身の規則（E0114・E0104・E0102）で報告させる
-            while k < limit && self.byte(k).is_some_and(|b| is_escape_body_byte(b, quote)) {
-                k = add(k, 1);
-            }
-            let digits_end = k;
-            if k < limit && self.byte(k) == Some(b'}') {
-                k = add(k, 1);
-                if let Some(c) = scalar_from_hex(self.slice(digits_start, digits_end)) {
-                    return (k, Some(c));
-                }
+            EscapeRead::InvalidUnicode(end) => {
+                let text = self.lossy(j, end);
+                let span = self.span(j, end);
+                self.report(
+                    DiagBuilder::new(DiagCode::E0110)
+                        .arg("escape", text)
+                        .primary(span)
+                        .note("unicode"),
+                );
+                (end, None)
             }
         }
-        let text = self.lossy(j, k);
-        let span = self.span(j, k);
-        self.report(
-            DiagBuilder::new(DiagCode::E0110)
-                .arg("escape", text)
-                .primary(span)
-                .note("unicode"),
-        );
-        (k, None)
     }
 
     // ---- 演算子と区切り記号（01-01「Operators and delimiters」） ----
@@ -705,7 +668,195 @@ impl Lexer<'_> {
     }
 }
 
+/// エスケープ 1 単位の読み取り結果。字句解析の診断と、位置の写しの両方が同じ読み取りを使う。
+enum EscapeRead {
+    /// 読めた終わりの位置と文字。
+    Valid(usize, char),
+    /// 終わりに次の文字が無い（リテラルが閉じていない）。
+    Truncated,
+    /// 表にないエスケープ。値は読み飛ばす終わりの位置。
+    Unknown(usize),
+    /// `\u{...}` の形・値が正しくない。値は読み飛ばす終わりの位置。
+    InvalidUnicode(usize),
+}
+
+/// `j` の `\` から始まるエスケープを、診断なしで読む。
+fn read_escape(text: &[u8], j: usize, limit: usize, quote: Quote) -> EscapeRead {
+    let next = add(j, 1);
+    let Some(n) = text.get(next).copied().filter(|_| next < limit) else {
+        return EscapeRead::Truncated;
+    };
+    match n {
+        b'n' => return EscapeRead::Valid(add(j, 2), '\n'),
+        b'r' => return EscapeRead::Valid(add(j, 2), '\r'),
+        b't' => return EscapeRead::Valid(add(j, 2), '\t'),
+        b'\\' => return EscapeRead::Valid(add(j, 2), '\\'),
+        b'"' => return EscapeRead::Valid(add(j, 2), '"'),
+        b'$' => return EscapeRead::Valid(add(j, 2), '$'),
+        // `\'` は文字リテラルでだけ使える。文字列リテラルでは誤り（01-01「Character literals」）
+        b'\'' if quote == Quote::Single => return EscapeRead::Valid(add(j, 2), '\''),
+        _ => {}
+    }
+    if n == b'u' {
+        return read_unicode_escape(text, j, limit, quote);
+    }
+    match decode(text, next) {
+        Some((c, len)) if !c.is_control() && !is_invisible(c) => {
+            EscapeRead::Unknown(add(next, len))
+        }
+        Some(_) | None => EscapeRead::Unknown(next),
+    }
+}
+
+/// `\u{H}` を診断なしで読む。H は 1〜6 桁の 16 進数で、Unicode のスカラー値
+/// （サロゲートと U+10FFFF を超える値を除く）でなければならない。`j` は `\` の位置。
+fn read_unicode_escape(text: &[u8], j: usize, limit: usize, quote: Quote) -> EscapeRead {
+    let mut k = add(j, 2);
+    if k < limit && text.get(k) == Some(&b'{') {
+        k = add(k, 1);
+        let digits_start = k;
+        // 閉じの `}` かリテラルの終わりまでを一つのエスケープとし、誤りの字面と span に全体を含める
+        // （`\u{1_2}` を `\u{1` で切らない）。閉じの引用符と次のエスケープの `\` では止める。
+        // 印字できない文字でも止め、その文字はそれ自身の規則（E0114・E0104・E0102）で報告させる
+        while k < limit && text.get(k).is_some_and(|b| is_escape_body_byte(*b, quote)) {
+            k = add(k, 1);
+        }
+        let digits_end = k;
+        if k < limit && text.get(k) == Some(&b'}') {
+            k = add(k, 1);
+            if let Some(c) = text.get(digits_start..digits_end).and_then(scalar_from_hex) {
+                return EscapeRead::Valid(k, c);
+            }
+        }
+    }
+    EscapeRead::InvalidUnicode(k)
+}
+
 // ---- 位置と文字の補助 ----
+
+fn byte_at(text: &[u8], i: usize) -> Option<u8> {
+    text.get(i).copied()
+}
+
+fn slice_at(text: &[u8], start: usize, end: usize) -> &[u8] {
+    text.get(start..end).unwrap_or(&[])
+}
+
+fn is_newline_at(text: &[u8], i: usize) -> bool {
+    byte_at(text, i) == Some(b'\n')
+        || (byte_at(text, i) == Some(b'\r') && byte_at(text, add(i, 1)) == Some(b'\n'))
+}
+
+fn after_newline_at(text: &[u8], i: usize) -> usize {
+    add(
+        i,
+        if byte_at(text, i) == Some(b'\r') {
+            2
+        } else {
+            1
+        },
+    )
+}
+
+/// `from` を含む行の終わりの位置。改行（LF、または CR LF の CR）の位置か、ソースの終わり。
+fn lexical_line_end(text: &[u8], from: usize) -> usize {
+    let rest = text.get(from..).unwrap_or(&[]);
+    match rest.iter().position(|b| *b == b'\n') {
+        Some(offset) => {
+            let lf = add(from, offset);
+            if lf > from && byte_at(text, lf.saturating_sub(1)) == Some(b'\r') {
+                lf.saturating_sub(1)
+            } else {
+                lf
+            }
+        }
+        None => text.len(),
+    }
+}
+
+/// 複数行リテラルの閉じの行頭と、閉じの `"""` の位置を探す。補間の中の引用符を
+/// 外側の閉じと取り違えないよう、文脈を積む。
+fn find_multiline_close_in(text: &[u8], begin: usize, raw: bool) -> Option<(usize, usize)> {
+    #[derive(Clone, Copy)]
+    enum Scan {
+        Content { raw: bool, multi: bool },
+        Expr,
+        Char,
+    }
+    let mut stack = vec![Scan::Content { raw, multi: true }];
+    let mut i = begin;
+    let mut line = begin;
+    while let Some(mode) = stack.last().copied() {
+        let b = byte_at(text, i)?;
+        match mode {
+            Scan::Content { raw, multi } => {
+                if multi
+                    && slice_at(text, line, i)
+                        .iter()
+                        .all(|b| matches!(b, b' ' | b'\t'))
+                    && slice_at(text, i, add(i, 3)) == b"\"\"\""
+                {
+                    if stack.len() == 1 {
+                        return Some((line, i));
+                    }
+                    stack.pop();
+                    i = add(i, 3);
+                } else if !multi && b == b'"' {
+                    stack.pop();
+                    i = add(i, 1);
+                } else if !raw && b == b'\\' {
+                    i = add(i, 1);
+                    if !is_newline_at(text, i) {
+                        i = add(i, 1);
+                    }
+                } else if !raw && b == b'$' && byte_at(text, add(i, 1)) == Some(b'{') {
+                    stack.push(Scan::Expr);
+                    i = add(i, 2);
+                } else if is_newline_at(text, i) {
+                    if !multi {
+                        stack.pop();
+                    }
+                    i = after_newline_at(text, i);
+                    line = i;
+                } else {
+                    i = add(i, 1);
+                }
+            }
+            Scan::Expr => {
+                if b == b'}' {
+                    stack.pop();
+                    i = add(i, 1);
+                } else if b == b'"' || (b == b'r' && byte_at(text, add(i, 1)) == Some(b'"')) {
+                    let raw = b == b'r';
+                    let q = add(i, usize::from(raw));
+                    let multi = slice_at(text, q, add(q, 3)) == b"\"\"\"";
+                    stack.push(Scan::Content { raw, multi });
+                    i = add(q, if multi { 3 } else { 1 });
+                } else if b == b'\'' {
+                    stack.push(Scan::Char);
+                    i = add(i, 1);
+                } else if is_newline_at(text, i) {
+                    stack.pop();
+                } else {
+                    i = add(i, 1);
+                }
+            }
+            Scan::Char => {
+                if b == b'\'' {
+                    stack.pop();
+                    i = add(i, 1);
+                } else if b == b'\\' {
+                    i = add(i, 2);
+                } else if is_newline_at(text, i) {
+                    stack.pop();
+                } else {
+                    i = add(i, 1);
+                }
+            }
+        }
+    }
+    None
+}
 
 /// 位置の足し算。ソースの大きさには上限（`MAX_SOURCE_BYTES`）があり溢れないが、
 /// lint（arithmetic_side_effects）に従い、溢れる計算を書かない。

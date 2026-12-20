@@ -133,27 +133,26 @@ impl Lexer<'_> {
                         }
                         if i == layout.begin || self.byte(i.saturating_sub(1)) == Some(b'\n') {
                             let line_end = self.line_end(i);
-                            let blank = self
-                                .slice(i, line_end)
-                                .iter()
-                                .all(|b| matches!(b, b' ' | b'\t'));
-                            if blank {
-                                i = line_end;
-                            } else if self.slice(i, add(i, layout.indent.len())) == layout.indent {
-                                i = add(i, layout.indent.len());
-                            } else {
-                                self.report(
-                                    DiagBuilder::new(DiagCode::E0122)
-                                        .primary(
-                                            self.span(i, add(i, layout.indent.len()).min(line_end)),
-                                        )
-                                        .secondary(
-                                            self.span(layout.close, add(layout.close, 3)),
-                                            "closing",
-                                        )
-                                        .note("same_chars"),
-                                );
-                                frame.ok = false;
+                            match line_indent(self.text, i, line_end, &layout.indent) {
+                                LineIndent::Blank(end) => i = end,
+                                LineIndent::Indented(next) => i = next,
+                                LineIndent::Mismatch => {
+                                    self.report(
+                                        DiagBuilder::new(DiagCode::E0122)
+                                            .primary(
+                                                self.span(
+                                                    i,
+                                                    add(i, layout.indent.len()).min(line_end),
+                                                ),
+                                            )
+                                            .secondary(
+                                                self.span(layout.close, add(layout.close, 3)),
+                                                "closing",
+                                            )
+                                            .note("same_chars"),
+                                    );
+                                    frame.ok = false;
+                                }
                             }
                             // 字下げを除いた位置が行頭と等しい場合も、同じ行を再処理しない。
                         }
@@ -329,85 +328,152 @@ impl Lexer<'_> {
 
     /// 閉じを探す間も文脈を積む。補間の中の引用符を外側の閉じと取り違えないため。
     fn find_multiline_close(&self, begin: usize, raw: bool) -> Option<(usize, usize)> {
-        #[derive(Clone, Copy)]
-        enum Scan {
-            Content { raw: bool, multi: bool },
-            Expr,
-            Char,
+        find_multiline_close_in(self.text, begin, raw)
+    }
+}
+
+/// 複数行リテラルの行頭の字下げの読み取り結果。
+enum LineIndent {
+    /// 空白だけの行。行の終わりの位置を返す。
+    Blank(usize),
+    /// 字下げを取り除いた後の位置を返す。
+    Indented(usize),
+    /// 閉じの行の字下げと一致しない。
+    Mismatch,
+}
+
+fn line_indent(text: &[u8], line_start: usize, line_end: usize, indent: &[u8]) -> LineIndent {
+    let line = slice_at(text, line_start, line_end);
+    if line.iter().all(|b| matches!(b, b' ' | b'\t')) {
+        return LineIndent::Blank(line_end);
+    }
+    let end = add(line_start, indent.len());
+    if slice_at(text, line_start, end) == indent {
+        LineIndent::Indented(end)
+    } else {
+        LineIndent::Mismatch
+    }
+}
+
+/// リテラルのソースの文字の位置へ、解いた後の文字の位置を写す。
+///
+/// `position` はエスケープと字下げの除去を解いた後の文字の番号である。`position` 番目の
+/// 文字を作ったソースの範囲を返す。エスケープなら `\` から終わりまでの全体、複数行の
+/// 改行なら改行全体とする。`position` が文字の数と等しいときは閉じる引用符の範囲を返す。
+pub(crate) fn literal_char_span(source: &str, literal: Span, position: usize) -> Option<Span> {
+    let text = source.as_bytes();
+    let start = usize::try_from(literal.start.0).ok()?;
+    let end = usize::try_from(literal.end.0).ok()?;
+    if start > end || end > text.len() {
+        return None;
+    }
+    let raw = byte_at(text, start) == Some(b'r') && byte_at(text, add(start, 1)) == Some(b'"');
+    let quote = add(start, usize::from(raw));
+    if byte_at(text, quote) != Some(b'"') {
+        return None;
+    }
+    let multi = slice_at(text, quote, add(quote, 3)) == b"\"\"\"";
+    let begin = add(quote, if multi { 3 } else { 1 });
+    let (close, closing_line, indent) = if multi {
+        let opening_end = lexical_line_end(text, begin);
+        let content = if is_newline_at(text, opening_end) {
+            after_newline_at(text, opening_end)
+        } else {
+            begin
+        };
+        let (closing_line, close) = find_multiline_close_in(text, content, raw)?;
+        let indent = slice_at(text, closing_line, close).to_vec();
+        (close, Some(closing_line), indent)
+    } else {
+        if end == 0 || byte_at(text, end.saturating_sub(1)) != Some(b'"') {
+            return None;
         }
-        let mut stack = vec![Scan::Content { raw, multi: true }];
-        let mut i = begin;
-        let mut line = begin;
-        while let Some(mode) = stack.last().copied() {
-            let b = self.byte(i)?;
-            match mode {
-                Scan::Content { raw, multi } => {
-                    if multi
-                        && self
-                            .slice(line, i)
-                            .iter()
-                            .all(|b| matches!(b, b' ' | b'\t'))
-                        && self.slice(i, add(i, 3)) == b"\"\"\""
-                    {
-                        if stack.len() == 1 {
-                            return Some((line, i));
-                        }
-                        stack.pop();
-                        i = add(i, 3);
-                    } else if !multi && b == b'"' {
-                        stack.pop();
-                        i = add(i, 1);
-                    } else if !raw && b == b'\\' {
-                        i = add(i, 1);
-                        if !self.is_newline(i) {
-                            i = add(i, 1);
-                        }
-                    } else if !raw && b == b'$' && self.byte(add(i, 1)) == Some(b'{') {
-                        stack.push(Scan::Expr);
-                        i = add(i, 2);
-                    } else if self.is_newline(i) {
-                        if !multi {
-                            stack.pop();
-                        }
-                        i = self.after_newline(i);
-                        line = i;
-                    } else {
-                        i = add(i, 1);
-                    }
+        (end.saturating_sub(1), None, Vec::new())
+    };
+    let mut i = if multi {
+        let opening_end = lexical_line_end(text, begin);
+        if is_newline_at(text, opening_end) {
+            after_newline_at(text, opening_end)
+        } else {
+            begin
+        }
+    } else {
+        begin
+    };
+    let mut count = 0usize;
+    let limit = close;
+    let closing_quote_end = add(close, if multi { 3 } else { 1 });
+    let char_span = |from: usize, to: usize| -> Option<Span> {
+        Some(Span {
+            file: literal.file,
+            start: crate::base::BytePos(u32::try_from(from).ok()?),
+            end: crate::base::BytePos(u32::try_from(to).ok()?),
+        })
+    };
+    let produced = |from: usize, to: usize, count: &mut usize| -> Option<Option<Span>> {
+        if *count == position {
+            return Some(Some(char_span(from, to)?));
+        }
+        *count = count.checked_add(1)?;
+        Some(None)
+    };
+    while i < limit {
+        if let Some(line) = closing_line
+            && i == line
+        {
+            break;
+        }
+        if multi && (i == begin || byte_at(text, i.saturating_sub(1)) == Some(b'\n')) {
+            let line_end = lexical_line_end(text, i);
+            match line_indent(text, i, line_end, &indent) {
+                LineIndent::Blank(next) | LineIndent::Indented(next) => {
+                    i = next;
                 }
-                Scan::Expr => {
-                    if b == b'}' {
-                        stack.pop();
-                        i = add(i, 1);
-                    } else if b == b'"' || (b == b'r' && self.byte(add(i, 1)) == Some(b'"')) {
-                        let raw = b == b'r';
-                        let q = add(i, usize::from(raw));
-                        let multi = self.slice(q, add(q, 3)) == b"\"\"\"";
-                        stack.push(Scan::Content { raw, multi });
-                        i = add(q, if multi { 3 } else { 1 });
-                    } else if b == b'\'' {
-                        stack.push(Scan::Char);
-                        i = add(i, 1);
-                    } else if self.is_newline(i) {
-                        stack.pop();
-                    } else {
-                        i = add(i, 1);
+                LineIndent::Mismatch => return None,
+            }
+        }
+        if multi && is_newline_at(text, i) {
+            let next = after_newline_at(text, i);
+            if let Some(span) = produced(i, next, &mut count)? {
+                return Some(span);
+            }
+            i = next;
+            continue;
+        }
+        if !raw && multi && byte_at(text, i) == Some(b'\\') && is_newline_at(text, add(i, 1)) {
+            i = after_newline_at(text, add(i, 1));
+            continue;
+        }
+        if raw && byte_at(text, i) == Some(b'\\') {
+            if let Some(span) = produced(i, add(i, 1), &mut count)? {
+                return Some(span);
+            }
+            i = add(i, 1);
+            continue;
+        }
+        if !raw && byte_at(text, i) == Some(b'\\') {
+            match read_escape(text, i, limit, Quote::Double) {
+                EscapeRead::Valid(next, _) => {
+                    if let Some(span) = produced(i, next, &mut count)? {
+                        return Some(span);
                     }
+                    i = next;
+                    continue;
                 }
-                Scan::Char => {
-                    if b == b'\'' {
-                        stack.pop();
-                        i = add(i, 1);
-                    } else if b == b'\\' {
-                        i = add(i, 2);
-                    } else if self.is_newline(i) {
-                        stack.pop();
-                    } else {
-                        i = add(i, 1);
-                    }
+                EscapeRead::Truncated | EscapeRead::Unknown(_) | EscapeRead::InvalidUnicode(_) => {
+                    return None;
                 }
             }
         }
-        None
+        let (_, len) = decode(text, i)?;
+        let next = add(i, len);
+        if let Some(span) = produced(i, next, &mut count)? {
+            return Some(span);
+        }
+        i = next;
     }
+    if count == position {
+        return char_span(close, closing_quote_end);
+    }
+    None
 }

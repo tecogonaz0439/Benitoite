@@ -1,0 +1,31 @@
+record Pair
+  first: String{p | String.isPattern(p)}
+  second: String{s | String.matches(text: s, pattern: first)}
+end record
+
+function branch(p: String, t: String) -> Unit
+  if String.isPattern(p) then
+    if String.matches(text: t, pattern: p) then
+      bind s: String{x | String.matches(text: x, pattern: p)} <- t
+      ()
+    else ()
+    end if
+  else ()
+  end if
+end function
+
+function fromSource(source: String) -> Unit
+  match String.parsePattern(source) with
+    case Result.Ok(p) ->
+      if String.matches(text: "a", pattern: p) then
+        bind s: String{t | String.matches(text: t, pattern: p)} <- "a"
+        ()
+      else ()
+      end if
+    case Result.Error(_) -> ()
+  end match
+end function
+
+function main() -> Unit
+  ()
+end function

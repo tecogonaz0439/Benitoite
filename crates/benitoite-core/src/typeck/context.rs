@@ -224,6 +224,17 @@ struct ExitOrCheck<'a> {
 /// 照会を作らずに事実を渡さない（Rust の再帰の深さを抑える。受理を広げない側）。
 const EXIT_OR_DEPTH_LIMIT: usize = 256;
 
+/// 照合で束縛した局所の型変数が、照合する値の型のどの型引数かを残す。
+#[derive(Clone)]
+pub(super) struct PatternSource {
+    /// 照合する値の型。
+    pub(super) expected: ITy,
+    /// 構成子の型。
+    pub(super) con: TyCon,
+    /// 型引数の番号。
+    pub(super) index: usize,
+}
+
 /// 一つの本体の推論と後検査の記録。子の走査はエフェクトと戻り値を差し替えられる。
 pub(super) struct Body<'a, 'd> {
     pub owner: Option<NodeId>,
@@ -302,6 +313,15 @@ pub(super) struct Body<'a, 'd> {
     /// 条件の型の変数は生成の時点で決まらないことがあるので、確定した型から
     /// `finish_refine_obligations` で述語を作る（設計書 01-12「Surface checking and acceptance with refinements」）。
     pub pending_facts: Vec<super::refine_ctx::PendingFact>,
+    /// 本体の注釈の中で、その場では正しさを決められなかったパターンと、
+    /// その位置の値の文脈。義務の判定の前に、事実のそろった文脈で確かめる。
+    pub(super) pattern_checks: Vec<(ValueCtxId, super::decls::PendingPattern)>,
+    /// 照合で束縛した局所の型変数から、照合する値の型の型引数を引く表。
+    #[expect(
+        clippy::box_collection,
+        reason = "本体の枠を大きくせず必要時にだけ確保する"
+    )]
+    pub(super) pattern_sources: Option<Box<HashMap<TyVar, PatternSource>>>,
     /// match の腕の事実を、解いた後の型から作るための材料（Lean の `HasArmsQ`）。
     /// 構文の入れ子の `handle` の節の並び（節のノードと型パラメータの数）。交換の書き出しの
     /// `clause_types` と同じ並びで、`erased_ty` の型変数のずれを数える。意味の検査で
@@ -2054,6 +2074,8 @@ impl<'a, 'd> Body<'a, 'd> {
             refine_value_sources: HashMap::new(),
             refine_obligation_sources: HashMap::new(),
             pending_facts: vec![],
+            pattern_checks: Vec::new(),
+            pattern_sources: None,
             syntactic_clauses: Vec::new(),
             pending_arm_facts: Vec::new(),
             last_if_only_condition: None,
@@ -2675,6 +2697,19 @@ impl<'a, 'd> Body<'a, 'd> {
         ValueContext::from_outer(entries.collect::<Vec<_>>())
     }
 
+    /// 注釈や `uses` の型を変換した直後に、その場では決められなかった
+    /// パターンの検査を、今の値の文脈と組にして本体へ移す。
+    pub(super) fn take_pending_patterns(&mut self) {
+        let pending = std::mem::take(&mut self.decls.pending_patterns);
+        if pending.is_empty() {
+            return;
+        }
+        let context = self.value_context.unwrap_or(ValueCtxId(u32::MAX));
+        for pattern in pending {
+            self.pattern_checks.push((context, pattern));
+        }
+    }
+
     pub fn annotation(&mut self, t: &crate::syntax::ast::TypeExpr) -> ITy {
         let before = self.decls.diagnostics.len();
         let before_aliases = self.decls.invalid_alias_uses;
@@ -2688,6 +2723,7 @@ impl<'a, 'd> Body<'a, 'd> {
             ValueContext::default()
         };
         let ty = self.decls.ty_with_values(t, &self.scope, Some(&values));
+        self.take_pending_patterns();
         // 値が純粋でも、受け入れる注釈の潜在効果には署名由来の条件が要る
         // （設計書 01-12「Surface checking of typed failure」）。
         if !ty.failure_rows_valid(&self.scheme.no_fail) {
@@ -2716,8 +2752,12 @@ impl<'a, 'd> Body<'a, 'd> {
     /// （Lean の `Ctx.Readable`・`Term.Shape`、設計書 02-05「Declaration checks」）。
     #[inline(never)]
     fn annotation_source_type(&self, ty: &ITy) -> ITy {
+        self.annotation_type_with_seen(ty, &mut HashSet::new())
+    }
+
+    fn annotation_type_with_seen(&self, ty: &ITy, seen: &mut HashSet<TyVar>) -> ITy {
         let source = self.solver.source_signature(&self.solver.value_shape(ty));
-        let ty = self.annotation_call_type(ty, &mut HashSet::new());
+        let ty = self.annotation_call_type(ty, seen);
         if self.solver.unresolved_type(&ty)
             && !matches!(&ty, ITy::Var(_) | ITy::Con(TyCon::Builtin(_), ..))
         {
@@ -2759,6 +2799,25 @@ impl<'a, 'd> Body<'a, 'd> {
                             .map(|(_, result)| result)
                         })
                 })
+                .or_else(|| {
+                    let ITy::Var(var) = &ty else {
+                        return None;
+                    };
+                    let key = self.solver.representative(*var);
+                    let source = self.pattern_sources.as_ref()?.get(&key)?.clone();
+                    let expected = self.annotation_type_with_seen(&source.expected, seen);
+                    let mut expected = expected;
+                    while let ITy::Refined(refined) = expected {
+                        expected = refined.base;
+                    }
+                    let ITy::Con(con, args, _) = expected else {
+                        return None;
+                    };
+                    if con != source.con {
+                        return None;
+                    }
+                    args.get(source.index).cloned()
+                })
             else {
                 break;
             };
@@ -2771,6 +2830,36 @@ impl<'a, 'd> Body<'a, 'd> {
             seen.remove(&var);
         }
         ty
+    }
+
+    /// `try` の成功の値の型変数を、`Result`・`Option` の 0 番の型引数として残す。
+    pub(super) fn remember_try_pattern(&mut self, result: &ITy, target: &ITy) {
+        if !super::generate::is_user_module(self) {
+            return;
+        }
+        let ITy::Var(variable) = result else {
+            return;
+        };
+        let resolved = self.annotation_source_type(target);
+        let mut core = resolved;
+        while let ITy::Refined(refined) = core {
+            core = refined.base;
+        }
+        let ITy::Con(con, _, range) = core else {
+            return;
+        };
+        let is_try_type = match con {
+            TyCon::Adt(id) => {
+                Some(id) == self.decls.resolved.stdlib("Benitoite.Result.Result")
+                    || Some(id) == self.decls.resolved.stdlib("Benitoite.Option.Option")
+            }
+            TyCon::Builtin(_) | TyCon::External(_) => false,
+        };
+        if !is_try_type {
+            return;
+        }
+        let pattern_ty = ITy::Con(con, vec![ITy::Var(*variable)], range);
+        super::generate::remember_pattern_type(self, &pattern_ty, target);
     }
 
     #[inline(never)]
@@ -3100,6 +3189,7 @@ impl<'a, 'd> Body<'a, 'd> {
 
     pub fn finish(&mut self) {
         if !self.type_arguments_formed_outside_call() {
+            self.check_unchecked_patterns();
             self.decls.diagnostics.append(&mut self.diagnostics);
             return;
         }
@@ -3123,6 +3213,7 @@ impl<'a, 'd> Body<'a, 'd> {
             .iter()
             .any(|d| d.code == Some(crate::diag::DiagCode::E0208))
         {
+            self.check_unchecked_patterns();
             self.decls.diagnostics.append(&mut self.diagnostics);
             return;
         }
@@ -3210,6 +3301,7 @@ impl<'a, 'd> Body<'a, 'd> {
             self.decls.out.handlers.insert(node, h.clone());
         }
         self.finish_refine_obligations();
+        self.check_unchecked_patterns();
         self.attach_inference_guidance();
         if self.diagnostics.iter().all(|d| !d.is_error()) {
             let auto: Vec<_> = self
@@ -3234,6 +3326,25 @@ impl<'a, 'd> Body<'a, 'd> {
             }
         }
         self.decls.diagnostics.append(&mut self.diagnostics);
+    }
+
+    /// 本体の検査が義務の判定まで届かなかった道で、保留のパターンが
+    /// 検査されずに残ったまま受理されないようにする。
+    fn check_unchecked_patterns(&mut self) {
+        if self.pattern_checks.is_empty() {
+            return;
+        }
+        let reported = self.diagnostics.iter().any(Diagnostic::is_error)
+            || self.decls.diagnostics.iter().any(Diagnostic::is_error);
+        if !reported {
+            self.diagnostics.push(internal_diagnostic(
+                "check",
+                "pattern annotation check was not reached",
+                None,
+                FaultThread::Stage,
+            ));
+        }
+        self.pattern_checks.clear();
     }
 
     /// 値の式のスロットに、確定した型 `a` と値の項 `t` から関係の型
@@ -6567,7 +6678,135 @@ impl<'a, 'd> Body<'a, 'd> {
         let Some((def, limit, closings)) = self.prepare_refine_obligations() else {
             return;
         };
+        if self.inference_check.is_none() {
+            self.check_pattern_annotations(def, limit);
+        }
         self.check_refine_obligations(def, limit, &closings);
+    }
+
+    /// 本体の注釈の中で保留にしたパターンの正しさを、事実のそろった文脈で確かめる。
+    /// 証明の義務・記録器・報告の手数には入れない局所の検査である。
+    fn check_pattern_annotations(&mut self, def: BindingId, limit: StepLimit) {
+        let checks = std::mem::take(&mut self.pattern_checks);
+        if checks.is_empty() {
+            return;
+        }
+        let links = self.always_kept_links();
+        let string_ty = self.solver.finalize(
+            &super::generate::basic(crate::types::builtin::BuiltinTypeId::STRING),
+            self.decls.resolved,
+        );
+        let to = Ty::refined(
+            string_ty.clone(),
+            BinderName("value".to_string()),
+            Pred::Compare {
+                sort: Sort::Boolean,
+                op: crate::types::refine::Comparison::Eq,
+                left: crate::types::refine::regex_pattern_app(Term::Var(TermVar::Bound(0))),
+                right: Term::Boolean(true),
+            },
+        );
+        let mut checked: HashSet<(ValueCtxId, Term)> = HashSet::new();
+        for (context, pending) in checks {
+            if !checked.insert((context, pending.term.clone())) {
+                continue;
+            }
+            let holds = self
+                .pattern_annotation_context(
+                    context,
+                    &string_ty,
+                    &to,
+                    &pending.assumed,
+                    Some(&pending.term),
+                    &links,
+                )
+                .is_some_and(|ctx| {
+                    let outcome = RefineOutcome {
+                        def,
+                        from: string_ty.clone(),
+                        to: to.clone(),
+                        reason: reason(pending.span, ReasonKind::BindAnnotation),
+                        ctx,
+                        value: Some(pending.term.clone()),
+                    };
+                    match super::refine_query::value_query(&outcome) {
+                        Ok(Some(query)) => matches!(
+                            crate::proof::decide::decide(&query, limit),
+                            Ok(result)
+                                if matches!(
+                                    result.decision,
+                                    crate::proof::outcome::Decision::Proved { .. }
+                                )
+                        ),
+                        Ok(None) | Err(_) => false,
+                    }
+                });
+            if !holds {
+                let diagnostic = super::pattern_validity::unproved_pattern_diagnostic(
+                    Some(self.decls),
+                    pending.span,
+                    &BTreeSet::new(),
+                    false,
+                    pending.order_hint,
+                );
+                self.diagnostics.push(diagnostic);
+            }
+        }
+    }
+
+    fn pattern_annotation_context(
+        &self,
+        context: ValueCtxId,
+        from: &Ty,
+        to: &Ty,
+        assumed: &[Pred],
+        value: Option<&Term>,
+        links: &[u32],
+    ) -> Option<Vec<OutCtxEntry>> {
+        let reads = if assumed.is_empty() {
+            to.clone()
+        } else {
+            let mut shifted = Vec::with_capacity(assumed.len());
+            for fact in assumed {
+                shifted.push(fact.shift(1, 0)?);
+            }
+            Ty::refined(
+                to.clone(),
+                BinderName("value".to_string()),
+                crate::types::refine::and_of_conjuncts(shifted),
+            )
+        };
+        let mut needed = Vec::new();
+        collect_ty_locals(&lift(from), &mut needed);
+        collect_ty_locals(&lift(&reads), &mut needed);
+        if let Some(value) = value {
+            collect_term_locals(value, &mut needed);
+        }
+        let mut present = self.present_locals(context, &needed);
+        let entries = self
+            .recorded_obligation_context(links, context, from, &reads, value)
+            .ok()?;
+        let mut out = self.out_context_entries_checked(entries, context, &mut present)?;
+        let mut ctx: Vec<OutCtxEntry> = assumed
+            .iter()
+            .rev()
+            .map(|pred| OutCtxEntry::Fact {
+                pred: pred.clone(),
+                append: true,
+            })
+            .collect();
+        ctx.append(&mut out);
+        Some(Self::relevant_out_context(
+            &ctx,
+            from,
+            &reads,
+            value,
+            SlotKeep {
+                slots: &self.kept_call_slots,
+                own: None,
+                owner: Some(None),
+            },
+        ))
     }
 
     /// 義務の判定の前の準備（呼び出し結果の閉じ方、事実・関係の実体化、合流の展開）。
@@ -6576,6 +6815,7 @@ impl<'a, 'd> Body<'a, 'd> {
         if self.refine_obligations.is_empty()
             && self.binding_values.is_empty()
             && self.block_exits.is_empty()
+            && self.pattern_checks.is_empty()
         {
             return None;
         }
@@ -7279,7 +7519,24 @@ impl<'a, 'd> Body<'a, 'd> {
                             | RefineVerdict::Mismatch(_)
                             | RefineVerdict::QueryFailed(_) => u32::MAX,
                         };
-                        let diagnostic = self.refuted_diagnostic(&outcome, site_index, proof);
+                        let diagnostic = if super::pattern_validity::leaf_is_pattern_goal(
+                            &outcome,
+                            site_index,
+                            &self.decls.out.data_variances,
+                        ) {
+                            let expression = super::pattern_validity::find_value_expr(
+                                self.decls.asts,
+                                outcome.reason.span,
+                                outcome.reason.node,
+                            );
+                            super::pattern_validity::ordinary_pattern_diagnostic(
+                                self.decls,
+                                expression,
+                                outcome.reason.span,
+                            )
+                        } else {
+                            self.refuted_diagnostic(&outcome, site_index, proof)
+                        };
                         self.diagnostics.push(diagnostic);
                     }
                     // steps の超過（E0475）と係数の表現外（E0481）は、証明の手続きを

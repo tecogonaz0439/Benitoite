@@ -1,0 +1,9 @@
+// 誤った形のリテラルを String.matches のパターンに渡す拒否。閉じていない
+// 文字の集まりの終わりとしてリテラルの閉じる引用符を指す。
+function probe(text: String) -> Boolean
+  return String.matches(text: text, pattern: "[")
+end function
+
+function main() -> Unit
+  ()
+end function

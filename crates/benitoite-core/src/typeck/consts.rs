@@ -509,7 +509,10 @@ pub(super) fn argument(d: &Decls<'_>, e: &Expr, budget: &mut EvalBudget) -> Cons
 /// パターンの位置に書かれた定数の文字列式の値。元の式の形だけから、AST と
 /// 定数宣言の本体を評価する。値の計算の上限は定数の検査と同じ。
 pub(super) enum PatternString {
-    Known(String),
+    Known {
+        value: String,
+        origins: BTreeSet<BindingId>,
+    },
     Unknown,
     BudgetExceeded,
     Invalid,
@@ -532,7 +535,10 @@ pub(super) fn pattern_string(d: &Decls<'_>, e: &Expr) -> PatternString {
         cache: BindingMap::default(),
     };
     match eval_source(d, e, &mut state) {
-        Ok(V::String(value)) => PatternString::Known(value),
+        Ok(V::String(value)) => PatternString::Known {
+            value,
+            origins: std::mem::take(&mut state.budget.origins),
+        },
         Ok(_) => PatternString::Unknown,
         Err(EvalError::Limit(..)) => PatternString::BudgetExceeded,
         Err(EvalError::Unavailable) => PatternString::Unknown,

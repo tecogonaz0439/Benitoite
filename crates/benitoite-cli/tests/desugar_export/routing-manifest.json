@@ -23268,6 +23268,66 @@
   },
   {
     "group": "golden",
+    "name": "testdata/types/pattern-e0482-constructed-constant.bnt",
+    "version": 29,
+    "excluded": [
+      "Some(E0482)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/pattern-e0482-invalid-literal.bnt",
+    "version": 29,
+    "excluded": [
+      "Some(E0482)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/pattern-e0482-outside-dialect.bnt",
+    "version": 29,
+    "excluded": [
+      "Some(E0482)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/pattern-e0482-stacked-repeat.bnt",
+    "version": 29,
+    "excluded": [
+      "Some(E0482)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/pattern-e0482-type-predicate-variable.bnt",
+    "version": 29,
+    "excluded": [
+      "Some(E0482)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/pattern-e0482-unknown-variable.bnt",
+    "version": 29,
+    "excluded": [
+      "Some(E0482)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
     "name": "testdata/warnings/local-width-intervals.bnt",
     "version": 29,
     "excluded": [],

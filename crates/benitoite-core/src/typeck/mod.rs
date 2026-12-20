@@ -802,6 +802,7 @@ mod limits;
 #[doc(hidden)]
 pub const MAX_TYPE_DEPTH: usize = limits::MAX_TYPE_DEPTH;
 mod pattern_ext;
+mod pattern_validity;
 mod reachable;
 mod records;
 mod refinement_check;

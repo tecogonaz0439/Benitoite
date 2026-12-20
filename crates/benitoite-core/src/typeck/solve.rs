@@ -746,6 +746,10 @@ impl Solver {
         }
         v
     }
+    /// 型変数の代表の番号。代表が替わっても同じ鍵になるよう、表の鍵に使う。
+    pub(super) fn representative(&self, v: TyVar) -> TyVar {
+        self.root(v)
+    }
     fn node(&self, v: TyVar) -> Option<&Var> {
         self.vars.get(usize::try_from(self.root(v).0).ok()?)
     }

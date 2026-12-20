@@ -66,6 +66,7 @@ pub(super) fn pattern(ctx: &mut Body<'_, '_>, p: &Pattern) -> ITy {
             );
             for child in p.before.iter().chain(&p.after) {
                 let found = ctx.pattern(child);
+                ctx.solver.record_value(&found, &elem);
                 equal(ctx, elem.clone(), found, child.span(), ReasonKind::Pattern);
             }
             if let Some(rest) = &p.rest {

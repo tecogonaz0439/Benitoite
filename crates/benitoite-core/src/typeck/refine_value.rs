@@ -131,7 +131,8 @@ pub(super) fn use_pattern_constant(ctx: &mut Body<'_, '_>, e: &Expr) -> Option<V
             .insert(e.id(), std::sync::Arc::<str>::clone(&value));
         return Some(ValueCandidate::Term(Term::String(value)));
     }
-    let super::consts::PatternString::Known(value) = super::consts::pattern_string(ctx.decls, e)
+    let super::consts::PatternString::Known { value, .. } =
+        super::consts::pattern_string(ctx.decls, e)
     else {
         return None;
     };

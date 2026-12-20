@@ -1995,6 +1995,30 @@ A record field's type may refer to earlier fields only in the field's top-level 
 
 The proof stopped because a coefficient it needed does not fit in a signed 128-bit integer. Raising the limit with `@proofSteps(n)` does not change this result. Use smaller constants, move the large arithmetic out of the refinement, or split the condition with `if` or `match`.
 
+## E0482
+
+- Kind: check (error)
+- Message: invalid regular expression pattern: {reason}
+- Label: invalid pattern
+- `constant`: constant declared here
+- `origins_omitted`: {omitted} other constant declarations omitted
+- `help_malformed`: close each group, character class, and repetition correctly, and write `\\` before a bare symbol used as a literal character
+- `help_nested`: write `a**` as `a*`, `a+?` as `a+`, and `a{2}{3}` as `(a{2}){3}`
+- `help_dialect_digit`: write `[0-9]` instead of `\d`
+- `help_dialect_word`: write `[A-Za-z0-9_]` instead of `\w`
+- `help_dialect_space`: write `[ \t\n\r]` instead of `\s`
+- `help_dialect_anchors`: remove `^` and `$`; a pattern is always matched against the whole text
+- `help_dialect_set`: write `&` or `~` only once; `&&` and `~~` are not part of the pattern dialect
+- `help_dialect_other`: use syntax supported by the pattern dialect, or use the `Regex` module for the `regex` dialect
+- `help_size`: reduce repetition counts or split the pattern
+- `help_depth`: reduce the nesting of groups
+- `help_repeat`: keep the repetition count at most 1,000
+- `help_unknown`: give the value the type `String{p | String.isPattern(p)}`, use it in the branch of `if String.isPattern(p)`, or check it with `String.parsePattern`
+- `help_const_type`: write `String{p | String.isPattern(p)}` as the constant's type
+- `help_order`: write the `String.isPattern` condition before `String.matches`
+
+A regular expression pattern passed to String.matches or required by a predicate must use the supported dialect and be valid. Matching is always over the whole text. A literal invalid pattern is rejected before execution; a variable pattern is accepted when its type proves String.isPattern or when a branch fact or earlier condition establishes it. String.isPattern reports false and String.parsePattern returns Result.Error at runtime rather than producing a diagnostic.
+
 ## E0501
 
 - Kind: check (error)

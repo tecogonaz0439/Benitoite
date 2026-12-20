@@ -1,0 +1,8 @@
+// 繰り返しの記号を直に重ねたリテラルをパターンに渡す拒否。後ろの記号を消す編集を示す。
+function probe(text: String) -> Boolean
+  return String.matches(text: text, pattern: "a**")
+end function
+
+function main() -> Unit
+  ()
+end function

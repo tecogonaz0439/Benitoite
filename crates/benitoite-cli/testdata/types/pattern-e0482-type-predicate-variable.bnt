@@ -1,0 +1,8 @@
+// 型の述語の中の変数のパターンが正しいと分からない拒否。型を書いた位置で断る。
+function probe(pattern: String, text: String{s | String.matches(text: s, pattern: pattern)}) -> Unit
+  ()
+end function
+
+function main() -> Unit
+  ()
+end function

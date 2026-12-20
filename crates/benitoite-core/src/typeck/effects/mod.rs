@@ -155,6 +155,7 @@ fn try_expr(ctx: &mut Body<'_, '_>, e: &TryExpr) -> ITy {
     // （パイプ・後で解く名前付きの呼び出しなど）だけ、新しい変数にして
     // `Constraint::Try` の解く段で決める。
     let result = ctx.fresh_ty();
+    ctx.remember_try_pattern(&result, &target);
     ctx.try_owners.insert(e.id, ctx.return_owner);
     ctx.add(Constraint::Try {
         target,

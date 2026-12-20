@@ -1,0 +1,8 @@
+// 方言の外のエスケープを直接のリテラルに書いた拒否。誤りの文字と、直す編集を示す。
+function probe(text: String) -> Boolean
+  return String.matches(text: text, pattern: "\\d")
+end function
+
+function main() -> Unit
+  ()
+end function

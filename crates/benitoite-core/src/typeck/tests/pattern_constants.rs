@@ -40,7 +40,7 @@ fn typecheck_files(files: &[(&str, &str)]) -> (LoadOutput, ResolveOutput, Vec<Di
 
 fn evaluate_constant(files: &[(&str, &str)], name: &str) -> String {
     match constant_pattern(files, name) {
-        PatternString::Known(value) => value,
+        PatternString::Known { value, .. } => value,
         PatternString::Unknown => panic!("{name}: 定数式として評価できない"),
         PatternString::BudgetExceeded => panic!("{name}: 値の評価の上限を超えた"),
         PatternString::Invalid => panic!("{name}: 定数式の評価が失敗した"),
@@ -79,7 +79,7 @@ fn find_constant<'a>(load: &'a LoadOutput, name: &str) -> &'a Expr {
 
 fn pattern_outcome(result: PatternString) -> Result<String, &'static str> {
     match result {
-        PatternString::Known(value) => Ok(value),
+        PatternString::Known { value, .. } => Ok(value),
         PatternString::Unknown => Err("unknown"),
         PatternString::BudgetExceeded => Err("budget"),
         PatternString::Invalid => Err("invalid"),
@@ -280,9 +280,19 @@ end function
         .filter(|d| d.is_error())
         .map(|d| d.code)
         .collect::<Vec<_>>();
-    // パターンを読む目標（regexMatch・regexPattern）だけが定数の値を受け取る。
-    // charactersIn と等号の目標は、これまでどおり定数の値を渡さない。
-    assert_eq!(errors, vec![Some(C::E0474); 4], "{diagnostics:#?}");
+    // パターンを読む目標（regexMatch・regexPattern）だけが定数の値を受け取り、
+    // 誤ったパターンは E0482 になる。charactersIn と等号の目標は、これまでどおり
+    // 定数の値を渡さない。
+    assert_eq!(
+        errors,
+        vec![
+            Some(C::E0482),
+            Some(C::E0482),
+            Some(C::E0474),
+            Some(C::E0474)
+        ],
+        "{diagnostics:#?}"
+    );
 }
 
 #[test]
@@ -433,7 +443,7 @@ const nested: String = interpolated + character
         .collect();
     for (name, expression) in &expressions {
         let pattern = pattern_string(&decls, expression);
-        let PatternString::Known(value) = pattern else {
+        let PatternString::Known { value, .. } = pattern else {
             panic!("{name}: pattern_string failed");
         };
         let crate::types::ConstValue::String(expected) = checked.get(name).unwrap() else {
@@ -581,7 +591,7 @@ end function
         .collect::<Vec<_>>();
     assert_eq!(errors.len(), 18, "{diagnostics:#?}");
     assert!(
-        errors.iter().all(|code| *code == Some(C::E0474)),
+        errors.iter().all(|code| *code == Some(C::E0482)),
         "{diagnostics:#?}"
     );
 }
@@ -1189,9 +1199,7 @@ end function
         let errors: Vec<_> = diagnostics.iter().filter(|d| d.is_error()).collect();
         assert!(!errors.is_empty(), "{body}");
         assert!(
-            errors
-                .iter()
-                .all(|d| matches!(d.code, Some(C::E0474 | C::E0475))),
+            errors.iter().all(|d| matches!(d.code, Some(C::E0482))),
             "{body}: {errors:#?}"
         );
     }
