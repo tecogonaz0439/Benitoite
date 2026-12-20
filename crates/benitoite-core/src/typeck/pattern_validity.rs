@@ -864,3 +864,25 @@ pub(super) fn ordinary_pattern_diagnostic(
         }
     }
 }
+
+/// 値が定数の式で、解析に失敗するときだけ、`ordinary_pattern_diagnostic` と同じ
+/// E0482 を返す。正しいパターンや値の分からない式には `None` を返す。
+pub(super) fn invalid_constant_pattern_diagnostic(
+    decls: &Decls<'_>,
+    expression: Option<&Expr>,
+) -> Option<Diagnostic> {
+    let expression = expression?;
+    let PatternString::Known { value, origins } = super::consts::pattern_string(decls, expression)
+    else {
+        return None;
+    };
+    let error = parse_pattern_text(&value).err()?;
+    Some(invalid_pattern_diagnostic(
+        Some(decls),
+        expression,
+        expression.span(),
+        &value,
+        error,
+        &origins,
+    ))
+}

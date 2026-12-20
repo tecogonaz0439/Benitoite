@@ -30,6 +30,7 @@ All examples import the IO modules under `Benitoite.Unofficial`, because those m
 - [Collections](#collections)
 - [Concrete and generic containers](#concrete-and-generic-containers)
 - [Refined joins and inferred types](#refined-joins-and-inferred-types)
+- [Validating a user-supplied pattern](#validating-a-user-supplied-pattern)
 - [Records and data types](#records-and-data-types)
 - [Writing tests](#writing-tests)
 - [Static interpolation formats](#static-interpolation-formats)
@@ -766,6 +767,33 @@ end function
 Top-level function signatures are never inferred; annotated lambda parameters, type arguments with a default base layer (for example invariant `Reference.new` contents), type-class-constrained type arguments, `@external` function type arguments, and `Failure.raise` type arguments are not inferred.
 
 A cutoff in a candidate join or inference query drops that candidate or inference attempt without reporting E0475; only the final ordinary proof query reports E0475. Raise the limit with `@proofSteps(n)` only where that attribute is allowed, and otherwise state an intermediate fact or split the condition. If a package setting or the command line supplies the limit, adjust that setting.
+
+## Validating a user-supplied pattern
+
+When the pattern comes from user input, check it with `String.parsePattern` and handle `Result.Error` instead of passing a plain string to `String.matches`. The success value has type `String{p | String.isPattern(p)}` and can be used as a pattern; on failure, `String.PatternError.position` and `String.PatternError.reason` describe the problem.
+
+```benitoite
+import Benitoite.Unofficial.IO.Console
+
+function classify(source: String, text: String) -> String
+  return match String.parsePattern(source) with
+    case Result.Ok(pattern) ->
+      if String.matches(text: text, pattern: pattern) then "match" else "no match" end if
+    case Result.Error(error) ->
+      "invalid pattern at ${String.PatternError.position(error)}"
+  end match
+end function
+
+function main() -> Unit uses Console.Write
+  Console.writeLine(classify(source: "[0-9]+", text: "123"))
+  Console.writeLine(classify(source: "[", text: "123"))
+end function
+```
+
+```output
+match
+invalid pattern at 1
+```
 
 ## Records and data types
 

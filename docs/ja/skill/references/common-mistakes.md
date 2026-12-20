@@ -1,6 +1,6 @@
 # Benitoite でよくある誤り
 
-> この文書は、[英語版](../../../../crates/benitoite-cli/skill/references/common-mistakes.md)（`crates/benitoite-cli/skill/references/common-mistakes.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/references/common-mistakes.md`（blob `67fe31bbdd499085c5231c87d845a798203a988e`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../../../crates/benitoite-cli/skill/references/common-mistakes.md)（`crates/benitoite-cli/skill/references/common-mistakes.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/references/common-mistakes.md`（blob `a4a95adb159f7759213e13c1426ba7bb10335c6d`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 <!--
 このファイルのコードの例の検査の方法（tests/skill_examples.rs）:
@@ -542,6 +542,104 @@ b
 ## 定数の正規表現
 
 不正な定数の source を使う Regex.compile の直接呼び出しは、テストや match の内側でも E0457（構文）または E0458（実行時のコンパイル制限）で拒否する。取り込みの別名も対象である。トップレベルの const は引き続き Regex.compile を呼べない（E0433）。Result.Error のテストには、String を引数に取る通常の関数内で Regex.compile(source) を呼び、不正なパターンをその関数へ渡す。動的入力、局所の関数値、穴、パイプは実行時の検査を保つ。追加検査の予算を超えても実行時に残す。検査の成功によって Result を除いたり、コンパイル済みのパターンを埋め込んだりはしない。
+
+## `String.matches` のパターンの中の `^`・`$` と省略した文字の類
+
+`String.matches` は常に対象の全体を調べ、`Regex` モジュールより小さい方言を使う。`^` や `$`、`\d`、`\w`、`\s` は書かない。アンカーを除き、`[0-9]`、`[A-Za-z0-9_]`、`[ \t\n\r]` と書く:
+
+```benitoite error
+function digits(text: String) -> Boolean
+  return String.matches(text: text, pattern: r"^\d+$")
+end function
+
+function main() -> Unit
+  ()
+end function
+```
+
+```diagnostic
+error[E0482]: invalid regular expression pattern: pattern uses syntax outside the supported dialect
+```
+
+```benitoite check
+function digits(text: String) -> Boolean
+  return String.matches(text: text, pattern: r"[0-9]+")
+end function
+
+function main() -> Unit
+  bind _ <- digits("123")
+end function
+```
+
+## `Regex.isMatch` と `String.matches` が調べる部分の違い
+
+`String.matches` は対象の全体がパターンに一致するかを返す。`Regex.isMatch` は対象の一部が一致するかを返し、そのパターンは先に実行時の `Regex.compile` でコンパイルしなければならず、`Regex.compile` は `Result` を返す。部分の一致を調べたいなら `Regex.isMatch` を使い、対象の全体を調べたいなら `String.matches` を使う。
+
+```benitoite
+import Benitoite.Unofficial.IO.Console
+
+function hasDigits(text: String) -> Boolean
+  return String.matches(text: text, pattern: "[0-9]+")
+end function
+
+function main() -> Unit uses Console.Write
+  Console.writeLine(if hasDigits("abc123") then "has digits" else "no digits" end if)
+end function
+```
+
+```output
+no digits
+```
+
+```benitoite
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.Regex
+
+function hasDigits(text: String) -> Boolean
+  return match Regex.compile("[0-9]+") with
+    case Result.Ok(pattern) -> Regex.isMatch(pattern: pattern, text: text)
+    case Result.Error(_) -> false
+  end match
+end function
+
+function main() -> Unit uses Console.Write
+  Console.writeLine(if hasDigits("abc123") then "has digits" else "no digits" end if)
+end function
+```
+
+```output
+has digits
+```
+
+## 注釈の無い定数をリストの要素のパターンに使う誤り
+
+行き先の型が後で決まる位置（リストの要素など）では、値が正しいパターンでも、注釈の無い定数をパターンに使えない。定数に篩付きの型を書く:
+
+```benitoite error
+type Pattern = String{p | String.isPattern(p)}
+const plain: String = "[0-9]+"
+function many(ps: List[Pattern]) -> Unit
+  ()
+end function
+function main() -> Unit
+  many(ps: [plain])
+end function
+```
+
+```diagnostic
+error[E0482]: invalid regular expression pattern: cannot prove that the pattern value is valid
+```
+
+```benitoite check
+type Pattern = String{p | String.isPattern(p)}
+const pattern: Pattern = "[0-9]+"
+function many(ps: List[Pattern]) -> Unit
+  ()
+end function
+function main() -> Unit
+  many(ps: [pattern])
+end function
+```
 
 ## 検査済みの Scope を権限と見なす
 

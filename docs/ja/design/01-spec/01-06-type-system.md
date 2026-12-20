@@ -1,6 +1,6 @@
 # 型システム
 
-> この文書は、[英語版](../../../design/01-spec/01-06-type-system.md)（`docs/design/01-spec/01-06-type-system.md`）の日本語の訳である。訳の元: 英語版 `docs/design/01-spec/01-06-type-system.md`（blob `473649897db16a1dcff1de5fcb6a28050eed3263`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/01-spec/01-06-type-system.md)（`docs/design/01-spec/01-06-type-system.md`）の日本語の訳である。訳の元: 英語版 `docs/design/01-spec/01-06-type-system.md`（blob `a44efdf80baf124620b047d8b876015d9a86dcf4`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -109,8 +109,11 @@
 - データ型の生成した構成子の検査（`Shape.isCircle(s)` など）は、引数が対応するデータ型の値のときに述語になる。生成した構成子の検査は利用者のプログラムで宣言したデータ型についてだけ作り、標準ライブラリ（standard library）の `Option`・`Result` などのデータ型には無い。ふつうの関数は、名前が検査に見えても述語の呼び出しにならない。`Option.isSome` と `Option.isNone` はふつうの標準ライブラリ（standard library）の関数であり、述語に書けない。
 - `Float` と `Float32` の分類の検査（`isNaN`・`isFinite`・`isInfinite`・`isPositiveInfinity`・`isNegativeInfinity`・`isPositiveZero`・`isNegativeZero`）は、幅の合う値への述語になる。
 - `String.charactersIn(text: t, minimum: lo, maximum: hi)` は、両端が文字リテラルのときに限って述語になる。`Scope.pathMatches(pattern: pat, path: p)` と `Scope.hostMatches(pattern: pat, host: h)` は、`pat` が文字列リテラルで（パスの場合は絶対パターンで）あるときに限って述語になる。p と h の sort は `String` か、対応する範囲付きの対象の sort である。
+- `String.matches(text: t, pattern: p)` と `String.isPattern(t)` は、`t` と `p` が `String` の sort を持つときに述語になる。`String.matches` は `t` の全体がパターン `p` に一致するときに成り立つ。`String.isPattern` は `t` が対応する方言と上限の下で正しいパターンであるときに成り立つ。パターン `p` は、文字列リテラル、検査のときに計算する定数式、型を書いた位置で `String.isPattern` が示されている項、または `String.parsePattern` の `Result.Ok` の枝の値でなければならない。不正な定数のパターンは E0482 とし、それ以外の式の形は E0469 とする。
 
-【決定】篩の述語の呼び出しで書く名前付きの引数のラベルは、解決した標準の署名の宣言した引数の名前と照合する。対象は measure、公開の `Range` とレコードの欄の射影、生成した構成子の検査、`Float`・`Float32` の分類の検査、`String.charactersIn`、`Scope.pathMatches`、`Scope.hostMatches`、複数引数の演算子の関係である。宣言した引数の名前でないラベルはラベル位置の E0451 とし、未知のラベルと未指定の宣言名が一つずつ残るときは、ラベルを宣言した名前に置き換える修正案を付ける。正しいラベルと位置指定の引数は受理する。通常の呼び出しと別名の E0451 も同じ一意の置き換えの規則を使う。
+【決定】型の述語の中の定数でないパターンの項は、型を書いた位置の値の文脈（前の引数、囲む型の別名の値引数、前のレコードの欄、およびその篩付きの型を適用するときの連言の左側の条件）から `String.isPattern` を示せるか、本体の注釈では型の推論の後にその注釈の位置の事実から示せるときにだけ受理する。この検査は処理系だけが行い、証明の義務も交換の照会も作らない。Lean は解析できないパターンの文字列を `false` と評価して述語を全域のまま扱う。検査は受理するプログラムを減らすだけなので、Lean の受理との一致を保つ。解析に失敗する定数のパターンは、定数宣言の位置を添えた E0482 をその定数の式に付ける。正しいと示せないパターンの項は、パターンの値が正しいと示せないという理由の E0482 にする。
+
+【決定】篩の述語の呼び出しで書く名前付きの引数のラベルは、解決した標準の署名の宣言した引数の名前と照合する。対象は measure、公開の `Range` とレコードの欄の射影、生成した構成子の検査、`Float`・`Float32` の分類の検査、`String.charactersIn`、`String.matches`、`String.isPattern`、`Scope.pathMatches`、`Scope.hostMatches`、複数引数の演算子の関係である。宣言した引数の名前でないラベルはラベル位置の E0451 とし、未知のラベルと未指定の宣言名が一つずつ残るときは、ラベルを宣言した名前に置き換える修正案を付ける。正しいラベルと位置指定の引数は受理する。通常の呼び出しと別名の E0451 も同じ一意の置き換えの規則を使う。
 
 【決定】レコードの宣言では、欄の頂上の篩が前の欄を参照できる。それはレコード全体の述語の一部となり、構築と更新で再び検査する。欄自身と後の欄への参照は E0343 とする。欄の型の内側の篩（型引数や関数型の内側など）は、前の欄を参照できない（E0480）。
 

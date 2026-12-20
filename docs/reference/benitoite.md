@@ -943,7 +943,7 @@ Inside the defining package, patterns covering every declared constructor can be
 
 The package boundary is the same as for `public(package)`: the starting script and its root modules form one package, the standard library and prelude form another, and each dependency's internal modules belong to that dependency. Importing a type into another module of the same package does not make the use external.
 
-The standard library marks `IOErrorKind`, `NetworkErrorKind`, `Json.ParseError`, `Json.Codec.ConversionError`, and `Csv.ParseError` as extensible. `Result` and `Option` themselves remain closed: `Result.Ok(value)` and `Result.Error(error)` cover both cases when their contents are bound as variables. `String` error values keep the ordinary string-pattern rules; the opaque `IOError` and `NetworkError` have no constructors to match.
+The standard library marks `IOErrorKind`, `NetworkErrorKind`, `Json.ParseError`, `Json.Codec.ConversionError`, `Csv.ParseError`, `String.PatternError`, and `String.PatternErrorReason` as extensible. `Result` and `Option` themselves remain closed: `Result.Ok(value)` and `Result.Error(error)` cover both cases when their contents are bound as variables. `String` error values keep the ordinary string-pattern rules; the opaque `IOError` and `NetworkError` have no constructors to match.
 
 For an extensible record, `ParseError(message: text, ..)` covers only the known record shape; `..` omits current fields. Outside its package, add a variable or `_` branch to `match`. A destructuring `bind` or `shadow` must always match, so using just that record pattern reports `E0607`; use a getter or a `match` with a branch for future shapes. Construction, updates, and getters keep their declared field contracts. The attribute does not guarantee compatibility when record fields are added or changed.
 
@@ -986,7 +986,7 @@ To attach a predicate to a type, see [Refinement types](#refinement-types) in th
 
 Top-level constant evaluation accounts for storage of direct constant references as well as evaluated values. Programs with many constant dependencies may therefore reach the evaluation limit (E0435) earlier than in 0.0.8.
 
-A direct call to the standard `Regex.compile` also checks a known constant `source`. A syntax error is E0457; the same compilation limit used at runtime is E0458. An import alias still refers to the standard binding. This does not permit `Regex.compile` in a top-level `const` (E0433), and it does not propagate local `bind` values or evaluate arbitrary pure functions.
+A direct call to the standard `Regex.compile` also checks a known constant `source`. A syntax error is E0457; the same compilation limit used at runtime is E0458. An import alias still refers to the standard binding. This does not permit `Regex.compile` in a top-level `const` (E0433), and it does not propagate local `bind` values or evaluate arbitrary pure functions. To check a regular expression statically, use `String.matches` ([String patterns](#string-patterns)).
 
 Direct calls to `Scope.checkHost`, `Scope.checkPath`, `Scope.checkEndpoint`, `Scope.checkPathIn`, and `Http.checkRequestIn` also reject known invalid arguments. E0459 identifies a malformed pattern, E0460 a malformed target, E0461 invalid port bounds or a port outside 0..65535, and E0462 a target outside its supplied condition. Known parts are checked even when other arguments are dynamic: Endpoint checks host membership when its two strings are known and port membership when its three integers are known. `Http.checkRequestIn` checks its known host pattern and port bounds here; URL parsing remains a runtime check. The projections `Scope.pathInValue` and `Http.requestInValue` have no condition arguments for this additional check. A rejected call would return `Result.Error` for every possible value of the unknown arguments. See [Scope](#scope) for its spelling rules and guarantees. These extra constant diagnostics are separate from the required scope admission checks described under [Scoped values and IO](#scoped-values-and-io); runtime checking of dynamic inputs does not bypass those required checks.
 
@@ -1103,11 +1103,12 @@ Seven standard functions can be used as terms. They are called *measures*; each 
 | `Set.size(s)` | `Set[T]` | number of elements |
 | `Character.toInteger(c)` | `Character` | Unicode scalar value |
 
-Four kinds of calls can be used directly as predicates:
+Six kinds of calls can be used directly as predicates:
 
 - a *constructor test* generated for a data type, such as `Shape.isCircle(s)`: the argument must be a value of that data type. Generated constructor tests are produced only for data types declared in user programs; standard-library data types such as `Option` and `Result` have none. Ordinary functions are not predicate calls, even when their names look like tests; for example, `Option.isSome` and `Option.isNone` cannot be written inside a predicate.
 - the `Float` and `Float32` classification tests `isNaN`, `isFinite`, `isInfinite`, `isPositiveInfinity`, `isNegativeInfinity`, `isPositiveZero`, and `isNegativeZero`, applied to a value of the matching width, such as `Float.isFinite(y)`;
 - `String.charactersIn(text: t, minimum: 'a', maximum: 'z')`, where both bounds must be character literals;
+- `String.matches(text: t, pattern: P)`, which holds when the whole of the `String` term `t` matches the pattern `P`, and `String.isPattern(t)`, which holds when the `String` term `t` is a valid pattern; see [String patterns](#string-patterns) for the supported dialect and for the forms allowed as `P`;
 - `Scope.pathMatches(pattern: "/data/**", path: p)` and `Scope.hostMatches(pattern: "192.168.1.0/24", host: h)`, where the pattern must be a string literal and, for paths, an absolute pattern.
 
 ```benitoite check
@@ -1123,6 +1124,7 @@ type Lowercase = String{t | String.charactersIn(text: t, minimum: 'a', maximum: 
 type DataPath = String{p | Scope.pathMatches(pattern: "/data/**", path: p)}
 type ShortText = String{t | 1 <= String.characterCount(t) and String.byteLength(t) <= 64}
 type Finite = Float{y | Float.isFinite(y)}
+type Digits = String{t | String.matches(text: t, pattern: "[0-9]+")}
 
 function main() -> Unit
   bind c: CircleOnly <- Shape.Circle(1.0)
@@ -1130,12 +1132,274 @@ function main() -> Unit
   bind p: DataPath <- "/data/x.txt"
   bind s: ShortText <- "hi"
   bind f: Finite <- 1.5
+  bind digits: Digits <- "123"
 end function
 ```
 
 Anything else inside a predicate is rejected with E0469: `/`; `div` or `mod` with a non-constant divisor; a product of two non-literals such as `a * b`; a call to an ordinary function, including a user-defined predicate function; a constant name used as a term (write the literal instead); an `if`, a `match`, a lambda, or a list or record literal; and a measure applied to a computed value (E0470). A value of a type parameter type has no comparable sort, so it cannot appear in a comparison inside a predicate.
 
 List patterns use the internal logical functions `listAt` and `listSlice` together with list observation equality: only the elements of a list pattern are related to `listAt` of the scrutinee and its rest part to `listSlice` of the scrutinee, and list bindings and record list accessors preserve both the length and the observable equality of lists. An ordinary `List.at` call is not related to `listAt` in refinements. These internal names are not written in predicates; write `List.at` in an ordinary expression or match the list with a pattern when the refinement needs element facts. Ordinary integer `div` and `mod` expressions carry the result relations `result = intDiv(a, b)` and `result = intMod(a, b)` in the refinement layer, including for non-constant divisors, so their results can satisfy predicates about the same quotient or remainder.
+
+#### String patterns
+
+`String.matches(text: t, pattern: P)` returns whether the whole of `t` matches the regular expression `P`; it does not search for a substring. It is distinct from `Regex.isMatch` in `Benitoite.Unofficial.Regex`, which takes a `Regex.Pattern` compiled at runtime by `Regex.compile` (returning a `Result`) and tests whether some part of the text matches. Use `String.matches` when the pattern is known and you want static checking and whole-text matching, and use the `Regex` module when you need runtime compilation, partial matches, captures, or the wider `regex` dialect.
+
+```benitoite check
+import Benitoite.Unofficial.Regex
+
+function digitsOnly(text: String) -> Boolean
+  return String.matches(text: text, pattern: "[0-9]+")
+end function
+
+function anyDigits(text: String) -> Boolean
+  return match Regex.compile("[0-9]+") with
+    case Result.Ok(pattern) -> Regex.isMatch(pattern: pattern, text: text)
+    case Result.Error(_) -> false
+  end match
+end function
+
+function main() -> Unit
+  bind _ <- digitsOnly("123")
+  bind _ <- anyDigits("abc123")
+end function
+```
+
+The pattern dialect is smaller than the `regex` dialect of the `Regex` module. A pattern is matched against the whole text, so write neither `^` nor `$`. Concatenation, alternation `|`, grouping `(...)`, empty alternatives, repetition `*`, `+`, `?`, `{m}`, `{m,n}`, and `{m,}` with `0 <= m <= n <= 1000`, `.` for any scalar value except newline, character classes `[...]` and `[^...]` with ranges and escaped metacharacters, and the escapes `\n`, `\t`, `\r`, `\u{...}` (one to six hexadecimal digits naming a Unicode scalar value), and `\` before a metacharacter are supported. Raw strings such as `r"[0-9]+"` avoid doubling backslashes in source. The following table lists boundary cases and common dialect changes.
+
+| Form | Result | Note or write instead |
+|---|---|---|
+| `""`, `()`, `(a\|)`, `(\|)`, `(\|a)` | accepted | The empty pattern and empty alternatives match the empty string. |
+| `[]`, `[^]` | E0482 `malformed pattern` | An empty character class is rejected. |
+| `[a-]`, `[-a]`, `[a-z-]` | accepted | `-` immediately after `[` or `[^`, or immediately before `]`, is a literal character. |
+| `[z-a]` | E0482 `malformed pattern` | A range must have its lower endpoint no greater than its upper endpoint. |
+| `[a-a]` | accepted | A single-character range. |
+| `[\u{D7FF}-\u{E000}]` | accepted | A range crossing the surrogate range matches only `U+D7FF` and `U+E000`; surrogates are not scalar values. |
+| bare `{`, `}`, `]` | E0482 `malformed pattern` | Escape a metacharacter with `\` to use it literally. |
+| `/` | accepted | `/` is an ordinary character, inside or outside a character class. |
+| unmatched `(`, `)` | E0482 `malformed pattern` | Close every group and remove a closing parenthesis that has no opening one. |
+| `^` and `$` outside a character class | E0482 `pattern uses syntax outside the supported dialect` | Remove them; matching is always over the whole text. `\^` and `\$` are literal characters. |
+| `a{,3}` | E0482 `malformed pattern` | Write `a{0,3}`. |
+| `a**`, `a+?`, `a{2}{3}` | E0482 `repetition operators cannot be stacked` | Write `a*`, `a+`, and `(a{2}){3}`. |
+| `a{0}`, `a{0,0}`, `a{1000}`, `a{0,1000}`, `a{1000,}` | accepted | Repetition counts are at most 1,000. |
+| `a{1001}`, `a{0,1001}`, `a{1001,}` | E0482 `repetition count exceeds the limit of 1000` | Keep the repetition count at most 1,000. |
+| `a{5,3}` | E0482 `malformed pattern` | The lower bound must not exceed the upper bound. |
+| `\u{000041}`, `\u{0}` | accepted | One to six hexadecimal digits, including leading zeros. |
+| `\u{}`, `\u{1234567}` | E0482 `malformed pattern` | Use one to six hexadecimal digits. |
+| `\u{110000}`, `\u{D800}` | E0482 `pattern uses syntax outside the supported dialect` | `\u{...}` must name a Unicode scalar value. |
+| `\n`, `\t`, `\r`, an actual newline, `.` | accepted | These escapes denote their characters; `.` matches any scalar value except newline. |
+| `\d`, `\w`, `\s` | E0482 `pattern uses syntax outside the supported dialect` | Write `[0-9]`, `[A-Za-z0-9_]`, and `[ \t\n\r]` respectively. |
+| `\p{L}`, `\b`, `\1`, `\/` | E0482 `pattern uses syntax outside the supported dialect` | Use syntax of the supported dialect, or use the `Regex` module for the `regex` dialect. |
+| `[^\u{0}-\u{D7FF}\u{E000}-\u{10FFFF}]` | accepted | The complement of every scalar value is an empty class. |
+| `[a&&b]`, `[a~~b]` | E0482 `pattern uses syntax outside the supported dialect` | Write `&` or `~` only once inside a character class. `[a&b]`, `a&&b`, and `a~~b` are accepted. |
+| `a-b,c`, `[[]` | accepted | Outside a character class `-` and `,` are ordinary characters; `[` is an ordinary character inside a class. |
+| 4,096 expanded size; 100 nested groups | accepted | The limits apply to expanded size and group nesting. |
+| 4,097 expanded size | E0482 `pattern exceeds the size limit of 4096` | Reduce repetition counts or split the pattern. |
+| 101 nested groups | E0482 `pattern exceeds the nesting depth limit of 100` | Reduce the nesting of groups. |
+
+The expanded size of a pattern counts a character, character class, or `.` as 1; a concatenation or alternation has the sum of its parts; `*`, `+`, and `?` have the size of their operand; `{m}` and `{m,}` have the size of their operand multiplied by `m`, and `{m,n}` by `n`, with 1 used for 0. The expanded size must be at most 4,096, groups may be nested at most 100 deep, and repetition counts may be at most 1,000. Matching takes time proportional to the length of the text times the size of the pattern.
+
+A value passed as `pattern` must be known to be a valid pattern. Four forms provide such a value:
+
+- A constant expression: a string literal, a constant name, `+` concatenation of strings, or interpolation without a numeric format. The checker computes the value and verifies the pattern before execution. A numeric-formatted interpolation such as `${n:03d}` is not accepted as a pattern constant.
+
+```benitoite check
+const date: String = "[0-9]{4}-[0-9]{2}-[0-9]{2}"
+type Date = String{t | String.matches(text: t, pattern: date)}
+
+function takeDate(d: Date) -> Unit
+  ()
+end function
+
+function main() -> Unit
+  bind ok: Date <- "2026-12-21"
+  bind _ <- takeDate(d: "2026-12-21")
+end function
+```
+
+- A value of type `String{p | String.isPattern(p)}`, such as a parameter or a constant with that type. Passing a valid string literal to that type is proved by checking the literal.
+
+```benitoite check
+type Pattern = String{p | String.isPattern(p)}
+
+function matchesAny(text: String, pattern: Pattern) -> Boolean
+  return String.matches(text: text, pattern: pattern)
+end function
+
+function main() -> Unit
+  bind _ <- matchesAny(text: "123", pattern: "[0-9]+")
+end function
+```
+
+- A variable inside the true branch of `if String.isPattern(p) then ... else ... end if`.
+
+```benitoite check
+function isDigits(text: String, pattern: String) -> Boolean
+  if String.isPattern(pattern) then
+    return String.matches(text: text, pattern: pattern)
+  else
+    return false
+  end if
+end function
+
+function main() -> Unit
+  bind _ <- isDigits(text: "123", pattern: "[0-9]+")
+end function
+```
+
+- The `Result.Ok` value of `String.parsePattern`, which checks the pattern and returns either `Result.Ok` with a value of type `String{p | String.isPattern(p)}` or `Result.Error` with a `String.PatternError` whose fields are `position` (characters from 0) and `reason` (a `String.PatternErrorReason`). Because `String.PatternErrorReason` is extensible, a `match` on it outside the standard library needs a final variable or `_` branch.
+
+```benitoite check
+import Benitoite.Unofficial.IO.Console
+
+function reasonText(reason: String.PatternErrorReason) -> String
+  return match reason with
+    case String.PatternErrorReason.Malformed -> "malformed"
+    case String.PatternErrorReason.OutsideDialect -> "outside the dialect"
+    case String.PatternErrorReason.NestedQuantifier -> "stacked repetition"
+    case String.PatternErrorReason.RepeatLimit -> "repetition count too large"
+    case String.PatternErrorReason.SizeLimit -> "pattern too large"
+    case String.PatternErrorReason.DepthLimit -> "groups nested too deeply"
+    case _ -> "another reason"
+  end match
+end function
+
+function describe(source: String, text: String) -> String
+  return match String.parsePattern(source) with
+    case Result.Ok(pattern) ->
+      if String.matches(text: text, pattern: pattern) then "match" else "no match" end if
+    case Result.Error(error) ->
+      "invalid at ${String.PatternError.position(error)}: ${reasonText(String.PatternError.reason(error))}"
+  end match
+end function
+
+function main() -> Unit uses Console.Write
+  Console.writeLine(describe(source: "[0-9]+", text: "123"))
+  Console.writeLine(describe(source: "[", text: "123"))
+end function
+```
+
+At positions whose destination type is decided later—list elements, type arguments of generic calls, an unannotated `bind`, and an `if` written directly as an argument—an unannotated constant and a literal concatenation or interpolation cannot be used as a pattern (E0482). Give the constant the type `String{p | String.isPattern(p)}` to use it there:
+
+```benitoite error
+type Pattern = String{p | String.isPattern(p)}
+const plain: String = "[0-9]+"
+function many(ps: List[Pattern]) -> Unit
+  ()
+end function
+function main() -> Unit
+  many(ps: [plain])
+end function
+```
+
+```diagnostic
+error[E0482]: invalid regular expression pattern: cannot prove that the pattern value is valid
+```
+
+```benitoite check
+type Pattern = String{p | String.isPattern(p)}
+const pattern: Pattern = "[0-9]+"
+function many(ps: List[Pattern]) -> Unit
+  ()
+end function
+function main() -> Unit
+  many(ps: [pattern])
+end function
+```
+
+Inside a type predicate, a variable may be used as a pattern only when the type written at that position already establishes `String.isPattern` for it, such as a parameter declared as `String{v | String.isPattern(v)}`. A plain `String` parameter used as the pattern of `String.matches` in a later parameter type is rejected with E0482:
+
+```benitoite check
+function f(p: String{v | String.isPattern(v)}, s: String{t | String.matches(text: t, pattern: p)}) -> Unit
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+```
+
+```benitoite error
+function bad(p: String, s: String{t | String.matches(text: t, pattern: p)}) -> Unit
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+```
+
+```diagnostic
+error[E0482]: invalid regular expression pattern: cannot prove that the pattern value is valid
+```
+
+Pattern errors report E0482 with the message `invalid regular expression pattern: <reason>`. The reasons are:
+
+| Reason | Meaning |
+|---|---|
+| `malformed pattern` | The pattern has an unmatched group or class, an invalid range or repetition specification, an empty character class, or another malformed form. |
+| `repetition operators cannot be stacked` | One repetition operator directly follows another, as in `a**` or `a+?`. |
+| `pattern uses syntax outside the supported dialect` | The pattern uses `^`, `$`, an unsupported escape such as `\d`, `\p{L}`, `\b`, `\1`, or `\/`, an invalid `\u{...}` value, or `&&`/`~~` in a character class. |
+| `pattern exceeds the size limit of 4096` | The expanded size is greater than 4,096. |
+| `pattern exceeds the nesting depth limit of 100` | Groups are nested more than 100 deep. |
+| `repetition count exceeds the limit of 1000` | A repetition bound is greater than 1,000. |
+| `cannot prove that the pattern value is valid` | The checker cannot show from its facts that a variable or unannotated value has a valid pattern. |
+
+At runtime, `String.isPattern` returns `false` and `String.parsePattern` returns `Result.Error` instead of reporting an E0482 diagnostic; the diagnostic is produced only by static checking. Three earlier restrictions also remain:
+
+- String equality `a = b` does not transfer conditions about `String.matches`, `String.isPattern`, or string lengths from one variable to the other; check the condition on the variable you use. For example, this is rejected with E0482:
+
+```benitoite error
+function equalText(a: String, b: String, t: String) -> Boolean
+  if a = b then
+    if String.isPattern(a) then
+      return String.matches(text: t, pattern: b)
+    else
+      return false
+    end if
+  else
+    return false
+  end if
+end function
+function main() -> Unit
+  ()
+end function
+```
+
+```diagnostic
+error[E0482]: invalid regular expression pattern: cannot prove that the pattern value is valid
+```
+
+- After `if not String.isPattern(p) then return false end if`, the checker still does not know that `p` is a valid pattern. Put the call in the true branch of `if String.isPattern(p) then ... else ... end if`. This is rejected with E0482:
+
+```benitoite error
+function isDigits(p: String, t: String) -> Boolean
+  if not String.isPattern(p) then
+    return false
+  end if
+  return String.matches(text: t, pattern: p)
+end function
+function main() -> Unit
+  ()
+end function
+```
+
+```diagnostic
+error[E0482]: invalid regular expression pattern: cannot prove that the pattern value is valid
+```
+
+- A constant name cannot be passed as a value argument of a type alias, such as using `Of(digits)` for `type Of(p: Pattern) = String{s | String.matches(text: s, pattern: p)}`. This is E0469, and the same rule applies to integer constants.
+
+```benitoite error
+type Pattern = String{p | String.isPattern(p)}
+type Of(p: Pattern) = String{s | String.matches(text: s, pattern: p)}
+const digits: String = "[0-9]+"
+function main() -> Unit
+  bind x: Of(digits) <- "123"
+  ()
+end function
+```
+
+```diagnostic
+error[E0469]: this expression cannot be used in a refinement type (a constant)
+```
 
 #### Refinements on records and data types
 

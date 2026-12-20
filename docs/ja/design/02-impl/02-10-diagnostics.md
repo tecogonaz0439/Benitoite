@@ -1,6 +1,6 @@
 # 診断エンジン
 
-> この文書は、[英語版](../../../design/02-impl/02-10-diagnostics.md)（`docs/design/02-impl/02-10-diagnostics.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-10-diagnostics.md`（blob `2a2513be6c2cd312f1a7de5b186dd0403ef1d3d9`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/02-impl/02-10-diagnostics.md)（`docs/design/02-impl/02-10-diagnostics.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-10-diagnostics.md`（blob `cb8d8eeaf43dc819957a46d36db43eb3716e203f`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -226,6 +226,8 @@ E0821（外部関数の結果型の篩を断る診断（diagnostic））は撤�
 【決定】E0475 は検査中の本体の一問い合わせ（proof query）の steps 上限内で判定できなかったことを示す。使用数・上限・出どころ・計上の版を示し、参照や呼び出しの行き先の上限は使わない。`@proofSteps` が出どころなら属性（attribute）の位置を示す。診断（diagnostic）の修正案（suggestion）は、中間の事実を注釈に書くか、条件を `if`・`match` で分けるか、属性（attribute）を書ける本体の上限を調整するよう案内する。符号の解説では、パッケージ由来ならその `proof-steps`、CLI 由来なら指定済みの値を調整する案も示す。候補の結合の照会又は推論の照会の打ち切りは候補又は推論を捨てるだけで `E0475` を報告せず、最後の通常の証明の照会の打ち切りだけを `E0475` として報告する。
 
 【決定】E0481 は保存できる係数が符号付き 128 ビット整数であることと、E0475 と同じ会計の四項目を示す。条件を分けるか、定数（constant）を小さくするか、大きな算術を篩の外へ移す案を示し、上限を上げる案は付けない。理由: steps を増やしても係数の表現範囲は変わらないためである。
+
+【決定】E0482 は正規表現のパターンの不正を、メッセージ `invalid regular expression pattern: {reason}`、主位置のラベル `invalid pattern`、七種類の理由 `malformed pattern`・`repetition operators cannot be stacked`・`pattern uses syntax outside the supported dialect`・`pattern exceeds the size limit of 4096`・`pattern exceeds the nesting depth limit of 100`・`repetition count exceeds the limit of 1000`・`cannot prove that the pattern value is valid` で報告する。リテラルの場合は、解析器の文字の位置をリテラルのソースへ写す。エスケープした文字の位置はエスケープの列全体を指し、raw 文字列の位置はソースの一文字を指し、字下げした複数行のリテラルは閉じる行の字下げとエスケープした行の継続を飛ばし、解析後の文字列の終わりの位置（閉じていない括弧や文字の集まりの終わりなど）は閉じる引用符を指す。定数式や変数の場合は主位置をその使用位置の式とし、値に寄与する定数の宣言を `constant declared here` のラベルを持つ副位置として既存の上限まで添え、省略した宣言の数を注記する。修正案は理由と方言の場合はどれで選ぶ。直に重ねた二つ目の繰り返しの記号を消す編集は、組 `**`・`++`・`??`・`*?`・`+?`・`*+` のときに限り、消すとパターンが解析できるときだけ付ける。方言の外の構文では、`\d` を `[0-9]`、`\w` を `[A-Za-z0-9_]`、`\s` を `[ \t\n\r]` へ置き換え、先頭の `^` とエスケープされていない末尾の `$` を除く置き換えを、すべて当てると解析できるパターンになるときだけ一つの修正案にまとめて付ける。不正な形・大きさ・深さ・繰り返しの上限の誤りには編集を付けない。
 
 ### 警告の扱い
 

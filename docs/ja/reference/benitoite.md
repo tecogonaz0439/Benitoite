@@ -1,6 +1,6 @@
 # Benitoite 言語リファレンス
 
-> この文書は、[英語版](../../reference/benitoite.md)（`docs/reference/benitoite.md`）の日本語の訳である。訳の元: 英語版 `docs/reference/benitoite.md`（blob `0e8bb7f9cb22724cc7a1178cd2757ad495263a2e`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../reference/benitoite.md)（`docs/reference/benitoite.md`）の日本語の訳である。訳の元: 英語版 `docs/reference/benitoite.md`（blob `6ee63cb97e14665cbba9486c5f9cf7c9fdca6d07`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 <!--
 このファイルのコードの例の検査の方法（crates/benitoite-cli/tests/reference_examples.rs）:
@@ -948,6 +948,8 @@ invalid input
 
 将来の形が残ると、`match` では `E0601`、束縛のパターンでは `E0607` を報告し、型の宣言を副位置に示す。反例は `<future constructor of TypeName>`、レコードなら `<future shape of TypeName>` と表示する。これらは診断の説明であり、ソースに書ける構成子名ではない。`E0601` はガードのない変数か `_` を提案する。`E0607` は、束縛をガードのない `case _ ->` の分岐を持つ `match` に書き直すよう提案する。
 
+標準ライブラリは、標準の `IOErrorKind`、`NetworkErrorKind`、`Json.ParseError`、`Json.Codec.ConversionError`、`Csv.ParseError`、`String.PatternError`、`String.PatternErrorReason` を拡張可能として印付ける。`Result` と `Option` 自身は閉じた型のままである。`Result.Ok(value)` と `Result.Error(error)` は、中身を変数として束縛すればどちらの場合も覆う。`String` の誤り値は通常の文字列パターンの規則を保つ。不透明な `IOError` と `NetworkError` には一致する構成子が無い。
+
 閉じた型に `@extensible` を加えると、以前は受理した外部の照合や分解の束縛を拒否することがある。拡張可能なデータ型への構成子の追加は、外部のソースのパターンの網羅性を保つ。ただし、以前 `Other` と分類した値に新しい構成子を割り当てる場合など、同じ結果を保証するものではない。構成子の削除・改名・フィールドの変更は、この保証の範囲外である。属性を取り除くと、構成子の集合を閉じたものとする契約になり、将来の形の分岐が到達不能になることがある。この属性によって、呼び出し側が構成子を追加できるようにはならない。実行時の構成子のタグ、ABI、等価性、キーの制約は従来の規則を保つ。[WIT の構造の照合](#wasm-を通じた外部の関数と型)は別の契約であり、引き続き厳密な一致を要する。
 
 型に述語を付ける篩型については、次の節の[篩型](#篩型)を参照する。
@@ -958,7 +960,7 @@ invalid input
 
 トップレベルの定数評価は、評価した値だけでなく、直接参照する定数の情報を保持する領域も予算に数える。依存する定数が多い入力は、0.0.8 より早く評価上限（E0435）へ達する場合がある。
 
-標準の Regex.compile の直接呼び出しでは、既知の定数の source も検査する。構文の不正は E0457、実行時と同じコンパイル制限は E0458 となる。取り込みの別名も標準の束縛を参照する。この検査によってトップレベルの const 内で Regex.compile を使えるようにはならない（E0433）。局所の bind の値を伝播したり、任意の純粋な関数を評価したりはしない。
+標準の Regex.compile の直接呼び出しでは、既知の定数の source も検査する。構文の不正は E0457、実行時と同じコンパイル制限は E0458 となる。取り込みの別名も標準の束縛を参照する。この検査によってトップレベルの const 内で Regex.compile を使えるようにはならない（E0433）。局所の bind の値を伝播したり、任意の純粋な関数を評価したりはしない。正規表現を静的に確かめたいときは、`String.matches` を使う（[文字列のパターン](#文字列のパターン)）。
 
 `Scope.checkHost`、`Scope.checkPath`、`Scope.checkEndpoint`、`Scope.checkPathIn`、`Http.checkRequestIn` の直接呼び出しも、既知の不正な引数を拒否する。不正なパターンは E0459、対象は E0460、ポートの端点や 0〜65535 外のポートは E0461、条件に属さない対象は E0462 となる。ほかの引数が動的でも、既知の部分を検査する。Endpoint では文字列二つが既知ならホストの所属を、整数三つが既知ならポートの所属を検査する。`Http.checkRequestIn` は、ここでは既知のホストパターンとポートの端点を検査し、URL は実行時に解析する。射影の `Scope.pathInValue` と `Http.requestInValue` は、この追加検査で調べる条件の引数を持たない。拒否する呼び出しは、未知の引数がどの値でも `Result.Error` を返す。[Scope](#scope)に表記と保証を示す。この追加の定数診断と、[範囲付きの値と IO](#範囲付きの値と-io)で説明する必須の範囲への受け入れの検査は別である。動的な入力を実行時に検査しても、必須の検査は省略できない。
 
@@ -1079,11 +1081,12 @@ end function
 | `Set.size(s)` | `Set[T]` | 要素の数 |
 | `Character.toInteger(c)` | `Character` | Unicode スカラー値 |
 
-述語として直接使える呼び出しは4種類ある。
+述語として直接使える呼び出しは6種類ある。
 
 - データ型について生成した *構成子の検査*（`Shape.isCircle(s)` など）。引数はそのデータ型の値でなければならない。生成した構成子の検査は利用者のプログラムで宣言したデータ型についてだけ作り、標準ライブラリ（standard library）の `Option`・`Result` などのデータ型には無い。ふつうの関数は、名前が検査に見えても述語の呼び出しにならない。たとえば `Option.isSome` と `Option.isNone` は述語に書けない。
 - `Float` と `Float32` の分類の検査 `isNaN`・`isFinite`・`isInfinite`・`isPositiveInfinity`・`isNegativeInfinity`・`isPositiveZero`・`isNegativeZero` を、幅の合う値に適用するもの（`Float.isFinite(y)` など）。
 - `String.charactersIn(text: t, minimum: 'a', maximum: 'z')`。両端は文字リテラルでなければならない。
+- `String.matches(text: t, pattern: P)` は `String` の項 `t` の全体がパターン `P` に一致するときに成り立ち、`String.isPattern(t)` は `String` の項 `t` が正しいパターンであるときに成り立つ。対象の方言と `P` に書ける形は[文字列のパターン](#文字列のパターン)を参照する。
 - `Scope.pathMatches(pattern: "/data/**", path: p)` と `Scope.hostMatches(pattern: "192.168.1.0/24", host: h)`。パターンは文字列リテラルでなければならず、パスの場合は絶対パターンでなければならない。
 
 ```benitoite check
@@ -1099,6 +1102,7 @@ type Lowercase = String{t | String.charactersIn(text: t, minimum: 'a', maximum: 
 type DataPath = String{p | Scope.pathMatches(pattern: "/data/**", path: p)}
 type ShortText = String{t | 1 <= String.characterCount(t) and String.byteLength(t) <= 64}
 type Finite = Float{y | Float.isFinite(y)}
+type Digits = String{t | String.matches(text: t, pattern: "[0-9]+")}
 
 function main() -> Unit
   bind c: CircleOnly <- Shape.Circle(1.0)
@@ -1106,12 +1110,274 @@ function main() -> Unit
   bind p: DataPath <- "/data/x.txt"
   bind s: ShortText <- "hi"
   bind f: Finite <- 1.5
+  bind digits: Digits <- "123"
 end function
 ```
 
 述語の中のそのほかのものは E0469 で拒否する。`/`、定数でない除数を持つ `div`・`mod`、整数リテラルでないものの積（`a * b` など）、ふつうの関数（利用者の述語の関数を含む）の呼び出し、項としての定数（constant）の名前（リテラルを書く）、`if`・`match`・ラムダ・リストかレコードのリテラル、計算した値への measure の適用（E0470）である。型パラメータ（type parameter）の型の値には比べられる sort がないため、述語の比較に現れない。
 
 リストのパターンは、内部の論理の関数 `listAt`・`listSlice` とリストの観測の等号を使う。リストのパターンの要素だけが照合する値の `listAt` に、残りの部分が照合する値の `listSlice` に関係付けられ、リストの束縛とレコードのリストの欄の取り出しは長さとリストの観測の等号の両方を保つ。ふつうの式の `List.at` の結果は `listAt` に関係付けられない。これらの内部の名前は述語に書かない。ふつうの式では `List.at` を書き、リストはパターンで照合する。ふつうの整数の `div`・`mod` の式は、定数でない除数を含めて篩の層に結果の関係 `result = intDiv(a, b)`・`result = intMod(a, b)` を持ち、同じ商又は余りについての述語を示せる。
+
+#### 文字列のパターン
+
+`String.matches(text: t, pattern: P)` は、`t` の全体が正規表現 `P` に一致するかを返す。部分の検索はしない。`Benitoite.Unofficial.Regex` の `Regex.isMatch` とは別の関数である。`Regex.isMatch` は、実行時に `Regex.compile` がコンパイルした `Regex.Pattern`（`Result` を返す）を取り、テキストの一部が一致するかを調べる。静的な検査と全体の一致が欲しく、パターンが分かっているときは `String.matches` を使い、実行時のコンパイル、部分の一致、捕捉、より広い `regex` の方言が要るときは `Regex` のモジュールを使う。
+
+```benitoite check
+import Benitoite.Unofficial.Regex
+
+function digitsOnly(text: String) -> Boolean
+  return String.matches(text: text, pattern: "[0-9]+")
+end function
+
+function anyDigits(text: String) -> Boolean
+  return match Regex.compile("[0-9]+") with
+    case Result.Ok(pattern) -> Regex.isMatch(pattern: pattern, text: text)
+    case Result.Error(_) -> false
+  end match
+end function
+
+function main() -> Unit
+  bind _ <- digitsOnly("123")
+  bind _ <- anyDigits("abc123")
+end function
+```
+
+パターンの方言は `Regex` モジュールの `regex` の方言より小さい。パターンは対象の文字列の全体に一致するので、`^` も `$` も書かない。連結、選択 `|`、括弧 `(...)`、空の選択肢、繰り返し `*`・`+`・`?`・`{m}`・`{m,n}`・`{m,}`（`0 <= m <= n <= 1000`）、改行以外の任意のスカラー値に一致する `.`、範囲と逃がしたメタ文字を持つ文字の集まり `[...]` と `[^...]`、エスケープ `\n`・`\t`・`\r`・`\u{...}`（Unicode のスカラー値を表す 1〜6 桁の 16 進数字）とメタ文字の前の `\` を書ける。`r"[0-9]+"` のような raw 文字列を使えば、ソースの中でバックスラッシュを二重に書かないで済む。次の表は境の形とよくある方言の書き換えを示す。
+
+| 形 | 結果 | 注記または書き換え |
+|---|---|---|
+| `""`、`()`、`(a\|)`、`(\|)`、`(\|a)` | 受理 | 空のパターンと空の選択肢は空の文字列に一致する。 |
+| `[]`、`[^]` | E0482 `malformed pattern` | 空の文字の集まりは拒否する。 |
+| `[a-]`、`[-a]`、`[a-z-]` | 受理 | `[` または `[^` の直後か、`]` の直前の `-` は文字である。 |
+| `[z-a]` | E0482 `malformed pattern` | 範囲の下端は上端以下でなければならない。 |
+| `[a-a]` | 受理 | 一文字の範囲。 |
+| `[\u{D7FF}-\u{E000}]` | 受理 | サロゲートをまたぐ範囲は `U+D7FF` と `U+E000` だけに一致する。サロゲートはスカラー値でない。 |
+| 裸の `{`、`}`、`]` | E0482 `malformed pattern` | 文字として使うにはメタ文字を `\` で逃がす。 |
+| `/` | 受理 | `/` は文字の集まりの内外を問わず普通の文字である。 |
+| 対応の合わない `(`、`)` | E0482 `malformed pattern` | すべての括弧を閉じ、開きの無い閉じ括弧を除く。 |
+| 文字の集まりの外の `^`、`$` | E0482 `pattern uses syntax outside the supported dialect` | 除く。一致は常に全体に対して行う。`\^` と `\$` は文字である。 |
+| `a{,3}` | E0482 `malformed pattern` | `a{0,3}` と書く。 |
+| `a**`、`a+?`、`a{2}{3}` | E0482 `repetition operators cannot be stacked` | `a*`、`a+`、`(a{2}){3}` と書く。 |
+| `a{0}`、`a{0,0}`、`a{1000}`、`a{0,1000}`、`a{1000,}` | 受理 | 繰り返しの回数は 1,000 までである。 |
+| `a{1001}`、`a{0,1001}`、`a{1001,}` | E0482 `repetition count exceeds the limit of 1000` | 繰り返しの回数を 1,000 以下にする。 |
+| `a{5,3}` | E0482 `malformed pattern` | 下限は上限を超えてはならない。 |
+| `\u{000041}`、`\u{0}` | 受理 | 先頭の 0 を含む 1〜6 桁の 16 進数字。 |
+| `\u{}`、`\u{1234567}` | E0482 `malformed pattern` | 1〜6 桁の 16 進数字を使う。 |
+| `\u{110000}`、`\u{D800}` | E0482 `pattern uses syntax outside the supported dialect` | `\u{...}` は Unicode のスカラー値を表さなければならない。 |
+| `\n`、`\t`、`\r`、実際の改行、`.` | 受理 | それぞれの文字を表す。`.` は改行以外の任意のスカラー値に一致する。 |
+| `\d`、`\w`、`\s` | E0482 `pattern uses syntax outside the supported dialect` | それぞれ `[0-9]`、`[A-Za-z0-9_]`、`[ \t\n\r]` と書く。 |
+| `\p{L}`、`\b`、`\1`、`\/` | E0482 `pattern uses syntax outside the supported dialect` | 対応する方言の構文を使うか、`regex` の方言には `Regex` モジュールを使う。 |
+| `[^\u{0}-\u{D7FF}\u{E000}-\u{10FFFF}]` | 受理 | すべてのスカラー値の補集合は空の集まりである。 |
+| `[a&&b]`、`[a~~b]` | E0482 `pattern uses syntax outside the supported dialect` | 文字の集まりの中の `&` か `~` は一つだけ書く。`[a&b]`・`a&&b`・`a~~b` は受理する。 |
+| `a-b,c`、`[[]` | 受理 | 文字の集まりの外の `-` と `,` は普通の文字であり、集まりの中の `[` も普通の文字である。 |
+| 展開した大きさ 4,096、括弧の入れ子 100 段 | 受理 | 上限は展開した大きさと括弧の入れ子に当てる。 |
+| 展開した大きさ 4,097 | E0482 `pattern exceeds the size limit of 4096` | 繰り返しの回数を減らすか、パターンを分ける。 |
+| 括弧の入れ子 101 段 | E0482 `pattern exceeds the nesting depth limit of 100` | 括弧の入れ子を減らす。 |
+
+パターンの展開した大きさは、文字・文字の集まり・`.` を 1 とし、連結と選択を部分の和、`*`・`+`・`?` を被演算子の大きさ、`{m}` と `{m,}` を被演算子の大きさの `m` 倍、`{m,n}` を `n` 倍とする（0 には 1 を使う）。展開した大きさは 4,096 以下でなければならず、括弧は 100 段までしか入れ子にできず、繰り返しの回数は 1,000 までである。一致の時間は、対象の文字列の長さとパターンの大きさの積に比例する。
+
+`pattern` に渡す値は、正しいパターンだと分かるものでなければならない。そのような値は四つの形で用意できる。
+
+- 定数の式: 文字列リテラル、定数の名前、文字列の `+` の連結、または数値の書式を付けない補間。検査器は実行の前に値を計算してパターンを確かめる。`${n:03d}` のような数値の書式を付けた補間は、パターンの定数として受理しない。
+
+```benitoite check
+const date: String = "[0-9]{4}-[0-9]{2}-[0-9]{2}"
+type Date = String{t | String.matches(text: t, pattern: date)}
+
+function takeDate(d: Date) -> Unit
+  ()
+end function
+
+function main() -> Unit
+  bind ok: Date <- "2026-12-21"
+  bind _ <- takeDate(d: "2026-12-21")
+end function
+```
+
+- 型 `String{p | String.isPattern(p)}` の値。その型の引数や定数などである。正しい文字列リテラルをその型へ渡すことは、リテラルを確かめて示される。
+
+```benitoite check
+type Pattern = String{p | String.isPattern(p)}
+
+function matchesAny(text: String, pattern: Pattern) -> Boolean
+  return String.matches(text: text, pattern: pattern)
+end function
+
+function main() -> Unit
+  bind _ <- matchesAny(text: "123", pattern: "[0-9]+")
+end function
+```
+
+- `if String.isPattern(p) then ... else ... end if` の真の枝の中の変数。
+
+```benitoite check
+function isDigits(text: String, pattern: String) -> Boolean
+  if String.isPattern(pattern) then
+    return String.matches(text: text, pattern: pattern)
+  else
+    return false
+  end if
+end function
+
+function main() -> Unit
+  bind _ <- isDigits(text: "123", pattern: "[0-9]+")
+end function
+```
+
+- `String.parsePattern` の `Result.Ok` の値。パターンを調べ、`String{p | String.isPattern(p)}` の型を持つ `Result.Ok` か、位置 `position`（0 から数えた文字の位置）と理由 `reason`（`String.PatternErrorReason`）の欄を持つ `String.PatternError` を入れた `Result.Error` を返す。`String.PatternErrorReason` は拡張可能なので、標準ライブラリの外の `match` には最後に変数か `_` の枝が要る。
+
+```benitoite check
+import Benitoite.Unofficial.IO.Console
+
+function reasonText(reason: String.PatternErrorReason) -> String
+  return match reason with
+    case String.PatternErrorReason.Malformed -> "malformed"
+    case String.PatternErrorReason.OutsideDialect -> "outside the dialect"
+    case String.PatternErrorReason.NestedQuantifier -> "stacked repetition"
+    case String.PatternErrorReason.RepeatLimit -> "repetition count too large"
+    case String.PatternErrorReason.SizeLimit -> "pattern too large"
+    case String.PatternErrorReason.DepthLimit -> "groups nested too deeply"
+    case _ -> "another reason"
+  end match
+end function
+
+function describe(source: String, text: String) -> String
+  return match String.parsePattern(source) with
+    case Result.Ok(pattern) ->
+      if String.matches(text: text, pattern: pattern) then "match" else "no match" end if
+    case Result.Error(error) ->
+      "invalid at ${String.PatternError.position(error)}: ${reasonText(String.PatternError.reason(error))}"
+  end match
+end function
+
+function main() -> Unit uses Console.Write
+  Console.writeLine(describe(source: "[0-9]+", text: "123"))
+  Console.writeLine(describe(source: "[", text: "123"))
+end function
+```
+
+行き先の型が後で決まる位置（リストの要素、総称の呼び出しの型引数、注釈の無い `bind`、引数に直接書いた `if`）では、注釈の無い定数と、その場の連結・補間をパターンに使えない（E0482）。そこで使うには、定数に型 `String{p | String.isPattern(p)}` を書く。
+
+```benitoite error
+type Pattern = String{p | String.isPattern(p)}
+const plain: String = "[0-9]+"
+function many(ps: List[Pattern]) -> Unit
+  ()
+end function
+function main() -> Unit
+  many(ps: [plain])
+end function
+```
+
+```diagnostic
+error[E0482]: invalid regular expression pattern: cannot prove that the pattern value is valid
+```
+
+```benitoite check
+type Pattern = String{p | String.isPattern(p)}
+const pattern: Pattern = "[0-9]+"
+function many(ps: List[Pattern]) -> Unit
+  ()
+end function
+function main() -> Unit
+  many(ps: [pattern])
+end function
+```
+
+型の述語の中では、変数をパターンに使えるのは、その位置に書いた型が既にその変数の `String.isPattern` を示すときだけである。たとえば `String{v | String.isPattern(v)}` と宣言した引数はそうである。`String.matches` のパターンに素の `String` の引数を使う後の引数の型は、E0482 で拒否する。
+
+```benitoite check
+function f(p: String{v | String.isPattern(v)}, s: String{t | String.matches(text: t, pattern: p)}) -> Unit
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+```
+
+```benitoite error
+function bad(p: String, s: String{t | String.matches(text: t, pattern: p)}) -> Unit
+  ()
+end function
+function main() -> Unit
+  ()
+end function
+```
+
+```diagnostic
+error[E0482]: invalid regular expression pattern: cannot prove that the pattern value is valid
+```
+
+パターンの誤りは、見出し `invalid regular expression pattern: <理由>` の E0482 で報告する。理由は次のとおりである。
+
+| 理由 | 意味 |
+|---|---|
+| `malformed pattern` | 対応の合わない括弧か文字の集まり、不正な範囲か繰り返しの指定、空の文字の集まり、そのほかの不正な形がある。 |
+| `repetition operators cannot be stacked` | `a**` や `a+?` のように、繰り返しの記号の直後に別の繰り返しの記号がある。 |
+| `pattern uses syntax outside the supported dialect` | `^`・`$`、`\d`・`\p{L}`・`\b`・`\1`・`\/` のような対応しないエスケープ、不正な値の `\u{...}`、文字の集まりの中の `&&`・`~~` のいずれかを使っている。 |
+| `pattern exceeds the size limit of 4096` | 展開した大きさが 4,096 を超えている。 |
+| `pattern exceeds the nesting depth limit of 100` | 括弧の入れ子が 100 段を超えている。 |
+| `repetition count exceeds the limit of 1000` | 繰り返しの上限が 1,000 を超えている。 |
+| `cannot prove that the pattern value is valid` | 変数または注釈の無い値が正しいパターンであることを、検査器が既知の事実から示せない。 |
+
+実行時には、`String.isPattern` は `false` を返し、`String.parsePattern` は `Result.Error` を返す。E0482 の診断は静的な検査だけが出す。前からの制限も三つ残る。
+
+- 文字列の等号 `a = b` からは、`String.matches`・`String.isPattern`・文字列の長さについての条件が一方の変数から他方へ移らない。使う変数そのものについて条件を調べる。たとえば次は E0482 で拒否する。
+
+```benitoite error
+function equalText(a: String, b: String, t: String) -> Boolean
+  if a = b then
+    if String.isPattern(a) then
+      return String.matches(text: t, pattern: b)
+    else
+      return false
+    end if
+  else
+    return false
+  end if
+end function
+function main() -> Unit
+  ()
+end function
+```
+
+```diagnostic
+error[E0482]: invalid regular expression pattern: cannot prove that the pattern value is valid
+```
+
+- `if not String.isPattern(p) then return false end if` の後でも、検査器は `p` が正しいパターンだとまだ分からない。呼び出しは `if String.isPattern(p) then ... else ... end if` の真の枝に書く。次は E0482 で拒否する。
+
+```benitoite error
+function isDigits(p: String, t: String) -> Boolean
+  if not String.isPattern(p) then
+    return false
+  end if
+  return String.matches(text: t, pattern: p)
+end function
+function main() -> Unit
+  ()
+end function
+```
+
+```diagnostic
+error[E0482]: invalid regular expression pattern: cannot prove that the pattern value is valid
+```
+
+- 型の別名の値の引数へ定数の名前を渡す形（`type Of(p: Pattern) = String{s | String.matches(text: s, pattern: p)}` に `Of(digits)` と書く形）は E0469 で拒否する。整数の定数でも同じ規則である。
+
+```benitoite error
+type Pattern = String{p | String.isPattern(p)}
+type Of(p: Pattern) = String{s | String.matches(text: s, pattern: p)}
+const digits: String = "[0-9]+"
+function main() -> Unit
+  bind x: Of(digits) <- "123"
+  ()
+end function
+```
+
+```diagnostic
+error[E0469]: this expression cannot be used in a refinement type (a constant)
+```
 
 #### レコードとデータ型の篩
 

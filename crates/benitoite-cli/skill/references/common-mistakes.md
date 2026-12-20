@@ -540,6 +540,104 @@ b
 
 Direct `Regex.compile` calls with an invalid constant `source` fail with E0457 (syntax) or E0458 (runtime compiler limit), even inside a test or a `match`. Import aliases are checked too. A top-level `const` still cannot call `Regex.compile` (E0433). To test `Result.Error`, write a normal function taking a `String` and call `Regex.compile(source)` in its body, then pass the invalid pattern to that function. Dynamic input, local function values, holes and pipes retain runtime checking. Check-budget exhaustion also leaves runtime checking in place; a successful check does not remove `Result` or embed a compiled pattern.
 
+## Anchors and shorthand classes in `String.matches` patterns
+
+`String.matches` always checks the whole text and uses a smaller dialect than the `Regex` module. Do not write `^` or `$`, `\d`, `\w`, or `\s`. Remove the anchors and write `[0-9]`, `[A-Za-z0-9_]`, or `[ \t\n\r]`:
+
+```benitoite error
+function digits(text: String) -> Boolean
+  return String.matches(text: text, pattern: r"^\d+$")
+end function
+
+function main() -> Unit
+  ()
+end function
+```
+
+```diagnostic
+error[E0482]: invalid regular expression pattern: pattern uses syntax outside the supported dialect
+```
+
+```benitoite check
+function digits(text: String) -> Boolean
+  return String.matches(text: text, pattern: r"[0-9]+")
+end function
+
+function main() -> Unit
+  bind _ <- digits("123")
+end function
+```
+
+## `Regex.isMatch` and `String.matches` check different parts
+
+`String.matches` returns whether the whole text matches the pattern. `Regex.isMatch` returns whether any part of the text matches, and its pattern must first be compiled at runtime by `Regex.compile`, which returns a `Result`. If you mean to find a substring, use `Regex.isMatch`; if you mean to check the whole text, use `String.matches`.
+
+```benitoite
+import Benitoite.Unofficial.IO.Console
+
+function hasDigits(text: String) -> Boolean
+  return String.matches(text: text, pattern: "[0-9]+")
+end function
+
+function main() -> Unit uses Console.Write
+  Console.writeLine(if hasDigits("abc123") then "has digits" else "no digits" end if)
+end function
+```
+
+```output
+no digits
+```
+
+```benitoite
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.Regex
+
+function hasDigits(text: String) -> Boolean
+  return match Regex.compile("[0-9]+") with
+    case Result.Ok(pattern) -> Regex.isMatch(pattern: pattern, text: text)
+    case Result.Error(_) -> false
+  end match
+end function
+
+function main() -> Unit uses Console.Write
+  Console.writeLine(if hasDigits("abc123") then "has digits" else "no digits" end if)
+end function
+```
+
+```output
+has digits
+```
+
+## An unannotated constant in a list element used as a pattern
+
+When the destination type is decided later, such as a list element, an unannotated constant cannot be used as a pattern even if its value is a valid pattern. Give the constant the refined type:
+
+```benitoite error
+type Pattern = String{p | String.isPattern(p)}
+const plain: String = "[0-9]+"
+function many(ps: List[Pattern]) -> Unit
+  ()
+end function
+function main() -> Unit
+  many(ps: [plain])
+end function
+```
+
+```diagnostic
+error[E0482]: invalid regular expression pattern: cannot prove that the pattern value is valid
+```
+
+```benitoite check
+type Pattern = String{p | String.isPattern(p)}
+const pattern: Pattern = "[0-9]+"
+function many(ps: List[Pattern]) -> Unit
+  ()
+end function
+function main() -> Unit
+  many(ps: [pattern])
+end function
+```
+
 
 ## Treating a checked scope as permission
 

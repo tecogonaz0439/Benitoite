@@ -1,6 +1,6 @@
 # Benitoite の定番の書き方
 
-> この文書は、[英語版](../../../../crates/benitoite-cli/skill/references/idioms.md)（`crates/benitoite-cli/skill/references/idioms.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/references/idioms.md`（blob `b2354be8fae7bca78e6dee96137b75929baffd87`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../../../crates/benitoite-cli/skill/references/idioms.md)（`crates/benitoite-cli/skill/references/idioms.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/references/idioms.md`（blob `7c71db6cd9dabe3a998b7ed628bf89cb822c94fa`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 <!--
 このファイルのコードの例の検査の方法（tests/skill_examples.rs）:
@@ -33,6 +33,7 @@
 - [コレクション](#コレクション)
 - [具体的なコンテナと汎用のコンテナ](#具体的なコンテナと汎用のコンテナ)
 - [篩付きの合流と型の推論](#篩付きの合流と型の推論)
+- [利用者の入力のパターンを確かめる](#利用者の入力のパターンを確かめる)
 - [レコードとデータ型](#レコードとデータ型)
 - [テストの書き方](#テストの書き方)
 - [補間の静的な書式](#補間の静的な書式)
@@ -755,6 +756,33 @@ end function
 候補の述語は、署名・注釈・呼び出す関数の引数の型・構成子の引数の型から来るが、推論する値が流れる先か流れ込む元に書いた篩だけが候補になる。無関係な行や使わない引数の篩は候補にならず、条件とガード、`Reference` のセル、エフェクトは辿らない。必要な篩が流れの経路に無いときは、注釈に書く。最上位の関数の署名は推論しない。注釈の付いたラムダの引数、既定の基の層を持つ型引数（例えば不変の `Reference.new` の内容）、型クラスで制約された型引数、`@external` の関数の型引数、`Failure.raise` の型引数も推論しない。
 
 候補の結合や推論の照会の打ち切りは、その候補又は推論を捨てるだけで E0475 を報告しない。最後の通常の証明の照会だけが E0475 を報告する。上限は属性を書ける宣言でだけ `@proofSteps(n)` によって上げ、それ以外では中間の事実を述べるか条件を分ける。上限がパッケージの設定やコマンドラインに由来するときはその設定を調整する。
+
+## 利用者の入力のパターンを確かめる
+
+パターンが利用者の入力から来るときは、素の文字列を `String.matches` へ渡さず、`String.parsePattern` で調べて `Result.Error` を扱う。成功の値は `String{p | String.isPattern(p)}` の型を持ち、パターンに使える。失敗のときは `String.PatternError.position` と `String.PatternError.reason` が問題を示す。
+
+```benitoite
+import Benitoite.Unofficial.IO.Console
+
+function classify(source: String, text: String) -> String
+  return match String.parsePattern(source) with
+    case Result.Ok(pattern) ->
+      if String.matches(text: text, pattern: pattern) then "match" else "no match" end if
+    case Result.Error(error) ->
+      "invalid pattern at ${String.PatternError.position(error)}"
+  end match
+end function
+
+function main() -> Unit uses Console.Write
+  Console.writeLine(classify(source: "[0-9]+", text: "123"))
+  Console.writeLine(classify(source: "[", text: "123"))
+end function
+```
+
+```output
+match
+invalid pattern at 1
+```
 
 ## レコードとデータ型
 

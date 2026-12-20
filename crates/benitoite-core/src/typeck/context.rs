@@ -7543,27 +7543,53 @@ impl<'a, 'd> Body<'a, 'd> {
                     // 打ち切った拒否である。上限を上げて変わりうるかで符号を分ける
                     // （設計書 02-05「Diagnostic codes for refinement checking」）。
                     crate::proof::outcome::Decision::Unknown(reason) => {
-                        // 問い合わせの位置でなく、上限を選んだ本体の宣言に属性を書けるかで
-                        // 案内を分ける（設計書 02-05「Decision limits and steps accounting」）。
-                        let attribute_allowed = self
-                            .refine_owner()
-                            .and_then(|def| self.decls.resolved.bindings.get(def))
-                            .is_some_and(|binding| {
-                                matches!(
-                                    binding.kind,
-                                    crate::resolve::BindingKind::Fn
-                                        | crate::resolve::BindingKind::ImplFn { .. }
-                                )
-                            });
-                        self.diagnostics.push(
-                            super::text::proof_cut_off(
+                        let site_index = match &verdict {
+                            RefineVerdict::NotProved { site, .. } => *site,
+                            RefineVerdict::Accepted { .. }
+                            | RefineVerdict::Mismatch(_)
+                            | RefineVerdict::QueryFailed(_) => u32::MAX,
+                        };
+                        let invalid_pattern = if super::pattern_validity::leaf_is_pattern_goal(
+                            &outcome,
+                            site_index,
+                            &self.decls.out.data_variances,
+                        ) {
+                            let expression = super::pattern_validity::find_value_expr(
+                                self.decls.asts,
                                 outcome.reason.span,
-                                *reason,
-                                &proof.report(),
-                                attribute_allowed,
+                                outcome.reason.node,
+                            );
+                            super::pattern_validity::invalid_constant_pattern_diagnostic(
+                                self.decls, expression,
                             )
-                            .build(),
-                        );
+                        } else {
+                            None
+                        };
+                        if let Some(diagnostic) = invalid_pattern {
+                            self.diagnostics.push(diagnostic);
+                        } else {
+                            // 問い合わせの位置でなく、上限を選んだ本体の宣言に属性を書けるかで
+                            // 案内を分ける（設計書 02-05「Decision limits and steps accounting」）。
+                            let attribute_allowed = self
+                                .refine_owner()
+                                .and_then(|def| self.decls.resolved.bindings.get(def))
+                                .is_some_and(|binding| {
+                                    matches!(
+                                        binding.kind,
+                                        crate::resolve::BindingKind::Fn
+                                            | crate::resolve::BindingKind::ImplFn { .. }
+                                    )
+                                });
+                            self.diagnostics.push(
+                                super::text::proof_cut_off(
+                                    outcome.reason.span,
+                                    *reason,
+                                    &proof.report(),
+                                    attribute_allowed,
+                                )
+                                .build(),
+                            );
+                        }
                     }
                     // `Rejected` は検査器が証明書を断ったか内部の不具合で止まった結果で、
                     // `Proved` は `leaf_verdict` が `Accepted` にするので、ここへ来ない。

@@ -432,6 +432,133 @@ fn ordinary_pattern_obligations_use_e0482_only_for_pattern_goals() {
     assert!(errors(&diagnostics).is_empty(), "{diagnostics:#?}");
 }
 
+#[test]
+fn exhausted_pattern_obligations_report_invalid_constants_as_e0482() {
+    let malformed = format!(
+        "function probe(text: String) -> Boolean\n  return String.matches(text: text, pattern: \"{}[\")\nend function\n",
+        "a".repeat(150)
+    );
+    let (load, diagnostics) = check(&malformed);
+    assert_eq!(
+        error_codes(&diagnostics),
+        vec![C::E0482],
+        "{diagnostics:#?}"
+    );
+    let diags = e0482(&diagnostics);
+    assert_eq!(
+        diags[0].message,
+        "invalid regular expression pattern: malformed pattern"
+    );
+    let primary = diags[0].primary.as_ref().unwrap();
+    assert_eq!(primary.text, "invalid pattern");
+    assert_eq!(source_at(&load, primary.span), "\"");
+    assert!(diags[0].secondary.is_empty());
+
+    let size = format!(
+        "function probe(text: String) -> Boolean\n  return String.matches(text: text, pattern: \"{}\")\nend function\n",
+        "a".repeat(usize::try_from(SIZE_LIMIT).unwrap() + 1)
+    );
+    let (_, diagnostics) = check(&size);
+    assert_eq!(
+        error_codes(&diagnostics),
+        vec![C::E0482],
+        "{diagnostics:#?}"
+    );
+    assert_eq!(
+        e0482(&diagnostics)[0].message,
+        format!(
+            "invalid regular expression pattern: pattern exceeds the size limit of {SIZE_LIMIT}"
+        )
+    );
+
+    let depth = format!(
+        "function probe(text: String) -> Boolean\n  return String.matches(text: text, pattern: \"{}a{}\")\nend function\n",
+        "(".repeat(DEPTH_LIMIT + 1),
+        ")".repeat(DEPTH_LIMIT + 1),
+    );
+    let (_, diagnostics) = check(&depth);
+    assert_eq!(
+        error_codes(&diagnostics),
+        vec![C::E0482],
+        "{diagnostics:#?}"
+    );
+    assert_eq!(
+        e0482(&diagnostics)[0].message,
+        format!(
+            "invalid regular expression pattern: pattern exceeds the nesting depth limit of {DEPTH_LIMIT}"
+        )
+    );
+
+    let limited_malformed = format!(
+        "@proofSteps(1000)\nfunction probe(text: String) -> Boolean\n  return String.matches(text: text, pattern: \"{}[\")\nend function\n",
+        "a".repeat(10)
+    );
+    let (_, diagnostics) = check(&limited_malformed);
+    assert_eq!(
+        error_codes(&diagnostics),
+        vec![C::E0482],
+        "{diagnostics:#?}"
+    );
+    assert_eq!(
+        e0482(&diagnostics)[0].message,
+        "invalid regular expression pattern: malformed pattern"
+    );
+
+    let mut concatenation = String::from("prefix");
+    for _ in 0..200 {
+        concatenation.push_str(" + \"a\"");
+    }
+    let constant = format!(
+        "const prefix: String = \"(\"\nconst bad: String = {concatenation}\nfunction probe(text: String) -> Boolean\n  return String.matches(text: text, pattern: bad)\nend function\n"
+    );
+    let (load, diagnostics) = check(&constant);
+    assert_eq!(
+        error_codes(&diagnostics),
+        vec![C::E0482],
+        "{diagnostics:#?}"
+    );
+    let diags = e0482(&diagnostics);
+    assert_eq!(
+        diags[0].message,
+        "invalid regular expression pattern: malformed pattern"
+    );
+    assert_eq!(
+        source_at(&load, diags[0].primary.as_ref().unwrap().span),
+        "bad"
+    );
+    assert_eq!(diags[0].secondary.len(), 2, "{diagnostics:#?}");
+    let origins: Vec<&str> = diags[0]
+        .secondary
+        .iter()
+        .map(|label| {
+            assert_eq!(label.text, "constant declared here");
+            source_at(&load, label.span)
+        })
+        .collect();
+    assert!(origins.contains(&"prefix"), "{origins:?}");
+    assert!(origins.contains(&"bad"), "{origins:?}");
+
+    let correct = format!(
+        "@proofSteps(100)\nfunction probe(text: String) -> Boolean\n  return String.matches(text: text, pattern: \"{}\")\nend function\n",
+        "a".repeat(100)
+    );
+    let (_, diagnostics) = check(&correct);
+    assert_eq!(
+        error_codes(&diagnostics),
+        vec![C::E0475],
+        "{diagnostics:#?}"
+    );
+
+    let refined_argument = "@proofSteps(100)\nfunction probe(p: String{v | String.isPattern(v)}) -> Boolean\n  return String.matches(text: \"a\", pattern: p)\nend function\n";
+    let (_, diagnostics) = check(refined_argument);
+    assert_eq!(
+        error_codes(&diagnostics),
+        vec![C::E0475],
+        "{diagnostics:#?}"
+    );
+    assert!(e0482(&diagnostics).is_empty(), "{diagnostics:#?}");
+}
+
 fn pipeline_diagnostics(
     source: &str,
 ) -> (std::sync::Arc<crate::base::SourceTable>, Vec<Diagnostic>) {
