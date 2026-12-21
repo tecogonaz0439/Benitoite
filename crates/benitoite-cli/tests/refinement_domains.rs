@@ -7285,3 +7285,61 @@ fn branch_tail_list_arm_flips_exceed_the_default_steps() {
         );
     }
 }
+
+// 幅を広げる変換の精密な結果は、篩の無い関数の型を求める位置でも前と同じに受理する
+// （関数の値の結合・リストと `Option` の中の関数の値・不変な型引数の推論・整数の除数）。
+// 利用者が同じ名前で書いた関数は精密な結果を持たない（同じモジュールでも別のモジュールでも）。
+// 標準の包みを `import` の別名で呼んでも、精密な結果のままである。
+#[test]
+fn widening_conversions_keep_earlier_acceptance() {
+    let plain = "function plain(b: Byte) -> Integer\n  return 0\nend function\n";
+    run_rows(
+        "widening conversions",
+        &[
+            (
+                "conversion joined with a plain function in an if",
+                &format!(
+                    "{plain}function choose(c: Boolean) -> function(b: Byte) -> Integer\n  return if c then Byte.toInteger else plain end if\nend function"
+                ),
+                Expect::Accept,
+            ),
+            (
+                "conversion as list and option elements",
+                &format!(
+                    "{plain}function functions() -> List[function(b: Byte) -> Integer]\n  return [Byte.toInteger, plain]\nend function\nfunction optional() -> Option[function(b: Byte) -> Integer]\n  return Option.Some(Byte.toInteger)\nend function"
+                ),
+                Expect::Accept,
+            ),
+            (
+                "reference cell holds a converted value and takes another integer",
+                "import Benitoite.Reference\nfunction cell(x: Byte) -> Unit uses State\n  bind r <- Reference.new(Byte.toInteger(x))\n  Reference.set(reference: r, value: 0)\nend function",
+                Expect::Accept,
+            ),
+            (
+                "converted value as a divisor",
+                "function ratio(x: Byte{v | 1 <= v}) -> Integer\n  bind n <- Byte.toInteger(x)\n  return 100 div n\nend function",
+                Expect::Accept,
+            ),
+            (
+                "user function with the same name has no precise result",
+                "function toInteger(b: Byte) -> Integer\n  return 0\nend function\nfunction wrong(x: Byte{v | v = 5}) -> Integer{v | v = 5}\n  return toInteger(x)\nend function",
+                Expect::Reject(C::E0474),
+            ),
+            (
+                "standard wrapper through an import alias keeps the precise result",
+                "import Benitoite.UnsignedInteger8 as U\nfunction viaAlias(x: UnsignedInteger8{v | v = 5}) -> Integer{v | v = 5}\n  return U.toInteger(x)\nend function",
+                Expect::Accept,
+            ),
+        ],
+    );
+    let module = b"public function toInteger(b: Byte) -> Integer\n  return 0\nend function\n";
+    run_rows_with(
+        "widening conversions",
+        &[("Convert.bnt", module.as_slice())],
+        &[(
+            "function with the same name in another module has no precise result",
+            "import Convert\nfunction wrong(x: Byte{v | v = 5}) -> Integer{v | v = 5}\n  return Convert.toInteger(x)\nend function",
+            Expect::Reject(C::E0474),
+        )],
+    );
+}

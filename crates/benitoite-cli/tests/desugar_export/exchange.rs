@@ -5192,6 +5192,260 @@ fn widen_calls_use_refined_names() {
     }
 }
 
+/// 幅を広げる変換を、名前つきの引数・穴・関数の値として使う入力と、包み・対象の外の変換を使う入力。
+#[cfg(test)]
+const WIDEN_EXPORT_SOURCES: [(&str, &str); 5] = [
+    (
+        "named.bnt",
+        r#"
+function named(x: Byte{v | v = 5}) -> Integer{v | v = 5}
+  return Byte.toInteger(b: x)
+end function
+"#,
+    ),
+    (
+        "hole.bnt",
+        r#"
+function hole(x: Byte{v | v = 5}) -> Integer{v | v = 5}
+  return x |> Byte.toInteger(_)
+end function
+"#,
+    ),
+    (
+        "apply.bnt",
+        r#"
+function apply(f: function(b: Byte) -> Integer, x: Byte) -> Integer
+  return f(b: x)
+end function
+
+function applyPos(f: function(b: Byte) -> Integer{v | 0 <= v}, x: Byte) -> Integer{v | 0 <= v}
+  return f(b: x)
+end function
+
+function use1(x: Byte) -> Integer
+  return apply(f: Byte.toInteger, x: x)
+end function
+
+function use2(x: Byte) -> Integer{v | 0 <= v}
+  return applyPos(f: Byte.toInteger, x: x)
+end function
+"#,
+    ),
+    (
+        "wrapper.bnt",
+        r#"
+function wrapped(x: UnsignedInteger8{v | 1 <= v}) -> Integer{v | 1 <= v}
+  return UnsignedInteger8.toInteger(x)
+end function
+"#,
+    ),
+    (
+        "outside.bnt",
+        r#"
+function u64(x: UnsignedInteger64) -> Option[Integer]
+  return UnsignedInteger64.toInteger(x)
+end function
+
+function ch(c: Character) -> Integer
+  return Character.toInteger(c)
+end function
+"#,
+    ),
+];
+
+/// `tag` の欄に現れる呼出しの名前（文字列か `name` の欄）を、書いた順に集める。
+#[cfg(test)]
+fn exported_call_names(value: &Value, tag: &str, names: &mut Vec<String>) {
+    match value {
+        Value::Object(fields) => {
+            for (key, inner) in fields {
+                if key == tag
+                    && let Some(name) = inner
+                        .as_str()
+                        .or_else(|| inner.get("name").and_then(Value::as_str))
+                {
+                    names.push(name.to_owned());
+                }
+                exported_call_names(inner, tag, names);
+            }
+        }
+        Value::Array(items) => {
+            for item in items {
+                exported_call_names(item, tag, names);
+            }
+        }
+        Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => {}
+    }
+}
+
+/// 一つの検査済みの入力の定義と、組込みの表（目録で名前を置き換える前の行）を書き出す。
+#[cfg(test)]
+fn widen_export_parts(
+    p: &CheckedProgram,
+    core: &c::CoreProgram,
+    stdlib: &CheckedProgram,
+) -> Result<(Vec<Value>, Value), String> {
+    let tables = named_operation_tables(p, core)?;
+    let classes = named_class_tables(p, core)?;
+    let (definitions, constants, coverage) = definitions(p, core)?;
+    let mut input = json!({
+        "group":"golden","name":"widen","excluded":[],
+        "ops":json_field(&tables, "ops")?,"effects":json_field(&tables, "effects")?,
+        "primOps":json_field(&tables, "primOps")?,"issuerEffects":json_field(&tables, "issuerEffects")?,
+        "handlerObservations":[],"classes":json_field(&classes, "classes")?,
+        "impls":json_field(&classes, "impls")?,"definitions":definitions,"constants":constants,
+        "patternConstants":[],
+    });
+    let mut coverage = json!({"group":"golden","name":"widen",
+        "matches":coverage.matches,"bindings":coverage.bindings});
+    let table = attach_metadata(p, &mut input, stdlib, &mut coverage)?;
+    let definitions = json_array(&input, "definitions")?.to_vec();
+    Ok((definitions, table))
+}
+
+/// 型検査して書き出した入力で、幅を広げる変換の呼出しが表層と核の両方で精密な別名を使い、
+/// 表の精密な行が引数と等しい結果を持つことを確かめる。包みは利用者の関数の名前のまま呼び、
+/// 包みの本体が精密な別名を呼ぶ。対象の外の変換は元の名前のままである。
+#[test]
+fn widen_exports_follow_checked_programs() {
+    let stdlib = complete_stdlib().expect("checked standard library");
+    let integer = json!({"base":{"name":"Integer"}});
+    let byte = json!({"base":{"name":"Byte"}});
+    let precise = json!({"refined":{"base":integer,"predicate":{"eq":{
+        "left":{"var":{"index":0}},"right":{"var":{"index":1}}
+    }}}});
+    for (file, source) in WIDEN_EXPORT_SOURCES {
+        let source = format!("{source}\nfunction main() -> Unit\n  ()\nend function\n");
+        let checked = benitoite_core::pipeline::check_text(
+            file,
+            source.as_bytes(),
+            benitoite_core::pipeline::CheckOptions {
+                require_main: true,
+                deny_warnings: false,
+            },
+        );
+        assert_eq!(
+            checked.error_count(),
+            0,
+            "{file}: {:?}",
+            checked.diagnostics
+        );
+        let p = checked.program.expect("checked program");
+        let core = benitoite_core::pipeline::desugar_checked(&p).expect("desugar");
+        let (definitions, table) = widen_export_parts(&p, &core, &stdlib).expect(file);
+        let (mut surface, mut kernel, mut functions) = (Vec::new(), Vec::new(), Vec::new());
+        for definition in &definitions {
+            let row = &definition["scope"]["inScope"];
+            assert!(row.is_object(), "{file}: {definition}");
+            exported_call_names(&row["surface"], "primName", &mut surface);
+            exported_call_names(&row["surface"], "funName", &mut functions);
+            exported_call_names(&row["core"], "prim", &mut kernel);
+        }
+        let prim = |name: &str| {
+            json_array(&table, "prims")
+                .expect("table primitives")
+                .iter()
+                .find(|row| row["name"] == name)
+                .cloned()
+        };
+        let (expected, absent): (&[&str], &[&str]) = match file {
+            "wrapper.bnt" => (&[], &["Byte.toInteger.refined", "Byte.toInteger"]),
+            "outside.bnt" => (
+                &["UnsignedInteger64.toInteger", "Character.toInteger"],
+                &[
+                    "UnsignedInteger64.toInteger.refined",
+                    "Character.toInteger.refined",
+                ],
+            ),
+            _ => (&["Byte.toInteger.refined"], &["Byte.toInteger"]),
+        };
+        for name in expected {
+            assert!(surface.contains(&(*name).to_owned()), "{file}: {surface:?}");
+            assert!(kernel.contains(&(*name).to_owned()), "{file}: {kernel:?}");
+            assert!(prim(name).is_some(), "{file}: missing table row {name}");
+        }
+        for name in absent {
+            assert!(
+                !surface.contains(&(*name).to_owned()),
+                "{file}: {surface:?}"
+            );
+            assert!(!kernel.contains(&(*name).to_owned()), "{file}: {kernel:?}");
+        }
+        if file == "wrapper.bnt" {
+            let wrapper = p
+                .resolved
+                .stdlib("Benitoite.UnsignedInteger8.toInteger")
+                .expect("standard wrapper binding");
+            assert!(surface.is_empty(), "{file}: {surface:?}");
+            assert!(
+                functions.contains(&fun_name(wrapper)),
+                "{file}: {functions:?}"
+            );
+            continue;
+        }
+        if expected == ["Byte.toInteger.refined"] {
+            let row = prim("Byte.toInteger.refined").expect("precise row");
+            assert_eq!(row["names"], json!(["b"]), "{row}");
+            assert_eq!(row["params"], json!([byte]), "{row}");
+            assert_eq!(row["ret"], precise, "{row}");
+            assert_eq!(row["ret"]["refined"]["base"], integer, "{row}");
+        }
+    }
+    // 全ての組込みを書く標準の表では、元の名前の行は篩の無い結果を、精密な行は引数と等しい結果を持つ。
+    let full = builtin_export::catalog_builtin_tables(
+        &stdlib,
+        &json!({"group":"golden","name":"widen-full"}),
+    )
+    .expect("full table");
+    let full_prim = |name: &str| {
+        json_array(&full, "prims")
+            .expect("table primitives")
+            .iter()
+            .find(|row| row["name"] == name)
+            .cloned()
+            .unwrap_or_else(|| panic!("missing table row {name}"))
+    };
+    let original = full_prim("Byte.toInteger");
+    assert_eq!(original["names"], json!(["b"]), "{original}");
+    assert_eq!(original["params"], json!([byte]), "{original}");
+    assert_eq!(original["ret"], integer, "{original}");
+    let refined = full_prim("Byte.toInteger.refined");
+    assert_eq!(refined["names"], json!(["b"]), "{refined}");
+    assert_eq!(refined["params"], json!([byte]), "{refined}");
+    assert_eq!(refined["ret"], precise, "{refined}");
+    for name in ["UnsignedInteger64.toInteger", "Character.toInteger"] {
+        assert_eq!(full_prim(name)["name"], name);
+        assert!(
+            json_array(&full, "prims")
+                .expect("table primitives")
+                .iter()
+                .all(|row| row["name"] != format!("{name}.refined"))
+        );
+    }
+    // 包みの本体: 標準の書き出しで、`UnsignedInteger8.toInteger` の本体が精密な別名を呼ぶ。
+    let stdlib_core =
+        benitoite_core::pipeline::desugar_checked(&stdlib).expect("desugar standard library");
+    let wrapper_id = stdlib
+        .resolved
+        .stdlib("Benitoite.UnsignedInteger8.toInteger")
+        .expect("standard wrapper binding");
+    let (bodies, _, _) = standard_body_program_parts(
+        &stdlib,
+        &stdlib_core,
+        &BTreeSet::from([wrapper_id]),
+        &BTreeSet::new(),
+    );
+    let [wrapper] = bodies.as_slice() else {
+        panic!("standard wrapper definition: {bodies:?}");
+    };
+    let row = &wrapper["scope"]["inScope"];
+    let (mut surface, mut kernel) = (Vec::new(), Vec::new());
+    exported_call_names(&row["surface"], "primName", &mut surface);
+    exported_call_names(&row["core"], "prim", &mut kernel);
+    assert_eq!(surface, ["Byte.toInteger.refined"], "{wrapper}");
+    assert_eq!(kernel, ["Byte.toInteger.refined"], "{wrapper}");
+}
+
 /// 整数の `div`・`mod` の精密な別名を持つ七つの整数の型（Byte は含まない）。
 /// 並びは形式化の `StandardDivModPrecision.kinds` と同じである。
 fn refined_div_mod(op: c::OperatorKind, operand: BuiltinTypeId) -> Option<(String, Sort)> {
