@@ -596,7 +596,7 @@ impl<'ast> Flow<'_, 'ast, '_> {
 
     #[inline(never)]
     fn conditional(&mut self, source: &'ast IfExpr, fuel: u32) -> Result<Approx, IdentityStop> {
-        let tested = self.expr(&source.cond, fuel)?;
+        let tested = self.conditional_test(source, fuel)?;
         let mut positive = self.branch(
             &source.cond,
             tested.boolean,
@@ -606,6 +606,17 @@ impl<'ast> Flow<'_, 'ast, '_> {
         )?;
         self.conditional_tail(source, fuel, &tested, &mut positive)?;
         Ok(positive)
+    }
+
+    // 条件の値は箱に入れて返す。then と else を走査する間、深い if の各段の枠に
+    // 条件の Approx とその一時領域を積まない。
+    #[inline(never)]
+    fn conditional_test(
+        &mut self,
+        source: &'ast IfExpr,
+        fuel: u32,
+    ) -> Result<Box<Approx>, IdentityStop> {
+        self.expr(&source.cond, fuel).map(Box::new)
     }
 
     // then の走査中に else と合流の一時領域を保持しない。

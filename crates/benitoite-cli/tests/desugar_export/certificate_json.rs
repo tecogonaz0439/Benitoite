@@ -44,7 +44,8 @@ fn push_regex_tree(tree: &RegexTree, out: &mut Vec<Value>) {
             push_regex_tree(body, out);
             out.push(json!(9));
             out.push(json!(lo));
-            out.push(json!(hi.map_or(0, |n| n + 1)));
+            // 上限は解析器が 1,000 以下に限るので、1 を足しても溢れない。
+            out.push(json!(hi.map_or(0, |n| n.saturating_add(1))));
         }
     }
 }
