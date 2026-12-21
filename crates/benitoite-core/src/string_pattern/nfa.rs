@@ -25,6 +25,10 @@ impl CompiledClass {
         let mut ascii = [0u64; 2];
         let mut upper = Vec::new();
         for &(lo, hi) in ranges {
+            // 公開の構文木から渡る逆さの区間は、どの文字も含まない。
+            if hi < lo {
+                continue;
+            }
             if lo < ASCII_END {
                 for value in lo..=hi.min(ASCII_END.saturating_sub(1)) {
                     let word = (value / 64) as usize;
@@ -141,6 +145,9 @@ struct Compiler<'a> {
     shapes: HashMap<RegexId, Shape>,
     /// 作る仕事: `compile_id` の呼出し、表に無い節の形の計算、集まりの区間の数（0 なら 1）。
     compile_work: u64,
+    /// 作る仕事と命令の数の和の上限。超えたら `exceeded` を真にし、残りを作らない。
+    limit: u64,
+    exceeded: bool,
 }
 
 fn index_u32(len: usize) -> u32 {
@@ -148,7 +155,7 @@ fn index_u32(len: usize) -> u32 {
 }
 
 impl<'a> Compiler<'a> {
-    fn new(arena: &'a RegexArena) -> Self {
+    fn new(arena: &'a RegexArena, limit: u64) -> Self {
         Self {
             arena,
             insts: Vec::new(),
@@ -157,16 +164,30 @@ impl<'a> Compiler<'a> {
             node_class: HashMap::new(),
             shapes: HashMap::new(),
             compile_work: 0,
+            limit,
+            exceeded: false,
+        }
+    }
+
+    /// 作る仕事と命令の数の和が上限を超えたかを確かめる。
+    fn check_limit(&mut self) {
+        let built = self
+            .compile_work
+            .saturating_add(u64::try_from(self.insts.len()).unwrap_or(u64::MAX));
+        if built > self.limit {
+            self.exceeded = true;
         }
     }
 
     fn add_work(&mut self, amount: u64) {
         self.compile_work = self.compile_work.saturating_add(amount);
+        self.check_limit();
     }
 
     fn push(&mut self, inst: Inst) -> u32 {
         let index = index_u32(self.insts.len());
         self.insts.push(inst);
+        self.check_limit();
         index
     }
 
@@ -210,6 +231,9 @@ impl<'a> Compiler<'a> {
         let shape = match arena.node(id) {
             None | Some(RegexNode::Empty) => Shape::Dead,
             Some(RegexNode::Epsilon) => Shape::Eps,
+            // 部品の無い連結は空列、部品の無い選択は何も受理しない（Lean の意味と同じ）。
+            Some(RegexNode::Concat(parts)) if parts.is_empty() => Shape::Eps,
+            Some(RegexNode::Alt(parts)) if parts.is_empty() => Shape::Dead,
             // 部品が一つの連結と選択は、その部品と同じ形にする（中の繰り返しを畳み込みから隠さない）。
             Some(RegexNode::Concat(parts)) | Some(RegexNode::Alt(parts)) if parts.len() == 1 => {
                 match parts.first() {
@@ -263,6 +287,9 @@ impl<'a> Compiler<'a> {
 
     /// 節を作り、入口の命令の番号を返す。出口は `next` へつなぐ。
     fn compile_id(&mut self, id: RegexId, next: u32) -> u32 {
+        if self.exceeded {
+            return next;
+        }
         self.add_work(1);
         match self.shape(id) {
             Shape::Eps => next,
@@ -285,6 +312,9 @@ impl<'a> Compiler<'a> {
             Some(RegexNode::Concat(parts)) => {
                 let mut entry = next;
                 for &part in parts.iter().rev() {
+                    if self.exceeded {
+                        return entry;
+                    }
                     entry = self.compile_id(part, entry);
                 }
                 entry
@@ -292,6 +322,9 @@ impl<'a> Compiler<'a> {
             Some(RegexNode::Alt(parts)) => {
                 let mut entries: Vec<u32> = Vec::with_capacity(parts.len());
                 for &part in parts {
+                    if self.exceeded {
+                        return next;
+                    }
                     entries.push(self.compile_id(part, next));
                 }
                 let Some((&last, rest)) = entries.split_last() else {
@@ -329,6 +362,9 @@ impl<'a> Compiler<'a> {
                 }
                 let mut entry = loop_entry;
                 for _ in 1..lo {
+                    if self.exceeded {
+                        return entry;
+                    }
                     entry = self.compile_id(body, entry);
                 }
                 entry
@@ -337,6 +373,9 @@ impl<'a> Compiler<'a> {
                 // e{m,n} は e を m 回の後に e? を n-m 回。e? の抜け道は全体の出口へ直接つなぐ。
                 let mut entry = next;
                 for _ in lo..n {
+                    if self.exceeded {
+                        return entry;
+                    }
                     let body_entry = self.compile_id(body, entry);
                     entry = self.push(Inst::Split {
                         first: body_entry,
@@ -344,6 +383,9 @@ impl<'a> Compiler<'a> {
                     });
                 }
                 for _ in 0..lo {
+                    if self.exceeded {
+                        return entry;
+                    }
                     entry = self.compile_id(body, entry);
                 }
                 entry
@@ -383,22 +425,46 @@ pub fn expanded_size(arena: &RegexArena, id: RegexId) -> u64 {
 }
 
 impl Nfa {
-    /// 解析した構文木から NFA を作る。構文木は正規化しない（言語は同じ）。
+    /// 解析した構文木から上限なしで NFA を作る（試験のため）。
+    #[cfg(test)]
+    #[allow(clippy::expect_used)]
     pub fn compile(arena: &RegexArena, id: RegexId) -> Self {
-        let mut compiler = Compiler::new(arena);
+        Self::compile_limited(arena, id, u64::MAX).expect("no limit")
+    }
+
+    /// 解析した構文木から NFA を作る。構文木は正規化しない（言語は同じ）。
+    /// 作る仕事と命令の数の和が `limit` を超えた時点で止めて `None` を返す。
+    pub fn compile_limited(arena: &RegexArena, id: RegexId, limit: u64) -> Option<Self> {
+        let mut compiler = Compiler::new(arena, limit);
         let accept = compiler.push(Inst::Match);
         let start = compiler.compile_id(id, accept);
+        if compiler.exceeded {
+            return None;
+        }
         debug_assert!(
             u64::try_from(compiler.insts.len()).unwrap_or(u64::MAX)
                 <= expanded_size(arena, id).saturating_mul(4).saturating_sub(1),
             "instruction count exceeds 4 * size - 1"
         );
-        Self {
+        Some(Self {
             insts: compiler.insts,
             classes: compiler.classes,
             start,
             compile_work: compiler.compile_work,
-        }
+        })
+    }
+
+    /// 上限 `limit` で作り、打ち切ったかと、止まった時点の命令の数と作る仕事を返す（試験のため）。
+    #[cfg(test)]
+    pub fn compile_probe(arena: &RegexArena, id: RegexId, limit: u64) -> (bool, usize, u64) {
+        let mut compiler = Compiler::new(arena, limit);
+        let accept = compiler.push(Inst::Match);
+        compiler.compile_id(id, accept);
+        (
+            compiler.exceeded,
+            compiler.insts.len(),
+            compiler.compile_work,
+        )
     }
 
     /// 作る仕事（`compile_id` の呼出し、表に無い節の形の計算、集まりの区間の数の和）。
@@ -553,7 +619,7 @@ pub(crate) fn run_chars_limited<I: IntoIterator<Item = char>>(
     text: I,
     limit: u64,
 ) -> Option<(bool, u64)> {
-    let nfa = Nfa::compile(arena, id);
+    let nfa = Nfa::compile_limited(arena, id, limit)?;
     let built = nfa
         .compile_work()
         .saturating_add(u64::try_from(nfa.len()).unwrap_or(u64::MAX));

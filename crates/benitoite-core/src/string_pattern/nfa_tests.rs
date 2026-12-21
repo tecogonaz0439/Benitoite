@@ -788,3 +788,133 @@ fn parser_sizes_of_empty_parts() {
     assert!(parse(&mut arena, &format!("{}|", "a".repeat(4_095))).is_ok());
     assert!(parse(&mut arena, &format!("{}|", "a".repeat(4_096))).is_err());
 }
+
+/// 世代 `generations` の並びで `text` を読む。`Some(g)` の所では、その文字を読む前に世代を `g` にする。
+type GenerationSteps = Vec<(char, Option<u32>)>;
+
+fn run_with_generations(nfa: &Nfa, text: &[(char, Option<u32>)]) -> (bool, Vec<u32>) {
+    let mut runner = Runner::new(nfa);
+    let mut current = Vec::new();
+    let mut next = Vec::new();
+    runner.start(&mut current);
+    for &(c, generation) in text {
+        if let Some(generation) = generation {
+            runner.set_generation(generation);
+        }
+        runner.step(&current, c, &mut next);
+        std::mem::swap(&mut current, &mut next);
+    }
+    (runner.accepts(&current), current)
+}
+
+#[test]
+fn nfa_runner_clears_marks_when_the_generation_wraps() {
+    let mut arena = RegexArena::new();
+    let mut memo = HashMap::new();
+    let wrap = Some(u32::MAX);
+    // 世代 1・2 の印を残してから `u32::MAX` にし、次の文字で 1 に折り返させる。
+    let cases: [(&str, GenerationSteps); 5] = [
+        // 折り返しの後の世代 2 で `c` を読む。集まりの印が残っていれば `c` を `a` と誤る。
+        ("a+b", vec![('a', None), ('a', wrap), ('c', None)]),
+        ("a+b", vec![('a', None), ('a', wrap), ('b', None)]),
+        // 最初の閉包（世代 1）で印を付けた分岐に、折り返しの後の世代 1 で戻る。
+        // 状態の印が残っていれば閉包が途中で止まり、`c` を読めない。
+        ("(ab)*c", vec![('a', None), ('b', wrap), ('c', None)]),
+        // 世代 2 で `a` に当たった集まりを、折り返しの後の世代 2 で `x` について調べる。
+        (
+            "abac",
+            vec![('a', None), ('b', wrap), ('x', None), ('c', None)],
+        ),
+        (
+            "abac",
+            vec![('a', None), ('b', wrap), ('a', None), ('c', None)],
+        ),
+    ];
+    let mut results = Vec::new();
+    for (pattern, text) in &cases {
+        let id = parse(&mut arena, pattern).unwrap();
+        let nfa = Nfa::compile(&arena, id);
+        let (accepted, states) = run_with_generations(&nfa, text);
+        let plain: String = text.iter().map(|(c, _)| *c).collect();
+        let expected = deriv_matches(&mut arena, &mut memo, id, &plain);
+        assert_eq!(accepted, expected, "pattern {pattern:?} text {plain:?}");
+        results.push((accepted, states.is_empty()));
+    }
+    // `a+b` と `aac` は受理せず、状態の列も空になる。`aab` は受理する。
+    assert_eq!(results[0], (false, true));
+    assert!(results[1].0);
+    assert!(results[2].0);
+    assert_eq!(results[3], (false, true));
+    assert!(results[4].0);
+}
+
+#[test]
+fn nfa_compile_stops_at_the_limit() {
+    let mut arena = RegexArena::new();
+    let id = parse(&mut arena, "a{1000}").unwrap();
+    assert!(Nfa::compile_limited(&arena, id, 10).is_none());
+    let (exceeded, instructions, work) = Nfa::compile_probe(&arena, id, 10);
+    assert!(exceeded);
+    assert!(
+        instructions as u64 + work <= 11,
+        "{instructions} instructions and work {work}"
+    );
+    assert!(matches_string_work_limited(&mut arena, id, "", 10).is_none());
+    // 上限の中では、作った NFA は上限の無いものと同じである。
+    let full = Nfa::compile(&arena, id);
+    let built = full.compile_work() + full.len() as u64;
+    let limited = Nfa::compile_limited(&arena, id, built).expect("within the limit");
+    assert_eq!(limited.len(), full.len());
+    assert_eq!(limited.compile_work(), full.compile_work());
+    assert!(Nfa::compile_limited(&arena, id, built - 1).is_none());
+}
+
+#[test]
+fn nfa_limited_run_stops_reading_the_text() {
+    let mut arena = RegexArena::new();
+    let id = parse(&mut arena, "a*").unwrap();
+    let mut read: u64 = 0;
+    let text = std::iter::repeat('a').inspect(|_| read += 1);
+    assert_eq!(super::nfa::run_chars_limited(&arena, id, text, 50), None);
+    assert!(read < 50, "read {read} characters");
+}
+
+#[test]
+fn nfa_agrees_with_derivatives_on_public_trees() {
+    let mut arena = RegexArena::new();
+    let mut memo = HashMap::new();
+    let a = arena.intern_char_class(vec![(97, 97)]);
+    let empty_concat = arena.intern_concat(Vec::new());
+    let empty_alt = arena.intern_alt(Vec::new());
+    let inverted_repeat = arena.intern_repeat(a, 3, Some(1));
+    let concat_star = arena.intern_repeat(empty_concat, 0, None);
+    let alt_star = arena.intern_repeat(empty_alt, 0, None);
+    let concat_many = arena.intern_repeat(empty_concat, 1000, Some(1000));
+    let inverted_class = arena.intern_char_class(vec![(98, 97)]);
+    let mixed_class = arena.intern_char_class(vec![(97, 97), (300, 200), (0x100, 0x120)]);
+    let texts: Vec<String> = ["", "a", "aa", "b", "\u{110}", "\u{150}"]
+        .iter()
+        .map(|text| (*text).to_string())
+        .collect();
+    let trees = [
+        ("empty concat", empty_concat, Some(true)),
+        ("empty alt", empty_alt, Some(false)),
+        ("a{3,1}", inverted_repeat, Some(false)),
+        ("(empty concat)*", concat_star, Some(true)),
+        ("(empty alt)*", alt_star, Some(true)),
+        ("(empty concat){1000}", concat_many, Some(true)),
+        ("[b-a]", inverted_class, None),
+        ("[a\\u{12c}-\\u{c8}\\u{100}-\\u{120}]", mixed_class, None),
+    ];
+    for (label, id, accepts_empty) in trees {
+        assert_agrees(&mut arena, &mut memo, label, id, &texts);
+        if let Some(expected) = accepts_empty {
+            assert_eq!(matches_string(&mut arena, id, ""), expected, "{label}");
+        }
+    }
+    assert!(!matches_string(&mut arena, inverted_class, "a"));
+    assert!(!matches_string(&mut arena, inverted_class, "b"));
+    assert!(matches_string(&mut arena, mixed_class, "a"));
+    assert!(matches_string(&mut arena, mixed_class, "\u{110}"));
+    assert!(!matches_string(&mut arena, mixed_class, "\u{150}"));
+}
