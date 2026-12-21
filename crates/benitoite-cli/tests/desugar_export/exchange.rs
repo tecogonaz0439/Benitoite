@@ -5278,13 +5278,20 @@ fn exported_call_names(value: &Value, tag: &str, names: &mut Vec<String>) {
     }
 }
 
-/// 一つの検査済みの入力の定義と、組込みの表（目録で名前を置き換える前の行）を書き出す。
+/// 一つの検査済みの入力の定義と、組込みの表（目録で名前を置き換える前の行）を書き出す。今回の入力について、
+/// 本番と同じ定義と表の書き出しを行う（証明の上限の表の確かめを含む）。今回の入力は述語の中のパターンの定数を
+/// 持たないので、その列が空であることを確かめてから空の列を書く。
 #[cfg(test)]
 fn widen_export_parts(
     p: &CheckedProgram,
     core: &c::CoreProgram,
     stdlib: &CheckedProgram,
 ) -> Result<(Vec<Value>, Value), String> {
+    require_proof_limit_table(p)?;
+    require!(
+        p.types.predicate_pattern_constants.iter().next().is_none(),
+        "widening inputs have no predicate pattern constants"
+    );
     let tables = named_operation_tables(p, core)?;
     let classes = named_class_tables(p, core)?;
     let (definitions, constants, coverage) = definitions(p, core)?;
@@ -5382,6 +5389,33 @@ fn widen_exports_follow_checked_programs() {
                 "{file}: {functions:?}"
             );
             continue;
+        }
+        if file == "apply.bnt" {
+            // 二つの使用箇所を、それぞれの定義の表層と核で確かめる。
+            for user in ["use1", "use2"] {
+                let definition = definitions
+                    .iter()
+                    .find(|d| {
+                        d["name"]
+                            .as_str()
+                            .is_some_and(|n| n.starts_with(&format!("{user} (")))
+                    })
+                    .unwrap_or_else(|| panic!("{file}: missing definition {user}"));
+                let row = &definition["scope"]["inScope"];
+                let (mut own_surface, mut own_kernel) = (Vec::new(), Vec::new());
+                exported_call_names(&row["surface"], "primName", &mut own_surface);
+                exported_call_names(&row["core"], "prim", &mut own_kernel);
+                for names in [&own_surface, &own_kernel] {
+                    assert!(
+                        names.contains(&"Byte.toInteger.refined".to_owned()),
+                        "{file} {user}: {names:?}"
+                    );
+                    assert!(
+                        !names.contains(&"Byte.toInteger".to_owned()),
+                        "{file} {user}: {names:?}"
+                    );
+                }
+            }
         }
         if expected == ["Byte.toInteger.refined"] {
             let row = prim("Byte.toInteger.refined").expect("precise row");
