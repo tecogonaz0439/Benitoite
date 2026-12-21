@@ -1196,7 +1196,7 @@ The pattern dialect is smaller than the `regex` dialect of the `Regex` module. A
 | 4,097 expanded size | E0482 `pattern exceeds the size limit of 4096` | Reduce repetition counts or split the pattern. |
 | 101 nested groups | E0482 `pattern exceeds the nesting depth limit of 100` | Reduce the nesting of groups. |
 
-The expanded size of a pattern counts a character, character class, or `.` as 1; a concatenation or alternation has the sum of its parts; `*`, `+`, and `?` have the size of their operand; `{m}` and `{m,}` have the size of their operand multiplied by `m`, and `{m,n}` by `n`, with 1 used for 0. The expanded size must be at most 4,096, groups may be nested at most 100 deep, and repetition counts may be at most 1,000. Matching takes time proportional to the length of the text times the size of the pattern.
+The expanded size of a pattern counts a character, character class, or `.` as 1, and an empty alternative, an empty pattern, or an empty group counts as 1; a concatenation or alternation has the sum of its parts; `*`, `+`, and `?` have the size of their operand; `{m}` and `{m,}` have the size of their operand multiplied by `m`, and `{m,n}` by `n`, with 1 used for 0. The expanded size must be at most 4,096, groups may be nested at most 100 deep, and repetition counts may be at most 1,000. After parsing and compiling the pattern, matching takes worst-case time proportional to the length of the text times the expanded size of the pattern (with no exponential backtracking). Pattern parsing and compilation take time proportional to the expanded size of the pattern plus O(|pattern| log |pattern|) for normalizing character classes.
 
 A value passed as `pattern` must be known to be a valid pattern. Four forms provide such a value:
 

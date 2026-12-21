@@ -8,8 +8,9 @@
 
 use super::bounds::{LengthBounds, char_bounds, chars_within, length_bounds};
 use super::format::{format_witness, print_regex};
+use super::nfa::{Nfa, expanded_size};
 use super::parser::{ParseError, ParseErrorReason, parse};
-use super::runtime::{RuntimeArena, RuntimeTable, initial_state_for, matches_string};
+use super::runtime::matches_string;
 use super::state::{
     RegexState, check_witness, inclusion_witness, initial_state, normalize_state, state_bad,
 };
@@ -659,35 +660,20 @@ fn length_and_character_bounds() {
 }
 
 #[test]
-fn derivative_table_respects_the_limit() {
+fn nfa_shares_character_classes_across_copies() {
     let mut arena = RegexArena::new();
     let pattern = parse_ok(&mut arena, "[a-c]{2}");
     assert!(matches_string(&mut arena, pattern, "ab"));
     assert!(!matches_string(&mut arena, pattern, "ad"));
-    let mut runtime = RuntimeArena::new();
-    let start = initial_state_for(&mut arena, pattern, &mut runtime);
-    assert!(!runtime.nullable_state(&start));
-    let mut cached = RuntimeTable::with_limit(&runtime, &start, 1000);
-    assert_eq!(cached.limit(), 1000);
-    let class_a = cached.class_index('a');
-    let mut state = cached.state_derivative(&mut runtime, &start, class_a);
-    assert!(cached.entries() > 0);
-    assert!(cached.entries() <= 1000);
-    let class_b = cached.class_index('b');
-    state = cached.state_derivative(&mut runtime, &state, class_b);
-    assert!(runtime.nullable_state(&state));
-    assert!(cached.entries() <= 1000);
-    let mut limited = RuntimeTable::with_limit(&runtime, &start, 1);
-    assert_eq!(limited.limit(), 1);
-    let limited_state = limited.state_derivative(&mut runtime, &start, limited.class_index('a'));
-    assert!(!limited_state.is_empty());
-    assert!(limited.entries() <= 1);
-    let mut zero = RuntimeTable::with_limit(&runtime, &start, 0);
-    let start_again = initial_state_for(&mut arena, pattern, &mut runtime);
-    state = zero.state_derivative(&mut runtime, &start_again, zero.class_index('a'));
-    state = zero.state_derivative(&mut runtime, &state, zero.class_index('b'));
-    assert!(runtime.nullable_state(&state));
-    assert_eq!(zero.entries(), 0);
+    assert!(!matches_string(&mut arena, pattern, "a"));
+    let nfa = Nfa::compile(&arena, pattern);
+    // 二つの写しは同じ文字の集まりを指し、命令は文字の集まり 2 と受理 1 である。
+    assert_eq!(nfa.class_count(), 1);
+    assert_eq!(nfa.len(), 3);
+    let wide = parse_ok(&mut arena, "[a-c]{1000}");
+    let wide_nfa = Nfa::compile(&arena, wide);
+    assert_eq!(wide_nfa.class_count(), 1);
+    assert_eq!(wide_nfa.len(), 1001);
 }
 
 #[test]
@@ -930,14 +916,16 @@ fn regex_crate_agrees_on_shared_dialect() {
 }
 
 #[test]
-fn runtime_shares_concat_tails() {
+fn nfa_optional_chain_is_linear() {
     let mut arena = RegexArena::new();
     let pattern = "a?".repeat(1000);
     let id = parse(&mut arena, &pattern).expect("pattern should parse");
-    let mut runtime = RuntimeArena::new();
-    let state = initial_state_for(&mut arena, id, &mut runtime);
-    assert!(!state.is_empty());
-    assert!(runtime.len() < 1200, "runtime nodes {}", runtime.len());
+    let nfa = Nfa::compile(&arena, id);
+    // a? の 1000 個は、文字の集まり 1000、分岐 1000、受理 1 の命令になり、集まりは一つを共有する。
+    assert_eq!(nfa.len(), 2001);
+    assert_eq!(nfa.class_count(), 1);
+    assert!((nfa.len() as u64) < 4 * expanded_size(&arena, id));
+    assert!(matches_string(&mut arena, id, ""));
     assert!(matches_string(&mut arena, id, "a"));
     assert!(matches_string(&mut arena, id, "aa"));
     assert!(!matches_string(&mut arena, id, "b"));

@@ -3,6 +3,7 @@
 
 pub mod bounds;
 pub mod format;
+pub(crate) mod nfa;
 pub mod parser;
 pub mod runtime;
 pub mod state;
@@ -12,8 +13,7 @@ pub use bounds::{LengthBounds, chars_within, length_bounds};
 pub use format::{format_witness, print_regex};
 pub use parser::{ParseError, ParseErrorReason, parse};
 pub use runtime::{
-    MatchWork, RuntimeArena, RuntimeId, RuntimeTable, matches_chars, matches_string,
-    matches_string_work,
+    MatchWork, matches_chars, matches_string, matches_string_work, matches_string_work_limited,
 };
 pub use state::{
     Expansion, ExpansionOutcome, RegexState, check_witness, deriv_state, expand_states,
@@ -39,5 +39,7 @@ pub fn matches_pattern(arena: &mut RegexArena, pattern: &str, text: &str) -> boo
     }
 }
 
+#[cfg(test)]
+mod nfa_tests;
 #[cfg(test)]
 mod tests;

@@ -25,7 +25,7 @@ use super::steps::{ActionSink, Operation, Phase, ProofStop, StepMeter};
 use super::term::{check_sorts, clone_term, term_eq};
 use super::wide::WideInt;
 use crate::base::{BindingId, NodeId};
-use crate::string_pattern::{RegexArena, RegexId, matches_string_work, parse};
+use crate::string_pattern::{RegexArena, RegexId, matches_string_work_limited, parse};
 use crate::types::refine::{
     Comparison, ConName, FieldRef, FloatClass, FloatWidth, LogicBuiltin, Measure, Pred, Sort,
     SortCtx, SortSlot, SymbolRef, Term, TermVar,
@@ -827,7 +827,8 @@ fn parse_regex_metered<S: ActionSink>(
 }
 
 /// `regexMatch` と `regexPattern` の閉じた評価。解析したパターンの大きさと、
-/// 評価器が実際に調べた節の数を数える。二か所の呼び出しはこの関数を通す。
+/// 一致の仕事（NFA を作る仕事と、作った命令の数と、全ての文字で訪れた状態の数の和）を数える。
+/// 一致は残りの歩数を上限にして計算し、上限を超えた時点で止める。二か所の呼び出しはこの関数を通す。
 fn regex_builtin_value<S: ActionSink>(
     builtin: LogicBuiltin,
     args: &[Option<ClosedValue>],
@@ -847,7 +848,16 @@ fn regex_builtin_value<S: ActionSink>(
             let Some(id) = parse_regex_metered(&mut arena, pattern.as_ref(), phase, meter)? else {
                 return Ok(Some(ClosedValue::Term(Term::Boolean(false))));
             };
-            let work = matches_string_work(&mut arena, id, text.as_ref());
+            let remaining = meter.remaining();
+            if remaining == 0 {
+                return Err(ProofStop::StepsExhausted);
+            }
+            let Some(work) = matches_string_work_limited(&mut arena, id, text.as_ref(), remaining)
+            else {
+                match meter.work_many(phase, Operation::Node, remaining.saturating_add(1)) {
+                    Ok(()) | Err(_) => return Err(ProofStop::StepsExhausted),
+                }
+            };
             meter.work_many(phase, Operation::Node, work.nodes)?;
             Ok(Some(ClosedValue::Term(Term::Boolean(work.matched))))
         }
