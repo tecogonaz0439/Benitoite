@@ -2,8 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use super::runtime::RuntimeEvaluator;
-use super::syntax::{RegexArena, RegexId, TABLE_LIMIT, partition_from_ranges};
+use super::syntax::{RegexArena, RegexId, partition_from_ranges};
 
 /// 正の列 `pos` と負の列 `neg` の組。
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
@@ -49,75 +48,23 @@ pub fn initial_state(arena: &mut RegexArena, pos: &[RegexId], neg: &[RegexId]) -
     )
 }
 
-fn roots_of_state(state: &RegexState) -> Vec<RegexId> {
-    let mut roots = Vec::new();
-    roots.extend_from_slice(&state.pos);
-    roots.extend_from_slice(&state.neg);
-    roots
-}
-
-fn derivative_with_evaluator(
-    arena: &mut RegexArena,
-    evaluator: &mut RuntimeEvaluator,
-    class_index: usize,
-    id: RegexId,
-) -> RegexId {
-    evaluator.derivative_of_ast_id(arena, id, class_index)
-}
-
-fn deriv_state_with_evaluator(
-    arena: &mut RegexArena,
-    evaluator: &mut RuntimeEvaluator,
-    class_index: usize,
-    state: &RegexState,
-) -> RegexState {
+/// 一文字についての導関数の状態。Lean の `Regex.derivState` と同じ。
+pub fn deriv_state(arena: &mut RegexArena, c: char, state: &RegexState) -> RegexState {
     let mut pos = Vec::new();
     for &id in &state.pos {
-        pos.push(derivative_with_evaluator(arena, evaluator, class_index, id));
+        pos.push(arena.deriv(c, id));
     }
     let mut neg = Vec::new();
     for &id in &state.neg {
-        neg.push(derivative_with_evaluator(arena, evaluator, class_index, id));
+        neg.push(arena.deriv(c, id));
     }
     normalize_state(arena, &RegexState { pos, neg })
 }
 
-/// 一文字についての導関数の状態。実行時の導関数と同じ関数を使う。
-pub fn deriv_state(arena: &mut RegexArena, c: char, state: &RegexState) -> RegexState {
-    let roots = roots_of_state(state);
-    let mut evaluator = RuntimeEvaluator::for_ast_roots(arena, &roots, TABLE_LIMIT);
-    let class_index = evaluator.class_index(c);
-    deriv_state_with_evaluator(arena, &mut evaluator, class_index, state)
-}
-
-fn state_bad_with_evaluator(
-    arena: &mut RegexArena,
-    evaluator: &mut RuntimeEvaluator,
-    state: &RegexState,
-) -> bool {
-    let mut pos_all = true;
-    for &id in &state.pos {
-        if !evaluator.nullable_of_ast_id(arena, id) {
-            pos_all = false;
-            break;
-        }
-    }
-    if !pos_all {
-        return false;
-    }
-    for &id in &state.neg {
-        if evaluator.nullable_of_ast_id(arena, id) {
-            return false;
-        }
-    }
-    true
-}
-
 /// 受理の条件に反する状態か。正の列が全て空列を受け、負の列がどれも空列を受けない。
-pub fn state_bad(arena: &mut RegexArena, state: &RegexState) -> bool {
-    let roots = roots_of_state(state);
-    let mut evaluator = RuntimeEvaluator::for_ast_roots(arena, &roots, TABLE_LIMIT);
-    state_bad_with_evaluator(arena, &mut evaluator, state)
+pub fn state_bad(arena: &RegexArena, state: &RegexState) -> bool {
+    state.pos.iter().all(|&id| arena.nullable(id))
+        && state.neg.iter().all(|&id| !arena.nullable(id))
 }
 
 /// 状態の正規表現に現れる文字の集まりの区間。
@@ -156,22 +103,15 @@ pub fn check_witness(
     if !known.contains(&start) {
         return false;
     }
-    let mut roots = roots_of_state(&start);
     for state in &states {
-        roots.extend_from_slice(&state.pos);
-        roots.extend_from_slice(&state.neg);
-    }
-    let mut evaluator = RuntimeEvaluator::for_ast_roots(arena, &roots, TABLE_LIMIT);
-    for state in &states {
-        if state_bad_with_evaluator(arena, &mut evaluator, state) {
+        if state_bad(arena, state) {
             return false;
         }
         for interval in state_partition(arena, state) {
             let Some(c) = interval_char(interval) else {
                 return false;
             };
-            let class_index = evaluator.class_index(c);
-            let derived = deriv_state_with_evaluator(arena, &mut evaluator, class_index, state);
+            let derived = deriv_state(arena, c, state);
             if !known.contains(&derived) {
                 return false;
             }
@@ -217,8 +157,6 @@ where
     F: FnMut(&RegexArena, &RegexState) -> Result<(), E>,
 {
     let normalized_start = normalize_state(arena, start);
-    let roots = roots_of_state(&normalized_start);
-    let mut evaluator = RuntimeEvaluator::for_ast_roots(arena, &roots, TABLE_LIMIT);
     let mut states: Vec<RegexState> = Vec::new();
     let mut parents: Vec<Option<(usize, char)>> = Vec::new();
     let mut depths: Vec<usize> = Vec::new();
@@ -229,7 +167,7 @@ where
     parents.push(None);
     depths.push(0);
     if let Some(state) = states.first()
-        && state_bad_with_evaluator(arena, &mut evaluator, state)
+        && state_bad(arena, state)
     {
         return Ok(Expansion {
             states,
@@ -251,8 +189,7 @@ where
             let Some(c) = interval_char(interval) else {
                 continue;
             };
-            let class_index = evaluator.class_index(c);
-            let derived = deriv_state_with_evaluator(arena, &mut evaluator, class_index, &state);
+            let derived = deriv_state(arena, c, &state);
             if known.contains_key(&derived) {
                 continue;
             }
@@ -264,7 +201,7 @@ where
             }
             on_state(&*arena, &derived)?;
             let next_index = states.len();
-            let bad = state_bad_with_evaluator(arena, &mut evaluator, &derived);
+            let bad = state_bad(arena, &derived);
             known.insert(derived.clone(), next_index);
             states.push(derived);
             parents.push(Some((head, c)));

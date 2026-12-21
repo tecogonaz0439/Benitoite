@@ -6924,6 +6924,24 @@ impl<'a, 'd> Body<'a, 'd> {
             let inferred_target = matches!(obligation.to, ITy::Var(_));
             let from = self.solver.zonk(&obligation.from);
             let to = self.solver.zonk(&obligation.to);
+            // 値が定数として分かる誤ったパターンは、証明の結果に関わらず断る。
+            // 矛盾する事実の下でも受理しないよう、照会の前に確かめる。
+            if {
+                let to_ty = self.solver.finalize(&to, self.decls.resolved);
+                super::pattern_validity::leaf_is_pattern_type(&to_ty)
+            } && let Some(expression) = super::pattern_validity::find_value_expr(
+                self.decls.asts,
+                obligation.reason.span,
+                obligation.reason.node,
+            ) && let Some(diagnostic) =
+                super::pattern_validity::invalid_constant_pattern_diagnostic(
+                    self.decls,
+                    Some(expression),
+                )
+            {
+                self.diagnostics.push(diagnostic);
+                continue;
+            }
             // 文脈に在るかを問う局所は、義務の型と値の項が参照するものだけである。
             // 文脈全体の集合を作らず、参照する局所だけを探す。
             let mut needed_locals = Vec::new();

@@ -1164,7 +1164,7 @@ function main() -> Unit
 end function
 ```
 
-The pattern dialect is smaller than the `regex` dialect of the `Regex` module. A pattern is matched against the whole text, so write neither `^` nor `$`. Concatenation, alternation `|`, grouping `(...)`, empty alternatives, repetition `*`, `+`, `?`, `{m}`, `{m,n}`, and `{m,}` with `0 <= m <= n <= 1000`, `.` for any scalar value except newline, character classes `[...]` and `[^...]` with ranges and escaped metacharacters, and the escapes `\n`, `\t`, `\r`, `\u{...}` (one to six hexadecimal digits naming a Unicode scalar value), and `\` before a metacharacter are supported. Raw strings such as `r"[0-9]+"` avoid doubling backslashes in source. The following table lists boundary cases and common dialect changes.
+The pattern dialect is smaller than the `regex` dialect of the `Regex` module. A pattern is matched against the whole text, so write neither `^` nor `$`. Concatenation, alternation `|`, grouping `(...)`, empty alternatives, repetition `*`, `+`, `?`, `{m}`, `{m,n}`, and `{m,}` with `0 <= m <= n <= 1000`, `.` for any scalar value except newline, character classes `[...]` and `[^...]` with ranges and escaped metacharacters, and the escapes `\n`, `\t`, `\r`, `\u{...}` (one to six hexadecimal digits naming a Unicode scalar value), and `\` before a metacharacter (`. * + ? ( ) [ ] { } | \ ^ $ -`) are supported. Raw strings such as `r"[0-9]+"` avoid doubling backslashes in source. The following table lists boundary cases and common dialect changes.
 
 | Form | Result | Note or write instead |
 |---|---|---|

@@ -954,3 +954,69 @@ fn untyped_lambda_argument_in_predicate_is_e0469() {
         "{diagnostics:#?}"
     );
 }
+
+#[test]
+fn nested_quantifier_edits_ignore_escapes_and_character_classes() {
+    for (source_pattern, expected) in [
+        (r#"r"\**a**""#, r#"r"\**a*""#),
+        (r#""[*+]a**""#, r#""[*+]a*""#),
+    ] {
+        let source = format!(
+            "function f() -> Boolean\n  return String.matches(text: \"a\", pattern: {source_pattern})\nend function\n"
+        );
+        let (_, diagnostics) = check(&source);
+        let diags = e0482(&diagnostics);
+        assert_eq!(diags.len(), 1, "{source_pattern}: {diagnostics:#?}");
+        let edits = &diags[0].helps[0].edits;
+        assert_eq!(edits.len(), 1, "{source_pattern}: {:#?}", diags[0].helps);
+        let mut fixed = source;
+        let span = edits[0].span;
+        let start = usize::try_from(span.start.0).unwrap();
+        let end = usize::try_from(span.end.0).unwrap();
+        fixed.replace_range(start..end, &edits[0].replacement);
+        assert!(
+            fixed.contains(&format!("pattern: {expected}")),
+            "{source_pattern}: {fixed}"
+        );
+    }
+    // 重ねた記号の並びを直しても、後ろの誤りが残るときは案内を出さない。
+    let trailing = "function f() -> Boolean\n  return String.matches(text: \"a\", pattern: \"a**b++\")\nend function\n";
+    let (_, diagnostics) = check(trailing);
+    let diags = e0482(&diagnostics);
+    assert_eq!(diags.len(), 1, "{diagnostics:#?}");
+    assert!(diags[0].helps[0].edits.is_empty(), "{:#?}", diags[0].helps);
+}
+
+#[test]
+fn known_invalid_patterns_are_e0482_before_proof_regardless_of_facts() {
+    let contradictory = "function f(n: Integer{v | v < 0 and 0 <= v}, s: String) -> Boolean\n  return String.matches(text: s, pattern: \"a**\")\nend function\n";
+    let cases = [
+        contradictory.to_string(),
+        "const bad: String = \"a**\"\nfunction f(n: Integer{v | v < 0 and 0 <= v}, s: String) -> Boolean\n  return String.matches(text: s, pattern: bad)\nend function\n".to_string(),
+        "function f(n: Integer{v | v < 0 and 0 <= v}, s: String) -> Boolean\n  return String.matches(text: s, pattern: \"a*\" + \"*\")\nend function\n".to_string(),
+        "function f(n: Integer{v | v < 0 and 0 <= v}, s: String) -> Boolean\n  return String.matches(text: s, pattern: \"${\"a*\"}*\")\nend function\n".to_string(),
+        "function f(s: String) -> Boolean\n  return String.matches(text: s, pattern: \"a**\")\nend function\n".to_string(),
+        "@proofSteps(1)\nfunction f(n: Integer{v | v < 0 and 0 <= v}, s: String) -> Boolean\n  return String.matches(text: s, pattern: \"a**\")\nend function\n".to_string(),
+    ];
+    for (index, source) in cases.iter().enumerate() {
+        let (_, diagnostics) = check(source);
+        let codes = error_codes(&diagnostics);
+        assert_eq!(codes, vec![C::E0482], "case {index}: {diagnostics:#?}");
+    }
+    let accepted =
+        "function f() -> Boolean\n  return String.isPattern(text: \"a**\")\nend function\n";
+    let (_, diagnostics) = check(accepted);
+    assert!(errors(&diagnostics).is_empty(), "{diagnostics:#?}");
+    let predicate = crate::types::refine::Pred::Compare {
+        sort: crate::types::refine::Sort::Boolean,
+        op: crate::types::refine::Comparison::Eq,
+        left: crate::types::refine::regex_pattern_app(crate::types::refine::Term::String(
+            "a**".into(),
+        )),
+        right: crate::types::refine::Term::Boolean(true),
+    };
+    let value = crate::proof::steps::with_meter(u64::MAX, crate::proof::steps::NoRecord, |meter| {
+        crate::proof::closed::closed_true(&predicate, crate::proof::steps::Phase::Search, meter)
+    });
+    assert_eq!(value.0, Ok(false));
+}

@@ -12,8 +12,8 @@ pub use bounds::{LengthBounds, chars_within, length_bounds};
 pub use format::{format_witness, print_regex};
 pub use parser::{ParseError, ParseErrorReason, parse};
 pub use runtime::{
-    MatchWork, RuntimeArena, RuntimeEvaluator, RuntimeId, RuntimeTable, matches_chars,
-    matches_string, matches_string_work,
+    MatchWork, RuntimeArena, RuntimeId, RuntimeTable, matches_chars, matches_string,
+    matches_string_work,
 };
 pub use state::{
     Expansion, ExpansionOutcome, RegexState, check_witness, deriv_state, expand_states,

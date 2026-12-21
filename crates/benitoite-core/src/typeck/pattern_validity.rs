@@ -388,7 +388,7 @@ pub(super) fn leaf_is_pattern_goal(
     leaf_is_pattern_type(to)
 }
 
-fn leaf_is_pattern_type(to: &Ty) -> bool {
+pub(super) fn leaf_is_pattern_type(to: &Ty) -> bool {
     let Ty::Refined(refined) = to else {
         return false;
     };
@@ -588,6 +588,21 @@ fn in_character_class(chars: &[char], upto: usize) -> bool {
     inside
 }
 
+/// 直前の連続する `\` の数が奇数なら、その文字はエスケープされている。
+fn is_escaped(chars: &[char], index: usize) -> bool {
+    let mut backslashes = 0usize;
+    let mut probe = index;
+    while probe > 0 {
+        probe = probe.saturating_sub(1);
+        if chars.get(probe) == Some(&'\\') {
+            backslashes = backslashes.saturating_add(1);
+        } else {
+            break;
+        }
+    }
+    backslashes & 1 == 1
+}
+
 fn escape_source_text(decoded: &str, raw: bool) -> String {
     if raw {
         return decoded.to_string();
@@ -710,21 +725,41 @@ fn pattern_edits(decls: &Decls<'_>, literal: Span, pattern: &str, error: &ParseE
             apply(&operations)
         }
         ParseErrorReason::NestedQuantifier => {
+            let start = error.position;
+            if !matches!(chars.get(start), Some('*' | '+' | '?'))
+                || is_escaped(&chars, start)
+                || in_character_class(&chars, start)
+            {
+                return Vec::new();
+            }
+            // 重ねた記号の並びだけを消す。直前の記号との組が、意味を変えない組のときだけ消す。
+            let removable = |previous: char, current: char| {
+                matches!(
+                    (previous, current),
+                    ('*', '*' | '+' | '?') | ('+', '+' | '?') | ('?', '?')
+                )
+            };
             let mut operations: Vec<(usize, usize, String)> = Vec::new();
-            for index in 1..chars.len() {
-                let Some(current) = chars.get(index).copied() else {
+            let mut index = start;
+            let mut previous = start
+                .checked_sub(1)
+                .and_then(|index| chars.get(index).copied());
+            while let Some(&current) = chars.get(index) {
+                if !matches!(current, '*' | '+' | '?')
+                    || is_escaped(&chars, index)
+                    || in_character_class(&chars, index)
+                {
+                    break;
+                }
+                let Some(previous_char) = previous else {
                     break;
                 };
-                let previous = index
-                    .checked_sub(1)
-                    .and_then(|index| chars.get(index).copied());
-                let removable = matches!(
-                    (previous, current),
-                    (Some('*'), '*' | '+' | '?') | (Some('+'), '+' | '?') | (Some('?'), '?')
-                );
-                if removable {
-                    operations.push((index, index.saturating_add(1), String::new()));
+                if !removable(previous_char, current) {
+                    return Vec::new();
                 }
+                operations.push((index, index.saturating_add(1), String::new()));
+                previous = Some(current);
+                index = index.saturating_add(1);
             }
             if operations.is_empty() {
                 return Vec::new();

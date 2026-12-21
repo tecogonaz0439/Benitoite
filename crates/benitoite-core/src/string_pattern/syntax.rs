@@ -253,6 +253,103 @@ impl RegexArena {
         self.intern_node(RegexNode::Repeat { body, lo, hi })
     }
 
+    /// 空の文字列を受理するか。Lean の `Regex.nullable` と同じ。
+    pub fn nullable(&self, id: RegexId) -> bool {
+        let Some(node) = self.node(id) else {
+            return false;
+        };
+        match node {
+            RegexNode::Empty | RegexNode::CharClass(_) => false,
+            RegexNode::Epsilon => true,
+            RegexNode::Concat(parts) => parts.iter().all(|part| self.nullable(*part)),
+            RegexNode::Alt(parts) => parts.iter().any(|part| self.nullable(*part)),
+            RegexNode::Repeat { body, lo, hi } => match hi {
+                Some(n) => {
+                    if *n < *lo {
+                        false
+                    } else if *lo == 0 {
+                        true
+                    } else {
+                        self.nullable(*body)
+                    }
+                }
+                None => {
+                    if *lo == 0 {
+                        true
+                    } else {
+                        self.nullable(*body)
+                    }
+                }
+            },
+        }
+    }
+
+    /// 一文字に対する導関数（正規化の前の形）。Lean の `Regex.derivAux` と同じ。
+    pub fn deriv_aux(&mut self, c: char, id: RegexId) -> RegexId {
+        let Some(node) = self.node(id).cloned() else {
+            return self.empty_id;
+        };
+        match node {
+            RegexNode::Empty | RegexNode::Epsilon => self.empty_id,
+            RegexNode::CharClass(ranges) => {
+                if in_ranges(&ranges, c) {
+                    self.epsilon_id
+                } else {
+                    self.empty_id
+                }
+            }
+            RegexNode::Concat(parts) => {
+                let mut candidates: Vec<RegexId> = Vec::new();
+                for (index, &part) in parts.iter().enumerate() {
+                    let derived = self.deriv_aux(c, part);
+                    let mut concat_parts = Vec::with_capacity(parts.len().saturating_sub(index));
+                    concat_parts.push(derived);
+                    concat_parts.extend(parts.iter().skip(index.saturating_add(1)).copied());
+                    candidates.push(self.intern_concat(concat_parts));
+                    if !self.nullable(part) {
+                        break;
+                    }
+                }
+                self.intern_alt(candidates)
+            }
+            RegexNode::Alt(parts) => {
+                let mut candidates: Vec<RegexId> = Vec::with_capacity(parts.len());
+                for part in parts {
+                    let derived = self.deriv_aux(c, part);
+                    candidates.push(derived);
+                }
+                self.intern_alt(candidates)
+            }
+            RegexNode::Repeat { body, lo, hi } => match hi {
+                Some(n) => {
+                    if n < lo || n == 0 {
+                        self.empty_id
+                    } else {
+                        let Some(next_n) = n.checked_sub(1) else {
+                            return self.empty_id;
+                        };
+                        let next_lo = lo.saturating_sub(1);
+                        let derived = self.deriv_aux(c, body);
+                        let repeated = self.intern_repeat(body, next_lo, Some(next_n));
+                        self.intern_concat(vec![derived, repeated])
+                    }
+                }
+                None => {
+                    let next_lo = lo.saturating_sub(1);
+                    let derived = self.deriv_aux(c, body);
+                    let repeated = self.intern_repeat(body, next_lo, None);
+                    self.intern_concat(vec![derived, repeated])
+                }
+            },
+        }
+    }
+
+    /// 一文字に対する導関数（正規化した形）。Lean の `Regex.deriv` と同じ。
+    pub fn deriv(&mut self, c: char, id: RegexId) -> RegexId {
+        let raw = self.deriv_aux(c, id);
+        self.normalize(raw)
+    }
+
     /// 節を取り出す。
     pub fn node(&self, id: RegexId) -> Option<&RegexNode> {
         self.nodes.get(id.0)

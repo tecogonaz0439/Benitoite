@@ -954,7 +954,7 @@ fn witness_format_and_state_normalization() {
     let normalized = normalize_state(&mut arena, &state);
     assert_eq!(normalized.pos.len(), 1);
     assert_eq!(normalized.neg.len(), 1);
-    assert!(!state_bad(&mut arena, &normalized));
+    assert!(!state_bad(&arena, &normalized));
     let text = format_witness(&arena, &[normalized]);
     assert!(text.starts_with("1\n"));
     let mut arena2 = RegexArena::new();
@@ -963,4 +963,130 @@ fn witness_format_and_state_normalization() {
     let text = format_witness(&arena2, &witness);
     let expected = format!("{}", witness.len());
     assert_eq!(text.lines().next(), Some(expected.as_str()));
+}
+
+#[test]
+fn derivative_shapes_match_lean_examples() {
+    let mut arena = RegexArena::new();
+    // P = (ab|ac)d、Q = (b|c)d。
+    // derivAux 'a' (concat [alt [concat [a, b], concat [a, c]], d])
+    //   = alt [concat [alt [alt [concat [epsilon, b]], alt [concat [epsilon, c]]], d]]
+    // 正規化で内側の選択が alt [b, c] に平らになり、外の一つだけの選択が外れる。
+    let cases = [
+        ("(ab|ac)d", "(b|c)d"),
+        // P = (a|ab)c、Q = (|b)c。
+        // 内側は alt [epsilon, alt [concat [epsilon, b]]] から alt [epsilon, b] になる。
+        ("(a|ab)c", "(|b)c"),
+        // P = a*b、Q = a*b。
+        // 候補は concat [concat [epsilon, a*], b] と、a* が空列を受けるので
+        // concat [empty]。後者は empty になり選択から落ちる。
+        ("a*b", "a*b"),
+        // P = a(b|c)、Q = b|c。
+        // concat [epsilon, alt [b, c]] の正規化は alt [b, c]。
+        ("a(b|c)", "b|c"),
+        // P = a{2,3}、Q = a{1,2}。
+        // concat [epsilon, repeat a 1 (some 2)] の正規化は repeat a 1 (some 2)。
+        ("a{2,3}", "a{1,2}"),
+        // P = (ab|a)b、Q = (|b)b。
+        // 内側の導関数は alt [alt [concat [epsilon, b]], epsilon] から alt [epsilon, b] になる。
+        ("(ab|a)b", "(|b)b"),
+    ];
+    for (pattern, expected) in cases {
+        let source = parse_ok(&mut arena, pattern);
+        let derived = arena.deriv('a', source);
+        let expected_id = parse_ok(&mut arena, expected);
+        let normalized = arena.normalize(expected_id);
+        assert_eq!(
+            derived, normalized,
+            "deriv 'a' of {pattern:?} should be {expected:?}"
+        );
+    }
+}
+
+#[test]
+fn deriv_repeated_agrees_with_matches_string() {
+    let patterns = [
+        "",
+        "a",
+        "ab",
+        "a*",
+        "a+",
+        "a?",
+        "a{2,5}",
+        "(a|b)+",
+        "(a|b)*a",
+        "[a-z]+",
+        "[0-9a-f]{64}",
+        "[^a-c]",
+        "[a-z0-9-]+",
+        "[-a]",
+        "[a-]",
+        "[--]",
+        "[a&b]",
+        "a&&b",
+        r"\u{1F600}",
+        r"\n",
+        "\x00",
+        ".",
+        ".{1,5}",
+        "[\u{D7FF}-\u{E000}]",
+        "(a?){2,3}",
+        "a|b|ab",
+        "(a|)(b|)",
+        "[a-z][a-z0-9-]*",
+    ];
+    let targets = [
+        "",
+        "a",
+        "ab",
+        "0",
+        "\n",
+        "\x00",
+        "😀",
+        "\u{D7FF}",
+        "\u{E000}",
+        "abcdef0123456789",
+        "aaa",
+        "~",
+        "&",
+        "e",
+        "i",
+        "c",
+        "-",
+    ];
+    let mut arena = RegexArena::new();
+    for pattern in patterns {
+        let id = parse_ok(&mut arena, pattern);
+        let start = arena.normalize(id);
+        for target in targets {
+            let mut current = start;
+            for c in target.chars() {
+                current = arena.deriv(c, current);
+            }
+            let by_deriv = arena.nullable(current);
+            let by_runtime = matches_string(&mut arena, id, target);
+            assert_eq!(
+                by_deriv, by_runtime,
+                "pattern {pattern:?} target {target:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn inclusion_witness_matches_lean_derivative_shapes() {
+    let mut arena = RegexArena::new();
+    for (left, right) in [
+        ("(ab|ac)d", "a(b|c)d"),
+        ("a(b|c)d", "(ab|ac)d"),
+        ("(a|ab)c", "[a-c]+"),
+    ] {
+        let pos = parse_ok(&mut arena, left);
+        let neg = parse_ok(&mut arena, right);
+        let witness = inclusion_witness(&mut arena, &[pos], &[neg], 200);
+        assert!(
+            check_witness(&mut arena, &[pos], &[neg], &witness),
+            "witness for {left:?} <= {right:?}"
+        );
+    }
 }
