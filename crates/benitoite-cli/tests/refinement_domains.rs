@@ -7129,3 +7129,159 @@ end function"#,
         ],
     );
 }
+
+// 枝の末尾の演算子の被演算子にした呼び出しの結果の篩。hoist の段が呼び出しを枝のブロックの
+// 中の隠れた束縛へ出し（設計書 02-05「Hoisting non-value arguments」）、型検査が枝の末尾を
+// そのブロックの最後の文脈で期待の型と比べる。Lean: `CertificateDraftInfer.coerceBlock` が
+// `E_If`・`E_Match` の枝のブロックを期待の型へ写し、`E_Binary` の演算子の関係が束縛を読む。
+#[test]
+fn branch_tail_operators_keep_call_result_refinements() {
+    let other = "function other(n: Integer) -> Integer{v | 0 <= v}\n  return if n <= 0 then 0 else n end if\nend function\n";
+    let rows: [(&str, &str, Expect); 12] = [
+        (
+            "if branch adds two call results",
+            "function f(b: Boolean) -> Integer{v | 0 <= v}\n  return if b then other(n: 1) + other(n: 2) else 0 end if\nend function",
+            Expect::Accept,
+        ),
+        (
+            "else if branch adds a parameter and a call result",
+            "function f(first: Integer{v | 0 <= v}, k: Integer) -> Integer{v | 0 <= v}\n  return if k = 0 then 0 else if k = 1 then first + other(n: 1) else other(n: 2) - 0 end if\nend function",
+            Expect::Accept,
+        ),
+        (
+            "annotated binding of an if with a call in the operator",
+            "function f(first: Integer{v | 0 <= v}, b: Boolean) -> Integer{v | 0 <= v}\n  bind r: Integer{v | 0 <= v} <- if b then 0 else first + other(n: 1) end if\n  return r\nend function",
+            Expect::Accept,
+        ),
+        (
+            "nested if in a branch tail",
+            "function f(b: Boolean, c: Boolean) -> Integer{v | 0 <= v}\n  return if b then 0 else (if c then other(n: 1) + other(n: 2) else 0 end if) end if\nend function",
+            Expect::Accept,
+        ),
+        (
+            "match arm with a nested operator",
+            "function f(xs: List[Integer{v | 0 <= v}]) -> Integer{v | 0 <= v}\n  return match xs with\n    case [] -> 0\n    case [first, ..rest] -> first + (other(n: 1) + 1)\n  end match\nend function",
+            Expect::Accept,
+        ),
+        (
+            "match arm negates a call result",
+            "function f(k: Integer) -> Integer{v | v <= 0}\n  return match k with\n    case 0 -> 0\n    case _ -> -other(n: 1)\n  end match\nend function",
+            Expect::Accept,
+        ),
+        (
+            "recursive call in a match arm",
+            "function total(xs: List[Integer{v | 0 <= v}]) -> Integer{v | 0 <= v}\n  return match xs with\n    case [] -> 0\n    case [first, ..rest] -> first + total(xs: rest)\n  end match\nend function",
+            Expect::Accept,
+        ),
+        (
+            "binding written in the if branch",
+            "function f(first: Integer{v | 0 <= v}) -> Integer{v | 0 <= v}\n  return if first > 0 then\n    bind t <- other(n: 1)\n    first + t\n  else\n    0\n  end if\nend function",
+            Expect::Accept,
+        ),
+        (
+            "binding written in the match arm",
+            "function total(xs: List[Integer{v | 0 <= v}]) -> Integer{v | 0 <= v}\n  return match xs with\n    case [] -> 0\n    case [first, ..rest] ->\n      bind t <- total(xs: rest)\n      first + t\n  end match\nend function",
+            Expect::Accept,
+        ),
+        (
+            "if branch sum does not reach a stronger bound",
+            "function f(b: Boolean) -> Integer{v | 1 <= v}\n  return if b then other(n: 1) + other(n: 2) else 1 end if\nend function",
+            Expect::Reject(C::E0474),
+        ),
+        (
+            "match arm negation does not reach a stronger bound",
+            "function f(k: Integer) -> Integer{v | v <= -1}\n  return match k with\n    case 0 -> -1\n    case _ -> -other(n: 1)\n  end match\nend function",
+            Expect::Reject(C::E0474),
+        ),
+        (
+            "binding in the if branch does not reach a stronger bound",
+            "function f(first: Integer{v | 0 <= v}) -> Integer{v | 1 <= v}\n  return if first > 0 then\n    bind t <- other(n: 1)\n    first + t - 1\n  else\n    1\n  end if\nend function",
+            Expect::Reject(C::E0474),
+        ),
+    ];
+    for (label, body, expected) in rows {
+        run_rows(
+            "branch tail operators",
+            &[(label, &format!("{other}{body}"), expected)],
+        );
+    }
+}
+
+// 枝の末尾の文脈の境界。末尾が束縛の文なら、その束縛を入れる前の文脈で期待の型と比べる
+// （Lean: `CertificateDraftInfer` の `B_LastBind`・`.lastPat` は残りのブロックを持たず、
+// `coerceBlock` の比べは最後の束縛の外で作る）。期待の型の無い枝（注釈の無い `bind`）は
+// 合流の経路のままで、枝の局所を読む篩は外へ残らない。腕の中の束縛は、腕の外の結果の
+// 篩を強めない。
+#[test]
+fn branch_tail_contexts_keep_their_bounds() {
+    let header = "function other(n: Integer) -> Integer{v | 0 <= v}\n  return if n <= 0 then 0 else n end if\nend function\nfunction witness(n: Integer) -> Integer{v | 0 <= n}\n  return if n < 0 then witness(n: n) else 0 end if\nend function\nfunction need(x: Integer{v | 0 <= v}) -> Unit\n  ()\nend function\n";
+    let rows: [(&str, &str, Expect); 6] = [
+        (
+            "if branch ending in a binding",
+            "function f(n: Integer, b: Boolean) -> Unit{u | 0 <= n}\n  return if b then\n    bind t <- witness(n: n)\n  else\n    bind s <- witness(n: n)\n  end if\nend function",
+            Expect::Reject(C::E0474),
+        ),
+        (
+            "match arm ending in a binding",
+            "function f(n: Integer, k: Integer) -> Unit{u | 0 <= n}\n  return match k with\n    case 0 ->\n      bind t <- witness(n: n)\n    case _ ->\n      bind s <- witness(n: n)\n  end match\nend function",
+            Expect::Reject(C::E0474),
+        ),
+        (
+            "binding in a match arm does not reach a stronger bound",
+            "function f(k: Integer) -> Integer{v | 1 <= v}\n  return match k with\n    case 0 -> 1\n    case _ ->\n      bind t <- other(n: 1)\n      t\n  end match\nend function",
+            Expect::Reject(C::E0474),
+        ),
+        (
+            "binding and parameter in a match arm do not reach a stronger bound",
+            "function f(k: Integer, first: Integer{v | 0 <= v}) -> Integer{v | 1 <= v}\n  return match k with\n    case 0 -> 1\n    case _ ->\n      bind t <- other(n: 1)\n      first + t\n  end match\nend function",
+            Expect::Reject(C::E0474),
+        ),
+        (
+            "unannotated if binding passed to a refined parameter",
+            "function f(first: Integer{v | 0 <= v}, b: Boolean) -> Unit\n  bind r <- if b then 0 else first + other(n: 1) end if\n  need(x: r)\nend function",
+            Expect::Reject(C::E0474),
+        ),
+        (
+            "unannotated match binding passed to a refined parameter",
+            "function f(xs: List[Integer{v | 0 <= v}]) -> Unit\n  bind r <- match xs with\n    case [] -> 0\n    case [first, ..rest] -> first + other(n: 1)\n  end match\n  need(x: r)\nend function",
+            Expect::Reject(C::E0474),
+        ),
+    ];
+    for (label, body, expected) in rows {
+        run_rows(
+            "branch tail contexts",
+            &[(label, &format!("{header}{body}"), expected)],
+        );
+    }
+}
+
+// リストの腕の末尾の演算子の flip。腕の照会はリストの照合の事実を持ち、既定の歩数の上限の
+// 中では反証に届かずに断る（E0475）。枝の末尾の形は、腕に `return` を書いた形と同じ照会と
+// 歩数を使い、基の版でも `return` の形は E0475 になる。既定の上限で走らせる。
+#[test]
+fn branch_tail_list_arm_flips_exceed_the_default_steps() {
+    let other = "function other(n: Integer) -> Integer{v | 0 <= v}\n  return if n <= 0 then 0 else n end if\nend function\n";
+    let rows: [(&str, &str, Expect); 3] = [
+        (
+            "list arm nested operator does not reach a stronger bound",
+            "function f(xs: List[Integer{v | 0 <= v}]) -> Integer{v | 2 <= v}\n  return match xs with\n    case [] -> 2\n    case [first, ..rest] -> first + (other(n: 1) + 1)\n  end match\nend function",
+            Expect::Reject(C::E0475),
+        ),
+        (
+            "list arm call result does not reach a stronger bound",
+            "function f(xs: List[Integer{v | 0 <= v}]) -> Integer{v | 1 <= v}\n  return match xs with\n    case [] -> 1\n    case [first, ..rest] -> first + other(n: 1)\n  end match\nend function",
+            Expect::Reject(C::E0475),
+        ),
+        (
+            "binding in a list arm does not reach a stronger bound",
+            "function f(xs: List[Integer{v | 0 <= v}]) -> Integer{v | 1 <= v}\n  return match xs with\n    case [] -> 1\n    case [first, ..rest] ->\n      bind t <- other(n: 1)\n      first + t\n  end match\nend function",
+            Expect::Reject(C::E0475),
+        ),
+    ];
+    for (label, body, expected) in rows {
+        run_rows(
+            "branch tail list arm flips",
+            &[(label, &format!("{other}{body}"), expected)],
+        );
+    }
+}

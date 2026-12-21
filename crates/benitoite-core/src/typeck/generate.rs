@@ -2364,16 +2364,31 @@ fn expected_branch_result(ctx: &mut Body<'_, '_>, node: NodeId) -> ITy {
 /// （設計書 02-05「Generating refinement obligations」）。
 #[inline(never)]
 fn expected_branch_block(ctx: &mut Body<'_, '_>, node: NodeId, block: &Block) -> ITy {
-    let source = ctx.block(block);
     if expected_branch_destination(ctx, ctx.expected_destinations.get(node))
         && let Some(destination) = ctx.expected_destinations.get(node).cloned()
     {
         let reason = branch_reason(ctx, block);
+        return branch_block_into(ctx, block, destination, reason);
+    }
+    ctx.block(block)
+}
+
+/// 枝のブロックの末尾の型を、そのブロックの末尾の文脈（末尾が束縛の文ならその直前）の下で
+/// 期待の型へ流し、期待の型を返す。
+/// 枝の中の束縛（利用者の書いた束縛と hoist の段の隠れた束縛）を読む末尾の篩は、その文脈では
+/// 範囲の中にある。外の文脈へ戻ってから比べると、範囲の外の層が落ちて篩が失われる
+/// （Lean の `coerceBlock`。設計書 02-05「Generating refinement obligations」）。
+fn branch_block_into(
+    ctx: &mut Body<'_, '_>,
+    block: &Block,
+    destination: ITy,
+    reason: Reason,
+) -> ITy {
+    ctx.block_into(block, |ctx, source| {
         let value = block_pattern_value_candidate(ctx, block, &destination);
         flow_with_reason_value(ctx, source, destination.clone(), reason, value);
-        return destination;
-    }
-    source
+        destination
+    })
 }
 
 /// 期待型の位置を、ラムダの注釈の代わりに採れるか。
@@ -3186,7 +3201,11 @@ fn push_exit_fact(ctx: &mut Body<'_, '_>, e: &Expr) {
 pub(super) fn block(ctx: &mut Body<'_, '_>, b: &Block) -> ITy {
     set_exit_matches(ctx, b);
     let mut result = basic(B::UNIT);
+    let mut tail_context = None;
     for (i, s) in b.stmts.iter().enumerate() {
+        if i.saturating_add(1) == b.stmts.len() && matches!(s, Stmt::Bind(_)) {
+            tail_context = Some(ctx.value_context);
+        }
         match s {
             Stmt::Bind(bind) => {
                 bind_stmt(ctx, bind);
@@ -3219,6 +3238,8 @@ pub(super) fn block(ctx: &mut Body<'_, '_>, b: &Block) -> ITy {
     {
         ctx.refine_value_sources.insert(b.span, binding);
     }
+    // 入れ子のブロックが書いた値を、このブロックの値で置き換える。
+    ctx.last_tail_context = tail_context.unwrap_or(ctx.value_context);
     ctx.record_type(b.id, result.clone());
     result
 }
@@ -4385,16 +4406,24 @@ fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
         if let Some(g) = &arm.guard {
             super::pattern_ext::guard(ctx, g);
         }
-        let t = ctx.block(&arm.body);
+        // 腕の事実を後ろの文へ渡す match の抜ける腕は、終わりの `return` の交換の型を
+        // `Unit{u | q}` にするので、Lean も照会を作らない（`return` の型をそのまま結ぶ）。
+        let flows = !(exit_exclusions && always_block(&arm.body));
+        // 期待の型のある腕は、if の枝と同じく、腕のブロックの末尾の文脈で末尾を期待の型へ流す。
+        let inside = flows && expected_branch_destination(ctx, ctx.expected_destinations.get(e.id));
+        let t = if inside {
+            let arm_reason = reason(arm.body.span, ReasonKind::MatchArms);
+            branch_block_into(ctx, &arm.body, result.clone(), arm_reason)
+        } else {
+            ctx.block(&arm.body)
+        };
         let arm_ctx = ctx
             .last_block_context
             .or(ctx.value_context)
             .unwrap_or_else(|| value_context_id(ctx));
         let value = block_pattern_value_candidate(ctx, &arm.body, &result);
         let arm_reason = reason(arm.body.span, ReasonKind::MatchArms);
-        // 腕の事実を後ろの文へ渡す match の抜ける腕は、終わりの `return` の交換の型を
-        // `Unit{u | q}` にするので、Lean も照会を作らない（`return` の型をそのまま結ぶ）。
-        if !(exit_exclusions && always_block(&arm.body)) {
+        if flows {
             // 腕の合流の出どころを記録する（Lean の `E_Match` と `inferArmsFuel` の
             // `joinType`、第7.2.6節）。
             sources.push(JoinSource {
@@ -4406,7 +4435,9 @@ fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
                 value: value.clone(),
                 reason: arm_reason.clone(),
             });
-            flow_with_reason_value(ctx, t, result.clone(), arm_reason, value);
+            if !inside {
+                flow_with_reason_value(ctx, t, result.clone(), arm_reason, value);
+            }
         }
         // 次の腕は、前の腕の除外の鎖の下で読む。腕の束縛と事実は外へ残さない。
         ctx.value_context = exclusion_context.or(slot).or(saved_context);
@@ -4427,7 +4458,11 @@ fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
     }
     ctx.value_context = saved_context;
     push_join_record(ctx, &result, sources, true, Some(e.id));
-    if let Some(record) = ctx.joins.last_mut() {
+    // 結果が型変数でないと `push_join_record` は記録を足さないので、この match の記録の
+    // ときだけ印を付ける（直前の別の合流の記録に付けない）。
+    if let Some(record) = ctx.joins.last_mut()
+        && record.guide_node == Some(e.id)
+    {
         record.match_guide = true;
     }
     ctx.matches.push((

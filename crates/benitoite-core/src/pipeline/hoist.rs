@@ -9,7 +9,13 @@
 //! 型検査・核の脱糖・交換の書き出しは、この段の後の同じ AST を読む。隠れた束縛は
 //! 普通の `bind` の文であり、Lean の規則は変えない。条件は署名だけで決め、極性を
 //! 問わない。条件付きで評価する位置や後で評価する位置（ラムダの本体、`if`・`match` の
-//! 枝、`and`・`or` の右辺、部分適用）からは出さない。
+//! 枝、`and`・`or` の右辺、部分適用）から、その位置の外へは出さない。
+//!
+//! `if`・`else if`・`match` の枝の末尾の式には、`return` の値と同じ規則を当て、出した束縛を
+//! その枝のブロックの中の、末尾の式の直前に置く。呼び出しは枝の中で、元の順に一度だけ
+//! 評価する。枝の末尾が式の `if`・`match` なら、内側の枝の末尾にも同じく当てる。
+//! 枝の末尾の型は、型検査が枝のブロックの最後の文脈で期待の型と比べるので、末尾の篩は
+//! 出した束縛を読んだまま残る（Lean の `coerceBlock` と同じ）。
 
 use crate::base::{BindingId, BindingMap, IdGen, ModuleId, NodeId, Span};
 use crate::modules::{ModuleKind, ModuleTable};
@@ -31,6 +37,8 @@ struct Signature {
 enum Pending<'a> {
     Expr(&'a mut Expr),
     Block(&'a mut Block),
+    /// `if`・`else if`・`match` の枝のブロック。末尾の式にも頂上の規則を当てる。
+    Branch(&'a mut Block),
 }
 
 struct Hoister<'r> {
@@ -94,7 +102,8 @@ pub fn expand(
         }
         while let Some(next) = pending.pop() {
             match next {
-                Pending::Block(block) => hoister.block(block, &mut pending),
+                Pending::Block(block) => hoister.block(block, false, &mut pending),
+                Pending::Branch(block) => hoister.block(block, true, &mut pending),
                 Pending::Expr(expr) => children(expr, &mut pending),
             }
         }
@@ -457,11 +466,13 @@ fn strip_mut(mut e: &mut Expr) -> &mut Expr {
 }
 
 impl Hoister<'_> {
-    /// ブロックの文を書き換えてから、文の中の式と入れ子のブロックを積む。
-    fn block<'a>(&mut self, block: &'a mut Block, pending: &mut Vec<Pending<'a>>) {
+    /// ブロックの文を書き換えてから、文の中の式と入れ子のブロックを積む。`branch` なら
+    /// `if`・`match` の枝のブロックであり、末尾の式にも頂上の規則を当てる。
+    fn block<'a>(&mut self, block: &'a mut Block, branch: bool, pending: &mut Vec<Pending<'a>>) {
         let old = std::mem::take(&mut block.stmts);
+        let tail = old.len().checked_sub(1);
         let mut stmts = Vec::with_capacity(old.len());
-        for mut stmt in old {
+        for (index, mut stmt) in old.into_iter().enumerate() {
             let mut hoisted = Vec::new();
             match &mut stmt {
                 Stmt::Bind(b)
@@ -471,6 +482,7 @@ impl Hoister<'_> {
                     self.top(&mut b.value, &mut hoisted);
                 }
                 Stmt::Expr(Expr::Return(r)) => self.top(&mut r.value, &mut hoisted),
+                Stmt::Expr(e) if branch && Some(index) == tail => self.top(e, &mut hoisted),
                 Stmt::Bind(_) | Stmt::Expr(_) | Stmt::Error(_) => {}
             }
             stmts.extend(hoisted);
@@ -761,9 +773,9 @@ fn children<'a>(expr: &'a mut Expr, pending: &mut Vec<Pending<'a>>) {
             let mut next = Some(e);
             while let Some(e) = next.take() {
                 pending.push(Pending::Expr(&mut e.cond));
-                pending.push(Pending::Block(&mut e.then_block));
+                pending.push(Pending::Branch(&mut e.then_block));
                 match &mut e.else_branch {
-                    Some(ElseBranch::Block(b)) => pending.push(Pending::Block(b)),
+                    Some(ElseBranch::Block(b)) => pending.push(Pending::Branch(b)),
                     Some(ElseBranch::If(e)) => next = Some(e),
                     None => {}
                 }
@@ -775,7 +787,7 @@ fn children<'a>(expr: &'a mut Expr, pending: &mut Vec<Pending<'a>>) {
                 if let Some(guard) = &mut arm.guard {
                     pending.push(Pending::Expr(guard));
                 }
-                pending.push(Pending::Block(&mut arm.body));
+                pending.push(Pending::Branch(&mut arm.body));
             }
         }
         Expr::Lambda(e) => pending.push(Pending::Block(&mut e.body)),

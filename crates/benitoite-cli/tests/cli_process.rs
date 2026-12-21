@@ -4207,3 +4207,110 @@ fn handled_process_exit_outside_default_range_has_no_domain_warning() {
         }
     }
 }
+
+// 枝の末尾の演算子の被演算子にした呼び出しは、hoist の段が枝のブロックの中の隠れた束縛へ
+// 出す（設計書 02-05「Hoisting non-value arguments」）。呼び出しは選んだ枝の中で、元の
+// ソースの順に一度だけ起きる。
+#[test]
+fn branch_tail_hoisting_keeps_call_order() {
+    let directory = TestDirectory::new();
+    let script = directory.write(
+        "order.bnt",
+        r#"import Benitoite.Unofficial.IO.Console
+function note(label: String, n: Integer{v | 0 <= v}) -> Integer{v | 0 <= v} uses Console.Write
+  Console.writeLine(label)
+  return n
+end function
+function f(b: Boolean, c: Boolean) -> Integer{v | 0 <= v} uses Console.Write
+  return if b then
+    note(label: "a", n: 1) + note(label: "b", n: 2)
+  else if c then
+    note(label: "c", n: 3)
+  else
+    (if b then note(label: "x", n: 9) else note(label: "d", n: 4) + (note(label: "e", n: 5) + note(label: "f", n: 6)) end if)
+  end if
+end function
+function g(xs: List[Integer{v | 0 <= v}]) -> Integer{v | 0 <= v} uses Console.Write
+  return match xs with
+    case [] -> note(label: "g", n: 7)
+    case [first, ..rest] -> first + (note(label: "i", n: 1) + note(label: "j", n: 2))
+  end match
+end function
+function main() -> Unit uses Console.Write
+  Console.writeLine(Integer.toString(f(b: true, c: false)))
+  Console.writeLine(Integer.toString(f(b: false, c: true)))
+  Console.writeLine(Integer.toString(f(b: false, c: false)))
+  Console.writeLine(Integer.toString(g(xs: [])))
+  Console.writeLine(Integer.toString(g(xs: [10, 20])))
+end function
+"#,
+    );
+    let output = command().arg("run").arg(&script).output().unwrap();
+    assert_eq!(exit_code(&output), 0, "{output:?}");
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "a\nb\n3\nc\n3\nd\ne\nf\n15\ng\n7\ni\nj\n13\n"
+    );
+}
+
+// 枝の末尾の hoist は、条件付きで評価する位置の呼び出しを前へ出さない（設計書 02-05
+// 「Hoisting non-value arguments」）。`and`・`or` の右辺は評価せず、左の被演算子が
+// `try … or return` で抜けたら右の被演算子の呼び出しは起きず、guard が偽の腕の末尾の
+// 呼び出しは起きない。
+#[test]
+fn branch_tail_hoisting_keeps_conditional_evaluation() {
+    let directory = TestDirectory::new();
+    let script = directory.write(
+        "conditional.bnt",
+        r#"import Benitoite.Unofficial.IO.Console
+
+function note(label: String, n: Integer{v | 0 <= v}) -> Integer{v | 0 <= v} uses Console.Write
+  Console.writeLine(label)
+  return n
+end function
+function boom(k: Integer) -> Boolean
+  return 10 div k = 1
+end function
+function andRight(c: Boolean, k: Integer) -> Boolean
+  return if c then false and boom(k: k) else true end if
+end function
+function orRight(c: Boolean, k: Integer) -> Boolean
+  return if c then true or boom(k: k) else true end if
+end function
+function parsePos(n: Integer) -> Result[Integer{v | 0 <= v}, String] uses Console.Write
+  Console.writeLine("parse")
+  return if n < 0 then Result.Error("negative") else Result.Ok(n) end if
+end function
+function early(b: Boolean, n: Integer) -> Result[Integer{v | 0 <= v}, String] uses Console.Write
+  bind s: Integer{v | 0 <= v} <- if b then (try parsePos(n: n) or return) + note(label: "right", n: 1) else 0 end if
+  return Result.Ok(s)
+end function
+function guarded(k: Integer) -> Integer{v | 0 <= v} uses Console.Write
+  return match k with
+    case x if x > 10 -> note(label: "big", n: 1) + note(label: "big2", n: 1)
+    case _ -> note(label: "small", n: 2) + note(label: "small2", n: 3)
+  end match
+end function
+function show(r: Result[Integer{v | 0 <= v}, String]) -> String
+  return match r with
+    case Result.Ok(v) -> Integer.toString(v)
+    case Result.Error(e) -> e
+  end match
+end function
+function main() -> Unit uses Console.Write
+  Console.writeLine(if andRight(c: true, k: 0) then "true" else "false" end if)
+  Console.writeLine(if orRight(c: true, k: 0) then "true" else "false" end if)
+  Console.writeLine(show(r: early(b: true, n: -1)))
+  Console.writeLine(show(r: early(b: true, n: 4)))
+  Console.writeLine(Integer.toString(guarded(k: 3)))
+  Console.writeLine(Integer.toString(guarded(k: 30)))
+end function
+"#,
+    );
+    let output = command().arg("run").arg(&script).output().unwrap();
+    assert_eq!(exit_code(&output), 0, "{output:?}");
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "false\ntrue\nparse\nnegative\nparse\nright\n5\nsmall\nsmall2\n5\nbig\nbig2\n2\n"
+    );
+}

@@ -261,6 +261,10 @@ pub(super) struct Body<'a, 'd> {
     pub value_context: Option<ValueCtxId>,
     /// 最後に型付けたブロックの本体で有効だった値の文脈。
     pub last_block_context: Option<ValueCtxId>,
+    /// 最後に型付けたブロックの末尾の値を比べる文脈。末尾が束縛の文なら、その束縛を入れる
+    /// 直前の文脈であり、末尾が式か空のブロックなら、本体の終わりの文脈である（Lean の
+    /// `B_Last`・`B_LastBind`・`.lastPat`）。
+    pub last_tail_context: Option<ValueCtxId>,
     /// 結果型を期待型と比べるときに、兄弟の引数のスロットも引けるよう、
     /// 全引数を積んだ後の値の文脈を呼び出しごとに保持する（設計書 02-05「Closing call result types」）。
     pub call_contexts: NodeMap<ValueCtxId>,
@@ -2055,6 +2059,7 @@ impl<'a, 'd> Body<'a, 'd> {
             value_contexts: vec![],
             value_context: None,
             last_block_context: None,
+            last_tail_context: None,
             call_contexts: NodeMap::default(),
             call_results: NodeMap::default(),
             joins: vec![],
@@ -2632,9 +2637,22 @@ impl<'a, 'd> Body<'a, 'd> {
         super::generate::expr(self, e)
     }
     pub fn block(&mut self, b: &Block) -> ITy {
+        self.block_into(b, |_, ty| ty)
+    }
+    /// ブロックを型付け、末尾の型を `into` で末尾の文脈（`last_tail_context`。末尾が束縛の文
+    /// なら、その束縛を入れる前）の下で写してから外へ返す。
+    /// 枝の末尾を期待の型と比べるときは、`into` の中で流れを作る。ブロックの局所を読む層は
+    /// その文脈では範囲の中にあり、外へ返す型だけを範囲で確かめる（Lean の `coerceBlock` が
+    /// 枝のブロックの文脈で末尾を期待の型へ写す形）。
+    pub fn block_into(&mut self, b: &Block, into: impl FnOnce(&mut Self, ITy) -> ITy) -> ITy {
         let saved = self.value_context;
         let ty = super::generate::block(self, b);
         let final_context = self.value_context;
+        // 末尾が束縛の文なら、Lean の `B_LastBind` と同じく、その束縛を入れる前の文脈で比べる。
+        // 先に置いた束縛は残す。
+        self.value_context = self.last_tail_context;
+        let ty = into(self, ty);
+        self.value_context = final_context;
         if final_context != saved {
             // 遅れて作る演算子の層も、ブロックの局所を入れ子の型へ残さない。
             // 層の相で範囲を確かめ、書き戻しと義務を同じ選択にする（設計書 02-05「Determining refinement layers」）。
