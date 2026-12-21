@@ -294,7 +294,7 @@ end function
             builtins["version"].as_u64(),
             stdlib["version"].as_u64()
         ),
-        (Some(29), Some(10), Some(10))
+        (Some(29), Some(11), Some(11))
     );
     fs::remove_dir_all(dir).unwrap();
 }

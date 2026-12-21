@@ -110,7 +110,7 @@ pub(crate) fn annotations(inputs: &[Value]) -> Result<BTreeMap<String, [usize; 2
 pub(crate) fn headers(identity: &Value, annotations: &BTreeMap<String, [usize; 2]>) -> [Value; 3] {
     [
         json!({"version":CORPUS_VERSION,"standardTable":identity,"annotations":annotations}),
-        json!({"version":10,"standardTable":identity}),
-        json!({"version":10,"standardTable":identity}),
+        json!({"version":11,"standardTable":identity}),
+        json!({"version":11,"standardTable":identity}),
     ]
 }

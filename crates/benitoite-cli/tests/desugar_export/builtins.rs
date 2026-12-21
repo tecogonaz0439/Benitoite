@@ -306,6 +306,8 @@ pub(crate) enum V19BuiltinKey {
     RefinedDivMod(BuiltinId),
     /// `=`・`<>`（真なら `<>`）の、スカラーの被演算子の型の精密な別名。
     RefinedEquality(BuiltinTypeId, bool),
+    /// 幅を広げる整数の変換の精密な別名（結果が引数と等しい）。
+    RefinedWiden(BuiltinId),
     Operation(BuiltinId),
     Effect(BuiltinEffectId),
     Opaque(BuiltinTypeId),
@@ -346,6 +348,11 @@ impl V19BuiltinKey {
                     operator_exchange_name(op, operand, registered_primitive(id)?)?,
                 )
             }
+            Self::RefinedWiden(id) => (
+                "primitive",
+                widen_exchange_name(registered_primitive(id)?)
+                    .ok_or_else(|| format!("primitive has no refined widening: {id:?}"))?,
+            ),
             Self::RefinedEquality(operand, negated) => {
                 let (name, _) = refined_equality(negated, operand)
                     .ok_or_else(|| format!("operand has no refined equality: {operand:?}"))?;
@@ -425,6 +432,9 @@ pub(super) fn standard_primitive_keys() -> Result<Vec<V19BuiltinKey>, String> {
             for operand in REFINED_EQUALITY_OPERANDS {
                 keys.push(V19BuiltinKey::RefinedEquality(operand, negated));
             }
+        }
+        if kind == table::EntryKind::Declared && table::builtin_widen_scheme(id).is_some() {
+            keys.push(V19BuiltinKey::RefinedWiden(id));
         }
     }
     Ok(keys)
@@ -1597,6 +1607,24 @@ fn builtin_tables(
                 }
             }
         }
+        if entry == table::EntryKind::Declared
+            && let Some(scheme) = table::builtin_widen_scheme(id)
+        {
+            let name = widen_exchange_name(decl.name).required("refined widening name")?;
+            if all_primitives || used.contains(&name) {
+                let ranges =
+                    table::builtin_range_signature(id).required("registered widening ranges")?;
+                prims.push(export_prim(
+                    &mut surface,
+                    &name,
+                    &scheme,
+                    &ranges,
+                    "pure",
+                    None,
+                )?);
+                range_signatures.push((name, ranges));
+            }
+        }
         if !all_primitives && owner.is_none() && !used.contains(decl.name) {
             continue;
         }
@@ -1664,6 +1692,12 @@ fn builtin_tables(
                 table::builtin_scheme(id).required("registry builtin signature")?
             }
         };
+        // 幅を広げる変換の型検査の署名は精密である。元の名前の行は宣言のとおり篩の無い結果で書き、
+        // 精密な結果は `.refined` の行が持つ（形式化の `.p118` と `.p509` の類）。
+        let mut scheme = scheme;
+        if table::builtin_widen_scheme(id).is_some() {
+            scheme.ret = scheme.ret.erase_refinements();
+        }
         let kind = match decl.name {
             "Reference.new" => "refNew",
             "Reference.get" => "refGet",

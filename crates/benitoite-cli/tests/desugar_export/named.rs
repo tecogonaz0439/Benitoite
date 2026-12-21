@@ -119,12 +119,12 @@ pub(super) fn write_v19(
         (
             "builtins",
             exchange::Document::Table,
-            json!({"version":10,"standardTable":id,"inputs":builtins}),
+            json!({"version":11,"standardTable":id,"inputs":builtins}),
         ),
         (
             "stdlib",
             exchange::Document::Stdlib,
-            json!({"version":10,"standardTable":id,"inputs":stdlib}),
+            json!({"version":11,"standardTable":id,"inputs":stdlib}),
         ),
         (
             "coverage",

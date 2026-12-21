@@ -1183,6 +1183,55 @@ pub fn builtin_precise_scheme(id: BuiltinId, names: &StandardNames) -> Option<Sc
     })
 }
 
+/// 幅を広げる全域の整数の変換の名前と、引数の型・名前（Lean の
+/// `StandardOperatorPrecision.WidenKind`）。`UnsignedInteger64.toInteger` は Option を返すので含めない。
+pub const WIDEN_CONVERSIONS: [(&str, BuiltinTypeId, &str); 6] = [
+    ("Byte.toInteger", BuiltinTypeId::BYTE, "b"),
+    ("Integer8.toInteger", BuiltinTypeId::INTEGER8, "n"),
+    ("Integer16.toInteger", BuiltinTypeId::INTEGER16, "n"),
+    ("Integer32.toInteger", BuiltinTypeId::INTEGER32, "n"),
+    (
+        "UnsignedInteger16.toInteger",
+        BuiltinTypeId::UNSIGNED_INTEGER16,
+        "n",
+    ),
+    (
+        "UnsignedInteger32.toInteger",
+        BuiltinTypeId::UNSIGNED_INTEGER32,
+        "n",
+    ),
+];
+
+/// 幅を広げる整数の変換の精密な署名。結果は引数と等しい（`Integer{v | v = 引数}`。Lean の
+/// `StandardOperatorPrecision.Entry.widen` の述語 `.eq (.var 0) (.var 1)`）。
+/// 採用する側は、篩を外した基がソースの宣言と一致することを確かめる。
+pub fn builtin_widen_scheme(id: BuiltinId) -> Option<Scheme> {
+    use crate::types::builtin::RangeIndex;
+    use crate::types::refine::{BinderName, Pred, Term, TermVar};
+    use crate::types::{EffectSet, Ty, TyCon};
+
+    let name = builtin_decl(id)?.name;
+    let &(_, input, param) = WIDEN_CONVERSIONS
+        .iter()
+        .find(|(candidate, _, _)| *candidate == name)?;
+    let basic = |ty| Ty::Con(TyCon::Builtin(ty), vec![], RangeIndex::TOP);
+    Some(Scheme {
+        param_names: vec![param.into()],
+        type_params: vec![],
+        effect_params: vec![],
+        no_fail: vec![],
+        class_constraints: vec![],
+        params: vec![basic(input)],
+        ret: Ty::refined(
+            basic(BuiltinTypeId::INTEGER),
+            BinderName("result".into()),
+            Pred::Eq(Term::Var(TermVar::Bound(0)), Term::Var(TermVar::Bound(1))),
+        ),
+        effects: EffectSet::empty(),
+        wrote_io_all: false,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     // 登録した項目の番号・権限・宣言の型を、名前解決と脱糖・コード生成が引く契約を確かめる

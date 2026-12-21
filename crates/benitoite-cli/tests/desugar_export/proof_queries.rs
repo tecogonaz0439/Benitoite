@@ -565,8 +565,8 @@ impl Bundle {
             select(document, group, input).map(corpus_reader::Deep)
         };
         let corpus = read("corpus", "corpusSha256", u64::from(CORPUS_VERSION), corpus)?;
-        let builtins = read("builtins", "builtinsSha256", 10, builtins)?;
-        let stdlib = read("stdlib", "stdlibSha256", 10, stdlib)?;
+        let builtins = read("builtins", "builtinsSha256", 11, builtins)?;
+        let stdlib = read("stdlib", "stdlibSha256", 11, stdlib)?;
         let (corpus, builtins, stdlib) = (&corpus.0, &builtins.0, &stdlib.0);
         exact(
             builtins,
@@ -2110,11 +2110,11 @@ mod tests {
             }}}]
         }]})
         .to_string();
-        let builtins = json!({"version":10,"standardTable":identity,"inputs":[{
+        let builtins = json!({"version":11,"standardTable":identity,"inputs":[{
             "group":"fixture","name":"depth","primitives":[],"effects":[],"dataDecls":[]
         }]})
         .to_string();
-        let stdlib = json!({"version":10,"standardTable":identity,"inputs":[{
+        let stdlib = json!({"version":11,"standardTable":identity,"inputs":[{
             "group":"fixture","name":"depth","functions":[],"impls":[],"standardRefs":[]
         }]})
         .to_string();

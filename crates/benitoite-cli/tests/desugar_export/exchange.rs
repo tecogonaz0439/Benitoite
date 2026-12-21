@@ -3242,13 +3242,15 @@ impl Surface<'_> {
                 }
                 let (tag, name) = match binding.kind {
                     BindingKind::Fn => ("funName", fun_name(id)),
-                    BindingKind::BuiltinFn(b) => (
-                        "primName",
-                        builtin_catalog::builtin_decl(b)
+                    BindingKind::BuiltinFn(b) => {
+                        let name = builtin_catalog::builtin_decl(b)
                             .required("exchange name")?
-                            .name
-                            .to_owned(),
-                    ),
+                            .name;
+                        (
+                            "primName",
+                            widen_exchange_name(name).unwrap_or_else(|| name.to_owned()),
+                        )
+                    }
                     BindingKind::Op { .. } => match self.p.resolved.builtin_ops.get(id) {
                         Some(b) => (
                             "primName",
@@ -5146,6 +5148,50 @@ fn refined_comparison_name(name: &str) -> String {
     format!("{name}.refined")
 }
 
+/// 幅を広げる整数の変換の呼出しは、精密な別名 `<名前>.refined` で書く（形式化の
+/// `StandardOperatorPrecision.Entry.widen`。結果は引数と等しい）。
+pub(super) fn widen_exchange_name(name: &str) -> Option<String> {
+    table::WIDEN_CONVERSIONS
+        .iter()
+        .any(|(candidate, _, _)| *candidate == name)
+        .then(|| format!("{name}.refined"))
+}
+
+/// 幅を広げる 6 つの変換だけを精密な別名で書き、対象の外の変換は元の名前のまま書く。
+#[test]
+fn widen_calls_use_refined_names() {
+    for name in [
+        "Byte.toInteger",
+        "Integer8.toInteger",
+        "Integer16.toInteger",
+        "Integer32.toInteger",
+        "UnsignedInteger16.toInteger",
+        "UnsignedInteger32.toInteger",
+    ] {
+        assert_eq!(widen_exchange_name(name), Some(format!("{name}.refined")));
+        let id = builtin_catalog::lookup_builtin(name).expect("registered widening");
+        let scheme = table::builtin_widen_scheme(id).expect("precise widening signature");
+        assert_eq!(
+            scheme.ret,
+            Ty::refined(
+                scheme.ret.erase_refinements(),
+                benitoite_core::types::refine::BinderName("result".into()),
+                Pred::Eq(Term::Var(TermVar::Bound(0)), Term::Var(TermVar::Bound(1)))
+            )
+        );
+    }
+    for name in [
+        "UnsignedInteger64.toInteger",
+        "Character.toInteger",
+        "Integer.toString",
+    ] {
+        assert_eq!(widen_exchange_name(name), None);
+        if let Some(id) = builtin_catalog::lookup_builtin(name) {
+            assert!(table::builtin_widen_scheme(id).is_none());
+        }
+    }
+}
+
 /// 整数の `div`・`mod` の精密な別名を持つ七つの整数の型（Byte は含まない）。
 /// 並びは形式化の `StandardDivModPrecision.kinds` と同じである。
 fn refined_div_mod(op: c::OperatorKind, operand: BuiltinTypeId) -> Option<(String, Sort)> {
@@ -5793,8 +5839,10 @@ impl Core<'_> {
                     table::EntryKind::Equality { negated } => {
                         equality_exchange_name(negated, targs, name)
                     }
-                    table::EntryKind::Declared
-                    | table::EntryKind::EffectOp
+                    table::EntryKind::Declared => {
+                        widen_exchange_name(name).unwrap_or_else(|| name.to_owned())
+                    }
+                    table::EntryKind::EffectOp
                     | table::EntryKind::ListPattern(_)
                     | table::EntryKind::Format { .. }
                     | table::EntryKind::Interpolation { .. } => name.to_owned(),

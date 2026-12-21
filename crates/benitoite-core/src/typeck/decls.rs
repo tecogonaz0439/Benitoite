@@ -4151,8 +4151,11 @@ fn check_declarations(d: &mut Decls<'_>, require_main: bool) {
 fn precise_builtin_signature(d: &mut Decls<'_>, binding: BindingId, declared: Scheme) -> Scheme {
     use crate::builtin_catalog::{
         builtin_decl,
-        table::{StandardNames, builtin_precise_scheme},
+        table::{StandardNames, WIDEN_CONVERSIONS, builtin_precise_scheme, builtin_widen_scheme},
     };
+    if d.resolved.stdlib(UNSIGNED_INTEGER8_TO_INTEGER) == Some(binding) {
+        return precise_wrapper_signature(d, binding, declared);
+    }
     let Some(crate::resolve::Binding {
         kind: BindingKind::BuiltinFn(id),
         ..
@@ -4160,14 +4163,17 @@ fn precise_builtin_signature(d: &mut Decls<'_>, binding: BindingId, declared: Sc
     else {
         return declared;
     };
-    if !matches!(
-        builtin_decl(*id).map(|decl| decl.name),
-        Some("List.head" | "List.tail")
-    ) {
+    let name = builtin_decl(*id).map(|decl| decl.name);
+    let widen = name.is_some_and(|name| WIDEN_CONVERSIONS.iter().any(|(n, _, _)| *n == name));
+    if !widen && !matches!(name, Some("List.head" | "List.tail")) {
         return declared;
     }
-    let precise = StandardNames::from_resolved(d.resolved)
-        .and_then(|names| builtin_precise_scheme(*id, &names));
+    let precise = if widen {
+        builtin_widen_scheme(*id)
+    } else {
+        StandardNames::from_resolved(d.resolved)
+            .and_then(|names| builtin_precise_scheme(*id, &names))
+    };
     if let Some(precise) = precise {
         let mut base = precise.clone();
         base.params = base.params.iter().map(Ty::erase_refinements).collect();
@@ -4180,6 +4186,35 @@ fn precise_builtin_signature(d: &mut Decls<'_>, binding: BindingId, declared: Sc
     d.diagnostics.push(internal_diagnostic(
         "check",
         "missing standard names or inconsistent precise builtin declaration",
+        None,
+        FaultThread::Stage,
+    ));
+    declared
+}
+
+/// 本体で `Byte.toInteger(b)` を呼ぶ標準の包み（Lean の `StandardAliasBodies` の
+/// `UnsignedInteger8_toInteger`）。
+const UNSIGNED_INTEGER8_TO_INTEGER: &str = "Benitoite.UnsignedInteger8.toInteger";
+
+/// 幅を広げる変換を包む標準の関数に、包む組込みと同じ精密な結果の署名を与える。宣言の文面には
+/// `Integer{v | v = b}` を書けない（E0401）ので、`precise_builtin_signature` と同じく、篩を外した基が
+/// 宣言と一致することを確かめてから使う。本体の `return Byte.toInteger(b)` は精密な
+/// `Byte.toInteger` の結果で、この結果の篩を満たす。
+fn precise_wrapper_signature(d: &mut Decls<'_>, binding: BindingId, declared: Scheme) -> Scheme {
+    use crate::builtin_catalog::{lookup_builtin, table::builtin_widen_scheme};
+    let precise = lookup_builtin("Byte.toInteger").and_then(builtin_widen_scheme);
+    if let Some(precise) = precise {
+        let mut base = precise.clone();
+        base.params = base.params.iter().map(Ty::erase_refinements).collect();
+        base.ret = base.ret.erase_refinements();
+        if base == declared {
+            return precise;
+        }
+    }
+    d.invalid.insert(binding);
+    d.diagnostics.push(internal_diagnostic(
+        "check",
+        "inconsistent precise standard wrapper declaration",
         None,
         FaultThread::Stage,
     ));

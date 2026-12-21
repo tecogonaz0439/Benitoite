@@ -1178,7 +1178,7 @@ fn export_batch4_integer() {
         }
         fs::write(output.join(format!("{name}-program.json")), serde_json::to_vec_pretty(&json!({"version":9,"inputs":[{"group":"golden","name":name,"matches":matches,"bindings":[]}]})).unwrap()).unwrap();
         fs::write(output.join(format!("{name}-builtins.json")), serde_json::to_vec_pretty(&json!({
-            "version":10,"standardTable":standard_table,
+            "version":11,"standardTable":standard_table,
             "inputs":[{"group":"golden","name":name,"primitives":[],"effects":["State"],"dataDecls":[]}]
         })).unwrap()).unwrap();
     }
