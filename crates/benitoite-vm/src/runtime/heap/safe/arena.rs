@@ -248,7 +248,7 @@ mod tests {
     }
 
     #[test]
-    fn references_survive_later_insertions_across_chunks() {
+    fn address_survives_later_insertions_across_chunks() {
         let mut arena = Arena::new();
         let first = arena.insert(String::from("first")).unwrap();
         for i in 0..5000 {

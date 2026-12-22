@@ -105,7 +105,8 @@ fn reused_index_does_not_alias_the_new_object() {
     heap.collect(&RootStack::new());
     let mut roots = RootStack::new();
     heap.epoch(|ctx| {
-        roots.push(ctx, ctx.alloc_str("new", "test").unwrap());
+        let new = ctx.alloc_str("new", "test").unwrap();
+        roots.push(ctx, new);
     });
     assert_eq!(heap.object_ids().len(), 1);
     heap.epoch(|ctx| {
@@ -200,7 +201,8 @@ fn host_values_are_dropped_once_with_their_objects() {
     let mut roots = RootStack::new();
     heap.epoch(|ctx| {
         for id in 0..3 {
-            roots.push(ctx, ctx.alloc_host(counted(id)));
+            let host = ctx.alloc_host(counted(id));
+            roots.push(ctx, host);
         }
         ctx.alloc_host(counted(3));
     });
@@ -432,8 +434,10 @@ fn reused_host_and_object_tables_never_alias_old_slots() {
     let mut roots = RootStack::new();
     heap.epoch(|ctx| {
         for id in 10..16 {
-            roots.push(ctx, ctx.alloc_str("new plain", "test").unwrap());
-            roots.push(ctx, ctx.alloc_host(counted(id)));
+            let plain = ctx.alloc_str("new plain", "test").unwrap();
+            roots.push(ctx, plain);
+            let host = ctx.alloc_host(counted(id));
+            roots.push(ctx, host);
         }
     });
     for slot in &old {
@@ -512,41 +516,6 @@ fn cycle_through_a_host_is_kept_while_rooted_and_freed_once() {
     assert!(heap.take_fault().is_none());
     drop(heap);
     assert_eq!(drops.get(), 1);
-}
-
-// alloc_bytes_with は fill を確保の前に呼ぶ。fill の中で別の値を確保しても、両方の確保が統計に残る。
-#[test]
-fn nested_allocation_inside_fill_keeps_both_in_the_statistics() {
-    let mut heap = Heap::new(HeapConfig::default());
-    let before = heap.stats();
-    let slots = heap.epoch(|ctx| {
-        let mut inner = None;
-        let len = super::super::CheckedLen::bytes(3, "test").unwrap();
-        let outer = ctx
-            .alloc_bytes_with(len, |bytes| {
-                inner = Some(ctx.alloc_str("inner", "test").unwrap());
-                bytes.copy_from_slice(b"abc");
-            })
-            .unwrap();
-        let inner = inner.unwrap();
-        assert_eq!(ctx.bytes(outer), Some(&b"abc"[..]));
-        // fill を先に呼ぶので、内側の確保が先の通し番号を持つ。
-        assert!(ctx.object_id(inner).unwrap() < ctx.object_id(outer).unwrap());
-        (ctx.new_slot(outer), ctx.new_slot(inner))
-    });
-    let after = heap.stats();
-    let outer = u64::try_from(charged_capacity(ObjKind::Bytes, 3).unwrap()).unwrap();
-    let inner = u64::try_from(charged_capacity(ObjKind::Str, 5).unwrap()).unwrap();
-    assert_eq!(after.allocations, before.allocations + 2);
-    assert_eq!(
-        after.allocated_bytes,
-        before.allocated_bytes + outer + inner
-    );
-    assert_eq!(after.peak_heap_bytes, outer + inner);
-    heap.epoch(|ctx| {
-        ctx.discard(slots.0);
-        ctx.discard(slots.1);
-    });
 }
 
 // 関門: 試験だけの直接の解放で Host の対象を捨てると、その Rust の値もその場で一度だけ捨てる。

@@ -698,6 +698,31 @@ impl<'e> ValueCtx<'e> {
         self.core.alloc_bytes(self.epoch, bytes)
     }
     /// 確かめた長さの `Bytes` を作り、`fill` で中身を書く。
+    ///
+    /// `fill` の中で同じ文脈から確保する（確保の関数は文脈を可変で借りる）:
+    ///
+    /// ```rust,compile_fail
+    /// use benitoite_vm::runtime::heap::{CheckedLen, Heap, HeapConfig};
+    /// let mut heap = Heap::new(HeapConfig::default());
+    /// heap.epoch(|ctx| {
+    ///     let len = CheckedLen::bytes(3, "test").unwrap();
+    ///     let _ = ctx.alloc_bytes_with(len, |bytes| {
+    ///         let _ = ctx.alloc_str("inner", "test"); // 外の確保が ctx を可変で借りている
+    ///         bytes.copy_from_slice(b"abc");
+    ///     });
+    /// });
+    /// ```
+    ///
+    /// ```rust,no_run
+    /// use benitoite_vm::runtime::heap::{CheckedLen, Heap, HeapConfig};
+    /// let mut heap = Heap::new(HeapConfig::default());
+    /// heap.epoch(|ctx| {
+    ///     let len = CheckedLen::bytes(3, "test").unwrap();
+    ///     let _ = ctx.alloc_bytes_with(len, |bytes| {
+    ///         bytes.copy_from_slice(b"abc");
+    ///     });
+    /// });
+    /// ```
     pub fn alloc_bytes_with(
         &mut self,
         len: CheckedLen,
@@ -1157,7 +1182,7 @@ mod tests {
             assert_eq!(ctx.bytes(bytes), Some([0, 255, 127].as_slice()));
             // 埋める閉包の中では文脈を借りられない（確保の関数が `&mut self` を取る）。
             // 前に作った値が埋めた後も読めることを確かめる。
-            let other = ctx.alloc_str("during fill", "test").unwrap();
+            let other = ctx.alloc_str("before fill", "test").unwrap();
             let filled = ctx
                 .alloc_bytes_with(CheckedLen::bytes(3, "fill").unwrap(), |b| {
                     assert_eq!(b, &[0, 0, 0]);
@@ -1165,7 +1190,7 @@ mod tests {
                     b[2] = 42;
                 })
                 .unwrap();
-            assert_eq!(ctx.str(other), Some("during fill"));
+            assert_eq!(ctx.str(other), Some("before fill"));
             assert_eq!(ctx.bytes(filled), Some([17, 0, 42].as_slice()));
             let empty = ctx
                 .alloc_bytes_with(CheckedLen::bytes(0, "empty").unwrap(), |b| {
