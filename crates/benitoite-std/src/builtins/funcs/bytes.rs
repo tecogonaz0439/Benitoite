@@ -1,9 +1,35 @@
 //! 変更できないバイト列の構築・変換・整数の読み書き（設計書 03-06「Bytes and ByteOrder (first release)」）。
 
 use benitoite_core::builtin_catalog::table::tags;
-use benitoite_vm::runtime::heap::{CheckedLen, CtorTag, StrBuf, Value};
+use benitoite_vm::runtime::heap::{CheckedLen, CtorTag, StrBuf, Value, ValueCtx};
 use benitoite_vm::runtime::{Stop, list};
-use benitoite_vm::vm::builtin_iface::{BuiltinDecl, PureCtx, builtin};
+use benitoite_vm::vm::builtin_iface::{ArgHeld, BuiltinDecl, FromArg, PureCtx, builtin};
+
+/// 中身を写さずに受けるバイト列の引数。種類と世代の検査は `&[u8]` の引数と同じ所（引数の変換の順）で行い、
+/// 中身は関数の中で文脈から短く借りて、要る値だけを取り出してから結果を確保する（部分のバイト列は、
+/// 読み出しと確保を続けて行うヒープの操作で作る）。
+#[derive(Clone, Copy)]
+pub struct BytesValue<'e>(Value<'e>);
+
+impl<'c, 'e> FromArg<'c, 'e> for BytesValue<'e> {
+    type Held = BytesValue<'e>;
+    fn hold(values: &ValueCtx<'e>, v: Value<'e>) -> Option<BytesValue<'e>> {
+        values.bytes(v).map(|_| BytesValue(v))
+    }
+}
+
+impl<'a, 'e> ArgHeld<'a> for BytesValue<'e> {
+    type Out = BytesValue<'e>;
+    fn lend(&'a self) -> BytesValue<'e> {
+        *self
+    }
+}
+
+// 変換で種類と世代を確かめた引数を、文脈から借りて読む。
+fn read_bytes<'c, 'e>(ctx: &'c ValueCtx<'e>, b: BytesValue<'e>) -> Result<&'c [u8], Stop> {
+    ctx.bytes(b.0)
+        .ok_or_else(|| Stop::Internal("Bytes expected Bytes".into()))
+}
 
 builtin! {
     /// 空のバイト列を作る（設計書 03-06「Bytes and ByteOrder (first release)」）。
@@ -105,29 +131,32 @@ builtin! {
 builtin! {
     /// バイト数を返す（設計書 03-06「Bytes and ByteOrder (first release)」）。
     name = "Bytes.length",
-    pure fn length(ctx, b: &'c [u8]) -> i64 {
-        let _ = ctx;
-        super::integer_count(b.len())
+    pure fn length(ctx, b: BytesValue<'e>) -> i64 {
+        super::integer_count(read_bytes(&ctx, b)?.len())
     }
 }
 
 builtin! {
     /// 範囲内の位置の Byte を返す（設計書 03-06「Bytes and ByteOrder (first release)」）。
     name = "Bytes.get",
-    pure fn get(ctx, b: &'c [u8], i: i64) -> Value<'e> {
-        super::option(&mut ctx, usize::try_from(i).ok().and_then(|i| b.get(i)).copied().map(Value::Byte))
+    pure fn get(ctx, b: BytesValue<'e>, i: i64) -> Value<'e> {
+        let byte = {
+            let b = read_bytes(&ctx, b)?;
+            usize::try_from(i).ok().and_then(|i| b.get(i)).copied()
+        };
+        super::option(&mut ctx, byte.map(Value::Byte))
     }
 }
 
 builtin! {
     /// 正しい範囲なら部分のバイト列を写して作る（設計書 03-06「Bytes and ByteOrder (first release)」）。
     name = "Bytes.slice",
-    pure fn slice(ctx, b: &'c [u8], start: i64, stop: i64) -> Value<'e> {
-        let bytes = match (usize::try_from(start), usize::try_from(stop)) {
-            (Ok(start), Ok(stop)) => b.get(start..stop),
+    pure fn slice(ctx, b: BytesValue<'e>, start: i64, stop: i64) -> Value<'e> {
+        // 元の読み出しと部分の確保はヒープの中で続けて行い、部分だけを一度写す。
+        let value = match (usize::try_from(start), usize::try_from(stop)) {
+            (Ok(start), Ok(stop)) => ctx.alloc_bytes_slice(b.0, start..stop, "Bytes.slice")?,
             _ => None,
         };
-        let value = bytes.map(|b| ctx.alloc_bytes(b, "Bytes.slice")).transpose()?;
         super::option(&mut ctx, value)
     }
 }
@@ -148,9 +177,9 @@ builtin! {
 builtin! {
     /// 範囲内のバイト列を符号なしの Integer として読む（設計書 03-06「Bytes and ByteOrder (first release)」）。
     name = "Bytes.readUnsigned",
-    pure fn read_unsigned(ctx, b: &'c [u8], offset: i64, count: i64, order: Value<'e>) -> Value<'e> {
+    pure fn read_unsigned(ctx, b: BytesValue<'e>, offset: i64, count: i64, order: Value<'e>) -> Value<'e> {
         let big = big_endian(order)?;
-        let n = read_integer(b, offset, count, big, false).and_then(|n| i64::try_from(u64::from_be_bytes(n)).ok());
+        let n = read_integer(read_bytes(&ctx, b)?, offset, count, big, false).and_then(|n| i64::try_from(u64::from_be_bytes(n)).ok());
         super::option(&mut ctx, n.map(Value::Int))
     }
 }
@@ -158,9 +187,9 @@ builtin! {
 builtin! {
     /// 範囲内のバイト列を 2 の補数の Integer として読む（設計書 03-06「Bytes and ByteOrder (first release)」）。
     name = "Bytes.readSigned",
-    pure fn read_signed(ctx, b: &'c [u8], offset: i64, count: i64, order: Value<'e>) -> Value<'e> {
+    pure fn read_signed(ctx, b: BytesValue<'e>, offset: i64, count: i64, order: Value<'e>) -> Value<'e> {
         let big = big_endian(order)?;
-        let n = read_integer(b, offset, count, big, true).map(i64::from_be_bytes);
+        let n = read_integer(read_bytes(&ctx, b)?, offset, count, big, true).map(i64::from_be_bytes);
         super::option(&mut ctx, n.map(Value::Int))
     }
 }
@@ -377,7 +406,12 @@ mod tests {
     use benitoite_core::base::limits::MAX_STRING_BYTES;
     use benitoite_vm::runtime::heap::{FieldsKind, Heap, HeapConfig, ValueCtx};
     use benitoite_vm::runtime::{ResourceError, SizeUnit};
-    use benitoite_vm::vm::builtin_iface::CallCtx;
+    use benitoite_vm::vm::builtin_iface::{CallCtx, Reply, arg_mismatch};
+
+    // Rust のバイト列の入力を一度だけ VM のバイト列にし、写さない引数として渡す。
+    fn held_bytes<'e>(ctx: &mut ValueCtx<'e>, b: &[u8]) -> BytesValue<'e> {
+        BytesValue(ctx.alloc_bytes(b, "test").unwrap())
+    }
 
     // 引数を先に評価してから文脈を借り直す（`PureCtx` は値の文脈を可変で借りる）。
     macro_rules! call {
@@ -444,7 +478,7 @@ mod tests {
                 let value = call!(pure, from_list, bytes_list(&mut pure, bytes, false)).unwrap();
                 assert_eq!(pure.bytes(value), Some(bytes));
                 assert_eq!(
-                    call!(pure, length, &pure.bytes(value).unwrap().to_vec()).unwrap(),
+                    call!(pure, length, BytesValue(value)).unwrap(),
                     i64::try_from(bytes.len()).unwrap()
                 );
                 let integer_value = {
@@ -611,6 +645,63 @@ mod tests {
         });
     }
 
+    // 登録した入口（`DECL.raw`）を通し、写さないバイト列の引数の変換が前と同じ順で種類と数を確かめることを見る。
+    #[test]
+    fn raw_byte_reads_convert_arguments_in_order() {
+        Heap::new(HeapConfig::default()).epoch(|ctx| {
+            let input = ctx.alloc_bytes(&[7, 8, 9], "test").unwrap();
+            let text = ctx.alloc_str("789", "test").unwrap();
+            let big = Value::Tag(CtorTag(tags::BYTE_ORDER_BIG_ENDIAN));
+            let (one, two, three) = (Value::Int(1), Value::Int(2), Value::Int(3));
+            let rows: [(BuiltinDecl, Vec<Value<'_>>); 5] = [
+                (length::DECL, vec![input]),
+                (get::DECL, vec![input, one]),
+                (slice::DECL, vec![input, one, three]),
+                (read_unsigned::DECL, vec![input, one, two, big]),
+                (read_signed::DECL, vec![input, one, two, big]),
+            ];
+            for (decl, args) in &rows {
+                let mut call = CallCtx::new(ctx, None, None, None);
+                let Reply::Done(result) = (decl.raw)(&mut call, args).unwrap() else {
+                    panic!("{} did not return a value", decl.name);
+                };
+                let result = if decl.name == "Bytes.length" {
+                    result
+                } else {
+                    option_value(ctx, result).unwrap()
+                };
+                match decl.name {
+                    "Bytes.length" => assert_eq!(result.as_int(), Some(3)),
+                    "Bytes.get" => assert_eq!(result.as_byte(), Some(8)),
+                    "Bytes.slice" => assert_eq!(ctx.bytes(result), Some(&[8, 9][..])),
+                    _ => assert_eq!(result.as_int(), Some(0x0809), "{}", decl.name),
+                }
+                let mut wrong_first = args.clone();
+                wrong_first[0] = text;
+                let mut wrong_kind = args.clone();
+                wrong_kind[0] = one;
+                let mut both_wrong = wrong_first.clone();
+                if let Some(second) = both_wrong.get_mut(1) {
+                    *second = text;
+                }
+                let mut extra = args.clone();
+                extra.push(one);
+                let short = &args[..args.len() - 1];
+                for bad in [&wrong_first[..], &wrong_kind, &both_wrong, &extra, short] {
+                    let mut call = CallCtx::new(ctx, None, None, None);
+                    assert_eq!(
+                        (decl.raw)(&mut call, bad).err(),
+                        Some(arg_mismatch(decl.name)),
+                        "{} {bad:?}",
+                        decl.name
+                    );
+                }
+            }
+            // 引数の変換も本体も入力を変えない。
+            assert_eq!(ctx.bytes(input), Some(&[7, 8, 9][..]));
+        });
+    }
+
     #[test]
     fn get_slice_boundaries_and_concatenation() {
         Heap::new(HeapConfig::default()).epoch(|ctx| {
@@ -618,6 +709,7 @@ mod tests {
             let mut pure = call.pure_ctx();
             for bytes in [&[][..], &[255][..], &[0, 255][..]] {
                 let len = i64::try_from(bytes.len()).unwrap();
+                let input = held_bytes(&mut pure, bytes);
                 for (i, expected) in [
                     (-1, None),
                     (0, bytes.first().copied()),
@@ -627,7 +719,7 @@ mod tests {
                     (i64::MAX, None),
                 ] {
                     let result = {
-                        let item = call!(pure, get, bytes, i).unwrap();
+                        let item = call!(pure, get, input, i).unwrap();
                         option_value(&pure, item)
                     }
                     .map(|v| v.as_byte().unwrap());
@@ -645,7 +737,7 @@ mod tests {
                     (0, i64::MAX, None),
                 ] {
                     let result = {
-                        let part = call!(pure, slice, bytes, start, stop).unwrap();
+                        let part = call!(pure, slice, input, start, stop).unwrap();
                         option_value(&pure, part)
                     };
                     assert_eq!(result.map(|v| pure.bytes(v).unwrap()), expected);
@@ -657,22 +749,14 @@ mod tests {
             let expected = long.iter().chain(&suffix).copied().collect::<Vec<_>>();
             assert_eq!(pure.bytes(joined).unwrap(), expected);
             let part = {
-                let part = call!(
-                    pure,
-                    slice,
-                    &pure.bytes(joined).unwrap().to_vec(),
-                    4096,
-                    8192
-                )
-                .unwrap();
+                let part = call!(pure, slice, BytesValue(joined), 4096, 8192).unwrap();
                 option_value(&pure, part)
             }
             .unwrap();
             assert_eq!(pure.bytes(part).unwrap(), suffix);
             assert_eq!(
                 {
-                    let read =
-                        call!(pure, get, &pure.bytes(joined).unwrap().to_vec(), 8191).unwrap();
+                    let read = call!(pure, get, BytesValue(joined), 8191).unwrap();
                     option_value(&pure, read)
                 }
                 .unwrap()
@@ -681,7 +765,8 @@ mod tests {
             );
             let source = [0, 1, 2, 255];
             let part = {
-                let part = call!(pure, slice, &source[..], 1, 3).unwrap();
+                let input = held_bytes(&mut pure, &source);
+                let part = call!(pure, slice, input, 1, 3).unwrap();
                 option_value(&pure, part)
             }
             .unwrap();
@@ -739,7 +824,9 @@ mod tests {
                         };
                         assert_eq!(bytes, expected);
                         let got = {
-                            let read = call!(pure, read_unsigned, &bytes, 0, count, order).unwrap();
+                            let read =
+                                call!(pure, read_unsigned, BytesValue(value), 0, count, order)
+                                    .unwrap();
                             option_value(&pure, read)
                         }
                         .unwrap();
@@ -747,10 +834,9 @@ mod tests {
                         let mut padded = vec![99];
                         padded.extend_from_slice(&bytes);
                         padded.push(99);
+                        let input = held_bytes(&mut pure, &padded);
                         let got = {
-                            let read =
-                                call!(pure, read_unsigned, padded.as_slice(), 1, count, order)
-                                    .unwrap();
+                            let read = call!(pure, read_unsigned, input, 1, count, order).unwrap();
                             option_value(&pure, read)
                         }
                         .unwrap();
@@ -795,7 +881,8 @@ mod tests {
                         };
                         assert_eq!(bytes, expected);
                         let got = {
-                            let read = call!(pure, read_signed, &bytes, 0, count, order).unwrap();
+                            let read = call!(pure, read_signed, BytesValue(value), 0, count, order)
+                                .unwrap();
                             option_value(&pure, read)
                         }
                         .unwrap();
@@ -813,6 +900,7 @@ mod tests {
                         }
                     }
                 }
+                let zeros = held_bytes(&mut pure, &[0; 8]);
                 for count in [i64::MIN, -1, 0, 9, i64::MAX] {
                     assert!(
                         {
@@ -830,16 +918,14 @@ mod tests {
                     );
                     assert!(
                         {
-                            let read =
-                                call!(pure, read_unsigned, &[0; 8][..], 0, count, order).unwrap();
+                            let read = call!(pure, read_unsigned, zeros, 0, count, order).unwrap();
                             option_value(&pure, read)
                         }
                         .is_none()
                     );
                     assert!(
                         {
-                            let read =
-                                call!(pure, read_signed, &[0; 8][..], 0, count, order).unwrap();
+                            let read = call!(pure, read_signed, zeros, 0, count, order).unwrap();
                             option_value(&pure, read)
                         }
                         .is_none()
@@ -849,16 +935,15 @@ mod tests {
                     assert!(
                         {
                             let read =
-                                call!(pure, read_unsigned, &[0; 8][..], offset, count, order)
-                                    .unwrap();
+                                call!(pure, read_unsigned, zeros, offset, count, order).unwrap();
                             option_value(&pure, read)
                         }
                         .is_none()
                     );
                     assert!(
                         {
-                            let read = call!(pure, read_signed, &[0; 8][..], offset, count, order)
-                                .unwrap();
+                            let read =
+                                call!(pure, read_signed, zeros, offset, count, order).unwrap();
                             option_value(&pure, read)
                         }
                         .is_none()
@@ -869,23 +954,25 @@ mod tests {
                 } else {
                     [0, 0, 0, 0, 0, 0, 0, 0x80]
                 };
+                let high = held_bytes(&mut pure, &high);
+                let ones = held_bytes(&mut pure, &[255; 8]);
                 assert!(
                     {
-                        let read = call!(pure, read_unsigned, &high[..], 0, 8, order).unwrap();
+                        let read = call!(pure, read_unsigned, high, 0, 8, order).unwrap();
                         option_value(&pure, read)
                     }
                     .is_none()
                 );
                 assert!(
                     {
-                        let read = call!(pure, read_unsigned, &[255; 8][..], 0, 8, order).unwrap();
+                        let read = call!(pure, read_unsigned, ones, 0, 8, order).unwrap();
                         option_value(&pure, read)
                     }
                     .is_none()
                 );
                 assert_eq!(
                     {
-                        let read = call!(pure, read_signed, &high[..], 0, 8, order).unwrap();
+                        let read = call!(pure, read_signed, high, 0, 8, order).unwrap();
                         option_value(&pure, read)
                     }
                     .unwrap()
@@ -897,9 +984,10 @@ mod tests {
                 } else {
                     &[4, 3, 2, 1][..]
                 };
+                let input = held_bytes(&mut pure, bytes);
                 assert_eq!(
                     {
-                        let read = call!(pure, read_unsigned, bytes, 0, 4, order).unwrap();
+                        let read = call!(pure, read_unsigned, input, 0, 4, order).unwrap();
                         option_value(&pure, read)
                     }
                     .unwrap()
@@ -908,7 +996,7 @@ mod tests {
                 );
                 assert_eq!(
                     {
-                        let read = call!(pure, read_signed, bytes, 0, 4, order).unwrap();
+                        let read = call!(pure, read_signed, input, 0, 4, order).unwrap();
                         option_value(&pure, read)
                     }
                     .unwrap()

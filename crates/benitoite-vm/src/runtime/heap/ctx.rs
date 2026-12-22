@@ -823,6 +823,37 @@ impl<'e> ValueCtx<'e> {
     ) -> Result<Value<'e>, Stop> {
         self.core.alloc_bytes_with(self.epoch, len.get(), fill)
     }
+    /// バイト列の値 `source` の `range` の部分を、新しいバイト列の値として作る。元の読み出しと確保を
+    /// ヒープの中で続けて行い（`alloc_str_concat` と同じく、借りた中身を持ったまま確保の関数を呼ばない）、
+    /// 部分だけを一度写す。範囲が元の中に無ければ確保せずに `Ok(None)` を返す。
+    /// `source` がバイト列でなければ `Stop::Internal`（古い参照は `bytes` と同じく不具合を記録する）。
+    pub fn alloc_bytes_slice(
+        &mut self,
+        source: Value<'e>,
+        range: std::ops::Range<usize>,
+        function: &'static str,
+    ) -> Result<Option<Value<'e>>, Stop> {
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            let core = self.core;
+            let Some(bytes) = core.bytes(source) else {
+                return Err(Stop::Internal("byte slice source is not Bytes".into()));
+            };
+            let Some(part) = bytes.get(range) else {
+                return Ok(None);
+            };
+            CheckedLen::bytes(u64::try_from(part.len()).unwrap_or(u64::MAX), function)?;
+            core.alloc_bytes(self.epoch, part).map(Some)
+        }
+        #[cfg(feature = "heap-safe")]
+        {
+            self.core
+                .alloc_bytes_slice(self.epoch, source, range, |len| {
+                    CheckedLen::bytes(u64::try_from(len).unwrap_or(u64::MAX), function)
+                        .map(CheckedLen::get)
+                })
+        }
+    }
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub fn bytes(&self, v: Value<'e>) -> Option<&[u8]> {
@@ -1082,6 +1113,51 @@ mod tests {
     // 作成時の関門: 公開の値操作による UTF-8・型・欄・上限の契約を守る。
     // 内部層の既存のテストは公開層の検査の抜けを捕まえない。上限超過時の確保数も確認し、
     // 本番の公開範囲を広げない。大きさは定数の表明とは別にテストでも測り、出力する。
+
+    // 部分のバイト列は、元を読みながらヒープの中で確保し、部分だけを持つ新しい対象になる。
+    // 範囲の外とバイト列でない元は確保しない（前者は `None`、後者は内部の誤り）。
+    #[test]
+    fn byte_slices_hold_only_the_part_and_allocate_only_for_valid_ranges() {
+        let mut heap = Heap::new(HeapConfig::default());
+        let mut roots = RootStack::new();
+        heap.epoch(|ctx| {
+            let source = ctx.alloc_bytes(b"abcdef", "test").unwrap();
+            let text = ctx.alloc_str("abc", "test").unwrap();
+            roots.push(ctx, source);
+            roots.push(ctx, text);
+        });
+        let allocations = heap.stats().allocations;
+        heap.epoch(|ctx| {
+            let source = roots.get(ctx, RootIdx(0)).unwrap();
+            let text = roots.get(ctx, RootIdx(1)).unwrap();
+            for (range, expected) in [(1..4, &b"bcd"[..]), (0..6, b"abcdef"), (6..6, b"")] {
+                let part = ctx
+                    .alloc_bytes_slice(source, range, "test")
+                    .unwrap()
+                    .unwrap();
+                assert_eq!(ctx.bytes(part), Some(expected));
+            }
+            for range in [
+                std::ops::Range { start: 4, end: 3 },
+                0..7,
+                7..7,
+                usize::MAX..usize::MAX,
+            ] {
+                assert!(
+                    ctx.alloc_bytes_slice(source, range, "test")
+                        .unwrap()
+                        .is_none()
+                );
+            }
+            assert!(matches!(
+                ctx.alloc_bytes_slice(text, 0..1, "test"),
+                Err(Stop::Internal(_))
+            ));
+            assert_eq!(ctx.bytes(source), Some(&b"abcdef"[..]));
+        });
+        assert_eq!(heap.stats().allocations, allocations + 3);
+        assert!(heap.take_fault().is_none());
+    }
 
     // heap-verify は対象の世代を値に加えるため、通常構成だけで 16 バイトを要求する（設計書 02-08「Value representation」）。
     #[cfg(not(feature = "heap-verify"))]
