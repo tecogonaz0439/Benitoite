@@ -152,7 +152,7 @@ struct Events {
     released: Cell<u64>,
 }
 
-/// ヒープの状態。区間の中で `&HeapCore` から確保するので、変わる欄は内部の可変性で持つ。
+/// ヒープの状態。確保は `&mut HeapCore` から行う。`&self` から書く欄（古い参照の記録と、`Mode` の回収の合図）だけを内部の可変性で持つ。
 pub(super) struct HeapCore {
     heap_no: HeapNo,
     config: HeapConfig,
