@@ -13,7 +13,7 @@ use super::nfa::{Inst, Nfa, Runner, expanded_size};
 use super::parser::parse;
 use super::runtime::{matches_string, matches_string_work, matches_string_work_limited};
 use super::syntax::{
-    HIGH_SCALAR_MIN, LOW_SCALAR_MAX, RegexArena, RegexId, RegexNode, SCALAR_MAX,
+    HIGH_SCALAR_MIN, LOW_SCALAR_MAX, RegexArena, RegexId, RegexNode, SCALAR_MAX, normalize_ranges,
     partition_from_ranges,
 };
 
@@ -1242,6 +1242,55 @@ const DUMP_BOUNDARY_PATTERNS: [&str; 48] = [
     "(",
 ];
 
+/// 非 ASCII の離れた区間を 3・5・8 個持つ文字の集まり（正規化の後も 3・5・8 個残る）、5 個の区間の順を
+/// 崩したもの、重なりを含むもの。8 個の例の `(0xFFF0, 0xFFFE)` と `(0x10000, 0x10010)` は、隣り合うと
+/// 正規化で一つになるので、U+FFFF を空けている。
+const DUMP_SPARSE_CLASSES: [&[(u32, u32)]; 5] = [
+    &[(0x100, 0x110), (0x200, 0x210), (0x300, 0x310)],
+    &[
+        (0x100, 0x110),
+        (0x200, 0x210),
+        (0x300, 0x310),
+        (0x400, 0x410),
+        (0x500, 0x510),
+    ],
+    &[
+        (0x100, 0x110),
+        (0x800, 0x810),
+        (0x3000, 0x3010),
+        (0xD7F0, 0xD7FF),
+        (0xE000, 0xE010),
+        (0xFFF0, 0xFFFE),
+        (0x10000, 0x10010),
+        (0x10FFF0, 0x10FFFF),
+    ],
+    &[
+        (0x300, 0x310),
+        (0x100, 0x110),
+        (0x500, 0x510),
+        (0x200, 0x210),
+        (0x400, 0x410),
+    ],
+    &[
+        (0x100, 0x118),
+        (0x110, 0x120),
+        (0x300, 0x310),
+        (0x305, 0x30A),
+        (0x500, 0x510),
+    ],
+];
+
+#[test]
+fn nfa_dump_sparse_classes_keep_their_ranges() {
+    // 離れた区間の三つの例は、正規化の後も区間の数が 3・5・8 のまま残る（二分探索が扱う区間の列の長さ）。
+    let lengths: Vec<usize> = DUMP_SPARSE_CLASSES
+        .iter()
+        .take(3)
+        .map(|ranges| normalize_ranges(ranges).len())
+        .collect();
+    assert_eq!(lengths, vec![3, 5, 8]);
+}
+
 /// 文字の集まりの区間の端とその前後の一文字の文字列を、`texts` に足す（スカラー値のものだけ）。
 fn dump_class_texts(texts: &[String], ranges: &[(u32, u32)]) -> Vec<String> {
     let mut out = texts.to_vec();
@@ -1403,41 +1452,8 @@ fn nfa_dump_for_formal_comparison() {
     }
     // 非 ASCII の離れた区間を 3・5・8 個持つ文字の集まり、順を崩したもの、重なりを含むもの。
     // 区間の二分探索が全ての区間を調べることを、区間の端とその前後の一文字の文字列でも確かめる。
-    let classes: [Vec<(u32, u32)>; 5] = [
-        vec![(0x100, 0x110), (0x200, 0x210), (0x300, 0x310)],
-        vec![
-            (0x100, 0x110),
-            (0x200, 0x210),
-            (0x300, 0x310),
-            (0x400, 0x410),
-            (0x500, 0x510),
-        ],
-        vec![
-            (0x100, 0x110),
-            (0x800, 0x810),
-            (0x3000, 0x3010),
-            (0xD7F0, 0xD7FF),
-            (0xE000, 0xE010),
-            (0xFFF0, 0xFFFF),
-            (0x10000, 0x10010),
-            (0x10FFF0, 0x10FFFF),
-        ],
-        vec![
-            (0x300, 0x310),
-            (0x100, 0x110),
-            (0x500, 0x510),
-            (0x200, 0x210),
-            (0x400, 0x410),
-        ],
-        vec![
-            (0x100, 0x118),
-            (0x110, 0x120),
-            (0x300, 0x310),
-            (0x305, 0x30A),
-            (0x500, 0x510),
-        ],
-    ];
-    for ranges in classes {
+    for ranges in DUMP_SPARSE_CLASSES {
+        let ranges = ranges.to_vec();
         let class_texts = dump_class_texts(&texts, &ranges);
         let id = arena.intern_char_class(ranges);
         dump_tree_case(&mut arena, number, id, &class_texts, &mut out);
