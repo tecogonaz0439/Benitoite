@@ -453,27 +453,33 @@ impl HeapCore {
             Payload::Str(text.into_boxed_str()),
         )
     }
-    /// 二つの文字列の対象をつないだ文字列を作る。表を読む共有の借用を、表に書く前に終える。
+    /// 二つの文字列の対象をつないだ文字列を作る。`a` が文字列でなければ `b` を読まずに `Ok(None)` を返す。
+    /// 二つの対象は一度ずつだけ探し、表を読む共有の借用は表に書く（`commit`）前に終える。
+    /// `check_len` は二つの長さから合計の長さを確かめる（上限を超えれば `Err`。確保の数は増えない）。
     pub(super) fn alloc_str_concat<'e>(
         &mut self,
         epoch: Epoch<'e>,
-        len: u32,
         a: Value<'e>,
         b: Value<'e>,
-    ) -> Result<Value<'e>, Stop> {
-        let size = usize::try_from(len).map_err(|_| size_overflow())?;
-        let charge = self.charge(ObjKind::Str, len, 0)?;
-        let text = {
-            let (Some(x), Some(y)) = (self.str(a), self.str(b)) else {
-                return Err(Stop::Internal("string parts are not strings".into()));
+        check_len: impl FnOnce(usize, usize) -> Result<u32, Stop>,
+    ) -> Result<Option<Value<'e>>, Stop> {
+        let (charge, len, text) = {
+            let Some(x) = self.str(a) else {
+                return Ok(None);
             };
+            let Some(y) = self.str(b) else {
+                return Ok(None);
+            };
+            let len = check_len(x.len(), y.len())?;
+            let size = usize::try_from(len).map_err(|_| size_overflow())?;
             if x.len().checked_add(y.len()) != Some(size) {
                 return Err(Stop::Internal("string parts length mismatch".into()));
             }
+            let charge = self.charge(ObjKind::Str, len, 0)?;
             let mut text = String::with_capacity(size);
             text.push_str(x);
             text.push_str(y);
-            text
+            (charge, len, text)
         };
         self.commit(
             epoch,
@@ -483,6 +489,7 @@ impl HeapCore {
             0,
             Payload::Str(text.into_boxed_str()),
         )
+        .map(Some)
     }
     pub(super) fn alloc_str_space_padded<'e>(
         &mut self,

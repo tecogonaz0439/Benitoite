@@ -612,3 +612,127 @@ fn exhausted_heap_faults_name_the_cause_in_their_description() {
     }
     other.epoch(|ctx| ctx.discard(foreign));
 }
+
+// 回収で取り除いた文字列の対象を指す Slot（読むと古い参照になる）。
+fn stale_string_slot(heap: &mut Heap) -> Slot {
+    let slot = heap.epoch(|ctx| {
+        let old = ctx.alloc_str("old", "test").unwrap();
+        ctx.new_slot(old)
+    });
+    heap.collect(&RootStack::new());
+    assert!(heap.object_ids().is_empty());
+    slot
+}
+
+// alloc_str_concat は一つ目の引数が文字列でなければ二つ目を読まない。二つ目が古い対象でも不具合を記録せず、
+// 確保もしない（既定の構成と同じ読み出しの規則）。
+#[test]
+fn concat_does_not_read_the_second_argument_after_a_non_string() {
+    let mut heap = Heap::new(HeapConfig::default());
+    let old = stale_string_slot(&mut heap);
+    let raw = old.raw().0;
+    let before = heap.stats();
+    heap.epoch(|ctx| {
+        let stale = super::retime(raw, Epoch::new());
+        assert!(matches!(
+            ctx.alloc_str_concat(Value::Int(7), stale, "test"),
+            Ok(None)
+        ));
+    });
+    assert!(heap.take_fault().is_none());
+    assert_eq!(heap.stats().allocations, before.allocations);
+    heap.epoch(|ctx| ctx.discard(old));
+}
+
+// 一つ目が正しい文字列で二つ目が古い対象なら、二つ目の読み出しが古い参照を記録して `Ok(None)` を返し、確保しない。
+#[test]
+fn concat_with_a_stale_second_argument_records_the_fault_without_allocating() {
+    let mut heap = Heap::new(HeapConfig::default());
+    let old = stale_string_slot(&mut heap);
+    let raw = old.raw().0;
+    let mut roots = RootStack::new();
+    heap.epoch(|ctx| {
+        let first = ctx.alloc_str("first", "test").unwrap();
+        roots.push(ctx, first);
+    });
+    let before = heap.stats();
+    heap.epoch(|ctx| {
+        let first = roots.get(ctx, RootIdx(0)).unwrap();
+        let stale = super::retime(raw, Epoch::new());
+        assert!(matches!(
+            ctx.alloc_str_concat(first, stale, "test"),
+            Ok(None)
+        ));
+    });
+    stale_fault(&mut heap);
+    assert_eq!(heap.stats().allocations, before.allocations);
+    heap.epoch(|ctx| {
+        ctx.discard(old);
+        roots.truncate(ctx, 0);
+    });
+}
+
+// 空の文字列どうし、同じ対象どうし、複数バイトの UTF-8 をつなぐ。どれも一度だけ確保し、課金は結果の長さで決まる。
+#[test]
+fn concat_joins_empty_same_and_multibyte_strings() {
+    let mut heap = Heap::new(HeapConfig::default());
+    let mut roots = RootStack::new();
+    heap.epoch(|ctx| {
+        for text in ["", "ab", "猫", "と犬"] {
+            let value = ctx.alloc_str(text, "test").unwrap();
+            roots.push(ctx, value);
+        }
+    });
+    for (a, b, expected) in [(0, 0, ""), (1, 1, "abab"), (2, 3, "猫と犬"), (0, 2, "猫")] {
+        let before = heap.stats();
+        let joined = heap.epoch(|ctx| {
+            let a = roots.get(ctx, RootIdx(a)).unwrap();
+            let b = roots.get(ctx, RootIdx(b)).unwrap();
+            let joined = ctx.alloc_str_concat(a, b, "test").unwrap().unwrap();
+            assert_eq!(ctx.str(joined), Some(expected));
+            ctx.new_slot(joined)
+        });
+        let after = heap.stats();
+        let len = u32::try_from(expected.len()).unwrap();
+        let charged = u64::try_from(charged_capacity(ObjKind::Str, len).unwrap()).unwrap();
+        assert_eq!(after.allocations, before.allocations + 1);
+        assert_eq!(after.allocated_bytes, before.allocated_bytes + charged);
+        heap.epoch(|ctx| ctx.discard(joined));
+    }
+    assert!(heap.take_fault().is_none());
+    heap.epoch(|ctx| roots.truncate(ctx, 0));
+}
+
+// 合計の長さが上限を超えれば、確保の前に `ValueTooLarge` で止め、確保の数を増やさない。
+// 上限の半分を超える文字列を作るので、Miri では遅すぎて走らせない。
+#[test]
+#[cfg_attr(miri, ignore)]
+fn concat_over_the_size_limit_stops_before_allocating() {
+    use crate::runtime::{ResourceError, SizeUnit, Stop};
+    use benitoite_core::base::limits::MAX_STRING_BYTES;
+    let half = usize::try_from(MAX_STRING_BYTES / 2 + 1).unwrap();
+    let mut heap = Heap::new(HeapConfig::default());
+    let mut roots = RootStack::new();
+    heap.epoch(|ctx| {
+        let big = ctx.alloc_str(&"x".repeat(half), "test").unwrap();
+        roots.push(ctx, big);
+    });
+    let before = heap.stats();
+    heap.epoch(|ctx| {
+        let big = roots.get(ctx, RootIdx(0)).unwrap();
+        assert_eq!(
+            ctx.alloc_str_concat(big, big, "String.concat").err(),
+            Some(Stop::Resource(ResourceError::ValueTooLarge {
+                function: "String.concat",
+                size: u64::try_from(half * 2).unwrap(),
+                unit: SizeUnit::Bytes,
+                limit: MAX_STRING_BYTES,
+            }))
+        );
+    });
+    let after = heap.stats();
+    assert_eq!(after.allocations, before.allocations);
+    assert_eq!(after.allocated_bytes, before.allocated_bytes);
+    assert!(heap.take_fault().is_none());
+    heap.epoch(|ctx| roots.truncate(ctx, 0));
+}

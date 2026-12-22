@@ -647,14 +647,9 @@ impl<'e> ValueCtx<'e> {
         }
         #[cfg(feature = "heap-safe")]
         {
-            let lens = match (self.core.str(a), self.core.str(b)) {
-                (Some(x), Some(y)) => [x.len(), y.len()],
-                _ => return Ok(None),
-            };
-            let len = checked_parts_len(lens.into_iter(), function)?;
-            self.core
-                .alloc_str_concat(self.epoch, len.get(), a, b)
-                .map(Some)
+            self.core.alloc_str_concat(self.epoch, a, b, |x, y| {
+                checked_parts_len([x, y].into_iter(), function).map(|len| len.get())
+            })
         }
     }
     pub fn alloc_str_buf(&mut self, buf: StrBuf) -> Result<Value<'e>, Stop> {

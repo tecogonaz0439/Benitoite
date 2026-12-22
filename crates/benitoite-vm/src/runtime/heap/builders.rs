@@ -115,6 +115,9 @@ impl Reservation for HostReservation {
     }
 }
 
+// 一覧の `Copy` は作業用の並びを `Vec<Value>` で予約し、その大きさを `Slot` の大きさで計る。
+const _: () = assert!(size_of::<Value<'static>>() == size_of::<Slot>());
+
 fn limit(kind: BuilderClass) -> (u64, SizeUnit, usize) {
     match kind {
         BuilderClass::String | BuilderClass::Bytes => (MAX_STRING_BYTES, SizeUnit::Bytes, 1),
@@ -354,17 +357,18 @@ fn read<'e>(
             }
             let count = u64::try_from(data.buffer.len()).unwrap_or(u64::MAX);
             CheckedLen::elements(count, function)?;
-            let mut buffer = Vec::new();
+            // 作業用の並びは予約した `Vec<Value>` 一つである（予約の大きさは `Slot` で計るが、`Value` と同じ
+            // 大きさであることを下の const で確かめる）。この腕は安全点を挟まない: 読み出し（`ctx.load`）と
+            // 一覧の構築（`from_iter_exact`）の間に回収の機会は無く、元のビルダーが要素を持ち続けるので、
+            // 区間の中の `Value` の写しは根にも参照の開始の通知（H6）にも入れなくてよい。
+            let mut values: Vec<Value<'e>> = Vec::new();
             if count != 0 {
-                reservation.vector(&mut buffer, request(kind, function, data.buffer.len())?)?;
+                reservation.vector(&mut values, request(kind, function, data.buffer.len())?)?;
             }
-            let values: Vec<Value<'e>> = data.buffer.iter().map(|slot| ctx.load(slot)).collect();
-            for &value in &values {
-                buffer.push(ctx.new_slot(value));
+            for slot in &data.buffer {
+                values.push(ctx.load(slot));
             }
-            let result = list::from_iter_exact(ctx, count, values.into_iter(), function);
-            ctx.discard(buffer);
-            result
+            list::from_iter_exact(ctx, count, values.into_iter(), function)
         }
     }
 }
