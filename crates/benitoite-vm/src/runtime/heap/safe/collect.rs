@@ -165,21 +165,21 @@ pub(super) fn collect(core: &mut HeapCore, hosts: &mut HostStore, roots: &dyn Tr
             }
         }
     }
-    let live_bytes = core.current_bytes.get();
-    let stats = core.stats.get_mut();
+    let live_bytes = core.current_bytes;
+    let stats = &mut core.stats;
     stats.collections = stats.collections.saturating_add(1);
     stats.roots_traced = stats.roots_traced.saturating_add(roots_traced);
     stats.live_bytes = live_bytes;
     if let Err(fault) = core.verify(hosts, roots) {
         core.record_fault(fault.kind, &fault.detail);
     }
-    core.mode.live_bytes.set(live_bytes);
-    core.mode.allocated_bytes.set(0);
-    core.mode.requested.set(false);
+    core.mode.live_bytes = live_bytes;
+    core.mode.allocated_bytes = 0;
+    core.mode.requested = false;
     core.mode.signal.set(false);
     let pause = u64::try_from(started.elapsed().as_nanos()).unwrap_or(u64::MAX);
     let record_pauses = core.config().record_pauses;
-    let stats = core.stats.get_mut();
+    let stats = &mut core.stats;
     stats.pause_total_nanos = stats.pause_total_nanos.saturating_add(pause);
     stats.pause_max_nanos = stats.pause_max_nanos.max(pause);
     if record_pauses {
@@ -313,7 +313,7 @@ mod verify {
         let mut charged_bytes = 0_u64;
         for (addr, object) in core.objects.iter() {
             charged_bytes = charged_bytes
-                .checked_add(object.charged.get())
+                .checked_add(object.charged)
                 .ok_or_else(|| corrupt("charged bytes of live objects overflow"))?;
             if !consistent(object, hosts) {
                 return Err(corrupt("object header differs from allocation metadata"));
@@ -321,7 +321,7 @@ mod verify {
             live.push(addr);
         }
         // O9: 生存対象の記録の合計と、確保している量が一致することを確かめる。
-        if charged_bytes != core.current_bytes.get() {
+        if charged_bytes != core.current_bytes {
             return Err(corrupt(
                 "charged bytes of live objects differ from the current heap bytes",
             ));

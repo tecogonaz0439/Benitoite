@@ -89,7 +89,7 @@ struct Object {
     len: u32,
     tag: u32,
     serial: u64,
-    charged: Cell<u64>,
+    charged: u64,
     payload: Payload,
 }
 
@@ -109,28 +109,28 @@ impl HostStore {
 /// 回収の要求の状態（今の `mark_sweep.rs` の `State` と同じ規則。設計書 02-09「Memory management」）。
 struct Mode {
     config: HeapConfig,
-    allocated_bytes: Cell<u64>,
-    live_bytes: Cell<u64>,
+    allocated_bytes: u64,
+    live_bytes: u64,
+    /// `take_collect_signal`（`&self`）が下ろすので内部の可変性で持つ。
     signal: Cell<bool>,
-    requested: Cell<bool>,
+    requested: bool,
 }
 
 impl Mode {
     fn new(config: HeapConfig) -> Self {
         Self {
             config,
-            allocated_bytes: Cell::new(0),
-            live_bytes: Cell::new(0),
+            allocated_bytes: 0,
+            live_bytes: 0,
             signal: Cell::new(config.stress),
-            requested: Cell::new(config.stress),
+            requested: config.stress,
         }
     }
-    fn allocated(&self, bytes: u64) {
-        let allocated = self.allocated_bytes.get().checked_add(bytes);
-        self.allocated_bytes.set(allocated.unwrap_or(u64::MAX));
+    fn allocated(&mut self, bytes: u64) {
+        let allocated = self.allocated_bytes.checked_add(bytes);
+        self.allocated_bytes = allocated.unwrap_or(u64::MAX);
         let threshold = self
             .live_bytes
-            .get()
             .checked_mul(u64::from(self.config.trigger_factor_percent))
             .and_then(|scaled| scaled.checked_div(100))
             .map(|scaled| scaled.max(self.config.trigger_min_bytes));
@@ -139,7 +139,7 @@ impl Mode {
             (Some(allocated), Some(threshold)) => allocated >= threshold,
             _ => true,
         };
-        if (self.config.stress || reached) && !self.requested.replace(true) {
+        if (self.config.stress || reached) && !std::mem::replace(&mut self.requested, true) {
             self.signal.set(true);
         }
     }
@@ -160,9 +160,10 @@ pub(super) struct HeapCore {
     #[cfg(test)]
     notifications: Events,
     objects: Arena<Object>,
-    next_serial: Cell<u64>,
-    stats: RefCell<HeapStats>,
-    current_bytes: Cell<u64>,
+    next_serial: u64,
+    stats: HeapStats,
+    current_bytes: u64,
+    /// 読み出し（`&self`）が古い参照を記録するので内部の可変性で持つ。
     fault: RefCell<Option<HeapFault>>,
     /// ヒープの番号を払い出せなかった（H9）。確保と `Slot` の読み出しを断る。
     exhausted: bool,
@@ -199,9 +200,9 @@ impl HeapCore {
             #[cfg(test)]
             notifications: Events::default(),
             objects: Arena::new(),
-            next_serial: Cell::new(1),
-            stats: RefCell::new(HeapStats::default()),
-            current_bytes: Cell::new(0),
+            next_serial: 1,
+            stats: HeapStats::default(),
+            current_bytes: 0,
             fault: RefCell::new(None),
             exhausted: heap_no.is_none(),
         };
@@ -224,7 +225,7 @@ impl HeapCore {
         self.config
     }
     pub(super) fn stats(&self) -> HeapStats {
-        self.stats.borrow().clone()
+        self.stats.clone()
     }
 
     /// 最初の不具合だけを残す。説明の頭に種類を書き、VM の `Stop::Internal` の説明からも古い参照を区別できるようにする。
@@ -354,16 +355,15 @@ impl HeapCore {
             .ok_or_else(size_overflow)?;
         let current = self
             .current_bytes
-            .get()
             .checked_add(charged)
             .ok_or_else(size_overflow)?;
-        let stats = self.stats.borrow();
+        let stats = &self.stats;
         let allocations = stats.allocations.checked_add(1).ok_or_else(size_overflow)?;
         let allocated_bytes = stats
             .allocated_bytes
             .checked_add(charged)
             .ok_or_else(size_overflow)?;
-        let serial = self.next_serial.get();
+        let serial = self.next_serial;
         let next_serial = serial.checked_add(1).ok_or_else(size_overflow)?;
         if !self.objects.can_insert() {
             return Err(size_overflow());
@@ -379,7 +379,7 @@ impl HeapCore {
     }
 
     fn commit<'e>(
-        &'e self,
+        &mut self,
         _epoch: Epoch<'e>,
         charge: Charge,
         kind: ObjKind,
@@ -392,24 +392,22 @@ impl HeapCore {
             len,
             tag,
             serial: charge.serial,
-            charged: Cell::new(charge.charged),
+            charged: charge.charged,
             payload,
         };
         let addr = self.objects.insert(object).map_err(|_| size_overflow())?;
-        self.next_serial.set(charge.next_serial);
-        {
-            let mut stats = self.stats.borrow_mut();
-            stats.allocations = charge.allocations;
-            stats.allocated_bytes = charge.allocated_bytes;
-            stats.peak_heap_bytes = stats.peak_heap_bytes.max(charge.current);
-        }
-        self.current_bytes.set(charge.current);
+        self.next_serial = charge.next_serial;
+        let stats = &mut self.stats;
+        stats.allocations = charge.allocations;
+        stats.allocated_bytes = charge.allocated_bytes;
+        stats.peak_heap_bytes = stats.peak_heap_bytes.max(charge.current);
+        self.current_bytes = charge.current;
         self.mode.allocated(charge.charged);
         Ok(Value::Obj(ObjRef::from_addr(addr)))
     }
 
     fn allocate<'e>(
-        &'e self,
+        &mut self,
         epoch: Epoch<'e>,
         kind: ObjKind,
         len: u32,
@@ -420,12 +418,16 @@ impl HeapCore {
         self.commit(epoch, charge, kind, len, 0, payload)
     }
 
-    pub(super) fn alloc_str<'e>(&'e self, epoch: Epoch<'e>, text: &str) -> Result<Value<'e>, Stop> {
+    pub(super) fn alloc_str<'e>(
+        &mut self,
+        epoch: Epoch<'e>,
+        text: &str,
+    ) -> Result<Value<'e>, Stop> {
         let len = u32::try_from(text.len()).map_err(|_| size_overflow())?;
         self.allocate(epoch, ObjKind::Str, len, 0, Payload::Str(Box::from(text)))
     }
     pub(super) fn alloc_str_parts<'e>(
-        &'e self,
+        &mut self,
         epoch: Epoch<'e>,
         len: u32,
         parts: &[&str],
@@ -451,8 +453,39 @@ impl HeapCore {
             Payload::Str(text.into_boxed_str()),
         )
     }
+    /// 二つの文字列の対象をつないだ文字列を作る。表を読む共有の借用を、表に書く前に終える。
+    pub(super) fn alloc_str_concat<'e>(
+        &mut self,
+        epoch: Epoch<'e>,
+        len: u32,
+        a: Value<'e>,
+        b: Value<'e>,
+    ) -> Result<Value<'e>, Stop> {
+        let size = usize::try_from(len).map_err(|_| size_overflow())?;
+        let charge = self.charge(ObjKind::Str, len, 0)?;
+        let text = {
+            let (Some(x), Some(y)) = (self.str(a), self.str(b)) else {
+                return Err(Stop::Internal("string parts are not strings".into()));
+            };
+            if x.len().checked_add(y.len()) != Some(size) {
+                return Err(Stop::Internal("string parts length mismatch".into()));
+            }
+            let mut text = String::with_capacity(size);
+            text.push_str(x);
+            text.push_str(y);
+            text
+        };
+        self.commit(
+            epoch,
+            charge,
+            ObjKind::Str,
+            len,
+            0,
+            Payload::Str(text.into_boxed_str()),
+        )
+    }
     pub(super) fn alloc_str_space_padded<'e>(
-        &'e self,
+        &mut self,
         epoch: Epoch<'e>,
         len: u32,
         before: usize,
@@ -479,7 +512,7 @@ impl HeapCore {
         )
     }
     pub(super) fn alloc_bytes_with<'e>(
-        &'e self,
+        &mut self,
         epoch: Epoch<'e>,
         len: u32,
         fill: impl FnOnce(&mut [u8]),
@@ -498,7 +531,7 @@ impl HeapCore {
         )
     }
     pub(super) fn alloc_bytes<'e>(
-        &'e self,
+        &mut self,
         epoch: Epoch<'e>,
         bytes: &[u8],
     ) -> Result<Value<'e>, Stop> {
@@ -512,7 +545,7 @@ impl HeapCore {
         )
     }
     pub(super) fn alloc_fields<'e>(
-        &'e self,
+        &mut self,
         epoch: Epoch<'e>,
         kind: FieldsKind,
         tag: u32,
@@ -539,14 +572,14 @@ impl HeapCore {
         )
     }
     pub(super) fn alloc_decimal<'e>(
-        &'e self,
+        &mut self,
         epoch: Epoch<'e>,
         value: Decimal,
     ) -> Result<Value<'e>, Stop> {
         self.allocate(epoch, ObjKind::Decimal, 1, 0, Payload::Decimal(value))
     }
     pub(super) fn alloc_cell<'e>(
-        &'e self,
+        &mut self,
         epoch: Epoch<'e>,
         value: Value<'e>,
     ) -> Result<Value<'e>, Stop> {
@@ -560,7 +593,7 @@ impl HeapCore {
         self.allocate(epoch, ObjKind::Cell, 1, 0, Payload::Cell(body))
     }
     pub(super) fn alloc_opaque<'e, T: OpaqueData>(
-        &'e self,
+        &mut self,
         epoch: Epoch<'e>,
         data: T,
     ) -> Result<Value<'e>, Stop> {
@@ -577,9 +610,9 @@ impl HeapCore {
         )
     }
     pub(super) fn alloc_host<'e, T: HostData>(
-        &'e self,
+        &mut self,
         epoch: Epoch<'e>,
-        hosts: &HostStore,
+        hosts: &mut HostStore,
         data: T,
     ) -> Result<Value<'e>, Stop> {
         let external = std::mem::size_of::<T>()
@@ -613,7 +646,7 @@ impl HeapCore {
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub(super) fn field<'e>(
-        &'e self,
+        &self,
         epoch: Epoch<'e>,
         value: Value<'e>,
         i: u32,
@@ -703,21 +736,15 @@ impl HeapCore {
     /// 対象を取り除き、課金の合計を直す（O9）。Host の対象なら、その値の位置を返す。
     fn free_inner(&mut self, object: ObjAddr) -> Result<Option<ObjAddr>, Stop> {
         let non_live = || Stop::Internal("cannot free a non-live object".into());
-        let charged = self.objects.get(object).ok_or_else(non_live)?.charged.get();
+        let charged = self.objects.get(object).ok_or_else(non_live)?.charged;
         let current = self
             .current_bytes
-            .get()
             .checked_sub(charged)
             .ok_or_else(size_overflow)?;
-        let frees = self
-            .stats
-            .get_mut()
-            .frees
-            .checked_add(1)
-            .ok_or_else(size_overflow)?;
+        let frees = self.stats.frees.checked_add(1).ok_or_else(size_overflow)?;
         let removed = self.objects.remove(object).ok_or_else(non_live)?;
-        self.stats.get_mut().frees = frees;
-        self.current_bytes.set(current);
+        self.stats.frees = frees;
+        self.current_bytes = current;
         let host = if let Payload::Host(host) = removed.payload {
             Some(host)
         } else {
@@ -938,7 +965,7 @@ impl HeapCore {
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub(super) fn collect_requested(&self) -> bool {
-        self.config.stress || self.mode.requested.get()
+        self.config.stress || self.mode.requested
     }
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
@@ -949,22 +976,26 @@ impl HeapCore {
         collect::collect(self, hosts, roots);
     }
 
-    pub(super) fn new_cell<'e>(&'e self, epoch: Epoch<'e>, value: Value<'e>) -> Value<'e> {
-        self.infallible_allocation(self.alloc_cell(epoch, value))
+    pub(super) fn new_cell<'e>(&mut self, epoch: Epoch<'e>, value: Value<'e>) -> Value<'e> {
+        let value = self.alloc_cell(epoch, value);
+        self.infallible_allocation(value)
     }
     pub(super) fn new_host<'e, T: HostData>(
-        &'e self,
+        &mut self,
         epoch: Epoch<'e>,
-        hosts: &HostStore,
+        hosts: &mut HostStore,
         data: T,
     ) -> Value<'e> {
-        self.infallible_allocation(self.alloc_host(epoch, hosts, data))
+        let value = self.alloc_host(epoch, hosts, data);
+        self.infallible_allocation(value)
     }
-    pub(super) fn new_opaque<'e, T: OpaqueData>(&'e self, epoch: Epoch<'e>, data: T) -> Value<'e> {
-        self.infallible_allocation(self.alloc_opaque(epoch, data))
+    pub(super) fn new_opaque<'e, T: OpaqueData>(&mut self, epoch: Epoch<'e>, data: T) -> Value<'e> {
+        let value = self.alloc_opaque(epoch, data);
+        self.infallible_allocation(value)
     }
-    pub(super) fn new_decimal<'e>(&'e self, epoch: Epoch<'e>, d: Decimal) -> Value<'e> {
-        self.infallible_allocation(self.alloc_decimal(epoch, d))
+    pub(super) fn new_decimal<'e>(&mut self, epoch: Epoch<'e>, d: Decimal) -> Value<'e> {
+        let value = self.alloc_decimal(epoch, d);
+        self.infallible_allocation(value)
     }
     fn infallible_allocation<'e>(&self, value: Result<Value<'e>, Stop>) -> Value<'e> {
         match value {
@@ -1008,7 +1039,7 @@ impl HeapCore {
         hosts: &mut HostStore,
         value: Value<'_>,
         f: impl FnOnce(&mut T) -> R,
-    ) -> Option<R> {
+    ) -> Option<(R, usize, usize)> {
         let addr = self.host_addr(value)?;
         let data = hosts.hosts.get_mut(addr)?;
         let before = data.heap_bytes();
@@ -1016,16 +1047,18 @@ impl HeapCore {
         // Host の書き込みの障壁は、この可変借用を渡す一か所に置く（H7）。
         let result = f(any.downcast_mut()?);
         let after = data.heap_bytes();
-        if before != after {
-            self.recharge_host(value, before, after);
-        }
-        Some(result)
+        // 容量が変わったときは、呼び出し側が表の共有の借用を終えた後に `recharge_host` で記録する。
+        Some((result, before, after))
     }
 
     // Host の容量の増減を記録と合計に反映し、両者の一致（O9）を保つ。
-    fn recharge_host(&self, value: Value<'_>, before: usize, after: usize) {
+    pub(super) fn recharge_host(&mut self, value: Value<'_>, before: usize, after: usize) {
         let updated = (|| {
-            let object = self.object(value)?;
+            let addr = value.as_obj()?.addr();
+            let Some(object) = self.objects.get_mut(addr) else {
+                self.stale();
+                return None;
+            };
             let growing = after > before;
             let diff = if growing {
                 after.checked_sub(before)?
@@ -1034,21 +1067,19 @@ impl HeapCore {
             };
             let diff = u64::try_from(diff).ok()?;
             if growing {
-                let charged = object.charged.get().checked_add(diff)?;
-                let current = self.current_bytes.get().checked_add(diff)?;
-                let mut stats = self.stats.borrow_mut();
-                let allocated = stats.allocated_bytes.checked_add(diff)?;
-                object.charged.set(charged);
-                self.current_bytes.set(current);
-                stats.allocated_bytes = allocated;
-                stats.peak_heap_bytes = stats.peak_heap_bytes.max(current);
-                drop(stats);
+                let charged = object.charged.checked_add(diff)?;
+                let current = self.current_bytes.checked_add(diff)?;
+                let allocated = self.stats.allocated_bytes.checked_add(diff)?;
+                object.charged = charged;
+                self.current_bytes = current;
+                self.stats.allocated_bytes = allocated;
+                self.stats.peak_heap_bytes = self.stats.peak_heap_bytes.max(current);
                 self.mode.allocated(diff);
             } else {
-                let charged = object.charged.get().checked_sub(diff)?;
-                let current = self.current_bytes.get().checked_sub(diff)?;
-                object.charged.set(charged);
-                self.current_bytes.set(current);
+                let charged = object.charged.checked_sub(diff)?;
+                let current = self.current_bytes.checked_sub(diff)?;
+                object.charged = charged;
+                self.current_bytes = current;
                 // A は前回の回収からの累計なので、容量が減っても引かない（設計書 02-09「Memory management」）。
             }
             Some(())
