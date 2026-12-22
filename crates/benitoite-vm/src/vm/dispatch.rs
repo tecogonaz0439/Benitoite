@@ -215,6 +215,12 @@ pub fn run_epoch(
                     continue;
                 }
             }
+            // 停止が確定した後は、まだ返していない要求を返さず、停止の手順を続ける（機能 `heap-safe`）。
+            #[cfg(feature = "heap-safe")]
+            if matches!(state.step, Some(VmStep::Requests(_))) && state.stop_determined() {
+                state.step = None;
+                continue;
+            }
             if state.step.is_some() {
                 return LoopExit::Return;
             }
@@ -355,9 +361,10 @@ fn heap_fault_first(
 /// 区間の中の一歩（命令、戻りの再開）の後に取り出したヒープの不具合を扱う（機能 `heap-safe`）。
 /// 一歩の前から停止の理由が確定していれば（`RunState::stop_determined`）、理由・位置・枠を保ち、不具合は
 /// `late_heap_faults` に残して `None` を返す（設計書 02-08「Shutdown procedure」）。
-/// 一歩の中で置かれた理由は、不具合の値から生じたとみなして取り消し、不具合を返す。取り消すときは、理由と
-/// 一緒に置いた付随の状態（検査の失敗の記録）も外す。理由を置く前に不具合を調べる所（検査の命令、IO の応答）を
-/// 先に通るので、ここで取り消すのは、その外で理由を置いた場合だけである。
+/// 停止の理由を置く所（検査の命令、外の関数の戻り、IO の応答）は、理由を置く前に不具合を調べるので、一歩の中で
+/// 置かれた理由は、ふつう不具合より後のものではない。取り消すのは検査の失敗だけに限る: 検査は読んだ値を比べた
+/// 結果なので、古い値を読めば失敗になりうる。取り消すときは、付随の検査の失敗の記録も外す。ほかの理由（中断・
+/// 終了・誤り）は読んだ値から生じたとは限らないので取り消さず、確定した理由として保ち、不具合は記録に残す。
 #[cfg(feature = "heap-safe")]
 #[cold]
 #[inline(never)]
@@ -370,8 +377,14 @@ pub(super) fn settle_step_fault(
         state.record_late_heap_fault(stop);
         return None;
     }
-    if state.stopping.take().is_some() {
-        state.check_failure = None;
+    match state.stopping.take() {
+        None => {}
+        Some(StopReason::CheckFailed(_)) => state.check_failure = None,
+        Some(reason) => {
+            state.stopping = Some(reason);
+            state.record_late_heap_fault(stop);
+            return None;
+        }
     }
     Some(stop)
 }
@@ -1069,6 +1082,11 @@ fn return_plain<'p>(
     let window = active_window(segment, locals.base, active.size)?;
     let a = instr.a();
     let value = read_one(ctx, window, a)?;
+    // 古い戻り値で枠を降ろさず、呼び出し元へ書かず、タスクも終えない（機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = heap_fault_stop(ctx) {
+        return Err(stop);
+    }
     let calls = &mut segment.calls;
     let frame = calls
         .last_mut()
@@ -1334,7 +1352,14 @@ fn external_call(
         .ok_or_else(|| missing("external host not provided"))?;
     state.external_started = true;
     let interrupt = state.external_interrupt.take();
-    match host.call(interrupt, &program.externals, operands.external, ctx, &args) {
+    let called = host.call(interrupt, &program.externals, operands.external, ctx, &args);
+    // 外の関数の中で記録した不具合は、外の関数が返した結果（中断を含む）を停止の理由にする前に、先に理由にする
+    // （機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = heap_fault_stop(ctx) {
+        return Err(stop);
+    }
+    match called {
         Ok(value) => {
             let window =
                 active_window(state.segment_mut()?, cursor.locals.base, cursor.active.size)?;
@@ -2253,14 +2278,11 @@ impl<'p> Vm<'p> {
             });
             if let Some(fault) = self.heap.take_fault() {
                 #[cfg(feature = "heap-safe")]
+                if self
+                    .state
+                    .heap_fault_after_epoch(crate::runtime::Stop::Internal(fault.detail))
                 {
-                    let stopped = matches!(self.state.step, Some(VmStep::Stopped(_)));
-                    self.state
-                        .heap_fault(crate::runtime::Stop::Internal(fault.detail), None);
-                    if !stopped {
-                        self.state.step = None;
-                        continue;
-                    }
+                    continue;
                 }
                 #[cfg(not(feature = "heap-safe"))]
                 {
@@ -2316,8 +2338,9 @@ impl<'p> Vm<'p> {
             .epoch(|ctx| tasks::io::serve(self.program, &mut self.state, ctx, rt, id));
         // 機能 `heap-safe` の責任の分け方: 引数を読んだ後の確かめ（`serve_inner`）と、タスクを失敗にする前の
         // 確かめ（`fail_task`）は区間の中で不具合を取り出し、IO の位置と枠を停止の理由に付ける。直接呼び出しの
-        // 方式はここを通らないので、両方式に共通の確かめは `tasks::io` に置く。ここで取り出すのは、それらの後に
-        // 記録した不具合（停止の手順の始めと取り消しの反映など）だけで、要求の方式の経路の取りこぼしを拾う。
+        // 方式はここを通らないので、両方式に共通の確かめは `tasks::io` に置く。ここで取り出すのは、それらの確かめの
+        // 後に区間の中で記録した不具合である。例えば、要求を出したタスクの表の対象が古いと、`fail_task` は始めの
+        // 確かめで一つ目の不具合を取り出した後、枠を得るためにタスクを読み直して二つ目を記録し、通常の誤りを返す。
         // 確定した理由は置き換えず、通常の誤りより先にし、同じ一括の後の要求を失効させる。
         #[cfg(feature = "heap-safe")]
         if let Some(fault) = self.heap.take_fault() {
@@ -2333,5 +2356,70 @@ impl<'p> Vm<'p> {
             self.state.fail(Stop::Internal(fault.detail), None);
             self.state.scheduling.expire_io = true;
         }
+    }
+}
+
+#[cfg(all(test, feature = "heap-safe"))]
+mod heap_safe_tests {
+    // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
+    #![allow(clippy::panic)]
+    use super::*;
+    use crate::runtime::assert::{AssertOp, CheckFailure};
+
+    fn state() -> RunState {
+        RunState::new(VmConfig::default(), 0, &[], None)
+    }
+
+    fn stale() -> Stop {
+        Stop::Internal("stale heap reference: test".into())
+    }
+
+    fn check_failure() -> Box<CheckFailure> {
+        Box::new(CheckFailure {
+            op: AssertOp::NotEqual,
+            message: "values are equal".into(),
+            left: None,
+            right: None,
+            at: InstrRef {
+                proto: benitoite_core::bytecode::program::ProtoIdx(0),
+                pc: 0,
+            },
+            frames: Vec::new(),
+            spawns: Vec::new(),
+        })
+    }
+
+    // 一歩の中で置かれた検査の失敗は、古い値を読んだ検査の結果でありうるので取り消し、付随の記録も外す。
+    #[test]
+    fn settle_step_fault_cancels_a_check_failure_and_its_record() {
+        let mut state = state();
+        state.stopping = Some(StopReason::CheckFailed("Assert.notEqual".into()));
+        state.check_failure = Some(check_failure());
+        assert_eq!(settle_step_fault(&mut state, stale(), false), Some(stale()));
+        assert!(state.stopping.is_none());
+        assert!(state.check_failure.is_none());
+        assert!(state.scheduling.late_heap_faults.is_empty());
+    }
+
+    // 一歩の中で置かれたほかの理由（中断など）は、読んだ値から生じたとは限らないので取り消さない。一歩の前から
+    // 確定していた理由も保つ。どちらも不具合は記録に残す。
+    #[test]
+    fn settle_step_fault_keeps_other_reasons_and_reasons_determined_before() {
+        for determined_before in [false, true] {
+            let mut state = state();
+            state.stopping = Some(StopReason::Interrupted);
+            assert_eq!(
+                settle_step_fault(&mut state, stale(), determined_before),
+                None
+            );
+            assert_eq!(state.stopping, Some(StopReason::Interrupted));
+            assert_eq!(state.scheduling.late_heap_faults, vec![stale()]);
+        }
+        let mut state = state();
+        state.stopping = Some(StopReason::CheckFailed("Assert.notEqual".into()));
+        state.check_failure = Some(check_failure());
+        assert_eq!(settle_step_fault(&mut state, stale(), true), None);
+        assert!(state.check_failure.is_some());
+        assert!(matches!(state.stopping, Some(StopReason::CheckFailed(_))));
     }
 }

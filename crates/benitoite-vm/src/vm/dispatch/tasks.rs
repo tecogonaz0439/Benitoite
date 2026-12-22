@@ -1062,6 +1062,12 @@ fn deadlock(state: &RunState, ctx: &NoGcCtx<'_>) -> Result<super::super::StopInf
 #[inline(never)]
 pub(super) fn begin_stop_all(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> Result<(), Stop> {
     use crate::vm::unwind::{ReleaseLog, UnwindCause, UnwindWork};
+    // 停止を始めたら、同じ境界で用意して、まだ外へ返していない要求を返さない。確定した `Stopped` には触れない
+    // （機能 `heap-safe`）。外へ渡した要求の失効は `expire_io` が受け持つ。
+    #[cfg(feature = "heap-safe")]
+    if matches!(state.step, Some(VmStep::Requests(_))) {
+        state.step = None;
+    }
     if state.scheduling.stopping {
         return Ok(());
     }

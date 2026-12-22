@@ -517,7 +517,7 @@ fn nested_allocation_inside_fill_keeps_both_in_the_statistics() {
     });
 }
 
-// 関門（所見 6 の退行）: 試験だけの直接の解放で Host の対象を捨てると、その Rust の値もその場で一度だけ捨てる。
+// 関門: 試験だけの直接の解放で Host の対象を捨てると、その Rust の値もその場で一度だけ捨てる。
 // 後の回収とヒープの破棄で二度目を捨てない（値を次の回収まで残す作りや、二度捨てる作りを捕まえる）。
 #[test]
 fn directly_freed_host_value_is_dropped_once_on_the_spot() {
@@ -540,7 +540,7 @@ fn directly_freed_host_value_is_dropped_once_on_the_spot() {
     assert_eq!(drops.get(), 1);
 }
 
-// 関門（所見 4）: Host の対象が表にあるのに値が Host の値の表に無いと、到達できる場合は印付けが、
+// 関門: Host の対象が表にあるのに値が Host の値の表に無いと、到達できる場合は印付けが、
 // 到達できない場合は掃除が、`CorruptHeader` を記録する。
 #[test]
 fn host_value_missing_from_its_table_is_corrupt_on_mark_and_on_sweep() {

@@ -228,6 +228,20 @@ impl RunState {
         }
     }
 
+    /// 区間を閉じた直後に取り出したヒープの不具合を扱う（機能 `heap-safe`。`Vm::run_io`）。確定した
+    /// `VmStep::Stopped` は消さずに不具合を記録に残し、偽を返す。ほかの結果（`Finished`・`Requests`・結果なし）は
+    /// 成功や要求として返さず、結果を消して真を返す（呼び出し元は停止の手順を続ける）。
+    #[cfg(feature = "heap-safe")]
+    #[doc(hidden)]
+    pub fn heap_fault_after_epoch(&mut self, stop: Stop) -> bool {
+        let stopped = matches!(self.step, Some(VmStep::Stopped(_)));
+        self.heap_fault(stop, None);
+        if !stopped {
+            self.step = None;
+        }
+        !stopped
+    }
+
     #[doc(hidden)]
     pub fn fail(&mut self, stop: Stop, at: Option<InstrRef>) {
         // 後始末の途中でも最初の停止理由を保つ（設計書 02-08「Shutdown procedure」）。

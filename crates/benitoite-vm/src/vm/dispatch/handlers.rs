@@ -862,6 +862,12 @@ pub(super) fn begin_return(
         active_window(state.segment_mut()?, cursor.locals.base, cursor.active.size)?,
         instr.a(),
     )?;
+    // 古い戻り値で戻りの作業を始めない。この命令の誤りとして止めれば、停止の手順が解放の枠を最初から停止の原因で
+    // 降ろし、解放の失敗を停止の結果に残す（機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = super::heap_fault_stop(ctx) {
+        return Err(stop);
+    }
     cursor.locals.save(state.frame_mut()?);
     state.returning = Some(ReturnWork {
         value: ctx.new_slot(value),

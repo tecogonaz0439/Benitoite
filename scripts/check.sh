@@ -205,22 +205,31 @@ check_placeholder_allows() {
     return "$failed"
 }
 
-# ファイルに、ブロックコメントの外でちょうど #![forbid(unsafe_code)] の行があれば成功する。
-# ブロックコメントの入れ子を数え、行コメントの後は数えない。ファイルが無ければ失敗する。
-forbid_outside_block_comment() {
+# ファイルの先頭から、空行・行コメント（`//`・`//!`・`///`）・ブロックコメント（入れ子を含む）だけを読み飛ばし、
+# 最初に現れたそれ以外の行がちょうど #![forbid(unsafe_code)] なら成功する。禁止の属性より前に、文字列や別の属性を
+# 含む行を認めないので、Rust の字句を解かずに、その行が文字列やコメントの中でなく属性であることを確かめられる。
+# ブロックコメントを閉じた行の残りに文字があるときと、ファイルが無いときは失敗する。
+forbid_first_after_comments() {
     [ -f "$1" ] || return 1
     awk '
         {
-            if (depth == 0 && $0 == "#![forbid(unsafe_code)]") {
-                found = 1
-            }
-            n = length($0)
-            i = 1
-            while (i < n) {
-                two = substr($0, i, 2)
-                if (depth == 0 && two == "//") {
-                    break
+            line = $0
+            if (depth == 0) {
+                if (line ~ /^[ \t]*$/ || line ~ /^[ \t]*\/\//) {
+                    next
                 }
+                if (line == "#![forbid(unsafe_code)]") {
+                    found = 1
+                    exit
+                }
+                if (line !~ /^[ \t]*\/\*/) {
+                    exit
+                }
+            }
+            n = length(line)
+            i = 1
+            while (i <= n) {
+                two = substr(line, i, 2)
                 if (two == "/*") {
                     depth++
                     i += 2
@@ -229,6 +238,12 @@ forbid_outside_block_comment() {
                 if (two == "*/" && depth > 0) {
                     depth--
                     i += 2
+                    if (depth == 0) {
+                        if (substr(line, i) !~ /^[ \t]*$/) {
+                            exit
+                        }
+                        break
+                    }
                     continue
                 }
                 i++
@@ -243,8 +258,8 @@ forbid_outside_block_comment() {
 # 欠落も失敗にする（設計書 07-03「Implementation conventions and static checks」）。
 # unsafe を書かないヒープの層（runtime/heap/safe/）は、根の mod.rs に #![forbid(unsafe_code)] を必須とし、
 # 層の下では、語を含む行として #![forbid(unsafe_code)] の行だけを認める（禁止を緩める allow などを断る）。
-# 根の禁止は、行がちょうど #![forbid(unsafe_code)] で、ブロックコメントの中でないものだけを数える
-# （文字列の検索で Rust の構文を全部は判定しない）。VM のヒープのモジュールがある木で層が欠けても失敗にする。
+# 根の禁止は、ファイルの先頭の空行とコメントの後に、最初の行としてちょうど #![forbid(unsafe_code)] と書いたものだけを
+# 数える（文字列の検索で Rust の構文を全部は判定しない）。VM のヒープのモジュールがある木で層が欠けても失敗にする。
 check_unsafe_allows() {
     local source_file source_files grep_status root_file line_count forbid_count
     local safe_dir=crates/benitoite-vm/src/runtime/heap/safe
@@ -254,7 +269,7 @@ check_unsafe_allows() {
         printf 'missing the heap safe layer: %s\n' "$safe_dir" >&2
         failed=1
     fi
-    if [ -d "$safe_dir" ] && ! forbid_outside_block_comment "$safe_dir/mod.rs"; then
+    if [ -d "$safe_dir" ] && ! forbid_first_after_comments "$safe_dir/mod.rs"; then
         printf 'missing #![forbid(unsafe_code)] in the heap safe layer root: %s\n' "$safe_dir/mod.rs" >&2
         failed=1
     fi

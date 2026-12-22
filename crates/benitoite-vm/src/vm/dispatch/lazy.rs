@@ -210,6 +210,14 @@ pub(in crate::vm) fn finish<'e>(
     } else {
         None
     };
+    // 古い戻り値で Lazy を評価済みにせず、待ち手も起こさない。評価の途中のまま誤りを返せば、停止の手順が同じ
+    // 更新の枠を停止の原因で降ろし、評価の前に戻す（機能 `heap-safe`。設計書 02-08「Shutdown procedure」）。
+    #[cfg(feature = "heap-safe")]
+    if returned.is_some()
+        && let Some(stop) = super::heap_fault_stop(ctx)
+    {
+        return Err(stop);
+    }
     let waiters = ctx
         .host_mut::<LazyState, _>(ctx.load(lazy), |data, slots| {
             let LazyState::Evaluating { body, by, waiters } = data else {

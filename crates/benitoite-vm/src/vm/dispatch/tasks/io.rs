@@ -1039,8 +1039,6 @@ pub(super) fn expire_retry(
     Ok(())
 }
 
-// 既定の構成では、確かめを挟まずに完了の結果をそのまま返す。
-#[cfg_attr(not(feature = "heap-safe"), allow(clippy::let_and_return))]
 fn complete<'e>(
     program: &CompiledProgram,
     state: &mut RunState,
@@ -1061,7 +1059,8 @@ fn complete<'e>(
     if let Some(stop) = crate::vm::dispatch::heap_fault_stop(ctx) {
         return Err(stop);
     }
-    let completed = {
+    #[cfg(not(feature = "heap-safe"))]
+    {
         let mut view = IoView {
             rt,
             resources: &mut state.resources,
@@ -1069,9 +1068,20 @@ fn complete<'e>(
         let mut call =
             CallCtx::new(ctx, Some(&mut view), None, Some(site)).with_ranges(ranges.as_slice());
         done.complete(&mut call.io_ctx()?, &args)
-    };
-    // 完了の処理の中で記録した不具合を、成功・失敗の両方で結果より先にする（機能 `heap-safe`）。
+    }
+    // 完了の処理の中で記録した不具合を、成功・失敗の両方で結果より先にする（機能 `heap-safe`）。`call` が
+    // `state.resources` を借りるので、完了の処理を内側の区切りで終えてから確かめる。
     #[cfg(feature = "heap-safe")]
-    let completed = crate::vm::dispatch::heap_fault_result(state, ctx, completed);
-    completed
+    {
+        let completed = {
+            let mut view = IoView {
+                rt,
+                resources: &mut state.resources,
+            };
+            let mut call =
+                CallCtx::new(ctx, Some(&mut view), None, Some(site)).with_ranges(ranges.as_slice());
+            done.complete(&mut call.io_ctx()?, &args)
+        };
+        crate::vm::dispatch::heap_fault_result(state, ctx, completed)
+    }
 }

@@ -874,6 +874,31 @@ class PolicyTests(unittest.TestCase):
             root.write_text('/* note */\n#![forbid(unsafe_code)]\n')
             ok = self.box.check(*args)
             self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
+            # 根の禁止より前に認めるのは、空行とコメントだけである。文字列の中の行や、文字列の `//` の後に始まる
+            # ブロックコメントの中の行は、行がちょうど属性でも禁止にならない。
+            for content in (
+                'const EXAMPLE: &str = r#"\n#![forbid(unsafe_code)]\n"#;\n',
+                'const EXAMPLE: &str = "//"; /*\n#![forbid(unsafe_code)]\n*/\n',
+            ):
+                with self.subTest(safe_root=content):
+                    root.write_text(content)
+                    failed = self.box.check(*args)
+                    self.assertEqual(failed.returncode, 1, failed.stdout + failed.stderr)
+                    self.assertIn('missing #![forbid(unsafe_code)] in the heap safe layer root', failed.stderr)
+            # 行コメントの中の `/*` はブロックコメントを始めない。複数行にまたがる入れ子を閉じた後の禁止は数える。
+            for content in (
+                '// /*\n#![forbid(unsafe_code)]\n',
+                '/* outer\n/* inner\n*/ still outer\n*/\n#![forbid(unsafe_code)]\n',
+            ):
+                with self.subTest(safe_root=content):
+                    root.write_text(content)
+                    ok = self.box.check(*args)
+                    self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
+            # 層はあるが根の mod.rs が無いときも失敗する。
+            root.unlink()
+            failed = self.box.check(*args)
+            self.assertEqual(failed.returncode, 1, failed.stdout + failed.stderr)
+            self.assertIn('missing #![forbid(unsafe_code)] in the heap safe layer root', failed.stderr)
             root.write_text(safe_files[f'{safe}/mod.rs'])
 
             # VM のヒープのモジュールがある木では、層が要る。層があれば通る。
