@@ -1038,7 +1038,7 @@ fn export(
         });
         let diagnostic = json!({"code":first.code.map(|code| code.info().id), "location":location});
         let errors: Vec<_> = errors.map(|d| format!("{:?}", d.code)).collect();
-        return json!({"scopeAcceptance":exchange::scope_export::acceptance(&Value::Null),"group":group,"name":name,"excluded":errors,"rustDiagnostic":diagnostic,"dataTypes":[],"definitions":[],"ops":[],"effects":[],"primOps":[],"classes":[],"impls":[],"constants":[]});
+        return excluded_input(group, name, errors, Some(diagnostic));
     };
     let core = pipeline::desugar_checked(&program).unwrap_or_else(|e| panic!("{name}: {e:?}"));
     let (mut input, mut coverage) =
@@ -1200,6 +1200,133 @@ fn export_annotations(inputs: &[Value]) -> std::collections::BTreeMap<String, [u
     program::annotations(inputs).expect("exchange annotations")
 }
 
+/// corpus の入力の行が持つ欄。Lean の読者は、除外の行の `rustDiagnostic` を取り除いてから、
+/// 行の欄の集合がこの一覧と等しいことを求める（設計書 07-04「Exchange format versions」）。
+// Copied from BenitoiteFormal: Benitoite/Exchange/Version.lean, validateSyntaxFieldsWith.
+const INPUT_FIELDS: [&str; 21] = [
+    "dataTypes",
+    "group",
+    "name",
+    "excluded",
+    "definitions",
+    "constants",
+    "candidates",
+    "ops",
+    "effects",
+    "primOps",
+    "classes",
+    "impls",
+    "scopeAcceptance",
+    "aliases",
+    "records",
+    "testers",
+    "externals",
+    "logicCertificates",
+    "patternConstants",
+    "issuerEffects",
+    "handlerObservations",
+];
+
+/// 除外の行の空の雛形。欄の集合は、受理の行の書き出しが持つ欄と同じ Lean の読者の一覧である。
+/// 書き出しの経路ごとに欄を並べると、経路の一つで欄が欠けても書き出しの時点では見えず、
+/// Lean の読者が corpus 全体を断るまで分からないためである（設計書 07-04「Exchange format versions」）。
+fn empty_input(group: &str, name: &str) -> Value {
+    let mut row = serde_json::Map::new();
+    for field in INPUT_FIELDS {
+        row.insert(field.to_owned(), json!([]));
+    }
+    row.insert("group".to_owned(), json!(group));
+    row.insert("name".to_owned(), json!(name));
+    row.insert(
+        "scopeAcceptance".to_owned(),
+        exchange::scope_export::acceptance(&Value::Null),
+    );
+    Value::Object(row)
+}
+
+/// 検査で除外した入力の行。除外の行を作る全ての経路（拒否の診断と入口の失敗）がこれを使う。
+/// `rustDiagnostic` は、拒否の診断で除外した行だけが持つ。
+fn excluded_input(
+    group: &str,
+    name: &str,
+    excluded: Vec<String>,
+    diagnostic: Option<Value>,
+) -> Value {
+    assert!(
+        !excluded.is_empty(),
+        "{name}: excluded input without a reason"
+    );
+    let mut row = empty_input(group, name);
+    row["excluded"] = json!(excluded);
+    if let Some(diagnostic) = diagnostic {
+        row["rustDiagnostic"] = diagnostic;
+    }
+    row
+}
+
+/// corpus の入力の行を書き出したときの最上位の欄と値。交換の直列化が補う欄を含めるため、
+/// 最上位だけを写した行を同じ直列化に通して読み直す。深い入れ子の行を丸ごと読み直さないためであり、
+/// 受理の行は欄の名前だけを照らすので値を写さない。直列化は最上位の行に、値でなく欄の組で欄を補う。
+fn written_input_row(input: &Value) -> Value {
+    let object = input.as_object().expect("input row object");
+    let excluded = object
+        .get("excluded")
+        .and_then(Value::as_array)
+        .is_some_and(|reasons| !reasons.is_empty());
+    let shallow: serde_json::Map<String, Value> = object
+        .iter()
+        .map(|(key, value)| {
+            let value = if excluded || matches!(key.as_str(), "group" | "name" | "excluded") {
+                value.clone()
+            } else {
+                Value::Null
+            };
+            (key.clone(), value)
+        })
+        .collect();
+    serde_json::from_slice(
+        &exchange::to_vec(exchange::Document::Corpus, &Value::Object(shallow))
+            .expect("exchange input"),
+    )
+    .expect("written exchange input")
+}
+
+/// 書き出した corpus の入力の行の欄の集合を、Lean の読者の欄の一覧と照らす。
+/// 除外の行に限り `rustDiagnostic` を許し、除外の行の宣言と表の欄は空でなければならない。
+/// 空でない欄を上書きして隠さず、誤りとする。
+fn check_written_input_fields(written: &Value) -> Result<(), String> {
+    let row = written.as_object().ok_or("input row is not an object")?;
+    let name = row.get("name").cloned().unwrap_or(Value::Null);
+    let excluded = !row
+        .get("excluded")
+        .and_then(Value::as_array)
+        .ok_or_else(|| format!("{name}: input row without excluded"))?
+        .is_empty();
+    let mut fields: std::collections::BTreeSet<&str> = row.keys().map(String::as_str).collect();
+    if excluded {
+        fields.remove("rustDiagnostic");
+    }
+    let expected: std::collections::BTreeSet<&str> = INPUT_FIELDS.into_iter().collect();
+    if fields != expected {
+        let missing: Vec<_> = expected.difference(&fields).collect();
+        let extra: Vec<_> = fields.difference(&expected).collect();
+        return Err(format!(
+            "{name}: input fields differ from the reader: missing {missing:?}, extra {extra:?}"
+        ));
+    }
+    if excluded {
+        for field in INPUT_FIELDS {
+            if matches!(field, "group" | "name" | "excluded" | "scopeAcceptance") {
+                continue;
+            }
+            if row.get(field) != Some(&json!([])) {
+                return Err(format!("{name}: excluded input with a non-empty {field}"));
+            }
+        }
+    }
+    Ok(())
+}
+
 // corpus と各表は同じ入力順で直ちに書き、注釈と分類の件数だけを保持する。
 struct CorpusStream {
     #[cfg(feature = "formal-exchange")]
@@ -1244,7 +1371,7 @@ impl CorpusStream {
 
     fn push(
         &mut self,
-        mut input: Value,
+        input: Value,
         tables: Vec<Value>,
         declarations: Vec<Value>,
         coverage: Vec<Value>,
@@ -1283,9 +1410,9 @@ impl CorpusStream {
                 1
             };
         if class == 2 {
+            // 除外の行は空の雛形（`excluded_input`）から作る。欄をここで補ったり上書きしたりすると、
+            // 雛形を通らない経路の欠けや、空でない値を隠すので、書いた行の欄を下で照らすだけにする。
             assert!(tables.is_empty() && declarations.is_empty() && coverage.is_empty());
-            input["issuerEffects"] = json!([]);
-            input["handlerObservations"] = json!([]);
             self.builtins
                 .push(&json!({"group":input["group"],"name":input["name"],
                 "primitives":[],"effects":[],"dataDecls":[]}));
@@ -1301,6 +1428,9 @@ impl CorpusStream {
                 (1, 1, 1)
             );
         }
+        // 書き出す形（交換の直列化で補う欄を含む）の最上位の欄を、Lean の読者の欄の一覧と照らす。
+        check_written_input_fields(&written_input_row(&input))
+            .unwrap_or_else(|error| panic!("{error}"));
         self.counts[class] += 1;
         for (kind, counts) in export_annotations(std::slice::from_ref(&input)) {
             let total = self.annotations.entry(kind).or_default();
@@ -1628,9 +1758,15 @@ fn export_desugar_corpus() {
                     json!([reason]),
                 );
                 named_stream.push(
-                    json!({"scopeAcceptance":exchange::scope_export::acceptance(&Value::Null),
-                    "group":"golden","name":relative.display().to_string(),
-                    "excluded":[reason],"dataTypes":[],"definitions":[],"ops":[],"effects":[],"primOps":[],"classes":[],"impls":[],"constants":[]}), vec![], vec![], vec![],
+                    excluded_input(
+                        "golden",
+                        &relative.display().to_string(),
+                        vec![reason],
+                        None,
+                    ),
+                    vec![],
+                    vec![],
+                    vec![],
                 );
             }
         }
@@ -1798,6 +1934,77 @@ fn export_rejection_diagnostics_match_check() {
             "{name}"
         );
     }
+}
+
+// 関門: 書き出した corpus の行は、受理の行も、診断で除外した行も、入口の失敗で除外した行も、
+// Lean の読者の欄の一覧と同じ欄を持つ。除外の行の欄が一つ欠けても、Lean の読者は corpus 全体を断り、
+// 全件の比較を走らせるまで分からない。除外の三つの経路を全件の書き出しと同じ入口で通す。
+#[test]
+fn written_input_rows_have_the_reader_fields() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let output = export_directory("input-fields");
+    let stdlib = exchange::complete_stdlib().expect("checked standard library");
+    let mut stream = CorpusStream::new(&output, "input-fields-");
+    let names = [
+        "testdata/eval/adt_recursive.bnt",
+        "testdata/lexical/unterminated_string.bnt",
+    ];
+    for name in names {
+        let checked = benitoite_cli::cli::filesystem::check_path(
+            &root.join(name),
+            CheckOptions {
+                require_main: true,
+                deny_warnings: false,
+            },
+        )
+        .unwrap();
+        stream.export("golden", name, checked, &stdlib);
+    }
+    let entry = "testdata/missing-entry";
+    let reason = format!(
+        "entry: {:?}",
+        benitoite_cli::cli::filesystem::EntryError::NoMainFile {
+            dir: PathBuf::from("crates/benitoite-cli").join(entry)
+        }
+    );
+    stream.push(
+        excluded_input("golden", entry, vec![reason], None),
+        vec![],
+        vec![],
+        vec![],
+    );
+    assert_eq!(stream.counts[2], 2);
+    stream.finish(&output, "input-fields");
+    let corpus: Value =
+        serde_json::from_slice(&fs::read(output.join("input-fields-corpus.json")).unwrap())
+            .unwrap();
+    let rows = corpus["inputs"].as_array().unwrap();
+    assert_eq!(rows.len(), 3);
+    for row in rows {
+        check_written_input_fields(row).unwrap();
+    }
+    assert_eq!(rows[0]["excluded"], json!([]));
+    assert!(rows[0].get("rustDiagnostic").is_none());
+    assert_eq!(rows[1]["excluded"][0], "Some(E0108)");
+    assert_eq!(rows[1]["rustDiagnostic"]["code"], "E0108");
+    assert_eq!(rows[2]["name"], entry);
+    assert!(rows[2].get("rustDiagnostic").is_none());
+    for row in &rows[1..] {
+        assert_eq!(row["patternConstants"], json!([]), "{}", row["name"]);
+    }
+    // 負例: 欄の欠け、除外の行の空でない欄、受理の行の拒否の診断を断る。
+    let mut missing = rows[1].clone();
+    missing.as_object_mut().unwrap().remove("patternConstants");
+    let error = check_written_input_fields(&missing).unwrap_err();
+    assert!(error.contains("missing [\"patternConstants\"]"), "{error}");
+    let mut filled = rows[2].clone();
+    filled["patternConstants"] = json!([{"value":{"integer":{"value":1}}}]);
+    let error = check_written_input_fields(&filled).unwrap_err();
+    assert!(error.contains("non-empty patternConstants"), "{error}");
+    let mut diagnosed = rows[0].clone();
+    diagnosed["rustDiagnostic"] = rows[1]["rustDiagnostic"].clone();
+    let error = check_written_input_fields(&diagnosed).unwrap_err();
+    assert!(error.contains("extra [\"rustDiagnostic\"]"), "{error}");
 }
 
 // 関門: 独立した非空の入力で、脱糖・型検査・網羅性を同じ出力へ接続する。
