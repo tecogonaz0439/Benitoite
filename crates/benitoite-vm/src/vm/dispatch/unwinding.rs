@@ -422,13 +422,14 @@ pub fn cleanup(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> LoopExit {
     }
 }
 
-/// 停止の手順から外側へ戻る（機能 `heap-safe`）。停止の結果が確定したか、次のタスクへの切り替えがあれば、そのまま
-/// 戻る。どちらも無ければ、外側（`Vm::run_io`）は同じ停止の手順を初めからやり直すだけで進まないので、残りを
-/// 手放し、最初の理由と集めた解放の失敗を保って止める（設計書 02-08「Shutdown procedure」）。
+/// 停止の手順から外側へ戻る（機能 `heap-safe`）。停止の結果（`VmStep::Stopped`）を作ったか、次のタスクへの
+/// 切り替えがあれば、そのまま戻る。どちらも無ければ、外側（`Vm::run_io`）は同じ停止の手順を初めからやり直すだけで
+/// 進まないので、残りを手放し、最初の理由と集めた解放の失敗を保って止める。停止の手順は `Finished` を作らず、
+/// `Requests` は停止の始めに消すので、それらが残っていても進んだとは見ない（設計書 02-08「Shutdown procedure」）。
 #[cfg(feature = "heap-safe")]
 #[doc(hidden)]
 pub fn stop_return(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> LoopExit {
-    if state.step.is_none() && state.scheduling.switch.is_none() {
+    if !matches!(state.step, Some(VmStep::Stopped(_))) && state.scheduling.switch.is_none() {
         tasks::stop_without_progress(
             state,
             ctx,

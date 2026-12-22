@@ -889,6 +889,12 @@ fn dispatch_pending(
             if let Some(stop) = crate::vm::dispatch::heap_fault_result(state, ctx, Ok(())).err() {
                 return Err(stop);
             }
+            // 停止が確定した後は、外へ返す要求を新しく作らない。停止の始めに要求を全て失効させるので、標準の部品は
+            // ここへ来ないが、差し替えた部品が空の一覧を返し続けても、停止の手順は外へ戻らずに進む（機能 `heap-safe`）。
+            #[cfg(feature = "heap-safe")]
+            if state.stop_determined() {
+                return Ok(());
+            }
             if !ids.is_empty() || at == WaitPoint::SlowPath || state.scheduler.ready.is_empty() {
                 if let Some(VmStep::Requests(existing)) = &mut state.step {
                     existing.extend(ids);

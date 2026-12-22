@@ -1325,8 +1325,17 @@ fn stale_return_value_through_a_lazy_update_returns_it_to_before() {
     });
     let late = vm.heap.take_fault();
     if cfg!(feature = "gc-stress") {
-        // 試験が持つ Slot は回収の根でないので、停止の後の回収で Lazy が解放されうる。評価済みでないことだけを確かめる。
-        assert_ne!(state, Some("done"), "{info:?}");
+        // 試験が持つ Slot は回収の根でないので、停止の後の回収で Lazy が解放されうる。残っていれば評価の前に戻り、
+        // 解放されていれば、試験の Slot の読み出しが古い参照の不具合を一つだけ記録する。
+        match state {
+            Some("before") => assert!(late.is_none(), "{late:?}"),
+            None => assert!(
+                late.as_ref().is_some_and(|f| f.detail.starts_with(STALE)),
+                "{late:?}"
+            ),
+            other => panic!("expected the Lazy before evaluation or collected: {other:?} {info:?}"),
+        }
+        assert!(vm.heap.take_fault().is_none());
     } else {
         assert_eq!(state, Some("before"), "{info:?}");
         assert!(late.is_none());
@@ -1773,7 +1782,15 @@ fn heap_faults_after_a_stopped_result_keep_the_whole_result_and_the_first_sixtee
         );
         assert!(vm.heap.take_fault().is_none());
     }
-    assert_eq!(vm.state.scheduling.late_heap_faults.len(), 16);
+    // 上限の後の不具合は、残した最初の 16 件のどれも置き換えない。
+    let after: Vec<_> = vm
+        .state
+        .scheduling
+        .late_heap_faults
+        .iter()
+        .map(|stop| format!("{stop:?}"))
+        .collect();
+    assert_eq!(after, expected);
     assert_eq!(vm.state.step, Some(known));
 }
 
@@ -2031,4 +2048,397 @@ fn external_host_reading_a_stale_value_before_interrupting_stops_with_the_stale_
     if let Some(stale) = held.borrow_mut().take() {
         vm.heap.epoch(|ctx| ctx.discard(stale));
     }
+}
+
+/// 引数を一つ取る操作を足す。
+fn test_operation(b: &mut ProgramBuilder) -> OpIdx {
+    let op = OpIdx(u32::try_from(b.program.ops.len()).unwrap());
+    b.program
+        .ops
+        .push(benitoite_core::bytecode::program::OpInfo {
+            name: "Test.ask".into(),
+            effect: "Test".into(),
+            arity: 1,
+            builtin: None,
+        });
+    op
+}
+
+/// 操作 `op` の節を一つ持つハンドラを `owner` に置き、局所の番号を返す（節は継続を捕まえる）。
+fn clause_handler(b: &mut ProgramBuilder, owner: ProtoIdx, op: OpIdx) -> u16 {
+    let idx = benitoite_core::bytecode::program::HandlerIdx(
+        u32::try_from(b.program.handlers.len()).unwrap(),
+    );
+    b.program
+        .handlers
+        .push(benitoite_core::bytecode::program::HandlerDesc {
+            clauses: vec![benitoite_core::bytecode::program::ClauseDesc {
+                op,
+                tail_resumptive: false,
+            }],
+        });
+    let p = &mut b.code(owner).unwrap().proto;
+    let local = u16::try_from(p.handlers.len()).unwrap();
+    p.handlers.push(idx);
+    local
+}
+
+/// main は資源をレジスタ 5 から USE し、body を節 clause のハンドラの下で呼ぶ。body は IO を待ってから操作を
+/// 呼ぶ（pc 2。引数はレジスタ 2）。clause は IO を待ってから継続を再開する（pc 2。値はレジスタ 2）。
+fn handled_program() -> (CompiledProgram, ProtoIdx, ProtoIdx, ProtoIdx) {
+    let mut b = ProgramBuilder::new();
+    let main = b.proto("main", 0, 16).unwrap();
+    let body = b.proto("body", 0, 16).unwrap();
+    let clause = b.proto("clause", 2, 16).unwrap();
+    let op = test_operation(&mut b);
+    b.loadk(body, 1, ConstDesc::Str("in body".into())).unwrap();
+    output(&mut b, body, 1);
+    b.code(body)
+        .unwrap()
+        .op(Opcode::Perform, 0, u16::try_from(op.0).unwrap(), 2);
+    b.code(body).unwrap().ret(0);
+    b.loadk(clause, 4, ConstDesc::Str("in clause".into()))
+        .unwrap();
+    output(&mut b, clause, 4);
+    b.code(clause).unwrap().op(Opcode::Resume, 3, 1, 2);
+    b.code(clause).unwrap().ret(3);
+    let h = clause_handler(&mut b, main, op);
+    b.code(main).unwrap().op(Opcode::Use, 5, 0, 0);
+    b.code(main).unwrap().abx(Opcode::Closure, 0, body.0);
+    b.code(main).unwrap().abx(Opcode::Closure, 1, clause.0);
+    b.code(main).unwrap().op(Opcode::Handle, 2, 0, h);
+    b.code(main).unwrap().ret(2);
+    (b.finish(main).unwrap(), main, body, clause)
+}
+
+/// 要求の方式で走らせ、`n` 番目の要求に答えた後、待っているタスクの最上の枠（`top` であること）のレジスタ
+/// `reg` を古くする。
+fn run_staling_after_request(
+    vm: &mut Vm<'_>,
+    services: &mut TestIo,
+    n: u32,
+    top: ProtoIdx,
+    reg: u32,
+) -> VmStep {
+    let mut served = 0;
+    let step = loop {
+        match vm.run(services.runtime(ExecMode::Request)) {
+            VmStep::Requests(ids) => {
+                for id in ids {
+                    vm.serve_request(&mut services.rt, id);
+                    served += 1;
+                }
+                if served == n {
+                    let proto = vm.heap.epoch(|ctx| {
+                        let stack = benitoite_vm::vm::dispatch::test_support::stack(&vm.state, ctx);
+                        stack.segments.last().unwrap().calls.last().unwrap().proto
+                    });
+                    assert_eq!(proto, top);
+                    plant_stale_in_waiting_top_frame(vm, reg);
+                }
+            }
+            step @ (VmStep::Finished(_) | VmStep::Stopped(_)) => break step,
+        }
+    };
+    assert!(served >= n);
+    step
+}
+
+// 操作の引数が古い: 節の呼び出しを始めず（呼び出し元の区画を継続に移さず、節の枠を積まず）、この PERFORM で
+// 止める。停止の記録は body の枠を含み、節の枠を含まない。main の資源は停止の手順が一度だけ解放する。
+#[test]
+fn stale_operation_argument_stops_before_the_clause_is_invoked() {
+    let (program, main, body, _clause) = handled_program();
+    let mut vm = start(&program, false);
+    let events = std::sync::Arc::new(std::sync::Mutex::new(vec![]));
+    install_failing(&mut vm, 5, ResourceKind::FileReader, "A", &events);
+    let mut services = io();
+    let end = stop_end(run_staling_after_request(
+        &mut vm,
+        &mut services,
+        1,
+        body,
+        2,
+    ));
+    assert_eq!(failure_reasons(&end), vec!["A"], "{end:?}");
+    let info = stop_info(VmStep::Stopped(end));
+    assert_stale(&info);
+    assert_eq!(info.at, Some(InstrRef { proto: body, pc: 2 }), "{info:?}");
+    assert_eq!(
+        info.frames.iter().map(|f| f.proto).collect::<Vec<_>>(),
+        vec![body, main],
+        "{info:?}"
+    );
+    assert_eq!(
+        services.take_output(),
+        vec![(Stream::Stdout, b"in body\n".to_vec())]
+    );
+    assert_eq!(*events.lock().unwrap(), vec!["A"]);
+    assert!(vm.heap.take_fault().is_none());
+}
+
+// 捕まえた継続を再開する値が古い: 継続を使用済みにせず、区画を戻さずに、この RESUME で止める。停止の記録は
+// 節の枠と main だけを含み、継続の中の body を含まない（再開は継続を使用済みにする所と区画を戻す所の間で失敗
+// しないので、body が無ければ継続は再開されていない）。main の資源は停止の手順が一度だけ解放する。
+#[test]
+fn stale_resume_value_of_a_captured_continuation_stops_before_resuming() {
+    let (program, main, _body, clause) = handled_program();
+    let mut vm = start(&program, false);
+    let events = std::sync::Arc::new(std::sync::Mutex::new(vec![]));
+    install_failing(&mut vm, 5, ResourceKind::FileReader, "A", &events);
+    let mut services = io();
+    let end = stop_end(run_staling_after_request(
+        &mut vm,
+        &mut services,
+        2,
+        clause,
+        2,
+    ));
+    assert_eq!(failure_reasons(&end), vec!["A"], "{end:?}");
+    let info = stop_info(VmStep::Stopped(end));
+    assert_stale(&info);
+    assert_eq!(
+        info.at,
+        Some(InstrRef {
+            proto: clause,
+            pc: 2
+        }),
+        "{info:?}"
+    );
+    assert_eq!(
+        info.frames.iter().map(|f| f.proto).collect::<Vec<_>>(),
+        vec![clause, main],
+        "{info:?}"
+    );
+    assert_eq!(
+        services.take_output(),
+        vec![
+            (Stream::Stdout, b"in body\n".to_vec()),
+            (Stream::Stdout, b"in clause\n".to_vec())
+        ]
+    );
+    assert_eq!(*events.lock().unwrap(), vec!["A"]);
+    assert!(vm.heap.take_fault().is_none());
+}
+
+// 直接の継続（引き継いだハンドラの節）を再開する値が古い: 遅い命令の振り分けを直接呼ぶ。結果のレジスタに書かず、
+// 継続も直接のまま、古い参照の誤りを返す。
+#[test]
+fn stale_resume_value_of_a_direct_continuation_writes_nothing() {
+    let mut b = ProgramBuilder::new();
+    let main = b.proto("main", 0, 16).unwrap();
+    b.code(main).unwrap().op(Opcode::Resume, 3, 1, 2);
+    finish_unit(&mut b, main);
+    let program = b.finish(main).unwrap();
+    let mut vm = start(&program, false);
+    let cont = vm.heap.epoch(|ctx| {
+        let cont = ctx.alloc_host(benitoite_vm::vm::handler::ContState::Direct);
+        let regs = &mut vm.state.segment_mut().unwrap().regs;
+        ctx.store(&mut regs[1], cont);
+        ctx.store(&mut regs[3], Value::Int(123));
+        ctx.new_slot(cont)
+    });
+    plant_stale(&mut vm, 2, None);
+    let mut services = io();
+    let rt = services.runtime(ExecMode::Direct);
+    let (result, reg, direct) = vm.heap.epoch(|ctx| {
+        let mut cursor = Cursor::load(&program, vm.state.frame().unwrap(), None).unwrap();
+        let instr = cursor.locals.code[0];
+        let result = handlers::dispatch(
+            &program,
+            vm.config,
+            &mut vm.state,
+            ctx,
+            &mut cursor,
+            instr,
+            BuiltinServices { rt },
+        )
+        .map(|_| ());
+        let reg = format!("{:?}", ctx.load(&vm.state.segment().unwrap().regs[3]));
+        let direct = matches!(
+            ctx.host::<benitoite_vm::vm::handler::ContState>(ctx.load(&cont)),
+            Some(benitoite_vm::vm::handler::ContState::Direct)
+        );
+        ctx.discard(cont);
+        (result, reg, direct)
+    });
+    match result {
+        Err(Stop::Internal(detail)) => assert!(detail.starts_with(STALE), "{detail}"),
+        other => panic!("expected a stale reference: {other:?}"),
+    }
+    assert_eq!(reg, "Int(123)");
+    assert!(direct);
+    assert!(vm.state.stopping.is_none());
+    assert!(vm.heap.take_fault().is_none());
+}
+
+// 停止の手順から戻るとき、`Stopped` 以外の結果（`Requests`・`Finished`）が残り、切り替えも無い: 進んだとは
+// 見ず、最初の理由を保って止める。`Stopped` はそのまま返す。
+#[test]
+fn stop_return_with_a_result_other_than_stopped_stops_with_the_first_reason() {
+    let (program, main) = failing_call_program();
+    for step in [
+        VmStep::Requests(vec![]),
+        VmStep::Finished(MainOutcome::Ok),
+        known_stop_end(main),
+    ] {
+        let mut vm = start(&program, false);
+        let stopped = matches!(step, VmStep::Stopped(_));
+        vm.state.step = Some(step.clone());
+        if !stopped {
+            let info = vm.state.stop_info(
+                Stop::Internal("first failure".into()),
+                Some(InstrRef { proto: main, pc: 0 }),
+            );
+            vm.state.stopping = Some(StopReason::Error(info));
+        }
+        let exit = vm
+            .heap
+            .epoch(|ctx| benitoite_vm::vm::dispatch::unwinding::stop_return(&mut vm.state, ctx));
+        assert_eq!(exit, LoopExit::Return);
+        if stopped {
+            assert_eq!(vm.state.step, Some(step));
+            assert!(vm.state.scheduling.stop_error.is_none());
+            continue;
+        }
+        let info = stop_info(vm.state.step.clone().expect("the stop must be decided"));
+        assert_first_reason(&info, "first failure");
+        assert_eq!(
+            vm.state.scheduling.stop_error,
+            Some(Stop::Internal(
+                "stop procedure returned without progress".into()
+            )),
+            "{step:?}"
+        );
+        assert!(vm.state.stopping.is_none());
+        assert_tasks_released(&vm);
+    }
+}
+
+/// 外へ返す要求が無くても、待たせる位置ごとに空の一覧を返す差し替えの部品。`limit` 回を越えると何もしない
+/// （試験が終わらなくならないための限り）。
+#[derive(Debug)]
+struct EmptyReturns {
+    calls: std::rc::Rc<std::cell::Cell<u32>>,
+    limit: u32,
+}
+impl benitoite_vm::runtime::io::Dispatcher for EmptyReturns {
+    fn on_wait_point(
+        &mut self,
+        _queue: &mut benitoite_vm::runtime::io::DispatchQueue,
+        _at: WaitPoint,
+    ) -> DispatchAction {
+        self.calls.set(self.calls.get() + 1);
+        if self.calls.get() <= self.limit {
+            DispatchAction::ReturnToExecutor(vec![])
+        } else {
+            DispatchAction::Nothing
+        }
+    }
+}
+
+// 差し替えた部品が、停止の手順の間も空の要求の一覧を返し続ける: 停止の手順は要求を作らず、同じ境界を繰り返さずに
+// 止まる（部品を尋ねる回数は限りに届かない）。
+#[test]
+fn stop_with_a_dispatcher_returning_empty_lists_ends_without_new_requests() {
+    const LIMIT: u32 = 64;
+    let (program, main) = failing_call_program();
+    let mut vm = start(&program, false);
+    let mut services = io();
+    let calls = std::rc::Rc::new(std::cell::Cell::new(0));
+    services.rt.dispatcher = Box::new(EmptyReturns {
+        calls: std::rc::Rc::clone(&calls),
+        limit: LIMIT,
+    });
+    let mut runs = 0;
+    let step = loop {
+        runs += 1;
+        assert!(runs <= 8, "the executor kept receiving requests");
+        match vm.run(&mut services.rt) {
+            VmStep::Requests(ids) => assert!(ids.is_empty(), "{ids:?}"),
+            step @ (VmStep::Finished(_) | VmStep::Stopped(_)) => break step,
+        }
+    };
+    let info = stop_info(step);
+    assert_eq!(info.at, Some(InstrRef { proto: main, pc: 0 }), "{info:?}");
+    assert!(calls.get() < LIMIT, "{}", calls.get());
+    assert_tasks_released(&vm);
+}
+
+// 要求の方式の `Process.exit` に答えると停止を始める。始めた時点で、前に外へ返した要求の写し（`state.step`）を
+// 消し、要求の列にも答えを待つ要求を残さない（次の実行を待たずに確かめる）。
+#[test]
+fn serving_an_exit_request_clears_the_returned_requests_when_the_stop_begins() {
+    let mut b = ProgramBuilder::new();
+    let main = b.proto("main", 0, 4).unwrap();
+    let exit = b
+        .named_builtin("Benitoite.IO.Process.exit", 1, Capability::Io, None)
+        .unwrap();
+    b.loadk(main, 0, ConstDesc::Int(1)).unwrap();
+    b.code(main)
+        .unwrap()
+        .op(Opcode::Io, 3, u16::try_from(exit.0).unwrap(), 0);
+    b.code(main).unwrap().ret(3);
+    let program = b.finish(main).unwrap();
+    let mut vm = start(&program, false);
+    let mut services = io();
+    let VmStep::Requests(ids) = vm.run(services.runtime(ExecMode::Request)) else {
+        panic!("expected the exit request")
+    };
+    assert!(matches!(vm.state.step, Some(VmStep::Requests(_))));
+    vm.serve_request(&mut services.rt, ids[0]);
+    assert!(
+        matches!(vm.state.stopping, Some(StopReason::Exit { .. })),
+        "{:?}",
+        vm.state.stopping
+    );
+    assert!(vm.state.scheduling.stopping);
+    assert!(vm.state.step.is_none(), "{:?}", vm.state.step);
+    assert!(!services.rt.queue.has_outstanding());
+    let step = vm.run(services.runtime(ExecMode::Request));
+    assert!(
+        matches!(
+            step,
+            VmStep::Stopped(StopEnd {
+                reason: StopReason::Exit { .. },
+                ..
+            })
+        ),
+        "{step:?}"
+    );
+}
+
+// 停止の理由が確定した後に、外へ返す前の要求が残る（停止の始めを通らない経路を、境界の差し込みで作る）:
+// `run_epoch` は要求を返さず、停止の手順を続けて、その理由で止まる。
+#[test]
+fn requests_left_after_the_stop_is_determined_are_never_returned() {
+    let mut b = ProgramBuilder::new();
+    let main = b.proto("main", 0, 16).unwrap();
+    finish_unit(&mut b, main);
+    let program = b.finish(main).unwrap();
+    let mut vm = start(&program, false);
+    vm.state.scheduling.switch = Some(Switch::Yield);
+    let mut planted = false;
+    vm.state.scheduling.test_boundary = Some(Box::new(move |state, _ctx| {
+        if !planted {
+            planted = true;
+            state.stopping = Some(StopReason::Interrupted);
+            state.step = Some(VmStep::Requests(vec![]));
+        }
+        Ok(())
+    }));
+    let mut services = io();
+    let step = run(&mut vm, &mut services);
+    assert!(
+        matches!(
+            step,
+            VmStep::Stopped(StopEnd {
+                reason: StopReason::Interrupted,
+                ..
+            })
+        ),
+        "{step:?}"
+    );
+    assert_tasks_released(&vm);
+    assert!(vm.heap.take_fault().is_none());
 }

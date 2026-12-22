@@ -653,6 +653,13 @@ fn invoke_clause<'e>(
         active_window(state.segment_mut()?, cursor.locals.base, cursor.active.size)?,
         &range,
     )?;
+    // 古い引数で節の呼び出しを始めない。呼び出し元の位置・区画・継続・節の枠を変える前に、この命令の誤りとして
+    // 止めれば、停止の記録は操作の命令とその枠を指す（機能 `heap-safe`。設計書 02-08「Recording runtime error
+    // information」）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = super::heap_fault_stop(ctx) {
+        return Err(stop);
+    }
     let at = InstrRef {
         proto: cursor.locals.proto,
         pc: cursor.locals.pc,
@@ -767,6 +774,12 @@ pub(super) fn resume(
     let window = active_window(state.segment_mut()?, cursor.locals.base, cursor.active.size)?;
     let cont = read_one(ctx, window, instr.b())?;
     let value = read_one(ctx, window, instr.c())?;
+    // 古い継続や値で再開しない。結果のレジスタへの書き込み、継続の `Used` への切り替え、区画の戻しより前に、
+    // この命令の誤りとして止める（機能 `heap-safe`。設計書 02-08「Recording runtime error information」）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = super::heap_fault_stop(ctx) {
+        return Err(stop);
+    }
     reg_ref(window, instr.a())?;
     let dest = cursor
         .locals
