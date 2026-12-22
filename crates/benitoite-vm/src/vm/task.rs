@@ -181,8 +181,8 @@ impl TaskTable {
     /// タスクの対象 `task`（`NoGcCtx::alloc_host` で作った値）を加え、番号を返す。項目を使い回すときは世代を一つ増やす。
     pub fn insert<'e>(
         &mut self,
-        ctx: &NoGcCtx<'e>,
-        make: impl FnOnce(TaskId) -> Value<'e>,
+        ctx: &mut NoGcCtx<'e>,
+        make: impl FnOnce(&mut NoGcCtx<'e>, TaskId) -> Value<'e>,
     ) -> TaskId {
         if self.check_insert().is_err() {
             // VM が先に確かめるので、ここへは来ない。
@@ -218,7 +218,7 @@ impl TaskTable {
                 generation: 0,
             }
         };
-        let value = make(id);
+        let value = make(ctx, id);
         if let Some(entry) = self
             .entries
             .get_mut(usize::try_from(id.index).unwrap_or(usize::MAX))

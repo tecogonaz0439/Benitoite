@@ -34,7 +34,8 @@ builtin! {
     /// `Decimal.absolute` の本体。
     name = "Decimal.absolute",
     pure fn absolute(ctx, x: Value<'e>) -> Value<'e> {
-        Ok(ctx.alloc_decimal(operand(&ctx, x)?.abs()))
+        let value = operand(&ctx, x)?.abs();
+        Ok(ctx.alloc_decimal(value))
     }
 }
 
@@ -52,7 +53,7 @@ builtin! {
     pure fn truncate(ctx, x: Value<'e>) -> Value<'e> {
         let integral = operand(&ctx, x)?.round(0, DecimalRounding::TowardZero)
             .map_err(benitoite_vm::vm::arithmetic::decimal_error)?;
-        super::option(&ctx, i64::try_from(integral.mantissa()).ok().map(Value::Int))
+        super::option(&mut ctx, i64::try_from(integral.mantissa()).ok().map(Value::Int))
     }
 }
 
@@ -69,7 +70,8 @@ builtin! {
     /// `Decimal.fromFloat` の本体。
     name = "Decimal.fromFloat",
     pure fn from_float(ctx, x: f64) -> Value<'e> {
-        super::option(&ctx, float_decimal(x).map(|d| ctx.alloc_decimal(d)))
+        let value = float_decimal(x).map(|d| ctx.alloc_decimal(d));
+        super::option(&mut ctx, value)
     }
 }
 
@@ -77,7 +79,8 @@ builtin! {
     /// `Decimal.toString` の本体。
     name = "Decimal.toString",
     pure fn to_string(ctx, x: Value<'e>) -> Value<'e> {
-        ctx.alloc_str(&operand(&ctx, x)?.to_text(), "Decimal.toString")
+        let text = operand(&ctx, x)?.to_text();
+        ctx.alloc_str(&text, "Decimal.toString")
     }
 }
 
@@ -91,11 +94,12 @@ builtin! {
         };
         let integer = digits.split_once('.').map_or(digits, |(integer, _)| integer);
         if !super::decimal_integer(integer) {
-            return super::option(&ctx, None);
+            return super::option(&mut ctx, None);
         }
         let value = Decimal::parse_literal(digits)
             .map(|d| if negative { d.negate() } else { d });
-        super::option(&ctx, value.map(|d| ctx.alloc_decimal(d)))
+        let value = value.map(|d| ctx.alloc_decimal(d));
+        super::option(&mut ctx, value)
     }
 }
 

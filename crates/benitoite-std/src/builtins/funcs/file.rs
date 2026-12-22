@@ -7,7 +7,7 @@ use benitoite_vm::runtime::ResourceKind;
 use benitoite_vm::runtime::SizeUnit;
 use benitoite_vm::runtime::Stop;
 use benitoite_vm::runtime::heap::FieldsKind;
-use benitoite_vm::runtime::heap::{CtorTag, ResourceId, Value};
+use benitoite_vm::runtime::heap::{CtorTag, ResourceId, StrArg, Value};
 use benitoite_vm::vm::builtin_iface::IoCtx;
 use benitoite_vm::vm::builtin_iface::IoReply;
 use benitoite_vm::vm::builtin_iface::IoWait;
@@ -218,7 +218,7 @@ pub(super) fn read_line_limited(
 }
 
 pub(super) fn result_error<'c, 'e>(
-    ctx: &IoCtx<'c, 'e>,
+    ctx: &mut IoCtx<'c, 'e>,
     failure: IoFailure,
     function: &'static str,
 ) -> Result<Value<'e>, Stop> {
@@ -246,7 +246,7 @@ fn check_input(bytes: &[u8], function: &'static str, limit: u64) -> Result<(), S
 }
 
 pub(super) fn complete_text<'c, 'e>(
-    ctx: &IoCtx<'c, 'e>,
+    ctx: &mut IoCtx<'c, 'e>,
     output: Result<Vec<u8>, IoFailure>,
     function: &'static str,
     limit: u64,
@@ -270,7 +270,7 @@ pub(super) fn complete_text<'c, 'e>(
 }
 
 pub(super) fn complete_line<'c, 'e>(
-    ctx: &IoCtx<'c, 'e>,
+    ctx: &mut IoCtx<'c, 'e>,
     output: Result<Option<Vec<u8>>, IoFailure>,
     function: &'static str,
     limit: u64,
@@ -325,7 +325,7 @@ fn read_line_done<'c, 'e>(
     complete_line(ctx, output?, "Benitoite.IO.File.readLine", MAX_STRING_BYTES)
 }
 fn write_done<'c, 'e>(
-    ctx: &IoCtx<'c, 'e>,
+    ctx: &mut IoCtx<'c, 'e>,
     output: Result<(), IoFailure>,
     function: &'static str,
 ) -> Result<Value<'e>, Stop> {
@@ -921,7 +921,7 @@ fn info_done<'c, 'e>(
 }
 
 fn complete_paths<'c, 'e>(
-    ctx: &IoCtx<'c, 'e>,
+    ctx: &mut IoCtx<'c, 'e>,
     output: PathInput<Vec<PathBuf>>,
     function: &'static str,
 ) -> Result<Value<'e>, Stop> {
@@ -1317,14 +1317,14 @@ pub const RESOURCE_DECLS: &[BuiltinDecl] = &[
 /// PathIn の一欄に保持した同じ String を、旧入口と共通の実処理へ渡す。
 /// 値の再確保・再検査をせず、待つ仕事へは既存のホスト側 PathBuf だけを渡す
 /// （設計書 02-08「Calling built-in functions」、03-07「File」）。
-fn retained_path<'c, 'e>(ctx: &IoCtx<'c, 'e>, path: Value<'e>) -> Result<&'c str, Stop> {
+fn retained_path<'e>(ctx: &IoCtx<'_, 'e>, path: Value<'e>) -> Result<StrArg<'e>, Stop> {
     if ctx.fields_header(path) != Some((FieldsKind::Ctor, tags::RECORD))
         || ctx.fields_len(path) != Some(1)
     {
         return Err(Stop::Internal("File expected PathIn".into()));
     }
     ctx.field(path, 0)
-        .and_then(|value| ctx.values().str(value))
+        .and_then(|value| ctx.values().str_arg(value))
         .ok_or_else(|| Stop::Internal("File PathIn lost its path".into()))
 }
 
@@ -1333,7 +1333,7 @@ builtin! {
     name = "Benitoite.IO.File.readTextIn",
     io fn read_text_in(ctx, path: Value<'e>) -> IoReply<'e> {
         let path = retained_path(&ctx, path)?;
-        start_read_text(ctx, path, "Benitoite.IO.File.readTextIn")
+        start_read_text(ctx, &path, "Benitoite.IO.File.readTextIn")
     }
 }
 builtin! {
@@ -1341,7 +1341,7 @@ builtin! {
     name = "Benitoite.IO.File.readBytesIn",
     io fn read_bytes_in(ctx, path: Value<'e>) -> IoReply<'e> {
         let path = retained_path(&ctx, path)?;
-        start_read_bytes(ctx, path, "Benitoite.IO.File.readBytesIn")
+        start_read_bytes(ctx, &path, "Benitoite.IO.File.readBytesIn")
     }
 }
 builtin! {
@@ -1349,7 +1349,7 @@ builtin! {
     name = "Benitoite.IO.File.writeTextIn",
     io fn write_text_in(ctx, path: Value<'e>, text: &'c str) -> IoReply<'e> {
         let path = retained_path(&ctx, path)?;
-        start_write(ctx, path, text.as_bytes(), false, "Benitoite.IO.File.writeTextIn")
+        start_write(ctx, &path, text.as_bytes(), false, "Benitoite.IO.File.writeTextIn")
     }
 }
 builtin! {
@@ -1357,7 +1357,7 @@ builtin! {
     name = "Benitoite.IO.File.appendTextIn",
     io fn append_text_in(ctx, path: Value<'e>, text: &'c str) -> IoReply<'e> {
         let path = retained_path(&ctx, path)?;
-        start_write(ctx, path, text.as_bytes(), true, "Benitoite.IO.File.appendTextIn")
+        start_write(ctx, &path, text.as_bytes(), true, "Benitoite.IO.File.appendTextIn")
     }
 }
 builtin! {
@@ -1365,7 +1365,7 @@ builtin! {
     name = "Benitoite.IO.File.writeBytesIn",
     io fn write_bytes_in(ctx, path: Value<'e>, content: &'c [u8]) -> IoReply<'e> {
         let path = retained_path(&ctx, path)?;
-        start_write(ctx, path, content, false, "Benitoite.IO.File.writeBytesIn")
+        start_write(ctx, &path, content, false, "Benitoite.IO.File.writeBytesIn")
     }
 }
 builtin! {
@@ -1373,7 +1373,7 @@ builtin! {
     name = "Benitoite.IO.File.appendBytesIn",
     io fn append_bytes_in(ctx, path: Value<'e>, content: &'c [u8]) -> IoReply<'e> {
         let path = retained_path(&ctx, path)?;
-        start_write(ctx, path, content, true, "Benitoite.IO.File.appendBytesIn")
+        start_write(ctx, &path, content, true, "Benitoite.IO.File.appendBytesIn")
     }
 }
 

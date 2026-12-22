@@ -67,7 +67,7 @@ mod core;
 mod collection_tests;
 
 pub use build::{CheckedLen, StrBuf};
-pub use ctx::{Heap, NoGcCtx, SlotOps, ValueCtx};
+pub use ctx::{BytesArg, Heap, NoGcCtx, SlotOps, StrArg, ValueCtx};
 pub use slot::{RootIdx, RootStack, Slot};
 pub use stats::{HeapConfig, HeapFault, HeapFaultKind, HeapStats};
 pub use trace::{Discard, Discarder, Trace, Tracer};

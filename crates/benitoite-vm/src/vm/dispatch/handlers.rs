@@ -292,7 +292,7 @@ fn save_next(state: &mut RunState, cursor: &Cursor<'_>) -> Result<(), Stop> {
 }
 
 fn frame<'e>(
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     called: CallTarget<'_, 'e>,
     base: u32,
     ret: Option<u32>,

@@ -77,7 +77,7 @@ impl TreeKind {
     }
     fn make<'e>(
         self,
-        ctx: &ValueCtx<'e>,
+        ctx: &mut ValueCtx<'e>,
         n: Node<'e>,
         left: Value<'e>,
         right: Value<'e>,
@@ -106,7 +106,7 @@ impl TreeKind {
     // （設計書 02-08「Value representation」。Hirai・Yamamoto 2011（JFP 21(3)）の 3.4 節の原型の条件）。
     fn balance<'e>(
         self,
-        ctx: &ValueCtx<'e>,
+        ctx: &mut ValueCtx<'e>,
         n: Node<'e>,
         left: Value<'e>,
         right: Value<'e>,
@@ -145,7 +145,7 @@ impl TreeKind {
     // （設計書 02-08「Value representation」）。
     fn join<'e>(
         self,
-        ctx: &ValueCtx<'e>,
+        ctx: &mut ValueCtx<'e>,
         pivot: Node<'e>,
         mut left: Value<'e>,
         mut right: Value<'e>,
@@ -178,7 +178,7 @@ impl TreeKind {
     }
     fn join2<'e>(
         self,
-        ctx: &ValueCtx<'e>,
+        ctx: &mut ValueCtx<'e>,
         left: Value<'e>,
         mut right: Value<'e>,
     ) -> Result<Value<'e>, Stop> {
@@ -221,7 +221,7 @@ impl TreeKind {
     }
     pub(super) fn insert<'e>(
         self,
-        ctx: &ValueCtx<'e>,
+        ctx: &mut ValueCtx<'e>,
         tree: Value<'e>,
         key: Value<'e>,
         value: Value<'e>,
@@ -273,7 +273,7 @@ impl TreeKind {
     }
     pub(super) fn remove<'e>(
         self,
-        ctx: &ValueCtx<'e>,
+        ctx: &mut ValueCtx<'e>,
         tree: Value<'e>,
         key: Value<'e>,
     ) -> Result<Value<'e>, Stop> {
@@ -307,7 +307,7 @@ impl TreeKind {
     }
     fn split<'e>(
         self,
-        ctx: &ValueCtx<'e>,
+        ctx: &mut ValueCtx<'e>,
         tree: Value<'e>,
         key: Value<'e>,
     ) -> Result<(Value<'e>, Option<Node<'e>>, Value<'e>), Stop> {
@@ -342,7 +342,7 @@ impl TreeKind {
     // 中央の組を親にして後順で組む。各組を一度だけ読み、並べ替えない（設計書 02-07「Constant table」）。
     pub(super) fn build_sorted<'e>(
         self,
-        ctx: &ValueCtx<'e>,
+        ctx: &mut ValueCtx<'e>,
         pairs: &[(Value<'e>, Value<'e>)],
     ) -> Result<Value<'e>, Stop> {
         debug_assert!(pairs.windows(2).all(|w| matches!(w, [a, b]
@@ -434,7 +434,7 @@ pub(super) enum Operation {
 // Blelloch・Ferizovic・Sun 2016（arXiv v4）の図 1 と違い、各段で小さい木を軸にし、
 // Γ の判定で回転する join を使うため、論文の計算量の定理をそのまま当てはめない。
 pub(super) fn combine<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     a: Value<'e>,
     b: Value<'e>,
     op: Operation,

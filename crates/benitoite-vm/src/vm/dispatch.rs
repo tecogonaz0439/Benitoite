@@ -934,13 +934,11 @@ pub fn execute<'p, 'e>(
                 |x: &str, y: &str| Ok::<_, Stop>(Value::Bool(x <= y)),
             )?,
             Opcode::Concat => {
-                cold_binary(
-                    ctx,
-                    window,
-                    instr,
-                    |v| ctx.str(v).ok_or_else(|| missing("string operand required")),
-                    |x, y| ctx.alloc_str_parts(&[x, y], "+"),
-                )?;
+                let [x, y] = read_pair(ctx, window, instr.b(), instr.c())?;
+                let value = ctx
+                    .alloc_str_concat(x, y, "+")?
+                    .ok_or_else(|| missing("string operand required"))?;
+                write(ctx, window, instr.a(), value)?;
                 return Ok(after_alloc(state, ctx));
             }
             Opcode::EqB => binary_values!(boolean_value, |x, y| Ok::<_, Stop>(Value::Bool(x == y))),
@@ -1042,7 +1040,8 @@ fn builder_instruction<'e>(
         if instr.a() != 0 || !site.args.is_empty() {
             return Err(missing("invalid builder new"));
         }
-        ctx.store(slot, crate::runtime::heap::builders::new(ctx, site.kind)?);
+        let value = crate::runtime::heap::builders::new(ctx, site.kind)?;
+        ctx.store(slot, value);
     } else {
         let op = if opcode == Opcode::BuilderAppend {
             BuilderOp::Append
@@ -1403,7 +1402,7 @@ fn builtin_slow(
 #[inline(never)]
 fn build_closure<'e>(
     program: &CompiledProgram,
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     window: &mut [Slot],
     calls: &[CallFrame],
     instr: Instr,
@@ -1417,7 +1416,7 @@ fn build_closure<'e>(
 #[inline(never)]
 fn closure_value<'e>(
     program: &CompiledProgram,
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     window: &[Slot],
     calls: &[CallFrame],
     target: ProtoIdx,
@@ -1486,7 +1485,7 @@ fn build_constructor<'e>(
 }
 
 #[inline(never)]
-fn build_list<'e>(ctx: &NoGcCtx<'e>, window: &mut [Slot], instr: Instr) -> Result<(), Stop> {
+fn build_list<'e>(ctx: &mut NoGcCtx<'e>, window: &mut [Slot], instr: Instr) -> Result<(), Stop> {
     let (a, b, c) = (instr.a(), instr.b(), instr.c());
 
     let regs = reg_range(b, c)?;
@@ -1517,7 +1516,7 @@ fn cold_binary<'e, T>(
 fn call<'p, 'e, const TAIL: bool>(
     config: VmConfig,
     state: &mut RunState,
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     cursor: &mut Cursor<'p>,
     instr: Instr,
     called: CallTarget<'p, 'e>,
@@ -2038,7 +2037,7 @@ fn other_immediate_constant<'e>(
 fn constant<'e>(
     program: &CompiledProgram,
     constants: &mut [Option<Slot>],
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     wanted: ConstIdx,
 ) -> Result<Value<'e>, Stop> {
     let desc = program

@@ -36,7 +36,7 @@ builtin! {
     name = "Time.fromUnixSeconds",
     pure fn from_unix_seconds(ctx, arg0: Value<'e>) -> Value<'e> {
         let nanos = scaled(integer(arg0)?, SECOND_NANOS)?;
-        make_instant(&ctx, narrow(nanos)?)
+        make_instant(&mut ctx, narrow(nanos)?)
     }
 }
 
@@ -45,7 +45,7 @@ builtin! {
     name = "Time.fromUnixMilliseconds",
     pure fn from_unix_milliseconds(ctx, arg0: Value<'e>) -> Value<'e> {
         let nanos = scaled(integer(arg0)?, MILLISECOND_NANOS)?;
-        make_instant(&ctx, narrow(nanos)?)
+        make_instant(&mut ctx, narrow(nanos)?)
     }
 }
 
@@ -73,7 +73,7 @@ builtin! {
         let nanos = i128::from(nanoseconds(&ctx, arg0)?)
             .checked_add(scaled(integer(arg1)?, MILLISECOND_NANOS)?)
             .ok_or_else(|| Stop::Internal("time addition exceeds i128".into()))?;
-        make_instant(&ctx, narrow(nanos)?)
+        make_instant(&mut ctx, narrow(nanos)?)
     }
 }
 
@@ -118,8 +118,8 @@ builtin! {
             field(&ctx, arg0, date_time::NANOSECOND)?,
         ];
         match civil_time(fields).and_then(|dt| offset.to_timestamp(dt).map_err(|e| e.to_string())) {
-            Ok(ts) => timestamp_result(&ctx, ts, "Time.fromDateTime"),
-            Err(message) => error_value(&ctx, &message, "Time.fromDateTime"),
+            Ok(ts) => timestamp_result(&mut ctx, ts, "Time.fromDateTime"),
+            Err(message) => error_value(&mut ctx, &message, "Time.fromDateTime"),
         }
     }
 }
@@ -149,8 +149,8 @@ builtin! {
         let source = ctx.str(arg0).ok_or_else(|| Stop::Internal("time text is not String".into()))?;
         // Timestamp の解析は注記を読み飛ばし、名前の解決を行わない（設計書 03-08「Time」）。
         match source.parse::<Timestamp>() {
-            Ok(ts) => timestamp_result(&ctx, ts, "Time.parseISO8601"),
-            Err(error) => error_value(&ctx, &error.to_string(), "Time.parseISO8601"),
+            Ok(ts) => timestamp_result(&mut ctx, ts, "Time.parseISO8601"),
+            Err(error) => error_value(&mut ctx, &error.to_string(), "Time.parseISO8601"),
         }
     }
 }
@@ -180,7 +180,7 @@ builtin! {
                 Some('b') => "%b", Some('B') => "%B", Some('z') => "%z",
                 Some('%') => "%%",
                 Some(':') if chars.next() == Some('z') => "%:z",
-                _ => return error_value(&ctx, text::FORMAT_SPECIFIER, "Time.format"),
+                _ => return error_value(&mut ctx, text::FORMAT_SPECIFIER, "Time.format"),
             };
             let result = dt.format(specifier, jiff::fmt::StdFmtWrite(&mut writer));
             writer.finish(result)?;
@@ -220,7 +220,7 @@ fn narrow(nanos: i128) -> Result<i64, Stop> {
     i64::try_from(nanos).map_err(|_| Stop::Runtime(RuntimeError::IntegerOverflow))
 }
 
-fn make_instant<'e>(ctx: &ValueCtx<'e>, nanos: i64) -> Result<Value<'e>, Stop> {
+fn make_instant<'e>(ctx: &mut ValueCtx<'e>, nanos: i64) -> Result<Value<'e>, Stop> {
     ctx.alloc_fields(FieldsKind::Ctor, tags::RECORD, &[Value::Int(nanos)])
 }
 
@@ -260,7 +260,7 @@ fn civil_time(fields: [i64; 7]) -> Result<DateTime, String> {
 }
 
 fn timestamp_result<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     ts: Timestamp,
     function: &'static str,
 ) -> Result<Value<'e>, Stop> {
@@ -274,7 +274,7 @@ fn timestamp_result<'e>(
 }
 
 fn error_value<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     message: &str,
     function: &'static str,
 ) -> Result<Value<'e>, Stop> {

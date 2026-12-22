@@ -20,7 +20,7 @@ builtin! {
         let mut result = Value::EmptySet;
         let mut cursor = list::cursor(&ctx, xs)?;
         while let Some(x) = cursor.next(&ctx)? {
-            result = map::set_insert(&ctx, result, x, "Set.fromList")?;
+            result = map::set_insert(&mut ctx, result, x, "Set.fromList")?;
         }
         Ok(result)
     }
@@ -33,7 +33,8 @@ builtin! {
         // 集める前に確かめる。from_values だけでは、上限を超える数の要素を
         // 集めた後で止まる（設計書 02-09「Single-operation value size limits」）。
         CheckedLen::elements(u64::from(map::set_len(&ctx, xs)?), "Set.toList")?;
-        list::from_values(&ctx, &map::set_to_vec(&ctx, xs)?, "Set.toList")
+        let items = map::set_to_vec(&ctx, xs)?;
+        list::from_values(&mut ctx, &items, "Set.toList")
     }
 }
 
@@ -329,7 +330,7 @@ builtin! {
     /// `Set.add` の本体。
     name = "Set.add",
     pure fn add(ctx, arg0: Value<'e>, arg1: Value<'e>) -> Value<'e> {
-        map::set_insert(&ctx, arg0, arg1, "Set.add")
+        map::set_insert(&mut ctx, arg0, arg1, "Set.add")
     }
 }
 
@@ -337,7 +338,7 @@ builtin! {
     /// `Set.remove` の本体。
     name = "Set.remove",
     pure fn remove(ctx, arg0: Value<'e>, arg1: Value<'e>) -> Value<'e> {
-        map::set_remove(&ctx, arg0, arg1)
+        map::set_remove(&mut ctx, arg0, arg1)
     }
 }
 
@@ -353,7 +354,7 @@ builtin! {
     /// `Set.union` の本体。
     name = "Set.union",
     pure fn union(ctx, arg0: Value<'e>, arg1: Value<'e>) -> Value<'e> {
-        map::set_union(&ctx, arg0, arg1, "Set.union")
+        map::set_union(&mut ctx, arg0, arg1, "Set.union")
     }
 }
 
@@ -361,7 +362,7 @@ builtin! {
     /// `Set.intersection` の本体。
     name = "Set.intersection",
     pure fn intersection(ctx, arg0: Value<'e>, arg1: Value<'e>) -> Value<'e> {
-        map::set_intersection(&ctx, arg0, arg1)
+        map::set_intersection(&mut ctx, arg0, arg1)
     }
 }
 
@@ -369,7 +370,7 @@ builtin! {
     /// `Set.difference` の本体。
     name = "Set.difference",
     pure fn difference(ctx, arg0: Value<'e>, arg1: Value<'e>) -> Value<'e> {
-        map::set_difference(&ctx, arg0, arg1)
+        map::set_difference(&mut ctx, arg0, arg1)
     }
 }
 

@@ -281,7 +281,7 @@ pub(in crate::runtime) mod test_support {
 
     /// 同じ準備で等値と鍵の比較を確かめ、共有した部分木を展開する退行を捕まえる。
     pub(in crate::runtime) fn pair<'e>(
-        ctx: &ValueCtx<'e>,
+        ctx: &mut ValueCtx<'e>,
         shape: &str,
         a: Value<'e>,
         b: Value<'e>,
@@ -303,7 +303,7 @@ pub(in crate::runtime) mod test_support {
 
     /// 共有した子を重ねる。集合の葉は整数 1 か 2 とし、異なる二つの部分集合を共有する。
     pub(in crate::runtime) fn grow<'e>(
-        ctx: &ValueCtx<'e>,
+        ctx: &mut ValueCtx<'e>,
         shape: &str,
         depth: u32,
         mut leaf: Value<'e>,
@@ -404,28 +404,28 @@ mod tests {
                 assert_eq!(values_equal(ctx, a, b).unwrap(), expected);
             }
             for (a, b, expected) in [([0, 255], [0, 255], true), ([0, 255], [0, 254], false)] {
-                assert_eq!(
-                    values_equal(
-                        ctx,
-                        ctx.alloc_bytes(&a, "test").unwrap(),
-                        ctx.alloc_bytes(&b, "test").unwrap()
-                    )
-                    .unwrap(),
-                    expected
-                );
+                let left = ctx.alloc_bytes(&a, "test").unwrap();
+                let right = ctx.alloc_bytes(&b, "test").unwrap();
+                assert_eq!(values_equal(ctx, left, right).unwrap(), expected);
             }
-            let make_tree = |tag, extra| {
-                let child = ctx.alloc_fields(FieldsKind::Ctor, 7, extra).unwrap();
-                ctx.alloc_fields(FieldsKind::Ctor, tag, &[Value::Int(3), child])
-                    .unwrap()
-            };
-            let tree = make_tree(1, &[Value::Int(4), Value::Bool(true)]);
+            macro_rules! make_tree {
+                ($tag:expr, $extra:expr $(,)?) => {{
+                    let tag = $tag;
+                    let extra = $extra;
+                    {
+                        let child = ctx.alloc_fields(FieldsKind::Ctor, 7, extra).unwrap();
+                        ctx.alloc_fields(FieldsKind::Ctor, tag, &[Value::Int(3), child])
+                            .unwrap()
+                    }
+                }};
+            }
+            let tree = make_tree!(1, &[Value::Int(4), Value::Bool(true)]);
             for (other, expected) in [
-                (make_tree(1, &[Value::Int(4), Value::Bool(true)]), true),
-                (make_tree(2, &[Value::Int(4), Value::Bool(true)]), false),
-                (make_tree(1, &[Value::Int(4)]), false),
-                (make_tree(1, &[Value::Int(5), Value::Bool(true)]), false),
-                (make_tree(1, &[Value::Int(4), Value::Bool(false)]), false),
+                (make_tree!(1, &[Value::Int(4), Value::Bool(true)]), true),
+                (make_tree!(2, &[Value::Int(4), Value::Bool(true)]), false),
+                (make_tree!(1, &[Value::Int(4)]), false),
+                (make_tree!(1, &[Value::Int(5), Value::Bool(true)]), false),
+                (make_tree!(1, &[Value::Int(4), Value::Bool(false)]), false),
             ] {
                 assert_eq!(values_equal(ctx, tree, other).unwrap(), expected);
             }
@@ -447,11 +447,10 @@ mod tests {
             }
             let empty = ctx.alloc_fields(FieldsKind::Ctor, 5, &[]).unwrap();
             assert!(
-                values_equal(
-                    ctx,
-                    empty,
-                    ctx.alloc_fields(FieldsKind::Ctor, 5, &[]).unwrap()
-                )
+                {
+                    let held = ctx.alloc_fields(FieldsKind::Ctor, 5, &[]).unwrap();
+                    values_equal(ctx, empty, held)
+                }
                 .unwrap()
             );
             let nan = list::from_values(ctx, &[Value::Float(f64::NAN)], "list").unwrap();
@@ -460,23 +459,21 @@ mod tests {
             assert!(!values_equal(ctx, nan, nan).unwrap());
             let xs =
                 list::from_values(ctx, &[Value::Float(0.0), Value::Float(3.0)], "list").unwrap();
-            let ys = list::prepend(
-                ctx,
-                list::from_values(ctx, &[Value::Float(3.0)], "list").unwrap(),
-                Value::Float(-0.0),
-                "prepend",
-            )
+            let ys = {
+                let held = list::from_values(ctx, &[Value::Float(3.0)], "list").unwrap();
+                list::prepend(ctx, held, Value::Float(-0.0), "prepend")
+            }
             .unwrap();
             assert!(values_equal(ctx, xs, ys).unwrap());
             assert!(!values_equal(ctx, xs, Value::EmptyList).unwrap());
             assert!(!values_equal(ctx, Value::EmptyList, xs).unwrap());
             assert!(
-                !values_equal(
-                    ctx,
-                    xs,
-                    list::from_values(ctx, &[Value::Float(1.0), Value::Float(3.0)], "list")
-                        .unwrap()
-                )
+                !{
+                    let held =
+                        list::from_values(ctx, &[Value::Float(1.0), Value::Float(3.0)], "list")
+                            .unwrap();
+                    values_equal(ctx, xs, held)
+                }
                 .unwrap()
             );
         });
@@ -494,12 +491,10 @@ mod tests {
             let strict = list::from_values(ctx, &items, "list").unwrap();
             let mut joined = Value::EmptyList;
             for chunk in items.chunks(17) {
-                joined = list::concat(
-                    ctx,
-                    joined,
-                    list::from_values(ctx, chunk, "list").unwrap(),
-                    "concat",
-                )
+                joined = {
+                    let held = list::from_values(ctx, chunk, "list").unwrap();
+                    list::concat(ctx, joined, held, "concat")
+                }
                 .unwrap();
             }
             assert!(values_equal(ctx, strict, joined).unwrap());
@@ -508,13 +503,9 @@ mod tests {
                 let b = list::slice(ctx, joined, start, u32::MAX).unwrap();
                 assert!(values_equal(ctx, a, b).unwrap());
             }
-            let changed = list::concat(
-                ctx,
-                list::slice(ctx, joined, 0, u32::try_from(count - 1).unwrap()).unwrap(),
-                list::from_values(ctx, &[Value::Int(-1)], "list").unwrap(),
-                "concat",
-            )
-            .unwrap();
+            let prefix = list::slice(ctx, joined, 0, u32::try_from(count - 1).unwrap()).unwrap();
+            let last = list::from_values(ctx, &[Value::Int(-1)], "list").unwrap();
+            let changed = list::concat(ctx, prefix, last, "concat").unwrap();
             assert!(!values_equal(ctx, strict, changed).unwrap());
             // 要素自体がリストでも、Rust の呼び出しを入れ子にしない。
             let mut a = strict;
@@ -534,29 +525,49 @@ mod tests {
     fn decimal_components_compare_numbers_in_options_and_records() {
         let mut heap = Heap::new(HeapConfig::default());
         heap.epoch(|ctx| {
-            let d = |mantissa, scale| {
-                ctx.alloc_decimal(benitoite_core::base::Decimal::new(mantissa, scale).unwrap())
-            };
+            macro_rules! d {
+                ($mantissa:expr, $scale:expr $(,)?) => {{
+                    let mantissa = $mantissa;
+                    let scale = $scale;
+                    {
+                        ctx.alloc_decimal(
+                            benitoite_core::base::Decimal::new(mantissa, scale).unwrap(),
+                        )
+                    }
+                }};
+            }
             for (a, b, expected) in [
-                (d(10, 1), d(100, 2), true),
-                (d(-10, 1), d(-100, 2), true),
-                (d(0, 0), d(0, 28), true),
-                (d(10, 1), d(101, 2), false),
+                (d!(10, 1), d!(100, 2), true),
+                (d!(-10, 1), d!(-100, 2), true),
+                (d!(0, 0), d!(0, 28), true),
+                (d!(10, 1), d!(101, 2), false),
             ] {
-                let some = |v| {
-                    ctx.alloc_fields(
-                        FieldsKind::Ctor,
-                        benitoite_core::builtin_catalog::table::tags::OPTION_SOME,
-                        &[v],
-                    )
-                    .unwrap()
-                };
-                assert_eq!(values_equal(ctx, some(a), some(b)).unwrap(), expected);
-                let record = |v| {
-                    ctx.alloc_fields(FieldsKind::Ctor, 0, &[v, Value::Int(7)])
-                        .unwrap()
-                };
-                assert_eq!(values_equal(ctx, record(a), record(b)).unwrap(), expected);
+                macro_rules! some {
+                    ($v:expr $(,)?) => {{
+                        let v = $v;
+                        {
+                            ctx.alloc_fields(
+                                FieldsKind::Ctor,
+                                benitoite_core::builtin_catalog::table::tags::OPTION_SOME,
+                                &[v],
+                            )
+                            .unwrap()
+                        }
+                    }};
+                }
+                let (a, b) = (some!(a), some!(b));
+                assert_eq!(values_equal(ctx, a, b).unwrap(), expected);
+                macro_rules! record {
+                    ($v:expr $(,)?) => {{
+                        let v = $v;
+                        {
+                            ctx.alloc_fields(FieldsKind::Ctor, 0, &[v, Value::Int(7)])
+                                .unwrap()
+                        }
+                    }};
+                }
+                let (a, b) = (record!(a), record!(b));
+                assert_eq!(values_equal(ctx, a, b).unwrap(), expected);
             }
         });
         assert!(heap.take_fault().is_none());
@@ -568,31 +579,50 @@ mod tests {
     fn map_and_set_equality_ignores_tree_shape_and_compares_values() {
         let mut heap = Heap::new(HeapConfig::default());
         heap.epoch(|ctx| {
-            let build = |order: &[i64], changed| {
-                let mut m = Value::EmptyMap;
-                let mut s = Value::EmptySet;
-                for &n in order {
-                    let value = Value::Int(if changed && n == 3 { 77 } else { n });
-                    m = map::map_insert(ctx, m, Value::Int(n), value, "test").unwrap();
-                    s = map::set_insert(ctx, s, Value::Int(n), "test").unwrap();
-                }
-                (m, s)
-            };
-            let (a, sa) = build(&[1, 2, 3, 4, 5, 6, 7, 8, 9], false);
-            let (b, sb) = build(&[9, 7, 5, 3, 1, 2, 4, 6, 8], false);
+            macro_rules! build {
+                ($order:expr, $changed:expr $(,)?) => {{
+                    let order: &[i64] = $order;
+                    let changed = $changed;
+                    {
+                        let mut m = Value::EmptyMap;
+                        let mut s = Value::EmptySet;
+                        for &n in order {
+                            let value = Value::Int(if changed && n == 3 { 77 } else { n });
+                            m = map::map_insert(ctx, m, Value::Int(n), value, "test").unwrap();
+                            s = map::set_insert(ctx, s, Value::Int(n), "test").unwrap();
+                        }
+                        (m, s)
+                    }
+                }};
+            }
+            let (a, sa) = build!(&[1, 2, 3, 4, 5, 6, 7, 8, 9], false);
+            let (b, sb) = build!(&[9, 7, 5, 3, 1, 2, 4, 6, 8], false);
             assert!(values_equal(ctx, a, b).unwrap());
             assert!(values_equal(ctx, sa, sb).unwrap());
-            assert!(!values_equal(ctx, a, build(&[9, 7, 5, 3, 1, 2, 4, 6, 8], true).0).unwrap());
+            let changed = build!(&[9, 7, 5, 3, 1, 2, 4, 6, 8], true).0;
+            assert!(!values_equal(ctx, a, changed).unwrap());
             assert!(
-                !values_equal(ctx, sa, map::set_remove(ctx, sb, Value::Int(3)).unwrap()).unwrap()
+                !{
+                    let held = map::set_remove(ctx, sb, Value::Int(3)).unwrap();
+                    values_equal(ctx, sa, held)
+                }
+                .unwrap()
             );
             for (full, empty) in [(a, Value::EmptyMap), (sa, Value::EmptySet)] {
                 assert!(!values_equal(ctx, full, empty).unwrap());
                 assert!(!values_equal(ctx, empty, full).unwrap());
             }
-            let d = |n, s| ctx.alloc_decimal(benitoite_core::base::Decimal::new(n, s).unwrap());
-            let a = map::map_insert(ctx, Value::EmptyMap, d(10, 1), sa, "test").unwrap();
-            let b = map::map_insert(ctx, Value::EmptyMap, d(100, 2), sb, "test").unwrap();
+            macro_rules! d {
+                ($n:expr, $s:expr $(,)?) => {{
+                    let n = $n;
+                    let s = $s;
+                    ctx.alloc_decimal(benitoite_core::base::Decimal::new(n, s).unwrap())
+                }};
+            }
+            let key = d!(10, 1);
+            let a = map::map_insert(ctx, Value::EmptyMap, key, sa, "test").unwrap();
+            let key = d!(100, 2);
+            let b = map::map_insert(ctx, Value::EmptyMap, key, sb, "test").unwrap();
             assert!(values_equal(ctx, a, b).unwrap());
             for (x, y) in [
                 (Value::Float(f64::NAN), Value::Float(f64::NAN)),
@@ -605,13 +635,10 @@ mod tests {
                     !x.as_float().unwrap().is_nan()
                 );
             }
-            let bad = map::map_insert(
-                ctx,
-                Value::EmptyMap,
-                Value::Int(0),
-                ctx.alloc_cell(Value::Unit),
-                "test",
-            )
+            let bad = {
+                let held = ctx.alloc_cell(Value::Unit);
+                map::map_insert(ctx, Value::EmptyMap, Value::Int(0), held, "test")
+            }
             .unwrap();
             assert!(matches!(
                 values_equal(ctx, bad, bad),
@@ -639,29 +666,35 @@ mod tests {
         let mut heap = Heap::new(HeapConfig::default());
         heap.epoch(|ctx| {
             for shape in ["constructor", "list", "map", "set"] {
-                let pair = |a, b| test_support::pair(ctx, shape, a, b);
-                let grow = |depth, leaf| test_support::grow(ctx, shape, depth, leaf);
-                let a63 = grow(63, Value::Int(1));
-                let a = pair(a63, a63);
+                macro_rules! pair {
+                    ($a:expr, $b:expr $(,)?) => {{
+                        let a = $a;
+                        let b = $b;
+                        test_support::pair(ctx, shape, a, b)
+                    }};
+                }
+                macro_rules! grow {
+                    ($depth:expr, $leaf:expr $(,)?) => {{
+                        let depth = $depth;
+                        let leaf = $leaf;
+                        test_support::grow(ctx, shape, depth, leaf)
+                    }};
+                }
+                let a63 = grow!(63, Value::Int(1));
+                let a = pair!(a63, a63);
                 let b = if shape == "set" {
-                    pair(grow(63, Value::Int(1)), grow(63, Value::Int(1)))
+                    pair!(grow!(63, Value::Int(1)), grow!(63, Value::Int(1)))
                 } else {
-                    grow(64, Value::Int(1))
+                    grow!(64, Value::Int(1))
                 };
-                let changed = pair(a63, grow(63, Value::Int(2)));
+                let changed = pair!(a63, grow!(63, Value::Int(2)));
                 if shape == "set" {
                     // 集合の要素は鍵の型なので、NaN とセルの行は作らない。
                     // 要素は別の鍵の比較で辿るため、等値の比較の集合の記憶は反復した値で守る。
                     let repeated = list::from_values(ctx, &vec![a; 16_384], "test").unwrap();
+                    let grown = test_support::grow(ctx, "constructor", 64, Value::Int(1));
                     let prefixed = ctx
-                        .alloc_fields(
-                            FieldsKind::Ctor,
-                            2,
-                            &[
-                                test_support::grow(ctx, "constructor", 64, Value::Int(1)),
-                                repeated,
-                            ],
-                        )
+                        .alloc_fields(FieldsKind::Ctor, 2, &[grown, repeated])
                         .unwrap();
                     for (case, x, y, expected) in [
                         ("equal, separate objects", a, b, true),
@@ -677,13 +710,18 @@ mod tests {
                     }
                     continue;
                 }
-                let wrap = |v| ctx.alloc_fields(FieldsKind::Ctor, 2, &[v]).unwrap();
-                let n = pair(a, wrap(Value::Float(f64::NAN)));
-                let n2 = pair(b, wrap(Value::Float(f64::NAN)));
-                let bad = pair(a, wrap(ctx.alloc_cell(Value::Unit)));
+                macro_rules! wrap {
+                    ($v:expr $(,)?) => {{
+                        let v = $v;
+                        ctx.alloc_fields(FieldsKind::Ctor, 2, &[v]).unwrap()
+                    }};
+                }
+                let n = pair!(a, wrap!(Value::Float(f64::NAN)));
+                let n2 = pair!(b, wrap!(Value::Float(f64::NAN)));
+                let bad = pair!(a, wrap!(ctx.alloc_cell(Value::Unit)));
                 // 葉がすべて NaN の場合は最初の葉で終わり、組を覚え始める前の扱いを守る。
-                let early_nan = grow(64, Value::Float(f64::NAN));
-                let early_nan2 = grow(64, Value::Float(f64::NAN));
+                let early_nan = grow!(64, Value::Float(f64::NAN));
+                let early_nan2 = grow!(64, Value::Float(f64::NAN));
                 for (case, x, y, expected) in [
                     ("early NaN, same object", early_nan, early_nan, Some(false)),
                     (
@@ -699,8 +737,8 @@ mod tests {
                     ("late NaN, separate objects", n, n2, Some(false)),
                     (
                         "signed zero",
-                        grow(64, Value::Float(0.0)),
-                        grow(64, Value::Float(-0.0)),
+                        grow!(64, Value::Float(0.0)),
+                        grow!(64, Value::Float(-0.0)),
                         Some(true),
                     ),
                     ("late non-equality value", bad, bad, None),

@@ -200,52 +200,57 @@ fn reachability_cycles_and_stats_match_independent_model() {
         ctx.alloc_bytes(&[0, 255, 7], "test").unwrap()
     });
     let (inner, inner_id) = model.add(&mut heap, &[shared_id, bytes_id], |ctx| {
-        ctx.alloc_fields(
-            FieldsKind::Ctor,
-            7,
-            &[ctx.load(&shared), ctx.load(&bytes), ctx.load(&shared)],
-        )
-        .unwrap()
+        let items = [ctx.load(&shared), ctx.load(&bytes), ctx.load(&shared)];
+        ctx.alloc_fields(FieldsKind::Ctor, 7, &items).unwrap()
     });
     let (outer, outer_id) = model.add(&mut heap, &[inner_id], |ctx| {
-        ctx.alloc_fields(FieldsKind::Ctor, 8, &[ctx.load(&inner)])
-            .unwrap()
+        let items = [ctx.load(&inner)];
+        ctx.alloc_fields(FieldsKind::Ctor, 8, &items).unwrap()
     });
     let (cell, cell_id) = model.add(&mut heap, &[outer_id], |ctx| {
-        ctx.alloc_cell(ctx.load(&outer))
+        let value = ctx.load(&outer);
+        ctx.alloc_cell(value)
     });
     let (host, host_id) = model.add(&mut heap, &[cell_id, shared_id], |ctx| {
+        let (cell, shared) = (ctx.load(&cell), ctx.load(&shared));
+        let slots = vec![ctx.new_slot(cell), ctx.new_slot(shared)];
         ctx.alloc_host(Data {
-            slots: vec![
-                ctx.new_slot(ctx.load(&cell)),
-                ctx.new_slot(ctx.load(&shared)),
-            ],
+            slots,
             drops: Rc::clone(&host_drops),
         })
     });
     let (cycle, cycle_id) = model.add(&mut heap, &[], |ctx| ctx.alloc_cell(Value::Unit));
     let (a, a_id) = model.add(&mut heap, &[cycle_id], |ctx| {
-        ctx.alloc_fields(FieldsKind::Ctor, 1, &[ctx.load(&cycle)])
-            .unwrap()
+        let items = [ctx.load(&cycle)];
+        ctx.alloc_fields(FieldsKind::Ctor, 1, &items).unwrap()
     });
     let (b, b_id) = model.add(&mut heap, &[a_id], |ctx| {
-        ctx.alloc_fields(FieldsKind::Ctor, 2, &[ctx.load(&a)])
-            .unwrap()
+        let items = [ctx.load(&a)];
+        ctx.alloc_fields(FieldsKind::Ctor, 2, &items).unwrap()
     });
     heap.epoch(|ctx| {
-        ctx.cell_set(ctx.load(&cycle), ctx.load(&b)).unwrap();
-        roots.push(ctx, ctx.load(&host));
-        roots.push(ctx, ctx.load(&host));
+        {
+            let held = ctx.load(&b);
+            ctx.cell_set(ctx.load(&cycle), held)
+        }
+        .unwrap();
+        let value = ctx.load(&host);
+        roots.push(ctx, value);
+        let value = ctx.load(&host);
+        roots.push(ctx, value);
         roots.push(ctx, Value::Int(42));
-        roots.push(ctx, ctx.load(&cycle));
+        let value = ctx.load(&cycle);
+        roots.push(ctx, value);
     });
     model.edges.insert(cycle_id, vec![b_id]);
     let (garbage, garbage_id) = model.add(&mut heap, &[], |ctx| {
         ctx.alloc_str("garbage", "test").unwrap()
     });
     let (garbage_host, _) = model.add(&mut heap, &[garbage_id], |ctx| {
+        let garbage = ctx.load(&garbage);
+        let slots = vec![ctx.new_slot(garbage)];
         ctx.alloc_host(Data {
-            slots: vec![ctx.new_slot(ctx.load(&garbage))],
+            slots,
             drops: Rc::clone(&host_drops),
         })
     });
@@ -472,7 +477,8 @@ fn threshold_and_signal_follow_allocated_bytes_and_last_live_bytes() {
         assert!(!heap.collect_requested());
         heap.epoch(|ctx| {
             for i in 1..=8 {
-                roots.push(ctx, ctx.alloc_str("", "test").unwrap());
+                let value = ctx.alloc_str("", "test").unwrap();
+                roots.push(ctx, value);
                 assert_eq!(ctx.collect_requested(), i >= 3);
                 assert_eq!(ctx.take_collect_signal(), i == 3);
                 assert!(!ctx.take_collect_signal());
@@ -538,9 +544,11 @@ fn stress_always_requests_and_allocation_rearms_signal() {
         heap.epoch(|ctx| {
             assert!(ctx.collect_requested());
             assert!(!ctx.take_collect_signal());
-            roots.push(ctx, ctx.alloc_str("stress", "test").unwrap());
+            let value = ctx.alloc_str("stress", "test").unwrap();
+            roots.push(ctx, value);
             assert!(ctx.take_collect_signal());
-            roots.push(ctx, ctx.alloc_str("stress", "test").unwrap());
+            let value = ctx.alloc_str("stress", "test").unwrap();
+            roots.push(ctx, value);
             assert!(!ctx.take_collect_signal());
         });
     }
@@ -586,7 +594,10 @@ fn charges_at_size_class_boundaries_match_the_independent_formula() {
     for len in lens {
         let before = heap.stats().allocated_bytes;
         let text = "x".repeat(len);
-        slots.push(heap.epoch(|ctx| ctx.new_slot(ctx.alloc_str(&text, "test").unwrap())));
+        slots.push(heap.epoch(|ctx| {
+            let value = ctx.alloc_str(&text, "test").unwrap();
+            ctx.new_slot(value)
+        }));
         assert_eq!(
             heap.stats().allocated_bytes - before,
             expected_charge(len),
@@ -599,7 +610,8 @@ fn charges_at_size_class_boundaries_match_the_independent_formula() {
         let before = heap.stats().allocated_bytes;
         slots.push(heap.epoch(|ctx| {
             let items = vec![Value::Int(1); fields];
-            ctx.new_slot(ctx.alloc_fields(FieldsKind::Ctor, 0, &items).unwrap())
+            let value = ctx.alloc_fields(FieldsKind::Ctor, 0, &items).unwrap();
+            ctx.new_slot(value)
         }));
         assert_eq!(
             heap.stats().allocated_bytes - before,
@@ -610,7 +622,10 @@ fn charges_at_size_class_boundaries_match_the_independent_formula() {
     // Cell は頭と中身を 16 バイトに切り上げて 64 バイト。中身の型の大きさ（構成ごとに違う）に依らず、
     // 確保の前後の量の差で照らす。
     let before = heap.stats().allocated_bytes;
-    slots.push(heap.epoch(|ctx| ctx.new_slot(ctx.alloc_cell(Value::Unit))));
+    slots.push(heap.epoch(|ctx| {
+        let value = ctx.alloc_cell(Value::Unit);
+        ctx.new_slot(value)
+    }));
     assert_eq!(heap.stats().allocated_bytes - before, 64, "cell");
     heap.epoch(|ctx| {
         for slot in slots {

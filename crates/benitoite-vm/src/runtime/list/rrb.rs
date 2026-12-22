@@ -49,7 +49,7 @@ fn role<'e>(ctx: &ValueCtx<'e>, tree: Tree<'e>) -> Result<u32, Stop> {
 }
 
 /// 要素の小さい並びから、不変な葉を作る。
-pub(super) fn leaf<'e>(ctx: &ValueCtx<'e>, items: &[Value<'e>]) -> Result<Tree<'e>, Stop> {
+pub(super) fn leaf<'e>(ctx: &mut ValueCtx<'e>, items: &[Value<'e>]) -> Result<Tree<'e>, Stop> {
     if items.is_empty() || items.len() > WIDTH {
         return Err(invalid_list());
     }
@@ -130,7 +130,7 @@ pub(super) fn children<'e>(ctx: &ValueCtx<'e>, tree: Tree<'e>) -> Result<Vec<Tre
 
 /// 同じ高さの子からノードを作り、直下の不変条件を確かめる。
 pub(super) fn branch<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     nodes: &[Tree<'e>],
     relaxed: bool,
 ) -> Result<Tree<'e>, Stop> {
@@ -281,7 +281,7 @@ pub(super) fn lookup<'e>(
 }
 
 /// 子が一つの根と、根直下を一つに詰められる段を取り除く。
-pub(super) fn normalize<'e>(ctx: &ValueCtx<'e>, mut tree: Tree<'e>) -> Result<Tree<'e>, Stop> {
+pub(super) fn normalize<'e>(ctx: &mut ValueCtx<'e>, mut tree: Tree<'e>) -> Result<Tree<'e>, Stop> {
     while tree.shift != 0 {
         if slot_count(ctx, tree)? == 1 {
             tree.value = ctx.field(tree.value, 0).ok_or_else(invalid_list)?;
@@ -327,7 +327,7 @@ pub(super) fn normalize<'e>(ctx: &ValueCtx<'e>, mut tree: Tree<'e>) -> Result<Tr
 
 /// 右端の道筋だけを写し、末尾の葉を木へ押し込む。
 pub(super) fn push_leaf<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     root: Option<Tree<'e>>,
     tail: Tree<'e>,
 ) -> Result<Tree<'e>, Stop> {
@@ -376,7 +376,7 @@ fn slot_count<'e>(ctx: &ValueCtx<'e>, tree: Tree<'e>) -> Result<u32, Stop> {
     Ok(count)
 }
 
-fn rebalance<'e>(ctx: &ValueCtx<'e>, nodes: Vec<Tree<'e>>) -> Result<Vec<Tree<'e>>, Stop> {
+fn rebalance<'e>(ctx: &mut ValueCtx<'e>, nodes: Vec<Tree<'e>>) -> Result<Vec<Tree<'e>>, Stop> {
     let shift = nodes.first().ok_or_else(invalid_list)?.shift;
     let mut slots = 0_usize;
     for node in &nodes {
@@ -436,7 +436,7 @@ fn rebalance<'e>(ctx: &ValueCtx<'e>, nodes: Vec<Tree<'e>>) -> Result<Vec<Tree<'e
 
 /// 両側の境界の道筋を下から結合し、必要な段を詰め直す。
 pub(super) fn join<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     mut a: Tree<'e>,
     mut b: Tree<'e>,
 ) -> Result<Tree<'e>, Stop> {
@@ -481,7 +481,7 @@ pub(super) fn join<'e>(
 
 /// 切る両境界以外の部分木を共有して、範囲を取り出す。
 pub(super) fn cut<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     root: Tree<'e>,
     start: u32,
     end: u32,
@@ -535,7 +535,7 @@ pub(super) fn cut<'e>(
 
 /// 右端の道筋から末尾の葉を外し、残りの根を縮める。
 pub(super) fn pop_leaf<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     mut tree: Tree<'e>,
 ) -> Result<(Option<Tree<'e>>, Tree<'e>), Stop> {
     let mut path = Vec::new();

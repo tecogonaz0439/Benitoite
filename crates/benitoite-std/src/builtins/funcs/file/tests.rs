@@ -40,7 +40,7 @@ fn read_line_limit_counts_content_without_line_ending() {
         ] {
             let output = read_line_limited(&mut std::io::Cursor::new(bytes), 4);
             let result = complete_line(
-                &CallCtx::new(ctx, Some(&mut services), None, None)
+                &mut CallCtx::new(ctx, Some(&mut services), None, None)
                     .io_ctx()
                     .unwrap(),
                 output,

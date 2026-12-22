@@ -43,7 +43,7 @@ builtin! {
                 .transpose()?,
             _ => None,
         };
-        super::option(&ctx, value)
+        super::option(&mut ctx, value)
     }
 }
 
@@ -52,10 +52,10 @@ builtin! {
     name = "String.characterSlice",
     pure fn character_slice(ctx, s: &'c str, start: i64, end: i64) -> Value<'e> {
         let (Ok(start), Ok(end)) = (usize::try_from(start), usize::try_from(end)) else {
-            return super::option(&ctx, None);
+            return super::option(&mut ctx, None);
         };
         if end < start || end > s.chars().count() {
-            return super::option(&ctx, None);
+            return super::option(&mut ctx, None);
         }
         let offset = |i| {
             s.char_indices()
@@ -65,7 +65,8 @@ builtin! {
         let slice = s
             .get(offset(start)..offset(end))
             .ok_or_else(|| Stop::Internal("validated character slice out of bounds".into()))?;
-        super::option(&ctx, Some(ctx.alloc_str(slice, "String.characterSlice")?))
+        let value = Some(ctx.alloc_str(slice, "String.characterSlice")?);
+        super::option(&mut ctx, value)
     }
 }
 
@@ -74,7 +75,7 @@ builtin! {
     name = "String.characterAt",
     pure fn character_at(ctx, s: &'c str, i: i64) -> Value<'e> {
         super::option(
-            &ctx,
+            &mut ctx,
             usize::try_from(i)
                 .ok()
                 .and_then(|i| s.chars().nth(i))
@@ -124,7 +125,7 @@ builtin! {
     name = "String.byteIndexOf",
     pure fn byte_index_of(ctx, s: &'c str, sub: &'c str) -> Value<'e> {
         let i = s.find(sub).map(super::integer_count).transpose()?;
-        super::option(&ctx, i.map(Value::Int))
+        super::option(&mut ctx, i.map(Value::Int))
     }
 }
 
@@ -149,7 +150,7 @@ builtin! {
                 items.push(ctx.alloc_str(part, "String.split")?);
             }
         }
-        benitoite_vm::runtime::list::from_values(&ctx, &items, "String.split")
+        benitoite_vm::runtime::list::from_values(&mut ctx, &items, "String.split")
     }
 }
 
@@ -163,7 +164,7 @@ builtin! {
         for part in line_parts(s) {
             items.push(ctx.alloc_str(part, "String.lines")?);
         }
-        benitoite_vm::runtime::list::from_values(&ctx, &items, "String.lines")
+        benitoite_vm::runtime::list::from_values(&mut ctx, &items, "String.lines")
     }
 }
 
@@ -266,7 +267,7 @@ builtin! {
     pure fn characters(ctx, s: &'c str) -> Value<'e> {
         CheckedLen::elements(super::count(s.chars().count())?, "String.characters")?;
         let items = s.chars().map(Value::Char).collect::<Vec<_>>();
-        benitoite_vm::runtime::list::from_values(&ctx, &items, "String.characters")
+        benitoite_vm::runtime::list::from_values(&mut ctx, &items, "String.characters")
     }
 }
 
@@ -451,7 +452,8 @@ builtin! {
     name = "String.fromUTF8",
     pure fn from_u_t_f8(ctx, b: &'c [u8]) -> Value<'e> {
         // UTF-8 の検査を公開 API に集め、BOM もそのまま残す（設計書 03-06「Bytes and ByteOrder (first release)」）。
-        super::option(&ctx, ctx.alloc_str_utf8(b, "String.fromUTF8")?)
+        let value = ctx.alloc_str_utf8(b, "String.fromUTF8")?;
+        super::option(&mut ctx, value)
     }
 }
 
@@ -683,7 +685,7 @@ fn measured_width(s: &str, mode: WidthMode) -> Result<i64, Stop> {
 }
 
 fn pad_display_width<'e>(
-    ctx: PureCtx<'_, 'e>,
+    mut ctx: PureCtx<'_, 'e>,
     s: Value<'e>,
     width: i64,
     mode: WidthMode,
@@ -691,14 +693,14 @@ fn pad_display_width<'e>(
     function: &'static str,
 ) -> Result<Value<'e>, Stop> {
     let text = ctx
-        .str(s)
+        .str_arg(s)
         .ok_or_else(|| Stop::Internal("display width padding expected String".into()))?;
     let padding =
-        width_algorithm::space_padding(text, width, mode).ok_or_else(|| too_large(function))?;
+        width_algorithm::space_padding(&text, width, mode).ok_or_else(|| too_large(function))?;
     if padding.spaces == 0 {
         return Ok(s);
     }
-    ctx.alloc_str_space_padded(text, padding.spaces, at_start, function)
+    ctx.alloc_str_space_padded(&text, padding.spaces, at_start, function)
 }
 
 builtin! {

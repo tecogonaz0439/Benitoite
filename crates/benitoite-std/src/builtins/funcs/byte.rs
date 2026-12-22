@@ -7,7 +7,7 @@ builtin! {
     /// `Byte.fromInteger` の本体。
     name = "Byte.fromInteger",
     pure fn from_integer(ctx, n: i64) -> Value<'e> {
-        super::option(&ctx, u8::try_from(n).ok().map(Value::Byte))
+        super::option(&mut ctx, u8::try_from(n).ok().map(Value::Byte))
     }
 }
 

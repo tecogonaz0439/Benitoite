@@ -27,7 +27,7 @@ builtin! {
             }
             let key = ctx.field(x, 0).ok_or_else(|| Stop::Internal("Pair key missing".into()))?;
             let value = ctx.field(x, 1).ok_or_else(|| Stop::Internal("Pair value missing".into()))?;
-            result = map::map_insert(&ctx, result, key, value, "Map.fromList")?;
+            result = map::map_insert(&mut ctx, result, key, value, "Map.fromList")?;
         }
         Ok(result)
     }
@@ -42,7 +42,7 @@ builtin! {
         CheckedLen::elements(u64::from(map::map_len(&ctx, xs)?), "Map.toList")?;
         let pairs = map::map_to_vec(&ctx, xs)?;
         let items: Result<Vec<_>, Stop> = pairs.into_iter().map(|(k, v)| ctx.alloc_fields(FieldsKind::Ctor, tags::PAIR, &[k, v])).collect();
-        list::from_values(&ctx, &items?, "Map.toList")
+        list::from_values(&mut ctx, &items?, "Map.toList")
     }
 }
 
@@ -70,7 +70,7 @@ builtin! {
             })?;
             // 元の鍵をそのまま挿入し、鍵の表現と鍵順の値の対応を保つ
             // （設計書 03-06「Map and Set (first release)」）。
-            result = map::map_insert(&ctx, result, key, value, "Map.replaceValues")?;
+            result = map::map_insert(&mut ctx, result, key, value, "Map.replaceValues")?;
         }
         if values.next(&ctx)?.is_some() {
             return Err(Stop::Internal(text::REPLACE_LENGTH_MISMATCH.into()));
@@ -133,7 +133,11 @@ pub(in crate::builtins::funcs) mod tests {
             heap.epoch(|ctx| {
                 let mut m = Value::EmptyMap;
                 for &n in input {
-                    m = map::map_insert(ctx, m, key(ctx, kind, n), Value::Int(-n), "test").unwrap();
+                    m = {
+                        let held = key(ctx, kind, n);
+                        map::map_insert(ctx, m, held, Value::Int(-n), "test")
+                    }
+                    .unwrap();
                 }
                 let values: Vec<_> = replacements.iter().copied().map(Value::Int).collect();
                 let values = list::from_values(ctx, &values, "test").unwrap();
@@ -255,7 +259,7 @@ pub(in crate::builtins::funcs) mod tests {
         KeyKind::Pair,
     ];
     pub(in crate::builtins::funcs) fn key<'e>(
-        ctx: &ValueCtx<'e>,
+        ctx: &mut ValueCtx<'e>,
         kind: KeyKind,
         n: i64,
     ) -> Value<'e> {
@@ -483,7 +487,8 @@ builtin! {
     /// `Map.get` の本体。
     name = "Map.get",
     pure fn get(ctx, arg0: Value<'e>, arg1: Value<'e>) -> Value<'e> {
-        super::option(&ctx, map::map_get(&ctx, arg0, arg1)?)
+        let value = map::map_get(&ctx, arg0, arg1)?;
+        super::option(&mut ctx, value)
     }
 }
 
@@ -491,7 +496,7 @@ builtin! {
     /// `Map.set` の本体。
     name = "Map.set",
     pure fn set(ctx, arg0: Value<'e>, arg1: Value<'e>, arg2: Value<'e>) -> Value<'e> {
-        map::map_insert(&ctx, arg0, arg1, arg2, "Map.set")
+        map::map_insert(&mut ctx, arg0, arg1, arg2, "Map.set")
     }
 }
 
@@ -499,7 +504,7 @@ builtin! {
     /// `Map.remove` の本体。
     name = "Map.remove",
     pure fn remove(ctx, arg0: Value<'e>, arg1: Value<'e>) -> Value<'e> {
-        map::map_remove(&ctx, arg0, arg1)
+        map::map_remove(&mut ctx, arg0, arg1)
     }
 }
 
@@ -527,7 +532,7 @@ builtin! {
         // 集めた後で止まる（設計書 02-09「Single-operation value size limits」）。
         CheckedLen::elements(u64::from(map::map_len(&ctx, arg0)?), "Map.keys")?;
         let items: Vec<_> = map::map_to_vec(&ctx, arg0)?.into_iter().map(|(k, _)| k).collect();
-        list::from_values(&ctx, &items, "Map.keys")
+        list::from_values(&mut ctx, &items, "Map.keys")
     }
 }
 
@@ -539,7 +544,7 @@ builtin! {
         // 集めた後で止まる（設計書 02-09「Single-operation value size limits」）。
         CheckedLen::elements(u64::from(map::map_len(&ctx, arg0)?), "Map.values")?;
         let items: Vec<_> = map::map_to_vec(&ctx, arg0)?.into_iter().map(|(_, v)| v).collect();
-        list::from_values(&ctx, &items, "Map.values")
+        list::from_values(&mut ctx, &items, "Map.values")
     }
 }
 

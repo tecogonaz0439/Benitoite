@@ -1,6 +1,6 @@
 //! 実行ごとのヒープ（Heap）と、回収しない区間の文脈（ValueCtx・NoGcCtx・SlotOps）（設計書 02-09「Memory management」）。
 
-use std::ops::Deref;
+use std::ops::{Deref, DerefMut};
 
 use super::core::HeapCore;
 #[cfg(feature = "heap-safe")]
@@ -17,7 +17,11 @@ pub struct Heap {
 
 /// 作った後に変わらない対象を確保し読む文脈。
 pub struct ValueCtx<'e> {
+    #[cfg(not(feature = "heap-safe"))]
     core: &'e HeapCore,
+    /// 機能 `heap-safe` では表を可変で借り、確保の関数（`&mut self`）だけが表に書く。
+    #[cfg(feature = "heap-safe")]
+    core: &'e mut HeapCore,
     epoch: Epoch<'e>,
 }
 
@@ -36,6 +40,55 @@ impl<'e> Deref for NoGcCtx<'e> {
     #[cfg_attr(not(debug_assertions), inline(always))]
     fn deref(&self) -> &ValueCtx<'e> {
         &self.values
+    }
+}
+
+impl<'e> DerefMut for NoGcCtx<'e> {
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    fn deref_mut(&mut self) -> &mut ValueCtx<'e> {
+        &mut self.values
+    }
+}
+
+/// 区間の中で、確保の関数と並べて読める文字列の中身（`ValueCtx::str_arg`）。`str` へ参照を外す。
+/// 既定の構成は対象の中身を区間の終わりまで借り（H1）、機能 `heap-safe` の構成は中身を写して持つ。
+pub struct StrArg<'e> {
+    #[cfg(not(feature = "heap-safe"))]
+    text: &'e str,
+    #[cfg(feature = "heap-safe")]
+    text: Box<str>,
+    #[cfg(feature = "heap-safe")]
+    _epoch: Epoch<'e>,
+}
+
+impl Deref for StrArg<'_> {
+    type Target = str;
+
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    fn deref(&self) -> &str {
+        &self.text
+    }
+}
+
+/// 区間の中で、確保の関数と並べて読めるバイト列の中身（`ValueCtx::bytes_arg`）。`StrArg` と同じく持つ。
+pub struct BytesArg<'e> {
+    #[cfg(not(feature = "heap-safe"))]
+    bytes: &'e [u8],
+    #[cfg(feature = "heap-safe")]
+    bytes: Box<[u8]>,
+    #[cfg(feature = "heap-safe")]
+    _epoch: Epoch<'e>,
+}
+
+impl Deref for BytesArg<'_> {
+    type Target = [u8];
+
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    fn deref(&self) -> &[u8] {
+        &self.bytes
     }
 }
 
@@ -329,7 +382,10 @@ impl Heap {
     pub fn epoch<R>(&mut self, f: impl for<'e> FnOnce(&mut NoGcCtx<'e>) -> R) -> R {
         let mut ctx = NoGcCtx {
             values: ValueCtx {
+                #[cfg(not(feature = "heap-safe"))]
                 core: &self.core,
+                #[cfg(feature = "heap-safe")]
+                core: &mut self.core,
                 epoch: Epoch::new(),
             },
             #[cfg(feature = "heap-safe")]
@@ -410,7 +466,7 @@ impl<'e> NoGcCtx<'e> {
     /// `v` を持つ新しい `Slot` を作る（`v` の参照の開始を方式に知らせる）。
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
-    pub fn new_slot(&self, v: Value<'e>) -> Slot {
+    pub fn new_slot(&mut self, v: Value<'e>) -> Slot {
         self.values.core.slot_new_slot(v)
     }
     /// `dst` に `v` を書く。前の値の参照の終了と、`v` の参照の開始を方式に知らせる。
@@ -444,7 +500,7 @@ impl<'e> NoGcCtx<'e> {
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub fn discard<T: Discard>(&self, x: T) {
-        let mut d = super::trace::Discarder::new(self.values.core);
+        let mut d = super::trace::Discarder::new(&*self.values.core);
         x.discard(&mut d);
     }
     /// 回収の要求が、前にこの関数を呼んだ後に新しく立ったかを返す（一度だけ真を返す）。
@@ -499,13 +555,13 @@ impl<'e> ValueCtx<'e> {
     }
 
     /// 文字列の値を作る。大きさの上限を確かめる。
-    pub fn alloc_str(&self, s: &str, function: &'static str) -> Result<Value<'e>, Stop> {
+    pub fn alloc_str(&mut self, s: &str, function: &'static str) -> Result<Value<'e>, Stop> {
         CheckedLen::bytes(u64::try_from(s.len()).unwrap_or(u64::MAX), function)?;
         self.core.alloc_str(self.epoch, s)
     }
     /// 部分をつないだ文字列の値を作る。合計の大きさを先に確かめ、一度だけ写す。
     pub fn alloc_str_parts(
-        &self,
+        &mut self,
         parts: &[&str],
         function: &'static str,
     ) -> Result<Value<'e>, Stop> {
@@ -514,7 +570,7 @@ impl<'e> ValueCtx<'e> {
     }
     /// 長さを検査し、文字列の片側へ U+0020 を加える。一時文字列を確保しない。
     pub fn alloc_str_space_padded(
-        &self,
+        &mut self,
         s: &str,
         spaces: u64,
         at_start: bool,
@@ -537,7 +593,7 @@ impl<'e> ValueCtx<'e> {
     /// 外部から受け取ったバイト列を文字列の値にする。上限を超えれば `Err(Stop)`、
     /// 正しい UTF-8 でなければ `Ok(None)`（呼び出し側が `IOErrorKind.InvalidUTF8` にする。設計書 01-09「Kinds of IO failures」）。
     pub fn alloc_str_utf8(
-        &self,
+        &mut self,
         bytes: &[u8],
         function: &'static str,
     ) -> Result<Option<Value<'e>>, Stop> {
@@ -547,13 +603,65 @@ impl<'e> ValueCtx<'e> {
             Err(_) => Ok(None),
         }
     }
-    pub fn alloc_str_buf(&self, buf: StrBuf) -> Result<Value<'e>, Stop> {
+    /// 二つの文字列の値をつないだ文字列の値を作る。読み出しと確保をヒープの中で続けて行い、
+    /// 借りた中身を持ったまま確保の関数を呼ばずに済ませる。`a` が文字列でなければ `b` を読まずに、
+    /// どちらかが文字列でなければ `Ok(None)` を返す。合計の大きさを先に確かめ、一度だけ写す。
+    pub fn alloc_str_concat(
+        &mut self,
+        a: Value<'e>,
+        b: Value<'e>,
+        function: &'static str,
+    ) -> Result<Option<Value<'e>>, Stop> {
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            let core = self.core;
+            let Some(x) = core.str(a) else {
+                return Ok(None);
+            };
+            let Some(y) = core.str(b) else {
+                return Ok(None);
+            };
+            let len = checked_parts_len([x.len(), y.len()].into_iter(), function)?;
+            core.alloc_str_parts(self.epoch, len.get(), &[x, y])
+                .map(Some)
+        }
+        #[cfg(feature = "heap-safe")]
+        {
+            let lens = match (self.core.str(a), self.core.str(b)) {
+                (Some(x), Some(y)) => [x.len(), y.len()],
+                _ => return Ok(None),
+            };
+            let len = checked_parts_len(lens.into_iter(), function)?;
+            self.core
+                .alloc_str_concat(self.epoch, len.get(), a, b)
+                .map(Some)
+        }
+    }
+    pub fn alloc_str_buf(&mut self, buf: StrBuf) -> Result<Value<'e>, Stop> {
         self.core.alloc_str(self.epoch, &buf.into_string())
     }
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub fn str(&self, v: Value<'e>) -> Option<&str> {
         self.core.str(v)
+    }
+    /// 文字列の中身を、この文脈の借用から離して返す。返した値を持ったまま確保の関数を呼べる。
+    /// 文字列でなければ `None`（`str` と同じく、古い参照は不具合を記録する）。
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub fn str_arg(&self, v: Value<'e>) -> Option<StrArg<'e>> {
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            let core: &'e HeapCore = self.core;
+            core.str(v).map(|text| StrArg { text })
+        }
+        #[cfg(feature = "heap-safe")]
+        {
+            self.core.str(v).map(|text| StrArg {
+                text: Box::from(text),
+                _epoch: self.epoch,
+            })
+        }
     }
 
     // 予約前の追加長には不変対象の長さだけが必要である。共有した断片ごとの UTF-8 の
@@ -565,13 +673,13 @@ impl<'e> ValueCtx<'e> {
         self.core.len(v)
     }
 
-    pub fn alloc_bytes(&self, bytes: &[u8], function: &'static str) -> Result<Value<'e>, Stop> {
+    pub fn alloc_bytes(&mut self, bytes: &[u8], function: &'static str) -> Result<Value<'e>, Stop> {
         CheckedLen::bytes(u64::try_from(bytes.len()).unwrap_or(u64::MAX), function)?;
         self.core.alloc_bytes(self.epoch, bytes)
     }
     /// 確かめた長さの `Bytes` を作り、`fill` で中身を書く。
     pub fn alloc_bytes_with(
-        &self,
+        &mut self,
         len: CheckedLen,
         fill: impl FnOnce(&mut [u8]),
     ) -> Result<Value<'e>, Stop> {
@@ -582,10 +690,27 @@ impl<'e> ValueCtx<'e> {
     pub fn bytes(&self, v: Value<'e>) -> Option<&[u8]> {
         self.core.bytes(v)
     }
+    /// バイト列の中身を、この文脈の借用から離して返す（`str_arg` と同じ）。
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub fn bytes_arg(&self, v: Value<'e>) -> Option<BytesArg<'e>> {
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            let core: &'e HeapCore = self.core;
+            core.bytes(v).map(|bytes| BytesArg { bytes })
+        }
+        #[cfg(feature = "heap-safe")]
+        {
+            self.core.bytes(v).map(|bytes| BytesArg {
+                bytes: Box::from(bytes),
+                _epoch: self.epoch,
+            })
+        }
+    }
 
     /// 値の並びを持つ対象を作る。並びの長さが u32 に収まらなければ `Stop::Internal`。
     pub fn alloc_fields(
-        &self,
+        &mut self,
         kind: FieldsKind,
         tag: u32,
         items: &[Value<'e>],
@@ -614,7 +739,7 @@ impl<'e> ValueCtx<'e> {
         self.core.field(self.epoch, v, i)
     }
 
-    pub fn alloc_opaque<T: OpaqueData>(&self, data: T) -> Value<'e> {
+    pub fn alloc_opaque<T: OpaqueData>(&mut self, data: T) -> Value<'e> {
         self.core.new_opaque(self.epoch, data)
     }
     pub fn opaque<T: OpaqueData>(&self, v: Value<'e>) -> Option<&T> {
@@ -636,7 +761,7 @@ fn checked_parts_len(
 use super::value::HostData;
 
 impl<'e> NoGcCtx<'e> {
-    pub fn alloc_cell(&self, v: Value<'e>) -> Value<'e> {
+    pub fn alloc_cell(&mut self, v: Value<'e>) -> Value<'e> {
         self.values.core.new_cell(self.values.epoch, v)
     }
     /// セルの中身。セルでなければ `None`。
@@ -651,7 +776,7 @@ impl<'e> NoGcCtx<'e> {
         self.values.core.cell_set(cell, v)
     }
 
-    pub fn alloc_host<T: HostData>(&self, data: T) -> Value<'e> {
+    pub fn alloc_host<T: HostData>(&mut self, data: T) -> Value<'e> {
         #[cfg(not(feature = "heap-safe"))]
         {
             self.values.core.new_host(self.values.epoch, data)
@@ -660,7 +785,7 @@ impl<'e> NoGcCtx<'e> {
         {
             self.values
                 .core
-                .new_host(self.values.epoch, &*self.hosts, data)
+                .new_host(self.values.epoch, &mut *self.hosts, data)
         }
     }
     pub fn host<T: HostData>(&self, v: Value<'e>) -> Option<&T> {
@@ -689,21 +814,33 @@ impl<'e> NoGcCtx<'e> {
         v: Value<'e>,
         f: impl FnOnce(&mut T, &SlotOps<'_, 'e>, &ValueCtx<'e>) -> R,
     ) -> Option<R> {
-        let ops = SlotOps {
-            core: self.values.core,
-            epoch: self.values.epoch,
-        };
         #[cfg(not(feature = "heap-safe"))]
         {
+            let ops = SlotOps {
+                core: self.values.core,
+                epoch: self.values.epoch,
+            };
             self.values
                 .core
                 .with_host_mut(v, |data| f(data, &ops, &self.values))
         }
+        // 閉包には表の共有の借用を渡し、閉包が返った後に容量の変化を可変の借用で記録する。
         #[cfg(feature = "heap-safe")]
         {
-            self.values
-                .core
-                .with_host_mut(&mut *self.hosts, v, |data| f(data, &ops, &self.values))
+            let (result, before, after) = {
+                let values = &self.values;
+                let ops = SlotOps {
+                    core: &*values.core,
+                    epoch: values.epoch,
+                };
+                values
+                    .core
+                    .with_host_mut(&mut *self.hosts, v, |data| f(data, &ops, values))?
+            };
+            if before != after {
+                self.values.core.recharge_host(v, before, after);
+            }
+            Some(result)
         }
     }
 }
@@ -764,7 +901,7 @@ impl<'e> NoGcCtx<'e> {
 use benitoite_core::base::Decimal;
 
 impl<'e> ValueCtx<'e> {
-    pub fn alloc_decimal(&self, d: Decimal) -> Value<'e> {
+    pub fn alloc_decimal(&mut self, d: Decimal) -> Value<'e> {
         self.core.new_decimal(self.epoch, d)
     }
     #[cfg_attr(debug_assertions, inline)]
@@ -917,7 +1054,8 @@ mod tests {
         });
         assert!(heap.object_ids().is_empty());
         heap.epoch(|ctx| {
-            roots.push(ctx.new_slot(ctx.alloc_fields(FieldsKind::Ctor, 0, &cases()).unwrap()));
+            let value = ctx.alloc_fields(FieldsKind::Ctor, 0, &cases()).unwrap();
+            roots.push(ctx.new_slot(value));
             let garbage = ctx.alloc_cell(Value::Unit);
             let mut slot = ctx.new_slot(garbage);
             ctx.clear(&mut slot);
@@ -982,7 +1120,8 @@ mod tests {
             assert_eq!(ctx.kind(text), Some(ObjKind::Str));
             let parts = ctx.alloc_str_parts(&["", "あ", "い", ""], "join").unwrap();
             assert_eq!(ctx.str(parts), Some("あい"));
-            assert_eq!(ctx.str(ctx.alloc_str_parts(&[], "join").unwrap()), Some(""));
+            let empty = ctx.alloc_str_parts(&[], "join").unwrap();
+            assert_eq!(ctx.str(empty), Some(""));
             assert!(ctx.alloc_str_utf8(&[0xff, 0xc0], "read").unwrap().is_none());
             let external = ctx
                 .alloc_str_utf8("うえ".as_bytes(), "read")
@@ -992,28 +1131,28 @@ mod tests {
             let mut buf = StrBuf::new("format");
             buf.push_str("お").unwrap();
             buf.push_char('か').unwrap();
-            assert_eq!(ctx.str(ctx.alloc_str_buf(buf).unwrap()), Some("おか"));
+            let built = ctx.alloc_str_buf(buf).unwrap();
+            assert_eq!(ctx.str(built), Some("おか"));
             let bytes = ctx.alloc_bytes(&[0, 255, 127], "bytes").unwrap();
             assert_eq!(ctx.bytes(bytes), Some([0, 255, 127].as_slice()));
+            // 埋める閉包の中では文脈を借りられない（確保の関数が `&mut self` を取る）。
+            // 前に作った値が埋めた後も読めることを確かめる。
+            let other = ctx.alloc_str("during fill", "test").unwrap();
             let filled = ctx
                 .alloc_bytes_with(CheckedLen::bytes(3, "fill").unwrap(), |b| {
                     assert_eq!(b, &[0, 0, 0]);
-                    let other = ctx.alloc_str("during fill", "test").unwrap();
-                    assert_eq!(ctx.str(other), Some("during fill"));
                     b[0] = 17;
                     b[2] = 42;
                 })
                 .unwrap();
+            assert_eq!(ctx.str(other), Some("during fill"));
             assert_eq!(ctx.bytes(filled), Some([17, 0, 42].as_slice()));
-            assert_eq!(
-                ctx.bytes(
-                    ctx.alloc_bytes_with(CheckedLen::bytes(0, "empty").unwrap(), |b| assert!(
-                        b.is_empty()
-                    ))
-                    .unwrap()
-                ),
-                Some([].as_slice())
-            );
+            let empty = ctx
+                .alloc_bytes_with(CheckedLen::bytes(0, "empty").unwrap(), |b| {
+                    assert!(b.is_empty())
+                })
+                .unwrap();
+            assert_eq!(ctx.bytes(empty), Some([].as_slice()));
             let fields = ctx
                 .alloc_fields(FieldsKind::Ctor, 1, &[text, Value::Int(-7), bytes])
                 .unwrap();
@@ -1069,8 +1208,9 @@ mod tests {
                 ("猫", 0, false, "猫"),
             ] {
                 let original = ctx.alloc_str(s, "test").unwrap();
+                let text = ctx.str_arg(original).unwrap();
                 let padded = ctx
-                    .alloc_str_space_padded(ctx.str(original).unwrap(), spaces, at_start, "pad")
+                    .alloc_str_space_padded(&text, spaces, at_start, "pad")
                     .unwrap();
                 assert_eq!(ctx.str(padded).unwrap().as_bytes(), expected.as_bytes());
                 assert_eq!(ctx.str(original).unwrap().as_bytes(), s.as_bytes());
@@ -1357,16 +1497,19 @@ mod tests {
         heap.epoch(|ctx| {
             let value = ctx.alloc_cell(Value::Unit);
             let before = ctx.values.core.notification_counts();
-            ctx.discard(vec![
+            let slots = vec![
                 ctx.new_slot(value),
                 ctx.new_slot(value),
                 ctx.new_slot(Value::Int(1)),
-            ]);
-            ctx.discard(Some(ctx.new_slot(value)));
-            ctx.discard(Owned {
+            ];
+            ctx.discard(slots);
+            let slot = ctx.new_slot(value);
+            ctx.discard(Some(slot));
+            let owned = Owned {
                 slots: vec![ctx.new_slot(value)],
                 extra: Some(ctx.new_slot(value)),
-            });
+            };
+            ctx.discard(owned);
             assert_eq!(
                 ctx.values.core.notification_counts(),
                 (before.0 + 5, before.1 + 5)
@@ -1741,8 +1884,9 @@ mod r04_tests {
         let drops = Rc::new(Cell::new(0));
         heap.epoch(|ctx| {
             let shared = ctx.alloc_str("shared", "test").unwrap();
+            let slot = ctx.new_slot(shared);
             let host = ctx.alloc_host(Host {
-                slot: ctx.new_slot(shared),
+                slot,
                 drops: Rc::clone(&drops),
             });
             let ctor = ctx.alloc_fields(FieldsKind::Ctor, 0, &[shared]).unwrap();

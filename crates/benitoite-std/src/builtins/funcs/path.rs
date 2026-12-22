@@ -51,7 +51,7 @@ builtin! {
     /// （設計書 03-08「Path」）。
     name = "Path.parent",
     pure fn parent(ctx, p: &'c str) -> Value<'e> {
-        option_string(&ctx, Path::new(p).parent().map(Path::as_os_str), "Path.parent")
+        option_string(&mut ctx, Path::new(p).parent().map(Path::as_os_str), "Path.parent")
     }
 }
 
@@ -59,7 +59,7 @@ builtin! {
     /// `Path.fileName` の本体。`.` だけのパスにも名前はない（設計書 03-08「Path」）。
     name = "Path.fileName",
     pure fn file_name(ctx, p: &'c str) -> Value<'e> {
-        option_string(&ctx, Path::new(p).file_name(), "Path.fileName")
+        option_string(&mut ctx, Path::new(p).file_name(), "Path.fileName")
     }
 }
 
@@ -67,7 +67,7 @@ builtin! {
     /// `Path.stem` の本体（設計書 03-08「Path」）。
     name = "Path.stem",
     pure fn stem(ctx, p: &'c str) -> Value<'e> {
-        option_string(&ctx, Path::new(p).file_stem(), "Path.stem")
+        option_string(&mut ctx, Path::new(p).file_stem(), "Path.stem")
     }
 }
 
@@ -75,7 +75,7 @@ builtin! {
     /// `Path.extension` の本体（設計書 03-08「Path」）。
     name = "Path.extension",
     pure fn extension(ctx, p: &'c str) -> Value<'e> {
-        option_string(&ctx, Path::new(p).extension(), "Path.extension")
+        option_string(&mut ctx, Path::new(p).extension(), "Path.extension")
     }
 }
 
@@ -85,7 +85,7 @@ fn utf8(s: &OsStr) -> Result<&str, Stop> {
 }
 
 fn option_string<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     s: Option<&OsStr>,
     function: &'static str,
 ) -> Result<Value<'e>, Stop> {
@@ -147,7 +147,7 @@ builtin! {
         for part in parts() {
             values.push(ctx.alloc_str(utf8(part.as_os_str())?, "Path.components")?);
         }
-        benitoite_vm::runtime::list::from_values(&ctx, &values, "Path.components")
+        benitoite_vm::runtime::list::from_values(&mut ctx, &values, "Path.components")
     }
 }
 

@@ -11,7 +11,7 @@ use benitoite_vm::runtime::heap::{CtorTag, FieldsKind, Value, ValueCtx};
 #[doc(hidden)]
 pub mod samples;
 
-fn option<'e>(ctx: &ValueCtx<'e>, value: Option<Value<'e>>) -> Result<Value<'e>, Stop> {
+fn option<'e>(ctx: &mut ValueCtx<'e>, value: Option<Value<'e>>) -> Result<Value<'e>, Stop> {
     match value {
         Some(value) => ctx.alloc_fields(FieldsKind::Ctor, tags::OPTION_SOME, &[value]),
         None => Ok(Value::Tag(CtorTag(tags::OPTION_NONE))),
@@ -254,7 +254,7 @@ mod tests {
         }
     }
 
-    fn int_list<'e>(ctx: &ValueCtx<'e>, items: &[i64]) -> Value<'e> {
+    fn int_list<'e>(ctx: &mut ValueCtx<'e>, items: &[i64]) -> Value<'e> {
         benitoite_vm::runtime::list::from_values(
             ctx,
             &items.iter().copied().map(Value::Int).collect::<Vec<_>>(),

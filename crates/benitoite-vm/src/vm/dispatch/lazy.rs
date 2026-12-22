@@ -30,9 +30,8 @@ pub(super) fn dispatch(
             .get_mut(index(cursor.locals.base)?..index(end)?)
             .ok_or_else(|| missing("lazy window missing"))?;
         let body = closure_value(program, ctx, window, &segment.calls, ProtoIdx(instr.bx()))?;
-        let lazy = ctx.alloc_host(LazyState::Before {
-            body: ctx.new_slot(body),
-        });
+        let body = ctx.new_slot(body);
+        let lazy = ctx.alloc_host(LazyState::Before { body });
         write(ctx, window, instr.a(), lazy)?;
         return Ok(after_alloc(state, ctx));
     }

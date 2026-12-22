@@ -70,7 +70,7 @@ fn measured(term: &Term, measure: Measure, expected: i128) -> bool {
         == Some(true)
 }
 
-fn heap_test(run: impl for<'e> FnOnce(&ValueCtx<'e>)) {
+fn heap_test(run: impl for<'e> FnOnce(&mut ValueCtx<'e>)) {
     let mut heap = Heap::new(HeapConfig::default());
     heap.epoch(|ctx| run(ctx));
     assert!(heap.take_fault().is_none());
@@ -188,11 +188,10 @@ fn value_term_follows_lean_to_term() {
             ),
             (
                 "path",
-                ctx.alloc_fields(
-                    FieldsKind::Ctor,
-                    0,
-                    &[ctx.alloc_str("/tmp/input", "test").unwrap()],
-                )
+                {
+                    let held = &[ctx.alloc_str("/tmp/input", "test").unwrap()];
+                    ctx.alloc_fields(FieldsKind::Ctor, 0, held)
+                }
                 .unwrap(),
                 5,
                 Some(Term::TargetValue(Target::Path(
@@ -389,15 +388,31 @@ fn unobserved_slots_keep_counts() {
 #[test]
 fn counted_keys_match_lean_size() {
     heap_test(|ctx| {
-        let d = |n, s| ctx.alloc_decimal(Decimal::new(n, s).unwrap());
+        macro_rules! d {
+            ($n:expr, $s:expr $(,)?) => {{
+                let n = $n;
+                let s = $s;
+                ctx.alloc_decimal(Decimal::new(n, s).unwrap())
+            }};
+        }
         let dterm = |n, s| {
             Some(Term::Decimal {
                 coefficient: n,
                 scale: s,
             })
         };
-        let list_value = |v| list::from_values(ctx, &[v], "test").unwrap();
-        let record_value = |v| ctx.alloc_fields(FieldsKind::Ctor, 0, &[v]).unwrap();
+        macro_rules! list_value {
+            ($v:expr $(,)?) => {{
+                let v = $v;
+                list::from_values(ctx, &[v], "test").unwrap()
+            }};
+        }
+        macro_rules! record_value {
+            ($v:expr $(,)?) => {{
+                let v = $v;
+                ctx.alloc_fields(FieldsKind::Ctor, 0, &[v]).unwrap()
+            }};
+        }
         let mut p = plan(
             vec![
                 CheckNode::Scalar(Sort::Integer),
@@ -426,9 +441,18 @@ fn counted_keys_match_lean_size() {
         );
         p.decls.push(declaration(vec![CheckId(0)]));
         p.decls.push(declaration(vec![CheckId(2)]));
-        let nested_map =
-            |v| map::map_insert(ctx, Value::EmptyMap, Value::Int(1), v, "test").unwrap();
-        let nested_set = |v| map::set_insert(ctx, Value::EmptySet, v, "test").unwrap();
+        macro_rules! nested_map {
+            ($v:expr $(,)?) => {{
+                let v = $v;
+                map::map_insert(ctx, Value::EmptyMap, Value::Int(1), v, "test").unwrap()
+            }};
+        }
+        macro_rules! nested_set {
+            ($v:expr $(,)?) => {{
+                let v = $v;
+                map::set_insert(ctx, Value::EmptySet, v, "test").unwrap()
+            }};
+        }
         let rows = vec![
             // Lean Observation.keyCode?.integer。
             (
@@ -445,9 +469,9 @@ fn counted_keys_match_lean_size() {
             (
                 "data_integer",
                 [
-                    record_value(Value::Int(1)),
-                    record_value(Value::Int(1)),
-                    record_value(Value::Int(2)),
+                    record_value!(Value::Int(1)),
+                    record_value!(Value::Int(1)),
+                    record_value!(Value::Int(2)),
                 ],
                 4,
                 vec![
@@ -459,7 +483,7 @@ fn counted_keys_match_lean_size() {
             // Lean decimalNormal。1.0 と 1.00 は同じ鍵、1.01 は別の鍵。
             (
                 "decimal_scale",
-                [d(10, 1), d(100, 2), d(101, 2)],
+                [d!(10, 1), d!(100, 2), d!(101, 2)],
                 2,
                 vec![dterm(10, 1), dterm(100, 2), dterm(101, 2)],
             ),
@@ -467,9 +491,9 @@ fn counted_keys_match_lean_size() {
             (
                 "list_decimal_scale",
                 [
-                    list_value(d(10, 1)),
-                    list_value(d(100, 2)),
-                    list_value(d(101, 2)),
+                    list_value!(d!(10, 1)),
+                    list_value!(d!(100, 2)),
+                    list_value!(d!(101, 2)),
                 ],
                 3,
                 vec![
@@ -482,9 +506,9 @@ fn counted_keys_match_lean_size() {
             (
                 "data_decimal_scale",
                 [
-                    record_value(d(10, 1)),
-                    record_value(d(100, 2)),
-                    record_value(d(101, 2)),
+                    record_value!(d!(10, 1)),
+                    record_value!(d!(100, 2)),
+                    record_value!(d!(101, 2)),
                 ],
                 5,
                 vec![
@@ -497,9 +521,9 @@ fn counted_keys_match_lean_size() {
             (
                 "map_decimal_scale",
                 [
-                    nested_map(d(10, 1)),
-                    nested_map(d(100, 2)),
-                    nested_map(d(101, 2)),
+                    nested_map!(d!(10, 1)),
+                    nested_map!(d!(100, 2)),
+                    nested_map!(d!(101, 2)),
                 ],
                 6,
                 vec![
@@ -521,9 +545,9 @@ fn counted_keys_match_lean_size() {
             (
                 "set_decimal_scale",
                 [
-                    nested_set(d(10, 1)),
-                    nested_set(d(100, 2)),
-                    nested_set(d(101, 2)),
+                    nested_set!(d!(10, 1)),
+                    nested_set!(d!(100, 2)),
+                    nested_set!(d!(101, 2)),
                 ],
                 7,
                 vec![
@@ -852,15 +876,21 @@ fn recursive_values_follow_lean() {
                 },
             ],
         });
-        let node = |n, tail| {
-            ctx.alloc_fields(FieldsKind::Ctor, 0, &[Value::Int(n), tail])
-                .unwrap()
-        };
+        macro_rules! node {
+            ($n:expr, $tail:expr $(,)?) => {{
+                let n = $n;
+                let tail = $tail;
+                {
+                    ctx.alloc_fields(FieldsKind::Ctor, 0, &[Value::Int(n), tail])
+                        .unwrap()
+                }
+            }};
+        }
         let leaf = Value::Tag(CtorTag(1));
         for (name, value, expected) in [
-            ("tree_accept", node(4, node(2, leaf)), true),
-            ("tree_field_reject", node(4, node(-2, leaf)), false),
-            ("tree_whole_reject", node(12, node(2, leaf)), false),
+            ("tree_accept", node!(4, node!(2, leaf)), true),
+            ("tree_field_reject", node!(4, node!(-2, leaf)), false),
+            ("tree_whole_reject", node!(12, node!(2, leaf)), false),
         ] {
             assert_eq!(accepts(ctx, value, &tree, &[]).unwrap(), expected, "{name}");
         }
@@ -872,7 +902,7 @@ fn recursive_values_follow_lean() {
         };
         let mut deep = leaf;
         for _ in 0..depth {
-            deep = node(1, deep);
+            deep = node!(1, deep);
         }
         assert!(accepts(ctx, deep, &tree, &[]).unwrap());
         let term = value_term(ctx, deep, &tree, CheckId(2)).unwrap().unwrap();
@@ -924,7 +954,7 @@ fn recursive_values_follow_lean() {
         for (name, value, expected) in [
             (
                 "nest_accept",
-                node(
+                node!(
                     4,
                     ctx.alloc_fields(FieldsKind::Ctor, 0, &[one, leaf]).unwrap(),
                 ),
@@ -932,7 +962,7 @@ fn recursive_values_follow_lean() {
             ),
             (
                 "nest_nested_param_reject",
-                node(
+                node!(
                     4,
                     ctx.alloc_fields(FieldsKind::Ctor, 0, &[negative, leaf])
                         .unwrap(),
@@ -943,7 +973,7 @@ fn recursive_values_follow_lean() {
         ] {
             assert_eq!(accepts(ctx, value, &nest, &[]).unwrap(), expected, "{name}");
         }
-        let value = node(
+        let value = node!(
             4,
             ctx.alloc_fields(FieldsKind::Ctor, 0, &[one, leaf]).unwrap(),
         );
@@ -969,15 +999,15 @@ fn recursive_values_follow_lean() {
             (
                 "record_tree",
                 &mut tree,
-                node(4, leaf),
-                node(-4, leaf),
+                node!(4, leaf),
+                node!(-4, leaf),
                 CheckId(0),
             ),
             (
                 "record_nest",
                 &mut nest,
-                node(4, leaf),
-                node(-4, leaf),
+                node!(4, leaf),
+                node!(-4, leaf),
                 CheckId(3),
             ),
         ] {

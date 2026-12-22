@@ -135,12 +135,13 @@ fn array(value: &Json) -> Outcome<&[Json]> {
         .ok_or_else(|| error(value))
 }
 
-fn language<'e>(ctx: &NoGcCtx<'e>, plan: &P, value: &Val) -> Outcome<Value<'e>> {
+fn language<'e>(ctx: &mut NoGcCtx<'e>, plan: &P, value: &Val) -> Outcome<Value<'e>> {
     use benitoite_core::builtin_catalog::table::tags;
-    let fields = |tag, items: Vec<Value<'e>>| {
+    // 確保の関数は文脈を可変で借りるので、閉包に捕らえず引数で渡す。
+    fn fields<'e>(ctx: &mut NoGcCtx<'e>, tag: u32, items: Vec<Value<'e>>) -> Outcome<Value<'e>> {
         ctx.alloc_fields(FieldsKind::Ctor, tag, &items)
             .map_err(error)
-    };
+    }
     Ok(match (plan, value) {
         (P::S8, Val::S8(v)) => Value::Int8(*v),
         (P::S16, Val::S16(v)) => Value::Int16(*v),
@@ -169,35 +170,37 @@ fn language<'e>(ctx: &NoGcCtx<'e>, plan: &P, value: &Val) -> Outcome<Value<'e>> 
             ctx.alloc_bytes(&bytes, "benchmark fixture")
                 .map_err(error)?
         }
-        (P::List(p), Val::List(vs)) => benitoite_vm::runtime::list::from_values(
-            ctx,
-            &vs.iter()
+        (P::List(p), Val::List(vs)) => {
+            let items = vs
+                .iter()
                 .map(|v| language(ctx, p, v))
-                .collect::<Outcome<Vec<_>>>()?,
-            "benchmark fixture",
-        )
-        .map_err(error)?,
+                .collect::<Outcome<Vec<_>>>()?;
+            benitoite_vm::runtime::list::from_values(ctx, &items, "benchmark fixture")
+                .map_err(error)?
+        }
         (P::Map(k, v), Val::Map(vs)) => {
             let mut map = Value::EmptyMap;
             for (a, b) in vs {
+                let (key, item) = (language(ctx, k, a)?, language(ctx, v, b)?);
                 map = benitoite_vm::runtime::map::map_insert(
                     ctx,
                     map,
-                    language(ctx, k, a)?,
-                    language(ctx, v, b)?,
+                    key,
+                    item,
                     "benchmark fixture",
                 )
                 .map_err(error)?;
             }
             map
         }
-        (P::Record { fields: ps }, Val::Record(vs)) => fields(
-            tags::RECORD,
-            ps.iter()
+        (P::Record { fields: ps }, Val::Record(vs)) => {
+            let items = ps
+                .iter()
                 .zip(vs)
                 .map(|((_, p), (_, v))| language(ctx, p, v))
-                .collect::<Outcome<_>>()?,
-        )?,
+                .collect::<Outcome<_>>()?;
+            fields(ctx, tags::RECORD, items)?
+        }
         (P::Tuple(ps) | P::ConstructorTuple { fields: ps, .. }, Val::Tuple(vs)) => {
             let tag = if let P::ConstructorTuple { tag, .. } = plan {
                 *tag
@@ -208,13 +211,12 @@ fn language<'e>(ctx: &NoGcCtx<'e>, plan: &P, value: &Val) -> Outcome<Value<'e>> 
                     _ => return Err(error(plan)),
                 }
             };
-            fields(
-                tag,
-                ps.iter()
-                    .zip(vs)
-                    .map(|(p, v)| language(ctx, p, v))
-                    .collect::<Outcome<_>>()?,
-            )?
+            let items = ps
+                .iter()
+                .zip(vs)
+                .map(|(p, v)| language(ctx, p, v))
+                .collect::<Outcome<_>>()?;
+            fields(ctx, tag, items)?
         }
         (P::Variant { cases }, Val::Variant(name, value)) => {
             let (_, tag, p) = cases
@@ -223,14 +225,18 @@ fn language<'e>(ctx: &NoGcCtx<'e>, plan: &P, value: &Val) -> Outcome<Value<'e>> 
                 .ok_or_else(|| error(name))?;
             match (p.as_deref(), value.as_deref()) {
                 (None, None) => Value::Tag(CtorTag(*tag)),
-                (Some(P::TupleFields(ps)), Some(Val::Tuple(vs))) => fields(
-                    *tag,
-                    ps.iter()
+                (Some(P::TupleFields(ps)), Some(Val::Tuple(vs))) => {
+                    let items = ps
+                        .iter()
                         .zip(vs)
                         .map(|(p, v)| language(ctx, p, v))
-                        .collect::<Outcome<_>>()?,
-                )?,
-                (Some(p), Some(v)) => fields(*tag, vec![language(ctx, p, v)?])?,
+                        .collect::<Outcome<_>>()?;
+                    fields(ctx, *tag, items)?
+                }
+                (Some(p), Some(v)) => {
+                    let item = language(ctx, p, v)?;
+                    fields(ctx, *tag, vec![item])?
+                }
                 _ => return Err(error(value)),
             }
         }

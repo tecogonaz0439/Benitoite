@@ -25,7 +25,7 @@ fn remaining_input_checks_byte_limit_before_building_value() {
     Heap::new(HeapConfig::default()).epoch(|ctx| {
         for size in [4, 5] {
             let result = remaining_input(
-                &CallCtx::new(ctx, Some(&mut services), None, None)
+                &mut CallCtx::new(ctx, Some(&mut services), None, None)
                     .io_ctx()
                     .unwrap(),
                 Ok(Ok(vec![b'a'; size])),

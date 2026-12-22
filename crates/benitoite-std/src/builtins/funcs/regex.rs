@@ -2,12 +2,12 @@
 
 use benitoite_core::builtin_catalog::table::tags;
 use benitoite_vm::runtime::Stop;
-use benitoite_vm::runtime::heap::{CheckedLen, FieldsKind, OpaqueData, Value, ValueCtx};
+use benitoite_vm::runtime::heap::{CheckedLen, FieldsKind, OpaqueData, StrArg, Value, ValueCtx};
 use benitoite_vm::vm::builtin_iface::{BuiltinDecl, builtin};
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 struct Pattern {
     regex: ::regex::Regex,
     names: Rc<BTreeMap<String, usize>>,
@@ -16,7 +16,7 @@ impl OpaqueData for Pattern {}
 
 // 入力の全文を保持しないよう一致の部分だけを所有する。名前の表は Pattern と共有し、
 // 別領域の容量には含めない（設計書 03-08「Regex」、02-09「Memory management」）。
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 struct Match {
     text: Box<str>,
     start: usize,
@@ -33,18 +33,23 @@ impl OpaqueData for Match {
     }
 }
 
-fn string<'c, 'e>(ctx: &'c ValueCtx<'e>, value: Value<'e>) -> Result<&'c str, Stop> {
-    ctx.str(value)
+// 確保の関数と並べて読むので、中身を文脈の借用から離して持つ（`ValueCtx::str_arg`）。
+fn string<'e>(ctx: &ValueCtx<'e>, value: Value<'e>) -> Result<StrArg<'e>, Stop> {
+    ctx.str_arg(value)
         .ok_or_else(|| Stop::Internal("Regex expected String".into()))
 }
 
-fn pattern<'c, 'e>(ctx: &'c ValueCtx<'e>, value: Value<'e>) -> Result<&'c Pattern, Stop> {
+// 正規表現と名前の表は共有の参照を数えるので、写しは安い。確保の関数と並べて使うために写す。
+fn pattern<'e>(ctx: &ValueCtx<'e>, value: Value<'e>) -> Result<Pattern, Stop> {
     ctx.opaque::<Pattern>(value)
+        .cloned()
         .ok_or_else(|| Stop::Internal("Regex expected Pattern".into()))
 }
 
-fn matched<'c, 'e>(ctx: &'c ValueCtx<'e>, value: Value<'e>) -> Result<&'c Match, Stop> {
-    ctx.opaque(value)
+// 一致の部分の文字列を写して持ち、確保の関数と並べて使う。
+fn matched<'e>(ctx: &ValueCtx<'e>, value: Value<'e>) -> Result<Match, Stop> {
+    ctx.opaque::<Match>(value)
+        .cloned()
         .ok_or_else(|| Stop::Internal("Regex expected Match".into()))
 }
 
@@ -59,7 +64,7 @@ fn names(pattern: &::regex::Regex) -> Rc<BTreeMap<String, usize>> {
 }
 
 fn match_value<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     names: &Rc<BTreeMap<String, usize>>,
     captures: ::regex::Captures<'_>,
 ) -> Result<Value<'e>, Stop> {
@@ -98,7 +103,7 @@ fn whole(m: &Match) -> Result<(usize, usize), Stop> {
 }
 
 fn group_value<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     m: &Match,
     index: Option<usize>,
     function: &'static str,
@@ -122,7 +127,7 @@ builtin! {
     name = "Regex.compile",
     pure fn compile(ctx, arg0: Value<'e>) -> Value<'e> {
         let source = string(&ctx, arg0)?;
-        let (tag, value) = match benitoite_core::builtin_catalog::checked_regex::compile(source) {
+        let (tag, value) = match benitoite_core::builtin_catalog::checked_regex::compile(&source) {
             Ok(regex) => {
                 let names = names(&regex);
                 (tags::RESULT_OK, ctx.alloc_opaque(Pattern { regex, names }))
@@ -137,7 +142,7 @@ builtin! {
     /// `Regex.isMatch` の本体（設計書 03-08「Regex」）。
     name = "Regex.isMatch",
     pure fn is_match(ctx, arg0: Value<'e>, arg1: Value<'e>) -> Value<'e> {
-        Ok(Value::Bool(pattern(&ctx, arg0)?.regex.is_match(string(&ctx, arg1)?)))
+        Ok(Value::Bool(pattern(&ctx, arg0)?.regex.is_match(&string(&ctx, arg1)?)))
     }
 }
 
@@ -147,10 +152,11 @@ builtin! {
     pure fn find(ctx, arg0: Value<'e>, arg1: Value<'e>) -> Value<'e> {
         let pattern = pattern(&ctx, arg0)?;
         let text = string(&ctx, arg1)?;
+        let text = &*text;
         let value = pattern.regex.captures(text)
-            .map(|captures| match_value(&ctx, &pattern.names, captures))
+            .map(|captures| match_value(&mut ctx, &pattern.names, captures))
             .transpose()?;
-        super::option(&ctx, value)
+        super::option(&mut ctx, value)
     }
 }
 
@@ -167,7 +173,7 @@ builtin! {
     /// `Regex.matchByteStart` の本体。位置はバイトで数える（設計書 03-08「Regex」）。
     name = "Regex.matchByteStart",
     pure fn match_byte_start(ctx, arg0: Value<'e>) -> Value<'e> {
-        Ok(Value::Int(super::integer_count(whole(matched(&ctx, arg0)?)?.0)?))
+        Ok(Value::Int(super::integer_count(whole(&matched(&ctx, arg0)?)?.0)?))
     }
 }
 
@@ -175,7 +181,7 @@ builtin! {
     /// `Regex.matchByteEnd` の本体。半開区間の終端を返す（設計書 03-08「Regex」）。
     name = "Regex.matchByteEnd",
     pure fn match_byte_end(ctx, arg0: Value<'e>) -> Value<'e> {
-        Ok(Value::Int(super::integer_count(whole(matched(&ctx, arg0)?)?.1)?))
+        Ok(Value::Int(super::integer_count(whole(&matched(&ctx, arg0)?)?.1)?))
     }
 }
 
@@ -184,7 +190,8 @@ builtin! {
     name = "Regex.group",
     pure fn group(ctx, arg0: Value<'e>, arg1: Value<'e>) -> Value<'e> {
         let index = arg1.as_int().ok_or_else(|| Stop::Internal("Regex.group expected Integer".into()))?;
-        group_value(&ctx, matched(&ctx, arg0)?, usize::try_from(index).ok(), "Regex.group")
+        let m = matched(&ctx, arg0)?;
+        group_value(&mut ctx, &m, usize::try_from(index).ok(), "Regex.group")
     }
 }
 
@@ -193,8 +200,8 @@ builtin! {
     name = "Regex.namedGroup",
     pure fn named_group(ctx, arg0: Value<'e>, arg1: Value<'e>) -> Value<'e> {
         let m = matched(&ctx, arg0)?;
-        let index = m.names.get(string(&ctx, arg1)?).copied();
-        group_value(&ctx, m, index, "Regex.namedGroup")
+        let index = m.names.get(&*string(&ctx, arg1)?).copied();
+        group_value(&mut ctx, &m, index, "Regex.namedGroup")
     }
 }
 
@@ -202,7 +209,7 @@ builtin! {
 // 結果の確保より先に上限を検査する（設計書 03-08「Regex」、
 // 02-09「Single-operation value size limits」）。
 fn replace<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     pattern: &::regex::Regex,
     text: &str,
     replacement: &str,
@@ -228,7 +235,8 @@ builtin! {
     /// `Regex.replaceFirst` の本体。置換の文字列を展開しない（設計書 03-08「Regex」）。
     name = "Regex.replaceFirst",
     pure fn replace_first(ctx, arg0: Value<'e>, arg1: Value<'e>, arg2: Value<'e>) -> Value<'e> {
-        replace(&ctx, &pattern(&ctx, arg0)?.regex, string(&ctx, arg1)?, string(&ctx, arg2)?, "Regex.replaceFirst")
+        let (pattern, text, replacement) = (pattern(&ctx, arg0)?, string(&ctx, arg1)?, string(&ctx, arg2)?);
+        replace(&mut ctx, &pattern.regex, &text, &replacement, "Regex.replaceFirst")
     }
 }
 
@@ -266,15 +274,16 @@ builtin! {
     pure fn find_at(ctx, arg0: Value<'e>, arg1: Value<'e>, start: i64, after_match: bool) -> Value<'e> {
         let pattern = pattern(&ctx, arg0)?;
         let text = string(&ctx, arg1)?;
+        let text = &*text;
         let start = search_start(text, start)?;
         let captures = pattern.regex.captures_at(text, start);
         let range = captures.as_ref().and_then(|c| c.get(0)).map(|m| (m.start(), m.end()));
         let Some(next) = retry_start(text, start, after_match, range) else {
-            return super::option(&ctx, None);
+            return super::option(&mut ctx, None);
         };
         let captures = if next == start { captures } else { pattern.regex.captures_at(text, next) };
-        let value = captures.map(|c| match_value(&ctx, &pattern.names, c)).transpose()?;
-        super::option(&ctx, value)
+        let value = captures.map(|c| match_value(&mut ctx, &pattern.names, c)).transpose()?;
+        super::option(&mut ctx, value)
     }
 }
 
@@ -284,11 +293,12 @@ builtin! {
     pure fn span_at(ctx, arg0: Value<'e>, arg1: Value<'e>, start: i64, after_match: bool) -> Value<'e> {
         let pattern = pattern(&ctx, arg0)?;
         let text = string(&ctx, arg1)?;
+        let text = &*text;
         let start = search_start(text, start)?;
         let found = pattern.regex.find_at(text, start);
         let range = found.map(|m| (m.start(), m.end()));
         let Some(next) = retry_start(text, start, after_match, range) else {
-            return super::option(&ctx, None);
+            return super::option(&mut ctx, None);
         };
         let found = if next == start { found } else { pattern.regex.find_at(text, next) };
         let value = found.map(|m| {
@@ -297,7 +307,7 @@ builtin! {
                 Value::Int(super::integer_count(m.end())?),
             ])
         }).transpose()?;
-        super::option(&ctx, value)
+        super::option(&mut ctx, value)
     }
 }
 

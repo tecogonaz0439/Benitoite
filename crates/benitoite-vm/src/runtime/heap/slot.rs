@@ -158,7 +158,7 @@ impl RootStack {
     }
     /// 値を積み、その位置を返す。
     /// 長さが u32::MAX なら積まず、無効な位置 u32::MAX を返してヒープの不具合を記録する。
-    pub fn push<'e>(&mut self, ctx: &NoGcCtx<'e>, v: Value<'e>) -> RootIdx {
+    pub fn push<'e>(&mut self, ctx: &mut NoGcCtx<'e>, v: Value<'e>) -> RootIdx {
         let Ok(len) = u32::try_from(self.slots.len()) else {
             ctx.root_overflow();
             return RootIdx(u32::MAX);

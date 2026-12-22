@@ -27,7 +27,8 @@ builtin! {
     /// `List.head` の本体。
     name = "List.head",
     pure fn head(ctx, xs: Value<'e>) -> Value<'e> {
-        super::option(&ctx, benitoite_vm::runtime::list::get(&ctx, xs, 0)?)
+        let value = benitoite_vm::runtime::list::get(&ctx, xs, 0)?;
+        super::option(&mut ctx, value)
     }
 }
 
@@ -35,7 +36,8 @@ builtin! {
     /// `List.tail` の本体。
     name = "List.tail",
     pure fn tail(ctx, xs: Value<'e>) -> Value<'e> {
-        super::option(&ctx, benitoite_vm::runtime::list::tail(&ctx, xs)?)
+        let value = benitoite_vm::runtime::list::tail(&mut ctx, xs)?;
+        super::option(&mut ctx, value)
     }
 }
 
@@ -50,7 +52,7 @@ builtin! {
                 None
             }
         };
-        super::option(&ctx, value)
+        super::option(&mut ctx, value)
     }
 }
 
@@ -58,7 +60,7 @@ builtin! {
     /// `List.prepend` の本体。
     name = "List.prepend",
     pure fn prepend(ctx, xs: Value<'e>, x: Value<'e>) -> Value<'e> {
-        benitoite_vm::runtime::list::prepend(&ctx, xs, x, "List.prepend")
+        benitoite_vm::runtime::list::prepend(&mut ctx, xs, x, "List.prepend")
     }
 }
 
@@ -66,7 +68,7 @@ builtin! {
     /// `List.append` の本体。
     name = "List.append",
     pure fn append(ctx, xs: Value<'e>, x: Value<'e>) -> Value<'e> {
-        benitoite_vm::runtime::list::append(&ctx, xs, x, "List.append")
+        benitoite_vm::runtime::list::append(&mut ctx, xs, x, "List.append")
     }
 }
 
@@ -74,7 +76,7 @@ builtin! {
     /// `List.concatenate` の本体。
     name = "List.concatenate",
     pure fn concatenate(ctx, xs: Value<'e>, ys: Value<'e>) -> Value<'e> {
-        benitoite_vm::runtime::list::concat(&ctx, xs, ys, "List.concatenate")
+        benitoite_vm::runtime::list::concat(&mut ctx, xs, ys, "List.concatenate")
     }
 }
 
@@ -84,7 +86,7 @@ builtin! {
     pure fn reverse(ctx, xs: Value<'e>) -> Value<'e> {
         let mut items = benitoite_vm::runtime::list::to_vec(&ctx, xs)?;
         items.reverse();
-        benitoite_vm::runtime::list::from_values(&ctx, &items, "List.reverse")
+        benitoite_vm::runtime::list::from_values(&mut ctx, &items, "List.reverse")
     }
 }
 
@@ -94,7 +96,7 @@ builtin! {
     pure fn take(ctx, xs: Value<'e>, n: i64) -> Value<'e> {
         let len = benitoite_vm::runtime::list::len(&ctx, xs)?;
         let n = u32::try_from(n.max(0)).unwrap_or(u32::MAX).min(len);
-        benitoite_vm::runtime::list::slice(&ctx, xs, 0, n)
+        benitoite_vm::runtime::list::slice(&mut ctx, xs, 0, n)
     }
 }
 
@@ -104,7 +106,7 @@ builtin! {
     pure fn drop(ctx, xs: Value<'e>, n: i64) -> Value<'e> {
         let len = benitoite_vm::runtime::list::len(&ctx, xs)?;
         let n = u32::try_from(n.max(0)).unwrap_or(u32::MAX).min(len);
-        benitoite_vm::runtime::list::slice(&ctx, xs, n, len)
+        benitoite_vm::runtime::list::slice(&mut ctx, xs, n, len)
     }
 }
 
@@ -122,7 +124,7 @@ builtin! {
             .ok_or_else(|| Stop::Internal("range difference does not fit u64".into()))?;
         CheckedLen::elements(size, "List.range")?;
         let items = (start..end).map(Value::Int).collect::<Vec<_>>();
-        benitoite_vm::runtime::list::from_values(&ctx, &items, "List.range")
+        benitoite_vm::runtime::list::from_values(&mut ctx, &items, "List.range")
     }
 }
 
@@ -162,7 +164,7 @@ builtin! {
         if let Some(error) = failure {
             return Err(error);
         }
-        benitoite_vm::runtime::list::from_values(&ctx, &items, "List.sort")
+        benitoite_vm::runtime::list::from_values(&mut ctx, &items, "List.sort")
     }
 }
 
@@ -212,7 +214,7 @@ builtin! {
             .checked_sub(back)
             .filter(|end| *end >= front)
             .ok_or_else(|| Stop::Internal("list pattern slice out of bounds".into()))?;
-        benitoite_vm::runtime::list::slice(&ctx, xs, front, end)
+        benitoite_vm::runtime::list::slice(&mut ctx, xs, front, end)
     }
 }
 

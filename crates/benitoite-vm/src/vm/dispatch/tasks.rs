@@ -43,11 +43,11 @@ pub fn empty_task(id: TaskId, budget: u32) -> TaskObj {
 #[cold]
 #[inline(never)]
 #[doc(hidden)]
-pub fn start_main(state: &mut RunState, ctx: &NoGcCtx<'_>) -> Result<(), Stop> {
+pub fn start_main(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> Result<(), Stop> {
     state.tasks.check_insert()?;
-    let id = state
-        .tasks
-        .insert(ctx, |id| ctx.alloc_host(empty_task(id, state.call_budget)));
+    let id = state.tasks.insert(ctx, |ctx, id| {
+        ctx.alloc_host(empty_task(id, state.call_budget))
+    });
     state.current_task = id;
     state.scheduling.active = true;
     state.scheduling.main = Some(id);
@@ -595,7 +595,7 @@ fn spawn_tasks<'e>(
         }
         state.tasks.check_insert()?;
         let mut task_value = Value::Unit;
-        let id = state.tasks.insert(ctx, |id| {
+        let id = state.tasks.insert(ctx, |ctx, id| {
             let mut task = empty_task(id, state.call_budget);
             let mut segment = Segment::default();
             segment
@@ -687,21 +687,18 @@ fn spawn_tasks<'e>(
         return Ok(after_alloc(state, ctx));
     }
     if children.is_empty() {
-        write(
-            ctx,
-            active_window(state.segment_mut()?, cursor.locals.base, cursor.active.size)?,
-            instr.a(),
-            match spawn.mode {
-                SpawnMode::All => Value::EmptyList,
-                SpawnMode::AllOk => {
-                    ctx.alloc_fields(FieldsKind::Ctor, tags::RESULT_OK, &[Value::EmptyList])?
-                }
-                SpawnMode::Race => Value::Tag(CtorTag(tags::OPTION_NONE)),
-                SpawnMode::WithTimeout { .. } | SpawnMode::GroupSpawn { .. } => {
-                    return Err(missing("spawn requires a child"));
-                }
-            },
-        )?;
+        let window = active_window(state.segment_mut()?, cursor.locals.base, cursor.active.size)?;
+        let value = match spawn.mode {
+            SpawnMode::All => Value::EmptyList,
+            SpawnMode::AllOk => {
+                ctx.alloc_fields(FieldsKind::Ctor, tags::RESULT_OK, &[Value::EmptyList])?
+            }
+            SpawnMode::Race => Value::Tag(CtorTag(tags::OPTION_NONE)),
+            SpawnMode::WithTimeout { .. } | SpawnMode::GroupSpawn { .. } => {
+                return Err(missing("spawn requires a child"));
+            }
+        };
+        write(ctx, window, instr.a(), value)?;
         return Ok(if spawn.mode == SpawnMode::AllOk {
             after_alloc(state, ctx)
         } else {

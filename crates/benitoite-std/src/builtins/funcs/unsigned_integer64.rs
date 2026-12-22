@@ -10,7 +10,7 @@ builtin! {
     /// 負の Integer なら None を返す。
     name = "UnsignedInteger64.fromInteger",
     pure fn from_integer(ctx, n: i64) -> Value<'e> {
-        super::option(&ctx, u64::try_from(n).ok().map(Value::UInt64))
+        super::option(&mut ctx, u64::try_from(n).ok().map(Value::UInt64))
     }
 }
 
@@ -18,7 +18,7 @@ builtin! {
     /// Integer の範囲外なら None を返す。
     name = "UnsignedInteger64.toInteger",
     pure fn to_integer(ctx, n: u64) -> Value<'e> {
-        super::option(&ctx, i64::try_from(n).ok().map(Value::Int))
+        super::option(&mut ctx, i64::try_from(n).ok().map(Value::Int))
     }
 }
 
@@ -27,7 +27,7 @@ builtin! {
     name = "UnsignedInteger64.parse",
     pure fn parse(ctx, s: &'c str) -> Value<'e> {
         let parsed = super::decimal_integer(s).then(|| s.parse::<u64>().ok()).flatten();
-        super::option(&ctx, parsed.map(Value::UInt64))
+        super::option(&mut ctx, parsed.map(Value::UInt64))
     }
 }
 
@@ -67,7 +67,7 @@ builtin! {
         let integral = mantissa.checked_div(divisor)
             .ok_or_else(|| Stop::Internal("invalid Decimal divisor".into()))?;
         let parsed = (remainder == 0).then(|| u64::try_from(integral).ok()).flatten();
-        super::option(&ctx, parsed.map(Value::UInt64))
+        super::option(&mut ctx, parsed.map(Value::UInt64))
     }
 }
 

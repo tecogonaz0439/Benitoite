@@ -8,7 +8,7 @@ impl CodecPlan<'_> {
     /// 全体の妥当性・順序・二つの予算を検査してから、言語の値を作る。
     pub(crate) fn decode<'e>(
         &self,
-        ctx: &NoGcCtx<'e>,
+        ctx: &mut NoGcCtx<'e>,
         bytes: &[u8],
         limit: u64,
     ) -> Result<Decoded<'e>, CodecError> {
@@ -230,7 +230,7 @@ impl CodecPlan<'_> {
 
     fn build<'e>(
         &self,
-        ctx: &NoGcCtx<'e>,
+        ctx: &mut NoGcCtx<'e>,
         bytes: &[u8],
         node: usize,
         offset: u32,

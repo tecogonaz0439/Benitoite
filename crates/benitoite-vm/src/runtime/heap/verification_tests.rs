@@ -188,7 +188,8 @@ fn random_reachability_matches_model_and_preserves_contents() {
                             let value = if op == 2 {
                                 ctx.alloc_cell(source)
                             } else {
-                                ctx.alloc_host(Host(ctx.new_slot(source)))
+                                let slot = ctx.new_slot(source);
+                                ctx.alloc_host(Host(slot))
                             };
                             let node = if op == 2 {
                                 Node::Cell(model(ctx, source))

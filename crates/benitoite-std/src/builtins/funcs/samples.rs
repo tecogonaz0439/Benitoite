@@ -331,7 +331,10 @@ mod tests {
         });
         assert_eq!(heap.stats().allocations, before);
 
-        let mut input = heap.epoch(|ctx| ctx.new_slot(ctx.alloc_str("ab", "test").unwrap()));
+        let mut input = heap.epoch(|ctx| {
+            let held = ctx.alloc_str("ab", "test").unwrap();
+            ctx.new_slot(held)
+        });
         let before = heap.stats().allocations;
         heap.epoch(|ctx| {
             let value = ctx.load(&input);

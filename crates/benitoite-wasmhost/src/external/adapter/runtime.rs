@@ -146,7 +146,7 @@ pub(in crate::external) fn call<'e>(
     runtime: &mut ExternalRuntime,
     binding: &Binding,
     spec: &ExternalSpec,
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     args: &[Value<'e>],
     limits: Limits,
     usage: &mut Option<crate::external::stats::CallUsage>,

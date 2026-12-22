@@ -22,7 +22,7 @@ builtin! {
         let checked = check_at(
             &env,
             AtOriginal::Text(super::string(&ctx, pattern)?.to_owned()),
-            super::string(&ctx, path)?,
+            &super::string(&ctx, path)?,
             bound,
         );
         let (tag, value) = match checked {
@@ -35,7 +35,7 @@ builtin! {
             Ok(Target::Host(_) | Target::Endpoint(_)) => {
                 return Err(Stop::Internal(text::TARGET.into()));
             }
-            Err(detail) => (tags::RESULT_ERROR, alloc_at_error(&ctx, &detail)?),
+            Err(detail) => (tags::RESULT_ERROR, alloc_at_error(&mut ctx, &detail)?),
         };
         ctx.alloc_fields(FieldsKind::Ctor, tag, &[value])
     }
@@ -366,7 +366,10 @@ fn failure(failure: AtFailure) -> Tree {
 }
 
 /// Lean の Detail.publicTree / ScopePublic.detailTree? の九欄を同じ順で写す。
-pub(crate) fn alloc_at_error<'e>(ctx: &ValueCtx<'e>, detail: &AtDetail) -> Result<Value<'e>, Stop> {
+pub(crate) fn alloc_at_error<'e>(
+    ctx: &mut ValueCtx<'e>,
+    detail: &AtDetail,
+) -> Result<Value<'e>, Stop> {
     let tree = con(
         tags::SCOPE_ERROR_AT,
         vec![con(
@@ -413,7 +416,7 @@ fn validate_size(tree: &Tree) -> Result<(), Stop> {
     Ok(())
 }
 
-fn allocate<'e>(ctx: &ValueCtx<'e>, tree: &Tree) -> Result<Value<'e>, Stop> {
+fn allocate<'e>(ctx: &mut ValueCtx<'e>, tree: &Tree) -> Result<Value<'e>, Stop> {
     enum Work<'a> {
         Visit(&'a Tree),
         Finish(&'a Tree, usize),
@@ -824,7 +827,7 @@ mod tests {
     fn public_tree_follows_lean_detail_public_tree() {
         let mut heap = Heap::new(HeapConfig::default());
         heap.epoch(|ctx| {
-            let ctx: &ValueCtx<'_> = ctx;
+            let ctx: &mut ValueCtx<'_> = ctx;
             let tree = PathPattern::parse("/a/**").unwrap();
             let exact = PathPattern::parse("/b").unwrap();
             let expr = RangeExpr::Based(PathBase::Work, tree.clone());
@@ -850,7 +853,10 @@ mod tests {
                     ..detail()
                 };
                 assert_eq!(
-                    observe(ctx, alloc_at_error(ctx, &d).unwrap()),
+                    {
+                        let held = alloc_at_error(ctx, &d).unwrap();
+                        observe(ctx, held)
+                    },
                     c(
                         6,
                         vec![c(
@@ -884,7 +890,10 @@ mod tests {
                 target_base: Some(PathBase::Home),
             };
             assert_eq!(
-                observe(ctx, alloc_at_error(ctx, &d).unwrap()),
+                {
+                    let held = alloc_at_error(ctx, &d).unwrap();
+                    observe(ctx, held)
+                },
                 c(
                     6,
                     vec![c(
@@ -913,7 +922,10 @@ mod tests {
                 resolved_patterns: Some(vec![]),
                 ..detail()
             };
-            let observed = observe(ctx, alloc_at_error(ctx, &d).unwrap());
+            let observed = {
+                let held = alloc_at_error(ctx, &d).unwrap();
+                observe(ctx, held)
+            };
             assert_eq!(observed["fields"][0]["fields"][1], c(1, vec![c(2, vec![])]));
             assert_eq!(observed["fields"][0]["fields"][5], some(list(vec![])));
             assert_ne!(observed["fields"][0]["fields"][5], none());
@@ -1022,7 +1034,10 @@ mod tests {
                     resolved_patterns: Some(vec![r]),
                     ..detail()
                 };
-                let observed = observe(ctx, alloc_at_error(ctx, &d).unwrap());
+                let observed = {
+                    let held = alloc_at_error(ctx, &d).unwrap();
+                    observe(ctx, held)
+                };
                 assert_eq!(
                     observed["fields"][0]["fields"][3],
                     some(c(0, vec![expected.clone()]))
@@ -1077,7 +1092,10 @@ mod tests {
                     resolved_target: Some(t),
                     ..detail()
                 };
-                let observed = observe(ctx, alloc_at_error(ctx, &d).unwrap());
+                let observed = {
+                    let held = alloc_at_error(ctx, &d).unwrap();
+                    observe(ctx, held)
+                };
                 assert_eq!(
                     observed["fields"][0]["fields"][4],
                     some(c(0, vec![expected.clone()]))
@@ -1090,7 +1108,10 @@ mod tests {
                 target_base: Some(PathBase::Cwd),
                 ..detail()
             };
-            let observed = observe(ctx, alloc_at_error(ctx, &d).unwrap());
+            let observed = {
+                let held = alloc_at_error(ctx, &d).unwrap();
+                observe(ctx, held)
+            };
             assert_eq!(
                 observed["fields"][0]["fields"][4],
                 some(c(1, vec![list(vec![json!("local")])]))
@@ -1102,7 +1123,10 @@ mod tests {
                 original_pattern: AtOriginal::Text(original.clone()),
                 ..detail()
             };
-            let observed = observe(ctx, alloc_at_error(ctx, &d).unwrap());
+            let observed = {
+                let held = alloc_at_error(ctx, &d).unwrap();
+                observe(ctx, held)
+            };
             assert_eq!(
                 observed["fields"][0]["fields"][1],
                 c(0, vec![json!(original)])
@@ -1121,7 +1145,10 @@ mod tests {
                 ]),
                 ..detail()
             };
-            let observed = observe(ctx, alloc_at_error(ctx, &d).unwrap());
+            let observed = {
+                let held = alloc_at_error(ctx, &d).unwrap();
+                observe(ctx, held)
+            };
             let atoms = observed["fields"][0]["fields"][5]["fields"][0]["list"]
                 .as_array()
                 .unwrap();

@@ -50,7 +50,7 @@ impl HostData for ListBuilderData {
 }
 
 /// 空の Host を作る。値は呼び出し側が区間内で専用の根へ保存する。
-pub(crate) fn new<'e>(ctx: &NoGcCtx<'e>, kind: BuilderClass) -> Result<Value<'e>, Stop> {
+pub(crate) fn new<'e>(ctx: &mut NoGcCtx<'e>, kind: BuilderClass) -> Result<Value<'e>, Stop> {
     Ok(match kind {
         BuilderClass::String => ctx.alloc_host(StringBuilderData {
             buffer: String::new(),
@@ -304,7 +304,7 @@ fn apply_with<'e>(
 }
 
 fn read<'e>(
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     kind: BuilderClass,
     op: BuilderOp,
     receiver: Value<'e>,
@@ -358,15 +358,11 @@ fn read<'e>(
             if count != 0 {
                 reservation.vector(&mut buffer, request(kind, function, data.buffer.len())?)?;
             }
-            for slot in &data.buffer {
-                buffer.push(ctx.new_slot(ctx.load(slot)));
+            let values: Vec<Value<'e>> = data.buffer.iter().map(|slot| ctx.load(slot)).collect();
+            for &value in &values {
+                buffer.push(ctx.new_slot(value));
             }
-            let result = list::from_iter_exact(
-                ctx,
-                count,
-                buffer.iter().map(|slot| ctx.load(slot)),
-                function,
-            );
+            let result = list::from_iter_exact(ctx, count, values.into_iter(), function);
             ctx.discard(buffer);
             result
         }

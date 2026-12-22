@@ -233,7 +233,8 @@ builtin! {
     /// `%Decimal.negate` の本体。
     name = "%Decimal.negate",
     pure fn decimal_negate(ctx, a: Value<'e>) -> Value<'e> {
-        Ok(ctx.alloc_decimal(super::decimal::operand(&ctx, a)?.negate()))
+        let value = super::decimal::operand(&ctx, a)?.negate();
+        Ok(ctx.alloc_decimal(value))
     }
 }
 
@@ -489,7 +490,7 @@ pub(super) mod tests {
     }
     pub(in crate::builtins::funcs) use direct;
 
-    pub(in crate::builtins::funcs) fn d<'e>(ctx: &ValueCtx<'e>, text: &str) -> Value<'e> {
+    pub(in crate::builtins::funcs) fn d<'e>(ctx: &mut ValueCtx<'e>, text: &str) -> Value<'e> {
         let (text, negative) = text.strip_prefix('-').map_or((text, false), |s| (s, true));
         let d = Decimal::parse_literal(text).expect("valid test Decimal");
         ctx.alloc_decimal(if negative { d.negate() } else { d })

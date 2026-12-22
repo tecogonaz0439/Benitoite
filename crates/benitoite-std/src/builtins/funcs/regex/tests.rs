@@ -11,7 +11,7 @@ use benitoite_vm::runtime::heap::{CtorTag, Heap, HeapConfig};
 use benitoite_vm::runtime::sched::testing::ScheduleHandle;
 use benitoite_vm::vm::builtin_iface::{CallCtx, PureCtx};
 
-fn text<'e>(ctx: &ValueCtx<'e>, s: &str) -> Value<'e> {
+fn text<'e>(ctx: &mut ValueCtx<'e>, s: &str) -> Value<'e> {
     ctx.alloc_str(s, "test").unwrap()
 }
 

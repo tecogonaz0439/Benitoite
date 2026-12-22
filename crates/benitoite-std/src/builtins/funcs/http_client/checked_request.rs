@@ -172,7 +172,7 @@ pub(super) fn matches_endpoint(url: &str, retained: &Endpoint) -> bool {
 }
 
 fn scope_error<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     failure: Failure,
     pattern: Value<'e>,
     host: Value<'e>,
@@ -204,7 +204,7 @@ fn scope_error<'e>(
 }
 
 fn check<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     pattern: Value<'e>,
     minimum: i64,
     maximum: i64,
@@ -307,7 +307,7 @@ builtin! {
         if !range.fits_kind(benitoite_core::types::scope::Kind::Endpoint) {
             return Err(Stop::Internal("HTTP check requires an endpoint range".into()));
         }
-        check(&ctx, host_pattern, minimum_port, maximum_port, request, range)
+        check(&mut ctx, host_pattern, minimum_port, maximum_port, request, range)
     }
 }
 

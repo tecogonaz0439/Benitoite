@@ -72,10 +72,10 @@ builtin! {
                 let (line, column) = position.unwrap_or_else(|| (
                     error.line(), character_column(input, error.line(), error.column())
                 ));
-                return error_value(&ctx, line, column, reason);
+                return error_value(&mut ctx, line, column, reason);
             }
         };
-        let value = convert(&ctx, &parsed)?;
+        let value = convert(&mut ctx, &parsed)?;
         ctx.alloc_fields(FieldsKind::Ctor, tags::RESULT_OK, &[value])
     }
 }
@@ -92,7 +92,7 @@ fn character_column(input: &str, line: usize, column: usize) -> usize {
 }
 
 fn error_value<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     line: usize,
     column: usize,
     reason: &str,
@@ -310,7 +310,7 @@ impl<'de> Visitor<'de> for &mut NumberState<'_> {
     }
 }
 
-fn ctor<'e>(ctx: &ValueCtx<'e>, tag: u32, value: Value<'e>) -> Result<Value<'e>, Stop> {
+fn ctor<'e>(ctx: &mut ValueCtx<'e>, tag: u32, value: Value<'e>) -> Result<Value<'e>, Stop> {
     ctx.alloc_fields(FieldsKind::Ctor, tag, &[value])
 }
 
@@ -320,7 +320,7 @@ enum Convert<'a> {
     Object(&'a BTreeMap<String, JsonMaterial>),
 }
 
-fn convert<'e>(ctx: &ValueCtx<'e>, root: &JsonMaterial) -> Result<Value<'e>, Stop> {
+fn convert<'e>(ctx: &mut ValueCtx<'e>, root: &JsonMaterial) -> Result<Value<'e>, Stop> {
     let mut work = vec![Convert::Visit(root)];
     let mut values = Vec::new();
     while let Some(step) = work.pop() {
@@ -335,11 +335,10 @@ fn convert<'e>(ctx: &ValueCtx<'e>, root: &JsonMaterial) -> Result<Value<'e>, Sto
                     };
                     ctor(ctx, tag, value)?
                 }
-                JsonMaterial::String(s) => ctor(
-                    ctx,
-                    tags::JSON_VALUE_STRING,
-                    ctx.alloc_str(s, "Json.parse")?,
-                )?,
+                JsonMaterial::String(s) => {
+                    let text = ctx.alloc_str(s, "Json.parse")?;
+                    ctor(ctx, tags::JSON_VALUE_STRING, text)?
+                }
                 JsonMaterial::Array(items) => {
                     CheckedLen::elements(super::count(items.len())?, "Json.parse")?;
                     work.push(Convert::Array(items.len()));
@@ -359,11 +358,8 @@ fn convert<'e>(ctx: &ValueCtx<'e>, root: &JsonMaterial) -> Result<Value<'e>, Sto
                     .checked_sub(count)
                     .ok_or_else(|| Stop::Internal("JSON array conversion stack".into()))?;
                 let items = values.split_off(start);
-                ctor(
-                    ctx,
-                    tags::JSON_VALUE_ARRAY,
-                    list::from_values(ctx, &items, "Json.parse")?,
-                )?
+                let list = list::from_values(ctx, &items, "Json.parse")?;
+                ctor(ctx, tags::JSON_VALUE_ARRAY, list)?
             }
             Convert::Object(object) => {
                 let start = values
@@ -375,11 +371,8 @@ fn convert<'e>(ctx: &ValueCtx<'e>, root: &JsonMaterial) -> Result<Value<'e>, Sto
                 for (key, value) in object.keys().zip(items) {
                     pairs.push((ctx.alloc_str(key, "Json.parse")?, value));
                 }
-                ctor(
-                    ctx,
-                    tags::JSON_VALUE_OBJECT,
-                    map::map_from_sorted(ctx, &pairs, "Json.parse")?,
-                )?
+                let map = map::map_from_sorted(ctx, &pairs, "Json.parse")?;
+                ctor(ctx, tags::JSON_VALUE_OBJECT, map)?
             }
         };
         values.push(value);
@@ -393,7 +386,7 @@ builtin! {
     /// `Json.stringify` の本体（設計書 03-08「Json」）。
     name = "Json.stringify",
     pure fn stringify(ctx, arg0: Value<'e>) -> Value<'e> {
-        write_json(&ctx, arg0, false, "Json.stringify")
+        write_json(&mut ctx, arg0, false, "Json.stringify")
     }
 }
 
@@ -401,7 +394,7 @@ builtin! {
     /// `Json.stringifyPretty` の本体（設計書 03-08「Json」）。
     name = "Json.stringifyPretty",
     pure fn stringify_pretty(ctx, arg0: Value<'e>) -> Value<'e> {
-        write_json(&ctx, arg0, true, "Json.stringifyPretty")
+        write_json(&mut ctx, arg0, true, "Json.stringifyPretty")
     }
 }
 
@@ -431,7 +424,7 @@ pub(super) fn quoted(buf: &mut StrBuf, s: &str) -> Result<(), Stop> {
 }
 
 fn write_json<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     root: Value<'e>,
     pretty: bool,
     function: &'static str,
