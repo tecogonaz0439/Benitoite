@@ -358,7 +358,7 @@ fn read<'e>(
             let count = u64::try_from(data.buffer.len()).unwrap_or(u64::MAX);
             CheckedLen::elements(count, function)?;
             // 作業用の並びは予約した `Vec<Value>` 一つである（予約の大きさは `Slot` で計るが、`Value` と同じ
-            // 大きさであることを下の const で確かめる）。この腕は安全点を挟まない: 読み出し（`ctx.load`）と
+            // 大きさであることを `limit` の前の const で確かめる）。この腕は安全点を挟まない: 読み出し（`ctx.load`）と
             // 一覧の構築（`from_iter_exact`）の間に回収の機会は無く、元のビルダーが要素を持ち続けるので、
             // 区間の中の `Value` の写しは根にも参照の開始の通知（H6）にも入れなくてよい。
             let mut values: Vec<Value<'e>> = Vec::new();

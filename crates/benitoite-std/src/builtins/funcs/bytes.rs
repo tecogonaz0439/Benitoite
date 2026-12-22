@@ -448,9 +448,9 @@ mod tests {
                     i64::try_from(bytes.len()).unwrap()
                 );
                 let integer_value = {
-                    let held7 =
+                    let built =
                         call!(pure, from_integers, bytes_list(&mut pure, bytes, true)).unwrap();
-                    option_value(&pure, held7)
+                    option_value(&pure, built)
                 }
                 .unwrap();
                 assert_eq!(pure.bytes(integer_value), Some(bytes));
@@ -600,9 +600,9 @@ mod tests {
                 }
                 .unwrap(),
                 {
-                    let held4 =
+                    let decoded =
                         call!(pure, from_binary, &pure.str(binary).unwrap().to_owned()).unwrap();
-                    option_value(&pure, held4)
+                    option_value(&pure, decoded)
                 }
                 .unwrap(),
             ] {
@@ -671,9 +671,9 @@ mod tests {
             assert_eq!(pure.bytes(part).unwrap(), suffix);
             assert_eq!(
                 {
-                    let held2 =
+                    let read =
                         call!(pure, get, &pure.bytes(joined).unwrap().to_vec(), 8191).unwrap();
-                    option_value(&pure, held2)
+                    option_value(&pure, read)
                 }
                 .unwrap()
                 .as_byte(),
@@ -739,9 +739,8 @@ mod tests {
                         };
                         assert_eq!(bytes, expected);
                         let got = {
-                            let held25 =
-                                call!(pure, read_unsigned, &bytes, 0, count, order).unwrap();
-                            option_value(&pure, held25)
+                            let read = call!(pure, read_unsigned, &bytes, 0, count, order).unwrap();
+                            option_value(&pure, read)
                         }
                         .unwrap();
                         assert_eq!(got.as_int(), Some(n));
@@ -749,10 +748,10 @@ mod tests {
                         padded.extend_from_slice(&bytes);
                         padded.push(99);
                         let got = {
-                            let held24 =
+                            let read =
                                 call!(pure, read_unsigned, padded.as_slice(), 1, count, order)
                                     .unwrap();
-                            option_value(&pure, held24)
+                            option_value(&pure, read)
                         }
                         .unwrap();
                         assert_eq!(got.as_int(), Some(n));
@@ -767,10 +766,10 @@ mod tests {
                     if count < 8 {
                         assert!(
                             {
-                                let held22 =
+                                let encoded =
                                     call!(pure, from_unsigned, unsigned_max + 1, count, order)
                                         .unwrap();
-                                option_value(&pure, held22)
+                                option_value(&pure, encoded)
                             }
                             .is_none()
                         );
@@ -831,17 +830,17 @@ mod tests {
                     );
                     assert!(
                         {
-                            let held16 =
+                            let read =
                                 call!(pure, read_unsigned, &[0; 8][..], 0, count, order).unwrap();
-                            option_value(&pure, held16)
+                            option_value(&pure, read)
                         }
                         .is_none()
                     );
                     assert!(
                         {
-                            let held15 =
+                            let read =
                                 call!(pure, read_signed, &[0; 8][..], 0, count, order).unwrap();
-                            option_value(&pure, held15)
+                            option_value(&pure, read)
                         }
                         .is_none()
                     );
@@ -849,19 +848,18 @@ mod tests {
                 for (offset, count) in [(-1, 1), (8, 1), (9, 1), (1, 8), (i64::MAX, 8)] {
                     assert!(
                         {
-                            let held14 =
+                            let read =
                                 call!(pure, read_unsigned, &[0; 8][..], offset, count, order)
                                     .unwrap();
-                            option_value(&pure, held14)
+                            option_value(&pure, read)
                         }
                         .is_none()
                     );
                     assert!(
                         {
-                            let held13 =
-                                call!(pure, read_signed, &[0; 8][..], offset, count, order)
-                                    .unwrap();
-                            option_value(&pure, held13)
+                            let read = call!(pure, read_signed, &[0; 8][..], offset, count, order)
+                                .unwrap();
+                            option_value(&pure, read)
                         }
                         .is_none()
                     );
@@ -880,9 +878,8 @@ mod tests {
                 );
                 assert!(
                     {
-                        let held11 =
-                            call!(pure, read_unsigned, &[255; 8][..], 0, 8, order).unwrap();
-                        option_value(&pure, held11)
+                        let read = call!(pure, read_unsigned, &[255; 8][..], 0, 8, order).unwrap();
+                        option_value(&pure, read)
                     }
                     .is_none()
                 );

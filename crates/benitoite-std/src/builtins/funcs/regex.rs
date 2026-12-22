@@ -213,31 +213,36 @@ builtin! {
     }
 }
 
-// 全件の探索と展開を避け、先頭の一致だけを置き換える長さを先に確かめる。
+// 先頭の一致を一度だけ探し、置き換えた後の長さを先に確かめる。
 // 結果の確保より先に上限を検査する（設計書 03-08「Regex」、
 // 02-09「Single-operation value size limits」）。
+// 一致しなければ入力を写さず、呼び出し側が入力をそのまま新しい文字列として確保する。
 // 結果の文字列は文脈を借りたまま作り、確保は呼び出し側で借用を終えてから行う。
+enum Replacement {
+    Unchanged,
+    Changed(String),
+}
+
 fn replace(
     pattern: &::regex::Regex,
     text: &str,
     replacement: &str,
     function: &'static str,
-) -> Result<String, Stop> {
-    let mut removed = 0u64;
-    let mut count = 0u64;
-    let matches = pattern.find_iter(text).take(1);
-    for m in matches {
-        removed = removed.saturating_add(super::count(m.len())?);
-        count = count.saturating_add(1);
-    }
+) -> Result<Replacement, Stop> {
+    let Some(m) = pattern.find(text) else {
+        CheckedLen::bytes(super::count(text.len())?, function)?;
+        return Ok(Replacement::Unchanged);
+    };
     let remaining = super::count(text.len())?
-        .checked_sub(removed)
+        .checked_sub(super::count(m.len())?)
         .ok_or_else(|| Stop::Internal("Regex matches overlap".into()))?;
-    let len = remaining.saturating_add(count.saturating_mul(super::count(replacement.len())?));
+    let len = remaining.saturating_add(super::count(replacement.len())?);
     CheckedLen::bytes(len, function)?;
-    Ok(pattern
-        .replacen(text, 1, ::regex::NoExpand(replacement))
-        .into_owned())
+    let mut out = String::with_capacity(usize::try_from(len).unwrap_or(0));
+    out.push_str(&text[..m.start()]);
+    out.push_str(replacement);
+    out.push_str(&text[m.end()..]);
+    Ok(Replacement::Changed(out))
 }
 
 builtin! {
@@ -248,7 +253,15 @@ builtin! {
             let (pattern, text, replacement) = (pattern(&ctx, arg0)?, string(&ctx, arg1)?, string(&ctx, arg2)?);
             replace(&pattern.regex, text, replacement, "Regex.replaceFirst")?
         };
-        ctx.alloc_str(&result, "Regex.replaceFirst")
+        match result {
+            Replacement::Changed(text) => ctx.alloc_str(&text, "Regex.replaceFirst"),
+            Replacement::Unchanged => {
+                let text = ctx
+                    .str_arg(arg1)
+                    .ok_or_else(|| Stop::Internal("Regex expected String".into()))?;
+                ctx.alloc_str(&text, "Regex.replaceFirst")
+            }
+        }
     }
 }
 
