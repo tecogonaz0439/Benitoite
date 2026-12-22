@@ -1,0 +1,1016 @@
+//! `unsafe` を書かないヒープの内部の層（機能 `heap-safe`。設計書 02-09「Memory management」）。
+//! 今の内部の層（`core.rs`）と同じ関数を、世代付きの添字の表（`safe_arena.rs`）の上に書く。
+//! 守る不変条件: `runtime::heap` の先頭の一覧の H1〜H12。次の項目は、借用の規則と世代の照合が守る。
+//!
+//! H1・H2: 対象を取り除くのは `&mut HeapCore` を取る `collect` と `free_object` だけである。区間は
+//!   `&HeapCore` を借りるので、区間の中で返した中身の参照は区間の終わりまで正しい（`safe_arena.rs` の S1）。
+//! H4・H5: 呼び出す側の契約のままだが、破っても未定義の動作にならない。古い添字は世代の照合で必ず見つけ、
+//!   `HeapFaultKind::StaleReference` を記録して `None`（`Slot` の読み出しは `Value::Unit`）を返す。
+//! H7・H8: Host の Rust の値は `HeapCore` と別の `HostStore` に置く。共有の参照は `&HostStore`、
+//!   可変の参照は `&mut HostStore` からだけ作る。`NoGcCtx` が `&mut HostStore` を持ち、`host_mut` の閉包へ渡す
+//!   `SlotOps`・`ValueCtx` は `HostStore` を持たない。`ObjRef` は `PhantomData<*const ()>` で `Send` でない。
+//! H12: 文字列の中身は `Box<str>` に置く。
+//! O9: 生存対象の課金の合計は `current_bytes` と等しい。`commit`・`free_inner`・`recharge_host` だけが揃えて直す。
+//! 量の計算は今の内部の層と同じ式（頭 32 バイト、16 バイトへの切り上げ、大きさ別の区分）で行う。
+
+#![forbid(unsafe_code)]
+
+#[path = "safe_arena.rs"]
+mod arena;
+#[path = "safe_collect.rs"]
+mod collect;
+#[cfg(test)]
+#[path = "safe_mode_tests.rs"]
+mod mode_tests;
+#[cfg(test)]
+#[path = "safe_tests.rs"]
+mod tests;
+
+use std::alloc::Layout;
+use std::any::Any;
+use std::cell::{Cell, RefCell};
+use std::sync::atomic::{AtomicU32, Ordering};
+
+use super::slot::{HeapNo, Slot};
+use super::stats::{HeapConfig, HeapFault, HeapFaultKind, HeapStats};
+use super::trace::Trace;
+use super::value::{Epoch, FieldsKind, HostData, ObjId, ObjKind, ObjRef, OpaqueData, Value};
+use crate::runtime::Stop;
+use arena::Arena;
+pub(super) use arena::ObjAddr;
+use benitoite_core::base::Decimal;
+
+// Heap::new が呼ぶ内部の初期化だけが増やす（設計書 02-09「Memory management」）。
+static NEXT_HEAP_NO: AtomicU32 = AtomicU32::new(1);
+
+/// 今の内部の層の頭の大きさ。量の計算を今のヒープと揃えるために使う。
+const HEADER_BYTES: usize = 32;
+const ALIGN: usize = 16;
+#[cfg(not(feature = "heap-per-object"))]
+const SIZE_CLASSES: [usize; 14] = [
+    32, 64, 96, 128, 192, 256, 384, 512, 768, 1024, 1536, 2048, 3072, 4096,
+];
+
+/// 区間の寿命を外した値だけを内部に保ち、書き込みは公開層の障壁を経由する（H6・H7）。
+/// 量の計算で今の内部の層と同じ大きさになるよう、同じ欄の並びにする。
+#[repr(C)]
+pub(in crate::runtime::heap) struct CellPayload {
+    pub(in crate::runtime::heap) value: Cell<Value<'static>>,
+    pub(in crate::runtime::heap) version: Cell<u64>,
+}
+
+enum Payload {
+    Str(Box<str>),
+    Bytes(Box<[u8]>),
+    Decimal(Decimal),
+    Fields(Box<[Value<'static>]>),
+    Cell(CellPayload),
+    Opaque(Box<dyn OpaqueData>),
+    /// `HostStore` の中の位置
+    Host(ObjAddr),
+}
+
+struct Object {
+    kind: ObjKind,
+    len: u32,
+    tag: u32,
+    serial: u64,
+    charged: Cell<u64>,
+    payload: Payload,
+}
+
+/// Host の対象の Rust の値の表（H7・H8）。`Heap` が持ち、区間の中では `NoGcCtx` が可変で借りる。
+pub(in crate::runtime::heap) struct HostStore {
+    hosts: Arena<Box<dyn HostData>>,
+}
+
+impl HostStore {
+    pub(in crate::runtime::heap) fn new() -> Self {
+        Self {
+            hosts: Arena::new(),
+        }
+    }
+}
+
+/// 回収の要求の状態（今の `mark_sweep.rs` の `State` と同じ規則。設計書 02-09「Memory management」）。
+struct Mode {
+    config: HeapConfig,
+    allocated_bytes: Cell<u64>,
+    live_bytes: Cell<u64>,
+    signal: Cell<bool>,
+    requested: Cell<bool>,
+}
+
+impl Mode {
+    fn new(config: HeapConfig) -> Self {
+        Self {
+            config,
+            allocated_bytes: Cell::new(0),
+            live_bytes: Cell::new(0),
+            signal: Cell::new(config.stress),
+            requested: Cell::new(config.stress),
+        }
+    }
+    fn allocated(&self, bytes: u64) {
+        let allocated = self.allocated_bytes.get().checked_add(bytes);
+        self.allocated_bytes.set(allocated.unwrap_or(u64::MAX));
+        let threshold = self
+            .live_bytes
+            .get()
+            .checked_mul(u64::from(self.config.trigger_factor_percent))
+            .and_then(|scaled| scaled.checked_div(100))
+            .map(|scaled| scaled.max(self.config.trigger_min_bytes));
+        // 溢れたときは回収を遅らせない。
+        let reached = match (allocated, threshold) {
+            (Some(allocated), Some(threshold)) => allocated >= threshold,
+            _ => true,
+        };
+        if (self.config.stress || reached) && !self.requested.replace(true) {
+            self.signal.set(true);
+        }
+    }
+}
+
+#[cfg(test)]
+#[derive(Default)]
+struct Events {
+    retained: Cell<u64>,
+    released: Cell<u64>,
+}
+
+/// ヒープの状態。区間の中で `&HeapCore` から確保するので、変わる欄は内部の可変性で持つ。
+pub(super) struct HeapCore {
+    heap_no: HeapNo,
+    config: HeapConfig,
+    mode: Mode,
+    #[cfg(test)]
+    notifications: Events,
+    objects: Arena<Object>,
+    next_serial: Cell<u64>,
+    stats: RefCell<HeapStats>,
+    current_bytes: Cell<u64>,
+    fault: RefCell<Option<HeapFault>>,
+    /// `free_object` で取り除いた Host の対象の値の位置。次の `collect` で `HostStore` から捨てる。
+    orphan_hosts: Vec<ObjAddr>,
+}
+
+/// `Tracer` が `Slot` を知らせる相手（印付け、検証器の数え上げ）。
+pub(super) trait TraceSink {
+    fn core(&self) -> &HeapCore;
+    fn visit(&mut self, s: &Slot);
+    fn foreign_slot(&mut self) {}
+}
+
+/// 確保の前に計算して確かめた数。`commit` だけが反映する（O9）。
+struct Charge {
+    charged: u64,
+    current: u64,
+    allocations: u64,
+    allocated_bytes: u64,
+    serial: u64,
+    next_serial: u64,
+}
+
+impl HeapCore {
+    pub(super) fn new(mut config: HeapConfig) -> Self {
+        config.stress |= cfg!(feature = "gc-stress");
+        Self {
+            heap_no: HeapNo(NEXT_HEAP_NO.fetch_add(1, Ordering::Relaxed)),
+            config,
+            mode: Mode::new(config),
+            #[cfg(test)]
+            notifications: Events::default(),
+            objects: Arena::new(),
+            next_serial: Cell::new(1),
+            stats: RefCell::new(HeapStats::default()),
+            current_bytes: Cell::new(0),
+            fault: RefCell::new(None),
+            orphan_hosts: Vec::new(),
+        }
+    }
+
+    pub(super) fn config(&self) -> HeapConfig {
+        self.config
+    }
+    pub(super) fn stats(&self) -> HeapStats {
+        self.stats.borrow().clone()
+    }
+
+    pub(super) fn record_fault(&self, kind: HeapFaultKind, detail: &str) {
+        let mut fault = self.fault.borrow_mut();
+        if fault.is_none() {
+            *fault = Some(HeapFault {
+                kind,
+                detail: detail.into(),
+            });
+        }
+    }
+
+    pub(super) fn take_fault(&mut self) -> Option<HeapFault> {
+        self.fault.get_mut().take()
+    }
+
+    pub(super) fn object_ids(&self) -> Vec<ObjId> {
+        self.objects
+            .iter()
+            .map(|(_, object)| ObjId(object.serial))
+            .collect()
+    }
+
+    /// 値が指す生きている対象。古い添字なら不具合を記録して `None` を返す（H4・H5）。
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    fn object(&self, value: Value<'_>) -> Option<&Object> {
+        let object = value.as_obj()?;
+        let found = self.objects.get(object.addr());
+        if found.is_none() {
+            self.stale();
+        }
+        found
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn stale(&self) {
+        self.record_fault(
+            HeapFaultKind::StaleReference,
+            "object is dead or its allocation generation differs",
+        );
+    }
+
+    /// 対象を指す値が生きているか。古い添字なら不具合を記録する。
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    fn live(&self, object: ObjRef<'_>) -> bool {
+        let found = self.objects.get(object.addr()).is_some();
+        if !found {
+            self.stale();
+        }
+        found
+    }
+
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn kind(&self, value: Value<'_>) -> Option<ObjKind> {
+        self.object(value).map(|object| object.kind)
+    }
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn object_id(&self, value: Value<'_>) -> Option<ObjId> {
+        self.object(value).map(|object| ObjId(object.serial))
+    }
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn same_object(&self, a: Value<'_>, b: Value<'_>) -> bool {
+        let a = a.as_obj().filter(|object| self.live(*object));
+        let b = b.as_obj().filter(|object| self.live(*object));
+        match (a, b) {
+            (Some(a), Some(b)) => a.addr() == b.addr(),
+            (Some(_), None) | (None, Some(_)) | (None, None) => false,
+        }
+    }
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn fields_header(&self, value: Value<'_>) -> Option<(FieldsKind, u32)> {
+        let object = self.object(value)?;
+        if let ObjKind::Fields(kind) = object.kind {
+            Some((kind, object.tag))
+        } else {
+            None
+        }
+    }
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn len(&self, value: Value<'_>) -> Option<u32> {
+        self.object(value).map(|object| object.len)
+    }
+
+    /// 量の計算と回収の記録の更新を、確保の前に確かめる（O9）。
+    fn charge(&self, kind: ObjKind, len: u32, external: usize) -> Result<Charge, Stop> {
+        let capacity = charged_capacity(kind, len)?;
+        let charged = capacity
+            .checked_add(external)
+            .and_then(|n| u64::try_from(n).ok())
+            .ok_or_else(size_overflow)?;
+        let current = self
+            .current_bytes
+            .get()
+            .checked_add(charged)
+            .ok_or_else(size_overflow)?;
+        let stats = self.stats.borrow();
+        let allocations = stats.allocations.checked_add(1).ok_or_else(size_overflow)?;
+        let allocated_bytes = stats
+            .allocated_bytes
+            .checked_add(charged)
+            .ok_or_else(size_overflow)?;
+        let serial = self.next_serial.get();
+        let next_serial = serial.checked_add(1).ok_or_else(size_overflow)?;
+        if !self.objects.can_insert() {
+            return Err(size_overflow());
+        }
+        Ok(Charge {
+            charged,
+            current,
+            allocations,
+            allocated_bytes,
+            serial,
+            next_serial,
+        })
+    }
+
+    fn commit<'e>(
+        &'e self,
+        _epoch: Epoch<'e>,
+        charge: Charge,
+        kind: ObjKind,
+        len: u32,
+        tag: u32,
+        payload: Payload,
+    ) -> Result<Value<'e>, Stop> {
+        let object = Object {
+            kind,
+            len,
+            tag,
+            serial: charge.serial,
+            charged: Cell::new(charge.charged),
+            payload,
+        };
+        let addr = self.objects.insert(object).map_err(|_| size_overflow())?;
+        self.next_serial.set(charge.next_serial);
+        {
+            let mut stats = self.stats.borrow_mut();
+            stats.allocations = charge.allocations;
+            stats.allocated_bytes = charge.allocated_bytes;
+            stats.peak_heap_bytes = stats.peak_heap_bytes.max(charge.current);
+        }
+        self.current_bytes.set(charge.current);
+        self.mode.allocated(charge.charged);
+        Ok(Value::Obj(ObjRef::from_addr(addr)))
+    }
+
+    fn allocate<'e>(
+        &'e self,
+        epoch: Epoch<'e>,
+        kind: ObjKind,
+        len: u32,
+        external: usize,
+        payload: Payload,
+    ) -> Result<Value<'e>, Stop> {
+        let charge = self.charge(kind, len, external)?;
+        self.commit(epoch, charge, kind, len, 0, payload)
+    }
+
+    pub(super) fn alloc_str<'e>(&'e self, epoch: Epoch<'e>, text: &str) -> Result<Value<'e>, Stop> {
+        let len = u32::try_from(text.len()).map_err(|_| size_overflow())?;
+        self.allocate(epoch, ObjKind::Str, len, 0, Payload::Str(Box::from(text)))
+    }
+    pub(super) fn alloc_str_parts<'e>(
+        &'e self,
+        epoch: Epoch<'e>,
+        len: u32,
+        parts: &[&str],
+    ) -> Result<Value<'e>, Stop> {
+        let size = usize::try_from(len).map_err(|_| size_overflow())?;
+        let total = parts
+            .iter()
+            .try_fold(0_usize, |sum, s| sum.checked_add(s.len()));
+        if total != Some(size) {
+            return Err(Stop::Internal("string parts length mismatch".into()));
+        }
+        let charge = self.charge(ObjKind::Str, len, 0)?;
+        let mut text = String::with_capacity(size);
+        for part in parts {
+            text.push_str(part);
+        }
+        self.commit(
+            epoch,
+            charge,
+            ObjKind::Str,
+            len,
+            0,
+            Payload::Str(text.into_boxed_str()),
+        )
+    }
+    pub(super) fn alloc_str_space_padded<'e>(
+        &'e self,
+        epoch: Epoch<'e>,
+        len: u32,
+        before: usize,
+        s: &str,
+        after: usize,
+    ) -> Result<Value<'e>, Stop> {
+        let size = usize::try_from(len).map_err(|_| size_overflow())?;
+        let text_end = before.checked_add(s.len()).ok_or_else(size_overflow)?;
+        if text_end.checked_add(after) != Some(size) {
+            return Err(Stop::Internal("padded string length mismatch".into()));
+        }
+        let charge = self.charge(ObjKind::Str, len, 0)?;
+        let mut text = String::with_capacity(size);
+        text.extend(std::iter::repeat_n(' ', before));
+        text.push_str(s);
+        text.extend(std::iter::repeat_n(' ', after));
+        self.commit(
+            epoch,
+            charge,
+            ObjKind::Str,
+            len,
+            0,
+            Payload::Str(text.into_boxed_str()),
+        )
+    }
+    pub(super) fn alloc_bytes_with<'e>(
+        &'e self,
+        epoch: Epoch<'e>,
+        len: u32,
+        fill: impl FnOnce(&mut [u8]),
+    ) -> Result<Value<'e>, Stop> {
+        let size = usize::try_from(len).map_err(|_| size_overflow())?;
+        // 確保できるかを先に確かめる。fill は別の値を確保してよいので、表を借りずに一時の領域へ書かせる。
+        self.charge(ObjKind::Bytes, len, 0)?;
+        let mut bytes = vec![0_u8; size];
+        fill(&mut bytes);
+        self.allocate(
+            epoch,
+            ObjKind::Bytes,
+            len,
+            0,
+            Payload::Bytes(bytes.into_boxed_slice()),
+        )
+    }
+    pub(super) fn alloc_bytes<'e>(
+        &'e self,
+        epoch: Epoch<'e>,
+        bytes: &[u8],
+    ) -> Result<Value<'e>, Stop> {
+        let len = u32::try_from(bytes.len()).map_err(|_| size_overflow())?;
+        self.allocate(
+            epoch,
+            ObjKind::Bytes,
+            len,
+            0,
+            Payload::Bytes(Box::from(bytes)),
+        )
+    }
+    pub(super) fn alloc_fields<'e>(
+        &'e self,
+        epoch: Epoch<'e>,
+        kind: FieldsKind,
+        tag: u32,
+        items: &[Value<'e>],
+    ) -> Result<Value<'e>, Stop> {
+        for value in items {
+            if value.as_obj().is_some() && self.object(*value).is_none() {
+                return Err(Stop::Internal("field refers to an invalid object".into()));
+            }
+        }
+        let len = u32::try_from(items.len()).map_err(|_| size_overflow())?;
+        let charge = self.charge(ObjKind::Fields(kind), len, 0)?;
+        let values = items
+            .iter()
+            .map(|value| retime(*value, Epoch::new()))
+            .collect();
+        self.commit(
+            epoch,
+            charge,
+            ObjKind::Fields(kind),
+            len,
+            tag,
+            Payload::Fields(values),
+        )
+    }
+    pub(super) fn alloc_decimal<'e>(
+        &'e self,
+        epoch: Epoch<'e>,
+        value: Decimal,
+    ) -> Result<Value<'e>, Stop> {
+        self.allocate(epoch, ObjKind::Decimal, 1, 0, Payload::Decimal(value))
+    }
+    pub(super) fn alloc_cell<'e>(
+        &'e self,
+        epoch: Epoch<'e>,
+        value: Value<'e>,
+    ) -> Result<Value<'e>, Stop> {
+        if value.as_obj().is_some() && self.object(value).is_none() {
+            return Err(Stop::Internal("cell refers to an invalid object".into()));
+        }
+        let body = CellPayload {
+            value: Cell::new(retime(value, Epoch::new())),
+            version: Cell::new(0),
+        };
+        self.allocate(epoch, ObjKind::Cell, 1, 0, Payload::Cell(body))
+    }
+    pub(super) fn alloc_opaque<'e, T: OpaqueData>(
+        &'e self,
+        epoch: Epoch<'e>,
+        data: T,
+    ) -> Result<Value<'e>, Stop> {
+        // 箱の中身と、この対象だけが所有する別領域を一度だけ数える（設計書 02-09「Memory management」）。
+        let external = std::mem::size_of::<T>()
+            .checked_add(data.heap_bytes())
+            .ok_or_else(size_overflow)?;
+        self.allocate(
+            epoch,
+            ObjKind::Opaque,
+            1,
+            external,
+            Payload::Opaque(Box::new(data)),
+        )
+    }
+    pub(super) fn alloc_host<'e, T: HostData>(
+        &'e self,
+        epoch: Epoch<'e>,
+        hosts: &HostStore,
+        data: T,
+    ) -> Result<Value<'e>, Stop> {
+        let external = std::mem::size_of::<T>()
+            .checked_add(data.heap_bytes())
+            .ok_or_else(size_overflow)?;
+        // 量と添字を先に確かめ、Host の値を置いた後に確保が失敗しないようにする（O9）。
+        let charge = self.charge(ObjKind::Host, 1, external)?;
+        let data: Box<dyn HostData> = Box::new(data);
+        let addr = hosts.hosts.insert(data).map_err(|_| size_overflow())?;
+        self.commit(epoch, charge, ObjKind::Host, 1, 0, Payload::Host(addr))
+    }
+
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn bytes(&self, value: Value<'_>) -> Option<&[u8]> {
+        if let Payload::Bytes(bytes) = &self.object(value)?.payload {
+            Some(bytes)
+        } else {
+            None
+        }
+    }
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn str(&self, value: Value<'_>) -> Option<&str> {
+        if let Payload::Str(text) = &self.object(value)?.payload {
+            Some(text)
+        } else {
+            None
+        }
+    }
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn field<'e>(
+        &'e self,
+        epoch: Epoch<'e>,
+        value: Value<'e>,
+        i: u32,
+    ) -> Option<Value<'e>> {
+        if let Payload::Fields(values) = &self.object(value)?.payload {
+            let raw = *values.get(usize::try_from(i).ok()?)?;
+            Some(retime(raw, epoch))
+        } else {
+            None
+        }
+    }
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn decimal(&self, value: Value<'_>) -> Option<Decimal> {
+        if let Payload::Decimal(decimal) = &self.object(value)?.payload {
+            Some(*decimal)
+        } else {
+            None
+        }
+    }
+    pub(super) fn cell(&self, value: Value<'_>) -> Option<&CellPayload> {
+        if let Payload::Cell(body) = &self.object(value)?.payload {
+            Some(body)
+        } else {
+            None
+        }
+    }
+    pub(super) fn opaque<T: OpaqueData>(&self, value: Value<'_>) -> Option<&T> {
+        if let Payload::Opaque(data) = &self.object(value)?.payload {
+            let any: &dyn Any = data.as_ref();
+            any.downcast_ref()
+        } else {
+            None
+        }
+    }
+    fn host_addr(&self, value: Value<'_>) -> Option<ObjAddr> {
+        if let Payload::Host(addr) = &self.object(value)?.payload {
+            Some(*addr)
+        } else {
+            None
+        }
+    }
+    pub(super) fn host<'a, T: HostData>(
+        &'a self,
+        hosts: &'a HostStore,
+        value: Value<'_>,
+    ) -> Option<&'a T> {
+        let data = hosts.hosts.get(self.host_addr(value)?)?;
+        let any: &dyn Any = data.as_ref();
+        any.downcast_ref()
+    }
+
+    /// 安全点からだけ呼ぶ。Host の対象なら、その値は次の `collect` で `HostStore` から捨てる。
+    #[cfg(all(test, feature = "heap-verify"))]
+    pub(super) fn free_object(&mut self, object: ObjAddr) -> Result<(), Stop> {
+        if let Some(host) = self.free_inner(object)? {
+            self.orphan_hosts.push(host);
+        }
+        Ok(())
+    }
+
+    /// 対象を取り除き、課金の合計を直す（O9）。Host の対象なら、その値の位置を返す。
+    fn free_inner(&mut self, object: ObjAddr) -> Result<Option<ObjAddr>, Stop> {
+        let non_live = || Stop::Internal("cannot free a non-live object".into());
+        let charged = self.objects.get(object).ok_or_else(non_live)?.charged.get();
+        let current = self
+            .current_bytes
+            .get()
+            .checked_sub(charged)
+            .ok_or_else(size_overflow)?;
+        let frees = self
+            .stats
+            .get_mut()
+            .frees
+            .checked_add(1)
+            .ok_or_else(size_overflow)?;
+        let removed = self.objects.remove(object).ok_or_else(non_live)?;
+        self.stats.get_mut().frees = frees;
+        self.current_bytes.set(current);
+        let host = if let Payload::Host(host) = removed.payload {
+            Some(host)
+        } else {
+            None
+        };
+        Ok(host)
+    }
+}
+
+/// 頭と中身の大きさを今の内部の層と同じ式で数える（今の `layout.rs` と `alloc.rs` の `capacity`）。
+fn charged_capacity(kind: ObjKind, len: u32) -> Result<usize, Stop> {
+    let n = usize::try_from(len).map_err(|_| size_overflow())?;
+    let single = |layout: Layout| {
+        if len == 1 {
+            Ok(layout)
+        } else {
+            Err(size_overflow())
+        }
+    };
+    let body = match kind {
+        ObjKind::Str | ObjKind::Bytes => Layout::array::<u8>(n).map_err(|_| size_overflow())?,
+        ObjKind::Fields(_) => Layout::array::<Value<'static>>(n).map_err(|_| size_overflow())?,
+        ObjKind::Decimal => single(Layout::new::<Decimal>())?,
+        ObjKind::Cell => single(Layout::new::<CellPayload>())?,
+        ObjKind::Opaque => single(Layout::new::<Box<dyn OpaqueData>>())?,
+        ObjKind::Host => single(Layout::new::<Box<dyn HostData>>())?,
+    };
+    let header = Layout::from_size_align(HEADER_BYTES, ALIGN).map_err(|_| size_overflow())?;
+    let (layout, _) = header.extend(body).map_err(|_| size_overflow())?;
+    let layout = layout.pad_to_align();
+    u32::try_from(layout.size()).map_err(|_| size_overflow())?;
+    if layout.size() == 0 || layout.align() > ALIGN {
+        return Err(size_overflow());
+    }
+    let size = layout
+        .size()
+        .checked_add(ALIGN.saturating_sub(1))
+        .ok_or_else(size_overflow)?
+        & !ALIGN.saturating_sub(1);
+    Layout::from_size_align(size, ALIGN).map_err(|_| size_overflow())?;
+    #[cfg(not(feature = "heap-per-object"))]
+    if let Some(capacity) = SIZE_CLASSES.iter().find(|capacity| **capacity >= size) {
+        return Ok(*capacity);
+    }
+    Ok(size)
+}
+
+fn size_overflow() -> Stop {
+    Stop::Internal("heap allocation size or accounting overflow".into())
+}
+
+/// 生の値と区間内の値は同じ表現である。対象の位置に区間の印を付け直すだけである（O6）。
+#[cfg_attr(debug_assertions, inline)]
+#[cfg_attr(not(debug_assertions), inline(always))]
+fn retime<'a, 'e>(value: Value<'a>, epoch: Epoch<'e>) -> Value<'e> {
+    retime_checked(value, epoch, |_| true)
+}
+
+// 寿命の付け直しと対象の検査を同じ分岐で行い、即値の経路に検査を展開しない（H9、O6）。
+#[cfg_attr(debug_assertions, inline)]
+#[cfg_attr(not(debug_assertions), inline(always))]
+fn retime_checked<'a, 'e>(
+    value: Value<'a>,
+    _epoch: Epoch<'e>,
+    check: impl FnOnce(ObjRef<'a>) -> bool,
+) -> Value<'e> {
+    if let Value::Int(n) = value {
+        return Value::Int(n);
+    }
+    match value {
+        Value::Int(n) => Value::Int(n),
+        Value::Int8(n) => Value::Int8(n),
+        Value::Int16(n) => Value::Int16(n),
+        Value::Int32(n) => Value::Int32(n),
+        Value::UInt16(n) => Value::UInt16(n),
+        Value::UInt32(n) => Value::UInt32(n),
+        Value::UInt64(n) => Value::UInt64(n),
+        Value::Float32(n) => Value::Float32(n),
+        Value::Float(n) => Value::Float(n),
+        Value::Byte(n) => Value::Byte(n),
+        Value::Bool(n) => Value::Bool(n),
+        Value::Char(n) => Value::Char(n),
+        Value::Unit => Value::Unit,
+        Value::Tag(n) => Value::Tag(n),
+        Value::Resource(n) => Value::Resource(n),
+        Value::EmptyList => Value::EmptyList,
+        Value::EmptyMap => Value::EmptyMap,
+        Value::EmptySet => Value::EmptySet,
+        Value::Obj(r) => {
+            if !check(r) {
+                return Value::Unit;
+            }
+            Value::Obj(ObjRef::from_addr(r.addr()))
+        }
+    }
+}
+
+impl HeapCore {
+    /// 対象を読むより先に番号だけを比較する（H9）。
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn check_slot_heap(&self, slot: &Slot) -> bool {
+        let (_, heap) = slot.raw();
+        self.check_heap_no(heap)
+    }
+
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    fn check_heap_no(&self, heap: Option<HeapNo>) -> bool {
+        if heap.is_some_and(|heap| heap != self.heap_no) {
+            self.record_fault(HeapFaultKind::ForeignHeap, "slot belongs to another heap");
+            return false;
+        }
+        true
+    }
+
+    /// 番号を比べてから世代を照合する。食い違えば不具合を記録して `Value::Unit` を返す（H4・H9）。
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn slot_load<'e>(&self, slot: &Slot, epoch: Epoch<'e>) -> Value<'e> {
+        let (value, heap) = slot.raw();
+        retime_checked(value, epoch, |object| {
+            self.check_heap_no(heap) && self.live(object)
+        })
+    }
+
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    fn retain(&self, value: Value<'_>) {
+        #[cfg(test)]
+        if value.as_obj().is_some() {
+            self.notifications
+                .retained
+                .set(self.notifications.retained.get().saturating_add(1));
+        }
+        // マーク・スイープは参照の数を持たない。通知の境目だけを残す（H6）。
+        let _ = value;
+    }
+
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    fn release(&self, value: Value<'_>) {
+        #[cfg(test)]
+        if value.as_obj().is_some() {
+            self.notifications
+                .released
+                .set(self.notifications.released.get().saturating_add(1));
+        }
+        let _ = value;
+    }
+
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn slot_new_slot(&self, value: Value<'_>) -> Slot {
+        let mut slot = Slot::default();
+        self.retain(value);
+        slot.set_raw(retime(value, Epoch::new()), self.heap_no);
+        slot
+    }
+
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn slot_store(&self, dst: &mut Slot, value: Value<'_>) {
+        // 先に新しい参照の開始を知らせてから前の参照の終了を知らせる（H6）。
+        self.retain(value);
+        self.slot_release(dst);
+        dst.set_raw(retime(value, Epoch::new()), self.heap_no);
+    }
+
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn slot_release(&self, slot: &Slot) {
+        if slot.is_immediate() {
+            return;
+        }
+        let (value, heap) = slot.raw();
+        if self.check_heap_no(heap) {
+            self.release(value);
+        }
+    }
+
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn slot_clear(&self, dst: &mut Slot) {
+        self.slot_release(dst);
+        dst.set_raw(Value::Unit, self.heap_no);
+    }
+
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn slot_move_slot(&self, dst: &mut Slot, src: &mut Slot) {
+        self.slot_release(dst);
+        let (value, heap) = src.raw();
+        let value = if self.check_heap_no(heap) {
+            value
+        } else {
+            Value::Unit
+        };
+        dst.set_raw(value, self.heap_no);
+        src.set_raw(Value::Unit, self.heap_no);
+    }
+
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn slot_take<'e>(&self, src: &mut Slot, epoch: Epoch<'e>) -> Value<'e> {
+        let value = self.slot_load(src, epoch);
+        self.release(value);
+        src.set_raw(Value::Unit, self.heap_no);
+        value
+    }
+
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn collect_requested(&self) -> bool {
+        self.config.stress || self.mode.requested.get()
+    }
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn take_collect_signal(&self) -> bool {
+        self.mode.signal.replace(false)
+    }
+    pub(super) fn collect(&mut self, hosts: &mut HostStore, roots: &dyn Trace) {
+        collect::collect(self, hosts, roots);
+    }
+
+    pub(super) fn new_cell<'e>(&'e self, epoch: Epoch<'e>, value: Value<'e>) -> Value<'e> {
+        self.infallible_allocation(self.alloc_cell(epoch, value))
+    }
+    pub(super) fn new_host<'e, T: HostData>(
+        &'e self,
+        epoch: Epoch<'e>,
+        hosts: &HostStore,
+        data: T,
+    ) -> Value<'e> {
+        self.infallible_allocation(self.alloc_host(epoch, hosts, data))
+    }
+    pub(super) fn new_opaque<'e, T: OpaqueData>(&'e self, epoch: Epoch<'e>, data: T) -> Value<'e> {
+        self.infallible_allocation(self.alloc_opaque(epoch, data))
+    }
+    pub(super) fn new_decimal<'e>(&'e self, epoch: Epoch<'e>, d: Decimal) -> Value<'e> {
+        self.infallible_allocation(self.alloc_decimal(epoch, d))
+    }
+    fn infallible_allocation<'e>(&self, value: Result<Value<'e>, Stop>) -> Value<'e> {
+        match value {
+            Ok(value) => value,
+            Err(error) => {
+                self.record_fault(
+                    HeapFaultKind::CorruptHeader,
+                    &format!("cannot allocate heap object: {error:?}"),
+                );
+                Value::Unit
+            }
+        }
+    }
+    pub(super) fn cell_get<'e>(&self, epoch: Epoch<'e>, cell: Value<'e>) -> Option<Value<'e>> {
+        let value = self.cell(cell)?.value.get();
+        if value.as_obj().is_some() && self.object(value).is_none() {
+            return None;
+        }
+        Some(retime(value, epoch))
+    }
+    pub(super) fn cell_set(&self, cell: Value<'_>, value: Value<'_>) -> Result<(), Stop> {
+        let body = self
+            .cell(cell)
+            .ok_or_else(|| Stop::Internal("value is not a cell".into()))?;
+        let version = body
+            .version
+            .get()
+            .checked_add(1)
+            .ok_or_else(|| Stop::Internal("cell version overflow".into()))?;
+        self.retain(value);
+        self.release(body.value.get());
+        // 書き込みの障壁を置く唯一の箇所（H7、設計書 02-09「Memory management」）。
+        body.value.set(retime(value, Epoch::new()));
+        body.version.set(version);
+        Ok(())
+    }
+
+    /// 呼び出す公開層は NoGcCtx を可変借用し、`&mut HostStore` をここへ渡す（H7・O8）。
+    pub(super) fn with_host_mut<T: HostData, R>(
+        &self,
+        hosts: &mut HostStore,
+        value: Value<'_>,
+        f: impl FnOnce(&mut T) -> R,
+    ) -> Option<R> {
+        let addr = self.host_addr(value)?;
+        let data = hosts.hosts.get_mut(addr)?;
+        let before = data.heap_bytes();
+        let any: &mut dyn Any = data.as_mut();
+        // Host の書き込みの障壁は、この可変借用を渡す一か所に置く（H7）。
+        let result = f(any.downcast_mut()?);
+        let after = data.heap_bytes();
+        if before != after {
+            self.recharge_host(value, before, after);
+        }
+        Some(result)
+    }
+
+    // Host の容量の増減を記録と合計に反映し、両者の一致（O9）を保つ。
+    fn recharge_host(&self, value: Value<'_>, before: usize, after: usize) {
+        let updated = (|| {
+            let object = self.object(value)?;
+            let growing = after > before;
+            let diff = if growing {
+                after.checked_sub(before)?
+            } else {
+                before.checked_sub(after)?
+            };
+            let diff = u64::try_from(diff).ok()?;
+            if growing {
+                let charged = object.charged.get().checked_add(diff)?;
+                let current = self.current_bytes.get().checked_add(diff)?;
+                let mut stats = self.stats.borrow_mut();
+                let allocated = stats.allocated_bytes.checked_add(diff)?;
+                object.charged.set(charged);
+                self.current_bytes.set(current);
+                stats.allocated_bytes = allocated;
+                stats.peak_heap_bytes = stats.peak_heap_bytes.max(current);
+                drop(stats);
+                self.mode.allocated(diff);
+            } else {
+                let charged = object.charged.get().checked_sub(diff)?;
+                let current = self.current_bytes.get().checked_sub(diff)?;
+                object.charged.set(charged);
+                self.current_bytes.set(current);
+                // A は前回の回収からの累計なので、容量が減っても引かない（設計書 02-09「Memory management」）。
+            }
+            Some(())
+        })();
+        if updated.is_none() {
+            self.record_fault(
+                HeapFaultKind::CorruptHeader,
+                "cannot recharge host owned capacity: invalid record or byte count overflow",
+            );
+        }
+    }
+
+    pub(super) fn reuse_ctor<'e>(
+        &self,
+        _epoch: Epoch<'e>,
+        candidate: Value<'e>,
+        _tag: u32,
+        args: &[Value<'e>],
+    ) -> Result<Option<Value<'e>>, Stop> {
+        // 種類と長さの契約は、回収方式と再利用の設定によらない（設計書 02-07「In-place reuse」）。
+        if !matches!(
+            self.kind(candidate),
+            Some(ObjKind::Fields(FieldsKind::Ctor))
+        ) || self
+            .len(candidate)
+            .and_then(|len| usize::try_from(len).ok())
+            != Some(args.len())
+        {
+            return Err(Stop::Internal(
+                "reuse candidate is not a constructor of the required length".into(),
+            ));
+        }
+        // マーク・スイープは再利用しない（HeapConfig::reuse の説明）。
+        Ok(None)
+    }
+
+    pub(super) fn verify(&self, hosts: &HostStore, roots: &dyn Trace) -> Result<(), HeapFault> {
+        #[cfg(not(feature = "heap-verify"))]
+        {
+            let _ = (hosts, roots);
+            Ok(())
+        }
+        #[cfg(feature = "heap-verify")]
+        {
+            collect::verify(self, hosts, roots)
+        }
+    }
+
+    #[cfg(test)]
+    pub(super) fn notification_counts(&self) -> (u64, u64) {
+        (
+            self.notifications.retained.get(),
+            self.notifications.released.get(),
+        )
+    }
+}

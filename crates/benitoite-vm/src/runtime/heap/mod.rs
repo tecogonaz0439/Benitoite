@@ -37,6 +37,11 @@
 //! 機能 `heap-verify` の構成は確保の世代の照合でこれを見つけ、不具合（`HeapFaultKind::StaleReference`）を
 //! 記録して `Value::Unit` を返す。既定の構成（`gc-mark-sweep` だけ）は見つけない。
 //! H9 のヒープの番号の照合は別のヒープの `Slot` を拒むが、同じヒープの古い `Slot` は拒まない。
+//!
+//! 機能 `heap-safe` の構成は、内部の層を `unsafe` を書かない試作（`core/safe.rs`。各ファイルの先頭の属性で `unsafe` を禁じる）に替える。
+//! 対象は表の添字と確保の世代で指し、古い添字はどの読み出しでも世代の照合で見つけ、
+//! `HeapFaultKind::StaleReference` を記録して `None`（`Slot` の読み出しは `Value::Unit`）を返す。
+//! H4・H5 を破っても未定義の動作にならない。公開の層の型の名前と関数の形は同じである。
 
 #[cfg(not(feature = "gc-mark-sweep"))]
 compile_error!("enable the feature `gc-mark-sweep`");
@@ -49,6 +54,10 @@ pub mod stats;
 pub mod trace;
 pub mod value;
 
+#[cfg(not(feature = "heap-safe"))]
+mod core;
+#[cfg(feature = "heap-safe")]
+#[path = "core/safe.rs"]
 mod core;
 
 pub use build::{CheckedLen, StrBuf};

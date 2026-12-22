@@ -3,11 +3,16 @@
 use std::ops::Deref;
 
 use super::core::HeapCore;
+#[cfg(feature = "heap-safe")]
+use super::core::HostStore;
 use super::value::Epoch;
 
 /// 実行ごとのヒープ。
 pub struct Heap {
     core: Box<HeapCore>,
+    /// Host の対象の Rust の値（機能 `heap-safe`）。区間の中では `NoGcCtx` が可変で借りる（H7・H8）。
+    #[cfg(feature = "heap-safe")]
+    hosts: HostStore,
 }
 
 /// 作った後に変わらない対象を確保し読む文脈。
@@ -19,6 +24,9 @@ pub struct ValueCtx<'e> {
 /// 回収しない区間の文脈。`Heap::epoch` だけが作る。`Clone` を持たない。
 pub struct NoGcCtx<'e> {
     values: ValueCtx<'e>,
+    /// `host` は共有で、`host_mut` は可変で再借用する（機能 `heap-safe`。H7）。
+    #[cfg(feature = "heap-safe")]
+    hosts: &'e mut HostStore,
 }
 
 impl<'e> Deref for NoGcCtx<'e> {
@@ -50,6 +58,8 @@ impl Heap {
     pub fn new(config: HeapConfig) -> Heap {
         Heap {
             core: Box::new(HeapCore::new(config)),
+            #[cfg(feature = "heap-safe")]
+            hosts: HostStore::new(),
         }
     }
     pub fn config(&self) -> HeapConfig {
@@ -322,6 +332,8 @@ impl Heap {
                 core: &self.core,
                 epoch: Epoch::new(),
             },
+            #[cfg(feature = "heap-safe")]
+            hosts: &mut self.hosts,
         };
         f(&mut ctx)
     }
@@ -335,7 +347,10 @@ impl Heap {
     /// `roots` が辿らなかった `Slot` を、この呼び出しの後に読んではならない。読むと解放した対象を読むことがある
     /// （モジュールの先頭の「安全の範囲」）。既定の構成では、この誤りを見つけない。
     pub fn collect(&mut self, roots: &dyn Trace) {
+        #[cfg(not(feature = "heap-safe"))]
         self.core.collect(roots);
+        #[cfg(feature = "heap-safe")]
+        self.core.collect(&mut self.hosts, roots);
     }
     pub fn stats(&self) -> HeapStats {
         self.core.stats()
@@ -343,7 +358,14 @@ impl Heap {
     /// ヒープの検証器（設計書 07-03「Verifying the heap and runtime (first release)」）。`heap-verify` を無効にした構成では何もせず `Ok` を返す。
     /// すべての対象の頭と、対象と根の `Slot` が指す先を確かめる。
     pub fn verify(&self, roots: &dyn Trace) -> Result<(), HeapFault> {
-        self.core.verify(roots)
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            self.core.verify(roots)
+        }
+        #[cfg(feature = "heap-safe")]
+        {
+            self.core.verify(&self.hosts, roots)
+        }
     }
     /// 区間の中の読み出しや回収の中で記録した不具合を取り出す。VM は安全点ごとに呼ぶ。
     pub fn take_fault(&mut self) -> Option<HeapFault> {
@@ -601,10 +623,26 @@ impl<'e> NoGcCtx<'e> {
     }
 
     pub fn alloc_host<T: HostData>(&self, data: T) -> Value<'e> {
-        self.values.core.new_host(self.values.epoch, data)
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            self.values.core.new_host(self.values.epoch, data)
+        }
+        #[cfg(feature = "heap-safe")]
+        {
+            self.values
+                .core
+                .new_host(self.values.epoch, &*self.hosts, data)
+        }
     }
     pub fn host<T: HostData>(&self, v: Value<'e>) -> Option<&T> {
-        self.values.core.host(v)
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            self.values.core.host(v)
+        }
+        #[cfg(feature = "heap-safe")]
+        {
+            self.values.core.host(&*self.hosts, v)
+        }
     }
     /// `Host` の対象を書き換える。書き込みの障壁の位置。型が違えば `None`。
     pub fn host_mut<T: HostData, R>(
@@ -626,9 +664,18 @@ impl<'e> NoGcCtx<'e> {
             core: self.values.core,
             epoch: self.values.epoch,
         };
-        self.values
-            .core
-            .with_host_mut(v, |data| f(data, &ops, &self.values))
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            self.values
+                .core
+                .with_host_mut(v, |data| f(data, &ops, &self.values))
+        }
+        #[cfg(feature = "heap-safe")]
+        {
+            self.values
+                .core
+                .with_host_mut(&mut *self.hosts, v, |data| f(data, &ops, &self.values))
+        }
     }
 }
 
