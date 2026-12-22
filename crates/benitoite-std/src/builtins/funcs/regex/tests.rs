@@ -50,7 +50,7 @@ fn leftmost_match_has_byte_positions_and_numbered_and_named_captures() {
         );
         let m = {
             let held18 = find(pure.reborrow(), pattern, input).unwrap();
-            payload(&mut pure, held18, tags::OPTION_SOME)
+            payload(&pure, held18, tags::OPTION_SOME)
         };
         assert_eq!(
             {
@@ -79,7 +79,7 @@ fn leftmost_match_has_byte_positions_and_numbered_and_named_captures() {
             assert_eq!(
                 {
                     let held17 = group(pure.reborrow(), m, Value::Int(index)).unwrap();
-                    option_text(&mut pure, held17)
+                    option_text(&pure, held17)
                 },
                 expected
             );
@@ -89,7 +89,7 @@ fn leftmost_match_has_byte_positions_and_numbered_and_named_captures() {
                 {
                     let held16 = text(&mut pure, name);
                     let group = named_group(pure.reborrow(), m, held16).unwrap();
-                    option_text(&mut pure, group)
+                    option_text(&pure, group)
                 },
                 expected
             );
@@ -104,7 +104,7 @@ fn leftmost_match_has_byte_positions_and_numbered_and_named_captures() {
         assert!(
             {
                 let held16 = find(pure.reborrow(), pattern, absent).unwrap();
-                optional(&mut pure, held16)
+                optional(&pure, held16)
             }
             .is_none()
         );
@@ -113,14 +113,14 @@ fn leftmost_match_has_byte_positions_and_numbered_and_named_captures() {
         let m = {
             let held14 = text(&mut pure, "b");
             let found = find(pure.reborrow(), pattern, held14).unwrap();
-            payload(&mut pure, found, tags::OPTION_SOME)
+            payload(&pure, found, tags::OPTION_SOME)
         };
         for (name, expected) in [("first", None), ("second", Some("b"))] {
             assert_eq!(
                 {
                     let held13 = text(&mut pure, name);
                     let group = named_group(pure.reborrow(), m, held13).unwrap();
-                    option_text(&mut pure, group)
+                    option_text(&pure, group)
                 },
                 expected
             );
@@ -139,11 +139,11 @@ fn matches_keep_only_the_matched_text() {
         let input = text(&mut pure, "日é suffix é tail");
         let first = {
             let held15 = find(pure.reborrow(), pattern, input).unwrap();
-            payload(&mut pure, held15, tags::OPTION_SOME)
+            payload(&pure, held15, tags::OPTION_SOME)
         };
         let second = {
             let held14 = find_at(pure.reborrow(), pattern, input, 5, true).unwrap();
-            payload(&mut pure, held14, tags::OPTION_SOME)
+            payload(&pure, held14, tags::OPTION_SOME)
         };
         for value in [first, second] {
             let m = pure.opaque::<Match>(value).unwrap();
@@ -305,7 +305,7 @@ fn invalid_or_oversized_patterns_return_nonempty_error_reasons() {
             }
             .unwrap();
             let reason = {
-                let held8 = payload(&mut pure, result, tags::RESULT_ERROR);
+                let held8 = payload(&pure, result, tags::RESULT_ERROR);
                 pure.str(held8)
             }
             .unwrap();
@@ -464,7 +464,7 @@ fn position_searches_preserve_context_and_retry_empty_matches() {
             let input = text(&mut pure, input);
             let found = {
                 let held12 = find_at(pure.reborrow(), p, input, start, after).unwrap();
-                optional(&mut pure, held12)
+                optional(&pure, held12)
             }
             .map(|m| {
                 (
@@ -480,7 +480,7 @@ fn position_searches_preserve_context_and_retry_empty_matches() {
             });
             let span = {
                 let held11 = span_at(pure.reborrow(), p, input, start, after).unwrap();
-                optional(&mut pure, held11)
+                optional(&pure, held11)
             }
             .map(|pair| {
                 assert_eq!(
@@ -535,7 +535,7 @@ fn compile_errors_omit_long_patterns_and_keep_the_reason() {
             }
             .unwrap();
             let reason = {
-                let held3 = payload(&mut pure, result, tags::RESULT_ERROR);
+                let held3 = payload(&pure, result, tags::RESULT_ERROR);
                 pure.str(held3)
             }
             .unwrap();
@@ -550,7 +550,7 @@ fn compile_errors_omit_long_patterns_and_keep_the_reason() {
         }
         .unwrap();
         let reason = {
-            let held1 = payload(&mut pure, result, tags::RESULT_ERROR);
+            let held1 = payload(&pure, result, tags::RESULT_ERROR);
             pure.str(held1)
         }
         .unwrap();

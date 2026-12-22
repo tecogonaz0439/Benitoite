@@ -65,6 +65,14 @@ pub struct StrArg<'e> {
 impl Deref for StrArg<'_> {
     type Target = str;
 
+    #[cfg(not(feature = "heap-safe"))]
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    fn deref(&self) -> &str {
+        self.text
+    }
+
+    #[cfg(feature = "heap-safe")]
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     fn deref(&self) -> &str {
@@ -85,6 +93,14 @@ pub struct BytesArg<'e> {
 impl Deref for BytesArg<'_> {
     type Target = [u8];
 
+    #[cfg(not(feature = "heap-safe"))]
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    fn deref(&self) -> &[u8] {
+        self.bytes
+    }
+
+    #[cfg(feature = "heap-safe")]
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     fn deref(&self) -> &[u8] {
@@ -500,7 +516,11 @@ impl<'e> NoGcCtx<'e> {
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub fn discard<T: Discard>(&self, x: T) {
-        let mut d = super::trace::Discarder::new(&*self.values.core);
+        #[cfg(not(feature = "heap-safe"))]
+        let core = self.values.core;
+        #[cfg(feature = "heap-safe")]
+        let core = &*self.values.core;
+        let mut d = super::trace::Discarder::new(core);
         x.discard(&mut d);
     }
     /// 回収の要求が、前にこの関数を呼んだ後に新しく立ったかを返す（一度だけ真を返す）。

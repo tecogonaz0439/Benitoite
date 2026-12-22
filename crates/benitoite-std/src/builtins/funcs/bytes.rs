@@ -450,13 +450,13 @@ mod tests {
                 let integer_value = {
                     let held7 =
                         call!(pure, from_integers, bytes_list(&mut pure, bytes, true)).unwrap();
-                    option_value(&mut pure, held7)
+                    option_value(&pure, held7)
                 }
                 .unwrap();
                 assert_eq!(pure.bytes(integer_value), Some(bytes));
                 let values = {
                     let held6 = call!(pure, to_list, &pure.bytes(value).unwrap().to_vec()).unwrap();
-                    list::to_vec(&mut pure, held6)
+                    list::to_vec(&pure, held6)
                 }
                 .unwrap();
                 assert_eq!(
@@ -483,7 +483,7 @@ mod tests {
                 assert!(
                     {
                         let held37 = call!(pure, from_integers, xs).unwrap();
-                        option_value(&mut pure, held37)
+                        option_value(&pure, held37)
                     }
                     .is_none()
                 );
@@ -505,7 +505,7 @@ mod tests {
             ] {
                 let value = {
                     let held36 = call!(pure, from_hex, s).unwrap();
-                    option_value(&mut pure, held36)
+                    option_value(&pure, held36)
                 }
                 .unwrap();
                 assert_eq!(pure.bytes(value), Some(expected));
@@ -518,7 +518,7 @@ mod tests {
             ] {
                 let value = {
                     let held35 = call!(pure, from_binary, s).unwrap();
-                    option_value(&mut pure, held35)
+                    option_value(&pure, held35)
                 }
                 .unwrap();
                 assert_eq!(pure.bytes(value), Some(expected));
@@ -529,7 +529,7 @@ mod tests {
                 assert!(
                     {
                         let held34 = call!(pure, from_hex, s).unwrap();
-                        option_value(&mut pure, held34)
+                        option_value(&pure, held34)
                     }
                     .is_none(),
                     "{s:?}"
@@ -546,7 +546,7 @@ mod tests {
                 assert!(
                     {
                         let held33 = call!(pure, from_binary, s).unwrap();
-                        option_value(&mut pure, held33)
+                        option_value(&pure, held33)
                     }
                     .is_none(),
                     "{s:?}"
@@ -594,13 +594,13 @@ mod tests {
             for value in [
                 {
                     let held5 = call!(pure, from_hex, &pure.str(hex).unwrap().to_owned()).unwrap();
-                    option_value(&mut pure, held5)
+                    option_value(&pure, held5)
                 }
                 .unwrap(),
                 {
                     let held4 =
                         call!(pure, from_binary, &pure.str(binary).unwrap().to_owned()).unwrap();
-                    option_value(&mut pure, held4)
+                    option_value(&pure, held4)
                 }
                 .unwrap(),
             ] {
@@ -626,7 +626,7 @@ mod tests {
                 ] {
                     let result = {
                         let held30 = call!(pure, get, bytes, i).unwrap();
-                        option_value(&mut pure, held30)
+                        option_value(&pure, held30)
                     }
                     .map(|v| v.as_byte().unwrap());
                     assert_eq!(result, expected);
@@ -644,7 +644,7 @@ mod tests {
                 ] {
                     let result = {
                         let held29 = call!(pure, slice, bytes, start, stop).unwrap();
-                        option_value(&mut pure, held29)
+                        option_value(&pure, held29)
                     };
                     assert_eq!(result.map(|v| pure.bytes(v).unwrap()), expected);
                 }
@@ -663,7 +663,7 @@ mod tests {
                     8192
                 )
                 .unwrap();
-                option_value(&mut pure, held3)
+                option_value(&pure, held3)
             }
             .unwrap();
             assert_eq!(pure.bytes(part).unwrap(), suffix);
@@ -671,7 +671,7 @@ mod tests {
                 {
                     let held2 =
                         call!(pure, get, &pure.bytes(joined).unwrap().to_vec(), 8191).unwrap();
-                    option_value(&mut pure, held2)
+                    option_value(&pure, held2)
                 }
                 .unwrap()
                 .as_byte(),
@@ -680,7 +680,7 @@ mod tests {
             let source = [0, 1, 2, 255];
             let part = {
                 let held28 = call!(pure, slice, &source[..], 1, 3).unwrap();
-                option_value(&mut pure, held28)
+                option_value(&pure, held28)
             }
             .unwrap();
             assert_eq!(pure.bytes(part), Some(&[1, 2][..]));
@@ -721,7 +721,7 @@ mod tests {
                     for n in [0, 1, unsigned_max] {
                         let value = {
                             let held26 = call!(pure, from_unsigned, n, count, order).unwrap();
-                            option_value(&mut pure, held26)
+                            option_value(&pure, held26)
                         }
                         .unwrap();
                         let bytes = pure.bytes(value).unwrap().to_vec();
@@ -739,7 +739,7 @@ mod tests {
                         let got = {
                             let held25 =
                                 call!(pure, read_unsigned, &bytes, 0, count, order).unwrap();
-                            option_value(&mut pure, held25)
+                            option_value(&pure, held25)
                         }
                         .unwrap();
                         assert_eq!(got.as_int(), Some(n));
@@ -750,7 +750,7 @@ mod tests {
                             let held24 =
                                 call!(pure, read_unsigned, padded.as_slice(), 1, count, order)
                                     .unwrap();
-                            option_value(&mut pure, held24)
+                            option_value(&pure, held24)
                         }
                         .unwrap();
                         assert_eq!(got.as_int(), Some(n));
@@ -758,7 +758,7 @@ mod tests {
                     assert!(
                         {
                             let held23 = call!(pure, from_unsigned, -1, count, order).unwrap();
-                            option_value(&mut pure, held23)
+                            option_value(&pure, held23)
                         }
                         .is_none()
                     );
@@ -768,7 +768,7 @@ mod tests {
                                 let held22 =
                                     call!(pure, from_unsigned, unsigned_max + 1, count, order)
                                         .unwrap();
-                                option_value(&mut pure, held22)
+                                option_value(&pure, held22)
                             }
                             .is_none()
                         );
@@ -778,7 +778,7 @@ mod tests {
                     for n in [signed_min, -1, 0, 1, signed_max] {
                         let value = {
                             let held21 = call!(pure, from_signed, n, count, order).unwrap();
-                            option_value(&mut pure, held21)
+                            option_value(&pure, held21)
                         }
                         .unwrap();
                         let bytes = pure.bytes(value).unwrap().to_vec();
@@ -795,7 +795,7 @@ mod tests {
                         assert_eq!(bytes, expected);
                         let got = {
                             let held20 = call!(pure, read_signed, &bytes, 0, count, order).unwrap();
-                            option_value(&mut pure, held20)
+                            option_value(&pure, held20)
                         }
                         .unwrap();
                         assert_eq!(got.as_int(), Some(n));
@@ -805,7 +805,7 @@ mod tests {
                             assert!(
                                 {
                                     let held19 = call!(pure, from_signed, n, count, order).unwrap();
-                                    option_value(&mut pure, held19)
+                                    option_value(&pure, held19)
                                 }
                                 .is_none()
                             );
@@ -816,14 +816,14 @@ mod tests {
                     assert!(
                         {
                             let held18 = call!(pure, from_unsigned, 0, count, order).unwrap();
-                            option_value(&mut pure, held18)
+                            option_value(&pure, held18)
                         }
                         .is_none()
                     );
                     assert!(
                         {
                             let held17 = call!(pure, from_signed, 0, count, order).unwrap();
-                            option_value(&mut pure, held17)
+                            option_value(&pure, held17)
                         }
                         .is_none()
                     );
@@ -831,7 +831,7 @@ mod tests {
                         {
                             let held16 =
                                 call!(pure, read_unsigned, &[0; 8][..], 0, count, order).unwrap();
-                            option_value(&mut pure, held16)
+                            option_value(&pure, held16)
                         }
                         .is_none()
                     );
@@ -839,7 +839,7 @@ mod tests {
                         {
                             let held15 =
                                 call!(pure, read_signed, &[0; 8][..], 0, count, order).unwrap();
-                            option_value(&mut pure, held15)
+                            option_value(&pure, held15)
                         }
                         .is_none()
                     );
@@ -850,7 +850,7 @@ mod tests {
                             let held14 =
                                 call!(pure, read_unsigned, &[0; 8][..], offset, count, order)
                                     .unwrap();
-                            option_value(&mut pure, held14)
+                            option_value(&pure, held14)
                         }
                         .is_none()
                     );
@@ -859,7 +859,7 @@ mod tests {
                             let held13 =
                                 call!(pure, read_signed, &[0; 8][..], offset, count, order)
                                     .unwrap();
-                            option_value(&mut pure, held13)
+                            option_value(&pure, held13)
                         }
                         .is_none()
                     );
@@ -872,7 +872,7 @@ mod tests {
                 assert!(
                     {
                         let held12 = call!(pure, read_unsigned, &high[..], 0, 8, order).unwrap();
-                        option_value(&mut pure, held12)
+                        option_value(&pure, held12)
                     }
                     .is_none()
                 );
@@ -880,14 +880,14 @@ mod tests {
                     {
                         let held11 =
                             call!(pure, read_unsigned, &[255; 8][..], 0, 8, order).unwrap();
-                        option_value(&mut pure, held11)
+                        option_value(&pure, held11)
                     }
                     .is_none()
                 );
                 assert_eq!(
                     {
                         let held10 = call!(pure, read_signed, &high[..], 0, 8, order).unwrap();
-                        option_value(&mut pure, held10)
+                        option_value(&pure, held10)
                     }
                     .unwrap()
                     .as_int(),
@@ -901,7 +901,7 @@ mod tests {
                 assert_eq!(
                     {
                         let held9 = call!(pure, read_unsigned, bytes, 0, 4, order).unwrap();
-                        option_value(&mut pure, held9)
+                        option_value(&pure, held9)
                     }
                     .unwrap()
                     .as_int(),
@@ -910,7 +910,7 @@ mod tests {
                 assert_eq!(
                     {
                         let held8 = call!(pure, read_signed, bytes, 0, 4, order).unwrap();
-                        option_value(&mut pure, held8)
+                        option_value(&pure, held8)
                     }
                     .unwrap()
                     .as_int(),
