@@ -1931,7 +1931,10 @@ mod tests {
     #[test]
     fn freed_generation_is_rejected_without_reading_released_memory() {
         let mut heap = Heap::new(HeapConfig::default());
-        let saved = heap.epoch(|ctx| ctx.new_slot(string(ctx, "stale")));
+        let saved = heap.epoch(|ctx| {
+            let stale = string(ctx, "stale");
+            ctx.new_slot(stale)
+        });
         heap.free_object(saved.raw().0.as_obj().unwrap()).unwrap();
         heap.epoch(|ctx| assert!(matches!(ctx.load(&saved), Value::Unit)));
         assert_eq!(

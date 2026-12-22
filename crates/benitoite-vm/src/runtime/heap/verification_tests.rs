@@ -327,7 +327,10 @@ fn omitted_root_is_detected_without_reading_freed_memory() {
         ..HeapConfig::default()
     });
     let empty = RootStack::new();
-    let saved = heap.epoch(|ctx| ctx.new_slot(ctx.alloc_str("omitted", "heap test").unwrap()));
+    let saved = heap.epoch(|ctx| {
+        let omitted = ctx.alloc_str("omitted", "heap test").unwrap();
+        ctx.new_slot(omitted)
+    });
     heap.collect(&empty);
     assert!(heap.object_ids().is_empty());
     heap.epoch(|ctx| assert!(matches!(ctx.load(&saved), Value::Unit)));
