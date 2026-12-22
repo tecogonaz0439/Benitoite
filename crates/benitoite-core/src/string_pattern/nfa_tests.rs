@@ -1189,7 +1189,7 @@ fn enumerate_trees(arena: &mut RegexArena, leaves: &[RegexId], max: usize) -> Ve
 
 /// 境の形のパターン。量指定子の畳み込みと展開、空遷移の閉路、空の選択肢、文字の集まりの端、
 /// 解析に失敗する形。
-const DUMP_BOUNDARY_PATTERNS: [&str; 45] = [
+const DUMP_BOUNDARY_PATTERNS: [&str; 48] = [
     "a{3,5}",
     "(a{2,3}){3}",
     "((x{0,2}){0,3})*",
@@ -1232,10 +1232,34 @@ const DUMP_BOUNDARY_PATTERNS: [&str; 45] = [
     r"[^\u{0}-\u{d7ff}\u{e000}-\u{10ffff}]*",
     r"([?\u{7F}]|[@\u{80}])*c",
     "((a|b)*c|b)*c",
+    // 空列を受理する選択を含む繰り返しの入れ子、空列を受理する連結と選択が同じ閉包に現れる形、
+    // 畳める繰り返しと畳めない繰り返しの組み合わせ。
+    "((a|)*)*",
+    "((a?b?)|c?)*",
+    "((a{2})?){2,3}",
     "a**",
     "a{2,1}",
     "(",
 ];
+
+/// 文字の集まりの区間の端とその前後の一文字の文字列を、`texts` に足す（スカラー値のものだけ）。
+fn dump_class_texts(texts: &[String], ranges: &[(u32, u32)]) -> Vec<String> {
+    let mut out = texts.to_vec();
+    for &(lo, hi) in ranges {
+        for value in [lo.checked_sub(1), Some(lo), Some(hi), hi.checked_add(1)]
+            .into_iter()
+            .flatten()
+        {
+            if let Some(c) = char::from_u32(value) {
+                let text = c.to_string();
+                if !out.contains(&text) {
+                    out.push(text);
+                }
+            }
+        }
+    }
+    out
+}
 
 /// 文字列の全体: {a, b, c} の上の長さ 3 以下と、繰り返しの回数の境の長い `a` の列と特別な文字。
 fn dump_texts() -> Vec<String> {
@@ -1297,11 +1321,18 @@ fn nfa_dump_for_formal_comparison() {
     hex_texts.push(format!("{}0g", "0a".repeat(31)));
     dump_pattern_case(&mut arena, number, "[0-9a-f]{64}", &hex_texts, &mut out);
     number += 1;
-    let long_texts: Vec<String> = [0, 1, 999, 1000, 1001]
-        .iter()
-        .map(|&length| "a".repeat(length))
-        .collect();
-    for pattern in ["a{1000}", "a{998,}", "(a{2,3}){300}", "(a?){50,100}"] {
+    // 長い繰り返しは、`a` の 0・1・999〜1001 回に、パターンごとの受理の境の長さを足す。
+    let long_patterns: [(&str, &[usize]); 4] = [
+        ("a{1000}", &[]),
+        ("a{998,}", &[997, 998]),
+        ("(a{2,3}){300}", &[599, 600, 900, 901]),
+        ("(a?){50,100}", &[99, 100, 101]),
+    ];
+    for (pattern, edges) in long_patterns {
+        let mut lengths = vec![0, 1];
+        lengths.extend_from_slice(edges);
+        lengths.extend([999, 1000, 1001]);
+        let long_texts: Vec<String> = lengths.iter().map(|&length| "a".repeat(length)).collect();
         dump_pattern_case(&mut arena, number, pattern, &long_texts, &mut out);
         number += 1;
     }
@@ -1355,6 +1386,61 @@ fn nfa_dump_for_formal_comparison() {
     ];
     for id in extra {
         dump_tree_case(&mut arena, number, id, &texts, &mut out);
+        number += 1;
+    }
+    // 一部品の連結と選択を挟んだ繰り返しの畳み込み（`nfa_one_part_concat_does_not_hide_a_repeat`
+    // と同じ木）。
+    let a_star = arena.intern_repeat(a, 0, None);
+    let concat_a_star = arena.intern_concat(vec![a_star]);
+    let alt_a_star = arena.intern_alt(vec![a_star]);
+    let folded = [
+        arena.intern_repeat(concat_a_star, 0, None),
+        arena.intern_repeat(alt_a_star, 1, None),
+    ];
+    for id in folded {
+        dump_tree_case(&mut arena, number, id, &texts, &mut out);
+        number += 1;
+    }
+    // 非 ASCII の離れた区間を 3・5・8 個持つ文字の集まり、順を崩したもの、重なりを含むもの。
+    // 区間の二分探索が全ての区間を調べることを、区間の端とその前後の一文字の文字列でも確かめる。
+    let classes: [Vec<(u32, u32)>; 5] = [
+        vec![(0x100, 0x110), (0x200, 0x210), (0x300, 0x310)],
+        vec![
+            (0x100, 0x110),
+            (0x200, 0x210),
+            (0x300, 0x310),
+            (0x400, 0x410),
+            (0x500, 0x510),
+        ],
+        vec![
+            (0x100, 0x110),
+            (0x800, 0x810),
+            (0x3000, 0x3010),
+            (0xD7F0, 0xD7FF),
+            (0xE000, 0xE010),
+            (0xFFF0, 0xFFFF),
+            (0x10000, 0x10010),
+            (0x10FFF0, 0x10FFFF),
+        ],
+        vec![
+            (0x300, 0x310),
+            (0x100, 0x110),
+            (0x500, 0x510),
+            (0x200, 0x210),
+            (0x400, 0x410),
+        ],
+        vec![
+            (0x100, 0x118),
+            (0x110, 0x120),
+            (0x300, 0x310),
+            (0x305, 0x30A),
+            (0x500, 0x510),
+        ],
+    ];
+    for ranges in classes {
+        let class_texts = dump_class_texts(&texts, &ranges);
+        let id = arena.intern_char_class(ranges);
+        dump_tree_case(&mut arena, number, id, &class_texts, &mut out);
         number += 1;
     }
     std::fs::write(&path, out).expect("write the dump");
