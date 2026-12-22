@@ -223,6 +223,31 @@ mod tests {
         assert_eq!(arena.get(b), Some(&"b"));
     }
 
+    // 関門（S2）: 世代の上限で、同じ添字と世代の組を二度作らない。MAX の世代は一度だけ確保でき、
+    // その対象を解放すると添字を退役させ、空きの並びに戻さない。
+    #[test]
+    fn generation_limit_retires_the_index_and_rejects_both_old_references() {
+        let mut arena = Arena::new();
+        let first = arena.insert("first").unwrap();
+        assert_eq!(arena.remove(first), Some("first"));
+        arena.entry_mut(first.index).unwrap().generation = u32::MAX - 1;
+        let before_max = arena.insert("before max").unwrap();
+        assert_eq!((before_max.index, before_max.generation), (0, u32::MAX - 1));
+        assert_eq!(arena.remove(before_max), Some("before max"));
+        let at_max = arena.insert("at max").unwrap();
+        assert_eq!((at_max.index, at_max.generation), (0, u32::MAX));
+        assert_eq!(arena.remove(at_max), Some("at max"));
+        assert!(arena.free.borrow().is_empty());
+        let next = arena.insert("next").unwrap();
+        assert_eq!((next.index, next.generation), (1, 0));
+        for old in [first, before_max, at_max] {
+            assert_eq!(arena.get(old), None);
+            assert_eq!(arena.remove(old), None);
+        }
+        assert_eq!(arena.get(next), Some(&"next"));
+        assert_eq!(arena.iter().map(|(a, _)| a).collect::<Vec<_>>(), vec![next]);
+    }
+
     #[test]
     fn references_survive_later_insertions_across_chunks() {
         let arena = Arena::new();

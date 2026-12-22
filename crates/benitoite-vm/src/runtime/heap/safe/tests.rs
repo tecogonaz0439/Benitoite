@@ -1,0 +1,518 @@
+//! `unsafe` を書かない内部の層の試験（機能 `heap-safe`）。
+//! 作成時の関門: 今のヒープの既定の構成は、根に入れなかった `Slot` を回収の後に読むと解放した対象を読む
+//! （`runtime::heap` の先頭の「安全の範囲」）。この層では世代の照合で必ず見つけ、決まった誤りにすることを、
+//! 公開の層の操作だけで確かめる。添字の再使用で別の対象を読む退行（同じ添字の取り違え）も捕まえる。
+
+#![forbid(unsafe_code)]
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::indexing_slicing,
+    clippy::arithmetic_side_effects
+)]
+
+use std::cell::Cell;
+use std::rc::Rc;
+use std::sync::atomic::AtomicU32;
+
+use super::super::ObjKind;
+use super::super::trace::Tracer;
+use super::super::value::Epoch;
+use super::super::{
+    FieldsKind, Heap, HeapConfig, HeapFaultKind, HostData, ObjId, RootIdx, RootStack, Slot, Trace,
+    Value,
+};
+use super::{HeapCore, HeapNo, ObjAddr, STALE_REFERENCE_STOP, charged_capacity, issue_heap_no};
+
+fn addr_of(slot: &Slot) -> ObjAddr {
+    slot.raw().0.as_obj().unwrap().addr()
+}
+
+fn stale_fault(heap: &mut Heap) {
+    let fault = heap.take_fault().expect("stale reference fault");
+    assert_eq!(fault.kind, HeapFaultKind::StaleReference);
+    assert!(
+        fault.detail.starts_with(STALE_REFERENCE_STOP),
+        "{}",
+        fault.detail
+    );
+}
+
+#[derive(Debug)]
+struct Counted {
+    id: u32,
+    drops: Rc<Cell<u32>>,
+}
+impl Trace for Counted {
+    fn trace(&self, _t: &mut Tracer<'_>) {}
+}
+impl HostData for Counted {}
+impl Drop for Counted {
+    fn drop(&mut self) {
+        self.drops.set(self.drops.get() + 1);
+    }
+}
+
+#[derive(Debug, Default)]
+struct Keep(Vec<Slot>);
+impl Trace for Keep {
+    fn trace(&self, t: &mut Tracer<'_>) {
+        t.slots(&self.0);
+    }
+}
+impl HostData for Keep {}
+
+// heap-safe は heap-verify を加えても値に欄を足さないので、どの組み合わせでも 16 バイトを求める。
+#[test]
+fn value_and_slot_stay_sixteen_bytes() {
+    let value_size = std::mem::size_of::<Value<'static>>();
+    let slot_size = std::mem::size_of::<Slot>();
+    println!("heap-safe: Value={value_size}, Slot={slot_size}");
+    assert_eq!((value_size, slot_size), (16, 16));
+}
+
+#[test]
+fn unrooted_slot_read_after_collection_is_a_stale_reference() {
+    let mut heap = Heap::new(HeapConfig::default());
+    let mut saved = heap.epoch(|ctx| ctx.new_slot(ctx.alloc_str("omitted", "test").unwrap()));
+    heap.collect(&RootStack::new());
+    assert!(heap.object_ids().is_empty());
+    assert!(heap.take_fault().is_none());
+    heap.epoch(|ctx| assert!(matches!(ctx.load(&saved), Value::Unit)));
+    assert_eq!(
+        heap.take_fault().unwrap().kind,
+        HeapFaultKind::StaleReference
+    );
+    heap.epoch(|ctx| assert!(matches!(ctx.take(&mut saved), Value::Unit)));
+    assert_eq!(
+        heap.take_fault().unwrap().kind,
+        HeapFaultKind::StaleReference
+    );
+}
+
+// 解放した添字を次の確保が使っても、古い Slot は新しい対象を読まない（世代の照合）。
+#[test]
+fn reused_index_does_not_alias_the_new_object() {
+    let mut heap = Heap::new(HeapConfig::default());
+    let old = heap.epoch(|ctx| ctx.new_slot(ctx.alloc_str("old", "test").unwrap()));
+    heap.collect(&RootStack::new());
+    let mut roots = RootStack::new();
+    heap.epoch(|ctx| {
+        roots.push(ctx, ctx.alloc_str("new", "test").unwrap());
+    });
+    assert_eq!(heap.object_ids().len(), 1);
+    heap.epoch(|ctx| {
+        assert!(matches!(ctx.load(&old), Value::Unit));
+        let new = roots.get(ctx, super::super::RootIdx(0)).unwrap();
+        assert_eq!(ctx.str(new), Some("new"));
+    });
+    assert_eq!(
+        heap.take_fault().unwrap().kind,
+        HeapFaultKind::StaleReference
+    );
+}
+
+// Trace が訪れなかった Host の中の Slot（H5 の違反）も、未定義の動作にならず決まった誤りになる。
+#[test]
+fn untraced_host_slot_is_rejected_by_slot_ops() {
+    #[derive(Debug, Default)]
+    struct Hidden(Vec<Slot>);
+    impl Trace for Hidden {
+        fn trace(&self, _t: &mut Tracer<'_>) {}
+    }
+    impl HostData for Hidden {}
+
+    let mut heap = Heap::new(HeapConfig::default());
+    let mut roots = RootStack::new();
+    heap.epoch(|ctx| {
+        let child = ctx
+            .alloc_fields(FieldsKind::Ctor, 3, &[Value::Int(1)])
+            .unwrap();
+        let host = ctx.alloc_host(Hidden(vec![ctx.new_slot(child)]));
+        roots.push(ctx, host);
+    });
+    heap.collect(&roots);
+    assert_eq!(heap.object_ids().len(), 1);
+    heap.epoch(|ctx| {
+        let host = roots.get(ctx, super::super::RootIdx(0)).unwrap();
+        let read = ctx
+            .host_mut::<Hidden, _>(host, |data, ops| ops.load(&data.0[0]))
+            .unwrap();
+        assert!(matches!(read, Value::Unit));
+        roots.truncate(ctx, 0);
+    });
+    assert_eq!(
+        heap.take_fault().unwrap().kind,
+        HeapFaultKind::StaleReference
+    );
+    heap.collect(&roots);
+    assert!(heap.object_ids().is_empty());
+}
+
+// 古い Slot を根に渡した回収は、不具合を記録して何も解放しない。
+#[test]
+fn collection_with_a_stale_root_records_a_fault_and_frees_nothing() {
+    let mut heap = Heap::new(HeapConfig::default());
+    let stale = heap.epoch(|ctx| ctx.new_slot(ctx.alloc_str("gone", "test").unwrap()));
+    heap.collect(&RootStack::new());
+    let keep = heap.epoch(|ctx| {
+        let live = ctx.alloc_str("live", "test").unwrap();
+        let garbage = ctx.alloc_str("garbage", "test").unwrap();
+        ctx.discard(ctx.new_slot(garbage));
+        Keep(vec![stale, ctx.new_slot(live)])
+    });
+    let frees = heap.stats().frees;
+    heap.collect(&keep);
+    assert_eq!(heap.stats().frees, frees);
+    assert_eq!(heap.object_ids().len(), 2);
+    let fault = heap.take_fault().unwrap();
+    #[cfg(feature = "heap-verify")]
+    assert_eq!(fault.kind, HeapFaultKind::ReachableFreed);
+    #[cfg(not(feature = "heap-verify"))]
+    assert_eq!(fault.kind, HeapFaultKind::StaleReference);
+}
+
+// Host の値は別の表に置く。回収で Host の対象を捨てると、その Rust の値も一度だけ捨てる。
+#[test]
+fn host_values_are_dropped_once_with_their_objects() {
+    let drops = Rc::new(Cell::new(0));
+    let counted = |id| Counted {
+        id,
+        drops: Rc::clone(&drops),
+    };
+    let mut heap = Heap::new(HeapConfig::default());
+    let mut roots = RootStack::new();
+    heap.epoch(|ctx| {
+        for id in 0..3 {
+            roots.push(ctx, ctx.alloc_host(counted(id)));
+        }
+        ctx.alloc_host(counted(3));
+    });
+    heap.collect(&roots);
+    assert_eq!(drops.get(), 1);
+    heap.epoch(|ctx| roots.truncate(ctx, 1));
+    heap.collect(&roots);
+    assert_eq!(drops.get(), 3);
+    drop(heap);
+    assert_eq!(drops.get(), 4);
+}
+
+// 関門（H9）: ヒープの番号が一周すると、破棄したヒープの古い Slot が新しいヒープの最初の対象を指す。
+// 払い出しは使った番号を二度と返さず、尽きたら払い出さないことを、局所の計数器で上限の手前から確かめる。
+#[test]
+fn heap_numbers_are_never_reissued_at_the_upper_limit() {
+    let counter = AtomicU32::new(u32::MAX - 1);
+    assert_eq!(issue_heap_no(&counter), Some(HeapNo(u32::MAX - 1)));
+    assert_eq!(issue_heap_no(&counter), None);
+    assert_eq!(issue_heap_no(&counter), None);
+    let fresh = AtomicU32::new(1);
+    assert_eq!(issue_heap_no(&fresh), Some(HeapNo(1)));
+    assert_eq!(issue_heap_no(&fresh), Some(HeapNo(2)));
+}
+
+// 番号を払い出せなかったヒープは誤りの状態になり、確保と Slot の読み出しを断る（公開の API の形は変えない）。
+#[test]
+fn exhausted_heap_refuses_allocation_and_slot_reads() {
+    let mut other = Heap::new(HeapConfig::default());
+    let foreign = other.epoch(|ctx| ctx.new_slot(ctx.alloc_str("other", "test").unwrap()));
+    let mut core = HeapCore::with_heap_no(HeapConfig::default(), None);
+    assert_eq!(
+        core.take_fault().unwrap().kind,
+        HeapFaultKind::CorruptHeader
+    );
+    assert!(core.alloc_str(Epoch::new(), "refused").is_err());
+    assert_eq!(
+        core.take_fault().unwrap().kind,
+        HeapFaultKind::CorruptHeader
+    );
+    assert!(core.object_ids().is_empty());
+    assert!(matches!(
+        core.slot_load(&foreign, Epoch::new()),
+        Value::Unit
+    ));
+    assert_eq!(
+        core.take_fault().unwrap().kind,
+        HeapFaultKind::CorruptHeader
+    );
+    other.epoch(|ctx| ctx.discard(foreign));
+}
+
+// 関門（S2）: 同じ添字を続けて再使用しても、最後の世代だけが読め、過去の全ての世代は古い参照になる。
+// 添字と世代を直接確かめ、公開の層から読めることだけでは捕まえない取り違えを捕まえる。
+#[test]
+fn repeated_reuse_of_one_index_rejects_every_older_generation() {
+    let mut heap = Heap::new(HeapConfig::default());
+    let mut old = Vec::new();
+    for round in 0..100_u32 {
+        let slot =
+            heap.epoch(|ctx| ctx.new_slot(ctx.alloc_str(&round.to_string(), "test").unwrap()));
+        let addr = addr_of(&slot);
+        assert_eq!(addr.index, 0);
+        assert_eq!(addr.generation, round);
+        if round < 99 {
+            heap.collect(&RootStack::new());
+        }
+        old.push(slot);
+    }
+    let last = old.pop().unwrap();
+    heap.epoch(|ctx| assert_eq!(ctx.str(ctx.load(&last)), Some("99")));
+    assert!(heap.take_fault().is_none());
+    for slot in &old {
+        heap.epoch(|ctx| assert!(matches!(ctx.load(slot), Value::Unit)));
+        stale_fault(&mut heap);
+    }
+    heap.epoch(|ctx| {
+        ctx.discard(last);
+        for slot in old {
+            ctx.discard(slot);
+        }
+    });
+}
+
+// 関門（H4・H5）: 回収の退行や直接の解放で子だけが解放されても、field は古い子を返さない。
+#[test]
+fn field_rejects_a_child_freed_directly() {
+    let mut heap = Heap::new(HeapConfig::default());
+    let (parent, child) = heap.epoch(|ctx| {
+        let child = ctx.alloc_str("child", "test").unwrap();
+        let parent = ctx
+            .alloc_fields(FieldsKind::Ctor, 0, &[Value::Int(7), child])
+            .unwrap();
+        (ctx.new_slot(parent), ctx.new_slot(child))
+    });
+    heap.free_object(child.raw().0.as_obj().unwrap()).unwrap();
+    heap.epoch(|ctx| {
+        let parent = ctx.load(&parent);
+        assert!(matches!(ctx.field(parent, 0), Some(Value::Int(7))));
+        assert!(ctx.field(parent, 1).is_none());
+    });
+    stale_fault(&mut heap);
+    heap.epoch(|ctx| {
+        ctx.discard(parent);
+        ctx.discard(child);
+    });
+}
+
+// 古い根で回収を止めた後に、正しい根で回収し直すと、ごみを解放し、生存対象と統計が正しい。
+// 印は回収ごとに作り直すので、止めた回の印が次の回に残らない。
+#[test]
+fn collection_after_a_stale_root_abort_frees_garbage_with_fresh_marks() {
+    let mut heap = Heap::new(HeapConfig::default());
+    let stale = heap.epoch(|ctx| ctx.new_slot(ctx.alloc_str("gone", "test").unwrap()));
+    heap.collect(&RootStack::new());
+    let (live, garbage) = heap.epoch(|ctx| {
+        let live = ctx.alloc_str("live", "test").unwrap();
+        let garbage = ctx.alloc_str("garbage", "test").unwrap();
+        let garbage = ctx.new_slot(garbage);
+        (ctx.new_slot(live), garbage)
+    });
+    let ids = heap.object_ids();
+    let aborted = Keep(vec![stale, live, garbage]);
+    let frees = heap.stats().frees;
+    let collections = heap.stats().collections;
+    heap.collect(&aborted);
+    assert_eq!(heap.object_ids(), ids);
+    assert_eq!(heap.stats().frees, frees);
+    assert_eq!(heap.stats().collections, collections);
+    assert!(heap.take_fault().is_some());
+    let Keep(mut slots) = aborted;
+    let garbage = slots.pop().unwrap();
+    let live = slots.pop().unwrap();
+    let stale = slots.pop().unwrap();
+    heap.epoch(|ctx| {
+        ctx.discard(stale);
+        ctx.discard(garbage);
+    });
+    let kept = Keep(vec![live]);
+    heap.collect(&kept);
+    assert!(heap.take_fault().is_none());
+    assert_eq!(heap.object_ids().len(), 1);
+    assert_eq!(heap.stats().frees, frees + 1);
+    assert_eq!(heap.stats().collections, collections + 1);
+    let live_bytes = u64::try_from(charged_capacity(ObjKind::Str, 4).unwrap()).unwrap();
+    assert_eq!(heap.stats().live_bytes, live_bytes);
+    heap.epoch(|ctx| assert_eq!(ctx.str(ctx.load(&kept.0[0])), Some("live")));
+    heap.collect(&RootStack::new());
+    assert!(heap.object_ids().is_empty());
+    assert!(heap.take_fault().is_none());
+    heap.epoch(|ctx| {
+        for slot in kept.0 {
+            ctx.discard(slot);
+        }
+    });
+}
+
+// 印のビットの語の境目（63・64・127・128）と塊の境目（1023・1024）に、生存対象とごみを交互に置く。
+#[test]
+fn marks_at_word_and_chunk_boundaries_are_not_confused() {
+    let mut heap = Heap::new(HeapConfig::default());
+    let mut roots = RootStack::new();
+    let mut expected = Vec::new();
+    heap.epoch(|ctx| {
+        for i in 0..1100_u32 {
+            let value = ctx.alloc_str(&i.to_string(), "test").unwrap();
+            if i % 2 == 0 {
+                roots.push(ctx, value);
+                expected.push(ctx.object_id(value).unwrap());
+            }
+        }
+    });
+    heap.collect(&roots);
+    assert!(heap.take_fault().is_none());
+    assert_eq!(heap.object_ids(), expected);
+    heap.epoch(|ctx| {
+        for (n, i) in [64_u32, 128, 1024].into_iter().enumerate() {
+            let value = roots.get(ctx, RootIdx(i / 2)).unwrap();
+            assert_eq!(ctx.str(value), Some(i.to_string().as_str()), "case {n}");
+        }
+    });
+    // 奇数の添字（63・127・1023 を含む）は空き、偶数の添字は元の対象を指したまま。
+    // 対象の一覧は一度だけ作る（Miri でも短く走るように）。
+    let live: std::collections::BTreeSet<ObjId> = heap.object_ids().into_iter().collect();
+    assert!(
+        (0..1100_u64)
+            .filter(|i| i % 2 == 1)
+            .all(|i| !live.contains(&ObjId(i + 1)))
+    );
+    heap.epoch(|ctx| roots.truncate(ctx, 0));
+    heap.collect(&roots);
+    assert!(heap.object_ids().is_empty());
+}
+
+// Host と普通の対象を混ぜて解放し、別の順で確保し直す。古い Host の Slot は新しい Rust の値を読み書きせず、
+// 破棄の回数は確保した Host の数と一致する（Host の値の表と対象の表の両方の再使用）。
+#[test]
+fn reused_host_and_object_tables_never_alias_old_slots() {
+    let drops = Rc::new(Cell::new(0));
+    let counted = |id| Counted {
+        id,
+        drops: Rc::clone(&drops),
+    };
+    let mut heap = Heap::new(HeapConfig::default());
+    let old = heap.epoch(|ctx| {
+        let mut old = Vec::new();
+        for id in 0..4 {
+            old.push(ctx.new_slot(ctx.alloc_host(counted(id))));
+            old.push(ctx.new_slot(ctx.alloc_str("plain", "test").unwrap()));
+        }
+        old
+    });
+    heap.collect(&RootStack::new());
+    assert_eq!(drops.get(), 4);
+    let mut roots = RootStack::new();
+    heap.epoch(|ctx| {
+        for id in 10..16 {
+            roots.push(ctx, ctx.alloc_str("new plain", "test").unwrap());
+            roots.push(ctx, ctx.alloc_host(counted(id)));
+        }
+    });
+    for slot in &old {
+        heap.epoch(|ctx| {
+            let value = ctx.load(slot);
+            assert!(matches!(value, Value::Unit));
+            assert!(ctx.host::<Counted>(value).is_none());
+        });
+        stale_fault(&mut heap);
+    }
+    heap.epoch(|ctx| {
+        let ids: Vec<u32> = (0..12)
+            .filter(|i| i % 2 == 1)
+            .map(|i| {
+                ctx.host::<Counted>(roots.get(ctx, RootIdx(i)).unwrap())
+                    .unwrap()
+                    .id
+            })
+            .collect();
+        assert_eq!(ids, (10..16).collect::<Vec<_>>());
+        for slot in old {
+            ctx.discard(slot);
+        }
+        roots.truncate(ctx, 0);
+    });
+    assert!(heap.take_fault().is_none());
+    heap.collect(&roots);
+    assert_eq!(drops.get(), 10);
+    drop(heap);
+    assert_eq!(drops.get(), 10);
+}
+
+// Host → Cell → Fields → Host の循環を作る。根がある間は全て残り、根を外すと全て一度だけ解放する。
+#[test]
+fn cycle_through_a_host_is_kept_while_rooted_and_freed_once() {
+    #[derive(Debug)]
+    struct Holder {
+        cell: Slot,
+        drops: Rc<Cell<u32>>,
+    }
+    impl Trace for Holder {
+        fn trace(&self, t: &mut Tracer<'_>) {
+            t.slot(&self.cell);
+        }
+    }
+    impl HostData for Holder {}
+    impl Drop for Holder {
+        fn drop(&mut self) {
+            self.drops.set(self.drops.get() + 1);
+        }
+    }
+
+    let drops = Rc::new(Cell::new(0));
+    let mut heap = Heap::new(HeapConfig::default());
+    let mut roots = RootStack::new();
+    heap.epoch(|ctx| {
+        let cell = ctx.alloc_cell(Value::Unit);
+        let host = ctx.alloc_host(Holder {
+            cell: ctx.new_slot(cell),
+            drops: Rc::clone(&drops),
+        });
+        let fields = ctx.alloc_fields(FieldsKind::Ctor, 0, &[host]).unwrap();
+        ctx.cell_set(cell, fields).unwrap();
+        roots.push(ctx, host);
+    });
+    heap.collect(&roots);
+    assert_eq!(heap.object_ids().len(), 3);
+    assert_eq!(drops.get(), 0);
+    heap.epoch(|ctx| roots.truncate(ctx, 0));
+    heap.collect(&roots);
+    assert!(heap.object_ids().is_empty());
+    assert_eq!(drops.get(), 1);
+    assert!(heap.take_fault().is_none());
+    drop(heap);
+    assert_eq!(drops.get(), 1);
+}
+
+// alloc_bytes_with は fill を確保の前に呼ぶ。fill の中で別の値を確保しても、両方の確保が統計に残る。
+#[test]
+fn nested_allocation_inside_fill_keeps_both_in_the_statistics() {
+    let mut heap = Heap::new(HeapConfig::default());
+    let before = heap.stats();
+    let slots = heap.epoch(|ctx| {
+        let mut inner = None;
+        let len = super::super::CheckedLen::bytes(3, "test").unwrap();
+        let outer = ctx
+            .alloc_bytes_with(len, |bytes| {
+                inner = Some(ctx.alloc_str("inner", "test").unwrap());
+                bytes.copy_from_slice(b"abc");
+            })
+            .unwrap();
+        let inner = inner.unwrap();
+        assert_eq!(ctx.bytes(outer), Some(&b"abc"[..]));
+        // fill を先に呼ぶので、内側の確保が先の通し番号を持つ。
+        assert!(ctx.object_id(inner).unwrap() < ctx.object_id(outer).unwrap());
+        (ctx.new_slot(outer), ctx.new_slot(inner))
+    });
+    let after = heap.stats();
+    let outer = u64::try_from(charged_capacity(ObjKind::Bytes, 3).unwrap()).unwrap();
+    let inner = u64::try_from(charged_capacity(ObjKind::Str, 5).unwrap()).unwrap();
+    assert_eq!(after.allocations, before.allocations + 2);
+    assert_eq!(
+        after.allocated_bytes,
+        before.allocated_bytes + outer + inner
+    );
+    assert_eq!(after.peak_heap_bytes, outer + inner);
+    heap.epoch(|ctx| {
+        ctx.discard(slots.0);
+        ctx.discard(slots.1);
+    });
+}

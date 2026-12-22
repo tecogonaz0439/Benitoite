@@ -1,11 +1,10 @@
-//! 回収方式の試験の写し（機能 `heap-safe`）。今の `mark_sweep.rs` の `mod tests` を、公開の層だけを使うので
-//! そのまま写し、`unsafe` を書かない内部の層に当てる。試作を採るときは、二つの層が同じ試験を共に使う形にする。
+//! 回収方式の試験（設計書 02-09「Memory management」）。公開の層だけを使うので、既定の内部の層（`core/`）と
+//! 機能 `heap-safe` の内部の層（`safe/`）に同じ試験を当てる。
 //! 作成時の関門: 公開層の根の保存と一回の回収だけでは、回収方式の状態遷移の退行を捕まえない。
 //! ここでは方式の持ち主の公開境界で、辿り漏れ・循環の残留・印の消し忘れ・
 //! 閾値と信号の退行・深い値でのスタックの枯渇を確かめる。差し込み口は加えない。
 //! 到達の期待値は操作と同時に記録する独立したグラフから求め、本番の Trace を使わない。
 
-#![forbid(unsafe_code)]
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -18,11 +17,12 @@ use std::cell::Cell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
-use super::super::slot::Slot;
-use super::super::stats::HeapConfig;
-use super::super::trace::{Trace, Tracer};
-use super::super::value::{HostData, Value};
+use super::slot::Slot;
+use super::stats::HeapConfig;
+use super::trace::{Trace, Tracer};
+use super::value::{HostData, Value};
 use crate::runtime::heap::{FieldsKind, Heap, NoGcCtx, ObjId, OpaqueData, RootIdx, RootStack};
+
 #[derive(Debug)]
 struct Data {
     slots: Vec<Slot>,
@@ -547,4 +547,104 @@ fn stress_always_requests_and_allocation_rearms_signal() {
     heap.collect(&roots);
     assert_eq!(heap.object_ids().len(), 6);
     assert!(heap.take_fault().is_none());
+}
+
+// 関門: 課金の量は回収の要求の位置を決める（設計書 02-09「Memory management」）。二つの内部の層が同じ量を
+// 数えることを、実装と独立に書いた式で確かめる。頭 32 バイトと中身を 16 バイトに切り上げ、大きさ別の区分
+// （32〜4096）の収まる最小のものに丸める。区分の外と機能 `heap-per-object` は切り上げた大きさのまま。
+fn expected_charge(body: usize) -> u64 {
+    const CLASSES: [usize; 14] = [
+        32, 64, 96, 128, 192, 256, 384, 512, 768, 1024, 1536, 2048, 3072, 4096,
+    ];
+    let size = (32 + body).div_ceil(16) * 16;
+    let charged = if cfg!(feature = "heap-per-object") {
+        size
+    } else {
+        CLASSES.iter().copied().find(|c| *c >= size).unwrap_or(size)
+    };
+    u64::try_from(charged).unwrap()
+}
+
+#[test]
+fn charges_at_size_class_boundaries_match_the_independent_formula() {
+    // heap-verify を付けない構成では、どちらの層も値が 16 バイトなので、欄の数の期待も同じ定数になる。
+    #[cfg(not(feature = "heap-verify"))]
+    assert_eq!(std::mem::size_of::<Value<'static>>(), 16);
+    let value_size = std::mem::size_of::<Value<'static>>();
+    let mut heap = Heap::new(HeapConfig::default());
+    let mut lens = vec![0_usize, 1, 10000, 4065];
+    for class in [
+        32_usize, 64, 96, 128, 192, 256, 384, 512, 768, 1024, 1536, 2048, 3072, 4096,
+    ] {
+        for total in [class - 1, class, class + 1] {
+            if let Some(len) = total.checked_sub(32) {
+                lens.push(len);
+            }
+        }
+    }
+    let mut slots = Vec::new();
+    for len in lens {
+        let before = heap.stats().allocated_bytes;
+        let text = "x".repeat(len);
+        slots.push(heap.epoch(|ctx| ctx.new_slot(ctx.alloc_str(&text, "test").unwrap())));
+        assert_eq!(
+            heap.stats().allocated_bytes - before,
+            expected_charge(len),
+            "string of {len} bytes"
+        );
+    }
+    for fields in [
+        0_usize, 1, 2, 3, 4, 5, 6, 10, 11, 14, 22, 30, 62, 126, 254, 255, 300,
+    ] {
+        let before = heap.stats().allocated_bytes;
+        slots.push(heap.epoch(|ctx| {
+            let items = vec![Value::Int(1); fields];
+            ctx.new_slot(ctx.alloc_fields(FieldsKind::Ctor, 0, &items).unwrap())
+        }));
+        assert_eq!(
+            heap.stats().allocated_bytes - before,
+            expected_charge(fields * value_size),
+            "{fields} fields"
+        );
+    }
+    heap.epoch(|ctx| {
+        for slot in slots {
+            ctx.discard(slot);
+        }
+    });
+}
+
+// 回収の要求は、前の回収からの確保の量が閾値に達した確保で立つ（境目の直前では立たない）。
+#[test]
+fn collection_request_rises_exactly_at_the_charge_threshold() {
+    if cfg!(feature = "gc-stress") {
+        // gc-stress は常に要求を立てるので、境目を観察できない。
+        return;
+    }
+    let mut heap = Heap::new(HeapConfig {
+        trigger_min_bytes: 64 * 64 + 1,
+        stress: false,
+        ..HeapConfig::default()
+    });
+    let mut roots = RootStack::new();
+    let text = "y".repeat(20);
+    assert_eq!(expected_charge(20), 64);
+    for _ in 0..64 {
+        heap.epoch(|ctx| {
+            let value = ctx.alloc_str(&text, "test").unwrap();
+            roots.push(ctx, value);
+        });
+        assert!(!heap.collect_requested());
+    }
+    assert_eq!(heap.stats().allocated_bytes, 64 * 64);
+    heap.epoch(|ctx| {
+        let value = ctx.alloc_str(&text, "test").unwrap();
+        roots.push(ctx, value);
+        assert!(ctx.take_collect_signal());
+    });
+    assert!(heap.collect_requested());
+    heap.collect(&roots);
+    assert!(!heap.collect_requested());
+    assert_eq!(heap.stats().live_bytes, 65 * 64);
+    heap.epoch(|ctx| roots.truncate(ctx, 0));
 }

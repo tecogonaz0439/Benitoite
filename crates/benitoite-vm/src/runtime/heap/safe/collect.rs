@@ -3,6 +3,8 @@
 //! H4・H5: 渡された根と対象の内部参照だけを辿り、Host は `HostStore` の値の `Trace` に委ねる。
 //! M1: 印は対象の外のビットの表（添字ごとに 1 ビット）に置き、回収ごとに作り直す。印付けが panic しても
 //!   表は捨てられ、次の回収で残らない。印付けの間は解放しない。古い添字や別のヒープの `Slot` に当たった回は解放しない。
+//! M2: 印付けを止める分岐は、全て不具合を記録する（古い添字は `StaleReference`、別のヒープは `Tracer` が
+//!   `ForeignHeap`、表の不整合は `CorruptHeader`）。記録せずに止めると、回収の要求が残ったまま原因を取り出せない。
 
 #![forbid(unsafe_code)]
 
@@ -59,13 +61,18 @@ impl Marker<'_> {
         match set_mark(&mut self.marks, addr.index) {
             Some(true) => self.pending.push(addr),
             Some(false) => {}
-            None => self.failed = true,
+            None => {
+                self.core
+                    .corrupt("live object index is outside the mark bit table");
+                self.failed = true;
+            }
         }
     }
 
     fn trace_object(&mut self, addr: ObjAddr) {
         let core = self.core;
         let Some(object) = core.objects.get(addr) else {
+            core.corrupt("marked object disappeared from the object table");
             self.failed = true;
             return;
         };
@@ -80,7 +87,10 @@ impl Marker<'_> {
                 let hosts = self.hosts;
                 match hosts.hosts.get(*host) {
                     Some(data) => data.trace(&mut Tracer::new(self)),
-                    None => self.failed = true,
+                    None => {
+                        core.corrupt("host object has no value in the host table");
+                        self.failed = true;
+                    }
                 }
             }
             Payload::Str(_) | Payload::Bytes(_) | Payload::Decimal(_) | Payload::Opaque(_) => {}
@@ -108,10 +118,6 @@ impl TraceSink for Marker<'_> {
 
 pub(super) fn collect(core: &mut HeapCore, hosts: &mut HostStore, roots: &dyn Trace) {
     let started = Instant::now();
-    // free_object で取り除いた Host の対象の値を、ここで捨てる。
-    for host in std::mem::take(&mut core.orphan_hosts) {
-        drop(hosts.hosts.remove(host));
-    }
     if let Err(fault) = core.verify(hosts, roots) {
         core.record_fault(fault.kind, &fault.detail);
         return;
@@ -148,7 +154,7 @@ pub(super) fn collect(core: &mut HeapCore, hosts: &mut HostStore, roots: &dyn Tr
         .collect();
     for object in dead {
         match core.free_inner(object) {
-            Ok(Some(host)) => drop(hosts.hosts.remove(host)),
+            Ok(Some(host)) => core.drop_host(hosts, host),
             Ok(None) => {}
             Err(error) => {
                 core.record_fault(

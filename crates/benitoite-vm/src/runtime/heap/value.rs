@@ -97,12 +97,6 @@ impl<'e> ObjRef<'e> {
     pub(super) fn addr(self) -> ObjAddr {
         self.addr
     }
-
-    /// 検証の試験が対象を直接解放するときの位置（今のヒープの `ptr` に当たる）。
-    #[cfg(all(test, feature = "heap-verify"))]
-    pub(super) fn ptr(self) -> ObjAddr {
-        self.addr
-    }
 }
 
 /// 値（設計書 02-08「Value representation」）。`Obj` のほかは即値である。

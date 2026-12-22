@@ -208,9 +208,17 @@ check_placeholder_allows() {
 # 複数行の属性と追跡していないファイルも調べるため、属性の形によらず単語で探す。
 # vm 以外のクレートの根（lib.rs・CLI の main.rs）には #![forbid(unsafe_code)] の 1 行だけを認め、
 # 欠落も失敗にする（設計書 07-03「Implementation conventions and static checks」）。
+# unsafe を書かないヒープの層（runtime/heap/safe/）は、根の mod.rs に #![forbid(unsafe_code)] を必須とし、
+# 層の下では、語を含む行として #![forbid(unsafe_code)] の行だけを認める（禁止を緩める allow などを断る）。
 check_unsafe_allows() {
     local source_file source_files grep_status root_file line_count forbid_count
+    local safe_dir=crates/benitoite-vm/src/runtime/heap/safe
     local failed=0
+
+    if [ -d "$safe_dir" ] && ! grep -Fxq '#![forbid(unsafe_code)]' "$safe_dir/mod.rs" 2>/dev/null; then
+        printf 'missing #![forbid(unsafe_code)] in the heap safe layer root: %s\n' "$safe_dir/mod.rs" >&2
+        failed=1
+    fi
 
     for root_file in crates/*/src/lib.rs crates/*/src/main.rs; do
         [ -f "$root_file" ] || continue
@@ -232,6 +240,16 @@ check_unsafe_allows() {
         [ -n "$source_file" ] || continue
         case "$source_file" in
             crates/benitoite-vm/src/runtime/heap/core.rs|crates/benitoite-cli/tests/call_allocations.rs)
+                continue ;;
+            "$safe_dir"/*)
+                line_count="$(grep -cw -- unsafe_code "$source_file")" || line_count=0
+                forbid_count="$(grep -Fx -c '#![forbid(unsafe_code)]' "$source_file")" || forbid_count=0
+                if [ "$line_count" -eq "$forbid_count" ]; then
+                    continue
+                fi
+                printf 'unsafe_code other than #![forbid(unsafe_code)] in the heap safe layer: %s\n' "$source_file" >&2
+                grep -Hnw -- unsafe_code "$source_file" >&2 || true
+                failed=1
                 continue ;;
             crates/benitoite-vm/src/runtime/heap/core/*/*)
                 ;;

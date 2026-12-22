@@ -844,6 +844,56 @@ class PolicyTests(unittest.TestCase):
             for path in allowed_files:
                 (self.box.root / path).unlink()
 
+        # unsafe を書かないヒープの層は、根の mod.rs と子の forbid だけを認める。
+        safe = 'crates/benitoite-vm/src/runtime/heap/safe'
+        safe_files = {
+            f'{safe}/mod.rs': '//! layer\n#![forbid(unsafe_code)]\n',
+            f'{safe}/arena.rs': '#![forbid(unsafe_code)]\n',
+        }
+        for path, content in safe_files.items():
+            self.box.put(path, content)
+        try:
+            ok = self.box.check(*args)
+            self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
+
+            # 根の禁止が欠けると失敗する。子の forbid は根の代わりにならない。
+            root = self.box.root / f'{safe}/mod.rs'
+            for content in ('//! layer\n', '//! layer\n// #![forbid(unsafe_code)]\n'):
+                with self.subTest(safe_root=content):
+                    root.write_text(content)
+                    failed = self.box.check(*args)
+                    self.assertEqual(failed.returncode, 1, failed.stdout + failed.stderr)
+                    self.assertIn('missing #![forbid(unsafe_code)] in the heap safe layer root', failed.stderr)
+            root.write_text(safe_files[f'{safe}/mod.rs'])
+
+            # 層の下で禁止を緩める属性や、forbid の行のほかの語は失敗する（深い階層も同じ）。
+            for bad_path, content in (
+                (f'{safe}/arena.rs', '#![allow(unsafe_code)]\n'),
+                (f'{safe}/arena.rs', '#![forbid(unsafe_code)]\n#[allow(unsafe_code)]\nfn f() {}\n'),
+                (f'{safe}/mod.rs', '#![forbid(unsafe_code)]\n#![expect(unsafe_code)]\n'),
+                (f'{safe}/nested/deep.rs', '#[allow(unsafe_code)]\n'),
+            ):
+                with self.subTest(safe_bad=bad_path, content=content.strip()):
+                    path = self.box.root / bad_path
+                    before = path.read_text() if path.exists() else None
+                    self.box.put(bad_path, content)
+                    try:
+                        failed = self.box.check(*args)
+                        self.assertEqual(failed.returncode, 1, failed.stdout + failed.stderr)
+                        self.assertIn('in the heap safe layer: ' + bad_path, failed.stderr)
+                    finally:
+                        if before is None:
+                            path.unlink()
+                        else:
+                            path.write_text(before)
+        finally:
+            for path in safe_files:
+                (self.box.root / path).unlink()
+            nested = self.box.root / f'{safe}/nested'
+            if nested.exists():
+                nested.rmdir()
+            (self.box.root / safe).rmdir()
+
         # vm 以外のクレートの根から #![forbid(unsafe_code)] が欠けると失敗する。
         for root_file in ('crates/benitoite-core/src/lib.rs', 'crates/benitoite-cli/src/main.rs', 'crates/benitoite-bench/src/lib.rs'):
             with self.subTest(missing_forbid=root_file):

@@ -164,6 +164,9 @@ pub(super) fn resume_return(
             Some(cleanup(state, ctx))
         }
         Err(stop) => {
+            // 戻りの続きでも、ヒープの不具合を先にする（機能 `heap-safe`）。
+            #[cfg(feature = "heap-safe")]
+            let stop = super::heap_fault_stop(ctx).unwrap_or(stop);
             let at = state.returning.as_ref().map(|work| work.at);
             state.fail(stop, at);
             Some(cleanup(state, ctx))

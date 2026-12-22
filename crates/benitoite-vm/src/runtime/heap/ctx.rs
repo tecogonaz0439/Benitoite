@@ -371,6 +371,19 @@ impl Heap {
     pub fn take_fault(&mut self) -> Option<HeapFault> {
         self.core.take_fault()
     }
+    /// 試験だけが使う直接の解放。安全点からだけ呼ぶ。機能 `heap-safe` では、内部の層の表と Host の値の表を
+    /// 同時に渡し、Host の値もその場で捨てる。
+    #[cfg(all(test, any(feature = "heap-verify", feature = "heap-safe")))]
+    pub(super) fn free_object(&mut self, object: super::value::ObjRef<'_>) -> Result<(), Stop> {
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            self.core.free_object(object.ptr())
+        }
+        #[cfg(feature = "heap-safe")]
+        {
+            self.core.free_object(&mut self.hosts, object.addr())
+        }
+    }
     /// 生きている対象（回収していない対象）の識別をすべて返す。到達可能性を比べるテストで使う。
     pub fn object_ids(&self) -> Vec<ObjId> {
         self.core.object_ids()
@@ -447,6 +460,17 @@ impl<'e> NoGcCtx<'e> {
 use super::build::{CheckedLen, StrBuf};
 use super::value::{FieldsKind, ObjKind, OpaqueData};
 use crate::runtime::Stop;
+
+#[cfg(feature = "heap-safe")]
+impl ValueCtx<'_> {
+    /// 区間の中でヒープが記録し、まだ取り出していない不具合を取り出す（機能 `heap-safe`）。
+    /// VM は命令の結果や外への引き渡しより先に調べ、古い参照を停止の理由にする。
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(crate) fn take_fault_in_epoch(&self) -> Option<HeapFault> {
+        self.core.take_fault_in_epoch()
+    }
+}
 
 impl<'e> ValueCtx<'e> {
     /// 対象の種類。即値には `None` を返す。
@@ -1517,9 +1541,7 @@ mod tests {
     fn freed_generation_is_rejected_without_reading_released_memory() {
         let mut heap = Heap::new(HeapConfig::default());
         let saved = heap.epoch(|ctx| ctx.new_slot(string(ctx, "stale")));
-        heap.core
-            .free_object(saved.raw().0.as_obj().unwrap().ptr())
-            .unwrap();
+        heap.free_object(saved.raw().0.as_obj().unwrap()).unwrap();
         heap.epoch(|ctx| assert!(matches!(ctx.load(&saved), Value::Unit)));
         assert_eq!(
             heap.take_fault().unwrap().kind,

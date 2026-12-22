@@ -299,6 +299,9 @@ pub(in crate::vm) fn serve(
     let (task, site) = (req.task, req.site);
     let result = serve_inner(program, state, ctx, rt, req);
     if let Err(stop) = result {
+        // 古い参照から生じた誤りより、ヒープの不具合を先にする（機能 `heap-safe`）。
+        #[cfg(feature = "heap-safe")]
+        let stop = crate::vm::dispatch::heap_fault_stop(ctx).unwrap_or(stop);
         fail_task(state, ctx, task, site, stop)?;
     }
     if state.stopping.is_some() {
@@ -325,6 +328,11 @@ fn serve_inner(
     };
     rt.output_task = req.task;
     let ranges = call_ranges(program, state, ctx, req.task, req.site)?;
+    // 古い参照を読んだ引数で外への作用を始めない（機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = crate::vm::dispatch::heap_fault_stop(ctx) {
+        return Err(stop);
+    }
     let reply = {
         let mut view = IoView {
             rt,

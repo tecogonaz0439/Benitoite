@@ -1,11 +1,16 @@
 //! `unsafe` を書かないヒープの内部の層（機能 `heap-safe`。設計書 02-09「Memory management」）。
-//! 今の内部の層（`core.rs`）と同じ関数を、世代付きの添字の表（`safe_arena.rs`）の上に書く。
+//! 今の内部の層（`core.rs`）と同じ関数を、世代付きの添字の表（`arena.rs`）の上に書く。
 //! 守る不変条件: `runtime::heap` の先頭の一覧の H1〜H12。次の項目は、借用の規則と世代の照合が守る。
 //!
-//! H1・H2: 対象を取り除くのは `&mut HeapCore` を取る `collect` と `free_object` だけである。区間は
-//!   `&HeapCore` を借りるので、区間の中で返した中身の参照は区間の終わりまで正しい（`safe_arena.rs` の S1）。
+//! H1・H2: 対象を取り除くのは `&mut HeapCore` を取る `collect` と試験の `free_object` だけである。区間は
+//!   `&HeapCore` を借りるので、区間の中で返した中身の参照は区間の終わりまで正しい（`arena.rs` の S1）。
 //! H4・H5: 呼び出す側の契約のままだが、破っても未定義の動作にならない。古い添字は世代の照合で必ず見つけ、
 //!   `HeapFaultKind::StaleReference` を記録して `None`（`Slot` の読み出しは `Value::Unit`）を返す。
+//!   対象の中の子（`field`・`cell_get`）も、返す前に照合する。`Slot` の移動（`slot_move_slot`）は対象を読まないので
+//!   照合せず、移した先の読み出しか回収の印付けで見つける。
+//! H9: ヒープの番号は一度だけ払い出し、一周させない（`issue_heap_no`）。尽きたらそのヒープを誤りの状態にし、
+//!   確保と `Slot` の読み出しを断る。番号が一周すると、どのヒープも最初の対象が同じ添字と世代を持つので、
+//!   破棄したヒープの古い `Slot` が新しいヒープの対象を指してしまう。
 //! H7・H8: Host の Rust の値は `HeapCore` と別の `HostStore` に置く。共有の参照は `&HostStore`、
 //!   可変の参照は `&mut HostStore` からだけ作る。`NoGcCtx` が `&mut HostStore` を持ち、`host_mut` の閉包へ渡す
 //!   `SlotOps`・`ValueCtx` は `HostStore` を持たない。`ObjRef` は `PhantomData<*const ()>` で `Send` でない。
@@ -15,15 +20,9 @@
 
 #![forbid(unsafe_code)]
 
-#[path = "safe_arena.rs"]
 mod arena;
-#[path = "safe_collect.rs"]
 mod collect;
 #[cfg(test)]
-#[path = "safe_mode_tests.rs"]
-mod mode_tests;
-#[cfg(test)]
-#[path = "safe_tests.rs"]
 mod tests;
 
 use std::alloc::Layout;
@@ -42,6 +41,21 @@ use benitoite_core::base::Decimal;
 
 // Heap::new が呼ぶ内部の初期化だけが増やす（設計書 02-09「Memory management」）。
 static NEXT_HEAP_NO: AtomicU32 = AtomicU32::new(1);
+
+/// 番号の尽きたヒープの番号。`issue_heap_no` は `u32::MAX` を払い出さないので、どの払い出した番号とも違う。
+const EXHAUSTED_HEAP_NO: HeapNo = HeapNo(u32::MAX);
+
+/// 古い参照（解放した対象を指す値）の不具合の説明の頭。VM の `Stop::Internal` の説明に残り、
+/// ほかの内部の誤りと区別できる。
+pub(crate) const STALE_REFERENCE_STOP: &str = "stale heap reference";
+
+/// 計数器から番号を一つ払い出す。払い出した番号を二度と返さず、尽きたら `None` を返す（H9）。
+fn issue_heap_no(counter: &AtomicU32) -> Option<HeapNo> {
+    counter
+        .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_add(1))
+        .ok()
+        .map(HeapNo)
+}
 
 /// 今の内部の層の頭の大きさ。量の計算を今のヒープと揃えるために使う。
 const HEADER_BYTES: usize = 32;
@@ -150,8 +164,8 @@ pub(super) struct HeapCore {
     stats: RefCell<HeapStats>,
     current_bytes: Cell<u64>,
     fault: RefCell<Option<HeapFault>>,
-    /// `free_object` で取り除いた Host の対象の値の位置。次の `collect` で `HostStore` から捨てる。
-    orphan_hosts: Vec<ObjAddr>,
+    /// ヒープの番号を払い出せなかった（H9）。確保と `Slot` の読み出しを断る。
+    exhausted: bool,
 }
 
 /// `Tracer` が `Slot` を知らせる相手（印付け、検証器の数え上げ）。
@@ -172,10 +186,14 @@ struct Charge {
 }
 
 impl HeapCore {
-    pub(super) fn new(mut config: HeapConfig) -> Self {
+    pub(super) fn new(config: HeapConfig) -> Self {
+        Self::with_heap_no(config, issue_heap_no(&NEXT_HEAP_NO))
+    }
+
+    fn with_heap_no(mut config: HeapConfig, heap_no: Option<HeapNo>) -> Self {
         config.stress |= cfg!(feature = "gc-stress");
-        Self {
-            heap_no: HeapNo(NEXT_HEAP_NO.fetch_add(1, Ordering::Relaxed)),
+        let core = Self {
+            heap_no: heap_no.unwrap_or(EXHAUSTED_HEAP_NO),
             config,
             mode: Mode::new(config),
             #[cfg(test)]
@@ -185,8 +203,21 @@ impl HeapCore {
             stats: RefCell::new(HeapStats::default()),
             current_bytes: Cell::new(0),
             fault: RefCell::new(None),
-            orphan_hosts: Vec::new(),
+            exhausted: heap_no.is_none(),
+        };
+        if core.exhausted {
+            core.exhausted_fault();
         }
+        core
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn exhausted_fault(&self) {
+        self.record_fault(
+            HeapFaultKind::CorruptHeader,
+            "heap number space is exhausted; the heap refuses allocation and slot reads",
+        );
     }
 
     pub(super) fn config(&self) -> HeapConfig {
@@ -196,18 +227,41 @@ impl HeapCore {
         self.stats.borrow().clone()
     }
 
+    /// 最初の不具合だけを残す。説明の頭に種類を書き、VM の `Stop::Internal` の説明からも古い参照を区別できるようにする。
     pub(super) fn record_fault(&self, kind: HeapFaultKind, detail: &str) {
         let mut fault = self.fault.borrow_mut();
         if fault.is_none() {
+            let head = match kind {
+                HeapFaultKind::StaleReference | HeapFaultKind::ReachableFreed => {
+                    STALE_REFERENCE_STOP
+                }
+                HeapFaultKind::ForeignHeap
+                | HeapFaultKind::CorruptHeader
+                | HeapFaultKind::CountMismatch => "heap fault",
+            };
             *fault = Some(HeapFault {
                 kind,
-                detail: detail.into(),
+                detail: format!("{head} ({kind:?}): {detail}"),
             });
         }
     }
 
+    #[cold]
+    #[inline(never)]
+    fn corrupt(&self, detail: &str) {
+        self.record_fault(HeapFaultKind::CorruptHeader, detail);
+    }
+
     pub(super) fn take_fault(&mut self) -> Option<HeapFault> {
         self.fault.get_mut().take()
+    }
+
+    /// 区間の中で不具合を取り出す。VM が命令の結果より先に調べ、停止の理由にした不具合を
+    /// 区間の外で二度目の停止の理由にしないよう、取り出す。
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn take_fault_in_epoch(&self) -> Option<HeapFault> {
+        self.fault.borrow_mut().take()
     }
 
     pub(super) fn object_ids(&self) -> Vec<ObjId> {
@@ -287,6 +341,12 @@ impl HeapCore {
 
     /// 量の計算と回収の記録の更新を、確保の前に確かめる（O9）。
     fn charge(&self, kind: ObjKind, len: u32, external: usize) -> Result<Charge, Stop> {
+        if self.exhausted {
+            self.exhausted_fault();
+            return Err(Stop::Internal(
+                "heap number space is exhausted; allocation refused".into(),
+            ));
+        }
         let capacity = charged_capacity(kind, len)?;
         let charged = capacity
             .checked_add(external)
@@ -560,6 +620,10 @@ impl HeapCore {
     ) -> Option<Value<'e>> {
         if let Payload::Fields(values) = &self.object(value)?.payload {
             let raw = *values.get(usize::try_from(i).ok()?)?;
+            // 子も cell_get と同じく生存を確かめてから返す（H4・H5）。
+            if raw.as_obj().is_some() && self.object(raw).is_none() {
+                return None;
+            }
             Some(retime(raw, epoch))
         } else {
             None
@@ -606,13 +670,24 @@ impl HeapCore {
         any.downcast_ref()
     }
 
-    /// 安全点からだけ呼ぶ。Host の対象なら、その値は次の `collect` で `HostStore` から捨てる。
-    #[cfg(all(test, feature = "heap-verify"))]
-    pub(super) fn free_object(&mut self, object: ObjAddr) -> Result<(), Stop> {
+    /// 試験だけが使う直接の解放。安全点からだけ呼ぶ。Host の対象なら、その値も回収の掃除と同じくその場で捨てる。
+    #[cfg(test)]
+    pub(super) fn free_object(
+        &mut self,
+        hosts: &mut HostStore,
+        object: ObjAddr,
+    ) -> Result<(), Stop> {
         if let Some(host) = self.free_inner(object)? {
-            self.orphan_hosts.push(host);
+            self.drop_host(hosts, host);
         }
         Ok(())
+    }
+
+    /// 取り除いた Host の対象の値を捨てる。表に値が無ければ不整合として記録する。
+    fn drop_host(&self, hosts: &mut HostStore, host: ObjAddr) {
+        if hosts.hosts.remove(host).is_none() {
+            self.corrupt("host object has no value in the host table");
+        }
     }
 
     /// 対象を取り除き、課金の合計を直す（O9）。Host の対象なら、その値の位置を返す。
@@ -742,6 +817,10 @@ impl HeapCore {
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     fn check_heap_no(&self, heap: Option<HeapNo>) -> bool {
+        if heap.is_some() && self.exhausted {
+            self.exhausted_fault();
+            return false;
+        }
         if heap.is_some_and(|heap| heap != self.heap_no) {
             self.record_fault(HeapFaultKind::ForeignHeap, "slot belongs to another heap");
             return false;
@@ -823,6 +902,8 @@ impl HeapCore {
 
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
+    /// 契約: 移すだけで対象を読まないので、世代を照合しない。古い値は移した先の読み出しか、
+    /// 回収の印付けで見つける（H4）。ヒープの番号だけは比べ、別のヒープの値を移さない（H9）。
     pub(super) fn slot_move_slot(&self, dst: &mut Slot, src: &mut Slot) {
         self.slot_release(dst);
         let (value, heap) = src.raw();

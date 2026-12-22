@@ -273,7 +273,11 @@ pub fn run_until_exit(
             proto: cursor.locals.proto,
             pc: cursor.locals.pc,
         };
+        #[cfg(feature = "heap-safe")]
+        let stopping_before = state.stopping.is_some();
         let result = execute(program, config, state, ctx, rt, &mut cursor);
+        #[cfg(feature = "heap-safe")]
+        let result = heap_fault_first(state, ctx, stopping_before, result);
         match result {
             Ok(Control::Next) => match cursor.locals.pc.checked_add(1) {
                 Some(pc) => cursor.locals.pc = pc,
@@ -303,6 +307,44 @@ pub fn run_until_exit(
             Err(stop) => return handlers::fail_instruction(state, ctx, &cursor, at, stop),
         }
     }
+}
+
+/// 命令の中でヒープが記録した不具合を、命令の結果より先に停止の理由にする（機能 `heap-safe`。
+/// 設計書 02-09「Memory management」）。古い参照を読むと内部の層は `Value::Unit` を返すので、命令はその値で
+/// 別の誤りを返すか、成功して次の命令へ進みうる。どちらの場合も不具合を誤りにして命令の失敗の経路へ渡す。
+/// 命令の前から停止の手順（後始末）の途中だったときは、最初の停止の理由を保つ規則（`RunState::fail`）に従い、
+/// 結果を変えない。命令の中で停止の手順が始まったときは、その理由は不具合の値から生じたので、不具合で置き換える。
+#[cfg(feature = "heap-safe")]
+#[cfg_attr(debug_assertions, inline)]
+#[cfg_attr(not(debug_assertions), inline(always))]
+fn heap_fault_first(
+    state: &mut RunState,
+    ctx: &NoGcCtx<'_>,
+    stopping_before: bool,
+    result: Result<Control, Stop>,
+) -> Result<Control, Stop> {
+    if stopping_before {
+        return result;
+    }
+    match heap_fault_stop(ctx) {
+        None => result,
+        Some(stop) => {
+            state.stopping = None;
+            Err(stop)
+        }
+    }
+}
+
+/// 区間の中で記録した、まだ取り出していないヒープの不具合を取り出し、停止の理由にする（機能 `heap-safe`）。
+/// 説明は内部の層が種類を頭に付けたもので、古い参照なら `stale heap reference` で始まる。
+/// 取り出すので、区間の外の取り出し（`Vm::run_io`）は同じ不具合で二度目の停止を記録しない。後始末が終わって
+/// 停止の理由を結果へ移した後に二度目の記録が来ると、最初の理由を上書きしてしまう。
+#[cfg(feature = "heap-safe")]
+#[cfg_attr(debug_assertions, inline)]
+#[cfg_attr(not(debug_assertions), inline(always))]
+pub(super) fn heap_fault_stop(ctx: &NoGcCtx<'_>) -> Option<Stop> {
+    ctx.take_fault_in_epoch()
+        .map(|fault| Stop::Internal(fault.detail))
 }
 
 // 中断の停止処理を通常の呼び出しへ展開しない（設計書 02-08「Task switching」）。
@@ -1209,6 +1251,11 @@ fn external_call(
         let window = active_window(state.segment_mut()?, cursor.locals.base, cursor.active.size)?;
         read_range(ctx, window, &(start..end))?
     };
+    // 古い参照を読んだ引数を外の関数へ渡さない（機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = heap_fault_stop(ctx) {
+        return Err(stop);
+    }
     let host = state
         .externals
         .as_mut()
@@ -2167,6 +2214,12 @@ impl<'p> Vm<'p> {
         let result = self
             .heap
             .epoch(|ctx| tasks::io::serve(self.program, &mut self.state, ctx, rt, id));
+        // 区間の中のヒープの不具合を、それから生じた誤りより先に停止の理由にする（機能 `heap-safe`）。
+        #[cfg(feature = "heap-safe")]
+        let result = match self.heap.take_fault() {
+            Some(fault) => Err(Stop::Internal(fault.detail)),
+            None => result,
+        };
         if let Err(stop) = result {
             self.state.fail(stop, None);
             // 外側は同じ一括の次の番号も処理する。次の serve より先に失効を反映する。
