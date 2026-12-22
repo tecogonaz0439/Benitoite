@@ -246,6 +246,11 @@ mod tests {
         }
     }
 
+    // Rust の文字列の入力を一度だけ VM の文字列にし、写さない引数として渡す。
+    fn held_str<'e>(ctx: &mut ValueCtx<'e>, s: &str) -> string::StrValue<'e> {
+        string::StrValue(ctx.alloc_str(s, "test").unwrap())
+    }
+
     fn assert_option<'e>(actual: Value<'e>, ctx: &ValueCtx<'e>, expected: Option<Value<'e>>) {
         match (option_payload(actual, ctx), expected) {
             (Some(a), Some(b)) => assert_value(a, ctx, b),
@@ -755,9 +760,10 @@ mod tests {
         let mut heap = Heap::new(HeapConfig::default());
         heap.epoch(|ctx| {
             for (s, bytes, chars) in [("", 0, 0), ("aあ🙂", 8, 3)] {
-                assert_eq!(direct!(ctx, string::byte_length, s), Ok(bytes));
+                let value = held_str(ctx, s);
+                assert_eq!(direct!(ctx, string::byte_length, value), Ok(bytes));
                 assert_eq!(direct!(ctx, string::character_count, s), Ok(chars));
-                assert_eq!(direct!(ctx, string::is_empty, s), Ok(s.is_empty()));
+                assert_eq!(direct!(ctx, string::is_empty, value), Ok(s.is_empty()));
             }
             for (s, start, end, expected) in [
                 ("aあ🙂", 1, 4, Some("あ")),
@@ -788,6 +794,7 @@ mod tests {
                 );
                 assert_eq!(actual.and_then(|value| ctx.str(value)), expected);
             }
+            let text = held_str(ctx, "aあ🙂");
             for (i, expected) in [
                 (-1, None),
                 (0, Some('a')),
@@ -797,13 +804,14 @@ mod tests {
                 (i64::MAX, None),
             ] {
                 assert_option(
-                    direct!(ctx, string::character_at, "aあ🙂", i).unwrap(),
+                    direct!(ctx, string::character_at, text, i).unwrap(),
                     ctx,
                     expected.map(Value::Char),
                 );
             }
+            let empty = held_str(ctx, "");
             assert_option(
-                direct!(ctx, string::character_at, "", 0).unwrap(),
+                direct!(ctx, string::character_at, empty, 0).unwrap(),
                 ctx,
                 None,
             );
@@ -815,14 +823,88 @@ mod tests {
                 ("", "", true, true, true, Some(0)),
             ] {
                 assert_eq!(direct!(ctx, string::contains, s, sub), Ok(contains));
-                assert_eq!(direct!(ctx, string::starts_with, s, sub), Ok(starts));
-                assert_eq!(direct!(ctx, string::ends_with, s, sub), Ok(ends));
+                let (value, prefix) = (held_str(ctx, s), held_str(ctx, sub));
+                assert_eq!(direct!(ctx, string::starts_with, value, prefix), Ok(starts));
+                assert_eq!(direct!(ctx, string::ends_with, value, prefix), Ok(ends));
                 assert_option(
                     direct!(ctx, string::byte_index_of, s, sub).unwrap(),
                     ctx,
                     index.map(Value::Int),
                 );
             }
+        });
+    }
+
+    // 登録した入口（`DECL.raw`）を通し、写さない文字列の引数の変換が前と同じ順で種類と数を確かめることを見る。
+    // 一つ目が正しく二つ目だけが誤りの場合も、変換の誤りになる。
+    #[test]
+    fn raw_string_reads_convert_arguments_in_order() {
+        use benitoite_vm::vm::builtin_iface::arg_mismatch;
+        Heap::new(HeapConfig::default()).epoch(|ctx| {
+            let text = ctx.alloc_str("aあ🙂", "test").unwrap();
+            let prefix = ctx.alloc_str("aあ", "test").unwrap();
+            let suffix = ctx.alloc_str("🙂", "test").unwrap();
+            let bytes = ctx.alloc_bytes(b"a", "test").unwrap();
+            let one = Value::Int(1);
+            let rows: [(BuiltinDecl, Vec<Value<'_>>); 6] = [
+                (string::byte_length::DECL, vec![text]),
+                (string::is_empty::DECL, vec![text]),
+                (string::starts_with::DECL, vec![text, prefix]),
+                (string::ends_with::DECL, vec![text, suffix]),
+                (string::ends_with::DECL, vec![text, prefix]),
+                (string::character_at::DECL, vec![text, one]),
+            ];
+            for (row, (decl, args)) in rows.iter().enumerate() {
+                let mut call = CallCtx::new(ctx, None, None, None);
+                let Ok(Reply::Done(result)) = (decl.raw)(&mut call, args) else {
+                    panic!("{} did not return a value", decl.name);
+                };
+                match row {
+                    0 => assert_eq!(result.as_int(), Some(8)),
+                    1 | 4 => assert_eq!(result.as_bool(), Some(false), "{}", decl.name),
+                    2 | 3 => assert_eq!(result.as_bool(), Some(true), "{}", decl.name),
+                    _ => {
+                        assert_eq!(
+                            ctx.fields_header(result),
+                            Some((FieldsKind::Ctor, tags::OPTION_SOME))
+                        );
+                        assert_eq!(ctx.field(result, 0).and_then(Value::as_char), Some('あ'));
+                    }
+                }
+                let mut bad_rows = Vec::new();
+                for wrong in [bytes, one] {
+                    let mut first = args.clone();
+                    first[0] = wrong;
+                    bad_rows.push(first);
+                }
+                if args.len() == 2 {
+                    let wrong_second: &[Value<'_>] = if decl.name == "String.characterAt" {
+                        &[text, bytes]
+                    } else {
+                        &[bytes, one]
+                    };
+                    for wrong in wrong_second {
+                        let mut second = args.clone();
+                        second[1] = *wrong;
+                        bad_rows.push(second);
+                    }
+                }
+                let mut extra = args.clone();
+                extra.push(one);
+                bad_rows.push(extra);
+                bad_rows.push(args[..args.len() - 1].to_vec());
+                for bad in &bad_rows {
+                    let mut call = CallCtx::new(ctx, None, None, None);
+                    assert_eq!(
+                        (decl.raw)(&mut call, bad).err(),
+                        Some(arg_mismatch(decl.name)),
+                        "{} {bad:?}",
+                        decl.name
+                    );
+                }
+            }
+            // 引数の変換も本体も入力を変えない。
+            assert_eq!(ctx.str(text), Some("aあ🙂"));
         });
     }
 

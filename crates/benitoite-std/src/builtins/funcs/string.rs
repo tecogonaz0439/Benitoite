@@ -11,15 +11,40 @@ use benitoite_vm::runtime::SizeUnit;
 use benitoite_vm::runtime::Stop;
 use benitoite_vm::runtime::heap::StrBuf;
 use benitoite_vm::runtime::heap::Value;
-use benitoite_vm::runtime::heap::{CheckedLen, FieldsKind};
-use benitoite_vm::vm::builtin_iface::{BuiltinDecl, PureCtx, builtin};
+use benitoite_vm::runtime::heap::{CheckedLen, FieldsKind, ValueCtx};
+use benitoite_vm::vm::builtin_iface::{ArgHeld, BuiltinDecl, FromArg, PureCtx, builtin};
+
+/// 中身を写さずに受ける文字列の引数（バイト列の `BytesValue` と同じ形）。種類と世代の検査は `&str` の引数と
+/// 同じ所（引数の変換の順）で行い、中身は関数の中で文脈から短く借りて、要る値（長さ・真偽値・文字）だけを
+/// 取り出してから結果を作る。
+#[derive(Clone, Copy)]
+pub struct StrValue<'e>(pub(super) Value<'e>);
+
+impl<'c, 'e> FromArg<'c, 'e> for StrValue<'e> {
+    type Held = StrValue<'e>;
+    fn hold(values: &ValueCtx<'e>, v: Value<'e>) -> Option<StrValue<'e>> {
+        values.str(v).map(|_| StrValue(v))
+    }
+}
+
+impl<'a, 'e> ArgHeld<'a> for StrValue<'e> {
+    type Out = StrValue<'e>;
+    fn lend(&'a self) -> StrValue<'e> {
+        *self
+    }
+}
+
+// 変換で種類と世代を確かめた引数を、文脈から借りて読む。
+fn read_str<'c, 'e>(ctx: &'c ValueCtx<'e>, s: StrValue<'e>) -> Result<&'c str, Stop> {
+    ctx.str(s.0)
+        .ok_or_else(|| Stop::Internal("String expected String".into()))
+}
 
 builtin! {
     /// `String.byteLength` の本体。
     name = "String.byteLength",
-    pure fn byte_length(ctx, s: &'c str) -> i64 {
-        let _ = ctx;
-        super::integer_count(s.len())
+    pure fn byte_length(ctx, s: StrValue<'e>) -> i64 {
+        super::integer_count(read_str(&ctx, s)?.len())
     }
 }
 
@@ -73,23 +98,21 @@ builtin! {
 builtin! {
     /// `String.characterAt` の本体。
     name = "String.characterAt",
-    pure fn character_at(ctx, s: &'c str, i: i64) -> Value<'e> {
-        super::option(
-            &mut ctx,
-            usize::try_from(i)
-                .ok()
-                .and_then(|i| s.chars().nth(i))
-                .map(Value::Char),
-        )
+    pure fn character_at(ctx, s: StrValue<'e>, i: i64) -> Value<'e> {
+        // 文字を数える走査は前と同じで、引数の中身を写さないだけである。
+        let c = {
+            let s = read_str(&ctx, s)?;
+            usize::try_from(i).ok().and_then(|i| s.chars().nth(i))
+        };
+        super::option(&mut ctx, c.map(Value::Char))
     }
 }
 
 builtin! {
     /// `String.isEmpty` の本体。
     name = "String.isEmpty",
-    pure fn is_empty(ctx, s: &'c str) -> bool {
-        let _ = ctx;
-        Ok(s.is_empty())
+    pure fn is_empty(ctx, s: StrValue<'e>) -> bool {
+        Ok(read_str(&ctx, s)?.is_empty())
     }
 }
 
@@ -105,18 +128,16 @@ builtin! {
 builtin! {
     /// `String.startsWith` の本体。
     name = "String.startsWith",
-    pure fn starts_with(ctx, s: &'c str, sub: &'c str) -> bool {
-        let _ = ctx;
-        Ok(s.starts_with(sub))
+    pure fn starts_with(ctx, s: StrValue<'e>, sub: StrValue<'e>) -> bool {
+        Ok(read_str(&ctx, s)?.starts_with(read_str(&ctx, sub)?))
     }
 }
 
 builtin! {
     /// `String.endsWith` の本体。
     name = "String.endsWith",
-    pure fn ends_with(ctx, s: &'c str, sub: &'c str) -> bool {
-        let _ = ctx;
-        Ok(s.ends_with(sub))
+    pure fn ends_with(ctx, s: StrValue<'e>, sub: StrValue<'e>) -> bool {
+        Ok(read_str(&ctx, s)?.ends_with(read_str(&ctx, sub)?))
     }
 }
 
