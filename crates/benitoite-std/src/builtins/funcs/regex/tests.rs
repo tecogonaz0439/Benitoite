@@ -49,13 +49,13 @@ fn leftmost_match_has_byte_positions_and_numbered_and_named_captures() {
             Some(true)
         );
         let m = {
-            let held18 = find(pure.reborrow(), pattern, input).unwrap();
-            payload(&pure, held18, tags::OPTION_SOME)
+            let found = find(pure.reborrow(), pattern, input).unwrap();
+            payload(&pure, found, tags::OPTION_SOME)
         };
         assert_eq!(
             {
-                let held19 = match_text(pure.reborrow(), m).unwrap();
-                pure.str(held19)
+                let matched_text = match_text(pure.reborrow(), m).unwrap();
+                pure.str(matched_text)
             },
             Some("É")
         );
@@ -78,8 +78,8 @@ fn leftmost_match_has_byte_positions_and_numbered_and_named_captures() {
         ] {
             assert_eq!(
                 {
-                    let held17 = group(pure.reborrow(), m, Value::Int(index)).unwrap();
-                    option_text(&pure, held17)
+                    let captured = group(pure.reborrow(), m, Value::Int(index)).unwrap();
+                    option_text(&pure, captured)
                 },
                 expected
             );
@@ -87,8 +87,8 @@ fn leftmost_match_has_byte_positions_and_numbered_and_named_captures() {
         for (name, expected) in [("word", Some("É")), ("missing", None), ("", None)] {
             assert_eq!(
                 {
-                    let held16 = text(&mut pure, name);
-                    let group = named_group(pure.reborrow(), m, held16).unwrap();
+                    let argument = text(&mut pure, name);
+                    let group = named_group(pure.reborrow(), m, argument).unwrap();
                     option_text(&pure, group)
                 },
                 expected
@@ -103,23 +103,23 @@ fn leftmost_match_has_byte_positions_and_numbered_and_named_captures() {
         );
         assert!(
             {
-                let held16 = find(pure.reborrow(), pattern, absent).unwrap();
-                optional(&pure, held16)
+                let found = find(pure.reborrow(), pattern, absent).unwrap();
+                optional(&pure, found)
             }
             .is_none()
         );
 
         let pattern = compiled(pure.reborrow(), r"(?P<first>a)?(?P<second>b)");
         let m = {
-            let held14 = text(&mut pure, "b");
-            let found = find(pure.reborrow(), pattern, held14).unwrap();
+            let argument = text(&mut pure, "b");
+            let found = find(pure.reborrow(), pattern, argument).unwrap();
             payload(&pure, found, tags::OPTION_SOME)
         };
         for (name, expected) in [("first", None), ("second", Some("b"))] {
             assert_eq!(
                 {
-                    let held13 = text(&mut pure, name);
-                    let group = named_group(pure.reborrow(), m, held13).unwrap();
+                    let argument = text(&mut pure, name);
+                    let group = named_group(pure.reborrow(), m, argument).unwrap();
                     option_text(&pure, group)
                 },
                 expected
@@ -138,12 +138,12 @@ fn matches_keep_only_the_matched_text() {
         let pattern = compiled(pure.reborrow(), r"(?P<word>é)");
         let input = text(&mut pure, "日é suffix é tail");
         let first = {
-            let held15 = find(pure.reborrow(), pattern, input).unwrap();
-            payload(&pure, held15, tags::OPTION_SOME)
+            let found = find(pure.reborrow(), pattern, input).unwrap();
+            payload(&pure, found, tags::OPTION_SOME)
         };
         let second = {
-            let held14 = find_at(pure.reborrow(), pattern, input, 5, true).unwrap();
-            payload(&pure, held14, tags::OPTION_SOME)
+            let found = find_at(pure.reborrow(), pattern, input, 5, true).unwrap();
+            payload(&pure, found, tags::OPTION_SOME)
         };
         for value in [first, second] {
             let m = pure.opaque::<Match>(value).unwrap();
@@ -230,8 +230,8 @@ fn replacements_are_literal_and_preserve_unmatched_text() {
             let replacement = text(&mut pure, replacement);
             assert_eq!(
                 {
-                    let held13 = replace_first(pure.reborrow(), p, input, replacement).unwrap();
-                    pure.str(held13)
+                    let replaced = replace_first(pure.reborrow(), p, input, replacement).unwrap();
+                    pure.str(replaced)
                 },
                 Some(first)
             );
@@ -300,13 +300,13 @@ fn invalid_or_oversized_patterns_return_nonempty_error_reasons() {
                 .and_then(serde_json::Value::as_str)
                 .unwrap();
             let result = {
-                let held9 = text(&mut pure, source);
-                compile(pure.reborrow(), held9)
+                let argument = text(&mut pure, source);
+                compile(pure.reborrow(), argument)
             }
             .unwrap();
             let reason = {
-                let held8 = payload(&pure, result, tags::RESULT_ERROR);
-                pure.str(held8)
+                let message = payload(&pure, result, tags::RESULT_ERROR);
+                pure.str(message)
             }
             .unwrap();
             assert!(!reason.is_empty());
@@ -318,8 +318,8 @@ fn invalid_or_oversized_patterns_return_nonempty_error_reasons() {
         let p = compiled(pure.reborrow(), "a");
         assert_eq!(
             {
-                let held7 = text(&mut pure, "a");
-                is_match(pure.reborrow(), p, held7)
+                let argument = text(&mut pure, "a");
+                is_match(pure.reborrow(), p, argument)
             }
             .unwrap()
             .as_bool(),
@@ -463,8 +463,8 @@ fn position_searches_preserve_context_and_retry_empty_matches() {
             let p = compiled(pure.reborrow(), source);
             let input = text(&mut pure, input);
             let found = {
-                let held12 = find_at(pure.reborrow(), p, input, start, after).unwrap();
-                optional(&pure, held12)
+                let found = find_at(pure.reborrow(), p, input, start, after).unwrap();
+                optional(&pure, found)
             }
             .map(|m| {
                 (
@@ -479,8 +479,8 @@ fn position_searches_preserve_context_and_retry_empty_matches() {
                 )
             });
             let span = {
-                let held11 = span_at(pure.reborrow(), p, input, start, after).unwrap();
-                optional(&pure, held11)
+                let span = span_at(pure.reborrow(), p, input, start, after).unwrap();
+                optional(&pure, span)
             }
             .map(|pair| {
                 assert_eq!(
@@ -530,13 +530,13 @@ fn compile_errors_omit_long_patterns_and_keep_the_reason() {
             format!("{}[", "é\n".repeat(2048)),
         ] {
             let result = {
-                let held4 = text(&mut pure, &source);
-                compile(pure.reborrow(), held4)
+                let argument = text(&mut pure, &source);
+                compile(pure.reborrow(), argument)
             }
             .unwrap();
             let reason = {
-                let held3 = payload(&pure, result, tags::RESULT_ERROR);
-                pure.str(held3)
+                let message = payload(&pure, result, tags::RESULT_ERROR);
+                pure.str(message)
             }
             .unwrap();
             assert!(reason.len() <= 4096);
@@ -545,13 +545,13 @@ fn compile_errors_omit_long_patterns_and_keep_the_reason() {
             assert!(!reason.contains("日日"));
         }
         let result = {
-            let held2 = text(&mut pure, "(");
-            compile(pure.reborrow(), held2)
+            let argument = text(&mut pure, "(");
+            compile(pure.reborrow(), argument)
         }
         .unwrap();
         let reason = {
-            let held1 = payload(&pure, result, tags::RESULT_ERROR);
-            pure.str(held1)
+            let message = payload(&pure, result, tags::RESULT_ERROR);
+            pure.str(message)
         }
         .unwrap();
         assert_eq!(

@@ -2,8 +2,9 @@
 //! 今の内部の層（`core.rs`）と同じ関数を、世代付きの添字の表（`arena.rs`）の上に書く。
 //! 守る不変条件: `runtime::heap` の先頭の一覧の H1〜H12。次の項目は、借用の規則と世代の照合が守る。
 //!
-//! H1・H2: 対象を取り除くのは `&mut HeapCore` を取る `collect` と試験の `free_object` だけである。区間は
-//!   `&HeapCore` を借りるので、区間の中で返した中身の参照は区間の終わりまで正しい（`arena.rs` の S1）。
+//! H1・H2: 対象を取り除くのは `&mut HeapCore` を取る `collect` と試験の `free_object` だけである。区間の文脈は
+//!   `HeapCore` を可変で借り、回収の機能を持たない。対象は区間の中で解放しない。中身への共有の参照は、
+//!   表を変える次の可変の借用（確保）より前に使い終わる（`arena.rs` の S1）。
 //! H4・H5: 呼び出す側の契約のままだが、破っても未定義の動作にならない。古い添字は世代の照合で必ず見つけ、
 //!   `HeapFaultKind::StaleReference` を記録して `None`（`Slot` の読み出しは `Value::Unit`）を返す。
 //!   対象の中の子（`field`・`cell_get`）も、返す前に照合する。`Slot` の移動（`slot_move_slot`）は対象を読まないので
@@ -525,12 +526,14 @@ impl HeapCore {
         fill: impl FnOnce(&mut [u8]),
     ) -> Result<Value<'e>, Stop> {
         let size = usize::try_from(len).map_err(|_| size_overflow())?;
-        // 確保できるかを先に確かめる。fill は別の値を確保してよいので、表を借りずに一時の領域へ書かせる。
-        self.charge(ObjKind::Bytes, len, 0)?;
+        // 確保できるかを先に確かめ、一時の領域へ書かせてから表に入れる。公開の層の `alloc_bytes_with` は
+        // 文脈を可変で借りるので、fill の中で同じヒープに確保できない。量の計算は fill の前後で変わらない。
+        let charge = self.charge(ObjKind::Bytes, len, 0)?;
         let mut bytes = vec![0_u8; size];
         fill(&mut bytes);
-        self.allocate(
+        self.commit(
             epoch,
+            charge,
             ObjKind::Bytes,
             len,
             0,

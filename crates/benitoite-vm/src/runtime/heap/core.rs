@@ -459,7 +459,9 @@ impl HeapCore {
         let (payload, _) = self
             .payload(value, ObjKind::Bytes)
             .ok_or_else(|| Stop::Internal("new bytes object has no payload".into()))?;
-        // fill は別の値を確保してよい。確保器・対象の表・統計の借用が終わってから呼ぶ（H1・O3）。
+        // この内部の関数は共有の借用で呼べるので、fill が別の値を確保しても壊れないよう、確保器・対象の表・
+        // 統計の借用が終わってから呼ぶ（H1・O3）。公開の層の `alloc_bytes_with` は文脈を可変で借りるので、
+        // 公開の層からは fill の中で確保できない。
         // SAFETY: O2・O3。初期化済みの領域で、value はまだ呼び出し側へ返しておらず、別名の参照はない。
         let bytes = unsafe { std::slice::from_raw_parts_mut(payload.as_ptr(), size) };
         fill(bytes);
