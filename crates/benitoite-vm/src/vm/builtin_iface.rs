@@ -533,6 +533,36 @@ pub struct PureCtx<'c, 'e> {
 impl<'c, 'e> PureCtx<'c, 'e> {
     /// 同じ呼び出しの中で文脈を短く借り直す。値の文脈を可変で借りるので写せず、
     /// 文脈を値で受ける関数を続けて呼ぶときに使う。
+    ///
+    /// 借り直した二つを同時に使う:
+    ///
+    /// ```rust,compile_fail
+    /// use benitoite_vm::runtime::heap::{Heap, HeapConfig, Value};
+    /// use benitoite_vm::vm::builtin_iface::CallCtx;
+    /// let mut heap = Heap::new(HeapConfig::default());
+    /// heap.epoch(|ctx| {
+    ///     let mut call = CallCtx::new(ctx, None, None, None);
+    ///     let mut pure = call.pure_ctx();
+    ///     let a = pure.reborrow();
+    ///     let b = pure.reborrow(); // a が pure を可変で借りている
+    ///     let _ = (a.str(Value::Unit), b.str(Value::Unit));
+    /// });
+    /// ```
+    ///
+    /// 順に借り直す:
+    ///
+    /// ```rust
+    /// use benitoite_vm::runtime::heap::{Heap, HeapConfig, Value};
+    /// use benitoite_vm::vm::builtin_iface::CallCtx;
+    /// let mut heap = Heap::new(HeapConfig::default());
+    /// heap.epoch(|ctx| {
+    ///     let mut call = CallCtx::new(ctx, None, None, None);
+    ///     let mut pure = call.pure_ctx();
+    ///     let text = pure.reborrow().alloc_str("abc", "test").unwrap();
+    ///     let again = pure.reborrow();
+    ///     assert_eq!(again.str(text), Some("abc"));
+    /// });
+    /// ```
     pub fn reborrow(&mut self) -> PureCtx<'_, 'e> {
         PureCtx {
             values: &mut *self.values,

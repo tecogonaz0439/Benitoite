@@ -53,6 +53,55 @@ impl<'e> DerefMut for NoGcCtx<'e> {
 
 /// 区間の中で、確保の関数と並べて読める文字列の中身（`ValueCtx::str_arg`）。`str` へ参照を外す。
 /// 既定の構成は対象の中身を区間の終わりまで借り（H1）、機能 `heap-safe` の構成は中身を写して持つ。
+///
+/// 区間の外へ持ち出す（H3）:
+///
+/// ```rust,compile_fail
+/// use benitoite_vm::runtime::heap::{Heap, HeapConfig};
+/// let mut heap = Heap::new(HeapConfig::default());
+/// let escaped = heap.epoch(|ctx| {
+///     let value = ctx.alloc_str("abc", "test").unwrap();
+///     ctx.str_arg(value).unwrap() // 戻り値の型が 'e を含む
+/// });
+/// println!("{}", escaped.len());
+/// ```
+///
+/// ```rust
+/// use benitoite_vm::runtime::heap::{Heap, HeapConfig};
+/// let mut heap = Heap::new(HeapConfig::default());
+/// let len = heap.epoch(|ctx| {
+///     let value = ctx.alloc_str("abc", "test").unwrap();
+///     ctx.str_arg(value).map(|text| text.len())
+/// });
+/// assert_eq!(len, Some(3));
+/// ```
+///
+/// `str` の借用を持ったまま確保する（確保の関数は文脈を可変で借りる）:
+///
+/// ```rust,compile_fail
+/// use benitoite_vm::runtime::heap::{Heap, HeapConfig};
+/// let mut heap = Heap::new(HeapConfig::default());
+/// heap.epoch(|ctx| {
+///     let value = ctx.alloc_str("abc", "test").unwrap();
+///     let text = ctx.str(value).unwrap();
+///     let _other = ctx.alloc_str("other", "test").unwrap(); // text が ctx を共有で借りている
+///     assert_eq!(text, "abc");
+/// });
+/// ```
+///
+/// `str_arg` で持てば、確保の後にも読める:
+///
+/// ```rust
+/// use benitoite_vm::runtime::heap::{Heap, HeapConfig};
+/// let mut heap = Heap::new(HeapConfig::default());
+/// heap.epoch(|ctx| {
+///     let value = ctx.alloc_str("abc", "test").unwrap();
+///     let text = ctx.str_arg(value).unwrap();
+///     let other = ctx.alloc_str("other", "test").unwrap();
+///     assert_eq!(&*text, "abc");
+///     assert_eq!(ctx.str(other), Some("other"));
+/// });
+/// ```
 pub struct StrArg<'e> {
     #[cfg(not(feature = "heap-safe"))]
     text: &'e str,
@@ -81,6 +130,55 @@ impl Deref for StrArg<'_> {
 }
 
 /// 区間の中で、確保の関数と並べて読めるバイト列の中身（`ValueCtx::bytes_arg`）。`StrArg` と同じく持つ。
+///
+/// 区間の外へ持ち出す（H3）:
+///
+/// ```rust,compile_fail
+/// use benitoite_vm::runtime::heap::{Heap, HeapConfig};
+/// let mut heap = Heap::new(HeapConfig::default());
+/// let escaped = heap.epoch(|ctx| {
+///     let value = ctx.alloc_bytes(b"abc", "test").unwrap();
+///     ctx.bytes_arg(value).unwrap() // 戻り値の型が 'e を含む
+/// });
+/// println!("{}", escaped.len());
+/// ```
+///
+/// ```rust
+/// use benitoite_vm::runtime::heap::{Heap, HeapConfig};
+/// let mut heap = Heap::new(HeapConfig::default());
+/// let len = heap.epoch(|ctx| {
+///     let value = ctx.alloc_bytes(b"abc", "test").unwrap();
+///     ctx.bytes_arg(value).map(|bytes| bytes.len())
+/// });
+/// assert_eq!(len, Some(3));
+/// ```
+///
+/// `bytes` の借用を持ったまま確保する:
+///
+/// ```rust,compile_fail
+/// use benitoite_vm::runtime::heap::{Heap, HeapConfig};
+/// let mut heap = Heap::new(HeapConfig::default());
+/// heap.epoch(|ctx| {
+///     let value = ctx.alloc_bytes(b"abc", "test").unwrap();
+///     let bytes = ctx.bytes(value).unwrap();
+///     let _other = ctx.alloc_bytes(b"other", "test").unwrap(); // bytes が ctx を共有で借りている
+///     assert_eq!(bytes, b"abc");
+/// });
+/// ```
+///
+/// `bytes_arg` で持てば、確保の後にも読める:
+///
+/// ```rust
+/// use benitoite_vm::runtime::heap::{Heap, HeapConfig};
+/// let mut heap = Heap::new(HeapConfig::default());
+/// heap.epoch(|ctx| {
+///     let value = ctx.alloc_bytes(b"abc", "test").unwrap();
+///     let bytes = ctx.bytes_arg(value).unwrap();
+///     let other = ctx.alloc_bytes(b"other", "test").unwrap();
+///     assert_eq!(&*bytes, b"abc");
+///     assert_eq!(ctx.bytes(other), Some(b"other".as_slice()));
+/// });
+/// ```
 pub struct BytesArg<'e> {
     #[cfg(not(feature = "heap-safe"))]
     bytes: &'e [u8],
@@ -1483,6 +1581,107 @@ mod tests {
             }
         });
         assert!(heap.take_fault().is_none());
+    }
+
+    // 中身を離して持つ引数（`str_arg`・`bytes_arg`）を持ったまま確保を続け、後で読み直す。既定の構成は対象の
+    // 中身を区間の終わりまで借りる（H1）ので、Miri でも確かめる（check-heap.sh の対象）。同じ文字列を二つの
+    // 引数として持つ場合、バイト列の引数から `alloc_bytes_with` で結果を作る場合、`alloc_str_concat` も含める。
+    #[test]
+    fn held_arguments_survive_later_allocations_and_feed_new_values() {
+        let mut heap = Heap::new(HeapConfig::default());
+        heap.epoch(|ctx| {
+            let text = ctx.alloc_str("持つ文字列", "test").unwrap();
+            let bytes = ctx.alloc_bytes(&[1, 2, 3], "test").unwrap();
+            let held = ctx.str_arg(text).unwrap();
+            let held_bytes = ctx.bytes_arg(bytes).unwrap();
+            for i in 0..64_u8 {
+                ctx.alloc_str(&i.to_string(), "test").unwrap();
+                ctx.alloc_bytes(&[i; 5], "test").unwrap();
+                ctx.alloc_fields(FieldsKind::Ctor, 0, &[text, bytes])
+                    .unwrap();
+            }
+            assert_eq!(&*held, "持つ文字列");
+            assert_eq!(&*held_bytes, &[1, 2, 3]);
+            let copied = ctx
+                .alloc_bytes_with(CheckedLen::bytes(3, "test").unwrap(), |out| {
+                    out.copy_from_slice(&held_bytes)
+                })
+                .unwrap();
+            assert_eq!(ctx.bytes(copied), Some([1, 2, 3].as_slice()));
+            let first = ctx.str_arg(text).unwrap();
+            let second = ctx.str_arg(text).unwrap();
+            let both = ctx.alloc_str_parts(&[&first, &second], "test").unwrap();
+            assert_eq!(ctx.str(both), Some("持つ文字列持つ文字列"));
+            let joined = ctx.alloc_str_concat(text, both, "test").unwrap().unwrap();
+            assert_eq!(ctx.str(joined), Some("持つ文字列持つ文字列持つ文字列"));
+            assert!(
+                ctx.alloc_str_concat(Value::Int(1), text, "test")
+                    .unwrap()
+                    .is_none()
+            );
+            assert!(ctx.alloc_str_concat(text, bytes, "test").unwrap().is_none());
+            assert_eq!(
+                (&*held, &*first, &*second),
+                ("持つ文字列", "持つ文字列", "持つ文字列")
+            );
+        });
+        assert!(heap.take_fault().is_none());
+    }
+
+    #[derive(Debug, Default)]
+    struct Grown(Vec<u8>);
+    impl Trace for Grown {
+        fn trace(&self, _t: &mut Tracer<'_>) {}
+    }
+    impl HostData for Grown {
+        fn heap_bytes(&self) -> usize {
+            self.0.capacity()
+        }
+    }
+
+    // Host の値を書き換えて別の領域が増えると、確保の数を増やさずに増えた量だけを数え直す。書き換えた後に
+    // 確保しても、Host の中身と文字列の引数を読み直せる（Miri でも確かめる）。
+    #[test]
+    fn host_growth_is_recharged_and_read_back_after_allocation() {
+        let mut heap = Heap::new(HeapConfig::default());
+        let host = heap.epoch(|ctx| {
+            let host = ctx.alloc_host(Grown::default());
+            ctx.new_slot(host)
+        });
+        let before = heap.stats();
+        let grown = heap.epoch(|ctx| {
+            let host = ctx.load(&host);
+            let text = ctx.alloc_str("grown host", "test").unwrap();
+            let held = ctx.str_arg(text).unwrap();
+            let grown = ctx
+                .host_mut::<Grown, _>(host, |data, _| {
+                    data.0.extend_from_slice(held.as_bytes());
+                    data.0.capacity()
+                })
+                .unwrap();
+            ctx.alloc_str("after", "test").unwrap();
+            assert_eq!(
+                ctx.host::<Grown>(host).map(|data| data.0.as_slice()),
+                Some(b"grown host".as_slice())
+            );
+            assert_eq!(&*held, "grown host");
+            u64::try_from(grown).unwrap()
+        });
+        let after = heap.stats();
+        // 二つの文字列の量は、別のヒープで同じ長さの文字列を確保して測る。
+        let mut other = Heap::new(HeapConfig::default());
+        other.epoch(|ctx| {
+            ctx.alloc_str("0123456789", "test").unwrap();
+            ctx.alloc_str("01234", "test").unwrap();
+        });
+        let strings = other.stats().allocated_bytes;
+        assert_eq!(after.allocations, before.allocations + 2);
+        assert_eq!(
+            after.allocated_bytes,
+            before.allocated_bytes + strings + grown
+        );
+        assert!(heap.take_fault().is_none());
+        heap.epoch(|ctx| ctx.discard(host));
     }
 
     #[test]
