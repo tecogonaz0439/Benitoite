@@ -1,0 +1,52 @@
+// spec: 01-12 Base interval analysis and soundness
+// 関門: if の条件の中で早期に return した値を、幅付き整数の本体の返却の域に含める
+// （ite・elseIf・ifOnly は条件と両枝の返却値を合わせる）。Integer の同じ形も並べる。
+// 全比較で Lean の解析と照合する。標準出力は各本体が実際に返す値を示す。
+// 未到達の枝だけにある return と、早期の return の無い形を対照に置く。
+import Benitoite.Unofficial.IO.Console
+
+// 返却の域は Integer8 の [1, 5]。
+function condition(flag: Boolean) -> Integer8
+  return if (if flag then return 5s8 else false end if) then 3s8 else 1s8 end if
+end function
+
+// 条件の not の下の return。返却の域は Integer8 の [1, 5]。
+function negatedCondition(flag: Boolean) -> Integer8
+  return if not (if flag then return 5s8 else true end if) then 3s8 else 1s8 end if
+end function
+
+// 返却の域は [1, 5]。
+function integerCondition(flag: Boolean) -> Integer
+  return if (if flag then return 5 else false end if) then 3 else 1 end if
+end function
+
+// else の無い if。返却の域は Integer8 の [2, 6]。
+function conditionWithoutElse(flag: Boolean) -> Integer8
+  bind _ <- if (if flag then return 6s8 else false end if) then () end if
+  return 2s8
+end function
+
+// else if の条件の return。4s8 の枝には届かない。返却の域は Integer8 の [1, 7]。
+function elseIfCondition(flag: Boolean, other: Boolean) -> Integer8
+  return if other then 3s8 else if (if flag then return 7s8 else false end if) then 4s8 else 1s8 end if
+end function
+
+// 対照: 条件の then の枝に届かないので、返却の域は Integer8 の [1, 1]。
+function unreachableCondition(x: Integer8) -> Integer8
+  return if (if x > 127s8 then return 9s8 else false end if) then 3s8 else 1s8 end if
+end function
+
+// 対照: 早期の return が無い。返却の域は Integer8 の [1, 3]。
+function plainCondition(flag: Boolean) -> Integer8
+  return if flag then 3s8 else 1s8 end if
+end function
+
+function main() -> Unit uses Console.Write
+  Console.writeLine("condition: ${condition(flag: true)} ${condition(flag: false)}")
+  Console.writeLine("negatedCondition: ${negatedCondition(flag: true)} ${negatedCondition(flag: false)}")
+  Console.writeLine("integerCondition: ${integerCondition(flag: true)} ${integerCondition(flag: false)}")
+  Console.writeLine("conditionWithoutElse: ${conditionWithoutElse(flag: true)} ${conditionWithoutElse(flag: false)}")
+  Console.writeLine("elseIfCondition: ${elseIfCondition(flag: true, other: true)} ${elseIfCondition(flag: true, other: false)} ${elseIfCondition(flag: false, other: false)}")
+  Console.writeLine("unreachableCondition: ${unreachableCondition(x: 127s8)} ${unreachableCondition(x: -128s8)}")
+  Console.writeLine("plainCondition: ${plainCondition(flag: true)} ${plainCondition(flag: false)}")
+end function

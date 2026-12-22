@@ -618,3 +618,100 @@ fn comparisons_and_match_keep_each_width_and_unknown_scrutinees() {
         }
     }
 }
+
+// 関門: not の下と if の条件の中で早期に return した値を、本体の返却の域の自分の幅の
+// 成分に残す。既存の表の return は算術の子と枝の中だけにあり、not と条件の子の返却の
+// 成分を落とす退行を捕まえない。期待値は実行で返りうる値から固定し、別の幅と Integer の
+// 成分に混ぜないことも確かめる（設計書 01-12「Base interval analysis and soundness」）。
+#[test]
+fn early_returns_under_not_and_conditions_keep_each_width() {
+    for (kind, ty, suffix, _, max) in KINDS {
+        let cases = [
+            (
+                format!(
+                    "bind _ <- not (if flag then return 5{suffix} else false end if)\n return 1{suffix}"
+                ),
+                Some((1, 5)),
+            ),
+            (
+                format!(
+                    "bind _ <- other and not (if flag then return 9{suffix} else false end if)\n return 1{suffix}"
+                ),
+                Some((1, 9)),
+            ),
+            (
+                format!(
+                    "bind _ <- not (not (if flag then return 4{suffix} else true end if))\n return 2{suffix}"
+                ),
+                Some((2, 4)),
+            ),
+            (
+                format!(
+                    "return if (if flag then return 5{suffix} else false end if) then 3{suffix} else 1{suffix} end if"
+                ),
+                Some((1, 5)),
+            ),
+            (
+                format!(
+                    "return if not (if flag then return 5{suffix} else true end if) then 3{suffix} else 1{suffix} end if"
+                ),
+                Some((1, 5)),
+            ),
+            (
+                format!(
+                    "bind _ <- if (if flag then return 6{suffix} else false end if) then () end if\n return 2{suffix}"
+                ),
+                Some((2, 6)),
+            ),
+            (
+                format!(
+                    "return if other then 3{suffix} else if (if flag then return 7{suffix} else false end if) then 4{suffix} else 1{suffix} end if"
+                ),
+                Some((1, 7)),
+            ),
+            // 対照: 届かない枝の return は域に加えない。
+            (
+                format!(
+                    "bind _ <- not (if x > {max}{suffix} then return 9{suffix} else false end if)\n return 1{suffix}"
+                ),
+                Some((1, 1)),
+            ),
+            (
+                format!(
+                    "return if (if x > {max}{suffix} then return 9{suffix} else false end if) then 3{suffix} else 1{suffix} end if"
+                ),
+                Some((1, 1)),
+            ),
+            // 対照: 早期の return が無い。
+            (
+                format!("return if not flag then 3{suffix} else 1{suffix} end if"),
+                Some((1, 3)),
+            ),
+        ];
+        let source: String = cases
+            .iter()
+            .enumerate()
+            .map(|(i, (body, _))| {
+                format!("function case{i}(x: {ty}, flag: Boolean, other: Boolean) -> {ty}\n {body}\nend function\n")
+            })
+            .collect();
+        let (_, _, output, diagnostics) = check_files(&[("main.bnt", &source)], false);
+        assert!(diagnostics.is_empty(), "{ty}: {diagnostics:#?}");
+        assert_eq!(output.interval.bodies.len(), cases.len(), "{ty}");
+        for ((body, expected), report) in cases.iter().zip(&output.interval.bodies) {
+            assert_eq!(report.coverage, Coverage::Prepared, "{ty}: {body}");
+            let flow = report.flow.as_ref().unwrap();
+            let value = flow.value.as_ref().unwrap();
+            assert!(!flow.unsupported && !value.unsupported, "{ty}: {body}");
+            assert_eq!(returned(value, kind).bounds(), *expected, "{ty}: {body}");
+            for other in std::iter::once(IntKind::Integer64).chain(IntKind::WIDTHS) {
+                if other != kind {
+                    assert!(
+                        returned(value, other).is_bottom(),
+                        "{ty}: {body}: {other:?}"
+                    );
+                }
+            }
+        }
+    }
+}
