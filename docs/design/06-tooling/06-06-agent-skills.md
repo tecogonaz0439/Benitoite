@@ -69,7 +69,7 @@ For a Benitoite script supplied by a user-authored Skill, the harness can pass t
 [Decision] Documentation for LLMs and users is written in English, and the English version is authoritative.
 
 - The English language reference lives at `docs/reference/benitoite.md`, and its code examples are verified by compiler tests.
-- For the designer to read, Japanese translations are created for `SKILL.md`, hand-written reference documents (idioms, pre-execution inspection contracts, common mistakes, comparison with familiar languages), and the language reference. Generated reference documents are not translated. Japanese versions are translated from the English versions by an LLM at each release.
+- For the designer to read, Japanese translations are created for `SKILL.md`, hand-written reference documents (idioms, pre-execution inspection contracts, common mistakes, comparison with familiar languages), and the language reference. Generated reference documents are not translated. Japanese versions are LLM translations of the English versions.
 - Each Japanese file starts with a header noting that it is a translation, the source version translated, that the English version is authoritative, and that it is not intended for agents.
 - Japanese versions are kept outside the Skill directory and excluded from what `benitoite skill install` writes; `SKILL.md` never references Japanese versions.
 - [Provisional] Japanese versions are placed under `docs/ja/`.
@@ -96,7 +96,7 @@ benitoite skill uninstall [--user | --project] [--agent <name>]...
 | `codex` | `~/.agents/skills/benitoite/` | `./.agents/skills/benitoite/` |
 | `opencode` | `~/.agents/skills/benitoite/` | `./.agents/skills/benitoite/` |
 
-Locations in the table are the Skill-loading paths verified in each agent's documentation (Claude Code: [Extend Claude with skills](https://code.claude.com/docs/en/skills); Codex CLI: [Build skills](https://learn.chatgpt.com/docs/build-skills); opencode: [Agent Skills](https://opencode.ai/docs/skills/), verified 2026-10-08). Because opencode reads both `.claude/skills` and `.agents/skills`, omitting `--agent` causes it to see the same-named Skill in two places. In opencode v2.0.21 source (`packages/core/src/config/plugin/compatibility.ts` at tag `v2.0.21`), `.claude` is read first and `.agents` second, keyed by Skill directory name so the later entry replaces the earlier one; thus both `benitoite` directories form one Skill using `.agents/skills/benitoite/`. Because `install` writes identical contents to both locations, the result is identical either way. Because paths can change across agent versions, re-verify documentation at each release.
+Locations in the table are the Skill-loading paths verified in each agent's documentation (Claude Code: [Extend Claude with skills](https://code.claude.com/docs/en/skills); Codex CLI: [Build skills](https://learn.chatgpt.com/docs/build-skills); opencode: [Agent Skills](https://opencode.ai/docs/skills/), verified 2026-10-08). Because opencode reads both `.claude/skills` and `.agents/skills`, omitting `--agent` causes it to see the same-named Skill in two places. In opencode v2.0.21 source (`packages/core/src/config/plugin/compatibility.ts` at tag `v2.0.21`), `.claude` is read first and `.agents` second, keyed by Skill directory name so the later entry replaces the earlier one; thus both `benitoite` directories form one Skill using `.agents/skills/benitoite/`. Because `install` writes identical contents to both locations, the result is identical either way.
 
 - If `benitoite/` already exists at the destination, it is replaced only if written by `install` (its `SKILL.md` frontmatter `metadata` has the language implementation version field); otherwise it fails without writing. `uninstall` likewise removes only installations written by `install`.
 - When checking whether an installation was written by `install`, `SKILL.md` is read up to a 1 MiB cap only if it is a regular file and not a symbolic link. Symlinks, non-regular files such as FIFOs, and files exceeding the cap are treated as not written by `install`. Rationale: Avoids trusting symlink targets for replacement decisions and avoids blocking on FIFOs. Like source loading ("Sources and file IDs" in [Source management and spans](../02-impl/02-02-source-and-spans.md)), regularity is verified on the opened descriptor.
@@ -173,7 +173,6 @@ When working with externally derived regions, inspect the tool's `preview` diff 
 - Run multiple trials per task, recording pass rate and check-and-fix iteration counts along with language implementation, Skill, harness, and model versions.
 - Place tasks and records under `tools/`, and write the evaluation procedure as a project skill.
 - Use the same infrastructure to evaluate candidate syntaxes up through expected results by swapping Skills (TODO-017 in docs/todo).
-- Run evaluations on releases that change syntax, the standard library, or the Skill.
 
 [Provisional] Evaluation details are as follows:
 

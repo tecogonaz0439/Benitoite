@@ -16,7 +16,7 @@ These design documents describe only what the language implementation of the fir
 
 ## Legend
 
-- `[Decision]`: Agreed decision
+- `[Decision]`: Settled design
 - `[Provisional]`: Tentative default direction
 - Notation such as `String.split(s, separator)` in function-summary tables indicates a function and its parameters rather than call syntax. In actual code, calls to ordinary functions with two or more parameters use named arguments, as in `String.split(s: s, separator: separator)`.
 

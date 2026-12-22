@@ -88,7 +88,7 @@ python3 run.py check --variant V08 path/to/main.bnt   # 検査する。誤りが
 python3 run.py build                                  # 参照の文書を作り直す
 python3 run.py selftest                               # 参照の文書の例と、案ごとの単体の検査を確かめる
 python3 run.py run --agent fake --variants all --tasks T01,T02 --trials 1   # 偽のエージェントで一通り動かす
-python3 run.py run --agent codex --variants V00,V15 --tasks all --trials 3  # 設計者の了承を得てから
+python3 run.py run --agent codex --variants V00,V15 --tasks all --trials 3
 python3 run.py report --results results/<実行 ID>.jsonl --by-task --output results/<実行 ID>.md
 python3 run.py archive --run-id <実行 ID>
 ```
