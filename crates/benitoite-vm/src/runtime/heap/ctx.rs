@@ -823,10 +823,11 @@ impl<'e> ValueCtx<'e> {
     ) -> Result<Value<'e>, Stop> {
         self.core.alloc_bytes_with(self.epoch, len.get(), fill)
     }
-    /// バイト列の値 `source` の `range` の部分を、新しいバイト列の値として作る。元の読み出しと確保を
-    /// ヒープの中で続けて行い（`alloc_str_concat` と同じく、借りた中身を持ったまま確保の関数を呼ばない）、
-    /// 部分だけを一度写す。範囲が元の中に無ければ確保せずに `Ok(None)` を返す。
-    /// `source` がバイト列でなければ `Stop::Internal`（古い参照は `bytes` と同じく不具合を記録する）。
+    /// バイト列の値 `source` の `range` の部分を、新しいバイト列の値として一度だけ写して作る。
+    /// 呼び出し側は、元の中身を借りたまま文脈を可変で借り直す必要がない（元の読み出しと確保はこの関数の中で
+    /// 続けて行う。機能 `heap-safe` では、元を借りている間に対象の表を書き換えず、部分を写し終えてから登録する）。
+    /// 範囲が元の中に無ければ確保せずに `Ok(None)` を返す。`source` がバイト列でなければ `Stop::Internal` を返す。
+    /// 機能 `heap-safe` では、古い参照を `bytes` と同じく不具合として記録する。
     pub fn alloc_bytes_slice(
         &mut self,
         source: Value<'e>,
@@ -1157,6 +1158,112 @@ mod tests {
         });
         assert_eq!(heap.stats().allocations, allocations + 3);
         assert!(heap.take_fault().is_none());
+    }
+
+    // 部分の確保は、同じ中身を `alloc_bytes` で確保したときと同じ数・同じ量を課金する（元の長さでは課金しない）。
+    // 確保器の大きさの区分をまたぐ長さを含める。範囲の外とバイト列でない元は、数も量も回収の要求も変えない。
+    #[test]
+    fn byte_slices_charge_the_same_as_allocating_the_part() {
+        let source: Vec<u8> = (0..4096u32)
+            .map(|i| u8::try_from(i % 251).unwrap())
+            .collect();
+        // 同じ初期の状態（元のバイト列と文字列を一つずつ根に置く）のヒープを作る。
+        let prepare = || {
+            let mut heap = Heap::new(HeapConfig::default());
+            let mut roots = RootStack::new();
+            heap.epoch(|ctx| {
+                let value = ctx.alloc_bytes(&source, "test").unwrap();
+                let text = ctx.alloc_str("abc", "test").unwrap();
+                roots.push(ctx, value);
+                roots.push(ctx, text);
+            });
+            (heap, roots)
+        };
+        let ranges = [
+            0..1,
+            4095..4096,
+            0..0,
+            3..18,
+            0..16,
+            0..17,
+            100..124,
+            0..64,
+            1..65,
+            0..4095,
+            0..4096,
+        ];
+        for range in ranges {
+            let (mut sliced, mut sliced_roots) = prepare();
+            let (mut copied, mut copied_roots) = prepare();
+            let (s0, c0) = (sliced.stats(), copied.stats());
+            sliced.epoch(|ctx| {
+                let value = sliced_roots.get(ctx, RootIdx(0)).unwrap();
+                let part = ctx
+                    .alloc_bytes_slice(value, range.clone(), "test")
+                    .unwrap()
+                    .unwrap();
+                assert_eq!(ctx.bytes(part), source.get(range.clone()));
+                sliced_roots.push(ctx, part);
+            });
+            copied.epoch(|ctx| {
+                let part = ctx.alloc_bytes(&source[range.clone()], "test").unwrap();
+                copied_roots.push(ctx, part);
+            });
+            let (s1, c1) = (sliced.stats(), copied.stats());
+            assert_eq!(s1.allocations - s0.allocations, 1, "{range:?}");
+            assert_eq!(
+                s1.allocations - s0.allocations,
+                c1.allocations - c0.allocations,
+                "{range:?}"
+            );
+            assert_eq!(
+                s1.allocated_bytes - s0.allocated_bytes,
+                c1.allocated_bytes - c0.allocated_bytes,
+                "{range:?}"
+            );
+            assert_eq!(
+                s1.peak_heap_bytes - s0.peak_heap_bytes,
+                c1.peak_heap_bytes - c0.peak_heap_bytes,
+                "{range:?}"
+            );
+            assert_eq!(
+                sliced.collect_requested(),
+                copied.collect_requested(),
+                "{range:?}"
+            );
+            assert!(sliced.take_fault().is_none());
+            sliced.epoch(|ctx| sliced_roots.truncate(ctx, 0));
+            copied.epoch(|ctx| copied_roots.truncate(ctx, 0));
+        }
+        let (mut heap, mut roots) = prepare();
+        let before = heap.stats();
+        let requested = heap.collect_requested();
+        heap.epoch(|ctx| {
+            let value = roots.get(ctx, RootIdx(0)).unwrap();
+            let text = roots.get(ctx, RootIdx(1)).unwrap();
+            for range in [
+                4096..4097,
+                std::ops::Range { start: 1, end: 0 },
+                usize::MAX..usize::MAX,
+            ] {
+                assert!(
+                    ctx.alloc_bytes_slice(value, range, "test")
+                        .unwrap()
+                        .is_none()
+                );
+            }
+            assert!(matches!(
+                ctx.alloc_bytes_slice(text, 0..1, "test"),
+                Err(Stop::Internal(_))
+            ));
+        });
+        let after = heap.stats();
+        assert_eq!(after.allocations, before.allocations);
+        assert_eq!(after.allocated_bytes, before.allocated_bytes);
+        assert_eq!(after.peak_heap_bytes, before.peak_heap_bytes);
+        assert_eq!(heap.collect_requested(), requested);
+        assert!(heap.take_fault().is_none());
+        heap.epoch(|ctx| roots.truncate(ctx, 0));
     }
 
     // heap-verify は対象の世代を値に加えるため、通常構成だけで 16 バイトを要求する（設計書 02-08「Value representation」）。

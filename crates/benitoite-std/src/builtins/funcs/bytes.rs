@@ -702,6 +702,54 @@ mod tests {
         });
     }
 
+    // 本体の誤り（バイト順でない `order`）と引数の変換の誤りを組み合わせ、全ての引数の種類と数を確かめてから
+    // 本体を走らせることを見る。二つ目より後の引数だけが誤りの場合も、変換の誤りになる。
+    #[test]
+    fn raw_byte_reads_check_every_argument_before_the_body() {
+        Heap::new(HeapConfig::default()).epoch(|ctx| {
+            let input = ctx.alloc_bytes(&[7, 8, 9], "test").unwrap();
+            let text = ctx.alloc_str("789", "test").unwrap();
+            let (one, two, three) = (Value::Int(1), Value::Int(2), Value::Int(3));
+            let not_order = Value::Unit;
+            let body = Stop::Internal("expected ByteOrder constructor".into());
+            for decl in [read_unsigned::DECL, read_signed::DECL] {
+                let rows: [(Vec<Value<'_>>, Stop); 5] = [
+                    (vec![input, one, two, not_order], body.clone()),
+                    (vec![text, one, two, not_order], arg_mismatch(decl.name)),
+                    (vec![input, text, two, not_order], arg_mismatch(decl.name)),
+                    (vec![input, one, text, not_order], arg_mismatch(decl.name)),
+                    (
+                        vec![input, one, two, not_order, one],
+                        arg_mismatch(decl.name),
+                    ),
+                ];
+                for (args, expected) in rows {
+                    let mut call = CallCtx::new(ctx, None, None, None);
+                    assert_eq!(
+                        (decl.raw)(&mut call, &args).err(),
+                        Some(expected),
+                        "{} {args:?}",
+                        decl.name
+                    );
+                }
+            }
+            for (decl, args) in [
+                (get::DECL, vec![input, text]),
+                (slice::DECL, vec![input, text, three]),
+                (slice::DECL, vec![input, one, text]),
+            ] {
+                let mut call = CallCtx::new(ctx, None, None, None);
+                assert_eq!(
+                    (decl.raw)(&mut call, &args).err(),
+                    Some(arg_mismatch(decl.name)),
+                    "{} {args:?}",
+                    decl.name
+                );
+            }
+            assert_eq!(ctx.bytes(input), Some(&[7, 8, 9][..]));
+        });
+    }
+
     #[test]
     fn get_slice_boundaries_and_concatenation() {
         Heap::new(HeapConfig::default()).epoch(|ctx| {

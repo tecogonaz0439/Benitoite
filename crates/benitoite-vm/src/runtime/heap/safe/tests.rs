@@ -60,6 +60,12 @@ fn byte_slices_reject_a_stale_source_at_a_reused_index() {
         assert_eq!(ctx.bytes(part), Some(&b"ew"[..]));
     });
     assert!(heap.take_fault().is_none());
+    // 古い Slot を終え、根を空にした後にも不具合が残らない。
+    heap.epoch(|ctx| {
+        ctx.discard(old);
+        roots.truncate(ctx, 0);
+    });
+    assert!(heap.take_fault().is_none());
 }
 
 fn addr_of(slot: &Slot) -> ObjAddr {
