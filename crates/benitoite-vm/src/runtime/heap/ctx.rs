@@ -1391,7 +1391,8 @@ mod tests {
         assert_eq!(roots.len(), 0);
         heap.epoch(|ctx| {
             let a = roots.push(ctx, Value::Int(17));
-            let b = roots.push(ctx, string(ctx, "saved"));
+            let saved = string(ctx, "saved");
+            let b = roots.push(ctx, saved);
             assert_eq!(a, RootIdx(0));
             assert_eq!(b, RootIdx(1));
             assert_eq!(roots.len(), 2);
@@ -1659,7 +1660,10 @@ mod tests {
             let mut heap = Heap::new(config);
             assert_eq!(heap.config().stress, stress || cfg!(feature = "gc-stress"));
             let mut roots = RootStack::new();
-            let index = heap.epoch(|ctx| roots.push(ctx, string(ctx, "rooted")));
+            let index = heap.epoch(|ctx| {
+                let rooted = string(ctx, "rooted");
+                roots.push(ctx, rooted)
+            });
             let before = heap.stats();
             if stress || cfg!(feature = "gc-stress") {
                 assert!(heap.collect_requested());
