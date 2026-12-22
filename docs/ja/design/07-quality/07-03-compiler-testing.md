@@ -1,6 +1,6 @@
 # 処理系のテスト戦略
 
-> この文書は、[英語版](../../../design/07-quality/07-03-compiler-testing.md)（`docs/design/07-quality/07-03-compiler-testing.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-03-compiler-testing.md`（blob `ba4176d8e1bb93f908b2987e8c1f44d3d2b3f62d`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/07-quality/07-03-compiler-testing.md)（`docs/design/07-quality/07-03-compiler-testing.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-03-compiler-testing.md`（blob `7c5056450d27d4fef0f05e69840add8b2fef1783`）。英語版を正とし、食い違うときは英語版に従う。
 
 
 ## 目的と範囲
@@ -176,8 +176,9 @@ API を呼ぶテストは、本番と同じ IO の実装で実行する。標準
 
 全件と独立プログラムの連結は、元ファイルへの相対パスを持つ索引として保存し、material・manifest・読者 corpus・観測の本文を複写しない。索引と参照先の両方を実行前後のハッシュ照合に含める。実ソースの比較で Lean へ渡した JSON 全文は、実行後に gzip で圧縮して残す。比較する入力・期待値・報告の件数は圧縮のために減らさない。
 
+【決定】`String.matches` の実行時の全体一致に使う Thompson NFA と Lean の模型の比較を、`BenitoiteFormal` の `scripts/check-formal.sh` の独立の段 `regex-nfa` として走らせる。有限個のパターン、直接作った構文木、文字列について、解析の結果、組み立てた命令、文字の集まりへの所属、状態の列とその受理、最後の一致の値を比べる。処理系（language implementation）のソースから書き出しを作るので、前の結果を再利用しない。比較の範囲は [07-04「篩を含む形式化の範囲」](07-04-formal-semantics.md#篩を含む形式化の範囲)に定める。
 
-【方針】全件の書き出しのテストには `#[ignore = "formal: ..."]` を付け、`BenitoiteFormal` の `scripts/check-formal.sh` が走らせる。区間専用の四書き出し（identity・manifest・range・vm）は通常のテストであり、同スクリプトがそれぞれ別の出力先へ一度ずつ実行する。水準なしの互換指定 long/full の `--include-ignored` でも書き出しは走るが、そのときは書き出しが処理系の不具合（internal error）なく終わることだけを確かめる。新水準の long_only は formal の対象を選ばない。全比較の所要時間は関係状態ごとの実測を記録する。理由: 比べるには Lean のツールチェーンが要るので、Rust の普段の検査から分ける（07-04「道具と置き場所」）。
+【方針】全件の書き出しのテストには `#[ignore = "formal: ..."]` を付け、`BenitoiteFormal` の `scripts/check-formal.sh` が走らせる。区間専用の四書き出し（identity・manifest・range・vm）は通常のテストであり、同スクリプトがそれぞれ別の出力先へ一度ずつ実行する。`benitoite-core` の NFA の書き出し `nfa_dump_for_formal_comparison` は、環境変数 `BENITOITE_NFA_DUMP` が出力のファイルを指すときだけ書き出し、無いときは何もしない通常のテストであり、段 `regex-nfa` が走らせる。水準なしの互換指定 long/full の `--include-ignored` でも書き出しは走るが、そのときは書き出しが処理系の不具合（internal error）なく終わることだけを確かめる。新水準の long_only は formal の対象を選ばない。全比較の所要時間は関係状態ごとの実測を記録する。理由: 比べるには Lean のツールチェーンが要るので、Rust の普段の検査から分ける（07-04「道具と置き場所」）。
 
 ### IO の方式のテスト
 
