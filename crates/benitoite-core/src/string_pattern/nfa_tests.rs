@@ -9,11 +9,12 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::time::Instant;
 
-use super::nfa::{Nfa, Runner, expanded_size};
+use super::nfa::{Inst, Nfa, Runner, expanded_size};
 use super::parser::parse;
 use super::runtime::{matches_string, matches_string_work, matches_string_work_limited};
 use super::syntax::{
-    HIGH_SCALAR_MIN, LOW_SCALAR_MAX, RegexArena, RegexId, SCALAR_MAX, partition_from_ranges,
+    HIGH_SCALAR_MIN, LOW_SCALAR_MAX, RegexArena, RegexId, RegexNode, SCALAR_MAX,
+    partition_from_ranges,
 };
 
 const UNARY: [&str; 7] = ["*", "+", "?", "{0}", "{0,2}", "{1,2}", "{2,}"];
@@ -917,4 +918,445 @@ fn nfa_agrees_with_derivatives_on_public_trees() {
     assert!(matches_string(&mut arena, mixed_class, "a"));
     assert!(matches_string(&mut arena, mixed_class, "\u{110}"));
     assert!(!matches_string(&mut arena, mixed_class, "\u{150}"));
+}
+
+// ---------------------------------------------------------------------------
+// 形式化の NFA の模型と照らすための書き出し。
+//
+// 環境変数 `BENITOITE_NFA_DUMP` に出力のパスがあるときだけ、構文木ごとに、解析の成否と結果の木、
+// 命令の列と入口、各文字の集まりの命令の所属の判定、各文字列の状態の列の移り変わりと受理、最後の
+// 一致の値を、行の形で書き出す。形式化の側は同じ構文木と文字列を読み、同じ形を書き出す。二つを
+// 比べて、Rust の組み立てと実行が形式化の模型と同じであることを確かめる（設計書 07-04）。
+// 期待する結果は保存しない。環境変数が無いときは何もしない。
+// ---------------------------------------------------------------------------
+
+/// 構文木の書き出しの形。字句は空白で区切り、括弧も一つの字句にする。
+fn dump_tree(arena: &RegexArena, id: RegexId, out: &mut String) {
+    match arena.node(id).expect("node of the dumped tree") {
+        RegexNode::Empty => out.push_str("emp"),
+        RegexNode::Epsilon => out.push_str("eps"),
+        RegexNode::CharClass(ranges) => {
+            out.push_str("( cls");
+            for &(lo, hi) in ranges {
+                out.push_str(&format!(" {lo} {hi}"));
+            }
+            out.push_str(" )");
+        }
+        RegexNode::Concat(parts) | RegexNode::Alt(parts) => {
+            let head = if matches!(arena.node(id), Some(RegexNode::Concat(_))) {
+                "( cat"
+            } else {
+                "( alt"
+            };
+            out.push_str(head);
+            for &part in parts {
+                out.push(' ');
+                dump_tree(arena, part, out);
+            }
+            out.push_str(" )");
+        }
+        RegexNode::Repeat { body, lo, hi } => {
+            match hi {
+                Some(n) => out.push_str(&format!("( rep {lo} {n} ")),
+                None => out.push_str(&format!("( rep {lo} inf ")),
+            }
+            dump_tree(arena, *body, out);
+            out.push_str(" )");
+        }
+    }
+}
+
+fn collect_ranges(arena: &RegexArena, id: RegexId, out: &mut Vec<(u32, u32)>) {
+    match arena.node(id).expect("node of the dumped tree") {
+        RegexNode::Empty | RegexNode::Epsilon => {}
+        RegexNode::CharClass(ranges) => out.extend(ranges.iter().copied()),
+        RegexNode::Concat(parts) | RegexNode::Alt(parts) => {
+            for &part in parts {
+                collect_ranges(arena, part, out);
+            }
+        }
+        RegexNode::Repeat { body, .. } => collect_ranges(arena, *body, out),
+    }
+}
+
+/// 所属の判定を比べる文字の番号。ASCII の全て、ASCII の印と区間の列の境、UTF-8 の長さの境、
+/// サロゲートの前後、最大のスカラー値、構文木の各区間の端とその前後のうち、スカラー値のもの。
+fn dump_probes(ranges: &[(u32, u32)]) -> Vec<u32> {
+    let mut probes: Vec<u32> = (0..128).collect();
+    probes.extend([
+        0x80,
+        0xFF,
+        0x100,
+        0x7FF,
+        0x800,
+        LOW_SCALAR_MAX,
+        HIGH_SCALAR_MIN,
+        0xFFFF,
+        0x10000,
+        SCALAR_MAX,
+    ]);
+    for &(lo, hi) in ranges {
+        for end in [lo, hi] {
+            for value in [end.checked_sub(1), Some(end), end.checked_add(1)]
+                .into_iter()
+                .flatten()
+            {
+                probes.push(value);
+            }
+        }
+    }
+    probes.retain(|&value| char::from_u32(value).is_some());
+    probes.sort_unstable();
+    probes.dedup();
+    probes
+}
+
+fn dump_numbers(values: &[u32]) -> String {
+    if values.is_empty() {
+        return "-".to_string();
+    }
+    values
+        .iter()
+        .map(u32::to_string)
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
+fn dump_scalars(text: &str) -> String {
+    let values: Vec<u32> = text.chars().map(u32::from).collect();
+    dump_numbers(&values)
+}
+
+/// 一つの構文木の命令・所属・実行を書き出す。`pattern` はパターンから解析した木のときに渡し、
+/// 解析を通した全体一致（`matches_pattern`）も書く。
+fn dump_compiled(
+    arena: &mut RegexArena,
+    id: RegexId,
+    pattern: Option<&str>,
+    texts: &[String],
+    out: &mut String,
+) {
+    let nfa = Nfa::compile(arena, id);
+    let insts = nfa.insts();
+    out.push_str(&format!("nfa start {} size {}\n", nfa.entry(), insts.len()));
+    for (index, inst) in insts.iter().enumerate() {
+        match inst {
+            Inst::Match => out.push_str(&format!("inst {index} M\n")),
+            Inst::Class { next, .. } => out.push_str(&format!("inst {index} C {next}\n")),
+            Inst::Split { first, second } => {
+                out.push_str(&format!("inst {index} S {first} {second}\n"));
+            }
+        }
+    }
+    let mut ranges = Vec::new();
+    collect_ranges(arena, id, &mut ranges);
+    let probes = dump_probes(&ranges);
+    out.push_str(&format!("probes {}\n", dump_numbers(&probes)));
+    for (index, inst) in insts.iter().enumerate() {
+        if let Inst::Class { class, .. } = inst {
+            let bits: String = probes
+                .iter()
+                .map(|&value| {
+                    let c = char::from_u32(value).expect("scalar probe");
+                    if nfa.class_contains(*class, c) {
+                        '1'
+                    } else {
+                        '0'
+                    }
+                })
+                .collect();
+            out.push_str(&format!("cls {index} {bits}\n"));
+        }
+    }
+    for text in texts {
+        out.push_str(&format!("text {}\n", dump_scalars(text)));
+        let mut runner = Runner::new(&nfa);
+        let mut current = Vec::new();
+        let mut next = Vec::new();
+        runner.start(&mut current);
+        let accepted = u8::from(runner.accepts(&current));
+        out.push_str(&format!("st 0 {} {accepted}\n", dump_numbers(&current)));
+        // 実行と同じく、状態の列が空になったら残りを読まず、書き出しもそこで止める。
+        for (read, c) in text.chars().enumerate() {
+            if current.is_empty() {
+                break;
+            }
+            runner.step(&current, c, &mut next);
+            std::mem::swap(&mut current, &mut next);
+            let accepted = u8::from(runner.accepts(&current));
+            out.push_str(&format!(
+                "st {} {} {accepted}\n",
+                read + 1,
+                dump_numbers(&current)
+            ));
+        }
+        let matched = u8::from(matches_string(arena, id, text));
+        out.push_str(&format!("final {matched}\n"));
+        if let Some(pattern) = pattern {
+            let by_pattern = u8::from(super::matches_pattern(arena, pattern, text));
+            out.push_str(&format!("pfinal {by_pattern}\n"));
+        }
+    }
+}
+
+fn dump_pattern_case(
+    arena: &mut RegexArena,
+    number: usize,
+    pattern: &str,
+    texts: &[String],
+    out: &mut String,
+) {
+    out.push_str(&format!(
+        "case {number} pattern {}\n",
+        dump_scalars(pattern)
+    ));
+    match parse(arena, pattern) {
+        Ok(id) => {
+            let mut tree = String::new();
+            dump_tree(arena, id, &mut tree);
+            out.push_str(&format!("parse ok {tree}\n"));
+            dump_compiled(arena, id, Some(pattern), texts, out);
+        }
+        Err(_) => {
+            out.push_str("parse fail\n");
+            for text in texts {
+                out.push_str(&format!("text {}\n", dump_scalars(text)));
+                let by_pattern = u8::from(super::matches_pattern(arena, pattern, text));
+                out.push_str(&format!("pfinal {by_pattern}\n"));
+            }
+        }
+    }
+}
+
+fn dump_tree_case(
+    arena: &mut RegexArena,
+    number: usize,
+    id: RegexId,
+    texts: &[String],
+    out: &mut String,
+) {
+    let mut tree = String::new();
+    dump_tree(arena, id, &mut tree);
+    out.push_str(&format!("case {number} tree {tree}\n"));
+    dump_compiled(arena, id, None, texts, out);
+}
+
+/// 葉と単項と二項で、葉の数と演算の数の和が `max` 以下の全ての構文木を、解析器を通さずに作る。
+fn enumerate_trees(arena: &mut RegexArena, leaves: &[RegexId], max: usize) -> Vec<RegexId> {
+    // 単項: 繰り返し（`*`・`+`・`?`・`{0}`・`{1}`・`{0,2}`・`{1,2}`・`{2,}`・逆さの `{3,1}`）と、
+    // 部品が一つの連結と選択。
+    let repeats: [(u32, Option<u32>); 9] = [
+        (0, None),
+        (1, None),
+        (0, Some(1)),
+        (0, Some(0)),
+        (1, Some(1)),
+        (0, Some(2)),
+        (1, Some(2)),
+        (2, None),
+        (3, Some(1)),
+    ];
+    let mut by_size: Vec<Vec<RegexId>> = vec![Vec::new(); max + 1];
+    if max == 0 {
+        return Vec::new();
+    }
+    by_size[1] = leaves.to_vec();
+    for size in 2..=max {
+        let mut out = Vec::new();
+        let inner_list = by_size[size - 1].clone();
+        for inner in inner_list {
+            for (lo, hi) in repeats {
+                out.push(arena.intern_repeat(inner, lo, hi));
+            }
+            out.push(arena.intern_concat(vec![inner]));
+            out.push(arena.intern_alt(vec![inner]));
+        }
+        for left_size in 1..size - 1 {
+            let right_size = size - 1 - left_size;
+            let lefts = by_size[left_size].clone();
+            let rights = by_size[right_size].clone();
+            for &left in &lefts {
+                for &right in &rights {
+                    out.push(arena.intern_concat(vec![left, right]));
+                    out.push(arena.intern_alt(vec![left, right]));
+                }
+            }
+        }
+        by_size[size] = out;
+    }
+    by_size.into_iter().flatten().collect()
+}
+
+/// 境の形のパターン。量指定子の畳み込みと展開、空遷移の閉路、空の選択肢、文字の集まりの端、
+/// 解析に失敗する形。
+const DUMP_BOUNDARY_PATTERNS: [&str; 45] = [
+    "a{3,5}",
+    "(a{2,3}){3}",
+    "((x{0,2}){0,3})*",
+    "(|)*",
+    "(|)+",
+    "(((a)*){1,}){0,1}",
+    "(a*)*",
+    "((a+)+)+",
+    "(((a){1,}){1,}){1,}",
+    "(a?|b?)*",
+    "(a|)+",
+    "(a{0})*",
+    "(a{2}){2,3}",
+    "(a{2,3}){2}",
+    "(a?){2,4}",
+    "(|a){0,5}",
+    "(a+){2,3}",
+    "(a{0,2})+",
+    "(a{0,2}){1,2}",
+    "((a){1}){1}",
+    "((a*){1})+",
+    "((a+){1,1})?",
+    "(a{2})?",
+    "(a{3,4}){1,2}",
+    "(()()){10}",
+    "a{0}",
+    "(a{3}){0}",
+    "a{3,}",
+    "(ab){2,}",
+    "a|",
+    "|a",
+    "(|)",
+    "",
+    ".",
+    "[^a]",
+    r"[\u{7f}-\u{80}]",
+    r"[^\u{7F}]",
+    r"[\u{80}-\u{10FFFF}]*",
+    r"[\u{d7ff}-\u{e000}]",
+    r"[^\u{0}-\u{d7ff}\u{e000}-\u{10ffff}]*",
+    r"([?\u{7F}]|[@\u{80}])*c",
+    "((a|b)*c|b)*c",
+    "a**",
+    "a{2,1}",
+    "(",
+];
+
+/// 文字列の全体: {a, b, c} の上の長さ 3 以下と、繰り返しの回数の境の長い `a` の列と特別な文字。
+fn dump_texts() -> Vec<String> {
+    let mut texts = all_strings(&['a', 'b', 'c'], 3);
+    for length in 4..=7 {
+        texts.push("a".repeat(length));
+    }
+    texts.extend(
+        [
+            "abab",
+            "ababab",
+            "\n",
+            "\u{0}",
+            "\u{7f}",
+            "\u{80}",
+            "\u{d7ff}",
+            "\u{e000}",
+            "\u{10ffff}",
+            "ab\n",
+            "xxxxx",
+        ]
+        .iter()
+        .map(|text| (*text).to_string()),
+    );
+    texts
+}
+
+#[test]
+fn nfa_dump_for_formal_comparison() {
+    let Some(path) = std::env::var_os("BENITOITE_NFA_DUMP") else {
+        return;
+    };
+    let max_pattern: usize = std::env::var("BENITOITE_NFA_DUMP_PATTERN_SIZE")
+        .ok()
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(4);
+    let max_tree: usize = std::env::var("BENITOITE_NFA_DUMP_TREE_SIZE")
+        .ok()
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(3);
+    let texts = dump_texts();
+    let mut arena = RegexArena::new();
+    let mut out = String::new();
+    let mut number = 0usize;
+
+    // 一: パターンの文字列。両方の解析器を通す。
+    let patterns = enumerate_patterns(&["a", "b", "[ab]", "[^a]", ".", ""], max_pattern);
+    for pattern in patterns
+        .iter()
+        .map(String::as_str)
+        .chain(DUMP_BOUNDARY_PATTERNS)
+    {
+        dump_pattern_case(&mut arena, number, pattern, &texts, &mut out);
+        number += 1;
+    }
+    let mut hex_texts = texts.clone();
+    hex_texts.push("0a".repeat(32));
+    hex_texts.push("0a".repeat(31));
+    hex_texts.push(format!("{}0g", "0a".repeat(31)));
+    dump_pattern_case(&mut arena, number, "[0-9a-f]{64}", &hex_texts, &mut out);
+    number += 1;
+    let long_texts: Vec<String> = [0, 1, 999, 1000, 1001]
+        .iter()
+        .map(|&length| "a".repeat(length))
+        .collect();
+    for pattern in ["a{1000}", "a{998,}", "(a{2,3}){300}", "(a?){50,100}"] {
+        dump_pattern_case(&mut arena, number, pattern, &long_texts, &mut out);
+        number += 1;
+    }
+
+    // 二: 解析器を通さずに作る木。解析器が作らない形（空の言語、部品の無い・一つの連結と選択、
+    // 逆さの区間と繰り返し、サロゲートだけの区間）を葉と演算に含める。
+    let a = arena.intern_char_class(vec![(97, 97)]);
+    let b = arena.intern_char_class(vec![(98, 98)]);
+    let empty = arena.empty();
+    let epsilon = arena.epsilon();
+    let empty_concat = arena.intern_concat(Vec::new());
+    let empty_alt = arena.intern_alt(Vec::new());
+    let inverted_b = arena.intern_char_class(vec![(98, 98), (98, 96)]);
+    let surrogates = arena.intern_char_class(vec![(0xD800, 0xDFFF)]);
+    let ascii_edge = arena.intern_char_class(vec![(0x7F, 0x80)]);
+    let leaves = [
+        a,
+        b,
+        empty,
+        epsilon,
+        empty_concat,
+        empty_alt,
+        inverted_b,
+        surrogates,
+        ascii_edge,
+    ];
+    for id in enumerate_trees(&mut arena, &leaves, max_tree) {
+        dump_tree_case(&mut arena, number, id, &texts, &mut out);
+        number += 1;
+    }
+    let mixed = arena.intern_char_class(vec![(97, 97), (300, 200), (0x100, 0x120)]);
+    let crossing = arena.intern_char_class(vec![(0xD000, 0xE100)]);
+    let beyond = arena.intern_char_class(vec![(0x10FFFF, 0x200000), (0x110000, 0x120000)]);
+    let unsorted = arena.intern_char_class(vec![(99, 100), (97, 97), (98, 98), (97, 99)]);
+    let all = arena.intern_char_class(vec![(0, 0x10FFFF)]);
+    let three_alt = arena.intern_alt(vec![a, b, a]);
+    let three_concat = arena.intern_concat(vec![a, epsilon, b]);
+    let extra = [
+        mixed,
+        crossing,
+        beyond,
+        unsorted,
+        all,
+        three_alt,
+        three_concat,
+        arena.intern_repeat(a, 1, Some(0)),
+        arena.intern_repeat(empty_concat, 1000, Some(1000)),
+        arena.intern_repeat(empty_alt, 2, None),
+        arena.intern_repeat(three_alt, 2, Some(4)),
+        arena.intern_repeat(three_concat, 0, None),
+    ];
+    for id in extra {
+        dump_tree_case(&mut arena, number, id, &texts, &mut out);
+        number += 1;
+    }
+    std::fs::write(&path, out).expect("write the dump");
+    println!("nfa_dump cases={number}");
 }
