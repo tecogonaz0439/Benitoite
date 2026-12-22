@@ -683,6 +683,16 @@ impl HeapCore {
         Ok(())
     }
 
+    /// 試験だけが使う。Host の対象を表に残したまま、その値だけを Host の値の表から取り除く（印付けと掃除が
+    /// 不整合を記録することを確かめる）。取り除いたら `true`。
+    #[cfg(test)]
+    pub(super) fn remove_host_value(&self, hosts: &mut HostStore, object: ObjAddr) -> bool {
+        match self.objects.get(object).map(|o| &o.payload) {
+            Some(Payload::Host(host)) => hosts.hosts.remove(*host).is_some(),
+            _ => false,
+        }
+    }
+
     /// 取り除いた Host の対象の値を捨てる。表に値が無ければ不整合として記録する。
     fn drop_host(&self, hosts: &mut HostStore, host: ObjAddr) {
         if hosts.hosts.remove(host).is_none() {

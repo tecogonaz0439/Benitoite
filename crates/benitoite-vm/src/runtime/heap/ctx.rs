@@ -384,6 +384,11 @@ impl Heap {
             self.core.free_object(&mut self.hosts, object.addr())
         }
     }
+    /// 試験だけが使う。Host の対象の値だけを Host の値の表から取り除く（機能 `heap-safe`）。
+    #[cfg(all(test, feature = "heap-safe"))]
+    pub(super) fn remove_host_value(&mut self, object: super::value::ObjRef<'_>) -> bool {
+        self.core.remove_host_value(&mut self.hosts, object.addr())
+    }
     /// 生きている対象（回収していない対象）の識別をすべて返す。到達可能性を比べるテストで使う。
     pub fn object_ids(&self) -> Vec<ObjId> {
         self.core.object_ids()

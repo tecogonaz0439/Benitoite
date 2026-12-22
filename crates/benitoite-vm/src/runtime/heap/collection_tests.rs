@@ -607,6 +607,11 @@ fn charges_at_size_class_boundaries_match_the_independent_formula() {
             "{fields} fields"
         );
     }
+    // Cell は頭と中身を 16 バイトに切り上げて 64 バイト。中身の型の大きさ（構成ごとに違う）に依らず、
+    // 確保の前後の量の差で照らす。
+    let before = heap.stats().allocated_bytes;
+    slots.push(heap.epoch(|ctx| ctx.new_slot(ctx.alloc_cell(Value::Unit))));
+    assert_eq!(heap.stats().allocated_bytes - before, 64, "cell");
     heap.epoch(|ctx| {
         for slot in slots {
             ctx.discard(slot);

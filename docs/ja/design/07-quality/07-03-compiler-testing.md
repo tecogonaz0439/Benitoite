@@ -1,6 +1,6 @@
 # 処理系のテスト戦略
 
-> この文書は、[英語版](../../../design/07-quality/07-03-compiler-testing.md)（`docs/design/07-quality/07-03-compiler-testing.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-03-compiler-testing.md`（blob `ba4176d8e1bb93f908b2987e8c1f44d3d2b3f62d`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/07-quality/07-03-compiler-testing.md)（`docs/design/07-quality/07-03-compiler-testing.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-03-compiler-testing.md`（blob `3f54149d098c5e26262bab7a51166ecf7cd6f1bf`）。英語版を正とし、食い違うときは英語版に従う。
 
 
 ## 目的と範囲
@@ -362,7 +362,7 @@ API を呼ぶテストは、本番と同じ IO の実装で実行する。標準
 | test_stress | `cargo test --workspace --lib --tests --no-default-features --features gc-mark-sweep,heap-verify,gc-stress` |
 | doc_default | `cargo test --workspace --doc` |
 | lint_heap | `cargo clippy --workspace --all-targets --no-default-features --features gc-mark-sweep,heap-verify,alloc-stats` |
-| source_rules | `crates/*/src/` の仮置きの許可・unsafeの許可位置と、`benitoite-vm` 以外のクレートの根の `#![forbid(unsafe_code)]` の検査 |
+| source_rules | `crates/*/src/` の仮置きの許可・unsafeの許可位置と、`benitoite-vm` 以外のクレートの根の `#![forbid(unsafe_code)]`、`unsafe` を書かないヒープの層の根の禁止の検査 |
 | crate_deps | `cargo tree --offline --locked -e normal -p benitoite-core --target all --prefix none --format '{p}'` で禁止した依存（`wasmtime`・`mio`・`signal-hook`・`ureq`・`rustls`・`rustix` と `wasmtime-`・`signal-hook-`・`ureq-`・`rustls-`・`rustix-` で始まるパッケージ）がないこと、`cargo tree --offline --locked -e normal,features -p benitoite-cli` で通常の CLI ビルドに `test-hooks` が有効にならないこと、および `cargo tree --offline --locked -e normal,dev,features -p benitoite-bench` で `benitoite-bench` に `test-hooks` が有効にならないことを照合する |
 | skill_generated | gen_skillによる既存の再生成照合 |
 | builtin_catalog_generated | 組み込みの関数の宣言の表を gen_builtin_catalog で再生成し、前後のファイルの内容のハッシュを照合する。内容が変わったら失敗とする |
@@ -541,7 +541,7 @@ macOS の `peakRssBytes` は従来どおり `wait4` の `ru_maxrss`（待った�
 | 既定の構成の lint | 新水準の `lint_default` と互換指定の `rust` の両方: `cargo clippy --workspace --lib --bins --no-default-features --features gc-mark-sweep` と `cargo clippy --workspace --lib --tests --examples --no-default-features --features gc-mark-sweep` | `heap-verify` のない側のコードにも lint を掛ける。先に `test-hooks` なしでライブラリとバイナリを確かめ、続いて tests と examples のコンパイルと lint を行う |
 | 既定の構成のライブラリのテスト | `lib_default`: `cargo test --workspace --lib`。互換の `default_lib`: `cargo test --workspace --lib --no-default-features --features gc-mark-sweep` | 既定の構成（機能 `gc-mark-sweep` だけ）でも、ライブラリのテストが通る。Rust の work では `lib_default`、change では `test_default_all` に含める。旧名 `default_lib` は互換の only/full で保持し、長いテストは含めない |
 | 仮置きの許可の残り | `scripts/check.sh` の中の検査 | `crates/*/src/` の `todo!()` のないファイルに、`AGENTS.md` の `todo!()` の仮置きのための許可が残っていない |
-| `unsafe_code` の語の場所 | `scripts/check.sh` の `check_unsafe_allows` | `source_rules`（互換指定では `rust`）で、`benitoite-vm` 以外のクレートの根（`crates/*/src/lib.rs` と `crates/benitoite-cli/src/main.rs`）に `#![forbid(unsafe_code)]` の 1 行があること、およびそれ以外の `unsafe_code` を含むファイルが `crates/benitoite-vm/src/runtime/heap/core.rs`・`crates/benitoite-vm/src/runtime/heap/core/` の直下の Rust ファイル・`crates/benitoite-cli/tests/call_allocations.rs` に限られることを確かめ、欠落や外れたファイルと当たった行番号を示す。語を単語として探すので、許す一覧の外ではコメントにもこの語を書かない。子のモジュール（module）への属性の継承や、`#[path]` で指定した子のファイルの場所は確かめない |
+| `unsafe_code` の語の場所 | `scripts/check.sh` の `check_unsafe_allows` | `source_rules`（互換指定では `rust`）で、`benitoite-vm` 以外のクレートの根（`crates/*/src/lib.rs` と `crates/benitoite-cli/src/main.rs`）に `#![forbid(unsafe_code)]` の 1 行があること、およびそれ以外の `unsafe_code` を含むファイルが `crates/benitoite-vm/src/runtime/heap/core.rs`・`crates/benitoite-vm/src/runtime/heap/core/` の直下の Rust ファイル・`crates/benitoite-cli/tests/call_allocations.rs` に限られることを確かめ、欠落や外れたファイルと当たった行番号を示す。語を単語として探すので、許す一覧の外ではコメントにもこの語を書かない。子のモジュール（module）への属性の継承や、`#[path]` で指定した子のファイルの場所は確かめない。`unsafe` を書かないヒープの層（`crates/benitoite-vm/src/runtime/heap/safe/`。機能 `heap-safe` で選ぶ試作で、既定のヒープではない）は、これらの例外に含まない。根の `mod.rs` に、ブロックコメントの外でちょうど `#![forbid(unsafe_code)]` の行が要り、層の下でこの語を含む行は `#![forbid(unsafe_code)]` の行だけを認めるので、禁止を緩める属性（`allow`・`expect` など）は失敗になる。VM のヒープのモジュールがある木で層が欠けたときも失敗にする。確かめは文字列の検索で行い、Rust の構文を解析しない |
 | Skill の生成物 | `cargo run -p benitoite-cli --example gen_skill` | 同梱の Agent Skill の生成物が、構文の章・標準ライブラリのソース（standard library source）・診断（diagnostic）の表から作り直したものと一致する |
 | 組み込みの関数の宣言の表の生成物 | `cargo run -p benitoite-std --example gen_builtin_catalog` | 宣言の表は `PARTS` の順に、番号に対応する名前・権限・引数の数を記録する。再生成してもファイルの内容が変わらない |
 | 依存のライセンス | cargo-deny の licenses の検査と許可する一覧の比較 | `scripts/release/about.toml` の `accepted` が `deny.toml` の `[licenses]` の `allow` と同じ並びであることと、依存するクレートのライセンスが、許可したライセンスの一覧に入っている（[cargo-deny](https://embarkstudios.github.io/cargo-deny/checks/licenses/index.html)） |
@@ -552,7 +552,7 @@ macOS の `peakRssBytes` は従来どおり `wait4` の `ru_maxrss`（待った�
 
 | lint | 検出するもの | 誤りにする理由 |
 |---|---|---|
-| `unsafe_code`（rustc。`deny` にする） | `unsafe` のブロックなど | 水準を `deny` にし、`benitoite-vm` 以外のクレートの根（`lib.rs` と CLI の `main.rs`）には `#![forbid(unsafe_code)]` を書く。処理系（language implementation）の本体ではヒープの内部の層（`crates/benitoite-vm/src/runtime/heap/core.rs` と `crates/benitoite-vm/src/runtime/heap/core/` の直下の Rust ファイル）でだけ `#[allow(unsafe_code)]` を書く。テストでは、確保を数える確保器（`crates/benitoite-cli/tests/call_allocations.rs`）にだけ書く。許す箇所は `AGENTS.md` の `#[allow]` を書いてよい箇所の表に載せる。`scripts/check.sh` は `unsafe_code` の語を書いたファイルの場所と、`benitoite-vm` 以外のクレートの根の `#![forbid(unsafe_code)]` の有無を確かめる。振り分けのループで範囲の確かめを省くための `unsafe` は許さない（[仮想機械](../02-impl/02-08-vm.md)） |
+| `unsafe_code`（rustc。`deny` にする） | `unsafe` のブロックなど | 水準を `deny` にし、`benitoite-vm` 以外のクレートの根（`lib.rs` と CLI の `main.rs`）には `#![forbid(unsafe_code)]` を書く。処理系（language implementation）の本体ではヒープの内部の層（`crates/benitoite-vm/src/runtime/heap/core.rs` と `crates/benitoite-vm/src/runtime/heap/core/` の直下の Rust ファイル）でだけ `#[allow(unsafe_code)]` を書く。テストでは、確保を数える確保器（`crates/benitoite-cli/tests/call_allocations.rs`）にだけ書く。許す箇所は `AGENTS.md` の `#[allow]` を書いてよい箇所の表に載せる。`unsafe` を書かないヒープの層（`crates/benitoite-vm/src/runtime/heap/safe/`。機能 `heap-safe` の試作で、既定のヒープではない）は許す箇所ではなく、根の `mod.rs` に `#![forbid(unsafe_code)]` を書き、層の下では禁止を緩める属性を書かない。`scripts/check.sh` は `unsafe_code` の語を書いたファイルの場所と、`benitoite-vm` 以外のクレートの根の `#![forbid(unsafe_code)]` の有無を確かめる。振り分けのループで範囲の確かめを省くための `unsafe` は許さない（[仮想機械](../02-impl/02-08-vm.md)） |
 | `wildcard_enum_match_arm` | 列挙型の `match` での `_` の分岐 | 構文木・値・命令の種類を加えたときに、処理の漏れを型の検査で見つけるため（[実装言語の比較](../08-appendix/08-01-implementation-language-comparison.md)） |
 | `unwrap_used`・`expect_used` | `Option`・`Result` の `unwrap`・`expect` | 失敗を panic にせず、`Result` で扱うため |
 | `panic`・`todo`・`unimplemented` | `panic!`・`todo!`・`unimplemented!` | panic は処理系の不具合（internal error）に限る（[ランタイム](../02-impl/02-09-runtime.md)の「panic 境界」）。作りかけの箇所を残さない |

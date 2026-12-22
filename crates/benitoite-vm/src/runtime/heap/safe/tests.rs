@@ -516,3 +516,94 @@ fn nested_allocation_inside_fill_keeps_both_in_the_statistics() {
         ctx.discard(slots.1);
     });
 }
+
+// 関門（所見 6 の退行）: 試験だけの直接の解放で Host の対象を捨てると、その Rust の値もその場で一度だけ捨てる。
+// 後の回収とヒープの破棄で二度目を捨てない（値を次の回収まで残す作りや、二度捨てる作りを捕まえる）。
+#[test]
+fn directly_freed_host_value_is_dropped_once_on_the_spot() {
+    let drops = Rc::new(Cell::new(0));
+    let mut heap = Heap::new(HeapConfig::default());
+    let slot = heap.epoch(|ctx| {
+        ctx.new_slot(ctx.alloc_host(Counted {
+            id: 0,
+            drops: Rc::clone(&drops),
+        }))
+    });
+    heap.free_object(slot.raw().0.as_obj().unwrap()).unwrap();
+    assert_eq!(drops.get(), 1);
+    assert!(heap.take_fault().is_none());
+    heap.collect(&RootStack::new());
+    assert_eq!(drops.get(), 1);
+    assert!(heap.take_fault().is_none());
+    heap.epoch(|ctx| ctx.discard(slot));
+    drop(heap);
+    assert_eq!(drops.get(), 1);
+}
+
+// 関門（所見 4）: Host の対象が表にあるのに値が Host の値の表に無いと、到達できる場合は印付けが、
+// 到達できない場合は掃除が、`CorruptHeader` を記録する。
+#[test]
+fn host_value_missing_from_its_table_is_corrupt_on_mark_and_on_sweep() {
+    let drops = Rc::new(Cell::new(0));
+    for reachable in [true, false] {
+        let mut heap = Heap::new(HeapConfig::default());
+        let mut roots = RootStack::new();
+        let slot = heap.epoch(|ctx| {
+            let value = ctx.alloc_host(Counted {
+                id: 0,
+                drops: Rc::clone(&drops),
+            });
+            if reachable {
+                roots.push(ctx, value);
+            }
+            ctx.new_slot(value)
+        });
+        assert!(heap.remove_host_value(slot.raw().0.as_obj().unwrap()));
+        heap.collect(&roots);
+        let fault = heap.take_fault().expect("corrupt host table fault");
+        assert_eq!(
+            fault.kind,
+            HeapFaultKind::CorruptHeader,
+            "reachable {reachable}"
+        );
+        // `heap-verify` では、印付けの前の照合が表と対象の食い違いを先に見つけるので、説明の文が違う。
+        #[cfg(not(feature = "heap-verify"))]
+        assert!(
+            fault.detail.contains("host"),
+            "reachable {reachable}: {}",
+            fault.detail
+        );
+        assert!(
+            !fault.detail.contains("heap number space"),
+            "{}",
+            fault.detail
+        );
+        heap.epoch(|ctx| {
+            roots.truncate(ctx, 0);
+            ctx.discard(slot);
+        });
+    }
+}
+
+// 番号が尽きたときの種類は `CorruptHeader` のままにし（公開の列挙型に種類を足さない）、説明の文で原因を
+// 見分ける。作るとき・確保・Slot の読み出しのどの不具合の説明も、番号が尽きたことを書く。
+#[test]
+fn exhausted_heap_faults_name_the_cause_in_their_description() {
+    const CAUSE: &str = "heap number space is exhausted";
+    let mut other = Heap::new(HeapConfig::default());
+    let foreign = other.epoch(|ctx| ctx.new_slot(ctx.alloc_str("other", "test").unwrap()));
+    let mut core = HeapCore::with_heap_no(HeapConfig::default(), None);
+    let created = core.take_fault().unwrap();
+    assert!(core.alloc_str(Epoch::new(), "refused").is_err());
+    let allocation = core.take_fault().unwrap();
+    assert!(matches!(
+        core.slot_load(&foreign, Epoch::new()),
+        Value::Unit
+    ));
+    let read = core.take_fault().unwrap();
+    for fault in [created, allocation, read] {
+        assert_eq!(fault.kind, HeapFaultKind::CorruptHeader);
+        assert!(fault.detail.contains(CAUSE), "{}", fault.detail);
+    }
+    other.epoch(|ctx| ctx.discard(foreign));
+}

@@ -856,15 +856,42 @@ class PolicyTests(unittest.TestCase):
             ok = self.box.check(*args)
             self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
 
-            # 根の禁止が欠けると失敗する。子の forbid は根の代わりにならない。
+            # 根の禁止が欠けると失敗する。子の forbid は根の代わりにならない。行コメントとブロックコメントの
+            # 中の行は禁止にならない（行がちょうど属性でも、ブロックコメントの中なら数えない）。
             root = self.box.root / f'{safe}/mod.rs'
-            for content in ('//! layer\n', '//! layer\n// #![forbid(unsafe_code)]\n'):
+            for content in (
+                '//! layer\n',
+                '//! layer\n// #![forbid(unsafe_code)]\n',
+                '//! layer\n/*\n#![forbid(unsafe_code)]\n*/\n',
+                '//! layer\n/* outer /* inner */\n#![forbid(unsafe_code)]\n*/\n',
+            ):
                 with self.subTest(safe_root=content):
                     root.write_text(content)
                     failed = self.box.check(*args)
                     self.assertEqual(failed.returncode, 1, failed.stdout + failed.stderr)
                     self.assertIn('missing #![forbid(unsafe_code)] in the heap safe layer root', failed.stderr)
+            # ブロックコメントの後の行の禁止は数える。
+            root.write_text('/* note */\n#![forbid(unsafe_code)]\n')
+            ok = self.box.check(*args)
+            self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
             root.write_text(safe_files[f'{safe}/mod.rs'])
+
+            # VM のヒープのモジュールがある木では、層が要る。層があれば通る。
+            heap_mod = 'crates/benitoite-vm/src/runtime/heap/mod.rs'
+            self.box.put(heap_mod, '//! heap\n')
+            try:
+                ok = self.box.check(*args)
+                self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
+                moved = self.box.root / f'{safe}.moved'
+                (self.box.root / safe).rename(moved)
+                try:
+                    failed = self.box.check(*args)
+                    self.assertEqual(failed.returncode, 1, failed.stdout + failed.stderr)
+                    self.assertIn('missing the heap safe layer: ' + safe, failed.stderr)
+                finally:
+                    moved.rename(self.box.root / safe)
+            finally:
+                (self.box.root / heap_mod).unlink()
 
             # 層の下で禁止を緩める属性や、forbid の行のほかの語は失敗する（深い階層も同じ）。
             for bad_path, content in (

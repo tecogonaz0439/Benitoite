@@ -112,9 +112,15 @@ fn assert_check(
     let args = read_range(ctx, window, &reg_range(instr.c(), reference.arity)?)?;
     let site = crate::runtime::report::instr_span(program, at);
     // 失敗の値は区間の中で文字列に書き出す。ヒープの値を区間の外へ持ち出さない（設計書 02-11「Test execution」）。
-    match crate::runtime::assert::evaluate(ctx, table, op, &args, site, program, &|| {
+    let verdict = crate::runtime::assert::evaluate(ctx, table, op, &args, site, program, &|| {
         state.frame_records()
-    })? {
+    })?;
+    // 古い参照を読んだ検査は、検査の失敗の記録と停止の理由を置く前に、不具合で止める（機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = super::heap_fault_stop(ctx) {
+        return Err(stop);
+    }
+    match verdict {
         AssertVerdict::Passed => {
             let window =
                 active_window(state.segment_mut()?, cursor.locals.base, cursor.active.size)?;
@@ -155,7 +161,23 @@ pub(super) fn resume_return(
     ctx: &mut NoGcCtx<'_>,
     interrupt: Option<&AtomicBool>,
 ) -> Option<LoopExit> {
-    match continue_return(program, state, ctx, interrupt) {
+    // 戻りを始めた命令の位置を、`state.returning.take()` で失う前に残す（機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    let (at, determined_before) = (
+        state.returning.as_ref().map(|work| work.at),
+        state.stop_determined(),
+    );
+    let result = continue_return(program, state, ctx, interrupt);
+    // 成功・失敗に共通の確かめ。戻りの続きで記録した不具合があれば、次の命令へ進まず、戻りを始めた命令の
+    // 位置で止める（機能 `heap-safe`）。規則は命令の後の確かめと同じ（`settle_step_fault`）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = super::heap_fault_stop(ctx)
+        && let Some(stop) = super::settle_step_fault(state, stop, determined_before)
+    {
+        state.fail(stop, at);
+        return Some(cleanup(state, ctx));
+    }
+    match result {
         Ok(Control::Reload) => state.stopping.is_some().then(|| cleanup(state, ctx)),
         Ok(Control::Collect) => Some(LoopExit::Collect),
         Ok(Control::Return) => Some(LoopExit::Return),
@@ -164,9 +186,6 @@ pub(super) fn resume_return(
             Some(cleanup(state, ctx))
         }
         Err(stop) => {
-            // 戻りの続きでも、ヒープの不具合を先にする（機能 `heap-safe`）。
-            #[cfg(feature = "heap-safe")]
-            let stop = super::heap_fault_stop(ctx).unwrap_or(stop);
             let at = state.returning.as_ref().map(|work| work.at);
             state.fail(stop, at);
             Some(cleanup(state, ctx))
@@ -1051,6 +1070,12 @@ fn finish_return(
         .as_ref()
         .ok_or_else(|| missing("return work missing"))?;
     let value = ctx.load(&work.value);
+    // 保存した戻り値が古ければ、呼び出し元のレジスタへ書かず、タスクも終えない。`state.returning` を残すので、
+    // 停止の位置は戻りを始めた命令になる（機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = super::heap_fault_stop(ctx) {
+        return Err(stop);
+    }
     let control = match work.dest {
         ReturnDest::Reg { segment, reg } => {
             let slot = state

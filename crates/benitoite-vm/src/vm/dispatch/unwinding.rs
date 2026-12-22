@@ -345,6 +345,13 @@ pub fn cleanup(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> LoopExit {
     {
         state.stopping = Some(reason);
         if let Err(stop) = tasks::begin_stop_all(state, ctx) {
+            // 停止の対象を数えられない不整合では、`begin_stop_all` が残りを手放して終えている（機能 `heap-safe`）。
+            #[cfg(feature = "heap-safe")]
+            {
+                tasks::stop_without_progress(state, ctx, stop);
+                return LoopExit::Return;
+            }
+            #[cfg(not(feature = "heap-safe"))]
             state.fail(stop, None);
         }
         if state.unwinding.is_none()
