@@ -53,6 +53,7 @@ mod tests {
     use super::run;
     use std::ffi::OsString;
     use std::fs;
+    use std::path::Path;
 
     fn query_file(name: &str, text: &str) -> OsString {
         let directory = std::env::temp_dir().join(format!(
@@ -86,8 +87,11 @@ mod tests {
         let error = run(std::slice::from_ref(&path)).expect_err("missing fields");
         fs::remove_file(path).expect("remove query file");
         assert!(error.contains("missing field"), "{error}");
-        let missing =
-            run(&[OsString::from("/nonexistent/queries.json")]).expect_err("missing file");
-        assert!(missing.contains("/nonexistent/queries.json"), "{missing}");
+        // 試験が作って消したファイルを読ませ、無いことを機械の状態に頼らない。
+        let path = query_file("missing.json", "{}");
+        fs::remove_file(&path).expect("remove query file");
+        let missing = run(std::slice::from_ref(&path)).expect_err("missing file");
+        let display = Path::new(&path).display().to_string();
+        assert!(missing.contains(&display), "{missing}");
     }
 }
