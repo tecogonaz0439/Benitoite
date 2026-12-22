@@ -219,7 +219,7 @@ mod tests {
 
     macro_rules! direct {
         ($ctx:expr, $function:path $(, $arg:expr)* $(,)?) => {{
-            let call = CallCtx::new($ctx, None, None, None);
+            let mut call = CallCtx::new($ctx, None, None, None);
             $function(call.pure_ctx(), $($arg),*)
         }};
     }

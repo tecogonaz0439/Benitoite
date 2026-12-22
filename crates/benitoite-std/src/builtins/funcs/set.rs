@@ -63,7 +63,7 @@ mod tests {
     fn construction_and_sorted_list_conversion_keep_first_keys() {
         let mut heap = Heap::new(HeapConfig::default());
         heap.epoch(|ctx| {
-            let call = CallCtx::new(ctx, None, None, None);
+            let mut call = CallCtx::new(ctx, None, None, None);
             let empty = empty(call.pure_ctx()).unwrap();
             assert!(matches!(empty, Value::EmptySet));
 
@@ -71,10 +71,17 @@ mod tests {
                 direct!(ctx, to_list, empty).unwrap(),
                 Value::EmptyList
             ));
-            let d = |n, s| ctx.alloc_decimal(benitoite_core::base::Decimal::new(n, s).unwrap());
-            let first = d(10, 1);
-            let duplicate = d(100, 2);
-            let xs = list::from_values(ctx, &[d(2, 0), first, duplicate], "test").unwrap();
+            macro_rules! d {
+                ($n:expr, $s:expr $(,)?) => {{
+                    let n = $n;
+                    let s = $s;
+                    ctx.alloc_decimal(benitoite_core::base::Decimal::new(n, s).unwrap())
+                }};
+            }
+            let first = d!(10, 1);
+            let duplicate = d!(100, 2);
+            let items = [d!(2, 0), first, duplicate];
+            let xs = list::from_values(ctx, &items, "test").unwrap();
             let s = direct!(ctx, from_list, xs).unwrap();
             let result = direct!(ctx, to_list, s).unwrap();
             let items = list::to_vec(ctx, result).unwrap();

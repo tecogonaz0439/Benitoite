@@ -80,7 +80,7 @@ fn split_pair<'e>(ctx: &ValueCtx<'e>, pair: Value<'e>) -> (Value<'e>, Value<'e>)
 // 呼び出しの間だけ文脈を借り、結果の読み出しの前に借用を終える。
 macro_rules! pure {
     ($ctx:expr, $function:ident, $($argument:expr),*) => {{
-        let call = CallCtx::new($ctx, None, None, None);
+        let mut call = CallCtx::new($ctx, None, None, None);
         $function(call.pure_ctx(), $($argument),*)
     }};
 }

@@ -355,7 +355,7 @@ mod tests {
                 .unwrap();
             for (name, ranges, accepted) in rows {
                 let ranges = benitoite_vm::vm::builtin_iface::RangeRefs::of(&ranges).unwrap();
-                let call = CallCtx::new(ctx, None, None, None).with_ranges(ranges.as_slice());
+                let mut call = CallCtx::new(ctx, None, None, None).with_ranges(ranges.as_slice());
                 let result = widen_path_in(call.pure_ctx(), path);
                 if accepted {
                     assert!(ctx.same_object(result.unwrap(), path), "{name}");
@@ -375,7 +375,7 @@ mod tests {
                 ctx.alloc_fields(FieldsKind::Ctor, tags::RECORD, &[Value::Int(0)])
                     .unwrap(),
             ] {
-                let call = CallCtx::new(ctx, None, None, None).with_ranges(ranges.as_slice());
+                let mut call = CallCtx::new(ctx, None, None, None).with_ranges(ranges.as_slice());
                 assert!(matches!(
                     widen_path_in(call.pure_ctx(), malformed),
                     Err(Stop::Internal(_))

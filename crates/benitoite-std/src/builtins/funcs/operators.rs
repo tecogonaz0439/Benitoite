@@ -474,17 +474,17 @@ pub(super) mod tests {
     macro_rules! direct {
         ($ctx:expr, $function:path, $a:expr) => {{
             let a = $a;
-            let call = benitoite_vm::vm::builtin_iface::CallCtx::new($ctx, None, None, None);
+            let mut call = benitoite_vm::vm::builtin_iface::CallCtx::new($ctx, None, None, None);
             $function(call.pure_ctx(), a)
         }};
         ($ctx:expr, $function:path, $a:expr, $b:expr) => {{
             let (a, b) = ($a, $b);
-            let call = benitoite_vm::vm::builtin_iface::CallCtx::new($ctx, None, None, None);
+            let mut call = benitoite_vm::vm::builtin_iface::CallCtx::new($ctx, None, None, None);
             $function(call.pure_ctx(), a, b)
         }};
         ($ctx:expr, $function:path, $a:expr, $b:expr, $c:expr) => {{
             let (a, b, c) = ($a, $b, $c);
-            let call = benitoite_vm::vm::builtin_iface::CallCtx::new($ctx, None, None, None);
+            let mut call = benitoite_vm::vm::builtin_iface::CallCtx::new($ctx, None, None, None);
             $function(call.pure_ctx(), a, b, c)
         }};
     }

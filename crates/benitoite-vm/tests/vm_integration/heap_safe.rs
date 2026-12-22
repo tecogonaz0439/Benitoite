@@ -387,7 +387,7 @@ impl benitoite_vm::vm::external_host::ExternalHost for CountingHost {
         _interrupt: Option<std::sync::Arc<std::sync::atomic::AtomicBool>>,
         _table: &benitoite_core::bytecode::program::ExternalTable,
         _index: u32,
-        _ctx: &NoGcCtx<'e>,
+        _ctx: &mut NoGcCtx<'e>,
         _args: &[Value<'e>],
     ) -> Result<Value<'e>, benitoite_vm::vm::external_host::ExternalFailure> {
         self.0.set(self.0.get() + 1);
@@ -1980,7 +1980,7 @@ impl benitoite_vm::vm::external_host::ExternalHost for InterruptingHost {
         _interrupt: Option<std::sync::Arc<std::sync::atomic::AtomicBool>>,
         _table: &benitoite_core::bytecode::program::ExternalTable,
         _index: u32,
-        ctx: &NoGcCtx<'e>,
+        ctx: &mut NoGcCtx<'e>,
         _args: &[Value<'e>],
     ) -> Result<Value<'e>, benitoite_vm::vm::external_host::ExternalFailure> {
         if let Some(stale) = self.0.borrow().as_ref() {

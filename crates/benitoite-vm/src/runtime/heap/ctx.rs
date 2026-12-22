@@ -1319,7 +1319,7 @@ mod tests {
         assert!(heap.take_fault().is_none());
     }
 
-    fn string<'e>(ctx: &NoGcCtx<'e>, text: &str) -> Value<'e> {
+    fn string<'e>(ctx: &mut NoGcCtx<'e>, text: &str) -> Value<'e> {
         ctx.values.core.alloc_str(ctx.values.epoch, text).unwrap()
     }
 

@@ -430,7 +430,13 @@ mod tests {
         Heap::new(HeapConfig::default()).epoch(|ctx| {
             let mut call = CallCtx::new(ctx, None, None, None);
             let mut pure = call.pure_ctx();
-            assert_eq!(pure.bytes(call!(pure, empty).unwrap()), Some(&[][..]));
+            assert_eq!(
+                {
+                    let held38 = call!(pure, empty).unwrap();
+                    pure.bytes(held38)
+                },
+                Some(&[][..])
+            );
             let long = (0..4096)
                 .map(|i| u8::try_from(i % 256).unwrap())
                 .collect::<Vec<_>>();
@@ -474,7 +480,13 @@ mod tests {
                     "test",
                 )
                 .unwrap();
-                assert!(option_value(&mut pure, call!(pure, from_integers, xs).unwrap()).is_none());
+                assert!(
+                    {
+                        let held37 = call!(pure, from_integers, xs).unwrap();
+                        option_value(&mut pure, held37)
+                    }
+                    .is_none()
+                );
             }
         });
     }
@@ -491,7 +503,11 @@ mod tests {
                 ("DE ad_BE ef", &[0xde, 0xad, 0xbe, 0xef][..]),
                 ("f_f", &[255][..]),
             ] {
-                let value = option_value(&mut pure, call!(pure, from_hex, s).unwrap()).unwrap();
+                let value = {
+                    let held36 = call!(pure, from_hex, s).unwrap();
+                    option_value(&mut pure, held36)
+                }
+                .unwrap();
                 assert_eq!(pure.bytes(value), Some(expected));
             }
             for (s, expected) in [
@@ -500,14 +516,22 @@ mod tests {
                 ("0000_0001 11111111", &[1, 255][..]),
                 ("1_1_1_1_1_1_1_1", &[255][..]),
             ] {
-                let value = option_value(&mut pure, call!(pure, from_binary, s).unwrap()).unwrap();
+                let value = {
+                    let held35 = call!(pure, from_binary, s).unwrap();
+                    option_value(&mut pure, held35)
+                }
+                .unwrap();
                 assert_eq!(pure.bytes(value), Some(expected));
             }
             for s in [
                 "abc", "zz", "0", "0x12", "00\t", "00\n", "ＦＦ", "１２", "é",
             ] {
                 assert!(
-                    option_value(&mut pure, call!(pure, from_hex, s).unwrap()).is_none(),
+                    {
+                        let held34 = call!(pure, from_hex, s).unwrap();
+                        option_value(&mut pure, held34)
+                    }
+                    .is_none(),
                     "{s:?}"
                 );
             }
@@ -520,7 +544,11 @@ mod tests {
                 "11111111\r",
             ] {
                 assert!(
-                    option_value(&mut pure, call!(pure, from_binary, s).unwrap()).is_none(),
+                    {
+                        let held33 = call!(pure, from_binary, s).unwrap();
+                        option_value(&mut pure, held33)
+                    }
+                    .is_none(),
                     "{s:?}"
                 );
             }
@@ -534,9 +562,18 @@ mod tests {
                     "11011110101011011011111011101111",
                 ),
             ] {
-                assert_eq!(pure.str(call!(pure, to_hex, bytes).unwrap()), Some(hex));
                 assert_eq!(
-                    pure.str(call!(pure, to_binary, bytes).unwrap()),
+                    {
+                        let held32 = call!(pure, to_hex, bytes).unwrap();
+                        pure.str(held32)
+                    },
+                    Some(hex)
+                );
+                assert_eq!(
+                    {
+                        let held31 = call!(pure, to_binary, bytes).unwrap();
+                        pure.str(held31)
+                    },
                     Some(binary)
                 );
             }
@@ -587,8 +624,11 @@ mod tests {
                     (len + 1, None),
                     (i64::MAX, None),
                 ] {
-                    let result = option_value(&mut pure, call!(pure, get, bytes, i).unwrap())
-                        .map(|v| v.as_byte().unwrap());
+                    let result = {
+                        let held30 = call!(pure, get, bytes, i).unwrap();
+                        option_value(&mut pure, held30)
+                    }
+                    .map(|v| v.as_byte().unwrap());
                     assert_eq!(result, expected);
                 }
                 for (start, stop, expected) in [
@@ -602,8 +642,10 @@ mod tests {
                     (len + 1, len + 1, None),
                     (0, i64::MAX, None),
                 ] {
-                    let result =
-                        option_value(&mut pure, call!(pure, slice, bytes, start, stop).unwrap());
+                    let result = {
+                        let held29 = call!(pure, slice, bytes, start, stop).unwrap();
+                        option_value(&mut pure, held29)
+                    };
                     assert_eq!(result.map(|v| pure.bytes(v).unwrap()), expected);
                 }
             }
@@ -636,8 +678,11 @@ mod tests {
                 Some(0xff)
             );
             let source = [0, 1, 2, 255];
-            let part =
-                option_value(&mut pure, call!(pure, slice, &source[..], 1, 3).unwrap()).unwrap();
+            let part = {
+                let held28 = call!(pure, slice, &source[..], 1, 3).unwrap();
+                option_value(&mut pure, held28)
+            }
+            .unwrap();
             assert_eq!(pure.bytes(part), Some(&[1, 2][..]));
             for (a, b, expected) in [
                 (&[][..], &[][..], &[][..]),
@@ -646,7 +691,10 @@ mod tests {
                 (&[0, 255][..], &[1, 2][..], &[0, 255, 1, 2][..]),
             ] {
                 assert_eq!(
-                    pure.bytes(call!(pure, concatenate, a, b).unwrap()),
+                    {
+                        let held27 = call!(pure, concatenate, a, b).unwrap();
+                        pure.bytes(held27)
+                    },
                     Some(expected)
                 );
             }
@@ -671,12 +719,12 @@ mod tests {
                         i64::try_from((1i128 << bits) - 1).unwrap()
                     };
                     for n in [0, 1, unsigned_max] {
-                        let value = option_value(
-                            &mut pure,
-                            call!(pure, from_unsigned, n, count, order).unwrap(),
-                        )
+                        let value = {
+                            let held26 = call!(pure, from_unsigned, n, count, order).unwrap();
+                            option_value(&mut pure, held26)
+                        }
                         .unwrap();
-                        let bytes = pure.bytes(value).unwrap();
+                        let bytes = pure.bytes(value).unwrap().to_vec();
                         let full = if big {
                             n.to_be_bytes()
                         } else {
@@ -688,47 +736,52 @@ mod tests {
                             &full[..usize::try_from(count).unwrap()]
                         };
                         assert_eq!(bytes, expected);
-                        let got = option_value(
-                            &mut pure,
-                            call!(pure, read_unsigned, bytes, 0, count, order).unwrap(),
-                        )
+                        let got = {
+                            let held25 =
+                                call!(pure, read_unsigned, &bytes, 0, count, order).unwrap();
+                            option_value(&mut pure, held25)
+                        }
                         .unwrap();
                         assert_eq!(got.as_int(), Some(n));
                         let mut padded = vec![99];
-                        padded.extend_from_slice(bytes);
+                        padded.extend_from_slice(&bytes);
                         padded.push(99);
-                        let got = option_value(
-                            &mut pure,
-                            call!(pure, read_unsigned, padded.as_slice(), 1, count, order).unwrap(),
-                        )
+                        let got = {
+                            let held24 =
+                                call!(pure, read_unsigned, padded.as_slice(), 1, count, order)
+                                    .unwrap();
+                            option_value(&mut pure, held24)
+                        }
                         .unwrap();
                         assert_eq!(got.as_int(), Some(n));
                     }
                     assert!(
-                        option_value(
-                            &mut pure,
-                            call!(pure, from_unsigned, -1, count, order).unwrap()
-                        )
+                        {
+                            let held23 = call!(pure, from_unsigned, -1, count, order).unwrap();
+                            option_value(&mut pure, held23)
+                        }
                         .is_none()
                     );
                     if count < 8 {
                         assert!(
-                            option_value(
-                                &mut pure,
-                                call!(pure, from_unsigned, unsigned_max + 1, count, order).unwrap()
-                            )
+                            {
+                                let held22 =
+                                    call!(pure, from_unsigned, unsigned_max + 1, count, order)
+                                        .unwrap();
+                                option_value(&mut pure, held22)
+                            }
                             .is_none()
                         );
                     }
                     let signed_min = i64::try_from(-(1i128 << (bits - 1))).unwrap();
                     let signed_max = i64::try_from((1i128 << (bits - 1)) - 1).unwrap();
                     for n in [signed_min, -1, 0, 1, signed_max] {
-                        let value = option_value(
-                            &mut pure,
-                            call!(pure, from_signed, n, count, order).unwrap(),
-                        )
+                        let value = {
+                            let held21 = call!(pure, from_signed, n, count, order).unwrap();
+                            option_value(&mut pure, held21)
+                        }
                         .unwrap();
-                        let bytes = pure.bytes(value).unwrap();
+                        let bytes = pure.bytes(value).unwrap().to_vec();
                         let full = if big {
                             n.to_be_bytes()
                         } else {
@@ -740,20 +793,20 @@ mod tests {
                             &full[..usize::try_from(count).unwrap()]
                         };
                         assert_eq!(bytes, expected);
-                        let got = option_value(
-                            &mut pure,
-                            call!(pure, read_signed, bytes, 0, count, order).unwrap(),
-                        )
+                        let got = {
+                            let held20 = call!(pure, read_signed, &bytes, 0, count, order).unwrap();
+                            option_value(&mut pure, held20)
+                        }
                         .unwrap();
                         assert_eq!(got.as_int(), Some(n));
                     }
                     if count < 8 {
                         for n in [signed_min - 1, signed_max + 1] {
                             assert!(
-                                option_value(
-                                    &mut pure,
-                                    call!(pure, from_signed, n, count, order).unwrap()
-                                )
+                                {
+                                    let held19 = call!(pure, from_signed, n, count, order).unwrap();
+                                    option_value(&mut pure, held19)
+                                }
                                 .is_none()
                             );
                         }
@@ -761,47 +814,53 @@ mod tests {
                 }
                 for count in [i64::MIN, -1, 0, 9, i64::MAX] {
                     assert!(
-                        option_value(
-                            &mut pure,
-                            call!(pure, from_unsigned, 0, count, order).unwrap()
-                        )
+                        {
+                            let held18 = call!(pure, from_unsigned, 0, count, order).unwrap();
+                            option_value(&mut pure, held18)
+                        }
                         .is_none()
                     );
                     assert!(
-                        option_value(
-                            &mut pure,
-                            call!(pure, from_signed, 0, count, order).unwrap()
-                        )
+                        {
+                            let held17 = call!(pure, from_signed, 0, count, order).unwrap();
+                            option_value(&mut pure, held17)
+                        }
                         .is_none()
                     );
                     assert!(
-                        option_value(
-                            &mut pure,
-                            call!(pure, read_unsigned, &[0; 8][..], 0, count, order).unwrap()
-                        )
+                        {
+                            let held16 =
+                                call!(pure, read_unsigned, &[0; 8][..], 0, count, order).unwrap();
+                            option_value(&mut pure, held16)
+                        }
                         .is_none()
                     );
                     assert!(
-                        option_value(
-                            &mut pure,
-                            call!(pure, read_signed, &[0; 8][..], 0, count, order).unwrap()
-                        )
+                        {
+                            let held15 =
+                                call!(pure, read_signed, &[0; 8][..], 0, count, order).unwrap();
+                            option_value(&mut pure, held15)
+                        }
                         .is_none()
                     );
                 }
                 for (offset, count) in [(-1, 1), (8, 1), (9, 1), (1, 8), (i64::MAX, 8)] {
                     assert!(
-                        option_value(
-                            &mut pure,
-                            call!(pure, read_unsigned, &[0; 8][..], offset, count, order).unwrap()
-                        )
+                        {
+                            let held14 =
+                                call!(pure, read_unsigned, &[0; 8][..], offset, count, order)
+                                    .unwrap();
+                            option_value(&mut pure, held14)
+                        }
                         .is_none()
                     );
                     assert!(
-                        option_value(
-                            &mut pure,
-                            call!(pure, read_signed, &[0; 8][..], offset, count, order).unwrap()
-                        )
+                        {
+                            let held13 =
+                                call!(pure, read_signed, &[0; 8][..], offset, count, order)
+                                    .unwrap();
+                            option_value(&mut pure, held13)
+                        }
                         .is_none()
                     );
                 }
@@ -811,24 +870,25 @@ mod tests {
                     [0, 0, 0, 0, 0, 0, 0, 0x80]
                 };
                 assert!(
-                    option_value(
-                        &mut pure,
-                        call!(pure, read_unsigned, &high[..], 0, 8, order).unwrap()
-                    )
+                    {
+                        let held12 = call!(pure, read_unsigned, &high[..], 0, 8, order).unwrap();
+                        option_value(&mut pure, held12)
+                    }
                     .is_none()
                 );
                 assert!(
-                    option_value(
-                        &mut pure,
-                        call!(pure, read_unsigned, &[255; 8][..], 0, 8, order).unwrap()
-                    )
+                    {
+                        let held11 =
+                            call!(pure, read_unsigned, &[255; 8][..], 0, 8, order).unwrap();
+                        option_value(&mut pure, held11)
+                    }
                     .is_none()
                 );
                 assert_eq!(
-                    option_value(
-                        &mut pure,
-                        call!(pure, read_signed, &high[..], 0, 8, order).unwrap()
-                    )
+                    {
+                        let held10 = call!(pure, read_signed, &high[..], 0, 8, order).unwrap();
+                        option_value(&mut pure, held10)
+                    }
                     .unwrap()
                     .as_int(),
                     Some(i64::MIN)
@@ -839,19 +899,19 @@ mod tests {
                     &[4, 3, 2, 1][..]
                 };
                 assert_eq!(
-                    option_value(
-                        &mut pure,
-                        call!(pure, read_unsigned, bytes, 0, 4, order).unwrap()
-                    )
+                    {
+                        let held9 = call!(pure, read_unsigned, bytes, 0, 4, order).unwrap();
+                        option_value(&mut pure, held9)
+                    }
                     .unwrap()
                     .as_int(),
                     Some(0x01020304)
                 );
                 assert_eq!(
-                    option_value(
-                        &mut pure,
-                        call!(pure, read_signed, bytes, 0, 4, order).unwrap()
-                    )
+                    {
+                        let held8 = call!(pure, read_signed, bytes, 0, 4, order).unwrap();
+                        option_value(&mut pure, held8)
+                    }
                     .unwrap()
                     .as_int(),
                     Some(0x01020304)

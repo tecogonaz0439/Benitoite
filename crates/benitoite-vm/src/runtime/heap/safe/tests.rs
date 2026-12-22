@@ -75,7 +75,10 @@ fn value_and_slot_stay_sixteen_bytes() {
 #[test]
 fn unrooted_slot_read_after_collection_is_a_stale_reference() {
     let mut heap = Heap::new(HeapConfig::default());
-    let mut saved = heap.epoch(|ctx| ctx.new_slot(ctx.alloc_str("omitted", "test").unwrap()));
+    let mut saved = heap.epoch(|ctx| {
+        let held13 = ctx.alloc_str("omitted", "test").unwrap();
+        ctx.new_slot(held13)
+    });
     heap.collect(&RootStack::new());
     assert!(heap.object_ids().is_empty());
     assert!(heap.take_fault().is_none());
@@ -95,7 +98,10 @@ fn unrooted_slot_read_after_collection_is_a_stale_reference() {
 #[test]
 fn reused_index_does_not_alias_the_new_object() {
     let mut heap = Heap::new(HeapConfig::default());
-    let old = heap.epoch(|ctx| ctx.new_slot(ctx.alloc_str("old", "test").unwrap()));
+    let old = heap.epoch(|ctx| {
+        let held12 = ctx.alloc_str("old", "test").unwrap();
+        ctx.new_slot(held12)
+    });
     heap.collect(&RootStack::new());
     let mut roots = RootStack::new();
     heap.epoch(|ctx| {
@@ -129,7 +135,10 @@ fn untraced_host_slot_is_rejected_by_slot_ops() {
         let child = ctx
             .alloc_fields(FieldsKind::Ctor, 3, &[Value::Int(1)])
             .unwrap();
-        let host = ctx.alloc_host(Hidden(vec![ctx.new_slot(child)]));
+        let host = {
+            let held11 = Hidden(vec![ctx.new_slot(child)]);
+            ctx.alloc_host(held11)
+        };
         roots.push(ctx, host);
     });
     heap.collect(&roots);
@@ -154,12 +163,18 @@ fn untraced_host_slot_is_rejected_by_slot_ops() {
 #[test]
 fn collection_with_a_stale_root_records_a_fault_and_frees_nothing() {
     let mut heap = Heap::new(HeapConfig::default());
-    let stale = heap.epoch(|ctx| ctx.new_slot(ctx.alloc_str("gone", "test").unwrap()));
+    let stale = heap.epoch(|ctx| {
+        let held10 = ctx.alloc_str("gone", "test").unwrap();
+        ctx.new_slot(held10)
+    });
     heap.collect(&RootStack::new());
     let keep = heap.epoch(|ctx| {
         let live = ctx.alloc_str("live", "test").unwrap();
         let garbage = ctx.alloc_str("garbage", "test").unwrap();
-        ctx.discard(ctx.new_slot(garbage));
+        {
+            let held9 = ctx.new_slot(garbage);
+            ctx.discard(held9)
+        };
         Keep(vec![stale, ctx.new_slot(live)])
     });
     let frees = heap.stats().frees;
@@ -215,7 +230,10 @@ fn heap_numbers_are_never_reissued_at_the_upper_limit() {
 #[test]
 fn exhausted_heap_refuses_allocation_and_slot_reads() {
     let mut other = Heap::new(HeapConfig::default());
-    let foreign = other.epoch(|ctx| ctx.new_slot(ctx.alloc_str("other", "test").unwrap()));
+    let foreign = other.epoch(|ctx| {
+        let held8 = ctx.alloc_str("other", "test").unwrap();
+        ctx.new_slot(held8)
+    });
     let mut core = HeapCore::with_heap_no(HeapConfig::default(), None);
     assert_eq!(
         core.take_fault().unwrap().kind,
@@ -245,8 +263,10 @@ fn repeated_reuse_of_one_index_rejects_every_older_generation() {
     let mut heap = Heap::new(HeapConfig::default());
     let mut old = Vec::new();
     for round in 0..100_u32 {
-        let slot =
-            heap.epoch(|ctx| ctx.new_slot(ctx.alloc_str(&round.to_string(), "test").unwrap()));
+        let slot = heap.epoch(|ctx| {
+            let held7 = ctx.alloc_str(&round.to_string(), "test").unwrap();
+            ctx.new_slot(held7)
+        });
         let addr = addr_of(&slot);
         assert_eq!(addr.index, 0);
         assert_eq!(addr.generation, round);
@@ -299,7 +319,10 @@ fn field_rejects_a_child_freed_directly() {
 #[test]
 fn collection_after_a_stale_root_abort_frees_garbage_with_fresh_marks() {
     let mut heap = Heap::new(HeapConfig::default());
-    let stale = heap.epoch(|ctx| ctx.new_slot(ctx.alloc_str("gone", "test").unwrap()));
+    let stale = heap.epoch(|ctx| {
+        let held6 = ctx.alloc_str("gone", "test").unwrap();
+        ctx.new_slot(held6)
+    });
     heap.collect(&RootStack::new());
     let (live, garbage) = heap.epoch(|ctx| {
         let live = ctx.alloc_str("live", "test").unwrap();
@@ -393,8 +416,14 @@ fn reused_host_and_object_tables_never_alias_old_slots() {
     let old = heap.epoch(|ctx| {
         let mut old = Vec::new();
         for id in 0..4 {
-            old.push(ctx.new_slot(ctx.alloc_host(counted(id))));
-            old.push(ctx.new_slot(ctx.alloc_str("plain", "test").unwrap()));
+            old.push({
+                let held5 = ctx.alloc_host(counted(id));
+                ctx.new_slot(held5)
+            });
+            old.push({
+                let held4 = ctx.alloc_str("plain", "test").unwrap();
+                ctx.new_slot(held4)
+            });
         }
         old
     });
@@ -462,10 +491,13 @@ fn cycle_through_a_host_is_kept_while_rooted_and_freed_once() {
     let mut roots = RootStack::new();
     heap.epoch(|ctx| {
         let cell = ctx.alloc_cell(Value::Unit);
-        let host = ctx.alloc_host(Holder {
-            cell: ctx.new_slot(cell),
-            drops: Rc::clone(&drops),
-        });
+        let host = {
+            let held3 = Holder {
+                cell: ctx.new_slot(cell),
+                drops: Rc::clone(&drops),
+            };
+            ctx.alloc_host(held3)
+        };
         let fields = ctx.alloc_fields(FieldsKind::Ctor, 0, &[host]).unwrap();
         ctx.cell_set(cell, fields).unwrap();
         roots.push(ctx, host);
@@ -524,10 +556,11 @@ fn directly_freed_host_value_is_dropped_once_on_the_spot() {
     let drops = Rc::new(Cell::new(0));
     let mut heap = Heap::new(HeapConfig::default());
     let slot = heap.epoch(|ctx| {
-        ctx.new_slot(ctx.alloc_host(Counted {
+        let held2 = ctx.alloc_host(Counted {
             id: 0,
             drops: Rc::clone(&drops),
-        }))
+        });
+        ctx.new_slot(held2)
     });
     heap.free_object(slot.raw().0.as_obj().unwrap()).unwrap();
     assert_eq!(drops.get(), 1);
@@ -591,7 +624,10 @@ fn host_value_missing_from_its_table_is_corrupt_on_mark_and_on_sweep() {
 fn exhausted_heap_faults_name_the_cause_in_their_description() {
     const CAUSE: &str = "heap number space is exhausted";
     let mut other = Heap::new(HeapConfig::default());
-    let foreign = other.epoch(|ctx| ctx.new_slot(ctx.alloc_str("other", "test").unwrap()));
+    let foreign = other.epoch(|ctx| {
+        let held1 = ctx.alloc_str("other", "test").unwrap();
+        ctx.new_slot(held1)
+    });
     let mut core = HeapCore::with_heap_no(HeapConfig::default(), None);
     let created = core.take_fault().unwrap();
     assert!(core.alloc_str(Epoch::new(), "refused").is_err());

@@ -629,9 +629,8 @@ mod tests {
     #[test]
     fn utf8_conversion_preserves_bytes_and_bom_and_rejects_invalid_input() {
         Heap::new(HeapConfig::default()).epoch(|ctx| {
-            let call = benitoite_vm::vm::builtin_iface::CallCtx::new(ctx, None, None, None);
-            let pure = call.pure_ctx();
-            let ctx = pure.values();
+            let mut call = benitoite_vm::vm::builtin_iface::CallCtx::new(ctx, None, None, None);
+            let mut pure = call.pure_ctx();
             for (text, bytes) in [
                 ("", &[][..]),
                 ("a", &[0x61][..]),
@@ -639,17 +638,20 @@ mod tests {
                 ("\u{feff}é", &[0xef, 0xbb, 0xbf, 0xc3, 0xa9][..]),
                 ("中😀", &[0xe4, 0xb8, 0xad, 0xf0, 0x9f, 0x98, 0x80][..]),
             ] {
-                let value = to_u_t_f8(pure, text).unwrap();
-                assert_eq!(ctx.bytes(value), Some(bytes));
-                let option = from_u_t_f8(pure, ctx.bytes(value).unwrap()).unwrap();
+                let value = to_u_t_f8(pure.reborrow(), text).unwrap();
+                assert_eq!(pure.bytes(value), Some(bytes));
+                let option = {
+                    let held = pure.bytes(value).unwrap().to_vec();
+                    from_u_t_f8(pure.reborrow(), &held).unwrap()
+                };
                 assert_eq!(
-                    ctx.fields_header(option),
+                    pure.fields_header(option),
                     Some((
                         benitoite_vm::runtime::heap::FieldsKind::Ctor,
                         benitoite_core::builtin_catalog::table::tags::OPTION_SOME
                     ))
                 );
-                assert_eq!(ctx.str(ctx.field(option, 0).unwrap()), Some(text));
+                assert_eq!(pure.str(pure.field(option, 0).unwrap()), Some(text));
             }
             for bytes in [
                 &[0xff][..],
@@ -661,17 +663,23 @@ mod tests {
                 &[0x80][..],
             ] {
                 assert!(matches!(
-                    from_u_t_f8(pure, bytes).unwrap(),
+                    from_u_t_f8(pure.reborrow(), bytes).unwrap(),
                     Value::Tag(benitoite_vm::runtime::heap::CtorTag(
                         benitoite_core::builtin_catalog::table::tags::OPTION_NONE
                     ))
                 ));
             }
             let long = "é".repeat(4096);
-            let bytes = to_u_t_f8(pure, long.as_str()).unwrap();
-            assert_eq!(ctx.bytes(bytes).unwrap().len(), 8192);
-            let option = from_u_t_f8(pure, ctx.bytes(bytes).unwrap()).unwrap();
-            assert_eq!(ctx.str(ctx.field(option, 0).unwrap()), Some(long.as_str()));
+            let bytes = to_u_t_f8(pure.reborrow(), long.as_str()).unwrap();
+            assert_eq!(pure.bytes(bytes).unwrap().len(), 8192);
+            let option = {
+                let held = pure.bytes(bytes).unwrap().to_vec();
+                from_u_t_f8(pure.reborrow(), &held).unwrap()
+            };
+            assert_eq!(
+                pure.str(pure.field(option, 0).unwrap()),
+                Some(long.as_str())
+            );
         });
     }
 }

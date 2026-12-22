@@ -176,7 +176,7 @@ pub(in crate::builtins::funcs) mod tests {
     fn construction_and_sorted_list_conversion_keep_first_keys() {
         let mut heap = Heap::new(HeapConfig::default());
         heap.epoch(|ctx| {
-            let call = CallCtx::new(ctx, None, None, None);
+            let mut call = CallCtx::new(ctx, None, None, None);
             let empty = empty(call.pure_ctx()).unwrap();
             assert!(matches!(empty, Value::EmptyMap));
 
@@ -184,19 +184,27 @@ pub(in crate::builtins::funcs) mod tests {
                 direct!(ctx, to_list, empty).unwrap(),
                 Value::EmptyList
             ));
-            let d = |n, s| ctx.alloc_decimal(benitoite_core::base::Decimal::new(n, s).unwrap());
-            let first = d(10, 1);
-            let duplicate = d(100, 2);
-            let pair = |k, v| {
-                ctx.alloc_fields(FieldsKind::Ctor, tags::PAIR, &[k, Value::Int(v)])
-                    .unwrap()
-            };
-            let xs = list::from_values(
-                ctx,
-                &[pair(d(2, 0), 2), pair(first, 3), pair(duplicate, 7)],
-                "test",
-            )
-            .unwrap();
+            macro_rules! d {
+                ($n:expr, $s:expr $(,)?) => {{
+                    let n = $n;
+                    let s = $s;
+                    ctx.alloc_decimal(benitoite_core::base::Decimal::new(n, s).unwrap())
+                }};
+            }
+            let first = d!(10, 1);
+            let duplicate = d!(100, 2);
+            macro_rules! pair {
+                ($k:expr, $v:expr $(,)?) => {{
+                    let k = $k;
+                    let v = $v;
+                    {
+                        ctx.alloc_fields(FieldsKind::Ctor, tags::PAIR, &[k, Value::Int(v)])
+                            .unwrap()
+                    }
+                }};
+            }
+            let pairs = [pair!(d!(2, 0), 2), pair!(first, 3), pair!(duplicate, 7)];
+            let xs = list::from_values(ctx, &pairs, "test").unwrap();
             let m = direct!(ctx, from_list, xs).unwrap();
             let result = direct!(ctx, to_list, m).unwrap();
             let items = list::to_vec(ctx, result).unwrap();

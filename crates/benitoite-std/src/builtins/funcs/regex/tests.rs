@@ -15,13 +15,10 @@ fn text<'e>(ctx: &mut ValueCtx<'e>, s: &str) -> Value<'e> {
     ctx.alloc_str(s, "test").unwrap()
 }
 
-fn compiled<'e>(pure: PureCtx<'_, 'e>, source: &str) -> Value<'e> {
-    let ctx = pure.values();
-    payload(
-        ctx,
-        compile(pure, text(ctx, source)).unwrap(),
-        tags::RESULT_OK,
-    )
+fn compiled<'e>(mut pure: PureCtx<'_, 'e>, source: &str) -> Value<'e> {
+    let source = text(&mut pure, source);
+    let value = compile(pure.reborrow(), source).unwrap();
+    payload(&pure, value, tags::RESULT_OK)
 }
 
 fn optional<'e>(ctx: &ValueCtx<'e>, value: Value<'e>) -> Option<Value<'e>> {
@@ -43,19 +40,33 @@ fn option_text<'a, 'e>(ctx: &'a ValueCtx<'e>, value: Value<'e>) -> Option<&'a st
 #[test]
 fn leftmost_match_has_byte_positions_and_numbered_and_named_captures() {
     Heap::new(HeapConfig::default()).epoch(|ctx| {
-        let call = CallCtx::new(ctx, None, None, None);
-        let pure = call.pure_ctx();
-        let ctx = pure.values();
-        let pattern = compiled(pure, r"(?i)(?P<word>é)(x)?");
-        let input = text(ctx, "日É éx");
+        let mut call = CallCtx::new(ctx, None, None, None);
+        let mut pure = call.pure_ctx();
+        let pattern = compiled(pure.reborrow(), r"(?i)(?P<word>é)(x)?");
+        let input = text(&mut pure, "日É éx");
         assert_eq!(
-            is_match(pure, pattern, input).unwrap().as_bool(),
+            is_match(pure.reborrow(), pattern, input).unwrap().as_bool(),
             Some(true)
         );
-        let m = payload(ctx, find(pure, pattern, input).unwrap(), tags::OPTION_SOME);
-        assert_eq!(ctx.str(match_text(pure, m).unwrap()), Some("É"));
-        assert_eq!(match_byte_start(pure, m).unwrap().as_int(), Some(3));
-        assert_eq!(match_byte_end(pure, m).unwrap().as_int(), Some(5));
+        let m = {
+            let held18 = find(pure.reborrow(), pattern, input).unwrap();
+            payload(&mut pure, held18, tags::OPTION_SOME)
+        };
+        assert_eq!(
+            {
+                let held19 = match_text(pure.reborrow(), m).unwrap();
+                pure.str(held19)
+            },
+            Some("É")
+        );
+        assert_eq!(
+            match_byte_start(pure.reborrow(), m).unwrap().as_int(),
+            Some(3)
+        );
+        assert_eq!(
+            match_byte_end(pure.reborrow(), m).unwrap().as_int(),
+            Some(5)
+        );
         for (index, expected) in [
             (0, Some("É")),
             (1, Some("É")),
@@ -66,32 +77,51 @@ fn leftmost_match_has_byte_positions_and_numbered_and_named_captures() {
             (i64::MAX, None),
         ] {
             assert_eq!(
-                option_text(ctx, group(pure, m, Value::Int(index)).unwrap()),
+                {
+                    let held17 = group(pure.reborrow(), m, Value::Int(index)).unwrap();
+                    option_text(&mut pure, held17)
+                },
                 expected
             );
         }
         for (name, expected) in [("word", Some("É")), ("missing", None), ("", None)] {
             assert_eq!(
-                option_text(ctx, named_group(pure, m, text(ctx, name)).unwrap()),
+                {
+                    let held16 = text(&mut pure, name);
+                    let group = named_group(pure.reborrow(), m, held16).unwrap();
+                    option_text(&mut pure, group)
+                },
                 expected
             );
         }
-        let absent = text(ctx, "zzz");
+        let absent = text(&mut pure, "zzz");
         assert_eq!(
-            is_match(pure, pattern, absent).unwrap().as_bool(),
+            is_match(pure.reborrow(), pattern, absent)
+                .unwrap()
+                .as_bool(),
             Some(false)
         );
-        assert!(optional(ctx, find(pure, pattern, absent).unwrap()).is_none());
-
-        let pattern = compiled(pure, r"(?P<first>a)?(?P<second>b)");
-        let m = payload(
-            ctx,
-            find(pure, pattern, text(ctx, "b")).unwrap(),
-            tags::OPTION_SOME,
+        assert!(
+            {
+                let held16 = find(pure.reborrow(), pattern, absent).unwrap();
+                optional(&mut pure, held16)
+            }
+            .is_none()
         );
+
+        let pattern = compiled(pure.reborrow(), r"(?P<first>a)?(?P<second>b)");
+        let m = {
+            let held14 = text(&mut pure, "b");
+            let found = find(pure.reborrow(), pattern, held14).unwrap();
+            payload(&mut pure, found, tags::OPTION_SOME)
+        };
         for (name, expected) in [("first", None), ("second", Some("b"))] {
             assert_eq!(
-                option_text(ctx, named_group(pure, m, text(ctx, name)).unwrap()),
+                {
+                    let held13 = text(&mut pure, name);
+                    let group = named_group(pure.reborrow(), m, held13).unwrap();
+                    option_text(&mut pure, group)
+                },
                 expected
             );
         }
@@ -103,19 +133,20 @@ fn leftmost_match_has_byte_positions_and_numbered_and_named_captures() {
 #[test]
 fn matches_keep_only_the_matched_text() {
     Heap::new(HeapConfig::default()).epoch(|ctx| {
-        let call = CallCtx::new(ctx, None, None, None);
-        let pure = call.pure_ctx();
-        let ctx = pure.values();
-        let pattern = compiled(pure, r"(?P<word>é)");
-        let input = text(ctx, "日é suffix é tail");
-        let first = payload(ctx, find(pure, pattern, input).unwrap(), tags::OPTION_SOME);
-        let second = payload(
-            ctx,
-            find_at(pure, pattern, input, 5, true).unwrap(),
-            tags::OPTION_SOME,
-        );
+        let mut call = CallCtx::new(ctx, None, None, None);
+        let mut pure = call.pure_ctx();
+        let pattern = compiled(pure.reborrow(), r"(?P<word>é)");
+        let input = text(&mut pure, "日é suffix é tail");
+        let first = {
+            let held15 = find(pure.reborrow(), pattern, input).unwrap();
+            payload(&mut pure, held15, tags::OPTION_SOME)
+        };
+        let second = {
+            let held14 = find_at(pure.reborrow(), pattern, input, 5, true).unwrap();
+            payload(&mut pure, held14, tags::OPTION_SOME)
+        };
         for value in [first, second] {
-            let m = ctx.opaque::<Match>(value).unwrap();
+            let m = pure.opaque::<Match>(value).unwrap();
             assert_eq!(m.text.len(), "é".len());
             assert_eq!(
                 m.heap_bytes(),
@@ -191,15 +222,17 @@ const REPLACEMENTS: &[(&str, &str, &str, &str, &str)] = &[
 #[test]
 fn replacements_are_literal_and_preserve_unmatched_text() {
     Heap::new(HeapConfig::default()).epoch(|ctx| {
-        let call = CallCtx::new(ctx, None, None, None);
-        let pure = call.pure_ctx();
-        let ctx = pure.values();
+        let mut call = CallCtx::new(ctx, None, None, None);
+        let mut pure = call.pure_ctx();
         for &(source, input, replacement, first, _) in REPLACEMENTS {
-            let p = compiled(pure, source);
-            let input = text(ctx, input);
-            let replacement = text(ctx, replacement);
+            let p = compiled(pure.reborrow(), source);
+            let input = text(&mut pure, input);
+            let replacement = text(&mut pure, replacement);
             assert_eq!(
-                ctx.str(replace_first(pure, p, input, replacement).unwrap()),
+                {
+                    let held13 = replace_first(pure.reborrow(), p, input, replacement).unwrap();
+                    pure.str(held13)
+                },
                 Some(first)
             );
         }
@@ -254,9 +287,8 @@ fn split_preserves_empty_parts_and_skips_empty_matches_next_to_nonempty_matches(
 #[test]
 fn invalid_or_oversized_patterns_return_nonempty_error_reasons() {
     Heap::new(HeapConfig::default()).epoch(|ctx| {
-        let call = CallCtx::new(ctx, None, None, None);
-        let pure = call.pure_ctx();
-        let ctx = pure.values();
+        let mut call = CallCtx::new(ctx, None, None, None);
+        let mut pure = call.pure_ctx();
         let cases: serde_json::Value = serde_json::from_str(include_str!(concat!(
             env!("CARGO_MANIFEST_DIR"),
             "/../benitoite-cli/tests/fixtures/checked-regex.json"
@@ -267,17 +299,30 @@ fn invalid_or_oversized_patterns_return_nonempty_error_reasons() {
                 .get("source")
                 .and_then(serde_json::Value::as_str)
                 .unwrap();
-            let result = compile(pure, text(ctx, source)).unwrap();
-            let reason = ctx.str(payload(ctx, result, tags::RESULT_ERROR)).unwrap();
+            let result = {
+                let held9 = text(&mut pure, source);
+                compile(pure.reborrow(), held9)
+            }
+            .unwrap();
+            let reason = {
+                let held8 = payload(&mut pure, result, tags::RESULT_ERROR);
+                pure.str(held8)
+            }
+            .unwrap();
             assert!(!reason.is_empty());
             if source == r"\w{1000}" {
                 assert!(reason.contains("size limit"), "{reason}");
             }
         }
         // 失敗の後も正常な組み立てと照合を続けられる。
-        let p = compiled(pure, "a");
+        let p = compiled(pure.reborrow(), "a");
         assert_eq!(
-            is_match(pure, p, text(ctx, "a")).unwrap().as_bool(),
+            {
+                let held7 = text(&mut pure, "a");
+                is_match(pure.reborrow(), p, held7)
+            }
+            .unwrap()
+            .as_bool(),
             Some(true)
         );
     });
@@ -287,14 +332,13 @@ fn invalid_or_oversized_patterns_return_nonempty_error_reasons() {
 #[test]
 fn replace_first_does_not_build_all_replacements() {
     Heap::new(HeapConfig::default()).epoch(|ctx| {
-        let call = CallCtx::new(ctx, None, None, None);
-        let pure = call.pure_ctx();
-        let ctx = pure.values();
-        let p = compiled(pure, "a");
-        let input = text(ctx, &"a".repeat(32768));
-        let replacement = text(ctx, &"b".repeat(32769));
-        let first = replace_first(pure, p, input, replacement).unwrap();
-        assert_eq!(ctx.str(first).unwrap().len(), 32769 + 32767);
+        let mut call = CallCtx::new(ctx, None, None, None);
+        let mut pure = call.pure_ctx();
+        let p = compiled(pure.reborrow(), "a");
+        let input = text(&mut pure, &"a".repeat(32768));
+        let replacement = text(&mut pure, &"b".repeat(32769));
+        let first = replace_first(pure.reborrow(), p, input, replacement).unwrap();
+        assert_eq!(pure.str(first).unwrap().len(), 32769 + 32767);
     });
 }
 
@@ -397,9 +441,8 @@ end function
 #[test]
 fn position_searches_preserve_context_and_retry_empty_matches() {
     Heap::new(HeapConfig::default()).epoch(|ctx| {
-        let call = CallCtx::new(ctx, None, None, None);
-        let pure = call.pure_ctx();
-        let ctx = pure.values();
+        let mut call = CallCtx::new(ctx, None, None, None);
+        let mut pure = call.pure_ctx();
         for (source, input, start, after, expected) in [
             (r"\bchew\b", "eschew", 2, false, None),
             ("^a", "ba", 1, false, None),
@@ -417,22 +460,36 @@ fn position_searches_preserve_context_and_retry_empty_matches() {
             ("a*", "éaaa", 5, true, None),
             ("a*", "日é", 0, true, Some((3, 3))),
         ] {
-            let p = compiled(pure, source);
-            let input = text(ctx, input);
-            let found = optional(ctx, find_at(pure, p, input, start, after).unwrap()).map(|m| {
+            let p = compiled(pure.reborrow(), source);
+            let input = text(&mut pure, input);
+            let found = {
+                let held12 = find_at(pure.reborrow(), p, input, start, after).unwrap();
+                optional(&mut pure, held12)
+            }
+            .map(|m| {
                 (
-                    match_byte_start(pure, m).unwrap().as_int().unwrap(),
-                    match_byte_end(pure, m).unwrap().as_int().unwrap(),
+                    match_byte_start(pure.reborrow(), m)
+                        .unwrap()
+                        .as_int()
+                        .unwrap(),
+                    match_byte_end(pure.reborrow(), m)
+                        .unwrap()
+                        .as_int()
+                        .unwrap(),
                 )
             });
-            let span = optional(ctx, span_at(pure, p, input, start, after).unwrap()).map(|pair| {
+            let span = {
+                let held11 = span_at(pure.reborrow(), p, input, start, after).unwrap();
+                optional(&mut pure, held11)
+            }
+            .map(|pair| {
                 assert_eq!(
-                    ctx.fields_header(pair),
+                    pure.fields_header(pair),
                     Some((FieldsKind::Ctor, tags::PAIR))
                 );
                 (
-                    ctx.field(pair, 0).unwrap().as_int().unwrap(),
-                    ctx.field(pair, 1).unwrap().as_int().unwrap(),
+                    pure.field(pair, 0).unwrap().as_int().unwrap(),
+                    pure.field(pair, 1).unwrap().as_int().unwrap(),
                 )
             });
             assert_eq!(
@@ -444,16 +501,16 @@ fn position_searches_preserve_context_and_retry_empty_matches() {
                 "spanAt: {source:?}, start={start}, after={after}"
             );
         }
-        let p = compiled(pure, "");
-        let input = text(ctx, "日é");
+        let p = compiled(pure.reborrow(), "");
+        let input = text(&mut pure, "日é");
         for start in [-1, 1, 2, 4, 6, i64::MIN, i64::MAX] {
             for after in [false, true] {
                 assert!(matches!(
-                    find_at(pure, p, input, start, after),
+                    find_at(pure.reborrow(), p, input, start, after),
                     Err(Stop::Internal(_))
                 ));
                 assert!(matches!(
-                    span_at(pure, p, input, start, after),
+                    span_at(pure.reborrow(), p, input, start, after),
                     Err(Stop::Internal(_))
                 ));
             }
@@ -466,22 +523,37 @@ fn position_searches_preserve_context_and_retry_empty_matches() {
 #[test]
 fn compile_errors_omit_long_patterns_and_keep_the_reason() {
     Heap::new(HeapConfig::default()).epoch(|ctx| {
-        let call = CallCtx::new(ctx, None, None, None);
-        let pure = call.pure_ctx();
-        let ctx = pure.values();
+        let mut call = CallCtx::new(ctx, None, None, None);
+        let mut pure = call.pure_ctx();
         for source in [
             format!("{}(", "日".repeat(4096)),
             format!("{}[", "é\n".repeat(2048)),
         ] {
-            let result = compile(pure, text(ctx, &source)).unwrap();
-            let reason = ctx.str(payload(ctx, result, tags::RESULT_ERROR)).unwrap();
+            let result = {
+                let held4 = text(&mut pure, &source);
+                compile(pure.reborrow(), held4)
+            }
+            .unwrap();
+            let reason = {
+                let held3 = payload(&mut pure, result, tags::RESULT_ERROR);
+                pure.str(held3)
+            }
+            .unwrap();
             assert!(reason.len() <= 4096);
             assert!(reason.contains("pattern omitted"));
             assert!(reason.contains("error: unclosed"), "{reason}");
             assert!(!reason.contains("日日"));
         }
-        let result = compile(pure, text(ctx, "(")).unwrap();
-        let reason = ctx.str(payload(ctx, result, tags::RESULT_ERROR)).unwrap();
+        let result = {
+            let held2 = text(&mut pure, "(");
+            compile(pure.reborrow(), held2)
+        }
+        .unwrap();
+        let reason = {
+            let held1 = payload(&mut pure, result, tags::RESULT_ERROR);
+            pure.str(held1)
+        }
+        .unwrap();
         assert_eq!(
             reason,
             "regex parse error:\n    (\n    ^\nerror: unclosed group"
