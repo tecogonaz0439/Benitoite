@@ -2,7 +2,7 @@
 
 同梱の Agent Skill（`crates/benitoite-cli/skill/`）だけを与えたコーディングエージェントが、課題のスクリプトを書き、検査と修正を繰り返して期待する出力を得られるかを測る道具である（設計書 06-06「Skill evaluation」）。
 
-既定の評価の対象（`--harness default`）は設計者が 2026-10-08 に選んだ次の三つの組とする。OpenCode は設計者が解約したので、項目を `harnesses.json` に残すが既定の対象から外す。`antigravity-gpt-oss`（Antigravity の CLI、`gpt-oss-120b-medium`、effort medium）も、項目を残すが評価の対象に含めない。
+既定の評価の対象（`--harness default`）は次の三つの組とする（2026-10-08）。OpenCode は解約したので、項目を `harnesses.json` に残すが既定の対象から外す。`antigravity-gpt-oss`（Antigravity の CLI、`gpt-oss-120b-medium`、effort medium）も、項目を残すが評価の対象に含めない。
 
 | 項目の名前 | ハーネス | モデルと推論の度合い |
 |---|---|---|
@@ -10,9 +10,9 @@
 | `codex` | Codex CLI | `gpt-6-luna`、`model_reasoning_effort` max |
 | `antigravity-gemini` | Antigravity の CLI（`agy`） | `gemini-3.8-flash-high`、effort high |
 
-GPT-6-Luna の結果は、オープンウェイトのモデルでもうまく書けるかの目安として扱う。`antigravity-gpt-oss` はオープンウェイトのモデルで直接確かめるための組として用意したが、2026-10-08 の 3 回の短い試行がすべて失敗した（`results/` の 1555・1604・1641）ため、設計者は 2026-10-09 に評価の対象に含めないと決めた。同じ仕組みを、構文の測定の第二段階（構文の案ごとの評価）にも使う（`--skill-dir`）。
+GPT-6-Luna の結果は、オープンウェイトのモデルでもうまく書けるかの目安として扱う。`antigravity-gpt-oss` はオープンウェイトのモデルで直接確かめるための組として用意したが、2026-10-08 の 3 回の短い試行がすべて失敗した（`results/` の 1555・1604・1641）ため、2026-10-09 に評価の対象から外した。同じ仕組みを、構文の測定の第二段階（構文の案ごとの評価）にも使う（`--skill-dir`）。
 
-評価の手順（設計者の了承、ハーネスの選び方、試行の回数、記録の書き方）は、プロジェクトのスキル `skill-eval`（`.claude/skills/skill-eval/SKILL.md`）に書く。本書は道具の使い方と、課題と記録の形を書く。
+評価の手順（ハーネスの選び方、試行の回数、記録の書き方）は、プロジェクトのスキル `skill-eval`（`.claude/skills/skill-eval/SKILL.md`）に書く。本書は道具の使い方と、課題と記録の形を書く。
 
 ## ファイル
 
@@ -37,8 +37,6 @@ python3 tools/skill-eval/skill_eval.py --self-test
 # 包みのコマンドで一度検査してから判定する。--agent で Skill の置き場所を選ぶ（既定 codex）
 python3 tools/skill-eval/skill_eval.py --dry-run [--agent <harnesses.json の項目の名前>] [--skill-dir <dir>] [--task <課題>]...
 ```
-
-LLM を呼ぶ評価は、設計者の了承を得てから行う（スキル `skill-eval`）。
 
 ```sh
 python3 tools/skill-eval/skill_eval.py --harness default --trials 3 --allow-unverified [--model <モデル>] [--task <課題>]... \

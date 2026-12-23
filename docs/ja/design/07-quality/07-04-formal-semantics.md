@@ -1,6 +1,6 @@
 # 形式意味論と検証
 
-> この文書は、[英語版](../../../design/07-quality/07-04-formal-semantics.md)（`docs/design/07-quality/07-04-formal-semantics.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-04-formal-semantics.md`（blob `4747f7490a62e68f25cdaf45d57bd54991ab38bb`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/07-quality/07-04-formal-semantics.md)（`docs/design/07-quality/07-04-formal-semantics.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-04-formal-semantics.md`（blob `02b95c6ee040c042ea91676a771fe507359853df`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -706,7 +706,7 @@ sortの例は型列とValsTelの適合を保って子だけをBoolへ変え、�
 
 このほか、操作の対象の範囲の領域と被覆（covering。`Benitoite.Scope`）、検査済みの値の小モデル（`Benitoite.Checked`）、Result の法則の小証明（`Benitoite.Library`）、区間と近似の共有の定義（`Benitoite.Shared`）を、本体の主定理の外の独立の定義と証明として置く。
 
-【決定】形式化した定理は、証明を省いた箇所（`sorry`）がなく、定理が使う公理が Lean の標準の `propext`・`Classical.choice`・`Quot.sound` だけであり、仮定が後述の「形式化で仮定するもの」に挙げたものだけであるときに完了とする。`sorry` がないことは既定の `lake build` で、公理は `BenitoiteFormal` の `README.md` の手順の `#print axioms` で確かめる。定義と定理の言明は、レビューを受けてから証明に入る（後述の「レビューと、見つかった誤りの扱い」）。理由: 規則の書き写しの誤りは証明の作業より先に言明のレビューで見つけやすく、証明を省いた箇所や想定外の公理が残ると、定理が述べる保証が成り立たないためである。
+【決定】形式化した定理は、証明を省いた箇所（`sorry`）がなく、定理が使う公理が Lean の標準の `propext`・`Classical.choice`・`Quot.sound` だけであり、仮定が後述の「形式化で仮定するもの」に挙げたものだけであるときに完了とする。`sorry` がないことは既定の `lake build` で、公理は `BenitoiteFormal` の `README.md` の手順の `#print axioms` で確かめる。理由: 証明を省いた箇所や想定外の公理が残ると、定理が述べる保証が成り立たないためである。
 
 網羅性の判定は、02-05「本体の後の検査」の有用性（usefulness）の手順を Lean の関数で定義したものである。Lean の定義を正とし、02-05 をその写しとする（後述の「01-12 との対応」）。値の形（value shape）で網羅的であることを、手順の側から示す向き（手順 → 値の形（value shape）の網羅性）だけを言明する。逆向きは成り立たない（01-05「網羅性の検査」）。定理は、手順に渡す構成子（constructor）の一覧が、プログラムが宣言したすべての構成子（constructor）を含むこと（`CtorsComplete`）を前提に持つ。選ばれない選択肢（alternative）の系（`checkMatchWithView_unreachable_sound`）は、パターンの照合だけで定めた選択（`AlternativeSelected`）の上で言明し、束縛の並べ替えと実行の規則の照合（`firstAlt`）への接続は含まない。反例の文字列と覆っている分岐の選び方は、Lean の関数で計算するが証明しない（差分テスト（differential testing）で処理系（language implementation）と比べる）。
 
@@ -798,9 +798,9 @@ checkInteger の成功は公開の minimum・maximum・value をこの順で呼�
 
 `eval_trace_keys` は任意の評価導出について、事象のキーの一意性と、入力の部分木の番号範囲への包含を示す。`block_trace_keys`・`arms_trace_keys` は容器を数えない Block・腕列の範囲と一意性を示し、`eval_trace_keys_nodup` は式のキー列の重複がないことを結論する。三つの評価関係の相互帰納で兄弟の部分木と Block の右辺・続きの範囲を分け、親の番号を子の範囲から除くため、正常な内側の除算と拒否される外側の除算へ同じキーを付けた導出は許さない。独立例は `(1 intDiv 1) intDiv 0` の異なるキーを持つ導出を構成し、同じ入力でキーを重複させた二事象の導出がないことを示す。別の独立例は、全相互帰納容器を含む入力について、const 本体、guard と本体、節、穴、専用 builder の位置、名前付き引数順の番号を固定する。
 
-この一意性は、一つの評価導出の内側での保証である。元 AST との対応、定義名と本体名の生成、番号付けの予算を扱わず、解析した子の区間と到達した引数との対応は `Interval.Sound` で別に証明する。`Reached` と二つの中心命題の言明は保つ。C0 の受け入れには、既定ビルドに加え、定義・言明・仮定の独立レビューを要する。
+この一意性は、一つの評価導出の内側での保証である。元 AST との対応、定義名と本体名の生成、番号付けの予算を扱わず、解析した子の区間と到達した引数との対応は `Interval.Sound` で別に証明する。`Reached` と二つの中心命題の言明は保つ。
 
-定義・言明・仮定のレビューでは、未知を Bottom と取り違えていないこと、未知の親の評価導出から子の警告の根拠を作らず、独立入力自身の保証を使うこと、正常引数を得ていない親に新しい警告の根拠を作らないこと、API の拒否と全体の異常終了を区別することを確かめる。警告が述べる原因と事象の拒否理由の一致も確認する。固定域の `domainRejected` は `.outsideDomain` で拒否し、算術の具体規則を加えるときは除数0を `.zeroDivisor`、あふれを `.overflow` で拒否する。各 profile を拡張しても、任意の環境と予算についての二つの中心命題の前提・結論を変えず、標準 API の意味や δ との一致の前提を追加しないことも確認する。既存の主定理・公理・`Builtins.Assumptions` は変更しない。Rust の前提とする区切りでは、既定の `lake build` の成功と、このレビューの両方を要する。
+定義・言明・仮定のレビューでは、未知を Bottom と取り違えていないこと、未知の親の評価導出から子の警告の根拠を作らず、独立入力自身の保証を使うこと、正常引数を得ていない親に新しい警告の根拠を作らないこと、API の拒否と全体の異常終了を区別することを確かめる。警告が述べる原因と事象の拒否理由の一致も確認する。固定域の `domainRejected` は `.outsideDomain` で拒否し、算術の具体規則を加えるときは除数0を `.zeroDivisor`、あふれを `.overflow` で拒否する。各 profile を拡張しても、任意の環境と予算についての二つの中心命題の前提・結論を変えず、標準 API の意味や δ との一致の前提を追加しないことも確認する。既存の主定理・公理・`Builtins.Assumptions` は変更しない。
 
 ### 形式化で仮定するもの
 
@@ -895,7 +895,7 @@ Http の項目を持つ実例の表は共有の定義の `Release.ModelHttp` で
 
 【決定】証明支援系（proof assistant）には Lean 4 を使う。形式化は、別のリポジトリ `BenitoiteFormal` の根に Lake のプロジェクトとして置き、処理系（language implementation）のリポジトリと Cargo のワークスペースには含めない。Lean の版は、そのリポジトリの `lean-toolchain` で固定する。検査は既定の `lake build` で行い、`sorry` がないことを確かめる。`BenitoiteFormal` の局所の検査の入口は `scripts/check.sh` であり、実行単位 `lean`（この既定のビルドと `sorry` の拒否だけ）・`python`・`headings`・`shared` を持ち、下の全比較とは区別する。処理系（language implementation）の `scripts/check.sh` は形式化をビルドしない。水準なしの旧名 `--only formal` は未知の名前として断り、旧 `--full` は形式化を含めない。Rust がコンパイル時に取り込む形式化のファイル（標準カタログ `catalog.json` など）は `BenitoiteFormal` を正とし、処理系（language implementation）はその写しを `crates/benitoite-cli/formal-shared/` に置き、`BenitoiteFormal` の `scripts/check.sh` の実行単位 `shared` が写しのバイト一致を照合する。時期と結果の引用は [処理系のテスト戦略](07-03-compiler-testing.md#実装の規約と静的な検査)に従う。ビルドには `sha256sum` が必要である。`Exchange/StandardSource.lean` はこのコマンドで標準カタログのバイト列を `StandardDigest.lean` の SHA-256 と照合してから埋め込む。外部の Lean ライブラリ（Mathlib など）には依存しない。理由: 対象はコア計算（core calculus）の型付けと抽象機械（abstract machine）の性質であり、並行を扱う道具（Iris、TLA+）は要らない。Lean 4 は依存型の証明支援系（proof assistant）であると同時に関数型のプログラミング言語でもあり、規則を書き写した定義をそのまま実行して誤りを探せる。
 
-【決定】脱糖（desugaring）の差分テスト（differential testing）と、段階 E の処理系（language implementation）の出力の検査（07-03「差分テスト」）の Lean の側は、`BenitoiteFormal` の交換用の表現（`Benitoite.Exchange`）と実行ファイル（脱糖（desugaring）の `desugarDiff`、組み込みの関数（built-in function）の表の `builtinCheck`、網羅性の判定の `coverageDiff`・`coverageProgramDiff`、型検査（type checking）の出力の `surfaceCheck`・`surfaceCheckAll`）に置く。区間解析（interval analysis）の独立交換・解析・具体評価は `Benitoite.Interval` と `intervalDiff` に置く。`lake build`、これらの実行ファイルのビルド、処理系（language implementation）の書き出し、既存六入口と各独立交換・区間解析（interval analysis）・実 VM の比較を、同じリポジトリの形式化の検査のスクリプト `scripts/check-formal.sh` にまとめ、処理系（language implementation）の `scripts/check.sh` には含めない。形式化した範囲（後述の「01-12 との対応」）に触れる改造は、処理系（language implementation）より先に定義・証明・写しをそろえ、既定の `lake build` が `sorry` なしで通ることと、定義・定理の言明・仮定のレビューを完了する。Rust と Lean の接続を閉じる区切りと最終の関係状態で `check-formal.sh` 全体を確認する。07-03 の条件を満たす成功は引用し、同じ接続の全比較を作業ごとに反復しない。Lean だけを先行した段では、新機能を含む Rust との全比較を成功済みとせず、未接続の契約（contract）と検査の担当・時期を計画へ残す。理由: 比較は Lean のツールチェーンを要するので、Lean を持たない環境でも Rust の検査を通せる今の形を保つ。
+【決定】脱糖（desugaring）の差分テスト（differential testing）と、段階 E の処理系（language implementation）の出力の検査（07-03「差分テスト」）の Lean の側は、`BenitoiteFormal` の交換用の表現（`Benitoite.Exchange`）と実行ファイル（脱糖（desugaring）の `desugarDiff`、組み込みの関数（built-in function）の表の `builtinCheck`、網羅性の判定の `coverageDiff`・`coverageProgramDiff`、型検査（type checking）の出力の `surfaceCheck`・`surfaceCheckAll`）に置く。区間解析（interval analysis）の独立交換・解析・具体評価は `Benitoite.Interval` と `intervalDiff` に置く。`lake build`、これらの実行ファイルのビルド、処理系（language implementation）の書き出し、既存六入口と各独立交換・区間解析（interval analysis）・実 VM の比較を、同じリポジトリの形式化の検査のスクリプト `scripts/check-formal.sh` にまとめ、処理系（language implementation）の `scripts/check.sh` には含めない。理由: 比較は Lean のツールチェーンを要するので、Lean を持たない環境でも Rust の検査を通せる今の形を保つ。
 
 【決定】七つの実行ファイルは篩付きの判断を読む。`desugarDiff` は交換の表層を篩付きの表層へ変換し（`Exchange.Convert`）、篩付きの表層の脱糖（desugaring）で核の項を作る。`coverageDiff`・`coverageProgramDiff` は篩付きの網羅性の判定（01-12「篩を読む網羅性と値の意味」）と反例の表示 `Release.Refinement.CoverageShow` を使い、燃料（fuel）の記録も判定と同じ初期領域の問いで数える。`builtinCheck` は交換した組み込みの表を篩付きの核の組み込みの表として作って照合する。`surfaceCheck`・`surfaceCheckAll` は、`Exchange.CheckInput.prepareCanonical` で作った入力に、篩付きの表層の `CheckAccept.checkProgramAccepted` を、関数と実装を選ぶ検査では `CheckDeclarations.checkDef`・`checkImpl` と `CheckAccept.acceptDef`・`acceptMethod` を、全体の入口と同じ位置・view・証明の上限で適用する（01-12「篩を含む表層の検査と受理」）。会計の打ち切りによる unknown は、出力の誤りに `"kind": "unknown"` を付けて拒否と区別する。`intervalDiff` は、篩付きの表層から注釈を消した対象構文を解析と独立評価に渡す（「区間解析の独立交換の読者」）。規範の検査器・受理・脱糖（desugaring）はそのまま実行でき（01-12 の `Check.BuiltinSource`、前述の `holeLam` の `lambdaIndependent`）、入口は、規範の定義との等号を証明していない実行用の複製を持たない。受理の段だけは、等号を証明した索引の版を `@[csimp]` で使う。受理の段は、本体の出現の解決・At の振り分け・旧の記録の状態・開いた範囲の選択を番号で何度も引く。実行では、`Surface.AcceptIndex` が本体ごとに一度だけ作る番号の表（`Std.HashMap`）で引く `CheckAccept.acceptDefIx`・`acceptFnIx` を、`@[csimp]` の等号 `acceptDef_eq_ix`・`acceptFn_eq_ix` で使う。等号は索引の版がリストの版（`primResolve` の `find?`、`recordsAt`・`statesAt` の `filter`、選択の `lookup`）と同じ値を返すことを示し、受理の定義と健全性の定理はリストの版のまま変えない。`BenitoiteFormal` の `@[csimp]` はこの 2 件だけである。理由: 一つの本体の出現の数に対して受理の所要が二乗で伸びないようにし、証明の対象の定義を変えずに済ませるためである。各入口の `main` から型と値に現れる定数の閉包を辿ると、旧 `Benitoite.Surface` のモジュール（module）は区間の入力の構文（`Surface.Syntax`・`Surface.FormatSpec`）だけであり、旧 `Benitoite.Release` の定数は篩付きの核と共有する構文・型・順序・組み込みの表の要約などの定義だけである。旧の型付け・実行・網羅性の判断と旧の主定理の名前、`Benitoite.Core` は現れない。理由: 処理系（language implementation）の出力の比較を、主定理と同じ判断に対して行うためである。
 
@@ -911,7 +911,7 @@ Http の項目を持つ実例の表は共有の定義の `Release.ModelHttp` で
 
 【方針】抽象機械（abstract machine）の遷移は、関係として定義するとともに、一歩の遷移を計算する関数としても定義し、両者が一致することを証明する。関数の形は、小さなコア計算（core calculus）のプログラムを Lean の中で実行し、01-12 の規則の書き写しの誤りを証明の前に見つけるために使う。遷移を計算する関数は、新しい場所と応答の選び方を固定するので、型が付いた状態について、関数が返す遷移が関係の遷移であること（健全性）だけを証明する。
 
-`desugarDiff`・`builtinCheck`・`surfaceCheck`・`surfaceCheckAll` は corpus 27 と二つの table 10 を読む。`coverageProgramDiff` は coverage-program 9 と builtins table 10、`coverageDiff` は coverage 8 を読む。必須欄、契約名・ラベル・位置の欠落を自動補完しない。通常の各入力は `scopeAcceptance` の `patterns`・`hosts`・`limits` と、組み込みの呼び出しの `ranges` を書く。辞書付き操作の実ソースの局所出力を六入口で比較し、全件の比較は改造の検査の担当と時期に従う。table 10 の `dataDecls` と corpus の `dataTypes` は入力固有の宣言を同じ順で保持する。標準型の宣言は標準表から得る。所属は宣言側のモジュール（module）から求め、builtin の印は解決済みの標準ライブラリ（standard library）の BindingId から出す。`coverage_export` は既存の閉じた乱択 1 万件を保持し、同じ型・パターンに拡張指定と作者側／外部側の view を加えた独立入力も 1 万件出力する。data・record・入れ子・束縛・ガード（guard）・選ばれない選択肢（alternative）の境界入力を併せ、`BenitoiteFormal` の `check-formal.sh` が `future-corpus.json` を `coverageDiff` で比較する。対象外の理由も照合する。
+`desugarDiff`・`builtinCheck`・`surfaceCheck`・`surfaceCheckAll` は corpus 27 と二つの table 10 を読む。`coverageProgramDiff` は coverage-program 9 と builtins table 10、`coverageDiff` は coverage 8 を読む。必須欄、契約名・ラベル・位置の欠落を自動補完しない。通常の各入力は `scopeAcceptance` の `patterns`・`hosts`・`limits` と、組み込みの呼び出しの `ranges` を書く。辞書付き操作の実ソースの局所出力を六入口で比較する。table 10 の `dataDecls` と corpus の `dataTypes` は入力固有の宣言を同じ順で保持する。標準型の宣言は標準表から得る。所属は宣言側のモジュール（module）から求め、builtin の印は解決済みの標準ライブラリ（standard library）の BindingId から出す。`coverage_export` は既存の閉じた乱択 1 万件を保持し、同じ型・パターンに拡張指定と作者側／外部側の view を加えた独立入力も 1 万件出力する。data・record・入れ子・束縛・ガード（guard）・選ばれない選択肢（alternative）の境界入力を併せ、`BenitoiteFormal` の `check-formal.sh` が `future-corpus.json` を `coverageDiff` で比較する。対象外の理由も照合する。
 
 【決定】corpus 27 の表層構築器は builderBind（kind・rest）と builderOp（op・index・args・kind）を持つ。kind は String/List の要素型/Bytes を区別し、index は通常局所名・継続（continuation）・辞書と共有する番号である。専用コアの builderLet と builderOp、通常値と区別する bound/loc の LocalRef も交換する。新タグの必須欄の欠落、曖昧なタグ、kind の余分な欄を拒否し（`Exchange.Syntax` の `checkBuilderFields`）、参照先の欄 refs/newRef/getRef/setRef を持つ入力も拒否する（`V19.readCorpus`）。定数（constant）の本体では builderBind と builderOp を拒否する（`validateConstantBody`）。理由: 旧 State 付き構築器（builder）の参照先の欄を、新しい規則へ黙って読み替えないためである。
 
@@ -1013,7 +1013,7 @@ Rust のソース照合の判定は、本体の所属と型表の `@extensible` 
 
 名前の束縛では、目標の型の末尾から右辺の関係を除き、残りの型と右辺の合成した型が正規形（normal form）で一致するときに限り、Lean は関係を反射性で導いて上限に計上しない。一致せず、残りの型を示すのに論理の証明が必要なら、値の項（value term）を持つ右辺の値を代入して残りの型を示し（`E_Refine`）、関係は反射性で足す。残りの型を示す証明はその照会の上限に計上する。この代入は束縛に限らず、同じ検査経路に入る括弧内の値や戻り値にも適用する。
 
-【決定】利用者が明示した篩であっても、その末尾が右辺から復元した関係と同じ形で、残りの型も右辺の合成した型と一致するなら、名前の束縛のこの反射性の経路を使う。たとえば `bind y: Integer{v | v = 1} <- 1` は、右辺が `(1)` でも Lean では上限 1 で照会なく受理する。Rust は同じ上限で E0475 を報告する。理由: 2026-11-30 の決定で認めたこの差では Rust の受理の方が狭く、Rust の受理を Lean に含める原則（P1）とは矛盾しない。
+【決定】利用者が明示した篩であっても、その末尾が右辺から復元した関係と同じ形で、残りの型も右辺の合成した型と一致するなら、名前の束縛のこの反射性の経路を使う。たとえば `bind y: Integer{v | v = 1} <- 1` は、右辺が `(1)` でも Lean では上限 1 で照会なく受理する。Rust は同じ上限で E0475 を報告する。理由: この差では Rust の受理の方が狭く、Rust の受理を Lean に含める原則（P1）とは矛盾しない（2026-11-30）。
 
 corpus・builtins・stdlib の `standardTable` は、読者が埋め込んだカタログと同じ `revision`・`profile`・`digest` を持つ。`V19.readHeader` は版を照合してから識別子（identifier）を照合する。正規名の型検査器（type checker）は対象内のカタログの 583 鍵、精密な整数演算の内部 18 鍵、核の `Map.replaceValues` を合わせた 602 鍵を形成する。交換の `Map.replaceValues` は `%Map.replaceValues` に写る。合成表は両方の核の鍵を持つ。整数の加減算・符号反転は、交換の演算子表では元の名前を保つ。閉包の照合では元の行を保持し、その引数型と証明済みの精密な結果型から導いた行も標準の署名と照合する。`CheckInput.prepareCheckedParts` は重複を拒否し、検査器の組み込みの名前の集合と一致することを確かめる。
 
@@ -1126,11 +1126,11 @@ Rust の `interval-source-observations` 版 2 は、全行に `kind` を持つ�
 
 合成の `accepted` と `rejected` は、両側の終端の判定が一致した行だけを数える。Rust が受理した比較対象のプログラムを Lean の実入口が終端で拒否した場合は P1 違反であり、再試行が成功しても `attemptP1Violations` に残す。途中の判定はこの履歴へ入れないが、未完了の交換を比較の成功にもしない。理由: 再試行で解消した不一致も、元の試行で確認した受理の差である。
 
-比較で確認するのは、承認済みの入力と比較条件で Rust の受理が Lean の実入口の受理に含まれることである。入力の鍵を指定して承認した `request-widen-rejected` では、関数の引数に `Http.widenRequestIn` の結果を直接渡す形を Rust は E0519（`unknownSource`）で拒否し、Lean は受理する（2026-11-22 の決定、docs/todo の TODO-341）。この行は両者の一致に数えず、ほかの `unknownSource` はこの既知差に含めない。局所解析の全体上限で両側が拒否する場合は別の比較行とする。Rust が受理した行で Lean が未完了なら、外部理由の件数にかかわらず P1 を確認できていない。
+比較で確認するのは、承認済みの入力と比較条件で Rust の受理が Lean の実入口の受理に含まれることである。入力の鍵を指定して承認した `request-widen-rejected` では、関数の引数に `Http.widenRequestIn` の結果を直接渡す形を Rust は E0519（`unknownSource`）で拒否し、Lean は受理する（2026-11-22、docs/todo の TODO-341）。この行は両者の一致に数えず、ほかの `unknownSource` はこの既知差に含めない。局所解析の全体上限で両側が拒否する場合は別の比較行とする。Rust が受理した行で Lean が未完了なら、外部理由の件数にかかわらず P1 を確認できていない。
 
 実行器は、常駐量を見張る子が稼働中に `ps` の列挙に失敗したときは子を停止・回収し、上限超過と区別して `process-tree RSS watch failed` をログに記録する。停止時に木を列挙できない場合は、起動時に作った子のプロセスグループと、停止のための列挙で既に止めたグループを単位に、終了のシグナルを送る。理由: 計測できない使用量を 0 とすると上限を検査できず、見張り時の古い PID に個別に信号を送ると別のプロセスを止めるおそれがある。上限と最大常駐量の記録は [07-03「結果の保存と引用」](07-03-compiler-testing.md#結果の保存と引用) に従う。
 
-出力先の指定と保存物は [`BenitoiteFormal` の README-ja.md「検査」](https://github.com/tecogonaz0439/BenitoiteFormal/blob/v0.0.15/README-ja.md#検査)、検査の割り当てと結果の引用は [07-03「実装の規約と静的な検査」](07-03-compiler-testing.md#実装の規約と静的な検査)に従う。改造の途中の区切りでは、前回の結果を写した入力・段を含む合成の成功をこの全比較の成功として数え、最終の関係状態では写さずに全部をやり直す。理由: 途中の修正の後の比較の時間を減らし、最終の状態では全件をそのとき走らせた証拠を残すためである。写す対象・鍵・写さない段は [07-03「結果の保存と引用」](07-03-compiler-testing.md#結果の保存と引用)に従う。既定の `lake build` の成功、独立入力だけの成功、全件を使わない局所比較の成功を、この全比較の実行済みという意味にはしない。
+出力先の指定と保存物は [`BenitoiteFormal` の README-ja.md「検査」](https://github.com/tecogonaz0439/BenitoiteFormal/blob/v0.0.15/README-ja.md#検査)に従う。写す対象・鍵・写さない段は [07-03「結果の保存と引用」](07-03-compiler-testing.md#結果の保存と引用)に従う。既定の `lake build` の成功、独立入力だけの成功、全件を使わない局所比較の成功を、この全比較の実行済みという意味にはしない。
 
 最終の関係状態では再利用を指定せず、合成と再読に `--final` を付ける。この指定では再利用の一覧と、写した入力または部分を含む結果を拒否する。
 
@@ -1331,8 +1331,6 @@ Lean の `E_Const` は定数式（constant expression）の形の制限を形式
 【決定】篩付きの表層の `Surface.Declarations.view` は既定が閉じた view である。ソースの match/bind の型付けに `ViewExhaustive` を求める。`ViewExhaustive.exhaustive` によって従来のコアの `Exhaustive` を導き、型保存へ接続する。従来の各 `*_sound` の結論も保つ。合成した record 更新と try の判定は明示的に閉じた view を使い、getter は現在のコアの単一構成子（constructor）の網羅性を使う。`Declarations.Realizes.withView` と `Input.Sound.withView` は、宣言の実現と検査の入力の健全性が view の選択に依存しないことを示す。`Surface.Program` の `functionViews` と `methodViews` は関数・実装メソッドごとの指定を持ち、`declarationsFor` は view だけを選ぶ。`Program.WellTyped` と全プログラムの checker は同じ本体の指定を使う。型保存の補題を任意の view へ一般化し、`desugar_typed`・`legacy_surface_effect_soundness`・`surface_config_effect_soundness`、`checkProgram_sound`・`checkProgram_empty` と実名一致の結論を保つ。`declarations` は閉じた互換入口である。Exchange は本体ごとの指定を Program と検査の材料へ接続している。`surfaceCheck` の単独の関数の検査と `surfaceCheckAll` の関数・実装メソッドの検査も、その本体の指定を使う。理由: ソースの追加条件を現在のコアの保証へ接続し、後続の本体ごとの指定で宣言の契約（contract）を保つためである。
 
 【決定】篩付きの核と篩付きの表層で形式化した規則（後の表で段を篩付きの核・表層とした節、旧 Release の共有の定義の行の表現と、`match` の行）は、Lean の定義を正とし、01-12 の規則はその写しとする。写しが Lean の定義と食い違うときは、写しを Lean の定義に合わせる。次の表で形式化の型付けを 01-12 より広くしたと記した箇所は、Lean の定義に 01-12 の条件を加えたものを規則とする。段階 E1 で形式化した網羅性と選ばれない選択肢（alternative）の判定の手順も、Lean の定義を正とし、02-05「本体の後の検査」の手順の記述はその写しとする（処理系（language implementation）が Lean の定義と違う点は、02-05 に差として記す）。形式化の対象外の節は、01-12 を正とする。理由: 01-12 の規則の誤りや抜けは、Lean の定義を書く過程、証明の作業、定義と言明のレビューで見つかり、01-12 の記述だけを読むレビューでは見つからなかったからである。01-12 の写しは、参照インタプリタ（reference interpreter）と脱糖（desugaring）を実装する人が読むために残す。
-
-【決定】形式化した規則を変えるときは、Lean の定義と 01-12 の写しを同じ変更で直す。取り込む前に、`BenitoiteFormal` の `lake build` が `sorry` なしで通ることを確かめる。
 
 【決定】Lean の定義の名前は、01-12 の規則の名前に対応させる（規則 `E-Op` の遷移は構成子（constructor） `E_Op`、規則 `C-Sub` の計算の型付けは構成子（constructor） `C_Sub`、規則 `K-Handle` の継続の型付け（continuation typing）は構成子（constructor） `K_Handle` とする）。01-12 の節と形式化の対応は、次の表で管理する。形式化のために 01-12 と違う形で書いた箇所は、「表現の違い」の欄にその内容と理由を記す。01-12 が規則の名前を付けずに文で書いた規則は、Lean では名前を付けた構成子（constructor）として書く。`Reference.update` の遷移は `E_RefUpdate`、`lazy` と `escape` の型付けは `C_Lazy`・`C_Escape`、場所の値の型付けは `V_LocRef`・`V_LocLazy`、操作の型付けは `V_Op` である。
 
@@ -1815,9 +1813,9 @@ Lean の `E_Const` は定数式（constant expression）の形の制限を形式
 | Writerの解放（release）と中断 | 対象外 | 抽象のreleaseや事象から実Writerの同期・flush・OSのシグナル終了を導かない。interrupt_processの実CLIで、一度目のSIGINT/SIGTERM前の空ファイルと中断後の短文全量・終了130・余分な出力がないことを両IO方式で確認する。二つのFIFOへ書く入れ子のwithでは、中断前の空状態、内側の解放（release）の目印、読み取りを止めた外側FIFOの未読数の増加でflushの部分書き込みを観測し、二度目のSIGINTによるシグナル終了と本文の未完了を確認する。固定sleepやkillの成功を同期の証拠にせず、期限とProcessのDropで子・読み手・FIFOを片付ける。外部実行中のシグナルと出力の既存の接続はexternal_signals・io_modesで補い、型付け・脱糖（desugaring）・主定理・公理・Builtins.Assumptionsは変えない |
 | 確かめる性質 | 性質 2・3 は篩付きの核の資源表を含む構成（`Refinement.MainConfigTheorems` の `ProgramGuarantees` と、それが集める `MainProgress`・`MainTheorems`・`MainConfigEffects`・`MainConfigTargets`・`MainConfigStepSound`・`ReturnMeaning` の定理）、性質 1 は篩付きの表層（`Refinement.Surface.desugar_typed`）。性質 1 は表層からの脱糖（desugaring）の全体（`try`・`with`・`lazy`・ハンドラ（handler）・利用者の操作・型クラス（type class）・`Decimal` のリテラル・リストの展開（spread）・文字列補間（string interpolation）・レコード（record）・トップレベルの定数（constant）・パターンの拡張を含む）を対象とする。幅付きの基本型・定数（constant）・演算子・補間・リテラルと符号付きの直接負号も性質 1〜3 と検査器の健全性の対象とする。初回リリース版（first release）の拡張のそのほかの構文は、性質 1 の対象外。性質の前提と処理系（language implementation）の出力の結び付きは段階 E1（網羅性の判定）と段階 E2（型検査（type checking）の出力の検査） | 性質 3 の `config_effect_soundness` は開始の条件 `StartCondition`（閉包の適格性 `Adequate`、閉じ方 `ClosedAt 0`、開始の準備 `InitialPrepared`、範囲閉性 `RangesClosed`）を前提とする。ラムダ（lambda）自身の名前の整形式は型付けから導けるため、`config_effect_soundness_noLamNames` はラムダ名の整形式を外した閉じ方 `ClosedNoLamNames` から同じ結論を得る（`StartCondition.of_typed_noLamNames`）。型注釈（type annotation）の型の整形式（well-formedness）は、外した閉じ方にも残る |
 
-【決定】前の表の表現を、形式化の表現として定める。改めるときは、この表を同じ変更で直す。
+【決定】前の表の表現を、形式化の表現として定める。
 
-【決定】構文・型の規則・脱糖（desugaring）を変える改造は、触れる要素が前の表で形式化した範囲の内側にあれば、処理系（language implementation）より先に Lean の定義を変える。型の情報を付けた表層の構文（elaborated surface syntax）に要素を加え、表層の型付け（surface typing）の規則と脱糖（desugaring）の場合を書き、性質 1 の証明を直す。脱糖（desugaring）の場合を書けないか、性質 1 の証明が通らなければ、仕様の抜けとして、表層で禁じるべき組み合わせ、コア計算（core calculus）の構成の不足、規則の書き写しの誤りに分けて記録し、設計者と決める。Lean の定義を変えたら、01-12 の写しとこの表を同じ変更で直し、後述の「レビューと、見つかった誤りの扱い」のレビューを受ける。触れる要素が形式化した範囲の外にあれば、この表に「対象外」の行を加えるか、既存の行に要素を書き足す。理由: 範囲の内側では構文の抜けを Lean の検査で見つけ、範囲の外では形式化していない構文が黙って増えないようにするためである。
+【決定】前の表で形式化した範囲の内側にある構文・型の規則・脱糖（desugaring）の要素について、脱糖（desugaring）の場合を書けないか、性質 1 の証明が通らなければ、仕様の抜けであり、表層で禁じるべき組み合わせ、コア計算（core calculus）の構成の不足、規則の書き写しの誤りに分ける。形式化した範囲の外の要素は、この表の「対象外」の行に挙げる。理由: 範囲の内側では構文の抜けを Lean の検査で見つけ、範囲の外では形式化していない構文が黙って増えないようにするためである。
 
 診断（diagnostic）の説明に使う束縛・比較の由来と補助位置は、区間解析（interval analysis）の形式化と解析予算の対象外である。Rust は値・整数の局所位置・候補ごとに最大8件の固定長の列を持ち、コピー先と診断（diagnostic）にもこの上限を適用する（[型検査](../02-impl/02-05-typechecker.md)の「警告」）。由来の追加・合成・打ち切りを正常区間・候補の有無・停止の判定に使わない。Range の成功値を同定する由来、独立入力・別本体の結果枠などの `auxiliary` と、候補一件・識別対応・環境・作業枠の計上は形式化の対象に残す。Lean の実行定義・中心二命題・公理はこの区別によって変えない。
 
@@ -1842,9 +1840,7 @@ Rust との予算の照合では、対象とする操作数・保持数・停止
 3. 定理の言明が、01-12 の性質と一致していること（性質を弱めていないこと）。
 4. 定理の仮定が、前述の「形式化で仮定するもの」に挙げたものに限られること。
 
-【決定】証明が通らないときは、原因を、規則の誤り、Lean の定義の書き写しの誤り、形式化の表現の都合のどれかに分けて記録する。規則の誤りと判断したものは、反例となる状態か、証明が行き詰まった場合の組を添えて報告し、前述の決まりに従って Lean の定義と 01-12 の写しを直す。直した規則が処理系（language implementation）の実装に響くときは、処理系（language implementation）も同じ改造で直す。
-
-【方針】定義と定理の言明は、レビューを経て設計者と合意する。定義・言明・証明を書く担当とレビューの担当は、改造の計画で決める。証明の本体は、Lean の検査で正しさを確かめるので、担当を問わない。
+【決定】証明が通らないときは、原因を、規則の誤り、Lean の定義の書き写しの誤り、形式化の表現の都合のどれかに分けて記録する。
 
 ### 非目標
 

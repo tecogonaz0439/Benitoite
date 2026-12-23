@@ -48,7 +48,6 @@ Rust で実装する関数型スクリプト言語のリポジトリである。
 | `docs/reference/` | 利用者向けの英語の文書。初回リリース版の言語リファレンス（`benitoite.md`）と導入の手順（`install.md`）、最小実行版の言語リファレンス（`benitoite-minimal.md`） | `benitoite.md` のコードの例は `crates/benitoite-cli/tests/reference_examples.rs` が検査する |
 | `docs/ja/reference/`・`docs/ja/skill/` | 言語リファレンス・導入の手順と、同梱の Agent Skill の `SKILL.md` と手で書く参照の文書の日本語訳。設計者が読むためのもので、英語の版を正とする | 英語の版を変えたら、リリースのときに訳し直す。Skill のディレクトリに含めない |
 | `README-ja.md`・`SECURITY-ja.md`・`CHANGELOG-ja.md`（リポジトリの根） | README・SECURITY・CHANGELOG の日本語訳。英語の版を正とする | 英語の版を変えたら、リリースのときに訳し直す |
-| `docs/workflow/` | 共通の実装依頼文（`implementation-request.md`）と改造の実装プランの雛形（`change-plan-template.md`） | 改造のディレクトリへ写し、作業・基準・検査を具体化して使う。`check.sh`・07-03 と同じ変更で保守する。`docs/todo/` へリンクしない |
 | `crates/` | 処理系のワークスペースのクレート。`benitoite-core`（解析・型検査・証明・脱糖・バイトコード生成）、`benitoite-vm`（VM・ヒープ・ランタイム）、`benitoite-std`（標準ライブラリの組み込み関数）、`benitoite-wasmhost`（Wasmtime による外部関数の照合と実行）、`benitoite-cli`（`benitoite` 実行ファイル、`testdata/`、統合テスト、開発用の例）、`benitoite-server`（空のプレースホルダ）、`benitoite-refinterp`（開発・差分テスト用の参照インタプリタ）、`benitoite-bench`（性能測定用の例） | 各クレートの役割・依存の向き・機能は 02-01「Workspace crate layout」に定める。モジュールの元の構成は、初回リリース版の実装プランの 00-01「リポジトリとクレートの配置」に定める |
 | `crates/benitoite-cli/skill/` | 同梱の Agent Skill（`SKILL.md` と `references/`）。実行ファイルに埋め込む（06-06「Agent Skills support」） | `references/` の文法・診断・標準ライブラリの文書は生成物であり、手で直さず `cargo run -p benitoite-cli --example gen_skill` で作り直す。構文の章・標準ライブラリのソース・診断の表を変えたら、同じ変更で作り直す |
 | `tools/syntax-measure/` | 構文の案ごとに、LLM が書いたスクリプトの構文の誤りの率を測る道具（Python。構文の測定の第一段階。続きは docs/todo の TODO-017）。生の記録はリポジトリの外に置く | 使い方は `tools/syntax-measure/README.md`。LLM を呼ぶ測定は設計者の了承を得てから行う |
@@ -122,7 +121,7 @@ Rust で実装する関数型スクリプト言語のリポジトリである。
    - 改造の内容（英小文字とハイフン）。
    例: `2026-10-09-TODO-001_005_013_043-release-preparation/`。扱う TODO が多く名前が長くなるときは、ディレクトリを作る前に設計者に相談する。
 2. 対象と実装プランを確定する前に、スキル [security-advisories](.claude/skills/security-advisories/SKILL.md) に従い、ワークスペースと fuzz の依存、および Rust・Cargo・Lean・elan の固定版の勧告を照合する。影響する版・対象構成・機能/API・依存経路と修正版を評価し、改造へ組み込むか別に対応するかを設計者が決める。照合日・対象・根拠・未照合の範囲・設計者の判断を改造の `security-advisories.md` に記録し、計画の「前提と依存」へ写す。組み込むと決めた TODO の番号を手順 1 のディレクトリ名に加え、改名に伴う参照を直す。依存の照合だけでツールチェーンまで確認済みとしない。
-3. そのディレクトリに、改造の内容（扱う `TODO-nnn`、目的、範囲）、判断とその理由（検討した代替案を含む）、実装プランを置く。文書の分け方は改造の大きさに合わせて決める。[共通依頼文](docs/workflow/implementation-request.md)と[実装プランの雛形](docs/workflow/change-plan-template.md)を写し、基準・担当・検査の割り当てを具体化して使う。
+3. そのディレクトリに、改造の内容（扱う `TODO-nnn`、目的、範囲）、判断とその理由（検討した代替案を含む）、実装プランを置く。文書の分け方は改造の大きさに合わせて決める。
 4. 実装と並行して、または実装を終えたときに、設計の変更を `docs/design/` に反映する。設計書には、改造の後の処理系が実装している内容だけを書く（決まりは「設計書の規約」）。英語版を変えた改造では、日本語版にも変更を訳して反映し、見出しの数・水準・順序を揃える。各ファイルの先頭に対応する英語版へのリンクと、訳の元の blob SHA-1（`git hash-object` で求める 40 桁）を記す。
 5. 改造を終えたら、TODO の一覧の目次（`README.md`）の決まりに従って、対応する項目を閉じる。改造の途中で見つけた後の課題は、新しい項目として TODO の一覧に加える。
 6. 改造の文書は非公開の場所に残す。公開すべき変更は、手順 4 のとおり設計書に反映する。改造の文書から `work/` と `reference/` を出どころとして参照しないことは、「ディレクトリ構成」の `work/` の行に従う。
@@ -173,17 +172,17 @@ Rust で実装する関数型スクリプト言語のリポジトリである。
 
 - 処理系のテストを書く・変える・見直すときは、スキル `test-audit`（`.claude/skills/test-audit/SKILL.md`）に従う。テストの設計の原則は `docs/design/07-quality/07-03-compiler-testing.md` の「Test design principles」で定める。
 - 言語仕様と付録 08-04 の例の検査は、`crates/benitoite-cli/tests/spec_examples.rs` にある。構文の章や例を変えたら、リポジトリの根で `cargo test -p benitoite-cli --test spec_examples` を実行する。
-- 検査方針の正は [07-03「Implementation conventions and static checks」](docs/design/07-quality/07-03-compiler-testing.md#implementation-conventions-and-static-checks)、形式化の順序の正は [07-04「Correspondence with 01-12」](docs/design/07-quality/07-04-formal-semantics.md#correspondence-with-01-12)である。具体的なコマンドは改造の計画の「検査の割り当て」に集め、作業の説明や依頼文へ重ねて列挙しない。
+- 検査方針の正は [07-03「Implementation conventions and static checks」](docs/design/07-quality/07-03-compiler-testing.md#implementation-conventions-and-static-checks)である。具体的なコマンドは改造の計画の「検査の割り当て」に集め、作業の説明や依頼文へ重ねて列挙しない。
 - 途中は関係するテストだけを直接実行し、作業末は `scripts/check.sh --level work --base <前の作業の取り込みのコミット>` を一度実行する。最初の作業の基準は計画で固定した開始版とする。Rust を変えた作業では、既定の lib 全件・関係する統合テスト・clippy・fmt をこの入口で各一度実行する。関連統合テストは `--test <名前>` を繰り返して指定し、省略時は全統合ターゲットとなる。文書だけ・シェルや Python だけ・Lean だけの作業に Rust の全 lib を追加しない。移行中で work が未実装なら計画の直接のコマンドを使う。
 - stage は新しい接続・複数作業の相互作用・共有契約の切り替えがあるときに、計画の `--only` で名指しする。change は改造全体の回帰を一度確認し、release は実際の候補と証拠、版・同梱物・生成物・移行案内・実 CLI・配布を照合する。release の自動選択は `formal_exchange`・`release_stack`・`advisories` であり、終了0だけで受け入れ完了にしない。
 - `advisories` はルートとfuzzの二manifestへ共通のdeny.tomlと`--locked`を指定して勧告を照合・表示する。workでは依存のmanifest・二lock・deny.tomlの変更時、change/releaseでは差分の有無にかかわらず自動選択し、全水準で名指しできる。勧告あり・取得不能・道具不在は対象別に表示・記録して終了0、設定の誤り・実行器の不具合は終了1とする。全体の検出0件は両対象の照合済み0件に限る。新しい勧告は取りまとめが設計者へ報告し、次の改造の最初の判断へ引き継ぐ。検出を検査の不合格条件や受け入れの停止条件にしない。生の出力と対象別の結果はresults.mdとともに保存し、一時的なtargetのログだけを引用元にしない。旧only/fullの集合は保つ。
 - ヒープの検査の要否は 07-03「Responsibilities and exceptions across the four levels」の例外の表に従う。確保・回収・ポインタの生存・根・書き込みの障壁の不変条件を変える作業は、関係する既定・heap-verify の構成、compile_fail を含む文書テスト（doc_default）、局所の gc-stress、必要な長い対象と `check-heap.sh` を、次の作業の前提にする前に通す。VM などで安全点を越える値の保存を変える作業は、関係する heap-verify と gc-stress を通し（GC の本体に及ぶなら `check-heap.sh` も）、改造末に全件の特殊構成を一度実行する。形式化は Lean を先行し、Rust と Lean の接続を閉じる区切りと最終の関係状態で `BenitoiteFormal` の `scripts/check-formal.sh` 全体を通す。済んだ結果の引用条件は 07-03 に従う。
 - 検査前に種類を知らせ、計画で固定した同じ基準と指定へ `--dry-run` を付けて選択と理由を確認する。長い検査・heap・全件の特殊構成を含む場合は見込み時間も知らせる。水準なしの `--only <旧検査名,...>` と `--full` は互換指定として使えるが、公開前の既定の手順は change と release の割り当てに従う。
 - 自動分類が分類不能のファイルか存在しない基準で止まったら（`== stop:`、dry-run も終了3）、該当箇所を示し、設計者に当該水準の `--level … --only`（停止までに選んだ単位を案内し、分類不能のファイルに必要な単位を補う）、互換の `--full`・水準なしの `--only`、`--none`のどれにするかを尋ね、その答えに従う。既に計画で名指しされている検査はその指定で進める。`--level` と `--only` の併用は分類せず、名指しだけを実行する。指定の誤りは終了2であり、計画の指定を直す。advisoriesの上記の例外を除き、検査失敗・道具不在は1、選んだ検査の成功は0である。
-- 失敗の修正や関係する追加変更の後は、古くなった検査だけをやり直す。普通の作業の results.md は、基準のコミット・走らせたコマンド・終了状態・外側の時間と、計画からのずれ・申し送りだけを記す。失敗した場合は原因と修正も残す。結果を引用するときに限り、07-03「Recording and citing results」の全欄（HEAD・差分の一覧・入力・構成・件数・元の記録・関係状態が一致する理由・判断者と日付、別の状態への引用なら未コミット差分と未追跡入力の SHA-256 も）を記す。結果は改造の `<小文字作業ID>/results.md`、段・改造・公開候補の集約は `results.md` に置き、一時的な target/ のログだけを引用元にしない。
+- 失敗の修正や関係する追加変更の後は、古くなった検査だけをやり直す。普通の作業の results.md は、基準のコミット・走らせたコマンド・終了状態・外側の時間と、計画からのずれ・申し送りだけを記す。失敗した場合は原因と修正も残す。結果は改造の `<小文字作業ID>/results.md`、段・改造・公開候補の集約は `results.md` に置き、一時的な target/ のログだけを引用元にしない。
 - 長いテスト（大きさそのもので確かめるテスト）には `#[ignore = "long: ..."]` を付ける（07-03「Implementation conventions and static checks」）。10 秒を超えるテストを加えるときは、長いテストにするかを考える。
 - 深い再帰・長いリスト・大きな合成のテストは、長いテストも含め、`cfg!(feature = "gc-stress")` の構成で大きさを下げる。加えたテストを同構成で一度走らせ、1 件が数十秒以内で終わることを確かめる。大規模なテストは、まず 1/100〜1/10 の規模で測って見積もり、見込みと実際を報告する。
-- 続けて走らせる水準は、それぞれの dry-run で選ばれる単位を比べ、重なる単位を後の側の `--only` から外す。結果の引用は 07-03 の条件を満たす場合に限る。長い検査は、`timeout` コマンドのあることを前提にせず、実行時間と進み具合を見張る。
+- 続けて走らせる水準は、それぞれの dry-run で選ばれる単位を比べ、重なる単位を後の側の `--only` から外す。長い検査は、`timeout` コマンドのあることを前提にせず、実行時間と進み具合を見張る。
 
 ## 性能の測定
 

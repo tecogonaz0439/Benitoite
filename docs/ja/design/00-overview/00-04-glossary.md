@@ -1,6 +1,6 @@
 # 用語集
 
-> この文書は、[英語版](../../../design/00-overview/00-04-glossary.md)（`docs/design/00-overview/00-04-glossary.md`）の日本語の訳である。訳の元: 英語版 `docs/design/00-overview/00-04-glossary.md`（blob `cbca58aea62b9024b0037db86aa0cf7fbcf0af45`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/00-overview/00-04-glossary.md)（`docs/design/00-overview/00-04-glossary.md`）の日本語の訳である。訳の元: 英語版 `docs/design/00-overview/00-04-glossary.md`（blob `f3732811015c0ff6517410b7996cdeaa5c4fcee5`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -185,7 +185,7 @@
 | 脅威モデル | threat model | 保証の前提として、関係する者のうちどれを信頼するか、何を守るか、どこに信頼の境界（trust boundary）を置くかを定めたもの | [セキュリティモデル](../07-quality/07-01-security-model.md) |
 | 信頼の境界 | trust boundary | 信頼するものと信頼しないものの間で、操作を制限する位置。初回リリース版（first release）では、処理系（language implementation）を起動する側（ハーネスのサンドボックスなど）と処理系（language implementation）の間だけにある | [セキュリティモデル](../07-quality/07-01-security-model.md) |
 | プロンプトインジェクション | prompt injection | LLM が読んだ文書やウェブのページに埋め込まれた指示に従い、利用者でなく攻撃者の意図した操作を行うこと | [セキュリティモデル](../07-quality/07-01-security-model.md) |
-| 実装プラン、実装 LLM | implementation plan, implementation LLM | 実装プランは、作業ごとに、読むべき設計書の節・作るもの・受け入れテストを示す文書。実装 LLM は、実装プランに従って処理系（language implementation）を実装する LLM | [ロードマップ](00-03-roadmap.md)の「設計から実装までの分担と進め方」 |
+| 実装 LLM | implementation LLM | 実装 LLM は、処理系（language implementation）を実装する LLM | [ロードマップ](00-03-roadmap.md)の「設計から実装までの分担と進め方」 |
 | core、std | core, std † | ライブラリの層の呼び名。core は言語独自の型と永続コレクション、std はファイル・プロセス・テキスト処理などを慣用的な API で提供するもの。本設計書では、両方を合わせて標準ライブラリ（standard library）と呼ぶ | [全体像](00-02-architecture.md) |
 | 外部の関数 | external function | 言語の外で実装した関数。現在は、取り込みのない WASM のコンポーネント（component）の関数を `@external` で宣言し、パスと型を検査して同期に呼ぶ。宣言の型に外部の型（external type）を含む関数は `State`、含まない関数は純粋（pure）な関数として型が付く | [外部の関数](../03-interop/03-10-external-functions.md) |
 | コンポーネント | component | WebAssembly Component Model の形式で、型付きの関数などを取り込み、書き出すバイナリ。外部の関数（external function）には、取り込みのないコンポーネントだけを使う | [外部の関数](../03-interop/03-10-external-functions.md) |
