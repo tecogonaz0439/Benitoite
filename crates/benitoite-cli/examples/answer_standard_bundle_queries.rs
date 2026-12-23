@@ -94,4 +94,75 @@ mod tests {
         let display = Path::new(&path).display().to_string();
         assert!(missing.contains(&display), "{missing}");
     }
+
+    /// 標準の束の照会の一行（`Benitoite.Range.CheckedLength` の長さの範囲を確かめる行）と、
+    /// その行が読む data の束の組込みの表の項目。
+    const CHECKED_LENGTH_ROW: &str = r##"{"candidate":{"bindingMode":"related","closeValues":true,"operatorRelations":true},"comparisonLimit":40960,"dependsOn":[],"goal":{"and":{"left":{"eq":{"left":{"measure":{"argument":{"var":{"index":0}},"operation":"listLength"}},"right":{"field":{"receiver":{"var":{"index":1}},"ref":{"constructor":"Benitoite.Range.CheckedLength","owner":"Benitoite.Range.CheckedLength","position":2,"result":"integer"}}}}},"right":{"and":{"left":{"le":{"left":{"field":{"receiver":{"var":{"index":1}},"ref":{"constructor":"Benitoite.Range.CheckedLength","owner":"Benitoite.Range.CheckedLength","position":0,"result":"integer"}}},"right":{"measure":{"argument":{"var":{"index":0}},"operation":"listLength"}}}},"right":{"le":{"left":{"measure":{"argument":{"var":{"index":0}},"operation":"listLength"}},"right":{"field":{"receiver":{"var":{"index":1}},"ref":{"constructor":"Benitoite.Range.CheckedLength","owner":"Benitoite.Range.CheckedLength","position":1,"result":"integer"}}}}}}}}},"index":0,"path":[0,3,1,0,0,19],"premises":[{"and":{"left":{"eq":{"left":{"measure":{"argument":{"var":{"index":0}},"operation":"listLength"}},"right":{"measure":{"argument":{"field":{"receiver":{"var":{"index":1}},"ref":{"constructor":"Benitoite.Range.CheckedLength","owner":"Benitoite.Range.CheckedLength","position":3,"result":"list"}}},"operation":"listLength"}}}},"right":{"obsEq":{"left":{"var":{"index":0}},"right":{"field":{"receiver":{"var":{"index":1}},"ref":{"constructor":"Benitoite.Range.CheckedLength","owner":"Benitoite.Range.CheckedLength","position":3,"result":"list"}}},"sort":"list"}}}},{"eq":{"left":{"field":{"receiver":{"var":{"index":1}},"ref":{"constructor":"Benitoite.Range.CheckedLength","owner":"Benitoite.Range.CheckedLength","position":2,"result":"integer"}}},"right":{"measure":{"argument":{"field":{"receiver":{"var":{"index":1}},"ref":{"constructor":"Benitoite.Range.CheckedLength","owner":"Benitoite.Range.CheckedLength","position":3,"result":"list"}}},"operation":"listLength"}}}},{"le":{"left":{"field":{"receiver":{"var":{"index":1}},"ref":{"constructor":"Benitoite.Range.CheckedLength","owner":"Benitoite.Range.CheckedLength","position":0,"result":"integer"}}},"right":{"field":{"receiver":{"var":{"index":1}},"ref":{"constructor":"Benitoite.Range.CheckedLength","owner":"Benitoite.Range.CheckedLength","position":2,"result":"integer"}}}}},{"le":{"left":{"field":{"receiver":{"var":{"index":1}},"ref":{"constructor":"Benitoite.Range.CheckedLength","owner":"Benitoite.Range.CheckedLength","position":2,"result":"integer"}}},"right":{"field":{"receiver":{"var":{"index":1}},"ref":{"constructor":"Benitoite.Range.CheckedLength","owner":"Benitoite.Range.CheckedLength","position":1,"result":"integer"}}}}}],"priority":0,"productionLimit":4096,"sorts":["list","data"]}"##;
+    const CHECKED_LENGTH_DECL: &str = r##"{"builtin":"ordinary","ctors":[{"args":[{"base":{"name":"Integer"}},{"base":{"name":"Integer"}},{"base":{"name":"Integer"}},{"list":{"elem":{"tvar":{"index":0}}}}],"constructorName":"CheckedLength","fields":["minimum","maximum","length","values"],"name":"con:1169:0"}],"extensible":false,"isRecord":true,"name":"data:1169","ntys":1,"package":"stdlib","publicBoundary":[],"requirements":[],"typeName":"CheckedLength","variances":["invariant"]}"##;
+
+    fn bundle_document(errors: &str, incomplete: &str, supplemental: &str) -> String {
+        format!(
+            r#"{{"deferred":[],"queryRows":[{CHECKED_LENGTH_ROW}],"errors":{errors},"incomplete":{incomplete},"supplementalData":{supplemental},"dataDecls":[{CHECKED_LENGTH_DECL}]}}"#
+        )
+    }
+
+    const SUPPLEMENTAL: &str = r#"[["data:1169","Benitoite.Range.CheckedLength"]]"#;
+
+    #[test]
+    fn a_query_row_is_proved_with_its_priority_and_certificate() {
+        let path = query_file(
+            "one-row.json",
+            &bundle_document("[]", "false", SUPPLEMENTAL),
+        );
+        let out = run(std::slice::from_ref(&path)).expect("one query row");
+        fs::remove_file(path).expect("remove query file");
+        let document: serde_json::Value = serde_json::from_slice(&out).expect("answer document");
+        let rows = document["rows"].as_array().expect("rows");
+        assert_eq!(rows.len(), 1);
+        let row = &rows[0];
+        assert_eq!(row["status"], "proved");
+        assert_eq!(row["priority"], 0);
+        assert_eq!(row["path"], serde_json::json!([0, 3, 1, 0, 0, 19]));
+        assert_eq!(row["index"], 0);
+        assert_eq!(row["candidate"]["bindingMode"], "related");
+        assert!(row["certificate"].is_object(), "{}", row["certificate"]);
+        assert!(row["reason"].is_null(), "{}", row["reason"]);
+        let used = row["usedOperations"].as_u64().expect("usedOperations");
+        assert!(used > 0 && used <= 40_960, "{used}");
+        assert!(
+            !row["actions"].as_array().expect("actions").is_empty(),
+            "a proved row records its actions"
+        );
+    }
+
+    #[test]
+    fn incomplete_or_failed_collections_and_bad_supplemental_data_are_refused() {
+        for (name, document, needle) in [
+            (
+                "incomplete.json",
+                bundle_document("[]", "true", SUPPLEMENTAL),
+                "bundle query collection is incomplete",
+            ),
+            (
+                "errors.json",
+                bundle_document(r#"["boom"]"#, "false", SUPPLEMENTAL),
+                "bundle query collection has errors",
+            ),
+            (
+                "short-pair.json",
+                bundle_document("[]", "false", r#"[["data:1169"]]"#),
+                "invalid supplemental data pair",
+            ),
+            (
+                "number-name.json",
+                bundle_document("[]", "false", r#"[["data:1169",7]]"#),
+                "expected string",
+            ),
+        ] {
+            let path = query_file(name, &document);
+            let error = run(std::slice::from_ref(&path)).expect_err(name);
+            fs::remove_file(path).expect("remove query file");
+            assert!(error.contains(needle), "{name}: {error}");
+        }
+    }
 }
