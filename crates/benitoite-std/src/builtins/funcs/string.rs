@@ -15,7 +15,7 @@ use benitoite_vm::runtime::heap::{CheckedLen, FieldsKind, ValueCtx};
 use benitoite_vm::vm::builtin_iface::{ArgHeld, BuiltinDecl, FromArg, PureCtx, builtin};
 
 /// 中身を写さずに受ける文字列の引数（バイト列の `BytesValue` と同じ形）。種類と世代の検査は `&str` の引数と
-/// 同じ所（引数の変換の順）で行い、中身は関数の中で文脈から短く借りて、要る値（長さ・真偽値・文字）だけを
+/// 同じ所（引数の変換の順）で行い、中身は関数の中で文脈から短く借りて、要る値（長さ・数・位置・真偽値・文字）だけを
 /// 取り出してから結果を作る。
 #[derive(Clone, Copy)]
 pub struct StrValue<'e>(pub(super) Value<'e>);
@@ -51,9 +51,8 @@ builtin! {
 builtin! {
     /// `String.characterCount` の本体。
     name = "String.characterCount",
-    pure fn character_count(ctx, s: &'c str) -> i64 {
-        let _ = ctx;
-        super::integer_count(s.chars().count())
+    pure fn character_count(ctx, s: StrValue<'e>) -> i64 {
+        super::integer_count(read_str(&ctx, s)?.chars().count())
     }
 }
 
@@ -119,9 +118,8 @@ builtin! {
 builtin! {
     /// `String.contains` の本体。
     name = "String.contains",
-    pure fn contains(ctx, s: &'c str, sub: &'c str) -> bool {
-        let _ = ctx;
-        Ok(s.contains(sub))
+    pure fn contains(ctx, s: StrValue<'e>, sub: StrValue<'e>) -> bool {
+        Ok(read_str(&ctx, s)?.contains(read_str(&ctx, sub)?))
     }
 }
 
@@ -144,8 +142,9 @@ builtin! {
 builtin! {
     /// `String.byteIndexOf` の本体。
     name = "String.byteIndexOf",
-    pure fn byte_index_of(ctx, s: &'c str, sub: &'c str) -> Value<'e> {
-        let i = s.find(sub).map(super::integer_count).transpose()?;
+    pure fn byte_index_of(ctx, s: StrValue<'e>, sub: StrValue<'e>) -> Value<'e> {
+        let found = read_str(&ctx, s)?.find(read_str(&ctx, sub)?);
+        let i = found.map(super::integer_count).transpose()?;
         super::option(&mut ctx, i.map(Value::Int))
     }
 }

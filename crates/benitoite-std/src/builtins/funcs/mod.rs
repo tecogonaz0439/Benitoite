@@ -759,10 +759,15 @@ mod tests {
     fn string_positions_count_bytes_and_scalars_separately() {
         let mut heap = Heap::new(HeapConfig::default());
         heap.epoch(|ctx| {
-            for (s, bytes, chars) in [("", 0, 0), ("aあ🙂", 8, 3)] {
+            for (s, bytes, chars) in [
+                ("", 0, 0),
+                ("aあ🙂", 8, 3),
+                ("あ", 3, 1),
+                ("e\u{301}", 3, 2),
+            ] {
                 let value = held_str(ctx, s);
                 assert_eq!(direct!(ctx, string::byte_length, value), Ok(bytes));
-                assert_eq!(direct!(ctx, string::character_count, s), Ok(chars));
+                assert_eq!(direct!(ctx, string::character_count, value), Ok(chars));
                 assert_eq!(direct!(ctx, string::is_empty, value), Ok(s.is_empty()));
             }
             for (s, start, end, expected) in [
@@ -821,16 +826,35 @@ mod tests {
                 ("aあb", "b", true, false, true, Some(4)),
                 ("aあb", "x", false, false, false, None),
                 ("", "", true, true, true, Some(0)),
+                ("aあb", "", true, true, true, Some(0)),
+                ("🙂あ🙂", "あ", true, false, false, Some(4)),
+                ("🙂あ🙂", "🙂", true, true, true, Some(0)),
+                ("あ", "ぁ", false, false, false, None),
+                ("ab", "abc", false, false, false, None),
+                ("", "a", false, false, false, None),
             ] {
-                assert_eq!(direct!(ctx, string::contains, s, sub), Ok(contains));
                 let (value, prefix) = (held_str(ctx, s), held_str(ctx, sub));
+                assert_eq!(direct!(ctx, string::contains, value, prefix), Ok(contains));
                 assert_eq!(direct!(ctx, string::starts_with, value, prefix), Ok(starts));
                 assert_eq!(direct!(ctx, string::ends_with, value, prefix), Ok(ends));
                 assert_option(
-                    direct!(ctx, string::byte_index_of, s, sub).unwrap(),
+                    direct!(ctx, string::byte_index_of, value, prefix).unwrap(),
                     ctx,
                     index.map(Value::Int),
                 );
+            }
+            // 同じ値を元と検索の文字列の両方に渡す。二つの共有の借用が同じ中身を指す。
+            for s in ["", "aあ🙂"] {
+                let value = held_str(ctx, s);
+                assert_eq!(direct!(ctx, string::contains, value, value), Ok(true));
+                assert_eq!(direct!(ctx, string::starts_with, value, value), Ok(true));
+                assert_eq!(direct!(ctx, string::ends_with, value, value), Ok(true));
+                assert_option(
+                    direct!(ctx, string::byte_index_of, value, value).unwrap(),
+                    ctx,
+                    Some(Value::Int(0)),
+                );
+                assert_eq!(ctx.str(value.0), Some(s));
             }
         });
     }
@@ -844,32 +868,98 @@ mod tests {
             let text = ctx.alloc_str("aあ🙂", "test").unwrap();
             let prefix = ctx.alloc_str("aあ", "test").unwrap();
             let suffix = ctx.alloc_str("🙂", "test").unwrap();
+            let missing = ctx.alloc_str("x", "test").unwrap();
             let bytes = ctx.alloc_bytes(b"a", "test").unwrap();
             let one = Value::Int(1);
-            let rows: [(BuiltinDecl, Vec<Value<'_>>); 6] = [
-                (string::byte_length::DECL, vec![text]),
-                (string::is_empty::DECL, vec![text]),
-                (string::starts_with::DECL, vec![text, prefix]),
-                (string::ends_with::DECL, vec![text, suffix]),
-                (string::ends_with::DECL, vec![text, prefix]),
-                (string::character_at::DECL, vec![text, one]),
+            enum Expect {
+                Int(i64),
+                Bool(bool),
+                SomeChar(char),
+                SomeInt(i64),
+                None,
+            }
+            let rows: Vec<(BuiltinDecl, Vec<Value<'_>>, Expect)> = vec![
+                (string::byte_length::DECL, vec![text], Expect::Int(8)),
+                (string::is_empty::DECL, vec![text], Expect::Bool(false)),
+                (
+                    string::starts_with::DECL,
+                    vec![text, prefix],
+                    Expect::Bool(true),
+                ),
+                (
+                    string::ends_with::DECL,
+                    vec![text, suffix],
+                    Expect::Bool(true),
+                ),
+                (
+                    string::ends_with::DECL,
+                    vec![text, prefix],
+                    Expect::Bool(false),
+                ),
+                (
+                    string::character_at::DECL,
+                    vec![text, one],
+                    Expect::SomeChar('あ'),
+                ),
+                (string::character_count::DECL, vec![text], Expect::Int(3)),
+                (
+                    string::contains::DECL,
+                    vec![text, suffix],
+                    Expect::Bool(true),
+                ),
+                (
+                    string::contains::DECL,
+                    vec![text, missing],
+                    Expect::Bool(false),
+                ),
+                (string::contains::DECL, vec![text, text], Expect::Bool(true)),
+                (
+                    string::byte_index_of::DECL,
+                    vec![text, suffix],
+                    Expect::SomeInt(4),
+                ),
+                (
+                    string::byte_index_of::DECL,
+                    vec![text, missing],
+                    Expect::None,
+                ),
+                (
+                    string::byte_index_of::DECL,
+                    vec![text, text],
+                    Expect::SomeInt(0),
+                ),
             ];
-            for (row, (decl, args)) in rows.iter().enumerate() {
+            for (decl, args, expect) in &rows {
                 let mut call = CallCtx::new(ctx, None, None, None);
                 let Ok(Reply::Done(result)) = (decl.raw)(&mut call, args) else {
                     panic!("{} did not return a value", decl.name);
                 };
-                match row {
-                    0 => assert_eq!(result.as_int(), Some(8)),
-                    1 | 4 => assert_eq!(result.as_bool(), Some(false), "{}", decl.name),
-                    2 | 3 => assert_eq!(result.as_bool(), Some(true), "{}", decl.name),
-                    _ => {
+                match expect {
+                    Expect::Int(n) => assert_eq!(result.as_int(), Some(*n), "{}", decl.name),
+                    Expect::Bool(b) => assert_eq!(result.as_bool(), Some(*b), "{}", decl.name),
+                    Expect::SomeChar(c) => {
                         assert_eq!(
                             ctx.fields_header(result),
-                            Some((FieldsKind::Ctor, tags::OPTION_SOME))
+                            Some((FieldsKind::Ctor, tags::OPTION_SOME)),
+                            "{}",
+                            decl.name
                         );
-                        assert_eq!(ctx.field(result, 0).and_then(Value::as_char), Some('あ'));
+                        assert_eq!(ctx.field(result, 0).and_then(Value::as_char), Some(*c));
                     }
+                    Expect::SomeInt(n) => {
+                        assert_eq!(
+                            ctx.fields_header(result),
+                            Some((FieldsKind::Ctor, tags::OPTION_SOME)),
+                            "{}",
+                            decl.name
+                        );
+                        assert_eq!(ctx.field(result, 0).and_then(Value::as_int), Some(*n));
+                    }
+                    Expect::None => assert!(
+                        matches!(result, Value::Tag(CtorTag(tags::OPTION_NONE))),
+                        "{}",
+                        decl.name
+                    ),
                 }
                 let mut bad_rows = Vec::new();
                 for wrong in [bytes, one] {
