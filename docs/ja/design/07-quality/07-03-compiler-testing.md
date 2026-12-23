@@ -1,6 +1,6 @@
 # 処理系のテスト戦略
 
-> この文書は、[英語版](../../../design/07-quality/07-03-compiler-testing.md)（`docs/design/07-quality/07-03-compiler-testing.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-03-compiler-testing.md`（blob `9315710a012f8ac21bdf1c8ca7b69f3ed174217f`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/07-quality/07-03-compiler-testing.md)（`docs/design/07-quality/07-03-compiler-testing.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-03-compiler-testing.md`（blob `2ffb3e5d97e5c6b7d6bed908a9ff39abcef70ff3`）。英語版を正とし、食い違うときは英語版に従う。
 
 
 ## 目的と範囲
@@ -293,7 +293,7 @@ API を呼ぶテストは、本番と同じ IO の実装で実行する。標準
 
 処理系（language implementation）は LLM が実装する。実装 LLM（implementation LLM） は、文章で書いた規約を読んでも守りきれないことがある。そこで、規約はできるだけ、型の定義、コンパイラと lint、テストで守らせ、文章で頼む規約は、それらで決めにくいものに限る。
 
-【方針】処理系設計（`02-impl/`）が定めるデータ構造は、実装の前に、Rust の型の定義と、主要な関数のシグネチャとして示す。型には、構文木・値・命令・誤りの種類の列挙型と、意味の違う整数（ファイル ID、位置、レジスタの番号など）を取り違えないための専用の型を含める。実装 LLM（implementation LLM） は、示した型とシグネチャを変えずに中身を書く。
+【方針】処理系設計（`02-impl/`）が定めるデータ構造は、実装の前に、Rust の型の定義と、主要な関数のシグネチャとして示す。型には、構文木・値・命令・誤りの種類の列挙型と、意味の違う整数（ファイル ID、位置、レジスタの番号など）を取り違えないための専用の型を含める。
 
 【方針】規約のうち道具で確かめられるものは道具で確かめる。
 
@@ -308,7 +308,7 @@ API を呼ぶテストは、本番と同じ IO の実装で実行する。標準
 | work（作業） | 変更した契約と入力の利用側が通ること | 途中は関係するテストのみ。Rustを変える作業の終わりに既定のlib全件・関連統合テスト・clippy・fmtを各一度。clippyはexamplesのコンパイルとlintも含む。関係する生成物・仕様集計・文書例・道具の自己検査。ヒープ（heap）等の例外は下表 | examples を含む全ターゲットのテスト（change で行う）、全件の特殊構成、長いテストの全件、公開候補の確認 |
 | stage（段） | 初めてつながる部品間の受け渡し | `--only` で名指しした接続の検査だけ。最後の作業で同じ接続まで確認済みなら本節の条件で引用 | 作業のlib全件やlintの再実行、段数を理由にした全件検査 |
 | change（改造） | 統合後の回帰と構成の選択漏れ | Rustの変更があれば、既定・heap-verifyのworkspace all-targets、既定の文書コメントのテスト（doctest）、heap-verify+gc-stressのlib/tests、二構成のclippy（既定はlib/tests/examples、heap-verifyはworkspace all-targets）、fmt、規約の機械検査、生成Skillと仕様集計、長い対象のみ。道具・依存等の変更には対応する検査も行う。差分の有無にかかわらず `formal_exchange` で書き出し層を検査し、`advisories` で依存の勧告を照合・表示する | 公開候補の版・配布・実CLIの確認。済んだヒープ・形式化の全比較は関係状態が同じなら引用 |
-| release（リリース） | 実際の候補と証拠の一致 | 改造の検査記録との照合、候補の識別、版・同梱物・生成物・移行案内、実CLIの代表例、配布手順。`formal_exchange` で書き出し層を検査し、最適化した構成の `release_stack` を一度実行し、`advisories` で依存の勧告を照合・表示する | 同じ関係状態の回帰全件の反復。タグや公開の操作は別の指示に従う |
+| release（リリース） | 実際の候補と証拠の一致 | 改造の検査記録との照合、候補の識別、版・同梱物・生成物・移行案内、実CLIの代表例、配布手順。`formal_exchange` で書き出し層を検査し、最適化した構成の `release_stack` を一度実行し、`advisories` で依存の勧告を照合・表示する | 同じ関係状態の回帰全件の反復 |
 
 【決定】作業途中は関係するテストだけを直接実行する。作業末は `scripts/check.sh --level work --base <前の作業の取り込みのコミット> [--test <関連ターゲット> ...]` を一度実行する。文書・シェル・Pythonだけ、またはLeanだけの作業には関係しないRustの全libを要求しない。Rustの作業末のlib全件・関連統合テスト・clippy・fmtはこの入口で各一度実行し、直接のコマンドを重ねない。
 
@@ -321,12 +321,12 @@ API を呼ぶテストは、本番と同じ IO の実装で実行する。標準
 | 確保・回収・ポインタの生存・根（root）・書き込みの障壁の不変条件を変える | 関係する既定・heap-verify、doc_default（compile_fail を含む文書テスト）、局所のgc-stress、必要な長い対象と `check-heap.sh`。次の作業の前提にする前に成功させる | 最後の関係変更に対する成功を引用できれば繰り返さない |
 | VM等で安全点（safepoint）を越える値の保存を変える | 場所がheap/の外でも関係するheap-verifyとgc-stress。GC本体に及ぶならcheck-heapも加える | 全件の特殊構成も一度実行する |
 | ヒープのコメント等だけを変える | 実装・入力・構成に影響しないときは明示して絞る | パスだけを理由にMiriを反復しない |
-| 形式化の内側の規則・脱糖（desugaring）を変える | 処理系（language implementation）より先に定義・証明・01-12の写し・必要な対応表。既定の `lake build` とsorryの拒否、定義・言明・仮定のレビュー | RustとLeanが接続した区切りと最終の関係状態で `BenitoiteFormal` の `check-formal.sh` 全体。成功済みなら引用する。ただし前回の結果を写した合成の成功は、最終の関係状態の全比較として引用しない（「結果の保存と引用」） |
+| 形式化の内側の規則・脱糖（desugaring）を変える | 定義・証明・01-12の写し・必要な対応表。既定の `lake build` とsorryの拒否、定義・言明・仮定のレビュー | RustとLeanが接続した区切りと最終の関係状態で `BenitoiteFormal` の `check-formal.sh` 全体。成功済みなら引用する |
 | 再帰の形・枠・最適化やビルド設定を変える | 関係するrelease_stackを名指しする | 公開するなら最終候補の構成に対応する成功をそろえる。公開しない改造ならchangeで行う |
 
 #### 入口・基準・終了状態
 
-【決定】`scripts/check.sh` の引数なしはworkである。`--level work|stage|change|release` で水準を指定し、work/changeは変更から自動選択し、change は差分の有無にかかわらず `formal_exchange` と `advisories` も選ぶ。stageは `--only` を必須とし、releaseは分類せず、Rustの変更がなくても `formal_exchange`・`release_stack`・`advisories` を自動選択する。releaseでは、版・コミット・未コミット状態・ビルド構成・同梱物で実際の候補を識別し、回帰の証拠・生成物・移行案内・実CLIの代表例・配布手順を手動で照合する。check.shの終了0だけで完了にしない。タグや公開の操作は別の明示の指示に従う。
+【決定】`scripts/check.sh` の引数なしはworkである。`--level work|stage|change|release` で水準を指定し、work/changeは変更から自動選択し、change は差分の有無にかかわらず `formal_exchange` と `advisories` も選ぶ。stageは `--only` を必須とし、releaseは分類せず、Rustの変更がなくても `formal_exchange`・`release_stack`・`advisories` を自動選択する。releaseでは、版・コミット・未コミット状態・ビルド構成・同梱物で実際の候補を識別し、回帰の証拠・生成物・移行案内・実CLIの代表例・配布手順を手動で照合する。check.shの終了0だけで完了にしない。
 
 `--base` の既定は `origin/yamagoe` である。releaseは `--base` を表示するだけで、候補は別に識別する。自動選択は基準から現在の作業ツリーまでのステージ済み・未コミット・未追跡を含める。`git diff --name-only --no-renames <基準> --` と `git ls-files --others --exclude-standard` の重複を除き、削除と改名の旧パスも分類する。`BenitoiteFormal` へ移したパスは、作業ツリーに存在しなければ検査を選ばず、分類不能にもならない。
 
@@ -469,7 +469,7 @@ macOS の `peakRssBytes` は従来どおり `wait4` の `ru_maxrss`（待った�
 
 【決定】全比較（`BenitoiteFormal` の `scripts/check-formal.sh`）は、`reuse-plan` に前回の計画と部分結果を渡したときに限り、鍵の一致した表層の入力と段について、Lean の比較を走らせずに前回の成功した部分の生の証拠を写す。指定しなければ、全部分を今の計画で走らせる。全件の書き出し（`prepare`）、ビルド、Rust で走る段は再利用せず毎回走らせる。理由: Rust の一部を直すたびに全部分をやり直すと複数機で約1時間かかり、交換の資料と Lean の実行ファイルが同じ入力の判定は前回と変わらないためである。
 
-【決定】改造の途中の区切りでは、前回の結果を写した入力・段を含む合成の成功を全比較の成功として数える。改造の最終の関係状態（改造の完了・公開の候補）では写さず、全部分をそのとき走らせる。最終の関係状態の合成と再読は `--final` を付けて走らせ、再利用の一覧の指定と、写した部分・入力を含む結果を断る。前回の結果を写した合成の成功は、関係状態が同じでも、最終の関係状態の全比較として引用しない。理由: 途中の修正の後の比較の時間を減らし、最終の状態では全件をそのとき走らせた証拠を残すためである。
+【決定】`--final` を付けた合成と再読は、再利用の一覧の指定と、写した部分・入力を含む結果を断る。理由: 途中の修正の後の比較の時間を減らし、最終の状態では全件をそのとき走らせた証拠を残すためである。
 
 | 対象 | 鍵の要素 |
 |---|---|

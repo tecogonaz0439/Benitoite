@@ -1,6 +1,6 @@
 # 形式意味論と検証
 
-> この文書は、[英語版](../../../design/07-quality/07-04-formal-semantics.md)（`docs/design/07-quality/07-04-formal-semantics.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-04-formal-semantics.md`（blob `9f3e2c2ca4516976aeee82757c69818928e5a2c0`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/07-quality/07-04-formal-semantics.md)（`docs/design/07-quality/07-04-formal-semantics.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-04-formal-semantics.md`（blob `69495c06e80c2efece9161b57063671eb7bcfc70`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -800,7 +800,7 @@ checkInteger の成功は公開の minimum・maximum・value をこの順で呼�
 
 この一意性は、一つの評価導出の内側での保証である。元 AST との対応、定義名と本体名の生成、番号付けの予算を扱わず、解析した子の区間と到達した引数との対応は `Interval.Sound` で別に証明する。`Reached` と二つの中心命題の言明は保つ。C0 の受け入れには、既定ビルドに加え、定義・言明・仮定の独立レビューを要する。
 
-定義・言明・仮定のレビューでは、未知を Bottom と取り違えていないこと、未知の親の評価導出から子の警告の根拠を作らず、独立入力自身の保証を使うこと、正常引数を得ていない親に新しい警告の根拠を作らないこと、API の拒否と全体の異常終了を区別することを確かめる。警告が述べる原因と事象の拒否理由の一致も確認する。固定域の `domainRejected` は `.outsideDomain` で拒否し、算術の具体規則を加えるときは除数0を `.zeroDivisor`、あふれを `.overflow` で拒否する。各 profile を拡張しても、任意の環境と予算についての二つの中心命題の前提・結論を変えず、標準 API の意味や δ との一致の前提を追加しないことも確認する。既存の主定理・公理・`Builtins.Assumptions` は変更しない。Rust の前提とする区切りでは、既定の `lake build` の成功と、このレビューの両方を要する。
+定義・言明・仮定のレビューでは、未知を Bottom と取り違えていないこと、未知の親の評価導出から子の警告の根拠を作らず、独立入力自身の保証を使うこと、正常引数を得ていない親に新しい警告の根拠を作らないこと、API の拒否と全体の異常終了を区別することを確かめる。警告が述べる原因と事象の拒否理由の一致も確認する。固定域の `domainRejected` は `.outsideDomain` で拒否し、算術の具体規則を加えるときは除数0を `.zeroDivisor`、あふれを `.overflow` で拒否する。各 profile を拡張しても、任意の環境と予算についての二つの中心命題の前提・結論を変えず、標準 API の意味や δ との一致の前提を追加しないことも確認する。既存の主定理・公理・`Builtins.Assumptions` は変更しない。
 
 ### 形式化で仮定するもの
 
@@ -1130,7 +1130,7 @@ Rust の `interval-source-observations` 版 2 は、全行に `kind` を持つ�
 
 実行器は、常駐量を見張る子が稼働中に `ps` の列挙に失敗したときは子を停止・回収し、上限超過と区別して `process-tree RSS watch failed` をログに記録する。停止時に木を列挙できない場合は、起動時に作った子のプロセスグループと、停止のための列挙で既に止めたグループを単位に、終了のシグナルを送る。理由: 計測できない使用量を 0 とすると上限を検査できず、見張り時の古い PID に個別に信号を送ると別のプロセスを止めるおそれがある。上限と最大常駐量の記録は [07-03「結果の保存と引用」](07-03-compiler-testing.md#結果の保存と引用) に従う。
 
-出力先の指定と保存物は [`BenitoiteFormal` の README-ja.md「検査」](https://github.com/tecogonaz0439/BenitoiteFormal/blob/v0.0.15/README-ja.md#検査)に従う。改造の途中の区切りでは、前回の結果を写した入力・段を含む合成の成功をこの全比較の成功として数え、最終の関係状態では写さずに全部をやり直す。理由: 途中の修正の後の比較の時間を減らし、最終の状態では全件をそのとき走らせた証拠を残すためである。写す対象・鍵・写さない段は [07-03「結果の保存と引用」](07-03-compiler-testing.md#結果の保存と引用)に従う。既定の `lake build` の成功、独立入力だけの成功、全件を使わない局所比較の成功を、この全比較の実行済みという意味にはしない。
+出力先の指定と保存物は [`BenitoiteFormal` の README-ja.md「検査」](https://github.com/tecogonaz0439/BenitoiteFormal/blob/v0.0.15/README-ja.md#検査)に従う。写す対象・鍵・写さない段は [07-03「結果の保存と引用」](07-03-compiler-testing.md#結果の保存と引用)に従う。既定の `lake build` の成功、独立入力だけの成功、全件を使わない局所比較の成功を、この全比較の実行済みという意味にはしない。
 
 最終の関係状態では再利用を指定せず、合成と再読に `--final` を付ける。この指定では再利用の一覧と、写した入力または部分を含む結果を拒否する。
 
@@ -1331,8 +1331,6 @@ Lean の `E_Const` は定数式（constant expression）の形の制限を形式
 【決定】篩付きの表層の `Surface.Declarations.view` は既定が閉じた view である。ソースの match/bind の型付けに `ViewExhaustive` を求める。`ViewExhaustive.exhaustive` によって従来のコアの `Exhaustive` を導き、型保存へ接続する。従来の各 `*_sound` の結論も保つ。合成した record 更新と try の判定は明示的に閉じた view を使い、getter は現在のコアの単一構成子（constructor）の網羅性を使う。`Declarations.Realizes.withView` と `Input.Sound.withView` は、宣言の実現と検査の入力の健全性が view の選択に依存しないことを示す。`Surface.Program` の `functionViews` と `methodViews` は関数・実装メソッドごとの指定を持ち、`declarationsFor` は view だけを選ぶ。`Program.WellTyped` と全プログラムの checker は同じ本体の指定を使う。型保存の補題を任意の view へ一般化し、`desugar_typed`・`legacy_surface_effect_soundness`・`surface_config_effect_soundness`、`checkProgram_sound`・`checkProgram_empty` と実名一致の結論を保つ。`declarations` は閉じた互換入口である。Exchange は本体ごとの指定を Program と検査の材料へ接続している。`surfaceCheck` の単独の関数の検査と `surfaceCheckAll` の関数・実装メソッドの検査も、その本体の指定を使う。理由: ソースの追加条件を現在のコアの保証へ接続し、後続の本体ごとの指定で宣言の契約（contract）を保つためである。
 
 【決定】篩付きの核と篩付きの表層で形式化した規則（後の表で段を篩付きの核・表層とした節、旧 Release の共有の定義の行の表現と、`match` の行）は、Lean の定義を正とし、01-12 の規則はその写しとする。写しが Lean の定義と食い違うときは、写しを Lean の定義に合わせる。次の表で形式化の型付けを 01-12 より広くしたと記した箇所は、Lean の定義に 01-12 の条件を加えたものを規則とする。段階 E1 で形式化した網羅性と選ばれない選択肢（alternative）の判定の手順も、Lean の定義を正とし、02-05「本体の後の検査」の手順の記述はその写しとする（処理系（language implementation）が Lean の定義と違う点は、02-05 に差として記す）。形式化の対象外の節は、01-12 を正とする。理由: 01-12 の規則の誤りや抜けは、Lean の定義を書く過程、証明の作業、定義と言明のレビューで見つかり、01-12 の記述だけを読むレビューでは見つからなかったからである。01-12 の写しは、参照インタプリタ（reference interpreter）と脱糖（desugaring）を実装する人が読むために残す。
-
-【決定】形式化した規則を変えるときは、Lean の定義と 01-12 の写しを同じ変更で直す。取り込む前に、`BenitoiteFormal` の `lake build` が `sorry` なしで通ることを確かめる。
 
 【決定】Lean の定義の名前は、01-12 の規則の名前に対応させる（規則 `E-Op` の遷移は構成子（constructor） `E_Op`、規則 `C-Sub` の計算の型付けは構成子（constructor） `C_Sub`、規則 `K-Handle` の継続の型付け（continuation typing）は構成子（constructor） `K_Handle` とする）。01-12 の節と形式化の対応は、次の表で管理する。形式化のために 01-12 と違う形で書いた箇所は、「表現の違い」の欄にその内容と理由を記す。01-12 が規則の名前を付けずに文で書いた規則は、Lean では名前を付けた構成子（constructor）として書く。`Reference.update` の遷移は `E_RefUpdate`、`lazy` と `escape` の型付けは `C_Lazy`・`C_Escape`、場所の値の型付けは `V_LocRef`・`V_LocLazy`、操作の型付けは `V_Op` である。
 
@@ -1842,7 +1840,7 @@ Rust との予算の照合では、対象とする操作数・保持数・停止
 3. 定理の言明が、01-12 の性質と一致していること（性質を弱めていないこと）。
 4. 定理の仮定が、前述の「形式化で仮定するもの」に挙げたものに限られること。
 
-【決定】証明が通らないときは、原因を、規則の誤り、Lean の定義の書き写しの誤り、形式化の表現の都合のどれかに分けて記録する。規則の誤りと判断したものは、反例となる状態か、証明が行き詰まった場合の組を添えて報告し、前述の決まりに従って Lean の定義と 01-12 の写しを直す。直した規則が処理系（language implementation）の実装に響くときは、処理系（language implementation）も同じ改造で直す。
+【決定】証明が通らないときは、原因を、規則の誤り、Lean の定義の書き写しの誤り、形式化の表現の都合のどれかに分けて記録する。
 
 ### 非目標
 
