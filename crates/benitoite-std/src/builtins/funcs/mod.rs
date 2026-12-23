@@ -859,10 +859,10 @@ mod tests {
         });
     }
 
-    // 登録した入口（`DECL.raw`）を通し、写さない文字列の引数の変換が前と同じ順で種類と数を確かめることを見る。
-    // 一つ目が正しく二つ目だけが誤りの場合も、変換の誤りになる。
+    // 登録した入口（`DECL.raw`）を通し、写さない文字列の引数の各位置の種類と引数の数を確かめることを見る。
+    // 誤っていれば引数の誤りを返す。一つ目が正しく二つ目だけが誤りの場合も、引数の誤りになる。
     #[test]
-    fn raw_string_reads_convert_arguments_in_order() {
+    fn raw_string_reads_check_argument_types_and_arity() {
         use benitoite_vm::vm::builtin_iface::arg_mismatch;
         Heap::new(HeapConfig::default()).epoch(|ctx| {
             let text = ctx.alloc_str("aあ🙂", "test").unwrap();

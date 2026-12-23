@@ -645,9 +645,10 @@ mod tests {
         });
     }
 
-    // 登録した入口（`DECL.raw`）を通し、写さないバイト列の引数の変換が前と同じ順で種類と数を確かめることを見る。
+    // 登録した入口（`DECL.raw`）を通し、写さないバイト列の引数の各位置の種類と引数の数を確かめることを見る。
+    // 誤っていれば引数の誤りを返す。
     #[test]
-    fn raw_byte_reads_convert_arguments_in_order() {
+    fn raw_byte_reads_check_argument_types_and_arity() {
         Heap::new(HeapConfig::default()).epoch(|ctx| {
             let input = ctx.alloc_bytes(&[7, 8, 9], "test").unwrap();
             let text = ctx.alloc_str("789", "test").unwrap();
