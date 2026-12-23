@@ -1,6 +1,6 @@
 # 処理系のテスト戦略
 
-> この文書は、[英語版](../../../design/07-quality/07-03-compiler-testing.md)（`docs/design/07-quality/07-03-compiler-testing.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-03-compiler-testing.md`（blob `24e96a49f60350b48094edf16ebe29d9b3cb1c5f`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/07-quality/07-03-compiler-testing.md)（`docs/design/07-quality/07-03-compiler-testing.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-03-compiler-testing.md`（blob `9315710a012f8ac21bdf1c8ca7b69f3ed174217f`）。英語版を正とし、食い違うときは英語版に従う。
 
 
 ## 目的と範囲
@@ -293,7 +293,7 @@ API を呼ぶテストは、本番と同じ IO の実装で実行する。標準
 
 処理系（language implementation）は LLM が実装する。実装 LLM（implementation LLM） は、文章で書いた規約を読んでも守りきれないことがある。そこで、規約はできるだけ、型の定義、コンパイラと lint、テストで守らせ、文章で頼む規約は、それらで決めにくいものに限る。
 
-【方針】処理系設計（`02-impl/`）が定めるデータ構造は、実装の前に、Rust の型の定義と、主要な関数のシグネチャとして示す。型には、構文木・値・命令・誤りの種類の列挙型と、意味の違う整数（ファイル ID、位置、レジスタの番号など）を取り違えないための専用の型を含める。実装 LLM（implementation LLM） は、示した型とシグネチャを変えずに中身を書く。型やシグネチャを変える必要が生じたときは、実装を進めずに報告し、示した型を改めてから続ける。
+【方針】処理系設計（`02-impl/`）が定めるデータ構造は、実装の前に、Rust の型の定義と、主要な関数のシグネチャとして示す。型には、構文木・値・命令・誤りの種類の列挙型と、意味の違う整数（ファイル ID、位置、レジスタの番号など）を取り違えないための専用の型を含める。実装 LLM（implementation LLM） は、示した型とシグネチャを変えずに中身を書く。
 
 【方針】規約のうち道具で確かめられるものは道具で確かめる。
 
@@ -312,7 +312,7 @@ API を呼ぶテストは、本番と同じ IO の実装で実行する。標準
 
 【決定】作業途中は関係するテストだけを直接実行する。作業末は `scripts/check.sh --level work --base <前の作業の取り込みのコミット> [--test <関連ターゲット> ...]` を一度実行する。文書・シェル・Pythonだけ、またはLeanだけの作業には関係しないRustの全libを要求しない。Rustの作業末のlib全件・関連統合テスト・clippy・fmtはこの入口で各一度実行し、直接のコマンドを重ねない。
 
-共有の型や入力を変えたら、その入力を読む側まで関連統合テストを広げる。例えばgoldenの追加はcodegen corpus・verifyの読者も、構文の移行はRust文字列中の入力も対象にする。ファイルの分類だけでは決めきれない対象と構成は、`--only` と `--test` で明示する。
+共有の型や入力を変えたら、その入力を読む側まで関連統合テストを広げる。例えばgoldenの追加はcodegen corpus・verifyの読者も、構文の移行はRust文字列中の入力も対象にする。ファイルの分類だけでは決めきれない対象と構成は補う。
 
 段の検査は、新しい接続、複数作業の相互作用、共有契約の切り替えがあるときに行う。最後の作業で同じ接続まで確認済み、独立した文書変更だけ、または直後の改造全体の検査がその接続を覆う場合は、段の検査を省ける。失敗の修正や関係する追加変更の後は、古くなった検査だけを再実行する。期待値・大きさ・ignore・時間制限を実行時間の短縮のために緩めない。
 
@@ -326,11 +326,11 @@ API を呼ぶテストは、本番と同じ IO の実装で実行する。標準
 
 #### 入口・基準・終了状態
 
-【決定】`scripts/check.sh` の引数なしはworkである。`--level work|stage|change|release` で水準を指定し、work/changeは変更から自動選択し、change は差分の有無にかかわらず `formal_exchange` と `advisories` も選ぶ。stageは計画の `--only` を必須とし、releaseは分類せず、Rustの変更がなくても `formal_exchange`・`release_stack`・`advisories` を自動選択する。releaseでは、版・コミット・未コミット状態・ビルド構成・同梱物で実際の候補を識別し、回帰の証拠・生成物・移行案内・実CLIの代表例・配布手順を手動で照合する。受け入れの判定者と保存先を計画に固定し、check.shの終了0だけで完了にしない。タグや公開の操作は別の明示の指示に従う。
+【決定】`scripts/check.sh` の引数なしはworkである。`--level work|stage|change|release` で水準を指定し、work/changeは変更から自動選択し、change は差分の有無にかかわらず `formal_exchange` と `advisories` も選ぶ。stageは `--only` を必須とし、releaseは分類せず、Rustの変更がなくても `formal_exchange`・`release_stack`・`advisories` を自動選択する。releaseでは、版・コミット・未コミット状態・ビルド構成・同梱物で実際の候補を識別し、回帰の証拠・生成物・移行案内・実CLIの代表例・配布手順を手動で照合する。check.shの終了0だけで完了にしない。タグや公開の操作は別の明示の指示に従う。
 
 `--base` の既定は `origin/yamagoe` である。releaseは `--base` を表示するだけで、候補は別に識別する。自動選択は基準から現在の作業ツリーまでのステージ済み・未コミット・未追跡を含める。`git diff --name-only --no-renames <基準> --` と `git ls-files --others --exclude-standard` の重複を除き、削除と改名の旧パスも分類する。`BenitoiteFormal` へ移したパスは、作業ツリーに存在しなければ検査を選ばず、分類不能にもならない。
 
-`--test <統合テスト名>` はwork/stageで繰り返せる。tests_related・heap_local・stress_localへ同じ対象を渡し、一回のCargo呼び出しにまとめる。Rustの自動workで省略したtests_relatedは `cargo test --workspace --test '*'` とする。`*` は一つの引数としてCargoへ渡す。libだけに閉じる変更で統合テストを省くなら、理由と明示的な `--only` を計画へ書く。対象の存在は実行時のCargoが判断し、通常テストの件数は解析しない。
+`--test <統合テスト名>` はwork/stageで繰り返せる。tests_related・heap_local・stress_localへ同じ対象を渡し、一回のCargo呼び出しにまとめる。Rustの自動workで省略したtests_relatedは `cargo test --workspace --test '*'` とする。`*` は一つの引数としてCargoへ渡す。対象の存在は実行時のCargoが判断し、通常テストの件数は解析しない。
 
 | 指定 | 保つ意味・新しい制限 |
 |---|---|
@@ -342,9 +342,9 @@ API を呼ぶテストは、本番と同じ IO の実装で実行する。標準
 | `--dry-run` | 計画表示だけで、ビルド・テスト・生成をしない。停止なら水準指定の有無によらず3。旧自動選択の「停止予告を出して0」の扱いは引き継がない |
 | `--none` | 検査を走らせないことの明示指定。ほかの実行指定と併用しない |
 
-【決定】指定の誤りは終了2とする。`--full` と `--level`、full/only/noneの相互併用、不正な水準、値の欠落、空のonly要素、重複した単一オプション、空・重複・不要なtest、stageのonly欠落、明示したtests_relatedや局所検査の対象欠落を含む。計画の指定を直し、設計者への選択の質問へ置き換えない。
+【決定】指定の誤りは終了2とする。`--full` と `--level`、full/only/noneの相互併用、不正な水準、値の欠落、空のonly要素、重複した単一オプション、空・重複・不要なtest、stageのonly欠落、明示したtests_relatedや局所検査の対象欠落を含む。
 
-自動分類の分類不能と基準不明は、検査を始めず `== stop:` を示して終了3とし、dry-runも同じとする。停止は、該当ファイルまたは基準と、停止までに選んだ単位を並べた当該水準の `--level … --only` による再実行を示す。分類不能のファイルに必要な単位はそれに補う。代わりに互換の `--full`・水準なしの `--only`、`--none`も使える。通常の検査失敗と必要な道具の不在は1、選んだ検査の成功は0であり、水準全体の完了とは区別する。advisoriesは例外として、勧告あり・取得不能・道具不在を表示・記録して終了0、設定の誤り・実行器の不具合を終了1とする。
+自動分類の分類不能と基準不明は、検査を始めず `== stop:` を示して終了3とし、dry-runも同じとする。再実行には、当該水準の `--level … --only`（停止までに選んだ単位を並べ、分類不能のファイルに必要な単位を補う）、互換の `--full`・水準なしの `--only`、`--none`のどれかを使う。通常の検査失敗と必要な道具の不在は1、選んだ検査の成功は0であり、水準全体の完了とは区別する。advisoriesは例外として、勧告あり・取得不能・道具不在を表示・記録して終了0、設定の誤り・実行器の不具合を終了1とする。
 
 dry-runはビルド・テスト・生成を行わず、水準・基準・変更数・検査名・完全なコマンド・構成・対象・理由・包含で省く検査・後の担当を表示する。分類しない指定では `changed files not classified` と表示する。見込み時間は検査ごとの固定値で、実行時も同じ選択を使う。
 
@@ -503,7 +503,7 @@ macOS の `peakRssBytes` は従来どおり `wait4` の `ru_maxrss`（待った�
 | 引用 | 元の結果の場所は前回の計画の SHA-256・部分の ID・部分の SHA-256。影響しない理由は鍵の各要素の一致。合成の判断の欄は既定で `merge` であり、人の判断者を表さない |
 | 修正 | 写せずに走らせた入力・段と理由（表層の部分の報告の `reuseFallbacks`、別機の出力の `worker-<機械の名前>-reuse-fallbacks.json`） |
 
-使い方の手順は [`BenitoiteFormal` の README-ja.md「前回の結果の再利用」](https://github.com/tecogonaz0439/BenitoiteFormal/blob/v0.0.15/README-ja.md#前回の結果の再利用)に置く。再利用を初めて使う改造では、全部やり直した結果と `compare-results --strict-raw` で行・件数・生の資料を比べ、終了 0 を受け入れの条件とする。比べないのは、ログ、子の起動の記録（`surface-report.json`）、依存の照合値（`dependencies.json`）、段の失敗の記録（`stage-failure.json`）、再利用の記録と、経過時間と最大常駐量の欄（名前が `Nanos` で終わる欄と、`seconds`・`outerSeconds`・`elapsed_seconds`・`maxRssBytesAuxiliary`・`peakRssBytes`。生の資料に現れた場合）である。部分の記録（`part.json`）は生の資料に入らないので、その `environment`（`memoryLimitBytes`・`peakRssBytes`・機械の名前など）は比べない。上限の値は計画の設定にあり、計画の SHA-256 の比較で同じになる。標準出力の欄（`stdout`）は、JSON として開いて経過時間の欄だけを除く。置き場のパスを `<results>` に替えるのは、パスの欄（起動の引数 `argv`・`command`、区間の manifest の `directories`、資料の参照の `path`）の文字列のうち、部分の ID の前が、その部分の実際の置き場（部分の起動の `--output` の親と、子の起動の記録の絶対パス）であるものだけである。それ以外の文字列は書き換えない。生の JSON の中の資料の参照は、大きさと SHA-256 とパスの末尾が一致する資料を部分の資料から引き、参照先を比べる資料なら参照先の部分とパスを比べ、比べない資料なら比べずにその数（`excludedReferences`）を報告する。参照先が見つからない参照は、大きさと SHA-256 をそのまま比べる。理由: 置き場の違いだけを除き、照会・証明書（proof certificate）・入力の文字列や参照先の違いを隠さないためである。
+使い方の手順は [`BenitoiteFormal` の README-ja.md「前回の結果の再利用」](https://github.com/tecogonaz0439/BenitoiteFormal/blob/v0.0.15/README-ja.md#前回の結果の再利用)に置く。`compare-results --strict-raw` は行・件数・生の資料を比べる。比べないのは、ログ、子の起動の記録（`surface-report.json`）、依存の照合値（`dependencies.json`）、段の失敗の記録（`stage-failure.json`）、再利用の記録と、経過時間と最大常駐量の欄（名前が `Nanos` で終わる欄と、`seconds`・`outerSeconds`・`elapsed_seconds`・`maxRssBytesAuxiliary`・`peakRssBytes`。生の資料に現れた場合）である。部分の記録（`part.json`）は生の資料に入らないので、その `environment`（`memoryLimitBytes`・`peakRssBytes`・機械の名前など）は比べない。上限の値は計画の設定にあり、計画の SHA-256 の比較で同じになる。標準出力の欄（`stdout`）は、JSON として開いて経過時間の欄だけを除く。置き場のパスを `<results>` に替えるのは、パスの欄（起動の引数 `argv`・`command`、区間の manifest の `directories`、資料の参照の `path`）の文字列のうち、部分の ID の前が、その部分の実際の置き場（部分の起動の `--output` の親と、子の起動の記録の絶対パス）であるものだけである。それ以外の文字列は書き換えない。生の JSON の中の資料の参照は、大きさと SHA-256 とパスの末尾が一致する資料を部分の資料から引き、参照先を比べる資料なら参照先の部分とパスを比べ、比べない資料なら比べずにその数（`excludedReferences`）を報告する。参照先が見つからない参照は、大きさと SHA-256 をそのまま比べる。理由: 置き場の違いだけを除き、照会・証明書（proof certificate）・入力の文字列や参照先の違いを隠さないためである。
 
 【方針】全比較の計画・部分・合成・再読（`verify`）・再利用が使う識別は、`BenitoiteFormal` の作業ツリーの状態だけを照合する。照合するのは、計画と部分に記す `HEAD`・未コミット差分・未追跡入力、`reuse-plan` が作る再利用の鍵の追跡ファイルの SHA-256 の一覧、計画の版である。交換の資料の SHA-256 は処理系（language implementation）の書き出しの中身を反映するが、処理系（language implementation）の `HEAD`・未コミット差分・未追跡入力は記録も照合もしない。このため、この識別を両方のリポジトリを照合する形に作り直すまで（docs/todo の TODO-377・TODO-382）、全比較の結果を受け入れに使わない。すなわち、引用せず、途中の区切りでも最終の関係状態でも全比較の成功と数えない。理由: 処理系（language implementation）だけが変わった状態に、`BenitoiteFormal` の状態が一致することを理由に結果を引用できてしまうためである。
 

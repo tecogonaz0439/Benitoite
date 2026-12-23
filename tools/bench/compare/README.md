@@ -126,7 +126,7 @@ python3 tools/bench/compare/run.py --tier full --confirm-full \
 
 ## 目標ファイルの書き方
 
-目標は JSON のファイルに書き、`--targets` で渡す。状態名と閾値はランナーへ埋め込まない。`cases` は観察したい入力の ID、`targets` 内の median の参照先も自動で測定対象となる。`sections` は実行する節の既定値、`states` は必要な状態名の集合であり、省略できる。`min_samples` は数値判定に必要な標本数である。
+状態名と閾値はランナーへ埋め込まない。`cases` は観察したい入力の ID、`targets` 内の median の参照先も自動で測定対象となる。`sections` は実行する節の既定値、`states` は必要な状態名の集合であり、省略できる。`min_samples` は数値判定に必要な標本数である。
 
 ```json
 {
