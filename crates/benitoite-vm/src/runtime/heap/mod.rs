@@ -20,7 +20,7 @@
 //! H7: 中身を書き換える公開の関数は `cell_set`・`host_mut`・`reuse_ctor` だけであり、障壁の位置を兼ねる。
 //!   公開の層と借用の規則が守り、`&self` で中身を借りる対象は `&mut self` を取る関数だけで書き換える。
 //! H8: `Value<'e>` と `Slot` は `Send` でも `Sync` でもなく、作業用のスレッドへ渡せない。
-//!   既定の構成では `ObjRef` が含む `NonNull` が守り、機能 `heap-safe` の構成では `ObjRef` が含む
+//!   機能 `heap-safe` を外した構成では `ObjRef` が含む `NonNull` が守り、`heap-safe` の構成（既定）では `ObjRef` が含む
 //!   `PhantomData<*const ()>` が守る。
 //! H9: 一つのヒープの対象を指す値を別のヒープの区間で使わない。区間内の値は別々の寿命で区別する。
 //!   型と実行時の検査が守り、`Slot` はヒープの番号を持ち、読むたびに照合する。
@@ -31,15 +31,16 @@
 //!   型と内部の層が守る。`Str` の中身を書くのは `alloc_str`（`&str` を写す）、`alloc_str_parts`（`&str` の部分を写す）、
 //!   `alloc_str_space_padded`（`&str` の前後へ U+0020 を補う）だけで、正しい UTF-8 の入力と空白だけから作る。
 
-//! 安全の範囲: 公開の層に `unsafe fn` はないが、公開の層の API は無条件に安全（sound）ではない
+//! 安全の範囲: 公開の層に `unsafe fn` はない。機能 `heap-safe` を外した構成（`unsafe` を使う内部の層 `core/`）では、
+//! 公開の層の API は無条件に安全（sound）ではない
 //! （設計書 02-09「Memory management」）。H4 と H5 は呼び出す側が守る契約であり、根に入れず、
 //! 根から辿れる対象の中にもない `Slot`（`Trace` が訪れなかった `Slot` を含む）を回収の後に読むと、
 //! `NoGcCtx::load` などの安全な関数だけで、解放した対象を読む（解放後の使用）。
 //! 機能 `heap-verify` の構成は確保の世代の照合でこれを見つけ、不具合（`HeapFaultKind::StaleReference`）を
-//! 記録して `Value::Unit` を返す。既定の構成（`gc-mark-sweep` だけ）は見つけない。
+//! 記録して `Value::Unit` を返す。`gc-mark-sweep` だけの構成は見つけない。
 //! H9 のヒープの番号の照合は別のヒープの `Slot` を拒むが、同じヒープの古い `Slot` は拒まない。
 //!
-//! 機能 `heap-safe` の構成は、内部の層を `unsafe` を書かない試作（`safe/`。根の `mod.rs` の属性で `unsafe` を禁じ、
+//! 機能 `heap-safe` の構成（既定）は、内部の層を `unsafe` を書かない層（`safe/`。根の `mod.rs` の属性で `unsafe` を禁じ、
 //! `scripts/check.sh` がその属性の有無と、`safe/` の下で禁止を緩める属性の無いことを確かめる）に替える。
 //! 対象は表の添字と確保の世代で指し、古い添字はどの読み出しでも世代の照合で見つけ、
 //! `HeapFaultKind::StaleReference` を記録して `None`（`Slot` の読み出しは `Value::Unit`）を返す。

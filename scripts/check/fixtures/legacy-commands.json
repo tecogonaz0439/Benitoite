@@ -10,7 +10,8 @@
     "Observable check headings and Python tool commands were projected from the original capture; internal shell helper names are not assertions.",
     "`only-formal` and `only-formal-dry` were removed when the formal project moved to BenitoiteFormal; other cases are unchanged.",
     "The generated builtin catalog check was added to legacy Rust selections; only its command and heading were added to the capture.",
-    "After splitting crates/benitoite into workspace crates, -p benitoite arguments in legacy commands were updated to --workspace or the corresponding split package name."
+    "After splitting crates/benitoite into workspace crates, -p benitoite arguments in legacy commands were updated to --workspace or the corresponding split package name.",
+    "When the default heap became the layer selected by heap-safe, heap-safe was added after gc-mark-sweep in the --features values of the legacy commands; other arguments are unchanged."
   ],
   "cases": {
     "only-rust": {
@@ -31,7 +32,7 @@
           "--all-targets",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep,heap-verify,alloc-stats"
+          "gc-mark-sweep,heap-safe,heap-verify,alloc-stats"
         ],
         [
           "cargo",
@@ -41,7 +42,7 @@
           "--bins",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep"
+          "gc-mark-sweep,heap-safe"
         ],
         [
           "cargo",
@@ -52,7 +53,7 @@
           "--examples",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep"
+          "gc-mark-sweep,heap-safe"
         ],
         [
           "cargo",
@@ -60,7 +61,7 @@
           "--workspace",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep,heap-verify",
+          "gc-mark-sweep,heap-safe,heap-verify",
           "--"
         ],
         [
@@ -69,7 +70,7 @@
           "--workspace",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep,heap-verify,gc-stress",
+          "gc-mark-sweep,heap-safe,heap-verify,gc-stress",
           "--lib",
           "--tests",
           "--"
@@ -139,7 +140,7 @@
           "--lib",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep"
+          "gc-mark-sweep,heap-safe"
         ]
       ],
       "checks": [
@@ -173,7 +174,7 @@
           "--all-targets",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep,heap-verify,alloc-stats"
+          "gc-mark-sweep,heap-safe,heap-verify,alloc-stats"
         ],
         [
           "cargo",
@@ -183,7 +184,7 @@
           "--bins",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep"
+          "gc-mark-sweep,heap-safe"
         ],
         [
           "cargo",
@@ -194,7 +195,7 @@
           "--examples",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep"
+          "gc-mark-sweep,heap-safe"
         ],
         [
           "cargo",
@@ -202,7 +203,7 @@
           "--workspace",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep,heap-verify",
+          "gc-mark-sweep,heap-safe,heap-verify",
           "--",
           "--include-ignored"
         ],
@@ -212,7 +213,7 @@
           "--workspace",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep,heap-verify,gc-stress",
+          "gc-mark-sweep,heap-safe,heap-verify,gc-stress",
           "--lib",
           "--tests",
           "--",
@@ -559,7 +560,7 @@
           "--all-targets",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep,heap-verify,alloc-stats"
+          "gc-mark-sweep,heap-safe,heap-verify,alloc-stats"
         ],
         [
           "cargo",
@@ -569,7 +570,7 @@
           "--bins",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep"
+          "gc-mark-sweep,heap-safe"
         ],
         [
           "cargo",
@@ -580,7 +581,7 @@
           "--examples",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep"
+          "gc-mark-sweep,heap-safe"
         ],
         [
           "cargo",
@@ -588,7 +589,7 @@
           "--workspace",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep,heap-verify",
+          "gc-mark-sweep,heap-safe,heap-verify",
           "--",
           "--include-ignored"
         ],
@@ -598,7 +599,7 @@
           "--workspace",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep,heap-verify,gc-stress",
+          "gc-mark-sweep,heap-safe,heap-verify,gc-stress",
           "--lib",
           "--tests",
           "--",
@@ -611,7 +612,7 @@
           "--lib",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep"
+          "gc-mark-sweep,heap-safe"
         ],
         [
           "cargo",
@@ -707,7 +708,7 @@
           "--all-targets",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep,heap-verify,alloc-stats"
+          "gc-mark-sweep,heap-safe,heap-verify,alloc-stats"
         ],
         [
           "cargo",
@@ -717,7 +718,7 @@
           "--bins",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep"
+          "gc-mark-sweep,heap-safe"
         ],
         [
           "cargo",
@@ -728,7 +729,7 @@
           "--examples",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep"
+          "gc-mark-sweep,heap-safe"
         ],
         [
           "cargo",
@@ -736,7 +737,7 @@
           "--workspace",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep,heap-verify",
+          "gc-mark-sweep,heap-safe,heap-verify",
           "--"
         ],
         [
@@ -745,7 +746,7 @@
           "--workspace",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep,heap-verify,gc-stress",
+          "gc-mark-sweep,heap-safe,heap-verify,gc-stress",
           "--lib",
           "--tests",
           "--"
@@ -821,7 +822,7 @@
           "--all-targets",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep,heap-verify,alloc-stats"
+          "gc-mark-sweep,heap-safe,heap-verify,alloc-stats"
         ],
         [
           "cargo",
@@ -831,7 +832,7 @@
           "--bins",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep"
+          "gc-mark-sweep,heap-safe"
         ],
         [
           "cargo",
@@ -842,7 +843,7 @@
           "--examples",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep"
+          "gc-mark-sweep,heap-safe"
         ],
         [
           "cargo",
@@ -850,7 +851,7 @@
           "--workspace",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep,heap-verify",
+          "gc-mark-sweep,heap-safe,heap-verify",
           "--",
           "--include-ignored"
         ],
@@ -860,7 +861,7 @@
           "--workspace",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep,heap-verify,gc-stress",
+          "gc-mark-sweep,heap-safe,heap-verify,gc-stress",
           "--lib",
           "--tests",
           "--",
@@ -873,7 +874,7 @@
           "--lib",
           "--no-default-features",
           "--features",
-          "gc-mark-sweep"
+          "gc-mark-sweep,heap-safe"
         ],
         [
           "cargo",

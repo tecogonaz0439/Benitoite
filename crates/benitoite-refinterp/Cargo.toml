@@ -10,6 +10,9 @@ publish = false
 workspace = true
 
 [features]
+# 既定の構成は benitoite-vm の既定のヒープ（heap-safe）を選ぶ。
+# --no-default-features で外すと、unsafe を使う内部の層のヒープになる（benitoite-vm の Cargo.toml の注釈）。
+default = ["benitoite-vm/heap-safe"]
 gc-stress = [
     "benitoite-core/gc-stress",
     "benitoite-vm/gc-stress",
@@ -18,12 +21,12 @@ gc-stress = [
 
 [dependencies]
 benitoite-core = { path = "../benitoite-core" }
-benitoite-vm = { path = "../benitoite-vm" }
-benitoite-std = { path = "../benitoite-std" }
-benitoite-wasmhost = { path = "../benitoite-wasmhost" }
+benitoite-vm = { path = "../benitoite-vm", default-features = false, features = ["gc-mark-sweep"] }
+benitoite-std = { path = "../benitoite-std", default-features = false }
+benitoite-wasmhost = { path = "../benitoite-wasmhost", default-features = false }
 
 [dev-dependencies]
 benitoite-core = { path = "../benitoite-core", features = ["test-hooks"] }
-benitoite-vm = { path = "../benitoite-vm", features = ["test-hooks"] }
-benitoite-std = { path = "../benitoite-std", features = ["test-hooks"] }
+benitoite-vm = { path = "../benitoite-vm", default-features = false, features = ["gc-mark-sweep", "test-hooks"] }
+benitoite-std = { path = "../benitoite-std", default-features = false, features = ["test-hooks"] }
 wat = { workspace = true }

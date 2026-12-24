@@ -10,8 +10,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIGURATIONS = {
-    'heap': ['--no-default-features', '--features', 'gc-mark-sweep,heap-verify'],
-    'stress': ['--no-default-features', '--features', 'gc-mark-sweep,heap-verify,gc-stress'],
+    'heap': ['--no-default-features', '--features', 'gc-mark-sweep,heap-safe,heap-verify'],
+    'stress': ['--no-default-features', '--features', 'gc-mark-sweep,heap-safe,heap-verify,gc-stress'],
     'release': ['--release'],
 }
 

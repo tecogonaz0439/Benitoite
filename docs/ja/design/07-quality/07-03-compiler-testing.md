@@ -1,6 +1,6 @@
 # 処理系のテスト戦略
 
-> この文書は、[英語版](../../../design/07-quality/07-03-compiler-testing.md)（`docs/design/07-quality/07-03-compiler-testing.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-03-compiler-testing.md`（blob `2018a9d8c860600d47579621080d503f3ad33cdf`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/07-quality/07-03-compiler-testing.md)（`docs/design/07-quality/07-03-compiler-testing.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-03-compiler-testing.md`（blob `686d5e734707bc31558392bc120e7e18f238cd97`）。英語版を正とし、食い違うときは英語版に従う。
 
 
 ## 目的と範囲
@@ -353,14 +353,14 @@ dry-runはビルド・テスト・生成を行わず、水準・基準・変更�
 | 検査名 | 実行するもの・範囲 |
 |---|---|
 | fmt | `cargo fmt --all --check` |
-| lint_default | `cargo clippy --workspace --lib --bins --no-default-features --features gc-mark-sweep` と `cargo clippy --workspace --lib --tests --examples --no-default-features --features gc-mark-sweep`。先に dev-dependencies（`test-hooks`）なしでライブラリとバイナリを lint し、続いて src だけの変更でも tests と examples のコンパイルと lint を行う。benches は明示選択しない |
+| lint_default | `cargo clippy --workspace --lib --bins --no-default-features --features gc-mark-sweep,heap-safe` と `cargo clippy --workspace --lib --tests --examples --no-default-features --features gc-mark-sweep,heap-safe`。先に dev-dependencies（`test-hooks`）なしでライブラリとバイナリを lint し、続いて src だけの変更でも tests と examples のコンパイルと lint を行う。benches は明示選択しない |
 | lib_default | `cargo test --workspace --lib` |
 | tests_related | 上記の関係する統合テスト。未指定のworkは全統合ターゲット |
 | test_default_all | `cargo test --workspace --all-targets` |
-| test_heap_all | `cargo test --workspace --all-targets --no-default-features --features gc-mark-sweep,heap-verify` |
-| test_stress | `cargo test --workspace --lib --tests --no-default-features --features gc-mark-sweep,heap-verify,gc-stress` |
+| test_heap_all | `cargo test --workspace --all-targets --no-default-features --features gc-mark-sweep,heap-safe,heap-verify` |
+| test_stress | `cargo test --workspace --lib --tests --no-default-features --features gc-mark-sweep,heap-safe,heap-verify,gc-stress` |
 | doc_default | `cargo test --workspace --doc` |
-| lint_heap | `cargo clippy --workspace --all-targets --no-default-features --features gc-mark-sweep,heap-verify,alloc-stats` |
+| lint_heap | `cargo clippy --workspace --all-targets --no-default-features --features gc-mark-sweep,heap-safe,heap-verify,alloc-stats` |
 | source_rules | `crates/*/src/` の仮置きの許可・unsafeの許可位置と、`benitoite-vm` 以外のクレートの根の `#![forbid(unsafe_code)]`、`unsafe` を書かないヒープの層の根の禁止の検査 |
 | crate_deps | `cargo tree --offline --locked -e normal -p benitoite-core --target all --prefix none --format '{p}'` で禁止した依存（`wasmtime`・`mio`・`signal-hook`・`ureq`・`rustls`・`rustix` と `wasmtime-`・`signal-hook-`・`ureq-`・`rustls-`・`rustix-` で始まるパッケージ）がないこと、`cargo tree --offline --locked -e normal,features -p benitoite-cli` で通常の CLI ビルドに `test-hooks` が有効にならないこと、および `cargo tree --offline --locked -e normal,dev,features -p benitoite-bench` で `benitoite-bench` に `test-hooks` が有効にならないことを照合する |
 | skill_generated | gen_skillによる既存の再生成照合 |
@@ -379,7 +379,7 @@ dry-runはビルド・テスト・生成を行わず、水準・基準・変更�
 | release_stack | 名前の前置きで測定済みスタックの対象を release で一括実行。成功件数はちょうど 10 |
 | policy_selftest | `python3 -B scripts/check/test_policy.py`。中で `check.sh`・`check-heap.sh`・`fuzz-seed.sh`・`release/licenses.sh` に `bash -n` も行う |
 
-heap_local・stress_localは `--test` を必須とする。局所のlibテストは、`cargo test --workspace --lib --no-default-features --features gc-mark-sweep,heap-verify <フィルタ>`（または `-p <クレート>`）とgc-stressを加えた構成で直接走らせる。`BenitoiteFormal` の `scripts/check-formal.sh` の全体も、`check.sh` の外で直接走らせる。処理系（language implementation）の作業ツリーの場所は `BENITOITE_REPO` で渡し、既定は `BenitoiteFormal` と並ぶ `../Benitoite` である。
+heap_local・stress_localは `--test` を必須とする。局所のlibテストは、`cargo test --workspace --lib --no-default-features --features gc-mark-sweep,heap-safe,heap-verify <フィルタ>`（または `-p <クレート>`）とgc-stressを加えた構成で直接走らせる。`BenitoiteFormal` の `scripts/check-formal.sh` の全体も、`check.sh` の外で直接走らせる。処理系（language implementation）の作業ツリーの場所は `BENITOITE_REPO` で渡し、既定は `BenitoiteFormal` と並ぶ `../Benitoite` である。
 
 | 水準 | `--only` で許す検査名 |
 |---|---|
@@ -517,10 +517,10 @@ macOS の `peakRssBytes` は従来どおり `wait4` の `ru_maxrss`（待った�
 | 言語仕様の例 | `benitoite-cli` の `tests/spec_examples.rs`（後述の「言語仕様の例の検査」） | 言語仕様の例が、初回リリース版（first release）の文法の全体で読める |
 | 仕様の項目の集計 | `tools/spec-coverage/` の自己テストと本番の集計 | ゴールデンテスト（golden test）と仕様の節の対応を集計する道具（後述の「受け入れ例と仕様の項目の対応」）が正しく動き、テストの印が実在する節を指し、完了条件の索引に欠けがない |
 | 回収の強制 | `cargo test` を機能 `gc-stress` で実行する（後述の「ヒープとランタイムの確かめ方（初回リリース版）」） | 安全点（safepoint）ごとに必ず回収する設定でも、テストが通る |
-| 既定の構成の lint | 新水準の `lint_default` と互換指定の `rust` の両方: `cargo clippy --workspace --lib --bins --no-default-features --features gc-mark-sweep` と `cargo clippy --workspace --lib --tests --examples --no-default-features --features gc-mark-sweep` | `heap-verify` のない側のコードにも lint を掛ける。先に `test-hooks` なしでライブラリとバイナリを確かめ、続いて tests と examples のコンパイルと lint を行う |
-| 既定の構成のライブラリのテスト | `lib_default`: `cargo test --workspace --lib`。互換の `default_lib`: `cargo test --workspace --lib --no-default-features --features gc-mark-sweep` | 既定の構成（機能 `gc-mark-sweep` だけ）でも、ライブラリのテストが通る。Rust の work では `lib_default`、change では `test_default_all` に含める。旧名 `default_lib` は互換の only/full で保持し、長いテストは含めない |
+| 既定の構成の lint | 新水準の `lint_default` と互換指定の `rust` の両方: `cargo clippy --workspace --lib --bins --no-default-features --features gc-mark-sweep,heap-safe` と `cargo clippy --workspace --lib --tests --examples --no-default-features --features gc-mark-sweep,heap-safe` | `heap-verify` のない側のコードにも lint を掛ける。先に `test-hooks` なしでライブラリとバイナリを確かめ、続いて tests と examples のコンパイルと lint を行う |
+| 既定の構成のライブラリのテスト | `lib_default`: `cargo test --workspace --lib`。互換の `default_lib`: `cargo test --workspace --lib --no-default-features --features gc-mark-sweep,heap-safe` | 既定の構成（機能 `gc-mark-sweep` と `heap-safe`）でも、ライブラリのテストが通る。Rust の work では `lib_default`、change では `test_default_all` に含める。旧名 `default_lib` は互換の only/full で保持し、長いテストは含めない |
 | 仮置きの許可の残り | `scripts/check.sh` の中の検査 | `crates/*/src/` の `todo!()` のないファイルに、`AGENTS.md` の `todo!()` の仮置きのための許可が残っていない |
-| `unsafe_code` の語の場所 | `scripts/check.sh` の `check_unsafe_allows` | `source_rules`（互換指定では `rust`）で、二種類の場所を分けて確かめる。禁止の行のほかにこの語を書いてよいファイル（許可の例外）は、`crates/benitoite-vm/src/runtime/heap/core.rs`・`crates/benitoite-vm/src/runtime/heap/core/` の直下の Rust ファイル・`crates/benitoite-cli/tests/call_allocations.rs` に限る。`#![forbid(unsafe_code)]` の行を書くファイルは、`benitoite-vm` 以外のクレートの根（`crates/*/src/lib.rs` と `crates/benitoite-cli/src/main.rs`）と、`unsafe` を書かないヒープの層（`crates/benitoite-vm/src/runtime/heap/safe/`。機能 `heap-safe` で選ぶ試作で、既定のヒープではない）である。クレートの根には、その行が 1 行あり、この語を含むほかの行が無いことを求める。ヒープの層は許可の例外に含まない。根の `mod.rs` には、空行とコメント（行コメントと、入れ子を含むブロックコメント。ブロックコメントを閉じた行の残りは空白だけとし、同じ行に二つ目のコメントを書いても失敗になる）の後の最初の行として、ちょうど `#![forbid(unsafe_code)]` の行が要り、層の下でこの語を含む行は `#![forbid(unsafe_code)]` の行だけを認めるので、禁止を緩める属性（`allow`・`expect` など）は失敗になる。VM のヒープのモジュールがある木で層が欠けたときも失敗にする。欠落や外れたファイルと当たった行番号を示す。語を単語として探すので、これらのファイルの外ではコメントにもこの語を書かない。子のモジュール（module）への属性の継承や、`#[path]` で指定した子のファイルの場所は確かめない。確かめは文字列の検索で行い、Rust の構文を解析しない |
+| `unsafe_code` の語の場所 | `scripts/check.sh` の `check_unsafe_allows` | `source_rules`（互換指定では `rust`）で、二種類の場所を分けて確かめる。禁止の行のほかにこの語を書いてよいファイル（許可の例外）は、`crates/benitoite-vm/src/runtime/heap/core.rs`・`crates/benitoite-vm/src/runtime/heap/core/` の直下の Rust ファイル・`crates/benitoite-cli/tests/call_allocations.rs` に限る。`#![forbid(unsafe_code)]` の行を書くファイルは、`benitoite-vm` 以外のクレートの根（`crates/*/src/lib.rs` と `crates/benitoite-cli/src/main.rs`）と、`unsafe` を書かないヒープの層（`crates/benitoite-vm/src/runtime/heap/safe/`。機能 `heap-safe` で選ぶ既定のヒープ）である。クレートの根には、その行が 1 行あり、この語を含むほかの行が無いことを求める。ヒープの層は許可の例外に含まない。根の `mod.rs` には、空行とコメント（行コメントと、入れ子を含むブロックコメント。ブロックコメントを閉じた行の残りは空白だけとし、同じ行に二つ目のコメントを書いても失敗になる）の後の最初の行として、ちょうど `#![forbid(unsafe_code)]` の行が要り、層の下でこの語を含む行は `#![forbid(unsafe_code)]` の行だけを認めるので、禁止を緩める属性（`allow`・`expect` など）は失敗になる。VM のヒープのモジュールがある木で層が欠けたときも失敗にする。欠落や外れたファイルと当たった行番号を示す。語を単語として探すので、これらのファイルの外ではコメントにもこの語を書かない。子のモジュール（module）への属性の継承や、`#[path]` で指定した子のファイルの場所は確かめない。確かめは文字列の検索で行い、Rust の構文を解析しない |
 | Skill の生成物 | `cargo run -p benitoite-cli --example gen_skill` | 同梱の Agent Skill の生成物が、構文の章・標準ライブラリのソース（standard library source）・診断（diagnostic）の表から作り直したものと一致する |
 | 組み込みの関数の宣言の表の生成物 | `cargo run -p benitoite-std --example gen_builtin_catalog` | 宣言の表は `PARTS` の順に、番号に対応する名前・権限・引数の数を記録する。再生成してもファイルの内容が変わらない |
 | 依存のライセンス | cargo-deny の licenses の検査と許可する一覧の比較 | `scripts/release/about.toml` の `accepted` が `deny.toml` の `[licenses]` の `allow` と同じ並びであることと、依存するクレートのライセンスが、許可したライセンスの一覧に入っている（[cargo-deny](https://embarkstudios.github.io/cargo-deny/checks/licenses/index.html)） |
@@ -531,7 +531,7 @@ macOS の `peakRssBytes` は従来どおり `wait4` の `ru_maxrss`（待った�
 
 | lint | 検出するもの | 誤りにする理由 |
 |---|---|---|
-| `unsafe_code`（rustc。`deny` にする） | `unsafe` のブロックなど | 水準を `deny` にし、`benitoite-vm` 以外のクレートの根（`lib.rs` と CLI の `main.rs`）には `#![forbid(unsafe_code)]` を書く。処理系（language implementation）の本体ではヒープの内部の層（`crates/benitoite-vm/src/runtime/heap/core.rs` と `crates/benitoite-vm/src/runtime/heap/core/` の直下の Rust ファイル）でだけ `#[allow(unsafe_code)]` を書く。テストでは、確保を数える確保器（`crates/benitoite-cli/tests/call_allocations.rs`）にだけ書く。許す箇所は `AGENTS.md` の `#[allow]` を書いてよい箇所の表に載せる。`unsafe` を書かないヒープの層（`crates/benitoite-vm/src/runtime/heap/safe/`。機能 `heap-safe` の試作で、既定のヒープではない）は許す箇所ではなく、根の `mod.rs` に `#![forbid(unsafe_code)]` を書き、層の下では禁止を緩める属性を書かない。`scripts/check.sh` は `unsafe_code` の語を書いたファイルの場所と、`benitoite-vm` 以外のクレートの根の `#![forbid(unsafe_code)]` の有無を確かめる。振り分けのループで範囲の確かめを省くための `unsafe` は許さない（[仮想機械](../02-impl/02-08-vm.md)） |
+| `unsafe_code`（rustc。`deny` にする） | `unsafe` のブロックなど | 水準を `deny` にし、`benitoite-vm` 以外のクレートの根（`lib.rs` と CLI の `main.rs`）には `#![forbid(unsafe_code)]` を書く。処理系（language implementation）の本体では、機能 `heap-safe` を外した構成のヒープの内部の層（`crates/benitoite-vm/src/runtime/heap/core.rs` と `crates/benitoite-vm/src/runtime/heap/core/` の直下の Rust ファイル）でだけ `#[allow(unsafe_code)]` を書く。テストでは、確保を数える確保器（`crates/benitoite-cli/tests/call_allocations.rs`）にだけ書く。許す箇所は `AGENTS.md` の `#[allow]` を書いてよい箇所の表に載せる。`unsafe` を書かないヒープの層（`crates/benitoite-vm/src/runtime/heap/safe/`。機能 `heap-safe` の既定のヒープ）は許す箇所ではなく、根の `mod.rs` に `#![forbid(unsafe_code)]` を書き、層の下では禁止を緩める属性を書かない。`scripts/check.sh` は `unsafe_code` の語を書いたファイルの場所と、`benitoite-vm` 以外のクレートの根の `#![forbid(unsafe_code)]` の有無を確かめる。振り分けのループで範囲の確かめを省くための `unsafe` は許さない（[仮想機械](../02-impl/02-08-vm.md)） |
 | `wildcard_enum_match_arm` | 列挙型の `match` での `_` の分岐 | 構文木・値・命令の種類を加えたときに、処理の漏れを型の検査で見つけるため（[実装言語の比較](../08-appendix/08-01-implementation-language-comparison.md)） |
 | `unwrap_used`・`expect_used` | `Option`・`Result` の `unwrap`・`expect` | 失敗を panic にせず、`Result` で扱うため |
 | `panic`・`todo`・`unimplemented` | `panic!`・`todo!`・`unimplemented!` | panic は処理系の不具合（internal error）に限る（[ランタイム](../02-impl/02-09-runtime.md)の「panic 境界」）。作りかけの箇所を残さない |
@@ -565,14 +565,14 @@ macOS の `peakRssBytes` は従来どおり `wait4` の `ru_maxrss`（待った�
 
 ### ヒープとランタイムの確かめ方（初回リリース版）
 
-【決定】ヒープのモジュール（module）の `unsafe` と、タスク（task）とリソース（resource）の状態の扱いは、次のテストで確かめる。検査時期は前述の四水準と例外の表に従う。ヒープの不変条件の変更は、局所の既定・heap-verify・gc-stress と必要な長い対象・`scripts/check-heap.sh` を通す。VM 等で安全点（safepoint）を越える値を変える場合も局所の特殊構成を加える。nightly の Miri と到達可能性の長い比較は `check-heap.sh` に置く。heap/ のパスからは work/change の `heap_checks` を自動で選ぶが、コメントだけの変更は明示して絞れる。最後の関係状態への成功を引用できれば反復しない。GitHub Actions は使わない。
+【決定】ヒープのモジュール（module）の `unsafe` と、タスク（task）とリソース（resource）の状態の扱いは、次のテストで確かめる。検査時期は前述の四水準と例外の表に従う。ヒープの不変条件の変更は、局所の既定・heap-verify・gc-stress と必要な長い対象・`scripts/check-heap.sh` を通す。VM 等で安全点（safepoint）を越える値を変える場合も局所の特殊構成を加える。nightly の Miri と到達可能性の長い比較は `check-heap.sh` に置く。heap/ のパスからは work/change の `heap_checks` を自動で選ぶが、コメントだけの変更は明示して絞れる。最後の関係状態への成功を引用できれば反復しない。GitHub Actions は使わない。`scripts/check.sh` のヒープの構成（既定の構成の lint とライブラリのテスト、`lint_heap`、`test_heap_all`、`test_stress`、`heap_local`、`stress_local`）は、既定のヒープ（機能 `heap-safe`）を試す。`heap-safe` を外して建てる `unsafe` を使う内部の層は、`scripts/check-heap.sh` の三つの検査（mark-sweep の Miri、対象ごとの確保の Miri、到達可能性の長い比較）だけで試す。三つとも `-p benitoite-vm --no-default-features` で走らせる。
 
 | 確かめること | テストの種類 |
 |---|---|
 | ヒープのモジュール（module）と小さな VM のプログラムに未定義動作がない | ヒープの単体テスト（`runtime::heap::`）と代表的な VM の Miri テスト（`crates/benitoite-vm/tests/miri.rs` の `miri_tests::`）を Miri で実行する（`-p benitoite-vm --lib --test miri -- runtime::heap:: miri_tests::`）。Miri で動かせないテストは理由を添えて除く。VM のテストは、ヒープの `unsafe` のコードを VM の使い方で通す代表の形を選んだものだけを走らせ、別のスクリプトの全体を 10 分以内に収める |
 | 根（root）の数え漏れがない | 回収の強制。安全点（safepoint）ごとに必ず回収する設定で、ゴールデンテスト（golden test）と差分テスト（differential testing）を走らせる。長さに比例した生きている構造を持ち、安全点（safepoint）ごとに辿ると二次の時間になって終わらないケース（5 万要素のリストなど）は、実行器の中の一覧に名前で書いて回収の強制のビルドでだけ除き、除いた名前を示す |
 | ヒープの形が壊れていない | 機能 `heap-verify` の構成でのヒープの検証器。解放した領域を毒で埋める。値に確保の世代を持たせ、参照を作る前に生存を確かめる。文字列の対象を借りるときに UTF-8 として正しいかを確かめる |
-| 既定の構成でもライブラリのテストが通る | 機能 `gc-mark-sweep` だけ（`heap-verify` なし）のライブラリのテスト。work の `lib_default`、change の `test_default_all` で走らせる。水準なしの互換指定では `default_lib` を保つ |
+| 既定の構成でもライブラリのテストが通る | 既定の機能 `gc-mark-sweep` と `heap-safe`（`heap-verify` なし）のライブラリのテスト。work の `lib_default`、change の `test_default_all` で走らせる。水準なしの互換指定では `default_lib` を保つ |
 | 回収しない区間の外へ値を持ち出せない。別の実行のヒープの値を混ぜられない。作業用のスレッド（worker thread）へ値を渡せない | work の heap は doc_default でコンパイルの失敗のテストも行う。根（root）の保存領域を通して別のヒープの値を混ぜる誤りは、保存した値のヒープの番号の比較（すべてのビルド）の単体テスト |
 | 回収が、到達できる対象を残し、到達できない対象を除く | 確保・参照の書き換え・根（root）の追加と削除を無作為に組み合わせ、独立に計算した到達可能性と比べるテスト |
 | タスク（task）の状態とリソース（resource）の状態の組み合わせごとの遷移（[ランタイム](../02-impl/02-09-runtime.md)の「リソースの追跡」） | 段ごとの単体テスト（VM のスケジューラ（scheduler）とランタイム）。取り消しと完了の順序を入れ替えて、返却と解放（release）が一度ずつ行われることを確かめる |

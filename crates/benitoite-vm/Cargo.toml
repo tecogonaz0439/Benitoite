@@ -10,12 +10,14 @@ publish = false
 workspace = true
 
 [features]
-default = ["gc-mark-sweep"]
+default = ["gc-mark-sweep", "heap-safe"]
 gc-mark-sweep = []
 gc-stress = ["benitoite-core/gc-stress"]
 heap-verify = ["benitoite-core/heap-verify"]
 heap-per-object = []
-# unsafe を書かない内部の層の試作（世代付きの添字の表）。既定の構成には含めない。
+# unsafe を書かない内部の層（世代付きの添字の表。runtime/heap/safe/）。既定のヒープである。
+# --no-default-features --features gc-mark-sweep は、これを外して unsafe を使う内部の層（runtime/heap/core.rs）を選ぶ。
+# ほかのクレートは benitoite-vm を default-features = false で依存し、各クレートの既定の構成でこの機能を選ぶ。
 heap-safe = []
 test-hooks = ["benitoite-core/test-hooks"]
 
@@ -32,8 +34,8 @@ signal-hook-mio = { workspace = true }
 
 [dev-dependencies]
 benitoite-core = { path = "../benitoite-core", features = ["test-hooks"] }
-benitoite-vm = { path = ".", features = ["test-hooks"] }
-benitoite-std = { path = "../benitoite-std", features = ["test-hooks"] }
-benitoite-wasmhost = { path = "../benitoite-wasmhost" }
-benitoite-refinterp = { path = "../benitoite-refinterp" }
+benitoite-vm = { path = ".", default-features = false, features = ["gc-mark-sweep", "test-hooks"] }
+benitoite-std = { path = "../benitoite-std", default-features = false, features = ["test-hooks"] }
+benitoite-wasmhost = { path = "../benitoite-wasmhost", default-features = false }
+benitoite-refinterp = { path = "../benitoite-refinterp", default-features = false }
 wat = { workspace = true }

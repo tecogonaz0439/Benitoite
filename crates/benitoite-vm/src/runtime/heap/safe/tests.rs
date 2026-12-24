@@ -1,5 +1,6 @@
 //! `unsafe` を書かない内部の層の試験（機能 `heap-safe`）。
-//! 作成時の関門: 今のヒープの既定の構成は、根に入れなかった `Slot` を回収の後に読むと解放した対象を読む
+//! 作成時の関門: `unsafe` を使う内部の層の `gc-mark-sweep` だけの構成は、根に入れなかった `Slot` を回収の後に読むと
+//! 解放した対象を読む
 //! （`runtime::heap` の先頭の「安全の範囲」）。この層では世代の照合で必ず見つけ、決まった誤りにすることを、
 //! 公開の層の操作だけで確かめる。添字の再使用で別の対象を読む退行（同じ添字の取り違え）も捕まえる。
 
@@ -668,7 +669,7 @@ fn stale_string_slot(heap: &mut Heap) -> Slot {
 }
 
 // alloc_str_concat は一つ目の引数が文字列でなければ二つ目を読まない。二つ目が古い対象でも不具合を記録せず、
-// 確保もしない（既定の構成と同じ読み出しの規則）。
+// 確保もしない（`unsafe` を使う内部の層と同じ読み出しの規則）。
 #[test]
 fn concat_does_not_read_the_second_argument_after_a_non_string() {
     let mut heap = Heap::new(HeapConfig::default());

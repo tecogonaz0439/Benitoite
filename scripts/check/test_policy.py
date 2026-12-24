@@ -514,16 +514,16 @@ class PolicyTests(unittest.TestCase):
         expected = [
             ['cargo', 'fmt', '--all', '--check'],
             ['cargo', 'clippy', '--workspace', '--lib', '--bins',
-             '--no-default-features', '--features', 'gc-mark-sweep'],
+             '--no-default-features', '--features', 'gc-mark-sweep,heap-safe'],
             ['cargo', 'clippy', '--workspace', '--lib', '--tests',
-             '--examples', '--no-default-features', '--features', 'gc-mark-sweep'],
+             '--examples', '--no-default-features', '--features', 'gc-mark-sweep,heap-safe'],
             ['cargo', 'test', '--workspace', '--lib'],
             ['cargo', 'test', '--workspace', '--test', '*'],
             ['cargo', 'run', '-q', '-p', 'benitoite-cli', '--example', 'gen_skill'],
             ['cargo', 'run', '-q', '-p', 'benitoite-std', '--example', 'gen_builtin_catalog'],
         ]
         heap_lint = ['cargo', 'clippy', '--workspace', '--all-targets', '--no-default-features',
-                     '--features', 'gc-mark-sweep,heap-verify,alloc-stats']
+                     '--features', 'gc-mark-sweep,heap-safe,heap-verify,alloc-stats']
         fixture = json.loads(FIXTURE.read_text())
         for name, arguments, change in automatic_cases():
             with self.subTest(name=name):
@@ -639,8 +639,8 @@ class PolicyTests(unittest.TestCase):
                 self.assertEqual(self.box.calls(), [
                     ['cargo', 'test', '--workspace', *config, '--test', 'not_a_real_target',
                      '--test', 'name with spaces;$(false)']
-                    for config in ([], ['--no-default-features', '--features', 'gc-mark-sweep,heap-verify'],
-                                   ['--no-default-features', '--features', 'gc-mark-sweep,heap-verify,gc-stress'])
+                    for config in ([], ['--no-default-features', '--features', 'gc-mark-sweep,heap-safe,heap-verify'],
+                                   ['--no-default-features', '--features', 'gc-mark-sweep,heap-safe,heap-verify,gc-stress'])
                 ])
             self.box.env['POLICY_FAIL'] = '1'
             try:
@@ -1143,12 +1143,12 @@ class PolicyTests(unittest.TestCase):
                 ordinary = [c for c in self.box.calls() if '--ignored' not in c]
                 self.assertEqual(ordinary, [
                     ['cargo', 'fmt', '--all', '--check'],
-                    ['cargo', 'clippy', '--workspace', '--lib', '--bins', '--no-default-features', '--features', 'gc-mark-sweep'],
-                    ['cargo', 'clippy', '--workspace', '--lib', '--tests', '--examples', '--no-default-features', '--features', 'gc-mark-sweep'],
-                    ['cargo', 'clippy', '--workspace', '--all-targets', '--no-default-features', '--features', 'gc-mark-sweep,heap-verify,alloc-stats'],
+                    ['cargo', 'clippy', '--workspace', '--lib', '--bins', '--no-default-features', '--features', 'gc-mark-sweep,heap-safe'],
+                    ['cargo', 'clippy', '--workspace', '--lib', '--tests', '--examples', '--no-default-features', '--features', 'gc-mark-sweep,heap-safe'],
+                    ['cargo', 'clippy', '--workspace', '--all-targets', '--no-default-features', '--features', 'gc-mark-sweep,heap-safe,heap-verify,alloc-stats'],
                     ['cargo', 'test', '--workspace', '--all-targets'],
-                    ['cargo', 'test', '--workspace', '--all-targets', '--no-default-features', '--features', 'gc-mark-sweep,heap-verify'],
-                    ['cargo', 'test', '--workspace', '--lib', '--tests', '--no-default-features', '--features', 'gc-mark-sweep,heap-verify,gc-stress'],
+                    ['cargo', 'test', '--workspace', '--all-targets', '--no-default-features', '--features', 'gc-mark-sweep,heap-safe,heap-verify'],
+                    ['cargo', 'test', '--workspace', '--lib', '--tests', '--no-default-features', '--features', 'gc-mark-sweep,heap-safe,heap-verify,gc-stress'],
                     ['cargo', 'test', '--workspace', '--doc'],
                     ['cargo', 'run', '-q', '-p', 'benitoite-cli', '--example', 'gen_skill'],
                     ['cargo', 'run', '-q', '-p', 'benitoite-std', '--example', 'gen_builtin_catalog'],
@@ -1164,7 +1164,7 @@ class PolicyTests(unittest.TestCase):
                                    '--skip', 'export_standard_bodies',
                                    '--skip', 'export_annotation_rejection_sources']] * 2)
                 self.assertEqual([c[c.index('--features') + 1] for c in executions],
-                                 ['gc-mark-sweep,heap-verify', 'gc-mark-sweep,heap-verify,gc-stress'])
+                                 ['gc-mark-sweep,heap-safe,heap-verify', 'gc-mark-sweep,heap-safe,heap-verify,gc-stress'])
                 self.assertEqual(result.stdout.count('completed 2 long tests'), 2)
                 self.assertIn('selected checks passed', result.stdout)
         finally:
@@ -1187,10 +1187,10 @@ class PolicyTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             calls = self.box.calls()
             self.assertEqual(calls, [
-                ['cargo', 'clippy', '--workspace', '--all-targets', '--no-default-features', '--features', 'gc-mark-sweep,heap-verify,alloc-stats'],
+                ['cargo', 'clippy', '--workspace', '--all-targets', '--no-default-features', '--features', 'gc-mark-sweep,heap-safe,heap-verify,alloc-stats'],
                 ['cargo', 'test', '--workspace', '--all-targets'],
-                ['cargo', 'test', '--workspace', '--all-targets', '--no-default-features', '--features', 'gc-mark-sweep,heap-verify'],
-                ['cargo', 'test', '--workspace', '--lib', '--tests', '--no-default-features', '--features', 'gc-mark-sweep,heap-verify,gc-stress'],
+                ['cargo', 'test', '--workspace', '--all-targets', '--no-default-features', '--features', 'gc-mark-sweep,heap-safe,heap-verify'],
+                ['cargo', 'test', '--workspace', '--lib', '--tests', '--no-default-features', '--features', 'gc-mark-sweep,heap-safe,heap-verify,gc-stress'],
                 ['cargo', 'test', '--workspace', '--doc'],
                 ['cargo', 'deny', '--version'], ['cargo', 'deny', 'check', 'licenses'],
                 ['check-heap.sh'], *EXCHANGE_COMMANDS,
@@ -1508,7 +1508,7 @@ class IgnoredTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertEqual(self.box.calls(), [[
                     'cargo', 'test', '--workspace', '--no-default-features', '--features',
-                    'gc-mark-sweep,heap-verify' + (',gc-stress' if configuration == 'stress' else ''),
+                    'gc-mark-sweep,heap-safe,heap-verify' + (',gc-stress' if configuration == 'stress' else ''),
                     '--lib', '--tests', '--', '--ignored', '--skip', 'export_coverage',
                     '--skip', 'export_desugar_corpus', '--skip', 'export_standard_bodies',
                     '--skip', 'export_annotation_rejection_sources',

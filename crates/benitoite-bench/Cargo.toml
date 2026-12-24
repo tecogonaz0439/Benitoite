@@ -9,12 +9,17 @@ publish = false
 [lints]
 workspace = true
 
+[features]
+# 既定の構成は benitoite-vm の既定のヒープ（heap-safe）を選ぶ。
+# --no-default-features で外すと、unsafe を使う内部の層のヒープになる（benitoite-vm の Cargo.toml の注釈）。
+default = ["benitoite-vm/heap-safe"]
+
 [dev-dependencies]
-benitoite-cli = { path = "../benitoite-cli" }
+benitoite-cli = { path = "../benitoite-cli", default-features = false, features = ["gc-mark-sweep"] }
 benitoite-core = { path = "../benitoite-core" }
-benitoite-std = { path = "../benitoite-std" }
-benitoite-vm = { path = "../benitoite-vm" }
-benitoite-wasmhost = { path = "../benitoite-wasmhost" }
+benitoite-std = { path = "../benitoite-std", default-features = false }
+benitoite-vm = { path = "../benitoite-vm", default-features = false, features = ["gc-mark-sweep"] }
+benitoite-wasmhost = { path = "../benitoite-wasmhost", default-features = false }
 serde_json = { workspace = true }
 sha2 = { workspace = true }
 wasm-encoder = { workspace = true }

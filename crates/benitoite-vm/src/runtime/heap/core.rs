@@ -96,7 +96,7 @@ struct Life {
 }
 
 /// 対象の頭。種類、長さ、印（マーク・スイープ）、
-/// 既定の構成では確保の通し番号を、`heap-verify` の構成では確保の世代を持つ。
+/// `heap-verify` のない構成では確保の通し番号を、`heap-verify` の構成では確保の世代を持つ。
 /// `heap-verify` の構成の通し番号は、生存対象の記録に置く。
 #[repr(C, align(16))]
 pub(super) struct ObjHeader {
@@ -229,7 +229,7 @@ impl HeapCore {
         self.header(value).map(|head| head.kind)
     }
     /// 生きている対象（最後の回収で根から辿れた対象か、その後に作った対象）にだけ呼ぶ。
-    /// そうでない対象に呼ぶと、既定の構成では解放した領域を読む（H4・H5）。
+    /// そうでない対象に呼ぶと、`gc-mark-sweep` だけの構成では解放した領域を読む（H4・H5）。
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub(super) fn object_id(&self, value: Value<'_>) -> Option<ObjId> {

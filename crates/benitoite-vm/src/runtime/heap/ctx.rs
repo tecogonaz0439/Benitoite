@@ -52,7 +52,7 @@ impl<'e> DerefMut for NoGcCtx<'e> {
 }
 
 /// 区間の中で、確保の関数と並べて読める文字列の中身（`ValueCtx::str_arg`）。`str` へ参照を外す。
-/// 既定の構成は対象の中身を区間の終わりまで借り（H1）、機能 `heap-safe` の構成は中身を写して持つ。
+/// 機能 `heap-safe` を外した構成は対象の中身を区間の終わりまで借り（H1）、`heap-safe` の構成（既定）は中身を写して持つ。
 ///
 /// 区間の外へ持ち出す（H3）:
 ///
@@ -515,7 +515,7 @@ impl Heap {
     }
     /// 安全点で回収する。`roots` は、この先使う `Slot` をすべて辿る（不変条件 H4）。
     /// `roots` が辿らなかった `Slot` を、この呼び出しの後に読んではならない。読むと解放した対象を読むことがある
-    /// （モジュールの先頭の「安全の範囲」）。既定の構成では、この誤りを見つけない。
+    /// （モジュールの先頭の「安全の範囲」）。`gc-mark-sweep` だけの構成では、この誤りを見つけない。
     pub fn collect(&mut self, roots: &dyn Trace) {
         #[cfg(not(feature = "heap-safe"))]
         self.core.collect(roots);
@@ -571,7 +571,7 @@ impl<'e> NoGcCtx<'e> {
     /// 食い違えば不具合を記録して `Value::Unit` を返す。
     /// `s` は、最後の回収で根から辿れた `Slot` か、その回収の後に書いた `Slot` でなければならない（H4）。
     /// そうでない `Slot` を読むと、`heap-verify` の構成では不具合を記録して `Value::Unit` を返し、
-    /// 既定の構成では解放した対象を読む（モジュールの先頭の「安全の範囲」）。
+    /// `gc-mark-sweep` だけの構成では解放した対象を読む（モジュールの先頭の「安全の範囲」）。
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub fn load(&self, s: &Slot) -> Value<'e> {
@@ -604,7 +604,7 @@ impl<'e> NoGcCtx<'e> {
     /// `src` の値を読み、`src` を空にする。最後の使用の読み出しに使う。
     /// `src` は、最後の回収で根から辿れた `Slot` か、その後に書いた `Slot` でなければならない（H4）。
     /// そうでない `Slot` を読むと、`heap-verify` の構成では不具合を記録して `Value::Unit` を返し、
-    /// 既定の構成では解放した対象を読む（モジュールの先頭の「安全の範囲」）。
+    /// `gc-mark-sweep` だけの構成では解放した対象を読む（モジュールの先頭の「安全の範囲」）。
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub fn take(&self, src: &mut Slot) -> Value<'e> {
@@ -665,7 +665,7 @@ impl<'e> ValueCtx<'e> {
         self.core.same_object(a, b)
     }
     /// 生きている対象（最後の回収で根から辿れた対象か、その後に作った対象）の識別を返す。
-    /// 生きていない対象に呼ぶと、既定の構成では解放した領域を読む（モジュールの先頭の「安全の範囲」）。
+    /// 生きていない対象に呼ぶと、`gc-mark-sweep` だけの構成では解放した領域を読む（モジュールの先頭の「安全の範囲」）。
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub fn object_id(&self, v: Value<'e>) -> Option<ObjId> {
@@ -1941,8 +1941,8 @@ mod tests {
         assert!(heap.take_fault().is_none());
     }
 
-    // 中身を離して持つ引数（`str_arg`・`bytes_arg`）を持ったまま確保を続け、後で読み直す。既定の構成は対象の
-    // 中身を区間の終わりまで借りる（H1）ので、Miri でも確かめる（check-heap.sh の対象）。同じ文字列を二つの
+    // 中身を離して持つ引数（`str_arg`・`bytes_arg`）を持ったまま確保を続け、後で読み直す。`heap-safe` を外した構成は
+    // 対象の中身を区間の終わりまで借りる（H1）ので、Miri でも確かめる（check-heap.sh の対象）。同じ文字列を二つの
     // 引数として持つ場合、バイト列の引数から `alloc_bytes_with` で結果を作る場合、`alloc_str_concat` も含める。
     #[test]
     fn held_arguments_survive_later_allocations_and_feed_new_values() {

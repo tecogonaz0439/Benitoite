@@ -304,7 +304,7 @@ def main():
         final_artifacts[str(p)] = artifact
     document = {"schema_version": 2, "quick": args.quick, "platform": platform.platform(),
                 "head": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
-                "profile": profile, "default_features": True, "features": ["gc-mark-sweep"],
+                "profile": profile, "default_features": True, "features": ["gc-mark-sweep", "heap-safe"],
                 "final_binaries": final_artifacts,
                 "configuration_source": "default Cargo build" if not args.benitoite and not args.cost_example else "caller-supplied binaries; profile/features declared by caller",
                 "source_sha256": {str(p.relative_to(ROOT)): digest(p) for p in [
