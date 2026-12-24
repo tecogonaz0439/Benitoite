@@ -166,6 +166,9 @@ pub(super) struct HeapCore {
     current_bytes: u64,
     /// 読み出し（`&self`）が古い参照を記録するので内部の可変性で持つ。
     fault: RefCell<Option<HeapFault>>,
+    /// `fault` が不具合を持つか。命令ごとの確かめ（`take_fault_in_epoch`）が、借用を取らずに読むためのもの。
+    /// `fault` を書く所（`record_fault`・`take_fault`・`take_fault_in_epoch`）だけが合わせて書く。
+    faulted: Cell<bool>,
     /// ヒープの番号を払い出せなかった（H9）。確保と `Slot` の読み出しを断る。
     exhausted: bool,
 }
@@ -205,6 +208,7 @@ impl HeapCore {
             stats: HeapStats::default(),
             current_bytes: 0,
             fault: RefCell::new(None),
+            faulted: Cell::new(false),
             exhausted: heap_no.is_none(),
         };
         if core.exhausted {
@@ -245,6 +249,7 @@ impl HeapCore {
                 kind,
                 detail: format!("{head} ({kind:?}): {detail}"),
             });
+            self.faulted.set(true);
         }
     }
 
@@ -255,6 +260,7 @@ impl HeapCore {
     }
 
     pub(super) fn take_fault(&mut self) -> Option<HeapFault> {
+        self.faulted.set(false);
         self.fault.get_mut().take()
     }
 
@@ -263,6 +269,16 @@ impl HeapCore {
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub(super) fn take_fault_in_epoch(&self) -> Option<HeapFault> {
+        if !self.faulted.get() {
+            return None;
+        }
+        self.take_recorded_fault()
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn take_recorded_fault(&self) -> Option<HeapFault> {
+        self.faulted.set(false);
         self.fault.borrow_mut().take()
     }
 
