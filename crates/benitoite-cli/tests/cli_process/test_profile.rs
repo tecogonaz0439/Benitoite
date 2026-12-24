@@ -342,6 +342,71 @@ fn doc_examples_have_frames_named_after_their_identifiers() {
     }
 }
 
+// 入口の関数に検査の誤りがあり、通る `run` の doc の例を持つファイル。
+const DOC_WITH_BROKEN_ENTRY: &str = "\
+//! ```benitoite
+//! import Benitoite.Unofficial.IO.Console
+//! function main() -> Unit uses Console.Write
+//!   Console.writeLine(\"doc output\")
+//! end function
+//! ```
+//! ```output
+//! doc output
+//! ```
+function broken() -> Integer
+  return \"text\"
+end function
+@test
+function ordinary() -> Unit uses Assert.Check
+  Assert.equal(actual: 1, expected: 1)
+end function
+";
+
+// 関門: `test --doc` の doc の例の準備（例の検査、脱糖とコード生成）の段の時間も、入口の準備の段に同じ名前で足す
+// （設計書 02-11「Test execution」、06-01「Run profile」の `stages`）。入口の検査が誤りで入口のコンパイルが走らない
+// ファイルでは、`--doc` を付けたときだけ、例の準備の `desugar`・`codegen` の段がある。`--doc` の起動は入口の誤りで
+// 全体を断るので `checkError`、付けない起動は誤りの入口を除いて終わるので `completed` である。
+#[test]
+fn doc_example_preparation_adds_its_stage_times() {
+    let directory = TestDirectory::new();
+    directory.write("lib.bnt", DOC_WITH_BROKEN_ENTRY);
+    let mut compiled = super::run_profile::CHECK_STAGES.to_vec();
+    compiled.extend(["desugar", "codegen"]);
+    for (doc, kind, stages) in [
+        (
+            false,
+            "completed",
+            super::run_profile::CHECK_STAGES.to_vec(),
+        ),
+        (true, "checkError", compiled),
+    ] {
+        let mut options = CALLS.to_vec();
+        if doc {
+            options.push("--doc");
+        }
+        let output = test_in(directory.path(), &options, &["lib.bnt"]);
+        assert_eq!(exit_code(&output), 2, "{doc}: {output:?}");
+        let profile = read(directory.path());
+        assert_profile_shape(&profile, "doc stages");
+        assert_eq!(
+            profile["end"],
+            json!({"kind": kind, "exitStatus": 2}),
+            "{doc}"
+        );
+        assert_eq!(profile["tests"], json!([]), "{doc}");
+        let names: Vec<&str> = profile["stages"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|stage| {
+                assert!(stage["time"].is_u64(), "{stage}");
+                stage["name"].as_str().unwrap()
+            })
+            .collect();
+        assert_eq!(names, stages, "{doc}");
+    }
+}
+
 const SPINS: &str = "\
 import Benitoite.Unofficial.IO.File
 

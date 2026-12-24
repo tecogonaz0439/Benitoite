@@ -380,17 +380,21 @@ pub(super) fn check_function_timed(d: &mut Decls<'_>, f: &FnDecl) {
         check_function(d, f);
         return;
     };
+    // `check_function` が本体を検査するのと同じ条件のときだけ時計を読む（検査しない本体は時間の行を作らない）。
     let binding = f
         .body
         .as_ref()
         .and(d.binding(f.id))
         .filter(|id| !d.invalid.contains(id))
-        .filter(|id| !d.candidate_probe || d.candidate_bindings.contains(id));
+        .filter(|id| !d.candidate_probe || d.candidate_bindings.contains(id))
+        .filter(|id| d.out.decl_types.get(*id).is_some());
+    let Some(binding) = binding else {
+        check_function(d, f);
+        return;
+    };
     let started = timer.now();
     check_function(d, f);
-    if let Some(binding) = binding {
-        timer.body(binding, started);
-    }
+    timer.body(binding, started);
 }
 
 pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {

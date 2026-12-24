@@ -1556,10 +1556,11 @@ fn allocations_at_the_start_are_sampled_at_the_start_of_main() {
 }
 
 // 関門: タスクの取り消しで、捕えた継続が `resume` されずに捨てられると、`dropped` に数える（設計書 02-08「Profiler
-// sampling」の操作の回数）。負けたタスクは継続を捕えた節の中で長く眠り、勝つタスクが少し後に終わって取り消す。
+// sampling」の操作の回数）。負けたタスクは継続を捕えた節の中で印を立ててから長く眠り、勝つタスクは印が立つまで
+// 短く眠り直してから終わって取り消す。実時間の長さの競りに依らず、負けるタスクが節に入った後に勝つタスクが返る。
 #[test]
 fn a_continuation_dropped_by_task_cancellation_is_counted_as_dropped() {
-    let source = "import Benitoite.Unofficial.IO.Clock\neffect Ask\n  function ask(value: Integer) -> Integer\nend effect\nfunction slow() -> Integer uses Clock.Time\n  return handle\n    ask(1)\n  with\n    case ask(n) ->\n      Clock.sleep(3600000)\n      resume(n)\n  end handle\nend function\nfunction quick() -> Integer uses Clock.Time\n  Clock.sleep(1)\n  return 2\nend function\nfunction main() -> Unit uses Clock.Time, State\n  bind winner <- Task.race([lambda() return slow() end lambda, lambda() return quick() end lambda])\n  return ()\nend function\n";
+    let source = "import Benitoite.Unofficial.IO.Clock\neffect Ask\n  function ask(value: Integer) -> Integer\nend effect\nfunction slow(entered: Reference[Boolean]) -> Integer uses Clock.Time, State\n  return handle\n    ask(1)\n  with\n    case ask(n) ->\n      Reference.set(reference: entered, value: true)\n      Clock.sleep(3600000)\n      resume(n)\n  end handle\nend function\nfunction quick(entered: Reference[Boolean]) -> Integer uses Clock.Time, State\n  Clock.sleep(1)\n  if Reference.get(entered) then return 2 end if\n  return quick(entered)\nend function\nfunction main() -> Unit uses Clock.Time, State\n  bind entered <- Reference.new(false)\n  bind winner <- Task.race([lambda() return slow(entered) end lambda, lambda() return quick(entered) end lambda])\n  return ()\nend function\n";
     let program = compiled(source);
     let (step, _, _, _, resolved) =
         run_allocations(&program, 1 << 30, 2_500, HeapConfig::default(), None);

@@ -666,6 +666,9 @@ struct Prepared {
     config_snapshot: Option<benitoite_core::modules::settings::ConfigSnapshot>,
     result: CheckResult,
     compiled: Option<Result<Compiled, PrepareError>>,
+    /// 測るときの、脱糖とコード生成の段の時間（段の名前、ナノ秒）。準備が実装の限界や処理系の不具合で
+    /// 失敗しても、走った段の時間を残す（`run` と同じ）
+    compile_stages: Vec<(&'static str, u64)>,
     inspection: Option<Result<TestInspection, InternalError>>,
 }
 
@@ -692,8 +695,6 @@ struct Compiled {
     input: RunInput,
     limits: ExecutionLimits,
     proof_steps: Option<Result<serde_json::Value, InternalError>>,
-    /// 測るときの、脱糖とコード生成の段の時間（段の名前、ナノ秒）
-    stages: Vec<(&'static str, u64)>,
 }
 
 // 原型を全件確認した一覧だけを実行へ渡し、先のテストの後で欠落に気付くことを防ぐ
@@ -924,9 +925,7 @@ impl<'a> Runner<'a> {
             profile.add_stages(&crate::cli::profile::check_stages(
                 prepared.check_profile.as_ref(),
             ));
-            if let Some(Ok(compiled)) = &prepared.compiled {
-                profile.add_stages(&compiled.stages);
-            }
+            profile.add_stages(&prepared.compile_stages);
         }
     }
 
@@ -1278,7 +1277,7 @@ impl<'a> Runner<'a> {
                 source: Some(test.location.file),
                 line: sources
                     .get(test.location.file)
-                    .map(|source| source.line_col(test.location.start).line),
+                    .map(|source| source.line_of(test.location.start)),
             });
         // 測らないときは時計を読まない。
         let started = frame.is_some().then(std::time::Instant::now);
@@ -1529,6 +1528,7 @@ fn prepare(
         None
     };
     let mut compiled = None;
+    let mut compile_stages = Vec::new();
     if let PrepareMode::Execute { allowed, preflight } = mode
         && let (Some(program), Some(file), None) = (
             checked.program.as_ref(),
@@ -1536,7 +1536,7 @@ fn prepare(
             prelude_error(&checked),
         )
     {
-        compiled = Some(compile_tests(
+        let (result, stages) = compile_tests(
             program,
             file,
             &checked,
@@ -1544,7 +1544,9 @@ fn prepare(
             allowed,
             preflight.map(|_| &details.proof_step_aliases),
             clock,
-        ));
+        );
+        compiled = Some(result);
+        compile_stages = stages;
     }
     Prepared {
         check_profile: details.check_profile,
@@ -1562,6 +1564,7 @@ fn prepare(
             program: None,
         },
         compiled,
+        compile_stages,
         inspection,
     }
 }
@@ -1574,12 +1577,19 @@ fn compile_tests(
     allowed: Option<&EffectLimit>,
     preflight: Option<&ProofStepAliases>,
     clock: Option<&dyn pipeline::check_profile::CheckClock>,
-) -> Result<Compiled, PrepareError> {
-    let tests = collect_tests(program, file).map_err(|error| PrepareError::Internal {
-        stage: error.stage,
-        message: error.message,
-    })?;
-    compile_selected(
+) -> (Result<Compiled, PrepareError>, Vec<(&'static str, u64)>) {
+    let mut stages = Vec::new();
+    let tests = match collect_tests(program, file) {
+        Ok(tests) => tests,
+        Err(error) => {
+            let error = PrepareError::Internal {
+                stage: error.stage,
+                message: error.message,
+            };
+            return (Err(error), stages);
+        }
+    };
+    let compiled = compile_selected(
         program,
         tests,
         checked,
@@ -1590,7 +1600,9 @@ fn compile_tests(
             clock,
         },
         Ok,
-    )
+        &mut stages,
+    );
+    (compiled, stages)
 }
 
 /// 試験のコンパイルの前の照合と、段の時間の時計。
@@ -1608,6 +1620,7 @@ fn compile_selected(
     input: Option<&mut EntryInput<'_>>,
     checks: CompileChecks<'_>,
     location: impl Fn(Span) -> Result<Span, InternalError>,
+    stages: &mut Vec<(&'static str, u64)>,
 ) -> Result<Compiled, PrepareError> {
     let CompileChecks {
         allowed,
@@ -1615,8 +1628,8 @@ fn compile_selected(
         clock,
     } = checks;
     let sources = &checked.sources;
-    // 測るときは、脱糖とコード生成の段の時間を測る（06-01「Run profile」の `stages`）。
-    let mut stages = Vec::new();
+    // 測るときは、脱糖とコード生成の段の時間を `stages` に足す（06-01「Run profile」の `stages`）。準備が
+    // 失敗しても走った段の時間は呼び手に残る。
     let mut stage = |name: &'static str, started: Option<u64>| {
         if let (Some(clock), Some(started)) = (clock, started) {
             stages.push((name, clock.now_nanos().saturating_sub(started)));
@@ -1712,7 +1725,6 @@ fn compile_selected(
         limits,
         proof_steps: preflight
             .map(|aliases| report::preflight_proof_steps(checked, aliases, location)),
-        stages,
     })
 }
 

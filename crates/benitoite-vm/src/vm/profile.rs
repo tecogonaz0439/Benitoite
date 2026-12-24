@@ -2014,7 +2014,7 @@ fn resolve_frame(
 }
 
 fn span_line(program: &CompiledProgram, span: benitoite_core::base::Span) -> Option<u32> {
-    Some(program.sources.get(span.file)?.line_col(span.start).line)
+    Some(program.sources.get(span.file)?.line_of(span.start))
 }
 
 #[cfg(test)]

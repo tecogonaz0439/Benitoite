@@ -236,7 +236,8 @@ pub(super) fn prepare_examples(
                 && executable(&example.expectation)
                 && !is_error
             {
-                match compile_selected(
+                let mut compile_stages = Vec::new();
+                let compiled_example = compile_selected(
                     program,
                     selected,
                     &checked,
@@ -252,9 +253,12 @@ pub(super) fn prepare_examples(
                             internal("preflight location missing from doc source map")
                         })
                     },
-                ) {
+                    &mut compile_stages,
+                );
+                // 準備が失敗しても、走った段の時間を残す。
+                crate::cli::profile::add_stages(&mut batch.stages, &compile_stages);
+                match compiled_example {
                     Ok(value) => {
-                        crate::cli::profile::add_stages(&mut batch.stages, &value.stages);
                         compiled = Some(value);
                     }
                     Err(PrepareError::Limit(mut errors)) => {

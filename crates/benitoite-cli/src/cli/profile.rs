@@ -949,7 +949,7 @@ pub fn check_profile_value(input: &CheckProfileInput<'_>) -> Value {
                 span.file,
                 sources
                     .get(span.file)
-                    .map(|source| source.line_col(span.start).line),
+                    .map(|source| source.line_of(span.start)),
             )
         })
     };

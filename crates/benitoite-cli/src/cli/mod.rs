@@ -1385,7 +1385,8 @@ fn execute_script(
             Err(end) => *end,
             Ok(()) => {
                 let externals = statistics.execution(limits, None, 0, &entry.display_name);
-                let execution = std::time::Instant::now();
+                // 測らないときは時計を読まない。
+                let execution = options.profiler.is_some().then(std::time::Instant::now);
                 let end = run::run_program(
                     &program,
                     run::RunEnv {
@@ -1410,10 +1411,12 @@ fn execute_script(
                         profiler: options.profiler.as_ref().map(|profiler| profiler.config),
                     },
                 );
-                record.stages.push((
-                    "execute",
-                    u64::try_from(execution.elapsed().as_nanos()).unwrap_or(u64::MAX),
-                ));
+                if let Some(execution) = execution {
+                    record.stages.push((
+                        "execute",
+                        u64::try_from(execution.elapsed().as_nanos()).unwrap_or(u64::MAX),
+                    ));
+                }
                 end
             }
         };

@@ -74,13 +74,7 @@ impl Source {
     /// バイトの位置を行と列に変換する。ファイルの先頭の BOM は 1 行目の列に数えない。
     /// 位置が内容の長さを超えるときは、最後の行の末尾の行と列を返す。
     pub fn line_col(&self, pos: BytePos) -> LineCol {
-        let requested_pos = usize::try_from(pos.0).unwrap_or(usize::MAX);
-        let clamped_pos = requested_pos.min(self.text.len());
-        let position = u32::try_from(clamped_pos).unwrap_or(u32::MAX);
-        let line_index = self
-            .line_starts
-            .partition_point(|start| start.0 <= position)
-            .saturating_sub(1);
+        let (clamped_pos, line_index) = self.line_index(pos);
         let line_start = self
             .line_starts
             .get(line_index)
@@ -104,6 +98,28 @@ impl Source {
                 .saturating_add(1),
             column: column_count.saturating_add(1),
         }
+    }
+
+    /// バイトの位置の行（1 から数える）。`line_col` の行と同じ値を、行の表の二分探索だけで求め、列を数えない。
+    /// 列の数え方は位置から先の内容を読むので、行だけが要る所（プロファイルの行）で位置ごとに内容を読み直さない
+    /// ために分けた。位置が内容の長さを超えるときは、最後の行を返す。
+    pub fn line_of(&self, pos: BytePos) -> u32 {
+        let (_, line_index) = self.line_index(pos);
+        u32::try_from(line_index)
+            .unwrap_or(u32::MAX)
+            .saturating_add(1)
+    }
+
+    // 内容の長さで切り詰めた位置と、0 から数えた行の添字。`line_col` と `line_of` が同じ行を返すように一つにした。
+    fn line_index(&self, pos: BytePos) -> (usize, usize) {
+        let requested_pos = usize::try_from(pos.0).unwrap_or(usize::MAX);
+        let clamped_pos = requested_pos.min(self.text.len());
+        let position = u32::try_from(clamped_pos).unwrap_or(u32::MAX);
+        let line_index = self
+            .line_starts
+            .partition_point(|start| start.0 <= position)
+            .saturating_sub(1);
+        (clamped_pos, line_index)
     }
 
     /// 1 から数えた行番号の行の内容。改行（LF と、CR LF の CR）と、1 行目の先頭の BOM を含まない。
@@ -273,6 +289,29 @@ mod tests {
             source.line_col(BytePos(100)),
             LineCol { line: 2, column: 3 }
         );
+    }
+
+    #[test]
+    fn line_of_is_the_line_of_line_col_at_every_position() {
+        let texts: [&[u8]; 6] = [
+            b"",
+            b"a\nbc\n\nd",
+            b"\xEF\xBB\xBFx\ny",
+            b"a\r\nb\r\n",
+            b"a\xFFb\n\xE3\x81\n\xE3\x81\x82z",
+            b"\n\n\n",
+        ];
+        for text in texts {
+            let source = Source::new("lines.bnt".to_owned(), SourceKind::User, text.to_vec());
+            let end = u32::try_from(text.len()).unwrap();
+            for pos in (0..=end.saturating_add(2)).chain([u32::MAX]) {
+                assert_eq!(
+                    source.line_of(BytePos(pos)),
+                    source.line_col(BytePos(pos)).line,
+                    "{text:?} at {pos}"
+                );
+            }
+        }
     }
 
     #[test]

@@ -275,3 +275,78 @@ fn a_run_profile_has_the_check_and_compile_stages_before_execute() {
             .all(|stage| stage["time"].is_u64())
     );
 }
+
+// 篩型を持つ標準ライブラリの関数（`List.map`・`List.filter`）と、篩型の利用者の関数を呼ぶ入口。
+const STANDARD: &str = "\
+function main() -> Unit
+  bind xs <- List.map(xs: [1, 2, 3], f: lambda(value: Integer) -> Integer
+    return value + 1
+  end lambda)
+  bind ys <- List.filter(xs: xs, p: lambda(value: Integer) -> Boolean
+    return value > 2
+  end lambda)
+  bind _ <- shift(3)
+  return ()
+end function
+function shift(x: Integer{v | v > 0}) -> Integer{v | v > 1}
+  return x + 1
+end function
+";
+
+// 関門: 利用者の本体から届く標準ライブラリの本体は検査され、`library` が真の行を持つ。行の源は `sources` の
+// `kind` が `prelude` のソースで、`library` が偽の行の歩数の和だけが検査の報告の `proofSteps` と等しい。標準
+// ライブラリの本体は篩の義務を作らない（設計書 02-05「Constraint solving」）ので、
+// `library` が真の行の葉と歩数は 0 で、`topLeaves` は標準ライブラリの葉を持たない（設計書 06-01「Check profile」）。
+#[test]
+fn reached_standard_library_bodies_have_library_rows_without_obligations() {
+    let directory = script("main.bnt", STANDARD);
+    let output = check_in(
+        directory.path(),
+        &["--report=json", "--profiler-output=c.json", "main.bnt"],
+    );
+    assert_eq!(exit_code(&output), 0, "{output:?}");
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    let profile = read(directory.path(), "c.json");
+    let (adopted, work) = assert_shape(&profile, "standard");
+    assert_eq!(json!(adopted), report["proofSteps"]["totalUsed"]);
+    assert_eq!(json!(work), report["proofSteps"]["work"]["totalUsed"]);
+    assert!(adopted > 0, "{profile}");
+    let kinds: std::collections::HashMap<&str, &str> = profile["sources"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|source| {
+            (
+                source["id"].as_str().unwrap(),
+                source["kind"].as_str().unwrap(),
+            )
+        })
+        .collect();
+    let mut library: Vec<&str> = Vec::new();
+    for body in profile["bodies"].as_array().unwrap() {
+        let kind = kinds[body["source"].as_str().unwrap()];
+        assert_eq!(
+            body["library"].as_bool().unwrap(),
+            kind == "prelude",
+            "{body}"
+        );
+        if body["library"] == true {
+            library.push(body["symbol"].as_str().unwrap());
+            assert_eq!(body["kind"], "function", "{body}");
+            assert_eq!(body["leaves"], 0, "{body}");
+            assert_eq!(
+                (&body["steps"]["adopted"], &body["steps"]["work"]),
+                (&json!(0), &json!(0)),
+                "{body}"
+            );
+        }
+    }
+    library.sort_unstable();
+    assert_eq!(library, ["filter", "filterFrom", "map", "mapFrom"]);
+    assert!(row(&profile, "shift")["steps"]["adopted"].as_u64().unwrap() > 0);
+    let leaves = profile["topLeaves"].as_array().unwrap();
+    assert!(!leaves.is_empty(), "{profile}");
+    for leaf in leaves {
+        assert_eq!(kinds[leaf["source"].as_str().unwrap()], "user", "{leaf}");
+    }
+}

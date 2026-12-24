@@ -175,7 +175,7 @@ pub(super) fn execute_example(
                         .checked
                         .sources
                         .get(main.test.location.file)
-                        .map(|source| source.line_col(main.test.location.start).line),
+                        .map(|source| source.line_of(main.test.location.start)),
                 });
             // 測らないときは時計を読まない。
             let started = frame.is_some().then(std::time::Instant::now);
