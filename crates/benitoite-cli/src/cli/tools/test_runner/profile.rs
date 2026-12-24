@@ -22,6 +22,8 @@ pub(super) struct TestProfile {
     // `sources` の識別子の接頭辞（`t<入口>`、doc の例は `t<入口>:d<例>`）から、その表の前に並んだソースの数へ
     offsets: HashMap<String, usize>,
     execute_nanos: Option<u64>,
+    // 入口ごとの準備の段の時間を、同じ段の名前で足したもの（段の順）
+    stages: Vec<(&'static str, u64)>,
     parts: Vec<ProfilePart>,
     tests: Vec<(usize, TestOutcome)>,
     // 実行の前に全体を断った（06-01「Run profile」の `end.kind` の `checkError`）
@@ -36,6 +38,7 @@ impl TestProfile {
             sources: Vec::new(),
             offsets: HashMap::new(),
             execute_nanos: None,
+            stages: Vec::new(),
             parts: Vec::new(),
             tests: Vec::new(),
             rejected: false,
@@ -51,6 +54,11 @@ impl TestProfile {
             .insert(target_id.to_owned(), self.sources.len());
         self.sources
             .extend(profile::sources_value(sources, target_id));
+    }
+
+    /// 入口の準備の段の時間を、同じ段の名前で足す（設計書 02-11「Test execution」）。
+    pub(super) fn add_stages(&mut self, stages: &[(&'static str, u64)]) {
+        profile::add_stages(&mut self.stages, stages);
     }
 
     /// 始まった一つの試験を記録する。`nanos` は実行の時間（`stages` の `execute` に足す）。
@@ -91,11 +99,13 @@ impl TestProfile {
             exit_status: exit_code,
             config: self.profiler.config,
             sources: self.sources,
-            stages: self
-                .execute_nanos
-                .map(|nanos| ("execute", nanos))
-                .into_iter()
-                .collect(),
+            stages: {
+                let mut stages = self.stages;
+                if let Some(nanos) = self.execute_nanos {
+                    profile::add_stages(&mut stages, &[("execute", nanos)]);
+                }
+                stages
+            },
             parts: self.parts,
             tests: Some(self.tests),
         };

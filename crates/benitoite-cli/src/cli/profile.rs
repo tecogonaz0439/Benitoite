@@ -10,6 +10,8 @@ use std::io::Write;
 
 use benitoite_core::base::{FileId, SourceKind, SourceTable};
 use benitoite_core::diag::render::escape_terminal_controls;
+use benitoite_core::pipeline::check_profile::{CheckClock, CheckProfile};
+use benitoite_core::typeck::refine_check::LeafClass;
 use benitoite_vm::vm::profile::{
     ExternalTimes, OperationCounts, ProfileFrameKind, ProfilerConfig, RunProfile, SamplingMode,
     WaitKind,
@@ -60,6 +62,16 @@ impl EndKind {
             benitoite_vm::runtime::run::EXIT_CHECK => EndKind::CheckError,
             benitoite_vm::runtime::run::EXIT_INTERNAL => EndKind::InternalError,
             _ => EndKind::RuntimeError,
+        }
+    }
+
+    /// `check` の終わり方を終了状態から決める（06-01「Check profile」の `end.kind`）。0 は `completed`、3 は
+    /// `internalError`、ほかは `checkError` とする。
+    pub fn of_check(exit_code: u8) -> EndKind {
+        match exit_code {
+            benitoite_vm::runtime::run::EXIT_OK => EndKind::Completed,
+            benitoite_vm::runtime::run::EXIT_INTERNAL => EndKind::InternalError,
+            _ => EndKind::CheckError,
         }
     }
 
@@ -341,6 +353,10 @@ pub struct Record {
     pub sources: Vec<Value>,
     pub stages: Vec<(&'static str, u64)>,
     pub parts: Vec<ProfilePart>,
+    /// `check` の、検査で測った時間と歩数と、歩数の数え方の名前
+    pub check: Option<(Option<CheckProfile>, &'static str)>,
+    /// `check` の、検査が読み込んだソースの表
+    pub check_sources: Option<std::sync::Arc<SourceTable>>,
 }
 
 /// 実行のプロファイルを書くための材料。
@@ -831,7 +847,6 @@ pub fn write(
     input: &RunProfileInput,
     stderr: &benitoite_vm::runtime::run::OutputTarget,
 ) {
-    let ProfileFile { path, mut file } = file;
     let bytes = match format {
         ProfileFormat::Json => {
             let mut bytes = serde_json::to_vec(&run_profile_value(input)).unwrap_or_default();
@@ -840,7 +855,190 @@ pub fn write(
         }
         ProfileFormat::Folded => folded_text(&input.parts).into_bytes(),
     };
-    let written = file.write_all(&bytes).and_then(|()| file.flush());
+    write_bytes(file, &bytes, stderr);
+}
+
+/// 検査の時計の口の、単調な時計による実装（設計書 02-05「Check profiling」）。起点は作った時刻である。
+pub struct MonotonicClock(std::time::Instant);
+
+impl Default for MonotonicClock {
+    fn default() -> Self {
+        Self(std::time::Instant::now())
+    }
+}
+
+impl CheckClock for MonotonicClock {
+    fn now_nanos(&self) -> u64 {
+        u64::try_from(self.0.elapsed().as_nanos()).unwrap_or(u64::MAX)
+    }
+}
+
+/// 検査の段の時間（段の名前、ナノ秒）。段の順に並ぶ。
+pub fn check_stages(profile: Option<&CheckProfile>) -> Vec<(&'static str, u64)> {
+    profile
+        .map(|profile| {
+            profile
+                .stages
+                .iter()
+                .map(|(stage, nanos)| (stage.name(), *nanos))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// 段の時間の列に、同じ名前の段の時間を段の順で足す（06-01「Run profile」の `stages`。`test` では入口ごとの
+/// 段を足し合わせる）。
+pub fn add_stages(stages: &mut Vec<(&'static str, u64)>, more: &[(&'static str, u64)]) {
+    for (name, nanos) in more {
+        match stages.iter_mut().find(|(existing, _)| existing == name) {
+            Some((_, total)) => *total = total.saturating_add(*nanos),
+            None => stages.push((name, *nanos)),
+        }
+    }
+    stages.sort_by_key(|(name, _)| stage_order(name));
+}
+
+// 06-01「Run profile」の段の名前の順。
+fn stage_order(name: &str) -> usize {
+    const ORDER: [&str; 10] = [
+        "load",
+        "resolve",
+        "typecheckDeclarations",
+        "typecheckBodies",
+        "scopeAcceptance",
+        "intervalAnalysis",
+        "externalVerification",
+        "desugar",
+        "codegen",
+        "execute",
+    ];
+    ORDER
+        .iter()
+        .position(|stage| *stage == name)
+        .unwrap_or(ORDER.len())
+}
+
+/// 検査のプロファイルを書くための材料（06-01「Check profile」）。
+pub struct CheckProfileInput<'a> {
+    pub end: EndKind,
+    pub exit_status: u8,
+    pub sources: &'a SourceTable,
+    /// 歩数の数え方の名前（検査の報告の `proofSteps.counting`）
+    pub counting: &'a str,
+    /// 段のスレッドが検査を終えられなかったときは `None`（段も本体も空にする）
+    pub profile: Option<&'a CheckProfile>,
+}
+
+fn leaf_class(class: LeafClass) -> &'static str {
+    match class {
+        LeafClass::Proved => "proved",
+        LeafClass::Refuted => "refuted",
+        LeafClass::Unproved => "unproved",
+        LeafClass::StepsExceeded => "stepsExceeded",
+        LeafClass::Representation => "representation",
+    }
+}
+
+/// 検査のプロファイルの JSON を作る（06-01「Check profile」）。`bodies` は時間の降順、同じ時間はソースの順
+/// （`sources` の順、行、名前の符号位置）、`topLeaves` は核が並べた歩数の降順のまま。
+pub fn check_profile_value(input: &CheckProfileInput<'_>) -> Value {
+    let sources = input.sources;
+    let place = |span: Option<benitoite_core::base::Span>| {
+        span.map(|span| {
+            (
+                span.file,
+                sources
+                    .get(span.file)
+                    .map(|source| source.line_col(span.start).line),
+            )
+        })
+    };
+    // 位置は行ごとに一度だけ求め、並べ替えの比べでは読み直さない（本体の数が多い検査で比べの回数だけ行を
+    // 数えないため）。
+    let mut bodies: Vec<_> = input
+        .profile
+        .map(|profile| {
+            profile
+                .bodies
+                .iter()
+                .map(|body| (place(body.location), body))
+                .collect()
+        })
+        .unwrap_or_default();
+    bodies.sort_by(|(pa, a), (pb, b)| {
+        micros(b.nanos)
+            .cmp(&micros(a.nanos))
+            .then_with(|| null_last(pa.map(|p| p.0), pb.map(|p| p.0)))
+            .then_with(|| null_last(pa.and_then(|p| p.1), pb.and_then(|p| p.1)))
+            .then_with(|| a.symbol.cmp(&b.symbol))
+    });
+    let source_value =
+        |file: Option<FileId>| file.map(|file| super::check_report::source_id("t0", file));
+    json!({
+        "schemaVersion": 1,
+        "kind": "checkProfile",
+        "producer": super::build_info::producer(),
+        "end": {"kind": input.end.as_str(), "exitStatus": input.exit_status},
+        "totals": {"wall": micros(input.profile.map_or(0, |profile| profile.wall_nanos))},
+        "stages": check_stages(input.profile)
+            .iter()
+            .map(|(name, nanos)| json!({"name": name, "time": micros(*nanos)}))
+            .collect::<Vec<_>>(),
+        "sources": sources_value(sources, "t0"),
+        "bodies": bodies
+            .iter()
+            .map(|&(at, body)| {
+                json!({
+                    "symbol": body.symbol,
+                    "kind": body.kind.as_str(),
+                    "source": source_value(at.map(|p| p.0)),
+                    "line": at.and_then(|p| p.1),
+                    "library": body.library,
+                    "time": micros(body.nanos),
+                    "steps": {
+                        "counting": input.counting,
+                        "adopted": body.adopted,
+                        "maxPerLeaf": body.max_per_leaf,
+                        "work": body.work,
+                    },
+                    "leaves": body.leaves,
+                })
+            })
+            .collect::<Vec<_>>(),
+        "topLeaves": input
+            .profile
+            .map(|profile| profile.top_leaves.as_slice())
+            .unwrap_or_default()
+            .iter()
+            .map(|leaf| {
+                let at = place(Some(leaf.location));
+                json!({
+                    "symbol": leaf.symbol,
+                    "source": source_value(at.map(|p| p.0)),
+                    "line": at.and_then(|p| p.1),
+                    "steps": leaf.steps,
+                    "class": leaf_class(leaf.class),
+                    "limit": leaf.limit,
+                })
+            })
+            .collect::<Vec<_>>(),
+    })
+}
+
+/// 検査のプロファイルを書く（JSON だけ。`check` は折り畳んだ列を断る）。
+pub fn write_check(
+    file: ProfileFile,
+    input: &CheckProfileInput<'_>,
+    stderr: &benitoite_vm::runtime::run::OutputTarget,
+) {
+    let mut bytes = serde_json::to_vec(&check_profile_value(input)).unwrap_or_default();
+    bytes.push(b'\n');
+    write_bytes(file, &bytes, stderr);
+}
+
+fn write_bytes(file: ProfileFile, bytes: &[u8], stderr: &benitoite_vm::runtime::run::OutputTarget) {
+    let ProfileFile { path, mut file } = file;
+    let written = file.write_all(bytes).and_then(|()| file.flush());
     if let Err(error) = written {
         let message = text::PROFILE_WRITE_FAILED
             .replace(

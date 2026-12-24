@@ -230,6 +230,7 @@ fn run_entries(
         };
         let target = format!("t{index}");
         runner.add_profile_sources(&prepared.result.sources, &target);
+        runner.add_profile_stages(&prepared);
         runner.profile_target = target;
         match runner.run_prepared(selected, prepared) {
             Flow::Continue => {}
@@ -658,6 +659,8 @@ enum Flow {
 
 // 大きなスタックのスレッドで作り、呼び出し側へ返すもの。検査の AST はそのスレッドで捨てる。
 struct Prepared {
+    /// 測るときの、検査の段と本体ごとの時間と歩数（設計書 02-11「Test execution」の段の時間）
+    check_profile: Option<benitoite_core::pipeline::check_profile::CheckProfile>,
     declaration_compilations: u64,
     proof_step_aliases: benitoite_core::pipeline::proof_steps::ProofStepAliases,
     config_snapshot: Option<benitoite_core::modules::settings::ConfigSnapshot>,
@@ -689,6 +692,8 @@ struct Compiled {
     input: RunInput,
     limits: ExecutionLimits,
     proof_steps: Option<Result<serde_json::Value, InternalError>>,
+    /// 測るときの、脱糖とコード生成の段の時間（段の名前、ナノ秒）
+    stages: Vec<(&'static str, u64)>,
 }
 
 // 原型を全件確認した一覧だけを実行へ渡し、先のテストの後で欠落に気付くことを防ぐ
@@ -818,6 +823,7 @@ impl TestCheck {
             limits: &self.limits,
             proof_attempts: false,
             capture_config,
+            clock: None,
         }
     }
 }
@@ -909,6 +915,18 @@ impl<'a> Runner<'a> {
     fn add_profile_sources(&mut self, sources: &SourceTable, target: &str) {
         if let Some(profile) = &mut self.profile {
             profile.add_sources(sources, target);
+        }
+    }
+
+    /// 測るとき、入口の準備の段の時間（検査・脱糖・コード生成）を、同じ段の名前で足す（設計書 02-11「Test execution」）。
+    fn add_profile_stages(&mut self, prepared: &Prepared) {
+        if let Some(profile) = &mut self.profile {
+            profile.add_stages(&crate::cli::profile::check_stages(
+                prepared.check_profile.as_ref(),
+            ));
+            if let Some(Ok(compiled)) = &prepared.compiled {
+                profile.add_stages(&compiled.stages);
+            }
         }
     }
 
@@ -1005,6 +1023,7 @@ impl<'a> Runner<'a> {
             };
             let target = format!("t{index}");
             self.add_profile_sources(&prepared.result.sources, &target);
+            self.add_profile_stages(&prepared);
             match self.validate_prepared(&selected.entry, &prepared) {
                 Ok(true) => ready.push((target, selected, prepared)),
                 Ok(false) => rejected = true,
@@ -1061,18 +1080,21 @@ impl<'a> Runner<'a> {
 
     fn prepare(&mut self, entry: &EntrySpec) -> Result<Prepared, u8> {
         let mut input = self.inputs.as_mut().map(|inputs| inputs.entry(entry));
-        prepare_entry(
-            entry,
-            self.check.request(false),
-            self.mode,
-            input.as_mut(),
-            None,
-            &RealFs,
+        // 測るときだけ、入口ごとの準備の段の時間を測る（設計書 02-11「Test execution」）。
+        let clock = self
+            .profile
+            .is_some()
+            .then(crate::cli::profile::MonotonicClock::default);
+        let mut request = self.check.request(false);
+        request.clock = clock
+            .as_ref()
+            .map(|clock| clock as &dyn pipeline::check_profile::CheckClock);
+        prepare_entry(entry, request, self.mode, input.as_mut(), None, &RealFs).map_err(
+            |diagnostic| {
+                write_report(&self.env, self.format, &SourceTable::new(), &diagnostic);
+                EXIT_INTERNAL
+            },
         )
-        .map_err(|diagnostic| {
-            write_report(&self.env, self.format, &SourceTable::new(), &diagnostic);
-            EXIT_INTERNAL
-        })
     }
 
     // 診断は準備時に一度だけ出し、上限付きでは全入口の開始条件として使う
@@ -1466,6 +1488,7 @@ fn prepare(
     observation: Option<&crate::cli::check_report::CheckObservation>,
     fs: &(dyn ModuleFs + Sync),
 ) -> Prepared {
+    let clock = request.clock;
     let (checked, details) = pipeline::check_reachable_with_details(entry, fs, request);
     let inspection = if mode == PrepareMode::Inspect {
         if let (Some(program), Some(file), None) = (
@@ -1520,9 +1543,11 @@ fn prepare(
             input,
             allowed,
             preflight.map(|_| &details.proof_step_aliases),
+            clock,
         ));
     }
     Prepared {
+        check_profile: details.check_profile,
         declaration_compilations: details.declaration_compilations,
         proof_step_aliases: details.proof_step_aliases,
         config_snapshot: details.config_snapshot,
@@ -1548,12 +1573,32 @@ fn compile_tests(
     input: Option<&mut EntryInput<'_>>,
     allowed: Option<&EffectLimit>,
     preflight: Option<&ProofStepAliases>,
+    clock: Option<&dyn pipeline::check_profile::CheckClock>,
 ) -> Result<Compiled, PrepareError> {
     let tests = collect_tests(program, file).map_err(|error| PrepareError::Internal {
         stage: error.stage,
         message: error.message,
     })?;
-    compile_selected(program, tests, checked, input, allowed, preflight, Ok)
+    compile_selected(
+        program,
+        tests,
+        checked,
+        input,
+        CompileChecks {
+            allowed,
+            preflight,
+            clock,
+        },
+        Ok,
+    )
+}
+
+/// 試験のコンパイルの前の照合と、段の時間の時計。
+struct CompileChecks<'a> {
+    allowed: Option<&'a EffectLimit>,
+    preflight: Option<&'a ProofStepAliases>,
+    /// 測るときの時計（脱糖とコード生成の段の時間）
+    clock: Option<&'a dyn pipeline::check_profile::CheckClock>,
 }
 
 fn compile_selected(
@@ -1561,11 +1606,22 @@ fn compile_selected(
     tests: Vec<TestFn>,
     checked: &CheckResult,
     input: Option<&mut EntryInput<'_>>,
-    allowed: Option<&EffectLimit>,
-    preflight: Option<&ProofStepAliases>,
+    checks: CompileChecks<'_>,
     location: impl Fn(Span) -> Result<Span, InternalError>,
 ) -> Result<Compiled, PrepareError> {
+    let CompileChecks {
+        allowed,
+        preflight,
+        clock,
+    } = checks;
     let sources = &checked.sources;
+    // 測るときは、脱糖とコード生成の段の時間を測る（06-01「Run profile」の `stages`）。
+    let mut stages = Vec::new();
+    let mut stage = |name: &'static str, started: Option<u64>| {
+        if let (Some(clock), Some(started)) = (clock, started) {
+            stages.push((name, clock.now_nanos().saturating_sub(started)));
+        }
+    };
     if let Some(allowed) = allowed {
         let diagnostics = tests
             .iter()
@@ -1594,12 +1650,17 @@ fn compile_selected(
         stage: text::STAGE_TEST,
         message,
     })?;
+    let started = clock.map(pipeline::check_profile::CheckClock::now_nanos);
     let core = pipeline::desugar_checked(program).map_err(|error| PrepareError::Internal {
         stage: error.stage,
         message: error.message,
-    })?;
-    let compiled_program = pipeline::compile(&core, Arc::clone(sources), &program.types.narrowed)
-        .map_err(|error| match error {
+    });
+    stage("desugar", started);
+    let core = core?;
+    let started = clock.map(pipeline::check_profile::CheckClock::now_nanos);
+    let compiled_program = pipeline::compile(&core, Arc::clone(sources), &program.types.narrowed);
+    stage("codegen", started);
+    let compiled_program = compiled_program.map_err(|error| match error {
         CompileError::Limit(diags) => PrepareError::Limit(diags),
         CompileError::Internal(error) => PrepareError::Internal {
             stage: error.stage,
@@ -1651,6 +1712,7 @@ fn compile_selected(
         limits,
         proof_steps: preflight
             .map(|aliases| report::preflight_proof_steps(checked, aliases, location)),
+        stages,
     })
 }
 

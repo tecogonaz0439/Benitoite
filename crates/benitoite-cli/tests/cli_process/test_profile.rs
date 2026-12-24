@@ -211,7 +211,10 @@ fn a_test_profile_names_each_test_and_merges_the_entry_points() {
             .iter()
             .map(|stage| stage["name"].as_str().unwrap())
             .collect();
-        assert_eq!(stages, ["execute"]);
+        // 二つの入口の準備の段の時間を同じ名前で足し、試験の実行の `execute` を最後に置く。
+        let mut expected = super::run_profile::CHECK_STAGES.to_vec();
+        expected.extend(["desugar", "codegen", "execute"]);
+        assert_eq!(stages, expected);
         // 間隔 1 の回数の標本には、三つの試験のどれの列もある（どの試験も利用者の関数を呼ぶ）。
         let roots: std::collections::BTreeSet<String> = profile["samples"]["stacks"]
             .as_array()
@@ -501,5 +504,14 @@ fn a_test_that_ends_before_running_tests_still_writes_the_profile() {
         json!({"kind": "checkError", "exitStatus": 2})
     );
     assert_eq!(profile["tests"], json!([]));
-    assert_eq!(profile["stages"], json!([]));
+    // 準備の段の時間はあり、試験を走らせていないので `execute` は無い。
+    let stages: Vec<&str> = profile["stages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|stage| stage["name"].as_str().unwrap())
+        .collect();
+    let mut expected = super::run_profile::CHECK_STAGES.to_vec();
+    expected.extend(["desugar", "codegen"]);
+    assert_eq!(stages, expected);
 }

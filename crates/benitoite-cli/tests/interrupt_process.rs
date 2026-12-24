@@ -698,7 +698,30 @@ end function
             &serde_json::json!({"kind": "interrupted", "exitStatus": 130}),
             "{signal} {options:?}"
         );
-        assert_eq!(profile.pointer("/stages/0/name").unwrap(), "execute");
+        // 実行の前の検査と脱糖とコード生成の段に、中断までの `execute` が続く。
+        let stages: Vec<&str> = profile
+            .pointer("/stages")
+            .unwrap()
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|stage| stage["name"].as_str().unwrap())
+            .collect();
+        assert_eq!(
+            stages,
+            [
+                "load",
+                "resolve",
+                "typecheckDeclarations",
+                "typecheckBodies",
+                "scopeAcceptance",
+                "intervalAnalysis",
+                "desugar",
+                "codegen",
+                "execute"
+            ],
+            "{signal} {options:?}"
+        );
         if options.contains(&"--profiler-sampling=calls") {
             assert_eq!(profile.pointer("/sampling/mode").unwrap(), "calls");
             assert!(profile.pointer("/sampling/seed").unwrap().is_u64());

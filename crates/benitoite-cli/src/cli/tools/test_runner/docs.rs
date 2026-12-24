@@ -39,6 +39,8 @@ pub(super) struct Batch {
     pub ignored: usize,
     pub complete: bool,
     declaration_compilations: u64,
+    /// 測るときの、例の準備の段の時間（段の名前、ナノ秒。段の順）
+    pub stages: Vec<(&'static str, u64)>,
 }
 
 fn internal(message: impl Into<String>) -> InternalError {
@@ -76,10 +78,13 @@ pub(super) fn prepare(
     check: &TestCheck,
     prepare_mode: PrepareMode<'_>,
     mut input: Option<EntryInput<'_>>,
+    clock: Option<&dyn pipeline::check_profile::CheckClock>,
 ) -> Result<(Prepared, Batch), Box<Diagnostic>> {
+    let mut request = check.request(true);
+    request.clock = clock;
     let mut ordinary = prepare_entry(
         entry,
-        check.request(true),
+        request,
         prepare_mode,
         input.as_mut(),
         None,
@@ -95,6 +100,7 @@ pub(super) fn prepare(
                 check,
                 prepare_mode,
                 input.as_mut(),
+                clock,
             )
         })
     });
@@ -250,6 +256,11 @@ fn run_examples(
         if runner.interrupt.requested() {
             return reject(runner, total, EXIT_INTERRUPTED);
         }
+        // 測るときだけ、入口と例の準備の段の時間を測る（設計書 02-11「Test execution」）。
+        let clock = runner
+            .profile
+            .is_some()
+            .then(crate::cli::profile::MonotonicClock::default);
         let (ordinary, batch) = match prepare(
             &selected.entry,
             &runner.check,
@@ -258,6 +269,9 @@ fn run_examples(
                 .inputs
                 .as_mut()
                 .map(|inputs| inputs.entry(&selected.entry)),
+            clock
+                .as_ref()
+                .map(|clock| clock as &dyn pipeline::check_profile::CheckClock),
         ) {
             Ok(prepared) => prepared,
             Err(diagnostic) => {
@@ -270,6 +284,10 @@ fn run_examples(
             .declarations_compiled(batch.declaration_compilations);
         let target = format!("t{index}");
         runner.add_profile_sources(&ordinary.result.sources, &target);
+        runner.add_profile_stages(&ordinary);
+        if let Some(profile) = &mut runner.profile {
+            profile.add_stages(&batch.stages);
+        }
         for (doc_index, example) in batch.examples.iter().enumerate() {
             runner.add_profile_sources(&example.checked.sources, &format!("{target}:d{doc_index}"));
         }

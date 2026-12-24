@@ -62,16 +62,16 @@ pub(super) fn check_bodies(
                         functions.insert(binding, f);
                     } else {
                         // 束縛の無い宣言は名前で届かないので、今の順で検査しておく。
-                        super::generate::check_function(d, f);
+                        super::generate::check_function_timed(d, f);
                     }
                 }
                 Item::Impl(i) if standard => {
                     implementations.insert(i.id, i);
                 }
-                Item::Fn(f) => super::generate::check_function(d, f),
+                Item::Fn(f) => super::generate::check_function_timed(d, f),
                 Item::Impl(i) => {
                     for f in &i.fns {
-                        super::generate::check_function(d, &f.decl);
+                        super::generate::check_function_timed(d, &f.decl);
                     }
                 }
                 Item::Const(_)
@@ -111,7 +111,7 @@ pub(super) fn check_bodies(
                 continue;
             }
             if let Some(f) = functions.get(&binding).copied() {
-                super::generate::check_function(d, f);
+                super::generate::check_function_timed(d, f);
                 progressed = true;
             }
         }
@@ -121,7 +121,7 @@ pub(super) fn check_bodies(
             }
             if let Some(i) = implementations.get(&decl).copied() {
                 for f in &i.fns {
-                    super::generate::check_function(d, &f.decl);
+                    super::generate::check_function_timed(d, &f.decl);
                 }
                 progressed = true;
             }

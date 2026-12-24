@@ -935,6 +935,10 @@ struct PreparedScript {
     inspection: Option<Result<serde_json::Value, benitoite_core::ir::InternalError>>,
     preflight_contract:
         Option<Result<check_report::RenderedContract, benitoite_core::ir::InternalError>>,
+    /// `--profiler-output` のときの、検査の段と本体ごとの時間と歩数（設計書 02-05「Check profiling」）
+    check_profile: Option<pipeline::check_profile::CheckProfile>,
+    /// `--profiler-output` のときの、脱糖とコード生成の段の時間（段の名前、ナノ秒）
+    compile_stages: Vec<(&'static str, u64)>,
 }
 
 fn prepare_script(
@@ -961,6 +965,11 @@ fn prepare_script(
                 FaultThread::Main,
             ))
         })?;
+    // 測るときだけ時計を検査に渡す（設計書 02-05「Check profiling」）。
+    let clock = options
+        .profiler
+        .is_some()
+        .then(profile::MonotonicClock::default);
     let request = pipeline::CheckRequest {
         external_checker: Some(&benitoite_wasmhost::external::WasmChecker),
         options: CheckOptions {
@@ -970,6 +979,9 @@ fn prepare_script(
         limits: &limits,
         proof_attempts,
         capture_config: false,
+        clock: clock
+            .as_ref()
+            .map(|clock| clock as &dyn pipeline::check_profile::CheckClock),
     };
     // 検査の状態と IR の破棄も段のスレッドで行い、深い構造の drop によるスタック超過を防ぐ
     // （設計書 02-01「Function calls and the language implementation stack」）。
@@ -1018,21 +1030,40 @@ fn prepare_script(
                     }
                 }
                 let mut compilation = None;
+                let mut compile_stages = Vec::new();
                 if running
                     && checked.error_count() == 0
                     && checked.program.is_some()
                     && prelude_error(&checked).is_none()
                 {
+                    // 測るときは、脱糖とコード生成の段の時間も測る（06-01「Run profile」の `stages`）。
+                    let now = || {
+                        clock
+                            .as_ref()
+                            .map(pipeline::check_profile::CheckClock::now_nanos)
+                    };
+                    let mut stage = |name: &'static str, started: Option<u64>| {
+                        if let (Some(started), Some(now)) = (started, now()) {
+                            compile_stages.push((name, now.saturating_sub(started)));
+                        }
+                    };
                     compilation = Some(panic_boundary::catch(|| match checked.program.as_ref() {
-                        Some(program) => pipeline::desugar_checked(program)
-                            .map_err(CompileError::Internal)
-                            .and_then(|core| {
-                                pipeline::compile(
+                        Some(program) => {
+                            let started = now();
+                            let core =
+                                pipeline::desugar_checked(program).map_err(CompileError::Internal);
+                            stage("desugar", started);
+                            core.and_then(|core| {
+                                let started = now();
+                                let compiled = pipeline::compile(
                                     &core,
                                     Arc::clone(&sources),
                                     &program.types.narrowed,
-                                )
-                            }),
+                                );
+                                stage("codegen", started);
+                                compiled
+                            })
+                        }
                         None => Err(CompileError::Internal(benitoite_core::ir::InternalError {
                             stage: "desugar",
                             message: "checked program missing".into(),
@@ -1057,6 +1088,8 @@ fn prepare_script(
                     verb,
                     inspection,
                     preflight_contract,
+                    check_profile: details.check_profile,
+                    compile_stages,
                 }
             })
         })
@@ -1162,6 +1195,8 @@ fn execute_script(
             verb,
             inspection: _,
             preflight_contract,
+            check_profile,
+            compile_stages,
         } = match prepare_script(&entry, &options, running, None, env.dev_panic, false, wasm) {
             Ok(prepared) => prepared,
             Err(diagnostic) => {
@@ -1170,6 +1205,10 @@ fn execute_script(
             }
         };
         record.sources = profile::sources_value(&checked.sources, "t0");
+        record.stages = profile::check_stages(check_profile.as_ref());
+        profile::add_stages(&mut record.stages, &compile_stages);
+        record.check = Some((check_profile, checked.proof_steps.counting));
+        record.check_sources = Some(Arc::clone(&checked.sources));
         if let Some(code) = report_check(
             &checked,
             &env,
@@ -1395,8 +1434,22 @@ fn execute_script(
         record.end = Some(profile::EndKind::of_run(&end));
         end.exit_code
     })();
-    // 検査のプロファイルは、まだ書かない（開いたファイルは空のまま閉じる）。
-    if running
+    // `check` は検査のプロファイルを書く（設計書 06-01「Check profile」）。終わり方は終了状態から決める。
+    if !running && let Some(file) = profile_file {
+        let sources = record
+            .check_sources
+            .take()
+            .unwrap_or_else(|| Arc::new(SourceTable::new()));
+        let (measured, counting) = record.check.take().unwrap_or((None, ""));
+        let input = profile::CheckProfileInput {
+            end: profile::EndKind::of_check(exit_code),
+            exit_status: exit_code,
+            sources: &sources,
+            counting,
+            profile: measured.as_ref(),
+        };
+        profile::write_check(file, &input, &env.stderr);
+    } else if running
         && let Some(file) = profile_file
         && let Some(profiler) = &options.profiler
     {

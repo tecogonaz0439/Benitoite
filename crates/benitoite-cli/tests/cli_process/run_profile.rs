@@ -390,6 +390,16 @@ fn wait_stacks(profile: &Value, reason: &str) -> Vec<(Vec<String>, u64)> {
         .collect()
 }
 
+// 検査の段の名前と順（設計書 06-01「Check profile」）。
+pub(super) const CHECK_STAGES: [&str; 6] = [
+    "load",
+    "resolve",
+    "typecheckDeclarations",
+    "typecheckBodies",
+    "scopeAcceptance",
+    "intervalAnalysis",
+];
+
 fn stage_names(profile: &Value) -> Vec<&str> {
     profile["stages"]
         .as_array()
@@ -471,12 +481,19 @@ fn every_way_a_run_ends_writes_one_profile_with_the_unchanged_exit_status() {
                 "{context}"
             );
             if *kind == "checkError" {
-                // 実行の前に終わった起動は `execute` の段を持たず、標本も無い（検査の段の時間はまだ書かない）。
-                assert_eq!(stage_names(&profile), Vec::<&str>::new(), "{context}");
+                // 実行の前に終わった起動は `execute` の段を持たず、標本も無い。段は走った検査の段だけで、
+                // 読み込みと名前解決から始まる。
+                let stages = stage_names(&profile);
+                assert!(
+                    stages.len() >= 2 && CHECK_STAGES.starts_with(&stages),
+                    "{context}: {stages:?}"
+                );
                 assert_eq!(profile["totals"]["wall"], 0, "{context}");
                 assert_eq!(profile["frames"], json!([]), "{context}");
             } else {
-                assert_eq!(stage_names(&profile), ["execute"], "{context}");
+                let mut stages = CHECK_STAGES.to_vec();
+                stages.extend(["desugar", "codegen", "execute"]);
+                assert_eq!(stage_names(&profile), stages, "{context}");
             }
             if sampling.contains(&"--profiler-sampling=calls") {
                 assert_eq!(profile["sampling"]["mode"], "calls", "{context}");
@@ -505,8 +522,11 @@ fn every_way_a_run_ends_writes_one_profile_with_the_unchanged_exit_status() {
     // 処理系の不具合: 実行の途中（最初の書き込みの後）と、実行の前（検査の途中）。開発用の panic はデバッグの
     // ビルドでだけ読む。
     if cfg!(debug_assertions) {
+        let mut ran = CHECK_STAGES.to_vec();
+        ran.extend(["desugar", "codegen", "execute"]);
+        // 検査の途中の不具合では、検査の段の時間は残らない。
         for (script, panic, stages) in [
-            ("write.bnt", "run", &["execute"][..]),
+            ("write.bnt", "run", &ran[..]),
             ("completed.bnt", "check", &[][..]),
         ] {
             let output = command()

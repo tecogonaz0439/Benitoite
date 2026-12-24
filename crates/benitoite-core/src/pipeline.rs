@@ -23,6 +23,9 @@ use crate::syntax::ast::Module;
 use crate::syntax::token::Comment;
 use crate::typeck::TypeckOutput;
 
+/// 検査のプロファイラの時計の口と、段と本体ごとの時間と歩数（設計書 02-05「Check profiling」）。
+#[path = "pipeline/check_profile.rs"]
+pub mod check_profile;
 /// 本体を検査せず、生成道具へ宣言を渡す入口。
 #[path = "pipeline/declarations.rs"]
 pub mod declarations;
@@ -57,6 +60,8 @@ pub struct CheckRequest<'a> {
     pub proof_attempts: bool,
     pub capture_config: bool,
     pub external_checker: Option<&'a dyn ExternalChecker>,
+    /// 検査のプロファイラの時計（設計書 02-05「Check profiling」）。`None` なら時計を読まない
+    pub clock: Option<&'a dyn check_profile::CheckClock>,
 }
 
 impl<'a> CheckRequest<'a> {
@@ -75,6 +80,7 @@ impl<'a> CheckRequest<'a> {
             proof_attempts: false,
             capture_config: false,
             external_checker: None,
+            clock: None,
         }
     }
 }
@@ -376,6 +382,7 @@ fn check_with_optional_externals(
             external_checker,
             proof_attempts: false,
             capture_config: false,
+            clock: None,
         },
         None,
         StdlibBodies::All,
@@ -425,6 +432,9 @@ pub struct CheckDetails {
     /// 型検査で拒否した場合も、依存と関数の帰属を示すために保持する。
     pub proof_step_aliases: proof_steps::ProofStepAliases,
     pub config_snapshot: Option<crate::modules::settings::ConfigSnapshot>,
+    /// 時計を渡した検査の、段と本体ごとの時間と歩数（設計書 02-05「Check profiling」）。段のスレッドの panic で
+    /// 検査が終わったときは `None`
+    pub check_profile: Option<check_profile::CheckProfile>,
 }
 
 /// 文書例の元位置を扱う場合も、通常の入口と同じ証明の会計と別名を返す
@@ -667,14 +677,23 @@ fn check_stages_counted(
         proof_attempts,
         capture_config,
         external_checker,
+        clock,
     } = request;
+    // 時計を渡したときだけ、段と本体の境で時計を読む（設計書 02-05「Check profiling」）。
+    let check_timer = clock.map(check_profile::CheckTimer::new);
+    let timer = check_timer.as_ref();
+    let mut profile_rows = None;
     let mut ids = crate::base::IdGen::new();
     let config = match origin {
         Some(origin) => ConfigInput::Replay(origin.configs),
         None if capture_config => ConfigInput::Capture,
         None => ConfigInput::Live,
     };
+    let started = timer.map(check_profile::CheckTimer::now);
     let mut loaded = load_program_with_config(entry, crate::prelude::STDLIB, fs, &mut ids, config);
+    if let (Some(timer), Some(started)) = (timer, started) {
+        timer.stage(check_profile::CheckStage::Load, started);
+    }
     details.config_snapshot = loaded.config_snapshot.take();
     let hidden_warnings: std::collections::BTreeSet<_> = loaded
         .modules
@@ -709,6 +728,7 @@ fn check_stages_counted(
         let (execution, proof_limits) = resolve_limits(&loaded.limits, cli);
         result.limits = Some(execution);
 
+        let started = timer.map(check_profile::CheckTimer::now);
         let mut resolved =
             crate::resolve::resolve(&loaded.modules, &loaded.asts, &result.sources, &mut ids);
         append_stage(
@@ -716,7 +736,12 @@ fn check_stages_counted(
             std::mem::take(&mut resolved.diagnostics),
             &hidden_warnings,
         );
+        // 名前解決の誤りで止まる検査も、名前解決の段の時間を持つ。後の二つの展開の時間は同じ段に足す。
+        if let (Some(timer), Some(started)) = (timer, started) {
+            timer.stage(check_profile::CheckStage::Resolve, started);
+        }
         if !result.diagnostics.iter().any(Diagnostic::is_error) {
+            let started = timer.map(check_profile::CheckTimer::now);
             let diagnostics = source_location::expand(
                 &loaded.modules,
                 &mut loaded.asts,
@@ -727,6 +752,9 @@ fn check_stages_counted(
             );
             append_stage(&mut result, diagnostics, &hidden_warnings);
             hoist::expand(&loaded.modules, &mut loaded.asts, &mut resolved, &mut ids);
+            if let (Some(timer), Some(started)) = (timer, started) {
+                timer.stage(check_profile::CheckStage::Resolve, started);
+            }
             // 位置の式の誤りはErrorへ置換済みなので、独立した型の誤りも報告する。
             let (types, diagnostics) = crate::typeck::typecheck_with(
                 &loaded.modules,
@@ -738,10 +766,19 @@ fn check_stages_counted(
                 crate::typeck::ProofCheckOptions {
                     limits: &proof_limits,
                     record_attempts: proof_attempts,
+                    timer,
                 },
             );
             result.interval_analysis = types.interval_analysis();
             append_stage(&mut result, diagnostics, &hidden_warnings);
+            if let Some(timer) = timer {
+                profile_rows = Some(check_profile::body_rows(
+                    &loaded.modules,
+                    &resolved,
+                    &types,
+                    &timer.body_times(),
+                ));
+            }
             match proof_steps::summarize_with_aliases(
                 &loaded.modules,
                 &loaded.asts,
@@ -766,6 +803,7 @@ fn check_stages_counted(
                 && resolved.externals.iter().next().is_some()
             {
                 if let Some(checker) = external_checker {
+                    let started = timer.map(check_profile::CheckTimer::now);
                     let (diagnostics, count) = checker.check_externals(
                         entry,
                         fs,
@@ -774,6 +812,9 @@ fn check_stages_counted(
                         &mut resolved,
                         &types,
                     );
+                    if let (Some(timer), Some(started)) = (timer, started) {
+                        timer.stage(check_profile::CheckStage::ExternalVerification, started);
+                    }
                     details.declaration_compilations =
                         details.declaration_compilations.saturating_add(count);
                     append_stage(&mut result, diagnostics, &hidden_warnings);
@@ -796,6 +837,16 @@ fn check_stages_counted(
                 });
             }
         }
+    }
+    if let Some(timer) = check_timer {
+        let (stages, wall_nanos, _) = timer.finish();
+        let (bodies, top_leaves) = profile_rows.unwrap_or_default();
+        details.check_profile = Some(check_profile::CheckProfile {
+            stages,
+            wall_nanos,
+            bodies,
+            top_leaves,
+        });
     }
     // 標準ライブラリと依存の警告を除いた後に deny を適用する（設計書 02-10「Handling warnings」）。
     if opts.deny_warnings {
@@ -1428,6 +1479,7 @@ end function
                     limits: &overrides,
                     proof_attempts: false,
                     capture_config: false,
+                    clock: None,
                 },
                 None,
                 StdlibBodies::All,

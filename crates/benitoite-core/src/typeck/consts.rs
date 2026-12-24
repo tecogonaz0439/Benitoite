@@ -30,6 +30,8 @@ pub(super) fn prevents_evaluation(diagnostic: &crate::diag::Diagnostic) -> bool 
 }
 
 pub(super) fn check(d: &mut Decls<'_>) {
+    // 時計を渡した検査では、定数ごとに初期化式の検査と評価の時間を記録する（設計書 02-05「Check profiling」）。
+    let timer = d.timer;
     let mut pending = BTreeMap::new();
     for ast in d.asts {
         for top in &ast.decls {
@@ -64,6 +66,7 @@ pub(super) fn check(d: &mut Decls<'_>) {
                 continue;
             }
             let before = d.diagnostics.len();
+            let started = timer.map(crate::pipeline::check_profile::CheckTimer::now);
             let mut ctx = match Body::for_definition(d, id, Scope::default(), s.clone()) {
                 Ok(ctx) => ctx,
                 Err(error) => {
@@ -115,6 +118,9 @@ pub(super) fn check(d: &mut Decls<'_>) {
                 && ctx.decls.diagnostics.len() == before;
             ctx.collect_interval(c.id, valid);
             ctx.finish();
+            if let (Some(timer), Some(started)) = (timer, started) {
+                timer.body(id, started);
+            }
             if valid {
                 pending.insert(id, c.clone());
             }
@@ -146,7 +152,12 @@ pub(super) fn check(d: &mut Decls<'_>) {
                 continue;
             }
             budget.origins.clear();
-            match eval(d, &c.value, &mut budget) {
+            let started = timer.map(crate::pipeline::check_profile::CheckTimer::now);
+            let evaluated = eval(d, &c.value, &mut budget);
+            if let (Some(timer), Some(started)) = (timer, started) {
+                timer.body(id, started);
+            }
+            match evaluated {
                 Ok(v) => {
                     d.const_origins
                         .insert(id, std::mem::take(&mut budget.origins));

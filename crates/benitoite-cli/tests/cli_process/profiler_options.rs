@@ -217,7 +217,8 @@ fn accepted_profiler_options_create_or_truncate_the_profile_file() {
         }
         let written = fs::read(&profile).unwrap();
         if args.first() == Some(&"check") {
-            assert_eq!(written, b"", "{args:?}");
+            let written: Value = serde_json::from_slice(&written).unwrap();
+            assert_eq!(written["kind"], "checkProfile", "{args:?}");
         } else if args.contains(&"--profiler-format=folded") {
             // 何もしない `main` の標本は無いか、`main` の一行だけになる。`test` の列は試験の枠から始まる。
             let text = String::from_utf8(written).unwrap();
@@ -263,7 +264,8 @@ fn accepted_profiler_options_create_or_truncate_the_profile_file() {
     let report: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(report["kind"], "checkReport");
     assert_eq!(report["status"], "ok", "{report}");
-    assert_eq!(fs::read(&profile).unwrap(), b"");
+    let written: Value = serde_json::from_slice(&fs::read(&profile).unwrap()).unwrap();
+    assert_eq!(written["kind"], "checkProfile");
     // 測らない実行は、プロファイルのファイルに触れない。
     fs::remove_file(&profile).unwrap();
     let output = run_in(directory.path(), &["run", "main.bnt"]);
@@ -871,13 +873,12 @@ fn profiler_options_follow_the_argument_scanning_rules() {
         if accepted {
             assert_eq!(exit_code(&output), 0, "{args:?}: {output:?}");
             assert!(output.stderr.is_empty(), "{args:?}: {output:?}");
-            // `check` はまだ中身を書かず、`test` は実行のプロファイルを書く。
-            let written = fs::read(&profile).unwrap();
+            // `check` は検査のプロファイルを書き、`test` は実行のプロファイルを書く。
+            let written: Value = serde_json::from_slice(&fs::read(&profile).unwrap()).unwrap();
             if args.get(1) == Some(&"test") {
-                let written: Value = serde_json::from_slice(&written).unwrap();
                 assert_eq!(written["command"], "test", "{args:?}");
             } else {
-                assert_eq!(written, b"", "{args:?}");
+                assert_eq!(written["kind"], "checkProfile", "{args:?}");
             }
         } else {
             let command_word = args.get(1).copied().unwrap();
