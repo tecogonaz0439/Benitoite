@@ -56,42 +56,58 @@ builtin! {
     }
 }
 
-builtin! {
-    /// `String.byteSlice` の本体。
-    name = "String.byteSlice",
-    pure fn byte_slice(ctx, s: &'c str, start: i64, end: i64) -> Value<'e> {
-        let value = match (usize::try_from(start), usize::try_from(end)) {
-            (Ok(start), Ok(end)) => s
-                .get(start..end)
-                .map(|s| ctx.alloc_str(s, "String.byteSlice"))
-                .transpose()?,
-            _ => None,
-        };
-        super::option(&mut ctx, value)
-    }
+/// `String.byteSlice` の本体の、引数の中身を借りて受ける Rust の関数。
+/// 宣言の表の入口（`byte_slice::DECL`）と結果・誤り・確保の数が同じである。
+pub fn byte_slice<'c, 'e>(
+    mut ctx: PureCtx<'c, 'e>,
+    s: &'c str,
+    start: i64,
+    end: i64,
+) -> Result<Value<'e>, Stop> {
+    let value = match (usize::try_from(start), usize::try_from(end)) {
+        (Ok(start), Ok(end)) => s
+            .get(start..end)
+            .map(|s| ctx.alloc_str(s, "String.byteSlice"))
+            .transpose()?,
+        _ => None,
+    };
+    super::option(&mut ctx, value)
 }
 
-builtin! {
-    /// `String.characterSlice` の本体。
-    name = "String.characterSlice",
-    pure fn character_slice(ctx, s: &'c str, start: i64, end: i64) -> Value<'e> {
-        let (Ok(start), Ok(end)) = (usize::try_from(start), usize::try_from(end)) else {
-            return super::option(&mut ctx, None);
-        };
-        if end < start || end > s.chars().count() {
-            return super::option(&mut ctx, None);
-        }
-        let offset = |i| {
-            s.char_indices()
-                .nth(i)
-                .map_or(s.len(), |(offset, _)| offset)
-        };
-        let slice = s
-            .get(offset(start)..offset(end))
-            .ok_or_else(|| Stop::Internal("validated character slice out of bounds".into()))?;
-        let value = Some(ctx.alloc_str(slice, "String.characterSlice")?);
-        super::option(&mut ctx, value)
+/// `String.byteSlice` の宣言。VM は、元の文字列の値の部分を写して作る入口（`sliced`）を呼ぶ。
+pub mod byte_slice {
+    pub const DECL: super::BuiltinDecl = super::sliced::byte_slice::DECL;
+}
+
+/// `String.characterSlice` の本体の、引数の中身を借りて受ける Rust の関数。
+/// 宣言の表の入口（`character_slice::DECL`）と結果・誤り・確保の数が同じである。
+pub fn character_slice<'c, 'e>(
+    mut ctx: PureCtx<'c, 'e>,
+    s: &'c str,
+    start: i64,
+    end: i64,
+) -> Result<Value<'e>, Stop> {
+    let (Ok(start), Ok(end)) = (usize::try_from(start), usize::try_from(end)) else {
+        return super::option(&mut ctx, None);
+    };
+    if end < start || end > s.chars().count() {
+        return super::option(&mut ctx, None);
     }
+    let offset = |i| {
+        s.char_indices()
+            .nth(i)
+            .map_or(s.len(), |(offset, _)| offset)
+    };
+    let slice = s
+        .get(offset(start)..offset(end))
+        .ok_or_else(|| Stop::Internal("validated character slice out of bounds".into()))?;
+    let value = Some(ctx.alloc_str(slice, "String.characterSlice")?);
+    super::option(&mut ctx, value)
+}
+
+/// `String.characterSlice` の宣言。VM は、元の文字列の値の部分を写して作る入口（`sliced`）を呼ぶ。
+pub mod character_slice {
+    pub const DECL: super::BuiltinDecl = super::sliced::character_slice::DECL;
 }
 
 builtin! {
@@ -149,43 +165,53 @@ builtin! {
     }
 }
 
-builtin! {
-    /// `String.split` の本体。
-    name = "String.split",
-    pure fn split(ctx, s: &'c str, sep: &'c str) -> Value<'e> {
-        let n = if sep.is_empty() {
-            s.chars().count()
-        } else {
-            s.split(sep).count()
-        };
-        CheckedLen::elements(super::count(n)?, "String.split")?;
-        let mut items = Vec::with_capacity(n);
-        if sep.is_empty() {
-            for c in s.chars() {
-                let mut buf = [0; 4];
-                items.push(ctx.alloc_str(c.encode_utf8(&mut buf), "String.split")?);
-            }
-        } else {
-            for part in s.split(sep) {
-                items.push(ctx.alloc_str(part, "String.split")?);
-            }
+/// `String.split` の本体の、引数の中身を借りて受ける Rust の関数。
+/// 宣言の表の入口（`split::DECL`）と結果・誤り・確保の数が同じである。
+pub fn split<'c, 'e>(
+    mut ctx: PureCtx<'c, 'e>,
+    s: &'c str,
+    sep: &'c str,
+) -> Result<Value<'e>, Stop> {
+    let n = if sep.is_empty() {
+        s.chars().count()
+    } else {
+        s.split(sep).count()
+    };
+    CheckedLen::elements(super::count(n)?, "String.split")?;
+    let mut items = Vec::with_capacity(n);
+    if sep.is_empty() {
+        for c in s.chars() {
+            let mut buf = [0; 4];
+            items.push(ctx.alloc_str(c.encode_utf8(&mut buf), "String.split")?);
         }
-        benitoite_vm::runtime::list::from_values(&mut ctx, &items, "String.split")
+    } else {
+        for part in s.split(sep) {
+            items.push(ctx.alloc_str(part, "String.split")?);
+        }
     }
+    benitoite_vm::runtime::list::from_values(&mut ctx, &items, "String.split")
 }
 
-builtin! {
-    /// `String.lines` の本体。
-    name = "String.lines",
-    pure fn lines(ctx, s: &'c str) -> Value<'e> {
-        let n = line_parts(s).count();
-        CheckedLen::elements(super::count(n)?, "String.lines")?;
-        let mut items = Vec::with_capacity(n);
-        for part in line_parts(s) {
-            items.push(ctx.alloc_str(part, "String.lines")?);
-        }
-        benitoite_vm::runtime::list::from_values(&mut ctx, &items, "String.lines")
+/// `String.split` の宣言。VM は、元の文字列の値の部分を写して作る入口（`sliced`）を呼ぶ。
+pub mod split {
+    pub const DECL: super::BuiltinDecl = super::sliced::split::DECL;
+}
+
+/// `String.lines` の本体の、引数の中身を借りて受ける Rust の関数。
+/// 宣言の表の入口（`lines::DECL`）と結果・誤り・確保の数が同じである。
+pub fn lines<'c, 'e>(mut ctx: PureCtx<'c, 'e>, s: &'c str) -> Result<Value<'e>, Stop> {
+    let n = line_parts(s).count();
+    CheckedLen::elements(super::count(n)?, "String.lines")?;
+    let mut items = Vec::with_capacity(n);
+    for part in line_parts(s) {
+        items.push(ctx.alloc_str(part, "String.lines")?);
     }
+    benitoite_vm::runtime::list::from_values(&mut ctx, &items, "String.lines")
+}
+
+/// `String.lines` の宣言。VM は、元の文字列の値の部分を写して作る入口（`sliced`）を呼ぶ。
+pub mod lines {
+    pub const DECL: super::BuiltinDecl = super::sliced::lines::DECL;
 }
 
 // Console も同じ区切り規則を使い、末尾の LF と単独の CR の扱いを揃える
@@ -230,12 +256,15 @@ builtin! {
     }
 }
 
-builtin! {
-    /// `String.trim` の本体。
-    name = "String.trim",
-    pure fn trim(ctx, s: &'c str) -> Value<'e> {
-        ctx.alloc_str(s.trim_matches(super::ascii_whitespace), "String.trim")
-    }
+/// `String.trim` の本体の、引数の中身を借りて受ける Rust の関数。
+/// 宣言の表の入口（`trim::DECL`）と結果・誤り・確保の数が同じである。
+pub fn trim<'c, 'e>(mut ctx: PureCtx<'c, 'e>, s: &'c str) -> Result<Value<'e>, Stop> {
+    ctx.alloc_str(s.trim_matches(super::ascii_whitespace), "String.trim")
+}
+
+/// `String.trim` の宣言。VM は、元の文字列の値の部分を写して作る入口（`sliced`）を呼ぶ。
+pub mod trim {
+    pub const DECL: super::BuiltinDecl = super::sliced::trim::DECL;
 }
 
 builtin! {
@@ -385,6 +414,558 @@ builtin! {
             tags::PAIR,
             &[Value::Int(position), Value::Int(reason)],
         )
+    }
+}
+
+// 宣言の表から VM が呼ぶ、部分の文字列を作る五つの関数の入口。引数の文字列は写さずに受け（種類と世代の検査は
+// `&str` の引数と同じ所で行う）、部分のバイトの範囲を文脈から短く借りた中身で求め、借用を終えてから
+// `ValueCtx::alloc_str_slice` で部分だけを写して確保する。結果・誤り・その順・確保の数は、同じ名前の Rust の関数と同じである。
+mod sliced {
+    use super::*;
+
+    // `lines`・`split` が一度の借用で求める範囲の数。範囲は固定の大きさの塊に溜め、塊ごとに借り直す。
+    const CHUNK: usize = 64;
+
+    fn add(a: usize, b: usize) -> Result<usize, Stop> {
+        a.checked_add(b)
+            .ok_or_else(|| Stop::Internal("string part offset overflows usize".into()))
+    }
+
+    fn part_missing(function: &'static str) -> Stop {
+        Stop::Internal(format!("{function} computed a part outside its input"))
+    }
+
+    // `rest`（元の文字列の `base` の位置から後）を `str::split`（`sep` が空なら文字ごと）と同じ規則で分けた部分の
+    // 範囲（元の中のバイトの位置）を、`out` の先頭から埋まるか部分が尽きるまで書く。書いた数と、次の部分の
+    // 始まりの位置を返す。区切りの探索は左から重ならずに行うので、次の部分の始まりから分け直しても同じ部分が続く。
+    fn split_ranges(
+        rest: &str,
+        base: usize,
+        sep: &str,
+        out: &mut [(usize, usize)],
+    ) -> Result<(usize, usize), Stop> {
+        let (mut written, mut next) = (0, base);
+        if sep.is_empty() {
+            for (slot, (offset, c)) in out.iter_mut().zip(rest.char_indices()) {
+                let start = add(base, offset)?;
+                next = add(start, c.len_utf8())?;
+                *slot = (start, next);
+                written = add(written, 1)?;
+            }
+        } else {
+            for (slot, part) in out.iter_mut().zip(rest.split(sep)) {
+                let end = add(next, part.len())?;
+                *slot = (next, end);
+                next = add(end, sep.len())?;
+                written = add(written, 1)?;
+            }
+        }
+        Ok((written, next))
+    }
+
+    // `line_parts` と同じ規則（`split_terminator('\n')` と末尾の `'\r'` の除去）で、`split_ranges` と同じく書く。
+    fn line_ranges(
+        rest: &str,
+        base: usize,
+        out: &mut [(usize, usize)],
+    ) -> Result<(usize, usize), Stop> {
+        let (mut written, mut next) = (0, base);
+        for (slot, part) in out.iter_mut().zip(rest.split_terminator('\n')) {
+            let content = part.strip_suffix('\r').unwrap_or(part).len();
+            *slot = (next, add(next, content)?);
+            next = add(add(next, part.len())?, 1)?;
+            written = add(written, 1)?;
+        }
+        Ok((written, next))
+    }
+
+    // `n` 個の部分を塊ごとに求めて確保し、リストにする。`fill` は元の中身と次の部分の始まりの位置と書く先を受け、
+    // `split_ranges` と同じく書いた数と次の始まりを返す。
+    fn collect_parts<'c, 'e>(
+        ctx: &mut PureCtx<'c, 'e>,
+        source: StrValue<'e>,
+        n: usize,
+        function: &'static str,
+        mut fill: impl FnMut(
+            &ValueCtx<'e>,
+            usize,
+            &mut [(usize, usize)],
+        ) -> Result<(usize, usize), Stop>,
+    ) -> Result<Value<'e>, Stop> {
+        let mut items = Vec::with_capacity(n);
+        let mut ranges = [(0_usize, 0_usize); CHUNK];
+        let mut next = 0;
+        while items.len() < n {
+            let want = n.saturating_sub(items.len()).min(CHUNK);
+            let out = ranges
+                .get_mut(..want)
+                .ok_or_else(|| part_missing(function))?;
+            let (written, after) = fill(ctx, next, out)?;
+            if written == 0 {
+                return Err(part_missing(function));
+            }
+            next = after;
+            for &(start, end) in ranges
+                .get(..written)
+                .ok_or_else(|| part_missing(function))?
+            {
+                let part = ctx
+                    .alloc_str_slice(source.0, start..end, function)?
+                    .ok_or_else(|| part_missing(function))?;
+                items.push(part);
+            }
+        }
+        benitoite_vm::runtime::list::from_values(ctx, &items, function)
+    }
+
+    builtin! {
+        /// `String.byteSlice` の本体。
+        name = "String.byteSlice",
+        pure fn byte_slice(ctx, s: StrValue<'e>, start: i64, end: i64) -> Value<'e> {
+            let value = match (usize::try_from(start), usize::try_from(end)) {
+                (Ok(start), Ok(end)) => ctx.alloc_str_slice(s.0, start..end, "String.byteSlice")?,
+                _ => None,
+            };
+            super::super::option(&mut ctx, value)
+        }
+    }
+
+    builtin! {
+        /// `String.characterSlice` の本体。
+        name = "String.characterSlice",
+        pure fn character_slice(ctx, s: StrValue<'e>, start: i64, end: i64) -> Value<'e> {
+            let (Ok(start), Ok(end)) = (usize::try_from(start), usize::try_from(end)) else {
+                return super::super::option(&mut ctx, None);
+            };
+            let range = {
+                let s = read_str(&ctx, s)?;
+                if end < start || end > s.chars().count() {
+                    None
+                } else {
+                    let offset = |i| {
+                        s.char_indices()
+                            .nth(i)
+                            .map_or(s.len(), |(offset, _)| offset)
+                    };
+                    Some(offset(start)..offset(end))
+                }
+            };
+            let Some(range) = range else {
+                return super::super::option(&mut ctx, None);
+            };
+            let value = ctx
+                .alloc_str_slice(s.0, range, "String.characterSlice")?
+                .ok_or_else(|| Stop::Internal("validated character slice out of bounds".into()))?;
+            super::super::option(&mut ctx, Some(value))
+        }
+    }
+
+    builtin! {
+        /// `String.split` の本体。
+        name = "String.split",
+        pure fn split(ctx, s: StrValue<'e>, sep: StrValue<'e>) -> Value<'e> {
+            let n = {
+                let (s, sep) = (read_str(&ctx, s)?, read_str(&ctx, sep)?);
+                if sep.is_empty() {
+                    s.chars().count()
+                } else {
+                    s.split(sep).count()
+                }
+            };
+            CheckedLen::elements(super::super::count(n)?, "String.split")?;
+            collect_parts(&mut ctx, s, n, "String.split", |values, next, out| {
+                let text = values
+                    .str(s.0)
+                    .ok_or_else(|| Stop::Internal("String expected String".into()))?;
+                let sep = values
+                    .str(sep.0)
+                    .ok_or_else(|| Stop::Internal("String expected String".into()))?;
+                let rest = text.get(next..).ok_or_else(|| part_missing("String.split"))?;
+                split_ranges(rest, next, sep, out)
+            })
+        }
+    }
+
+    builtin! {
+        /// `String.lines` の本体。
+        name = "String.lines",
+        pure fn lines(ctx, s: StrValue<'e>) -> Value<'e> {
+            let n = line_parts(read_str(&ctx, s)?).count();
+            CheckedLen::elements(super::super::count(n)?, "String.lines")?;
+            collect_parts(&mut ctx, s, n, "String.lines", |values, next, out| {
+                let text = values
+                    .str(s.0)
+                    .ok_or_else(|| Stop::Internal("String expected String".into()))?;
+                let rest = text.get(next..).ok_or_else(|| part_missing("String.lines"))?;
+                line_ranges(rest, next, out)
+            })
+        }
+    }
+
+    builtin! {
+        /// `String.trim` の本体。
+        name = "String.trim",
+        pure fn trim(ctx, s: StrValue<'e>) -> Value<'e> {
+            let range = {
+                let s = read_str(&ctx, s)?;
+                let rest = s.trim_start_matches(super::super::ascii_whitespace);
+                let start = s.len().saturating_sub(rest.len());
+                start..add(start, rest.trim_end_matches(super::super::ascii_whitespace).len())?
+            };
+            ctx.alloc_str_slice(s.0, range, "String.trim")?
+                .ok_or_else(|| Stop::Internal("String.trim computed a part outside its input".into()))
+        }
+    }
+
+    // 宣言の表の入口と、中身を借りた引数で受ける同じ名前の Rust の関数を、同じ入力で比べる。結果の中身、誤り、
+    // 確保の数・量・頂点が同じであることを確かめる。塊の境目、多バイトの UTF-8、空文字列、`\r\n` と末尾の改行、
+    // 空の区切り、重なりうる区切りを含める。
+    #[cfg(test)]
+    mod tests {
+        #![allow(
+            clippy::unwrap_used,
+            clippy::expect_used,
+            clippy::panic,
+            clippy::indexing_slicing,
+            clippy::arithmetic_side_effects
+        )]
+
+        use super::super::{BuiltinDecl, DECLS, PureCtx, Stop, Value, ValueCtx};
+        use benitoite_core::base::limits::MAX_LIST_LEN;
+        use benitoite_vm::runtime::heap::{Heap, HeapConfig, HeapStats};
+        use benitoite_vm::runtime::{ResourceError, SizeUnit};
+        use benitoite_vm::vm::builtin_iface::{CallCtx, Reply};
+
+        // 結果を比べられる形にする。文字列はそのまま、リストは要素の文字列の並び、Option は中身の有無と中身。
+        #[derive(Debug, PartialEq)]
+        enum Shown {
+            Str(String),
+            List(Vec<String>),
+            Option(Option<String>),
+        }
+
+        #[derive(Clone, Copy)]
+        enum Kind {
+            Str,
+            List,
+            Option,
+        }
+
+        fn show<'e>(ctx: &ValueCtx<'e>, value: Value<'e>, kind: Kind) -> Shown {
+            match kind {
+                Kind::Str => Shown::Str(ctx.str(value).unwrap().to_owned()),
+                Kind::List => Shown::List(
+                    benitoite_vm::runtime::list::to_vec(ctx, value)
+                        .unwrap()
+                        .iter()
+                        .map(|item| ctx.str(*item).unwrap().to_owned())
+                        .collect(),
+                ),
+                Kind::Option => Shown::Option(match ctx.fields_len(value) {
+                    Some(1) => Some(ctx.str(ctx.field(value, 0).unwrap()).unwrap().to_owned()),
+                    _ => None,
+                }),
+            }
+        }
+
+        fn decl(name: &str) -> &'static BuiltinDecl {
+            DECLS.iter().find(|decl| decl.name == name).unwrap()
+        }
+
+        fn kind_of(name: &str) -> Kind {
+            match name {
+                "String.split" | "String.lines" => Kind::List,
+                "String.trim" => Kind::Str,
+                _ => Kind::Option,
+            }
+        }
+
+        type Direct =
+            for<'c, 'e> fn(PureCtx<'c, 'e>, &'c [&'c str], &[i64]) -> Result<Value<'e>, Stop>;
+
+        fn delta(before: &HeapStats, after: &HeapStats) -> (u64, u64, u64) {
+            (
+                after.allocations - before.allocations,
+                after.allocated_bytes - before.allocated_bytes,
+                after.peak_heap_bytes - before.peak_heap_bytes,
+            )
+        }
+
+        // 一つの入力を、宣言の表の入口と Rust の関数で別々のヒープに走らせ、結果と確保の数を比べる。
+        fn same(name: &str, texts: &[&str], ints: &[i64], direct: Direct) -> Shown {
+            let entry = decl(name);
+            let kind = kind_of(name);
+            let mut a = Heap::new(HeapConfig::default());
+            let a0 = a.stats();
+            let by_entry = a.epoch(|ctx| {
+                let mut args: Vec<Value<'_>> = texts
+                    .iter()
+                    .map(|s| ctx.alloc_str(s, "test").unwrap())
+                    .collect();
+                args.extend(ints.iter().map(|n| Value::Int(*n)));
+                let mut call = CallCtx::new(ctx, None, None, None);
+                match (entry.raw)(&mut call, &args) {
+                    Ok(Reply::Done(value)) => Ok(show(ctx, value, kind)),
+                    Ok(_) => panic!("{name} did not finish"),
+                    Err(stop) => Err(stop),
+                }
+            });
+            let a1 = a.stats();
+            assert!(a.take_fault().is_none());
+            let mut b = Heap::new(HeapConfig::default());
+            let b0 = b.stats();
+            let by_direct = b.epoch(|ctx| {
+                // 入口の側と同じく、引数の文字列の値を先に確保する。
+                for s in texts {
+                    ctx.alloc_str(s, "test").unwrap();
+                }
+                let mut call = CallCtx::new(ctx, None, None, None);
+                direct(call.pure_ctx(), texts, ints).map(|value| show(ctx, value, kind))
+            });
+            let b1 = b.stats();
+            assert_eq!(by_entry, by_direct, "{name} {texts:?} {ints:?}");
+            assert_eq!(
+                delta(&a0, &a1),
+                delta(&b0, &b1),
+                "{name} {texts:?} {ints:?}"
+            );
+            match by_entry {
+                Ok(shown) => shown,
+                Err(stop) => panic!("{name} {texts:?} {ints:?}: {stop:?}"),
+            }
+        }
+
+        fn split<'c, 'e>(
+            ctx: PureCtx<'c, 'e>,
+            t: &'c [&'c str],
+            _: &[i64],
+        ) -> Result<Value<'e>, Stop> {
+            super::super::split(ctx, t[0], t[1])
+        }
+        fn lines<'c, 'e>(
+            ctx: PureCtx<'c, 'e>,
+            t: &'c [&'c str],
+            _: &[i64],
+        ) -> Result<Value<'e>, Stop> {
+            super::super::lines(ctx, t[0])
+        }
+        fn trim<'c, 'e>(
+            ctx: PureCtx<'c, 'e>,
+            t: &'c [&'c str],
+            _: &[i64],
+        ) -> Result<Value<'e>, Stop> {
+            super::super::trim(ctx, t[0])
+        }
+        fn byte_slice<'c, 'e>(
+            ctx: PureCtx<'c, 'e>,
+            t: &'c [&'c str],
+            n: &[i64],
+        ) -> Result<Value<'e>, Stop> {
+            super::super::byte_slice(ctx, t[0], n[0], n[1])
+        }
+        fn character_slice<'c, 'e>(
+            ctx: PureCtx<'c, 'e>,
+            t: &'c [&'c str],
+            n: &[i64],
+        ) -> Result<Value<'e>, Stop> {
+            super::super::character_slice(ctx, t[0], n[0], n[1])
+        }
+
+        // 決まった種から作る入力。区切りになる文字と多バイトの文字を多く含める。
+        fn generated(count: usize) -> Vec<String> {
+            const PIECES: [&str; 12] = [
+                "a", "b", ",", "\n", "\r", "\r\n", "あ", "🙂", " ", "\t", "aa", "e\u{301}",
+            ];
+            let mut state: u64 = 0x2545_f491_4f6c_dd1d;
+            let mut next = move || {
+                state ^= state << 13;
+                state ^= state >> 7;
+                state ^= state << 17;
+                state
+            };
+            (0..count)
+                .map(|_| {
+                    let len = usize::try_from(next() % 300).unwrap();
+                    (0..len)
+                        .map(|_| PIECES[usize::try_from(next() % 12).unwrap()])
+                        .collect()
+                })
+                .collect()
+        }
+
+        // 塊（64 個）の境目の前後の数の部分を持つ入力と、空・多バイトの入力。
+        fn edge_inputs() -> Vec<String> {
+            let mut out: Vec<String> =
+                ["", "a", ",", "\n", "\r", "\r\n", "あ🙂", "a\r\r\n", "\n\n"]
+                    .iter()
+                    .map(|s| (*s).to_owned())
+                    .collect();
+            for n in [1, 63, 64, 65, 127, 128, 129, 200] {
+                out.push(vec!["あ"; n].join(","));
+                out.push(vec!["🙂x"; n].join("\n"));
+                out.push(vec!["b"; n].join("\r\n") + "\r\n");
+                out.push("é".repeat(n));
+            }
+            out
+        }
+
+        #[test]
+        fn split_and_lines_match_the_direct_functions_across_chunk_boundaries() {
+            let mut inputs = edge_inputs();
+            inputs.extend(generated(if cfg!(miri) { 8 } else { 400 }));
+            for s in &inputs {
+                for sep in ["", ",", "\n", "\r\n", "a", "aa", "🙂", "é", "\u{301}"] {
+                    same("String.split", &[s, sep], &[], split);
+                }
+                same("String.lines", &[s], &[], lines);
+                same("String.trim", &[s], &[], trim);
+            }
+            assert_eq!(
+                same("String.split", &[&vec!["x"; 65].join(","), ","], &[], split),
+                Shown::List(vec!["x".to_owned(); 65])
+            );
+            assert_eq!(
+                same("String.split", &["aaa", "aa"], &[], split),
+                Shown::List(vec![String::new(), "a".to_owned()])
+            );
+            assert_eq!(
+                same("String.split", &["", ""], &[], split),
+                Shown::List(vec![])
+            );
+            assert_eq!(
+                same("String.split", &["", ","], &[], split),
+                Shown::List(vec![String::new()])
+            );
+            assert_eq!(
+                same("String.lines", &["a\r\nb\n"], &[], lines),
+                Shown::List(vec!["a".to_owned(), "b".to_owned()])
+            );
+            assert_eq!(
+                same("String.lines", &[&"\r\n".repeat(130)], &[], lines),
+                Shown::List(vec![String::new(); 130])
+            );
+            assert_eq!(same("String.lines", &[""], &[], lines), Shown::List(vec![]));
+        }
+
+        #[test]
+        fn slices_and_trim_match_the_direct_functions() {
+            let mut inputs = edge_inputs();
+            inputs.extend(generated(if cfg!(miri) { 2 } else { 40 }));
+            inputs.extend([" \t\r\na \t", "\u{a0}a\u{a0}", " \t\n\r"].map(str::to_owned));
+            for s in inputs.iter().filter(|s| s.len() <= 64) {
+                let bytes = i64::try_from(s.len()).unwrap();
+                let chars = i64::try_from(s.chars().count()).unwrap();
+                for start in -1..=bytes + 1 {
+                    for end in -1..=bytes + 1 {
+                        same("String.byteSlice", &[s], &[start, end], byte_slice);
+                    }
+                }
+                for start in -1..=chars + 1 {
+                    for end in -1..=chars + 1 {
+                        same(
+                            "String.characterSlice",
+                            &[s],
+                            &[start, end],
+                            character_slice,
+                        );
+                    }
+                }
+                same("String.trim", &[s], &[], trim);
+            }
+            for (start, end) in [(i64::MIN, 0), (0, i64::MAX), (i64::MAX, i64::MAX)] {
+                same("String.byteSlice", &["aあ"], &[start, end], byte_slice);
+                same(
+                    "String.characterSlice",
+                    &["aあ"],
+                    &[start, end],
+                    character_slice,
+                );
+            }
+            assert_eq!(
+                same("String.byteSlice", &["aあ🙂"], &[1, 4], byte_slice),
+                Shown::Option(Some("あ".to_owned()))
+            );
+            assert_eq!(
+                same("String.byteSlice", &["aあ🙂"], &[2, 4], byte_slice),
+                Shown::Option(None)
+            );
+            assert_eq!(
+                same(
+                    "String.characterSlice",
+                    &["aあ🙂"],
+                    &[1, 3],
+                    character_slice
+                ),
+                Shown::Option(Some("あ🙂".to_owned()))
+            );
+            assert_eq!(
+                same("String.trim", &[" \t\n\r"], &[], trim),
+                Shown::Str(String::new())
+            );
+        }
+
+        // 要素の数の上限を超える分け方は、入口も Rust の関数も同じ誤りで、部分を一つも確保せずに止まる
+        // （引数の文字列だけを確保したヒープと、確保の数・量・頂点が同じ）。
+        #[test]
+        #[cfg_attr(miri, ignore)]
+        fn split_and_lines_over_the_element_limit_stop_before_allocating_parts() {
+            let over = usize::try_from(MAX_LIST_LEN + 1).unwrap();
+            let chars = "a".repeat(over);
+            let commas = ",".repeat(over - 1);
+            let newlines = "\n".repeat(over);
+            let rows: [(&str, Vec<&str>); 3] = [
+                ("String.split", vec![&chars, ""]),
+                ("String.split", vec![&commas, ","]),
+                ("String.lines", vec![&newlines]),
+            ];
+            for (name, texts) in rows {
+                let entry = decl(name);
+                let mut called = Heap::new(HeapConfig::default());
+                let by_entry = called.epoch(|ctx| {
+                    let args: Vec<Value<'_>> = texts
+                        .iter()
+                        .map(|s| ctx.alloc_str(s, "test").unwrap())
+                        .collect();
+                    let mut call = CallCtx::new(ctx, None, None, None);
+                    (entry.raw)(&mut call, &args).err()
+                });
+                let mut only_args = Heap::new(HeapConfig::default());
+                only_args.epoch(|ctx| {
+                    for s in &texts {
+                        ctx.alloc_str(s, "test").unwrap();
+                    }
+                });
+                let (c, o) = (called.stats(), only_args.stats());
+                assert_eq!(
+                    (c.allocations, c.allocated_bytes, c.peak_heap_bytes),
+                    (o.allocations, o.allocated_bytes, o.peak_heap_bytes),
+                    "{name}"
+                );
+                let mut direct_heap = Heap::new(HeapConfig::default());
+                let by_direct = direct_heap.epoch(|ctx| {
+                    let mut call = CallCtx::new(ctx, None, None, None);
+                    if name == "String.lines" {
+                        super::super::lines(call.pure_ctx(), texts[0]).err()
+                    } else {
+                        super::super::split(call.pure_ctx(), texts[0], texts[1]).err()
+                    }
+                });
+                assert!(
+                    matches!(
+                        by_entry,
+                        Some(Stop::Resource(ResourceError::ValueTooLarge {
+                            function,
+                            size,
+                            unit: SizeUnit::Elements,
+                            limit: MAX_LIST_LEN,
+                        })) if function == name && size == MAX_LIST_LEN + 1
+                    ),
+                    "{name} {by_entry:?}"
+                );
+                assert_eq!(by_entry, by_direct, "{name}");
+                assert!(called.take_fault().is_none());
+            }
+        }
     }
 }
 

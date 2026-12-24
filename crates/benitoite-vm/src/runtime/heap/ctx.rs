@@ -750,6 +750,37 @@ impl<'e> ValueCtx<'e> {
             })
         }
     }
+    /// 文字列の値 `source` の `range`（バイトの位置）の部分を、新しい文字列の値として一度だけ写して作る。
+    /// 呼び出し側は、元の中身を借りたまま文脈を可変で借り直す必要がない（`alloc_bytes_slice` と同じく、元の読み出しと
+    /// 確保はこの関数の中で続けて行う）。範囲が元の中に無いか、両端のどちらかが文字の境目でなければ、確保せずに
+    /// `Ok(None)` を返す。`source` が文字列でなければ `Stop::Internal` を返す。機能 `heap-safe` では、古い参照を
+    /// `str` と同じく不具合として記録する。範囲が元の全体でも、元を返さずに新しい値を作る。
+    pub fn alloc_str_slice(
+        &mut self,
+        source: Value<'e>,
+        range: std::ops::Range<usize>,
+        function: &'static str,
+    ) -> Result<Option<Value<'e>>, Stop> {
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            let core = self.core;
+            let Some(text) = core.str(source) else {
+                return Err(Stop::Internal("string slice source is not String".into()));
+            };
+            let Some(part) = text.get(range) else {
+                return Ok(None);
+            };
+            CheckedLen::bytes(u64::try_from(part.len()).unwrap_or(u64::MAX), function)?;
+            core.alloc_str(self.epoch, part).map(Some)
+        }
+        #[cfg(feature = "heap-safe")]
+        {
+            self.core.alloc_str_slice(self.epoch, source, range, |len| {
+                CheckedLen::bytes(u64::try_from(len).unwrap_or(u64::MAX), function)
+                    .map(CheckedLen::get)
+            })
+        }
+    }
     pub fn alloc_str_buf(&mut self, buf: StrBuf) -> Result<Value<'e>, Stop> {
         self.core.alloc_str(self.epoch, &buf.into_string())
     }
@@ -1254,6 +1285,150 @@ mod tests {
             }
             assert!(matches!(
                 ctx.alloc_bytes_slice(text, 0..1, "test"),
+                Err(Stop::Internal(_))
+            ));
+        });
+        let after = heap.stats();
+        assert_eq!(after.allocations, before.allocations);
+        assert_eq!(after.allocated_bytes, before.allocated_bytes);
+        assert_eq!(after.peak_heap_bytes, before.peak_heap_bytes);
+        assert_eq!(heap.collect_requested(), requested);
+        assert!(heap.take_fault().is_none());
+        heap.epoch(|ctx| roots.truncate(ctx, 0));
+    }
+
+    // 部分の文字列は、元を読みながらヒープの中で確保し、部分だけを持つ新しい対象になる。範囲の外・逆の範囲・
+    // 文字の境目でない端は確保せずに `None`、文字列でない元は内部の誤りにする。元の全体の範囲でも新しい対象を作る。
+    #[test]
+    fn string_slices_hold_only_the_part_and_allocate_only_for_valid_ranges() {
+        let mut heap = Heap::new(HeapConfig::default());
+        let mut roots = RootStack::new();
+        heap.epoch(|ctx| {
+            let source = ctx.alloc_str("aあ🙂", "test").unwrap();
+            let bytes = ctx.alloc_bytes(b"abc", "test").unwrap();
+            roots.push(ctx, source);
+            roots.push(ctx, bytes);
+        });
+        let allocations = heap.stats().allocations;
+        heap.epoch(|ctx| {
+            let source = roots.get(ctx, RootIdx(0)).unwrap();
+            let bytes = roots.get(ctx, RootIdx(1)).unwrap();
+            for (range, expected) in [(1..4, "あ"), (0..8, "aあ🙂"), (8..8, ""), (0..0, "")] {
+                let part = ctx.alloc_str_slice(source, range, "test").unwrap().unwrap();
+                assert_eq!(ctx.str(part), Some(expected));
+                assert!(!ctx.same_object(part, source));
+            }
+            for range in [
+                std::ops::Range { start: 4, end: 1 },
+                2..4,
+                1..3,
+                0..9,
+                9..9,
+                usize::MAX..usize::MAX,
+            ] {
+                assert!(
+                    ctx.alloc_str_slice(source, range, "test")
+                        .unwrap()
+                        .is_none()
+                );
+            }
+            assert!(matches!(
+                ctx.alloc_str_slice(bytes, 0..1, "test"),
+                Err(Stop::Internal(_))
+            ));
+            assert!(matches!(
+                ctx.alloc_str_slice(Value::Int(1), 0..0, "test"),
+                Err(Stop::Internal(_))
+            ));
+            assert_eq!(ctx.str(source), Some("aあ🙂"));
+        });
+        assert_eq!(heap.stats().allocations, allocations + 4);
+        assert!(heap.take_fault().is_none());
+    }
+
+    // 部分の文字列の確保は、同じ中身を `alloc_str` で確保したときと同じ数・同じ量を課金する（元の長さでは課金しない）。
+    // 確保器の大きさの区分をまたぐ長さを含める。確保しない範囲と文字列でない元は、数も量も回収の要求も変えない。
+    #[test]
+    fn string_slices_charge_the_same_as_allocating_the_part() {
+        let source: String = (0..4096u32)
+            .map(|i| char::from(b'a' + u8::try_from(i % 26).unwrap()))
+            .collect();
+        let prepare = || {
+            let mut heap = Heap::new(HeapConfig::default());
+            let mut roots = RootStack::new();
+            heap.epoch(|ctx| {
+                let value = ctx.alloc_str(&source, "test").unwrap();
+                let bytes = ctx.alloc_bytes(b"abc", "test").unwrap();
+                roots.push(ctx, value);
+                roots.push(ctx, bytes);
+            });
+            (heap, roots)
+        };
+        for range in [
+            0..1,
+            4095..4096,
+            0..0,
+            3..18,
+            0..16,
+            0..17,
+            100..124,
+            0..64,
+            1..65,
+            0..4095,
+            0..4096,
+        ] {
+            let (mut sliced, mut sliced_roots) = prepare();
+            let (mut copied, mut copied_roots) = prepare();
+            let (s0, c0) = (sliced.stats(), copied.stats());
+            sliced.epoch(|ctx| {
+                let value = sliced_roots.get(ctx, RootIdx(0)).unwrap();
+                let part = ctx
+                    .alloc_str_slice(value, range.clone(), "test")
+                    .unwrap()
+                    .unwrap();
+                assert_eq!(ctx.str(part), source.get(range.clone()));
+                sliced_roots.push(ctx, part);
+            });
+            copied.epoch(|ctx| {
+                let part = ctx.alloc_str(&source[range.clone()], "test").unwrap();
+                copied_roots.push(ctx, part);
+            });
+            let (s1, c1) = (sliced.stats(), copied.stats());
+            assert_eq!(s1.allocations - s0.allocations, 1, "{range:?}");
+            assert_eq!(
+                s1.allocated_bytes - s0.allocated_bytes,
+                c1.allocated_bytes - c0.allocated_bytes,
+                "{range:?}"
+            );
+            assert_eq!(
+                s1.peak_heap_bytes - s0.peak_heap_bytes,
+                c1.peak_heap_bytes - c0.peak_heap_bytes,
+                "{range:?}"
+            );
+            assert_eq!(
+                sliced.collect_requested(),
+                copied.collect_requested(),
+                "{range:?}"
+            );
+            assert!(sliced.take_fault().is_none());
+            sliced.epoch(|ctx| sliced_roots.truncate(ctx, 0));
+            copied.epoch(|ctx| copied_roots.truncate(ctx, 0));
+        }
+        let (mut heap, mut roots) = prepare();
+        let before = heap.stats();
+        let requested = heap.collect_requested();
+        heap.epoch(|ctx| {
+            let value = roots.get(ctx, RootIdx(0)).unwrap();
+            let bytes = roots.get(ctx, RootIdx(1)).unwrap();
+            for range in [
+                4096..4097,
+                std::ops::Range { start: 1, end: 0 },
+                usize::MAX..usize::MAX,
+            ] {
+                assert!(ctx.alloc_str_slice(value, range, "test").unwrap().is_none());
+            }
+            assert!(matches!(
+                ctx.alloc_str_slice(bytes, 0..1, "test"),
                 Err(Stop::Internal(_))
             ));
         });

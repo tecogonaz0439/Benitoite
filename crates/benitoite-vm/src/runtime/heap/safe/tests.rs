@@ -869,3 +869,45 @@ fn exhausted_heap_reads_an_immediate_slot_without_a_fault() {
     assert!(gone.take_fault().is_none());
     other.epoch(|ctx| ctx.discard(immediate));
 }
+
+// 古い参照を元にした文字列の部分の確保は、添字が再使用されていても世代の照合で断り、確保せずに止める。
+#[test]
+fn string_slices_reject_a_stale_source_at_a_reused_index() {
+    let mut heap = Heap::new(HeapConfig::default());
+    let old = heap.epoch(|ctx| {
+        let value = ctx.alloc_str("old", "test").unwrap();
+        ctx.new_slot(value)
+    });
+    heap.collect(&RootStack::new());
+    let mut roots = RootStack::new();
+    heap.epoch(|ctx| {
+        let new = ctx.alloc_str("new", "test").unwrap();
+        roots.push(ctx, new);
+    });
+    let raw = old.raw().0;
+    let allocations = heap.stats().allocations;
+    heap.epoch(|ctx| {
+        let new = roots.get(ctx, RootIdx(0)).unwrap();
+        let (old_addr, new_addr) = (addr_of(&old), new.as_obj().unwrap().addr());
+        assert_eq!(old_addr.index, new_addr.index);
+        assert_ne!(old_addr.generation, new_addr.generation);
+        let stale = super::retime(raw, Epoch::new());
+        assert!(matches!(
+            ctx.alloc_str_slice(stale, 0..1, "test"),
+            Err(crate::runtime::Stop::Internal(_))
+        ));
+    });
+    stale_fault(&mut heap);
+    assert_eq!(heap.stats().allocations, allocations);
+    heap.epoch(|ctx| {
+        let new = roots.get(ctx, RootIdx(0)).unwrap();
+        let part = ctx.alloc_str_slice(new, 1..3, "test").unwrap().unwrap();
+        assert_eq!(ctx.str(part), Some("ew"));
+    });
+    assert!(heap.take_fault().is_none());
+    heap.epoch(|ctx| {
+        ctx.discard(old);
+        roots.truncate(ctx, 0);
+    });
+    assert!(heap.take_fault().is_none());
+}

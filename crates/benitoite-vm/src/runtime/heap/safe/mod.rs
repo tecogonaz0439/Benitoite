@@ -511,6 +511,33 @@ impl HeapCore {
         )
         .map(Some)
     }
+    /// 文字列の対象 `source` の `range` の部分を新しい文字列の対象にする。範囲が無いか、両端が文字の境目でなければ
+    /// 確保せずに `Ok(None)`。元は一度だけ探し、表を読む共有の借用は、部分を写した後、表に書く（`commit`）前に終える。
+    /// `check_len` は部分の長さを確かめる（上限を超えれば `Err`。確保の数は増えない）。
+    pub(super) fn alloc_str_slice<'e>(
+        &mut self,
+        epoch: Epoch<'e>,
+        source: Value<'e>,
+        range: std::ops::Range<usize>,
+        check_len: impl FnOnce(usize) -> Result<u32, Stop>,
+    ) -> Result<Option<Value<'e>>, Stop> {
+        let (charge, len, part) = {
+            let Some(text) = self.str(source) else {
+                return Err(Stop::Internal("string slice source is not String".into()));
+            };
+            let Some(part) = text.get(range) else {
+                return Ok(None);
+            };
+            let len = check_len(part.len())?;
+            if usize::try_from(len).ok() != Some(part.len()) {
+                return Err(Stop::Internal("string slice length mismatch".into()));
+            }
+            let charge = self.charge(ObjKind::Str, len, 0)?;
+            (charge, len, Box::<str>::from(part))
+        };
+        self.commit(epoch, charge, ObjKind::Str, len, 0, Payload::Str(part))
+            .map(Some)
+    }
     pub(super) fn alloc_str_space_padded<'e>(
         &mut self,
         epoch: Epoch<'e>,
