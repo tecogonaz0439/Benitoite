@@ -240,12 +240,25 @@ fn open_profile_on_discovery_failure(
     if args.profiler.is_none() {
         return Ok(None);
     }
-    if let Err(run::RunInputError::Registration(error)) =
-        run::resolve_run_bases(env.working_directory.clone(), &args.path_registrations)
-    {
-        return Err(crate::cli::registration::report_resolution_error(
-            env, error,
-        ));
+    // 誤りの扱いは `Runner::new` の登録の解決と同じにする。
+    match run::resolve_run_bases(env.working_directory.clone(), &args.path_registrations) {
+        Ok(_) => {}
+        Err(run::RunInputError::Input(error)) => {
+            return Err(write_internal(
+                env,
+                args.diagnostics,
+                &SourceTable::new(),
+                text::STAGE_TEST,
+                &error.to_string(),
+                None,
+                FaultThread::Stage,
+            ));
+        }
+        Err(run::RunInputError::Registration(error)) => {
+            return Err(crate::cli::registration::report_resolution_error(
+                env, error,
+            ));
+        }
     }
     open_profile(args, env)
 }

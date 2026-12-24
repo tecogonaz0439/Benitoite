@@ -224,7 +224,7 @@ Options:
   --check                   (test) type-check without running tests; (fmt) report files that would change
   --profiler-output=<path>  (run, executing test, check) write a profile to <path>
   --profiler-sampling=time|calls  (run, executing test) sample stacks by time or by calls (default: time)
-  --profiler-format=json|folded   (run, executing test) profile format; check writes json only (default: json)
+  --profiler-format=json|folded   (run, executing test; json only for check) profile format (default: json)
   --profiler-time-interval=<n><unit>  (run, executing test) time sampling interval, 100us-1s (default: 1ms)
   --profiler-calls-interval=<count>   (run, executing test) mean calls between samples (default: 10000)
   --profiler-alloc-interval=<size>    (run, executing test) mean bytes between allocation samples (default: 512KiB)

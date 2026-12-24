@@ -186,23 +186,23 @@ fn accepted_profiler_options_create_or_truncate_the_profile_file() {
             "--profiler-output=p.json",
             "--profiler-sampling=calls",
             "--profiler-calls-interval=3",
-            "--profiler-alloc-interval=2GiB",
+            "--profiler-alloc-interval=1GiB",
+            "--profiler-max-frames=1024",
+            "--profiler-format=folded",
+            "tests.bnt",
+        ],
+        &[
+            "test",
+            "--profiler-output=p.json",
+            "--profiler-time-interval=250us",
+            "--profiler-alloc-interval=64KiB",
+            "--profiler-max-frames=8",
             "tests.bnt",
         ],
     ];
     for args in cases {
         keep(&profile);
         let output = run_in(directory.path(), args);
-        // `test` のこの組は `2GiB` が範囲の外で、ほかと違い使い方の誤りになる。
-        if args.contains(&"--profiler-alloc-interval=2GiB") {
-            assert_usage(
-                &output,
-                &bad("--profiler-alloc-interval", "2GiB", ALLOC_RANGE),
-                &format!("{args:?}"),
-            );
-            assert_kept(&profile, &format!("{args:?}"));
-            continue;
-        }
         assert_eq!(exit_code(&output), 0, "{args:?}: {output:?}");
         assert!(output.stderr.is_empty(), "{args:?}: {output:?}");
         if args.first() == Some(&"test") {
@@ -366,6 +366,20 @@ fn malformed_profiler_values_are_usage_errors() {
         assert_usage(&output, &detail, &format!("{args:?}"));
         assert_kept(&profile, &format!("{args:?}"));
     }
+    // `test` でも同じ値の誤りを断る（ほかのオプションが受け付けられる値でも）。
+    directory.write("tests.bnt", TESTS);
+    keep(&profile);
+    let args = [
+        "test",
+        "--profiler-output=p.json",
+        "--profiler-sampling=calls",
+        "--profiler-calls-interval=3",
+        "--profiler-alloc-interval=2GiB",
+        "tests.bnt",
+    ];
+    let output = run_in(directory.path(), &args);
+    assert_usage(&output, &bad(alloc, "2GiB", ALLOC_RANGE), "test 2GiB");
+    assert_kept(&profile, "test 2GiB");
     // `=` の無い形は次の引数を値として読み、受け付けない。
     keep(&profile);
     let output = run_in(
@@ -600,6 +614,13 @@ fn the_profile_file_is_opened_only_after_every_usage_check() {
     let profile = directory.path().join("p.json");
     let missing = directory.path().join("missing");
     let missing_text = missing.display().to_string();
+    // 秘密の範囲の登録を解けないパス（既存の通常のファイルの下の、無い要素）。
+    let inside_file = directory
+        .path()
+        .join("main.bnt")
+        .join("inner")
+        .display()
+        .to_string();
     let cases: Vec<Vec<&str>> = vec![
         vec!["run", "--profiler-output=p.json", "--bogus", "main.bnt"],
         vec!["run", "--profiler-output=p.json", "empty"],
@@ -638,13 +659,30 @@ fn the_profile_file_is_opened_only_after_every_usage_check() {
             "tests.bnt",
         ],
         vec!["test", "--profiler-output=p.json"],
+        vec![
+            "run",
+            "--profiler-output=p.json",
+            leak(format!("--secrets={inside_file}")),
+            "main.bnt",
+        ],
+        vec![
+            "test",
+            "--profiler-output=p.json",
+            leak(format!("--secrets={inside_file}")),
+            "tests.bnt",
+        ],
     ];
     for args in &cases {
         keep(&profile);
         let output = run_in(directory.path(), args);
         assert_eq!(exit_code(&output), 2, "{args:?}: {output:?}");
+        let expected = if args.iter().any(|arg| arg.starts_with("--secrets=")) {
+            "error: cannot resolve path for `--secrets`"
+        } else {
+            "error: "
+        };
         assert!(
-            String::from_utf8_lossy(&output.stderr).starts_with("error: "),
+            String::from_utf8_lossy(&output.stderr).starts_with(expected),
             "{args:?}: {output:?}"
         );
         assert_kept(&profile, &format!("{args:?}"));
@@ -673,6 +711,7 @@ fn the_profile_file_is_opened_only_after_every_usage_check() {
             vec!["run", option.as_str(), "broken.bnt"],
             vec!["check", option.as_str(), "broken.bnt"],
             vec!["test", option.as_str(), "broken.bnt"],
+            vec!["test", "--doc", option.as_str(), "broken.bnt"],
         ] {
             let output = run_in(directory.path(), &args);
             assert_eq!(exit_code(&output), 2, "{args:?}: {output:?}");
@@ -746,6 +785,125 @@ fn test_discovery_failures_open_the_profile_only_after_registration_checks() {
     );
     assert_kept(&profile, "registration before discovery failure");
     fs::set_permissions(&locked, fs::Permissions::from_mode(0o755)).unwrap();
+}
+
+// 引数の走査の決まり: 値を分けて書いたオプションは次の引数を値として取る（`--report=json` でも
+// 報告の形を選ばない）。サブコマンドの名前の前のオプションも、そのサブコマンドのオプションとして扱う。
+// `run` のスクリプトのパスの後の引数はスクリプトの引数で、プロファイラのオプションとして読まない
+// （設計書 06-01「Options」「Profiler options」）。
+#[test]
+fn profiler_options_follow_the_argument_scanning_rules() {
+    let directory = TestDirectory::new();
+    directory.write("main.bnt", MAIN);
+    directory.write("tests.bnt", TESTS);
+    let profile = directory.path().join("p.json");
+    let missing = usage_text("missing value for `--profiler-output`");
+
+    // 分けた値として取られた `--report=json` は報告の形を選ばず、文字の形の使い方の誤りになる。
+    let separated: [&[&str]; 2] = [
+        &["check", "--profiler-output", "--report=json", "main.bnt"],
+        &[
+            "test",
+            "--check",
+            "--profiler-output",
+            "--report=json",
+            "tests.bnt",
+        ],
+    ];
+    for args in separated {
+        let output = run_in(directory.path(), args);
+        assert_eq!(exit_code(&output), 2, "{args:?}: {output:?}");
+        assert!(output.stdout.is_empty(), "{args:?}: {output:?}");
+        assert_eq!(String::from_utf8_lossy(&output.stderr), missing, "{args:?}");
+        assert!(!directory.path().join("--report=json").exists(), "{args:?}");
+    }
+
+    // サブコマンドの名前の前に置いたオプション。
+    let before: [(&[&str], bool); 4] = [
+        (&["--profiler-output=p.json", "check", "main.bnt"], true),
+        (&["--profiler-output=p.json", "test", "tests.bnt"], true),
+        (&["--profiler-output=p.json", "fmt", "main.bnt"], false),
+        (&["--profiler-output=p.json", "package", "update"], false),
+    ];
+    for (args, accepted) in before {
+        keep(&profile);
+        let output = run_in(directory.path(), args);
+        if accepted {
+            assert_eq!(exit_code(&output), 0, "{args:?}: {output:?}");
+            assert!(output.stderr.is_empty(), "{args:?}: {output:?}");
+            assert_eq!(fs::read(&profile).unwrap(), b"", "{args:?}");
+        } else {
+            let command_word = args.get(1).copied().unwrap();
+            assert_usage(
+                &output,
+                &format!("option `--profiler-output` is not accepted by `{command_word}`"),
+                &format!("{args:?}"),
+            );
+            assert_kept(&profile, &format!("{args:?}"));
+        }
+    }
+
+    // `run` のスクリプトのパスの後はスクリプトの引数で、誤りにもならずファイルも作らない。
+    let other = directory.path().join("other.json");
+    let script_args: [&[&str]; 3] = [
+        &["run", "main.bnt", "--profiler-sampling=bad"],
+        &["main.bnt", "--profiler-output=other.json"],
+        &[
+            "run",
+            "--profiler-output=p.json",
+            "main.bnt",
+            "--profiler-output=other.json",
+            "--profiler-max-frames=1",
+        ],
+    ];
+    for args in script_args {
+        keep(&profile);
+        let output = run_in(directory.path(), args);
+        assert_eq!(exit_code(&output), 0, "{args:?}: {output:?}");
+        assert!(output.stderr.is_empty(), "{args:?}: {output:?}");
+        assert!(!other.exists(), "{args:?}");
+        if args.contains(&"--profiler-output=p.json") {
+            assert_eq!(fs::read(&profile).unwrap(), b"", "{args:?}");
+        } else {
+            assert_kept(&profile, &format!("{args:?}"));
+        }
+    }
+
+    // `test` の `--check` はオプションの後ろに置いても、プロファイラのオプションを断る。
+    keep(&profile);
+    let output = run_in(
+        directory.path(),
+        &["test", "--profiler-output=p.json", "--check", "tests.bnt"],
+    );
+    assert_usage(
+        &output,
+        "option `--profiler-output` is not accepted with `test --check`",
+        "check after",
+    );
+    assert_kept(&profile, "check after");
+    let output = run_in(
+        directory.path(),
+        &[
+            "test",
+            "--doc",
+            "--check",
+            "--report=json",
+            "--profiler-output=p.json",
+            "tests.bnt",
+        ],
+    );
+    assert_eq!(exit_code(&output), 2, "{output:?}");
+    assert!(output.stderr.is_empty(), "{output:?}");
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["schemaVersion"], 2, "{report}");
+    assert_eq!(report["kind"], "testCheckReport", "{report}");
+    assert_eq!(report["status"], "usageError", "{report}");
+    assert_eq!(
+        report["diagnostics"][0]["message"],
+        "option `--profiler-output` is not accepted with `test --check`",
+        "{report}"
+    );
+    assert_kept(&profile, "doc check report");
 }
 
 // `--help` は七つのオプションを示す。
