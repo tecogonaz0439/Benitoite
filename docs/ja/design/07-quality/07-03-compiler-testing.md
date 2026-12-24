@@ -1,6 +1,6 @@
 # 処理系のテスト戦略
 
-> この文書は、[英語版](../../../design/07-quality/07-03-compiler-testing.md)（`docs/design/07-quality/07-03-compiler-testing.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-03-compiler-testing.md`（blob `686d5e734707bc31558392bc120e7e18f238cd97`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/07-quality/07-03-compiler-testing.md)（`docs/design/07-quality/07-03-compiler-testing.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-03-compiler-testing.md`（blob `f129209921e94926be1a740cb38ff452e30a9418`）。英語版を正とし、食い違うときは英語版に従う。
 
 
 ## 目的と範囲
@@ -34,7 +34,7 @@ API を呼ぶテストは、本番と同じ IO の実装で実行する。標準
 - **網羅率**: 網羅率を目標にしない。網羅率は、テストの足りない箇所を探す手がかりとしてだけ使う。
 - **テストの形**: 準備・実行・確認（Arrange・Act・Assert）の三つの部分に分けて書く。似た場合は、表の形のテスト（パラメータを並べたテスト）の行として足す。
 - **持ち主の境界**: 一つの契約は、最も適した境界の一つのテストで守る。別の層にテストを足すのは、その層に固有の危険があるときに限る。持ち主の境界は、次の三つである。
-  1. 処理系（language implementation）の各段（モジュール（module）の読み込み、字句解析（lexical analysis）、構文解析（parsing）、名前解決、型検査（type checking）、脱糖（desugaring）、判定の木（decision tree）への変換、コード生成、VM、VM のスケジューラ（scheduler）、ランタイム、フォーマッタ（formatter））の公開の関数と型。ランタイムには永続コレクションを含み、リストを単純なモデルと突き合わせるテストはその公開の関数を境界にする。段の中の非公開の関数は、境界ではない。ただし、ヒープの内部の層の入口（`runtime::heap::core`）は、`unsafe` の不変条件を確かめるテストの境界とする。
+  1. 処理系（language implementation）の各段（モジュール（module）の読み込み、字句解析（lexical analysis）、構文解析（parsing）、名前解決、型検査（type checking）、脱糖（desugaring）、判定の木（decision tree）への変換、コード生成、VM、VM のスケジューラ（scheduler）、ランタイム、フォーマッタ（formatter））の公開の関数と型。ランタイムには永続コレクションを含み、リストを単純なモデルと突き合わせるテストはその公開の関数を境界にする。段の中の非公開の関数は、境界ではない。ただし、ヒープの内部の層の入口（モジュール（module）`runtime::heap::core`。`unsafe` を使う層では `runtime/heap/core.rs`、既定の層では `runtime/heap/safe/mod.rs` から建てる）は、層の不変条件（`unsafe` を使う層では `unsafe` の不変条件を含む）を確かめるテストの境界とする。
   2. CLI のゴールデンテスト（golden test）。
   3. 言語仕様の例の検査と、参照インタプリタ（reference interpreter）との差分テスト（differential testing）。
 - **退行テスト**: 不具合を直したときに足すテストは、直す前のコードで失敗し、直した後に通ることを確かめてから加える。
@@ -379,7 +379,7 @@ dry-runはビルド・テスト・生成を行わず、水準・基準・変更�
 | release_stack | 名前の前置きで測定済みスタックの対象を release で一括実行。成功件数はちょうど 10 |
 | policy_selftest | `python3 -B scripts/check/test_policy.py`。中で `check.sh`・`check-heap.sh`・`fuzz-seed.sh`・`release/licenses.sh` に `bash -n` も行う |
 
-heap_local・stress_localは `--test` を必須とする。局所のlibテストは、`cargo test --workspace --lib --no-default-features --features gc-mark-sweep,heap-safe,heap-verify <フィルタ>`（または `-p <クレート>`）とgc-stressを加えた構成で直接走らせる。`BenitoiteFormal` の `scripts/check-formal.sh` の全体も、`check.sh` の外で直接走らせる。処理系（language implementation）の作業ツリーの場所は `BENITOITE_REPO` で渡し、既定は `BenitoiteFormal` と並ぶ `../Benitoite` である。
+heap_local・stress_localは `--test` を必須とする。局所のlibテストは、`cargo test --workspace --lib --no-default-features --features gc-mark-sweep,heap-safe,heap-verify <フィルタ>` と、機能に gc-stress を加えた構成で直接走らせる。一つのクレートに限るとき、これらの機能を `--workspace` の代わりに受け付けるのは `-p benitoite-vm` だけである。`benitoite-vm` に依存するほかのライブラリのクレートは `heap-safe` を定めないので、`heap-safe` を選ぶ既定の機能を残し、`benitoite-vm` の機能を名指しする（例: `cargo test -p benitoite-std --lib --features benitoite-vm/heap-verify <フィルタ>`）。gc-stress の構成は、そのクレートの機能 `gc-stress` を加え、持たないクレートでは `benitoite-vm/gc-stress` を加える。`BenitoiteFormal` の `scripts/check-formal.sh` の全体も、`check.sh` の外で直接走らせる。処理系（language implementation）の作業ツリーの場所は `BENITOITE_REPO` で渡し、既定は `BenitoiteFormal` と並ぶ `../Benitoite` である。
 
 | 水準 | `--only` で許す検査名 |
 |---|---|
@@ -571,7 +571,7 @@ macOS の `peakRssBytes` は従来どおり `wait4` の `ru_maxrss`（待った�
 |---|---|
 | ヒープのモジュール（module）と小さな VM のプログラムに未定義動作がない | ヒープの単体テスト（`runtime::heap::`）と代表的な VM の Miri テスト（`crates/benitoite-vm/tests/miri.rs` の `miri_tests::`）を Miri で実行する（`-p benitoite-vm --lib --test miri -- runtime::heap:: miri_tests::`）。Miri で動かせないテストは理由を添えて除く。VM のテストは、ヒープの `unsafe` のコードを VM の使い方で通す代表の形を選んだものだけを走らせ、別のスクリプトの全体を 10 分以内に収める |
 | 根（root）の数え漏れがない | 回収の強制。安全点（safepoint）ごとに必ず回収する設定で、ゴールデンテスト（golden test）と差分テスト（differential testing）を走らせる。長さに比例した生きている構造を持ち、安全点（safepoint）ごとに辿ると二次の時間になって終わらないケース（5 万要素のリストなど）は、実行器の中の一覧に名前で書いて回収の強制のビルドでだけ除き、除いた名前を示す |
-| ヒープの形が壊れていない | 機能 `heap-verify` の構成でのヒープの検証器。解放した領域を毒で埋める。値に確保の世代を持たせ、参照を作る前に生存を確かめる。文字列の対象を借りるときに UTF-8 として正しいかを確かめる |
+| ヒープの形が壊れていない | 両方の層の、機能 `heap-verify` の構成でのヒープの検証器。回収の前と後に、生きている対象の種類と長さが確保したときと合うこと、生きている対象の課金の合計が今のヒープの量と等しいこと、根と生きている対象からの参照が生きている対象を指すことを確かめる。`unsafe` を使う層では、`heap-verify` がさらに、解放した領域を毒で埋め、値に確保の世代を持たせて参照を作る前に生存を確かめ、文字列の対象を借りるときに UTF-8 として正しいかを確かめる。既定の層（`heap-safe`）は、どの構成でも読み出しのたびに確保の世代を照合し、`heap-verify` を加えても値を 16 バイトに保ち、文字列の中身を `Box<str>` に持ち、解放した対象を毒で埋めない |
 | 既定の構成でもライブラリのテストが通る | 既定の機能 `gc-mark-sweep` と `heap-safe`（`heap-verify` なし）のライブラリのテスト。work の `lib_default`、change の `test_default_all` で走らせる。水準なしの互換指定では `default_lib` を保つ |
 | 回収しない区間の外へ値を持ち出せない。別の実行のヒープの値を混ぜられない。作業用のスレッド（worker thread）へ値を渡せない | work の heap は doc_default でコンパイルの失敗のテストも行う。根（root）の保存領域を通して別のヒープの値を混ぜる誤りは、保存した値のヒープの番号の比較（すべてのビルド）の単体テスト |
 | 回収が、到達できる対象を残し、到達できない対象を除く | 確保・参照の書き換え・根（root）の追加と削除を無作為に組み合わせ、独立に計算した到達可能性と比べるテスト |

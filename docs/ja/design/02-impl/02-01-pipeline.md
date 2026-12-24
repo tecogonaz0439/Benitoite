@@ -1,6 +1,6 @@
 # パイプライン
 
-> この文書は、[英語版](../../../design/02-impl/02-01-pipeline.md)（`docs/design/02-impl/02-01-pipeline.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-01-pipeline.md`（blob `66eaf01a75811471fdb06596e7926508e9aa6e96`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/02-impl/02-01-pipeline.md)（`docs/design/02-impl/02-01-pipeline.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-01-pipeline.md`（blob `f3e7fb8b445a5c68634b48b3806b7ce60f27a8dc`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -187,7 +187,7 @@ shell の判定は、読み込んだモジュール（module）の種類と完�
 | `gc-mark-sweep`（既定） | `benitoite-vm`（`benitoite-cli` が中継） | マーク・スイープのヒープの実装 |
 | `heap-safe`（既定） | `benitoite-vm`（`benitoite-std`・`benitoite-wasmhost`・`benitoite-refinterp`・`benitoite-cli`・`benitoite-bench` の既定の機能が `benitoite-vm/heap-safe` を有効にする） | `unsafe` を使わないヒープの内部の層（[ランタイム](02-09-runtime.md)の「Memory management」）。`--no-default-features --features gc-mark-sweep` で建てると、`unsafe` を使う内部の層を選ぶ |
 | `gc-stress` | `benitoite-core`・`benitoite-vm`・`benitoite-std`・`benitoite-refinterp`（`benitoite-cli` が中継） | 全安全点での強制回収とテスト規模の縮小 |
-| `heap-verify` | `benitoite-core`・`benitoite-vm`（`benitoite-cli` が中継） | ヒープの検証（解放済み領域の汚染・世代番号・UTF-8 検査） |
+| `heap-verify` | `benitoite-core`・`benitoite-vm`（`benitoite-cli` が中継） | ヒープの検証。両方の層で、回収の前と後にヒープの検証器を走らせる。`unsafe` を使う層では、さらに解放した領域の汚染・値への確保の世代・借りるときの UTF-8 の検査を行う（[処理系のテスト戦略](../07-quality/07-03-compiler-testing.md#ヒープとランタイムの確かめ方初回リリース版)） |
 | `heap-per-object` | `benitoite-vm`（`benitoite-cli` が中継） | Miri 検証用のオブジェクトごとに確保するヒープの実装 |
 | `alloc-stats` | `benitoite-cli` | `BENITOITE_DEV_ALLOC_STATS=1` による確保の統計の出力 |
 | `formal-exchange` | `benitoite-core`（`benitoite-cli` が中継。CLI は `benitoite-core/formal-exchange` と `serde_json/arbitrary_precision` を有効化） | `benitoite-core` の区間解析の観測の記録（形式化の交換だけが使う）、形式化の書き出し層、`interval_inventory`、`answer_proof_queries` |

@@ -567,10 +567,12 @@ impl Heap {
 
 impl<'e> NoGcCtx<'e> {
     /// `Slot` の値を読む。区間の終わりまで使える写しを返す（数は変えない）。
-    /// すべての構成でヒープの番号を比べ、`heap-verify` の構成ではさらに確保の世代を確かめる。
+    /// すべての構成でヒープの番号を比べる。確保の世代は、`heap-safe` の構成（既定）では
+    /// `heap-verify` の有無によらず確かめ、機能 `heap-safe` を外した構成では `heap-verify` の構成だけで確かめる。
     /// 食い違えば不具合を記録して `Value::Unit` を返す。
     /// `s` は、最後の回収で根から辿れた `Slot` か、その回収の後に書いた `Slot` でなければならない（H4）。
-    /// そうでない `Slot` を読むと、`heap-verify` の構成では不具合を記録して `Value::Unit` を返し、
+    /// そうでない `Slot` を読むと、`heap-safe` の構成（既定）と、`heap-safe` を外した `heap-verify` の構成では
+    /// 不具合（`HeapFaultKind::StaleReference`）を記録して `Value::Unit` を返し、`heap-safe` を外した
     /// `gc-mark-sweep` だけの構成では解放した対象を読む（モジュールの先頭の「安全の範囲」）。
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
@@ -603,7 +605,8 @@ impl<'e> NoGcCtx<'e> {
     }
     /// `src` の値を読み、`src` を空にする。最後の使用の読み出しに使う。
     /// `src` は、最後の回収で根から辿れた `Slot` か、その後に書いた `Slot` でなければならない（H4）。
-    /// そうでない `Slot` を読むと、`heap-verify` の構成では不具合を記録して `Value::Unit` を返し、
+    /// そうでない `Slot` を読むと、`heap-safe` の構成（既定）と、`heap-safe` を外した `heap-verify` の構成では
+    /// 不具合（`HeapFaultKind::StaleReference`）を記録して `Value::Unit` を返し、`heap-safe` を外した
     /// `gc-mark-sweep` だけの構成では解放した対象を読む（モジュールの先頭の「安全の範囲」）。
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
@@ -1441,7 +1444,8 @@ mod tests {
         heap.epoch(|ctx| roots.truncate(ctx, 0));
     }
 
-    // heap-verify は対象の世代を値に加えるため、通常構成だけで 16 バイトを要求する（設計書 02-08「Value representation」）。
+    // 機能 `heap-safe` を外した構成の heap-verify は対象の世代を値に加えるため、heap-verify のない構成だけで 16 バイトを要求する
+    // （設計書 02-08「Value representation」）。`heap-safe` の構成の heap-verify は値に欄を足さず、`safe/tests.rs` が 16 バイトを確かめる。
     #[cfg(not(feature = "heap-verify"))]
     #[test]
     fn r06_value_and_slot_sizes_are_sixteen_bytes() {

@@ -8,7 +8,8 @@ use super::value::{CtorTag, ObjRef, ResourceId, Value};
 pub(super) struct HeapNo(pub(super) u32);
 
 /// `Slot` の中身。選択肢は `Value` と同じであり、対象を指す選択肢だけがヒープの番号を持つ。
-/// ポインタと番号を同じ選択肢の別の欄にするので、`heap-verify` を無効にした構成では 16 バイトに収まる。
+/// ポインタと番号を同じ選択肢の別の欄にするので、`heap-safe` の構成（既定）では `heap-verify` の有無によらず、
+/// 機能 `heap-safe` を外した構成では `heap-verify` を無効にしたときに 16 バイトに収まる。
 #[derive(Clone, Copy, Debug)]
 enum SlotRaw {
     Int(i64),

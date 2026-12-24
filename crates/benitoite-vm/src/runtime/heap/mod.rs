@@ -80,5 +80,6 @@ pub use value::{
 pub const MIN_COLLECT_TRIGGER_BYTES: u64 = 4_194_304;
 /// 回収の閾値の係数 k の値（百分率。k = 1。設計書 02-09「Memory management」）。
 pub const DEFAULT_TRIGGER_FACTOR_PERCENT: u32 = 100;
-/// 機能 `heap-verify` の構成で、解放した領域を埋める値（設計書 07-03「Verifying the heap and runtime (first release)」）。
+/// 機能 `heap-safe` を外した構成（`unsafe` を使う内部の層）の `heap-verify` の構成で、解放した領域を埋める値
+/// （設計書 07-03「Verifying the heap and runtime (first release)」）。
 pub const POISON_BYTE: u8 = 0xDB;
