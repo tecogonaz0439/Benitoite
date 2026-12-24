@@ -43,11 +43,11 @@ pub fn empty_task(id: TaskId, budget: u32) -> TaskObj {
 #[cold]
 #[inline(never)]
 #[doc(hidden)]
-pub fn start_main(state: &mut RunState, ctx: &NoGcCtx<'_>) -> Result<(), Stop> {
+pub fn start_main(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> Result<(), Stop> {
     state.tasks.check_insert()?;
-    let id = state
-        .tasks
-        .insert(ctx, |id| ctx.alloc_host(empty_task(id, state.call_budget)));
+    let id = state.tasks.insert(ctx, |ctx, id| {
+        ctx.alloc_host(empty_task(id, state.call_budget))
+    });
     state.current_task = id;
     state.scheduling.active = true;
     state.scheduling.main = Some(id);
@@ -272,6 +272,13 @@ fn switch_inner(
             return Err(missing("task picker refused ready tasks"));
         }
         if state.tasks.live_count() == 0 {
+            // 後始末の中で記録した不具合は、確定した理由を置き換えず記録に残す。理由が無ければ、成功として
+            // 返さず不具合で止める（機能 `heap-safe`）。
+            #[cfg(feature = "heap-safe")]
+            if let Some(stop) = super::heap_fault_result(state, ctx, Ok(())).err() {
+                state.scheduling.outcome = None;
+                state.fail(stop, None);
+            }
             if let Some(reason) = state.stopping.take() {
                 state.roots.truncate(ctx, 0);
                 state.step = Some(VmStep::Stopped(StopEnd {
@@ -285,6 +292,18 @@ fn switch_inner(
         }
         rt.stdout.request_transfer();
         rt.stderr.request_transfer();
+        // 表に残るのに、実行可能な列にも待ちの表にも無いタスクは、どの事象でも進まない。待ちに入らず、
+        // 不整合として止める（機能 `heap-safe`。古いタスクの参照で停止の対象から外れた項目）。
+        #[cfg(feature = "heap-safe")]
+        if usize::try_from(state.tasks.live_count()).unwrap_or(usize::MAX)
+            > state.scheduler.waiting.len()
+        {
+            return Err(super::prefer_heap_fault(
+                state,
+                ctx,
+                missing("live task is neither ready nor waiting"),
+            ));
+        }
         if state.scheduler.is_deadlocked() {
             if state.scheduling.stopping {
                 return Err(missing("scheduler deadlocked while stopping"));
@@ -326,6 +345,14 @@ fn switch_inner(
 #[cold]
 #[inline(never)]
 pub(super) fn stop_without_progress(state: &mut RunState, ctx: &mut NoGcCtx<'_>, stop: Stop) {
+    // 確定した理由を保つ（機能 `heap-safe`）。既に `VmStep::Stopped` に移していれば何もしない。理由が無ければ、
+    // 通常の誤りよりヒープの不具合を先にする。
+    #[cfg(feature = "heap-safe")]
+    let stop = super::prefer_heap_fault(state, ctx, stop);
+    #[cfg(feature = "heap-safe")]
+    if matches!(state.step, Some(VmStep::Stopped(_))) {
+        return;
+    }
     let reason = state
         .stopping
         .take()
@@ -399,6 +426,11 @@ pub(super) fn stop_without_progress(state: &mut RunState, ctx: &mut NoGcCtx<'_>,
         reason,
         release_failures: std::mem::take(&mut state.scheduling.failures),
     }));
+    // 手放す途中で読んだ古い参照は、確定した理由を置き換えず記録に残す（機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = super::heap_fault_stop(ctx) {
+        state.record_late_heap_fault(stop);
+    }
 }
 
 fn discard_stopped_stack(state: &mut RunState, ctx: &NoGcCtx<'_>, stack: TaskStack) {
@@ -563,7 +595,7 @@ fn spawn_tasks<'e>(
         }
         state.tasks.check_insert()?;
         let mut task_value = Value::Unit;
-        let id = state.tasks.insert(ctx, |id| {
+        let id = state.tasks.insert(ctx, |ctx, id| {
             let mut task = empty_task(id, state.call_budget);
             let mut segment = Segment::default();
             segment
@@ -655,21 +687,18 @@ fn spawn_tasks<'e>(
         return Ok(after_alloc(state, ctx));
     }
     if children.is_empty() {
-        write(
-            ctx,
-            active_window(state.segment_mut()?, cursor.locals.base, cursor.active.size)?,
-            instr.a(),
-            match spawn.mode {
-                SpawnMode::All => Value::EmptyList,
-                SpawnMode::AllOk => {
-                    ctx.alloc_fields(FieldsKind::Ctor, tags::RESULT_OK, &[Value::EmptyList])?
-                }
-                SpawnMode::Race => Value::Tag(CtorTag(tags::OPTION_NONE)),
-                SpawnMode::WithTimeout { .. } | SpawnMode::GroupSpawn { .. } => {
-                    return Err(missing("spawn requires a child"));
-                }
-            },
-        )?;
+        let window = active_window(state.segment_mut()?, cursor.locals.base, cursor.active.size)?;
+        let value = match spawn.mode {
+            SpawnMode::All => Value::EmptyList,
+            SpawnMode::AllOk => {
+                ctx.alloc_fields(FieldsKind::Ctor, tags::RESULT_OK, &[Value::EmptyList])?
+            }
+            SpawnMode::Race => Value::Tag(CtorTag(tags::OPTION_NONE)),
+            SpawnMode::WithTimeout { .. } | SpawnMode::GroupSpawn { .. } => {
+                return Err(missing("spawn requires a child"));
+            }
+        };
+        write(ctx, window, instr.a(), value)?;
         return Ok(if spawn.mode == SpawnMode::AllOk {
             after_alloc(state, ctx)
         } else {
@@ -1030,6 +1059,12 @@ fn deadlock(state: &RunState, ctx: &NoGcCtx<'_>) -> Result<super::super::StopInf
 #[inline(never)]
 pub(super) fn begin_stop_all(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> Result<(), Stop> {
     use crate::vm::unwind::{ReleaseLog, UnwindCause, UnwindWork};
+    // 停止を始めたら、同じ境界で用意して、まだ外へ返していない要求を返さない。確定した `Stopped` には触れない
+    // （機能 `heap-safe`）。外へ渡した要求の失効は `expire_io` が受け持つ。
+    #[cfg(feature = "heap-safe")]
+    if matches!(state.step, Some(VmStep::Requests(_))) {
+        state.step = None;
+    }
     if state.scheduling.stopping {
         return Ok(());
     }
@@ -1048,6 +1083,15 @@ pub(super) fn begin_stop_all(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> Res
                 .and_then(|s| ctx.host::<TaskObj>(ctx.load(s)).map(|t| t.id))
         })
         .collect();
+    // 表の対象を戻せない項目を黙って除くと、停止の対象から外れたタスクが表に残り、どの事象でも進まない。
+    // 停止の対象を数えられない不整合では、残った所有を手放して終え、誤りを返して呼び出し元の後の処理を止める
+    // （機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    if u32::try_from(ids.len()).ok() != Some(state.tasks.live_count()) {
+        let stop = super::prefer_heap_fault(state, ctx, missing("stopping task object missing"));
+        stop_without_progress(state, ctx, stop.clone());
+        return Err(stop);
+    }
     for id in ids {
         if id == state.current_task && state.scheduling.active {
             state.precall_done = None;
@@ -1132,6 +1176,11 @@ pub(super) fn finish_stop(
 ) -> Result<Control, Stop> {
     if state.scheduling.main.is_none() {
         state.roots.truncate(ctx, 0);
+        // 後始末の中で記録した不具合は、確定した理由を置き換えず記録に残す（機能 `heap-safe`）。
+        #[cfg(feature = "heap-safe")]
+        if let Some(stop) = super::heap_fault_result(state, ctx, Ok(())).err() {
+            state.fail(stop, None);
+        }
         if let Some(reason) = state.stopping.take() {
             state.step = Some(VmStep::Stopped(StopEnd {
                 reason,

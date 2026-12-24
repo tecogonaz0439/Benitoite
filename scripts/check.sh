@@ -205,12 +205,74 @@ check_placeholder_allows() {
     return "$failed"
 }
 
+# ファイルの先頭から、空行・行コメント（`//`・`//!`・`///`）・ブロックコメント（入れ子を含む）だけを読み飛ばし、
+# 最初に現れたそれ以外の行がちょうど #![forbid(unsafe_code)] なら成功する。禁止の属性より前に、文字列や別の属性を
+# 含む行を認めないので、Rust の字句を解かずに、その行が文字列やコメントの中でなく属性であることを確かめられる。
+# ブロックコメントを閉じた行の残りに文字があるときと、ファイルが無いときは失敗する。
+forbid_first_after_comments() {
+    [ -f "$1" ] || return 1
+    awk '
+        {
+            line = $0
+            if (depth == 0) {
+                if (line ~ /^[ \t]*$/ || line ~ /^[ \t]*\/\//) {
+                    next
+                }
+                if (line == "#![forbid(unsafe_code)]") {
+                    found = 1
+                    exit
+                }
+                if (line !~ /^[ \t]*\/\*/) {
+                    exit
+                }
+            }
+            n = length(line)
+            i = 1
+            while (i <= n) {
+                two = substr(line, i, 2)
+                if (two == "/*") {
+                    depth++
+                    i += 2
+                    continue
+                }
+                if (two == "*/" && depth > 0) {
+                    depth--
+                    i += 2
+                    if (depth == 0) {
+                        if (substr(line, i) !~ /^[ \t]*$/) {
+                            exit
+                        }
+                        break
+                    }
+                    continue
+                }
+                i++
+            }
+        }
+        END { exit found ? 0 : 1 }
+    ' "$1"
+}
+
 # 複数行の属性と追跡していないファイルも調べるため、属性の形によらず単語で探す。
 # vm 以外のクレートの根（lib.rs・CLI の main.rs）には #![forbid(unsafe_code)] の 1 行だけを認め、
 # 欠落も失敗にする（設計書 07-03「Implementation conventions and static checks」）。
+# unsafe を書かないヒープの層（runtime/heap/safe/）は、根の mod.rs に #![forbid(unsafe_code)] を必須とし、
+# 層の下では、語を含む行として #![forbid(unsafe_code)] の行だけを認める（禁止を緩める allow などを断る）。
+# 根の禁止は、ファイルの先頭の空行とコメントの後に、最初の行としてちょうど #![forbid(unsafe_code)] と書いたものだけを
+# 数える（文字列の検索で Rust の構文を全部は判定しない）。VM のヒープのモジュールがある木で層が欠けても失敗にする。
 check_unsafe_allows() {
     local source_file source_files grep_status root_file line_count forbid_count
+    local safe_dir=crates/benitoite-vm/src/runtime/heap/safe
     local failed=0
+
+    if [ -f crates/benitoite-vm/src/runtime/heap/mod.rs ] && [ ! -d "$safe_dir" ]; then
+        printf 'missing the heap safe layer: %s\n' "$safe_dir" >&2
+        failed=1
+    fi
+    if [ -d "$safe_dir" ] && ! forbid_first_after_comments "$safe_dir/mod.rs"; then
+        printf 'missing #![forbid(unsafe_code)] in the heap safe layer root: %s\n' "$safe_dir/mod.rs" >&2
+        failed=1
+    fi
 
     for root_file in crates/*/src/lib.rs crates/*/src/main.rs; do
         [ -f "$root_file" ] || continue
@@ -232,6 +294,16 @@ check_unsafe_allows() {
         [ -n "$source_file" ] || continue
         case "$source_file" in
             crates/benitoite-vm/src/runtime/heap/core.rs|crates/benitoite-cli/tests/call_allocations.rs)
+                continue ;;
+            "$safe_dir"/*)
+                line_count="$(grep -cw -- unsafe_code "$source_file")" || line_count=0
+                forbid_count="$(grep -Fx -c '#![forbid(unsafe_code)]' "$source_file")" || forbid_count=0
+                if [ "$line_count" -eq "$forbid_count" ]; then
+                    continue
+                fi
+                printf 'unsafe_code other than #![forbid(unsafe_code)] in the heap safe layer: %s\n' "$source_file" >&2
+                grep -Hnw -- unsafe_code "$source_file" >&2 || true
+                failed=1
                 continue ;;
             crates/benitoite-vm/src/runtime/heap/core/*/*)
                 ;;

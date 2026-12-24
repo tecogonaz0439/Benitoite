@@ -531,7 +531,7 @@ enum FromWasm<'a, 'e> {
 }
 
 pub(super) fn from_wasm<'e>(
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     spec: &ExternalSpec,
     plan: &WitPlan,
     value: &Val,

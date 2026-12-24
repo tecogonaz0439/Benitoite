@@ -37,13 +37,13 @@ fn capacity<'e>(ctx: &NoGcCtx<'e>, kind: BuilderClass, receiver: Value<'e>) -> u
             .capacity(),
     }
 }
-fn single<'e>(ctx: &NoGcCtx<'e>, kind: BuilderClass) -> Value<'e> {
+fn single<'e>(ctx: &mut NoGcCtx<'e>, kind: BuilderClass) -> Value<'e> {
     match kind {
         BuilderClass::String | BuilderClass::List => ctx.alloc_str("猫", "test").unwrap(),
         BuilderClass::Bytes => Value::Byte(0x80),
     }
 }
-fn all<'e>(ctx: &NoGcCtx<'e>, kind: BuilderClass) -> Value<'e> {
+fn all<'e>(ctx: &mut NoGcCtx<'e>, kind: BuilderClass) -> Value<'e> {
     match kind {
         BuilderClass::String => {
             let first = ctx.alloc_str("é", "test").unwrap();

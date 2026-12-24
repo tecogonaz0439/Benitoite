@@ -33,6 +33,8 @@ impl OpaqueData for Match {
     }
 }
 
+// 次の三つは文脈を共有で借りて読む。確保の関数は文脈を可変で借りるので、照合や読み出しを先に済ませ、
+// 結果の確保に要る部分（一致の位置、選んだ捕獲の文字列など）だけを借用の外へ出してから確保する。
 fn string<'c, 'e>(ctx: &'c ValueCtx<'e>, value: Value<'e>) -> Result<&'c str, Stop> {
     ctx.str(value)
         .ok_or_else(|| Stop::Internal("Regex expected String".into()))
@@ -44,7 +46,7 @@ fn pattern<'c, 'e>(ctx: &'c ValueCtx<'e>, value: Value<'e>) -> Result<&'c Patter
 }
 
 fn matched<'c, 'e>(ctx: &'c ValueCtx<'e>, value: Value<'e>) -> Result<&'c Match, Stop> {
-    ctx.opaque(value)
+    ctx.opaque::<Match>(value)
         .ok_or_else(|| Stop::Internal("Regex expected Match".into()))
 }
 
@@ -58,11 +60,11 @@ fn names(pattern: &::regex::Regex) -> Rc<BTreeMap<String, usize>> {
     )
 }
 
-fn match_value<'e>(
-    ctx: &ValueCtx<'e>,
+// 一致の部分だけを持つ `Match` を作る。入力の全文は借りたまま読み、写さない。
+fn match_data(
     names: &Rc<BTreeMap<String, usize>>,
     captures: ::regex::Captures<'_>,
-) -> Result<Value<'e>, Stop> {
+) -> Result<Match, Stop> {
     let whole = captures
         .get(0)
         .ok_or_else(|| Stop::Internal("Regex match without group zero".into()))?;
@@ -81,12 +83,12 @@ fn match_value<'e>(
             .transpose()
         })
         .collect::<Result<Box<[_]>, Stop>>()?;
-    Ok(ctx.alloc_opaque(Match {
+    Ok(Match {
         text: whole.as_str().into(),
         start,
         groups,
         names: Rc::clone(names),
-    }))
+    })
 }
 
 fn whole(m: &Match) -> Result<(usize, usize), Stop> {
@@ -97,21 +99,27 @@ fn whole(m: &Match) -> Result<(usize, usize), Stop> {
     Ok((m.start, end))
 }
 
+// 選んだ捕獲の文字列。一致しなかった捕獲と範囲の外の番号は `None`。
+fn selected_group(m: &Match, index: Option<usize>) -> Result<Option<&str>, Stop> {
+    let range = index.and_then(|i| m.groups.get(i)).copied().flatten();
+    range
+        .map(|(start, end)| {
+            m.text
+                .get(start..end)
+                .ok_or_else(|| Stop::Internal("Regex group outside UTF-8 text".into()))
+        })
+        .transpose()
+}
+
+// 選んだ捕獲の文字列だけを写したものから、`Option` の値を作る。
 fn group_value<'e>(
-    ctx: &ValueCtx<'e>,
-    m: &Match,
-    index: Option<usize>,
+    ctx: &mut ValueCtx<'e>,
+    text: Option<String>,
     function: &'static str,
 ) -> Result<Value<'e>, Stop> {
-    let range = index.and_then(|i| m.groups.get(i)).copied().flatten();
-    let value = range
-        .map(|(start, end)| {
-            let text = m
-                .text
-                .get(start..end)
-                .ok_or_else(|| Stop::Internal("Regex group outside UTF-8 text".into()))?;
-            ctx.alloc_str(text, function)
-        })
+    let value = text
+        .as_deref()
+        .map(|text| ctx.alloc_str(text, function))
         .transpose()?;
     super::option(ctx, value)
 }
@@ -121,8 +129,8 @@ builtin! {
     /// （設計書 03-08「Regex」「Common rules」）。
     name = "Regex.compile",
     pure fn compile(ctx, arg0: Value<'e>) -> Value<'e> {
-        let source = string(&ctx, arg0)?;
-        let (tag, value) = match benitoite_core::builtin_catalog::checked_regex::compile(source) {
+        let compiled = benitoite_core::builtin_catalog::checked_regex::compile(string(&ctx, arg0)?);
+        let (tag, value) = match compiled {
             Ok(regex) => {
                 let names = names(&regex);
                 (tags::RESULT_OK, ctx.alloc_opaque(Pattern { regex, names }))
@@ -145,12 +153,15 @@ builtin! {
     /// `Regex.find` の本体（設計書 03-08「Regex」）。
     name = "Regex.find",
     pure fn find(ctx, arg0: Value<'e>, arg1: Value<'e>) -> Value<'e> {
-        let pattern = pattern(&ctx, arg0)?;
-        let text = string(&ctx, arg1)?;
-        let value = pattern.regex.captures(text)
-            .map(|captures| match_value(&ctx, &pattern.names, captures))
-            .transpose()?;
-        super::option(&ctx, value)
+        let found = {
+            let pattern = pattern(&ctx, arg0)?;
+            let text = string(&ctx, arg1)?;
+            pattern.regex.captures(text)
+                .map(|captures| match_data(&pattern.names, captures))
+                .transpose()?
+        };
+        let value = found.map(|m| ctx.alloc_opaque(m));
+        super::option(&mut ctx, value)
     }
 }
 
@@ -158,8 +169,8 @@ builtin! {
     /// `Regex.matchText` の本体（設計書 03-08「Regex」）。
     name = "Regex.matchText",
     pure fn match_text(ctx, arg0: Value<'e>) -> Value<'e> {
-        let m = matched(&ctx, arg0)?;
-        ctx.alloc_str(&m.text, "Regex.matchText")
+        let text = String::from(&*matched(&ctx, arg0)?.text);
+        ctx.alloc_str(&text, "Regex.matchText")
     }
 }
 
@@ -184,7 +195,8 @@ builtin! {
     name = "Regex.group",
     pure fn group(ctx, arg0: Value<'e>, arg1: Value<'e>) -> Value<'e> {
         let index = arg1.as_int().ok_or_else(|| Stop::Internal("Regex.group expected Integer".into()))?;
-        group_value(&ctx, matched(&ctx, arg0)?, usize::try_from(index).ok(), "Regex.group")
+        let text = selected_group(matched(&ctx, arg0)?, usize::try_from(index).ok())?.map(str::to_owned);
+        group_value(&mut ctx, text, "Regex.group")
     }
 }
 
@@ -192,43 +204,64 @@ builtin! {
     /// `Regex.namedGroup` の本体（設計書 03-08「Regex」）。
     name = "Regex.namedGroup",
     pure fn named_group(ctx, arg0: Value<'e>, arg1: Value<'e>) -> Value<'e> {
-        let m = matched(&ctx, arg0)?;
-        let index = m.names.get(string(&ctx, arg1)?).copied();
-        group_value(&ctx, m, index, "Regex.namedGroup")
+        let text = {
+            let m = matched(&ctx, arg0)?;
+            let index = m.names.get(string(&ctx, arg1)?).copied();
+            selected_group(m, index)?.map(str::to_owned)
+        };
+        group_value(&mut ctx, text, "Regex.namedGroup")
     }
 }
 
-// 全件の探索と展開を避け、先頭の一致だけを置き換える長さを先に確かめる。
+// 先頭の一致を一度だけ探し、置き換えた後の長さを先に確かめる。
 // 結果の確保より先に上限を検査する（設計書 03-08「Regex」、
 // 02-09「Single-operation value size limits」）。
-fn replace<'e>(
-    ctx: &ValueCtx<'e>,
+// 一致しなければ入力を写さず、呼び出し側が入力をそのまま新しい文字列として確保する。
+// 結果の文字列は文脈を借りたまま作り、確保は呼び出し側で借用を終えてから行う。
+enum Replacement {
+    Unchanged,
+    Changed(String),
+}
+
+fn replace(
     pattern: &::regex::Regex,
     text: &str,
     replacement: &str,
     function: &'static str,
-) -> Result<Value<'e>, Stop> {
-    let mut removed = 0u64;
-    let mut count = 0u64;
-    let matches = pattern.find_iter(text).take(1);
-    for m in matches {
-        removed = removed.saturating_add(super::count(m.len())?);
-        count = count.saturating_add(1);
-    }
+) -> Result<Replacement, Stop> {
+    let Some(m) = pattern.find(text) else {
+        CheckedLen::bytes(super::count(text.len())?, function)?;
+        return Ok(Replacement::Unchanged);
+    };
     let remaining = super::count(text.len())?
-        .checked_sub(removed)
+        .checked_sub(super::count(m.len())?)
         .ok_or_else(|| Stop::Internal("Regex matches overlap".into()))?;
-    let len = remaining.saturating_add(count.saturating_mul(super::count(replacement.len())?));
+    let len = remaining.saturating_add(super::count(replacement.len())?);
     CheckedLen::bytes(len, function)?;
-    let result = pattern.replacen(text, 1, ::regex::NoExpand(replacement));
-    ctx.alloc_str(&result, function)
+    let mut out = String::with_capacity(usize::try_from(len).unwrap_or(0));
+    out.push_str(&text[..m.start()]);
+    out.push_str(replacement);
+    out.push_str(&text[m.end()..]);
+    Ok(Replacement::Changed(out))
 }
 
 builtin! {
     /// `Regex.replaceFirst` の本体。置換の文字列を展開しない（設計書 03-08「Regex」）。
     name = "Regex.replaceFirst",
     pure fn replace_first(ctx, arg0: Value<'e>, arg1: Value<'e>, arg2: Value<'e>) -> Value<'e> {
-        replace(&ctx, &pattern(&ctx, arg0)?.regex, string(&ctx, arg1)?, string(&ctx, arg2)?, "Regex.replaceFirst")
+        let result = {
+            let (pattern, text, replacement) = (pattern(&ctx, arg0)?, string(&ctx, arg1)?, string(&ctx, arg2)?);
+            replace(&pattern.regex, text, replacement, "Regex.replaceFirst")?
+        };
+        match result {
+            Replacement::Changed(text) => ctx.alloc_str(&text, "Regex.replaceFirst"),
+            Replacement::Unchanged => {
+                let text = ctx
+                    .str_arg(arg1)
+                    .ok_or_else(|| Stop::Internal("Regex expected String".into()))?;
+                ctx.alloc_str(&text, "Regex.replaceFirst")
+            }
+        }
     }
 }
 
@@ -264,17 +297,23 @@ builtin! {
     /// 位置から一つの一致を求め、捕獲を残す（設計書 03-08「Regex」）。
     name = "Regex.findAt",
     pure fn find_at(ctx, arg0: Value<'e>, arg1: Value<'e>, start: i64, after_match: bool) -> Value<'e> {
-        let pattern = pattern(&ctx, arg0)?;
-        let text = string(&ctx, arg1)?;
-        let start = search_start(text, start)?;
-        let captures = pattern.regex.captures_at(text, start);
-        let range = captures.as_ref().and_then(|c| c.get(0)).map(|m| (m.start(), m.end()));
-        let Some(next) = retry_start(text, start, after_match, range) else {
-            return super::option(&ctx, None);
+        // 照合と一致の部分の取り出しを借用の中で済ませ、入力の全文を写さない。
+        let found = {
+            let pattern = pattern(&ctx, arg0)?;
+            let text = string(&ctx, arg1)?;
+            let start = search_start(text, start)?;
+            let captures = pattern.regex.captures_at(text, start);
+            let range = captures.as_ref().and_then(|c| c.get(0)).map(|m| (m.start(), m.end()));
+            match retry_start(text, start, after_match, range) {
+                None => None,
+                Some(next) => {
+                    let captures = if next == start { captures } else { pattern.regex.captures_at(text, next) };
+                    captures.map(|c| match_data(&pattern.names, c)).transpose()?
+                }
+            }
         };
-        let captures = if next == start { captures } else { pattern.regex.captures_at(text, next) };
-        let value = captures.map(|c| match_value(&ctx, &pattern.names, c)).transpose()?;
-        super::option(&ctx, value)
+        let value = found.map(|m| ctx.alloc_opaque(m));
+        super::option(&mut ctx, value)
     }
 }
 
@@ -282,22 +321,26 @@ builtin! {
     /// 捕獲を作らずに位置から一つの範囲を求める（設計書 03-08「Regex」）。
     name = "Regex.spanAt",
     pure fn span_at(ctx, arg0: Value<'e>, arg1: Value<'e>, start: i64, after_match: bool) -> Value<'e> {
-        let pattern = pattern(&ctx, arg0)?;
-        let text = string(&ctx, arg1)?;
-        let start = search_start(text, start)?;
-        let found = pattern.regex.find_at(text, start);
-        let range = found.map(|m| (m.start(), m.end()));
-        let Some(next) = retry_start(text, start, after_match, range) else {
-            return super::option(&ctx, None);
+        // 照合を借用の中で済ませ、範囲の位置だけを外へ出す。入力の全文を写さない。
+        let found = {
+            let pattern = pattern(&ctx, arg0)?;
+            let text = string(&ctx, arg1)?;
+            let start = search_start(text, start)?;
+            let found = pattern.regex.find_at(text, start);
+            let range = found.map(|m| (m.start(), m.end()));
+            match retry_start(text, start, after_match, range) {
+                None => None,
+                Some(next) if next == start => range,
+                Some(next) => pattern.regex.find_at(text, next).map(|m| (m.start(), m.end())),
+            }
         };
-        let found = if next == start { found } else { pattern.regex.find_at(text, next) };
-        let value = found.map(|m| {
+        let value = found.map(|(start, end)| {
             ctx.alloc_fields(FieldsKind::Ctor, tags::PAIR, &[
-                Value::Int(super::integer_count(m.start())?),
-                Value::Int(super::integer_count(m.end())?),
+                Value::Int(super::integer_count(start)?),
+                Value::Int(super::integer_count(end)?),
             ])
         }).transpose()?;
-        super::option(&ctx, value)
+        super::option(&mut ctx, value)
     }
 }
 

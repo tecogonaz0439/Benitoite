@@ -1,24 +1,36 @@
 //! 実行ごとのヒープ（Heap）と、回収しない区間の文脈（ValueCtx・NoGcCtx・SlotOps）（設計書 02-09「Memory management」）。
 
-use std::ops::Deref;
+use std::ops::{Deref, DerefMut};
 
 use super::core::HeapCore;
+#[cfg(feature = "heap-safe")]
+use super::core::HostStore;
 use super::value::Epoch;
 
 /// 実行ごとのヒープ。
 pub struct Heap {
     core: Box<HeapCore>,
+    /// Host の対象の Rust の値（機能 `heap-safe`）。区間の中では `NoGcCtx` が可変で借りる（H7・H8）。
+    #[cfg(feature = "heap-safe")]
+    hosts: HostStore,
 }
 
 /// 作った後に変わらない対象を確保し読む文脈。
 pub struct ValueCtx<'e> {
+    #[cfg(not(feature = "heap-safe"))]
     core: &'e HeapCore,
+    /// 機能 `heap-safe` では表を可変で借り、確保の関数（`&mut self`）だけが表に書く。
+    #[cfg(feature = "heap-safe")]
+    core: &'e mut HeapCore,
     epoch: Epoch<'e>,
 }
 
 /// 回収しない区間の文脈。`Heap::epoch` だけが作る。`Clone` を持たない。
 pub struct NoGcCtx<'e> {
     values: ValueCtx<'e>,
+    /// `host` は共有で、`host_mut` は可変で再借用する（機能 `heap-safe`。H7）。
+    #[cfg(feature = "heap-safe")]
+    hosts: &'e mut HostStore,
 }
 
 impl<'e> Deref for NoGcCtx<'e> {
@@ -28,6 +40,169 @@ impl<'e> Deref for NoGcCtx<'e> {
     #[cfg_attr(not(debug_assertions), inline(always))]
     fn deref(&self) -> &ValueCtx<'e> {
         &self.values
+    }
+}
+
+impl<'e> DerefMut for NoGcCtx<'e> {
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    fn deref_mut(&mut self) -> &mut ValueCtx<'e> {
+        &mut self.values
+    }
+}
+
+/// 区間の中で、確保の関数と並べて読める文字列の中身（`ValueCtx::str_arg`）。`str` へ参照を外す。
+/// 既定の構成は対象の中身を区間の終わりまで借り（H1）、機能 `heap-safe` の構成は中身を写して持つ。
+///
+/// 区間の外へ持ち出す（H3）:
+///
+/// ```rust,compile_fail
+/// use benitoite_vm::runtime::heap::{Heap, HeapConfig};
+/// let mut heap = Heap::new(HeapConfig::default());
+/// let escaped = heap.epoch(|ctx| {
+///     let value = ctx.alloc_str("abc", "test").unwrap();
+///     ctx.str_arg(value).unwrap() // 戻り値の型が 'e を含む
+/// });
+/// println!("{}", escaped.len());
+/// ```
+///
+/// ```rust
+/// use benitoite_vm::runtime::heap::{Heap, HeapConfig};
+/// let mut heap = Heap::new(HeapConfig::default());
+/// let len = heap.epoch(|ctx| {
+///     let value = ctx.alloc_str("abc", "test").unwrap();
+///     ctx.str_arg(value).map(|text| text.len())
+/// });
+/// assert_eq!(len, Some(3));
+/// ```
+///
+/// `str` の借用を持ったまま確保する（確保の関数は文脈を可変で借りる）:
+///
+/// ```rust,compile_fail
+/// use benitoite_vm::runtime::heap::{Heap, HeapConfig};
+/// let mut heap = Heap::new(HeapConfig::default());
+/// heap.epoch(|ctx| {
+///     let value = ctx.alloc_str("abc", "test").unwrap();
+///     let text = ctx.str(value).unwrap();
+///     let _other = ctx.alloc_str("other", "test").unwrap(); // text が ctx を共有で借りている
+///     assert_eq!(text, "abc");
+/// });
+/// ```
+///
+/// `str_arg` で持てば、確保の後にも読める:
+///
+/// ```rust
+/// use benitoite_vm::runtime::heap::{Heap, HeapConfig};
+/// let mut heap = Heap::new(HeapConfig::default());
+/// heap.epoch(|ctx| {
+///     let value = ctx.alloc_str("abc", "test").unwrap();
+///     let text = ctx.str_arg(value).unwrap();
+///     let other = ctx.alloc_str("other", "test").unwrap();
+///     assert_eq!(&*text, "abc");
+///     assert_eq!(ctx.str(other), Some("other"));
+/// });
+/// ```
+pub struct StrArg<'e> {
+    #[cfg(not(feature = "heap-safe"))]
+    text: &'e str,
+    #[cfg(feature = "heap-safe")]
+    text: Box<str>,
+    #[cfg(feature = "heap-safe")]
+    _epoch: Epoch<'e>,
+}
+
+impl Deref for StrArg<'_> {
+    type Target = str;
+
+    #[cfg(not(feature = "heap-safe"))]
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    fn deref(&self) -> &str {
+        self.text
+    }
+
+    #[cfg(feature = "heap-safe")]
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    fn deref(&self) -> &str {
+        &self.text
+    }
+}
+
+/// 区間の中で、確保の関数と並べて読めるバイト列の中身（`ValueCtx::bytes_arg`）。`StrArg` と同じく持つ。
+///
+/// 区間の外へ持ち出す（H3）:
+///
+/// ```rust,compile_fail
+/// use benitoite_vm::runtime::heap::{Heap, HeapConfig};
+/// let mut heap = Heap::new(HeapConfig::default());
+/// let escaped = heap.epoch(|ctx| {
+///     let value = ctx.alloc_bytes(b"abc", "test").unwrap();
+///     ctx.bytes_arg(value).unwrap() // 戻り値の型が 'e を含む
+/// });
+/// println!("{}", escaped.len());
+/// ```
+///
+/// ```rust
+/// use benitoite_vm::runtime::heap::{Heap, HeapConfig};
+/// let mut heap = Heap::new(HeapConfig::default());
+/// let len = heap.epoch(|ctx| {
+///     let value = ctx.alloc_bytes(b"abc", "test").unwrap();
+///     ctx.bytes_arg(value).map(|bytes| bytes.len())
+/// });
+/// assert_eq!(len, Some(3));
+/// ```
+///
+/// `bytes` の借用を持ったまま確保する:
+///
+/// ```rust,compile_fail
+/// use benitoite_vm::runtime::heap::{Heap, HeapConfig};
+/// let mut heap = Heap::new(HeapConfig::default());
+/// heap.epoch(|ctx| {
+///     let value = ctx.alloc_bytes(b"abc", "test").unwrap();
+///     let bytes = ctx.bytes(value).unwrap();
+///     let _other = ctx.alloc_bytes(b"other", "test").unwrap(); // bytes が ctx を共有で借りている
+///     assert_eq!(bytes, b"abc");
+/// });
+/// ```
+///
+/// `bytes_arg` で持てば、確保の後にも読める:
+///
+/// ```rust
+/// use benitoite_vm::runtime::heap::{Heap, HeapConfig};
+/// let mut heap = Heap::new(HeapConfig::default());
+/// heap.epoch(|ctx| {
+///     let value = ctx.alloc_bytes(b"abc", "test").unwrap();
+///     let bytes = ctx.bytes_arg(value).unwrap();
+///     let other = ctx.alloc_bytes(b"other", "test").unwrap();
+///     assert_eq!(&*bytes, b"abc");
+///     assert_eq!(ctx.bytes(other), Some(b"other".as_slice()));
+/// });
+/// ```
+pub struct BytesArg<'e> {
+    #[cfg(not(feature = "heap-safe"))]
+    bytes: &'e [u8],
+    #[cfg(feature = "heap-safe")]
+    bytes: Box<[u8]>,
+    #[cfg(feature = "heap-safe")]
+    _epoch: Epoch<'e>,
+}
+
+impl Deref for BytesArg<'_> {
+    type Target = [u8];
+
+    #[cfg(not(feature = "heap-safe"))]
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    fn deref(&self) -> &[u8] {
+        self.bytes
+    }
+
+    #[cfg(feature = "heap-safe")]
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    fn deref(&self) -> &[u8] {
+        &self.bytes
     }
 }
 
@@ -50,6 +225,8 @@ impl Heap {
     pub fn new(config: HeapConfig) -> Heap {
         Heap {
             core: Box::new(HeapCore::new(config)),
+            #[cfg(feature = "heap-safe")]
+            hosts: HostStore::new(),
         }
     }
     pub fn config(&self) -> HeapConfig {
@@ -319,9 +496,14 @@ impl Heap {
     pub fn epoch<R>(&mut self, f: impl for<'e> FnOnce(&mut NoGcCtx<'e>) -> R) -> R {
         let mut ctx = NoGcCtx {
             values: ValueCtx {
+                #[cfg(not(feature = "heap-safe"))]
                 core: &self.core,
+                #[cfg(feature = "heap-safe")]
+                core: &mut self.core,
                 epoch: Epoch::new(),
             },
+            #[cfg(feature = "heap-safe")]
+            hosts: &mut self.hosts,
         };
         f(&mut ctx)
     }
@@ -335,7 +517,10 @@ impl Heap {
     /// `roots` が辿らなかった `Slot` を、この呼び出しの後に読んではならない。読むと解放した対象を読むことがある
     /// （モジュールの先頭の「安全の範囲」）。既定の構成では、この誤りを見つけない。
     pub fn collect(&mut self, roots: &dyn Trace) {
+        #[cfg(not(feature = "heap-safe"))]
         self.core.collect(roots);
+        #[cfg(feature = "heap-safe")]
+        self.core.collect(&mut self.hosts, roots);
     }
     pub fn stats(&self) -> HeapStats {
         self.core.stats()
@@ -343,11 +528,36 @@ impl Heap {
     /// ヒープの検証器（設計書 07-03「Verifying the heap and runtime (first release)」）。`heap-verify` を無効にした構成では何もせず `Ok` を返す。
     /// すべての対象の頭と、対象と根の `Slot` が指す先を確かめる。
     pub fn verify(&self, roots: &dyn Trace) -> Result<(), HeapFault> {
-        self.core.verify(roots)
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            self.core.verify(roots)
+        }
+        #[cfg(feature = "heap-safe")]
+        {
+            self.core.verify(&self.hosts, roots)
+        }
     }
     /// 区間の中の読み出しや回収の中で記録した不具合を取り出す。VM は安全点ごとに呼ぶ。
     pub fn take_fault(&mut self) -> Option<HeapFault> {
         self.core.take_fault()
+    }
+    /// 試験だけが使う直接の解放。安全点からだけ呼ぶ。機能 `heap-safe` では、内部の層の表と Host の値の表を
+    /// 同時に渡し、Host の値もその場で捨てる。
+    #[cfg(all(test, any(feature = "heap-verify", feature = "heap-safe")))]
+    pub(super) fn free_object(&mut self, object: super::value::ObjRef<'_>) -> Result<(), Stop> {
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            self.core.free_object(object.ptr())
+        }
+        #[cfg(feature = "heap-safe")]
+        {
+            self.core.free_object(&mut self.hosts, object.addr())
+        }
+    }
+    /// 試験だけが使う。Host の対象の値だけを Host の値の表から取り除く（機能 `heap-safe`）。
+    #[cfg(all(test, feature = "heap-safe"))]
+    pub(super) fn remove_host_value(&mut self, object: super::value::ObjRef<'_>) -> bool {
+        self.core.remove_host_value(&mut self.hosts, object.addr())
     }
     /// 生きている対象（回収していない対象）の識別をすべて返す。到達可能性を比べるテストで使う。
     pub fn object_ids(&self) -> Vec<ObjId> {
@@ -370,7 +580,7 @@ impl<'e> NoGcCtx<'e> {
     /// `v` を持つ新しい `Slot` を作る（`v` の参照の開始を方式に知らせる）。
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
-    pub fn new_slot(&self, v: Value<'e>) -> Slot {
+    pub fn new_slot(&mut self, v: Value<'e>) -> Slot {
         self.values.core.slot_new_slot(v)
     }
     /// `dst` に `v` を書く。前の値の参照の終了と、`v` の参照の開始を方式に知らせる。
@@ -404,7 +614,11 @@ impl<'e> NoGcCtx<'e> {
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub fn discard<T: Discard>(&self, x: T) {
-        let mut d = super::trace::Discarder::new(self.values.core);
+        #[cfg(not(feature = "heap-safe"))]
+        let core = self.values.core;
+        #[cfg(feature = "heap-safe")]
+        let core = &*self.values.core;
+        let mut d = super::trace::Discarder::new(core);
         x.discard(&mut d);
     }
     /// 回収の要求が、前にこの関数を呼んだ後に新しく立ったかを返す（一度だけ真を返す）。
@@ -425,6 +639,17 @@ impl<'e> NoGcCtx<'e> {
 use super::build::{CheckedLen, StrBuf};
 use super::value::{FieldsKind, ObjKind, OpaqueData};
 use crate::runtime::Stop;
+
+#[cfg(feature = "heap-safe")]
+impl ValueCtx<'_> {
+    /// 区間の中でヒープが記録し、まだ取り出していない不具合を取り出す（機能 `heap-safe`）。
+    /// VM は命令の結果や外への引き渡しより先に調べ、古い参照を停止の理由にする。
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(crate) fn take_fault_in_epoch(&self) -> Option<HeapFault> {
+        self.core.take_fault_in_epoch()
+    }
+}
 
 impl<'e> ValueCtx<'e> {
     /// 対象の種類。即値には `None` を返す。
@@ -448,13 +673,13 @@ impl<'e> ValueCtx<'e> {
     }
 
     /// 文字列の値を作る。大きさの上限を確かめる。
-    pub fn alloc_str(&self, s: &str, function: &'static str) -> Result<Value<'e>, Stop> {
+    pub fn alloc_str(&mut self, s: &str, function: &'static str) -> Result<Value<'e>, Stop> {
         CheckedLen::bytes(u64::try_from(s.len()).unwrap_or(u64::MAX), function)?;
         self.core.alloc_str(self.epoch, s)
     }
     /// 部分をつないだ文字列の値を作る。合計の大きさを先に確かめ、一度だけ写す。
     pub fn alloc_str_parts(
-        &self,
+        &mut self,
         parts: &[&str],
         function: &'static str,
     ) -> Result<Value<'e>, Stop> {
@@ -463,7 +688,7 @@ impl<'e> ValueCtx<'e> {
     }
     /// 長さを検査し、文字列の片側へ U+0020 を加える。一時文字列を確保しない。
     pub fn alloc_str_space_padded(
-        &self,
+        &mut self,
         s: &str,
         spaces: u64,
         at_start: bool,
@@ -486,7 +711,7 @@ impl<'e> ValueCtx<'e> {
     /// 外部から受け取ったバイト列を文字列の値にする。上限を超えれば `Err(Stop)`、
     /// 正しい UTF-8 でなければ `Ok(None)`（呼び出し側が `IOErrorKind.InvalidUTF8` にする。設計書 01-09「Kinds of IO failures」）。
     pub fn alloc_str_utf8(
-        &self,
+        &mut self,
         bytes: &[u8],
         function: &'static str,
     ) -> Result<Option<Value<'e>>, Stop> {
@@ -496,13 +721,91 @@ impl<'e> ValueCtx<'e> {
             Err(_) => Ok(None),
         }
     }
-    pub fn alloc_str_buf(&self, buf: StrBuf) -> Result<Value<'e>, Stop> {
+    /// 二つの文字列の値をつないだ文字列の値を作る。読み出しと確保をヒープの中で続けて行い、
+    /// 借りた中身を持ったまま確保の関数を呼ばずに済ませる。`a` が文字列でなければ `b` を読まずに、
+    /// どちらかが文字列でなければ `Ok(None)` を返す。合計の大きさを先に確かめ、一度だけ写す。
+    pub fn alloc_str_concat(
+        &mut self,
+        a: Value<'e>,
+        b: Value<'e>,
+        function: &'static str,
+    ) -> Result<Option<Value<'e>>, Stop> {
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            let core = self.core;
+            let Some(x) = core.str(a) else {
+                return Ok(None);
+            };
+            let Some(y) = core.str(b) else {
+                return Ok(None);
+            };
+            let len = checked_parts_len([x.len(), y.len()].into_iter(), function)?;
+            core.alloc_str_parts(self.epoch, len.get(), &[x, y])
+                .map(Some)
+        }
+        #[cfg(feature = "heap-safe")]
+        {
+            self.core.alloc_str_concat(self.epoch, a, b, |x, y| {
+                checked_parts_len([x, y].into_iter(), function).map(|len| len.get())
+            })
+        }
+    }
+    /// 文字列の値 `source` の `range`（バイトの位置）の部分を、新しい文字列の値として一度だけ写して作る。
+    /// 呼び出し側は、元の中身を借りたまま文脈を可変で借り直す必要がない（`alloc_bytes_slice` と同じく、元の読み出しと
+    /// 確保はこの関数の中で続けて行う）。範囲が元の中に無いか、両端のどちらかが文字の境目でなければ、確保せずに
+    /// `Ok(None)` を返す。`source` が文字列でなければ `Stop::Internal` を返す。機能 `heap-safe` では、古い参照を
+    /// `str` と同じく不具合として記録する。範囲が元の全体でも、元を返さずに新しい値を作る。
+    pub fn alloc_str_slice(
+        &mut self,
+        source: Value<'e>,
+        range: std::ops::Range<usize>,
+        function: &'static str,
+    ) -> Result<Option<Value<'e>>, Stop> {
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            let core = self.core;
+            let Some(text) = core.str(source) else {
+                return Err(Stop::Internal("string slice source is not String".into()));
+            };
+            let Some(part) = text.get(range) else {
+                return Ok(None);
+            };
+            CheckedLen::bytes(u64::try_from(part.len()).unwrap_or(u64::MAX), function)?;
+            core.alloc_str(self.epoch, part).map(Some)
+        }
+        #[cfg(feature = "heap-safe")]
+        {
+            self.core.alloc_str_slice(self.epoch, source, range, |len| {
+                CheckedLen::bytes(u64::try_from(len).unwrap_or(u64::MAX), function)
+                    .map(CheckedLen::get)
+            })
+        }
+    }
+    pub fn alloc_str_buf(&mut self, buf: StrBuf) -> Result<Value<'e>, Stop> {
         self.core.alloc_str(self.epoch, &buf.into_string())
     }
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub fn str(&self, v: Value<'e>) -> Option<&str> {
         self.core.str(v)
+    }
+    /// 文字列の中身を、この文脈の借用から離して返す。返した値を持ったまま確保の関数を呼べる。
+    /// 文字列でなければ `None`（`str` と同じく、古い参照は不具合を記録する）。
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub fn str_arg(&self, v: Value<'e>) -> Option<StrArg<'e>> {
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            let core: &'e HeapCore = self.core;
+            core.str(v).map(|text| StrArg { text })
+        }
+        #[cfg(feature = "heap-safe")]
+        {
+            self.core.str(v).map(|text| StrArg {
+                text: Box::from(text),
+                _epoch: self.epoch,
+            })
+        }
     }
 
     // 予約前の追加長には不変対象の長さだけが必要である。共有した断片ごとの UTF-8 の
@@ -514,27 +817,101 @@ impl<'e> ValueCtx<'e> {
         self.core.len(v)
     }
 
-    pub fn alloc_bytes(&self, bytes: &[u8], function: &'static str) -> Result<Value<'e>, Stop> {
+    pub fn alloc_bytes(&mut self, bytes: &[u8], function: &'static str) -> Result<Value<'e>, Stop> {
         CheckedLen::bytes(u64::try_from(bytes.len()).unwrap_or(u64::MAX), function)?;
         self.core.alloc_bytes(self.epoch, bytes)
     }
     /// 確かめた長さの `Bytes` を作り、`fill` で中身を書く。
+    ///
+    /// `fill` の中で同じ文脈から確保する（確保の関数は文脈を可変で借りる）:
+    ///
+    /// ```rust,compile_fail
+    /// use benitoite_vm::runtime::heap::{CheckedLen, Heap, HeapConfig};
+    /// let mut heap = Heap::new(HeapConfig::default());
+    /// heap.epoch(|ctx| {
+    ///     let len = CheckedLen::bytes(3, "test").unwrap();
+    ///     let _ = ctx.alloc_bytes_with(len, |bytes| {
+    ///         let _ = ctx.alloc_str("inner", "test"); // 外の確保が ctx を可変で借りている
+    ///         bytes.copy_from_slice(b"abc");
+    ///     });
+    /// });
+    /// ```
+    ///
+    /// ```rust,no_run
+    /// use benitoite_vm::runtime::heap::{CheckedLen, Heap, HeapConfig};
+    /// let mut heap = Heap::new(HeapConfig::default());
+    /// heap.epoch(|ctx| {
+    ///     let len = CheckedLen::bytes(3, "test").unwrap();
+    ///     let _ = ctx.alloc_bytes_with(len, |bytes| {
+    ///         bytes.copy_from_slice(b"abc");
+    ///     });
+    /// });
+    /// ```
     pub fn alloc_bytes_with(
-        &self,
+        &mut self,
         len: CheckedLen,
         fill: impl FnOnce(&mut [u8]),
     ) -> Result<Value<'e>, Stop> {
         self.core.alloc_bytes_with(self.epoch, len.get(), fill)
+    }
+    /// バイト列の値 `source` の `range` の部分を、新しいバイト列の値として一度だけ写して作る。
+    /// 呼び出し側は、元の中身を借りたまま文脈を可変で借り直す必要がない（元の読み出しと確保はこの関数の中で
+    /// 続けて行う。機能 `heap-safe` では、元を借りている間に対象の表を書き換えず、部分を写し終えてから登録する）。
+    /// 範囲が元の中に無ければ確保せずに `Ok(None)` を返す。`source` がバイト列でなければ `Stop::Internal` を返す。
+    /// 機能 `heap-safe` では、古い参照を `bytes` と同じく不具合として記録する。
+    pub fn alloc_bytes_slice(
+        &mut self,
+        source: Value<'e>,
+        range: std::ops::Range<usize>,
+        function: &'static str,
+    ) -> Result<Option<Value<'e>>, Stop> {
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            let core = self.core;
+            let Some(bytes) = core.bytes(source) else {
+                return Err(Stop::Internal("byte slice source is not Bytes".into()));
+            };
+            let Some(part) = bytes.get(range) else {
+                return Ok(None);
+            };
+            CheckedLen::bytes(u64::try_from(part.len()).unwrap_or(u64::MAX), function)?;
+            core.alloc_bytes(self.epoch, part).map(Some)
+        }
+        #[cfg(feature = "heap-safe")]
+        {
+            self.core
+                .alloc_bytes_slice(self.epoch, source, range, |len| {
+                    CheckedLen::bytes(u64::try_from(len).unwrap_or(u64::MAX), function)
+                        .map(CheckedLen::get)
+                })
+        }
     }
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub fn bytes(&self, v: Value<'e>) -> Option<&[u8]> {
         self.core.bytes(v)
     }
+    /// バイト列の中身を、この文脈の借用から離して返す（`str_arg` と同じ）。
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub fn bytes_arg(&self, v: Value<'e>) -> Option<BytesArg<'e>> {
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            let core: &'e HeapCore = self.core;
+            core.bytes(v).map(|bytes| BytesArg { bytes })
+        }
+        #[cfg(feature = "heap-safe")]
+        {
+            self.core.bytes(v).map(|bytes| BytesArg {
+                bytes: Box::from(bytes),
+                _epoch: self.epoch,
+            })
+        }
+    }
 
     /// 値の並びを持つ対象を作る。並びの長さが u32 に収まらなければ `Stop::Internal`。
     pub fn alloc_fields(
-        &self,
+        &mut self,
         kind: FieldsKind,
         tag: u32,
         items: &[Value<'e>],
@@ -563,7 +940,7 @@ impl<'e> ValueCtx<'e> {
         self.core.field(self.epoch, v, i)
     }
 
-    pub fn alloc_opaque<T: OpaqueData>(&self, data: T) -> Value<'e> {
+    pub fn alloc_opaque<T: OpaqueData>(&mut self, data: T) -> Value<'e> {
         self.core.new_opaque(self.epoch, data)
     }
     pub fn opaque<T: OpaqueData>(&self, v: Value<'e>) -> Option<&T> {
@@ -585,7 +962,7 @@ fn checked_parts_len(
 use super::value::HostData;
 
 impl<'e> NoGcCtx<'e> {
-    pub fn alloc_cell(&self, v: Value<'e>) -> Value<'e> {
+    pub fn alloc_cell(&mut self, v: Value<'e>) -> Value<'e> {
         self.values.core.new_cell(self.values.epoch, v)
     }
     /// セルの中身。セルでなければ `None`。
@@ -600,11 +977,27 @@ impl<'e> NoGcCtx<'e> {
         self.values.core.cell_set(cell, v)
     }
 
-    pub fn alloc_host<T: HostData>(&self, data: T) -> Value<'e> {
-        self.values.core.new_host(self.values.epoch, data)
+    pub fn alloc_host<T: HostData>(&mut self, data: T) -> Value<'e> {
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            self.values.core.new_host(self.values.epoch, data)
+        }
+        #[cfg(feature = "heap-safe")]
+        {
+            self.values
+                .core
+                .new_host(self.values.epoch, &mut *self.hosts, data)
+        }
     }
     pub fn host<T: HostData>(&self, v: Value<'e>) -> Option<&T> {
-        self.values.core.host(v)
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            self.values.core.host(v)
+        }
+        #[cfg(feature = "heap-safe")]
+        {
+            self.values.core.host(&*self.hosts, v)
+        }
     }
     /// `Host` の対象を書き換える。書き込みの障壁の位置。型が違えば `None`。
     pub fn host_mut<T: HostData, R>(
@@ -622,13 +1015,34 @@ impl<'e> NoGcCtx<'e> {
         v: Value<'e>,
         f: impl FnOnce(&mut T, &SlotOps<'_, 'e>, &ValueCtx<'e>) -> R,
     ) -> Option<R> {
-        let ops = SlotOps {
-            core: self.values.core,
-            epoch: self.values.epoch,
-        };
-        self.values
-            .core
-            .with_host_mut(v, |data| f(data, &ops, &self.values))
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            let ops = SlotOps {
+                core: self.values.core,
+                epoch: self.values.epoch,
+            };
+            self.values
+                .core
+                .with_host_mut(v, |data| f(data, &ops, &self.values))
+        }
+        // 閉包には表の共有の借用を渡し、閉包が返った後に容量の変化を可変の借用で記録する。
+        #[cfg(feature = "heap-safe")]
+        {
+            let (result, before, after) = {
+                let values = &self.values;
+                let ops = SlotOps {
+                    core: &*values.core,
+                    epoch: values.epoch,
+                };
+                values
+                    .core
+                    .with_host_mut(&mut *self.hosts, v, |data| f(data, &ops, values))?
+            };
+            if before != after {
+                self.values.core.recharge_host(v, before, after);
+            }
+            Some(result)
+        }
     }
 }
 
@@ -688,7 +1102,7 @@ impl<'e> NoGcCtx<'e> {
 use benitoite_core::base::Decimal;
 
 impl<'e> ValueCtx<'e> {
-    pub fn alloc_decimal(&self, d: Decimal) -> Value<'e> {
+    pub fn alloc_decimal(&mut self, d: Decimal) -> Value<'e> {
         self.core.new_decimal(self.epoch, d)
     }
     #[cfg_attr(debug_assertions, inline)]
@@ -731,6 +1145,301 @@ mod tests {
     // 作成時の関門: 公開の値操作による UTF-8・型・欄・上限の契約を守る。
     // 内部層の既存のテストは公開層の検査の抜けを捕まえない。上限超過時の確保数も確認し、
     // 本番の公開範囲を広げない。大きさは定数の表明とは別にテストでも測り、出力する。
+
+    // 部分のバイト列は、元を読みながらヒープの中で確保し、部分だけを持つ新しい対象になる。
+    // 範囲の外とバイト列でない元は確保しない（前者は `None`、後者は内部の誤り）。
+    #[test]
+    fn byte_slices_hold_only_the_part_and_allocate_only_for_valid_ranges() {
+        let mut heap = Heap::new(HeapConfig::default());
+        let mut roots = RootStack::new();
+        heap.epoch(|ctx| {
+            let source = ctx.alloc_bytes(b"abcdef", "test").unwrap();
+            let text = ctx.alloc_str("abc", "test").unwrap();
+            roots.push(ctx, source);
+            roots.push(ctx, text);
+        });
+        let allocations = heap.stats().allocations;
+        heap.epoch(|ctx| {
+            let source = roots.get(ctx, RootIdx(0)).unwrap();
+            let text = roots.get(ctx, RootIdx(1)).unwrap();
+            for (range, expected) in [(1..4, &b"bcd"[..]), (0..6, b"abcdef"), (6..6, b"")] {
+                let part = ctx
+                    .alloc_bytes_slice(source, range, "test")
+                    .unwrap()
+                    .unwrap();
+                assert_eq!(ctx.bytes(part), Some(expected));
+            }
+            for range in [
+                std::ops::Range { start: 4, end: 3 },
+                0..7,
+                7..7,
+                usize::MAX..usize::MAX,
+            ] {
+                assert!(
+                    ctx.alloc_bytes_slice(source, range, "test")
+                        .unwrap()
+                        .is_none()
+                );
+            }
+            assert!(matches!(
+                ctx.alloc_bytes_slice(text, 0..1, "test"),
+                Err(Stop::Internal(_))
+            ));
+            assert_eq!(ctx.bytes(source), Some(&b"abcdef"[..]));
+        });
+        assert_eq!(heap.stats().allocations, allocations + 3);
+        assert!(heap.take_fault().is_none());
+    }
+
+    // 部分の確保は、同じ中身を `alloc_bytes` で確保したときと同じ数・同じ量を課金する（元の長さでは課金しない）。
+    // 確保器の大きさの区分をまたぐ長さを含める。範囲の外とバイト列でない元は、数も量も回収の要求も変えない。
+    #[test]
+    fn byte_slices_charge_the_same_as_allocating_the_part() {
+        let source: Vec<u8> = (0..4096u32)
+            .map(|i| u8::try_from(i % 251).unwrap())
+            .collect();
+        // 同じ初期の状態（元のバイト列と文字列を一つずつ根に置く）のヒープを作る。
+        let prepare = || {
+            let mut heap = Heap::new(HeapConfig::default());
+            let mut roots = RootStack::new();
+            heap.epoch(|ctx| {
+                let value = ctx.alloc_bytes(&source, "test").unwrap();
+                let text = ctx.alloc_str("abc", "test").unwrap();
+                roots.push(ctx, value);
+                roots.push(ctx, text);
+            });
+            (heap, roots)
+        };
+        let ranges = [
+            0..1,
+            4095..4096,
+            0..0,
+            3..18,
+            0..16,
+            0..17,
+            100..124,
+            0..64,
+            1..65,
+            0..4095,
+            0..4096,
+        ];
+        for range in ranges {
+            let (mut sliced, mut sliced_roots) = prepare();
+            let (mut copied, mut copied_roots) = prepare();
+            let (s0, c0) = (sliced.stats(), copied.stats());
+            sliced.epoch(|ctx| {
+                let value = sliced_roots.get(ctx, RootIdx(0)).unwrap();
+                let part = ctx
+                    .alloc_bytes_slice(value, range.clone(), "test")
+                    .unwrap()
+                    .unwrap();
+                assert_eq!(ctx.bytes(part), source.get(range.clone()));
+                sliced_roots.push(ctx, part);
+            });
+            copied.epoch(|ctx| {
+                let part = ctx.alloc_bytes(&source[range.clone()], "test").unwrap();
+                copied_roots.push(ctx, part);
+            });
+            let (s1, c1) = (sliced.stats(), copied.stats());
+            assert_eq!(s1.allocations - s0.allocations, 1, "{range:?}");
+            assert_eq!(
+                s1.allocations - s0.allocations,
+                c1.allocations - c0.allocations,
+                "{range:?}"
+            );
+            assert_eq!(
+                s1.allocated_bytes - s0.allocated_bytes,
+                c1.allocated_bytes - c0.allocated_bytes,
+                "{range:?}"
+            );
+            assert_eq!(
+                s1.peak_heap_bytes - s0.peak_heap_bytes,
+                c1.peak_heap_bytes - c0.peak_heap_bytes,
+                "{range:?}"
+            );
+            assert_eq!(
+                sliced.collect_requested(),
+                copied.collect_requested(),
+                "{range:?}"
+            );
+            assert!(sliced.take_fault().is_none());
+            sliced.epoch(|ctx| sliced_roots.truncate(ctx, 0));
+            copied.epoch(|ctx| copied_roots.truncate(ctx, 0));
+        }
+        let (mut heap, mut roots) = prepare();
+        let before = heap.stats();
+        let requested = heap.collect_requested();
+        heap.epoch(|ctx| {
+            let value = roots.get(ctx, RootIdx(0)).unwrap();
+            let text = roots.get(ctx, RootIdx(1)).unwrap();
+            for range in [
+                4096..4097,
+                std::ops::Range { start: 1, end: 0 },
+                usize::MAX..usize::MAX,
+            ] {
+                assert!(
+                    ctx.alloc_bytes_slice(value, range, "test")
+                        .unwrap()
+                        .is_none()
+                );
+            }
+            assert!(matches!(
+                ctx.alloc_bytes_slice(text, 0..1, "test"),
+                Err(Stop::Internal(_))
+            ));
+        });
+        let after = heap.stats();
+        assert_eq!(after.allocations, before.allocations);
+        assert_eq!(after.allocated_bytes, before.allocated_bytes);
+        assert_eq!(after.peak_heap_bytes, before.peak_heap_bytes);
+        assert_eq!(heap.collect_requested(), requested);
+        assert!(heap.take_fault().is_none());
+        heap.epoch(|ctx| roots.truncate(ctx, 0));
+    }
+
+    // 部分の文字列は、元を読みながらヒープの中で確保し、部分だけを持つ新しい対象になる。範囲の外・逆の範囲・
+    // 文字の境目でない端は確保せずに `None`、文字列でない元は内部の誤りにする。元の全体の範囲でも新しい対象を作る。
+    #[test]
+    fn string_slices_hold_only_the_part_and_allocate_only_for_valid_ranges() {
+        let mut heap = Heap::new(HeapConfig::default());
+        let mut roots = RootStack::new();
+        heap.epoch(|ctx| {
+            let source = ctx.alloc_str("aあ🙂", "test").unwrap();
+            let bytes = ctx.alloc_bytes(b"abc", "test").unwrap();
+            roots.push(ctx, source);
+            roots.push(ctx, bytes);
+        });
+        let allocations = heap.stats().allocations;
+        heap.epoch(|ctx| {
+            let source = roots.get(ctx, RootIdx(0)).unwrap();
+            let bytes = roots.get(ctx, RootIdx(1)).unwrap();
+            for (range, expected) in [(1..4, "あ"), (0..8, "aあ🙂"), (8..8, ""), (0..0, "")] {
+                let part = ctx.alloc_str_slice(source, range, "test").unwrap().unwrap();
+                assert_eq!(ctx.str(part), Some(expected));
+                assert!(!ctx.same_object(part, source));
+            }
+            for range in [
+                std::ops::Range { start: 4, end: 1 },
+                2..4,
+                1..3,
+                0..9,
+                9..9,
+                usize::MAX..usize::MAX,
+            ] {
+                assert!(
+                    ctx.alloc_str_slice(source, range, "test")
+                        .unwrap()
+                        .is_none()
+                );
+            }
+            assert!(matches!(
+                ctx.alloc_str_slice(bytes, 0..1, "test"),
+                Err(Stop::Internal(_))
+            ));
+            assert!(matches!(
+                ctx.alloc_str_slice(Value::Int(1), 0..0, "test"),
+                Err(Stop::Internal(_))
+            ));
+            assert_eq!(ctx.str(source), Some("aあ🙂"));
+        });
+        assert_eq!(heap.stats().allocations, allocations + 4);
+        assert!(heap.take_fault().is_none());
+    }
+
+    // 部分の文字列の確保は、同じ中身を `alloc_str` で確保したときと同じ数・同じ量を課金する（元の長さでは課金しない）。
+    // 確保器の大きさの区分をまたぐ長さを含める。確保しない範囲と文字列でない元は、数も量も回収の要求も変えない。
+    #[test]
+    fn string_slices_charge_the_same_as_allocating_the_part() {
+        let source: String = (0..4096u32)
+            .map(|i| char::from(b'a' + u8::try_from(i % 26).unwrap()))
+            .collect();
+        let prepare = || {
+            let mut heap = Heap::new(HeapConfig::default());
+            let mut roots = RootStack::new();
+            heap.epoch(|ctx| {
+                let value = ctx.alloc_str(&source, "test").unwrap();
+                let bytes = ctx.alloc_bytes(b"abc", "test").unwrap();
+                roots.push(ctx, value);
+                roots.push(ctx, bytes);
+            });
+            (heap, roots)
+        };
+        for range in [
+            0..1,
+            4095..4096,
+            0..0,
+            3..18,
+            0..16,
+            0..17,
+            100..124,
+            0..64,
+            1..65,
+            0..4095,
+            0..4096,
+        ] {
+            let (mut sliced, mut sliced_roots) = prepare();
+            let (mut copied, mut copied_roots) = prepare();
+            let (s0, c0) = (sliced.stats(), copied.stats());
+            sliced.epoch(|ctx| {
+                let value = sliced_roots.get(ctx, RootIdx(0)).unwrap();
+                let part = ctx
+                    .alloc_str_slice(value, range.clone(), "test")
+                    .unwrap()
+                    .unwrap();
+                assert_eq!(ctx.str(part), source.get(range.clone()));
+                sliced_roots.push(ctx, part);
+            });
+            copied.epoch(|ctx| {
+                let part = ctx.alloc_str(&source[range.clone()], "test").unwrap();
+                copied_roots.push(ctx, part);
+            });
+            let (s1, c1) = (sliced.stats(), copied.stats());
+            assert_eq!(s1.allocations - s0.allocations, 1, "{range:?}");
+            assert_eq!(
+                s1.allocated_bytes - s0.allocated_bytes,
+                c1.allocated_bytes - c0.allocated_bytes,
+                "{range:?}"
+            );
+            assert_eq!(
+                s1.peak_heap_bytes - s0.peak_heap_bytes,
+                c1.peak_heap_bytes - c0.peak_heap_bytes,
+                "{range:?}"
+            );
+            assert_eq!(
+                sliced.collect_requested(),
+                copied.collect_requested(),
+                "{range:?}"
+            );
+            assert!(sliced.take_fault().is_none());
+            sliced.epoch(|ctx| sliced_roots.truncate(ctx, 0));
+            copied.epoch(|ctx| copied_roots.truncate(ctx, 0));
+        }
+        let (mut heap, mut roots) = prepare();
+        let before = heap.stats();
+        let requested = heap.collect_requested();
+        heap.epoch(|ctx| {
+            let value = roots.get(ctx, RootIdx(0)).unwrap();
+            let bytes = roots.get(ctx, RootIdx(1)).unwrap();
+            for range in [
+                4096..4097,
+                std::ops::Range { start: 1, end: 0 },
+                usize::MAX..usize::MAX,
+            ] {
+                assert!(ctx.alloc_str_slice(value, range, "test").unwrap().is_none());
+            }
+            assert!(matches!(
+                ctx.alloc_str_slice(bytes, 0..1, "test"),
+                Err(Stop::Internal(_))
+            ));
+        });
+        let after = heap.stats();
+        assert_eq!(after.allocations, before.allocations);
+        assert_eq!(after.allocated_bytes, before.allocated_bytes);
+        assert_eq!(after.peak_heap_bytes, before.peak_heap_bytes);
+        assert_eq!(heap.collect_requested(), requested);
+        assert!(heap.take_fault().is_none());
+        heap.epoch(|ctx| roots.truncate(ctx, 0));
+    }
 
     // heap-verify は対象の世代を値に加えるため、通常構成だけで 16 バイトを要求する（設計書 02-08「Value representation」）。
     #[cfg(not(feature = "heap-verify"))]
@@ -841,7 +1550,8 @@ mod tests {
         });
         assert!(heap.object_ids().is_empty());
         heap.epoch(|ctx| {
-            roots.push(ctx.new_slot(ctx.alloc_fields(FieldsKind::Ctor, 0, &cases()).unwrap()));
+            let value = ctx.alloc_fields(FieldsKind::Ctor, 0, &cases()).unwrap();
+            roots.push(ctx.new_slot(value));
             let garbage = ctx.alloc_cell(Value::Unit);
             let mut slot = ctx.new_slot(garbage);
             ctx.clear(&mut slot);
@@ -906,7 +1616,8 @@ mod tests {
             assert_eq!(ctx.kind(text), Some(ObjKind::Str));
             let parts = ctx.alloc_str_parts(&["", "あ", "い", ""], "join").unwrap();
             assert_eq!(ctx.str(parts), Some("あい"));
-            assert_eq!(ctx.str(ctx.alloc_str_parts(&[], "join").unwrap()), Some(""));
+            let empty = ctx.alloc_str_parts(&[], "join").unwrap();
+            assert_eq!(ctx.str(empty), Some(""));
             assert!(ctx.alloc_str_utf8(&[0xff, 0xc0], "read").unwrap().is_none());
             let external = ctx
                 .alloc_str_utf8("うえ".as_bytes(), "read")
@@ -916,28 +1627,28 @@ mod tests {
             let mut buf = StrBuf::new("format");
             buf.push_str("お").unwrap();
             buf.push_char('か').unwrap();
-            assert_eq!(ctx.str(ctx.alloc_str_buf(buf).unwrap()), Some("おか"));
+            let built = ctx.alloc_str_buf(buf).unwrap();
+            assert_eq!(ctx.str(built), Some("おか"));
             let bytes = ctx.alloc_bytes(&[0, 255, 127], "bytes").unwrap();
             assert_eq!(ctx.bytes(bytes), Some([0, 255, 127].as_slice()));
+            // 埋める閉包の中では文脈を借りられない（確保の関数が `&mut self` を取る）。
+            // 前に作った値が埋めた後も読めることを確かめる。
+            let other = ctx.alloc_str("before fill", "test").unwrap();
             let filled = ctx
                 .alloc_bytes_with(CheckedLen::bytes(3, "fill").unwrap(), |b| {
                     assert_eq!(b, &[0, 0, 0]);
-                    let other = ctx.alloc_str("during fill", "test").unwrap();
-                    assert_eq!(ctx.str(other), Some("during fill"));
                     b[0] = 17;
                     b[2] = 42;
                 })
                 .unwrap();
+            assert_eq!(ctx.str(other), Some("before fill"));
             assert_eq!(ctx.bytes(filled), Some([17, 0, 42].as_slice()));
-            assert_eq!(
-                ctx.bytes(
-                    ctx.alloc_bytes_with(CheckedLen::bytes(0, "empty").unwrap(), |b| assert!(
-                        b.is_empty()
-                    ))
-                    .unwrap()
-                ),
-                Some([].as_slice())
-            );
+            let empty = ctx
+                .alloc_bytes_with(CheckedLen::bytes(0, "empty").unwrap(), |b| {
+                    assert!(b.is_empty())
+                })
+                .unwrap();
+            assert_eq!(ctx.bytes(empty), Some([].as_slice()));
             let fields = ctx
                 .alloc_fields(FieldsKind::Ctor, 1, &[text, Value::Int(-7), bytes])
                 .unwrap();
@@ -993,8 +1704,9 @@ mod tests {
                 ("猫", 0, false, "猫"),
             ] {
                 let original = ctx.alloc_str(s, "test").unwrap();
+                let text = ctx.str_arg(original).unwrap();
                 let padded = ctx
-                    .alloc_str_space_padded(ctx.str(original).unwrap(), spaces, at_start, "pad")
+                    .alloc_str_space_padded(&text, spaces, at_start, "pad")
                     .unwrap();
                 assert_eq!(ctx.str(padded).unwrap().as_bytes(), expected.as_bytes());
                 assert_eq!(ctx.str(original).unwrap().as_bytes(), s.as_bytes());
@@ -1103,7 +1815,7 @@ mod tests {
         assert!(heap.take_fault().is_none());
     }
 
-    fn string<'e>(ctx: &NoGcCtx<'e>, text: &str) -> Value<'e> {
+    fn string<'e>(ctx: &mut NoGcCtx<'e>, text: &str) -> Value<'e> {
         ctx.values.core.alloc_str(ctx.values.epoch, text).unwrap()
     }
 
@@ -1175,7 +1887,8 @@ mod tests {
         assert_eq!(roots.len(), 0);
         heap.epoch(|ctx| {
             let a = roots.push(ctx, Value::Int(17));
-            let b = roots.push(ctx, string(ctx, "saved"));
+            let saved = string(ctx, "saved");
+            let b = roots.push(ctx, saved);
             assert_eq!(a, RootIdx(0));
             assert_eq!(b, RootIdx(1));
             assert_eq!(roots.len(), 2);
@@ -1226,6 +1939,107 @@ mod tests {
             }
         });
         assert!(heap.take_fault().is_none());
+    }
+
+    // 中身を離して持つ引数（`str_arg`・`bytes_arg`）を持ったまま確保を続け、後で読み直す。既定の構成は対象の
+    // 中身を区間の終わりまで借りる（H1）ので、Miri でも確かめる（check-heap.sh の対象）。同じ文字列を二つの
+    // 引数として持つ場合、バイト列の引数から `alloc_bytes_with` で結果を作る場合、`alloc_str_concat` も含める。
+    #[test]
+    fn held_arguments_survive_later_allocations_and_feed_new_values() {
+        let mut heap = Heap::new(HeapConfig::default());
+        heap.epoch(|ctx| {
+            let text = ctx.alloc_str("持つ文字列", "test").unwrap();
+            let bytes = ctx.alloc_bytes(&[1, 2, 3], "test").unwrap();
+            let held = ctx.str_arg(text).unwrap();
+            let held_bytes = ctx.bytes_arg(bytes).unwrap();
+            for i in 0..64_u8 {
+                ctx.alloc_str(&i.to_string(), "test").unwrap();
+                ctx.alloc_bytes(&[i; 5], "test").unwrap();
+                ctx.alloc_fields(FieldsKind::Ctor, 0, &[text, bytes])
+                    .unwrap();
+            }
+            assert_eq!(&*held, "持つ文字列");
+            assert_eq!(&*held_bytes, &[1, 2, 3]);
+            let copied = ctx
+                .alloc_bytes_with(CheckedLen::bytes(3, "test").unwrap(), |out| {
+                    out.copy_from_slice(&held_bytes)
+                })
+                .unwrap();
+            assert_eq!(ctx.bytes(copied), Some([1, 2, 3].as_slice()));
+            let first = ctx.str_arg(text).unwrap();
+            let second = ctx.str_arg(text).unwrap();
+            let both = ctx.alloc_str_parts(&[&first, &second], "test").unwrap();
+            assert_eq!(ctx.str(both), Some("持つ文字列持つ文字列"));
+            let joined = ctx.alloc_str_concat(text, both, "test").unwrap().unwrap();
+            assert_eq!(ctx.str(joined), Some("持つ文字列持つ文字列持つ文字列"));
+            assert!(
+                ctx.alloc_str_concat(Value::Int(1), text, "test")
+                    .unwrap()
+                    .is_none()
+            );
+            assert!(ctx.alloc_str_concat(text, bytes, "test").unwrap().is_none());
+            assert_eq!(
+                (&*held, &*first, &*second),
+                ("持つ文字列", "持つ文字列", "持つ文字列")
+            );
+        });
+        assert!(heap.take_fault().is_none());
+    }
+
+    #[derive(Debug, Default)]
+    struct Grown(Vec<u8>);
+    impl Trace for Grown {
+        fn trace(&self, _t: &mut Tracer<'_>) {}
+    }
+    impl HostData for Grown {
+        fn heap_bytes(&self) -> usize {
+            self.0.capacity()
+        }
+    }
+
+    // Host の値を書き換えて別の領域が増えると、確保の数を増やさずに増えた量だけを数え直す。書き換えた後に
+    // 確保しても、Host の中身と文字列の引数を読み直せる（Miri でも確かめる）。
+    #[test]
+    fn host_growth_is_recharged_and_read_back_after_allocation() {
+        let mut heap = Heap::new(HeapConfig::default());
+        let host = heap.epoch(|ctx| {
+            let host = ctx.alloc_host(Grown::default());
+            ctx.new_slot(host)
+        });
+        let before = heap.stats();
+        let grown = heap.epoch(|ctx| {
+            let host = ctx.load(&host);
+            let text = ctx.alloc_str("grown host", "test").unwrap();
+            let held = ctx.str_arg(text).unwrap();
+            let grown = ctx
+                .host_mut::<Grown, _>(host, |data, _| {
+                    data.0.extend_from_slice(held.as_bytes());
+                    data.0.capacity()
+                })
+                .unwrap();
+            ctx.alloc_str("after", "test").unwrap();
+            assert_eq!(
+                ctx.host::<Grown>(host).map(|data| data.0.as_slice()),
+                Some(b"grown host".as_slice())
+            );
+            assert_eq!(&*held, "grown host");
+            u64::try_from(grown).unwrap()
+        });
+        let after = heap.stats();
+        // 二つの文字列の量は、別のヒープで同じ長さの文字列を確保して測る。
+        let mut other = Heap::new(HeapConfig::default());
+        other.epoch(|ctx| {
+            ctx.alloc_str("0123456789", "test").unwrap();
+            ctx.alloc_str("01234", "test").unwrap();
+        });
+        let strings = other.stats().allocated_bytes;
+        assert_eq!(after.allocations, before.allocations + 2);
+        assert_eq!(
+            after.allocated_bytes,
+            before.allocated_bytes + strings + grown
+        );
+        assert!(heap.take_fault().is_none());
+        heap.epoch(|ctx| ctx.discard(host));
     }
 
     #[test]
@@ -1281,16 +2095,19 @@ mod tests {
         heap.epoch(|ctx| {
             let value = ctx.alloc_cell(Value::Unit);
             let before = ctx.values.core.notification_counts();
-            ctx.discard(vec![
+            let slots = vec![
                 ctx.new_slot(value),
                 ctx.new_slot(value),
                 ctx.new_slot(Value::Int(1)),
-            ]);
-            ctx.discard(Some(ctx.new_slot(value)));
-            ctx.discard(Owned {
+            ];
+            ctx.discard(slots);
+            let slot = ctx.new_slot(value);
+            ctx.discard(Some(slot));
+            let owned = Owned {
                 slots: vec![ctx.new_slot(value)],
                 extra: Some(ctx.new_slot(value)),
-            });
+            };
+            ctx.discard(owned);
             assert_eq!(
                 ctx.values.core.notification_counts(),
                 (before.0 + 5, before.1 + 5)
@@ -1440,7 +2257,10 @@ mod tests {
             let mut heap = Heap::new(config);
             assert_eq!(heap.config().stress, stress || cfg!(feature = "gc-stress"));
             let mut roots = RootStack::new();
-            let index = heap.epoch(|ctx| roots.push(ctx, string(ctx, "rooted")));
+            let index = heap.epoch(|ctx| {
+                let rooted = string(ctx, "rooted");
+                roots.push(ctx, rooted)
+            });
             let before = heap.stats();
             if stress || cfg!(feature = "gc-stress") {
                 assert!(heap.collect_requested());
@@ -1469,10 +2289,11 @@ mod tests {
     #[test]
     fn freed_generation_is_rejected_without_reading_released_memory() {
         let mut heap = Heap::new(HeapConfig::default());
-        let saved = heap.epoch(|ctx| ctx.new_slot(string(ctx, "stale")));
-        heap.core
-            .free_object(saved.raw().0.as_obj().unwrap().ptr())
-            .unwrap();
+        let saved = heap.epoch(|ctx| {
+            let stale = string(ctx, "stale");
+            ctx.new_slot(stale)
+        });
+        heap.free_object(saved.raw().0.as_obj().unwrap()).unwrap();
         heap.epoch(|ctx| assert!(matches!(ctx.load(&saved), Value::Unit)));
         assert_eq!(
             heap.take_fault().unwrap().kind,
@@ -1667,8 +2488,9 @@ mod r04_tests {
         let drops = Rc::new(Cell::new(0));
         heap.epoch(|ctx| {
             let shared = ctx.alloc_str("shared", "test").unwrap();
+            let slot = ctx.new_slot(shared);
             let host = ctx.alloc_host(Host {
-                slot: ctx.new_slot(shared),
+                slot,
                 drops: Rc::clone(&drops),
             });
             let ctor = ctx.alloc_fields(FieldsKind::Ctor, 0, &[shared]).unwrap();

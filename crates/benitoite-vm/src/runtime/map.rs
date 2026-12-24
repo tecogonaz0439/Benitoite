@@ -21,7 +21,7 @@ pub fn compare_keys<'e>(ctx: &ValueCtx<'e>, a: Value<'e>, b: Value<'e>) -> Resul
 
 /// 鍵の順に並べた、同じ鍵を含まない組の並びからマップを作る（定数の記述から作るとき）。
 pub fn map_from_sorted<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     pairs: &[(Value<'e>, Value<'e>)],
     function: &'static str,
 ) -> Result<Value<'e>, Stop> {
@@ -47,7 +47,7 @@ pub fn map_get<'e>(
 }
 /// `key` の値を `value` にしたマップ。`key` が既にあれば元の鍵を保つ。
 pub fn map_insert<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     map: Value<'e>,
     key: Value<'e>,
     value: Value<'e>,
@@ -58,7 +58,7 @@ pub fn map_insert<'e>(
 }
 /// 鍵を除いたマップ。鍵がなければ元のマップを返す。
 pub fn map_remove<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     map: Value<'e>,
     key: Value<'e>,
 ) -> Result<Value<'e>, Stop> {
@@ -79,7 +79,7 @@ pub fn map_to_vec<'e>(
 
 /// 鍵の順に並べた、同じ要素を含まない並びから集合を作る（定数の記述から作るとき）。
 pub fn set_from_sorted<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     items: &[Value<'e>],
     function: &'static str,
 ) -> Result<Value<'e>, Stop> {
@@ -102,7 +102,7 @@ pub fn set_contains<'e>(ctx: &ValueCtx<'e>, set: Value<'e>, x: Value<'e>) -> Res
 }
 /// `x` を加えた集合。同じ要素が既にあれば元の要素を保つ。
 pub fn set_insert<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     set: Value<'e>,
     x: Value<'e>,
     function: &'static str,
@@ -111,12 +111,16 @@ pub fn set_insert<'e>(
     Set.insert(ctx, set, x, Value::Unit)
 }
 /// 要素を除いた集合。要素がなければ元の集合を返す。
-pub fn set_remove<'e>(ctx: &ValueCtx<'e>, set: Value<'e>, x: Value<'e>) -> Result<Value<'e>, Stop> {
+pub fn set_remove<'e>(
+    ctx: &mut ValueCtx<'e>,
+    set: Value<'e>,
+    x: Value<'e>,
+) -> Result<Value<'e>, Stop> {
     Set.remove(ctx, set, x)
 }
 /// 二つの集合の和。同じ要素では第一の集合の表現を保つ。
 pub fn set_union<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     a: Value<'e>,
     b: Value<'e>,
     function: &'static str,
@@ -126,7 +130,7 @@ pub fn set_union<'e>(
 }
 /// 二つの集合の共通部分。同じ要素では第一の集合の表現を保つ。
 pub fn set_intersection<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     a: Value<'e>,
     b: Value<'e>,
 ) -> Result<Value<'e>, Stop> {
@@ -134,7 +138,7 @@ pub fn set_intersection<'e>(
 }
 /// 第一の集合から第二の集合の要素を除いた差。
 pub fn set_difference<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     a: Value<'e>,
     b: Value<'e>,
 ) -> Result<Value<'e>, Stop> {

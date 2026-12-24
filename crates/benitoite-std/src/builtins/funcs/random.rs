@@ -60,12 +60,18 @@ fn fraction(x: u64) -> f64 {
 }
 
 fn shuffled<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     xs: Value<'e>,
-    mut next: impl FnMut() -> u64,
+    next: impl FnMut() -> u64,
     function: &'static str,
 ) -> Result<Value<'e>, Stop> {
     let mut items = list::to_vec(ctx, xs)?;
+    shuffle_items(&mut items, next)?;
+    list::from_values(ctx, &items, function)
+}
+
+// 乱数の源が値の文脈と別に借りられるよう、並べ替えだけを分ける。
+fn shuffle_items(items: &mut [Value<'_>], mut next: impl FnMut() -> u64) -> Result<(), Stop> {
     for i in (1..items.len()).rev() {
         let n = u64::try_from(i.saturating_add(1))
             .map_err(|_| Stop::Internal("random list length does not fit u64".into()))?;
@@ -73,15 +79,12 @@ fn shuffled<'e>(
             .map_err(|_| Stop::Internal("random list index does not fit usize".into()))?;
         items.swap(i, j);
     }
-    list::from_values(ctx, &items, function)
+    Ok(())
 }
 
-fn pair<'e>(ctx: &ValueCtx<'e>, value: Value<'e>, next: Generator) -> Result<Value<'e>, Stop> {
-    ctx.alloc_fields(
-        FieldsKind::Ctor,
-        tags::PAIR,
-        &[value, ctx.alloc_opaque(next)],
-    )
+fn pair<'e>(ctx: &mut ValueCtx<'e>, value: Value<'e>, next: Generator) -> Result<Value<'e>, Stop> {
+    let opaque = ctx.alloc_opaque(next);
+    ctx.alloc_fields(FieldsKind::Ctor, tags::PAIR, &[value, opaque])
 }
 
 builtin! {
@@ -117,8 +120,9 @@ builtin! {
     name = "Benitoite.IO.Random.shuffle",
     io fn shuffle(ctx, arg0: Value<'e>) -> benitoite_vm::vm::builtin_iface::IoReply<'e> {
         let mut ctx = ctx;
-        let values = ctx.values();
-        Ok(IoReply::Done(shuffled(values, arg0, || ctx.services().random_u64(), shuffle::DECL.name)?))
+        let mut items = list::to_vec(&ctx, arg0)?;
+        shuffle_items(&mut items, || ctx.services().random_u64())?;
+        Ok(IoReply::Done(list::from_values(&mut ctx, &items, shuffle::DECL.name)?))
     }
 }
 
@@ -153,7 +157,7 @@ builtin! {
         let n = width(low, high, next_integer::DECL.name, 2)?;
         let mut next = generator(&ctx, arg0)?;
         let value = Value::Int(ranged(low, n, || next.next())?);
-        pair(&ctx, value, next)
+        pair(&mut ctx, value, next)
     }
 }
 
@@ -163,7 +167,7 @@ builtin! {
     pure fn next_float(ctx, arg0: Value<'e>) -> Value<'e> {
         let mut next = generator(&ctx, arg0)?;
         let value = Value::Float(fraction(next.next()));
-        pair(&ctx, value, next)
+        pair(&mut ctx, value, next)
     }
 }
 
@@ -172,8 +176,8 @@ builtin! {
     name = "IO.Random.shuffleWith",
     pure fn shuffle_with(ctx, arg0: Value<'e>, arg1: Value<'e>) -> Value<'e> {
         let mut next = generator(&ctx, arg0)?;
-        let value = shuffled(&ctx, arg1, || next.next(), shuffle_with::DECL.name)?;
-        pair(&ctx, value, next)
+        let value = shuffled(&mut ctx, arg1, || next.next(), shuffle_with::DECL.name)?;
+        pair(&mut ctx, value, next)
     }
 }
 

@@ -238,7 +238,7 @@ impl benitoite_vm::vm::external_host::ExternalHost for WasmHost {
         interrupt: Option<Arc<AtomicBool>>,
         table: &ExternalTable,
         index: u32,
-        ctx: &NoGcCtx<'e>,
+        ctx: &mut NoGcCtx<'e>,
         args: &[Value<'e>],
     ) -> Result<Value<'e>, ExternalFailure> {
         if self.runtime.is_none() {
@@ -468,7 +468,7 @@ pub fn call<'e>(
     runtime: &mut ExternalRuntime,
     table: &ExternalTable,
     index: u32,
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     args: &[Value<'e>],
 ) -> Result<Value<'e>, ExternalFailure> {
     call_with_fuel(runtime, table, index, ctx, args, runtime.limits)
@@ -477,7 +477,7 @@ fn call_with_fuel<'e>(
     runtime: &mut ExternalRuntime,
     table: &ExternalTable,
     index: u32,
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     args: &[Value<'e>],
     limits: Limits,
 ) -> Result<Value<'e>, ExternalFailure> {
@@ -498,7 +498,7 @@ pub(in crate::external) fn call_with_usage<'e>(
     runtime: &mut ExternalRuntime,
     table: &ExternalTable,
     index: u32,
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     args: &[Value<'e>],
     limits: Limits,
     adapter: Option<&super::adapter::runtime::Binding>,
@@ -578,7 +578,7 @@ fn call_inner<'e>(
     runtime: &mut ExternalRuntime,
     table: &ExternalTable,
     index: u32,
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     args: &[Value<'e>],
     (limits, usage): (Limits, &mut Option<super::stats::CallUsage>),
     adapter: Option<&super::adapter::runtime::Binding>,
@@ -849,7 +849,7 @@ fn call_stateful<'e>(
     state: &mut Stateful,
     component: &Component,
     (component_id, before): (u32, u64),
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     spec: &ExternalSpec,
     params: &[Val],
     (limits, usage): (Limits, &mut Option<super::stats::CallUsage>),
@@ -929,7 +929,7 @@ fn call_stateful<'e>(
 fn call_typed<'e>(
     store: &mut Store<CallLimits>,
     func: &Func,
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     spec: &ExternalSpec,
     shape: &TypedShape,
     args: &typed::PreparedArgs<'_>,
@@ -947,7 +947,7 @@ fn call_typed<'e>(
 fn call_dynamic<'e>(
     store: &mut Store<CallLimits>,
     func: &Func,
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     spec: &ExternalSpec,
     params: &[Val],
     limits: Limits,
@@ -1260,7 +1260,7 @@ mod tests {
     }
     fn call_both<'e>(
         table: &ExternalTable,
-        ctx: &NoGcCtx<'e>,
+        ctx: &mut NoGcCtx<'e>,
         args: &[Value<'e>],
     ) -> [Value<'e>; 2] {
         let spec = &table.functions[0].spec;

@@ -3,8 +3,12 @@
 use std::any::Any;
 use std::fmt::Debug;
 use std::marker::PhantomData;
+#[cfg(not(feature = "heap-safe"))]
 use std::ptr::NonNull;
 
+#[cfg(feature = "heap-safe")]
+use super::core::ObjAddr;
+#[cfg(not(feature = "heap-safe"))]
 use super::core::ObjHeader;
 use super::trace::Trace;
 
@@ -28,6 +32,7 @@ pub struct CtorTag(pub u32);
 pub struct ResourceId(pub u64);
 
 /// ヒープの対象を指す値。区間 `'e` の中でだけ使える。
+#[cfg(not(feature = "heap-safe"))]
 #[derive(Clone, Copy, Debug)]
 pub struct ObjRef<'e> {
     ptr: NonNull<ObjHeader>,
@@ -38,6 +43,7 @@ pub struct ObjRef<'e> {
     _epoch: Epoch<'e>,
 }
 
+#[cfg(not(feature = "heap-safe"))]
 impl<'e> ObjRef<'e> {
     #[cfg(not(feature = "heap-verify"))]
     pub(super) fn from_raw(ptr: NonNull<ObjHeader>) -> ObjRef<'e> {
@@ -63,6 +69,33 @@ impl<'e> ObjRef<'e> {
     #[cfg(feature = "heap-verify")]
     pub(super) fn generation(self) -> u32 {
         self.generation
+    }
+}
+
+/// ヒープの対象を指す値（機能 `heap-safe`）。区間 `'e` の中でだけ使える。
+/// 対象の表の添字と確保の世代を持ち、生のポインタを持たない。
+/// `PhantomData<*const ()>` で `Send` と `Sync` を外す（不変条件 H8）。
+#[cfg(feature = "heap-safe")]
+#[derive(Clone, Copy, Debug)]
+pub struct ObjRef<'e> {
+    addr: ObjAddr,
+    _local: PhantomData<*const ()>,
+    // 読み出しは不要だが、区間の寿命を型に保持する（設計書 02-09「Memory management」）。
+    _epoch: Epoch<'e>,
+}
+
+#[cfg(feature = "heap-safe")]
+impl<'e> ObjRef<'e> {
+    pub(super) fn from_addr(addr: ObjAddr) -> ObjRef<'e> {
+        ObjRef {
+            addr,
+            _local: PhantomData,
+            _epoch: Epoch::new(),
+        }
+    }
+
+    pub(super) fn addr(self) -> ObjAddr {
+        self.addr
     }
 }
 
@@ -93,6 +126,9 @@ pub enum Value<'e> {
 }
 
 #[cfg(not(feature = "heap-verify"))]
+const _: () = assert!(std::mem::size_of::<Value<'static>>() == 16);
+// heap-safe は世代を常に持ち、heap-verify を加えても欄を増やさない。
+#[cfg(feature = "heap-safe")]
 const _: () = assert!(std::mem::size_of::<Value<'static>>() == 16);
 
 impl<'e> Value<'e> {

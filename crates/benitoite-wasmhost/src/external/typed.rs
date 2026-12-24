@@ -4,9 +4,8 @@
 use super::runtime::CallLimits;
 use super::{ExternalSpec, TypedKind, TypedShape, convert};
 use benitoite_core::base::limits::{MAX_LIST_LEN, MAX_STRING_BYTES};
-use benitoite_vm::runtime::heap::{CheckedLen, NoGcCtx, Value};
+use benitoite_vm::runtime::heap::{BytesArg, CheckedLen, NoGcCtx, StrArg, Value};
 use benitoite_vm::runtime::{ResourceError, SizeUnit, Stop, list};
-use std::borrow::Cow;
 use wasmtime::{
     Store,
     component::{ComponentNamedList, Func, Lift, Lower},
@@ -24,13 +23,18 @@ enum TypedArg<'a> {
 
 // Bytes は借用、List[Byte] は所有して、同じ &[u8] の具体化を使う。
 // 数のリストも所有し、呼び出しまで型付きの並びを保つ（設計書 03-10「Execution」）。
-enum PreparedArg<'a> {
+// 文字列とバイト列は、呼び出しの後に結果を確保できるよう、文脈の借用から離して持つ（`StrArg`・`BytesArg`）。
+enum PreparedArg<'e> {
     Int(i64),
     Float(f64),
-    Str(&'a str),
-    Bytes(Cow<'a, [u8]>),
+    Str(StrArg<'e>),
+    Bytes(PreparedBytes<'e>),
     Ints(Vec<i64>),
     Floats(Vec<f64>),
+}
+enum PreparedBytes<'e> {
+    Heap(BytesArg<'e>),
+    Owned(Vec<u8>),
 }
 impl PreparedArg<'_> {
     fn borrowed(&self) -> TypedArg<'_> {
@@ -38,7 +42,8 @@ impl PreparedArg<'_> {
             Self::Int(v) => TypedArg::Int(*v),
             Self::Float(v) => TypedArg::Float(*v),
             Self::Str(v) => TypedArg::Str(v),
-            Self::Bytes(v) => TypedArg::Bytes(v),
+            Self::Bytes(PreparedBytes::Heap(v)) => TypedArg::Bytes(v),
+            Self::Bytes(PreparedBytes::Owned(v)) => TypedArg::Bytes(v),
             Self::Ints(v) => TypedArg::Ints(v),
             Self::Floats(v) => TypedArg::Floats(v),
         }
@@ -130,16 +135,16 @@ macro_rules! dispatch_three {
 }
 
 /// インスタンス化より先に変換と予算の検査を済ませた引数。
-pub(super) struct PreparedArgs<'a>(Vec<PreparedArg<'a>>, pub u64);
+pub(super) struct PreparedArgs<'e>(Vec<PreparedArg<'e>>, pub u64);
 
 /// 借用または型付きの並びを準備し、全引数のバイト数の合計を検査する。
-pub(super) fn prepare<'a, 'e>(
-    ctx: &'a NoGcCtx<'e>,
+pub(super) fn prepare<'e>(
+    ctx: &NoGcCtx<'e>,
     spec: &ExternalSpec,
     shape: &TypedShape,
     args: &[Value<'e>],
     transfer: u64,
-) -> Result<PreparedArgs<'a>, Stop> {
+) -> Result<PreparedArgs<'e>, Stop> {
     if shape.params.len() != args.len() {
         return Err(convert::invalid());
     }
@@ -184,13 +189,15 @@ pub(super) fn prepare<'a, 'e>(
         let arg = match kind {
             TypedKind::S64 => PreparedArg::Int(value.as_int().ok_or_else(convert::invalid)?),
             TypedKind::F64 => PreparedArg::Float(value.as_float().ok_or_else(convert::invalid)?),
-            TypedKind::String => PreparedArg::Str(ctx.str(value).ok_or_else(convert::invalid)?),
-            TypedKind::Bytes => PreparedArg::Bytes(Cow::Borrowed(
-                ctx.bytes(value).ok_or_else(convert::invalid)?,
+            TypedKind::String => PreparedArg::Str(ctx.str_arg(value).ok_or_else(convert::invalid)?),
+            TypedKind::Bytes => PreparedArg::Bytes(PreparedBytes::Heap(
+                ctx.bytes_arg(value).ok_or_else(convert::invalid)?,
             )),
-            TypedKind::ListU8 => {
-                PreparedArg::Bytes(Cow::Owned(collect_list(ctx, value, Value::as_byte)?))
-            }
+            TypedKind::ListU8 => PreparedArg::Bytes(PreparedBytes::Owned(collect_list(
+                ctx,
+                value,
+                Value::as_byte,
+            )?)),
             TypedKind::ListS64 => PreparedArg::Ints(collect_list(ctx, value, Value::as_int)?),
             TypedKind::ListF64 => PreparedArg::Floats(collect_list(ctx, value, Value::as_float)?),
         };
@@ -248,7 +255,7 @@ pub(super) fn call(
 
 /// 戻り値の大きさと UTF-8 を確かめ、回収しない区間に値を作る。
 pub(super) fn into_value<'e>(
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     spec: &ExternalSpec,
     result: TypedKind,
     out: TypedOut,
@@ -280,7 +287,7 @@ pub(super) fn into_value<'e>(
 // 要素数を先に検査し、型付きの戻り値から葉へ直接変換して中間の Vec<Value> を省く
 // （設計書 02-09「Executing external functions」）。
 fn into_list<'e, T>(
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     spec: &ExternalSpec,
     items: Vec<T>,
     value: fn(T) -> Value<'e>,

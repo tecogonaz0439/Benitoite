@@ -618,16 +618,19 @@ fn inherited_clause_search_skips_the_callers_inner_handlers() {
         vm.heap.epoch(|ctx| {
             for (proto, desc) in [(inner, HandlerIdx(1)), (outer, HandlerIdx(2))] {
                 let f = ctx.alloc_fields(FieldsKind::Func, proto.0, &[]).unwrap();
-                let h = ctx.alloc_host(HandlerRecord {
-                    clauses: vec![ctx.new_slot(f)],
-                    desc,
-                    evaluated_by: benitoite_vm::vm::TaskId {
-                        index: 1,
-                        generation: 0,
-                    },
-                    members: vec![],
-                    body_finished: false,
-                });
+                let h = {
+                    let held = HandlerRecord {
+                        clauses: vec![ctx.new_slot(f)],
+                        desc,
+                        evaluated_by: benitoite_vm::vm::TaskId {
+                            index: 1,
+                            generation: 0,
+                        },
+                        members: vec![],
+                        body_finished: false,
+                    };
+                    ctx.alloc_host(held)
+                };
                 vm.state.inherited.push(ctx.new_slot(h));
             }
         });
@@ -1342,7 +1345,10 @@ fn heap_fault_during_return_records_origin_and_only_remaining_calls() {
             }
         }
         let mut foreign = benitoite_vm::runtime::heap::Heap::new(HeapConfig::default());
-        let slot = foreign.epoch(|ctx| ctx.new_slot(ctx.alloc_str("foreign", "test").unwrap()));
+        let slot = foreign.epoch(|ctx| {
+            let held = ctx.alloc_str("foreign", "test").unwrap();
+            ctx.new_slot(held)
+        });
         vm.heap.epoch(|ctx| {
             let _ = ctx.load(&slot);
         });

@@ -14,7 +14,7 @@ use super::*;
 use crate::builtins::funcs::operators::tests::direct;
 use benitoite_vm::runtime::heap::{Heap, HeapConfig};
 
-fn record<'e>(ctx: &ValueCtx<'e>, fields: &[i64]) -> Value<'e> {
+fn record<'e>(ctx: &mut ValueCtx<'e>, fields: &[i64]) -> Value<'e> {
     let fields: Vec<_> = fields.iter().copied().map(Value::Int).collect();
     ctx.alloc_fields(FieldsKind::Ctor, tags::RECORD, &fields)
         .unwrap()

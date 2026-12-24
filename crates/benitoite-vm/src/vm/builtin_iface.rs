@@ -8,7 +8,7 @@ use std::io::BufRead;
 use std::ops::{Deref, DerefMut};
 use std::path::Path;
 
-use crate::runtime::heap::{NoGcCtx, ResourceId, Value, ValueCtx};
+use crate::runtime::heap::{BytesArg, NoGcCtx, ResourceId, StrArg, Value, ValueCtx};
 use crate::runtime::{ResourceKind, Stop, Stream};
 use crate::vm::{InstrRef, TaskId};
 
@@ -482,9 +482,9 @@ impl<'c, 'e> CallCtx<'c, 'e> {
     }
 
     #[doc(hidden)]
-    pub fn pure_ctx(&'c self) -> PureCtx<'c, 'e> {
+    pub fn pure_ctx(&mut self) -> PureCtx<'_, 'e> {
         PureCtx {
-            values: self.heap,
+            values: &mut *self.heap,
             ranges: self.ranges,
             refine: self.refine,
             hidden_values: self.hidden_values,
@@ -492,10 +492,10 @@ impl<'c, 'e> CallCtx<'c, 'e> {
     }
 
     #[doc(hidden)]
-    pub fn io_ctx(&'c mut self) -> Result<IoCtx<'c, 'e>, Stop> {
+    pub fn io_ctx(&mut self) -> Result<IoCtx<'_, 'e>, Stop> {
         match self.io.as_deref_mut() {
             Some(services) => Ok(IoCtx {
-                values: self.heap,
+                values: &mut *self.heap,
                 services,
                 site: self.site,
                 ranges: self.ranges,
@@ -522,32 +522,73 @@ impl<'c, 'e> CallCtx<'c, 'e> {
 }
 
 /// `pure` の関数の文脈。作った後に変わらない値の確保と読み出しだけができる。
-#[derive(Clone, Copy)]
+/// 確保の関数は `&mut self` を取るので、文脈を可変で借りて持ち、写せない。
 pub struct PureCtx<'c, 'e> {
-    values: &'c ValueCtx<'e>,
+    values: &'c mut ValueCtx<'e>,
     ranges: &'c [&'c benitoite_core::types::scope::expr::RangeExpr],
     refine: Option<&'c benitoite_core::types::check_plan::RefineCheckPlan>,
     hidden_values: &'c [Value<'e>],
 }
 
 impl<'c, 'e> PureCtx<'c, 'e> {
+    /// 同じ呼び出しの中で文脈を短く借り直す。値の文脈を可変で借りるので写せず、
+    /// 文脈を値で受ける関数を続けて呼ぶときに使う。
+    ///
+    /// 借り直した二つを同時に使う:
+    ///
+    /// ```rust,compile_fail
+    /// use benitoite_vm::runtime::heap::{Heap, HeapConfig, Value};
+    /// use benitoite_vm::vm::builtin_iface::CallCtx;
+    /// let mut heap = Heap::new(HeapConfig::default());
+    /// heap.epoch(|ctx| {
+    ///     let mut call = CallCtx::new(ctx, None, None, None);
+    ///     let mut pure = call.pure_ctx();
+    ///     let a = pure.reborrow();
+    ///     let b = pure.reborrow(); // a が pure を可変で借りている
+    ///     let _ = (a.str(Value::Unit), b.str(Value::Unit));
+    /// });
+    /// ```
+    ///
+    /// 順に借り直す:
+    ///
+    /// ```rust
+    /// use benitoite_vm::runtime::heap::{Heap, HeapConfig, Value};
+    /// use benitoite_vm::vm::builtin_iface::CallCtx;
+    /// let mut heap = Heap::new(HeapConfig::default());
+    /// heap.epoch(|ctx| {
+    ///     let mut call = CallCtx::new(ctx, None, None, None);
+    ///     let mut pure = call.pure_ctx();
+    ///     let text = pure.reborrow().alloc_str("abc", "test").unwrap();
+    ///     let again = pure.reborrow();
+    ///     assert_eq!(again.str(text), Some("abc"));
+    /// });
+    /// ```
+    pub fn reborrow(&mut self) -> PureCtx<'_, 'e> {
+        PureCtx {
+            values: &mut *self.values,
+            ranges: self.ranges,
+            refine: self.refine,
+            hidden_values: self.hidden_values,
+        }
+    }
+
     /// 消去前の型から保存した、この呼び出しの検査の計画。
-    pub fn refine_plan(self) -> Option<&'c benitoite_core::types::check_plan::RefineCheckPlan> {
+    pub fn refine_plan(&self) -> Option<&'c benitoite_core::types::check_plan::RefineCheckPlan> {
         self.refine
     }
 
     /// 隠れた範囲値に続く、検査の環境値。
-    pub fn hidden_values(self) -> &'c [Value<'e>] {
+    pub fn hidden_values(&self) -> &'c [Value<'e>] {
         self.hidden_values
     }
 
-    /// 区間の寿命 `'c` の間借りる値の文脈（`&str` の引数を読むときに使う）。
-    pub fn values(self) -> &'c ValueCtx<'e> {
+    /// 値の文脈を共有で借りる。確保の前に借用を終える（中身を持ち続けるときは `ValueCtx::str_arg`）。
+    pub fn values(&self) -> &ValueCtx<'e> {
         self.values
     }
 
     /// この呼び出しの確定した範囲の列。範囲変数は含まない。
-    pub fn ranges(self) -> &'c [&'c benitoite_core::types::scope::expr::RangeExpr] {
+    pub fn ranges(&self) -> &'c [&'c benitoite_core::types::scope::expr::RangeExpr] {
         self.ranges
     }
 }
@@ -560,9 +601,15 @@ impl<'c, 'e> Deref for PureCtx<'c, 'e> {
     }
 }
 
+impl<'c, 'e> DerefMut for PureCtx<'c, 'e> {
+    fn deref_mut(&mut self) -> &mut ValueCtx<'e> {
+        self.values
+    }
+}
+
 /// `io` の関数と完了の処理の文脈。
 pub struct IoCtx<'c, 'e> {
-    values: &'c ValueCtx<'e>,
+    values: &'c mut ValueCtx<'e>,
     services: &'c mut dyn IoServices,
     site: Option<InstrRef>,
     ranges: &'c [&'c benitoite_core::types::scope::expr::RangeExpr],
@@ -573,7 +620,7 @@ impl<'c, 'e> IoCtx<'c, 'e> {
     pub fn ranges(&self) -> &'c [&'c benitoite_core::types::scope::expr::RangeExpr] {
         self.ranges
     }
-    pub fn values(&self) -> &'c ValueCtx<'e> {
+    pub fn values(&self) -> &ValueCtx<'e> {
         self.values
     }
 
@@ -591,6 +638,12 @@ impl<'c, 'e> Deref for IoCtx<'c, 'e> {
     type Target = ValueCtx<'e>;
 
     fn deref(&self) -> &ValueCtx<'e> {
+        self.values
+    }
+}
+
+impl<'c, 'e> DerefMut for IoCtx<'c, 'e> {
+    fn deref_mut(&mut self) -> &mut ValueCtx<'e> {
         self.values
     }
 }
@@ -639,14 +692,49 @@ pub trait FromValue<'e>: Sized {
     fn from_value(v: Value<'e>) -> Option<Self>;
 }
 
-/// 引数の値を Rust の型にする。`&'c str` など、区間の中の対象を借りる型を含む。
+/// 引数の値を Rust の型にする。`&'c str` など、区間の中の対象の中身を借りる型を含む。
+/// 組み込みの関数の呼び出しの前に `hold` で値の文脈から離した `Held` を作り、`ArgHeld::lend` で貸す。
+/// 貸した中身は文脈を借りないので、関数の中で中身を持ったまま確保の関数を呼べる。
 pub trait FromArg<'c, 'e>: Sized {
-    fn from_arg(values: &'c ValueCtx<'e>, v: Value<'e>) -> Option<Self>;
+    type Held;
+    fn hold(values: &ValueCtx<'e>, v: Value<'e>) -> Option<Self::Held>;
 }
 
-impl<'c, 'e, T: FromValue<'e>> FromArg<'c, 'e> for T {
-    fn from_arg(_values: &'c ValueCtx<'e>, v: Value<'e>) -> Option<T> {
-        T::from_value(v)
+/// `FromArg::Held` から関数へ渡す引数を貸す。
+pub trait ArgHeld<'a> {
+    type Out;
+    fn lend(&'a self) -> Self::Out;
+}
+
+/// 借用しない型の引数（`FromValue`）をそのまま持つ。
+#[doc(hidden)]
+pub struct Plain<T>(T);
+
+impl<'a, T: Copy> ArgHeld<'a> for Plain<T> {
+    type Out = T;
+    fn lend(&'a self) -> T {
+        self.0
+    }
+}
+
+impl<'a, 'e> ArgHeld<'a> for StrArg<'e> {
+    type Out = &'a str;
+    fn lend(&'a self) -> &'a str {
+        self
+    }
+}
+
+impl<'a, 'e> ArgHeld<'a> for BytesArg<'e> {
+    type Out = &'a [u8];
+    fn lend(&'a self) -> &'a [u8] {
+        self
+    }
+}
+
+impl<'c, 'e, T: FromValue<'e> + Copy> FromArg<'c, 'e> for T {
+    type Held = Plain<T>;
+    fn hold(_values: &ValueCtx<'e>, v: Value<'e>) -> Option<Plain<T>> {
+        T::from_value(v).map(Plain)
     }
 }
 
@@ -735,14 +823,16 @@ impl<'e> FromValue<'e> for ResourceId {
 }
 
 impl<'c, 'e> FromArg<'c, 'e> for &'c str {
-    fn from_arg(values: &'c ValueCtx<'e>, v: Value<'e>) -> Option<&'c str> {
-        values.str(v)
+    type Held = StrArg<'e>;
+    fn hold(values: &ValueCtx<'e>, v: Value<'e>) -> Option<StrArg<'e>> {
+        values.str_arg(v)
     }
 }
 
 impl<'c, 'e> FromArg<'c, 'e> for &'c [u8] {
-    fn from_arg(values: &'c ValueCtx<'e>, v: Value<'e>) -> Option<&'c [u8]> {
-        values.bytes(v)
+    type Held = BytesArg<'e>;
+    fn hold(values: &ValueCtx<'e>, v: Value<'e>) -> Option<BytesArg<'e>> {
+        values.bytes_arg(v)
     }
 }
 
@@ -1052,7 +1142,7 @@ macro_rules! builtin {
     ) => {
         $(#[$meta])*
         pub fn $name<'c, 'e>(
-            $ctx: $crate::vm::builtin_iface::PureCtx<'c, 'e>,
+            mut $ctx: $crate::vm::builtin_iface::PureCtx<'c, 'e>,
             ($($arg,)*): ($($ty,)*),
         ) -> ::core::result::Result<$ret, $crate::runtime::Stop> $body
 
@@ -1069,13 +1159,13 @@ macro_rules! builtin {
                 $(
                     let $arg = it
                         .next()
-                        .and_then(|v| <$ty as $crate::vm::builtin_iface::FromArg<'c, 'e>>::from_arg(ctx.values(), v))
+                        .and_then(|v| <$ty as $crate::vm::builtin_iface::FromArg<'c, 'e>>::hold(ctx.values(), v))
                         .ok_or_else(mismatch)?;
                 )*
                 if it.next().is_some() {
                     return Err(mismatch());
                 }
-                let r = $name(ctx, ($($arg,)*))?;
+                let r = $name(ctx, ($($crate::vm::builtin_iface::ArgHeld::lend(&$arg),)*))?;
                 Ok($crate::vm::builtin_iface::Reply::Done(
                     $crate::vm::builtin_iface::IntoValue::into_value(r),
                 ))
@@ -1096,7 +1186,7 @@ macro_rules! builtin {
     ) => {
         $(#[$meta])*
         pub fn $name<'c, 'e>(
-            $ctx: $crate::vm::builtin_iface::PureCtx<'c, 'e>,
+            mut $ctx: $crate::vm::builtin_iface::PureCtx<'c, 'e>,
             $($arg: $ty),*
         ) -> ::core::result::Result<$ret, $crate::runtime::Stop> $body
 
@@ -1114,13 +1204,13 @@ macro_rules! builtin {
                 $(
                     let $arg = it
                         .next()
-                        .and_then(|v| <$ty as $crate::vm::builtin_iface::FromArg<'c, 'e>>::from_arg(ctx.values(), v))
+                        .and_then(|v| <$ty as $crate::vm::builtin_iface::FromArg<'c, 'e>>::hold(ctx.values(), v))
                         .ok_or_else(mismatch)?;
                 )*
                 if it.next().is_some() {
                     return Err(mismatch());
                 }
-                let r = $name(ctx, $($arg),*)?;
+                let r = $name(ctx, $($crate::vm::builtin_iface::ArgHeld::lend(&$arg)),*)?;
                 Ok($crate::vm::builtin_iface::Reply::Done(
                     $crate::vm::builtin_iface::IntoValue::into_value(r),
                 ))
@@ -1141,7 +1231,7 @@ macro_rules! builtin {
     ) => {
         $(#[$meta])*
         pub fn $name<'c, 'e>(
-            $ctx: $crate::vm::builtin_iface::StateCtx<'c, 'e>,
+            mut $ctx: $crate::vm::builtin_iface::StateCtx<'c, 'e>,
             $($arg: $ty),*
         ) -> ::core::result::Result<$ret, $crate::runtime::Stop> $body
 
@@ -1184,7 +1274,7 @@ macro_rules! builtin {
     ) => {
         $(#[$meta])*
         pub fn $name<'c, 'e>(
-            $ctx: $crate::vm::builtin_iface::IoCtx<'c, 'e>,
+            mut $ctx: $crate::vm::builtin_iface::IoCtx<'c, 'e>,
             $($arg: $ty),*
         ) -> ::core::result::Result<$ret, $crate::runtime::Stop> $body
 
@@ -1202,13 +1292,14 @@ macro_rules! builtin {
                 $(
                     let $arg = it
                         .next()
-                        .and_then(|v| <$ty as $crate::vm::builtin_iface::FromArg<'c, 'e>>::from_arg(ctx.values(), v))
+                        .and_then(|v| <$ty as $crate::vm::builtin_iface::FromArg<'c, 'e>>::hold(ctx.values(), v))
                         .ok_or_else(mismatch)?;
                 )*
                 if it.next().is_some() {
                     return Err(mismatch());
                 }
-                let r: $crate::vm::builtin_iface::IoReply<'e> = $name(ctx, $($arg),*)?;
+                let r: $crate::vm::builtin_iface::IoReply<'e> =
+                    $name(ctx, $($crate::vm::builtin_iface::ArgHeld::lend(&$arg)),*)?;
                 Ok($crate::vm::builtin_iface::Reply::from(r))
             }
 
@@ -1237,7 +1328,8 @@ mod tests {
                 /// 幅の保存を確かめる型付きの宣言。
                 name = "Test.widthIdentity",
                 pure fn $name(ctx, n: $ty) -> $ty {
-                    let _ = ctx;
+                    // 文脈は可変の束縛で渡る（確保の関数が `&mut` を取る）。使わない本体でも可変で借りる。
+                    let _ = &mut ctx;
                     Ok(n)
                 }
             }

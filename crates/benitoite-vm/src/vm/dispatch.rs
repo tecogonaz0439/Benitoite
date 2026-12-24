@@ -186,25 +186,49 @@ pub fn run_epoch(
 ) -> LoopExit {
     loop {
         if state.scheduling.switch.is_some() || !state.scheduling.active {
-            if let Err(stop) = tasks::switch(program, state, ctx, rt) {
+            let switched = tasks::switch(program, state, ctx, rt);
+            // 切り替えはタスクの表の Slot を読む。通常の誤りより、成功のときも、ヒープの不具合を先にする
+            // （機能 `heap-safe`）。
+            #[cfg(feature = "heap-safe")]
+            let switched = heap_fault_result(state, ctx, switched);
+            if let Err(stop) = switched {
                 if state.scheduling.stopping {
                     tasks::stop_without_progress(state, ctx, stop);
                     return LoopExit::Return;
                 }
                 state.fail(stop, None);
                 if !state.scheduling.active {
-                    if let Err(stop) = tasks::begin_stop_all(state, ctx) {
+                    let begun = tasks::begin_stop_all(state, ctx);
+                    #[cfg(feature = "heap-safe")]
+                    let begun = heap_fault_result(state, ctx, begun);
+                    if let Err(stop) = begun {
+                        // 停止の対象を数えられない不整合では、進められないタスクを残さずに終える（機能 `heap-safe`）。
+                        #[cfg(feature = "heap-safe")]
+                        {
+                            tasks::stop_without_progress(state, ctx, stop);
+                            return LoopExit::Return;
+                        }
+                        #[cfg(not(feature = "heap-safe"))]
                         state.fail(stop, None);
                     }
                     state.scheduling.switch = Some(super::state::Switch::Done);
                     continue;
                 }
             }
+            // 停止が確定した後は、まだ返していない要求を返さず、停止の手順を続ける（機能 `heap-safe`）。
+            #[cfg(feature = "heap-safe")]
+            if matches!(state.step, Some(VmStep::Requests(_))) && state.stop_determined() {
+                state.step = None;
+                continue;
+            }
             if state.step.is_some() {
                 return LoopExit::Return;
             }
             if !state.scheduling.active && ctx.collect_requested() {
-                if let Err(stop) = clear_dead_registers(program, state, ctx) {
+                let cleared = clear_dead_registers(program, state, ctx);
+                #[cfg(feature = "heap-safe")]
+                let cleared = heap_fault_result(state, ctx, cleared);
+                if let Err(stop) = cleared {
                     state.fail(stop, None);
                 }
                 return LoopExit::Collect;
@@ -232,7 +256,10 @@ pub fn run_epoch(
         }
         // 呼び出しの前・戻りの後・停止の途中の出口をここに集め、区間を閉じる前に
         // 回収済みの対象を指す Slot が窓に残らないようにする（設計書 02-08「Causes and handling of frame unwinding」）。
-        match clear_dead_registers(program, state, ctx) {
+        let cleared = clear_dead_registers(program, state, ctx);
+        #[cfg(feature = "heap-safe")]
+        let cleared = heap_fault_result(state, ctx, cleared);
+        match cleared {
             Ok(()) => return LoopExit::Collect,
             Err(stop) => state.fail(stop, None),
         }
@@ -273,7 +300,11 @@ pub fn run_until_exit(
             proto: cursor.locals.proto,
             pc: cursor.locals.pc,
         };
+        #[cfg(feature = "heap-safe")]
+        let determined_before = state.stop_determined();
         let result = execute(program, config, state, ctx, rt, &mut cursor);
+        #[cfg(feature = "heap-safe")]
+        let result = heap_fault_first(state, ctx, determined_before, result);
         match result {
             Ok(Control::Next) => match cursor.locals.pc.checked_add(1) {
                 Some(pc) => cursor.locals.pc = pc,
@@ -302,6 +333,102 @@ pub fn run_until_exit(
             Ok(Control::Return) => return LoopExit::Return,
             Err(stop) => return handlers::fail_instruction(state, ctx, &cursor, at, stop),
         }
+    }
+}
+
+/// 命令の中でヒープが記録した不具合を、命令の結果より先に停止の理由にする（機能 `heap-safe`。
+/// 設計書 02-09「Memory management」）。古い参照を読むと内部の層は `Value::Unit` を返すので、命令はその値で
+/// 別の誤りを返すか、成功して次の命令へ進みうる。どちらの場合も不具合を誤りにして命令の失敗の経路へ渡す。
+/// 規則は `settle_step_fault` に置く。
+#[cfg(feature = "heap-safe")]
+#[cfg_attr(debug_assertions, inline)]
+#[cfg_attr(not(debug_assertions), inline(always))]
+fn heap_fault_first(
+    state: &mut RunState,
+    ctx: &NoGcCtx<'_>,
+    determined_before: bool,
+    result: Result<Control, Stop>,
+) -> Result<Control, Stop> {
+    match heap_fault_stop(ctx) {
+        None => result,
+        Some(stop) => match settle_step_fault(state, stop, determined_before) {
+            None => result,
+            Some(stop) => Err(stop),
+        },
+    }
+}
+
+/// 区間の中の一歩（命令、戻りの再開）の後に取り出したヒープの不具合を扱う（機能 `heap-safe`）。
+/// 一歩の前から停止の理由が確定していれば（`RunState::stop_determined`）、理由・位置・枠を保ち、不具合は
+/// `late_heap_faults` に残して `None` を返す（設計書 02-08「Shutdown procedure」）。
+/// 停止の理由を置く所（検査の命令、外の関数の戻り、IO の応答）は、理由を置く前に不具合を調べるので、一歩の中で
+/// 置かれた理由は、ふつう不具合より後のものではない。取り消すのは検査の失敗だけに限る: 検査は読んだ値を比べた
+/// 結果なので、古い値を読めば失敗になりうる。取り消すときは、付随の検査の失敗の記録も外す。ほかの理由（中断・
+/// 終了・誤り）は読んだ値から生じたとは限らないので取り消さず、確定した理由として保ち、不具合は記録に残す。
+#[cfg(feature = "heap-safe")]
+#[cold]
+#[inline(never)]
+pub(super) fn settle_step_fault(
+    state: &mut RunState,
+    stop: Stop,
+    determined_before: bool,
+) -> Option<Stop> {
+    if determined_before {
+        state.record_late_heap_fault(stop);
+        return None;
+    }
+    match state.stopping.take() {
+        None => {}
+        Some(StopReason::CheckFailed(_)) => state.check_failure = None,
+        Some(reason) => {
+            state.stopping = Some(reason);
+            state.record_late_heap_fault(stop);
+            return None;
+        }
+    }
+    Some(stop)
+}
+
+/// 区間の中で記録した、まだ取り出していないヒープの不具合を取り出し、停止の理由にする（機能 `heap-safe`）。
+/// 説明は内部の層が種類を頭に付けたもので、古い参照なら `stale heap reference` で始まる。
+/// 取り出すので、区間の外の取り出し（`Vm::run_io`）は同じ不具合で二度目の停止を記録しない。
+#[cfg(feature = "heap-safe")]
+#[cfg_attr(debug_assertions, inline)]
+#[cfg_attr(not(debug_assertions), inline(always))]
+pub(super) fn heap_fault_stop(ctx: &NoGcCtx<'_>) -> Option<Stop> {
+    ctx.take_fault_in_epoch()
+        .map(|fault| Stop::Internal(fault.detail))
+}
+
+/// 処理の結果（成功でも失敗でも）より、まだ取り出していないヒープの不具合を先にする（機能 `heap-safe`）。
+/// 停止の理由が確定していれば、不具合は `late_heap_faults` に残し、結果をそのまま返す。
+#[cfg(feature = "heap-safe")]
+pub(super) fn heap_fault_result<T>(
+    state: &mut RunState,
+    ctx: &NoGcCtx<'_>,
+    result: Result<T, Stop>,
+) -> Result<T, Stop> {
+    match heap_fault_stop(ctx) {
+        None => result,
+        Some(stop) if state.stop_determined() => {
+            state.record_late_heap_fault(stop);
+            result
+        }
+        Some(stop) => Err(stop),
+    }
+}
+
+/// 通常の誤り `stop` より、まだ取り出していないヒープの不具合を先にする（機能 `heap-safe`）。
+/// 停止の理由が確定していれば、不具合は `late_heap_faults` に残し、`stop` を返す（確定した理由は置き換わらない）。
+#[cfg(feature = "heap-safe")]
+pub(super) fn prefer_heap_fault(state: &mut RunState, ctx: &NoGcCtx<'_>, stop: Stop) -> Stop {
+    match heap_fault_stop(ctx) {
+        None => stop,
+        Some(fault) if state.stop_determined() => {
+            state.record_late_heap_fault(fault);
+            stop
+        }
+        Some(fault) => fault,
     }
 }
 
@@ -807,13 +934,11 @@ pub fn execute<'p, 'e>(
                 |x: &str, y: &str| Ok::<_, Stop>(Value::Bool(x <= y)),
             )?,
             Opcode::Concat => {
-                cold_binary(
-                    ctx,
-                    window,
-                    instr,
-                    |v| ctx.str(v).ok_or_else(|| missing("string operand required")),
-                    |x, y| ctx.alloc_str_parts(&[x, y], "+"),
-                )?;
+                let [x, y] = read_pair(ctx, window, instr.b(), instr.c())?;
+                let value = ctx
+                    .alloc_str_concat(x, y, "+")?
+                    .ok_or_else(|| missing("string operand required"))?;
+                write(ctx, window, instr.a(), value)?;
                 return Ok(after_alloc(state, ctx));
             }
             Opcode::EqB => binary_values!(boolean_value, |x, y| Ok::<_, Stop>(Value::Bool(x == y))),
@@ -915,7 +1040,8 @@ fn builder_instruction<'e>(
         if instr.a() != 0 || !site.args.is_empty() {
             return Err(missing("invalid builder new"));
         }
-        ctx.store(slot, crate::runtime::heap::builders::new(ctx, site.kind)?);
+        let value = crate::runtime::heap::builders::new(ctx, site.kind)?;
+        ctx.store(slot, value);
     } else {
         let op = if opcode == Opcode::BuilderAppend {
             BuilderOp::Append
@@ -955,6 +1081,11 @@ fn return_plain<'p>(
     let window = active_window(segment, locals.base, active.size)?;
     let a = instr.a();
     let value = read_one(ctx, window, a)?;
+    // 古い戻り値で枠を降ろさず、呼び出し元へ書かず、タスクも終えない（機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = heap_fault_stop(ctx) {
+        return Err(stop);
+    }
     let calls = &mut segment.calls;
     let frame = calls
         .last_mut()
@@ -1209,13 +1340,25 @@ fn external_call(
         let window = active_window(state.segment_mut()?, cursor.locals.base, cursor.active.size)?;
         read_range(ctx, window, &(start..end))?
     };
+    // 古い参照を読んだ引数を外の関数へ渡さない（機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = heap_fault_stop(ctx) {
+        return Err(stop);
+    }
     let host = state
         .externals
         .as_mut()
         .ok_or_else(|| missing("external host not provided"))?;
     state.external_started = true;
     let interrupt = state.external_interrupt.take();
-    match host.call(interrupt, &program.externals, operands.external, ctx, &args) {
+    let called = host.call(interrupt, &program.externals, operands.external, ctx, &args);
+    // 外の関数の中で記録した不具合は、外の関数が返した結果（中断を含む）を停止の理由にする前に、先に理由にする
+    // （機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = heap_fault_stop(ctx) {
+        return Err(stop);
+    }
+    match called {
         Ok(value) => {
             let window =
                 active_window(state.segment_mut()?, cursor.locals.base, cursor.active.size)?;
@@ -1259,7 +1402,7 @@ fn builtin_slow(
 #[inline(never)]
 fn build_closure<'e>(
     program: &CompiledProgram,
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     window: &mut [Slot],
     calls: &[CallFrame],
     instr: Instr,
@@ -1273,7 +1416,7 @@ fn build_closure<'e>(
 #[inline(never)]
 fn closure_value<'e>(
     program: &CompiledProgram,
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     window: &[Slot],
     calls: &[CallFrame],
     target: ProtoIdx,
@@ -1342,7 +1485,7 @@ fn build_constructor<'e>(
 }
 
 #[inline(never)]
-fn build_list<'e>(ctx: &NoGcCtx<'e>, window: &mut [Slot], instr: Instr) -> Result<(), Stop> {
+fn build_list<'e>(ctx: &mut NoGcCtx<'e>, window: &mut [Slot], instr: Instr) -> Result<(), Stop> {
     let (a, b, c) = (instr.a(), instr.b(), instr.c());
 
     let regs = reg_range(b, c)?;
@@ -1373,7 +1516,7 @@ fn cold_binary<'e, T>(
 fn call<'p, 'e, const TAIL: bool>(
     config: VmConfig,
     state: &mut RunState,
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     cursor: &mut Cursor<'p>,
     instr: Instr,
     called: CallTarget<'p, 'e>,
@@ -1894,7 +2037,7 @@ fn other_immediate_constant<'e>(
 fn constant<'e>(
     program: &CompiledProgram,
     constants: &mut [Option<Slot>],
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     wanted: ConstIdx,
 ) -> Result<Value<'e>, Stop> {
     let desc = program
@@ -2111,12 +2254,21 @@ impl<'p> Vm<'p> {
             self.state
                 .fail(super::state::internal("VM has not started"), None);
         }
+        // 区間の外の三か所（区間の前、区間の直後、回収の直後）の取り出し。機能 `heap-safe` では、停止の理由が
+        // 確定していれば（`stopping` にある間も `VmStep::Stopped` に移った後も）、理由・位置・枠・解放の失敗の
+        // 記録を保ち、不具合は記録に残す（`RunState::heap_fault`）。確定した `VmStep::Stopped` を消さない。
+        // `VmStep::Finished` と `VmStep::Requests` は、不具合が残れば成功や要求として返さず、停止の手順を続ける
+        // （設計書 02-08「Shutdown procedure」）。
         loop {
             if let Some(fault) = self.heap.take_fault() {
                 let at = self.state.frame().ok().map(|f| super::InstrRef {
                     proto: f.proto,
                     pc: f.pc,
                 });
+                #[cfg(feature = "heap-safe")]
+                self.state
+                    .heap_fault(crate::runtime::Stop::Internal(fault.detail), at);
+                #[cfg(not(feature = "heap-safe"))]
                 self.state
                     .fail(crate::runtime::Stop::Internal(fault.detail), at);
             }
@@ -2124,15 +2276,31 @@ impl<'p> Vm<'p> {
                 super::dispatch::run_epoch(self.program, self.config, &mut self.state, ctx, rt)
             });
             if let Some(fault) = self.heap.take_fault() {
-                self.state
-                    .fail(crate::runtime::Stop::Internal(fault.detail), None);
-                self.state.step = None;
-                continue;
+                #[cfg(feature = "heap-safe")]
+                if self
+                    .state
+                    .heap_fault_after_epoch(crate::runtime::Stop::Internal(fault.detail))
+                {
+                    continue;
+                }
+                #[cfg(not(feature = "heap-safe"))]
+                {
+                    self.state
+                        .fail(crate::runtime::Stop::Internal(fault.detail), None);
+                    self.state.step = None;
+                    continue;
+                }
             }
             match exit {
                 super::dispatch::LoopExit::Collect => {
                     self.heap.collect(&self.state);
                     if let Some(fault) = self.heap.take_fault() {
+                        #[cfg(feature = "heap-safe")]
+                        self.state.heap_fault(
+                            crate::runtime::Stop::Internal(fault.detail),
+                            self.state.precall_done,
+                        );
+                        #[cfg(not(feature = "heap-safe"))]
                         self.state.fail(
                             crate::runtime::Stop::Internal(fault.detail),
                             self.state.precall_done,
@@ -2167,6 +2335,17 @@ impl<'p> Vm<'p> {
         let result = self
             .heap
             .epoch(|ctx| tasks::io::serve(self.program, &mut self.state, ctx, rt, id));
+        // 機能 `heap-safe` の責任の分け方: 引数を読んだ後の確かめ（`serve_inner`）と、タスクを失敗にする前の
+        // 確かめ（`fail_task`）は区間の中で不具合を取り出し、IO の位置と枠を停止の理由に付ける。直接呼び出しの
+        // 方式はここを通らないので、両方式に共通の確かめは `tasks::io` に置く。ここで取り出すのは、それらの確かめの
+        // 後に区間の中で記録した不具合である。例えば、要求を出したタスクの表の対象が古いと、`fail_task` は始めの
+        // 確かめで一つ目の不具合を取り出した後、枠を得るためにタスクを読み直して二つ目を記録し、通常の誤りを返す。
+        // 確定した理由は置き換えず、通常の誤りより先にし、同じ一括の後の要求を失効させる。
+        #[cfg(feature = "heap-safe")]
+        if let Some(fault) = self.heap.take_fault() {
+            self.state.heap_fault(Stop::Internal(fault.detail), None);
+            self.state.scheduling.expire_io = true;
+        }
         if let Err(stop) = result {
             self.state.fail(stop, None);
             // 外側は同じ一括の次の番号も処理する。次の serve より先に失効を反映する。
@@ -2176,5 +2355,70 @@ impl<'p> Vm<'p> {
             self.state.fail(Stop::Internal(fault.detail), None);
             self.state.scheduling.expire_io = true;
         }
+    }
+}
+
+#[cfg(all(test, feature = "heap-safe"))]
+mod heap_safe_tests {
+    // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
+    #![allow(clippy::panic)]
+    use super::*;
+    use crate::runtime::assert::{AssertOp, CheckFailure};
+
+    fn state() -> RunState {
+        RunState::new(VmConfig::default(), 0, &[], None)
+    }
+
+    fn stale() -> Stop {
+        Stop::Internal("stale heap reference: test".into())
+    }
+
+    fn check_failure() -> Box<CheckFailure> {
+        Box::new(CheckFailure {
+            op: AssertOp::NotEqual,
+            message: "values are equal".into(),
+            left: None,
+            right: None,
+            at: InstrRef {
+                proto: benitoite_core::bytecode::program::ProtoIdx(0),
+                pc: 0,
+            },
+            frames: Vec::new(),
+            spawns: Vec::new(),
+        })
+    }
+
+    // 一歩の中で置かれた検査の失敗は、古い値を読んだ検査の結果でありうるので取り消し、付随の記録も外す。
+    #[test]
+    fn settle_step_fault_cancels_a_check_failure_and_its_record() {
+        let mut state = state();
+        state.stopping = Some(StopReason::CheckFailed("Assert.notEqual".into()));
+        state.check_failure = Some(check_failure());
+        assert_eq!(settle_step_fault(&mut state, stale(), false), Some(stale()));
+        assert!(state.stopping.is_none());
+        assert!(state.check_failure.is_none());
+        assert!(state.scheduling.late_heap_faults.is_empty());
+    }
+
+    // 一歩の中で置かれたほかの理由（中断など）は、読んだ値から生じたとは限らないので取り消さない。一歩の前から
+    // 確定していた理由も保つ。どちらも不具合は記録に残す。
+    #[test]
+    fn settle_step_fault_keeps_other_reasons_and_reasons_determined_before() {
+        for determined_before in [false, true] {
+            let mut state = state();
+            state.stopping = Some(StopReason::Interrupted);
+            assert_eq!(
+                settle_step_fault(&mut state, stale(), determined_before),
+                None
+            );
+            assert_eq!(state.stopping, Some(StopReason::Interrupted));
+            assert_eq!(state.scheduling.late_heap_faults, vec![stale()]);
+        }
+        let mut state = state();
+        state.stopping = Some(StopReason::CheckFailed("Assert.notEqual".into()));
+        state.check_failure = Some(check_failure());
+        assert_eq!(settle_step_fault(&mut state, stale(), true), None);
+        assert!(state.check_failure.is_some());
+        assert!(matches!(state.stopping, Some(StopReason::CheckFailed(_))));
     }
 }

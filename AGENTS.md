@@ -222,7 +222,7 @@ C01・C02 は、初回リリース版の実装プランの道具 `extract_interf
 
 ### `unsafe` の書き方
 
-- `unsafe` を書いてよいのは、`benitoite-vm` の `runtime::heap` の内部の層（`crates/benitoite-vm/src/runtime/heap/core.rs` と `crates/benitoite-vm/src/runtime/heap/core/` の直下の Rust ファイル）だけである。`benitoite-vm` 以外のクレートの根（`lib.rs` および CLI の `main.rs`）には `#![forbid(unsafe_code)]` を書く。`scripts/check.sh` は許可の属性を書いた場所と各クレートの根の `#![forbid(unsafe_code)]` の有無を、`unsafe_code` の語を単語として探して確かめる。子のモジュールへの属性の継承や、`#[path]` で指定した子のファイルの場所は確かめない。処理系の本体の外の例外として、テストのバイナリ `crates/benitoite-cli/tests/call_allocations.rs` の確保を数える確保器にだけ書いてよい（後述の「`#[allow]` を書いてよい箇所」）。
+- `unsafe` を書いてよいのは、`benitoite-vm` の `runtime::heap` の内部の層（`crates/benitoite-vm/src/runtime/heap/core.rs` と `crates/benitoite-vm/src/runtime/heap/core/` の直下の Rust ファイル）だけである。`benitoite-vm` 以外のクレートの根（`lib.rs` および CLI の `main.rs`）には `#![forbid(unsafe_code)]` を書く。`scripts/check.sh` は許可の属性を書いた場所と各クレートの根の `#![forbid(unsafe_code)]` の有無を、`unsafe_code` の語を単語として探して確かめる。子のモジュールへの属性の継承や、`#[path]` で指定した子のファイルの場所は確かめない。処理系の本体の外の例外として、テストのバイナリ `crates/benitoite-cli/tests/call_allocations.rs` の確保を数える確保器にだけ書いてよい（後述の「`#[allow]` を書いてよい箇所」）。`unsafe` を書かないヒープの層 `crates/benitoite-vm/src/runtime/heap/safe/`（機能 `heap-safe` で選ぶ試作で、既定のヒープではない）は、この例外に含まない。根の `mod.rs` に `#![forbid(unsafe_code)]` を書き、層の下では禁止を緩める属性（`allow`・`expect` など）を書かない。`scripts/check.sh` は、根の禁止の行（ブロックコメントの外の行）の有無と、層の下で `unsafe_code` の語を含む行が `#![forbid(unsafe_code)]` の行だけであることを確かめ、VM のヒープのモジュールがある木で層が欠けたときも失敗にする。
 - `unsafe` のブロックは、操作を一つだけ含め、直前に `// SAFETY:` のコメントで、その操作が前提とする不変条件と、それがなぜ成り立つかを書く（lint が形だけを確かめ、中身は確認の観点で読む）。
 - 内部の層の各ファイルの先頭の `//!` のコメントに、そのファイルが守る不変条件の一覧を書く。`// SAFETY:` のコメントは、その一覧の項目を名指しして引く。
 - `unsafe fn` を公開の層に出さない。内部の層の `unsafe fn` には、呼び出し側が守る条件を `/// # Safety` の節で書く。
@@ -291,6 +291,8 @@ lint を個別に許す `#[allow(...)]` は、次の箇所だけに書き、許�
 | `crates/benitoite-cli/tests/call_allocations.rs`（R15 の、普通の呼び出しと戻りで確保がないことを確かめるテスト） | `unsafe_code` | 確保を数える `#[global_allocator]` は `unsafe impl GlobalAlloc` を要する。中身は `std::alloc::System` へ委ねて数えるだけとする（[07-02「Performance gate」](docs/design/07-quality/07-02-performance.md)） |
 | `crates/benitoite-cli/src/cli/mod.rs` と IO 実行器（`crates/benitoite-vm/src/runtime/io/services.rs`）の `BENITOITE_DEV_PANIC` の処理 | `clippy::panic` | 処理系の不具合の報告をテストするために、意図して panic を起こす |
 | `crates/benitoite-core/src/bytecode/program.rs` の `assert_shareable` | `dead_code` | 呼ばれない関数で、型の性質をコンパイルの時点で確かめる |
+
+`unsafe_code` を許す例外は、表の `core.rs`・`core/` の直下と `call_allocations.rs` だけである。`unsafe` を書かないヒープの層 `crates/benitoite-vm/src/runtime/heap/safe/`（機能 `heap-safe` の試作。既定のヒープではない）には、根の `mod.rs` に `#![forbid(unsafe_code)]` が要り、層の下では `unsafe_code` を緩める属性を認めない。
 
 振り分けのループで範囲の確かめを省くための `unsafe` は許さない（[02-08「Execution procedure」](docs/design/02-impl/02-08-vm.md)）。表にない箇所で許す必要が生じたら、作業を止めて報告する。
 

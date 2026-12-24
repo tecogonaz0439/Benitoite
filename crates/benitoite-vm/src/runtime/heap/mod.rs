@@ -20,7 +20,8 @@
 //! H7: 中身を書き換える公開の関数は `cell_set`・`host_mut`・`reuse_ctor` だけであり、障壁の位置を兼ねる。
 //!   公開の層と借用の規則が守り、`&self` で中身を借りる対象は `&mut self` を取る関数だけで書き換える。
 //! H8: `Value<'e>` と `Slot` は `Send` でも `Sync` でもなく、作業用のスレッドへ渡せない。
-//!   `NonNull` を含む型が守る。
+//!   既定の構成では `ObjRef` が含む `NonNull` が守り、機能 `heap-safe` の構成では `ObjRef` が含む
+//!   `PhantomData<*const ()>` が守る。
 //! H9: 一つのヒープの対象を指す値を別のヒープの区間で使わない。区間内の値は別々の寿命で区別する。
 //!   型と実行時の検査が守り、`Slot` はヒープの番号を持ち、読むたびに照合する。
 //! H10: `unsafe` は内部の層だけに書き、公開の層の関数を `unsafe fn` にしない。規約と lint が守る。
@@ -37,6 +38,12 @@
 //! 機能 `heap-verify` の構成は確保の世代の照合でこれを見つけ、不具合（`HeapFaultKind::StaleReference`）を
 //! 記録して `Value::Unit` を返す。既定の構成（`gc-mark-sweep` だけ）は見つけない。
 //! H9 のヒープの番号の照合は別のヒープの `Slot` を拒むが、同じヒープの古い `Slot` は拒まない。
+//!
+//! 機能 `heap-safe` の構成は、内部の層を `unsafe` を書かない試作（`safe/`。根の `mod.rs` の属性で `unsafe` を禁じ、
+//! `scripts/check.sh` がその属性の有無と、`safe/` の下で禁止を緩める属性の無いことを確かめる）に替える。
+//! 対象は表の添字と確保の世代で指し、古い添字はどの読み出しでも世代の照合で見つけ、
+//! `HeapFaultKind::StaleReference` を記録して `None`（`Slot` の読み出しは `Value::Unit`）を返す。
+//! H4・H5 を破っても未定義の動作にならない。公開の層の型の名前と関数の形は同じである。
 
 #[cfg(not(feature = "gc-mark-sweep"))]
 compile_error!("enable the feature `gc-mark-sweep`");
@@ -49,10 +56,18 @@ pub mod stats;
 pub mod trace;
 pub mod value;
 
+#[cfg(not(feature = "heap-safe"))]
+mod core;
+#[cfg(feature = "heap-safe")]
+#[path = "safe/mod.rs"]
 mod core;
 
+// 公開の層だけを使う回収方式の試験。二つの内部の層に同じ試験を当てる。
+#[cfg(test)]
+mod collection_tests;
+
 pub use build::{CheckedLen, StrBuf};
-pub use ctx::{Heap, NoGcCtx, SlotOps, ValueCtx};
+pub use ctx::{BytesArg, Heap, NoGcCtx, SlotOps, StrArg, ValueCtx};
 pub use slot::{RootIdx, RootStack, Slot};
 pub use stats::{HeapConfig, HeapFault, HeapFaultKind, HeapStats};
 pub use trace::{Discard, Discarder, Trace, Tracer};

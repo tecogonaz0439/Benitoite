@@ -233,7 +233,8 @@ builtin! {
     /// `%Decimal.negate` の本体。
     name = "%Decimal.negate",
     pure fn decimal_negate(ctx, a: Value<'e>) -> Value<'e> {
-        Ok(ctx.alloc_decimal(super::decimal::operand(&ctx, a)?.negate()))
+        let value = super::decimal::operand(&ctx, a)?.negate();
+        Ok(ctx.alloc_decimal(value))
     }
 }
 
@@ -473,23 +474,23 @@ pub(super) mod tests {
     macro_rules! direct {
         ($ctx:expr, $function:path, $a:expr) => {{
             let a = $a;
-            let call = benitoite_vm::vm::builtin_iface::CallCtx::new($ctx, None, None, None);
+            let mut call = benitoite_vm::vm::builtin_iface::CallCtx::new($ctx, None, None, None);
             $function(call.pure_ctx(), a)
         }};
         ($ctx:expr, $function:path, $a:expr, $b:expr) => {{
             let (a, b) = ($a, $b);
-            let call = benitoite_vm::vm::builtin_iface::CallCtx::new($ctx, None, None, None);
+            let mut call = benitoite_vm::vm::builtin_iface::CallCtx::new($ctx, None, None, None);
             $function(call.pure_ctx(), a, b)
         }};
         ($ctx:expr, $function:path, $a:expr, $b:expr, $c:expr) => {{
             let (a, b, c) = ($a, $b, $c);
-            let call = benitoite_vm::vm::builtin_iface::CallCtx::new($ctx, None, None, None);
+            let mut call = benitoite_vm::vm::builtin_iface::CallCtx::new($ctx, None, None, None);
             $function(call.pure_ctx(), a, b, c)
         }};
     }
     pub(in crate::builtins::funcs) use direct;
 
-    pub(in crate::builtins::funcs) fn d<'e>(ctx: &ValueCtx<'e>, text: &str) -> Value<'e> {
+    pub(in crate::builtins::funcs) fn d<'e>(ctx: &mut ValueCtx<'e>, text: &str) -> Value<'e> {
         let (text, negative) = text.strip_prefix('-').map_or((text, false), |s| (s, true));
         let d = Decimal::parse_literal(text).expect("valid test Decimal");
         ctx.alloc_decimal(if negative { d.negate() } else { d })

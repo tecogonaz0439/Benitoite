@@ -25,7 +25,7 @@ builtin! {
     /// `Csv.parse` の本体（設計書 03-08「Csv」）。
     name = "Csv.parse",
     pure fn parse(ctx, arg0: Value<'e>) -> Value<'e> {
-        read_csv(&ctx, arg0, b',', false, "Csv.parse")
+        read_csv(&mut ctx, arg0, b',', false, "Csv.parse")
     }
 }
 
@@ -36,7 +36,7 @@ builtin! {
         let delimiter = delimiter(arg1, "Csv.parseWith")?;
         let delimiter = u8::try_from(u32::from(delimiter))
             .map_err(|_| Stop::Internal("checked ASCII delimiter does not fit u8".into()))?;
-        read_csv(&ctx, arg0, delimiter, false, "Csv.parseWith")
+        read_csv(&mut ctx, arg0, delimiter, false, "Csv.parseWith")
     }
 }
 
@@ -45,7 +45,7 @@ builtin! {
     /// （設計書 03-08「Csv」）。
     name = "Csv.parseWithHeader",
     pure fn parse_with_header(ctx, arg0: Value<'e>) -> Value<'e> {
-        read_csv(&ctx, arg0, b',', true, "Csv.parseWithHeader")
+        read_csv(&mut ctx, arg0, b',', true, "Csv.parseWithHeader")
     }
 }
 
@@ -53,7 +53,7 @@ builtin! {
     /// `Csv.format` の本体（設計書 03-08「Csv」）。
     name = "Csv.format",
     pure fn format(ctx, arg0: Value<'e>) -> Value<'e> {
-        write_csv(&ctx, arg0, ',', "Csv.format")
+        write_csv(&mut ctx, arg0, ',', "Csv.format")
     }
 }
 
@@ -61,7 +61,7 @@ builtin! {
     /// `Csv.formatWith` の本体。区切りは ASCII に限る（設計書 03-08「Csv」）。
     name = "Csv.formatWith",
     pure fn format_with(ctx, arg0: Value<'e>, arg1: Value<'e>) -> Value<'e> {
-        write_csv(&ctx, arg0, delimiter(arg1, "Csv.formatWith")?, "Csv.formatWith")
+        write_csv(&mut ctx, arg0, delimiter(arg1, "Csv.formatWith")?, "Csv.formatWith")
     }
 }
 
@@ -79,7 +79,7 @@ fn delimiter(value: Value<'_>, function: &'static str) -> Result<char, Stop> {
 }
 
 fn error_value<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     line: usize,
     message: &str,
     function: &'static str,
@@ -161,14 +161,14 @@ fn check_next(len: usize, function: &'static str) -> Result<(), Stop> {
 }
 
 fn read_csv<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     source: Value<'e>,
     delimiter: u8,
     with_header: bool,
     function: &'static str,
 ) -> Result<Value<'e>, Stop> {
     let source = ctx
-        .str(source)
+        .str_arg(source)
         .ok_or_else(|| Stop::Internal("CSV input is not String".into()))?;
     let mut input = source.as_bytes();
     let mut first_read = true;
@@ -294,7 +294,7 @@ fn read_csv<'e>(
 }
 
 fn write_csv<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     rows: Value<'e>,
     delimiter: char,
     function: &'static str,
@@ -377,7 +377,7 @@ mod tests {
             .collect()
     }
 
-    fn rows<'e>(ctx: &ValueCtx<'e>, source: &[&[&str]]) -> Value<'e> {
+    fn rows<'e>(ctx: &mut ValueCtx<'e>, source: &[&[&str]]) -> Value<'e> {
         let rows: Vec<_> = source
             .iter()
             .map(|fields| {

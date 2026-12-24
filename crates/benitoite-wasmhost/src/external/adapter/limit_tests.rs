@@ -46,7 +46,7 @@ pub(super) fn fixture(
 pub(super) fn invoke<'e>(
     fixture: &(Arc<ExternalSpec>, Arc<Binding>),
     runtime: &mut ExternalRuntime,
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     args: &[Value<'e>],
     limits: Limits,
     usage: &mut Option<CallUsage>,

@@ -61,7 +61,7 @@ fn precall(
 
 fn push_call<'e>(
     state: &mut RunState,
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     called: CallTarget<'_, 'e>,
     value: Value<'e>,
     ret: u32,
@@ -105,7 +105,7 @@ fn push_call<'e>(
 pub(super) fn update(
     program: &CompiledProgram,
     state: &mut RunState,
-    ctx: &NoGcCtx<'_>,
+    ctx: &mut NoGcCtx<'_>,
     cursor: &Cursor<'_>,
     instr: Instr,
 ) -> Result<Control, Stop> {
@@ -167,7 +167,7 @@ pub(super) fn update(
 pub(super) fn retry(
     program: &CompiledProgram,
     state: &mut RunState,
-    ctx: &NoGcCtx<'_>,
+    ctx: &mut NoGcCtx<'_>,
     interrupt: Option<&AtomicBool>,
 ) -> Result<Control, Stop> {
     let work = state

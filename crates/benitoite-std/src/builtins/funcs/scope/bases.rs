@@ -25,7 +25,10 @@ fn pattern_text(pattern: &PathPattern) -> String {
 }
 
 /// 六欄の不透明値を作る。安全点を越えずに合成し、全ての大きさを確保前に検査する。
-pub(crate) fn alloc_path_bases<'e>(ctx: &ValueCtx<'e>, env: &PathEnv) -> Result<Value<'e>, Stop> {
+pub(crate) fn alloc_path_bases<'e>(
+    ctx: &mut ValueCtx<'e>,
+    env: &PathEnv,
+) -> Result<Value<'e>, Stop> {
     let paths = [
         PathBase::Root,
         PathBase::Cwd,
@@ -46,12 +49,11 @@ pub(crate) fn alloc_path_bases<'e>(ctx: &ValueCtx<'e>, env: &PathEnv) -> Result<
     let [root, cwd, home, work, tmp] = paths;
     let root = ctx.alloc_str(root.as_deref().ok_or_else(invalid)?, FUNCTION)?;
     let cwd = ctx.alloc_str(cwd.as_deref().ok_or_else(invalid)?, FUNCTION)?;
-    let optional = |text: Option<String>| -> Result<Value<'e>, Stop> {
-        super::super::option(
-            ctx,
-            text.map(|text| ctx.alloc_str(&text, FUNCTION))
-                .transpose()?,
-        )
+    let mut optional = |text: Option<String>| -> Result<Value<'e>, Stop> {
+        let value = text
+            .map(|text| ctx.alloc_str(&text, FUNCTION))
+            .transpose()?;
+        super::super::option(ctx, value)
     };
     let home = optional(home)?;
     let work = optional(work)?;

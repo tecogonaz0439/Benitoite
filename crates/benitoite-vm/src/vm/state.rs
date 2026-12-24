@@ -198,15 +198,69 @@ impl RunState {
         }
     }
 
+    /// 停止の理由が確定したか（機能 `heap-safe`）。理由が `stopping` にある間も、`VmStep::Stopped` に
+    /// 移した後も確定とする（設計書 02-08「Shutdown procedure」）。
+    #[cfg(feature = "heap-safe")]
+    #[doc(hidden)]
+    pub fn stop_determined(&self) -> bool {
+        self.stopping.is_some() || matches!(self.step, Some(VmStep::Stopped(_)))
+    }
+
+    /// 確定の後に見つけたヒープの不具合を残す（機能 `heap-safe`）。停止の手順が同じ不具合を繰り返し見つけても
+    /// 記録が際限なく伸びないよう、最初の `LATE_HEAP_FAULT_LIMIT` 件だけを残す。
+    #[cfg(feature = "heap-safe")]
+    #[doc(hidden)]
+    pub fn record_late_heap_fault(&mut self, stop: Stop) {
+        if self.scheduling.late_heap_faults.len() < LATE_HEAP_FAULT_LIMIT {
+            self.scheduling.late_heap_faults.push(stop);
+        }
+    }
+
+    /// 取り出したヒープの不具合を停止の手順へ渡す（機能 `heap-safe`）。理由が確定していれば、理由・位置・枠・
+    /// 解放の失敗の記録を保ち、不具合は `late_heap_faults` に残す。確定していなければ最初の理由にする。
+    #[cfg(feature = "heap-safe")]
+    #[doc(hidden)]
+    pub fn heap_fault(&mut self, stop: Stop, at: Option<InstrRef>) {
+        if self.stop_determined() {
+            self.record_late_heap_fault(stop);
+        } else {
+            self.fail(stop, at);
+        }
+    }
+
+    /// 区間を閉じた直後に取り出したヒープの不具合を扱う（機能 `heap-safe`。`Vm::run_io`）。確定した
+    /// `VmStep::Stopped` は消さずに不具合を記録に残し、偽を返す。ほかの結果（`Finished`・`Requests`・結果なし）は
+    /// 成功や要求として返さず、結果を消して真を返す（呼び出し元は停止の手順を続ける）。
+    #[cfg(feature = "heap-safe")]
+    #[doc(hidden)]
+    pub fn heap_fault_after_epoch(&mut self, stop: Stop) -> bool {
+        let stopped = matches!(self.step, Some(VmStep::Stopped(_)));
+        self.heap_fault(stop, None);
+        if !stopped {
+            self.step = None;
+        }
+        !stopped
+    }
+
     #[doc(hidden)]
     pub fn fail(&mut self, stop: Stop, at: Option<InstrRef>) {
         // 後始末の途中でも最初の停止理由を保つ（設計書 02-08「Shutdown procedure」）。
+        // 機能 `heap-safe` では、`VmStep::Stopped` に移した後の理由も確定とする。
+        #[cfg(feature = "heap-safe")]
+        if matches!(self.step, Some(VmStep::Stopped(_))) {
+            self.precall_done = None;
+            return;
+        }
         if self.stopping.is_none() {
             self.stopping = Some(StopReason::Error(self.stop_info(stop, at)));
         }
         self.precall_done = None;
     }
 }
+
+/// 確定の後に見つけたヒープの不具合を残す数の上限（機能 `heap-safe`）。
+#[cfg(feature = "heap-safe")]
+const LATE_HEAP_FAULT_LIMIT: usize = 16;
 
 // 失敗の説明の確保は、枠を得る正常な経路へ展開しない（設計書 07-02「Performance gate」）。
 #[cold]
@@ -263,6 +317,11 @@ pub struct Scheduling {
     #[doc(hidden)]
     pub cancelled_io: Vec<TaskId>,
     pub(crate) expire_io: bool,
+    // 停止の理由が確定した後に見つけたヒープの不具合（機能 `heap-safe`）。理由・位置・枠・解放の失敗の記録を
+    // 置き換えず、取り出した不具合をここに残す。
+    #[cfg(feature = "heap-safe")]
+    #[doc(hidden)]
+    pub late_heap_faults: Vec<Stop>,
 }
 /// 親の履歴を共有し、起動時の複製を一定量に抑える（設計書 02-08「Recording runtime error information」）。
 pub(crate) struct SpawnHistory {

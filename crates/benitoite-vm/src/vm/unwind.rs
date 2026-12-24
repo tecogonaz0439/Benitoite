@@ -248,7 +248,13 @@ pub fn unwind_cell_update<'e>(
         .ok_or_else(|| super::state::internal("cell update return work missing"))?;
     // 確かめと書き込みの間に安全点を置かず、UPDATE の結果は Unit に替える
     // （設計書 02-08「Mutable cells」）。
-    ctx.cell_set(cell, ctx.load(&work.value))?;
+    let value = ctx.load(&work.value);
+    // 古い Cell か古い戻り値を読んだら、代わりの Unit を Cell へ書かない（機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(fault) = ctx.take_fault_in_epoch() {
+        return Err(Stop::Internal(fault.detail));
+    }
+    ctx.cell_set(cell, value)?;
     ctx.store(&mut work.value, crate::runtime::heap::Value::Unit);
     Ok(UnwindStep::Popped)
 }

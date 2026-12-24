@@ -27,7 +27,7 @@ pub trait ExternalHost: std::fmt::Debug {
         interrupt: Option<Arc<AtomicBool>>,
         table: &ExternalTable,
         index: u32,
-        ctx: &NoGcCtx<'e>,
+        ctx: &mut NoGcCtx<'e>,
         args: &[Value<'e>],
     ) -> Result<Value<'e>, ExternalFailure>;
 }

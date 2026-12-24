@@ -281,7 +281,11 @@ fn path_bases_returns_the_fixed_env() {
                 assert_eq!(read_path_bases(ctx, value).unwrap(), env);
             }
             assert_eq!(
-                read_path_bases(ctx, alloc_path_bases(ctx, &env).unwrap()).unwrap(),
+                {
+                    let held = alloc_path_bases(ctx, &env).unwrap();
+                    read_path_bases(ctx, held)
+                }
+                .unwrap(),
                 env
             );
             // Val.pathBases の外形と PathEnv.Valid を満たさない値は内部の誤り。

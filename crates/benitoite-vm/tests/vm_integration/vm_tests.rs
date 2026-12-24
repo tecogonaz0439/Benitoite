@@ -1140,7 +1140,10 @@ fn invalid_operands_and_unknown_instructions_stop_and_disassembly_lists_all() {
 fn recorded_heap_fault_becomes_internal_stop() {
     let p = output_program(&["unreachable"]);
     let mut foreign = Heap::new(HeapConfig::default());
-    let slot = foreign.epoch(|ctx| ctx.new_slot(ctx.alloc_str("foreign", "test").unwrap()));
+    let slot = foreign.epoch(|ctx| {
+        let held = ctx.alloc_str("foreign", "test").unwrap();
+        ctx.new_slot(held)
+    });
     let mut vm = Vm::new(
         &p,
         VmConfig::default(),

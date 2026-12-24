@@ -28,7 +28,7 @@ use rrb::{Tree, WIDTH};
 
 /// 並びの順のリストを作る。
 pub fn from_values<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     items: &[Value<'e>],
     function: &'static str,
 ) -> Result<Value<'e>, Stop> {
@@ -59,7 +59,7 @@ pub fn from_values<'e>(
 /// 外部の型付きの戻り値に要素数分の Vec<Value> を重ねて確保しないためである
 /// （設計書 02-09「Executing external functions」、03-06「Internal representation of List」）。
 pub fn from_iter_exact<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     length: u64,
     mut items: impl Iterator<Item = Value<'e>>,
     function: &'static str,
@@ -100,7 +100,11 @@ impl<'e> TryListBuilder<'e> {
     }
 
     /// 要素の失敗を保存せず返し、葉が満ちたときだけヒープへ移す。
-    pub fn push(&mut self, ctx: &ValueCtx<'e>, item: Result<Value<'e>, Stop>) -> Result<(), Stop> {
+    pub fn push(
+        &mut self,
+        ctx: &mut ValueCtx<'e>,
+        item: Result<Value<'e>, Stop>,
+    ) -> Result<(), Stop> {
         let value = item?;
         self.remaining = self.remaining.checked_sub(1).ok_or_else(invalid_list)?;
         *self
@@ -124,7 +128,7 @@ impl<'e> TryListBuilder<'e> {
     }
 
     /// 宣言した個数が揃ったことを確認し、葉から内部ノードと頭を作る。
-    pub fn finish(mut self, ctx: &ValueCtx<'e>) -> Result<Value<'e>, Stop> {
+    pub fn finish(mut self, ctx: &mut ValueCtx<'e>) -> Result<Value<'e>, Stop> {
         if self.remaining != 0 {
             return Err(invalid_list());
         }
@@ -186,7 +190,7 @@ const OFFSET_LIMIT: u32 = 1024;
 
 /// 先頭の要素を除いたリスト。空なら `None`。
 /// 先頭のずれが上限に収まる間は木と葉を共有し、頭だけを作る（`slice` の先頭のずれの経路）。
-pub fn tail<'e>(ctx: &ValueCtx<'e>, list: Value<'e>) -> Result<Option<Value<'e>>, Stop> {
+pub fn tail<'e>(ctx: &mut ValueCtx<'e>, list: Value<'e>) -> Result<Option<Value<'e>>, Stop> {
     let length = len(ctx, list)?;
     if length == 0 {
         Ok(None)
@@ -196,7 +200,7 @@ pub fn tail<'e>(ctx: &ValueCtx<'e>, list: Value<'e>) -> Result<Option<Value<'e>>
 }
 /// 元のリストを共有し、先頭に要素を加える。
 pub fn prepend<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     list: Value<'e>,
     x: Value<'e>,
     function: &'static str,
@@ -207,7 +211,7 @@ pub fn prepend<'e>(
 }
 /// 元のリストを変えず、末尾に要素を加える。
 pub fn append<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     list: Value<'e>,
     x: Value<'e>,
     function: &'static str,
@@ -231,7 +235,7 @@ pub fn append<'e>(
 }
 /// 二つのリストを順に連結する。
 pub fn concat<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     a: Value<'e>,
     b: Value<'e>,
     function: &'static str,
@@ -256,7 +260,7 @@ pub fn concat<'e>(
 }
 /// 位置 `start` 以上 `end` 未満の要素のリスト（`start` と `end` は長さの中に切り詰める）。
 pub fn slice<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     list: Value<'e>,
     start: u32,
     end: u32,
@@ -266,7 +270,7 @@ pub fn slice<'e>(
 }
 /// 長さを読んだ後の `slice`。`start` と `end` は長さの中にある。
 fn slice_within<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     list: Value<'e>,
     length: u32,
     start: u32,
@@ -409,7 +413,7 @@ fn parts<'e>(
 /// 先頭のずれを落とした根と末尾の葉。ずれは根（なければ末尾の葉）の中にあるので、
 /// 左の境界の道筋とその葉の残りだけを写す。
 fn exact_parts<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     list: Value<'e>,
     length: u32,
 ) -> Result<(Option<Tree<'e>>, Tree<'e>), Stop> {
@@ -423,7 +427,7 @@ fn exact_parts<'e>(
     }
 }
 fn head<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     length: u32,
     root: Option<Tree<'e>>,
     tail: Tree<'e>,
@@ -586,19 +590,31 @@ mod tests {
             let original = list;
             let prefixed = prepend(ctx, list, Value::Int(0), "prepend").unwrap();
             assert_eq!(
-                ints(ctx, tail(ctx, prefixed).unwrap().unwrap()),
+                {
+                    let held = tail(ctx, prefixed).unwrap().unwrap();
+                    ints(ctx, held)
+                },
                 ints(ctx, original)
             );
             assert_eq!(ints(ctx, original), vec![1, 2, 3]);
             assert_eq!(ints(ctx, prefixed), vec![0, 1, 2, 3]);
             let joined = concat(ctx, prefixed, original, "concat").unwrap();
             assert_eq!(
-                ints(ctx, slice(ctx, joined, 4, u32::MAX).unwrap()),
+                {
+                    let held = slice(ctx, joined, 4, u32::MAX).unwrap();
+                    ints(ctx, held)
+                },
                 ints(ctx, original)
             );
             assert_eq!(
-                ints(ctx, slice(ctx, original, 1, u32::MAX).unwrap()),
-                ints(ctx, tail(ctx, original).unwrap().unwrap())
+                {
+                    let held = slice(ctx, original, 1, u32::MAX).unwrap();
+                    ints(ctx, held)
+                },
+                {
+                    let held = tail(ctx, original).unwrap().unwrap();
+                    ints(ctx, held)
+                }
             );
             for (start, end, expected) in [
                 (0, u32::MAX, vec![1, 2, 3]),
@@ -608,7 +624,10 @@ mod tests {
                 (1, 1, vec![]),
             ] {
                 assert_eq!(
-                    ints(ctx, slice(ctx, original, start, end).unwrap()),
+                    {
+                        let held = slice(ctx, original, start, end).unwrap();
+                        ints(ctx, held)
+                    },
                     expected
                 );
             }
@@ -617,16 +636,28 @@ mod tests {
             assert!(tail(ctx, empty).unwrap().is_none());
             assert!(get(ctx, empty, 0).unwrap().is_none());
             assert_eq!(
-                ints(ctx, append(ctx, empty, Value::Int(7), "append").unwrap()),
+                {
+                    let held = append(ctx, empty, Value::Int(7), "append").unwrap();
+                    ints(ctx, held)
+                },
                 vec![7]
             );
             assert_eq!(
-                ints(ctx, prepend(ctx, empty, Value::Int(7), "prepend").unwrap()),
+                {
+                    let held = prepend(ctx, empty, Value::Int(7), "prepend").unwrap();
+                    ints(ctx, held)
+                },
                 vec![7]
             );
-            assert!(ctx.same_object(concat(ctx, empty, original, "concat").unwrap(), original));
+            assert!({
+                let held = concat(ctx, empty, original, "concat").unwrap();
+                ctx.same_object(held, original)
+            });
             assert_eq!(
-                ints(ctx, concat(ctx, original, empty, "concat").unwrap()),
+                {
+                    let held = concat(ctx, original, empty, "concat").unwrap();
+                    ints(ctx, held)
+                },
                 vec![1, 2, 3]
             );
             let mut seed = 0x06_u64;
@@ -689,7 +720,7 @@ mod tests {
         assert!(heap.take_fault().is_none());
     }
 
-    fn oversized_head<'e>(ctx: &ValueCtx<'e>) -> Value<'e> {
+    fn oversized_head<'e>(ctx: &mut ValueCtx<'e>) -> Value<'e> {
         // 上限の失敗は長さだけで決まり、実際に 2^24 要素を作る必要がない。
         ctx.alloc_fields(
             FieldsKind::ListNode,
@@ -710,8 +741,14 @@ mod tests {
         let mut heap = Heap::new(HeapConfig::default());
         let (large, one) = heap.epoch(|ctx| {
             (
-                ctx.new_slot(oversized_head(ctx)),
-                ctx.new_slot(from_values(ctx, &[Value::Unit], "list").unwrap()),
+                {
+                    let held = oversized_head(ctx);
+                    ctx.new_slot(held)
+                },
+                {
+                    let held = from_values(ctx, &[Value::Unit], "list").unwrap();
+                    ctx.new_slot(held)
+                },
             )
         });
         let before = heap.stats().allocations;
@@ -720,7 +757,10 @@ mod tests {
             for (function, result) in [
                 ("prepend", prepend(ctx, list, Value::Unit, "prepend")),
                 ("append", append(ctx, list, Value::Unit, "append")),
-                ("concat", concat(ctx, list, ctx.load(&one), "concat")),
+                ("concat", {
+                    let held = ctx.load(&one);
+                    concat(ctx, list, held, "concat")
+                }),
             ] {
                 assert_eq!(
                     result.unwrap_err(),
@@ -904,7 +944,10 @@ mod tests {
         let mut heap = Heap::new(HeapConfig::default());
         let saved = heap.epoch(|ctx| {
             let values: Vec<_> = (0..count).map(|n| Value::Int(i64::from(n))).collect();
-            ctx.new_slot(from_values(ctx, &values, "list").unwrap())
+            {
+                let held = from_values(ctx, &values, "list").unwrap();
+                ctx.new_slot(held)
+            }
         });
         let before = heap.stats().allocations;
         heap.epoch(|ctx| {
@@ -993,7 +1036,7 @@ mod tests {
     // 名指しで作らない（設計書 03-06「Internal representation of List」）。
     #[test]
     fn suffix_slices_across_offset_limit_match_vec() {
-        fn check<'e>(ctx: &ValueCtx<'e>, list: Value<'e>, model: &[i64]) {
+        fn check<'e>(ctx: &mut ValueCtx<'e>, list: Value<'e>, model: &[i64]) {
             let n = model.len();
             assert_eq!(usize::try_from(len(ctx, list).unwrap()).unwrap(), n);
             assert_eq!(ints(ctx, list), model);
@@ -1014,13 +1057,19 @@ mod tests {
             let mut expected = model.to_vec();
             expected.push(-1);
             assert_eq!(
-                ints(ctx, append(ctx, list, Value::Int(-1), "append").unwrap()),
+                {
+                    let held = append(ctx, list, Value::Int(-1), "append").unwrap();
+                    ints(ctx, held)
+                },
                 expected
             );
             let mut expected = model.to_vec();
             expected.insert(0, -2);
             assert_eq!(
-                ints(ctx, prepend(ctx, list, Value::Int(-2), "prepend").unwrap()),
+                {
+                    let held = prepend(ctx, list, Value::Int(-2), "prepend").unwrap();
+                    ints(ctx, held)
+                },
                 expected
             );
             let mut expected = model.to_vec();
@@ -1030,7 +1079,10 @@ mod tests {
             assert_valid_tree(ctx, joined);
             let half = u32::try_from(n / 2).unwrap();
             assert_eq!(
-                ints(ctx, slice(ctx, list, 0, half).unwrap()),
+                {
+                    let held = slice(ctx, list, 0, half).unwrap();
+                    ints(ctx, held)
+                },
                 model[..n / 2]
             );
             let inner = slice(ctx, list, 1, u32::try_from(n - 1).unwrap()).unwrap();
@@ -1062,12 +1114,10 @@ mod tests {
             for k in 0..if small { 3 } else { 40 } {
                 let part: Vec<i64> = (0..33).map(|i| k * 100 + i).collect();
                 let values: Vec<_> = part.iter().copied().map(Value::Int).collect();
-                list = concat(
-                    ctx,
-                    list,
-                    from_values(ctx, &values, "list").unwrap(),
-                    "concat",
-                )
+                list = {
+                    let held = from_values(ctx, &values, "list").unwrap();
+                    concat(ctx, list, held, "concat")
+                }
                 .unwrap();
                 model.extend(part);
             }

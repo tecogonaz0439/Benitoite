@@ -28,30 +28,32 @@ fn services(directory: &Path) -> FixedIo {
 }
 
 fn command<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     program: &str,
     arguments: &[&str],
     directory: Option<&str>,
     environment: &[(&str, &str)],
     input: Option<&str>,
 ) -> Value<'e> {
-    let string = |s| ctx.alloc_str(s, "test").unwrap();
-    let args: Vec<_> = arguments.iter().map(|s| string(s)).collect();
+    fn string<'e>(ctx: &mut ValueCtx<'e>, s: &str) -> Value<'e> {
+        ctx.alloc_str(s, "test").unwrap()
+    }
+    let args: Vec<_> = arguments.iter().map(|s| string(ctx, s)).collect();
     let mut env = Value::EmptyMap;
     for (name, value) in environment {
-        env = benitoite_vm::runtime::map::map_insert(ctx, env, string(name), string(value), "test")
-            .unwrap();
+        let (name, value) = (string(ctx, name), string(ctx, value));
+        env = benitoite_vm::runtime::map::map_insert(ctx, env, name, value, "test").unwrap();
     }
+    let program = string(ctx, program);
+    let args = benitoite_vm::runtime::list::from_values(ctx, &args, "test").unwrap();
+    let directory = directory.map(|d| string(ctx, d));
+    let directory = super::super::option(ctx, directory).unwrap();
+    let input = input.map(|i| string(ctx, i));
+    let input = super::super::option(ctx, input).unwrap();
     ctx.alloc_fields(
         FieldsKind::Ctor,
         tags::RECORD,
-        &[
-            string(program),
-            benitoite_vm::runtime::list::from_values(ctx, &args, "test").unwrap(),
-            super::super::option(ctx, directory.map(string)).unwrap(),
-            env,
-            super::super::option(ctx, input.map(string)).unwrap(),
-        ],
+        &[program, args, directory, env, input],
     )
     .unwrap()
 }

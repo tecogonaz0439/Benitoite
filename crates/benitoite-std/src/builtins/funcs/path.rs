@@ -51,7 +51,7 @@ builtin! {
     /// （設計書 03-08「Path」）。
     name = "Path.parent",
     pure fn parent(ctx, p: &'c str) -> Value<'e> {
-        option_string(&ctx, Path::new(p).parent().map(Path::as_os_str), "Path.parent")
+        option_string(&mut ctx, Path::new(p).parent().map(Path::as_os_str), "Path.parent")
     }
 }
 
@@ -59,7 +59,7 @@ builtin! {
     /// `Path.fileName` の本体。`.` だけのパスにも名前はない（設計書 03-08「Path」）。
     name = "Path.fileName",
     pure fn file_name(ctx, p: &'c str) -> Value<'e> {
-        option_string(&ctx, Path::new(p).file_name(), "Path.fileName")
+        option_string(&mut ctx, Path::new(p).file_name(), "Path.fileName")
     }
 }
 
@@ -67,7 +67,7 @@ builtin! {
     /// `Path.stem` の本体（設計書 03-08「Path」）。
     name = "Path.stem",
     pure fn stem(ctx, p: &'c str) -> Value<'e> {
-        option_string(&ctx, Path::new(p).file_stem(), "Path.stem")
+        option_string(&mut ctx, Path::new(p).file_stem(), "Path.stem")
     }
 }
 
@@ -75,7 +75,7 @@ builtin! {
     /// `Path.extension` の本体（設計書 03-08「Path」）。
     name = "Path.extension",
     pure fn extension(ctx, p: &'c str) -> Value<'e> {
-        option_string(&ctx, Path::new(p).extension(), "Path.extension")
+        option_string(&mut ctx, Path::new(p).extension(), "Path.extension")
     }
 }
 
@@ -85,7 +85,7 @@ fn utf8(s: &OsStr) -> Result<&str, Stop> {
 }
 
 fn option_string<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     s: Option<&OsStr>,
     function: &'static str,
 ) -> Result<Value<'e>, Stop> {
@@ -147,7 +147,7 @@ builtin! {
         for part in parts() {
             values.push(ctx.alloc_str(utf8(part.as_os_str())?, "Path.components")?);
         }
-        benitoite_vm::runtime::list::from_values(&ctx, &values, "Path.components")
+        benitoite_vm::runtime::list::from_values(&mut ctx, &values, "Path.components")
     }
 }
 
@@ -455,19 +455,30 @@ mod tests {
                 p.push('/');
             }
             Heap::new(HeapConfig::default()).epoch(|ctx| {
-                let call = benitoite_vm::vm::builtin_iface::CallCtx::new(ctx, None, None, None);
-                let pure = call.pure_ctx();
-                let ctx = pure.values();
-                let normalized = normalize(pure, p.as_str()).unwrap();
-                let expected = ctx.str(normalized).unwrap();
-                let twice = normalize(pure, expected).unwrap();
-                assert_eq!(ctx.str(twice), Some(expected), "idempotence for {p:?}");
-                let par = parent(pure, p.as_str()).unwrap();
-                let name = file_name(pure, p.as_str()).unwrap();
-                if let (Some(par), Some(name)) = (option_text(ctx, par), option_text(ctx, name)) {
-                    let joined = join(pure, par, name).unwrap();
-                    let actual = normalize(pure, ctx.str(joined).unwrap()).unwrap();
-                    assert_eq!(ctx.str(actual), Some(expected), "reconstruction for {p:?}");
+                let mut call = benitoite_vm::vm::builtin_iface::CallCtx::new(ctx, None, None, None);
+                let mut pure = call.pure_ctx();
+                // 文脈を借り直すたびに、前に読んだ文字列は写して持つ（`PureCtx` は値の文脈を可変で借りる）。
+                let normalized = normalize(pure.reborrow(), p.as_str()).unwrap();
+                let expected = pure.str(normalized).unwrap().to_owned();
+                let twice = normalize(pure.reborrow(), &expected).unwrap();
+                assert_eq!(
+                    pure.str(twice),
+                    Some(expected.as_str()),
+                    "idempotence for {p:?}"
+                );
+                let par = parent(pure.reborrow(), p.as_str()).unwrap();
+                let name = file_name(pure.reborrow(), p.as_str()).unwrap();
+                let par = option_text(&pure, par).map(str::to_owned);
+                let name = option_text(&pure, name).map(str::to_owned);
+                if let (Some(par), Some(name)) = (par, name) {
+                    let joined = join(pure.reborrow(), &par, &name).unwrap();
+                    let joined = pure.str(joined).unwrap().to_owned();
+                    let actual = normalize(pure.reborrow(), &joined).unwrap();
+                    assert_eq!(
+                        pure.str(actual),
+                        Some(expected.as_str()),
+                        "reconstruction for {p:?}"
+                    );
                     reconstructed += 1;
                 }
             });

@@ -112,9 +112,15 @@ fn assert_check(
     let args = read_range(ctx, window, &reg_range(instr.c(), reference.arity)?)?;
     let site = crate::runtime::report::instr_span(program, at);
     // 失敗の値は区間の中で文字列に書き出す。ヒープの値を区間の外へ持ち出さない（設計書 02-11「Test execution」）。
-    match crate::runtime::assert::evaluate(ctx, table, op, &args, site, program, &|| {
+    let verdict = crate::runtime::assert::evaluate(ctx, table, op, &args, site, program, &|| {
         state.frame_records()
-    })? {
+    })?;
+    // 古い参照を読んだ検査は、検査の失敗の記録と停止の理由を置く前に、不具合で止める（機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = super::heap_fault_stop(ctx) {
+        return Err(stop);
+    }
+    match verdict {
         AssertVerdict::Passed => {
             let window =
                 active_window(state.segment_mut()?, cursor.locals.base, cursor.active.size)?;
@@ -155,7 +161,23 @@ pub(super) fn resume_return(
     ctx: &mut NoGcCtx<'_>,
     interrupt: Option<&AtomicBool>,
 ) -> Option<LoopExit> {
-    match continue_return(program, state, ctx, interrupt) {
+    // 戻りを始めた命令の位置を、`state.returning.take()` で失う前に残す（機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    let (at, determined_before) = (
+        state.returning.as_ref().map(|work| work.at),
+        state.stop_determined(),
+    );
+    let result = continue_return(program, state, ctx, interrupt);
+    // 成功・失敗に共通の確かめ。戻りの続きで記録した不具合があれば、次の命令へ進まず、戻りを始めた命令の
+    // 位置で止める（機能 `heap-safe`）。規則は命令の後の確かめと同じ（`settle_step_fault`）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = super::heap_fault_stop(ctx)
+        && let Some(stop) = super::settle_step_fault(state, stop, determined_before)
+    {
+        state.fail(stop, at);
+        return Some(cleanup(state, ctx));
+    }
+    match result {
         Ok(Control::Reload) => state.stopping.is_some().then(|| cleanup(state, ctx)),
         Ok(Control::Collect) => Some(LoopExit::Collect),
         Ok(Control::Return) => Some(LoopExit::Return),
@@ -270,7 +292,7 @@ fn save_next(state: &mut RunState, cursor: &Cursor<'_>) -> Result<(), Stop> {
 }
 
 fn frame<'e>(
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     called: CallTarget<'_, 'e>,
     base: u32,
     ret: Option<u32>,
@@ -631,6 +653,13 @@ fn invoke_clause<'e>(
         active_window(state.segment_mut()?, cursor.locals.base, cursor.active.size)?,
         &range,
     )?;
+    // 古い引数で節の呼び出しを始めない。呼び出し元の位置・区画・継続・節の枠を変える前に、この命令の誤りとして
+    // 止めれば、停止の記録は操作の命令とその枠を指す（機能 `heap-safe`。設計書 02-08「Recording runtime error
+    // information」）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = super::heap_fault_stop(ctx) {
+        return Err(stop);
+    }
     let at = InstrRef {
         proto: cursor.locals.proto,
         pc: cursor.locals.pc,
@@ -745,6 +774,12 @@ pub(super) fn resume(
     let window = active_window(state.segment_mut()?, cursor.locals.base, cursor.active.size)?;
     let cont = read_one(ctx, window, instr.b())?;
     let value = read_one(ctx, window, instr.c())?;
+    // 古い継続や値で再開しない。結果のレジスタへの書き込み、継続の `Used` への切り替え、区画の戻しより前に、
+    // この命令の誤りとして止める（機能 `heap-safe`。設計書 02-08「Recording runtime error information」）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = super::heap_fault_stop(ctx) {
+        return Err(stop);
+    }
     reg_ref(window, instr.a())?;
     let dest = cursor
         .locals
@@ -840,6 +875,12 @@ pub(super) fn begin_return(
         active_window(state.segment_mut()?, cursor.locals.base, cursor.active.size)?,
         instr.a(),
     )?;
+    // 古い戻り値で戻りの作業を始めない。この命令の誤りとして止めれば、停止の手順が解放の枠を最初から停止の原因で
+    // 降ろし、解放の失敗を停止の結果に残す（機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = super::heap_fault_stop(ctx) {
+        return Err(stop);
+    }
     cursor.locals.save(state.frame_mut()?);
     state.returning = Some(ReturnWork {
         value: ctx.new_slot(value),
@@ -1048,6 +1089,12 @@ fn finish_return(
         .as_ref()
         .ok_or_else(|| missing("return work missing"))?;
     let value = ctx.load(&work.value);
+    // 保存した戻り値が古ければ、呼び出し元のレジスタへ書かず、タスクも終えない。`state.returning` を残すので、
+    // 停止の位置は戻りを始めた命令になる（機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = super::heap_fault_stop(ctx) {
+        return Err(stop);
+    }
     let control = match work.dest {
         ReturnDest::Reg { segment, reg } => {
             let slot = state

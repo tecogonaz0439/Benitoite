@@ -248,6 +248,10 @@ fn fail_task(
     site: InstrRef,
     stop: Stop,
 ) -> Result<(), Stop> {
+    // タスクを失敗にする全ての呼出し（`serve`・Worker の完了・`resume_lender`・`poll_outputs`・要求の引き渡し）に
+    // 共通の確かめ。古い参照から生じた誤りより、ヒープの不具合を先にする（機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    let stop = crate::vm::dispatch::prefer_heap_fault(state, ctx, stop);
     if state.stopping.is_none() {
         let value = object(state, ctx, task)?;
         let task_obj = ctx
@@ -325,6 +329,11 @@ fn serve_inner(
     };
     rt.output_task = req.task;
     let ranges = call_ranges(program, state, ctx, req.task, req.site)?;
+    // 古い参照を読んだ引数で外への作用を始めない（機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = crate::vm::dispatch::heap_fault_stop(ctx) {
+        return Err(stop);
+    }
     let reply = {
         let mut view = IoView {
             rt,
@@ -332,8 +341,13 @@ fn serve_inner(
         };
         let mut call =
             CallCtx::new(ctx, Some(&mut view), None, Some(req.site)).with_ranges(ranges.as_slice());
-        (req.op.raw)(&mut call, &args)?
+        (req.op.raw)(&mut call, &args)
     };
+    // 操作の中で子や保存した Slot を読んで記録した不具合を、成功・失敗の両方で結果より先にする
+    // （機能 `heap-safe`）。結果の書き戻し、待ちの登録、終了の理由へ進まない。
+    #[cfg(feature = "heap-safe")]
+    let reply = crate::vm::dispatch::heap_fault_result(state, ctx, reply);
+    let reply = reply?;
     match reply {
         Reply::Done(value) => {
             write_result(program, state, ctx, req.task, req.site, value)?;
@@ -619,7 +633,10 @@ fn resume_lender(
         return Err(missing("lender resource mismatch"));
     }
     let site = request.req.site;
-    if let Err(stop) = submit(state, ctx, rt, request.req, work, reason) {
+    let submitted = submit(state, ctx, rt, request.req, work, reason);
+    #[cfg(feature = "heap-safe")]
+    let submitted = crate::vm::dispatch::heap_fault_result(state, ctx, submitted);
+    if let Err(stop) = submitted {
         fail_task(state, ctx, task, site, stop)?;
         begin_stop_all(state, ctx)?;
         reflect_cancellation(state, rt)?;
@@ -696,6 +713,8 @@ fn poll_outputs(
                 };
                 (site, result)
             };
+            #[cfg(feature = "heap-safe")]
+            let result = crate::vm::dispatch::heap_fault_result(state, ctx, result);
             if let Err(stop) = result {
                 fail_task(state, ctx, task, site, stop)?;
                 begin_stop_all(state, ctx)?;
@@ -851,7 +870,30 @@ fn dispatch_pending(
                     .get_mut(id)
                     .ok_or_else(|| missing("outstanding request missing"))?
                     .req;
-                req.die_failure = own_exit_report(program, state, ctx, req)?;
+                let report = own_exit_report(program, state, ctx, req);
+                // 終了の報告を読んで記録した不具合は、通常の誤りより先に、IO の位置と枠でタスクを失敗にする。
+                // 要求を外へ返さない（機能 `heap-safe`）。
+                #[cfg(feature = "heap-safe")]
+                if let Some(stop) = crate::vm::dispatch::heap_fault_result(state, ctx, Ok(())).err()
+                {
+                    let (task, site) = (req.task, req.site);
+                    fail_task(state, ctx, task, site, stop)?;
+                    begin_stop_all(state, ctx)?;
+                    reflect_cancellation(state, rt)?;
+                    return Ok(());
+                }
+                req.die_failure = report?;
+            }
+            // 要求を外へ返す前に、まだ取り出していない不具合が無いことを確かめる（機能 `heap-safe`）。
+            #[cfg(feature = "heap-safe")]
+            if let Some(stop) = crate::vm::dispatch::heap_fault_result(state, ctx, Ok(())).err() {
+                return Err(stop);
+            }
+            // 停止が確定した後は、外へ返す要求を新しく作らない。停止の始めに要求を全て失効させるので、標準の部品は
+            // ここへ来ないが、差し替えた部品が空の一覧を返し続けても、停止の手順は外へ戻らずに進む（機能 `heap-safe`）。
+            #[cfg(feature = "heap-safe")]
+            if state.stop_determined() {
+                return Ok(());
             }
             if !ids.is_empty() || at == WaitPoint::SlowPath || state.scheduler.ready.is_empty() {
                 if let Some(VmStep::Requests(existing)) = &mut state.step {
@@ -1018,11 +1060,34 @@ fn complete<'e>(
     };
     rt.output_task = task;
     let ranges = call_ranges(program, state, ctx, task, site)?;
-    let mut view = IoView {
-        rt,
-        resources: &mut state.resources,
-    };
-    let mut call =
-        CallCtx::new(ctx, Some(&mut view), None, Some(site)).with_ranges(ranges.as_slice());
-    done.complete(&mut call.io_ctx()?, &args)
+    // 待ちの間の回収で古くなった引数で完了の処理を走らせない（機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = crate::vm::dispatch::heap_fault_stop(ctx) {
+        return Err(stop);
+    }
+    #[cfg(not(feature = "heap-safe"))]
+    {
+        let mut view = IoView {
+            rt,
+            resources: &mut state.resources,
+        };
+        let mut call =
+            CallCtx::new(ctx, Some(&mut view), None, Some(site)).with_ranges(ranges.as_slice());
+        done.complete(&mut call.io_ctx()?, &args)
+    }
+    // 完了の処理の中で記録した不具合を、成功・失敗の両方で結果より先にする（機能 `heap-safe`）。`call` が
+    // `state.resources` を借りるので、完了の処理を内側の区切りで終えてから確かめる。
+    #[cfg(feature = "heap-safe")]
+    {
+        let completed = {
+            let mut view = IoView {
+                rt,
+                resources: &mut state.resources,
+            };
+            let mut call =
+                CallCtx::new(ctx, Some(&mut view), None, Some(site)).with_ranges(ranges.as_slice());
+            done.complete(&mut call.io_ctx()?, &args)
+        };
+        crate::vm::dispatch::heap_fault_result(state, ctx, completed)
+    }
 }

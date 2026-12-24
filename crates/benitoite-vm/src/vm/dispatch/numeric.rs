@@ -5,7 +5,7 @@ use super::{Instr, NoGcCtx, Slot, Stop, Value, arithmetic, missing, read_one};
 use benitoite_core::base::Decimal;
 
 pub(super) fn constant<'e>(
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     mantissa: i128,
     scale: u8,
 ) -> Result<Value<'e>, Stop> {
@@ -31,7 +31,7 @@ fn decimal_pair<'e>(
 #[inline(never)]
 pub(super) fn negate<'e>(
     window: &mut [Slot],
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     instr: Instr,
 ) -> Result<Value<'e>, Stop> {
     let value = read_one(ctx, window, instr.b())?;
@@ -45,7 +45,7 @@ pub(super) fn negate<'e>(
 #[inline(never)]
 pub(super) fn arithmetic<'e>(
     window: &mut [Slot],
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     instr: Instr,
     operation: impl FnOnce(
         Decimal,

@@ -19,9 +19,10 @@ builtin! {
         let plan = ctx.refine_plan().ok_or_else(|| Stop::Internal(text::PLAN.into()))?;
         validate_plan(plan, ctx.hidden_values().len())?;
         let env = environment(&ctx, plan, ctx.hidden_values())?;
-        check_result(value, &plan.expected, accepts(&ctx, value, plan, &env)?,
-            |expected| ctx.alloc_str(expected, "Refinement.check"),
-            |tag, value| ctx.alloc_fields(FieldsKind::Ctor, tag, &[value]))
+        let accepted = accepts(&ctx, value, plan, &env)?;
+        check_result(&mut ctx, value, &plan.expected, accepted,
+            |ctx, expected| ctx.alloc_str(expected, "Refinement.check"),
+            |ctx, tag, value| ctx.alloc_fields(FieldsKind::Ctor, tag, &[value]))
     }
 }
 
@@ -51,20 +52,23 @@ pub fn validate_plan(plan: &RefineCheckPlan, count: usize) -> Result<(), Stop> {
 
 /// 構成子の順序と長さの検査を共有し、確保だけを各実行器の値で行う。
 /// 参照側の値を VM のヒープへ写さない（設計書 02-08「Reference interpreter」）。
-pub fn check_result<V>(
+/// `cx` は二つの閉包が順に可変で借りる文脈（値を作る確保の関数が `&mut` を取るため、閉包どうしで分けて渡す）。
+pub fn check_result<C: ?Sized, V>(
+    cx: &mut C,
     value: V,
     expected: &str,
     accepted: bool,
-    string: impl FnOnce(&str) -> Result<V, Stop>,
-    mut ctor: impl FnMut(u32, V) -> Result<V, Stop>,
+    string: impl FnOnce(&mut C, &str) -> Result<V, Stop>,
+    mut ctor: impl FnMut(&mut C, u32, V) -> Result<V, Stop>,
 ) -> Result<V, Stop> {
     if accepted {
-        ctor(tags::RESULT_OK, value)
+        ctor(cx, tags::RESULT_OK, value)
     } else {
         CheckedLen::bytes(super::count(expected.len())?, "Refinement.check")?;
         CheckedLen::elements(1, "Refinement.check")?;
-        let error = ctor(tags::RECORD, string(expected)?)?;
-        ctor(tags::RESULT_ERROR, error)
+        let text = string(cx, expected)?;
+        let error = ctor(cx, tags::RECORD, text)?;
+        ctor(cx, tags::RESULT_ERROR, error)
     }
 }
 
