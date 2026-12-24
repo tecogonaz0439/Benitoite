@@ -7,6 +7,7 @@ mod content_hash;
 mod effect_limit;
 mod inspection;
 mod preflight;
+pub mod profiler;
 mod registration;
 pub use effect_limit::EffectLimit;
 mod file_read;
@@ -76,6 +77,9 @@ pub struct Options {
     /// `run` と実行する `test` の `--http-proxy=<URL>`。HTTP のクライアントの接続を
     /// このプロキシに必ず通す（06-01「Options」、03-09「Client」）。
     pub http_proxy: Option<HttpProxy>,
+    /// `run` と `check` の `--profiler-` のオプション。組み合わせまで確かめた指定で、
+    /// `--profiler-output` が無ければ `None`（06-01「Profiler options」）。
+    pub profiler: Option<profiler::Profiler>,
 }
 
 impl Default for Options {
@@ -92,6 +96,7 @@ impl Default for Options {
             allow_effects: None,
             root: None,
             http_proxy: None,
+            profiler: None,
         }
     }
 }
@@ -217,6 +222,13 @@ Options:
   --preflight=text|json     (run, executing test) write a pre-execution summary to stderr, then run
   --doc                     (test) include documentation examples
   --check                   (test) type-check without running tests; (fmt) report files that would change
+  --profiler-output=<path>  (run, executing test, check) write a profile to <path>
+  --profiler-sampling=time|calls  (run, executing test) sample stacks by time or by calls (default: time)
+  --profiler-format=json|folded   (run, executing test) profile format; check writes json only (default: json)
+  --profiler-time-interval=<n><unit>  (run, executing test) time sampling interval, 100us-1s (default: 1ms)
+  --profiler-calls-interval=<count>   (run, executing test) mean calls between samples (default: 10000)
+  --profiler-alloc-interval=<size>    (run, executing test) mean bytes between allocation samples (default: 512KiB)
+  --profiler-max-frames=<count>       (run, executing test) call frames read per stack, 8-4096 (default: 256)
 ";
     /// `--version` の出力。`{version}` は処理系の版、`{unicode}` は文字の分類と変換が従う Unicode の版
     /// （Rust の `char::UNICODE_VERSION`。03-06「Character」）
@@ -276,6 +288,23 @@ Options:
     pub(super) const PREFLIGHT_LIMITS: &str = "Execution limits";
     pub(super) const PREFLIGHT_PROOF_STEPS: &str = "Proof steps";
     pub(super) const PREFLIGHT_PATH_BASES: &str = "Fixed path bases";
+    /// プロファイラのオプションに `--profiler-output` が要る。`{name}` はオプション
+    pub const PROFILER_REQUIRES_OUTPUT: &str = "option `{name}` requires `--profiler-output`";
+    /// 間隔のオプションが標本の形に合わない。`{name}` はオプション、`{mode}` は要る形
+    pub const PROFILER_NEEDS_MODE: &str = "option `{name}` requires `--profiler-sampling={mode}`";
+    /// 時間の間隔に単位が無い（設計書 06-01「Profiler options」の文のとおり）
+    pub const PROFILER_TIME_UNIT: &str =
+        "--profiler-time-interval needs a unit: us, ms or s (for example 250us)";
+    pub const PROFILER_TIME_RANGE: &str = "expected an integer with us, ms or s in 100us-1s";
+    pub const PROFILER_CALLS_RANGE: &str = "expected an integer in 1-4294967295";
+    pub const PROFILER_ALLOC_RANGE: &str =
+        "expected a byte count or an integer with KiB, MiB or GiB in 1-1GiB";
+    pub const PROFILER_FRAMES_RANGE: &str = "expected an integer in 8-4096";
+    /// 検査のプロファイルは JSON だけ
+    pub const PROFILER_FOLDED_FOR_CHECK: &str =
+        "`--profiler-format=folded` is not accepted by `check`";
+    /// プロファイルのファイルを開けない。`{path}` は書いたままのパス、`{reason}` は OS の理由
+    pub const PROFILE_OPEN_FAILED: &str = "cannot open the profile file `{path}`: {reason}";
     /// `BENITOITE_DEV_ALLOC_STATS` の行
     pub const ALLOC_STATS: &str = "alloc-stats: allocations={allocations} allocated_bytes={allocated_bytes} peak_heap_bytes={peak_heap_bytes} collections={collections}";
 }
@@ -328,6 +357,7 @@ fn takes_option_value(name: &str) -> bool {
             | "--wasm-fuel"
             | "--wasm-transfer"
     ) || RegistrationOption::from_name(name).is_some()
+        || profiler::is_option(name)
 }
 
 /// 値の書き忘れがあっても、秘密の登録は別のオプションの値として受理しない
@@ -408,6 +438,7 @@ fn parse_invocation(args: Vec<OsString>) -> Result<Command, CliParseError> {
     let mut script_args = Vec::new();
     let mut detail = None;
     let mut report = None;
+    let mut profiling = profiler::ProfilerArgs::default();
     let mut remaining = args.into_iter().enumerate();
     while let Some((index, arg)) = remaining.next() {
         if Some(index) == skip {
@@ -448,7 +479,10 @@ fn parse_invocation(args: Vec<OsString>) -> Result<Command, CliParseError> {
                         .replace("{name}", name)
                         .replace("{command}", "run"));
                 }
-                if matches!(name, "--allow-effects" | "--preflight" | "--http-proxy") && checking {
+                if (matches!(name, "--allow-effects" | "--preflight" | "--http-proxy")
+                    || profiler::rejected_by_check(name))
+                    && checking
+                {
                     return Err(text::OPTION_NOT_FOR_COMMAND
                         .replace("{name}", name)
                         .replace("{command}", "check"));
@@ -464,6 +498,7 @@ fn parse_invocation(args: Vec<OsString>) -> Result<Command, CliParseError> {
                         | "--root"
                         | "--http-proxy"
                 ) && !(WasmOptions::accepts(name) && !checking || name == "--report" && checking)
+                    && !profiler::is_option(name)
                 {
                     return Err(text::UNKNOWN_OPTION.replace("{name}", usage_argument(&value)));
                 }
@@ -472,6 +507,9 @@ fn parse_invocation(args: Vec<OsString>) -> Result<Command, CliParseError> {
                 }
                 if WasmOptions::accepts(name) {
                     return wasm.parse(name, setting);
+                }
+                if profiler::is_option(name) {
+                    return profiling.parse(name, setting);
                 }
                 if name == "--http-proxy" {
                     let value = setting
@@ -533,6 +571,17 @@ fn parse_invocation(args: Vec<OsString>) -> Result<Command, CliParseError> {
         && options.diagnostics == DiagFormat::Text
     {
         detail.get_or_insert_with(|| text::REPORT_TEXT_DIAGNOSTICS.into());
+    }
+    let command = if checking {
+        profiler::ProfiledCommand::Check
+    } else {
+        profiler::ProfiledCommand::Run
+    };
+    match profiling.finish(command) {
+        Ok(profiler) => options.profiler = profiler,
+        Err(error) => {
+            detail.get_or_insert(error);
+        }
     }
     if script.is_none() {
         detail.get_or_insert_with(|| {
@@ -1088,6 +1137,17 @@ fn execute_script(
     } else {
         None
     };
+    // 入口の特定と登録の解決を含む使い方の確かめが全て通った後、読み込みの前に開く。
+    // 中身は実行（又は検査）の終わりに書く（設計書 06-01「Profiler options」）。
+    let profile_file = match options
+        .profiler
+        .as_ref()
+        .map(|profiler| profiler::open(profiler, &env.working_directory))
+        .transpose()
+    {
+        Ok(file) => file,
+        Err(detail) => return usage_error(&env, &detail),
+    };
     let PreparedScript {
         checked,
         proof_step_aliases,
@@ -1293,9 +1353,10 @@ fn execute_script(
                     parts: env.parts.take(),
                     http_proxy: options.http_proxy.clone(),
                     mode: env.mode,
-                    vm: execution_vm_config(limits),
+                    vm: execution_vm_config(limits, options.profiler.as_ref().map(|p| p.config)),
                     heap: env.heap,
                     dev_panic_after_first_write: env.dev_panic == DevPanic::Run,
+                    profiler: options.profiler.as_ref().map(|profiler| profiler.config),
                 },
             )
         }
@@ -1309,13 +1370,19 @@ fn execute_script(
             .replace("{collections}", &end.heap.collections.to_string());
         let _result = env.stderr.write_bytes(format!("{message}\n").as_bytes());
     }
+    // プロファイルの中身を書くのは測る仕組みを入れた後である。それまでは開いたファイルを空のまま閉じる。
+    drop(profile_file);
     end.exit_code
 }
 
 // 検査で選んだバイト数を再選択せず、VM に渡す（設計書 06-01「Options」）。
-fn execution_vm_config(limits: &ExecutionLimits) -> benitoite_vm::vm::VmConfig {
+fn execution_vm_config(
+    limits: &ExecutionLimits,
+    profiler: Option<benitoite_vm::vm::profile::ProfilerConfig>,
+) -> benitoite_vm::vm::VmConfig {
     benitoite_vm::vm::VmConfig {
         max_call_stack_bytes: limits.max_call_stack.bytes,
+        profiler,
         ..benitoite_vm::vm::VmConfig::default()
     }
 }

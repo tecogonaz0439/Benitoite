@@ -9,6 +9,7 @@ pub mod dispatch;
 pub mod external_host;
 pub mod frame;
 pub mod handler;
+pub mod profile;
 pub mod state;
 pub mod task;
 pub mod unwind;
@@ -31,6 +32,8 @@ pub const DEFAULT_CALL_BUDGET: u32 = 2_500;
 pub struct VmConfig {
     pub max_call_stack_bytes: u64,
     pub call_budget: u32,
+    /// 測るときだけ `Some`（設計書 02-08「Profiler sampling」）。`None` なら VM はプロファイラの状態を持たない。
+    pub profiler: Option<profile::ProfilerConfig>,
 }
 
 impl Default for VmConfig {
@@ -38,6 +41,7 @@ impl Default for VmConfig {
         VmConfig {
             max_call_stack_bytes: DEFAULT_MAX_CALL_STACK,
             call_budget: DEFAULT_CALL_BUDGET,
+            profiler: None,
         }
     }
 }

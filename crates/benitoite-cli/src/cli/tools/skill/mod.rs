@@ -407,6 +407,13 @@ fn parse_skill_args(args: Vec<OsString>) -> Result<SkillArgs, String> {
                 });
             }
             _ if arg.starts_with('-') => {
+                // プロファイラのオプションは、合わないサブコマンドのオプションとして断る（設計書 06-01「Profiler options」）。
+                let name = arg.split_once('=').map_or(arg.as_str(), |(name, _)| name);
+                if crate::cli::profiler::is_option(name) {
+                    return Err(cli_text::OPTION_NOT_FOR_COMMAND
+                        .replace("{name}", name)
+                        .replace("{command}", "skill"));
+                }
                 return Err(
                     cli_text::UNKNOWN_OPTION.replace("{name}", crate::cli::usage_argument(&arg))
                 );

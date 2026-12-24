@@ -111,6 +111,7 @@ fn capture(program: &CompiledProgram, mode: ExecMode, directory: &Path) -> (Stri
                 ..HeapConfig::default()
             },
             dev_panic_after_first_write: false,
+            profiler: None,
         },
     );
     assert_eq!(result.end, EndKind::Returned, "{result:?}");

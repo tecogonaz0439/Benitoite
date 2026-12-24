@@ -635,6 +635,7 @@ mod command {
             root: None,
             http_proxy: None,
             paths: paths.iter().map(PathBuf::from).collect(),
+            profiler: None,
         }
     }
 

@@ -122,6 +122,7 @@ fn compare_on_stage(
             vm: config,
             heap: HeapConfig::default(),
             dev_panic_after_first_write: false,
+            profiler: None,
         },
     );
     if options.require_returned && vm.end != EndKind::Returned {

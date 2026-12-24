@@ -340,6 +340,7 @@ fn scripts_handle_random_operations_and_both_run_entries_seed_the_generator() {
             vm: benitoite_vm::vm::VmConfig::default(),
             heap: HeapConfig::default(),
             dev_panic_after_first_write: false,
+            profiler: None,
         };
         (env, Captured { stdout })
     }

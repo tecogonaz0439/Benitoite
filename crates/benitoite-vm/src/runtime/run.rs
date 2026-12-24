@@ -128,6 +128,9 @@ pub struct RunEnv {
     /// 出力のバッファを書き出してから処理系の不具合を報告する順序を、CLI の別プロセスのテストで確かめるためにある。
     /// デバッグのビルドの CLI だけが真にする
     pub dev_panic_after_first_write: bool,
+    /// 測るときだけ `Some`（設計書 02-11「Single CLI execution」、02-09「Profiler measurements」）。
+    /// 起動する側が使い方の確かめを全て通した設定を渡す。`None` なら、プロファイラの状態を作らない。
+    pub profiler: Option<crate::vm::profile::ProfilerConfig>,
 }
 
 /// 終わり方（02-11「Execution inputs and results」の結果の表）。

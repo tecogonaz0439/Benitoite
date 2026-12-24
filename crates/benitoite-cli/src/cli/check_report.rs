@@ -733,6 +733,17 @@ fn prepare_value(
             ));
         }
     };
+    // 入口を特定した後、読み込みの前に開く。開けなければ報告の中の使い方の誤りにする
+    // （設計書 06-01「Profiler options」）。中身は検査の終わりに書く。
+    let _profile_file = match options
+        .profiler
+        .as_ref()
+        .map(|profiler| super::profiler::open(profiler, &env.working_directory))
+        .transpose()
+    {
+        Ok(file) => file,
+        Err(detail) => return Ok((usage_value(Some(context.script), &detail), EXIT_CHECK)),
+    };
     context.entry = Some(entry);
     let entry = context.entry.as_ref().ok_or_else(|| {
         Box::new(internal_diagnostic(

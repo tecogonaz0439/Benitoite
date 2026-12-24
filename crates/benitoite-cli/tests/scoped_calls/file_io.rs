@@ -845,6 +845,7 @@ fn run_file_io(
             vm: VmConfig::default(),
             heap: HeapConfig::default(),
             dev_panic_after_first_write: false,
+            profiler: None,
         },
     )
 }

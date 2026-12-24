@@ -18,6 +18,8 @@ mod http_proxy;
 mod import_root;
 #[path = "cli_process/limit_reports.rs"]
 mod limit_reports;
+#[path = "cli_process/profiler_options.rs"]
+mod profiler_options;
 #[path = "cli_process/reserved.rs"]
 mod reserved;
 #[path = "cli_process/scoped_diagnostics.rs"]

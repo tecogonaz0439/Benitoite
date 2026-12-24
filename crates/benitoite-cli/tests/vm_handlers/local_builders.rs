@@ -90,6 +90,7 @@ fn local_builders_connect_source_to_vm_and_reference() {
                         ..HeapConfig::default()
                     },
                     dev_panic_after_first_write: false,
+                    profiler: None,
                 },
             );
             assert_eq!(

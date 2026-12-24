@@ -143,6 +143,7 @@ end function
             },
             heap: HeapConfig::default(),
             dev_panic_after_first_write: false,
+            profiler: None,
         };
         let end = run::run_program(&program, env);
         let report = end.reports.first().unwrap();
@@ -416,12 +417,14 @@ end function
                 vm: VmConfig {
                     max_call_stack_bytes: 8192,
                     call_budget: 3,
+                    profiler: None,
                 },
                 heap: HeapConfig {
                     stress: true,
                     ..HeapConfig::default()
                 },
                 dev_panic_after_first_write: false,
+                profiler: None,
             };
             let end = run::run_program(&program, env);
             assert_eq!(end.exit_code, 0, "{name}: {end:?}");

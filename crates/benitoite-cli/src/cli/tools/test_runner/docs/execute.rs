@@ -184,8 +184,9 @@ pub(super) fn execute_example(
                             http_proxy: runner.http_proxy.clone(),
                             mode: runner.env.mode,
                             heap: runner.env.heap,
-                            vm: execution_vm_config(&compiled.limits),
+                            vm: execution_vm_config(&compiled.limits, runner.profiler),
                             dev_panic_after_first_write: false,
+                            profiler: runner.profiler,
                         },
                     )
                 }

@@ -99,6 +99,7 @@ fn env(
             ..HeapConfig::default()
         },
         dev_panic_after_first_write: false,
+        profiler: None,
     }
 }
 // 待つ側の上限は停止の検出だけに使い、筋書きや期待値を実時間から決めない。

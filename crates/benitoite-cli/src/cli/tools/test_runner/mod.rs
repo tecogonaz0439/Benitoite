@@ -119,6 +119,7 @@ use std::{
 use super::args::{PathArgs, PathTool};
 use crate::cli::check_report::RenderedContract;
 use crate::cli::filesystem::RealFs;
+use crate::cli::profiler::ProfileFile;
 use crate::cli::{
     CliEnv, EffectLimit, PreflightFormat, WasmOptions, execution_vm_config, wasm::WasmStatistics,
 };
@@ -128,6 +129,7 @@ use benitoite_core::modules::{DirEntryName, EntryForm, EntrySpec, ModuleFs};
 use benitoite_core::pipeline::CheckedProgram;
 use benitoite_core::pipeline::proof_steps::ProofStepAliases;
 use benitoite_vm::runtime::sched::parts::HttpProxy;
+use benitoite_vm::vm::profile::ProfilerConfig;
 use benitoite_wasmhost::external::{ExternalSession, stats::ExecutionOptions};
 
 /// `benitoite test` を実行し、終了状態を返す（設計書 06-04「Reporting results」）。
@@ -160,6 +162,10 @@ pub(super) fn run_test_with_externals(
                 return crate::cli::usage_error(&env, &detail);
             }
             SelectionFailureKind::Io(error) => {
+                let _profile_file = match open_profile_on_discovery_failure(&args, &env) {
+                    Ok(file) => file,
+                    Err(code) => return code,
+                };
                 // 読めないディレクトリはテストを一つも実行せずに終える。
                 let diag = DiagBuilder::new(DiagCode::E0101)
                     .arg("path", failure.path.display().to_string())
@@ -212,6 +218,36 @@ pub(super) fn run_test_with_externals(
         }
     }
     runner.finish_with_project_rejection(rejected)
+}
+
+/// 使い方の確かめが全て通った後に、プロファイルのファイルを開く（設計書 06-01「Profiler options」）。
+/// 開けなければ使い方の誤りを書いて、その終了状態を返す。
+fn open_profile(args: &PathArgs, env: &CliEnv) -> Result<Option<ProfileFile>, u8> {
+    args.profiler
+        .as_ref()
+        .map(|profiler| crate::cli::profiler::open(profiler, &env.working_directory))
+        .transpose()
+        .map_err(|detail| crate::cli::usage_error(env, &detail))
+}
+
+/// 入口の探索が読めないディレクトリで終わったときも、プロファイルは書く（設計書 06-01「Profiler options」）。
+/// 測るときだけ、探索の後に行う登録の確かめを先に済ませてから開き、使い方の誤りで既存のファイルを空にしない。
+/// 測らないときの振る舞いは変えない。
+fn open_profile_on_discovery_failure(
+    args: &PathArgs,
+    env: &CliEnv,
+) -> Result<Option<ProfileFile>, u8> {
+    if args.profiler.is_none() {
+        return Ok(None);
+    }
+    if let Err(run::RunInputError::Registration(error)) =
+        run::resolve_run_bases(env.working_directory.clone(), &args.path_registrations)
+    {
+        return Err(crate::cli::registration::report_resolution_error(
+            env, error,
+        ));
+    }
+    open_profile(args, env)
 }
 
 /// 実行しない検査（`test --check`）の入口を複数のスレッドで検査し、診断を入口の順に書く
@@ -649,6 +685,10 @@ struct Runner<'a> {
     wrote_test_line: bool,
     session: Option<Rc<ExternalSession>>,
     statistics: &'a mut WasmStatistics,
+    /// 測るときの実行の設定（06-01「Profiler options」）。各試験の実行に渡す
+    profiler: Option<ProfilerConfig>,
+    /// 使い方の確かめが全て通った後に開いたプロファイルのファイル。中身は最後の試験の後に書く
+    _profile_file: Option<ProfileFile>,
 }
 
 struct RunInputs {
@@ -768,8 +808,8 @@ impl<'a> Runner<'a> {
             Some(interrupt) => interrupt,
             None => run::process_interrupt().map_err(|e| internal(&env, &e.to_string()))?,
         };
-        let (check, mode, inputs, session) = if args.check {
-            (TestCheck::new(args), PrepareMode::Inspect, None, None)
+        let (check, mode, inputs, session, profile_file) = if args.check {
+            (TestCheck::new(args), PrepareMode::Inspect, None, None, None)
         } else {
             let limits = wasm
                 .overrides(
@@ -786,6 +826,9 @@ impl<'a> Runner<'a> {
                             crate::cli::registration::report_resolution_error(&env, error)
                         }
                     })?;
+            // 入口の特定と登録の解決を含む使い方の確かめが全て通った後、最初の読み込みの前に開く
+            // （設計書 06-01「Profiler options」）。
+            let profile_file = open_profile(args, &env)?;
             let inputs = RunInputs {
                 bases,
                 project_roots: BTreeMap::new(),
@@ -800,6 +843,7 @@ impl<'a> Runner<'a> {
                 mode,
                 Some(inputs),
                 Some(session),
+                profile_file,
             )
         };
         Ok(Self {
@@ -815,6 +859,8 @@ impl<'a> Runner<'a> {
             wrote_test_line: false,
             session,
             statistics,
+            profiler: args.profiler.as_ref().map(|profiler| profiler.config),
+            _profile_file: profile_file,
         })
     }
 
@@ -1141,9 +1187,10 @@ impl<'a> Runner<'a> {
                         parts: None,
                         http_proxy: self.http_proxy.clone(),
                         mode: self.env.mode,
-                        vm: execution_vm_config(&compiled.limits),
+                        vm: execution_vm_config(&compiled.limits, self.profiler),
                         heap: self.env.heap,
                         dev_panic_after_first_write: false,
+                        profiler: self.profiler,
                     },
                 )
             }

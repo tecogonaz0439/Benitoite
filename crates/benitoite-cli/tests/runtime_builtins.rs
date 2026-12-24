@@ -699,6 +699,7 @@ fn environment(mode: ExecMode, output: Arc<Mutex<Vec<u8>>>) -> RunEnv {
             ..HeapConfig::default()
         },
         dev_panic_after_first_write: false,
+        profiler: None,
     }
 }
 // ScriptWorkers の起こし口と出力の待ちをそのまま使い、単一の標準入力の仕事を同期で行う。

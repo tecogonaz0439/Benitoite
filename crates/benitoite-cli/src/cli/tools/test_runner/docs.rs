@@ -190,6 +190,10 @@ pub(super) fn run(
                 return crate::cli::usage_error(&env, &detail);
             }
             SelectionFailureKind::Io(error) => {
+                let _profile_file = match super::open_profile_on_discovery_failure(&args, &env) {
+                    Ok(file) => file,
+                    Err(code) => return code,
+                };
                 let diagnostic = DiagBuilder::new(DiagCode::E0101)
                     .arg("path", failure.path.display().to_string())
                     .arg("reason", error.to_string())
