@@ -177,7 +177,8 @@ pub(super) fn execute_example(
                         .get(main.test.location.file)
                         .map(|source| source.line_col(main.test.location.start).line),
                 });
-            let started = std::time::Instant::now();
+            // 測らないときは時計を読まない。
+            let started = frame.is_some().then(std::time::Instant::now);
             let mut timed = false;
             let mut end = match preparation {
                 Some(end) => *end,
@@ -207,8 +208,9 @@ pub(super) fn execute_example(
                     )
                 }
             };
-            let nanos =
-                timed.then(|| u64::try_from(started.elapsed().as_nanos()).unwrap_or(u64::MAX));
+            let nanos = started
+                .filter(|_| timed)
+                .map(|started| u64::try_from(started.elapsed().as_nanos()).unwrap_or(u64::MAX));
             let measured = end.profile.take();
             if let Some(file) = example.checked.entry {
                 for diagnostic in &mut end.reports {

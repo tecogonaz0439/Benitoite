@@ -171,6 +171,10 @@ pub enum AllocSite {
     Pushed(InstrRef),
     /// 走っているタスクの一番上の呼出しの枠の、保存した位置（命令の位置を渡さない口）
     Top,
+    /// 走っているタスクの、一番上の呼出しの枠の一つ下の枠が保存した位置の一つ前の命令（その枠が一番上の枠を積んだ
+    /// 命令）。一番上の枠は読まない。継続を捕えた節の確保に使い、位置は知らせが立ったときだけ求める。下の枠が
+    /// 無ければ `Top` と同じにする
+    BelowTop,
     /// 待っているタスク `task` へ完了を渡す。列はそのタスクの保存した列で、`at` はその待つ命令（無ければ、
     /// 渡した後の一番上の枠の保存した位置の一つ前）
     Parked { task: TaskId, at: Option<InstrRef> },
@@ -1061,6 +1065,15 @@ fn read_parked(
     Some((read, leaf))
 }
 
+// 走っているタスクの一番上の呼出しの枠の、保存した位置の列（`AllocSite::Top`）。
+fn read_top(state: &mut RunState) -> Option<StackRead> {
+    let at = state.frame().ok().map(|frame| InstrRef {
+        proto: frame.proto,
+        pc: frame.pc,
+    });
+    at.and_then(|at| read_running(state, at, false, false))
+}
+
 /// 確保が割当ての標本の位置を越えた（設計書 02-09「Profiler measurements」）。重み `weight`（越えた位置の数）を
 /// 位置 `site` の列に付ける。命令が組込みか外部の関数を呼ぶなら、その関数を葉にする。走っているタスクの列は、枠を
 /// 降ろしている間は辿る区画も読む。待っているタスクへ完了を渡すときは、そのタスクの保存した列を読む。列を読めない
@@ -1083,12 +1096,16 @@ pub(crate) fn sample_allocation(
         AllocSite::Parked { task, at } => read_parked_at(state, ctx, task, at),
         AllocSite::At(at) => read_running(state, at, false, true),
         AllocSite::Pushed(at) => read_running(state, at, true, false),
-        AllocSite::Top => {
-            let at = state.frame().ok().map(|frame| InstrRef {
-                proto: frame.proto,
-                pc: frame.pc,
+        AllocSite::Top => read_top(state),
+        AllocSite::BelowTop => {
+            let below = state.segment().ok().and_then(|segment| {
+                let below = segment.calls.get(segment.calls.len().checked_sub(2)?)?;
+                called_at(below.proto, below.pc)
             });
-            at.and_then(|at| read_running(state, at, false, false))
+            match below {
+                Some(at) => read_running(state, at, true, false),
+                None => read_top(state),
+            }
         }
     };
     let Some(read) = read else {
@@ -1596,6 +1613,8 @@ pub(crate) fn resumed_site(state: &RunState) -> Option<InstrRef> {
 
 /// 言語の節を呼んだ（設計書 02-08「Profiler sampling」の操作の回数）。`at` は操作の命令で、`captured` なら継続を
 /// 捕えた節、そうでなければ直接の再開の継続を受けた節である。振り分けのループの速い経路の外にある。
+#[cold]
+#[inline(never)]
 pub(crate) fn count_clause(state: &mut RunState, at: InstrRef, captured: bool) {
     let Some(profiler) = state.profiler.as_deref_mut() else {
         return;
@@ -1617,6 +1636,8 @@ pub(crate) fn captured_operation(segments: &[Segment]) -> Option<InstrRef> {
 }
 
 /// 捕えた継続を `resume` で再開した。`site` は継続の一番上の操作の命令である。
+#[cold]
+#[inline(never)]
 pub(crate) fn count_resume(state: &mut RunState, site: InstrRef) {
     if let Some(profiler) = state.profiler.as_deref_mut() {
         let counts = profiler.operations.entry(site).or_default();
@@ -1626,6 +1647,8 @@ pub(crate) fn count_resume(state: &mut RunState, site: InstrRef) {
 
 /// 捕えた継続を再開せずに捨てた（節が `resume` を呼ばずに終わった E-DropRel、その辿りの中の継続、取り消し）。
 /// 停止の手順が捨てた継続は数えない（呼び出し側が原因で分ける）。
+#[cold]
+#[inline(never)]
 pub(crate) fn count_drop(state: &mut RunState, site: Option<InstrRef>) {
     if let Some(profiler) = state.profiler.as_deref_mut()
         && let Some(site) = site

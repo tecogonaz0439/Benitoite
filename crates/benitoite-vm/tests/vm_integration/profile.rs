@@ -574,6 +574,19 @@ fn run_profiled(
     mode: ExecMode,
     hook: Option<Box<benitoite_vm::vm::state::TestBoundary>>,
 ) -> (VmStep, benitoite_vm::vm::profile::ProfilerState) {
+    run_profiled_then(source, heap, request_flag, ticks, mode, hook, |_| {})
+}
+
+// `run_profiled` と同じに走らせ、停止の手順の終わりの刻みを付ける前に `before_finish` を呼ぶ。
+fn run_profiled_then(
+    source: &str,
+    heap: HeapConfig,
+    request_flag: bool,
+    ticks: u64,
+    mode: ExecMode,
+    hook: Option<Box<benitoite_vm::vm::state::TestBoundary>>,
+    before_finish: impl FnOnce(&benitoite_vm::vm::profile::ProfilerState),
+) -> (VmStep, benitoite_vm::vm::profile::ProfilerState) {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, AtomicU64};
     let program = compiled(source);
@@ -609,6 +622,7 @@ fn run_profiled(
         }
     };
     let mut profiler = *vm.state.profiler.take().unwrap();
+    before_finish(&profiler);
     profiler.finish_shutdown();
     profiler.finish_waits(&mut vm.state.scheduler);
     (step, profiler)
@@ -728,6 +742,12 @@ fn ticks_during_idle_are_discarded_and_the_timer_wait_is_recorded() {
 // タスクの保存した列で、組込みの関数を葉にする（設計書 02-08「Profiler sampling」の Shutdown）。
 #[test]
 fn a_stop_by_a_served_request_has_the_builtin_as_its_leaf() {
+    // 強制の回収の構成では、ヒープの層が全てのヒープで強制の回収を有効にする（`HeapConfig` の `stress` を外しても
+    // 上書きする）ので、始めに置いた刻みが停止の前の回収で `<gc>` に付き、停止の列まで残らない。この構成では
+    // 下の `a_stop_by_a_served_request_keeps_its_stack_for_ticks_during_the_shutdown` が同じ列を確かめる。
+    if cfg!(feature = "gc-stress") {
+        return;
+    }
     let source = "import Benitoite.Unofficial.IO.Process\nfunction main() -> Unit uses Process.Exit\n  return Process.exit(3)\nend function\n";
     let (step, profiler) = run_profiled(
         source,
@@ -742,6 +762,41 @@ fn a_stop_by_a_served_request_has_the_builtin_as_its_leaf() {
     let samples = profiler.resolve(&program).unwrap();
     assert_eq!((samples.count, samples.taken, samples.late), (2, 1, 0));
     // 組込みの関数の葉は、組込みの関数の参照の名前である。
+    assert_eq!(names(&samples), ["main", "Process.exit"]);
+    assert_eq!(
+        kinds(&samples),
+        [ProfileFrameKind::Function, ProfileFrameKind::Builtin]
+    );
+    assert_eq!(samples.stacks[0].lines, [Some(3), None]);
+}
+
+// 関門: 直接の呼出しの形で handler 表の関数が実行を止めたとき、停止の手順の始めに読んだ要求元のタスクの列（組込みの
+// 関数が葉）を、手順の間の刻みのために残す。始めの刻みを 0 にし、停止の手順の後で刻みを置くので、強制の回収の
+// 構成でも回収が刻みを取らない（設計書 02-08「Profiler sampling」の Shutdown）。
+#[test]
+fn a_stop_by_a_served_request_keeps_its_stack_for_ticks_during_the_shutdown() {
+    use std::sync::atomic::Ordering;
+    let source = "import Benitoite.Unofficial.IO.Process\nfunction main() -> Unit uses Process.Exit\n  return Process.exit(3)\nend function\n";
+    let (step, profiler) = run_profiled_then(
+        source,
+        HeapConfig::default(),
+        false,
+        0,
+        ExecMode::Direct,
+        None,
+        |profiler| {
+            profiler
+                .time
+                .as_ref()
+                .unwrap()
+                .ticks
+                .store(2, Ordering::Relaxed);
+        },
+    );
+    assert!(matches!(&step, VmStep::Stopped(_)), "{step:?}");
+    let program = compiled(source);
+    let samples = profiler.resolve(&program).unwrap();
+    assert_eq!((samples.count, samples.taken, samples.late), (2, 1, 0));
     assert_eq!(names(&samples), ["main", "Process.exit"]);
     assert_eq!(
         kinds(&samples),
@@ -1498,6 +1553,28 @@ fn allocations_at_the_start_are_sampled_at_the_start_of_main() {
         let resolved = resolved.unwrap();
         assert_eq!(alloc_names(&resolved, 0), ["main"]);
     }
+}
+
+// 関門: タスクの取り消しで、捕えた継続が `resume` されずに捨てられると、`dropped` に数える（設計書 02-08「Profiler
+// sampling」の操作の回数）。負けたタスクは継続を捕えた節の中で長く眠り、勝つタスクが少し後に終わって取り消す。
+#[test]
+fn a_continuation_dropped_by_task_cancellation_is_counted_as_dropped() {
+    let source = "import Benitoite.Unofficial.IO.Clock\neffect Ask\n  function ask(value: Integer) -> Integer\nend effect\nfunction slow() -> Integer uses Clock.Time\n  return handle\n    ask(1)\n  with\n    case ask(n) ->\n      Clock.sleep(3600000)\n      resume(n)\n  end handle\nend function\nfunction quick() -> Integer uses Clock.Time\n  Clock.sleep(1)\n  return 2\nend function\nfunction main() -> Unit uses Clock.Time, State\n  bind winner <- Task.race([lambda() return slow() end lambda, lambda() return quick() end lambda])\n  return ()\nend function\n";
+    let program = compiled(source);
+    let (step, _, _, _, resolved) =
+        run_allocations(&program, 1 << 30, 2_500, HeapConfig::default(), None);
+    assert!(matches!(step, VmStep::Finished(_)), "{step:?}");
+    let operations = resolved.unwrap().operations;
+    assert_eq!(operations.len(), 1, "{operations:?}");
+    let c = operations[0].counts;
+    assert_eq!(
+        (
+            operations[0].name.as_str(),
+            operations[0].line,
+            [c.clauses, c.captured, c.resumed, c.dropped, c.direct]
+        ),
+        ("Ask.ask", Some(7), [1, 1, 0, 1, 0])
+    );
 }
 
 // 関門: 言語の節が受けた操作の回数を、操作の命令の位置ごとに数える。継続を捕えた節（`captured`）と直接の再開の

@@ -1258,7 +1258,8 @@ impl<'a> Runner<'a> {
                     .get(test.location.file)
                     .map(|source| source.line_col(test.location.start).line),
             });
-        let started = std::time::Instant::now();
+        // 測らないときは時計を読まない。
+        let started = frame.is_some().then(std::time::Instant::now);
         let mut timed = false;
         // 起点が足りない場合も、通常のテスト実行と同じ失敗として数える
         // （設計書 02-09「Fixing path bases and preparing execution」、06-04「Reporting results」）。
@@ -1300,7 +1301,9 @@ impl<'a> Runner<'a> {
                 end
             }
         };
-        let nanos = timed.then(|| u64::try_from(started.elapsed().as_nanos()).unwrap_or(u64::MAX));
+        let nanos = started
+            .filter(|_| timed)
+            .map(|started| u64::try_from(started.elapsed().as_nanos()).unwrap_or(u64::MAX));
         let measured = end.run.profile.take();
         let record = |runner: &mut Self, outcome| {
             if let Some(frame) = &frame {

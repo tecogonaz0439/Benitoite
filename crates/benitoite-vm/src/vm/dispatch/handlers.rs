@@ -712,18 +712,6 @@ fn invoke_clause<'e>(
             .ok_or_else(|| missing("continuation register missing"))?,
         cont,
     );
-    // 継続を捕えた節の割当ての標本の位置: `handle` を評価した枠（節の枠を積む前の一番上の枠）の、`handle` を評価した
-    // 命令（保存した位置の一つ前）。
-    let handle_at = if local {
-        segment.calls.last().and_then(|below| {
-            below.pc.checked_sub(1).map(|pc| InstrRef {
-                proto: below.proto,
-                pc,
-            })
-        })
-    } else {
-        None
-    };
     segment.calls.push(frame(
         ctx,
         called,
@@ -737,13 +725,17 @@ fn invoke_clause<'e>(
         .grow(if local { 2 } else { 1 }, u64::from(new_slots));
     // 割当ての標本の位置は、確保した操作の命令の列から継続へ移した枠を除いた列にし、まだ実行していない節の枠は
     // 読まない（設計書 02-09「Profiler measurements」）。直接の再開の節では、節の枠の下に操作の命令の枠が残るので、
-    // その命令にする。継続を捕えた節では、操作の命令の区画は継続へ移ったので、`handle` を評価した枠のその命令にする
-    // （節の枠はその枠の上に積んである）。
-    crate::vm::profile::count_clause(state, at, local);
-    let site = match (local, handle_at) {
-        (false, _) => crate::vm::profile::AllocSite::Pushed(at),
-        (true, Some(handle_at)) => crate::vm::profile::AllocSite::Pushed(handle_at),
-        (true, None) => crate::vm::profile::AllocSite::Top,
+    // その命令にする。継続を捕えた節では、操作の命令の区画は継続へ移ったので、切り離した区画の下の枠（節の枠の一つ
+    // 下の枠）が保存した位置の一つ前の命令にする。それは `handle` を評価した `HANDLE` か、再開した本体が同じ深い
+    // ハンドラへ再び操作を呼んだときは前の節の `RESUME` であり、知らせが立ったときだけ求める。測らないときは数える
+    // 関数を呼ばない。
+    if state.profiler.is_some() {
+        crate::vm::profile::count_clause(state, at, local);
+    }
+    let site = if local {
+        crate::vm::profile::AllocSite::BelowTop
+    } else {
+        crate::vm::profile::AllocSite::Pushed(at)
     };
     crate::vm::dispatch::notify_alloc(state, ctx, site);
     Ok(Control::Reload)

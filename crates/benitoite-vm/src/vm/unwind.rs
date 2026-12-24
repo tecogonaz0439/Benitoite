@@ -314,9 +314,9 @@ pub fn unwind_drop<'e>(
         .ok_or_else(|| super::state::internal("continuation required"))??;
     // 再開せずに捨てた捕えた継続を、その一番上の操作の命令に数える。停止の手順が捨てた継続は数えない
     // （設計書 02-08「Profiler sampling」）。
-    if rt.profiler.is_some()
-        && let UnwindStep::Traverse { segments, cause } = &step
+    if let UnwindStep::Traverse { segments, cause } = &step
         && *cause != UnwindCause::Stop
+        && rt.profiler.is_some()
     {
         super::profile::count_drop(rt, super::profile::captured_operation(segments));
     }
