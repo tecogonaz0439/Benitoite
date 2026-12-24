@@ -1440,6 +1440,11 @@ fn external_call(
     if let Some(stop) = heap_fault_stop(ctx) {
         return Err(stop);
     }
+    // 結果を途中まで変えて失敗した呼出しの確保の知らせも、この命令の位置で受け取る（割当ての標本の知らせと重みを
+    // 停止の後の確保へ持ち越さない。設計書 02-09「Profiler measurements」）。
+    if called.is_err() {
+        let _next = after_alloc(state, ctx, &cursor.locals);
+    }
     match called {
         Ok(value) => {
             let window =

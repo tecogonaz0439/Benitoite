@@ -1133,7 +1133,7 @@ fn alloc_names(samples: &RunSamples, stack: usize) -> Vec<String> {
 }
 
 // 関門: 割当ての標本は確保した命令の位置の列に付き、組込みの関数が確保した値ではその関数を葉にする。間隔 1 では
-// 重みの和（越えた標本の位置の数）が確保の量を超えず、半分を下らない。種が固定なので二度の実行で同じで、回収が
+// 重みの和が確保の量と等しい。種が固定なので二度の実行で同じで、回収が
 // 確保の量を戻しても標本の位置を引き継ぐので、回収を毎回の確保で行う構成でも同じ列と重みになる。測らない
 // ときと終わり方は変わらない（設計書 02-09「Profiler measurements」、06-01「Run profile」の `allocations`）。
 #[test]
@@ -1146,7 +1146,7 @@ fn allocation_samples_are_taken_at_the_allocating_instruction() {
     assert!(!raw.is_empty());
     assert_leaf_positions_match(&raw);
     let weight: u64 = raw.iter().map(|(_, weight)| weight).sum();
-    assert!(weight <= total && weight * 2 > total, "{weight} {total}");
+    assert_eq!(weight, total);
     assert!(samples >= raw.len() as u64);
     let resolved = resolved.unwrap();
     let stacks: Vec<Vec<String>> = (0..resolved.allocations.len())
@@ -1333,7 +1333,7 @@ fn allocations_from_an_external_result_have_the_external_function_as_leaf() {
     assert!(matches!(step, VmStep::Finished(_)), "{step:?}");
     let at = InstrRef { proto: main, pc: 0 };
     let weight: u64 = raw.iter().map(|(_, weight)| weight).sum();
-    assert!(weight <= total && weight * 2 > total, "{weight} {total}");
+    assert_eq!(weight, total);
     assert!(
         raw.iter().any(|(frames, _)| frames.as_slice()
             == [
@@ -1345,4 +1345,157 @@ fn allocations_from_an_external_result_have_the_external_function_as_leaf() {
             ]),
         "{raw:?}"
     );
+}
+
+// 原型の名前が `name` の原型の番号。
+fn proto_named(
+    program: &CompiledProgram,
+    name: &str,
+) -> benitoite_core::bytecode::program::ProtoIdx {
+    let index = program
+        .protos
+        .iter()
+        .position(|proto| proto.name == name)
+        .unwrap();
+    benitoite_core::bytecode::program::ProtoIdx(u32::try_from(index).unwrap())
+}
+
+// 原型 `proto` の中で、命令の種類が `opcode` の最初の命令の位置。
+fn first_instr(
+    program: &CompiledProgram,
+    proto: benitoite_core::bytecode::program::ProtoIdx,
+    opcode: benitoite_core::bytecode::instr::Opcode,
+) -> benitoite_vm::vm::InstrRef {
+    let code = &program.proto(proto).unwrap().code;
+    let pc = code
+        .iter()
+        .position(|instr| instr.opcode() == Some(opcode))
+        .unwrap();
+    benitoite_vm::vm::InstrRef {
+        proto,
+        pc: u32::try_from(pc).unwrap(),
+    }
+}
+
+// 関門: 割当ての標本の組込みの関数の葉は、その関数を呼んだ命令の位置にだけ付く。継続を捕えた節の確保は、節の
+// 最初の命令が組込みの関数の呼出し（`PRIM`）でもその関数を葉にせず、`handle` を評価した枠の `HANDLE` の命令に
+// 付く。言語のハンドラが受けた `IO` の命令（直接の再開）の確保も、呼ばなかった組込みの関数を葉にしない。間隔 1 では
+// 重みの和が確保の量と等しい（設計書 02-09「Profiler measurements」）。
+#[test]
+fn allocation_leaves_name_only_the_builtins_that_ran() {
+    use benitoite_core::bytecode::instr::Opcode;
+    use benitoite_vm::vm::profile::RawFrame;
+    let heap = HeapConfig {
+        stress: false,
+        ..HeapConfig::default()
+    };
+    // 同じ組込みの関数の一回の確保の量（節の中の確保と比べる）。
+    let single = compiled(
+        "function main() -> Unit\n  bind empty <- Bytes.empty()\n  return ()\nend function\n",
+    );
+    let main = single.main.unwrap();
+    let prim = first_instr(&single, main, Opcode::Prim);
+    let (_, total, raw, _, _) = run_allocations(&single, 1, 2_500, heap, None);
+    let one = raw
+        .iter()
+        .find(|(frames, _)| frames.last() == Some(&RawFrame::BuiltinAt(prim)))
+        .map(|(_, weight)| *weight)
+        .unwrap();
+    assert_eq!(raw.iter().map(|(_, weight)| weight).sum::<u64>(), total);
+    let captured = compiled(
+        "effect Ask\n  function ask(value: Integer) -> Bytes\nend effect\nfunction compute(n: Integer) -> Bytes uses Ask\n  return ask(n)\nend function\nfunction main() -> Unit\n  bind got <- handle\n    compute(1)\n  with\n    case ask(n) -> resume(Bytes.empty())\n  end handle\n  return ()\nend function\n",
+    );
+    let main = captured.main.unwrap();
+    let clause = proto_named(&captured, "<case Ask.ask>");
+    // 節の最初の命令が組込みの関数の呼出しであること（この試験の前提）。
+    let start = benitoite_vm::vm::InstrRef {
+        proto: clause,
+        pc: 0,
+    };
+    assert_eq!(
+        captured.proto(clause).unwrap().code[0].opcode(),
+        Some(Opcode::Prim)
+    );
+    let handle = first_instr(&captured, main, Opcode::Handle);
+    let (step, total, raw, _, _) = run_allocations(&captured, 1, 2_500, heap, None);
+    assert!(matches!(step, VmStep::Finished(_)), "{step:?}");
+    assert_eq!(raw.iter().map(|(_, weight)| weight).sum::<u64>(), total);
+    assert_leaf_positions_match(&raw);
+    // 節の位置 0 の組込みの関数の葉には、その関数の確保だけが付く。
+    let at_start: u64 = raw
+        .iter()
+        .filter(|(frames, _)| frames.last() == Some(&RawFrame::BuiltinAt(start)))
+        .map(|(_, weight)| weight)
+        .sum();
+    assert_eq!(at_start, one, "{raw:?}");
+    // 継続の確保は、`handle` を評価した `main` の `HANDLE` の命令に、葉を付けずに付く。
+    assert!(
+        raw.iter().any(|(frames, weight)| *weight > 0
+            && frames.as_slice()
+                == [RawFrame::Call {
+                    proto: main,
+                    at: Some(handle)
+                }]),
+        "{raw:?}"
+    );
+    let direct = compiled(
+        "import Benitoite.Unofficial.IO.Console\nfunction main() -> Unit uses Console.Write\n  bind _ <- handle\n    Task.all([lambda() return Console.writeLine(\"hi\") end lambda])\n  with\n    case Console.writeLine(text) -> resume(())\n  end handle\n  return ()\nend function\n",
+    );
+    let lambda = proto_named(&direct, "<lambda>");
+    let io = first_instr(&direct, lambda, Opcode::Io);
+    let (step, total, raw, _, _) = run_allocations(&direct, 1, 2_500, heap, None);
+    assert!(matches!(step, VmStep::Finished(_)), "{step:?}");
+    assert_eq!(raw.iter().map(|(_, weight)| weight).sum::<u64>(), total);
+    // 言語のハンドラが受けた `Console.writeLine` は呼ばれていないので、その葉は無い。直接の再開の確保は、葉の無い
+    // `IO` の命令の位置に付く。
+    assert!(
+        raw.iter()
+            .all(|(frames, _)| !frames.contains(&RawFrame::BuiltinAt(io))),
+        "{raw:?}"
+    );
+    assert!(
+        raw.iter().any(|(frames, _)| frames.last()
+            == Some(&RawFrame::Call {
+                proto: lambda,
+                at: Some(io)
+            })),
+        "{raw:?}"
+    );
+}
+
+// 関門: 起動のときの確保（`main` の関数の値と最初のタスク）の割当ての標本は、`main` の枠の始めの位置に付き、
+// `main` の最初の確保の命令に持ち越さない。一度も確保しない `main` でも、間隔 1 では重みの和が確保の量と等しい
+// （設計書 02-09「Profiler measurements」）。
+#[test]
+fn allocations_at_the_start_are_sampled_at_the_start_of_main() {
+    use benitoite_vm::vm::profile::RawFrame;
+    let program = compiled("function main() -> Unit\n  return ()\nend function\n");
+    let main = program.main.unwrap();
+    for heap in [
+        HeapConfig {
+            stress: false,
+            ..HeapConfig::default()
+        },
+        HeapConfig {
+            stress: true,
+            ..HeapConfig::default()
+        },
+    ] {
+        let (step, total, raw, samples, resolved) = run_allocations(&program, 1, 2_500, heap, None);
+        assert!(matches!(step, VmStep::Finished(_)), "{step:?}");
+        assert!(total > 0);
+        assert!(samples > 0);
+        assert_eq!(
+            raw,
+            [(
+                vec![RawFrame::Call {
+                    proto: main,
+                    at: Some(benitoite_vm::vm::InstrRef { proto: main, pc: 0 })
+                }],
+                total
+            )]
+        );
+        let resolved = resolved.unwrap();
+        assert_eq!(alloc_names(&resolved, 0), ["main"]);
+    }
 }

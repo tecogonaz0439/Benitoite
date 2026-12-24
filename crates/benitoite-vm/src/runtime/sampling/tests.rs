@@ -7,7 +7,7 @@
     clippy::arithmetic_side_effects
 )]
 
-use super::{Exponential, Geometric, SplitMix64, ln, ln_1p_neg};
+use super::{Geometric, SplitMix64, ln, ln_1p_neg};
 
 fn relative(a: f64, b: f64) -> f64 {
     if a == b { 0.0 } else { ((a - b) / b).abs() }
@@ -58,14 +58,14 @@ fn the_portable_logarithms_agree_with_the_standard_ones() {
 }
 
 // 関門: 呼出しの回数の数え下げは、平均が間隔の正の整数で、同じ種の二つの生成器で同じ並びになる。間隔 1 では常に 1、
-// 最大の間隔でも溢れない。割当ての距離は 1 以上で、平均が `1 / (1 − e^(−1/間隔))` に近い（設計書 02-09「Profiler
-// measurements」）。
+// 最大の間隔でも溢れない。割当ての標本の距離も同じ分布で、割当ての間隔の範囲（1 GiB まで）の平均が間隔に近い
+// （設計書 02-09「Profiler measurements」）。
 #[test]
 fn draws_are_positive_deterministic_and_follow_their_means() {
     let one = Geometric::new(1);
     let mut rng = SplitMix64::new(1);
     assert!((0..1000).all(|_| one.draw(&mut rng) == 1));
-    for interval in [2u32, 100, 10_000] {
+    for interval in [2u32, 100, 10_000, 524_288, 1 << 30] {
         let geometric = Geometric::new(interval);
         let (mut first, mut second) = (SplitMix64::new(3), SplitMix64::new(3));
         let draws: Vec<u64> = (0..200_000).map(|_| geometric.draw(&mut first)).collect();
@@ -84,24 +84,6 @@ fn draws_are_positive_deterministic_and_follow_their_means() {
     }
     let widest = Geometric::new(u32::MAX);
     assert!((0..1000).all(|_| widest.draw(&mut rng) >= 1));
-    for interval in [1u64, 2, 100, 524_288, 1 << 30] {
-        let exponential = Exponential::new(interval);
-        let (mut first, mut second) = (SplitMix64::new(5), SplitMix64::new(5));
-        let draws: Vec<u64> = (0..200_000).map(|_| exponential.draw(&mut first)).collect();
-        assert!(draws.iter().all(|&d| d >= 1), "{interval}");
-        assert_eq!(
-            draws,
-            (0..200_000)
-                .map(|_| exponential.draw(&mut second))
-                .collect::<Vec<_>>()
-        );
-        let mean = draws.iter().sum::<u64>() as f64 / draws.len() as f64;
-        let expected = 1.0 / (1.0 - (-1.0 / interval as f64).exp());
-        assert!(
-            (0.97..1.03).contains(&(mean / expected)),
-            "{interval}: {mean} {expected}"
-        );
-    }
 }
 
 // 関門: 生成器の並びは種で決まり、機械に依らない。最初の値を固定して、式を変えた退行を捕まえる（式の出典の

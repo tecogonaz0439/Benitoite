@@ -720,8 +720,10 @@ fn allocation_run(interval: Option<u64>) -> (Vec<usize>, u64, u64, u64, u64) {
     )
 }
 
-// 関門: 割当ての標本を始めても、回収を要求する確保の位置と回収の回数は変わらない。重みは越えた標本の位置の数で、
-// 重み × 間隔が確保した量に近い。間隔 1 では標本の位置は確保した量より多くならない。
+// 関門: 割当ての標本を始めても、回収を要求する確保の位置と回収の回数は変わらない。重み × 間隔は確保した量の
+// 見積もりで、間隔 1 では確保した量と等しい。種が固定なので重みは決まっていて、二つの内部の層で同じ値になる
+// （この試験を両方の層の構成で走らせる）。大きさが 0〜300 バイトの確保でも、間隔に近い大きさの確保を少なく
+// 見積もらない（設計書 02-09「Profiler measurements」）。
 #[test]
 fn allocation_sampling_keeps_the_collection_points_and_weighs_the_bytes() {
     let (plain, collections, weight, samples, total) = allocation_run(None);
@@ -735,13 +737,21 @@ fn allocation_sampling_keeps_the_collection_points_and_weighs_the_bytes() {
         assert_eq!(sampled_total, total, "{interval}");
         assert!(samples <= weight, "{interval}");
         let estimate = weight as f64 * interval as f64 / total as f64;
+        eprintln!(
+            "allocation estimate {interval}: weight {weight} samples {samples} total {total} estimate {estimate}"
+        );
         match interval {
-            1 => assert!(weight <= total && estimate > 0.9, "{weight} {total}"),
-            // 間隔が一回の確保の大きさに近いと、越えた位置の数 `1 + floor((A − T) / I)` の切り捨てだけ少なく
-            // 見積もる（この試験の大きさで 1 割余り）。間隔が確保より十分大きければ、切り捨ての分は小さい。
-            64 => assert!((0.75..1.1).contains(&estimate), "{interval}: {estimate}"),
-            // 標本は百余りなので、見積もりの揺れは 1 割ほどある（種が固定なので結果は決まっている）。
-            4_096 => assert!((0.8..1.2).contains(&estimate), "{interval}: {estimate}"),
+            1 => assert_eq!(weight, total),
+            // 標本は 2,696 で、見積もりは確保の量の 0.992 倍（重みの値は二つの層で同じ）。
+            64 => {
+                assert!((0.97..1.03).contains(&estimate), "{interval}: {estimate}");
+                assert_eq!(weight, 10_342);
+            }
+            // 標本は 151 なので、見積もりの揺れは 1 割ほどある（0.952 倍）。
+            4_096 => {
+                assert!((0.85..1.15).contains(&estimate), "{interval}: {estimate}");
+                assert_eq!(weight, 155);
+            }
             _ => assert_eq!(weight, 0, "{interval}"),
         }
     }
@@ -771,7 +781,13 @@ fn one_large_allocation_crosses_many_points_and_both_thresholds() {
         let allocated = heap.stats().allocated_bytes;
         assert!(signals.sample());
         assert_eq!(signals.collect(), collect_at == 500_000);
-        assert_eq!(weight, 1 + (allocated - threshold) / 100);
+        // 越えた量の商に 1 を足し、余りがあれば確率 `余り / 間隔` でもう 1 を足す。
+        let beyond = allocated - threshold;
+        assert!(
+            weight == 1 + beyond / 100
+                || (!beyond.is_multiple_of(100) && weight == 2 + beyond / 100),
+            "{weight} {beyond}"
+        );
         assert!(heap.sample_threshold().unwrap() > allocated);
         // 回収を要求している間（または要求の無い間）の小さな確保も、標本の閾値を越えれば知らせる。回収の知らせは
         // 二度立たない。

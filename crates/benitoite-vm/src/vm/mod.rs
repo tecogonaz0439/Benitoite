@@ -276,9 +276,10 @@ impl<'p> Vm<'p> {
                 self.state.meter.grow(1, u64::from(proto.frame_slots()));
                 dispatch::tasks::start_main(&mut self.state, ctx)?;
                 self.state.started = true;
-                if ctx.take_collect_signal() {
-                    self.state.budget.interrupt();
-                }
+                // `main` の関数の値と最初のタスクの確保の知らせ。割当ての標本の知らせと重みもここで受け取り、
+                // `main` の枠の始めの位置に付ける（`main` の最初の確保の命令へ持ち越さない。設計書 02-09
+                // 「Profiler measurements」）。
+                dispatch::notify_alloc(&mut self.state, ctx, profile::AllocSite::Top);
                 // 最初のタスクの始まりは、呼出しの回数の標本の区切りの位置である（設計書 02-08「Profiler sampling」）。
                 if self.state.profiler.is_some() {
                     profile::calls_at_start(&mut self.state);

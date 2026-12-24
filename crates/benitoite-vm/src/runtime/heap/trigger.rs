@@ -8,7 +8,7 @@
 use std::cell::Cell;
 
 use super::stats::HeapConfig;
-use crate::runtime::sampling::{Exponential, SplitMix64};
+use crate::runtime::sampling::{Geometric, SplitMix64};
 
 /// 回収の知らせの印。
 pub(super) const COLLECT_SIGNAL: u8 = 1;
@@ -22,7 +22,8 @@ struct AllocSampling {
     interval: u64,
     // 標本の閾値 `T`（確保した量の数と同じ尺度）
     threshold: u64,
-    distance: Exponential,
+    // 平均が `I` の幾何分布（次の閾値までの距離）
+    distance: Geometric,
     rng: SplitMix64,
 }
 
@@ -74,9 +75,9 @@ impl Trigger {
         }
     }
 
-    // 合わせた閾値に届いた確保。二つの閾値を別々に確かめる。標本の閾値を越えたら、越えた標本の位置の数
-    // `1 + floor((A − T) / I)` を重みに足し、次の閾値を `A` に指数分布の距離を足した値にする（一回の確保の大きさに
-    // 依らず一定の手間）。
+    // 合わせた閾値に届いた確保。二つの閾値を別々に確かめる。標本の閾値 `T` を越えたら、越えた量 `A − T` を間隔 `I` で
+    // 割った商 `q` と余り `r` から、重み `1 + q` に確率 `r / I` で 1 を足した値を重みに足し、次の閾値を `A` に幾何分布の
+    // 距離を足した値にする（一回の確保の大きさに依らず一定の手間。設計書 02-09「Profiler measurements」）。
     #[cold]
     #[inline(never)]
     fn crossed(&self, allocated: u64) {
@@ -88,10 +89,19 @@ impl Trigger {
             && allocated >= sampling.threshold
         {
             let beyond = allocated.saturating_sub(sampling.threshold);
-            let points = beyond
-                .checked_div(sampling.interval)
-                .unwrap_or(0)
-                .saturating_add(1);
+            let quotient = beyond.checked_div(sampling.interval).unwrap_or(0);
+            let remainder = beyond.checked_rem(sampling.interval).unwrap_or(0);
+            let mut points = quotient.saturating_add(1);
+            // 確率 `r / I` の 1。一様な 64 ビットの値に `I` を掛けた上の 64 ビット（`0` 以上 `I` 未満の一様な整数）が
+            // `r` より小さいかを整数で比べるので、機械に依らず同じになる。余りが 0 なら生成器を進めない。
+            if remainder > 0 {
+                let draw = u128::from(sampling.rng.next_u64())
+                    .wrapping_mul(u128::from(sampling.interval))
+                    >> 64;
+                if draw < u128::from(remainder) {
+                    points = points.saturating_add(1);
+                }
+            }
             self.weight.set(self.weight.get().saturating_add(points));
             self.signal.set(self.signal.get() | SAMPLE_SIGNAL);
             sampling.threshold =
@@ -133,8 +143,9 @@ impl Trigger {
 
     /// 割当ての標本を始める（測る実行だけ。最初の確保の前に呼ぶ）。最初の閾値は今の確保の量に距離を足した値である。
     pub(super) fn sample_allocations(&self, interval: u64, seed: u32) {
-        let interval = interval.max(1);
-        let distance = Exponential::new(interval);
+        // 間隔は 1 GiB 以下なので u32 に収まる（範囲は CLI が確かめる）。
+        let interval = interval.clamp(1, u64::from(u32::MAX));
+        let distance = Geometric::new(u32::try_from(interval).unwrap_or(u32::MAX));
         let mut rng = SplitMix64::new(seed);
         let threshold = self.allocated.get().saturating_add(distance.draw(&mut rng));
         self.sampling.set(Some(AllocSampling {

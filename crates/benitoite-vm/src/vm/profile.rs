@@ -988,16 +988,19 @@ pub(crate) fn sample_allocation(
         return;
     };
     profiler.alloc_samples = profiler.alloc_samples.saturating_add(1);
+    // 組込みか外部の関数の葉は、その関数を呼んだ命令の位置（`At` と、待つ命令の `Parked`）にだけ付ける。`Pushed` と
+    // `Top` は関数を実行した位置ではない（積んだ枠を読まない命令の位置か、まだ実行していない枠の始めの位置）ので、
+    // その位置の命令が `PRIM`・`IO`・`EXT` でも葉を付けない。
     let read = match site {
         AllocSite::Parked { task, at } => read_parked_at(state, ctx, task, at),
-        AllocSite::At(at) => read_running(state, at, false),
-        AllocSite::Pushed(at) => read_running(state, at, true),
+        AllocSite::At(at) => read_running(state, at, false, true),
+        AllocSite::Pushed(at) => read_running(state, at, true, false),
         AllocSite::Top => {
             let at = state.frame().ok().map(|frame| InstrRef {
                 proto: frame.proto,
                 pc: frame.pc,
             });
-            at.and_then(|at| read_running(state, at, false))
+            at.and_then(|at| read_running(state, at, false, false))
         }
     };
     let Some(read) = read else {
@@ -1018,8 +1021,14 @@ pub(crate) fn sample_allocation(
     }
 }
 
-// 走っているタスクの列を命令 `at` の位置で読む。走っているタスクが無ければ読まない。
-fn read_running(state: &mut RunState, at: InstrRef, skip_top: bool) -> Option<StackRead> {
+// 走っているタスクの列を命令 `at` の位置で読む。走っているタスクが無ければ読まない。`builtin_leaf` なら、その命令が
+// 呼ぶ組込みか外部の関数を葉にする。
+fn read_running(
+    state: &mut RunState,
+    at: InstrRef,
+    skip_top: bool,
+    builtin_leaf: bool,
+) -> Option<StackRead> {
     if !state.scheduling.active {
         return None;
     }
@@ -1034,7 +1043,7 @@ fn read_running(state: &mut RunState, at: InstrRef, skip_top: bool) -> Option<St
         unwinding,
         history,
         at,
-        Some(SampleLeaf::BuiltinAt(at)),
+        builtin_leaf.then_some(SampleLeaf::BuiltinAt(at)),
         skip_top,
     ))
 }
@@ -1061,7 +1070,7 @@ fn read_parked_at(
                 called_at(frame.proto, frame.pc)?
             }
         };
-        return read_running(state, at, false);
+        return read_running(state, at, false, true);
     };
     let leaf = match at {
         Some(at) => at,

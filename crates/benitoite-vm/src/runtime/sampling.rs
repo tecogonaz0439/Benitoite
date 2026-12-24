@@ -1,8 +1,8 @@
 //! プロファイラの標本の間隔を引く生成器と分布（設計書 02-08「Profiler sampling」の呼出しの回数の標本、
 //! 02-09「Profiler measurements」の割当ての標本）。
 //!
-//! 呼出しの回数の標本（VM）と割当ての標本（ヒープ）は、同じ生成器（SplitMix64）を別々の種から使い、引き方の関数を
-//! 分ける。前者は平均が間隔の、正の整数の幾何分布、後者は平均が間隔の指数分布から 1 以上の距離を引く。
+//! 呼出しの回数の標本（VM）と割当ての標本（ヒープ）は、同じ生成器（SplitMix64）を別々の種から使い、どちらも平均が
+//! 間隔の、正の整数の幾何分布から引く（前者は数え下げ、後者は次の閾値までのバイトの距離）。
 //!
 //! 対数は OS の数学ライブラリを使わず、IEEE 754 の四則演算（正しく丸める）だけで計算する（`ln`・`ln_1p_neg`）。
 //! Rust は浮動小数点の乗算と加算を一つの命令に融合しないので、同じ入力から同じビットの結果が出て、機械と OS が
@@ -37,7 +37,7 @@ impl SplitMix64 {
     }
 }
 
-/// 平均が `mean` の、正の整数の幾何分布（呼出しの回数の標本の数え下げ）。`floor(ln U / ln(1 − 1/mean)) + 1`。
+/// 平均が `mean` の、正の整数の幾何分布（呼出しの回数の標本の数え下げと、割当ての標本の次の閾値までの距離）。`floor(ln U / ln(1 − 1/mean)) + 1`。
 /// 係数 `1 / ln(1 − 1/mean)` は作るときに一度だけ計算する。平均が 1 なら常に 1 である。
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub(crate) struct Geometric {
@@ -56,24 +56,6 @@ impl Geometric {
             return 1;
         };
         whole_plus_one(ln(rng.uniform()) * scale)
-    }
-}
-
-/// 平均が `mean` バイトの指数分布から引く、1 以上の距離（割当ての標本の次の閾値までの距離）。
-/// `floor(−ln U × mean) + 1`（Go の `fastexprand` と同じ形）。平均は `1 / (1 − e^(−1/mean))` で、`mean + 1/2` に近い。
-#[derive(Clone, Copy, PartialEq, Debug)]
-pub(crate) struct Exponential {
-    mean: f64,
-}
-
-impl Exponential {
-    pub(crate) fn new(mean: u64) -> Exponential {
-        // 間隔は 1 GiB 以下なので f64 にそのまま収まる。
-        Exponential { mean: mean as f64 }
-    }
-
-    pub(crate) fn draw(&self, rng: &mut SplitMix64) -> u64 {
-        whole_plus_one(-ln(rng.uniform()) * self.mean)
     }
 }
 
