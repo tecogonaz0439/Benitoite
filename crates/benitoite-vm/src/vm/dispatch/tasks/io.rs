@@ -266,6 +266,7 @@ fn fail_task(
                 s.calls.iter().rev().map(|f| crate::vm::FrameRecord {
                     proto: f.proto,
                     call_site: f.call_site,
+                    pc: f.pc,
                 })
             })
             .collect();

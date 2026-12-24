@@ -182,6 +182,7 @@ impl RunState {
                 s.calls.iter().rev().map(|f| FrameRecord {
                     proto: f.proto,
                     call_site: f.call_site,
+                    pc: f.pc,
                 })
             })
             .collect()

@@ -744,6 +744,7 @@ mod tests {
         FrameRecord {
             proto: ProtoIdx(proto),
             call_site,
+            pc: 0,
         }
     }
 

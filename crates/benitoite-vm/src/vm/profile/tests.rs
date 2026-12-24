@@ -7,7 +7,7 @@
     clippy::arithmetic_side_effects
 )]
 
-// 関門: 列の作り方（区間・起動の履歴・`<task>`・上限の根と葉・`<truncated m>`・根の側の最後の位置・
+// 関門: 列の作り方（区画・起動の履歴・`<task>`・上限の根と葉・`<truncated m>`・根の側の最後の位置・
 // `framesRead`）と、名前と行への写し（補助の関数を除くこと、除いた後の同じ列の合算、枠の欄）を、
 // 手で組んだ枠の積み重ねで確かめる（設計書 02-08「Profiler sampling」、06-01「Run profile」、07-03「Profiler testing」）。
 // 実際の VM の枠の形（節・末尾呼出し・継続・起動）は、VM の統合の試験が確かめる。
@@ -96,7 +96,8 @@ fn call(proto: u32, called_from: Option<u32>) -> CallFrame {
         func: Slot::default(),
         builders: Vec::new(),
         proto: ProtoIdx(proto),
-        pc: 0,
+        // 保存した位置は呼んだ命令（番号 0）の次。
+        pc: 1,
         base: 0,
         size: 0,
         ret: None,
@@ -129,6 +130,7 @@ fn record(protos: &[u32], spawned_at: u32) -> SpawnRecord {
         frames.push(FrameRecord {
             proto: ProtoIdx(proto),
             call_site: caller.map(at),
+            pc: 1,
         });
         caller = Some(proto);
     }
@@ -207,12 +209,8 @@ fn the_frame_limit_keeps_the_root_and_leaf_sides_at_both_bounds() {
                 assert!(!frames.iter().any(|f| matches!(f, RawFrame::Truncated(_))));
                 continue;
             }
-            // 根の側の最後の位置のために、読まない次の枠の呼んだ命令を一つ読む。
-            assert_eq!(
-                read.frames_read as usize,
-                limit as usize + 1,
-                "{limit} {total}"
-            );
+            // 各枠が自分の位置を持つので、読むのは上限の数の枠だけである。
+            assert_eq!(read.frames_read as usize, limit as usize, "{limit} {total}");
             assert!(read.truncated);
             assert_eq!(frames.len(), limit as usize + 1);
             assert_eq!(frames[0], c(MAIN, MAIN));
@@ -227,20 +225,22 @@ fn the_frame_limit_keeps_the_root_and_leaf_sides_at_both_bounds() {
 }
 
 #[test]
-fn the_last_root_side_frame_takes_the_call_recorded_in_the_first_unread_frame() {
+fn the_last_root_side_frame_takes_its_own_saved_position() {
     let mut profiler = state(8);
-    // 根の側は 1 枠（`main`）。次の枠（読まない）は `Report.format` で、`main` の命令から呼ばれた。
+    // 根の側は 1 枠（`main`）。その位置は `main` が保存した位置の一つ前（`Report.format` を呼んだ命令）で、
+    // 読まない次の枠を読まない。
     let mut protos = vec![MAIN, F];
     protos.extend(std::iter::repeat_n(G, 20));
     let stack = stack(vec![segment(&protos, None)]);
-    profiler.read(&stack, None, at(G), None);
-    profiler.add_sample(
+    let read = profiler.read(&stack, None, at(G), None);
+    assert_eq!(
+        read,
         StackRead {
-            frames_read: 9,
+            frames_read: 8,
             truncated: true,
-        },
-        1,
+        }
     );
+    profiler.add_sample(read, 1);
     let resolved = profiler.resolve(&program()).unwrap();
     let row = &resolved.stacks[0];
     let first = &resolved.frames[row.frames[0] as usize];
@@ -278,7 +278,7 @@ fn spawn_history_is_placed_below_with_task_frames() {
 
 #[test]
 fn task_frames_at_and_inside_the_cut_follow_the_read_frames() {
-    // 根の側の最後の枠が起動した命令を位置に持つときは、次の枠を読まない。`<task>` は根の側に残る。
+    // 根の側の最後の枠が起動の記録の最も内側の枠のとき、位置は起動した命令である。`<task>` は根の側に残る。
     let mut profiler = state(8);
     let history_one = history(vec![record(&[MAIN], MAIN)]);
     let mut protos = vec![LAMBDA];
@@ -297,7 +297,7 @@ fn task_frames_at_and_inside_the_cut_follow_the_read_frames() {
     let running = stack(vec![segment(&[LAMBDA, G, G, G, G], None)]);
     let read = profiler.read(&running, Some(&deep), at(G), None);
     // 全体 25 枠、根の側 1 枠、葉の側 7 枠（番号 18〜24）。番号 10 の境は読まず、番号 20 の境は葉の側にある。
-    assert_eq!(read.frames_read, 9);
+    assert_eq!(read.frames_read, 8);
     assert_eq!(
         profiler.scratch,
         [
@@ -324,7 +324,7 @@ fn helper_frames_are_dropped_after_reading_and_can_leave_the_cut_as_the_leaf() {
     protos.extend(std::iter::repeat_n(HELPER, 300));
     let stack_all_helpers = stack(vec![segment(&protos, None)]);
     let read = profiler.read(&stack_all_helpers, None, at(HELPER), None);
-    assert_eq!(read.frames_read, 9);
+    assert_eq!(read.frames_read, 8);
     profiler.add_sample(read, 3);
     let resolved = profiler.resolve(&program).unwrap();
     assert_eq!(resolved.stacks.len(), 1);
@@ -336,7 +336,7 @@ fn helper_frames_are_dropped_after_reading_and_can_leave_the_cut_as_the_leaf() {
     assert_eq!(names, ["main", "<truncated 294>"]);
     assert_eq!(resolved.count, 3);
     assert_eq!(resolved.taken, 1);
-    assert_eq!(resolved.frames_read, 9);
+    assert_eq!(resolved.frames_read, 8);
     assert_eq!(resolved.truncated_stacks, 1);
 
     // 補助の関数を呼んだ枠は、補助の関数を呼んだ位置を保つ。補助の関数だけが違う二つの列は一つにまとめる。
@@ -454,4 +454,192 @@ fn every_frame_kind_has_its_profile_name() {
             "truncated"
         ]
     );
+}
+
+// 関門: 葉の側の始まりにある起動の境は `<truncated m>` の後に置き、根の側の終わりにある境は前に置く
+// （二段の起動の境が両側にある列）。
+#[test]
+fn task_frames_at_both_ends_of_the_cut() {
+    // 全体 17 枠、根の側 1 枠、葉の側 7 枠（番号 10〜16）。番号 10 の境はちょうど葉の側の始まり。
+    let mut profiler = state(8);
+    let at_leaf = history(vec![record(&[MAIN; 10], MAIN)]);
+    let running = stack(vec![segment(&[LAMBDA, G, G, G, G, G, G], None)]);
+    let read = profiler.read(&running, Some(&at_leaf), at(G), None);
+    assert_eq!(read.frames_read, 8);
+    let mut expected = vec![
+        c(MAIN, MAIN),
+        RawFrame::Truncated(9),
+        RawFrame::Task,
+        c(LAMBDA, LAMBDA),
+    ];
+    expected.extend(std::iter::repeat_n(c(G, G), 6));
+    assert_eq!(profiler.scratch, expected);
+
+    // 二段の起動: 番号 1 の境は根の側の終わり、番号 11 の境は葉の側の始まり（全体 18 枠、葉の側は番号 11〜17）。
+    let mut profiler = state(8);
+    let two = history(vec![record(&[MAIN], MAIN), record(&[F; 10], F)]);
+    let running = stack(vec![segment(&[LAMBDA, G, G, G, G, G, G], None)]);
+    let read = profiler.read(&running, Some(&two), at(G), None);
+    assert_eq!(read.frames_read, 8);
+    let mut expected = vec![
+        c(MAIN, MAIN),
+        RawFrame::Task,
+        RawFrame::Truncated(10),
+        RawFrame::Task,
+        c(LAMBDA, LAMBDA),
+    ];
+    expected.extend(std::iter::repeat_n(c(G, G), 6));
+    assert_eq!(profiler.scratch, expected);
+}
+
+// 標準ライブラリの公開の関数とメソッド、値として使う組込みの関数、組込みと外部の関数の葉を持つプログラム。
+// 同じ行に二つのラムダを書いた原型も置く。
+fn kinds_program() -> (CompiledProgram, BuiltinRefIdx) {
+    let mut b = ProgramBuilder::new();
+    let mut sources = SourceTable::new();
+    assert_eq!(
+        sources.add(Source::new(
+            "main.bnt".into(),
+            SourceKind::User,
+            vec![b'\n'; 200]
+        )),
+        FILE
+    );
+    b.program.sources = Arc::new(sources);
+    for (name, origin, line) in [
+        ("main", ProtoOrigin::UserFn, Some(1)),
+        ("List.length", ProtoOrigin::StdlibPublic, Some(10)),
+        ("Show[Integer].show", ProtoOrigin::StdlibPublic, Some(20)),
+        ("Integer.floorDivide", ProtoOrigin::BuiltinValue, None),
+        ("<lambda>", ProtoOrigin::UserLambda, Some(30)),
+        ("<lambda>", ProtoOrigin::UserLambda, Some(30)),
+    ] {
+        let proto = b.proto(name, 0, 4).unwrap();
+        let code = b.code(proto).unwrap();
+        code.proto.origin = origin;
+        let written = line.map(span);
+        if origin == ProtoOrigin::UserLambda {
+            code.proto.span = written;
+        } else {
+            code.proto.definition = written;
+        }
+        code.ret(0);
+        code.ret(0);
+        // 二つの命令は同じ行にある。
+        let position = line.map(|line| span(line + 1));
+        code.proto.positions[0] = position;
+        code.proto.positions[1] = position;
+    }
+    let builtin = b
+        .named_builtin(
+            "List.sort",
+            1,
+            benitoite_core::builtin_catalog::Capability::Pure,
+            None,
+        )
+        .unwrap();
+    let source = Arc::new(benitoite_core::external_decl::ComponentSource {
+        display: "x.wasm".into(),
+        bytes: Arc::from([]),
+    });
+    b.program.externals.components.push(Arc::clone(&source));
+    b.program
+        .externals
+        .functions
+        .push(benitoite_core::bytecode::program::ExternalRef {
+            spec: Arc::new(benitoite_core::external_decl::ExternalSpec {
+                result_check: None,
+                adapter: None,
+                id: 0,
+                function: "Wasm.hash".into(),
+                component: source,
+                instance: None,
+                export: "hash".into(),
+                params: vec![],
+                result: None,
+                route: benitoite_core::external_decl::ExternalRoute::of(&[], None),
+            }),
+            component: 0,
+            arity: 0,
+        });
+    (b.finish(ProtoIdx(MAIN)).unwrap(), builtin)
+}
+
+fn pos(proto: u32, pc: u32) -> InstrRef {
+    InstrRef {
+        proto: ProtoIdx(proto),
+        pc,
+    }
+}
+
+// 関門: 種類の欄（標準ライブラリの公開の関数とメソッド、値として使う組込みの関数）、組込みと外部の関数の葉、
+// 同じ行の二つのラムダが一つの枠になること、同じ行の二つの命令の列が一つにまとまること。
+#[test]
+fn frame_kinds_leaves_and_frames_on_one_line() {
+    let (program, builtin) = kinds_program();
+    let mut profiler = state(256);
+    let frames = |leaf: InstrRef| {
+        let mut segment = Segment::default();
+        let mut caller: Option<InstrRef> = None;
+        for proto in [MAIN, 1, 2, 3, 4] {
+            let mut frame = call(proto, None);
+            frame.call_site = caller;
+            frame.pc = 1;
+            segment.calls.push(frame);
+            caller = Some(pos(proto, 0));
+        }
+        let mut last = call(leaf.proto.0, None);
+        last.call_site = caller;
+        segment.calls.push(last);
+        stack(vec![segment])
+    };
+    // 葉のラムダは原型 4 と 5（同じ行の二つのラムダ）。命令は 0 と 1（同じ行）。
+    let samples = [
+        (pos(4, 0), Some(SampleLeaf::Builtin(builtin))),
+        (pos(5, 1), Some(SampleLeaf::Builtin(builtin))),
+        (pos(5, 0), Some(SampleLeaf::External(0))),
+    ];
+    for (leaf, extra) in samples {
+        let read = profiler.read(&frames(leaf), None, leaf, extra);
+        profiler.add_sample(read, 1);
+    }
+    let resolved = profiler.resolve(&program).unwrap();
+    // 二つのラムダと二つの命令が同じ行なので、組込みの関数の葉の二つの列は一つになる。
+    assert_eq!(resolved.stacks.len(), 2, "{:?}", resolved.stacks);
+    let builtin_row = resolved.stacks.iter().find(|row| row.weight == 2).unwrap();
+    let rows: Vec<(&str, ProfileFrameKind, Option<u32>)> = builtin_row
+        .frames
+        .iter()
+        .map(|&i| {
+            let frame = &resolved.frames[i as usize];
+            (frame.name.as_str(), frame.kind, frame.line)
+        })
+        .collect();
+    assert_eq!(
+        rows,
+        [
+            ("main", ProfileFrameKind::Function, Some(1)),
+            ("List.length", ProfileFrameKind::Function, Some(10)),
+            ("Show[Integer].show", ProfileFrameKind::Method, Some(20)),
+            ("Integer.floorDivide", ProfileFrameKind::Function, None),
+            ("<lambda>", ProfileFrameKind::Lambda, Some(30)),
+            ("<lambda>", ProfileFrameKind::Lambda, Some(30)),
+            ("List.sort", ProfileFrameKind::Builtin, None),
+        ]
+    );
+    // 同じ欄の二つのラムダは一つの枠である。
+    assert_eq!(builtin_row.frames[4], builtin_row.frames[5]);
+    let value = &resolved.frames[builtin_row.frames[3] as usize];
+    assert_eq!((value.source, value.line), (None, None));
+    assert_eq!(
+        builtin_row.lines,
+        [Some(2), Some(11), Some(21), None, Some(31), Some(31), None]
+    );
+    let external_row = resolved.stacks.iter().find(|row| row.weight == 1).unwrap();
+    let leaf = &resolved.frames[*external_row.frames.last().unwrap() as usize];
+    assert_eq!(leaf.name, "Wasm.hash");
+    assert_eq!(leaf.kind, ProfileFrameKind::External);
+    assert_eq!((leaf.source, leaf.line), (None, None));
+    // 外部の関数と組込みの関数の葉は呼出しの枠でないので、読んだ枠に数えない。
+    assert_eq!(resolved.frames_read, 3 * 6);
 }

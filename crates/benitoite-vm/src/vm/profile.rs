@@ -78,8 +78,8 @@ impl Default for ProfilerConfig {
 /// 読み取った列の一枠（原型と命令の番号の形。設計書 02-08「Profiler sampling」の列の作り方）。
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum RawFrame {
-    /// 呼出しの枠。`at` はこの枠の位置で、葉では標本の命令、ほかは次の枠を呼んだ命令
-    /// （起動の履歴の最も内側の枠では起動した命令）。記録が無ければ `None`
+    /// 呼出しの枠。`at` はこの枠の位置で、葉では標本の命令、ほかはこの枠が保存した次の命令の一つ前の命令
+    /// （次の枠を呼んだ命令。起動の履歴の最も内側の枠では起動した命令）。位置が無ければ `None`
     Call {
         proto: ProtoIdx,
         at: Option<InstrRef>,
@@ -107,7 +107,7 @@ pub enum SampleLeaf {
 /// 一回の列の読み取りの数。
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub struct StackRead {
-    /// 読んだ呼出しの枠の数（根の側の最後の行のために位置だけを読んだ枠を含む）
+    /// 読んだ呼出しの枠の数
     pub frames_read: u32,
     /// `--profiler-max-frames` で切ったか
     pub truncated: bool,
@@ -205,15 +205,17 @@ impl ProfilerState {
             reader.block(first, len, |i| {
                 let inner = len.checked_sub(1)?.checked_sub(i)?;
                 let frame = frames.get(inner)?;
-                // 最も内側の枠の位置は起動した命令で、ほかは内側の隣の枠が記録した呼んだ命令である。
-                let (at, from_frame) = match inner.checked_sub(1) {
-                    Some(next) => (frames.get(next).and_then(|f| f.call_site), true),
-                    None => (Some(record.spawned_at), false),
+                // 最も内側の枠の位置は起動した命令で、ほかはその枠が保存した位置の一つ前の命令である。
+                // 最も内側の枠の保存した位置は、起動のときにまだ書き戻していないことがあるので読まない。
+                let at = if inner == 0 {
+                    Some(record.spawned_at)
+                } else {
+                    called_at(frame.proto, frame.pc)
                 };
-                Some((frame.proto, at, from_frame))
+                Some((frame.proto, at))
             });
             let last = first.saturating_add(len);
-            reader.task_marker(last);
+            reader.task_marker(last, total);
             first = last;
         }
         let segments = &stack.segments;
@@ -221,18 +223,18 @@ impl ProfilerState {
             let len = segment.calls.len();
             reader.block(first, len, |i| {
                 let frame = segment.calls.get(i)?;
-                let next = segment.calls.get(i.checked_add(1)?).or_else(|| {
-                    segments
-                        .get(index.checked_add(1)?..)?
-                        .iter()
-                        .find_map(|later| later.calls.first())
-                });
-                // 一番上の枠の位置は標本の命令である。
-                let (at, from_frame) = match next {
-                    Some(next) => (next.call_site, true),
-                    None => (Some(leaf), false),
+                let above = i.checked_add(1).is_some_and(|next| next < len)
+                    || segments
+                        .get(index.saturating_add(1)..)
+                        .is_some_and(|later| later.iter().any(|later| !later.calls.is_empty()));
+                // 一番上の枠の位置は標本の命令で、ほかはその枠が保存した位置の一つ前の命令である。一番上の枠の
+                // 保存した位置は、振り分けのループが局所に持つ間は古い。
+                let at = if above {
+                    called_at(frame.proto, frame.pc)
+                } else {
+                    Some(leaf)
                 };
-                Some((frame.proto, at, from_frame))
+                Some((frame.proto, at))
             });
             first = first.saturating_add(len);
         }
@@ -317,6 +319,13 @@ impl ProfilerState {
     }
 }
 
+// 一番上でない枠の位置。枠は呼んだ命令の次の命令を保存しているので、その一つ前が呼んだ命令（`CALL`・`HANDLE`・
+// `PERFORM`・`FORCE`・`UPDATE`・`RESUME` など）である。末尾呼出しが上の枠を置き換えても、この枠の保存した位置は
+// 変わらない（設計書 02-08「Profiler sampling」）。
+fn called_at(proto: ProtoIdx, pc: u32) -> Option<InstrRef> {
+    pc.checked_sub(1).map(|pc| InstrRef { proto, pc })
+}
+
 /// 走っているタスクの、命令 `leaf` の位置の列を読み、重み `weight` の標本として記録する
 /// （設計書 02-08「Profiler sampling」）。測っていなければ何もしない。
 #[doc(hidden)]
@@ -347,10 +356,6 @@ struct Reader<'a> {
 }
 
 impl Reader<'_> {
-    fn is_read(&self, index: usize) -> bool {
-        index < self.root_keep || index >= self.leaf_start
-    }
-
     fn gap_before_leaf_side(&mut self) {
         if self.truncated && !self.gap_written {
             self.out.push(RawFrame::Truncated(self.omitted));
@@ -359,31 +364,27 @@ impl Reader<'_> {
     }
 
     // 番号 `first` から始まる `len` 枠の並びのうち、読む枠だけを添字で引いて書き出す。
-    // `frame(i)` は並びの中の `i` 番目の原型と位置と、位置を次の枠から読んだかを返す。
+    // `frame(i)` は並びの中の `i` 番目の原型と位置を返す。各枠は自分の位置を持つので、読む枠のほかは読まない。
     fn block(
         &mut self,
         first: usize,
         len: usize,
-        frame: impl Fn(usize) -> Option<(ProtoIdx, Option<InstrRef>, bool)>,
+        frame: impl Fn(usize) -> Option<(ProtoIdx, Option<InstrRef>)>,
     ) {
         let end = first.saturating_add(len);
         // 根の側の範囲
         let root_end = end.min(self.root_keep);
         for index in first..root_end {
-            let Some((proto, at, from_frame)) = index.checked_sub(first).and_then(&frame) else {
+            let Some((proto, at)) = index.checked_sub(first).and_then(&frame) else {
                 continue;
             };
             self.frames_read = self.frames_read.saturating_add(1);
-            // 根の側の最後の枠の位置は、読まない次の枠の呼んだ命令の欄を一つ読んで得る。
-            if self.truncated && index.saturating_add(1) == self.root_keep && from_frame {
-                self.frames_read = self.frames_read.saturating_add(1);
-            }
             self.out.push(RawFrame::Call { proto, at });
         }
         // 葉の側の範囲
         let leaf_first = first.max(self.leaf_start).max(root_end);
         for index in leaf_first..end {
-            let Some((proto, at, _)) = index.checked_sub(first).and_then(&frame) else {
+            let Some((proto, at)) = index.checked_sub(first).and_then(&frame) else {
                 continue;
             };
             self.gap_before_leaf_side();
@@ -392,17 +393,18 @@ impl Reader<'_> {
         }
     }
 
-    // 番号 `boundary` の前（起動したタスクの記録の最後の枠の後）に `<task>` を置く。両隣の枠のどちらかを読むときだけ置き、
-    // 両方とも読まないときは `<truncated m>` に含める。
-    fn task_marker(&mut self, boundary: usize) {
-        let before = boundary.checked_sub(1).is_some_and(|i| self.is_read(i));
-        let after = self.is_read(boundary);
-        if before && boundary <= self.root_keep {
+    // 番号 `boundary` の前（起動したタスクの記録の最後の枠の後）に `<task>` を置く。両隣の枠のどちらかを読むときだけ置く
+    // （設計書 02-08「Profiler sampling」の手順 4）。前の枠が根の側なら `<truncated m>` の前、後の枠が葉の側なら
+    // `<truncated m>` の後に置く。記録の後には走っているタスクの枠が必ずあるので、`boundary` は全体の数より小さい。
+    // 両方とも読まないときは示さず、`m` にも数えない。
+    fn task_marker(&mut self, boundary: usize, total: usize) {
+        if boundary >= total {
+            return;
+        }
+        if boundary > 0 && boundary <= self.root_keep {
             self.out.push(RawFrame::Task);
-        } else if after {
+        } else if boundary >= self.leaf_start {
             self.gap_before_leaf_side();
-            self.out.push(RawFrame::Task);
-        } else if before {
             self.out.push(RawFrame::Task);
         }
     }
@@ -541,10 +543,12 @@ fn resolve_frame(
                 ProtoOrigin::StdlibHelper => return Ok(None),
             };
             // 関数とメソッドは定義の位置、ラムダ・`handle`・節・`lazy` は書いた位置を使う。
-            let (source, line) = match prototype.span.or(prototype.definition) {
-                Some(span) => (Some(span.file), span_line(program, span)),
-                None => (None, None),
-            };
+            // ソースと行は両方あるか両方とも無い。
+            let (source, line) = prototype
+                .span
+                .or(prototype.definition)
+                .and_then(|span| Some((Some(span.file), Some(span_line(program, span)?))))
+                .unwrap_or((None, None));
             let position = at
                 .and_then(|at| report::instr_span(program, at))
                 .and_then(|span| span_line(program, span));

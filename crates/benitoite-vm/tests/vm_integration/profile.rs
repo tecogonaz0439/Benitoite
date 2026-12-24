@@ -164,8 +164,8 @@ fn deep_recursion_is_cut_at_the_frame_limit() {
         assert!(names[1..root].iter().all(|name| name == "descend"));
         assert!(names[root + 1..].iter().all(|name| name == "descend"));
         assert_eq!(samples.truncated_stacks, 1);
-        assert_eq!(samples.frames_read, u64::from(limit) + 1);
-        // 根の側の最後の枠の行は、読まない次の枠が記録した呼んだ命令の行。`main` だけなら 11 行目の呼出し、
+        assert_eq!(samples.frames_read, u64::from(limit));
+        // 根の側の最後の枠の行は、その枠が次の枠を呼んだ命令の行。`main` だけなら 11 行目の呼出し、
         // `descend` なら 5 行目の再帰の呼出し。葉は 3 行目の割り算。
         let expected = if root == 1 { 11 } else { 5 };
         assert_eq!(lines[root - 1], Some(expected), "{limit} {depth}");
@@ -212,7 +212,9 @@ end function
         [ProfileFrameKind::Function, ProfileFrameKind::Clause]
     );
     let lines = &samples.stacks[0].lines;
+    // `main` の位置は `main` の中の `handle` の命令（10 行目）で、継続に移した `compute` の中の操作の行ではない。
     // 葉は節の中の割り算（15 行目）。
+    assert_eq!(lines[0], Some(10), "{lines:?}");
     assert_eq!(lines[1], Some(15), "{lines:?}");
     let clause = &samples.frames[samples.stacks[0].frames[1] as usize];
     assert!(clause.line.is_some());
@@ -281,7 +283,152 @@ end function
     assert_eq!(names(&samples), ["main", "countdown"]);
     let lines = &samples.stacks[0].lines;
     assert_eq!(lines[1], Some(3), "{lines:?}");
-    // `main` の位置は次の枠が記録した呼んだ命令（設計書 02-08「Profiler sampling」の手順 1）。
-    // 末尾呼出しで置き換わった後は、その記録は `countdown` の中の末尾呼出し（5 行目）である。
-    assert_eq!(lines[0], Some(5), "{lines:?}");
+    // `main` の位置は `main` が `countdown` を呼んだ命令（10 行目。設計書 02-08「Profiler sampling」の手順 1）。
+    // 末尾呼出しが上の枠を置き換えても、`countdown` の中の末尾呼出しの行にはならない。
+    assert_eq!(lines[0], Some(10), "{lines:?}");
+}
+
+// 関門: 二つの関数をまたぐ末尾呼出しでも、呼んだ側の行はその枠の関数の中にある。
+#[test]
+fn a_tail_call_to_another_function_keeps_the_caller_line() {
+    let samples = sample_at_error(
+        "function b(n: Integer) -> Integer
+  return 10 div n
+end function
+
+function a(n: Integer) -> Integer
+  return b(n - 1)
+end function
+
+function main() -> Result[Unit, String]
+  bind value <- a(1)
+  return Result.Error(Integer.toString(value))
+end function
+",
+        256,
+    );
+    assert_eq!(names(&samples), ["main", "b"]);
+    assert_eq!(samples.stacks[0].lines, [Some(10), Some(2)]);
+}
+
+// 関門: 捕らえた継続を `resume` で再開した本体の中の標本は、節の上に継続の枠が並び、各枠の行はその枠の関数の
+// 中にある（`main` は `handle`、節は `resume`）。`handle` の本体は `compute` を末尾で呼ぶので、`<handle>` の枠は
+// `compute` に置き換わっている。
+#[test]
+fn a_sample_inside_a_resumed_continuation_shows_the_clause_below_it() {
+    let samples = sample_at_error(
+        "effect Ask
+  function ask(value: Integer) -> Integer
+end effect
+
+function compute(n: Integer) -> Integer uses Ask
+  bind got <- ask(n)
+  return 10 div got
+end function
+
+function main() -> Result[Unit, String]
+  bind value <- handle
+    compute(1)
+  with
+    case ask(n) ->
+      bind r <- resume(n - n)
+      r + 1
+  end handle
+  return Result.Error(Integer.toString(value))
+end function
+",
+        256,
+    );
+    let names = names(&samples);
+    assert_eq!(names.len(), 3, "{names:?}");
+    assert_eq!(names[0], "main");
+    assert!(names[1].starts_with("<case "), "{names:?}");
+    assert_eq!(names[2], "compute");
+    assert_eq!(
+        kinds(&samples),
+        [
+            ProfileFrameKind::Function,
+            ProfileFrameKind::Clause,
+            ProfileFrameKind::Function
+        ]
+    );
+    assert_eq!(samples.stacks[0].lines, [Some(11), Some(15), Some(7)]);
+}
+
+// 関門: 標準ライブラリの補助の関数の枠は実際の VM の列でも除き、公開の関数の枠は残す。`List.map` は補助の
+// 関数を末尾で呼ぶので置き換わって残らず、`NonEmptyList.map` は `List.map` を末尾でなく呼ぶので残る。
+#[test]
+fn standard_library_helpers_are_dropped_and_public_functions_remain() {
+    let samples = sample_at_error(
+        "function main() -> Result[Unit, String]
+  bind zero <- String.characterCount(\"\")
+  bind xs <- List.map(xs: [1, 2], f: lambda(value: Integer) -> Integer
+    return value div zero
+  end lambda)
+  return Result.Error(Integer.toString(List.length(xs)))
+end function
+",
+        256,
+    );
+    assert_eq!(names(&samples), ["main", "<lambda>"]);
+    assert_eq!(samples.stacks[0].lines, [Some(3), Some(4)]);
+
+    let samples = sample_at_error(
+        "import Benitoite.Unofficial.NonEmptyList
+function main() -> Result[Unit, String]
+  bind zero <- String.characterCount(\"\")
+  bind xs <- NonEmptyList.map(value: [1, 2], f: lambda(value: Integer) -> Integer
+    return value div zero
+  end lambda)
+  return Result.Error(Integer.toString(List.length(xs)))
+end function
+",
+        256,
+    );
+    assert_eq!(names(&samples), ["main", "NonEmptyList.map", "<lambda>"]);
+    let public = &samples.frames[samples.stacks[0].frames[1] as usize];
+    assert_eq!(public.kind, ProfileFrameKind::Function);
+    assert!(public.source.is_some());
+    assert!(public.line.is_some());
+    let lines = &samples.stacks[0].lines;
+    assert_eq!(lines[0], Some(4));
+    assert!(lines[1].is_some());
+    assert_eq!(lines[2], Some(5));
+}
+
+// 関門: `lazy` の本体は `<lazy>` の枠になり、`with` の解放の枠と `Reference.update` のセルの更新の枠は列に入らない。
+#[test]
+fn lazy_bodies_and_cell_updates_inside_with_show_only_call_frames() {
+    let samples = sample_at_error(
+        "function main() -> Result[Unit, String]
+  bind zero <- String.characterCount(\"\")
+  bind x <- lazy 10 div zero end lazy
+  bind v <- Lazy.force(x)
+  return Result.Error(Integer.toString(v))
+end function
+",
+        256,
+    );
+    assert_eq!(names(&samples), ["main", "<lazy>"]);
+    assert_eq!(
+        kinds(&samples),
+        [ProfileFrameKind::Function, ProfileFrameKind::Lazy]
+    );
+    assert_eq!(samples.stacks[0].lines, [Some(4), Some(3)]);
+
+    let samples = sample_at_error(
+        "function main() -> Unit uses State
+ bind r <- Reference.new(0)
+ with group = TaskGroup.open() do
+  Reference.update(reference: r, f: lambda(value: Integer) -> Integer
+   return 10 div value
+  end lambda)
+ end with
+ return ()
+end function
+",
+        256,
+    );
+    assert_eq!(names(&samples), ["main", "<lambda>"]);
+    assert_eq!(samples.stacks[0].lines, [Some(4), Some(5)]);
 }

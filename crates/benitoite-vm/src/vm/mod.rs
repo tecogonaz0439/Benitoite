@@ -79,6 +79,10 @@ pub struct FrameRecord {
     pub proto: ProtoIdx,
     /// 呼び出した命令。`main` の枠とタスクの最初の枠では `None`
     pub call_site: Option<InstrRef>,
+    /// 枠が保存した次に実行する命令の位置（`CallFrame::pc`）。一番上でない枠では、その枠が次の枠を呼んだ命令の
+    /// 一つ後である。一番上の枠では古いことがあり、読まない。プロファイラの列だけが起動の記録の枠で読む
+    /// （設計書 02-08「Profiler sampling」）。呼出しの履歴の表示は読まない
+    pub pc: u32,
 }
 
 /// タスクの起動の履歴の材料の一段（止まったタスクから最初のタスクへ向かう順）。
