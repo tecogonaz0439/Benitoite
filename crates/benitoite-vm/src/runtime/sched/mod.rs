@@ -38,6 +38,9 @@ pub struct Scheduler {
     task_timers: BTreeMap<TaskId, BTreeSet<(u64, TimerId)>>,
     timer_keys: BTreeMap<TimerId, (u64, TaskId)>,
     external_waiters: usize,
+    /// 測る実行だけ `Some`。待ちを外したタスクとその時刻を、外した順に置く。プロファイラが待ちの時間を締める
+    /// （設計書 02-09「Profiler measurements」）。測らない実行では、待ちを外すたびの分岐一つだけである
+    pub ended: Option<Vec<(TaskId, std::time::Instant)>>,
 }
 
 use self::parts::TaskPicker;
@@ -280,9 +283,16 @@ impl Scheduler {
     pub(crate) fn remove_waiting(&mut self, task: TaskId) -> Option<Waiting> {
         let waiting = self.waiting.remove(&task)?;
         self.unindex_wait(task, waiting.reason);
+        if let Some(ended) = self.ended.as_mut() {
+            ended.push((task, std::time::Instant::now()));
+        }
         Some(waiting)
     }
     pub(crate) fn clear_waiting(&mut self) {
+        if let Some(ended) = self.ended.as_mut() {
+            let now = std::time::Instant::now();
+            ended.extend(self.waiting.keys().map(|&task| (task, now)));
+        }
         self.waiting.clear();
         self.resource_waiters.clear();
         self.external_waiters = 0;

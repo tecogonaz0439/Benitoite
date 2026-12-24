@@ -711,3 +711,66 @@ end function
         }
     }
 }
+
+// 関門: 中断の要求で終わった外部の関数の呼出しも `externals` に数え、待ちの記録も中断の停止の手順で終わった
+// ところまでを数える（設計書 06-01「Run profile」の `externals`・`waits`、02-09「Profiler measurements」）。
+// 時間の大きさは確かめない。
+#[test]
+fn an_interrupted_external_call_is_counted_in_the_profile() {
+    let bytes = wat::parse_str(
+        r#"(component
+        (core module $m (func (export "spin") (loop br 0)))
+        (core instance $i (instantiate $m))
+        (func (export "spin") (canon lift (core func $i "spin"))))"#,
+    )
+    .unwrap();
+    for mode in ["direct", "request"] {
+        let mut process = Process::start_with_resources(
+            r#"
+@external("wasm", "spin.wasm", "spin")
+function spin() -> Unit
+function main() -> Unit uses Console.Write,Clock.Time
+  Console.writeLine("ready")
+  Clock.sleep(1)
+  spin()
+end function
+"#,
+            mode,
+            false,
+            &[("spin.wasm", &bytes)],
+            &[],
+            &["--profiler-output=p.json", "--profiler-time-interval=100us"],
+        );
+        process.await_ready();
+        thread::sleep(Duration::from_millis(200));
+        process.signal("-INT");
+        let status = process.wait();
+        let (_, stderr) = process.output();
+        assert_eq!(status.code(), Some(130), "{mode}: {stderr:?}");
+        let profile: serde_json::Value =
+            serde_json::from_slice(&fs::read(process._directory.0.join("p.json")).unwrap())
+                .unwrap();
+        assert_eq!(
+            profile.pointer("/end").unwrap(),
+            &serde_json::json!({"kind": "interrupted", "exitStatus": 130}),
+            "{mode}"
+        );
+        let externals = profile.pointer("/externals").unwrap().as_array().unwrap();
+        assert_eq!(externals.len(), 1, "{mode}: {externals:?}");
+        let field = |name: &str| profile.pointer(&format!("/externals/0/{name}")).unwrap();
+        assert_eq!(field("name"), "spin", "{mode}");
+        assert_eq!(field("calls"), 1, "{mode}");
+        assert!(
+            field("guestTime").as_u64().unwrap() <= field("time").as_u64().unwrap(),
+            "{mode}"
+        );
+        let waits = profile.pointer("/waits").unwrap();
+        let timers = waits
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|wait| wait.get("reason").is_some_and(|reason| reason == "timer"))
+            .count();
+        assert_eq!(timers, 1, "{mode}: {waits}");
+    }
+}

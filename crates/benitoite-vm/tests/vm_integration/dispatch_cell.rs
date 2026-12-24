@@ -316,3 +316,99 @@ fn division_by_zero_in_update_stops_without_writing_cell() {
     assert!(vm.state.returning.is_none());
     assert!(vm.heap.take_fault().is_none());
 }
+
+// 関門: 版の不一致による呼び直しの冷たい経路で標本を取ると、葉は親枠の `UPDATE` の命令になり、降りた更新関数の
+// `RETURN` の命令にならない。回収からの再開の印は従来どおり働き、予算を二度数えない（設計書 02-08「Profiler
+// sampling」「Mutable cells」）。
+#[test]
+fn a_sample_in_the_update_retry_is_placed_at_the_update_instruction() {
+    use benitoite_vm::vm::profile::{ProfilerConfig, RawFrame, TimeSampling};
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, AtomicU64};
+    let mut b = ProgramBuilder::new();
+    let main = b.proto("main", 0, 3).unwrap();
+    let callback = b.proto("increment", 1, 2).unwrap();
+    b.code(main).unwrap().op(Opcode::Update, 0, 1, 2);
+    b.code(main).unwrap().ret(0);
+    b.loadk(callback, 1, ConstDesc::Int(1)).unwrap();
+    b.code(callback).unwrap().op(Opcode::AddI, 0, 0, 1);
+    b.code(callback).unwrap().ret(0);
+    let program = b.finish(main).unwrap();
+    let config = VmConfig {
+        call_budget: 7,
+        profiler: Some(ProfilerConfig::default()),
+        ..VmConfig::default()
+    };
+    let mut vm = Vm::new(
+        &program,
+        config,
+        stress(),
+        benitoite_std::builtins::funcs::PARTS,
+        None,
+    );
+    let request = Arc::new(AtomicBool::new(true));
+    vm.state.profiler.as_mut().unwrap().time = Some(TimeSampling {
+        request: Arc::clone(&request),
+        ticks: Arc::new(AtomicU64::new(2)),
+        interrupt: Some(Arc::new(AtomicBool::new(false))),
+    });
+    vm.start_main().unwrap();
+    vm.state.frame_mut().unwrap().pc = 1;
+    let update_at = InstrRef { proto: main, pc: 0 };
+    let return_at = InstrRef {
+        proto: callback,
+        pc: 2,
+    };
+    vm.heap.epoch(|ctx| {
+        let cell = ctx.alloc_cell(Value::Int(1));
+        ctx.cell_set(cell, Value::Int(20)).unwrap();
+        let func = ctx.alloc_fields(FieldsKind::Func, callback.0, &[]).unwrap();
+        vm.state.segment_mut().unwrap().others.push(OtherFrame {
+            depth: 1,
+            kind: OtherKind::CellUpdate(CellUpdate {
+                at: update_at,
+                cell: ctx.new_slot(cell),
+                version: 0,
+                func: ctx.new_slot(func),
+            }),
+        });
+        vm.state.meter.grow(1, 0);
+        vm.state.returning = Some(ReturnWork {
+            value: ctx.new_slot(Value::Int(2)),
+            dest: ReturnDest::Reg { segment: 0, reg: 0 },
+            stage: ReturnStage::Wrapping,
+            at: return_at,
+        });
+        // 一度目は印を読まずに回収を求めて戻る。
+        assert!(matches!(
+            handlers::continue_return(&program, &mut vm.state, ctx, None).unwrap(),
+            Control::Collect
+        ));
+        clear_dead_registers(&program, &mut vm.state, ctx).unwrap();
+    });
+    let budget = vm.state.budget;
+    assert_eq!(vm.state.precall_done, Some(return_at));
+    vm.heap.collect(&vm.state);
+    vm.heap.epoch(|ctx| {
+        // 二度目は印を見て標本を取り、同じ呼び直しを続ける。
+        assert!(matches!(
+            handlers::continue_return(&program, &mut vm.state, ctx, Some(&request)).unwrap(),
+            Control::Reload
+        ));
+    });
+    assert_eq!(vm.state.budget, budget);
+    assert!(vm.state.precall_done.is_none());
+    assert!(vm.state.stopping.is_none());
+    assert!(!request.load(std::sync::atomic::Ordering::Relaxed));
+    let samples = vm.state.profiler.as_ref().unwrap().raw_samples();
+    assert_eq!(
+        samples,
+        [(
+            vec![RawFrame::Call {
+                proto: main,
+                at: Some(update_at),
+            }],
+            2
+        )]
+    );
+}

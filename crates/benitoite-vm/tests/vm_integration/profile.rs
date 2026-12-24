@@ -538,3 +538,188 @@ fn an_interrupt_request_under_time_sampling_stops_and_samples_the_shutdown_start
     assert_eq!(names(&samples), ["main"]);
     assert_eq!(samples.stacks[0].lines, [Some(5)]);
 }
+
+// 関門: 停止の手順の始めの刻みが 0 でも、手順の間に刻みが届けば、始めに読んだ列の読み取りを一度だけ数える
+// （`taken`・`framesRead`。設計書 02-08「Profiler sampling」の Shutdown）。
+#[test]
+fn a_shutdown_start_without_ticks_is_counted_once_when_ticks_arrive_later() {
+    let source = "function f(n: Integer) -> Integer\n  return n + 1\nend function\nfunction main() -> Unit\n  bind _ <- f(1)\n  return ()\nend function\n";
+    let (step, mut profiler) = run_with_ticks(source, 0, true);
+    assert!(
+        matches!(&step, VmStep::Stopped(end) if matches!(end.reason, StopReason::Interrupted)),
+        "{step:?}"
+    );
+    profiler
+        .time
+        .as_ref()
+        .unwrap()
+        .ticks
+        .store(3, std::sync::atomic::Ordering::Relaxed);
+    profiler.finish_shutdown();
+    let program = compiled(source);
+    let samples = profiler.resolve(&program).unwrap();
+    assert_eq!((samples.count, samples.taken, samples.late), (3, 1, 0));
+    assert!(samples.frames_read > 0);
+    assert_eq!(samples.truncated_stacks, 0);
+    assert_eq!(names(&samples), ["main"]);
+    assert_eq!(samples.stacks[0].lines, [Some(5)]);
+}
+
+// 印と刻みを置き、筋書きの口 `hook` を切り替えの境に付けて動かす。`mode` は IO の方式。
+fn run_profiled(
+    source: &str,
+    heap: HeapConfig,
+    request_flag: bool,
+    ticks: u64,
+    mode: ExecMode,
+    hook: Option<Box<benitoite_vm::vm::state::TestBoundary>>,
+) -> (VmStep, benitoite_vm::vm::profile::ProfilerState) {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, AtomicU64};
+    let program = compiled(source);
+    let config = VmConfig {
+        profiler: Some(ProfilerConfig::default()),
+        ..VmConfig::default()
+    };
+    let mut vm = Vm::new(
+        &program,
+        config,
+        heap,
+        benitoite_std::builtins::funcs::PARTS,
+        None,
+    );
+    let request = Arc::new(AtomicBool::new(request_flag));
+    vm.state.profiler.as_mut().unwrap().time = Some(benitoite_vm::vm::profile::TimeSampling {
+        request: Arc::clone(&request),
+        ticks: Arc::new(AtomicU64::new(ticks)),
+        interrupt: Some(Arc::new(AtomicBool::new(false))),
+    });
+    vm.state.scheduling.test_boundary = hook;
+    vm.start_main().unwrap();
+    let mut services = io();
+    services.rt.interrupt = Box::new(RequestFlag(Arc::clone(&request)));
+    let step = loop {
+        match vm.run(services.runtime(mode)) {
+            VmStep::Requests(ids) => {
+                for id in ids {
+                    vm.serve_request(&mut services.rt, id);
+                }
+            }
+            step @ (VmStep::Finished(_) | VmStep::Stopped(_)) => break step,
+        }
+    };
+    let mut profiler = *vm.state.profiler.take().unwrap();
+    profiler.finish_shutdown();
+    profiler.finish_waits(&mut vm.state.scheduler);
+    (step, profiler)
+}
+
+// 関門: 直ちに終わった組込みの関数の後の読み込みは、組込みの関数を葉にした列に刻みを付ける。`late` は数えない
+// （設計書 02-08「Profiler sampling」）。
+#[test]
+fn a_sample_after_a_builtin_has_the_builtin_as_its_leaf() {
+    let source = "function main() -> Unit\n  bind n <- String.characterCount(\"abc\")\n  return ()\nend function\n";
+    let (step, profiler) = run_profiled(
+        source,
+        HeapConfig::default(),
+        true,
+        3,
+        ExecMode::Direct,
+        None,
+    );
+    assert!(matches!(step, VmStep::Finished(_)), "{step:?}");
+    let program = compiled(source);
+    let samples = profiler.resolve(&program).unwrap();
+    assert_eq!((samples.count, samples.taken, samples.late), (3, 1, 0));
+    assert_eq!(
+        kinds(&samples),
+        [ProfileFrameKind::Function, ProfileFrameKind::Builtin]
+    );
+    assert_eq!(names(&samples)[0], "main");
+    assert_eq!(samples.stacks[0].lines, [Some(2), None]);
+}
+
+// 関門: 回収の間に溜まった刻みは、回収を求めた位置の列に `<gc>` の葉を足して付ける（設計書 02-08
+// 「Profiler sampling」の Collection）。標本の要求の印を立てないので、切替えの位置では刻みを取らない。
+#[test]
+fn ticks_during_a_collection_get_a_gc_leaf() {
+    let source = "function build(n: Integer, xs: List[Integer]) -> List[Integer]\n  return if n = 0 then\n    xs\n  else\n    build(n: n - 1, xs: List.append(xs: xs, x: n))\n  end if\nend function\nfunction main() -> Unit\n  bind xs <- build(n: 20, xs: [])\n  return ()\nend function\n";
+    let heap = HeapConfig {
+        stress: true,
+        ..HeapConfig::default()
+    };
+    let (step, profiler) = run_profiled(source, heap, false, 4, ExecMode::Direct, None);
+    assert!(matches!(step, VmStep::Finished(_)), "{step:?}");
+    let program = compiled(source);
+    let samples = profiler.resolve(&program).unwrap();
+    assert_eq!((samples.count, samples.taken, samples.late), (4, 1, 0));
+    let kinds = kinds(&samples);
+    assert_eq!(kinds.last(), Some(&ProfileFrameKind::Gc), "{kinds:?}");
+    assert_eq!(names(&samples)[0], "main");
+}
+
+// 関門: idle の間に溜まった刻みは捨て、待ちは理由と待つ命令の列で数える（設計書 02-08「Profiler sampling」の
+// Idle と Parking、02-09「Profiler measurements」）。どちらの IO の方式でも、時間を待つ待ちが一つ残る。要求と
+// 応答の形では、応答の待ちも残る。
+#[test]
+fn ticks_during_idle_are_discarded_and_the_timer_wait_is_recorded() {
+    use benitoite_vm::vm::profile::WaitKind;
+    use std::sync::atomic::Ordering;
+    let source = "import Benitoite.Unofficial.IO.Clock\nfunction main() -> Unit uses Clock.Time\n  Clock.sleep(1)\nend function\n";
+    let program = compiled(source);
+    for mode in [ExecMode::Direct, ExecMode::Request] {
+        let mut once = false;
+        let hook: Box<benitoite_vm::vm::state::TestBoundary> = Box::new(move |state, _| {
+            // 走れるタスクが無い境（この後で idle に入る）で、一度だけ刻みを置く。
+            if !once && state.scheduler.ready.is_empty() {
+                once = true;
+                if let Some(time) = state
+                    .profiler
+                    .as_ref()
+                    .and_then(|profiler| profiler.time.as_ref())
+                {
+                    time.ticks.store(50, Ordering::Relaxed);
+                }
+            }
+            Ok(())
+        });
+        let (step, profiler) =
+            run_profiled(source, HeapConfig::default(), false, 0, mode, Some(hook));
+        assert!(matches!(step, VmStep::Finished(_)), "{mode:?}: {step:?}");
+        let samples = profiler.resolve(&program).unwrap();
+        assert_eq!((samples.count, samples.taken), (0, 0), "{mode:?}");
+        let timers: Vec<_> = samples
+            .waits
+            .iter()
+            .filter(|wait| wait.kind == WaitKind::Timer)
+            .collect();
+        assert_eq!(timers.len(), 1, "{mode:?}: {:?}", samples.waits);
+        assert_eq!(timers[0].count, 1);
+        let frames: Vec<(&str, ProfileFrameKind)> = timers[0]
+            .frames
+            .iter()
+            .map(|&i| {
+                let frame = &samples.frames[i as usize];
+                (frame.name.as_str(), frame.kind)
+            })
+            .collect();
+        assert_eq!(frames[0], ("main", ProfileFrameKind::Function), "{mode:?}");
+        assert_eq!(
+            frames.last().unwrap().1,
+            ProfileFrameKind::Builtin,
+            "{mode:?}"
+        );
+        assert_eq!(timers[0].lines[0], Some(3));
+        let responses = samples
+            .waits
+            .iter()
+            .filter(|wait| wait.kind == WaitKind::Response)
+            .count();
+        assert_eq!(
+            responses,
+            usize::from(mode == ExecMode::Request),
+            "{mode:?}: {:?}",
+            samples.waits
+        );
+    }
+}

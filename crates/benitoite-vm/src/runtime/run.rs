@@ -723,6 +723,7 @@ pub fn run_vm_entry(
     let wall = execution.elapsed();
     if let Some(profiler) = vm.state.profiler.as_deref_mut() {
         profiler.finish_shutdown();
+        profiler.finish_waits(&mut vm.state.scheduler);
     }
     if let Some(sampler) = sampler.as_mut() {
         sampler.stop();

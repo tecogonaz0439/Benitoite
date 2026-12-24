@@ -445,6 +445,7 @@ pub(crate) fn flag_raised(
     if super::profile::sample_at_switch_point(state, at) {
         return Ok(false);
     }
+    super::profile::note_stop_at(state, at);
     interrupt_call(state, locals)?;
     Ok(true)
 }
@@ -463,7 +464,23 @@ fn switch_point_call(
         locals.save(state.frame_mut()?);
         return Ok(Control::Reload);
     }
+    super::profile::note_stop_at(state, at);
     interrupt_call(state, Some(locals))
+}
+
+// 組込みの関数の後の読み込みで印を見たときの冷たい経路。標本を取るか、何もせずに戻る。停止の手順に入らない
+// （設計書 02-08「Profiler sampling」）。
+#[cold]
+#[inline(never)]
+fn builtin_flag_raised(state: &mut RunState, locals: &LoopLocals<'_>, instr: Instr) {
+    super::profile::sample_after_builtin(
+        state,
+        InstrRef {
+            proto: locals.proto,
+            pc: locals.pc,
+        },
+        super::profile::SampleLeaf::Builtin(BuiltinRefIdx(u32::from(instr.b()))),
+    );
 }
 
 // 中断の停止処理を通常の呼び出しへ展開しない（設計書 02-08「Task switching」）。
@@ -825,6 +842,17 @@ pub fn execute<'p, 'e>(
                     BuiltinServices { rt },
                     state.builtins,
                 )?;
+                if let BuiltinEnd::Value = end {
+                    // 直ちに終わった組込みの関数の後の読み込み。測らないときも印を一度読む
+                    // （設計書 02-08「Profiler sampling」）。
+                    if cursor
+                        .interrupt
+                        .is_some_and(|flag| flag.load(Ordering::Relaxed))
+                    {
+                        builtin_flag_raised(state, locals, instr);
+                    }
+                    return Ok(after_alloc(state, ctx));
+                }
                 return finish_builtin(state, ctx, locals, end);
             }
             Opcode::Con | Opcode::ConR => {
@@ -1389,7 +1417,18 @@ fn external_call(
         .ok_or_else(|| missing("external host not provided"))?;
     state.external_started = true;
     let interrupt = state.external_interrupt.take();
+    // 測るときだけ、呼出しの時間を測る（設計書 02-09「Profiler measurements」）。
+    let started = state.profiler.is_some().then(std::time::Instant::now);
     let called = host.call(interrupt, &program.externals, operands.external, ctx, &args);
+    if let Some(started) = started {
+        let elapsed = started.elapsed();
+        let guest = host.take_guest_nanos();
+        let at = InstrRef {
+            proto: cursor.locals.proto,
+            pc: cursor.locals.pc,
+        };
+        super::profile::after_external(state, at, operands.external, elapsed, guest);
+    }
     // 外の関数の中で記録した不具合は、外の関数が返した結果（中断を含む）を停止の理由にする前に、先に理由にする
     // （機能 `heap-safe`）。
     #[cfg(feature = "heap-safe")]
@@ -1403,7 +1442,14 @@ fn external_call(
             write(ctx, window, operands.result, value)?;
             finish_builtin(state, ctx, &mut cursor.locals, BuiltinEnd::Value)
         }
-        Err(ExternalFailure::Interrupted) => interrupt_call(state, Some(&cursor.locals)),
+        Err(ExternalFailure::Interrupted) => {
+            let at = InstrRef {
+                proto: cursor.locals.proto,
+                pc: cursor.locals.pc,
+            };
+            super::profile::note_stop_at(state, at);
+            interrupt_call(state, Some(&cursor.locals))
+        }
         Err(ExternalFailure::Stop(stop)) => Err(stop),
     }
 }
@@ -2282,6 +2328,10 @@ impl<'p> Vm<'p> {
         if let Some(parts) = self.state.scheduling.test_parts.take() {
             rt.parts = parts;
         }
+        // 外の実行器へ戻っていた間は idle（設計書 02-09「Profiler measurements」）。
+        if self.state.profiler.is_some() {
+            super::profile::resume_from_executor(&mut self.state, rt.dispatcher.direct());
+        }
         if !rt.main_announced
             && let Some(main) = self.state.scheduling.main
         {
@@ -2332,6 +2382,10 @@ impl<'p> Vm<'p> {
             match exit {
                 super::dispatch::LoopExit::Collect => {
                     self.heap.collect(&self.state);
+                    // 回収の間の刻みを `<gc>` の葉で記録する（設計書 02-08「Profiler sampling」の Collection）。
+                    if self.state.profiler.is_some() {
+                        super::profile::after_collection(&mut self.state);
+                    }
                     if let Some(fault) = self.heap.take_fault() {
                         #[cfg(feature = "heap-safe")]
                         self.state.heap_fault(
@@ -2356,6 +2410,11 @@ impl<'p> Vm<'p> {
                 }
                 super::dispatch::LoopExit::Return => {
                     if let Some(step) = &self.state.step {
+                        if matches!(step, VmStep::Requests(_)) && self.state.profiler.is_some() {
+                            let step = step.clone();
+                            super::profile::return_to_executor(&mut self.state);
+                            return step;
+                        }
                         return step.clone();
                     }
                     self.state.fail(

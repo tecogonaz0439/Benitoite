@@ -79,6 +79,10 @@ pub fn slow_path_end(state: &mut RunState, initial: u32) -> Result<bool, Stop> {
 #[doc(hidden)]
 pub fn park(state: &mut RunState, reason: WaitReason) -> Result<Control, Stop> {
     state.scheduler.check_park(state.current_task)?;
+    // 待ちの始まりの列と刻み（測るときだけ。設計書 02-08「Profiler sampling」の Parking）。
+    if state.profiler.is_some() {
+        crate::vm::profile::on_park(state, reason);
+    }
     state.scheduler.park(state.current_task, reason);
     state.scheduling.switch = Some(Switch::Park);
     Ok(Control::Return)
@@ -321,7 +325,11 @@ fn switch_inner(
             begin_stop_all(state, ctx)?;
             continue;
         }
-        match rt.parts.workers.idle(state.scheduler.next_deadline()) {
+        // idle の時間と、idle の前と間の刻みを捨てること（設計書 02-08「Profiler sampling」の Idle）。
+        crate::vm::profile::idle_begin(state);
+        let woke = rt.parts.workers.idle(state.scheduler.next_deadline());
+        crate::vm::profile::idle_end(state);
+        match woke {
             crate::runtime::sched::parts::IdleWake::Progress => {}
             crate::runtime::sched::parts::IdleWake::Interrupted => {
                 if state.stopping.is_none() && rt.interrupt.requested() {
@@ -494,6 +502,17 @@ pub(super) fn dispatch(
                 instr.a(),
                 value,
             )?;
+            // 直ちに終わった組込みの関数の後の読み込み（設計書 02-08「Profiler sampling」）。
+            if cursor
+                .interrupt
+                .is_some_and(|flag| flag.load(Ordering::Relaxed))
+            {
+                crate::vm::profile::sample_after_builtin(
+                    state,
+                    at,
+                    crate::vm::profile::SampleLeaf::Builtin(BuiltinRefIdx(u32::from(instr.b()))),
+                );
+            }
             Ok(after_alloc(state, ctx))
         }
         Reply::Wait(WaitRequest::State(wait)) => {
@@ -1069,7 +1088,7 @@ pub(super) fn begin_stop_all(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> Res
         return Ok(());
     }
     // 停止の手順の始めの列と刻み（`time` の形だけ。設計書 02-08「Profiler sampling」）。
-    crate::vm::profile::sample_at_shutdown_start(state);
+    crate::vm::profile::sample_at_shutdown_start(state, ctx);
     state.scheduling.stopping = true;
     state.scheduling.expire_io = true;
     state.scheduling.deliveries.clear();

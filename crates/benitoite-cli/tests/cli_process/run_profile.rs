@@ -97,9 +97,7 @@ fn assert_profile_shape(profile: &Value, context: &str) {
     assert_eq!(profile["command"], "run", "{context}");
     assert_eq!(profile["tests"], Value::Null, "{context}");
     assert!(profile["producer"].is_object(), "{context}");
-    for field in ["waits", "operations", "externals"] {
-        assert_eq!(profile[field], json!([]), "{context}: {field}");
-    }
+    assert_eq!(profile["operations"], json!([]), "{context}");
     let totals = &profile["totals"];
     for field in ["wall", "running", "idle", "gc", "external", "collections"] {
         assert!(totals[field].is_u64(), "{context}: totals.{field}");
@@ -220,6 +218,115 @@ fn assert_profile_shape(profile: &Value, context: &str) {
         .collect();
     assert_eq!(profile["summary"], Value::Array(expected), "{context}");
     assert!(profile["truncatedStacks"].is_u64(), "{context}");
+    assert_waits_shape(profile, frames.len(), context);
+    assert_externals_shape(profile, context);
+}
+
+// 06-01 の待つ理由の順
+const REASONS: [&str; 9] = [
+    "worker",
+    "timer",
+    "readiness",
+    "output",
+    "lend",
+    "release",
+    "taskEnd",
+    "lazy",
+    "response",
+];
+
+fn reason_rank(reason: &Value) -> usize {
+    REASONS
+        .iter()
+        .position(|name| reason == name)
+        .unwrap_or_else(|| panic!("unknown wait reason {reason}"))
+}
+
+// `waits` の欄の形と順。理由と列の組は一つずつで、数は正、時間の降順、同じなら理由の順、列の順。
+fn assert_waits_shape(profile: &Value, frames: usize, context: &str) {
+    let waits = profile["waits"].as_array().unwrap();
+    let mut seen = HashSet::new();
+    for wait in waits {
+        let (indices, lines) = stack_key(&wait["stack"]);
+        assert_eq!(indices.len(), lines.len(), "{context}: {wait}");
+        assert!(
+            indices
+                .iter()
+                .all(|&index| usize::try_from(index).unwrap() < frames),
+            "{context}: {wait}"
+        );
+        assert!(wait["count"].as_u64().unwrap() > 0, "{context}: {wait}");
+        assert!(wait["time"].is_u64(), "{context}: {wait}");
+        assert!(
+            seen.insert((reason_rank(&wait["reason"]), indices, lines)),
+            "{context}: duplicate wait"
+        );
+    }
+    for pair in waits.windows(2) {
+        let (a, b) = (pair[0]["time"].as_u64(), pair[1]["time"].as_u64());
+        let order = (
+            reason_rank(&pair[0]["reason"]),
+            stack_key(&pair[0]["stack"]),
+        ) < (
+            reason_rank(&pair[1]["reason"]),
+            stack_key(&pair[1]["stack"]),
+        );
+        assert!(a > b || (a == b && order), "{context}: waits out of order");
+    }
+}
+
+// `externals` の欄の形と順。時間の降順、同じなら名前の順。`guestTime` は `time` を超えない。
+fn assert_externals_shape(profile: &Value, context: &str) {
+    let externals = profile["externals"].as_array().unwrap();
+    for external in externals {
+        assert!(external["name"].is_string(), "{context}: {external}");
+        assert!(external["calls"].as_u64().unwrap() > 0, "{context}");
+        assert!(
+            external["guestTime"].as_u64().unwrap() <= external["time"].as_u64().unwrap(),
+            "{context}: {external}"
+        );
+        assert!(
+            external["time"].as_u64().unwrap() <= profile["totals"]["external"].as_u64().unwrap(),
+            "{context}: {external}"
+        );
+    }
+    for pair in externals.windows(2) {
+        let (a, b) = (pair[0]["time"].as_u64(), pair[1]["time"].as_u64());
+        assert!(
+            a > b || (a == b && pair[0]["name"].as_str() < pair[1]["name"].as_str()),
+            "{context}: externals out of order"
+        );
+    }
+}
+
+fn frame_names(profile: &Value) -> Vec<String> {
+    profile["frames"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|frame| frame["name"].as_str().unwrap().to_owned())
+        .collect()
+}
+
+// 理由 `reason` の待ちの列の、枠の名前の並び。
+fn wait_stacks(profile: &Value, reason: &str) -> Vec<(Vec<String>, u64)> {
+    let names = frame_names(profile);
+    profile["waits"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|wait| wait["reason"] == reason)
+        .map(|wait| {
+            (
+                stack_key(&wait["stack"])
+                    .0
+                    .into_iter()
+                    .map(|index| names[usize::try_from(index).unwrap()].clone())
+                    .collect(),
+                wait["count"].as_u64().unwrap(),
+            )
+        })
+        .collect()
 }
 
 fn stage_names(profile: &Value) -> Vec<&str> {
@@ -471,5 +578,236 @@ fn a_profile_that_cannot_be_written_leaves_the_exit_status_unchanged() {
         );
         assert!(stderr.ends_with('\n'), "{script}: {stderr}");
         assert_eq!(stderr.lines().count(), 1, "{script}: {stderr}");
+    }
+}
+
+// `main` が返った後の最後の出力の転送が失敗した実行（読み手の閉じた管）は、終了状態 1 の実行時の誤りである
+// （06-01「Run profile」の `end`）。
+#[cfg(unix)]
+#[test]
+fn a_final_flush_failure_after_main_returns_ends_as_a_runtime_error() {
+    let directory = TestDirectory::new();
+    directory.write(
+        "write.bnt",
+        "import Benitoite.Unofficial.IO.Console\nfunction main() -> Unit uses Console.Write\n  Console.writeLine(\"one\")\nend function\n",
+    );
+    for sampling in ["--profiler-sampling=time", "--profiler-sampling=calls"] {
+        let (reader, writer) = std::io::pipe().unwrap();
+        drop(reader);
+        let output = Command::new(env!("CARGO_BIN_EXE_benitoite"))
+            .current_dir(directory.path())
+            .env_remove("BENITOITE_DEV_PANIC")
+            .args(["run", "--profiler-output=p.json", sampling, "write.bnt"])
+            .stdout(Stdio::from(writer))
+            .stderr(Stdio::piped())
+            .output()
+            .unwrap();
+        assert_eq!(exit_code(&output), 1, "{sampling}: {output:?}");
+        let profile = read_profile(directory.path());
+        assert_profile_shape(&profile, sampling);
+        assert_eq!(
+            profile["end"],
+            json!({"kind": "runtimeError", "exitStatus": 1}),
+            "{sampling}"
+        );
+    }
+}
+
+// 待ちは理由と待ち始めた列で数え、取り消しや停止の手順で終わった待ちも数える。どちらの IO の方式でも同じ理由の
+// 待ちが残り、要求と応答の形だけが `response` の待ちを持つ（06-01「Run profile」の `waits`、02-09「Profiler
+// measurements」）。時間の大きさは確かめない。
+#[test]
+fn waits_are_recorded_per_reason_and_stack_in_both_io_modes() {
+    let directory = TestDirectory::new();
+    directory.write("input.txt", "line\n");
+    directory.write(
+        "waits.bnt",
+        "\
+import Benitoite.Unofficial.IO.Clock
+import Benitoite.Unofficial.IO.File
+function nap() -> Unit uses Clock.Time
+  Clock.sleep(2)
+end function
+function main() -> Unit uses Clock.Time, File.Read
+  bind _ <- Task.all([lambda() return nap() end lambda, lambda() return nap() end lambda])
+  bind _ <- File.readText(\"input.txt\")
+  return ()
+end function
+",
+    );
+    directory.write(
+        "cancelled.bnt",
+        "\
+import Benitoite.Unofficial.IO.Clock
+function main() -> Result[Unit, String] uses Clock.Time
+  bind _ <- Task.all([lambda()
+    Clock.sleep(3600000)
+    return 0
+  end lambda, lambda()
+    Clock.sleep(1)
+    return 1 div 0
+  end lambda])
+  return Result.Ok(())
+end function
+",
+    );
+    directory.write(
+        "exited.bnt",
+        "\
+import Benitoite.Unofficial.IO.Clock
+import Benitoite.Unofficial.IO.Process
+function main() -> Unit uses Clock.Time, Process.Exit
+  bind _ <- Task.all([lambda() return Clock.sleep(3600000) end lambda, lambda()
+    Clock.sleep(1)
+    return Process.exit(4)
+  end lambda])
+  return ()
+end function
+",
+    );
+    for mode in ["direct", "request"] {
+        let output = command()
+            .current_dir(directory.path())
+            .env("BENITOITE_DEV_IO_MODE", mode)
+            .args([
+                "run",
+                "--profiler-output=p.json",
+                "--profiler-time-interval=100us",
+                "waits.bnt",
+            ])
+            .output()
+            .unwrap();
+        assert_eq!(exit_code(&output), 0, "{mode}: {output:?}");
+        let profile = read_profile(directory.path());
+        assert_profile_shape(&profile, mode);
+        assert!(profile["totals"]["idle"].as_u64().unwrap() > 0, "{mode}");
+        // 二つのタスクが `nap` の中で時間を待ち、`main` が二つの終わりを待つ。
+        let timers = wait_stacks(&profile, "timer");
+        assert_eq!(timers.len(), 1, "{mode}: {timers:?}");
+        assert_eq!(timers[0].1, 2, "{mode}");
+        assert_eq!(timers[0].0[0], "main", "{mode}");
+        assert!(
+            timers[0].0.contains(&"<task>".to_owned()),
+            "{mode}: {timers:?}"
+        );
+        assert!(
+            timers[0].0.contains(&"nap".to_owned()),
+            "{mode}: {timers:?}"
+        );
+        let ends = wait_stacks(&profile, "taskEnd");
+        assert_eq!(
+            ends.iter().map(|(_, count)| count).sum::<u64>(),
+            1,
+            "{mode}"
+        );
+        assert_eq!(ends[0].0[0], "main", "{mode}");
+        assert!(
+            !wait_stacks(&profile, "worker").is_empty(),
+            "{mode}: {}",
+            profile["waits"]
+        );
+        let responses = wait_stacks(&profile, "response");
+        assert_eq!(
+            responses.is_empty(),
+            mode == "direct",
+            "{mode}: {responses:?}"
+        );
+
+        for (script, status, kind) in [
+            ("cancelled.bnt", 1, "runtimeError"),
+            ("exited.bnt", 4, "exit"),
+        ] {
+            let context = format!("{mode} {script}");
+            let output = command()
+                .current_dir(directory.path())
+                .env("BENITOITE_DEV_IO_MODE", mode)
+                .args(["run", "--profiler-output=p.json", script])
+                .output()
+                .unwrap();
+            assert_eq!(exit_code(&output), status, "{context}: {output:?}");
+            let profile = read_profile(directory.path());
+            assert_profile_shape(&profile, &context);
+            assert_eq!(profile["end"]["kind"], kind, "{context}");
+            // 長く眠るタスクの待ちは、取り消しか停止の手順で終わったところまでを数える。
+            let timers = wait_stacks(&profile, "timer");
+            assert_eq!(
+                timers.iter().map(|(_, count)| count).sum::<u64>(),
+                2,
+                "{context}: {timers:?}"
+            );
+        }
+    }
+}
+
+// 外部の関数の呼出しは、値で返った呼出しもトラップで終わった呼出しも数え、標本の葉は外部の関数になる
+// （06-01「Run profile」の `externals`、02-08「Profiler sampling」）。
+#[test]
+fn external_calls_are_counted_with_their_guest_time() {
+    let directory = TestDirectory::new();
+    let spin = wat::parse_str(
+        r#"(component
+        (core module $m
+          (func (export "work") (param i64) (result i64)
+            (local $i i64)
+            (loop $l
+              (local.set $i (i64.add (local.get $i) (i64.const 1)))
+              (br_if $l (i64.lt_s (local.get $i) (local.get 0))))
+            (local.get $i))
+          (func (export "fail") unreachable))
+        (core instance $i (instantiate $m))
+        (func (export "work") (param "n" s64) (result s64) (canon lift (core func $i "work")))
+        (func (export "fail") (canon lift (core func $i "fail"))))"#,
+    )
+    .unwrap();
+    fs::write(directory.path().join("spin.wasm"), &spin).unwrap();
+    directory.write(
+        "externals.bnt",
+        "\
+@external(\"wasm\", \"spin.wasm\", \"work\")
+function work(n: Integer) -> Integer
+function main() -> Unit
+  bind a <- work(200000)
+  bind b <- work(200000)
+  bind c <- work(200000)
+  return ()
+end function
+",
+    );
+    directory.write(
+        "trap.bnt",
+        "\
+@external(\"wasm\", \"spin.wasm\", \"fail\")
+function fail() -> Unit
+function main() -> Unit
+  fail()
+end function
+",
+    );
+    for (script, status, name, calls) in
+        [("externals.bnt", 0, "work", 3), ("trap.bnt", 1, "fail", 1)]
+    {
+        let output = profiled(
+            directory.path(),
+            &["--profiler-output=p.json", "--profiler-time-interval=100us"],
+            script,
+        );
+        assert_eq!(exit_code(&output), status, "{script}: {output:?}");
+        let profile = read_profile(directory.path());
+        assert_profile_shape(&profile, script);
+        let externals = profile["externals"].as_array().unwrap();
+        assert_eq!(externals.len(), 1, "{script}: {externals:?}");
+        assert_eq!(externals[0]["name"], name, "{script}");
+        assert_eq!(externals[0]["calls"], calls, "{script}");
+        // 外部の関数の枠は、標本の列の葉にだけ現れる。
+        let frames = profile["frames"].as_array().unwrap();
+        for stack in profile["samples"]["stacks"].as_array().unwrap() {
+            let (indices, _) = stack_key(stack);
+            for (position, index) in indices.iter().enumerate() {
+                if frames[usize::try_from(*index).unwrap()]["kind"] == "external" {
+                    assert_eq!(position + 1, indices.len(), "{script}: {stack}");
+                    assert_eq!(frames[usize::try_from(*index).unwrap()]["name"], name);
+                }
+            }
+        }
     }
 }

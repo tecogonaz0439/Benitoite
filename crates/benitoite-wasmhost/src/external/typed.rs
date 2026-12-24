@@ -82,8 +82,7 @@ where
     let typed = func
         .typed::<P, R>(&*store)
         .map_err(|e| CallError::Stop(Stop::Internal(e.to_string())))?;
-    typed
-        .call(&mut *store, params)
+    super::runtime::timed(store, |store| typed.call(store, params))
         .map(out)
         .map_err(CallError::Call)
 }

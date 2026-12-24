@@ -118,7 +118,12 @@ impl RunState {
             inherited: Vec::new(),
             returning: None,
             unwinding: None,
-            scheduler: Box::default(),
+            // 測る実行だけ、スケジューラが待ちの終わりを記録する（設計書 02-09「Profiler measurements」）。
+            scheduler: {
+                let mut scheduler = Box::<Scheduler>::default();
+                scheduler.ended = config.profiler.map(|_| Vec::new());
+                scheduler
+            },
             resources: Box::default(),
             call_budget: config.call_budget,
             tasks: Box::default(),

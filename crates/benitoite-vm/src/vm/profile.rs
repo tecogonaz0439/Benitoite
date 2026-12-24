@@ -11,15 +11,20 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering, fence};
+use std::time::Instant;
 
 use benitoite_core::base::FileId;
 use benitoite_core::bytecode::program::{BuiltinRefIdx, CompiledProgram, ProtoIdx, ProtoOrigin};
 use benitoite_core::diag::FrameName;
 
-use super::frame::TaskStack;
+use super::frame::{CallFrame, TaskStack};
 use super::state::{RunState, SpawnHistory};
-use super::{InstrRef, SpawnRecord, StopReason};
+use super::task::{TaskObj, WaitReason};
+use super::{InstrRef, SpawnRecord, StopReason, TaskId};
+use crate::runtime::heap::NoGcCtx;
 use crate::runtime::report;
+use crate::runtime::sched::Scheduler;
+use benitoite_core::bytecode::instr::Opcode;
 
 /// 呼出しの列の標本の取り方（`--profiler-sampling`）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -96,6 +101,9 @@ pub enum RawFrame {
     External(u32),
     /// 回収の葉（`<gc>`）
     Gc,
+    /// 命令が組込みの関数を呼ぶ（`PRIM`・`IO`）なら、その関数の葉。ほかの命令なら葉を足さない。待ちの位置の列に
+    /// 使う（待つ命令は組込みの関数のことも `FORCE` などのこともある。設計書 02-08「Profiler sampling」の Parking）
+    BuiltinAt(InstrRef),
 }
 
 /// 列の葉に足す、呼出しの枠でない葉（設計書 02-08「Profiler sampling」）。
@@ -104,6 +112,83 @@ pub enum SampleLeaf {
     Builtin(BuiltinRefIdx),
     External(u32),
     Gc,
+    BuiltinAt(InstrRef),
+}
+
+/// 待つ理由の種類（設計書 06-01「Run profile」の `waits.reason`）。並びは同節の順。
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub enum WaitKind {
+    Worker,
+    Timer,
+    Readiness,
+    Output,
+    Lend,
+    Release,
+    TaskEnd,
+    Lazy,
+    Response,
+}
+
+impl WaitKind {
+    /// スケジューラの待つ理由の種類
+    pub fn of(reason: WaitReason) -> WaitKind {
+        match reason {
+            WaitReason::Worker(_) => WaitKind::Worker,
+            WaitReason::Timer(_) => WaitKind::Timer,
+            WaitReason::Readiness(_) => WaitKind::Readiness,
+            WaitReason::Output(..) => WaitKind::Output,
+            WaitReason::Lend(_) => WaitKind::Lend,
+            WaitReason::Release(_) => WaitKind::Release,
+            WaitReason::TaskEnd(_) => WaitKind::TaskEnd,
+            WaitReason::Lazy => WaitKind::Lazy,
+            WaitReason::Response => WaitKind::Response,
+        }
+    }
+
+    /// JSON の `reason` の文字列
+    pub fn as_str(self) -> &'static str {
+        match self {
+            WaitKind::Worker => "worker",
+            WaitKind::Timer => "timer",
+            WaitKind::Readiness => "readiness",
+            WaitKind::Output => "output",
+            WaitKind::Lend => "lend",
+            WaitKind::Release => "release",
+            WaitKind::TaskEnd => "taskEnd",
+            WaitKind::Lazy => "lazy",
+            WaitKind::Response => "response",
+        }
+    }
+}
+
+// 停止の手順の始めに読んだ列。手順の間の刻みをこの列に付ける。始めの刻みが 0 だった読み取りは、まだ
+// `taken`・`framesRead`・`truncatedStacks` に数えていないので、初めて重みを付けるときに一度だけ数える。
+struct ShutdownStack {
+    frames: Box<[RawFrame]>,
+    uncounted: Option<StackRead>,
+}
+
+// 始まった待ち。終わったときに時間を足す（設計書 02-09「Profiler measurements」）。
+struct OpenWait {
+    kind: WaitKind,
+    frames: Box<[RawFrame]>,
+    start: Instant,
+}
+
+#[derive(Clone, Copy, Default)]
+struct WaitTotals {
+    count: u64,
+    nanos: u64,
+}
+
+/// 一つの外部の関数の呼出しの数と時間（設計書 06-01「Run profile」の `externals`）。
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub struct ExternalTimes {
+    pub calls: u64,
+    /// 外部の関数の呼出しの時間（ナノ秒）
+    pub nanos: u64,
+    /// そのうち Wasm のゲストの中の時間（ナノ秒）
+    pub guest_nanos: u64,
 }
 
 /// 一回の列の読み取りの数。
@@ -144,6 +229,22 @@ impl TimeSampling {
         self.request.store(false, Ordering::Relaxed);
         self.ticks.swap(0, Ordering::AcqRel)
     }
+
+    // 切替えの位置でない点（回収・外部の関数・待ち・idle）で刻みを取る。停止の手順の外で本当の中断の要求が
+    // あれば、標本の要求の印を消さずに刻みだけを取り、次の切替えの位置の冷たい関数に中断を扱わせる。停止の手順の
+    // 間は中断の印を読まない（設計書 02-08「Profiler sampling」）。
+    fn take_at_point(&self, stopping: bool) -> u64 {
+        if !stopping && self.interrupt_requested() {
+            fence(Ordering::Acquire);
+            return self.ticks.swap(0, Ordering::AcqRel);
+        }
+        self.take()
+    }
+
+    // 標本の要求の印が立っているか（直接の呼出しの形の `IO` の完了の後の読み込み）。
+    fn requested(&self) -> bool {
+        self.request.load(Ordering::Relaxed)
+    }
 }
 
 /// 実行ごとのプロファイラの状態（設計書 02-09「Profiler measurements」）。
@@ -154,8 +255,25 @@ pub struct ProfilerState {
     /// `time` の形で標本のスレッドを起動したときだけ `Some`。ランタイムが VM の実行を始める前に置く
     #[doc(hidden)]
     pub time: Option<TimeSampling>,
-    // 停止の手順の始めに読んだ列。手順の終わりの刻みをこの列に付ける（設計書 02-08「Profiler sampling」）。
-    shutdown: Option<Box<[RawFrame]>>,
+    // 停止の手順の始めに読んだ列。手順の終わりの刻みと手順の間の回収の刻みをこの列に付ける
+    // （設計書 02-08「Profiler sampling」）。
+    shutdown: Option<ShutdownStack>,
+    // 中断の停止の位置。冷たい経路が、呼ぼうとした命令を残す（枠の保存した位置は先へ進んでいることがある）。
+    stop_at: Option<InstrRef>,
+    // 直接の呼出しの形で handler 表の関数が止めた要求の、要求元のタスクと `IO` の命令。そのタスクの保存した列を
+    // 停止の手順の始めの列にする。
+    stop_task: Option<(TaskId, InstrRef)>,
+    // 直接の呼出しの形か（`IO` の一瞬の応答の待ちを数えない。設計書 02-09「Profiler measurements」）。
+    #[doc(hidden)]
+    pub direct_io: bool,
+    open_waits: HashMap<TaskId, OpenWait>,
+    waits: HashMap<(WaitKind, Box<[RawFrame]>), WaitTotals>,
+    externals: HashMap<u32, ExternalTimes>,
+    external_nanos: u64,
+    idle_nanos: u64,
+    idle_since: Option<Instant>,
+    // 要求と応答の形で、VM の実行の関数が外の実行器へ戻った時刻。戻っている間は idle である。
+    returned_at: Option<Instant>,
     // 標本の列（原型と命令の番号の並び）ごとの重み。同じ列は一つにまとめる。
     samples: HashMap<Box<[RawFrame]>, u64>,
     count: u64,
@@ -178,6 +296,16 @@ impl ProfilerState {
             config,
             time: None,
             shutdown: None,
+            stop_at: None,
+            stop_task: None,
+            direct_io: true,
+            open_waits: HashMap::new(),
+            waits: HashMap::new(),
+            externals: HashMap::new(),
+            external_nanos: 0,
+            idle_nanos: 0,
+            idle_since: None,
+            returned_at: None,
             samples: HashMap::new(),
             count: 0,
             taken: 0,
@@ -188,6 +316,16 @@ impl ProfilerState {
             #[cfg(any(test, feature = "test-hooks"))]
             sample_at_errors: false,
         }
+    }
+
+    /// 試験だけが使う: 原型と命令の番号の形の標本の列と重み。
+    #[cfg(any(test, feature = "test-hooks"))]
+    #[doc(hidden)]
+    pub fn raw_samples(&self) -> Vec<(Vec<RawFrame>, u64)> {
+        self.samples
+            .iter()
+            .map(|(frames, &weight)| (frames.to_vec(), weight))
+            .collect()
     }
 
     /// 走っているタスクの列を読む（設計書 02-08「Profiler sampling」の列の作り方の 1〜4）。結果は `scratch` に置く。
@@ -285,6 +423,7 @@ impl ProfilerState {
                 self.scratch.push(RawFrame::External(external));
             }
             Some(SampleLeaf::Gc) => self.scratch.push(RawFrame::Gc),
+            Some(SampleLeaf::BuiltinAt(at)) => self.scratch.push(RawFrame::BuiltinAt(at)),
             None => {}
         }
         StackRead {
@@ -309,24 +448,106 @@ impl ProfilerState {
         }
     }
 
-    /// 停止の手順の終わりに、手順の間の刻みを始めに読んだ列に付ける（設計書 02-08「Profiler sampling」）。
-    /// 列を読み直さないので、`taken`・`framesRead`・`truncatedStacks` には数えない。始めに読んだ列が無い
-    /// （止めたときに走っているタスクが無かった）なら、刻みを捨てる。
-    #[doc(hidden)]
-    pub fn finish_shutdown(&mut self) {
-        let Some(time) = self.time.as_ref() else {
-            return;
-        };
-        let weight = time.take();
-        let Some(stack) = self.shutdown.take() else {
-            return;
-        };
+    // 停止の手順の始めに読んだ列に重みを足す。`gc` なら `<gc>` の葉を足した列に付ける。始めの刻みが 0 で数えて
+    // いない読み取りは、ここで一度だけ数える。始めに列を読まなかった（走っているタスクが無かった）なら捨てる。
+    fn add_to_shutdown(&mut self, weight: u64, gc: bool) {
         if weight == 0 {
             return;
         }
+        let Some(shutdown) = self.shutdown.as_mut() else {
+            return;
+        };
+        let uncounted = shutdown.uncounted.take();
+        let mut key = shutdown.frames.to_vec();
+        if gc {
+            key.push(RawFrame::Gc);
+        }
+        if let Some(read) = uncounted {
+            self.taken = self.taken.saturating_add(1);
+            self.frames_read = self.frames_read.saturating_add(u64::from(read.frames_read));
+            if read.truncated {
+                self.truncated_stacks = self.truncated_stacks.saturating_add(1);
+            }
+        }
         self.count = self.count.saturating_add(weight);
-        let entry = self.samples.entry(stack).or_insert(0);
+        let entry = self.samples.entry(key.into_boxed_slice()).or_insert(0);
         *entry = entry.saturating_add(weight);
+    }
+
+    // 停止の手順の始めの列を残す。始めの刻みが正なら標本として数え、0 なら数えずに残す。
+    fn keep_shutdown(&mut self, read: StackRead, weight: u64) {
+        let frames = self.scratch.clone().into_boxed_slice();
+        let uncounted = if weight > 0 {
+            self.add_sample(read, weight);
+            None
+        } else {
+            Some(read)
+        };
+        self.shutdown = Some(ShutdownStack { frames, uncounted });
+    }
+
+    /// 停止の手順の終わりに、手順の間の刻みを始めに読んだ列に付ける（設計書 02-08「Profiler sampling」）。
+    /// 列を読み直さない。始めの読み取りをまだ数えていなければ、ここで一度だけ数える。始めに読んだ列が無い
+    /// （止めたときに走っているタスクが無かった）か停止の手順が無かったなら、刻みを捨てる。終わりに残る刻みも捨てる。
+    #[doc(hidden)]
+    pub fn finish_shutdown(&mut self) {
+        let Some(time) = self.time.as_ref() else {
+            self.shutdown = None;
+            return;
+        };
+        let weight = time.take();
+        self.add_to_shutdown(weight, false);
+        self.shutdown = None;
+    }
+
+    // スケジューラが記録した待ちの終わりで、始まった待ちを閉じる。待ちを始める前に必ず呼ぶので、同じタスクの
+    // 古い終わりが新しい待ちを閉じることは無い。
+    fn drain_waits(&mut self, scheduler: &mut Scheduler) {
+        let Some(ended) = scheduler.ended.as_mut() else {
+            return;
+        };
+        for (task, end) in std::mem::take(ended) {
+            if let Some(open) = self.open_waits.remove(&task) {
+                self.close_wait(open, end);
+            }
+        }
+    }
+
+    fn close_wait(&mut self, open: OpenWait, end: Instant) {
+        let nanos = nanos(end.saturating_duration_since(open.start));
+        let entry = self.waits.entry((open.kind, open.frames)).or_default();
+        entry.count = entry.count.saturating_add(1);
+        entry.nanos = entry.nanos.saturating_add(nanos);
+    }
+
+    // 待ちの列の読み取りを `truncatedStacks` に数え、待ちを始める。標本としても数えた読み取りは二度数えない。
+    fn open_wait(&mut self, task: TaskId, kind: WaitKind, read: StackRead, sampled: bool) {
+        if read.truncated && !sampled {
+            self.truncated_stacks = self.truncated_stacks.saturating_add(1);
+        }
+        self.open_waits.insert(
+            task,
+            OpenWait {
+                kind,
+                frames: self.scratch.clone().into_boxed_slice(),
+                start: Instant::now(),
+            },
+        );
+    }
+
+    /// 実行の終わりに、測った待ち・外部の関数・idle を締める。まだ閉じていない待ちは今の時刻で閉じる。
+    #[doc(hidden)]
+    pub fn finish_waits(&mut self, scheduler: &mut Scheduler) {
+        self.drain_waits(scheduler);
+        let now = Instant::now();
+        for (_, open) in std::mem::take(&mut self.open_waits) {
+            self.close_wait(open, now);
+        }
+        if let Some(since) = self.idle_since.take() {
+            self.idle_nanos = self
+                .idle_nanos
+                .saturating_add(nanos(now.saturating_duration_since(since)));
+        }
     }
 
     /// 名前と行に写した中間の形を作る（設計書 06-01「Run profile」の `frames`・`samples`・`truncatedStacks`）。
@@ -360,6 +581,42 @@ impl ProfilerState {
             let entry = stacks.entry((indices, lines)).or_insert(0);
             *entry = entry.saturating_add(*weight);
         }
+        let mut waits: HashMap<ResolvedWait, WaitTotals> = HashMap::new();
+        for ((kind, raw), totals) in &self.waits {
+            let mut indices = Vec::with_capacity(raw.len());
+            let mut lines = Vec::with_capacity(raw.len());
+            for frame in raw.iter() {
+                let Some((resolved, line)) = resolve_frame(program, *frame)? else {
+                    continue;
+                };
+                let index = match frame_index.get(&resolved) {
+                    Some(index) => *index,
+                    None => {
+                        let index = u32::try_from(frames.len())
+                            .map_err(|_| "profile frame count exceeds u32")?;
+                        frames.push(resolved.clone());
+                        frame_index.insert(resolved, index);
+                        index
+                    }
+                };
+                indices.push(index);
+                lines.push(line);
+            }
+            let entry = waits.entry((*kind, indices, lines)).or_default();
+            entry.count = entry.count.saturating_add(totals.count);
+            entry.nanos = entry.nanos.saturating_add(totals.nanos);
+        }
+        let mut externals = Vec::with_capacity(self.externals.len());
+        for (index, times) in &self.externals {
+            let external = usize::try_from(*index)
+                .ok()
+                .and_then(|index| program.externals.functions.get(index))
+                .ok_or("profile external function is missing")?;
+            externals.push(ProfileExternal {
+                name: external.spec.function.clone(),
+                times: *times,
+            });
+        }
         Ok(RunSamples {
             frames,
             count: self.count,
@@ -375,8 +632,25 @@ impl ProfilerState {
                 })
                 .collect(),
             truncated_stacks: self.truncated_stacks,
+            waits: waits
+                .into_iter()
+                .map(|((kind, frames, lines), totals)| ProfileWait {
+                    kind,
+                    frames,
+                    lines,
+                    count: totals.count,
+                    nanos: totals.nanos,
+                })
+                .collect(),
+            externals,
+            idle_nanos: self.idle_nanos,
+            external_nanos: self.external_nanos,
         })
     }
+}
+
+fn nanos(duration: std::time::Duration) -> u64 {
+    u64::try_from(duration.as_nanos()).unwrap_or(u64::MAX)
 }
 
 /// 切替えの位置（呼出しの前の 4 か所と外部の関数の前）で印を見たときの冷たい経路（設計書 02-08「Profiler sampling」）。
@@ -407,23 +681,42 @@ pub fn sample_at_switch_point(state: &mut RunState, at: InstrRef) -> bool {
 }
 
 /// 停止の手順の始めに、止めた位置の列を読み、待っている刻みを付ける（設計書 02-08「Profiler sampling」）。
-/// 中断の印は読まない。走っているタスクが無い（行き詰まり、待っている間の中断）なら刻みを捨てる。
-/// 読んだ列は手順の終わりの刻みのために残す。
-pub(crate) fn sample_at_shutdown_start(state: &mut RunState) {
-    let Some(time) = state
-        .profiler
-        .as_deref()
-        .and_then(|profiler| profiler.time.as_ref())
-    else {
+/// 中断の印は読まない。直接の呼出しの形で handler 表の関数が止めた要求（`Process.exit` や `IO` の誤り）では、
+/// 要求元のタスクの保存した列を要求の `IO` の命令の位置で読む。そのほかで走っているタスクが無い（行き詰まり、
+/// 待っている間の中断、待っていたタスクへ完了を渡すときの誤り）なら刻みを捨てる。読んだ列は手順の間の刻みのために
+/// 残す。始めの刻みが 0 なら、読み取りは手順の間に初めて重みが付くときに数える。
+pub(crate) fn sample_at_shutdown_start(state: &mut RunState, ctx: &NoGcCtx<'_>) {
+    let Some(profiler) = state.profiler.as_deref_mut() else {
+        return;
+    };
+    let stop_task = profiler.stop_task.take();
+    let stop_at = profiler.stop_at.take();
+    let Some(time) = profiler.time.as_ref() else {
         return;
     };
     let weight = time.take();
+    if let Some((task, site)) = stop_task {
+        let Some(obj) = crate::vm::dispatch::tasks::object(state, ctx, task)
+            .ok()
+            .and_then(|value| ctx.host::<TaskObj>(value))
+        else {
+            return;
+        };
+        let history = state.scheduling.spawns.get(&task);
+        let Some(profiler) = state.profiler.as_deref_mut() else {
+            return;
+        };
+        let read = profiler.read(&obj.stack, history, site, None);
+        profiler.keep_shutdown(read, weight);
+        return;
+    }
     if !state.scheduling.active {
         return;
     }
-    // 止めた命令。中断の要求では呼ぼうとした命令で、冷たい経路が枠に書き戻してある。
+    // 止めた命令。中断の要求では冷たい経路が残した呼ぼうとした命令（無ければ枠に書き戻した位置）。
     let stopped_at = match &state.stopping {
         Some(StopReason::Error(info)) => info.at,
+        Some(StopReason::Interrupted) => stop_at,
         _ => None,
     };
     let Some(leaf) = stopped_at.or_else(|| {
@@ -439,10 +732,305 @@ pub(crate) fn sample_at_shutdown_start(state: &mut RunState) {
         return;
     };
     let read = profiler.read(&state.stack, history, leaf, None);
+    profiler.keep_shutdown(read, weight);
+}
+
+/// 冷たい経路が中断の停止の手順に入る前に、呼ぼうとした命令を停止の位置として残す。測っていなければ何もしない。
+pub(crate) fn note_stop_at(state: &mut RunState, at: InstrRef) {
+    if state.stopping.is_none()
+        && let Some(profiler) = state.profiler.as_deref_mut()
+    {
+        profiler.stop_at = Some(at);
+    }
+}
+
+/// 直接の呼出しの形で handler 表の関数を呼んだ要求が実行を止めたとき、要求元のタスクと `IO` の命令を停止の手順の
+/// 始めの列のために残す。要求と応答の形では、外の実行器へ戻っている間なので残さない（idle の間の停止）。
+pub(crate) fn note_stop_task(state: &mut RunState, task: TaskId, site: InstrRef) {
+    if let Some(profiler) = state.profiler.as_deref_mut()
+        && profiler.direct_io
+    {
+        profiler.stop_task = Some((task, site));
+    }
+}
+
+/// 直ちに終わった組込みの関数の後の冷たい関数（設計書 02-08「Profiler sampling」の組込みの関数の後の読み込み）。
+/// 測っていない・`calls` の形では何もしない。本当の中断の要求があれば、標本を取らず標本の要求の印も消さずに戻る。
+/// そのほかは刻みを取り、正なら組込みの関数 `builtin` を葉に、命令 `at` の位置で列を記録する。停止の手順に入らない。
+pub(crate) fn sample_after_builtin(state: &mut RunState, at: InstrRef, leaf: SampleLeaf) {
+    let Some(time) = state
+        .profiler
+        .as_deref()
+        .and_then(|profiler| profiler.time.as_ref())
+    else {
+        return;
+    };
+    if time.interrupt_requested() {
+        return;
+    }
+    let weight = time.take();
+    if weight > 0 {
+        record_sample(state, at, Some(leaf), weight);
+    }
+}
+
+// 待っているタスク `task` の保存した列を、命令 `leaf` の位置で読む。結果は `scratch` に置く。
+fn read_parked(
+    state: &mut RunState,
+    ctx: &NoGcCtx<'_>,
+    task: TaskId,
+    leaf: Option<InstrRef>,
+) -> Option<(StackRead, InstrRef)> {
+    let obj = crate::vm::dispatch::tasks::object(state, ctx, task)
+        .ok()
+        .and_then(|value| ctx.host::<TaskObj>(value))?;
+    let leaf = match leaf {
+        Some(leaf) => leaf,
+        None => {
+            let top = top_frame(&obj.stack)?;
+            InstrRef {
+                proto: top.proto,
+                pc: top.pc,
+            }
+        }
+    };
+    let history = state.scheduling.spawns.get(&task);
+    let profiler = state.profiler.as_deref_mut()?;
+    let read = profiler.read(&obj.stack, history, leaf, Some(SampleLeaf::BuiltinAt(leaf)));
+    Some((read, leaf))
+}
+
+fn top_frame(stack: &TaskStack) -> Option<&CallFrame> {
+    stack
+        .segments
+        .iter()
+        .rev()
+        .find_map(|segment| segment.calls.last())
+}
+
+/// 直接の呼出しの形で、handler 表の関数が Complete を返した要求の後の読み込み（設計書 02-08「Profiler sampling」）。
+/// 列は要求元のタスクの、待っている `IO` の命令 `site` の位置の列で、組込みの関数を葉にする。
+pub(crate) fn sample_after_served(
+    state: &mut RunState,
+    ctx: &NoGcCtx<'_>,
+    task: TaskId,
+    site: InstrRef,
+) {
+    let Some(profiler) = state.profiler.as_deref_mut() else {
+        return;
+    };
+    // 直接の呼出しの形の応答の一瞬の待ちは記録しないが、スケジューラはその終わりも残す。待ちに入らずに `IO` を
+    // 続ける実行で終わりの記録が溜まらないよう、ここでも締める。
+    profiler.drain_waits(&mut state.scheduler);
+    let Some(time) = profiler.time.as_ref() else {
+        return;
+    };
+    if !profiler.direct_io || !time.requested() || time.interrupt_requested() {
+        return;
+    }
+    let weight = time.take();
+    if weight == 0 {
+        return;
+    }
+    if let Some((read, _)) = read_parked(state, ctx, task, Some(site))
+        && let Some(profiler) = state.profiler.as_deref_mut()
+    {
+        profiler.add_sample(read, weight);
+    }
+}
+
+/// 走っているタスクが待ちに入る（設計書 02-08「Profiler sampling」の Parking、02-09「Profiler measurements」）。
+/// 待つタスクの列を、待つ命令の位置で一度だけ読み、待ちの記録を始め、停止の手順の外なら待っている刻みをその列に
+/// 付ける。直接の呼出しの形の `IO` の応答の一瞬の待ちは、記録せず刻みも取らない。
+pub(crate) fn on_park(state: &mut RunState, reason: WaitReason) {
+    let stopping = state.scheduling.stopping;
+    let leaf = state.frame().ok().map(|frame| InstrRef {
+        proto: frame.proto,
+        pc: frame.pc,
+    });
+    let task = state.current_task;
+    let history = state.scheduling.spawns.get(&task);
+    let Some(profiler) = state.profiler.as_deref_mut() else {
+        return;
+    };
+    if reason == WaitReason::Response && profiler.direct_io {
+        return;
+    }
+    profiler.drain_waits(&mut state.scheduler);
+    let Some(leaf) = leaf else {
+        return;
+    };
+    let read = profiler.read(
+        &state.stack,
+        history,
+        leaf,
+        Some(SampleLeaf::BuiltinAt(leaf)),
+    );
+    let weight = match profiler.time.as_ref() {
+        Some(time) if !stopping => time.take_at_point(false),
+        _ => 0,
+    };
     if weight > 0 {
         profiler.add_sample(read, weight);
     }
-    profiler.shutdown = Some(profiler.scratch.clone().into_boxed_slice());
+    profiler.open_wait(task, WaitKind::of(reason), read, weight > 0);
+}
+
+/// 待っているタスクの待つ理由が変わる（応答の待ちから、handler 表の関数が返した待ちへ）。始まった待ちがあれば、
+/// そこまでを前の理由で閉じ、同じ列で新しい理由の待ちを始める。無ければ（直接の呼出しの形で、応答の一瞬の待ちを
+/// 記録していない）、これが記録する待ちの始まりなので、保存した列を読み、停止の手順の外なら刻みを付ける。
+pub(crate) fn on_repark(state: &mut RunState, ctx: &NoGcCtx<'_>, task: TaskId, to: WaitReason) {
+    let stopping = state.scheduling.stopping;
+    let Some(profiler) = state.profiler.as_deref_mut() else {
+        return;
+    };
+    profiler.drain_waits(&mut state.scheduler);
+    if let Some(open) = profiler.open_waits.remove(&task) {
+        let now = Instant::now();
+        let frames = open.frames.clone();
+        profiler.close_wait(open, now);
+        profiler.open_waits.insert(
+            task,
+            OpenWait {
+                kind: WaitKind::of(to),
+                frames,
+                start: now,
+            },
+        );
+        return;
+    }
+    let Some((read, _)) = read_parked(state, ctx, task, None) else {
+        return;
+    };
+    let Some(profiler) = state.profiler.as_deref_mut() else {
+        return;
+    };
+    let weight = match profiler.time.as_ref() {
+        Some(time) if !stopping => time.take_at_point(false),
+        _ => 0,
+    };
+    if weight > 0 {
+        profiler.add_sample(read, weight);
+    }
+    profiler.open_wait(task, WaitKind::of(to), read, weight > 0);
+}
+
+/// VM が外部の完了を待って idle に入る（設計書 02-08「Profiler sampling」の Idle）。待っている刻みは捨てる。
+pub(crate) fn idle_begin(state: &mut RunState) {
+    let stopping = state.scheduling.stopping;
+    let Some(profiler) = state.profiler.as_deref_mut() else {
+        return;
+    };
+    if let Some(time) = profiler.time.as_ref() {
+        let _discarded = time.take_at_point(stopping);
+    }
+    profiler.idle_since = Some(Instant::now());
+}
+
+/// idle を終える。idle の時間を足し、idle の間の刻みを捨てる。
+pub(crate) fn idle_end(state: &mut RunState) {
+    let stopping = state.scheduling.stopping;
+    let Some(profiler) = state.profiler.as_deref_mut() else {
+        return;
+    };
+    if let Some(since) = profiler.idle_since.take() {
+        profiler.idle_nanos = profiler.idle_nanos.saturating_add(nanos(since.elapsed()));
+    }
+    if let Some(time) = profiler.time.as_ref() {
+        let _discarded = time.take_at_point(stopping);
+    }
+}
+
+/// 要求と応答の形で、VM の実行の関数が要求を外の実行器へ返す。戻っている間は idle である。
+pub(crate) fn return_to_executor(state: &mut RunState) {
+    if let Some(profiler) = state.profiler.as_deref_mut() {
+        profiler.returned_at = Some(Instant::now());
+    }
+}
+
+/// VM の実行の関数が呼び直された。外の実行器へ戻っていた間を idle に足し、その間の刻みを捨てる。直接の呼出しの
+/// 形かどうかを記録する。
+pub(crate) fn resume_from_executor(state: &mut RunState, direct: bool) {
+    let stopping = state.scheduling.stopping;
+    let Some(profiler) = state.profiler.as_deref_mut() else {
+        return;
+    };
+    profiler.direct_io = direct;
+    if let Some(returned) = profiler.returned_at.take() {
+        profiler.idle_nanos = profiler
+            .idle_nanos
+            .saturating_add(nanos(returned.elapsed()));
+        if let Some(time) = profiler.time.as_ref() {
+            let _discarded = time.take_at_point(stopping);
+        }
+    }
+}
+
+/// 回収を終えた安全点（設計書 02-08「Profiler sampling」の Collection）。待っている刻みを `<gc>` の葉で記録する。
+/// 停止の手順の間は、手順の始めの列の上に `<gc>` を足して記録する（始めの列が無ければ捨てる）。走っている
+/// タスクの無い境界の回収では、`<gc>` の一枠の列にする。
+#[doc(hidden)]
+pub fn after_collection(state: &mut RunState) {
+    let stopping = state.scheduling.stopping;
+    let active = state.scheduling.active;
+    let leaf = state.frame().ok().map(|frame| InstrRef {
+        proto: frame.proto,
+        pc: frame.pc,
+    });
+    let history = state.scheduling.spawns.get(&state.current_task);
+    let Some(profiler) = state.profiler.as_deref_mut() else {
+        return;
+    };
+    let Some(time) = profiler.time.as_ref() else {
+        return;
+    };
+    let weight = time.take_at_point(stopping);
+    if weight == 0 {
+        return;
+    }
+    if stopping {
+        profiler.add_to_shutdown(weight, true);
+        return;
+    }
+    match leaf {
+        Some(leaf) if active => {
+            let read = profiler.read(&state.stack, history, leaf, Some(SampleLeaf::Gc));
+            profiler.add_sample(read, weight);
+        }
+        _ => {
+            profiler.scratch.clear();
+            profiler.scratch.push(RawFrame::Gc);
+            profiler.add_sample(StackRead::default(), weight);
+        }
+    }
+}
+
+/// 外部の関数の呼出しが返った（値でも、トラップ・燃料切れ・中断でも。設計書 02-08「Profiler sampling」の
+/// External call、02-09「Profiler measurements」）。呼出しの数と時間を足し、待っている刻みを外部の関数の葉で
+/// 呼んだ命令 `at` の位置の列に付ける。
+pub(crate) fn after_external(
+    state: &mut RunState,
+    at: InstrRef,
+    external: u32,
+    elapsed: std::time::Duration,
+    guest_nanos: u64,
+) {
+    let Some(profiler) = state.profiler.as_deref_mut() else {
+        return;
+    };
+    let elapsed = nanos(elapsed);
+    let entry = profiler.externals.entry(external).or_default();
+    entry.calls = entry.calls.saturating_add(1);
+    entry.nanos = entry.nanos.saturating_add(elapsed);
+    entry.guest_nanos = entry.guest_nanos.saturating_add(guest_nanos.min(elapsed));
+    profiler.external_nanos = profiler.external_nanos.saturating_add(elapsed);
+    let Some(time) = profiler.time.as_ref() else {
+        return;
+    };
+    let weight = time.take_at_point(false);
+    if weight > 0 {
+        record_sample(state, at, Some(SampleLeaf::External(external)), weight);
+    }
 }
 
 // 一番上でない枠の位置。枠は呼んだ命令の次の命令を保存しているので、その一つ前が呼んだ命令（`CALL`・`HANDLE`・
@@ -606,6 +1194,35 @@ pub struct RunSamples {
     pub frames_read: u64,
     pub stacks: Vec<ProfileStack>,
     pub truncated_stacks: u64,
+    /// 待つ理由と列ごとの待ち（`waits`）
+    pub waits: Vec<ProfileWait>,
+    /// 外部の関数ごとの呼出し（`externals`）
+    pub externals: Vec<ProfileExternal>,
+    /// idle の時間（ナノ秒。`totals.idle`）
+    pub idle_nanos: u64,
+    /// 外部の関数の呼出しの時間（ナノ秒。`totals.external`）
+    pub external_nanos: u64,
+}
+
+// 名前と行に写した待ちの理由と列（枠の添字と行）。
+type ResolvedWait = (WaitKind, Vec<u32>, Vec<Option<u32>>);
+
+/// 名前と行に写した待ちの列と、その数と時間（設計書 06-01「Run profile」の `waits` の一行）。
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct ProfileWait {
+    pub kind: WaitKind,
+    pub frames: Vec<u32>,
+    pub lines: Vec<Option<u32>>,
+    pub count: u64,
+    /// 待った時間の和（ナノ秒）
+    pub nanos: u64,
+}
+
+/// 外部の関数の名前と呼出しの数と時間（設計書 06-01「Run profile」の `externals` の一行）。
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct ProfileExternal {
+    pub name: String,
+    pub times: ExternalTimes,
 }
 
 /// 一つの実行の測った結果。名前と行に写した標本と、時間・回収・確保の合計を持ち、コンパイル済みのプログラムを
@@ -715,6 +1332,20 @@ fn resolve_frame(
         ),
         RawFrame::Gc => synthesized(text::GC.to_owned(), ProfileFrameKind::Gc, None),
         RawFrame::Builtin(builtin) => {
+            let name =
+                report::builtin_name(program, builtin).ok_or("profile builtin is missing")?;
+            synthesized(name.to_owned(), ProfileFrameKind::Builtin, None)
+        }
+        RawFrame::BuiltinAt(at) => {
+            let instr = program
+                .proto(at.proto)
+                .and_then(|proto| proto.code.get(usize::try_from(at.pc).ok()?))
+                .copied()
+                .ok_or("profile wait instruction is missing")?;
+            if !matches!(instr.opcode(), Some(Opcode::Prim | Opcode::Io)) {
+                return Ok(None);
+            }
+            let builtin = BuiltinRefIdx(u32::from(instr.b()));
             let name =
                 report::builtin_name(program, builtin).ok_or("profile builtin is missing")?;
             synthesized(name.to_owned(), ProfileFrameKind::Builtin, None)

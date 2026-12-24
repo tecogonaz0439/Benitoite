@@ -56,7 +56,8 @@ impl Sampler {
         let request = Arc::new(AtomicBool::new(false));
         let ticks = Arc::new(AtomicU64::new(0));
         let (stop, stopped) = mpsc::channel::<()>();
-        let interval = Duration::from_micros(u64::from(interval_us));
+        // 0 を渡されても休まずに回らないよう、1 µs より短くしない。
+        let interval = Duration::from_micros(u64::from(interval_us.max(1)));
         let thread_request = Arc::clone(&request);
         let thread_ticks = Arc::clone(&ticks);
         let handle = std::thread::Builder::new()

@@ -34,23 +34,26 @@ fn fits(state: &RunState, frames: u64, regs: u32) -> Result<(), Stop> {
     }
 }
 
-// 命令のない呼び直しも同じ印を使い、回収からの再開で予算を二度数えない。
+// 命令のない呼び直しも同じ印を使い、回収からの再開で予算を二度数えない。`marker` は回収のやり直しの印、
+// `site` は標本の葉と中断の停止の位置にする命令である。
 fn precall(
     state: &mut RunState,
     ctx: &NoGcCtx<'_>,
-    at: InstrRef,
+    marker: InstrRef,
+    site: InstrRef,
     interrupt: Option<&AtomicBool>,
 ) -> Result<bool, Stop> {
-    if interrupt.is_some_and(|flag| flag.load(Ordering::Relaxed)) && flag_raised(state, None, at)? {
+    if interrupt.is_some_and(|flag| flag.load(Ordering::Relaxed)) && flag_raised(state, None, site)?
+    {
         return Ok(false);
     }
-    if state.precall_done != Some(at) && !state.budget.tick() {
+    if state.precall_done != Some(marker) && !state.budget.tick() {
         if ctx.collect_requested() {
-            state.precall_done = Some(at);
+            state.precall_done = Some(marker);
             return Ok(false);
         }
         if tasks::slow_path_end(state, state.call_budget)? {
-            state.precall_done = Some(at);
+            state.precall_done = Some(marker);
             return Ok(false);
         }
     }
@@ -117,7 +120,7 @@ pub(super) fn update(
         proto: cursor.locals.proto,
         pc: cursor.locals.pc,
     };
-    if !precall(state, ctx, at, cursor.interrupt)? {
+    if !precall(state, ctx, at, at, cursor.interrupt)? {
         cursor.locals.save(state.frame_mut()?);
         return Ok(if state.stopping.is_some() {
             Control::Reload
@@ -192,7 +195,9 @@ pub(super) fn retry(
     let called = target(program, ctx, ctx.load(&frame.func))?;
     // 更新の枠は残したままなので、呼び出しの枠一つだけを加える（設計書 02-08「Mutable cells」）。
     fits(state, 1, called.proto.frame_slots())?;
-    if !precall(state, ctx, at, interrupt)? {
+    // 葉と停止の位置は、親枠の `UPDATE` の命令である。更新関数の枠は降りているので、その `RETURN` の命令
+    // （`work.at`）は使わない（設計書 02-08「Profiler sampling」）。回収のやり直しの印は `work.at` のまま付ける。
+    if !precall(state, ctx, at, site, interrupt)? {
         return Ok(if state.stopping.is_some() {
             Control::Reload
         } else {

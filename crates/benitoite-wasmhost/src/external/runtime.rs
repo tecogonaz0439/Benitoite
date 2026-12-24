@@ -157,6 +157,8 @@ pub struct ExternalRuntime {
     limits: Limits,
     pub(in crate::external) stats: Option<super::stats::Collector>,
     run_id: u64,
+    // 前に VM が尋ねてから、ゲストの中で過ごした時間（ナノ秒。設計書 02-09「Profiler measurements」）
+    pub(in crate::external) guest_nanos: u64,
 }
 impl ExternalRuntime {
     /// 最初の外部の呼び出しでだけ作る。印を持たない実行ではスレッドを起こさない。
@@ -192,6 +194,7 @@ impl ExternalRuntime {
             limits: options.limits,
             stats: options.stats,
             run_id,
+            guest_nanos: 0,
         })
     }
     #[doc(hidden)]
@@ -250,6 +253,12 @@ impl benitoite_vm::vm::external_host::ExternalHost for WasmHost {
             .as_mut()
             .ok_or_else(|| internal("external runtime missing"))?;
         call(runtime, table, index, ctx, args)
+    }
+
+    fn take_guest_nanos(&mut self) -> u64 {
+        self.runtime
+            .as_mut()
+            .map_or(0, |runtime| std::mem::take(&mut runtime.guest_nanos))
     }
 }
 
@@ -310,6 +319,26 @@ impl std::error::Error for TableLimitExceeded {}
 pub(super) struct CallLimits {
     memory: u64,
     limit: u64,
+    // この Store でゲストを呼んでいた時間（ナノ秒）。呼出しの後に `take_guest` で実行の側へ移す
+    guest_nanos: u64,
+}
+
+/// ゲストの関数を呼び、呼んでいた時間を Store に足す（設計書 02-09「Profiler measurements」の `guestTime`）。
+pub(in crate::external) fn timed<T>(
+    store: &mut Store<CallLimits>,
+    call: impl FnOnce(&mut Store<CallLimits>) -> T,
+) -> T {
+    let started = std::time::Instant::now();
+    let result = call(store);
+    let nanos = u64::try_from(started.elapsed().as_nanos()).unwrap_or(u64::MAX);
+    let data = store.data_mut();
+    data.guest_nanos = data.guest_nanos.saturating_add(nanos);
+    result
+}
+
+/// Store に足したゲストの時間を取り出す。
+pub(in crate::external) fn take_guest(store: &mut Store<CallLimits>) -> u64 {
+    std::mem::take(&mut store.data_mut().guest_nanos)
 }
 impl ResourceLimiter for CallLimits {
     fn memory_growing(
@@ -713,6 +742,9 @@ fn call_inner<'e>(
             (limits, usage),
         );
         record_store(usage, &state.store, limits, before)?;
+        runtime.guest_nanos = runtime
+            .guest_nanos
+            .saturating_add(take_guest(&mut state.store));
         if result.is_err() {
             *slot = None;
         }
@@ -736,6 +768,7 @@ fn call_inner<'e>(
         }
     })();
     record_store(usage, &store, limits, 0)?;
+    runtime.guest_nanos = runtime.guest_nanos.saturating_add(take_guest(&mut store));
     result
 }
 /// Store の消費量は、成功と失敗のどちらでも同じ方法で記録する。
@@ -770,6 +803,7 @@ pub(in crate::external) fn new_store(
         CallLimits {
             memory: 0,
             limit: limits.memory,
+            guest_nanos: 0,
         },
     );
     store.limiter(|s| s);
@@ -904,8 +938,10 @@ fn call_stateful<'e>(
     } else {
         vec![]
     };
-    func.call(&mut state.store, params, &mut result)
-        .map_err(|e| failure(e, spec, limits))?;
+    timed(&mut state.store, |store| {
+        func.call(store, params, &mut result)
+    })
+    .map_err(|e| failure(e, spec, limits))?;
     handles.growth =
         usize::try_from(state.store.data().memory.saturating_sub(before)).map_err(internal)?;
     if let Some(usage) = usage {
@@ -958,7 +994,7 @@ fn call_dynamic<'e>(
     } else {
         vec![]
     };
-    func.call(&mut *store, params, &mut result)
+    timed(store, |store| func.call(store, params, &mut result))
         .map_err(|e| failure(e, spec, limits))?;
     // Wasmtime の call が post-return まで行うので、追加の呼び出しは不要である。
     if let Some(usage) = usage {

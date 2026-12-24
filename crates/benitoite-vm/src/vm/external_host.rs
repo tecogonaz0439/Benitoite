@@ -30,4 +30,10 @@ pub trait ExternalHost: std::fmt::Debug {
         ctx: &mut NoGcCtx<'e>,
         args: &[Value<'e>],
     ) -> Result<Value<'e>, ExternalFailure>;
+
+    /// 前に尋ねてから今までに、Wasm のゲストの中で過ごした時間（ナノ秒）を返し、0 に戻す。プロファイラが
+    /// 呼出しの後に読む（設計書 02-09「Profiler measurements」）。ゲストの時間を測らない実装は 0 を返す
+    fn take_guest_nanos(&mut self) -> u64 {
+        0
+    }
 }

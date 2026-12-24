@@ -10,7 +10,9 @@ use std::io::Write;
 
 use benitoite_core::base::{SourceKind, SourceTable};
 use benitoite_core::diag::render::escape_terminal_controls;
-use benitoite_vm::vm::profile::{ProfileFrameKind, ProfilerConfig, RunProfile, SamplingMode};
+use benitoite_vm::vm::profile::{
+    ExternalTimes, ProfileFrameKind, ProfilerConfig, RunProfile, SamplingMode, WaitKind,
+};
 use serde_json::{Value, json};
 
 use super::profiler::{ProfileFile, ProfileFormat};
@@ -64,6 +66,11 @@ impl EndKind {
     pub fn of_run(end: &benitoite_vm::runtime::run::RunEnd) -> EndKind {
         use benitoite_vm::runtime::run::EndKind as Run;
         match end.end {
+            // `main` が返った後の最後の出力の転送が失敗した（終了状態 1）は、実行時の誤りである
+            // （06-01「Exit status」）。`Result.Error` の後の失敗は `mainError` のまま。
+            Run::Returned if end.exit_code != benitoite_vm::runtime::run::EXIT_OK => {
+                EndKind::RuntimeError
+            }
             Run::Returned => EndKind::Completed,
             Run::MainError => EndKind::MainError,
             Run::Stopped
@@ -100,6 +107,16 @@ struct PartStack {
     weight: u64,
 }
 
+// 中間の形の待ち。列の添字はその中間の形の `frames` を指す。
+#[derive(Clone, PartialEq, Eq, Debug)]
+struct PartWait {
+    kind: WaitKind,
+    frames: Vec<u32>,
+    lines: Vec<Option<u32>>,
+    count: u64,
+    nanos: u64,
+}
+
 /// 一回の実行の、ソースの識別子まで解いた中間の形。
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct ProfilePart {
@@ -110,8 +127,12 @@ pub struct ProfilePart {
     late: u64,
     frames_read: u64,
     truncated_stacks: u64,
+    waits: Vec<PartWait>,
+    externals: Vec<(String, ExternalTimes)>,
     wall_nanos: u64,
     gc_nanos: u64,
+    idle_nanos: u64,
+    external_nanos: u64,
     collections: u64,
     allocated_bytes: u64,
 }
@@ -127,17 +148,22 @@ pub fn part(profile: &RunProfile, sources: &SourceTable, target_id: &str) -> Pro
         .samples
         .frames
         .iter()
-        .map(|frame| PartFrame {
-            name: frame.name.clone(),
-            kind: frame.kind,
-            source: frame.source.and_then(|file| {
+        .map(|frame| {
+            // ソースと行は両方あるか両方とも無い。ソースが表に無ければ行も書かない。
+            let source = frame.source.and_then(|file| {
                 Some((
                     *positions.get(&file)?,
                     super::check_report::source_id(target_id, file),
                 ))
-            }),
-            line: frame.line,
-            omitted: frame.omitted,
+            });
+            let line = source.as_ref().and(frame.line);
+            PartFrame {
+                name: frame.name.clone(),
+                kind: frame.kind,
+                source,
+                line,
+                omitted: frame.omitted,
+            }
         })
         .collect();
     ProfilePart {
@@ -157,8 +183,28 @@ pub fn part(profile: &RunProfile, sources: &SourceTable, target_id: &str) -> Pro
         late: profile.samples.late,
         frames_read: profile.samples.frames_read,
         truncated_stacks: profile.samples.truncated_stacks,
+        waits: profile
+            .samples
+            .waits
+            .iter()
+            .map(|wait| PartWait {
+                kind: wait.kind,
+                frames: wait.frames.clone(),
+                lines: wait.lines.clone(),
+                count: wait.count,
+                nanos: wait.nanos,
+            })
+            .collect(),
+        externals: profile
+            .samples
+            .externals
+            .iter()
+            .map(|external| (external.name.clone(), external.times))
+            .collect(),
         wall_nanos: profile.wall_nanos,
         gc_nanos: profile.gc_nanos,
+        idle_nanos: profile.samples.idle_nanos,
+        external_nanos: profile.samples.external_nanos,
         collections: profile.collections,
         allocated_bytes: profile.allocated_bytes,
     }
@@ -201,10 +247,14 @@ pub struct RunProfileInput {
     pub parts: Vec<ProfilePart>,
 }
 
-// 合わせた枠と列。
+// 待ちを合わせる鍵（理由、合わせた表の枠の添字、行）。
+type WaitKey<'a> = (WaitKind, Vec<u32>, &'a [Option<u32>]);
+
+// 合わせた枠と列と待ち。
 struct Merged {
     frames: Vec<PartFrame>,
     stacks: Vec<PartStack>,
+    waits: Vec<PartWait>,
 }
 
 // 二段目の始め: 中間の形の枠を一つの表にまとめ、06-01 の順に並べ、列の添字を付け替えて同じ列を合わせる。
@@ -212,6 +262,8 @@ fn merge(parts: &[ProfilePart]) -> Merged {
     let mut frames: Vec<PartFrame> = Vec::new();
     let mut index: HashMap<PartFrame, usize> = HashMap::new();
     let mut raw_stacks: Vec<(Vec<usize>, Vec<Option<u32>>, u64)> = Vec::new();
+    // 待ちは、枠の添字だけを合わせた表の添字に替えた中間の形の待ち。
+    let mut raw_waits: Vec<(Vec<usize>, &PartWait)> = Vec::new();
     for part in parts {
         let local: Vec<usize> = part
             .frames
@@ -230,6 +282,14 @@ fn merge(parts: &[ProfilePart]) -> Merged {
                 .filter_map(|&i| usize::try_from(i).ok().and_then(|i| local.get(i).copied()))
                 .collect();
             raw_stacks.push((mapped, stack.lines.clone(), stack.weight));
+        }
+        for wait in &part.waits {
+            let mapped = wait
+                .frames
+                .iter()
+                .filter_map(|&i| usize::try_from(i).ok().and_then(|i| local.get(i).copied()))
+                .collect();
+            raw_waits.push((mapped, wait));
         }
     }
     // 枠の順: ソース（`sources` の順、無いものは後）、行（無いものは後）、名前の符号位置、種類、読まなかった数。
@@ -273,9 +333,43 @@ fn merge(parts: &[ProfilePart]) -> Merged {
         })
         .collect();
     stacks.sort_by(|a, b| b.weight.cmp(&a.weight).then_with(|| stack_order(a, b)));
+    // 待ちは理由と列（枠と行）が等しいものを合わせ、時間の降順、同じなら理由の順、列の順に並べる。
+    let mut waits: Vec<PartWait> = Vec::new();
+    let mut wait_index: HashMap<WaitKey<'_>, usize> = HashMap::new();
+    for (frames, wait) in raw_waits {
+        let frames: Vec<u32> = frames
+            .iter()
+            .filter_map(|&old| renumber.get(old).copied())
+            .collect();
+        match wait_index.entry((wait.kind, frames.clone(), wait.lines.as_slice())) {
+            std::collections::hash_map::Entry::Occupied(entry) => {
+                if let Some(merged) = waits.get_mut(*entry.get()) {
+                    merged.count = merged.count.saturating_add(wait.count);
+                    merged.nanos = merged.nanos.saturating_add(wait.nanos);
+                }
+            }
+            std::collections::hash_map::Entry::Vacant(entry) => {
+                entry.insert(waits.len());
+                waits.push(PartWait {
+                    kind: wait.kind,
+                    frames,
+                    lines: wait.lines.clone(),
+                    count: wait.count,
+                    nanos: wait.nanos,
+                });
+            }
+        }
+    }
+    waits.sort_by(|a, b| {
+        micros(b.nanos)
+            .cmp(&micros(a.nanos))
+            .then_with(|| a.kind.cmp(&b.kind))
+            .then_with(|| a.frames.cmp(&b.frames).then_with(|| a.lines.cmp(&b.lines)))
+    });
     Merged {
         frames: sorted,
         stacks,
+        waits,
     }
 }
 
@@ -364,9 +458,9 @@ pub fn run_profile_value(input: &RunProfileInput) -> Value {
     };
     let wall = sum(|part| part.wall_nanos);
     let gc = sum(|part| part.gc_nanos);
-    // 待ちと外部の関数の時間はまだ測っていない（0）。`running` は和のナノ秒で引き、負なら 0 にする。
-    let idle = 0u64;
-    let external = 0u64;
+    let idle = sum(|part| part.idle_nanos);
+    let external = sum(|part| part.external_nanos);
+    // `running` は和のナノ秒で引き、負なら 0 にする。
     let running = wall
         .saturating_sub(idle)
         .saturating_sub(gc)
@@ -428,7 +522,16 @@ pub fn run_profile_value(input: &RunProfileInput) -> Value {
                 .collect::<Vec<_>>(),
         },
         "summary": summary(&merged),
-        "waits": [],
+        "waits": merged
+            .waits
+            .iter()
+            .map(|wait| json!({
+                "reason": wait.kind.as_str(),
+                "stack": {"frames": wait.frames, "lines": wait.lines},
+                "count": wait.count,
+                "time": micros(wait.nanos),
+            }))
+            .collect::<Vec<_>>(),
         "allocations": {
             "interval": {"value": config.alloc_interval_bytes, "unit": "bytes"},
             "seed": ALLOC_SEED,
@@ -437,9 +540,38 @@ pub fn run_profile_value(input: &RunProfileInput) -> Value {
             "stacks": [],
         },
         "operations": [],
-        "externals": [],
+        "externals": externals_value(&input.parts),
         "truncatedStacks": sum(|part| part.truncated_stacks),
     })
+}
+
+// 外部の関数ごとに合わせ、時間の降順、同じなら名前の符号位置の順に並べる（06-01「Run profile」の `externals`）。
+fn externals_value(parts: &[ProfilePart]) -> Vec<Value> {
+    let mut merged: HashMap<&str, ExternalTimes> = HashMap::new();
+    for part in parts {
+        for (name, times) in &part.externals {
+            let entry = merged.entry(name.as_str()).or_default();
+            entry.calls = entry.calls.saturating_add(times.calls);
+            entry.nanos = entry.nanos.saturating_add(times.nanos);
+            entry.guest_nanos = entry.guest_nanos.saturating_add(times.guest_nanos);
+        }
+    }
+    let mut rows: Vec<(&str, ExternalTimes)> = merged.into_iter().collect();
+    rows.sort_by(|a, b| {
+        micros(b.1.nanos)
+            .cmp(&micros(a.1.nanos))
+            .then_with(|| a.0.cmp(b.0))
+    });
+    rows.into_iter()
+        .map(|(name, times)| {
+            json!({
+                "name": name,
+                "calls": times.calls,
+                "time": micros(times.nanos),
+                "guestTime": micros(times.guest_nanos),
+            })
+        })
+        .collect()
 }
 
 // 折り畳んだ列の枠の名前。`;` を `\u{3B}` にし、制御文字を診断の表示の名前と同じく逃がす。

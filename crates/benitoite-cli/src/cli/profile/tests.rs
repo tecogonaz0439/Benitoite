@@ -43,8 +43,12 @@ fn part(frames: Vec<PartFrame>, stacks: Vec<(Vec<u32>, Vec<Option<u32>>, u64)>) 
         late: 0,
         frames_read: 0,
         truncated_stacks: 0,
+        waits: Vec::new(),
+        externals: Vec::new(),
         wall_nanos: 0,
         gc_nanos: 0,
+        idle_nanos: 0,
+        external_nanos: 0,
         collections: 0,
         allocated_bytes: 0,
     }
