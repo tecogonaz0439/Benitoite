@@ -64,7 +64,28 @@ pub fn start_main(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> Result<(), Sto
 #[inline(never)]
 #[doc(hidden)]
 pub fn slow_path_end(state: &mut RunState, initial: u32) -> Result<bool, Stop> {
-    if state.budget.finish_slow(initial) == SlowPathEnd::Switch {
+    // 回収の後に呼び直す呼出しの遅い経路の終わり。呼ぶ命令は `precall_done` の印から求める。
+    let site = crate::vm::profile::resumed_site(state);
+    slow_path_end_at(state, initial, site)
+}
+
+/// 呼ぶ命令 `site` の遅い経路の終わり（設計書 02-08「Task switching」の手順 3.2）。
+#[cold]
+#[inline(never)]
+#[doc(hidden)]
+pub fn slow_path_end_at(
+    state: &mut RunState,
+    initial: u32,
+    site: Option<InstrRef>,
+) -> Result<bool, Stop> {
+    // 測るときは、呼出しの回数の標本の数え方を挟む（設計書 02-08「Profiler sampling」）。測らないときは予算の
+    // 手順だけで、分岐が一つ増える。
+    let end = match (state.profiler.is_some(), site) {
+        (true, Some(site)) => crate::vm::profile::finish_slow_path(state, initial, site),
+        (true, None) => return Err(missing("called instruction missing")),
+        (false, _) => state.budget.finish_slow(initial),
+    };
+    if end == SlowPathEnd::Switch {
         // 回収だけで戻るときは仮想時間を進めない。時間の境界は待ちと予算の
         // 終わりに限る。
         state.scheduling.switch = Some(Switch::Yield);
@@ -90,6 +111,10 @@ pub fn park(state: &mut RunState, reason: WaitReason) -> Result<Control, Stop> {
 
 // 全欄を同じ区間の中で移す。TaskObj の空の欄と RunState の欄が二重の根にならない。
 fn save(state: &mut RunState, ctx: &mut NoGcCtx<'_>, switch: Switch) -> Result<(), Stop> {
+    // 待ちに入るか終わって切り替わるときに、速い経路が数えた呼出しを数える（設計書 02-08「Profiler sampling」）。
+    if state.profiler.is_some() {
+        crate::vm::profile::calls_at_switch_out(state);
+    }
     state.scheduling.active = false;
     if matches!(switch, Switch::Done) {
         return Ok(());
@@ -148,6 +173,11 @@ fn restore(state: &mut RunState, ctx: &mut NoGcCtx<'_>, id: TaskId) -> Result<()
         state.budget.interrupt();
     }
     cancel::begin(state, ctx, waited_release)?;
+    // 回収の知らせと取り消しの手順の始まりの後に、呼出しの回数の標本の区切りを置く（設計書 02-08
+    // 「Profiler sampling」）。
+    if state.profiler.is_some() {
+        crate::vm::profile::calls_at_switch_in(state);
+    }
     Ok(())
 }
 

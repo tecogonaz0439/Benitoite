@@ -18,8 +18,8 @@ use serde_json::{Value, json};
 use super::profiler::{ProfileFile, ProfileFormat};
 use super::text;
 
-/// 呼出しの回数の標本の生成器の種（`sampling.seed`。`calls` の形だけ書く）
-pub const CALLS_SEED: u32 = 0x9E37_79B9;
+/// 呼出しの回数の標本の生成器の種（`sampling.seed`。`calls` の形だけ書く）。VM の生成器が使う種と同じ値である
+pub const CALLS_SEED: u32 = benitoite_vm::vm::profile::CALLS_SEED;
 /// 割当ての標本の生成器の種（`allocations.seed`）
 pub const ALLOC_SEED: u32 = 0x85EB_CA6B;
 /// `summary` の行の上限

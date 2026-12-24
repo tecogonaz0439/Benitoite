@@ -702,6 +702,38 @@ end function
         if options.contains(&"--profiler-sampling=calls") {
             assert_eq!(profile.pointer("/sampling/mode").unwrap(), "calls");
             assert!(profile.pointer("/sampling/seed").unwrap().is_u64());
+            // 間隔 1 では呼出しの全てが標本になる。`main` の末尾の `loop()` は `main` の枠を置き換えるので、
+            // その呼出しの列は `main` だけで重みは 1、後の呼出しの列は `loop` だけである。
+            let names: Vec<&str> = profile
+                .pointer("/frames")
+                .unwrap()
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|frame| frame["name"].as_str().unwrap())
+                .collect();
+            let count = profile.pointer("/samples/count").unwrap().as_u64().unwrap();
+            let stacks: Vec<(Vec<&str>, u64)> = profile
+                .pointer("/samples/stacks")
+                .unwrap()
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|stack| {
+                    let frames = stack["frames"].as_array().unwrap();
+                    let frames = frames
+                        .iter()
+                        .map(|frame| {
+                            *names
+                                .get(usize::try_from(frame.as_u64().unwrap()).unwrap())
+                                .unwrap()
+                        })
+                        .collect();
+                    (frames, stack["weight"].as_u64().unwrap())
+                })
+                .collect();
+            assert!(count > 1);
+            assert_eq!(stacks, [(vec!["loop"], count - 1), (vec!["main"], 1)]);
         } else {
             assert_eq!(profile.pointer("/sampling/mode").unwrap(), "time");
             assert_eq!(

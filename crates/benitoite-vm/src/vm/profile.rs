@@ -17,6 +17,7 @@ use benitoite_core::base::FileId;
 use benitoite_core::bytecode::program::{BuiltinRefIdx, CompiledProgram, ProtoIdx, ProtoOrigin};
 use benitoite_core::diag::FrameName;
 
+use super::budget::SlowPathEnd;
 use super::frame::{CallFrame, FrameAt, OtherKind, Segment, TaskStack};
 use super::state::{RunState, SpawnHistory};
 use super::task::{TaskObj, WaitReason};
@@ -79,6 +80,65 @@ impl Default for ProfilerConfig {
             calls_interval: ProfilerConfig::DEFAULT_CALLS_INTERVAL,
             alloc_interval_bytes: ProfilerConfig::DEFAULT_ALLOC_INTERVAL_BYTES,
             max_frames: ProfilerConfig::DEFAULT_MAX_FRAMES,
+        }
+    }
+}
+
+/// 呼出しの回数の標本の間隔を引く生成器の種（設計書 06-01「Run profile」の `sampling.seed`、02-08
+/// 「Profiler sampling」）。隠れた乱数の生成器とは別で、実行ごとに同じ値から始めるので、決定的な実行の標本は
+/// 二度の実行で同じになる。値はプロファイルに書く。
+pub const CALLS_SEED: u32 = 0x9E37_79B9;
+
+// 呼出しの回数の標本の状態（`calls` の形だけ。設計書 02-08「Profiler sampling」の呼出しの回数の標本）。
+struct CallSampling {
+    // 平均の間隔
+    interval: u32,
+    // 数え下げ `c`: 次に標本にする呼出しまでに数える呼出しの数（その呼出しを含む）
+    countdown: u64,
+    // 区切りの位置で記録した、走っているタスクの割り当て `a`。区切りの後に数え終えたら `None`
+    armed: Option<u64>,
+    // 生成器の状態（SplitMix64）
+    rng: u64,
+}
+
+impl CallSampling {
+    fn new(interval: u32) -> CallSampling {
+        let mut sampling = CallSampling {
+            interval,
+            countdown: 1,
+            armed: None,
+            rng: u64::from(CALLS_SEED),
+        };
+        sampling.countdown = sampling.draw();
+        sampling
+    }
+
+    // SplitMix64（式の出典: https://prng.di.unimi.it/splitmix64.c）。
+    fn next(&mut self) -> u64 {
+        self.rng = self.rng.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = self.rng;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^ (z >> 31)
+    }
+
+    // 平均が間隔の、正の整数の幾何分布から引く。`U` を (0, 1] の一様な値として `floor(ln U / ln(1 − p)) + 1`
+    // （`p` は間隔の逆数）。間隔が 1 なら常に 1 である。
+    fn draw(&mut self) -> u64 {
+        if self.interval <= 1 {
+            return 1;
+        }
+        // 上の 53 ビットは f64 の仮数にそのまま収まる。
+        let bits = (self.next() >> 11) as f64;
+        let uniform = (bits + 1.0) / 9_007_199_254_740_992.0;
+        let p = 1.0 / f64::from(self.interval);
+        let trials = (uniform.ln() / (-p).ln_1p()).floor();
+        if (0.0..1.0e19).contains(&trials) {
+            // 範囲を確かめたので、整数の部分がそのまま u64 に収まる。
+            let trials = trials as u64;
+            trials.saturating_add(1)
+        } else {
+            u64::MAX
         }
     }
 }
@@ -256,6 +316,8 @@ pub struct ProfilerState {
     /// `time` の形で標本のスレッドを起動したときだけ `Some`。ランタイムが VM の実行を始める前に置く
     #[doc(hidden)]
     pub time: Option<TimeSampling>,
+    // 呼出しの回数の標本の状態。`calls` の形でだけ `Some`
+    calls: Option<CallSampling>,
     // 停止の手順の始めに読んだ列。手順の終わりの刻みと手順の間の回収の刻みをこの列に付ける
     // （設計書 02-08「Profiler sampling」）。
     shutdown: Option<ShutdownStack>,
@@ -296,6 +358,8 @@ impl ProfilerState {
         ProfilerState {
             config,
             time: None,
+            calls: (config.sampling == SamplingMode::Calls)
+                .then(|| CallSampling::new(config.calls_interval)),
             shutdown: None,
             stop_at: None,
             stop_task: None,
@@ -1133,6 +1197,128 @@ pub(crate) fn after_external(
     if weight > 0 {
         record_sample(state, at, Some(SampleLeaf::External(external)), weight);
     }
+}
+
+// 呼出しの回数の標本（設計書 02-08「Profiler sampling」の呼出しの回数の標本の手順 1〜4）。以下の口は全て
+// 遅い経路・切替え・最初のタスクの始まりにあり、振り分けのループの速い経路には無い。測らない実行と時間の標本では
+// 何もしない。
+
+// 区切りの位置（手順 2）。数え下げが走っているタスクの予算以下なら、予算を切り分ける。その後の割り当てを記録する。
+fn arm(state: &mut RunState) {
+    let budget = &mut state.budget;
+    let Some(calls) = state
+        .profiler
+        .as_deref_mut()
+        .and_then(|profiler| profiler.calls.as_mut())
+    else {
+        return;
+    };
+    budget.carve(calls.countdown);
+    calls.armed = Some(budget.allowance());
+}
+
+// 区切りから後に速い経路が数えた呼出しの数（区切りで記録した割り当てと今の割り当ての差）だけ数え下げを減らし、
+// 区切りを外す（手順 3）。
+fn count_fast(state: &mut RunState) {
+    let allowance = state.budget.allowance();
+    let Some(calls) = state
+        .profiler
+        .as_deref_mut()
+        .and_then(|profiler| profiler.calls.as_mut())
+    else {
+        return;
+    };
+    if let Some(armed) = calls.armed.take() {
+        calls.countdown = calls
+            .countdown
+            .saturating_sub(armed.saturating_sub(allowance));
+    }
+}
+
+// 呼出し一つを数える（退避から一つ使った呼出しか、譲った後に再開した呼出し。手順 3）。数え下げが 0 になったら、
+// 呼ぶ命令 `site` の列を重み 1 の標本として記録し、次の数え下げを引く（手順 4）。
+fn count_one(state: &mut RunState, site: InstrRef) {
+    let Some(calls) = state
+        .profiler
+        .as_deref_mut()
+        .and_then(|profiler| profiler.calls.as_mut())
+    else {
+        return;
+    };
+    calls.countdown = calls.countdown.saturating_sub(1);
+    if calls.countdown > 0 {
+        return;
+    }
+    calls.countdown = calls.draw();
+    record_sample(state, site, None, 1);
+}
+
+/// 最初のタスク（`main` か試験の関数）の始まり。区切りの位置である。
+pub(crate) fn calls_at_start(state: &mut RunState) {
+    arm(state);
+}
+
+/// 遅い経路の終わり（設計書 02-08「Task switching」の手順 3.2）を、呼出しの回数を数えながら行う。区切りから後に
+/// 速い経路が数えた呼出しを数え、退避を戻して続けるなら、その呼出し（`site` の命令）を一つ数えてから区切る。
+/// 予算を使い切って譲るなら、呼出しは再開するときに数える。`calls` の形でなければ予算の手順だけを行う。
+pub(crate) fn finish_slow_path(state: &mut RunState, initial: u32, site: InstrRef) -> SlowPathEnd {
+    if !state
+        .profiler
+        .as_deref()
+        .is_some_and(|profiler| profiler.calls.is_some())
+    {
+        return state.budget.finish_slow(initial);
+    }
+    count_fast(state);
+    let end = state.budget.finish_slow(initial);
+    if end == SlowPathEnd::Continue {
+        count_one(state, site);
+        arm(state);
+    }
+    end
+}
+
+/// 走っているタスクが待ちに入るか終わって切り替わる。区切りから後に速い経路が数えた呼出しを数える。譲るときは
+/// 遅い経路の終わりで数え終えている。
+pub(crate) fn calls_at_switch_out(state: &mut RunState) {
+    count_fast(state);
+}
+
+/// タスクへ切り替えた（回収の知らせと取り消しの手順の始まりの後）。譲って飛ばした呼出しを再開するタスク
+/// （`precall_done` がその命令を指す）なら、その呼出しを一つ数えてから区切る。取り消しの手順に入ったタスクは
+/// 呼出しを再開しないので数えない（`precall_done` は空である）。
+pub(crate) fn calls_at_switch_in(state: &mut RunState) {
+    if !state
+        .profiler
+        .as_deref()
+        .is_some_and(|profiler| profiler.calls.is_some())
+    {
+        return;
+    }
+    if let Some(site) = resumed_site(state) {
+        count_one(state, site);
+    }
+    arm(state);
+}
+
+/// 回収のやり直しの印 `precall_done` が指す呼出しの、標本の位置。版の不一致で呼び直すセルの更新では、印は
+/// 更新の関数の `RETURN` の命令なので、セルの更新の枠の `UPDATE` の命令にする（設計書 02-08「Profiler sampling」）。
+pub(crate) fn resumed_site(state: &RunState) -> Option<InstrRef> {
+    let marker = state.precall_done?;
+    if state
+        .returning
+        .as_ref()
+        .is_some_and(|work| work.at == marker)
+        && let Some(OtherKind::CellUpdate(update)) = state
+            .stack
+            .segments
+            .last()
+            .and_then(|segment| segment.others.last())
+            .map(|other| &other.kind)
+    {
+        return Some(update.at);
+    }
+    Some(marker)
 }
 
 // 一番上でない枠の位置。枠は呼んだ命令の次の命令を保存しているので、その一つ前が呼んだ命令（`CALL`・`HANDLE`・

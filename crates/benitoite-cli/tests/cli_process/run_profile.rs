@@ -534,7 +534,7 @@ fn folded_stacks_without_samples_are_an_empty_file() {
     let directory = TestDirectory::new();
     directory.write("main.bnt", MAIN);
     fs::write(directory.path().join("p.json"), "previous\n").unwrap();
-    // `calls` の形は、まだ呼出しの回数の標本を取らないので、標本は無い。
+    // `calls` の形でも、数える呼出しの無い `main` は標本を持たない。
     let output = profiled(
         directory.path(),
         &[
@@ -1199,4 +1199,66 @@ end function
             }
         }
     }
+}
+
+// 関門: `calls` の形の標本。`--profiler-calls-interval=1` では数えた呼出しの全て（`fib(22)` の 57,313 回）が
+// 重み 1 の標本になり、遅れは無い。決定的な実行では、二度の実行の `sampling`・`samples`・`summary`・
+// `allocations`・`operations` が配列の順まで同じで、間隔を長くすると件数が減る。`sampling` は正規化した間隔と
+// 種を持つ（設計書 06-01「Run profile」、02-08「Profiler sampling」、07-03「Profiler testing」）。
+#[test]
+fn call_count_samples_repeat_across_runs_and_follow_the_interval() {
+    let directory = TestDirectory::new();
+    directory.write("fib.bnt", FIB);
+    let run = |interval: &str| {
+        let option = format!("--profiler-calls-interval={interval}");
+        let output = profiled(
+            directory.path(),
+            &[
+                "--profiler-output=p.json",
+                "--profiler-sampling=calls",
+                &option,
+            ],
+            "fib.bnt",
+        );
+        assert_eq!(exit_code(&output), 0, "{output:?}");
+        let profile = read_profile(directory.path());
+        assert_profile_shape(&profile, interval);
+        profile
+    };
+    let every = run("1");
+    assert_eq!(every["samples"]["count"], 57_313);
+    assert_eq!(every["samples"]["taken"], 57_313);
+    assert_eq!(every["samples"]["late"], 0);
+    assert_eq!(
+        every["sampling"]["interval"],
+        json!({"value": 1, "unit": "calls"})
+    );
+    let parts = |profile: &Value| {
+        [
+            "sampling",
+            "samples",
+            "summary",
+            "allocations",
+            "operations",
+        ]
+        .map(|key| profile[key].clone())
+    };
+    let mut counts = Vec::new();
+    for interval in ["7", "1000"] {
+        let first = run(interval);
+        let second = run(interval);
+        assert_eq!(parts(&first), parts(&second), "{interval}");
+        assert_eq!(first["sampling"]["mode"], "calls");
+        assert_eq!(first["sampling"]["seed"], json!(2_654_435_769_u64));
+        assert_eq!(
+            first["sampling"]["interval"],
+            json!({"value": interval.parse::<u64>().unwrap(), "unit": "calls"})
+        );
+        assert_eq!(first["samples"]["late"], 0, "{interval}");
+        counts.push(first["samples"]["count"].as_u64().unwrap());
+    }
+    assert!(
+        57_313 > counts[0] && counts[0] > counts[1] && counts[1] > 0,
+        "{counts:?}"
+    );
 }

@@ -52,7 +52,7 @@ fn precall(
             state.precall_done = Some(marker);
             return Ok(false);
         }
-        if tasks::slow_path_end(state, state.call_budget)? {
+        if tasks::slow_path_end_at(state, state.call_budget, Some(site))? {
             state.precall_done = Some(marker);
             return Ok(false);
         }

@@ -643,3 +643,27 @@ fn frame_kinds_leaves_and_frames_on_one_line() {
     // 外部の関数と組込みの関数の葉は呼出しの枠でないので、読んだ枠に数えない。
     assert_eq!(resolved.frames_read, 3 * 6);
 }
+
+// 関門: 呼出しの回数の標本の間隔は、固定の種から引くので二つの生成器で同じ並びになり、正の整数で、平均が
+// 間隔に近い。間隔 1 では常に 1 である（設計書 02-08「Profiler sampling」の呼出しの回数の標本）。
+#[test]
+fn call_countdowns_are_positive_deterministic_and_average_the_interval() {
+    let mut one = CallSampling::new(1);
+    assert!((0..1000).all(|_| one.draw() == 1));
+    for interval in [2u32, 100, 10_000] {
+        let mut first = CallSampling::new(interval);
+        let mut second = CallSampling::new(interval);
+        let draws: Vec<u64> = (0..200_000).map(|_| first.draw()).collect();
+        assert!(draws.iter().all(|&c| c >= 1), "{interval}");
+        assert_eq!(
+            draws,
+            (0..200_000).map(|_| second.draw()).collect::<Vec<_>>()
+        );
+        let mean = draws.iter().sum::<u64>() as f64 / draws.len() as f64;
+        let ratio = mean / f64::from(interval);
+        assert!((0.97..1.03).contains(&ratio), "{interval}: {mean}");
+    }
+    // 最大の間隔でも溢れない。
+    let mut widest = CallSampling::new(u32::MAX);
+    assert!((0..1000).all(|_| widest.draw() >= 1));
+}

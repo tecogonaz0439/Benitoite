@@ -274,6 +274,10 @@ impl<'p> Vm<'p> {
                 if ctx.take_collect_signal() {
                     self.state.budget.interrupt();
                 }
+                // 最初のタスクの始まりは、呼出しの回数の標本の区切りの位置である（設計書 02-08「Profiler sampling」）。
+                if self.state.profiler.is_some() {
+                    profile::calls_at_start(&mut self.state);
+                }
                 Ok(())
             })
         })();

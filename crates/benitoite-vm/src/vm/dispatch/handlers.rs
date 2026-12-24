@@ -269,7 +269,7 @@ fn precall(
             cursor.locals.save(state.frame_mut()?);
             return Ok(false);
         }
-        if tasks::slow_path_end(state, config.call_budget)? {
+        if tasks::slow_path_end_at(state, config.call_budget, Some(at))? {
             state.precall_done = Some(at);
             cursor.locals.save(state.frame_mut()?);
             return Ok(false);

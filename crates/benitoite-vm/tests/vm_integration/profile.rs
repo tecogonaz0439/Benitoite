@@ -770,3 +770,219 @@ fn a_spawn_that_completes_without_waiting_reads_the_flag_after_it() {
     assert_eq!(names(&samples), ["main", "Task.all"]);
     assert_eq!(samples.stacks[0].lines, [Some(2), None]);
 }
+
+// 測り方（測らない・時間の標本・呼出しの回数の標本）。
+#[derive(Clone, Copy, Debug)]
+enum Measure {
+    Off,
+    Time,
+    Calls(u32),
+}
+
+// 切替えを記録する選び手で、予算 `budget` と回収の構成 `heap` で動かす。終わり方、切替えの記録、名前と行に写した
+// 標本（測るときだけ）と、原型と命令の番号の形の標本を返す。時間の標本は、標本の要求の印と刻みを始めに置く。
+type Measured = (
+    VmStep,
+    String,
+    Option<RunSamples>,
+    Vec<(Vec<benitoite_vm::vm::profile::RawFrame>, u64)>,
+);
+
+fn run_measured(source: &str, measure: Measure, budget: u32, heap: HeapConfig) -> Measured {
+    use benitoite_vm::runtime::sched::testing::ScheduleHandle;
+    use benitoite_vm::vm::profile::{SamplingMode, TimeSampling};
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, AtomicU64};
+    let program = compiled(source);
+    let profiler = match measure {
+        Measure::Off => None,
+        Measure::Time => Some(ProfilerConfig::default()),
+        Measure::Calls(interval) => Some(ProfilerConfig {
+            sampling: SamplingMode::Calls,
+            calls_interval: interval,
+            ..ProfilerConfig::default()
+        }),
+    };
+    let config = VmConfig {
+        call_budget: budget,
+        profiler,
+        ..VmConfig::default()
+    };
+    let mut vm = Vm::new(
+        &program,
+        config,
+        heap,
+        benitoite_std::builtins::funcs::PARTS,
+        None,
+    );
+    let request = Arc::new(AtomicBool::new(true));
+    if matches!(measure, Measure::Time) {
+        vm.state.profiler.as_mut().unwrap().time = Some(TimeSampling {
+            request: Arc::clone(&request),
+            ticks: Arc::new(AtomicU64::new(5)),
+            interrupt: Some(Arc::new(AtomicBool::new(false))),
+        });
+    }
+    let script = ScheduleHandle::new(Vec::new(), false);
+    vm.use_schedule(script.clone());
+    vm.start_main().unwrap();
+    let mut services = io();
+    if matches!(measure, Measure::Time) {
+        services.rt.interrupt = Box::new(RequestFlag(Arc::clone(&request)));
+    }
+    let step = loop {
+        match vm.run(services.runtime(ExecMode::Direct)) {
+            VmStep::Requests(ids) => {
+                for id in ids {
+                    vm.serve_request(&mut services.rt, id);
+                }
+            }
+            step @ (VmStep::Finished(_) | VmStep::Stopped(_)) => break step,
+        }
+    };
+    let record = format!("{:?}", script.record().events);
+    let (samples, raw) = match vm.state.profiler.take() {
+        Some(mut profiler) => {
+            profiler.finish_shutdown();
+            profiler.finish_waits(&mut vm.state.scheduler);
+            let mut raw = profiler.raw_samples();
+            raw.sort_by_key(|sample| format!("{sample:?}"));
+            (Some(profiler.resolve(&program).unwrap()), raw)
+        }
+        None => (None, Vec::new()),
+    };
+    (step, record, samples, raw)
+}
+
+const COUNT: &str = "function count(n: Integer, total: Integer) -> Integer\n  return if n = 0 then total else count(n: n - 1, total: total + 1) end if\nend function\n";
+
+// 関門: `--profiler-calls-interval=1` では数えた呼出しの全てが標本になり、重みの和は呼出しの数に等しい。初めの
+// 予算（2,500）より多くの呼出しをする再帰（予算を使い切って譲り、再開する呼出し）、譲り合う二つのタスク、
+// 回収で呼び直す呼出しを含む。回収で呼び直す呼出しも、譲った後に再開する呼出しも、一度だけ数える（設計書 02-08
+// 「Profiler sampling」の呼出しの回数の標本、07-03「Profiler testing」）。
+#[test]
+fn with_a_calls_interval_of_one_every_counted_call_is_sampled_once() {
+    let scale: i64 = if cfg!(feature = "gc-stress") {
+        600
+    } else {
+        6000
+    };
+    let single = format!(
+        "{COUNT}function main() -> Unit\n  bind _ <- count(n: {scale}, total: 0)\n  return ()\nend function\n"
+    );
+    let tasks = format!(
+        "{COUNT}function main() -> Unit\n  bind _ <- Task.all([lambda() return count(n: {scale}, total: 0) end lambda, lambda() return count(n: {scale}, total: 1) end lambda])\n  return ()\nend function\n"
+    );
+    // 初めの予算より少ない呼出しで、割当てが回収を起こす例。
+    let short: i64 = 400;
+    let build = format!(
+        "function build(n: Integer, xs: List[Integer]) -> List[Integer]\n  return if n = 0 then\n    xs\n  else\n    build(n: n - 1, xs: List.append(xs: xs, x: n))\n  end if\nend function\nfunction main() -> Unit\n  bind xs <- build(n: {short}, xs: [])\n  return ()\nend function\n"
+    );
+    let calls = u64::try_from(scale).unwrap() + 1;
+    let built = u64::try_from(short).unwrap() + 1;
+    for (source, expected) in [(&single, calls), (&tasks, 2 * calls), (&build, built)] {
+        for heap in [
+            HeapConfig::default(),
+            HeapConfig {
+                stress: true,
+                ..HeapConfig::default()
+            },
+        ] {
+            for budget in [2_500, 7] {
+                let (step, _, samples, _) = run_measured(source, Measure::Calls(1), budget, heap);
+                assert!(matches!(step, VmStep::Finished(_)), "{step:?}");
+                let samples = samples.unwrap();
+                let context = format!("{expected} {} {budget}", heap.stress);
+                assert_eq!(samples.count, expected, "{context}");
+                assert_eq!(samples.taken, expected, "{context}");
+                assert_eq!(samples.late, 0, "{context}");
+                assert_eq!(
+                    samples.stacks.iter().map(|stack| stack.weight).sum::<u64>(),
+                    expected,
+                    "{context}"
+                );
+            }
+        }
+    }
+}
+
+// 関門: 回収の要求・予算の尽き・タスクの切替えで遅い経路に入るだけでは標本を取らない（数え下げが 0 にならない
+// 限り）。同じ入力と間隔では、二度の実行の標本の列と重みが同じで、間隔を変えると件数が変わる（設計書 02-08
+// 「Profiler sampling」、06-01「Run profile」）。
+#[test]
+fn call_samples_are_taken_only_when_the_countdown_ends_and_repeat_across_runs() {
+    let scale: i64 = if cfg!(feature = "gc-stress") {
+        600
+    } else {
+        6000
+    };
+    let source = format!(
+        "{COUNT}function main() -> Unit\n  bind _ <- Task.all([lambda() return count(n: {scale}, total: 0) end lambda, lambda() return count(n: {scale}, total: 1) end lambda])\n  return ()\nend function\n"
+    );
+    let stress = HeapConfig {
+        stress: true,
+        ..HeapConfig::default()
+    };
+    let (_, _, samples, raw) = run_measured(&source, Measure::Calls(u32::MAX), 7, stress);
+    let samples = samples.unwrap();
+    assert_eq!((samples.count, samples.taken), (0, 0));
+    assert!(raw.is_empty());
+    let mut counts = Vec::new();
+    for interval in [10, 100] {
+        let (_, _, first, first_raw) = run_measured(&source, Measure::Calls(interval), 7, stress);
+        let (_, _, second, second_raw) = run_measured(&source, Measure::Calls(interval), 7, stress);
+        // 待ちの時間は実時間なので比べない。
+        let (first, second) = (first.unwrap(), second.unwrap());
+        let shape = |samples: &RunSamples| {
+            (
+                samples.frames.clone(),
+                samples.count,
+                samples.taken,
+                samples.late,
+                samples.stacks.clone(),
+            )
+        };
+        assert_eq!(shape(&first), shape(&second), "{interval}");
+        assert_eq!(first_raw, second_raw, "{interval}");
+        assert!(first.count > 0, "{interval}");
+        counts.push(first.count);
+    }
+    assert!(counts[0] > counts[1], "{counts:?}");
+}
+
+// 関門: 切替えの順を記録する選び手のもとで、タスク・handler・`Lazy`・回収を含む例の切替えの記録と終わり方は、
+// 測らない・時間の標本・呼出しの回数の標本の三つの形で同じである。呼出しの回数の標本は予算と退避への分け方だけを
+// 変える（設計書 02-08「Profiler sampling」の Profiling preserves execution、07-03「Profiler testing」）。
+#[test]
+fn switch_records_and_results_are_the_same_with_and_without_profiling() {
+    let source = format!(
+        "effect Probe\n  function ask(n: Integer) -> Integer\nend effect\n{COUNT}function work(k: Integer) -> Integer\n  bind shared <- lazy count(n: 40, total: k) end lazy\n  bind got <- handle\n    bind a <- ask(k)\n    a + Lazy.force(shared)\n  with case ask(n) -> resume(count(n: 30, total: n)) end handle\n  return got + Lazy.force(shared)\nend function\nfunction main() -> Result[Unit, String]\n  bind values <- Task.all([lambda() return work(1) end lambda, lambda() return work(2) end lambda, lambda() return work(3) end lambda])\n  return if values = [113, 116, 119] then Result.Ok(()) else Result.Error(\"values\") end if\nend function\n"
+    );
+    for heap in [
+        HeapConfig::default(),
+        HeapConfig {
+            stress: true,
+            ..HeapConfig::default()
+        },
+    ] {
+        for budget in [3, 11, 2_500] {
+            let (step, record, _, _) = run_measured(&source, Measure::Off, budget, heap);
+            assert!(
+                matches!(step, VmStep::Finished(benitoite_vm::vm::MainOutcome::Ok)),
+                "{step:?}"
+            );
+            for measure in [
+                Measure::Time,
+                Measure::Calls(1),
+                Measure::Calls(3),
+                Measure::Calls(50),
+            ] {
+                let (measured, measured_record, samples, _) =
+                    run_measured(&source, measure, budget, heap);
+                assert_eq!(measured, step, "{measure:?} {budget}");
+                assert_eq!(measured_record, record, "{measure:?} {budget}");
+                assert!(samples.unwrap().count > 0, "{measure:?} {budget}");
+            }
+        }
+    }
+}

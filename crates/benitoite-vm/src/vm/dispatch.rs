@@ -1797,7 +1797,7 @@ fn call_slow_path(
 ) -> Result<Option<Control>, Stop> {
     let control = if ctx.collect_requested() {
         Control::Collect
-    } else if tasks::slow_path_end(state, initial)? {
+    } else if tasks::slow_path_end_at(state, initial, Some(at))? {
         Control::Return
     } else {
         return Ok(None);
