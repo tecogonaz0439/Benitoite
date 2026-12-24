@@ -205,10 +205,15 @@ impl<'p> Vm<'p> {
         builtins: builtin_call::BuiltinTable,
         externals: Option<Box<dyn external_host::ExternalHost>>,
     ) -> Vm<'p> {
+        let heap = Heap::new(heap);
+        // 測る実行だけ、ヒープの割当ての標本を始める（設計書 02-09「Profiler measurements」）。
+        if let Some(profiler) = config.profiler {
+            heap.sample_allocations(profiler.alloc_interval_bytes, profile::ALLOC_SEED);
+        }
         Vm {
             program,
             config,
-            heap: Heap::new(heap),
+            heap,
             state: RunState::new(config, program.consts.len(), builtins, externals),
         }
     }

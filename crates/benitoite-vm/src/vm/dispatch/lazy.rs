@@ -33,7 +33,7 @@ pub(super) fn dispatch(
         let body = ctx.new_slot(body);
         let lazy = ctx.alloc_host(LazyState::Before { body });
         write(ctx, window, instr.a(), lazy)?;
-        return Ok(after_alloc(state, ctx));
+        return Ok(after_alloc(state, ctx, &cursor.locals));
     }
     force(program, config, state, ctx, cursor, instr)
 }

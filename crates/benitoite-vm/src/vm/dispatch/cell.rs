@@ -160,7 +160,7 @@ pub(super) fn update(
     });
     state.meter.grow(1, 0);
     push_call(state, ctx, called, value, ret, at)?;
-    notify_collect(state, ctx);
+    crate::vm::dispatch::notify_alloc(state, ctx, crate::vm::profile::AllocSite::Pushed(at));
     Ok(Control::Reload)
 }
 
@@ -220,6 +220,6 @@ pub(super) fn retry(
     if let Some(work) = state.returning.take() {
         ctx.discard(work);
     }
-    notify_collect(state, ctx);
+    crate::vm::dispatch::notify_alloc(state, ctx, crate::vm::profile::AllocSite::Pushed(site));
     Ok(Control::Reload)
 }

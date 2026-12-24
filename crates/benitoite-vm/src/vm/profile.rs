@@ -143,8 +143,9 @@ pub enum RawFrame {
     External(u32),
     /// 回収の葉（`<gc>`）
     Gc,
-    /// 命令が組込みの関数を呼ぶ（`PRIM`・`IO`）なら、その関数の葉。ほかの命令なら葉を足さない。待ちの位置の列に
-    /// 使う（待つ命令は組込みの関数のことも `FORCE` などのこともある。設計書 02-08「Profiler sampling」の Parking）
+    /// 命令が組込みの関数を呼ぶ（`PRIM`・`IO`）なら、その関数の葉。外部の関数を呼ぶ（`EXT`）なら、その外部の関数の
+    /// 葉。ほかの命令なら葉を足さない。待ちの位置と割当ての標本の位置の列に使う（待つ命令は組込みの関数のことも
+    /// `FORCE` などのこともある。設計書 02-08「Profiler sampling」の Parking、02-09「Profiler measurements」）
     BuiltinAt(InstrRef),
 }
 
@@ -155,6 +156,22 @@ pub enum SampleLeaf {
     External(u32),
     Gc,
     BuiltinAt(InstrRef),
+}
+
+/// 割当ての標本の位置（設計書 02-09「Profiler measurements」）。確保した命令の知らせの口が渡し、知らせが
+/// 立ったときだけ読む。
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum AllocSite {
+    /// 走っているタスクの、確保した命令（呼出しの枠の一番上の枠の命令）
+    At(InstrRef),
+    /// 走っているタスクの、確保した命令。その命令が積んだ一番上の呼出しの枠（セルの更新の関数、`handle` の本体、
+    /// 直接の再開の節）は読まない
+    Pushed(InstrRef),
+    /// 走っているタスクの一番上の呼出しの枠の、保存した位置（命令の位置を渡さない口）
+    Top,
+    /// 待っているタスク `task` へ完了を渡す。列はそのタスクの保存した列で、`at` はその待つ命令（無ければ、
+    /// 渡した後の一番上の枠の保存した位置の一つ前）
+    Parked { task: TaskId, at: Option<InstrRef> },
 }
 
 /// 待つ理由の種類（設計書 06-01「Run profile」の `waits.reason`）。並びは同節の順。
@@ -320,6 +337,10 @@ pub struct ProfilerState {
     returned_at: Option<Instant>,
     // 標本の列（原型と命令の番号の並び）ごとの重み。同じ列は一つにまとめる。
     samples: HashMap<Box<[RawFrame]>, u64>,
+    // 割当ての標本の列ごとの重み（越えた標本の位置の数）と、受け取った知らせの数（設計書 06-01「Run profile」の
+    // `allocations`）。
+    allocations: HashMap<Box<[RawFrame]>, u64>,
+    alloc_samples: u64,
     count: u64,
     taken: u64,
     late: u64,
@@ -353,6 +374,8 @@ impl ProfilerState {
             idle_since: None,
             returned_at: None,
             samples: HashMap::new(),
+            allocations: HashMap::new(),
+            alloc_samples: 0,
             count: 0,
             taken: 0,
             late: 0,
@@ -369,6 +392,16 @@ impl ProfilerState {
     #[doc(hidden)]
     pub fn raw_samples(&self) -> Vec<(Vec<RawFrame>, u64)> {
         self.samples
+            .iter()
+            .map(|(frames, &weight)| (frames.to_vec(), weight))
+            .collect()
+    }
+
+    /// 試験だけが使う: 原型と命令の番号の形の割当ての標本の列と重み。
+    #[cfg(any(test, feature = "test-hooks"))]
+    #[doc(hidden)]
+    pub fn raw_allocations(&self) -> Vec<(Vec<RawFrame>, u64)> {
+        self.allocations
             .iter()
             .map(|(frames, &weight)| (frames.to_vec(), weight))
             .collect()
@@ -396,6 +429,19 @@ impl ProfilerState {
         leaf: InstrRef,
         extra: Option<SampleLeaf>,
     ) -> StackRead {
+        self.read_frames(stack, unwinding, history, leaf, extra, false)
+    }
+
+    // 列を読む。`skip_top` なら、一番上の呼出しの枠を読まない（その枠を積んだ命令の割当ての標本）。
+    fn read_frames(
+        &mut self,
+        stack: &TaskStack,
+        unwinding: &[(Segment, UnwindCause)],
+        history: Option<&SpawnHistory>,
+        leaf: InstrRef,
+        extra: Option<SampleLeaf>,
+        skip_top: bool,
+    ) -> StackRead {
         self.scratch.clear();
         // 起動の履歴は、走っているタスクから最初のタスクへ向かう鎖である。根の側から並べるため、鎖の長さ
         // （タスクの入れ子の深さ）だけの参照を集める。
@@ -416,13 +462,29 @@ impl ProfilerState {
             }
         };
         let segment_count = stack.segments.len().saturating_add(unwinding.len());
-        let running_total = (0..segment_count)
-            .filter_map(segment_at)
-            .fold(0usize, |n, segment| n.saturating_add(segment.calls.len()));
+        // 読まない一番上の枠を持つ区画（`skip_top` のときだけ）。
+        let skipped = if skip_top {
+            (0..segment_count)
+                .rev()
+                .find(|&index| segment_at(index).is_some_and(|segment| !segment.calls.is_empty()))
+        } else {
+            None
+        };
+        // 区画の読む呼出しの枠の数。
+        let calls_in = |index: usize| -> usize {
+            segment_at(index).map_or(0, |segment| {
+                let len = segment.calls.len();
+                if skipped == Some(index) {
+                    len.saturating_sub(1)
+                } else {
+                    len
+                }
+            })
+        };
+        let running_total =
+            (0..segment_count).fold(0usize, |n, index| n.saturating_add(calls_in(index)));
         // 呼出しの枠を持つ一番上の区画。その一番上の枠の位置が標本の命令である。
-        let top_segment = (0..segment_count)
-            .rev()
-            .find(|&index| segment_at(index).is_some_and(|segment| !segment.calls.is_empty()));
+        let top_segment = (0..segment_count).rev().find(|&index| calls_in(index) > 0);
         let total = history_total.saturating_add(running_total);
         let limit = usize::try_from(self.config.max_frames).unwrap_or(usize::MAX);
         let truncated = total > limit;
@@ -469,7 +531,7 @@ impl ProfilerState {
             let Some(segment) = segment_at(index) else {
                 continue;
             };
-            let len = segment.calls.len();
+            let len = calls_in(index);
             reader.block(first, len, |i| {
                 let frame = segment.calls.get(i)?;
                 let above = i.checked_add(1).is_some_and(|next| next < len)
@@ -656,6 +718,31 @@ impl ProfilerState {
             let entry = stacks.entry((indices, lines)).or_insert(0);
             *entry = entry.saturating_add(*weight);
         }
+        // 割当ての標本の列も同じ枠の表を使う。
+        let mut allocations: HashMap<(Vec<u32>, Vec<Option<u32>>), u64> = HashMap::new();
+        for (raw, weight) in &self.allocations {
+            let mut indices = Vec::with_capacity(raw.len());
+            let mut lines = Vec::with_capacity(raw.len());
+            for frame in raw.iter() {
+                let Some((resolved, line)) = resolve_frame(program, *frame)? else {
+                    continue;
+                };
+                let index = match frame_index.get(&resolved) {
+                    Some(index) => *index,
+                    None => {
+                        let index = u32::try_from(frames.len())
+                            .map_err(|_| "profile frame count exceeds u32")?;
+                        frames.push(resolved.clone());
+                        frame_index.insert(resolved, index);
+                        index
+                    }
+                };
+                indices.push(index);
+                lines.push(line);
+            }
+            let entry = allocations.entry((indices, lines)).or_insert(0);
+            *entry = entry.saturating_add(*weight);
+        }
         let mut waits: HashMap<ResolvedWait, WaitTotals> = HashMap::new();
         for ((kind, raw), totals) in &self.waits {
             let mut indices = Vec::with_capacity(raw.len());
@@ -707,6 +794,15 @@ impl ProfilerState {
                 })
                 .collect(),
             truncated_stacks: self.truncated_stacks,
+            allocations: allocations
+                .into_iter()
+                .map(|((frames, lines), weight)| ProfileStack {
+                    frames,
+                    lines,
+                    weight,
+                })
+                .collect(),
+            alloc_samples: self.alloc_samples,
             waits: waits
                 .into_iter()
                 .map(|((kind, frames, lines), totals)| ProfileWait {
@@ -875,6 +971,105 @@ fn read_parked(
     let profiler = state.profiler.as_deref_mut()?;
     let read = profiler.read(&obj.stack, history, leaf, Some(SampleLeaf::BuiltinAt(leaf)));
     Some((read, leaf))
+}
+
+/// 確保が割当ての標本の位置を越えた（設計書 02-09「Profiler measurements」）。重み `weight`（越えた位置の数）を
+/// 位置 `site` の列に付ける。命令が組込みか外部の関数を呼ぶなら、その関数を葉にする。走っているタスクの列は、枠を
+/// 降ろしている間は辿る区画も読む。待っているタスクへ完了を渡すときは、そのタスクの保存した列を読む。列を読めない
+/// （走っているタスクが無い）ときは、知らせを数えて重みを捨てる。読み取りは `truncatedStacks` に一度数え、
+/// `samples` の `taken`・`framesRead` には数えない。測っていなければ何もしない。
+pub(crate) fn sample_allocation(
+    state: &mut RunState,
+    ctx: &NoGcCtx<'_>,
+    site: AllocSite,
+    weight: u64,
+) {
+    let Some(profiler) = state.profiler.as_deref_mut() else {
+        return;
+    };
+    profiler.alloc_samples = profiler.alloc_samples.saturating_add(1);
+    let read = match site {
+        AllocSite::Parked { task, at } => read_parked_at(state, ctx, task, at),
+        AllocSite::At(at) => read_running(state, at, false),
+        AllocSite::Pushed(at) => read_running(state, at, true),
+        AllocSite::Top => {
+            let at = state.frame().ok().map(|frame| InstrRef {
+                proto: frame.proto,
+                pc: frame.pc,
+            });
+            at.and_then(|at| read_running(state, at, false))
+        }
+    };
+    let Some(read) = read else {
+        return;
+    };
+    let Some(profiler) = state.profiler.as_deref_mut() else {
+        return;
+    };
+    if read.truncated {
+        profiler.truncated_stacks = profiler.truncated_stacks.saturating_add(1);
+    }
+    if let Some(existing) = profiler.allocations.get_mut(profiler.scratch.as_slice()) {
+        *existing = existing.saturating_add(weight);
+    } else {
+        profiler
+            .allocations
+            .insert(profiler.scratch.clone().into_boxed_slice(), weight);
+    }
+}
+
+// 走っているタスクの列を命令 `at` の位置で読む。走っているタスクが無ければ読まない。
+fn read_running(state: &mut RunState, at: InstrRef, skip_top: bool) -> Option<StackRead> {
+    if !state.scheduling.active {
+        return None;
+    }
+    let history = state.scheduling.spawns.get(&state.current_task);
+    let unwinding = state
+        .unwinding
+        .as_ref()
+        .map_or(&[][..], |work| work.segments.as_slice());
+    let profiler = state.profiler.as_deref_mut()?;
+    Some(profiler.read_frames(
+        &state.stack,
+        unwinding,
+        history,
+        at,
+        Some(SampleLeaf::BuiltinAt(at)),
+        skip_top,
+    ))
+}
+
+// 待っているタスク `task` の保存した列を、待つ命令 `at`（無ければ一番上の枠の保存した位置の一つ前）で読む。
+// 保存した列が空なら（渡す相手が走っているタスク）、走っている列を読む。
+fn read_parked_at(
+    state: &mut RunState,
+    ctx: &NoGcCtx<'_>,
+    task: TaskId,
+    at: Option<InstrRef>,
+) -> Option<StackRead> {
+    let obj = crate::vm::dispatch::tasks::object(state, ctx, task)
+        .ok()
+        .and_then(|value| ctx.host::<TaskObj>(value))?;
+    let Some(top) = top_frame(&obj.stack) else {
+        if task != state.current_task {
+            return None;
+        }
+        let at = match at {
+            Some(at) => at,
+            None => {
+                let frame = state.frame().ok()?;
+                called_at(frame.proto, frame.pc)?
+            }
+        };
+        return read_running(state, at, false);
+    };
+    let leaf = match at {
+        Some(at) => at,
+        None => called_at(top.proto, top.pc)?,
+    };
+    let history = state.scheduling.spawns.get(&task);
+    let profiler = state.profiler.as_deref_mut()?;
+    Some(profiler.read(&obj.stack, history, leaf, Some(SampleLeaf::BuiltinAt(leaf))))
 }
 
 fn top_frame(stack: &TaskStack) -> Option<&CallFrame> {
@@ -1463,6 +1658,10 @@ pub struct RunSamples {
     pub frames_read: u64,
     pub stacks: Vec<ProfileStack>,
     pub truncated_stacks: u64,
+    /// 割当ての標本の列（`allocations.stacks`。重みは越えた標本の位置の数）
+    pub allocations: Vec<ProfileStack>,
+    /// 受け取った割当ての標本の知らせの数（`allocations.samples`）
+    pub alloc_samples: u64,
     /// 待つ理由と列ごとの待ち（`waits`）
     pub waits: Vec<ProfileWait>,
     /// 外部の関数ごとの呼出し（`externals`）
@@ -1611,6 +1810,12 @@ fn resolve_frame(
                 .and_then(|proto| proto.code.get(usize::try_from(at.pc).ok()?))
                 .copied()
                 .ok_or("profile wait instruction is missing")?;
+            if instr.opcode() == Some(Opcode::Ext) {
+                let operands = program
+                    .external_call_operands(instr)
+                    .ok_or("profile external reference is missing")?;
+                return resolve_frame(program, RawFrame::External(operands.external));
+            }
             if !matches!(instr.opcode(), Some(Opcode::Prim | Opcode::Io)) {
                 return Ok(None);
             }

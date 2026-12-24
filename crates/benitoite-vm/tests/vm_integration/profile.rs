@@ -1041,3 +1041,308 @@ fn switch_records_and_results_are_the_same_with_and_without_profiling() {
         }
     }
 }
+
+// 割当ての標本の間隔 `interval`（バイト）・予算 `budget`・回収の構成 `heap` で動かす。終わり方、ヒープの確保の
+// 合計、原型と命令の番号の形の割当ての標本、受け取った知らせの数、名前と行に写した標本（写せるときだけ）を返す。
+// 時間の標本の刻みは置かない。
+type AllocRun = (
+    VmStep,
+    u64,
+    Vec<(Vec<benitoite_vm::vm::profile::RawFrame>, u64)>,
+    u64,
+    Option<RunSamples>,
+);
+
+fn run_allocations(
+    program: &CompiledProgram,
+    interval: u64,
+    budget: u32,
+    heap: HeapConfig,
+    host: Option<Box<dyn benitoite_vm::vm::external_host::ExternalHost>>,
+) -> AllocRun {
+    let config = VmConfig {
+        call_budget: budget,
+        profiler: Some(ProfilerConfig {
+            alloc_interval_bytes: interval,
+            ..ProfilerConfig::default()
+        }),
+        ..VmConfig::default()
+    };
+    let mut vm = Vm::new(
+        program,
+        config,
+        heap,
+        benitoite_std::builtins::funcs::PARTS,
+        host,
+    );
+    vm.start_main().unwrap();
+    let mut services = io();
+    let step = loop {
+        match vm.run(services.runtime(ExecMode::Direct)) {
+            VmStep::Requests(ids) => {
+                for id in ids {
+                    vm.serve_request(&mut services.rt, id);
+                }
+            }
+            step @ (VmStep::Finished(_) | VmStep::Stopped(_)) => break step,
+        }
+    };
+    let total = vm.heap.stats().allocated_bytes;
+    let mut profiler = *vm.state.profiler.take().unwrap();
+    profiler.finish_shutdown();
+    profiler.finish_waits(&mut vm.state.scheduler);
+    let mut raw = profiler.raw_allocations();
+    raw.sort_by_key(|sample| format!("{sample:?}"));
+    let resolved = profiler.resolve(program).ok();
+    let samples = resolved.as_ref().map_or(0, |samples| samples.alloc_samples);
+    (step, total, raw, samples, resolved)
+}
+
+// 割当ての標本の列の一番上の呼出しの枠の位置は、その枠の原型の命令である（積んだ枠の原型と、確保した命令の
+// 原型が食い違わない）。一番上の呼出しの枠の後には、組込みか外部の関数の葉だけが続く。
+fn assert_leaf_positions_match(raw: &[(Vec<benitoite_vm::vm::profile::RawFrame>, u64)]) {
+    use benitoite_vm::vm::profile::RawFrame;
+    for (frames, _) in raw {
+        let top = frames
+            .iter()
+            .rposition(|frame| matches!(frame, RawFrame::Call { .. }))
+            .unwrap();
+        let RawFrame::Call {
+            proto,
+            at: Some(at),
+        } = frames[top]
+        else {
+            panic!("{frames:?}");
+        };
+        assert_eq!(at.proto, proto, "{frames:?}");
+        assert!(
+            frames[top + 1..]
+                .iter()
+                .all(|frame| *frame == RawFrame::BuiltinAt(at)),
+            "{frames:?}"
+        );
+    }
+}
+
+fn alloc_names(samples: &RunSamples, stack: usize) -> Vec<String> {
+    samples.allocations[stack]
+        .frames
+        .iter()
+        .map(|&index| samples.frames[index as usize].name.clone())
+        .collect()
+}
+
+// 関門: 割当ての標本は確保した命令の位置の列に付き、組込みの関数が確保した値ではその関数を葉にする。間隔 1 では
+// 重みの和（越えた標本の位置の数）が確保の量を超えず、半分を下らない。種が固定なので二度の実行で同じで、回収が
+// 確保の量を戻しても標本の位置を引き継ぐので、回収を毎回の確保で行う構成でも同じ列と重みになる。測らない
+// ときと終わり方は変わらない（設計書 02-09「Profiler measurements」、06-01「Run profile」の `allocations`）。
+#[test]
+fn allocation_samples_are_taken_at_the_allocating_instruction() {
+    let source = "function build(n: Integer, xs: List[Integer]) -> List[Integer]\n  return if n = 0 then\n    xs\n  else\n    build(n: n - 1, xs: List.append(xs: xs, x: n))\n  end if\nend function\nfunction main() -> Unit\n  bind xs <- build(n: 40, xs: [])\n  bind ys <- [List.length(xs), 1, 2]\n  return ()\nend function\n";
+    let program = compiled(source);
+    let (step, total, raw, samples, resolved) =
+        run_allocations(&program, 1, 2_500, HeapConfig::default(), None);
+    assert!(matches!(step, VmStep::Finished(_)), "{step:?}");
+    assert!(!raw.is_empty());
+    assert_leaf_positions_match(&raw);
+    let weight: u64 = raw.iter().map(|(_, weight)| weight).sum();
+    assert!(weight <= total && weight * 2 > total, "{weight} {total}");
+    assert!(samples >= raw.len() as u64);
+    let resolved = resolved.unwrap();
+    let stacks: Vec<Vec<String>> = (0..resolved.allocations.len())
+        .map(|stack| alloc_names(&resolved, stack))
+        .collect();
+    assert!(
+        stacks
+            .iter()
+            .any(|names| names.first().map(String::as_str) == Some("main")
+                && names.last().map(String::as_str) == Some("List.append")
+                && names.iter().any(|name| name == "build")),
+        "{stacks:?}"
+    );
+    assert!(stacks.contains(&vec!["main".to_owned()]), "{stacks:?}");
+    // 時間の標本の刻みは置かないので、`samples` の欄は空のまま（割当ての読み取りを `taken` に数えない）。
+    assert_eq!(
+        (resolved.count, resolved.taken, resolved.frames_read),
+        (0, 0, 0)
+    );
+    let again = run_allocations(&program, 1, 2_500, HeapConfig::default(), None);
+    assert_eq!((again.1, &again.2, again.3), (total, &raw, samples));
+    if !cfg!(feature = "gc-stress") {
+        let stressed = run_allocations(
+            &program,
+            1,
+            2_500,
+            HeapConfig {
+                stress: true,
+                ..HeapConfig::default()
+            },
+            None,
+        );
+        assert!(
+            matches!(stressed.0, VmStep::Finished(_)),
+            "{:?}",
+            stressed.0
+        );
+        assert_eq!((stressed.1, &stressed.2), (total, &raw));
+    }
+    // 既定の間隔（512 KiB）では、この小さな例は標本を取らない。
+    let (_, _, plain, plain_samples, _) =
+        run_allocations(&program, 524_288, 2_500, HeapConfig::default(), None);
+    assert!(plain.len() <= 1 && plain_samples <= 1, "{plain:?}");
+}
+
+// 関門: 待っているタスクへ子の結果を渡すときの確保は、そのタスクの保存した列の待つ命令（`Task.all`）に付き、
+// 子のタスクの列に付かない。セルの更新の関数・`handle` の本体・節を積む命令の確保は、積んだ
+// 枠を読まずに積んだ命令の位置に付く（設計書 02-09「Profiler measurements」）。
+#[test]
+fn allocations_made_for_another_task_or_while_pushing_a_frame_use_the_right_stack() {
+    use benitoite_vm::vm::profile::RawFrame;
+    let delivered = format!(
+        "{COUNT}function main() -> Unit\n  bind xs <- Task.all([lambda() return count(n: 20, total: 0) end lambda, lambda() return count(n: 30, total: 0) end lambda])\n  return ()\nend function\n"
+    );
+    let program = compiled(&delivered);
+    for budget in [7, 2_500] {
+        let (step, _, raw, _, resolved) =
+            run_allocations(&program, 1, budget, HeapConfig::default(), None);
+        assert!(matches!(step, VmStep::Finished(_)), "{step:?}");
+        assert_leaf_positions_match(&raw);
+        // 子のタスクの中の確保（関数の値の定数を初めて作るなど）は子の列に付き、その一番上の呼出しの枠は子の原型で
+        // ある。子の結果を渡すときの確保は、`<task>` の境を持たない親の列の `Task.all` の命令に付く。
+        let main = program.main.unwrap();
+        for (frames, _) in &raw {
+            if frames.contains(&RawFrame::Task) {
+                let top = frames
+                    .iter()
+                    .rev()
+                    .find_map(|frame| {
+                        if let RawFrame::Call { proto, .. } = frame {
+                            Some(*proto)
+                        } else {
+                            None
+                        }
+                    })
+                    .unwrap();
+                assert_ne!(top, main, "{frames:?}");
+            }
+        }
+        let resolved = resolved.unwrap();
+        let stacks: Vec<Vec<String>> = (0..resolved.allocations.len())
+            .map(|stack| alloc_names(&resolved, stack))
+            .collect();
+        assert!(
+            stacks.contains(&vec!["main".to_owned(), "Task.all".to_owned()]),
+            "{stacks:?}"
+        );
+    }
+    let pushed = format!(
+        "{COUNT}effect Ask\n  function ask(value: Integer) -> Integer\nend effect\nfunction compute(n: Integer) -> Integer uses Ask\n  bind got <- ask(n)\n  return got + 1\nend function\nfunction bump(cell: Reference[Integer]) -> Unit uses State\n  Reference.update(reference: cell, f: lambda(value) return count(n: 30, total: value) end lambda)\n  return ()\nend function\nfunction main() -> Result[Unit, String] uses State\n  bind cell <- Reference.new(0)\n  bind _ <- Task.all([lambda() return bump(cell) end lambda, lambda() return bump(cell) end lambda])\n  bind value <- handle\n    compute(1)\n  with\n    case ask(n) -> resume(n + 1)\n  end handle\n  bind direct <- handle\n    List.length(Task.all([lambda() return ask(0) end lambda]))\n  with\n    case ask(n) -> resume(n)\n  end handle\n  return if Reference.get(cell) = 60 then Result.Ok(()) else Result.Error(Integer.toString(value + direct)) end if\nend function\n"
+    );
+    let program = compiled(&pushed);
+    for heap in [
+        HeapConfig::default(),
+        HeapConfig {
+            stress: true,
+            ..HeapConfig::default()
+        },
+    ] {
+        for budget in [7, 2_500] {
+            let (step, _, raw, _, resolved) = run_allocations(&program, 1, budget, heap, None);
+            assert!(
+                matches!(step, VmStep::Finished(benitoite_vm::vm::MainOutcome::Ok)),
+                "{step:?}"
+            );
+            assert_leaf_positions_match(&raw);
+            assert!(resolved.is_some());
+        }
+    }
+}
+
+#[derive(Debug)]
+struct AllocatingHost;
+
+impl benitoite_vm::vm::external_host::ExternalHost for AllocatingHost {
+    fn call<'e>(
+        &mut self,
+        _interrupt: Option<std::sync::Arc<std::sync::atomic::AtomicBool>>,
+        _table: &benitoite_core::bytecode::program::ExternalTable,
+        _index: u32,
+        ctx: &mut benitoite_vm::runtime::heap::NoGcCtx<'e>,
+        _args: &[benitoite_vm::runtime::heap::Value<'e>],
+    ) -> Result<
+        benitoite_vm::runtime::heap::Value<'e>,
+        benitoite_vm::vm::external_host::ExternalFailure,
+    > {
+        Ok(ctx.alloc_str(&"x".repeat(200), "external").unwrap())
+    }
+}
+
+// 関門: 外部の関数の結果から作った値の確保は、`EXT` の命令の位置に、その外部の関数を葉にして付く（設計書 02-09
+// 「Profiler measurements」）。
+#[test]
+fn allocations_from_an_external_result_have_the_external_function_as_leaf() {
+    use benitoite_core::bytecode::asm::ProgramBuilder;
+    use benitoite_core::bytecode::instr::Opcode;
+    use benitoite_core::bytecode::program::ConstDesc;
+    use benitoite_vm::vm::InstrRef;
+    use benitoite_vm::vm::profile::RawFrame;
+    let mut b = ProgramBuilder::new();
+    let main = b.proto("main", 0, 16).unwrap();
+    b.code(main).unwrap().op(Opcode::Ext, 1, 0, 0);
+    b.loadk(main, 13, ConstDesc::Unit).unwrap();
+    b.code(main).unwrap().ret(13);
+    let program = &mut b.program;
+    let source = std::sync::Arc::new(benitoite_core::external_decl::ComponentSource {
+        display: "x.wasm".into(),
+        bytes: std::sync::Arc::from([]),
+    });
+    program
+        .externals
+        .components
+        .push(std::sync::Arc::clone(&source));
+    program
+        .externals
+        .functions
+        .push(benitoite_core::bytecode::program::ExternalRef {
+            spec: std::sync::Arc::new(benitoite_core::external_decl::ExternalSpec {
+                result_check: None,
+                adapter: None,
+                id: 0,
+                function: "f".into(),
+                component: source,
+                instance: None,
+                export: "f".into(),
+                params: vec![benitoite_core::external_decl::WitPlan::S64],
+                result: Some(benitoite_core::external_decl::WitPlan::S64),
+                route: benitoite_core::external_decl::ExternalRoute::of(
+                    &[benitoite_core::external_decl::WitPlan::S64],
+                    Some(&benitoite_core::external_decl::WitPlan::S64),
+                ),
+            }),
+            component: 0,
+            arity: 1,
+        });
+    let program = b.finish(main).unwrap();
+    let (step, total, raw, _, _) = run_allocations(
+        &program,
+        1,
+        2_500,
+        HeapConfig::default(),
+        Some(Box::new(AllocatingHost)),
+    );
+    assert!(matches!(step, VmStep::Finished(_)), "{step:?}");
+    let at = InstrRef { proto: main, pc: 0 };
+    let weight: u64 = raw.iter().map(|(_, weight)| weight).sum();
+    assert!(weight <= total && weight * 2 > total, "{weight} {total}");
+    assert!(
+        raw.iter().any(|(frames, _)| frames.as_slice()
+            == [
+                RawFrame::Call {
+                    proto: main,
+                    at: Some(at)
+                },
+                RawFrame::BuiltinAt(at)
+            ]),
+        "{raw:?}"
+    );
+}

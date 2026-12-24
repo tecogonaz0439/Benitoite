@@ -687,16 +687,16 @@ pub fn execute<'p, 'e>(
             | Opcode::BuilderCopy
             | Opcode::BuilderLength => {
                 builder_instruction(ctx, proto, calls, window, instr, opcode)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::GetDict => traits::get_dict(program, window, calls, ctx, instr)?,
             Opcode::Dict => {
                 traits::dict(program, window, ctx, instr)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::Super => {
                 traits::super_dict(program, window, ctx, instr)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::Method | Opcode::TailMethod => {
                 return traits::method(program, config, state, ctx, cursor, instr);
@@ -738,7 +738,7 @@ pub fn execute<'p, 'e>(
                 }
                 let v = constant(program, &mut state.constants, ctx, k)?;
                 write(ctx, window, instr.a(), v)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::GetCap => {
                 let func = ctx.load(
@@ -755,7 +755,7 @@ pub fn execute<'p, 'e>(
             }
             Opcode::Closure => {
                 build_closure(program, ctx, window, calls, instr)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::Call | Opcode::TailCall => {
                 let func = ctx.load(reg_ref(window, instr.b())?);
@@ -851,7 +851,7 @@ pub fn execute<'p, 'e>(
                     {
                         builtin_flag_raised(state, locals, instr);
                     }
-                    return Ok(after_alloc(state, ctx));
+                    return Ok(after_alloc(state, ctx, locals));
                 }
                 return finish_builtin(state, ctx, locals, end);
             }
@@ -859,11 +859,11 @@ pub fn execute<'p, 'e>(
                 if !build_constructor(program, ctx, window, instr, opcode == Opcode::ConR)? {
                     return Ok(Control::Next);
                 }
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::List => {
                 build_list(ctx, window, instr)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::Field => {
                 let v = read_one(ctx, window, instr.b())?;
@@ -1001,7 +1001,7 @@ pub fn execute<'p, 'e>(
                     .alloc_str_concat(x, y, "+")?
                     .ok_or_else(|| missing("string operand required"))?;
                 write(ctx, window, instr.a(), value)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::EqB => binary_values!(boolean_value, |x, y| Ok::<_, Stop>(Value::Bool(x == y))),
             Opcode::EqV => cold_binary(ctx, window, instr, Ok::<_, Stop>, |x, y| {
@@ -1010,27 +1010,27 @@ pub fn execute<'p, 'e>(
             Opcode::AddD => {
                 let v = numeric::arithmetic(window, ctx, instr, |x, y| x.checked_add(y))?;
                 write(ctx, window, instr.a(), v)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::SubD => {
                 let v = numeric::arithmetic(window, ctx, instr, |x, y| x.checked_sub(y))?;
                 write(ctx, window, instr.a(), v)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::MulD => {
                 let v = numeric::arithmetic(window, ctx, instr, |x, y| x.checked_mul(y))?;
                 write(ctx, window, instr.a(), v)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::DivD => {
                 let v = numeric::arithmetic(window, ctx, instr, |x, y| x.checked_div(y))?;
                 write(ctx, window, instr.a(), v)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::NegD => {
                 let v = numeric::negate(window, ctx, instr)?;
                 write(ctx, window, instr.a(), v)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::EqD => {
                 let v = numeric::compare(window, ctx, instr, |order| order.is_eq())?;
@@ -1375,7 +1375,7 @@ fn finish_builtin(
             #[cfg(any(test, feature = "test-hooks"))]
             id,
         ),
-        BuiltinEnd::Value => Ok(after_alloc(state, ctx)),
+        BuiltinEnd::Value => Ok(after_alloc(state, ctx, locals)),
     }
 }
 
@@ -1861,17 +1861,61 @@ fn copy_tail_arguments(
 // （設計書 02-08「Task switching」）。
 #[cfg_attr(debug_assertions, inline)]
 #[cfg_attr(not(debug_assertions), inline(always))]
-fn after_alloc(state: &mut RunState, ctx: &NoGcCtx<'_>) -> Control {
-    notify_collect(state, ctx);
+fn after_alloc(state: &mut RunState, ctx: &NoGcCtx<'_>, locals: &LoopLocals<'_>) -> Control {
+    let signals = ctx.take_signals();
+    if signals.any() {
+        heap_signals(
+            state,
+            ctx,
+            signals,
+            super::profile::AllocSite::At(InstrRef {
+                proto: locals.proto,
+                pc: locals.pc,
+            }),
+        );
+    }
     Control::Next
 }
 
+/// 確保の知らせの口（命令の位置を渡さない口）。割当ての標本の位置は、走っているタスクの一番上の枠の保存した位置に
+/// する。
 #[cfg_attr(debug_assertions, inline)]
 #[cfg_attr(not(debug_assertions), inline(always))]
 #[doc(hidden)]
 pub fn notify_collect(state: &mut RunState, ctx: &NoGcCtx<'_>) {
-    if ctx.take_collect_signal() {
+    notify_alloc(state, ctx, super::profile::AllocSite::Top);
+}
+
+/// 確保の知らせの口。知らせが無ければ一つの比べで戻る。回収の要求なら予算を中断し、割当ての標本なら重みを位置
+/// `site` の列に付ける（設計書 02-08「Task switching」、02-09「Profiler measurements」）。
+#[cfg_attr(debug_assertions, inline)]
+#[cfg_attr(not(debug_assertions), inline(always))]
+pub(crate) fn notify_alloc(
+    state: &mut RunState,
+    ctx: &NoGcCtx<'_>,
+    site: super::profile::AllocSite,
+) {
+    let signals = ctx.take_signals();
+    if signals.any() {
+        heap_signals(state, ctx, signals, site);
+    }
+}
+
+// 知らせが立ったときだけの冷たい関数。
+#[cold]
+#[inline(never)]
+fn heap_signals(
+    state: &mut RunState,
+    ctx: &NoGcCtx<'_>,
+    signals: crate::runtime::heap::HeapSignals,
+    site: super::profile::AllocSite,
+) {
+    if signals.collect() {
         state.budget.interrupt();
+    }
+    if signals.sample() {
+        let weight = ctx.take_sample_weight();
+        super::profile::sample_allocation(state, ctx, site, weight);
     }
 }
 

@@ -543,7 +543,7 @@ pub(super) fn dispatch(
                     crate::vm::profile::SampleLeaf::Builtin(BuiltinRefIdx(u32::from(instr.b()))),
                 );
             }
-            Ok(after_alloc(state, ctx))
+            Ok(after_alloc(state, ctx, &cursor.locals))
         }
         Reply::Wait(WaitRequest::State(wait)) => {
             let reason = match wait {
@@ -751,7 +751,7 @@ fn spawn_tasks<'e>(
         )?;
         // 待たずに終わった組込みの関数の後の読み込み（設計書 02-08「Profiler sampling」）。
         spawned_without_wait(state, cursor, at, instr);
-        return Ok(after_alloc(state, ctx));
+        return Ok(after_alloc(state, ctx, &cursor.locals));
     }
     if children.is_empty() {
         let window = active_window(state.segment_mut()?, cursor.locals.base, cursor.active.size)?;
@@ -768,7 +768,7 @@ fn spawn_tasks<'e>(
         write(ctx, window, instr.a(), value)?;
         spawned_without_wait(state, cursor, at, instr);
         return Ok(if spawn.mode == SpawnMode::AllOk {
-            after_alloc(state, ctx)
+            after_alloc(state, ctx, &cursor.locals)
         } else {
             Control::Next
         });
@@ -801,7 +801,7 @@ fn spawn_tasks<'e>(
         .deliveries
         .insert(state.current_task, instr.a());
     cursor.locals.save(state.frame_mut()?);
-    notify_collect(state, ctx);
+    crate::vm::dispatch::notify_alloc(state, ctx, crate::vm::profile::AllocSite::At(at));
     park(state, WaitReason::TaskEnd(TaskEndWait::Spawned))
 }
 
@@ -1004,7 +1004,14 @@ pub fn deliver_all(
         Ok(())
     })
     .ok_or_else(|| missing("spawner object missing"))??;
-    notify_collect(state, ctx);
+    crate::vm::dispatch::notify_alloc(
+        state,
+        ctx,
+        crate::vm::profile::AllocSite::Parked {
+            task: parent,
+            at: None,
+        },
+    );
     state
         .scheduler
         .wake_if(parent, WaitReason::TaskEnd(TaskEndWait::Spawned));

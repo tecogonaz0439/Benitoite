@@ -421,7 +421,7 @@ pub(super) fn handle(
     save_next(state, cursor)?;
     state.stack.segments.push(segment);
     state.meter.grow(2, u64::from(slots));
-    notify_collect(state, ctx);
+    crate::vm::dispatch::notify_alloc(state, ctx, crate::vm::profile::AllocSite::Pushed(at));
     Ok(Control::Reload)
 }
 
@@ -723,7 +723,17 @@ fn invoke_clause<'e>(
     state
         .meter
         .grow(if local { 2 } else { 1 }, u64::from(new_slots));
-    notify_collect(state, ctx);
+    // 継続を捕えた節では、`PERFORM` の区画は継続へ移ったので、割当ての標本は節の枠の始めの位置にする。直接の
+    // 再開の節では、節の枠の下に `PERFORM` の枠が残るので、節の枠を読まずに `PERFORM` の命令にする。
+    crate::vm::dispatch::notify_alloc(
+        state,
+        ctx,
+        if local {
+            crate::vm::profile::AllocSite::Top
+        } else {
+            crate::vm::profile::AllocSite::Pushed(at)
+        },
+    );
     Ok(Control::Reload)
 }
 

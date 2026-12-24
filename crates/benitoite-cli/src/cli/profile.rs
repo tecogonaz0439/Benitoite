@@ -20,8 +20,8 @@ use super::text;
 
 /// 呼出しの回数の標本の生成器の種（`sampling.seed`。`calls` の形だけ書く）。VM の生成器が使う種と同じ値である
 pub const CALLS_SEED: u32 = benitoite_vm::vm::profile::CALLS_SEED;
-/// 割当ての標本の生成器の種（`allocations.seed`）
-pub const ALLOC_SEED: u32 = 0x85EB_CA6B;
+/// 割当ての標本の生成器の種（`allocations.seed`）。VM がヒープの割当ての標本に渡す種と同じ値である
+pub const ALLOC_SEED: u32 = benitoite_vm::vm::profile::ALLOC_SEED;
 /// `summary` の行の上限
 const SUMMARY_ROWS: usize = 30;
 
@@ -122,6 +122,9 @@ struct PartWait {
 pub struct ProfilePart {
     frames: Vec<PartFrame>,
     stacks: Vec<PartStack>,
+    // 割当ての標本の列と、受け取った知らせの数
+    alloc_stacks: Vec<PartStack>,
+    alloc_samples: u64,
     count: u64,
     taken: u64,
     late: u64,
@@ -178,6 +181,17 @@ pub fn part(profile: &RunProfile, sources: &SourceTable, target_id: &str) -> Pro
                 weight: stack.weight,
             })
             .collect(),
+        alloc_stacks: profile
+            .samples
+            .allocations
+            .iter()
+            .map(|stack| PartStack {
+                frames: stack.frames.clone(),
+                lines: stack.lines.clone(),
+                weight: stack.weight,
+            })
+            .collect(),
+        alloc_samples: profile.samples.alloc_samples,
         count: profile.samples.count,
         taken: profile.samples.taken,
         late: profile.samples.late,
@@ -254,6 +268,7 @@ type WaitKey<'a> = (WaitKind, Vec<u32>, &'a [Option<u32>]);
 struct Merged {
     frames: Vec<PartFrame>,
     stacks: Vec<PartStack>,
+    alloc_stacks: Vec<PartStack>,
     waits: Vec<PartWait>,
 }
 
@@ -262,6 +277,7 @@ fn merge(parts: &[ProfilePart]) -> Merged {
     let mut frames: Vec<PartFrame> = Vec::new();
     let mut index: HashMap<PartFrame, usize> = HashMap::new();
     let mut raw_stacks: Vec<(Vec<usize>, Vec<Option<u32>>, u64)> = Vec::new();
+    let mut raw_alloc_stacks: Vec<(Vec<usize>, Vec<Option<u32>>, u64)> = Vec::new();
     // 待ちは、枠の添字だけを合わせた表の添字に替えた中間の形の待ち。
     let mut raw_waits: Vec<(Vec<usize>, &PartWait)> = Vec::new();
     for part in parts {
@@ -282,6 +298,14 @@ fn merge(parts: &[ProfilePart]) -> Merged {
                 .filter_map(|&i| usize::try_from(i).ok().and_then(|i| local.get(i).copied()))
                 .collect();
             raw_stacks.push((mapped, stack.lines.clone(), stack.weight));
+        }
+        for stack in &part.alloc_stacks {
+            let mapped = stack
+                .frames
+                .iter()
+                .filter_map(|&i| usize::try_from(i).ok().and_then(|i| local.get(i).copied()))
+                .collect();
+            raw_alloc_stacks.push((mapped, stack.lines.clone(), stack.weight));
         }
         for wait in &part.waits {
             let mapped = wait
@@ -315,24 +339,30 @@ fn merge(parts: &[ProfilePart]) -> Merged {
         .iter()
         .filter_map(|&old| frames.get(old).cloned())
         .collect();
-    let mut merged: HashMap<(Vec<u32>, Vec<Option<u32>>), u64> = HashMap::new();
-    for (stack, lines, weight) in raw_stacks {
-        let stack: Vec<u32> = stack
-            .iter()
-            .filter_map(|&old| renumber.get(old).copied())
+    // 列は枠の添字を付け替え、同じ列（枠と行）の重みを足し、重みの降順、同じなら列の順に並べる。
+    let merge_stacks = |raw: Vec<(Vec<usize>, Vec<Option<u32>>, u64)>| {
+        let mut merged: HashMap<(Vec<u32>, Vec<Option<u32>>), u64> = HashMap::new();
+        for (stack, lines, weight) in raw {
+            let stack: Vec<u32> = stack
+                .iter()
+                .filter_map(|&old| renumber.get(old).copied())
+                .collect();
+            let entry = merged.entry((stack, lines)).or_insert(0);
+            *entry = entry.saturating_add(weight);
+        }
+        let mut stacks: Vec<PartStack> = merged
+            .into_iter()
+            .map(|((frames, lines), weight)| PartStack {
+                frames,
+                lines,
+                weight,
+            })
             .collect();
-        let entry = merged.entry((stack, lines)).or_insert(0);
-        *entry = entry.saturating_add(weight);
-    }
-    let mut stacks: Vec<PartStack> = merged
-        .into_iter()
-        .map(|((frames, lines), weight)| PartStack {
-            frames,
-            lines,
-            weight,
-        })
-        .collect();
-    stacks.sort_by(|a, b| b.weight.cmp(&a.weight).then_with(|| stack_order(a, b)));
+        stacks.sort_by(|a, b| b.weight.cmp(&a.weight).then_with(|| stack_order(a, b)));
+        stacks
+    };
+    let stacks = merge_stacks(raw_stacks);
+    let alloc_stacks = merge_stacks(raw_alloc_stacks);
     // 待ちは理由と列（枠と行）が等しいものを合わせ、時間の降順、同じなら理由の順、列の順に並べる。
     let mut waits: Vec<PartWait> = Vec::new();
     let mut wait_index: HashMap<WaitKey<'_>, usize> = HashMap::new();
@@ -369,6 +399,7 @@ fn merge(parts: &[ProfilePart]) -> Merged {
     Merged {
         frames: sorted,
         stacks,
+        alloc_stacks,
         waits,
     }
 }
@@ -536,8 +567,12 @@ pub fn run_profile_value(input: &RunProfileInput) -> Value {
             "interval": {"value": config.alloc_interval_bytes, "unit": "bytes"},
             "seed": ALLOC_SEED,
             "totalBytes": sum(|part| part.allocated_bytes),
-            "samples": 0,
-            "stacks": [],
+            "samples": sum(|part| part.alloc_samples),
+            "stacks": merged
+                .alloc_stacks
+                .iter()
+                .map(|stack| json!({"frames": stack.frames, "lines": stack.lines, "weight": stack.weight}))
+                .collect::<Vec<_>>(),
         },
         "operations": [],
         "externals": externals_value(&input.parts),

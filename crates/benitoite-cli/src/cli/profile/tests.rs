@@ -38,6 +38,8 @@ fn part(frames: Vec<PartFrame>, stacks: Vec<(Vec<u32>, Vec<Option<u32>>, u64)>) 
                 weight,
             })
             .collect(),
+        alloc_stacks: Vec::new(),
+        alloc_samples: 0,
         count: 0,
         taken: 0,
         late: 0,
@@ -264,4 +266,56 @@ fn waits_and_externals_from_two_parts_are_merged_and_ordered() {
             json!({"name": "b", "calls": 3, "time": 3, "guestTime": 1}),
         ]
     );
+}
+
+// 関門: 割当ての標本の列は、時間の標本の列と同じ枠の表を指し、二つの中間の形の同じ列を合わせ、重みの降順に
+// 並ぶ。`summary` と折り畳んだ列には入らない（設計書 06-01「Run profile」「Folded stacks」）。
+#[test]
+fn allocation_stacks_share_frames_and_merge_across_parts() {
+    let frames = || {
+        vec![
+            frame("main", ProfileFrameKind::Function, Some(0), Some(1)),
+            frame("List.map", ProfileFrameKind::Builtin, None, None),
+        ]
+    };
+    let mut first = part(frames(), vec![(vec![0], vec![Some(2)], 3)]);
+    first.alloc_stacks = vec![
+        PartStack {
+            frames: vec![0, 1],
+            lines: vec![Some(2), None],
+            weight: 4,
+        },
+        PartStack {
+            frames: vec![0],
+            lines: vec![Some(3)],
+            weight: 1,
+        },
+    ];
+    first.alloc_samples = 3;
+    let mut second = part(frames(), Vec::new());
+    second.alloc_stacks = vec![PartStack {
+        frames: vec![0],
+        lines: vec![Some(3)],
+        weight: 6,
+    }];
+    second.alloc_samples = 2;
+    let merged = merge(&[first.clone(), second.clone()]);
+    let rows: Vec<(Vec<u32>, Vec<Option<u32>>, u64)> = merged
+        .alloc_stacks
+        .iter()
+        .map(|s| (s.frames.clone(), s.lines.clone(), s.weight))
+        .collect();
+    assert_eq!(
+        rows,
+        [
+            (vec![0], vec![Some(3)], 7),
+            (vec![0, 1], vec![Some(2), None], 4),
+        ]
+    );
+    assert_eq!(merged.stacks.len(), 1);
+    assert_eq!(
+        summary(&merged),
+        [json!({"frame": 0, "self": 3, "total": 3})]
+    );
+    assert_eq!(folded_text(&[first, second]), "main 3\n");
 }

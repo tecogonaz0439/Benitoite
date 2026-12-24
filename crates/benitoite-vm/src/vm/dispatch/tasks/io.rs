@@ -32,7 +32,14 @@ pub(in crate::vm::dispatch) fn publish(
             pc: locals.pc,
         },
     );
-    notify_collect(state, ctx);
+    crate::vm::dispatch::notify_alloc(
+        state,
+        ctx,
+        crate::vm::profile::AllocSite::At(InstrRef {
+            proto: locals.proto,
+            pc: locals.pc,
+        }),
+    );
     Ok(Control::Return)
 }
 
@@ -213,7 +220,14 @@ pub(super) fn write_result<'e>(
         Ok(())
     })
     .ok_or_else(|| missing("IO result task missing"))??;
-    notify_collect(state, ctx);
+    crate::vm::dispatch::notify_alloc(
+        state,
+        ctx,
+        crate::vm::profile::AllocSite::Parked {
+            task,
+            at: Some(site),
+        },
+    );
     Ok(())
 }
 

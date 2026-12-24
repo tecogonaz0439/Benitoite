@@ -1301,3 +1301,86 @@ fn call_count_samples_repeat_across_runs_and_follow_the_interval() {
         "{counts:?}"
     );
 }
+
+// 関門: 割当ての標本（`allocations`）。間隔 1 バイトでは、`List.append` を葉にした確保した命令の列が並び、重みの
+// 和は確保の合計 `totalBytes` を超えず半分を下らない。列は重みの降順で、枠は `frames` を指す。種は VM の種で、
+// 時間・呼出しの回数の形と二度の実行で、名前に写した列と `totalBytes`・`samples` が同じ。`totalBytes` は標本の
+// 間隔に依らないヒープの確保の合計である（設計書 06-01「Run profile」、02-09「Profiler measurements」）。
+#[test]
+fn allocation_samples_follow_the_allocating_instructions_and_repeat_across_modes() {
+    let directory = TestDirectory::new();
+    directory.write(
+        "alloc.bnt",
+        "function build(n: Integer, xs: List[Integer]) -> List[Integer]\n  return if n = 0 then\n    xs\n  else\n    build(n: n - 1, xs: List.append(xs: xs, x: n))\n  end if\nend function\n\nfunction main() -> Unit\n  bind xs <- build(n: 300, xs: [])\n  return ()\nend function\n",
+    );
+    let run = |options: &[&str]| {
+        let mut all = vec!["--profiler-output=p.json"];
+        all.extend_from_slice(options);
+        let output = profiled(directory.path(), &all, "alloc.bnt");
+        assert_eq!(exit_code(&output), 0, "{output:?}");
+        read_profile(directory.path())
+    };
+    // 名前と行に写した列（枠の添字は時間の標本の枠で変わりうる）。
+    let resolved = |profile: &Value| {
+        let frames = profile["frames"].as_array().unwrap();
+        profile["allocations"]["stacks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|stack| {
+                let names: Vec<String> = stack["frames"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|index| {
+                        frames[index.as_u64().unwrap() as usize]["name"]
+                            .as_str()
+                            .unwrap()
+                            .to_owned()
+                    })
+                    .collect();
+                (
+                    names,
+                    stack["lines"].clone(),
+                    stack["weight"].as_u64().unwrap(),
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+    let calls = run(&["--profiler-sampling=calls", "--profiler-alloc-interval=1"]);
+    let allocations = &calls["allocations"];
+    assert_eq!(
+        allocations["interval"],
+        json!({"value": 1, "unit": "bytes"})
+    );
+    assert_eq!(allocations["seed"], json!(0x85EB_CA6B_u64));
+    let total = allocations["totalBytes"].as_u64().unwrap();
+    let stacks = resolved(&calls);
+    let weight: u64 = stacks.iter().map(|(_, _, weight)| weight).sum();
+    assert!(weight <= total && weight * 2 > total, "{weight} {total}");
+    assert!(allocations["samples"].as_u64().unwrap() >= stacks.len() as u64);
+    assert!(
+        stacks.windows(2).all(|pair| pair[0].2 >= pair[1].2),
+        "{stacks:?}"
+    );
+    assert!(
+        stacks.iter().any(
+            |(names, _, _)| names.first().map(String::as_str) == Some("main")
+                && names.contains(&"build".to_owned())
+                && names.last().map(String::as_str) == Some("List.append")
+        ),
+        "{stacks:?}"
+    );
+    let again = run(&["--profiler-sampling=calls", "--profiler-alloc-interval=1"]);
+    assert_eq!(again["allocations"], calls["allocations"]);
+    let time = run(&["--profiler-alloc-interval=1"]);
+    assert_eq!(resolved(&time), stacks);
+    assert_eq!(time["allocations"]["totalBytes"], json!(total));
+    assert_eq!(time["allocations"]["samples"], allocations["samples"]);
+    let plain = run(&["--profiler-sampling=calls"]);
+    assert_eq!(plain["allocations"]["totalBytes"], json!(total));
+    assert_eq!(
+        plain["allocations"]["interval"],
+        json!({"value": 524_288, "unit": "bytes"})
+    );
+}
