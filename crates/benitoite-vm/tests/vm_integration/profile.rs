@@ -723,3 +723,50 @@ fn ticks_during_idle_are_discarded_and_the_timer_wait_is_recorded() {
         );
     }
 }
+
+// 関門: 直接の呼出しの形で handler 表の関数が実行を止めたとき（`Process.exit`）、停止の手順の始めの列は要求元の
+// タスクの保存した列で、組込みの関数を葉にする（設計書 02-08「Profiler sampling」の Shutdown）。
+#[test]
+fn a_stop_by_a_served_request_has_the_builtin_as_its_leaf() {
+    let source = "import Benitoite.Unofficial.IO.Process\nfunction main() -> Unit uses Process.Exit\n  return Process.exit(3)\nend function\n";
+    let (step, profiler) = run_profiled(
+        source,
+        HeapConfig::default(),
+        false,
+        2,
+        ExecMode::Direct,
+        None,
+    );
+    assert!(matches!(&step, VmStep::Stopped(_)), "{step:?}");
+    let program = compiled(source);
+    let samples = profiler.resolve(&program).unwrap();
+    assert_eq!((samples.count, samples.taken, samples.late), (2, 1, 0));
+    // 組込みの関数の葉は、組込みの関数の参照の名前である。
+    assert_eq!(names(&samples), ["main", "Benitoite.IO.Process.exit"]);
+    assert_eq!(
+        kinds(&samples),
+        [ProfileFrameKind::Function, ProfileFrameKind::Builtin]
+    );
+    assert_eq!(samples.stacks[0].lines, [Some(3), None]);
+}
+
+// 関門: タスクを起動して待たずに終わる組込みの関数（空の列の `Task.all`）の後も、印を一度読み、その関数を葉にした
+// 列に刻みを付ける（設計書 02-08「Profiler sampling」の組込みの関数の後の読み込み）。
+#[test]
+fn a_spawn_that_completes_without_waiting_reads_the_flag_after_it() {
+    let source = "function main() -> Unit\n  bind empty: List[Integer] <- Task.all([])\n  return ()\nend function\n";
+    let (step, profiler) = run_profiled(
+        source,
+        HeapConfig::default(),
+        true,
+        3,
+        ExecMode::Direct,
+        None,
+    );
+    assert!(matches!(step, VmStep::Finished(_)), "{step:?}");
+    let program = compiled(source);
+    let samples = profiler.resolve(&program).unwrap();
+    assert_eq!((samples.count, samples.taken, samples.late), (3, 1, 0));
+    assert_eq!(names(&samples), ["main", "Task.all"]);
+    assert_eq!(samples.stacks[0].lines, [Some(2), None]);
+}

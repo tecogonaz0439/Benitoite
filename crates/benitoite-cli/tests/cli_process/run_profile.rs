@@ -811,3 +811,392 @@ end function
         }
     }
 }
+
+const OPEN_WRITER: &str = "File.openWriter(path: \"out.txt\", mode: File.WriteMode.Replace) |> Result.mapError(r: _, f: lambda(error) return IOError.message(error) end lambda)";
+
+// 二つの IO の方式で、測る実行を一度ずつ走らせ、終了状態とプロファイルを返す。
+fn profiled_in_modes(directory: &Path, script: &str) -> Vec<(&'static str, i32, Value)> {
+    ["direct", "request"]
+        .into_iter()
+        .map(|mode| {
+            let output = command()
+                .current_dir(directory)
+                .env("BENITOITE_DEV_IO_MODE", mode)
+                .args([
+                    "run",
+                    "--profiler-output=p.json",
+                    "--profiler-time-interval=100us",
+                    script,
+                ])
+                .output()
+                .unwrap();
+            let profile = read_profile(directory);
+            assert_profile_shape(&profile, &format!("{mode} {script}"));
+            (mode, exit_code(&output), profile)
+        })
+        .collect()
+}
+
+fn wait_count(profile: &Value, reason: &str) -> u64 {
+    wait_stacks(profile, reason)
+        .iter()
+        .map(|(_, count)| count)
+        .sum()
+}
+
+// 関門: 組込みの関数でない待ち（二つのタスクが同じ `Lazy` を `force` する待ち、`with` の解放の完了の待ち、取り消しの
+// 間の解放の待ち、`handle` の終わりの子タスクの待ち）は、待つ命令の列で記録し、組込みの関数の葉を足さない
+// （設計書 02-08「Profiler sampling」の Parking、06-01「Run profile」の `waits`）。取り消しの間と `handle` の
+// 終わりは、走っているタスクの一番上の区画に呼出しの枠が無い所で待つ。
+#[test]
+fn waits_without_a_builtin_end_at_the_waiting_instruction() {
+    let directory = TestDirectory::new();
+    directory.write(
+        "lazy.bnt",
+        "\
+function count(n: Integer, total: Integer) -> Integer
+  return if n = 0 then total else count(n: n - 1, total: total + 1) end if
+end function
+function main() -> Unit
+  bind shared <- lazy count(n: 100000, total: 0) end lazy
+  bind _ <- Task.all([lambda() return Lazy.force(shared) end lambda, lambda() return Lazy.force(shared) end lambda])
+  return ()
+end function
+",
+    );
+    directory.write(
+        "release.bnt",
+        &format!(
+            "\
+import Benitoite.Unofficial.IO.File
+function main() -> Result[Unit, String] uses File.Write, State
+  with writer = try {OPEN_WRITER} or return do
+    bind _ <- File.write(writer: writer, text: \"x\")
+    return Result.Ok(())
+  end with
+end function
+"
+        ),
+    );
+    directory.write(
+        "cancelled.bnt",
+        &format!(
+            "\
+import Benitoite.Unofficial.IO.Clock
+import Benitoite.Unofficial.IO.File
+function hold() -> Result[Unit, String] uses Clock.Time, File.Write, State
+  with writer = try {OPEN_WRITER} or return do
+    bind _ <- File.write(writer: writer, text: \"x\")
+    Clock.sleep(3600000)
+    return Result.Ok(())
+  end with
+end function
+function main() -> Unit uses Clock.Time, File.Write, State
+  bind _ <- Task.all([lambda() return hold() end lambda, lambda()
+    Clock.sleep(5)
+    bind _ <- 1 div 0
+    return Result.Ok(())
+  end lambda])
+  return ()
+end function
+"
+        ),
+    );
+    // `handle` の本体が子タスクを残して終わる。二つ目は、節が再開した継続の中で本体が終わる。
+    for (script, body) in [("handle.bnt", "0"), ("resumed.bnt", "ask(0)")] {
+        directory.write(
+            script,
+            &format!(
+                "\
+effect Probe
+  function ask(n: Integer) -> Integer
+end effect
+function count(n: Integer, total: Integer) -> Integer
+  return if n = 0 then total else count(n: n - 1, total: total + 1) end if
+end function
+function main() -> Unit uses State
+  with group = TaskGroup.open() do
+    bind _ <- handle
+      bind _ <- TaskGroup.spawn(group: group, action: lambda()
+        bind _ <- count(n: 100000, total: 0)
+        return ()
+      end lambda)
+      {body}
+    with case ask(n) -> resume(n) end handle
+    return ()
+  end with
+end function
+"
+            ),
+        );
+    }
+    for (mode, status, profile) in profiled_in_modes(directory.path(), "lazy.bnt") {
+        assert_eq!(status, 0, "{mode}");
+        let lazy = wait_stacks(&profile, "lazy");
+        assert_eq!(lazy.len(), 1, "{mode}: {}", profile["waits"]);
+        assert_eq!(lazy[0].1, 1, "{mode}");
+        // `FORCE` は組込みの関数でないので、`force` したラムダの枠で終わる。
+        assert_eq!(lazy[0].0, ["main", "<task>", "<lambda>"], "{mode}");
+    }
+    for (mode, status, profile) in profiled_in_modes(directory.path(), "release.bnt") {
+        assert_eq!(status, 0, "{mode}");
+        let release = wait_stacks(&profile, "release");
+        assert_eq!(
+            release,
+            [(vec!["main".to_owned()], 1)],
+            "{mode}: {}",
+            profile["waits"]
+        );
+    }
+    for (mode, status, profile) in profiled_in_modes(directory.path(), "cancelled.bnt") {
+        assert_eq!(status, 1, "{mode}");
+        // 取り消された `hold` の `with` の解放の待ち。列は辿る区画から読む。
+        let release = wait_stacks(&profile, "release");
+        assert_eq!(release.len(), 1, "{mode}: {}", profile["waits"]);
+        assert_eq!(release[0].1, 1, "{mode}");
+        let frames = &release[0].0;
+        assert_eq!(frames.first().map(String::as_str), Some("main"), "{mode}");
+        assert!(frames.contains(&"<task>".to_owned()), "{mode}: {frames:?}");
+        assert_eq!(frames.last().map(String::as_str), Some("hold"), "{mode}");
+    }
+    for (script, frames, lines) in [
+        ("handle.bnt", vec!["main"], json!([9])),
+        // 再開した継続の下は節の枠で、その位置は `resume` の命令（15 行目）である。
+        (
+            "resumed.bnt",
+            vec!["main", "<case Probe.ask>"],
+            json!([9, 15]),
+        ),
+    ] {
+        for (mode, status, profile) in profiled_in_modes(directory.path(), script) {
+            assert_eq!(status, 0, "{mode} {script}");
+            // `handle` の終わりで子タスクを待つ。`main` の位置は `HANDLE` の命令（9 行目）である。
+            let ends: Vec<_> = profile["waits"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|wait| wait["reason"] == "taskEnd")
+                .collect();
+            assert_eq!(ends.len(), 1, "{mode} {script}: {}", profile["waits"]);
+            assert_eq!(ends[0]["count"], 1, "{mode} {script}");
+            assert_eq!(ends[0]["stack"]["lines"], lines, "{mode} {script}");
+            assert_eq!(
+                wait_stacks(&profile, "taskEnd")[0].0,
+                frames,
+                "{mode} {script}"
+            );
+        }
+    }
+}
+
+// 関門: 組込みの関数の待ち（同じ出力先への二つのタスクの書き込みの貸し出しの待ち、読まれない標準出力の待ち）は、
+// その組込みの関数を葉にした列で記録する（設計書 02-08「Profiler sampling」の Parking）。
+#[test]
+fn lend_and_output_waits_have_the_builtin_as_leaf() {
+    let directory = TestDirectory::new();
+    directory.write(
+        "lend.bnt",
+        &format!(
+            "\
+import Benitoite.Unofficial.IO.File
+function put(writer: File.Writer, text: String) -> Unit uses File.Write
+  bind _ <- File.write(writer: writer, text: text)
+  return ()
+end function
+function main() -> Result[Unit, String] uses File.Write, State
+  bind text <- String.repeat(s: \"x\", n: 4000000)
+  with writer = try {OPEN_WRITER} or return do
+    bind _ <- Task.all([lambda() return put(writer: writer, text: text) end lambda, lambda() return put(writer: writer, text: text) end lambda])
+    return Result.Ok(())
+  end with
+end function
+"
+        ),
+    );
+    directory.write(
+        "output.bnt",
+        "\
+import Benitoite.Unofficial.IO.Console
+function main() -> Unit uses Console.Write
+  bind text <- String.repeat(s: \"x\", n: 1000000)
+  Console.writeLine(text)
+  Console.writeLine(text)
+  Console.writeLine(text)
+  Console.writeLine(text)
+end function
+",
+    );
+    for (mode, status, profile) in profiled_in_modes(directory.path(), "lend.bnt") {
+        assert_eq!(status, 0, "{mode}");
+        let lend = wait_stacks(&profile, "lend");
+        assert_eq!(lend.len(), 1, "{mode}: {}", profile["waits"]);
+        let frames = &lend[0].0;
+        assert_eq!(frames.first().map(String::as_str), Some("main"), "{mode}");
+        assert!(frames.contains(&"<task>".to_owned()), "{mode}: {frames:?}");
+        assert!(
+            frames.ends_with(&["put".to_owned(), "Benitoite.IO.File.write".to_owned()]),
+            "{mode}: {frames:?}"
+        );
+    }
+    for mode in ["direct", "request"] {
+        // 標準出力のパイプを、書き手が待つ間は読まない。
+        let mut child = command()
+            .current_dir(directory.path())
+            .env("BENITOITE_DEV_IO_MODE", mode)
+            .args([
+                "run",
+                "--profiler-output=p.json",
+                "--profiler-time-interval=100us",
+                "output.bnt",
+            ])
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        let mut stdout = Vec::new();
+        std::io::Read::read_to_end(child.stdout.as_mut().unwrap(), &mut stdout).unwrap();
+        let status = child.wait().unwrap();
+        assert_eq!(status.code(), Some(0), "{mode}");
+        assert_eq!(stdout.len(), 4 * 1_000_001, "{mode}");
+        let profile = read_profile(directory.path());
+        assert_profile_shape(&profile, mode);
+        let output = wait_stacks(&profile, "output");
+        assert!(
+            output
+                .iter()
+                .any(|(frames, _)| frames == &["main", "Benitoite.IO.Console.writeLine"]),
+            "{mode}: {}",
+            profile["waits"]
+        );
+    }
+}
+
+// 関門: 準備の待ち（受け付けの待ち）を記録する。直接の呼出しの形では、準備ができて要求をやり直すときの応答の
+// 一瞬の待ちを数えない（設計書 02-09「Profiler measurements」）。
+#[test]
+fn readiness_waits_are_recorded_without_a_momentary_response_wait() {
+    use std::io::{BufRead, Read, Write};
+    let directory = TestDirectory::new();
+    directory.write(
+        "accept.bnt",
+        "\
+import Benitoite.Unofficial.Network.Http
+import Benitoite.Unofficial.IO.Console
+function main() -> Result[Unit, String] uses Http.Listen, Console.Write, State
+  with listener = try Http.listen(host: \"127.0.0.1\", port: 0) |> Result.mapError(r: _, f: lambda(error) return NetworkError.message(error) end lambda) or return do
+    Console.writeLine(Integer.toString(Http.listenerPort(listener)))
+    with current = try Http.accept(listener) |> Result.mapError(r: _, f: lambda(error) return NetworkError.message(error) end lambda) or return do
+      bind _ <- Http.respond(exchange: current, response: Http.text(status: 200, s: \"ok\"))
+      return Result.Ok(())
+    end with
+  end with
+end function
+",
+    );
+    for mode in ["direct", "request"] {
+        let mut child = command()
+            .current_dir(directory.path())
+            .env("BENITOITE_DEV_IO_MODE", mode)
+            .args([
+                "run",
+                "--profiler-output=p.json",
+                "--profiler-time-interval=100us",
+                "accept.bnt",
+            ])
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut reader = std::io::BufReader::new(child.stdout.take().unwrap());
+        let mut port = String::new();
+        reader.read_line(&mut port).unwrap();
+        // 受け付けの準備を待たせてから接続する。
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        let mut stream =
+            std::net::TcpStream::connect(("127.0.0.1", port.trim().parse::<u16>().unwrap()))
+                .unwrap();
+        stream
+            .write_all(b"GET / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+            .unwrap();
+        let mut response = Vec::new();
+        stream.read_to_end(&mut response).unwrap();
+        assert!(response.starts_with(b"HTTP/1.1 200"), "{mode}");
+        let status = child.wait().unwrap();
+        assert_eq!(status.code(), Some(0), "{mode}");
+        let profile = read_profile(directory.path());
+        assert_profile_shape(&profile, mode);
+        let readiness = wait_stacks(&profile, "readiness");
+        assert!(!readiness.is_empty(), "{mode}: {}", profile["waits"]);
+        assert_eq!(
+            readiness[0].0,
+            ["main", "Benitoite.Network.Http.accept"],
+            "{mode}"
+        );
+        assert_eq!(
+            wait_count(&profile, "response") == 0,
+            mode == "direct",
+            "{mode}: {}",
+            profile["waits"]
+        );
+    }
+}
+
+// 関門: 燃料切れで終わる外部の関数の呼出しも数え、資源の尽きで終わる。宣言の名前が書き出しの名前と違う外部の
+// 関数は、`externals` と葉の枠に宣言の名前を使う（設計書 06-01「Run profile」の `externals`）。
+#[test]
+fn fuel_exhaustion_and_declared_names_of_external_functions() {
+    let directory = TestDirectory::new();
+    let spin = wat::parse_str(
+        r#"(component
+        (core module $m
+          (func (export "work") (param i64) (result i64)
+            (local $i i64)
+            (loop $l
+              (local.set $i (i64.add (local.get $i) (i64.const 1)))
+              (br_if $l (i64.lt_s (local.get $i) (local.get 0))))
+            (local.get $i)))
+        (core instance $i (instantiate $m))
+        (func (export "work") (param "n" s64) (result s64) (canon lift (core func $i "work"))))"#,
+    )
+    .unwrap();
+    fs::write(directory.path().join("spin.wasm"), &spin).unwrap();
+    directory.write(
+        "renamed.bnt",
+        "\
+@external(\"wasm\", \"spin.wasm\", \"work\")
+function compute(n: Integer) -> Integer
+function main() -> Unit
+  bind a <- compute(200000)
+  bind b <- compute(200000)
+  return ()
+end function
+",
+    );
+    for (script, options, status, end, calls) in [
+        ("renamed.bnt", &[][..], 0, "completed", 2),
+        (
+            "renamed.bnt",
+            &["--wasm-fuel=1000"][..],
+            1,
+            "resourceExhausted",
+            1,
+        ),
+    ] {
+        let mut arguments = vec!["--profiler-output=p.json", "--profiler-time-interval=100us"];
+        arguments.extend_from_slice(options);
+        let output = profiled(directory.path(), &arguments, script);
+        assert_eq!(exit_code(&output), status, "{options:?}: {output:?}");
+        let profile = read_profile(directory.path());
+        assert_profile_shape(&profile, script);
+        assert_eq!(profile["end"]["kind"], end, "{options:?}");
+        let externals = profile["externals"].as_array().unwrap();
+        assert_eq!(externals.len(), 1, "{externals:?}");
+        assert_eq!(externals[0]["name"], "compute");
+        assert_eq!(externals[0]["calls"], calls, "{options:?}");
+        assert!(externals[0]["guestTime"].as_u64() <= externals[0]["time"].as_u64());
+        for frame in profile["frames"].as_array().unwrap() {
+            if frame["kind"] == "external" {
+                assert_eq!(frame["name"], "compute");
+            }
+        }
+    }
+}

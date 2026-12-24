@@ -173,3 +173,95 @@ fn folded_stacks_escape_names_merge_equal_name_sequences_and_can_be_empty() {
     expected.sort();
     assert_eq!(text, expected.concat());
 }
+
+fn wait(
+    kind: WaitKind,
+    frames: Vec<u32>,
+    lines: Vec<Option<u32>>,
+    count: u64,
+    nanos: u64,
+) -> PartWait {
+    PartWait {
+        kind,
+        frames,
+        lines,
+        count,
+        nanos,
+    }
+}
+
+// 待ちの一行の理由・列・数・時間（マイクロ秒）。
+type WaitRow = (WaitKind, Vec<u32>, Vec<Option<u32>>, u64, u64);
+
+fn times(calls: u64, nanos: u64, guest_nanos: u64) -> ExternalTimes {
+    ExternalTimes {
+        calls,
+        nanos,
+        guest_nanos,
+    }
+}
+
+// 関門: 二つの中間の形の待ちを、枠の添字を付け替えて理由と列が等しいものを合わせ、書き出す時間（マイクロ秒）の
+// 降順、同じなら理由の順、列の順に並べる。外部の関数は名前ごとに合わせ、時間の降順、同じなら名前の順に並べる
+// （設計書 06-01「Run profile」の `waits`・`externals`）。
+#[test]
+fn waits_and_externals_from_two_parts_are_merged_and_ordered() {
+    let main = || frame("main", ProfileFrameKind::Function, Some(0), Some(1));
+    let f = || frame("f", ProfileFrameKind::Function, Some(0), Some(5));
+    let mut first = part(vec![main(), f()], Vec::new());
+    first.waits = vec![
+        wait(WaitKind::Timer, vec![0], vec![Some(2)], 1, 4_000),
+        wait(WaitKind::Lazy, vec![0, 1], vec![Some(2), Some(6)], 1, 5_999),
+        wait(
+            WaitKind::Worker,
+            vec![0, 1],
+            vec![Some(2), Some(6)],
+            1,
+            5_000,
+        ),
+    ];
+    first.externals = vec![
+        ("b".into(), times(1, 3_000, 1_000)),
+        ("a".into(), times(1, 3_999, 0)),
+        ("c".into(), times(1, 9_000, 0)),
+    ];
+    // 二つ目の中間の形では、枠の添字の順が違う。
+    let mut second = part(vec![f(), main()], Vec::new());
+    second.waits = vec![
+        wait(WaitKind::Timer, vec![1], vec![Some(2)], 2, 4_500),
+        wait(WaitKind::Lazy, vec![1], vec![Some(3)], 1, 5_100),
+    ];
+    second.externals = vec![("b".into(), times(2, 500, 200))];
+    let parts = [first, second];
+    let merged = merge(&parts);
+    let rows: Vec<WaitRow> = merged
+        .waits
+        .iter()
+        .map(|w| {
+            (
+                w.kind,
+                w.frames.clone(),
+                w.lines.clone(),
+                w.count,
+                micros(w.nanos),
+            )
+        })
+        .collect();
+    assert_eq!(
+        rows,
+        [
+            (WaitKind::Timer, vec![0], vec![Some(2)], 3, 8),
+            (WaitKind::Worker, vec![0, 1], vec![Some(2), Some(6)], 1, 5),
+            (WaitKind::Lazy, vec![0], vec![Some(3)], 1, 5),
+            (WaitKind::Lazy, vec![0, 1], vec![Some(2), Some(6)], 1, 5),
+        ]
+    );
+    assert_eq!(
+        externals_value(&parts),
+        [
+            json!({"name": "c", "calls": 1, "time": 9, "guestTime": 0}),
+            json!({"name": "a", "calls": 1, "time": 3, "guestTime": 0}),
+            json!({"name": "b", "calls": 3, "time": 3, "guestTime": 1}),
+        ]
+    );
+}

@@ -182,7 +182,7 @@ pub(in crate::external) fn call<'e>(
         runtime.stats.as_ref(),
     )?;
     // bump 確保と純粋なゲストの状態を次の呼び出しへ残さない。
-    let mut store = new_store(&runtime.engine, limits)?;
+    let mut store = new_store(&runtime.engine, limits, runtime.measure_guest)?;
     let result = (|| {
         let instance = runtime
             .adapter_linker

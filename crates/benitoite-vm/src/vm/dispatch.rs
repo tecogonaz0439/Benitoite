@@ -1417,8 +1417,13 @@ fn external_call(
         .ok_or_else(|| missing("external host not provided"))?;
     state.external_started = true;
     let interrupt = state.external_interrupt.take();
-    // 測るときだけ、呼出しの時間を測る（設計書 02-09「Profiler measurements」）。
-    let started = state.profiler.is_some().then(std::time::Instant::now);
+    // 測るときだけ、呼出しの時間とゲストの中の時間を測る（設計書 02-09「Profiler measurements」）。
+    let started = if state.profiler.is_some() {
+        host.measure_guest_time();
+        Some(std::time::Instant::now())
+    } else {
+        None
+    };
     let called = host.call(interrupt, &program.externals, operands.external, ctx, &args);
     if let Some(started) = started {
         let elapsed = started.elapsed();

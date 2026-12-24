@@ -159,6 +159,8 @@ pub struct ExternalRuntime {
     run_id: u64,
     // 前に VM が尋ねてから、ゲストの中で過ごした時間（ナノ秒。設計書 02-09「Profiler measurements」）
     pub(in crate::external) guest_nanos: u64,
+    // ゲストの中の時間を測るか（測る実行だけ真。測らない実行では時計を読まない）
+    pub(in crate::external) measure_guest: bool,
 }
 impl ExternalRuntime {
     /// 最初の外部の呼び出しでだけ作る。印を持たない実行ではスレッドを起こさない。
@@ -195,6 +197,7 @@ impl ExternalRuntime {
             stats: options.stats,
             run_id,
             guest_nanos: 0,
+            measure_guest: false,
         })
     }
     #[doc(hidden)]
@@ -215,6 +218,8 @@ impl ExternalRuntime {
 pub struct WasmHost {
     options: super::stats::ExecutionOptions,
     runtime: Option<ExternalRuntime>,
+    // ゲストの中の時間を測るか（`measure_guest_time` の後は真）
+    measure_guest: bool,
 }
 
 impl WasmHost {
@@ -223,6 +228,7 @@ impl WasmHost {
         Self {
             options,
             runtime: None,
+            measure_guest: false,
         }
     }
 }
@@ -246,7 +252,9 @@ impl benitoite_vm::vm::external_host::ExternalHost for WasmHost {
     ) -> Result<Value<'e>, ExternalFailure> {
         if self.runtime.is_none() {
             let options = std::mem::take(&mut self.options);
-            self.runtime = Some(ExternalRuntime::configured(interrupt, options)?);
+            let mut runtime = ExternalRuntime::configured(interrupt, options)?;
+            runtime.measure_guest = self.measure_guest;
+            self.runtime = Some(runtime);
         }
         let runtime = self
             .runtime
@@ -259,6 +267,13 @@ impl benitoite_vm::vm::external_host::ExternalHost for WasmHost {
         self.runtime
             .as_mut()
             .map_or(0, |runtime| std::mem::take(&mut runtime.guest_nanos))
+    }
+
+    fn measure_guest_time(&mut self) {
+        self.measure_guest = true;
+        if let Some(runtime) = self.runtime.as_mut() {
+            runtime.measure_guest = true;
+        }
     }
 }
 
@@ -321,13 +336,19 @@ pub(super) struct CallLimits {
     limit: u64,
     // この Store でゲストを呼んでいた時間（ナノ秒）。呼出しの後に `take_guest` で実行の側へ移す
     guest_nanos: u64,
+    // ゲストを呼ぶ時間を測るか（測る実行だけ真）
+    measure: bool,
 }
 
 /// ゲストの関数を呼び、呼んでいた時間を Store に足す（設計書 02-09「Profiler measurements」の `guestTime`）。
+/// 測らない実行では時計を読まずに呼ぶだけにする。
 pub(in crate::external) fn timed<T>(
     store: &mut Store<CallLimits>,
     call: impl FnOnce(&mut Store<CallLimits>) -> T,
 ) -> T {
+    if !store.data().measure {
+        return call(store);
+    }
     let started = std::time::Instant::now();
     let result = call(store);
     let nanos = u64::try_from(started.elapsed().as_nanos()).unwrap_or(u64::MAX);
@@ -704,7 +725,7 @@ fn call_inner<'e>(
             .ok_or_else(|| internal("stateful cache missing"))?;
         let before = slot.as_ref().map_or(0, |s| s.store.data().memory);
         if slot.is_none() {
-            let mut store = new_store(&runtime.engine, limits)?;
+            let mut store = new_store(&runtime.engine, limits, runtime.measure_guest)?;
             let instance = runtime.linker.instantiate(&mut store, &component);
             if instance.is_err() {
                 record_store(usage, &store, limits, before)?;
@@ -750,7 +771,7 @@ fn call_inner<'e>(
         }
         return result;
     }
-    let mut store = new_store(&runtime.engine, limits)?;
+    let mut store = new_store(&runtime.engine, limits, runtime.measure_guest)?;
     let result = (|| {
         let instance = runtime
             .linker
@@ -797,6 +818,7 @@ enum PreparedArgs<'a> {
 pub(in crate::external) fn new_store(
     engine: &Engine,
     limits: Limits,
+    measure: bool,
 ) -> Result<Store<CallLimits>, Stop> {
     let mut store = Store::new(
         engine,
@@ -804,6 +826,7 @@ pub(in crate::external) fn new_store(
             memory: 0,
             limit: limits.memory,
             guest_nanos: 0,
+            measure,
         },
     );
     store.limiter(|s| s);
@@ -1315,7 +1338,7 @@ mod tests {
                 .map(|(p, v)| convert::to_wasm(ctx, p, *v, None))
                 .collect::<Result<Vec<_>, _>>()
                 .unwrap();
-            let mut store = new_store(&runtime.engine, Limits::default()).unwrap();
+            let mut store = new_store(&runtime.engine, Limits::default(), false).unwrap();
             let instance = runtime.linker.instantiate(&mut store, &component).unwrap();
             let func = instance.get_func(&mut store, spec.export.as_str()).unwrap();
             if typed {

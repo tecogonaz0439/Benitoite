@@ -17,9 +17,10 @@ use benitoite_core::base::FileId;
 use benitoite_core::bytecode::program::{BuiltinRefIdx, CompiledProgram, ProtoIdx, ProtoOrigin};
 use benitoite_core::diag::FrameName;
 
-use super::frame::{CallFrame, TaskStack};
+use super::frame::{CallFrame, FrameAt, OtherKind, Segment, TaskStack};
 use super::state::{RunState, SpawnHistory};
 use super::task::{TaskObj, WaitReason};
+use super::unwind::UnwindCause;
 use super::{InstrRef, SpawnRecord, StopReason, TaskId};
 use crate::runtime::heap::NoGcCtx;
 use crate::runtime::report;
@@ -337,6 +338,19 @@ impl ProfilerState {
         leaf: InstrRef,
         extra: Option<SampleLeaf>,
     ) -> StackRead {
+        self.read_with(stack, &[], history, leaf, extra)
+    }
+
+    /// 列を読む。枠を降ろしている間（取り消し・停止の手順・E-DropRel の辿り）は、辿る区画 `unwinding` を
+    /// タスクの積み重ね `stack` の上に続けて読む（設計書 02-08「Profiler sampling」の Parking）。
+    fn read_with(
+        &mut self,
+        stack: &TaskStack,
+        unwinding: &[(Segment, UnwindCause)],
+        history: Option<&SpawnHistory>,
+        leaf: InstrRef,
+        extra: Option<SampleLeaf>,
+    ) -> StackRead {
         self.scratch.clear();
         // 起動の履歴は、走っているタスクから最初のタスクへ向かう鎖である。根の側から並べるため、鎖の長さ
         // （タスクの入れ子の深さ）だけの参照を集める。
@@ -350,10 +364,20 @@ impl ProfilerState {
         let history_total = records.iter().fold(0usize, |n, record| {
             n.saturating_add(record.spawner_frames.len())
         });
-        let running_total = stack
-            .segments
-            .iter()
+        let segment_at = |index: usize| -> Option<&Segment> {
+            match index.checked_sub(stack.segments.len()) {
+                None => stack.segments.get(index),
+                Some(index) => unwinding.get(index).map(|(segment, _)| segment),
+            }
+        };
+        let segment_count = stack.segments.len().saturating_add(unwinding.len());
+        let running_total = (0..segment_count)
+            .filter_map(segment_at)
             .fold(0usize, |n, segment| n.saturating_add(segment.calls.len()));
+        // 呼出しの枠を持つ一番上の区画。その一番上の枠の位置が標本の命令である。
+        let top_segment = (0..segment_count)
+            .rev()
+            .find(|&index| segment_at(index).is_some_and(|segment| !segment.calls.is_empty()));
         let total = history_total.saturating_add(running_total);
         let limit = usize::try_from(self.config.max_frames).unwrap_or(usize::MAX);
         let truncated = total > limit;
@@ -396,15 +420,15 @@ impl ProfilerState {
             reader.task_marker(last, total);
             first = last;
         }
-        let segments = &stack.segments;
-        for (index, segment) in segments.iter().enumerate() {
+        for index in 0..segment_count {
+            let Some(segment) = segment_at(index) else {
+                continue;
+            };
             let len = segment.calls.len();
             reader.block(first, len, |i| {
                 let frame = segment.calls.get(i)?;
                 let above = i.checked_add(1).is_some_and(|next| next < len)
-                    || segments
-                        .get(index.saturating_add(1)..)
-                        .is_some_and(|later| later.iter().any(|later| !later.calls.is_empty()));
+                    || top_segment.is_some_and(|top| index < top);
                 // 一番上の枠の位置は標本の命令で、ほかはその枠が保存した位置の一つ前の命令である。一番上の枠の
                 // 保存した位置は、振り分けのループが局所に持つ間は古い。
                 let at = if above {
@@ -547,6 +571,12 @@ impl ProfilerState {
             self.idle_nanos = self
                 .idle_nanos
                 .saturating_add(nanos(now.saturating_duration_since(since)));
+        }
+        // 要求と応答の形で外の実行器へ戻ったまま実行が終わった（呼び直されずに止まった）間も idle である。
+        if let Some(returned) = self.returned_at.take() {
+            self.idle_nanos = self
+                .idle_nanos
+                .saturating_add(nanos(now.saturating_duration_since(returned)));
         }
     }
 
@@ -706,7 +736,7 @@ pub(crate) fn sample_at_shutdown_start(state: &mut RunState, ctx: &NoGcCtx<'_>) 
         let Some(profiler) = state.profiler.as_deref_mut() else {
             return;
         };
-        let read = profiler.read(&obj.stack, history, site, None);
+        let read = profiler.read(&obj.stack, history, site, Some(SampleLeaf::BuiltinAt(site)));
         profiler.keep_shutdown(read, weight);
         return;
     }
@@ -746,8 +776,10 @@ pub(crate) fn note_stop_at(state: &mut RunState, at: InstrRef) {
 
 /// 直接の呼出しの形で handler 表の関数を呼んだ要求が実行を止めたとき、要求元のタスクと `IO` の命令を停止の手順の
 /// 始めの列のために残す。要求と応答の形では、外の実行器へ戻っている間なので残さない（idle の間の停止）。
+/// 停止の手順に入った後の要求の処理では残さない。手順の始めの列は手順に入ったときに一度だけ読むためである。
 pub(crate) fn note_stop_task(state: &mut RunState, task: TaskId, site: InstrRef) {
-    if let Some(profiler) = state.profiler.as_deref_mut()
+    if !state.scheduling.stopping
+        && let Some(profiler) = state.profiler.as_deref_mut()
         && profiler.direct_io
     {
         profiler.stop_task = Some((task, site));
@@ -841,15 +873,17 @@ pub(crate) fn sample_after_served(
 
 /// 走っているタスクが待ちに入る（設計書 02-08「Profiler sampling」の Parking、02-09「Profiler measurements」）。
 /// 待つタスクの列を、待つ命令の位置で一度だけ読み、待ちの記録を始め、停止の手順の外なら待っている刻みをその列に
-/// 付ける。直接の呼出しの形の `IO` の応答の一瞬の待ちは、記録せず刻みも取らない。
+/// 付ける。直接の呼出しの形の `IO` の応答の一瞬の待ちは、記録せず刻みも取らない。枠を降ろしている間は、辿る区画も
+/// 列に読む。
 pub(crate) fn on_park(state: &mut RunState, reason: WaitReason) {
     let stopping = state.scheduling.stopping;
-    let leaf = state.frame().ok().map(|frame| InstrRef {
-        proto: frame.proto,
-        pc: frame.pc,
-    });
+    let position = park_position(state);
     let task = state.current_task;
     let history = state.scheduling.spawns.get(&task);
+    let unwinding = state
+        .unwinding
+        .as_ref()
+        .map_or(&[][..], |work| work.segments.as_slice());
     let Some(profiler) = state.profiler.as_deref_mut() else {
         return;
     };
@@ -857,14 +891,15 @@ pub(crate) fn on_park(state: &mut RunState, reason: WaitReason) {
         return;
     }
     profiler.drain_waits(&mut state.scheduler);
-    let Some(leaf) = leaf else {
+    let Some((leaf, instruction)) = position else {
         return;
     };
-    let read = profiler.read(
+    let read = profiler.read_with(
         &state.stack,
+        unwinding,
         history,
         leaf,
-        Some(SampleLeaf::BuiltinAt(leaf)),
+        instruction.then_some(SampleLeaf::BuiltinAt(leaf)),
     );
     let weight = match profiler.time.as_ref() {
         Some(time) if !stopping => time.take_at_point(false),
@@ -876,6 +911,59 @@ pub(crate) fn on_park(state: &mut RunState, reason: WaitReason) {
     profiler.open_wait(task, WaitKind::of(reason), read, weight > 0);
 }
 
+// 待つ位置と、それが命令の位置か（命令なら、組込みの関数の待ちでその関数を葉にする）。枠を降ろしている間
+// （取り消し・停止の手順・E-DropRel の辿り）は辿っている枠、戻りの処理の間（`RETURN`・`ESCAPE` の解放、`handle` の
+// 終わりの子タスクの待ち）は処理している枠の位置にする。解放の枠は `with` を開いた命令、`update` とセルの更新の枠は
+// 積んだ命令である。`handle` の枠では、その下の呼出しの枠が `handle` を評価したか継続を再開した命令（保存した位置の
+// 一つ前）にする（節の中で再開した継続の `handle` の終わりでは、下の枠は節である）。そのほかは走っている枠の待つ
+// 命令である。
+fn park_position(state: &RunState) -> Option<(InstrRef, bool)> {
+    let processed = match &state.unwinding {
+        Some(work) => work.segments.last().map(|(segment, _)| segment),
+        None if state.returning.is_some() => state.stack.segments.last(),
+        None => None,
+    };
+    let other = processed.and_then(|segment| match segment.top_frame() {
+        Some(FrameAt::Other(index)) => segment.others.get(index),
+        Some(FrameAt::Call(_)) | None => None,
+    });
+    if other.is_none() && state.unwinding.is_none() {
+        return state.frame().ok().map(|frame| {
+            (
+                InstrRef {
+                    proto: frame.proto,
+                    pc: frame.pc,
+                },
+                true,
+            )
+        });
+    }
+    let at = other.and_then(|other| match &other.kind {
+        OtherKind::Release { at, .. } | OtherKind::Update { at, .. } => Some(*at),
+        OtherKind::CellUpdate(update) => Some(update.at),
+        OtherKind::Handle(_) | OtherKind::Drop { .. } => None,
+    });
+    if let Some(at) = at {
+        return Some((at, false));
+    }
+    // 辿る区画とタスクの積み重ねの一番上の呼出しの枠。
+    let top = state
+        .unwinding
+        .iter()
+        .flat_map(|work| work.segments.iter().rev().map(|(segment, _)| segment))
+        .chain(state.stack.segments.iter().rev())
+        .find_map(|segment| segment.calls.last())?;
+    let at = if other.is_some_and(|other| matches!(other.kind, OtherKind::Handle(_))) {
+        called_at(top.proto, top.pc)?
+    } else {
+        InstrRef {
+            proto: top.proto,
+            pc: top.pc,
+        }
+    };
+    Some((at, false))
+}
+
 /// 待っているタスクの待つ理由が変わる（応答の待ちから、handler 表の関数が返した待ちへ）。始まった待ちがあれば、
 /// そこまでを前の理由で閉じ、同じ列で新しい理由の待ちを始める。無ければ（直接の呼出しの形で、応答の一瞬の待ちを
 /// 記録していない）、これが記録する待ちの始まりなので、保存した列を読み、停止の手順の外なら刻みを付ける。
@@ -885,6 +973,15 @@ pub(crate) fn on_repark(state: &mut RunState, ctx: &NoGcCtx<'_>, task: TaskId, t
         return;
     };
     profiler.drain_waits(&mut state.scheduler);
+    // 直接の呼出しの形で、準備の待ちから要求をやり直す（応答の待ちへ移る）ときは、前の待ちを閉じるだけにする。
+    // 応答の一瞬の待ちは数えず、handler 表の関数が待ちを返したら、その待ちを新しく始める（設計書 02-09
+    // 「Profiler measurements」）。
+    if to == WaitReason::Response && profiler.direct_io {
+        if let Some(open) = profiler.open_waits.remove(&task) {
+            profiler.close_wait(open, Instant::now());
+        }
+        return;
+    }
     if let Some(open) = profiler.open_waits.remove(&task) {
         let now = Instant::now();
         let frames = open.frames.clone();
@@ -916,13 +1013,18 @@ pub(crate) fn on_repark(state: &mut RunState, ctx: &NoGcCtx<'_>, task: TaskId, t
 }
 
 /// VM が外部の完了を待って idle に入る（設計書 02-08「Profiler sampling」の Idle）。待っている刻みは捨てる。
+/// 停止の手順の間は、待っている刻みは手順の作業の刻みなので、手順の始めの列に付ける（idle の間の刻みだけを
+/// `idle_end` で捨てる。同節の Shutdown）。
 pub(crate) fn idle_begin(state: &mut RunState) {
     let stopping = state.scheduling.stopping;
     let Some(profiler) = state.profiler.as_deref_mut() else {
         return;
     };
     if let Some(time) = profiler.time.as_ref() {
-        let _discarded = time.take_at_point(stopping);
+        let weight = time.take_at_point(stopping);
+        if stopping {
+            profiler.add_to_shutdown(weight, false);
+        }
     }
     profiler.idle_since = Some(Instant::now());
 }

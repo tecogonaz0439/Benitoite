@@ -540,6 +540,22 @@ pub(super) fn dispatch(
     }
 }
 
+// タスクを起動して待たずに終わった組込みの関数（`TaskGroup.spawn` と、空の列の `Task.all`・`Task.allOk`・
+// `Task.race`）の後の読み込み。ほかの直ちに終わる組込みの関数と同じく印を一度読む（設計書 02-08
+// 「Profiler sampling」）。起動の経路は冷たい関数の中なので、振り分けのループに命令を足さない。
+fn spawned_without_wait(state: &mut RunState, cursor: &Cursor<'_>, at: InstrRef, instr: Instr) {
+    if cursor
+        .interrupt
+        .is_some_and(|flag| flag.load(Ordering::Relaxed))
+    {
+        crate::vm::profile::sample_after_builtin(
+            state,
+            at,
+            crate::vm::profile::SampleLeaf::Builtin(BuiltinRefIdx(u32::from(instr.b()))),
+        );
+    }
+}
+
 #[cold]
 #[inline(never)]
 fn spawn_tasks<'e>(
@@ -703,6 +719,8 @@ fn spawn_tasks<'e>(
             instr.a(),
             child,
         )?;
+        // 待たずに終わった組込みの関数の後の読み込み（設計書 02-08「Profiler sampling」）。
+        spawned_without_wait(state, cursor, at, instr);
         return Ok(after_alloc(state, ctx));
     }
     if children.is_empty() {
@@ -718,6 +736,7 @@ fn spawn_tasks<'e>(
             }
         };
         write(ctx, window, instr.a(), value)?;
+        spawned_without_wait(state, cursor, at, instr);
         return Ok(if spawn.mode == SpawnMode::AllOk {
             after_alloc(state, ctx)
         } else {
