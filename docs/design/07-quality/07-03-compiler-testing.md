@@ -275,6 +275,25 @@ Runtime unit tests set the flag through the existing reader without sending sign
 
 [Decision] Reproduction tests for behaviors dependent on switch order are written by supplying explicit order through this mechanism rather than relying on wall-clock waits or incidental thread scheduling order.
 
+### Profiler testing
+
+[Decision] The profiler ("Profiler" in [CLI](../06-tooling/06-01-cli.md#profiler), "Profiler sampling" in [Virtual machine](../02-impl/02-08-vm.md#profiler-sampling)) is tested as follows. Tests compare observable results (profiles, output, exit status, switch records) rather than the profiler's internal tables, and none depends on wall-clock timing except where stated.
+
+| What is verified | Test kind |
+|---|---|
+| With the scheduler that follows a test-supplied switch order, programs with tasks, handlers, `Lazy`, cells, collections, and external calls produce the same switch order, output, and exit status with time sampling, with call-count sampling, and without profiling | Per-stage unit tests (VM scheduler), each program run in all three modes |
+| Call-count sampling of a deterministic program writes the same `samples`, `summary`, `allocations`, and `operations` on repeated runs, and the expected stacks for small programs whose call counts are known (for example, a recursion calling a known number of times with `--profiler-calls-interval=1`) | Per-stage unit tests (VM) and CLI integration tests |
+| Carving the budget for call-count sampling does not change the number of calls between switches, including when a collection request or cancellation request arrives after a carve and when a collection retries the same call | Per-stage unit tests (VM budget and slow path) |
+| A time sample requested before a long built-in function is attributed to that built-in leaf; a sample requested during a collection gets the `<gc>` leaf, and one during an external call the external leaf; ticks during idle time are not attributed | Per-stage unit tests (VM) that raise the sample-request flag from the test instead of from the sampler thread |
+| An interrupt request is still handled while profiling, at the next switch point, with exit status 130, and the profile is still written | CLI integration tests (interrupt request testing) |
+| Stack construction: helper frames are omitted, spawned tasks show `<task>` and their spawning frames, clause frames appear above the frame that evaluated `handle` and above the caller on direct resumption, tail calls replace frames, and stacks deeper than `--profiler-max-frames` keep `floor(n / 8)` root frames, the leaf frames, and `<truncated m>` with the correct `m`, including at the bounds 8 and 4,096 | Per-stage unit tests (VM); deep stacks are reduced in size under `gc-stress` |
+| Allocation samples: the combined threshold leaves the collection timing unchanged in both internal layers of the heap, sampling signals arrive at the allocating instruction, and `totalBytes` equals the heap's allocated total | Per-stage unit tests (heap, both layers) and VM unit tests |
+| Effect operation counts for capturing clauses, direct resumption, `resume`, and E-DropRel | Per-stage unit tests (VM handlers) |
+| Option parsing: value forms, units, ranges, 0, signs, decimals, combinations with `--profiler-sampling` and `--profiler-output`, repeated options, unsupported subcommands (`test --check`, `fmt`, `package`, `skill`), capture inside `checkReport` and `testCheckReport`, and an unopenable profile path | CLI integration tests |
+| Run and check profiles have every field of their tables with the stated types, `--version=json` advertises `runProfile` and `checkProfile`, folded stacks escape `;` and control characters, a profile is written on each ending of `run` and `test`, and a failed profile write leaves the exit status unchanged | CLI integration tests |
+| Check profiles: adopted steps of the bodies outside the standard library sum to `proofSteps.totalUsed` of the inspection report for the same check, their `work` sums to `proofSteps.work.totalUsed`, and stage names follow the stated order | CLI integration tests |
+| Profiling changes neither diagnostics nor inspection reports of `check` | CLI integration tests comparing reports with and without `--profiler-output` |
+
 ### Wall-clock timeout limits and test cleanup
 
 These are rules for Rust tests that wait on real threads or loopback communication where ordering cannot be supplied by swapping the scheduler.
