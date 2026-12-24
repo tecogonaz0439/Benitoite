@@ -62,6 +62,7 @@ impl<T> Arena<T> {
         self.chunks.get(chunk)?.as_deref()?.get(offset)
     }
 
+    #[inline]
     fn entry_mut(&mut self, index: u32) -> Option<&mut Entry<T>> {
         let (chunk, offset) = locate(index)?;
         self.chunks.get_mut(chunk)?.as_deref_mut()?.get_mut(offset)
@@ -138,6 +139,8 @@ impl<T> Arena<T> {
     }
 
     /// 置いた中身を取り除いて返し、世代を上げる。世代が尽きた添字は空きの並びに戻さない（S2）。
+    /// 回収の掃除は死んだ対象ごとにこれを呼ぶ（呼び出し元の `free_inner` に展開してよいことを示す）。
+    #[inline]
     pub(super) fn remove(&mut self, addr: ObjAddr) -> Option<T> {
         let entry = self.entry_mut(addr.index)?;
         if entry.generation != addr.generation {
