@@ -668,3 +668,165 @@ fn collection_request_rises_exactly_at_the_charge_threshold() {
     assert_eq!(heap.stats().live_bytes, 65 * 64);
     heap.epoch(|ctx| roots.truncate(ctx, 0));
 }
+
+// 割当ての標本（設計書 02-09「Profiler measurements」）。二つの内部の層に同じ試験を当てる。
+
+// 大きさの違う文字列を確保し、回収の要求があれば根を半分に減らして回収する。回収の知らせを受けた確保の番号、
+// 回収の回数、標本の重みの和と知らせの数、確保した量の合計を返す。`interval` が `Some` なら割当ての標本を始める。
+fn allocation_run(interval: Option<u64>) -> (Vec<usize>, u64, u64, u64, u64) {
+    let mut heap = Heap::new(HeapConfig {
+        trigger_min_bytes: 20_000,
+        ..HeapConfig::default()
+    });
+    if let Some(interval) = interval {
+        heap.sample_allocations(interval, 0x85EB_CA6B);
+    }
+    let mut roots = RootStack::new();
+    let mut collected_at = Vec::new();
+    let (mut weight, mut samples) = (0, 0);
+    for i in 0..3_000 {
+        let text = "x".repeat(i % 300);
+        let collect = heap.epoch(|ctx| {
+            let value = ctx.alloc_str(&text, "test").unwrap();
+            roots.push(ctx, value);
+            let signals = if interval.is_some() {
+                ctx.take_signals()
+            } else {
+                super::stats::HeapSignals(u8::from(ctx.take_collect_signal()))
+            };
+            if signals.sample() {
+                samples += 1;
+                weight += ctx.take_sample_weight();
+            }
+            signals.collect()
+        });
+        if collect {
+            collected_at.push(i);
+            heap.epoch(|ctx| {
+                let keep = roots.len() / 2;
+                roots.truncate(ctx, keep);
+            });
+            heap.collect(&roots);
+        }
+    }
+    assert!(heap.take_fault().is_none());
+    let stats = heap.stats();
+    (
+        collected_at,
+        stats.collections,
+        weight,
+        samples,
+        stats.allocated_bytes,
+    )
+}
+
+// 関門: 割当ての標本を始めても、回収を要求する確保の位置と回収の回数は変わらない。重みは越えた標本の位置の数で、
+// 重み × 間隔が確保した量に近い。間隔 1 では標本の位置は確保した量より多くならない。
+#[test]
+fn allocation_sampling_keeps_the_collection_points_and_weighs_the_bytes() {
+    let (plain, collections, weight, samples, total) = allocation_run(None);
+    assert!(!plain.is_empty());
+    assert_eq!((weight, samples), (0, 0));
+    for interval in [1u64, 64, 4_096, 1 << 30] {
+        let (points, sampled_collections, weight, samples, sampled_total) =
+            allocation_run(Some(interval));
+        assert_eq!(points, plain, "{interval}");
+        assert_eq!(sampled_collections, collections, "{interval}");
+        assert_eq!(sampled_total, total, "{interval}");
+        assert!(samples <= weight, "{interval}");
+        let estimate = weight as f64 * interval as f64 / total as f64;
+        match interval {
+            1 => assert!(weight <= total && estimate > 0.9, "{weight} {total}"),
+            // 間隔が一回の確保の大きさに近いと、越えた位置の数 `1 + floor((A − T) / I)` の切り捨てだけ少なく
+            // 見積もる（この試験の大きさで 1 割余り）。間隔が確保より十分大きければ、切り捨ての分は小さい。
+            64 => assert!((0.75..1.1).contains(&estimate), "{interval}: {estimate}"),
+            // 標本は百余りなので、見積もりの揺れは 1 割ほどある（種が固定なので結果は決まっている）。
+            4_096 => assert!((0.8..1.2).contains(&estimate), "{interval}: {estimate}"),
+            _ => assert_eq!(weight, 0, "{interval}"),
+        }
+    }
+}
+
+// 関門: 一回の大きな確保が越えた標本の位置の数を一度の計算で重みにし、次の閾値をその確保の後に引く。回収の閾値も
+// 越えたら、二つの知らせが一度に立つ。回収を要求している間も、標本の閾値は確保ごとに確かめる。
+#[test]
+fn one_large_allocation_crosses_many_points_and_both_thresholds() {
+    if cfg!(feature = "gc-stress") {
+        return;
+    }
+    for collect_at in [u64::MAX / 2, 500_000] {
+        let mut heap = Heap::new(HeapConfig {
+            trigger_min_bytes: collect_at,
+            stress: false,
+            ..HeapConfig::default()
+        });
+        heap.sample_allocations(100, 1);
+        let threshold = heap.sample_threshold().unwrap();
+        assert!(threshold >= 1);
+        let text = "x".repeat(1_000_000);
+        let (signals, weight) = heap.epoch(|ctx| {
+            ctx.alloc_str(&text, "test").unwrap();
+            (ctx.take_signals(), ctx.take_sample_weight())
+        });
+        let allocated = heap.stats().allocated_bytes;
+        assert!(signals.sample());
+        assert_eq!(signals.collect(), collect_at == 500_000);
+        assert_eq!(weight, 1 + (allocated - threshold) / 100);
+        assert!(heap.sample_threshold().unwrap() > allocated);
+        // 回収を要求している間（または要求の無い間）の小さな確保も、標本の閾値を越えれば知らせる。回収の知らせは
+        // 二度立たない。
+        let mut sampled = 0;
+        heap.epoch(|ctx| {
+            for _ in 0..2_000 {
+                ctx.alloc_str("", "test").unwrap();
+                let signals = ctx.take_signals();
+                assert!(!signals.collect());
+                if signals.sample() {
+                    sampled += 1;
+                    assert!(ctx.take_sample_weight() >= 1);
+                }
+            }
+        });
+        assert!(sampled > 100, "{sampled}");
+        assert_eq!(heap.collect_requested(), collect_at == 500_000);
+    }
+}
+
+// 関門: 回収が確保の量を 0 に戻すとき、標本の閾値をその量だけ下げ、次の標本の位置までの距離を引き継ぐ。回収は
+// 標本の知らせと重みを消さない。測らないヒープには標本の閾値が無い。
+#[test]
+fn a_collection_carries_the_distance_to_the_next_sampling_point() {
+    if cfg!(feature = "gc-stress") {
+        return;
+    }
+    let mut plain = Heap::new(HeapConfig::default());
+    assert_eq!(plain.sample_threshold(), None);
+    plain.epoch(|ctx| assert!(!ctx.take_signals().any()));
+    let mut heap = Heap::new(HeapConfig {
+        trigger_min_bytes: u64::MAX / 2,
+        stress: false,
+        ..HeapConfig::default()
+    });
+    heap.sample_allocations(1 << 20, 2);
+    let roots = RootStack::new();
+    heap.epoch(|ctx| {
+        for _ in 0..10 {
+            ctx.alloc_str("small", "test").unwrap();
+        }
+    });
+    let before = heap.stats().allocated_bytes;
+    let threshold = heap.sample_threshold().unwrap();
+    assert!(threshold > before);
+    heap.collect(&roots);
+    assert_eq!(heap.sample_threshold(), Some(threshold - before));
+    // 標本の知らせは回収の後の最初の受け取りまで残る。
+    heap.sample_allocations(1, 3);
+    heap.epoch(|ctx| {
+        ctx.alloc_str("small", "test").unwrap();
+    });
+    heap.collect(&roots);
+    let (signals, weight) = heap.epoch(|ctx| (ctx.take_signals(), ctx.take_sample_weight()));
+    assert!(signals.sample() && !signals.collect());
+    assert!(weight >= 1);
+    assert!(heap.take_fault().is_none());
+}

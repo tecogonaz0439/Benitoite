@@ -173,10 +173,7 @@ pub(super) fn collect(core: &mut HeapCore, hosts: &mut HostStore, roots: &dyn Tr
     if let Err(fault) = core.verify(hosts, roots) {
         core.record_fault(fault.kind, &fault.detail);
     }
-    core.mode.live_bytes = live_bytes;
-    core.mode.allocated_bytes = 0;
-    core.mode.requested = false;
-    core.mode.signal.set(false);
+    core.mode.collected(live_bytes);
     let pause = u64::try_from(started.elapsed().as_nanos()).unwrap_or(u64::MAX);
     let record_pauses = core.config().record_pauses;
     let stats = &mut core.stats;

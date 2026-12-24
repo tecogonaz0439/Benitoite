@@ -34,6 +34,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use super::slot::{HeapNo, Slot};
 use super::stats::{HeapConfig, HeapFault, HeapFaultKind, HeapStats};
 use super::trace::Trace;
+use super::trigger::Trigger;
 use super::value::{Epoch, FieldsKind, HostData, ObjId, ObjKind, ObjRef, OpaqueData, Value};
 use crate::runtime::Stop;
 use arena::Arena;
@@ -107,45 +108,6 @@ impl HostStore {
     }
 }
 
-/// 回収の要求の状態（今の `mark_sweep.rs` の `State` と同じ規則。設計書 02-09「Memory management」）。
-struct Mode {
-    config: HeapConfig,
-    allocated_bytes: u64,
-    live_bytes: u64,
-    /// `take_collect_signal`（`&self`）が下ろすので内部の可変性で持つ。
-    signal: Cell<bool>,
-    requested: bool,
-}
-
-impl Mode {
-    fn new(config: HeapConfig) -> Self {
-        Self {
-            config,
-            allocated_bytes: 0,
-            live_bytes: 0,
-            signal: Cell::new(config.stress),
-            requested: config.stress,
-        }
-    }
-    fn allocated(&mut self, bytes: u64) {
-        let allocated = self.allocated_bytes.checked_add(bytes);
-        self.allocated_bytes = allocated.unwrap_or(u64::MAX);
-        let threshold = self
-            .live_bytes
-            .checked_mul(u64::from(self.config.trigger_factor_percent))
-            .and_then(|scaled| scaled.checked_div(100))
-            .map(|scaled| scaled.max(self.config.trigger_min_bytes));
-        // 溢れたときは回収を遅らせない。
-        let reached = match (allocated, threshold) {
-            (Some(allocated), Some(threshold)) => allocated >= threshold,
-            _ => true,
-        };
-        if (self.config.stress || reached) && !std::mem::replace(&mut self.requested, true) {
-            self.signal.set(true);
-        }
-    }
-}
-
 #[cfg(test)]
 #[derive(Default)]
 struct Events {
@@ -153,11 +115,12 @@ struct Events {
     released: Cell<u64>,
 }
 
-/// ヒープの状態。確保は `&mut HeapCore` から行う。`&self` から書く欄（古い参照の記録と、`Mode` の回収の合図）だけを内部の可変性で持つ。
+/// ヒープの状態。確保は `&mut HeapCore` から行う。`&self` から書く欄（古い参照の記録と、`Trigger` の回収と標本の知らせ）だけを内部の可変性で持つ。
 pub(super) struct HeapCore {
     heap_no: HeapNo,
     config: HeapConfig,
-    mode: Mode,
+    /// 回収の要求と割当ての標本の閾値（設計書 02-09「Memory management」「Profiler measurements」）
+    mode: Trigger,
     #[cfg(test)]
     notifications: Events,
     objects: Arena<Object>,
@@ -200,7 +163,7 @@ impl HeapCore {
         let core = Self {
             heap_no: heap_no.unwrap_or(EXHAUSTED_HEAP_NO),
             config,
-            mode: Mode::new(config),
+            mode: Trigger::new(config),
             #[cfg(test)]
             notifications: Events::default(),
             objects: Arena::new(),
@@ -1057,12 +1020,27 @@ impl HeapCore {
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub(super) fn collect_requested(&self) -> bool {
-        self.config.stress || self.mode.requested
+        self.mode.collect_requested()
     }
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub(super) fn take_collect_signal(&self) -> bool {
-        self.mode.signal.replace(false)
+        self.mode.take_collect_signal()
+    }
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn take_signals(&self) -> u8 {
+        self.mode.take_signals()
+    }
+    pub(super) fn take_sample_weight(&self) -> u64 {
+        self.mode.take_sample_weight()
+    }
+    pub(super) fn sample_allocations(&self, interval: u64, seed: u32) {
+        self.mode.sample_allocations(interval, seed);
+    }
+    #[cfg(test)]
+    pub(super) fn sample_threshold(&self) -> Option<u64> {
+        self.mode.sample_threshold()
     }
     pub(super) fn collect(&mut self, hosts: &mut HostStore, roots: &dyn Trace) {
         collect::collect(self, hosts, roots);

@@ -25,6 +25,7 @@ use super::unwind::UnwindCause;
 use super::{InstrRef, SpawnRecord, StopReason, TaskId};
 use crate::runtime::heap::NoGcCtx;
 use crate::runtime::report;
+use crate::runtime::sampling::{Geometric, SplitMix64};
 use crate::runtime::sched::Scheduler;
 use benitoite_core::bytecode::instr::Opcode;
 
@@ -89,57 +90,37 @@ impl Default for ProfilerConfig {
 /// 二度の実行で同じになる。値はプロファイルに書く。
 pub const CALLS_SEED: u32 = 0x9E37_79B9;
 
+/// 割当ての標本の距離を引く生成器の種（設計書 06-01「Run profile」の `allocations.seed`、02-09
+/// 「Profiler measurements」）。ヒープの割当ての標本が使い、値はプロファイルに書く。
+pub const ALLOC_SEED: u32 = 0x85EB_CA6B;
+
 // 呼出しの回数の標本の状態（`calls` の形だけ。設計書 02-08「Profiler sampling」の呼出しの回数の標本）。
 struct CallSampling {
-    // 平均の間隔
-    interval: u32,
+    // 平均が間隔の幾何分布
+    distribution: Geometric,
     // 数え下げ `c`: 次に標本にする呼出しまでに数える呼出しの数（その呼出しを含む）
     countdown: u64,
     // 区切りの位置で記録した、走っているタスクの割り当て `a`。区切りの後に数え終えたら `None`
     armed: Option<u64>,
-    // 生成器の状態（SplitMix64）
-    rng: u64,
+    // 生成器の状態
+    rng: SplitMix64,
 }
 
 impl CallSampling {
     fn new(interval: u32) -> CallSampling {
         let mut sampling = CallSampling {
-            interval,
+            distribution: Geometric::new(interval),
             countdown: 1,
             armed: None,
-            rng: u64::from(CALLS_SEED),
+            rng: SplitMix64::new(CALLS_SEED),
         };
         sampling.countdown = sampling.draw();
         sampling
     }
 
-    // SplitMix64（式の出典: https://prng.di.unimi.it/splitmix64.c）。
-    fn next(&mut self) -> u64 {
-        self.rng = self.rng.wrapping_add(0x9E37_79B9_7F4A_7C15);
-        let mut z = self.rng;
-        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-        z ^ (z >> 31)
-    }
-
-    // 平均が間隔の、正の整数の幾何分布から引く。`U` を (0, 1] の一様な値として `floor(ln U / ln(1 − p)) + 1`
-    // （`p` は間隔の逆数）。間隔が 1 なら常に 1 である。
+    // 平均が間隔の、正の整数の幾何分布から次の数え下げを引く。間隔が 1 なら常に 1 である。
     fn draw(&mut self) -> u64 {
-        if self.interval <= 1 {
-            return 1;
-        }
-        // 上の 53 ビットは f64 の仮数にそのまま収まる。
-        let bits = (self.next() >> 11) as f64;
-        let uniform = (bits + 1.0) / 9_007_199_254_740_992.0;
-        let p = 1.0 / f64::from(self.interval);
-        let trials = (uniform.ln() / (-p).ln_1p()).floor();
-        if (0.0..1.0e19).contains(&trials) {
-            // 範囲を確かめたので、整数の部分がそのまま u64 に収まる。
-            let trials = trials as u64;
-            trials.saturating_add(1)
-        } else {
-            u64::MAX
-        }
+        self.distribution.draw(&mut self.rng)
     }
 }
 
