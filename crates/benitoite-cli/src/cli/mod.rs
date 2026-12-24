@@ -672,7 +672,9 @@ pub fn execute(command: Command, env: CliEnv) -> u8 {
                     "skillDocument": [1],
                     "sourcePaths": [1],
                     "importRoot": [1],
-                    "httpProxy": [1]
+                    "httpProxy": [1],
+                    "runProfile": [1],
+                    "checkProfile": [1]
                 },
                 "loaderEnvironment": {
                     "schemaVersion": 1,
