@@ -234,6 +234,8 @@ impl HeapCore {
     }
 
     /// 最初の不具合だけを残す。説明の頭に種類を書き、VM の `Stop::Internal` の説明からも古い参照を区別できるようにする。
+    #[cold]
+    #[inline(never)]
     pub(super) fn record_fault(&self, kind: HeapFaultKind, detail: &str) {
         let mut fault = self.fault.borrow_mut();
         if fault.is_none() {
@@ -907,15 +909,24 @@ impl HeapCore {
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     fn check_heap_no(&self, heap: Option<HeapNo>) -> bool {
-        if heap.is_some() && self.exhausted {
+        match heap {
+            Some(heap) if heap != self.heap_no || self.exhausted => {
+                self.heap_no_fault();
+                false
+            }
+            _ => true,
+        }
+    }
+
+    /// `check_heap_no` の失敗の記録。調べる順は前と同じ（尽きたヒープを先にする）。
+    #[cold]
+    #[inline(never)]
+    fn heap_no_fault(&self) {
+        if self.exhausted {
             self.exhausted_fault();
-            return false;
-        }
-        if heap.is_some_and(|heap| heap != self.heap_no) {
+        } else {
             self.record_fault(HeapFaultKind::ForeignHeap, "slot belongs to another heap");
-            return false;
         }
-        true
     }
 
     /// 番号を比べてから世代を照合する。食い違えば不具合を記録して `Value::Unit` を返す（H4・H9）。
