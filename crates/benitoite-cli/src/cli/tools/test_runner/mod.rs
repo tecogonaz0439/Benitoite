@@ -4,6 +4,7 @@
 mod check_report;
 mod docs;
 mod parallel;
+mod profile;
 pub mod report;
 pub(super) use check_report::usage_error as check_usage_error;
 
@@ -162,7 +163,7 @@ pub(super) fn run_test_with_externals(
                 return crate::cli::usage_error(&env, &detail);
             }
             SelectionFailureKind::Io(error) => {
-                let _profile_file = match open_profile_on_discovery_failure(&args, &env) {
+                let profile_file = match open_profile_on_discovery_failure(&args, &env) {
                     Ok(file) => file,
                     Err(code) => return code,
                 };
@@ -173,6 +174,12 @@ pub(super) fn run_test_with_externals(
                     .note("reason")
                     .build();
                 write_report(&env, format, &SourceTable::new(), &diag);
+                profile::write_discovery_failure(
+                    profile_file,
+                    args.profiler.as_ref(),
+                    EXIT_CHECK,
+                    &env,
+                );
                 return EXIT_CHECK;
             }
         },
@@ -181,10 +188,23 @@ pub(super) fn run_test_with_externals(
         Ok(runner) => runner,
         Err(code) => return code,
     };
+    // 測るときは、どの終わり方でも一度だけプロファイルを書く（設計書 06-01「Profiler options」、
+    // 02-11「Test execution」）。途中の戻りもここに戻るよう、本体を一つの関数にまとめる。
+    let code = run_entries(&mut runner, &args, entries, &selection.empty_projects);
+    runner.write_profile(code);
+    code
+}
+
+fn run_entries(
+    runner: &mut Runner<'_>,
+    args: &PathArgs,
+    entries: Vec<SelectedEntry>,
+    empty_projects: &[PathBuf],
+) -> u8 {
     if args.allow_effects.is_some() {
-        return runner.run_limited(entries, &selection.empty_projects);
+        return runner.run_limited(entries, empty_projects);
     }
-    let rejected = match runner.validate_empty_projects(&selection.empty_projects) {
+    let rejected = match runner.validate_empty_projects(empty_projects) {
         Ok(rejected) => rejected,
         Err(EXIT_INTERRUPTED) => {
             runner.summary.interrupted = true;
@@ -193,12 +213,12 @@ pub(super) fn run_test_with_externals(
         Err(code) => return code,
     };
     if runner.mode == PrepareMode::Inspect {
-        return match check_in_parallel(&mut runner, &args, &entries) {
+        return match check_in_parallel(runner, args, &entries) {
             Ok(()) => runner.finish_with_project_rejection(rejected),
             Err(code) => code,
         };
     }
-    for selected in &entries {
+    for (index, selected) in entries.iter().enumerate() {
         let entry = &selected.entry;
         if runner.interrupt.requested() {
             runner.summary.interrupted = true;
@@ -208,6 +228,9 @@ pub(super) fn run_test_with_externals(
             Ok(prepared) => prepared,
             Err(code) => return code,
         };
+        let target = format!("t{index}");
+        runner.add_profile_sources(&prepared.result.sources, &target);
+        runner.profile_target = target;
         match runner.run_prepared(selected, prepared) {
             Flow::Continue => {}
             Flow::Interrupted => {
@@ -700,8 +723,10 @@ struct Runner<'a> {
     statistics: &'a mut WasmStatistics,
     /// 測るときの実行の設定（06-01「Profiler options」）。各試験の実行に渡す
     profiler: Option<ProfilerConfig>,
-    /// 使い方の確かめが全て通った後に開いたプロファイルのファイル。中身は最後の試験の後に書く
-    _profile_file: Option<ProfileFile>,
+    /// 測るときの、使い方の確かめが全て通った後に開いたファイルと集めた材料。最後の試験の後に書く
+    profile: Option<profile::TestProfile>,
+    /// 走らせている試験のソースの識別子の接頭辞（`t<入口>`、doc の例は `t<入口>:d<例>`）
+    profile_target: String,
 }
 
 struct RunInputs {
@@ -873,8 +898,46 @@ impl<'a> Runner<'a> {
             session,
             statistics,
             profiler: args.profiler.as_ref().map(|profiler| profiler.config),
-            _profile_file: profile_file,
+            profile: profile_file
+                .zip(args.profiler.as_ref())
+                .map(|(file, profiler)| profile::TestProfile::new(file, profiler)),
+            profile_target: String::new(),
         })
+    }
+
+    /// 測るとき、読み込んだソースの表をプロファイルの `sources` に足す。
+    fn add_profile_sources(&mut self, sources: &SourceTable, target: &str) {
+        if let Some(profile) = &mut self.profile {
+            profile.add_sources(sources, target);
+        }
+    }
+
+    /// 測るとき、始まった一つの試験を記録する。
+    fn record_profile(
+        &mut self,
+        measured: Option<&benitoite_vm::vm::profile::RunProfile>,
+        sources: &SourceTable,
+        frame: &crate::cli::profile::TestFrame,
+        outcome: crate::cli::profile::TestOutcome,
+        nanos: Option<u64>,
+    ) {
+        if let Some(profile) = &mut self.profile {
+            profile.record(
+                measured,
+                sources,
+                &self.profile_target,
+                frame,
+                outcome,
+                nanos,
+            );
+        }
+    }
+
+    /// 測るとき、プロファイルを一度だけ書く。
+    fn write_profile(&mut self, code: u8) {
+        if let Some(profile) = self.profile.take() {
+            profile.write(code, &self.env);
+        }
     }
 
     fn execution_options(
@@ -912,7 +975,7 @@ impl<'a> Runner<'a> {
         Ok(rejected)
     }
 
-    fn run_limited(mut self, entries: Vec<SelectedEntry>, empty_projects: &[PathBuf]) -> u8 {
+    fn run_limited(&mut self, entries: Vec<SelectedEntry>, empty_projects: &[PathBuf]) -> u8 {
         let count = match u32::try_from(entries.len()) {
             Ok(count) => count,
             Err(_) => {
@@ -932,7 +995,7 @@ impl<'a> Runner<'a> {
             Ok(rejected) => rejected,
             Err(code) => return self.reject_all(count, code),
         };
-        for selected in entries {
+        for (index, selected) in entries.into_iter().enumerate() {
             if self.interrupt.requested() {
                 return self.reject_all(count, EXIT_INTERRUPTED);
             }
@@ -940,8 +1003,10 @@ impl<'a> Runner<'a> {
                 Ok(prepared) => prepared,
                 Err(code) => return self.reject_all(count, code),
             };
+            let target = format!("t{index}");
+            self.add_profile_sources(&prepared.result.sources, &target);
             match self.validate_prepared(&selected.entry, &prepared) {
-                Ok(true) => ready.push((selected, prepared)),
+                Ok(true) => ready.push((target, selected, prepared)),
                 Ok(false) => rejected = true,
                 Err(code) => return self.reject_all(count, code),
             }
@@ -956,7 +1021,8 @@ impl<'a> Runner<'a> {
         }
         // 検査した成果物だけを消費する。再探索・再検査・再コンパイルを挟まない
         // （設計書 02-11「Test execution」）。
-        for (selected, prepared) in ready {
+        for (target, selected, prepared) in ready {
+            self.profile_target = target;
             match self.execute_prepared(&selected, prepared) {
                 Flow::Continue => {}
                 Flow::Interrupted => {
@@ -969,7 +1035,12 @@ impl<'a> Runner<'a> {
         self.finish()
     }
 
-    fn reject_all(mut self, count: u32, code: u8) -> u8 {
+    fn reject_all(&mut self, count: u32, code: u8) -> u8 {
+        if code == EXIT_CHECK
+            && let Some(profile) = &mut self.profile
+        {
+            profile.reject();
+        }
         self.summary.files_not_run = count;
         self.summary.interrupted = code == EXIT_INTERRUPTED;
         self.write_summary(code);
@@ -1172,9 +1243,26 @@ impl<'a> Runner<'a> {
         let test = prepared.test;
         let stdout = Arc::new(Mutex::new(Vec::new()));
         let stderr = Arc::new(Mutex::new(Vec::new()));
+        // 試験の枠の名前は、文字の結果の行の `<file>: <name>` と同じ（設計書 06-01「Run profile」の枠の名前）。
+        let frame = self
+            .profile
+            .is_some()
+            .then(|| crate::cli::profile::TestFrame {
+                name: format!(
+                    "<test {}: {}>",
+                    doc.unwrap_or(&selected.entry.display_name),
+                    report::test_name(&test)
+                ),
+                source: Some(test.location.file),
+                line: sources
+                    .get(test.location.file)
+                    .map(|source| source.line_col(test.location.start).line),
+            });
+        let started = std::time::Instant::now();
+        let mut timed = false;
         // 起点が足りない場合も、通常のテスト実行と同じ失敗として数える
         // （設計書 02-09「Fixing path bases and preparing execution」、06-04「Reporting results」）。
-        let end = match preparation {
+        let mut end = match preparation {
             Some(run) => run::TestEnd {
                 run: *run,
                 check_failure: None,
@@ -1182,7 +1270,7 @@ impl<'a> Runner<'a> {
             },
             None => {
                 let externals = self.execution_options(&compiled.limits, selected);
-                run::run_test(
+                let end = run::run_test(
                     &compiled.program,
                     target,
                     RunEnv {
@@ -1202,20 +1290,33 @@ impl<'a> Runner<'a> {
                         mode: self.env.mode,
                         vm: execution_vm_config(&compiled.limits, self.profiler),
                         heap: self.env.heap,
-                        dev_panic_after_first_write: false,
+                        // 開発用の差し込み口（試験の実行の途中の処理系の不具合を確かめる）。
+                        dev_panic_after_first_write: self.env.dev_panic
+                            == crate::cli::DevPanic::Run,
                         profiler: self.profiler,
                     },
-                )
+                );
+                timed = true;
+                end
+            }
+        };
+        let nanos = timed.then(|| u64::try_from(started.elapsed().as_nanos()).unwrap_or(u64::MAX));
+        let measured = end.run.profile.take();
+        let record = |runner: &mut Self, outcome| {
+            if let Some(frame) = &frame {
+                runner.record_profile(measured.as_deref(), sources, frame, outcome, nanos);
             }
         };
         match end.run.end {
             EndKind::Interrupted => {
+                record(self, crate::cli::profile::TestOutcome::Interrupted);
                 for diag in &end.run.reports {
                     write_report(&self.env, self.format, sources, diag);
                 }
                 return Err(Flow::Interrupted);
             }
             EndKind::Internal => {
+                record(self, crate::cli::profile::TestOutcome::InternalError);
                 for diag in &end.run.reports {
                     write_report(&self.env, self.format, sources, diag);
                 }
@@ -1229,8 +1330,19 @@ impl<'a> Runner<'a> {
         }
         let failure = match failure_of(&compiled.program, &test, end) {
             Ok(failure) => failure,
-            Err(message) => return Err(self.internal(sources, text::STAGE_TEST, message)),
+            Err(message) => {
+                record(self, crate::cli::profile::TestOutcome::InternalError);
+                return Err(self.internal(sources, text::STAGE_TEST, message));
+            }
         };
+        record(
+            self,
+            if failure.is_some() {
+                crate::cli::profile::TestOutcome::Failed
+            } else {
+                crate::cli::profile::TestOutcome::Passed
+            },
+        );
         Ok(TestResult {
             test,
             failure,
@@ -1265,11 +1377,11 @@ impl<'a> Runner<'a> {
         }
     }
 
-    fn finish(self) -> u8 {
+    fn finish(&mut self) -> u8 {
         self.finish_with_project_rejection(false)
     }
 
-    fn finish_with_project_rejection(self, rejected: bool) -> u8 {
+    fn finish_with_project_rejection(&mut self, rejected: bool) -> u8 {
         // 06-01「`test` command line (first release)」の終了状態の表の、当たる行のうち最も上の行。
         let code = if self.summary.interrupted {
             EXIT_INTERRUPTED

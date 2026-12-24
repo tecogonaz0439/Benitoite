@@ -737,9 +737,6 @@ fn allocation_sampling_keeps_the_collection_points_and_weighs_the_bytes() {
         assert_eq!(sampled_total, total, "{interval}");
         assert!(samples <= weight, "{interval}");
         let estimate = weight as f64 * interval as f64 / total as f64;
-        eprintln!(
-            "allocation estimate {interval}: weight {weight} samples {samples} total {total} estimate {estimate}"
-        );
         match interval {
             1 => assert_eq!(weight, total),
             // 標本は 2,696 で、見積もりは確保の量の 0.992 倍（重みの値は二つの層で同じ）。

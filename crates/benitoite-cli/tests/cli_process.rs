@@ -30,6 +30,8 @@ mod scoped_diagnostics;
 mod scoped_reports;
 #[path = "cli_process/source_paths.rs"]
 mod source_paths;
+#[path = "cli_process/test_profile.rs"]
+mod test_profile;
 #[path = "cli_process/test_reports.rs"]
 mod test_reports;
 

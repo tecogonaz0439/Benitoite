@@ -91,13 +91,28 @@ fn stack_key(stack: &Value) -> (Vec<u64>, Vec<Option<u64>>) {
 }
 
 // 欄の形と、配列の順・合計の不変条件を確かめる。
-fn assert_profile_shape(profile: &Value, context: &str) {
+pub(super) fn assert_profile_shape(profile: &Value, context: &str) {
     assert_eq!(profile["schemaVersion"], 1, "{context}");
     assert_eq!(profile["kind"], "runProfile", "{context}");
-    assert_eq!(profile["command"], "run", "{context}");
-    assert_eq!(profile["tests"], Value::Null, "{context}");
+    // `run` は `tests` が null、`test` は始まった試験ごとの行（`<test …>` の枠と結果）を持つ。
+    match profile["command"].as_str() {
+        Some("run") => assert_eq!(profile["tests"], Value::Null, "{context}"),
+        Some("test") => {
+            for row in profile["tests"].as_array().unwrap() {
+                let frame =
+                    &profile["frames"][usize::try_from(row["frame"].as_u64().unwrap()).unwrap()];
+                assert_eq!(frame["kind"], "test", "{context}: {row}");
+                assert!(
+                    ["passed", "failed", "interrupted", "internalError"]
+                        .contains(&row["outcome"].as_str().unwrap()),
+                    "{context}: {row}"
+                );
+            }
+        }
+        _ => panic!("{context}: {}", profile["command"]),
+    }
     assert!(profile["producer"].is_object(), "{context}");
-    assert_eq!(profile["operations"], json!([]), "{context}");
+    assert_operations_shape(profile, context);
     let totals = &profile["totals"];
     for field in ["wall", "running", "idle", "gc", "external", "collections"] {
         assert!(totals[field].is_u64(), "{context}: totals.{field}");
@@ -220,6 +235,52 @@ fn assert_profile_shape(profile: &Value, context: &str) {
     assert!(profile["truncatedStacks"].is_u64(), "{context}");
     assert_waits_shape(profile, frames.len(), context);
     assert_externals_shape(profile, context);
+}
+
+// `operations` の行は操作と位置ごとに一つで、`clauses = captured + direct`、`clauses` の降順、同じなら操作の名前、
+// 位置の順に並ぶ（06-01「Run profile」の `operations`）。
+fn assert_operations_shape(profile: &Value, context: &str) {
+    let sources: Vec<&str> = profile["sources"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|source| source["id"].as_str().unwrap())
+        .collect();
+    let rows = profile["operations"].as_array().unwrap();
+    let key = |row: &Value| {
+        let site = &row["site"];
+        assert_eq!(
+            site["source"].is_null(),
+            site["line"].is_null(),
+            "{context}: {row}"
+        );
+        (
+            std::cmp::Reverse(row["clauses"].as_u64().unwrap()),
+            row["operation"].as_str().unwrap().to_owned(),
+            rank(site["source"].as_str().map(|id| {
+                u64::try_from(sources.iter().position(|known| *known == id).unwrap()).unwrap()
+            })),
+            rank(site["line"].as_u64()),
+        )
+    };
+    for row in rows {
+        let count = |field: &str| row[field].as_u64().unwrap();
+        assert_eq!(
+            count("clauses"),
+            count("captured") + count("direct"),
+            "{context}: {row}"
+        );
+        assert!(
+            count("resumed") + count("dropped") <= count("captured"),
+            "{context}: {row}"
+        );
+    }
+    for pair in rows.windows(2) {
+        assert!(
+            key(&pair[0]) < key(&pair[1]),
+            "{context}: operations out of order"
+        );
+    }
 }
 
 // 06-01 の待つ理由の順

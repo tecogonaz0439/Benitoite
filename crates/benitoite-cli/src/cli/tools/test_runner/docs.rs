@@ -190,7 +190,7 @@ pub(super) fn run(
                 return crate::cli::usage_error(&env, &detail);
             }
             SelectionFailureKind::Io(error) => {
-                let _profile_file = match super::open_profile_on_discovery_failure(&args, &env) {
+                let profile_file = match super::open_profile_on_discovery_failure(&args, &env) {
                     Ok(file) => file,
                     Err(code) => return code,
                 };
@@ -200,6 +200,12 @@ pub(super) fn run(
                     .note("reason")
                     .build();
                 write_report(&env, args.diagnostics, &SourceTable::new(), &diagnostic);
+                super::profile::write_discovery_failure(
+                    profile_file,
+                    args.profiler.as_ref(),
+                    EXIT_CHECK,
+                    &env,
+                );
                 return EXIT_CHECK;
             }
         },
@@ -208,6 +214,18 @@ pub(super) fn run(
         Ok(runner) => runner,
         Err(code) => return code,
     };
+    // 測るときは、どの終わり方でも一度だけプロファイルを書く（設計書 06-01「Profiler options」）。
+    let code = run_examples(&mut runner, &args, entries, &selection.empty_projects);
+    runner.write_profile(code);
+    code
+}
+
+fn run_examples(
+    runner: &mut Runner<'_>,
+    args: &PathArgs,
+    entries: Vec<SelectedEntry>,
+    empty_projects: &[PathBuf],
+) -> u8 {
     let total = match u32::try_from(entries.len()) {
         Ok(total) => total,
         Err(_) => {
@@ -223,12 +241,12 @@ pub(super) fn run(
         }
     };
     let mut ready = Vec::new();
-    let mut rejected = match runner.validate_empty_projects(&selection.empty_projects) {
+    let mut rejected = match runner.validate_empty_projects(empty_projects) {
         Ok(rejected) => rejected,
         Err(code) => return reject(runner, total, code),
     };
     let mut counts = Counts::default();
-    for selected in entries {
+    for (index, selected) in entries.into_iter().enumerate() {
         if runner.interrupt.requested() {
             return reject(runner, total, EXIT_INTERRUPTED);
         }
@@ -250,6 +268,11 @@ pub(super) fn run(
         runner
             .statistics
             .declarations_compiled(batch.declaration_compilations);
+        let target = format!("t{index}");
+        runner.add_profile_sources(&ordinary.result.sources, &target);
+        for (doc_index, example) in batch.examples.iter().enumerate() {
+            runner.add_profile_sources(&example.checked.sources, &format!("{target}:d{doc_index}"));
+        }
         match runner.validate_prepared(&selected.entry, &ordinary) {
             Ok(valid) => rejected |= !valid,
             Err(code) => return reject(runner, total, code),
@@ -306,7 +329,7 @@ pub(super) fn run(
                 }
             }
         }
-        ready.push((selected, ordinary, batch));
+        ready.push((target, selected, ordinary, batch));
     }
     if args.check {
         return if rejected {
@@ -321,7 +344,8 @@ pub(super) fn run(
     if rejected {
         return reject(runner, total, EXIT_CHECK);
     }
-    for (selected, ordinary, batch) in ready {
+    for (target, selected, ordinary, batch) in ready {
+        runner.profile_target.clone_from(&target);
         match runner.execute_prepared(&selected, ordinary) {
             Flow::Continue => {}
             Flow::Interrupted => {
@@ -330,24 +354,25 @@ pub(super) fn run(
             }
             Flow::Exit(code) => return code,
         }
-        for example in batch.examples {
+        for (doc_index, example) in batch.examples.into_iter().enumerate() {
             if runner.interrupt.requested() {
                 runner.summary.interrupted = true;
-                write_counts(&runner, &counts);
+                write_counts(runner, &counts);
                 return runner.finish();
             }
-            match execute_example(&mut runner, &selected, example) {
+            runner.profile_target = format!("{target}:d{doc_index}");
+            match execute_example(runner, &selected, example) {
                 Flow::Continue => {}
                 Flow::Interrupted => {
                     runner.summary.interrupted = true;
-                    write_counts(&runner, &counts);
+                    write_counts(runner, &counts);
                     return runner.finish();
                 }
                 Flow::Exit(code) => return code,
             }
         }
     }
-    write_counts(&runner, &counts);
+    write_counts(runner, &counts);
     runner.finish()
 }
 
@@ -395,7 +420,12 @@ fn write_counts(runner: &Runner<'_>, counts: &Counts) {
     let _result = runner.env.stdout.write_bytes(output.as_bytes());
 }
 
-fn reject(mut runner: Runner<'_>, count: u32, code: u8) -> u8 {
+fn reject(runner: &mut Runner<'_>, count: u32, code: u8) -> u8 {
+    if code == EXIT_CHECK
+        && let Some(profile) = &mut runner.profile
+    {
+        profile.reject();
+    }
     runner.summary.files_not_run = count;
     runner.summary.interrupted = code == EXIT_INTERRUPTED;
     if runner.mode != PrepareMode::Inspect {

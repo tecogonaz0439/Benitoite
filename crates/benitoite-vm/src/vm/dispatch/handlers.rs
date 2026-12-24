@@ -739,6 +739,7 @@ fn invoke_clause<'e>(
     // 読まない（設計書 02-09「Profiler measurements」）。直接の再開の節では、節の枠の下に操作の命令の枠が残るので、
     // その命令にする。継続を捕えた節では、操作の命令の区画は継続へ移ったので、`handle` を評価した枠のその命令にする
     // （節の枠はその枠の上に積んである）。
+    crate::vm::profile::count_clause(state, at, local);
     let site = match (local, handle_at) {
         (false, _) => crate::vm::profile::AllocSite::Pushed(at),
         (true, Some(handle_at)) => crate::vm::profile::AllocSite::Pushed(handle_at),
@@ -877,6 +878,12 @@ pub(super) fn resume(
         })
         .flatten()
         .ok_or_else(|| missing("continuation changed during resume"))?;
+    // 継続の一番上の操作の命令に、再開を数える（設計書 02-08「Profiler sampling」）。
+    if state.profiler.is_some()
+        && let Some(site) = crate::vm::profile::captured_operation(&segments)
+    {
+        crate::vm::profile::count_resume(state, site);
+    }
     // 深さ、窓、ret は区画内の位置なので、呼び出し元の深さに合わせて直さない（設計書 02-08「Frame stacks」）。
     state.stack.segments.extend(segments);
     Ok(Control::Reload)

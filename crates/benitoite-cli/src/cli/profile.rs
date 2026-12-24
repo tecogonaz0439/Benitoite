@@ -8,10 +8,11 @@
 use std::collections::HashMap;
 use std::io::Write;
 
-use benitoite_core::base::{SourceKind, SourceTable};
+use benitoite_core::base::{FileId, SourceKind, SourceTable};
 use benitoite_core::diag::render::escape_terminal_controls;
 use benitoite_vm::vm::profile::{
-    ExternalTimes, ProfileFrameKind, ProfilerConfig, RunProfile, SamplingMode, WaitKind,
+    ExternalTimes, OperationCounts, ProfileFrameKind, ProfilerConfig, RunProfile, SamplingMode,
+    WaitKind,
 };
 use serde_json::{Value, json};
 
@@ -117,10 +118,21 @@ struct PartWait {
     nanos: u64,
 }
 
-/// 一回の実行の、ソースの識別子まで解いた中間の形。
+// 中間の形の操作の行。ソースは枠と同じく `sources` の中の位置と識別子に解いてある。
 #[derive(Clone, PartialEq, Eq, Debug)]
+struct PartOperation {
+    name: String,
+    source: Option<(usize, String)>,
+    line: Option<u32>,
+    counts: OperationCounts,
+}
+
+/// 一回の実行の、ソースの識別子まで解いた中間の形。
+#[derive(Clone, PartialEq, Eq, Debug, Default)]
 pub struct ProfilePart {
     frames: Vec<PartFrame>,
+    // `test` の一つの試験の `<test …>` の枠の `frames` の中の添字（`run` では無い）
+    test: Option<u32>,
     stacks: Vec<PartStack>,
     // 割当ての標本の列と、受け取った知らせの数
     alloc_stacks: Vec<PartStack>,
@@ -132,6 +144,7 @@ pub struct ProfilePart {
     truncated_stacks: u64,
     waits: Vec<PartWait>,
     externals: Vec<(String, ExternalTimes)>,
+    operations: Vec<PartOperation>,
     wall_nanos: u64,
     gc_nanos: u64,
     idle_nanos: u64,
@@ -142,10 +155,70 @@ pub struct ProfilePart {
 
 /// 一段目: 一回の実行の結果を中間の形にする。`target_id` は `sources` の識別子の接頭辞（`run` は `t0`）。
 pub fn part(profile: &RunProfile, sources: &SourceTable, target_id: &str) -> ProfilePart {
+    part_at(profile, sources, target_id, 0)
+}
+
+/// `test` の一つの試験の `<test …>` の枠（06-01「Run profile」の枠の名前）。`source` と `line` は試験を書いた位置。
+pub struct TestFrame {
+    pub name: String,
+    pub source: Option<FileId>,
+    pub line: Option<u32>,
+}
+
+/// `test` の一段目: 一つの試験の実行の結果を中間の形にし、全ての列（標本・割当て・待ち）の根の前に、行の無い
+/// `<test …>` の枠を置く（06-01「Run profile」の枠の名前）。根の枠は末尾呼出しで試験の関数の枠を置き換えた枠の
+/// こともあるので、根の枠を替えずに前に足す。`offset` は、この入口のソースの表の前に `sources` に並んだソースの
+/// 数である。実行が測った結果を返さなかった試験（`profile` が無い）は、枠だけを持つ。
+pub fn test_part(
+    profile: Option<&RunProfile>,
+    sources: &SourceTable,
+    target_id: &str,
+    offset: usize,
+    test: &TestFrame,
+) -> ProfilePart {
+    let mut part = profile.map_or_else(ProfilePart::default, |profile| {
+        part_at(profile, sources, target_id, offset)
+    });
+    let source = test.source.and_then(|file| {
+        Some((
+            sources
+                .iter()
+                .position(|(id, _)| id == file)?
+                .saturating_add(offset),
+            super::check_report::source_id(target_id, file),
+        ))
+    });
+    let index = u32::try_from(part.frames.len()).unwrap_or(u32::MAX);
+    part.frames.push(PartFrame {
+        name: test.name.clone(),
+        kind: ProfileFrameKind::Test,
+        line: source.as_ref().and(test.line),
+        source,
+        omitted: None,
+    });
+    part.test = Some(index);
+    for stack in part.stacks.iter_mut().chain(part.alloc_stacks.iter_mut()) {
+        stack.frames.insert(0, index);
+        stack.lines.insert(0, None);
+    }
+    for wait in &mut part.waits {
+        wait.frames.insert(0, index);
+        wait.lines.insert(0, None);
+    }
+    part
+}
+
+// 一段目の本体。`offset` は `sources` の中の位置に足す数（`run` は 0）。
+fn part_at(
+    profile: &RunProfile,
+    sources: &SourceTable,
+    target_id: &str,
+    offset: usize,
+) -> ProfilePart {
     let positions: HashMap<_, _> = sources
         .iter()
         .enumerate()
-        .map(|(position, (file, _))| (file, position))
+        .map(|(position, (file, _))| (file, position.saturating_add(offset)))
         .collect();
     let frames = profile
         .samples
@@ -171,6 +244,7 @@ pub fn part(profile: &RunProfile, sources: &SourceTable, target_id: &str) -> Pro
         .collect();
     ProfilePart {
         frames,
+        test: None,
         stacks: profile
             .samples
             .stacks
@@ -214,6 +288,25 @@ pub fn part(profile: &RunProfile, sources: &SourceTable, target_id: &str) -> Pro
             .externals
             .iter()
             .map(|external| (external.name.clone(), external.times))
+            .collect(),
+        operations: profile
+            .samples
+            .operations
+            .iter()
+            .map(|operation| {
+                let source = operation.source.and_then(|file| {
+                    Some((
+                        *positions.get(&file)?,
+                        super::check_report::source_id(target_id, file),
+                    ))
+                });
+                PartOperation {
+                    name: operation.name.clone(),
+                    line: source.as_ref().and(operation.line),
+                    source,
+                    counts: operation.counts,
+                }
+            })
             .collect(),
         wall_nanos: profile.wall_nanos,
         gc_nanos: profile.gc_nanos,
@@ -259,6 +352,30 @@ pub struct RunProfileInput {
     /// 走った段の名前と時間（ナノ秒）。段の順に並べる
     pub stages: Vec<(&'static str, u64)>,
     pub parts: Vec<ProfilePart>,
+    /// `test` では、始まった試験ごとの（`parts` の中の添字, 結果）を走った順に並べる。`run` では無い
+    pub tests: Option<Vec<(usize, TestOutcome)>>,
+}
+
+/// `test` の一つの試験の結果（06-01「Run profile」の `tests` の `outcome`）。
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum TestOutcome {
+    Passed,
+    Failed,
+    /// 中断の要求が `test` を終えたときに走っていた
+    Interrupted,
+    /// 処理系の不具合が `test` を終えたときに走っていた
+    InternalError,
+}
+
+impl TestOutcome {
+    fn as_str(self) -> &'static str {
+        match self {
+            TestOutcome::Passed => "passed",
+            TestOutcome::Failed => "failed",
+            TestOutcome::Interrupted => "interrupted",
+            TestOutcome::InternalError => "internalError",
+        }
+    }
 }
 
 // 待ちを合わせる鍵（理由、合わせた表の枠の添字、行）。
@@ -270,6 +387,8 @@ struct Merged {
     stacks: Vec<PartStack>,
     alloc_stacks: Vec<PartStack>,
     waits: Vec<PartWait>,
+    // 中間の形ごとの `<test …>` の枠の、合わせた表の添字
+    tests: Vec<Option<u32>>,
 }
 
 // 二段目の始め: 中間の形の枠を一つの表にまとめ、06-01 の順に並べ、列の添字を付け替えて同じ列を合わせる。
@@ -280,6 +399,7 @@ fn merge(parts: &[ProfilePart]) -> Merged {
     let mut raw_alloc_stacks: Vec<(Vec<usize>, Vec<Option<u32>>, u64)> = Vec::new();
     // 待ちは、枠の添字だけを合わせた表の添字に替えた中間の形の待ち。
     let mut raw_waits: Vec<(Vec<usize>, &PartWait)> = Vec::new();
+    let mut raw_tests: Vec<Option<usize>> = Vec::new();
     for part in parts {
         let local: Vec<usize> = part
             .frames
@@ -291,6 +411,11 @@ fn merge(parts: &[ProfilePart]) -> Merged {
                 })
             })
             .collect();
+        raw_tests.push(
+            part.test
+                .and_then(|test| usize::try_from(test).ok())
+                .and_then(|test| local.get(test).copied()),
+        );
         for stack in &part.stacks {
             let mapped = stack
                 .frames
@@ -396,11 +521,16 @@ fn merge(parts: &[ProfilePart]) -> Merged {
             .then_with(|| a.kind.cmp(&b.kind))
             .then_with(|| a.frames.cmp(&b.frames).then_with(|| a.lines.cmp(&b.lines)))
     });
+    let tests = raw_tests
+        .into_iter()
+        .map(|test| test.and_then(|old| renumber.get(old).copied()))
+        .collect();
     Merged {
         frames: sorted,
         stacks,
         alloc_stacks,
         waits,
+        tests,
     }
 }
 
@@ -513,9 +643,19 @@ pub fn run_profile_value(input: &RunProfileInput) -> Value {
         "schemaVersion": 1,
         "kind": "runProfile",
         "producer": super::build_info::producer(),
-        "command": "run",
+        "command": if input.tests.is_some() { "test" } else { "run" },
         "end": {"kind": input.end.as_str(), "exitStatus": input.exit_status},
-        "tests": Value::Null,
+        "tests": input.tests.as_ref().map(|tests| {
+            tests
+                .iter()
+                .map(|(part, outcome)| {
+                    json!({
+                        "frame": merged.tests.get(*part).copied().flatten(),
+                        "outcome": outcome.as_str(),
+                    })
+                })
+                .collect::<Vec<_>>()
+        }),
         "sampling": {
             "mode": mode,
             "interval": interval,
@@ -574,10 +714,56 @@ pub fn run_profile_value(input: &RunProfileInput) -> Value {
                 .map(|stack| json!({"frames": stack.frames, "lines": stack.lines, "weight": stack.weight}))
                 .collect::<Vec<_>>(),
         },
-        "operations": [],
+        "operations": operations_value(&input.parts),
         "externals": externals_value(&input.parts),
         "truncatedStacks": sum(|part| part.truncated_stacks),
     })
+}
+
+// 操作の名前と位置（ソースと行）が同じ行を合わせ、`clauses` の降順、同じなら操作の名前の符号位置の順、位置の順
+// （ソースは `sources` の順、続けて行。無いものは後）に並べる（06-01「Run profile」の `operations`）。
+fn operations_value(parts: &[ProfilePart]) -> Vec<Value> {
+    type Key<'a> = (&'a str, Option<&'a (usize, String)>, Option<u32>);
+    let mut merged: HashMap<Key<'_>, OperationCounts> = HashMap::new();
+    for part in parts {
+        for operation in &part.operations {
+            let entry = merged
+                .entry((
+                    operation.name.as_str(),
+                    operation.source.as_ref(),
+                    operation.line,
+                ))
+                .or_default();
+            let counts = operation.counts;
+            entry.clauses = entry.clauses.saturating_add(counts.clauses);
+            entry.captured = entry.captured.saturating_add(counts.captured);
+            entry.resumed = entry.resumed.saturating_add(counts.resumed);
+            entry.dropped = entry.dropped.saturating_add(counts.dropped);
+            entry.direct = entry.direct.saturating_add(counts.direct);
+        }
+    }
+    let mut rows: Vec<(Key<'_>, OperationCounts)> = merged.into_iter().collect();
+    rows.sort_by(|(a, a_counts), (b, b_counts)| {
+        b_counts
+            .clauses
+            .cmp(&a_counts.clauses)
+            .then_with(|| a.0.cmp(b.0))
+            .then_with(|| null_last(a.1.map(|source| source.0), b.1.map(|source| source.0)))
+            .then_with(|| null_last(a.2, b.2))
+    });
+    rows.into_iter()
+        .map(|((name, source, line), counts)| {
+            json!({
+                "operation": name,
+                "site": {"source": source.map(|(_, id)| id.clone()), "line": line},
+                "clauses": counts.clauses,
+                "captured": counts.captured,
+                "resumed": counts.resumed,
+                "dropped": counts.dropped,
+                "direct": counts.direct,
+            })
+        })
+        .collect()
 }
 
 // 外部の関数ごとに合わせ、時間の降順、同じなら名前の符号位置の順に並べる（06-01「Run profile」の `externals`）。

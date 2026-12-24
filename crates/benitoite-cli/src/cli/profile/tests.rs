@@ -30,6 +30,7 @@ fn frame(
 fn part(frames: Vec<PartFrame>, stacks: Vec<(Vec<u32>, Vec<Option<u32>>, u64)>) -> ProfilePart {
     ProfilePart {
         frames,
+        test: None,
         stacks: stacks
             .into_iter()
             .map(|(frames, lines, weight)| PartStack {
@@ -47,6 +48,7 @@ fn part(frames: Vec<PartFrame>, stacks: Vec<(Vec<u32>, Vec<Option<u32>>, u64)>) 
         truncated_stacks: 0,
         waits: Vec::new(),
         externals: Vec::new(),
+        operations: Vec::new(),
         wall_nanos: 0,
         gc_nanos: 0,
         idle_nanos: 0,

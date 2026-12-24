@@ -1499,3 +1499,89 @@ fn allocations_at_the_start_are_sampled_at_the_start_of_main() {
         assert_eq!(alloc_names(&resolved, 0), ["main"]);
     }
 }
+
+// 関門: 言語の節が受けた操作の回数を、操作の命令の位置ごとに数える。継続を捕えた節（`captured`）と直接の再開の
+// 継続を受けた節（`direct`）の和が `clauses`、捕えた継続の再開と再開せずに捨てた継続（E-DropRel）は継続の一番上の
+// 操作の命令に付く。同じ行の二つの呼出しは一行に合わせる。停止の手順が捨てた継続は数えない。二度の実行で同じで、
+// 測る形に依らない（設計書 02-08「Profiler sampling」、06-01「Run profile」の `operations`）。
+#[test]
+fn effect_operations_are_counted_per_operation_and_site() {
+    let source = "effect Ask\n  function ask(value: Integer) -> Integer\nend effect\nfunction twice(n: Integer) -> Integer uses Ask\n  return ask(n) + ask(n + 1)\nend function\nfunction main() -> Unit\n  bind resumed <- handle\n    twice(1)\n  with\n    case ask(n) -> resume(n * 2)\n  end handle\n  bind dropped <- handle\n    ask(5)\n  with\n    case ask(n) -> n\n  end handle\n  bind direct <- handle\n    List.length(Task.all([lambda() return ask(0) end lambda, lambda() return ask(1) end lambda]))\n  with\n    case ask(n) -> resume(n)\n  end handle\n  return ()\nend function\n";
+    let program = compiled(source);
+    let rows = |budget: u32, heap: HeapConfig| {
+        let (step, _, _, _, resolved) = run_allocations(&program, 1 << 30, budget, heap, None);
+        assert!(matches!(step, VmStep::Finished(_)), "{step:?}");
+        let mut rows: Vec<(String, Option<u32>, [u64; 5])> = resolved
+            .unwrap()
+            .operations
+            .iter()
+            .map(|operation| {
+                assert!(operation.source.is_some());
+                let c = operation.counts;
+                (
+                    operation.name.clone(),
+                    operation.line,
+                    [c.clauses, c.captured, c.resumed, c.dropped, c.direct],
+                )
+            })
+            .collect();
+        rows.sort();
+        rows
+    };
+    let expected = vec![
+        ("Ask.ask".to_owned(), Some(5), [2, 2, 2, 0, 0]),
+        ("Ask.ask".to_owned(), Some(14), [1, 1, 0, 1, 0]),
+        ("Ask.ask".to_owned(), Some(19), [2, 0, 0, 0, 2]),
+    ];
+    for heap in [
+        HeapConfig::default(),
+        HeapConfig {
+            stress: true,
+            ..HeapConfig::default()
+        },
+    ] {
+        for budget in [7, 2_500] {
+            assert_eq!(rows(budget, heap), expected, "{budget}");
+        }
+    }
+    // 継続を捕えた節の中で止まると、停止の手順が継続を捨てるが、`dropped` に数えない。
+    let stopped = compiled(
+        "effect Ask\n  function ask(value: Integer) -> Integer\nend effect\nfunction main() -> Unit\n  bind v <- handle\n    ask(1)\n  with\n    case ask(n) ->\n      bind zero <- n - n\n      n div zero\n  end handle\n  return ()\nend function\n",
+    );
+    let (step, _, _, _, resolved) =
+        run_allocations(&stopped, 1 << 30, 2_500, HeapConfig::default(), None);
+    assert!(matches!(step, VmStep::Stopped(_)), "{step:?}");
+    let operations = resolved.unwrap().operations;
+    assert_eq!(operations.len(), 1);
+    let c = operations[0].counts;
+    assert_eq!(
+        (
+            operations[0].line,
+            [c.clauses, c.captured, c.resumed, c.dropped, c.direct]
+        ),
+        (Some(6), [1, 1, 0, 0, 0])
+    );
+    // 測らない実行と回数の標本でも、終わり方は同じ（操作の回数は速い経路の外で数える）。
+    let plain = {
+        let mut vm = Vm::new(
+            &program,
+            VmConfig::default(),
+            HeapConfig::default(),
+            benitoite_std::builtins::funcs::PARTS,
+            None,
+        );
+        vm.start_main().unwrap();
+        let mut services = io();
+        loop {
+            match vm.run(services.runtime(ExecMode::Direct)) {
+                VmStep::Requests(ids) => {
+                    for id in ids {
+                        vm.serve_request(&mut services.rt, id);
+                    }
+                }
+                step @ (VmStep::Finished(_) | VmStep::Stopped(_)) => break step,
+            }
+        }
+    };
+    assert!(matches!(plain, VmStep::Finished(_)), "{plain:?}");
+}

@@ -14,7 +14,9 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering, fence};
 use std::time::Instant;
 
 use benitoite_core::base::FileId;
-use benitoite_core::bytecode::program::{BuiltinRefIdx, CompiledProgram, ProtoIdx, ProtoOrigin};
+use benitoite_core::bytecode::program::{
+    BuiltinRefIdx, CompiledProgram, OpIdx, ProtoIdx, ProtoOrigin,
+};
 use benitoite_core::diag::FrameName;
 
 use super::budget::SlowPathEnd;
@@ -250,6 +252,31 @@ pub struct ExternalTimes {
     pub guest_nanos: u64,
 }
 
+/// 効果の操作の命令一つの回数（設計書 06-01「Run profile」の `operations`）。`clauses = captured + direct` である。
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub struct OperationCounts {
+    /// 節を呼んだ回数
+    pub clauses: u64,
+    /// 継続を捕えた節の呼出し
+    pub captured: u64,
+    /// 捕えた継続の `resume`
+    pub resumed: u64,
+    /// 再開せずに捨てた捕えた継続
+    pub dropped: u64,
+    /// 捕えずに直接の再開の継続を受けた節の呼出し
+    pub direct: u64,
+}
+
+impl OperationCounts {
+    fn add(&mut self, other: OperationCounts) {
+        self.clauses = self.clauses.saturating_add(other.clauses);
+        self.captured = self.captured.saturating_add(other.captured);
+        self.resumed = self.resumed.saturating_add(other.resumed);
+        self.dropped = self.dropped.saturating_add(other.dropped);
+        self.direct = self.direct.saturating_add(other.direct);
+    }
+}
+
 /// 一回の列の読み取りの数。
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub struct StackRead {
@@ -341,6 +368,8 @@ pub struct ProfilerState {
     // `allocations`）。
     allocations: HashMap<Box<[RawFrame]>, u64>,
     alloc_samples: u64,
+    // 言語の節が受けた操作の命令ごとの回数（設計書 02-08「Profiler sampling」、06-01「Run profile」の `operations`）。
+    operations: HashMap<InstrRef, OperationCounts>,
     count: u64,
     taken: u64,
     late: u64,
@@ -376,6 +405,7 @@ impl ProfilerState {
             samples: HashMap::new(),
             allocations: HashMap::new(),
             alloc_samples: 0,
+            operations: HashMap::new(),
             count: 0,
             taken: 0,
             late: 0,
@@ -404,6 +434,16 @@ impl ProfilerState {
         self.allocations
             .iter()
             .map(|(frames, &weight)| (frames.to_vec(), weight))
+            .collect()
+    }
+
+    /// 試験だけが使う: 操作の命令ごとの回数。
+    #[cfg(any(test, feature = "test-hooks"))]
+    #[doc(hidden)]
+    pub fn raw_operations(&self) -> Vec<(InstrRef, OperationCounts)> {
+        self.operations
+            .iter()
+            .map(|(site, counts)| (*site, *counts))
             .collect()
     }
 
@@ -768,6 +808,16 @@ impl ProfilerState {
             entry.count = entry.count.saturating_add(totals.count);
             entry.nanos = entry.nanos.saturating_add(totals.nanos);
         }
+        // 操作の名前と、命令のソースと行が同じ行を合わせる（同じ行の二つの呼出し）。
+        let mut operations: HashMap<(String, Option<FileId>, Option<u32>), OperationCounts> =
+            HashMap::new();
+        for (site, counts) in &self.operations {
+            let (name, source, line) = resolve_operation(program, *site)?;
+            operations
+                .entry((name, source, line))
+                .or_default()
+                .add(*counts);
+        }
         let mut externals = Vec::with_capacity(self.externals.len());
         for (index, times) in &self.externals {
             let external = usize::try_from(*index)
@@ -814,10 +864,48 @@ impl ProfilerState {
                 })
                 .collect(),
             externals,
+            operations: operations
+                .into_iter()
+                .map(|((name, source, line), counts)| ProfileOperation {
+                    name,
+                    source,
+                    line,
+                    counts,
+                })
+                .collect(),
             idle_nanos: self.idle_nanos,
             external_nanos: self.external_nanos,
         })
     }
+}
+
+// 操作の命令の、操作の名前（`OpInfo.name`）とソースと行。命令に由来の位置が無ければ、ソースと行は両方とも無い。
+fn resolve_operation(
+    program: &CompiledProgram,
+    site: InstrRef,
+) -> Result<(String, Option<FileId>, Option<u32>), String> {
+    let instr = program
+        .proto(site.proto)
+        .and_then(|proto| proto.code.get(usize::try_from(site.pc).ok()?))
+        .copied()
+        .ok_or("profile operation instruction is missing")?;
+    let op = match instr.opcode() {
+        Some(Opcode::Perform) => OpIdx(u32::from(instr.b())),
+        Some(Opcode::Io) => program
+            .builtin(BuiltinRefIdx(u32::from(instr.b())))
+            .and_then(|builtin| builtin.op)
+            .ok_or("profile IO operation is missing")?,
+        _ => return Err("profile operation site is not an operation".to_owned()),
+    };
+    let name = program
+        .op(op)
+        .ok_or("profile operation is missing")?
+        .name
+        .clone();
+    let (source, line) = report::instr_span(program, site)
+        .and_then(|span| Some((Some(span.file), Some(span_line(program, span)?))))
+        .unwrap_or((None, None));
+    Ok((name, source, line))
 }
 
 fn nanos(duration: std::time::Duration) -> u64 {
@@ -1506,6 +1594,47 @@ pub(crate) fn resumed_site(state: &RunState) -> Option<InstrRef> {
     Some(marker)
 }
 
+/// 言語の節を呼んだ（設計書 02-08「Profiler sampling」の操作の回数）。`at` は操作の命令で、`captured` なら継続を
+/// 捕えた節、そうでなければ直接の再開の継続を受けた節である。振り分けのループの速い経路の外にある。
+pub(crate) fn count_clause(state: &mut RunState, at: InstrRef, captured: bool) {
+    let Some(profiler) = state.profiler.as_deref_mut() else {
+        return;
+    };
+    let counts = profiler.operations.entry(at).or_default();
+    counts.clauses = counts.clauses.saturating_add(1);
+    if captured {
+        counts.captured = counts.captured.saturating_add(1);
+    } else {
+        counts.direct = counts.direct.saturating_add(1);
+    }
+}
+
+/// 捕えた継続の区画の一番上の操作の命令（一番上の区画の一番上の呼出しの枠が保存した位置の一つ前）。継続の再開と
+/// 捨てた継続を、この命令に付ける（設計書 02-08「Profiler sampling」）。
+pub(crate) fn captured_operation(segments: &[Segment]) -> Option<InstrRef> {
+    let top = segments.last()?.calls.last()?;
+    called_at(top.proto, top.pc)
+}
+
+/// 捕えた継続を `resume` で再開した。`site` は継続の一番上の操作の命令である。
+pub(crate) fn count_resume(state: &mut RunState, site: InstrRef) {
+    if let Some(profiler) = state.profiler.as_deref_mut() {
+        let counts = profiler.operations.entry(site).or_default();
+        counts.resumed = counts.resumed.saturating_add(1);
+    }
+}
+
+/// 捕えた継続を再開せずに捨てた（節が `resume` を呼ばずに終わった E-DropRel、その辿りの中の継続、取り消し）。
+/// 停止の手順が捨てた継続は数えない（呼び出し側が原因で分ける）。
+pub(crate) fn count_drop(state: &mut RunState, site: Option<InstrRef>) {
+    if let Some(profiler) = state.profiler.as_deref_mut()
+        && let Some(site) = site
+    {
+        let counts = profiler.operations.entry(site).or_default();
+        counts.dropped = counts.dropped.saturating_add(1);
+    }
+}
+
 // 一番上でない枠の位置。枠は呼んだ命令の次の命令を保存しているので、その一つ前が呼んだ命令（`CALL`・`HANDLE`・
 // `PERFORM`・`FORCE`・`UPDATE`・`RESUME` など）である。末尾呼出しが上の枠を置き換えても、この枠の保存した位置は
 // 変わらない（設計書 02-08「Profiler sampling」）。
@@ -1675,6 +1804,8 @@ pub struct RunSamples {
     pub waits: Vec<ProfileWait>,
     /// 外部の関数ごとの呼出し（`externals`）
     pub externals: Vec<ProfileExternal>,
+    /// 操作の名前と命令の位置ごとの回数。並びは書き出すときに決める
+    pub operations: Vec<ProfileOperation>,
     /// idle の時間（ナノ秒。`totals.idle`）
     pub idle_nanos: u64,
     /// 外部の関数の呼出しの時間（ナノ秒。`totals.external`）
@@ -1693,6 +1824,18 @@ pub struct ProfileWait {
     pub count: u64,
     /// 待った時間の和（ナノ秒）
     pub nanos: u64,
+}
+
+/// 効果の操作の名前と命令の位置ごとの回数（設計書 06-01「Run profile」の `operations`）。
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct ProfileOperation {
+    /// 操作の名前（`OpInfo.name`）
+    pub name: String,
+    /// 命令のソース。由来の位置が無ければ `None`
+    pub source: Option<FileId>,
+    /// 命令の行
+    pub line: Option<u32>,
+    pub counts: OperationCounts,
 }
 
 /// 外部の関数の名前と呼出しの数と時間（設計書 06-01「Run profile」の `externals` の一行）。

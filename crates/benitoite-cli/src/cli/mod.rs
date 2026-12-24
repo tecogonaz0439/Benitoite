@@ -1409,6 +1409,7 @@ fn execute_script(
             sources: record.sources,
             stages: record.stages,
             parts: record.parts,
+            tests: None,
         };
         profile::write(file, profiler.format, &input, &env.stderr);
     }

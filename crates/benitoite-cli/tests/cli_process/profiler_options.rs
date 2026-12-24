@@ -66,7 +66,8 @@ fn assert_kept(path: &Path, context: &str) {
 }
 
 // 受け付ける形では、検査も実行も今のとおりに終わり、ファイルを作るか空にする。
-// `run` は実行のプロファイル（JSON か折り畳んだ列）を書く。`check` と `test` はまだ中身を書かないので、空のファイルが残る。
+// `run` と `test` は実行のプロファイル（JSON か折り畳んだ列）を書く。`check` はまだ中身を書かないので、空のファイルが
+// 残る。
 #[test]
 fn accepted_profiler_options_create_or_truncate_the_profile_file() {
     let directory = TestDirectory::new();
@@ -215,18 +216,32 @@ fn accepted_profiler_options_create_or_truncate_the_profile_file() {
             assert!(output.stdout.is_empty(), "{args:?}: {output:?}");
         }
         let written = fs::read(&profile).unwrap();
-        if args.first() == Some(&"check") || args.first() == Some(&"test") {
+        if args.first() == Some(&"check") {
             assert_eq!(written, b"", "{args:?}");
         } else if args.contains(&"--profiler-format=folded") {
-            // 何もしない `main` の標本は無いか、`main` の一行だけになる。
+            // 何もしない `main` の標本は無いか、`main` の一行だけになる。`test` の列は試験の枠から始まる。
             let text = String::from_utf8(written).unwrap();
+            let root = if args.first() == Some(&"test") {
+                "<test "
+            } else {
+                "main "
+            };
             assert!(
-                text.is_empty() || (text.starts_with("main ") && text.lines().count() == 1),
+                text.lines().all(|line| line.starts_with(root)),
                 "{args:?}: {text}"
             );
+            if args.first() != Some(&"test") {
+                assert!(text.lines().count() <= 1, "{args:?}: {text}");
+            }
         } else {
             let profile: Value = serde_json::from_slice(&written).unwrap();
             assert_eq!(profile["kind"], "runProfile", "{args:?}");
+            let command = if args.first() == Some(&"test") {
+                "test"
+            } else {
+                "run"
+            };
+            assert_eq!(profile["command"], command, "{args:?}");
             assert_eq!(
                 profile["end"],
                 json!({"kind": "completed", "exitStatus": 0})
@@ -787,7 +802,15 @@ fn test_discovery_failures_open_the_profile_only_after_registration_checks() {
     assert_eq!(exit_code(&plain), 2, "{plain:?}");
     assert_eq!(exit_code(&profiled), 2, "{profiled:?}");
     assert_eq!(plain.stderr, profiled.stderr);
-    assert_eq!(fs::read(&profile).unwrap(), b"");
+    // 探索の失敗でも、試験もソースも無い `checkError` のプロファイルを書く（06-01「Run profile」の `end`）。
+    let written: Value = serde_json::from_slice(&fs::read(&profile).unwrap()).unwrap();
+    assert_eq!(written["command"], "test");
+    assert_eq!(
+        written["end"],
+        json!({"kind": "checkError", "exitStatus": 2})
+    );
+    assert_eq!(written["tests"], json!([]));
+    assert_eq!(written["sources"], json!([]));
     keep(&profile);
     let work = format!("--work={missing}");
     let output = run_in(
@@ -848,7 +871,14 @@ fn profiler_options_follow_the_argument_scanning_rules() {
         if accepted {
             assert_eq!(exit_code(&output), 0, "{args:?}: {output:?}");
             assert!(output.stderr.is_empty(), "{args:?}: {output:?}");
-            assert_eq!(fs::read(&profile).unwrap(), b"", "{args:?}");
+            // `check` はまだ中身を書かず、`test` は実行のプロファイルを書く。
+            let written = fs::read(&profile).unwrap();
+            if args.get(1) == Some(&"test") {
+                let written: Value = serde_json::from_slice(&written).unwrap();
+                assert_eq!(written["command"], "test", "{args:?}");
+            } else {
+                assert_eq!(written, b"", "{args:?}");
+            }
         } else {
             let command_word = args.get(1).copied().unwrap();
             assert_usage(
