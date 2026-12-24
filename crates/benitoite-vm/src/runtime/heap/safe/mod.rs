@@ -167,7 +167,7 @@ pub(super) struct HeapCore {
     /// 読み出し（`&self`）が古い参照を記録するので内部の可変性で持つ。
     fault: RefCell<Option<HeapFault>>,
     /// `fault` が不具合を持つか。命令ごとの確かめ（`take_fault_in_epoch`）が、借用を取らずに読むためのもの。
-    /// `fault` を書く所（`record_fault`・`take_fault`・`take_fault_in_epoch`）だけが合わせて書く。
+    /// `fault` を書く所（`record_fault`・`take_fault`・`take_recorded_fault`）だけが合わせて書く。
     faulted: Cell<bool>,
     /// ヒープの番号を払い出せなかった（H9）。確保と `Slot` の読み出しを断る。
     exhausted: bool,
@@ -280,8 +280,9 @@ impl HeapCore {
     #[cold]
     #[inline(never)]
     fn take_recorded_fault(&self) -> Option<HeapFault> {
+        let fault = self.fault.borrow_mut().take();
         self.faulted.set(false);
-        self.fault.borrow_mut().take()
+        fault
     }
 
     pub(super) fn object_ids(&self) -> Vec<ObjId> {
@@ -918,7 +919,7 @@ impl HeapCore {
         }
     }
 
-    /// `check_heap_no` の失敗の記録。調べる順は前と同じ（尽きたヒープを先にする）。
+    /// `check_heap_no` の失敗の記録。尽きたヒープの不具合を、別のヒープの不具合より先に記録する。
     #[cold]
     #[inline(never)]
     fn heap_no_fault(&self) {

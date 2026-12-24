@@ -779,3 +779,93 @@ fn concat_over_the_size_limit_stops_before_allocating() {
     assert!(heap.take_fault().is_none());
     heap.epoch(|ctx| roots.truncate(ctx, 0));
 }
+
+// 不具合の印は記録した不具合に合わせて立ち、どちらの取り出しでも下がる。二つ目の記録は最初の不具合を上書きしない。
+#[test]
+fn fault_flag_follows_the_recorded_fault() {
+    let mut core = HeapCore::new(HeapConfig::default());
+    assert!(core.take_fault_in_epoch().is_none());
+    core.record_fault(HeapFaultKind::StaleReference, "a");
+    core.record_fault(HeapFaultKind::ForeignHeap, "b");
+    let first = core.take_fault_in_epoch().expect("first fault");
+    assert_eq!(first.kind, HeapFaultKind::StaleReference);
+    assert!(core.take_fault_in_epoch().is_none());
+    core.record_fault(HeapFaultKind::ForeignHeap, "c");
+    assert!(core.take_fault().is_some());
+    assert!(core.take_fault_in_epoch().is_none());
+    core.record_fault(HeapFaultKind::CorruptHeader, "d");
+    assert_eq!(
+        core.take_fault_in_epoch().expect("again").kind,
+        HeapFaultKind::CorruptHeader
+    );
+    assert!(core.take_fault().is_none());
+}
+
+// 別のヒープの Slot を生きたヒープで読むと ForeignHeap、番号の尽きたヒープで読むと CorruptHeader
+// （尽きたヒープの不具合を先に記録する）。
+#[test]
+fn foreign_slot_fault_kind_depends_on_exhaustion() {
+    let mut other = Heap::new(HeapConfig::default());
+    let foreign = other.epoch(|ctx| {
+        let text = ctx.alloc_str("other", "test").unwrap();
+        ctx.new_slot(text)
+    });
+    let live = HeapCore::new(HeapConfig::default());
+    assert!(matches!(
+        live.slot_load(&foreign, Epoch::new()),
+        Value::Unit
+    ));
+    assert_eq!(
+        live.take_fault_in_epoch().expect("foreign").kind,
+        HeapFaultKind::ForeignHeap
+    );
+    assert!(live.take_fault_in_epoch().is_none());
+    let mut gone = HeapCore::with_heap_no(HeapConfig::default(), None);
+    assert!(gone.take_fault().is_some());
+    assert!(gone.take_fault_in_epoch().is_none());
+    assert!(matches!(
+        gone.slot_load(&foreign, Epoch::new()),
+        Value::Unit
+    ));
+    let read = gone.take_fault_in_epoch().expect("exhausted");
+    assert_eq!(read.kind, HeapFaultKind::CorruptHeader);
+    assert!(
+        read.detail.contains("heap number space is exhausted"),
+        "{}",
+        read.detail
+    );
+    other.epoch(|ctx| ctx.discard(foreign));
+}
+
+// 番号の尽きたヒープを作った直後の不具合は、区間の中の取り出しでも取れ、取った後は残らない。
+#[test]
+fn exhausted_heap_fault_is_taken_in_an_epoch_right_after_creation() {
+    let mut gone = HeapCore::with_heap_no(HeapConfig::default(), None);
+    let created = gone.take_fault_in_epoch().expect("created");
+    assert_eq!(created.kind, HeapFaultKind::CorruptHeader);
+    assert!(
+        created.detail.contains("heap number space is exhausted"),
+        "{}",
+        created.detail
+    );
+    assert!(gone.take_fault_in_epoch().is_none());
+    assert!(gone.take_fault().is_none());
+}
+
+// 即値を持つ Slot はヒープの番号を持たないので、番号の尽きたヒープで読んでも値が返り、不具合は立たない。
+#[test]
+fn exhausted_heap_reads_an_immediate_slot_without_a_fault() {
+    let mut other = Heap::new(HeapConfig::default());
+    let immediate = other.epoch(|ctx| ctx.new_slot(Value::Int(7)));
+    assert!(immediate.raw().1.is_none());
+    let mut gone = HeapCore::with_heap_no(HeapConfig::default(), None);
+    assert!(gone.take_fault().is_some());
+    assert!(matches!(
+        gone.slot_load(&immediate, Epoch::new()),
+        Value::Int(7)
+    ));
+    assert!(gone.take_fault_in_epoch().is_none());
+    assert!(gone.check_slot_heap(&immediate));
+    assert!(gone.take_fault().is_none());
+    other.epoch(|ctx| ctx.discard(immediate));
+}
