@@ -742,7 +742,7 @@ fn a_stop_by_a_served_request_has_the_builtin_as_its_leaf() {
     let samples = profiler.resolve(&program).unwrap();
     assert_eq!((samples.count, samples.taken, samples.late), (2, 1, 0));
     // 組込みの関数の葉は、組込みの関数の参照の名前である。
-    assert_eq!(names(&samples), ["main", "Benitoite.IO.Process.exit"]);
+    assert_eq!(names(&samples), ["main", "Process.exit"]);
     assert_eq!(
         kinds(&samples),
         [ProfileFrameKind::Function, ProfileFrameKind::Builtin]
@@ -948,6 +948,61 @@ fn call_samples_are_taken_only_when_the_countdown_ends_and_repeat_across_runs() 
         counts.push(first.count);
     }
     assert!(counts[0] > counts[1], "{counts:?}");
+}
+
+// 関門: 二つのタスクが同じセルを更新し、版の食い違いで更新の関数を呼び直すとき、呼び直しの標本の位置は更新の関数の
+// `RETURN` でなく、セルの更新の枠の下の枠の `UPDATE` の命令である。回収の後の呼び直しと譲った後の再開でも同じ
+// （設計書 02-08「Profiler sampling」）。全ての標本の葉の枠は、自分の原型の中の呼ぶ命令に位置を持つ。
+#[test]
+fn a_cell_update_retried_after_a_version_mismatch_is_sampled_at_the_update_instruction() {
+    use benitoite_core::bytecode::instr::Opcode;
+    use benitoite_vm::vm::profile::RawFrame;
+    let source = format!(
+        "{COUNT}function bump(cell: Reference[Integer]) -> Unit uses State\n  Reference.update(reference: cell, f: lambda(value) return count(n: 30, total: value) end lambda)\n  return ()\nend function\nfunction main() -> Result[Unit, String] uses State\n  bind cell <- Reference.new(0)\n  bind _ <- Task.all([lambda() return bump(cell) end lambda, lambda() return bump(cell) end lambda])\n  return if Reference.get(cell) = 60 then Result.Ok(()) else Result.Error(\"value\") end if\nend function\n"
+    );
+    let program = compiled(&source);
+    let opcode = |at: benitoite_vm::vm::InstrRef| {
+        program.proto(at.proto).unwrap().code[usize::try_from(at.pc).unwrap()]
+            .opcode()
+            .unwrap()
+    };
+    for heap in [
+        HeapConfig::default(),
+        HeapConfig {
+            stress: true,
+            ..HeapConfig::default()
+        },
+    ] {
+        for budget in [7, 2_500] {
+            let context = format!("{} {budget}", heap.stress);
+            let (step, _, _, raw) = run_measured(&source, Measure::Calls(1), budget, heap);
+            assert!(
+                matches!(step, VmStep::Finished(benitoite_vm::vm::MainOutcome::Ok)),
+                "{context}: {step:?}"
+            );
+            let mut updates = 0;
+            for (frames, weight) in &raw {
+                let Some(RawFrame::Call {
+                    proto,
+                    at: Some(at),
+                }) = frames.last()
+                else {
+                    panic!("{context}: {frames:?}");
+                };
+                assert_eq!(at.proto, *proto, "{context}: {frames:?}");
+                assert_ne!(opcode(*at), Opcode::Return, "{context}: {frames:?}");
+                if opcode(*at) == Opcode::Update {
+                    updates += weight;
+                }
+            }
+            // 予算 7 では更新の関数が途中で譲り、後に終わる方の更新が呼び直す。予算 2,500 では呼び直さない。
+            if budget == 7 {
+                assert!(updates > 2, "{context}: {updates}");
+            } else {
+                assert_eq!(updates, 2, "{context}");
+            }
+        }
+    }
 }
 
 // 関門: 切替えの順を記録する選び手のもとで、タスク・handler・`Lazy`・回収を含む例の切替えの記録と終わり方は、

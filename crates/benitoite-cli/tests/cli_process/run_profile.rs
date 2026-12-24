@@ -878,22 +878,50 @@ end function
 "
         ),
     );
-    directory.write(
-        "cancelled.bnt",
-        &format!(
-            "\
+    // 取り消しと停止の二つ。`hold` が `with` の本体に入ったことをセルで確かめてから、もう一つのタスクが
+    // 取り消し（`Task.allOk` の前の要素の `Result.Error`）か全体の停止（実行時の誤り）を起こす。
+    let hold = format!(
+        "\
 import Benitoite.Unofficial.IO.Clock
 import Benitoite.Unofficial.IO.File
-function hold() -> Result[Unit, String] uses Clock.Time, File.Write, State
+function hold(entered: Reference[Boolean]) -> Result[Unit, String] uses Clock.Time, File.Write, State
   with writer = try {OPEN_WRITER} or return do
     bind _ <- File.write(writer: writer, text: \"x\")
+    Reference.set(reference: entered, value: true)
     Clock.sleep(3600000)
     return Result.Ok(())
   end with
 end function
+function waitFor(entered: Reference[Boolean]) -> Unit uses Clock.Time, State
+  if Reference.get(entered) then return () end if
+  Clock.sleep(1)
+  return waitFor(entered)
+end function
+"
+    );
+    directory.write(
+        "cancelled.bnt",
+        &format!(
+            "{hold}\
+function main() -> Result[Unit, String] uses Clock.Time, File.Write, State
+  bind entered <- Reference.new(false)
+  bind _ <- try Task.allOk([lambda()
+    waitFor(entered)
+    return Result.Error(\"stop\")
+  end lambda, lambda() return hold(entered) end lambda])
+  return Result.Ok(())
+end function
+"
+        ),
+    );
+    directory.write(
+        "stopped.bnt",
+        &format!(
+            "{hold}\
 function main() -> Unit uses Clock.Time, File.Write, State
-  bind _ <- Task.all([lambda() return hold() end lambda, lambda()
-    Clock.sleep(5)
+  bind entered <- Reference.new(false)
+  bind _ <- Task.all([lambda() return hold(entered) end lambda, lambda()
+    waitFor(entered)
     bind _ <- 1 div 0
     return Result.Ok(())
   end lambda])
@@ -948,16 +976,31 @@ end function
             profile["waits"]
         );
     }
-    for (mode, status, profile) in profiled_in_modes(directory.path(), "cancelled.bnt") {
-        assert_eq!(status, 1, "{mode}");
-        // 取り消された `hold` の `with` の解放の待ち。列は辿る区画から読む。
-        let release = wait_stacks(&profile, "release");
-        assert_eq!(release.len(), 1, "{mode}: {}", profile["waits"]);
-        assert_eq!(release[0].1, 1, "{mode}");
-        let frames = &release[0].0;
-        assert_eq!(frames.first().map(String::as_str), Some("main"), "{mode}");
-        assert!(frames.contains(&"<task>".to_owned()), "{mode}: {frames:?}");
-        assert_eq!(frames.last().map(String::as_str), Some("hold"), "{mode}");
+    // 取り消された `hold` の `with` の解放の待ちと、全体の停止の手順で降ろす `hold` の解放の待ち。列は辿る区画から
+    // 読む。
+    for (script, kind) in [
+        ("cancelled.bnt", "mainError"),
+        ("stopped.bnt", "runtimeError"),
+    ] {
+        for (mode, status, profile) in profiled_in_modes(directory.path(), script) {
+            let context = format!("{mode} {script}");
+            assert_eq!(status, 1, "{context}");
+            assert_eq!(profile["end"]["kind"], kind, "{context}");
+            let release = wait_stacks(&profile, "release");
+            assert_eq!(release.len(), 1, "{context}: {}", profile["waits"]);
+            assert_eq!(release[0].1, 1, "{context}");
+            let frames = &release[0].0;
+            assert_eq!(
+                frames.first().map(String::as_str),
+                Some("main"),
+                "{context}"
+            );
+            assert!(
+                frames.contains(&"<task>".to_owned()),
+                "{context}: {frames:?}"
+            );
+            assert_eq!(frames.last().map(String::as_str), Some("hold"), "{context}");
+        }
     }
     for (script, frames, lines) in [
         ("handle.bnt", vec!["main"], json!([9])),
@@ -1034,7 +1077,7 @@ end function
         assert_eq!(frames.first().map(String::as_str), Some("main"), "{mode}");
         assert!(frames.contains(&"<task>".to_owned()), "{mode}: {frames:?}");
         assert!(
-            frames.ends_with(&["put".to_owned(), "Benitoite.IO.File.write".to_owned()]),
+            frames.ends_with(&["put".to_owned(), "File.write".to_owned()]),
             "{mode}: {frames:?}"
         );
     }
@@ -1064,7 +1107,7 @@ end function
         assert!(
             output
                 .iter()
-                .any(|(frames, _)| frames == &["main", "Benitoite.IO.Console.writeLine"]),
+                .any(|(frames, _)| frames == &["main", "Console.writeLine"]),
             "{mode}: {}",
             profile["waits"]
         );
@@ -1126,11 +1169,7 @@ end function
         assert_profile_shape(&profile, mode);
         let readiness = wait_stacks(&profile, "readiness");
         assert!(!readiness.is_empty(), "{mode}: {}", profile["waits"]);
-        assert_eq!(
-            readiness[0].0,
-            ["main", "Benitoite.Network.Http.accept"],
-            "{mode}"
-        );
+        assert_eq!(readiness[0].0, ["main", "Http.accept"], "{mode}");
         assert_eq!(
             wait_count(&profile, "response") == 0,
             mode == "direct",
