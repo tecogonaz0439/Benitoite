@@ -432,3 +432,109 @@ end function
     assert_eq!(names(&samples), ["main", "<lambda>"]);
     assert_eq!(samples.stacks[0].lines, [Some(4), Some(5)]);
 }
+
+// 標本の要求の印を振り分けのループに読ませる読み口（`time` の形でランタイムが差し替える読み口の代わり）。
+#[derive(Debug)]
+struct RequestFlag(std::sync::Arc<std::sync::atomic::AtomicBool>);
+
+impl benitoite_vm::runtime::io::services::InterruptSource for RequestFlag {
+    fn requested(&self) -> bool {
+        false
+    }
+    fn flag(&self) -> Option<&std::sync::atomic::AtomicBool> {
+        Some(&self.0)
+    }
+}
+
+// 印と刻みを置いてから動かし、終わり方と記録を返す。標本のスレッドは使わない。
+fn run_with_ticks(
+    source: &str,
+    ticks: u64,
+    interrupt: bool,
+) -> (VmStep, benitoite_vm::vm::profile::ProfilerState) {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, AtomicU64};
+    let program = compiled(source);
+    let config = VmConfig {
+        profiler: Some(ProfilerConfig::default()),
+        ..VmConfig::default()
+    };
+    let mut vm = Vm::new(
+        &program,
+        config,
+        HeapConfig::default(),
+        benitoite_std::builtins::funcs::PARTS,
+        None,
+    );
+    let request = Arc::new(AtomicBool::new(true));
+    vm.state.profiler.as_mut().unwrap().time = Some(benitoite_vm::vm::profile::TimeSampling {
+        request: Arc::clone(&request),
+        ticks: Arc::new(AtomicU64::new(ticks)),
+        interrupt: Some(Arc::new(AtomicBool::new(interrupt))),
+    });
+    vm.start_main().unwrap();
+    let mut services = io();
+    services.rt.interrupt = Box::new(RequestFlag(Arc::clone(&request)));
+    let step = loop {
+        match vm.run(services.runtime(ExecMode::Direct)) {
+            VmStep::Requests(ids) => {
+                for id in ids {
+                    vm.serve_request(&mut services.rt, id);
+                }
+            }
+            step @ (VmStep::Finished(_) | VmStep::Stopped(_)) => break step,
+        }
+    };
+    let profiler = *vm.state.profiler.take().unwrap();
+    (step, profiler)
+}
+
+// 関門: 切替えの位置の冷たい経路。印を見たら本当の中断の印を先に読み、無ければ印を消して刻みを取り、呼ぼうとする
+// 命令を葉に記録して、同じ命令を続ける。刻みが 0 なら何も記録しない。重みが 1 を超えた読み取りは遅れに数える
+// （設計書 02-08「Profiler sampling」）。
+#[test]
+fn a_switch_point_takes_pending_ticks_and_continues_the_same_call() {
+    let source = "function f(n: Integer) -> Integer\n  return n + 1\nend function\nfunction main() -> Unit\n  bind _ <- f(1)\n  return ()\nend function\n";
+    let (step, profiler) = run_with_ticks(source, 3, false);
+    assert!(matches!(step, VmStep::Finished(_)), "{step:?}");
+    let time = profiler.time.as_ref().unwrap();
+    assert!(!time.request.load(std::sync::atomic::Ordering::Relaxed));
+    assert_eq!(time.ticks.load(std::sync::atomic::Ordering::Relaxed), 0);
+    let program = compiled(source);
+    let samples = profiler.resolve(&program).unwrap();
+    assert_eq!((samples.count, samples.taken, samples.late), (3, 1, 1));
+    assert_eq!(names(&samples), ["main"]);
+    assert_eq!(samples.stacks[0].lines, [Some(5)]);
+    assert_eq!(samples.stacks[0].weight, 3);
+
+    // 先の読み取りが刻みを取った後に印が残っていた形。何も記録せず、中断もしない。
+    let (step, profiler) = run_with_ticks(source, 0, false);
+    assert!(matches!(step, VmStep::Finished(_)), "{step:?}");
+    let samples = profiler.resolve(&program).unwrap();
+    assert_eq!((samples.count, samples.taken, samples.late), (0, 0, 0));
+    assert!(samples.stacks.is_empty());
+
+    // 重み 1 は遅れに数えない。
+    let (_, profiler) = run_with_ticks(source, 1, false);
+    let samples = profiler.resolve(&program).unwrap();
+    assert_eq!((samples.count, samples.taken, samples.late), (1, 1, 0));
+}
+
+// 関門: 本当の中断の要求があれば、標本を取らずに中断の停止の手順に入る。停止の手順の始めには、走っているタスクの
+// 止めた位置（呼ぼうとした命令）の列に、待っている刻みを付ける（設計書 02-08「Profiler sampling」）。
+#[test]
+fn an_interrupt_request_under_time_sampling_stops_and_samples_the_shutdown_start() {
+    let source = "function f(n: Integer) -> Integer\n  return n + 1\nend function\nfunction main() -> Unit\n  bind _ <- f(1)\n  return ()\nend function\n";
+    let (step, mut profiler) = run_with_ticks(source, 2, true);
+    assert!(
+        matches!(&step, VmStep::Stopped(end) if matches!(end.reason, StopReason::Interrupted)),
+        "{step:?}"
+    );
+    profiler.finish_shutdown();
+    let program = compiled(source);
+    let samples = profiler.resolve(&program).unwrap();
+    // 停止の手順の始めの読み取りは遅れに数えない。
+    assert_eq!((samples.count, samples.taken, samples.late), (2, 1, 0));
+    assert_eq!(names(&samples), ["main"]);
+    assert_eq!(samples.stacks[0].lines, [Some(5)]);
+}

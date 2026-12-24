@@ -66,7 +66,7 @@ fn assert_kept(path: &Path, context: &str) {
 }
 
 // 受け付ける形では、検査も実行も今のとおりに終わり、ファイルを作るか空にする。
-// 中身はまだ書かないので、ここでは空のファイルが残る。
+// `run` は実行のプロファイル（JSON か折り畳んだ列）を書く。`check` と `test` はまだ中身を書かないので、空のファイルが残る。
 #[test]
 fn accepted_profiler_options_create_or_truncate_the_profile_file() {
     let directory = TestDirectory::new();
@@ -214,7 +214,24 @@ fn accepted_profiler_options_create_or_truncate_the_profile_file() {
         } else {
             assert!(output.stdout.is_empty(), "{args:?}: {output:?}");
         }
-        assert_eq!(fs::read(&profile).unwrap(), b"", "{args:?}");
+        let written = fs::read(&profile).unwrap();
+        if args.first() == Some(&"check") || args.first() == Some(&"test") {
+            assert_eq!(written, b"", "{args:?}");
+        } else if args.contains(&"--profiler-format=folded") {
+            // 何もしない `main` の標本は無いか、`main` の一行だけになる。
+            let text = String::from_utf8(written).unwrap();
+            assert!(
+                text.is_empty() || (text.starts_with("main ") && text.lines().count() == 1),
+                "{args:?}: {text}"
+            );
+        } else {
+            let profile: Value = serde_json::from_slice(&written).unwrap();
+            assert_eq!(profile["kind"], "runProfile", "{args:?}");
+            assert_eq!(
+                profile["end"],
+                json!({"kind": "completed", "exitStatus": 0})
+            );
+        }
     }
     // 無いファイルは作る。検査の報告と一緒でも、報告は今のとおり標準出力に書く。
     fs::remove_file(&profile).unwrap();
@@ -863,7 +880,10 @@ fn profiler_options_follow_the_argument_scanning_rules() {
         assert!(output.stderr.is_empty(), "{args:?}: {output:?}");
         assert!(!other.exists(), "{args:?}");
         if args.contains(&"--profiler-output=p.json") {
-            assert_eq!(fs::read(&profile).unwrap(), b"", "{args:?}");
+            // スクリプトの引数の `--profiler-max-frames=1` は読まず、既定の上限で書く。
+            let written: Value = serde_json::from_slice(&fs::read(&profile).unwrap()).unwrap();
+            assert_eq!(written["kind"], "runProfile", "{args:?}");
+            assert_eq!(written["sampling"]["maxFrames"]["total"], 256, "{args:?}");
         } else {
             assert_kept(&profile, &format!("{args:?}"));
         }

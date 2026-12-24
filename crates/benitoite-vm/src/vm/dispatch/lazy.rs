@@ -102,7 +102,7 @@ fn force(
         .interrupt
         .is_some_and(|flag| flag.load(Ordering::Relaxed))
     {
-        return interrupt_call(state, Some(&cursor.locals));
+        return switch_point_call(state, &cursor.locals, at);
     }
     if state.precall_done != Some(at) && !state.budget.tick() {
         if ctx.collect_requested() {

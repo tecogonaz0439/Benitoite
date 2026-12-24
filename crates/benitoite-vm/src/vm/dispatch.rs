@@ -432,6 +432,40 @@ pub(super) fn prefer_heap_fault(state: &mut RunState, ctx: &NoGcCtx<'_>, stop: S
     }
 }
 
+// 切替えの位置で印を見たときの冷たい経路。`time` の形で本当の中断の要求が無ければ標本を取って偽を返し、呼び出し側は
+// 予算を読まず変えずに同じ命令を続ける。そのほかは中断の停止の手順に入って真を返す（設計書 02-08「Profiler sampling」）。
+// 測っていないときと `calls` の形では、印は本当の中断の印なので、前と同じく停止の手順に入る。
+#[cold]
+#[inline(never)]
+pub(crate) fn flag_raised(
+    state: &mut RunState,
+    locals: Option<&LoopLocals<'_>>,
+    at: InstrRef,
+) -> Result<bool, Stop> {
+    if super::profile::sample_at_switch_point(state, at) {
+        return Ok(false);
+    }
+    interrupt_call(state, locals)?;
+    Ok(true)
+}
+
+// 呼出しの前の読み取りの冷たい経路。呼び出し側の形を中断だけのときと同じ `return` 一つに保ち、振り分けのループに
+// 展開される命令を変えない。標本を取ったら枠を保存して同じ命令を初めからやり直す。やり直しは予算を読む前の位置から
+// 始まり、印は消えているので速い経路を通る（設計書 02-08「Profiler sampling」）。
+#[cold]
+#[inline(never)]
+fn switch_point_call(
+    state: &mut RunState,
+    locals: &LoopLocals<'_>,
+    at: InstrRef,
+) -> Result<Control, Stop> {
+    if super::profile::sample_at_switch_point(state, at) {
+        locals.save(state.frame_mut()?);
+        return Ok(Control::Reload);
+    }
+    interrupt_call(state, Some(locals))
+}
+
 // 中断の停止処理を通常の呼び出しへ展開しない（設計書 02-08「Task switching」）。
 #[cold]
 #[inline(never)]
@@ -1327,7 +1361,11 @@ fn external_call(
     instr: Instr,
 ) -> Result<Control, Stop> {
     if cursor.interrupt.is_some_and(|f| f.load(Ordering::Relaxed)) {
-        return interrupt_call(state, Some(&cursor.locals));
+        let at = InstrRef {
+            proto: cursor.locals.proto,
+            pc: cursor.locals.pc,
+        };
+        return switch_point_call(state, &cursor.locals, at);
     }
     let operands = program
         .external_call_operands(instr)
@@ -1551,7 +1589,7 @@ fn call<'p, 'e, const TAIL: bool>(
         pc: locals.pc,
     };
     if interrupt.is_some_and(|flag| flag.load(Ordering::Relaxed)) {
-        return interrupt_call(state, Some(locals));
+        return switch_point_call(state, locals, at);
     }
     // 回収から再開した命令は tick を繰り返さず、引数をまだ根に残す。
     if state.precall_done != Some(at)

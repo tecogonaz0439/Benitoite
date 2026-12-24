@@ -22,6 +22,8 @@ mod limit_reports;
 mod profiler_options;
 #[path = "cli_process/reserved.rs"]
 mod reserved;
+#[path = "cli_process/run_profile.rs"]
+mod run_profile;
 #[path = "cli_process/scoped_diagnostics.rs"]
 mod scoped_diagnostics;
 #[path = "cli_process/scoped_reports.rs"]

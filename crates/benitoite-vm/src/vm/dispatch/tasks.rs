@@ -1068,6 +1068,8 @@ pub(super) fn begin_stop_all(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> Res
     if state.scheduling.stopping {
         return Ok(());
     }
+    // 停止の手順の始めの列と刻み（`time` の形だけ。設計書 02-08「Profiler sampling」）。
+    crate::vm::profile::sample_at_shutdown_start(state);
     state.scheduling.stopping = true;
     state.scheduling.expire_io = true;
     state.scheduling.deliveries.clear();

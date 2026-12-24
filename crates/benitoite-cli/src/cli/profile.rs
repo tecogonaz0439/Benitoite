@@ -1,0 +1,503 @@
+//! 実行のプロファイルの組み立てと書き出し（設計書 06-01「Run profile」「Folded stacks」「Profiler options」、
+//! 02-09「Profiler measurements」）。
+//!
+//! 二段で作る。一段目は、一回の実行の測った結果（VM が名前と行に写した形）を、ソースの識別子まで解いた中間の形
+//! （`ProfilePart`）にする。中間の形はコンパイル済みのプログラムもソースの表も参照しないので、`test` は入口ごとに
+//! プログラムを捨てた後で合わせられる。二段目は、中間の形を合わせ、06-01 の順に並べて書く。
+
+use std::collections::HashMap;
+use std::io::Write;
+
+use benitoite_core::base::{SourceKind, SourceTable};
+use benitoite_core::diag::render::escape_terminal_controls;
+use benitoite_vm::vm::profile::{ProfileFrameKind, ProfilerConfig, RunProfile, SamplingMode};
+use serde_json::{Value, json};
+
+use super::profiler::{ProfileFile, ProfileFormat};
+use super::text;
+
+/// 呼出しの回数の標本の生成器の種（`sampling.seed`。`calls` の形だけ書く）
+pub const CALLS_SEED: u32 = 0x9E37_79B9;
+/// 割当ての標本の生成器の種（`allocations.seed`）
+pub const ALLOC_SEED: u32 = 0x85EB_CA6B;
+/// `summary` の行の上限
+const SUMMARY_ROWS: usize = 30;
+
+/// `run` の終わり方（06-01「Run profile」の `end.kind`）。
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum EndKind {
+    Completed,
+    MainError,
+    RuntimeError,
+    ResourceExhausted,
+    Exit,
+    Interrupted,
+    CheckError,
+    InternalError,
+}
+
+impl EndKind {
+    fn as_str(self) -> &'static str {
+        match self {
+            EndKind::Completed => "completed",
+            EndKind::MainError => "mainError",
+            EndKind::RuntimeError => "runtimeError",
+            EndKind::ResourceExhausted => "resourceExhausted",
+            EndKind::Exit => "exit",
+            EndKind::Interrupted => "interrupted",
+            EndKind::CheckError => "checkError",
+            EndKind::InternalError => "internalError",
+        }
+    }
+
+    /// 実行の前に終わった起動の終わり方を、終了状態から決める。2 は検査の誤り（実装の上限を含む）、3 は処理系の
+    /// 不具合、ほかは実行の前の実行時の誤り（引数の符号化や出力の失敗）とする。
+    pub fn before_execution(exit_code: u8) -> EndKind {
+        match exit_code {
+            benitoite_vm::runtime::run::EXIT_CHECK => EndKind::CheckError,
+            benitoite_vm::runtime::run::EXIT_INTERNAL => EndKind::InternalError,
+            _ => EndKind::RuntimeError,
+        }
+    }
+
+    /// 実行の終わり方から決める。
+    pub fn of_run(end: &benitoite_vm::runtime::run::RunEnd) -> EndKind {
+        use benitoite_vm::runtime::run::EndKind as Run;
+        match end.end {
+            Run::Returned => EndKind::Completed,
+            Run::MainError => EndKind::MainError,
+            Run::Stopped
+                if end
+                    .profile
+                    .as_ref()
+                    .is_some_and(|profile| profile.resource_exhausted) =>
+            {
+                EndKind::ResourceExhausted
+            }
+            Run::Stopped => EndKind::RuntimeError,
+            Run::Exited(_) => EndKind::Exit,
+            Run::Interrupted => EndKind::Interrupted,
+            Run::CheckFailed | Run::Internal => EndKind::InternalError,
+        }
+    }
+}
+
+// 中間の形の枠。ソースは `sources` の中の位置と識別子に解いてある。
+#[derive(Clone, PartialEq, Eq, Hash, Debug)]
+struct PartFrame {
+    name: String,
+    kind: ProfileFrameKind,
+    // (`sources` の中の位置, 識別子)
+    source: Option<(usize, String)>,
+    line: Option<u32>,
+    omitted: Option<u32>,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug)]
+struct PartStack {
+    frames: Vec<u32>,
+    lines: Vec<Option<u32>>,
+    weight: u64,
+}
+
+/// 一回の実行の、ソースの識別子まで解いた中間の形。
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct ProfilePart {
+    frames: Vec<PartFrame>,
+    stacks: Vec<PartStack>,
+    count: u64,
+    taken: u64,
+    late: u64,
+    frames_read: u64,
+    truncated_stacks: u64,
+    wall_nanos: u64,
+    gc_nanos: u64,
+    collections: u64,
+    allocated_bytes: u64,
+}
+
+/// 一段目: 一回の実行の結果を中間の形にする。`target_id` は `sources` の識別子の接頭辞（`run` は `t0`）。
+pub fn part(profile: &RunProfile, sources: &SourceTable, target_id: &str) -> ProfilePart {
+    let positions: HashMap<_, _> = sources
+        .iter()
+        .enumerate()
+        .map(|(position, (file, _))| (file, position))
+        .collect();
+    let frames = profile
+        .samples
+        .frames
+        .iter()
+        .map(|frame| PartFrame {
+            name: frame.name.clone(),
+            kind: frame.kind,
+            source: frame.source.and_then(|file| {
+                Some((
+                    *positions.get(&file)?,
+                    super::check_report::source_id(target_id, file),
+                ))
+            }),
+            line: frame.line,
+            omitted: frame.omitted,
+        })
+        .collect();
+    ProfilePart {
+        frames,
+        stacks: profile
+            .samples
+            .stacks
+            .iter()
+            .map(|stack| PartStack {
+                frames: stack.frames.clone(),
+                lines: stack.lines.clone(),
+                weight: stack.weight,
+            })
+            .collect(),
+        count: profile.samples.count,
+        taken: profile.samples.taken,
+        late: profile.samples.late,
+        frames_read: profile.samples.frames_read,
+        truncated_stacks: profile.samples.truncated_stacks,
+        wall_nanos: profile.wall_nanos,
+        gc_nanos: profile.gc_nanos,
+        collections: profile.collections,
+        allocated_bytes: profile.allocated_bytes,
+    }
+}
+
+/// `sources` の配列（識別子・表示の名前・種類。02-02「Source identification in inspection reports」の順）。
+pub fn sources_value(sources: &SourceTable, target_id: &str) -> Vec<Value> {
+    sources
+        .iter()
+        .map(|(file, source)| {
+            json!({
+                "id": super::check_report::source_id(target_id, file),
+                "displayName": source.name(),
+                "kind": match source.kind() {
+                    SourceKind::User => "user",
+                    SourceKind::Prelude => "prelude",
+                },
+            })
+        })
+        .collect()
+}
+
+/// 一つの起動の途中で集める材料。終わり方は実行の終わりにだけ決め、実行の前の戻りは終了状態から決める。
+#[derive(Default)]
+pub struct Record {
+    pub end: Option<EndKind>,
+    pub sources: Vec<Value>,
+    pub stages: Vec<(&'static str, u64)>,
+    pub parts: Vec<ProfilePart>,
+}
+
+/// 実行のプロファイルを書くための材料。
+pub struct RunProfileInput {
+    pub end: EndKind,
+    pub exit_status: u8,
+    pub config: ProfilerConfig,
+    pub sources: Vec<Value>,
+    /// 走った段の名前と時間（ナノ秒）。段の順に並べる
+    pub stages: Vec<(&'static str, u64)>,
+    pub parts: Vec<ProfilePart>,
+}
+
+// 合わせた枠と列。
+struct Merged {
+    frames: Vec<PartFrame>,
+    stacks: Vec<PartStack>,
+}
+
+// 二段目の始め: 中間の形の枠を一つの表にまとめ、06-01 の順に並べ、列の添字を付け替えて同じ列を合わせる。
+fn merge(parts: &[ProfilePart]) -> Merged {
+    let mut frames: Vec<PartFrame> = Vec::new();
+    let mut index: HashMap<PartFrame, usize> = HashMap::new();
+    let mut raw_stacks: Vec<(Vec<usize>, Vec<Option<u32>>, u64)> = Vec::new();
+    for part in parts {
+        let local: Vec<usize> = part
+            .frames
+            .iter()
+            .map(|frame| {
+                *index.entry(frame.clone()).or_insert_with(|| {
+                    frames.push(frame.clone());
+                    frames.len().saturating_sub(1)
+                })
+            })
+            .collect();
+        for stack in &part.stacks {
+            let mapped = stack
+                .frames
+                .iter()
+                .filter_map(|&i| usize::try_from(i).ok().and_then(|i| local.get(i).copied()))
+                .collect();
+            raw_stacks.push((mapped, stack.lines.clone(), stack.weight));
+        }
+    }
+    // 枠の順: ソース（`sources` の順、無いものは後）、行（無いものは後）、名前の符号位置、種類、読まなかった数。
+    let mut order: Vec<usize> = (0..frames.len()).collect();
+    order.sort_by(|&a, &b| {
+        let (Some(a), Some(b)) = (frames.get(a), frames.get(b)) else {
+            return std::cmp::Ordering::Equal;
+        };
+        let source = |f: &PartFrame| f.source.as_ref().map(|(position, _)| *position);
+        null_last(source(a), source(b))
+            .then_with(|| null_last(a.line, b.line))
+            .then_with(|| a.name.cmp(&b.name))
+            .then_with(|| a.kind.cmp(&b.kind))
+            .then_with(|| a.omitted.cmp(&b.omitted))
+    });
+    let mut renumber = vec![0u32; frames.len()];
+    for (new, &old) in order.iter().enumerate() {
+        if let Some(slot) = renumber.get_mut(old) {
+            *slot = u32::try_from(new).unwrap_or(u32::MAX);
+        }
+    }
+    let sorted: Vec<PartFrame> = order
+        .iter()
+        .filter_map(|&old| frames.get(old).cloned())
+        .collect();
+    let mut merged: HashMap<(Vec<u32>, Vec<Option<u32>>), u64> = HashMap::new();
+    for (stack, lines, weight) in raw_stacks {
+        let stack: Vec<u32> = stack
+            .iter()
+            .filter_map(|&old| renumber.get(old).copied())
+            .collect();
+        let entry = merged.entry((stack, lines)).or_insert(0);
+        *entry = entry.saturating_add(weight);
+    }
+    let mut stacks: Vec<PartStack> = merged
+        .into_iter()
+        .map(|((frames, lines), weight)| PartStack {
+            frames,
+            lines,
+            weight,
+        })
+        .collect();
+    stacks.sort_by(|a, b| b.weight.cmp(&a.weight).then_with(|| stack_order(a, b)));
+    Merged {
+        frames: sorted,
+        stacks,
+    }
+}
+
+// 無いものを後にする比べ。
+fn null_last<T: Ord>(a: Option<T>, b: Option<T>) -> std::cmp::Ordering {
+    match (a, b) {
+        (Some(a), Some(b)) => a.cmp(&b),
+        (Some(_), None) => std::cmp::Ordering::Less,
+        (None, Some(_)) => std::cmp::Ordering::Greater,
+        (None, None) => std::cmp::Ordering::Equal,
+    }
+}
+
+// 列の順（06-01「Run profile」）: `frames` を添字ごと（真の接頭辞が先）、続けて `lines` を同じく（null が先）。
+// `Option` の順は `None` が先で、`Vec` の順は接頭辞が先なので、そのまま比べられる。
+fn stack_order(a: &PartStack, b: &PartStack) -> std::cmp::Ordering {
+    a.frames.cmp(&b.frames).then_with(|| a.lines.cmp(&b.lines))
+}
+
+fn micros(nanos: u64) -> u64 {
+    nanos / 1_000
+}
+
+fn frame_value(frame: &PartFrame) -> Value {
+    let mut value = json!({
+        "name": frame.name,
+        "kind": frame.kind.as_str(),
+        "source": frame.source.as_ref().map(|(_, id)| id.clone()),
+        "line": frame.line,
+    });
+    if frame.kind == ProfileFrameKind::Truncated
+        && let Some(object) = value.as_object_mut()
+    {
+        object.insert("omitted".into(), json!(frame.omitted.unwrap_or(0)));
+    }
+    value
+}
+
+// 葉ごとの `self` と、列ごとに一度数えた `total`（06-01「Run profile」の `summary`）。
+fn summary(merged: &Merged) -> Vec<Value> {
+    let mut own = vec![0u64; merged.frames.len()];
+    let mut total = vec![0u64; merged.frames.len()];
+    for stack in &merged.stacks {
+        if let Some(leaf) = stack
+            .frames
+            .last()
+            .and_then(|&leaf| own.get_mut(leaf as usize))
+        {
+            *leaf = leaf.saturating_add(stack.weight);
+        }
+        let mut seen: Vec<u32> = stack.frames.clone();
+        seen.sort_unstable();
+        seen.dedup();
+        for frame in seen {
+            if let Some(slot) = total.get_mut(frame as usize) {
+                *slot = slot.saturating_add(stack.weight);
+            }
+        }
+    }
+    let mut rows: Vec<(usize, u64, u64)> = own
+        .iter()
+        .zip(&total)
+        .enumerate()
+        .filter(|(_, (own, _))| **own > 0)
+        .map(|(frame, (own, total))| (frame, *own, *total))
+        .collect();
+    rows.sort_by(|a, b| {
+        b.1.cmp(&a.1)
+            .then_with(|| b.2.cmp(&a.2))
+            .then_with(|| a.0.cmp(&b.0))
+    });
+    rows.truncate(SUMMARY_ROWS);
+    rows.into_iter()
+        .map(|(frame, own, total)| json!({"frame": frame, "self": own, "total": total}))
+        .collect()
+}
+
+/// 二段目: 中間の形を合わせて、実行のプロファイルの JSON を作る（06-01「Run profile」）。
+pub fn run_profile_value(input: &RunProfileInput) -> Value {
+    let merged = merge(&input.parts);
+    let sum = |field: fn(&ProfilePart) -> u64| {
+        input
+            .parts
+            .iter()
+            .fold(0u64, |n, part| n.saturating_add(field(part)))
+    };
+    let wall = sum(|part| part.wall_nanos);
+    let gc = sum(|part| part.gc_nanos);
+    // 待ちと外部の関数の時間はまだ測っていない（0）。`running` は和のナノ秒で引き、負なら 0 にする。
+    let idle = 0u64;
+    let external = 0u64;
+    let running = wall
+        .saturating_sub(idle)
+        .saturating_sub(gc)
+        .saturating_sub(external);
+    let config = &input.config;
+    let (mode, interval, seed) = match config.sampling {
+        SamplingMode::Time => (
+            "time",
+            json!({"value": config.time_interval_us, "unit": "microseconds"}),
+            Value::Null,
+        ),
+        SamplingMode::Calls => (
+            "calls",
+            json!({"value": config.calls_interval, "unit": "calls"}),
+            json!(CALLS_SEED),
+        ),
+    };
+    json!({
+        "schemaVersion": 1,
+        "kind": "runProfile",
+        "producer": super::build_info::producer(),
+        "command": "run",
+        "end": {"kind": input.end.as_str(), "exitStatus": input.exit_status},
+        "tests": Value::Null,
+        "sampling": {
+            "mode": mode,
+            "interval": interval,
+            "seed": seed,
+            "maxFrames": {
+                "total": config.max_frames,
+                "root": config.root_frames(),
+                "leaf": config.leaf_frames(),
+            },
+        },
+        "totals": {
+            "wall": micros(wall),
+            "running": micros(running),
+            "idle": micros(idle),
+            "gc": micros(gc),
+            "external": micros(external),
+            "collections": sum(|part| part.collections),
+        },
+        "stages": input
+            .stages
+            .iter()
+            .map(|(name, nanos)| json!({"name": name, "time": micros(*nanos)}))
+            .collect::<Vec<_>>(),
+        "sources": input.sources,
+        "frames": merged.frames.iter().map(frame_value).collect::<Vec<_>>(),
+        "samples": {
+            "count": sum(|part| part.count),
+            "taken": sum(|part| part.taken),
+            "late": sum(|part| part.late),
+            "framesRead": sum(|part| part.frames_read),
+            "stacks": merged
+                .stacks
+                .iter()
+                .map(|stack| json!({"frames": stack.frames, "lines": stack.lines, "weight": stack.weight}))
+                .collect::<Vec<_>>(),
+        },
+        "summary": summary(&merged),
+        "waits": [],
+        "allocations": {
+            "interval": {"value": config.alloc_interval_bytes, "unit": "bytes"},
+            "seed": ALLOC_SEED,
+            "totalBytes": sum(|part| part.allocated_bytes),
+            "samples": 0,
+            "stacks": [],
+        },
+        "operations": [],
+        "externals": [],
+        "truncatedStacks": sum(|part| part.truncated_stacks),
+    })
+}
+
+// 折り畳んだ列の枠の名前。`;` を `\u{3B}` にし、制御文字を診断の表示の名前と同じく逃がす。
+fn folded_name(name: &str) -> String {
+    escape_terminal_controls(name).replace(';', "\\u{3B}")
+}
+
+/// 折り畳んだ列（06-01「Folded stacks」）。名前の並びが同じ列は重みを足して一行にし、行の文字列の辞書順に並べる。
+/// 標本が無ければ空。
+pub fn folded_text(parts: &[ProfilePart]) -> String {
+    let merged = merge(parts);
+    let mut lines: HashMap<String, u64> = HashMap::new();
+    for stack in &merged.stacks {
+        let names: Vec<String> = stack
+            .frames
+            .iter()
+            .filter_map(|&i| merged.frames.get(i as usize))
+            .map(|frame| folded_name(&frame.name))
+            .collect();
+        let entry = lines.entry(names.join(";")).or_insert(0);
+        *entry = entry.saturating_add(stack.weight);
+    }
+    let mut lines: Vec<String> = lines
+        .into_iter()
+        .map(|(names, weight)| format!("{names} {weight}\n"))
+        .collect();
+    lines.sort();
+    lines.concat()
+}
+
+/// プロファイルを書く。書けないか吐き出せなければ、パスを示す一行を標準エラー出力に書く。終了状態は変えない
+/// （06-01「Profiler options」）。
+pub fn write(
+    file: ProfileFile,
+    format: ProfileFormat,
+    input: &RunProfileInput,
+    stderr: &benitoite_vm::runtime::run::OutputTarget,
+) {
+    let ProfileFile { path, mut file } = file;
+    let bytes = match format {
+        ProfileFormat::Json => {
+            let mut bytes = serde_json::to_vec(&run_profile_value(input)).unwrap_or_default();
+            bytes.push(b'\n');
+            bytes
+        }
+        ProfileFormat::Folded => folded_text(&input.parts).into_bytes(),
+    };
+    let written = file.write_all(&bytes).and_then(|()| file.flush());
+    if let Err(error) = written {
+        let message = text::PROFILE_WRITE_FAILED
+            .replace(
+                "{path}",
+                &escape_terminal_controls(&path.display().to_string()),
+            )
+            .replace("{reason}", &error.to_string());
+        let _result = stderr.write_bytes(format!("{message}\n").as_bytes());
+    }
+}
+
+#[cfg(test)]
+mod tests;

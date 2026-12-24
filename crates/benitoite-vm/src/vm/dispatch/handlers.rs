@@ -259,8 +259,8 @@ fn precall(
     if cursor
         .interrupt
         .is_some_and(|flag| flag.load(Ordering::Relaxed))
+        && flag_raised(state, Some(&cursor.locals), at)?
     {
-        interrupt_call(state, Some(&cursor.locals))?;
         return Ok(false);
     }
     if state.precall_done != Some(at) && !state.budget.tick() {

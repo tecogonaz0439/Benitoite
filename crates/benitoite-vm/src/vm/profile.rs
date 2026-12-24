@@ -9,6 +9,8 @@
 //! プログラムがまだある間に一度だけ行い、プログラムを参照しない中間の形にする（設計書 02-09「Profiler measurements」）。
 
 use std::collections::HashMap;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering, fence};
 
 use benitoite_core::base::FileId;
 use benitoite_core::bytecode::program::{BuiltinRefIdx, CompiledProgram, ProtoIdx, ProtoOrigin};
@@ -16,7 +18,7 @@ use benitoite_core::diag::FrameName;
 
 use super::frame::TaskStack;
 use super::state::{RunState, SpawnHistory};
-use super::{InstrRef, SpawnRecord};
+use super::{InstrRef, SpawnRecord, StopReason};
 use crate::runtime::report;
 
 /// 呼出しの列の標本の取り方（`--profiler-sampling`）。
@@ -113,11 +115,47 @@ pub struct StackRead {
     pub truncated: bool,
 }
 
+/// 時間の標本の、標本のスレッドと分け合う印と刻みの数（`time` の形だけ。設計書 02-08「Profiler sampling」、
+/// 02-09「Profiler measurements」）。言語の値を持たない。
+#[doc(hidden)]
+#[derive(Debug)]
+pub struct TimeSampling {
+    /// 標本の要求の印。振り分けのループは中断の印の代わりにこれを `Relaxed` で読む
+    pub request: Arc<AtomicBool>,
+    /// 間隔ごとに標本のスレッドが一つ足す刻みの数
+    pub ticks: Arc<AtomicU64>,
+    /// 本当の中断の印（プロセスの印）。読み口が印を分け合わなければ `None` で、要求は切替えの境の
+    /// `InterruptSource::requested` だけが見る
+    pub interrupt: Option<Arc<AtomicBool>>,
+}
+
+impl TimeSampling {
+    fn interrupt_requested(&self) -> bool {
+        self.interrupt
+            .as_deref()
+            .is_some_and(|flag| flag.load(Ordering::Relaxed))
+    }
+
+    // 刻みを取る。印を見た読みが標本のスレッドの刻みも見るよう `Acquire` の fence を置き、印を消してから
+    // 刻みを 0 と取り替える。取り替えの後に足された刻みの印は、消した後に立つので失われない
+    // （設計書 02-08「Profiler sampling」の記憶の順序の段落）。
+    fn take(&self) -> u64 {
+        fence(Ordering::Acquire);
+        self.request.store(false, Ordering::Relaxed);
+        self.ticks.swap(0, Ordering::AcqRel)
+    }
+}
+
 /// 実行ごとのプロファイラの状態（設計書 02-09「Profiler measurements」）。
 #[doc(hidden)]
 pub struct ProfilerState {
     #[doc(hidden)]
     pub config: ProfilerConfig,
+    /// `time` の形で標本のスレッドを起動したときだけ `Some`。ランタイムが VM の実行を始める前に置く
+    #[doc(hidden)]
+    pub time: Option<TimeSampling>,
+    // 停止の手順の始めに読んだ列。手順の終わりの刻みをこの列に付ける（設計書 02-08「Profiler sampling」）。
+    shutdown: Option<Box<[RawFrame]>>,
     // 標本の列（原型と命令の番号の並び）ごとの重み。同じ列は一つにまとめる。
     samples: HashMap<Box<[RawFrame]>, u64>,
     count: u64,
@@ -138,6 +176,8 @@ impl ProfilerState {
     pub fn new(config: ProfilerConfig) -> ProfilerState {
         ProfilerState {
             config,
+            time: None,
+            shutdown: None,
             samples: HashMap::new(),
             count: 0,
             taken: 0,
@@ -269,6 +309,26 @@ impl ProfilerState {
         }
     }
 
+    /// 停止の手順の終わりに、手順の間の刻みを始めに読んだ列に付ける（設計書 02-08「Profiler sampling」）。
+    /// 列を読み直さないので、`taken`・`framesRead`・`truncatedStacks` には数えない。始めに読んだ列が無い
+    /// （止めたときに走っているタスクが無かった）なら、刻みを捨てる。
+    #[doc(hidden)]
+    pub fn finish_shutdown(&mut self) {
+        let Some(time) = self.time.as_ref() else {
+            return;
+        };
+        let weight = time.take();
+        let Some(stack) = self.shutdown.take() else {
+            return;
+        };
+        if weight == 0 {
+            return;
+        }
+        self.count = self.count.saturating_add(weight);
+        let entry = self.samples.entry(stack).or_insert(0);
+        *entry = entry.saturating_add(weight);
+    }
+
     /// 名前と行に写した中間の形を作る（設計書 06-01「Run profile」の `frames`・`samples`・`truncatedStacks`）。
     /// 補助の関数の枠を除き、除いた後に同じになる列の重みを足す。欄の並びの順は書き出すときに決める。
     /// 原型・命令・組込みの関数・外部の関数が表に無ければ、処理系の不具合の説明を返す。
@@ -317,6 +377,72 @@ impl ProfilerState {
             truncated_stacks: self.truncated_stacks,
         })
     }
+}
+
+/// 切替えの位置（呼出しの前の 4 か所と外部の関数の前）で印を見たときの冷たい経路（設計書 02-08「Profiler sampling」）。
+/// `time` の形で本当の中断の要求が無ければ、印を消して刻みを取り、0 でなければ呼ぼうとする命令 `at` を葉の位置に
+/// 列を記録して、真を返す。呼び出し側は予算を読まず変えずに同じ命令を続ける。重みが 1 を超えた読み取りは遅れとして
+/// 数える。測っていない・`calls` の形・本当の中断の要求があるときは何もせず偽を返し、呼び出し側は中断の停止の手順に入る。
+#[doc(hidden)]
+pub fn sample_at_switch_point(state: &mut RunState, at: InstrRef) -> bool {
+    let Some(time) = state
+        .profiler
+        .as_deref()
+        .and_then(|profiler| profiler.time.as_ref())
+    else {
+        return false;
+    };
+    if time.interrupt_requested() {
+        return false;
+    }
+    let weight = time.take();
+    if weight > 0
+        && record_sample(state, at, None, weight).is_some()
+        && weight > 1
+        && let Some(profiler) = state.profiler.as_deref_mut()
+    {
+        profiler.late = profiler.late.saturating_add(1);
+    }
+    true
+}
+
+/// 停止の手順の始めに、止めた位置の列を読み、待っている刻みを付ける（設計書 02-08「Profiler sampling」）。
+/// 中断の印は読まない。走っているタスクが無い（行き詰まり、待っている間の中断）なら刻みを捨てる。
+/// 読んだ列は手順の終わりの刻みのために残す。
+pub(crate) fn sample_at_shutdown_start(state: &mut RunState) {
+    let Some(time) = state
+        .profiler
+        .as_deref()
+        .and_then(|profiler| profiler.time.as_ref())
+    else {
+        return;
+    };
+    let weight = time.take();
+    if !state.scheduling.active {
+        return;
+    }
+    // 止めた命令。中断の要求では呼ぼうとした命令で、冷たい経路が枠に書き戻してある。
+    let stopped_at = match &state.stopping {
+        Some(StopReason::Error(info)) => info.at,
+        _ => None,
+    };
+    let Some(leaf) = stopped_at.or_else(|| {
+        state.frame().ok().map(|frame| InstrRef {
+            proto: frame.proto,
+            pc: frame.pc,
+        })
+    }) else {
+        return;
+    };
+    let history = state.scheduling.spawns.get(&state.current_task);
+    let Some(profiler) = state.profiler.as_deref_mut() else {
+        return;
+    };
+    let read = profiler.read(&state.stack, history, leaf, None);
+    if weight > 0 {
+        profiler.add_sample(read, weight);
+    }
+    profiler.shutdown = Some(profiler.scratch.clone().into_boxed_slice());
 }
 
 // 一番上でない枠の位置。枠は呼んだ命令の次の命令を保存しているので、その一つ前が呼んだ命令（`CALL`・`HANDLE`・
@@ -480,6 +606,24 @@ pub struct RunSamples {
     pub frames_read: u64,
     pub stacks: Vec<ProfileStack>,
     pub truncated_stacks: u64,
+}
+
+/// 一つの実行の測った結果。名前と行に写した標本と、時間・回収・確保の合計を持ち、コンパイル済みのプログラムを
+/// 参照しない（設計書 02-09「Profiler measurements」）。CLI がこれらを合わせてプロファイルを書く。
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct RunProfile {
+    pub config: ProfilerConfig,
+    pub samples: RunSamples,
+    /// VM の実行の時間（ナノ秒。`totals.wall`）
+    pub wall_nanos: u64,
+    /// 回収の停止の時間の合計（ナノ秒。`totals.gc`）
+    pub gc_nanos: u64,
+    /// 回収の回数（`totals.collections`）
+    pub collections: u64,
+    /// ヒープが確保した量の合計（`allocations.totalBytes`）
+    pub allocated_bytes: u64,
+    /// 資源の不足で止まったか（`end.kind` の `resourceExhausted` と `runtimeError` を分ける）
+    pub resource_exhausted: bool,
 }
 
 /// 枠の名前の文字列（設計書 06-01「Run profile」の枠の名前の規則）。

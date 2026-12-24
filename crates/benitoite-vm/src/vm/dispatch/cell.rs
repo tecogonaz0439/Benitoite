@@ -41,8 +41,7 @@ fn precall(
     at: InstrRef,
     interrupt: Option<&AtomicBool>,
 ) -> Result<bool, Stop> {
-    if interrupt.is_some_and(|flag| flag.load(Ordering::Relaxed)) {
-        interrupt_call(state, None)?;
+    if interrupt.is_some_and(|flag| flag.load(Ordering::Relaxed)) && flag_raised(state, None, at)? {
         return Ok(false);
     }
     if state.precall_done != Some(at) && !state.budget.tick() {

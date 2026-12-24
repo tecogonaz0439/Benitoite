@@ -1,0 +1,171 @@
+// テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::indexing_slicing,
+    clippy::arithmetic_side_effects
+)]
+
+// 関門: 二段目の並べ方（枠・列・`summary` の順）と、折り畳んだ列の逃がし・合算・空のファイルを、手で組んだ
+// 中間の形で確かめる（設計書 06-01「Run profile」「Folded stacks」、07-03「Profiler testing」）。
+
+use super::*;
+
+fn frame(
+    name: &str,
+    kind: ProfileFrameKind,
+    source: Option<usize>,
+    line: Option<u32>,
+) -> PartFrame {
+    PartFrame {
+        name: name.into(),
+        kind,
+        source: source.map(|position| (position, format!("t0:s{position}"))),
+        line,
+        omitted: None,
+    }
+}
+
+fn part(frames: Vec<PartFrame>, stacks: Vec<(Vec<u32>, Vec<Option<u32>>, u64)>) -> ProfilePart {
+    ProfilePart {
+        frames,
+        stacks: stacks
+            .into_iter()
+            .map(|(frames, lines, weight)| PartStack {
+                frames,
+                lines,
+                weight,
+            })
+            .collect(),
+        count: 0,
+        taken: 0,
+        late: 0,
+        frames_read: 0,
+        truncated_stacks: 0,
+        wall_nanos: 0,
+        gc_nanos: 0,
+        collections: 0,
+        allocated_bytes: 0,
+    }
+}
+
+#[test]
+fn frames_stacks_and_summary_follow_the_profile_order() {
+    // 中間の形の枠の順はわざと 06-01 の順と違える。
+    let frames = vec![
+        frame("List.sort", ProfileFrameKind::Builtin, None, None),
+        frame("main", ProfileFrameKind::Function, Some(1), Some(1)),
+        frame("b", ProfileFrameKind::Function, Some(0), Some(9)),
+        frame("a", ProfileFrameKind::Function, Some(0), Some(9)),
+        frame("a", ProfileFrameKind::Lambda, Some(0), Some(9)),
+        frame("<gc>", ProfileFrameKind::Gc, None, None),
+    ];
+    let stacks = vec![
+        (vec![1, 2], vec![Some(3), Some(10)], 2),
+        (vec![1, 2, 0], vec![Some(3), Some(10), None], 5),
+        (vec![1], vec![Some(3)], 2),
+        (vec![1, 3], vec![Some(3), None], 2),
+        (vec![1, 3], vec![Some(3), Some(10)], 2),
+        (vec![1, 4, 5], vec![Some(4), Some(11), None], 1),
+    ];
+    let merged = merge(&[part(frames, stacks)]);
+    let names: Vec<(&str, ProfileFrameKind)> = merged
+        .frames
+        .iter()
+        .map(|f| (f.name.as_str(), f.kind))
+        .collect();
+    // ソースの順（無いものは後）、行、名前の符号位置、種類の順。
+    assert_eq!(
+        names,
+        [
+            ("a", ProfileFrameKind::Function),
+            ("a", ProfileFrameKind::Lambda),
+            ("b", ProfileFrameKind::Function),
+            ("main", ProfileFrameKind::Function),
+            ("<gc>", ProfileFrameKind::Gc),
+            ("List.sort", ProfileFrameKind::Builtin),
+        ]
+    );
+    // 重みの降順、同じ重みは列の順（添字ごと、真の接頭辞が先、行は null が先）。
+    let rows: Vec<(Vec<u32>, Vec<Option<u32>>, u64)> = merged
+        .stacks
+        .iter()
+        .map(|s| (s.frames.clone(), s.lines.clone(), s.weight))
+        .collect();
+    assert_eq!(
+        rows,
+        [
+            (vec![3, 2, 5], vec![Some(3), Some(10), None], 5),
+            (vec![3], vec![Some(3)], 2),
+            (vec![3, 0], vec![Some(3), None], 2),
+            (vec![3, 0], vec![Some(3), Some(10)], 2),
+            (vec![3, 2], vec![Some(3), Some(10)], 2),
+            (vec![3, 1, 4], vec![Some(4), Some(11), None], 1),
+        ]
+    );
+    let summary = summary(&merged);
+    // `self` の降順、同じなら `total` の降順、続けて枠の昇順。
+    assert_eq!(
+        summary,
+        [
+            json!({"frame": 5, "self": 5, "total": 5}),
+            json!({"frame": 0, "self": 4, "total": 4}),
+            json!({"frame": 3, "self": 2, "total": 14}),
+            json!({"frame": 2, "self": 2, "total": 7}),
+            json!({"frame": 4, "self": 1, "total": 1}),
+        ]
+    );
+}
+
+#[test]
+fn the_same_stack_from_two_parts_is_one_row() {
+    let frames = || {
+        vec![
+            frame("main", ProfileFrameKind::Function, Some(0), Some(1)),
+            frame("f", ProfileFrameKind::Function, Some(0), Some(5)),
+        ]
+    };
+    // 二つ目の中間の形では、枠の添字の順が違う。
+    let second = vec![
+        frame("f", ProfileFrameKind::Function, Some(0), Some(5)),
+        frame("main", ProfileFrameKind::Function, Some(0), Some(1)),
+    ];
+    let merged = merge(&[
+        part(frames(), vec![(vec![0, 1], vec![Some(2), Some(6)], 3)]),
+        part(second, vec![(vec![1, 0], vec![Some(2), Some(6)], 4)]),
+    ]);
+    assert_eq!(merged.frames.len(), 2);
+    assert_eq!(merged.stacks.len(), 1);
+    assert_eq!(merged.stacks[0].weight, 7);
+}
+
+#[test]
+fn folded_stacks_escape_names_merge_equal_name_sequences_and_can_be_empty() {
+    assert_eq!(folded_text(&[]), "");
+    assert_eq!(folded_text(&[part(Vec::new(), Vec::new())]), "");
+    let frames = vec![
+        frame("main", ProfileFrameKind::Function, Some(0), Some(1)),
+        frame("a;b", ProfileFrameKind::Function, Some(0), Some(5)),
+        // 名前が同じで行の違う二つの枠
+        frame("<lambda>", ProfileFrameKind::Lambda, Some(0), Some(7)),
+        frame("<lambda>", ProfileFrameKind::Lambda, Some(0), Some(8)),
+        frame("bel\u{7}name", ProfileFrameKind::Function, Some(0), Some(9)),
+    ];
+    let stacks = vec![
+        (vec![0, 1], vec![Some(2), Some(6)], 3),
+        (vec![0, 2], vec![Some(2), Some(7)], 1),
+        (vec![0, 3], vec![Some(3), Some(8)], 2),
+        (vec![0, 4], vec![Some(4), Some(10)], 1),
+    ];
+    let text = folded_text(&[part(frames, stacks)]);
+    let bel = escape_terminal_controls("\u{7}");
+    assert_ne!(bel, "\u{7}");
+    let mut expected = [
+        "main;a\\u{3B}b 3\n".to_owned(),
+        "main;<lambda> 3\n".to_owned(),
+        format!("main;bel{bel}name 1\n"),
+    ];
+    expected.sort();
+    assert_eq!(text, expected.concat());
+}

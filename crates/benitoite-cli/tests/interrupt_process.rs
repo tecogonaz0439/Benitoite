@@ -119,7 +119,7 @@ impl Process {
         hold_stdout: bool,
         files: &[(&str, &[u8])],
     ) -> Self {
-        Self::start_with_resources(source, mode, hold_stdout, files, &[])
+        Self::start_with_resources(source, mode, hold_stdout, files, &[], &[])
     }
 
     fn start_with_resources(
@@ -128,6 +128,7 @@ impl Process {
         hold_stdout: bool,
         files: &[(&str, &[u8])],
         fifo_names: &[&str],
+        options: &[&str],
     ) -> Self {
         let directory = Directory::new();
         fs::write(directory.0.join("input.txt"), b"resource\n").unwrap();
@@ -142,6 +143,7 @@ impl Process {
         fs::write(&script, format!("{IMPORTS}{source}")).unwrap();
         let child = Command::new(env!("CARGO_BIN_EXE_benitoite"))
             .arg("run")
+            .args(options)
             .arg(&script)
             .current_dir(&directory.0)
             .env("BENITOITE_DEV_IO_MODE", mode)
@@ -536,8 +538,14 @@ end function
         "o".repeat(PAYLOAD_LEN)
     );
     for mode in ["direct", "request"] {
-        let mut process =
-            Process::start_with_resources(&source, mode, false, &[], &["outer.fifo", "inner.fifo"]);
+        let mut process = Process::start_with_resources(
+            &source,
+            mode,
+            false,
+            &[],
+            &["outer.fifo", "inner.fifo"],
+            &[],
+        );
         process.await_ready();
         assert_eq!(
             process.fifo(0).available(),
@@ -640,5 +648,66 @@ end function
         assert_eq!(status.code(), Some(130), "{mode}: {stderr:?}");
         assert_eq!(stdout, READY);
         assert!(stderr.is_empty(), "{mode}: {stderr:?}");
+    }
+}
+
+// 関門: 中断の要求で終わった `run` も、終了状態 130 のままプロファイルを書く。`time` の形では標本のスレッドが
+// 印を立てても中断の要求を見落とさず、`calls` の形では標本のスレッド無しに中断の印が届く
+// （設計書 06-01「Profiler options」「Run profile」、02-08「Profiler sampling」、07-03「Profiler testing」）。
+// 時間に依る数は確かめない。
+#[test]
+fn interrupt_requests_end_a_profiled_run_with_the_profile_written() {
+    let source = r#"
+function loop() -> Unit
+ return loop()
+end function
+function main() -> Unit uses Console.Write
+ Console.writeLine("ready")
+ loop()
+end function
+"#;
+    let cases: [(&str, &[&str]); 3] = [
+        (
+            "-INT",
+            &["--profiler-output=p.json", "--profiler-time-interval=100us"],
+        ),
+        ("-TERM", &["--profiler-output=p.json"]),
+        (
+            "-INT",
+            &[
+                "--profiler-output=p.json",
+                "--profiler-sampling=calls",
+                "--profiler-calls-interval=1",
+            ],
+        ),
+    ];
+    for (signal, options) in cases {
+        let mut process = Process::start_with_resources(source, "direct", false, &[], &[], options);
+        process.await_ready();
+        process.signal(signal);
+        let status = process.wait();
+        let (stdout, stderr) = process.output();
+        assert_eq!(status.code(), Some(130), "{signal} {options:?}: {stderr:?}");
+        assert_eq!(stdout, READY);
+        assert!(stderr.is_empty(), "{signal} {options:?}: {stderr:?}");
+        let profile: serde_json::Value =
+            serde_json::from_slice(&fs::read(process._directory.0.join("p.json")).unwrap())
+                .unwrap();
+        assert_eq!(
+            profile.pointer("/end").unwrap(),
+            &serde_json::json!({"kind": "interrupted", "exitStatus": 130}),
+            "{signal} {options:?}"
+        );
+        assert_eq!(profile.pointer("/stages/0/name").unwrap(), "execute");
+        if options.contains(&"--profiler-sampling=calls") {
+            assert_eq!(profile.pointer("/sampling/mode").unwrap(), "calls");
+            assert!(profile.pointer("/sampling/seed").unwrap().is_u64());
+        } else {
+            assert_eq!(profile.pointer("/sampling/mode").unwrap(), "time");
+            assert_eq!(
+                profile.pointer("/sampling/seed").unwrap(),
+                &serde_json::Value::Null
+            );
+        }
     }
 }
