@@ -39,7 +39,7 @@ use crate::runtime::{
 use crate::vm::{DeadlockWaitKind, FrameRecord, InstrRef, SpawnRecord, StopInfo};
 use benitoite_core::base::{SourceKind, Span};
 use benitoite_core::builtin_catalog::builtin_decl;
-use benitoite_core::bytecode::program::{CompiledProgram, ProtoIdx, ProtoOrigin};
+use benitoite_core::bytecode::program::{BuiltinRefIdx, CompiledProgram, ProtoIdx, ProtoOrigin};
 use benitoite_core::diag::codes::{self, fill_template};
 use benitoite_core::diag::internal::{FaultThread, UNKNOWN_LOCATION, internal_diagnostic};
 #[cfg(test)]
@@ -528,6 +528,13 @@ fn spawn_builtin_name(program: &CompiledProgram, at: InstrRef) -> Result<&'stati
         .ok_or("spawn builtin reference is missing")?;
     let decl = builtin_decl(builtin.id).ok_or("spawn builtin declaration is missing")?;
     Ok(decl.name)
+}
+
+/// 組み込みの関数の参照の修飾した名前（`List.sort`。設計書 02-10「Reporting runtime errors and resource exhaustion」、
+/// 06-01「Run profile」の組み込みの関数の葉）。参照か宣言が無ければ `None`。
+pub fn builtin_name(program: &CompiledProgram, builtin: BuiltinRefIdx) -> Option<&'static str> {
+    let builtin = program.builtin(builtin)?;
+    Some(builtin_decl(builtin.id)?.name)
 }
 
 fn task_origins(

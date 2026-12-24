@@ -64,6 +64,9 @@ pub struct RunState {
     pub(crate) main_kind: Option<benitoite_core::bytecode::program::MainKind>,
     // 確認の失敗の記録。失敗を見つけた時点で、枠を降ろす前に作る（設計書 02-11「Test execution」）。
     pub(crate) check_failure: Option<Box<crate::runtime::assert::CheckFailure>>,
+    /// 測るときだけ `Some`（設計書 02-09「Profiler measurements」）。振り分けのループと速い経路は読まない。
+    #[doc(hidden)]
+    pub profiler: Option<Box<super::profile::ProfilerState>>,
 }
 
 impl Trace for RunState {
@@ -123,6 +126,9 @@ impl RunState {
             assert: None,
             main_kind: None,
             check_failure: None,
+            profiler: config
+                .profiler
+                .map(|config| Box::new(super::profile::ProfilerState::new(config))),
         }
     }
 
@@ -252,6 +258,15 @@ impl RunState {
             return;
         }
         if self.stopping.is_none() {
+            #[cfg(any(test, feature = "test-hooks"))]
+            if let Some(at) = at
+                && self
+                    .profiler
+                    .as_deref()
+                    .is_some_and(|profiler| profiler.sample_at_errors)
+            {
+                super::profile::record_sample(self, at, None, 1);
+            }
             self.stopping = Some(StopReason::Error(self.stop_info(stop, at)));
         }
         self.precall_done = None;

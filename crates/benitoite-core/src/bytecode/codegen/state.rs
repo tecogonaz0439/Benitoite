@@ -90,6 +90,7 @@ pub(super) fn empty_proto() -> Proto {
         name: String::new(),
         origin: ProtoOrigin::UserFn,
         span: None,
+        definition: None,
         boundary: true,
         code: Vec::new(),
         consts: Vec::new(),

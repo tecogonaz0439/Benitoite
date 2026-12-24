@@ -1,8 +1,23 @@
-//! プロファイラの設定（設計書 06-01「Profiler options」、02-08「Profiler sampling」、
-//! 02-09「Profiler measurements」）。
+//! プロファイラの設定と、実行ごとのプロファイラの状態（設計書 06-01「Profiler options」「Run profile」、
+//! 02-08「Profiler sampling」、02-09「Profiler measurements」）。
 //!
-//! 起動する側（CLI）が使い方の確かめを全て通した値だけを入れる。測らない実行は `None` を渡し、
+//! 設定は、起動する側（CLI）が使い方の確かめを全て通した値だけを入れる。測らない実行は `None` を渡し、
 //! プロファイラの状態を作らない（設計書 06-01「Profiler」）。
+//!
+//! 状態は、標本の列を原型と命令の番号の組の並びとして持つ。言語の値を持たず、ヒープに確保せず、根にならない
+//! （設計書 02-08「Profiler sampling」）。名前と行への写しは、実行の終わりにコンパイル済みの
+//! プログラムがまだある間に一度だけ行い、プログラムを参照しない中間の形にする（設計書 02-09「Profiler measurements」）。
+
+use std::collections::HashMap;
+
+use benitoite_core::base::FileId;
+use benitoite_core::bytecode::program::{BuiltinRefIdx, CompiledProgram, ProtoIdx, ProtoOrigin};
+use benitoite_core::diag::FrameName;
+
+use super::frame::TaskStack;
+use super::state::{RunState, SpawnHistory};
+use super::{InstrRef, SpawnRecord};
+use crate::runtime::report;
 
 /// 呼出しの列の標本の取り方（`--profiler-sampling`）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -36,6 +51,16 @@ impl ProfilerConfig {
     pub const DEFAULT_ALLOC_INTERVAL_BYTES: u64 = 524_288;
     /// 列の枠の既定の上限
     pub const DEFAULT_MAX_FRAMES: u32 = 256;
+
+    /// 根の側に残す枠の数（`floor(n / 8)`。設計書 06-01「Profiler options」）
+    pub fn root_frames(&self) -> u32 {
+        self.max_frames / 8
+    }
+
+    /// 葉の側に残す枠の数（`n − floor(n / 8)`）
+    pub fn leaf_frames(&self) -> u32 {
+        self.max_frames.saturating_sub(self.root_frames())
+    }
 }
 
 impl Default for ProfilerConfig {
@@ -49,3 +74,520 @@ impl Default for ProfilerConfig {
         }
     }
 }
+
+/// 読み取った列の一枠（原型と命令の番号の形。設計書 02-08「Profiler sampling」の列の作り方）。
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum RawFrame {
+    /// 呼出しの枠。`at` はこの枠の位置で、葉では標本の命令、ほかは次の枠を呼んだ命令
+    /// （起動の履歴の最も内側の枠では起動した命令）。記録が無ければ `None`
+    Call {
+        proto: ProtoIdx,
+        at: Option<InstrRef>,
+    },
+    /// 起動の境（`<task>`）
+    Task,
+    /// 読まなかった呼出しの枠の数（`<truncated m>`）
+    Truncated(u32),
+    /// 組込みの関数の葉
+    Builtin(BuiltinRefIdx),
+    /// 外部の関数の葉（外部の関数の表の番号）
+    External(u32),
+    /// 回収の葉（`<gc>`）
+    Gc,
+}
+
+/// 列の葉に足す、呼出しの枠でない葉（設計書 02-08「Profiler sampling」）。
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum SampleLeaf {
+    Builtin(BuiltinRefIdx),
+    External(u32),
+    Gc,
+}
+
+/// 一回の列の読み取りの数。
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub struct StackRead {
+    /// 読んだ呼出しの枠の数（根の側の最後の行のために位置だけを読んだ枠を含む）
+    pub frames_read: u32,
+    /// `--profiler-max-frames` で切ったか
+    pub truncated: bool,
+}
+
+/// 実行ごとのプロファイラの状態（設計書 02-09「Profiler measurements」）。
+#[doc(hidden)]
+pub struct ProfilerState {
+    #[doc(hidden)]
+    pub config: ProfilerConfig,
+    // 標本の列（原型と命令の番号の並び）ごとの重み。同じ列は一つにまとめる。
+    samples: HashMap<Box<[RawFrame]>, u64>,
+    count: u64,
+    taken: u64,
+    late: u64,
+    frames_read: u64,
+    truncated_stacks: u64,
+    // 一回の読み取りの作業の場所。読み取りのたびに確保しないよう使い回す。
+    scratch: Vec<RawFrame>,
+    /// 試験だけが使う: 実行時エラーで止める命令で、重み 1 の標本を一つ取る（設計書 07-03「Profiler testing」）。
+    #[cfg(any(test, feature = "test-hooks"))]
+    #[doc(hidden)]
+    pub sample_at_errors: bool,
+}
+
+impl ProfilerState {
+    #[doc(hidden)]
+    pub fn new(config: ProfilerConfig) -> ProfilerState {
+        ProfilerState {
+            config,
+            samples: HashMap::new(),
+            count: 0,
+            taken: 0,
+            late: 0,
+            frames_read: 0,
+            truncated_stacks: 0,
+            scratch: Vec::new(),
+            #[cfg(any(test, feature = "test-hooks"))]
+            sample_at_errors: false,
+        }
+    }
+
+    /// 走っているタスクの列を読む（設計書 02-08「Profiler sampling」の列の作り方の 1〜4）。結果は `scratch` に置く。
+    /// 補助の関数の枠は、ここでは除かない（名前と行への写しで除く。読む数は変わらない）。
+    fn read(
+        &mut self,
+        stack: &TaskStack,
+        history: Option<&SpawnHistory>,
+        leaf: InstrRef,
+        extra: Option<SampleLeaf>,
+    ) -> StackRead {
+        self.scratch.clear();
+        // 起動の履歴は、走っているタスクから最初のタスクへ向かう鎖である。根の側から並べるため、鎖の長さ
+        // （タスクの入れ子の深さ）だけの参照を集める。
+        let mut records: Vec<&SpawnRecord> = Vec::new();
+        let mut next = history.and_then(|history| history.chain.as_deref());
+        while let Some(node) = next {
+            records.push(&node.record);
+            next = node.parent.as_deref();
+        }
+        records.reverse();
+        let history_total = records.iter().fold(0usize, |n, record| {
+            n.saturating_add(record.spawner_frames.len())
+        });
+        let running_total = stack
+            .segments
+            .iter()
+            .fold(0usize, |n, segment| n.saturating_add(segment.calls.len()));
+        let total = history_total.saturating_add(running_total);
+        let limit = usize::try_from(self.config.max_frames).unwrap_or(usize::MAX);
+        let truncated = total > limit;
+        let (root_keep, leaf_start) = if truncated {
+            let root = usize::try_from(self.config.root_frames()).unwrap_or(0);
+            let leaf = usize::try_from(self.config.leaf_frames()).unwrap_or(0);
+            (root, total.saturating_sub(leaf))
+        } else {
+            (total, total)
+        };
+        let omitted = u32::try_from(leaf_start.saturating_sub(root_keep)).unwrap_or(u32::MAX);
+        let mut reader = Reader {
+            out: &mut self.scratch,
+            root_keep,
+            leaf_start,
+            truncated,
+            omitted,
+            gap_written: false,
+            frames_read: 0,
+        };
+        // 全体の中の枠の番号。履歴の記録を根の側から、続けて走っているタスクの区画を下から数える。
+        let mut first = 0usize;
+        for record in &records {
+            let frames = &record.spawner_frames;
+            let len = frames.len();
+            // 記録の枠は内側から外側の順なので、根の側からの `i` 番目は `len − 1 − i` にある。
+            reader.block(first, len, |i| {
+                let inner = len.checked_sub(1)?.checked_sub(i)?;
+                let frame = frames.get(inner)?;
+                // 最も内側の枠の位置は起動した命令で、ほかは内側の隣の枠が記録した呼んだ命令である。
+                let (at, from_frame) = match inner.checked_sub(1) {
+                    Some(next) => (frames.get(next).and_then(|f| f.call_site), true),
+                    None => (Some(record.spawned_at), false),
+                };
+                Some((frame.proto, at, from_frame))
+            });
+            let last = first.saturating_add(len);
+            reader.task_marker(last);
+            first = last;
+        }
+        let segments = &stack.segments;
+        for (index, segment) in segments.iter().enumerate() {
+            let len = segment.calls.len();
+            reader.block(first, len, |i| {
+                let frame = segment.calls.get(i)?;
+                let next = segment.calls.get(i.checked_add(1)?).or_else(|| {
+                    segments
+                        .get(index.checked_add(1)?..)?
+                        .iter()
+                        .find_map(|later| later.calls.first())
+                });
+                // 一番上の枠の位置は標本の命令である。
+                let (at, from_frame) = match next {
+                    Some(next) => (next.call_site, true),
+                    None => (Some(leaf), false),
+                };
+                Some((frame.proto, at, from_frame))
+            });
+            first = first.saturating_add(len);
+        }
+        let frames_read = reader.frames_read;
+        match extra {
+            Some(SampleLeaf::Builtin(builtin)) => self.scratch.push(RawFrame::Builtin(builtin)),
+            Some(SampleLeaf::External(external)) => {
+                self.scratch.push(RawFrame::External(external));
+            }
+            Some(SampleLeaf::Gc) => self.scratch.push(RawFrame::Gc),
+            None => {}
+        }
+        StackRead {
+            frames_read,
+            truncated,
+        }
+    }
+
+    /// 読み取った列に重みを足す（`samples` の `count`・`taken`・`framesRead`、`truncatedStacks`）。
+    fn add_sample(&mut self, read: StackRead, weight: u64) {
+        self.count = self.count.saturating_add(weight);
+        self.taken = self.taken.saturating_add(1);
+        self.frames_read = self.frames_read.saturating_add(u64::from(read.frames_read));
+        if read.truncated {
+            self.truncated_stacks = self.truncated_stacks.saturating_add(1);
+        }
+        if let Some(existing) = self.samples.get_mut(self.scratch.as_slice()) {
+            *existing = existing.saturating_add(weight);
+        } else {
+            self.samples
+                .insert(self.scratch.clone().into_boxed_slice(), weight);
+        }
+    }
+
+    /// 名前と行に写した中間の形を作る（設計書 06-01「Run profile」の `frames`・`samples`・`truncatedStacks`）。
+    /// 補助の関数の枠を除き、除いた後に同じになる列の重みを足す。欄の並びの順は書き出すときに決める。
+    /// 原型・命令・組込みの関数・外部の関数が表に無ければ、処理系の不具合の説明を返す。
+    #[doc(hidden)]
+    pub fn resolve(&self, program: &CompiledProgram) -> Result<RunSamples, String> {
+        let mut frames: Vec<ProfileFrame> = Vec::new();
+        let mut frame_index: HashMap<ProfileFrame, u32> = HashMap::new();
+        let mut stacks: HashMap<(Vec<u32>, Vec<Option<u32>>), u64> = HashMap::new();
+        for (raw, weight) in &self.samples {
+            let mut indices = Vec::with_capacity(raw.len());
+            let mut lines = Vec::with_capacity(raw.len());
+            for frame in raw.iter() {
+                let Some((resolved, line)) = resolve_frame(program, *frame)? else {
+                    continue;
+                };
+                let index = match frame_index.get(&resolved) {
+                    Some(index) => *index,
+                    None => {
+                        let index = u32::try_from(frames.len())
+                            .map_err(|_| "profile frame count exceeds u32")?;
+                        frames.push(resolved.clone());
+                        frame_index.insert(resolved, index);
+                        index
+                    }
+                };
+                indices.push(index);
+                lines.push(line);
+            }
+            let entry = stacks.entry((indices, lines)).or_insert(0);
+            *entry = entry.saturating_add(*weight);
+        }
+        Ok(RunSamples {
+            frames,
+            count: self.count,
+            taken: self.taken,
+            late: self.late,
+            frames_read: self.frames_read,
+            stacks: stacks
+                .into_iter()
+                .map(|((frames, lines), weight)| ProfileStack {
+                    frames,
+                    lines,
+                    weight,
+                })
+                .collect(),
+            truncated_stacks: self.truncated_stacks,
+        })
+    }
+}
+
+/// 走っているタスクの、命令 `leaf` の位置の列を読み、重み `weight` の標本として記録する
+/// （設計書 02-08「Profiler sampling」）。測っていなければ何もしない。
+#[doc(hidden)]
+pub fn record_sample(
+    state: &mut RunState,
+    leaf: InstrRef,
+    extra: Option<SampleLeaf>,
+    weight: u64,
+) -> Option<StackRead> {
+    let history = state.scheduling.spawns.get(&state.current_task);
+    let profiler = state.profiler.as_deref_mut()?;
+    let read = profiler.read(&state.stack, history, leaf, extra);
+    profiler.add_sample(read, weight);
+    Some(read)
+}
+
+// 一つの読み取りで、枠の番号の範囲ごとに読む枠を書き出す。
+struct Reader<'a> {
+    out: &'a mut Vec<RawFrame>,
+    // 根の側に残す枠の数。切らないときは全体の数
+    root_keep: usize,
+    // 葉の側の始まりの番号。切らないときは全体の数
+    leaf_start: usize,
+    truncated: bool,
+    omitted: u32,
+    gap_written: bool,
+    frames_read: u32,
+}
+
+impl Reader<'_> {
+    fn is_read(&self, index: usize) -> bool {
+        index < self.root_keep || index >= self.leaf_start
+    }
+
+    fn gap_before_leaf_side(&mut self) {
+        if self.truncated && !self.gap_written {
+            self.out.push(RawFrame::Truncated(self.omitted));
+            self.gap_written = true;
+        }
+    }
+
+    // 番号 `first` から始まる `len` 枠の並びのうち、読む枠だけを添字で引いて書き出す。
+    // `frame(i)` は並びの中の `i` 番目の原型と位置と、位置を次の枠から読んだかを返す。
+    fn block(
+        &mut self,
+        first: usize,
+        len: usize,
+        frame: impl Fn(usize) -> Option<(ProtoIdx, Option<InstrRef>, bool)>,
+    ) {
+        let end = first.saturating_add(len);
+        // 根の側の範囲
+        let root_end = end.min(self.root_keep);
+        for index in first..root_end {
+            let Some((proto, at, from_frame)) = index.checked_sub(first).and_then(&frame) else {
+                continue;
+            };
+            self.frames_read = self.frames_read.saturating_add(1);
+            // 根の側の最後の枠の位置は、読まない次の枠の呼んだ命令の欄を一つ読んで得る。
+            if self.truncated && index.saturating_add(1) == self.root_keep && from_frame {
+                self.frames_read = self.frames_read.saturating_add(1);
+            }
+            self.out.push(RawFrame::Call { proto, at });
+        }
+        // 葉の側の範囲
+        let leaf_first = first.max(self.leaf_start).max(root_end);
+        for index in leaf_first..end {
+            let Some((proto, at, _)) = index.checked_sub(first).and_then(&frame) else {
+                continue;
+            };
+            self.gap_before_leaf_side();
+            self.frames_read = self.frames_read.saturating_add(1);
+            self.out.push(RawFrame::Call { proto, at });
+        }
+    }
+
+    // 番号 `boundary` の前（起動したタスクの記録の最後の枠の後）に `<task>` を置く。両隣の枠のどちらかを読むときだけ置き、
+    // 両方とも読まないときは `<truncated m>` に含める。
+    fn task_marker(&mut self, boundary: usize) {
+        let before = boundary.checked_sub(1).is_some_and(|i| self.is_read(i));
+        let after = self.is_read(boundary);
+        if before && boundary <= self.root_keep {
+            self.out.push(RawFrame::Task);
+        } else if after {
+            self.gap_before_leaf_side();
+            self.out.push(RawFrame::Task);
+        } else if before {
+            self.out.push(RawFrame::Task);
+        }
+    }
+}
+
+/// プロファイルの枠の種類（設計書 06-01「Run profile」の `frames` の `kind`）。並びは同節の順。
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub enum ProfileFrameKind {
+    Function,
+    Lambda,
+    Method,
+    Handle,
+    Clause,
+    Lazy,
+    Builtin,
+    External,
+    Gc,
+    Task,
+    Test,
+    Truncated,
+}
+
+impl ProfileFrameKind {
+    /// JSON の `kind` の文字列
+    pub fn as_str(self) -> &'static str {
+        match self {
+            ProfileFrameKind::Function => "function",
+            ProfileFrameKind::Lambda => "lambda",
+            ProfileFrameKind::Method => "method",
+            ProfileFrameKind::Handle => "handle",
+            ProfileFrameKind::Clause => "clause",
+            ProfileFrameKind::Lazy => "lazy",
+            ProfileFrameKind::Builtin => "builtin",
+            ProfileFrameKind::External => "external",
+            ProfileFrameKind::Gc => "gc",
+            ProfileFrameKind::Task => "task",
+            ProfileFrameKind::Test => "test",
+            ProfileFrameKind::Truncated => "truncated",
+        }
+    }
+}
+
+/// 名前と行に写した枠（設計書 06-01「Run profile」の `frames` の一要素）。欄が全て等しい枠は一つにする。
+#[derive(Clone, PartialEq, Eq, Hash, Debug)]
+pub struct ProfileFrame {
+    pub name: String,
+    pub kind: ProfileFrameKind,
+    /// 枠の関数・ラムダ・`handle`・`lazy` を書いたソース。その実行のソースの表のファイルの番号で、
+    /// 書き出すときに `sources` の識別子にする。原文の無い枠では `None`
+    pub source: Option<FileId>,
+    /// 枠の関数などを書いた行。原文の無い枠では `None`
+    pub line: Option<u32>,
+    /// `truncated` の枠の、読まなかった呼出しの枠の数
+    pub omitted: Option<u32>,
+}
+
+/// 名前と行に写した列（`frames` の添字の並びと、各枠の命令の行）と重み。
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct ProfileStack {
+    pub frames: Vec<u32>,
+    pub lines: Vec<Option<u32>>,
+    pub weight: u64,
+}
+
+/// 一つの実行の標本を、名前と行に写した中間の形（設計書 06-01「Run profile」の `frames`・`samples`・
+/// `truncatedStacks`）。コンパイル済みのプログラムを参照しないので、プログラムを捨てた後も合わせられる。
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct RunSamples {
+    pub frames: Vec<ProfileFrame>,
+    pub count: u64,
+    pub taken: u64,
+    pub late: u64,
+    pub frames_read: u64,
+    pub stacks: Vec<ProfileStack>,
+    pub truncated_stacks: u64,
+}
+
+/// 枠の名前の文字列（設計書 06-01「Run profile」の枠の名前の規則）。
+pub mod text {
+    pub const LAMBDA: &str = "<lambda>";
+    pub const HANDLE: &str = "<handle>";
+    pub const CASE: &str = "<case {operation}>";
+    pub const LAZY: &str = "<lazy>";
+    pub const TASK: &str = "<task>";
+    pub const GC: &str = "<gc>";
+    pub const TRUNCATED: &str = "<truncated {omitted}>";
+}
+
+// 一枠を名前と行に写す。補助の関数の枠は `None`（示さない）。
+fn resolve_frame(
+    program: &CompiledProgram,
+    frame: RawFrame,
+) -> Result<Option<(ProfileFrame, Option<u32>)>, String> {
+    let synthesized = |name: String, kind: ProfileFrameKind, omitted: Option<u32>| {
+        Ok(Some((
+            ProfileFrame {
+                name,
+                kind,
+                source: None,
+                line: None,
+                omitted,
+            },
+            None,
+        )))
+    };
+    match frame {
+        RawFrame::Call { proto, at } => {
+            let prototype = program.proto(proto).ok_or("profile prototype is missing")?;
+            // 名前は呼出しの履歴と同じ規則で作る（設計書 02-07「Prototype names and origin kinds」）。
+            let Some(name) = report::frame_name(program, proto) else {
+                if prototype.origin == ProtoOrigin::StdlibHelper {
+                    return Ok(None);
+                }
+                return Err("profile prototype has no source span".to_owned());
+            };
+            let name = match name {
+                FrameName::Named(name) => name,
+                FrameName::Lambda(_) => text::LAMBDA.to_owned(),
+                FrameName::Handle(_) => text::HANDLE.to_owned(),
+                FrameName::Case { operation, .. } => text::CASE.replace("{operation}", &operation),
+                FrameName::Lazy(_) => text::LAZY.to_owned(),
+            };
+            let kind = match prototype.origin {
+                ProtoOrigin::UserFn | ProtoOrigin::BuiltinValue => ProfileFrameKind::Function,
+                ProtoOrigin::UserMethod => ProfileFrameKind::Method,
+                // 標準ライブラリの実装のメソッドは、利用者のメソッドと同じ `型クラス[型].メソッド` の名前を持ち、
+                // 関数の名前は `[` を含まない（設計書 02-07「Prototype names and origin kinds」）。
+                ProtoOrigin::StdlibPublic if prototype.name.contains('[') => {
+                    ProfileFrameKind::Method
+                }
+                ProtoOrigin::StdlibPublic => ProfileFrameKind::Function,
+                ProtoOrigin::UserLambda => ProfileFrameKind::Lambda,
+                ProtoOrigin::UserHandleBody => ProfileFrameKind::Handle,
+                ProtoOrigin::UserHandleClause => ProfileFrameKind::Clause,
+                ProtoOrigin::UserLazy => ProfileFrameKind::Lazy,
+                ProtoOrigin::StdlibHelper => return Ok(None),
+            };
+            // 関数とメソッドは定義の位置、ラムダ・`handle`・節・`lazy` は書いた位置を使う。
+            let (source, line) = match prototype.span.or(prototype.definition) {
+                Some(span) => (Some(span.file), span_line(program, span)),
+                None => (None, None),
+            };
+            let position = at
+                .and_then(|at| report::instr_span(program, at))
+                .and_then(|span| span_line(program, span));
+            Ok(Some((
+                ProfileFrame {
+                    name,
+                    kind,
+                    source,
+                    line,
+                    omitted: None,
+                },
+                position,
+            )))
+        }
+        RawFrame::Task => synthesized(text::TASK.to_owned(), ProfileFrameKind::Task, None),
+        RawFrame::Truncated(omitted) => synthesized(
+            text::TRUNCATED.replace("{omitted}", &omitted.to_string()),
+            ProfileFrameKind::Truncated,
+            Some(omitted),
+        ),
+        RawFrame::Gc => synthesized(text::GC.to_owned(), ProfileFrameKind::Gc, None),
+        RawFrame::Builtin(builtin) => {
+            let name =
+                report::builtin_name(program, builtin).ok_or("profile builtin is missing")?;
+            synthesized(name.to_owned(), ProfileFrameKind::Builtin, None)
+        }
+        RawFrame::External(external) => {
+            let external = usize::try_from(external)
+                .ok()
+                .and_then(|index| program.externals.functions.get(index))
+                .ok_or("profile external function is missing")?;
+            synthesized(
+                external.spec.function.clone(),
+                ProfileFrameKind::External,
+                None,
+            )
+        }
+    }
+}
+
+fn span_line(program: &CompiledProgram, span: benitoite_core::base::Span) -> Option<u32> {
+    Some(program.sources.get(span.file)?.line_col(span.start).line)
+}
+
+#[cfg(test)]
+mod tests;
