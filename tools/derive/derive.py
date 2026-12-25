@@ -25,7 +25,7 @@ BENITOITE = REPO / 'target/debug/benitoite'
 # Includes the management protocol and template revision. Bump when rules change.
 # 純粋さの契約に既に反する生成の事前拒否は、受理入力の本文と記録を
 # 変えないため、生成規則の版を上げる変更には当たらない。
-GENERATOR_VERSION = '3.2.0-refinement'
+GENERATOR_VERSION = '3.3.0-refinement'
 INVENTORY_VERSION = 5
 HASH_VERSION = 5
 MARKER = re.compile(rb'// benitoite-derive:(begin|end) ([A-Za-z0-9_-]+)')
@@ -1193,6 +1193,20 @@ def json_conversion_parts(target, inventory, imports, encoder=None):
     return ''.join(adapters), encode_body, decode_body, tuple(adapter_names)
 
 
+def argument_indices(tree):
+    """述語の中で読む前の欄（`argument` の項）の番号。"""
+    found, pending = set(), [tree]
+    while pending:
+        node = pending.pop()
+        if isinstance(node, dict):
+            if node.get('tag') == 'argument':
+                found.add(node['index'])
+            pending.extend(node.values())
+        elif isinstance(node, list):
+            pending.extend(node)
+    return found
+
+
 def unrefined(ty):
     """外側だけを Raw に移し、容器の内側の義務は消さない。"""
     while ty['tag'] == 'refined':
@@ -1212,7 +1226,9 @@ class JsonRefinements(Template):
         if tag == 'argument':
             if term['index'] >= len(preceding):
                 self.unsupported('unavailable preceding field')
-            return preceding[term['index']]
+            # 番号は外向きの de Bruijn の距離から 1 を引いたもので、0 が直前の欄である
+            # （derive_inventory の README の項の図式）。
+            return preceding[len(preceding) - 1 - term['index']]
         if tag == 'integer':
             return term['value']
         if tag == 'boolean':
@@ -1262,18 +1278,23 @@ class JsonRefinements(Template):
             return f'({self.term(pred["left"], binder, preceding)} {symbol} {self.term(pred["right"], binder, preceding)})'
         self.unsupported('predicate ' + tag)
 
-    def annotation(self, ty, preceding=()):
+    def annotation(self, ty, preceding=(), taken=()):
         if ty['tag'] == 'refined':
+            # 述語が読む前の欄の局所を束縛名が捕えるとき、または束縛名が `taken`（本体の中の
+            # 関数の引数。E0341）と同じときだけ、`Self` を付けて改名する。
             binder = ty['binder']
-            while binder in preceding:
+            captured = {preceding[len(preceding) - 1 - i]
+                        for i in argument_indices(ty['predicate']) if i < len(preceding)}
+            while binder in captured or binder in taken:
                 binder += 'Self'
-            return (self.annotation(ty['base'], preceding) + '{' + binder + ' | '
+            return (self.annotation(ty['base'], preceding, taken) + '{' + binder + ' | '
                     + self.predicate(ty['predicate'], binder, preceding) + '}')
         return self.type_name(ty)
 
     def validate(self):
+        # 描けるかだけを確かめるので、前の欄は名前で数える（依存先の record は設定を持たない）。
         preceding = []
-        for index, field in enumerate(self.target['fields']):
+        for field in self.target['fields']:
             ty = field['type']
             trees = [unrefined(ty)]
             while trees:
@@ -1287,13 +1308,47 @@ class JsonRefinements(Template):
                                   *child['effects']['failures']])
             if ty['tag'] == 'refined':
                 self.annotation(ty, preceding)
-            preceding.append(f'deriveValue{index}')
+            preceding.append(field['name'])
         if 'recordPredicate' in self.target:
             self.predicate(self.target['recordPredicate'], 'deriveWhole')
         if 'aliasType' in self.target:
             self.annotation(self.target['aliasType'])
             if self.target.get('aliasConstraints'):
                 self.unsupported('alias constraints')
+
+
+# 篩の欄を持つ decode の本体で、欄の局所より前に束縛するか、後で参照する小文字の名前。
+# 欄の局所がこれらを隠すと、`bind` が見えている局所の名前を隠す誤りになるか、後の参照が
+# 局所を指してしまう（設計書 01-03「Shadowing」）。
+_REFINED_DECODE_LOCALS = ('value', 'deriveRaw', 'raw', 'error', 'original', 'deriveRecord',
+                          'deriveRecordChecked', 'deriveAlias', 'deriveWhole')
+_CHECK_SUFFIXES = ('', 'Result', 'Checked')
+# 生成する decode の引数。篩の束縛名は本体の中の引数と同じ名前にできない（E0341）。
+_DECODE_PARAMETERS = ('value',)
+
+
+def refined_decode_reserved(target):
+    """篩の欄を持つ decode の本体で、欄の局所に使えない名前（生成する関数の名前を含む）。"""
+    decode = target['config']['json']['decode']
+    names = {*_REFINED_DECODE_LOCALS, f'derive_{decode}_error', f'derive_{decode}_raw', decode}
+    # 全体と別名の検査も `check` で `<局所>Result`・`<局所>Checked` を束縛する。
+    names.update(local + suffix for local in ('deriveRecordChecked', 'deriveAlias')
+                 for suffix in _CHECK_SUFFIXES)
+    return names
+
+
+def decode_locals(target, reserved):
+    """欄ごとの decode の局所の名前。欄の名前を使い、生成した関数の引数、別の欄の局所と
+    その検査の束縛（`<局所>Result`・`<局所>Checked`）、生成する名前とぶつかるときは、
+    ぶつからなくなるまで `Self` を後ろに付ける（篩の束縛名の改名と同じ規則。設計書03-08）。"""
+    taken, result = set(reserved), []
+    for field in target['fields']:
+        local = field['name']
+        while any(local + suffix in taken for suffix in _CHECK_SUFFIXES):
+            local += 'Self'
+        taken.update(local + suffix for suffix in _CHECK_SUFFIXES)
+        result.append(local)
+    return result
 
 
 def generate_refined_json(target, inventory, imports):
@@ -1338,8 +1393,10 @@ def generate_refined_json(target, inventory, imports):
         lines.append(f'{indent}bind {local}: {annotation} <- {local}Checked\n')
 
     keys = target['config']['json'].get('keys', {})
+    reserved = refined_decode_reserved(target)
+    field_locals = decode_locals(target, reserved)
     for index, field in enumerate(target['fields']):
-        local, ty = f'deriveValue{index}', field['type']['_tree']
+        local, ty = field_locals[index], field['type']['_tree']
         raw_value = f'{raw_name}.{field["name"]}(raw)'
         if ty['tag'] == 'refined':
             # 通常decode済みでも、found は元のJSONの種類を報告する。
@@ -1348,7 +1405,9 @@ def generate_refined_json(target, inventory, imports):
             found = (f'(match {js}.get(value: value, k: {key}) with\n'
                      f'case Option.Some(original) -> {codec}.kind(original)\n'
                      'case Option.None -> "missing"\nend match)')
-            check(raw_value, template.annotation(ty, preceding), local,
+            # 篩の束縛名は、前の欄の局所を捕えないように、また関数の引数と同じ名前（E0341）に
+            # ならないように改名する。
+            check(raw_value, template.annotation(ty, preceding, _DECODE_PARAMETERS), local,
                   f'[{codec}.PathPart.Field({key})]', found)
         else:
             lines.append(f'{indent}bind {local}: {template.type_name(ty)} <- {raw_value}\n')

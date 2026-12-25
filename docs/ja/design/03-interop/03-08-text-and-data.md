@@ -1,6 +1,6 @@
 # テキストとデータの処理
 
-> この文書は、[英語版](../../../design/03-interop/03-08-text-and-data.md)（`docs/design/03-interop/03-08-text-and-data.md`）の日本語の訳である。訳の元: 英語版 `docs/design/03-interop/03-08-text-and-data.md`（blob `a610ef0ad265d5804354ccdbbc2b6706897c2ba3`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/03-interop/03-08-text-and-data.md)（`docs/design/03-interop/03-08-text-and-data.md`）の日本語の訳である。訳の元: 英語版 `docs/design/03-interop/03-08-text-and-data.md`（blob `d9ba06c25594ededd64981413c38405b7f84c68f`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -205,7 +205,7 @@ end function
 
 【決定】欄の外側に篩を持つレコード（record）、レコード（record）全体の条件を持つレコード（record）、レコード（record）の篩付きの別名（`Window = Span{s | Span.high(s) - Span.low(s) <= 10}` など）も、JSON 変換の target にできる。生成するモジュール（module）は `Benitoite.Unofficial.Refinement` を取り込む。生成した decode は、まず全欄を篩の無い非公開の Raw レコード（record）へ変換し、余分なキーも拒否する。その変換が全て成功した後にだけ、欄を宣言順に `Refinement.check` で検査する。依存する欄の条件には、検査済みの前の欄を使う。次に基のレコード（record）を構築し、レコード（record）全体の条件があれば検査し、篩付きの別名を選んだ target なら最後にその篩を検査する。篩の検査を一つも省かない。篩を持たない target の生成本文は変えない。
 
-欄の検査の失敗は `Field(<JSON キー>)` の経路、レコード（record）全体と別名の検査の失敗は空の経路の `ConversionError` とする。`expected` は `Refinement.CheckError.expected`、`found` は元の JSON の種類名、`reason` は `"refinement not satisfied"` とする。依存する欄の `expected` は、条件が読む前の欄を、生成した decode の局所の名前（local name）で示す（`Integer{h | deriveValue0 <= h}` など）。通常の変換の誤り（余分なキーを含む）は、篩の検査より先に返す。生成できる篩の述語は、真偽の結合と、自己・前の欄・レコード（record）の射影・Integer/Boolean/String/Unit の定数・Integer の線形の算術・標準の長さと大きさの測度の比較である。生成できない項と述語（浮動小数点の分類を含む）、容器の要素や関数型の中の篩、別名の制約は `derive.unsupported_refinement` で拒否する。理由: 篩付きの型の値は篩の検査を通した経路でだけ作れるので、篩の無い Raw で全欄を読んでから検査すれば、通常の変換の誤りと篩の検査の失敗の順を分けて定められるためである。
+欄の検査の失敗は `Field(<JSON キー>)` の経路、レコード（record）全体と別名の検査の失敗は空の経路の `ConversionError` とする。`expected` は `Refinement.CheckError.expected`、`found` は元の JSON の種類名、`reason` は `"refinement not satisfied"` とする。依存する欄の `expected` は、条件が読む前の欄を、生成した decode の局所の名前（local name）で示す。局所の名前は欄の名前なので、`high: Integer{h | low <= h}` は `Integer{h | low <= h}` と示す。欄の名前、またはそれに `Result`・`Checked` を付けた名前が、引数 `value`、生成した decode の別の局所や補助の関数、別の欄の局所とその検査の束縛とぶつかるときは、ぶつからなくなるまで `Self` を後ろに付ける（欄 `value` の局所は `valueSelf`）。篩の束縛名は、条件が読む前の欄の局所を捕えるときと、引数 `value` と同じときだけ、同じ規則で改名する。通常の変換の誤り（余分なキーを含む）は、篩の検査より先に返す。生成できる篩の述語は、真偽の結合と、自己・前の欄・レコード（record）の射影・Integer/Boolean/String/Unit の定数・Integer の線形の算術・標準の長さと大きさの測度の比較である。生成できない項と述語（浮動小数点の分類を含む）、容器の要素や関数型の中の篩、別名の制約は `derive.unsupported_refinement` で拒否する。理由: 篩付きの型の値は篩の検査を通した経路でだけ作れるので、篩の無い Raw で全欄を読んでから検査すれば、通常の変換の誤りと篩の検査の失敗の順を分けて定められるためである。
 
 【決定】対応型の値に対し、カスタム変換も往復の条件を満たす場合に `decode(encode(x)) = Ok(x)` を受け入れ条件とする。任意の JSON の字面の保存、重複キーの検出、parse/stringify を挟んだ数の表現の保存は保証しない。ParseError と ConversionError は区別し、文字列の parse と値の decode は利用者が明示して組み合わせる。Codec は Fail を要求せず、型付き失敗を選ぶ場合は利用箇所で `Failure.fromResult` を呼ぶ。
 

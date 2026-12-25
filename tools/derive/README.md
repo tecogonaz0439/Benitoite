@@ -47,7 +47,7 @@ versioning is updated separately at release. These versions identify different c
 | Declaration inventory | `5` |
 | Manifest / receipt / persistent generation record | `3` |
 | Semantic hash | `5` |
-| GENERATOR_VERSION | `3.2.0-refinement` |
+| GENERATOR_VERSION | `3.3.0-refinement` |
 | Property.libraryVersion | `2.0.0` |
 | Property template revision | `4` |
 | Show / Order template revisions | `2` / `2` |
@@ -152,7 +152,7 @@ Configuration remains version 1; manifests, receipts and persistent records keep
 their version 3 envelopes. Manifests and records carry `inventoryVersion: 5` and
 `hashVersion: 5`; receipts remain bound through the exact manifest digest and
 `recordSha256`.
-Generation rules are `3.2.0-refinement`, with Property template revision `4`. Rebuild the reader and
+Generation rules are `3.3.0-refinement`, with Property template revision `4`. Rebuild the reader and
 formatter, finish any pending old apply/recovery with the saved old tool first,
 then make and review a fresh preview. New tools reject old manifests; old
 records require the existing authenticated migration protocol. Saved old
@@ -189,8 +189,8 @@ Custom JSON/Property callbacks must also have pure merged signatures.
 This check also applies to previously generated targets that used to pass derive
 `check`; reorganize them before making a new preview. The refusal enforces the
 existing purity contract without changing accepted inputs' generated bodies,
-semantic hashes, or records. Generator rules remain `3.2.0-refinement`,
-this check adds no language-version E0908 entry.
+semantic hashes, or records. It does not change the generator rules version,
+and this check adds no language-version E0908 entry.
 It does not make an earlier manifest reusable: `apply` authenticates the tool
 sources and binaries as inputs. Finish any pending apply/recovery with the saved
 old tool **before** updating it; after updating, make and review a fresh preview
@@ -237,9 +237,20 @@ record-wide or alias check uses the root path `[]`. `expected` comes from
 `Refinement.CheckError.expected`, `found` uses the original JSON kind, and
 `reason` is `"refinement not satisfied"`. The expected text uses the same type
 display as diagnostics, so a dependent field's expected text names the
-preceding field by its generated decode local (for example,
-`Integer{h | deriveValue0 <= h}`). Ordinary conversion errors retain all four error fields
-and take precedence over refinement failures, including extra-key errors.
+preceding field by its generated decode local. That local is the field name
+(for `high: Integer{h | low <= h}`, the expected text is `Integer{h | low <= h}`).
+When the field name, or the name with `Result` or `Checked` appended, would clash
+with the decode parameter `value`, the generated locals (`raw`, `error`, `original`,
+`deriveRaw`, `deriveRecord`, `deriveRecordChecked`, `deriveAlias`, and `deriveWhole`),
+the generated helper functions, or another
+field's local and its check bindings, `Self` is appended until it no longer
+clashes (a field `value` uses the local `valueSelf`). A refinement binder is
+renamed the same way only when it would capture a preceding field's local read
+by its predicate or equal the parameter `value`; other binders keep their
+spelling. Generation rules `3.3.0-refinement` introduced these local names;
+generated bodies of targets without refined fields are unchanged. Ordinary
+conversion errors retain all four error fields and take precedence over
+refinement failures, including extra-key errors.
 
 The predicate renderer supports Boolean combinations and comparisons of self,
 preceding fields, record projections, Integer/Boolean/String/Unit constants,
@@ -502,7 +513,7 @@ as handwritten code. A changed body is rejected rather than overwritten.
 
 The persistent record is `<config-stem>.generated.json` beside the config. It
 contains `version: 3`, `inventoryVersion: 5`, `hashVersion: 5`,
-`generatorVersion: "3.2.0-refinement"`, and ordered `targets`. Each target
+`generatorVersion: "3.3.0-refinement"`, and ordered `targets`. Each target
 contains `source`, `region`, the resolved `type`, and these SHA-256 hashes:
 
 | Key | Input |

@@ -369,7 +369,7 @@ The derive tool's declaration inventory and semantic hashes use version 5,
 including type/effect indices and standard signature ranges. Manifest, receipt,
 and generation-record envelopes remain version 3. Manifests and generation records
 carry `inventoryVersion: 5` and `hashVersion: 5`; receipts stay tied to the exact
-manifest and record hashes. Generator rules are `3.2.0-refinement` with Property
+manifest and record hashes. Generator rules are `3.3.0-refinement` with Property
 template revision 4, and settings stay 1.
 Old manifests and receipts do not authorize a new apply; approval is tied to the
 exact reviewed manifest hash and input/tool identities. An unchanged generator
