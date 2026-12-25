@@ -643,6 +643,12 @@ mod tests {
             ),
             // 述語の中の `else` は内側の `if` の上に来るので、篩の開きを降ろさない。
             ("T{n | if n > 0 then true\nelse false end if}\nx", vec![2]),
+            // `else if` の連なりでも、先頭の `if` が最も内側の積みに残る。`else` の前の改行は
+            // 捨て、`end if` の前と篩の後の改行だけを残す。
+            (
+                "T{n | if n > 0 then true\nelse if n = 0 then false\nelse true\nend if}\nx",
+                vec![3, 4],
+            ),
         ] {
             assert_newlines(src, &expected);
         }

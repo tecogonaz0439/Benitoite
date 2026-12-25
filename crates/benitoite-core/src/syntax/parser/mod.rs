@@ -2640,6 +2640,61 @@ mod tests {
     }
 
     #[test]
+    fn function_close_after_braces_read_by_constructs_keeps_its_suggestion() {
+        // `} else` の間に改行がある `if (c) { … }` と `else { … }`、閉じの無い `if (c) {` が
+        // 二つ並ぶ形、読み飛ばす `fn` と `try { … }` の形の後でも、関数の終わりの `}` には
+        // `end function` の案内が付き、続く宣言に誤りを出さない（設計書 02-03「Error recovery」）。
+        let tail = "\nfunction main() -> Unit\n  ()\nend function\n";
+        for (body, expected) in [
+            (
+                "function f(x: Integer) -> Integer\n  if (x > 0) {\n    return 1\n  }\n  else {\n    return 2\n  }\n  return 0\n}\n",
+                &[
+                    DiagCode::E0212,
+                    DiagCode::E0212,
+                    DiagCode::E0212,
+                    DiagCode::E0212,
+                    DiagCode::E0212,
+                ][..],
+            ),
+            (
+                "function f(x: Integer) -> Integer\n  if (x > 0) {\n    return 1\n  end if\n  if (x < 0) {\n    return 2\n  end if\n  return 0\n}\n",
+                &[DiagCode::E0212, DiagCode::E0212, DiagCode::E0212][..],
+            ),
+            (
+                "function f(x: Integer) -> Integer\n  bind g <- fn (y) { y }\n  return 0\n}\n",
+                &[DiagCode::E0251, DiagCode::E0212][..],
+            ),
+            (
+                "function f(x: Integer) -> Integer\n  try { g() } catch (e) { h() }\n  return 0\n}\n",
+                &[DiagCode::E0235, DiagCode::E0212][..],
+            ),
+        ] {
+            let source = format!("{body}{tail}");
+            let out = user(&source);
+            assert_eq!(codes(&out), expected, "{source}: {:?}", out.diagnostics);
+            let close = out.diagnostics.last().map(|d| {
+                d.helps
+                    .iter()
+                    .map(|help| help.message.as_str())
+                    .collect::<Vec<_>>()
+            });
+            assert_eq!(
+                close,
+                Some(vec!["close the block with `end function` instead of `}`"]),
+                "{source}: {:?}",
+                out.diagnostics
+            );
+            assert_eq!(out.module.decls.len(), 2, "{source}: {:?}", out.module);
+        }
+        // 複数行の篩の述語の中の `if … else if … else … end if` は、文の区切りで切れない。
+        let out = user(
+            "function f() -> Unit\n  bind y: Integer{n | if n > 0 then true\n    else if n = 0 then false\n    else true\n    end if} <- 1\n  ()\nend function\n",
+        );
+        assert!(out.diagnostics.is_empty(), "{:?}", out.diagnostics);
+        assert_eq!(out.module.decls.len(), 1, "{:?}", out.module);
+    }
+
+    #[test]
     fn braces_at_the_start_of_keyword_blocks_are_read_as_openers() {
         // 語で始まり `end` で閉じるブロックの始まりの位置の `{` は、その構文の開きとして
         // 読む。`{` にはブロックを語で始める案内を出し、関数の終わりの `}` には
