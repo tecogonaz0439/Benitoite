@@ -1022,6 +1022,10 @@ pub(crate) fn note_stop_task(state: &mut RunState, task: TaskId, site: InstrRef)
 /// 直ちに終わった組込みの関数の後の冷たい関数（設計書 02-08「Profiler sampling」の組込みの関数の後の読み込み）。
 /// 測っていない・`calls` の形では何もしない。本当の中断の要求があれば、標本を取らず標本の要求の印も消さずに戻る。
 /// そのほかは刻みを取り、正なら組込みの関数 `builtin` を葉に、命令 `at` の位置で列を記録する。停止の手順に入らない。
+/// 印を見たときだけ呼ぶ冷たい経路なので、呼び出し側の組込みの関数の経路に畳み込ませない（`dispatch.rs` の
+/// `builtin_flag_raised` と同じ）。
+#[cold]
+#[inline(never)]
 pub(crate) fn sample_after_builtin(state: &mut RunState, at: InstrRef, leaf: SampleLeaf) {
     let Some(time) = state
         .profiler

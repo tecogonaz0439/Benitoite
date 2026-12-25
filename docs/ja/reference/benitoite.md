@@ -169,6 +169,8 @@ benitoite run --profiler-output=p.folded --profiler-format=folded main.bnt
 
 ほかの `--profiler-` のオプションは、既定の値でも `--profiler-output` を必要とする。`check` が受け付けるのは `--profiler-output` と `--profiler-format=json` だけであり、`test --check`・`fmt`・`package`・`skill` は全ての `--profiler-` のオプションを拒否する。`--profiler-sampling=calls` では、決定的なプログラムの二度の実行が同じ標本を出す。プロファイルのファイルは、使い方の検査が全て通った後にだけ開き、コマンドが終わるときに一度書く。誤り、`Process.exit`、中断の要求で終わったときも書く。プロファイラはプログラムの出力も終了状態も変えない。プロファイルを書けなければ、パスを示す一行を標準エラー出力に足す。プロファイルを書くのはスクリプトではなく `benitoite` なので、`File.Write` の許可は要らない。
 
+割当ての標本は、各スタックで割り当てたバイトの累計を見積もるもので、まだ使っているメモリの量ではない。folded stacks は標本のスタックだけを持ち、待ち・割当て・JSON のプロファイルのほかの部分を持たない。末尾呼び出しは呼んだ側の枠を置き換えるので、末尾再帰で書いたループは一つの枠になり、末尾呼び出しで終わる関数は、呼んだ先の関数の下に現れない。
+
 ### `run` と `check` の終了状態
 
 | 状態 | 意味 |

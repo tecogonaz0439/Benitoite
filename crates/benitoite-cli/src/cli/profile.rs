@@ -971,10 +971,17 @@ pub fn check_profile_value(input: &CheckProfileInput<'_>) -> Value {
                 .collect()
         })
         .unwrap_or_default();
+    // 同じ時間の行はソースの `sources` の中の位置で比べる（実行のプロファイルの枠と同じ決め手）。
+    let positions: HashMap<FileId, usize> = sources
+        .iter()
+        .enumerate()
+        .map(|(position, (file, _))| (file, position))
+        .collect();
+    let position = |at: Option<(FileId, Option<u32>)>| at.and_then(|p| positions.get(&p.0));
     bodies.sort_by(|(pa, a), (pb, b)| {
         micros(b.nanos)
             .cmp(&micros(a.nanos))
-            .then_with(|| null_last(pa.map(|p| p.0), pb.map(|p| p.0)))
+            .then_with(|| null_last(position(*pa), position(*pb)))
             .then_with(|| null_last(pa.and_then(|p| p.1), pb.and_then(|p| p.1)))
             .then_with(|| a.symbol.cmp(&b.symbol))
     });

@@ -166,6 +166,8 @@ benitoite run --profiler-output=p.folded --profiler-format=folded main.bnt
 
 Every other `--profiler-` option requires `--profiler-output`, even with its default value. `check` accepts only `--profiler-output` and `--profiler-format=json`; `test --check`, `fmt`, `package`, and `skill` reject every `--profiler-` option. With `--profiler-sampling=calls`, two runs of a deterministic program give the same samples. The profile file is opened only after every usage check succeeds and is written once when the command ends, including on errors, `Process.exit`, and an interrupt request. Profiling does not change the program's output or exit status; if the profile cannot be written, one line naming the path is added to standard error. The profile is written by `benitoite`, not by the script, so it needs no `File.Write` permission.
 
+Allocation samples estimate the bytes allocated in total at each stack, not the memory still in use. Folded stacks hold only the sampled stacks, without waits, allocations, or the other parts of the JSON profile. A tail call replaces the calling frame, so a loop written as tail recursion appears as one frame, and a function that ends with a tail call is not shown below the function it calls.
+
 ### Exit status of `run` and `check`
 
 | Status | Meaning |

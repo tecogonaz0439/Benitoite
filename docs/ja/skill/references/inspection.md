@@ -1,6 +1,6 @@
 # 実行前の検査
 
-> この文書は、[英語版](../../../../crates/benitoite-cli/skill/references/inspection.md)（`crates/benitoite-cli/skill/references/inspection.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/references/inspection.md`（blob `992bb66a3d296aaf568c05c530e1657c3892d409`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../../../crates/benitoite-cli/skill/references/inspection.md)（`crates/benitoite-cli/skill/references/inspection.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/references/inspection.md`（blob `9270b7c659006ec23384cbd09e09b5ea922e0a41`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 ハーネスは検査報告を使い、実行前に宣言したエフェクトを利用者へ説明する。編集中は通常の `benitoite check main.bnt` または実行しない `benitoite test --check tests/` を使い、診断を直す。検査を通ったら、確認の直前に一つの JSON 報告を得る。報告を調べ、Skill の確認の規則に従って宣言したエフェクトを利用者へ説明し、受理した集合を実行へ渡す。
 
@@ -133,4 +133,4 @@ benitoite test --profiler-output=t.json --profiler-sampling=calls tests/
 benitoite check --profiler-output=c.json main.bnt
 ```
 
-`formats.runProfile` か `formats.checkProfile` の版 1 を要求する。実行のプロファイル（`kind: "runProfile"`）は、`frames`（ソースと行を持つ関数の名前）、`summary`（`self` と `total` の標本の重みを持つ最大 30 の枠）、`samples.stacks`、`waits`、`allocations`、`operations`、`externals`、`totals`、`stages` を持つ。検査のプロファイル（`kind: "checkProfile"`）は、`stages`、`bodies`（検査した本体ごとの時間と篩の証明の歩数）、`topLeaves`（歩数の最も多い 20 の証明の葉）を持つ。時間は `summary` から、遅い検査は `bodies` と `topLeaves` から読み始める。`--profiler-sampling=calls` は、決定的なプログラムのどの実行でも同じ標本を出す。既定の `time` の形は経過した時間に従う。ほかの `--profiler-` のオプションは `--profiler-output` を必要とする。`check` が受け付けるのは `--profiler-output` と `--profiler-format=json` だけであり、`test --check` は全ての `--profiler-` のオプションを拒否する。`--profiler-format=folded` は、JSON の代わりに FlameGraph 用のスタックを書く。
+`formats.runProfile` か `formats.checkProfile` の版 1 を要求する。実行のプロファイル（`kind: "runProfile"`）は、`frames`（ソースと行を持つ関数の名前）、`summary`（`self` と `total` の標本の重みを持つ最大 30 の枠）、`samples.stacks`、`waits`、`allocations`、`operations`、`externals`、`totals`、`stages` を持つ。検査のプロファイル（`kind: "checkProfile"`）は、`stages`、`bodies`（検査した本体ごとの時間と篩の証明の歩数）、`topLeaves`（歩数の最も多い 20 の証明の葉）を持つ。時間は `summary` から、遅い検査は `bodies` と `topLeaves` から読み始める。`--profiler-sampling=calls` は、決定的なプログラムのどの実行でも同じ標本を出す。既定の `time` の形は経過した時間に従う。ほかの `--profiler-` のオプションは `--profiler-output` を必要とする。`check` が受け付けるのは `--profiler-output` と `--profiler-format=json` だけであり、`test --check` は全ての `--profiler-` のオプションを拒否する。`--profiler-format=folded` は、JSON の代わりに FlameGraph 用のスタックを書く。割当ての標本は、割り当てたバイトの累計を見積もるもので、まだ使っているメモリの量ではない。folded stacks は標本のスタックだけを持ち、待ちも割当ても持たない。末尾呼び出しは呼んだ側の枠を置き換えるので、末尾再帰で書いたループは一つの枠になる。
