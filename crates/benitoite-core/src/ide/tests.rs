@@ -2091,7 +2091,7 @@ end implement
     }
 
     #[test]
-    fn function_types_compare_their_effects() {
+    fn function_types_compare_their_effects_and_named_types_their_value_arguments() {
         let fns = "public trait Describe[T]
   function describe(value: T) -> String
 end trait
@@ -2099,6 +2099,14 @@ end trait
 implement Describe[List[function(x: Integer) -> Integer uses IO.All]]
   function describe(value: List[function(x: Integer) -> Integer uses IO.All]) -> String
     return \"effectful\"
+  end function
+end implement
+
+type Bounded(n: Integer) = Integer{i | i = n}
+
+implement Describe[Option[Bounded(3)]]
+  function describe(value: Option[Bounded(3)]) -> String
+    return \"bounded\"
   end function
 end implement
 ";
@@ -2123,7 +2131,20 @@ end implement
             );
         };
         assert_eq!(candidate.key, "Lib/Fns.bnt");
+        // 値の引数は字句の並びで比べる
         for text in [
+            "Describe[Option[Bounded(3)]].describe",
+            "Describe[Option[Bounded( 3 )]].describe",
+        ] {
+            assert!(
+                matches!(resolve(&snapshots, text), NameResolution::Found(_)),
+                "{text}: {:?}",
+                resolve(&snapshots, text)
+            );
+        }
+        for text in [
+            "Describe[Option[Bounded(4)]].describe",
+            "Describe[Option[Bounded]].describe",
             "Describe[List[function(x: Integer) -> Integer]].describe",
             "Describe[List[function(x: Integer) -> Integer uses IO.Console]].describe",
             "Describe[List[function(y: Integer) -> Integer uses IO.All]].describe",
