@@ -96,8 +96,8 @@ pub enum Relocation {
     },
 }
 
-/// 検査の後に分かる、読み飛ばしたモジュールのファイル（設計の 2.1 節「読めない・読み飛ばされる
-/// ファイル」の 3 と 4）。
+/// 検査の後に分かる、読み飛ばしたモジュールのファイル（読み込みに失敗した依存の別名で始まる
+/// モジュールのファイルと、依存のハッシュが合わないときの全てのモジュールのファイル）。
 #[derive(Clone, PartialEq, Eq, Debug, Default)]
 pub struct CheckedSkips {
     /// W1103（`dependencyAliasFailed`）。表示のパスの順
@@ -195,7 +195,8 @@ impl Plan {
                 });
                 continue;
             }
-            let first = import.key.split('/').next().unwrap_or_default();
+            // 依存の別名はモジュールの名前の最初の段（根の直下の `Dep.bnt` はモジュール `Dep`）
+            let first = import.module.split('.').next().unwrap_or_default();
             if stages.failed_dependency_aliases.contains(first) {
                 let mut message = Message::new(
                     MessageKind::DependencyAliasFailed,
@@ -221,8 +222,9 @@ impl Plan {
         skips
     }
 
-    /// 仮の入口のプログラム `snapshot` の診断 `diagnostic` の扱い（設計の 2.1 節「仮の入口を指す
-    /// 診断」）。移すときは、その `import` が読もうとしたモジュールのファイルの先頭の位置を返す。
+    /// 仮の入口のプログラム `snapshot` の診断 `diagnostic` の扱い（`ide` が作った文の誤り、捨てる警告、
+    /// モジュールのファイルへ移す誤り、そのまま示す診断）。移すときは、その `import` が読もうとした
+    /// モジュールのファイルの先頭の位置を返す。
     pub fn relocation(&self, snapshot: &Snapshot, diagnostic: &Diagnostic) -> Relocation {
         match relocate::classify(snapshot, diagnostic) {
             WorkspaceDiagnostic::Kept => Relocation::Kept,

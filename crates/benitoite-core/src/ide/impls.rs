@@ -1,26 +1,35 @@
 //! 実装の中の関数の名前の形（`<型クラス>[<型>].<関数>`）の解決。
 //!
-//! 型クラスは修飾名の決まりで引き（設計の 1.1 節「位置と名前の指し方」）、`<型>` は `implement` の頭に
-//! 書いた型と次のどちらかで合わせる。
+//! 型クラスは修飾名の決まりで引き、`<型>` は `implement` の頭に書いた型と次のどちらかで合わせる。
 //!
-//! - 型の構成子の名前だけ（`Show[List].show`）。型引数を持つ実装の型の構成子の名前と合わせる。
-//! - 型の全体（`Show[List[T]].show`）。型の変数は名前を問わず一対一に当てる。具体の型を書いたときは、
-//!   型の変数を持つ実装を具体化して合わせない。範囲の引数は字面で合わせる。
+//! - 型の構成子の名前だけ（`Show[List].show`）。型引数を持つ実装の型の構成子と合わせる。
+//! - 型の全体（`Show[List[T]].show`）。書いた名前が、その `implement` の型引数の名前と同じなら型の変数
+//!   として一対一に当てる。そうでなければ、型の名前として実装の頭の型の束縛と比べる（修飾した名前は
+//!   修飾の段まで比べる）。型の変数を持つ実装を、具体の型で具体化して合わせることはしない。範囲の引数と
+//!   値の引数は字面で、関数型は引数の名前と型、戻り値の型、エフェクトで合わせる。
 //!
-//! 書いた型は処理系の構文解析器で型の別名の右辺として読む。名前は最後の段の字面で比べる。
+//! 書いた型は処理系の構文解析器で型の別名の右辺として読む。
 
 use std::collections::BTreeMap;
 
-use crate::base::{FileId, IdGen, SourceKind};
-use crate::resolve::{BindingKind, ResolveOutput};
-use crate::syntax::ast::{Item, Module, ScopeArgKind, ScopeArgs, TypeExpr};
+use crate::base::{BindingId, FileId, IdGen, SourceKind};
+use crate::modules::ModuleTable;
+use crate::resolve::ResolveOutput;
+use crate::syntax::ast::{
+    Arg, EffectRef, Item, Module, NamedType, ScopeArgKind, ScopeArgs, TypeExpr, UsesList,
+};
 use crate::syntax::{lexer, newline, parser};
 
-use super::snapshot::Snapshot;
-use super::symbols::{Candidate, DeclKey, NameResolution, declaration_key, resolve_name};
+use super::snapshot::{Snapshot, program_for_file};
+use super::symbols::{
+    Candidate, DeclKey, NameResolution, TypeNames, declaration_key, resolve_name,
+};
 
 /// 書いた型を読むときのファイルの番号。どのプログラムのファイルとも混ぜない。
 const QUERY_FILE: FileId = FileId(u32::MAX);
+
+/// 書いた型を、型の別名の右辺として読むときの前置き。
+const QUERY_PREFIX: &str = "type Target = ";
 
 /// 実装の中の関数の名前の形を、全てのプログラムから引く。型クラスが見つからないか一つに決まらなければ、
 /// その結果を返す。書いた型が型として読めなければ `NotFound` とする。
@@ -37,13 +46,16 @@ pub fn resolve_impl_function(
     let Some(class_key) = declaration_key(snapshots, &class) else {
         return NameResolution::NotFound;
     };
-    let Some(written) = parse_type(ty) else {
+    let Some((query, written)) = parse_type(ty) else {
         return NameResolution::NotFound;
     };
-    let known = known_type_names(snapshots);
+    let entries: Vec<&str> = snapshots
+        .iter()
+        .filter_map(|snapshot| snapshot.entry.as_deref())
+        .collect();
     let mut found: BTreeMap<DeclKey, Candidate> = BTreeMap::new();
     for (index, snapshot) in snapshots.iter().enumerate() {
-        let Some((asts, resolved)) = tables(snapshot) else {
+        let Some((modules, asts, resolved)) = tables(snapshot) else {
             continue;
         };
         let keys: BTreeMap<FileId, &str> = snapshot
@@ -51,10 +63,12 @@ pub fn resolve_impl_function(
             .iter()
             .map(|(key, file)| (*file, key.as_str()))
             .collect();
+        let types = TypeNames::new(modules, resolved);
         for module in asts {
             let Some(key) = keys.get(&module.file) else {
                 continue;
             };
+            let target_text = snapshot.source(key).map(crate::base::Source::text);
             for decl in &module.decls {
                 let Item::Impl(implementation) = &decl.item else {
                     continue;
@@ -81,7 +95,16 @@ pub fn resolve_impl_function(
                     .iter()
                     .map(|param| param.name.text.as_str())
                     .collect();
-                if !target_matches(&written, &implementation.target, &params, &known) {
+                let mut matcher = Matcher {
+                    params: &params,
+                    types: &types,
+                    resolved,
+                    written_text: query.as_bytes(),
+                    target_text: target_text.unwrap_or_default(),
+                    forward: BTreeMap::new(),
+                    backward: BTreeMap::new(),
+                };
+                if !matcher.target_matches(&written, &implementation.target) {
                     continue;
                 }
                 for method in &implementation.fns {
@@ -96,13 +119,22 @@ pub fn resolve_impl_function(
                         key: (*key).to_owned(),
                         start: span.start.0,
                     };
-                    found.entry(place).or_insert(Candidate {
-                        snapshot: index,
-                        binding,
-                        key: (*key).to_owned(),
-                        span: Some(span),
-                        derived_from: None,
-                    });
+                    // 同じ宣言は、そのファイルについて答えに使うプログラムの束縛で一つに数える
+                    let module_file = !entries.contains(key);
+                    let preferred = program_for_file(snapshots, key, module_file)
+                        .is_some_and(|program| std::ptr::eq(program, snapshot));
+                    if preferred || !found.contains_key(&place) {
+                        found.insert(
+                            place,
+                            Candidate {
+                                snapshot: index,
+                                binding,
+                                key: (*key).to_owned(),
+                                span: Some(span),
+                                derived_from: None,
+                            },
+                        );
+                    }
                 }
             }
         }
@@ -118,7 +150,7 @@ pub fn resolve_impl_function(
 }
 
 // 束縛を宣言したモジュールのファイルの鍵。読んだファイルに無ければ空にする（宣言の鍵が合わなくなる）。
-fn module_key(snapshot: &Snapshot, resolved: &ResolveOutput, id: crate::base::BindingId) -> String {
+fn module_key(snapshot: &Snapshot, resolved: &ResolveOutput, id: BindingId) -> String {
     let Some(binding) = resolved.bindings.get(id) else {
         return String::new();
     };
@@ -130,9 +162,9 @@ fn module_key(snapshot: &Snapshot, resolved: &ResolveOutput, id: crate::base::Bi
         .unwrap_or_default()
 }
 
-// 書いた型を、型の別名の右辺として読む。構文の誤りがあれば `None`。
-fn parse_type(ty: &str) -> Option<TypeExpr> {
-    let text = format!("type Target = {ty}\n");
+// 書いた型を、型の別名の右辺として読む。読んだ本文と型を返す。構文の誤りがあれば `None`。
+fn parse_type(ty: &str) -> Option<(String, TypeExpr)> {
+    let text = format!("{QUERY_PREFIX}{ty}\n");
     let lexed = lexer::lex(QUERY_FILE, text.as_bytes());
     if !lexed.diagnostics.is_empty() {
         return None;
@@ -152,88 +184,18 @@ fn parse_type(ty: &str) -> Option<TypeExpr> {
     }
     let mut decls = parsed.module.decls.into_iter();
     match (decls.next().map(|decl| decl.item), decls.next()) {
-        (Some(Item::Alias(alias)), None) => Some(alias.ty),
+        (Some(Item::Alias(alias)), None) => Some((text, alias.ty)),
         _ => None,
     }
 }
 
-// 型として宣言された名前（具体の型を書いたか、型の変数を書いたかを分ける）。
-fn known_type_names(snapshots: &[Snapshot]) -> std::collections::BTreeSet<String> {
-    let mut names = std::collections::BTreeSet::new();
-    for snapshot in snapshots {
-        let Some((_, resolved)) = tables(snapshot) else {
-            continue;
-        };
-        for (_, binding) in resolved.bindings.iter() {
-            if is_type(binding.kind) {
-                names.insert(binding.name.clone());
-            }
-        }
-    }
-    names
-}
-
-fn is_type(kind: BindingKind) -> bool {
-    match kind {
-        BindingKind::Data
-        | BindingKind::Record
-        | BindingKind::Alias
-        | BindingKind::ExternalType
-        | BindingKind::BuiltinType(_) => true,
-        BindingKind::Fn
-        | BindingKind::BuiltinFn(_)
-        | BindingKind::ImplFn { .. }
-        | BindingKind::Const
-        | BindingKind::Field { .. }
-        | BindingKind::Ctor { .. }
-        | BindingKind::Tester { .. }
-        | BindingKind::Trait
-        | BindingKind::Method { .. }
-        | BindingKind::Effect
-        | BindingKind::BuiltinEffect(_)
-        | BindingKind::Op { .. }
-        | BindingKind::Module(_)
-        | BindingKind::NamespaceRoot
-        | BindingKind::TypeParam { .. }
-        | BindingKind::EffectVar { .. }
-        | BindingKind::RangeParam { .. }
-        | BindingKind::Local(_)
-        | BindingKind::RefinementBinder => false,
-    }
-}
-
-// 誤りの有無によらず、AST と名前解決の出力を引く。止まった段の AST は展開の前のものである。
-fn tables(snapshot: &Snapshot) -> Option<(&[Module], &ResolveOutput)> {
+// 誤りの有無によらず、モジュールの表・AST・名前解決の出力を引く。止まった段の AST は展開の前のものである。
+fn tables(snapshot: &Snapshot) -> Option<(&ModuleTable, &[Module], &ResolveOutput)> {
     if let Some(program) = &snapshot.result.program {
-        return Some((&program.asts, &program.resolved));
+        return Some((&program.modules, &program.asts, &program.resolved));
     }
     let partial = snapshot.result.ide.as_ref()?.partial.as_ref()?;
-    Some((&partial.asts, partial.resolved.as_ref()?))
-}
-
-/// 書いた型 `written` が実装の型 `target` に当たるか。`params` は実装の型の変数の名前。
-fn target_matches(
-    written: &TypeExpr,
-    target: &TypeExpr,
-    params: &[&str],
-    known: &std::collections::BTreeSet<String>,
-) -> bool {
-    // 型の構成子の名前だけを書いたとき: 型引数を持つ実装の型の構成子の名前と合わせる
-    if let (TypeExpr::Named(written), TypeExpr::Named(target)) = (unparen(written), unparen(target))
-        && written.args.is_empty()
-        && written.value_args.is_none()
-        && written.scope.is_none()
-        && (!target.args.is_empty() || target.value_args.is_some() || target.scope.is_some())
-    {
-        return last(&written.path) == last(&target.path);
-    }
-    let mut matcher = Matcher {
-        params,
-        known,
-        forward: BTreeMap::new(),
-        backward: BTreeMap::new(),
-    };
-    matcher.same(written, target)
+    Some((&partial.modules, &partial.asts, partial.resolved.as_ref()?))
 }
 
 fn unparen(ty: &TypeExpr) -> &TypeExpr {
@@ -244,14 +206,23 @@ fn unparen(ty: &TypeExpr) -> &TypeExpr {
     current
 }
 
-fn last(path: &[crate::syntax::ast::Name]) -> Option<&str> {
-    path.last().map(|name| name.text.as_str())
+fn segments(path: &[crate::syntax::ast::Name]) -> Vec<String> {
+    path.iter().map(|name| name.text.clone()).collect()
 }
 
-/// 型の変数の一対一の対応を持ちながら、二つの型の形を比べる。
+/// 書いた型と実装の頭の型を、型の変数の一対一の対応を持ちながら比べる。
+#[derive(Clone)]
 struct Matcher<'a> {
+    /// 実装の型引数の名前
     params: &'a [&'a str],
-    known: &'a std::collections::BTreeSet<String>,
+    /// 実装のあるプログラムの型の名前の引き方
+    types: &'a TypeNames,
+    /// 実装のあるプログラムの名前解決の出力（実装の頭の型の名前の束縛を引く）
+    resolved: &'a ResolveOutput,
+    /// 書いた型を読んだ本文
+    written_text: &'a [u8],
+    /// 実装のあるファイルの本文
+    target_text: &'a [u8],
     /// 書いた型の変数 → 実装の型の変数
     forward: BTreeMap<String, String>,
     /// 実装の型の変数 → 書いた型の変数
@@ -259,36 +230,68 @@ struct Matcher<'a> {
 }
 
 impl Matcher<'_> {
+    /// 書いた型 `written` が実装の型 `target` に当たるか。
+    fn target_matches(&mut self, written: &TypeExpr, target: &TypeExpr) -> bool {
+        // 型の構成子の名前だけを書いたとき: 型引数を持つ実装の型の構成子と合わせる
+        if let (TypeExpr::Named(written), TypeExpr::Named(target)) =
+            (unparen(written), unparen(target))
+            && written.args.is_empty()
+            && written.value_args.is_none()
+            && written.scope.is_none()
+            && (!target.args.is_empty() || target.value_args.is_some() || target.scope.is_some())
+        {
+            return self.variable(written).is_none() && self.same_constructor(written, target);
+        }
+        self.same(written, target)
+    }
+
+    // 書いた名前が実装の型引数の名前なら、その名前。
+    fn variable(&self, ty: &NamedType) -> Option<String> {
+        match ty.path.as_slice() {
+            [name]
+                if ty.args.is_empty()
+                    && ty.value_args.is_none()
+                    && ty.scope.is_none()
+                    && self.params.contains(&name.text.as_str()) =>
+            {
+                Some(name.text.clone())
+            }
+            _ => None,
+        }
+    }
+
+    // 書いた型の名前が、実装の頭の型の名前の束縛を指すか。名前解決が束縛を持たない（誤りで止まった）
+    // ときは、名前の字面で比べる。
+    fn same_constructor(&self, written: &NamedType, target: &NamedType) -> bool {
+        let written = segments(&written.path);
+        match self.resolved.refs.get(target.id) {
+            Some(binding) => self.types.names(*binding, &written),
+            None => written == segments(&target.path),
+        }
+    }
+
     fn same(&mut self, written: &TypeExpr, target: &TypeExpr) -> bool {
         match (unparen(written), unparen(target)) {
             (TypeExpr::Named(written), TypeExpr::Named(target)) => {
-                let target_var = match target.path.as_slice() {
-                    [name]
-                        if target.args.is_empty() && self.params.contains(&name.text.as_str()) =>
-                    {
-                        Some(name.text.clone())
+                match (self.variable(written), self.variable(target)) {
+                    (Some(written), Some(target)) => self.bind(&written, &target),
+                    // 型の変数を持つ実装を具体化して合わせない。型の変数と具体の型も合わせない
+                    (Some(_), None) | (None, Some(_)) => false,
+                    (None, None) => {
+                        self.same_constructor(written, target)
+                            && written.args.len() == target.args.len()
+                            && self.same_value_args(
+                                written.value_args.as_deref(),
+                                target.value_args.as_deref(),
+                            )
+                            && same_scope(written.scope.as_deref(), target.scope.as_deref())
+                            && written
+                                .args
+                                .iter()
+                                .zip(&target.args)
+                                .all(|(w, t)| self.same(w, t))
                     }
-                    _ => None,
-                };
-                if let Some(target_var) = target_var {
-                    // 具体の型を書いたときは、型の変数を持つ実装を具体化して合わせない
-                    let [name] = written.path.as_slice() else {
-                        return false;
-                    };
-                    if !written.args.is_empty() || self.known.contains(&name.text) {
-                        return false;
-                    }
-                    return self.bind(&name.text, &target_var);
                 }
-                last(&written.path) == last(&target.path)
-                    && written.args.len() == target.args.len()
-                    && written.value_args.is_none() == target.value_args.is_none()
-                    && same_scope(written.scope.as_deref(), target.scope.as_deref())
-                    && written
-                        .args
-                        .iter()
-                        .zip(&target.args)
-                        .all(|(w, t)| self.same(w, t))
             }
             (TypeExpr::Fn(written), TypeExpr::Fn(target)) => {
                 written.params.len() == target.params.len()
@@ -303,12 +306,84 @@ impl Matcher<'_> {
                         .zip(&target.params)
                         .all(|(w, t)| self.same(w, t))
                     && self.same(&written.ret, &target.ret)
+                    && self.same_uses(written.uses.as_ref(), target.uses.as_ref())
             }
             (TypeExpr::Refined(written), TypeExpr::Refined(target)) => {
                 self.same(&written.base, &target.base)
             }
             _ => false,
         }
+    }
+
+    // 値の引数は字句の並びで比べる（空白と改行の違いを問わない）。
+    fn same_value_args(&self, written: Option<&[Arg]>, target: Option<&[Arg]>) -> bool {
+        match (written, target) {
+            (None, None) => true,
+            (Some(written), Some(target)) => {
+                written.len() == target.len()
+                    && written.iter().zip(target).all(|(w, t)| {
+                        let (Some(w), Some(t)) = (arg_span(w), arg_span(t)) else {
+                            return false;
+                        };
+                        let (Some(w), Some(t)) =
+                            (tokens(self.written_text, w), tokens(self.target_text, t))
+                        else {
+                            return false;
+                        };
+                        w == t
+                    })
+            }
+            (Some(_), None) | (None, Some(_)) => false,
+        }
+    }
+
+    // エフェクトの並びは、順を問わず一対一に比べる。書かないのと空の並びは同じとする。
+    fn same_uses(&mut self, written: Option<&UsesList>, target: Option<&UsesList>) -> bool {
+        let written: &[EffectRef] = written.map_or(&[], |uses| uses.effects.as_slice());
+        let target: &[EffectRef] = target.map_or(&[], |uses| uses.effects.as_slice());
+        if written.len() != target.len() {
+            return false;
+        }
+        let mut used = vec![false; target.len()];
+        for effect in written {
+            let mut matched = false;
+            for (index, candidate) in target.iter().enumerate() {
+                if used.get(index).copied().unwrap_or(true) {
+                    continue;
+                }
+                let mut trial = self.clone();
+                if trial.same_effect(effect, candidate) {
+                    *self = trial;
+                    if let Some(slot) = used.get_mut(index) {
+                        *slot = true;
+                    }
+                    matched = true;
+                    break;
+                }
+            }
+            if !matched {
+                return false;
+            }
+        }
+        true
+    }
+
+    fn same_effect(&mut self, written: &EffectRef, target: &EffectRef) -> bool {
+        let names = segments(&written.path);
+        let same_name = match self.resolved.refs.get(target.id) {
+            Some(binding) => self.types.names(*binding, &names),
+            None => names == segments(&target.path),
+        };
+        same_name
+            && same_scope(written.scope.as_deref(), target.scope.as_deref())
+            && match (&written.args, &target.args) {
+                (None, None) => true,
+                (Some(written), Some(target)) => {
+                    written.len() == target.len()
+                        && written.iter().zip(target).all(|(w, t)| self.same(w, t))
+                }
+                (Some(_), None) | (None, Some(_)) => false,
+            }
     }
 
     fn bind(&mut self, written: &str, target: &str) -> bool {
@@ -324,6 +399,41 @@ impl Matcher<'_> {
             (Some(_), None) | (None, Some(_)) => false,
         }
     }
+}
+
+// 引数一つの範囲（ラベルを含む）。
+fn arg_span(arg: &Arg) -> Option<crate::base::Span> {
+    let value = arg.expr().map(crate::syntax::ast::Expr::span);
+    match arg {
+        Arg::Named(named) => Some(crate::base::Span {
+            file: named.name.span.file,
+            start: named.name.span.start,
+            end: value.map_or(named.name.span.end, |span| span.end),
+        }),
+        Arg::Expr(_) | Arg::Placeholder(_) => value,
+    }
+}
+
+// 本文 `text` の範囲 `span` の字句の並び（字句の種類と綴り）。字句に分けられなければ `None`。
+fn tokens(text: &[u8], span: crate::base::Span) -> Option<Vec<String>> {
+    let start = usize::try_from(span.start.0).ok()?;
+    let end = usize::try_from(span.end.0).ok()?;
+    let slice = text.get(start..end)?;
+    let lexed = lexer::lex(QUERY_FILE, slice);
+    if !lexed.diagnostics.is_empty() {
+        return None;
+    }
+    lexed
+        .tokens
+        .iter()
+        .map(|token| {
+            let start = usize::try_from(token.span.start.0).ok()?;
+            let end = usize::try_from(token.span.end.0).ok()?;
+            slice
+                .get(start..end)
+                .map(|bytes| String::from_utf8_lossy(bytes).into_owned())
+        })
+        .collect()
 }
 
 // 範囲の引数は字面で合わせる（文字列・ポート・名前の綴り）。

@@ -314,7 +314,7 @@ pub struct IdeStages {
     pub imports_skipped_for_hashes: bool,
     /// 入口の依存のうち読み込みに失敗した別名。この別名で始まる `import` は読まれない
     pub failed_dependency_aliases: std::collections::BTreeSet<String>,
-    /// 展開の前の索引。名前解決を誤りなく通り、展開まで進んだときだけ `Some`
+    /// 展開の前の索引。名前解決まで進んだときだけ `Some`（名前解決の誤りで止まったときも作る）
     pub index: Option<crate::ide::index::PreExpansionIndex>,
     /// 誤りがあったときの表。誤りが無ければ `None`（表は `CheckResult::program` にある）
     pub partial: Option<PartialProgram>,
@@ -795,20 +795,21 @@ fn check_stages_counted(
         if let (Some(timer), Some(started)) = (timer, started) {
             timer.stage(check_profile::CheckStage::Resolve, started);
         }
+        // 展開の前の索引は、コードの探索の検査だけが作る（`check`・`run`・`test` は費用を払わない）。
+        // 名前解決の誤りで止まるときも作り、解決できた名前を位置で引けるようにする。
+        if ide {
+            index = Some(crate::ide::index::PreExpansionIndex::before_expansion(
+                &ids,
+                &loaded.asts,
+                &resolved,
+            ));
+        }
         if result.diagnostics.iter().any(Diagnostic::is_error) {
             // 既定の道では名前解決の出力をこの区画の終わりで捨て、生存期間とメモリを変えない。
             if ide {
                 stopped = Some((crate::ide::Stage::Resolve, Some(resolved), None));
             }
         } else {
-            // 展開の前の索引は、コードの探索の検査だけが作る（`check`・`run`・`test` は費用を払わない）。
-            if ide {
-                index = Some(crate::ide::index::PreExpansionIndex::before_expansion(
-                    &ids,
-                    &loaded.asts,
-                    &resolved,
-                ));
-            }
             let started = timer.map(check_profile::CheckTimer::now);
             let diagnostics = source_location::expand(
                 &loaded.modules,

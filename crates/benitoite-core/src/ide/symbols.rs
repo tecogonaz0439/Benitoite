@@ -20,7 +20,7 @@ use crate::base::{BindingId, FileId, Span};
 use crate::modules::{ModuleKind, ModuleTable};
 use crate::resolve::{BindingKind, ResolveOutput};
 
-use super::snapshot::{Snapshot, program_for_file};
+use super::snapshot::{STDLIB_KEY_PREFIX, Snapshot, program_for_file};
 
 /// 名前の形の対象に当たった宣言一つ。
 #[derive(Clone, PartialEq, Eq, Debug)]
@@ -28,7 +28,8 @@ pub struct Candidate {
     /// 答えに使うプログラムの添字（`snapshots` の中の位置）
     pub snapshot: usize,
     pub binding: BindingId,
-    /// 宣言したモジュールのファイルの鍵。標準ライブラリは `stdlib:` で始まる
+    /// 宣言したモジュールのファイルの鍵。標準ライブラリは `stdlib:` で始まり、根の直下の名前
+    /// （`Benitoite`・`Unit`・`State`）はソースのファイルを持たない `stdlib:Benitoite` である
     pub key: String,
     /// 宣言の名前の位置。組み込みの表の宣言と判定の関数（`Shape.isCircle`）は名前の位置を持たないので
     /// `None`（記号の `location: null`）
@@ -38,12 +39,17 @@ pub struct Candidate {
     pub derived_from: Option<Span>,
 }
 
-/// 宣言を一つに数える鍵。プログラムごとに違う番号は使わない（設計の 3.1 節の束縛の鍵）。
+/// 宣言を一つに数える鍵。同じファイルを読む二つのプログラムは、同じ宣言に違う束縛の番号を振るので、
+/// 番号でなく宣言の場所で数える。
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Debug)]
 pub enum DeclKey {
     /// 名前の位置を持つ宣言: ファイルの鍵と名前の始まりのバイトの位置
     Node { key: String, start: u32 },
-    /// 名前の位置を持たない宣言（組み込みの型・エフェクト・`Failure.raise`、判定の関数）:
+    /// 名前をほかの宣言から作った束縛（判定の関数）: 元の宣言（構成子）のファイルの鍵と名前の位置。
+    /// 入口のファイルはモジュールの名前を持たないので、二つの入口のファイルの同じ名前の判定の関数を
+    /// モジュールの名前で分けられない
+    Derived { key: String, start: u32 },
+    /// 名前の位置を持たない宣言（組み込みの型・エフェクト・`Failure.raise`）:
     /// モジュールの名前、モジュールの中の宣言の名前の段、束縛の種類
     Table {
         module: String,
@@ -88,22 +94,25 @@ pub fn resolve_name(snapshots: &[Snapshot], segments: &[String]) -> NameResoluti
             let Some(found) = resolved.bindings.get(binding) else {
                 continue;
             };
-            let Some(key) = keys.get(&found.module.file()) else {
+            // 束縛を置いたモジュールのファイル
+            let Some(file_key) = keys.get(&found.module.file()) else {
                 continue;
             };
             let candidate = Candidate {
                 snapshot: index,
                 binding,
-                key: (*key).to_owned(),
+                key: declaration_file_key(found.kind, file_key),
                 span: found.span,
                 derived_from: derived_from(resolved, binding),
             };
-            let Some(place) = key_of(modules, resolved, binding, &candidate.key, &name.decl) else {
+            let Some(place) = key_of(modules, resolved, binding, &candidate.key) else {
                 continue;
             };
-            // 同じ宣言は、そのファイルについて答えに使うプログラムの束縛で一つに数える
-            let module_file = !entries.contains(&candidate.key.as_str());
-            let preferred = program_for_file(snapshots, &candidate.key, module_file)
+            // 同じ宣言は、そのファイルについて答えに使うプログラムの束縛で一つに数える。根の直下の名前は
+            // 束縛を置いたファイルで選ぶ（全てのプログラムが読むので、最も進んだ段のプログラム、同じ段なら
+            // 仮の入口になる）
+            let module_file = !entries.contains(file_key);
+            let preferred = program_for_file(snapshots, file_key, module_file)
                 .is_some_and(|program| std::ptr::eq(program, snapshot));
             if preferred || !table.contains_key(&place) {
                 table.insert(place, candidate);
@@ -121,36 +130,120 @@ pub fn resolve_name(snapshots: &[Snapshot], segments: &[String]) -> NameResoluti
     }
 }
 
+/// プログラム `snapshots[index]` の束縛 `binding` の宣言（位置の形の対象の名前から記号を作るときに使う）。
+/// 束縛を置いたモジュールのファイルをこのプログラムが読んでいなければ `None`。
+pub fn binding_candidate(
+    snapshots: &[Snapshot],
+    index: usize,
+    binding: BindingId,
+) -> Option<Candidate> {
+    let snapshot = snapshots.get(index)?;
+    let (_, resolved) = tables(snapshot)?;
+    let found = resolved.bindings.get(binding)?;
+    let file_key = snapshot
+        .files
+        .iter()
+        .find(|(_, file)| **file == found.module.file())
+        .map(|(key, _)| key.as_str())?;
+    Some(Candidate {
+        snapshot: index,
+        binding,
+        key: declaration_file_key(found.kind, file_key),
+        span: found.span,
+        derived_from: derived_from(resolved, binding),
+    })
+}
+
+// 宣言のファイルの鍵。根の直下の名前は、名前の解決の表が最初の prelude のモジュールに置くが、
+// 標準ライブラリの根にする。
+fn declaration_file_key(kind: BindingKind, file_key: &str) -> String {
+    if is_stdlib_root(kind) {
+        stdlib_root_key()
+    } else {
+        file_key.to_owned()
+    }
+}
+
 /// 名前の形の対象に当たった宣言の、宣言を一つに数える鍵。
 pub fn declaration_key(snapshots: &[Snapshot], candidate: &Candidate) -> Option<DeclKey> {
     let (modules, resolved) = tables(snapshots.get(candidate.snapshot)?)?;
-    let binding = resolved.bindings.get(candidate.binding)?;
-    let decl = match decl_path(resolved, candidate.binding, 0) {
-        Some((decl, _)) => decl,
-        None => vec![binding.name.clone()],
-    };
-    key_of(modules, resolved, candidate.binding, &candidate.key, &decl)
+    key_of(modules, resolved, candidate.binding, &candidate.key)
 }
 
-// 名前の位置を持つ宣言はファイルの鍵と位置で、持たない宣言はモジュールの名前・宣言の名前の段・種類で数える。
+/// 標準ライブラリの根の直下の束縛（根の名前 `Benitoite` と、組み込みの表でモジュールを持たない型と
+/// エフェクト `Unit`・`State`）か。名前の解決の表は、これらを最初の prelude のモジュールに置く。
+pub fn is_stdlib_root(kind: BindingKind) -> bool {
+    match kind {
+        BindingKind::NamespaceRoot => true,
+        BindingKind::BuiltinType(id) => id.def().is_some_and(|def| def.module.is_empty()),
+        BindingKind::BuiltinEffect(id) => id.def().is_some_and(|def| def.module.is_empty()),
+        BindingKind::Fn
+        | BindingKind::BuiltinFn(_)
+        | BindingKind::ImplFn { .. }
+        | BindingKind::Const
+        | BindingKind::Data
+        | BindingKind::Alias
+        | BindingKind::ExternalType
+        | BindingKind::Record
+        | BindingKind::Field { .. }
+        | BindingKind::Ctor { .. }
+        | BindingKind::Tester { .. }
+        | BindingKind::Trait
+        | BindingKind::Method { .. }
+        | BindingKind::Effect
+        | BindingKind::Op { .. }
+        | BindingKind::Module(_)
+        | BindingKind::TypeParam { .. }
+        | BindingKind::EffectVar { .. }
+        | BindingKind::RangeParam { .. }
+        | BindingKind::Local(_)
+        | BindingKind::RefinementBinder => false,
+    }
+}
+
+/// 標準ライブラリの根のファイルの鍵（`stdlib:Benitoite`）。ソースのファイルを持たない。
+pub fn stdlib_root_key() -> String {
+    format!("{STDLIB_KEY_PREFIX}{STDLIB_ROOT}")
+}
+
+/// 標準ライブラリの根の名前。
+const STDLIB_ROOT: &str = "Benitoite";
+
+// 名前の位置を持つ宣言はファイルの鍵と位置で、判定の関数は構成子のファイルの鍵と位置で、名前の位置を
+// 持たない宣言はモジュールの名前・宣言の名前の段・種類で数える。宣言の名前の段は、引き方によらず
+// 束縛の表から作る（同じ束縛を二つの名前で引いても同じ鍵になる）。
 fn key_of(
     modules: &ModuleTable,
     resolved: &ResolveOutput,
     id: BindingId,
     file_key: &str,
-    decl: &[String],
 ) -> Option<DeclKey> {
     let binding = resolved.bindings.get(id)?;
-    Some(match binding.span {
-        Some(span) => DeclKey::Node {
+    if let Some(span) = binding.span {
+        return Some(DeclKey::Node {
             key: file_key.to_owned(),
             start: span.start.0,
-        },
-        None => DeclKey::Table {
-            module: modules.get(binding.module)?.name.dotted(),
-            name: decl.join("."),
-            kind: kind_name(binding.kind),
-        },
+        });
+    }
+    if let Some(from) = derived_from(resolved, id) {
+        return Some(DeclKey::Derived {
+            key: file_key.to_owned(),
+            start: from.start.0,
+        });
+    }
+    let module = if is_stdlib_root(binding.kind) {
+        STDLIB_ROOT.to_owned()
+    } else {
+        modules.get(binding.module)?.name.dotted()
+    };
+    let name = match decl_path(resolved, id, 0) {
+        Some((decl, _)) => decl.join("."),
+        None => binding.name.clone(),
+    };
+    Some(DeclKey::Table {
+        module,
+        name,
+        kind: kind_name(binding.kind),
     })
 }
 
@@ -184,7 +277,7 @@ fn derived_from(resolved: &ResolveOutput, id: BindingId) -> Option<Span> {
     }
 }
 
-/// 束縛の種類の名前（記号の `kind` の欄。設計の 1.1 節の「記号」）。
+/// 束縛の種類の名前（答えの記号の `kind` の欄）。
 pub fn kind_name(kind: BindingKind) -> &'static str {
     match kind {
         BindingKind::Fn => "function",
@@ -223,6 +316,7 @@ fn tables(snapshot: &Snapshot) -> Option<(&ModuleTable, &ResolveOutput)> {
     Some((&partial.modules, partial.resolved.as_ref()?))
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
 enum Match {
     Exact,
     Short,
@@ -231,7 +325,7 @@ enum Match {
 
 /// 宣言の名前の引き方。
 struct QualifiedName {
-    /// モジュールの名前の段（入口のファイルは空）
+    /// モジュールの名前の段（入口のファイルは空。標準ライブラリは `Benitoite` から始まる）
     module: Vec<String>,
     /// モジュールの中の宣言の名前の段（`Shape.Circle` なら二つ）
     decl: Vec<String>,
@@ -239,25 +333,22 @@ struct QualifiedName {
     stdlib: bool,
     /// ワークスペースのファイルのトップレベルの宣言か（修飾しない名前で引ける）
     top_level: bool,
+    /// 修飾しない名前で型の位置から見える標準ライブラリの型か（根の直下の型と、prelude のモジュールと
+    /// 同じ名前の型。`Integer`・`Unit`）
+    prelude_type: bool,
 }
 
 impl QualifiedName {
     fn matches(&self, segments: &[String]) -> Match {
-        if segments.len() == 1 {
+        let written: Vec<&str> = segments.iter().map(String::as_str).collect();
+        if written.len() == 1 {
             return if self.top_level && self.decl == segments {
                 Match::Exact
             } else {
                 Match::No
             };
         }
-        let full: Vec<&str> = self
-            .module
-            .iter()
-            .chain(&self.decl)
-            .map(String::as_str)
-            .collect();
-        let written: Vec<&str> = segments.iter().map(String::as_str).collect();
-        if full == written || (self.stdlib && full.get(1..) == Some(written.as_slice())) {
+        if self.exact_forms().contains(&written) {
             return Match::Exact;
         }
         // モジュールの名前を最後の段だけにした字面（`Price.total`）
@@ -274,6 +365,44 @@ impl QualifiedName {
             }
         }
         Match::No
+    }
+
+    // 完全な名前として受ける字面。
+    fn exact_forms(&self) -> Vec<Vec<&str>> {
+        let module: Vec<&str> = self.module.iter().map(String::as_str).collect();
+        let decl: Vec<&str> = self.decl.iter().map(String::as_str).collect();
+        let full: Vec<&str> = module.iter().chain(&decl).copied().collect();
+        if !self.stdlib || module.first() != Some(&STDLIB_ROOT) {
+            return vec![full];
+        }
+        // `Benitoite.` を省いた字面
+        let rest: Vec<&str> = full.get(1..).unwrap_or_default().to_vec();
+        vec![full, rest]
+    }
+}
+
+/// 実装の頭の型と比べるための、型の名前の引き方の表。プログラム一つの束縛について作る。
+pub(super) struct TypeNames {
+    names: BTreeMap<BindingId, Vec<QualifiedName>>,
+}
+
+impl TypeNames {
+    pub(super) fn new(modules: &ModuleTable, resolved: &ResolveOutput) -> Self {
+        let mut names: BTreeMap<BindingId, Vec<QualifiedName>> = BTreeMap::new();
+        for (id, name) in qualified_names(modules, resolved) {
+            names.entry(id).or_default().push(name);
+        }
+        Self { names }
+    }
+
+    /// 書いた型の名前の段 `written` が束縛 `id` を指すか。名前の形の決まりに加えて、型の位置で修飾せずに
+    /// 書ける標準ライブラリの型（`Integer`・`Unit`）を受ける。
+    pub(super) fn names(&self, id: BindingId, written: &[String]) -> bool {
+        self.names.get(&id).is_some_and(|forms| {
+            forms.iter().any(|form| {
+                form.matches(written) != Match::No || (form.prelude_type && form.decl == written)
+            })
+        })
     }
 }
 
@@ -306,25 +435,99 @@ fn qualified_names(
                 decl,
                 stdlib: false,
                 top_level,
+                prelude_type: false,
             },
         ));
     }
     for (name, id) in &resolved.stdlib_names {
         let segments: Vec<String> = name.split('.').map(str::to_owned).collect();
+        let (module, decl) = stdlib_parts(modules, resolved, *id, segments);
+        let binding = resolved.bindings.get(*id);
+        let type_like = binding.is_some_and(|binding| is_type_like(binding.kind));
+        let prelude_type = type_like
+            && binding.is_some_and(|binding| {
+                is_stdlib_root(binding.kind)
+                    || modules.get(binding.module).is_some_and(|info| {
+                        info.kind == ModuleKind::Prelude && info.name.0.last() == decl.first()
+                    })
+            })
+            && decl.len() == 1;
         names.push((
             *id,
             QualifiedName {
-                module: Vec::new(),
-                decl: segments,
+                module,
+                decl,
                 stdlib: true,
                 top_level: false,
+                prelude_type,
             },
         ));
     }
     names
 }
 
-// モジュールの中の宣言の名前の段と、トップレベルの宣言か。名前の形で引けない束縛は `None`。
+// 標準ライブラリの名前の索引の名前を、モジュールの名前とモジュールの中の名前に分ける。束縛を置いた
+// モジュールの名前で始まらない名前は、根の後の全てをモジュールの中の名前とする。
+fn stdlib_parts(
+    modules: &ModuleTable,
+    resolved: &ResolveOutput,
+    id: BindingId,
+    segments: Vec<String>,
+) -> (Vec<String>, Vec<String>) {
+    let info = resolved.bindings.get(id).and_then(|binding| {
+        if is_stdlib_root(binding.kind) {
+            None
+        } else {
+            modules.get(binding.module)
+        }
+    });
+    let module = match info {
+        Some(info) => info.name.0.clone(),
+        None => vec![STDLIB_ROOT.to_owned()],
+    };
+    match segments.strip_prefix(module.as_slice()) {
+        Some(decl) if !decl.is_empty() => {
+            let decl = decl.to_vec();
+            (module, decl)
+        }
+        Some(_) | None => {
+            let decl = segments.get(1..).unwrap_or_default().to_vec();
+            (vec![STDLIB_ROOT.to_owned()], decl)
+        }
+    }
+}
+
+// 型・型クラス・エフェクトの束縛か。
+fn is_type_like(kind: BindingKind) -> bool {
+    match kind {
+        BindingKind::Data
+        | BindingKind::BuiltinType(_)
+        | BindingKind::Alias
+        | BindingKind::ExternalType
+        | BindingKind::Record
+        | BindingKind::Trait
+        | BindingKind::Effect
+        | BindingKind::BuiltinEffect(_) => true,
+        BindingKind::Fn
+        | BindingKind::BuiltinFn(_)
+        | BindingKind::ImplFn { .. }
+        | BindingKind::Const
+        | BindingKind::Field { .. }
+        | BindingKind::Ctor { .. }
+        | BindingKind::Tester { .. }
+        | BindingKind::Method { .. }
+        | BindingKind::Op { .. }
+        | BindingKind::Module(_)
+        | BindingKind::NamespaceRoot
+        | BindingKind::TypeParam { .. }
+        | BindingKind::EffectVar { .. }
+        | BindingKind::RangeParam { .. }
+        | BindingKind::Local(_)
+        | BindingKind::RefinementBinder => false,
+    }
+}
+
+// モジュールの中の宣言の名前の段、トップレベルの宣言か。名前の形で引けない束縛は `None`。
 // 構成子などの中の名前は、包む宣言の名前に続ける（入れ子は一段だけだが、表の誤りで巡らないよう深さを限る）。
 fn decl_path(resolved: &ResolveOutput, id: BindingId, depth: u8) -> Option<(Vec<String>, bool)> {
     if depth > 2 {

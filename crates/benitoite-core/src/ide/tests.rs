@@ -607,12 +607,14 @@ end function
                 .iter()
                 .any(|(id, binding)| binding.name == "xs" && !index.is_expanded_binding(id))
         );
-        // 名前解決で止まると、展開まで進まないので索引は無い
+        // 名前解決で止まっても、解決できた名前を引けるよう索引を作る。構文の誤りで止まると索引は無い
         let stopped = check(
             "function count() -> Integer\n  return missing\nend function\n",
             true,
         );
-        assert!(stopped.ide.as_ref().unwrap().index.is_none());
+        assert!(stopped.ide.as_ref().unwrap().index.is_some());
+        let parse = check("function count( -> Integer\n", true);
+        assert!(parse.ide.as_ref().unwrap().index.is_none());
     }
 
     #[test]
@@ -968,12 +970,12 @@ end function
             let circle_key = declaration_key(&snapshots, &circle).unwrap();
             let tester_key = declaration_key(&snapshots, &tester).unwrap();
             assert_ne!(circle_key, tester_key);
+            // 判定の関数は、元の構成子の宣言の場所で数える
             assert_eq!(
                 tester_key,
-                DeclKey::Table {
-                    module: "Lib.Shapes".to_owned(),
-                    name: "Shape.isCircle".to_owned(),
-                    kind: "tester",
+                DeclKey::Derived {
+                    key: "Lib/Shapes.bnt".to_owned(),
+                    start: circle.span.unwrap().start.0,
                 }
             );
             assert!(matches!(circle_key, DeclKey::Node { ref key, .. } if key == "Lib/Shapes.bnt"));
@@ -1006,6 +1008,139 @@ end function
                 assert!(
                     key.starts_with(crate::ide::snapshot::STDLIB_KEY_PREFIX),
                     "{text}: {key}"
+                );
+            }
+        }
+
+        #[test]
+        fn root_names_have_the_key_of_the_standard_library_root() {
+            // `Unit` と `State` は標準ライブラリの根の直下の名前で、`Benitoite.Integer` のファイルの宣言でない
+            use crate::ide::symbols::{DeclKey, declaration_key};
+            let snapshots = workspace();
+            for (text, name, kind) in [
+                ("Benitoite.Unit", "Unit", "builtinType"),
+                ("Benitoite.State", "State", "builtinEffect"),
+            ] {
+                let found = candidate(&snapshots, text);
+                assert_eq!(found.key, "stdlib:Benitoite", "{text}");
+                assert_eq!(found.span, None, "{text}");
+                // 答えに使うプログラムは、全てのプログラムのうち同じ段なら仮の入口
+                assert_eq!(found.snapshot, 1, "{text}");
+                assert_eq!(
+                    declaration_key(&snapshots, &found),
+                    Some(DeclKey::Table {
+                        module: "Benitoite".to_owned(),
+                        name: name.to_owned(),
+                        kind,
+                    }),
+                    "{text}"
+                );
+            }
+        }
+
+        #[test]
+        fn the_namespace_root_has_the_key_of_the_standard_library_root() {
+            use crate::ide::symbols::{DeclKey, binding_candidate, declaration_key};
+            let snapshots = workspace();
+            let resolved = &snapshots[1].result.program.as_ref().unwrap().resolved;
+            let (root, _) = resolved
+                .bindings
+                .iter()
+                .find(|(_, binding)| binding.kind == crate::resolve::BindingKind::NamespaceRoot)
+                .unwrap();
+            let found = binding_candidate(&snapshots, 1, root).unwrap();
+            assert_eq!(found.key, "stdlib:Benitoite");
+            assert_eq!(
+                declaration_key(&snapshots, &found),
+                Some(DeclKey::Table {
+                    module: "Benitoite".to_owned(),
+                    name: "Benitoite".to_owned(),
+                    kind: "namespaceRoot",
+                })
+            );
+            // 位置の形から作る記号と名前の形から引く記号は、同じ宣言の鍵になる
+            let unit = candidate(&snapshots, "Benitoite.Unit");
+            let from_binding = binding_candidate(&snapshots, unit.snapshot, unit.binding).unwrap();
+            assert_eq!(from_binding, unit);
+        }
+
+        #[test]
+        fn table_declarations_have_one_key_in_every_program() {
+            // 二つのプログラムが読む表の宣言は、名前の引き方によらず一つの宣言に数える
+            use crate::ide::symbols::{DeclKey, declaration_key};
+            let program = |entry: &str| {
+                snapshot(
+                    Some(entry),
+                    &[(
+                        entry,
+                        "import Benitoite.Unofficial.Failure\n\nfunction one() -> Integer\n  return 1\nend function\n",
+                    )],
+                )
+            };
+            let snapshots = vec![
+                program("tests/fail_test.bnt"),
+                program("tests/other_test.bnt"),
+            ];
+            for (text, module, name, kind) in [
+                (
+                    "Failure.raise",
+                    "Benitoite.Failure",
+                    "Fail.raise",
+                    "operation",
+                ),
+                (
+                    "Benitoite.Failure.raise",
+                    "Benitoite.Failure",
+                    "Fail.raise",
+                    "operation",
+                ),
+                ("Failure.Fail", "Benitoite.Failure", "Fail", "effect"),
+                ("IO.All", "Benitoite.IO", "All", "builtinEffect"),
+                (
+                    "Benitoite.Integer.Integer",
+                    "Benitoite.Integer",
+                    "Integer",
+                    "builtinType",
+                ),
+            ] {
+                let found = candidate(&snapshots, text);
+                assert_eq!(
+                    declaration_key(&snapshots, &found),
+                    Some(DeclKey::Table {
+                        module: module.to_owned(),
+                        name: name.to_owned(),
+                        kind,
+                    }),
+                    "{text}"
+                );
+            }
+        }
+
+        #[test]
+        fn testers_of_two_entry_files_are_two_declarations() {
+            // 入口のファイルはモジュールの名前を持たないので、二つの入口のファイルの同じ名前の
+            // 判定の関数を、構成子の宣言で分ける
+            let shapes = "data Shape\n  Circle(Float)\n  Square(Float)\nend data\n\nfunction one() -> Boolean\n  return Shape.isCircle(Shape.Circle(1.0))\nend function\n";
+            let snapshots = vec![
+                snapshot(Some("main.bnt"), &[("main.bnt", shapes)]),
+                snapshot(
+                    Some("tests/shape_test.bnt"),
+                    &[("tests/shape_test.bnt", shapes)],
+                ),
+            ];
+            for snapshot in &snapshots {
+                assert_eq!(
+                    snapshot.stage(),
+                    crate::ide::Stage::Checked,
+                    "{:?}",
+                    snapshot.result.diagnostics
+                );
+            }
+            for text in ["Shape.Circle", "Shape.isCircle"] {
+                assert_eq!(
+                    ambiguous(&snapshots, text),
+                    ["main.bnt", "tests/shape_test.bnt"],
+                    "{text}"
                 );
             }
         }
@@ -1252,9 +1387,9 @@ end function
         assert_eq!(binding_name(&snapshot, &list), None);
         let length = name_at(&snapshot, at(&snapshot, "List.length", 0, 5));
         assert_eq!(binding_name(&snapshot, &length).as_deref(), Some("length"));
-        // 宣言した名前と引数のラベル
+        // 宣言した仮引数の名前と引数のラベル
         let declared = name_at(&snapshot, at(&snapshot, "count: Integer", 0, 2));
-        assert_eq!(part(&declared), NamePart::Declared);
+        assert_eq!(part(&declared), NamePart::Parameter);
         assert_eq!(binding_name(&snapshot, &declared).as_deref(), Some("count"));
         let label = name_at(&snapshot, at(&snapshot, "count: 1", 0, 0));
         assert!(matches!(part(&label), NamePart::Label { arg: 0 }));
@@ -1283,14 +1418,10 @@ end function
         let (line, _) = at(&snapshot, "function use()", 0, 0);
         let found = resolve_position(&snapshot, "main.bnt", line, None);
         assert_eq!(binding_name(&snapshot, &found).as_deref(), Some("use"));
-        // 関数と引数の二つの宣言がある行は一つに決まらない
+        // 仮引数は行の宣言に数えないので、関数と引数の名前のある行は関数に決まる
         let (line, _) = at(&snapshot, "function helper", 0, 0);
-        let PositionResolution::Ambiguous(sites) =
-            resolve_position(&snapshot, "main.bnt", line, None)
-        else {
-            panic!("not ambiguous");
-        };
-        assert_eq!(sites.len(), 2);
+        let found = resolve_position(&snapshot, "main.bnt", line, None);
+        assert_eq!(binding_name(&snapshot, &found).as_deref(), Some("helper"));
         let (line, _) = at(&snapshot, "end function", 0, 0);
         assert_eq!(
             resolve_position(&snapshot, "main.bnt", line, None),
@@ -1356,6 +1487,207 @@ end function
                 .starts_with(crate::pipeline::hoist::HIDDEN_PREFIX)
                 && index.is_expanded_binding(id)
         }));
+    }
+
+    const LINES: &str = "data Shape
+  Circle(Float)
+  Square(Float)
+end data
+
+public function total(prices: List[Integer], rate: Integer) -> Integer
+  return rate
+end function
+
+data Box[T]
+  Item(T)
+end data
+
+function size(shape: Shape) -> Float
+  match shape with
+    case Shape.Circle(r), Shape.Square(r) -> return r
+  end match
+end function
+";
+
+    // 行 `line_text` の始まる行の `path:line` の対象。
+    fn line_target(snapshot: &Snapshot, line_text: &str) -> PositionResolution {
+        let (line, _) = at(snapshot, line_text, 0, 0);
+        resolve_position(snapshot, "main.bnt", line, None)
+    }
+
+    #[test]
+    fn a_line_target_counts_declarations_but_not_parameters() {
+        let snapshot = program(LINES);
+        assert_eq!(
+            snapshot.stage(),
+            crate::ide::Stage::Checked,
+            "{:?}",
+            snapshot.result.diagnostics
+        );
+        // 仮引数・型引数・`match` の腕の二つ目の選択肢の変数は数えない
+        for (line_text, name) in [
+            ("public function total", "total"),
+            ("data Box[T]", "Box"),
+            ("function size", "size"),
+            ("case Shape.Circle(r)", "r"),
+            ("  Item(T)", "Item"),
+        ] {
+            let found = line_target(&snapshot, line_text);
+            assert_eq!(
+                binding_name(&snapshot, &found).as_deref(),
+                Some(name),
+                "{line_text}: {found:?}"
+            );
+        }
+        // 列を書けば、仮引数の名前も引ける
+        let rate = name_at(&snapshot, at(&snapshot, "rate: Integer", 0, 0));
+        assert_eq!(binding_name(&snapshot, &rate).as_deref(), Some("rate"));
+    }
+
+    #[test]
+    fn implementation_function_references_are_name_nodes() {
+        // 実装の中の関数は、宣言の名前（`ImplFn.decl`）のほかに、型クラスのメソッドへの参照の
+        // ノード（`ImplFn.id`）を持つ。参照の表を逆に引くとき、この参照も名前のノードに数える
+        let snapshot = program(
+            "trait Describe[T]\n  function describe(value: T) -> String\nend trait\n\nimplement Describe[Integer]\n  function describe(value: Integer) -> String\n    return \"integer\"\n  end function\nend implement\n",
+        );
+        assert_eq!(
+            snapshot.stage(),
+            crate::ide::Stage::Checked,
+            "{:?}",
+            snapshot.result.diagnostics
+        );
+        let program = snapshot.result.program.as_ref().unwrap();
+        let index = snapshot
+            .result
+            .ide
+            .as_ref()
+            .unwrap()
+            .index
+            .as_ref()
+            .unwrap();
+        let file = *snapshot.files.get("main.bnt").unwrap();
+        let functions: Vec<&crate::syntax::ast::ImplFn> = program
+            .asts
+            .iter()
+            .filter(|module| module.file == file)
+            .flat_map(|module| &module.decls)
+            .filter_map(|decl| {
+                if let crate::syntax::ast::Item::Impl(implementation) = &decl.item {
+                    Some(&implementation.fns)
+                } else {
+                    None
+                }
+            })
+            .flatten()
+            .collect();
+        let [function] = functions.as_slice() else {
+            panic!("{functions:?}");
+        };
+        let method = program.resolved.refs.get(function.id).unwrap();
+        assert_eq!(
+            program.resolved.bindings.get(*method).unwrap().name,
+            "describe"
+        );
+        assert!(index.has_name_node(function.id));
+        assert!(index.has_name_node(function.decl.id));
+        // 位置の形は、実装の中の関数の宣言を引く
+        let declared = name_at(&snapshot, at(&snapshot, "describe(value: Integer)", 0, 0));
+        let PositionResolution::Name { binding, .. } = declared else {
+            panic!("{declared:?}");
+        };
+        assert!(matches!(
+            program
+                .resolved
+                .bindings
+                .get(binding.unwrap())
+                .unwrap()
+                .kind,
+            crate::resolve::BindingKind::ImplFn { .. }
+        ));
+    }
+
+    #[test]
+    fn effects_expanded_from_one_name_share_one_name_site() {
+        // `File.Read["/a", "/b"]` は構文解析で同じ名前の位置の二つのエフェクトに分かれる。
+        // 索引は名前の位置を一つにし、二つのノードを名前のノードに数える
+        let snapshot = program(
+            "import Benitoite.Unofficial.IO.File\n\nfunction read() -> Unit uses File.Read[\"/a\", \"/b\"]\n  ()\nend function\n",
+        );
+        assert_ne!(snapshot.stage(), crate::ide::Stage::Parse);
+        let ide = snapshot.result.ide.as_ref().unwrap();
+        let index = ide.index.as_ref().unwrap();
+        let asts = match (&snapshot.result.program, &ide.partial) {
+            (Some(program), _) => &program.asts,
+            (None, Some(partial)) => &partial.asts,
+            (None, None) => panic!("no tables"),
+        };
+        let file = *snapshot.files.get("main.bnt").unwrap();
+        let effects: Vec<&crate::syntax::ast::EffectRef> = asts
+            .iter()
+            .filter(|module| module.file == file)
+            .flat_map(|module| &module.decls)
+            .filter_map(|decl| {
+                if let crate::syntax::ast::Item::Fn(function) = &decl.item {
+                    function.uses.as_ref()
+                } else {
+                    None
+                }
+            })
+            .flat_map(|uses| &uses.effects)
+            .collect();
+        assert_eq!(effects.len(), 2, "{effects:?}");
+        for effect in &effects {
+            assert!(index.has_name_node(effect.id));
+            for name in &effect.path {
+                let sites = index
+                    .names(file)
+                    .iter()
+                    .filter(|site| site.span == name.span)
+                    .count();
+                assert_eq!(sites, 1, "{}", name.text);
+            }
+        }
+        // 名前の位置は重ならない
+        let names = index.names(file);
+        assert!(
+            names
+                .windows(2)
+                .all(|pair| pair[0].span.end <= pair[1].span.start),
+            "{names:?}"
+        );
+    }
+
+    #[test]
+    fn names_resolved_before_a_name_error_can_be_found() {
+        // 名前の解決の誤りで止まっても、解決できた名前は位置で引ける
+        let snapshot = program(
+            "function helper(count: Integer) -> Integer\n  return count + missing\nend function\n",
+        );
+        assert_eq!(snapshot.stage(), crate::ide::Stage::Resolve);
+        let found = resolve_position(&snapshot, "main.bnt", 2, Some(10));
+        let PositionResolution::Name { binding, .. } = found else {
+            panic!("{found:?}");
+        };
+        let partial = snapshot
+            .result
+            .ide
+            .as_ref()
+            .unwrap()
+            .partial
+            .as_ref()
+            .unwrap();
+        let resolved = partial.resolved.as_ref().unwrap();
+        assert_eq!(
+            resolved.bindings.get(binding.unwrap()).unwrap().name,
+            "count"
+        );
+        // 解決できなかった名前は、名前の位置にあるが束縛を持たない
+        let missing = resolve_position(&snapshot, "main.bnt", 2, Some(18));
+        assert!(
+            matches!(missing, PositionResolution::Name { binding: None, .. }),
+            "{missing:?}"
+        );
     }
 }
 
@@ -1494,10 +1826,9 @@ end implement
             found(&snapshots, "Describe.Describe[Integer].describe"),
             integer
         );
-        // 型の変数は名前を問わず一対一に当てる
+        // 実装の型引数の名前は型の変数として一対一に当てる
         assert_eq!(found(&snapshots, "Describe[List[T]].describe"), list);
-        assert_eq!(found(&snapshots, "Describe[List[U]].describe"), list);
-        assert_eq!(found(&snapshots, "Describe[Map[A, B]].describe"), map);
+        assert_eq!(found(&snapshots, "Describe[Map[K, V]].describe"), map);
         // 型の構成子の名前だけ
         assert_eq!(found(&snapshots, "Describe[List].describe"), list);
         assert_eq!(found(&snapshots, "Describe[Map].describe"), map);
@@ -1505,12 +1836,200 @@ end implement
             // 具体の型を書いたときは、型の変数を持つ実装を具体化して合わせない
             "Describe[List[Integer]].describe",
             // 一対一でない対応
-            "Describe[Map[A, A]].describe",
+            "Describe[Map[K, K]].describe",
+            // 実装の型引数でない名前は、型の名前として引く
+            "Describe[List[U]].describe",
+            "Describe[Map[A, B]].describe",
             "Describe[Boolean].describe",
             "Describe[Integer].missing",
             "Missing[Integer].describe",
             // 型として読めない字面
             "Describe[List[,]].describe",
+        ] {
+            assert_eq!(
+                resolve(&snapshots, text),
+                NameResolution::NotFound,
+                "{text}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_program_that_went_further_answers_for_implementation_functions() {
+        // 入口のファイルが型の誤りで止まり、仮の入口が通れば、仮の入口のプログラムで答える
+        let snapshots = vec![
+            snapshot(
+                Some("tests/describe_test.bnt"),
+                &[
+                    (
+                        "tests/describe_test.bnt",
+                        "import Lib.Describe\n\nfunction one() -> Integer\n  return \"x\"\nend function\n",
+                    ),
+                    ("Lib/Describe.bnt", DESCRIBE),
+                ],
+            ),
+            snapshot(
+                None,
+                &[
+                    ("\0workspace", "import Lib.Describe as M1\n"),
+                    ("Lib/Describe.bnt", DESCRIBE),
+                ],
+            ),
+        ];
+        assert_eq!(
+            snapshots.first().unwrap().stage(),
+            crate::ide::Stage::Typecheck
+        );
+        let NameResolution::Found(candidate) = resolve(&snapshots, "Describe[Integer].describe")
+        else {
+            panic!("not found");
+        };
+        assert_eq!(candidate.snapshot, 1);
+    }
+
+    const USERS: &str = "import Lib.A
+import Lib.B
+import Benitoite.Unofficial.Scope
+
+public trait Describe[T]
+  function describe(value: T) -> String
+end trait
+
+implement Describe[Integer]
+  function describe(value: Integer) -> String
+    return \"integer\"
+  end function
+end implement
+
+implement[T] Describe[List[T]]
+  function describe(value: List[T]) -> String
+    return \"list\"
+  end function
+end implement
+
+implement Describe[A.User]
+  function describe(value: A.User) -> String
+    return \"a\"
+  end function
+end implement
+
+implement Describe[B.User]
+  function describe(value: B.User) -> String
+    return \"b\"
+  end function
+end implement
+
+implement Describe[Scope.PathIn[\"/data/**\"]]
+  function describe(value: Scope.PathIn[\"/data/**\"]) -> String
+    return \"path\"
+  end function
+end implement
+";
+
+    fn users() -> Vec<Snapshot> {
+        let user = "public record User\n  name: String\nend record\n";
+        let snapshot = snapshot(
+            None,
+            &[
+                (
+                    "\0workspace",
+                    "import Lib.A as M1\nimport Lib.B as M2\nimport Lib.Describe as M3\nimport Lib.T as M4\n",
+                ),
+                ("Lib/A.bnt", user),
+                ("Lib/B.bnt", user),
+                ("Lib/Describe.bnt", USERS),
+                // 実装の型引数と同じ名前の型が、別のファイルにある
+                ("Lib/T.bnt", "public data T\n  Made(Integer)\nend data\n"),
+            ],
+        );
+        assert_eq!(
+            snapshot.stage(),
+            crate::ide::Stage::Checked,
+            "{:?}",
+            snapshot.result.diagnostics
+        );
+        vec![snapshot]
+    }
+
+    #[test]
+    fn written_type_names_are_type_parameters_or_visible_types() {
+        let snapshots = users();
+        let line = |text: &str| found(&snapshots, text).1;
+        // 実装の型引数と同じ名前は型の変数として当てる
+        assert_eq!(line("Describe[List[T]].describe"), 16);
+        assert_eq!(line("Describe[List].describe"), 16);
+        // 修飾した型の名前は修飾の段まで比べる
+        assert_eq!(line("Describe[A.User].describe"), 22);
+        assert_eq!(line("Describe[Lib.A.User].describe"), 22);
+        assert_eq!(line("Describe[B.User].describe"), 28);
+        assert_eq!(line("Describe[Integer].describe"), 10);
+        assert_eq!(line("Describe[Integer.Integer].describe"), 10);
+        // 範囲の引数は字面で合わせる
+        assert_eq!(line("Describe[Scope.PathIn[\"/data/**\"]].describe"), 34);
+        // 型の構成子の名前だけなら、範囲の引数を問わない
+        assert_eq!(line("Describe[Scope.PathIn].describe"), 34);
+        let NameResolution::Ambiguous(users) = resolve(&snapshots, "Describe[User].describe")
+        else {
+            panic!("not ambiguous");
+        };
+        assert_eq!(users.len(), 2);
+        for text in [
+            // 実装の型引数でも見える型でもない名前
+            "Describe[List[NoSuchType]].describe",
+            "Describe[List[U]].describe",
+            // 修飾の段が違う
+            "Describe[Wrong.Integer].describe",
+            "Describe[Wrong.User].describe",
+            "Describe[C.User].describe",
+            // 範囲の引数が違う
+            "Describe[Scope.PathIn[\"/other/**\"]].describe",
+            "Describe[Wrong.PathIn].describe",
+        ] {
+            assert_eq!(
+                resolve(&snapshots, text),
+                NameResolution::NotFound,
+                "{text}"
+            );
+        }
+    }
+
+    #[test]
+    fn function_types_compare_their_effects() {
+        let fns = "public trait Describe[T]
+  function describe(value: T) -> String
+end trait
+
+implement Describe[List[function(x: Integer) -> Integer uses IO.All]]
+  function describe(value: List[function(x: Integer) -> Integer uses IO.All]) -> String
+    return \"effectful\"
+  end function
+end implement
+";
+        let snapshots = vec![snapshot(
+            None,
+            &[
+                ("\0workspace", "import Lib.Fns as M1\n"),
+                ("Lib/Fns.bnt", fns),
+            ],
+        )];
+        let NameResolution::Found(candidate) = resolve(
+            &snapshots,
+            "Describe[List[function(x: Integer) -> Integer uses IO.All]].describe",
+        ) else {
+            panic!(
+                "{:?} {:?}",
+                resolve(
+                    &snapshots,
+                    "Describe[List[function(x: Integer) -> Integer uses IO.All]].describe"
+                ),
+                snapshots.first().unwrap().result.diagnostics
+            );
+        };
+        assert_eq!(candidate.key, "Lib/Fns.bnt");
+        for text in [
+            "Describe[List[function(x: Integer) -> Integer]].describe",
+            "Describe[List[function(x: Integer) -> Integer uses IO.Console]].describe",
+            "Describe[List[function(y: Integer) -> Integer uses IO.All]].describe",
         ] {
             assert_eq!(
                 resolve(&snapshots, text),
@@ -1612,5 +2131,69 @@ mod relocate {
             &[("Lib/Price.bnt", "public const rate: Integer = missing\n")],
         );
         assert_eq!(found, [(Some(DiagCode::E0301), WorkspaceDiagnostic::Kept)]);
+    }
+
+    fn workspace_snapshot(entry: Option<&str>, files: &[(&str, &str)]) -> Snapshot {
+        let all: Vec<(&str, &[u8])> = files
+            .iter()
+            .map(|(path, text)| (*path, text.as_bytes()))
+            .collect();
+        let (spec, fs) = memory_entry_with_form(&all, EntryForm::Project);
+        let request = CheckRequest {
+            ide: true,
+            ..CheckRequest::without_overrides(CheckOptions {
+                require_main: false,
+                deny_warnings: false,
+            })
+        };
+        let result = check_reachable_with_details(&spec, &fs, request).0;
+        Snapshot::new(entry.map(str::to_owned), result)
+    }
+
+    #[test]
+    fn only_the_workspace_entry_has_its_diagnostics_moved() {
+        // 入口のファイルのプログラムの診断は、仮の入口の扱いをしない
+        let snapshot = workspace_snapshot(
+            Some("main.bnt"),
+            &[("main.bnt", "import Lib.Missing\n"), PRICE],
+        );
+        let codes: Vec<_> = snapshot
+            .result
+            .diagnostics
+            .iter()
+            .map(|diagnostic| (diagnostic.code, classify(&snapshot, diagnostic)))
+            .collect();
+        assert_eq!(codes, [(Some(DiagCode::E0318), WorkspaceDiagnostic::Kept)]);
+    }
+
+    #[test]
+    fn warnings_and_internal_errors_at_the_workspace_entry() {
+        use crate::base::{BytePos, Span};
+        use crate::diag::{DiagBuilder, ReportKind, Severity};
+        let snapshot =
+            workspace_snapshot(None, &[("\0workspace", "import Lib.Price as M1\n"), PRICE]);
+        assert!(snapshot.result.diagnostics.is_empty());
+        let span = Span {
+            file: snapshot.entry_file().unwrap(),
+            start: BytePos(7),
+            end: BytePos(16),
+        };
+        // 仮の入口を指す警告は捨てる
+        let warning = DiagBuilder::new(DiagCode::W0301)
+            .arg("name", "Lib.Price")
+            .primary(span)
+            .build();
+        assert_eq!(warning.severity, Severity::Warning);
+        assert_eq!(classify(&snapshot, &warning), WorkspaceDiagnostic::Dropped);
+        // 処理系の不具合は、符号によらず `ide` の不具合として示す
+        let internal = DiagBuilder::new(DiagCode::E0318)
+            .arg("module", "Lib.Price")
+            .kind(ReportKind::Internal)
+            .primary(span)
+            .build();
+        assert_eq!(
+            classify(&snapshot, &internal),
+            WorkspaceDiagnostic::Internal
+        );
     }
 }

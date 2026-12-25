@@ -697,6 +697,12 @@ fn relative_roots_keep_every_file_and_display_from_the_written_root() {
             "{root:?}"
         );
         assert_eq!(plan.display("Lib/Price.bnt"), shown);
+        // 表示のパスは、そのまま位置の形の対象に渡せる
+        assert_eq!(
+            plan.target_file(cwd, shown).unwrap(),
+            "Lib/Price.bnt",
+            "{root:?}"
+        );
         let main = plan.entries.iter().find(|e| e.key == "main.bnt").unwrap();
         assert_eq!(
             main.spec.display_name,
@@ -873,6 +879,39 @@ fn module_files_skipped_by_dependency_failures_have_reasons() {
         ),
         workspace::CheckedSkips::default()
     );
+}
+
+#[test]
+fn a_module_file_at_the_root_named_after_a_failed_dependency_is_skipped() {
+    use benitoite_core::ide::MessageKind;
+
+    // 根の直下の `Dep.bnt`（モジュール `Dep`）の `import` も、読めなかった依存の別名で始まるので読まれない
+    let dir = shop();
+    dir.write(
+        "package.bnt",
+        "dependency Dep\npath \"missing\"\nend dependency\n",
+    );
+    dir.write(
+        "Dep.bnt",
+        "public function foo() -> Integer\n  return 1\nend function\n",
+    );
+    let plan = workspace::plan(Some(&dir.0)).unwrap();
+    let snapshots = workspace::check_all(&plan).unwrap();
+    let skips = plan.skipped_after_check(&snapshots);
+    let dep = plan.display("Dep.bnt");
+    assert_eq!(
+        skips.skipped,
+        [report::Skipped {
+            path: dep.clone(),
+            reason: workspace::SKIPPED_DEPENDENCY_ALIAS,
+        }]
+    );
+    let [message] = skips.messages.as_slice() else {
+        panic!("{:?}", skips.messages);
+    };
+    assert_eq!(message.kind, MessageKind::DependencyAliasFailed);
+    assert!(message.message.contains("`Dep`"), "{}", message.message);
+    assert_eq!(message.location, Some(workspace::file_start(&dep)));
 }
 
 // 集めた後に消えたモジュールのファイルの E0318 は、仮の入口の `import` の行から、そのファイルの

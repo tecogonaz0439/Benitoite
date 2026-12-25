@@ -26,8 +26,14 @@ pub enum NamePart {
     /// 修飾名の段（`index` は 0 から数える。`last` は最後の段か）。名前の式・型・エフェクト・型クラス・
     /// 構成子のパターン・`import` のパス。参照の表は最後の段の束縛だけを持つ（設計書 02-04「Bindings and tables」）
     Segment { index: u32, last: bool },
-    /// ノードが宣言した名前（関数・引数・パターンの変数・欄・構成子など）
+    /// ノードが宣言した名前（関数・定数・型・構成子・欄・型クラスとそのメソッド・エフェクトとその操作・
+    /// 実装の中の関数・`bind` と `with` とパターンの変数）
     Declared,
+    /// ノードが宣言した仮引数・型引数・節の引数の名前（関数・メソッド・操作・ラムダ・別名の引数、
+    /// 型引数・エフェクトの変数・範囲の引数、`handle` の節の引数）
+    Parameter,
+    /// `match` の腕の二つ目から後の選択肢の変数。名前解決は一つ目の選択肢の変数への参照として扱う
+    AlternativeVariable,
     /// `import` の `as` の名前
     ImportAlias,
     /// 呼び出しの引数のラベル。`arg` はソースの引数の順の番号（ノードは呼び出し）
@@ -57,10 +63,14 @@ pub struct PreExpansionIndex {
     /// 展開の前の束縛の番号の次の番号。展開が作った束縛は、これ以上の番号を持つ
     /// （番号は増やすだけで振る）
     first_expanded_binding: u32,
-    /// ファイルごとの名前の位置。名前の始まりの順に並ぶ（名前は重ならない）
+    /// ファイルごとの名前の位置。名前の始まりの順に並ぶ（名前は重ならない。構文解析が一つの名前から
+    /// 作った複数のノードは、最初のノードの名前の位置一つにまとめる）
     names: BTreeMap<FileId, Vec<NameSite>>,
-    /// 名前を持つノード
+    /// 名前を持つノード（まとめた名前の位置の、ほかのノードを含む）
     name_nodes: BTreeSet<NodeId>,
+    /// 実装の中の関数の宣言のノード → その関数から型クラスのメソッドへの参照のノード。参照のノードは
+    /// 宣言と同じ名前の位置を持つので、名前の位置の一覧に入れず、宣言と組にして持つ
+    impl_refs: BTreeMap<NodeId, NodeId>,
 }
 
 impl PreExpansionIndex {
@@ -79,6 +89,12 @@ impl PreExpansionIndex {
                 Some(((span.file, span.start, span.end), id))
             })
             .collect();
+        let mut name_nodes: BTreeSet<NodeId> = collector
+            .sites
+            .iter()
+            .filter_map(|site| site.node)
+            .collect();
+        name_nodes.extend(collector.impl_refs.values().copied());
         let mut names: BTreeMap<FileId, Vec<NameSite>> = BTreeMap::new();
         for mut site in collector.sites {
             if site.part == NamePart::FnTypeParam {
@@ -89,18 +105,18 @@ impl PreExpansionIndex {
             names.entry(site.span.file).or_default().push(site);
         }
         for sites in names.values_mut() {
+            // 構文解析は `File.Read["/a", "/b"]` を同じ名前の位置の二つのエフェクトに分けるので、
+            // 同じ位置と役割の名前は最初のノードの一つにまとめる（並べ替えは安定なので、最初のノードが残る）
             sites.sort_by_key(|site| (site.span.start, site.span.end));
-            sites.dedup();
+            sites.dedup_by(|later, earlier| {
+                later.span == earlier.span && later.part == earlier.part
+            });
         }
-        let name_nodes = names
-            .values()
-            .flatten()
-            .filter_map(|site| site.node)
-            .collect();
         Self {
             first_expanded_binding: ids.binding_count(),
             names,
             name_nodes,
+            impl_refs: collector.impl_refs,
         }
     }
 
@@ -124,10 +140,15 @@ impl PreExpansionIndex {
         (pos < site.span.end).then_some(site)
     }
 
-    /// ノードが持つ名前（修飾名なら全ての段）。参照の表を逆に引くとき、展開の前からある名前の
-    /// ノードに限るために使う。
+    /// ノードが名前（修飾名なら全ての段）か引数のラベルを持つか。参照の表を逆に引くとき、展開の前から
+    /// ある名前のノードに限るために使う。実装の中の関数から型クラスのメソッドへの参照のノードも含む。
     pub fn has_name_node(&self, node: NodeId) -> bool {
         self.name_nodes.contains(&node)
+    }
+
+    /// 実装の中の関数の宣言のノード `decl` の、型クラスのメソッドへの参照のノード。
+    pub fn impl_reference(&self, decl: NodeId) -> Option<NodeId> {
+        self.impl_refs.get(&decl).copied()
     }
 }
 
@@ -135,6 +156,7 @@ impl PreExpansionIndex {
 #[derive(Default)]
 struct Collector {
     sites: Vec<NameSite>,
+    impl_refs: BTreeMap<NodeId, NodeId>,
 }
 
 impl Collector {
@@ -237,6 +259,7 @@ impl Collector {
                 self.class(&decl.class);
                 self.ty(&decl.target);
                 for function in &decl.fns {
+                    self.impl_refs.insert(function.decl.id, function.id);
                     self.function(&function.decl);
                 }
             }
@@ -259,7 +282,7 @@ impl Collector {
 
     fn type_params(&mut self, params: &[TypeParamDecl]) {
         for param in params {
-            self.push(param.name.span, Some(param.id), NamePart::Declared);
+            self.push(param.name.span, Some(param.id), NamePart::Parameter);
             for constraint in &param.constraints {
                 match constraint {
                     ConstraintRef::Class(class) => self.class(class),
@@ -275,7 +298,7 @@ impl Collector {
 
     fn params(&mut self, params: &[Param]) {
         for param in params {
-            self.push(param.name.span, Some(param.id), NamePart::Declared);
+            self.push(param.name.span, Some(param.id), NamePart::Parameter);
             if let Some(ty) = &param.ty {
                 self.ty(ty);
             }
@@ -352,7 +375,7 @@ impl Collector {
         for stmt in &block.stmts {
             match stmt {
                 Stmt::Bind(bind) => {
-                    self.pattern(&bind.pattern);
+                    self.pattern(&bind.pattern, false);
                     if let Some(ty) = &bind.ty {
                         self.ty(ty);
                     }
@@ -428,8 +451,8 @@ impl Collector {
             Expr::Match(matched) => {
                 self.expr(&matched.scrutinee);
                 for arm in &matched.arms {
-                    for pattern in &arm.patterns {
-                        self.pattern(pattern);
+                    for (index, pattern) in arm.patterns.iter().enumerate() {
+                        self.pattern(pattern, index > 0);
                     }
                     if let Some(guard) = &arm.guard {
                         self.expr(guard);
@@ -475,7 +498,7 @@ impl Collector {
                     self.path(clause.op.id, &clause.op.path);
                     for param in &clause.params {
                         if let Some(name) = &param.name {
-                            self.push(name.span, Some(param.id), NamePart::Declared);
+                            self.push(name.span, Some(param.id), NamePart::Parameter);
                         }
                     }
                     self.block(&clause.body);
@@ -502,36 +525,42 @@ impl Collector {
         }
     }
 
+    // `alternative` は `match` の腕の二つ目から後の選択肢の中か。
     #[inline(never)]
-    fn pattern(&mut self, pattern: &Pattern) {
+    fn pattern(&mut self, pattern: &Pattern, alternative: bool) {
+        let declared = if alternative {
+            NamePart::AlternativeVariable
+        } else {
+            NamePart::Declared
+        };
         match pattern {
             Pattern::Wildcard(_)
             | Pattern::Lit(_)
             | Pattern::Unit(_)
             | Pattern::Range(_)
             | Pattern::Error(_) => {}
-            Pattern::Var(var) => self.push(var.name.span, Some(var.id), NamePart::Declared),
+            Pattern::Var(var) => self.push(var.name.span, Some(var.id), declared),
             Pattern::Ctor(ctor) => {
                 self.path(ctor.id, &ctor.path);
                 for arg in &ctor.args {
-                    self.pattern(arg);
+                    self.pattern(arg, alternative);
                 }
             }
             Pattern::Record(record) => {
                 self.path(record.id, &record.path);
                 for field in &record.fields {
                     self.push(field.name.span, Some(field.id), NamePart::Field);
-                    self.pattern(&field.pattern);
+                    self.pattern(&field.pattern, alternative);
                 }
             }
             Pattern::List(list) => {
                 for pattern in list.before.iter().chain(&list.after) {
-                    self.pattern(pattern);
+                    self.pattern(pattern, alternative);
                 }
                 if let Some(rest) = &list.rest
                     && let Some(name) = &rest.name
                 {
-                    self.push(name.span, Some(rest.id), NamePart::Declared);
+                    self.push(name.span, Some(rest.id), declared);
                 }
             }
         }

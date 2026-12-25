@@ -1,7 +1,8 @@
 //! 位置の形の対象（`path:line:column` と `path:line`）を、展開の前の索引の名前に引き当てる。
 //!
-//! 位置が名前の範囲に入るかは半開区間（`start <= pos < end`）で決める。`path:line` はその行の
-//! 宣言の名前だけを対象にし、複数あれば候補を返す（設計の 1.1 節「位置と名前の指し方」）。
+//! 位置が名前の範囲に入るかは半開区間（`start <= pos < end`）で決める。`path:line` はその行で始まる
+//! 宣言の名前だけを対象にし、複数あれば候補を返す。仮引数・型引数・節の引数と、`match` の腕の二つ目
+//! から後の選択肢の変数（一つ目の選択肢の変数を指す）は数えない。
 
 use crate::base::{BindingId, FileId};
 use crate::resolve::ResolveOutput;
@@ -60,7 +61,8 @@ pub fn resolve_position(
     }
 }
 
-// 行の中で始まる、宣言した名前（関数・定数・型・構成子・欄・メソッド・操作・引数・局所の変数）。
+// 行の中で始まる、宣言した名前（関数・定数・型・構成子・欄・型クラスとそのメソッド・エフェクトとその操作・
+// 実装の中の関数・`bind` と `with` とパターンの変数）。仮引数・型引数・節の引数は数えない。
 fn declared_on_line(
     index: &PreExpansionIndex,
     file: FileId,
@@ -83,18 +85,28 @@ fn found(site: NameSite, resolved: &ResolveOutput) -> PositionResolution {
             .get(node)
             .or_else(|| resolved.decls.get(node))
             .copied(),
-        (NamePart::Declared | NamePart::ImportAlias | NamePart::RefinementBinder, Some(node)) => {
-            resolved
-                .decls
-                .get(node)
-                .or_else(|| resolved.refs.get(node))
-                .copied()
-        }
-        (NamePart::Field, Some(node)) => resolved.refs.get(node).copied(),
+        (
+            NamePart::Declared
+            | NamePart::Parameter
+            | NamePart::ImportAlias
+            | NamePart::RefinementBinder,
+            Some(node),
+        ) => resolved
+            .decls
+            .get(node)
+            .or_else(|| resolved.refs.get(node))
+            .copied(),
+        (NamePart::AlternativeVariable | NamePart::Field, Some(node)) => resolved
+            .refs
+            .get(node)
+            .or_else(|| resolved.decls.get(node))
+            .copied(),
         (NamePart::Segment { last: false, .. } | NamePart::Label { .. }, _)
         | (
             NamePart::Segment { .. }
             | NamePart::Declared
+            | NamePart::Parameter
+            | NamePart::AlternativeVariable
             | NamePart::ImportAlias
             | NamePart::RefinementBinder
             | NamePart::Field,
@@ -104,7 +116,8 @@ fn found(site: NameSite, resolved: &ResolveOutput) -> PositionResolution {
     PositionResolution::Name { site, binding }
 }
 
-// 展開の前の索引と名前解決の出力。索引は名前解決を誤りなく通って展開まで進んだプログラムだけが持つ。
+// 展開の前の索引と名前解決の出力。索引は名前解決まで進んだプログラムが持つ（名前解決の誤りで止まった
+// プログラムも、解決できた名前を引ける）。
 fn tables(snapshot: &Snapshot) -> Option<(&PreExpansionIndex, &ResolveOutput)> {
     let stages = snapshot.result.ide.as_ref()?;
     let index = stages.index.as_ref()?;

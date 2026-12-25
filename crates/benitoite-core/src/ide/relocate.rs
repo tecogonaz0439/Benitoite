@@ -1,4 +1,4 @@
-//! 仮の入口を指す診断の扱い（設計の 2.1 節「仮の入口を指す診断」）。
+//! 全てのモジュールのファイルを読む仮の入口のプログラムで、仮の入口を指す診断の扱い。
 //!
 //! 仮の入口は `ide` が作る文（`import <モジュール> as M<n>` を 1 行に一つ）なので、その位置を主の位置にする
 //! 診断を次の三つに分ける。
@@ -10,7 +10,7 @@
 //!
 //! 仮の入口の位置を指さない診断は、そのまま示す。
 
-use crate::diag::{DiagCode, Diagnostic, Severity};
+use crate::diag::{DiagCode, Diagnostic, ReportKind, Severity};
 
 use super::snapshot::Snapshot;
 
@@ -33,12 +33,21 @@ pub enum WorkspaceDiagnostic {
 
 /// 仮の入口のプログラム `snapshot` の診断 `diagnostic` を分ける。仮の入口の本文の行は、仮の入口を
 /// 作ったときの `import` の順に並ぶ。
+/// 入口のファイルのプログラムの診断は、全て `Kept` とする。
 pub fn classify(snapshot: &Snapshot, diagnostic: &Diagnostic) -> WorkspaceDiagnostic {
+    // 入口のファイルのプログラムの入口は利用者のファイルなので、そのまま示す
+    if snapshot.entry.is_some() {
+        return WorkspaceDiagnostic::Kept;
+    }
     let (Some(entry), Some(primary)) = (snapshot.entry_file(), diagnostic.primary.as_ref()) else {
         return WorkspaceDiagnostic::Kept;
     };
     if primary.span.file != entry {
         return WorkspaceDiagnostic::Kept;
+    }
+    // 処理系の不具合は、符号によらず `ide` の不具合として示す
+    if diagnostic.kind == ReportKind::Internal {
+        return WorkspaceDiagnostic::Internal;
     }
     if diagnostic.severity != Severity::Error {
         return WorkspaceDiagnostic::Dropped;
