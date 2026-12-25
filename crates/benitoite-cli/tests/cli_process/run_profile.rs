@@ -553,7 +553,7 @@ fn every_way_a_run_ends_writes_one_profile_with_the_unchanged_exit_status() {
 
 // `FIB` の時間の標本の列の名前を確かめる。タスクの走っていない境の回収は `<gc>` の枠だけの列に記し
 // （設計書 02-08「Profiler sampling」の「Collection outside a task」）、安全点の回収は列の葉に `<gc>` を一つ足す
-// （同「Collection」）。ほかの枠は `main` から始まる呼出しの列で、`main`・`fib` と、切った所の `<truncated m>`
+// （同節の「Collection」）。ほかの枠は `main` から始まる呼出しの列で、`main`・`fib` と、切った所の `<truncated m>`
 // だけである（06-01「Profiler options」）。どの構成でも回収は起こりうるので、構成で分けない。
 fn check_fib_sample_stack(frames: &[&str]) -> Result<(), &'static str> {
     if frames == ["<gc>"] {
@@ -767,6 +767,88 @@ fn stacks_left_with_only_helper_frames_are_kept_in_json_and_not_written_as_folde
     assert_eq!(
         fs::read_to_string(directory.path().join("p.json")).unwrap(),
         "List.forEach 1\nmain 1\n"
+    );
+}
+
+// 関門: プロファイルのパスは通常のファイルに限らない。`run` を書かない起動から `/dev/null` へ書け、FIFO は読み手が
+// 開くまで開くところで待ってから、一つのプロファイルを書く（設計書 06-01「Profiler options」）。
+#[cfg(unix)]
+#[test]
+fn profiles_are_written_to_the_null_device_and_to_a_fifo() {
+    use std::io::Read;
+    use std::time::{Duration, Instant};
+    let directory = TestDirectory::new();
+    directory.write("main.bnt", MAIN);
+    let output = command()
+        .current_dir(directory.path())
+        .args(["--profiler-output=/dev/null", "main.bnt"])
+        .output()
+        .unwrap();
+    assert_eq!(exit_code(&output), 0, "{output:?}");
+    assert!(output.stdout.is_empty(), "{output:?}");
+    assert!(output.stderr.is_empty(), "{output:?}");
+
+    let fifo = directory.path().join("p.fifo");
+    assert!(
+        Command::new("mkfifo")
+            .arg(&fifo)
+            .status()
+            .unwrap()
+            .success()
+    );
+    let mut child = command()
+        .current_dir(directory.path())
+        .args(["run", "--profiler-output=p.fifo", "main.bnt"])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    std::thread::sleep(Duration::from_millis(300));
+    let ended_without_reader = child.try_wait().unwrap();
+    let path = fifo.clone();
+    let reader = std::thread::spawn(move || {
+        let mut bytes = Vec::new();
+        fs::File::open(path)
+            .unwrap()
+            .read_to_end(&mut bytes)
+            .unwrap();
+        bytes
+    });
+    let started = Instant::now();
+    let killed = loop {
+        if child.try_wait().unwrap().is_some() {
+            break false;
+        }
+        if started.elapsed() >= Duration::from_secs(60) {
+            child.kill().unwrap();
+            break true;
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    };
+    // 子が開かずに終わったときも読み手が待ち続けないよう、読み書きで開いて閉じる（FIFO を読み書きで開くのは
+    // 待たない）。読み手が読み終えた後なら何も起きない。
+    drop(
+        fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open(&fifo)
+            .unwrap(),
+    );
+    let bytes = reader.join().unwrap();
+    let output = child.wait_with_output().unwrap();
+    assert!(!killed, "the run did not end within 60 s: {output:?}");
+    assert!(
+        ended_without_reader.is_none(),
+        "the run ended before a reader opened the FIFO: {output:?}"
+    );
+    assert_eq!(exit_code(&output), 0, "{output:?}");
+    assert!(output.stderr.is_empty(), "{output:?}");
+    assert_eq!(bytes.last(), Some(&b'\n'), "a run profile ends with LF");
+    let profile: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(profile["kind"], "runProfile");
+    assert_eq!(
+        profile["end"],
+        json!({"kind": "completed", "exitStatus": 0})
     );
 }
 

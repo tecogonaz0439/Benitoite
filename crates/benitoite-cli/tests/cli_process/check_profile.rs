@@ -411,3 +411,53 @@ fn implementation_methods_have_method_rows_with_their_steps() {
         "{profile}"
     );
 }
+
+// 関門: 合流の候補の述語で型検査を繰り返す本体（`y` の合流が最初の検査で `needPos` の義務を満たさず、候補の
+// 述語 `0 < v` で検査し直す）も、一つの本体の行を持ち、段の名前は一度ずつ現れる。捨てた最初の検査の問い合わせ
+// は `work` にだけ数え、採った歩数には数えない。同じ本体に型の注釈を付けて繰り返しを無くすと、二つは等しい
+// （設計書 06-01「Check profile」の `bodies` と段の名前、02-05「Candidate predicate inference for type arguments
+// and lambda parameters」）。
+#[test]
+fn bodies_checked_again_with_candidate_predicates_keep_one_row() {
+    let text = "function needPos(n: Integer{v | 0 < v}) -> Unit\n  return ()\nend function\nfunction pick(c: Boolean) -> Integer\n  bind y <- if c then 1 else 2 end if\n  needPos(n: y)\n  return y\nend function\nfunction main() -> Unit\n  bind _ <- pick(true)\nend function\n";
+    let annotated = text.replace("bind y <- ", "bind y: Integer{v | 0 < v} <- ");
+    for (source, retried) in [(text.to_string(), true), (annotated, false)] {
+        let directory = script("main.bnt", &source);
+        let output = check_in(
+            directory.path(),
+            &["--report=json", "--profiler-output=c.json", "main.bnt"],
+        );
+        assert_eq!(exit_code(&output), 0, "{output:?}");
+        let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(report["status"], "ok", "{report}");
+        let profile = read(directory.path(), "c.json");
+        let (adopted, work) = assert_shape(&profile, "pick");
+        assert_eq!(json!(adopted), report["proofSteps"]["totalUsed"]);
+        assert_eq!(json!(work), report["proofSteps"]["work"]["totalUsed"]);
+        let stages = names(&profile["stages"], "name");
+        let mut unique = stages.clone();
+        unique.sort_unstable();
+        unique.dedup();
+        assert_eq!(unique.len(), stages.len(), "{profile}");
+        let mut symbols: Vec<&str> = profile["bodies"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|body| body["library"] == false)
+            .map(|body| body["symbol"].as_str().unwrap())
+            .collect();
+        symbols.sort_unstable();
+        assert_eq!(symbols, ["main", "needPos", "pick"], "{profile}");
+        let steps = &row(&profile, "pick")["steps"];
+        let (used, all) = (
+            steps["adopted"].as_u64().unwrap(),
+            steps["work"].as_u64().unwrap(),
+        );
+        assert!(used > 0, "{profile}");
+        if retried {
+            assert!(all > used, "{profile}");
+        } else {
+            assert_eq!(all, used, "{profile}");
+        }
+    }
+}
