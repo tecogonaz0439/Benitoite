@@ -210,8 +210,24 @@ impl Resolver<'_> {
         }
     }
 
+    // 構築器の修飾名の先頭の段（`SB.append(...)`・`b: SB` の `SB`）は `raw_name` を通らないので、
+    // `builder_special` が受けた名前の先頭の段の束縛を、段ごとの参照の表に書く。引き方は
+    // `builder_special` と同じ `upper` である。表はコードの探索の検査のときだけあり、ほかの検査では何もしない。
+    fn record_builder_head(&mut self, ctx: &Ctx, node: NodeId, path: &[Name]) {
+        if self.out.segment_refs.is_none() {
+            return;
+        }
+        let Some(first) = path.first() else {
+            return;
+        };
+        if let Some(id) = self.upper(ctx, &first.text, true) {
+            self.record_segment(node, 0, id);
+        }
+    }
+
     pub(super) fn builder_name(&mut self, ctx: &Ctx, node: NodeId, path: &[Name]) -> bool {
         if let Some(special) = self.builder_special(ctx, path) {
+            self.record_builder_head(ctx, node, path);
             if let (Some(first), Some(last)) = (path.first(), path.last()) {
                 let (code, help) = match special {
                     Special::Class(_) => (DiagCode::E0464, "copy"),
@@ -280,6 +296,14 @@ impl Resolver<'_> {
         let Some(Special::Class(class)) = self.builder_special(ctx, &t.path) else {
             return None;
         };
+        self.record_builder_head(ctx, t.id, &t.path);
+        // 初期化の呼び出し（`SB.new()`）の先頭の段も、`builder_expr` と `raw_name` を通らない
+        if let Expr::Call(c) = &stmt.value
+            && let Expr::Name(n) = c.callee.as_ref()
+            && self.builder_special(ctx, &n.path).is_some()
+        {
+            self.record_builder_head(ctx, n.id, &n.path);
+        }
         for arg in &t.args {
             // 構築器の注釈も本体の中の注釈なので、その位置で見える局所の値を
             // 値の文脈にする（設計書 02-04「Name lookup」）。
@@ -335,6 +359,7 @@ impl Resolver<'_> {
                     Some(Special::Operation(_, _))
                 )
             {
+                self.record_builder_head(ctx, n.id, &n.path);
                 self.out.diagnostics.push(
                     DiagBuilder::new(DiagCode::E0466)
                         .primary(pipe.span)
@@ -351,6 +376,7 @@ impl Resolver<'_> {
         let Some(Special::Operation(class, op)) = self.builder_special(ctx, &callee.path) else {
             return false;
         };
+        self.record_builder_head(ctx, callee.id, &callee.path);
         let Some(op) = op else {
             let holes = call.args.iter().any(|a| a.placeholder().is_some());
             let (code, help) = if holes {

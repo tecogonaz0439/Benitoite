@@ -175,6 +175,92 @@ pub fn declaration_key(snapshots: &[Snapshot], candidate: &Candidate) -> Option<
     key_of(modules, resolved, candidate.binding, &candidate.key)
 }
 
+/// 記号の名前（答えの記号の `module` と `qualifiedName` の欄）。
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct SymbolName {
+    /// 宣言したモジュールの名前。入口のファイルの宣言は `None`（ファイルで示す）。非公式のモジュールは
+    /// `Benitoite.Unofficial.<段>`、標準ライブラリの根の直下の名前は `Benitoite`
+    pub module: Option<String>,
+    /// 名前の形の対象として書ける修飾名。入口のファイルの宣言は宣言の名前だけ
+    pub qualified: String,
+}
+
+/// 宣言の正準の名前。名前の形の対象を引く表（[`resolve_name`] が使う表）から作るので、出した
+/// `qualified` を [`resolve_name`] に戻すと同じ宣言に当たる。束縛の表のモジュールの名前と宣言の名前の段を
+/// つないで作らないのは、標準ライブラリの名前の索引が、モジュールと同じ名前の型の中の名前を型の名前を
+/// 畳んだ名前（`Benitoite.Option.Some`）で持ち、モジュールの公開の名前に直に載せた操作
+/// （`Benitoite.Failure.raise`）を持つためである。非公式のモジュールは、prelude のもの（`Log`）を含めて
+/// `Benitoite.Unofficial.` に続けて書く。名前の形で引けない束縛（局所の束縛・実装の中の関数・モジュール）は
+/// `None`。
+pub fn symbol_name(snapshots: &[Snapshot], candidate: &Candidate) -> Option<SymbolName> {
+    let (modules, resolved) = tables(snapshots.get(candidate.snapshot)?)?;
+    let binding = resolved.bindings.get(candidate.binding)?;
+    let forms: Vec<QualifiedName> = qualified_names(modules, resolved)
+        .into_iter()
+        .filter(|(id, _)| *id == candidate.binding)
+        .map(|(_, name)| name)
+        .collect();
+    let root = is_stdlib_root(binding.kind);
+    let info = if root {
+        None
+    } else {
+        modules.get(binding.module)
+    };
+    // ワークスペースと依存のパッケージのファイル: モジュールの名前に宣言の名前の段を続ける
+    if let Some(info) = info
+        && matches!(
+            info.kind,
+            ModuleKind::Entry | ModuleKind::User | ModuleKind::Package
+        )
+    {
+        let (decl, _) = decl_path(resolved, candidate.binding, 0)?;
+        let module = (!info.name.0.is_empty()).then(|| info.name.0.join("."));
+        let qualified = info.name.0.iter().chain(&decl).cloned().collect::<Vec<_>>();
+        return Some(SymbolName {
+            module,
+            qualified: qualified.join("."),
+        });
+    }
+    // 標準ライブラリ: 名前の索引の名前（モジュールと同じ名前の型はモジュールの名前だけの形）のうち、
+    // 一番短いもの。同じ長さなら辞書の順で先のもの
+    let module_path: Vec<String> = match info {
+        Some(info) => info.name.0.clone(),
+        None => vec![STDLIB_ROOT.to_owned()],
+    };
+    let mut best: Option<Vec<String>> = None;
+    for form in &forms {
+        let path: Vec<String> = if form.module_only {
+            form.module.clone()
+        } else {
+            form.module.iter().chain(&form.decl).cloned().collect()
+        };
+        if best
+            .as_ref()
+            .is_none_or(|current| (path.len(), &path) < (current.len(), current))
+        {
+            best = Some(path);
+        }
+    }
+    let path = best?;
+    let unofficial =
+        is_unofficial(&module_path) && !path.get(1).is_some_and(|second| second == UNOFFICIAL);
+    let with_unofficial = |segments: &[String]| -> String {
+        if unofficial {
+            std::iter::once(STDLIB_ROOT)
+                .chain(std::iter::once(UNOFFICIAL))
+                .chain(segments.iter().skip(1).map(String::as_str))
+                .collect::<Vec<_>>()
+                .join(".")
+        } else {
+            segments.join(".")
+        }
+    };
+    Some(SymbolName {
+        module: Some(with_unofficial(&module_path)),
+        qualified: with_unofficial(&path),
+    })
+}
+
 /// 標準ライブラリの根の直下の束縛（根の名前 `Benitoite` と、組み込みの表でモジュールを持たない型と
 /// エフェクト `Unit`・`State`）か。名前の解決の表は、これらを最初の prelude のモジュールに置く。
 pub fn is_stdlib_root(kind: BindingKind) -> bool {

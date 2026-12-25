@@ -1,6 +1,6 @@
 # 型検査器
 
-> この文書は、[英語版](../../../design/02-impl/02-05-typechecker.md)（`docs/design/02-impl/02-05-typechecker.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-05-typechecker.md`（blob `e45170f19edc9bddea72679bd8bbfe65f05ed1e0`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/02-impl/02-05-typechecker.md)（`docs/design/02-impl/02-05-typechecker.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-05-typechecker.md`（blob `1f34979d78e2c194f796dca9148e8b00910b2748`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 

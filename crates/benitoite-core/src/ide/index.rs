@@ -10,6 +10,11 @@
 //! 名前の役割（修飾名の何段目か、宣言した名前か、引数のラベルか）を持つ。展開が足す参照（`here` の
 //! 呼び出しのノードからレコードの型への参照）は、呼び出しのノードが名前を持たないので索引に載らず、
 //! 参照を逆に引く対象から外れる。
+//!
+//! 参照の索引に使う表も同じ AST から作る: 名前を使う所のノードの位置（構文解析が一つの名前から作った
+//! 二つ目から後のノードの位置を含む）と使い方の種類、修飾名の段の位置、ノードを囲むトップレベルの宣言、
+//! 呼び出しの引数のラベル、関数・メソッド・操作の宣言の引数のノード。段ごとの参照の表は名前解決が作り、
+//! ここに移す。
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -57,6 +62,73 @@ pub struct NameSite {
     pub binding: Option<BindingId>,
 }
 
+/// 名前を使う所の使い方の種類（`references` の `role`）。
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+pub enum Role {
+    /// 呼び出しの呼び出し先の名前、パイプの右辺の名前、レコードと構成子の構築
+    Call,
+    /// 値の式の名前、レコードの構築の欄、`handle` の節の操作
+    Value,
+    /// 型の注釈・型引数・型クラスの制約の名前
+    Type,
+    /// パターンの構成子・欄・選択肢の変数
+    Pattern,
+    /// 呼び出しの引数のラベル
+    Label,
+    /// `import` の宣言
+    Import,
+    /// `implement` の頭の型クラスと型、実装の中の関数の名前（型クラスのメソッドへの参照）
+    Implementation,
+    /// 判定の関数の使用（構成子を対象にしたときに数える）
+    Tester,
+    /// `uses` に書いたエフェクト
+    Uses,
+    /// 篩型の述語の中の名前
+    Predicate,
+}
+
+impl Role {
+    /// JSON の `role` の値。
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Role::Call => "call",
+            Role::Value => "value",
+            Role::Type => "type",
+            Role::Pattern => "pattern",
+            Role::Label => "label",
+            Role::Import => "import",
+            Role::Implementation => "implementation",
+            Role::Tester => "tester",
+            Role::Uses => "uses",
+            Role::Predicate => "predicate",
+        }
+    }
+}
+
+/// ノードを囲む宣言。
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+pub enum Enclosing {
+    /// トップレベルの宣言（宣言のノード）。`test` は `@test` の属性を付けた関数か
+    /// （`benitoite test` が試験を集める決まりと同じ）
+    Decl { node: NodeId, test: bool },
+    /// `implement` の中。`function` は中の関数の宣言のノードで、頭（型クラスと型）なら `None`
+    Impl {
+        implement: NodeId,
+        function: Option<NodeId>,
+    },
+}
+
+/// 呼び出し先が名前の式（括弧を剥がした後）の呼び出し一つの、引数のラベル。
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct CallLabels {
+    /// 呼び出しのノード（型検査の `call_plans` の鍵）
+    pub call: NodeId,
+    /// 呼び出し先の名前のノード
+    pub callee: NodeId,
+    /// （ソースの引数の順の番号、ラベルの名前の範囲）
+    pub labels: Vec<(u32, Span)>,
+}
+
 /// 展開の前に控えた索引。
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct PreExpansionIndex {
@@ -71,11 +143,34 @@ pub struct PreExpansionIndex {
     /// 実装の中の関数の宣言のノード → その関数から型クラスのメソッドへの参照のノード。参照のノードは
     /// 宣言と同じ名前の位置を持つので、名前の位置の一覧に入れず、宣言と組にして持つ
     impl_refs: BTreeMap<NodeId, NodeId>,
+    /// 名前を使う所のノード → 参照の表が指す名前の位置（修飾名の最後の段、欄の名前、選択肢の変数、
+    /// 実装の中の関数の名前）。同じ位置の二つ目から後のノード（`File.Read["/a", "/b"]` の二つ目の
+    /// エフェクト）も持つ
+    ref_spans: BTreeMap<NodeId, Span>,
+    /// （修飾名のノード, 段の番号） → その段の名前の位置
+    segment_spans: BTreeMap<(NodeId, u32), Span>,
+    /// 修飾名のノード → 最後の段の番号
+    last_segments: BTreeMap<NodeId, u32>,
+    /// 段ごとの参照の表（名前解決が作る）: （修飾名のノード, 段の番号） → その段の束縛
+    segments: BTreeMap<(NodeId, u32), BindingId>,
+    /// 名前を持つノード → 使い方の種類
+    roles: BTreeMap<NodeId, Role>,
+    /// 名前を持つノード → 囲む宣言。モジュールの頭（`import`・ファイルの `uses`）のノードは持たない
+    enclosing: BTreeMap<NodeId, Enclosing>,
+    /// 呼び出し先が名前の式の呼び出しの、引数のラベル（呼び出しのノードの順）
+    calls: BTreeMap<NodeId, CallLabels>,
+    /// 関数・メソッド・操作・実装の中の関数の宣言のノード → 引数の宣言のノード（宣言の順）
+    decl_params: BTreeMap<NodeId, Vec<NodeId>>,
 }
 
 impl PreExpansionIndex {
     /// 展開を始める前の AST と番号の状態から、索引を作る。
-    pub(crate) fn before_expansion(ids: &IdGen, asts: &[Module], resolved: &ResolveOutput) -> Self {
+    pub(crate) fn before_expansion(
+        ids: &IdGen,
+        asts: &[Module],
+        resolved: &ResolveOutput,
+        segments: BTreeMap<(NodeId, u32), BindingId>,
+    ) -> Self {
         let mut collector = Collector::default();
         for module in asts {
             collector.module(module);
@@ -95,6 +190,34 @@ impl PreExpansionIndex {
             .filter_map(|site| site.node)
             .collect();
         name_nodes.extend(collector.impl_refs.values().copied());
+        // 名前を使う所の位置は、同じ位置の名前を一つにまとめる前の一覧から作る（まとめた二つ目から後の
+        // ノードも参照の表に載るため）
+        let mut ref_spans = collector.impl_ref_spans.clone();
+        let mut segment_spans = BTreeMap::new();
+        let mut last_segments = BTreeMap::new();
+        for site in &collector.sites {
+            let Some(node) = site.node else {
+                continue;
+            };
+            match site.part {
+                NamePart::Segment { index, last } => {
+                    segment_spans.insert((node, index), site.span);
+                    if last {
+                        last_segments.insert(node, index);
+                        ref_spans.insert(node, site.span);
+                    }
+                }
+                NamePart::Field | NamePart::AlternativeVariable => {
+                    ref_spans.insert(node, site.span);
+                }
+                NamePart::Declared
+                | NamePart::Parameter
+                | NamePart::ImportAlias
+                | NamePart::Label { .. }
+                | NamePart::RefinementBinder
+                | NamePart::FnTypeParam => {}
+            }
+        }
         let mut names: BTreeMap<FileId, Vec<NameSite>> = BTreeMap::new();
         for mut site in collector.sites {
             if site.part == NamePart::FnTypeParam {
@@ -117,7 +240,56 @@ impl PreExpansionIndex {
             names,
             name_nodes,
             impl_refs: collector.impl_refs,
+            ref_spans,
+            segment_spans,
+            last_segments,
+            segments,
+            roles: collector.roles,
+            enclosing: collector.enclosing,
+            calls: collector.calls,
+            decl_params: collector.decl_params,
         }
+    }
+
+    /// 名前を使う所のノード `node` の、参照の表が指す名前の位置。展開の前からある名前のノードでなければ
+    /// （展開が作ったノード、`SourceLocation.here()` の呼び出しのノード） `None`。
+    pub fn reference_span(&self, node: NodeId) -> Option<Span> {
+        self.ref_spans.get(&node).copied()
+    }
+
+    /// 修飾名のノードの `index` 段目の名前の位置。
+    pub fn segment_span(&self, node: NodeId, index: u32) -> Option<Span> {
+        self.segment_spans.get(&(node, index)).copied()
+    }
+
+    /// 修飾名のノードの最後の段の番号。
+    pub fn last_segment(&self, node: NodeId) -> Option<u32> {
+        self.last_segments.get(&node).copied()
+    }
+
+    /// 段ごとの参照の表（（修飾名のノード, 段の番号） → 束縛）。
+    pub fn segments(&self) -> &BTreeMap<(NodeId, u32), BindingId> {
+        &self.segments
+    }
+
+    /// 名前を持つノードの使い方の種類。
+    pub fn role(&self, node: NodeId) -> Option<Role> {
+        self.roles.get(&node).copied()
+    }
+
+    /// ノードを囲む宣言。
+    pub fn enclosing(&self, node: NodeId) -> Option<Enclosing> {
+        self.enclosing.get(&node).copied()
+    }
+
+    /// 呼び出し先が名前の式の呼び出しと、その引数のラベル。
+    pub fn calls(&self) -> impl Iterator<Item = &CallLabels> {
+        self.calls.values()
+    }
+
+    /// 関数・メソッド・操作・実装の中の関数の宣言のノードの、引数の宣言のノード。
+    pub fn decl_params(&self, decl: NodeId) -> Option<&[NodeId]> {
+        self.decl_params.get(&decl).map(Vec::as_slice)
     }
 
     /// 展開が作った束縛（隠れた局所の束縛と、展開が足した欄の束縛）か。
@@ -157,16 +329,56 @@ impl PreExpansionIndex {
 struct Collector {
     sites: Vec<NameSite>,
     impl_refs: BTreeMap<NodeId, NodeId>,
+    impl_ref_spans: BTreeMap<NodeId, Span>,
+    roles: BTreeMap<NodeId, Role>,
+    enclosing: BTreeMap<NodeId, Enclosing>,
+    calls: BTreeMap<NodeId, CallLabels>,
+    decl_params: BTreeMap<NodeId, Vec<NodeId>>,
+    /// 辿っている宣言
+    current: Option<Enclosing>,
+    /// 篩型の述語の中か（入れ子の深さ）
+    predicate: u32,
 }
 
 impl Collector {
     fn push(&mut self, span: Span, node: Option<NodeId>, part: NamePart) {
+        if let (Some(node), Some(current)) = (node, self.current) {
+            self.enclosing.entry(node).or_insert(current);
+        }
         self.sites.push(NameSite {
             span,
             node,
             part,
             binding: None,
         });
+    }
+
+    // 名前を持つノードの使い方の種類。篩型の述語の中の値の名前は `predicate` にする。最初に書いた種類を残す。
+    fn role(&mut self, node: NodeId, role: Role) {
+        let role = match role {
+            Role::Call | Role::Value if self.predicate > 0 => Role::Predicate,
+            Role::Call
+            | Role::Value
+            | Role::Type
+            | Role::Pattern
+            | Role::Label
+            | Role::Import
+            | Role::Implementation
+            | Role::Tester
+            | Role::Uses
+            | Role::Predicate => role,
+        };
+        self.roles.entry(node).or_insert(role);
+    }
+
+    fn params_of(&mut self, decl: NodeId, params: &[Param]) {
+        self.decl_params
+            .insert(decl, params.iter().map(|param| param.id).collect());
+    }
+
+    fn path_as(&mut self, node: NodeId, path: &[crate::syntax::ast::Name], role: Role) {
+        self.role(node, role);
+        self.path(node, path);
     }
 
     fn path(&mut self, node: NodeId, path: &[crate::syntax::ast::Name]) {
@@ -181,8 +393,9 @@ impl Collector {
     }
 
     fn module(&mut self, module: &Module) {
+        self.current = None;
         for import in &module.imports {
-            self.path(import.id, &import.path);
+            self.path_as(import.id, &import.path, Role::Import);
             if let Some(alias) = &import.alias {
                 self.push(alias.span, Some(import.id), NamePart::ImportAlias);
             }
@@ -191,8 +404,28 @@ impl Collector {
             self.uses(uses);
         }
         for decl in &module.decls {
+            self.current = Some(match &decl.item {
+                Item::Impl(implement) => Enclosing::Impl {
+                    implement: implement.id,
+                    function: None,
+                },
+                Item::Fn(_)
+                | Item::Const(_)
+                | Item::Data(_)
+                | Item::Alias(_)
+                | Item::ExternalType(_)
+                | Item::Record(_)
+                | Item::Trait(_)
+                | Item::Effect(_)
+                | Item::Error(_) => Enclosing::Decl {
+                    node: decl.item.id(),
+                    test: matches!(decl.item, Item::Fn(_))
+                        && decl.attrs.iter().any(|attr| attr.name.text == "test"),
+                },
+            });
             self.item(&decl.item);
         }
+        self.current = None;
     }
 
     #[inline(never)]
@@ -237,6 +470,7 @@ impl Collector {
                 self.type_params(std::slice::from_ref(&decl.param));
                 for method in &decl.methods {
                     self.push(method.name.span, Some(method.id), NamePart::Declared);
+                    self.params_of(method.id, &method.params);
                     self.type_params(&method.type_params);
                     self.params(&method.params);
                     self.ty(&method.ret);
@@ -249,6 +483,7 @@ impl Collector {
                 self.push(decl.name.span, Some(decl.id), NamePart::Declared);
                 for op in &decl.ops {
                     self.push(op.name.span, Some(op.id), NamePart::Declared);
+                    self.params_of(op.id, &op.params);
                     self.type_params(&op.type_params);
                     self.params(&op.params);
                     self.ty(&op.ret);
@@ -256,10 +491,26 @@ impl Collector {
             }
             Item::Impl(decl) => {
                 self.type_params(&decl.type_params);
+                // 頭の型クラスと型（`implement Show[User]` の `Show` と `User`）は実装として数える
+                self.role(decl.class.id, Role::Implementation);
                 self.class(&decl.class);
+                if let TypeExpr::Named(named) = &decl.target {
+                    self.role(named.id, Role::Implementation);
+                }
                 self.ty(&decl.target);
                 for function in &decl.fns {
+                    self.current = Some(Enclosing::Impl {
+                        implement: decl.id,
+                        function: Some(function.decl.id),
+                    });
                     self.impl_refs.insert(function.decl.id, function.id);
+                    // 実装の中の関数の名前は、型クラスのメソッドへの参照として数える
+                    self.impl_ref_spans
+                        .insert(function.id, function.decl.name.span);
+                    self.roles.insert(function.id, Role::Implementation);
+                    if let Some(current) = self.current {
+                        self.enclosing.insert(function.id, current);
+                    }
                     self.function(&function.decl);
                 }
             }
@@ -269,6 +520,7 @@ impl Collector {
 
     fn function(&mut self, decl: &FnDecl) {
         self.push(decl.name.span, Some(decl.id), NamePart::Declared);
+        self.params_of(decl.id, &decl.params);
         self.type_params(&decl.type_params);
         self.params(&decl.params);
         self.ty(&decl.ret);
@@ -293,7 +545,7 @@ impl Collector {
     }
 
     fn class(&mut self, class: &ClassRef) {
-        self.path(class.id, &class.path);
+        self.path_as(class.id, &class.path, Role::Type);
     }
 
     fn params(&mut self, params: &[Param]) {
@@ -307,7 +559,7 @@ impl Collector {
 
     fn uses(&mut self, uses: &UsesList) {
         for effect in &uses.effects {
-            self.path(effect.id, &effect.path);
+            self.path_as(effect.id, &effect.path, Role::Uses);
             for arg in effect.args.iter().flatten() {
                 self.ty(arg);
             }
@@ -325,6 +577,7 @@ impl Collector {
                     index: 0,
                     last: true,
                 };
+                self.role(*id, Role::Type);
                 self.push(arg.span, Some(*id), part);
             }
         }
@@ -334,7 +587,7 @@ impl Collector {
     fn ty(&mut self, ty: &TypeExpr) {
         match ty {
             TypeExpr::Named(named) => {
-                self.path(named.id, &named.path);
+                self.path_as(named.id, &named.path, Role::Type);
                 for arg in &named.args {
                     self.ty(arg);
                 }
@@ -365,7 +618,9 @@ impl Collector {
                     Some(refined.id),
                     NamePart::RefinementBinder,
                 );
+                self.predicate = self.predicate.saturating_add(1);
                 self.expr(&refined.pred);
+                self.predicate = self.predicate.saturating_sub(1);
             }
             TypeExpr::Error(_) => {}
         }
@@ -412,7 +667,7 @@ impl Collector {
                     self.expr(&segment.expr);
                 }
             }
-            Expr::Name(name) => self.path(name.id, &name.path),
+            Expr::Name(name) => self.path_as(name.id, &name.path, Role::Value),
             Expr::Paren(paren) => self.expr(&paren.inner),
             Expr::List(list) => {
                 for elem in &list.elems {
@@ -423,17 +678,44 @@ impl Collector {
                 }
             }
             Expr::Call(call) => {
-                self.expr(&call.callee);
+                // 呼び出し先が括弧を剥がした後で名前の式なら、その名前を呼び出しとして数え、ラベルを控える
+                match callee_name(&call.callee) {
+                    Some(name) => {
+                        self.path_as(name.id, &name.path, Role::Call);
+                        let labels = call
+                            .args
+                            .iter()
+                            .enumerate()
+                            .filter_map(|(index, arg)| match arg {
+                                Arg::Named(named) => Some((
+                                    u32::try_from(index).unwrap_or(u32::MAX),
+                                    named.name.span,
+                                )),
+                                Arg::Expr(_) | Arg::Placeholder(_) => None,
+                            })
+                            .collect();
+                        self.calls.insert(
+                            call.id,
+                            CallLabels {
+                                call: call.id,
+                                callee: name.id,
+                                labels,
+                            },
+                        );
+                    }
+                    None => self.expr(&call.callee),
+                }
                 for (index, arg) in call.args.iter().enumerate() {
                     self.arg(call.id, index, arg);
                 }
             }
             Expr::Record(record) => {
-                self.path(record.id, &record.path);
+                self.path_as(record.id, &record.path, Role::Call);
                 if let Some(base) = &record.base {
                     self.expr(base);
                 }
                 for field in &record.fields {
+                    self.role(field.id, Role::Value);
                     self.push(field.name.span, Some(field.id), NamePart::Field);
                     self.expr(&field.value);
                 }
@@ -445,7 +727,11 @@ impl Collector {
             Expr::Unary(unary) => self.expr(&unary.operand),
             Expr::Pipe(pipe) => {
                 self.expr(&pipe.lhs);
-                self.expr(&pipe.rhs);
+                // 右辺の名前（`xs |> f`）は呼び出し先である。右辺が呼び出しなら呼び出しの式で数える
+                match callee_name(&pipe.rhs) {
+                    Some(name) => self.path_as(name.id, &name.path, Role::Call),
+                    None => self.expr(&pipe.rhs),
+                }
             }
             Expr::If(branch) => self.if_expr(branch),
             Expr::Match(matched) => {
@@ -495,7 +781,7 @@ impl Collector {
             Expr::Handle(handle) => {
                 self.block(&handle.body);
                 for clause in &handle.clauses {
-                    self.path(clause.op.id, &clause.op.path);
+                    self.path_as(clause.op.id, &clause.op.path, Role::Value);
                     for param in &clause.params {
                         if let Some(name) = &param.name {
                             self.push(name.span, Some(param.id), NamePart::Parameter);
@@ -539,16 +825,20 @@ impl Collector {
             | Pattern::Unit(_)
             | Pattern::Range(_)
             | Pattern::Error(_) => {}
-            Pattern::Var(var) => self.push(var.name.span, Some(var.id), declared),
+            Pattern::Var(var) => {
+                self.role(var.id, Role::Pattern);
+                self.push(var.name.span, Some(var.id), declared);
+            }
             Pattern::Ctor(ctor) => {
-                self.path(ctor.id, &ctor.path);
+                self.path_as(ctor.id, &ctor.path, Role::Pattern);
                 for arg in &ctor.args {
                     self.pattern(arg, alternative);
                 }
             }
             Pattern::Record(record) => {
-                self.path(record.id, &record.path);
+                self.path_as(record.id, &record.path, Role::Pattern);
                 for field in &record.fields {
+                    self.role(field.id, Role::Pattern);
                     self.push(field.name.span, Some(field.id), NamePart::Field);
                     self.pattern(&field.pattern, alternative);
                 }
@@ -560,9 +850,75 @@ impl Collector {
                 if let Some(rest) = &list.rest
                     && let Some(name) = &rest.name
                 {
+                    self.role(rest.id, Role::Pattern);
                     self.push(name.span, Some(rest.id), declared);
                 }
             }
         }
+    }
+}
+
+// 呼び出し先の式が、括弧を剥がした後で名前の式ならその名前。
+fn callee_name(expr: &Expr) -> Option<&crate::syntax::ast::NameExpr> {
+    let mut current = expr;
+    loop {
+        match current {
+            Expr::Paren(paren) => current = &paren.inner,
+            Expr::Name(name) => return Some(name),
+            Expr::Lit(_)
+            | Expr::Unit(_)
+            | Expr::Error(_)
+            | Expr::Interp(_)
+            | Expr::List(_)
+            | Expr::Call(_)
+            | Expr::Record(_)
+            | Expr::Binary(_)
+            | Expr::Unary(_)
+            | Expr::Pipe(_)
+            | Expr::If(_)
+            | Expr::Match(_)
+            | Expr::Lambda(_)
+            | Expr::Return(_)
+            | Expr::Try(_)
+            | Expr::Block(_)
+            | Expr::Lazy(_)
+            | Expr::With(_)
+            | Expr::Handle(_)
+            | Expr::Resume(_) => return None,
+        }
+    }
+}
+
+/// 型検査と義務の要約が済んだ後に、展開の後の関数の本体の文を捨てる（コードの探索の検査だけ）。
+/// 名前と位置は展開の前の索引から、型はノードの番号で型の表から引くので、展開の後の本体は答えに使わない。
+/// 宣言の頭（名前・引数・型・`uses`）とドキュメントコメントと本体の範囲は残す（`outline`・`doc`・
+/// 実装の中の関数の頭の照合が読む）。本体の無い宣言（`@builtin`・`@external`）と区別できるよう、本体は
+/// `None` にせず空の文の並びにする。定数の値の式は小さいので残す。
+pub(crate) fn drop_bodies(asts: &mut [Module]) {
+    for module in asts {
+        for decl in &mut module.decls {
+            match &mut decl.item {
+                Item::Fn(function) => clear_body(function),
+                Item::Impl(implement) => {
+                    for function in &mut implement.fns {
+                        clear_body(&mut function.decl);
+                    }
+                }
+                Item::Const(_)
+                | Item::Data(_)
+                | Item::Alias(_)
+                | Item::ExternalType(_)
+                | Item::Record(_)
+                | Item::Trait(_)
+                | Item::Effect(_)
+                | Item::Error(_) => {}
+            }
+        }
+    }
+}
+
+fn clear_body(function: &mut FnDecl) {
+    if let Some(body) = &mut function.body {
+        body.stmts = Vec::new();
     }
 }

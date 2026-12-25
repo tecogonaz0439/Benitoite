@@ -806,8 +806,19 @@ fn check_stages_counted(
         result.limits = Some(execution);
 
         let started = timer.map(check_profile::CheckTimer::now);
-        let mut resolved =
-            crate::resolve::resolve(&loaded.modules, &loaded.asts, &result.sources, &mut ids);
+        // コードの探索の検査だけが段ごとの参照の表を作る。表は名前解決の出力から取り出して索引に移すので、
+        // 後の段と `program` の名前解決の出力は既定の道と同じになる。
+        let mut resolved = if ide {
+            crate::resolve::resolve_for_ide(
+                &loaded.modules,
+                &loaded.asts,
+                &result.sources,
+                &mut ids,
+            )
+        } else {
+            crate::resolve::resolve(&loaded.modules, &loaded.asts, &result.sources, &mut ids)
+        };
+        let segment_refs = resolved.segment_refs.take().unwrap_or_default();
         append_stage(
             &mut result,
             std::mem::take(&mut resolved.diagnostics),
@@ -824,6 +835,7 @@ fn check_stages_counted(
                 &ids,
                 &loaded.asts,
                 &resolved,
+                segment_refs,
             ));
         }
         if result.diagnostics.iter().any(Diagnostic::is_error) {
@@ -892,6 +904,12 @@ fn check_stages_counted(
             }
             // 型検査の誤りで止まった表は、外部の関数の照合より前の状態で残す。
             let typecheck_failed = result.diagnostics.iter().any(Diagnostic::is_error);
+            // コードの探索の検査は、型検査と義務の要約が済んだら、展開の後の本体を捨てる。名前と位置は展開の
+            // 前の索引から引き、型の表はノードの番号で引くので、展開の後の本体は答えに使わない。外部の関数の
+            // 照合は宣言の頭だけを読む。宣言の頭とドキュメントコメントは展開が書き換えないので残す
+            if ide {
+                crate::ide::index::drop_bodies(&mut loaded.asts);
+            }
             if !typecheck_failed
                 && !skip_external_check
                 && resolved.externals.iter().next().is_some()

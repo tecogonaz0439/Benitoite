@@ -491,7 +491,10 @@ mod switch {
         if let (Some(a), Some(b)) = (&plain.program, &ide.program) {
             assert_eq!(format!("{:?}", a.resolved), format!("{:?}", b.resolved));
             assert_eq!(typeck_tables(&a.types), typeck_tables(&b.types));
-            assert_eq!(format!("{:?}", a.asts), format!("{:?}", b.asts));
+            // コードの探索の検査は、型検査と義務の要約の後に展開の後の本体の文を捨てる。ほかは同じであること
+            let mut plain_asts = a.asts.clone();
+            crate::ide::index::drop_bodies(&mut plain_asts);
+            assert_eq!(format!("{plain_asts:?}"), format!("{:?}", b.asts));
         }
         ide
     }
@@ -3281,5 +3284,342 @@ mod merging {
             only.entries,
             [Some("a.bnt".to_owned()), Some("b.bnt".to_owned())]
         );
+    }
+}
+
+mod symbol_names {
+    //! 記号の正準の名前（`module` と `qualifiedName`）が、名前の形の対象として同じ宣言に戻ること。
+
+    use crate::ide::snapshot::Snapshot;
+    use crate::ide::symbols::{
+        NameResolution, binding_candidate, declaration_key, resolve_name, symbol_name,
+    };
+    use crate::modules::EntryForm;
+    use crate::pipeline::{
+        CheckOptions, CheckRequest, check_reachable_with_details, memory_entry_with_form,
+    };
+
+    // 標準ライブラリの prelude でない全てのモジュールを読むプログラム。
+    fn all_stdlib() -> Vec<Snapshot> {
+        let mut main = String::new();
+        for source in crate::prelude::STDLIB
+            .iter()
+            .filter(|source| !source.prelude)
+        {
+            let unofficial = if source.unofficial { "Unofficial." } else { "" };
+            main.push_str(&format!(
+                "import Benitoite.{unofficial}{}\n",
+                source.path.join(".")
+            ));
+        }
+        main.push_str("function main() -> Unit\n  ()\nend function\n");
+        let (spec, fs) =
+            memory_entry_with_form(&[("main.bnt", main.as_bytes())], EntryForm::Project);
+        let request = CheckRequest {
+            ide: true,
+            ..CheckRequest::without_overrides(CheckOptions {
+                require_main: false,
+                deny_warnings: false,
+            })
+        };
+        let result = check_reachable_with_details(&spec, &fs, request).0;
+        assert!(
+            result.program.is_some(),
+            "{main}{:?}",
+            result
+                .diagnostics
+                .iter()
+                .map(|d| (d.code, d.message.clone()))
+                .collect::<Vec<_>>()
+        );
+        vec![Snapshot::new(Some("main.bnt".to_owned()), result)]
+    }
+
+    #[test]
+    fn every_standard_library_name_resolves_back_to_its_declaration() {
+        let snapshots = all_stdlib();
+        let resolved = &snapshots[0].result.program.as_ref().unwrap().resolved;
+        let mut names = std::collections::BTreeMap::new();
+        let mut checked = 0;
+        for (binding, _) in resolved.bindings.iter() {
+            let Some(candidate) = binding_candidate(&snapshots, 0, binding) else {
+                continue;
+            };
+            if !candidate.key.starts_with("stdlib:") {
+                continue;
+            }
+            let Some(name) = symbol_name(&snapshots, &candidate) else {
+                continue;
+            };
+            let key = declaration_key(&snapshots, &candidate);
+            let segments: Vec<String> = name.qualified.split('.').map(str::to_owned).collect();
+            match resolve_name(&snapshots, &segments) {
+                NameResolution::Found(found) => {
+                    assert_eq!(
+                        declaration_key(&snapshots, &found),
+                        key,
+                        "{}",
+                        name.qualified
+                    );
+                }
+                other @ (NameResolution::NotFound | NameResolution::Ambiguous(_)) => {
+                    panic!("{}: {other:?}", name.qualified)
+                }
+            }
+            checked += 1;
+            names.insert(name.qualified.clone(), name.module.clone());
+        }
+        assert!(checked > 100, "{checked}");
+        for (qualified, module) in [
+            ("Benitoite.Pair", "Benitoite.Pair"),
+            ("Benitoite.Triple", "Benitoite.Triple"),
+            ("Benitoite.Option.Some", "Benitoite.Option"),
+            ("Benitoite.Result.Ok", "Benitoite.Result"),
+            ("Benitoite.Unofficial.Log.emit", "Benitoite.Unofficial.Log"),
+            (
+                "Benitoite.Unofficial.Failure.raise",
+                "Benitoite.Unofficial.Failure",
+            ),
+            ("Benitoite.Unit", "Benitoite"),
+        ] {
+            assert_eq!(
+                names.get(qualified),
+                Some(&Some(module.to_owned())),
+                "{qualified}"
+            );
+        }
+    }
+
+    #[test]
+    fn workspace_names_join_the_module_and_the_declaration() {
+        let price = "public data Shape\n  Circle(Float)\nend data\n";
+        let main = "import Lib.Shapes\n\nfunction main() -> Unit\n  ()\nend function\n";
+        let (spec, fs) = memory_entry_with_form(
+            &[
+                ("main.bnt", main.as_bytes()),
+                ("Lib/Shapes.bnt", price.as_bytes()),
+            ],
+            EntryForm::Project,
+        );
+        let request = CheckRequest {
+            ide: true,
+            ..CheckRequest::without_overrides(CheckOptions {
+                require_main: false,
+                deny_warnings: false,
+            })
+        };
+        let result = check_reachable_with_details(&spec, &fs, request).0;
+        let snapshots = vec![Snapshot::new(Some("main.bnt".to_owned()), result)];
+        let mut found = Vec::new();
+        for text in [
+            "Lib.Shapes.Shape.Circle",
+            "Lib.Shapes.Shape.isCircle",
+            "main",
+        ] {
+            let segments: Vec<String> = text.split('.').map(str::to_owned).collect();
+            let NameResolution::Found(candidate) = resolve_name(&snapshots, &segments) else {
+                panic!("{text}");
+            };
+            let name = symbol_name(&snapshots, &candidate).unwrap();
+            found.push((name.module, name.qualified));
+        }
+        assert_eq!(
+            found,
+            [
+                (
+                    Some("Lib.Shapes".to_owned()),
+                    "Lib.Shapes.Shape.Circle".to_owned()
+                ),
+                (
+                    Some("Lib.Shapes".to_owned()),
+                    "Lib.Shapes.Shape.isCircle".to_owned()
+                ),
+                (None, "main".to_owned()),
+            ]
+        );
+    }
+}
+
+mod reference_index {
+    //! 参照の索引: 段ごとの参照の表、呼び出しのラベル、判定の関数、囲む宣言、展開の名前を数えないこと。
+
+    use crate::ide::index::{Enclosing, Role};
+    use crate::ide::references::ReferenceIndex;
+    use crate::pipeline::{
+        CheckOptions, CheckRequest, CheckResult, check_reachable_with_details, memory_entry,
+    };
+
+    fn check(source: &str) -> CheckResult {
+        let (entry, fs) = memory_entry(&[("main.bnt", source.as_bytes())]);
+        let request = CheckRequest {
+            ide: true,
+            ..CheckRequest::without_overrides(CheckOptions {
+                require_main: false,
+                deny_warnings: false,
+            })
+        };
+        check_reachable_with_details(&entry, &fs, request).0
+    }
+
+    // 束縛の名前 `name`（種類 `kind` の最初のもの）を使う所の（字面, 使い方, テストの中か）。
+    fn uses(source: &str, name: &str, kind: &str) -> Vec<(String, Role, Option<bool>)> {
+        let result = check(source);
+        let program = result.program.as_ref().unwrap_or_else(|| {
+            panic!(
+                "{:?}",
+                result
+                    .diagnostics
+                    .iter()
+                    .map(|d| (d.code, d.message.clone()))
+                    .collect::<Vec<_>>()
+            )
+        });
+        let stages = result.ide.as_ref().unwrap();
+        let index = stages.index.as_ref().unwrap();
+        let references = ReferenceIndex::build(index, &program.resolved, Some(&program.types));
+        let entry = program
+            .resolved
+            .bindings
+            .iter()
+            .find(|(_, binding)| binding.name == "main")
+            .and_then(|(_, binding)| binding.span)
+            .map(|span| span.file);
+        // 入口のファイルの束縛を選ぶ（標準ライブラリにも同じ名前の局所の束縛がある）。モジュールの束縛は
+        // 名前の位置を持たないので、入口のファイルのものが無ければ最初のものにする
+        let named = |binding: &crate::resolve::Binding| {
+            binding.name == name && crate::ide::symbols::kind_name(binding.kind) == kind
+        };
+        let (binding, _) = program
+            .resolved
+            .bindings
+            .iter()
+            .find(|(_, binding)| named(binding) && binding.span.map(|span| span.file) == entry)
+            .or_else(|| {
+                program
+                    .resolved
+                    .bindings
+                    .iter()
+                    .find(|(_, binding)| named(binding))
+            })
+            .unwrap_or_else(|| panic!("{name}"));
+        references
+            .uses_of(binding)
+            .iter()
+            .filter(|found| Some(found.span.file) == entry)
+            .map(|found| {
+                let start = usize::try_from(found.span.start.0).unwrap();
+                let end = usize::try_from(found.span.end.0).unwrap();
+                let test = match found.enclosing {
+                    Some(Enclosing::Decl { test, .. }) => Some(test),
+                    Some(Enclosing::Impl { .. }) => Some(false),
+                    None => None,
+                };
+                (source[start..end].to_owned(), found.role, test)
+            })
+            .collect()
+    }
+
+    const SHAPES: &str = "data Shape
+  Circle(Float)
+  Square(Float)
+end data
+
+function area(shape: Shape, scale: Float) -> Float
+  return match shape with
+    case Shape.Circle(r), Shape.Square(r) -> r * scale
+  end match
+end function
+
+function main() -> Unit
+  bind s <- Shape.Circle(1.0)
+  bind a <- area(shape: s, scale: 2.0)
+  bind b <- s |> area(scale: 3.0)
+  bind f <- area(shape: _, scale: 4.0)
+  bind round <- Shape.isCircle(s)
+  ()
+end function
+
+@test
+function circlesAreCircles() -> Unit
+  bind round <- Shape.isCircle(Shape.Circle(2.0))
+  ()
+end function
+";
+
+    #[test]
+    fn qualified_names_count_every_segment() {
+        let found = uses(SHAPES, "Shape", "data");
+        let texts: Vec<(&str, Role)> = found
+            .iter()
+            .map(|(text, role, _)| (text.as_str(), *role))
+            .collect();
+        assert_eq!(
+            texts,
+            [
+                ("Shape", Role::Type),
+                ("Shape", Role::Type),
+                ("Shape", Role::Type),
+                ("Shape", Role::Type),
+                ("Shape", Role::Type),
+                ("Shape", Role::Type),
+                ("Shape", Role::Type),
+            ]
+        );
+    }
+
+    #[test]
+    fn labels_are_counted_for_direct_pipe_and_partial_calls() {
+        let found = uses(SHAPES, "scale", "local");
+        let labels: Vec<&str> = found
+            .iter()
+            .filter(|(_, role, _)| *role == Role::Label)
+            .map(|(text, _, _)| text.as_str())
+            .collect();
+        assert_eq!(labels, ["scale", "scale", "scale"]);
+        // 本体の中の値の使用も数える
+        assert!(found.iter().any(|(_, role, _)| *role == Role::Value));
+    }
+
+    #[test]
+    fn testers_and_test_functions_are_marked() {
+        let found = uses(SHAPES, "isCircle", "tester");
+        assert_eq!(
+            found,
+            [
+                ("isCircle".to_owned(), Role::Tester, Some(false)),
+                ("isCircle".to_owned(), Role::Tester, Some(true)),
+            ]
+        );
+    }
+
+    #[test]
+    fn alternative_pattern_variables_are_both_counted() {
+        let found = uses(SHAPES, "r", "local");
+        let texts: Vec<&str> = found.iter().map(|(text, _, _)| text.as_str()).collect();
+        // 二つ目の選択肢の変数と、本体の使用（一つ目の選択肢の変数は宣言）
+        assert_eq!(texts, ["r", "r"]);
+    }
+
+    #[test]
+    fn expansion_bindings_and_import_declarations_are_not_counted() {
+        let source = "import Benitoite.StringBuilder as SB
+
+function main() -> Unit uses State
+  bind b: SB <- SB.new()
+  SB.append(builder: b, text: \"x\")
+  bind here <- SourceLocation.here()
+  ()
+end function
+";
+        let found = uses(source, "SB", "module");
+        let texts: Vec<(&str, Role)> = found
+            .iter()
+            .map(|(text, role, _)| (text.as_str(), *role))
+            .collect();
+        assert_eq!(texts.len(), 3, "{texts:?}");
+        assert!(texts.iter().all(|(text, _)| *text == "SB"));
+        // 展開の後の `Location` への参照は、`here()` の呼び出しのノードに付くので数えない
+        let location = uses(source, "Location", "record");
+        assert!(location.is_empty(), "{location:?}");
     }
 }

@@ -9,6 +9,7 @@ pub mod diagnostics;
 pub mod impls;
 pub mod index;
 pub mod position;
+pub mod references;
 pub mod relocate;
 pub mod snapshot;
 pub mod symbols;
