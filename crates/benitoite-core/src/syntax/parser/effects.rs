@@ -101,8 +101,20 @@ pub(super) fn parse_handle(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     let start = p.pos;
     let opened = p.bump().span;
     p.open_block(TokenKind::KwHandle, opened);
+    let braces = p.eat_block_brace();
     // 外側の節の継続は内側の handle の本体からも使える。
     let body = exprs::parse_block(p, child(depth), BlockEnd::WithCase)?;
+    // `} with` の `}` は本体の閉じとして記し、`with` の前で読む（`if … { … } else` と同じ）。
+    // 行を分けて `}` と `with` を書いた形も同じに読む（設計書 02-03「Error recovery」）。
+    if braces
+        && p.symbol("}")
+        && (p.peek_nth_kind(1) == TokenKind::KwWith
+            || p.peek_nth_kind(1) == TokenKind::Newline && p.peek_nth_kind(2) == TokenKind::KwWith)
+    {
+        p.claim_brace();
+        p.bump();
+        p.skip_newlines();
+    }
     p.expect(TokenKind::KwWith)?;
     let clauses = parse_clauses(p, depth)?;
     p.close_block(TokenKind::KwHandle);
@@ -312,6 +324,7 @@ pub(super) fn parse_with(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     }
     p.expect(TokenKind::KwDo)?;
     p.open_block(TokenKind::KwWith, opened);
+    p.eat_block_brace();
     let body = exprs::parse_block(p, child(depth), BlockEnd::End)?;
     p.close_block(TokenKind::KwWith);
     Ok(finish_with(p, start, binds, *body))
@@ -392,6 +405,7 @@ pub(super) fn parse_lazy(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
         p.ctx.clause = ClauseContext::Blocked;
     }
     p.open_block(TokenKind::KwLazy, opened);
+    p.eat_block_brace();
     let body = exprs::parse_block(p, child(depth), BlockEnd::End);
     p.ctx = saved;
     let body = body?;

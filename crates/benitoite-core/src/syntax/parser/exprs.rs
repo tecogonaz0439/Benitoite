@@ -658,6 +658,7 @@ fn parse_block_expr(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     let start = p.pos;
     let opened = p.bump().span;
     p.open_block(TokenKind::KwBlock, opened);
+    p.eat_block_brace();
     let saved = p.ctx;
     // block の内部は分岐の頭ではなく文列である。脱出の制限は保つ
     // （設計書 02-03「Context restrictions」）。
@@ -1130,6 +1131,8 @@ fn parse_lambda(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     if explicit {
         p.open_block(TokenKind::KwLambda, opened);
     }
+    // 本体の始まりの `{` はラムダの開きとして読む（設計書 02-03「Error recovery」）。
+    let brace = p.eat_block_brace();
     let diagnostics_before_body = p.diagnostics.len();
     let body = if explicit {
         parse_block(p, child(depth), BlockEnd::Lambda)
@@ -1140,6 +1143,13 @@ fn parse_lambda(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     let Ok(body) = body else {
         return Err(Fail);
     };
+    // 短い本体の後の同じ行の `}` は、本体の始まりの `{` の閉じとして読む。閉じる語の無い形
+    // なので、`end` の語への修正案を付けない（文の中で読み飛ばした `{` の閉じと同じ）。
+    if brace && !explicit && p.symbol("}") {
+        foreign::report_stray_close(p);
+        p.claim_brace();
+        p.advance();
+    }
     // 先読みが書式内の `end lambda` を候補にしても、通常の本体を読み終えた
     // 位置のコロンを優先する（設計書 01-02「String interpolation (first release)」）。
     let format_boundary = p.interpolation.is_some() && p.at(TokenKind::Colon);

@@ -56,6 +56,12 @@ impl Bounds {
             if !cursor.uses() {
                 continue;
             }
+            // 見出しの行の終わりの `{` は、他の言語のブロックの開きである。見出しの一部として
+            // 読み、次の行から始まる本体を `end lambda` で閉じる明示の形に分ける（設計書 02-03
+            // 「Lambda boundary scan」「Error recovery」）。
+            if cursor.brace_ends_line() {
+                cursor.pos = cursor.pos.saturating_add(1);
+            }
             let Some(header) = cursor.pos.checked_sub(1).and_then(|j| ts.get(j)) else {
                 continue;
             };
@@ -307,6 +313,16 @@ impl Cursor<'_> {
                 && matches!(&token.value, TokenValue::Symbol(found) if found == symbol)
         })
     }
+    // 行の終わりの `{`。篩の束縛名は `{` と同じ行に書くので、篩の開きではなくブロックの
+    // 開きの書き方である（改行の判定の篩の開きと同じ区別。設計書 02-03「Type parsing」）。
+    fn brace_ends_line(&self) -> bool {
+        self.symbol("{")
+            && self.ts.get(self.pos).is_some_and(|brace| {
+                self.ts
+                    .get(self.pos.saturating_add(1))
+                    .is_none_or(|next| next.start_line > brace.end_line)
+            })
+    }
     // 型の直後の篩 `{ 束縛 | 述語 }` を、入れ子の波括弧を数えて読み飛ばす。
     // 補間を含む文字列は全体を飛ばし、文字列の中の波括弧を数えない
     // （設計書 01-02「Lambdas」、02-03「Type parsing」）。
@@ -397,7 +413,7 @@ impl Cursor<'_> {
                 // 型の直後の篩を読み飛ばさないと、本体が次の行にある明示の
                 // ラムダを短い本体と誤認する（設計書 01-02「Lambdas」、
                 // 02-03「Lambda boundary scan」）。
-                if self.symbol("{") && !self.refinement() {
+                if self.symbol("{") && !self.brace_ends_line() && !self.refinement() {
                     return false;
                 }
                 break;
