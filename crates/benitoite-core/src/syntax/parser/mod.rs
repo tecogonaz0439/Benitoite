@@ -2804,6 +2804,58 @@ mod tests {
     }
 
     #[test]
+    fn braces_closing_keyword_blocks_inside_parentheses_end_the_construct() {
+        // 括弧とリストの中で、語のブロックの始まりの `{` を `}` で閉じた形では、`}` がその構文を
+        // 閉じ、`}` の後の改行を括弧の中の改行として読む。`)` と `]` の前に E0201 を出さない
+        // （設計書 02-03「Error recovery」）。
+        let apply = "function apply(g: function(x: Integer) -> Integer) -> Integer\n  return g(x: 1)\nend function\n\n";
+        for (source, construct, decls) in [
+            (
+                format!(
+                    "{apply}function main() -> Unit\n  bind y <- apply(\n    g: lambda(x: Integer) {{\n      return x + 1\n    }}\n  )\n  ()\nend function\n"
+                ),
+                "lambda",
+                2,
+            ),
+            (
+                "function main() -> Unit\n  bind xs <- [\n    block {\n      1\n    }\n  ]\n  ()\nend function\n"
+                    .to_string(),
+                "block",
+                1,
+            ),
+            (
+                "function main() -> Unit\n  bind y <- (\n    block {\n      1\n    }\n    - 2\n  )\n  ()\nend function\n"
+                    .to_string(),
+                "block",
+                1,
+            ),
+        ] {
+            let out = user(&source);
+            assert_eq!(
+                codes(&out),
+                [DiagCode::E0212, DiagCode::E0212],
+                "{source}: {:?}",
+                out.diagnostics
+            );
+            let close = out.diagnostics.last().map(|d| {
+                d.helps
+                    .iter()
+                    .map(|help| help.message.clone())
+                    .collect::<Vec<_>>()
+            });
+            assert_eq!(
+                close,
+                Some(vec![format!(
+                    "close the block with `end {construct}` instead of `}}`"
+                )]),
+                "{source}: {:?}",
+                out.diagnostics
+            );
+            assert_eq!(out.module.decls.len(), decls, "{source}: {:?}", out.module);
+        }
+    }
+
+    #[test]
     fn diagnostics_and_recovery_for_foreign_forms() {
         for (source, expected) in [
             ("_ + 1", vec![DiagCode::E0204]),

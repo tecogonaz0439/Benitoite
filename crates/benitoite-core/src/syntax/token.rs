@@ -203,6 +203,52 @@ pub(crate) fn outside_strings(tokens: &[Token]) -> impl Iterator<Item = &Token> 
         .flatten()
 }
 
+/// `tokens` の先頭の `with` が `handle` の節を始めるか。次が `case`・改行（生の改行か
+/// NEWLINE）・旧式の `when …:` なら節の始まりとし、資源の束縛（`with r = … do`）や `when` の
+/// 呼び出しと区別する。改行の判定と構文解析器が同じ区別を使う（設計書 02-03「Error recovery」）。
+pub(crate) fn with_starts_clause(tokens: &[Token]) -> bool {
+    if tokens.first().is_none_or(|t| t.kind != TokenKind::KwWith) {
+        return false;
+    }
+    let Some(next) = tokens.get(1) else {
+        return false;
+    };
+    matches!(
+        next.kind,
+        TokenKind::KwCase | TokenKind::Newline | TokenKind::LineBreak
+    ) || matches!(&next.value, TokenValue::Ident(s) if s == "when")
+        && legacy_clause_head(tokens.get(2..).unwrap_or_default())
+}
+
+/// 旧式の節の頭 `when …:` か。括弧の外の `:` まで確かめる（foreign::when_ahead と同じ）。
+fn legacy_clause_head(tokens: &[Token]) -> bool {
+    let mut nesting = 0_u32;
+    for token in outside_strings(tokens) {
+        if nesting == 0 && token.kind == TokenKind::Colon {
+            return true;
+        }
+        if nesting == 0
+            && matches!(
+                token.kind,
+                TokenKind::Newline
+                    | TokenKind::LineBreak
+                    | TokenKind::KwEnd
+                    | TokenKind::Eof
+                    | TokenKind::Arrow
+                    | TokenKind::Eq
+            )
+        {
+            return false;
+        }
+        if matches!(token.kind, TokenKind::LParen | TokenKind::LBracket) {
+            nesting = nesting.saturating_add(1);
+        } else if matches!(token.kind, TokenKind::RParen | TokenKind::RBracket) {
+            nesting = nesting.saturating_sub(1);
+        }
+    }
+    false
+}
+
 /// コメントの種類（02-03「Comments and documentation comments」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum CommentKind {
