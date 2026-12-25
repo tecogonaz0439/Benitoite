@@ -142,8 +142,29 @@ For `run` and `check`, options come after the command and before the script path
 | `--preflight=text` or `--preflight=json` | For `run` and executing `test`, write a pre-execution summary to standard error before each target starts, then run. JSON is one version-1 `runPreflight` object per target. `check`, `test --check`, and `fmt` reject the option. | off |
 | `--doc` | For `test`, include documentation examples. See [Documentation examples](#documentation-examples). | off |
 | `--check` | For `test`, check without running tests. For `fmt`, report the files that would change, without rewriting them. | off |
+| `--profiler-output=<path>` | For `run`, executing `test`, and `check`, measure where the script spends time and memory in terms of functions and source lines, and write the profile to the file. See [Profiling](#profiling). | off |
+| `--profiler-sampling=time` or `--profiler-sampling=calls` | For `run` and executing `test`, sample stacks by elapsed time or by counted calls. | `time` |
+| `--profiler-time-interval=<integer><unit>` | Interval of time sampling with a required unit `us`, `ms`, or `s`, from `100us` to `1s`. Only in `time` mode. | `1ms` |
+| `--profiler-calls-interval=<integer>` | Mean number of calls between call-count samples, from 1 to 4,294,967,295. Only with `--profiler-sampling=calls`. | `10000` |
+| `--profiler-alloc-interval=<size>` | Mean number of allocated bytes between allocation samples, as a byte count or an integer with `KiB`, `MiB`, or `GiB`, from 1 byte to `1GiB`. | `512KiB` |
+| `--profiler-max-frames=<integer>` | Maximum number of call frames read for one sampled stack, from 8 to 4,096. | `256` |
+| `--profiler-format=json` or `--profiler-format=folded` | Write the JSON profile, or for `run` and executing `test` the sampled stacks as folded stacks for FlameGraph. | `json` |
 
 The four `--wasm-*` options for `run` and executing `test` are described under [Execution limits and statistics](#execution-limits-and-statistics).
+
+### Profiling
+
+`--profiler-output=<path>` makes `run` and executing `test` (including `--doc`) write a run profile and makes `check` write a check profile to the path. A run profile holds sampled stacks of language functions with their source lines, the time spent waiting, idle, in collections, and in external functions, allocation samples, effect-operation counts, and stage times. A check profile holds the time of each checking stage and of each checked body, with the refinement proof steps of each body and the 20 most expensive proof leaves. Profiles contain no language values. Read `formats.runProfile` and `formats.checkProfile` in `benitoite --version=json` for the supported versions.
+
+```sh
+benitoite run --profiler-output=out/p.json report.bnt
+benitoite run --profiler-output=p.json --profiler-sampling=calls sim.bnt
+benitoite test --profiler-output=t.json --profiler-alloc-interval=64KiB tests/
+benitoite check --profiler-output=c.json report.bnt
+benitoite run --profiler-output=p.folded --profiler-format=folded main.bnt
+```
+
+Every other `--profiler-` option requires `--profiler-output`, even with its default value. `check` accepts only `--profiler-output` and `--profiler-format=json`; `test --check`, `fmt`, `package`, and `skill` reject every `--profiler-` option. With `--profiler-sampling=calls`, two runs of a deterministic program give the same samples. The profile file is opened only after every usage check succeeds and is written once when the command ends, including on errors, `Process.exit`, and an interrupt request. Profiling does not change the program's output or exit status; if the profile cannot be written, one line naming the path is added to standard error. The profile is written by `benitoite`, not by the script, so it needs no `File.Write` permission.
 
 ### Exit status of `run` and `check`
 
@@ -191,7 +212,9 @@ Use `benitoite --version=json` to discover the formats that an executable suppor
     "skillDocument": [1],
     "sourcePaths": [1],
     "importRoot": [1],
-    "httpProxy": [1]
+    "httpProxy": [1],
+    "runProfile": [1],
+    "checkProfile": [1]
   },
   "loaderEnvironment": {
     "schemaVersion": 1,
@@ -208,7 +231,7 @@ Use `benitoite --version=json` to discover the formats that an executable suppor
 
 `build.commit` is a full lowercase hexadecimal Git object ID or `null`. `build.dirty` is a boolean or `null`; `null` means unknown, not a clean tree. Dirty state is not collected automatically: an unspecified build input gives `provenance.dirty: "notCollected"`. An explicit build input, including an explicit unknown value, gives `"environment"`. Commit provenance is `"environment"`, `"git"`, or `"unknown"`. These are values embedded at build time, not observations of the runtime environment. See [Build information](install.md#build-information) for inputs, monitoring limits, and when to rebuild.
 
-`diagnostics: [1]` and version 1 of `testResults` refer to the existing JSON Lines formats, including `kind: "die"`, `code: null`, and test `failure.die`. Those lines have no added `schemaVersion` or initial version record. `checkReport` and `testCheckReport` describe the single-object reports below. `effectLimit` versions the option syntax, set comparison, and `E0512` contract; it is not an output object. `loaderEnvironment` describes the [explicit environment restriction](#io-and-network-behavior). `skillList` and `skillDocument` describe [embedded Skill queries](install.md#read-the-skill-without-installing-it). `sourcePaths` means that a module under the root directory is shown as the root's display name joined with the module's path relative to the root, so within one invocation the same module has the same display path from every entry point that shares that root. `importRoot` means that `check`, `test`, `test --check`, and `run` accept `--root=<directory>` and treat the file as a project entry rooted there; the root's `package.bnt`, the `project` entry form, and display paths built from the `--root` text apply. `httpProxy` means that `run` and executing `test` accept `--http-proxy=<URL>` and send every HTTP client connection through that proxy, as described in [section 2](#2-the-command-line).
+`diagnostics: [1]` and version 1 of `testResults` refer to the existing JSON Lines formats, including `kind: "die"`, `code: null`, and test `failure.die`. Those lines have no added `schemaVersion` or initial version record. `checkReport` and `testCheckReport` describe the single-object reports below. `effectLimit` versions the option syntax, set comparison, and `E0512` contract; it is not an output object. `loaderEnvironment` describes the [explicit environment restriction](#io-and-network-behavior). `skillList` and `skillDocument` describe [embedded Skill queries](install.md#read-the-skill-without-installing-it). `sourcePaths` means that a module under the root directory is shown as the root's display name joined with the module's path relative to the root, so within one invocation the same module has the same display path from every entry point that shares that root. `importRoot` means that `check`, `test`, `test --check`, and `run` accept `--root=<directory>` and treat the file as a project entry rooted there; the root's `package.bnt`, the `project` entry form, and display paths built from the `--root` text apply. `httpProxy` means that `run` and executing `test` accept `--http-proxy=<URL>` and send every HTTP client connection through that proxy, as described in [section 2](#2-the-command-line). `runProfile` and `checkProfile` describe the run and check profiles written by `--profiler-output` ([Profiling](#profiling)); version 1 also covers the `--profiler-` options and folded stacks.
 
 Removing fields or changing their types, required presence, or meaning changes the corresponding format version, as does adding a classification that requires a new interpretation of success. An optional field that can be ignored without changing the meaning may be added within the same format version. Treat unknown formats, statuses, and effect names as unsupported, not as success or an empty effect set.
 
@@ -227,7 +250,7 @@ benitoite test --check --report=json tests/
 
 When `proofSteps` is present, `functions[]` includes attributed top-level functions and implementation methods. `symbol` is a declaration name, not a unique identifier. Use the declaration-name `location` to distinguish same-named rows and the dependency `alias` to match the owning package. The per-declaration `limit.source` is `function`. The report’s separate `limits` object describes execution settings, not proof steps, and is null before those settings are resolved.
 
-`--report=json` accepts only this spelling, without a separate value. It can be combined with `--diagnostics=json`; diagnostics then appear only inside the report. Explicit `--diagnostics=text` is a usage error, while leaving diagnostics unspecified is allowed. `test --report=json` without `--check` is a usage error and runs no tests. `test --check` rejects `--max-call-stack`, every `--wasm-*` option, `--allow-effects`, `--preflight`, `--http-proxy`, `--work`, `--tmp`, and `--secrets`, even when the given value equals the default. `run` and `fmt` do not accept reports.
+`--report=json` accepts only this spelling, without a separate value. It can be combined with `--diagnostics=json`; diagnostics then appear only inside the report. Explicit `--diagnostics=text` is a usage error, while leaving diagnostics unspecified is allowed. `test --report=json` without `--check` is a usage error and runs no tests. `test --check` rejects `--max-call-stack`, every `--wasm-*` option, `--allow-effects`, `--preflight`, `--http-proxy`, `--work`, `--tmp`, `--secrets`, and every `--profiler-` option, even when the given value equals the default. `run` and `fmt` do not accept reports.
 
 After a valid report option has been recognized within the command's option range, recognizable usage errors are also returned in a report, regardless of whether the error precedes the option. For `check`, that range ends at the script path; for `test`, it includes options before and after paths. A known option's separate value is consumed while scanning, even when that spelling is invalid, so a value that happens to be `--report=json` does not enable reports. Without a recognized report option, usage errors remain text on standard error.
 

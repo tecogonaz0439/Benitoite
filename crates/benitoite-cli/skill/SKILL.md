@@ -54,7 +54,9 @@ Exit codes of `run`: 0 when `main` finishes, 1 when `main` returns `Result.Error
 
 To include documentation examples, keep `--doc` on both the inspection and execution commands. Require version 2 of `testCheckReport` and `testResults`; review the aggregate of ordinary tests and executable doc examples. Check/error examples add no execution permissions. See [Inspecting before execution](references/inspection.md) for the four modes, public imports, partial results, and summary counts.
 
-`test --check` rejects `--allow-effects`, `--max-call-stack`, `--preflight`, `--http-proxy`, `--work`, `--tmp`, `--secrets`, and every `--wasm-*` option. `test --report=json` without `--check` is a usage error. An inspection writes no `test` or `testSummary` lines. When handling partial results, exit statuses, or executing-test summaries, read [Inspecting before execution](references/inspection.md).
+`test --check` rejects `--allow-effects`, `--max-call-stack`, `--preflight`, `--http-proxy`, `--work`, `--tmp`, `--secrets`, every `--wasm-*` option, and every `--profiler-` option. `test --report=json` without `--check` is a usage error. An inspection writes no `test` or `testSummary` lines. When handling partial results, exit statuses, or executing-test summaries, read [Inspecting before execution](references/inspection.md).
+
+To find where a script spends time or memory, add `--profiler-output=<path>` to `run`, executing `test`, or `check`, and read [Profiling](references/inspection.md#profiling).
 
 ## Before running
 
