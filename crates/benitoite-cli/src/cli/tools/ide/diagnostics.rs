@@ -342,6 +342,26 @@ fn moved_place(plan: &Plan, merged: &MergedDiagnostic) -> Option<(SourcePosition
     Some((position, table))
 }
 
+/// 仮の入口の `import` の行からモジュールのファイル `key` の先頭へ移した診断を描く表（移した先のファイルだけを
+/// 空の本文で持つ）と、主の位置のラベル（そのファイルの 1 行 1 列）。共通の欄の `diagnostics` に移した診断を
+/// 入れる操作が使う。
+pub(super) fn moved_to(plan: &Plan, key: &str) -> (SourceTable, Label) {
+    let position = plan.moved_position(key);
+    let mut table = SourceTable::new();
+    let file = table.add(Source::new(position.file, SourceKind::User, Vec::new()));
+    (
+        table,
+        Label {
+            span: Span {
+                file,
+                start: BytePos(0),
+                end: BytePos(0),
+            },
+            text: String::new(),
+        },
+    )
+}
+
 fn entry_summaries(plan: &Plan, snapshots: &[Snapshot]) -> Vec<EntrySummary> {
     snapshots
         .iter()

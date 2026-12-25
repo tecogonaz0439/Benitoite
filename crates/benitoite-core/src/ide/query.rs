@@ -10,10 +10,12 @@ use crate::resolve::{BindingKind, ResolveOutput};
 use super::impls::resolve_impl_function;
 use super::position::{PositionResolution, resolve_position};
 use super::references::site_binding;
-use super::snapshot::{FileKey, STDLIB_KEY_PREFIX, Snapshot, program_for_file};
+use super::snapshot::{
+    DEPENDENCY_KEY_PREFIX, FileKey, STDLIB_KEY_PREFIX, Snapshot, program_for_file,
+};
 use super::symbols::{
-    Candidate, DeclKey, NameResolution, SymbolName, binding_candidate, declaration_key, kind_name,
-    resolve_name, stdlib_root_key, symbol_name,
+    Candidate, DeclKey, NameResolution, SymbolName, binding_candidate, declaration_key,
+    dependency_declaration_key, kind_name, resolve_name, stdlib_root_key, symbol_name,
 };
 use super::target::TargetSpec;
 
@@ -35,9 +37,10 @@ pub enum TargetError {
     NoName,
     /// 行か列がファイルの外（`noNameAtPosition`）
     OutsideFile,
-    /// 位置の形の対象を読んだプログラムが無い、または名前の束縛が分からない（検査が名前解決まで
-    /// 進まなかった）
-    Unchecked,
+    /// 位置の形の対象のファイルを読んだプログラムが名前解決まで進まなかった（`checkError`）
+    Unresolved,
+    /// 位置に名前はあるが、宣言の束縛を持たない（`import` のモジュールのパスの段など。`notFound`）
+    NoBinding,
     /// 名前の形として読めない字面、またはファイルだけの位置の形（`notFound`）
     Malformed,
 }
@@ -58,27 +61,27 @@ pub fn resolve_target(
             function,
         } => found(resolve_impl_function(snapshots, class, ty, function))?,
         TargetSpec::Position { line, column, .. } => {
-            let key = file_key.ok_or(TargetError::Unchecked)?;
+            let key = file_key.ok_or(TargetError::Unresolved)?;
             let snapshot =
-                program_for_file(snapshots, key, module_file).ok_or(TargetError::Unchecked)?;
+                program_for_file(snapshots, key, module_file).ok_or(TargetError::Unresolved)?;
             let number = snapshots
                 .iter()
                 .position(|other| std::ptr::eq(other, snapshot))
-                .ok_or(TargetError::Unchecked)?;
+                .ok_or(TargetError::Unresolved)?;
             match resolve_position(snapshot, key, *line, *column) {
                 PositionResolution::Name { site, binding } => {
                     let (index, resolved, types) =
-                        tables(snapshot).ok_or(TargetError::Unchecked)?;
+                        tables(snapshot).ok_or(TargetError::Unresolved)?;
                     let binding = site_binding(index, resolved, types, &site, binding)
-                        .ok_or(TargetError::Unchecked)?;
-                    binding_candidate(snapshots, number, binding).ok_or(TargetError::Unchecked)?
+                        .ok_or(TargetError::NoBinding)?;
+                    binding_candidate(snapshots, number, binding).ok_or(TargetError::NoBinding)?
                 }
                 PositionResolution::NoName => return Err(TargetError::NoName),
                 PositionResolution::OutsideFile => return Err(TargetError::OutsideFile),
-                PositionResolution::Unavailable => return Err(TargetError::Unchecked),
+                PositionResolution::Unavailable => return Err(TargetError::Unresolved),
                 PositionResolution::Ambiguous(sites) => {
                     let (index, resolved, types) =
-                        tables(snapshot).ok_or(TargetError::Unchecked)?;
+                        tables(snapshot).ok_or(TargetError::Unresolved)?;
                     let candidates = sites
                         .iter()
                         .filter_map(|site| {
@@ -218,11 +221,7 @@ fn best_candidate(snapshots: &[Snapshot], candidate: &Candidate) -> Candidate {
     let Some(key) = declaration_key(snapshots, candidate) else {
         return candidate.clone();
     };
-    let file = candidate.key.as_str();
-    let module_file = !snapshots
-        .iter()
-        .any(|snapshot| snapshot.entry.as_deref() == Some(file));
-    let Some(best) = program_for_file(snapshots, file, module_file) else {
+    let Some(best) = program_for_declaration(snapshots, &candidate.key) else {
         return candidate.clone();
     };
     let Some(number) = snapshots.iter().position(|other| std::ptr::eq(other, best)) else {
@@ -248,6 +247,54 @@ fn best_candidate(snapshots: &[Snapshot], candidate: &Candidate) -> Candidate {
         .unwrap_or_else(|| candidate.clone())
 }
 
+/// 宣言のファイルの鍵 `key`（[`Candidate::key`]）についての答えに使うプログラム。ワークスペースと標準ライブラリの
+/// モジュールのファイルは [`program_for_file`] で選ぶ。標準ライブラリの根の直下の名前（`stdlib:Benitoite`）は
+/// 全てのプログラムが読むので全てのプログラムから、依存のパッケージのファイル（`dep:` の鍵）はそのファイルを
+/// 読んだプログラムから、検査が一番先の段まで進んだプログラムを選ぶ。同じ段なら仮の入口を選ぶ。
+pub fn program_for_declaration<'a>(snapshots: &'a [Snapshot], key: &str) -> Option<&'a Snapshot> {
+    let best = |readers: Vec<&'a Snapshot>| {
+        readers
+            .into_iter()
+            .fold(None, |best: Option<&'a Snapshot>, snapshot| match best {
+                None => Some(snapshot),
+                Some(current) => {
+                    let better = snapshot.stage() > current.stage()
+                        || (snapshot.stage() == current.stage()
+                            && snapshot.entry.is_none()
+                            && current.entry.is_some());
+                    Some(if better { snapshot } else { current })
+                }
+            })
+    };
+    if key == stdlib_root_key() {
+        return best(
+            snapshots
+                .iter()
+                .filter(|snapshot| resolved_of(snapshot).is_some())
+                .collect(),
+        );
+    }
+    if key.starts_with(DEPENDENCY_KEY_PREFIX) {
+        return best(
+            snapshots
+                .iter()
+                .filter(|snapshot| {
+                    snapshot.keys.values().any(|file| match file {
+                        FileKey::Dependency(dependency) => {
+                            dependency_declaration_key(dependency) == key
+                        }
+                        FileKey::Plain(_) => false,
+                    })
+                })
+                .collect(),
+        );
+    }
+    let module_file = !snapshots
+        .iter()
+        .any(|snapshot| snapshot.entry.as_deref() == Some(key));
+    program_for_file(snapshots, key, module_file)
+}
+
 fn resolved_of(snapshot: &Snapshot) -> Option<&ResolveOutput> {
     if let Some(program) = &snapshot.result.program {
         return Some(&program.resolved);
@@ -262,7 +309,8 @@ fn resolved_of(snapshot: &Snapshot) -> Option<&ResolveOutput> {
         .as_ref()
 }
 
-// `@opaque` を付けた型か。構成子と欄は包む型の印を見る。
+// `@opaque` を付けた型か。印を持つのは data と record の宣言だけで、構成子・欄を含むほかの束縛は偽にする
+// （`@opaque` は型の中身を隠す印で、構成子と欄の公開の範囲を変えない）。
 fn opaque(resolved: &ResolveOutput, id: BindingId) -> bool {
     let Some(binding) = resolved.bindings.get(id) else {
         return false;

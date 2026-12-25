@@ -128,3 +128,24 @@ fn tables(snapshot: &Snapshot) -> Option<(&PreExpansionIndex, &ResolveOutput)> {
     };
     Some((index, resolved))
 }
+
+/// プログラム `snapshot` の中で、ファイル `key` の行 `line` で始まる名前の範囲（始まりの順。同じ範囲は一つ）。
+/// 位置に名前が無いときの誤りに、その行の名前を位置付きで添えるために使う。索引を持たなければ空。
+pub fn names_on_line(snapshot: &Snapshot, key: &str, line: u32) -> Vec<crate::base::Span> {
+    let (Some(source), Some(file), Some((index, _))) = (
+        snapshot.source(key),
+        snapshot.files.get(key).copied(),
+        tables(snapshot),
+    ) else {
+        return Vec::new();
+    };
+    let mut spans: Vec<crate::base::Span> = index
+        .names(file)
+        .iter()
+        .filter(|site| source.line_of(site.span.start) == line)
+        .map(|site| site.span)
+        .collect();
+    spans.sort_by_key(|span| (span.start, span.end));
+    spans.dedup();
+    spans
+}

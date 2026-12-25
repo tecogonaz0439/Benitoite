@@ -1,0 +1,32 @@
+public trait Area[T]
+  function area(x: T) -> Integer
+end trait
+
+public data Sq
+  Sq(Integer)
+end data
+
+public data Tri
+  Tri(Integer)
+end data
+
+implement Area[Sq]
+  function area(x: Sq) -> Integer
+    return match x with
+      case Sq(n) -> twice(n: n) * n
+    end match
+  end function
+end implement
+
+implement Area[Tri]
+  function area(x: Tri) -> Integer
+    return match x with
+      case Tri(n) -> twice(n: n)
+    end match
+  end function
+end implement
+
+/// Doubles a number.
+public function twice(n: Integer) -> Integer
+  return n + n
+end function

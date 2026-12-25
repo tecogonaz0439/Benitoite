@@ -1,0 +1,375 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideOutline",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declarations": [
+        {
+          "derivedFrom": null,
+          "doc": null,
+          "effects": null,
+          "file": "Lib/Geo.bnt",
+          "kind": "trait",
+          "location": {
+            "end": {
+              "column": 18,
+              "line": 1,
+              "offset": 17
+            },
+            "file": "Lib/Geo.bnt",
+            "label": "",
+            "start": {
+              "column": 14,
+              "line": 1,
+              "offset": 13
+            }
+          },
+          "members": [
+            {
+              "derivedFrom": null,
+              "doc": null,
+              "effects": null,
+              "file": "Lib/Geo.bnt",
+              "kind": "method",
+              "location": {
+                "end": {
+                  "column": 16,
+                  "line": 2,
+                  "offset": 36
+                },
+                "file": "Lib/Geo.bnt",
+                "label": "",
+                "start": {
+                  "column": 12,
+                  "line": 2,
+                  "offset": 32
+                }
+              },
+              "members": [],
+              "module": "Lib.Geo",
+              "name": "area",
+              "opaque": false,
+              "position": "Lib/Geo.bnt:2:12",
+              "qualifiedName": "Lib.Geo.Area.area",
+              "references": 3,
+              "signature": null,
+              "visibility": "public"
+            }
+          ],
+          "module": "Lib.Geo",
+          "name": "Area",
+          "opaque": false,
+          "position": "Lib/Geo.bnt:1:14",
+          "qualifiedName": "Lib.Geo.Area",
+          "references": 3,
+          "signature": null,
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": null,
+          "effects": null,
+          "file": "Lib/Geo.bnt",
+          "kind": "data",
+          "location": {
+            "end": {
+              "column": 15,
+              "line": 5,
+              "offset": 79
+            },
+            "file": "Lib/Geo.bnt",
+            "label": "",
+            "start": {
+              "column": 13,
+              "line": 5,
+              "offset": 77
+            }
+          },
+          "members": [
+            {
+              "derivedFrom": null,
+              "doc": null,
+              "effects": null,
+              "file": "Lib/Geo.bnt",
+              "kind": "constructor",
+              "location": {
+                "end": {
+                  "column": 5,
+                  "line": 6,
+                  "offset": 84
+                },
+                "file": "Lib/Geo.bnt",
+                "label": "",
+                "start": {
+                  "column": 3,
+                  "line": 6,
+                  "offset": 82
+                }
+              },
+              "members": [],
+              "module": "Lib.Geo",
+              "name": "Sq",
+              "opaque": false,
+              "position": "Lib/Geo.bnt:6:3",
+              "qualifiedName": "Lib.Geo.Sq.Sq",
+              "references": 2,
+              "signature": null,
+              "visibility": "public"
+            }
+          ],
+          "module": "Lib.Geo",
+          "name": "Sq",
+          "opaque": false,
+          "position": "Lib/Geo.bnt:5:13",
+          "qualifiedName": "Lib.Geo.Sq",
+          "references": 2,
+          "signature": null,
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": null,
+          "effects": null,
+          "file": "Lib/Geo.bnt",
+          "kind": "data",
+          "location": {
+            "end": {
+              "column": 16,
+              "line": 9,
+              "offset": 119
+            },
+            "file": "Lib/Geo.bnt",
+            "label": "",
+            "start": {
+              "column": 13,
+              "line": 9,
+              "offset": 116
+            }
+          },
+          "members": [
+            {
+              "derivedFrom": null,
+              "doc": null,
+              "effects": null,
+              "file": "Lib/Geo.bnt",
+              "kind": "constructor",
+              "location": {
+                "end": {
+                  "column": 6,
+                  "line": 10,
+                  "offset": 125
+                },
+                "file": "Lib/Geo.bnt",
+                "label": "",
+                "start": {
+                  "column": 3,
+                  "line": 10,
+                  "offset": 122
+                }
+              },
+              "members": [],
+              "module": "Lib.Geo",
+              "name": "Tri",
+              "opaque": false,
+              "position": "Lib/Geo.bnt:10:3",
+              "qualifiedName": "Lib.Geo.Tri.Tri",
+              "references": 1,
+              "signature": null,
+              "visibility": "public"
+            }
+          ],
+          "module": "Lib.Geo",
+          "name": "Tri",
+          "opaque": false,
+          "position": "Lib/Geo.bnt:9:13",
+          "qualifiedName": "Lib.Geo.Tri",
+          "references": 2,
+          "signature": null,
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": null,
+          "effects": null,
+          "file": "Lib/Geo.bnt",
+          "kind": "implementation",
+          "location": {
+            "end": {
+              "column": 18,
+              "line": 13,
+              "offset": 162
+            },
+            "file": "Lib/Geo.bnt",
+            "label": "",
+            "start": {
+              "column": 1,
+              "line": 13,
+              "offset": 145
+            }
+          },
+          "members": [
+            {
+              "derivedFrom": null,
+              "doc": null,
+              "effects": null,
+              "file": "Lib/Geo.bnt",
+              "kind": "implFunction",
+              "location": {
+                "end": {
+                  "column": 16,
+                  "line": 14,
+                  "offset": 179
+                },
+                "file": "Lib/Geo.bnt",
+                "label": "",
+                "start": {
+                  "column": 12,
+                  "line": 14,
+                  "offset": 175
+                }
+              },
+              "members": [],
+              "module": null,
+              "name": "area",
+              "opaque": false,
+              "position": "Lib/Geo.bnt:14:12",
+              "qualifiedName": "area",
+              "references": 0,
+              "signature": null,
+              "visibility": "private"
+            }
+          ],
+          "module": "Lib.Geo",
+          "name": "",
+          "opaque": null,
+          "position": "Lib/Geo.bnt:13:1",
+          "qualifiedName": null,
+          "references": null,
+          "signature": null,
+          "visibility": null
+        },
+        {
+          "derivedFrom": null,
+          "doc": null,
+          "effects": null,
+          "file": "Lib/Geo.bnt",
+          "kind": "implementation",
+          "location": {
+            "end": {
+              "column": 19,
+              "line": 21,
+              "offset": 320
+            },
+            "file": "Lib/Geo.bnt",
+            "label": "",
+            "start": {
+              "column": 1,
+              "line": 21,
+              "offset": 302
+            }
+          },
+          "members": [
+            {
+              "derivedFrom": null,
+              "doc": null,
+              "effects": null,
+              "file": "Lib/Geo.bnt",
+              "kind": "implFunction",
+              "location": {
+                "end": {
+                  "column": 16,
+                  "line": 22,
+                  "offset": 337
+                },
+                "file": "Lib/Geo.bnt",
+                "label": "",
+                "start": {
+                  "column": 12,
+                  "line": 22,
+                  "offset": 333
+                }
+              },
+              "members": [],
+              "module": null,
+              "name": "area",
+              "opaque": false,
+              "position": "Lib/Geo.bnt:22:12",
+              "qualifiedName": "area",
+              "references": 0,
+              "signature": null,
+              "visibility": "private"
+            }
+          ],
+          "module": "Lib.Geo",
+          "name": "",
+          "opaque": null,
+          "position": "Lib/Geo.bnt:21:1",
+          "qualifiedName": null,
+          "references": null,
+          "signature": null,
+          "visibility": null
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Doubles a number.",
+          "effects": null,
+          "file": "Lib/Geo.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 22,
+              "line": 30,
+              "offset": 501
+            },
+            "file": "Lib/Geo.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 30,
+              "offset": 496
+            }
+          },
+          "members": [],
+          "module": "Lib.Geo",
+          "name": "twice",
+          "opaque": false,
+          "position": "Lib/Geo.bnt:30:17",
+          "qualifiedName": "Lib.Geo.twice",
+          "references": 7,
+          "signature": null,
+          "visibility": "public"
+        }
+      ],
+      "doc": null,
+      "file": "Lib/Geo.bnt",
+      "module": "Lib.Geo"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tools/x.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

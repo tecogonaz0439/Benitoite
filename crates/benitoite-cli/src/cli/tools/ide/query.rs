@@ -5,8 +5,11 @@ use benitoite_core::base::{BytePos, Source, Span};
 use benitoite_core::diag::internal::{FaultThread, internal_diagnostic};
 use benitoite_core::diag::render;
 use benitoite_core::diag::{DiagBuilder, DiagCode, Diagnostic};
+use benitoite_core::ide::position::names_on_line;
 use benitoite_core::ide::query::{Symbol, Target, TargetError, resolve_target};
-use benitoite_core::ide::snapshot::{FileKey, STDLIB_KEY_PREFIX, Snapshot, answer_stage};
+use benitoite_core::ide::snapshot::{
+    FileKey, STDLIB_KEY_PREFIX, Snapshot, answer_stage, program_for_file,
+};
 use benitoite_core::ide::symbols::{Candidate, similar_names};
 use benitoite_core::ide::target::{self, TargetSpec};
 use benitoite_core::ide::{
@@ -20,6 +23,21 @@ use super::args::{Format, IdeArgs};
 use super::report::{self, EntrySummary, Page, Report, WorkspaceSummary};
 use super::text;
 use super::workspace::{self, CheckFailure, Plan};
+
+/// 対象を引けなかったときの、`ide` 自身の誤りと報告の状態。
+pub struct TargetFailure {
+    pub status: Status,
+    pub message: Message,
+}
+
+impl TargetFailure {
+    fn query(message: Message) -> Box<Self> {
+        Box::new(Self {
+            status: Status::QueryError,
+            message,
+        })
+    }
+}
 
 /// 検査を終えたワークスペース。
 pub struct Checked {
@@ -124,16 +142,25 @@ impl Checked {
         })
     }
 
-    /// 対象を宣言に引き当てる。引けなければ `ide` 自身の誤りを返す。
-    pub fn target(&self, cwd: &std::path::Path, written: &str) -> Result<Target, Box<Message>> {
+    /// 対象を宣言に引き当てる。引けなければ `ide` 自身の誤りと報告の状態を返す（位置の形の対象のファイルを
+    /// 読んだプログラムが名前解決まで進まなかったときは `checkError`、ほかは `queryError`）。
+    pub fn target(
+        &self,
+        cwd: &std::path::Path,
+        written: &str,
+    ) -> Result<Target, Box<TargetFailure>> {
         let spec = target::parse(written);
         let file_key = match &spec {
             TargetSpec::Position { path, line, column } => {
-                let key = self.plan.target_file(cwd, path)?;
+                let key = self
+                    .plan
+                    .target_file(cwd, path)
+                    .map_err(|message| TargetFailure::query(*message))?;
                 if let Some(snapshot) = self.snapshots.iter().find(|snapshot| snapshot.reads(&key))
                     && let Some(source) = snapshot.source(&key)
                 {
-                    Plan::check_position(source, path, *line, *column)?;
+                    Plan::check_position(source, path, *line, *column)
+                        .map_err(|message| TargetFailure::query(*message))?;
                 }
                 Some(key)
             }
@@ -162,12 +189,25 @@ impl Checked {
                     MessageKind::NoNameAtPosition,
                     text::NO_NAME_AT_POSITION.replace("{target}", written),
                 ),
-                TargetError::Unchecked => (
+                TargetError::Unresolved => (
                     MessageKind::NotFound,
                     text::NOT_RESOLVED.replace("{target}", written),
                 ),
+                TargetError::NoBinding => (
+                    MessageKind::NotFound,
+                    text::NO_DECLARATION_AT_POSITION.replace("{target}", written),
+                ),
             };
             let mut message = Message::new(kind, detail);
+            if matches!(error, TargetError::Unresolved) {
+                message.help.push(text::UNRESOLVED_HELP.to_owned());
+            }
+            // 位置に名前が無いときは、その行の名前を位置付きで添える
+            if let (TargetError::NoName, TargetSpec::Position { line, .. }, Some(key)) =
+                (&error, &spec, file_key.as_deref())
+            {
+                message.related = self.names_on_line(key, module_file, *line);
+            }
             if let (TargetError::NotFound, TargetSpec::Name { segments }) = (&error, &spec) {
                 for candidate in similar_names(&self.snapshots, segments) {
                     let related = self.related(&candidate);
@@ -188,8 +228,45 @@ impl Checked {
                     .map(|candidate| self.related(candidate))
                     .collect();
             }
-            Box::new(message)
+            Box::new(TargetFailure {
+                status: if matches!(error, TargetError::Unresolved) {
+                    Status::CheckError
+                } else {
+                    Status::QueryError
+                },
+                message,
+            })
         })
+    }
+
+    // ファイル `key` の行 `line` の名前（位置と字面）。
+    fn names_on_line(&self, key: &str, module_file: bool, line: u32) -> Vec<Related> {
+        let Some(snapshot) = program_for_file(&self.snapshots, key, module_file) else {
+            return Vec::new();
+        };
+        let Some(number) = self
+            .snapshots
+            .iter()
+            .position(|other| std::ptr::eq(other, snapshot))
+        else {
+            return Vec::new();
+        };
+        let Some(source) = snapshot.source(key) else {
+            return Vec::new();
+        };
+        names_on_line(snapshot, key, line)
+            .into_iter()
+            .filter_map(|span| {
+                let text = source
+                    .text()
+                    .get(usize::try_from(span.start.0).ok()?..usize::try_from(span.end.0).ok()?)?;
+                let location = self.position(number, &FileKey::Plain(key.to_owned()), span)?;
+                Some(Related {
+                    location: Some(location),
+                    label: text::NAME_ON_LINE.replace("{name}", &String::from_utf8_lossy(text)),
+                })
+            })
+            .collect()
     }
 
     fn related(&self, candidate: &Candidate) -> Related {
@@ -217,20 +294,28 @@ impl Checked {
         self.diagnostics_in(snapshot..snapshot.saturating_add(1))
     }
 
-    // 二つ以上のプログラムが出した同じ診断は一つにまとめる。仮の入口の `import` の行の診断は、
-    // `diagnostics` の操作が移す先のファイルの診断なので、ここでは入れない。
-    fn diagnostics_in(&self, numbers: std::ops::Range<usize>) -> Vec<Value> {
+    // 二つ以上のプログラムが出した同じ診断は一つにまとめる。仮の入口の `import` の行の誤りは、
+    // `diagnostics` の操作と同じく、その `import` が読もうとしたモジュールのファイルの先頭に移し、注記を添える。
+    // `ide` が作った文の誤りと仮の入口を指す警告は入れない。
+    pub fn diagnostics_in(&self, numbers: std::ops::Range<usize>) -> Vec<Value> {
         let mut values = Vec::new();
         for snapshot in self.snapshots.get(numbers).unwrap_or_default() {
             for diagnostic in snapshot.result.diagnostics.iter().filter(|d| d.is_error()) {
-                if self.plan.relocation(snapshot, diagnostic) != workspace::Relocation::Kept {
-                    continue;
-                }
-                let value = serde_json::from_str::<Value>(&render::render_json_line(
-                    diagnostic,
-                    &snapshot.result.sources,
-                ))
-                .unwrap_or(Value::Null);
+                let value = match self.plan.relocation(snapshot, diagnostic) {
+                    workspace::Relocation::Kept => serde_json::from_str::<Value>(
+                        &render::render_json_line(diagnostic, &snapshot.result.sources),
+                    )
+                    .unwrap_or(Value::Null),
+                    workspace::Relocation::Moved { key, note } => {
+                        let (table, label) = super::diagnostics::moved_to(&self.plan, &key);
+                        let mut copy = diagnostic.clone();
+                        copy.add_note(note.to_owned());
+                        copy.primary = Some(label);
+                        serde_json::from_str::<Value>(&render::render_json_line(&copy, &table))
+                            .unwrap_or(Value::Null)
+                    }
+                    workspace::Relocation::Dropped | workspace::Relocation::Internal => continue,
+                };
                 if !values.contains(&value) {
                     values.push(value);
                 }
@@ -302,7 +387,7 @@ pub fn check(args: &IdeArgs, env: &CliEnv, kind: &'static str) -> Result<Checked
     }
 }
 
-/// 対象を引けなかったときの報告。
+/// 対象を引けなかったときの報告（`status` は `queryError` か `checkError`）。
 pub fn write_query_error(
     args: &IdeArgs,
     env: &CliEnv,
@@ -311,6 +396,29 @@ pub fn write_query_error(
     written: &str,
     message: Message,
 ) -> u8 {
+    write_failure(
+        args,
+        env,
+        kind,
+        checked,
+        written,
+        TargetFailure {
+            status: Status::QueryError,
+            message,
+        },
+    )
+}
+
+/// 対象を引けなかったときの報告。状態は `failure` の状態にする。
+pub fn write_failure(
+    args: &IdeArgs,
+    env: &CliEnv,
+    kind: &'static str,
+    checked: &Checked,
+    written: &str,
+    failure: TargetFailure,
+) -> u8 {
+    let TargetFailure { status, message } = failure;
     let (stage, complete) = checked.stage();
     let mut messages = checked.messages();
     messages.push(message);
@@ -318,7 +426,7 @@ pub fn write_query_error(
         Format::Json => {
             let report = Report {
                 kind,
-                status: Status::QueryError,
+                status,
                 complete,
                 stage: Some(stage),
                 workspace: Some(checked.workspace()),
@@ -329,11 +437,11 @@ pub fn write_query_error(
                 diagnostics: checked.diagnostics(),
                 messages,
             };
-            report::write_json(env, &report, Status::QueryError)
+            report::write_json(env, &report, status)
         }
         Format::Text => {
             write_messages(env, &messages);
-            report::exit_code(Status::QueryError)
+            report::exit_code(status)
         }
     }
 }

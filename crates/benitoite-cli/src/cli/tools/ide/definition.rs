@@ -40,8 +40,8 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
     };
     let target = match checked.target(&env.working_directory, &written) {
         Ok(target) => target,
-        Err(message) => {
-            return query::write_query_error(args, env, kind, &checked, &written, *message);
+        Err(failure) => {
+            return query::write_failure(args, env, kind, &checked, &written, *failure);
         }
     };
     let Some(found) = symbol(&checked.snapshots, &target.candidate) else {

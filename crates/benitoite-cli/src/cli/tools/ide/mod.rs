@@ -69,12 +69,26 @@ pub mod text {
     pub const NO_NAME_AT_POSITION: &str = "there is no name at `{target}`";
     pub const NOT_RESOLVED: &str =
         "cannot tell what `{target}` names, because the check stopped before name resolution";
+    pub const UNRESOLVED_HELP: &str =
+        "`benitoite ide diagnostics` shows the errors that stopped the check";
+    pub const NO_DECLARATION_AT_POSITION: &str =
+        "the name at `{target}` does not name a declaration";
+    /// 位置に名前が無いときに添える、その行の名前
+    pub const NAME_ON_LINE: &str = "name `{name}` on this line";
     /// `references` のテキストの形式の見出し。`{declared}` は [`DECLARED_AT`] か空
     pub const REFERENCES_ONE: &str = "{count} reference to {kind} `{name}`{declared}\n";
     pub const REFERENCES_MANY: &str = "{count} references to {kind} `{name}`{declared}\n";
     pub const DECLARED_AT: &str = " (declared at {position})";
     pub const REFERENCE_LINE: &str = "{position}  in {enclosing}  ({role})\n";
+    /// `--include-declaration` の、囲む宣言の無い宣言の所（トップレベルの宣言）
+    pub const DECLARATION_LINE: &str = "{position}  ({role})\n";
     pub const REFERENCES_GROUP: &str = "{enclosing}: {count}\n";
+    /// 同じ名前の囲む宣言が二つ以上のファイルにあるときの、ファイルを添えた行
+    pub const REFERENCES_GROUP_IN_FILE: &str = "{enclosing} ({file}): {count}\n";
+    /// 名前解決の誤りで止まったプログラムがあるときの `references` のテキストの形式の行
+    pub const REFERENCES_NAME_ERRORS_ONE: &str =
+        "note: 1 name resolution error in the workspace, so the references may be incomplete\n";
+    pub const REFERENCES_NAME_ERRORS_MANY: &str = "note: {count} name resolution errors in the workspace, so the references may be incomplete\n";
     /// 囲む宣言の無い所（モジュールの頭）
     pub const MODULE_HEADER: &str = "module header";
     /// `--include-declaration` の宣言の所の使い方の種類
@@ -87,7 +101,12 @@ pub mod text {
     pub const OUTLINE_MODULE_FILE: &str = "{file} (module {module})\n";
     pub const OUTLINE_ENTRY_FILE: &str = "{file}\n";
     /// `outline --references` の宣言ごとの参照の数
-    pub const OUTLINE_REFERENCES: &str = "  [{count} references]";
+    pub const OUTLINE_REFERENCES_ONE: &str = "  [{count} reference]";
+    pub const OUTLINE_REFERENCES_MANY: &str = "  [{count} references]";
+    /// `outline` の引数がモジュールとディレクトリの両方に当たったとき
+    pub const MODULE_AND_DIRECTORY: &str =
+        "`{name}` names both a module and a directory; showing the module";
+    pub const MODULE_AND_DIRECTORY_HELP: &str = "write `{directory}` to show the directory";
 }
 
 /// `benitoite ide` の後の引数を解釈して実行し、終了状態を返す。

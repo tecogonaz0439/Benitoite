@@ -49,7 +49,10 @@ impl ReferenceIndex {
         let mut uses: BTreeMap<BindingId, Vec<Use>> = BTreeMap::new();
         let mut add = |binding: BindingId, node: NodeId, span: Span, role: Role| {
             let role = match resolved.bindings.get(binding).map(|found| found.kind) {
-                Some(BindingKind::Tester { .. }) if role == Role::Call || role == Role::Value => {
+                // 判定の関数の呼び出しと値の使用は、篩型の述語の中でも `tester` にする
+                Some(BindingKind::Tester { .. })
+                    if matches!(role, Role::Call | Role::Value | Role::Predicate) =>
+                {
                     Role::Tester
                 }
                 Some(_) | None => role,
@@ -276,8 +279,12 @@ pub struct MergedUse {
     pub start: u32,
     pub end: u32,
     pub role: Role,
-    /// 囲むトップレベルの宣言の名前（修飾名。実装の中なら型クラスのメソッドの名前）。モジュールの頭なら `None`
+    /// 囲むトップレベルの宣言の名前（修飾名。実装の中は `<型クラス>[<型>].<関数>`、実装の頭は
+    /// `<型クラス>[<型>]`）。モジュールの頭なら `None`
     pub enclosing: Option<String>,
+    /// 囲む宣言を同じファイルの中で一つに決める位置（宣言の名前、実装の頭なら `implement` の始まりの
+    /// バイトの位置）。同じ名前の宣言が別のファイルにあっても、ファイルの鍵と組にして分けられる
+    pub enclosing_start: Option<u32>,
     /// 囲むトップレベルの宣言が `@test` を付けた関数か
     pub in_test: bool,
     /// 使う所を読んだプログラムの番号（昇順）
@@ -315,7 +322,7 @@ pub fn merged_uses(
             let Some(file) = snapshot.file_key(found.span.file).cloned() else {
                 continue;
             };
-            let (enclosing, in_test) = enclosing_name(snapshots, number, resolved, found.enclosing);
+            let named = enclosing_name(snapshots, number, resolved, found.enclosing);
             let key = (
                 file.clone(),
                 found.span.start.0,
@@ -330,14 +337,124 @@ pub fn merged_uses(
                     start: found.span.start.0,
                     end: found.span.end.0,
                     role: found.role,
-                    enclosing,
-                    in_test,
+                    enclosing: named.name,
+                    enclosing_start: named.start,
+                    in_test: named.test,
                     entries: vec![number],
                     snapshot: number,
                 });
         }
     }
     merged.into_values().collect()
+}
+
+/// `--include-declaration` の宣言の所。囲む宣言（局所の束縛・引数・構成子・欄なら、それを含む宣言）、
+/// `@test` の関数の中か、宣言を読んだプログラムの番号を持つ。トップレベルの宣言と実装の中の関数は囲む宣言を
+/// 持たない（`enclosing` が `None`）。宣言の名前の位置を持たない束縛は `None`。
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct MergedDeclaration {
+    pub file: super::snapshot::FileKey,
+    pub start: u32,
+    pub end: u32,
+    pub enclosing: Option<String>,
+    pub enclosing_start: Option<u32>,
+    pub in_test: bool,
+    /// 宣言を読んだプログラムの番号（昇順）
+    pub entries: Vec<usize>,
+}
+
+/// 宣言 `target` の宣言の所を、全てのプログラムから集めて合わせる。
+pub fn merged_declaration(
+    snapshots: &[super::snapshot::Snapshot],
+    target: &super::symbols::DeclKey,
+) -> Option<MergedDeclaration> {
+    let mut merged: Option<MergedDeclaration> = None;
+    for (number, snapshot) in snapshots.iter().enumerate() {
+        let Some((index, resolved, _)) = snapshot_tables(snapshot) else {
+            continue;
+        };
+        let Some(binding) = binding_for(snapshots, number, resolved, target) else {
+            continue;
+        };
+        let Some(found) = resolved.bindings.get(binding) else {
+            continue;
+        };
+        let (Some(span), DeclSite::Node(node)) = (found.span, found.decl) else {
+            continue;
+        };
+        if let Some(existing) = &mut merged {
+            existing.entries.push(number);
+            continue;
+        }
+        let Some(file) = snapshot.file_key(span.file).cloned() else {
+            continue;
+        };
+        // 宣言自身を囲む宣言は数えない（トップレベルの宣言と実装の中の関数）
+        let enclosing = index.enclosing(node).filter(|enclosing| match enclosing {
+            Enclosing::Decl { node: decl, .. } => *decl != node,
+            Enclosing::Impl { function, .. } => *function != Some(node),
+        });
+        let named = enclosing_name(snapshots, number, resolved, enclosing);
+        merged = Some(MergedDeclaration {
+            file,
+            start: span.start.0,
+            end: span.end.0,
+            enclosing: named.name,
+            enclosing_start: named.start,
+            in_test: named.test,
+            entries: vec![number],
+        });
+    }
+    merged
+}
+
+/// 全てのプログラムの参照の索引を一度ずつ作り、宣言ごとに使う所の数を数える（`outline --references`）。
+/// 数え方は [`merged_uses`] と同じで、二つ以上のプログラムが読む同じ所（ファイルの鍵・範囲・使い方の種類）を
+/// 一つに数え、データの構成子には判定の関数の使用を加える。
+pub fn reference_counts(
+    snapshots: &[super::snapshot::Snapshot],
+) -> BTreeMap<super::symbols::DeclKey, usize> {
+    use super::symbols::{binding_candidate, declaration_key};
+    type Place = (super::snapshot::FileKey, u32, u32, Role);
+    let mut seen: BTreeMap<super::symbols::DeclKey, std::collections::BTreeSet<Place>> =
+        BTreeMap::new();
+    for (number, snapshot) in snapshots.iter().enumerate() {
+        let Some((index, resolved, types)) = snapshot_tables(snapshot) else {
+            continue;
+        };
+        let references = ReferenceIndex::build(index, resolved, types);
+        let key_of = |binding: BindingId| {
+            binding_candidate(snapshots, number, binding)
+                .and_then(|candidate| declaration_key(snapshots, &candidate))
+        };
+        for binding in references.bindings() {
+            let mut keys: Vec<super::symbols::DeclKey> = key_of(binding).into_iter().collect();
+            if let Some(BindingKind::Tester { constructor }) =
+                resolved.bindings.get(binding).map(|found| found.kind)
+            {
+                keys.extend(key_of(constructor));
+            }
+            if keys.is_empty() {
+                continue;
+            }
+            for found in references.uses_of(binding) {
+                let Some(file) = snapshot.file_key(found.span.file) else {
+                    continue;
+                };
+                for key in &keys {
+                    seen.entry(key.clone()).or_default().insert((
+                        file.clone(),
+                        found.span.start.0,
+                        found.span.end.0,
+                        found.role,
+                    ));
+                }
+            }
+        }
+    }
+    seen.into_iter()
+        .map(|(key, places)| (key, places.len()))
+        .collect()
 }
 
 // プログラムの展開の前の索引・名前解決の出力・型検査の出力（型検査まで進んだときだけ）。
@@ -379,36 +496,141 @@ fn binding_for(
     })
 }
 
-// 囲む宣言の名前と、`@test` を付けた関数か。
+/// 囲む宣言の名前、同じファイルの中で囲む宣言を一つに決める位置、`@test` を付けた関数か。
+struct EnclosingName {
+    name: Option<String>,
+    start: Option<u32>,
+    test: bool,
+}
+
+// 囲む宣言の名前。トップレベルの宣言は修飾名、実装の中は `<型クラス>[<型>].<関数>`、実装の頭は
+// `<型クラス>[<型>]`（型は `implement` の頭に書いた字面）とし、別々の実装の同じ名前の関数を分ける。
 fn enclosing_name(
     snapshots: &[super::snapshot::Snapshot],
     number: usize,
     resolved: &ResolveOutput,
     enclosing: Option<Enclosing>,
-) -> (Option<String>, bool) {
-    let (node, test) = match enclosing {
-        None => return (None, false),
-        Some(Enclosing::Decl { node, test }) => (node, test),
-        Some(Enclosing::Impl {
-            function: Some(function),
-            ..
-        }) => (function, false),
+) -> EnclosingName {
+    let declared = |node: NodeId| -> (Option<String>, Option<u32>) {
+        let Some(binding) = resolved.decls.get(node).copied() else {
+            return (None, None);
+        };
+        let found = resolved.bindings.get(binding);
+        let name = super::symbols::binding_candidate(snapshots, number, binding)
+            .and_then(|candidate| super::symbols::symbol_name(snapshots, &candidate))
+            .map(|name| name.qualified)
+            .or_else(|| found.map(|found| found.name.clone()));
+        (
+            name,
+            found.and_then(|found| found.span).map(|span| span.start.0),
+        )
+    };
+    match enclosing {
+        None => EnclosingName {
+            name: None,
+            start: None,
+            test: false,
+        },
+        Some(Enclosing::Decl { node, test }) => {
+            let (name, start) = declared(node);
+            EnclosingName { name, start, test }
+        }
         Some(Enclosing::Impl {
             implement,
-            function: None,
-        }) => (implement, false),
+            function,
+        }) => {
+            let snapshot = snapshots.get(number);
+            let head = snapshot
+                .and_then(|snapshot| impl_head(snapshots, number, snapshot, resolved, implement));
+            match (head, function) {
+                (Some((head, head_start)), None) => EnclosingName {
+                    name: Some(head),
+                    start: Some(head_start),
+                    test: false,
+                },
+                (Some((head, _)), Some(function)) => {
+                    let (name, start) = declared(function);
+                    let short = resolved
+                        .decls
+                        .get(function)
+                        .and_then(|binding| resolved.bindings.get(*binding))
+                        .map(|found| found.name.clone());
+                    EnclosingName {
+                        name: short.map(|short| format!("{head}.{short}")).or(name),
+                        start,
+                        test: false,
+                    }
+                }
+                (None, Some(function)) => {
+                    let (name, start) = declared(function);
+                    EnclosingName {
+                        name,
+                        start,
+                        test: false,
+                    }
+                }
+                (None, None) => EnclosingName {
+                    name: None,
+                    start: None,
+                    test: false,
+                },
+            }
+        }
+    }
+}
+
+// `implement` の頭の名前（`<型クラスの修飾名>[<型の字面>]`）と、`implement` の始まりのバイトの位置。
+fn impl_head(
+    snapshots: &[super::snapshot::Snapshot],
+    number: usize,
+    snapshot: &super::snapshot::Snapshot,
+    resolved: &ResolveOutput,
+    implement: NodeId,
+) -> Option<(String, u32)> {
+    use crate::syntax::ast::Item;
+    let asts = match (&snapshot.result.program, snapshot.result.ide.as_ref()) {
+        (Some(program), _) => &program.asts,
+        (None, Some(stages)) => &stages.partial.as_ref()?.asts,
+        (None, None) => return None,
     };
-    let Some(binding) = resolved.decls.get(node).copied() else {
-        return (None, test);
-    };
-    let name = super::symbols::binding_candidate(snapshots, number, binding)
+    let decl = asts
+        .iter()
+        .flat_map(|module| &module.decls)
+        .find_map(|top| match &top.item {
+            Item::Impl(decl) if decl.id == implement => Some(decl),
+            Item::Fn(_)
+            | Item::Const(_)
+            | Item::Data(_)
+            | Item::Alias(_)
+            | Item::ExternalType(_)
+            | Item::Record(_)
+            | Item::Trait(_)
+            | Item::Effect(_)
+            | Item::Impl(_)
+            | Item::Error(_) => None,
+        })?;
+    let class = resolved
+        .refs
+        .get(decl.class.id)
+        .and_then(|binding| super::symbols::binding_candidate(snapshots, number, *binding))
         .and_then(|candidate| super::symbols::symbol_name(snapshots, &candidate))
         .map(|name| name.qualified)
-        .or_else(|| {
-            resolved
-                .bindings
-                .get(binding)
-                .map(|found| found.name.clone())
+        .unwrap_or_else(|| {
+            decl.class
+                .path
+                .iter()
+                .map(|name| name.text.as_str())
+                .collect::<Vec<_>>()
+                .join(".")
         });
-    (name, test)
+    let span = decl.target.span();
+    let source = snapshot.result.sources.get(span.file)?;
+    let text = source
+        .text()
+        .get(usize::try_from(span.start.0).ok()?..usize::try_from(span.end.0).ok()?)?;
+    let ty = String::from_utf8_lossy(text)
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    Some((format!("{class}[{ty}]"), decl.span.start.0))
 }

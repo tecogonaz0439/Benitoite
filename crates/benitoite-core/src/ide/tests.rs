@@ -3734,7 +3734,7 @@ mod merged_references {
 
     use crate::ide::index::Role;
     use crate::ide::position::{PositionResolution, resolve_position};
-    use crate::ide::references::{merged_uses, site_binding};
+    use crate::ide::references::{merged_declaration, merged_uses, reference_counts, site_binding};
     use crate::ide::snapshot::{FileKey, Snapshot};
     use crate::ide::symbols::{NameResolution, declaration_key, resolve_name};
     use crate::modules::EntryForm;
@@ -3889,5 +3889,121 @@ end function
         assert_eq!(name(4, 13), ("Price".to_owned(), "module"));
         assert_eq!(name(4, 19), ("total".to_owned(), "function"));
         assert_eq!(name(4, 25), ("price".to_owned(), "local"));
+    }
+
+    fn found(snapshots: &[Snapshot], name: &str) -> crate::ide::symbols::DeclKey {
+        let segments: Vec<String> = name.split('.').map(str::to_owned).collect();
+        let NameResolution::Found(candidate) = resolve_name(snapshots, &segments) else {
+            panic!("{name}");
+        };
+        declaration_key(snapshots, &candidate).unwrap()
+    }
+
+    #[test]
+    fn reference_counts_agree_with_the_merged_uses_of_every_declaration() {
+        let snapshots = workspace();
+        let counts = reference_counts(&snapshots);
+        assert_eq!(counts.get(&found(&snapshots, "Lib.Price.total")), Some(&4));
+        assert!(!counts.contains_key(&found(&snapshots, "Lib.Price.twice")));
+        for (key, count) in &counts {
+            assert_eq!(merged_uses(&snapshots, key).len(), *count, "{key:?}");
+        }
+    }
+
+    const AREAS: &str = "trait Area[T]
+  function area(x: T) -> Integer
+end trait
+
+data Sq
+  Sq(Integer)
+end data
+
+data Tri
+  Tri(Integer)
+end data
+
+implement Area[Sq]
+  function area(x: Sq) -> Integer
+    return match x with
+      case Sq(n) -> twice(n: n)
+    end match
+  end function
+end implement
+
+implement Area[Tri]
+  function area(x: Tri) -> Integer
+    return match x with
+      case Tri(n) -> twice(n: n)
+    end match
+  end function
+end implement
+
+function twice(n: Integer) -> Integer
+  bind m <- n
+  return m + m
+end function
+";
+
+    #[test]
+    fn uses_in_two_implementations_are_named_by_the_class_and_the_type() {
+        let snapshots = vec![snapshot(Some("main.bnt"), &[("main.bnt", AREAS)])];
+        let uses = merged_uses(&snapshots, &found(&snapshots, "twice"));
+        let names: Vec<Option<&str>> = uses
+            .iter()
+            .map(|found| found.enclosing.as_deref())
+            .collect();
+        assert_eq!(names, [Some("Area[Sq].area"), Some("Area[Tri].area")]);
+        // 二つの実装の同じ名前の関数は、囲む宣言の位置で分かれる
+        assert_ne!(uses[0].enclosing_start, uses[1].enclosing_start);
+    }
+
+    #[test]
+    fn declarations_have_their_enclosing_declaration_and_entries() {
+        let snapshots = workspace();
+        let top = merged_declaration(&snapshots, &found(&snapshots, "Lib.Price.total")).unwrap();
+        assert_eq!(top.enclosing, None);
+        assert_eq!(top.entries, [0, 1, 2]);
+        let areas = vec![snapshot(Some("main.bnt"), &[("main.bnt", AREAS)])];
+        let stages = areas[0].result.ide.as_ref().unwrap();
+        let index = stages.index.as_ref().unwrap();
+        let program = areas[0].result.program.as_ref().unwrap();
+        // `bind m <- n` の `m`
+        let PositionResolution::Name { site, binding } =
+            resolve_position(&areas[0], "main.bnt", 30, Some(8))
+        else {
+            panic!("m");
+        };
+        let binding = site_binding(
+            index,
+            &program.resolved,
+            Some(&program.types),
+            &site,
+            binding,
+        )
+        .unwrap();
+        let candidate = crate::ide::symbols::binding_candidate(&areas, 0, binding).unwrap();
+        let key = declaration_key(&areas, &candidate).unwrap();
+        let local = merged_declaration(&areas, &key).unwrap();
+        assert_eq!(local.enclosing.as_deref(), Some("twice"));
+        assert_eq!(local.entries, [0]);
+    }
+
+    #[test]
+    fn testers_in_refinement_predicates_are_testers() {
+        let source = "data Shape
+  Circle(Float)
+  Square(Float)
+end data
+
+function round(s: Shape) -> Boolean{b | b = Shape.isCircle(s)}
+  return Shape.isCircle(s)
+end function
+";
+        let snapshots = vec![snapshot(Some("main.bnt"), &[("main.bnt", source)])];
+        let roles: Vec<Role> = merged_uses(&snapshots, &found(&snapshots, "Shape.Circle"))
+            .iter()
+            .map(|found| found.role)
+            .collect();
+        assert_eq!(roles, [Role::Tester, Role::Tester]);
     }
 }

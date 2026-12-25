@@ -1,0 +1,13 @@
+3 references to effect `Benitoite.Unofficial.IO.File.Read` (declared at Benitoite/IO/File.bnt:7:15)
+
+main.bnt:3:38  in both  (uses)
+   3 | function both() -> Integer uses File.Read["/a", "/b"]
+     |                                      ^^^^
+
+main.bnt:7:37  in one  (uses)
+   7 | function one() -> Integer uses File.Read["/c"]
+     |                                     ^^^^
+
+Benitoite/IO/File.bnt:80:78  in Benitoite.Unofficial.IO.File.copy  (uses)
+  80 | public function copy(from: String, to: String) -> Result[Unit, IOError] uses Read, Write
+     |                                                                              ^^^^

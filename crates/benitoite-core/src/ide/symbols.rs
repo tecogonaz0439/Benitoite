@@ -153,12 +153,7 @@ pub fn binding_candidate(
         // 依存のパッケージのファイルは名前と位置の対象を引く表に無いので、読んだファイルの鍵から作る。
         // 鍵は宣言を一つに数えるためだけに使い、表示しない（依存の根の絶対のパスを含む）
         None => match snapshot.keys.get(&file)? {
-            FileKey::Dependency(dependency) => format!(
-                "{DEPENDENCY_KEY_PREFIX}{}@{}/{}",
-                dependency.package,
-                dependency.root.display(),
-                dependency.path
-            ),
+            FileKey::Dependency(dependency) => dependency_declaration_key(dependency),
             FileKey::Plain(_) => return None,
         },
     };
@@ -169,6 +164,17 @@ pub fn binding_candidate(
         span: found.span,
         derived_from: derived_from(resolved, binding),
     })
+}
+
+/// 依存のパッケージのファイルの、宣言の候補の鍵（[`Candidate::key`]）。宣言を一つに数えるためだけに使い、
+/// 表示しない（依存の根の絶対のパスを含む）。
+pub fn dependency_declaration_key(dependency: &super::snapshot::DependencyFile) -> String {
+    format!(
+        "{DEPENDENCY_KEY_PREFIX}{}@{}/{}",
+        dependency.package,
+        dependency.root.display(),
+        dependency.path
+    )
 }
 
 // 宣言のファイルの鍵。根の直下の名前は、名前の解決の表が最初の prelude のモジュールに置くが、
@@ -200,18 +206,22 @@ pub fn similar_names(snapshots: &[Snapshot], segments: &[String]) -> Vec<Candida
         let Some((modules, resolved)) = tables(snapshot) else {
             continue;
         };
+        let prefix: Vec<&str> = prefix.iter().map(String::as_str).collect();
         for (id, name) in qualified_names(modules, resolved) {
-            let full: Vec<String> = if name.module_only {
-                name.module.clone()
-            } else {
-                name.module.iter().chain(&name.decl).cloned().collect()
-            };
-            let Some((name_last, name_prefix)) = full.split_last() else {
+            // 前の段は、名前の形として受ける字面（非公式のモジュールは `Benitoite.Unofficial.` の形）の
+            // どれかの後ろと比べる
+            let forms = name.exact_forms();
+            let Some(name_last) = forms
+                .iter()
+                .find(|form| {
+                    form.split_last()
+                        .is_some_and(|(_, form_prefix)| form_prefix.ends_with(&prefix))
+                })
+                .and_then(|form| form.last())
+                .map(|last| (*last).to_owned())
+            else {
                 continue;
             };
-            if !name_prefix.ends_with(prefix) {
-                continue;
-            }
             let Some(candidate) = binding_candidate(snapshots, index, id) else {
                 continue;
             };
@@ -219,7 +229,7 @@ pub fn similar_names(snapshots: &[Snapshot], segments: &[String]) -> Vec<Candida
                 continue;
             };
             if keys.insert(key) {
-                found.entry(name_last.clone()).or_default().push(candidate);
+                found.entry(name_last).or_default().push(candidate);
             }
         }
     }
@@ -250,11 +260,6 @@ pub struct SymbolName {
 pub fn symbol_name(snapshots: &[Snapshot], candidate: &Candidate) -> Option<SymbolName> {
     let (modules, resolved) = tables(snapshots.get(candidate.snapshot)?)?;
     let binding = resolved.bindings.get(candidate.binding)?;
-    let forms: Vec<QualifiedName> = qualified_names(modules, resolved)
-        .into_iter()
-        .filter(|(id, _)| *id == candidate.binding)
-        .map(|(_, name)| name)
-        .collect();
     let root = is_stdlib_root(binding.kind);
     let info = if root {
         None
@@ -277,7 +282,9 @@ pub fn symbol_name(snapshots: &[Snapshot], candidate: &Candidate) -> Option<Symb
         });
     }
     // 標準ライブラリ: 名前の索引の名前（モジュールと同じ名前の型はモジュールの名前だけの形）のうち、
-    // 一番短いもの。同じ長さなら辞書の順で先のもの
+    // 一番短いもの。同じ長さなら辞書の順で先のもの。名前の索引は、この束縛の項目だけを引く
+    // （宣言ごとに全ての束縛の名前を作らない）
+    let forms = stdlib_forms(modules, resolved, candidate.binding);
     let module_path: Vec<String> = match info {
         Some(info) => info.name.0.clone(),
         None => vec![STDLIB_ROOT.to_owned()],
@@ -632,40 +639,68 @@ fn qualified_names(
         ));
     }
     for (name, id) in &resolved.stdlib_names {
-        let segments: Vec<String> = name.split('.').map(str::to_owned).collect();
-        let (module, decl, unofficial) = stdlib_parts(modules, resolved, *id, segments);
-        let binding = resolved.bindings.get(*id);
-        let type_like = binding.is_some_and(|binding| is_type_like(binding.kind));
-        let prelude = binding.is_some_and(|binding| {
-            modules
-                .get(binding.module)
-                .is_some_and(|info| info.kind == ModuleKind::Prelude)
-        });
-        let prelude_type = type_like
-            && binding.is_some_and(|binding| {
-                is_stdlib_root(binding.kind)
-                    || modules.get(binding.module).is_some_and(|info| {
-                        is_stdlib_module(info.kind) && info.name.0.last() == decl.first()
-                    })
-            })
-            && decl.len() == 1;
-        names.push((
-            *id,
-            QualifiedName {
-                module,
-                decl,
-                stdlib: true,
-                unofficial,
-                prelude,
-                top_level: false,
-                type_like,
-                prelude_type,
-                module_only: false,
-            },
-        ));
+        names.push((*id, stdlib_name(modules, resolved, name, *id)));
     }
     names.extend(types_named_after_their_module(modules, resolved));
     names
+}
+
+// 標準ライブラリの束縛 `id` の名前の引き方（[`qualified_names`] のうち `id` の項目）。
+fn stdlib_forms(
+    modules: &ModuleTable,
+    resolved: &ResolveOutput,
+    id: BindingId,
+) -> Vec<QualifiedName> {
+    let mut forms: Vec<QualifiedName> = resolved
+        .stdlib_names
+        .iter()
+        .filter(|(_, found)| **found == id)
+        .map(|(name, _)| stdlib_name(modules, resolved, name, id))
+        .collect();
+    forms.extend(
+        types_named_after_their_module(modules, resolved)
+            .into_iter()
+            .filter(|(found, _)| *found == id)
+            .map(|(_, name)| name),
+    );
+    forms
+}
+
+// 標準ライブラリの名前の索引の項目一つ（名前 `name` の束縛 `id`）の引き方。
+fn stdlib_name(
+    modules: &ModuleTable,
+    resolved: &ResolveOutput,
+    name: &str,
+    id: BindingId,
+) -> QualifiedName {
+    let segments: Vec<String> = name.split('.').map(str::to_owned).collect();
+    let (module, decl, unofficial) = stdlib_parts(modules, resolved, id, segments);
+    let binding = resolved.bindings.get(id);
+    let type_like = binding.is_some_and(|binding| is_type_like(binding.kind));
+    let prelude = binding.is_some_and(|binding| {
+        modules
+            .get(binding.module)
+            .is_some_and(|info| info.kind == ModuleKind::Prelude)
+    });
+    let prelude_type = type_like
+        && binding.is_some_and(|binding| {
+            is_stdlib_root(binding.kind)
+                || modules.get(binding.module).is_some_and(|info| {
+                    is_stdlib_module(info.kind) && info.name.0.last() == decl.first()
+                })
+        })
+        && decl.len() == 1;
+    QualifiedName {
+        module,
+        decl,
+        stdlib: true,
+        unofficial,
+        prelude,
+        top_level: false,
+        type_like,
+        prelude_type,
+        module_only: false,
+    }
 }
 
 // 標準ライブラリの名前の索引に無い、モジュールと同じ名前の型（`Benitoite.Pair` の `data Pair`）。

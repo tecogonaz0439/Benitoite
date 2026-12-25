@@ -72,7 +72,10 @@ pub fn outline(snapshots: &[Snapshot], key: &str, module_file: bool) -> Option<F
 }
 
 fn module_doc(module: &Module) -> Option<String> {
-    module.doc.as_ref().map(|doc| doc.text.clone())
+    module
+        .doc
+        .as_ref()
+        .map(|doc| super::query::doc_text(&doc.text))
 }
 
 fn top_decl(

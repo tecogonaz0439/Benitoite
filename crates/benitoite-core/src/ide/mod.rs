@@ -120,6 +120,8 @@ pub enum MessageKind {
     StdlibPrefixedFile,
     /// 依存の別名と同じ名前で始まり、その依存を読めなかったので読まなかったファイル
     DependencyAliasFailed,
+    /// `outline` の引数がモジュールとディレクトリの両方に当たり、モジュールを選んだ
+    ModuleAndDirectory,
 }
 
 impl MessageKind {
@@ -140,15 +142,17 @@ impl MessageKind {
             MessageKind::PublicRenamed => "publicRenamed",
             MessageKind::StdlibPrefixedFile => "stdlibPrefixedFile",
             MessageKind::DependencyAliasFailed => "dependencyAliasFailed",
+            MessageKind::ModuleAndDirectory => "moduleAndDirectory",
         }
     }
 
-    /// 種類ごとの重さ。警告は三つだけで、ほかは誤りである。
+    /// 種類ごとの重さ。警告は四つだけで、ほかは誤りである。
     pub fn severity(self) -> Severity {
         match self {
             MessageKind::PublicRenamed
             | MessageKind::StdlibPrefixedFile
-            | MessageKind::DependencyAliasFailed => Severity::Warning,
+            | MessageKind::DependencyAliasFailed
+            | MessageKind::ModuleAndDirectory => Severity::Warning,
             MessageKind::NotFound
             | MessageKind::Ambiguous
             | MessageKind::NoNameAtPosition

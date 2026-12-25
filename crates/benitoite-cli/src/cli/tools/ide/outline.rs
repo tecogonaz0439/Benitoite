@@ -5,14 +5,14 @@
 //! 以外はまずモジュールの名前として引き、合うモジュールが無ければ作業ディレクトリからのディレクトリの
 //! パスとして引く。構成子・欄・メソッド・操作・実装の中の関数は字下げして続ける。
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use benitoite_core::ide::outline::{FileOutline, OutlineDecl, outline};
 use benitoite_core::ide::query::symbol;
-use benitoite_core::ide::references::merged_uses;
+use benitoite_core::ide::references::reference_counts;
 use benitoite_core::ide::snapshot::FileKey;
-use benitoite_core::ide::symbols::declaration_key;
+use benitoite_core::ide::symbols::{DeclKey, declaration_key};
 use benitoite_core::ide::target::{self, TargetSpec};
 use benitoite_core::ide::{Message, MessageKind, Status};
 use serde_json::{Value, json};
@@ -31,7 +31,13 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
         Ok(checked) => checked,
         Err(code) => return code,
     };
-    let keys = match selected(&checked, &env.working_directory, &args.arguments) {
+    let mut warnings = Vec::new();
+    let keys = match selected(
+        &checked,
+        &env.working_directory,
+        &args.arguments,
+        &mut warnings,
+    ) {
         Ok(keys) => keys,
         Err((written, message)) => {
             return query::write_query_error(args, env, kind, &checked, &written, *message);
@@ -42,9 +48,15 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
         .iter()
         .filter_map(|(key, module_file)| outline(&checked.snapshots, key, *module_file))
         .collect();
-    // 一つのファイルを読んだ正のプログラムだけで答える（引数の無い一覧は全てのプログラム）
+    // 参照の数は全てのプログラムの参照の索引を一度ずつ作って数える
+    let counts = references.then(|| reference_counts(&checked.snapshots));
+    let mut messages = checked.messages();
+    messages.extend(warnings);
+    // 一つのファイルを読んだ正のプログラムだけで答える（引数の無い一覧と、ワークスペースの全体から
+    // 参照を数える `--references` は全てのプログラム）
+    let whole = args.arguments.is_empty() || references;
     let used: BTreeSet<usize> = outlines.iter().map(|found| found.snapshot).collect();
-    let (stage, complete) = if args.arguments.is_empty() {
+    let (stage, complete) = if whole {
         checked.stage()
     } else {
         benitoite_core::ide::snapshot::answer_stage(
@@ -56,9 +68,9 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
         Format::Json => {
             let results = outlines
                 .iter()
-                .map(|found| file_value(&checked, found, references))
+                .map(|found| file_value(&checked, found, counts.as_ref()))
                 .collect();
-            let diagnostics = if args.arguments.is_empty() {
+            let diagnostics = if whole {
                 checked.diagnostics()
             } else {
                 let mut values = Vec::new();
@@ -82,16 +94,16 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
                 summary: Value::Null,
                 page: None,
                 diagnostics,
-                messages: checked.messages(),
+                messages,
             };
             report::write_json(env, &report, Status::Ok)
         }
         Format::Text => {
             let mut out = String::new();
             for found in &outlines {
-                out.push_str(&file_text(&checked, found, references));
+                out.push_str(&file_text(&checked, found, counts.as_ref()));
             }
-            query::write_messages(env, &checked.messages());
+            query::write_messages(env, &messages);
             let written = crate::cli::write_plain(&env.stdout, &out);
             if written == benitoite_vm::runtime::run::EXIT_OK {
                 report::exit_code(Status::Ok)
@@ -110,6 +122,7 @@ fn selected(
     checked: &Checked,
     cwd: &Path,
     arguments: &[String],
+    warnings: &mut Vec<Message>,
 ) -> Result<Vec<(String, bool)>, ArgumentError> {
     let all: Vec<(String, bool)> = workspace_files(checked);
     if arguments.is_empty() {
@@ -117,7 +130,7 @@ fn selected(
     }
     let mut chosen = BTreeSet::new();
     for written in arguments {
-        let keys = argument_files(checked, cwd, written, &all)
+        let keys = argument_files(checked, cwd, written, &all, warnings)
             .map_err(|message| (written.clone(), message))?;
         chosen.extend(keys);
     }
@@ -153,6 +166,7 @@ fn argument_files(
     cwd: &Path,
     written: &str,
     all: &[(String, bool)],
+    warnings: &mut Vec<Message>,
 ) -> Result<Vec<String>, Box<Message>> {
     if written == "." {
         return Ok(all.iter().map(|(key, _)| key.clone()).collect());
@@ -192,6 +206,19 @@ fn argument_files(
                 .iter()
                 .any(|(key, module_file)| *module_file && *key == module)
             {
+                // モジュール（`Lib.bnt`）とディレクトリ（`Lib/`）の両方に当たれば、モジュールを選び、
+                // `Lib/` と書けばディレクトリになることを示す
+                if directory(written).is_some() {
+                    let mut warning = Message::new(
+                        MessageKind::ModuleAndDirectory,
+                        text::MODULE_AND_DIRECTORY.replace("{name}", written),
+                    );
+                    warning.help.push(
+                        text::MODULE_AND_DIRECTORY_HELP
+                            .replace("{directory}", &format!("{written}/")),
+                    );
+                    warnings.push(warning);
+                }
                 return Ok(vec![module]);
             }
             directory(written).ok_or_else(|| {
@@ -224,7 +251,10 @@ fn module_name(checked: &Checked, key: &str) -> Option<String> {
         .map(|import| import.module.clone())
 }
 
-fn file_value(checked: &Checked, found: &FileOutline, references: bool) -> Value {
+/// 宣言ごとの参照の数（`--references` を書いたときだけ）。
+type Counts = BTreeMap<DeclKey, usize>;
+
+fn file_value(checked: &Checked, found: &FileOutline, counts: Option<&Counts>) -> Value {
     json!({
         "file": checked.plan.display(&found.key),
         "module": module_name(checked, &found.key),
@@ -232,7 +262,7 @@ fn file_value(checked: &Checked, found: &FileOutline, references: bool) -> Value
         "declarations": found
             .declarations
             .iter()
-            .map(|decl| decl_value(checked, found, decl, references))
+            .map(|decl| decl_value(checked, found, decl, counts))
             .collect::<Vec<_>>(),
     })
 }
@@ -241,7 +271,7 @@ fn decl_value(
     checked: &Checked,
     file: &FileOutline,
     decl: &OutlineDecl,
-    references: bool,
+    counts: Option<&Counts>,
 ) -> Value {
     let found = decl
         .candidate
@@ -275,27 +305,29 @@ fn decl_value(
             Value::Array(
                 decl.members
                     .iter()
-                    .map(|member| decl_value(checked, file, member, references))
+                    .map(|member| decl_value(checked, file, member, counts))
                     .collect(),
             ),
         );
-        if references {
+        if let Some(counts) = counts {
             object.insert(
                 "references".to_owned(),
-                reference_count(checked, decl).map_or(Value::Null, Value::from),
+                reference_count(checked, counts, decl).map_or(Value::Null, Value::from),
             );
         }
     }
     value
 }
 
-fn reference_count(checked: &Checked, decl: &OutlineDecl) -> Option<usize> {
+// 宣言の参照の数。使う所の無い宣言は 0、束縛を持たない宣言（名前解決まで進まなかったファイル、`implement` の頭）
+// は `None`。
+fn reference_count(checked: &Checked, counts: &Counts, decl: &OutlineDecl) -> Option<usize> {
     let candidate = decl.candidate.as_ref()?;
     let key = declaration_key(&checked.snapshots, candidate)?;
-    Some(merged_uses(&checked.snapshots, &key).len())
+    Some(counts.get(&key).copied().unwrap_or(0))
 }
 
-fn file_text(checked: &Checked, found: &FileOutline, references: bool) -> String {
+fn file_text(checked: &Checked, found: &FileOutline, counts: Option<&Counts>) -> String {
     let display = checked.plan.display(&found.key);
     let mut out = match module_name(checked, &found.key) {
         Some(module) => text::OUTLINE_MODULE_FILE
@@ -304,7 +336,7 @@ fn file_text(checked: &Checked, found: &FileOutline, references: bool) -> String
         None => text::OUTLINE_ENTRY_FILE.replace("{file}", &display),
     };
     for decl in &found.declarations {
-        out.push_str(&decl_text(checked, found, decl, 0, references));
+        out.push_str(&decl_text(checked, found, decl, 0, counts));
     }
     out
 }
@@ -314,7 +346,7 @@ fn decl_text(
     file: &FileOutline,
     decl: &OutlineDecl,
     depth: usize,
-    references: bool,
+    counts: Option<&Counts>,
 ) -> String {
     let source = checked
         .snapshots
@@ -325,13 +357,16 @@ fn decl_text(
         .and_then(|source| source.line_text(line))
         .map(|bytes| String::from_utf8_lossy(bytes).trim().to_owned())
         .unwrap_or_default();
-    let count = if references {
-        reference_count(checked, decl).map_or_else(String::new, |count| {
-            text::OUTLINE_REFERENCES.replace("{count}", &count.to_string())
-        })
-    } else {
-        String::new()
-    };
+    let count = counts
+        .and_then(|counts| reference_count(checked, counts, decl))
+        .map_or_else(String::new, |count| {
+            if count == 1 {
+                text::OUTLINE_REFERENCES_ONE
+            } else {
+                text::OUTLINE_REFERENCES_MANY
+            }
+            .replace("{count}", &count.to_string())
+        });
     let mut out = format!(
         "{line:>4} | {}{}{count}\n",
         "  ".repeat(depth),
@@ -343,7 +378,7 @@ fn decl_text(
             file,
             member,
             depth.saturating_add(1),
-            references,
+            counts,
         ));
     }
     out
