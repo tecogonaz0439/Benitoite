@@ -1144,6 +1144,98 @@ end function
                 );
             }
         }
+
+        #[test]
+        fn unofficial_modules_are_found_by_their_import_names() {
+            let mut snapshots = workspace();
+            // 非公式のモジュールは、読み込むプログラムがあるときだけ引ける（`IO.Console` は prelude の
+            // モジュールが内部で読むので、`Failure` で確かめる）
+            for text in [
+                "Benitoite.Unofficial.Failure.raise",
+                "Benitoite.Failure.raise",
+            ] {
+                assert_eq!(
+                    resolve(&snapshots, text),
+                    NameResolution::NotFound,
+                    "{text}"
+                );
+            }
+            snapshots.push(snapshot(
+                Some("tools/hello.bnt"),
+                &[(
+                    "tools/hello.bnt",
+                    "import Benitoite.Unofficial.Failure\nimport Benitoite.Unofficial.IO.Console\n\nfunction hello() -> Unit uses Console.Write\n  Console.writeLine(text: \"hello\")\nend function\n",
+                )],
+            ));
+            assert_eq!(
+                snapshots.last().unwrap().stage(),
+                crate::ide::Stage::Checked,
+                "{:?}",
+                snapshots.last().unwrap().result.diagnostics
+            );
+            let console = found(&snapshots, "Benitoite.IO.Console.writeLine");
+            assert_eq!(console.2, "writeLine");
+            assert_eq!(console.1, "stdlib:Benitoite.IO.Console");
+            for text in [
+                "Benitoite.Unofficial.IO.Console.writeLine",
+                "Unofficial.IO.Console.writeLine",
+                "IO.Console.writeLine",
+                // 最後の段だけのモジュールの名前（ワークスペースのモジュールと同じ決まり）
+                "Console.writeLine",
+            ] {
+                if text.starts_with("Unofficial.") {
+                    // `Benitoite.` を省いた字面に `Unofficial` を付けた形は、`import` に書けないので受けない
+                    assert_eq!(
+                        resolve(&snapshots, text),
+                        NameResolution::NotFound,
+                        "{text}"
+                    );
+                    continue;
+                }
+                assert_eq!(found(&snapshots, text), console, "{text}");
+            }
+            let raise = found(&snapshots, "Benitoite.Failure.raise");
+            assert_eq!(
+                found(&snapshots, "Benitoite.Unofficial.Failure.raise"),
+                raise
+            );
+            // 公式のモジュールに `Unofficial` を付けた名前は引かない
+            for text in [
+                "Benitoite.Unofficial.List.map",
+                "Benitoite.Unofficial.String",
+                "Benitoite.Unofficial.Option.Some",
+                "Benitoite.Unofficial.Unit",
+            ] {
+                assert_eq!(
+                    resolve(&snapshots, text),
+                    NameResolution::NotFound,
+                    "{text}"
+                );
+            }
+        }
+
+        #[test]
+        fn standard_types_are_found_by_the_name_of_their_module() {
+            // 言語が型の位置で `Benitoite.String` を型 `String` と読むのと同じ形
+            let snapshots = workspace();
+            for (text, full) in [
+                ("Benitoite.String", "Benitoite.String.String"),
+                ("Benitoite.Integer", "Benitoite.Integer.Integer"),
+                ("Benitoite.Option", "Benitoite.Option.Option"),
+            ] {
+                let expected = found(&snapshots, full);
+                assert_eq!(found(&snapshots, text), expected, "{text}");
+                assert_eq!(found(&snapshots, &full["Benitoite.".len()..]), expected);
+            }
+            // 同名の型を持たないモジュールの名前は宣言でない。修飾しない型の名前は引かない
+            for text in ["Benitoite.IO", "Benitoite.Assert", "String", "Option"] {
+                assert_eq!(
+                    resolve(&snapshots, text),
+                    NameResolution::NotFound,
+                    "{text}"
+                );
+            }
+        }
     }
 
     const MAIN: &str = "import Lib.Price
@@ -1963,9 +2055,14 @@ end implement
         assert_eq!(line("Describe[Lib.A.User].describe"), 22);
         assert_eq!(line("Describe[B.User].describe"), 28);
         assert_eq!(line("Describe[Integer].describe"), 10);
+        assert_eq!(line("Describe[Benitoite.Integer].describe"), 10);
         assert_eq!(line("Describe[Integer.Integer].describe"), 10);
         // 範囲の引数は字面で合わせる
         assert_eq!(line("Describe[Scope.PathIn[\"/data/**\"]].describe"), 34);
+        assert_eq!(
+            line("Describe[Benitoite.Unofficial.Scope.PathIn[\"/data/**\"]].describe"),
+            34
+        );
         // 型の構成子の名前だけなら、範囲の引数を問わない
         assert_eq!(line("Describe[Scope.PathIn].describe"), 34);
         let NameResolution::Ambiguous(users) = resolve(&snapshots, "Describe[User].describe")

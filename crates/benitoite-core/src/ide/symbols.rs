@@ -10,7 +10,10 @@
 //!   （`Lib.Price.total`、`Lib.Shapes.Shape.Circle`）。入口のファイルのモジュールは名前を持たないので、
 //!   入口のファイルの宣言は宣言の名前だけ（`Shape.Circle`）で引く。標準ライブラリは処理系の
 //!   名前の索引（`Benitoite.List.map`）で引き、`Benitoite.` を省いた字面（`List.map`）も受け付ける。
-//!   完全な名前に当たるものが無いときだけ、モジュールの名前を最後の段だけにした字面（`Price.total`）を探す。
+//!   非公式のモジュールの宣言は、`import` に書く名前（`Benitoite.Unofficial.Failure.raise`）でも引ける。
+//!   標準ライブラリのモジュールと同じ名前の型は、言語が型の位置で読むのと同じく、モジュールの名前
+//!   （`Benitoite.String`）でも引ける。完全な名前に当たるものが無いときだけ、モジュールの名前を最後の段
+//!   だけにした字面（`Price.total`、`Console.writeLine`）を探す。
 //! - 修飾しない名前: ワークスペースのファイルのトップレベルの宣言だけから探す。構成子・フィールド・
 //!   メソッド・操作・判定の関数、局所の束縛、標準ライブラリと依存のパッケージの宣言は探さない。
 
@@ -209,6 +212,9 @@ pub fn stdlib_root_key() -> String {
 /// 標準ライブラリの根の名前。
 const STDLIB_ROOT: &str = "Benitoite";
 
+/// 非公式のモジュールを `import` に書くときに根の後に置く段。
+const UNOFFICIAL: &str = "Unofficial";
+
 // 名前の位置を持つ宣言はファイルの鍵と位置で、判定の関数は構成子のファイルの鍵と位置で、名前の位置を
 // 持たない宣言はモジュールの名前・宣言の名前の段・種類で数える。宣言の名前の段は、引き方によらず
 // 束縛の表から作る（同じ束縛を二つの名前で引いても同じ鍵になる）。
@@ -331,8 +337,12 @@ struct QualifiedName {
     decl: Vec<String>,
     /// 標準ライブラリの宣言か（`Benitoite.` を省ける）
     stdlib: bool,
+    /// 非公式のモジュールの宣言か（`Benitoite.Unofficial.` に続けても書ける）
+    unofficial: bool,
     /// ワークスペースのファイルのトップレベルの宣言か（修飾しない名前で引ける）
     top_level: bool,
+    /// 型・型クラス・エフェクトの束縛か（標準ライブラリのモジュールと同じ名前の型をモジュールの名前で引く）
+    type_like: bool,
     /// 修飾しない名前で型の位置から見える標準ライブラリの型か（根の直下の型と、prelude のモジュールと
     /// 同じ名前の型。`Integer`・`Unit`）
     prelude_type: bool,
@@ -351,8 +361,8 @@ impl QualifiedName {
         if self.exact_forms().contains(&written) {
             return Match::Exact;
         }
-        // モジュールの名前を最後の段だけにした字面（`Price.total`）
-        if !self.stdlib && self.module.len() > 1 {
+        // モジュールの名前を最後の段だけにした字面（`Price.total`、`Console.writeLine`）
+        if self.module.len() > 1 {
             let short: Vec<&str> = self
                 .module
                 .last()
@@ -375,9 +385,29 @@ impl QualifiedName {
         if !self.stdlib || module.first() != Some(&STDLIB_ROOT) {
             return vec![full];
         }
-        // `Benitoite.` を省いた字面
-        let rest: Vec<&str> = full.get(1..).unwrap_or_default().to_vec();
-        vec![full, rest]
+        let mut bases = vec![full];
+        // 標準ライブラリのモジュールと同じ名前の型は、モジュールの名前でも引ける（言語が型の位置で
+        // `Benitoite.String` を型 `String` と読む形。`resolve/lookup.rs` の `type_in_module`）
+        if self.type_like && module.len() > 1 && decl.len() == 1 && module.last() == decl.first() {
+            bases.push(module);
+        }
+        let mut forms = Vec::new();
+        for base in bases {
+            let rest: Vec<&str> = base.get(1..).unwrap_or_default().to_vec();
+            // 非公式のモジュールの `import` の名前
+            if self.unofficial {
+                forms.push(
+                    [STDLIB_ROOT, UNOFFICIAL]
+                        .into_iter()
+                        .chain(rest.iter().copied())
+                        .collect(),
+                );
+            }
+            // `Benitoite.` を省いた字面
+            forms.push(rest);
+            forms.push(base);
+        }
+        forms
     }
 }
 
@@ -434,14 +464,16 @@ fn qualified_names(
                 module: module.name.0.clone(),
                 decl,
                 stdlib: false,
+                unofficial: false,
                 top_level,
+                type_like: false,
                 prelude_type: false,
             },
         ));
     }
     for (name, id) in &resolved.stdlib_names {
         let segments: Vec<String> = name.split('.').map(str::to_owned).collect();
-        let (module, decl) = stdlib_parts(modules, resolved, *id, segments);
+        let (module, decl, unofficial) = stdlib_parts(modules, resolved, *id, segments);
         let binding = resolved.bindings.get(*id);
         let type_like = binding.is_some_and(|binding| is_type_like(binding.kind));
         let prelude_type = type_like
@@ -458,7 +490,9 @@ fn qualified_names(
                 module,
                 decl,
                 stdlib: true,
+                unofficial,
                 top_level: false,
+                type_like,
                 prelude_type,
             },
         ));
@@ -473,7 +507,7 @@ fn stdlib_parts(
     resolved: &ResolveOutput,
     id: BindingId,
     segments: Vec<String>,
-) -> (Vec<String>, Vec<String>) {
+) -> (Vec<String>, Vec<String>, bool) {
     let info = resolved.bindings.get(id).and_then(|binding| {
         if is_stdlib_root(binding.kind) {
             None
@@ -481,18 +515,18 @@ fn stdlib_parts(
             modules.get(binding.module)
         }
     });
-    let module = match info {
-        Some(info) => info.name.0.clone(),
-        None => vec![STDLIB_ROOT.to_owned()],
+    let (module, unofficial) = match info {
+        Some(info) => (info.name.0.clone(), is_unofficial(&info.name.0)),
+        None => (vec![STDLIB_ROOT.to_owned()], false),
     };
     match segments.strip_prefix(module.as_slice()) {
         Some(decl) if !decl.is_empty() => {
             let decl = decl.to_vec();
-            (module, decl)
+            (module, decl, unofficial)
         }
         Some(_) | None => {
             let decl = segments.get(1..).unwrap_or_default().to_vec();
-            (vec![STDLIB_ROOT.to_owned()], decl)
+            (vec![STDLIB_ROOT.to_owned()], decl, false)
         }
     }
 }
@@ -527,7 +561,22 @@ fn is_type_like(kind: BindingKind) -> bool {
     }
 }
 
-// モジュールの中の宣言の名前の段、トップレベルの宣言か。名前の形で引けない束縛は `None`。
+// 非公式のモジュール（`import Benitoite.Unofficial.<段>` で読む）の名前か。
+fn is_unofficial(module: &[String]) -> bool {
+    let Some(path) = module.strip_prefix(&[STDLIB_ROOT.to_owned()]) else {
+        return false;
+    };
+    crate::prelude::STDLIB.iter().any(|source| {
+        source.unofficial
+            && source
+                .path
+                .iter()
+                .copied()
+                .eq(path.iter().map(String::as_str))
+    })
+}
+
+// モジュールの中の宣言の名前の段と、トップレベルの宣言か。名前の形で引けない束縛は `None`。
 // 構成子などの中の名前は、包む宣言の名前に続ける（入れ子は一段だけだが、表の誤りで巡らないよう深さを限る）。
 fn decl_path(resolved: &ResolveOutput, id: BindingId, depth: u8) -> Option<(Vec<String>, bool)> {
     if depth > 2 {
