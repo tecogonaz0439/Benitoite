@@ -799,3 +799,52 @@ fn an_internal_error_during_check_writes_the_check_profile() {
     assert_eq!(profile["stages"], json!([]));
     assert_eq!(profile["bodies"], json!([]));
 }
+
+// 関門: `check --report=json` で検査の後の報告の組み立ても、その後の代わりの報告の組み立ても処理系の不具合で失敗した
+// とき、報告は標準出力に書かず、処理系の不具合を標準エラー出力に書いて終了状態 3 で終わり、その後もプロファイルを
+// `internalError` と終了状態 3 で書く（06-01「Profiler options」「Check profile」）。検査は終えているので、段と本体の
+// 行は残る。二度の失敗は開発用の指定 `check-report` で起こし、デバッグのビルドでだけ読む。
+#[test]
+fn a_check_report_that_cannot_be_assembled_twice_still_writes_the_check_profile() {
+    if !cfg!(debug_assertions) {
+        return;
+    }
+    let directory = TestDirectory::new();
+    directory.write("main.bnt", "function main() -> Unit\nend function\n");
+    let producer = report_producer(directory.path(), "main.bnt");
+    let output = command()
+        .current_dir(directory.path())
+        .env("BENITOITE_DEV_PANIC", "check-report")
+        .args([
+            "check",
+            "--report=json",
+            "--profiler-output=p.json",
+            "main.bnt",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(exit_code(&output), 3, "{output:?}");
+    assert!(output.stdout.is_empty(), "{output:?}");
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(
+        stderr.matches("BENITOITE_DEV_PANIC=check-report").count(),
+        1,
+        "{stderr}"
+    );
+    let profile = read(directory.path(), "p.json");
+    assert_check_profile_fields(&profile, &producer, "report assembly");
+    assert_eq!(
+        profile["end"],
+        json!({"kind": "internalError", "exitStatus": 3})
+    );
+    assert!(
+        !array(&profile["stages"], "report assembly").is_empty(),
+        "{profile}"
+    );
+    assert!(
+        array(&profile["bodies"], "report assembly")
+            .iter()
+            .any(|body| body["symbol"] == "main" && body["library"] == false),
+        "{profile}"
+    );
+}

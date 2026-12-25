@@ -150,6 +150,9 @@ pub enum DevPanic {
     Run,
     /// `skill`・`test`・`fmt` の本体の先頭で、ファイルに触れる前に panic を起こす
     Tool,
+    /// panic は起こさず、`check --report=json` の報告の組み立てを毎回、処理系の内部の誤りで失敗させる
+    /// （検査の後の組み立てと、その後の代わりの報告の組み立ての両方。`check_report::value`）
+    CheckReport,
 }
 
 /// CLI の一回の実行の環境。`main` はプロセスの標準入出力で作り、ゴールデンテストの実行器は
@@ -1540,6 +1543,7 @@ fn read_development_environment(env: &mut CliEnv) -> Result<(), String> {
             Some("check") => DevPanic::Check,
             Some("run") => DevPanic::Run,
             Some("tool") => DevPanic::Tool,
+            Some("check-report") => DevPanic::CheckReport,
             _ => return Err(bad_environment("BENITOITE_DEV_PANIC", &value)),
         };
     }
