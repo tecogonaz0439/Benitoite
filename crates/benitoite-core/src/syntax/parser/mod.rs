@@ -2927,6 +2927,32 @@ mod tests {
     }
 
     #[test]
+    fn braces_inside_a_braced_block_in_a_list_report_only_the_braces() {
+        // リストの中の `block {` の中で、`{` で開いていない `if` を閉じる `}` と、文の中で閉じの
+        // 無い `{` の閉じの `}` は、外側の `block {` を閉じない。波括弧の E0212 の他に、ブロック
+        // の中の次の文で E0201 を出さない（設計書 02-03「Error recovery」）。
+        let list = |body: &str| {
+            format!(
+                "function main() -> Unit\n  bind xs <- [\n    block {{\n{body}    end block\n  ]\n  ()\nend function\n"
+            )
+        };
+        for (source, expected) in [
+            (
+                list("      if true then\n        1\n      }\n      2\n"),
+                &[DiagCode::E0212, DiagCode::E0212][..],
+            ),
+            (
+                list("      Point { x: 1\n      bind a <- 1 }\n      1\n      2\n"),
+                &[DiagCode::E0212, DiagCode::E0212, DiagCode::E0212][..],
+            ),
+        ] {
+            let out = user(&source);
+            assert_eq!(codes(&out), expected, "{source}: {:?}", out.diagnostics);
+            assert_eq!(out.module.decls.len(), 1, "{source}: {:?}", out.module);
+        }
+    }
+
+    #[test]
     fn braced_keyword_blocks_in_arguments_and_lists_close_their_constructs() {
         // 引数とリストの中で `{` … `}` で書いた語のブロック（`else if` の連なり、ガード付きの腕を
         // 持つ `match x {`、入れ子の `lambda` と `block`、並べた `lazy`、引数の `if … else` の後の

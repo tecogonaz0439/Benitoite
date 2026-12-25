@@ -906,6 +906,12 @@ mod tests {
                 "f(match x {\ncase n if n > 0 -> 1\ncase _ -> 0\n}\n)\nnext",
                 &[1, 2, 3, 5],
             ),
+            // 末尾の `else` の無い `else if` の連なり。`else if` の `{` も語の開きの `{` なので、
+            // 最後の `}` で `if` の開きを降ろす。
+            (
+                "f(if (a) {\n1\n} else if (b) {\n2\n}\n)\nnext",
+                &[1, 2, 3, 4, 6],
+            ),
         ];
         for (src, expected) in cases {
             assert_newlines(src, expected);
