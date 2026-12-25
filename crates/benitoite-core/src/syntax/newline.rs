@@ -11,11 +11,13 @@ struct Opening {
     /// 分岐の頭の括弧の深さ。内側の式の `if` とガードを区別する。
     guard: Option<usize>,
     short_line: Option<(u32, crate::base::BytePos)>,
-    /// 篩の `{`。篩でない `}` は、この印の開きか下のブロックの `{` の開きのうち最も内側を閉じる
-    /// （02-03「Processing flow」の工程 2）。
+    /// 篩の `{`。`}` がこの印の開きと下のブロックの `{` の開きのどれを閉じるかは、`close_brace`
+    /// が決める（02-03「Processing flow」の工程 2）。
     refinement_brace: bool,
-    /// 篩でないブロックの `{`。対応する `}` で降ろす。最も内側がこの開きの間は括弧の中と
-    /// しないので、ブロックの中の文の区切りを残す（02-03「Processing flow」の工程 2）。
+    /// 篩でないブロックの `{`。対応する `}` で降ろす。語のブロックを記した開きが最も内側の
+    /// 間は括弧の中としないので、ブロックの中の文の区切りを残す。語のブロックを記さない開き
+    /// は `}` を対応させるためだけに積み、最も内側の開きを見る判定では読み飛ばす（`innermost`。
+    /// 02-03「Processing flow」の工程 2）。
     block_brace: bool,
     /// ブロックの `{` が語のブロックの始まりの `{` なら、その語の開きの位置。`}` でその語の
     /// 開きも降ろす（構文解析器の `eat_block_brace` と同じ位置の `{`）。
@@ -108,14 +110,15 @@ pub fn resolve_newlines(tokens: Vec<Token>) -> Vec<Token> {
             // 篩の述語の続きにならない語で次の行が始まれば、開きを閉じたものとして扱い、
             // 続く文と宣言の区切りを残す（設計書 02-03「Error recovery」）。閉じの無い
             // 開きが重なっていれば、最も内側が篩でなくなるまで降ろす。
-            while stack.last().is_some_and(|o| o.refinement_brace)
+            while let Some(index) = innermost(&stack)
+                && stack.get(index).is_some_and(|o| o.refinement_brace)
                 && starts_statement(input.peek().copied(), input.clone().nth(1))
             {
-                stack.pop();
+                stack.truncate(index);
                 depth = stack.last().map_or(0, |o| o.depth);
             }
-            let in_parens = stack
-                .last()
+            let in_parens = innermost(&stack)
+                .and_then(|index| stack.get(index))
                 .is_some_and(|o| matches!(o.kind, K::LParen | K::LBracket) || o.refinement_brace);
             // return の値は同じ物理行で始める。括弧内と次行の演算子でも
             // この区切りを消さない（設計書 01-01「Line breaks as separators」）。
@@ -129,7 +132,7 @@ pub fn resolve_newlines(tokens: Vec<Token>) -> Vec<Token> {
                 token.kind = K::Newline;
                 output.push(token);
                 // 語のブロックの中の文の区切りの後は、本体が始まっている。
-                if let Some(top) = stack.last_mut().filter(|o| is_block_word(o.kind)) {
+                if let Some(top) = innermost_mut(&mut stack).filter(|o| is_block_word(o.kind)) {
                     top.body = true;
                 }
             }
@@ -140,6 +143,9 @@ pub fn resolve_newlines(tokens: Vec<Token>) -> Vec<Token> {
         let end_word = previous == Some(K::KwEnd) && is_keyword(kind);
         if end_word {
             close(&mut stack, kind, &mut depth);
+            if kind == K::KwFunction {
+                close_function_braces(&mut stack, &mut depth);
+            }
         } else {
             if matches!(kind, K::LParen | K::LBracket) {
                 depth = depth.saturating_add(1);
@@ -186,31 +192,30 @@ pub fn resolve_newlines(tokens: Vec<Token>) -> Vec<Token> {
                 close_brace(&mut stack, &mut depth, rest);
             } else if kind == K::KwCase {
                 // `match x {` と `} with` の後の節では、最も内側はブロックの `{` の開きか語の開きである。
-                let arms = stack
-                    .last()
-                    .and_then(|o| match o.owner {
-                        Some(owner) => stack.get(owner),
-                        None => (!o.block_brace).then_some(o),
-                    })
+                let arms = innermost(&stack)
+                    .and_then(|index| stack.get(index))
+                    .and_then(|o| o.owner.map_or(Some(o), |owner| stack.get(owner)))
                     .is_some_and(|o| matches!(o.kind, K::KwMatch | K::KwHandle));
-                if let Some(top) = stack.last_mut().filter(|_| arms) {
+                if let Some(top) = innermost_mut(&mut stack).filter(|_| arms) {
                     top.guard = Some(depth);
                 }
             } else if matches!(kind, K::KwThen | K::KwElse) {
                 // `then` と `else` の後は `if` の本体である。`else {` の `{` は `brace_owner` が
                 // 直前の `else` で語の開きの `{` とする。
-                if let Some(top) = stack.last_mut().filter(|o| o.kind == K::KwIf) {
+                if let Some(top) = innermost_mut(&mut stack).filter(|o| o.kind == K::KwIf) {
                     top.body = true;
                 }
             } else if kind == K::Arrow {
-                if let Some(top) = stack.last_mut().filter(|o| o.guard == Some(depth)) {
+                if let Some(top) = innermost_mut(&mut stack).filter(|o| o.guard == Some(depth)) {
                     top.guard = None;
                 }
             } else if kind == K::KwIf {
-                let guard = stack.last().is_some_and(|o| o.guard == Some(depth));
+                let guard = innermost(&stack)
+                    .and_then(|index| stack.get(index))
+                    .is_some_and(|o| o.guard == Some(depth));
                 if previous == Some(K::KwElse) {
                     // `else if` の頭は、続く `{` か `then` まで本体の前である。
-                    if let Some(top) = stack.last_mut().filter(|o| o.kind == K::KwIf) {
+                    if let Some(top) = innermost_mut(&mut stack).filter(|o| o.kind == K::KwIf) {
                         top.body = false;
                     }
                 } else if !guard {
@@ -221,9 +226,8 @@ pub fn resolve_newlines(tokens: Vec<Token>) -> Vec<Token> {
                     .clone()
                     .find(|t| t.kind != K::LineBreak)
                     .map(|t| t.kind);
-                if let Some(top) = stack
-                    .last_mut()
-                    .filter(|o| matches!(o.kind, K::KwMatch | K::KwHandle))
+                if let Some(top) =
+                    innermost_mut(&mut stack).filter(|o| matches!(o.kind, K::KwMatch | K::KwHandle))
                 {
                     top.body = true;
                 }
@@ -362,7 +366,7 @@ fn is_block_word(kind: TokenKind) -> bool {
 /// `then {`・腕の `-> {` は含めない（構文解析器の `eat_block_brace` と `claim_brace`）。
 fn brace_owner(stack: &[Opening], previous: Option<TokenKind>) -> Option<usize> {
     use TokenKind as K;
-    let index = stack.len().checked_sub(1)?;
+    let index = innermost(stack)?;
     let top = stack.get(index)?;
     let opens = if matches!(top.kind, K::KwBlock | K::KwLazy | K::KwHandle) {
         previous == Some(top.kind)
@@ -376,16 +380,43 @@ fn brace_owner(stack: &[Opening], previous: Option<TokenKind>) -> Option<usize> 
     opens.then_some(index)
 }
 
-/// 篩でない `}` は、最も内側の篩の開きかブロックの `{` の開きを閉じる。語のブロックの
-/// 始まりの `{` なら、その語の開きも降ろす。ただし `if` の `} else` と `handle` の `} with`
-/// （節の始まりの `with`）では、続きが同じ構文なので語の開きを残す。`rest` は `}` の後の
-/// 字句（02-03「Processing flow」の工程 2）。
+/// 最も内側の開きの位置。語のブロックを記さないブロックの `{` の開き（`g() {`、関数の本体の
+/// `{`、閉じの無い `{` など）は、`}` を対応させるためだけに積むので読み飛ばす。その中の改行
+/// の扱いと分岐の頭の判定は、外側の開きで決まる（02-03「Processing flow」の工程 2）。
+fn innermost(stack: &[Opening]) -> Option<usize> {
+    stack
+        .iter()
+        .rposition(|o| !(o.block_brace && o.owner.is_none()))
+}
+
+fn innermost_mut(stack: &mut [Opening]) -> Option<&mut Opening> {
+    innermost(stack).and_then(|index| stack.get_mut(index))
+}
+
+/// 最も内側の括弧（丸括弧・角括弧・篩の開き）より上の位置。ブロックの `{` の開きのうち、
+/// これより下のものは括弧の外の開きなので、括弧の中の `}` と `end function` では降ろさない。
+fn above_innermost_delimiter(stack: &[Opening]) -> usize {
+    stack
+        .iter()
+        .rposition(|o| {
+            matches!(o.kind, TokenKind::LParen | TokenKind::LBracket) || o.refinement_brace
+        })
+        .map_or(0, |index| index.saturating_add(1))
+}
+
+/// `}` は、最も内側の括弧より上のブロックの `{` の開きのうち最も内側を閉じ、無ければ最も
+/// 内側の篩の開きを閉じる。括弧の外のブロックの `{` の開きは閉じない（括弧の中の余分な `}`
+/// で括弧を降ろさない）。語のブロックの始まりの `{` なら、その語の開きも降ろす。ただし `if`
+/// の `} else` と `handle` の `} with`（節の始まりの `with`）では、続きが同じ構文なので語の
+/// 開きを残す。`rest` は `}` の後の字句（02-03「Processing flow」の工程 2）。
 fn close_brace(stack: &mut Vec<Opening>, depth: &mut usize, rest: &[Token]) {
     use TokenKind as K;
-    let Some(index) = stack
+    let bound = above_innermost_delimiter(stack);
+    let block = stack
         .iter()
-        .rposition(|o| o.refinement_brace || o.block_brace)
-    else {
+        .rposition(|o| o.block_brace)
+        .filter(|index| *index >= bound);
+    let Some(index) = block.or_else(|| stack.iter().rposition(|o| o.refinement_brace)) else {
         return;
     };
     let owner = stack.get(index).and_then(|o| o.owner);
@@ -401,6 +432,23 @@ fn close_brace(stack: &mut Vec<Opening>, depth: &mut usize, rest: &[Token]) {
         }
     }
     *depth = stack.last().map_or(0, |o| o.depth);
+}
+
+/// `end function` は、関数の中で開いた語のブロックを記さないブロックの `{` の開き（関数の本体の
+/// `{` と閉じの無い `{`）を降ろす。関数の開きは積まないので、こうしないと後の宣言の余分な `}`
+/// がこの開きに対応する。最も内側の括弧より下の開きは降ろさない。
+fn close_function_braces(stack: &mut Vec<Opening>, depth: &mut usize) {
+    let bound = above_innermost_delimiter(stack);
+    if let Some(index) = stack
+        .iter()
+        .enumerate()
+        .skip(bound)
+        .find(|(_, o)| o.block_brace && o.owner.is_none())
+        .map(|(index, _)| index)
+    {
+        stack.truncate(index);
+        *depth = stack.last().map_or(0, |o| o.depth);
+    }
 }
 
 fn close(stack: &mut Vec<Opening>, kind: TokenKind, depth: &mut usize) {
@@ -816,6 +864,28 @@ mod tests {
             (
                 "function f() -> Integer {\nbind a <- 1\nreturn a\n}\nnext",
                 &[1, 2, 3, 4],
+            ),
+        ];
+        for (src, expected) in cases {
+            assert_newlines(src, expected);
+        }
+    }
+
+    #[test]
+    fn braces_without_a_keyword_block_keep_the_surrounding_delimiters() {
+        // 語のブロックを記さない `{`（閉じの無い `{`、関数の本体の `{`）は、括弧の中の改行の扱い
+        // を変えない。括弧の中の余分な `}` は、括弧の外の `{` の開きに対応させない。
+        // `end function` は関数の中の `{` の開きを降ろす（02-03「Processing flow」の工程 2）。
+        let cases: &[(&str, &[usize])] = &[
+            ("[\n1 {,\n2\n]\nnext", &[4]),
+            (
+                "f() {\nreturn 1\nend function\n[\n1 },\n2\n]\nnext",
+                &[1, 2, 3, 7],
+            ),
+            ("g() {\n[\n1 },\n2\n]\n}\nnext", &[1, 5, 6]),
+            (
+                "(\nf() {\nend function\nlambda(x)\nx }\ny\nend lambda",
+                &[4, 5, 6],
             ),
         ];
         for (src, expected) in cases {

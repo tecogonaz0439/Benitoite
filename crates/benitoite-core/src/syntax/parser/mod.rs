@@ -2894,6 +2894,39 @@ mod tests {
     }
 
     #[test]
+    fn stray_braces_inside_lists_report_only_the_braces() {
+        // 語のブロックを記さない閉じの無い `{` と、括弧の中の余分な `}` は、括弧の中の改行の扱いを
+        // 変えない。`end function` で閉じた関数の本体の `{` も、後の宣言の `}` に対応させない。
+        // 波括弧の E0212 の他に、`]` の前の E0201 を出さない（設計書 02-03「Error recovery」）。
+        let list = |item: &str| {
+            format!(
+                "function main() -> Unit\n  bind xs <- [\n    1 {item},\n    2\n  ]\n  ()\nend function\n"
+            )
+        };
+        for (source, expected, decls) in [
+            (list("{"), &[DiagCode::E0212][..], 1),
+            (
+                format!(
+                    "function f() -> Integer {{\n  return 1\nend function\n\n{}",
+                    list("}")
+                ),
+                &[DiagCode::E0212, DiagCode::E0212][..],
+                2,
+            ),
+            (
+                "function g() -> Unit\n  ()\nend function\n\nfunction main() -> Unit\n  g() {\n  bind xs <- [\n    1 },\n    2\n  ]\n  ()\nend function\n"
+                    .to_string(),
+                &[DiagCode::E0212, DiagCode::E0212][..],
+                2,
+            ),
+        ] {
+            let out = user(&source);
+            assert_eq!(codes(&out), expected, "{source}: {:?}", out.diagnostics);
+            assert_eq!(out.module.decls.len(), decls, "{source}: {:?}", out.module);
+        }
+    }
+
+    #[test]
     fn diagnostics_and_recovery_for_foreign_forms() {
         for (source, expected) in [
             ("_ + 1", vec![DiagCode::E0204]),
