@@ -673,19 +673,31 @@ end function
     #[test]
     fn denied_warnings_move_the_tables_out_of_the_program() {
         // 警告を誤りにすると `program` は `None` になる。表は止まった段の表として残し、段も合わせる
-        let source = "function count() -> Integer
-  return 1 / 0
+        // 警告だけを出すプログラム（W0501）。警告を誤りにしなければ誤りは無い
+        let source = "function idle() -> Unit uses IO.All
+  return ()
 end function
 ";
         let (entry, fs) = memory_entry(&[("main.bnt", source.as_bytes())]);
-        let request = CheckRequest {
+        let request = |deny_warnings| CheckRequest {
             ide: true,
             ..CheckRequest::without_overrides(CheckOptions {
                 require_main: false,
-                deny_warnings: true,
+                deny_warnings,
             })
         };
-        let result = check_reachable_with_details(&entry, &fs, request).0;
+        let allowed = check_reachable_with_details(&entry, &fs, request(false)).0;
+        assert_eq!(allowed.error_count(), 0, "{:?}", allowed.diagnostics);
+        assert!(
+            allowed
+                .diagnostics
+                .iter()
+                .any(|d| d.code == Some(crate::diag::DiagCode::W0501)),
+            "{:?}",
+            allowed.diagnostics
+        );
+        assert!(allowed.program.is_some());
+        let result = check_reachable_with_details(&entry, &fs, request(true)).0;
         assert!(result.error_count() > 0, "{:?}", result.diagnostics);
         assert!(result.program.is_none());
         assert_eq!(stage(&result), Stage::Typecheck);
