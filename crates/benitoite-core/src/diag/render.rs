@@ -335,7 +335,7 @@ pub fn render_json_line(diag: &Diagnostic, sources: &SourceTable) -> String {
         output.push_str("]}");
     }
     output.push(']');
-    if let Some(data) = diag.data.as_ref() {
+    if let Some(data) = diag.data.as_deref() {
         output.push_str(",\"data\":");
         append_json_data(&mut output, data, sources);
     }

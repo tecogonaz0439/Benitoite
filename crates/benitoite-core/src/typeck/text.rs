@@ -230,7 +230,7 @@ pub(super) fn scope_admission_diagnostic(
         .note("scope_rule")
         .help("scope_rule")
         .build();
-    diagnostic.data = Some(DiagData::Scope(Box::new(ScopeData {
+    diagnostic.data = Some(Box::new(DiagData::Scope(ScopeData {
         role: ScopeRole::Admission,
         reason,
         definition: None,
@@ -273,7 +273,7 @@ pub(super) fn scope_undetermined_diagnostic(
         .note(note)
         .help(help)
         .build_variant("undetermined");
-    diagnostic.data = Some(DiagData::Scope(Box::new(ScopeData {
+    diagnostic.data = Some(Box::new(DiagData::Scope(ScopeData {
         role: ScopeRole::Admission,
         reason,
         definition: None,

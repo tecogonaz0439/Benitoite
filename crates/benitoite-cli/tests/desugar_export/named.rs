@@ -1694,7 +1694,7 @@ fn assert_effect_rejection(
 
 /// E0519 の data の覆われなかった効果の原子。
 fn uncovered_atom(diagnostic: &benitoite_core::diag::Diagnostic) -> Option<&str> {
-    match diagnostic.data.as_ref() {
+    match diagnostic.data.as_deref() {
         Some(benitoite_core::diag::data::DiagData::Scope(data)) => data.uncovered_atom.as_deref(),
         Some(benitoite_core::diag::data::DiagData::MissingArms(_)) | None => None,
     }

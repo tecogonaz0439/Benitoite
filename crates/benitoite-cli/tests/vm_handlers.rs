@@ -643,7 +643,7 @@ end function"#
             if expected == "E0519" {
                 assert!(
                     checked.diagnostics.iter().filter(|d| d.is_error()).all(
-                        |d| matches!(&d.data, Some(benitoite_core::diag::data::DiagData::Scope(data))
+                        |d| matches!(d.data.as_deref(), Some(benitoite_core::diag::data::DiagData::Scope(data))
                             if data.reason == benitoite_core::diag::data::ScopeReason::UnknownSource)
                     ),
                     "{name}: {:?}",

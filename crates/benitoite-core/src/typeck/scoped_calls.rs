@@ -1572,7 +1572,7 @@ fn diagnostic(
         ),
     };
     let mut diagnostic = builder.build_variant(message);
-    diagnostic.data = Some(DiagData::Scope(Box::new(ScopeData {
+    diagnostic.data = Some(Box::new(DiagData::Scope(ScopeData {
         role,
         reason,
         definition: None,
@@ -1588,8 +1588,8 @@ fn diagnostic(
 
 /// 診断の `data` の Scope の値。`diagnostic` が必ず置く。
 fn scope_data(diag: &mut crate::diag::Diagnostic) -> Option<&mut crate::diag::data::ScopeData> {
-    match diag.data.as_mut() {
-        Some(crate::diag::data::DiagData::Scope(data)) => Some(data.as_mut()),
+    match diag.data.as_deref_mut() {
+        Some(crate::diag::data::DiagData::Scope(data)) => Some(data),
         Some(crate::diag::data::DiagData::MissingArms(_)) | None => None,
     }
 }

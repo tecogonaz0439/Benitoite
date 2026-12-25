@@ -33,7 +33,7 @@ fn path_source(body: &str) -> String {
 
 /// 機械向けの理由は主文ではなく data から読む。
 fn scope_reason(diagnostic: &benitoite_core::diag::Diagnostic) -> Option<&'static str> {
-    match diagnostic.data.as_ref() {
+    match diagnostic.data.as_deref() {
         Some(benitoite_core::diag::data::DiagData::Scope(data)) => Some(data.reason.name()),
         Some(benitoite_core::diag::data::DiagData::MissingArms(_)) | None => None,
     }
@@ -41,7 +41,7 @@ fn scope_reason(diagnostic: &benitoite_core::diag::Diagnostic) -> Option<&'stati
 
 /// E0519 の data の定義名。人向けの注記でなくここから読む。
 fn scope_definition(diagnostic: &benitoite_core::diag::Diagnostic) -> Option<&str> {
-    match diagnostic.data.as_ref() {
+    match diagnostic.data.as_deref() {
         Some(benitoite_core::diag::data::DiagData::Scope(data)) => data
             .definition
             .as_ref()
@@ -986,7 +986,7 @@ end function"#,
         "{errors:?}"
     );
     // 番号付けを止めた定義では番号を補わず、定義名だけを残す。
-    let Some(benitoite_core::diag::data::DiagData::Scope(data)) = errors[0].data.as_ref() else {
+    let Some(benitoite_core::diag::data::DiagData::Scope(data)) = errors[0].data.as_deref() else {
         panic!("{errors:?}");
     };
     assert_eq!(data.surface_preorder, None, "{errors:?}");

@@ -649,7 +649,7 @@ fn missing_arms_data(
     ctx: &Body<'_, '_>,
     m: &super::context::MatchInfo,
     missing: &patterns::MissingArms,
-) -> Option<crate::diag::data::DiagData> {
+) -> Option<Box<crate::diag::data::DiagData>> {
     let source = ctx.decls.sources.get(m.span.file)?;
     let text = source.text();
     let end = usize::try_from(m.span.end.0).ok()?;
@@ -692,7 +692,7 @@ fn missing_arms_data(
     let result = ctx.solver.zonk(&m.result);
     let result_type = (!matches!(result, ITy::Error)).then(|| ctx.show_type(&m.result));
     let at = crate::base::BytePos(u32::try_from(insert).ok()?);
-    Some(crate::diag::data::DiagData::MissingArms(Box::new(
+    Some(Box::new(crate::diag::data::DiagData::MissingArms(
         crate::diag::data::MissingArmsData {
             insert_at: Span {
                 file: m.span.file,

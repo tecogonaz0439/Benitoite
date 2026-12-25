@@ -4939,7 +4939,7 @@ impl Solver {
                             builder = builder.secondary(span, "declared");
                         }
                         let mut diagnostic = builder.build();
-                        diagnostic.data = Some(DiagData::Scope(Box::new(ScopeData {
+                        diagnostic.data = Some(Box::new(DiagData::Scope(ScopeData {
                             role: ScopeRole::Effect,
                             reason,
                             definition: None,
