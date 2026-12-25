@@ -1,0 +1,6 @@
+import Lib.Price
+
+@test
+function taxIsAdded() -> Unit uses Assert.Check
+  Assert.equal(actual: Price.withTax(price: "100", rate: 10), expected: 110)
+end function

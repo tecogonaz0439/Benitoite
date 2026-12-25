@@ -1,0 +1,15 @@
+error[E0401]: mismatched types
+  --> tests/price_test.bnt:5:45
+   |
+ 5 |   Assert.equal(actual: Price.withTax(price: "100", rate: 10), expected: 110)
+   |                                             ^^^^^ expected `Integer`, found `String`
+   |
+  ::: Lib/Price.bnt:4:32
+   |
+ 4 | public function withTax(price: Integer, rate: Integer) -> Integer
+   |                                ------- expected because of this
+   |
+   = note: argument 1 must match the parameter type of the called function
+
+note: 1 of 2 programs stopped before the last stage (earliest: `typecheck`), so diagnostics of later stages are missing
+diagnostics: 1 errors, 0 warnings

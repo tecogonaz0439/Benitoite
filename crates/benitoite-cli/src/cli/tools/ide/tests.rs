@@ -177,13 +177,17 @@ fn operations_have_names_and_format_names() {
             ("rename", "ideRename"),
         ]
     );
-    // この版はどの操作も答えないので、操作の名前も知らない名前として扱う
+    // この版が答えるのは `diagnostics` だけで、ほかの操作の名前は知らない名前として扱う
     assert!(
         super::args::OPERATIONS
             .iter()
-            .all(|operation| !operation.implemented())
+            .all(|operation| operation.implemented() == (*operation == Operation::Diagnostics))
     );
     assert_eq!(Operation::from_name("outline"), None);
+    assert_eq!(
+        Operation::from_name("diagnostics"),
+        Some(Operation::Diagnostics)
+    );
 }
 
 fn location(file: &str, line: u32, column: u32, offset: u32, width: u32) -> SourcePosition {
@@ -939,6 +943,7 @@ fn errors_of_the_workspace_entry_move_to_the_module_file() {
         offset: 0,
     };
     let moved = workspace::Relocation::Moved {
+        key: "Lib/Price.bnt".to_owned(),
         position: benitoite_core::ide::SourcePosition {
             file: plan.display("Lib/Price.bnt"),
             start,

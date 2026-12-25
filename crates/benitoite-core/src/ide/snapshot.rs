@@ -92,7 +92,7 @@ impl Snapshot {
 }
 
 // 誤りの有無によらず、読み込みのモジュールの表を引く。
-fn module_table(result: &CheckResult) -> Option<&ModuleTable> {
+pub(crate) fn module_table(result: &CheckResult) -> Option<&ModuleTable> {
     if let Some(program) = &result.program {
         return Some(&program.modules);
     }

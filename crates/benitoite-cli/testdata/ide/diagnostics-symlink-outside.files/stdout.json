@@ -1,0 +1,69 @@
+{
+  "complete": false,
+  "diagnostics": [],
+  "kind": "ideDiagnostics",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "code": "E0319",
+      "entries": [
+        "main.bnt"
+      ],
+      "fileKey": "main.bnt",
+      "helps": [],
+      "kind": "check",
+      "message": "the module `Lib.Link` is outside the root directory",
+      "notes": [
+        "`Lib/Link.bnt` resolves to `<ws>/outside/Link.bnt`, outside `<ws>/shop`"
+      ],
+      "primary": {
+        "end": {
+          "column": 16,
+          "line": 1,
+          "offset": 15
+        },
+        "file": "shop/main.bnt",
+        "label": "",
+        "start": {
+          "column": 8,
+          "line": 1,
+          "offset": 7
+        }
+      },
+      "relocatedFrom": null,
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "parse",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "shop/main.bnt",
+        "stage": "parse"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": "shop",
+    "skipped": [
+      {
+        "path": "shop/Lib/Link.bnt",
+        "reason": "symlink"
+      }
+    ]
+  }
+}

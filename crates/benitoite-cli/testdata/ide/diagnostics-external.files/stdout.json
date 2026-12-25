@@ -1,0 +1,60 @@
+{
+  "complete": false,
+  "diagnostics": [],
+  "kind": "ideDiagnostics",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "code": "E1001",
+      "entries": [
+        null
+      ],
+      "fileKey": "Lib/Native.bnt",
+      "helps": [],
+      "kind": "check",
+      "message": "cannot read the component `wasm/x.wasm`",
+      "notes": [
+        "no such file"
+      ],
+      "primary": {
+        "end": {
+          "column": 32,
+          "line": 1,
+          "offset": 31
+        },
+        "file": "Lib/Native.bnt",
+        "label": "",
+        "start": {
+          "column": 19,
+          "line": 1,
+          "offset": 18
+        }
+      },
+      "relocatedFrom": null,
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": null,
+        "stage": "typecheck"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

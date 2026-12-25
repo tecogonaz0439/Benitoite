@@ -1,0 +1,5 @@
+import Lib.Shared
+
+public function a() -> Integer
+  return Shared.shared()
+end function

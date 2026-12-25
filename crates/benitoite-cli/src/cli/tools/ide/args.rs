@@ -103,12 +103,12 @@ impl Operation {
     /// 使い方の誤りにし、`formats` にも載せない（設計書 06-01 は出せない形式を載せない）。
     pub fn implemented(self) -> bool {
         match self {
+            Operation::Diagnostics => true,
             Operation::Outline
             | Operation::Definition
             | Operation::References
             | Operation::Hover
             | Operation::Doc
-            | Operation::Diagnostics
             | Operation::Effects
             | Operation::Obligations
             | Operation::SearchType

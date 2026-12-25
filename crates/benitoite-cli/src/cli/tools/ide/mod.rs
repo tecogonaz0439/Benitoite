@@ -11,6 +11,7 @@ use benitoite_core::ide::Status;
 use crate::cli::CliEnv;
 
 pub mod args;
+pub mod diagnostics;
 pub mod report;
 pub mod workspace;
 
@@ -41,6 +42,13 @@ pub mod text {
     pub const MESSAGE_NOTE_AT: &str = "  = note: {label} at {position}\n";
     pub const MESSAGE_NOTE: &str = "  = note: {label}\n";
     pub const MESSAGE_HELP: &str = "  = help: {help}\n";
+    /// `diagnostics` のテキストの形式の、一覧の範囲の行
+    pub const DIAGNOSTICS_PAGE: &str =
+        "showing {shown} of {total} diagnostics; write `--offset={next}` for the rest\n";
+    /// `diagnostics` のテキストの形式の、最後の段まで検査しなかったプログラムがあるときの行
+    pub const DIAGNOSTICS_INCOMPLETE: &str = "note: {count} of {programs} programs stopped before the last stage (earliest: `{stage}`), so diagnostics of later stages are missing\n";
+    /// `diagnostics` のテキストの形式の、最後の件数の行
+    pub const DIAGNOSTICS_SUMMARY: &str = "diagnostics: {errors} errors, {warnings} warnings\n";
 }
 
 /// `benitoite ide` の後の引数を解釈して実行し、終了状態を返す。
@@ -49,17 +57,28 @@ pub fn run_ide_cli(args: Vec<OsString>, env: CliEnv) -> u8 {
         Ok(parsed) => parsed,
         Err(error) => return usage_error(&env, &error),
     };
-    // この版はどの操作も答えないので、解釈に成功した操作は無い（`Operation::implemented`）。
+    // 解釈に成功するのは答えられる操作だけである（`Operation::implemented`）。
     // 操作を足す変更が、ここで操作ごとの本体を呼ぶ。
-    usage_error(
-        &env,
-        &args::UsageError {
-            detail: text::UNKNOWN_OPERATION.replace("{name}", parsed.operation.name()),
-            format: parsed.format,
-            operation: None,
-            bad_format: false,
-        },
-    )
+    match parsed.operation {
+        args::Operation::Diagnostics => diagnostics::run(&parsed, &env),
+        args::Operation::Outline
+        | args::Operation::Definition
+        | args::Operation::References
+        | args::Operation::Hover
+        | args::Operation::Doc
+        | args::Operation::Effects
+        | args::Operation::Obligations
+        | args::Operation::SearchType
+        | args::Operation::Rename => usage_error(
+            &env,
+            &args::UsageError {
+                detail: text::UNKNOWN_OPERATION.replace("{name}", parsed.operation.name()),
+                format: parsed.format,
+                operation: None,
+                bad_format: false,
+            },
+        ),
+    }
 }
 
 fn usage_error(env: &CliEnv, error: &args::UsageError) -> u8 {

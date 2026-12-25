@@ -10,6 +10,15 @@
 //! - `stdout.json`（任意）: 期待する標準出力の JSON。`producer` の欄は版とビルドで変わるので比べない
 //! - `stdout`（任意）: 期待する標準出力の文字列。`stdout.json` と `stdout` のどちらも無ければ空
 //! - `stderr`（任意）: 期待する標準エラー出力の文字列。無ければ空
+//! - `stdout` と `stdout.json` の両方があるときは二度走らせる。一度目は `args` のままテキストの形式で
+//!   `stdout`・`stderr`・`status` と比べ、二度目は `args` に `--format=json` を足して `stdout.json`・
+//!   `stderr.json`（無ければ空）・`status.json`（無ければ `status`）と比べる
+//! - `links`（任意）: ワークスペースに作るシンボリックリンク。一行に `<リンクのパス>\t<指す先>`。
+//!   Unix でだけ作り、ほかの OS では事例を飛ばす
+//! - `sparse`（任意）: ワークスペースに作る中身の無いファイル。一行に `<パス>\t<バイト数>`
+//!   （大きさの上限を超えるファイルを、ディスクを使わずに作る）
+//!
+//! 出力の中の一時ディレクトリのパスは `<ws>` に置き換えてから比べる。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -78,6 +87,44 @@ fn optional_text(path: &Path) -> Option<String> {
     fs::read_to_string(path).ok()
 }
 
+fn lines(path: &Path) -> Vec<(String, String)> {
+    optional_text(path)
+        .unwrap_or_default()
+        .lines()
+        .filter(|line| !line.is_empty())
+        .map(|line| {
+            let (left, right) = line.split_once('\t').unwrap();
+            (left.to_owned(), right.to_owned())
+        })
+        .collect()
+}
+
+// 事例のワークスペースを作る。シンボリックリンクを作れない OS では `false` を返す。
+fn prepare(case: &Path, dir: &Path) -> bool {
+    let workspace = case.join("ws");
+    if workspace.is_dir() {
+        copy_tree(&workspace, dir);
+    }
+    for (path, size) in lines(&case.join("sparse")) {
+        let path = dir.join(path);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let file = fs::File::create(&path).unwrap();
+        file.set_len(size.parse().unwrap()).unwrap();
+    }
+    let links = lines(&case.join("links"));
+    #[cfg(unix)]
+    for (path, target) in &links {
+        let path = dir.join(path);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::os::unix::fs::symlink(target, &path).unwrap();
+    }
+    cfg!(unix) || links.is_empty()
+}
+
+fn status_of(path: &Path) -> Option<i32> {
+    optional_text(path).map(|text| text.trim().parse().unwrap())
+}
+
 /// 一つの事例を走らせ、食い違いを文で返す。
 fn run_case(case: &Path) -> Vec<String> {
     let name = case.file_name().unwrap().to_string_lossy().into_owned();
@@ -86,10 +133,66 @@ fn run_case(case: &Path) -> Vec<String> {
         .split_terminator('\n')
         .map(str::to_owned)
         .collect();
-    let dir = TestDirectory::new(name.trim_end_matches(".files"));
-    let workspace = case.join("ws");
-    if workspace.is_dir() {
-        copy_tree(&workspace, &dir.0);
+    let status = status_of(&case.join("status")).unwrap();
+    let both = case.join("stdout").is_file() && case.join("stdout.json").is_file();
+    let mut failures = Vec::new();
+    if both {
+        let mut json_args = args.clone();
+        json_args.push("--format=json".to_owned());
+        failures.extend(run_once(
+            case,
+            &format!("{name} (text)"),
+            &args,
+            Expected {
+                status,
+                stdout_json: None,
+                stdout: optional_text(&case.join("stdout")),
+                stderr: optional_text(&case.join("stderr")),
+            },
+        ));
+        failures.extend(run_once(
+            case,
+            &format!("{name} (json)"),
+            &json_args,
+            Expected {
+                status: status_of(&case.join("status.json")).unwrap_or(status),
+                stdout_json: optional_text(&case.join("stdout.json")),
+                stdout: None,
+                stderr: optional_text(&case.join("stderr.json")),
+            },
+        ));
+    } else {
+        failures.extend(run_once(
+            case,
+            &name,
+            &args,
+            Expected {
+                status,
+                stdout_json: optional_text(&case.join("stdout.json")),
+                stdout: optional_text(&case.join("stdout")),
+                stderr: optional_text(&case.join("stderr")),
+            },
+        ));
+    }
+    failures
+}
+
+struct Expected {
+    status: i32,
+    stdout_json: Option<String>,
+    stdout: Option<String>,
+    stderr: Option<String>,
+}
+
+fn run_once(case: &Path, name: &str, args: &[String], expected: Expected) -> Vec<String> {
+    let dir = TestDirectory::new(
+        case.file_name()
+            .unwrap()
+            .to_string_lossy()
+            .trim_end_matches(".files"),
+    );
+    if !prepare(case, &dir.0) {
+        return Vec::new();
     }
     let output = Command::new(env!("CARGO_BIN_EXE_benitoite"))
         .env_remove("BENITOITE_DEV_PANIC")
@@ -97,23 +200,26 @@ fn run_case(case: &Path) -> Vec<String> {
         .env("NO_COLOR", "1")
         .current_dir(&dir.0)
         .arg("ide")
-        .args(&args)
+        .args(args)
         .output()
         .unwrap();
     let mut failures = Vec::new();
-    let status: i32 = fs::read_to_string(case.join("status"))
-        .unwrap()
-        .trim()
-        .parse()
-        .unwrap();
+    let status = expected.status;
     if output.status.code() != Some(status) {
         failures.push(format!(
             "{name}: status {:?}, expected {status}",
             output.status.code()
         ));
     }
-    let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
-    if let Some(expected) = optional_text(&case.join("stdout.json")) {
+    // 一時ディレクトリのパス（シンボリックリンクを解いた形を先に）を置き換える
+    let canonical = fs::canonicalize(&dir.0).unwrap();
+    let normalize = |text: &[u8]| {
+        String::from_utf8_lossy(text)
+            .replace(&canonical.display().to_string(), "<ws>")
+            .replace(&dir.0.display().to_string(), "<ws>")
+    };
+    let stdout = normalize(&output.stdout);
+    if let Some(expected) = expected.stdout_json {
         let expected: serde_json::Value = serde_json::from_str(&expected).unwrap();
         match serde_json::from_str::<serde_json::Value>(&stdout) {
             Ok(mut actual) => {
@@ -133,13 +239,13 @@ fn run_case(case: &Path) -> Vec<String> {
             Err(error) => failures.push(format!("{name}: stdout is not JSON ({error}): {stdout}")),
         }
     } else {
-        let expected = optional_text(&case.join("stdout")).unwrap_or_default();
+        let expected = expected.stdout.unwrap_or_default();
         if stdout != expected {
             failures.push(format!("{name}: stdout\n{stdout}\nexpected\n{expected}"));
         }
     }
-    let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
-    let expected = optional_text(&case.join("stderr")).unwrap_or_default();
+    let stderr = normalize(&output.stderr);
+    let expected = expected.stderr.unwrap_or_default();
     if stderr != expected {
         failures.push(format!("{name}: stderr\n{stderr}\nexpected\n{expected}"));
     }

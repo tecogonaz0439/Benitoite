@@ -10,6 +10,8 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use benitoite_core::diag::Diagnostic;
+use benitoite_core::diag::panic;
+use benitoite_core::external_decl::ExternalChecker;
 use benitoite_core::ide::relocate::{self, WorkspaceDiagnostic};
 use benitoite_core::ide::snapshot::Snapshot;
 use benitoite_core::ide::workspace::{FileClass, classify, file_key, relative_key};
@@ -89,8 +91,10 @@ pub enum Relocation {
     Dropped,
     /// `ide` が作った文の誤り（`internalError`）
     Internal,
-    /// 主の位置を `position` に移し、注記 `note` を添える（JSON では `relocatedFrom: "workspaceEntry"`）
+    /// 主の位置をモジュールのファイル（鍵 `key`）の先頭 `position` に移し、注記 `note` を添える
+    /// （JSON では `relocatedFrom: "workspaceEntry"`）
     Moved {
+        key: String,
         position: SourcePosition,
         note: &'static str,
     },
@@ -235,6 +239,7 @@ impl Plan {
                 .as_ref()
                 .and_then(|workspace| workspace.imports.get(import))
                 .map_or(Relocation::Internal, |import| Relocation::Moved {
+                    key: import.key.clone(),
                     position: file_start(&self.display(&import.key)),
                     note: text::RELOCATED_FROM_WORKSPACE_ENTRY,
                 }),
@@ -246,6 +251,12 @@ impl Plan {
     /// どちらも作業ディレクトリからの相対なので、そのまま次の操作の対象に渡せる。
     pub fn display(&self, relative: &str) -> String {
         display(&self.written_root, self.root_written, relative)
+    }
+
+    /// `workspace.root` の欄の値。書いた根の字面を表示のパスと同じ決まりで整えたもの
+    /// （`--root` を書かなければ `.`）。
+    pub fn root_text(&self) -> String {
+        root_text(&self.written_root).display().to_string()
     }
 }
 
@@ -414,11 +425,14 @@ impl ModuleFs for WorkspaceFs<'_> {
     }
 }
 
-/// 検査の選択肢。`ide` は `main` を求めず、外部の関数の照合を省く読み取りの検査を既定にする。
-fn request<'a>() -> CheckRequest<'a> {
+/// 検査の選択肢。`ide` は `main` を求めない。外部の関数の照合は、`external` のとき
+/// （`diagnostics` と `rename`）だけ `check` と同じ照合器で行い、ほかの読み取りの操作では省く。
+fn request<'a>(external: bool) -> CheckRequest<'a> {
     CheckRequest {
         ide: true,
-        skip_external_check: true,
+        skip_external_check: !external,
+        external_checker: external
+            .then_some(&benitoite_wasmhost::external::WasmChecker as &dyn ExternalChecker),
         ..CheckRequest::without_overrides(CheckOptions {
             require_main: false,
             deny_warnings: false,
@@ -426,14 +440,39 @@ fn request<'a>() -> CheckRequest<'a> {
     }
 }
 
-/// 計画の全ての入口のプログラムを検査する。入口のファイルの順に並べ、仮の入口を最後に置く。
-/// 段のスレッドを作れなければ、その理由を返す。
+/// 入口のプログラムを検査できなかった理由。
+#[derive(Debug)]
+pub enum CheckFailure {
+    /// 段のスレッドを作れなかった
+    Thread(io::Error),
+    /// 検査の中で panic した
+    Panic(panic::PanicReport),
+}
+
+/// 計画の全ての入口のプログラムを、外部の関数の照合を省いて検査する。入口のファイルの順に並べ、
+/// 仮の入口を最後に置く。段のスレッドを作れなければ、その理由を返す。
 pub fn check_all(plan: &Plan) -> io::Result<Vec<Snapshot>> {
+    check_all_with(plan, false).map_err(|failure| match failure {
+        CheckFailure::Thread(error) => error,
+        CheckFailure::Panic(report) => io::Error::other(report.message),
+    })
+}
+
+/// 計画の全ての入口のプログラムを検査する。`external` なら外部の関数の照合まで行う。
+/// 入口のファイルの順に並べ、仮の入口を最後に置く。
+pub fn check_all_with(plan: &Plan, external: bool) -> Result<Vec<Snapshot>, CheckFailure> {
+    // 検査の状態と IR の破棄も段のスレッドで行い、深い構造の drop によるスタック超過を防ぐ
+    // （設計書 02-01「Function calls and the language implementation stack」）。
+    let run = |spec: &EntrySpec, fs: &(dyn ModuleFs + Sync)| {
+        pipeline::on_large_stack(|| {
+            panic::catch(|| pipeline::check_reachable_with_details(spec, fs, request(external)).0)
+        })
+        .map_err(CheckFailure::Thread)?
+        .map_err(CheckFailure::Panic)
+    };
     let mut snapshots = Vec::new();
     for entry in &plan.entries {
-        let result = pipeline::on_large_stack(|| {
-            pipeline::check_reachable_with_details(&entry.spec, &RealFs, request()).0
-        })?;
+        let result = run(&entry.spec, &RealFs)?;
         snapshots.push(Snapshot::new(Some(entry.key.clone()), result));
     }
     if let Some(workspace) = &plan.workspace {
@@ -441,9 +480,7 @@ pub fn check_all(plan: &Plan) -> io::Result<Vec<Snapshot>> {
             entry: &workspace.spec.path,
             source: &workspace.source,
         };
-        let result = pipeline::on_large_stack(|| {
-            pipeline::check_reachable_with_details(&workspace.spec, &fs, request()).0
-        })?;
+        let result = run(&workspace.spec, &fs)?;
         snapshots.push(Snapshot::new(None, result));
     }
     Ok(snapshots)

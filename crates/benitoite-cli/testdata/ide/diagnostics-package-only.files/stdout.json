@@ -1,0 +1,91 @@
+{
+  "complete": false,
+  "diagnostics": [],
+  "kind": "ideDiagnostics",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 2,
+    "truncated": false
+  },
+  "results": [
+    {
+      "code": "E0904",
+      "entries": [
+        null
+      ],
+      "fileKey": "package.bnt",
+      "helps": [
+        {
+          "edits": [],
+          "message": "write the directory of the package, such as `path \"../textkit\"`"
+        }
+      ],
+      "kind": "check",
+      "message": "the dependency `Dep` has no `path`",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 15,
+          "line": 1,
+          "offset": 14
+        },
+        "file": "package.bnt",
+        "label": "",
+        "start": {
+          "column": 12,
+          "line": 1,
+          "offset": 11
+        }
+      },
+      "relocatedFrom": null,
+      "secondary": [],
+      "severity": "error"
+    },
+    {
+      "code": "E0201",
+      "entries": [
+        null
+      ],
+      "fileKey": "package.bnt",
+      "helps": [],
+      "kind": "check",
+      "message": "expected a string without interpolation, found a newline",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 1,
+          "line": 3,
+          "offset": 22
+        },
+        "file": "package.bnt",
+        "label": "unexpected a newline",
+        "start": {
+          "column": 7,
+          "line": 2,
+          "offset": 21
+        }
+      },
+      "relocatedFrom": null,
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "parse",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": null,
+        "stage": "parse"
+      }
+    ],
+    "files": 0,
+    "root": ".",
+    "skipped": []
+  }
+}

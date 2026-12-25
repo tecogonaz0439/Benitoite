@@ -1,0 +1,7 @@
+public function broken() -> Integer
+  return "text"
+end function
+
+public function half(value: Integer) -> Integer
+  return value / 2
+end function
