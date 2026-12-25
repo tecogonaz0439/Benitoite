@@ -178,6 +178,33 @@ fn folded_stacks_escape_names_merge_equal_name_sequences_and_can_be_empty() {
     assert_eq!(text, expected.concat());
 }
 
+// 関門: 枠の無い列（補助の関数の枠だけが除かれた列）は、折り畳んだ列に書かない。先頭が空白の行 `" 5\n"` を書く
+// 退行を捕まえる。ほかの列の行は残り、枠の無い列だけならファイルは空になる。実行のプロファイルの JSON では、
+// 同じ列が空の `frames` と `lines` の列として残る（設計書 06-01「Run profile」「Folded stacks」）。
+#[test]
+fn folded_stacks_omit_stacks_without_frames() {
+    let frames = vec![
+        frame("main", ProfileFrameKind::Function, Some(0), Some(1)),
+        frame("List.length", ProfileFrameKind::Builtin, None, None),
+    ];
+    let stacks = vec![
+        (vec![], vec![], 5),
+        (vec![0], vec![Some(2)], 2),
+        (vec![0, 1], vec![Some(3), None], 1),
+    ];
+    assert_eq!(
+        folded_text(&[part(frames.clone(), stacks)]),
+        "main 2\nmain;List.length 1\n"
+    );
+    let only_empty = part(frames, vec![(vec![], vec![], 5)]);
+    assert_eq!(folded_text(std::slice::from_ref(&only_empty)), "");
+    let merged = merge(&[only_empty]);
+    assert_eq!(merged.stacks.len(), 1);
+    assert!(merged.stacks[0].frames.is_empty());
+    assert!(merged.stacks[0].lines.is_empty());
+    assert_eq!(merged.stacks[0].weight, 5);
+}
+
 fn wait(
     kind: WaitKind,
     frames: Vec<u32>,

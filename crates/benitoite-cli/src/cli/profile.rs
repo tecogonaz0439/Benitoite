@@ -817,7 +817,7 @@ fn folded_name(name: &str) -> String {
 }
 
 /// 折り畳んだ列（06-01「Folded stacks」）。名前の並びが同じ列は重みを足して一行にし、行の文字列の辞書順に並べる。
-/// 標本が無ければ空。
+/// 示す枠が一つも無い列は書かない。標本が無いか、全ての列に示す枠が無ければ空。
 pub fn folded_text(parts: &[ProfilePart]) -> String {
     let merged = merge(parts);
     let mut lines: HashMap<String, u64> = HashMap::new();
@@ -828,6 +828,12 @@ pub fn folded_text(parts: &[ProfilePart]) -> String {
             .filter_map(|&i| merged.frames.get(i as usize))
             .map(|frame| folded_name(&frame.name))
             .collect();
+        // 補助の関数の枠だけの列（末尾呼出しで公開の関数の枠が置き換わった後の補助の関数の中の標本）は、名前と行へ
+        // 写すと枠が無くなる。名前の無い行は先頭が空白になり、折り畳んだ列の形に合わないので書かない
+        // （06-01「Folded stacks」）。
+        if names.is_empty() {
+            continue;
+        }
         let entry = lines.entry(names.join(";")).or_insert(0);
         *entry = entry.saturating_add(stack.weight);
     }

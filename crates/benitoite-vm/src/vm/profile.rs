@@ -1397,11 +1397,22 @@ pub(crate) fn idle_end(state: &mut RunState) {
     }
 }
 
-/// 要求と応答の形で、VM の実行の関数が要求を外の実行器へ返す。戻っている間は idle である。
+/// 要求と応答の形で、VM の実行の関数が要求を外の実行器へ返す。戻っている間は idle である（設計書 02-08
+/// 「Profiler sampling」の Idle）。`idle_begin` と同じく、待っている刻みは捨てる。停止の手順の間は、待っている
+/// 刻みは手順の作業の刻みなので、手順の始めの列に付ける（戻っている間の刻みだけを `resume_from_executor` で
+/// 捨てる。同節の Shutdown）。
 pub(crate) fn return_to_executor(state: &mut RunState) {
-    if let Some(profiler) = state.profiler.as_deref_mut() {
-        profiler.returned_at = Some(Instant::now());
+    let stopping = state.scheduling.stopping;
+    let Some(profiler) = state.profiler.as_deref_mut() else {
+        return;
+    };
+    if let Some(time) = profiler.time.as_ref() {
+        let weight = time.take_at_point(stopping);
+        if stopping {
+            profiler.add_to_shutdown(weight, false);
+        }
     }
+    profiler.returned_at = Some(Instant::now());
 }
 
 /// VM の実行の関数が呼び直された。外の実行器へ戻っていた間を idle に足し、その間の刻みを捨てる。直接の呼出しの

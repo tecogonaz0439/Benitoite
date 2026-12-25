@@ -667,3 +667,84 @@ fn call_countdowns_are_positive_deterministic_and_average_the_interval() {
     let mut widest = CallSampling::new(u32::MAX);
     assert!((0..1000).all(|_| widest.draw() >= 1));
 }
+
+// 要求と応答の形の試験の、測る実行の状態。時間の標本の印を立て、刻みを `ticks` にし、本当の中断の印を
+// `interrupt` にする。
+fn request_mode_state(ticks: u64, interrupt: bool) -> RunState {
+    let mut state = RunState::new(
+        crate::vm::VmConfig {
+            profiler: Some(ProfilerConfig::default()),
+            ..crate::vm::VmConfig::default()
+        },
+        0,
+        &[],
+        None,
+    );
+    state.profiler.as_deref_mut().unwrap().time = Some(TimeSampling {
+        request: Arc::new(AtomicBool::new(true)),
+        ticks: Arc::new(AtomicU64::new(ticks)),
+        interrupt: Some(Arc::new(AtomicBool::new(interrupt))),
+    });
+    state
+}
+
+fn time_of(state: &RunState) -> &TimeSampling {
+    state
+        .profiler
+        .as_deref()
+        .and_then(|profiler| profiler.time.as_ref())
+        .unwrap()
+}
+
+// 関門: 要求と応答の形で、VM の実行の関数が停止の手順の間に要求を外の実行器へ返すとき、それまでに待っている
+// 刻み（手順の作業の刻み）を手順の始めの列に付け、外の実行器へ戻っている間に立った刻みは呼び直されたときに捨てる。
+// 返すときに待っている刻みを取らないと、戻っている間の刻みと一緒に捨てる退行になる。停止の手順の外では、idle に
+// 入るときと同じく、返すときに待っている刻みも捨て、本当の中断の要求があれば標本の要求の印を消さない（設計書
+// 02-08「Profiler sampling」の Idle と Shutdown）。既定のヒープの層（機能 `heap-safe`）の実行の関数は、停止が
+// 決まった後に要求を外へ返さない（02-08「Shutdown procedure」を守る確かめ）ので、`Vm::run` からはこの形を
+// 作れない。返す所と呼び直された所の二つの関数を直接呼ぶ。
+#[test]
+fn returning_requests_during_the_shutdown_keeps_the_pending_ticks_on_its_stack() {
+    let mut state = request_mode_state(0, false);
+    let profiler = state.profiler.as_deref_mut().unwrap();
+    // 停止の手順の始めに読んだ列。始めの刻みは 0 なので、まだ数えていない。
+    let read = profiler.read(&stack(vec![segment(&[MAIN, F], None)]), None, at(F), None);
+    profiler.keep_shutdown(read, 0);
+    state.scheduling.stopping = true;
+    // 手順の作業の間に立った刻み。
+    time_of(&state).ticks.store(2, Ordering::Relaxed);
+    return_to_executor(&mut state);
+    assert_eq!(time_of(&state).ticks.load(Ordering::Relaxed), 0);
+    assert!(!time_of(&state).request.load(Ordering::Relaxed));
+    // 外の実行器へ戻っている間に立った刻み。
+    time_of(&state).ticks.store(5, Ordering::Relaxed);
+    time_of(&state).request.store(true, Ordering::Relaxed);
+    resume_from_executor(&mut state, false);
+    assert_eq!(time_of(&state).ticks.load(Ordering::Relaxed), 0);
+    let profiler = state.profiler.as_deref_mut().unwrap();
+    profiler.finish_shutdown();
+    assert_eq!(profiler.raw_samples(), [(vec![c(MAIN, MAIN), c(F, F)], 2)]);
+    // 始めの読み取りは、刻みを付けたときに一度だけ数える。
+    assert_eq!(
+        (profiler.count, profiler.taken, profiler.frames_read),
+        (2, 1, 2)
+    );
+
+    // 停止の手順の外: 返すときに待っている刻みも、戻っている間の刻みも捨てる。
+    let mut state = request_mode_state(3, false);
+    return_to_executor(&mut state);
+    assert_eq!(time_of(&state).ticks.load(Ordering::Relaxed), 0);
+    assert!(!time_of(&state).request.load(Ordering::Relaxed));
+    time_of(&state).ticks.store(4, Ordering::Relaxed);
+    resume_from_executor(&mut state, false);
+    let profiler = state.profiler.as_deref().unwrap();
+    assert!(profiler.raw_samples().is_empty());
+    assert_eq!((profiler.count, profiler.taken), (0, 0));
+
+    // 停止の手順の外で本当の中断の要求があれば、刻みだけを取って捨て、標本の要求の印は残す。
+    let mut state = request_mode_state(3, true);
+    return_to_executor(&mut state);
+    assert_eq!(time_of(&state).ticks.load(Ordering::Relaxed), 0);
+    assert!(time_of(&state).request.load(Ordering::Relaxed));
+    assert!(state.profiler.as_deref().unwrap().raw_samples().is_empty());
+}

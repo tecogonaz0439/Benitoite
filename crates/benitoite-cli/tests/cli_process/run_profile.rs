@@ -206,13 +206,16 @@ pub(super) fn assert_profile_shape(profile: &Value, context: &str) {
         samples["late"].as_u64().unwrap() <= samples["taken"].as_u64().unwrap(),
         "{context}"
     );
-    // `summary` は葉の重みと、列ごとに一度数えた重みを、決まった順で示す。
+    // `summary` は葉の重みと、列ごとに一度数えた重みを、決まった順で示す。枠の無い列（補助の関数の枠だけだった列）は
+    // どの行にも数えない（06-01「Run profile」の枠の名前）。
     let mut own = vec![0u64; frames.len()];
     let mut containing = vec![0u64; frames.len()];
     for stack in stacks {
         let (indices, _) = stack_key(stack);
         let weight = stack["weight"].as_u64().unwrap();
-        own[usize::try_from(*indices.last().unwrap()).unwrap()] += weight;
+        if let Some(&leaf) = indices.last() {
+            own[usize::try_from(leaf).unwrap()] += weight;
+        }
         let distinct: HashSet<u64> = indices.into_iter().collect();
         for index in distinct {
             containing[usize::try_from(index).unwrap()] += weight;
@@ -691,6 +694,80 @@ fn folded_stacks_without_samples_are_an_empty_file() {
     );
     assert_eq!(exit_code(&output), 0, "{output:?}");
     assert_eq!(fs::read(directory.path().join("p.json")).unwrap(), b"");
+}
+
+// 関門: `main` が `List.forEach` を末尾で呼び、`List.forEach` が補助の関数を末尾で呼ぶと、補助の関数の中の標本の
+// 列は補助の関数の枠だけになり、名前と行へ写すと枠が無くなる。JSON では空の `frames` と `lines` の列として残し、
+// `summary` には数えず、折り畳んだ列には書かない（先頭が空白の行を書く退行を捕まえる）。`calls` の形の間隔 1 は
+// 決まった実行の全ての呼出しを数えるので、二つの形の重みを突き合わせられる（設計書 06-01「Run profile」の枠の
+// 名前、「Folded stacks」）。
+#[test]
+fn stacks_left_with_only_helper_frames_are_kept_in_json_and_not_written_as_folded_lines() {
+    let directory = TestDirectory::new();
+    directory.write(
+        "tail.bnt",
+        "function main() -> Unit\n  return List.forEach(xs: List.range(start: 0, stop: 5), f: lambda(value: Integer) -> Unit\n    return ()\n  end lambda)\nend function\n",
+    );
+    let calls = ["--profiler-sampling=calls", "--profiler-calls-interval=1"];
+    let output = profiled(
+        directory.path(),
+        &["--profiler-output=p.json", calls[0], calls[1]],
+        "tail.bnt",
+    );
+    assert_eq!(exit_code(&output), 0, "{output:?}");
+    let profile = read_profile(directory.path());
+    assert_profile_shape(&profile, "tail call");
+    let stacks = profile["samples"]["stacks"].as_array().unwrap();
+    let empty: Vec<&Value> = stacks
+        .iter()
+        .filter(|stack| stack["frames"].as_array().unwrap().is_empty())
+        .collect();
+    assert_eq!(empty.len(), 1, "{stacks:?}");
+    assert_eq!(empty[0]["lines"], json!([]));
+    let empty_weight = empty[0]["weight"].as_u64().unwrap();
+    assert!(empty_weight > 0);
+    // 枠のある列は `main` と `List.forEach` の一枠ずつで、`summary` もその二つだけ。
+    let names = frame_names(&profile);
+    let mut shown: Vec<(String, u64)> = stacks
+        .iter()
+        .filter(|stack| !stack["frames"].as_array().unwrap().is_empty())
+        .map(|stack| {
+            let frames: Vec<String> = stack["frames"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|index| names[usize::try_from(index.as_u64().unwrap()).unwrap()].clone())
+                .collect();
+            (frames.join(";"), stack["weight"].as_u64().unwrap())
+        })
+        .collect();
+    shown.sort();
+    assert_eq!(
+        shown,
+        [("List.forEach".to_owned(), 1), ("main".to_owned(), 1)],
+        "{stacks:?}"
+    );
+    assert_eq!(profile["summary"].as_array().unwrap().len(), 2);
+    assert_eq!(
+        profile["samples"]["count"].as_u64().unwrap(),
+        empty_weight + 2
+    );
+
+    let output = profiled(
+        directory.path(),
+        &[
+            "--profiler-output=p.json",
+            "--profiler-format=folded",
+            calls[0],
+            calls[1],
+        ],
+        "tail.bnt",
+    );
+    assert_eq!(exit_code(&output), 0, "{output:?}");
+    assert_eq!(
+        fs::read_to_string(directory.path().join("p.json")).unwrap(),
+        "List.forEach 1\nmain 1\n"
+    );
 }
 
 // 開けたが書けない出力（読み手の閉じた管）。標準エラー出力にパスを示す一行を書き、終了状態は変えない。
