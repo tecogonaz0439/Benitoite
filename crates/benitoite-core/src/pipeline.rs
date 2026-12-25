@@ -793,7 +793,10 @@ fn check_stages_counted(
             timer.stage(check_profile::CheckStage::Resolve, started);
         }
         if result.diagnostics.iter().any(Diagnostic::is_error) {
-            stopped = Some((crate::ide::Stage::Resolve, Some(resolved), None));
+            // 既定の道では名前解決の出力をこの区画の終わりで捨て、生存期間とメモリを変えない。
+            if ide {
+                stopped = Some((crate::ide::Stage::Resolve, Some(resolved), None));
+            }
         } else {
             // 展開の前の索引は、コードの探索の検査だけが作る（`check`・`run`・`test` は費用を払わない）。
             if ide {
@@ -905,12 +908,12 @@ fn check_stages_counted(
                         partial: None,
                     }));
                 }
-            } else {
+            } else if ide {
                 // 外部の関数の照合の誤りも、型検査の表で答える（照合は表を変えない）。
                 stopped = Some((crate::ide::Stage::Typecheck, Some(resolved), Some(types)));
             }
         }
-    } else {
+    } else if ide {
         stopped = Some((crate::ide::Stage::Parse, None, None));
     }
     if ide && let Some((stage, resolved, types)) = stopped {
@@ -945,7 +948,21 @@ fn check_stages_counted(
             }
         }
         if result.error_count() > 0 {
-            result.program = None;
+            let denied = result.program.take();
+            // 警告を誤りにして `program` を捨てるときは、コードの探索の検査の表を止まった段の表へ移し、
+            // `program` と段を食い違わせない。全ての段を通ったが誤りがあるので、段は型検査とする。
+            if let (Some(program), Some(stages)) = (denied, result.ide.as_deref_mut())
+                && stages.partial.is_none()
+            {
+                stages.stage = crate::ide::Stage::Typecheck;
+                stages.partial = Some(PartialProgram {
+                    modules: program.modules,
+                    asts: program.asts,
+                    comments: program.comments,
+                    resolved: Some(program.resolved),
+                    types: Some(program.types),
+                });
+            }
         }
     }
     result

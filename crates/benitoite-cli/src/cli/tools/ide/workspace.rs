@@ -10,7 +10,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use benitoite_core::ide::snapshot::Snapshot;
-use benitoite_core::ide::workspace::{FileClass, classify, file_key};
+use benitoite_core::ide::workspace::{FileClass, classify, file_key, relative_key};
 use benitoite_core::ide::{LineColumn, Message, MessageKind, SourcePosition};
 use benitoite_core::modules::{DirEntryName, EntryForm, EntrySpec, ModuleFs};
 use benitoite_core::pipeline::{self, CheckOptions, CheckRequest};
@@ -18,6 +18,7 @@ use benitoite_core::pipeline::{self, CheckOptions, CheckRequest};
 use crate::cli::filesystem::{RealFs, root_display_name};
 
 use super::super::args::{PathTool, collect_bnt_files};
+use super::report::Skipped;
 use super::text;
 
 /// 仮の入口のファイルの名前。NUL を含むのでディスクのファイルと重ならず、OS に渡らない
@@ -54,16 +55,24 @@ pub struct WorkspaceEntry {
 /// 読み込みの計画。
 #[derive(Clone, Debug)]
 pub struct Plan {
+    /// ファイルを読むときの根（作業ディレクトリからの相対か絶対のパス）
     pub root: PathBuf,
+    /// 書いた根の字面（`--root` を書かなければ `.`）。表示のパスはこの字面から作る
+    pub written_root: PathBuf,
     /// `--root` を書いたか（表示のパスの形を決める）
     pub root_written: bool,
-    /// 集めたワークスペースの `.bnt` のファイルの数
+    /// 入口かモジュールに分けたワークスペースの `.bnt` のファイルの数
     pub files: usize,
     pub entries: Vec<PlannedEntry>,
     pub workspace: Option<WorkspaceEntry>,
     /// 集め方から分かる警告（根からのパスの先頭の段が `Benitoite` のファイル）
     pub messages: Vec<Message>,
+    /// 読み飛ばしたファイル（`workspace.skipped`）。表示のパスの順
+    pub skipped: Vec<Skipped>,
 }
+
+/// `workspace.skipped` の理由: 辿らないシンボリックリンク（`test` と同じく集めない）。
+pub const SKIPPED_SYMLINK: &str = "symlink";
 
 impl Plan {
     /// 位置の形の対象のパス（作業ディレクトリからの相対か絶対のパス。`--root` を書いても根からの
@@ -95,7 +104,7 @@ impl Plan {
                 );
                 message.help.push(text::WORKSPACE_FILES_HELP.replace(
                     "{root}",
-                    &root_display_name(&self.root).display().to_string(),
+                    &root_text(&self.written_root).display().to_string(),
                 ));
                 Err(Box::new(message))
             }
@@ -128,29 +137,48 @@ impl Plan {
     /// （整えた根の字面に根からのパスを続ける）、書かないときは根からのパスだけにする。
     /// どちらも作業ディレクトリからの相対なので、そのまま次の操作の対象に渡せる。
     pub fn display(&self, relative: &str) -> String {
-        display(&self.root, self.root_written, relative)
+        display(&self.written_root, self.root_written, relative)
     }
 }
 
 fn display(root: &Path, root_written: bool, relative: &str) -> String {
     if root_written {
-        root_display_name(root).join(relative).display().to_string()
+        root_text(root).join(relative).display().to_string()
     } else {
         relative.to_owned()
     }
 }
 
+// 表示に使う根の字面。`sourcePaths` の決まり（重なった `/` と途中の `.` を落とす）で整え、さらに先頭の
+// `./` を落とす（`--root=./shop/` は `shop`）。根そのものが `.` なら `.` のまま残す。
+fn root_text(root: &Path) -> PathBuf {
+    let display = root_display_name(root);
+    match display.strip_prefix(".") {
+        Ok(rest) if !rest.as_os_str().is_empty() => rest.to_path_buf(),
+        Ok(_) | Err(_) => display,
+    }
+}
+
 /// ワークスペースのファイルを集め、入口ごとの読み方を決める。読めないディレクトリがあれば、
-/// そのパスと理由を返す。
+/// そのパスと理由を返す。相対のパスは作業ディレクトリから読む。
 pub fn plan(root: Option<&Path>) -> Result<Plan, (PathBuf, io::Error)> {
+    plan_from(Path::new(""), root)
+}
+
+/// `plan` の本体。相対のパスを `base` から読む（`base` が空なら作業ディレクトリ）。表示のパスは
+/// 書いた根の字面から作るので、`base` に依らない。
+pub fn plan_from(base: &Path, root: Option<&Path>) -> Result<Plan, (PathBuf, io::Error)> {
     let root_written = root.is_some();
-    let root = root.map_or_else(|| PathBuf::from("."), Path::to_path_buf);
+    let written_root = root.map_or_else(|| PathBuf::from("."), Path::to_path_buf);
+    let root = base.join(&written_root);
     let collected = collect_bnt_files(&root, PathTool::Test)?;
     let mut entries = Vec::new();
     let mut modules = Vec::new();
     let mut messages = Vec::new();
+    let show = |key: &str| display(&written_root, root_written, key);
     for path in &collected.paths {
-        let Some(key) = file_key(&root, path) else {
+        // 集めたパスは根の字面を接頭辞に持つ。根を外してから鍵にするので、根の字面の `..` を解かない
+        let Some(key) = path.strip_prefix(&root).ok().and_then(relative_key) else {
             continue;
         };
         let segments: Vec<&str> = key.split('/').collect();
@@ -158,12 +186,12 @@ pub fn plan(root: Option<&Path>) -> Result<Plan, (PathBuf, io::Error)> {
             FileClass::Module { name } => modules.push((name.join("."), key)),
             FileClass::Entry { stdlib_prefixed } => {
                 if stdlib_prefixed {
-                    messages.push(stdlib_prefixed_warning(&display(&root, root_written, &key)));
+                    messages.push(stdlib_prefixed_warning(&show(&key)));
                 }
                 entries.push(PlannedEntry {
                     spec: EntrySpec {
                         path: path.clone(),
-                        display_name: display(&root, root_written, &key),
+                        display_name: show(&key),
                         root: root.clone(),
                         requested: root.clone(),
                         form: EntryForm::Project,
@@ -173,21 +201,33 @@ pub fn plan(root: Option<&Path>) -> Result<Plan, (PathBuf, io::Error)> {
             }
         }
     }
+    let skipped = collected
+        .skipped_links
+        .iter()
+        .filter_map(|path| path.strip_prefix(&root).ok().and_then(relative_key))
+        .map(|key| Skipped {
+            path: show(&key),
+            reason: SKIPPED_SYMLINK,
+        })
+        .collect();
     let workspace = (!modules.is_empty() || collected.root_has_config)
-        .then(|| workspace_entry(&root, root_written, &modules));
+        .then(|| workspace_entry(&root, &written_root, root_written, &modules));
     Ok(Plan {
-        files: collected.paths.len(),
+        files: entries.len().saturating_add(modules.len()),
         root,
+        written_root,
         root_written,
         entries,
         workspace,
         messages,
+        skipped,
     })
 }
 
 // 最後の段が同じモジュール（`Lib.Price` と `Other.Price`）の名前が重ならないよう、全てに別名を付ける。
 fn workspace_entry(
     root: &Path,
+    written_root: &Path,
     root_written: bool,
     modules: &[(String, String)],
 ) -> WorkspaceEntry {
@@ -205,7 +245,7 @@ fn workspace_entry(
     WorkspaceEntry {
         spec: EntrySpec {
             path: root.join(WORKSPACE_ENTRY_NAME),
-            display_name: display(root, root_written, WORKSPACE_ENTRY_NAME),
+            display_name: display(written_root, root_written, WORKSPACE_ENTRY_NAME),
             root: root.to_path_buf(),
             requested: root.to_path_buf(),
             form: EntryForm::Project,

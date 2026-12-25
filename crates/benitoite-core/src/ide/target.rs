@@ -1,7 +1,8 @@
 //! 操作の対象（`<target>`）の字面の読み方。
 //!
-//! 位置の形か名前の形かは字面だけで決め、ファイルがあるかを見ない。文字列に `/` を含むか、
+//! 位置の形か名前の形かは字面だけで決め、ファイルがあるかを見ない。角括弧の外に `/` を含むか、
 //! 末尾の `:<数字>` と `:<数字>:<数字>` を除いた残りが `.bnt` で終わるときは位置の形とする。
+//! 角括弧の中の `/` は、実装の中の関数の型の範囲の引数（`Describe[File.Read["/data/**"]].describe`）である。
 //! Benitoite の識別子と修飾名は `/` と `:` を含まないので、重なるのは `bnt` という名前の宣言を
 //! 修飾名で書いたとき（`Lib.bnt`）だけであり、その字面は位置の形として読む。
 
@@ -31,7 +32,7 @@ pub enum TargetSpec {
 /// 対象の字面を読む。
 pub fn parse(text: &str) -> TargetSpec {
     let (rest, numbers) = strip_numbers(text);
-    if text.contains('/') || rest.ends_with(".bnt") {
+    if slash_outside_brackets(text) || rest.ends_with(".bnt") {
         return match numbers.as_slice() {
             [] => TargetSpec::File {
                 path: text.to_owned(),
@@ -49,6 +50,20 @@ pub fn parse(text: &str) -> TargetSpec {
         };
     }
     parse_name(text)
+}
+
+// 角括弧の外に `/` があるか。閉じない角括弧の後は角括弧の中として数える。
+fn slash_outside_brackets(text: &str) -> bool {
+    let mut depth = 0usize;
+    for byte in text.bytes() {
+        match byte {
+            b'[' => depth = depth.saturating_add(1),
+            b']' => depth = depth.saturating_sub(1),
+            b'/' if depth == 0 => return true,
+            _ => {}
+        }
+    }
+    false
 }
 
 // 末尾の `:<数字>` を二つまで外す。外した数は前から順に並べる（行、列）。
@@ -137,44 +152,16 @@ fn identifier(text: &str) -> bool {
 }
 
 /// 位置の形の行と列（列はコードポイントで数え、1 から始める）を、ファイルの中のバイトの位置に引き当てる。
-/// 列を書かないときは行の始まりを返す。行がファイルの外か、列が行の末尾（改行の前）より後なら
-/// `None` を返す（誤り `noNameAtPosition`）。列の数え方は診断の位置（`Source::line_col`）と同じにする
-/// ため、候補のバイトの位置を `line_col` に通して比べる。
+/// 列を書かないときは行の始まり（1 行目は先頭の BOM の後）を返す。行がファイルの外か、列が行の末尾
+/// （LF と、その前の CR の前）より後なら `None` を返す（誤り `noNameAtPosition`）。列の数え方は
+/// 診断の位置と同じ規則を `Source` の一つの所で使う（設計書 02-02「Lines and columns」）。
 pub fn locate(
     source: &crate::base::Source,
     line: u32,
     column: Option<u32>,
 ) -> Option<crate::base::BytePos> {
-    let text = source.text();
-    let line_index = usize::try_from(line.checked_sub(1)?).ok()?;
-    let start = if line_index == 0 {
-        0
-    } else {
-        text.iter()
-            .enumerate()
-            .filter(|(_, byte)| **byte == b'\n')
-            .nth(line_index.checked_sub(1)?)
-            .and_then(|(index, _)| index.checked_add(1))?
-    };
-    let rest = text.get(start..)?;
-    if start == text.len() && line_index > 0 {
-        // 最後の改行の後の空の行は、エディタの見せ方に合わせて行として数える
-        return column
-            .is_none_or(|column| column == 1)
-            .then(|| byte_pos(start));
-    }
-    let end = rest
-        .iter()
-        .position(|byte| *byte == b'\n')
-        .map_or(text.len(), |offset| start.saturating_add(offset));
-    let Some(column) = column else {
-        return Some(byte_pos(start));
-    };
-    (start..=end)
-        .map(byte_pos)
-        .find(|pos| source.line_col(*pos).column == column && source.line_col(*pos).line == line)
-}
-
-fn byte_pos(offset: usize) -> crate::base::BytePos {
-    crate::base::BytePos(u32::try_from(offset).unwrap_or(u32::MAX))
+    source.byte_pos(crate::base::LineCol {
+        line,
+        column: column.unwrap_or(1),
+    })
 }

@@ -4,6 +4,7 @@
 //! JSON Lines にしない）。欄の順は約束に含めない。`ide` 自身の誤りと警告は処理系の診断の表に載せず、
 //! `messages` の欄に機械で読める `kind` で入れる。
 
+use benitoite_core::diag::render::escape_terminal_controls;
 use benitoite_core::ide::{Message, Severity, SourcePosition, Stage, Status};
 use benitoite_vm::runtime::run::{EXIT_CHECK, EXIT_INTERNAL, EXIT_OK};
 use serde_json::{Value, json};
@@ -176,6 +177,8 @@ pub fn message_value(message: &Message) -> Value {
 }
 
 /// テキストの形式の誤りと警告。見出しの符号の所に `kind` を括弧で書く（`error(notFound): ...`）。
+/// 文と位置には利用者の書いた名前やパスが入るので、既存の診断の描画と同じく端末の制御文字を逃がす
+/// （設計書 02-10「Text format」）。
 pub fn message_text(message: &Message) -> String {
     let severity = match message.severity() {
         Severity::Error => "error",
@@ -184,22 +187,27 @@ pub fn message_text(message: &Message) -> String {
     let mut out = text::MESSAGE_HEADING
         .replace("{severity}", severity)
         .replace("{kind}", message.kind.as_str())
-        .replace("{message}", &message.message);
+        .replace("{message}", &escape_terminal_controls(&message.message));
     if let Some(location) = &message.location {
-        out.push_str(&text::MESSAGE_LOCATION.replace("{position}", &location.position()));
+        out.push_str(&text::MESSAGE_LOCATION.replace(
+            "{position}",
+            &escape_terminal_controls(&location.position()),
+        ));
     }
     for related in &message.related {
+        let label = escape_terminal_controls(&related.label);
         match &related.location {
-            Some(location) => out.push_str(
-                &text::MESSAGE_NOTE_AT
-                    .replace("{label}", &related.label)
-                    .replace("{position}", &location.position()),
-            ),
-            None => out.push_str(&text::MESSAGE_NOTE.replace("{label}", &related.label)),
+            Some(location) => {
+                out.push_str(&text::MESSAGE_NOTE_AT.replace("{label}", &label).replace(
+                    "{position}",
+                    &escape_terminal_controls(&location.position()),
+                ))
+            }
+            None => out.push_str(&text::MESSAGE_NOTE.replace("{label}", &label)),
         }
     }
     for help in &message.help {
-        out.push_str(&text::MESSAGE_HELP.replace("{help}", help));
+        out.push_str(&text::MESSAGE_HELP.replace("{help}", &escape_terminal_controls(help)));
     }
     out
 }

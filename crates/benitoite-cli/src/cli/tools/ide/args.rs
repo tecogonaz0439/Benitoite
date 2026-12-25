@@ -260,14 +260,8 @@ fn parse_with(
                 continue;
             }
         };
-        if format.is_some() {
-            note(
-                &mut error,
-                cli_text::DUPLICATE_OPTION.replace("{name}", "--format"),
-            );
-        } else {
-            format = Some(parsed);
-        }
+        // 二度目の書式の誤りは、ほかの誤りと引数の順を比べるため、下の走査で記録する。
+        format.get_or_insert(parsed);
     }
     let format = format.unwrap_or(Format::Text);
     if let Some(detail) = bad_format {
@@ -288,6 +282,7 @@ fn parse_with(
     let mut values = BTreeMap::new();
     let mut arguments = Vec::new();
     let mut seen_name = false;
+    let mut seen_format = false;
     for arg in &args {
         if !arg.starts_with('-') {
             if seen_name {
@@ -300,6 +295,12 @@ fn parse_with(
             continue;
         }
         if arg.starts_with("--format=") {
+            if std::mem::replace(&mut seen_format, true) {
+                note(
+                    &mut error,
+                    cli_text::DUPLICATE_OPTION.replace("{name}", "--format"),
+                );
+            }
             continue;
         }
         let (option, value) = match arg.split_once('=') {

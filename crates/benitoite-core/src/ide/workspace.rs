@@ -58,24 +58,36 @@ pub fn classify(segments: &[&str]) -> FileClass {
 
 /// 根の下のファイルの鍵。根を除き、`.` と `..` を字面で解いて `/` でつないだ根からの相対パス。
 /// 根の外に出るか、根の下でなければ `None` を返す。表示のパスは入口の指し方で揺れるので使わない。
+/// 相対のパスの先頭の `..`（`--root=../shop`）は解かずに段として残し、根と同じ字面で比べる。
 pub fn file_key(root: &Path, path: &Path) -> Option<String> {
-    let root = normalize(root)?;
-    let path = normalize(path)?;
+    let root = normalize(root);
+    let path = normalize(path);
     if path.get(..root.len())? != root.as_slice() {
         return None;
     }
     let rest = path.get(root.len()..)?;
-    if rest.is_empty() {
+    if rest.is_empty() || rest.iter().any(|segment| segment == PARENT) {
         return None;
     }
     Some(rest.join("/"))
 }
 
-/// 段の並びに直す。根より上へ出る `..` は解けないので `None` にする。
-/// 絶対のパスの印は先頭の空の段で表し、相対のパスと混ざらないようにする。
-fn normalize(path: &Path) -> Option<Vec<String>> {
+/// 根からの相対パス（集めたパスから根の字面を `strip_prefix` で外したもの）の鍵。
+/// 根の外に出るパスと空のパスは `None` にする。
+pub fn relative_key(relative: &Path) -> Option<String> {
+    file_key(Path::new(""), relative)
+}
+
+/// 段の並びの中で、解けなかった `..` を表す段。
+const PARENT: &str = "..";
+
+/// 段の並びに直す。相対のパスの先頭の `..` は解けないので段として残す。絶対のパスの根より上へ出る
+/// `..` は根に留まる（OS の解き方と同じ）。絶対のパスの印は先頭の空の段で表し、相対のパスと混ざらない
+/// ようにする。
+fn normalize(path: &Path) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let mut floor = 0usize;
+    let mut absolute = false;
     for component in path.components() {
         match component {
             Component::Prefix(prefix) => {
@@ -85,18 +97,21 @@ fn normalize(path: &Path) -> Option<Vec<String>> {
             Component::RootDir => {
                 out.push(String::new());
                 floor = out.len();
+                absolute = true;
             }
             Component::CurDir => {}
             Component::ParentDir => {
-                if out.len() <= floor {
-                    return None;
+                let resolvable = out.len() > floor && out.last().is_some_and(|last| last != PARENT);
+                if resolvable {
+                    out.pop();
+                } else if !absolute {
+                    out.push(PARENT.to_owned());
                 }
-                out.pop();
             }
             Component::Normal(part) => out.push(part.to_string_lossy().into_owned()),
         }
     }
-    Some(out)
+    out
 }
 
 /// モジュールの名前の表示（`Lib.Price`）。

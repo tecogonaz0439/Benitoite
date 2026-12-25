@@ -165,6 +165,9 @@ pub fn bnt_files(dir: &Path) -> Result<Vec<PathBuf>, (PathBuf, std::io::Error)> 
 pub(super) struct BntFiles {
     pub(super) paths: Vec<PathBuf>,
     pub(super) root_has_config: bool,
+    /// 辿らずに読み飛ばしたシンボリックリンク（名前が `.bnt` で終わるリンクと、ディレクトリを指すリンク）。
+    /// `test` と `fmt` は使わず、集めるファイルを変えない。`ide` が読み飛ばしたファイルとして示す
+    pub(super) skipped_links: Vec<PathBuf>,
 }
 
 /// テストでは下位のパッケージと設定ファイルを除き、整形ではすべて集める。
@@ -176,11 +179,13 @@ pub(super) fn collect_bnt_files(
     let mut files = BntFiles {
         paths: Vec::new(),
         root_has_config: false,
+        skipped_links: Vec::new(),
     };
     let mut pending = vec![root.to_path_buf()];
     while let Some(current) = pending.pop() {
         let entries = std::fs::read_dir(&current).map_err(|error| (current.clone(), error))?;
         let mut children = Vec::new();
+        let mut links = Vec::new();
         let mut package = false;
         for entry in entries {
             let entry = entry.map_err(|error| (current.clone(), error))?;
@@ -196,16 +201,22 @@ pub(super) fn collect_bnt_files(
             } else if config && !kind.is_dir() {
                 package = true;
             }
+            let bnt = path.extension().is_some_and(|ext| ext == "bnt");
             if kind.is_dir() {
                 children.push((path, true));
-            } else if kind.is_file() && path.extension().is_some_and(|ext| ext == "bnt") && !config
-            {
+            } else if kind.is_file() && bnt && !config {
                 children.push((path, false));
+            } else if kind.is_symlink()
+                && !config
+                && (bnt || std::fs::metadata(&path).is_ok_and(|target| target.is_dir()))
+            {
+                links.push(path);
             }
         }
         if package {
             continue;
         }
+        files.skipped_links.append(&mut links);
         for (path, is_dir) in children {
             if is_dir {
                 pending.push(path);
@@ -215,6 +226,7 @@ pub(super) fn collect_bnt_files(
         }
     }
     files.paths.sort();
+    files.skipped_links.sort();
     Ok(files)
 }
 

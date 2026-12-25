@@ -28,10 +28,28 @@ pub struct Candidate {
     /// 答えに使うプログラムの添字（`snapshots` の中の位置）
     pub snapshot: usize,
     pub binding: BindingId,
-    /// 宣言のファイルの鍵。標準ライブラリは `stdlib:` で始まる
+    /// 宣言したモジュールのファイルの鍵。標準ライブラリは `stdlib:` で始まる
     pub key: String,
-    /// 宣言の名前の位置
-    pub span: Span,
+    /// 宣言の名前の位置。組み込みの表の宣言と判定の関数（`Shape.isCircle`）は名前の位置を持たないので
+    /// `None`（記号の `location: null`）
+    pub span: Option<Span>,
+    /// 名前をほかの宣言から作った束縛（判定の関数）の、元の宣言（構成子）の名前の位置
+    /// （記号の `derivedFrom`）。ほかの束縛では `None`
+    pub derived_from: Option<Span>,
+}
+
+/// 宣言を一つに数える鍵。プログラムごとに違う番号は使わない（設計の 3.1 節の束縛の鍵）。
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Debug)]
+pub enum DeclKey {
+    /// 名前の位置を持つ宣言: ファイルの鍵と名前の始まりのバイトの位置
+    Node { key: String, start: u32 },
+    /// 名前の位置を持たない宣言（組み込みの型・エフェクト・`Failure.raise`、判定の関数）:
+    /// モジュールの名前、モジュールの中の宣言の名前の段、束縛の種類
+    Table {
+        module: String,
+        name: String,
+        kind: &'static str,
+    },
 }
 
 /// 名前の形の対象を引いた結果。
@@ -40,7 +58,7 @@ pub enum NameResolution {
     Found(Candidate),
     /// 当たる宣言が無い（誤り `notFound`）
     NotFound,
-    /// 当たる宣言が複数ある（誤り `ambiguous`）。宣言の位置の順に並べる
+    /// 当たる宣言が複数ある（誤り `ambiguous`）。宣言の鍵の順に並べる
     Ambiguous(Vec<Candidate>),
 }
 
@@ -50,8 +68,8 @@ pub fn resolve_name(snapshots: &[Snapshot], segments: &[String]) -> NameResoluti
         .iter()
         .filter_map(|snapshot| snapshot.entry.as_deref())
         .collect();
-    let mut exact: BTreeMap<(String, u32), Candidate> = BTreeMap::new();
-    let mut short: BTreeMap<(String, u32), Candidate> = BTreeMap::new();
+    let mut exact: BTreeMap<DeclKey, Candidate> = BTreeMap::new();
+    let mut short: BTreeMap<DeclKey, Candidate> = BTreeMap::new();
     for (index, snapshot) in snapshots.iter().enumerate() {
         let Some((modules, resolved)) = tables(snapshot) else {
             continue;
@@ -62,10 +80,12 @@ pub fn resolve_name(snapshots: &[Snapshot], segments: &[String]) -> NameResoluti
             .map(|(key, file)| (*file, key.as_str()))
             .collect();
         for (binding, name) in qualified_names(modules, resolved) {
-            let Some(found) = resolved.bindings.get(binding) else {
-                continue;
+            let table = match name.matches(segments) {
+                Match::Exact => &mut exact,
+                Match::Short => &mut short,
+                Match::No => continue,
             };
-            let Some(span) = declared_span(resolved, binding) else {
+            let Some(found) = resolved.bindings.get(binding) else {
                 continue;
             };
             let Some(key) = keys.get(&found.module.file()) else {
@@ -75,13 +95,11 @@ pub fn resolve_name(snapshots: &[Snapshot], segments: &[String]) -> NameResoluti
                 snapshot: index,
                 binding,
                 key: (*key).to_owned(),
-                span,
+                span: found.span,
+                derived_from: derived_from(resolved, binding),
             };
-            let place = (candidate.key.clone(), span.start.0);
-            let table = match name.matches(segments) {
-                Match::Exact => &mut exact,
-                Match::Short => &mut short,
-                Match::No => continue,
+            let Some(place) = key_of(modules, resolved, binding, &candidate.key, &name.decl) else {
+                continue;
             };
             // 同じ宣言は、そのファイルについて答えに使うプログラムの束縛で一つに数える
             let module_file = !entries.contains(&candidate.key.as_str());
@@ -103,14 +121,96 @@ pub fn resolve_name(snapshots: &[Snapshot], segments: &[String]) -> NameResoluti
     }
 }
 
-// 宣言の名前の位置。判定の関数（`Shape.isCircle`）はソースに宣言の名前を持たないので、
-// 判定する構成子の名前の位置で示す。
-fn declared_span(resolved: &ResolveOutput, id: BindingId) -> Option<Span> {
+/// 名前の形の対象に当たった宣言の、宣言を一つに数える鍵。
+pub fn declaration_key(snapshots: &[Snapshot], candidate: &Candidate) -> Option<DeclKey> {
+    let (modules, resolved) = tables(snapshots.get(candidate.snapshot)?)?;
+    let binding = resolved.bindings.get(candidate.binding)?;
+    let decl = match decl_path(resolved, candidate.binding, 0) {
+        Some((decl, _)) => decl,
+        None => vec![binding.name.clone()],
+    };
+    key_of(modules, resolved, candidate.binding, &candidate.key, &decl)
+}
+
+// 名前の位置を持つ宣言はファイルの鍵と位置で、持たない宣言はモジュールの名前・宣言の名前の段・種類で数える。
+fn key_of(
+    modules: &ModuleTable,
+    resolved: &ResolveOutput,
+    id: BindingId,
+    file_key: &str,
+    decl: &[String],
+) -> Option<DeclKey> {
     let binding = resolved.bindings.get(id)?;
-    match (binding.span, binding.kind) {
-        (Some(span), _) => Some(span),
-        (None, BindingKind::Tester { constructor }) => resolved.bindings.get(constructor)?.span,
-        (None, _) => None,
+    Some(match binding.span {
+        Some(span) => DeclKey::Node {
+            key: file_key.to_owned(),
+            start: span.start.0,
+        },
+        None => DeclKey::Table {
+            module: modules.get(binding.module)?.name.dotted(),
+            name: decl.join("."),
+            kind: kind_name(binding.kind),
+        },
+    })
+}
+
+// 判定の関数は、ソースに自分の名前を持たない。名前を作った元の構成子の名前の位置を返す。
+fn derived_from(resolved: &ResolveOutput, id: BindingId) -> Option<Span> {
+    match resolved.bindings.get(id)?.kind {
+        BindingKind::Tester { constructor } => resolved.bindings.get(constructor)?.span,
+        BindingKind::Fn
+        | BindingKind::BuiltinFn(_)
+        | BindingKind::ImplFn { .. }
+        | BindingKind::Const
+        | BindingKind::Data
+        | BindingKind::BuiltinType(_)
+        | BindingKind::Alias
+        | BindingKind::ExternalType
+        | BindingKind::Record
+        | BindingKind::Field { .. }
+        | BindingKind::Ctor { .. }
+        | BindingKind::Trait
+        | BindingKind::Method { .. }
+        | BindingKind::Effect
+        | BindingKind::BuiltinEffect(_)
+        | BindingKind::Op { .. }
+        | BindingKind::Module(_)
+        | BindingKind::NamespaceRoot
+        | BindingKind::TypeParam { .. }
+        | BindingKind::EffectVar { .. }
+        | BindingKind::RangeParam { .. }
+        | BindingKind::Local(_)
+        | BindingKind::RefinementBinder => None,
+    }
+}
+
+/// 束縛の種類の名前（記号の `kind` の欄。設計の 1.1 節の「記号」）。
+pub fn kind_name(kind: BindingKind) -> &'static str {
+    match kind {
+        BindingKind::Fn => "function",
+        BindingKind::BuiltinFn(_) => "builtinFunction",
+        BindingKind::ImplFn { .. } => "implFunction",
+        BindingKind::Const => "constant",
+        BindingKind::Data => "data",
+        BindingKind::BuiltinType(_) => "builtinType",
+        BindingKind::Alias => "alias",
+        BindingKind::ExternalType => "externalType",
+        BindingKind::Record => "record",
+        BindingKind::Field { .. } => "field",
+        BindingKind::Ctor { .. } => "constructor",
+        BindingKind::Tester { .. } => "tester",
+        BindingKind::Trait => "trait",
+        BindingKind::Method { .. } => "method",
+        BindingKind::Effect => "effect",
+        BindingKind::BuiltinEffect(_) => "builtinEffect",
+        BindingKind::Op { .. } => "operation",
+        BindingKind::Module(_) => "module",
+        BindingKind::NamespaceRoot => "namespaceRoot",
+        BindingKind::TypeParam { .. } => "typeParameter",
+        BindingKind::EffectVar { .. } => "effectVariable",
+        BindingKind::RangeParam { .. } => "rangeParameter",
+        BindingKind::Local(_) => "local",
+        BindingKind::RefinementBinder => "refinementBinder",
     }
 }
 
@@ -185,11 +285,7 @@ fn qualified_names(
 ) -> Vec<(BindingId, QualifiedName)> {
     let mut names = Vec::new();
     for (id, binding) in resolved.bindings.iter() {
-        let Some(module) = modules
-            .modules
-            .iter()
-            .find(|module| module.id == binding.module)
-        else {
+        let Some(module) = modules.get(binding.module) else {
             continue;
         };
         match module.kind {

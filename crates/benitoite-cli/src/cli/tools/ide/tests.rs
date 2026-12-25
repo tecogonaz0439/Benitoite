@@ -142,6 +142,13 @@ fn the_first_error_is_kept_and_the_format_is_read_from_all_arguments() {
     assert_eq!(error.operation, Some(Operation::Hover));
     let error = usage(&["hover", "--format=json", "--format=json"]);
     assert_eq!(error.detail, "option `--format` may only be specified once");
+    // 書式を二度書いても、引数の順で先にある誤りを残す
+    let error = usage(&["--bogus", "--format=json", "--format=json"]);
+    assert_eq!(error.detail, "unknown option `--bogus`");
+    assert_eq!(error.format, Format::Json);
+    let error = usage(&["--format=json", "--format=text", "--bogus"]);
+    assert_eq!(error.detail, "option `--format` may only be specified once");
+    assert_eq!(error.format, Format::Json);
     // 書式の値そのものの誤りは、JSON にせず標準エラー出力に書く
     let error = usage(&["--format=yaml", "hover", "x", "--bogus"]);
     assert_eq!(error.detail, "invalid value `yaml` for `--format`");
@@ -329,15 +336,38 @@ fn messages_have_a_kind_in_json_and_in_text() {
     );
 }
 
+#[test]
+fn message_text_escapes_terminal_controls() {
+    // 利用者の書いた名前やパスが入る文に端末の制御文字があっても、端末に効かせない
+    let mut message = Message::new(
+        MessageKind::NotFound,
+        "cannot find `a\u{1b}[31mb` in the workspace".to_owned(),
+    );
+    message.location = Some(location("x\u{7}.bnt", 1, 1, 0, 1));
+    message.related.push(Related {
+        location: None,
+        label: "label\nnext".to_owned(),
+    });
+    message.help.push("help\u{202e}".to_owned());
+    assert_eq!(
+        report::message_text(&message),
+        "error(notFound): cannot find `a\\u{1B}[31mb` in the workspace\n  --> x\\u{7}.bnt:1:1\n  = note: label\\u{A}next\n  = help: help\\u{202E}\n"
+    );
+}
+
 struct Scratch(PathBuf);
+
+// 並列に走る試験が同じ時刻に同じタグで作っても、ディレクトリの名前がぶつからないようにする。
+static SCRATCH_SERIAL: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
 impl Scratch {
     fn new(tag: &str) -> Scratch {
         let nanos = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_nanos());
+        let serial = SCRATCH_SERIAL.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let path = std::env::temp_dir().join(format!(
-            "benitoite-ide-{tag}-{}-{nanos}",
+            "benitoite-ide-{tag}-{}-{serial}-{nanos}",
             std::process::id()
         ));
         std::fs::create_dir(&path).unwrap();
@@ -627,4 +657,121 @@ fn positions_outside_the_file_are_reported() {
     );
     let error = workspace::Plan::check_position(source, "Lib/Price.bnt", 9, None).unwrap_err();
     assert_eq!(error.message, "line 9 is outside `Lib/Price.bnt`");
+}
+
+// 作業ディレクトリ `base` から根を三つの書き方で指し、鍵と表示のパスと、検査の後のソースの名前を確かめる。
+#[test]
+fn relative_roots_keep_every_file_and_display_from_the_written_root() {
+    let dir = Scratch::new("relative");
+    let shop = shop();
+    let base = dir.0.join("work");
+    std::fs::create_dir(&base).unwrap();
+    let link = dir.0.join("shop");
+    std::fs::rename(&shop.0, &link).unwrap();
+    // `shop` の Drop が消すディレクトリを、`dir` の下に移したので作り直しておく
+    std::fs::create_dir(&shop.0).unwrap();
+    let cases: [(&Path, Option<&str>, &str); 3] = [
+        (&base, Some("../shop"), "../shop/Lib/Price.bnt"),
+        (&dir.0, Some("./shop/"), "shop/Lib/Price.bnt"),
+        (&link, None, "Lib/Price.bnt"),
+    ];
+    for (cwd, root, shown) in cases {
+        let plan = workspace::plan_from(cwd, root.map(Path::new)).unwrap();
+        assert_eq!(plan.files, 7, "{root:?}");
+        let keys: Vec<_> = plan.entries.iter().map(|e| e.key.as_str()).collect();
+        assert_eq!(
+            keys,
+            [
+                "Benitoite/Foo.bnt",
+                "main.bnt",
+                "tests/price_test.bnt",
+                "tools/report.bnt"
+            ],
+            "{root:?}"
+        );
+        let workspace = plan.workspace.as_ref().unwrap();
+        let modules: Vec<_> = workspace.imports.iter().map(|i| i.key.as_str()).collect();
+        assert_eq!(
+            modules,
+            ["Lib/Price.bnt", "Lib/Report.bnt", "Other/Price.bnt"],
+            "{root:?}"
+        );
+        assert_eq!(plan.display("Lib/Price.bnt"), shown);
+        let main = plan.entries.iter().find(|e| e.key == "main.bnt").unwrap();
+        assert_eq!(
+            main.spec.display_name,
+            shown.replace("Lib/Price.bnt", "main.bnt")
+        );
+        let snapshots = workspace::check_all(&plan).unwrap();
+        for snapshot in &snapshots {
+            assert_eq!(
+                snapshot.stage(),
+                Stage::Checked,
+                "{root:?}: {:?}",
+                snapshot.result.diagnostics
+            );
+        }
+        for snapshot in snapshots.iter().filter(|s| s.reads("Lib/Price.bnt")) {
+            assert_eq!(
+                snapshot.source("Lib/Price.bnt").unwrap().name(),
+                shown,
+                "{root:?} {:?}",
+                snapshot.entry
+            );
+        }
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn symbolic_links_are_skipped_with_a_reason_and_test_and_fmt_collect_the_same_files() {
+    let dir = shop();
+    let outside = Scratch::new("outside");
+    outside.write("Far.bnt", PRICE);
+    std::os::unix::fs::symlink(dir.0.join("Lib/Price.bnt"), dir.0.join("Lib/Alias.bnt")).unwrap();
+    std::os::unix::fs::symlink(&outside.0, dir.0.join("Linked")).unwrap();
+    std::os::unix::fs::symlink(dir.0.join("missing.bnt"), dir.0.join("tests/broken.bnt")).unwrap();
+    // `.bnt` で終わらず、ディレクトリを指さないリンクは、`ide` の対象でもないので示さない
+    std::os::unix::fs::symlink(dir.0.join("main.bnt"), dir.0.join("notes.txt")).unwrap();
+    let plan = workspace::plan(Some(&dir.0)).unwrap();
+    assert_eq!(plan.files, 7);
+    let shown = |relative: &str| dir.0.join(relative).display().to_string();
+    assert_eq!(
+        plan.skipped,
+        [
+            report::Skipped {
+                path: shown("Lib/Alias.bnt"),
+                reason: "symlink"
+            },
+            report::Skipped {
+                path: shown("Linked"),
+                reason: "symlink"
+            },
+            report::Skipped {
+                path: shown("tests/broken.bnt"),
+                reason: "symlink"
+            },
+        ]
+    );
+    // `test` と `fmt` の集めるファイルは、リンクを含まないまま変わらない
+    let expected: Vec<PathBuf> = [
+        "Benitoite/Foo.bnt",
+        "Lib/Price.bnt",
+        "Lib/Report.bnt",
+        "Other/Price.bnt",
+        "main.bnt",
+        "tests/price_test.bnt",
+        "tools/report.bnt",
+    ]
+    .iter()
+    .map(|name| dir.0.join(name))
+    .collect();
+    let test =
+        super::super::args::collect_bnt_files(&dir.0, super::super::args::PathTool::Test).unwrap();
+    assert_eq!(test.paths, expected);
+    let mut formatted = expected.clone();
+    formatted.push(dir.0.join("vendor/Lib.bnt"));
+    formatted.push(dir.0.join("vendor/package.bnt"));
+    formatted.sort();
+    assert_eq!(super::super::args::bnt_files(&dir.0).unwrap(), formatted);
 }

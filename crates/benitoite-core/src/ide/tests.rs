@@ -99,6 +99,32 @@ fn file_keys_reject_paths_outside_the_root() {
     );
 }
 
+#[test]
+fn file_keys_accept_a_relative_root_that_starts_with_parent_segments() {
+    // `--root=../shop` で集めたパスは根の字面を接頭辞に持つ。先頭の `..` を根の外と取り違えない
+    let key = Some("Lib/Price.bnt".to_owned());
+    assert_eq!(
+        file_key(Path::new("../shop"), Path::new("../shop/Lib/Price.bnt")),
+        key
+    );
+    assert_eq!(
+        file_key(
+            Path::new("../../w/shop/"),
+            Path::new("../../w/shop/./Lib/Price.bnt")
+        ),
+        key
+    );
+    assert_eq!(
+        file_key(Path::new("../shop"), Path::new("../shop/../Lib.bnt")),
+        None
+    );
+    assert_eq!(
+        file_key(Path::new("../shop"), Path::new("../other/Lib.bnt")),
+        None
+    );
+    assert_eq!(file_key(Path::new("../shop"), Path::new("Lib.bnt")), None);
+}
+
 fn position(path: &str, line: u32, column: Option<u32>) -> TargetSpec {
     TargetSpec::Position {
         path: path.to_owned(),
@@ -185,6 +211,27 @@ fn implementation_functions_keep_the_type_text() {
     assert_eq!(parse("Show[List].show.x"), TargetSpec::Malformed);
 }
 
+#[test]
+fn slashes_inside_brackets_do_not_make_a_position() {
+    // 型の中の範囲（`File.Read["/data/**"]`）の `/` は、実装の中の関数の名前の一部である
+    assert_eq!(
+        parse("Describe[File.Read[\"/data/**\"]].describe"),
+        TargetSpec::ImplFunction {
+            class: vec!["Describe".to_owned()],
+            ty: "File.Read[\"/data/**\"]".to_owned(),
+            function: "describe".to_owned(),
+        }
+    );
+    // 角括弧の外の `/` は位置の形
+    assert_eq!(parse("a[b]/c.bnt:1"), position("a[b]/c.bnt", 1, None));
+    assert_eq!(
+        parse("Lib/[x"),
+        TargetSpec::File {
+            path: "Lib/[x".to_owned()
+        }
+    );
+}
+
 fn locate(text: &str, line: u32, column: Option<u32>) -> Option<u32> {
     let source = crate::base::Source::new(
         "a.bnt".to_owned(),
@@ -217,6 +264,39 @@ fn positions_count_columns_in_code_points() {
     assert_eq!(locate("a\n", 3, None), None);
     // 先頭の BOM は列に数えない
     assert_eq!(locate("\u{feff}ab", 1, Some(2)), Some(4));
+}
+
+#[test]
+fn positions_skip_the_bom_and_the_carriage_return_of_a_line_end() {
+    // 字句解析器は BOM を読み飛ばすので、1 行 1 列は BOM の後を指す
+    assert_eq!(locate("\u{feff}ab", 1, Some(1)), Some(3));
+    assert_eq!(locate("\u{feff}ab", 1, None), Some(3));
+    assert_eq!(locate("\u{feff}ab\ncd", 2, Some(1)), Some(6));
+    // CR LF の行の末尾は CR の前。CR を 1 列と数えない
+    assert_eq!(locate("abc\r\nd", 1, Some(4)), Some(3));
+    assert_eq!(locate("abc\r\nd", 1, Some(5)), None);
+    assert_eq!(locate("abc\r\nd", 2, Some(1)), Some(5));
+    // LF の前に無い CR は行の中の文字として数える（`Source::line_col` と同じ）
+    assert_eq!(locate("a\rb", 1, Some(3)), Some(2));
+    // 多バイトの文字の後の列（`é` は 2 バイト、`日` は 3 バイト）
+    assert_eq!(locate("é日x\n", 1, Some(2)), Some(2));
+    assert_eq!(locate("é日x\n", 1, Some(3)), Some(5));
+    assert_eq!(locate("é日x\n", 1, Some(4)), Some(6));
+    assert_eq!(locate("é日x\n", 1, Some(5)), None);
+}
+
+#[test]
+fn positions_count_invalid_bytes_as_line_col_does() {
+    let source = crate::base::Source::new(
+        "a.bnt".to_owned(),
+        crate::base::SourceKind::User,
+        b"a\xFFb\n\xE3\x81z".to_vec(),
+    );
+    let at = |line, column| super::target::locate(&source, line, Some(column)).map(|pos| pos.0);
+    assert_eq!(at(1, 2), Some(1));
+    assert_eq!(at(1, 3), Some(2));
+    assert_eq!(at(2, 2), Some(5));
+    assert_eq!(at(2, 3), Some(6));
 }
 
 #[test]
@@ -310,16 +390,93 @@ mod switch {
         check_reachable_with_details(&entry, &fs, request).0
     }
 
-    // 型検査の出力のうち、順の決まった表だけを比べる（HashMap の欄は Debug の順が揺れる）。
-    fn typeck_tables(types: &crate::typeck::TypeckOutput) -> String {
-        format!(
-            "{:?}\n{:?}\n{:?}\n{:?}\n{:?}",
-            types.expr_types,
-            types.decl_types,
-            types.call_plans,
-            types.type_args,
-            types.refine_obligations
-        )
+    // 型検査の出力のうち、順の決まった表を全て比べる。HashMap と HashSet を持つ欄（推論の控え、
+    // 合流の手引きの定義ごとの表、`narrowed`）は Debug の順が揺れるので、並べ替えられるものは並べ替えて
+    // 比べ、ほかは除く。
+    fn typeck_tables(types: &crate::typeck::TypeckOutput) -> Vec<(&'static str, String)> {
+        let mut narrowed: Vec<String> = types.narrowed.iter().map(|s| format!("{s:?}")).collect();
+        narrowed.sort();
+        vec![
+            ("expr_types", format!("{:?}", types.expr_types)),
+            ("decl_types", format!("{:?}", types.decl_types)),
+            ("call_plans", format!("{:?}", types.call_plans)),
+            ("type_args", format!("{:?}", types.type_args)),
+            (
+                "refine_obligations",
+                format!("{:?}", types.refine_obligations),
+            ),
+            (
+                "related_binding_types",
+                format!("{:?}", types.related_binding_types),
+            ),
+            ("lambda_effects", format!("{:?}", types.lambda_effects)),
+            ("operand_types", format!("{:?}", types.operand_types)),
+            ("interp_types", format!("{:?}", types.interp_types)),
+            ("refine_results", format!("{:?}", types.refine_results)),
+            ("refine_leaves", format!("{:?}", types.refine_leaves)),
+            ("testers", format!("{:?}", types.testers)),
+            ("call_ranges", format!("{:?}", types.call_ranges)),
+            ("builders", format!("{:?}", types.builders)),
+            ("builder_ops", format!("{:?}", types.builder_ops)),
+            ("join_guides", format!("{:?}", types.join_guides)),
+            (
+                "exit_return_types",
+                format!("{:?}", types.exit_return_types),
+            ),
+            ("dicts", format!("{:?}", types.dicts)),
+            ("try_kinds", format!("{:?}", types.try_kinds)),
+            ("handlers", format!("{:?}", types.handlers)),
+            ("lit_values", format!("{:?}", types.lit_values)),
+            (
+                "pattern_constants",
+                format!("{:?}", types.pattern_constants),
+            ),
+            (
+                "predicate_pattern_constants",
+                format!("{:?}", types.predicate_pattern_constants),
+            ),
+            ("range_bounds", format!("{:?}", types.range_bounds)),
+            ("alias_types", format!("{:?}", types.alias_types)),
+            (
+                "alias_declarations",
+                format!("{:?}", types.alias_declarations),
+            ),
+            ("range_signatures", format!("{:?}", types.range_signatures)),
+            ("condition_work", format!("{:?}", types.condition_work)),
+            ("proof_steps", format!("{:?}", types.proof_steps)),
+            (
+                "selected_body_proof_steps",
+                format!("{:?}", types.selected_body_proof_steps),
+            ),
+            (
+                "selected_constant_proof_steps",
+                format!("{:?}", types.selected_constant_proof_steps),
+            ),
+            (
+                "record_refinements",
+                format!("{:?}", types.record_refinements),
+            ),
+            (
+                "record_field_types",
+                format!("{:?}", types.record_field_types),
+            ),
+            (
+                "effective_effects",
+                format!("{:?}", types.effective_effects),
+            ),
+            ("consts", format!("{:?}", types.consts)),
+            ("data_variances", format!("{:?}", types.data_variances)),
+            ("traits", format!("{:?}", types.traits)),
+            ("impls", format!("{:?}", types.impls)),
+            ("skipped_bodies", format!("{:?}", types.skipped_bodies)),
+            ("effects", format!("{:?}", types.effects)),
+            ("main", format!("{:?}", types.main)),
+            (
+                "inference_failed_definitions",
+                format!("{:?}", types.inference_failed_definitions),
+            ),
+            ("narrowed", narrowed.join(",")),
+        ]
     }
 
     fn same_with_and_without_switch(source: &str) -> CheckResult {
@@ -337,6 +494,69 @@ mod switch {
             assert_eq!(format!("{:?}", a.asts), format!("{:?}", b.asts));
         }
         ide
+    }
+
+    fn check_external(source: &str, skip_external_check: bool) -> CheckResult {
+        let (entry, fs) = memory_entry(&[("main.bnt", source.as_bytes())]);
+        let request = CheckRequest {
+            ide: true,
+            skip_external_check,
+            ..CheckRequest::without_overrides(CheckOptions {
+                require_main: false,
+                deny_warnings: false,
+            })
+        };
+        check_reachable_with_details(&entry, &fs, request).0
+    }
+
+    #[test]
+    fn skipping_the_external_check_needs_no_checker_and_keeps_the_tables() {
+        // 外部の関数があるのに照合器を渡さないと、照合を省かない検査は処理系の不具合の診断を出す
+        let source = "@external(\"wasm\", \"x.wasm\", \"f\")
+function f() -> Integer
+
+function g() -> Integer
+  return f()
+end function
+";
+        let checked = check_external(source, false);
+        assert!(checked.program.is_none());
+        assert_eq!(checked.diagnostics.len(), 1, "{:?}", checked.diagnostics);
+        assert_eq!(
+            checked.diagnostics.first().map(|d| d.kind),
+            Some(crate::diag::ReportKind::Internal)
+        );
+        assert_eq!(stage(&checked), Stage::Typecheck);
+        let skipped = check_external(source, true);
+        assert!(skipped.diagnostics.is_empty(), "{:?}", skipped.diagnostics);
+        assert_eq!(stage(&skipped), Stage::Checked);
+        let (Some(partial), Some(program)) = (
+            checked.ide.as_ref().unwrap().partial.as_ref(),
+            skipped.program.as_ref(),
+        ) else {
+            panic!("tables are missing");
+        };
+        // 照合は表を変えないので、省いた検査と止まった検査の表は同じ
+        assert_eq!(
+            format!("{:?}", partial.resolved.as_ref().unwrap()),
+            format!("{:?}", program.resolved)
+        );
+        assert_eq!(
+            typeck_tables(partial.types.as_ref().unwrap()),
+            typeck_tables(&program.types)
+        );
+        // 外部の関数の無いプログラムでは、照合を省いても省かなくても同じ
+        let plain = "function g() -> Integer\n  return 1\nend function\n";
+        let a = check_external(plain, false);
+        let b = check_external(plain, true);
+        assert_eq!(
+            format!("{:?}", a.diagnostics),
+            format!("{:?}", b.diagnostics)
+        );
+        assert_eq!(
+            typeck_tables(&a.program.as_ref().unwrap().types),
+            typeck_tables(&b.program.as_ref().unwrap().types)
+        );
     }
 
     fn stage(result: &CheckResult) -> Stage {
@@ -448,6 +668,31 @@ end function
                 .as_ref()
                 .is_some_and(|t| t.decl_types.iter().next().is_some())
         );
+    }
+
+    #[test]
+    fn denied_warnings_move_the_tables_out_of_the_program() {
+        // 警告を誤りにすると `program` は `None` になる。表は止まった段の表として残し、段も合わせる
+        let source = "function count() -> Integer
+  return 1 / 0
+end function
+";
+        let (entry, fs) = memory_entry(&[("main.bnt", source.as_bytes())]);
+        let request = CheckRequest {
+            ide: true,
+            ..CheckRequest::without_overrides(CheckOptions {
+                require_main: false,
+                deny_warnings: true,
+            })
+        };
+        let result = check_reachable_with_details(&entry, &fs, request).0;
+        assert!(result.error_count() > 0, "{:?}", result.diagnostics);
+        assert!(result.program.is_none());
+        assert_eq!(stage(&result), Stage::Typecheck);
+        let partial = result.ide.as_ref().unwrap().partial.as_ref().unwrap();
+        assert!(partial.resolved.is_some());
+        assert!(partial.types.is_some());
+        assert!(result.ide.as_ref().unwrap().index.is_some());
     }
 
     #[test]
@@ -672,6 +917,85 @@ end function
                 resolve(&snapshots, "Option.Some"),
                 NameResolution::Found(_)
             ));
+        }
+
+        fn candidate(snapshots: &[Snapshot], text: &str) -> crate::ide::symbols::Candidate {
+            match resolve(snapshots, text) {
+                NameResolution::Found(candidate) => candidate,
+                other @ (NameResolution::NotFound | NameResolution::Ambiguous(_)) => {
+                    panic!("{text}: {other:?}")
+                }
+            }
+        }
+
+        #[test]
+        fn testers_have_no_location_and_derive_from_their_constructor() {
+            use crate::ide::symbols::{DeclKey, declaration_key};
+            let mut snapshots = workspace();
+            // 判定の関数を二つのプログラムが読んでも、一つの宣言に数える
+            snapshots.push(snapshot(
+                Some("tests/shape_test.bnt"),
+                &[
+                    (
+                        "tests/shape_test.bnt",
+                        "import Lib.Shapes\n\nfunction round() -> Boolean\n  return Shapes.Shape.isCircle(Shapes.Shape.Circle(1.0))\nend function\n",
+                    ),
+                    ("Lib/Shapes.bnt", SHAPES),
+                ],
+            ));
+            assert_eq!(
+                snapshots.last().unwrap().stage(),
+                crate::ide::Stage::Checked
+            );
+            let circle = candidate(&snapshots, "Lib.Shapes.Shape.Circle");
+            let tester = candidate(&snapshots, "Shapes.Shape.isCircle");
+            assert!(circle.span.is_some());
+            assert_eq!(circle.derived_from, None);
+            assert_eq!(tester.span, None);
+            assert_eq!(tester.derived_from, circle.span);
+            let circle_key = declaration_key(&snapshots, &circle).unwrap();
+            let tester_key = declaration_key(&snapshots, &tester).unwrap();
+            assert_ne!(circle_key, tester_key);
+            assert_eq!(
+                tester_key,
+                DeclKey::Table {
+                    module: "Lib.Shapes".to_owned(),
+                    name: "Shape.isCircle".to_owned(),
+                    kind: "tester",
+                }
+            );
+            assert!(matches!(circle_key, DeclKey::Node { ref key, .. } if key == "Lib/Shapes.bnt"));
+        }
+
+        #[test]
+        fn table_declarations_without_a_name_position_are_found() {
+            // 組み込みの型・エフェクト・`Failure.raise` は束縛の表に名前の位置を持たない。
+            // 非公式のモジュール `Failure` は、読み込んだプログラムがあるときだけ引ける
+            let mut snapshots = workspace();
+            snapshots.push(snapshot(
+                Some("tests/fail_test.bnt"),
+                &[(
+                    "tests/fail_test.bnt",
+                    "import Benitoite.Unofficial.Failure\n\nfunction one() -> Integer\n  return 1\nend function\n",
+                )],
+            ));
+            for (text, name) in [
+                ("Failure.Fail", "Fail"),
+                ("Benitoite.Unit", "Unit"),
+                ("Benitoite.State", "State"),
+                ("Integer.Integer", "Integer"),
+                ("Benitoite.Integer.Integer", "Integer"),
+                ("Failure.raise", "raise"),
+                ("Benitoite.Failure.raise", "raise"),
+                ("IO.All", "All"),
+            ] {
+                let (_, key, found) = found(&snapshots, text);
+                assert_eq!(found, name, "{text}");
+                assert!(
+                    key.starts_with(crate::ide::snapshot::STDLIB_KEY_PREFIX),
+                    "{text}: {key}"
+                );
+            }
         }
     }
 
