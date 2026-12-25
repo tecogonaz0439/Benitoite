@@ -998,3 +998,22 @@ fn counts_in_texts_are_singular_only_for_one() {
         Some("`ide` did not read the module files of the workspace (1 file)")
     );
 }
+
+// 途中で止まったプログラムの注記は、検査したプログラムが一つなら数を並べず単数にする。
+#[test]
+fn the_note_on_stopped_programs_is_singular_for_one_program() {
+    use super::diagnostics::incomplete_note;
+    let tail = "stopped before the last stage (earliest: `resolve`), so diagnostics of later stages are missing\n";
+    assert_eq!(
+        incomplete_note(1, 1, Stage::Resolve),
+        format!("note: 1 program {tail}")
+    );
+    assert_eq!(
+        incomplete_note(1, 3, Stage::Resolve),
+        format!("note: 1 of 3 programs {tail}")
+    );
+    assert_eq!(
+        incomplete_note(2, 3, Stage::Resolve),
+        format!("note: 2 of 3 programs {tail}")
+    );
+}

@@ -5,5 +5,5 @@ error[E0918]: `Textkit.Slug` names both a module under the root directory and a 
    = note: rename the directory under the root directory, or the dependency
    = note: reported when `ide` read every module of the workspace
 
-note: 1 of 1 programs stopped before the last stage (earliest: `parse`), so diagnostics of later stages are missing
+note: 1 program stopped before the last stage (earliest: `parse`), so diagnostics of later stages are missing
 diagnostics: 1 error, 0 warnings

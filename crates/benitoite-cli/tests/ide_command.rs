@@ -329,3 +329,54 @@ fn a_panic_in_the_checks_is_an_internal_error() {
     assert!(stderr.starts_with("internal error"), "{stderr}");
     assert!(stderr.contains("BENITOITE_DEV_PANIC=check"), "{stderr}");
 }
+
+// 読めない根（`--root=missing`）は検査の誤り（終了状態 2）で、JSON は使い方の誤りと同じく `results` を空、
+// `page` と `workspace` を null にし、誤りを `diagnostics` に入れる。注記の OS の誤りの文は OS と言語の
+// 設定で変わるので、比べない。
+#[test]
+fn a_root_that_cannot_be_read_is_a_check_error() {
+    let dir = TestDirectory::new("root-missing");
+    let run = |format: Option<&str>| {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_benitoite"));
+        command
+            .env_remove("BENITOITE_DEV_PANIC")
+            .env_remove("BENITOITE_DEV_IO_MODE")
+            .env("NO_COLOR", "1")
+            .current_dir(&dir.0)
+            .args(["ide", "diagnostics", "--root=missing"]);
+        if let Some(format) = format {
+            command.arg(format);
+        }
+        command.output().unwrap()
+    };
+    let output = run(Some("--format=json"));
+    assert_eq!(output.status.code(), Some(2), "{output:?}");
+    assert!(output.stderr.is_empty(), "{output:?}");
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["kind"], "ideDiagnostics", "{report}");
+    assert_eq!(report["status"], "checkError", "{report}");
+    assert_eq!(report["complete"], false, "{report}");
+    assert_eq!(report["results"], serde_json::json!([]), "{report}");
+    assert!(report["page"].is_null(), "{report}");
+    assert!(report["workspace"].is_null(), "{report}");
+    let diagnostics = report["diagnostics"].as_array().unwrap();
+    assert_eq!(diagnostics.len(), 1, "{report}");
+    assert_eq!(diagnostics[0]["code"], "E0101", "{report}");
+    assert_eq!(diagnostics[0]["severity"], "error", "{report}");
+    assert!(
+        diagnostics[0]["message"]
+            .as_str()
+            .unwrap()
+            .starts_with("cannot read file `missing`"),
+        "{report}"
+    );
+    assert!(diagnostics[0]["primary"].is_null(), "{report}");
+    let output = run(None);
+    assert_eq!(output.status.code(), Some(2), "{output:?}");
+    assert!(output.stdout.is_empty(), "{output:?}");
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.starts_with("error[E0101]: cannot read file `missing`"),
+        "{stderr}"
+    );
+}

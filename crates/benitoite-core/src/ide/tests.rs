@@ -2996,6 +2996,40 @@ mod merging {
         );
     }
 
+    // 同じファイルの同じ位置の誤りと警告は、警告を先に出したプログラムがあっても誤りを先に並べる。
+    // 位置が先の警告は、誤りより先に並ぶ（並びはファイル、位置、重さの順）。
+    #[test]
+    fn errors_come_before_warnings_at_the_same_place_of_a_file() {
+        let mut snapshots = two_programs();
+        let error = snapshots[1].result.diagnostics[0].clone();
+        let mut warning = error.clone();
+        warning.severity = crate::diag::Severity::Warning;
+        warning.code = Some(DiagCode::W0401);
+        warning.message = "this divides by zero".to_owned();
+        let mut earlier = warning.clone();
+        if let Some(label) = earlier.primary.as_mut() {
+            label.span.start = crate::base::BytePos(0);
+            label.span.end = crate::base::BytePos(1);
+        }
+        snapshots[1].result.diagnostics = vec![warning, error, earlier];
+        let merged = merge(&snapshots, |_, _| Handling::Keep);
+        let found: Vec<(Option<DiagCode>, u32)> = merged
+            .diagnostics
+            .iter()
+            .map(|merged| (merged.diagnostic.code, merged.start))
+            .collect();
+        let start = merged.diagnostics[1].start;
+        assert!(start > 0);
+        assert_eq!(
+            found,
+            [
+                (Some(DiagCode::W0401), 0),
+                (Some(DiagCode::E0401), start),
+                (Some(DiagCode::W0401), start),
+            ]
+        );
+    }
+
     #[test]
     fn diagnostics_that_differ_only_in_the_primary_label_stay_apart() {
         // 型の表示はラベルにある（E0401 の文言は固定）ので、ラベルの違う診断は入口ごとに別の結果にする
@@ -3207,6 +3241,29 @@ mod merging {
                 ),
             ]
         );
+    }
+
+    // `package` の宣言の無い依存の根を、入口 A が別名 `Money`（別の根の本物の `Money` とぶつかる）で、
+    // 入口 B が別名 `Cash` で読んでも、ぶつからない `Cash` の鍵には番号を付けない。
+    #[test]
+    fn only_the_colliding_names_of_a_root_are_numbered() {
+        let key = |package: &str, dir: &str| {
+            FileKey::Dependency(DependencyFile {
+                package: package.to_owned(),
+                root: PathBuf::from(format!("/root/deps/{dir}")),
+                path: "package.bnt".to_owned(),
+            })
+        };
+        let keys = [
+            key("Money", "nopkg"),
+            key("Money", "one"),
+            key("Cash", "nopkg"),
+        ];
+        let names = FileKeyNames::from_keys(&keys);
+        let [nopkg_money, money, nopkg_cash] = keys.map(|key| names.name(&key));
+        assert_eq!(nopkg_money, "dep:Money#1/package.bnt");
+        assert_eq!(money, "dep:Money#2/package.bnt");
+        assert_eq!(nopkg_cash, "dep:Cash/package.bnt");
     }
 
     #[test]

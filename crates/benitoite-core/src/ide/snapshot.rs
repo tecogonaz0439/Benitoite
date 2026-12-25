@@ -48,8 +48,10 @@ pub enum FileKey {
     Dependency(DependencyFile),
 }
 
-/// 依存のパッケージのファイル一つの鍵。合わせるときは正規化した根で比べるので、別名やパッケージの
-/// 名前が入口ごとに違っても、同じファイルは同じ鍵になる。
+/// 依存のパッケージのファイル一つの鍵。比べるときはパッケージの名前、正規化した根、根からのパスの
+/// 全てを比べる。パッケージの名前は依存の設定の `package` の宣言から取るので、別名が入口ごとに違っても
+/// 同じファイルは同じ鍵になる。`package` の宣言の無い依存（読み込みが E0917 で断り、診断に出るのは
+/// その `package.bnt` だけである）は別名で鍵を作るので、二つの入口が別の別名で読めば別の鍵になる。
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Debug)]
 pub struct DependencyFile {
     /// パッケージの名前（設定に `package` の宣言が無ければ依存の別名）
@@ -169,25 +171,32 @@ fn module_key(
 /// ときだけ、根の辞書順の番号で `dep:<名前>#1/<パス>`・`dep:<名前>#2/<パス>` と分ける（絶対のパスを出さない）。
 #[derive(Clone, PartialEq, Eq, Debug, Default)]
 pub struct FileKeyNames {
-    /// 名前のぶつかる依存の根 → 番号（1 から数える）
-    numbers: BTreeMap<PathBuf, usize>,
+    /// 名前のぶつかる依存の（パッケージの名前、根） → 番号（1 から数える）。根だけで引くと、同じ根を
+    /// 別の名前で読んだぶつからない鍵にまで番号が付く
+    numbers: BTreeMap<(String, PathBuf), usize>,
 }
 
 impl FileKeyNames {
     /// 全てのプログラムが読んだ依存の根から、ぶつかる名前の番号を決める。
     pub fn new(snapshots: &[Snapshot]) -> Self {
+        Self::from_keys(snapshots.iter().flat_map(|snapshot| snapshot.keys.values()))
+    }
+
+    /// 読んだファイルの鍵の全てから、ぶつかる名前の番号を決める。
+    pub fn from_keys<'a>(keys: impl IntoIterator<Item = &'a FileKey>) -> Self {
         let mut roots: BTreeMap<&str, BTreeSet<&PathBuf>> = BTreeMap::new();
-        for snapshot in snapshots {
-            for key in snapshot.keys.values() {
-                if let FileKey::Dependency(file) = key {
-                    roots.entry(&file.package).or_default().insert(&file.root);
-                }
+        for key in keys {
+            if let FileKey::Dependency(file) = key {
+                roots.entry(&file.package).or_default().insert(&file.root);
             }
         }
         let mut numbers = BTreeMap::new();
-        for roots in roots.values().filter(|roots| roots.len() > 1) {
+        for (package, roots) in roots.iter().filter(|(_, roots)| roots.len() > 1) {
             for (index, root) in roots.iter().enumerate() {
-                numbers.insert((*root).clone(), index.saturating_add(1));
+                numbers.insert(
+                    ((*package).to_owned(), (*root).clone()),
+                    index.saturating_add(1),
+                );
             }
         }
         Self { numbers }
@@ -197,13 +206,15 @@ impl FileKeyNames {
     pub fn name(&self, key: &FileKey) -> String {
         match key {
             FileKey::Plain(text) => text.clone(),
-            FileKey::Dependency(file) => match self.numbers.get(&file.root) {
-                Some(number) => format!(
-                    "{DEPENDENCY_KEY_PREFIX}{}#{number}/{}",
-                    file.package, file.path
-                ),
-                None => format!("{DEPENDENCY_KEY_PREFIX}{}/{}", file.package, file.path),
-            },
+            FileKey::Dependency(file) => {
+                match self.numbers.get(&(file.package.clone(), file.root.clone())) {
+                    Some(number) => format!(
+                        "{DEPENDENCY_KEY_PREFIX}{}#{number}/{}",
+                        file.package, file.path
+                    ),
+                    None => format!("{DEPENDENCY_KEY_PREFIX}{}/{}", file.package, file.path),
+                }
+            }
         }
     }
 }

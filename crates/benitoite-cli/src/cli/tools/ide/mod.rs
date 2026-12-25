@@ -35,10 +35,6 @@ pub mod text {
         "`ide` did not read the module files of the workspace ({count} file)";
     pub const HASH_MISMATCH_NOTE_MANY: &str =
         "`ide` did not read the module files of the workspace ({count} files)";
-    /// 仮の入口だけから出た重複の `implement`（E0702）に添える注記。入口のファイルのどれもが
-    /// 二つの実装を同時に読まないので、`run` と `check` では出ない誤りである
-    pub const WORKSPACE_ENTRY_ONLY: &str =
-        "reported only when `ide` read every module of the workspace";
     pub const DEPENDENCY_ALIAS_FAILED: &str =
         "dependency `{alias}` could not be loaded, so this file was not read";
     pub const STDLIB_PREFIXED_FILE: &str = "module names starting with `Benitoite` refer to the standard library, so this file cannot be imported";
@@ -51,8 +47,11 @@ pub mod text {
     /// `diagnostics` のテキストの形式の、一覧の範囲の行
     pub const DIAGNOSTICS_PAGE: &str =
         "showing {shown} of {total} diagnostics; write `--offset={next}` for the rest\n";
-    /// `diagnostics` のテキストの形式の、最後の段まで検査しなかったプログラムがあるときの行
-    pub const DIAGNOSTICS_INCOMPLETE: &str = "note: {count} of {programs} programs stopped before the last stage (earliest: `{stage}`), so diagnostics of later stages are missing\n";
+    /// `diagnostics` のテキストの形式の、最後の段まで検査しなかったプログラムがあるときの行。
+    /// 検査したプログラムが一つだけのとき
+    pub const DIAGNOSTICS_INCOMPLETE_ONE: &str = "note: 1 program stopped before the last stage (earliest: `{stage}`), so diagnostics of later stages are missing\n";
+    /// 検査したプログラムが二つ以上のとき
+    pub const DIAGNOSTICS_INCOMPLETE_MANY: &str = "note: {count} of {programs} programs stopped before the last stage (earliest: `{stage}`), so diagnostics of later stages are missing\n";
     /// `diagnostics` のテキストの形式の、最後の件数の行
     pub const DIAGNOSTICS_SUMMARY: &str = "diagnostics: {errors}, {warnings}\n";
     pub const ERRORS_ONE: &str = "{count} error";

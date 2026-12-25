@@ -8,8 +8,6 @@ error[E0702]: `Echo` is implemented more than once for `Integer`
    |
  5 | implement Echo[Integer]
    | ----------------------- the other implementation is here
-   |
-   = note: reported only when `ide` read every module of the workspace
 
 error[E0702]: `Twice` is implemented more than once for `Integer`
   --> Lib/Twice.bnt:11:1

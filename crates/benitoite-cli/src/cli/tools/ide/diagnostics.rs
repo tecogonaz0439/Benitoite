@@ -142,7 +142,7 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
             }
         }
     }
-    let mut merged = merge(&snapshots, |program, diagnostic| {
+    let merged = merge(&snapshots, |program, diagnostic| {
         let Some(snapshot) = snapshots.get(program) else {
             return Handling::Keep;
         };
@@ -156,15 +156,6 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
             },
         }
     });
-    // 重複の `implement` が仮の入口だけから出たときは、その実装を読む入口のファイルが無く、`run` と
-    // `check` では出ない誤りなので、そのことを添える。
-    for diagnostic in &mut merged.diagnostics {
-        if diagnostic.diagnostic.code == Some(DiagCode::E0702) && diagnostic.entries == [None] {
-            diagnostic
-                .diagnostic
-                .add_note(text::WORKSPACE_ENTRY_ONLY.to_owned());
-        }
-    }
     let empty = SourceTable::new();
     let shown: Vec<Shown<'_>> = merged
         .diagnostics
@@ -291,12 +282,7 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
                     .iter()
                     .filter(|snapshot| snapshot.stage() != Stage::Checked)
                     .count();
-                out.push_str(
-                    &text::DIAGNOSTICS_INCOMPLETE
-                        .replace("{count}", &stopped.to_string())
-                        .replace("{programs}", &snapshots.len().to_string())
-                        .replace("{stage}", stage.as_str()),
-                );
+                out.push_str(&incomplete_note(stopped, snapshots.len(), stage));
             }
             let errors = shown
                 .iter()
@@ -323,6 +309,19 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
             }
         }
     }
+}
+
+/// 最後の段まで検査しなかったプログラムの注記の行。検査したプログラムが一つなら `1 program stopped`、
+/// 二つ以上なら `2 of 3 programs stopped` の形にする。
+pub(super) fn incomplete_note(stopped: usize, programs: usize, stage: Stage) -> String {
+    if programs == 1 {
+        text::DIAGNOSTICS_INCOMPLETE_ONE
+    } else {
+        text::DIAGNOSTICS_INCOMPLETE_MANY
+    }
+    .replace("{count}", &stopped.to_string())
+    .replace("{programs}", &programs.to_string())
+    .replace("{stage}", stage.as_str())
 }
 
 /// 数と単数・複数の語（`1 error`・`2 errors`）。

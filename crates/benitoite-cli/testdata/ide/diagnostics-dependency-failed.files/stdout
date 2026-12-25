@@ -6,5 +6,5 @@ error[E0916]: cannot read the dependency `Dep` at `deps/missing`
    |
    = note: the path does not exist
 
-note: 1 of 1 programs stopped before the last stage (earliest: `parse`), so diagnostics of later stages are missing
+note: 1 program stopped before the last stage (earliest: `parse`), so diagnostics of later stages are missing
 diagnostics: 1 error, 0 warnings

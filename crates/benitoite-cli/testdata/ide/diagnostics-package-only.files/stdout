@@ -12,5 +12,5 @@ error[E0201]: expected a string without interpolation, found a newline
  2 |   path
    |       ^ unexpected a newline
 
-note: 1 of 1 programs stopped before the last stage (earliest: `parse`), so diagnostics of later stages are missing
+note: 1 program stopped before the last stage (earliest: `parse`), so diagnostics of later stages are missing
 diagnostics: 2 errors, 0 warnings
