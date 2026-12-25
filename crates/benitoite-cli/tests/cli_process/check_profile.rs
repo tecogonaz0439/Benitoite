@@ -350,3 +350,64 @@ fn reached_standard_library_bodies_have_library_rows_without_obligations() {
         assert_eq!(kinds[leaf["source"].as_str().unwrap()], "user", "{leaf}");
     }
 }
+
+// 実装の中の関数（メソッド）が篩型の関数を呼ぶ入口。
+const METHOD: &str = "\
+function positive(x: Integer{v | v > 0}) -> Integer
+  return x
+end function
+trait Probe[T]
+  function probe(tag: T) -> Integer
+end trait
+implement Probe[Unit]
+  function probe(tag: Unit) -> Integer
+    return positive(3)
+  end function
+end implement
+function main() -> Unit
+  bind _ <- Probe.probe(tag: ())
+end function
+";
+
+// 関門: 実装の中の関数の本体は `kind` が `method` の行で、その行の位置は実装の中の関数の定義の行であり、その本体の
+// 義務の歩数を持つ。その歩数も検査の報告の `proofSteps` の和に入る（設計書 06-01「Check profile」の `bodies`、
+// 02-05「Check profiling」）。
+#[test]
+fn implementation_methods_have_method_rows_with_their_steps() {
+    let directory = script("main.bnt", METHOD);
+    let output = check_in(
+        directory.path(),
+        &["--report=json", "--profiler-output=c.json", "main.bnt"],
+    );
+    assert_eq!(exit_code(&output), 0, "{output:?}");
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    let profile = read(directory.path(), "c.json");
+    super::profile_fields::assert_check_profile_fields(&profile, &report["producer"], "method");
+    let (adopted, work) = assert_shape(&profile, "method");
+    assert_eq!(json!(adopted), report["proofSteps"]["totalUsed"]);
+    assert_eq!(json!(work), report["proofSteps"]["work"]["totalUsed"]);
+    let methods: Vec<&Value> = profile["bodies"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|body| body["kind"] == "method")
+        .collect();
+    assert_eq!(methods.len(), 1, "{profile}");
+    let method = methods[0];
+    assert_eq!(
+        (&method["symbol"], &method["library"], &method["line"]),
+        (&json!("probe"), &json!(false), &json!(8)),
+        "{method}"
+    );
+    assert!(method["leaves"].as_u64().unwrap() > 0, "{method}");
+    assert!(method["steps"]["adopted"].as_u64().unwrap() > 0, "{method}");
+    assert_eq!(row(&profile, "positive")["kind"], "function");
+    assert!(
+        profile["topLeaves"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|leaf| leaf["symbol"] == "probe" && leaf["line"] == 9),
+        "{profile}"
+    );
+}

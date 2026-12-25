@@ -580,3 +580,44 @@ fn a_test_that_ends_before_running_tests_still_writes_the_profile() {
     expected.extend(["desugar", "codegen"]);
     assert_eq!(stages, expected);
 }
+
+// 関門: 試験の無いファイルと無いパスの `test` も、プロファイルを書く（設計書 06-01「Run profile」の `end`・`stages`）。
+// 試験の無いファイルは準備（検査とコンパイル）だけが走り、走らせる試験が無いので `execute` の段も `tests` の行も
+// 無い `completed` で、終了状態は 0 である。無いパスは一つのファイルの入口として読み込みで誤りになり、検査の誤りの
+// 入口を除いて終わるので `load` の段だけの `completed` で、終了状態は 2 である（読めないディレクトリの探索の失敗は
+// `checkError` で、`profiler_options` の試験で確かめる）。標準出力・標準エラー・終了状態はプロファイルを付けない
+// ときと同じである。
+#[test]
+fn a_file_without_tests_and_a_missing_path_still_write_the_profile() {
+    let directory = TestDirectory::new();
+    directory.write(
+        "plain.bnt",
+        "function one() -> Integer\n  return 1\nend function\n",
+    );
+    let mut compiled = super::run_profile::CHECK_STAGES.to_vec();
+    compiled.extend(["desugar", "codegen"]);
+    for (path, status, stages) in [("plain.bnt", 0, compiled), ("missing.bnt", 2, vec!["load"])] {
+        let plain = test_in(directory.path(), &[], &[path]);
+        let output = test_in(directory.path(), &CALLS, &[path]);
+        assert_eq!(exit_code(&plain), status, "{path}: {plain:?}");
+        assert_eq!(exit_code(&output), status, "{path}: {output:?}");
+        assert_eq!(plain.stdout, output.stdout, "{path}");
+        assert_eq!(plain.stderr, output.stderr, "{path}");
+        let profile = read(directory.path());
+        assert_profile_shape(&profile, path);
+        assert_eq!(
+            profile["end"],
+            json!({"kind": "completed", "exitStatus": status}),
+            "{path}"
+        );
+        assert_eq!(profile["tests"], json!([]), "{path}");
+        assert_eq!(profile["frames"], json!([]), "{path}");
+        let names: Vec<&str> = profile["stages"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|stage| stage["name"].as_str().unwrap())
+            .collect();
+        assert_eq!(names, stages, "{path}");
+    }
+}

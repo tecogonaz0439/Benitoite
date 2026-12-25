@@ -62,6 +62,63 @@ fn report_producer(directory: &Path, script: &str) -> Value {
     report["producer"].clone()
 }
 
+// 06-01「Run profile」の `end.kind` の値。`run` は八つ、`test` は四つ。
+const RUN_END_KINDS: [&str; 8] = [
+    "completed",
+    "mainError",
+    "runtimeError",
+    "resourceExhausted",
+    "exit",
+    "interrupted",
+    "checkError",
+    "internalError",
+];
+const TEST_END_KINDS: [&str; 4] = ["completed", "interrupted", "checkError", "internalError"];
+
+// 06-01「Run profile」の段の名前を段の順に並べたもの。検査のプロファイルの段は `externalVerification` までである。
+const STAGE_NAMES: [&str; 10] = [
+    "load",
+    "resolve",
+    "typecheckDeclarations",
+    "typecheckBodies",
+    "scopeAcceptance",
+    "intervalAnalysis",
+    "externalVerification",
+    "desugar",
+    "codegen",
+    "execute",
+];
+
+// 段の行の欄と型を確かめ、名前が `names` の値で、段の順に並び、同じ名前が二度無いことを確かめる。
+fn assert_stage_rows(stages: &Value, names: &[&str], context: &str) {
+    let mut previous = None;
+    for stage in array(stages, context) {
+        assert_fields(stage, &["name", "time"], context);
+        let position = stage["name"]
+            .as_str()
+            .and_then(|name| names.iter().position(|known| *known == name));
+        assert!(position.is_some(), "{context}: {stage}");
+        assert!(previous < position, "{context}: {stages}");
+        previous = position;
+        assert_u64(&stage["time"], context);
+    }
+}
+
+// ソースの行の欄と型を確かめ、`kind` が `user` か `prelude` であることを確かめる（02-02「Source identification in
+// inspection reports」）。
+fn assert_source_rows(sources: &Value, context: &str) {
+    for source in array(sources, context) {
+        assert_fields(source, &["id", "displayName", "kind"], context);
+        for field in ["id", "displayName", "kind"] {
+            assert!(source[field].is_string(), "{context}: {source}");
+        }
+        assert!(
+            ["user", "prelude"].contains(&source["kind"].as_str().unwrap()),
+            "{context}: {source}"
+        );
+    }
+}
+
 // 列（`{frames, lines}`）の欄と型。
 fn assert_stack_fields(stack: &Value, with_weight: bool, context: &str) {
     if with_weight {
@@ -109,11 +166,23 @@ fn assert_run_profile_fields(profile: &Value, producer: &Value, nonempty: &[&str
     assert_eq!(profile["kind"], "runProfile", "{context}");
     assert_eq!(&profile["producer"], producer, "{context}");
     assert_fields(&profile["end"], &["kind", "exitStatus"], context);
-    assert!(profile["end"]["kind"].is_string(), "{context}");
     assert_u64(&profile["end"]["exitStatus"], context);
+    let end_kind = profile["end"]["kind"].as_str().unwrap_or_default();
     match profile["command"].as_str() {
-        Some("run") => assert_eq!(profile["tests"], Value::Null, "{context}"),
+        Some("run") => {
+            assert!(
+                RUN_END_KINDS.contains(&end_kind),
+                "{context}: {}",
+                profile["end"]
+            );
+            assert_eq!(profile["tests"], Value::Null, "{context}");
+        }
         Some("test") => {
+            assert!(
+                TEST_END_KINDS.contains(&end_kind),
+                "{context}: {}",
+                profile["end"]
+            );
             for row in array(&profile["tests"], context) {
                 assert_fields(row, &["frame", "outcome"], context);
                 assert_u64(&row["frame"], context);
@@ -158,17 +227,8 @@ fn assert_run_profile_fields(profile: &Value, producer: &Value, nonempty: &[&str
     for field in ["wall", "running", "idle", "gc", "external", "collections"] {
         assert_u64(&profile["totals"][field], context);
     }
-    for stage in array(&profile["stages"], context) {
-        assert_fields(stage, &["name", "time"], context);
-        assert!(stage["name"].is_string(), "{context}");
-        assert_u64(&stage["time"], context);
-    }
-    for source in array(&profile["sources"], context) {
-        assert_fields(source, &["id", "displayName", "kind"], context);
-        for field in ["id", "displayName", "kind"] {
-            assert!(source[field].is_string(), "{context}: {source}");
-        }
-    }
+    assert_stage_rows(&profile["stages"], &STAGE_NAMES, context);
+    assert_source_rows(&profile["sources"], context);
     for frame in array(&profile["frames"], context) {
         if frame["kind"] == "truncated" {
             assert_fields(
@@ -298,17 +358,8 @@ pub(super) fn assert_check_profile_fields(profile: &Value, producer: &Value, con
     assert_u64(&profile["end"]["exitStatus"], context);
     assert_fields(&profile["totals"], &["wall"], context);
     assert_u64(&profile["totals"]["wall"], context);
-    for stage in array(&profile["stages"], context) {
-        assert_fields(stage, &["name", "time"], context);
-        assert!(stage["name"].is_string(), "{context}");
-        assert_u64(&stage["time"], context);
-    }
-    for source in array(&profile["sources"], context) {
-        assert_fields(source, &["id", "displayName", "kind"], context);
-        for field in ["id", "displayName", "kind"] {
-            assert!(source[field].is_string(), "{context}: {source}");
-        }
-    }
+    assert_stage_rows(&profile["stages"], &STAGE_NAMES[..7], context);
+    assert_source_rows(&profile["sources"], context);
     for body in array(&profile["bodies"], context) {
         assert_fields(
             body,
