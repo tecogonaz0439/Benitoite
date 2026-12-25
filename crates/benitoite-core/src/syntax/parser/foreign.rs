@@ -42,6 +42,7 @@ pub(super) fn fn_form(p: &mut Parser, key: &'static str) {
     let signature = p.snippet(p.span_from(header)).trim().to_owned();
     if p.symbol("{") {
         p.reported_symbols.insert(p.pos);
+        p.claim_brace();
         p.advance();
         let mut braces = 1_u32;
         while !p.at(TokenKind::Eof) {
@@ -53,9 +54,11 @@ pub(super) fn fn_form(p: &mut Parser, key: &'static str) {
             if p.symbol("{") {
                 braces = braces.saturating_add(1);
                 p.reported_symbols.insert(p.pos);
+                p.claim_brace();
             } else if p.symbol("}") {
                 braces = braces.saturating_sub(1);
                 p.reported_symbols.insert(p.pos);
+                p.claim_brace();
                 if braces == 0 {
                     p.advance();
                     break;

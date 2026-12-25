@@ -531,11 +531,13 @@ fn skip_braces(p: &mut Parser) {
         if p.symbol("{") {
             nesting = nesting.saturating_add(1);
             p.reported_symbols.insert(p.pos);
+            p.claim_brace();
         }
         let close = p.symbol("}");
         if close {
             nesting = nesting.saturating_sub(1);
             p.reported_symbols.insert(p.pos);
+            p.claim_brace();
         }
         p.advance();
         if close && nesting == 0 {

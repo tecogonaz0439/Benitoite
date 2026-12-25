@@ -752,6 +752,7 @@ pub(super) fn parse_block(p: &mut Parser, depth: u32, end: BlockEnd) -> PResult<
             // 読み飛ばした `{` の閉じは、このブロックを閉じない。閉じると、続く文と
             // `end` の語が外側で誤りになる（設計書 02-03「Error recovery」）。
             foreign::report_stray_close(p);
+            p.claim_brace();
             p.advance();
             stray_braces = stray_braces.saturating_sub(1);
             p.skip_newlines();
@@ -877,23 +878,34 @@ fn push_expr_statement(p: &mut Parser, depth: u32, out: &mut Vec<Stmt>) -> PResu
 fn push_expr(out: &mut Vec<Stmt>, expr: Expr) {
     out.push(Stmt::Expr(expr));
 }
-/// 一つの文として読んだ字句のうち、閉じの `}` が続かない `{` の数。篩の `{` と、`if` などが
-/// 開きとして読んだ `{` は同じ文の中で閉じるか、その構文の閉じの診断が扱う。
-fn unclosed_braces(p: &Parser, from: usize) -> u32 {
-    let mut open = 0_u32;
-    for token in p.tokens.get(from..p.pos).unwrap_or_default() {
-        if token.kind != TokenKind::BadSymbol {
-            continue;
-        }
-        if let TokenValue::Symbol(s) = &token.value {
+/// 一つの文として読んだ字句のうち、どの構文も開きとして読まず、閉じてもいない `{` の数
+/// （設計書 02-03「Error recovery」）。構文が読んだ波括弧（`if` などのブロックの開き、篩の
+/// 波括弧）と、文字列の補間の中は数えない。数えた記号は記し、外側のブロックが同じ記号を
+/// もう一度数えないようにする。
+fn unclosed_braces(p: &mut Parser, from: usize) -> u32 {
+    let mut open = Vec::new();
+    let mut seen = Vec::new();
+    let mut strings = 0_usize;
+    for (index, token) in p.tokens.iter().enumerate().take(p.pos).skip(from) {
+        if token.kind == TokenKind::StrStart {
+            strings = strings.saturating_add(1);
+        } else if token.kind == TokenKind::StrEnd {
+            strings = strings.saturating_sub(1);
+        } else if token.kind == TokenKind::BadSymbol
+            && strings == 0
+            && !p.claimed_braces.contains(&index)
+            && let TokenValue::Symbol(s) = &token.value
+        {
             if s == "{" {
-                open = open.saturating_add(1);
-            } else if s == "}" {
-                open = open.saturating_sub(1);
+                open.push(index);
+                seen.push(index);
+            } else if s == "}" && open.pop().is_some() {
+                seen.push(index);
             }
         }
     }
-    open
+    p.claimed_braces.extend(seen);
+    u32::try_from(open.len()).unwrap_or(u32::MAX)
 }
 fn recover_statement(p: &mut Parser, start: usize, out: &mut Vec<Stmt>) {
     p.recover(start, Recovery::Line);
@@ -1019,6 +1031,7 @@ fn parse_if(p: &mut Parser, depth: u32, close: bool) -> PResult<Box<Expr>> {
     };
     let braces = p.symbol("{");
     if braces {
+        p.claim_brace();
         p.bump();
     } else {
         p.expect(TokenKind::KwThen)?;
@@ -1027,6 +1040,7 @@ fn parse_if(p: &mut Parser, depth: u32, close: bool) -> PResult<Box<Expr>> {
         return Err(Fail);
     };
     if braces && p.symbol("}") && p.peek_nth_kind(1) == TokenKind::KwElse {
+        p.claim_brace();
         p.bump();
     }
     let Ok(else_branch) = parse_else(p, depth) else {
@@ -1048,6 +1062,7 @@ fn parse_else(p: &mut Parser, depth: u32) -> PResult<Option<Box<ElseBranch>>> {
         return Ok(Some(finish_else_if(*branch)?));
     }
     if p.symbol("{") {
+        p.claim_brace();
         p.bump();
     }
     let Ok(block) = parse_block(p, child(depth), BlockEnd::End) else {
@@ -1326,6 +1341,7 @@ fn parse_match(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     }
     let braces = p.symbol("{");
     if braces {
+        p.claim_brace();
         p.bump();
     } else {
         p.expect(TokenKind::KwWith)?;

@@ -45,7 +45,7 @@
 //! |---|---|
 //! | 字句・名前 | `Parser::{peek, peek_kind, peek_nth_kind, at, advance, bump, eat, expect, expect_name, qual_name, word, symbol, skip_newlines, at_line_start}` |
 //! | 位置・ノード | `Parser::{node_id, span_from, empty_span, error_node_from, error_token_node, snippet}`, `snippet::snippet`, `exprs::{span_of, pattern_span}`, `name_of`, `literal_of` |
-//! | 診断・回復 | `Parser::{report, unexpected, recover}`, `Recovery`, `foreign::{report_symbol, report_unclaimed, report_stray_close, operator, take_when, when_ahead, report_when, return_arrow}` |
+//! | 診断・回復 | `Parser::{report, unexpected, recover, claim_brace}`, `Recovery`, `foreign::{report_symbol, report_unclaimed, report_stray_close, operator, take_when, when_ahead, report_when, return_arrow}` |
 //! | 深さ・並び | `Parser::enter`, `child`, `nth_child`, `element_depth`, `comma_list`, `CommaList`, `comma_list_tail`, `patterns::PatternCounter::{new, next_depth}` |
 //! | 式・文・パターン・型 | `exprs::{parse_expr, parse_block, record_ahead}`, `exprs::BlockEnd`, `patterns::parse_pattern`, `types::{parse_type, parse_uses, parse_type_params, parse_alias_type_params}` |
 //! | 宣言・シグネチャ | `decls::{parse_function, parse_signature, parse_params}`, `decls::Signature`, `is_decl_start` |
@@ -257,6 +257,10 @@ pub(super) struct Parser<'a> {
     pub(super) deepest: u32,
     pub(super) blocks: Vec<OpenBlock>,
     pub(super) reported_symbols: BTreeSet<usize>,
+    /// 構文が開きか閉じとして読んだ `{`・`}`（ブロックの開き、篩の波括弧、内側のブロックが
+    /// 数えた記号）の位置。ブロックの文の中で閉じていない `{` の数えから外す
+    /// （設計書 02-03「Error recovery」）。
+    pub(super) claimed_braces: BTreeSet<usize>,
     pub(super) ctx: Context,
     pub(super) lambda_bounds: super::lambda_bounds::Bounds,
     pub(super) interpolation: Option<InterpolationId>,
@@ -307,6 +311,7 @@ impl<'a> Parser<'a> {
             deepest: 0,
             blocks: Vec::new(),
             reported_symbols: BTreeSet::new(),
+            claimed_braces: BTreeSet::new(),
             ctx: Context {
                 clause: ClauseContext::None,
                 escape: EscapeContext::Allowed,
@@ -345,6 +350,11 @@ impl<'a> Parser<'a> {
             self.pos = self.pos.saturating_add(1);
         }
         token
+    }
+
+    /// 今の位置の `{` か `}` を、構文が開きか閉じとして読んだ記号として記す。
+    pub(super) fn claim_brace(&mut self) {
+        self.claimed_braces.insert(self.pos);
     }
 
     /// 期待どおりの字句として一つ読み進める。報告の抑制を解く（02-03「Error recovery」）。
@@ -1151,6 +1161,7 @@ impl Parser<'_> {
             return self.empty_span();
         }
         if self.symbol("}") {
+            self.claim_brace();
             return self.bump().span;
         }
         let at = self.peek().span;
@@ -2570,6 +2581,50 @@ mod tests {
             );
             assert_eq!(out.module.decls.len(), 2, "{source}: {:?}", out.module);
         }
+    }
+
+    #[test]
+    fn braces_read_by_constructs_do_not_match_a_later_close() {
+        // 構文が開きとして読んだ `{`、文字列の補間の中の `{`、篩として読んで回復した `{`、
+        // 内側のブロックが数えた `{` は、外側のブロックの閉じの無い `{` に数えない。関数の
+        // 終わりの `}` には `end function` の案内が付き、続く宣言に誤りを出さない
+        // （設計書 02-03「Error recovery」）。
+        let tail = "\nfunction main() -> Unit\n  ()\nend function\n";
+        for (body, expected) in [
+            (
+                "function f(x: Integer) -> Integer\n  if (x > 0) {\n    return 1\n  end if\n  return 0\n}\n",
+                &[DiagCode::E0212, DiagCode::E0212][..],
+            ),
+            (
+                "function f(x: Integer) -> Integer\n  match x {\n    case _ -> 1\n  end match\n  return 0\n}\n",
+                &[DiagCode::E0212, DiagCode::E0212][..],
+            ),
+            (
+                "function f(x: Integer) -> String\n  bind s <- \"${x { 1}\"\n  return s\n}\n",
+                &[DiagCode::E0212, DiagCode::E0212][..],
+            ),
+            (
+                "function f(x: Integer) -> Integer\n  bind y: Integer{n | n > 0\n  return 0\n}\n",
+                &[DiagCode::E0201, DiagCode::E0212][..],
+            ),
+            (
+                "function f() -> Unit\n  if true then\n    g() {\n  end if\n}\n",
+                &[DiagCode::E0212, DiagCode::E0212][..],
+            ),
+        ] {
+            let source = format!("{body}{tail}");
+            let out = user(&source);
+            assert_eq!(codes(&out), expected, "{source}: {:?}", out.diagnostics);
+            let close = out.diagnostics.last().map(|d| d.helps.len());
+            assert_eq!(close, Some(1), "{source}: {:?}", out.diagnostics);
+            assert_eq!(out.module.decls.len(), 2, "{source}: {:?}", out.module);
+        }
+        // `else` の枝の文の区切りを残す。閉じの無い `{` は E0212 の一つだけで示す。
+        let out = user(
+            "function f(x: Integer) -> Integer\n  if (x > 0) { return x\n  else\n    g()\n    g()\n  end if\n  return 0\nend function\n\nfunction g() -> Unit\n  ()\nend function\n",
+        );
+        assert_eq!(codes(&out), [DiagCode::E0212], "{:?}", out.diagnostics);
+        assert_eq!(out.module.decls.len(), 2, "{:?}", out.module);
     }
 
     #[test]

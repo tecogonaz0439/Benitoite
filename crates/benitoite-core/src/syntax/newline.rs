@@ -82,8 +82,9 @@ pub fn resolve_newlines(tokens: Vec<Token>) -> Vec<Token> {
             let next = input.peek().map(|t| t.kind);
             // 閉じの `}` が無い篩の `{` で、ファイルの終わりまで改行を捨てないようにする。
             // 篩の述語の続きにならない語で次の行が始まれば、開きを閉じたものとして扱い、
-            // 続く文と宣言の区切りを残す（設計書 02-03「Error recovery」）。
-            if stack.last().is_some_and(|o| o.refinement_brace)
+            // 続く文と宣言の区切りを残す（設計書 02-03「Error recovery」）。閉じの無い
+            // 開きが重なっていれば、最も内側が篩でなくなるまで降ろす。
+            while stack.last().is_some_and(|o| o.refinement_brace)
                 && starts_statement(input.peek().copied(), input.clone().nth(1))
             {
                 stack.pop();
@@ -275,8 +276,8 @@ fn refinement_brace_ahead(previous: Option<&Token>, next: Option<&Token>) -> boo
 
 /// 行の始めの字句が、式の続きでなく文か宣言を始めるか。篩の述語は式なので、最も内側の
 /// 開きが篩の `{` である位置にこれらの語は来ない（内側の `if`・`match`・`lambda` などは
-/// 別の開きとして積まれる）。`record` は小文字の名前にも使えるので、大文字の名前が続く
-/// 宣言の形に限る（01-01「Keywords」）。
+/// 別の開きとして積まれ、述語の中の `else` は内側の `if` の上に来る）。`record` は小文字の
+/// 名前にも使えるので、大文字の名前が続く宣言の形に限る（01-01「Keywords」）。
 fn starts_statement(next: Option<&Token>, after: Option<&Token>) -> bool {
     use TokenKind as K;
     next.is_some_and(|token| {
@@ -286,6 +287,7 @@ fn starts_statement(next: Option<&Token>, after: Option<&Token>) -> bool {
                 | K::KwBind
                 | K::KwShadow
                 | K::KwEnd
+                | K::KwElse
                 | K::KwCase
                 | K::KwImport
                 | K::KwPublic
@@ -632,6 +634,15 @@ mod tests {
             ("T{n | n\nrecord}\nreturn x", vec![2]),
             ("T{n | n\nrecord Point\nx", vec![1, 2]),
             ("T{n | n\n@test\nx", vec![1, 2]),
+            // 閉じの無い開きが重なれば、全て降ろす。`else` の枝の文の区切りも残し、
+            // `else` の前の改行は今までどおり捨てる。
+            ("T{n | U{m | m\nreturn 0", vec![1]),
+            (
+                "if (x > 0) { return x\nelse\ng()\ng()\nend if\nreturn 0",
+                vec![3, 4, 5],
+            ),
+            // 述語の中の `else` は内側の `if` の上に来るので、篩の開きを降ろさない。
+            ("T{n | if n > 0 then true\nelse false end if}\nx", vec![2]),
         ] {
             assert_newlines(src, &expected);
         }

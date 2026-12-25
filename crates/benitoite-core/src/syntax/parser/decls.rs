@@ -398,6 +398,7 @@ pub(super) fn parse_function(
         } else {
             p.open_block(TokenKind::KwFunction, opened);
             if p.symbol("{") {
+                p.claim_brace();
                 p.bump();
             }
             let block = exprs::parse_block(p, child(depth), exprs::BlockEnd::End)?;
