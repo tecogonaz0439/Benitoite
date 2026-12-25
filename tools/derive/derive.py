@@ -1323,7 +1323,7 @@ class DecodeNames:
 
 def decode_error_helper(decode, target, imports, generated):
     """欄の失敗を返す補助の関数の名前。欄の局所に隠されると本体の中の呼び出しが局所を指すので、
-    欄の名前、同じ原始の宣言、この対象が生成する別の宣言の名前とぶつかるときに `Self` を付ける。"""
+    欄の名前、同じソースファイルの宣言、この対象が生成する別の宣言の名前とぶつかるときに `Self` を付ける。"""
     name = f'derive_{decode}_error'
     avoid = {*(f['name'] for f in target['fields']), *imports.occupied, *generated}
     while name in avoid:

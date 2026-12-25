@@ -306,7 +306,7 @@ pub(super) fn check_decl_header(p: &mut Parser, decl: &TopDecl) {
         for other in decl
             .attrs
             .iter()
-            .filter(|attr| matches!(attr.name.text.as_str(), "test" | "builtin"))
+            .filter(|attr| conflicts_with_external(attr))
         {
             p.suppressed = false;
             p.report(
@@ -438,11 +438,17 @@ pub(super) fn parse_public(p: &mut Parser) -> (Option<Span>, Option<Span>) {
     }
     (Some(span), package)
 }
+/// `@external` と並べると E0813 になる属性（01-02「Attributes (first release)」）。
+fn conflicts_with_external(attr: &Attribute) -> bool {
+    matches!(attr.name.text.as_str(), "test" | "builtin")
+}
 /// 本体の欠けた関数を報告する。`@external` の案は、案内に従って書くと別の誤りになる関数には
 /// 示さず、本体を書く案だけにする。実装のメソッドはその位置に書けない属性として E0802、
-/// `@test` の付いた関数は E0813、型の引数を持つ関数は E0811 になる（01-02「Attributes (first
-/// release)」「External function declarations」）。`@external` と `@builtin` の付いた関数は
-/// 本体を省略する規則で読まれ、ここへ来ない（`body_rule`）。
+/// `@external` と並べられない属性の付いた関数は E0813、型の引数を持つ関数は E0811 になる
+/// （01-02「Attributes (first release)」「External function declarations」）。トップレベルの
+/// `@external` と `@builtin` の付いた関数は本体を省略する規則で読まれ、ここへ来ない
+/// （`body_rule`）。実装のメソッドは属性によらず本体を要する規則で読まれるので、`@builtin` の
+/// 付いたメソッドはここへ来るが、位置で `@external` の案を外す。
 pub(super) fn report_missing_body(
     p: &mut Parser,
     signature: &super::decls::Signature,
@@ -453,10 +459,10 @@ pub(super) fn report_missing_body(
         .arg("name", &signature.name.text)
         .primary(signature.name.span)
         .help("body");
-    // E0813 が `@external` と並べられないとする属性（`check_decl_header`）。
-    let combined = attrs
-        .iter()
-        .any(|attr| matches!(attr.name.text.as_str(), "test" | "builtin"));
+    // `check_decl_header` の E0813 と同じ属性の集合で判定する。今ここへ来るトップレベルの関数で
+    // 当たるのは `@test` だけで、`@builtin` は上のとおり来ない。集合を一つにして、本体を省略する
+    // 規則か E0813 の集合を変えたときに、案内と E0813 が食い違わないようにする。
+    let combined = attrs.iter().any(conflicts_with_external);
     if site == FunctionSite::TopLevel && !combined && signature.type_params.is_empty() {
         diagnostic = diagnostic.help("external");
     }
