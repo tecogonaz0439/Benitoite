@@ -2927,6 +2927,75 @@ mod tests {
     }
 
     #[test]
+    fn braced_keyword_blocks_in_arguments_and_lists_close_their_constructs() {
+        // 引数とリストの中で `{` … `}` で書いた語のブロック（`else if` の連なり、ガード付きの腕を
+        // 持つ `match x {`、入れ子の `lambda` と `block`、並べた `lazy`、引数の `if … else` の後の
+        // 次の引数）では、各 `}` に `end <構文の名前>` の案内が付き、`)` と `]` の前に E0201 を
+        // 出さない（設計書 02-03「Error recovery」）。
+        let f = "function f(x: Integer) -> Integer\n  return x\nend function\n\n";
+        let apply = "function apply(g: function(x: Integer) -> Integer) -> Integer\n  return g(x: 1)\nend function\n\n";
+        let add =
+            "function add(a: Integer, b: Integer) -> Integer\n  return a + b\nend function\n\n";
+        for (source, closes, decls) in [
+            (
+                format!(
+                    "{f}function main() -> Unit\n  bind a <- true\n  bind b <- false\n  bind y <- f(x: if (a) {{\n      1\n    }} else if (b) {{\n      2\n    }} else {{\n      3\n    }}\n  )\n  ()\nend function\n"
+                ),
+                &["if", "if", "if"][..],
+                2,
+            ),
+            (
+                format!(
+                    "function g(x: Integer) -> Integer\n  bind y <- f(x: match x {{\n    case 1 -> 10\n    case n if n > 5 -> n\n    case _ -> 0\n  }}\n  )\n  return y\nend function\n\n{f}function main() -> Unit\n  ()\nend function\n"
+                ),
+                &["match"][..],
+                3,
+            ),
+            (
+                format!(
+                    "{apply}function main() -> Unit\n  bind y <- apply(\n    g: lambda(x: Integer) {{\n      bind z <- block {{\n        x\n      }}\n      return z + 1\n    }}\n  )\n  ()\nend function\n"
+                ),
+                &["block", "lambda"][..],
+                2,
+            ),
+            (
+                "function main() -> Unit\n  bind xs <- [\n    lazy {\n      1\n    },\n    lazy {\n      2\n    }\n  ]\n  ()\nend function\n"
+                    .to_string(),
+                &["lazy", "lazy"][..],
+                1,
+            ),
+            (
+                format!(
+                    "{add}function main() -> Unit\n  bind c <- true\n  bind y <- add(a: if c {{\n      1\n    }} else {{\n      2\n    }},\n    b: 3)\n  ()\nend function\n"
+                ),
+                &["if", "if"][..],
+                2,
+            ),
+        ] {
+            let out = user(&source);
+            assert_eq!(
+                codes(&out),
+                vec![DiagCode::E0212; closes.len() * 2],
+                "{source}: {:?}",
+                out.diagnostics
+            );
+            let close_helps: Vec<_> = out
+                .diagnostics
+                .iter()
+                .flat_map(|d| d.helps.iter())
+                .map(|help| help.message.clone())
+                .filter(|message| message.starts_with("close the block"))
+                .collect();
+            let expected: Vec<_> = closes
+                .iter()
+                .map(|c| format!("close the block with `end {c}` instead of `}}`"))
+                .collect();
+            assert_eq!(close_helps, expected, "{source}: {:?}", out.diagnostics);
+            assert_eq!(out.module.decls.len(), decls, "{source}: {:?}", out.module);
+        }
+    }
+
+    #[test]
     fn diagnostics_and_recovery_for_foreign_forms() {
         for (source, expected) in [
             ("_ + 1", vec![DiagCode::E0204]),

@@ -865,6 +865,17 @@ mod tests {
                 "function f() -> Integer {\nbind a <- 1\nreturn a\n}\nnext",
                 &[1, 2, 3, 4],
             ),
+            // `else if` の `{` も語の開きの `{` で、`} else` の後に `if` の開きを残し、最後の `}`
+            // で降ろす。
+            (
+                "f(if (a) {\n1\n} else if (b) {\n2\n} else {\n3\n}\n)\nnext",
+                &[1, 2, 3, 4, 5, 6, 8],
+            ),
+            // `match x {` の中のガード付きの腕。ガードの `if` を積まない。
+            (
+                "f(match x {\ncase n if n > 0 -> 1\ncase _ -> 0\n}\n)\nnext",
+                &[1, 2, 3, 5],
+            ),
         ];
         for (src, expected) in cases {
             assert_newlines(src, expected);
