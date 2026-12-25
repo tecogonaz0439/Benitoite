@@ -1,0 +1,281 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideReferences",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 9,
+    "truncated": false
+  },
+  "results": [
+    {
+      "enclosing": "Lib.Shapes.area",
+      "entries": [
+        "main.bnt",
+        "tests/shapes_test.bnt",
+        null
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 34,
+          "line": 7,
+          "offset": 106
+        },
+        "file": "Lib/Shapes.bnt",
+        "label": "",
+        "start": {
+          "column": 29,
+          "line": 7,
+          "offset": 101
+        }
+      },
+      "position": "Lib/Shapes.bnt:7:29",
+      "role": "type"
+    },
+    {
+      "enclosing": "Lib.Shapes.area",
+      "entries": [
+        "main.bnt",
+        "tests/shapes_test.bnt",
+        null
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 15,
+          "line": 9,
+          "offset": 157
+        },
+        "file": "Lib/Shapes.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 9,
+          "offset": 152
+        }
+      },
+      "position": "Lib/Shapes.bnt:9:10",
+      "role": "type"
+    },
+    {
+      "enclosing": "Lib.Shapes.area",
+      "entries": [
+        "main.bnt",
+        "tests/shapes_test.bnt",
+        null
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 32,
+          "line": 9,
+          "offset": 174
+        },
+        "file": "Lib/Shapes.bnt",
+        "label": "",
+        "start": {
+          "column": 27,
+          "line": 9,
+          "offset": 169
+        }
+      },
+      "position": "Lib/Shapes.bnt:9:27",
+      "role": "type"
+    },
+    {
+      "enclosing": "main",
+      "entries": [
+        "main.bnt"
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 9,
+          "offset": 298
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 24,
+          "line": 9,
+          "offset": 293
+        }
+      },
+      "position": "main.bnt:9:24",
+      "role": "type"
+    },
+    {
+      "enclosing": "main",
+      "entries": [
+        "main.bnt"
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 51,
+          "line": 9,
+          "offset": 320
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 46,
+          "line": 9,
+          "offset": 315
+        }
+      },
+      "position": "main.bnt:9:46",
+      "role": "type"
+    },
+    {
+      "enclosing": "circles",
+      "entries": [
+        "tests/shapes_test.bnt"
+      ],
+      "inTest": true,
+      "location": {
+        "end": {
+          "column": 36,
+          "line": 5,
+          "offset": 105
+        },
+        "file": "tests/shapes_test.bnt",
+        "label": "",
+        "start": {
+          "column": 31,
+          "line": 5,
+          "offset": 100
+        }
+      },
+      "position": "tests/shapes_test.bnt:5:31",
+      "role": "type"
+    },
+    {
+      "enclosing": "circles",
+      "entries": [
+        "tests/shapes_test.bnt"
+      ],
+      "inTest": true,
+      "location": {
+        "end": {
+          "column": 58,
+          "line": 5,
+          "offset": 127
+        },
+        "file": "tests/shapes_test.bnt",
+        "label": "",
+        "start": {
+          "column": 53,
+          "line": 5,
+          "offset": 122
+        }
+      },
+      "position": "tests/shapes_test.bnt:5:53",
+      "role": "type"
+    },
+    {
+      "enclosing": "helper",
+      "entries": [
+        "tests/shapes_test.bnt"
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 22,
+          "line": 9,
+          "offset": 222
+        },
+        "file": "tests/shapes_test.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 9,
+          "offset": 217
+        }
+      },
+      "position": "tests/shapes_test.bnt:9:17",
+      "role": "type"
+    },
+    {
+      "enclosing": "helper",
+      "entries": [
+        "tests/shapes_test.bnt"
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 44,
+          "line": 9,
+          "offset": 244
+        },
+        "file": "tests/shapes_test.bnt",
+        "label": "",
+        "start": {
+          "column": 39,
+          "line": 9,
+          "offset": 239
+        }
+      },
+      "position": "tests/shapes_test.bnt:9:39",
+      "role": "type"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "Lib.Shapes.Shape",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "A shape.",
+      "effects": null,
+      "file": "Lib/Shapes.bnt",
+      "kind": "data",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 2,
+          "offset": 30
+        },
+        "file": "Lib/Shapes.bnt",
+        "label": "",
+        "start": {
+          "column": 13,
+          "line": 2,
+          "offset": 25
+        }
+      },
+      "module": "Lib.Shapes",
+      "name": "Shape",
+      "opaque": false,
+      "position": "Lib/Shapes.bnt:2:13",
+      "qualifiedName": "Lib.Shapes.Shape",
+      "signature": null,
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

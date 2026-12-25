@@ -1,0 +1,37 @@
+9 references to data `Lib.Shapes.Shape` (declared at Lib/Shapes.bnt:2:13)
+
+Lib/Shapes.bnt:7:29  in Lib.Shapes.area  (type)
+   7 | public function area(shape: Shape) -> Float
+     |                             ^^^^^
+
+Lib/Shapes.bnt:9:10  in Lib.Shapes.area  (type)
+   9 |     case Shape.Circle(r), Shape.Square(r) -> r * r
+     |          ^^^^^
+
+Lib/Shapes.bnt:9:27  in Lib.Shapes.area  (type)
+   9 |     case Shape.Circle(r), Shape.Square(r) -> r * r
+     |                           ^^^^^
+
+main.bnt:9:24  in main  (type)
+   9 |   bind round <- Shapes.Shape.isCircle(Shapes.Shape.Circle(1.0))
+     |                        ^^^^^
+
+main.bnt:9:46  in main  (type)
+   9 |   bind round <- Shapes.Shape.isCircle(Shapes.Shape.Circle(1.0))
+     |                                              ^^^^^
+
+tests/shapes_test.bnt:5:31  in circles  (type)
+   5 |   Assert.equal(actual: Shapes.Shape.isCircle(Shapes.Shape.Circle(2.0)), expected: true)
+     |                               ^^^^^
+
+tests/shapes_test.bnt:5:53  in circles  (type)
+   5 |   Assert.equal(actual: Shapes.Shape.isCircle(Shapes.Shape.Circle(2.0)), expected: true)
+     |                                                     ^^^^^
+
+tests/shapes_test.bnt:9:17  in helper  (type)
+   9 |   return Shapes.Shape.isCircle(Shapes.Shape.Square(1.0))
+     |                 ^^^^^
+
+tests/shapes_test.bnt:9:39  in helper  (type)
+   9 |   return Shapes.Shape.isCircle(Shapes.Shape.Square(1.0))
+     |                                       ^^^^^

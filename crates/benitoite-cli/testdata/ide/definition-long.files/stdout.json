@@ -1,0 +1,182 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDefinition",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "readOnly": false,
+      "source": {
+        "elided": [
+          {
+            "fromLine": 21,
+            "toLine": 45
+          }
+        ],
+        "endLine": 46,
+        "lines": [
+          {
+            "line": 1,
+            "text": "function long() -> Integer"
+          },
+          {
+            "line": 2,
+            "text": "  bind v1 <- 1"
+          },
+          {
+            "line": 3,
+            "text": "  bind v2 <- 2"
+          },
+          {
+            "line": 4,
+            "text": "  bind v3 <- 3"
+          },
+          {
+            "line": 5,
+            "text": "  bind v4 <- 4"
+          },
+          {
+            "line": 6,
+            "text": "  bind v5 <- 5"
+          },
+          {
+            "line": 7,
+            "text": "  bind v6 <- 6"
+          },
+          {
+            "line": 8,
+            "text": "  bind v7 <- 7"
+          },
+          {
+            "line": 9,
+            "text": "  bind v8 <- 8"
+          },
+          {
+            "line": 10,
+            "text": "  bind v9 <- 9"
+          },
+          {
+            "line": 11,
+            "text": "  bind v10 <- 10"
+          },
+          {
+            "line": 12,
+            "text": "  bind v11 <- 11"
+          },
+          {
+            "line": 13,
+            "text": "  bind v12 <- 12"
+          },
+          {
+            "line": 14,
+            "text": "  bind v13 <- 13"
+          },
+          {
+            "line": 15,
+            "text": "  bind v14 <- 14"
+          },
+          {
+            "line": 16,
+            "text": "  bind v15 <- 15"
+          },
+          {
+            "line": 17,
+            "text": "  bind v16 <- 16"
+          },
+          {
+            "line": 18,
+            "text": "  bind v17 <- 17"
+          },
+          {
+            "line": 19,
+            "text": "  bind v18 <- 18"
+          },
+          {
+            "line": 20,
+            "text": "  bind v19 <- 19"
+          },
+          {
+            "line": 46,
+            "text": "end function"
+          }
+        ],
+        "startLine": 1
+      },
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": null,
+        "file": "main.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 14,
+            "line": 1,
+            "offset": 13
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 1,
+            "offset": 9
+          }
+        },
+        "module": null,
+        "name": "long",
+        "opaque": false,
+        "position": "main.bnt:1:10",
+        "qualifiedName": "long",
+        "signature": null,
+        "visibility": "private"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:1",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 14,
+          "line": 1,
+          "offset": 13
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 1,
+          "offset": 9
+        }
+      },
+      "module": null,
+      "name": "long",
+      "opaque": false,
+      "position": "main.bnt:1:10",
+      "qualifiedName": "long",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

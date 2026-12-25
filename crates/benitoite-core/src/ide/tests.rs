@@ -3622,4 +3622,272 @@ end function
         let location = uses(source, "Location", "record");
         assert!(location.is_empty(), "{location:?}");
     }
+
+    #[test]
+    fn builder_locals_and_imports_without_an_alias_are_counted() {
+        let source = "import Benitoite.StringBuilder
+
+function main() -> Unit uses State
+  bind b: StringBuilder <- StringBuilder.new()
+  StringBuilder.append(builder: b, text: \"x\")
+  ()
+end function
+";
+        let module: Vec<(String, Role)> = uses(source, "StringBuilder", "module")
+            .into_iter()
+            .map(|(text, role, _)| (text, role))
+            .collect();
+        assert_eq!(
+            module,
+            [
+                ("StringBuilder".to_owned(), Role::Type),
+                ("StringBuilder".to_owned(), Role::Value),
+                ("StringBuilder".to_owned(), Role::Value),
+            ]
+        );
+        let local: Vec<(String, Role)> = uses(source, "b", "local")
+            .into_iter()
+            .map(|(text, role, _)| (text, role))
+            .collect();
+        assert_eq!(local, [("b".to_owned(), Role::Value)]);
+    }
+
+    const METHODS: &str = "trait Describe[T]
+  function describe(value: T) -> String
+end trait
+
+implement Describe[Integer]
+  function describe(value: Integer) -> String
+    return \"integer\"
+  end function
+end implement
+
+effect Emit
+  function emit(item: Integer) -> Unit
+end effect
+
+function send() -> Unit uses Emit
+  emit(item: 1)
+end function
+
+function run() -> Unit
+  return handle send() with
+    case emit(item) -> resume(())
+  end handle
+end function
+
+function count() -> Integer
+  bind total <- 1
+  shadow total <- total + 1
+  return total
+end function
+
+function main() -> Unit
+  bind text <- Describe.describe(value: 1)
+  ()
+end function
+";
+
+    #[test]
+    fn labels_of_trait_methods_and_effect_operations_are_counted() {
+        let method: Vec<(String, Role)> = uses(METHODS, "value", "local")
+            .into_iter()
+            .map(|(text, role, _)| (text, role))
+            .collect();
+        assert_eq!(method, [("value".to_owned(), Role::Label)]);
+        let operation: Vec<(String, Role)> = uses(METHODS, "item", "local")
+            .into_iter()
+            .map(|(text, role, _)| (text, role))
+            .collect();
+        assert_eq!(operation, [("item".to_owned(), Role::Label)]);
+        // 型クラスのメソッドの使用と、実装の中の関数の名前
+        let describe: Vec<(String, Role)> = uses(METHODS, "describe", "method")
+            .into_iter()
+            .map(|(text, role, _)| (text, role))
+            .collect();
+        assert_eq!(
+            describe,
+            [
+                ("describe".to_owned(), Role::Implementation),
+                ("describe".to_owned(), Role::Call),
+            ]
+        );
+        // `implement` の頭の型クラスの名前と、メソッドの修飾名の途中の段（型クラスなので型として数える）
+        let class: Vec<Role> = uses(METHODS, "Describe", "trait")
+            .into_iter()
+            .map(|(_, role, _)| role)
+            .collect();
+        assert_eq!(class, [Role::Implementation, Role::Type]);
+    }
+
+    #[test]
+    fn shadowed_bindings_keep_their_own_uses() {
+        // 最初の `total` は `shadow` の右辺でだけ使い、`return` の `total` は `shadow` の束縛を指す
+        let first = uses(METHODS, "total", "local");
+        assert_eq!(first.len(), 1, "{first:?}");
+        assert_eq!(first[0].1, Role::Value);
+    }
+}
+
+mod merged_references {
+    //! 三つのプログラムが一つのモジュールを読むときの、使う所の合わせ方と、位置の形の対象の束縛。
+
+    use crate::ide::index::Role;
+    use crate::ide::position::{PositionResolution, resolve_position};
+    use crate::ide::references::{merged_uses, site_binding};
+    use crate::ide::snapshot::{FileKey, Snapshot};
+    use crate::ide::symbols::{NameResolution, declaration_key, resolve_name};
+    use crate::modules::EntryForm;
+    use crate::pipeline::{
+        CheckOptions, CheckRequest, check_reachable_with_details, memory_entry_with_form,
+    };
+
+    const PRICE: &str = "public function total(price: Integer) -> Integer
+  return price
+end function
+
+public function twice(price: Integer) -> Integer
+  return total(price: price) + total(price: price)
+end function
+";
+
+    fn snapshot(entry: Option<&str>, files: &[(&str, &str)]) -> Snapshot {
+        let bytes: Vec<(&str, &[u8])> = files
+            .iter()
+            .map(|(path, text)| (*path, text.as_bytes()))
+            .collect();
+        let (spec, fs) = memory_entry_with_form(&bytes, EntryForm::Project);
+        let request = CheckRequest {
+            ide: true,
+            ..CheckRequest::without_overrides(CheckOptions {
+                require_main: false,
+                deny_warnings: false,
+            })
+        };
+        let result = check_reachable_with_details(&spec, &fs, request).0;
+        Snapshot::new(entry.map(str::to_owned), result)
+    }
+
+    fn workspace() -> Vec<Snapshot> {
+        let main = "import Lib.Price
+
+function main() -> Unit
+  bind x <- Price.total(price: 1)
+  ()
+end function
+";
+        let report = "import Lib.Price as P
+
+function report() -> Integer
+  return P.total(price: 2)
+end function
+";
+        vec![
+            snapshot(
+                Some("main.bnt"),
+                &[("main.bnt", main), ("Lib/Price.bnt", PRICE)],
+            ),
+            snapshot(
+                Some("report.bnt"),
+                &[("report.bnt", report), ("Lib/Price.bnt", PRICE)],
+            ),
+            snapshot(
+                None,
+                &[
+                    ("\0workspace", "import Lib.Price as M1\n"),
+                    ("Lib/Price.bnt", PRICE),
+                ],
+            ),
+        ]
+    }
+
+    fn plain(key: &FileKey) -> &str {
+        match key {
+            FileKey::Plain(text) => text,
+            FileKey::Dependency(_) => "dependency",
+        }
+    }
+
+    #[test]
+    fn uses_read_by_several_programs_are_listed_once_with_their_entries() {
+        let snapshots = workspace();
+        let NameResolution::Found(candidate) = resolve_name(
+            &snapshots,
+            &["Lib".to_owned(), "Price".to_owned(), "total".to_owned()],
+        ) else {
+            panic!("Lib.Price.total");
+        };
+        let key = declaration_key(&snapshots, &candidate).unwrap();
+        let uses = merged_uses(&snapshots, &key);
+        let found: Vec<(&str, Role, Option<&str>, Vec<usize>)> = uses
+            .iter()
+            .map(|found| {
+                (
+                    plain(&found.file),
+                    found.role,
+                    found.enclosing.as_deref(),
+                    found.entries.clone(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            found,
+            [
+                (
+                    "Lib/Price.bnt",
+                    Role::Call,
+                    Some("Lib.Price.twice"),
+                    vec![0, 1, 2]
+                ),
+                (
+                    "Lib/Price.bnt",
+                    Role::Call,
+                    Some("Lib.Price.twice"),
+                    vec![0, 1, 2]
+                ),
+                ("main.bnt", Role::Call, Some("main"), vec![0]),
+                ("report.bnt", Role::Call, Some("report"), vec![1]),
+            ]
+        );
+        // 同じ所を二度数えない
+        let mut places: Vec<(&str, u32)> = uses
+            .iter()
+            .map(|found| (plain(&found.file), found.start))
+            .collect();
+        places.dedup();
+        assert_eq!(places.len(), uses.len());
+    }
+
+    #[test]
+    fn positions_on_middle_segments_and_labels_find_their_bindings() {
+        let snapshots = workspace();
+        let snapshot = &snapshots[0];
+        let stages = snapshot.result.ide.as_ref().unwrap();
+        let index = stages.index.as_ref().unwrap();
+        let program = snapshot.result.program.as_ref().unwrap();
+        let name = |line: u32, column: u32| {
+            let PositionResolution::Name { site, binding } =
+                resolve_position(snapshot, "main.bnt", line, Some(column))
+            else {
+                panic!("{line}:{column}");
+            };
+            let binding = site_binding(
+                index,
+                &program.resolved,
+                Some(&program.types),
+                &site,
+                binding,
+            )
+            .unwrap_or_else(|| panic!("{line}:{column}"));
+            let found = program.resolved.bindings.get(binding).unwrap();
+            (
+                found.name.clone(),
+                crate::ide::symbols::kind_name(found.kind),
+            )
+        };
+        // `Price.total(price: 1)` の `Price`・`total`・`price`
+        assert_eq!(name(4, 13), ("Price".to_owned(), "module"));
+        assert_eq!(name(4, 19), ("total".to_owned(), "function"));
+        assert_eq!(name(4, 25), ("price".to_owned(), "local"));
+    }
 }

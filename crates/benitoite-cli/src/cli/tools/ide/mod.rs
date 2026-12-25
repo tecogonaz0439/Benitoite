@@ -11,7 +11,11 @@ use benitoite_core::ide::Status;
 use crate::cli::CliEnv;
 
 pub mod args;
+pub mod definition;
 pub mod diagnostics;
+pub mod outline;
+pub mod query;
+pub mod references;
 pub mod report;
 pub mod workspace;
 
@@ -58,6 +62,32 @@ pub mod text {
     pub const ERRORS_MANY: &str = "{count} errors";
     pub const WARNINGS_ONE: &str = "{count} warning";
     pub const WARNINGS_MANY: &str = "{count} warnings";
+    pub const NOT_FOUND: &str = "cannot find `{target}` in the workspace";
+    pub const SIMILAR_NAME_AT: &str = "a similar name exists: `{name}` at {position}";
+    pub const SIMILAR_NAME: &str = "a similar name exists: `{name}`";
+    pub const AMBIGUOUS: &str = "`{target}` names more than one declaration";
+    pub const NO_NAME_AT_POSITION: &str = "there is no name at `{target}`";
+    pub const NOT_RESOLVED: &str =
+        "cannot tell what `{target}` names, because the check stopped before name resolution";
+    /// `references` のテキストの形式の見出し。`{declared}` は [`DECLARED_AT`] か空
+    pub const REFERENCES_ONE: &str = "{count} reference to {kind} `{name}`{declared}\n";
+    pub const REFERENCES_MANY: &str = "{count} references to {kind} `{name}`{declared}\n";
+    pub const DECLARED_AT: &str = " (declared at {position})";
+    pub const REFERENCE_LINE: &str = "{position}  in {enclosing}  ({role})\n";
+    pub const REFERENCES_GROUP: &str = "{enclosing}: {count}\n";
+    /// 囲む宣言の無い所（モジュールの頭）
+    pub const MODULE_HEADER: &str = "module header";
+    /// `--include-declaration` の宣言の所の使い方の種類
+    pub const DECLARATION_ROLE: &str = "declaration";
+    /// `definition` のテキストの形式の見出し
+    pub const DEFINITION_HEADING: &str = "{kind} {name}  {position}\n";
+    /// ソースに宣言の無い名前の位置の代わり
+    pub const NO_SOURCE: &str = "(no source)";
+    /// `outline` のテキストの形式のファイルの見出し
+    pub const OUTLINE_MODULE_FILE: &str = "{file} (module {module})\n";
+    pub const OUTLINE_ENTRY_FILE: &str = "{file}\n";
+    /// `outline --references` の宣言ごとの参照の数
+    pub const OUTLINE_REFERENCES: &str = "  [{count} references]";
 }
 
 /// `benitoite ide` の後の引数を解釈して実行し、終了状態を返す。
@@ -70,10 +100,10 @@ pub fn run_ide_cli(args: Vec<OsString>, env: CliEnv) -> u8 {
     // 操作を足す変更が、ここで操作ごとの本体を呼ぶ。
     match parsed.operation {
         args::Operation::Diagnostics => diagnostics::run(&parsed, &env),
-        args::Operation::Outline
-        | args::Operation::Definition
-        | args::Operation::References
-        | args::Operation::Hover
+        args::Operation::Definition => definition::run(&parsed, &env),
+        args::Operation::References => references::run(&parsed, &env),
+        args::Operation::Outline => outline::run(&parsed, &env),
+        args::Operation::Hover
         | args::Operation::Doc
         | args::Operation::Effects
         | args::Operation::Obligations

@@ -1,0 +1,5 @@
+function Textkit.Slug.slug  deps/textkit/Slug.bnt:2:17
+    1 | /// Turns text into a slug.
+    2 | public function slug(text: String) -> String
+    3 |   return text
+    4 | end function

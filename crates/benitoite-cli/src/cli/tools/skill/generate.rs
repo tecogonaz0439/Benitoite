@@ -7,6 +7,8 @@
 use benitoite_core::base::{FileId, IdGen, SourceKind, Span};
 use benitoite_core::diag::codes::ALL;
 use benitoite_core::diag::{ReportKind, Severity};
+// ドキュメントコメントの本文の整え方は、`ide` の記号の説明と共有する
+use benitoite_core::ide::query::doc_text;
 use benitoite_core::modules::StdlibModuleSource;
 use benitoite_core::prelude::STDLIB;
 use benitoite_core::syntax::ast::{Item, TopDecl};
@@ -549,16 +551,6 @@ fn decl_name(item: &Item) -> Option<&str> {
         Item::Impl(_) | Item::Error(_) => return None,
     };
     Some(&name.text)
-}
-
-/// 接頭辞直後の一空白だけを除き、例や期待出力の字下げを保つ（設計書 02-02「Position mapping for doc comments」）。
-fn doc_text(text: &str) -> String {
-    text.lines()
-        .map(|line| line.strip_prefix(' ').unwrap_or(line))
-        .collect::<Vec<_>>()
-        .join("\n")
-        .trim()
-        .to_string()
 }
 
 /// 説明の最初の文。改行を空白にし、逆引用符の外にある最初の「. 」までとする。表の区切りの `|` は逃がす。

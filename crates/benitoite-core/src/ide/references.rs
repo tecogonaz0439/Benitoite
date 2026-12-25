@@ -85,6 +85,7 @@ impl ReferenceIndex {
                 continue;
             };
             // 途中の段は、型・型クラス・エフェクトなら型として、ほかは名前を持つノードの使い方で数える
+            // （型の注釈の中のモジュールの名前は型、呼び出し先と値の式の中のモジュールの名前は値）
             let role = match index.role(*node) {
                 Some(Role::Import) => continue,
                 _ if resolved
@@ -95,11 +96,13 @@ impl ReferenceIndex {
                     Role::Type
                 }
                 Some(
-                    role @ (Role::Pattern | Role::Uses | Role::Predicate | Role::Implementation),
+                    role @ (Role::Type
+                    | Role::Pattern
+                    | Role::Uses
+                    | Role::Predicate
+                    | Role::Implementation),
                 ) => role,
-                Some(Role::Call | Role::Value | Role::Label | Role::Tester | Role::Type) | None => {
-                    Role::Value
-                }
+                Some(Role::Call | Role::Value | Role::Label | Role::Tester) | None => Role::Value,
             };
             add(*binding, *node, span, role);
         }
@@ -226,4 +229,186 @@ fn is_type(kind: BindingKind) -> bool {
         | BindingKind::Local(_)
         | BindingKind::RefinementBinder => false,
     }
+}
+
+/// 位置の形の対象が当たった名前の束縛。名前解決の表で引けない名前（修飾名の途中の段、呼び出しの引数の
+/// ラベル）は、段ごとの参照の表と呼び出しの計画から引く。型検査まで進まなかったプログラムのラベルは
+/// `None`。
+pub fn site_binding(
+    index: &PreExpansionIndex,
+    resolved: &ResolveOutput,
+    types: Option<&TypeckOutput>,
+    site: &super::index::NameSite,
+    resolved_binding: Option<BindingId>,
+) -> Option<BindingId> {
+    use super::index::NamePart;
+    if resolved_binding.is_some() {
+        return resolved_binding;
+    }
+    let node = site.node?;
+    match site.part {
+        NamePart::Segment { index: segment, .. } => index.segments().get(&(node, segment)).copied(),
+        NamePart::Label { arg } => {
+            let call = index.calls().find(|call| call.call == node)?;
+            let plan = types?.call_plans.get(node)?;
+            let params = callee_params(index, resolved, call.callee)?;
+            let position = plan.source_to_param.get(usize::try_from(arg).ok()?)?;
+            let param = params.get(usize::try_from(*position).ok()?)?;
+            resolved.decls.get(*param).copied()
+        }
+        NamePart::Declared
+        | NamePart::Parameter
+        | NamePart::AlternativeVariable
+        | NamePart::ImportAlias
+        | NamePart::Field
+        | NamePart::RefinementBinder
+        | NamePart::FnTypeParam => None,
+    }
+}
+
+/// 合わせた使う所一つ。二つ以上のプログラムが同じファイルの同じ名前を読めば一つにまとめ、`entries` に
+/// それらのプログラムの番号を並べる。
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct MergedUse {
+    /// ファイルの鍵
+    pub file: super::snapshot::FileKey,
+    /// 名前の範囲（ファイルの中のバイトの位置）
+    pub start: u32,
+    pub end: u32,
+    pub role: Role,
+    /// 囲むトップレベルの宣言の名前（修飾名。実装の中なら型クラスのメソッドの名前）。モジュールの頭なら `None`
+    pub enclosing: Option<String>,
+    /// 囲むトップレベルの宣言が `@test` を付けた関数か
+    pub in_test: bool,
+    /// 使う所を読んだプログラムの番号（昇順）
+    pub entries: Vec<usize>,
+    /// 答えに使うプログラムの番号（`entries` の最初のもの。位置を描くソースを持つ）
+    pub snapshot: usize,
+}
+
+/// 宣言 `target` を使う所を、全てのプログラムから集めて合わせる。プログラムごとに、その宣言の束縛を
+/// 宣言の鍵で探し、参照の索引を引く。並びはファイルの鍵と位置の順。
+pub fn merged_uses(
+    snapshots: &[super::snapshot::Snapshot],
+    target: &super::symbols::DeclKey,
+) -> Vec<MergedUse> {
+    let mut merged: BTreeMap<(super::snapshot::FileKey, u32, u32, Role), MergedUse> =
+        BTreeMap::new();
+    for (number, snapshot) in snapshots.iter().enumerate() {
+        let Some((index, resolved, types)) = snapshot_tables(snapshot) else {
+            continue;
+        };
+        let Some(binding) = binding_for(snapshots, number, resolved, target) else {
+            continue;
+        };
+        let references = ReferenceIndex::build(index, resolved, types);
+        // データの構成子を対象にしたときは、その判定の関数の使用も含める
+        let testers = resolved.bindings.iter().filter_map(|(tester, found)| {
+            matches!(found.kind, BindingKind::Tester { constructor } if constructor == binding)
+                .then_some(tester)
+        });
+        let bindings: Vec<BindingId> = std::iter::once(binding).chain(testers).collect();
+        for found in bindings
+            .iter()
+            .flat_map(|binding| references.uses_of(*binding))
+        {
+            let Some(file) = snapshot.file_key(found.span.file).cloned() else {
+                continue;
+            };
+            let (enclosing, in_test) = enclosing_name(snapshots, number, resolved, found.enclosing);
+            let key = (
+                file.clone(),
+                found.span.start.0,
+                found.span.end.0,
+                found.role,
+            );
+            merged
+                .entry(key)
+                .and_modify(|existing| existing.entries.push(number))
+                .or_insert(MergedUse {
+                    file,
+                    start: found.span.start.0,
+                    end: found.span.end.0,
+                    role: found.role,
+                    enclosing,
+                    in_test,
+                    entries: vec![number],
+                    snapshot: number,
+                });
+        }
+    }
+    merged.into_values().collect()
+}
+
+// プログラムの展開の前の索引・名前解決の出力・型検査の出力（型検査まで進んだときだけ）。
+fn snapshot_tables(
+    snapshot: &super::snapshot::Snapshot,
+) -> Option<(&PreExpansionIndex, &ResolveOutput, Option<&TypeckOutput>)> {
+    let stages = snapshot.result.ide.as_ref()?;
+    let index = stages.index.as_ref()?;
+    match (&snapshot.result.program, &stages.partial) {
+        (Some(program), _) => Some((index, &program.resolved, Some(&program.types))),
+        (None, Some(partial)) => Some((index, partial.resolved.as_ref()?, partial.types.as_ref())),
+        (None, None) => None,
+    }
+}
+
+// プログラム `number` の中で、宣言の鍵が `target` の束縛。
+fn binding_for(
+    snapshots: &[super::snapshot::Snapshot],
+    number: usize,
+    resolved: &ResolveOutput,
+    target: &super::symbols::DeclKey,
+) -> Option<BindingId> {
+    use super::symbols::DeclKey;
+    // 鍵を作る前に、名前の位置で候補を絞る（全ての束縛の鍵を作らない）
+    resolved.bindings.iter().find_map(|(binding, found)| {
+        let near = match target {
+            DeclKey::Node { start, .. } => found.span.is_some_and(|span| span.start.0 == *start),
+            DeclKey::Derived { .. } => matches!(found.kind, BindingKind::Tester { .. }),
+            DeclKey::Table { name, .. } => {
+                found.span.is_none() && name.rsplit('.').next() == Some(found.name.as_str())
+            }
+        };
+        if !near {
+            return None;
+        }
+        let candidate = super::symbols::binding_candidate(snapshots, number, binding)?;
+        (super::symbols::declaration_key(snapshots, &candidate).as_ref() == Some(target))
+            .then_some(binding)
+    })
+}
+
+// 囲む宣言の名前と、`@test` を付けた関数か。
+fn enclosing_name(
+    snapshots: &[super::snapshot::Snapshot],
+    number: usize,
+    resolved: &ResolveOutput,
+    enclosing: Option<Enclosing>,
+) -> (Option<String>, bool) {
+    let (node, test) = match enclosing {
+        None => return (None, false),
+        Some(Enclosing::Decl { node, test }) => (node, test),
+        Some(Enclosing::Impl {
+            function: Some(function),
+            ..
+        }) => (function, false),
+        Some(Enclosing::Impl {
+            implement,
+            function: None,
+        }) => (implement, false),
+    };
+    let Some(binding) = resolved.decls.get(node).copied() else {
+        return (None, test);
+    };
+    let name = super::symbols::binding_candidate(snapshots, number, binding)
+        .and_then(|candidate| super::symbols::symbol_name(snapshots, &candidate))
+        .map(|name| name.qualified)
+        .or_else(|| {
+            resolved
+                .bindings
+                .get(binding)
+                .map(|found| found.name.clone())
+        });
+    (name, test)
 }

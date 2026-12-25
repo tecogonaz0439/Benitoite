@@ -8,7 +8,9 @@
 pub mod diagnostics;
 pub mod impls;
 pub mod index;
+pub mod outline;
 pub mod position;
+pub mod query;
 pub mod references;
 pub mod relocate;
 pub mod snapshot;

@@ -1,0 +1,5 @@
+function Lib.Price.total  Lib/Price.bnt:9:17
+    8 | /// Sums prices after tax.
+    9 | public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer
+   10 |   return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: rate))
+   11 | end function

@@ -1,0 +1,105 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDefinition",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "readOnly": false,
+      "source": {
+        "elided": [],
+        "endLine": 6,
+        "lines": [
+          {
+            "line": 6,
+            "text": "  bind total <- Price.total(prices: [120, 80], rate: 10)"
+          }
+        ],
+        "startLine": 6
+      },
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": null,
+        "file": "main.bnt",
+        "kind": "local",
+        "location": {
+          "end": {
+            "column": 13,
+            "line": 6,
+            "offset": 130
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 8,
+            "line": 6,
+            "offset": 125
+          }
+        },
+        "module": null,
+        "name": "total",
+        "opaque": false,
+        "position": "main.bnt:6:8",
+        "qualifiedName": "total",
+        "signature": null,
+        "visibility": "private"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:11:31",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "main.bnt",
+      "kind": "local",
+      "location": {
+        "end": {
+          "column": 13,
+          "line": 6,
+          "offset": 130
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 8,
+          "line": 6,
+          "offset": 125
+        }
+      },
+      "module": null,
+      "name": "total",
+      "opaque": false,
+      "position": "main.bnt:6:8",
+      "qualifiedName": "total",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

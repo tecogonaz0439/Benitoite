@@ -1,0 +1,191 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideOutline",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declarations": [
+        {
+          "derivedFrom": null,
+          "doc": "A shape.",
+          "effects": null,
+          "file": "Lib/Shapes.bnt",
+          "kind": "data",
+          "location": {
+            "end": {
+              "column": 18,
+              "line": 2,
+              "offset": 30
+            },
+            "file": "Lib/Shapes.bnt",
+            "label": "",
+            "start": {
+              "column": 13,
+              "line": 2,
+              "offset": 25
+            }
+          },
+          "members": [
+            {
+              "derivedFrom": null,
+              "doc": null,
+              "effects": null,
+              "file": "Lib/Shapes.bnt",
+              "kind": "constructor",
+              "location": {
+                "end": {
+                  "column": 9,
+                  "line": 3,
+                  "offset": 39
+                },
+                "file": "Lib/Shapes.bnt",
+                "label": "",
+                "start": {
+                  "column": 3,
+                  "line": 3,
+                  "offset": 33
+                }
+              },
+              "members": [],
+              "module": "Lib.Shapes",
+              "name": "Circle",
+              "opaque": false,
+              "position": "Lib/Shapes.bnt:3:3",
+              "qualifiedName": "Lib.Shapes.Shape.Circle",
+              "references": 6,
+              "signature": null,
+              "visibility": "public"
+            },
+            {
+              "derivedFrom": null,
+              "doc": null,
+              "effects": null,
+              "file": "Lib/Shapes.bnt",
+              "kind": "constructor",
+              "location": {
+                "end": {
+                  "column": 9,
+                  "line": 4,
+                  "offset": 55
+                },
+                "file": "Lib/Shapes.bnt",
+                "label": "",
+                "start": {
+                  "column": 3,
+                  "line": 4,
+                  "offset": 49
+                }
+              },
+              "members": [],
+              "module": "Lib.Shapes",
+              "name": "Square",
+              "opaque": false,
+              "position": "Lib/Shapes.bnt:4:3",
+              "qualifiedName": "Lib.Shapes.Shape.Square",
+              "references": 2,
+              "signature": null,
+              "visibility": "public"
+            }
+          ],
+          "module": "Lib.Shapes",
+          "name": "Shape",
+          "opaque": false,
+          "position": "Lib/Shapes.bnt:2:13",
+          "qualifiedName": "Lib.Shapes.Shape",
+          "references": 9,
+          "signature": null,
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": null,
+          "effects": null,
+          "file": "Lib/Shapes.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 21,
+              "line": 7,
+              "offset": 93
+            },
+            "file": "Lib/Shapes.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 7,
+              "offset": 89
+            }
+          },
+          "members": [],
+          "module": "Lib.Shapes",
+          "name": "area",
+          "opaque": false,
+          "position": "Lib/Shapes.bnt:7:17",
+          "qualifiedName": "Lib.Shapes.area",
+          "references": 0,
+          "signature": null,
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Also not used anywhere.",
+          "effects": null,
+          "file": "Lib/Shapes.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 23,
+              "line": 14,
+              "offset": 270
+            },
+            "file": "Lib/Shapes.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 14,
+              "offset": 264
+            }
+          },
+          "members": [],
+          "module": "Lib.Shapes",
+          "name": "unused",
+          "opaque": false,
+          "position": "Lib/Shapes.bnt:14:17",
+          "qualifiedName": "Lib.Shapes.unused",
+          "references": 0,
+          "signature": null,
+          "visibility": "public"
+        }
+      ],
+      "doc": null,
+      "file": "Lib/Shapes.bnt",
+      "module": "Lib.Shapes"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

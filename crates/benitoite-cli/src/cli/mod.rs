@@ -680,6 +680,9 @@ pub fn execute(command: Command, env: CliEnv) -> u8 {
                     "httpProxy": [1],
                     "runProfile": [1],
                     "checkProfile": [1],
+                    "ideOutline": [1],
+                    "ideDefinition": [1],
+                    "ideReferences": [1],
                     "ideDiagnostics": [1]
                 },
                 "loaderEnvironment": {

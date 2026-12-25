@@ -25,7 +25,9 @@ use crate::base::{BindingId, FileId, Span};
 use crate::modules::{ModuleKind, ModuleTable};
 use crate::resolve::{BindingKind, ResolveOutput};
 
-use super::snapshot::{STDLIB_KEY_PREFIX, Snapshot, program_for_file};
+use super::snapshot::{
+    DEPENDENCY_KEY_PREFIX, FileKey, STDLIB_KEY_PREFIX, Snapshot, program_for_file,
+};
 
 /// 名前の形の対象に当たった宣言一つ。
 #[derive(Clone, PartialEq, Eq, Debug)]
@@ -145,15 +147,25 @@ pub fn binding_candidate(
     let snapshot = snapshots.get(index)?;
     let (_, resolved) = tables(snapshot)?;
     let found = resolved.bindings.get(binding)?;
-    let file_key = snapshot
-        .files
-        .iter()
-        .find(|(_, file)| **file == found.module.file())
-        .map(|(key, _)| key.as_str())?;
+    let file = found.module.file();
+    let file_key = match snapshot.files.iter().find(|(_, other)| **other == file) {
+        Some((key, _)) => key.clone(),
+        // 依存のパッケージのファイルは名前と位置の対象を引く表に無いので、読んだファイルの鍵から作る。
+        // 鍵は宣言を一つに数えるためだけに使い、表示しない（依存の根の絶対のパスを含む）
+        None => match snapshot.keys.get(&file)? {
+            FileKey::Dependency(dependency) => format!(
+                "{DEPENDENCY_KEY_PREFIX}{}@{}/{}",
+                dependency.package,
+                dependency.root.display(),
+                dependency.path
+            ),
+            FileKey::Plain(_) => return None,
+        },
+    };
     Some(Candidate {
         snapshot: index,
         binding,
-        key: declaration_file_key(found.kind, file_key),
+        key: declaration_file_key(found.kind, &file_key),
         span: found.span,
         derived_from: derived_from(resolved, binding),
     })
@@ -173,6 +185,49 @@ fn declaration_file_key(kind: BindingKind, file_key: &str) -> String {
 pub fn declaration_key(snapshots: &[Snapshot], candidate: &Candidate) -> Option<DeclKey> {
     let (modules, resolved) = tables(snapshots.get(candidate.snapshot)?)?;
     key_of(modules, resolved, candidate.binding, &candidate.key)
+}
+
+/// 見つからなかった名前の形の対象 `segments` に綴りの近い宣言（最大 3 つ）。最後の段が編集距離 2 以下で、
+/// その前の段が宣言の修飾名の最後の段の前と後ろから一致する宣言を、名前解決の候補と同じ決まり
+/// （`resolve/suggest.rs`）で選ぶ。同じ宣言は一つに数える。
+pub fn similar_names(snapshots: &[Snapshot], segments: &[String]) -> Vec<Candidate> {
+    let Some((last, prefix)) = segments.split_last() else {
+        return Vec::new();
+    };
+    let mut found: BTreeMap<String, Vec<Candidate>> = BTreeMap::new();
+    let mut keys = BTreeSet::new();
+    for (index, snapshot) in snapshots.iter().enumerate() {
+        let Some((modules, resolved)) = tables(snapshot) else {
+            continue;
+        };
+        for (id, name) in qualified_names(modules, resolved) {
+            let full: Vec<String> = if name.module_only {
+                name.module.clone()
+            } else {
+                name.module.iter().chain(&name.decl).cloned().collect()
+            };
+            let Some((name_last, name_prefix)) = full.split_last() else {
+                continue;
+            };
+            if !name_prefix.ends_with(prefix) {
+                continue;
+            }
+            let Some(candidate) = binding_candidate(snapshots, index, id) else {
+                continue;
+            };
+            let Some(key) = declaration_key(snapshots, &candidate) else {
+                continue;
+            };
+            if keys.insert(key) {
+                found.entry(name_last.clone()).or_default().push(candidate);
+            }
+        }
+    }
+    crate::resolve::suggest::candidates(last, found.keys().map(String::as_str))
+        .iter()
+        .flat_map(|name| found.get(name).cloned().unwrap_or_default())
+        .take(3)
+        .collect()
 }
 
 /// 記号の名前（答えの記号の `module` と `qualifiedName` の欄）。

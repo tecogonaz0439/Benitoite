@@ -1,0 +1,105 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDefinition",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "readOnly": false,
+      "source": {
+        "elided": [],
+        "endLine": 3,
+        "lines": [
+          {
+            "line": 3,
+            "text": "  Circle(Float)"
+          }
+        ],
+        "startLine": 3
+      },
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": null,
+        "file": "Lib/Shapes.bnt",
+        "kind": "constructor",
+        "location": {
+          "end": {
+            "column": 9,
+            "line": 3,
+            "offset": 39
+          },
+          "file": "Lib/Shapes.bnt",
+          "label": "",
+          "start": {
+            "column": 3,
+            "line": 3,
+            "offset": 33
+          }
+        },
+        "module": "Lib.Shapes",
+        "name": "Circle",
+        "opaque": false,
+        "position": "Lib/Shapes.bnt:3:3",
+        "qualifiedName": "Lib.Shapes.Shape.Circle",
+        "signature": null,
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "Lib.Shapes.Shape.Circle",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Shapes.bnt",
+      "kind": "constructor",
+      "location": {
+        "end": {
+          "column": 9,
+          "line": 3,
+          "offset": 39
+        },
+        "file": "Lib/Shapes.bnt",
+        "label": "",
+        "start": {
+          "column": 3,
+          "line": 3,
+          "offset": 33
+        }
+      },
+      "module": "Lib.Shapes",
+      "name": "Circle",
+      "opaque": false,
+      "position": "Lib/Shapes.bnt:3:3",
+      "qualifiedName": "Lib.Shapes.Shape.Circle",
+      "signature": null,
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}
