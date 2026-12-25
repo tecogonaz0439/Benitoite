@@ -157,7 +157,7 @@ Linux では `#!/usr/bin/env benitoite run` と書かない。Linux はインタ
 
 ### プロファイリング
 
-`--profiler-output=<path>` を付けると、`run` と実行する `test`（`--doc` を含む）は実行のプロファイルを、`check` は検査のプロファイルを、そのパスに書く。実行のプロファイルは、言語の関数のスタックの標本とソースの行、待ち・idle・回収・外部の関数に使った時間、割当ての標本、効果の操作の回数、段の時間を持つ。検査のプロファイルは、検査の段ごとと、検査した本体ごとの時間を、本体ごとの篩の証明の歩数と、歩数の最も多い 20 の証明の葉とともに持つ。プロファイルは言語の値を持たない。対応する版は、`benitoite --version=json` の `formats.runProfile` と `formats.checkProfile` で調べる。
+`--profiler-output=<path>` を付けると、`run` と実行する `test`（`--doc` を含む）は実行のプロファイルを、`check` は検査のプロファイルを、そのパスに書く。実行のプロファイルは、言語の関数のスタックの標本とソースの行、待ち・idle・回収・外部の関数に使った時間、割当ての標本、エフェクトの操作の回数、段の時間を持つ。検査のプロファイルは、検査の段ごとと、検査した本体ごとの時間を、本体ごとの篩の証明の歩数と、歩数の最も多い 20 の証明の葉とともに持つ。プロファイルは言語の値を持たない。対応する版は、`benitoite --version=json` の `formats.runProfile` と `formats.checkProfile` で調べる。
 
 ```sh
 benitoite run --profiler-output=out/p.json report.bnt

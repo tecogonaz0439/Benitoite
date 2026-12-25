@@ -95,7 +95,7 @@
 
 【決定】`test` の外部実行の準備は、起動が持つ `ExternalSession` を `benitoite-wasmhost` の `ExecutionOptions` に納め、実行ごとの `WasmHost` を `RunEnv.externals` で各実行へ渡す（`benitoite-std` の `PARTS` は `RunEnv.builtins` で渡す）。`VmConfig` に Wasmtime 固有の共有用の欄を加えない。Store・Instance・外部ハンドル・解放待ち・言語ヒープ・出力・実行番号は実行ごとに分ける。外部を呼ばなければ Engine・Component の実行用コンパイルと見張りを作らない。静的な宣言の照合は入口と doc の例ごとに `WasmChecker` で行う。理由: 準備の反復を減らしながら、`benitoite-vm` を Wasmtime から独立に保ち、実行の状態と検査の契約（contract）を守るためである。
 
-【決定】`--profiler-output` があれば、各テストはそれぞれのプロファイラ（profiler）の状態で走る。テストの実行器は、各実行の後、その入口のコンパイル済みプログラムを持っている間に、その実行の標本・待ち・割当て・効果の操作の回数・外部の関数の時間・合計を名前と行に写し、テストの `<test …>` の枠の下に一つの実行のプロファイルへ合わせる。入口ごとの準備の段の時間は、段の名前ごとに足す。プロファイルは最後のテストの後に一度書く。`test` が中断の要求（interrupt request）や内部エラー（internal error）で終わったときも書く。
+【決定】`--profiler-output` があれば、各テストはそれぞれのプロファイラ（profiler）の状態で走る。テストの実行器は、各実行の後、その入口のコンパイル済みプログラム（compiled program）を持っている間に、その実行の標本・待ち・割当て・エフェクト（effect）の操作（operation）の回数・外部の関数の時間・合計を名前と行に写し、テストの `<test …>` の枠の下に一つの実行のプロファイルへ合わせる。入口ごとの準備の段の時間は、段の名前ごとに足す。プロファイルは最後のテストの後に一度書く。`test` が中断の要求（interrupt request）や処理系の不具合（internal error）で終わったときも書く。
 
 【方針】テストの実行器は、テストを一つずつ順に実行する。テストごとに実行ごとの状態（per-run state）を分けるので、処理系（language implementation）の中の状態はテストの間で持ち越さない。ただし、テストが外部の状態（ファイル、環境）を共有すれば結果が変わりうるので、テストはほかのテストの実行に依存してはならない（[利用者プログラムのテスト](../06-tooling/06-04-test-runner.md)）。
 
