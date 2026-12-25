@@ -1193,20 +1193,6 @@ def json_conversion_parts(target, inventory, imports, encoder=None):
     return ''.join(adapters), encode_body, decode_body, tuple(adapter_names)
 
 
-def argument_indices(tree):
-    """述語の中で読む前の欄（`argument` の項）の番号。"""
-    found, pending = set(), [tree]
-    while pending:
-        node = pending.pop()
-        if isinstance(node, dict):
-            if node.get('tag') == 'argument':
-                found.add(node['index'])
-            pending.extend(node.values())
-        elif isinstance(node, list):
-            pending.extend(node)
-    return found
-
-
 def unrefined(ty):
     """外側だけを Raw に移し、容器の内側の義務は消さない。"""
     while ty['tag'] == 'refined':
@@ -1278,16 +1264,15 @@ class JsonRefinements(Template):
             return f'({self.term(pred["left"], binder, preceding)} {symbol} {self.term(pred["right"], binder, preceding)})'
         self.unsupported('predicate ' + tag)
 
-    def annotation(self, ty, preceding=(), taken=()):
+    def annotation(self, ty, preceding=(), parameters=(), avoid=()):
         if ty['tag'] == 'refined':
-            # 述語が読む前の欄の局所を束縛名が捕えるとき、または束縛名が `taken`（本体の中の
-            # 関数の引数。E0341）と同じときだけ、`Self` を付けて改名する。
+            # 束縛名が、その位置で見える関数の引数（`parameters`）と同じときだけ、`Self` を付けて
+            # 改名する（E0341）。改名した名前は、述語が読む欄の局所（`avoid`）も捕えない。
             binder = ty['binder']
-            captured = {preceding[len(preceding) - 1 - i]
-                        for i in argument_indices(ty['predicate']) if i < len(preceding)}
-            while binder in captured or binder in taken:
-                binder += 'Self'
-            return (self.annotation(ty['base'], preceding, taken) + '{' + binder + ' | '
+            if binder in parameters:
+                while binder in parameters or binder in avoid:
+                    binder += 'Self'
+            return (self.annotation(ty['base'], preceding, parameters, avoid) + '{' + binder + ' | '
                     + self.predicate(ty['predicate'], binder, preceding) + '}')
         return self.type_name(ty)
 
@@ -1317,38 +1302,33 @@ class JsonRefinements(Template):
                 self.unsupported('alias constraints')
 
 
-# 篩の欄を持つ decode の本体で、欄の局所より前に束縛するか、後で参照する小文字の名前。
-# 欄の局所がこれらを隠すと、`bind` が見えている局所の名前を隠す誤りになるか、後の参照が
-# 局所を指してしまう（設計書 01-03「Shadowing」）。
-_REFINED_DECODE_LOCALS = ('value', 'deriveRaw', 'raw', 'error', 'original', 'deriveRecord',
-                          'deriveRecordChecked', 'deriveAlias', 'deriveWhole')
-_CHECK_SUFFIXES = ('', 'Result', 'Checked')
-# 生成する decode の引数。篩の束縛名は本体の中の引数と同じ名前にできない（E0341）。
-_DECODE_PARAMETERS = ('value',)
+class DecodeNames:
+    """篩の欄を持つ decode の本体で、生成器が束縛する小文字の名前を選ぶ（設計書03-08）。
+    欄の局所は常に欄の名前なので、依存する欄の `expected` には欄の名前がそのまま出る。
+    生成器の側の名前（引数の退避、Raw の値、`match` のパターン変数、検査の束縛）は、全ての欄の
+    名前、引数 `value`、既に選んだ生成器の名前とぶつかるときに、ぶつからなくなるまで `Self` を
+    後ろに付ける。パターン変数が見えている局所と同じ名前だと暗黙の隠しとして断られ（E0338）、
+    `bind` も見えている局所を隠せない（設計書 01-03「Shadowing」）。"""
+
+    def __init__(self, target):
+        self.fields = [f['name'] for f in target['fields']]
+        self.taken = {*self.fields, 'value'}
+
+    def choose(self, name):
+        while name in self.taken:
+            name += 'Self'
+        self.taken.add(name)
+        return name
 
 
-def refined_decode_reserved(target):
-    """篩の欄を持つ decode の本体で、欄の局所に使えない名前（生成する関数の名前を含む）。"""
-    decode = target['config']['json']['decode']
-    names = {*_REFINED_DECODE_LOCALS, f'derive_{decode}_error', f'derive_{decode}_raw', decode}
-    # 全体と別名の検査も `check` で `<局所>Result`・`<局所>Checked` を束縛する。
-    names.update(local + suffix for local in ('deriveRecordChecked', 'deriveAlias')
-                 for suffix in _CHECK_SUFFIXES)
-    return names
-
-
-def decode_locals(target, reserved):
-    """欄ごとの decode の局所の名前。欄の名前を使い、生成した関数の引数、別の欄の局所と
-    その検査の束縛（`<局所>Result`・`<局所>Checked`）、生成する名前とぶつかるときは、
-    ぶつからなくなるまで `Self` を後ろに付ける（篩の束縛名の改名と同じ規則。設計書03-08）。"""
-    taken, result = set(reserved), []
-    for field in target['fields']:
-        local = field['name']
-        while any(local + suffix in taken for suffix in _CHECK_SUFFIXES):
-            local += 'Self'
-        taken.update(local + suffix for suffix in _CHECK_SUFFIXES)
-        result.append(local)
-    return result
+def decode_error_helper(decode, target, imports, generated):
+    """欄の失敗を返す補助の関数の名前。欄の局所に隠されると本体の中の呼び出しが局所を指すので、
+    欄の名前、同じ原始の宣言、この対象が生成する別の宣言の名前とぶつかるときに `Self` を付ける。"""
+    name = f'derive_{decode}_error'
+    avoid = {*(f['name'] for f in target['fields']), *imports.occupied, *generated}
+    while name in avoid:
+        name += 'Self'
+    return name
 
 
 def generate_refined_json(target, inventory, imports):
@@ -1360,7 +1340,6 @@ def generate_refined_json(target, inventory, imports):
     name = target['name']
     encode, decode = (target['config']['json'][op] for op in ('encode', 'decode'))
     raw_name, raw_decode = f'Derive_{decode}_Raw', f'derive_{decode}_raw'
-    error_name = f'derive_{decode}_error'
     base_name = template.reference(target.get('baseRecord', target['type']))
     raw_fields = [{**f, 'type': template_type(unrefined(f['type']['_tree']), inventory)}
                   for f in target['fields']]
@@ -1371,57 +1350,77 @@ def generate_refined_json(target, inventory, imports):
     adapters, encode_body, decode_body, adapter_names = json_conversion_parts(
         raw_target, inventory, imports,
         encoder=('public ' if target['public'] else '', name, base_name, encode))
+    error_name = decode_error_helper(decode, target, imports,
+                                     (encode, decode, raw_name, raw_decode, *adapter_names))
+    names = DecodeNames(target)
+    # 欄 `value` は公開の引数と同じ名前なので、引数を生成器の側の名前に退避し、欄の束縛だけが
+    # `shadow` で引数を隠す。退避した後は、元の JSON を読む所は全て退避した名前を読む。
+    shadows_parameter = 'value' in names.fields
+    source = names.choose('deriveInput') if shadows_parameter else 'value'
+    raw_local, raw_value_name, error_local, original = (
+        names.choose(n) for n in ('deriveRaw', 'raw', 'error', 'original'))
     result = f'Result[{name}, {codec}.ConversionError]'
     lines = [f'record {raw_name}\n']
     lines.extend(f'  {f["name"]}: {template.type_name(f["type"])}\n' for f in raw_fields)
     lines += ['end record\n\n', adapters, encode_body, decode_body,
               f'\nfunction {error_name}(error: {codec}.ConversionError) -> {result}\n',
               '  return Result.Error(error)\nend function\n\n',
-              f'{"public " if target["public"] else ""}function {decode}(value: {js}.Value) -> {result}\n',
-              f'  bind deriveRaw <- {raw_decode}(value)\n', '  return match deriveRaw with\n',
-              f'    case Result.Error(error) -> {error_name}(error)\n', '    case Result.Ok(raw) ->\n']
+              f'{"public " if target["public"] else ""}function {decode}(value: {js}.Value) -> {result}\n']
+    if shadows_parameter:
+        lines.append(f'  bind {source} <- value\n')
+    lines += [f'  bind {raw_local} <- {raw_decode}({source})\n', f'  return match {raw_local} with\n',
+              f'    case Result.Error({error_local}) -> {error_name}({error_local})\n',
+              f'    case Result.Ok({raw_value_name}) ->\n']
     indent, closing, preceding = '      ', [], []
 
-    def check(value, annotation, local, path, found):
+    def check(value, annotation, local, result_name, checked, path, found, keyword='bind'):
         nonlocal indent
-        lines.extend([f'{indent}bind {local}Result: Result[{annotation}, {refinement}.CheckError] <- {refinement}.check(value: {value})\n',
-                      f'{indent}match {local}Result with\n',
-                      f'{indent}  case Result.Error(error) -> {error_name}({codec}.ConversionError(path: {path}, expected: {refinement}.CheckError.expected(error), found: {found}, reason: "refinement not satisfied"))\n',
-                      f'{indent}  case Result.Ok({local}Checked) ->\n'])
+        lines.extend([f'{indent}bind {result_name}: Result[{annotation}, {refinement}.CheckError] <- {refinement}.check(value: {value})\n',
+                      f'{indent}match {result_name} with\n',
+                      f'{indent}  case Result.Error({error_local}) -> {error_name}({codec}.ConversionError(path: {path}, expected: {refinement}.CheckError.expected({error_local}), found: {found}, reason: "refinement not satisfied"))\n',
+                      f'{indent}  case Result.Ok({checked}) ->\n'])
         closing.append(indent + 'end match\n')
         indent += '    '
-        lines.append(f'{indent}bind {local}: {annotation} <- {local}Checked\n')
+        lines.append(f'{indent}{keyword} {local}: {annotation} <- {checked}\n')
 
     keys = target['config']['json'].get('keys', {})
-    reserved = refined_decode_reserved(target)
-    field_locals = decode_locals(target, reserved)
-    for index, field in enumerate(target['fields']):
-        local, ty = field_locals[index], field['type']['_tree']
-        raw_value = f'{raw_name}.{field["name"]}(raw)'
+    visible_parameters = ('value',)
+    for field in target['fields']:
+        local, ty = field['name'], field['type']['_tree']
+        keyword = 'shadow' if local == 'value' else 'bind'
+        raw_value = f'{raw_name}.{field["name"]}({raw_value_name})'
         if ty['tag'] == 'refined':
             # 通常decode済みでも、found は元のJSONの種類を報告する。
             # Rawの再encodeは利用者のcustom変換を再実行するため使わない。
             key = string_literal(keys.get(field['name'], field['name']))
-            found = (f'(match {js}.get(value: value, k: {key}) with\n'
-                     f'case Option.Some(original) -> {codec}.kind(original)\n'
+            found = (f'(match {js}.get(value: {source}, k: {key}) with\n'
+                     f'case Option.Some({original}) -> {codec}.kind({original})\n'
                      'case Option.None -> "missing"\nend match)')
-            # 篩の束縛名は、前の欄の局所を捕えないように、また関数の引数と同じ名前（E0341）に
-            # ならないように改名する。
-            check(raw_value, template.annotation(ty, preceding, _DECODE_PARAMETERS), local,
-                  f'[{codec}.PathPart.Field({key})]', found)
+            # 束縛名は、引数 `value` がまだ見える所でその名前と同じなら改名する（E0341）。
+            # `shadow value` の注釈は、左の名前が入る前に読むので、引数がまだ見える。
+            annotation = template.annotation(ty, preceding, visible_parameters, names.fields)
+            check(raw_value, annotation, local, names.choose(local + 'Result'),
+                  names.choose(local + 'Checked'), f'[{codec}.PathPart.Field({key})]', found, keyword)
         else:
-            lines.append(f'{indent}bind {local}: {template.type_name(ty)} <- {raw_value}\n')
+            lines.append(f'{indent}{keyword} {local}: {template.type_name(ty)} <- {raw_value}\n')
+        if local == 'value':
+            visible_parameters = ()
         preceding.append(local)
     fields = ', '.join(f'{f["name"]}: {local}' for f, local in zip(target['fields'], preceding))
-    lines.append(f'{indent}bind deriveRecord <- {base_name}({fields})\n')
-    value = 'deriveRecord'
+    value = names.choose('deriveRecord')
+    lines.append(f'{indent}bind {value} <- {base_name}({fields})\n')
     if 'recordPredicate' in target:
-        annotation = base_name + '{deriveWhole | ' + template.predicate(target['recordPredicate'], 'deriveWhole') + '}'
-        check(value, annotation, 'deriveRecordChecked', '[]', f'{codec}.kind(value)')
-        value = 'deriveRecordChecked'
+        whole = names.choose('deriveWhole')
+        checked = names.choose('deriveRecordChecked')
+        annotation = base_name + '{' + whole + ' | ' + template.predicate(target['recordPredicate'], whole) + '}'
+        check(value, annotation, checked, names.choose(checked + 'Result'), names.choose(checked + 'Checked'),
+              '[]', f'{codec}.kind({source})')
+        value = checked
     if 'aliasType' in target:
-        check(value, name, 'deriveAlias', '[]', f'{codec}.kind(value)')
-        value = 'deriveAlias'
+        alias = names.choose('deriveAlias')
+        check(value, name, alias, names.choose(alias + 'Result'), names.choose(alias + 'Checked'),
+              '[]', f'{codec}.kind({source})')
+        value = alias
     lines += [f'{indent}Result.Ok({value})\n', *reversed(closing), '  end match\nend function\n']
     return Generated(''.join(lines), (encode, decode, raw_name, raw_decode, error_name, *adapter_names))
 
