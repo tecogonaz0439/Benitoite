@@ -548,8 +548,67 @@ fn every_way_a_run_ends_writes_one_profile_with_the_unchanged_exit_status() {
     }
 }
 
+// `FIB` の時間の標本の列の名前を確かめる。タスクの走っていない境の回収は `<gc>` の枠だけの列に記し
+// （設計書 02-08「Profiler sampling」の「Collection outside a task」）、安全点の回収は列の葉に `<gc>` を一つ足す
+// （同「Collection」）。ほかの枠は `main` から始まる呼出しの列で、`main`・`fib` と、切った所の `<truncated m>`
+// だけである（06-01「Profiler options」）。どの構成でも回収は起こりうるので、構成で分けない。
+fn check_fib_sample_stack(frames: &[&str]) -> Result<(), &'static str> {
+    if frames == ["<gc>"] {
+        return Ok(());
+    }
+    let body = frames.strip_suffix(&["<gc>"][..]).unwrap_or(frames);
+    if body.first() != Some(&"main") {
+        return Err("the stack neither starts at `main` nor is `<gc>` alone");
+    }
+    // 途中や二つ目の `<gc>` も、ここで知らない名前として断る。
+    if body.iter().all(|name| {
+        *name == "main"
+            || *name == "fib"
+            || (name.starts_with("<truncated ") && name.ends_with('>'))
+    }) {
+        Ok(())
+    } else {
+        Err("the stack has a frame other than `main`, `fib`, `<truncated m>`, and a `<gc>` leaf")
+    }
+}
+
+fn assert_fib_sample_stack(frames: &[&str], context: &str) {
+    if let Err(reason) = check_fib_sample_stack(frames) {
+        panic!("{context}: {reason}: {frames:?}");
+    }
+}
+
+#[test]
+fn the_fib_sample_stack_check_accepts_only_the_collection_shapes() {
+    for (frames, accepted) in [
+        (&["<gc>"][..], true),
+        (&["main"][..], true),
+        (&["main", "fib", "fib"][..], true),
+        (&["main", "fib", "<gc>"][..], true),
+        (&["main", "<truncated 3>", "fib", "<gc>"][..], true),
+        (&[][..], false),
+        (&["<gc>", "<gc>"][..], false),
+        (&["<gc>", "main"][..], false),
+        (&["main", "<gc>", "fib"][..], false),
+        (&["main", "fib", "<gc>", "<gc>"][..], false),
+        (&["fib", "fib"][..], false),
+        (&["fib", "<gc>"][..], false),
+        (&["main", "List.map"][..], false),
+        (&["main", "<truncated 3"][..], false),
+        (&["main", "<task>"][..], false),
+    ] {
+        assert_eq!(
+            check_fib_sample_stack(frames).is_ok(),
+            accepted,
+            "{frames:?}"
+        );
+    }
+}
+
 #[test]
 fn a_sampled_run_writes_consistent_stacks_and_folded_lines() {
+    // 列の名前は 02-08「Profiler sampling」の「Collection」と「Collection outside a task」に従う
+    // （`check_fib_sample_stack`）。
     let directory = TestDirectory::new();
     directory.write("fib.bnt", FIB);
     for frames in ["8", "256", "4096"] {
@@ -566,16 +625,26 @@ fn a_sampled_run_writes_consistent_stacks_and_folded_lines() {
         assert_eq!(exit_code(&output), 0, "{output:?}");
         let profile = read_profile(directory.path());
         assert_profile_shape(&profile, &max_frames);
-        let names: Vec<&str> = profile["frames"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|frame| frame["name"].as_str().unwrap())
-            .collect();
-        // 標本の全ての列は `main` から始まる。
+        let frame_table = profile["frames"].as_array().unwrap();
         for stack in profile["samples"]["stacks"].as_array().unwrap() {
-            let first = stack["frames"][0].as_u64().unwrap();
-            assert_eq!(names[usize::try_from(first).unwrap()], "main", "{stack}");
+            let indices: Vec<usize> = stack["frames"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|index| usize::try_from(index.as_u64().unwrap()).unwrap())
+                .collect();
+            let names: Vec<&str> = indices
+                .iter()
+                .map(|&index| frame_table[index]["name"].as_str().unwrap())
+                .collect();
+            assert_fib_sample_stack(&names, &format!("{max_frames}: {stack}"));
+            // `<gc>` の枠は種類が `gc` で、行を持たない。
+            for (position, &index) in indices.iter().enumerate() {
+                if names[position] == "<gc>" {
+                    assert_eq!(frame_table[index]["kind"], "gc", "{max_frames}: {stack}");
+                    assert!(stack["lines"][position].is_null(), "{max_frames}: {stack}");
+                }
+            }
         }
         let output = profiled(
             directory.path(),
@@ -594,13 +663,8 @@ fn a_sampled_run_writes_consistent_stacks_and_folded_lines() {
         for line in text.split_terminator('\n') {
             let (sequence, weight) = line.rsplit_once(' ').unwrap();
             assert!(weight.parse::<u64>().unwrap() > 0, "{line}");
-            assert!(sequence.starts_with("main"), "{line}");
-            assert!(
-                sequence
-                    .split(';')
-                    .all(|name| name == "main" || name == "fib" || name.starts_with("<truncated ")),
-                "{line}"
-            );
+            let names: Vec<&str> = sequence.split(';').collect();
+            assert_fib_sample_stack(&names, &format!("{max_frames}: {line}"));
             // 名前の並びが同じ列は一行に合わさり、行は辞書順に並ぶ。
             assert!(sequences.insert(sequence.to_owned()), "{line}");
             assert!(previous.is_none_or(|previous| previous < line), "{line}");
