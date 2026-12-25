@@ -301,6 +301,7 @@ fn observe_files(
                     ..HeapConfig::default()
                 },
                 dev_panic_after_first_write: false,
+                profiler: None,
             },
         );
         if let Some(script) = script {

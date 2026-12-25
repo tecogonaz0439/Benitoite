@@ -39,7 +39,7 @@ use crate::runtime::{
 use crate::vm::{DeadlockWaitKind, FrameRecord, InstrRef, SpawnRecord, StopInfo};
 use benitoite_core::base::{SourceKind, Span};
 use benitoite_core::builtin_catalog::builtin_decl;
-use benitoite_core::bytecode::program::{CompiledProgram, ProtoIdx, ProtoOrigin};
+use benitoite_core::bytecode::program::{BuiltinRefIdx, CompiledProgram, ProtoIdx, ProtoOrigin};
 use benitoite_core::diag::codes::{self, fill_template};
 use benitoite_core::diag::internal::{FaultThread, UNKNOWN_LOCATION, internal_diagnostic};
 #[cfg(test)]
@@ -530,6 +530,18 @@ fn spawn_builtin_name(program: &CompiledProgram, at: InstrRef) -> Result<&'stati
     Ok(decl.name)
 }
 
+/// 組み込みの関数の参照の修飾した名前（`List.sort`、`Console.writeLine`。設計書 06-01「Run profile」の組み込みの
+/// 関数の葉）。呼出しの履歴が示す名前と同じにする（設計書 02-07「Prototype names and origin kinds」）。組み込みの
+/// エフェクトの操作の既定の本体なら、操作の名前（`Process.exit`。呼出しの履歴の節の枠と、値として渡した操作の枠が
+/// 使う `OpInfo::name`）、ほかは組み込みの関数を値として渡した枠と同じ宣言の名前である。参照か宣言が無ければ `None`。
+pub fn builtin_name(program: &CompiledProgram, builtin: BuiltinRefIdx) -> Option<&str> {
+    let builtin = program.builtin(builtin)?;
+    if let Some(op) = builtin.op {
+        return Some(program.op(op)?.name.as_str());
+    }
+    Some(builtin_decl(builtin.id)?.name)
+}
+
 fn task_origins(
     program: &CompiledProgram,
     records: &[SpawnRecord],
@@ -737,6 +749,7 @@ mod tests {
         FrameRecord {
             proto: ProtoIdx(proto),
             call_site,
+            pc: 0,
         }
     }
 

@@ -1,12 +1,12 @@
 # 型検査器
 
-> この文書は、[英語版](../../../design/02-impl/02-05-typechecker.md)（`docs/design/02-impl/02-05-typechecker.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-05-typechecker.md`（blob `3cf4d4de306d3d4ccd644f3545e538dcd89cca69`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/02-impl/02-05-typechecker.md)（`docs/design/02-impl/02-05-typechecker.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-05-typechecker.md`（blob `e45170f19edc9bddea72679bd8bbfe65f05ed1e0`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
 制約生成と単一化（unification）、型クラス解決と辞書挿入、エフェクト検査。
 
-本章は、初回リリース版（first release）（[ロードマップ](../00-overview/00-03-roadmap.md)）と、その後に加えた幅付きの数（sized numeric type）と篩型（refinement type）の型検査（type checking）を定める。対象は、宣言の検査、定数（constant）の検査と評価、型とエフェクト（effect）の推論、型クラスの制約（type class constraint）の解決（どの辞書を渡すかの決定）、パターンマッチ（pattern matching）の検査（網羅性、選ばれない分岐（unreachable branch）、必ず照合するパターン（irrefutable pattern））、リテラルの範囲の検査、`main` の検査、警告である。決めた辞書を引数として加える変換は、脱糖（desugaring）の段が行う（[中間表現と脱糖](02-06-ir-and-lowering.md)）。
+本章は、初回リリース版（first release）（[ロードマップ](../00-overview/00-03-roadmap.md)）と、その後に加えた幅付きの数（sized numeric type）と篩型（refinement type）の型検査（type checking）を定める。対象は、宣言の検査、定数（constant）の検査と評価、型とエフェクト（effect）の推論、型クラスの制約（type class constraint）の解決（どの辞書を渡すかの決定）、パターンマッチ（pattern matching）の検査（網羅性、選ばれない分岐（unreachable branch）、必ず照合するパターン（irrefutable pattern））、リテラルの範囲の検査、`main` の検査、警告、検査のプロファイリングの測りである。決めた辞書を引数として加える変換は、脱糖（desugaring）の段が行う（[中間表現と脱糖](02-06-ir-and-lowering.md)）。
 
 ## 前提
 
@@ -1032,6 +1032,12 @@ Result の対象の失敗型と関数の戻り値の失敗型は、第二相で�
 【決定】型検査（type checking）の出力は、採用した試行と経路の葉ごとに判定結果と会計を残す。使用量の `usage.limit` と `limit.value` は打ち切った葉でも一致する。採らなかった試行は採用した葉の集計には含めないが、実行した問い合わせ（query）は全問い合わせの会計に含める。sort の不一致からの回復中は、実行済みの問い合わせ（query）が一件以上なら義務と結果を同じ番号で残し、葉を採用せず診断（diagnostic）も重ねない。採らなかった試行でも、証明書（proof certificate）が独立検査に拒否されたときは内部エラー（internal error。終了状態（exit status） 3）とする。候補の述語で行った照会（結合の候補と推論の反復）は候補の照会とし、全照会の会計 `work` には数える（結合の候補は結合ごとに一つ、推論は本体の推論の回ごとに一つの要素とする）が、`conditions`・`maxUsed`・`totalUsed` には数えない。開発用の `conditionDetails.attempts` の行にだけ `candidateQuery` を `true` として付け、本体の最後の照会には付けない。結果を捨てて最終の出力へ移さない検査の回の照会（推論の前の検査や、四度目に替えられる三度目の検査など）は、これまでどおり `work` に入れない。
 
 パイプラインは保存した葉を `CheckResult.proof_steps` に集計し、`typecheck_started` で型検査（type checking）の未着手と件数 0 を区別する。依存の別名（dependency alias）と、各依存の関数が属する依存パッケージの行の位置も検査報告へ渡す。報告の描画では `proof_steps_value` がソース表から関数の位置を得る。位置を引けなければ内部エラーとし、不明な位置を補わない。上限の描画は `limits_value(limits: &EffectiveLimits) -> Value` が行う。集計の欄と null の扱いは [CLI](../06-tooling/06-01-cli.md#main-の非実行の検査報告) に従う。
+
+### 検査のプロファイリング
+
+【決定】プロファイラ（profiler）で測るとき（[CLI](../06-tooling/06-01-cli.md#プロファイラ)の「プロファイラ」）、パイプラインは段ごとの時間を測り、`check` では型検査器（type checker）が本体ごとの時間も測る。`benitoite-core` は自分で時計を読まない。呼ぶ側が検査の入口に時計の口を渡し、CLI は単調な時計を読む口を渡す。時計が無ければ時間を読まず、段と本体の境ごとの費用は分岐一つである。理由: 検査器がホストの時計に依存しないので、時計の無い環境でも使えるためである。
+
+【決定】本体の時間は、上の「検査の単位と手順」の手順 5 でその本体の検査を始めてから終えるまでとし、本体の文脈を共有するラムダ（lambda）・ガード（guard）・`lazy` の本体・ハンドラ（handler）の節を含む。トップレベルの定数（constant）は種類が定数の本体として測る。その時間は手順 4 の初期化式の検査と評価であり、その歩数は初期化式の義務と問い合わせ（proof query）の歩数で、その定義の束縛は定数である。標準ライブラリの本体には標準ライブラリの本体である印を付ける。本体ごとの歩数は、今の会計を変えずに会計から取る。各義務の採用した葉の歩数は定義の束縛（`RefineOutcome::def`）ごとに足し、会計に数える各問い合わせ（proof query。採らなかった試行と候補の照会を含む）にはその問い合わせを行った本体の定義の束縛も記録して、全問い合わせの `work` の数を本体ごとに分けられるようにする。歩数の最も多い採用した葉の上位 20 を、その義務の位置・判定の種類・選んだ上限とともに残す。行は、会計がすべての義務と問い合わせ（proof query）に記録する定義の束縛を鍵にするので、標準ライブラリの外の本体ごとの数の和は、検査報告の合計と等しい。候補の述語のために検査が回を繰り返すとき、いくつもの回で検査した本体の時間はそれらの時間の和とし、歩数は検査報告と同じく最終の会計の歩数とする。測っても、検査の型・診断（diagnostic）・歩数・報告の欄は変わらない。
 
 ### 篩の検査の診断コード
 

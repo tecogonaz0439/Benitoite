@@ -342,8 +342,13 @@ fn prepare_all(
             let Some(target) = context.targets.get_mut(index) else {
                 break;
             };
-            let (prepared, batch) =
-                docs::prepare(&target.selected.entry, &check, PrepareMode::Inspect, None)?;
+            let (prepared, batch) = docs::prepare(
+                &target.selected.entry,
+                &check,
+                PrepareMode::Inspect,
+                None,
+                None,
+            )?;
             target.docs = Some(batch);
             if record_target(context, args, index, prepared)?.is_break() {
                 break;

@@ -55,6 +55,7 @@ pub mod ctx;
 pub mod slot;
 pub mod stats;
 pub mod trace;
+mod trigger;
 pub mod value;
 
 #[cfg(not(feature = "heap-safe"))]
@@ -70,7 +71,7 @@ mod collection_tests;
 pub use build::{CheckedLen, StrBuf};
 pub use ctx::{BytesArg, Heap, NoGcCtx, SlotOps, StrArg, ValueCtx};
 pub use slot::{RootIdx, RootStack, Slot};
-pub use stats::{HeapConfig, HeapFault, HeapFaultKind, HeapStats};
+pub use stats::{HeapConfig, HeapFault, HeapFaultKind, HeapSignals, HeapStats};
 pub use trace::{Discard, Discarder, Trace, Tracer};
 pub use value::{
     CtorTag, Epoch, FieldsKind, HostData, ObjId, ObjKind, ObjRef, OpaqueData, ResourceId, Value,

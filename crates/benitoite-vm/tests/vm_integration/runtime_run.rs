@@ -651,6 +651,7 @@ fn environment() -> RunEnv {
         vm: VmConfig::default(),
         heap: HeapConfig::default(),
         dev_panic_after_first_write: false,
+        profiler: None,
     }
 }
 // 関門: VM で捕えた仕事の panic を VM のスレッドと報告する退行を、実行の結果で捕まえる。

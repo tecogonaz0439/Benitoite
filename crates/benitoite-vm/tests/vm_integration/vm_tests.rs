@@ -315,10 +315,11 @@ fn arithmetic_stops_preserve_instruction_and_frames() {
         assert_eq!(info.stop, Stop::Runtime(expected));
         assert_eq!(info.at, Some(InstrRef { proto: main, pc: 2 }));
         assert_eq!(
-            info.frames,
+            call_frames(&info.frames),
             vec![FrameRecord {
                 proto: main,
-                call_site: None
+                call_site: None,
+                pc: 0
             }]
         );
     }
@@ -1340,15 +1341,17 @@ fn caller_registers_and_frame_function_keep_their_values_and_release_them() {
                 })
             );
             assert_eq!(
-                info.frames,
+                call_frames(&info.frames),
                 vec![
                     FrameRecord {
                         proto: captured,
-                        call_site: Some(InstrRef { proto: main, pc: 5 })
+                        call_site: Some(InstrRef { proto: main, pc: 5 }),
+                        pc: 0
                     },
                     FrameRecord {
                         proto: main,
-                        call_site: None
+                        call_site: None,
+                        pc: 0
                     }
                 ]
             );
@@ -2374,4 +2377,12 @@ end effect
 function main()"#,
     );
     assert_range_observation(&source, "[\"/a/**\"][\"/b/**\"]", "[\"/b/**\"][\"/a/**\"]");
+}
+
+// 呼出しの履歴の材料として比べる欄（原型と呼んだ命令）だけを残す。保存した位置はプロファイラの列だけが読む。
+fn call_frames(frames: &[FrameRecord]) -> Vec<FrameRecord> {
+    frames
+        .iter()
+        .map(|frame| FrameRecord { pc: 0, ..*frame })
+        .collect()
 }

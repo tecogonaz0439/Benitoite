@@ -182,7 +182,7 @@ pub(in crate::external) fn call<'e>(
         runtime.stats.as_ref(),
     )?;
     // bump 確保と純粋なゲストの状態を次の呼び出しへ残さない。
-    let mut store = new_store(&runtime.engine, limits)?;
+    let mut store = new_store(&runtime.engine, limits, runtime.measure_guest)?;
     let result = (|| {
         let instance = runtime
             .adapter_linker
@@ -203,7 +203,10 @@ pub(in crate::external) fn call<'e>(
             .get_typed_func::<(&[u8],), (Vec<u8>,)>(&mut store, export)
             .map_err(internal)?;
         // call は post-return まで行う。失敗後の再呼び出しと手動の後処理はしない。
-        let (output,) = function.call(&mut store, (&input.bytes,)).map_err(|e| {
+        let (output,) = crate::external::runtime::timed(&mut store, |store| {
+            function.call(store, (&input.bytes,))
+        })
+        .map_err(|e| {
             if let Some(report) = reported_failure(&e) {
                 if let Some(usage) = usage {
                     usage.adapter_failure = Some(*report);
@@ -238,6 +241,9 @@ pub(in crate::external) fn call<'e>(
         }
     })();
     record_store(usage, &store, limits, 0)?;
+    runtime.guest_nanos = runtime
+        .guest_nanos
+        .saturating_add(crate::external::runtime::take_guest(&mut store));
     result
 }
 

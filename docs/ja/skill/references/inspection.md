@@ -1,6 +1,6 @@
 # 実行前の検査
 
-> この文書は、[英語版](../../../../crates/benitoite-cli/skill/references/inspection.md)（`crates/benitoite-cli/skill/references/inspection.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/references/inspection.md`（blob `1b4d6069a3c92f8981263b15ac3f8e9f56a19743`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../../../crates/benitoite-cli/skill/references/inspection.md)（`crates/benitoite-cli/skill/references/inspection.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/references/inspection.md`（blob `9270b7c659006ec23384cbd09e09b5ea922e0a41`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 ハーネスは検査報告を使い、実行前に宣言したエフェクトを利用者へ説明する。編集中は通常の `benitoite check main.bnt` または実行しない `benitoite test --check tests/` を使い、診断を直す。検査を通ったら、確認の直前に一つの JSON 報告を得る。報告を調べ、Skill の確認の規則に従って宣言したエフェクトを利用者へ説明し、受理した集合を実行へ渡す。
 
@@ -14,7 +14,7 @@ benitoite test --allow-effects=Assert.Check,File.Read tests/
 
 上の許す集合は例であり、実際のプログラムを見直した集合を使う。純粋な実行には `benitoite run --allow-effects= pure.bnt` と書く。オプションを省略するとエフェクト上限を掛けない。`run` のオプションはスクリプトのパスより前に置き、後続の引数はスクリプトに渡す。`test` のオプションはパスの後にも置ける。
 
-版の問い合わせは後続の引数を受けず、`schemaVersion: 1`、`kind: "version"`、`name`、`version`、`unicodeVersion`、`build`、`formats`、`loaderEnvironment` を持つ一つの JSON オブジェクトを返す。リリース番号から対応機能を推測せず、必要な形式のキーと理解できる整数の版を要求する。現在の形式のキーは `version`、`diagnostics`、`testResults`、`checkReport`、`testCheckReport`、`effectLimit`、`loaderEnvironment`、`skillList`、`skillDocument`、`sourcePaths`、`importRoot`、`httpProxy` で、testCheckReport と testResults は `[1,2]`、ほかは `[1]` を持つ。既存の診断とテスト結果の JSON Lines には、スキーマの欄や先頭の版の行を加えない。その形式には die の診断とテストの `failure.die` を含む。`effectLimit` はオプションとその診断の契約の版を表し、新しい出力オブジェクトではない。`sourcePaths` は、ルートディレクトリ（root directory）の下のモジュール（module）を、ルートディレクトリの表示名にルートディレクトリからの相対パスをつないだパスで示し、一回の起動の中では、同じルートディレクトリを持つどの入口（entry point）から取り込んでも、同じモジュール（module）が同じ表示のパス（display path）になることを表す。`importRoot` は、`check`・`test`・`test --check`・`run` が `--root=<ディレクトリ>` を受け付け、ファイルを、そのディレクトリをルートディレクトリ（root directory）とするプロジェクトの入口（project entry）として扱うことを表す。ルートディレクトリの `package.bnt`、`project` の入口の形（entry form）、`--root` に書いた文字列から作る表示のパス（display path）を使う。`httpProxy` は、`run` と実行する `test` が `--http-proxy=<URL>` を受け付け、すべての HTTP のクライアントの接続をその proxy に通すことを表す。未知の形式・状態・エフェクトは未対応であり、成功や空集合として扱わない。
+版の問い合わせは後続の引数を受けず、`schemaVersion: 1`、`kind: "version"`、`name`、`version`、`unicodeVersion`、`build`、`formats`、`loaderEnvironment` を持つ一つの JSON オブジェクトを返す。リリース番号から対応機能を推測せず、必要な形式のキーと理解できる整数の版を要求する。現在の形式のキーは `version`、`diagnostics`、`testResults`、`checkReport`、`testCheckReport`、`effectLimit`、`loaderEnvironment`、`skillList`、`skillDocument`、`sourcePaths`、`importRoot`、`httpProxy`、`runProfile`、`checkProfile` で、testCheckReport と testResults は `[1,2]`、ほかは `[1]` を持つ。既存の診断とテスト結果の JSON Lines には、スキーマの欄や先頭の版の行を加えない。その形式には die の診断とテストの `failure.die` を含む。`effectLimit` はオプションとその診断の契約の版を表し、新しい出力オブジェクトではない。`sourcePaths` は、ルートディレクトリ（root directory）の下のモジュール（module）を、ルートディレクトリの表示名にルートディレクトリからの相対パスをつないだパスで示し、一回の起動の中では、同じルートディレクトリを持つどの入口（entry point）から取り込んでも、同じモジュール（module）が同じ表示のパス（display path）になることを表す。`importRoot` は、`check`・`test`・`test --check`・`run` が `--root=<ディレクトリ>` を受け付け、ファイルを、そのディレクトリをルートディレクトリ（root directory）とするプロジェクトの入口（project entry）として扱うことを表す。ルートディレクトリの `package.bnt`、`project` の入口の形（entry form）、`--root` に書いた文字列から作る表示のパス（display path）を使う。`httpProxy` は、`run` と実行する `test` が `--http-proxy=<URL>` を受け付け、すべての HTTP のクライアントの接続をその proxy に通すことを表す。`runProfile` と `checkProfile` は、`--profiler-output` が書くプロファイルを表す（[プロファイリング](#プロファイリング)を参照）。未知の形式・状態・エフェクトは未対応であり、成功や空集合として扱わない。
 
 ビルドの欄は `commit`、`dirty`、`target`、`provenance: {commit, dirty}` である。コミットが不明なら `null`、dirty は真偽値または `null` であり、`null` は不明を表す。dirty は自動採取せず、ビルドの入力を省略した場合の由来は `notCollected` となる。ビルド時に明示した `BENITOITE_BUILD_COMMIT`（40 桁または 64 桁の完全な十六進 ID か `unknown`）と `BENITOITE_BUILD_DIRTY`（`true`、`false`、`unknown`）はそれぞれ独立に優先し、由来は `environment` となる。それ以外では、利用できる場合に Git でコミットを調べ、由来は `git` または `unknown` となる。target は Cargo から得る。実行時の環境変数の変更は、埋め込んだ情報を変えない。
 
@@ -26,7 +26,7 @@ benitoite test --allow-effects=Assert.Check,File.Read tests/
 
 版 1 の報告の `proofSteps.functions[]` には、`@proofSteps(n)` が付いたトップレベルの関数と実装メソッドが含まれる。同名の `symbol` は `location` にある宣言名の位置で区別し、依存の行は `alias` で対応付ける。`limit.source: "function"` は属性から選んだ値である。これとは別の `limits` は実行の設定を示し、未解決なら null とする。E0475 は問い合わせ一件の手数での打ち切りであり、係数が表現できない E0481 に対して手数を増やす必要はない。同じ対象、入力、指定で実行前の確認が出る場合は、検査報告と同じ選択済みの上限と会計を示す。
 
-`--report=json` は `=` を必須とし、ほかの値を受けず、標準出力へ一つの UTF-8 の JSON オブジェクトと末尾の LF を書く。警告と認識した使い方の誤りを含め、診断はその中に入れ、標準エラー出力には重ねない。`--diagnostics=json` を加えても JSON Lines は増えず、明示した `--diagnostics=text` は報告モードと併用できない。報告を付けない `test --check` は、標準エラー出力に診断だけを書き、標準出力は空となる。`test --check` は、既定値の指定であっても、`--allow-effects`、`--max-call-stack`、`--preflight`、`--http-proxy`、`--work`、`--tmp`、`--secrets`、すべての `--wasm-*` オプションを拒否する。`--check` のない `test --report=json`、および `run` や `fmt` での報告の指定は使い方の誤りとなる。
+`--report=json` は `=` を必須とし、ほかの値を受けず、標準出力へ一つの UTF-8 の JSON オブジェクトと末尾の LF を書く。警告と認識した使い方の誤りを含め、診断はその中に入れ、標準エラー出力には重ねない。`--diagnostics=json` を加えても JSON Lines は増えず、明示した `--diagnostics=text` は報告モードと併用できない。報告を付けない `test --check` は、標準エラー出力に診断だけを書き、標準出力は空となる。`test --check` は、既定値の指定であっても、`--allow-effects`、`--max-call-stack`、`--preflight`、`--http-proxy`、`--work`、`--tmp`、`--secrets`、すべての `--wasm-*` オプション、すべての `--profiler-` のオプションを拒否する。`--check` のない `test --report=json`、および `run` や `fmt` での報告の指定は使い方の誤りとなる。
 
 検査報告を確認済みの集合として使う前に、完全な単一の JSON オブジェクト、既知の `schemaVersion` と `kind`、`status: "ok"`、`complete: true`、終了状態 0 を要求する。各欄は次のように解釈する。
 
@@ -122,3 +122,15 @@ main では、報告の集計と対象の集計は等しい。doc テストで�
 実行前に、実行する全例の準備と許す集合の照合を終える。実行は docExample 行、発見したモード別の数と ignoredBlocks を持つ docSummary、最終の testSummary を出力する。最終集計は通常のテスト関数と完了した例を数え、複数の @test を含む例も一件と数える。取り込んだ文書や標準文書は再帰的に集めない。各例は独立した状態と空の標準入力で実行する。
 
 Log は正規の原子的エフェクト名であり、--allow-effects に指定できる。IO.All、Console.Write、HTTP のどれにも含まれない。無効なログのレベルから宣言上限の Log を取り除くことはない。完全なハンドラで処理した後も、宣言した上限に従って許可を照合する。
+
+## プロファイリング
+
+スクリプトが遅い理由やメモリを多く使う理由を利用者に尋ねられたら、`run`、実行する `test`、`check` に `--profiler-output=<path>` を付ける。プロファイルは `benitoite` が書く測りの記録であり、スクリプトの操作ではない。そのため、エフェクトを足す必要はなく、出力も終了状態も変わらない。プロファイラを付けてもプログラムは実行するので、実行するときと同じ了承を得る。
+
+```sh
+benitoite run --allow-effects=Console.Write --profiler-output=p.json main.bnt
+benitoite test --profiler-output=t.json --profiler-sampling=calls tests/
+benitoite check --profiler-output=c.json main.bnt
+```
+
+`formats.runProfile` か `formats.checkProfile` の版 1 を要求する。実行のプロファイル（`kind: "runProfile"`）は、`frames`（ソースと行を持つ関数の名前）、`summary`（`self` と `total` の標本の重みを持つ最大 30 の枠）、`samples.stacks`、`waits`、`allocations`、`operations`、`externals`、`totals`、`stages` を持つ。検査のプロファイル（`kind: "checkProfile"`）は、`stages`、`bodies`（検査した本体ごとの時間と篩の証明の歩数）、`topLeaves`（歩数の最も多い 20 の証明の葉）を持つ。時間は `summary` から、遅い検査は `bodies` と `topLeaves` から読み始める。`--profiler-sampling=calls` は、決定的なプログラムのどの実行でも同じ標本を出す。既定の `time` の形は経過した時間に従う。ほかの `--profiler-` のオプションは `--profiler-output` を必要とする。`check` が受け付けるのは `--profiler-output` と `--profiler-format=json` だけであり、`test --check` は全ての `--profiler-` のオプションを拒否する。`--profiler-format=folded` は、JSON の代わりに FlameGraph 用のスタックを書く。割当ての標本は、割り当てたバイトの累計を見積もるもので、まだ使っているメモリの量ではない。folded stacks は標本のスタックだけを持ち、待ちも割当ても持たない。末尾呼び出しは呼んだ側の枠を置き換えるので、末尾再帰で書いたループは一つの枠になる。

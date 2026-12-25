@@ -46,6 +46,9 @@ pub struct PathArgs {
     /// `--http-proxy=<URL>`（実行する test だけ）。HTTP のクライアントの接続をこのプロキシに必ず通す
     /// （設計書 06-01「Options」、03-09「Client」）。
     pub http_proxy: Option<HttpProxy>,
+    /// 実行する test の `--profiler-` のオプション。組み合わせまで確かめた指定で、
+    /// `--profiler-output` が無ければ `None`（設計書 06-01「Profiler options」）。
+    pub profiler: Option<crate::cli::profiler::Profiler>,
     /// 与えた順のパス（一つ以上）
     pub paths: Vec<PathBuf>,
 }
@@ -92,6 +95,7 @@ pub fn parse_path_args(tool: PathTool, args: Vec<OsString>) -> Result<PathArgs, 
         root: None,
         http_proxy: None,
         paths: Vec::new(),
+        profiler: None,
     };
     let mut seen: Vec<String> = Vec::new();
     for arg in args {
@@ -121,6 +125,7 @@ pub fn parse_path_args(tool: PathTool, args: Vec<OsString>) -> Result<PathArgs, 
                         | "--root"
                         | "--http-proxy"
                 ) || RegistrationOption::from_name(name).is_some()
+                    || crate::cli::profiler::is_option(name)
                 {
                     text::OPTION_NOT_FOR_COMMAND
                         .replace("{name}", name)
@@ -250,8 +255,10 @@ fn parse_test_options(
         root: None,
         http_proxy: None,
         paths: Vec::new(),
+        profiler: None,
     };
     let mut wasm = crate::cli::WasmOptions::default();
+    let mut profiling = crate::cli::profiler::ProfilerArgs::default();
     let mut seen = std::collections::BTreeSet::new();
     let mut detail = None;
     let mut report = None;
@@ -294,6 +301,7 @@ fn parse_test_options(
                     | "--root"
                     | "--http-proxy"
             ) && !(accept_wasm && crate::cli::WasmOptions::accepts(name))
+                && !crate::cli::profiler::is_option(name)
             {
                 return Err(
                     cli_text::UNKNOWN_OPTION.replace("{name}", crate::cli::usage_argument(&value))
@@ -304,6 +312,9 @@ fn parse_test_options(
             }
             if crate::cli::WasmOptions::accepts(name) {
                 return wasm.parse(name, setting);
+            }
+            if crate::cli::profiler::is_option(name) {
+                return profiling.parse(name, setting);
             }
             match (name, setting) {
                 ("--diagnostics", Some("text")) => parsed.diagnostics = DiagFormat::Text,
@@ -399,6 +410,20 @@ fn parse_test_options(
             .find(|name| RegistrationOption::from_name(name).is_some())
         {
             detail.get_or_insert_with(|| text::OPTION_NOT_FOR_CHECK.replace("{name}", name));
+        }
+        // 既定の値を明示しても断る（設計書 06-01「`test` command line (first release)」）。
+        if let Some(name) = crate::cli::profiler::NAMES
+            .into_iter()
+            .find(|name| seen.contains(*name))
+        {
+            detail.get_or_insert_with(|| text::OPTION_NOT_FOR_CHECK.replace("{name}", name));
+        }
+    } else {
+        match profiling.finish(crate::cli::profiler::ProfiledCommand::Run) {
+            Ok(profiler) => parsed.profiler = profiler,
+            Err(error) => {
+                detail.get_or_insert(error);
+            }
         }
     }
     if parsed.paths.is_empty() {

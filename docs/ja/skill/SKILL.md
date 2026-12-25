@@ -1,6 +1,6 @@
 # Benitoite
 
-> この文書は、[英語版](../../../crates/benitoite-cli/skill/SKILL.md)（`crates/benitoite-cli/skill/SKILL.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/SKILL.md`（blob `c5a7ae4020cc84c974b48aa37173c5dd88ca640d`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../../crates/benitoite-cli/skill/SKILL.md)（`crates/benitoite-cli/skill/SKILL.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/SKILL.md`（blob `4693c77e150c7cafab5cc6f90dd13e14f52c0b71`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 原文の前付けを次に示す。この訳では説明用の `text` ブロックであり、実際の YAML frontmatter ではない。`{{benitoite-version}}` は英語の Skill を取得・インストールするときに置換するための印であり、この説明の写しには残す。
 
@@ -61,7 +61,9 @@ Benitoite は、静的に型付けされる関数型のスクリプト言語で�
 
 文書の例を含める場合は、検査と実行の両コマンドに --doc を付ける。testCheckReport と testResults の版 2 を要求し、通常のテストと実行する例のエフェクトの和を確認する。check/error の例は実行の許可を増やさない。四モード、公開の取り込み、不完全な結果、集計は[実行前の検査](references/inspection.md)を参照する。
 
-`test --check` は `--allow-effects`、`--max-call-stack`、`--preflight`、`--http-proxy`、`--work`、`--tmp`、`--secrets`、すべての `--wasm-*` オプションを拒否する。`--check` のない `test --report=json` は使い方の誤りである。非実行の検査は `test` や `testSummary` の行を書かない。部分結果、終了状態、実行するテストの集計を扱うときは、[実行前の検査](references/inspection.md)を読む。
+`test --check` は `--allow-effects`、`--max-call-stack`、`--preflight`、`--http-proxy`、`--work`、`--tmp`、`--secrets`、すべての `--wasm-*` オプション、すべての `--profiler-` のオプションを拒否する。`--check` のない `test --report=json` は使い方の誤りである。非実行の検査は `test` や `testSummary` の行を書かない。部分結果、終了状態、実行するテストの集計を扱うときは、[実行前の検査](references/inspection.md)を読む。
+
+スクリプトが時間やメモリをどこで使うかを調べるには、`run`、実行する `test`、`check` に `--profiler-output=<path>` を付け、[プロファイリング](references/inspection.md#プロファイリング)を読む。
 
 ## 実行の前に
 

@@ -993,6 +993,21 @@ impl HeapCore {
     pub(super) fn take_collect_signal(&self) -> bool {
         self.mode.take_collect_signal()
     }
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn take_signals(&self) -> u8 {
+        self.mode.trigger.take_signals()
+    }
+    pub(super) fn take_sample_weight(&self) -> u64 {
+        self.mode.trigger.take_sample_weight()
+    }
+    pub(super) fn sample_allocations(&self, interval: u64, seed: u32) {
+        self.mode.trigger.sample_allocations(interval, seed);
+    }
+    #[cfg(test)]
+    pub(super) fn sample_threshold(&self) -> Option<u64> {
+        self.mode.trigger.sample_threshold()
+    }
     pub(super) fn collect(&mut self, roots: &dyn Trace) {
         mode::collect(self, roots);
     }

@@ -432,6 +432,57 @@ pub(super) fn prefer_heap_fault(state: &mut RunState, ctx: &NoGcCtx<'_>, stop: S
     }
 }
 
+// 切替えの位置で印を見たときの冷たい経路。`time` の形で本当の中断の要求が無ければ標本を取って偽を返し、呼び出し側は
+// 予算を読まず変えずに同じ命令を続ける。そのほかは中断の停止の手順に入って真を返す（設計書 02-08「Profiler sampling」）。
+// 測っていないときと `calls` の形では、印は本当の中断の印なので、前と同じく停止の手順に入る。
+#[cold]
+#[inline(never)]
+pub(crate) fn flag_raised(
+    state: &mut RunState,
+    locals: Option<&LoopLocals<'_>>,
+    at: InstrRef,
+) -> Result<bool, Stop> {
+    if super::profile::sample_at_switch_point(state, at) {
+        return Ok(false);
+    }
+    super::profile::note_stop_at(state, at);
+    interrupt_call(state, locals)?;
+    Ok(true)
+}
+
+// 呼出しの前の読み取りの冷たい経路。呼び出し側の形を中断だけのときと同じ `return` 一つに保ち、振り分けのループに
+// 展開される命令を変えない。標本を取ったら枠を保存して同じ命令を初めからやり直す。やり直しは予算を読む前の位置から
+// 始まり、印は消えているので速い経路を通る（設計書 02-08「Profiler sampling」）。
+#[cold]
+#[inline(never)]
+fn switch_point_call(
+    state: &mut RunState,
+    locals: &LoopLocals<'_>,
+    at: InstrRef,
+) -> Result<Control, Stop> {
+    if super::profile::sample_at_switch_point(state, at) {
+        locals.save(state.frame_mut()?);
+        return Ok(Control::Reload);
+    }
+    super::profile::note_stop_at(state, at);
+    interrupt_call(state, Some(locals))
+}
+
+// 組込みの関数の後の読み込みで印を見たときの冷たい経路。標本を取るか、何もせずに戻る。停止の手順に入らない
+// （設計書 02-08「Profiler sampling」）。
+#[cold]
+#[inline(never)]
+fn builtin_flag_raised(state: &mut RunState, locals: &LoopLocals<'_>, instr: Instr) {
+    super::profile::sample_after_builtin(
+        state,
+        InstrRef {
+            proto: locals.proto,
+            pc: locals.pc,
+        },
+        super::profile::SampleLeaf::Builtin(BuiltinRefIdx(u32::from(instr.b()))),
+    );
+}
+
 // 中断の停止処理を通常の呼び出しへ展開しない（設計書 02-08「Task switching」）。
 #[cold]
 #[inline(never)]
@@ -636,16 +687,16 @@ pub fn execute<'p, 'e>(
             | Opcode::BuilderCopy
             | Opcode::BuilderLength => {
                 builder_instruction(ctx, proto, calls, window, instr, opcode)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::GetDict => traits::get_dict(program, window, calls, ctx, instr)?,
             Opcode::Dict => {
                 traits::dict(program, window, ctx, instr)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::Super => {
                 traits::super_dict(program, window, ctx, instr)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::Method | Opcode::TailMethod => {
                 return traits::method(program, config, state, ctx, cursor, instr);
@@ -687,7 +738,7 @@ pub fn execute<'p, 'e>(
                 }
                 let v = constant(program, &mut state.constants, ctx, k)?;
                 write(ctx, window, instr.a(), v)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::GetCap => {
                 let func = ctx.load(
@@ -704,7 +755,7 @@ pub fn execute<'p, 'e>(
             }
             Opcode::Closure => {
                 build_closure(program, ctx, window, calls, instr)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::Call | Opcode::TailCall => {
                 let func = ctx.load(reg_ref(window, instr.b())?);
@@ -791,17 +842,28 @@ pub fn execute<'p, 'e>(
                     BuiltinServices { rt },
                     state.builtins,
                 )?;
+                if let BuiltinEnd::Value = end {
+                    // 直ちに終わった組込みの関数の後の読み込み。測らないときも印を一度読む
+                    // （設計書 02-08「Profiler sampling」）。
+                    if cursor
+                        .interrupt
+                        .is_some_and(|flag| flag.load(Ordering::Relaxed))
+                    {
+                        builtin_flag_raised(state, locals, instr);
+                    }
+                    return Ok(after_alloc(state, ctx, locals));
+                }
                 return finish_builtin(state, ctx, locals, end);
             }
             Opcode::Con | Opcode::ConR => {
                 if !build_constructor(program, ctx, window, instr, opcode == Opcode::ConR)? {
                     return Ok(Control::Next);
                 }
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::List => {
                 build_list(ctx, window, instr)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::Field => {
                 let v = read_one(ctx, window, instr.b())?;
@@ -939,7 +1001,7 @@ pub fn execute<'p, 'e>(
                     .alloc_str_concat(x, y, "+")?
                     .ok_or_else(|| missing("string operand required"))?;
                 write(ctx, window, instr.a(), value)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::EqB => binary_values!(boolean_value, |x, y| Ok::<_, Stop>(Value::Bool(x == y))),
             Opcode::EqV => cold_binary(ctx, window, instr, Ok::<_, Stop>, |x, y| {
@@ -948,27 +1010,27 @@ pub fn execute<'p, 'e>(
             Opcode::AddD => {
                 let v = numeric::arithmetic(window, ctx, instr, |x, y| x.checked_add(y))?;
                 write(ctx, window, instr.a(), v)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::SubD => {
                 let v = numeric::arithmetic(window, ctx, instr, |x, y| x.checked_sub(y))?;
                 write(ctx, window, instr.a(), v)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::MulD => {
                 let v = numeric::arithmetic(window, ctx, instr, |x, y| x.checked_mul(y))?;
                 write(ctx, window, instr.a(), v)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::DivD => {
                 let v = numeric::arithmetic(window, ctx, instr, |x, y| x.checked_div(y))?;
                 write(ctx, window, instr.a(), v)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::NegD => {
                 let v = numeric::negate(window, ctx, instr)?;
                 write(ctx, window, instr.a(), v)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::EqD => {
                 let v = numeric::compare(window, ctx, instr, |order| order.is_eq())?;
@@ -1313,7 +1375,7 @@ fn finish_builtin(
             #[cfg(any(test, feature = "test-hooks"))]
             id,
         ),
-        BuiltinEnd::Value => Ok(after_alloc(state, ctx)),
+        BuiltinEnd::Value => Ok(after_alloc(state, ctx, locals)),
     }
 }
 
@@ -1327,7 +1389,11 @@ fn external_call(
     instr: Instr,
 ) -> Result<Control, Stop> {
     if cursor.interrupt.is_some_and(|f| f.load(Ordering::Relaxed)) {
-        return interrupt_call(state, Some(&cursor.locals));
+        let at = InstrRef {
+            proto: cursor.locals.proto,
+            pc: cursor.locals.pc,
+        };
+        return switch_point_call(state, &cursor.locals, at);
     }
     let operands = program
         .external_call_operands(instr)
@@ -1351,12 +1417,33 @@ fn external_call(
         .ok_or_else(|| missing("external host not provided"))?;
     state.external_started = true;
     let interrupt = state.external_interrupt.take();
+    // 測るときだけ、呼出しの時間とゲストの中の時間を測る（設計書 02-09「Profiler measurements」）。
+    let started = if state.profiler.is_some() {
+        host.measure_guest_time();
+        Some(std::time::Instant::now())
+    } else {
+        None
+    };
     let called = host.call(interrupt, &program.externals, operands.external, ctx, &args);
+    if let Some(started) = started {
+        let elapsed = started.elapsed();
+        let guest = host.take_guest_nanos();
+        let at = InstrRef {
+            proto: cursor.locals.proto,
+            pc: cursor.locals.pc,
+        };
+        super::profile::after_external(state, at, operands.external, elapsed, guest);
+    }
     // 外の関数の中で記録した不具合は、外の関数が返した結果（中断を含む）を停止の理由にする前に、先に理由にする
     // （機能 `heap-safe`）。
     #[cfg(feature = "heap-safe")]
     if let Some(stop) = heap_fault_stop(ctx) {
         return Err(stop);
+    }
+    // 結果を途中まで変えて失敗した呼出しの確保の知らせも、この命令の位置で受け取る（割当ての標本の知らせと重みを
+    // 停止の後の確保へ持ち越さない。設計書 02-09「Profiler measurements」）。
+    if called.is_err() {
+        let _next = after_alloc(state, ctx, &cursor.locals);
     }
     match called {
         Ok(value) => {
@@ -1365,7 +1452,14 @@ fn external_call(
             write(ctx, window, operands.result, value)?;
             finish_builtin(state, ctx, &mut cursor.locals, BuiltinEnd::Value)
         }
-        Err(ExternalFailure::Interrupted) => interrupt_call(state, Some(&cursor.locals)),
+        Err(ExternalFailure::Interrupted) => {
+            let at = InstrRef {
+                proto: cursor.locals.proto,
+                pc: cursor.locals.pc,
+            };
+            super::profile::note_stop_at(state, at);
+            interrupt_call(state, Some(&cursor.locals))
+        }
         Err(ExternalFailure::Stop(stop)) => Err(stop),
     }
 }
@@ -1551,7 +1645,7 @@ fn call<'p, 'e, const TAIL: bool>(
         pc: locals.pc,
     };
     if interrupt.is_some_and(|flag| flag.load(Ordering::Relaxed)) {
-        return interrupt_call(state, Some(locals));
+        return switch_point_call(state, locals, at);
     }
     // 回収から再開した命令は tick を繰り返さず、引数をまだ根に残す。
     if state.precall_done != Some(at)
@@ -1708,7 +1802,7 @@ fn call_slow_path(
 ) -> Result<Option<Control>, Stop> {
     let control = if ctx.collect_requested() {
         Control::Collect
-    } else if tasks::slow_path_end(state, initial)? {
+    } else if tasks::slow_path_end_at(state, initial, Some(at))? {
         Control::Return
     } else {
         return Ok(None);
@@ -1772,17 +1866,61 @@ fn copy_tail_arguments(
 // （設計書 02-08「Task switching」）。
 #[cfg_attr(debug_assertions, inline)]
 #[cfg_attr(not(debug_assertions), inline(always))]
-fn after_alloc(state: &mut RunState, ctx: &NoGcCtx<'_>) -> Control {
-    notify_collect(state, ctx);
+fn after_alloc(state: &mut RunState, ctx: &NoGcCtx<'_>, locals: &LoopLocals<'_>) -> Control {
+    let signals = ctx.take_signals();
+    if signals.any() {
+        heap_signals(
+            state,
+            ctx,
+            signals,
+            super::profile::AllocSite::At(InstrRef {
+                proto: locals.proto,
+                pc: locals.pc,
+            }),
+        );
+    }
     Control::Next
 }
 
+/// 確保の知らせの口（命令の位置を渡さない口）。割当ての標本の位置は、走っているタスクの一番上の枠の保存した位置に
+/// する。
 #[cfg_attr(debug_assertions, inline)]
 #[cfg_attr(not(debug_assertions), inline(always))]
 #[doc(hidden)]
 pub fn notify_collect(state: &mut RunState, ctx: &NoGcCtx<'_>) {
-    if ctx.take_collect_signal() {
+    notify_alloc(state, ctx, super::profile::AllocSite::Top);
+}
+
+/// 確保の知らせの口。知らせが無ければ一つの比べで戻る。回収の要求なら予算を中断し、割当ての標本なら重みを位置
+/// `site` の列に付ける（設計書 02-08「Task switching」、02-09「Profiler measurements」）。
+#[cfg_attr(debug_assertions, inline)]
+#[cfg_attr(not(debug_assertions), inline(always))]
+pub(crate) fn notify_alloc(
+    state: &mut RunState,
+    ctx: &NoGcCtx<'_>,
+    site: super::profile::AllocSite,
+) {
+    let signals = ctx.take_signals();
+    if signals.any() {
+        heap_signals(state, ctx, signals, site);
+    }
+}
+
+// 知らせが立ったときだけの冷たい関数。
+#[cold]
+#[inline(never)]
+fn heap_signals(
+    state: &mut RunState,
+    ctx: &NoGcCtx<'_>,
+    signals: crate::runtime::heap::HeapSignals,
+    site: super::profile::AllocSite,
+) {
+    if signals.collect() {
         state.budget.interrupt();
+    }
+    if signals.sample() {
+        let weight = ctx.take_sample_weight();
+        super::profile::sample_allocation(state, ctx, site, weight);
     }
 }
 
@@ -2244,6 +2382,10 @@ impl<'p> Vm<'p> {
         if let Some(parts) = self.state.scheduling.test_parts.take() {
             rt.parts = parts;
         }
+        // 外の実行器へ戻っていた間は idle（設計書 02-09「Profiler measurements」）。
+        if self.state.profiler.is_some() {
+            super::profile::resume_from_executor(&mut self.state, rt.dispatcher.direct());
+        }
         if !rt.main_announced
             && let Some(main) = self.state.scheduling.main
         {
@@ -2294,6 +2436,10 @@ impl<'p> Vm<'p> {
             match exit {
                 super::dispatch::LoopExit::Collect => {
                     self.heap.collect(&self.state);
+                    // 回収の間の刻みを `<gc>` の葉で記録する（設計書 02-08「Profiler sampling」の Collection）。
+                    if self.state.profiler.is_some() {
+                        super::profile::after_collection(&mut self.state);
+                    }
                     if let Some(fault) = self.heap.take_fault() {
                         #[cfg(feature = "heap-safe")]
                         self.state.heap_fault(
@@ -2318,6 +2464,11 @@ impl<'p> Vm<'p> {
                 }
                 super::dispatch::LoopExit::Return => {
                     if let Some(step) = &self.state.step {
+                        if matches!(step, VmStep::Requests(_)) && self.state.profiler.is_some() {
+                            let step = step.clone();
+                            super::profile::return_to_executor(&mut self.state);
+                            return step;
+                        }
                         return step.clone();
                     }
                     self.state.fail(

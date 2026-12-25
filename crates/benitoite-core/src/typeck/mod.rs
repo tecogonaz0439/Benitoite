@@ -444,6 +444,7 @@ pub fn typecheck(
         bodies: StdlibBodies::All,
         limits: None,
         record_attempts: false,
+        timer: None,
     }
     .run(None)
 }
@@ -547,6 +548,8 @@ fn failing_candidate_bindings(out: &TypeckOutput) -> Vec<crate::base::BindingId>
 pub(crate) struct ProofCheckOptions<'a> {
     pub limits: &'a crate::pipeline::ProofLimits,
     pub(crate) record_attempts: bool,
+    /// 段と本体の時間を記録する（設計書 02-05「Check profiling」）。`None` なら時計を読まない
+    pub(crate) timer: Option<&'a crate::pipeline::check_profile::CheckTimer<'a>>,
 }
 
 struct TypecheckInput<'a> {
@@ -558,6 +561,7 @@ struct TypecheckInput<'a> {
     bodies: StdlibBodies,
     limits: Option<&'a crate::pipeline::ProofLimits>,
     record_attempts: bool,
+    timer: Option<&'a crate::pipeline::check_profile::CheckTimer<'a>>,
 }
 
 struct CandidatePassOptions {
@@ -609,6 +613,7 @@ impl TypecheckInput<'_> {
                 bodies: self.bodies,
                 limits: self.limits,
                 record_attempts: self.record_attempts,
+                timer: self.timer,
                 candidate_bindings,
                 candidate_probe,
                 fixed_join_guides,
@@ -723,6 +728,7 @@ pub(crate) fn typecheck_with(
     let ProofCheckOptions {
         limits,
         record_attempts,
+        timer,
     } = proofs;
     TypecheckInput {
         modules,
@@ -733,6 +739,7 @@ pub(crate) fn typecheck_with(
         bodies,
         limits: Some(limits),
         record_attempts,
+        timer,
     }
     .run(None)
 }
@@ -772,6 +779,7 @@ pub fn typecheck_observed(
         bodies: StdlibBodies::All,
         limits,
         record_attempts: false,
+        timer: None,
     };
     let (output, diagnostics) = input.run(Some(&mut observations));
     (output, diagnostics, observations)

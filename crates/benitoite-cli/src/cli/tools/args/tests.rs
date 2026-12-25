@@ -81,6 +81,7 @@ fn path_arguments_accept_check_and_reject_usage_errors() {
                 root: None,
                 http_proxy: None,
                 paths: vec![PathBuf::from("a.bnt")],
+                profiler: None,
             }),
         ),
         (

@@ -373,6 +373,30 @@ fn discard_trial_diagnostics(d: &mut Decls<'_>, before: usize) {
     d.diagnostics.extend(internal);
 }
 
+/// 関数の本体を検査する（手順 5）。時計を渡した検査では、検査した本体の時間を記録する。検査しない本体（本体の
+/// 無い宣言、誤った宣言、候補の探査の回で試さない本体）は時間の行を作らない（設計書 02-05「Check profiling」）。
+pub(super) fn check_function_timed(d: &mut Decls<'_>, f: &FnDecl) {
+    let Some(timer) = d.timer else {
+        check_function(d, f);
+        return;
+    };
+    // `check_function` が本体を検査するのと同じ条件のときだけ時計を読む（検査しない本体は時間の行を作らない）。
+    let binding = f
+        .body
+        .as_ref()
+        .and(d.binding(f.id))
+        .filter(|id| !d.invalid.contains(id))
+        .filter(|id| !d.candidate_probe || d.candidate_bindings.contains(id))
+        .filter(|id| d.out.decl_types.get(*id).is_some());
+    let Some(binding) = binding else {
+        check_function(d, f);
+        return;
+    };
+    let started = timer.now();
+    check_function(d, f);
+    timer.body(binding, started);
+}
+
 pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
     let Some(block) = &f.body else {
         return;

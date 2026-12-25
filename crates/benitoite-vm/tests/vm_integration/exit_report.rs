@@ -109,6 +109,7 @@ fn exit_report_runtime_result_distinguishes_an_ordinary_exit() {
                     vm: VmConfig::default(),
                     heap: HeapConfig::default(),
                     dev_panic_after_first_write: false,
+                    profiler: None,
                 },
             );
             assert!(end.end == EndKind::Exited(1));

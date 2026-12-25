@@ -123,6 +123,7 @@ fn allocations(program: &CompiledProgram) -> usize {
         vm: VmConfig::default(),
         heap: HeapConfig::default(),
         dev_panic_after_first_write: false,
+        profiler: None,
     };
     ALLOCATIONS.store(0, Ordering::Relaxed);
     COUNTING.store(true, Ordering::Relaxed);

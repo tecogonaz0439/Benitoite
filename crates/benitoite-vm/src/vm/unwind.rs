@@ -288,28 +288,39 @@ pub fn unwind_drop<'e>(
     cont: &Slot,
     cause: UnwindCause,
 ) -> Result<UnwindStep, Stop> {
-    let _ = (rt, at);
+    let _ = at;
     use super::handler::ContState;
-    ctx.host_mut::<ContState, _>(ctx.load(cont), |state, _| match state {
-        ContState::Used => Ok(UnwindStep::Popped),
-        ContState::Captured(_) => {
-            let ContState::Captured(segments) = std::mem::replace(state, ContState::Used) else {
-                return Err(super::state::internal("continuation changed during unwind"));
-            };
-            Ok(UnwindStep::Traverse {
-                segments,
-                cause: if cause == UnwindCause::Return {
-                    UnwindCause::DropRel
-                } else {
-                    cause
-                },
-            })
-        }
-        ContState::Direct => Err(super::state::internal(
-            "direct continuation has no drop frame",
-        )),
-    })
-    .ok_or_else(|| super::state::internal("continuation required"))?
+    let step = ctx
+        .host_mut::<ContState, _>(ctx.load(cont), |state, _| match state {
+            ContState::Used => Ok(UnwindStep::Popped),
+            ContState::Captured(_) => {
+                let ContState::Captured(segments) = std::mem::replace(state, ContState::Used)
+                else {
+                    return Err(super::state::internal("continuation changed during unwind"));
+                };
+                Ok(UnwindStep::Traverse {
+                    segments,
+                    cause: if cause == UnwindCause::Return {
+                        UnwindCause::DropRel
+                    } else {
+                        cause
+                    },
+                })
+            }
+            ContState::Direct => Err(super::state::internal(
+                "direct continuation has no drop frame",
+            )),
+        })
+        .ok_or_else(|| super::state::internal("continuation required"))??;
+    // 再開せずに捨てた捕えた継続を、その一番上の操作の命令に数える。停止の手順が捨てた継続は数えない
+    // （設計書 02-08「Profiler sampling」）。
+    if let UnwindStep::Traverse { segments, cause } = &step
+        && *cause != UnwindCause::Stop
+        && rt.profiler.is_some()
+    {
+        super::profile::count_drop(rt, super::profile::captured_operation(segments));
+    }
+    Ok(step)
 }
 
 // 所属タスクへの要求の記録と子の取り消しには共通の入口を使う

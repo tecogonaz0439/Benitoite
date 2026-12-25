@@ -213,7 +213,7 @@ pub struct SlotOps<'a, 'e> {
 }
 
 use super::slot::Slot;
-use super::stats::{HeapConfig, HeapFault, HeapStats};
+use super::stats::{HeapConfig, HeapFault, HeapSignals, HeapStats};
 use super::trace::{Discard, Trace};
 use super::value::{ObjId, Value};
 
@@ -513,6 +513,16 @@ impl Heap {
     pub fn collect_requested(&self) -> bool {
         self.core.collect_requested()
     }
+    /// 割当ての標本を始める（測る実行だけ。VM の実行を始める前に呼ぶ）。平均 `interval` バイトの間隔で、
+    /// 固定の種 `seed` の生成器から標本の位置を引く（設計書 02-09「Profiler measurements」）。
+    pub fn sample_allocations(&self, interval: u64, seed: u32) {
+        self.core.sample_allocations(interval, seed);
+    }
+    /// 試験だけが使う: 次の割当ての標本の閾値（測らなければ `None`）。
+    #[cfg(test)]
+    pub(crate) fn sample_threshold(&self) -> Option<u64> {
+        self.core.sample_threshold()
+    }
     /// 安全点で回収する。`roots` は、この先使う `Slot` をすべて辿る（不変条件 H4）。
     /// `roots` が辿らなかった `Slot` を、この呼び出しの後に読んではならない。読むと解放した対象を読むことがある
     /// （モジュールの先頭の「安全の範囲」）。`gc-mark-sweep` だけの構成では、この誤りを見つけない。
@@ -630,6 +640,18 @@ impl<'e> NoGcCtx<'e> {
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub fn take_collect_signal(&self) -> bool {
         self.values.core.take_collect_signal()
+    }
+    /// 前にこの関数か `take_collect_signal` を呼んだ後に立った知らせ（回収の要求と割当ての標本）を全て受け取る。
+    /// 確保する命令の知らせの口が、知らせが無いときに一つの比べで済むように、二つを一度に読む
+    /// （設計書 02-09「Profiler measurements」）。
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub fn take_signals(&self) -> HeapSignals {
+        HeapSignals(self.values.core.take_signals())
+    }
+    /// 割当ての標本の、まだ受け取っていない重み（越えた標本の位置の数）を受け取り、0 に戻す。
+    pub fn take_sample_weight(&self) -> u64 {
+        self.values.core.take_sample_weight()
     }
     /// 回収の要求が立っているか。続けて戻る処理と後始末の回収の位置が調べる（設計書 02-08「Task switching」）。
     #[cfg_attr(debug_assertions, inline)]

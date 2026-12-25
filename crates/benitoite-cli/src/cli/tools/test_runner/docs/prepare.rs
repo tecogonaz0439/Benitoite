@@ -15,6 +15,7 @@ pub(super) fn prepare_examples(
     check: &TestCheck,
     prepare_mode: PrepareMode<'_>,
     mut run_input: Option<&mut EntryInput<'_>>,
+    clock: Option<&dyn pipeline::check_profile::CheckClock>,
 ) -> Result<Batch, InternalError> {
     let Some(file) = ordinary.entry else {
         return Ok(Batch::default());
@@ -76,6 +77,7 @@ pub(super) fn prepare_examples(
         ignored: extraction.ignored_blocks,
         complete: true,
         declaration_compilations: 0,
+        stages: Vec::new(),
     };
     for (index, example) in extraction.examples.into_iter().enumerate() {
         let line = source.line_col(example.span.start).line;
@@ -104,6 +106,7 @@ pub(super) fn prepare_examples(
         // 設定は元の写しを使うので、例の検査で採取し直さない（設計書 06-04「Doc examples」）。
         let mut request = check.request(false);
         request.options.require_main = require_main;
+        request.clock = clock;
         let (mut checked, details) = pipeline::check_with_details(
             &input.entry,
             &input,
@@ -118,6 +121,11 @@ pub(super) fn prepare_examples(
         batch.declaration_compilations = batch
             .declaration_compilations
             .saturating_add(details.declaration_compilations);
+        // 例の準備の段の時間も、入口の段の時間に足す（設計書 02-11「Test execution」）。
+        crate::cli::profile::add_stages(
+            &mut batch.stages,
+            &crate::cli::profile::check_stages(details.check_profile.as_ref()),
+        );
         // 元コメントもソース表に保持し、仮想入力はハッシュと位置の両方で識別可能にする。
         let original = checked.sources.iter().find_map(|(file, candidate)| {
             (candidate.name() == source.name() && candidate.text() == source.text()).then_some(file)
@@ -228,21 +236,31 @@ pub(super) fn prepare_examples(
                 && executable(&example.expectation)
                 && !is_error
             {
-                match compile_selected(
+                let mut compile_stages = Vec::new();
+                let compiled_example = compile_selected(
                     program,
                     selected,
                     &checked,
                     run_input.as_deref_mut(),
-                    allowed,
-                    preflight.map(|_| &details.proof_step_aliases),
+                    super::super::CompileChecks {
+                        allowed,
+                        preflight: preflight.map(|_| &details.proof_step_aliases),
+                        clock,
+                    },
                     |span| {
                         let file = virtual_file.ok_or_else(|| internal("doc entry missing"))?;
                         source_map.map_span_checked(file, span).ok_or_else(|| {
                             internal("preflight location missing from doc source map")
                         })
                     },
-                ) {
-                    Ok(value) => compiled = Some(value),
+                    &mut compile_stages,
+                );
+                // 準備が失敗しても、走った段の時間を残す。
+                crate::cli::profile::add_stages(&mut batch.stages, &compile_stages);
+                match compiled_example {
+                    Ok(value) => {
+                        compiled = Some(value);
+                    }
                     Err(PrepareError::Limit(mut errors)) => {
                         if let Some(file) = virtual_file {
                             for diagnostic in &mut errors {

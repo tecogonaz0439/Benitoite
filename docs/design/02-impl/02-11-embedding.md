@@ -41,7 +41,7 @@ A compiled program can be shared across runs, while state that mutates during ex
 
 [Provisional] `run` proceeds in the following order:
 
-1. Parse the command line and determine the starting file. On a usage error, exit with exit status 2 ([CLI](../06-tooling/06-01-cli.md)).
+1. Parse the command line and determine the starting file. On a usage error, exit with exit status 2 ([CLI](../06-tooling/06-01-cli.md)). With `--profiler-output`, open the profile file only after all usage checks have succeeded ("Profiler options" in [CLI](../06-tooling/06-01-cli.md)), so a usage error never truncates an existing file; if the file cannot be opened, this is also a usage error.
 2. Configure handling for interrupt requests (`SIGINT`, `SIGTERM`; "Interrupt requests" in [Runtime](02-09-runtime.md)).
 3. Create checking state and run stages from loading through external-function matching. If errors occur, print diagnostics and exit with exit status 2 ([Pipeline](02-01-pipeline.md)). Warnings are printed; unless `--deny-warnings` is specified, execution proceeds to the next step.
    If `--allow-effects` is specified, extract `main`'s declared upper bound on the same stage stack and compare inclusion against the allowed set; if insufficient, add `E0512` and reject with exit status 2 without advancing to desugaring. Checking failures and standard-source internal errors are handled first, never comparing unknown contracts. The same checked program that passed comparison is handed to the next step without re-reading or re-checking source ([CLI](../06-tooling/06-01-cli.md#pre-execution-effect-bound-checking)).
@@ -49,6 +49,8 @@ A compiled program can be shared across runs, while state that mutates during ex
 5. Create per-run state, execute `main`, and exit according to how execution ended ("Program execution flow" in [Runtime](02-09-runtime.md)).
 
 `check` performs only steps 1 and 3. Both drop all state upon completion.
+
+[Decision] With `--profiler-output`, the time of each stage in steps 3 to 5 is measured, step 5 runs with profiler state in per-run state, and the profile is written once after step 5 ends, whichever way it ends, or after step 3 or 4 when those end the invocation ("Profiler" in [CLI](../06-tooling/06-01-cli.md#profiler)). `check` writes its check profile after step 3. The profiler is requested through an optional field of the run environment (`RunEnv`) and a checking-time clock passed to the checking stages, not through state read by the VM or the checker on their own, so any caller that creates runs or checks can profile them.
 
 ### Test execution
 
@@ -90,6 +92,8 @@ A compiled program can be shared across runs, while state that mutates during ex
 - On an internal error, remaining tests are not executed; the internal error report is printed and execution exits with exit status 3.
 
 [Decision] External-execution preparation for `test` places the launch-owned `ExternalSession` into `benitoite-wasmhost`'s `ExecutionOptions` and passes a per-run `WasmHost` through `RunEnv.externals` (alongside `RunEnv.builtins` for `benitoite-std`'s `PARTS`), without adding Wasmtime-specific sharing fields to `VmConfig`. `Store`, `Instance`, external handles, deferred destruction queue, language heap, output, and run ID remain separate per run. If no external call occurs, `Engine`/`Component` execution compilation and the watchdog are not created. Static declaration matching runs per entry point and per doc example via `WasmChecker`. Rationale: Reduces repeated preparation while keeping `benitoite-vm` independent of Wasmtime and preserving per-run execution state and checking contracts.
+
+[Decision] With `--profiler-output`, each test runs with its own profiler state, and after each run the runner converts that run's samples, waits, allocations, operation counts, external timings, and totals to names and lines while the compiled program of its entry point is still held, and merges them into one run profile under the test's `<test …>` frame. Stage times of each entry point's preparation are added by stage name. The profile is written once after the last test, including when `test` ends on an interrupt request or an internal error.
 
 [Provisional] The test runner executes tests sequentially one by one. Because per-run state is separate for each test, internal state of the language implementation never carries over between tests; however, because tests sharing external state (files, environment) can vary in result, a test must not depend on the execution of other tests ([User program testing](../06-tooling/06-04-test-runner.md)).
 

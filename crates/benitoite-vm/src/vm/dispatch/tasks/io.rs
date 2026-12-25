@@ -32,7 +32,14 @@ pub(in crate::vm::dispatch) fn publish(
             pc: locals.pc,
         },
     );
-    notify_collect(state, ctx);
+    crate::vm::dispatch::notify_alloc(
+        state,
+        ctx,
+        crate::vm::profile::AllocSite::At(InstrRef {
+            proto: locals.proto,
+            pc: locals.pc,
+        }),
+    );
     Ok(Control::Return)
 }
 
@@ -213,7 +220,14 @@ pub(super) fn write_result<'e>(
         Ok(())
     })
     .ok_or_else(|| missing("IO result task missing"))??;
-    notify_collect(state, ctx);
+    crate::vm::dispatch::notify_alloc(
+        state,
+        ctx,
+        crate::vm::profile::AllocSite::Parked {
+            task,
+            at: Some(site),
+        },
+    );
     Ok(())
 }
 
@@ -239,6 +253,7 @@ fn repark(
         }
     })
     .ok_or_else(|| missing("reparked task missing"))?;
+    crate::vm::profile::on_repark(state, ctx, task, to);
     Ok(())
 }
 fn fail_task(
@@ -266,6 +281,7 @@ fn fail_task(
                 s.calls.iter().rev().map(|f| crate::vm::FrameRecord {
                     proto: f.proto,
                     call_site: f.call_site,
+                    pc: f.pc,
                 })
             })
             .collect();
@@ -306,6 +322,9 @@ pub(in crate::vm) fn serve(
         fail_task(state, ctx, task, site, stop)?;
     }
     if state.stopping.is_some() {
+        // handler 表の関数が止めた（`Process.exit`・誤り）。直接の呼出しの形では、要求元のタスクの列を停止の手順の
+        // 始めの列にする（設計書 02-08「Profiler sampling」の Shutdown）。
+        crate::vm::profile::note_stop_task(state, task, site);
         begin_stop_all(state, ctx)?;
         reflect_cancellation(state, rt)?;
     }
@@ -352,6 +371,10 @@ fn serve_inner(
         Reply::Done(value) => {
             write_result(program, state, ctx, req.task, req.site, value)?;
             state.scheduler.wake_if(req.task, WaitReason::Response);
+            // 直接の呼出しの形で直ちに終わった `IO` の後の読み込み（設計書 02-08「Profiler sampling」）。
+            if state.profiler.is_some() {
+                crate::vm::profile::sample_after_served(state, ctx, req.task, req.site);
+            }
         }
         Reply::Wait(WaitRequest::Io(IoWait::Worker(work))) => {
             submit(state, ctx, rt, req, work, WaitReason::Response)?

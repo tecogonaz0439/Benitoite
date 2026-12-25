@@ -10,6 +10,7 @@ pub mod random;
 pub mod refine_check;
 pub mod report;
 pub mod run;
+pub(crate) mod sampling;
 pub mod sched;
 
 use crate::vm::InstrRef;

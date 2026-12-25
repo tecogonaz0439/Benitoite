@@ -33,7 +33,7 @@ pub(super) fn dispatch(
         let body = ctx.new_slot(body);
         let lazy = ctx.alloc_host(LazyState::Before { body });
         write(ctx, window, instr.a(), lazy)?;
-        return Ok(after_alloc(state, ctx));
+        return Ok(after_alloc(state, ctx, &cursor.locals));
     }
     force(program, config, state, ctx, cursor, instr)
 }
@@ -102,7 +102,7 @@ fn force(
         .interrupt
         .is_some_and(|flag| flag.load(Ordering::Relaxed))
     {
-        return interrupt_call(state, Some(&cursor.locals));
+        return switch_point_call(state, &cursor.locals, at);
     }
     if state.precall_done != Some(at) && !state.budget.tick() {
         if ctx.collect_requested() {
@@ -110,7 +110,7 @@ fn force(
             cursor.locals.save(state.frame_mut()?);
             return Ok(Control::Collect);
         }
-        if tasks::slow_path_end(state, config.call_budget)? {
+        if tasks::slow_path_end_at(state, config.call_budget, Some(at))? {
             state.precall_done = Some(at);
             cursor.locals.save(state.frame_mut()?);
             return Ok(Control::Return);

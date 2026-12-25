@@ -105,6 +105,7 @@ pub(crate) fn environment(mode: ExecMode) -> (RunEnv, Captured) {
         vm: VmConfig::default(),
         heap: HeapConfig::default(),
         dev_panic_after_first_write: false,
+        profiler: None,
     };
     (env, Captured { stdout, stderr })
 }

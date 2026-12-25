@@ -119,7 +119,7 @@ impl Process {
         hold_stdout: bool,
         files: &[(&str, &[u8])],
     ) -> Self {
-        Self::start_with_resources(source, mode, hold_stdout, files, &[])
+        Self::start_with_resources(source, mode, hold_stdout, files, &[], &[])
     }
 
     fn start_with_resources(
@@ -128,6 +128,7 @@ impl Process {
         hold_stdout: bool,
         files: &[(&str, &[u8])],
         fifo_names: &[&str],
+        options: &[&str],
     ) -> Self {
         let directory = Directory::new();
         fs::write(directory.0.join("input.txt"), b"resource\n").unwrap();
@@ -142,6 +143,7 @@ impl Process {
         fs::write(&script, format!("{IMPORTS}{source}")).unwrap();
         let child = Command::new(env!("CARGO_BIN_EXE_benitoite"))
             .arg("run")
+            .args(options)
             .arg(&script)
             .current_dir(&directory.0)
             .env("BENITOITE_DEV_IO_MODE", mode)
@@ -536,8 +538,14 @@ end function
         "o".repeat(PAYLOAD_LEN)
     );
     for mode in ["direct", "request"] {
-        let mut process =
-            Process::start_with_resources(&source, mode, false, &[], &["outer.fifo", "inner.fifo"]);
+        let mut process = Process::start_with_resources(
+            &source,
+            mode,
+            false,
+            &[],
+            &["outer.fifo", "inner.fifo"],
+            &[],
+        );
         process.await_ready();
         assert_eq!(
             process.fifo(0).available(),
@@ -640,5 +648,184 @@ end function
         assert_eq!(status.code(), Some(130), "{mode}: {stderr:?}");
         assert_eq!(stdout, READY);
         assert!(stderr.is_empty(), "{mode}: {stderr:?}");
+    }
+}
+
+// 関門: 中断の要求で終わった `run` も、終了状態 130 のままプロファイルを書く。`time` の形では標本のスレッドが
+// 印を立てても中断の要求を見落とさず、`calls` の形では標本のスレッド無しに中断の印が届く
+// （設計書 06-01「Profiler options」「Run profile」、02-08「Profiler sampling」、07-03「Profiler testing」）。
+// 時間に依る数は確かめない。
+#[test]
+fn interrupt_requests_end_a_profiled_run_with_the_profile_written() {
+    let source = r#"
+function loop() -> Unit
+ return loop()
+end function
+function main() -> Unit uses Console.Write
+ Console.writeLine("ready")
+ loop()
+end function
+"#;
+    let cases: [(&str, &[&str]); 3] = [
+        (
+            "-INT",
+            &["--profiler-output=p.json", "--profiler-time-interval=100us"],
+        ),
+        ("-TERM", &["--profiler-output=p.json"]),
+        (
+            "-INT",
+            &[
+                "--profiler-output=p.json",
+                "--profiler-sampling=calls",
+                "--profiler-calls-interval=1",
+            ],
+        ),
+    ];
+    for (signal, options) in cases {
+        let mut process = Process::start_with_resources(source, "direct", false, &[], &[], options);
+        process.await_ready();
+        process.signal(signal);
+        let status = process.wait();
+        let (stdout, stderr) = process.output();
+        assert_eq!(status.code(), Some(130), "{signal} {options:?}: {stderr:?}");
+        assert_eq!(stdout, READY);
+        assert!(stderr.is_empty(), "{signal} {options:?}: {stderr:?}");
+        let profile: serde_json::Value =
+            serde_json::from_slice(&fs::read(process._directory.0.join("p.json")).unwrap())
+                .unwrap();
+        assert_eq!(
+            profile.pointer("/end").unwrap(),
+            &serde_json::json!({"kind": "interrupted", "exitStatus": 130}),
+            "{signal} {options:?}"
+        );
+        // 実行の前の検査と脱糖とコード生成の段に、中断までの `execute` が続く。
+        let stages: Vec<&str> = profile
+            .pointer("/stages")
+            .unwrap()
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|stage| stage["name"].as_str().unwrap())
+            .collect();
+        assert_eq!(
+            stages,
+            [
+                "load",
+                "resolve",
+                "typecheckDeclarations",
+                "typecheckBodies",
+                "scopeAcceptance",
+                "intervalAnalysis",
+                "desugar",
+                "codegen",
+                "execute"
+            ],
+            "{signal} {options:?}"
+        );
+        if options.contains(&"--profiler-sampling=calls") {
+            assert_eq!(profile.pointer("/sampling/mode").unwrap(), "calls");
+            assert!(profile.pointer("/sampling/seed").unwrap().is_u64());
+            // 間隔 1 では呼出しの全てが標本になる。`main` の末尾の `loop()` は `main` の枠を置き換えるので、
+            // その呼出しの列は `main` だけで重みは 1、後の呼出しの列は `loop` だけである。
+            let names: Vec<&str> = profile
+                .pointer("/frames")
+                .unwrap()
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|frame| frame["name"].as_str().unwrap())
+                .collect();
+            let count = profile.pointer("/samples/count").unwrap().as_u64().unwrap();
+            let stacks: Vec<(Vec<&str>, u64)> = profile
+                .pointer("/samples/stacks")
+                .unwrap()
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|stack| {
+                    let frames = stack["frames"].as_array().unwrap();
+                    let frames = frames
+                        .iter()
+                        .map(|frame| {
+                            *names
+                                .get(usize::try_from(frame.as_u64().unwrap()).unwrap())
+                                .unwrap()
+                        })
+                        .collect();
+                    (frames, stack["weight"].as_u64().unwrap())
+                })
+                .collect();
+            assert!(count > 1);
+            assert_eq!(stacks, [(vec!["loop"], count - 1), (vec!["main"], 1)]);
+        } else {
+            assert_eq!(profile.pointer("/sampling/mode").unwrap(), "time");
+            assert_eq!(
+                profile.pointer("/sampling/seed").unwrap(),
+                &serde_json::Value::Null
+            );
+        }
+    }
+}
+
+// 関門: 中断の要求で終わった外部の関数の呼出しも `externals` に数え、待ちの記録も中断の停止の手順で終わった
+// ところまでを数える（設計書 06-01「Run profile」の `externals`・`waits`、02-09「Profiler measurements」）。
+// 時間の大きさは確かめない。
+#[test]
+fn an_interrupted_external_call_is_counted_in_the_profile() {
+    let bytes = wat::parse_str(
+        r#"(component
+        (core module $m (func (export "spin") (loop br 0)))
+        (core instance $i (instantiate $m))
+        (func (export "spin") (canon lift (core func $i "spin"))))"#,
+    )
+    .unwrap();
+    for mode in ["direct", "request"] {
+        let mut process = Process::start_with_resources(
+            r#"
+@external("wasm", "spin.wasm", "spin")
+function spin() -> Unit
+function main() -> Unit uses Console.Write,Clock.Time
+  Console.writeLine("ready")
+  Clock.sleep(1)
+  spin()
+end function
+"#,
+            mode,
+            false,
+            &[("spin.wasm", &bytes)],
+            &[],
+            &["--profiler-output=p.json", "--profiler-time-interval=100us"],
+        );
+        process.await_ready();
+        thread::sleep(Duration::from_millis(200));
+        process.signal("-INT");
+        let status = process.wait();
+        let (_, stderr) = process.output();
+        assert_eq!(status.code(), Some(130), "{mode}: {stderr:?}");
+        let profile: serde_json::Value =
+            serde_json::from_slice(&fs::read(process._directory.0.join("p.json")).unwrap())
+                .unwrap();
+        assert_eq!(
+            profile.pointer("/end").unwrap(),
+            &serde_json::json!({"kind": "interrupted", "exitStatus": 130}),
+            "{mode}"
+        );
+        let externals = profile.pointer("/externals").unwrap().as_array().unwrap();
+        assert_eq!(externals.len(), 1, "{mode}: {externals:?}");
+        let field = |name: &str| profile.pointer(&format!("/externals/0/{name}")).unwrap();
+        assert_eq!(field("name"), "spin", "{mode}");
+        assert_eq!(field("calls"), 1, "{mode}");
+        assert!(
+            field("guestTime").as_u64().unwrap() <= field("time").as_u64().unwrap(),
+            "{mode}"
+        );
+        let waits = profile.pointer("/waits").unwrap();
+        let timers = waits
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|wait| wait.get("reason").is_some_and(|reason| reason == "timer"))
+            .count();
+        assert_eq!(timers, 1, "{mode}: {waits}");
     }
 }

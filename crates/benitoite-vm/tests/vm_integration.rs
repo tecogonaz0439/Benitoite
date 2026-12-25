@@ -76,6 +76,7 @@ mod vm_integration {
     #[cfg(feature = "heap-safe")]
     pub(crate) mod heap_safe;
     pub(crate) mod miri_helpers;
+    pub(crate) mod profile;
     pub(crate) mod runtime_assert;
     pub(crate) mod runtime_io;
     pub(crate) mod runtime_report;

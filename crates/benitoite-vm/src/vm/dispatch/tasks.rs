@@ -64,7 +64,28 @@ pub fn start_main(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> Result<(), Sto
 #[inline(never)]
 #[doc(hidden)]
 pub fn slow_path_end(state: &mut RunState, initial: u32) -> Result<bool, Stop> {
-    if state.budget.finish_slow(initial) == SlowPathEnd::Switch {
+    // 回収の後に呼び直す呼出しの遅い経路の終わり。呼ぶ命令は `precall_done` の印から求める。
+    let site = crate::vm::profile::resumed_site(state);
+    slow_path_end_at(state, initial, site)
+}
+
+/// 呼ぶ命令 `site` の遅い経路の終わり（設計書 02-08「Task switching」の手順 3.2）。
+#[cold]
+#[inline(never)]
+#[doc(hidden)]
+pub fn slow_path_end_at(
+    state: &mut RunState,
+    initial: u32,
+    site: Option<InstrRef>,
+) -> Result<bool, Stop> {
+    // 測るときは、呼出しの回数の標本の数え方を挟む（設計書 02-08「Profiler sampling」）。測らないときは予算の
+    // 手順だけで、分岐が一つ増える。
+    let end = match (state.profiler.is_some(), site) {
+        (true, Some(site)) => crate::vm::profile::finish_slow_path(state, initial, site),
+        (true, None) => return Err(missing("called instruction missing")),
+        (false, _) => state.budget.finish_slow(initial),
+    };
+    if end == SlowPathEnd::Switch {
         // 回収だけで戻るときは仮想時間を進めない。時間の境界は待ちと予算の
         // 終わりに限る。
         state.scheduling.switch = Some(Switch::Yield);
@@ -79,6 +100,10 @@ pub fn slow_path_end(state: &mut RunState, initial: u32) -> Result<bool, Stop> {
 #[doc(hidden)]
 pub fn park(state: &mut RunState, reason: WaitReason) -> Result<Control, Stop> {
     state.scheduler.check_park(state.current_task)?;
+    // 待ちの始まりの列と刻み（測るときだけ。設計書 02-08「Profiler sampling」の Parking）。
+    if state.profiler.is_some() {
+        crate::vm::profile::on_park(state, reason);
+    }
     state.scheduler.park(state.current_task, reason);
     state.scheduling.switch = Some(Switch::Park);
     Ok(Control::Return)
@@ -86,6 +111,10 @@ pub fn park(state: &mut RunState, reason: WaitReason) -> Result<Control, Stop> {
 
 // 全欄を同じ区間の中で移す。TaskObj の空の欄と RunState の欄が二重の根にならない。
 fn save(state: &mut RunState, ctx: &mut NoGcCtx<'_>, switch: Switch) -> Result<(), Stop> {
+    // 待ちに入るか終わって切り替わるときに、速い経路が数えた呼出しを数える（設計書 02-08「Profiler sampling」）。
+    if state.profiler.is_some() {
+        crate::vm::profile::calls_at_switch_out(state);
+    }
     state.scheduling.active = false;
     if matches!(switch, Switch::Done) {
         return Ok(());
@@ -144,6 +173,11 @@ fn restore(state: &mut RunState, ctx: &mut NoGcCtx<'_>, id: TaskId) -> Result<()
         state.budget.interrupt();
     }
     cancel::begin(state, ctx, waited_release)?;
+    // 回収の知らせと取り消しの手順の始まりの後に、呼出しの回数の標本の区切りを置く（設計書 02-08
+    // 「Profiler sampling」）。
+    if state.profiler.is_some() {
+        crate::vm::profile::calls_at_switch_in(state);
+    }
     Ok(())
 }
 
@@ -321,7 +355,11 @@ fn switch_inner(
             begin_stop_all(state, ctx)?;
             continue;
         }
-        match rt.parts.workers.idle(state.scheduler.next_deadline()) {
+        // idle の時間と、idle の前と間の刻みを捨てること（設計書 02-08「Profiler sampling」の Idle）。
+        crate::vm::profile::idle_begin(state);
+        let woke = rt.parts.workers.idle(state.scheduler.next_deadline());
+        crate::vm::profile::idle_end(state);
+        match woke {
             crate::runtime::sched::parts::IdleWake::Progress => {}
             crate::runtime::sched::parts::IdleWake::Interrupted => {
                 if state.stopping.is_none() && rt.interrupt.requested() {
@@ -494,7 +532,18 @@ pub(super) fn dispatch(
                 instr.a(),
                 value,
             )?;
-            Ok(after_alloc(state, ctx))
+            // 直ちに終わった組込みの関数の後の読み込み（設計書 02-08「Profiler sampling」）。
+            if cursor
+                .interrupt
+                .is_some_and(|flag| flag.load(Ordering::Relaxed))
+            {
+                crate::vm::profile::sample_after_builtin(
+                    state,
+                    at,
+                    crate::vm::profile::SampleLeaf::Builtin(BuiltinRefIdx(u32::from(instr.b()))),
+                );
+            }
+            Ok(after_alloc(state, ctx, &cursor.locals))
         }
         Reply::Wait(WaitRequest::State(wait)) => {
             let reason = match wait {
@@ -518,6 +567,22 @@ pub(super) fn dispatch(
         Reply::Wait(WaitRequest::Io(_)) | Reply::Exit(_) => {
             Err(missing("invalid state builtin reply"))
         }
+    }
+}
+
+// タスクを起動して待たずに終わった組込みの関数（`TaskGroup.spawn` と、空の列の `Task.all`・`Task.allOk`・
+// `Task.race`）の後の読み込み。ほかの直ちに終わる組込みの関数と同じく印を一度読む（設計書 02-08
+// 「Profiler sampling」）。起動の経路は冷たい関数の中なので、振り分けのループに命令を足さない。
+fn spawned_without_wait(state: &mut RunState, cursor: &Cursor<'_>, at: InstrRef, instr: Instr) {
+    if cursor
+        .interrupt
+        .is_some_and(|flag| flag.load(Ordering::Relaxed))
+    {
+        crate::vm::profile::sample_after_builtin(
+            state,
+            at,
+            crate::vm::profile::SampleLeaf::Builtin(BuiltinRefIdx(u32::from(instr.b()))),
+        );
     }
 }
 
@@ -684,7 +749,9 @@ fn spawn_tasks<'e>(
             instr.a(),
             child,
         )?;
-        return Ok(after_alloc(state, ctx));
+        // 待たずに終わった組込みの関数の後の読み込み（設計書 02-08「Profiler sampling」）。
+        spawned_without_wait(state, cursor, at, instr);
+        return Ok(after_alloc(state, ctx, &cursor.locals));
     }
     if children.is_empty() {
         let window = active_window(state.segment_mut()?, cursor.locals.base, cursor.active.size)?;
@@ -699,8 +766,9 @@ fn spawn_tasks<'e>(
             }
         };
         write(ctx, window, instr.a(), value)?;
+        spawned_without_wait(state, cursor, at, instr);
         return Ok(if spawn.mode == SpawnMode::AllOk {
-            after_alloc(state, ctx)
+            after_alloc(state, ctx, &cursor.locals)
         } else {
             Control::Next
         });
@@ -733,7 +801,7 @@ fn spawn_tasks<'e>(
         .deliveries
         .insert(state.current_task, instr.a());
     cursor.locals.save(state.frame_mut()?);
-    notify_collect(state, ctx);
+    crate::vm::dispatch::notify_alloc(state, ctx, crate::vm::profile::AllocSite::At(at));
     park(state, WaitReason::TaskEnd(TaskEndWait::Spawned))
 }
 
@@ -936,7 +1004,14 @@ pub fn deliver_all(
         Ok(())
     })
     .ok_or_else(|| missing("spawner object missing"))??;
-    notify_collect(state, ctx);
+    crate::vm::dispatch::notify_alloc(
+        state,
+        ctx,
+        crate::vm::profile::AllocSite::Parked {
+            task: parent,
+            at: None,
+        },
+    );
     state
         .scheduler
         .wake_if(parent, WaitReason::TaskEnd(TaskEndWait::Spawned));
@@ -1068,6 +1143,8 @@ pub(super) fn begin_stop_all(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> Res
     if state.scheduling.stopping {
         return Ok(());
     }
+    // 停止の手順の始めの列と刻み（`time` の形だけ。設計書 02-08「Profiler sampling」）。
+    crate::vm::profile::sample_at_shutdown_start(state, ctx);
     state.scheduling.stopping = true;
     state.scheduling.expire_io = true;
     state.scheduling.deliveries.clear();

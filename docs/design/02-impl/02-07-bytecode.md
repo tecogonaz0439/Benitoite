@@ -81,6 +81,8 @@ Report-bearing instructions are wired into both direct-call and request-and-resp
 | Standard library helper function (non-`public` functions, and lambdas, `handle` bodies/clauses, and `lazy` bodies inside standard library source) | Function name | Hidden |
 | Built-in function or operation used as a value | Qualified name (`Integer.floorDivide`, `Console.writeLine`, etc.) | Shown |
 
+Each prototype also records a definition span: for lambdas, `handle` bodies and clauses, and `lazy` bodies the span written with the name in traces, and for top-level functions and implementation methods (user and standard library) the span of the definition, which traces do not show and run profiles use for the `source` and `line` of a frame ("Run profile" in [CLI](../06-tooling/06-01-cli.md#run-profile)). Prototypes for built-in functions and operations used as values have no definition span.
+
 Built-in references `BuiltinRef` carry finalized range sequences. Code generation shares built-in references and function-value prototypes by `(built-in ID, range sequence)` pair. The verifier checks sequence count, kinds, and `widen` covering conditions. Empty sequences are restricted to signatures with zero range variables, never padding missing entries with `Top`.
 
 ### Instructions

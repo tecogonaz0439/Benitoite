@@ -19,57 +19,38 @@ use std::time::Instant;
 use super::super::slot::Slot;
 use super::super::stats::{HeapConfig, HeapFaultKind};
 use super::super::trace::{Trace, Tracer};
+use super::super::trigger::Trigger;
 use super::super::value::{Epoch, HostData, ObjKind, Value};
 use super::{HeapCore, ObjHeader, TraceSink, retime};
 use crate::runtime::Stop;
 
 pub(super) struct State {
-    config: HeapConfig,
-    allocated_bytes: Cell<u64>,
-    live_bytes: Cell<u64>,
-    signal: Cell<bool>,
-    requested: Cell<bool>,
+    /// 回収の要求と割当ての標本の閾値（設計書 02-09「Memory management」「Profiler measurements」）
+    pub(super) trigger: Trigger,
     mark_epoch: Cell<u64>,
 }
 impl State {
     pub(super) fn new(config: HeapConfig) -> Self {
         Self {
-            config,
-            allocated_bytes: Cell::new(0),
-            live_bytes: Cell::new(0),
-            signal: Cell::new(config.stress),
-            requested: Cell::new(config.stress),
+            trigger: Trigger::new(config),
             mark_epoch: Cell::new(0),
         }
     }
     pub(super) fn retain(&self, _core: &HeapCore, _value: Value<'_>) {}
     pub(super) fn release(&self, _core: &HeapCore, _value: Value<'_>) {}
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
     pub(super) fn allocated(&self, _core: &HeapCore, _value: Value<'_>, bytes: u64) {
-        let allocated = self.allocated_bytes.get().checked_add(bytes);
-        self.allocated_bytes.set(allocated.unwrap_or(u64::MAX));
-        let threshold = self
-            .live_bytes
-            .get()
-            .checked_mul(u64::from(self.config.trigger_factor_percent))
-            .and_then(|scaled| scaled.checked_div(100))
-            .map(|scaled| scaled.max(self.config.trigger_min_bytes));
-        // 溢れたときは回収を遅らせない。
-        let reached = match (allocated, threshold) {
-            (Some(allocated), Some(threshold)) => allocated >= threshold,
-            _ => true,
-        };
-        if (self.config.stress || reached) && !self.requested.replace(true) {
-            self.signal.set(true);
-        }
+        self.trigger.allocated(bytes);
     }
     pub(super) fn cell_allocated(&self, _core: &HeapCore, _cell: Value<'_>) {}
     pub(super) fn freed(&self, _object: NonNull<ObjHeader>) {}
     pub(super) fn moved(&self, _core: &HeapCore, _value: Value<'_>) {}
     pub(super) fn collect_requested(&self) -> bool {
-        self.config.stress || self.requested.get()
+        self.trigger.collect_requested()
     }
     pub(super) fn take_collect_signal(&self) -> bool {
-        self.signal.replace(false)
+        self.trigger.take_collect_signal()
     }
     pub(super) fn reuse_ctor<'e>(
         &self,
@@ -220,10 +201,7 @@ pub(super) fn collect(core: &mut HeapCore, roots: &dyn Trace) {
     if let Err(fault) = core.verify(roots) {
         core.record_fault(fault.kind, &fault.detail);
     }
-    core.mode.live_bytes.set(live_bytes);
-    core.mode.allocated_bytes.set(0);
-    core.mode.requested.set(false);
-    core.mode.signal.set(false);
+    core.mode.trigger.collected(live_bytes);
     let pause = u64::try_from(started.elapsed().as_nanos()).unwrap_or(u64::MAX);
     let record_pauses = core.config().record_pauses;
     let stats = core.stats.get_mut();

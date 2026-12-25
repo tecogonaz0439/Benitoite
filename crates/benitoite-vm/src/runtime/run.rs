@@ -128,6 +128,9 @@ pub struct RunEnv {
     /// 出力のバッファを書き出してから処理系の不具合を報告する順序を、CLI の別プロセスのテストで確かめるためにある。
     /// デバッグのビルドの CLI だけが真にする
     pub dev_panic_after_first_write: bool,
+    /// 測るときだけ `Some`（設計書 02-11「Single CLI execution」、02-09「Profiler measurements」）。
+    /// 起動する側が使い方の確かめを全て通した設定を渡す。`None` なら、プロファイラの状態を作らない。
+    pub profiler: Option<crate::vm::profile::ProfilerConfig>,
 }
 
 /// 終わり方（02-11「Execution inputs and results」の結果の表）。
@@ -162,6 +165,8 @@ pub struct RunEnd {
     pub reports: Vec<Diagnostic>,
     /// 実行を終えたときのヒープの記録（CLI の `BENITOITE_DEV_ALLOC_STATS` と性能の測定が使う）
     pub heap: HeapStats,
+    /// 測った実行だけ `Some`。コンパイル済みのプログラムを参照しない中間の形（設計書 02-09「Profiler measurements」）
+    pub profile: Option<Box<crate::vm::profile::RunProfile>>,
 }
 
 use std::ffi::OsString;
@@ -475,6 +480,7 @@ pub fn process_interrupt() -> std::io::Result<Box<dyn InterruptSource>> {
 }
 
 mod interrupt;
+mod sampler;
 
 /// 02-09「Program execution flow」の手順 2〜5。実行ごとの状態を作り、`main` を最初のタスクとして実行し、
 /// 出力の最後の転送を標準出力、標準エラー出力の順に行ってから、終わり方・終了状態・報告を返す。
@@ -667,8 +673,26 @@ pub fn run_vm_entry(
     externals: Option<Box<dyn ExternalHost>>,
 ) -> TestEnd {
     let mut vm = crate::vm::Vm::new(program, config, heap, builtins, externals);
-
-    let mut end = match benitoite_core::diag::panic::catch(|| {
+    // `time` の形だけ、VM の実行を始める前に読み口を差し替えて標本のスレッドを起動する
+    // （設計書 02-09「Profiler measurements」）。
+    let mut sampler = None;
+    if let Some(profiler) = vm.state.profiler.as_deref_mut()
+        && profiler.config.sampling == crate::vm::profile::SamplingMode::Time
+    {
+        match sampler::Sampler::start(&mut rt.interrupt, profiler.config.time_interval_us) {
+            Ok((started, time)) => {
+                profiler.time = Some(time);
+                sampler = Some(started);
+            }
+            Err(error) => {
+                return plain(internal_end(&format!(
+                    "cannot start profiler sampler thread: {error}"
+                )));
+            }
+        }
+    }
+    let execution = std::time::Instant::now();
+    let caught = benitoite_core::diag::panic::catch(|| {
         let started = match entry {
             Entry::Main => vm.start_main(),
             Entry::Test(target) => {
@@ -693,7 +717,25 @@ pub fn run_vm_entry(
                 }
             }
         }
-    }) {
+    });
+    // VM の実行の関数が最後の結果を返した。停止の手順の間の刻みを手順の始めの列に付けてから、標本のスレッドを
+    // 止める。後に残る刻みは捨てる（設計書 02-08「Profiler sampling」）。
+    let wall = execution.elapsed();
+    if let Some(profiler) = vm.state.profiler.as_deref_mut() {
+        profiler.finish_shutdown();
+        profiler.finish_waits(&mut vm.state.scheduler);
+    }
+    if let Some(sampler) = sampler.as_mut() {
+        sampler.stop();
+    }
+    let resource_exhausted = matches!(
+        &caught,
+        Ok(VmStep::Stopped(crate::vm::StopEnd {
+            reason: StopReason::Error(info),
+            ..
+        })) if matches!(info.stop, Stop::Resource(_))
+    );
+    let mut end = match caught {
         Ok(VmStep::Stopped(crate::vm::StopEnd {
             reason: StopReason::CheckFailed(_),
             release_failures,
@@ -707,6 +749,7 @@ pub fn run_vm_entry(
                     die_failure: None,
                     reports: Vec::new(),
                     heap: HeapStats::default(),
+                    profile: None,
                 },
                 check_failure: Some(failure),
                 release_failures,
@@ -750,6 +793,27 @@ pub fn run_vm_entry(
         end.run.die_failure = None;
     }
     end.run.heap = vm.heap_stats();
+    // 名前と行への写しは、コンパイル済みのプログラムがある間に一度だけ行う（設計書 02-09「Profiler measurements」）。
+    if let Some(profiler) = vm.state.profiler.as_deref() {
+        match profiler.resolve(program) {
+            Ok(samples) => {
+                end.run.profile = Some(Box::new(crate::vm::profile::RunProfile {
+                    config: profiler.config,
+                    samples,
+                    wall_nanos: u64::try_from(wall.as_nanos()).unwrap_or(u64::MAX),
+                    gc_nanos: end.run.heap.pause_total_nanos,
+                    collections: end.run.heap.collections,
+                    allocated_bytes: end.run.heap.allocated_bytes,
+                    resource_exhausted,
+                }));
+            }
+            Err(message) => {
+                if end.run.end != EndKind::Internal {
+                    end = plain(internal_end(&message));
+                }
+            }
+        }
+    }
     end
 }
 
@@ -791,6 +855,7 @@ pub fn internal_end_fields() -> RunEnd {
         die_failure: None,
         reports: Vec::new(),
         heap: HeapStats::default(),
+        profile: None,
     }
 }
 #[doc(hidden)]
@@ -809,6 +874,7 @@ pub fn step_end(program: &CompiledProgram, step: VmStep) -> RunEnd {
         die_failure: None,
         reports: Vec::new(),
         heap: HeapStats::default(),
+        profile: None,
     };
     match step {
         VmStep::Finished(MainOutcome::Ok) => {}

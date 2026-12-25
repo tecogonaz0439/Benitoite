@@ -1717,6 +1717,7 @@ fn known_stop_end(main: ProtoIdx) -> VmStep {
             frames: vec![benitoite_vm::vm::FrameRecord {
                 proto: main,
                 call_site: None,
+                pc: 0,
             }],
             spawns: vec![],
             deadlock: vec![],

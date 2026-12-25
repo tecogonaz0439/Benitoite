@@ -137,6 +137,7 @@ Per-run state includes the following.
 | Interrupt request reader | Interface for reading the interrupt request flag; in the CLI, reads the process-wide flag | [Runtime](02-09-runtime.md) |
 | Size counters | Call nesting depth (counted across all tasks and saved continuation frames); no upper limit is imposed on heap usage | [Virtual machine](02-08-vm.md) |
 | Runtime error information | Kind of runtime error or resource exhaustion, plus material for constructing the call trace and task-spawn trace | [Virtual machine](02-08-vm.md), [Runtime](02-09-runtime.md) |
+| Profiler state | Present only when profiling: sample-request flag, tick count, sample tables, and other measurements of that run | [Virtual machine](02-08-vm.md#profiler-sampling), [Runtime](02-09-runtime.md#profiler-measurements) |
 
 Because the first release has no runtime permission control, per-run state holds no permission information.
 

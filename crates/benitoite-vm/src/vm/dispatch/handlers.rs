@@ -259,8 +259,8 @@ fn precall(
     if cursor
         .interrupt
         .is_some_and(|flag| flag.load(Ordering::Relaxed))
+        && flag_raised(state, Some(&cursor.locals), at)?
     {
-        interrupt_call(state, Some(&cursor.locals))?;
         return Ok(false);
     }
     if state.precall_done != Some(at) && !state.budget.tick() {
@@ -269,7 +269,7 @@ fn precall(
             cursor.locals.save(state.frame_mut()?);
             return Ok(false);
         }
-        if tasks::slow_path_end(state, config.call_budget)? {
+        if tasks::slow_path_end_at(state, config.call_budget, Some(at))? {
             state.precall_done = Some(at);
             cursor.locals.save(state.frame_mut()?);
             return Ok(false);
@@ -421,7 +421,7 @@ pub(super) fn handle(
     save_next(state, cursor)?;
     state.stack.segments.push(segment);
     state.meter.grow(2, u64::from(slots));
-    notify_collect(state, ctx);
+    crate::vm::dispatch::notify_alloc(state, ctx, crate::vm::profile::AllocSite::Pushed(at));
     Ok(Control::Reload)
 }
 
@@ -723,7 +723,21 @@ fn invoke_clause<'e>(
     state
         .meter
         .grow(if local { 2 } else { 1 }, u64::from(new_slots));
-    notify_collect(state, ctx);
+    // 割当ての標本の位置は、確保した操作の命令の列から継続へ移した枠を除いた列にし、まだ実行していない節の枠は
+    // 読まない（設計書 02-09「Profiler measurements」）。直接の再開の節では、節の枠の下に操作の命令の枠が残るので、
+    // その命令にする。継続を捕えた節では、操作の命令の区画は継続へ移ったので、切り離した区画の下の枠（節の枠の一つ
+    // 下の枠）が保存した位置の一つ前の命令にする。それは `handle` を評価した `HANDLE` か、再開した本体が同じ深い
+    // ハンドラへ再び操作を呼んだときは前の節の `RESUME` であり、知らせが立ったときだけ求める。測らないときは数える
+    // 関数を呼ばない。
+    if state.profiler.is_some() {
+        crate::vm::profile::count_clause(state, at, local);
+    }
+    let site = if local {
+        crate::vm::profile::AllocSite::BelowTop
+    } else {
+        crate::vm::profile::AllocSite::Pushed(at)
+    };
+    crate::vm::dispatch::notify_alloc(state, ctx, site);
     Ok(Control::Reload)
 }
 
@@ -856,6 +870,12 @@ pub(super) fn resume(
         })
         .flatten()
         .ok_or_else(|| missing("continuation changed during resume"))?;
+    // 継続の一番上の操作の命令に、再開を数える（設計書 02-08「Profiler sampling」）。
+    if state.profiler.is_some()
+        && let Some(site) = crate::vm::profile::captured_operation(&segments)
+    {
+        crate::vm::profile::count_resume(state, site);
+    }
     // 深さ、窓、ret は区画内の位置なので、呼び出し元の深さに合わせて直さない（設計書 02-08「Frame stacks」）。
     state.stack.segments.extend(segments);
     Ok(Control::Reload)

@@ -82,9 +82,14 @@ pub(super) fn elements<'e>(ctx: &ValueCtx<'e>, tree: Tree<'e>) -> Result<Vec<Val
     if role(ctx, tree)? != LEAF || ctx.fields_len(tree.value) != Some(tree.size) {
         return Err(invalid_list());
     }
-    (0..tree.size)
-        .map(|i| ctx.field(tree.value, i).ok_or_else(invalid_list))
-        .collect()
+    // 追加のたびに末尾の葉を読む熱い経路なので、`Result` の collect に任せず、
+    // 大きさを先に取った Vec へ明示のループで詰める。collect の反復の形は、
+    // 同じソースでもクレートのほかの変更によるインライン化の判断で遅い形に変わりうる。
+    let mut items = Vec::with_capacity(usize::try_from(tree.size).map_err(|_| invalid_list())?);
+    for i in 0..tree.size {
+        items.push(ctx.field(tree.value, i).ok_or_else(invalid_list)?);
+    }
+    Ok(items)
 }
 
 /// 親の大きさと累積表から、直下の子の大きさを求める。

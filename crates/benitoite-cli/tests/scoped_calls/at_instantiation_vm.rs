@@ -66,6 +66,7 @@ pub(super) fn check(name: &str) {
                 vm: VmConfig::default(),
                 heap: HeapConfig::default(),
                 dev_panic_after_first_write: false,
+                profiler: None,
             },
         );
         assert_eq!(end.end, EndKind::MainError, "{name}, {mode:?}: {end:?}");

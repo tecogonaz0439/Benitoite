@@ -1448,6 +1448,7 @@ fn scalar_source_arms_preserve_selection() {
             vm: benitoite_vm::vm::VmConfig::default(),
             heap: benitoite_vm::runtime::heap::HeapConfig::default(),
             dev_panic_after_first_write: false,
+            profiler: None,
         },
     );
     assert_eq!(end.end, EndKind::Returned, "{end:?}");

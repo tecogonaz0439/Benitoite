@@ -197,6 +197,7 @@ fn execute() -> Result<u8, String> {
             vm: options.vm,
             heap: options.heap,
             dev_panic_after_first_write: false,
+            profiler: None,
         },
     );
     let run_nanos = running.elapsed().as_nanos();

@@ -1,6 +1,6 @@
 # パイプライン
 
-> この文書は、[英語版](../../../design/02-impl/02-01-pipeline.md)（`docs/design/02-impl/02-01-pipeline.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-01-pipeline.md`（blob `f3e7fb8b445a5c68634b48b3806b7ce60f27a8dc`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/02-impl/02-01-pipeline.md)（`docs/design/02-impl/02-01-pipeline.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-01-pipeline.md`（blob `c31c6ef031f231d4c10c88f869a4d7f0188caee2`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -139,6 +139,7 @@ shell の判定は、読み込んだモジュール（module）の種類と完�
 | 中断の要求（interrupt request）の読み口 | 中断の印（interrupt request）を読むところ。CLI ではプロセス全体の印を読む | [ランタイム](02-09-runtime.md) |
 | 大きさの計数 | 呼び出しの入れ子の大きさ（すべてのタスク（task）と保存した継続（continuation）の枠を合わせて数える）。ヒープの使用量には上限を設けない | [仮想機械](02-08-vm.md) |
 | 実行時エラー（runtime error）の情報 | 実行時エラー（runtime error）または資源の不足（resource exhaustion）の種類と、呼び出しの履歴（call trace）とタスク（task）の起動の履歴を作る材料 | [仮想機械](02-08-vm.md), [ランタイム](02-09-runtime.md) |
+| プロファイラ（profiler）の状態 | 測るときだけある。標本の要求の印、刻みの数、標本の表など、その実行の測りの記録 | [仮想機械](02-08-vm.md#プロファイラの標本), [ランタイム](02-09-runtime.md#プロファイラの測定) |
 
 初回リリース版（first release）は実行時の権限制御（runtime permission control）を持たないので、実行ごとの状態（per-run state）に権限（permission）の情報を置かない。
 

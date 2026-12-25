@@ -39,6 +39,11 @@ struct ReportContext<'a> {
     script: &'a Path,
     entry: Option<EntrySpec>,
     checked: CheckResult,
+    /// `--profiler-output` で開いたファイルと、検査で測った時間と歩数（設計書 06-01「Check profile」）
+    profile_file: Option<super::profiler::ProfileFile>,
+    check_profile: Option<benitoite_core::pipeline::check_profile::CheckProfile>,
+    /// 開発用: 報告の組み立て（`value`）を毎回、処理系の内部の誤りで失敗させる（`BENITOITE_DEV_PANIC=check-report`）
+    dev_report_failure: bool,
 }
 
 /// check の時点の起点の観測。実行の入力を作る `run_input` と同じ解決で一度だけ求め、
@@ -574,6 +579,12 @@ fn value(
     inspection: Option<Result<Value, InternalError>>,
     aliases: Option<&ProofStepAliases>,
 ) -> Result<(Value, u8), InternalError> {
+    if context.dev_report_failure {
+        return Err(InternalError {
+            stage: "check",
+            message: "BENITOITE_DEV_PANIC=check-report".into(),
+        });
+    }
     let checked = &context.checked;
     let prelude_failure = prelude_error(checked).map(|error| {
         render::render_one_text(
@@ -733,6 +744,17 @@ fn prepare_value(
             ));
         }
     };
+    // 入口を特定した後、読み込みの前に開く。開けなければ報告の中の使い方の誤りにする
+    // （設計書 06-01「Profiler options」）。中身は検査の終わりに書く。
+    context.profile_file = match options
+        .profiler
+        .as_ref()
+        .map(|profiler| super::profiler::open(profiler, &env.working_directory))
+        .transpose()
+    {
+        Ok(file) => file,
+        Err(detail) => return Ok((usage_value(Some(context.script), &detail), EXIT_CHECK)),
+    };
     context.entry = Some(entry);
     let entry = context.entry.as_ref().ok_or_else(|| {
         Box::new(internal_diagnostic(
@@ -754,6 +776,7 @@ fn prepare_value(
         &super::WasmOptions::default(),
     )?;
     context.checked = prepared.checked;
+    context.check_profile = prepared.check_profile;
     value(
         context,
         prepared.inspection,
@@ -784,6 +807,9 @@ pub(super) fn run_check(options: Options, script: PathBuf, env: CliEnv) -> u8 {
             typecheck_started: false,
             program: None,
         },
+        profile_file: None,
+        check_profile: None,
+        dev_report_failure: env.dev_panic == super::DevPanic::CheckReport,
     };
     // JSON の直列化までを捕捉し、書き始めた後は再報告しない。部分的な出力に
     // 二つ目の JSON を継ぎ足さないためである（設計書 06-01「Non-executing inspection report for main」）。
@@ -809,7 +835,9 @@ pub(super) fn run_check(options: Options, script: PathBuf, env: CliEnv) -> u8 {
             match value(&context, None, None) {
                 Ok((value, code)) => (format!("{value}\n"), code),
                 Err(error) => {
-                    return super::write_internal(
+                    // 代わりの報告も組み立てられなければ、報告を書かずに処理系の不具合を標準エラー出力に書く。
+                    // その後もプロファイルは書く（設計書 06-01「Profiler options」）。
+                    let exit_code = super::write_internal(
                         &env,
                         options.diagnostics,
                         &context.checked.sources,
@@ -818,11 +846,46 @@ pub(super) fn run_check(options: Options, script: PathBuf, env: CliEnv) -> u8 {
                         None,
                         FaultThread::Main,
                     );
+                    write_profile(
+                        &mut context,
+                        super::profile::EndKind::InternalError,
+                        exit_code,
+                        &env,
+                    );
+                    return exit_code;
                 }
             }
         }
     };
-    write_message(&env, &message, code)
+    let exit_code = write_message(&env, &message, code);
+    // 検査の報告を標準出力に書いた後に、検査のプロファイルをファイルに書く。報告の欄は替えない
+    // （設計書 06-01「Check profile」）。終わり方は報告の終了状態から決める。
+    write_profile(
+        &mut context,
+        super::profile::EndKind::of_check(code),
+        exit_code,
+        &env,
+    );
+    exit_code
+}
+
+/// `--profiler-output` で開いたファイルがあれば、検査のプロファイルを一度だけ書く（設計書 06-01「Check profile」）。
+fn write_profile(
+    context: &mut ReportContext<'_>,
+    end: super::profile::EndKind,
+    exit_status: u8,
+    env: &CliEnv,
+) {
+    if let Some(file) = context.profile_file.take() {
+        let input = super::profile::CheckProfileInput {
+            end,
+            exit_status,
+            sources: &context.checked.sources,
+            counting: context.checked.proof_steps.counting,
+            profile: context.check_profile.as_ref(),
+        };
+        super::profile::write_check(file, &input, &env.stderr);
+    }
 }
 
 #[cfg(test)]

@@ -9,6 +9,7 @@ pub mod dispatch;
 pub mod external_host;
 pub mod frame;
 pub mod handler;
+pub mod profile;
 pub mod state;
 pub mod task;
 pub mod unwind;
@@ -31,6 +32,8 @@ pub const DEFAULT_CALL_BUDGET: u32 = 2_500;
 pub struct VmConfig {
     pub max_call_stack_bytes: u64,
     pub call_budget: u32,
+    /// 測るときだけ `Some`（設計書 02-08「Profiler sampling」）。`None` なら VM はプロファイラの状態を持たない。
+    pub profiler: Option<profile::ProfilerConfig>,
 }
 
 impl Default for VmConfig {
@@ -38,6 +41,7 @@ impl Default for VmConfig {
         VmConfig {
             max_call_stack_bytes: DEFAULT_MAX_CALL_STACK,
             call_budget: DEFAULT_CALL_BUDGET,
+            profiler: None,
         }
     }
 }
@@ -75,6 +79,10 @@ pub struct FrameRecord {
     pub proto: ProtoIdx,
     /// 呼び出した命令。`main` の枠とタスクの最初の枠では `None`
     pub call_site: Option<InstrRef>,
+    /// 枠が保存した次に実行する命令の位置（`CallFrame::pc`）。一番上でない枠では、その枠が次の枠を呼んだ命令の
+    /// 一つ後である。一番上の枠では古いことがあり、読まない。プロファイラの列だけが起動の記録の枠で読む
+    /// （設計書 02-08「Profiler sampling」）。呼出しの履歴の表示は読まない
+    pub pc: u32,
 }
 
 /// タスクの起動の履歴の材料の一段（止まったタスクから最初のタスクへ向かう順）。
@@ -197,10 +205,15 @@ impl<'p> Vm<'p> {
         builtins: builtin_call::BuiltinTable,
         externals: Option<Box<dyn external_host::ExternalHost>>,
     ) -> Vm<'p> {
+        let heap = Heap::new(heap);
+        // 測る実行だけ、ヒープの割当ての標本を始める（設計書 02-09「Profiler measurements」）。
+        if let Some(profiler) = config.profiler {
+            heap.sample_allocations(profiler.alloc_interval_bytes, profile::ALLOC_SEED);
+        }
         Vm {
             program,
             config,
-            heap: Heap::new(heap),
+            heap,
             state: RunState::new(config, program.consts.len(), builtins, externals),
         }
     }
@@ -263,8 +276,13 @@ impl<'p> Vm<'p> {
                 self.state.meter.grow(1, u64::from(proto.frame_slots()));
                 dispatch::tasks::start_main(&mut self.state, ctx)?;
                 self.state.started = true;
-                if ctx.take_collect_signal() {
-                    self.state.budget.interrupt();
+                // `main` の関数の値と最初のタスクの確保の知らせ。割当ての標本の知らせと重みもここで受け取り、
+                // `main` の枠の始めの位置に付ける（`main` の最初の確保の命令へ持ち越さない。設計書 02-09
+                // 「Profiler measurements」）。
+                dispatch::notify_alloc(&mut self.state, ctx, profile::AllocSite::Top);
+                // 最初のタスクの始まりは、呼出しの回数の標本の区切りの位置である（設計書 02-08「Profiler sampling」）。
+                if self.state.profiler.is_some() {
+                    profile::calls_at_start(&mut self.state);
                 }
                 Ok(())
             })

@@ -751,6 +751,8 @@ pub(super) struct Decls<'a> {
     pub modules: &'a ModuleTable,
     pub proof_limits: Option<&'a crate::pipeline::ProofLimits>,
     pub record_attempts: bool,
+    /// 本体ごとの時間を記録する（設計書 02-05「Check profiling」）。`None` なら時計を読まない
+    pub timer: Option<&'a crate::pipeline::check_profile::CheckTimer<'a>>,
     /// 候補の結合を試す本体の束縛（候補の探査の回でだけ渡す）。
     pub candidate_bindings: std::collections::HashSet<BindingId>,
     pub candidate_probe: bool,
@@ -909,6 +911,7 @@ impl<'a> Decls<'a> {
             modules,
             proof_limits: None,
             record_attempts: false,
+            timer: None,
             candidate_bindings: std::collections::HashSet::new(),
             candidate_probe: false,
             fixed_join_guides: std::sync::Arc::new(std::collections::HashMap::new()),
@@ -3636,6 +3639,7 @@ pub(super) struct BodyCheckOptions<'a> {
     pub(super) bodies: super::StdlibBodies,
     pub(super) limits: Option<&'a crate::pipeline::ProofLimits>,
     pub(super) record_attempts: bool,
+    pub(super) timer: Option<&'a crate::pipeline::check_profile::CheckTimer<'a>>,
     pub(super) candidate_bindings: Vec<BindingId>,
     pub(super) candidate_probe: bool,
     pub(super) fixed_join_guides: crate::base::NodeMap<crate::types::Ty>,
@@ -3659,6 +3663,7 @@ pub(super) fn check_recorded(
         bodies,
         limits,
         record_attempts,
+        timer,
         candidate_bindings,
         candidate_probe,
         fixed_join_guides,
@@ -3668,12 +3673,20 @@ pub(super) fn check_recorded(
         #[cfg(feature = "formal-exchange")]
         observations,
     } = options;
+    // 段の境で時計を読む。検査を繰り返す回（候補の述語の回）の時間は、同じ段の名前に足す
+    // （設計書 02-05「Check profiling」）。
+    use crate::pipeline::check_profile::{CheckStage, CheckTimer};
+    let started = timer.map(CheckTimer::now);
     let mut d = declaration_context(modules, asts, sources, resolved, require_main);
+    d.timer = timer;
     if d.type_limit
         || d.diagnostics
             .iter()
             .any(|diag| diag.kind == crate::diag::ReportKind::Internal)
     {
+        if let (Some(timer), Some(started)) = (timer, started) {
+            timer.stage(CheckStage::TypecheckDeclarations, started);
+        }
         return finish_output(d);
     }
     d.proof_limits = limits;
@@ -3698,6 +3711,13 @@ pub(super) fn check_recorded(
         super::scope::Inputs::collect(asts, modules, resolved, &d.out.decl_types, &d.out.impls);
     d.out.scope_inputs = std::mem::take(&mut d.scope_inputs).finish();
     super::consts::check(&mut d);
+    let started = match (timer, started) {
+        (Some(timer), Some(started)) => {
+            timer.stage(CheckStage::TypecheckDeclarations, started);
+            Some(timer.now())
+        }
+        _ => None,
+    };
     for (node, ty) in fixed_output.iter() {
         d.out.join_guides.insert(node, ty.clone());
     }
@@ -3705,10 +3725,24 @@ pub(super) fn check_recorded(
     d.out
         .scope_inputs
         .finish_interpolations(d.scope_inputs.interpolation_map());
+    let started = match (timer, started) {
+        (Some(timer), Some(started)) => {
+            timer.stage(CheckStage::TypecheckBodies, started);
+            Some(timer.now())
+        }
+        _ => None,
+    };
     if d.candidate_probe {
         return finish_output(d);
     }
     super::scoped_calls::accept_program(&mut d);
+    let started = match (timer, started) {
+        (Some(timer), Some(started)) => {
+            timer.stage(CheckStage::ScopeAcceptance, started);
+            Some(timer.now())
+        }
+        _ => None,
+    };
     let tables = super::interval::input::InputTables {
         resolved,
         constants: &d.out.consts,
@@ -3736,6 +3770,9 @@ pub(super) fn check_recorded(
         d.out.interval = d
             .interval
             .analyze(&tables, INTERVAL_ANALYSIS_FUEL, &mut d.diagnostics);
+    }
+    if let (Some(timer), Some(started)) = (timer, started) {
+        timer.stage(CheckStage::IntervalAnalysis, started);
     }
     if d.diagnostics.iter().any(Diagnostic::is_error) {
         d.out.main = None;

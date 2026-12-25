@@ -674,6 +674,7 @@ end function"
                     limits: &limits,
                     proof_attempts,
                     capture_config: false,
+                    clock: None,
                 },
                 &mut CheckDetails::default(),
                 None,
@@ -780,6 +781,7 @@ end function"
             crate::typeck::ProofCheckOptions {
                 limits: &limits,
                 record_attempts: true,
+                timer: None,
             },
         );
         assert_eq!(diagnostics, baseline_diagnostics);
@@ -909,6 +911,7 @@ end function"
             crate::typeck::ProofCheckOptions {
                 limits: &limits,
                 record_attempts: true,
+                timer: None,
             },
         );
         assert!(

@@ -101,6 +101,7 @@ impl Server {
                         ..HeapConfig::default()
                     },
                     dev_panic_after_first_write: false,
+                    profiler: None,
                 },
             );
             drop(tx.send(end));

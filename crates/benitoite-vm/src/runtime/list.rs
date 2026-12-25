@@ -792,6 +792,76 @@ mod tests {
         assert!(heap.take_fault().is_none());
     }
 
+    // 関門: 葉の要素の読み出しが、末尾の葉の大きさの境で順と旧値を保ち、役割か欄の数が
+    // 親の示す大きさと合わない葉を、要素を返さずに同じ停止で断る。既存の無作為の試験は、
+    // 末尾の葉が 1・31・32 要素のときの追加を必ずは通らず、壊れた葉の値も作らない。
+    // 壊れた葉は根に置き、要素を読む切り出しから届かせる（末尾の欄は先に別の検査が断る）。
+    // spec: 03-06 Internal representation of List
+    #[test]
+    fn leaf_reads_keep_order_at_tail_boundaries_and_reject_mismatched_leaves() {
+        let mut heap = Heap::new(HeapConfig::default());
+        heap.epoch(|ctx| {
+            for n in [0_i64, 1, 2, 31, 32, 33, 63, 64, 65, 1055, 1056, 1057] {
+                let values: Vec<_> = (0..n).map(Value::Int).collect();
+                let list = from_values(ctx, &values, "list").unwrap();
+                let appended = append(ctx, list, Value::Int(-1), "append").unwrap();
+                let mut model: Vec<_> = (0..n).collect();
+                assert_eq!(ints(ctx, list), model, "before {n}");
+                model.push(-1);
+                assert_eq!(ints(ctx, appended), model, "after {n}");
+                assert_valid_tree(ctx, appended);
+            }
+            // 長さ 33・ずれ 0 の頭は、根に大きさ 32 の葉を、末尾に 1 要素の葉を持つ。
+            // タグは「シフト量 << 2 | 役割」で、葉は 3、厳密な内部ノードは 1。
+            let tail_leaf = rrb::leaf(ctx, &[Value::Int(99)]).unwrap().value;
+            let items = |count: i64| (0..count).map(Value::Int).collect::<Vec<_>>();
+            let roots = [
+                (
+                    "valid leaf",
+                    ctx.alloc_fields(FieldsKind::ListNode, 3, &items(32)),
+                ),
+                (
+                    "short leaf",
+                    ctx.alloc_fields(FieldsKind::ListNode, 3, &items(31)),
+                ),
+                (
+                    "long leaf",
+                    ctx.alloc_fields(FieldsKind::ListNode, 3, &items(33)),
+                ),
+                (
+                    "strict node",
+                    ctx.alloc_fields(FieldsKind::ListNode, 1, &items(32)),
+                ),
+                (
+                    "constructor",
+                    ctx.alloc_fields(FieldsKind::Ctor, 3, &items(32)),
+                ),
+            ];
+            for (name, root) in roots {
+                let list = ctx
+                    .alloc_fields(
+                        FieldsKind::ListNode,
+                        rrb::HEAD,
+                        &[
+                            Value::Int(33),
+                            Value::Int(0),
+                            root.unwrap(),
+                            tail_leaf,
+                            Value::Int(0),
+                        ],
+                    )
+                    .unwrap();
+                let result = slice(ctx, list, 0, 5).map(|held| ints(ctx, held));
+                if name == "valid leaf" {
+                    assert_eq!(result, Ok(vec![0, 1, 2, 3, 4]));
+                } else {
+                    assert_eq!(result, Err(invalid_list()), "{name}");
+                }
+            }
+        });
+        assert!(heap.take_fault().is_none());
+    }
+
     #[test]
     #[ignore = "long: 大きさで確かめるテスト。全体の検査（scripts/check.sh --full）で走らせる"]
     fn ten_million_elements_are_traversed_without_rust_recursion() {

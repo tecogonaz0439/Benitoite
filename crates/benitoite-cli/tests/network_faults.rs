@@ -134,6 +134,7 @@ fn execute_injected(source: &str, mode: ExecMode, through_cli: bool) -> String {
                 vm: VmConfig::default(),
                 heap,
                 dev_panic_after_first_write: false,
+                profiler: None,
             },
         );
         assert_eq!(end.end, EndKind::Returned, "{end:?}");
@@ -327,6 +328,7 @@ end function
                     ..HeapConfig::default()
                 },
                 dev_panic_after_first_write: false,
+                profiler: None,
             },
         );
         assert_eq!(end.end, EndKind::Returned, "{end:?}");
