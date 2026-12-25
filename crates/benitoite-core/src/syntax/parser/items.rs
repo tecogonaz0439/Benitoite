@@ -182,6 +182,15 @@ pub(super) enum BodyRule {
     Omitted,
 }
 
+/// 本体を読む関数の宣言の位置。型クラスのメソッドの宣言は署名だけを読み（`traits::push_method`）、
+/// 本体を持たないので、この経路を通らない。
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum FunctionSite {
+    TopLevel,
+    /// `implement` の中のメソッド。属性で本体を省略できない（01-02「Type classes (first release)」）。
+    Implementation,
+}
+
 #[derive(Clone, Copy)]
 pub(super) enum MethodAttributeTarget {
     Implementation,
@@ -429,15 +438,20 @@ pub(super) fn parse_public(p: &mut Parser) -> (Option<Span>, Option<Span>) {
     }
     (Some(span), package)
 }
-pub(super) fn report_missing_body(p: &mut Parser, name: &Name, _attrs: &[Attribute]) {
-    p.report(
-        DiagBuilder::new(DiagCode::E0808)
-            .arg("name", &name.text)
-            .primary(name.span)
-            .help("body")
-            .help("external")
-            .build(),
-    );
+/// 本体の欠けた関数を報告する。`@external` を書けるのはトップレベルの関数だけなので、
+/// 実装のメソッドには本体を書く案だけを示す。案内に従って `@external` を書くと、
+/// その位置に書けない属性として E0802 になる（01-02「Attributes (first release)」）。
+/// 属性の有無は見ない。`@external` と `@builtin` の付いた関数は本体を省略する規則で読まれ、
+/// ここへ来ない（`body_rule`）。
+pub(super) fn report_missing_body(p: &mut Parser, name: &Name, site: FunctionSite) {
+    let mut diagnostic = DiagBuilder::new(DiagCode::E0808)
+        .arg("name", &name.text)
+        .primary(name.span)
+        .help("body");
+    if site == FunctionSite::TopLevel {
+        diagnostic = diagnostic.help("external");
+    }
+    p.report(diagnostic.build());
 }
 pub(super) fn parse_import(
     p: &mut Parser,
@@ -1627,6 +1641,58 @@ mod tests {
             );
             assert_eq!(codes(&out), [DiagCode::E0201]);
         }
+    }
+
+    #[test]
+    fn missing_method_bodies_suggest_only_writing_the_body() {
+        // 実装のメソッドに `@external` は書けない（E0802）ので、E0808 の案内に含めない。
+        // トップレベルの関数には今までどおり両方を示す。
+        let helps = |out: &ParseOutput| -> Vec<String> {
+            out.diagnostics
+                .iter()
+                .flat_map(|d| d.helps.iter().map(|h| h.message.clone()))
+                .collect()
+        };
+        let trait_decl = "trait Describe[T]\nfunction describe(value: T) -> String\nend trait\n";
+        let method = format!(
+            "{trait_decl}implement Describe[Integer]\nfunction describe(value: Integer) -> String\nfunction other(value: Integer) -> String\nreturn \"other\"\nend function\nend implement\n{FUNCTION}"
+        );
+        let attributed = format!(
+            "{trait_decl}implement Describe[Integer]\n@proofSteps(100)\nfunction describe(value: Integer) -> String\nfunction other(value: Integer) -> String\nreturn \"other\"\nend function\nend implement\n{FUNCTION}"
+        );
+        for src in [method, attributed] {
+            let out = user(&src);
+            // 欠けた本体の後のメソッドも読み、続く `end function` と `end implement` に誤りを出さない。
+            assert_eq!(
+                codes(&out),
+                [DiagCode::E0808],
+                "{src}: {:?}",
+                out.diagnostics
+            );
+            let messages = helps(&out);
+            assert_eq!(messages.len(), 1, "{src}: {messages:?}");
+            assert!(!messages[0].contains("@external"), "{src}: {messages:?}");
+            let Item::Impl(implementation) = &out.module.decls[1].item else {
+                panic!("expected the implementation: {src}");
+            };
+            let methods: Vec<_> = implementation
+                .fns
+                .iter()
+                .map(|f| (f.decl.name.text.as_str(), f.decl.body.is_some()))
+                .collect();
+            assert_eq!(methods, [("describe", false), ("other", true)], "{src}");
+        }
+        let out = user(&format!("function missing() -> Unit\n{FUNCTION}"));
+        let messages = helps(&out);
+        assert_eq!(messages.len(), 2, "{messages:?}");
+        assert!(messages[1].contains("@external"), "{messages:?}");
+        // 型クラスのメソッドの宣言は本体を持たないので、E0808 の経路を通らない。
+        assert_eq!(
+            codes(&user(&format!(
+                "trait Describe[T]\nfunction describe(value: T) -> String\nfunction other(value: T) -> String\nend trait\n{FUNCTION}"
+            ))),
+            Vec::<DiagCode>::new()
+        );
     }
 
     #[test]

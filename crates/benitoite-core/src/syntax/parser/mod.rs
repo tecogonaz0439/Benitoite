@@ -17,7 +17,7 @@
 //! | `items::parse_public` | `p → (Option<Span>, Option<Span>)` |
 //! | `items::body_rule` | `attrs: &[Attribute], kind: SourceKind → BodyRule` |
 //! | `items::check_decl_header` | `p, decl: &TopDecl → ()` |
-//! | `items::report_missing_body` | `p, name: &Name, attrs: &[Attribute] → ()` |
+//! | `items::report_missing_body` | `p, name: &Name, site: FunctionSite → ()` |
 //! | `items::reject_public` | `p, span: Span → ()` |
 //! | `items::try_foreign_decl_start` | `p, depth: u32 → Option<PResult<Item>>` |
 //! | `items::parse_record_decl` | `p, depth: u32 → PResult<Item>` |
@@ -3164,7 +3164,14 @@ mod tests {
             &[],
             IdGen::new(),
         );
-        let f = decls::parse_function(&mut p, 1, items::BodyRule::Omitted, &[]).unwrap();
+        let f = decls::parse_function(
+            &mut p,
+            1,
+            items::BodyRule::Omitted,
+            &[],
+            items::FunctionSite::TopLevel,
+        )
+        .unwrap();
         assert!(f.body.is_none());
         assert!(p.diagnostics.is_empty());
     }

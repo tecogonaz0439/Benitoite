@@ -3133,6 +3133,16 @@
   },
   {
     "group": "golden",
+    "name": "testdata/syntax/function-missing-body.bnt",
+    "version": 29,
+    "excluded": [
+      "Some(E0808)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
     "name": "testdata/syntax/lambda_underscore_param.bnt",
     "version": 29,
     "excluded": [
@@ -8365,6 +8375,16 @@
       "matches": 1,
       "bindings": 0
     }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/traits/implementation-method-missing-body.bnt",
+    "version": 29,
+    "excluded": [
+      "Some(E0808)"
+    ],
+    "scopes": {},
+    "coverage": null
   },
   {
     "group": "golden",

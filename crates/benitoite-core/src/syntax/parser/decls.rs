@@ -113,6 +113,7 @@ fn parse_item(p: &mut Parser, attrs: &[Attribute], depth: u32) -> PResult<Item> 
             depth,
             items::body_rule(attrs, p.kind),
             attrs,
+            items::FunctionSite::TopLevel,
         )?))),
         TokenKind::KwData => parse_data(p, depth, false),
         TokenKind::KwType
@@ -363,6 +364,7 @@ pub(super) fn parse_function(
     depth: u32,
     rule: items::BodyRule,
     attrs: &[Attribute],
+    site: items::FunctionSite,
 ) -> PResult<FnDecl> {
     p.enter(depth)?;
     let start = p.pos;
@@ -391,7 +393,7 @@ pub(super) fn parse_function(
     } else {
         p.skip_newlines();
         if is_decl_start(p.peek_kind()) || p.at(TokenKind::Eof) {
-            items::report_missing_body(p, &signature.name, attrs);
+            items::report_missing_body(p, &signature.name, site);
             None
         } else {
             p.open_block(TokenKind::KwFunction, opened);

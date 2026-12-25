@@ -2559,7 +2559,7 @@ Built-in functions are provided by the standard library.
 - `body`: write the body and close it with `end function`
 - `external`: to call a function of a WebAssembly component, write `@external("wasm", "path", "name")` before the function
 
-A function needs a body, unless it is an external function declared with `@external` or a built-in function of the standard library.
+A function needs a body, unless it is an external function declared with `@external` or a built-in function of the standard library. A method in `implement` always needs a body, so the `external` suggestion is shown only for top-level functions.
 
 ## E0809
 
