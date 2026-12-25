@@ -721,14 +721,21 @@ fn allocation_run(interval: Option<u64>) -> (Vec<usize>, u64, u64, u64, u64) {
 }
 
 // 関門: 割当ての標本を始めても、回収を要求する確保の位置と回収の回数は変わらない。重み × 間隔は確保した量の
-// 見積もりで、間隔 1 では確保した量と等しい。種が固定なので重みは決まっていて、二つの内部の層で同じ値になる
-// （この試験を両方の層の構成で走らせる）。大きさが 0〜300 バイトの確保でも、間隔に近い大きさの確保を少なく
-// 見積もらない（設計書 02-09「Profiler measurements」）。
+// 見積もりで、間隔 1 では確保した量と等しい。種が固定なので重みは決まっている。重みは課金の規則で決まり、
+// 大きさ別の区分に丸める層と、丸めない機能 `heap-per-object` の層で異なる（`expected_charge`）。同じ課金の規則の
+// 層の間では同じ値になる（この試験を両方の層の構成で走らせる）。大きさが 0〜300 バイトの確保でも、間隔に近い
+// 大きさの確保を少なく見積もらない（設計書 02-09「Profiler measurements」）。
 #[test]
 fn allocation_sampling_keeps_the_collection_points_and_weighs_the_bytes() {
     let (plain, collections, weight, samples, total) = allocation_run(None);
     assert!(!plain.is_empty());
     assert_eq!((weight, samples), (0, 0));
+    // 区分に丸める層と丸めない層の、間隔 64 と 4,096 の重み。
+    let (weight_64, weight_4096) = if cfg!(feature = "heap-per-object") {
+        (8_823, 130)
+    } else {
+        (10_342, 155)
+    };
     for interval in [1u64, 64, 4_096, 1 << 30] {
         let (points, sampled_collections, weight, samples, sampled_total) =
             allocation_run(Some(interval));
@@ -739,15 +746,15 @@ fn allocation_sampling_keeps_the_collection_points_and_weighs_the_bytes() {
         let estimate = weight as f64 * interval as f64 / total as f64;
         match interval {
             1 => assert_eq!(weight, total),
-            // 標本は 2,696 で、見積もりは確保の量の 0.992 倍（重みの値は二つの層で同じ）。
+            // 標本は区分に丸める層で 2,696、丸めない層で 2,639 で、見積もりは確保の量の 0.992 倍と 0.996 倍。
             64 => {
                 assert!((0.97..1.03).contains(&estimate), "{interval}: {estimate}");
-                assert_eq!(weight, 10_342);
+                assert_eq!(weight, weight_64);
             }
-            // 標本は 151 なので、見積もりの揺れは 1 割ほどある（0.952 倍）。
+            // 標本は 151 と 126 なので、見積もりの揺れは 1 割ほどある（0.952 倍と 0.939 倍）。
             4_096 => {
                 assert!((0.85..1.15).contains(&estimate), "{interval}: {estimate}");
-                assert_eq!(weight, 155);
+                assert_eq!(weight, weight_4096);
             }
             _ => assert_eq!(weight, 0, "{interval}"),
         }
