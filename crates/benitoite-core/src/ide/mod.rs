@@ -5,7 +5,10 @@
 //! OS のファイルシステムには触れず、ワークスペースのファイルは `ModuleFs` を通して読む
 //! （設計書 02-01「Workspace crate layout」）。
 
+pub mod impls;
 pub mod index;
+pub mod position;
+pub mod relocate;
 pub mod snapshot;
 pub mod symbols;
 pub mod target;

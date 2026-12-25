@@ -69,6 +69,15 @@ impl Snapshot {
         )
     }
 
+    /// 入口のファイル（仮の入口なら、メモリに置いた仮の入口）の ID。読み込みの表が無ければ `None`。
+    pub fn entry_file(&self) -> Option<crate::base::FileId> {
+        module_table(&self.result)?
+            .modules
+            .iter()
+            .find(|module| module.kind == ModuleKind::Entry)
+            .map(|module| module.id.file())
+    }
+
     /// このプログラムがファイルを読んだか。
     pub fn reads(&self, key: &str) -> bool {
         self.files.contains_key(key)

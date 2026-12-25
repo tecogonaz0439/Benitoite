@@ -153,6 +153,9 @@ pub struct LoadOutput {
     /// 依存のハッシュの照合に失敗したので、入口の `import` を読まなかったか（設計書 06-09「Dependency resolution」）。
     /// 読み込みの振る舞いは変えず、判定の値を写すだけである
     pub imports_skipped_for_hashes: bool,
+    /// 入口の依存のうち、読み込みに失敗した別名（設計書 06-09「Dependency resolution」）。この別名で始まる
+    /// `import` は読まれない。読み込みの振る舞いは変えず、探索の表の値を写すだけである
+    pub failed_dependency_aliases: std::collections::BTreeSet<String>,
 }
 
 use std::io;

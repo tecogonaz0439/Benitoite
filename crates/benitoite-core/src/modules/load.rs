@@ -377,6 +377,10 @@ fn load_impl(
         if !hashes_valid {
             output.imports_skipped_for_hashes = true;
         }
+        if project_entry {
+            // 読めなかった依存の別名を写す。読み込みの振る舞いは変えない
+            output.failed_dependency_aliases = finder.failed_aliases.clone();
+        }
         // ハッシュの誤りがあれば名前解決へ進めない。未照合のモジュールを読まず、追加の誤りも避ける。
         for import in parsed.module.imports.iter().filter(|_| hashes_valid) {
             let span = find::import_span(import);

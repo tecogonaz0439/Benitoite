@@ -312,6 +312,8 @@ pub struct IdeStages {
     pub stage: crate::ide::Stage,
     /// 依存のハッシュの照合に失敗したので、入口の `import` を読まなかったか
     pub imports_skipped_for_hashes: bool,
+    /// 入口の依存のうち読み込みに失敗した別名。この別名で始まる `import` は読まれない
+    pub failed_dependency_aliases: std::collections::BTreeSet<String>,
     /// 展開の前の索引。名前解決を誤りなく通り、展開まで進んだときだけ `Some`
     pub index: Option<crate::ide::index::PreExpansionIndex>,
     /// 誤りがあったときの表。誤りが無ければ `None`（表は `CheckResult::program` にある）
@@ -739,6 +741,7 @@ fn check_stages_counted(
     }
     details.config_snapshot = loaded.config_snapshot.take();
     let imports_skipped_for_hashes = loaded.imports_skipped_for_hashes;
+    let mut failed_dependency_aliases = std::mem::take(&mut loaded.failed_dependency_aliases);
     let hidden_warnings: std::collections::BTreeSet<_> = loaded
         .modules
         .iter()
@@ -800,7 +803,11 @@ fn check_stages_counted(
         } else {
             // 展開の前の索引は、コードの探索の検査だけが作る（`check`・`run`・`test` は費用を払わない）。
             if ide {
-                index = Some(crate::ide::index::PreExpansionIndex::before_expansion(&ids));
+                index = Some(crate::ide::index::PreExpansionIndex::before_expansion(
+                    &ids,
+                    &loaded.asts,
+                    &resolved,
+                ));
             }
             let started = timer.map(check_profile::CheckTimer::now);
             let diagnostics = source_location::expand(
@@ -904,6 +911,7 @@ fn check_stages_counted(
                     result.ide = Some(Box::new(IdeStages {
                         stage: crate::ide::Stage::Checked,
                         imports_skipped_for_hashes,
+                        failed_dependency_aliases: std::mem::take(&mut failed_dependency_aliases),
                         index: index.take(),
                         partial: None,
                     }));
@@ -920,6 +928,7 @@ fn check_stages_counted(
         result.ide = Some(Box::new(IdeStages {
             stage,
             imports_skipped_for_hashes,
+            failed_dependency_aliases,
             index,
             partial: Some(PartialProgram {
                 modules: loaded.modules,

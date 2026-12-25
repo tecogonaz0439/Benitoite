@@ -28,6 +28,12 @@ pub mod text {
     pub const WORKSPACE_FILES_HELP: &str = "the workspace is the `.bnt` files under `{root}`, collected as `benitoite test` collects a directory";
     pub const POSITION_OUTSIDE_FILE: &str = "line {line}, column {column} is outside `{path}`";
     pub const LINE_OUTSIDE_FILE: &str = "line {line} is outside `{path}`";
+    pub const RELOCATED_FROM_WORKSPACE_ENTRY: &str =
+        "reported when `ide` read every module of the workspace";
+    pub const HASH_MISMATCH_NOTE: &str =
+        "`ide` did not read the module files of the workspace ({count} files)";
+    pub const DEPENDENCY_ALIAS_FAILED: &str =
+        "dependency `{alias}` could not be loaded, so this file was not read";
     pub const STDLIB_PREFIXED_FILE: &str = "module names starting with `Benitoite` refer to the standard library, so this file cannot be imported";
     /// テキストの形式の誤りと警告の見出し。`{severity}` は `error` か `warning`
     pub const MESSAGE_HEADING: &str = "{severity}({kind}): {message}\n";

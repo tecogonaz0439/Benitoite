@@ -9,6 +9,8 @@
 use std::io;
 use std::path::{Path, PathBuf};
 
+use benitoite_core::diag::Diagnostic;
+use benitoite_core::ide::relocate::{self, WorkspaceDiagnostic};
 use benitoite_core::ide::snapshot::Snapshot;
 use benitoite_core::ide::workspace::{FileClass, classify, file_key, relative_key};
 use benitoite_core::ide::{LineColumn, Message, MessageKind, SourcePosition};
@@ -73,6 +75,38 @@ pub struct Plan {
 
 /// `workspace.skipped` の理由: 辿らないシンボリックリンク（`test` と同じく集めない）。
 pub const SKIPPED_SYMLINK: &str = "symlink";
+/// `workspace.skipped` の理由: 根からのパスの先頭の段が、読めなかった依存の別名と同じファイル。
+pub const SKIPPED_DEPENDENCY_ALIAS: &str = "dependencyAliasFailed";
+/// `workspace.skipped` の理由: 依存のハッシュが合わず、仮の入口が `import` を読まなかったファイル。
+pub const SKIPPED_HASH_MISMATCH: &str = "dependencyHashMismatch";
+
+/// 仮の入口のプログラムの診断一つの扱い。
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub enum Relocation {
+    /// そのまま示す
+    Kept,
+    /// 捨てる（仮の入口を指す警告）
+    Dropped,
+    /// `ide` が作った文の誤り（`internalError`）
+    Internal,
+    /// 主の位置を `position` に移し、注記 `note` を添える（JSON では `relocatedFrom: "workspaceEntry"`）
+    Moved {
+        position: SourcePosition,
+        note: &'static str,
+    },
+}
+
+/// 検査の後に分かる、読み飛ばしたモジュールのファイル（設計の 2.1 節「読めない・読み飛ばされる
+/// ファイル」の 3 と 4）。
+#[derive(Clone, PartialEq, Eq, Debug, Default)]
+pub struct CheckedSkips {
+    /// W1103（`dependencyAliasFailed`）。表示のパスの順
+    pub messages: Vec<Message>,
+    /// 表示のパスの順
+    pub skipped: Vec<Skipped>,
+    /// 依存のハッシュが合わなかったときに、ハッシュの誤りの診断に添える注記
+    pub hash_note: Option<String>,
+}
 
 impl Plan {
     /// 位置の形の対象のパス（作業ディレクトリからの相対か絶対のパス。`--root` を書いても根からの
@@ -131,6 +165,78 @@ impl Plan {
                 detail.replace("{path}", display),
             ))
         })
+    }
+
+    /// 仮の入口のプログラム（`snapshots` の入口の無いもの）が読まなかったモジュールのファイルを、
+    /// 読み込みの出力の値から理由ごとに分ける。依存のハッシュが合わなかったときは、全ての読まなかった
+    /// ファイルを `dependencyHashMismatch` にし、W1103 を付けない。そうでなければ、根からのパスの先頭の
+    /// 段が読めなかった依存の別名と同じファイルにだけ W1103 を付ける。ほかの理由で読まなかったファイル
+    /// （読み込みの誤りで止まったときなど）はここでは扱わない。
+    pub fn skipped_after_check(&self, snapshots: &[Snapshot]) -> CheckedSkips {
+        let mut skips = CheckedSkips::default();
+        let (Some(workspace), Some(snapshot)) = (
+            &self.workspace,
+            snapshots.iter().find(|snapshot| snapshot.entry.is_none()),
+        ) else {
+            return skips;
+        };
+        let Some(stages) = snapshot.result.ide.as_ref() else {
+            return skips;
+        };
+        for import in &workspace.imports {
+            if snapshot.files.contains_key(&import.key) {
+                continue;
+            }
+            let path = self.display(&import.key);
+            if stages.imports_skipped_for_hashes {
+                skips.skipped.push(Skipped {
+                    path,
+                    reason: SKIPPED_HASH_MISMATCH,
+                });
+                continue;
+            }
+            let first = import.key.split('/').next().unwrap_or_default();
+            if stages.failed_dependency_aliases.contains(first) {
+                let mut message = Message::new(
+                    MessageKind::DependencyAliasFailed,
+                    text::DEPENDENCY_ALIAS_FAILED.replace("{alias}", first),
+                );
+                message.location = Some(file_start(&path));
+                skips.messages.push(message);
+                skips.skipped.push(Skipped {
+                    path,
+                    reason: SKIPPED_DEPENDENCY_ALIAS,
+                });
+            }
+        }
+        let unread = skips
+            .skipped
+            .iter()
+            .filter(|skipped| skipped.reason == SKIPPED_HASH_MISMATCH)
+            .count();
+        if unread > 0 {
+            skips.hash_note =
+                Some(text::HASH_MISMATCH_NOTE.replace("{count}", &unread.to_string()));
+        }
+        skips
+    }
+
+    /// 仮の入口のプログラム `snapshot` の診断 `diagnostic` の扱い（設計の 2.1 節「仮の入口を指す
+    /// 診断」）。移すときは、その `import` が読もうとしたモジュールのファイルの先頭の位置を返す。
+    pub fn relocation(&self, snapshot: &Snapshot, diagnostic: &Diagnostic) -> Relocation {
+        match relocate::classify(snapshot, diagnostic) {
+            WorkspaceDiagnostic::Kept => Relocation::Kept,
+            WorkspaceDiagnostic::Dropped => Relocation::Dropped,
+            WorkspaceDiagnostic::Internal => Relocation::Internal,
+            WorkspaceDiagnostic::Relocated { import } => self
+                .workspace
+                .as_ref()
+                .and_then(|workspace| workspace.imports.get(import))
+                .map_or(Relocation::Internal, |import| Relocation::Moved {
+                    position: file_start(&self.display(&import.key)),
+                    note: text::RELOCATED_FROM_WORKSPACE_ENTRY,
+                }),
+        }
     }
 
     /// 根からの相対パス `relative` の表示のパス。`--root` を書いたときは `sourcePaths` の形

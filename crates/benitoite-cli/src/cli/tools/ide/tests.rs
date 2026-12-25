@@ -775,3 +775,147 @@ fn symbolic_links_are_skipped_with_a_reason_and_test_and_fmt_collect_the_same_fi
     formatted.sort();
     assert_eq!(super::super::args::bnt_files(&dir.0).unwrap(), formatted);
 }
+
+// 依存を読めなかったときと、依存のハッシュが合わないときに、仮の入口が読まなかったモジュールの
+// ファイルを理由ごとに示す。
+#[test]
+fn module_files_skipped_by_dependency_failures_have_reasons() {
+    use benitoite_core::ide::MessageKind;
+
+    // 依存 `Dep` のディレクトリが無いので読めず、`Dep/Foo.bnt` の `import` は黙って読まれない
+    let dir = shop();
+    dir.write(
+        "package.bnt",
+        "dependency Dep\npath \"missing\"\nend dependency\n",
+    );
+    dir.write(
+        "Dep/Foo.bnt",
+        "public function foo() -> Integer\n  return 1\nend function\n",
+    );
+    let plan = workspace::plan(Some(&dir.0)).unwrap();
+    let snapshots = workspace::check_all(&plan).unwrap();
+    let skips = plan.skipped_after_check(&snapshots);
+    let foo = plan.display("Dep/Foo.bnt");
+    assert_eq!(
+        skips.skipped,
+        [report::Skipped {
+            path: foo.clone(),
+            reason: workspace::SKIPPED_DEPENDENCY_ALIAS,
+        }]
+    );
+    let [message] = skips.messages.as_slice() else {
+        panic!("{:?}", skips.messages);
+    };
+    assert_eq!(message.kind, MessageKind::DependencyAliasFailed);
+    assert!(message.message.contains("`Dep`"), "{}", message.message);
+    assert_eq!(message.location, Some(workspace::file_start(&foo)));
+    // 同じ根の、依存と関係の無いモジュールのファイルは読まれる
+    let virtual_entry = snapshots.iter().find(|s| s.entry.is_none()).unwrap();
+    assert!(virtual_entry.files.contains_key("Lib/Price.bnt"));
+    assert_eq!(skips.hash_note, None);
+
+    // 依存のハッシュが合わなければ、全てのモジュールのファイルを読まず、W1103 を付けない
+    // （依存は `deps/dep` に置く。`dep` に置くと、名前の大文字と小文字を区別しないファイルシステムでは
+    // `Dep` と同じディレクトリになる）
+    let dir = shop();
+    dir.write(
+        "deps/dep/package.bnt",
+        "language \"0.0.15\"\npackage Sample\nend package\n",
+    );
+    dir.write(
+        "package.bnt",
+        &format!(
+            "dependency Dep\npath \"deps/dep\"\nhash \"sha256:{}\"\nend dependency\n",
+            "0".repeat(64)
+        ),
+    );
+    dir.write(
+        "Dep/Foo.bnt",
+        "public function foo() -> Integer\n  return 1\nend function\n",
+    );
+    let plan = workspace::plan(Some(&dir.0)).unwrap();
+    let snapshots = workspace::check_all(&plan).unwrap();
+    let skips = plan.skipped_after_check(&snapshots);
+    assert!(skips.messages.is_empty(), "{:?}", skips.messages);
+    let reasons: Vec<(String, &str)> = skips
+        .skipped
+        .iter()
+        .map(|skipped| (skipped.path.clone(), skipped.reason))
+        .collect();
+    let keys = [
+        "Dep/Foo.bnt",
+        "Lib/Price.bnt",
+        "Lib/Report.bnt",
+        "Other/Price.bnt",
+    ];
+    let modules: Vec<&str> = plan
+        .workspace
+        .iter()
+        .flat_map(|workspace| &workspace.imports)
+        .map(|import| import.key.as_str())
+        .collect();
+    assert_eq!(modules, keys);
+    let expected: Vec<(String, &str)> = keys
+        .iter()
+        .map(|key| (plan.display(key), workspace::SKIPPED_HASH_MISMATCH))
+        .collect();
+    assert_eq!(reasons, expected);
+    assert_eq!(
+        skips.hash_note.as_deref(),
+        Some("`ide` did not read the module files of the workspace (4 files)")
+    );
+
+    // 依存を読めるときは何も読み飛ばさない
+    let dir = shop();
+    assert_eq!(
+        workspace::plan(Some(&dir.0)).unwrap().skipped_after_check(
+            &workspace::check_all(&workspace::plan(Some(&dir.0)).unwrap()).unwrap()
+        ),
+        workspace::CheckedSkips::default()
+    );
+}
+
+// 集めた後に消えたモジュールのファイルの E0318 は、仮の入口の `import` の行から、そのファイルの
+// 先頭に移す。モジュールのファイルの中の誤りは、そのまま示す。
+#[test]
+fn errors_of_the_workspace_entry_move_to_the_module_file() {
+    use benitoite_core::diag::DiagCode;
+    use benitoite_core::ide::LineColumn;
+
+    let dir = shop();
+    dir.write("Lib/Report.bnt", "public const total: Integer = missing\n");
+    let plan = workspace::plan(Some(&dir.0)).unwrap();
+    std::fs::remove_file(dir.0.join("Lib/Price.bnt")).unwrap();
+    let snapshots = workspace::check_all(&plan).unwrap();
+    let virtual_entry = snapshots.iter().find(|s| s.entry.is_none()).unwrap();
+    let handled: Vec<(Option<DiagCode>, workspace::Relocation)> = virtual_entry
+        .result
+        .diagnostics
+        .iter()
+        .map(|diagnostic| (diagnostic.code, plan.relocation(virtual_entry, diagnostic)))
+        .collect();
+    let start = LineColumn {
+        line: 1,
+        column: 1,
+        offset: 0,
+    };
+    let moved = workspace::Relocation::Moved {
+        position: benitoite_core::ide::SourcePosition {
+            file: plan.display("Lib/Price.bnt"),
+            start,
+            end: start,
+        },
+        note: super::text::RELOCATED_FROM_WORKSPACE_ENTRY,
+    };
+    assert!(
+        handled.contains(&(Some(DiagCode::E0318), moved)),
+        "{handled:?}"
+    );
+    assert!(
+        handled.iter().all(|(code, handling)| match code {
+            Some(DiagCode::E0318) => matches!(handling, workspace::Relocation::Moved { .. }),
+            _ => *handling == workspace::Relocation::Kept,
+        }),
+        "{handled:?}"
+    );
+}
