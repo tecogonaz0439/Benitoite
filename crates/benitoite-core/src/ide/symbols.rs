@@ -10,14 +10,16 @@
 //!   （`Lib.Price.total`、`Lib.Shapes.Shape.Circle`）。入口のファイルのモジュールは名前を持たないので、
 //!   入口のファイルの宣言は宣言の名前だけ（`Shape.Circle`）で引く。標準ライブラリは処理系の
 //!   名前の索引（`Benitoite.List.map`）で引き、`Benitoite.` を省いた字面（`List.map`）も受け付ける。
-//!   非公式のモジュールの宣言は、`import` に書く名前（`Benitoite.Unofficial.Failure.raise`）でも引ける。
-//!   標準ライブラリのモジュールと同じ名前の型は、言語が型の位置で読むのと同じく、モジュールの名前
-//!   （`Benitoite.String`）でも引ける。完全な名前に当たるものが無いときだけ、モジュールの名前を最後の段
-//!   だけにした字面（`Price.total`、`Console.writeLine`）を探す。
+//!   非公式のモジュールの宣言は、`import` に書く名前（`Benitoite.Unofficial.Failure.raise`）で引く。
+//!   prelude でない非公式のモジュールは、`Unofficial` を付けない名前（`Benitoite.Failure.raise`）では
+//!   引かない（言語は `import Benitoite.Failure` を断る）。prelude の非公式のモジュール（`Log`）は、
+//!   どちらの名前でも引ける。標準ライブラリのモジュールと同じ名前の型は、言語が型の位置で読むのと同じく、
+//!   モジュールの名前（`Benitoite.String`）でも引ける。完全な名前に当たるものが無いときだけ、
+//!   モジュールの名前を最後の段だけにした字面（`Price.total`、`Failure.raise`、`Console.writeLine`）を探す。
 //! - 修飾しない名前: ワークスペースのファイルのトップレベルの宣言だけから探す。構成子・フィールド・
 //!   メソッド・操作・判定の関数、局所の束縛、標準ライブラリと依存のパッケージの宣言は探さない。
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::base::{BindingId, FileId, Span};
 use crate::modules::{ModuleKind, ModuleTable};
@@ -337,15 +339,20 @@ struct QualifiedName {
     decl: Vec<String>,
     /// 標準ライブラリの宣言か（`Benitoite.` を省ける）
     stdlib: bool,
-    /// 非公式のモジュールの宣言か（`Benitoite.Unofficial.` に続けても書ける）
+    /// 非公式のモジュールの宣言か（`Benitoite.Unofficial.` に続けて書く）
     unofficial: bool,
+    /// prelude のモジュールの宣言か（非公式のモジュールでも、`Unofficial` を付けない名前で引ける）
+    prelude: bool,
     /// ワークスペースのファイルのトップレベルの宣言か（修飾しない名前で引ける）
     top_level: bool,
     /// 型・型クラス・エフェクトの束縛か（標準ライブラリのモジュールと同じ名前の型をモジュールの名前で引く）
     type_like: bool,
-    /// 修飾しない名前で型の位置から見える標準ライブラリの型か（根の直下の型と、prelude のモジュールと
-    /// 同じ名前の型。`Integer`・`Unit`）
+    /// 修飾しない名前で型の位置から見える標準ライブラリの型か（根の直下の型と、標準ライブラリの
+    /// モジュールと同じ名前の型。`Integer`・`Unit`、読み込んだ `NonEmptyList`）
     prelude_type: bool,
+    /// モジュールの名前（`Benitoite.Pair`）でだけ引くか。標準ライブラリの名前の索引で、完全な名前
+    /// （`Benitoite.Pair.Pair`）を同じ名前の構成子が占める型に使う
+    module_only: bool,
 }
 
 impl QualifiedName {
@@ -362,7 +369,7 @@ impl QualifiedName {
             return Match::Exact;
         }
         // モジュールの名前を最後の段だけにした字面（`Price.total`、`Console.writeLine`）
-        if self.module.len() > 1 {
+        if self.module.len() > 1 && !self.module_only {
             let short: Vec<&str> = self
                 .module
                 .last()
@@ -385,7 +392,11 @@ impl QualifiedName {
         if !self.stdlib || module.first() != Some(&STDLIB_ROOT) {
             return vec![full];
         }
-        let mut bases = vec![full];
+        let mut bases = if self.module_only {
+            Vec::new()
+        } else {
+            vec![full]
+        };
         // 標準ライブラリのモジュールと同じ名前の型は、モジュールの名前でも引ける（言語が型の位置で
         // `Benitoite.String` を型 `String` と読む形。`resolve/lookup.rs` の `type_in_module`）
         if self.type_like && module.len() > 1 && decl.len() == 1 && module.last() == decl.first() {
@@ -402,6 +413,12 @@ impl QualifiedName {
                         .chain(rest.iter().copied())
                         .collect(),
                 );
+                // prelude でない非公式のモジュールは、`Unofficial` を付けない名前で `import` できない
+                // （E0321）ので、その名前と、その名前から `Benitoite.` を省いた字面を受けない。
+                // モジュールの名前を最後の段だけにした字面（`Failure.raise`）は `matches` が受ける
+                if !self.prelude {
+                    continue;
+                }
             }
             // `Benitoite.` を省いた字面
             forms.push(rest);
@@ -465,9 +482,11 @@ fn qualified_names(
                 decl,
                 stdlib: false,
                 unofficial: false,
+                prelude: false,
                 top_level,
                 type_like: false,
                 prelude_type: false,
+                module_only: false,
             },
         ));
     }
@@ -476,11 +495,16 @@ fn qualified_names(
         let (module, decl, unofficial) = stdlib_parts(modules, resolved, *id, segments);
         let binding = resolved.bindings.get(*id);
         let type_like = binding.is_some_and(|binding| is_type_like(binding.kind));
+        let prelude = binding.is_some_and(|binding| {
+            modules
+                .get(binding.module)
+                .is_some_and(|info| info.kind == ModuleKind::Prelude)
+        });
         let prelude_type = type_like
             && binding.is_some_and(|binding| {
                 is_stdlib_root(binding.kind)
                     || modules.get(binding.module).is_some_and(|info| {
-                        info.kind == ModuleKind::Prelude && info.name.0.last() == decl.first()
+                        is_stdlib_module(info.kind) && info.name.0.last() == decl.first()
                     })
             })
             && decl.len() == 1;
@@ -491,13 +515,75 @@ fn qualified_names(
                 decl,
                 stdlib: true,
                 unofficial,
+                prelude,
                 top_level: false,
                 type_like,
                 prelude_type,
+                module_only: false,
+            },
+        ));
+    }
+    names.extend(types_named_after_their_module(modules, resolved));
+    names
+}
+
+// 標準ライブラリの名前の索引に無い、モジュールと同じ名前の型（`Benitoite.Pair` の `data Pair`）。
+// 名前の解決の表は、型の中の名前（構成子）を、型がモジュールと同じ名前ならモジュールの名前に続けて
+// 索引に入れる（`Benitoite.Pair.Pair`）。型の名前も同じ鍵なので、同じ名前の構成子に上書きされる。
+// 名前の解決の表は変えず、上書きされた型を、モジュールの名前でだけ引く形で補う（構成子と衝突させない）。
+fn types_named_after_their_module(
+    modules: &ModuleTable,
+    resolved: &ResolveOutput,
+) -> Vec<(BindingId, QualifiedName)> {
+    let indexed: BTreeSet<BindingId> = resolved.stdlib_names.values().copied().collect();
+    let mut names = Vec::new();
+    for info in modules.iter().filter(|info| is_stdlib_module(info.kind)) {
+        let Some(last) = info.name.0.last() else {
+            continue;
+        };
+        let Some(id) = resolved
+            .exports
+            .get(&info.id)
+            .and_then(|exports| exports.get(last))
+        else {
+            continue;
+        };
+        if indexed.contains(id)
+            || !resolved
+                .bindings
+                .get(*id)
+                .is_some_and(|binding| is_type_like(binding.kind))
+        {
+            continue;
+        }
+        names.push((
+            *id,
+            QualifiedName {
+                module: info.name.0.clone(),
+                decl: vec![last.clone()],
+                stdlib: true,
+                unofficial: is_unofficial(&info.name.0),
+                prelude: info.kind == ModuleKind::Prelude,
+                top_level: false,
+                type_like: true,
+                prelude_type: true,
+                module_only: true,
             },
         ));
     }
     names
+}
+
+// 標準ライブラリのモジュール（prelude と、`import` で読むもの）か。
+fn is_stdlib_module(kind: ModuleKind) -> bool {
+    match kind {
+        ModuleKind::Prelude | ModuleKind::Stdlib => true,
+        ModuleKind::Entry
+        | ModuleKind::User
+        | ModuleKind::Config
+        | ModuleKind::PackageConfig
+        | ModuleKind::Package => false,
+    }
 }
 
 // 標準ライブラリの名前の索引の名前を、モジュールの名前とモジュールの中の名前に分ける。束縛を置いた

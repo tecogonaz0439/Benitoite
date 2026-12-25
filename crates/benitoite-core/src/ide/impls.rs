@@ -12,17 +12,18 @@
 
 use std::collections::BTreeMap;
 
-use crate::base::{BindingId, FileId, IdGen, SourceKind};
+use crate::base::{FileId, IdGen, SourceKind};
 use crate::modules::ModuleTable;
 use crate::resolve::ResolveOutput;
 use crate::syntax::ast::{
     Arg, EffectRef, Item, Module, NamedType, ScopeArgKind, ScopeArgs, TypeExpr, UsesList,
 };
+use crate::syntax::token::TokenKind;
 use crate::syntax::{lexer, newline, parser};
 
 use super::snapshot::{Snapshot, program_for_file};
 use super::symbols::{
-    Candidate, DeclKey, NameResolution, TypeNames, declaration_key, resolve_name,
+    Candidate, DeclKey, NameResolution, TypeNames, binding_candidate, declaration_key, resolve_name,
 };
 
 /// 書いた型を読むときのファイルの番号。どのプログラムのファイルとも混ぜない。
@@ -77,14 +78,8 @@ pub fn resolve_impl_function(
                 let same_class = resolved
                     .refs
                     .get(implementation.class.id)
-                    .is_some_and(|id| {
-                        let candidate = Candidate {
-                            snapshot: index,
-                            binding: *id,
-                            key: module_key(snapshot, resolved, *id),
-                            span: resolved.bindings.get(*id).and_then(|b| b.span),
-                            derived_from: None,
-                        };
+                    .and_then(|id| binding_candidate(snapshots, index, *id))
+                    .is_some_and(|candidate| {
                         declaration_key(snapshots, &candidate).as_ref() == Some(&class_key)
                     });
                 if !same_class {
@@ -147,19 +142,6 @@ pub fn resolve_impl_function(
             .map_or(NameResolution::NotFound, NameResolution::Found),
         _ => NameResolution::Ambiguous(candidates),
     }
-}
-
-// 束縛を宣言したモジュールのファイルの鍵。読んだファイルに無ければ空にする（宣言の鍵が合わなくなる）。
-fn module_key(snapshot: &Snapshot, resolved: &ResolveOutput, id: BindingId) -> String {
-    let Some(binding) = resolved.bindings.get(id) else {
-        return String::new();
-    };
-    snapshot
-        .files
-        .iter()
-        .find(|(_, file)| **file == binding.module.file())
-        .map(|(key, _)| key.clone())
-        .unwrap_or_default()
 }
 
 // 書いた型を、型の別名の右辺として読む。読んだ本文と型を返す。構文の誤りがあれば `None`。
@@ -345,27 +327,43 @@ impl Matcher<'_> {
             return false;
         }
         let mut used = vec![false; target.len()];
-        for effect in written {
-            let mut matched = false;
-            for (index, candidate) in target.iter().enumerate() {
-                if used.get(index).copied().unwrap_or(true) {
-                    continue;
-                }
-                let mut trial = self.clone();
-                if trial.same_effect(effect, candidate) {
-                    *self = trial;
-                    if let Some(slot) = used.get_mut(index) {
-                        *slot = true;
-                    }
-                    matched = true;
-                    break;
-                }
+        self.match_effects(written, target, &mut used)
+    }
+
+    // 書いたエフェクトを先頭から一つずつ、まだ当てていない実装の側のエフェクトに当て、残りが当たらなければ
+    // 別の組を試す。一つの書いた名前が二つのエフェクトに当たりうる（修飾しない `Audit` は、二つの
+    // モジュールの `Audit` のどちらも指す）ので、最初に当たった組で決めると、残りが当たらないことがある。
+    // 型の変数の対応は組ごとに写しで持ち、全てが当たった組の対応だけを残す。再帰の深さはエフェクトの数で
+    // 限られる。
+    fn match_effects(
+        &mut self,
+        written: &[EffectRef],
+        target: &[EffectRef],
+        used: &mut [bool],
+    ) -> bool {
+        let Some((effect, rest)) = written.split_first() else {
+            return true;
+        };
+        for (index, candidate) in target.iter().enumerate() {
+            if used.get(index).copied().unwrap_or(true) {
+                continue;
             }
-            if !matched {
-                return false;
+            let mut trial = self.clone();
+            if !trial.same_effect(effect, candidate) {
+                continue;
+            }
+            if let Some(slot) = used.get_mut(index) {
+                *slot = true;
+            }
+            if trial.match_effects(rest, target, used) {
+                *self = trial;
+                return true;
+            }
+            if let Some(slot) = used.get_mut(index) {
+                *slot = false;
             }
         }
-        true
+        false
     }
 
     fn same_effect(&mut self, written: &EffectRef, target: &EffectRef) -> bool {
@@ -414,7 +412,9 @@ fn arg_span(arg: &Arg) -> Option<crate::base::Span> {
     }
 }
 
-// 本文 `text` の範囲 `span` の字句の並び（字句の種類と綴り）。字句に分けられなければ `None`。
+// 本文 `text` の範囲 `span` の字句の綴りの並び。字句に分けられなければ `None`。字句解析は改行ごとに
+// 改行の印（`LineBreak`）を、最後に終わりの印（`Eof`）を出すので、どちらも除く（空白と改行の違いを
+// 問わない）。
 fn tokens(text: &[u8], span: crate::base::Span) -> Option<Vec<String>> {
     let start = usize::try_from(span.start.0).ok()?;
     let end = usize::try_from(span.end.0).ok()?;
@@ -426,6 +426,7 @@ fn tokens(text: &[u8], span: crate::base::Span) -> Option<Vec<String>> {
     lexed
         .tokens
         .iter()
+        .filter(|token| !matches!(token.kind, TokenKind::LineBreak | TokenKind::Eof))
         .map(|token| {
             let start = usize::try_from(token.span.start.0).ok()?;
             let end = usize::try_from(token.span.end.0).ok()?;

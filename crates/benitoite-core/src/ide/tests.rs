@@ -1000,7 +1000,7 @@ end function
                 ("Integer.Integer", "Integer"),
                 ("Benitoite.Integer.Integer", "Integer"),
                 ("Failure.raise", "raise"),
-                ("Benitoite.Failure.raise", "raise"),
+                ("Benitoite.Unofficial.Failure.raise", "raise"),
                 ("IO.All", "All"),
             ] {
                 let (_, key, found) = found(&snapshots, text);
@@ -1089,7 +1089,7 @@ end function
                     "operation",
                 ),
                 (
-                    "Benitoite.Failure.raise",
+                    "Benitoite.Unofficial.Failure.raise",
                     "Benitoite.Failure",
                     "Fail.raise",
                     "operation",
@@ -1173,32 +1173,36 @@ end function
                 "{:?}",
                 snapshots.last().unwrap().result.diagnostics
             );
-            let console = found(&snapshots, "Benitoite.IO.Console.writeLine");
+            let console = found(&snapshots, "Benitoite.Unofficial.IO.Console.writeLine");
             assert_eq!(console.2, "writeLine");
             assert_eq!(console.1, "stdlib:Benitoite.IO.Console");
+            // 最後の段だけのモジュールの名前（ワークスペースのモジュールと同じ決まり）
+            assert_eq!(found(&snapshots, "Console.writeLine"), console);
+            let raise = found(&snapshots, "Benitoite.Unofficial.Failure.raise");
+            assert_eq!(found(&snapshots, "Failure.raise"), raise);
+            // prelude でない非公式のモジュールは、`Unofficial` を付けない名前で引かない（言語は
+            // `import Benitoite.Failure` を断る）。`Benitoite.` を省いた字面に `Unofficial` を付けた形も、
+            // `import` に書けないので受けない
             for text in [
-                "Benitoite.Unofficial.IO.Console.writeLine",
-                "Unofficial.IO.Console.writeLine",
+                "Benitoite.Failure.raise",
+                "Benitoite.IO.Console.writeLine",
                 "IO.Console.writeLine",
-                // 最後の段だけのモジュールの名前（ワークスペースのモジュールと同じ決まり）
-                "Console.writeLine",
+                "Unofficial.IO.Console.writeLine",
+                "Unofficial.Failure.raise",
             ] {
-                if text.starts_with("Unofficial.") {
-                    // `Benitoite.` を省いた字面に `Unofficial` を付けた形は、`import` に書けないので受けない
-                    assert_eq!(
-                        resolve(&snapshots, text),
-                        NameResolution::NotFound,
-                        "{text}"
-                    );
-                    continue;
-                }
-                assert_eq!(found(&snapshots, text), console, "{text}");
+                assert_eq!(
+                    resolve(&snapshots, text),
+                    NameResolution::NotFound,
+                    "{text}"
+                );
             }
-            let raise = found(&snapshots, "Benitoite.Failure.raise");
-            assert_eq!(
-                found(&snapshots, "Benitoite.Unofficial.Failure.raise"),
-                raise
-            );
+            // prelude の非公式のモジュールは、`Unofficial` を付けた名前でも付けない名前でも引ける
+            let info = found(&snapshots, "Benitoite.Log.info");
+            assert_eq!(info.2, "info");
+            assert_eq!(info.1, "stdlib:Benitoite.Log");
+            for text in ["Benitoite.Unofficial.Log.info", "Log.info"] {
+                assert_eq!(found(&snapshots, text), info, "{text}");
+            }
             // 公式のモジュールに `Unofficial` を付けた名前は引かない
             for text in [
                 "Benitoite.Unofficial.List.map",
@@ -1234,6 +1238,187 @@ end function
                     NameResolution::NotFound,
                     "{text}"
                 );
+            }
+        }
+
+        fn kind(snapshots: &[Snapshot], text: &str) -> crate::resolve::BindingKind {
+            let found = candidate(snapshots, text);
+            snapshots
+                .get(found.snapshot)
+                .unwrap()
+                .result
+                .program
+                .as_ref()
+                .unwrap()
+                .resolved
+                .bindings
+                .get(found.binding)
+                .unwrap()
+                .kind
+        }
+
+        #[test]
+        fn types_named_after_their_module_with_a_same_named_constructor() {
+            // `data Pair` は `Pair(A, B)` の構成子を持つ。完全な名前 `Benitoite.Pair.Pair` は構成子を指し、
+            // モジュールの名前 `Benitoite.Pair` は型を指す
+            use crate::ide::symbols::declaration_key;
+            use crate::resolve::BindingKind;
+            let snapshots = workspace();
+            for module in ["Pair", "Triple"] {
+                let ty = format!("Benitoite.{module}");
+                assert_eq!(kind(&snapshots, &ty), BindingKind::Data, "{ty}");
+                let data = candidate(&snapshots, &ty);
+                assert!(data.key.ends_with(&format!("Benitoite.{module}")), "{ty}");
+                for text in [
+                    format!("Benitoite.{module}.{module}"),
+                    format!("{module}.{module}"),
+                ] {
+                    assert!(
+                        matches!(kind(&snapshots, &text), BindingKind::Ctor { .. }),
+                        "{text}"
+                    );
+                    let constructor = candidate(&snapshots, &text);
+                    assert_ne!(
+                        declaration_key(&snapshots, &constructor),
+                        declaration_key(&snapshots, &data),
+                        "{text}"
+                    );
+                }
+                // 修飾しない型の名前は引かない（ワークスペースの宣言だけを探す）
+                assert_eq!(resolve(&snapshots, module), NameResolution::NotFound);
+            }
+        }
+
+        #[test]
+        fn every_standard_type_named_after_its_module_is_found_by_the_module_name() {
+            // 全ての標準ライブラリのモジュールを読むプログラムで、モジュールの最後の段と同じ名前の型・
+            // 型クラス・エフェクトが、モジュールの名前（非公式のモジュールは `import` に書く名前）で引ける
+            use crate::modules::ModuleKind;
+            let imports: String = crate::prelude::STDLIB
+                .iter()
+                .filter(|source| !source.prelude)
+                .map(|source| {
+                    let unofficial = if source.unofficial { "Unofficial." } else { "" };
+                    format!("import Benitoite.{unofficial}{}\n", source.path.join("."))
+                })
+                .collect();
+            let main = format!("{imports}\nfunction one() -> Integer\n  return 1\nend function\n");
+            let snapshots = vec![snapshot(Some("main.bnt"), &[("main.bnt", main.as_str())])];
+            let first = snapshots.first().unwrap();
+            assert_eq!(
+                first.stage(),
+                crate::ide::Stage::Checked,
+                "{:?}",
+                first.result.diagnostics
+            );
+            let program = first.result.program.as_ref().unwrap();
+            let mut checked = Vec::new();
+            for info in program.modules.iter() {
+                if !matches!(info.kind, ModuleKind::Prelude | ModuleKind::Stdlib) {
+                    continue;
+                }
+                let Some(last) = info.name.0.last() else {
+                    continue;
+                };
+                let Some(id) = program
+                    .resolved
+                    .exports
+                    .get(&info.id)
+                    .and_then(|exports| exports.get(last))
+                else {
+                    continue;
+                };
+                let binding = program.resolved.bindings.get(*id).unwrap();
+                if !matches!(
+                    binding.kind,
+                    crate::resolve::BindingKind::Data
+                        | crate::resolve::BindingKind::BuiltinType(_)
+                        | crate::resolve::BindingKind::Alias
+                        | crate::resolve::BindingKind::Record
+                        | crate::resolve::BindingKind::Trait
+                        | crate::resolve::BindingKind::Effect
+                        | crate::resolve::BindingKind::BuiltinEffect(_)
+                ) {
+                    continue;
+                }
+                let path = info.name.0.get(1..).unwrap().join(".");
+                let unofficial = crate::prelude::STDLIB
+                    .iter()
+                    .any(|source| source.unofficial && source.path.join(".") == path);
+                let text = if unofficial {
+                    format!("Benitoite.Unofficial.{path}")
+                } else {
+                    format!("Benitoite.{path}")
+                };
+                let found = candidate(&snapshots, &text);
+                assert_eq!(found.binding, *id, "{text}");
+                checked.push(text);
+            }
+            // `Pair`・`Triple`（構成子が完全な名前を占める型）と、ほかの型を一つ以上確かめた
+            for text in [
+                "Benitoite.Pair",
+                "Benitoite.Triple",
+                "Benitoite.Option",
+                "Benitoite.Unofficial.NonEmptyList",
+                "Benitoite.Unofficial.Log",
+            ] {
+                assert!(
+                    checked.iter().any(|name| name == text),
+                    "{text}: {checked:?}"
+                );
+            }
+        }
+
+        #[test]
+        fn unofficial_types_are_found_by_their_import_names() {
+            // prelude でない非公式のモジュールの型（`NonEmptyList`）は `import` に書く名前でだけ引き、
+            // prelude の非公式のモジュールの型（エフェクト `Log`）は両方の名前で引く
+            let mut snapshots = workspace();
+            assert_eq!(
+                resolve(&snapshots, "Benitoite.Unofficial.NonEmptyList"),
+                NameResolution::NotFound
+            );
+            snapshots.push(snapshot(
+                Some("tools/nonempty.bnt"),
+                &[(
+                    "tools/nonempty.bnt",
+                    "import Benitoite.Unofficial.NonEmptyList\n\nfunction one(values: NonEmptyList[Integer]) -> Integer\n  return NonEmptyList.head(values)\nend function\n",
+                )],
+            ));
+            assert_eq!(
+                snapshots.last().unwrap().stage(),
+                crate::ide::Stage::Checked,
+                "{:?}",
+                snapshots.last().unwrap().result.diagnostics
+            );
+            let list = found(&snapshots, "Benitoite.Unofficial.NonEmptyList");
+            assert_eq!(list.1, "stdlib:Benitoite.NonEmptyList");
+            assert_eq!(list.2, "NonEmptyList");
+            for text in [
+                "Benitoite.Unofficial.NonEmptyList.NonEmptyList",
+                "NonEmptyList.NonEmptyList",
+            ] {
+                assert_eq!(found(&snapshots, text), list, "{text}");
+            }
+            for text in [
+                "Benitoite.NonEmptyList",
+                "Benitoite.NonEmptyList.NonEmptyList",
+                "NonEmptyList",
+            ] {
+                assert_eq!(
+                    resolve(&snapshots, text),
+                    NameResolution::NotFound,
+                    "{text}"
+                );
+            }
+            let log = found(&snapshots, "Benitoite.Log");
+            assert_eq!(log.2, "Log");
+            for text in [
+                "Benitoite.Unofficial.Log",
+                "Benitoite.Log.Log",
+                "Benitoite.Unofficial.Log.Log",
+            ] {
+                assert_eq!(found(&snapshots, text), log, "{text}");
             }
         }
     }
@@ -1683,6 +1868,8 @@ end function
         );
         assert!(index.has_name_node(function.id));
         assert!(index.has_name_node(function.decl.id));
+        // 宣言のノードから参照のノードを引ける
+        assert_eq!(index.impl_reference(function.decl.id), Some(function.id));
         // 位置の形は、実装の中の関数の宣言を引く
         let declared = name_at(&snapshot, at(&snapshot, "describe(value: Integer)", 0, 0));
         let PositionResolution::Name { binding, .. } = declared else {
@@ -2148,6 +2335,294 @@ end implement
             "Describe[List[function(x: Integer) -> Integer]].describe",
             "Describe[List[function(x: Integer) -> Integer uses IO.Console]].describe",
             "Describe[List[function(y: Integer) -> Integer uses IO.All]].describe",
+        ] {
+            assert_eq!(
+                resolve(&snapshots, text),
+                NameResolution::NotFound,
+                "{text}"
+            );
+        }
+    }
+
+    // 仮の入口と `Lib/Describe.bnt` の一つのプログラム。`rejected` は、言語が実装の頭の形を断る符号
+    // （空なら誤りなく通る）。断られたプログラムも型検査の段まで進むので、その段の表で答える。
+    fn describe_workspace(
+        describe: &str,
+        others: &[(&str, &str)],
+        rejected: &[crate::diag::DiagCode],
+    ) -> Vec<Snapshot> {
+        let mut entry = String::from("import Lib.Describe as M1\n");
+        let mut files = vec![("Lib/Describe.bnt", describe)];
+        for (index, (path, text)) in others.iter().enumerate() {
+            let module = path.trim_end_matches(".bnt").replace('/', ".");
+            entry.push_str(&format!("import {module} as M{}\n", index + 2));
+            files.push((*path, *text));
+        }
+        let mut all = vec![("\0workspace", entry.as_str())];
+        all.extend(files);
+        let snapshot = snapshot(None, &all);
+        let codes: Vec<_> = snapshot
+            .result
+            .diagnostics
+            .iter()
+            .filter_map(|diagnostic| diagnostic.code)
+            .collect();
+        if rejected.is_empty() {
+            assert_eq!(
+                snapshot.stage(),
+                crate::ide::Stage::Checked,
+                "{:?}",
+                snapshot.result.diagnostics
+            );
+        } else {
+            assert_eq!(
+                snapshot.stage(),
+                crate::ide::Stage::Typecheck,
+                "{:?}",
+                snapshot.result.diagnostics
+            );
+            assert!(
+                !codes.is_empty() && codes.iter().all(|code| rejected.contains(code)),
+                "{:?}",
+                snapshot.result.diagnostics
+            );
+        }
+        vec![snapshot]
+    }
+
+    #[test]
+    fn types_named_after_their_module_match_implementations() {
+        // `Pair`・`Triple` は、標準ライブラリの名前の索引で完全な名前を同じ名前の構成子が占める型
+        let describe = "public trait Describe[T]
+  function describe(value: T) -> String
+end trait
+
+implement[A, B] Describe[Pair[A, B]]
+  function describe(value: Pair[A, B]) -> String
+    return \"pair\"
+  end function
+end implement
+
+implement[A, B, C] Describe[Triple[A, B, C]]
+  function describe(value: Triple[A, B, C]) -> String
+    return \"triple\"
+  end function
+end implement
+";
+        let snapshots = describe_workspace(describe, &[], &[]);
+        let line = |text: &str| -> u32 {
+            let NameResolution::Found(candidate) = resolve(&snapshots, text) else {
+                panic!("{text}: {:?}", resolve(&snapshots, text));
+            };
+            let snapshot = snapshots.get(candidate.snapshot).unwrap();
+            let source = snapshot.source(&candidate.key).unwrap();
+            source.line_col(candidate.span.unwrap().start).line
+        };
+        for text in [
+            "Describe[Pair[A, B]].describe",
+            "Describe[Pair[B, A]].describe",
+            "Describe[Benitoite.Pair[A, B]].describe",
+            "Describe[Pair].describe",
+            "Describe[Benitoite.Pair].describe",
+        ] {
+            assert_eq!(line(text), 6, "{text}");
+        }
+        for text in [
+            "Describe[Triple[A, B, C]].describe",
+            "Describe[Benitoite.Triple[A, B, C]].describe",
+            "Describe[Triple].describe",
+        ] {
+            assert_eq!(line(text), 12, "{text}");
+        }
+        for text in [
+            "Describe[Pair[A, A]].describe",
+            "Describe[Pair[Integer, String]].describe",
+            "Describe[Triple[A, B]].describe",
+            "Describe[Wrong.Pair[A, B]].describe",
+        ] {
+            assert_eq!(
+                resolve(&snapshots, text),
+                NameResolution::NotFound,
+                "{text}"
+            );
+        }
+    }
+
+    #[test]
+    fn types_of_imported_standard_modules_match_implementations_unqualified() {
+        // prelude でない標準ライブラリのモジュールと同じ名前の型（`NonEmptyList`）は、そのモジュールを
+        // 読み込んだプログラムで、型の位置と同じく修飾せずに書ける。`NonEmptyList` は篩型の別名なので、
+        // 言語はこの実装を E0479 で断る。型検査の段の表で答える
+        let describe = "import Benitoite.Unofficial.NonEmptyList
+
+public trait Describe[T]
+  function describe(value: T) -> String
+end trait
+
+implement[T] Describe[NonEmptyList[T]]
+  function describe(value: NonEmptyList[T]) -> String
+    return \"nonempty\"
+  end function
+end implement
+";
+        let snapshots = describe_workspace(describe, &[], &[crate::diag::DiagCode::E0479]);
+        for text in [
+            "Describe[NonEmptyList[T]].describe",
+            "Describe[NonEmptyList].describe",
+            "Describe[Benitoite.Unofficial.NonEmptyList[T]].describe",
+            "Describe[NonEmptyList.NonEmptyList[T]].describe",
+        ] {
+            assert!(
+                matches!(resolve(&snapshots, text), NameResolution::Found(_)),
+                "{text}: {:?}",
+                resolve(&snapshots, text)
+            );
+        }
+        for text in [
+            // prelude でない非公式のモジュールは `Unofficial` を付けない名前で書けない
+            "Describe[Benitoite.NonEmptyList[T]].describe",
+            "Describe[List[T]].describe",
+        ] {
+            assert_eq!(
+                resolve(&snapshots, text),
+                NameResolution::NotFound,
+                "{text}"
+            );
+        }
+        // 名前の形の決まりは変わらない: 修飾しない名前は、ワークスペースの宣言だけを探す
+        assert_eq!(
+            crate::ide::symbols::resolve_name(&snapshots, &["NonEmptyList".to_owned()]),
+            NameResolution::NotFound
+        );
+    }
+
+    #[test]
+    fn standard_modules_that_a_program_does_not_read_add_no_visible_types() {
+        // 型の名前の引き方の表は、プログラムが読んだモジュールの束縛から作る。`NonEmptyList` を
+        // `import` しないプログラムでは、修飾しない `NonEmptyList` はどの束縛も指さない
+        use crate::ide::symbols::TypeNames;
+        let names = |snapshot: &Snapshot| -> Vec<String> {
+            let program = snapshot.result.program.as_ref().unwrap();
+            let types = TypeNames::new(&program.modules, &program.resolved);
+            program
+                .resolved
+                .bindings
+                .iter()
+                .filter(|(id, _)| types.names(*id, &["NonEmptyList".to_owned()]))
+                .map(|(_, binding)| binding.name.clone())
+                .collect()
+        };
+        let without = describe_workspace(DESCRIBE, &[], &[]);
+        assert_eq!(names(without.first().unwrap()), Vec::<String>::new());
+        let with = describe_workspace(
+            DESCRIBE,
+            &[(
+                "Lib/Nonempty.bnt",
+                "import Benitoite.Unofficial.NonEmptyList\n\npublic function one(values: NonEmptyList[Integer]) -> Integer\n  return NonEmptyList.head(values)\nend function\n",
+            )],
+            &[],
+        );
+        assert_eq!(names(with.first().unwrap()), ["NonEmptyList"]);
+    }
+
+    #[test]
+    fn value_arguments_compare_their_tokens_across_line_breaks() {
+        // 言語は、型引数でない型を実装の頭の型の引数にした実装（E0712）と篩型の別名（E0479）を断る。
+        // 型検査の段の表で答える
+        let describe = "public trait Describe[T]
+  function describe(value: T) -> String
+end trait
+
+type Bounded(n: Integer) = Integer{i | i = n}
+
+implement Describe[Option[Bounded(
+  3
+)]]
+  function describe(value: Option[Bounded(
+    3
+  )]) -> String
+    return \"three\"
+  end function
+end implement
+
+implement Describe[List[Bounded(1 +
+  2)]]
+  function describe(value: List[Bounded(1 +
+    2)]) -> String
+    return \"sum\"
+  end function
+end implement
+";
+        let snapshots = describe_workspace(
+            describe,
+            &[],
+            &[crate::diag::DiagCode::E0479, crate::diag::DiagCode::E0712],
+        );
+        for text in [
+            "Describe[Option[Bounded(3)]].describe",
+            "Describe[List[Bounded(1 + 2)]].describe",
+            "Describe[List[Bounded(1+2)]].describe",
+        ] {
+            assert!(
+                matches!(resolve(&snapshots, text), NameResolution::Found(_)),
+                "{text}: {:?}",
+                resolve(&snapshots, text)
+            );
+        }
+        for text in [
+            "Describe[Option[Bounded(4)]].describe",
+            "Describe[List[Bounded(3)]].describe",
+            "Describe[List[Bounded(2 + 1)]].describe",
+        ] {
+            assert_eq!(
+                resolve(&snapshots, text),
+                NameResolution::NotFound,
+                "{text}"
+            );
+        }
+    }
+
+    #[test]
+    fn effects_with_the_same_name_from_two_modules_are_matched_in_any_order() {
+        // 修飾しない `Audit` は二つのモジュールの `Audit` のどちらも指す。書いた一つ目の `Audit` を
+        // 実装の一つ目の `A.Audit` に当てると、二つ目の `A.Audit` が当たる先が残らない。別の組を試せば当たる。
+        // 言語は、関数型を頭の型の引数にした実装を E0712 で断る（エフェクトの並びは、断られる実装の頭の
+        // 型にだけ書ける）。型検査の段の表で答える
+        let audit = "public effect Audit\n  function note(message: String) -> Unit\nend effect\n";
+        let describe = "import Lib.A
+import Lib.B
+
+public trait Describe[T]
+  function describe(value: T) -> String
+end trait
+
+implement Describe[List[function(x: Integer) -> Integer uses A.Audit, B.Audit]]
+  function describe(value: List[function(x: Integer) -> Integer uses A.Audit, B.Audit]) -> String
+    return \"audited\"
+  end function
+end implement
+";
+        let snapshots = describe_workspace(
+            describe,
+            &[("Lib/A.bnt", audit), ("Lib/B.bnt", audit)],
+            &[crate::diag::DiagCode::E0712],
+        );
+        for text in [
+            "Describe[List[function(x: Integer) -> Integer uses Audit, A.Audit]].describe",
+            "Describe[List[function(x: Integer) -> Integer uses Audit, B.Audit]].describe",
+            "Describe[List[function(x: Integer) -> Integer uses B.Audit, A.Audit]].describe",
+            "Describe[List[function(x: Integer) -> Integer uses B.Audit, Audit]].describe",
+        ] {
+            assert!(
+                matches!(resolve(&snapshots, text), NameResolution::Found(_)),
+                "{text}: {:?}",
+                resolve(&snapshots, text)
+            );
+        }
+        for text in [
+            "Describe[List[function(x: Integer) -> Integer uses A.Audit, A.Audit]].describe",
+            "Describe[List[function(x: Integer) -> Integer uses A.Audit]].describe",
+            "Describe[List[function(x: Integer) -> Integer uses C.Audit, A.Audit]].describe",
         ] {
             assert_eq!(
                 resolve(&snapshots, text),
