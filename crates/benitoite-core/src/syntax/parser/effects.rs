@@ -105,11 +105,12 @@ pub(super) fn parse_handle(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     // 外側の節の継続は内側の handle の本体からも使える。
     let body = exprs::parse_block(p, child(depth), BlockEnd::WithCase)?;
     // `} with` の `}` は本体の閉じとして記し、`with` の前で読む（`if … { … } else` と同じ）。
-    // 行を分けて `}` と `with` を書いた形も同じに読む（設計書 02-03「Error recovery」）。
+    // 行を分けて `}` と `with` を書いた形も同じに読む。`with` は節を始める形に限り、資源の
+    // 束縛の `with r = … do` を節として読まない（設計書 02-03「Error recovery」）。
     if braces
         && p.symbol("}")
-        && (p.peek_nth_kind(1) == TokenKind::KwWith
-            || p.peek_nth_kind(1) == TokenKind::Newline && p.peek_nth_kind(2) == TokenKind::KwWith)
+        && (exprs::clause_with_at(p, 1)
+            || p.peek_nth_kind(1) == TokenKind::Newline && exprs::clause_with_at(p, 2))
     {
         p.claim_brace();
         p.bump();

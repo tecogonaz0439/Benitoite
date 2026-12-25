@@ -697,48 +697,16 @@ fn block_end(p: &Parser, end: BlockEnd) -> bool {
                 || p.word("default") && p.peek_nth_kind(1) == TokenKind::Colon
                 || p.at(TokenKind::Comma)
         }
-        BlockEnd::WithCase => {
-            p.at(TokenKind::KwWith)
-                && (p.peek_nth_kind(1) == TokenKind::KwCase
-                    || p.peek_nth_kind(1) == TokenKind::Newline
-                    || legacy_clause_after_with(p))
-        }
+        BlockEnd::WithCase => clause_with_at(p, 0),
     }
 }
-fn legacy_clause_after_with(p: &Parser) -> bool {
-    // 旧式の節を診断するため、foreign::when_ahead と同じく括弧の外の ':'
-    // まで確かめる。リソースの束縛や when の呼び出しとは区別する。
-    if !p.tokens.get(p.pos.saturating_add(1)).is_some_and(
-        |t| matches!(&t.value, crate::syntax::token::TokenValue::Ident(s) if s == "when"),
-    ) {
-        return false;
-    }
-    let mut nesting = 0_u32;
-    for token in crate::syntax::token::outside_strings(
-        p.tokens.get(p.pos.saturating_add(2)..).unwrap_or_default(),
-    ) {
-        if nesting == 0 && token.kind == TokenKind::Colon {
-            return true;
-        }
-        if nesting == 0
-            && matches!(
-                token.kind,
-                TokenKind::Newline
-                    | TokenKind::KwEnd
-                    | TokenKind::Eof
-                    | TokenKind::Arrow
-                    | TokenKind::Eq
-            )
-        {
-            return false;
-        }
-        if matches!(token.kind, TokenKind::LParen | TokenKind::LBracket) {
-            nesting = nesting.saturating_add(1);
-        } else if matches!(token.kind, TokenKind::RParen | TokenKind::RBracket) {
-            nesting = nesting.saturating_sub(1);
-        }
-    }
-    false
+/// 今の位置から `offset` 先の字句が、`handle` の節を始める `with` か（改行の判定と同じ区別。
+/// token::with_starts_clause）。資源の束縛の `with r = … do` は節を始めない。
+pub(super) fn clause_with_at(p: &Parser, offset: usize) -> bool {
+    p.pos
+        .checked_add(offset)
+        .and_then(|i| p.tokens.get(i..))
+        .is_some_and(crate::syntax::token::with_starts_clause)
 }
 pub(super) fn parse_block(p: &mut Parser, depth: u32, end: BlockEnd) -> PResult<Box<Block>> {
     p.enter(depth)?;

@@ -2856,6 +2856,44 @@ mod tests {
     }
 
     #[test]
+    fn resource_with_after_a_braced_handle_body_is_not_a_clause() {
+        // `handle {` … `}` の後の `with` は、節を始める形（次が `case`・改行・旧式の `when …:`）の
+        // ときだけ節の `with` として読む。節を書き忘れて資源の `with r = … do` が続く形では、
+        // 資源の `with` を節として読まず、続く誤りを出さない（設計書 02-03「Error recovery」）。
+        let effect = "effect Ask\n  function ask() -> Integer\nend effect\n\n";
+        let tail = "\nfunction main() -> Unit\n  ()\nend function\n";
+        let source = format!(
+            "{effect}function f() -> Integer\n  bind y <- handle {{\n    Ask.ask()\n  }}\n  with r = 1 do\n    r\n  end with\n  return y\nend function\n{tail}"
+        );
+        let out = user(&source);
+        assert_eq!(
+            codes(&out),
+            [DiagCode::E0212, DiagCode::E0212],
+            "{source}: {:?}",
+            out.diagnostics
+        );
+        assert_eq!(out.module.decls.len(), 3, "{source}: {:?}", out.module);
+        // コメントと空行を挟んだ節の `with` と、旧式の節の頭は、今までどおり節として読む。
+        for (clauses, expected) in [
+            (
+                "  }\n  // comment\n\n  with\n    case Ask.ask() -> resume(1)\n  end handle\n",
+                &[DiagCode::E0212, DiagCode::E0212][..],
+            ),
+            (
+                "  } with\n    when Ask.ask(): resume(1)\n  end handle\n",
+                &[DiagCode::E0212, DiagCode::E0212, DiagCode::E0232][..],
+            ),
+        ] {
+            let source = format!(
+                "{effect}function f() -> Integer\n  bind y <- handle {{\n    Ask.ask()\n{clauses}  return y\nend function\n{tail}"
+            );
+            let out = user(&source);
+            assert_eq!(codes(&out), expected, "{source}: {:?}", out.diagnostics);
+            assert_eq!(out.module.decls.len(), 3, "{source}: {:?}", out.module);
+        }
+    }
+
+    #[test]
     fn diagnostics_and_recovery_for_foreign_forms() {
         for (source, expected) in [
             ("_ + 1", vec![DiagCode::E0204]),
