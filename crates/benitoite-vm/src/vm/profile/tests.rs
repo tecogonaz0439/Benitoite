@@ -748,3 +748,37 @@ fn returning_requests_during_the_shutdown_keeps_the_pending_ticks_on_its_stack()
     assert!(time_of(&state).request.load(Ordering::Relaxed));
     assert!(state.profiler.as_deref().unwrap().raw_samples().is_empty());
 }
+
+// 関門: `time` の形で、切替えの位置でない点（回収を終えた安全点と外部の関数の呼出しの後）は、停止の手順の外に
+// 本当の中断の要求があれば刻みだけを取り、標本の要求の印を消さない。印が残るので、次の切替えの位置の冷たい関数が
+// 中断を扱う。中断の要求が無ければ印を消す。どちらでも取った刻みはその点の列に付ける（設計書 02-08「Profiler
+// sampling」の Collection・Collection outside a task・External call）。
+#[test]
+fn points_outside_switches_keep_the_request_flag_for_an_interrupt() {
+    for interrupt in [false, true] {
+        // 走っているタスクの列が無い所の回収は、`<gc>` の一枠の列にする。
+        let mut state = request_mode_state(3, interrupt);
+        after_collection(&mut state);
+        let time = time_of(&state);
+        assert_eq!(time.ticks.load(Ordering::Relaxed), 0, "{interrupt}");
+        assert_eq!(time.request.load(Ordering::Relaxed), interrupt);
+        let profiler = state.profiler.as_deref().unwrap();
+        assert_eq!(profiler.raw_samples(), [(vec![RawFrame::Gc], 3)]);
+        assert_eq!(profiler.count, 3, "{interrupt}");
+
+        let mut state = request_mode_state(4, interrupt);
+        after_external(
+            &mut state,
+            at(F),
+            0,
+            std::time::Duration::from_micros(5),
+            1_000,
+        );
+        let time = time_of(&state);
+        assert_eq!(time.ticks.load(Ordering::Relaxed), 0, "{interrupt}");
+        assert_eq!(time.request.load(Ordering::Relaxed), interrupt);
+        let profiler = state.profiler.as_deref().unwrap();
+        assert_eq!(profiler.externals.get(&0).map(|e| e.calls), Some(1));
+        assert_eq!(profiler.count, 4, "{interrupt}");
+    }
+}
