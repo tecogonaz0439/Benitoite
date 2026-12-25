@@ -1,6 +1,6 @@
 # 性能
 
-> この文書は、[英語版](../../../design/07-quality/07-02-performance.md)（`docs/design/07-quality/07-02-performance.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-02-performance.md`（blob `2289b3b8b3dce63ccfabef34423a97b1a1aeb610`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/07-quality/07-02-performance.md)（`docs/design/07-quality/07-02-performance.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-02-performance.md`（blob `dad15b23b4b32bc7ac1b69c5a1f2e8edc58ecf68`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -50,6 +50,7 @@
 | 確保と解放 | 本言語の各ベンチマーク（benchmark）での、確保の回数・確保した量・確保している量の最大・回収の回数。機能 `alloc-stats` を有効にしたビルドの `run` が、環境変数 `BENITOITE_DEV_ALLOC_STATS=1` のときに、実行の終わりに標準エラー出力へ一行で書く。解放の回数は記録しない |
 | 回収の停止時間 | 回収ごとの停止の時間。ヒープは停止の時間の合計と最大をいつも数え、回収ごとの並びは、ヒープの設定の印（`record_pauses`）を立てたときだけ記録する。測定の例（`crates/benitoite-bench/examples/bench_run.rs`）は印を立て、百分位と最大を出す。印を立てない実行では並びを持たないので、長く動く実行でも記録が伸びない |
 | 実行時間の内訳 | 本言語の各ベンチマーク（benchmark）の CPU プロファイル（samply で取る。手順はスキル `benchmark` に定める）。命令の振り分け、値の操作、メモリの管理、組み込みの関数（built-in function）に分けて集計する |
+| 言語の水準のプロファイル | 言語の関数とソースの行ごとの時間・呼び出しの回数・割当ての標本。`--profiler-output` が書く（[CLI](../06-tooling/06-01-cli.md#プロファイラ)の「プロファイラ」）。費用を言語の関数と行に割り当てる。`samply` のプロファイルは費用を処理系（language implementation）の Rust の関数に割り当てる。二つは別の問いに答えるので、両方を残す |
 
 【決定】性能測定用の例（`bench_run`・`verify_bench`・`wasm_cost`・`bytecode_stats`・`wit_transfer_cost`）は専用のワークスペースのクレート `benitoite-bench`（`crates/benitoite-bench`、`publish = false`）に置き、すべての依存を `test-hooks` なしで `[dev-dependencies]` に宣言する。理由: Cargo はクレートの例をビルドするときにそのクレートの `[dev-dependencies]` の機能を有効にするため、ベンチマーク（benchmark）の例を `benitoite-cli` や `benitoite-wasmhost` から分離し、ベンチマーク（benchmark）のビルドに `test-hooks` が混ざるのを防ぐ（[処理系のテスト戦略](07-03-compiler-testing.md#実装の規約と静的な検査)の `crate_deps` で照合する）。
 
@@ -88,6 +89,8 @@
 ### 性能の関門
 
 【決定】VM・ランタイムのヒープ・コード生成・生存の情報を変える変更では、fib と loop の実行の段の時間の中央値を基準と比べる。基準と比べる測定と変更ごとの短い測定は `tools/bench/gate.py` で行い、比べる版の測定の例（`benitoite-bench` の `bench_run`）を交互に走らせて、実行の段の時間の中央値と最小値を記録する。変更ごとには、短い測定（変更の前の版と交互に走らせ、最小値で比べる）と、release のビルドの振り分けのループの頭の機械語の命令の数とスタックへの退避の数で確かめる。普通の呼び出しと戻りで Rust の動的確保が起きないことを、テストで確かめる。
+
+【決定】門はプロファイラ（profiler）を使わない実行を測る。そのため、プロファイラ（profiler）の測りの位置を足す変更では、門は測らないときの費用を受け持つ。短い測定と、振り分けのループの頭の機械語の命令の数と退避の数は、ほかの VM の変更と同じく取る。測るときの費用（`fib`、`loop` と、組み込みの関数（built-in function）・割当て・待ち・ハンドラのベンチマーク（benchmark）の実行の段の時間を、`--profiler-output` を付けて既定の間隔、`--profiler-time-interval=100us`、`--profiler-max-frames=4096` で測ったもの）は、門の結果と一緒に測って記録し、門には含めない。理由: プロファイラ（profiler）は起動ごとに選び、その費用は測る実行だけが払うのに対し、門はすべての実行を守るためである。
 
 ### 初回リリース版の完了時の測定
 

@@ -1,6 +1,6 @@
 # バイトコードとコード生成
 
-> この文書は、[英語版](../../../design/02-impl/02-07-bytecode.md)（`docs/design/02-impl/02-07-bytecode.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-07-bytecode.md`（blob `7263cf3aab285c50c6732ca6b1165e44946da29a`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/02-impl/02-07-bytecode.md)（`docs/design/02-impl/02-07-bytecode.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-07-bytecode.md`（blob `78c270a21e80a4e7200ea990a62d72d166cb8323`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -82,6 +82,8 @@
 | 標準ライブラリ（standard library）の公開の関数と実装のメソッド | モジュール（module）の名前で修飾した名前（`List.map` など）。メソッドは利用者の実装のメソッドと同じ形 | 示す |
 | 標準ライブラリ（standard library）の補助の関数（helper function。`public` を付けない関数と、標準ライブラリのソース（standard library source）の中のラムダ（lambda）・`handle` の本体と節・`lazy` の本体） | 関数の名前 | 示さない |
 | 値として使う組み込みの関数（built-in function）と操作 | 修飾した名前（`Integer.floorDivide`、`Console.writeLine` など） | 示す |
+
+各原型は定義の位置も持つ。ラムダ（lambda）、`handle` の本体と節、`lazy` の本体では、呼び出しの履歴（call trace）で名前と一緒に示す位置である。トップレベルの関数と実装のメソッド（利用者と標準ライブラリ）では定義の位置であり、呼び出しの履歴（call trace）には示さず、実行のプロファイルが枠の `source` と `line` に使う（[CLI](../06-tooling/06-01-cli.md#実行のプロファイル)の「実行のプロファイル」）。値として使う組み込みの関数（built-in function）と操作の原型は、定義の位置を持たない。
 
 組み込みの参照 `BuiltinRef` は、確定した範囲の列を保持する。コード生成の参照と関数値の原型は、組み込み番号と列の組で共有する。検証器は列の個数・種類・widen の被覆条件を検査する。空列は範囲変数（range variable）0個の署名に限り、欠落を Top へ補わない。
 
