@@ -42,6 +42,7 @@ pub(super) fn fn_form(p: &mut Parser, key: &'static str) {
     let signature = p.snippet(p.span_from(header)).trim().to_owned();
     if p.symbol("{") {
         p.reported_symbols.insert(p.pos);
+        p.claim_brace();
         p.advance();
         let mut braces = 1_u32;
         while !p.at(TokenKind::Eof) {
@@ -53,9 +54,11 @@ pub(super) fn fn_form(p: &mut Parser, key: &'static str) {
             if p.symbol("{") {
                 braces = braces.saturating_add(1);
                 p.reported_symbols.insert(p.pos);
+                p.claim_brace();
             } else if p.symbol("}") {
                 braces = braces.saturating_sub(1);
                 p.reported_symbols.insert(p.pos);
+                p.claim_brace();
                 if braces == 0 {
                     p.advance();
                     break;
@@ -230,6 +233,13 @@ pub(super) fn report_unclaimed(p: &mut Parser) {
             .build(),
     };
     report_symbol(p, d);
+}
+
+/// 文の中で読み飛ばした `{` に対応する `}`。閉じるブロックは無いので、`end` の語への
+/// 修正案を付けない（設計書 02-03「Diagnostics for other-language syntax」）。
+pub(super) fn report_stray_close(p: &mut Parser) {
+    let span = p.peek().span;
+    report_symbol(p, DiagBuilder::new(DiagCode::E0212).primary(span).build());
 }
 
 /// ハンドラも同じ位置で旧式の `when` を検出する。

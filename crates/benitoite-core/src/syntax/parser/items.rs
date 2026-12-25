@@ -182,6 +182,15 @@ pub(super) enum BodyRule {
     Omitted,
 }
 
+/// 本体を読む関数の宣言の位置。型クラスのメソッドの宣言は署名だけを読み（`traits::push_method`）、
+/// 本体を持たないので、この経路を通らない。
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum FunctionSite {
+    TopLevel,
+    /// `implement` の中のメソッド。属性で本体を省略できない（01-02「Type classes (first release)」）。
+    Implementation,
+}
+
 #[derive(Clone, Copy)]
 pub(super) enum MethodAttributeTarget {
     Implementation,
@@ -297,7 +306,7 @@ pub(super) fn check_decl_header(p: &mut Parser, decl: &TopDecl) {
         for other in decl
             .attrs
             .iter()
-            .filter(|attr| matches!(attr.name.text.as_str(), "test" | "builtin"))
+            .filter(|attr| conflicts_with_external(attr))
         {
             p.suppressed = false;
             p.report(
@@ -429,15 +438,35 @@ pub(super) fn parse_public(p: &mut Parser) -> (Option<Span>, Option<Span>) {
     }
     (Some(span), package)
 }
-pub(super) fn report_missing_body(p: &mut Parser, name: &Name, _attrs: &[Attribute]) {
-    p.report(
-        DiagBuilder::new(DiagCode::E0808)
-            .arg("name", &name.text)
-            .primary(name.span)
-            .help("body")
-            .help("external")
-            .build(),
-    );
+/// `@external` と並べると E0813 になる属性（01-02「Attributes (first release)」）。
+fn conflicts_with_external(attr: &Attribute) -> bool {
+    matches!(attr.name.text.as_str(), "test" | "builtin")
+}
+/// 本体の欠けた関数を報告する。`@external` の案は、案内に従って書くと別の誤りになる関数には
+/// 示さず、本体を書く案だけにする。実装のメソッドはその位置に書けない属性として E0802、
+/// `@external` と並べられない属性の付いた関数は E0813、型の引数を持つ関数は E0811 になる
+/// （01-02「Attributes (first release)」「External function declarations」）。トップレベルの
+/// `@external` と `@builtin` の付いた関数は本体を省略する規則で読まれ、ここへ来ない
+/// （`body_rule`）。実装のメソッドは属性によらず本体を要する規則で読まれるので、`@builtin` の
+/// 付いたメソッドはここへ来るが、位置で `@external` の案を外す。
+pub(super) fn report_missing_body(
+    p: &mut Parser,
+    signature: &super::decls::Signature,
+    attrs: &[Attribute],
+    site: FunctionSite,
+) {
+    let mut diagnostic = DiagBuilder::new(DiagCode::E0808)
+        .arg("name", &signature.name.text)
+        .primary(signature.name.span)
+        .help("body");
+    // `check_decl_header` の E0813 と同じ属性の集合で判定する。今ここへ来るトップレベルの関数で
+    // 当たるのは `@test` だけで、`@builtin` は上のとおり来ない。集合を一つにして、本体を省略する
+    // 規則か E0813 の集合を変えたときに、案内と E0813 が食い違わないようにする。
+    let combined = attrs.iter().any(conflicts_with_external);
+    if site == FunctionSite::TopLevel && !combined && signature.type_params.is_empty() {
+        diagnostic = diagnostic.help("external");
+    }
+    p.report(diagnostic.build());
 }
 pub(super) fn parse_import(
     p: &mut Parser,
@@ -1627,6 +1656,75 @@ mod tests {
             );
             assert_eq!(codes(&out), [DiagCode::E0201]);
         }
+    }
+
+    #[test]
+    fn missing_method_bodies_suggest_only_writing_the_body() {
+        // 実装のメソッドに `@external` は書けない（E0802）ので、E0808 の案内に含めない。
+        // トップレベルの関数には今までどおり両方を示す。
+        let helps = |out: &ParseOutput| -> Vec<String> {
+            out.diagnostics
+                .iter()
+                .flat_map(|d| d.helps.iter().map(|h| h.message.clone()))
+                .collect()
+        };
+        let trait_decl = "trait Describe[T]\nfunction describe(value: T) -> String\nend trait\n";
+        let method = format!(
+            "{trait_decl}implement Describe[Integer]\nfunction describe(value: Integer) -> String\nfunction other(value: Integer) -> String\nreturn \"other\"\nend function\nend implement\n{FUNCTION}"
+        );
+        let attributed = format!(
+            "{trait_decl}implement Describe[Integer]\n@proofSteps(100)\nfunction describe(value: Integer) -> String\nfunction other(value: Integer) -> String\nreturn \"other\"\nend function\nend implement\n{FUNCTION}"
+        );
+        for src in [method, attributed] {
+            let out = user(&src);
+            // 欠けた本体の後のメソッドも読み、続く `end function` と `end implement` に誤りを出さない。
+            assert_eq!(
+                codes(&out),
+                [DiagCode::E0808],
+                "{src}: {:?}",
+                out.diagnostics
+            );
+            let messages = helps(&out);
+            assert_eq!(messages.len(), 1, "{src}: {messages:?}");
+            assert!(!messages[0].contains("@external"), "{src}: {messages:?}");
+            let Item::Impl(implementation) = &out.module.decls[1].item else {
+                panic!("expected the implementation: {src}");
+            };
+            let methods: Vec<_> = implementation
+                .fns
+                .iter()
+                .map(|f| (f.decl.name.text.as_str(), f.decl.body.is_some()))
+                .collect();
+            assert_eq!(methods, [("describe", false), ("other", true)], "{src}");
+        }
+        let out = user(&format!("function missing() -> Unit\n{FUNCTION}"));
+        let messages = helps(&out);
+        assert_eq!(messages.len(), 2, "{messages:?}");
+        assert!(messages[1].contains("@external"), "{messages:?}");
+        // `@test` の付いた関数（`@external` と並べると E0813）と型の引数を持つ関数
+        // （`@external` の関数は型の引数を持てず E0811）にも、本体を書く案だけを示す。
+        for src in [
+            format!("@test\nfunction missing() -> Unit\n{FUNCTION}"),
+            format!("function missing[T](value: T) -> T\n{FUNCTION}"),
+        ] {
+            let out = user(&src);
+            assert_eq!(
+                codes(&out),
+                [DiagCode::E0808],
+                "{src}: {:?}",
+                out.diagnostics
+            );
+            let messages = helps(&out);
+            assert_eq!(messages.len(), 1, "{src}: {messages:?}");
+            assert!(!messages[0].contains("@external"), "{src}: {messages:?}");
+        }
+        // 型クラスのメソッドの宣言は本体を持たないので、E0808 の経路を通らない。
+        assert_eq!(
+            codes(&user(&format!(
+                "trait Describe[T]\nfunction describe(value: T) -> String\nfunction other(value: T) -> String\nend trait\n{FUNCTION}"
+            ))),
+            Vec::<DiagCode>::new()
+        );
     }
 
     #[test]

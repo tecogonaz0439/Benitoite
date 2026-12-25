@@ -8,7 +8,10 @@ use super::{
 };
 use crate::base::Span;
 use crate::diag::{DiagBuilder, DiagCode, Edit};
-use crate::syntax::{ast::*, token::TokenKind};
+use crate::syntax::{
+    ast::*,
+    token::{TokenKind, TokenValue},
+};
 
 #[derive(Clone, Copy)]
 enum Infix {
@@ -655,6 +658,7 @@ fn parse_block_expr(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     let start = p.pos;
     let opened = p.bump().span;
     p.open_block(TokenKind::KwBlock, opened);
+    p.eat_block_brace();
     let saved = p.ctx;
     // block の内部は分岐の頭ではなく文列である。脱出の制限は保つ
     // （設計書 02-03「Context restrictions」）。
@@ -693,48 +697,16 @@ fn block_end(p: &Parser, end: BlockEnd) -> bool {
                 || p.word("default") && p.peek_nth_kind(1) == TokenKind::Colon
                 || p.at(TokenKind::Comma)
         }
-        BlockEnd::WithCase => {
-            p.at(TokenKind::KwWith)
-                && (p.peek_nth_kind(1) == TokenKind::KwCase
-                    || p.peek_nth_kind(1) == TokenKind::Newline
-                    || legacy_clause_after_with(p))
-        }
+        BlockEnd::WithCase => clause_with_at(p, 0),
     }
 }
-fn legacy_clause_after_with(p: &Parser) -> bool {
-    // 旧式の節を診断するため、foreign::when_ahead と同じく括弧の外の ':'
-    // まで確かめる。リソースの束縛や when の呼び出しとは区別する。
-    if !p.tokens.get(p.pos.saturating_add(1)).is_some_and(
-        |t| matches!(&t.value, crate::syntax::token::TokenValue::Ident(s) if s == "when"),
-    ) {
-        return false;
-    }
-    let mut nesting = 0_u32;
-    for token in crate::syntax::token::outside_strings(
-        p.tokens.get(p.pos.saturating_add(2)..).unwrap_or_default(),
-    ) {
-        if nesting == 0 && token.kind == TokenKind::Colon {
-            return true;
-        }
-        if nesting == 0
-            && matches!(
-                token.kind,
-                TokenKind::Newline
-                    | TokenKind::KwEnd
-                    | TokenKind::Eof
-                    | TokenKind::Arrow
-                    | TokenKind::Eq
-            )
-        {
-            return false;
-        }
-        if matches!(token.kind, TokenKind::LParen | TokenKind::LBracket) {
-            nesting = nesting.saturating_add(1);
-        } else if matches!(token.kind, TokenKind::RParen | TokenKind::RBracket) {
-            nesting = nesting.saturating_sub(1);
-        }
-    }
-    false
+/// 今の位置から `offset` 先の字句が、`handle` の節を始める `with` か（改行の判定と同じ区別。
+/// token::with_starts_clause）。資源の束縛の `with r = … do` は節を始めない。
+pub(super) fn clause_with_at(p: &Parser, offset: usize) -> bool {
+    p.pos
+        .checked_add(offset)
+        .and_then(|i| p.tokens.get(i..))
+        .is_some_and(crate::syntax::token::with_starts_clause)
 }
 pub(super) fn parse_block(p: &mut Parser, depth: u32, end: BlockEnd) -> PResult<Box<Block>> {
     p.enter(depth)?;
@@ -742,7 +714,22 @@ pub(super) fn parse_block(p: &mut Parser, depth: u32, end: BlockEnd) -> PResult<
     let start = p.pos;
     let mut stmts = Vec::new();
     let mut index = 0_usize;
-    while !block_end(p, end) && !p.aborted {
+    // 文の中で読み飛ばした `{` のうち、閉じがまだ来ていない数。
+    let mut stray_braces = 0_u32;
+    while !p.aborted {
+        if stray_braces > 0 && p.symbol("}") {
+            // 読み飛ばした `{` の閉じは、このブロックを閉じない。閉じると、続く文と
+            // `end` の語が外側で誤りになる（設計書 02-03「Error recovery」）。
+            foreign::report_stray_close(p);
+            p.claim_brace();
+            p.advance();
+            stray_braces = stray_braces.saturating_sub(1);
+            p.skip_newlines();
+            continue;
+        }
+        if block_end(p, end) {
+            break;
+        }
         let from = p.pos;
         let saved = p.ctx;
         let open = p.blocks.len();
@@ -780,6 +767,7 @@ pub(super) fn parse_block(p: &mut Parser, depth: u32, end: BlockEnd) -> PResult<
             }
             p.recover(p.pos, Recovery::Line);
         }
+        stray_braces = stray_braces.saturating_add(unclosed_braces(p, from));
         p.skip_newlines();
     }
     Ok(finish_block(p, start, stmts))
@@ -858,6 +846,35 @@ fn push_expr_statement(p: &mut Parser, depth: u32, out: &mut Vec<Stmt>) -> PResu
 }
 fn push_expr(out: &mut Vec<Stmt>, expr: Expr) {
     out.push(Stmt::Expr(expr));
+}
+/// 一つの文として読んだ字句のうち、どの構文も開きとして読まず、閉じてもいない `{` の数
+/// （設計書 02-03「Error recovery」）。構文が読んだ波括弧（`if` などのブロックの開き、篩の
+/// 波括弧）と、文字列の補間の中は数えない。数えた記号は記し、外側のブロックが同じ記号を
+/// もう一度数えないようにする。
+fn unclosed_braces(p: &mut Parser, from: usize) -> u32 {
+    let mut open = Vec::new();
+    let mut seen = Vec::new();
+    let mut strings = 0_usize;
+    for (index, token) in p.tokens.iter().enumerate().take(p.pos).skip(from) {
+        if token.kind == TokenKind::StrStart {
+            strings = strings.saturating_add(1);
+        } else if token.kind == TokenKind::StrEnd {
+            strings = strings.saturating_sub(1);
+        } else if token.kind == TokenKind::BadSymbol
+            && strings == 0
+            && !p.claimed_braces.contains(&index)
+            && let TokenValue::Symbol(s) = &token.value
+        {
+            if s == "{" {
+                open.push(index);
+                seen.push(index);
+            } else if s == "}" && open.pop().is_some() {
+                seen.push(index);
+            }
+        }
+    }
+    p.claimed_braces.extend(seen);
+    u32::try_from(open.len()).unwrap_or(u32::MAX)
 }
 fn recover_statement(p: &mut Parser, start: usize, out: &mut Vec<Stmt>) {
     p.recover(start, Recovery::Line);
@@ -983,6 +1000,7 @@ fn parse_if(p: &mut Parser, depth: u32, close: bool) -> PResult<Box<Expr>> {
     };
     let braces = p.symbol("{");
     if braces {
+        p.claim_brace();
         p.bump();
     } else {
         p.expect(TokenKind::KwThen)?;
@@ -991,6 +1009,7 @@ fn parse_if(p: &mut Parser, depth: u32, close: bool) -> PResult<Box<Expr>> {
         return Err(Fail);
     };
     if braces && p.symbol("}") && p.peek_nth_kind(1) == TokenKind::KwElse {
+        p.claim_brace();
         p.bump();
     }
     let Ok(else_branch) = parse_else(p, depth) else {
@@ -1012,6 +1031,7 @@ fn parse_else(p: &mut Parser, depth: u32) -> PResult<Option<Box<ElseBranch>>> {
         return Ok(Some(finish_else_if(*branch)?));
     }
     if p.symbol("{") {
+        p.claim_brace();
         p.bump();
     }
     let Ok(block) = parse_block(p, child(depth), BlockEnd::End) else {
@@ -1079,6 +1099,8 @@ fn parse_lambda(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     if explicit {
         p.open_block(TokenKind::KwLambda, opened);
     }
+    // 本体の始まりの `{` はラムダの開きとして読む（設計書 02-03「Error recovery」）。
+    let brace = p.eat_block_brace();
     let diagnostics_before_body = p.diagnostics.len();
     let body = if explicit {
         parse_block(p, child(depth), BlockEnd::Lambda)
@@ -1089,6 +1111,13 @@ fn parse_lambda(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     let Ok(body) = body else {
         return Err(Fail);
     };
+    // 短い本体の後の同じ行の `}` は、本体の始まりの `{` の閉じとして読む。閉じる語の無い形
+    // なので、`end` の語への修正案を付けない（文の中で読み飛ばした `{` の閉じと同じ）。
+    if brace && !explicit && p.symbol("}") {
+        foreign::report_stray_close(p);
+        p.claim_brace();
+        p.advance();
+    }
     // 先読みが書式内の `end lambda` を候補にしても、通常の本体を読み終えた
     // 位置のコロンを優先する（設計書 01-02「String interpolation (first release)」）。
     let format_boundary = p.interpolation.is_some() && p.at(TokenKind::Colon);
@@ -1290,6 +1319,7 @@ fn parse_match(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     }
     let braces = p.symbol("{");
     if braces {
+        p.claim_brace();
         p.bump();
     } else {
         p.expect(TokenKind::KwWith)?;

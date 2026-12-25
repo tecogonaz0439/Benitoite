@@ -1,6 +1,6 @@
 # Benitoite 言語リファレンス
 
-> この文書は、[英語版](../../reference/benitoite.md)（`docs/reference/benitoite.md`）の日本語の訳である。訳の元: 英語版 `docs/reference/benitoite.md`（blob `b4885373da4fbe7734f128c5b600fcaea10fcd67`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../reference/benitoite.md)（`docs/reference/benitoite.md`）の日本語の訳である。訳の元: 英語版 `docs/reference/benitoite.md`（blob `f558cebe5f00982eed56d16a4325212b54e0797e`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 <!--
 このファイルのコードの例の検査の方法（crates/benitoite-cli/tests/reference_examples.rs）:
@@ -3174,7 +3174,7 @@ derive の property.generator と property.shrinker は独立して指定でき�
 
 縮小器は再帰する容器の内容の削除を先行し、その後に欄順で一つの欄を縮小する。必須のレコード欄は自分自身を縮小し、親を子で置き換えない。標準の葉と容器は自己候補を除き、再帰節点数を増やさない。制約のない型パラメータに独自 Shrinker を渡す場合、その入力自身を候補から除く責任は呼び出し側にある。独自コールバックの停止と大域的な最小性は保証しない。Show/Order の制約は宣言グラフへ伝播し、Order は組み込みの等値を導かない。
 
-独自の fields.gen/fields.shrink は対にし、完全修飾した純粋・単相・零引数の関数でフィールド全体を置き換える。宣言の inventory と意味ハッシュは版5であり、型とエフェクトの添字、範囲多相の標準シグネチャを含む。設定は版1、manifest・receipt・`.generated.json` 記録の外枠は版3を保つ。manifest と生成記録は `inventoryVersion: 5` と `hashVersion: 5` を持ち、receipt は正確な manifest と記録のハッシュに結び付いたままである。生成規則は `3.2.0-refinement` であり、Property のテンプレートの改訂は 4、Property.libraryVersion は 2.0.0 を保つ。古い manifest と receipt は新しい apply を承認しない。承認は、確認済みの正確な manifest のハッシュと、その入力・道具の同一性に結び付く。生成規則の版が同じでも、古い意味ハッシュを比較できるようにはならず、承認も保たれない。seed だけでは生成器の版をまたぐ分布を再現できない。ハーネスは、手順の正である [derive の道具](../../../tools/derive/README.md)に従い、設定・記録・ソース・具体的な反例・独自関数を保存する。
+独自の fields.gen/fields.shrink は対にし、完全修飾した純粋・単相・零引数の関数でフィールド全体を置き換える。宣言の inventory と意味ハッシュは版5であり、型とエフェクトの添字、範囲多相の標準シグネチャを含む。設定は版1、manifest・receipt・`.generated.json` 記録の外枠は版3を保つ。manifest と生成記録は `inventoryVersion: 5` と `hashVersion: 5` を持ち、receipt は正確な manifest と記録のハッシュに結び付いたままである。生成規則は `3.3.0-refinement` であり、Property のテンプレートの改訂は 4、Property.libraryVersion は 2.0.0 を保つ。古い manifest と receipt は新しい apply を承認しない。承認は、確認済みの正確な manifest のハッシュと、その入力・道具の同一性に結び付く。生成規則の版が同じでも、古い意味ハッシュを比較できるようにはならず、承認も保たれない。seed だけでは生成器の版をまたぐ分布を再現できない。ハーネスは、手順の正である [derive の道具](../../../tools/derive/README.md)に従い、設定・記録・ソース・具体的な反例・独自関数を保存する。
 
 ### Range
 

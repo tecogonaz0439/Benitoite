@@ -42,31 +42,31 @@ public function decodeSample(value: Json.Value) -> Result[Sample, Codec.Conversi
   return match deriveRaw with
     case Result.Error(error) -> derive_decodeSample_error(error)
     case Result.Ok(raw) ->
-      bind deriveValue0Result: Result[Integer{n | ((3 <= n) and (n <= 12))}, Refinement.CheckError] <- Refinement.check(value: Derive_decodeSample_Raw.count(raw))
-      match deriveValue0Result with
+      bind countResult: Result[Integer{n | ((3 <= n) and (n <= 12))}, Refinement.CheckError] <- Refinement.check(value: Derive_decodeSample_Raw.count(raw))
+      match countResult with
         case Result.Error(error) -> derive_decodeSample_error(Codec.ConversionError(path: [Codec.PathPart.Field("count")], expected: Refinement.CheckError.expected(error), found: (match Json.get(value: value, k: "count") with
           case Option.Some(original) -> Codec.kind(original)
           case Option.None -> "missing"
         end match), reason: "refinement not satisfied"))
-        case Result.Ok(deriveValue0Checked) ->
-          bind deriveValue0: Integer{n | ((3 <= n) and (n <= 12))} <- deriveValue0Checked
-          bind deriveValue1Result: Result[List[Integer]{xs | ((2 <= List.length(xs)) and (List.length(xs) <= 3))}, Refinement.CheckError] <- Refinement.check(value: Derive_decodeSample_Raw.items(raw))
-          match deriveValue1Result with
+        case Result.Ok(countChecked) ->
+          bind count: Integer{n | ((3 <= n) and (n <= 12))} <- countChecked
+          bind itemsResult: Result[List[Integer]{xs | ((2 <= List.length(xs)) and (List.length(xs) <= 3))}, Refinement.CheckError] <- Refinement.check(value: Derive_decodeSample_Raw.items(raw))
+          match itemsResult with
             case Result.Error(error) -> derive_decodeSample_error(Codec.ConversionError(path: [Codec.PathPart.Field("items")], expected: Refinement.CheckError.expected(error), found: (match Json.get(value: value, k: "items") with
               case Option.Some(original) -> Codec.kind(original)
               case Option.None -> "missing"
             end match), reason: "refinement not satisfied"))
-            case Result.Ok(deriveValue1Checked) ->
-              bind deriveValue1: List[Integer]{xs | ((2 <= List.length(xs)) and (List.length(xs) <= 3))} <- deriveValue1Checked
-              bind deriveValue2Result: Result[String{s | ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3))}, Refinement.CheckError] <- Refinement.check(value: Derive_decodeSample_Raw.label(raw))
-              match deriveValue2Result with
+            case Result.Ok(itemsChecked) ->
+              bind items: List[Integer]{xs | ((2 <= List.length(xs)) and (List.length(xs) <= 3))} <- itemsChecked
+              bind labelResult: Result[String{s | ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3))}, Refinement.CheckError] <- Refinement.check(value: Derive_decodeSample_Raw.label(raw))
+              match labelResult with
                 case Result.Error(error) -> derive_decodeSample_error(Codec.ConversionError(path: [Codec.PathPart.Field("label")], expected: Refinement.CheckError.expected(error), found: (match Json.get(value: value, k: "label") with
                   case Option.Some(original) -> Codec.kind(original)
                   case Option.None -> "missing"
                 end match), reason: "refinement not satisfied"))
-                case Result.Ok(deriveValue2Checked) ->
-                  bind deriveValue2: String{s | ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3))} <- deriveValue2Checked
-                  bind deriveRecord <- Sample(count: deriveValue0, items: deriveValue1, label: deriveValue2)
+                case Result.Ok(labelChecked) ->
+                  bind label: String{s | ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3))} <- labelChecked
+                  bind deriveRecord <- Sample(count: count, items: items, label: label)
                   bind deriveRecordCheckedResult: Result[Sample{deriveWhole | (((3 <= Sample.count(deriveWhole)) and (Sample.count(deriveWhole) <= 12)) and (((2 <= List.length(Sample.items(deriveWhole))) and (List.length(Sample.items(deriveWhole)) <= 3)) and ((2 <= String.characterCount(Sample.label(deriveWhole))) and (String.characterCount(Sample.label(deriveWhole)) <= 3))))}, Refinement.CheckError] <- Refinement.check(value: deriveRecord)
                   match deriveRecordCheckedResult with
                     case Result.Error(error) -> derive_decodeSample_error(Codec.ConversionError(path: [], expected: Refinement.CheckError.expected(error), found: Codec.kind(value), reason: "refinement not satisfied"))
@@ -360,23 +360,23 @@ public function decodeWindow(value: Json.Value) -> Result[Window, Codec.Conversi
   return match deriveRaw with
     case Result.Error(error) -> derive_decodeWindow_error(error)
     case Result.Ok(raw) ->
-      bind deriveValue0Result: Result[Integer{l | (0 <= l)}, Refinement.CheckError] <- Refinement.check(value: Derive_decodeWindow_Raw.low(raw))
-      match deriveValue0Result with
+      bind lowResult: Result[Integer{l | (0 <= l)}, Refinement.CheckError] <- Refinement.check(value: Derive_decodeWindow_Raw.low(raw))
+      match lowResult with
         case Result.Error(error) -> derive_decodeWindow_error(Codec.ConversionError(path: [Codec.PathPart.Field("low")], expected: Refinement.CheckError.expected(error), found: (match Json.get(value: value, k: "low") with
           case Option.Some(original) -> Codec.kind(original)
           case Option.None -> "missing"
         end match), reason: "refinement not satisfied"))
-        case Result.Ok(deriveValue0Checked) ->
-          bind deriveValue0: Integer{l | (0 <= l)} <- deriveValue0Checked
-          bind deriveValue1Result: Result[Integer{h | (deriveValue0 <= h)}, Refinement.CheckError] <- Refinement.check(value: Derive_decodeWindow_Raw.high(raw))
-          match deriveValue1Result with
+        case Result.Ok(lowChecked) ->
+          bind low: Integer{l | (0 <= l)} <- lowChecked
+          bind highResult: Result[Integer{h | (low <= h)}, Refinement.CheckError] <- Refinement.check(value: Derive_decodeWindow_Raw.high(raw))
+          match highResult with
             case Result.Error(error) -> derive_decodeWindow_error(Codec.ConversionError(path: [Codec.PathPart.Field("high")], expected: Refinement.CheckError.expected(error), found: (match Json.get(value: value, k: "high") with
               case Option.Some(original) -> Codec.kind(original)
               case Option.None -> "missing"
             end match), reason: "refinement not satisfied"))
-            case Result.Ok(deriveValue1Checked) ->
-              bind deriveValue1: Integer{h | (deriveValue0 <= h)} <- deriveValue1Checked
-              bind deriveRecord <- Span(low: deriveValue0, high: deriveValue1)
+            case Result.Ok(highChecked) ->
+              bind high: Integer{h | (low <= h)} <- highChecked
+              bind deriveRecord <- Span(low: low, high: high)
               bind deriveRecordCheckedResult: Result[Span{deriveWhole | ((0 <= Span.low(deriveWhole)) and (Span.low(deriveWhole) <= Span.high(deriveWhole)))}, Refinement.CheckError] <- Refinement.check(value: deriveRecord)
               match deriveRecordCheckedResult with
                 case Result.Error(error) -> derive_decodeWindow_error(Codec.ConversionError(path: [], expected: Refinement.CheckError.expected(error), found: Codec.kind(value), reason: "refinement not satisfied"))

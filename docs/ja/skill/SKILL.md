@@ -1,6 +1,6 @@
 # Benitoite
 
-> この文書は、[英語版](../../../crates/benitoite-cli/skill/SKILL.md)（`crates/benitoite-cli/skill/SKILL.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/SKILL.md`（blob `4693c77e150c7cafab5cc6f90dd13e14f52c0b71`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../../crates/benitoite-cli/skill/SKILL.md)（`crates/benitoite-cli/skill/SKILL.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/SKILL.md`（blob `3ca9e1f279d6f1929b0e5ce5820fb2207c77dfef`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 原文の前付けを次に示す。この訳では説明用の `text` ブロックであり、実際の YAML frontmatter ではない。`{{benitoite-version}}` は英語の Skill を取得・インストールするときに置換するための印であり、この説明の写しには残す。
 
@@ -336,4 +336,4 @@ Integer の生成は両端を含み、Float の生成は有限値に限る。入
 
 JSON/Property の生成は、ファイル単位の `uses` を持つ対象モジュールを拒否する。Show/Order だけの対象は引き続き受理する。ファイルの宣言を、エフェクトが必要な関数それぞれの `uses` に置き換えるか、型の定義と derive の対象を純粋なモデルのモジュールへ移し、エフェクトを使うコードから取り込む。設定の `source` を変えるだけでは、生成先を型の宣言元から移せない。既存の領域には、新しい preview の前に `tools/derive/README.md` の対象の削除・移動の手順を適用する。
 
-derive の宣言の inventory と意味ハッシュは版5であり、型とエフェクトの添字、標準シグネチャの範囲を含む。manifest・receipt・生成記録の外枠は版3のままである。manifest と生成記録は `inventoryVersion: 5` と `hashVersion: 5` を持ち、receipt は正確な manifest と記録のハッシュに結び付いたままである。生成規則は `3.2.0-refinement` であり、Property のテンプレートの改訂は 4、設定は版1を保つ。古い manifest と receipt は新しい apply を承認しない。承認は確認済みの正確な manifest のハッシュと、入力・道具の同一性に結び付く。生成器の版が同じでも、古い意味ハッシュを比較できるようにはならず、承認も保たれない。同じ seed だけでは、古い生成分布を再現できない。不透明型には手書きの検査済み構築を使い、不透明なフィールドには独自の codec/generator を使う。配布した実行ファイルと Skill だけの環境では、Codec と Property の API でこれらの関数を直接書く。
+derive の宣言の inventory と意味ハッシュは版5であり、型とエフェクトの添字、標準シグネチャの範囲を含む。manifest・receipt・生成記録の外枠は版3のままである。manifest と生成記録は `inventoryVersion: 5` と `hashVersion: 5` を持ち、receipt は正確な manifest と記録のハッシュに結び付いたままである。生成規則は `3.3.0-refinement` であり、Property のテンプレートの改訂は 4、設定は版1を保つ。古い manifest と receipt は新しい apply を承認しない。承認は確認済みの正確な manifest のハッシュと、入力・道具の同一性に結び付く。生成器の版が同じでも、古い意味ハッシュを比較できるようにはならず、承認も保たれない。同じ seed だけでは、古い生成分布を再現できない。不透明型には手書きの検査済み構築を使い、不透明なフィールドには独自の codec/generator を使う。配布した実行ファイルと Skill だけの環境では、Codec と Property の API でこれらの関数を直接書く。
