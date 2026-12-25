@@ -20,7 +20,7 @@ use crate::types::{EffectName, EffectSet, Ty, TyCon};
 fn scope_data(diagnostic: &Diagnostic) -> Option<&crate::diag::data::ScopeData> {
     match diagnostic.data.as_ref() {
         Some(crate::diag::data::DiagData::Scope(data)) => Some(data.as_ref()),
-        None => None,
+        Some(crate::diag::data::DiagData::MissingArms(_)) | None => None,
     }
 }
 

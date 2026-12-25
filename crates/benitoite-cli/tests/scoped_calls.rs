@@ -35,7 +35,7 @@ fn path_source(body: &str) -> String {
 fn scope_reason(diagnostic: &benitoite_core::diag::Diagnostic) -> Option<&'static str> {
     match diagnostic.data.as_ref() {
         Some(benitoite_core::diag::data::DiagData::Scope(data)) => Some(data.reason.name()),
-        None => None,
+        Some(benitoite_core::diag::data::DiagData::MissingArms(_)) | None => None,
     }
 }
 
@@ -46,7 +46,7 @@ fn scope_definition(diagnostic: &benitoite_core::diag::Diagnostic) -> Option<&st
             .definition
             .as_ref()
             .map(benitoite_core::diag::data::ScopeDefinition::name),
-        None => None,
+        Some(benitoite_core::diag::data::DiagData::MissingArms(_)) | None => None,
     }
 }
 

@@ -14,49 +14,7 @@ use crate::types::{ConstValue, EffectSet, TyCon, builtin::BuiltinTypeId as B};
 
 pub(super) fn pattern(ctx: &mut Body<'_, '_>, p: &Pattern) -> ITy {
     match p {
-        Pattern::Range(p) => {
-            let integer = matches!(
-                (&p.lo.lit, &p.hi.lit),
-                (Literal::Int { .. }, Literal::Int { .. })
-            );
-            let character = matches!((&p.lo.lit, &p.hi.lit), (Literal::Char(_), Literal::Char(_)))
-                && !p.lo.negative
-                && !p.hi.negative;
-            if !integer && !character {
-                ctx.diagnostic(DiagBuilder::new(DiagCode::E0606).primary(p.span).build());
-                return ITy::Error;
-            }
-            let lo = range_end(ctx, &p.lo);
-            let hi = range_end(ctx, &p.hi);
-            if let (Some(lo), Some(hi)) = (lo, hi) {
-                let reversed = match (&lo, &hi) {
-                    (ConstValue::Integer(a), ConstValue::Integer(b)) => a > b,
-                    (ConstValue::Character(a), ConstValue::Character(b)) => a > b,
-                    _ => false,
-                };
-                if reversed {
-                    let low = end_text(&lo);
-                    let high = end_text(&hi);
-                    ctx.diagnostic(
-                        DiagBuilder::new(DiagCode::E0605)
-                            .arg("low", &low)
-                            .arg("high", &high)
-                            .primary(p.span)
-                            .help_edits(
-                                "swap",
-                                vec![Edit {
-                                    span: p.span,
-                                    replacement: format!("{high}..{low}"),
-                                }],
-                            )
-                            .build(),
-                    );
-                } else {
-                    ctx.decls.out.range_bounds.insert(p.id, (lo, hi));
-                }
-            }
-            basic(if integer { B::INTEGER } else { B::CHARACTER })
-        }
+        Pattern::Range(p) => range_pattern(ctx, p),
         Pattern::List(p) => {
             let elem = ctx.fresh_ty();
             let list = ITy::Con(
@@ -86,6 +44,52 @@ pub(super) fn pattern(ctx: &mut Body<'_, '_>, p: &Pattern) -> ITy {
         | Pattern::Record(_)
         | Pattern::Error(_) => ITy::Error,
     }
+}
+/// 範囲のパターンを型付ける。入れ子のパターンを再帰で型付ける `pattern` の枠を、診断を組み立てる
+/// この腕の大きさにしないよう、別の関数へ出す（`list_rest_context` と同じ理由）。
+#[inline(never)]
+fn range_pattern(ctx: &mut Body<'_, '_>, p: &crate::syntax::ast::RangePat) -> ITy {
+    let integer = matches!(
+        (&p.lo.lit, &p.hi.lit),
+        (Literal::Int { .. }, Literal::Int { .. })
+    );
+    let character = matches!((&p.lo.lit, &p.hi.lit), (Literal::Char(_), Literal::Char(_)))
+        && !p.lo.negative
+        && !p.hi.negative;
+    if !integer && !character {
+        ctx.diagnostic(DiagBuilder::new(DiagCode::E0606).primary(p.span).build());
+        return ITy::Error;
+    }
+    let lo = range_end(ctx, &p.lo);
+    let hi = range_end(ctx, &p.hi);
+    if let (Some(lo), Some(hi)) = (lo, hi) {
+        let reversed = match (&lo, &hi) {
+            (ConstValue::Integer(a), ConstValue::Integer(b)) => a > b,
+            (ConstValue::Character(a), ConstValue::Character(b)) => a > b,
+            _ => false,
+        };
+        if reversed {
+            let low = end_text(&lo);
+            let high = end_text(&hi);
+            ctx.diagnostic(
+                DiagBuilder::new(DiagCode::E0605)
+                    .arg("low", &low)
+                    .arg("high", &high)
+                    .primary(p.span)
+                    .help_edits(
+                        "swap",
+                        vec![Edit {
+                            span: p.span,
+                            replacement: format!("{high}..{low}"),
+                        }],
+                    )
+                    .build(),
+            );
+        } else {
+            ctx.decls.out.range_bounds.insert(p.id, (lo, hi));
+        }
+    }
+    basic(if integer { B::INTEGER } else { B::CHARACTER })
 }
 /// リストのパターンの残りの束縛を値の文脈へ積む（Lean の `PatTy.P_List` が
 /// 残りの型を束縛の列に加えることに当たる）。
@@ -342,6 +346,8 @@ fn lower_ctor(ctx: &Body<'_, '_>, p: &crate::syntax::ast::CtorPat) -> Option<Pat
 }
 pub(super) fn check_body(ctx: &mut Body<'_, '_>) {
     let view = patterns::coverage_view(ctx.decls.modules, &ctx.decls.out.adts, ctx.module);
+    // 欠けた腕の名前の表は、網羅しない `match` があったときだけ作る。
+    let scope = std::cell::OnceCell::new();
     for (m, ty) in std::mem::take(&mut ctx.matches) {
         let zonked = ctx.solver.zonk(&ty);
         if matches!(zonked, ITy::Error) {
@@ -373,7 +379,9 @@ pub(super) fn check_body(ctx: &mut Body<'_, '_>) {
         } else {
             ctx.solver.finalize(&ty, ctx.decls.resolved)
         };
-        let Ok(checked) = patterns::check_match_diagnostic(&ty, &arms, &ctx.decls.out.adts, &view)
+        let names = |adt: BindingId| scope.get_or_init(|| ArmScope::new(ctx)).qualifier(ctx, adt);
+        let Ok((checked, missing)) =
+            patterns::check_match_diagnostic(&ty, &arms, &ctx.decls.out.adts, &view, &names)
         else {
             ctx.diagnostic(coverage_stopped(
                 m.scrutinee,
@@ -442,13 +450,8 @@ pub(super) fn check_body(ctx: &mut Body<'_, '_>) {
                 future_types,
             } = issue
             {
-                let mut diag = DiagBuilder::new(DiagCode::E0601)
-                    .arg("witness", witness)
-                    .primary(m.scrutinee);
-                if future_types.is_empty() {
-                    diag = diag.help("add_arm");
-                }
-                ctx.diagnostic(with_future_diagnostics(ctx, diag.build(), &future_types));
+                let diagnostic = non_exhaustive(ctx, &m, witness, &future_types, missing.as_ref());
+                ctx.diagnostic(diagnostic);
             }
         }
     }
@@ -500,6 +503,198 @@ pub(super) fn check_body(ctx: &mut Body<'_, '_>) {
         ));
     }
 }
+// 網羅しない `match` の E0601。欠けた腕の help と機械向けの値を付ける。本体の検査の枠を大きくしないよう
+// 別の関数にする（深いパターンの検査は、この枠の上で走る）。
+#[inline(never)]
+fn non_exhaustive(
+    ctx: &Body<'_, '_>,
+    m: &super::context::MatchInfo,
+    witness: String,
+    future_types: &std::collections::BTreeSet<BindingId>,
+    missing: Option<&patterns::MissingArms>,
+) -> Diagnostic {
+    let patterns = missing
+        .map(|missing| missing.patterns.as_slice())
+        .unwrap_or_default();
+    let complete = missing.is_some_and(|missing| missing.complete);
+    let mut diag = DiagBuilder::new(DiagCode::E0601).primary(m.scrutinee);
+    diag = match patterns {
+        [] if future_types.is_empty() => diag.arg("arm", &witness).help("add_arm"),
+        [] => diag,
+        [only] if only == "_" && future_types.is_empty() => diag.help("add_wild"),
+        [only] if only == "_" => diag,
+        _ if !complete => diag.arg("arms", arm_list(patterns)).help("add_some"),
+        [only] => diag.arg("arm", only).help("add_arm"),
+        [.., last] if last == "_" => diag.arg("arms", arm_list(patterns)).help("add_arms_wild"),
+        _ => diag.arg("arms", arm_list(patterns)).help("add_arms"),
+    };
+    let mut diagnostic = diag.arg("witness", witness).build();
+    if let Some(missing) = missing {
+        diagnostic.data = missing_arms_data(ctx, m, missing);
+    }
+    with_future_diagnostics(ctx, diagnostic, future_types)
+}
+
+// 欠けた腕を `case A ->`、`case A ->` and `case B ->`、`case A ->`, `case B ->` and `case C ->` の形に並べる。
+fn arm_list(patterns: &[String]) -> String {
+    let arms = patterns
+        .iter()
+        .map(|p| format!("`case {p} ->`"))
+        .collect::<Vec<_>>();
+    match arms.split_last() {
+        Some((last, rest)) if !rest.is_empty() => format!("{} and {last}", rest.join(", ")),
+        Some((last, _)) => last.clone(),
+        None => String::new(),
+    }
+}
+
+// 欠けた腕を書く名前の表: 今のモジュールの `import` の名前と、prelude の名前を隠す今のモジュールの名前。
+struct ArmScope {
+    imported: std::collections::BTreeMap<crate::base::ModuleId, String>,
+    /// 今のモジュールのトップレベルの大文字の名前と `import` の名前
+    uppercase: std::collections::BTreeSet<String>,
+}
+
+impl ArmScope {
+    fn new(ctx: &Body<'_, '_>) -> Self {
+        let module = ctx.module;
+        let mut imported = std::collections::BTreeMap::new();
+        let ast = usize::try_from(module.0)
+            .ok()
+            .and_then(|index| ctx.decls.asts.get(index));
+        if let (Some(info), Some(ast)) = (ctx.decls.modules.get(module), ast) {
+            for link in &info.imports {
+                let Some(target) = link.target else {
+                    continue;
+                };
+                let Some(decl) = ast.imports.iter().find(|decl| decl.id == link.decl) else {
+                    continue;
+                };
+                if let Some(name) = decl.alias.as_ref().or(decl.path.last()) {
+                    imported.insert(target, name.text.clone());
+                }
+            }
+        }
+        let mut uppercase: std::collections::BTreeSet<String> =
+            imported.values().cloned().collect();
+        for (_, binding) in ctx.decls.resolved.bindings.iter() {
+            if binding.module == module
+                && matches!(
+                    binding.kind,
+                    BindingKind::Data
+                        | BindingKind::Record
+                        | BindingKind::Alias
+                        | BindingKind::ExternalType
+                        | BindingKind::Trait
+                        | BindingKind::Effect
+                )
+            {
+                uppercase.insert(binding.name.clone());
+            }
+        }
+        Self {
+            imported,
+            uppercase,
+        }
+    }
+
+    // 型 `adt` の構成子を今のモジュールで書くときの修飾の頭。書けなければ `None`。
+    fn qualifier(&self, ctx: &Body<'_, '_>, adt: BindingId) -> Option<String> {
+        let def = ctx.decls.out.adts.get(adt)?;
+        if def.module == ctx.module {
+            return Some(String::new());
+        }
+        let binding = ctx.decls.resolved.bindings.get(def.binding)?;
+        let visible = binding.public
+            || (binding.package
+                && crate::resolve::same_package(ctx.decls.modules, ctx.module, def.module));
+        if binding.opaque || !visible {
+            return None;
+        }
+        if ctx
+            .decls
+            .modules
+            .get(def.module)
+            .is_some_and(|m| m.kind == crate::modules::ModuleKind::Prelude)
+        {
+            return Some(if self.uppercase.contains(&def.name) {
+                "Benitoite.".to_owned()
+            } else {
+                String::new()
+            });
+        }
+        self.imported
+            .get(&def.module)
+            .map(|name| format!("{name}."))
+    }
+}
+
+// 欠けた腕を足す位置と字下げ。`end match` が行の頭（空白の後）にあれば、その行の頭に足す。
+// 一行の `match` では `end` の位置に、前に改行を置いて足す。字下げと改行は最後の `case` の行に合わせる。
+fn missing_arms_data(
+    ctx: &Body<'_, '_>,
+    m: &super::context::MatchInfo,
+    missing: &patterns::MissingArms,
+) -> Option<crate::diag::data::DiagData> {
+    let source = ctx.decls.sources.get(m.span.file)?;
+    let text = source.text();
+    let end = usize::try_from(m.span.end.0).ok()?;
+    let head = text.get(..end)?.strip_suffix(b"match")?;
+    let head = head.trim_ascii_end().strip_suffix(b"end")?;
+    let end_at = head.len();
+    let line_start = |at: usize| {
+        text.get(..at)
+            .and_then(|before| before.iter().rposition(|b| *b == b'\n'))
+            .map_or(0, |i| i.saturating_add(1))
+    };
+    let end_line = line_start(end_at);
+    let new_line_before = !text
+        .get(end_line..end_at)?
+        .iter()
+        .all(|b| *b == b' ' || *b == b'\t');
+    let insert = if new_line_before { end_at } else { end_line };
+    let last_case = m
+        .arms
+        .last()
+        .and_then(|arm| arm.patterns.first())
+        .map(|p| usize::try_from(p.span().start.0).unwrap_or(end_at))
+        .unwrap_or(end_at);
+    let case_line = line_start(last_case);
+    let indent = text
+        .get(case_line..)?
+        .iter()
+        .take_while(|b| **b == b' ' || **b == b'\t')
+        .map(|b| char::from(*b))
+        .collect::<String>();
+    let line_end = text
+        .get(case_line..)?
+        .iter()
+        .position(|b| *b == b'\n')
+        .map(|i| case_line.saturating_add(i));
+    let line_ending = match line_end {
+        Some(at) if at > 0 && text.get(at.saturating_sub(1)) == Some(&b'\r') => "\r\n",
+        Some(_) | None => "\n",
+    };
+    let result = ctx.solver.zonk(&m.result);
+    let result_type = (!matches!(result, ITy::Error)).then(|| ctx.show_type(&m.result));
+    let at = crate::base::BytePos(u32::try_from(insert).ok()?);
+    Some(crate::diag::data::DiagData::MissingArms(Box::new(
+        crate::diag::data::MissingArmsData {
+            insert_at: Span {
+                file: m.span.file,
+                start: at,
+                end: at,
+            },
+            indent,
+            line_ending: line_ending.to_owned(),
+            new_line_before,
+            result_type,
+            patterns: missing.patterns.clone(),
+            complete: missing.complete,
+        },
+    )))
+}
+
 // 同名の型でも宣言の束縛で副位置を引く。複数の型の help は各型の引数で別々に作る。
 fn with_future_diagnostics(
     ctx: &Body<'_, '_>,
@@ -1045,7 +1240,19 @@ mod tests {
                             "add an unguarded variable or `_` pattern to cover future values of `{future_type}`"
                         )
                     };
-                    let helps = vec![future_help];
+                    // 書ける欠けた腕は、未来の形を `_` にして挙げる。`_` だけになるときは挙げない。
+                    let missing_arm = match name {
+                        "result" => Some("Result.Error(_)"),
+                        "option" => Some("Option.Some(_)"),
+                        "list" => Some("[_, ..]"),
+                        _ => None,
+                    }
+                    .filter(|_| consumer == Some(C::E0601));
+                    let helps = missing_arm
+                        .map(|arm| format!("add a branch `case {arm} ->`, or `case _ ->`"))
+                        .into_iter()
+                        .chain([future_help])
+                        .collect::<Vec<_>>();
                     assert_eq!(
                         diagnostic
                             .helps

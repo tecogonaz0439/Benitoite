@@ -1211,7 +1211,11 @@ diag_codes! {
 
     // ---- E06: パターン ----
     E0601 Check "`match` does not cover every value" "`{witness}` is not matched"
-        [add_arm: "add a branch `case {witness} ->`, or `case _ ->`",
+        [add_arm: "add a branch `case {arm} ->`, or `case _ ->`",
+         add_wild: "add a branch `case _ ->`",
+         add_arms: "add the branches {arms}, or `case _ ->`",
+         add_arms_wild: "add the branches {arms}",
+         add_some: "add branches such as {arms}; `case _ ->` matches the remaining values",
          future: "add an unguarded variable or `_` pattern to cover future values of `{future_ty}`",
          extensible_decl: "this type permits future shapes outside its package"]
         r"Every possible value must be matched by some branch. Character ranges can cover all Unicode scalars without a catch-all. For a match containing only 'a', the missing-character witness is '\u{0}'. Integer ranges still need a catch-all.";

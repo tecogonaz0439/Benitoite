@@ -337,7 +337,7 @@ pub fn render_json_line(diag: &Diagnostic, sources: &SourceTable) -> String {
     output.push(']');
     if let Some(data) = diag.data.as_ref() {
         output.push_str(",\"data\":");
-        append_json_data(&mut output, data);
+        append_json_data(&mut output, data, sources);
     }
     if let Some(trace) = diag.trace.as_ref() {
         output.push(',');
@@ -1061,8 +1061,45 @@ fn append_json_position(output: &mut String, source: &Source, offset: BytePos) {
 
 /// 機械向けの値の欄 `data`（設計書 02-10「JSON format」）。欄は常に全て書き、値の無い欄は
 /// `null` とする。読み手が欄の有無と値の有無を区別しなくて済むようにするためである。
-fn append_json_data(output: &mut String, data: &DiagData) {
+fn append_json_data(output: &mut String, data: &DiagData, sources: &SourceTable) {
     match data {
+        DiagData::MissingArms(arms) => {
+            output.push_str("{\"missingArms\":{\"insertAt\":");
+            match sources.get(arms.insert_at.file) {
+                Some(source) => {
+                    output.push_str("{\"file\":");
+                    push_json_string(output, source.name());
+                    output.push(',');
+                    let mut position = String::new();
+                    append_json_position(&mut position, source, arms.insert_at.start);
+                    // `{"line":..}` の中身を、ファイルの欄と同じ一つの物に並べる
+                    output.push_str(position.trim_start_matches('{'));
+                }
+                None => output.push_str("null"),
+            }
+            output.push_str(",\"indent\":");
+            push_json_string(output, &arms.indent);
+            output.push_str(",\"lineEnding\":");
+            push_json_string(output, &arms.line_ending);
+            output.push_str(",\"newLineBefore\":");
+            output.push_str(if arms.new_line_before {
+                "true"
+            } else {
+                "false"
+            });
+            output.push_str(",\"resultType\":");
+            append_json_optional_string(output, arms.result_type.as_deref());
+            output.push_str(",\"patterns\":[");
+            for (index, pattern) in arms.patterns.iter().enumerate() {
+                if index > 0 {
+                    output.push(',');
+                }
+                push_json_string(output, pattern);
+            }
+            output.push_str("],\"complete\":");
+            output.push_str(if arms.complete { "true" } else { "false" });
+            output.push_str("}}");
+        }
         DiagData::Scope(scope) => {
             output.push_str("{\"scope\":{\"role\":");
             push_json_string(output, scope.role.name());

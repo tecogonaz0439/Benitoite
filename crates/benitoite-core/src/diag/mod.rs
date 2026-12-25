@@ -137,7 +137,7 @@ pub struct Diagnostic {
     /// 処理系の不具合のバックトレース（取得できたとき）
     pub backtrace: Option<String>,
     /// 機械向けの値。JSON の描画だけが欄 `data` に書き、文章の形式には出さない
-    /// （設計書 02-10「JSON format」）。持つのは E0519 だけである
+    /// （設計書 02-10「JSON format」）。持つのは E0519 と E0601 だけである
     pub data: Option<data::DiagData>,
 }
 

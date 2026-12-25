@@ -1,0 +1,6 @@
+import Lib.Zoo
+
+function main() -> Unit
+  bind _ <- Zoo.name(Zoo.Animal.Cat)
+  ()
+end function

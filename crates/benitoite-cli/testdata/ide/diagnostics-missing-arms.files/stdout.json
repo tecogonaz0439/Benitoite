@@ -1,0 +1,87 @@
+{
+  "complete": false,
+  "diagnostics": [],
+  "kind": "ideDiagnostics",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "code": "E0601",
+      "data": {
+        "missingArms": {
+          "complete": true,
+          "indent": "    ",
+          "insertAt": {
+            "column": 1,
+            "file": "Lib/Zoo.bnt",
+            "line": 10,
+            "offset": 141
+          },
+          "lineEnding": "\n",
+          "newLineBefore": false,
+          "patterns": [
+            "Animal.Dog",
+            "Animal.Bird"
+          ],
+          "resultType": "String"
+        }
+      },
+      "entries": [
+        null,
+        "main.bnt"
+      ],
+      "fileKey": "Lib/Zoo.bnt",
+      "helps": [
+        {
+          "edits": [],
+          "message": "add the branches `case Animal.Dog ->` and `case Animal.Bird ->`, or `case _ ->`"
+        }
+      ],
+      "kind": "check",
+      "message": "`match` does not cover every value",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 17,
+          "line": 8,
+          "offset": 106
+        },
+        "file": "Lib/Zoo.bnt",
+        "label": "`Animal.Dog` is not matched",
+        "start": {
+          "column": 16,
+          "line": 8,
+          "offset": 105
+        }
+      },
+      "relocatedFrom": null,
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "typecheck"
+      },
+      {
+        "path": null,
+        "stage": "typecheck"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

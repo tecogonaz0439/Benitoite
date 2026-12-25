@@ -4466,6 +4466,7 @@ fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
                 .collect(),
             scrutinee: e.scrutinee.span(),
             span: e.span,
+            result: result.clone(),
         },
         scrutinee,
     ));

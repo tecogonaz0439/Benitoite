@@ -45,6 +45,8 @@ pub(super) struct MatchInfo {
     /// 照合する式の位置。判定の木への変換でコア IR の `match` の由来と照合し、
     /// 篩で網羅と判定した `match` を見分ける。
     pub span: Span,
+    /// `match` の結果の型。網羅しない診断の機械向けの値に、足す腕の本体の型として示すだけに使う
+    pub result: ITy,
 }
 /// 後検査には分岐の本体やガードの式を保存する必要がない。
 pub(super) struct MatchArmInfo {

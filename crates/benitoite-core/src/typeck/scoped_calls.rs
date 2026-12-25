@@ -1590,7 +1590,7 @@ fn diagnostic(
 fn scope_data(diag: &mut crate::diag::Diagnostic) -> Option<&mut crate::diag::data::ScopeData> {
     match diag.data.as_mut() {
         Some(crate::diag::data::DiagData::Scope(data)) => Some(data.as_mut()),
-        None => None,
+        Some(crate::diag::data::DiagData::MissingArms(_)) | None => None,
     }
 }
 

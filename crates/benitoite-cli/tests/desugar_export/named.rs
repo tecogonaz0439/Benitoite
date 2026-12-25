@@ -1696,7 +1696,7 @@ fn assert_effect_rejection(
 fn uncovered_atom(diagnostic: &benitoite_core::diag::Diagnostic) -> Option<&str> {
     match diagnostic.data.as_ref() {
         Some(benitoite_core::diag::data::DiagData::Scope(data)) => data.uncovered_atom.as_deref(),
-        None => None,
+        Some(benitoite_core::diag::data::DiagData::MissingArms(_)) | None => None,
     }
 }
 
