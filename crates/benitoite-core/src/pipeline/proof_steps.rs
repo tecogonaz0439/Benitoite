@@ -675,6 +675,8 @@ end function"
                     proof_attempts,
                     capture_config: false,
                     clock: None,
+                    ide: false,
+                    skip_external_check: false,
                 },
                 &mut CheckDetails::default(),
                 None,

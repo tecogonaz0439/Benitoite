@@ -374,6 +374,9 @@ fn load_impl(
             }
         }
         let mut imports = Vec::new();
+        if !hashes_valid {
+            output.imports_skipped_for_hashes = true;
+        }
         // ハッシュの誤りがあれば名前解決へ進めない。未照合のモジュールを読まず、追加の誤りも避ける。
         for import in parsed.module.imports.iter().filter(|_| hashes_valid) {
             let span = find::import_span(import);

@@ -1,0 +1,302 @@
+//! `ide` のワークスペースの読み込み。
+//!
+//! 根の下の `.bnt` のファイルを `test <dir>` と同じ決まりで集め（`package.bnt` という名のファイルと、
+//! 根より下で `package.bnt` を直下に持つディレクトリの下を除く。設計書 06-01「Specifying directories
+//! (first release)」）、入口のファイルはファイルごとに、モジュールのファイルは全てを `import` する
+//! 仮の入口から読む。どれもプロジェクトの形の入口なので、根の `package.bnt` とその依存は、
+//! 根に `main.bnt` が無くても読む（設計書 06-09「Settings file checking」）。
+
+use std::io;
+use std::path::{Path, PathBuf};
+
+use benitoite_core::ide::snapshot::Snapshot;
+use benitoite_core::ide::workspace::{FileClass, classify, file_key};
+use benitoite_core::ide::{LineColumn, Message, MessageKind, SourcePosition};
+use benitoite_core::modules::{DirEntryName, EntryForm, EntrySpec, ModuleFs};
+use benitoite_core::pipeline::{self, CheckOptions, CheckRequest};
+
+use crate::cli::filesystem::{RealFs, root_display_name};
+
+use super::super::args::{PathTool, collect_bnt_files};
+use super::text;
+
+/// 仮の入口のファイルの名前。NUL を含むのでディスクのファイルと重ならず、OS に渡らない
+/// （`test` が空のプロジェクトの設定を検査する仮の入口と同じ考え方）。
+pub const WORKSPACE_ENTRY_NAME: &str = "\0benitoite-ide-workspace";
+
+/// 入口のファイル一つ。
+#[derive(Clone, Debug)]
+pub struct PlannedEntry {
+    /// ファイルの鍵（根からの正規化した相対パス）
+    pub key: String,
+    pub spec: EntrySpec,
+}
+
+/// 仮の入口の `import` 一つと、読むモジュールのファイル。
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct WorkspaceImport {
+    /// `ide` が付けた別名（`M1` など）
+    pub alias: String,
+    /// モジュールの名前（`Lib.Price`）
+    pub module: String,
+    /// モジュールのファイルの鍵
+    pub key: String,
+}
+
+/// 全てのモジュールのファイルを `import` する仮の入口。
+#[derive(Clone, Debug)]
+pub struct WorkspaceEntry {
+    pub spec: EntrySpec,
+    pub source: Vec<u8>,
+    pub imports: Vec<WorkspaceImport>,
+}
+
+/// 読み込みの計画。
+#[derive(Clone, Debug)]
+pub struct Plan {
+    pub root: PathBuf,
+    /// `--root` を書いたか（表示のパスの形を決める）
+    pub root_written: bool,
+    /// 集めたワークスペースの `.bnt` のファイルの数
+    pub files: usize,
+    pub entries: Vec<PlannedEntry>,
+    pub workspace: Option<WorkspaceEntry>,
+    /// 集め方から分かる警告（根からのパスの先頭の段が `Benitoite` のファイル）
+    pub messages: Vec<Message>,
+}
+
+impl Plan {
+    /// 位置の形の対象のパス（作業ディレクトリからの相対か絶対のパス。`--root` を書いても根からの
+    /// 相対に読み替えない）を、ワークスペースのファイルの鍵に引き当てる。ワークスペースに無いファイルは
+    /// 誤り `fileNotInWorkspace` にする。
+    pub fn target_file(&self, cwd: &Path, path: &str) -> Result<String, Box<Message>> {
+        let absolute = |path: &Path| {
+            if path.is_absolute() {
+                path.to_path_buf()
+            } else {
+                cwd.join(path)
+            }
+        };
+        let key = file_key(&absolute(&self.root), &absolute(Path::new(path)));
+        let known = |key: &str| {
+            self.entries.iter().any(|entry| entry.key == key)
+                || self
+                    .workspace
+                    .iter()
+                    .flat_map(|workspace| &workspace.imports)
+                    .any(|import| import.key == key)
+        };
+        match key {
+            Some(key) if known(&key) => Ok(key),
+            Some(_) | None => {
+                let mut message = Message::new(
+                    MessageKind::FileNotInWorkspace,
+                    text::FILE_NOT_IN_WORKSPACE.replace("{path}", path),
+                );
+                message.help.push(text::WORKSPACE_FILES_HELP.replace(
+                    "{root}",
+                    &root_display_name(&self.root).display().to_string(),
+                ));
+                Err(Box::new(message))
+            }
+        }
+    }
+
+    /// 位置の形の行と列を、答えに使うプログラムのソースで確かめる。行や列がファイルの外なら
+    /// 誤り `noNameAtPosition` にする。`display` は対象に書いたパス。
+    pub fn check_position(
+        source: &benitoite_core::base::Source,
+        display: &str,
+        line: u32,
+        column: Option<u32>,
+    ) -> Result<benitoite_core::base::BytePos, Box<Message>> {
+        benitoite_core::ide::target::locate(source, line, column).ok_or_else(|| {
+            let detail = match column {
+                Some(column) => text::POSITION_OUTSIDE_FILE
+                    .replace("{line}", &line.to_string())
+                    .replace("{column}", &column.to_string()),
+                None => text::LINE_OUTSIDE_FILE.replace("{line}", &line.to_string()),
+            };
+            Box::new(Message::new(
+                MessageKind::NoNameAtPosition,
+                detail.replace("{path}", display),
+            ))
+        })
+    }
+
+    /// 根からの相対パス `relative` の表示のパス。`--root` を書いたときは `sourcePaths` の形
+    /// （整えた根の字面に根からのパスを続ける）、書かないときは根からのパスだけにする。
+    /// どちらも作業ディレクトリからの相対なので、そのまま次の操作の対象に渡せる。
+    pub fn display(&self, relative: &str) -> String {
+        display(&self.root, self.root_written, relative)
+    }
+}
+
+fn display(root: &Path, root_written: bool, relative: &str) -> String {
+    if root_written {
+        root_display_name(root).join(relative).display().to_string()
+    } else {
+        relative.to_owned()
+    }
+}
+
+/// ワークスペースのファイルを集め、入口ごとの読み方を決める。読めないディレクトリがあれば、
+/// そのパスと理由を返す。
+pub fn plan(root: Option<&Path>) -> Result<Plan, (PathBuf, io::Error)> {
+    let root_written = root.is_some();
+    let root = root.map_or_else(|| PathBuf::from("."), Path::to_path_buf);
+    let collected = collect_bnt_files(&root, PathTool::Test)?;
+    let mut entries = Vec::new();
+    let mut modules = Vec::new();
+    let mut messages = Vec::new();
+    for path in &collected.paths {
+        let Some(key) = file_key(&root, path) else {
+            continue;
+        };
+        let segments: Vec<&str> = key.split('/').collect();
+        match classify(&segments) {
+            FileClass::Module { name } => modules.push((name.join("."), key)),
+            FileClass::Entry { stdlib_prefixed } => {
+                if stdlib_prefixed {
+                    messages.push(stdlib_prefixed_warning(&display(&root, root_written, &key)));
+                }
+                entries.push(PlannedEntry {
+                    spec: EntrySpec {
+                        path: path.clone(),
+                        display_name: display(&root, root_written, &key),
+                        root: root.clone(),
+                        requested: root.clone(),
+                        form: EntryForm::Project,
+                    },
+                    key,
+                });
+            }
+        }
+    }
+    let workspace = (!modules.is_empty() || collected.root_has_config)
+        .then(|| workspace_entry(&root, root_written, &modules));
+    Ok(Plan {
+        files: collected.paths.len(),
+        root,
+        root_written,
+        entries,
+        workspace,
+        messages,
+    })
+}
+
+// 最後の段が同じモジュール（`Lib.Price` と `Other.Price`）の名前が重ならないよう、全てに別名を付ける。
+fn workspace_entry(
+    root: &Path,
+    root_written: bool,
+    modules: &[(String, String)],
+) -> WorkspaceEntry {
+    let mut source = String::new();
+    let mut imports = Vec::new();
+    for (index, (module, key)) in modules.iter().enumerate() {
+        let alias = format!("M{}", index.saturating_add(1));
+        source.push_str(&format!("import {module} as {alias}\n"));
+        imports.push(WorkspaceImport {
+            alias,
+            module: module.clone(),
+            key: key.clone(),
+        });
+    }
+    WorkspaceEntry {
+        spec: EntrySpec {
+            path: root.join(WORKSPACE_ENTRY_NAME),
+            display_name: display(root, root_written, WORKSPACE_ENTRY_NAME),
+            root: root.to_path_buf(),
+            requested: root.to_path_buf(),
+            form: EntryForm::Project,
+        },
+        source: source.into_bytes(),
+        imports,
+    }
+}
+
+fn stdlib_prefixed_warning(display: &str) -> Message {
+    let mut message = Message::new(
+        MessageKind::StdlibPrefixedFile,
+        text::STDLIB_PREFIXED_FILE.to_owned(),
+    );
+    message.location = Some(file_start(display));
+    message
+}
+
+/// ファイルの先頭（1 行 1 列）の位置。
+pub fn file_start(display: &str) -> SourcePosition {
+    let start = LineColumn {
+        line: 1,
+        column: 1,
+        offset: 0,
+    };
+    SourcePosition {
+        file: display.to_owned(),
+        start,
+        end: start,
+    }
+}
+
+/// 仮の入口をディスクの上に重ねる読み込み。仮の入口のパスだけをメモリから返す。
+struct WorkspaceFs<'a> {
+    entry: &'a Path,
+    source: &'a [u8],
+}
+
+impl ModuleFs for WorkspaceFs<'_> {
+    fn read_file(&self, path: &Path) -> io::Result<Vec<u8>> {
+        if path == self.entry {
+            Ok(self.source.to_vec())
+        } else {
+            RealFs.read_file(path)
+        }
+    }
+
+    fn list_dir(&self, dir: &Path) -> io::Result<Vec<DirEntryName>> {
+        RealFs.list_dir(dir)
+    }
+
+    fn canonicalize(&self, path: &Path) -> io::Result<PathBuf> {
+        if path == self.entry {
+            Ok(path.to_path_buf())
+        } else {
+            RealFs.canonicalize(path)
+        }
+    }
+}
+
+/// 検査の選択肢。`ide` は `main` を求めず、外部の関数の照合を省く読み取りの検査を既定にする。
+fn request<'a>() -> CheckRequest<'a> {
+    CheckRequest {
+        ide: true,
+        skip_external_check: true,
+        ..CheckRequest::without_overrides(CheckOptions {
+            require_main: false,
+            deny_warnings: false,
+        })
+    }
+}
+
+/// 計画の全ての入口のプログラムを検査する。入口のファイルの順に並べ、仮の入口を最後に置く。
+/// 段のスレッドを作れなければ、その理由を返す。
+pub fn check_all(plan: &Plan) -> io::Result<Vec<Snapshot>> {
+    let mut snapshots = Vec::new();
+    for entry in &plan.entries {
+        let result = pipeline::on_large_stack(|| {
+            pipeline::check_reachable_with_details(&entry.spec, &RealFs, request()).0
+        })?;
+        snapshots.push(Snapshot::new(Some(entry.key.clone()), result));
+    }
+    if let Some(workspace) = &plan.workspace {
+        let fs = WorkspaceFs {
+            entry: &workspace.spec.path,
+            source: &workspace.source,
+        };
+        let result = pipeline::on_large_stack(|| {
+            pipeline::check_reachable_with_details(&workspace.spec, &fs, request()).0
+        })?;
+        snapshots.push(Snapshot::new(None, result));
+    }
+    Ok(snapshots)
+}

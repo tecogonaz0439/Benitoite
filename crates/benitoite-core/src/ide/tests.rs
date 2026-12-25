@@ -1,0 +1,810 @@
+//! 問い合わせの本体の試験: ファイルの分け方とファイルの鍵、対象の字面、コードの探索の検査の切り替え、
+//! 結果の合わせ方。
+// テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::indexing_slicing,
+    clippy::arithmetic_side_effects
+)]
+
+use std::path::Path;
+
+use super::target::{TargetSpec, parse};
+use super::workspace::{FileClass, classify, file_key};
+use super::{MessageKind, Severity, Stage, Status};
+
+fn module(name: &[&str]) -> FileClass {
+    FileClass::Module {
+        name: name.iter().map(|s| (*s).to_owned()).collect(),
+    }
+}
+
+const ENTRY: FileClass = FileClass::Entry {
+    stdlib_prefixed: false,
+};
+
+#[test]
+fn files_with_every_segment_uppercase_are_modules() {
+    assert_eq!(classify(&["Lib", "Price.bnt"]), module(&["Lib", "Price"]));
+    assert_eq!(classify(&["Price.bnt"]), module(&["Price"]));
+    assert_eq!(classify(&["A_1", "B2.bnt"]), module(&["A_1", "B2"]));
+}
+
+#[test]
+fn files_with_a_lowercase_segment_are_entries() {
+    // 根の main.bnt、試験のファイル、小文字のディレクトリの下のファイルは import できない
+    assert_eq!(classify(&["main.bnt"]), ENTRY);
+    assert_eq!(classify(&["tests", "price_test.bnt"]), ENTRY);
+    assert_eq!(classify(&["lib", "Util.bnt"]), ENTRY);
+    assert_eq!(classify(&["Lib", "util.bnt"]), ENTRY);
+    // 段の字の決まりは import の探索と同じ（ハイフンは段に使えない）
+    assert_eq!(classify(&["Lib", "Price-2.bnt"]), ENTRY);
+    assert_eq!(classify(&["Lib", "Price.txt"]), ENTRY);
+    assert_eq!(classify(&[]), ENTRY);
+}
+
+#[test]
+fn files_under_the_stdlib_root_are_entries_with_a_warning() {
+    let prefixed = FileClass::Entry {
+        stdlib_prefixed: true,
+    };
+    assert_eq!(classify(&["Benitoite.bnt"]), prefixed);
+    assert_eq!(classify(&["Benitoite", "Foo.bnt"]), prefixed);
+    // 先頭の段だけを見る
+    assert_eq!(
+        classify(&["Lib", "Benitoite.bnt"]),
+        module(&["Lib", "Benitoite"])
+    );
+    // 小文字の段を含めば、警告の無い入口のファイル
+    assert_eq!(classify(&["Benitoite", "foo.bnt"]), ENTRY);
+}
+
+#[test]
+fn file_keys_do_not_depend_on_how_the_root_is_written() {
+    let key = Some("Lib/Price.bnt".to_owned());
+    assert_eq!(file_key(Path::new("."), Path::new("./Lib/Price.bnt")), key);
+    assert_eq!(file_key(Path::new("."), Path::new("Lib/Price.bnt")), key);
+    assert_eq!(file_key(Path::new(""), Path::new("Lib/Price.bnt")), key);
+    assert_eq!(
+        file_key(
+            Path::new("./shop/"),
+            Path::new("shop/Lib/../Lib/./Price.bnt")
+        ),
+        key
+    );
+    assert_eq!(
+        file_key(Path::new("/w/shop"), Path::new("/w/shop/Lib/Price.bnt")),
+        key
+    );
+}
+
+#[test]
+fn file_keys_reject_paths_outside_the_root() {
+    assert_eq!(
+        file_key(Path::new("shop"), Path::new("other/Lib.bnt")),
+        None
+    );
+    assert_eq!(
+        file_key(Path::new("shop"), Path::new("shop/../Lib.bnt")),
+        None
+    );
+    assert_eq!(file_key(Path::new("shop"), Path::new("shop")), None);
+    assert_eq!(file_key(Path::new("."), Path::new("../Lib.bnt")), None);
+    // 絶対のパスと相対のパスは混ぜない
+    assert_eq!(
+        file_key(Path::new("/shop"), Path::new("shop/Lib.bnt")),
+        None
+    );
+}
+
+fn position(path: &str, line: u32, column: Option<u32>) -> TargetSpec {
+    TargetSpec::Position {
+        path: path.to_owned(),
+        line,
+        column,
+    }
+}
+
+fn name(segments: &[&str]) -> TargetSpec {
+    TargetSpec::Name {
+        segments: segments.iter().map(|s| (*s).to_owned()).collect(),
+    }
+}
+
+#[test]
+fn targets_with_a_slash_or_a_bnt_suffix_are_positions() {
+    assert_eq!(
+        parse("Lib/Price.bnt:9:17"),
+        position("Lib/Price.bnt", 9, Some(17))
+    );
+    assert_eq!(parse("Lib/Price.bnt:9"), position("Lib/Price.bnt", 9, None));
+    assert_eq!(parse("main.bnt:5:23"), position("main.bnt", 5, Some(23)));
+    assert_eq!(
+        parse("Lib/Price.bnt"),
+        TargetSpec::File {
+            path: "Lib/Price.bnt".to_owned()
+        }
+    );
+    assert_eq!(
+        parse("tests/"),
+        TargetSpec::File {
+            path: "tests/".to_owned()
+        }
+    );
+    // 数でない末尾は外さず、ファイルの字面として残す（ファイルが無ければ fileNotInWorkspace）
+    assert_eq!(
+        parse("Lib/Price.bnt:x"),
+        TargetSpec::File {
+            path: "Lib/Price.bnt:x".to_owned()
+        }
+    );
+    // 外すのは二つまで
+    assert_eq!(parse("a/b.bnt:1:2:3"), position("a/b.bnt:1", 2, Some(3)));
+    // `bnt` という名前の宣言の修飾名は位置の形として読む
+    assert_eq!(
+        parse("Lib.bnt"),
+        TargetSpec::File {
+            path: "Lib.bnt".to_owned()
+        }
+    );
+}
+
+#[test]
+fn other_targets_are_names() {
+    assert_eq!(parse("Lib.Price.total"), name(&["Lib", "Price", "total"]));
+    assert_eq!(parse("total"), name(&["total"]));
+    assert_eq!(parse("Shape.isCircle"), name(&["Shape", "isCircle"]));
+    // 数を付けても `.bnt` で終わらず `/` も無ければ名前の形（段の字に `:` は使えない）
+    assert_eq!(parse("total:3"), TargetSpec::Malformed);
+    assert_eq!(parse("Lib..total"), TargetSpec::Malformed);
+    assert_eq!(parse(""), TargetSpec::Malformed);
+    assert_eq!(parse(".total"), TargetSpec::Malformed);
+}
+
+#[test]
+fn implementation_functions_keep_the_type_text() {
+    let impl_fn = |class: &[&str], ty: &str, function: &str| TargetSpec::ImplFunction {
+        class: class.iter().map(|s| (*s).to_owned()).collect(),
+        ty: ty.to_owned(),
+        function: function.to_owned(),
+    };
+    assert_eq!(
+        parse("Describe[Integer].describe"),
+        impl_fn(&["Describe"], "Integer", "describe")
+    );
+    assert_eq!(parse("Show[List].show"), impl_fn(&["Show"], "List", "show"));
+    assert_eq!(
+        parse("Lib.Show[List[T]].show"),
+        impl_fn(&["Lib", "Show"], "List[T]", "show")
+    );
+    assert_eq!(parse("Show[List[T].show"), TargetSpec::Malformed);
+    assert_eq!(parse("Show[].show"), TargetSpec::Malformed);
+    assert_eq!(parse("Show[List]show"), TargetSpec::Malformed);
+    assert_eq!(parse("Show[List].show.x"), TargetSpec::Malformed);
+}
+
+fn locate(text: &str, line: u32, column: Option<u32>) -> Option<u32> {
+    let source = crate::base::Source::new(
+        "a.bnt".to_owned(),
+        crate::base::SourceKind::User,
+        text.as_bytes().to_vec(),
+    );
+    super::target::locate(&source, line, column).map(|pos| pos.0)
+}
+
+#[test]
+fn positions_count_columns_in_code_points() {
+    let text = "bind a <- 1\n  \"日本\" x\r\nlast";
+    assert_eq!(locate(text, 1, Some(1)), Some(0));
+    assert_eq!(locate(text, 1, Some(6)), Some(5));
+    assert_eq!(locate(text, 1, None), Some(0));
+    // 行の末尾（改行の前）までは位置として受け付ける
+    assert_eq!(locate(text, 1, Some(12)), Some(11));
+    assert_eq!(locate(text, 1, Some(13)), None);
+    // 「日本」の後の `"` は 6 列目、`x` は 8 列目（バイトでは 2 + 1 + 6 + 1 + 1 = 11 番目）
+    assert_eq!(locate(text, 2, Some(6)), Some(12 + 9));
+    assert_eq!(locate(text, 2, Some(8)), Some(12 + 11));
+    assert_eq!(locate(text, 3, Some(4)), Some(text.len() as u32 - 1));
+    assert_eq!(locate(text, 3, Some(6)), None);
+    assert_eq!(locate(text, 4, None), None);
+    assert_eq!(locate(text, 0, None), None);
+    assert_eq!(locate(text, 2, Some(0)), None);
+    // 最後の改行の後の空の行は 1 列目だけ
+    assert_eq!(locate("a\n", 2, Some(1)), Some(2));
+    assert_eq!(locate("a\n", 2, Some(2)), None);
+    assert_eq!(locate("a\n", 3, None), None);
+    // 先頭の BOM は列に数えない
+    assert_eq!(locate("\u{feff}ab", 1, Some(2)), Some(4));
+}
+
+#[test]
+fn stages_order_from_the_earliest() {
+    assert!(Stage::Parse < Stage::Resolve);
+    assert!(Stage::Resolve < Stage::Typecheck);
+    assert!(Stage::Typecheck < Stage::Checked);
+    let names: Vec<_> = [
+        Stage::Parse,
+        Stage::Resolve,
+        Stage::Typecheck,
+        Stage::Checked,
+    ]
+    .into_iter()
+    .map(Stage::as_str)
+    .collect();
+    assert_eq!(names, ["parse", "resolve", "typecheck", "checked"]);
+}
+
+#[test]
+fn message_kinds_have_stable_names_and_severities() {
+    use MessageKind::*;
+    let all = [
+        (NotFound, "notFound", Severity::Error),
+        (Ambiguous, "ambiguous", Severity::Error),
+        (NoNameAtPosition, "noNameAtPosition", Severity::Error),
+        (FileNotInWorkspace, "fileNotInWorkspace", Severity::Error),
+        (InvalidName, "invalidName", Severity::Error),
+        (Unrenamable, "unrenamable", Severity::Error),
+        (PostCheckFailed, "postCheckFailed", Severity::Error),
+        (ReferencesChanged, "referencesChanged", Severity::Error),
+        (WorkspaceChanged, "workspaceChanged", Severity::Error),
+        (InvalidTypeQuery, "invalidTypeQuery", Severity::Error),
+        (WriteFailed, "writeFailed", Severity::Error),
+        (PublicRenamed, "publicRenamed", Severity::Warning),
+        (StdlibPrefixedFile, "stdlibPrefixedFile", Severity::Warning),
+        (
+            DependencyAliasFailed,
+            "dependencyAliasFailed",
+            Severity::Warning,
+        ),
+    ];
+    for (kind, text, severity) in all {
+        assert_eq!(kind.as_str(), text);
+        assert_eq!(kind.severity(), severity);
+    }
+}
+
+#[test]
+fn statuses_have_stable_names() {
+    let names: Vec<_> = [
+        Status::Ok,
+        Status::QueryError,
+        Status::CheckError,
+        Status::UsageError,
+        Status::InternalError,
+    ]
+    .into_iter()
+    .map(Status::as_str)
+    .collect();
+    assert_eq!(
+        names,
+        [
+            "ok",
+            "queryError",
+            "checkError",
+            "usageError",
+            "internalError"
+        ]
+    );
+}
+
+mod switch {
+    //! コードの探索の検査の切り替えを入れても入れなくても、診断・参照の表・型の表が同じであること。
+    //! 切り替えを入れたときだけ、誤りで止まった段までの表が残ること。
+
+    use crate::ide::Stage;
+    use crate::pipeline::{
+        CheckOptions, CheckRequest, CheckResult, check_reachable_with_details, memory_entry,
+    };
+
+    fn check(source: &str, ide: bool) -> CheckResult {
+        let (entry, fs) = memory_entry(&[("main.bnt", source.as_bytes())]);
+        let request = CheckRequest {
+            ide,
+            ..CheckRequest::without_overrides(CheckOptions {
+                require_main: false,
+                deny_warnings: false,
+            })
+        };
+        check_reachable_with_details(&entry, &fs, request).0
+    }
+
+    // 型検査の出力のうち、順の決まった表だけを比べる（HashMap の欄は Debug の順が揺れる）。
+    fn typeck_tables(types: &crate::typeck::TypeckOutput) -> String {
+        format!(
+            "{:?}\n{:?}\n{:?}\n{:?}\n{:?}",
+            types.expr_types,
+            types.decl_types,
+            types.call_plans,
+            types.type_args,
+            types.refine_obligations
+        )
+    }
+
+    fn same_with_and_without_switch(source: &str) -> CheckResult {
+        let plain = check(source, false);
+        let ide = check(source, true);
+        assert!(plain.ide.is_none());
+        assert_eq!(
+            format!("{:?}", plain.diagnostics),
+            format!("{:?}", ide.diagnostics)
+        );
+        assert_eq!(plain.program.is_some(), ide.program.is_some());
+        if let (Some(a), Some(b)) = (&plain.program, &ide.program) {
+            assert_eq!(format!("{:?}", a.resolved), format!("{:?}", b.resolved));
+            assert_eq!(typeck_tables(&a.types), typeck_tables(&b.types));
+            assert_eq!(format!("{:?}", a.asts), format!("{:?}", b.asts));
+        }
+        ide
+    }
+
+    fn stage(result: &CheckResult) -> Stage {
+        result.ide.as_ref().map(|ide| ide.stage).unwrap()
+    }
+
+    #[test]
+    fn checked_programs_keep_their_tables_in_the_program() {
+        let result = same_with_and_without_switch(
+            "import Benitoite.Unofficial.SourceLocation
+
+function count() -> Integer
+  bind location <- SourceLocation.here()
+  return List.length(xs: [1, 2])
+end function
+",
+        );
+        assert!(result.program.is_some());
+        assert_eq!(stage(&result), Stage::Checked);
+        assert!(result.ide.as_ref().unwrap().partial.is_none());
+    }
+
+    #[test]
+    fn the_index_marks_the_bindings_that_expansion_added() {
+        // 値でない引数 `[1, 2]` は隠れた局所の束縛 `$n` へ出る
+        let source = "function count() -> Integer
+  bind xs <- [3]
+  return List.length(xs: List.reverse(xs: [1, 2]))
+end function
+";
+        let result = same_with_and_without_switch(source);
+        assert!(check(source, false).ide.is_none());
+        let index = result.ide.as_ref().unwrap().index.as_ref().unwrap();
+        let program = result.program.as_ref().unwrap();
+        let mut hidden = 0;
+        for (id, binding) in program.resolved.bindings.iter() {
+            let expanded = binding
+                .name
+                .starts_with(crate::pipeline::hoist::HIDDEN_PREFIX);
+            assert_eq!(index.is_expanded_binding(id), expanded, "{}", binding.name);
+            hidden += usize::from(expanded);
+        }
+        assert!(hidden > 0);
+        assert!(
+            program
+                .resolved
+                .bindings
+                .iter()
+                .any(|(id, binding)| binding.name == "xs" && !index.is_expanded_binding(id))
+        );
+        // 名前解決で止まると、展開まで進まないので索引は無い
+        let stopped = check(
+            "function count() -> Integer\n  return missing\nend function\n",
+            true,
+        );
+        assert!(stopped.ide.as_ref().unwrap().index.is_none());
+    }
+
+    #[test]
+    fn syntax_errors_keep_the_recovered_ast() {
+        let result = same_with_and_without_switch(
+            "function count( -> Integer
+  return 1
+end function
+",
+        );
+        assert!(result.error_count() > 0);
+        assert_eq!(stage(&result), Stage::Parse);
+        let partial = result.ide.as_ref().unwrap().partial.as_ref().unwrap();
+        assert!(!partial.asts.is_empty());
+        assert!(partial.resolved.is_none());
+        assert!(partial.types.is_none());
+    }
+
+    #[test]
+    fn name_errors_keep_the_resolver_output() {
+        let result = same_with_and_without_switch(
+            "function count() -> Integer
+  return missing(x: 1)
+end function
+",
+        );
+        assert!(result.error_count() > 0);
+        assert_eq!(stage(&result), Stage::Resolve);
+        let partial = result.ide.as_ref().unwrap().partial.as_ref().unwrap();
+        assert!(partial.resolved.is_some());
+        assert!(partial.types.is_none());
+    }
+
+    #[test]
+    fn type_errors_keep_the_typechecker_output() {
+        let result = same_with_and_without_switch(
+            "function helper(count: Integer) -> Integer
+  return count + 1
+end function
+
+function use() -> Integer
+  return helper(count: \"one\")
+end function
+",
+        );
+        assert!(result.error_count() > 0);
+        assert_eq!(stage(&result), Stage::Typecheck);
+        let partial = result.ide.as_ref().unwrap().partial.as_ref().unwrap();
+        assert!(partial.resolved.is_some());
+        assert!(
+            partial
+                .types
+                .as_ref()
+                .is_some_and(|t| t.decl_types.iter().next().is_some())
+        );
+    }
+
+    #[test]
+    fn refinement_errors_keep_the_obligations() {
+        let result = same_with_and_without_switch(
+            "function withTax(price: Integer{v | 0 <= v}) -> Integer
+  return price
+end function
+
+function discount(price: Integer, cut: Integer) -> Integer
+  return withTax(price: price - cut)
+end function
+",
+        );
+        assert!(result.error_count() > 0);
+        assert_eq!(stage(&result), Stage::Typecheck);
+        let partial = result.ide.as_ref().unwrap().partial.as_ref().unwrap();
+        let types = partial.types.as_ref().unwrap();
+        assert!(!types.refine_obligations.is_empty());
+    }
+}
+
+mod snapshots {
+    //! 入口ごとのプログラムの結果の合わせ方。
+
+    use crate::ide::Stage;
+    use crate::ide::snapshot::{Snapshot, answer_stage, program_for_file};
+    use crate::modules::EntryForm;
+    use crate::pipeline::{
+        CheckOptions, CheckRequest, check_reachable_with_details, memory_entry_with_form,
+    };
+
+    const PRICE: &str = "public function total(price: Integer) -> Integer
+  return price
+end function
+";
+
+    // 最初のファイルを入口に、プロジェクトの形で検査する。
+    fn snapshot(entry: Option<&str>, files: &[(&str, &str)]) -> Snapshot {
+        let bytes: Vec<(&str, &[u8])> = files
+            .iter()
+            .map(|(path, text)| (*path, text.as_bytes()))
+            .collect();
+        let (spec, fs) = memory_entry_with_form(&bytes, EntryForm::Project);
+        let request = CheckRequest {
+            ide: true,
+            ..CheckRequest::without_overrides(CheckOptions {
+                require_main: false,
+                deny_warnings: false,
+            })
+        };
+        let result = check_reachable_with_details(&spec, &fs, request).0;
+        Snapshot::new(entry.map(str::to_owned), result)
+    }
+
+    fn main_program(main: &str) -> Snapshot {
+        snapshot(
+            Some("main.bnt"),
+            &[("main.bnt", main), ("Lib/Price.bnt", PRICE)],
+        )
+    }
+
+    fn workspace_program(price: &str) -> Snapshot {
+        snapshot(
+            None,
+            &[
+                ("\0workspace", "import Lib.Price as M1\n"),
+                ("Lib/Price.bnt", price),
+            ],
+        )
+    }
+
+    mod names {
+        //! 名前の形の対象の解決（修飾名、最後の段だけのモジュールの名前、修飾しない名前、標準ライブラリ）。
+
+        use super::snapshot;
+        use crate::ide::snapshot::Snapshot;
+        use crate::ide::symbols::{NameResolution, resolve_name};
+
+        const SHAPES: &str = "public data Shape
+  Circle(Float)
+  Square(Float)
+end data
+";
+
+        fn workspace() -> Vec<Snapshot> {
+            let price = super::PRICE;
+            let main = "import Lib.Price
+
+function main() -> Unit
+  bind x <- Price.total(price: 1)
+  ()
+end function
+";
+            vec![
+                snapshot(
+                    Some("main.bnt"),
+                    &[("main.bnt", main), ("Lib/Price.bnt", price)],
+                ),
+                snapshot(
+                    None,
+                    &[
+                        (
+                            "\0workspace",
+                            "import Lib.Price as M1\nimport Lib.Shapes as M2\nimport Other.Price as M3\n",
+                        ),
+                        ("Lib/Price.bnt", price),
+                        ("Lib/Shapes.bnt", SHAPES),
+                        ("Other/Price.bnt", price),
+                    ],
+                ),
+            ]
+        }
+
+        fn resolve(snapshots: &[Snapshot], text: &str) -> NameResolution {
+            let segments: Vec<String> = text.split('.').map(str::to_owned).collect();
+            resolve_name(snapshots, &segments)
+        }
+
+        fn found(snapshots: &[Snapshot], text: &str) -> (usize, String, String) {
+            match resolve(snapshots, text) {
+                NameResolution::Found(candidate) => {
+                    let snapshot = snapshots.get(candidate.snapshot).unwrap();
+                    let binding = &snapshot
+                        .result
+                        .program
+                        .as_ref()
+                        .unwrap()
+                        .resolved
+                        .bindings
+                        .get(candidate.binding)
+                        .unwrap()
+                        .name;
+                    (candidate.snapshot, candidate.key, binding.clone())
+                }
+                other @ (NameResolution::NotFound | NameResolution::Ambiguous(_)) => {
+                    panic!("{text}: {other:?}")
+                }
+            }
+        }
+
+        fn ambiguous(snapshots: &[Snapshot], text: &str) -> Vec<String> {
+            match resolve(snapshots, text) {
+                NameResolution::Ambiguous(candidates) => candidates
+                    .into_iter()
+                    .map(|candidate| candidate.key)
+                    .collect(),
+                other @ (NameResolution::NotFound | NameResolution::Found(_)) => {
+                    panic!("{text}: {other:?}")
+                }
+            }
+        }
+
+        #[test]
+        fn qualified_names_find_one_declaration_across_programs() {
+            let snapshots = workspace();
+            // 二つのプログラムが読む宣言は一つに数え、仮の入口のプログラムの束縛で答える
+            assert_eq!(
+                found(&snapshots, "Lib.Price.total"),
+                (1, "Lib/Price.bnt".to_owned(), "total".to_owned())
+            );
+            assert_eq!(
+                found(&snapshots, "Lib.Shapes.Shape.Circle"),
+                (1, "Lib/Shapes.bnt".to_owned(), "Circle".to_owned())
+            );
+            assert_eq!(
+                found(&snapshots, "Shapes.Shape.isCircle"),
+                (1, "Lib/Shapes.bnt".to_owned(), "isCircle".to_owned())
+            );
+            assert_eq!(
+                found(&snapshots, "main"),
+                (0, "main.bnt".to_owned(), "main".to_owned())
+            );
+        }
+
+        #[test]
+        fn short_module_names_and_unqualified_names_may_be_ambiguous() {
+            let snapshots = workspace();
+            assert_eq!(
+                ambiguous(&snapshots, "Price.total"),
+                ["Lib/Price.bnt", "Other/Price.bnt"]
+            );
+            assert_eq!(
+                ambiguous(&snapshots, "total"),
+                ["Lib/Price.bnt", "Other/Price.bnt"]
+            );
+            // 完全な名前に当たれば、最後の段だけの字面は探さない
+            assert_eq!(found(&snapshots, "Other.Price.total").1, "Other/Price.bnt");
+        }
+
+        #[test]
+        fn members_locals_and_missing_names_are_not_found_unqualified() {
+            let snapshots = workspace();
+            for text in [
+                "Circle",
+                "isCircle",
+                "price",
+                "x",
+                "map",
+                "Lib.Price.missing",
+                "Nope.total",
+            ] {
+                assert_eq!(
+                    resolve(&snapshots, text),
+                    NameResolution::NotFound,
+                    "{text}"
+                );
+            }
+        }
+
+        #[test]
+        fn standard_library_names_may_omit_the_root() {
+            let snapshots = workspace();
+            let (index, key, name) = found(&snapshots, "List.map");
+            assert_eq!((index, name.as_str()), (1, "map"));
+            assert!(
+                key.starts_with(crate::ide::snapshot::STDLIB_KEY_PREFIX),
+                "{key}"
+            );
+            assert_eq!(found(&snapshots, "Benitoite.List.map"), (index, key, name));
+            assert!(matches!(
+                resolve(&snapshots, "Option.Some"),
+                NameResolution::Found(_)
+            ));
+        }
+    }
+
+    const MAIN: &str = "import Lib.Price
+
+function main() -> Unit
+  bind x <- Price.total(price: 1)
+  ()
+end function
+";
+
+    #[test]
+    fn programs_record_the_workspace_files_they_read() {
+        let main = main_program(MAIN);
+        assert_eq!(main.stage(), Stage::Checked);
+        assert!(main.reads("main.bnt"));
+        assert!(main.reads("Lib/Price.bnt"));
+        assert!(main.files.keys().any(|key| key.starts_with("stdlib:")));
+        let workspace = workspace_program(PRICE);
+        assert!(workspace.reads("Lib/Price.bnt"));
+        // 仮の入口そのものはワークスペースのファイルの鍵を持たない
+        assert!(!workspace.files.keys().any(|key| key.contains('\0')));
+    }
+
+    #[test]
+    fn module_files_prefer_the_workspace_program_at_the_same_stage() {
+        let snapshots = [main_program(MAIN), workspace_program(PRICE)];
+        let chosen = program_for_file(&snapshots, "Lib/Price.bnt", true).unwrap();
+        assert!(chosen.entry.is_none());
+        let chosen = program_for_file(&snapshots, "main.bnt", false).unwrap();
+        assert_eq!(chosen.entry.as_deref(), Some("main.bnt"));
+        assert!(program_for_file(&snapshots, "Lib/Other.bnt", true).is_none());
+    }
+
+    #[test]
+    fn the_program_that_went_further_answers_for_a_file() {
+        // 入口のファイルの構文の誤りで止まったプログラムは、モジュールのファイルを読んでいても選ばれない。
+        let broken_main = main_program("import Lib.Price\nfunction main( -> Unit\n");
+        assert_eq!(broken_main.stage(), Stage::Parse);
+        let snapshots = [broken_main, workspace_program(PRICE)];
+        let chosen = program_for_file(&snapshots, "Lib/Price.bnt", true).unwrap();
+        assert!(chosen.entry.is_none());
+        // 仮の入口が型検査で止まり、入口のプログラムが全ての段を通れば、入口のプログラムを正とする
+        // （仮の入口だけが読む別のモジュールの誤りで止まるとき）。
+        let typed = snapshot(
+            None,
+            &[
+                (
+                    "\0workspace",
+                    "import Lib.Price as M1\nimport Lib.Bad as M2\n",
+                ),
+                ("Lib/Price.bnt", PRICE),
+                (
+                    "Lib/Bad.bnt",
+                    "function bad() -> Integer\n  return \"x\"\nend function\n",
+                ),
+            ],
+        );
+        assert_eq!(typed.stage(), Stage::Typecheck);
+        let snapshots = [main_program(MAIN), typed];
+        let chosen = program_for_file(&snapshots, "Lib/Price.bnt", true).unwrap();
+        assert_eq!(chosen.entry.as_deref(), Some("main.bnt"));
+    }
+
+    #[test]
+    fn the_answer_stage_is_the_earliest_one() {
+        let snapshots = [main_program(MAIN), workspace_program("function x( ->\n")];
+        assert_eq!(answer_stage(&snapshots), (Stage::Parse, false));
+        assert_eq!(
+            answer_stage(snapshots.get(..1).unwrap()),
+            (Stage::Checked, true)
+        );
+        assert_eq!(answer_stage(&[]), (Stage::Checked, true));
+    }
+}
+
+mod hashes {
+    //! 依存のハッシュの照合に失敗して入口の `import` を読まなかったことを、読み込みの判定から写す。
+
+    use crate::diag::DiagCode;
+    use crate::modules::EntryForm;
+    use crate::pipeline::{
+        CheckOptions, CheckRequest, CheckResult, check_reachable_with_details,
+        memory_entry_with_form,
+    };
+
+    fn check(main: &str) -> CheckResult {
+        let files: [(&str, &[u8]); 3] = [
+            ("main.bnt", main.as_bytes()),
+            (
+                "dep/package.bnt",
+                b"language \"0.0.15\"\npackage Sample\nend package\n",
+            ),
+            ("Lib/Price.bnt", b"public const rate: Integer = 1\n"),
+        ];
+        let (spec, fs) = memory_entry_with_form(&files, EntryForm::Project);
+        let request = CheckRequest {
+            ide: true,
+            ..CheckRequest::without_overrides(CheckOptions {
+                require_main: false,
+                deny_warnings: false,
+            })
+        };
+        check_reachable_with_details(&spec, &fs, request).0
+    }
+
+    fn skipped(result: &CheckResult) -> bool {
+        result.ide.as_ref().unwrap().imports_skipped_for_hashes
+    }
+
+    #[test]
+    fn a_hash_mismatch_is_recorded_when_imports_are_not_read() {
+        let main = format!(
+            "dependency Dep\npath \"dep\"\nhash \"sha256:{}\"\nend dependency\nimport Lib.Price\n",
+            "0".repeat(64),
+        );
+        let result = check(&main);
+        assert!(
+            result
+                .diagnostics
+                .iter()
+                .any(|d| d.code == Some(DiagCode::E0919))
+        );
+        assert!(skipped(&result));
+    }
+
+    #[test]
+    fn other_errors_do_not_set_the_hash_flag() {
+        let result = check("import Lib.Price\nimport Lib.Missing\n");
+        assert!(result.error_count() > 0);
+        assert!(!skipped(&result));
+        let result = check("import Lib.Price\n");
+        assert_eq!(result.error_count(), 0, "{:?}", result.diagnostics);
+        assert!(!skipped(&result));
+    }
+}

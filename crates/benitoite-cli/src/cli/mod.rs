@@ -109,6 +109,7 @@ pub enum ToolCommand {
     Fmt,
     Skill,
     Package,
+    Ide,
 }
 
 /// 解釈したコマンドライン。
@@ -414,6 +415,7 @@ fn parse_invocation(args: Vec<OsString>) -> Result<Command, CliParseError> {
             "fmt" => Some(ToolCommand::Fmt),
             "skill" => Some(ToolCommand::Skill),
             "package" => Some(ToolCommand::Package),
+            "ide" => Some(ToolCommand::Ide),
             _ => None,
         };
         if let Some(tool) = tool {
@@ -987,6 +989,8 @@ fn prepare_script(
         clock: clock
             .as_ref()
             .map(|clock| clock as &dyn pipeline::check_profile::CheckClock),
+        ide: false,
+        skip_external_check: false,
     };
     // 検査の状態と IR の破棄も段のスレッドで行い、深い構造の drop によるスタック超過を防ぐ
     // （設計書 02-01「Function calls and the language implementation stack」）。
@@ -1085,6 +1089,7 @@ fn prepare_script(
                     limits: checked.limits,
                     typecheck_started: checked.typecheck_started,
                     program: None,
+                    ide: None,
                 };
                 PreparedScript {
                     checked: result,
@@ -3600,6 +3605,7 @@ end function
             limits: None,
             typecheck_started: false,
             program: None,
+            ide: None,
             diagnostics: vec![
                 benitoite_core::diag::DiagBuilder::new(benitoite_core::diag::DiagCode::E0301)
                     .arg("name", "bad")

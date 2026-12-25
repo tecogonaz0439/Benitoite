@@ -62,6 +62,12 @@ pub struct CheckRequest<'a> {
     pub external_checker: Option<&'a dyn ExternalChecker>,
     /// 検査のプロファイラの時計（設計書 02-05「Check profiling」）。`None` なら時計を読まない
     pub clock: Option<&'a dyn check_profile::CheckClock>,
+    /// コードの探索の検査（`benitoite ide`）か。真なら、誤りで止まった段までの表を
+    /// `CheckResult::ide` に残す。`check`・`run`・`test` は偽にし、表を作る費用を払わない
+    pub ide: bool,
+    /// 外部の関数の照合を省くか。真なら、外部の関数があっても照合器を求めない。
+    /// 照合を行わないことを明示した読み取りの検査だけが使う
+    pub skip_external_check: bool,
 }
 
 impl<'a> CheckRequest<'a> {
@@ -81,6 +87,8 @@ impl<'a> CheckRequest<'a> {
             capture_config: false,
             external_checker: None,
             clock: None,
+            ide: false,
+            skip_external_check: false,
         }
     }
 }
@@ -291,6 +299,34 @@ pub struct CheckResult {
     pub limits: Option<ExecutionLimits>,
     /// 空の集計と、型検査に届かなかったか会計を構築できなかった検査を区別する。
     pub typecheck_started: bool,
+    /// コードの探索の検査（`CheckRequest::ide`）のときだけ `Some`。誤りの有無によらず、
+    /// 進んだ段までの表を持つ。`program` の意味は変えない（誤りの無いプログラムだけが脱糖に進む）
+    pub ide: Option<Box<IdeStages>>,
+}
+
+/// コードの探索の検査が、誤りで止まった段までに得た表（設計書 02-01「Stage progression when errors are found」）。
+/// 誤りの無い検査では、表は `CheckResult::program` にあり、ここには段だけを残す。
+#[derive(Debug)]
+pub struct IdeStages {
+    /// 検査が進んだ最後の段
+    pub stage: crate::ide::Stage,
+    /// 依存のハッシュの照合に失敗したので、入口の `import` を読まなかったか
+    pub imports_skipped_for_hashes: bool,
+    /// 展開の前の索引。名前解決を誤りなく通り、展開まで進んだときだけ `Some`
+    pub index: Option<crate::ide::index::PreExpansionIndex>,
+    /// 誤りがあったときの表。誤りが無ければ `None`（表は `CheckResult::program` にある）
+    pub partial: Option<PartialProgram>,
+}
+
+/// 誤りで止まった検査の表。構文の誤りから回復した AST を含む。
+/// 名前解決まで進まなければ `resolved` は `None`、型検査まで進まなければ `types` は `None`。
+#[derive(Debug)]
+pub struct PartialProgram {
+    pub modules: ModuleTable,
+    pub asts: Vec<Module>,
+    pub comments: Vec<Vec<Comment>>,
+    pub resolved: Option<ResolveOutput>,
+    pub types: Option<TypeckOutput>,
 }
 
 impl CheckResult {
@@ -371,6 +407,7 @@ fn check_with_optional_externals(
             proof_steps: Default::default(),
             limits: None,
             typecheck_started: false,
+            ide: None,
         };
     }
     check_with_source_origin(
@@ -383,6 +420,8 @@ fn check_with_optional_externals(
             proof_attempts: false,
             capture_config: false,
             clock: None,
+            ide: false,
+            skip_external_check: false,
         },
         None,
         StdlibBodies::All,
@@ -467,6 +506,7 @@ pub fn check_with_details(
             limits: None,
             typecheck_started: false,
             program: None,
+            ide: None,
         },
         Err(error) => CheckResult {
             sources: Arc::new(SourceTable::new()),
@@ -482,6 +522,7 @@ pub fn check_with_details(
             limits: None,
             typecheck_started: false,
             program: None,
+            ide: None,
         },
     };
     (result, details)
@@ -678,6 +719,8 @@ fn check_stages_counted(
         capture_config,
         external_checker,
         clock,
+        ide,
+        skip_external_check,
     } = request;
     // 時計を渡したときだけ、段と本体の境で時計を読む（設計書 02-05「Check profiling」）。
     let check_timer = clock.map(check_profile::CheckTimer::new);
@@ -695,6 +738,7 @@ fn check_stages_counted(
         timer.stage(check_profile::CheckStage::Load, started);
     }
     details.config_snapshot = loaded.config_snapshot.take();
+    let imports_skipped_for_hashes = loaded.imports_skipped_for_hashes;
     let hidden_warnings: std::collections::BTreeSet<_> = loaded
         .modules
         .iter()
@@ -720,8 +764,16 @@ fn check_stages_counted(
         limits: None,
         typecheck_started: false,
         program: None,
+        ide: None,
     };
     append_stage(&mut result, loaded.diagnostics, &hidden_warnings);
+    // 段ごとに誤りで止まったときの表を、コードの探索の検査だけが受け取る。
+    let mut stopped: Option<(
+        crate::ide::Stage,
+        Option<ResolveOutput>,
+        Option<TypeckOutput>,
+    )> = None;
+    let mut index = None;
     if !result.diagnostics.iter().any(Diagnostic::is_error) {
         // 読み込みの誤りがあると設定表が不完全なため、成功時だけ選ぶ。
         // （設計書 02-01「Stage progression when errors are found」、02-05「Decision limits and steps accounting」）。
@@ -740,7 +792,13 @@ fn check_stages_counted(
         if let (Some(timer), Some(started)) = (timer, started) {
             timer.stage(check_profile::CheckStage::Resolve, started);
         }
-        if !result.diagnostics.iter().any(Diagnostic::is_error) {
+        if result.diagnostics.iter().any(Diagnostic::is_error) {
+            stopped = Some((crate::ide::Stage::Resolve, Some(resolved), None));
+        } else {
+            // 展開の前の索引は、コードの探索の検査だけが作る（`check`・`run`・`test` は費用を払わない）。
+            if ide {
+                index = Some(crate::ide::index::PreExpansionIndex::before_expansion(&ids));
+            }
             let started = timer.map(check_profile::CheckTimer::now);
             let diagnostics = source_location::expand(
                 &loaded.modules,
@@ -799,7 +857,10 @@ fn check_stages_counted(
                     FaultThread::Stage,
                 )),
             }
-            if !result.diagnostics.iter().any(Diagnostic::is_error)
+            // 型検査の誤りで止まった表は、外部の関数の照合より前の状態で残す。
+            let typecheck_failed = result.diagnostics.iter().any(Diagnostic::is_error);
+            if !typecheck_failed
+                && !skip_external_check
                 && resolved.externals.iter().next().is_some()
             {
                 if let Some(checker) = external_checker {
@@ -828,15 +889,43 @@ fn check_stages_counted(
                 }
             }
             if !result.diagnostics.iter().any(Diagnostic::is_error) {
+                // 止まった段の表を後で取り出す道と同じ値を、取り出して渡す。
                 result.program = Some(CheckedProgram {
-                    modules: loaded.modules,
-                    asts: loaded.asts,
-                    comments: loaded.comments,
+                    modules: std::mem::take(&mut loaded.modules),
+                    asts: std::mem::take(&mut loaded.asts),
+                    comments: std::mem::take(&mut loaded.comments),
                     resolved,
                     types,
                 });
+                if ide {
+                    result.ide = Some(Box::new(IdeStages {
+                        stage: crate::ide::Stage::Checked,
+                        imports_skipped_for_hashes,
+                        index: index.take(),
+                        partial: None,
+                    }));
+                }
+            } else {
+                // 外部の関数の照合の誤りも、型検査の表で答える（照合は表を変えない）。
+                stopped = Some((crate::ide::Stage::Typecheck, Some(resolved), Some(types)));
             }
         }
+    } else {
+        stopped = Some((crate::ide::Stage::Parse, None, None));
+    }
+    if ide && let Some((stage, resolved, types)) = stopped {
+        result.ide = Some(Box::new(IdeStages {
+            stage,
+            imports_skipped_for_hashes,
+            index,
+            partial: Some(PartialProgram {
+                modules: loaded.modules,
+                asts: loaded.asts,
+                comments: loaded.comments,
+                resolved,
+                types,
+            }),
+        }));
     }
     if let Some(timer) = check_timer {
         let (stages, wall_nanos, _) = timer.finish();
@@ -1480,6 +1569,8 @@ end function
                     proof_attempts: false,
                     capture_config: false,
                     clock: None,
+                    ide: false,
+                    skip_external_check: false,
                 },
                 None,
                 StdlibBodies::All,

@@ -1,0 +1,630 @@
+//! `benitoite ide` の引数の解釈、報告の共通の欄、ワークスペースの読み込みの試験。
+// テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::indexing_slicing,
+    clippy::arithmetic_side_effects
+)]
+
+use std::path::{Path, PathBuf};
+
+use benitoite_core::ide::{
+    LineColumn, Message, MessageKind, Related, SourcePosition, Stage, Status,
+};
+
+use super::args::{DEFAULT_LIMIT, Format, Operation, UsageError, parse_any};
+use super::report::{self, Page, Report};
+use super::workspace::{self, WORKSPACE_ENTRY_NAME};
+
+fn usage(args: &[&str]) -> UsageError {
+    parse_any(args).unwrap_err()
+}
+
+#[test]
+fn common_options_may_come_before_or_after_the_operation() {
+    let parsed = parse_any(&[
+        "--format=json",
+        "references",
+        "Lib.Price.total",
+        "--root=shop",
+    ])
+    .unwrap();
+    assert_eq!(parsed.operation, Operation::References);
+    assert_eq!(parsed.format, Format::Json);
+    assert_eq!(parsed.root, Some(PathBuf::from("shop")));
+    assert_eq!(parsed.arguments, ["Lib.Price.total"]);
+    assert_eq!((parsed.limit, parsed.offset), (DEFAULT_LIMIT, 0));
+    let parsed = parse_any(&["references", "--limit=5", "--offset=10", "x"]).unwrap();
+    assert_eq!((parsed.limit, parsed.offset), (5, 10));
+    assert_eq!(parsed.format, Format::Text);
+}
+
+#[test]
+fn operation_options_are_checked_per_operation() {
+    let parsed = parse_any(&["rename", "a.bnt:1:2", "n", "--apply", "--expect=sha256:00"]).unwrap();
+    assert!(parsed.flags.contains("--apply"));
+    assert_eq!(
+        parsed.values.get("--expect").map(String::as_str),
+        Some("sha256:00")
+    );
+    let parsed = parse_any(&["effects", "--depth=2", "--effect=Console.Write"]).unwrap();
+    assert_eq!(parsed.arguments, Vec::<String>::new());
+    assert_eq!(parsed.values.get("--depth").map(String::as_str), Some("2"));
+    let parsed = parse_any(&["doc", "", "List.*"]).unwrap();
+    assert_eq!(parsed.arguments, ["", "List.*"]);
+    // 一覧でない操作は --limit を受け付けない
+    assert_eq!(
+        usage(&["hover", "a.bnt:1:1", "--limit=3"]).detail,
+        "unknown option `--limit`"
+    );
+    assert_eq!(
+        usage(&["hover", "a.bnt:1:1", "--apply"]).detail,
+        "unknown option `--apply`"
+    );
+    assert_eq!(
+        usage(&["references", "x", "--group-by=file"]).detail,
+        "invalid value `file` for `--group-by`"
+    );
+    assert_eq!(
+        usage(&["search-type", "q", "--scope=everything"]).detail,
+        "invalid value `everything` for `--scope`"
+    );
+    assert_eq!(
+        usage(&["definition", "x", "--context=a"]).detail,
+        "invalid value `a` for `--context`"
+    );
+}
+
+#[test]
+fn values_are_written_only_with_an_equals_sign() {
+    let error = usage(&["--root", "shop", "outline"]);
+    assert_eq!(
+        error.detail,
+        "`--root` takes a value; write `--root=<value>`"
+    );
+    let error = usage(&["references", "x", "--group-by"]);
+    assert_eq!(
+        error.detail,
+        "`--group-by` takes a value; write `--group-by=<value>`"
+    );
+    let error = usage(&["rename", "a", "b", "--apply=yes"]);
+    assert_eq!(error.detail, "`--apply` does not take a value");
+    assert_eq!(
+        usage(&["references", "x", "--limit=0"]).detail,
+        "invalid value `0` for `--limit`"
+    );
+    assert_eq!(
+        usage(&["references", "x", "--offset=-1"]).detail,
+        "invalid value `-1` for `--offset`"
+    );
+    assert_eq!(
+        usage(&["outline", "--root="]).detail,
+        "invalid value `` for `--root`"
+    );
+}
+
+#[test]
+fn argument_counts_follow_the_operation() {
+    assert_eq!(
+        usage(&["references"]).detail,
+        "missing argument for `ide references`"
+    );
+    assert_eq!(
+        usage(&["rename", "a.bnt:1:1"]).detail,
+        "missing argument for `ide rename`"
+    );
+    assert_eq!(
+        usage(&["hover", "a", "b"]).detail,
+        "unexpected argument `b`"
+    );
+    assert_eq!(
+        usage(&["effects", "a", "b"]).detail,
+        "unexpected argument `b`"
+    );
+    assert!(parse_any(&["outline", "a", "b", "c"]).is_ok());
+    assert!(parse_any(&["diagnostics"]).is_ok());
+}
+
+#[test]
+fn the_first_error_is_kept_and_the_format_is_read_from_all_arguments() {
+    let error = usage(&["--bogus", "frobnicate", "--format=json"]);
+    assert_eq!(error.detail, "unknown option `--bogus`");
+    assert_eq!(error.format, Format::Json);
+    assert_eq!(error.operation, None);
+    assert!(!error.bad_format);
+    let error = usage(&["frobnicate", "--format=json"]);
+    assert_eq!(error.detail, "unknown `ide` operation `frobnicate`");
+    let error = usage(&["--format=json"]);
+    assert_eq!(error.detail, "missing `ide` operation");
+    let error = usage(&["hover", "--format=json"]);
+    assert_eq!(error.operation, Some(Operation::Hover));
+    let error = usage(&["hover", "--format=json", "--format=json"]);
+    assert_eq!(error.detail, "option `--format` may only be specified once");
+    // 書式の値そのものの誤りは、JSON にせず標準エラー出力に書く
+    let error = usage(&["--format=yaml", "hover", "x", "--bogus"]);
+    assert_eq!(error.detail, "invalid value `yaml` for `--format`");
+    assert!(error.bad_format);
+    assert_eq!(error.format, Format::Text);
+}
+
+#[test]
+fn operations_have_names_and_format_names() {
+    let names: Vec<_> = super::args::OPERATIONS
+        .iter()
+        .map(|operation| (operation.name(), operation.format_name()))
+        .collect();
+    assert_eq!(
+        names,
+        [
+            ("outline", "ideOutline"),
+            ("definition", "ideDefinition"),
+            ("references", "ideReferences"),
+            ("hover", "ideHover"),
+            ("doc", "ideDoc"),
+            ("diagnostics", "ideDiagnostics"),
+            ("effects", "ideEffects"),
+            ("obligations", "ideObligations"),
+            ("search-type", "ideSearchType"),
+            ("rename", "ideRename"),
+        ]
+    );
+    // この版はどの操作も答えないので、操作の名前も知らない名前として扱う
+    assert!(
+        super::args::OPERATIONS
+            .iter()
+            .all(|operation| !operation.implemented())
+    );
+    assert_eq!(Operation::from_name("outline"), None);
+}
+
+fn location(file: &str, line: u32, column: u32, offset: u32, width: u32) -> SourcePosition {
+    SourcePosition {
+        file: file.to_owned(),
+        start: LineColumn {
+            line,
+            column,
+            offset,
+        },
+        end: LineColumn {
+            line,
+            column: column.saturating_add(width),
+            offset: offset.saturating_add(width),
+        },
+    }
+}
+
+#[test]
+fn reports_have_every_common_field() {
+    let report = Report {
+        kind: "ideReferences",
+        status: Status::Ok,
+        complete: true,
+        stage: Some(Stage::Checked),
+        workspace: Some(report::WorkspaceSummary {
+            root: ".".to_owned(),
+            files: 2,
+            entries: vec![
+                report::EntrySummary {
+                    path: Some("main.bnt".to_owned()),
+                    stage: Stage::Checked,
+                },
+                report::EntrySummary {
+                    path: None,
+                    stage: Stage::Resolve,
+                },
+            ],
+            skipped: vec![report::Skipped {
+                path: "Dep/Foo.bnt".to_owned(),
+                reason: "dependencyAliasFailed",
+            }],
+        }),
+        target: serde_json::Value::Null,
+        results: Vec::new(),
+        summary: serde_json::Value::Null,
+        page: Some(Page {
+            offset: 0,
+            limit: 100,
+            total: 101,
+        }),
+        diagnostics: Vec::new(),
+        messages: Vec::new(),
+    };
+    let mut value = report.to_json();
+    let object = value.as_object_mut().unwrap();
+    assert!(
+        object
+            .remove("producer")
+            .is_some_and(|p| p["name"] == "benitoite")
+    );
+    assert_eq!(
+        value,
+        serde_json::json!({
+            "schemaVersion": 1, "kind": "ideReferences", "status": "ok", "complete": true,
+            "stage": "checked",
+            "workspace": {"root": ".", "files": 2,
+                "entries": [{"path": "main.bnt", "stage": "checked"}, {"path": null, "stage": "resolve"}],
+                "skipped": [{"path": "Dep/Foo.bnt", "reason": "dependencyAliasFailed"}]},
+            "target": null, "results": [], "summary": null,
+            "page": {"offset": 0, "limit": 100, "total": 101, "truncated": true},
+            "diagnostics": [], "messages": []
+        })
+    );
+}
+
+#[test]
+fn usage_reports_carry_one_positionless_diagnostic() {
+    let mut value = report::usage_report("ideUsage", "missing `ide` operation").to_json();
+    value.as_object_mut().unwrap().remove("producer");
+    assert_eq!(
+        value,
+        serde_json::json!({
+            "schemaVersion": 1, "kind": "ideUsage", "status": "usageError", "complete": false,
+            "stage": null, "workspace": null, "target": null, "results": [], "summary": null,
+            "page": null,
+            "diagnostics": [{"kind": "check", "severity": "error", "code": null,
+                "message": "missing `ide` operation", "primary": null, "secondary": [],
+                "notes": [], "helps": []}],
+            "messages": []
+        })
+    );
+    assert_eq!(report::exit_code(Status::UsageError), 2);
+    assert_eq!(report::exit_code(Status::QueryError), 2);
+    assert_eq!(report::exit_code(Status::CheckError), 2);
+    assert_eq!(report::exit_code(Status::InternalError), 3);
+    assert_eq!(report::exit_code(Status::Ok), 0);
+}
+
+fn not_found() -> Message {
+    let mut message = Message::new(
+        MessageKind::NotFound,
+        "cannot find `Price.totl` in the workspace".to_owned(),
+    );
+    message.related.push(Related {
+        location: Some(location("Lib/Price.bnt", 9, 17, 200, 5)),
+        label: "a similar name".to_owned(),
+    });
+    message
+        .help
+        .push("a similar name exists: `Lib.Price.total`".to_owned());
+    message
+}
+
+#[test]
+fn messages_have_a_kind_in_json_and_in_text() {
+    let mut message = not_found();
+    message.location = Some(location("main.bnt", 5, 23, 80, 5));
+    assert_eq!(
+        report::message_value(&message),
+        serde_json::json!({
+            "severity": "error", "kind": "notFound",
+            "message": "cannot find `Price.totl` in the workspace",
+            "location": {"file": "main.bnt", "start": {"line": 5, "column": 23, "offset": 80},
+                "end": {"line": 5, "column": 28, "offset": 85}, "label": ""},
+            "position": "main.bnt:5:23",
+            "related": [{"position": "Lib/Price.bnt:9:17",
+                "location": {"file": "Lib/Price.bnt", "start": {"line": 9, "column": 17, "offset": 200},
+                    "end": {"line": 9, "column": 22, "offset": 205}, "label": "a similar name"},
+                "label": "a similar name"}],
+            "help": ["a similar name exists: `Lib.Price.total`"]
+        })
+    );
+    assert_eq!(
+        report::message_text(&message),
+        "error(notFound): cannot find `Price.totl` in the workspace\n  --> main.bnt:5:23\n  = note: a similar name at Lib/Price.bnt:9:17\n  = help: a similar name exists: `Lib.Price.total`\n"
+    );
+    // 書き換えを拒む理由は `reason` の欄に入れる
+    let mut refused = Message::new(MessageKind::Unrenamable, "cannot rename".to_owned());
+    refused.reason = Some("functionContract");
+    let value = report::message_value(&refused);
+    assert_eq!(value["reason"], "functionContract");
+    assert_eq!(value["location"], serde_json::Value::Null);
+    assert!(not_found().location.is_none());
+    assert!(report::message_value(&not_found()).get("reason").is_none());
+    let warning = Message::new(MessageKind::StdlibPrefixedFile, "w".to_owned());
+    assert_eq!(
+        report::message_text(&warning),
+        "warning(stdlibPrefixedFile): w\n"
+    );
+}
+
+struct Scratch(PathBuf);
+
+impl Scratch {
+    fn new(tag: &str) -> Scratch {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_nanos());
+        let path = std::env::temp_dir().join(format!(
+            "benitoite-ide-{tag}-{}-{nanos}",
+            std::process::id()
+        ));
+        std::fs::create_dir(&path).unwrap();
+        Scratch(path)
+    }
+
+    fn write(&self, name: &str, text: &str) {
+        let path = self.0.join(name);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+}
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _result = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+const PRICE: &str = "public function withTax(price: Integer) -> Integer
+  return price
+end function
+";
+
+fn shop() -> Scratch {
+    let dir = Scratch::new("shop");
+    dir.write(
+        "main.bnt",
+        "import Lib.Price\n\nfunction main() -> Unit\n  bind x <- Price.withTax(price: 1)\n  ()\nend function\n",
+    );
+    dir.write("Lib/Price.bnt", PRICE);
+    dir.write(
+        "Lib/Report.bnt",
+        "public function report() -> Integer\n  return 1\nend function\n",
+    );
+    dir.write("Other/Price.bnt", PRICE);
+    dir.write(
+        "tests/price_test.bnt",
+        "import Lib.Price\n\n@test\nfunction taxed() -> Unit\n  bind x <- Price.withTax(price: 2)\n  ()\nend function\n",
+    );
+    dir.write(
+        "tools/report.bnt",
+        "language \"0.0.15\"\n\nfunction main() -> Unit\n  ()\nend function\n",
+    );
+    dir.write(
+        "Benitoite/Foo.bnt",
+        "function foo() -> Integer\n  return 1\nend function\n",
+    );
+    // パッケージの中のファイルは集めない（`test <dir>` と同じ）
+    dir.write(
+        "vendor/package.bnt",
+        "language \"0.0.15\"\npackage Vendor\nend package\n",
+    );
+    dir.write("vendor/Lib.bnt", PRICE);
+    dir
+}
+
+#[test]
+fn plans_split_module_files_from_entry_files() {
+    let dir = shop();
+    let plan = workspace::plan(Some(&dir.0)).unwrap();
+    assert_eq!(plan.files, 7);
+    let keys: Vec<_> = plan
+        .entries
+        .iter()
+        .map(|entry| entry.key.as_str())
+        .collect();
+    assert_eq!(
+        keys,
+        [
+            "Benitoite/Foo.bnt",
+            "main.bnt",
+            "tests/price_test.bnt",
+            "tools/report.bnt"
+        ]
+    );
+    let workspace = plan.workspace.as_ref().unwrap();
+    assert_eq!(
+        String::from_utf8(workspace.source.clone()).unwrap(),
+        "import Lib.Price as M1\nimport Lib.Report as M2\nimport Other.Price as M3\n"
+    );
+    assert_eq!(workspace.spec.path, dir.0.join(WORKSPACE_ENTRY_NAME));
+    let modules: Vec<_> = workspace
+        .imports
+        .iter()
+        .map(|import| {
+            (
+                import.alias.as_str(),
+                import.module.as_str(),
+                import.key.as_str(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        modules,
+        [
+            ("M1", "Lib.Price", "Lib/Price.bnt"),
+            ("M2", "Lib.Report", "Lib/Report.bnt"),
+            ("M3", "Other.Price", "Other/Price.bnt"),
+        ]
+    );
+    // 先頭の段が `Benitoite` のファイルは単独の入口として読み、先頭に警告を付ける
+    assert_eq!(plan.messages.len(), 1);
+    let warning = plan.messages.first().unwrap();
+    assert_eq!(warning.kind, MessageKind::StdlibPrefixedFile);
+    let expected = Path::new(&root_text(&dir)).join("Benitoite/Foo.bnt");
+    assert_eq!(
+        warning.location.as_ref().map(SourcePosition::position),
+        Some(format!("{}:1:1", expected.display()))
+    );
+}
+
+fn root_text(dir: &Scratch) -> String {
+    dir.0.display().to_string()
+}
+
+#[test]
+fn display_paths_follow_the_root_option() {
+    let dir = shop();
+    let plan = workspace::plan(Some(&dir.0)).unwrap();
+    assert_eq!(
+        plan.display("Lib/Price.bnt"),
+        dir.0.join("Lib/Price.bnt").display().to_string()
+    );
+    let main = plan
+        .entries
+        .iter()
+        .find(|entry| entry.key == "main.bnt")
+        .unwrap();
+    assert_eq!(
+        main.spec.display_name,
+        dir.0.join("main.bnt").display().to_string()
+    );
+    assert_eq!(main.spec.root, dir.0);
+    // `--root` を整えた字面に続ける（重なった `/` と途中の `.` を落とす）
+    let written = PathBuf::from(format!("{}/./", dir.0.display()));
+    let plan = workspace::plan(Some(&written)).unwrap();
+    assert_eq!(
+        plan.display("Lib/Price.bnt"),
+        dir.0.join("Lib/Price.bnt").display().to_string()
+    );
+}
+
+#[test]
+fn empty_projects_check_the_settings_with_an_empty_workspace_entry() {
+    let dir = Scratch::new("empty");
+    assert!(workspace::plan(Some(&dir.0)).unwrap().workspace.is_none());
+    dir.write(
+        "package.bnt",
+        "language \"0.0.15\"\npackage Shop\nend package\n",
+    );
+    let plan = workspace::plan(Some(&dir.0)).unwrap();
+    assert_eq!(plan.files, 0);
+    assert!(plan.entries.is_empty());
+    let workspace = plan.workspace.as_ref().unwrap();
+    assert!(workspace.source.is_empty());
+    let snapshots = workspace::check_all(&plan).unwrap();
+    assert_eq!(snapshots.len(), 1);
+    let snapshot = snapshots.first().unwrap();
+    assert_eq!(
+        snapshot.stage(),
+        Stage::Checked,
+        "{:?}",
+        snapshot.result.diagnostics
+    );
+}
+
+#[test]
+fn every_entry_program_is_checked_and_the_workspace_entry_is_last() {
+    let dir = shop();
+    let plan = workspace::plan(Some(&dir.0)).unwrap();
+    let snapshots = workspace::check_all(&plan).unwrap();
+    let entries: Vec<_> = snapshots.iter().map(|s| s.entry.as_deref()).collect();
+    assert_eq!(
+        entries,
+        [
+            Some("Benitoite/Foo.bnt"),
+            Some("main.bnt"),
+            Some("tests/price_test.bnt"),
+            Some("tools/report.bnt"),
+            None
+        ]
+    );
+    for snapshot in &snapshots {
+        // ヘッダを持つ別のスクリプトも入口なので E0909 にならない
+        assert_eq!(
+            snapshot.stage(),
+            Stage::Checked,
+            "{:?}",
+            snapshot.result.diagnostics
+        );
+    }
+    let workspace = snapshots.last().unwrap();
+    assert!(workspace.reads("Lib/Price.bnt"));
+    assert!(workspace.reads("Lib/Report.bnt"));
+    assert!(workspace.reads("Other/Price.bnt"));
+    assert!(!workspace.reads("main.bnt"));
+    let test = snapshots.get(2).unwrap();
+    assert!(test.reads("tests/price_test.bnt"));
+    assert!(test.reads("Lib/Price.bnt"));
+    assert!(!test.reads("Lib/Report.bnt"));
+}
+
+#[test]
+fn one_broken_entry_does_not_stop_the_others() {
+    let dir = shop();
+    dir.write("tools/report.bnt", "function main( -> Unit\n");
+    dir.write(
+        "Lib/Report.bnt",
+        "public function report() -> Integer\n  return missing\nend function\n",
+    );
+    let plan = workspace::plan(Some(&dir.0)).unwrap();
+    let snapshots = workspace::check_all(&plan).unwrap();
+    let stages: Vec<_> = snapshots.iter().map(|s| s.stage()).collect();
+    assert_eq!(
+        stages,
+        [
+            Stage::Checked,
+            Stage::Checked,
+            Stage::Checked,
+            Stage::Parse,
+            Stage::Resolve
+        ]
+    );
+}
+
+#[test]
+fn position_targets_name_workspace_files_from_the_working_directory() {
+    let dir = shop();
+    let plan = workspace::plan(Some(&dir.0)).unwrap();
+    let parent = dir.0.parent().unwrap();
+    let base = dir.0.file_name().unwrap().to_string_lossy().into_owned();
+    // `--root` を書いても、対象のパスは作業ディレクトリからの相対に読む
+    assert_eq!(
+        plan.target_file(parent, &format!("{base}/Lib/Price.bnt")),
+        Ok("Lib/Price.bnt".to_owned())
+    );
+    assert_eq!(
+        plan.target_file(parent, &format!("{base}/./tools/../main.bnt")),
+        Ok("main.bnt".to_owned())
+    );
+    assert_eq!(
+        plan.target_file(
+            Path::new("/"),
+            &dir.0.join("tests/price_test.bnt").display().to_string()
+        ),
+        Ok("tests/price_test.bnt".to_owned())
+    );
+    // 無いファイル、パッケージの中のファイル、根の外のファイル
+    for missing in ["Lib/Missing.bnt", "vendor/Lib.bnt", "../outside.bnt"] {
+        let path = format!("{base}/{missing}");
+        let error = plan.target_file(parent, &path).unwrap_err();
+        assert_eq!(error.kind, MessageKind::FileNotInWorkspace);
+        assert_eq!(
+            error.message,
+            format!("file `{path}` is not in the workspace")
+        );
+        assert_eq!(
+            error.help,
+            [format!(
+                "the workspace is the `.bnt` files under `{}`, collected as `benitoite test` collects a directory",
+                dir.0.display()
+            )]
+        );
+    }
+}
+
+#[test]
+fn positions_outside_the_file_are_reported() {
+    let dir = shop();
+    let plan = workspace::plan(Some(&dir.0)).unwrap();
+    let snapshots = workspace::check_all(&plan).unwrap();
+    let snapshot =
+        benitoite_core::ide::snapshot::program_for_file(&snapshots, "Lib/Price.bnt", true).unwrap();
+    assert_eq!(snapshot.entry, None);
+    let source = snapshot.source("Lib/Price.bnt").unwrap();
+    // 2 行目の `return` の `r`
+    assert_eq!(
+        workspace::Plan::check_position(source, "Lib/Price.bnt", 2, Some(3)).map(|pos| pos.0),
+        Ok(53)
+    );
+    let error = workspace::Plan::check_position(source, "Lib/Price.bnt", 2, Some(40)).unwrap_err();
+    assert_eq!(error.kind, MessageKind::NoNameAtPosition);
+    assert_eq!(
+        error.message,
+        "line 2, column 40 is outside `Lib/Price.bnt`"
+    );
+    let error = workspace::Plan::check_position(source, "Lib/Price.bnt", 9, None).unwrap_err();
+    assert_eq!(error.message, "line 9 is outside `Lib/Price.bnt`");
+}

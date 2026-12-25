@@ -150,6 +150,9 @@ pub struct LoadOutput {
     pub limits: LoadedLimits,
     /// 文書例を準備する場合だけ保持する。有効な設定を読み切れなければ再利用しない。
     pub config_snapshot: Option<settings::ConfigSnapshot>,
+    /// 依存のハッシュの照合に失敗したので、入口の `import` を読まなかったか（設計書 06-09「Dependency resolution」）。
+    /// 読み込みの振る舞いは変えず、判定の値を写すだけである
+    pub imports_skipped_for_hashes: bool,
 }
 
 use std::io;

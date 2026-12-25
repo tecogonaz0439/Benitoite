@@ -8,6 +8,7 @@ pub mod builtin_catalog;
 pub mod bytecode;
 pub mod diag;
 pub mod external_decl;
+pub mod ide;
 pub mod ir;
 pub mod modules;
 pub mod pipeline;
