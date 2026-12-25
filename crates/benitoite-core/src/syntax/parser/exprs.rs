@@ -8,7 +8,10 @@ use super::{
 };
 use crate::base::Span;
 use crate::diag::{DiagBuilder, DiagCode, Edit};
-use crate::syntax::{ast::*, token::TokenKind};
+use crate::syntax::{
+    ast::*,
+    token::{TokenKind, TokenValue},
+};
 
 #[derive(Clone, Copy)]
 enum Infix {
@@ -742,7 +745,21 @@ pub(super) fn parse_block(p: &mut Parser, depth: u32, end: BlockEnd) -> PResult<
     let start = p.pos;
     let mut stmts = Vec::new();
     let mut index = 0_usize;
-    while !block_end(p, end) && !p.aborted {
+    // 文の中で読み飛ばした `{` のうち、閉じがまだ来ていない数。
+    let mut stray_braces = 0_u32;
+    while !p.aborted {
+        if stray_braces > 0 && p.symbol("}") {
+            // 読み飛ばした `{` の閉じは、このブロックを閉じない。閉じると、続く文と
+            // `end` の語が外側で誤りになる（設計書 02-03「Error recovery」）。
+            foreign::report_stray_close(p);
+            p.advance();
+            stray_braces = stray_braces.saturating_sub(1);
+            p.skip_newlines();
+            continue;
+        }
+        if block_end(p, end) {
+            break;
+        }
         let from = p.pos;
         let saved = p.ctx;
         let open = p.blocks.len();
@@ -780,6 +797,7 @@ pub(super) fn parse_block(p: &mut Parser, depth: u32, end: BlockEnd) -> PResult<
             }
             p.recover(p.pos, Recovery::Line);
         }
+        stray_braces = stray_braces.saturating_add(unclosed_braces(p, from));
         p.skip_newlines();
     }
     Ok(finish_block(p, start, stmts))
@@ -858,6 +876,24 @@ fn push_expr_statement(p: &mut Parser, depth: u32, out: &mut Vec<Stmt>) -> PResu
 }
 fn push_expr(out: &mut Vec<Stmt>, expr: Expr) {
     out.push(Stmt::Expr(expr));
+}
+/// 一つの文として読んだ字句のうち、閉じの `}` が続かない `{` の数。篩の `{` と、`if` などが
+/// 開きとして読んだ `{` は同じ文の中で閉じるか、その構文の閉じの診断が扱う。
+fn unclosed_braces(p: &Parser, from: usize) -> u32 {
+    let mut open = 0_u32;
+    for token in p.tokens.get(from..p.pos).unwrap_or_default() {
+        if token.kind != TokenKind::BadSymbol {
+            continue;
+        }
+        if let TokenValue::Symbol(s) = &token.value {
+            if s == "{" {
+                open = open.saturating_add(1);
+            } else if s == "}" {
+                open = open.saturating_sub(1);
+            }
+        }
+    }
+    open
 }
 fn recover_statement(p: &mut Parser, start: usize, out: &mut Vec<Stmt>) {
     p.recover(start, Recovery::Line);

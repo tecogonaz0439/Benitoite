@@ -45,7 +45,7 @@
 //! |---|---|
 //! | 字句・名前 | `Parser::{peek, peek_kind, peek_nth_kind, at, advance, bump, eat, expect, expect_name, qual_name, word, symbol, skip_newlines, at_line_start}` |
 //! | 位置・ノード | `Parser::{node_id, span_from, empty_span, error_node_from, error_token_node, snippet}`, `snippet::snippet`, `exprs::{span_of, pattern_span}`, `name_of`, `literal_of` |
-//! | 診断・回復 | `Parser::{report, unexpected, recover}`, `Recovery`, `foreign::{report_symbol, report_unclaimed, operator, take_when, when_ahead, report_when, return_arrow}` |
+//! | 診断・回復 | `Parser::{report, unexpected, recover}`, `Recovery`, `foreign::{report_symbol, report_unclaimed, report_stray_close, operator, take_when, when_ahead, report_when, return_arrow}` |
 //! | 深さ・並び | `Parser::enter`, `child`, `nth_child`, `element_depth`, `comma_list`, `CommaList`, `comma_list_tail`, `patterns::PatternCounter::{new, next_depth}` |
 //! | 式・文・パターン・型 | `exprs::{parse_expr, parse_block, record_ahead}`, `exprs::BlockEnd`, `patterns::parse_pattern`, `types::{parse_type, parse_uses, parse_type_params, parse_alias_type_params}` |
 //! | 宣言・シグネチャ | `decls::{parse_function, parse_signature, parse_params}`, `decls::Signature`, `is_decl_start` |
@@ -2499,6 +2499,77 @@ mod tests {
             ),
             "{source}: {branch:?}"
         );
+    }
+
+    #[test]
+    fn unclosed_expression_brace_keeps_following_declarations() {
+        // 閉じの `}` が無い `{` でも、続く行と宣言を別に読む。閉じの無いことは `if` の
+        // E0214 の一つで示し、続く関数の本体と次の宣言には誤りを出さない。
+        let cases: &[(&str, &[DiagCode], &[&str])] = &[
+            (
+                "function f(x: Integer) -> Integer\n  if (x > 0) { return x\n  return 0\nend function\nfunction g() -> Unit\n  return ()\nend function\n",
+                &[DiagCode::E0212, DiagCode::E0214],
+                &["f", "g"],
+            ),
+            (
+                "function f(x: Integer) -> Integer\n  if (x > 0) { return x\n  return 0\nend function\nrecord Point\n  x: Integer\nend record\nfunction g() -> Unit\n  return ()\nend function\n",
+                &[DiagCode::E0212, DiagCode::E0214],
+                &["f", "Point", "g"],
+            ),
+            (
+                "function main() -> Unit\n  bind p <- Point { x: 1,\n    y: 2\n  ()\nend function\nfunction g() -> Unit\n  return ()\nend function\n",
+                &[DiagCode::E0212],
+                &["main", "g"],
+            ),
+            // 続く宣言の誤りは、その宣言の位置で一つだけ報告する。
+            (
+                "function f(x: Integer) -> Integer\n  if (x > 0) { return x\n  return 0\nend function\nfunction g() -> Integer\n  let y = 1\n  return y\nend function\n",
+                &[DiagCode::E0212, DiagCode::E0214, DiagCode::E0230],
+                &["f", "g"],
+            ),
+        ];
+        for (source, expected, names) in cases {
+            let out = user(source);
+            assert_eq!(codes(&out), *expected, "{source}: {:?}", out.diagnostics);
+            let declared: Vec<_> = out
+                .module
+                .decls
+                .iter()
+                .map(|decl| match &decl.item {
+                    Item::Fn(f) => f.name.text.as_str(),
+                    Item::Record(r) => r.name.text.as_str(),
+                    Item::Const(_)
+                    | Item::Data(_)
+                    | Item::Alias(_)
+                    | Item::ExternalType(_)
+                    | Item::Trait(_)
+                    | Item::Effect(_)
+                    | Item::Impl(_)
+                    | Item::Error(_) => panic!("{source}: unexpected item"),
+                })
+                .collect();
+            assert_eq!(declared, *names, "{source}");
+        }
+        // 閉じの `}` は、文の中で読み飛ばした `{` に対応させ、関数のブロックを閉じない。
+        // `end function` の案内と、続く `end` への E0201 を出さない。
+        for source in [
+            "function main() -> Unit\n  g() { bind y <- 1\n    return ()\n  }\nend function\nfunction h() -> Unit\n  return ()\nend function\n",
+            "function main() -> Unit\n  bind p <- Point { x: 1,\n    y: 2 }\n  ()\nend function\nfunction h() -> Unit\n  return ()\nend function\n",
+        ] {
+            let out = user(source);
+            assert_eq!(
+                codes(&out),
+                [DiagCode::E0212, DiagCode::E0212],
+                "{source}: {:?}",
+                out.diagnostics
+            );
+            assert!(
+                out.diagnostics[1].helps.is_empty(),
+                "{source}: {:?}",
+                out.diagnostics
+            );
+            assert_eq!(out.module.decls.len(), 2, "{source}: {:?}", out.module);
+        }
     }
 
     #[test]

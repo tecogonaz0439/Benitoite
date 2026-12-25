@@ -24,7 +24,7 @@ A `span` is a required field on every token and AST node ([Source management and
 
 The line-break resolution pass maintains the stack as follows.
 
-- A `{` immediately following a token that can end a type, and not immediately followed by a line break, end of file, lexical error, or `}`, is pushed as a refinement opener. The innermost refinement opener is closed by `}`. Line breaks inside refinements are not statement separators. This handling of `{` is solely for line-break resolution; whether it is accepted as a refinement is decided by the parser.
+- A `{` immediately following a token that can end a type, and not immediately followed by a line break, end of file, lexical error, or `}`, is pushed as a refinement opener. The innermost refinement opener is closed by `}`. Line breaks inside refinements are not statement separators. When the innermost entry is a refinement opener and the next line begins with a word that starts a statement or declaration (`return`, `bind`, `shadow`, `end`, `case`, a top-level declaration starter other than `record`, or `record` followed by an uppercase name), the opener is popped before that line break is resolved. A refinement predicate is an expression, so these words cannot continue it there, and an unclosed `{` therefore does not discard line breaks up to the end of the file. This handling of `{` is solely for line-break resolution; whether it is accepted as a refinement is decided by the parser.
 - Block-opening keywords (`lambda`, `if`, `match`, `with`, `block`, `lazy`, `handle`) are pushed and popped by the matching keyword immediately after `end`.
 - An `if` immediately following `else` is not pushed.
 - A `with` whose next token (ignoring line-break markers and comments) is `case` opens the branch list of `match` or `handle` and is not pushed; any other `with` opens a resource scope and is pushed. Because resolution runs after tokenization, the next token can be inspected ahead.
@@ -333,6 +333,8 @@ Error nodes are placed where syntax error recovery occurred. An AST containing e
 | Elements inside parentheses or brackets | Next `,` inside the same delimiters or the closing delimiter token |
 
 While skipping, the parser tracks open and closed parentheses/brackets as well as block-opening keywords (`if` except after `else`, `lambda`, `match`, `lazy`, `handle`) and closing `end`, ignoring tokens inside nested delimiters or blocks as skip targets.
+
+A `{` read as part of a block statement and not closed within that statement (for example `g() { ...` or `Point { x: 1, ...`, where no construct takes the brace as its block opener) is counted by the block. A later `}` in the same block is matched with it: the parser reports E0212 for that `}` without the suggestion to close a construct with `end`, consumes it, and continues the block. Without this, the `}` would close the enclosing function or construct and the following statements and `end` would be reported again at the outer level.
 
 [Provisional] To suppress cascading syntax errors from a single mistake, after reporting a syntax error the parser suppresses further syntax errors until at least one token is successfully consumed. Reporting of invalid-symbol error tokens is exempt from this suppression.
 

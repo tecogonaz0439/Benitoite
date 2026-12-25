@@ -80,6 +80,15 @@ pub fn resolve_newlines(tokens: Vec<Token>) -> Vec<Token> {
                 input.next();
             }
             let next = input.peek().map(|t| t.kind);
+            // 閉じの `}` が無い篩の `{` で、ファイルの終わりまで改行を捨てないようにする。
+            // 篩の述語の続きにならない語で次の行が始まれば、開きを閉じたものとして扱い、
+            // 続く文と宣言の区切りを残す（設計書 02-03「Error recovery」）。
+            if stack.last().is_some_and(|o| o.refinement_brace)
+                && starts_statement(input.peek().copied(), input.clone().nth(1))
+            {
+                stack.pop();
+                depth = stack.last().map_or(0, |o| o.depth);
+            }
             let in_parens = stack
                 .last()
                 .is_some_and(|o| matches!(o.kind, K::LParen | K::LBracket) || o.refinement_brace);
@@ -261,6 +270,34 @@ fn refinement_brace_ahead(previous: Option<&Token>, next: Option<&Token>) -> boo
             token.kind,
             TokenKind::LineBreak | TokenKind::Eof | TokenKind::Error
         ) && !symbol_is(token, "}")
+    })
+}
+
+/// 行の始めの字句が、式の続きでなく文か宣言を始めるか。篩の述語は式なので、最も内側の
+/// 開きが篩の `{` である位置にこれらの語は来ない（内側の `if`・`match`・`lambda` などは
+/// 別の開きとして積まれる）。`record` は小文字の名前にも使えるので、大文字の名前が続く
+/// 宣言の形に限る（01-01「Keywords」）。
+fn starts_statement(next: Option<&Token>, after: Option<&Token>) -> bool {
+    use TokenKind as K;
+    next.is_some_and(|token| {
+        matches!(
+            token.kind,
+            K::KwReturn
+                | K::KwBind
+                | K::KwShadow
+                | K::KwEnd
+                | K::KwCase
+                | K::KwImport
+                | K::KwPublic
+                | K::At
+                | K::KwFunction
+                | K::KwConst
+                | K::KwData
+                | K::KwType
+                | K::KwTrait
+                | K::KwImplement
+                | K::KwEffect
+        ) || (token.kind == K::KwRecord && after.is_some_and(|t| t.kind == K::UpperIdent))
     })
 }
 
@@ -576,6 +613,25 @@ mod tests {
             ("(a\n]\nb)\nnext", vec![3]),
             ("a)\nb]\nc\nend lambda\nd", vec![1, 2, 3, 4]),
             ("a ==\nb\n{\nc", vec![1, 2, 3]),
+        ] {
+            assert_newlines(src, &expected);
+        }
+        // 閉じの無い篩の `{` の後でも、文と宣言を始める語の前の改行を残す。
+        // 述語の続きの行（`n > 0}`）と、内側の括弧の中の行は今までどおり捨てる。
+        for (src, expected) in [
+            (
+                "if (x > 0) { return x\nreturn 0\nend function\nfunction g",
+                vec![1, 2, 3],
+            ),
+            (
+                "Point { x: 1,\ny: 2\n()\nend function\nfunction g",
+                vec![3, 4],
+            ),
+            ("f(x: Integer{n |\nn > 0}) -> Integer\nreturn x", vec![2]),
+            ("T{n | f(a,\nreturn)}\nx", vec![2]),
+            ("T{n | n\nrecord}\nreturn x", vec![2]),
+            ("T{n | n\nrecord Point\nx", vec![1, 2]),
+            ("T{n | n\n@test\nx", vec![1, 2]),
         ] {
             assert_newlines(src, &expected);
         }
