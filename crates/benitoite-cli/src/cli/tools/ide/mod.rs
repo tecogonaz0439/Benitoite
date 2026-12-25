@@ -31,8 +31,14 @@ pub mod text {
     pub const LINE_OUTSIDE_FILE: &str = "line {line} is outside `{path}`";
     pub const RELOCATED_FROM_WORKSPACE_ENTRY: &str =
         "reported when `ide` read every module of the workspace";
-    pub const HASH_MISMATCH_NOTE: &str =
+    pub const HASH_MISMATCH_NOTE_ONE: &str =
+        "`ide` did not read the module files of the workspace ({count} file)";
+    pub const HASH_MISMATCH_NOTE_MANY: &str =
         "`ide` did not read the module files of the workspace ({count} files)";
+    /// 仮の入口だけから出た重複の `implement`（E0702）に添える注記。入口のファイルのどれもが
+    /// 二つの実装を同時に読まないので、`run` と `check` では出ない誤りである
+    pub const WORKSPACE_ENTRY_ONLY: &str =
+        "reported only when `ide` read every module of the workspace";
     pub const DEPENDENCY_ALIAS_FAILED: &str =
         "dependency `{alias}` could not be loaded, so this file was not read";
     pub const STDLIB_PREFIXED_FILE: &str = "module names starting with `Benitoite` refer to the standard library, so this file cannot be imported";
@@ -48,7 +54,11 @@ pub mod text {
     /// `diagnostics` のテキストの形式の、最後の段まで検査しなかったプログラムがあるときの行
     pub const DIAGNOSTICS_INCOMPLETE: &str = "note: {count} of {programs} programs stopped before the last stage (earliest: `{stage}`), so diagnostics of later stages are missing\n";
     /// `diagnostics` のテキストの形式の、最後の件数の行
-    pub const DIAGNOSTICS_SUMMARY: &str = "diagnostics: {errors} errors, {warnings} warnings\n";
+    pub const DIAGNOSTICS_SUMMARY: &str = "diagnostics: {errors}, {warnings}\n";
+    pub const ERRORS_ONE: &str = "{count} error";
+    pub const ERRORS_MANY: &str = "{count} errors";
+    pub const WARNINGS_ONE: &str = "{count} warning";
+    pub const WARNINGS_MANY: &str = "{count} warnings";
 }
 
 /// `benitoite ide` の後の引数を解釈して実行し、終了状態を返す。

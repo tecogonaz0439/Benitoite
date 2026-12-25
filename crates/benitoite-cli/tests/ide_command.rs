@@ -12,13 +12,15 @@
 //! - `stderr`（任意）: 期待する標準エラー出力の文字列。無ければ空
 //! - `stdout` と `stdout.json` の両方があるときは二度走らせる。一度目は `args` のままテキストの形式で
 //!   `stdout`・`stderr`・`status` と比べ、二度目は `args` に `--format=json` を足して `stdout.json`・
-//!   `stderr.json`（無ければ空）・`status.json`（無ければ `status`）と比べる
+//!   `stderr.json`（無ければ空）・`status.json`（無ければ `status`）と比べる。このとき `args` に
+//!   `--format=` があれば事例の誤りとする
 //! - `links`（任意）: ワークスペースに作るシンボリックリンク。一行に `<リンクのパス>\t<指す先>`。
 //!   Unix でだけ作り、ほかの OS では事例を飛ばす
 //! - `sparse`（任意）: ワークスペースに作る中身の無いファイル。一行に `<パス>\t<バイト数>`
 //!   （大きさの上限を超えるファイルを、ディスクを使わずに作る）
 //!
-//! 出力の中の一時ディレクトリのパスは `<ws>` に置き換えてから比べる。
+//! 出力の中の一時ディレクトリのパスは `<ws>` に置き換えてから比べる。標準出力を文字列として比べるときに
+//! 出力が `producer` を持つ JSON なら、事例の誤りとする（版とビルドで変わる欄を比べないため）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 #![allow(
     clippy::unwrap_used,
@@ -31,17 +33,21 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 struct TestDirectory(PathBuf);
 
 impl TestDirectory {
     fn new(tag: &str) -> TestDirectory {
+        // 同じプロセスの中で続けて作っても名前が重ならないよう、時刻に連番を足す
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let serial = NEXT.fetch_add(1, Ordering::Relaxed);
         let timestamp = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map_or(0, |duration| duration.as_nanos());
         let path = std::env::temp_dir().join(format!(
-            "benitoite-ide-command-{tag}-{}-{timestamp}",
+            "benitoite-ide-command-{tag}-{}-{timestamp}-{serial}",
             std::process::id()
         ));
         fs::create_dir(&path).unwrap();
@@ -137,6 +143,11 @@ fn run_case(case: &Path) -> Vec<String> {
     let both = case.join("stdout").is_file() && case.join("stdout.json").is_file();
     let mut failures = Vec::new();
     if both {
+        if args.iter().any(|arg| arg.starts_with("--format=")) {
+            failures.push(format!(
+                "{name}: args has --format= though both stdout and stdout.json are saved"
+            ));
+        }
         let mut json_args = args.clone();
         json_args.push("--format=json".to_owned());
         failures.extend(run_once(
@@ -239,6 +250,13 @@ fn run_once(case: &Path, name: &str, args: &[String], expected: Expected) -> Vec
             Err(error) => failures.push(format!("{name}: stdout is not JSON ({error}): {stdout}")),
         }
     } else {
+        if serde_json::from_str::<serde_json::Value>(&stdout)
+            .is_ok_and(|value| value.get("producer").is_some())
+        {
+            failures.push(format!(
+                "{name}: stdout is a JSON report; save it as stdout.json to leave out producer"
+            ));
+        }
         let expected = expected.stdout.unwrap_or_default();
         if stdout != expected {
             failures.push(format!("{name}: stdout\n{stdout}\nexpected\n{expected}"));
@@ -258,4 +276,56 @@ fn saved_cases_match() {
     assert!(!cases.is_empty());
     let failures: Vec<String> = cases.iter().flat_map(|case| run_case(case)).collect();
     assert!(failures.is_empty(), "{}", failures.join("\n\n"));
+}
+
+// 検査の中の panic（開発用の設定 `BENITOITE_DEV_PANIC=check`）は、処理を終わらせずに内部の誤りの報告にする。
+// JSON は、使い方の誤りと同じく `results` を空、`page` を null にし、誤りを `diagnostics` に入れる。
+#[test]
+fn a_panic_in_the_checks_is_an_internal_error() {
+    let dir = TestDirectory::new("panic");
+    fs::write(
+        dir.0.join("main.bnt"),
+        "function main() -> Unit\n  ()\nend function\n",
+    )
+    .unwrap();
+    let run = |format: Option<&str>| {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_benitoite"));
+        command
+            .env("BENITOITE_DEV_PANIC", "check")
+            .env_remove("BENITOITE_DEV_IO_MODE")
+            .env("NO_COLOR", "1")
+            .current_dir(&dir.0)
+            .args(["ide", "diagnostics"]);
+        if let Some(format) = format {
+            command.arg(format);
+        }
+        command.output().unwrap()
+    };
+    let output = run(Some("--format=json"));
+    assert_eq!(output.status.code(), Some(3), "{output:?}");
+    assert!(output.stderr.is_empty(), "{output:?}");
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["kind"], "ideDiagnostics", "{report}");
+    assert_eq!(report["status"], "internalError", "{report}");
+    assert_eq!(report["complete"], false, "{report}");
+    assert_eq!(report["results"], serde_json::json!([]), "{report}");
+    assert!(report["page"].is_null(), "{report}");
+    assert!(report["workspace"].is_null(), "{report}");
+    let diagnostics = report["diagnostics"].as_array().unwrap();
+    assert_eq!(diagnostics.len(), 1, "{report}");
+    assert_eq!(diagnostics[0]["kind"], "internal", "{report}");
+    assert!(
+        diagnostics[0]["notes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|note| note.as_str().unwrap().contains("BENITOITE_DEV_PANIC=check")),
+        "{report}"
+    );
+    let output = run(None);
+    assert_eq!(output.status.code(), Some(3), "{output:?}");
+    assert!(output.stdout.is_empty(), "{output:?}");
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.starts_with("internal error"), "{stderr}");
+    assert!(stderr.contains("BENITOITE_DEV_PANIC=check"), "{stderr}");
 }

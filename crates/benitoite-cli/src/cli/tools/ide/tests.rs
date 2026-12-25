@@ -944,16 +944,20 @@ fn errors_of_the_workspace_entry_move_to_the_module_file() {
     };
     let moved = workspace::Relocation::Moved {
         key: "Lib/Price.bnt".to_owned(),
-        position: benitoite_core::ide::SourcePosition {
-            file: plan.display("Lib/Price.bnt"),
-            start,
-            end: start,
-        },
         note: super::text::RELOCATED_FROM_WORKSPACE_ENTRY,
     };
     assert!(
         handled.contains(&(Some(DiagCode::E0318), moved)),
         "{handled:?}"
+    );
+    // 移した先の位置は、そのファイルの先頭である
+    assert_eq!(
+        plan.moved_position("Lib/Price.bnt"),
+        benitoite_core::ide::SourcePosition {
+            file: plan.display("Lib/Price.bnt"),
+            start,
+            end: start,
+        }
     );
     assert!(
         handled.iter().all(|(code, handling)| match code {
@@ -961,5 +965,36 @@ fn errors_of_the_workspace_entry_move_to_the_module_file() {
             _ => *handling == workspace::Relocation::Kept,
         }),
         "{handled:?}"
+    );
+}
+
+// テキストの集計とハッシュの不一致の注記は、数が 1 のときだけ単数の語にする。
+#[test]
+fn counts_in_texts_are_singular_only_for_one() {
+    use super::diagnostics::counted;
+    use super::text::{ERRORS_MANY, ERRORS_ONE, WARNINGS_MANY, WARNINGS_ONE};
+    assert_eq!(counted(0, ERRORS_ONE, ERRORS_MANY), "0 errors");
+    assert_eq!(counted(1, ERRORS_ONE, ERRORS_MANY), "1 error");
+    assert_eq!(counted(2, ERRORS_ONE, ERRORS_MANY), "2 errors");
+    assert_eq!(counted(1, WARNINGS_ONE, WARNINGS_MANY), "1 warning");
+    assert_eq!(counted(3, WARNINGS_ONE, WARNINGS_MANY), "3 warnings");
+    let dir = Scratch::new("one-file");
+    dir.write(
+        "deps/dep/package.bnt",
+        "language \"0.0.15\"\npackage Sample\nend package\n",
+    );
+    dir.write(
+        "package.bnt",
+        &format!(
+            "dependency Dep\npath \"deps/dep\"\nhash \"sha256:{}\"\nend dependency\n",
+            "0".repeat(64)
+        ),
+    );
+    dir.write("Lib/Price.bnt", PRICE);
+    let plan = workspace::plan(Some(&dir.0)).unwrap();
+    let snapshots = workspace::check_all(&plan).unwrap();
+    assert_eq!(
+        plan.skipped_after_check(&snapshots).hash_note.as_deref(),
+        Some("`ide` did not read the module files of the workspace (1 file)")
     );
 }

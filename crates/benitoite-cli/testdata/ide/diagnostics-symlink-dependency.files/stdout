@@ -1,0 +1,14 @@
+error[E0921]: `Lib/Slug.bnt` belongs to the dependency `Textkit` and cannot be imported as a root module
+  --> main.bnt:1:8
+   |
+ 1 | import Lib.Slug
+   |        ^^^^^^^^ use the dependency alias
+   |
+   = note: package: `Textkit`
+   = help: write `import Textkit.Slug`
+   |
+ 1 | import Textkit.Slug
+   |        ~~~~~~~~~~~~
+
+note: 1 of 2 programs stopped before the last stage (earliest: `parse`), so diagnostics of later stages are missing
+diagnostics: 1 error, 0 warnings

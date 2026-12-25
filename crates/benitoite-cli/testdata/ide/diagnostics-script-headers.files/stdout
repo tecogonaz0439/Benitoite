@@ -1,0 +1,8 @@
+error[E0909]: `language` can be written only at the start of the starting file or in `package.bnt`
+  --> Lib/Helper.bnt:1:1
+   |
+ 1 | language "0.0.15"
+   | ^^^^^^^^
+
+note: 1 of 3 programs stopped before the last stage (earliest: `parse`), so diagnostics of later stages are missing
+diagnostics: 1 error, 0 warnings

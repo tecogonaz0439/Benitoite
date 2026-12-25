@@ -6,10 +6,56 @@
   "page": {
     "limit": 100,
     "offset": 0,
-    "total": 1,
+    "total": 2,
     "truncated": false
   },
   "results": [
+    {
+      "code": "E0401",
+      "entries": [
+        null,
+        "tests/price_test.bnt"
+      ],
+      "fileKey": "Lib/Price.bnt",
+      "helps": [],
+      "kind": "check",
+      "message": "mismatched types",
+      "notes": [
+        "the returned value must match the declared return type"
+      ],
+      "primary": {
+        "end": {
+          "column": 16,
+          "line": 9,
+          "offset": 243
+        },
+        "file": "Lib/Price.bnt",
+        "label": "expected `Integer`, found `String`",
+        "start": {
+          "column": 10,
+          "line": 9,
+          "offset": 237
+        }
+      },
+      "relocatedFrom": null,
+      "secondary": [
+        {
+          "end": {
+            "column": 36,
+            "line": 8,
+            "offset": 227
+          },
+          "file": "Lib/Price.bnt",
+          "label": "expected because of this",
+          "start": {
+            "column": 29,
+            "line": 8,
+            "offset": 220
+          }
+        }
+      ],
+      "severity": "error"
+    },
     {
       "code": "E0401",
       "entries": [
@@ -69,7 +115,7 @@
       },
       {
         "path": null,
-        "stage": "checked"
+        "stage": "typecheck"
       }
     ],
     "files": 2,

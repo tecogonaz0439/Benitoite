@@ -6,10 +6,11 @@
 //! プログラムを正とし、同じ段なら、モジュールのファイルでは仮の入口を、入口のファイルでは
 //! そのファイル自身のプログラムを正とする。
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::PathBuf;
 
 use crate::base::FileId;
-use crate::modules::{ModuleKind, ModuleTable};
+use crate::modules::{DependencyPackage, ModuleInfo, ModuleKind, ModuleTable};
 use crate::pipeline::CheckResult;
 
 use super::Stage;
@@ -21,40 +22,75 @@ pub struct Snapshot {
     pub entry: Option<String>,
     /// コードの探索の検査（`CheckRequest::ide`）の結果
     pub result: CheckResult,
-    /// このプログラムが読んだワークスペースのファイルの鍵 → ファイルの ID
+    /// このプログラムが読んだワークスペースのファイルと標準ライブラリのファイルの鍵 → ファイルの ID
     pub files: BTreeMap<String, FileId>,
+    /// 読んだ全てのファイルの ID → ファイルの鍵（`files` のファイルに加え、根の設定のファイルと
+    /// 依存のパッケージのファイル）
+    pub keys: BTreeMap<FileId, FileKey>,
 }
 
 /// 標準ライブラリのファイルの鍵の接頭辞。
 pub const STDLIB_KEY_PREFIX: &str = "stdlib:";
 
+/// 依存のパッケージのファイルの鍵の接頭辞。
+pub const DEPENDENCY_KEY_PREFIX: &str = "dep:";
+
+/// 根の設定のファイルの鍵（根からのパス）。
+pub const CONFIG_KEY: &str = "package.bnt";
+
+/// 結果を合わせるときのファイルの鍵。
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Debug)]
+pub enum FileKey {
+    /// ワークスペースのファイル（根からの正規化した相対パス）、標準ライブラリ（`stdlib:<モジュール>`）、
+    /// 根の設定のファイル（`package.bnt`）
+    Plain(String),
+    /// 依存のパッケージのファイル
+    Dependency(DependencyFile),
+}
+
+/// 依存のパッケージのファイル一つの鍵。合わせるときは正規化した根で比べるので、別名やパッケージの
+/// 名前が入口ごとに違っても、同じファイルは同じ鍵になる。
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Debug)]
+pub struct DependencyFile {
+    /// パッケージの名前（設定に `package` の宣言が無ければ依存の別名）
+    pub package: String,
+    /// 依存の根の正規化したパス
+    pub root: PathBuf,
+    /// 依存の根からの相対パス（`/` でつなぐ）
+    pub path: String,
+}
+
 impl Snapshot {
-    /// 検査の結果から、読んだファイルの鍵の表を作る。ワークスペースのモジュールのファイルの鍵は、
-    /// モジュールの名前の段を `/` でつなぎ `.bnt` を足したものである（`import` の探索は名前の段と
-    /// ファイルの名前の大文字と小文字まで照合するので、名前からパスが一つに決まる）。
+    /// 検査の結果から、読んだファイルの鍵の表を作る。鍵の作り方は [`module_key`] の一か所で決める。
     pub fn new(entry: Option<String>, result: CheckResult) -> Self {
         let mut files = BTreeMap::new();
+        let mut keys = BTreeMap::new();
         if let Some(modules) = module_table(&result) {
+            let dependencies = result.ide.as_ref().map(|ide| &ide.dependency_files);
             for module in &modules.modules {
-                let key = match module.kind {
-                    ModuleKind::Entry => entry.clone(),
-                    ModuleKind::User => Some(format!("{}.bnt", module.name.0.join("/"))),
-                    ModuleKind::Prelude | ModuleKind::Stdlib => {
-                        Some(format!("{STDLIB_KEY_PREFIX}{}", module.name.dotted()))
-                    }
-                    // 設定のファイルと依存のパッケージの鍵は、それを読む操作を足すときに決める。
-                    ModuleKind::Config | ModuleKind::PackageConfig | ModuleKind::Package => None,
+                let Some(key) = module_key(entry.as_deref(), module, dependencies) else {
+                    continue;
                 };
-                if let Some(key) = key {
-                    files.insert(key, module.id.file());
+                // 名前と位置の対象を引く表には、ワークスペースと標準ライブラリのファイルだけを置く
+                if let FileKey::Plain(text) = &key
+                    && module.kind != ModuleKind::Config
+                {
+                    files.insert(text.clone(), module.id.file());
                 }
+                keys.insert(module.id.file(), key);
             }
         }
         Self {
             entry,
             result,
             files,
+            keys,
         }
+    }
+
+    /// ファイルの鍵。鍵の分からないファイルなら `None`。
+    pub fn file_key(&self, file: FileId) -> Option<&FileKey> {
+        self.keys.get(&file)
     }
 
     /// 検査が進んだ最後の段。
@@ -88,6 +124,87 @@ impl Snapshot {
         self.files
             .get(key)
             .and_then(|file| self.result.sources.get(*file))
+    }
+}
+
+/// モジュール一つのファイルの鍵。ワークスペースのモジュールのファイルの鍵は、モジュールの名前の段を
+/// `/` でつなぎ `.bnt` を足したものである（`import` の探索は名前の段とファイルの名前の大文字と小文字まで
+/// 照合するので、名前からパスが一つに決まる）。依存のモジュールのファイルの名前は依存の別名で始まるので、
+/// 別名を除いた段を依存の根からのパスにする。
+fn module_key(
+    entry: Option<&str>,
+    module: &ModuleInfo,
+    dependencies: Option<&BTreeMap<crate::base::ModuleId, DependencyPackage>>,
+) -> Option<FileKey> {
+    let joined = |segments: &[String]| segments.join("/");
+    match module.kind {
+        ModuleKind::Entry => entry.map(|entry| FileKey::Plain(entry.to_owned())),
+        ModuleKind::User => Some(FileKey::Plain(format!("{}.bnt", joined(&module.name.0)))),
+        ModuleKind::Prelude | ModuleKind::Stdlib => Some(FileKey::Plain(format!(
+            "{STDLIB_KEY_PREFIX}{}",
+            module.name.dotted()
+        ))),
+        ModuleKind::Config => Some(FileKey::Plain(CONFIG_KEY.to_owned())),
+        ModuleKind::PackageConfig | ModuleKind::Package => {
+            let package = dependencies?.get(&module.id)?;
+            let path = if module.kind == ModuleKind::PackageConfig {
+                CONFIG_KEY.to_owned()
+            } else {
+                format!("{}.bnt", joined(module.name.0.get(1..).unwrap_or(&[])))
+            };
+            Some(FileKey::Dependency(DependencyFile {
+                package: package
+                    .package_name
+                    .clone()
+                    .unwrap_or_else(|| package.alias.clone()),
+                root: package.root.clone(),
+                path,
+            }))
+        }
+    }
+}
+
+/// JSON の `fileKey` に書くファイルの鍵の文字列。依存のファイルは `dep:<パッケージの名前>/<依存の根からの
+/// パス>` とし、ワークスペースの全てのプログラムで同じパッケージの名前に異なる正規化した根が結び付く
+/// ときだけ、根の辞書順の番号で `dep:<名前>#1/<パス>`・`dep:<名前>#2/<パス>` と分ける（絶対のパスを出さない）。
+#[derive(Clone, PartialEq, Eq, Debug, Default)]
+pub struct FileKeyNames {
+    /// 名前のぶつかる依存の根 → 番号（1 から数える）
+    numbers: BTreeMap<PathBuf, usize>,
+}
+
+impl FileKeyNames {
+    /// 全てのプログラムが読んだ依存の根から、ぶつかる名前の番号を決める。
+    pub fn new(snapshots: &[Snapshot]) -> Self {
+        let mut roots: BTreeMap<&str, BTreeSet<&PathBuf>> = BTreeMap::new();
+        for snapshot in snapshots {
+            for key in snapshot.keys.values() {
+                if let FileKey::Dependency(file) = key {
+                    roots.entry(&file.package).or_default().insert(&file.root);
+                }
+            }
+        }
+        let mut numbers = BTreeMap::new();
+        for roots in roots.values().filter(|roots| roots.len() > 1) {
+            for (index, root) in roots.iter().enumerate() {
+                numbers.insert((*root).clone(), index.saturating_add(1));
+            }
+        }
+        Self { numbers }
+    }
+
+    /// 鍵の文字列。
+    pub fn name(&self, key: &FileKey) -> String {
+        match key {
+            FileKey::Plain(text) => text.clone(),
+            FileKey::Dependency(file) => match self.numbers.get(&file.root) {
+                Some(number) => format!(
+                    "{DEPENDENCY_KEY_PREFIX}{}#{number}/{}",
+                    file.package, file.path
+                ),
+                None => format!("{DEPENDENCY_KEY_PREFIX}{}/{}", file.package, file.path),
+            },
+        }
     }
 }
 

@@ -679,7 +679,8 @@ pub fn execute(command: Command, env: CliEnv) -> u8 {
                     "importRoot": [1],
                     "httpProxy": [1],
                     "runProfile": [1],
-                    "checkProfile": [1]
+                    "checkProfile": [1],
+                    "ideDiagnostics": [1]
                 },
                 "loaderEnvironment": {
                     "schemaVersion": 1,

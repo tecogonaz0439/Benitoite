@@ -314,6 +314,9 @@ pub struct IdeStages {
     pub imports_skipped_for_hashes: bool,
     /// 入口の依存のうち読み込みに失敗した別名。この別名で始まる `import` は読まれない
     pub failed_dependency_aliases: std::collections::BTreeSet<String>,
+    /// 依存のパッケージのファイル（設定のファイルとモジュールのファイル）のモジュールの ID → そのパッケージ。
+    /// 依存のファイルの鍵を作るために読み込みの値を写す
+    pub dependency_files: std::collections::BTreeMap<ModuleId, crate::modules::DependencyPackage>,
     /// 展開の前の索引。名前解決まで進んだときだけ `Some`（名前解決の誤りで止まったときも作る）
     pub index: Option<crate::ide::index::PreExpansionIndex>,
     /// 誤りがあったときの表。誤りが無ければ `None`（表は `CheckResult::program` にある）
@@ -706,6 +709,20 @@ pub fn check_stages(entry: &EntrySpec, fs: &dyn ModuleFs, opts: CheckOptions) ->
     )
 }
 
+// 依存のパッケージのファイルごとに、そのパッケージを引く表（コードの探索の検査だけが作る）。
+// 依存の設定のファイルは自身の ID で、依存のモジュールのファイルは持ち主の設定のファイルの ID で引く。
+fn ide_dependency_files(
+    loaded: &crate::modules::LoadOutput,
+) -> std::collections::BTreeMap<ModuleId, crate::modules::DependencyPackage> {
+    let mut files = loaded.dependency_packages.clone();
+    for (module, owner) in &loaded.limits.dependency_owners {
+        if let Some(package) = loaded.dependency_packages.get(owner) {
+            files.insert(*module, package.clone());
+        }
+    }
+    files
+}
+
 fn check_stages_counted(
     entry: &EntrySpec,
     fs: &dyn ModuleFs,
@@ -742,6 +759,11 @@ fn check_stages_counted(
     details.config_snapshot = loaded.config_snapshot.take();
     let imports_skipped_for_hashes = loaded.imports_skipped_for_hashes;
     let mut failed_dependency_aliases = std::mem::take(&mut loaded.failed_dependency_aliases);
+    let mut dependency_files = if ide {
+        ide_dependency_files(&loaded)
+    } else {
+        std::collections::BTreeMap::new()
+    };
     let hidden_warnings: std::collections::BTreeSet<_> = loaded
         .modules
         .iter()
@@ -913,6 +935,7 @@ fn check_stages_counted(
                         stage: crate::ide::Stage::Checked,
                         imports_skipped_for_hashes,
                         failed_dependency_aliases: std::mem::take(&mut failed_dependency_aliases),
+                        dependency_files: std::mem::take(&mut dependency_files),
                         index: index.take(),
                         partial: None,
                     }));
@@ -930,6 +953,7 @@ fn check_stages_counted(
             stage,
             imports_skipped_for_hashes,
             failed_dependency_aliases,
+            dependency_files,
             index,
             partial: Some(PartialProgram {
                 modules: loaded.modules,

@@ -1,20 +1,21 @@
 //! ワークスペースの全ての入口のプログラムの診断を一つの一覧に合わせる（`benitoite ide diagnostics`）。
 //!
 //! 同じモジュールのファイルを二つ以上のプログラムが読むと、同じ診断がプログラムごとに出る。番号は
-//! プログラムごとに違うので、符号・重さ・主の位置（ファイルの鍵とバイトの範囲）・文言が全て同じ診断を
-//! 一つにまとめ、元になったプログラム（入口のファイルの鍵。全てのモジュールのファイルを読む仮の入口は
-//! `None`）を `entries` として添える。注記はまとめた診断の全ての注記を、重ねずに順に残す。
+//! プログラムごとに違うので、符号・重さ・主の位置（ファイルの鍵とバイトの範囲）・文言・主の位置のラベル・
+//! 移したかが全て同じ診断を一つにまとめ、元になったプログラム（入口のファイルの鍵。全てのモジュールの
+//! ファイルを読む仮の入口は `None`）を `entries` として添える。型の表示のようにラベルにだけ違いの出る
+//! 診断（E0401 の文言は固定で、型はラベルにある）は、入口ごとの違いを潰さないよう別の結果として残す。
+//! 注記は鍵に入れず、まとめた診断の全ての注記を重ねずに順に残す。
 //!
 //! 仮の入口を指す診断をどう扱うか（捨てる、`ide` の不具合にする、モジュールのファイルへ移す）は、
 //! 仮の入口を作った側（CLI）が決めて渡す。
 
 use std::collections::BTreeMap;
 
-use crate::base::{BytePos, FileId};
+use crate::base::BytePos;
 use crate::diag::{Diagnostic, ReportKind, Severity};
-use crate::modules::ModuleKind;
 
-use super::snapshot::Snapshot;
+use super::snapshot::{FileKey, FileKeyNames, Snapshot};
 
 /// 一つの診断の扱い。
 #[derive(Clone, PartialEq, Eq, Debug)]
@@ -25,7 +26,7 @@ pub enum Handling {
     Drop,
     /// `ide` が作った文の誤り。示したうえで、報告を処理系の不具合にする
     Internal,
-    /// 主の位置をファイル `key` の先頭へ移し、注記 `note` を添える
+    /// 主の位置をワークスペースのファイル `key`（根からの相対パス）の先頭へ移し、注記 `note` を添える
     Move { key: String, note: String },
 }
 
@@ -37,7 +38,8 @@ pub struct MergedDiagnostic {
     pub diagnostic: Diagnostic,
     /// 描くときに使うソースの表を持つプログラム（`snapshots` の添字）
     pub program: usize,
-    /// 主の位置のファイルの鍵。主の位置が無いか、鍵の分からないファイルなら `None`
+    /// 主の位置のファイルの鍵の文字列（JSON の `fileKey`。[`FileKeyNames`]）。主の位置が無いか、鍵の
+    /// 分からないファイルなら `None`
     pub file_key: Option<String>,
     /// 主の位置のバイトの範囲。主の位置が無ければ 0
     pub start: u32,
@@ -55,13 +57,25 @@ pub struct Merged {
     pub internal: bool,
 }
 
-// まとめる鍵: 符号、重さ、主の位置（ファイルの鍵とバイトの範囲）、文言。
-type MergeKey = (Option<&'static str>, bool, Option<String>, u32, u32, String);
+// まとめる鍵: 符号、重さ、主の位置（ファイルの鍵とバイトの範囲）、文言、主の位置のラベル、移したか。
+// ファイルの鍵は合わせ方の鍵（依存は正規化した根）で比べる。
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+struct MergeKey {
+    code: Option<&'static str>,
+    error: bool,
+    file: Option<FileKey>,
+    start: u32,
+    end: u32,
+    message: String,
+    label: Option<String>,
+    relocated: bool,
+}
 
 /// 全てのプログラムの診断を合わせる。`handle` は、プログラムの添字と診断から扱いを決める。
-/// 並びは、主の位置の無い診断を先に、ファイルの鍵の順、同じファイルの中は位置の順、同じ位置では
-/// 誤りを警告より先に、符号と文言の順にする。
+/// 並びは、主の位置の無い診断を先に、ファイルの鍵の文字列の順、同じファイルの中は位置の順、同じ位置では
+/// 誤りを警告より先に、符号、文言、主の位置のラベル、移さなかった診断を先の順にする。
 pub fn merge(snapshots: &[Snapshot], handle: impl Fn(usize, &Diagnostic) -> Handling) -> Merged {
+    let names = FileKeyNames::new(snapshots);
     let mut merged = Merged::default();
     let mut index: BTreeMap<MergeKey, usize> = BTreeMap::new();
     for (program, snapshot) in snapshots.iter().enumerate() {
@@ -82,23 +96,26 @@ pub fn merge(snapshots: &[Snapshot], handle: impl Fn(usize, &Diagnostic) -> Hand
                 }
                 Handling::Move { key, note } => {
                     let mut moved = diagnostic.clone();
+                    // 移した後のラベルは鍵に入れないよう、主の位置と一緒に外す
                     moved.primary = None;
                     moved.secondary.clear();
                     for help in &mut moved.helps {
                         help.edits.clear();
                     }
                     moved.notes.push(note);
-                    (moved, Some(key), 0, 0, true)
+                    (moved, Some(FileKey::Plain(key)), 0, 0, true)
                 }
             };
-            let key: MergeKey = (
-                diagnostic.code.map(|code| code.info().id),
-                diagnostic.severity == Severity::Error,
-                file_key.clone(),
+            let key = MergeKey {
+                code: diagnostic.code.map(|code| code.info().id),
+                error: diagnostic.severity == Severity::Error,
+                file: file_key.clone(),
                 start,
                 end,
-                diagnostic.message.clone(),
-            );
+                message: diagnostic.message.clone(),
+                label: diagnostic.primary.as_ref().map(|label| label.text.clone()),
+                relocated,
+            };
             let entry = snapshot.entry.clone();
             match index
                 .get(&key)
@@ -119,7 +136,7 @@ pub fn merge(snapshots: &[Snapshot], handle: impl Fn(usize, &Diagnostic) -> Hand
                     merged.diagnostics.push(MergedDiagnostic {
                         diagnostic,
                         program,
-                        file_key,
+                        file_key: file_key.as_ref().map(|key| names.name(key)),
                         start,
                         end,
                         entries: vec![entry],
@@ -132,32 +149,31 @@ pub fn merge(snapshots: &[Snapshot], handle: impl Fn(usize, &Diagnostic) -> Hand
     for diagnostic in &mut merged.diagnostics {
         diagnostic.entries.sort();
     }
-    merged.diagnostics.sort_by(|a, b| {
+    let order = |diagnostic: &MergedDiagnostic| {
         (
-            &a.file_key,
-            a.start,
-            a.end,
-            a.diagnostic.severity != Severity::Error,
-            a.diagnostic.code.map(|code| code.info().id),
-            &a.diagnostic.message,
+            diagnostic.file_key.clone(),
+            diagnostic.start,
+            diagnostic.end,
+            diagnostic.diagnostic.severity != Severity::Error,
+            diagnostic.diagnostic.code.map(|code| code.info().id),
+            diagnostic.diagnostic.message.clone(),
+            diagnostic
+                .diagnostic
+                .primary
+                .as_ref()
+                .map(|label| label.text.clone()),
+            diagnostic.relocated,
         )
-            .cmp(&(
-                &b.file_key,
-                b.start,
-                b.end,
-                b.diagnostic.severity != Severity::Error,
-                b.diagnostic.code.map(|code| code.info().id),
-                &b.diagnostic.message,
-            ))
-    });
+    };
+    merged.diagnostics.sort_by_cached_key(order);
     merged
 }
 
 // 主の位置のファイルの鍵とバイトの範囲。
-fn primary_place(snapshot: &Snapshot, diagnostic: &Diagnostic) -> (Option<String>, u32, u32) {
+fn primary_place(snapshot: &Snapshot, diagnostic: &Diagnostic) -> (Option<FileKey>, u32, u32) {
     match diagnostic.primary.as_ref() {
         Some(label) => (
-            snapshot.diagnostic_file_key(label.span.file),
+            snapshot.file_key(label.span.file).cloned(),
             byte(label.span.start),
             byte(label.span.end),
         ),
@@ -168,34 +184,3 @@ fn primary_place(snapshot: &Snapshot, diagnostic: &Diagnostic) -> (Option<String
 fn byte(pos: BytePos) -> u32 {
     pos.0
 }
-
-impl Snapshot {
-    /// 診断の位置のファイルの鍵。`files` の鍵（入口のファイル、ワークスペースのモジュールのファイル、
-    /// 標準ライブラリ）に加え、根の設定のファイルは根からのパス（`package.bnt`）、依存のパッケージの
-    /// ファイルと設定のファイルは `dep:<依存の別名>/<依存の根からのパス>` を鍵にする。依存は別名で
-    /// 示す（読み込みの表は依存のパッケージの名前を持たない）。分からなければ `None`。
-    pub fn diagnostic_file_key(&self, file: FileId) -> Option<String> {
-        if let Some((key, _)) = self.files.iter().find(|(_, id)| **id == file) {
-            return Some(key.clone());
-        }
-        let module = super::snapshot::module_table(&self.result)?
-            .modules
-            .iter()
-            .find(|module| module.id.file() == file)?;
-        match module.kind {
-            ModuleKind::Config => Some(module.name.0.join("/")),
-            ModuleKind::PackageConfig => Some(format!(
-                "{DEPENDENCY_KEY_PREFIX}{}",
-                module.name.0.join("/")
-            )),
-            ModuleKind::Package => Some(format!(
-                "{DEPENDENCY_KEY_PREFIX}{}.bnt",
-                module.name.0.join("/")
-            )),
-            ModuleKind::Entry | ModuleKind::User | ModuleKind::Prelude | ModuleKind::Stdlib => None,
-        }
-    }
-}
-
-/// 依存のパッケージのファイルの鍵の接頭辞。
-pub const DEPENDENCY_KEY_PREFIX: &str = "dep:";

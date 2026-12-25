@@ -1,0 +1,89 @@
+{
+  "complete": false,
+  "diagnostics": [],
+  "kind": "ideDiagnostics",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "code": "E0921",
+      "entries": [
+        "main.bnt"
+      ],
+      "fileKey": "main.bnt",
+      "helps": [
+        {
+          "edits": [
+            {
+              "end": {
+                "column": 16,
+                "line": 1,
+                "offset": 15
+              },
+              "file": "main.bnt",
+              "replacement": "Textkit.Slug",
+              "start": {
+                "column": 8,
+                "line": 1,
+                "offset": 7
+              }
+            }
+          ],
+          "message": "write `import Textkit.Slug`"
+        }
+      ],
+      "kind": "check",
+      "message": "`Lib/Slug.bnt` belongs to the dependency `Textkit` and cannot be imported as a root module",
+      "notes": [
+        "package: `Textkit`"
+      ],
+      "primary": {
+        "end": {
+          "column": 16,
+          "line": 1,
+          "offset": 15
+        },
+        "file": "main.bnt",
+        "label": "use the dependency alias",
+        "start": {
+          "column": 8,
+          "line": 1,
+          "offset": 7
+        }
+      },
+      "relocatedFrom": null,
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "parse",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "parse"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": [
+      {
+        "path": "Lib/Slug.bnt",
+        "reason": "symlink"
+      }
+    ]
+  }
+}

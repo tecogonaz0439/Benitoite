@@ -91,13 +91,9 @@ pub enum Relocation {
     Dropped,
     /// `ide` が作った文の誤り（`internalError`）
     Internal,
-    /// 主の位置をモジュールのファイル（鍵 `key`）の先頭 `position` に移し、注記 `note` を添える
-    /// （JSON では `relocatedFrom: "workspaceEntry"`）
-    Moved {
-        key: String,
-        position: SourcePosition,
-        note: &'static str,
-    },
+    /// 主の位置をモジュールのファイル（鍵 `key`）の先頭に移し、注記 `note` を添える
+    /// （JSON では `relocatedFrom: "workspaceEntry"`）。移した先の位置は `Plan::moved_position` で決める
+    Moved { key: String, note: &'static str },
 }
 
 /// 検査の後に分かる、読み飛ばしたモジュールのファイル（読み込みに失敗した依存の別名で始まる
@@ -220,15 +216,19 @@ impl Plan {
             .filter(|skipped| skipped.reason == SKIPPED_HASH_MISMATCH)
             .count();
         if unread > 0 {
-            skips.hash_note =
-                Some(text::HASH_MISMATCH_NOTE.replace("{count}", &unread.to_string()));
+            let note = if unread == 1 {
+                text::HASH_MISMATCH_NOTE_ONE
+            } else {
+                text::HASH_MISMATCH_NOTE_MANY
+            };
+            skips.hash_note = Some(note.replace("{count}", &unread.to_string()));
         }
         skips
     }
 
     /// 仮の入口のプログラム `snapshot` の診断 `diagnostic` の扱い（`ide` が作った文の誤り、捨てる警告、
     /// モジュールのファイルへ移す誤り、そのまま示す診断）。移すときは、その `import` が読もうとした
-    /// モジュールのファイルの先頭の位置を返す。
+    /// モジュールのファイルの鍵を返す。
     pub fn relocation(&self, snapshot: &Snapshot, diagnostic: &Diagnostic) -> Relocation {
         match relocate::classify(snapshot, diagnostic) {
             WorkspaceDiagnostic::Kept => Relocation::Kept,
@@ -240,10 +240,14 @@ impl Plan {
                 .and_then(|workspace| workspace.imports.get(import))
                 .map_or(Relocation::Internal, |import| Relocation::Moved {
                     key: import.key.clone(),
-                    position: file_start(&self.display(&import.key)),
                     note: text::RELOCATED_FROM_WORKSPACE_ENTRY,
                 }),
         }
+    }
+
+    /// 移した診断の主の位置: モジュールのファイル `key` の先頭（1 行 1 列）。
+    pub fn moved_position(&self, key: &str) -> SourcePosition {
+        file_start(&self.display(key))
     }
 
     /// 根からの相対パス `relative` の表示のパス。`--root` を書いたときは `sourcePaths` の形
@@ -279,18 +283,30 @@ fn root_text(root: &Path) -> PathBuf {
 }
 
 /// ワークスペースのファイルを集め、入口ごとの読み方を決める。読めないディレクトリがあれば、
-/// そのパスと理由を返す。相対のパスは作業ディレクトリから読む。
+/// その表示のパスと理由を返す。相対のパスはプロセスの作業ディレクトリから読む（試験の入口）。
 pub fn plan(root: Option<&Path>) -> Result<Plan, (PathBuf, io::Error)> {
     plan_from(Path::new(""), root)
 }
 
-/// `plan` の本体。相対のパスを `base` から読む（`base` が空なら作業ディレクトリ）。表示のパスは
-/// 書いた根の字面から作るので、`base` に依らない。
+/// `plan` の本体。相対のパスを `base`（CLI の作業ディレクトリ。空ならプロセスの作業ディレクトリ）から
+/// 読む。表示のパスは書いた根の字面から作るので、`base` に依らない。読めないディレクトリのパスも、
+/// 表示のパスと同じ決まりで書いた根の字面から示す。
 pub fn plan_from(base: &Path, root: Option<&Path>) -> Result<Plan, (PathBuf, io::Error)> {
     let root_written = root.is_some();
     let written_root = root.map_or_else(|| PathBuf::from("."), Path::to_path_buf);
     let root = base.join(&written_root);
-    let collected = collect_bnt_files(&root, PathTool::Test)?;
+    let collected = collect_bnt_files(&root, PathTool::Test).map_err(|(path, error)| {
+        let shown = match path.strip_prefix(&root) {
+            Ok(rest) if rest.as_os_str().is_empty() => root_text(&written_root),
+            Ok(rest) => PathBuf::from(display(
+                &written_root,
+                root_written,
+                &rest.to_string_lossy(),
+            )),
+            Err(_) => path,
+        };
+        (shown, error)
+    })?;
     let mut entries = Vec::new();
     let mut modules = Vec::new();
     let mut messages = Vec::new();
@@ -452,20 +468,32 @@ pub enum CheckFailure {
 /// 計画の全ての入口のプログラムを、外部の関数の照合を省いて検査する。入口のファイルの順に並べ、
 /// 仮の入口を最後に置く。段のスレッドを作れなければ、その理由を返す。
 pub fn check_all(plan: &Plan) -> io::Result<Vec<Snapshot>> {
-    check_all_with(plan, false).map_err(|failure| match failure {
+    check_all_with(plan, false, false).map_err(|failure| match failure {
         CheckFailure::Thread(error) => error,
         CheckFailure::Panic(report) => io::Error::other(report.message),
     })
 }
 
 /// 計画の全ての入口のプログラムを検査する。`external` なら外部の関数の照合まで行う。
-/// 入口のファイルの順に並べ、仮の入口を最後に置く。
-pub fn check_all_with(plan: &Plan, external: bool) -> Result<Vec<Snapshot>, CheckFailure> {
+/// 入口のファイルの順に並べ、仮の入口を最後に置く。`dev_panic`（`BENITOITE_DEV_PANIC=check`）なら、
+/// 最初に誤りなく検査を通ったプログラムの後で意図して panic を起こし、処理系の不具合の報告を試す
+/// （`check` が型検査の後に起こすのと同じ開発用の設定。設計書 06-01「Development settings」）。
+pub fn check_all_with(
+    plan: &Plan,
+    external: bool,
+    dev_panic: bool,
+) -> Result<Vec<Snapshot>, CheckFailure> {
     // 検査の状態と IR の破棄も段のスレッドで行い、深い構造の drop によるスタック超過を防ぐ
     // （設計書 02-01「Function calls and the language implementation stack」）。
     let run = |spec: &EntrySpec, fs: &(dyn ModuleFs + Sync)| {
         pipeline::on_large_stack(|| {
-            panic::catch(|| pipeline::check_reachable_with_details(spec, fs, request(external)).0)
+            panic::catch(|| {
+                let result = pipeline::check_reachable_with_details(spec, fs, request(external)).0;
+                if dev_panic && result.program.is_some() {
+                    crate::cli::development_check_panic();
+                }
+                result
+            })
         })
         .map_err(CheckFailure::Thread)?
         .map_err(CheckFailure::Panic)

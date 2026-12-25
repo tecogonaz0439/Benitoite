@@ -1,13 +1,9 @@
 error[E0918]: `Textkit.Slug` names both a module under the root directory and a module of the dependency `Textkit`
   --> Textkit/Slug.bnt:1:1
-   |
- 1 | 
-   | ^
-   |
    = note: under the root directory: `Textkit/Slug.bnt`
    = note: in the package `Textkit`: `deps/textkit/Slug.bnt`
    = note: rename the directory under the root directory, or the dependency
    = note: reported when `ide` read every module of the workspace
 
 note: 1 of 1 programs stopped before the last stage (earliest: `parse`), so diagnostics of later stages are missing
-diagnostics: 1 errors, 0 warnings
+diagnostics: 1 error, 0 warnings

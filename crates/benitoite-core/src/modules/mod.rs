@@ -156,6 +156,20 @@ pub struct LoadOutput {
     /// 入口の依存のうち、読み込みに失敗した別名（設計書 06-09「Dependency resolution」）。この別名で始まる
     /// `import` は読まれない。読み込みの振る舞いは変えず、探索の表の値を写すだけである
     pub failed_dependency_aliases: std::collections::BTreeSet<String>,
+    /// 入口の依存のうち設定のファイルを読めたもの。依存の設定のファイルのモジュールの ID ごとに置く。
+    /// 読み込みの振る舞いは変えず、読んだ値を写すだけである（コードの探索の検査が依存のファイルの鍵を作る）
+    pub dependency_packages: std::collections::BTreeMap<ModuleId, DependencyPackage>,
+}
+
+/// 入口の依存のパッケージ一つ（設計書 06-09「Dependency resolution」）。
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct DependencyPackage {
+    /// 依存の宣言の別名
+    pub alias: String,
+    /// 依存の設定のファイルの `package` の宣言の名前。宣言が無ければ `None`
+    pub package_name: Option<String>,
+    /// 依存の根の正規化したパス
+    pub root: PathBuf,
 }
 
 use std::io;

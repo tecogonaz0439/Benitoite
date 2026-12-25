@@ -7,4 +7,4 @@ error[E0319]: the module `Lib.Link` is outside the root directory
    = note: `Lib/Link.bnt` resolves to `<ws>/outside/Link.bnt`, outside `<ws>/shop`
 
 note: 1 of 2 programs stopped before the last stage (earliest: `parse`), so diagnostics of later stages are missing
-diagnostics: 1 errors, 0 warnings
+diagnostics: 1 error, 0 warnings

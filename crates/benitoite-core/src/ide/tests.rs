@@ -2759,6 +2759,121 @@ mod relocate {
         assert_eq!(codes, [(Some(DiagCode::E0318), WorkspaceDiagnostic::Kept)]);
     }
 
+    // 根の外を指すシンボリックリンクと、依存のパッケージの中のファイルを指すシンボリックリンク。
+    // ワークスペースの集め方はリンクを辿らないので普通は仮の入口に入らないが、入ったときも
+    // 仮の入口の `import` の行の誤りとして、そのファイルへ移す。
+    struct LinkFs {
+        inner: crate::pipeline::MemoryFs,
+        links: Vec<(std::path::PathBuf, std::path::PathBuf)>,
+    }
+
+    impl crate::modules::ModuleFs for LinkFs {
+        fn read_file(&self, path: &std::path::Path) -> std::io::Result<Vec<u8>> {
+            crate::modules::ModuleFs::read_file(&self.inner, &self.canonicalize(path)?)
+        }
+        fn list_dir(
+            &self,
+            dir: &std::path::Path,
+        ) -> std::io::Result<Vec<crate::modules::DirEntryName>> {
+            // リンクの項目も、ディレクトリの一覧に名前として出す
+            let mut entries = crate::modules::ModuleFs::list_dir(&self.inner, dir)?;
+            for (link, _) in &self.links {
+                if link.parent() == Some(dir)
+                    && let Some(name) = link.file_name().and_then(|name| name.to_str())
+                {
+                    entries.push(crate::modules::DirEntryName {
+                        name: name.to_owned(),
+                        is_dir: false,
+                    });
+                }
+            }
+            Ok(entries)
+        }
+        fn canonicalize(&self, path: &std::path::Path) -> std::io::Result<std::path::PathBuf> {
+            Ok(self
+                .links
+                .iter()
+                .find(|(link, _)| link == path)
+                .map_or_else(|| path.to_path_buf(), |(_, target)| target.clone()))
+        }
+    }
+
+    fn linked(
+        files: &[(&str, &str)],
+        link: (&str, &str),
+    ) -> Vec<(Option<DiagCode>, WorkspaceDiagnostic)> {
+        let all: Vec<(&str, &[u8])> = files
+            .iter()
+            .map(|(path, text)| (*path, text.as_bytes()))
+            .collect();
+        let (spec, inner) = memory_entry_with_form(&all, EntryForm::Project);
+        let fs = LinkFs {
+            inner,
+            links: vec![(spec.root.join(link.0), std::path::PathBuf::from(link.1))],
+        };
+        let request = CheckRequest {
+            ide: true,
+            ..CheckRequest::without_overrides(CheckOptions {
+                require_main: false,
+                deny_warnings: false,
+            })
+        };
+        let result = check_reachable_with_details(&spec, &fs, request).0;
+        let snapshot = Snapshot::new(None, result);
+        snapshot
+            .result
+            .diagnostics
+            .iter()
+            .map(|diagnostic| (diagnostic.code, classify(&snapshot, diagnostic)))
+            .collect()
+    }
+
+    #[test]
+    fn symlinks_out_of_the_root_or_into_a_dependency_move_to_the_link() {
+        let outside = linked(
+            &[
+                (
+                    "\0workspace",
+                    "import Lib.Price as M1\nimport Lib.Link as M2\n",
+                ),
+                PRICE,
+                ("/outside/Link.bnt", "public const other: Integer = 2\n"),
+            ],
+            ("Lib/Link.bnt", "/outside/Link.bnt"),
+        );
+        assert_eq!(
+            outside,
+            [(
+                Some(DiagCode::E0319),
+                WorkspaceDiagnostic::Relocated { import: 1 }
+            )]
+        );
+        let dependency = linked(
+            &[
+                ("\0workspace", "import Lib.Link as M1\n"),
+                // 一覧に `Lib` のディレクトリを出すためのファイル
+                PRICE,
+                (
+                    "package.bnt",
+                    "dependency Dep\n  path \"deps/dep\"\nend dependency\n",
+                ),
+                (
+                    "deps/dep/package.bnt",
+                    "language \"0.0.15\"\npackage Dep\nend package\n",
+                ),
+                ("deps/dep/Slug.bnt", "public const slug: Integer = 1\n"),
+            ],
+            ("Lib/Link.bnt", "/root/deps/dep/Slug.bnt"),
+        );
+        assert_eq!(
+            dependency,
+            [(
+                Some(DiagCode::E0921),
+                WorkspaceDiagnostic::Relocated { import: 0 }
+            )]
+        );
+    }
+
     #[test]
     fn warnings_and_internal_errors_at_the_workspace_entry() {
         use crate::base::{BytePos, Span};
@@ -2787,6 +2902,327 @@ mod relocate {
         assert_eq!(
             classify(&snapshot, &internal),
             WorkspaceDiagnostic::Internal
+        );
+    }
+}
+
+mod merging {
+    //! 全てのプログラムの診断の合わせ方（`ide::diagnostics::merge`）と、ファイルの鍵。
+
+    use std::path::PathBuf;
+
+    use crate::diag::{DiagBuilder, DiagCode, Diagnostic, ReportKind};
+    use crate::ide::diagnostics::{Handling, merge};
+    use crate::ide::snapshot::{DependencyFile, FileKey, FileKeyNames, Snapshot};
+    use crate::modules::EntryForm;
+    use crate::pipeline::{
+        CheckOptions, CheckRequest, check_reachable_with_details, memory_entry_with_form,
+    };
+
+    fn snapshot(entry: Option<&str>, files: &[(&str, &str)]) -> Snapshot {
+        let all: Vec<(&str, &[u8])> = files
+            .iter()
+            .map(|(path, text)| (*path, text.as_bytes()))
+            .collect();
+        let (spec, fs) = memory_entry_with_form(&all, EntryForm::Project);
+        let request = CheckRequest {
+            ide: true,
+            ..CheckRequest::without_overrides(CheckOptions {
+                require_main: false,
+                deny_warnings: false,
+            })
+        };
+        let result = check_reachable_with_details(&spec, &fs, request).0;
+        Snapshot::new(entry.map(str::to_owned), result)
+    }
+
+    const BROKEN: (&str, &str) = (
+        "Lib/Price.bnt",
+        "public function broken() -> Integer\n  return \"text\"\nend function\n",
+    );
+
+    // 入口のファイル `a.bnt` と仮の入口が、同じ誤りのあるモジュールを読む。
+    fn two_programs() -> Vec<Snapshot> {
+        vec![
+            snapshot(Some("a.bnt"), &[("a.bnt", "import Lib.Price\n"), BROKEN]),
+            snapshot(None, &[("\0workspace", "import Lib.Price as M1\n"), BROKEN]),
+        ]
+    }
+
+    fn codes(snapshots: &[Snapshot]) -> Vec<Option<DiagCode>> {
+        snapshots
+            .iter()
+            .flat_map(|snapshot| &snapshot.result.diagnostics)
+            .map(|diagnostic| diagnostic.code)
+            .collect()
+    }
+
+    #[test]
+    fn the_same_diagnostic_of_two_programs_is_one_result_with_both_entries() {
+        let snapshots = two_programs();
+        assert_eq!(
+            codes(&snapshots),
+            [Some(DiagCode::E0401), Some(DiagCode::E0401)]
+        );
+        let merged = merge(&snapshots, |_, _| Handling::Keep);
+        assert!(!merged.internal);
+        let [only] = merged.diagnostics.as_slice() else {
+            panic!("{:?}", merged.diagnostics);
+        };
+        // 仮の入口（`None`）を先に並べる
+        assert_eq!(only.entries, [None, Some("a.bnt".to_owned())]);
+        assert_eq!(only.file_key.as_deref(), Some("Lib/Price.bnt"));
+        assert!(!only.relocated);
+        assert!(only.start < only.end);
+    }
+
+    #[test]
+    fn notes_are_merged_without_repeating() {
+        let mut snapshots = two_programs();
+        let added = "only in the workspace entry".to_owned();
+        for diagnostic in &mut snapshots[1].result.diagnostics {
+            diagnostic.add_note(added.clone());
+        }
+        let merged = merge(&snapshots, |_, _| Handling::Keep);
+        let [only] = merged.diagnostics.as_slice() else {
+            panic!("{:?}", merged.diagnostics);
+        };
+        let notes = &only.diagnostic.notes;
+        assert_eq!(notes.iter().filter(|note| **note == added).count(), 1);
+        assert_eq!(notes.last(), Some(&added));
+        assert_eq!(
+            notes.len(),
+            snapshots[0].result.diagnostics[0].notes.len() + 1
+        );
+    }
+
+    #[test]
+    fn diagnostics_that_differ_only_in_the_primary_label_stay_apart() {
+        // 型の表示はラベルにある（E0401 の文言は固定）ので、ラベルの違う診断は入口ごとに別の結果にする
+        let mut snapshots = two_programs();
+        for diagnostic in &mut snapshots[0].result.diagnostics {
+            let primary = diagnostic.primary.as_mut().unwrap();
+            primary.text = "expected `Integer`, found `Text`".to_owned();
+        }
+        let merged = merge(&snapshots, |_, _| Handling::Keep);
+        let found: Vec<(Vec<Option<String>>, String)> = merged
+            .diagnostics
+            .iter()
+            .map(|merged| {
+                (
+                    merged.entries.clone(),
+                    merged.diagnostic.primary.as_ref().unwrap().text.clone(),
+                )
+            })
+            .collect();
+        // 同じ位置・符号・文言なので、並びはラベルの順になる
+        assert_eq!(
+            found,
+            [
+                (vec![None], "expected `Integer`, found `String`".to_owned()),
+                (
+                    vec![Some("a.bnt".to_owned())],
+                    "expected `Integer`, found `Text`".to_owned()
+                ),
+            ]
+        );
+    }
+
+    #[test]
+    fn dropped_diagnostics_are_left_out() {
+        let snapshots = two_programs();
+        let merged = merge(&snapshots, |_, _| Handling::Drop);
+        assert!(merged.diagnostics.is_empty());
+        assert!(!merged.internal);
+    }
+
+    #[test]
+    fn internal_handling_and_internal_reports_make_the_answer_internal() {
+        let snapshots = two_programs();
+        // `ide` が作った文の誤りとして扱った診断は示したうえで、報告を処理系の不具合にする
+        let merged = merge(&snapshots, |program, _| {
+            if program == 1 {
+                Handling::Internal
+            } else {
+                Handling::Keep
+            }
+        });
+        assert!(merged.internal);
+        assert_eq!(merged.diagnostics.len(), 1);
+        // 処理系の不具合の報告（段の中の panic を受けた報告など）は、扱いによらず処理系の不具合にする
+        let mut snapshots = two_programs();
+        let internal: Diagnostic = DiagBuilder::new(DiagCode::E0401)
+            .kind(ReportKind::Internal)
+            .build();
+        snapshots[0].result.diagnostics.push(internal);
+        let merged = merge(&snapshots, |_, _| Handling::Keep);
+        assert!(merged.internal);
+        assert_eq!(merged.diagnostics.len(), 2);
+        // 主の位置の無い診断を先に並べる
+        assert_eq!(merged.diagnostics[0].file_key, None);
+    }
+
+    #[test]
+    fn moved_diagnostics_lose_their_places_and_get_the_note() {
+        let snapshots = vec![snapshot(
+            None,
+            &[("\0workspace", "import Lib.Missing as M1\n")],
+        )];
+        assert_eq!(codes(&snapshots), [Some(DiagCode::E0318)]);
+        let merged = merge(&snapshots, |_, _| Handling::Move {
+            key: "Lib/Missing.bnt".to_owned(),
+            note: "moved".to_owned(),
+        });
+        let [moved] = merged.diagnostics.as_slice() else {
+            panic!("{:?}", merged.diagnostics);
+        };
+        assert!(moved.relocated);
+        assert_eq!(moved.file_key.as_deref(), Some("Lib/Missing.bnt"));
+        assert_eq!((moved.start, moved.end), (0, 0));
+        assert!(moved.diagnostic.primary.is_none());
+        assert!(moved.diagnostic.secondary.is_empty());
+        assert!(
+            moved
+                .diagnostic
+                .helps
+                .iter()
+                .all(|help| help.edits.is_empty())
+        );
+        assert_eq!(
+            moved.diagnostic.notes.last().map(String::as_str),
+            Some("moved")
+        );
+        assert_eq!(moved.entries, [None]);
+    }
+
+    const MONEY: &str = "language \"0.0.15\"\npackage Money\nend package\n";
+    const CALC: &str = "public function total() -> Integer\n  return \"x\"\nend function\n";
+
+    // 入口 `entry` が別名 `alias` で `deps/<dir>` の依存を読む。
+    fn dependency_program(entry: &str, alias: &str, dir: &str) -> Snapshot {
+        let main = format!(
+            "dependency {alias}\n  path \"deps/{dir}\"\nend dependency\n\nimport {alias}.Calc\n"
+        );
+        let config = format!("deps/{dir}/package.bnt");
+        let calc = format!("deps/{dir}/Calc.bnt");
+        snapshot(
+            Some(entry),
+            &[(entry, &main), (&config, MONEY), (&calc, CALC)],
+        )
+    }
+
+    fn dependency_key(dir: &str, path: &str) -> FileKey {
+        FileKey::Dependency(DependencyFile {
+            package: "Money".to_owned(),
+            root: PathBuf::from(format!("/root/deps/{dir}")),
+            path: path.to_owned(),
+        })
+    }
+
+    #[test]
+    fn dependency_files_are_keyed_by_the_package_name_and_the_root() {
+        let program = dependency_program("a.bnt", "Cash", "one");
+        let mut keys: Vec<&FileKey> = program
+            .keys
+            .values()
+            .filter(|key| matches!(key, FileKey::Dependency(_)))
+            .collect();
+        keys.sort();
+        assert_eq!(
+            keys,
+            [
+                &dependency_key("one", "Calc.bnt"),
+                &dependency_key("one", "package.bnt")
+            ]
+        );
+        // 名前と位置の対象を引く表には、依存のファイルを置かない
+        assert!(program.files.keys().all(|key| !key.contains("Calc")));
+        let [diagnostic] = program.result.diagnostics.as_slice() else {
+            panic!("{:?}", program.result.diagnostics);
+        };
+        let file = diagnostic.primary.as_ref().unwrap().span.file;
+        assert_eq!(
+            program.file_key(file),
+            Some(&dependency_key("one", "Calc.bnt"))
+        );
+        let names = FileKeyNames::new(std::slice::from_ref(&program));
+        assert_eq!(
+            names.name(&dependency_key("one", "Calc.bnt")),
+            "dep:Money/Calc.bnt"
+        );
+        assert_eq!(names.name(&FileKey::Plain("a.bnt".to_owned())), "a.bnt");
+    }
+
+    #[test]
+    fn the_root_configuration_and_the_standard_library_have_plain_keys() {
+        let program = snapshot(
+            Some("main.bnt"),
+            &[
+                ("main.bnt", "import Lib.Price\n"),
+                ("package.bnt", "language \"0.0.15\"\n"),
+                BROKEN,
+            ],
+        );
+        let plain: Vec<&str> = program
+            .keys
+            .values()
+            .filter_map(|key| match key {
+                FileKey::Plain(text) => Some(text.as_str()),
+                FileKey::Dependency(_) => None,
+            })
+            .collect();
+        for key in ["main.bnt", "Lib/Price.bnt", "package.bnt"] {
+            assert!(plain.contains(&key), "{plain:?}");
+        }
+        assert!(
+            plain.iter().any(|key| key.starts_with("stdlib:")),
+            "{plain:?}"
+        );
+        // 根の設定のファイルは、名前と位置の対象を引く表に置かない
+        assert!(!program.files.contains_key("package.bnt"));
+    }
+
+    #[test]
+    fn same_named_packages_at_different_roots_are_numbered_by_root() {
+        let snapshots = vec![
+            dependency_program("b.bnt", "Money", "two"),
+            dependency_program("a.bnt", "Money", "one"),
+        ];
+        let merged = merge(&snapshots, |_, _| Handling::Keep);
+        let found: Vec<(Option<&str>, &[Option<String>])> = merged
+            .diagnostics
+            .iter()
+            .map(|merged| (merged.file_key.as_deref(), merged.entries.as_slice()))
+            .collect();
+        assert_eq!(
+            found,
+            [
+                (
+                    Some("dep:Money#1/Calc.bnt"),
+                    &[Some("a.bnt".to_owned())][..]
+                ),
+                (
+                    Some("dep:Money#2/Calc.bnt"),
+                    &[Some("b.bnt".to_owned())][..]
+                ),
+            ]
+        );
+    }
+
+    #[test]
+    fn one_root_under_two_aliases_is_one_file() {
+        let snapshots = vec![
+            dependency_program("a.bnt", "Money", "one"),
+            dependency_program("b.bnt", "Cash", "one"),
+        ];
+        let merged = merge(&snapshots, |_, _| Handling::Keep);
+        let [only] = merged.diagnostics.as_slice() else {
+            panic!("{:?}", merged.diagnostics);
+        };
+        assert_eq!(only.file_key.as_deref(), Some("dep:Money/Calc.bnt"));
+        assert_eq!(
+            only.entries,
+            [Some("a.bnt".to_owned()), Some("b.bnt".to_owned())]
         );
     }
 }

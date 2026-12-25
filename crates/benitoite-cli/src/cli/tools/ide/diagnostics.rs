@@ -7,7 +7,6 @@
 //! 行から移したかの `relocatedFrom` を足す。処理系は直しの案を当てない（設計書 02-10「Suggestions」）。
 
 use std::collections::BTreeSet;
-use std::io::IsTerminal;
 
 use benitoite_core::base::{BytePos, FileId, Source, SourceKind, SourceTable, Span};
 use benitoite_core::diag::internal::{FaultThread, internal_diagnostic};
@@ -15,10 +14,10 @@ use benitoite_core::diag::render::{self, TextOptions};
 use benitoite_core::diag::{DiagBuilder, DiagCode, Diagnostic, Label, Severity};
 use benitoite_core::ide::diagnostics::{Handling, MergedDiagnostic, merge};
 use benitoite_core::ide::snapshot::{Snapshot, answer_stage};
-use benitoite_core::ide::{Message, Stage, Status};
+use benitoite_core::ide::{Message, SourcePosition, Stage, Status};
 use serde_json::{Value, json};
 
-use crate::cli::CliEnv;
+use crate::cli::{CliEnv, DevPanic};
 
 use super::args::{Format, IdeArgs, Operation};
 use super::report::{self, EntrySummary, Page, Report, WorkspaceSummary};
@@ -31,15 +30,29 @@ const RELOCATED_FROM: &str = "workspaceEntry";
 /// 一つの診断と、それを描くソースの表。
 struct Shown<'a> {
     merged: MergedDiagnostic,
-    /// 移した診断の主の位置を描く表（移した先のファイルだけを空の本文で持つ）。移さなかった診断は、
-    /// 元のプログラムの表で描く
-    moved_table: Option<SourceTable>,
+    /// 移した診断の主の位置（移した先のファイルの先頭）と、その位置を JSON に描く表（移した先の
+    /// ファイルだけを空の本文で持つ）。移さなかった診断は、元のプログラムの表で描く
+    moved: Option<(SourcePosition, SourceTable)>,
     program_table: &'a SourceTable,
 }
 
 impl Shown<'_> {
     fn table(&self) -> &SourceTable {
-        self.moved_table.as_ref().unwrap_or(self.program_table)
+        self.moved
+            .as_ref()
+            .map_or(self.program_table, |(_, table)| table)
+    }
+
+    // 移した診断は、移した先のファイルの中身を読まないので、抜粋を描かずに位置だけを示す。
+    fn text(&self, options: TextOptions) -> String {
+        match &self.moved {
+            Some((position, _)) => render::render_one_text_location_only(
+                &self.merged.diagnostic,
+                (&position.file, position.start.line, position.start.column),
+                options,
+            ),
+            None => render::render_one_text(&self.merged.diagnostic, self.table(), options),
+        }
     }
 
     fn json(&self) -> Value {
@@ -67,7 +80,7 @@ impl Shown<'_> {
 /// `diagnostics` を実行し、終了状態を返す。
 pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
     let kind = Operation::Diagnostics.format_name();
-    let plan = match workspace::plan(args.root.as_deref()) {
+    let plan = match workspace::plan_from(&env.working_directory, args.root.as_deref()) {
         Ok(plan) => plan,
         Err((path, error)) => {
             // 読めないディレクトリがあれば、検査をせずに読めない誤りを示す（`test <dir>` と同じ）。
@@ -76,7 +89,7 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
                 .arg("reason", error.to_string())
                 .note("reason")
                 .build();
-            return write_unchecked(args, env, kind, Status::CheckError, &diagnostic, Vec::new());
+            return write_unchecked(args, env, kind, Status::CheckError, &diagnostic);
         }
     };
     // 絞るファイルは、検査の前にワークスペースのファイルの鍵に引き当てる。
@@ -93,7 +106,8 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
     if !misses.is_empty() {
         return write_query_error(args, env, kind, misses);
     }
-    let mut snapshots = match workspace::check_all_with(&plan, true) {
+    let dev_panic = env.dev_panic == DevPanic::Check;
+    let mut snapshots = match workspace::check_all_with(&plan, true, dev_panic) {
         Ok(snapshots) => snapshots,
         Err(failure) => {
             let diagnostic = match &failure {
@@ -110,14 +124,7 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
                     FaultThread::Stage,
                 ),
             };
-            return write_unchecked(
-                args,
-                env,
-                kind,
-                Status::InternalError,
-                &diagnostic,
-                Vec::new(),
-            );
+            return write_unchecked(args, env, kind, Status::InternalError, &diagnostic);
         }
     };
     let skips = plan.skipped_after_check(&snapshots);
@@ -135,7 +142,7 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
             }
         }
     }
-    let merged = merge(&snapshots, |program, diagnostic| {
+    let mut merged = merge(&snapshots, |program, diagnostic| {
         let Some(snapshot) = snapshots.get(program) else {
             return Handling::Keep;
         };
@@ -143,12 +150,21 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
             Relocation::Kept => Handling::Keep,
             Relocation::Dropped => Handling::Drop,
             Relocation::Internal => Handling::Internal,
-            Relocation::Moved { key, note, .. } => Handling::Move {
+            Relocation::Moved { key, note } => Handling::Move {
                 key,
                 note: note.to_owned(),
             },
         }
     });
+    // 重複の `implement` が仮の入口だけから出たときは、その実装を読む入口のファイルが無く、`run` と
+    // `check` では出ない誤りなので、そのことを添える。
+    for diagnostic in &mut merged.diagnostics {
+        if diagnostic.diagnostic.code == Some(DiagCode::E0702) && diagnostic.entries == [None] {
+            diagnostic
+                .diagnostic
+                .add_note(text::WORKSPACE_ENTRY_ONLY.to_owned());
+        }
+    }
     let empty = SourceTable::new();
     let shown: Vec<Shown<'_>> = merged
         .diagnostics
@@ -164,9 +180,12 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
             let program_table = snapshots
                 .get(merged.program)
                 .map_or(&empty, |snapshot| &*snapshot.result.sources);
-            let moved_table = merged.relocated.then(|| moved_table(&plan, &merged));
+            let moved = merged
+                .relocated
+                .then(|| moved_place(&plan, &merged))
+                .flatten();
             let mut merged = merged;
-            if merged.relocated {
+            if moved.is_some() {
                 merged.diagnostic.primary = Some(Label {
                     span: Span {
                         file: FileId(0),
@@ -178,7 +197,7 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
             }
             Shown {
                 merged,
-                moved_table,
+                moved,
                 program_table,
             }
         })
@@ -195,14 +214,16 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
         })
         .cloned()
         .collect();
-    messages.sort_by(|a, b| {
-        let place = |message: &Message| {
+    // 並びは（ファイル、種類、文）で決める。
+    messages.sort_by_cached_key(|message| {
+        (
             message
                 .location
                 .as_ref()
-                .map(|location| location.file.clone())
-        };
-        place(a).cmp(&place(b))
+                .map(|location| location.file.clone()),
+            message.kind.as_str(),
+            message.message.clone(),
+        )
     });
     let mut skipped = plan.skipped.clone();
     skipped.extend(skips.skipped);
@@ -248,15 +269,11 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
         }
         Format::Text => {
             let options = TextOptions {
-                color: env.color && std::io::stdout().is_terminal(),
+                color: env.color && env.stdout.is_terminal(),
             };
             let mut out = String::new();
             for shown in &page {
-                out.push_str(&render::render_one_text(
-                    &shown.merged.diagnostic,
-                    shown.table(),
-                    options,
-                ));
+                out.push_str(&shown.text(options));
                 out.push('\n');
             }
             let shown_count = u64::try_from(page.len()).unwrap_or(u64::MAX);
@@ -285,12 +302,16 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
                 .iter()
                 .filter(|shown| shown.merged.diagnostic.severity == Severity::Error)
                 .count();
+            let warnings = shown.len().saturating_sub(errors);
             out.push_str(
                 &text::DIAGNOSTICS_SUMMARY
-                    .replace("{errors}", &errors.to_string())
+                    .replace(
+                        "{errors}",
+                        &counted(errors, text::ERRORS_ONE, text::ERRORS_MANY),
+                    )
                     .replace(
                         "{warnings}",
-                        &shown.len().saturating_sub(errors).to_string(),
+                        &counted(warnings, text::WARNINGS_ONE, text::WARNINGS_MANY),
                     ),
             );
             write_messages(env, &messages);
@@ -304,17 +325,22 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
     }
 }
 
-// 移した診断の主の位置を描く表。移した先のファイルの本文は読まない（読めないファイルや大きすぎる
-// ファイルの誤りも移すため）ので、空の本文の表示の名前だけを持つ。
-fn moved_table(plan: &Plan, merged: &MergedDiagnostic) -> SourceTable {
+/// 数と単数・複数の語（`1 error`・`2 errors`）。
+pub(super) fn counted(count: usize, one: &str, many: &str) -> String {
+    if count == 1 { one } else { many }.replace("{count}", &count.to_string())
+}
+
+// 移した診断の主の位置と、その位置を JSON に描く表。移した先のファイルの本文は読まない（読めない
+// ファイルや大きすぎるファイルの誤りも移すため）ので、表は空の本文の表示の名前だけを持つ。
+fn moved_place(plan: &Plan, merged: &MergedDiagnostic) -> Option<(SourcePosition, SourceTable)> {
+    let position = plan.moved_position(merged.file_key.as_deref()?);
     let mut table = SourceTable::new();
-    let name = merged
-        .file_key
-        .as_deref()
-        .map(|key| plan.display(key))
-        .unwrap_or_default();
-    table.add(Source::new(name, SourceKind::User, Vec::new()));
-    table
+    table.add(Source::new(
+        position.file.clone(),
+        SourceKind::User,
+        Vec::new(),
+    ));
+    Some((position, table))
 }
 
 fn entry_summaries(plan: &Plan, snapshots: &[Snapshot]) -> Vec<EntrySummary> {
@@ -369,27 +395,21 @@ fn write_query_error(
     }
 }
 
-// 検査に進めなかったときの報告（読めないディレクトリ、検査のスレッドの失敗）。診断が答えなので
-// `results` に入れる。
+// 検査に進めなかったときの報告（読めないディレクトリ、検査の失敗）。答えの一覧が無いので、使い方の
+// 誤りと同じく `results` を空、`page` を null にし、誤りを共通の欄の `diagnostics` に入れる。
 fn write_unchecked(
     args: &IdeArgs,
     env: &CliEnv,
     kind: &'static str,
     status: Status,
     diagnostic: &Diagnostic,
-    messages: Vec<Message>,
 ) -> u8 {
     let table = SourceTable::new();
     match args.format {
         Format::Json => {
-            let mut value =
+            let value =
                 serde_json::from_str::<Value>(&render::render_json_line(diagnostic, &table))
                     .unwrap_or(Value::Null);
-            if let Some(object) = value.as_object_mut() {
-                object.insert("entries".to_owned(), json!([]));
-                object.insert("fileKey".to_owned(), Value::Null);
-                object.insert("relocatedFrom".to_owned(), Value::Null);
-            }
             let report = Report {
                 kind,
                 status,
@@ -397,15 +417,11 @@ fn write_unchecked(
                 stage: None,
                 workspace: None,
                 target: Value::Null,
-                results: vec![value],
+                results: Vec::new(),
                 summary: Value::Null,
-                page: Some(Page {
-                    offset: args.offset,
-                    limit: args.limit,
-                    total: 1,
-                }),
-                diagnostics: Vec::new(),
-                messages,
+                page: None,
+                diagnostics: vec![value],
+                messages: Vec::new(),
             };
             report::write_json(env, &report, status)
         }

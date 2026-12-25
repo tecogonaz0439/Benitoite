@@ -1,0 +1,15 @@
+trait Twice[T]
+  function echo(x: T) -> T
+end trait
+
+implement Twice[Integer]
+  function echo(x: Integer) -> Integer
+    return x
+  end function
+end implement
+
+implement Twice[Integer]
+  function echo(x: Integer) -> Integer
+    return x
+  end function
+end implement

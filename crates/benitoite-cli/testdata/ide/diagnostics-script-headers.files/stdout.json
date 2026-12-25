@@ -1,0 +1,66 @@
+{
+  "complete": false,
+  "diagnostics": [],
+  "kind": "ideDiagnostics",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "code": "E0909",
+      "entries": [
+        null
+      ],
+      "fileKey": "Lib/Helper.bnt",
+      "helps": [],
+      "kind": "check",
+      "message": "`language` can be written only at the start of the starting file or in `package.bnt`",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 9,
+          "line": 1,
+          "offset": 8
+        },
+        "file": "Lib/Helper.bnt",
+        "label": "",
+        "start": {
+          "column": 1,
+          "line": 1,
+          "offset": 0
+        }
+      },
+      "relocatedFrom": null,
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "parse",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "tools/a.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tools/b.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "parse"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}
