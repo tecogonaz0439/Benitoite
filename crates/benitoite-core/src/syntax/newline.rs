@@ -887,6 +887,12 @@ mod tests {
                 "(\nf() {\nend function\nlambda(x)\nx }\ny\nend lambda",
                 &[4, 5, 6],
             ),
+            // `with` の後の改行を読み飛ばした先が資源の束縛なら、節を始めないので `handle` の
+            // 開きを降ろす（構文解析器と同じ区別。token::with_starts_clause）。
+            (
+                "f(handle {\nx\n}\nwith\nr = 1 do\nr\nend with\n)\nnext",
+                &[1, 2, 6, 8],
+            ),
         ];
         for (src, expected) in cases {
             assert_newlines(src, expected);
