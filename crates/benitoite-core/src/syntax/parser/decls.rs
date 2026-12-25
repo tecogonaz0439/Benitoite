@@ -393,7 +393,7 @@ pub(super) fn parse_function(
     } else {
         p.skip_newlines();
         if is_decl_start(p.peek_kind()) || p.at(TokenKind::Eof) {
-            items::report_missing_body(p, &signature.name, site);
+            items::report_missing_body(p, &signature, attrs, site);
             None
         } else {
             p.open_block(TokenKind::KwFunction, opened);

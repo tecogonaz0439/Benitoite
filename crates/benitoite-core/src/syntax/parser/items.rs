@@ -438,17 +438,26 @@ pub(super) fn parse_public(p: &mut Parser) -> (Option<Span>, Option<Span>) {
     }
     (Some(span), package)
 }
-/// 本体の欠けた関数を報告する。`@external` を書けるのはトップレベルの関数だけなので、
-/// 実装のメソッドには本体を書く案だけを示す。案内に従って `@external` を書くと、
-/// その位置に書けない属性として E0802 になる（01-02「Attributes (first release)」）。
-/// 属性の有無は見ない。`@external` と `@builtin` の付いた関数は本体を省略する規則で読まれ、
-/// ここへ来ない（`body_rule`）。
-pub(super) fn report_missing_body(p: &mut Parser, name: &Name, site: FunctionSite) {
+/// 本体の欠けた関数を報告する。`@external` の案は、案内に従って書くと別の誤りになる関数には
+/// 示さず、本体を書く案だけにする。実装のメソッドはその位置に書けない属性として E0802、
+/// `@test` の付いた関数は E0813、型の引数を持つ関数は E0811 になる（01-02「Attributes (first
+/// release)」「External function declarations」）。`@external` と `@builtin` の付いた関数は
+/// 本体を省略する規則で読まれ、ここへ来ない（`body_rule`）。
+pub(super) fn report_missing_body(
+    p: &mut Parser,
+    signature: &super::decls::Signature,
+    attrs: &[Attribute],
+    site: FunctionSite,
+) {
     let mut diagnostic = DiagBuilder::new(DiagCode::E0808)
-        .arg("name", &name.text)
-        .primary(name.span)
+        .arg("name", &signature.name.text)
+        .primary(signature.name.span)
         .help("body");
-    if site == FunctionSite::TopLevel {
+    // E0813 が `@external` と並べられないとする属性（`check_decl_header`）。
+    let combined = attrs
+        .iter()
+        .any(|attr| matches!(attr.name.text.as_str(), "test" | "builtin"));
+    if site == FunctionSite::TopLevel && !combined && signature.type_params.is_empty() {
         diagnostic = diagnostic.help("external");
     }
     p.report(diagnostic.build());
@@ -1686,6 +1695,23 @@ mod tests {
         let messages = helps(&out);
         assert_eq!(messages.len(), 2, "{messages:?}");
         assert!(messages[1].contains("@external"), "{messages:?}");
+        // `@test` の付いた関数（`@external` と並べると E0813）と型の引数を持つ関数
+        // （`@external` の関数は型の引数を持てず E0811）にも、本体を書く案だけを示す。
+        for src in [
+            format!("@test\nfunction missing() -> Unit\n{FUNCTION}"),
+            format!("function missing[T](value: T) -> T\n{FUNCTION}"),
+        ] {
+            let out = user(&src);
+            assert_eq!(
+                codes(&out),
+                [DiagCode::E0808],
+                "{src}: {:?}",
+                out.diagnostics
+            );
+            let messages = helps(&out);
+            assert_eq!(messages.len(), 1, "{src}: {messages:?}");
+            assert!(!messages[0].contains("@external"), "{src}: {messages:?}");
+        }
         // 型クラスのメソッドの宣言は本体を持たないので、E0808 の経路を通らない。
         assert_eq!(
             codes(&user(&format!(

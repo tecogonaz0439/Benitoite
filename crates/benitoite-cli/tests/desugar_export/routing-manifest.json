@@ -3133,6 +3133,26 @@
   },
   {
     "group": "golden",
+    "name": "testdata/syntax/function-missing-body-test.bnt",
+    "version": 29,
+    "excluded": [
+      "Some(E0808)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/syntax/function-missing-body-type-parameters.bnt",
+    "version": 29,
+    "excluded": [
+      "Some(E0808)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
     "name": "testdata/syntax/function-missing-body.bnt",
     "version": 29,
     "excluded": [
