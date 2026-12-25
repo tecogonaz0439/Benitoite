@@ -109,13 +109,27 @@ pub fn resolve_newlines(tokens: Vec<Token>) -> Vec<Token> {
             // 閉じの `}` が無い篩の `{` で、ファイルの終わりまで改行を捨てないようにする。
             // 篩の述語の続きにならない語で次の行が始まれば、開きを閉じたものとして扱い、
             // 続く文と宣言の区切りを残す（設計書 02-03「Error recovery」）。閉じの無い
-            // 開きが重なっていれば、最も内側が篩でなくなるまで降ろす。
+            // 開きが重なっていれば、最も内側が篩でなくなるまで降ろす。降ろした開きは消さず、
+            // 語のブロックを記さないブロックの `{` の開きに替える。構文解析器はこの `{` を文の中で
+            // 閉じの無い `{` として数え、後の `}` をその閉じとして読むので、後の `}` が外側の
+            // ブロックの `{` の開きを降ろさないようにする。
             while let Some(index) = innermost(&stack)
                 && stack.get(index).is_some_and(|o| o.refinement_brace)
                 && starts_statement(input.peek().copied(), input.clone().nth(1))
             {
-                stack.truncate(index);
-                depth = stack.last().map_or(0, |o| o.depth);
+                let outer = index
+                    .checked_sub(1)
+                    .and_then(|below| stack.get(below))
+                    .map_or(0, |o| o.depth);
+                if let Some(entry) = stack.get_mut(index) {
+                    entry.refinement_brace = false;
+                    entry.block_brace = true;
+                    entry.owner = None;
+                }
+                for entry in stack.get_mut(index..).unwrap_or_default() {
+                    entry.depth = outer;
+                }
+                depth = outer;
             }
             let in_parens = innermost(&stack)
                 .and_then(|index| stack.get(index))
@@ -394,7 +408,7 @@ fn innermost_mut(stack: &mut [Opening]) -> Option<&mut Opening> {
 }
 
 /// 最も内側の括弧（丸括弧・角括弧・篩の開き）より上の位置。ブロックの `{` の開きのうち、
-/// これより下のものは括弧の外の開きなので、括弧の中の `}` と `end function` では降ろさない。
+/// これより下のものは括弧の外の開きなので、`end function` では降ろさない。
 fn above_innermost_delimiter(stack: &[Opening]) -> usize {
     stack
         .iter()
@@ -404,14 +418,30 @@ fn above_innermost_delimiter(stack: &[Opening]) -> usize {
         .map_or(0, |index| index.saturating_add(1))
 }
 
-/// `}` は、最も内側の括弧より上のブロックの `{` の開きのうち最も内側を閉じ、無ければ最も
-/// 内側の篩の開きを閉じる。括弧の外のブロックの `{` の開きは閉じない（括弧の中の余分な `}`
-/// で括弧を降ろさない）。語のブロックの始まりの `{` なら、その語の開きも降ろす。ただし `if`
-/// の `} else` と `handle` の `} with`（節の始まりの `with`）では、続きが同じ構文なので語の
-/// 開きを残す。`rest` は `}` の後の字句（02-03「Processing flow」の工程 2）。
+/// 最も内側の括弧か語のブロックの開き（`is_block_word`）より上の位置。`}` はこれより下の
+/// ブロックの `{` の開きを閉じない。構文解析器は、`{` で開いていない語のブロックの中の `}` を
+/// その語のブロックの閉じの誤りとして読み、外側のブロックの `{` の閉じとしない。
+fn above_innermost_delimiter_or_block_word(stack: &[Opening]) -> usize {
+    stack
+        .iter()
+        .rposition(|o| {
+            matches!(o.kind, TokenKind::LParen | TokenKind::LBracket)
+                || o.refinement_brace
+                || is_block_word(o.kind)
+        })
+        .map_or(0, |index| index.saturating_add(1))
+}
+
+/// `}` は、最も内側の括弧か語のブロックの開きより上のブロックの `{` の開きのうち最も内側を
+/// 閉じ、無ければ最も内側の篩の開きを閉じる。括弧の外と、`{` で開いていない語のブロックの外の
+/// ブロックの `{` の開きは閉じない（括弧の中の余分な `}` で括弧を降ろさず、内側の語のブロック
+/// を閉じ損ねた `}` で外側のブロックを降ろさない）。語のブロックの始まりの `{` なら、その語の
+/// 開きも降ろす。ただし `if` の `} else` と `handle` の `} with`（節の始まりの `with`）では、
+/// 続きが同じ構文なので語の開きを残す。`rest` は `}` の後の字句（02-03「Processing flow」の
+/// 工程 2）。
 fn close_brace(stack: &mut Vec<Opening>, depth: &mut usize, rest: &[Token]) {
     use TokenKind as K;
-    let bound = above_innermost_delimiter(stack);
+    let bound = above_innermost_delimiter_or_block_word(stack);
     let block = stack
         .iter()
         .rposition(|o| o.block_brace)
@@ -903,6 +933,26 @@ mod tests {
             (
                 "f(handle {\nx\n}\nwith\nr = 1 do\nr\nend with\n)\nnext",
                 &[1, 2, 6, 8],
+            ),
+        ];
+        for (src, expected) in cases {
+            assert_newlines(src, expected);
+        }
+    }
+
+    #[test]
+    fn braces_inside_a_block_keep_the_enclosing_block_open() {
+        // `{` で開いていない語のブロックの中の `}` と、文の始まりで篩でなくなった `{` の閉じの
+        // `}` は、外側の `block {` の開きを降ろさない。ブロックの中の文の区切りを残し、
+        // `end block` の後の `]` の前の改行は捨てる（02-03「Processing flow」の工程 2）。
+        let cases: &[(&str, &[usize])] = &[
+            (
+                "[\nblock {\nif true then\n1\n}\n2\nend block\n]\nnext",
+                &[2, 4, 5, 6, 8],
+            ),
+            (
+                "[\nblock {\nPoint { x: 1\nbind a <- 1 }\n1\n2\nend block\n]\nnext",
+                &[2, 3, 4, 5, 6, 8],
             ),
         ];
         for (src, expected) in cases {
