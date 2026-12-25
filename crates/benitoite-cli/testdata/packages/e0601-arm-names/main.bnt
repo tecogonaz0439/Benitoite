@@ -1,0 +1,60 @@
+// spec: 01-05 Exhaustiveness checking
+import Lib.Hide
+import Lib.Own
+import Lib.Plain
+import Lib.Short
+
+data Node
+  Node(Integer)
+  Empty
+end data
+
+data Box
+  Box(Boolean)
+end data
+
+function levels(level: Log.Level) -> String
+  return match level with
+    case Log.Level.Debug -> "debug"
+  end match
+end function
+
+function values(value: Log.Value) -> Integer
+  return match value with
+    case Log.Value.Text(_) -> 0
+  end match
+end function
+
+function attributes(a: Log.Attribute) -> Integer
+  return match a with
+    case Log.Attribute(key: _, value: Log.Value.Text(_)) -> 0
+  end match
+end function
+
+function reasons(reason: String.PatternErrorReason) -> Integer
+  return match reason with
+    case String.PatternErrorReason.Malformed -> 0
+  end match
+end function
+
+function errors(e: String.PatternError) -> Integer
+  return match e with
+    case String.PatternError(position: _, reason: String.PatternErrorReason.Malformed) -> 0
+  end match
+end function
+
+function nodes(n: Node) -> Integer
+  return match n with
+    case Node.Empty -> 0
+  end match
+end function
+
+function boxes(b: Box) -> Integer
+  return match b with
+    case Box(true) -> 1
+  end match
+end function
+
+function main() -> Unit
+  ()
+end function

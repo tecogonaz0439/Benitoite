@@ -134,7 +134,8 @@ fn boxed(found: Found) -> Option<Box<Found>> {
 
 /// 反例の構造の入れ子の深さの上限。深い反例の構造を複製・破棄・比較する再帰が、深いパターンの
 /// 探索を明示したスタックで行う作り（07-03「Test design principles」の深い入力）を壊さないよう、
-/// これより深い部分は `Found::Any` に丸める。丸めた構造から作る書けるパターンも反例を含む。
+/// 外から数えてこれより深い部分は `Found::Any` に丸める（外の構成子と浅い兄弟の形は残す）。
+/// 丸めた構造から作る書けるパターンも反例を含む。
 const MAX_FOUND_DEPTH: u32 = 32;
 impl From<String> for Witness {
     fn from(text: String) -> Self {
@@ -199,9 +200,11 @@ impl Found {
             Pat::Wild | Pat::Character(_) | Pat::CharacterRange(..) | Pat::String(_) => Self::Any,
         }
     }
-    // 入れ子の深さ。`from_pat` と `from_shape` は上限より深い構造を作らないので、再帰も上限の中にある。
+    // 入れ子の深さ。`Any` は 0、ほかの形は欄の深さの最大に 1 を足す（`Witness::depth` と同じ数え方）。
+    // `from_pat` と `from_shape` は上限より深い構造を作らないので、再帰も上限の中にある。
     fn depth(&self) -> u32 {
         match self {
+            Self::Any => return 0,
             Self::Ctor { args, .. } => args.iter().map(Self::depth).max().unwrap_or(0),
             Self::List { before, after, .. } => before
                 .iter()
@@ -209,12 +212,46 @@ impl Found {
                 .map(Self::depth)
                 .max()
                 .unwrap_or(0),
-            Self::Any | Self::Future | Self::Boolean(_) | Self::Unit | Self::Integer(..) => 0,
+            Self::Future | Self::Boolean(_) | Self::Unit | Self::Integer(..) => 0,
         }
         .saturating_add(1)
     }
-    // 形一つと、その欄の反例の構造から、入れ子の反例の構造とその深さを作る。上限を超える構造は `Any`。
+    // 上から `room` 段を残し、それより深い部分を `Any` にする（`from_pat` と同じ向き）。
+    fn truncate(self, room: u32) -> Self {
+        let Some(inner) = room.checked_sub(1) else {
+            return Self::Any;
+        };
+        let cut = |xs: Vec<Self>| xs.into_iter().map(|x| x.truncate(inner)).collect();
+        match self {
+            Self::Ctor { adt, tag, args } => Self::Ctor {
+                adt,
+                tag,
+                args: cut(args),
+            },
+            Self::List {
+                before,
+                rest,
+                after,
+            } => Self::List {
+                before: cut(before),
+                rest,
+                after: cut(after),
+            },
+            leaf @ (Self::Any
+            | Self::Future
+            | Self::Boolean(_)
+            | Self::Unit
+            | Self::Integer(..)) => leaf,
+        }
+    }
+    // 形一つと、その欄の反例の構造から、入れ子の反例の構造とその深さを作る。欄の深さは上限の中に
+    // あるので、組み立てた構造は上限を一段だけ超えうる。超えたら上から上限の段を残して深い部分を
+    // `Any` にし、外の構成子と浅い兄弟の形を残す。
     fn from_shape(shape: &Shape, fields: &[Witness]) -> (Option<Box<Self>>, u32) {
+        let found = Self::from_fields(shape, fields);
+        if found == Self::Any {
+            return (None, 0);
+        }
         let depth = fields
             .iter()
             .map(|w| w.depth)
@@ -222,9 +259,11 @@ impl Found {
             .unwrap_or(0)
             .saturating_add(1);
         if depth > MAX_FOUND_DEPTH {
-            return (None, 1);
+            let trimmed = found.truncate(MAX_FOUND_DEPTH);
+            let depth = trimmed.depth();
+            return (boxed(trimmed), depth);
         }
-        (boxed(Self::from_fields(shape, fields)), depth)
+        (boxed(found), depth)
     }
     fn from_fields(shape: &Shape, fields: &[Witness]) -> Self {
         let args = || fields.iter().map(Witness::found).collect::<Vec<_>>();
@@ -820,7 +859,11 @@ fn writable(found: &Found, adts: &AdtTable, names: &ArmNames<'_>, narrow: bool) 
             if def.record.is_some() && parts.iter().all(|(p, _)| matches!(p, Pat::Wild)) {
                 return wild();
             }
-            let name = if def.record.is_some() || def.name == ctor.name {
+            // 型の名前を省けるのは、名前の解決が型の名前で構成子を引く形だけである。`resolve/lookup.rs`
+            // の `final_name` は、構成子の位置の data の名前を、構成子がただ一つで型と同じ名前のときだけ
+            // その構成子に読み替える（判定の関数は数えない）。レコードは型の名前で引く。構成子が二つ
+            // 以上の型の、型と同じ名前の構成子は `Node.Node(_)` と型の名前から書く。
+            let name = if def.record.is_some() || (def.ctors.len() == 1 && def.name == ctor.name) {
                 format!("{prefix}{}", ctor.name)
             } else {
                 format!("{prefix}{}.{}", def.name, ctor.name)
@@ -2490,6 +2533,127 @@ mod tests {
                 complete: false,
             }
         );
+    }
+    // 単体の試験の data: 名前・構成子（名前と欄の型）を与え、モジュール 0 に置く。
+    fn data_def(id: u32, name: &str, ctors: Vec<(&str, Vec<Ty>)>) -> AdtDef {
+        AdtDef {
+            extensible: false,
+            binding: BindingId(id),
+            name: name.into(),
+            module: ModuleId(0),
+            type_params: vec![],
+            ctors: ctors
+                .into_iter()
+                .enumerate()
+                .map(|(tag, (name, fields))| CtorDef {
+                    name: name.into(),
+                    binding: BindingId(id + 1 + u32::try_from(tag).unwrap()),
+                    tag: u32::try_from(tag).unwrap(),
+                    fields,
+                })
+                .collect(),
+            record: None,
+            eq_summary: TypeSummary::default(),
+            key_summary: TypeSummary::default(),
+        }
+    }
+    fn adt(id: u32) -> Ty {
+        Ty::Con(
+            TyCon::Adt(BindingId(id)),
+            vec![],
+            crate::types::builtin::RangeIndex::TOP,
+        )
+    }
+    fn ctor(id: u32, tag: u32, args: Vec<Pat>) -> Pat {
+        Pat::Ctor {
+            adt: BindingId(id),
+            tag,
+            args,
+        }
+    }
+
+    // 型の名前を省けるのは、名前の解決と同じく、構成子がただ一つで型と同じ名前の data だけである。
+    // 構成子が二つ以上なら、型と同じ名前の構成子も型の名前から書く（`Node(_)` は data を指して断られる）。
+    #[test]
+    fn missing_arms_omit_the_type_name_only_for_a_single_constructor_of_its_name() {
+        let mut table = AdtTable::default();
+        table.adts.insert(
+            BindingId(0),
+            data_def(
+                0,
+                "Node",
+                vec![("Node", vec![builtin(B::INTEGER)]), ("Empty", vec![])],
+            ),
+        );
+        table.adts.insert(
+            BindingId(10),
+            data_def(10, "Box", vec![("Box", vec![builtin(B::BOOLEAN)])]),
+        );
+        let view = CoverageView::new();
+        let names = |_: BindingId| Some(String::new());
+        for (ty, arms, expected) in [
+            (adt(0), [arm(ctor(0, 1, vec![]))], "Node.Node(_)"),
+            (
+                adt(10),
+                [arm(ctor(10, 0, vec![Pat::Boolean(true)]))],
+                "Box(false)",
+            ),
+        ] {
+            let (_, collected) = check_match_diagnostic(&ty, &arms, &table, &view, &names).unwrap();
+            assert_eq!(
+                collected,
+                Some(MissingArms {
+                    patterns: vec![expected.into()],
+                    complete: true,
+                })
+            );
+        }
+    }
+
+    // 32 段より深い反例は、外から 32 段を残して深い部分を `_` にする。外の構成子と、書ける兄弟の
+    // 構成子が残り、反例を深くしても書けるパターンは変わらない（深さに対して単調）。
+    #[test]
+    fn deep_missing_arms_keep_the_outer_levels() {
+        let mut table = AdtTable::default();
+        table.adts.insert(
+            BindingId(0),
+            data_def(0, "Chain", vec![("End", vec![]), ("Next", vec![adt(0)])]),
+        );
+        table.adts.insert(
+            BindingId(10),
+            data_def(10, "D", vec![("A", vec![adt(0)]), ("B", vec![])]),
+        );
+        let view = CoverageView::new();
+        let names = |_: BindingId| Some(String::new());
+        let chain = |nexts: usize, last: Pat| (0..nexts).fold(last, |p, _| ctor(0, 1, vec![p]));
+        // `D.A` と 31 段の `Chain.Next` の 32 段を残し、その下を `_` にする
+        let kept = format!("D.A({}_{})", "Chain.Next(".repeat(31), ")".repeat(31));
+        // 腕に `D.A(Chain.Next^k(Chain.End))`（k < nexts）を全て書くと、反例は
+        // `D.A(Chain.Next^nexts(_))` で、深さは nexts + 1 段（33・34・66 段を含む）
+        for nexts in [31, 32, 33, 65] {
+            let arms = (0..nexts)
+                .map(|k| arm(ctor(10, 0, vec![chain(k, ctor(0, 0, vec![]))])))
+                .collect::<Vec<_>>();
+            let (checked, collected) =
+                check_match_diagnostic(&adt(10), &arms, &table, &view, &names).unwrap();
+            assert_eq!(checked.issues.len(), 1, "{nexts}");
+            let collected = collected.unwrap();
+            assert!(collected.complete, "{nexts}");
+            let mut patterns = collected.patterns;
+            patterns.sort();
+            assert_eq!(patterns, [kept.clone(), "D.B".to_owned()], "{nexts}");
+        }
+        // 丸めた構造は上限の深さに収まり、浅い構造は丸めない
+        let deep = Found::from_pat(&chain(40, Pat::Wild), 40);
+        assert_eq!(deep.depth(), 40);
+        let trimmed = deep.truncate(MAX_FOUND_DEPTH);
+        assert_eq!(trimmed.depth(), MAX_FOUND_DEPTH);
+        assert_eq!(
+            trimmed,
+            Found::from_pat(&chain(40, Pat::Wild), MAX_FOUND_DEPTH)
+        );
+        let shallow = Found::from_pat(&chain(3, Pat::Wild), MAX_FOUND_DEPTH);
+        assert_eq!(shallow.clone().truncate(MAX_FOUND_DEPTH), shallow);
     }
     #[test]
     fn constructor_fields_are_instantiated_and_combined() {

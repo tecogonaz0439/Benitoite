@@ -562,21 +562,23 @@ impl ArmScope {
         let ast = usize::try_from(module.0)
             .ok()
             .and_then(|index| ctx.decls.asts.get(index));
+        // 読めなかった `import` の名前も、名前の解決では prelude の名前を隠す（`resolve/lookup.rs` の
+        // `raw_name` は、取り込み先の無い `import` の名前で始まる修飾名を引かない）。
+        let mut uppercase = std::collections::BTreeSet::new();
         if let (Some(info), Some(ast)) = (ctx.decls.modules.get(module), ast) {
             for link in &info.imports {
-                let Some(target) = link.target else {
-                    continue;
-                };
                 let Some(decl) = ast.imports.iter().find(|decl| decl.id == link.decl) else {
                     continue;
                 };
-                if let Some(name) = decl.alias.as_ref().or(decl.path.last()) {
+                let Some(name) = decl.alias.as_ref().or(decl.path.last()) else {
+                    continue;
+                };
+                uppercase.insert(name.text.clone());
+                if let Some(target) = link.target {
                     imported.insert(target, name.text.clone());
                 }
             }
         }
-        let mut uppercase: std::collections::BTreeSet<String> =
-            imported.values().cloned().collect();
         for (_, binding) in ctx.decls.resolved.bindings.iter() {
             if binding.module == module
                 && matches!(
@@ -611,16 +613,28 @@ impl ArmScope {
         if binding.opaque || !visible {
             return None;
         }
-        if ctx
-            .decls
-            .modules
-            .get(def.module)
-            .is_some_and(|m| m.kind == crate::modules::ModuleKind::Prelude)
-        {
-            return Some(if self.uppercase.contains(&def.name) {
-                "Benitoite.".to_owned()
+        let info = ctx.decls.modules.get(def.module)?;
+        if info.kind == crate::modules::ModuleKind::Prelude {
+            // prelude はモジュールの名前（最後の段）だけを見せる（`resolve/collect.rs` の `collect`）。
+            // モジュールと同じ名前の型（`Option`）は、モジュールの名前が型を指す（`resolve/lookup.rs` の
+            // `type_in_module`）ので `Option.None` と書ける。名前の違う型（`Log.Level`）はモジュールの
+            // 名前の後に型の名前を書く。今のモジュールの名前か `import` の名前がモジュールの名前を
+            // 隠せば、`Benitoite.` から書く（`upper` は今のモジュール・`import`・prelude の順に引く）。
+            let module_name = info.name.0.last()?;
+            if module_name == &def.name {
+                return Some(if self.uppercase.contains(&def.name) {
+                    "Benitoite.".to_owned()
+                } else {
+                    String::new()
+                });
+            }
+            if let Some(alias) = self.imported.get(&def.module) {
+                return Some(format!("{alias}."));
+            }
+            return Some(if self.uppercase.contains(module_name) {
+                format!("Benitoite.{module_name}.")
             } else {
-                String::new()
+                format!("{module_name}.")
             });
         }
         self.imported

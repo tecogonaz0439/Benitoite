@@ -1,0 +1,7 @@
+import Benitoite.String as S
+
+public function rank(reason: S.PatternErrorReason) -> Integer
+  return match reason with
+    case S.PatternErrorReason.SizeLimit -> 2
+  end match
+end function
