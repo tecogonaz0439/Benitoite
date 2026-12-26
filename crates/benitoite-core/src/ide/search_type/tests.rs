@@ -673,3 +673,155 @@ end function
         ]]
     );
 }
+
+// 候補 `name` を、書いた順のほかに試せる数を `budget` にして照合する。合い方の種類と `reordered`、上限に
+// 触れたかを返す。
+fn best_with_budget(
+    snapshots: &[Snapshot],
+    query: &str,
+    name: &str,
+    budget: u32,
+) -> (Option<(MatchKind, bool)>, bool) {
+    let resolved = resolve_query(snapshots, &parse_query(query).unwrap()).unwrap();
+    let (_, bindings, types) = super::tables(&snapshots[0]).unwrap();
+    let (id, _) = bindings
+        .bindings
+        .iter()
+        .find(|(id, binding)| binding.name == name && types.decl_types.get(*id).is_some())
+        .unwrap();
+    let scheme = types.decl_types.get(id).unwrap();
+    let mut keys = super::Keys {
+        snapshots,
+        cache: std::collections::BTreeMap::new(),
+    };
+    let orders: Vec<Vec<Vec<usize>>> = (0..=super::MAX_PERMUTED).map(permutations).collect();
+    let mut matcher = super::Matcher {
+        keys: &mut keys,
+        snapshot: 0,
+        orders: &orders,
+        trials: budget,
+        budget,
+        limited: false,
+    };
+    let best = matcher.best(scheme, &resolved, false);
+    (
+        best.map(|(state, reordered)| (super::kind_of(&state), reordered)),
+        matcher.limited,
+    )
+}
+
+#[test]
+fn the_check_of_the_result_type_does_not_decide_at_the_limit() {
+    // 結果の型の前の検査は、型の変数を決めずに合わせるので、`g` の引数の 6 通りの順の全てが通り、`k` で試す数が
+    // 増える。本体は引数 `t` で型の変数を先に決めるので、`g` の順は一つに絞られる
+    let snapshots = single(
+        "data Box[A, B, C]
+  Box(A, B, C)
+end data
+
+function f[A, B, C](t: Box[A, B, C]) -> function(g: function(x: A, y: B, z: C) -> Unit, k: function(u: C, v: String) -> Unit) -> Unit
+  return lambda(g: function(x: A, y: B, z: C) -> Unit, k: function(u: C, v: String) -> Unit) -> Unit
+    ()
+  end lambda
+end function
+",
+    );
+    let query = "function(Box[Integer, String, Boolean]) -> function(function(Integer, Boolean, String) -> Unit, function(String, Boolean) -> Unit) -> Unit";
+    // 前の検査は 8 回で尽きて合わないが、本体は 7 回で合う。本体は上限に触れない
+    assert_eq!(
+        best_with_budget(&snapshots, query, "f", 8),
+        (Some((MatchKind::Instantiated, true)), false)
+    );
+    // 前の検査は 9 回目で合い、その後に上限に触れる。本体は上限に触れないので、印を持ち越さない
+    assert_eq!(
+        best_with_budget(&snapshots, query, "f", 9),
+        (Some((MatchKind::Instantiated, true)), false)
+    );
+    // 本体でも尽きれば、上限に触れた印が立つ
+    assert_eq!(
+        best_with_budget(&snapshots, query, "f", 6),
+        (Some((MatchKind::Instantiated, true)), true)
+    );
+}
+
+#[test]
+fn candidates_that_cannot_match_do_not_report_the_limit() {
+    // 結果の型の 5 個の引数は書いた順だけを試すので、前の検査は上限に触れて合わない。引数 `x` が合わないので、
+    // 本体は結果の型まで進まず、上限に触れない
+    let snapshots = single(
+        "function bad(x: String) -> function(a: Integer, b: String, c: Boolean, d: List[Integer], e: Option[Integer]) -> Unit
+  return lambda(a: Integer, b: String, c: Boolean, d: List[Integer], e: Option[Integer]) -> Unit
+    ()
+  end lambda
+end function
+",
+    );
+    let result = searched(
+        &snapshots,
+        "function(Integer) -> function(Option[Integer], List[Integer], Boolean, String, Integer) -> Unit",
+    );
+    assert!(result.found.is_empty());
+    assert!(!result.limited);
+}
+
+#[test]
+fn trying_more_than_the_limit_reports_it() {
+    // 穴だけの入れ子の関数の型は、どの順でも合うので、三つで 4,096 回を超える
+    let snapshots = single(
+        "function many[A](x: A, f: function(a: A, b: A, c: A, d: A) -> Unit, g: function(a: A, b: A, c: A, d: A) -> Unit, h: function(a: A, b: A, c: A, d: A) -> Unit) -> A
+  return x
+end function
+",
+    );
+    let result = searched(
+        &snapshots,
+        "function(Integer, function(_, _, _, _) -> Unit, function(_, _, _, _) -> Unit, function(_, _, _, _) -> Unit) -> Integer",
+    );
+    assert_eq!(result.found.len(), 1);
+    assert_eq!(result.found[0].kind, MatchKind::Instantiated);
+    assert!(result.limited);
+}
+
+#[test]
+fn several_failures_of_a_candidate_share_its_variables() {
+    let snapshots = single(
+        "import Benitoite.Unofficial.Failure
+
+function two[A](n: Integer) -> Integer uses Failure.Fail[A], Failure.Fail[Option[A]]
+  return n
+end function
+
+function h() -> Unit uses Failure.Fail[Integer]
+  return ()
+end function
+",
+    );
+    // `Fail[A]` を `Fail[Option[Integer]]` に当てると `Fail[Option[A]]` が合わないので、後戻りして `A = Integer`
+    for query in [
+        "function(Integer) -> Integer uses Failure.Fail[Option[Integer]], Failure.Fail[Integer]",
+        "function(Integer) -> Integer uses Failure.Fail[Integer], Failure.Fail[Option[Integer]]",
+    ] {
+        assert_eq!(
+            answers(&snapshots, query, Scope::Workspace),
+            [("two".to_owned(), MatchKind::Instantiated, false)],
+            "{query}"
+        );
+        assert_eq!(
+            substitution(&snapshots, query),
+            [vec![("A".to_owned(), "Integer".to_owned())]],
+            "{query}"
+        );
+    }
+    // 同じ順位では、穴でなく具体の型で合う組み合わせ方を選ぶ（書く順によらない）
+    for query in [
+        "function() -> Unit uses Failure.Fail[_], Failure.Fail[Integer]",
+        "function() -> Unit uses Failure.Fail[Integer], Failure.Fail[_]",
+    ] {
+        assert_eq!(
+            answers(&snapshots, query, Scope::Workspace),
+            [("h".to_owned(), MatchKind::Exact, false)],
+            "{query}"
+        );
+        assert_eq!(substitution(&snapshots, query), [vec![]], "{query}");
+    }
+}

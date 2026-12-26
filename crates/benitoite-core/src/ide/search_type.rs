@@ -50,7 +50,7 @@ pub const MAX_NESTED_PERMUTED: usize = 4;
 
 /// 候補一つについて、書いた順のほかに試す合わせ方の数の上限（入れ子の関数の型の引数の並べ替えと、
 /// 二つ以上の `Failure.Fail` の組み合わせ）。使い切った後は、入れ子の関数の型は書いた順だけで、`Fail` は
-/// 最初に合うものだけで合わせる（入れ子が深いと、組み合わせが掛け算で増えるため）。
+/// 問い合わせの最初の失敗の型だけで合わせる（入れ子が深いと、組み合わせが掛け算で増えるため）。
 pub const NESTED_TRIALS: u32 = 4096;
 
 /// 問い合わせの構文の誤り。`column` は問い合わせの文字列の中の列（1 から数え、コードポイントで数える）。
@@ -1375,8 +1375,10 @@ struct Matcher<'k, 'a, 'p> {
     snapshot: usize,
     /// 引数の数ごとの並べ替えの表（`orders[n]` は 0..n の全ての並べ替え）
     orders: &'p [Vec<Vec<usize>>],
-    /// 書いた順のほかに試せる合わせ方の残りの数（[`NESTED_TRIALS`]）
+    /// 書いた順のほかに試せる合わせ方の残りの数
     trials: u32,
+    /// 候補ごとの `trials` の初めの値（[`NESTED_TRIALS`]。試験では小さくする）
+    budget: u32,
     /// 上限のために、試さなかった合わせ方があったか
     limited: bool,
 }
@@ -1501,8 +1503,8 @@ fn merge(a: &ResolvedType, b: &ResolvedType, depth: u32) -> Option<ResolvedType>
 // 合い方の比べ方。小さいほうがよい（`exact`、書いた順、名前の一致の多さの順）。
 type Rank = (MatchKind, bool, std::cmp::Reverse<u32>);
 
-// 今までで一番よい合い方: 状態、`reordered`、順位、同じ順位から選ぶための字面の列。
-type Best<'c> = (State<'c>, bool, Rank, Vec<(u32, String)>);
+// 今までで一番よい合い方: 状態、`reordered`、順位、同じ順位から選ぶための穴を使った数と字面の列。
+type Best<'c> = (State<'c>, bool, Rank, usize, Vec<(u32, String)>);
 
 // 候補の型が関数の型を含むか。深さが [`MAX_DEPTH`] を超えたら含むとみなす（合わせる順を後にするだけである）。
 fn contains_function(ty: &Ty, depth: u32) -> bool {
@@ -1668,7 +1670,7 @@ impl Matcher<'_, '_, '_> {
     }
 
     // 候補の `Fail` の失敗の型の全てを、問い合わせの `Fail` のどれかに合わせ、合わせ方の全てを返す。問い合わせの
-    // 最初の失敗の型のほかは、試せる残りの数がある間だけ試し、尽きた後は最初に合うものだけにする。
+    // 最初の失敗の型のほかは、試せる残りの数がある間だけ試す。
     fn failures<'c>(
         &mut self,
         failures: &'c [Ty],
@@ -1681,17 +1683,13 @@ impl Matcher<'_, '_, '_> {
             }
             let mut next = Vec::new();
             for state in states {
-                let before = next.len();
                 for (at, q) in query.iter().enumerate() {
                     if at > 0 {
                         if self.trials == 0 {
                             self.limited = true;
-                            if next.len() > before {
-                                break;
-                            }
-                        } else {
-                            self.trials = self.trials.saturating_sub(1);
+                            break;
                         }
+                        self.trials = self.trials.saturating_sub(1);
                     }
                     next.extend(self.unify(c, q, state.clone()));
                 }
@@ -1721,15 +1719,19 @@ impl Matcher<'_, '_, '_> {
         {
             return None;
         }
-        self.trials = NESTED_TRIALS;
-        if self
+        // 上限に触れずに合わなかったときだけ、ここで除く（上限に触れたときは、型の変数を先に決める本体で
+        // 合うことがある）。前の検査で使った数と上限に触れた印は、本体に持ち越さない
+        self.trials = self.budget;
+        self.limited = false;
+        let empty = self
             .unify(&scheme.ret, &query.ret, State::default())
-            .is_empty()
-        {
+            .is_empty();
+        let touched = self.limited;
+        self.trials = self.budget;
+        self.limited = false;
+        if empty && !touched {
             return None;
         }
-        // 前の検査で使った数は、照合の本体の数に含めない
-        self.trials = NESTED_TRIALS;
         let count = scheme.params.len();
         if count > MAX_PERMUTED {
             self.limited = true;
@@ -1768,16 +1770,20 @@ impl Matcher<'_, '_, '_> {
             for state in states {
                 let reordered = state.nested_reordered || !written;
                 let rank = (kind_of(&state), reordered, std::cmp::Reverse(state.names));
+                // 同じ順位では、穴を使った数の少ないもの（具体の型で合ったもの）、次に当てた型の字面で選ぶ
+                let holes = state.holes.len();
                 let texts = bound_texts(&state);
-                let better = best.as_ref().is_none_or(|(_, _, current, current_texts)| {
-                    (rank, &texts) < (*current, current_texts)
-                });
+                let better =
+                    best.as_ref()
+                        .is_none_or(|(_, _, current, current_holes, current_texts)| {
+                            (rank, holes, &texts) < (*current, *current_holes, current_texts)
+                        });
                 if better {
-                    best = Some((state, reordered, rank, texts));
+                    best = Some((state, reordered, rank, holes, texts));
                 }
             }
         }
-        best.map(|(state, reordered, _, _)| (state, reordered))
+        best.map(|(state, reordered, ..)| (state, reordered))
     }
 
     // 候補のエフェクトの名前が、問い合わせの `uses` に収まるか。候補のエフェクトの変数は空にできるので合う。
@@ -1964,6 +1970,7 @@ pub fn search(snapshots: &[Snapshot], query: &ResolvedQuery, scope: Scope, pure:
             snapshot: candidate.snapshot,
             orders: &orders,
             trials: NESTED_TRIALS,
+            budget: NESTED_TRIALS,
             limited: false,
         };
         let best = matcher.best(scheme, query, pure);
