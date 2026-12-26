@@ -1,0 +1,26 @@
+import Lib.Geo as G
+
+record Point
+  x: Integer
+end record
+
+implement G.Label[Point]
+  function label(value: Point) -> String
+    return "i"
+  end function
+end implement
+
+function area(s: G.Shape) -> Float
+  return match s with
+    case G.Shape.Circle(r) -> r
+    case G.Shape.Square(r) -> r
+  end match
+end function
+
+function ticking() -> Unit uses G.Tick
+  G.tick()
+end function
+
+function main() -> Unit
+  bind a <- area(s: G.Shape.Circle(G.unit))
+end function

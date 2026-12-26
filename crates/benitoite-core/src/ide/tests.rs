@@ -4796,3 +4796,13 @@ fn rename_edits_rewrite_and_map_positions_back() {
     assert_eq!(file.back(18), 18);
     assert_eq!(file.back(25), 25);
 }
+
+#[test]
+fn rename_mentions_skip_escapes_in_literals() {
+    use super::rename::blank_escapes;
+    // `\n`・`\t`・`\u{6E}` は語に数えない。エスケープの外の `n` は残る
+    assert_eq!(blank_escapes(br"n:\n${n}\t"), b"n:  ${n}  ".to_vec());
+    assert_eq!(blank_escapes(br"\u{6E}n"), b"      n".to_vec());
+    assert_eq!(blank_escapes(br"\\n"), b"  n".to_vec());
+    assert_eq!(blank_escapes(br"tail\"), b"tail ".to_vec());
+}

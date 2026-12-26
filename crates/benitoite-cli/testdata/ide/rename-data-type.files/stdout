@@ -1,0 +1,37 @@
+--- a/Lib/Geo.bnt
++++ b/Lib/Geo.bnt
+@@ -2,7 +2,7 @@
+   function label(value: T) -> String
+ end trait
+ 
+-public data Shape
++public data Form
+   Circle(Float)
+   Square(Float)
+ end data
+--- a/main.bnt
++++ b/main.bnt
+@@ -10,10 +10,10 @@
+   end function
+ end implement
+ 
+-function area(s: G.Shape) -> Float
++function area(s: G.Form) -> Float
+   return match s with
+-    case G.Shape.Circle(r) -> r
+-    case G.Shape.Square(r) -> r
++    case G.Form.Circle(r) -> r
++    case G.Form.Square(r) -> r
+   end match
+ end function
+ 
+@@ -22,5 +22,5 @@
+ end function
+ 
+ function main() -> Unit
+-  bind a <- area(s: G.Shape.Circle(G.unit))
++  bind a <- area(s: G.Form.Circle(G.unit))
+ end function
+= 5 edits in 2 files; check after rename: ok; references preserved: ok
+= warning(publicRenamed): renamed the `public` declaration `Lib.Geo.Shape`; users outside the workspace are not checked
+= not applied (preview id: sha256:a640cb60418ee6523c4ee7ce5454acd2eca8586bb48f816fd5743fa0511d38c9)

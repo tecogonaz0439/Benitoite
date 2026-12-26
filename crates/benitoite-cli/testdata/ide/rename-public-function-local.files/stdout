@@ -1,0 +1,13 @@
+--- a/Lib/Inner.bnt
++++ b/Lib/Inner.bnt
+@@ -4,6 +4,6 @@
+ end function
+ 
+ public function total(x: Integer) -> Integer
+-  bind doubled <- x + x
+-  return doubled
++  bind twice <- x + x
++  return twice
+ end function
+= 2 edits in 1 file; check after rename: ok; references preserved: ok
+= not applied (preview id: sha256:1ee0bc7f3a99febf31ff55f1f5cc07df125fa521e410d3186f8b84d9164a5494)

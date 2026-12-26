@@ -105,7 +105,34 @@
   "summary": null,
   "target": {
     "input": "Lib/Native.bnt:2:3",
-    "symbol": null
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Native.bnt",
+      "kind": "field",
+      "location": {
+        "end": {
+          "column": 5,
+          "line": 2,
+          "offset": 22
+        },
+        "file": "Lib/Native.bnt",
+        "label": "",
+        "start": {
+          "column": 3,
+          "line": 2,
+          "offset": 20
+        }
+      },
+      "module": "Lib.Native",
+      "name": "id",
+      "opaque": false,
+      "position": "Lib/Native.bnt:2:3",
+      "qualifiedName": "Lib.Native.Row.id",
+      "signature": "id: Integer",
+      "visibility": "public"
+    }
   },
   "workspace": {
     "entries": [

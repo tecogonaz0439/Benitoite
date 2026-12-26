@@ -1,0 +1,17 @@
+import Benitoite.Unofficial.IO.Console
+
+function show() -> Unit uses Console.Write
+  // n is shown here
+  bind n <- 1
+  Console.writeLine("n:\n${n}\t")
+  Console.writeLine("\u{6E}")
+end function
+
+function other() -> Integer
+  // n elsewhere is not the same n
+  return 0
+end function
+
+function main() -> Unit uses Console.Write
+  show()
+end function

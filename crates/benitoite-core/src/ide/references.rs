@@ -137,6 +137,29 @@ impl ReferenceIndex {
                 }
             }
         }
+        // 型の別名の値の引数のラベル（`Bounded(n: 5)` の `n`）は、別名の宣言の同じ名前の値の引数を指す
+        for (node, labels) in index.type_labels() {
+            let Some(alias) = resolved
+                .refs
+                .get(node)
+                .and_then(|alias| resolved.bindings.get(*alias))
+            else {
+                continue;
+            };
+            let (BindingKind::Alias, DeclSite::Node(decl)) = (alias.kind, alias.decl) else {
+                continue;
+            };
+            let params = index.decl_params(decl).unwrap_or_default();
+            for (name, span) in labels {
+                let param = params.iter().find_map(|param| {
+                    let binding = *resolved.decls.get(*param)?;
+                    (resolved.bindings.get(binding)?.name == *name).then_some(binding)
+                });
+                if let Some(binding) = param {
+                    add(binding, node, *span, Role::Label);
+                }
+            }
+        }
         for list in uses.values_mut() {
             list.sort_by_key(|found| {
                 (

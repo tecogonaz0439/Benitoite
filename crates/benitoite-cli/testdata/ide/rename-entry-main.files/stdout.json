@@ -35,7 +35,36 @@
   "summary": null,
   "target": {
     "input": "main.bnt:5:10",
-    "symbol": null
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [
+        "Console.Write"
+      ],
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 14,
+          "line": 5,
+          "offset": 88
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 5,
+          "offset": 84
+        }
+      },
+      "module": null,
+      "name": "main",
+      "opaque": false,
+      "position": "main.bnt:5:10",
+      "qualifiedName": "main",
+      "signature": "function main() -> Unit uses Console.Write",
+      "visibility": "private"
+    }
   },
   "workspace": {
     "entries": [

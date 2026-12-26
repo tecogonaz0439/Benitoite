@@ -9,11 +9,11 @@ use std::path::PathBuf;
 
 use benitoite_core::diag::Diagnostic;
 use benitoite_core::diag::internal::{FaultThread, internal_diagnostic};
-use benitoite_core::diag::render::{self, escape_terminal_controls};
+use benitoite_core::diag::render::escape_terminal_controls;
 use benitoite_core::ide::query::{Symbol, symbol};
 use benitoite_core::ide::rename::{self, Changed, FileEdits, Reason, Refusal, RenamePlan, Site};
 use benitoite_core::ide::snapshot::FileKey;
-use benitoite_core::ide::symbols::{DeclKey, kind_name};
+use benitoite_core::ide::symbols::DeclKey;
 use benitoite_core::ide::{Message, MessageKind, Related, SourcePosition, Status};
 use benitoite_core::syntax::lexer::{NamePlace, NameProblem};
 use serde_json::{Value, json};
@@ -25,7 +25,7 @@ use super::args::{Format, IdeArgs, Operation, UsageError};
 use super::query::{self, Checked};
 use super::report::{self, Report};
 use super::text;
-use super::workspace::{self, CheckFailure, Overlay};
+use super::workspace::{self, CheckFailure, Overlay, Relocation};
 
 /// 中身の SHA-256 の小文字の十六進。
 pub fn sha256_hex(bytes: &[u8]) -> String {
@@ -56,7 +56,7 @@ impl Verdict {
 /// `rename` を実行し、終了状態を返す。
 pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
     let kind = Operation::Rename.format_name();
-    // 書き込み（設計の手順 7・8）はこの版では答えない
+    // ファイルの書き込みは、この版では答えない
     for option in ["--apply", "--expect"] {
         if args.flags.contains(option) || args.values.contains_key(option) {
             return super::usage_error(
@@ -72,11 +72,19 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
     }
     let written = args.arguments.first().cloned().unwrap_or_default();
     let new_name = args.arguments.get(1).cloned().unwrap_or_default();
-    // 手順 1: 外部の関数の照合まで検査し、読んだファイルを記録する
+    // 書き換える前の検査: 外部の関数の照合まで検査し、読んだファイルを記録する
     let (checked, reads) = match query::check_recorded(args, env, kind, true) {
         Ok(found) => found,
         Err(code) => return code,
     };
+    // 検査の間に同じファイルを二度読み、中身が違ったときは、検査の前提が崩れている
+    if let Some(path) = reads.changed.iter().next() {
+        let message = Message::new(
+            MessageKind::WorkspaceChanged,
+            text::RENAME_READ_CHANGED.replace("{path}", &path.display().to_string()),
+        );
+        return query::write_query_error(args, env, kind, &checked, &written, message);
+    }
     let target = match checked.target(&env.working_directory, &written) {
         Ok(target) => target,
         Err(failure) => return query::write_failure(args, env, kind, &checked, &written, *failure),
@@ -94,13 +102,13 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
             ),
         );
     };
-    // 手順 2・3: 拒む束縛、新しい名前、編集の一覧
+    // 書き換えを拒む束縛、新しい名前、編集の一覧
     let plan = match rename::plan(&checked.snapshots, &target, &new_name) {
         Ok(plan) => plan,
         Err(Refusal::Internal(detail)) => return write_internal(args, env, kind, &detail),
         Err(refusal) => {
             let message = refusal_message(&checked, &found, &new_name, &refusal);
-            return query::write_query_error(args, env, kind, &checked, &written, message);
+            return write_refusal(args, env, kind, &checked, &written, &found, message);
         }
     };
     let pre_errors = checked
@@ -110,16 +118,18 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
     let mut verification = (Verdict::Ok, Verdict::Skipped, Verdict::Skipped);
     let mut messages = checked.messages();
     if pre_errors {
-        // 誤りのあるワークスペースは書き換えた後の検査をせず、差分だけを示す（`--apply` は拒む）
+        // 誤りのあるワークスペースは書き換えた後の検査をせず、差分だけを示す（書き込みは拒む）。
+        // 差分を示す実行そのものは成功なので、`checkStopped` を警告として添える
         verification.0 = Verdict::Error;
         let mut message = Message::new(
             MessageKind::CheckStopped,
             text::RENAME_PRE_CHECK_ERRORS.to_owned(),
         );
+        message.warning = true;
         message.help.push(text::RENAME_PRE_CHECK_HELP.to_owned());
         messages.push(message);
     } else {
-        // 手順 4: 編集を当てたソースをメモリの上で検査し直す
+        // 書き換えた後の検査: 編集を当てたソースをメモリの上で同じ手順で検査し直す
         let overlay = overlay(&checked, &plan.files);
         let after = match workspace::check_all_recorded(&checked.plan, true, false, Some(&overlay))
         {
@@ -143,11 +153,11 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
             return code;
         }
         verification.1 = Verdict::Ok;
-        // 手順 5: 参照の突き合わせ
+        // 参照の突き合わせ: 二つの検査の参照の先を、入口のプログラムごとに宣言の鍵で比べる
         let changed = rename::compare(&checked.snapshots, &after.snapshots, &plan.files);
         if !changed.is_empty() {
             let message = changed_message(&checked, &found, &new_name, &changed);
-            return query::write_query_error(args, env, kind, &checked, &written, message);
+            return write_refusal(args, env, kind, &checked, &written, &found, message);
         }
         verification.2 = Verdict::Ok;
     }
@@ -159,9 +169,9 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
                 .as_ref()
                 .and_then(|owner| symbol(&checked.snapshots, owner))
             {
-                Some(owner) => {
-                    text::RENAME_PUBLIC_PARAMETER.replace("{function}", &owner.names.qualified)
-                }
+                Some(owner) => text::RENAME_PUBLIC_PARAMETER
+                    .replace("{kind}", owner_kind(owner.kind))
+                    .replace("{function}", &owner.names.qualified),
                 None => text::RENAME_PUBLIC_DECLARATION.replace("{name}", &found.names.qualified),
             },
         );
@@ -170,8 +180,8 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
             .and_then(|span| checked.position(found.snapshot, &found.file, span));
         messages.push(message);
     }
-    // 手順 6: 差分を示す
-    let id = preview_id(&checked, &plan);
+    // 差分を示す
+    let id = preview_id(&plan);
     let mentions: Vec<SourcePosition> = plan
         .mentions
         .iter()
@@ -209,7 +219,6 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
                 })).collect::<Vec<_>>(),
                 "publicRenamed": plan.public_renamed,
             });
-            let _ = reads;
             let report = Report {
                 kind,
                 status: Status::Ok,
@@ -252,6 +261,14 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
                             plan.files.len(),
                         ),
                     )
+                    .replace(
+                        "{pre}",
+                        &if verification.0 == Verdict::Error {
+                            text::RENAME_SUMMARY_PRE_ERROR.to_owned()
+                        } else {
+                            String::new()
+                        },
+                    )
                     .replace("{post}", verification.1.as_str())
                     .replace("{refs}", verification.2.as_str()),
             );
@@ -270,9 +287,15 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
                     .replace("{positions}", &positions),
                 );
             }
-            // 警告と誤りは見出しの行だけを要約の行にする（位置は差分が示す）
+            // `publicRenamed` は見出しの行だけにする（位置は差分が示す）。ほかの警告は位置と助言の行も書く
             for message in &messages {
-                if let Some(line) = report::message_text(message).lines().next() {
+                let shown = report::message_text(message);
+                let lines: Vec<&str> = if message.kind == MessageKind::PublicRenamed {
+                    shown.lines().take(1).collect()
+                } else {
+                    shown.lines().collect()
+                };
+                for line in lines {
                     out.push_str("= ");
                     out.push_str(line);
                     out.push('\n');
@@ -281,6 +304,15 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
             out.push_str(&text::RENAME_NOT_APPLIED.replace("{id}", &id));
             crate::cli::write_plain(&env.stdout, &out)
         }
+    }
+}
+
+// 引数を持つ宣言の種類の、文の中の呼び方。
+fn owner_kind(kind: &str) -> &str {
+    match kind {
+        "alias" => "type alias",
+        "implFunction" | "method" | "operation" => "function",
+        other => other,
     }
 }
 
@@ -295,8 +327,8 @@ fn overlay(checked: &Checked, files: &[FileEdits]) -> Overlay {
     overlay
 }
 
-// 手順 4 の判定: 書き換えた後に誤りが出るか警告の符号の数が増えれば、誤り `postCheckFailed` を書いて
-// 終了状態を返す。
+// 書き換えた後の検査の判定: 誤りが出るか、どれかの入口のプログラムで警告の符号の数が増えれば、
+// 誤り `postCheckFailed` を書いて終了状態を返す。仮の入口を指す警告（捨てる警告）は数えない。
 #[allow(clippy::too_many_arguments)]
 fn post_check(
     args: &IdeArgs,
@@ -312,30 +344,38 @@ fn post_check(
         .snapshots
         .iter()
         .any(|snapshot| snapshot.result.diagnostics.iter().any(Diagnostic::is_error));
-    let warnings = |checked: &Checked| {
+    let code_of = |diagnostic: &Diagnostic| {
+        diagnostic
+            .code
+            .map(|code| format!("{code:?}"))
+            .unwrap_or_default()
+    };
+    let warnings = |checked: &Checked, number: usize| {
         let mut counts: BTreeMap<String, usize> = BTreeMap::new();
-        for snapshot in &checked.snapshots {
-            for diagnostic in snapshot
-                .result
-                .diagnostics
-                .iter()
-                .filter(|d| d.is_warning())
-            {
-                let code = diagnostic
-                    .code
-                    .map(|code| format!("{code:?}"))
-                    .unwrap_or_default();
-                let count = counts.entry(code).or_default();
-                *count = count.saturating_add(1);
-            }
+        let Some(snapshot) = checked.snapshots.get(number) else {
+            return counts;
+        };
+        for diagnostic in snapshot
+            .result
+            .diagnostics
+            .iter()
+            .filter(|d| d.is_warning())
+            .filter(|d| !matches!(checked.plan.relocation(snapshot, d), Relocation::Dropped))
+        {
+            let count = counts.entry(code_of(diagnostic)).or_default();
+            *count = count.saturating_add(1);
         }
         counts
     };
-    let (old, new) = (warnings(before), warnings(after));
-    let increased: Vec<&String> = new
-        .iter()
-        .filter(|(code, count)| old.get(*code).copied().unwrap_or(0) < **count)
-        .map(|(code, _)| code)
+    // 入口のプログラムごとの、警告の数が増えた符号
+    let increased: Vec<(usize, String)> = (0..after.snapshots.len())
+        .flat_map(|number| {
+            let old = warnings(before, number);
+            warnings(after, number)
+                .into_iter()
+                .filter(move |(code, count)| old.get(code).copied().unwrap_or(0) < *count)
+                .map(move |(code, _)| (number, code))
+        })
         .collect();
     if !errors && increased.is_empty() {
         return None;
@@ -352,35 +392,17 @@ fn post_check(
         .span
         .and_then(|span| before.position(found.snapshot, &found.file, span));
     message.help.push(text::RENAME_POST_CHECK_HELP.to_owned());
-    // 書き換えた後の診断（位置は書き換えた後のソース）。警告が増えたときは、増えた符号の警告を入れる
-    let mut diagnostics = after.diagnostics();
-    let mut shown: Vec<(&Diagnostic, &benitoite_core::base::SourceTable)> = Vec::new();
-    for snapshot in &after.snapshots {
-        for diagnostic in &snapshot.result.diagnostics {
-            let code = diagnostic
-                .code
-                .map(|code| format!("{code:?}"))
-                .unwrap_or_default();
-            let wanted = if errors {
-                diagnostic.is_error()
-            } else {
-                diagnostic.is_warning() && increased.contains(&&code)
-            };
-            if wanted {
-                shown.push((diagnostic, &snapshot.result.sources));
-            }
+    // 書き換えた後の診断（位置は書き換えた後のソース）。誤りが無く警告が増えたときは、増えた符号の警告を
+    // 示す。仮の入口の診断は、ほかの操作と同じく捨てるか、モジュールのファイルの先頭に移す
+    let wanted = |number: usize, diagnostic: &Diagnostic| {
+        if errors {
+            diagnostic.is_error()
+        } else {
+            diagnostic.is_warning() && increased.contains(&(number, code_of(diagnostic)))
         }
-    }
-    if !errors {
-        for (diagnostic, sources) in &shown {
-            let value =
-                serde_json::from_str::<Value>(&render::render_json_line(diagnostic, sources))
-                    .unwrap_or(Value::Null);
-            if !diagnostics.contains(&value) {
-                diagnostics.push(value);
-            }
-        }
-    }
+    };
+    let diagnostics = after.diagnostics_where(0..after.snapshots.len(), &wanted);
+    let shown = after.texts_where(0..after.snapshots.len(), &wanted, env.color);
     let (stage, complete) = before.stage();
     let mut messages = before.messages();
     messages.push(message);
@@ -404,16 +426,10 @@ fn post_check(
         }
         Format::Text => {
             query::write_messages(env, &messages);
-            let options = render::TextOptions { color: env.color };
             let mut out = String::new();
-            let mut seen: Vec<String> = Vec::new();
-            for (diagnostic, sources) in shown {
-                let one = render::render_one_text(diagnostic, sources, options);
-                if !seen.contains(&one) {
-                    out.push_str(&one);
-                    out.push('\n');
-                    seen.push(one);
-                }
+            for one in shown {
+                out.push_str(&one);
+                out.push('\n');
             }
             let _result = env.stderr.write_bytes(out.as_bytes());
             report::exit_code(status)
@@ -474,14 +490,21 @@ fn refusal_message(
                     ],
                     text::RENAME_HOLE_RELATED,
                 ),
-                Reason::TraitParameter => (
+                Reason::TraitParameter(declaration) => (
                     fill(text::RENAME_TRAIT_PARAMETER),
-                    vec![fill(text::RENAME_KEEP_HELP)],
+                    vec![fill(if *declaration {
+                        text::RENAME_KEEP_IN_IMPLEMENTATIONS_HELP
+                    } else {
+                        text::RENAME_KEEP_HELP
+                    })],
                     "",
                 ),
-                Reason::ImplFunction => (
+                Reason::ImplFunction(method) => (
                     fill(text::RENAME_IMPL_FUNCTION),
-                    vec![text::RENAME_IMPL_FUNCTION_HELP.to_owned()],
+                    vec![method.as_deref().map_or_else(
+                        || text::RENAME_IMPL_FUNCTION_HELP_PLAIN.to_owned(),
+                        |method| text::RENAME_IMPL_FUNCTION_HELP.replace("{method}", method),
+                    )],
                     text::RENAME_IMPL_FUNCTION_RELATED,
                 ),
                 Reason::OperationParameter => {
@@ -554,7 +577,34 @@ fn changed_message(
             .collect::<Vec<_>>()
             .join(", ")
     };
+    // 同じ字面の参照の役割ごとの違い（モジュールの段と型の段など）は、一つの所にまとめて示す
+    let mut merged: Vec<Changed> = Vec::new();
     for change in changed {
+        let (file, start, end, _) = &change.place;
+        let same = merged.iter_mut().find(|known| {
+            let (known_file, known_start, known_end, _) = &known.place;
+            known.snapshot == change.snapshot
+                && known_file == file
+                && known_start == start
+                && known_end == end
+        });
+        match same {
+            Some(known) => {
+                for key in &change.before {
+                    if !known.before.contains(key) {
+                        known.before.push(key.clone());
+                    }
+                }
+                for key in &change.after {
+                    if !known.after.contains(key) {
+                        known.after.push(key.clone());
+                    }
+                }
+            }
+            None => merged.push(change.clone()),
+        }
+    }
+    for change in &merged {
         let (file, start, end, _) = &change.place;
         let location = checked
             .snapshots
@@ -588,56 +638,69 @@ fn changed_message(
     message
 }
 
-// 宣言の鍵の表示（種類と修飾名、位置）。
+// 宣言の鍵の表示（種類と修飾名）。修飾名で区別できない束縛（局所の束縛と引数）は宣言の位置を添える。
 fn describe_key(checked: &Checked, number: usize, key: &DeclKey) -> String {
-    match key {
-        DeclKey::Table { module, name, kind } => format!("{kind} `{module}.{name}`"),
-        DeclKey::Node { .. } | DeclKey::Derived { .. } => {
-            let site = rename::key_site(&checked.snapshots, number, key);
-            let named = site.as_ref().and_then(|site| {
-                let snapshot = checked.snapshots.get(site.snapshot)?;
-                let binding = benitoite_core::ide::symbols::binding_candidate(
-                    &checked.snapshots,
-                    site.snapshot,
-                    snapshot_binding(snapshot, site)?,
-                )?;
-                symbol(&checked.snapshots, &binding)
-            });
-            match named {
-                Some(named) => format!("{} `{}`", named.kind, named.names.qualified),
-                None => format!("{key:?}"),
-            }
-        }
+    if let DeclKey::Table { module, name, kind } = key {
+        // モジュールの束縛は、モジュールの名前そのものを示す
+        let own = *kind == "module" && (module == name || module.ends_with(&format!(".{name}")));
+        return if own {
+            format!("{kind} `{module}`")
+        } else {
+            format!("{kind} `{module}.{name}`")
+        };
+    }
+    let named = rename::key_candidate(&checked.snapshots, number, key)
+        .and_then(|candidate| symbol(&checked.snapshots, &candidate));
+    let Some(named) = named else {
+        return text::RENAME_UNKNOWN_DECLARATION.to_owned();
+    };
+    let shown = format!("{} `{}`", named.kind, named.names.qualified);
+    let local = matches!(
+        named.kind,
+        "local" | "typeParameter" | "effectVariable" | "rangeParameter" | "refinementBinder"
+    );
+    match local {
+        false => shown,
+        true => match named
+            .span
+            .and_then(|span| checked.position(named.snapshot, &named.file, span))
+        {
+            Some(position) => text::RENAME_DECLARED_AT
+                .replace("{name}", &shown)
+                .replace("{position}", &position.position()),
+            None => shown,
+        },
     }
 }
 
-// 宣言の名前の位置の束縛。
-fn snapshot_binding(
-    snapshot: &benitoite_core::ide::snapshot::Snapshot,
-    site: &Site,
-) -> Option<benitoite_core::base::BindingId> {
-    let resolved = match (&snapshot.result.program, snapshot.result.ide.as_ref()) {
-        (Some(program), _) => &program.resolved,
-        (None, Some(stages)) => stages.partial.as_ref()?.resolved.as_ref()?,
-        (None, None) => return None,
-    };
-    resolved
-        .bindings
-        .iter()
-        .find(|(_, found)| found.span == Some(site.span))
-        .map(|(binding, _)| binding)
-        .filter(|binding| {
-            kind_name(resolved.bindings.get(*binding).map_or(
-                benitoite_core::resolve::BindingKind::NamespaceRoot,
-                |found| found.kind,
-            )) != "namespaceRoot"
-        })
+/// 解決した対象を拒んだときの報告（JSON の `target.symbol` に解決した記号を入れる）。
+fn write_refusal(
+    args: &IdeArgs,
+    env: &CliEnv,
+    kind: &'static str,
+    checked: &Checked,
+    written: &str,
+    found: &Symbol,
+    message: Message,
+) -> u8 {
+    query::write_failure_with(
+        args,
+        env,
+        kind,
+        checked,
+        json!({"input": written, "symbol": checked.symbol_value(found)}),
+        query::TargetFailure {
+            status: Status::QueryError,
+            message,
+        },
+    )
 }
 
-// 正規化した編集の一覧の JSON の SHA-256（`previewId`）。
-fn preview_id(checked: &Checked, plan: &RenamePlan) -> String {
+// 正規化した編集の一覧の JSON の SHA-256（`previewId`）。ファイルは表示のパスでなくワークスペースの
+// ファイルの鍵（根からの正規化した相対パス）で書くので、`--root` の書き方や作業のディレクトリで変わらない。
+fn preview_id(plan: &RenamePlan) -> String {
     let value = json!(plan.files.iter().map(|file| json!({
-        "file": checked.plan.display(&file.key),
+        "file": file.key,
         "sourceSha256": sha256_hex(&file.source),
         "edits": file.edits.iter().map(|edit| json!([edit.start, edit.end, edit.before, edit.after])).collect::<Vec<_>>(),
     })).collect::<Vec<_>>());

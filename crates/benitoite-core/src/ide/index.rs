@@ -181,6 +181,10 @@ pub struct PreExpansionIndex {
     exprs: BTreeMap<FileId, Vec<ExprSite>>,
     /// `bind` の文の左辺の変数のパターンのノード → `bind` の文のノード（関係を加えた束縛の型の鍵）
     bind_statements: BTreeMap<NodeId, NodeId>,
+    /// 値の引数を持つ型の名前（`Bounded(n: 5)`）のノード → （ラベルの名前、ラベルの範囲）
+    type_labels: BTreeMap<NodeId, Vec<(String, Span)>>,
+    /// 括弧で包んだ呼び出し先（`(Point)(x: 1)`）の名前のノード
+    paren_callees: BTreeSet<NodeId>,
 }
 
 impl PreExpansionIndex {
@@ -278,6 +282,8 @@ impl PreExpansionIndex {
             decl_params: collector.decl_params,
             exprs,
             bind_statements: collector.bind_statements,
+            type_labels: collector.type_labels,
+            paren_callees: collector.paren_callees,
         }
     }
 
@@ -396,6 +402,18 @@ impl PreExpansionIndex {
     pub fn impl_reference(&self, decl: NodeId) -> Option<NodeId> {
         self.impl_refs.get(&decl).copied()
     }
+
+    /// 値の引数を持つ型の名前のノードと、その名前付きの値の引数のラベル（名前と範囲）。
+    pub fn type_labels(&self) -> impl Iterator<Item = (NodeId, &[(String, Span)])> {
+        self.type_labels
+            .iter()
+            .map(|(node, labels)| (*node, labels.as_slice()))
+    }
+
+    /// 呼び出し先を括弧で包んだ呼び出し（`(Point)(x: 1)`）の、呼び出し先の名前のノード。
+    pub fn parenthesized_callees(&self) -> impl Iterator<Item = NodeId> + '_ {
+        self.paren_callees.iter().copied()
+    }
 }
 
 /// AST を辿って名前を集める。AST は再帰で辿ってよい（AGENTS.md「再帰の深さ」）。文の並びはループで辿る。
@@ -411,6 +429,8 @@ struct Collector {
     decl_params: BTreeMap<NodeId, Vec<NodeId>>,
     exprs: Vec<ExprSite>,
     bind_statements: BTreeMap<NodeId, NodeId>,
+    type_labels: BTreeMap<NodeId, Vec<(String, Span)>>,
+    paren_callees: BTreeSet<NodeId>,
     /// 辿っている宣言
     current: Option<Enclosing>,
     /// 篩型の述語の中か（入れ子の深さ）
@@ -527,6 +547,7 @@ impl Collector {
             Item::Alias(decl) => {
                 self.push(decl.name.span, Some(decl.id), NamePart::Declared);
                 self.type_params(&decl.type_params);
+                self.params_of(decl.id, &decl.value_params);
                 self.params(&decl.value_params);
                 self.ty(&decl.ty);
             }
@@ -668,6 +689,18 @@ impl Collector {
                 for arg in &named.args {
                     self.ty(arg);
                 }
+                let labels: Vec<(String, Span)> = named
+                    .value_args
+                    .iter()
+                    .flatten()
+                    .filter_map(|arg| match arg {
+                        Arg::Named(label) => Some((label.name.text.clone(), label.name.span)),
+                        Arg::Expr(_) | Arg::Placeholder(_) => None,
+                    })
+                    .collect();
+                if !labels.is_empty() {
+                    self.type_labels.insert(named.id, labels);
+                }
                 for (index, arg) in named.value_args.iter().flatten().enumerate() {
                     self.arg(named.id, index, arg);
                 }
@@ -771,6 +804,9 @@ impl Collector {
                 // 呼び出し先が括弧を剥がした後で名前の式なら、その名前を呼び出しとして数え、ラベルを控える
                 match callee_name(&call.callee) {
                     Some(name) => {
+                        if matches!(*call.callee, Expr::Paren(_)) {
+                            self.paren_callees.insert(name.id);
+                        }
                         self.path_as(name.id, &name.path, Role::Call);
                         let labels = call
                             .args

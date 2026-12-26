@@ -1,0 +1,14 @@
+error(postCheckFailed): renaming `total` to `sum` makes the workspace fail the check
+  --> main.bnt:3:10
+  = help: the diagnostics show the rewritten sources; choose another name or change the code first
+error[E0335]: `sum` is not a local name here
+  --> main.bnt:3:3
+   |
+ 3 |   shadow sum <- total + 1
+   |   ^^^^^^ nothing to shadow
+   |
+   = help: write `bind` to introduce `sum`
+   |
+ 3 |   bind sum <- total + 1
+   |   ~~~~
+

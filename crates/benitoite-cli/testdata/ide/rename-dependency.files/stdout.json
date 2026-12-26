@@ -1,0 +1,86 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [],
+      "kind": "unrenamable",
+      "location": {
+        "end": {
+          "column": 21,
+          "line": 2,
+          "offset": 48
+        },
+        "file": "deps/textkit/Slug.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 2,
+          "offset": 44
+        }
+      },
+      "message": "`slug` is declared outside the workspace (in the standard library, a dependency, or the built-in declarations), so it cannot be renamed",
+      "position": "deps/textkit/Slug.bnt:2:17",
+      "reason": "outsideWorkspace",
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "Lib/Report.bnt:4:15",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Turns text into a slug.",
+      "effects": [],
+      "file": "deps/textkit/Slug.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 21,
+          "line": 2,
+          "offset": 48
+        },
+        "file": "deps/textkit/Slug.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 2,
+          "offset": 44
+        }
+      },
+      "module": "Textkit.Slug",
+      "name": "slug",
+      "opaque": false,
+      "position": "deps/textkit/Slug.bnt:2:17",
+      "qualifiedName": "Textkit.Slug.slug",
+      "signature": "public function slug(text: String) -> String",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/report_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

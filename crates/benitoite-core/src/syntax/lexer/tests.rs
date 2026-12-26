@@ -1512,9 +1512,51 @@ fn width_literal_values_and_separate_minus() {
 
 #[test]
 fn names_follow_the_lexer_and_the_parser() {
-    // 予約語の字面の表は、字句解析の予約語と同じ
-    for word in KEYWORDS {
-        assert!(keyword(word).is_some(), "{word}");
+    // 予約語の字面は、字句解析の予約語の逆
+    for kind in [K::KwAnd, K::KwRecord, K::KwDie, K::KwWith, K::KwBlock] {
+        let word = keyword_text(kind).unwrap();
+        assert_eq!(keyword(word), Some(kind), "{word}");
+    }
+    assert_eq!(keyword_text(K::LowerIdent), None);
+    for word in [
+        "and",
+        "bind",
+        "case",
+        "const",
+        "data",
+        "die",
+        "div",
+        "do",
+        "effect",
+        "else",
+        "end",
+        "false",
+        "function",
+        "handle",
+        "if",
+        "implement",
+        "import",
+        "lambda",
+        "block",
+        "lazy",
+        "match",
+        "mod",
+        "not",
+        "or",
+        "public",
+        "record",
+        "resume",
+        "return",
+        "shadow",
+        "then",
+        "trait",
+        "true",
+        "try",
+        "type",
+        "uses",
+        "with",
+    ] {
+        assert_eq!(keyword(word).and_then(keyword_text), Some(word), "{word}");
     }
     let lexed: Vec<&str> = ["and", "record", "die", "match", "true", "uses"]
         .into_iter()

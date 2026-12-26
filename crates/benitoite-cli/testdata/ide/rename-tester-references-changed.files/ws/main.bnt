@@ -1,0 +1,9 @@
+data Choice
+  Some(Integer)
+  None
+end data
+
+function main() -> Unit
+  bind a <- Option.isSome(Option.Some(1))
+  bind b <- Choice.isSome(Choice.Some(2))
+end function

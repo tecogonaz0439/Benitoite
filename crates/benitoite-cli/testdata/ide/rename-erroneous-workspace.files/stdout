@@ -15,7 +15,8 @@
 -  Console.writeLine("${first()} ${second()}")
 +  Console.writeLine("${one()} ${second()}")
  end function
-= 2 edits in 1 file; check after rename: skipped; references preserved: skipped
+= 2 edits in 1 file; check before rename: error; check after rename: skipped; references preserved: skipped
 = 2 mentions in comments and strings left unchanged: main.bnt:12:6, main.bnt:12:34
-= error(checkStopped): the workspace has errors, so the rename is not checked after rewriting and cannot be applied
+= warning(checkStopped): the workspace has errors, so the rename is not checked after rewriting and cannot be applied
+=   = help: `benitoite ide diagnostics` shows the errors; fix them and run `ide rename` again
 = not applied (preview id: sha256:4256b292a8969b96c6248c8139da028052bdf994f1758a6a42c150c0d270f518)

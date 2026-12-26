@@ -1,0 +1,16 @@
+function count() -> Integer
+  bind total <- 1
+  shadow total <- total + 1
+  return total
+end function
+
+function mix() -> Integer
+  bind a <- 1
+  bind b <- 2
+  shadow b <- b + a
+  return a + b
+end function
+
+function main() -> Unit
+  bind c <- count() + mix()
+end function

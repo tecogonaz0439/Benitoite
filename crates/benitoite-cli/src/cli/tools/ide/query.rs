@@ -306,30 +306,76 @@ impl Checked {
     // `diagnostics` の操作と同じく、その `import` が読もうとしたモジュールのファイルの先頭に移し、注記を添える。
     // `ide` が作った文の誤りと仮の入口を指す警告は入れない。
     pub fn diagnostics_in(&self, numbers: std::ops::Range<usize>) -> Vec<Value> {
+        self.diagnostics_where(numbers, &|_, diagnostic: &Diagnostic| diagnostic.is_error())
+    }
+
+    /// プログラムの番号と診断について `wanted` が真の診断の JSON（移し方は [`Self::diagnostics_in`] と同じ）。
+    pub fn diagnostics_where(
+        &self,
+        numbers: std::ops::Range<usize>,
+        wanted: &dyn Fn(usize, &Diagnostic) -> bool,
+    ) -> Vec<Value> {
         let mut values = Vec::new();
-        for snapshot in self.snapshots.get(numbers).unwrap_or_default() {
-            for diagnostic in snapshot.result.diagnostics.iter().filter(|d| d.is_error()) {
-                let value = match self.plan.relocation(snapshot, diagnostic) {
-                    workspace::Relocation::Kept => serde_json::from_str::<Value>(
-                        &render::render_json_line(diagnostic, &snapshot.result.sources),
-                    )
-                    .unwrap_or(Value::Null),
+        self.each_relocated(numbers, wanted, &mut |diagnostic, sources| {
+            let value =
+                serde_json::from_str::<Value>(&render::render_json_line(diagnostic, sources))
+                    .unwrap_or(Value::Null);
+            if !values.contains(&value) {
+                values.push(value);
+            }
+        });
+        values
+    }
+
+    /// [`Self::diagnostics_where`] と同じ診断の、テキストの形式の描画（同じ描画は一つにまとめる）。
+    pub fn texts_where(
+        &self,
+        numbers: std::ops::Range<usize>,
+        wanted: &dyn Fn(usize, &Diagnostic) -> bool,
+        color: bool,
+    ) -> Vec<String> {
+        let options = render::TextOptions { color };
+        let mut texts = Vec::new();
+        self.each_relocated(numbers, wanted, &mut |diagnostic, sources| {
+            let one = render::render_one_text(diagnostic, sources, options);
+            if !texts.contains(&one) {
+                texts.push(one);
+            }
+        });
+        texts
+    }
+
+    // `wanted` が真の診断を、描くソースの表と一緒に `each` に渡す。仮の入口の `import` の行の誤りは
+    // モジュールのファイルの先頭に移し、`ide` が作った文の誤りと仮の入口を指す警告は渡さない。
+    fn each_relocated(
+        &self,
+        numbers: std::ops::Range<usize>,
+        wanted: &dyn Fn(usize, &Diagnostic) -> bool,
+        each: &mut dyn FnMut(&Diagnostic, &SourceTable),
+    ) {
+        let start = numbers.start;
+        let snapshots = self.snapshots.get(numbers).unwrap_or_default();
+        for (offset, snapshot) in snapshots.iter().enumerate() {
+            let number = start.saturating_add(offset);
+            for diagnostic in snapshot
+                .result
+                .diagnostics
+                .iter()
+                .filter(|d| wanted(number, d))
+            {
+                match self.plan.relocation(snapshot, diagnostic) {
+                    workspace::Relocation::Kept => each(diagnostic, &snapshot.result.sources),
                     workspace::Relocation::Moved { key, note } => {
                         let (table, label) = super::diagnostics::moved_to(&self.plan, &key);
                         let mut copy = diagnostic.clone();
                         copy.add_note(note.to_owned());
                         copy.primary = Some(label);
-                        serde_json::from_str::<Value>(&render::render_json_line(&copy, &table))
-                            .unwrap_or(Value::Null)
+                        each(&copy, &table);
                     }
-                    workspace::Relocation::Dropped | workspace::Relocation::Internal => continue,
-                };
-                if !values.contains(&value) {
-                    values.push(value);
+                    workspace::Relocation::Dropped | workspace::Relocation::Internal => {}
                 }
             }
         }
-        values
     }
 
     /// 全てのプログラムの段と、全てが誤りなく通ったか。
@@ -437,6 +483,25 @@ pub fn write_failure(
     written: &str,
     failure: TargetFailure,
 ) -> u8 {
+    write_failure_with(
+        args,
+        env,
+        kind,
+        checked,
+        json!({"input": written, "symbol": Value::Null}),
+        failure,
+    )
+}
+
+/// 対象の欄 `target` を渡して書く、対象についての誤りの報告（解決した対象を拒んだときは記号を入れる）。
+pub fn write_failure_with(
+    args: &IdeArgs,
+    env: &CliEnv,
+    kind: &'static str,
+    checked: &Checked,
+    target: Value,
+    failure: TargetFailure,
+) -> u8 {
     let TargetFailure { status, message } = failure;
     let (stage, complete) = checked.stage();
     let mut messages = checked.messages();
@@ -449,7 +514,7 @@ pub fn write_failure(
                 complete,
                 stage: Some(stage),
                 workspace: Some(checked.workspace()),
-                target: json!({"input": written, "symbol": Value::Null}),
+                target,
                 results: Vec::new(),
                 summary: Value::Null,
                 page: None,

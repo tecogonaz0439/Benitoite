@@ -34,7 +34,34 @@
   "summary": null,
   "target": {
     "input": "Lib/Query.bnt:10:3",
-    "symbol": null
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Query.bnt",
+      "kind": "field",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 10,
+          "offset": 201
+        },
+        "file": "Lib/Query.bnt",
+        "label": "",
+        "start": {
+          "column": 3,
+          "line": 10,
+          "offset": 200
+        }
+      },
+      "module": "Lib.Query",
+      "name": "x",
+      "opaque": false,
+      "position": "Lib/Query.bnt:10:3",
+      "qualifiedName": "Lib.Query.Point.x",
+      "signature": "x: Integer",
+      "visibility": "public"
+    }
   },
   "workspace": {
     "entries": [

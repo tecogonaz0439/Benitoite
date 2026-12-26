@@ -245,8 +245,10 @@ pub mod text {
     pub const RENAME_HOLE_HELP: &str = "the hole names the parameter of the function that the partial application makes; write the call without the hole first";
     pub const RENAME_TRAIT_PARAMETER: &str = "`{name}` cannot be renamed because the implementations of a trait method follow the parameter names that the trait declares";
     pub const RENAME_IMPL_FUNCTION: &str = "`{name}` is a function of an implementation, whose name must be the name of the trait method";
-    pub const RENAME_IMPL_FUNCTION_HELP: &str =
+    pub const RENAME_IMPL_FUNCTION_HELP: &str = "rename the trait method `{method}`; the functions of all its implementations are renamed with it";
+    pub const RENAME_IMPL_FUNCTION_HELP_PLAIN: &str =
         "rename the trait method; the functions of all its implementations are renamed with it";
+    pub const RENAME_KEEP_IN_IMPLEMENTATIONS_HELP: &str = "keep the parameter name; add `bind {new} <- {name}` at the start of the body of each implementation";
     pub const RENAME_IMPL_FUNCTION_RELATED: &str = "the trait method";
     pub const RENAME_OPERATION_PARAMETER: &str = "`{name}` cannot be renamed because the `handle` clauses follow the parameter names of the operation";
     pub const RENAME_CONSTRUCTOR_VALUE: &str = "`{name}` cannot be renamed because the record constructor is used as a value, where the field names are the parameter names of a function type";
@@ -284,7 +286,12 @@ pub mod text {
         "`benitoite ide diagnostics` shows the errors; fix them and run `ide rename` again";
     /// テキストの形式の要約の行
     pub const RENAME_SUMMARY: &str =
-        "= {edits} in {files}; check after rename: {post}; references preserved: {refs}\n";
+        "= {edits} in {files}; {pre}check after rename: {post}; references preserved: {refs}\n";
+    pub const RENAME_SUMMARY_PRE_ERROR: &str = "check before rename: error; ";
+    pub const RENAME_READ_CHANGED: &str =
+        "`{path}` changed while the workspace was being checked; run `ide rename` again";
+    pub const RENAME_UNKNOWN_DECLARATION: &str = "a declaration that the check does not name";
+    pub const RENAME_DECLARED_AT: &str = "{name} declared at {position}";
     pub const RENAME_EDITS_ONE: &str = "1 edit";
     pub const RENAME_EDITS_MANY: &str = "{count} edits";
     pub const RENAME_FILES_ONE: &str = "1 file";
@@ -296,7 +303,7 @@ pub mod text {
     pub const RENAME_NOT_APPLIED: &str = "= not applied (preview id: {id})\n";
     pub const RENAME_PUBLIC_DECLARATION: &str =
         "renamed the `public` declaration `{name}`; users outside the workspace are not checked";
-    pub const RENAME_PUBLIC_PARAMETER: &str = "renamed a parameter of the `public` function `{function}`; users outside the workspace are not checked";
+    pub const RENAME_PUBLIC_PARAMETER: &str = "renamed a parameter of the `public` {kind} `{function}`; users outside the workspace are not checked";
 }
 
 /// `benitoite ide` の後の引数を解釈して実行し、終了状態を返す。

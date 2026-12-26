@@ -1062,3 +1062,62 @@ fn the_hover_head_drops_the_visibility_after_the_extensible_line() {
         "function publicName() -> Integer"
     );
 }
+
+// 読むたびに中身が変わり、`..` を含むパスを正規化する読み込み。
+struct ChangingFs {
+    reads: std::sync::Mutex<u32>,
+}
+
+impl benitoite_core::modules::ModuleFs for ChangingFs {
+    fn read_file(&self, _path: &Path) -> std::io::Result<Vec<u8>> {
+        let mut count = self.reads.lock().unwrap();
+        *count += 1;
+        Ok(format!("function f() -> Integer\n  return {count}\nend function\n").into_bytes())
+    }
+
+    fn list_dir(&self, _dir: &Path) -> std::io::Result<Vec<benitoite_core::modules::DirEntryName>> {
+        Ok(Vec::new())
+    }
+
+    fn canonicalize(&self, path: &Path) -> std::io::Result<PathBuf> {
+        let mut out = PathBuf::new();
+        for part in path.components() {
+            match part {
+                std::path::Component::ParentDir => {
+                    out.pop();
+                }
+                other @ (std::path::Component::Prefix(_)
+                | std::path::Component::RootDir
+                | std::path::Component::CurDir
+                | std::path::Component::Normal(_)) => out.push(other),
+            }
+        }
+        Ok(out)
+    }
+}
+
+#[test]
+fn recorded_reads_use_canonical_paths_and_find_changed_files() {
+    use benitoite_core::modules::ModuleFs;
+    let inner = ChangingFs {
+        reads: std::sync::Mutex::new(0),
+    };
+    let reads = std::sync::Mutex::new(workspace::ReadFiles::default());
+    let fs = workspace::RecordingFs {
+        inner: &inner,
+        overlay: None,
+        reads: &reads,
+    };
+    // 同じファイルを二つの書き方で読むと、正規化したパスの一つの記録になり、二度目の中身の違いが残る
+    fs.read_file(Path::new("/w/Lib/Price.bnt")).unwrap();
+    fs.read_file(Path::new("/w/Lib/../Lib/Price.bnt")).unwrap();
+    let reads = reads.into_inner().unwrap();
+    assert_eq!(
+        reads.files.keys().cloned().collect::<Vec<_>>(),
+        vec![PathBuf::from("/w/Lib/Price.bnt")]
+    );
+    assert_eq!(
+        reads.changed.iter().cloned().collect::<Vec<_>>(),
+        vec![PathBuf::from("/w/Lib/Price.bnt")]
+    );
+}

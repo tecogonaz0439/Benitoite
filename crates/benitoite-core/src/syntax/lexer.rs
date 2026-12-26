@@ -1040,13 +1040,7 @@ pub fn check_name(word: &str, place: NamePlace) -> Result<(), NameProblem> {
             NamePlace::Field | NamePlace::Upper => TokenKind::UpperIdent,
         };
         if !keyword_is_name(kind, expected) {
-            return Err(NameProblem::Keyword(
-                KEYWORDS
-                    .iter()
-                    .copied()
-                    .find(|k| *k == word)
-                    .unwrap_or_default(),
-            ));
+            return Err(NameProblem::Keyword(keyword_text(kind).unwrap_or_default()));
         }
         return Ok(());
     }
@@ -1059,45 +1053,86 @@ pub fn check_name(word: &str, place: NamePlace) -> Result<(), NameProblem> {
     }
 }
 
-// 予約語の字面（`NameProblem::Keyword` に静的な文字列で返すため）。
-const KEYWORDS: [&str; 36] = [
-    "and",
-    "bind",
-    "case",
-    "const",
-    "data",
-    "die",
-    "div",
-    "do",
-    "effect",
-    "else",
-    "end",
-    "false",
-    "function",
-    "handle",
-    "if",
-    "implement",
-    "import",
-    "lambda",
-    "block",
-    "lazy",
-    "match",
-    "mod",
-    "not",
-    "or",
-    "public",
-    "record",
-    "resume",
-    "return",
-    "shadow",
-    "then",
-    "trait",
-    "true",
-    "try",
-    "type",
-    "uses",
-    "with",
-];
+/// 予約語の字句の字面。予約語でない字句は `None`（[`keyword`] の逆）。
+pub fn keyword_text(kind: TokenKind) -> Option<&'static str> {
+    match kind {
+        TokenKind::KwAnd => Some("and"),
+        TokenKind::KwBind => Some("bind"),
+        TokenKind::KwCase => Some("case"),
+        TokenKind::KwConst => Some("const"),
+        TokenKind::KwData => Some("data"),
+        TokenKind::KwDie => Some("die"),
+        TokenKind::KwDiv => Some("div"),
+        TokenKind::KwDo => Some("do"),
+        TokenKind::KwEffect => Some("effect"),
+        TokenKind::KwElse => Some("else"),
+        TokenKind::KwEnd => Some("end"),
+        TokenKind::KwFalse => Some("false"),
+        TokenKind::KwFunction => Some("function"),
+        TokenKind::KwHandle => Some("handle"),
+        TokenKind::KwIf => Some("if"),
+        TokenKind::KwImplement => Some("implement"),
+        TokenKind::KwImport => Some("import"),
+        TokenKind::KwLambda => Some("lambda"),
+        TokenKind::KwBlock => Some("block"),
+        TokenKind::KwLazy => Some("lazy"),
+        TokenKind::KwMatch => Some("match"),
+        TokenKind::KwMod => Some("mod"),
+        TokenKind::KwNot => Some("not"),
+        TokenKind::KwOr => Some("or"),
+        TokenKind::KwPublic => Some("public"),
+        TokenKind::KwRecord => Some("record"),
+        TokenKind::KwResume => Some("resume"),
+        TokenKind::KwReturn => Some("return"),
+        TokenKind::KwShadow => Some("shadow"),
+        TokenKind::KwThen => Some("then"),
+        TokenKind::KwTrait => Some("trait"),
+        TokenKind::KwTrue => Some("true"),
+        TokenKind::KwTry => Some("try"),
+        TokenKind::KwType => Some("type"),
+        TokenKind::KwUses => Some("uses"),
+        TokenKind::KwWith => Some("with"),
+        TokenKind::LowerIdent
+        | TokenKind::UpperIdent
+        | TokenKind::IntLit
+        | TokenKind::FloatLit
+        | TokenKind::DecimalLit
+        | TokenKind::StringLit
+        | TokenKind::StrStart
+        | TokenKind::StrMid
+        | TokenKind::StrEnd
+        | TokenKind::CharLit
+        | TokenKind::Plus
+        | TokenKind::Minus
+        | TokenKind::Star
+        | TokenKind::Slash
+        | TokenKind::Eq
+        | TokenKind::NotEq
+        | TokenKind::Lt
+        | TokenKind::Le
+        | TokenKind::Gt
+        | TokenKind::Ge
+        | TokenKind::PipeGt
+        | TokenKind::Arrow
+        | TokenKind::LeftArrow
+        | TokenKind::Colon
+        | TokenKind::Comma
+        | TokenKind::Dot
+        | TokenKind::DotDot
+        | TokenKind::Amp
+        | TokenKind::At
+        | TokenKind::LParen
+        | TokenKind::RParen
+        | TokenKind::LBracket
+        | TokenKind::RBracket
+        | TokenKind::Underscore
+        | TokenKind::LineBreak
+        | TokenKind::Newline
+        | TokenKind::Error
+        | TokenKind::BadSymbol
+        | TokenKind::Eof => None,
+    }
+}
 
 // ---- 数値の塊の分類 ----
 

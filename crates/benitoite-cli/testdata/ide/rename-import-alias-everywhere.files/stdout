@@ -1,0 +1,39 @@
+--- a/main.bnt
++++ b/main.bnt
+@@ -1,26 +1,26 @@
+-import Lib.Geo as G
++import Lib.Geo as Shapes
+ 
+ record Point
+   x: Integer
+ end record
+ 
+-implement G.Label[Point]
++implement Shapes.Label[Point]
+   function label(value: Point) -> String
+     return "i"
+   end function
+ end implement
+ 
+-function area(s: G.Shape) -> Float
++function area(s: Shapes.Shape) -> Float
+   return match s with
+-    case G.Shape.Circle(r) -> r
+-    case G.Shape.Square(r) -> r
++    case Shapes.Shape.Circle(r) -> r
++    case Shapes.Shape.Square(r) -> r
+   end match
+ end function
+ 
+-function ticking() -> Unit uses G.Tick
+-  G.tick()
++function ticking() -> Unit uses Shapes.Tick
++  Shapes.tick()
+ end function
+ 
+ function main() -> Unit
+-  bind a <- area(s: G.Shape.Circle(G.unit))
++  bind a <- area(s: Shapes.Shape.Circle(Shapes.unit))
+ end function
+= 9 edits in 1 file; check after rename: ok; references preserved: ok
+= not applied (preview id: sha256:874be82c2d92ff37e8ed95774c73a8b643930a03ccdb4ea634e775a8644098c2)

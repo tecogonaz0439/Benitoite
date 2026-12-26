@@ -1,0 +1,95 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "assist",
+          "before": "helper",
+          "end": 48,
+          "start": 42
+        }
+      ],
+      "file": "Lib/Inner.bnt",
+      "newSourceSha256": "ececb4444d62e67380415966a244e1e8f3589e3db828f4821be561834eacf87a",
+      "sourceSha256": "5cbb7febf093ee83742bce6a2bda7bc3526ac4b041d8939e6192a6abfe2af8a7"
+    },
+    {
+      "edits": [
+        {
+          "after": "assist",
+          "before": "helper",
+          "end": 66,
+          "start": 60
+        }
+      ],
+      "file": "main.bnt",
+      "newSourceSha256": "122ae715ca14fca8d198e493cdb6780a0a8bccacc0c505f178f523b353db7627",
+      "sourceSha256": "be0e7a1726cc4721ffefae7e5ee0244ef379f42d894b09ae0f1ca98fd528bb0c"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:dfdab402858a2bf51b8f252fb6df1a91583fc271f1ebd97c87b18c6fab0888f7",
+    "publicRenamed": false,
+    "untouchedMentions": [],
+    "verification": {
+      "postCheck": "ok",
+      "preCheck": "ok",
+      "referencesPreserved": "ok"
+    }
+  },
+  "target": {
+    "input": "Lib.Inner.helper",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Uses a rate.",
+      "effects": [],
+      "file": "Lib/Inner.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 32,
+          "line": 2,
+          "offset": 48
+        },
+        "file": "Lib/Inner.bnt",
+        "label": "",
+        "start": {
+          "column": 26,
+          "line": 2,
+          "offset": 42
+        }
+      },
+      "module": "Lib.Inner",
+      "name": "helper",
+      "opaque": false,
+      "position": "Lib/Inner.bnt:2:26",
+      "qualifiedName": "Lib.Inner.helper",
+      "signature": "public(package) function helper(rate: Integer) -> Integer",
+      "visibility": "package"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

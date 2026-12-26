@@ -1,0 +1,119 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "ratio",
+          "before": "rate",
+          "end": 53,
+          "start": 49
+        },
+        {
+          "after": "ratio",
+          "before": "rate",
+          "end": 88,
+          "start": 84
+        }
+      ],
+      "file": "Lib/Inner.bnt",
+      "newSourceSha256": "4446ee676e064401d478cce803271a1b8422bb5fe2f8123776d0b8c0febb70b8",
+      "sourceSha256": "5cbb7febf093ee83742bce6a2bda7bc3526ac4b041d8939e6192a6abfe2af8a7"
+    },
+    {
+      "edits": [
+        {
+          "after": "ratio",
+          "before": "rate",
+          "end": 71,
+          "start": 67
+        }
+      ],
+      "file": "main.bnt",
+      "newSourceSha256": "bd028bb9f6aa71c228673c1a870cd4597da920dad92e41fc3d78225323b69aea",
+      "sourceSha256": "be0e7a1726cc4721ffefae7e5ee0244ef379f42d894b09ae0f1ca98fd528bb0c"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:a0c1934a53c0f02cb1418172de6ba63f1d31ddf94a481cfc224161a2f18ffa39",
+    "publicRenamed": false,
+    "untouchedMentions": [
+      {
+        "location": {
+          "end": {
+            "column": 16,
+            "line": 1,
+            "offset": 15
+          },
+          "file": "Lib/Inner.bnt",
+          "label": "",
+          "start": {
+            "column": 12,
+            "line": 1,
+            "offset": 11
+          }
+        },
+        "position": "Lib/Inner.bnt:1:12"
+      }
+    ],
+    "verification": {
+      "postCheck": "ok",
+      "preCheck": "ok",
+      "referencesPreserved": "ok"
+    }
+  },
+  "target": {
+    "input": "Lib/Inner.bnt:2:33",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Inner.bnt",
+      "kind": "local",
+      "location": {
+        "end": {
+          "column": 37,
+          "line": 2,
+          "offset": 53
+        },
+        "file": "Lib/Inner.bnt",
+        "label": "",
+        "start": {
+          "column": 33,
+          "line": 2,
+          "offset": 49
+        }
+      },
+      "module": null,
+      "name": "rate",
+      "opaque": false,
+      "position": "Lib/Inner.bnt:2:33",
+      "qualifiedName": "rate",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

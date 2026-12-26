@@ -5,7 +5,7 @@
   "messages": [
     {
       "help": [
-        "keep the parameter name; add `bind item <- value` at the start of the body"
+        "keep the parameter name; add `bind item <- value` at the start of the body of each implementation"
       ],
       "kind": "unrenamable",
       "location": {
@@ -37,7 +37,34 @@
   "summary": null,
   "target": {
     "input": "Lib/Fx.bnt:14:18",
-    "symbol": null
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Fx.bnt",
+      "kind": "local",
+      "location": {
+        "end": {
+          "column": 23,
+          "line": 14,
+          "offset": 238
+        },
+        "file": "Lib/Fx.bnt",
+        "label": "",
+        "start": {
+          "column": 18,
+          "line": 14,
+          "offset": 233
+        }
+      },
+      "module": null,
+      "name": "value",
+      "opaque": false,
+      "position": "Lib/Fx.bnt:14:18",
+      "qualifiedName": "value",
+      "signature": null,
+      "visibility": "private"
+    }
   },
   "workspace": {
     "entries": [

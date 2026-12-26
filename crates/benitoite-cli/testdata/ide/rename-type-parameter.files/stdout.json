@@ -1,0 +1,94 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "Item",
+          "before": "T",
+          "end": 242,
+          "start": 241
+        },
+        {
+          "after": "Item",
+          "before": "T",
+          "end": 254,
+          "start": 253
+        },
+        {
+          "after": "Item",
+          "before": "T",
+          "end": 268,
+          "start": 267
+        }
+      ],
+      "file": "Lib/Geo.bnt",
+      "newSourceSha256": "da0cc3a33a3ff665850acc59765914e76ea687753ca7fce26165b9b09e8da760",
+      "sourceSha256": "9915bd90632a4e1c4eef7967acb217a50f3767d24275c416789477ea9dc363a6"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:809e5e3b2d152dd92c958909e3a581f8f94fb89485e5e9660c1151be86b8ddc5",
+    "publicRenamed": false,
+    "untouchedMentions": [],
+    "verification": {
+      "postCheck": "ok",
+      "preCheck": "ok",
+      "referencesPreserved": "ok"
+    }
+  },
+  "target": {
+    "input": "Lib/Geo.bnt:16:23",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Geo.bnt",
+      "kind": "typeParameter",
+      "location": {
+        "end": {
+          "column": 24,
+          "line": 16,
+          "offset": 242
+        },
+        "file": "Lib/Geo.bnt",
+        "label": "",
+        "start": {
+          "column": 23,
+          "line": 16,
+          "offset": 241
+        }
+      },
+      "module": null,
+      "name": "T",
+      "opaque": false,
+      "position": "Lib/Geo.bnt:16:23",
+      "qualifiedName": "T",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

@@ -219,6 +219,9 @@ pub struct Message {
     pub help: Vec<String>,
     /// 書き換えを拒む理由の細目（`unrenamable` のときだけ）
     pub reason: Option<&'static str>,
+    /// 誤りの種類でも警告として示すか（書き込まない `rename` が誤りのあるワークスペースで差分を示すときの
+    /// `checkStopped`）
+    pub warning: bool,
 }
 
 impl Message {
@@ -231,11 +234,16 @@ impl Message {
             related: Vec::new(),
             help: Vec::new(),
             reason: None,
+            warning: false,
         }
     }
 
     pub fn severity(&self) -> Severity {
-        self.kind.severity()
+        if self.warning {
+            Severity::Warning
+        } else {
+            self.kind.severity()
+        }
     }
 }
 

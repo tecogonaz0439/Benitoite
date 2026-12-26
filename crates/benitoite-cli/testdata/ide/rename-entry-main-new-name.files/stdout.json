@@ -35,7 +35,34 @@
   "summary": null,
   "target": {
     "input": "second",
-    "symbol": null
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [],
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 16,
+          "line": 7,
+          "offset": 108
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 7,
+          "offset": 102
+        }
+      },
+      "module": null,
+      "name": "second",
+      "opaque": false,
+      "position": "main.bnt:7:10",
+      "qualifiedName": "second",
+      "signature": "function second() -> Integer",
+      "visibility": "private"
+    }
   },
   "workspace": {
     "entries": [

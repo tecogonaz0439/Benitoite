@@ -1,0 +1,22 @@
+--- a/Lib/Geo.bnt
++++ b/Lib/Geo.bnt
+@@ -1,4 +1,4 @@
+-public trait Label[T]
++public trait Named[T]
+   function label(value: T) -> String
+ end trait
+ 
+--- a/main.bnt
++++ b/main.bnt
+@@ -4,7 +4,7 @@
+   x: Integer
+ end record
+ 
+-implement G.Label[Point]
++implement G.Named[Point]
+   function label(value: Point) -> String
+     return "i"
+   end function
+= 2 edits in 2 files; check after rename: ok; references preserved: ok
+= warning(publicRenamed): renamed the `public` declaration `Lib.Geo.Label`; users outside the workspace are not checked
+= not applied (preview id: sha256:394a626d262b03c4d138e5206d7dbde0b70d0cb3905720efd96015e38440a3dc)

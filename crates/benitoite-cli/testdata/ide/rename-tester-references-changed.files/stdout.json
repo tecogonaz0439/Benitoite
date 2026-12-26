@@ -1,0 +1,152 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [
+        "choose a name that no other declaration in scope uses"
+      ],
+      "kind": "referencesChanged",
+      "location": {
+        "end": {
+          "column": 12,
+          "line": 1,
+          "offset": 11
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 6,
+          "line": 1,
+          "offset": 5
+        }
+      },
+      "message": "renaming `Choice` to `Option` changes what other names refer to",
+      "position": "main.bnt:1:6",
+      "related": [
+        {
+          "label": "refers to module `Benitoite.Option` before the rename and to data `Choice` after it",
+          "location": {
+            "end": {
+              "column": 19,
+              "line": 7,
+              "offset": 87
+            },
+            "file": "main.bnt",
+            "label": "refers to module `Benitoite.Option` before the rename and to data `Choice` after it",
+            "start": {
+              "column": 13,
+              "line": 7,
+              "offset": 81
+            }
+          },
+          "position": "main.bnt:7:13"
+        },
+        {
+          "label": "refers to function `Benitoite.Option.isSome` before the rename and to tester `Choice.isSome` after it",
+          "location": {
+            "end": {
+              "column": 26,
+              "line": 7,
+              "offset": 94
+            },
+            "file": "main.bnt",
+            "label": "refers to function `Benitoite.Option.isSome` before the rename and to tester `Choice.isSome` after it",
+            "start": {
+              "column": 20,
+              "line": 7,
+              "offset": 88
+            }
+          },
+          "position": "main.bnt:7:20"
+        },
+        {
+          "label": "refers to module `Benitoite.Option` before the rename and to data `Choice` after it",
+          "location": {
+            "end": {
+              "column": 33,
+              "line": 7,
+              "offset": 101
+            },
+            "file": "main.bnt",
+            "label": "refers to module `Benitoite.Option` before the rename and to data `Choice` after it",
+            "start": {
+              "column": 27,
+              "line": 7,
+              "offset": 95
+            }
+          },
+          "position": "main.bnt:7:27"
+        },
+        {
+          "label": "refers to constructor `Benitoite.Option.Some` before the rename and to constructor `Choice.Some` after it",
+          "location": {
+            "end": {
+              "column": 38,
+              "line": 7,
+              "offset": 106
+            },
+            "file": "main.bnt",
+            "label": "refers to constructor `Benitoite.Option.Some` before the rename and to constructor `Choice.Some` after it",
+            "start": {
+              "column": 34,
+              "line": 7,
+              "offset": 102
+            }
+          },
+          "position": "main.bnt:7:34"
+        }
+      ],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "Choice",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "main.bnt",
+      "kind": "data",
+      "location": {
+        "end": {
+          "column": 12,
+          "line": 1,
+          "offset": 11
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 6,
+          "line": 1,
+          "offset": 5
+        }
+      },
+      "module": null,
+      "name": "Choice",
+      "opaque": false,
+      "position": "main.bnt:1:6",
+      "qualifiedName": "Choice",
+      "signature": "data Choice\n  Some(Integer)\n  None\nend data",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

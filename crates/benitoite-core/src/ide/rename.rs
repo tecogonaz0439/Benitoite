@@ -38,10 +38,10 @@ pub enum Reason {
     FunctionValue,
     /// 部分適用の穴に当てた引数
     PartialApplicationHole,
-    /// 型クラスのメソッドの引数と、実装の中の関数の引数
-    TraitParameter,
-    /// 実装の中の関数の名前そのもの
-    ImplFunction,
+    /// 型クラスのメソッドの引数（真なら本体の無いメソッドの宣言の引数）と、実装の中の関数の引数
+    TraitParameter(bool),
+    /// 実装の中の関数の名前そのもの。型クラスのメソッドの修飾名を持つ
+    ImplFunction(Option<String>),
     /// エフェクトの操作の引数
     OperationParameter,
     /// 構成子を値として使う所があるレコードの欄
@@ -62,8 +62,8 @@ impl Reason {
             Reason::FunctionContract => "functionContract",
             Reason::FunctionValue => "functionValue",
             Reason::PartialApplicationHole => "partialApplicationHole",
-            Reason::TraitParameter => "traitParameter",
-            Reason::ImplFunction => "implFunction",
+            Reason::TraitParameter(_) => "traitParameter",
+            Reason::ImplFunction(_) => "implFunction",
             Reason::OperationParameter => "operationParameter",
             Reason::ConstructorValue => "constructorValue",
             Reason::ExternalType => "external",
@@ -184,7 +184,8 @@ pub struct RenamePlan {
     pub old_name: String,
 }
 
-/// 対象 `target` の名前を `new_name` に変える編集の一覧を作る（設計書の名前の変更の手順 2・3）。
+/// 対象 `target` が書き換えられる束縛か、`new_name` がその種類の名前として使えるかを確かめ、
+/// 名前を変える編集の一覧を作る。
 pub fn plan(
     snapshots: &[Snapshot],
     target: &Target,
@@ -207,12 +208,21 @@ pub fn plan(
             .key
             .starts_with(super::snapshot::DEPENDENCY_KEY_PREFIX)
         && found.span.is_some();
-    // 手順 2: 拒む束縛（設計の拒む束縛の表）
+    // 書き換えを拒む束縛
     match found.kind {
         BindingKind::BuiltinFn(_)
         | BindingKind::BuiltinType(_)
         | BindingKind::BuiltinEffect(_)
         | BindingKind::NamespaceRoot => return Err(refuse(Reason::OutsideWorkspace, Vec::new())),
+        // 標準ライブラリと依存の判定の関数は、構成子も書き換えられない
+        BindingKind::Tester { .. }
+            if !workspace_file(&candidate.key)
+                || candidate
+                    .key
+                    .starts_with(super::snapshot::DEPENDENCY_KEY_PREFIX) =>
+        {
+            return Err(refuse(Reason::OutsideWorkspace, Vec::new()));
+        }
         BindingKind::Tester { constructor } => {
             let related = binding_site(snapshots, candidate.snapshot, resolved, constructor);
             return Err(refuse(Reason::Tester, related.into_iter().collect()));
@@ -241,14 +251,23 @@ pub fn plan(
             }
         }
         BindingKind::ImplFn { .. } => {
-            // 実装の中の関数の名前は、型クラスのメソッドへの参照として参照の表にある
+            // 実装の中の関数の名前は、実装の中の関数のノードから型クラスのメソッドへの参照として参照の表にある
             let method = match found.decl {
-                DeclSite::Node(node) => resolved.refs.get(node).copied(),
+                DeclSite::Node(node) => index
+                    .impl_reference(node)
+                    .and_then(|reference| resolved.refs.get(reference).copied()),
                 DeclSite::Table => None,
             };
             let related = method
                 .and_then(|method| binding_site(snapshots, candidate.snapshot, resolved, method));
-            return Err(refuse(Reason::ImplFunction, related.into_iter().collect()));
+            let name = method
+                .and_then(|method| binding_candidate(snapshots, candidate.snapshot, method))
+                .and_then(|method| super::query::symbol(snapshots, &method))
+                .map(|method| method.names.qualified);
+            return Err(refuse(
+                Reason::ImplFunction(name),
+                related.into_iter().collect(),
+            ));
         }
         BindingKind::Local(LocalKind::LambdaParam) => {
             return Err(refuse(Reason::LambdaParameter, Vec::new()));
@@ -264,8 +283,11 @@ pub fn plan(
             let owner_binding = resolved.decls.get(owner).copied();
             match owner_binding.and_then(|binding| resolved.bindings.get(binding)) {
                 Some(owner_found) => match owner_found.kind {
-                    BindingKind::Method { .. } | BindingKind::ImplFn { .. } => {
-                        return Err(refuse(Reason::TraitParameter, Vec::new()));
+                    BindingKind::Method { .. } => {
+                        return Err(refuse(Reason::TraitParameter(true), Vec::new()));
+                    }
+                    BindingKind::ImplFn { .. } => {
+                        return Err(refuse(Reason::TraitParameter(false), Vec::new()));
                     }
                     BindingKind::Op { .. } => {
                         return Err(refuse(Reason::OperationParameter, Vec::new()));
@@ -306,11 +328,13 @@ pub fn plan(
         }
         BindingKind::Field { record, .. } => {
             if let Some(key) = key_of(snapshots, candidate.snapshot, record) {
-                let values: Vec<Site> = merged_uses(snapshots, &key)
+                let mut values: Vec<Site> = merged_uses(snapshots, &key)
                     .into_iter()
                     .filter(|found| found.role == Role::Value)
                     .filter_map(|found| merged_site(snapshots, &found))
                     .collect();
+                // 括弧で包んだ構成子の呼び出し `(Point)(x: 1)` は、構成子を関数の値として呼ぶ
+                values.extend(parenthesized_calls(snapshots, &key));
                 if !values.is_empty() {
                     return Err(refuse(Reason::ConstructorValue, values));
                 }
@@ -357,7 +381,7 @@ pub fn plan(
     if new_name == found.name {
         return Err(Refusal::SameName);
     }
-    // 手順 3: 編集の一覧
+    // 編集の一覧: 宣言の名前と、全ての入口のプログラムの使う所
     let mut spans: BTreeMap<(String, u32, u32), (usize, bool)> = BTreeMap::new();
     if let Some(declaration) = merged_declaration(snapshots, &target.key)
         && let FileKey::Plain(key) = &declaration.file
@@ -431,7 +455,8 @@ pub fn plan(
             )));
         }
     }
-    let mentions = mentions(snapshots, &found.name);
+    let scope = mention_scope(snapshots, candidate.snapshot, resolved, candidate.binding);
+    let mentions = mentions(snapshots, &found.name, &scope);
     let public_renamed = public_renamed(snapshots, candidate.snapshot, resolved, candidate.binding);
     let owner = match (found.kind, found.decl) {
         (BindingKind::Local(LocalKind::Param), DeclSite::Node(node)) => index
@@ -653,14 +678,75 @@ fn binding_of_key(
     resolved: &ResolveOutput,
     key: &DeclKey,
 ) -> Option<BindingId> {
-    let DeclKey::Node { start, .. } = key else {
-        return None;
+    // 位置の合う束縛だけを鍵で確かめる。判定の関数は元の構成子の名前の位置で合わせる
+    let near = |found: &crate::resolve::Binding| match key {
+        DeclKey::Node { start, .. } => found.span.is_some_and(|span| span.start.0 == *start),
+        DeclKey::Derived { start, .. } => match found.kind {
+            BindingKind::Tester { constructor } => resolved
+                .bindings
+                .get(constructor)
+                .and_then(|constructor| constructor.span)
+                .is_some_and(|span| span.start.0 == *start),
+            BindingKind::Fn
+            | BindingKind::BuiltinFn(_)
+            | BindingKind::ImplFn { .. }
+            | BindingKind::Const
+            | BindingKind::Data
+            | BindingKind::BuiltinType(_)
+            | BindingKind::Alias
+            | BindingKind::ExternalType
+            | BindingKind::Record
+            | BindingKind::Field { .. }
+            | BindingKind::Ctor { .. }
+            | BindingKind::Trait
+            | BindingKind::Method { .. }
+            | BindingKind::Effect
+            | BindingKind::BuiltinEffect(_)
+            | BindingKind::Op { .. }
+            | BindingKind::Module(_)
+            | BindingKind::NamespaceRoot
+            | BindingKind::TypeParam { .. }
+            | BindingKind::EffectVar { .. }
+            | BindingKind::RangeParam { .. }
+            | BindingKind::Local(_)
+            | BindingKind::RefinementBinder => false,
+        },
+        DeclKey::Table { .. } => true,
     };
     resolved.bindings.iter().find_map(|(binding, found)| {
-        (found.span.is_some_and(|span| span.start.0 == *start)
-            && key_of(snapshots, number, binding).as_ref() == Some(key))
-        .then_some(binding)
+        (near(found) && key_of(snapshots, number, binding).as_ref() == Some(key)).then_some(binding)
     })
+}
+
+// 構成子のレコード `record` を括弧で包んで呼ぶ所（`(Point)(x: 1)`。構成子を関数の値として呼ぶ）。
+fn parenthesized_calls(snapshots: &[Snapshot], record: &DeclKey) -> Vec<Site> {
+    let mut sites = Vec::new();
+    for (number, snapshot) in snapshots.iter().enumerate() {
+        let Some((index, resolved, _)) = tables(snapshot) else {
+            continue;
+        };
+        for node in index.parenthesized_callees() {
+            let Some(binding) = resolved.refs.get(node).copied() else {
+                continue;
+            };
+            if key_of(snapshots, number, binding).as_ref() != Some(record) {
+                continue;
+            }
+            if let Some(span) = index.reference_span(node)
+                && let Some(file) = snapshot.file_key(span.file)
+                && !sites
+                    .iter()
+                    .any(|site: &Site| &site.file == file && site.span.start == span.start)
+            {
+                sites.push(Site {
+                    snapshot: number,
+                    file: file.clone(),
+                    span,
+                });
+            }
+        }
+    }
+    sites
 }
 
 // 束縛の宣言の名前の位置。
@@ -749,13 +835,81 @@ fn public_renamed(
     }
 }
 
+/// コメントと文字列の中の同じ綴りを探す範囲（束縛の見える範囲）。
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub enum MentionScope {
+    /// ワークスペースの全てのファイル（`public` と `public(package)` の宣言とその引数）
+    Workspace,
+    /// 宣言のファイル（`import` の別名、非公開の宣言とその引数）
+    File(String),
+    /// 囲むトップレベルの宣言（ファイルの鍵と範囲。宣言の中の局所の束縛）
+    Range(String, u32, u32),
+}
+
+// 束縛の見える範囲。宣言の中の局所は囲むトップレベルの宣言、`import` の別名はそのファイル、ほかは
+// 囲むトップレベルの宣言が `public`（`public(package)` を含む）ならワークスペース、そうでなければそのファイル。
+fn mention_scope(
+    snapshots: &[Snapshot],
+    number: usize,
+    resolved: &ResolveOutput,
+    binding: BindingId,
+) -> MentionScope {
+    let Some(snapshot) = snapshots.get(number) else {
+        return MentionScope::Workspace;
+    };
+    let Some(found) = resolved.bindings.get(binding) else {
+        return MentionScope::Workspace;
+    };
+    let Some(span) = found.span else {
+        return MentionScope::Workspace;
+    };
+    let Some(FileKey::Plain(key)) = snapshot.file_key(span.file).cloned() else {
+        return MentionScope::Workspace;
+    };
+    let top = asts_of(snapshot)
+        .unwrap_or_default()
+        .iter()
+        .flat_map(|module| &module.decls)
+        .find(|top| {
+            top.span.file == span.file && top.span.start <= span.start && span.end <= top.span.end
+        });
+    let local = matches!(
+        found.kind,
+        BindingKind::Local(
+            LocalKind::LambdaParam
+                | LocalKind::BindVar
+                | LocalKind::PatternVar
+                | LocalKind::WithVar
+                | LocalKind::ClauseParam
+        ) | BindingKind::RefinementBinder
+            | BindingKind::TypeParam { .. }
+            | BindingKind::EffectVar { .. }
+            | BindingKind::RangeParam { .. }
+    );
+    match top {
+        Some(top) if local => MentionScope::Range(key, top.span.start.0, top.span.end.0),
+        Some(top) if top.public.is_some() && !matches!(found.kind, BindingKind::Module(_)) => {
+            MentionScope::Workspace
+        }
+        Some(_) | None => MentionScope::File(key),
+    }
+}
+
 // コメント・ドキュメントコメント・文字列の中の、`name` と同じ綴りの語（前後が識別子の文字でない）。
-fn mentions(snapshots: &[Snapshot], name: &str) -> Vec<Mention> {
+// 文字列と文字の中のエスケープ（`\n` など）は語に数えない。
+fn mentions(snapshots: &[Snapshot], name: &str, scope: &MentionScope) -> Vec<Mention> {
     let mut out = Vec::new();
     let mut keys: BTreeMap<&str, usize> = BTreeMap::new();
     for (number, snapshot) in snapshots.iter().enumerate() {
         for key in snapshot.files.keys() {
-            if !key.starts_with(STDLIB_KEY_PREFIX) {
+            let wanted = match scope {
+                MentionScope::Workspace => true,
+                MentionScope::File(file) | MentionScope::Range(file, _, _) => file == key,
+            };
+            if wanted
+                && !key.starts_with(STDLIB_KEY_PREFIX)
+                && !key.starts_with(super::snapshot::DEPENDENCY_KEY_PREFIX)
+            {
                 keys.entry(key.as_str()).or_insert(number);
             }
         }
@@ -772,7 +926,11 @@ fn mentions(snapshots: &[Snapshot], name: &str) -> Vec<Mention> {
         };
         let text = source.text();
         let lexed = lex(file, text);
-        let mut ranges: Vec<Span> = lexed.comments.iter().map(|comment| comment.span).collect();
+        let mut ranges: Vec<(Span, bool)> = lexed
+            .comments
+            .iter()
+            .map(|comment| (comment.span, false))
+            .collect();
         ranges.extend(
             lexed
                 .tokens
@@ -787,16 +945,26 @@ fn mentions(snapshots: &[Snapshot], name: &str) -> Vec<Mention> {
                             | TokenKind::CharLit
                     )
                 })
-                .map(|token| token.span),
+                .map(|token| (token.span, true)),
         );
-        ranges.sort_by_key(|span| span.start);
-        for range in ranges {
+        ranges.sort_by_key(|(span, _)| span.start);
+        for (range, literal) in ranges {
+            if let MentionScope::Range(_, low, high) = scope
+                && (range.start.0 < *low || *high < range.end.0)
+            {
+                continue;
+            }
             let start = usize::try_from(range.start.0).unwrap_or(usize::MAX);
             let end = usize::try_from(range.end.0).unwrap_or(0);
             let Some(body) = text.get(start..end) else {
                 continue;
             };
-            for (offset, _) in find_words(body, name.as_bytes()) {
+            let body = if literal {
+                blank_escapes(body)
+            } else {
+                body.to_vec()
+            };
+            for (offset, _) in find_words(&body, name.as_bytes()) {
                 let at = u32::try_from(start.saturating_add(offset)).unwrap_or(u32::MAX);
                 let len = u32::try_from(name.len()).unwrap_or(0);
                 out.push(Mention {
@@ -810,6 +978,36 @@ fn mentions(snapshots: &[Snapshot], name: &str) -> Vec<Mention> {
                 });
             }
         }
+    }
+    out
+}
+
+/// 文字列と文字の字句の中のエスケープ（`\` と続く一文字、`\u{...}` は `}` まで）を空白に置き換える
+/// （長さは変えない）。
+pub fn blank_escapes(body: &[u8]) -> Vec<u8> {
+    let mut out = body.to_vec();
+    let mut at = 0usize;
+    while let Some(byte) = out.get(at).copied() {
+        if byte != b'\\' {
+            at = at.saturating_add(1);
+            continue;
+        }
+        let unicode = out.get(at.saturating_add(1)) == Some(&b'u')
+            && out.get(at.saturating_add(2)) == Some(&b'{');
+        let end = if unicode {
+            out.iter()
+                .skip(at)
+                .position(|byte| *byte == b'}')
+                .map_or(out.len(), |close| {
+                    at.saturating_add(close).saturating_add(1)
+                })
+        } else {
+            at.saturating_add(2).min(out.len())
+        };
+        for slot in out.get_mut(at..end).unwrap_or_default() {
+            *slot = b' ';
+        }
+        at = end;
     }
     out
 }
@@ -934,10 +1132,14 @@ pub fn compare(before: &[Snapshot], after: &[Snapshot], files: &[FileEdits]) -> 
     changed
 }
 
-/// 宣言の鍵の束縛の、プログラム `number` の中の宣言の名前の位置（E1108 の変わる前と後の束縛の表示）。
-pub fn key_site(snapshots: &[Snapshot], number: usize, key: &DeclKey) -> Option<Site> {
+/// 宣言の鍵の束縛の、プログラム `number` の中の候補（参照の先が変わる所の、変わる前と後の束縛の表示）。
+pub fn key_candidate(
+    snapshots: &[Snapshot],
+    number: usize,
+    key: &DeclKey,
+) -> Option<super::symbols::Candidate> {
     let snapshot = snapshots.get(number)?;
     let (_, resolved, _) = tables(snapshot)?;
     let binding = binding_of_key(snapshots, number, resolved, key)?;
-    binding_site(snapshots, number, resolved, binding)
+    binding_candidate(snapshots, number, binding)
 }

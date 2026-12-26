@@ -443,22 +443,24 @@ impl ModuleFs for WorkspaceFs<'_> {
     }
 }
 
-/// 検査の間に `ModuleFs` を通してディスクから読んだファイル（名前の変更の手順 1）。読み直しの比べに使う
-/// ので、読んだパス（読み込みが渡したパス）ごとに中身の SHA-256 を持つ。標準ライブラリは処理系に
-/// 埋め込んであり、仮の入口はメモリに置くので入らない。
+/// 名前を変える前の検査の間に `ModuleFs` を通してディスクから読んだファイル。書き込む前の読み直しの
+/// 比べに使うので、正規化したパスごとに中身の SHA-256 を持つ。標準ライブラリは処理系に埋め込んであり、
+/// 仮の入口はメモリに置くので入らない。
 #[derive(Clone, PartialEq, Eq, Debug, Default)]
 pub struct ReadFiles {
     pub files: BTreeMap<PathBuf, String>,
+    /// 同じ検査の中で二度読み、二度目の中身が一度目と違ったファイル
+    pub changed: std::collections::BTreeSet<PathBuf>,
 }
 
 /// 書き換えた後の検査で、ディスクのファイルの代わりに読むソース（正規化した絶対のパス → 中身）。
 pub type Overlay = BTreeMap<PathBuf, Vec<u8>>;
 
 /// 読んだファイルを記録し、書き換えたソースをディスクの上に重ねる読み込み。
-struct RecordingFs<'a> {
-    inner: &'a (dyn ModuleFs + Sync),
-    overlay: Option<&'a Overlay>,
-    reads: &'a Mutex<ReadFiles>,
+pub(super) struct RecordingFs<'a> {
+    pub(super) inner: &'a (dyn ModuleFs + Sync),
+    pub(super) overlay: Option<&'a Overlay>,
+    pub(super) reads: &'a Mutex<ReadFiles>,
 }
 
 impl ModuleFs for RecordingFs<'_> {
@@ -473,9 +475,20 @@ impl ModuleFs for RecordingFs<'_> {
         if !path.as_os_str().as_encoded_bytes().contains(&0)
             && let Ok(mut reads) = self.reads.lock()
         {
-            reads
-                .files
-                .insert(path.to_path_buf(), super::rename::sha256_hex(&bytes));
+            let key = self
+                .inner
+                .canonicalize(path)
+                .unwrap_or_else(|_| path.to_path_buf());
+            let hash = super::rename::sha256_hex(&bytes);
+            match reads.files.get(&key) {
+                Some(known) if *known != hash => {
+                    reads.changed.insert(key);
+                }
+                Some(_) => {}
+                None => {
+                    reads.files.insert(key, hash);
+                }
+            }
         }
         Ok(bytes)
     }

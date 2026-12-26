@@ -26,7 +26,7 @@
       "position": "main.bnt:2:20",
       "related": [
         {
-          "label": "refers to module `Benitoite.List.List` before the rename and to module `M` after it",
+          "label": "refers to module `Benitoite.List` before the rename and to module `M` after it",
           "location": {
             "end": {
               "column": 17,
@@ -34,7 +34,7 @@
               "offset": 150
             },
             "file": "main.bnt",
-            "label": "refers to module `Benitoite.List.List` before the rename and to module `M` after it",
+            "label": "refers to module `Benitoite.List` before the rename and to module `M` after it",
             "start": {
               "column": 13,
               "line": 6,
@@ -62,7 +62,7 @@
           "position": "main.bnt:6:18"
         },
         {
-          "label": "refers to local `xs` before the rename and to local `xs` after it",
+          "label": "refers to local `xs` declared at Benitoite/List.bnt:12:27 before the rename and to local `xs` declared at Lib/Mine.bnt:1:24 after it",
           "location": {
             "end": {
               "column": 27,
@@ -70,7 +70,7 @@
               "offset": 160
             },
             "file": "main.bnt",
-            "label": "refers to local `xs` before the rename and to local `xs` after it",
+            "label": "refers to local `xs` declared at Benitoite/List.bnt:12:27 before the rename and to local `xs` declared at Lib/Mine.bnt:1:24 after it",
             "start": {
               "column": 25,
               "line": 6,
@@ -91,7 +91,34 @@
   "summary": null,
   "target": {
     "input": "main.bnt:2:20",
-    "symbol": null
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "main.bnt",
+      "kind": "module",
+      "location": {
+        "end": {
+          "column": 21,
+          "line": 2,
+          "offset": 59
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 20,
+          "line": 2,
+          "offset": 58
+        }
+      },
+      "module": null,
+      "name": "M",
+      "opaque": false,
+      "position": "main.bnt:2:20",
+      "qualifiedName": "M",
+      "signature": null,
+      "visibility": "private"
+    }
   },
   "workspace": {
     "entries": [

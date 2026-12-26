@@ -1,0 +1,21 @@
+--- a/Lib/Inner.bnt
++++ b/Lib/Inner.bnt
+@@ -1,5 +1,5 @@
+ /// Uses a rate.
+-public(package) function helper(rate: Integer) -> Integer
++public(package) function assist(rate: Integer) -> Integer
+   return rate
+ end function
+ 
+--- a/main.bnt
++++ b/main.bnt
+@@ -1,6 +1,6 @@
+ import Lib.Inner
+ 
+ function main() -> Unit
+-  bind a <- Inner.helper(rate: 1)
++  bind a <- Inner.assist(rate: 1)
+   bind b <- Inner.total(x: 2)
+ end function
+= 2 edits in 2 files; check after rename: ok; references preserved: ok
+= not applied (preview id: sha256:dfdab402858a2bf51b8f252fb6df1a91583fc271f1ebd97c87b18c6fab0888f7)

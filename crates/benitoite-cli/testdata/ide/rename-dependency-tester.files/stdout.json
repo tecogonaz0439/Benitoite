@@ -1,0 +1,73 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [],
+      "kind": "unrenamable",
+      "location": null,
+      "message": "`isPlain` is declared outside the workspace (in the standard library, a dependency, or the built-in declarations), so it cannot be renamed",
+      "position": null,
+      "reason": "outsideWorkspace",
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "Lib/Report.bnt:8:20",
+    "symbol": {
+      "derivedFrom": {
+        "end": {
+          "column": 8,
+          "line": 8,
+          "offset": 137
+        },
+        "file": "deps/textkit/Slug.bnt",
+        "label": "",
+        "start": {
+          "column": 3,
+          "line": 8,
+          "offset": 132
+        }
+      },
+      "doc": null,
+      "effects": null,
+      "file": null,
+      "kind": "tester",
+      "location": null,
+      "module": "Textkit.Slug",
+      "name": "isPlain",
+      "opaque": false,
+      "position": null,
+      "qualifiedName": "Textkit.Slug.Mark.isPlain",
+      "signature": null,
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/report_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

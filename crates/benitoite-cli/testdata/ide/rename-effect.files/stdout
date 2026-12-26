@@ -1,0 +1,25 @@
+--- a/Lib/Geo.bnt
++++ b/Lib/Geo.bnt
+@@ -7,7 +7,7 @@
+   Square(Float)
+ end data
+ 
+-public effect Tick
++public effect Beat
+   function tick() -> Unit
+ end effect
+ 
+--- a/main.bnt
++++ b/main.bnt
+@@ -17,7 +17,7 @@
+   end match
+ end function
+ 
+-function ticking() -> Unit uses G.Tick
++function ticking() -> Unit uses G.Beat
+   G.tick()
+ end function
+ 
+= 2 edits in 2 files; check after rename: ok; references preserved: ok
+= warning(publicRenamed): renamed the `public` declaration `Lib.Geo.Tick`; users outside the workspace are not checked
+= not applied (preview id: sha256:02a4f5f8e828ae7377e31d3f0f6499f7422ddbcc4b60db85b941874733951943)

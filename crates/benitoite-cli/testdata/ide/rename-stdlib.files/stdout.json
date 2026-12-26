@@ -35,7 +35,36 @@
   "summary": null,
   "target": {
     "input": "List.fold",
-    "symbol": null
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Combines the elements from the first with `f`, starting from `initial`.",
+      "effects": [
+        "E"
+      ],
+      "file": "Benitoite/List.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 21,
+          "line": 104,
+          "offset": 4335
+        },
+        "file": "Benitoite/List.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 104,
+          "offset": 4331
+        }
+      },
+      "module": "Benitoite.List",
+      "name": "fold",
+      "opaque": false,
+      "position": "Benitoite/List.bnt:104:17",
+      "qualifiedName": "Benitoite.List.fold",
+      "signature": "public function fold[T, A, effect E](xs: List[T], initial: A, f: function(acc: A, value: T) -> A uses E) -> A uses E",
+      "visibility": "public"
+    }
   },
   "workspace": {
     "entries": [

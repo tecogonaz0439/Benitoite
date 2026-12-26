@@ -105,7 +105,34 @@
   "summary": null,
   "target": {
     "input": "Lib.Native.Mode.Fast",
-    "symbol": null
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Native.bnt",
+      "kind": "constructor",
+      "location": {
+        "end": {
+          "column": 7,
+          "line": 12,
+          "offset": 141
+        },
+        "file": "Lib/Native.bnt",
+        "label": "",
+        "start": {
+          "column": 3,
+          "line": 12,
+          "offset": 137
+        }
+      },
+      "module": "Lib.Native",
+      "name": "Fast",
+      "opaque": false,
+      "position": "Lib/Native.bnt:12:3",
+      "qualifiedName": "Lib.Native.Mode.Fast",
+      "signature": "Fast",
+      "visibility": "public"
+    }
   },
   "workspace": {
     "entries": [
