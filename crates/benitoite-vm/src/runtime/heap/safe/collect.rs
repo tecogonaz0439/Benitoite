@@ -1,8 +1,8 @@
 //! 添字の上の非移動のマーク・スイープと検証器（機能 `heap-safe`。設計書 02-09「Memory management」）。
 //! H1・H2: 解放は `&mut HeapCore` を取る `collect` の中だけで行う。
 //! H4・H5: 渡された根と対象の内部参照だけを辿り、Host は `HostStore` の値の `Trace` に委ねる。
-//! M1: 印は対象の外のビットの表（添字ごとに 1 ビット）に置き、回収ごとに作り直す。印付けが panic しても
-//!   表は捨てられ、次の回収で残らない。印付けの間は解放しない。古い添字や別のヒープの `Slot` に当たった回は解放しない。
+//! M1: 印は対象の外のビットの表（添字ごとに 1 ビット）に置き、回収の初めに消す。印付けが panic したら
+//!   取り出した表ごと捨てる。印付けの間と、古い添字や別のヒープの `Slot` に当たった回は解放しない。
 //! M2: 印付けを止める分岐は、全て不具合を記録する（古い添字は `StaleReference`、別のヒープは `Tracer` が
 //!   `ForeignHeap`、表の不整合は `CorruptHeader`）。記録せずに止めると、回収の要求が残ったまま原因を取り出せない。
 
@@ -123,11 +123,15 @@ pub(super) fn collect(core: &mut HeapCore, hosts: &mut HostStore, roots: &dyn Tr
         return;
     }
     let words = usize::try_from(core.objects.bound().div_ceil(64)).unwrap_or(usize::MAX);
+    let mut marks = std::mem::take(&mut core.marks);
+    marks.clear();
+    marks.resize(words, 0);
+    let pending = std::mem::take(&mut core.pending);
     let mut marker = Marker {
         core: &*core,
         hosts: &*hosts,
-        marks: vec![0; words],
-        pending: Vec::new(),
+        marks,
+        pending,
         roots_traced: 0,
         tracing_roots: true,
         failed: false,
@@ -137,23 +141,25 @@ pub(super) fn collect(core: &mut HeapCore, hosts: &mut HostStore, roots: &dyn Tr
     while let Some(addr) = marker.pending.pop() {
         marker.trace_object(addr);
     }
-    let roots_traced = marker.roots_traced;
-    let failed = marker.failed;
-    let marks = std::mem::take(&mut marker.marks);
-    drop(marker);
+    let Marker {
+        roots_traced,
+        failed,
+        marks,
+        pending,
+        ..
+    } = marker;
+    core.marks = marks;
+    core.pending = pending;
     // 根が欠けたままの解放は行わない。
     if failed {
         return;
     }
-    let dead: Vec<ObjAddr> = core
-        .objects
-        .iter()
-        // 表の外の添字は回収の中で作られないが、作られたら残す側に倒す。
-        .filter(|(addr, _)| !has_mark(&marks, addr.index).unwrap_or(true))
-        .map(|(addr, _)| addr)
-        .collect();
-    for object in dead {
-        match core.free_inner(object) {
+    // 掃除の間は確保しない。添字の昇順で取り除き、空きの再利用順と Host の破棄順を保つ。
+    for index in 0..core.objects.bound() {
+        if has_mark(&core.marks, index).unwrap_or(true) {
+            continue;
+        }
+        match core.free_inner(index) {
             Ok(Some(host)) => core.drop_host(hosts, host),
             Ok(None) => {}
             Err(error) => {

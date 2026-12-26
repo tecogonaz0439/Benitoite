@@ -741,15 +741,13 @@ pub fn execute<'p, 'e>(
                 return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::GetCap => {
-                let func = ctx.load(
-                    &calls
-                        .last()
-                        .ok_or_else(|| missing("call frame missing"))?
-                        .func,
-                );
-                require_func(ctx, func)?;
+                let func = &calls
+                    .last()
+                    .ok_or_else(|| missing("call frame missing"))?
+                    .func;
                 let value = ctx
-                    .field(func, u32::from(instr.b()))
+                    .load_field(func, FieldsKind::Func, u32::from(instr.b()))
+                    .ok_or_else(|| missing("function value required"))?
                     .ok_or_else(|| missing("capture missing"))?;
                 write(ctx, window, instr.a(), value)?;
             }
@@ -758,8 +756,8 @@ pub fn execute<'p, 'e>(
                 return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::Call | Opcode::TailCall => {
-                let func = ctx.load(reg_ref(window, instr.b())?);
-                let target = ProtoIdx(require_func(ctx, func)?);
+                let (func, header) = ctx.load_fields_header(reg_ref(window, instr.b())?);
+                let target = ProtoIdx(require_func_header(header)?);
                 let called = program
                     .proto(target)
                     .ok_or_else(|| missing("called prototype missing"))?;
@@ -866,12 +864,13 @@ pub fn execute<'p, 'e>(
                 return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::Field => {
-                let v = read_one(ctx, window, instr.b())?;
-                if !matches!(ctx.fields_header(v), Some((FieldsKind::Ctor, _))) {
-                    return Err(missing("FIELD requires constructor"));
-                }
                 let value = ctx
-                    .field(v, u32::from(instr.c()))
+                    .load_field(
+                        reg_ref(window, instr.b())?,
+                        FieldsKind::Ctor,
+                        u32::from(instr.c()),
+                    )
+                    .ok_or_else(|| missing("FIELD requires constructor"))?
                     .ok_or_else(|| missing("constructor field missing"))?;
                 write(ctx, window, instr.a(), value)?;
             }
@@ -889,10 +888,10 @@ pub fn execute<'p, 'e>(
                 }
             }
             Opcode::Switch => {
-                let v = read_one(ctx, window, instr.a())?;
+                let (v, header) = ctx.load_fields_header(reg_ref(window, instr.a())?);
                 let tag = match v.as_tag() {
                     Some(tag) => tag.0,
-                    None => match ctx.fields_header(v) {
+                    None => match header {
                         Some((FieldsKind::Ctor, tag)) => tag,
                         _ => return Err(missing("SWITCH requires constructor")),
                     },
@@ -2028,7 +2027,12 @@ fn read_one<'e>(ctx: &NoGcCtx<'e>, window: &[Slot], reg: u16) -> Result<Value<'e
 #[cfg_attr(debug_assertions, inline)]
 #[cfg_attr(not(debug_assertions), inline(always))]
 fn require_func<'e>(ctx: &NoGcCtx<'e>, value: Value<'e>) -> Result<u32, Stop> {
-    match ctx.fields_header(value) {
+    require_func_header(ctx.fields_header(value))
+}
+
+#[inline]
+fn require_func_header(header: Option<(FieldsKind, u32)>) -> Result<u32, Stop> {
+    match header {
         Some((FieldsKind::Func, proto)) => Ok(proto),
         _ => Err(missing("function value required")),
     }
