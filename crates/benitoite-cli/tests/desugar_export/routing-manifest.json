@@ -26103,6 +26103,19 @@
   },
   {
     "group": "golden",
+    "name": "testdata/types/refinement-data-function-call-bind-accepted.bnt",
+    "version": 29,
+    "excluded": [],
+    "scopes": {
+      "inScope": 2
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 1
+    }
+  },
+  {
+    "group": "golden",
     "name": "testdata/types/refinement-slot-inner-closed.bnt",
     "version": 29,
     "excluded": [],
@@ -26333,6 +26346,44 @@
     ],
     "scopes": {},
     "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-function-field-call-bind-accepted.bnt",
+    "version": 29,
+    "excluded": [],
+    "scopes": {
+      "accessor": 1,
+      "inScope": 2
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 1
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-function-field-call-bind-rejected.bnt",
+    "version": 29,
+    "excluded": [
+      "Some(E0474)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-function-field-pipe-bind-accepted.bnt",
+    "version": 29,
+    "excluded": [],
+    "scopes": {
+      "accessor": 1,
+      "inScope": 2
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 1
+    }
   },
   {
     "group": "golden",

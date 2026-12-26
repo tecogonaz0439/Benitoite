@@ -11,7 +11,7 @@ use super::refine_check::{
 use super::solve::Solver;
 use super::{HandleInfo, TryKind};
 use super::{OutCtxEntry, RefineOutcome};
-use crate::base::{BindingId, ModuleId, NodeId, NodeMap, Span};
+use crate::base::{BindingId, ModuleId, NodeId, Span};
 use crate::diag::Diagnostic;
 use crate::diag::internal::{FaultThread, internal_diagnostic};
 use crate::ir::InternalError;
@@ -263,9 +263,9 @@ pub(super) struct Body<'a, 'd> {
     pub last_block_context: Option<ValueCtxId>,
     /// 結果型を期待型と比べるときに、兄弟の引数のスロットも引けるよう、
     /// 全引数を積んだ後の値の文脈を呼び出しごとに保持する（設計書 02-05「Closing call result types」）。
-    pub call_contexts: NodeMap<ValueCtxId>,
+    pub call_contexts: BodyNodeMap<ValueCtxId>,
     /// 呼び出しのノードごとの、閉じる前の結果型と引数の値の候補（設計書 02-05「Closing call result types」）。
-    pub call_results: NodeMap<CallResult>,
+    pub call_results: BodyNodeMap<CallResult>,
     /// 合流の結果の変数と出どころ（if・match・ハンドラ。設計書 02-05「Joining types with refinements」）。
     pub joins: Vec<JoinRecord>,
     /// 合流の変数から `joins` の位置を引く表。後戻りのたびに合流の列を線形に
@@ -2055,8 +2055,8 @@ impl<'a, 'd> Body<'a, 'd> {
             value_contexts: vec![],
             value_context: None,
             last_block_context: None,
-            call_contexts: NodeMap::default(),
-            call_results: NodeMap::default(),
+            call_contexts: BodyNodeMap::default(),
+            call_results: BodyNodeMap::default(),
             joins: vec![],
             join_index: HashMap::new(),
             auto_join_guides: HashMap::new(),
