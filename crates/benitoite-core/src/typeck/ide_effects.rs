@@ -77,8 +77,6 @@ struct Handled {
 }
 
 /// 行の変数 `root` へ流れ込むエフェクトの出どころを、本体の制約から集める。同じ位置・種類・要素の節は一つにする。
-// 既定の検査の本体の終わりの関数へ展開されて枠を大きくしないよう、展開しない。
-#[inline(never)]
 pub(super) fn origins(solver: &Solver, root: &IEffect) -> Vec<EffectOrigin> {
     let constraints = solver.effect_constraints();
     let mut into: BTreeMap<u32, Vec<usize>> = BTreeMap::new();
@@ -106,7 +104,8 @@ pub(super) fn origins(solver: &Solver, root: &IEffect) -> Vec<EffectOrigin> {
         if !seen.insert((row, path.clone())) {
             continue;
         }
-        // パイプがその右辺の部分適用のラムダを呼ぶ所（呼び出しの式が部分適用の式を含む）なら、部分適用の式の位置
+        // パイプがその右辺の部分適用のラムダを呼ぶ所（呼び出しの式が部分適用の式を含む）なら、部分適用の式の位置。
+        // 部分適用をすぐに呼ぶ式（`f(value: _, extra: num())(1)`）も、呼び出しの式が部分適用の式を含むので同じに扱う
         let applied = partial
             .get(&row)
             .copied()
@@ -115,6 +114,14 @@ pub(super) fn origins(solver: &Solver, root: &IEffect) -> Vec<EffectOrigin> {
             let Some((sub, sup, reason, _, relation)) = constraints.get(*index) else {
                 continue;
             };
+            // 固定の要素を持たない、行から同じ行への制約（関数の型の一致が同じ潜在のエフェクトどうしに作るもの）は、
+            // 新しい要素を運ばず、道の状態だけを変えて同じ行へ戻すので辿らない
+            if sub.var.map(|source| source.0) == Some(row)
+                && no_elements(sub)
+                && reason.kind != ReasonKind::HandleBody
+            {
+                continue;
+            }
             let mut next = path.clone();
             // パイプと部分適用の式の位置の制約（関数の型の一致）は、パイプが部分適用のラムダを呼ぶ道のまま辿る
             next.entered = path.entered.filter(|call| {
@@ -128,6 +135,7 @@ pub(super) fn origins(solver: &Solver, root: &IEffect) -> Vec<EffectOrigin> {
             {
                 next.call = None;
                 next.entered = None;
+                next.argument = None;
             }
             // 一番外の呼び出しを残す（関数の値の呼び出しの先のラムダの本体の呼び出しは、その呼び出しの節にまとめる）
             if reason.kind == ReasonKind::CallEffect && sub.var.is_some() && next.call.is_none() {
@@ -155,6 +163,14 @@ pub(super) fn origins(solver: &Solver, root: &IEffect) -> Vec<EffectOrigin> {
     out
 }
 
+// 制約の `sub` が固定の要素（名前・変数・失敗）を持たないか。
+fn no_elements(sub: &IEffect) -> bool {
+    sub.fixed.names.is_empty()
+        && sub.fixed.vars.is_empty()
+        && sub.fixed.failures.is_empty()
+        && sub.failures.is_empty()
+}
+
 // 位置 `inner` が位置 `outer` の中にあるか（同じ位置を含む）。
 fn within(inner: Span, outer: Span) -> bool {
     inner.file == outer.file && outer.start <= inner.start && inner.end <= outer.end
@@ -174,11 +190,7 @@ fn leaf(
     path: &Path,
     out: &mut Vec<EffectOrigin>,
 ) {
-    if sub.fixed.names.is_empty()
-        && sub.fixed.vars.is_empty()
-        && sub.fixed.failures.is_empty()
-        && sub.failures.is_empty()
-    {
+    if no_elements(sub) {
         return;
     }
     let (kind, span, call) = match (path.argument, path.call) {

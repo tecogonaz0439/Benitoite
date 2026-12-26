@@ -1,0 +1,25 @@
+import Benitoite.Unofficial.IO.Console
+
+/// Gives numbers.
+public effect Num
+  /// Gives one number.
+  function num() -> Integer
+end effect
+
+/// Makes a printer.
+public function make(n: Integer) -> (function(value: Integer, extra: Integer) -> Unit uses Console.Write)
+  return lambda(value: Integer, extra: Integer) -> Unit uses Console.Write
+    return Console.writeLine("${n} ${value} ${extra}")
+  end lambda
+end function
+
+/// Pipes into a partial application of a returned function.
+public function latePipe() -> Unit uses Console.Write, Num
+  1 |> make(n: 1)(value: _, extra: num())
+end function
+
+/// Binds a partial application of a returned function.
+public function lateBind() -> Unit uses Console.Write, Num
+  bind h <- make(n: 1)(value: _, extra: num())
+  h(1)
+end function

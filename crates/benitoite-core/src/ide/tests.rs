@@ -4926,3 +4926,250 @@ fn rename_mentions_skip_escapes_in_literals() {
     assert_eq!(blank_escapes(br"\\n"), b"  n".to_vec());
     assert_eq!(blank_escapes(br"tail\"), b"tail ".to_vec());
 }
+
+mod partial_effects {
+    //! 部分適用の固定の引数のエフェクトの出どころ（パイプの右辺、すぐに呼ぶ形、名前に束縛した形、呼ぶ式の型が
+    //! 後で決まる形）。
+
+    use crate::ide::effects::{EffectsTarget, OriginNode, effects};
+    use crate::ide::snapshot::Snapshot;
+    use crate::ide::symbols::{NameResolution, resolve_name};
+    use crate::modules::EntryForm;
+    use crate::pipeline::{
+        CheckOptions, CheckRequest, check_reachable_with_details, memory_entry_with_form,
+    };
+
+    const SOURCE: &str = "import Benitoite.Unofficial.Failure
+import Benitoite.Unofficial.IO.Console
+
+effect Num
+  function num() -> Integer
+end effect
+
+effect Say
+  function say(value: Integer, extra: Integer) -> Unit
+end effect
+
+function counted() -> Integer uses Console.Write
+  Console.writeLine(\"count\")
+  return 1
+end function
+
+function add(x: Integer, y: Integer) -> Integer
+  return x + y
+end function
+
+function shown(n: Integer, extra: Integer) -> Integer uses Console.Write
+  Console.writeLine(\"${n} ${extra}\")
+  return n
+end function
+
+function make(n: Integer) -> (function(value: Integer, extra: Integer) -> Unit uses Console.Write)
+  return lambda(value: Integer, extra: Integer) -> Unit uses Console.Write
+    return Console.writeLine(\"${n} ${value} ${extra}\")
+  end lambda
+end function
+
+function checked(value: Integer, extra: Integer) -> Unit uses Failure.Fail[String]
+  if value > extra then
+    Failure.raise(\"too large\")
+  end if
+end function
+
+function limit() -> Integer uses Failure.Fail[String]
+  return Failure.raise(\"no limit\")
+end function
+
+function named() -> Integer uses Console.Write
+  bind h <- add(x: _, y: counted())
+  return h(1)
+end function
+
+function latePipe() -> Unit uses Console.Write, Num
+  1 |> make(n: 1)(value: _, extra: num())
+end function
+
+function lateBind() -> Unit uses Console.Write, Num
+  bind h <- make(n: 1)(value: _, extra: num())
+  h(1)
+end function
+
+function spin(x: Integer, extra: Integer) -> Unit uses Console.Write, Num
+  if x > 0 then
+    x - 1 |> spin(x: _, extra: num())
+  end if
+  Console.writeLine(\"spin\")
+end function
+
+function later() -> Unit uses Say, Num
+  1 |> say(extra: num(), value: _)
+end function
+
+function parenthesized() -> Unit uses Say, Num
+  1 |> (say(value: _, extra: num()))
+end function
+
+function nested() -> Unit uses Say, Num, Console.Write
+  1 |> say(value: _, extra: 2 |> shown(n: _, extra: num()))
+end function
+
+function immediate() -> Unit uses Say, Num
+  say(value: _, extra: num())(1)
+end function
+
+function failures() -> Unit uses Failure.Fail[String]
+  1 |> checked(value: _, extra: limit())
+end function
+";
+
+    fn check(source: &str) -> crate::pipeline::CheckResult {
+        let (spec, fs) =
+            memory_entry_with_form(&[("main.bnt", source.as_bytes())], EntryForm::Project);
+        let request = CheckRequest {
+            ide: true,
+            ..CheckRequest::without_overrides(CheckOptions {
+                require_main: false,
+                deny_warnings: false,
+            })
+        };
+        check_reachable_with_details(&spec, &fs, request).0
+    }
+
+    fn program() -> Snapshot {
+        let result = check(SOURCE);
+        assert_eq!(result.error_count(), 0, "{:?}", result.diagnostics);
+        Snapshot::new(Some("main.bnt".to_owned()), result)
+    }
+
+    // 関数 `name` の出どころを、「エフェクト 種類 節の位置の字句」で並べる（辿った子は字下げして続ける）。
+    fn origins(snapshot: &Snapshot, name: &str, depth: u32) -> Vec<String> {
+        let snapshots = std::slice::from_ref(snapshot);
+        let NameResolution::Found(candidate) = resolve_name(snapshots, &[name.to_owned()]) else {
+            panic!("{name} is not found");
+        };
+        let found = effects(snapshots, &EffectsTarget::Function(candidate), depth, None).unwrap();
+        let mut out = Vec::new();
+        for entry in found.effects.unwrap() {
+            for node in &entry.origins {
+                push(&entry.effect, node, 0, &mut out);
+            }
+        }
+        out
+    }
+
+    fn push(effect: &str, node: &OriginNode, level: usize, out: &mut Vec<String>) {
+        let start = usize::try_from(node.span.start.0).unwrap();
+        let end = usize::try_from(node.span.end.0).unwrap();
+        out.push(format!(
+            "{}{effect} {:?} {}",
+            "  ".repeat(level),
+            node.kind,
+            &SOURCE[start..end]
+        ));
+        for child in node.children.iter().flatten() {
+            push(effect, child, level + 1, out);
+        }
+    }
+
+    #[test]
+    fn a_partial_application_bound_to_a_name_is_reported_where_it_is_called() {
+        let snapshot = program();
+        assert_eq!(origins(&snapshot, "named", 1), ["Console.Write Call h(1)"]);
+        // 呼ぶ式の型が後で決まる部分適用も、束縛の右辺に節を出さない
+        assert_eq!(
+            origins(&snapshot, "lateBind", 1),
+            ["Console.Write Call h(1)", "Num Call h(1)"]
+        );
+    }
+
+    #[test]
+    fn fixed_arguments_of_a_late_partial_application_on_a_pipe_are_reported_once() {
+        let snapshot = program();
+        assert_eq!(
+            origins(&snapshot, "latePipe", 1),
+            [
+                "Console.Write Call 1 |> make(n: 1)(value: _, extra: num())",
+                "Num Operation num()",
+            ]
+        );
+    }
+
+    #[test]
+    fn a_recursive_body_call_keeps_its_fixed_argument_apart() {
+        let snapshot = program();
+        assert_eq!(
+            origins(&snapshot, "spin", 2),
+            [
+                "Console.Write Recursive x - 1 |> spin(x: _, extra: num())",
+                "Console.Write Operation Console.writeLine(\"spin\")",
+                "Num Recursive x - 1 |> spin(x: _, extra: num())",
+                "Num Operation num()",
+            ]
+        );
+    }
+
+    #[test]
+    fn fixed_arguments_are_apart_in_other_shapes_of_the_partial_application() {
+        let snapshot = program();
+        // 穴が先頭でない部分適用
+        assert_eq!(
+            origins(&snapshot, "later", 1),
+            [
+                "Num Operation num()",
+                "Say Operation 1 |> say(extra: num(), value: _)",
+            ]
+        );
+        // 括弧で囲んだ右辺
+        assert_eq!(
+            origins(&snapshot, "parenthesized", 1),
+            [
+                "Num Operation num()",
+                "Say Operation 1 |> (say(value: _, extra: num()))",
+            ]
+        );
+        // 固定の引数の中のパイプの部分適用
+        assert_eq!(
+            origins(&snapshot, "nested", 1),
+            [
+                "Console.Write Call 2 |> shown(n: _, extra: num())",
+                "Num Operation num()",
+                "Say Operation 1 |> say(value: _, extra: 2 |> shown(n: _, extra: num()))",
+            ]
+        );
+        // 部分適用をすぐに呼ぶ式。呼ぶ式が名前でないので、本体の呼び出しは関数の値の呼び出しの節になる
+        assert_eq!(
+            origins(&snapshot, "immediate", 1),
+            [
+                "Num Operation num()",
+                "Say Call say(value: _, extra: num())(1)",
+            ]
+        );
+    }
+
+    #[test]
+    fn failures_of_the_body_call_and_of_a_fixed_argument_are_apart() {
+        let snapshot = program();
+        assert_eq!(
+            origins(&snapshot, "failures", 1),
+            [
+                "Failure.Fail[String] Call 1 |> checked(value: _, extra: limit())",
+                "Failure.Fail[String] Call limit()",
+            ]
+        );
+        // 失敗の型が違うと、部分適用のラムダの潜在のエフェクトが二つの失敗の型を持つので、検査が断る
+        let other = SOURCE.replace(
+            "function failures() -> Unit uses Failure.Fail[String]\n  1 |> checked(value: _, extra: limit())",
+            "function code() -> Integer uses Failure.Fail[Integer]\n  return Failure.raise(7)\nend function\n\nfunction failures() -> Unit uses Failure.Fail[String], Failure.Fail[Integer]\n  1 |> checked(value: _, extra: code())",
+        );
+        assert_ne!(other, SOURCE);
+        let rejected = check(&other);
+        assert!(
+            rejected
+                .diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.code == Some(crate::diag::DiagCode::E0514)),
+            "{:?}",
+            rejected.diagnostics
+        );
+    }
+}
