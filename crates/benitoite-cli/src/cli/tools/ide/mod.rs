@@ -221,7 +221,6 @@ pub mod text {
     /// 入口ごとの判定の、モジュールのファイルを全て読む仮の入口の名前
     pub const OBLIGATIONS_WORKSPACE_ENTRY: &str = "(workspace modules)";
     /// `rename` の書き込み（`--apply`・`--expect`）は、この版では答えない
-    pub const RENAME_APPLY_UNAVAILABLE: &str = "`ide rename` does not write files in this version; run it without `{name}` to see the edits";
     /// `rename` の拒む理由ごとの文
     pub const RENAME_OUTSIDE_WORKSPACE: &str = "`{name}` is declared outside the workspace (in the standard library, a dependency, or the built-in declarations), so it cannot be renamed";
     pub const RENAME_IMPORT_WITHOUT_ALIAS: &str = "`{name}` is the last segment of the module path in the `import`, so renaming it would move the file";
@@ -301,6 +300,26 @@ pub mod text {
     pub const RENAME_MENTIONS_MANY: &str =
         "= {count} mentions in comments and strings left unchanged: {positions}\n";
     pub const RENAME_NOT_APPLIED: &str = "= not applied (preview id: {id})\n";
+    pub const RENAME_NOT_APPLIED_RUN_AGAIN: &str =
+        "= not applied (run again with --apply --expect={id})\n";
+    pub const RENAME_APPLIED: &str = "= applied (preview id: {id})\n";
+    pub const RENAME_EXPECT_MISMATCH: &str =
+        "the edits differ from the preview `{expect}` (now `{id}`), so the rename is not applied";
+    pub const RENAME_RUN_AGAIN_HELP: &str = "run `ide rename` without `--apply`, check the edits, and pass the new preview id to `--expect`";
+    pub const RENAME_WORKSPACE_CHANGED: &str =
+        "the workspace changed after it was checked, so the rename is not applied";
+    pub const RENAME_FILE_ADDED: &str = "file added: `{file}`";
+    pub const RENAME_FILE_REMOVED: &str = "file removed: `{file}`";
+    pub const RENAME_FILE_CHANGED: &str =
+        "file changed: `{file}` (SHA-256 {before} when checked, {after} now)";
+    pub const RENAME_FILE_UNREADABLE: &str = "cannot read `{file}` again: {reason}";
+    pub const RENAME_WRITE_FAILED: &str = "cannot write `{file}`";
+    pub const RENAME_OUTSIDE_ROOT: &str =
+        "refusing to replace a file through a symbolic link that points outside the workspace";
+    pub const RENAME_TEMP_LEFT: &str = "temporary file left: `{path}`";
+    pub const RENAME_NOT_RESTORED: &str = "could not restore the original contents of `{file}`";
+    pub const RENAME_RESTORED_HELP: &str =
+        "the files replaced before the failure were restored to their original contents";
     pub const RENAME_PUBLIC_DECLARATION: &str =
         "renamed the `public` declaration `{name}`; users outside the workspace are not checked";
     pub const RENAME_PUBLIC_PARAMETER: &str = "renamed a parameter of the `public` {kind} `{function}`; users outside the workspace are not checked";

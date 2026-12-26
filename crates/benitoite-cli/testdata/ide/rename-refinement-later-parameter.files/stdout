@@ -11,4 +11,4 @@
 +  bind a <- clamp(bound: 3, x: 2)
  end function
 = 3 edits in 1 file; check after rename: ok; references preserved: ok
-= not applied (preview id: sha256:bee3d8aeb8b950bed442bf3fc076aca0d00f7a5181291e1ad9029b77fe2a9c11)
+= not applied (run again with --apply --expect=sha256:bee3d8aeb8b950bed442bf3fc076aca0d00f7a5181291e1ad9029b77fe2a9c11)

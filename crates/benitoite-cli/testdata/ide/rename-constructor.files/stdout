@@ -42,4 +42,4 @@
  end function
 = 7 edits in 3 files; check after rename: ok; references preserved: ok
 = warning(publicRenamed): renamed the `public` declaration `Lib.Shapes.Shape.Circle`; users outside the workspace are not checked
-= not applied (preview id: sha256:41e3cf980ca851055cab0afe5dcda46755fc5e8eb6b0627565ae13153ae40abe)
+= not applied (run again with --apply --expect=sha256:41e3cf980ca851055cab0afe5dcda46755fc5e8eb6b0627565ae13153ae40abe)

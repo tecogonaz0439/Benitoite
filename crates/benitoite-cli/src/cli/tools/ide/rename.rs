@@ -5,7 +5,7 @@
 //! 宣言の位置の鍵で突き合わせる。この版はファイルを書かない（JSON の `applied` は常に偽）。
 
 use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use benitoite_core::diag::Diagnostic;
 use benitoite_core::diag::internal::{FaultThread, internal_diagnostic};
@@ -20,8 +20,9 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
 use crate::cli::CliEnv;
+use crate::cli::tools::formatter::{Replacement, prepare_replacement};
 
-use super::args::{Format, IdeArgs, Operation, UsageError};
+use super::args::{Format, IdeArgs, Operation};
 use super::query::{self, Checked};
 use super::report::{self, Report};
 use super::text;
@@ -56,20 +57,7 @@ impl Verdict {
 /// `rename` を実行し、終了状態を返す。
 pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
     let kind = Operation::Rename.format_name();
-    // ファイルの書き込みは、この版では答えない
-    for option in ["--apply", "--expect"] {
-        if args.flags.contains(option) || args.values.contains_key(option) {
-            return super::usage_error(
-                env,
-                &UsageError {
-                    detail: text::RENAME_APPLY_UNAVAILABLE.replace("{name}", option),
-                    format: args.format,
-                    operation: Some(Operation::Rename),
-                    bad_format: false,
-                },
-            );
-        }
-    }
+    let apply = args.flags.contains("--apply");
     let written = args.arguments.first().cloned().unwrap_or_default();
     let new_name = args.arguments.get(1).cloned().unwrap_or_default();
     // 書き換える前の検査: 外部の関数の照合まで検査し、読んだファイルを記録する
@@ -117,6 +105,28 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
         .any(|snapshot| snapshot.result.diagnostics.iter().any(Diagnostic::is_error));
     let mut verification = (Verdict::Ok, Verdict::Skipped, Verdict::Skipped);
     let mut messages = checked.messages();
+    if pre_errors && apply {
+        // 誤りのあるワークスペースには書き込まない
+        let mut message = Message::new(
+            MessageKind::CheckStopped,
+            text::RENAME_PRE_CHECK_ERRORS.to_owned(),
+        );
+        message.help.push(text::RENAME_PRE_CHECK_HELP.to_owned());
+        message.location = found
+            .span
+            .and_then(|span| checked.position(found.snapshot, &found.file, span));
+        return query::write_failure_with(
+            args,
+            env,
+            kind,
+            &checked,
+            json!({"input": written, "symbol": checked.symbol_value(&found)}),
+            query::TargetFailure {
+                status: Status::CheckError,
+                message,
+            },
+        );
+    }
     if pre_errors {
         // 誤りのあるワークスペースは書き換えた後の検査をせず、差分だけを示す（書き込みは拒む）。
         // 差分を示す実行そのものは成功なので、`checkStopped` を警告として添える
@@ -202,8 +212,74 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
             .and_then(|span| checked.position(found.snapshot, &found.file, span));
         messages.push(message);
     }
-    // 差分を示す
     let id = preview_id(&plan);
+    // 示した差分と、作り直した編集の一覧が違えば書かない
+    if let Some(expect) = args.values.get("--expect")
+        && *expect != id
+    {
+        let mut message = Message::new(
+            MessageKind::WorkspaceChanged,
+            text::RENAME_EXPECT_MISMATCH
+                .replace("{expect}", expect)
+                .replace("{id}", &id),
+        );
+        message.help.push(text::RENAME_RUN_AGAIN_HELP.to_owned());
+        return write_refusal(args, env, kind, &checked, &written, &found, message);
+    }
+    let mut applied = false;
+    if apply {
+        // 書く前に、ファイルを集め直して前の一覧と比べ、読んだ全てのファイルを読み直して比べる
+        let changes = workspace_changes(
+            &env.working_directory,
+            args.root.as_deref(),
+            &checked,
+            &reads,
+        );
+        if !changes.is_empty() {
+            let mut message = Message::new(
+                MessageKind::WorkspaceChanged,
+                text::RENAME_WORKSPACE_CHANGED.to_owned(),
+            );
+            message.related = changes
+                .into_iter()
+                .map(|label| Related {
+                    location: None,
+                    label,
+                })
+                .collect();
+            message.help.push(text::RENAME_RUN_AGAIN_HELP.to_owned());
+            return write_refusal(args, env, kind, &checked, &written, &found, message);
+        }
+        if let Err(failure) = write_files(&checked, &plan.files) {
+            let mut message = Message::new(
+                MessageKind::WriteFailed,
+                text::RENAME_WRITE_FAILED.replace("{file}", &failure.file),
+            );
+            message.related.push(Related {
+                location: None,
+                label: failure.reason,
+            });
+            for temp in failure.temps_left {
+                message.related.push(Related {
+                    location: None,
+                    label: text::RENAME_TEMP_LEFT.replace("{path}", &temp.display().to_string()),
+                });
+            }
+            let restored = failure.not_restored.is_empty();
+            for file in failure.not_restored {
+                message.related.push(Related {
+                    location: None,
+                    label: text::RENAME_NOT_RESTORED.replace("{file}", &file),
+                });
+            }
+            if failure.replaced && restored {
+                message.help.push(text::RENAME_RESTORED_HELP.to_owned());
+            }
+            return write_refusal(args, env, kind, &checked, &written, &found, message);
+        }
+        applied = true;
+    }
+    // 差分を示す
     let mentions: Vec<SourcePosition> = plan
         .mentions
         .iter()
@@ -234,7 +310,7 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
                     "referencesPreserved": verification.2.as_str(),
                 },
                 "previewId": id,
-                "applied": false,
+                "applied": applied,
                 "untouchedMentions": mentions.iter().map(|position| json!({
                     "position": position.position(),
                     "location": report::location_value(position, ""),
@@ -326,10 +402,164 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
                     out.push('\n');
                 }
             }
-            out.push_str(&text::RENAME_NOT_APPLIED.replace("{id}", &id));
+            out.push_str(
+                &if applied {
+                    text::RENAME_APPLIED
+                } else if verification.0 == Verdict::Error {
+                    text::RENAME_NOT_APPLIED
+                } else {
+                    text::RENAME_NOT_APPLIED_RUN_AGAIN
+                }
+                .replace("{id}", &id),
+            );
             crate::cli::write_plain(&env.stdout, &out)
         }
     }
+}
+
+// 書く前の確かめ: ファイルを集め直して前の一覧と比べ（足された・消えたファイル）、前の検査で読んだ全ての
+// ファイルを読み直して SHA-256 を比べる。違う所ごとの注の文を返す。
+pub(super) fn workspace_changes(
+    base: &Path,
+    root: Option<&Path>,
+    checked: &Checked,
+    reads: &workspace::ReadFiles,
+) -> Vec<String> {
+    let mut changes = Vec::new();
+    match workspace::plan_from(base, root) {
+        Ok(now) => {
+            let (old, new) = (
+                workspace::file_keys(&checked.plan),
+                workspace::file_keys(&now),
+            );
+            for key in new.difference(&old) {
+                changes.push(text::RENAME_FILE_ADDED.replace("{file}", &now.display(key)));
+            }
+            for key in old.difference(&new) {
+                changes
+                    .push(text::RENAME_FILE_REMOVED.replace("{file}", &checked.plan.display(key)));
+            }
+        }
+        Err((path, error)) => changes.push(
+            text::RENAME_FILE_UNREADABLE
+                .replace("{file}", &path.display().to_string())
+                .replace("{reason}", &error.to_string()),
+        ),
+    }
+    for (path, hash) in &reads.files {
+        let shown = shown_path(checked, path);
+        match std::fs::read(path) {
+            Ok(bytes) => {
+                let now = sha256_hex(&bytes);
+                if now != *hash {
+                    changes.push(
+                        text::RENAME_FILE_CHANGED
+                            .replace("{file}", &shown)
+                            .replace("{before}", hash)
+                            .replace("{after}", &now),
+                    );
+                }
+            }
+            Err(error) => changes.push(
+                text::RENAME_FILE_UNREADABLE
+                    .replace("{file}", &shown)
+                    .replace("{reason}", &error.to_string()),
+            ),
+        }
+    }
+    changes
+}
+
+// 読んだファイルの正規化したパスの表示: 根の下なら表示のパス、外なら絶対のパス。
+fn shown_path(checked: &Checked, path: &Path) -> String {
+    std::fs::canonicalize(&checked.plan.root)
+        .ok()
+        .and_then(|root| {
+            let rest = path.strip_prefix(root).ok()?;
+            Some(
+                checked
+                    .plan
+                    .display(&rest.to_string_lossy().replace('\\', "/")),
+            )
+        })
+        .unwrap_or_else(|| path.display().to_string())
+}
+
+// 書き込みの失敗（`writeFailed`）の材料。
+pub(super) struct WriteFailure {
+    /// 書けなかったファイル（表示のパス）
+    pub(super) file: String,
+    pub(super) reason: String,
+    /// 消せずに残った一時ファイル
+    pub(super) temps_left: Vec<PathBuf>,
+    /// 置き換えた後に元のバイト列に戻せなかったファイル（表示のパス）
+    pub(super) not_restored: Vec<String>,
+    /// 失敗の前に置き換えたファイルがあったか
+    pub(super) replaced: bool,
+}
+
+// 編集を当てたソースを書く。`fmt` と `package` と同じ置き換えの手順（同じディレクトリの 0600 の一時ファイル、
+// 元の許可を写す、rename で置き換える、他人の持つファイル・持ち主の書き込みの許可の無いファイル・固いリンクが
+// 二つ以上のファイルを拒む）を使い、根の外を指すシンボリックリンクも拒む。まず全てのファイルの一時ファイルを
+// 書き、それから順に置き換える。途中で失敗したら、置き換えたファイルを元のバイト列に戻し、まだ置き換えて
+// いない一時ファイルを消す。
+pub(super) fn write_files(checked: &Checked, files: &[FileEdits]) -> Result<(), WriteFailure> {
+    const SUFFIX: &str = "rename";
+    let root =
+        std::fs::canonicalize(&checked.plan.root).unwrap_or_else(|_| checked.plan.root.clone());
+    let fail = |file: &FileEdits, reason: String| WriteFailure {
+        file: checked.plan.display(&file.key),
+        reason,
+        temps_left: Vec::new(),
+        not_restored: Vec::new(),
+        replaced: false,
+    };
+    let mut prepared: Vec<(&FileEdits, Replacement)> = Vec::new();
+    let discard_all = |prepared: Vec<(&FileEdits, Replacement)>| -> Vec<PathBuf> {
+        prepared
+            .into_iter()
+            .filter_map(|(_, replacement)| replacement.discard())
+            .collect()
+    };
+    for file in files {
+        let path = checked.plan.root.join(&file.key);
+        if std::fs::canonicalize(&path).is_ok_and(|target| !target.starts_with(&root)) {
+            let mut failure = fail(file, text::RENAME_OUTSIDE_ROOT.to_owned());
+            failure.temps_left = discard_all(prepared);
+            return Err(failure);
+        }
+        match prepare_replacement(&path, &file.rewritten(), SUFFIX) {
+            Ok(replacement) => prepared.push((file, replacement)),
+            Err(error) => {
+                let mut failure = fail(file, error.error.to_string());
+                failure.temps_left = discard_all(prepared);
+                failure.temps_left.extend(error.temp_left);
+                return Err(failure);
+            }
+        }
+    }
+    let mut replaced: Vec<(&FileEdits, PathBuf)> = Vec::new();
+    let mut rest = prepared.into_iter();
+    while let Some((file, replacement)) = rest.next() {
+        let target = replacement.target().to_path_buf();
+        if let Err(error) = replacement.commit() {
+            let mut failure = fail(file, error.error.to_string());
+            failure.temps_left.extend(error.temp_left);
+            failure.temps_left.extend(discard_all(rest.collect()));
+            failure.replaced = !replaced.is_empty();
+            for (done, path) in replaced.iter().rev() {
+                if let Err(undo) =
+                    prepare_replacement(path, &done.source, SUFFIX).and_then(Replacement::commit)
+                {
+                    failure.not_restored.push(checked.plan.display(&done.key));
+                    failure.temps_left.extend(undo.temp_left);
+                }
+            }
+            return Err(failure);
+        }
+        replaced.push((file, target));
+    }
+    Ok(())
 }
 
 // 引数を持つ宣言の種類の、文の中の呼び方。

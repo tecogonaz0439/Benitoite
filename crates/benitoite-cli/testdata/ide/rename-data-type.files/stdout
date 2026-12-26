@@ -34,4 +34,4 @@
  end function
 = 5 edits in 2 files; check after rename: ok; references preserved: ok
 = warning(publicRenamed): renamed the `public` declaration `Lib.Geo.Shape`; users outside the workspace are not checked
-= not applied (preview id: sha256:a640cb60418ee6523c4ee7ce5454acd2eca8586bb48f816fd5743fa0511d38c9)
+= not applied (run again with --apply --expect=sha256:a640cb60418ee6523c4ee7ce5454acd2eca8586bb48f816fd5743fa0511d38c9)

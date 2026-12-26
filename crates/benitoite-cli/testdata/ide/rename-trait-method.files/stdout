@@ -27,4 +27,4 @@
    return a + b + c
 = 3 edits in 2 files; check after rename: ok; references preserved: ok
 = warning(publicRenamed): renamed the `public` declaration `Lib.Fx.Speak.speak`; users outside the workspace are not checked
-= not applied (preview id: sha256:c1ec80dbc87db725656cdadb7ca8bbd0e27d6c4ca765665658cbe3309e5268d1)
+= not applied (run again with --apply --expect=sha256:c1ec80dbc87db725656cdadb7ca8bbd0e27d6c4ca765665658cbe3309e5268d1)

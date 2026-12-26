@@ -34,7 +34,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+#[path = "random_programs/generator.rs"]
+pub mod generator;
 
 struct TestDirectory(PathBuf);
 
@@ -378,5 +381,320 @@ fn a_root_that_cannot_be_read_is_a_check_error() {
     assert!(
         stderr.starts_with("error[E0101]: cannot read file `missing`"),
         "{stderr}"
+    );
+}
+
+// 書き込みの試験のワークスペース。`SourceLocation.here()` は、名前を変える局所の束縛の使用より後ろにある。
+const APPLY_MAIN: &str = "import Benitoite.Unofficial.IO.Console
+import Lib.Show
+
+function main() -> Unit uses Console.Write
+  bind n <- 7
+  Console.writeLine(Show.show(value: n, at: SourceLocation.here()))
+end function
+";
+const APPLY_SHOW: &str = "/// Shows `value` and the column of `at`.
+public function show(value: Integer, at: SourceLocation.Location) -> String
+  return \"${value}@${SourceLocation.Location.column(at)}\"
+end function
+";
+
+fn apply_workspace() -> TestDirectory {
+    let dir = TestDirectory::new("apply");
+    fs::write(dir.0.join("main.bnt"), APPLY_MAIN).unwrap();
+    fs::create_dir(dir.0.join("Lib")).unwrap();
+    fs::write(dir.0.join("Lib/Show.bnt"), APPLY_SHOW).unwrap();
+    dir
+}
+
+fn benitoite(dir: &Path, args: &[&str]) -> (Option<i32>, String) {
+    let output = Command::new(env!("CARGO_BIN_EXE_benitoite"))
+        .env_remove("BENITOITE_DEV_PANIC")
+        .env_remove("BENITOITE_DEV_IO_MODE")
+        .env("NO_COLOR", "1")
+        .current_dir(dir)
+        .args(args)
+        .stdin(std::process::Stdio::null())
+        .output()
+        .unwrap();
+    (
+        output.status.code(),
+        String::from_utf8_lossy(&output.stdout).into_owned(),
+    )
+}
+
+// 書き込みの前の JSON の `results` の編集を元のソースに当てた、ファイルの鍵 → 書き換えた後のソース。
+fn previewed(dir: &Path, report: &serde_json::Value) -> Vec<(String, Vec<u8>)> {
+    report["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|file| {
+            let key = file["file"].as_str().unwrap().to_owned();
+            let mut bytes = fs::read(dir.join(&key)).unwrap();
+            let mut edits: Vec<&serde_json::Value> =
+                file["edits"].as_array().unwrap().iter().collect();
+            edits.sort_by_key(|edit| std::cmp::Reverse(edit["start"].as_u64().unwrap()));
+            for edit in edits {
+                let start = usize::try_from(edit["start"].as_u64().unwrap()).unwrap();
+                let end = usize::try_from(edit["end"].as_u64().unwrap()).unwrap();
+                bytes.splice(start..end, edit["after"].as_str().unwrap().bytes());
+            }
+            (key, bytes)
+        })
+        .collect()
+}
+
+#[test]
+fn rename_apply_writes_the_previewed_edits() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = apply_workspace();
+    let show = dir.0.join("Lib/Show.bnt");
+    fs::set_permissions(&show, fs::Permissions::from_mode(0o640)).unwrap();
+    let (status, before) = benitoite(&dir.0, &["run", "main.bnt"]);
+    assert_eq!(status, Some(0), "{before}");
+    // 差分を示す実行と、示した `previewId` を渡す書き込み
+    let (status, out) = benitoite(
+        &dir.0,
+        &["ide", "rename", "main.bnt:5:8", "count", "--format=json"],
+    );
+    assert_eq!(status, Some(0), "{out}");
+    let preview: serde_json::Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(preview["summary"]["applied"], false);
+    let id = preview["summary"]["previewId"].as_str().unwrap().to_owned();
+    let expected = previewed(&dir.0, &preview);
+    let (status, out) = benitoite(
+        &dir.0,
+        &["ide", "rename", "main.bnt:5:8", "count", "--format=json"],
+    );
+    assert_eq!(status, Some(0), "{out}");
+    let expect = format!("--expect={id}");
+    let (status, out) = benitoite(
+        &dir.0,
+        &[
+            "ide",
+            "rename",
+            "main.bnt:5:8",
+            "count",
+            "--apply",
+            &expect,
+            "--format=json",
+        ],
+    );
+    assert_eq!(status, Some(0), "{out}");
+    let applied: serde_json::Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(applied["summary"]["applied"], true);
+    assert_eq!(applied["summary"]["previewId"].as_str(), Some(id.as_str()));
+    // 書いた中身は書き込まない実行の差分と同じで、許可は元のまま
+    for (key, bytes) in &expected {
+        assert_eq!(&fs::read(dir.0.join(key)).unwrap(), bytes, "{key}");
+    }
+    assert_eq!(
+        fs::metadata(&show).unwrap().permissions().mode() & 0o777,
+        0o640
+    );
+    // 書いた後のワークスペースは検査を通り、`SourceLocation.here()` は書き換えた後の列を示す
+    let (status, out) = benitoite(&dir.0, &["check", "main.bnt"]);
+    assert_eq!(status, Some(0), "{out}");
+    let written = fs::read_to_string(dir.0.join("main.bnt")).unwrap();
+    let line = written
+        .lines()
+        .find(|line| line.contains("SourceLocation.here()"))
+        .unwrap();
+    let column = line.find("SourceLocation.here()").unwrap() + 1;
+    let (status, after) = benitoite(&dir.0, &["run", "main.bnt"]);
+    assert_eq!(status, Some(0), "{after}");
+    assert_eq!(after.trim(), format!("7@{column}"));
+    assert_ne!(before.trim(), after.trim());
+    // 二度目は名前が変わった後なので、同じ位置に `n` は無い
+    let (status, _) = benitoite(
+        &dir.0,
+        &["ide", "rename", "main.bnt:5:8", "count", "--apply"],
+    );
+    assert_eq!(status, Some(2));
+}
+
+#[test]
+fn rename_apply_refuses_a_different_preview() {
+    let dir = apply_workspace();
+    let (status, out) = benitoite(
+        &dir.0,
+        &[
+            "ide",
+            "rename",
+            "main.bnt:5:8",
+            "count",
+            "--apply",
+            "--expect=sha256:0",
+            "--format=json",
+        ],
+    );
+    assert_eq!(status, Some(2), "{out}");
+    let report: serde_json::Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(report["status"], "queryError");
+    assert_eq!(report["messages"][0]["kind"], "workspaceChanged");
+    assert_eq!(
+        fs::read_to_string(dir.0.join("main.bnt")).unwrap(),
+        APPLY_MAIN
+    );
+}
+
+#[test]
+fn rename_apply_refuses_an_erroneous_workspace() {
+    let dir = apply_workspace();
+    fs::write(
+        dir.0.join("tools.bnt"),
+        "function main() -> Unit\n  bind x: Integer <- \"no\"\nend function\n",
+    )
+    .unwrap();
+    let (status, out) = benitoite(
+        &dir.0,
+        &[
+            "ide",
+            "rename",
+            "main.bnt:5:8",
+            "count",
+            "--apply",
+            "--format=json",
+        ],
+    );
+    assert_eq!(status, Some(2), "{out}");
+    let report: serde_json::Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(report["status"], "checkError");
+    assert_eq!(report["messages"][0]["kind"], "checkStopped");
+    assert_eq!(report["messages"][0]["severity"], "error");
+    assert_eq!(
+        fs::read_to_string(dir.0.join("main.bnt")).unwrap(),
+        APPLY_MAIN
+    );
+    // 書き込まない実行は差分を示し、`checkStopped` を警告にする
+    let (status, out) = benitoite(
+        &dir.0,
+        &["ide", "rename", "main.bnt:5:8", "count", "--format=json"],
+    );
+    assert_eq!(status, Some(0), "{out}");
+    let report: serde_json::Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(report["messages"][0]["severity"], "warning");
+}
+
+#[test]
+fn rename_apply_reports_a_file_it_cannot_write() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = apply_workspace();
+    // `n` の名前は main.bnt だけにある。main.bnt を読み取り専用にする
+    let main = dir.0.join("main.bnt");
+    fs::set_permissions(&main, fs::Permissions::from_mode(0o444)).unwrap();
+    let (status, out) = benitoite(
+        &dir.0,
+        &[
+            "ide",
+            "rename",
+            "main.bnt:5:8",
+            "count",
+            "--apply",
+            "--format=json",
+        ],
+    );
+    fs::set_permissions(&main, fs::Permissions::from_mode(0o644)).unwrap();
+    assert_eq!(status, Some(2), "{out}");
+    let report: serde_json::Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(report["messages"][0]["kind"], "writeFailed");
+    assert!(
+        report["messages"][0]["related"][0]["label"]
+            .as_str()
+            .unwrap()
+            .contains("no write permission"),
+        "{out}"
+    );
+    assert_eq!(fs::read_to_string(&main).unwrap(), APPLY_MAIN);
+    let left: Vec<_> = fs::read_dir(&dir.0)
+        .unwrap()
+        .filter_map(|entry| entry.ok())
+        .filter(|entry| entry.file_name().to_string_lossy().contains(".rename-"))
+        .collect();
+    assert!(left.is_empty());
+}
+
+// 名前の変更の性質: 無作為に生成したプログラムの局所の束縛の名前を変えて書くと、書いた後の検査が通り、
+// 新しい名前の参照の数が前の名前と同じで、走らせた出力と終了状態が書き換えの前と同じになる。
+// 時間の予算は、止まった実行を見つけるためだけに置く（性能の退行は見ない）。
+#[test]
+fn rename_keeps_random_programs_working() {
+    const PROGRAMS: u64 = 12;
+    const BUDGET: Duration = Duration::from_secs(900);
+    let start = Instant::now();
+    let mut renamed = 0;
+    for seed in 0..PROGRAMS {
+        let source = generator::generate(seed, 6).source;
+        let names: Vec<(usize, usize, String)> = source
+            .lines()
+            .enumerate()
+            .filter_map(|(number, line)| {
+                let rest = line.trim_start().strip_prefix("bind v")?;
+                let digits: String = rest.chars().take_while(char::is_ascii_digit).collect();
+                if digits.is_empty() {
+                    return None;
+                }
+                let column = line.len() - line.trim_start().len() + "bind ".len() + 1;
+                Some((number + 1, column, format!("v{digits}")))
+            })
+            .collect();
+        let Some((line, column, name)) = names
+            .get(usize::try_from(seed).unwrap() % names.len().max(1))
+            .cloned()
+        else {
+            continue;
+        };
+        let dir = TestDirectory::new("random-rename");
+        fs::write(dir.0.join("main.bnt"), &source).unwrap();
+        let target = format!("main.bnt:{line}:{column}");
+        let new_name = format!("{name}renamed");
+        let count = |dir: &Path, target: &str| {
+            let (_, out) = benitoite(dir, &["ide", "references", target, "--format=json"]);
+            let report: serde_json::Value = serde_json::from_str(&out).unwrap();
+            report["results"].as_array().map_or(0, Vec::len)
+        };
+        let before_refs = count(&dir.0, &target);
+        let before = benitoite(&dir.0, &["run", "main.bnt"]);
+        let (status, out) = benitoite(
+            &dir.0,
+            &["ide", "rename", &target, &new_name, "--format=json"],
+        );
+        let report: serde_json::Value = serde_json::from_str(&out).unwrap();
+        if status != Some(0) {
+            // 拒むときは、書き換えを拒む理由の表の理由で拒む
+            assert_eq!(
+                report["messages"][0]["kind"], "unrenamable",
+                "seed {seed}: {out}"
+            );
+            continue;
+        }
+        let expect = format!(
+            "--expect={}",
+            report["summary"]["previewId"].as_str().unwrap()
+        );
+        let (status, out) = benitoite(
+            &dir.0,
+            &["ide", "rename", &target, &new_name, "--apply", &expect],
+        );
+        assert_eq!(status, Some(0), "seed {seed}: {out}");
+        let (status, out) = benitoite(&dir.0, &["check", "main.bnt"]);
+        assert_eq!(status, Some(0), "seed {seed}: {out}");
+        assert_eq!(count(&dir.0, &target), before_refs, "seed {seed}");
+        assert_eq!(
+            benitoite(&dir.0, &["run", "main.bnt"]),
+            before,
+            "seed {seed}"
+        );
+        renamed += 1;
+        assert!(
+            start.elapsed() < BUDGET,
+            "the rename of random programs stopped making progress: {:?}",
+            start.elapsed()
+        );
+    }
+    assert!(
+        renamed > 0,
+        "no random program had a local binding to rename"
     );
 }

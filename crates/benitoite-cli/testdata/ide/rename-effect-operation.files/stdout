@@ -25,4 +25,4 @@
    bind make <- Q.Pair
 = 4 edits in 2 files; check after rename: ok; references preserved: ok
 = warning(publicRenamed): renamed the `public` declaration `Lib.Query.Ask.ask`; users outside the workspace are not checked
-= not applied (preview id: sha256:a683e070ce1c211c26c7088268669f4d64a5962e097f7eb39b8985aae1fb586b)
+= not applied (run again with --apply --expect=sha256:a683e070ce1c211c26c7088268669f4d64a5962e097f7eb39b8985aae1fb586b)

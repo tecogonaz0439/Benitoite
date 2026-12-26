@@ -33,4 +33,4 @@
  end function
 = 4 edits in 2 files; check after rename: ok; references preserved: ok
 = warning(publicRenamed): renamed the `public` declaration `Lib.Query.Point.x`; users outside the workspace are not checked
-= not applied (preview id: sha256:475f239c9f86490dbd67090beec8fbf2a5075d176abeca9b5fce1c656526f492)
+= not applied (run again with --apply --expect=sha256:475f239c9f86490dbd67090beec8fbf2a5075d176abeca9b5fce1c656526f492)

@@ -58,6 +58,24 @@ pub struct WorkspaceEntry {
     pub imports: Vec<WorkspaceImport>,
 }
 
+/// 集めたワークスペースのファイルの鍵（入口のファイル、仮の入口が読むモジュールのファイル、根の
+/// `package.bnt`）。書く前に集め直した一覧と比べる。
+pub fn file_keys(plan: &Plan) -> std::collections::BTreeSet<String> {
+    let mut keys: std::collections::BTreeSet<String> =
+        plan.entries.iter().map(|entry| entry.key.clone()).collect();
+    if let Some(workspace) = &plan.workspace {
+        keys.extend(workspace.imports.iter().map(|import| import.key.clone()));
+    }
+    if plan
+        .root
+        .join(benitoite_core::modules::package::CONFIG_NAME)
+        .is_file()
+    {
+        keys.insert(benitoite_core::modules::package::CONFIG_NAME.to_owned());
+    }
+    keys
+}
+
 /// 読み込みの計画。
 #[derive(Clone, Debug)]
 pub struct Plan {

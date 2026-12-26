@@ -1121,3 +1121,214 @@ fn recorded_reads_use_canonical_paths_and_find_changed_files() {
         vec![PathBuf::from("/w/Lib/Price.bnt")]
     );
 }
+
+// 書き込みの試験の小さなワークスペース（入口一つとモジュール二つ）。
+fn rename_workspace() -> Scratch {
+    let dir = Scratch::new("rename");
+    dir.write(
+        "main.bnt",
+        "import Lib.Alpha\nimport Lib.Beta\n\nfunction main() -> Unit\n  bind a <- Alpha.one() + Beta.two()\nend function\n",
+    );
+    dir.write(
+        "Lib/Alpha.bnt",
+        "public function one() -> Integer\n  return 1\nend function\n",
+    );
+    dir.write(
+        "Lib/Beta.bnt",
+        "public function two() -> Integer\n  return 2\nend function\n",
+    );
+    dir
+}
+
+fn edits_of(
+    dir: &Scratch,
+    key: &str,
+    before: &str,
+    after: &str,
+) -> benitoite_core::ide::rename::FileEdits {
+    let source = std::fs::read(dir.0.join(key)).unwrap();
+    let text = String::from_utf8(source.clone()).unwrap();
+    let start = u32::try_from(text.find(before).unwrap()).unwrap();
+    benitoite_core::ide::rename::FileEdits {
+        key: key.to_owned(),
+        source,
+        edits: vec![benitoite_core::ide::rename::Edit {
+            start,
+            end: start + u32::try_from(before.len()).unwrap(),
+            before: before.to_owned(),
+            after: after.to_owned(),
+        }],
+    }
+}
+
+fn checked_of(dir: &Scratch) -> super::query::Checked {
+    super::query::Checked {
+        plan: workspace::plan(Some(&dir.0)).unwrap(),
+        snapshots: Vec::new(),
+    }
+}
+
+// ディレクトリの中に、置き換えの一時ファイル（`.<名前>.rename-<番号>`）が残っていないか。
+fn temps_in(dir: &Path) -> Vec<PathBuf> {
+    let mut found = Vec::new();
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            found.extend(temps_in(&path));
+        } else if path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| name.starts_with('.') && name.contains(".rename-"))
+        {
+            found.push(path);
+        }
+    }
+    found
+}
+
+#[test]
+fn rename_writes_all_files_and_keeps_permissions() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = rename_workspace();
+    let alpha = dir.0.join("Lib/Alpha.bnt");
+    std::fs::set_permissions(&alpha, std::fs::Permissions::from_mode(0o640)).unwrap();
+    let files = vec![
+        edits_of(&dir, "Lib/Alpha.bnt", "one", "first"),
+        edits_of(&dir, "main.bnt", "one", "first"),
+    ];
+    super::rename::write_files(&checked_of(&dir), &files)
+        .ok()
+        .unwrap();
+    for file in &files {
+        assert_eq!(
+            std::fs::read(dir.0.join(&file.key)).unwrap(),
+            file.rewritten()
+        );
+    }
+    assert_eq!(
+        std::fs::metadata(&alpha).unwrap().permissions().mode() & 0o777,
+        0o640
+    );
+    assert!(temps_in(&dir.0).is_empty());
+}
+
+#[test]
+fn rename_writes_nothing_when_a_file_cannot_be_replaced() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = rename_workspace();
+    // 二つ目のファイルは持ち主の書き込みの許可が無い。一つ目を置き換える前に、全ての一時ファイルを書く段で止まる
+    let beta = dir.0.join("Lib/Beta.bnt");
+    std::fs::set_permissions(&beta, std::fs::Permissions::from_mode(0o444)).unwrap();
+    let files = vec![
+        edits_of(&dir, "Lib/Alpha.bnt", "one", "first"),
+        edits_of(&dir, "Lib/Beta.bnt", "two", "second"),
+    ];
+    let failure = super::rename::write_files(&checked_of(&dir), &files)
+        .err()
+        .unwrap();
+    assert!(failure.file.ends_with("Lib/Beta.bnt"), "{}", failure.file);
+    assert!(
+        failure.reason.contains("no write permission"),
+        "{}",
+        failure.reason
+    );
+    assert!(failure.temps_left.is_empty());
+    assert!(!failure.replaced);
+    for file in &files {
+        assert_eq!(std::fs::read(dir.0.join(&file.key)).unwrap(), file.source);
+    }
+    assert!(temps_in(&dir.0).is_empty());
+    std::fs::set_permissions(&beta, std::fs::Permissions::from_mode(0o644)).unwrap();
+}
+
+#[test]
+fn rename_refuses_hard_links_and_links_outside_the_root() {
+    let dir = rename_workspace();
+    let outside = Scratch::new("rename-outside");
+    outside.write(
+        "Beta.bnt",
+        "public function two() -> Integer\n  return 2\nend function\n",
+    );
+    std::fs::hard_link(
+        dir.0.join("Lib/Alpha.bnt"),
+        outside.0.join("Alpha-link.bnt"),
+    )
+    .unwrap();
+    let files = vec![edits_of(&dir, "Lib/Alpha.bnt", "one", "first")];
+    let failure = super::rename::write_files(&checked_of(&dir), &files)
+        .err()
+        .unwrap();
+    assert!(failure.reason.contains("hard link"), "{}", failure.reason);
+    std::fs::remove_file(dir.0.join("Lib/Beta.bnt")).unwrap();
+    std::os::unix::fs::symlink(outside.0.join("Beta.bnt"), dir.0.join("Lib/Beta.bnt")).unwrap();
+    let source = std::fs::read(outside.0.join("Beta.bnt")).unwrap();
+    let files = vec![edits_of(&dir, "Lib/Beta.bnt", "two", "second")];
+    let failure = super::rename::write_files(&checked_of(&dir), &files)
+        .err()
+        .unwrap();
+    assert!(
+        failure.reason.contains("outside the workspace"),
+        "{}",
+        failure.reason
+    );
+    assert_eq!(std::fs::read(outside.0.join("Beta.bnt")).unwrap(), source);
+    assert!(temps_in(&dir.0).is_empty());
+}
+
+#[test]
+fn rename_finds_files_added_removed_and_changed_after_the_check() {
+    let dir = rename_workspace();
+    dir.write(
+        "tools/report.bnt",
+        "function main() -> Unit\n  bind a <- 1\nend function\n",
+    );
+    dir.write(
+        "vendor/money/package.bnt",
+        "language \"0.0.15\"\npackage Money\nend package\n",
+    );
+    dir.write(
+        "vendor/money/Calc.bnt",
+        "public function five() -> Integer\n  return 5\nend function\n",
+    );
+    dir.write(
+        "tools/money.bnt",
+        "dependency Money\n  path \"vendor/money\"\nend dependency\n\nimport Money.Calc\n\nfunction main() -> Unit\n  bind a <- Calc.five()\nend function\n",
+    );
+    let plan = workspace::plan(Some(&dir.0)).unwrap();
+    let (_, reads) = workspace::check_all_recorded(&plan, true, false, None).unwrap();
+    let checked = super::query::Checked {
+        plan,
+        snapshots: Vec::new(),
+    };
+    let root = Some(dir.0.as_path());
+    let base = Path::new("");
+    assert_eq!(
+        super::rename::workspace_changes(base, root, &checked, &reads),
+        Vec::<String>::new()
+    );
+    // 書き換えないファイルの中身の変化（依存のパッケージのファイルを含む）、足したファイル、消したファイル
+    dir.write(
+        "Lib/Beta.bnt",
+        "public function two() -> Integer\n  return 3\nend function\n",
+    );
+    dir.write(
+        "vendor/money/Calc.bnt",
+        "public function five() -> Integer\n  return 6\nend function\n",
+    );
+    dir.write(
+        "Lib/Gamma.bnt",
+        "public function three() -> Integer\n  return 3\nend function\n",
+    );
+    std::fs::remove_file(dir.0.join("tools/report.bnt")).unwrap();
+    let changes = super::rename::workspace_changes(base, root, &checked, &reads);
+    let has = |prefix: &str, file: &str| {
+        changes
+            .iter()
+            .any(|change| change.starts_with(prefix) && change.contains(file))
+    };
+    assert!(has("file added", "Lib/Gamma.bnt"), "{changes:?}");
+    assert!(has("file removed", "tools/report.bnt"), "{changes:?}");
+    assert!(has("file changed", "Lib/Beta.bnt"), "{changes:?}");
+    assert!(has("file changed", "vendor/money/Calc.bnt"), "{changes:?}");
+    assert!(has("cannot read", "tools/report.bnt"), "{changes:?}");
+}
