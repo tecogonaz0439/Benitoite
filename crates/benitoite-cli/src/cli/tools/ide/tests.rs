@@ -1332,3 +1332,166 @@ fn rename_finds_files_added_removed_and_changed_after_the_check() {
     assert!(has("file changed", "vendor/money/Calc.bnt"), "{changes:?}");
     assert!(has("cannot read", "tools/report.bnt"), "{changes:?}");
 }
+
+#[test]
+fn rename_finds_a_root_config_added_or_removed_after_the_check() {
+    for added in [true, false] {
+        let dir = rename_workspace();
+        if !added {
+            dir.write(
+                "package.bnt",
+                "language \"0.0.15\"\npackage Shop\nend package\n",
+            );
+        }
+        let plan = workspace::plan(Some(&dir.0)).unwrap();
+        let (_, reads) = workspace::check_all_recorded(&plan, true, false, None).unwrap();
+        let checked = super::query::Checked {
+            plan,
+            snapshots: Vec::new(),
+        };
+        if added {
+            dir.write(
+                "package.bnt",
+                "language \"0.0.15\"\npackage Shop\nend package\n",
+            );
+        } else {
+            std::fs::remove_file(dir.0.join("package.bnt")).unwrap();
+        }
+        let changes = super::rename::workspace_changes(
+            Path::new(""),
+            Some(dir.0.as_path()),
+            &checked,
+            &reads,
+        );
+        let prefix = if added { "file added" } else { "file removed" };
+        assert!(
+            changes
+                .iter()
+                .any(|change| change.starts_with(prefix) && change.contains("package.bnt")),
+            "{changes:?}"
+        );
+    }
+}
+
+// 三つのファイルの書き込みで、二つ目の置き換えを失敗させる。`restore` が成功するかを選ぶ。
+fn failing_second_replacement(
+    restore_works: bool,
+) -> (
+    Scratch,
+    Vec<benitoite_core::ide::rename::FileEdits>,
+    super::rename::WriteFailure,
+) {
+    use crate::cli::tools::formatter::{ReplaceFailure, Replacement, prepare_replacement};
+    use std::os::unix::fs::PermissionsExt;
+    let dir = rename_workspace();
+    std::fs::set_permissions(
+        dir.0.join("Lib/Alpha.bnt"),
+        std::fs::Permissions::from_mode(0o640),
+    )
+    .unwrap();
+    let files = vec![
+        edits_of(&dir, "Lib/Alpha.bnt", "one", "first"),
+        edits_of(&dir, "Lib/Beta.bnt", "two", "second"),
+        edits_of(&dir, "main.bnt", "one", "first"),
+    ];
+    let commit = |replacement: Replacement| {
+        if replacement.target().ends_with("Lib/Beta.bnt") {
+            let temp_left = replacement.discard();
+            return Err(ReplaceFailure {
+                error: std::io::Error::other("injected replacement failure"),
+                temp_left,
+            });
+        }
+        replacement.commit()
+    };
+    let restore = move |path: &Path, content: &[u8]| {
+        if restore_works {
+            prepare_replacement(path, content, "rename").and_then(Replacement::commit)
+        } else {
+            Err(ReplaceFailure {
+                error: std::io::Error::other("injected restore failure"),
+                temp_left: Some(path.with_file_name(".Alpha.bnt.rename-left")),
+            })
+        }
+    };
+    let failure = super::rename::write_files_with(&checked_of(&dir), &files, &commit, &restore)
+        .err()
+        .unwrap();
+    (dir, files, failure)
+}
+
+#[test]
+fn rename_restores_replaced_files_when_a_later_replacement_fails() {
+    use std::os::unix::fs::PermissionsExt;
+    let (dir, files, failure) = failing_second_replacement(true);
+    assert!(failure.file.ends_with("Lib/Beta.bnt"), "{}", failure.file);
+    assert_eq!(failure.reason, "injected replacement failure");
+    assert!(failure.replaced);
+    assert!(failure.not_restored.is_empty());
+    assert!(failure.temps_left.is_empty(), "{:?}", failure.temps_left);
+    // 一つ目は元の中身と許可に戻り、三つ目は置き換えず一時ファイルも消えた
+    for file in &files {
+        assert_eq!(
+            std::fs::read(dir.0.join(&file.key)).unwrap(),
+            file.source,
+            "{}",
+            file.key
+        );
+    }
+    assert_eq!(
+        std::fs::metadata(dir.0.join("Lib/Alpha.bnt"))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777,
+        0o640
+    );
+    assert!(temps_in(&dir.0).is_empty());
+    let message = super::rename::write_failed_message(failure);
+    assert_eq!(
+        message.help,
+        vec![super::text::RENAME_RESTORED_HELP.to_owned()]
+    );
+}
+
+#[test]
+fn rename_reports_files_it_could_not_restore() {
+    let (dir, files, failure) = failing_second_replacement(false);
+    assert!(failure.replaced);
+    assert_eq!(failure.not_restored.len(), 1);
+    let (file, reason) = &failure.not_restored[0];
+    assert!(file.ends_with("Lib/Alpha.bnt"), "{file}");
+    assert_eq!(reason, "injected restore failure");
+    assert_eq!(failure.temps_left.len(), 1);
+    assert!(failure.temps_left[0].ends_with(".Alpha.bnt.rename-left"));
+    // 戻せなかった一つ目は書き換えたまま、二つ目と三つ目は元のまま
+    assert_eq!(
+        std::fs::read(dir.0.join("Lib/Alpha.bnt")).unwrap(),
+        files[0].rewritten()
+    );
+    assert_eq!(
+        std::fs::read(dir.0.join("Lib/Beta.bnt")).unwrap(),
+        files[1].source
+    );
+    assert_eq!(
+        std::fs::read(dir.0.join("main.bnt")).unwrap(),
+        files[2].source
+    );
+    assert!(temps_in(&dir.0).is_empty());
+    let message = super::rename::write_failed_message(failure);
+    assert!(message.help.is_empty());
+    let labels: Vec<&str> = message.related.iter().map(|r| r.label.as_str()).collect();
+    assert!(
+        labels
+            .iter()
+            .any(|label| label.contains("could not restore")
+                && label.contains("injected restore failure")),
+        "{labels:?}"
+    );
+    assert!(
+        labels
+            .iter()
+            .any(|label| label.contains("temporary file left")),
+        "{labels:?}"
+    );
+}

@@ -66,11 +66,7 @@ pub fn file_keys(plan: &Plan) -> std::collections::BTreeSet<String> {
     if let Some(workspace) = &plan.workspace {
         keys.extend(workspace.imports.iter().map(|import| import.key.clone()));
     }
-    if plan
-        .root
-        .join(benitoite_core::modules::package::CONFIG_NAME)
-        .is_file()
-    {
+    if plan.root_has_config {
         keys.insert(benitoite_core::modules::package::CONFIG_NAME.to_owned());
     }
     keys
@@ -93,6 +89,8 @@ pub struct Plan {
     pub messages: Vec<Message>,
     /// 読み飛ばしたファイル（`workspace.skipped`）。表示のパスの順
     pub skipped: Vec<Skipped>,
+    /// ファイルを集めたときに、根に `package.bnt` があったか
+    pub root_has_config: bool,
 }
 
 /// `workspace.skipped` の理由: 辿らないシンボリックリンク（`test` と同じく集めない）。
@@ -376,6 +374,7 @@ pub fn plan_from(base: &Path, root: Option<&Path>) -> Result<Plan, (PathBuf, io:
         workspace,
         messages,
         skipped,
+        root_has_config: collected.root_has_config,
     })
 }
 

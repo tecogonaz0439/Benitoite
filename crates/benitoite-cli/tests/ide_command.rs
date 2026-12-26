@@ -449,8 +449,9 @@ fn previewed(dir: &Path, report: &serde_json::Value) -> Vec<(String, Vec<u8>)> {
 fn rename_apply_writes_the_previewed_edits() {
     use std::os::unix::fs::PermissionsExt;
     let dir = apply_workspace();
-    let show = dir.0.join("Lib/Show.bnt");
-    fs::set_permissions(&show, fs::Permissions::from_mode(0o640)).unwrap();
+    // 書き換えるのは main.bnt だけ（局所の束縛 `n`）。その許可が残ることを確かめる
+    let main = dir.0.join("main.bnt");
+    fs::set_permissions(&main, fs::Permissions::from_mode(0o640)).unwrap();
     let (status, before) = benitoite(&dir.0, &["run", "main.bnt"]);
     assert_eq!(status, Some(0), "{before}");
     // 差分を示す実行と、示した `previewId` を渡す書き込み
@@ -463,11 +464,13 @@ fn rename_apply_writes_the_previewed_edits() {
     assert_eq!(preview["summary"]["applied"], false);
     let id = preview["summary"]["previewId"].as_str().unwrap().to_owned();
     let expected = previewed(&dir.0, &preview);
-    let (status, out) = benitoite(
-        &dir.0,
-        &["ide", "rename", "main.bnt:5:8", "count", "--format=json"],
+    assert_eq!(
+        expected
+            .iter()
+            .map(|(key, _)| key.as_str())
+            .collect::<Vec<_>>(),
+        vec!["main.bnt"]
     );
-    assert_eq!(status, Some(0), "{out}");
     let expect = format!("--expect={id}");
     let (status, out) = benitoite(
         &dir.0,
@@ -490,7 +493,7 @@ fn rename_apply_writes_the_previewed_edits() {
         assert_eq!(&fs::read(dir.0.join(key)).unwrap(), bytes, "{key}");
     }
     assert_eq!(
-        fs::metadata(&show).unwrap().permissions().mode() & 0o777,
+        fs::metadata(&main).unwrap().permissions().mode() & 0o777,
         0o640
     );
     // 書いた後のワークスペースは検査を通り、`SourceLocation.here()` は書き換えた後の列を示す
@@ -533,6 +536,31 @@ fn rename_apply_refuses_a_different_preview() {
     let report: serde_json::Value = serde_json::from_str(&out).unwrap();
     assert_eq!(report["status"], "queryError");
     assert_eq!(report["messages"][0]["kind"], "workspaceChanged");
+    assert_eq!(
+        fs::read_to_string(dir.0.join("main.bnt")).unwrap(),
+        APPLY_MAIN
+    );
+}
+
+#[test]
+fn rename_expect_without_apply_refuses_a_different_preview() {
+    let dir = apply_workspace();
+    let (status, out) = benitoite(
+        &dir.0,
+        &[
+            "ide",
+            "rename",
+            "main.bnt:5:8",
+            "count",
+            "--expect=sha256:0",
+            "--format=json",
+        ],
+    );
+    assert_eq!(status, Some(2), "{out}");
+    let report: serde_json::Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(report["status"], "queryError");
+    assert_eq!(report["messages"][0]["kind"], "workspaceChanged");
+    assert_eq!(report["target"]["symbol"]["name"], "n");
     assert_eq!(
         fs::read_to_string(dir.0.join("main.bnt")).unwrap(),
         APPLY_MAIN

@@ -895,25 +895,11 @@ fn mention_scope(
         .any(|snapshot| snapshot.entry.as_deref() == Some(key.as_str()));
     match top {
         Some(top) if local => {
-            // 宣言自身のドキュメントコメントを含める。実装の中の関数の局所は、その関数に絞る
-            let (start, end) = match &top.item {
-                Item::Impl(implementation) => implementation
-                    .fns
-                    .iter()
-                    .find(|function| {
-                        function.decl.span.start <= span.start && span.end <= function.decl.span.end
-                    })
-                    .map_or((top.span.start.0, top.span.end.0), |function| {
-                        (
-                            function
-                                .doc
-                                .as_ref()
-                                .map_or(function.decl.span.start.0, |doc| {
-                                    doc.span.start.0.min(function.decl.span.start.0)
-                                }),
-                            function.decl.span.end.0,
-                        )
-                    }),
+            // 宣言自身のドキュメントコメントを含める。実装の中の関数に当たったときは、その関数とその `///` に絞る
+            let function = match &top.item {
+                Item::Impl(implementation) => implementation.fns.iter().find(|function| {
+                    function.decl.span.start <= span.start && span.end <= function.decl.span.end
+                }),
                 Item::Fn(_)
                 | Item::Const(_)
                 | Item::Data(_)
@@ -922,12 +908,17 @@ fn mention_scope(
                 | Item::Record(_)
                 | Item::Trait(_)
                 | Item::Effect(_)
-                | Item::Error(_) => (top.span.start.0, top.span.end.0),
+                | Item::Error(_) => None,
             };
-            let start = match (&top.item, &top.doc) {
-                (Item::Impl(_), _) | (_, None) => start,
-                (_, Some(doc)) => doc.span.start.0.min(start),
+            let (doc, start, end) = match function {
+                Some(function) => (
+                    function.doc.as_ref(),
+                    function.decl.span.start.0,
+                    function.decl.span.end.0,
+                ),
+                None => (top.doc.as_ref(), top.span.start.0, top.span.end.0),
             };
+            let start = doc.map_or(start, |doc| doc.span.start.0.min(start));
             MentionScope::Range(key, start, end)
         }
         Some(top)

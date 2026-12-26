@@ -220,7 +220,6 @@ pub mod text {
         "{count} that refer to call arguments or unnamed values";
     /// 入口ごとの判定の、モジュールのファイルを全て読む仮の入口の名前
     pub const OBLIGATIONS_WORKSPACE_ENTRY: &str = "(workspace modules)";
-    /// `rename` の書き込み（`--apply`・`--expect`）は、この版では答えない
     /// `rename` の拒む理由ごとの文
     pub const RENAME_OUTSIDE_WORKSPACE: &str = "`{name}` is declared outside the workspace (in the standard library, a dependency, or the built-in declarations), so it cannot be renamed";
     pub const RENAME_IMPORT_WITHOUT_ALIAS: &str = "`{name}` is the last segment of the module path in the `import`, so renaming it would move the file";
@@ -317,7 +316,8 @@ pub mod text {
     pub const RENAME_OUTSIDE_ROOT: &str =
         "refusing to replace a file through a symbolic link that points outside the workspace";
     pub const RENAME_TEMP_LEFT: &str = "temporary file left: `{path}`";
-    pub const RENAME_NOT_RESTORED: &str = "could not restore the original contents of `{file}`";
+    pub const RENAME_NOT_RESTORED: &str =
+        "could not restore the original contents of `{file}`: {reason}";
     pub const RENAME_RESTORED_HELP: &str =
         "the files replaced before the failure were restored to their original contents";
     pub const RENAME_PUBLIC_DECLARATION: &str =

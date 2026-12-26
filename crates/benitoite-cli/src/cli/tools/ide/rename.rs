@@ -2,7 +2,8 @@
 //!
 //! 全ての入口のプログラムを外部の関数の照合まで検査し（`ModuleFs` を通して読んだファイルを記録する）、
 //! 対象と新しい名前を確かめ、編集を当てたソースをメモリの上で同じ手順で検査し直し、二つの検査の参照を
-//! 宣言の位置の鍵で突き合わせる。この版はファイルを書かない（JSON の `applied` は常に偽）。
+//! 宣言の位置の鍵で突き合わせる。既定は差分を示すだけで、`--apply` のときだけ、ファイルを集め直して読み直し、
+//! 変わっていなければ書く。`--expect` は示した差分の `previewId` と作り直した編集の一覧を照合する。
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -20,7 +21,7 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
 use crate::cli::CliEnv;
-use crate::cli::tools::formatter::{Replacement, prepare_replacement};
+use crate::cli::tools::formatter::{ReplaceFailure, Replacement, prepare_replacement};
 
 use super::args::{Format, IdeArgs, Operation};
 use super::query::{self, Checked};
@@ -157,9 +158,9 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
                 }) {
                     let message = Message::new(
                         MessageKind::WorkspaceChanged,
-                        text::RENAME_READ_CHANGED.replace("{path}", &path.display().to_string()),
+                        text::RENAME_READ_CHANGED.replace("{path}", &shown_path(&checked, path)),
                     );
-                    return query::write_query_error(args, env, kind, &checked, &written, message);
+                    return write_refusal(args, env, kind, &checked, &written, &found, message);
                 }
                 for (path, hash) in after_reads.files {
                     reads.files.entry(path).or_insert(hash);
@@ -251,30 +252,7 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
             return write_refusal(args, env, kind, &checked, &written, &found, message);
         }
         if let Err(failure) = write_files(&checked, &plan.files) {
-            let mut message = Message::new(
-                MessageKind::WriteFailed,
-                text::RENAME_WRITE_FAILED.replace("{file}", &failure.file),
-            );
-            message.related.push(Related {
-                location: None,
-                label: failure.reason,
-            });
-            for temp in failure.temps_left {
-                message.related.push(Related {
-                    location: None,
-                    label: text::RENAME_TEMP_LEFT.replace("{path}", &temp.display().to_string()),
-                });
-            }
-            let restored = failure.not_restored.is_empty();
-            for file in failure.not_restored {
-                message.related.push(Related {
-                    location: None,
-                    label: text::RENAME_NOT_RESTORED.replace("{file}", &file),
-                });
-            }
-            if failure.replaced && restored {
-                message.help.push(text::RENAME_RESTORED_HELP.to_owned());
-            }
+            let message = write_failed_message(failure);
             return write_refusal(args, env, kind, &checked, &written, &found, message);
         }
         applied = true;
@@ -485,6 +463,38 @@ fn shown_path(checked: &Checked, path: &Path) -> String {
         .unwrap_or_else(|| path.display().to_string())
 }
 
+/// 書き込みの失敗の誤り `writeFailed`。注に理由・残った一時ファイル・戻せなかったファイルを並べ、置き換えた
+/// ファイルを全て戻せたときだけ、戻したことを助言に書く。
+pub(super) fn write_failed_message(failure: WriteFailure) -> Message {
+    let mut message = Message::new(
+        MessageKind::WriteFailed,
+        text::RENAME_WRITE_FAILED.replace("{file}", &failure.file),
+    );
+    message.related.push(Related {
+        location: None,
+        label: failure.reason,
+    });
+    for temp in failure.temps_left {
+        message.related.push(Related {
+            location: None,
+            label: text::RENAME_TEMP_LEFT.replace("{path}", &temp.display().to_string()),
+        });
+    }
+    let restored = failure.not_restored.is_empty();
+    for (file, reason) in failure.not_restored {
+        message.related.push(Related {
+            location: None,
+            label: text::RENAME_NOT_RESTORED
+                .replace("{file}", &file)
+                .replace("{reason}", &reason),
+        });
+    }
+    if failure.replaced && restored {
+        message.help.push(text::RENAME_RESTORED_HELP.to_owned());
+    }
+    message
+}
+
 // 書き込みの失敗（`writeFailed`）の材料。
 pub(super) struct WriteFailure {
     /// 書けなかったファイル（表示のパス）
@@ -492,8 +502,8 @@ pub(super) struct WriteFailure {
     pub(super) reason: String,
     /// 消せずに残った一時ファイル
     pub(super) temps_left: Vec<PathBuf>,
-    /// 置き換えた後に元のバイト列に戻せなかったファイル（表示のパス）
-    pub(super) not_restored: Vec<String>,
+    /// 置き換えた後に元のバイト列に戻せなかったファイル（表示のパス）と理由
+    pub(super) not_restored: Vec<(String, String)>,
     /// 失敗の前に置き換えたファイルがあったか
     pub(super) replaced: bool,
 }
@@ -504,7 +514,28 @@ pub(super) struct WriteFailure {
 // 書き、それから順に置き換える。途中で失敗したら、置き換えたファイルを元のバイト列に戻し、まだ置き換えて
 // いない一時ファイルを消す。
 pub(super) fn write_files(checked: &Checked, files: &[FileEdits]) -> Result<(), WriteFailure> {
-    const SUFFIX: &str = "rename";
+    write_files_with(checked, files, &Replacement::commit, &|path, content| {
+        prepare_replacement(path, content, REPLACEMENT_SUFFIX).and_then(Replacement::commit)
+    })
+}
+
+// 一時ファイルの名前の接尾辞（`.<名前>.rename-<番号>`）。
+const REPLACEMENT_SUFFIX: &str = "rename";
+
+/// 一時ファイルで元のファイルを置き換える処理。
+pub(super) type Commit = dyn Fn(Replacement) -> Result<(), ReplaceFailure>;
+/// 置き換えたファイル（パス）を元のバイト列に戻す処理。
+pub(super) type Restore = dyn Fn(&Path, &[u8]) -> Result<(), ReplaceFailure>;
+
+/// [`write_files`] の本体。置き換え（`commit`）と、置き換えたファイルを元のバイト列に戻すこと（`restore`）を
+/// 引数で受け取る（試験が途中の失敗を作れるように）。
+pub(super) fn write_files_with(
+    checked: &Checked,
+    files: &[FileEdits],
+    commit: &Commit,
+    restore: &Restore,
+) -> Result<(), WriteFailure> {
+    const SUFFIX: &str = REPLACEMENT_SUFFIX;
     let root =
         std::fs::canonicalize(&checked.plan.root).unwrap_or_else(|_| checked.plan.root.clone());
     let fail = |file: &FileEdits, reason: String| WriteFailure {
@@ -542,16 +573,16 @@ pub(super) fn write_files(checked: &Checked, files: &[FileEdits]) -> Result<(), 
     let mut rest = prepared.into_iter();
     while let Some((file, replacement)) = rest.next() {
         let target = replacement.target().to_path_buf();
-        if let Err(error) = replacement.commit() {
+        if let Err(error) = commit(replacement) {
             let mut failure = fail(file, error.error.to_string());
             failure.temps_left.extend(error.temp_left);
             failure.temps_left.extend(discard_all(rest.collect()));
             failure.replaced = !replaced.is_empty();
             for (done, path) in replaced.iter().rev() {
-                if let Err(undo) =
-                    prepare_replacement(path, &done.source, SUFFIX).and_then(Replacement::commit)
-                {
-                    failure.not_restored.push(checked.plan.display(&done.key));
+                if let Err(undo) = restore(path, &done.source) {
+                    failure
+                        .not_restored
+                        .push((checked.plan.display(&done.key), undo.error.to_string()));
                     failure.temps_left.extend(undo.temp_left);
                 }
             }

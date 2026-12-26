@@ -1,6 +1,6 @@
 --- a/main.bnt
 +++ b/main.bnt
-@@ -20,8 +20,8 @@
+@@ -11,8 +11,8 @@
  implement Show[Box]
    /// Uses `n` once.
    function show(value: Box) -> Integer
@@ -9,8 +9,8 @@
 +    bind size <- Box.size(value)
 +    return size
    end function
- end implement
  
+   /// Another function, whose `n` is a different name.
 = 2 edits in 1 file; check after rename: ok; references preserved: ok
-= 1 mention in comments and strings left unchanged: main.bnt:21:13
-= not applied (run again with --apply --expect=sha256:f8ea29a45b1df43ae76c73a9be9583f82975648efd74f769c6adcb9e84d73751)
+= 1 mention in comments and strings left unchanged: main.bnt:12:13
+= not applied (run again with --apply --expect=sha256:736415b70e6250bf047617a2edb51edf02703e638de50b200fb3b519388453c9)

@@ -10,19 +10,19 @@
         {
           "after": "size",
           "before": "n",
-          "end": 468,
-          "start": 467
+          "end": 302,
+          "start": 301
         },
         {
           "after": "size",
           "before": "n",
-          "end": 500,
-          "start": 499
+          "end": 334,
+          "start": 333
         }
       ],
       "file": "main.bnt",
-      "newSourceSha256": "4e26b2d3324f05078a4122c35a36eb751f31a66b11115e5f7c9e3cc385fc7854",
-      "sourceSha256": "7d9016688605dc875162f6c5eb8a620b4be88adeaae584023ef0c1785614496c"
+      "newSourceSha256": "fab1a3cbafbd5fc92ca90cd37bd8eddb13bd2e89a233e93f3bda34c729f6b031",
+      "sourceSha256": "9689f01f65cf44e860d4e6ffc37cdd3cfbe4858739d72735c0fb710bb7d52622"
     }
   ],
   "schemaVersion": 1,
@@ -30,25 +30,25 @@
   "status": "ok",
   "summary": {
     "applied": false,
-    "previewId": "sha256:f8ea29a45b1df43ae76c73a9be9583f82975648efd74f769c6adcb9e84d73751",
+    "previewId": "sha256:736415b70e6250bf047617a2edb51edf02703e638de50b200fb3b519388453c9",
     "publicRenamed": false,
     "untouchedMentions": [
       {
         "location": {
           "end": {
             "column": 14,
-            "line": 21,
-            "offset": 411
+            "line": 12,
+            "offset": 245
           },
           "file": "main.bnt",
           "label": "",
           "start": {
             "column": 13,
-            "line": 21,
-            "offset": 410
+            "line": 12,
+            "offset": 244
           }
         },
-        "position": "main.bnt:21:13"
+        "position": "main.bnt:12:13"
       }
     ],
     "verification": {
@@ -58,7 +58,7 @@
     }
   },
   "target": {
-    "input": "main.bnt:23:10",
+    "input": "main.bnt:14:10",
     "symbol": {
       "derivedFrom": null,
       "doc": null,
@@ -68,21 +68,21 @@
       "location": {
         "end": {
           "column": 11,
-          "line": 23,
-          "offset": 468
+          "line": 14,
+          "offset": 302
         },
         "file": "main.bnt",
         "label": "",
         "start": {
           "column": 10,
-          "line": 23,
-          "offset": 467
+          "line": 14,
+          "offset": 301
         }
       },
       "module": null,
       "name": "n",
       "opaque": false,
-      "position": "main.bnt:23:10",
+      "position": "main.bnt:14:10",
       "qualifiedName": "n",
       "signature": null,
       "visibility": "private"
