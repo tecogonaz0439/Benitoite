@@ -731,13 +731,9 @@ pub fn execute<'p, 'e>(
                     write(ctx, window, instr.a(), Value::Float(*n))?;
                     return Ok(Control::Next);
                 }
-                if let Some(v) = immediate_constant(program, desc)? {
-                    write(ctx, window, instr.a(), v)?;
-                    // 即値は確保しないので、回収の要求の知らせも調べない。
+                if !load_k_slow(program, &mut state.constants, ctx, window, instr, k, desc)? {
                     return Ok(Control::Next);
                 }
-                let v = constant(program, &mut state.constants, ctx, k)?;
-                write(ctx, window, instr.a(), v)?;
                 return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::GetCap => {
@@ -791,20 +787,7 @@ pub fn execute<'p, 'e>(
                     .ok_or_else(|| missing("exit report table entry missing"))?
                     .is_some()
                 {
-                    let reference = program
-                        .builtin(BuiltinRefIdx(u32::from(instr.b())))
-                        .ok_or_else(|| missing("exit report builtin missing"))?;
-                    if opcode != Opcode::Io
-                        || Some(reference.id)
-                            != benitoite_core::builtin_catalog::lookup_builtin(
-                                "Benitoite.IO.Process.exit",
-                            )
-                        || reference.capability != Capability::Io
-                        || reference.arity != 1
-                        || !matches!(read_one(ctx, window, instr.c())?, Value::Int(1))
-                    {
-                        return Err(missing("exit report requires canonical Process.exit(1)"));
-                    }
+                    check_exit_report(program, ctx, window, instr, opcode)?;
                 }
                 let reference = program
                     .builtin(BuiltinRefIdx(u32::from(instr.b())))
@@ -1074,6 +1057,52 @@ pub fn execute<'p, 'e>(
         instr,
         BuiltinServices { rt },
     )
+}
+
+// 整数・浮動小数点数と保存済みの定数は振り分けの中で扱う。ほかの即値も確保しないので、
+// 回収の要求を調べるのは constant を通ったときだけである（設計書 02-07「Constant table」）。
+#[cold]
+#[inline(never)]
+fn load_k_slow(
+    program: &CompiledProgram,
+    constants: &mut [Option<Slot>],
+    ctx: &mut NoGcCtx<'_>,
+    window: &mut [Slot],
+    instr: Instr,
+    k: ConstIdx,
+    desc: &ConstDesc,
+) -> Result<bool, Stop> {
+    if let Some(v) = immediate_constant(program, desc)? {
+        write(ctx, window, instr.a(), v)?;
+        return Ok(false);
+    }
+    let v = constant(program, constants, ctx, k)?;
+    write(ctx, window, instr.a(), v)?;
+    Ok(true)
+}
+
+#[cold]
+#[inline(never)]
+fn check_exit_report(
+    program: &CompiledProgram,
+    ctx: &NoGcCtx<'_>,
+    window: &[Slot],
+    instr: Instr,
+    opcode: Opcode,
+) -> Result<(), Stop> {
+    let reference = program
+        .builtin(BuiltinRefIdx(u32::from(instr.b())))
+        .ok_or_else(|| missing("exit report builtin missing"))?;
+    if opcode != Opcode::Io
+        || Some(reference.id)
+            != benitoite_core::builtin_catalog::lookup_builtin("Benitoite.IO.Process.exit")
+        || reference.capability != Capability::Io
+        || reference.arity != 1
+        || !matches!(read_one(ctx, window, instr.c())?, Value::Int(1))
+    {
+        return Err(missing("exit report requires canonical Process.exit(1)"));
+    }
+    Ok(())
 }
 
 #[inline(never)]
