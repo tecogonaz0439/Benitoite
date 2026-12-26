@@ -1,0 +1,194 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0201",
+      "helps": [],
+      "kind": "check",
+      "message": "expected an expression, found `function`",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 19,
+          "line": 24,
+          "offset": 502
+        },
+        "file": "main.bnt",
+        "label": "unexpected `function`",
+        "start": {
+          "column": 11,
+          "line": 24,
+          "offset": 494
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    },
+    {
+      "code": "E0212",
+      "helps": [
+        {
+          "edits": [],
+          "message": "start the block with the keyword of the construct; it ends with `end` and the construct name, such as `end function` or `end if`"
+        }
+      ],
+      "kind": "check",
+      "message": "blocks are not written with braces",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 31,
+          "line": 24,
+          "offset": 514
+        },
+        "file": "main.bnt",
+        "label": "braces are not used",
+        "start": {
+          "column": 30,
+          "line": 24,
+          "offset": 513
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    },
+    {
+      "code": "E0105",
+      "helps": [
+        {
+          "edits": [],
+          "message": "in a refinement type, write `|` between the bound name and the condition, such as `Integer{x | 0 < x}`; for a logical or, write `or`"
+        }
+      ],
+      "kind": "check",
+      "message": "unexpected symbol `|`",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 34,
+          "line": 24,
+          "offset": 517
+        },
+        "file": "main.bnt",
+        "label": "`|` is written only inside a refinement type",
+        "start": {
+          "column": 33,
+          "line": 24,
+          "offset": 516
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    },
+    {
+      "code": "E0212",
+      "helps": [
+        {
+          "edits": [],
+          "message": "close the block with `end function` instead of `}`"
+        }
+      ],
+      "kind": "check",
+      "message": "blocks are not written with braces",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 42,
+          "line": 24,
+          "offset": 525
+        },
+        "file": "main.bnt",
+        "label": "braces are not used",
+        "start": {
+          "column": 41,
+          "line": 24,
+          "offset": 524
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    },
+    {
+      "code": "E0201",
+      "helps": [],
+      "kind": "check",
+      "message": "expected a declaration, found `return`",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 9,
+          "line": 27,
+          "offset": 587
+        },
+        "file": "main.bnt",
+        "label": "unexpected `return`",
+        "start": {
+          "column": 3,
+          "line": 27,
+          "offset": 581
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideDoc",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "members": null,
+      "module": null,
+      "query": "Regex.compile",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Builds a regular expression. Returns the reason as `Result.Error` when the syntax is wrong.",
+        "effects": null,
+        "file": "Benitoite/Regex.bnt",
+        "kind": "builtinFunction",
+        "location": {
+          "end": {
+            "column": 24,
+            "line": 6,
+            "offset": 541
+          },
+          "file": "Benitoite/Regex.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 6,
+            "offset": 534
+          }
+        },
+        "module": "Benitoite.Unofficial.Regex",
+        "name": "compile",
+        "opaque": false,
+        "position": "Benitoite/Regex.bnt:6:17",
+        "qualifiedName": "Benitoite.Unofficial.Regex.compile",
+        "signature": "public function compile(source: String) -> Result[Pattern, String]",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "parse",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "parse"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

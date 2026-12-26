@@ -181,7 +181,7 @@ fn write_unchecked(
     let (stage, complete) =
         benitoite_core::ide::snapshot::answer_stage(checked.snapshots.get(used));
     let mut message = Message::new(
-        MessageKind::NotFound,
+        MessageKind::CheckStopped,
         // 対象を省いたときは、対象にした根の `main` の名前で示す
         text::EFFECTS_UNCHECKED.replace(
             "{target}",

@@ -198,7 +198,7 @@ impl Checked {
                     text::NO_NAME_AT_POSITION.replace("{target}", written),
                 ),
                 TargetError::Unresolved => (
-                    MessageKind::NotFound,
+                    MessageKind::CheckStopped,
                     text::NOT_RESOLVED.replace("{target}", written),
                 ),
                 TargetError::NoBinding => (

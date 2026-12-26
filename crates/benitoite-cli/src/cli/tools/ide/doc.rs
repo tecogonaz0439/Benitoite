@@ -9,7 +9,7 @@ use benitoite_core::diag::render::escape_terminal_controls as escape;
 use benitoite_core::ide::declaration::{builder_signatures, first_sentence};
 use benitoite_core::ide::doc::{
     DocModule, SourceMember, find_module, glob, module_members, modules, source_declaration,
-    source_members,
+    source_members, unresolved_sources,
 };
 use benitoite_core::ide::query::{Symbol, Visibility, symbol};
 use benitoite_core::ide::snapshot::FileKey;
@@ -202,11 +202,14 @@ fn answer(
         Ok(target) => target,
         Err(failure) => {
             // 読んだプログラムの表に無い名前は、どのプログラムも読まなかった標準ライブラリのモジュールの
-            // 宣言から探す
-            if failure.message.kind == MessageKind::NotFound
-                && matches!(target::parse(written), TargetSpec::Name { .. })
+            // 宣言から探す。名前解決の前で止まったワークスペースでも、標準ライブラリの宣言はソースから引ける
+            if matches!(
+                failure.message.kind,
+                MessageKind::NotFound | MessageKind::CheckStopped
+            ) && matches!(target::parse(written), TargetSpec::Name { .. })
             {
-                let mut members = source_declaration(all, written);
+                let mut members =
+                    source_declaration(&unresolved_sources(&checked.snapshots, all), written);
                 if members.len() == 1
                     && let Some(member) = members.pop()
                 {

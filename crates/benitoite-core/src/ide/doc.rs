@@ -573,6 +573,32 @@ pub fn source_members(module: &DocModule) -> Vec<SourceMember> {
     members
 }
 
+/// 名前の形の対象を名前の表で引けなかったときに、埋め込みのソースから宣言を探すためのモジュールの一覧。答えに使う
+/// プログラムが名前解決の前で止まった（名前の表が無い）標準ライブラリのモジュールは、どのプログラムも読まなかった
+/// モジュールと同じく、ソースから答える（[`source_declaration`] は答えに使うプログラムの無いモジュールだけを探す）。
+pub fn unresolved_sources(snapshots: &[Snapshot], modules: &[DocModule]) -> Vec<DocModule> {
+    modules
+        .iter()
+        .map(|module| {
+            let stdlib =
+                matches!(&module.key, FileKey::Plain(key) if key.starts_with(STDLIB_KEY_PREFIX));
+            let stopped = module
+                .snapshot
+                .and_then(|number| snapshots.get(number))
+                .is_some_and(|snapshot| super::query::tables(snapshot).is_none());
+            if stdlib && stopped {
+                DocModule {
+                    snapshot: None,
+                    id: None,
+                    ..module.clone()
+                }
+            } else {
+                module.clone()
+            }
+        })
+        .collect()
+}
+
 /// 宣言の名前 `written` に当たる、どのプログラムも読まなかった標準ライブラリのモジュールの宣言。名前の形の
 /// 対象と同じく、修飾名（標準のモジュールは `Benitoite.` を省いた名前も）に当たるものを探し、無ければ
 /// モジュールの名前を最後の段だけにした字面（`Regex.compile`）に当たるものを探す。

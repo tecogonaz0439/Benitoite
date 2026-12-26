@@ -157,22 +157,70 @@ pub fn unresolved_program(snapshots: &[Snapshot], segments: &[String]) -> Option
     })
 }
 
-// 構文の木の宣言の名前（ワークスペースのファイルのトップレベルの宣言と、構成子・欄・メソッド・操作）。
-fn syntax_names(modules: &ModuleTable, asts: &[crate::syntax::ast::Module]) -> Vec<QualifiedName> {
+/// 実装の中の関数の形の対象（`<型クラス>[<型>].<関数>`）が見つからなかったとき、[`unresolved_program`] と
+/// 同じく検査が止まったために引けなかったのかを調べる。型クラスの宣言は標準ライブラリか、名前解決まで進んだ
+/// モジュールにあってもよいので、名前解決の前で止まったプログラムの構文の木の実装（`implement`）のうち、
+/// 書いた型クラスの名前の末尾の段と関数の名前の当たるものも探す。
+pub fn unresolved_impl_program(
+    snapshots: &[Snapshot],
+    class: &[String],
+    function: &str,
+) -> Option<usize> {
     use crate::syntax::ast::Item;
-    let mut names = Vec::new();
-    for module in modules.iter() {
+    if let Some(index) = unresolved_program(snapshots, class) {
+        return Some(index);
+    }
+    let last = class.last()?;
+    snapshots.iter().enumerate().find_map(|(index, snapshot)| {
+        if tables(snapshot).is_some() {
+            return None;
+        }
+        let partial = snapshot.result.ide.as_ref()?.partial.as_ref()?;
+        workspace_asts(&partial.modules, &partial.asts)
+            .flat_map(|(_, ast)| &ast.decls)
+            .any(|top| {
+                let Item::Impl(decl) = &top.item else {
+                    return false;
+                };
+                decl.class
+                    .path
+                    .last()
+                    .is_some_and(|name| name.text == *last)
+                    && decl.fns.iter().any(|f| f.decl.name.text == function)
+            })
+            .then_some(index)
+    })
+}
+
+// ワークスペースのファイル（入口と利用者のモジュール）の構文の木と、そのモジュール。
+fn workspace_asts<'a>(
+    modules: &'a ModuleTable,
+    asts: &'a [crate::syntax::ast::Module],
+) -> impl Iterator<
+    Item = (
+        &'a crate::modules::ModuleInfo,
+        &'a crate::syntax::ast::Module,
+    ),
+> {
+    modules.iter().filter_map(move |module| {
         match module.kind {
             ModuleKind::Entry | ModuleKind::User => {}
             ModuleKind::Prelude
             | ModuleKind::Stdlib
             | ModuleKind::Config
             | ModuleKind::PackageConfig
-            | ModuleKind::Package => continue,
+            | ModuleKind::Package => return None,
         }
-        let Some(ast) = asts.iter().find(|ast| ast.file == module.id.file()) else {
-            continue;
-        };
+        let ast = asts.iter().find(|ast| ast.file == module.id.file())?;
+        Some((module, ast))
+    })
+}
+
+// 構文の木の宣言の名前（ワークスペースのファイルのトップレベルの宣言と、構成子・欄・メソッド・操作）。
+fn syntax_names(modules: &ModuleTable, asts: &[crate::syntax::ast::Module]) -> Vec<QualifiedName> {
+    use crate::syntax::ast::Item;
+    let mut names = Vec::new();
+    for (module, ast) in workspace_asts(modules, asts) {
         let mut push = |decl: Vec<String>, top_level: bool| {
             names.push(QualifiedName {
                 module: module.name.0.clone(),

@@ -1227,6 +1227,51 @@ end function
                 .all(|fact| !fact.contains('$'))
         );
     }
+
+    #[test]
+    fn long_context_acceptance_shows_the_adopted_facts() {
+        use crate::typeck::IdeVerdict;
+        // 腕の事実と対象の型の事実が矛盾する腕の義務（`need(n: 0)`）は、絞った前提では矛盾を引けず、全節の前提の
+        // 試しで受理する。引数が多く、文脈の節の数が記録する文脈の上限（16）を超えるので、記録する義務の文脈は
+        // 絞った文脈になる。受理の行の事実は、判定を決めた全節の試しの文脈から引く: 対象の型の事実 `b = true` と、
+        // 腕の事実（match の対象の値を読むので、名前の無い値の事実として数える）が出る。絞った文脈から引くと、
+        // 自己の事実 `v = 0` だけになる
+        let params: Vec<String> = (1..=17).map(|i| format!("a{i}: Integer")).collect();
+        let source = format!(
+            "function need(n: Integer{{v | 0 < v}}) -> Unit
+  ()
+end function
+
+function f({}, b: Boolean{{x | x = true}}) -> Unit
+  match b with
+    case true -> ()
+    case false -> need(n: 0)
+  end match
+end function
+",
+            params.join(", ")
+        );
+        let result = same_with_and_without_switch(&source);
+        assert!(
+            result
+                .diagnostics
+                .iter()
+                .all(|diagnostic| !diagnostic.is_error()),
+            "{:?}",
+            result.diagnostics
+        );
+        // 誤りの無いプログラムは、表をプログラムの側に持つ
+        let shown = &result.program.as_ref().unwrap().types.ide_obligations;
+        let start = u32::try_from(source.find("0)").unwrap()).unwrap();
+        let item = shown
+            .iter()
+            .find(|item| item.span.start.0 == start)
+            .unwrap_or_else(|| panic!("{shown:?}"));
+        assert_eq!(item.verdict, Some(IdeVerdict::Proved), "{item:?}");
+        let known = item.known.as_ref().unwrap();
+        assert_eq!(known.shown, ["v = 0", "b = true"], "{known:?}");
+        assert!(known.hidden > 0, "{known:?}");
+    }
 }
 
 mod snapshots {

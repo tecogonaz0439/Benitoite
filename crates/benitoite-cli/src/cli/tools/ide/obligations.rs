@@ -12,7 +12,7 @@ use benitoite_core::ide::obligations::{
     ObligationEntry, Obligations, ObligationsTarget, obligations,
 };
 use benitoite_core::ide::query::{Symbol, symbol};
-use benitoite_core::ide::symbols::unresolved_program;
+use benitoite_core::ide::symbols::{unresolved_impl_program, unresolved_program};
 use benitoite_core::ide::target::{self, TargetSpec};
 use benitoite_core::ide::{Message, MessageKind, SourcePosition, Status};
 use serde_json::{Value, json};
@@ -73,9 +73,9 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
                         TargetSpec::Name { segments } => {
                             unresolved_program(&checked.snapshots, segments)
                         }
-                        TargetSpec::ImplFunction { class, .. } => {
-                            unresolved_program(&checked.snapshots, class)
-                        }
+                        TargetSpec::ImplFunction {
+                            class, function, ..
+                        } => unresolved_impl_program(&checked.snapshots, class, function),
                         TargetSpec::File { .. }
                         | TargetSpec::Position { .. }
                         | TargetSpec::Malformed => None,
@@ -197,7 +197,7 @@ fn write_unchecked(
     let (stage, complete) =
         benitoite_core::ide::snapshot::answer_stage(checked.snapshots.get(used));
     let mut message = Message::new(
-        MessageKind::NotFound,
+        MessageKind::CheckStopped,
         text::OBLIGATIONS_UNCHECKED.replace("{target}", written),
     );
     message.help.push(text::UNRESOLVED_HELP.to_owned());
@@ -340,7 +340,8 @@ fn entry_value(checked: &Checked, answer: &Obligations, entry: &ObligationEntry)
             .map(|(name, value)| json!({"name": name, "value": value}))
             .collect::<Vec<_>>()),
         "variants": entry.variants.iter().map(|variant| json!({
-            "entry": variant.entry,
+            // 入口は `workspace.entries[].path` と同じ表示のパス（仮の入口は `null`）
+            "entry": variant.entry.as_deref().map(|key| checked.plan.display(key)),
             "verdict": variant.verdict.map(|verdict| verdict.as_str()),
         })).collect::<Vec<_>>(),
     })

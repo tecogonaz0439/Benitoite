@@ -3,8 +3,8 @@
 //!
 //! `check` と違い `main` を求めず、入口から辿れないモジュールのファイルと試験のファイルも検査する。
 //! 診断の形は既存の診断の文章の形式と JSON の形式（置き換えの付いた直しの案を含む）をそのまま使い、
-//! JSON では、診断を出した入口の一覧 `entries`、主の位置のファイルの鍵 `fileKey`、仮の入口の `import` の
-//! 行から移したかの `relocatedFrom` を足す。処理系は直しの案を当てない（設計書 02-10「Suggestions」）。
+//! JSON では、診断を出した入口の表示のパスの一覧 `entries`、主の位置のファイルの鍵 `fileKey`、仮の入口の
+//! `import` の行から移したかの `relocatedFrom` を足す。処理系は直しの案を当てない（設計書 02-10「Suggestions」）。
 
 use std::collections::BTreeSet;
 
@@ -55,14 +55,22 @@ impl Shown<'_> {
         }
     }
 
-    fn json(&self) -> Value {
+    // 入口の一覧 `entries` は `workspace.entries[].path` と同じ表示のパス（仮の入口は `null`）で示す。
+    // ファイルの鍵は `fileKey` に別に置く
+    fn json(&self, plan: &Plan) -> Value {
         let mut value = serde_json::from_str::<Value>(&render::render_json_line(
             &self.merged.diagnostic,
             self.table(),
         ))
         .unwrap_or(Value::Null);
         if let Some(object) = value.as_object_mut() {
-            object.insert("entries".to_owned(), json!(self.merged.entries));
+            let entries: Vec<Option<String>> = self
+                .merged
+                .entries
+                .iter()
+                .map(|entry| entry.as_deref().map(|key| plan.display(key)))
+                .collect();
+            object.insert("entries".to_owned(), json!(entries));
             object.insert("fileKey".to_owned(), json!(self.merged.file_key));
             object.insert(
                 "relocatedFrom".to_owned(),
@@ -246,7 +254,7 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
                 stage: Some(stage),
                 workspace: Some(workspace),
                 target: Value::Null,
-                results: page.iter().map(|shown| shown.json()).collect(),
+                results: page.iter().map(|shown| shown.json(&plan)).collect(),
                 summary: Value::Null,
                 page: Some(Page {
                     offset: args.offset,

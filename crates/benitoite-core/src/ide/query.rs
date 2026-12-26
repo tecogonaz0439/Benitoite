@@ -16,7 +16,7 @@ use super::snapshot::{
 use super::symbols::{
     Candidate, DeclKey, NameResolution, SymbolName, binding_candidate, declaration_key,
     dependency_declaration_key, kind_name, resolve_name, stdlib_root_key, symbol_name,
-    unresolved_program,
+    unresolved_impl_program, unresolved_program,
 };
 use super::target::TargetSpec;
 
@@ -39,7 +39,8 @@ pub enum TargetError {
     /// 行か列がファイルの外（`noNameAtPosition`）
     OutsideFile,
     /// 位置の形の対象のファイルを読んだプログラムが名前解決まで進まなかった。名前の形の対象では、名前解決まで
-    /// 進んだプログラムが無いか、名前解決の前で止まったプログラムの構文の木に当たる宣言がある（`checkError`）
+    /// 進んだプログラムが無いか、名前解決の前で止まったプログラムの構文の木に当たる宣言（実装の中の関数の形では
+    /// 実装の関数）がある（`checkError`。誤りの種類は `checkStopped`）
     Unresolved,
     /// 位置に名前はあるが、宣言の束縛を持たない（`import` のモジュールのパスの段など。`notFound`）
     NoBinding,
@@ -56,17 +57,16 @@ pub fn resolve_target(
     module_file: bool,
 ) -> Result<Target, TargetError> {
     let candidate = match spec {
-        TargetSpec::Name { segments } => {
-            found_name(snapshots, segments, resolve_name(snapshots, segments))?
-        }
+        TargetSpec::Name { segments } => found_name(resolve_name(snapshots, segments), || {
+            unresolved_program(snapshots, segments).is_some()
+        })?,
         TargetSpec::ImplFunction {
             class,
             ty,
             function,
         } => found_name(
-            snapshots,
-            class,
             resolve_impl_function(snapshots, class, ty, function),
+            || unresolved_impl_program(snapshots, class, function).is_some(),
         )?,
         TargetSpec::Position { line, column, .. } => {
             let key = file_key.ok_or(TargetError::Unresolved)?;
@@ -111,16 +111,13 @@ pub fn resolve_target(
 }
 
 // 名前の形の対象の引き当て。名前の解決の前で止まったプログラムの宣言は名前の表に無いので、見つからないときは、
-// 見つからないことと検査が止まったこと（`unresolved_program`）を区別する。
+// 見つからないことと検査が止まったこと（`stopped`。`unresolved_program`・`unresolved_impl_program`）を区別する。
 fn found_name(
-    snapshots: &[Snapshot],
-    segments: &[String],
     resolution: NameResolution,
+    stopped: impl FnOnce() -> bool,
 ) -> Result<Candidate, TargetError> {
     match resolution {
-        NameResolution::NotFound if unresolved_program(snapshots, segments).is_some() => {
-            Err(TargetError::Unresolved)
-        }
+        NameResolution::NotFound if stopped() => Err(TargetError::Unresolved),
         NameResolution::Found(_) | NameResolution::NotFound | NameResolution::Ambiguous(_) => {
             found(resolution)
         }

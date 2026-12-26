@@ -99,6 +99,8 @@ impl Severity {
 pub enum MessageKind {
     /// 対象の名前が見つからない
     NotFound,
+    /// 答えに要る段まで検査が進まなかった（`status: checkError`）
+    CheckStopped,
     /// 対象が一つに決まらない
     Ambiguous,
     /// 位置に名前が無い、または行や列がファイルの外
@@ -134,6 +136,7 @@ impl MessageKind {
     pub fn as_str(self) -> &'static str {
         match self {
             MessageKind::NotFound => "notFound",
+            MessageKind::CheckStopped => "checkStopped",
             MessageKind::Ambiguous => "ambiguous",
             MessageKind::NoNameAtPosition => "noNameAtPosition",
             MessageKind::FileNotInWorkspace => "fileNotInWorkspace",
@@ -159,6 +162,7 @@ impl MessageKind {
             | MessageKind::DependencyAliasFailed
             | MessageKind::ModuleAndDirectory => Severity::Warning,
             MessageKind::NotFound
+            | MessageKind::CheckStopped
             | MessageKind::Ambiguous
             | MessageKind::NoNameAtPosition
             | MessageKind::FileNotInWorkspace
