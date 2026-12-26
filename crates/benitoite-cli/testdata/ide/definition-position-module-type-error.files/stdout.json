@@ -1,0 +1,154 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0401",
+      "helps": [],
+      "kind": "check",
+      "message": "mismatched types",
+      "notes": [
+        "the returned value must match the declared return type"
+      ],
+      "primary": {
+        "end": {
+          "column": 13,
+          "line": 8,
+          "offset": 158
+        },
+        "file": "Lib/Bad.bnt",
+        "label": "expected `Integer`, found `String`",
+        "start": {
+          "column": 10,
+          "line": 8,
+          "offset": 155
+        }
+      },
+      "secondary": [
+        {
+          "end": {
+            "column": 33,
+            "line": 6,
+            "offset": 120
+          },
+          "file": "Lib/Bad.bnt",
+          "label": "expected because of this",
+          "start": {
+            "column": 26,
+            "line": 6,
+            "offset": 113
+          }
+        }
+      ],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideDefinition",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "readOnly": false,
+      "source": {
+        "elided": [],
+        "endLine": 4,
+        "lines": [
+          {
+            "line": 1,
+            "text": "/// Doubles."
+          },
+          {
+            "line": 2,
+            "text": "public function double(n: Integer) -> Integer"
+          },
+          {
+            "line": 3,
+            "text": "  return n + n"
+          },
+          {
+            "line": 4,
+            "text": "end function"
+          }
+        ],
+        "startLine": 1
+      },
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Doubles.",
+        "effects": [],
+        "file": "Lib/Bad.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 23,
+            "line": 2,
+            "offset": 35
+          },
+          "file": "Lib/Bad.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 2,
+            "offset": 29
+          }
+        },
+        "module": "Lib.Bad",
+        "name": "double",
+        "opaque": false,
+        "position": "Lib/Bad.bnt:2:17",
+        "qualifiedName": "Lib.Bad.double",
+        "signature": "public function double(n: Integer) -> Integer",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "Lib/Bad.bnt:7:13",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Doubles.",
+      "effects": [],
+      "file": "Lib/Bad.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 23,
+          "line": 2,
+          "offset": 35
+        },
+        "file": "Lib/Bad.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 2,
+          "offset": 29
+        }
+      },
+      "module": "Lib.Bad",
+      "name": "double",
+      "opaque": false,
+      "position": "Lib/Bad.bnt:2:17",
+      "qualifiedName": "Lib.Bad.double",
+      "signature": "public function double(n: Integer) -> Integer",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "typecheck"
+      },
+      {
+        "path": null,
+        "stage": "typecheck"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

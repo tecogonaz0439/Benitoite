@@ -1,6 +1,47 @@
 {
-  "complete": true,
-  "diagnostics": [],
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0401",
+      "helps": [],
+      "kind": "check",
+      "message": "mismatched types",
+      "notes": [
+        "the returned value must match the declared return type"
+      ],
+      "primary": {
+        "end": {
+          "column": 43,
+          "line": 4,
+          "offset": 87
+        },
+        "file": "tools/types.bnt",
+        "label": "expected `String`, found `Integer`",
+        "start": {
+          "column": 10,
+          "line": 4,
+          "offset": 54
+        }
+      },
+      "secondary": [
+        {
+          "end": {
+            "column": 27,
+            "line": 3,
+            "offset": 44
+          },
+          "file": "tools/types.bnt",
+          "label": "expected because of this",
+          "start": {
+            "column": 21,
+            "line": 3,
+            "offset": 38
+          }
+        }
+      ],
+      "severity": "error"
+    }
+  ],
   "kind": "ideDefinition",
   "messages": [],
   "page": null,
@@ -61,7 +102,7 @@
     }
   ],
   "schemaVersion": 1,
-  "stage": "checked",
+  "stage": "typecheck",
   "status": "ok",
   "summary": null,
   "target": {

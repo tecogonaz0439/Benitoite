@@ -1,0 +1,5 @@
+import Lib.Bad
+
+function main() -> Unit
+  bind _ <- Bad.use()
+end function

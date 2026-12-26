@@ -1,0 +1,51 @@
+function main  main.bnt:37:10
+  declared: Console.Write, Process.Exit
+
+  Console.Write
+    main.bnt:38:12  shout  (effect variable instantiated by this argument)
+        38 |   twice(f: shout)
+           |            ^^^^^
+        main.bnt:11:3  Benitoite.Unofficial.IO.Console.writeLine  (operation of Console.Write)
+            11 |   Console.writeLine("hi")
+               |   ^^^^^^^^^^^^^^^^^
+    main.bnt:39:3  helper  (call)
+        39 |   helper()
+           |   ^^^^^^
+        main.bnt:15:3  shout  (call)
+            15 |   shout()
+               |   ^^^^^
+            main.bnt:11:3  Benitoite.Unofficial.IO.Console.writeLine  (operation of Console.Write)
+                11 |   Console.writeLine("hi")
+                   |   ^^^^^^^^^^^^^^^^^
+        main.bnt:16:3  Benitoite.Unofficial.IO.Console.write  (operation of Console.Write)
+            16 |   Console.write("x")
+               |   ^^^^^^^^^^^^^
+    main.bnt:42:3  g  (call)
+        42 |   g()
+           |   ^
+    main.bnt:43:3  quiet  (call)
+        43 |   quiet()
+           |   ^^^^^
+        main.bnt:34:3  Lib.Fx.speakAll  (call)
+            34 |   Fx.speakAll(value: 3)
+               |   ^^^^^^^^^^^
+            Lib/Fx.bnt:24:3  Lib.Fx.Speak.speak  (trait method)
+                24 |   Speak.speak(value: value)
+                   |   ^^^^^^^^^^^
+    main.bnt:44:3  countdown  (call)
+        44 |   countdown(2)
+           |   ^^^^^^^^^
+        main.bnt:21:5  countdown  (recursive)
+            21 |     countdown(n - 1)
+               |     ^^^^^^^^^
+        main.bnt:23:3  Benitoite.Unofficial.IO.Console.writeLine  (operation of Console.Write)
+            23 |   Console.writeLine("done")
+               |   ^^^^^^^^^^^^^^^^^
+
+  Process.Exit
+    main.bnt:40:13  value  (call)
+        40 |   bind _ <- value(Result.Ok(1))
+           |             ^^^^^
+        main.bnt:27:16  or die  (syntax)
+            27 |   return try r or die("bad")
+               |                ^^^^^^

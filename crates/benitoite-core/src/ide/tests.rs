@@ -566,6 +566,97 @@ end function
         result.ide.as_ref().map(|ide| ide.stage).unwrap()
     }
 
+    // 名前 `name` のトップレベルの関数の、エフェクトの出どころの表の節（種類、呼び出しがあるか、捕まえたか）。
+    fn origins_of(
+        result: &CheckResult,
+        name: &str,
+    ) -> Vec<(crate::typeck::EffectOriginKind, bool, bool)> {
+        let program = result.program.as_ref().unwrap();
+        let binding = program
+            .resolved
+            .bindings
+            .iter()
+            .find(|(_, binding)| {
+                binding.name == name && binding.kind == crate::resolve::BindingKind::Fn
+            })
+            .map(|(id, _)| id)
+            .unwrap();
+        program
+            .types
+            .ide_effect_origins
+            .get(&binding)
+            .unwrap()
+            .as_ref()
+            .unwrap()
+            .iter()
+            .map(|origin| {
+                (
+                    origin.kind,
+                    origin.call.is_some(),
+                    origin.handled_by.is_some(),
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn effect_origins_are_kept_only_with_the_switch() {
+        use crate::typeck::EffectOriginKind::{Call, Die, Instantiation};
+        let source = "import Benitoite.Unofficial.IO.Process
+
+effect Log
+  function log(message: String) -> Unit
+end effect
+
+function say() -> Unit uses Log
+  log(\"a\")
+end function
+
+function quiet() -> Unit
+  handle say() with
+    case log(message) -> resume(())
+  end handle
+end function
+
+function twice[effect E](f: function() -> Unit uses E) -> Unit uses E
+  f()
+  f()
+end function
+
+function both(r: Result[Integer, String]) -> Integer uses Log, Process.Exit
+  twice(f: say)
+  bind g <- lambda() return say() end lambda
+  return try r or die(\"bad\")
+end function
+
+function pure() -> Lazy[Integer]
+  return lazy 1 + 1 end lazy
+end function
+";
+        let plain = check(source, false);
+        assert!(
+            plain
+                .program
+                .as_ref()
+                .unwrap()
+                .types
+                .ide_effect_origins
+                .is_empty()
+        );
+        let result = same_with_and_without_switch(source);
+        assert_eq!(result.error_count(), 0, "{:?}", result.diagnostics);
+        // 操作の呼び出し、捕まえた呼び出し、関数の値の引数、`try ... or die`
+        assert_eq!(origins_of(&result, "say"), [(Call, false, false)]);
+        assert_eq!(origins_of(&result, "quiet"), [(Call, false, true)]);
+        let mut both = origins_of(&result, "both");
+        both.sort();
+        assert_eq!(both, [(Instantiation, true, false), (Die, false, false)]);
+        // 呼ばれないラムダの潜在のエフェクトと `lazy` の本体は、本体の出どころにしない
+        assert!(origins_of(&result, "pure").is_empty());
+        let types = &result.program.as_ref().unwrap().types;
+        assert_eq!(types.ide_lambda_effect_origins.iter().count(), 1);
+    }
+
     #[test]
     fn checked_programs_keep_their_tables_in_the_program() {
         let result = same_with_and_without_switch(

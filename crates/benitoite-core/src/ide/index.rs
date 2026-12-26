@@ -293,6 +293,11 @@ impl PreExpansionIndex {
             .min_by_key(|site| site.span.end.0.saturating_sub(site.span.start.0))
     }
 
+    /// ファイルの式の位置の一覧（始まりの順）。
+    pub fn exprs_in(&self, file: FileId) -> &[ExprSite] {
+        self.exprs.get(&file).map_or(&[], Vec::as_slice)
+    }
+
     /// 式のノードの位置。展開の前の AST の式でなければ `None`。
     pub fn expr_site(&self, file: FileId, node: NodeId) -> Option<&ExprSite> {
         self.exprs.get(&file)?.iter().find(|site| site.node == node)

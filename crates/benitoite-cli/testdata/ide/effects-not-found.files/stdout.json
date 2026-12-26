@@ -1,0 +1,41 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideEffects",
+  "messages": [
+    {
+      "help": [],
+      "kind": "notFound",
+      "location": null,
+      "message": "cannot find `missing` in the workspace",
+      "position": null,
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "missing",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

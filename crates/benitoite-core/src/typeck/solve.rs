@@ -104,7 +104,7 @@ impl Escape {
     }
 }
 type LateFailure = (DiagCode, ITy, ITy, Reason, Option<Escape>);
-type EffectConstraint = (IEffect, IEffect, Reason, Option<(ITy, ITy)>, EffectRelation);
+pub(super) type EffectConstraint = (IEffect, IEffect, Reason, Option<(ITy, ITy)>, EffectRelation);
 
 /// 合流が無い本体では表の本体を確保しない。層の状態へのポインタを加えても、
 /// 本体の枠を増やさず、定数の列の確保と測定済みのスタックを保つ（設計書 02-05「Checking unit and procedure」）。
@@ -156,6 +156,9 @@ pub(super) struct Solver {
     failure_reported: std::collections::HashSet<(Span, DiagCode)>,
     effects: Vec<EffectConstraint>,
     effect_index: HashSet<EffectConstraintKey>,
+    // コードの探索の検査だけ: エフェクトの検査が消費した制約の写し（出どころの表を作るため）。
+    // ほかの検査では `None` のままで、写しを作らない。
+    kept_effects: Option<Vec<EffectConstraint>>,
     // 宣言集合が固定した本体の検査の間だけ使う。推論結果は記憶しない。
     pub(super) superclass_paths: RefCell<SuperPaths>,
     required: Vec<(ITy, Reason)>,
@@ -1261,6 +1264,16 @@ impl Solver {
                 }
             }
         }
+    }
+    /// 解いた全てのエフェクトの包含の制約（登録の順）。コードの探索の検査がエフェクトの出どころの表を
+    /// 作るために読む（[`super::ide_effects`]）。[`Solver::keep_effect_constraints`] を呼んだ本体では、
+    /// エフェクトの検査が消費した制約も含める。
+    pub(super) fn effect_constraints(&self) -> &[EffectConstraint] {
+        self.kept_effects.as_deref().unwrap_or(&self.effects)
+    }
+    /// コードの探索の検査だけ: エフェクトの検査が制約の一覧を消費するときに、写しを残す。
+    pub(super) fn keep_effect_constraints(&mut self) {
+        self.kept_effects = Some(Vec::new());
     }
     /// 保護本体の最小効果へ流れ込む推論用の行だけをたどる。
     /// 呼ばない lambda の潜在効果など、構文上だけ内側にある行は含めない。
@@ -4794,6 +4807,9 @@ impl Solver {
         let mut reported = BTreeSet::new();
         self.effect_index.clear();
         let items = std::mem::take(&mut self.effects);
+        if let Some(kept) = &mut self.kept_effects {
+            kept.extend(items.iter().cloned());
+        }
         for (sub, sup, r, pair, relation) in items {
             if pair.as_ref().is_some_and(|(a, b)| {
                 matches!(self.zonk(a), ITy::Error) || matches!(self.zonk(b), ITy::Error)

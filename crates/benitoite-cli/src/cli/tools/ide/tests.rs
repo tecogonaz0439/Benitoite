@@ -177,8 +177,8 @@ fn operations_have_names_and_format_names() {
             ("rename", "ideRename"),
         ]
     );
-    // この版が答えるのは `outline`・`definition`・`references`・`hover`・`doc`・`diagnostics` で、ほかの
-    // 操作の名前は知らない名前として扱う
+    // この版が答えるのは `outline`・`definition`・`references`・`hover`・`doc`・`diagnostics`・`effects` で、
+    // ほかの操作の名前は知らない名前として扱う
     let answered = [
         Operation::Outline,
         Operation::Definition,
@@ -186,6 +186,7 @@ fn operations_have_names_and_format_names() {
         Operation::Hover,
         Operation::Doc,
         Operation::Diagnostics,
+        Operation::Effects,
     ];
     assert!(
         super::args::OPERATIONS
@@ -193,7 +194,8 @@ fn operations_have_names_and_format_names() {
             .all(|operation| operation.implemented() == answered.contains(operation))
     );
     assert_eq!(Operation::from_name("hover"), Some(Operation::Hover));
-    assert_eq!(Operation::from_name("effects"), None);
+    assert_eq!(Operation::from_name("effects"), Some(Operation::Effects));
+    assert_eq!(Operation::from_name("obligations"), None);
     assert_eq!(Operation::from_name("outline"), Some(Operation::Outline));
     assert_eq!(
         Operation::from_name("diagnostics"),

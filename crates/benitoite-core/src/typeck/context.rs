@@ -2023,6 +2023,9 @@ impl<'a, 'd> Body<'a, 'd> {
         proof: Option<BodyProof>,
     ) -> Self {
         let mut solver = Solver::default();
+        if decls.ide {
+            solver.keep_effect_constraints();
+        }
         // 標準ライブラリの本体の由来は、利用者の本体の診断に使わない。記録の
         // 費用を標準ライブラリの本体ごとに払わない（Solver は本体ごとに作る）。
         solver.skip_provenance = !decls.modules.get(module).is_some_and(|info| {
@@ -3226,6 +3229,7 @@ impl<'a, 'd> Body<'a, 'd> {
         }
         self.revert_unrelated_exit_matches();
         self.ide_unknown_types();
+        self.ide_effect_origins();
         for (node, t) in self.expr_types.iter() {
             self.decls
                 .out
@@ -3367,11 +3371,39 @@ impl<'a, 'd> Body<'a, 'd> {
         }
     }
 
+    /// コードの探索の検査だけ: 制約を解き終えた本体と、本体の中のラムダの、エフェクトの出どころの節を控える
+    /// （[`super::ide_effects`]）。`Solver` の制約は本体の検査の後に捨てられるので、ここで作る。
+    fn ide_effect_origins(&mut self) {
+        if !self.decls.ide {
+            return;
+        }
+        if let Some(owner) = self.refine_owner() {
+            let origins = super::ide_effects::origins(&self.solver, &self.body_effect);
+            self.decls
+                .out
+                .ide_effect_origins
+                .insert(owner, Some(origins));
+        }
+        for (node, effect) in self.lambda_effects.iter() {
+            let origins = super::ide_effects::origins(&self.solver, effect);
+            self.decls
+                .out
+                .ide_lambda_effect_origins
+                .insert(node, origins);
+        }
+    }
+
     /// コードの探索の検査だけ: 型の表を埋めずに検査を終える本体（型引数の形の誤り、E0208）の式は、
-    /// 全て型の決まらなかった式として控える。
+    /// 全て型の決まらなかった式として控え、本体のエフェクトの出どころは決まらなかったとする。
     fn ide_unfinished_body(&mut self) {
         if !self.decls.ide {
             return;
+        }
+        if let Some(owner) = self.refine_owner() {
+            self.decls.out.ide_effect_origins.insert(owner, None);
+        }
+        for (node, _) in self.lambda_effects.iter() {
+            self.decls.out.ide_lambda_effect_origins.remove(node);
         }
         for table in [&self.expr_types, &self.operand_types, &self.interp_types] {
             for (node, _) in table.iter() {

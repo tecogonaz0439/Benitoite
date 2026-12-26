@@ -307,6 +307,12 @@ pub struct TypeckOutput {
     /// コードの探索の検査だけが作る、多相な名前を使う所のノード → 決まらなかった型引数の位置（型引数の
     /// 番号の順）。ほかの検査では空
     pub ide_unknown_type_args: NodeMap<Vec<u32>>,
+    /// コードの探索の検査だけが作る、本体の定義の束縛 → 本体のエフェクトの出どころの節（[`EffectOrigin`]）。
+    /// 本体の表を埋めずに検査を終えた本体（型引数の形の誤り、E0208）は `None`。ほかの検査では空
+    pub ide_effect_origins: std::collections::BTreeMap<BindingId, Option<Vec<EffectOrigin>>>,
+    /// コードの探索の検査だけが作る、ラムダのノード → ラムダの本体の潜在のエフェクトの出どころの節。
+    /// ほかの検査では空
+    pub ide_lambda_effect_origins: NodeMap<Vec<EffectOrigin>>,
     pub type_args: NodeMap<TypeArgs>,
     /// 推論で決めた型（次の本体の検査へ渡すための内部の記録）。
     pub(crate) fixed_inference: inference::FixedInference,
@@ -813,6 +819,8 @@ mod candidate_flow;
 mod effects;
 mod external;
 mod generate;
+mod ide_effects;
+pub use ide_effects::{EffectOrigin, EffectOriginKind};
 mod ide_unknown;
 pub use ide_unknown::UnknownKind;
 mod inference;

@@ -1,0 +1,11 @@
+import Benitoite.Unofficial.IO.Console
+import Lib.Shared
+
+function report() -> Unit uses Console.Write
+  Shared.greet()
+  bind n <- 1 + "x"
+end function
+
+function main() -> Unit uses Console.Write
+  report()
+end function

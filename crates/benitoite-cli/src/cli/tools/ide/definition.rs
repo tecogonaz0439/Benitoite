@@ -7,7 +7,9 @@
 
 use benitoite_core::base::Source;
 use benitoite_core::ide::Status;
+use benitoite_core::ide::hover::file_program;
 use benitoite_core::ide::query::{declaration_range, symbol};
+use benitoite_core::ide::target::{self, TargetSpec};
 use serde_json::{Value, json};
 
 use crate::cli::CliEnv;
@@ -80,10 +82,19 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
             full,
         ))
     });
-    // 答えに使うのは宣言のファイルを読んだ正のプログラムだけである
-    let used = checked.snapshots.get(found.snapshot);
+    // 答えに使うのは、位置の形の対象では対象のファイルの正のプログラム、名前の形の対象では宣言の
+    // ファイルを読んだ正のプログラムである（宣言のソースは宣言を読んだプログラムから示す）
+    let mut answered = found.snapshot;
+    if let TargetSpec::Position { path, line, column } = target::parse(&written)
+        && let Some((key, module_file)) =
+            super::hover::position_file(&checked, env, &path, line, column)
+        && let Some(number) = file_program(&checked.snapshots, &key, module_file)
+    {
+        answered = number;
+    }
+    let used = checked.snapshots.get(answered);
     let (stage, complete) = benitoite_core::ide::snapshot::answer_stage(used);
-    let diagnostics = checked.diagnostics_of(found.snapshot);
+    let diagnostics = checked.diagnostics_of(answered);
     match args.format {
         Format::Json => {
             let source = excerpt.as_ref().map_or(Value::Null, |excerpt| {

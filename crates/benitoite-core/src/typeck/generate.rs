@@ -425,7 +425,7 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
     let mut inference_ready = false;
     let body_output_checkpoint = if d.candidate_probe {
         Some(super::body_output::BodyOutputCheckpoint::capture(
-            d, block, &f.params,
+            d, id, block, &f.params,
         ))
     } else {
         None

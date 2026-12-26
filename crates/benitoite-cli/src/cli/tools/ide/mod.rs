@@ -14,6 +14,7 @@ pub mod args;
 pub mod definition;
 pub mod diagnostics;
 pub mod doc;
+pub mod effects;
 pub mod hover;
 pub mod outline;
 pub mod query;
@@ -140,6 +141,45 @@ pub mod text {
     pub const HOVER_PREDICATE: &str = "predicate: {predicate}";
     /// 型が誤りを含むか決まらなかった式と型引数
     pub const HOVER_UNKNOWN: &str = "unknown";
+    /// `effects` の対象を省いたのに、根の `main.bnt` に関数 `main` が無いとき
+    pub const EFFECTS_NO_MAIN: &str = "cannot find the function `main` in `main.bnt` at the workspace root; write the function to inspect";
+    /// `effects` の対象が関数でもラムダでもないとき
+    pub const EFFECTS_NOT_FUNCTION: &str = "`{target}` does not name a function or a lambda";
+    /// 対象を読んだプログラムが型検査まで進まなかったとき
+    pub const EFFECTS_UNCHECKED: &str =
+        "cannot tell the effects of `{target}`, because the check stopped before type checking";
+    /// `effects` のテキストの形式の見出し
+    pub const EFFECTS_HEADING: &str = "{kind} {name}  {position}\n";
+    pub const EFFECTS_LAMBDA_HEADING: &str = "lambda  {position}\n";
+    /// 宣言したエフェクトの上限
+    pub const EFFECTS_DECLARED: &str = "  declared: {effects}\n";
+    pub const EFFECTS_NONE: &str = "none";
+    /// 範囲を書いた上限
+    pub const EFFECTS_BOUNDS: &str = "  bounds: {bounds}\n";
+    /// ファイルの `uses` から入ったエフェクト
+    pub const EFFECTS_FILE_USES: &str = "  from the file's uses: {effect}  {position}\n";
+    /// 型の誤りなどで本体の出どころを決められなかったとき
+    pub const EFFECTS_UNFINISHED: &str =
+        "\n  the origins are unknown, because the body has a type error\n";
+    /// 本体からエフェクトが入らないとき
+    pub const EFFECTS_NO_ORIGINS: &str = "\n  no effect comes from the body\n";
+    /// エフェクト一つの見出し（外へ出るもの、全て捕まえたもの）
+    pub const EFFECTS_ENTRY: &str = "  {effect}\n";
+    pub const EFFECTS_ENTRY_HANDLED: &str = "  {effect}  (handled, does not escape)\n";
+    /// 出どころの節の行
+    pub const EFFECTS_NODE: &str = "{position}  {label}  ({kind})";
+    pub const EFFECTS_HANDLED_BY: &str = "  handled by the handle at {position}";
+    pub const EFFECTS_SYNTAX_WITH: &str = "with";
+    pub const EFFECTS_SYNTAX_DIE: &str = "or die";
+    /// 呼ぶ束縛の決まらない呼び出し（関数の値の式の呼び出しなど）
+    pub const EFFECTS_NO_CALLEE: &str = "(call)";
+    pub const EFFECTS_KIND_OPERATION: &str = "operation";
+    pub const EFFECTS_KIND_OPERATION_OF: &str = "operation of {effect}";
+    pub const EFFECTS_KIND_CALL: &str = "call";
+    pub const EFFECTS_KIND_INSTANTIATION: &str = "effect variable instantiated by this argument";
+    pub const EFFECTS_KIND_TRAIT: &str = "trait method";
+    pub const EFFECTS_KIND_SYNTAX: &str = "syntax";
+    pub const EFFECTS_KIND_RECURSIVE: &str = "recursive";
 }
 
 /// `benitoite ide` の後の引数を解釈して実行し、終了状態を返す。
@@ -157,18 +197,18 @@ pub fn run_ide_cli(args: Vec<OsString>, env: CliEnv) -> u8 {
         args::Operation::Outline => outline::run(&parsed, &env),
         args::Operation::Doc => doc::run(&parsed, &env),
         args::Operation::Hover => hover::run(&parsed, &env),
-        args::Operation::Effects
-        | args::Operation::Obligations
-        | args::Operation::SearchType
-        | args::Operation::Rename => usage_error(
-            &env,
-            &args::UsageError {
-                detail: text::UNKNOWN_OPERATION.replace("{name}", parsed.operation.name()),
-                format: parsed.format,
-                operation: None,
-                bad_format: false,
-            },
-        ),
+        args::Operation::Effects => effects::run(&parsed, &env),
+        args::Operation::Obligations | args::Operation::SearchType | args::Operation::Rename => {
+            usage_error(
+                &env,
+                &args::UsageError {
+                    detail: text::UNKNOWN_OPERATION.replace("{name}", parsed.operation.name()),
+                    format: parsed.format,
+                    operation: None,
+                    bad_format: false,
+                },
+            )
+        }
     }
 }
 

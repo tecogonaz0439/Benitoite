@@ -82,9 +82,9 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
     write(args, env, kind, &checked, &written, Some(&found), &hover)
 }
 
-// 位置の形の対象のファイルの鍵と、モジュールのファイルか。ファイルがワークスペースに無いか、位置が
-// ファイルの外なら `None`（誤りは対象の引き当てが報告する）。
-fn position_file(
+/// 位置の形の対象のファイルの鍵と、モジュールのファイルか。ファイルがワークスペースに無いか、位置が
+/// ファイルの外なら `None`（誤りは対象の引き当てが報告する）。
+pub(super) fn position_file(
     checked: &Checked,
     env: &CliEnv,
     path: &str,
@@ -157,8 +157,9 @@ fn write(
                         "parameter": argument.parameter,
                         "type": argument.ty,
                     })).collect::<Vec<_>>(),
-                    // エフェクトが決まらなかったときも欄の形（配列）は変えず、空の配列にする
-                    "effects": hover.effects.clone().unwrap_or_default(),
+                    // エフェクトが決まらなかったときは null、無いと決まったときだけ空の配列にする
+                    // （記号の `effects` と同じ区別）
+                    "effects": hover.effects,
                     "predicate": hover.predicate,
                     "doc": hover.doc,
                 })],

@@ -1,0 +1,10 @@
+function main  main.bnt:37:10
+  declared: Console.Write, Process.Exit
+
+  Process.Exit
+    main.bnt:40:13  value  (call)
+        40 |   bind _ <- value(Result.Ok(1))
+           |             ^^^^^
+        main.bnt:27:16  or die  (syntax)
+            27 |   return try r or die("bad")
+               |                ^^^^^^

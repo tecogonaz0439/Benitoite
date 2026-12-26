@@ -1,0 +1,12 @@
+function quiet  main.bnt:30:10
+  declared: Console.Write
+
+  Console.Write
+    main.bnt:34:3  Lib.Fx.speakAll  (call)
+        34 |   Fx.speakAll(value: 3)
+           |   ^^^^^^^^^^^
+
+  Lib.Fx.Tick  (handled, does not escape)
+    main.bnt:31:10  Lib.Fx.run  (call)  handled by the handle at main.bnt:31:3
+        31 |   handle Fx.run() with
+           |          ^^^^^^

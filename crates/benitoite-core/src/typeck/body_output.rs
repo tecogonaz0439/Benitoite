@@ -5,7 +5,7 @@
 //! 食い違う（設計書 02-05「Checking unit and procedure」「Output」）。
 
 use super::decls::Decls;
-use crate::base::{NodeId, Span};
+use crate::base::{BindingId, NodeId, Span};
 use crate::syntax::ast::{
     Arg, ArgValue, Block, ClauseParam, ElseBranch, Expr, FieldArg, HandleClause, HandleExpr,
     IfExpr, ListElem, MatchArm, MatchExpr, Param, Pattern, Stmt, TryAction, WithBind,
@@ -14,6 +14,8 @@ use crate::types::Ty;
 
 /// 本体を最初に検査し始めたときの、その本体に属する出力の状態。
 pub(super) struct BodyOutputCheckpoint {
+    /// 本体の定義の束縛（本体ごとのエフェクトの出どころの表の鍵）
+    definition: BindingId,
     nodes: Vec<NodeId>,
     spans: Vec<Span>,
     fixed_join_guides: Vec<(NodeId, Ty)>,
@@ -23,7 +25,12 @@ pub(super) struct BodyOutputCheckpoint {
 }
 
 impl BodyOutputCheckpoint {
-    pub(super) fn capture(d: &Decls<'_>, block: &Block, params: &[Param]) -> Self {
+    pub(super) fn capture(
+        d: &Decls<'_>,
+        definition: BindingId,
+        block: &Block,
+        params: &[Param],
+    ) -> Self {
         let mut nodes = Vec::new();
         let mut spans = Vec::new();
         for param in params {
@@ -36,6 +43,7 @@ impl BodyOutputCheckpoint {
             .filter_map(|node| d.out.join_guides.get(*node).cloned().map(|ty| (*node, ty)))
             .collect();
         Self {
+            definition,
             nodes,
             spans,
             fixed_join_guides,
@@ -52,6 +60,7 @@ impl BodyOutputCheckpoint {
         out.refine_obligations.truncate(self.refine_obligations_len);
         out.refine_results.truncate(self.refine_results_len);
         out.refine_leaves.truncate(self.refine_leaves_len);
+        out.ide_effect_origins.remove(&self.definition);
         for node in &self.nodes {
             out.call_ranges.remove(*node);
             out.builders.remove(*node);
@@ -74,6 +83,7 @@ impl BodyOutputCheckpoint {
             out.range_bounds.remove(*node);
             out.ide_unknown_types.remove(*node);
             out.ide_unknown_type_args.remove(*node);
+            out.ide_lambda_effect_origins.remove(*node);
         }
         for span in &self.spans {
             out.narrowed.remove(span);
