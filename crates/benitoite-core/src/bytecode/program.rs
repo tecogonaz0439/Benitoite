@@ -176,6 +176,9 @@ pub struct Proto {
     pub origin: ProtoOrigin,
     /// ラムダ・`handle` の本体と節・`lazy` の本体を書いた位置（名前とともに示す）。ほかの原型では `None`
     pub span: Option<Span>,
+    /// トップレベルの関数と実装のメソッド（利用者と標準ライブラリ）の定義の位置。呼出しの履歴に示さず、
+    /// プロファイルの枠の行に使う（02-07「Prototype names and origin kinds」）。ほかの原型では `None`
+    pub definition: Option<Span>,
     /// 関数の境界か（02-07「Function boundaries」）。`ESCAPE` はこの印の呼び出しの枠で止まる
     pub boundary: bool,
     pub code: Vec<Instr>,

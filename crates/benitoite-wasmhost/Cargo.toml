@@ -10,11 +10,14 @@ publish = false
 workspace = true
 
 [features]
+# 既定の構成は benitoite-vm の既定のヒープ（heap-safe）を選ぶ。
+# --no-default-features で外すと、unsafe を使う内部の層のヒープになる（benitoite-vm の Cargo.toml の注釈）。
+default = ["benitoite-vm/heap-safe"]
 test-hooks = []
 
 [dependencies]
 benitoite-core = { path = "../benitoite-core" }
-benitoite-vm = { path = "../benitoite-vm" }
+benitoite-vm = { path = "../benitoite-vm", default-features = false, features = ["gc-mark-sweep"] }
 serde_json = { workspace = true }
 sha2 = { workspace = true }
 wasm-encoder = { workspace = true }
@@ -23,8 +26,8 @@ wasmtime = { workspace = true }
 
 [dev-dependencies]
 benitoite-core = { path = "../benitoite-core", features = ["test-hooks"] }
-benitoite-vm = { path = "../benitoite-vm", features = ["test-hooks"] }
-benitoite-std = { path = "../benitoite-std", features = ["test-hooks"] }
-benitoite-wasmhost = { path = ".", features = ["test-hooks"] }
-benitoite-refinterp = { path = "../benitoite-refinterp" }
+benitoite-vm = { path = "../benitoite-vm", default-features = false, features = ["gc-mark-sweep", "test-hooks"] }
+benitoite-std = { path = "../benitoite-std", default-features = false, features = ["test-hooks"] }
+benitoite-wasmhost = { path = ".", default-features = false, features = ["test-hooks"] }
+benitoite-refinterp = { path = "../benitoite-refinterp", default-features = false }
 wat = { workspace = true }

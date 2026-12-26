@@ -8,7 +8,8 @@ use super::value::{CtorTag, ObjRef, ResourceId, Value};
 pub(super) struct HeapNo(pub(super) u32);
 
 /// `Slot` の中身。選択肢は `Value` と同じであり、対象を指す選択肢だけがヒープの番号を持つ。
-/// ポインタと番号を同じ選択肢の別の欄にするので、`heap-verify` を無効にした構成では 16 バイトに収まる。
+/// ポインタと番号を同じ選択肢の別の欄にするので、`heap-safe` の構成（既定）では `heap-verify` の有無によらず、
+/// 機能 `heap-safe` を外した構成では `heap-verify` を無効にしたときに 16 バイトに収まる。
 #[derive(Clone, Copy, Debug)]
 enum SlotRaw {
     Int(i64),
@@ -51,6 +52,18 @@ impl Default for Slot {
 }
 
 impl Slot {
+    /// 対象だけを調べるときは、即値を `Value` に戻さず、位置とヒープの番号を一緒に渡す（H9）。
+    #[cfg(feature = "heap-safe")]
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn as_obj(&self) -> Option<(super::core::ObjAddr, HeapNo)> {
+        if let SlotRaw::Obj(object, heap) = self.raw {
+            Some((object.addr(), heap))
+        } else {
+            None
+        }
+    }
+
     /// 中身の値と、対象を指すときはそのヒープの番号。
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
@@ -158,7 +171,7 @@ impl RootStack {
     }
     /// 値を積み、その位置を返す。
     /// 長さが u32::MAX なら積まず、無効な位置 u32::MAX を返してヒープの不具合を記録する。
-    pub fn push<'e>(&mut self, ctx: &NoGcCtx<'e>, v: Value<'e>) -> RootIdx {
+    pub fn push<'e>(&mut self, ctx: &mut NoGcCtx<'e>, v: Value<'e>) -> RootIdx {
         let Ok(len) = u32::try_from(self.slots.len()) else {
             ctx.root_overflow();
             return RootIdx(u32::MAX);

@@ -15,7 +15,7 @@ builtin! {
     /// `Trait.showString` の本体。
     name = "Trait.showString",
     pure fn show_string(ctx, s: &'c str) -> Value<'e> {
-        show(&ctx, s.chars(), '"', "Trait.showString")
+        show(&mut ctx, s.chars(), '"', "Trait.showString")
     }
 }
 
@@ -23,7 +23,7 @@ builtin! {
     /// `Trait.showCharacter` の本体。
     name = "Trait.showCharacter",
     pure fn show_character(ctx, c: char) -> Value<'e> {
-        show(&ctx, std::iter::once(c), '\'', "Trait.showCharacter")
+        show(&mut ctx, std::iter::once(c), '\'', "Trait.showCharacter")
     }
 }
 
@@ -34,7 +34,7 @@ fn escaped(c: char, quote: char) -> String {
 }
 
 fn show<'e>(
-    ctx: &benitoite_vm::runtime::heap::ValueCtx<'e>,
+    ctx: &mut benitoite_vm::runtime::heap::ValueCtx<'e>,
     chars: impl Iterator<Item = char> + Clone,
     quote: char,
     function: &'static str,

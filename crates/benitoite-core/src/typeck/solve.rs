@@ -187,8 +187,10 @@ pub(super) struct Solver {
     // 合流の変数と等しいと保留した変数（番号 → 合流の変数）。合流の型が決まるまで、
     // これらの変数へ流れる制約も同じ後戻りまで待たせる。
     join_links: JoinLinks,
-    /// 由来の記録を省くか。標準ライブラリの本体の由来は、利用者の本体の診断に
-    /// 使わない。`Solver` は本体ごとに作るので、利用者の本体の記録には及ばない。
+    /// 由来の記録と三段に分けた解き方を省くか。篩の義務を作り判定しない種類の
+    /// モジュール（本体を持たない設定ファイル）の本体で真になる。標準ライブラリと
+    /// prelude の本体は、利用者の本体と同じく偽である（設計書 02-05「Constraint solving」）。
+    /// `Solver` は本体ごとに作るので、ほかの本体の記録には及ばない。
     pub(super) skip_provenance: bool,
     /// 層を推論の位置から除く型変数（既定化の印・固定の層・行き先の規則）。
     pub(super) layer_excluded_vars: std::collections::HashSet<u32>,
@@ -2013,6 +2015,12 @@ impl Solver {
     // （設計書 02-05「Error reporting and continuing checking」）。比べる順序は 02-05「Constraint solving」の手順 1 のまま
     // その場で比べ、失敗の報告だけを、引数の流れ込む制約を解いた後へ回す。実際の型の表示に、
     // 引数から決まる型を含めるためである。比べたときは true を返す。
+    //
+    // ここの単一化は第一相（芯）だけで行い、層の表へは、両方が成り立ったときに元の
+    // 呼び出しの組を通常の等しさと同じく一度だけ渡す。展開した後の戻り値の型は篩を
+    // 持たない芯なので、それを宣言の側の理由で層の表へ積むと、注釈の側の層が呼び出しの
+    // 署名の篩より先に決まり、結果の篩が落ちる（設計書 02-05「Constraint solving」
+    // 「Determining refinement layers」）。
     fn call_return(
         &mut self,
         ctx: &mut Body<'_, '_>,
@@ -2041,16 +2049,24 @@ impl Solver {
             ret: y.ret.clone(),
             effect: x.effect.clone(),
         }));
-        if let Err(code) = self.equal(&shape, found, reason) {
+        if let Err(code) = self.core_equal(&shape, found, reason) {
             self.failure(ctx, code, expected, found, reason);
             return true;
         }
-        if let Err(code) = self.equal(&x.ret, &y.ret, &r) {
+        if let Err(code) = self.core_equal(&x.ret, &y.ret, &r) {
             let expected = self.zonk(&x.ret);
             self.record_redirected(&x.ret, &y.ret);
             self.late
                 .push((code, expected, y.ret.clone(), r, self.escaped.take()));
+            return true;
         }
+        self.finish_pair(
+            ctx,
+            layers::PairKind::Equal,
+            expected.clone(),
+            found.clone(),
+            reason.clone(),
+        );
         true
     }
     pub(in crate::typeck) fn poison(&mut self, types: &[ITy]) {

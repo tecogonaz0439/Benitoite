@@ -21,7 +21,7 @@ builtin! {
             .then(|| s.parse::<f64>().ok())
             .flatten()
             .filter(|v| v.is_finite());
-        super::option(&ctx, parsed.map(Value::Float))
+        super::option(&mut ctx, parsed.map(Value::Float))
     }
 }
 
@@ -38,7 +38,7 @@ builtin! {
         } else {
             None
         };
-        super::option(&ctx, value)
+        super::option(&mut ctx, value)
     }
 }
 

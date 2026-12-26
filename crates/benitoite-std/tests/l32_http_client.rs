@@ -93,6 +93,7 @@ fn run_script_end(body: &str, mode: ExecMode) -> (RunEnd, String, Vec<u8>) {
                     ..HeapConfig::default()
                 },
                 dev_panic_after_first_write: false,
+                profiler: None,
             },
         );
         drop(tx.send(end));

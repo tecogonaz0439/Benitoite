@@ -1,6 +1,6 @@
 # 用語集
 
-> この文書は、[英語版](../../../design/00-overview/00-04-glossary.md)（`docs/design/00-overview/00-04-glossary.md`）の日本語の訳である。訳の元: 英語版 `docs/design/00-overview/00-04-glossary.md`（blob `cbca58aea62b9024b0037db86aa0cf7fbcf0af45`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/00-overview/00-04-glossary.md)（`docs/design/00-overview/00-04-glossary.md`）の日本語の訳である。訳の元: 英語版 `docs/design/00-overview/00-04-glossary.md`（blob `9d20e29bc46a37f769f18ead774d25199dadaf44`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -135,6 +135,9 @@
 | fuzzing | fuzzing | 自動で作った多数の入力を与えて、不具合が起きないかを調べるテスト | [処理系のテスト戦略](../07-quality/07-03-compiler-testing.md) |
 | 冪等性 | idempotence | 同じ操作を二度以上行っても、一度行ったときと結果が変わらない性質 | フォーマッタ（formatter）の整形は冪等である。正規形（canonical form）のソースを整形しても変わらないことを、ゴールデンテスト（golden test）と fuzzing で確かめる（[フォーマッタ](../06-tooling/06-03-formatter.md)、[処理系のテスト戦略](../07-quality/07-03-compiler-testing.md)） |
 | ベンチマーク | benchmark | 性能を測るために決めたプログラムと入力の組 | [性能](../07-quality/07-02-performance.md) |
+| プロファイラ、サンプリングプロファイラ | profiler, sampling profiler | プロファイラは、プログラムが時間やメモリをどこで使うかを報告する道具。サンプリングプロファイラは、すべての呼び出しと戻りを記録する代わりに、一定の間隔（時間、数えた事象の回数、または割り当てたバイト数）ごとにプログラムの呼び出しのスタックを記録する | `--profiler-output` が実行のプロファイルと検査のプロファイルを書く。VM は切り替えの位置と組み込みの関数（built-in function）の後で標本を取る（[CLI](../06-tooling/06-01-cli.md#プロファイラ)の「プロファイラ」、[仮想機械](../02-impl/02-08-vm.md#プロファイラの標本)の「プロファイラの標本」） |
+| self、total（プロファイル） | self, total (profile) | プロファイルの枠について、self はその枠を葉とする標本を数え、total はその枠を含むスタックの標本を、スタックごとに一度だけ数える | 実行のプロファイルの `summary` に枠ごとに示す（[CLI](../06-tooling/06-01-cli.md)の「実行のプロファイル」） |
+| folded stacks | folded stacks | 標本にしたスタックのテキストの形。異なるスタックごとに一行で、根から葉への枠の名前を `;` でつなぎ、空白と回数を続ける。FlameGraph が読む | `--profiler-format=folded` が書く（[CLI](../06-tooling/06-01-cli.md)の「folded stacks」） |
 | 編集距離 | edit distance | 一方の文字列を他方にするのに要る、1 文字の挿入・削除・置換の最小の回数（レーベンシュタイン距離） | 見つからない名前の修正案（suggestion）を選ぶのに使う（[名前解決とモジュール読込](../02-impl/02-04-resolver.md)） |
 | 終了状態 | exit status | プロセスが終わるときに返す値 | 0 は成功、1 は実行の失敗、2 は検査と使い方の誤り、3 は処理系の不具合（internal error）。ほかに、`Process.exit` が指定した値と、中断の要求で終えたときの 130 もある（[CLI](../06-tooling/06-01-cli.md)） |
 | シェバン、シェバンの行 | shebang | スクリプトのファイルの 1 行目に `#!` で書く、実行に使うプログラムの指定。字句解析（lexical analysis）はファイルの先頭のシェバンの行を読み飛ばす。推奨の形は `#!/usr/bin/env benitoite` | [字句構造](../01-spec/01-01-lexical.md)、[CLI](../06-tooling/06-01-cli.md) |
@@ -185,7 +188,7 @@
 | 脅威モデル | threat model | 保証の前提として、関係する者のうちどれを信頼するか、何を守るか、どこに信頼の境界（trust boundary）を置くかを定めたもの | [セキュリティモデル](../07-quality/07-01-security-model.md) |
 | 信頼の境界 | trust boundary | 信頼するものと信頼しないものの間で、操作を制限する位置。初回リリース版（first release）では、処理系（language implementation）を起動する側（ハーネスのサンドボックスなど）と処理系（language implementation）の間だけにある | [セキュリティモデル](../07-quality/07-01-security-model.md) |
 | プロンプトインジェクション | prompt injection | LLM が読んだ文書やウェブのページに埋め込まれた指示に従い、利用者でなく攻撃者の意図した操作を行うこと | [セキュリティモデル](../07-quality/07-01-security-model.md) |
-| 実装プラン、実装 LLM | implementation plan, implementation LLM | 実装プランは、作業ごとに、読むべき設計書の節・作るもの・受け入れテストを示す文書。実装 LLM は、実装プランに従って処理系（language implementation）を実装する LLM | [ロードマップ](00-03-roadmap.md)の「設計から実装までの分担と進め方」 |
+| 実装 LLM | implementation LLM | 実装 LLM は、処理系（language implementation）を実装する LLM | [ロードマップ](00-03-roadmap.md)の「設計から実装までの分担と進め方」 |
 | core、std | core, std † | ライブラリの層の呼び名。core は言語独自の型と永続コレクション、std はファイル・プロセス・テキスト処理などを慣用的な API で提供するもの。本設計書では、両方を合わせて標準ライブラリ（standard library）と呼ぶ | [全体像](00-02-architecture.md) |
 | 外部の関数 | external function | 言語の外で実装した関数。現在は、取り込みのない WASM のコンポーネント（component）の関数を `@external` で宣言し、パスと型を検査して同期に呼ぶ。宣言の型に外部の型（external type）を含む関数は `State`、含まない関数は純粋（pure）な関数として型が付く | [外部の関数](../03-interop/03-10-external-functions.md) |
 | コンポーネント | component | WebAssembly Component Model の形式で、型付きの関数などを取り込み、書き出すバイナリ。外部の関数（external function）には、取り込みのないコンポーネントだけを使う | [外部の関数](../03-interop/03-10-external-functions.md) |

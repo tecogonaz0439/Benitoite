@@ -253,7 +253,7 @@ builtin! {
         let handle: Box<dyn OsResource> = if host == "fails" { Box::new(FailRelease) } else { Box::new(GoodRelease) };
         let site = ctx.site();
         let id = ctx.services().register_resource(ResourceKind::HttpListener, handle, site);
-        Ok(IoReply::Done(ok(&ctx, Value::Resource(id))?))
+        Ok(IoReply::Done(ok(&mut ctx, Value::Resource(id))?))
     }
 }
 builtin! {
@@ -265,7 +265,7 @@ builtin! {
         assert!(view.resources.attachments.is_empty());
         let id = view.register_resource(ResourceKind::HttpExchange, Box::new(FailRelease), site);
         view.resources.attachments.insert(id, Box::new(RequestData { method: "GET".into(), path: "/".into(), query: vec![], headers: vec![], body: vec![] }));
-        Ok(IoReply::Done(ok(&ctx, Value::Resource(id))?))
+        Ok(IoReply::Done(ok(&mut ctx, Value::Resource(id))?))
     }
 }
 builtin! {

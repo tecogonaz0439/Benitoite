@@ -125,5 +125,3 @@ All are permissive licenses requiring copyright notices and license texts in bin
 ### Division of work from design to implementation
 
 [Decision] LLMs implement the language implementation. The designer does not write implementation code by hand, instead reading LLM-written code and asking LLMs for implementation rationales when needed ([Goals and design principles](00-01-goals.md)). If design documents and implementation disagree, either the implementation is fixed with the language specification as authority or the design documents are revised.
-
-[Decision] Implementation plans and source code of the language implementation live in the same repository as the design documents.

@@ -11,7 +11,7 @@ use super::refine_check::{
 use super::solve::Solver;
 use super::{HandleInfo, TryKind};
 use super::{OutCtxEntry, RefineOutcome};
-use crate::base::{BindingId, ModuleId, NodeId, NodeMap, Span};
+use crate::base::{BindingId, ModuleId, NodeId, Span};
 use crate::diag::Diagnostic;
 use crate::diag::internal::{FaultThread, internal_diagnostic};
 use crate::ir::InternalError;
@@ -267,9 +267,9 @@ pub(super) struct Body<'a, 'd> {
     pub last_tail_context: Option<ValueCtxId>,
     /// 結果型を期待型と比べるときに、兄弟の引数のスロットも引けるよう、
     /// 全引数を積んだ後の値の文脈を呼び出しごとに保持する（設計書 02-05「Closing call result types」）。
-    pub call_contexts: NodeMap<ValueCtxId>,
+    pub call_contexts: BodyNodeMap<ValueCtxId>,
     /// 呼び出しのノードごとの、閉じる前の結果型と引数の値の候補（設計書 02-05「Closing call result types」）。
-    pub call_results: NodeMap<CallResult>,
+    pub call_results: BodyNodeMap<CallResult>,
     /// 合流の結果の変数と出どころ（if・match・ハンドラ。設計書 02-05「Joining types with refinements」）。
     pub joins: Vec<JoinRecord>,
     /// 合流の変数から `joins` の位置を引く表。後戻りのたびに合流の列を線形に
@@ -2025,16 +2025,12 @@ impl<'a, 'd> Body<'a, 'd> {
         proof: Option<BodyProof>,
     ) -> Self {
         let mut solver = Solver::default();
-        // 標準ライブラリの本体の由来は、利用者の本体の診断に使わない。記録の
-        // 費用を標準ライブラリの本体ごとに払わない（Solver は本体ごとに作る）。
-        solver.skip_provenance = !decls.modules.get(module).is_some_and(|info| {
-            matches!(
-                info.kind,
-                crate::modules::ModuleKind::Entry
-                    | crate::modules::ModuleKind::User
-                    | crate::modules::ModuleKind::Package
-            )
-        });
+        // 標準ライブラリの本体も、利用者の本体と同じく三段に分けて解き、由来を記録する
+        // （設計書 02-05「Constraint solving」）。本体を持たない設定ファイルの種類だけを除く。
+        solver.skip_provenance = !decls
+            .modules
+            .get(module)
+            .is_some_and(|info| super::generate::decides_refinements(info.kind));
         let effect = solver.fresh_effect();
         let ret = Some(lift(&scheme.ret));
         let refined_context =
@@ -2060,8 +2056,8 @@ impl<'a, 'd> Body<'a, 'd> {
             value_context: None,
             last_block_context: None,
             last_tail_context: None,
-            call_contexts: NodeMap::default(),
-            call_results: NodeMap::default(),
+            call_contexts: BodyNodeMap::default(),
+            call_results: BodyNodeMap::default(),
             joins: vec![],
             join_index: HashMap::new(),
             auto_join_guides: HashMap::new(),
@@ -2852,7 +2848,7 @@ impl<'a, 'd> Body<'a, 'd> {
 
     /// `try` の成功の値の型変数を、`Result`・`Option` の 0 番の型引数として残す。
     pub(super) fn remember_try_pattern(&mut self, result: &ITy, target: &ITy) {
-        if !super::generate::is_user_module(self) {
+        if !super::generate::decides_refinements_in(self) {
             return;
         }
         let ITy::Var(variable) = result else {

@@ -33,6 +33,11 @@ pub(super) fn begin_escape(
         active_window(state.segment_mut()?, cursor.locals.base, cursor.active.size)?,
         instr.a(),
     )?;
+    // 古い値で脱出の作業を始めない。停止の手順が枠を停止の原因で降ろす（機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = super::heap_fault_stop(ctx) {
+        return Err(stop);
+    }
     state.returning = Some(ReturnWork {
         value: ctx.new_slot(value),
         dest: ReturnDest::Pending,
@@ -345,6 +350,13 @@ pub fn cleanup(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> LoopExit {
     {
         state.stopping = Some(reason);
         if let Err(stop) = tasks::begin_stop_all(state, ctx) {
+            // 停止の対象を数えられない不整合では、`begin_stop_all` が残りを手放して終えている（機能 `heap-safe`）。
+            #[cfg(feature = "heap-safe")]
+            {
+                tasks::stop_without_progress(state, ctx, stop);
+                return LoopExit::Return;
+            }
+            #[cfg(not(feature = "heap-safe"))]
             state.fail(stop, None);
         }
         if state.unwinding.is_none()
@@ -362,7 +374,11 @@ pub fn cleanup(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> LoopExit {
         });
         match traverse(state, ctx) {
             Ok(Control::Collect) => return LoopExit::Collect,
+            #[cfg(feature = "heap-safe")]
+            Ok(_) => return stop_return(state, ctx),
+            #[cfg(not(feature = "heap-safe"))]
             Ok(Control::Return) => return LoopExit::Return,
+            #[cfg(not(feature = "heap-safe"))]
             Ok(_) => return LoopExit::Return,
             Err(_) => {
                 let after = state.unwinding.as_ref().map(|w| {
@@ -386,8 +402,16 @@ pub fn cleanup(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> LoopExit {
                             .take()
                             .map_or_else(Vec::new, |work| work.log.failures);
                         if let Err(stop) = tasks::finish_stop(state, ctx, failures) {
+                            // 辿る区画も枠も無いまま終えられなければ、同じ手順をやり直しても進まない。残りを手放し、
+                            // 最初の理由と集めた解放の失敗を保って止める（機能 `heap-safe`）。
+                            #[cfg(feature = "heap-safe")]
+                            tasks::stop_without_progress(state, ctx, stop);
+                            #[cfg(not(feature = "heap-safe"))]
                             state.fail(stop, None);
                         }
+                        #[cfg(feature = "heap-safe")]
+                        return stop_return(state, ctx);
+                        #[cfg(not(feature = "heap-safe"))]
                         return LoopExit::Return;
                     }
                 }
@@ -396,4 +420,21 @@ pub fn cleanup(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> LoopExit {
             }
         }
     }
+}
+
+/// 停止の手順から外側へ戻る（機能 `heap-safe`）。停止の結果（`VmStep::Stopped`）を作ったか、次のタスクへの
+/// 切り替えがあれば、そのまま戻る。どちらも無ければ、外側（`Vm::run_io`）は同じ停止の手順を初めからやり直すだけで
+/// 進まないので、残りを手放し、最初の理由と集めた解放の失敗を保って止める。停止の手順は `Finished` を作らず、
+/// `Requests` は停止の始めに消すので、それらが残っていても進んだとは見ない（設計書 02-08「Shutdown procedure」）。
+#[cfg(feature = "heap-safe")]
+#[doc(hidden)]
+pub fn stop_return(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> LoopExit {
+    if !matches!(state.step, Some(VmStep::Stopped(_))) && state.scheduling.switch.is_none() {
+        tasks::stop_without_progress(
+            state,
+            ctx,
+            missing("stop procedure returned without progress"),
+        );
+    }
+    LoopExit::Return
 }

@@ -1,0 +1,14 @@
+// spec: 01-02 Type classes (first release)
+// spec: 01-02 Attributes (first release)
+trait Describe[T]
+  function describe(value: T) -> String
+end trait
+implement Describe[Integer]
+  function describe(value: Integer) -> String
+  function other(value: Integer) -> String
+    return "other"
+  end function
+end implement
+function main() -> Unit
+  ()
+end function

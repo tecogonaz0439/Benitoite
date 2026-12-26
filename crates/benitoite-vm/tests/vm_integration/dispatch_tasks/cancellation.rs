@@ -855,7 +855,7 @@ fn cancellation_removes_lend_waiters_but_preserves_release_waits() {
             let id = vm
                 .state
                 .tasks
-                .insert(ctx, |id| ctx.alloc_host(empty_task(id, 1)));
+                .insert(ctx, |ctx, id| ctx.alloc_host(empty_task(id, 1)));
             let resource = vm.state.resources.insert(
                 benitoite_vm::runtime::ResourceKind::FileWriter,
                 ResourceContent::Os(Some(Box::new(FakeResource {
@@ -1143,22 +1143,28 @@ end function"#
                         Some(at),
                     ));
                 }
-                let lazy = ctx.alloc_host(LazyState::Evaluating {
-                    body: ctx.new_slot(Value::Unit),
-                    by: id,
-                    waiters: vec![waiter],
-                });
+                let lazy = {
+                    let held = LazyState::Evaluating {
+                        body: ctx.new_slot(Value::Unit),
+                        by: id,
+                        waiters: vec![waiter],
+                    };
+                    ctx.alloc_host(held)
+                };
                 state.roots.push(ctx, lazy);
-                let cont = ctx.alloc_host(ContState::Captured(vec![Segment {
-                    others: vec![OtherFrame {
-                        depth: 0,
-                        kind: OtherKind::Update {
-                            lazy: ctx.new_slot(lazy),
-                            at,
-                        },
-                    }],
-                    ..Segment::default()
-                }]));
+                let cont = {
+                    let held = ContState::Captured(vec![Segment {
+                        others: vec![OtherFrame {
+                            depth: 0,
+                            kind: OtherKind::Update {
+                                lazy: ctx.new_slot(lazy),
+                                at,
+                            },
+                        }],
+                        ..Segment::default()
+                    }]);
+                    ctx.alloc_host(held)
+                };
                 let record = ctx.alloc_host(HandlerRecord {
                     clauses: vec![],
                     desc: benitoite_core::bytecode::program::HandlerIdx(0),
@@ -1580,7 +1586,7 @@ end function"#;
         let winner = ctx.alloc_host(winner);
         let root = ctx.alloc_str("unwind root", "test").unwrap();
         let mut child_value = Value::Unit;
-        let child = vm.state.tasks.insert(ctx, |id| {
+        let child = vm.state.tasks.insert(ctx, |ctx, id| {
             let mut task = empty_task(id, 1);
             task.cancel_requested = true;
             task.spawner = Some((parent, at));

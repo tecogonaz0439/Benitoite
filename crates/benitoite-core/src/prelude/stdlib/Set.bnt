@@ -44,9 +44,7 @@ public function difference[T: key](a: Set[T], b: Set[T]) -> Set[T]{r | Set.size(
 public function map[T: key, U: key, effect E](s: Set[T], f: function(value: T) -> U uses E) -> Set[U]{r | Set.size(r) <= Set.size(s)} uses E
   bind xs <- toList(s)
   bind values: List[U]{vs | List.length(vs) = List.length(xs)} <- List.map(xs: xs, f: f)
-  // 標準の本体は篩の含意を解かない（設計書 02-05「Constraint solving」）。
-  // fromList の中間の上限を、宣言の上限との厳しい等しさの検査に使わない。
-  bind result: Set[U] <- fromList(values)
+  bind result <- fromList(values)
   return result
 end function
 
@@ -54,9 +52,7 @@ end function
 public function filter[T: key, effect E](s: Set[T], p: function(value: T) -> Boolean uses E) -> Set[T]{r | Set.size(r) <= Set.size(s)} uses E
   bind xs <- toList(s)
   bind selected: List[T]{vs | List.length(vs) <= List.length(xs)} <- List.filter(xs: xs, p: p)
-  // 標準の本体は篩の含意を解かない（設計書 02-05「Constraint solving」）。
-  // fromList の中間の上限を、宣言の上限との厳しい等しさの検査に使わない。
-  bind result: Set[T] <- fromList(selected)
+  bind result <- fromList(selected)
   return result
 end function
 

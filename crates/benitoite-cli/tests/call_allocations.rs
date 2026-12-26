@@ -123,6 +123,7 @@ fn allocations(program: &CompiledProgram) -> usize {
         vm: VmConfig::default(),
         heap: HeapConfig::default(),
         dev_panic_after_first_write: false,
+        profiler: None,
     };
     ALLOCATIONS.store(0, Ordering::Relaxed);
     COUNTING.store(true, Ordering::Relaxed);
@@ -161,31 +162,81 @@ fn ordinary_calls_and_returns_allocate_only_for_capacity_growth() {
     );
 }
 
-// 関門: 2万個のconst連鎖を公開checkから検査し、由来の二乗確保の再発を捕まえる。
-// 小さな診断例では総確保の膨張を検出できない。既存のSystem委譲だけで計数する。
-#[test]
-fn long_constant_chain_has_bounded_check_allocations() {
-    let _measurement = MEASUREMENT.lock().unwrap();
-    let mut source = String::from("import Benitoite.Unofficial.Regex\nconst c0: String = \"[\"\n");
-    for i in 1..20_000 {
-        source.push_str(&format!("const c{i}: String = c{}\n", i - 1));
-    }
-    source.push_str("function sample() -> Unit\n bind _ <- Regex.compile(c19999)\nend function\n");
+// 一つの検査（ソースの読み込み・名前解決・型検査）の全確保の和を数える。
+fn check_allocated_bytes(name: &str, source: &str) -> (usize, pipeline::CheckResult) {
     ALLOCATED_BYTES.store(0, Ordering::Relaxed);
     COUNTING.store(true, Ordering::Relaxed);
-    let start = Instant::now();
     let checked = pipeline::check_text(
-        "chain.bnt",
+        name,
         source.as_bytes(),
         CheckOptions {
             require_main: false,
             deny_warnings: false,
         },
     );
-    let elapsed = start.elapsed();
     COUNTING.store(false, Ordering::Relaxed);
-    let bytes = ALLOCATED_BYTES.load(Ordering::Relaxed);
-    eprintln!("20000 constants: {elapsed:?}, {bytes} allocated bytes");
+    (ALLOCATED_BYTES.load(Ordering::Relaxed), checked)
+}
+
+// n 個のconstの連鎖と、最後のconstをRegexに渡す本体。
+fn constant_chain(n: usize) -> String {
+    let mut source = String::from("import Benitoite.Unofficial.Regex\nconst c0: String = \"[\"\n");
+    for i in 1..n {
+        source.push_str(&format!("const c{i}: String = c{}\n", i - 1));
+    }
+    source.push_str(&format!(
+        "function sample() -> Unit\n bind _ <- Regex.compile(c{})\nend function\n",
+        n - 1
+    ));
+    source
+}
+
+// n 個のconstの連鎖と、最後のconstをRegexとScopeに500回ずつ渡す二つの本体（診断1000件）。
+fn repeated_constant_uses(n: usize) -> String {
+    let mut source = String::from(
+        "import Benitoite.Unofficial.Regex\nimport Benitoite.Unofficial.Scope\nconst c0: String = \"[\"\n",
+    );
+    for i in 1..n {
+        source.push_str(&format!("const c{i}: String = c{}\n", i - 1));
+    }
+    let last = n - 1;
+    // 本体をまたぎ、RegexとScopeの双方で同じ由来を使う。
+    for i in 0..2 {
+        source.push_str(&format!("function sample{i}() -> Unit\n"));
+        for _ in 0..250 {
+            source.push_str(&format!(
+                " bind _ <- Regex.compile(c{last})\n bind _ <- Scope.checkHost(pattern: c{last}, host: \"localhost\")\n"
+            ));
+        }
+        source.push_str("end function\n");
+    }
+    source
+}
+
+// 関門: 2万個のconst連鎖を公開checkから検査し、由来の二乗確保の再発を捕まえる。
+// 小さな診断例では総確保の膨張を検出できない。既存のSystem委譲だけで計数する。
+// 上限と比べるのは、同じimportと同じ呼び出しを持つconst 1個の入力との確保の差である。
+// 読み込んだ標準ライブラリの本体の検査と篩の義務の判定の費用は連鎖の長さによらず、
+// 標準ライブラリの本体が変わるたびに動くので、差から除く（設計書 07-02「Performance gate」）。
+// 一度だけの初期化の確保も、先に測る短い入力の側に入って差から消える。
+#[test]
+fn long_constant_chain_has_bounded_check_allocations() {
+    let _measurement = MEASUREMENT.lock().unwrap();
+    let (short, checked) = check_allocated_bytes("chain.bnt", &constant_chain(1));
+    let errors: Vec<_> = checked
+        .diagnostics
+        .iter()
+        .filter(|d| d.is_error())
+        .collect();
+    assert_eq!(errors.len(), 1, "{:?}", checked.diagnostics);
+    assert_eq!(errors[0].code, Some(benitoite_core::diag::DiagCode::E0457));
+    drop(checked);
+    let start = Instant::now();
+    let (long, checked) = check_allocated_bytes("chain.bnt", &constant_chain(20_000));
+    let elapsed = start.elapsed();
+    eprintln!(
+        "20000 constants: {elapsed:?}, {long} allocated bytes; 1 constant: {short} allocated bytes"
+    );
     let errors: Vec<_> = checked
         .diagnostics
         .iter()
@@ -198,47 +249,36 @@ fn long_constant_chain_has_bounded_check_allocations() {
         errors[0].notes,
         ["19998 other constant declarations omitted"]
     );
-    // ソースの読み込み・名前解決・型検査の全確保の和に対する上限であり、64 MiBの評価予算とは別。
+    // ソースの読み込み・名前解決・型検査の全確保の和の差に対する上限であり、64 MiBの評価予算とは別。
     assert!(
-        bytes < 512 * 1024 * 1024,
-        "quadratic allocation regression: {bytes}"
+        long.saturating_sub(short) < 512 * 1024 * 1024,
+        "quadratic allocation regression: {long} - {short}"
     );
 }
 
 // 関門: 同じ由来を持つ診断が連鎖全体の走査を繰り返す退行を総確保で検出する。
 // 単発の長い連鎖では診断数との積を捕まえられない。公開checkと既存の計数器を使う。
+// 上限と比べるのは、同じimportと同じ1000件の診断を持つconst 1個の入力との確保の差である
+// （理由は一つ前の関門と同じ。設計書 07-02「Performance gate」）。差は上限の半分に満たないので、
+// 総確保を比べていたときより感度が低い。診断とconstの組ごとに数十バイトより小さい確保が増える
+// 退行は、この関門では捕まえない。
 #[test]
 fn repeated_constant_diagnostics_share_bounded_origin_work() {
     let _measurement = MEASUREMENT.lock().unwrap();
-    let mut source = String::from(
-        "import Benitoite.Unofficial.Regex\nimport Benitoite.Unofficial.Scope\nconst c0: String = \"[\"\n",
-    );
-    for i in 1..5_000 {
-        source.push_str(&format!("const c{i}: String = c{}\n", i - 1));
-    }
-    // 本体をまたぎ、RegexとScopeの双方で同じ由来を使う。
-    for i in 0..2 {
-        source.push_str(&format!("function sample{i}() -> Unit\n"));
-        for _ in 0..250 {
-            source.push_str(" bind _ <- Regex.compile(c4999)\n bind _ <- Scope.checkHost(pattern: c4999, host: \"localhost\")\n");
-        }
-        source.push_str("end function\n");
-    }
-    ALLOCATED_BYTES.store(0, Ordering::Relaxed);
-    COUNTING.store(true, Ordering::Relaxed);
+    let (short, checked) = check_allocated_bytes("repeated.bnt", &repeated_constant_uses(1));
+    let errors: Vec<_> = checked
+        .diagnostics
+        .iter()
+        .filter(|d| d.is_error())
+        .collect();
+    assert_eq!(errors.len(), 1000, "{:?}", checked.diagnostics);
+    drop(checked);
     let start = Instant::now();
-    let checked = pipeline::check_text(
-        "repeated.bnt",
-        source.as_bytes(),
-        CheckOptions {
-            require_main: false,
-            deny_warnings: false,
-        },
-    );
+    let (long, checked) = check_allocated_bytes("repeated.bnt", &repeated_constant_uses(5_000));
     let elapsed = start.elapsed();
-    COUNTING.store(false, Ordering::Relaxed);
-    let bytes = ALLOCATED_BYTES.load(Ordering::Relaxed);
-    eprintln!("5000 constants, 1000 diagnostics: {elapsed:?}, {bytes} allocated bytes");
+    eprintln!(
+        "5000 constants, 1000 diagnostics: {elapsed:?}, {long} allocated bytes; 1 constant: {short} allocated bytes"
+    );
     let errors: Vec<_> = checked
         .diagnostics
         .iter()
@@ -257,7 +297,7 @@ fn repeated_constant_diagnostics_share_bounded_origin_work() {
         }
     }
     assert!(
-        bytes < 256 * 1024 * 1024,
-        "repeated origin traversal regression: {bytes}"
+        long.saturating_sub(short) < 256 * 1024 * 1024,
+        "repeated origin traversal regression: {long} - {short}"
     );
 }

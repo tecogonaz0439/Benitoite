@@ -8,7 +8,7 @@
 //! O3: 中身の借用を返した後に確保しても、既存の対象の領域に書かない。
 //! O4: 解放は可変借用でだけ行い、Rust の所有値を一度捨ててから領域を返す。
 //! O5: heap-verify の世代の表と heap-per-object の解放用の表は領域の外にある。
-//!     死んだ対象の検査は頭を読む前に行う。通常構成の読み出しは H1・H4・H5 の契約に頼る。
+//!     死んだ対象の検査は頭を読む前に行う。heap-verify のない構成の読み出しは H1・H4・H5 の契約に頼る。
 //! O6: 対象の中の値は同じヒープの生きている対象だけを指す。寿命の復元は区間内だけで行う。
 //! 方式へ知らせる出来事: 参照の開始・終了（retain/release）、対象と量の確保（allocated）、
 //! セルの確保（cell_allocated）、解放（freed）、回収（collect）、要求と新しい要求の問い合わせ
@@ -96,7 +96,7 @@ struct Life {
 }
 
 /// 対象の頭。種類、長さ、印（マーク・スイープ）、
-/// 既定の構成では確保の通し番号を、`heap-verify` の構成では確保の世代を持つ。
+/// `heap-verify` のない構成では確保の通し番号を、`heap-verify` の構成では確保の世代を持つ。
 /// `heap-verify` の構成の通し番号は、生存対象の記録に置く。
 #[repr(C, align(16))]
 pub(super) struct ObjHeader {
@@ -229,7 +229,7 @@ impl HeapCore {
         self.header(value).map(|head| head.kind)
     }
     /// 生きている対象（最後の回収で根から辿れた対象か、その後に作った対象）にだけ呼ぶ。
-    /// そうでない対象に呼ぶと、既定の構成では解放した領域を読む（H4・H5）。
+    /// そうでない対象に呼ぶと、`gc-mark-sweep` だけの構成では解放した領域を読む（H4・H5）。
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub(super) fn object_id(&self, value: Value<'_>) -> Option<ObjId> {
@@ -459,7 +459,9 @@ impl HeapCore {
         let (payload, _) = self
             .payload(value, ObjKind::Bytes)
             .ok_or_else(|| Stop::Internal("new bytes object has no payload".into()))?;
-        // fill は別の値を確保してよい。確保器・対象の表・統計の借用が終わってから呼ぶ（H1・O3）。
+        // この内部の関数は共有の借用で呼べるので、fill が別の値を確保しても壊れないよう、確保器・対象の表・
+        // 統計の借用が終わってから呼ぶ（H1・O3）。公開の層の `alloc_bytes_with` は文脈を可変で借りるので、
+        // 公開の層からは fill の中で確保できない。
         // SAFETY: O2・O3。初期化済みの領域で、value はまだ呼び出し側へ返しておらず、別名の参照はない。
         let bytes = unsafe { std::slice::from_raw_parts_mut(payload.as_ptr(), size) };
         fill(bytes);
@@ -990,6 +992,21 @@ impl HeapCore {
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub(super) fn take_collect_signal(&self) -> bool {
         self.mode.take_collect_signal()
+    }
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn take_signals(&self) -> u8 {
+        self.mode.trigger.take_signals()
+    }
+    pub(super) fn take_sample_weight(&self) -> u64 {
+        self.mode.trigger.take_sample_weight()
+    }
+    pub(super) fn sample_allocations(&self, interval: u64, seed: u32) {
+        self.mode.trigger.sample_allocations(interval, seed);
+    }
+    #[cfg(test)]
+    pub(super) fn sample_threshold(&self) -> Option<u64> {
+        self.mode.trigger.sample_threshold()
     }
     pub(super) fn collect(&mut self, roots: &dyn Trace) {
         mode::collect(self, roots);

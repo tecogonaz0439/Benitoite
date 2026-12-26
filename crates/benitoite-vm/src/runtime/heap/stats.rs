@@ -30,6 +30,28 @@ impl Default for HeapConfig {
     }
 }
 
+/// 確保が立てた知らせ（回収の要求と割当ての標本。設計書 02-09「Memory management」「Profiler measurements」）。
+/// `NoGcCtx::take_signals` が受け取る。
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub struct HeapSignals(pub(super) u8);
+
+impl HeapSignals {
+    /// 知らせが一つでも立っているか
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub fn any(self) -> bool {
+        self.0 != 0
+    }
+    /// 回収の要求が新しく立った
+    pub fn collect(self) -> bool {
+        self.0 & super::trigger::COLLECT_SIGNAL != 0
+    }
+    /// 割当ての標本の位置を越えた（重みは `NoGcCtx::take_sample_weight`）
+    pub fn sample(self) -> bool {
+        self.0 & super::trigger::SAMPLE_SIGNAL != 0
+    }
+}
+
 /// 測定の記録。
 #[derive(Clone, PartialEq, Eq, Debug, Default)]
 pub struct HeapStats {

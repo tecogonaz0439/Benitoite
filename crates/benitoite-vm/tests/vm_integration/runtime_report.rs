@@ -70,6 +70,7 @@ fn external_refinement_report() {
                 vm: VmConfig::default(),
                 heap: HeapConfig::default(),
                 dev_panic_after_first_write: false,
+                profiler: None,
             },
         );
         assert_eq!(end.exit_code, 1, "{mode:?}: {end:?}");

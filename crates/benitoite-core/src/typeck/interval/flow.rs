@@ -660,9 +660,9 @@ impl<'ast> Flow<'_, 'ast, '_> {
         };
         positive.provenance = left.combine(right);
         positive.join(&negative);
-        positive.returned = tested.returned.join(positive.returned);
-        positive.may_fail |= tested.may_fail;
-        positive.unsupported |= tested.unsupported;
+        // 条件の中で早期に return した値は、Integer と六幅のどちらも返却の域に残す
+        // （設計書 01-12「Base interval analysis and soundness」の ite・elseIf・ifOnly）。
+        positive.preceded_by(tested);
         Ok(())
     }
 
@@ -946,11 +946,10 @@ impl<'ast> Flow<'_, 'ast, '_> {
     #[inline(never)]
     fn negated(&mut self, source: &'ast UnaryExpr, fuel: u32) -> Result<Approx, IdentityStop> {
         let value = self.expr(&source.operand, fuel)?;
-        Ok(Approx {
-            may_fail: value.may_fail,
-            unsupported: value.unsupported,
-            ..Approx::boolean((value.boolean.1, value.boolean.0))
-        })
+        // 子の中で早期に return した値も、返却の域に残す（設計書 01-12「Base interval analysis and soundness」）。
+        let mut result = Approx::boolean((value.boolean.1, value.boolean.0));
+        result.preceded_by(&value);
+        Ok(result)
     }
 
     #[inline(never)]

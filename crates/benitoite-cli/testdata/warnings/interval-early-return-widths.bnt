@@ -1,0 +1,68 @@
+// spec: 01-12 Base interval analysis and soundness
+// 関門: if の条件の中と not の下で早期に return した値を、六つの幅のそれぞれの返却の域に
+// 入れ、別の幅や Integer の成分に混ぜない。全比較で Lean の解析と照合する。
+// 標準出力は各本体が実際に返す値を示す。どの本体も返却の域は自分の幅の [1, 5] である。
+import Benitoite.Unofficial.IO.Console
+
+function conditionInteger8(flag: Boolean) -> Integer8
+  return if (if flag then return 5s8 else false end if) then 3s8 else 1s8 end if
+end function
+
+function notInteger8(flag: Boolean) -> Integer8
+  bind _ <- not (if flag then return 5s8 else false end if)
+  return 1s8
+end function
+
+function conditionInteger16(flag: Boolean) -> Integer16
+  return if (if flag then return 5s16 else false end if) then 3s16 else 1s16 end if
+end function
+
+function notInteger16(flag: Boolean) -> Integer16
+  bind _ <- not (if flag then return 5s16 else false end if)
+  return 1s16
+end function
+
+function conditionInteger32(flag: Boolean) -> Integer32
+  return if (if flag then return 5s32 else false end if) then 3s32 else 1s32 end if
+end function
+
+function notInteger32(flag: Boolean) -> Integer32
+  bind _ <- not (if flag then return 5s32 else false end if)
+  return 1s32
+end function
+
+function conditionUnsignedInteger16(flag: Boolean) -> UnsignedInteger16
+  return if (if flag then return 5u16 else false end if) then 3u16 else 1u16 end if
+end function
+
+function notUnsignedInteger16(flag: Boolean) -> UnsignedInteger16
+  bind _ <- not (if flag then return 5u16 else false end if)
+  return 1u16
+end function
+
+function conditionUnsignedInteger32(flag: Boolean) -> UnsignedInteger32
+  return if (if flag then return 5u32 else false end if) then 3u32 else 1u32 end if
+end function
+
+function notUnsignedInteger32(flag: Boolean) -> UnsignedInteger32
+  bind _ <- not (if flag then return 5u32 else false end if)
+  return 1u32
+end function
+
+function conditionUnsignedInteger64(flag: Boolean) -> UnsignedInteger64
+  return if (if flag then return 5u64 else false end if) then 3u64 else 1u64 end if
+end function
+
+function notUnsignedInteger64(flag: Boolean) -> UnsignedInteger64
+  bind _ <- not (if flag then return 5u64 else false end if)
+  return 1u64
+end function
+
+function main() -> Unit uses Console.Write
+  Console.writeLine("Integer8: ${conditionInteger8(flag: true)} ${conditionInteger8(flag: false)} ${notInteger8(flag: true)} ${notInteger8(flag: false)}")
+  Console.writeLine("Integer16: ${conditionInteger16(flag: true)} ${conditionInteger16(flag: false)} ${notInteger16(flag: true)} ${notInteger16(flag: false)}")
+  Console.writeLine("Integer32: ${conditionInteger32(flag: true)} ${conditionInteger32(flag: false)} ${notInteger32(flag: true)} ${notInteger32(flag: false)}")
+  Console.writeLine("UnsignedInteger16: ${conditionUnsignedInteger16(flag: true)} ${conditionUnsignedInteger16(flag: false)} ${notUnsignedInteger16(flag: true)} ${notUnsignedInteger16(flag: false)}")
+  Console.writeLine("UnsignedInteger32: ${conditionUnsignedInteger32(flag: true)} ${conditionUnsignedInteger32(flag: false)} ${notUnsignedInteger32(flag: true)} ${notUnsignedInteger32(flag: false)}")
+  Console.writeLine("UnsignedInteger64: ${conditionUnsignedInteger64(flag: true)} ${conditionUnsignedInteger64(flag: false)} ${notUnsignedInteger64(flag: true)} ${notUnsignedInteger64(flag: false)}")
+end function

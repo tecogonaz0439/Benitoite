@@ -32,10 +32,10 @@ fn expected(roots: u32, limit: u64, body: &[u8]) -> Vec<u8> {
     bytes.extend(body);
     bytes
 }
-fn ctor<'e>(ctx: &NoGcCtx<'e>, tag: u32, fields: &[Value<'e>]) -> Value<'e> {
+fn ctor<'e>(ctx: &mut NoGcCtx<'e>, tag: u32, fields: &[Value<'e>]) -> Value<'e> {
     ctx.alloc_fields(FieldsKind::Ctor, tag, fields).unwrap()
 }
-fn bytes<'e>(ctx: &NoGcCtx<'e>, content: &[u8]) -> Value<'e> {
+fn bytes<'e>(ctx: &mut NoGcCtx<'e>, content: &[u8]) -> Value<'e> {
     ctx.alloc_bytes_with(
         CheckedLen::bytes(content.len() as u64, "test").unwrap(),
         |dst| dst.copy_from_slice(content),
@@ -391,9 +391,11 @@ fn same_wit_shapes_have_declaration_specific_construction_costs() {
             Err(limited(WireError::ConstructionLimit))
         );
         assert_eq!(
-            renamed
-                .encode(ctx, &[ctor(ctx, 99, &[Value::Byte(7), Value::Byte(8)])], 64)
-                .unwrap(),
+            {
+                let held = [ctor(ctx, 99, &[Value::Byte(7), Value::Byte(8)])];
+                renamed.encode(ctx, &held, 64)
+            }
+            .unwrap(),
             two_result
         );
     });
@@ -840,18 +842,20 @@ fn decoded_nested_lists_and_leaf_boundaries_survive_collection() {
     });
     let roots = heap.epoch(|ctx| {
         vec![
-            ctx.new_slot(
-                plan(&nested)
+            {
+                let held = plan(&nested)
                     .decode(ctx, &expected(1, 1296, &nested_body), 1296)
                     .unwrap()
-                    .values[0],
-            ),
-            ctx.new_slot(
-                plan(&strings)
+                    .values[0];
+                ctx.new_slot(held)
+            },
+            {
+                let held = plan(&strings)
                     .decode(ctx, &expected(1, 1206, &string_body), 1206)
                     .unwrap()
-                    .values[0],
-            ),
+                    .values[0];
+                ctx.new_slot(held)
+            },
         ]
     });
     heap.collect(&roots);

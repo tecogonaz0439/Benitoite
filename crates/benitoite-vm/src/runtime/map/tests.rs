@@ -26,7 +26,7 @@ fn random(seed: &mut u64) -> u64 {
     *seed ^= *seed << 17;
     *seed
 }
-fn key<'e>(ctx: &ValueCtx<'e>, mode: u8, n: i64) -> Value<'e> {
+fn key<'e>(ctx: &mut ValueCtx<'e>, mode: u8, n: i64) -> Value<'e> {
     match mode {
         0 => Value::Int(n),
         1 => ctx.alloc_str(&format!("{n:04}"), "test").unwrap(),
@@ -187,7 +187,11 @@ fn randomized_operations_match_models_and_preserve_inputs_across_collection() {
                         let mut other_model = BTreeSet::new();
                         for _ in 0..random(&mut seed) % 80 {
                             let j = i64::try_from(random(&mut seed) % 257).unwrap();
-                            other = set_insert(ctx, other, key(ctx, mode, j), "test").unwrap();
+                            other = {
+                                let held = key(ctx, mode, j);
+                                set_insert(ctx, other, held, "test")
+                            }
+                            .unwrap();
                             other_model.insert(j);
                         }
                         match op {
@@ -264,7 +268,11 @@ fn equal_decimal_keys_keep_the_first_representation_in_updates_and_set_operation
             );
         }
         // a が大きいときにも、b を軸にする分割で a の要素を保つ。
-        let a = set_insert(ctx, a, ctx.alloc_decimal(Decimal::from_integer(2)), "test").unwrap();
+        let a = {
+            let held = ctx.alloc_decimal(Decimal::from_integer(2));
+            set_insert(ctx, a, held, "test")
+        }
+        .unwrap();
         for s in [
             set_union(ctx, a, b, "test").unwrap(),
             set_intersection(ctx, a, b).unwrap(),
@@ -283,19 +291,46 @@ fn equal_decimal_keys_keep_the_first_representation_in_updates_and_set_operation
 fn key_order_is_lexicographic_for_all_key_kinds_and_rejects_invalid_values() {
     let mut heap = Heap::new(HeapConfig::default());
     heap.epoch(|ctx| {
-        let xs = |xs: &[_]| list::from_values(ctx, xs, "test").unwrap();
-        let ctor = |tag, xs: &[_]| ctx.alloc_fields(FieldsKind::Ctor, tag, xs).unwrap();
-        let dec = |n, s| ctx.alloc_decimal(Decimal::new(n, s).unwrap());
-        let set = |xs: &[_]| set_from_sorted(ctx, xs, "test").unwrap();
-        let map = |xs: &[(_, _)]| map_from_sorted(ctx, xs, "test").unwrap();
+        macro_rules! xs {
+            ($xs:expr $(,)?) => {{
+                let xs: &[_] = $xs;
+                list::from_values(ctx, xs, "test").unwrap()
+            }};
+        }
+        macro_rules! ctor {
+            ($tag:expr, $xs:expr $(,)?) => {{
+                let tag = $tag;
+                let xs: &[_] = $xs;
+                ctx.alloc_fields(FieldsKind::Ctor, tag, xs).unwrap()
+            }};
+        }
+        macro_rules! dec {
+            ($n:expr, $s:expr $(,)?) => {{
+                let n = $n;
+                let s = $s;
+                ctx.alloc_decimal(Decimal::new(n, s).unwrap())
+            }};
+        }
+        macro_rules! set {
+            ($xs:expr $(,)?) => {{
+                let xs: &[_] = $xs;
+                set_from_sorted(ctx, xs, "test").unwrap()
+            }};
+        }
+        macro_rules! map {
+            ($xs:expr $(,)?) => {{
+                let xs: &[(_, _)] = $xs;
+                map_from_sorted(ctx, xs, "test").unwrap()
+            }};
+        }
         let cases = [
             (Value::Int(-4), Value::Int(3), Ordering::Less),
             (Value::Byte(0), Value::Byte(255), Ordering::Less),
             (Value::Char('é'), Value::Char('あ'), Ordering::Less),
             (Value::Bool(false), Value::Bool(true), Ordering::Less),
             (Value::Unit, Value::Unit, Ordering::Equal),
-            (dec(-10, 1), dec(-100, 2), Ordering::Equal),
-            (dec(10, 1), dec(101, 2), Ordering::Less),
+            (dec!(-10, 1), dec!(-100, 2), Ordering::Equal),
+            (dec!(10, 1), dec!(101, 2), Ordering::Less),
             (
                 ctx.alloc_str("a", "test").unwrap(),
                 ctx.alloc_str("aa", "test").unwrap(),
@@ -318,61 +353,61 @@ fn key_order_is_lexicographic_for_all_key_kinds_and_rejects_invalid_values() {
             ),
             (
                 Value::Tag(CtorTag(0)),
-                ctor(1, &[Value::Int(-1)]),
+                ctor!(1, &[Value::Int(-1)]),
                 Ordering::Less,
             ),
             (
-                ctor(0, &[Value::Int(9)]),
+                ctor!(0, &[Value::Int(9)]),
                 Value::Tag(CtorTag(1)),
                 Ordering::Less,
             ),
             (
-                ctor(1, &[Value::Int(1), Value::Int(9)]),
-                ctor(1, &[Value::Int(2), Value::Int(0)]),
+                ctor!(1, &[Value::Int(1), Value::Int(9)]),
+                ctor!(1, &[Value::Int(2), Value::Int(0)]),
                 Ordering::Less,
             ),
             (
-                xs(&[Value::Int(1)]),
-                xs(&[Value::Int(1), Value::Int(0)]),
+                xs!(&[Value::Int(1)]),
+                xs!(&[Value::Int(1), Value::Int(0)]),
                 Ordering::Less,
             ),
             (
-                xs(&[Value::Int(2)]),
-                xs(&[Value::Int(1), Value::Int(99)]),
+                xs!(&[Value::Int(2)]),
+                xs!(&[Value::Int(1), Value::Int(99)]),
                 Ordering::Greater,
             ),
             (
-                set(&[Value::Int(1)]),
-                set(&[Value::Int(1), Value::Int(2)]),
+                set!(&[Value::Int(1)]),
+                set!(&[Value::Int(1), Value::Int(2)]),
                 Ordering::Less,
             ),
             (
-                set(&[Value::Int(2)]),
-                set(&[Value::Int(1), Value::Int(3)]),
+                set!(&[Value::Int(2)]),
+                set!(&[Value::Int(1), Value::Int(3)]),
                 Ordering::Greater,
             ),
             (
-                map(&[(Value::Int(1), Value::Int(9))]),
-                map(&[(Value::Int(2), Value::Int(0))]),
+                map!(&[(Value::Int(1), Value::Int(9))]),
+                map!(&[(Value::Int(2), Value::Int(0))]),
                 Ordering::Less,
             ),
             (
-                map(&[(Value::Int(1), Value::Int(2))]),
-                map(&[(Value::Int(1), Value::Int(3))]),
+                map!(&[(Value::Int(1), Value::Int(2))]),
+                map!(&[(Value::Int(1), Value::Int(3))]),
                 Ordering::Less,
             ),
             (
-                map(&[(Value::Int(1), Value::Int(2))]),
-                map(&[
+                map!(&[(Value::Int(1), Value::Int(2))]),
+                map!(&[
                     (Value::Int(1), Value::Int(2)),
                     (Value::Int(3), Value::Int(0)),
                 ]),
                 Ordering::Less,
             ),
-            (Value::EmptySet, set(&[Value::Int(0)]), Ordering::Less),
+            (Value::EmptySet, set!(&[Value::Int(0)]), Ordering::Less),
             (
                 Value::EmptyMap,
-                map(&[(Value::Int(0), Value::Unit)]),
+                map!(&[(Value::Int(0), Value::Unit)]),
                 Ordering::Less,
             ),
         ];
@@ -380,10 +415,11 @@ fn key_order_is_lexicographic_for_all_key_kinds_and_rejects_invalid_values() {
         // 要素列で扱う。小さい既存の鍵では Cursor の内部ノードに届かない。
         let count = if cfg!(miri) { 35 } else { 1057 };
         let items: Vec<_> = (0..count).map(Value::Int).collect();
-        let strict = xs(&items);
+        let strict = xs!(&items);
         let mut joined = Value::EmptyList;
         for chunk in items.chunks(17) {
-            joined = list::concat(ctx, joined, xs(chunk), "test").unwrap();
+            let part = xs!(chunk);
+            joined = list::concat(ctx, joined, part, "test").unwrap();
         }
         assert_eq!(compare_keys(ctx, strict, joined).unwrap(), Ordering::Equal);
         let prefix = list::slice(ctx, joined, 0, u32::try_from(count - 1).unwrap()).unwrap();
@@ -393,7 +429,7 @@ fn key_order_is_lexicographic_for_all_key_kinds_and_rejects_invalid_values() {
             (strict, prefix, Ordering::Greater),
             (strict, smaller, Ordering::Greater),
             (smaller, joined, Ordering::Less),
-            (xs(&[strict]), xs(&[joined]), Ordering::Equal),
+            (xs!(&[strict]), xs!(&[joined]), Ordering::Equal),
         ] {
             assert_eq!(compare_keys(ctx, a, b).unwrap(), expected);
         }
@@ -404,11 +440,11 @@ fn key_order_is_lexicographic_for_all_key_kinds_and_rejects_invalid_values() {
         for bad in [
             Value::Float(1.0),
             Value::Float32(1.0),
-            ctor(1, &[Value::Float32(0.0)]),
+            ctor!(1, &[Value::Float32(0.0)]),
             ctx.alloc_cell(Value::Int(0)),
-            ctor(1, &[Value::Float(0.0)]),
-            xs(&[Value::Float(0.0)]),
-            map(&[(Value::Int(0), Value::Float(0.0))]),
+            ctor!(1, &[Value::Float(0.0)]),
+            xs!(&[Value::Float(0.0)]),
+            map!(&[(Value::Int(0), Value::Float(0.0))]),
         ] {
             assert!(matches!(
                 compare_keys(ctx, bad, bad),
@@ -426,8 +462,8 @@ fn key_order_is_lexicographic_for_all_key_kinds_and_rejects_invalid_values() {
         let mut a = Value::Int(1);
         let mut b = Value::Int(2);
         for _ in 0..if cfg!(miri) { 24 } else { 20_000 } {
-            a = ctor(0, &[a]);
-            b = ctor(0, &[b]);
+            a = ctor!(0, &[a]);
+            b = ctor!(0, &[b]);
         }
         assert_eq!(compare_keys(ctx, a, b).unwrap(), Ordering::Less);
     });
@@ -443,13 +479,24 @@ fn shared_keys_preserve_lexicographic_order_without_expansion() {
     let mut heap = Heap::new(HeapConfig::default());
     heap.epoch(|ctx| {
         for shape in ["constructor", "list", "map", "set"] {
-            let pair = |a, b| crate::runtime::equal::test_support::pair(ctx, shape, a, b);
-            let grow =
-                |depth, leaf| crate::runtime::equal::test_support::grow(ctx, shape, depth, leaf);
-            let a63 = grow(63, Value::Int(1));
-            let a = pair(a63, a63);
-            let b = pair(grow(63, Value::Int(1)), grow(63, Value::Int(1)));
-            let c = pair(a63, grow(63, Value::Int(2)));
+            macro_rules! pair {
+                ($a:expr, $b:expr $(,)?) => {{
+                    let a = $a;
+                    let b = $b;
+                    crate::runtime::equal::test_support::pair(ctx, shape, a, b)
+                }};
+            }
+            macro_rules! grow {
+                ($depth:expr, $leaf:expr $(,)?) => {{
+                    let depth = $depth;
+                    let leaf = $leaf;
+                    crate::runtime::equal::test_support::grow(ctx, shape, depth, leaf)
+                }};
+            }
+            let a63 = grow!(63, Value::Int(1));
+            let a = pair!(a63, a63);
+            let b = pair!(grow!(63, Value::Int(1)), grow!(63, Value::Int(1)));
+            let c = pair!(a63, grow!(63, Value::Int(2)));
             for (case, x, y, expected) in [
                 ("equal", a, b, Ordering::Equal),
                 ("late lesser", a, c, Ordering::Less),

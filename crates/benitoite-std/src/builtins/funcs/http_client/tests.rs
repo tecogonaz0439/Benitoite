@@ -169,7 +169,12 @@ fn connector_chain_without_tls_still_sends_connect_to_the_proxy() {
     server.join().unwrap();
 }
 
-fn request<'e>(ctx: &ValueCtx<'e>, url: &str, timeout: i64, headers: &[(&str, &str)]) -> Value<'e> {
+fn request<'e>(
+    ctx: &mut ValueCtx<'e>,
+    url: &str,
+    timeout: i64,
+    headers: &[(&str, &str)],
+) -> Value<'e> {
     let method = ctx.alloc_str("GET", "test").unwrap();
     let url = ctx.alloc_str(url, "test").unwrap();
     let pairs: Vec<_> = headers

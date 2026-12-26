@@ -109,7 +109,7 @@ python3 tools/bench/gate.py --version head=target/release/examples/bench_run \
 
 JSON の `inputs` に入力、`versions` と `legacy` に比べた実行ファイルのパス、`revision` に測定を走らせたリポジトリのコミット、`system` に計算機の情報、`samples` に `LABEL/fib`・`LABEL/loop` ごとのナノ秒の標本を記録する。`wall` はプロセスの起動から終了まで、`run` は標準エラーの `bench-run:` 行の `run_nanos` である。統計行が欠けていたり、必要な項目を読めなかったりした版は失敗とする。最小実行版の `legacy` には `wall` だけを記録し、`run` の配列は空にする。
 
-`summaries` に各組の `wall`・`run` の中央値（`median`）と最小値（`min`）をナノ秒で記録し（`legacy` の組は `wall` だけ）、同じ値を秒で表示する。[07-02「Performance gate」](../../docs/design/07-quality/07-02-performance.md#performance-gate)に従い、本測定では実行の段の中央値を、変更ごとの短い測定では最小値を変更の前の版と比べる。本測定で fib または loop が基準より 5% を超えて遅くなった場合は、理由を記録し、設計者の合意を得る。経過時間と実行の段の時間は、それぞれ同じ項目どうしで比較する。
+`summaries` に各組の `wall`・`run` の中央値（`median`）と最小値（`min`）をナノ秒で記録し（`legacy` の組は `wall` だけ）、同じ値を秒で表示する。[07-02「Performance gate」](../../docs/design/07-quality/07-02-performance.md#performance-gate)に従い、本測定では実行の段の中央値を、変更ごとの短い測定では最小値を変更の前の版と比べる。経過時間と実行の段の時間は、それぞれ同じ項目どうしで比較する。
 
 ## CPU プロファイル
 
@@ -329,7 +329,7 @@ python3 tools/bench/wasm_bench.py --quick
 
 ### 本測定と記録
 
-本測定は、スキル `benchmark` に従って計算機を静かにし、設計者の了承を得てから行う。`--output` は新しい JSON の記録を排他的に作り、既存のファイルを上書きしない。失敗した場合も、途中までの結果と理由を記録する。`--benitoite` と `--wasm-cost` で実行ファイル、`--samples` で各組のプロセスの標本数（既定 5、`--quick` は 1）、`--rounds` で反復数の明示の指定、`--timeout` で一プロセスの期限（既定 1,800 秒）を指定できる。B の 10 MB は長くかかりうるので、期限に達した場合は `limit = "timeout"` としてその課題と期限を記録し、残りを続け、最後にまとめて終了状態 1 を返す。
+本測定は、スキル `benchmark` に従って計算機を静かにしてから行う。`--output` は新しい JSON の記録を排他的に作り、既存のファイルを上書きしない。失敗した場合も、途中までの結果と理由を記録する。`--benitoite` と `--wasm-cost` で実行ファイル、`--samples` で各組のプロセスの標本数（既定 5、`--quick` は 1）、`--rounds` で反復数の明示の指定、`--timeout` で一プロセスの期限（既定 1,800 秒）を指定できる。B の 10 MB は長くかかりうるので、期限に達した場合は `limit = "timeout"` としてその課題と期限を記録し、残りを続け、最後にまとめて終了状態 1 を返す。
 
 ```sh
 python3 tools/bench/wasm_bench.py --quick --output target/benitoite-wasm-quick.json
@@ -466,7 +466,7 @@ python3 tools/bench/wit_transfer_bench.py --quick --output target/p3a-transfer-q
 PYTHONPYCACHEPREFIX=target/pycache python3 -m py_compile tools/bench/wit_transfer_bench.py
 ```
 
-本測定は、benchmark スキルに従って機械の状態を設計者が確認した後に行う。次のコマンドは、最終版を既定の機能の release 構成でビルドし、CLI には大きい設定、段別計時には独立した小さい入力を使う。試行回数と同一実行内の反復数は変更できる。`--case` は対象を限定し、複数指定できる。`--sample zero|small|large` は CLI の入力を選ぶ。
+本測定は、benchmark スキルに従って機械の状態を確かめた後に行う。次のコマンドは、最終版を既定の機能の release 構成でビルドし、CLI には大きい設定、段別計時には独立した小さい入力を使う。試行回数と同一実行内の反復数は変更できる。`--case` は対象を限定し、複数指定できる。`--sample zero|small|large` は CLI の入力を選ぶ。
 
 ```sh
 python3 tools/bench/wit_transfer_bench.py --iterations 5 --rounds 20 \
@@ -546,13 +546,13 @@ RSS は POSIX の `wait4` が返す子プロセスの最大使用量から取得
 
 `compare/run.py` は複数のコミットを git archive からビルドし、同じ入力を交互に測る。ビルドは完全 ID・構成・toolchain・Cargo.lock のハッシュで使い回す。状態は `--state <名前>=<リビジョン>` を繰り返して指定する。関数数・制約数と Fail の深さ・縮小・構築器と、既存8本のスクリプトの run を含む。任意の改造の目標は JSON に書く。[詳しい使い方と族・目標の追加方法](compare/README.md)を参照する。他の言語との比較には従来の `run.py` を使う。
 
-| 段 | 選ぶ場面 | 時間の目安（ビルドは別） | 内容 |
-|---|---|---|---|
-| short | 通常の改造の末。性能に関わる改造は必須、他は任意 | キャッシュ使用時15分以内 | 開始版と候補の2状態、全族の代表点、既定5標本。10%か2 msの大きい方を超える退行の疑いと、判定不能を一覧にする |
-| targets | 性能目標を約束した改造 | 目標ファイルによる | JSON が名指しする点だけ、既定10標本 |
-| full | バイナリ配布前などの要所 | 数時間 | 全族・全点、既定10標本と RSS/alloc の別実行。`--confirm-full` が必要 |
+| 段 | 時間の目安（ビルドは別） | 内容 |
+|---|---|---|
+| short | キャッシュ使用時15分以内 | 開始版と候補の2状態、全族の代表点、既定5標本。10%か2 msの大きい方を超える退行の疑いと、判定不能を一覧にする |
+| targets | 目標ファイルによる | JSON が名指しする点だけ、既定10標本 |
+| full | 数時間 | 全族・全点、既定10標本と RSS/alloc の別実行。`--confirm-full` が必要 |
 
-`--quick` は段とは別の試走指定である。出力照合・小さい入力・既定2標本から、本測定の見込みを節・族ごとに出す。short は実入力の出力照合で校正し、15分を超える見込みなら標本採取前に停止する。本測定は見込みを示し、静かな計算機の条件と設計者の了承を得てから行う。
+`--quick` は段とは別の試走指定である。出力照合・小さい入力・既定2標本から、本測定の見込みを節・族ごとに出す。short は実入力の出力照合で校正し、15分を超える見込みなら標本採取前に停止する。本測定は見込みを示し、静かな計算機の条件を確かめてから行う。
 
 ```sh
 python3 tools/bench/compare/run.py --tier short --quick \

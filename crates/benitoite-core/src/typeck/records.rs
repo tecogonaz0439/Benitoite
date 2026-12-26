@@ -1,7 +1,7 @@
 //! レコードの構築・更新・パターン（設計書 02-05「Constraint generation」）。
 use super::{
     context::{Body, reason},
-    generate::{equal, flow, is_user_module},
+    generate::{decides_refinements_in, equal, flow},
     infer::{IRefinedTy, ITy, Reason, ReasonKind, RefineObligation, ValueCtxEntry, ValueCtxId},
 };
 use crate::base::{BindingId, Span};
@@ -191,7 +191,7 @@ pub(super) fn expr(ctx: &mut Body<'_, '_>, e: &RecordExpr) -> ITy {
             // 欄の値は、構築子の呼び出しの引数と同じく、値を新しい変数へ束縛する位置で
             // ある。書いた順に文脈へ積み、値の式の欄だけを関係の型のスロットにする
             // （設計書 02-05「Generating refinement obligations」）。
-            let user_module = is_user_module(ctx);
+            let user_module = decides_refinements_in(ctx);
             let slot_index = u32::try_from(i).ok();
             let declared_ty = declared_fields.as_ref().and_then(|types| types.get(i));
             let candidate = (user_module
@@ -299,7 +299,7 @@ pub(super) fn expr(ctx: &mut Body<'_, '_>, e: &RecordExpr) -> ITy {
     // 全体の篩の義務と、その結果の型。欄の項を並べられない（名前の誤り・欄の
     // 書き忘れ）record は義務を作らずに元の型を返す。名前の誤りは上の検査が報告する。
     let result = match overall {
-        Some(pred) if is_user_module(ctx) && !unknown_field && !unshaped_field => {
+        Some(pred) if decides_refinements_in(ctx) && !unknown_field && !unshaped_field => {
             match field_terms(ctx, e, id, &fields, &slots, base_slot) {
                 Some(terms) => {
                     // 全体の篩の義務の文脈へ積む節。更新の元の値のスロットを先に置く。

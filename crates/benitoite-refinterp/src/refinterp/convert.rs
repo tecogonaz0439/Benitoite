@@ -178,7 +178,7 @@ impl BuiltinBridge {
             })?;
             // 状態を持つ外部の結果の handle も、組込みの不透明値と同じ根で保持する。
             // 次の呼び出しでは値を作り直さず同じ handle を借りる（設計書 03-10「Execution」）。
-            FromHeapSession::default().convert(ctx, value, &mut |value| {
+            FromHeapSession::default().convert(ctx, value, &mut |ctx, value| {
                 if ctx.kind(value) != Some(ObjKind::Opaque) {
                     return Err(invalid_conversion());
                 }
@@ -281,7 +281,7 @@ impl BuiltinBridge {
                 Reply::Exit(status) => return Ok(BuiltinOutcome::Exited(status.0)),
             };
             FromHeapSession::default()
-                .convert(ctx, value, &mut |v| {
+                .convert(ctx, value, &mut |ctx, v| {
                     if let Some(reference) = ctx.opaque::<RefValue>(v) {
                         if reference.generation != generation {
                             return Err(invalid_conversion());
@@ -386,7 +386,7 @@ enum ToHeap<'a> {
 impl<'e> ToHeapSession<'e> {
     fn convert(
         &mut self,
-        ctx: &NoGcCtx<'e>,
+        ctx: &mut NoGcCtx<'e>,
         value: &Value,
         function: &'static str,
         roots: &RootStack,
@@ -562,11 +562,12 @@ enum FromHeap<'e> {
 
 // 区間が閉じる前に、ヒープを指さない値へ戻す。リストは公開 API で読む（設計書 02-08「Reference interpreter」）。
 impl FromHeapSession {
-    fn convert<'e>(
+    // `opaque` は確保することがあるので、文脈を可変で借りて渡す。
+    fn convert<'e, C: std::ops::Deref<Target = ValueCtx<'e>>>(
         &mut self,
-        ctx: &ValueCtx<'e>,
+        ctx: &mut C,
         value: HeapValue<'e>,
-        opaque: &mut impl FnMut(HeapValue<'e>) -> Result<Value, Stop>,
+        opaque: &mut impl FnMut(&mut C, HeapValue<'e>) -> Result<Value, Stop>,
     ) -> Result<Value, Stop> {
         let mut pending = vec![FromHeap::Visit(value)];
         let mut ready: Vec<Value> = Vec::new();
@@ -679,7 +680,7 @@ impl FromHeapSession {
                                 ObjKind::Opaque
                                 | ObjKind::Host
                                 | ObjKind::Fields(FieldsKind::NetworkError) => {
-                                    ready.push(opaque(value)?)
+                                    ready.push(opaque(ctx, value)?)
                                 }
                                 ObjKind::Cell
                                 | ObjKind::Fields(
@@ -813,11 +814,12 @@ mod refinement {
             }
         }
         check_result(
+            &mut (),
             value.clone(),
             &plan.expected,
             accepted,
-            |s| Ok(Value::Str(Rc::from(s))),
-            |tag, value| Ok(Value::ctor(tag, vec![value])),
+            |_, s| Ok(Value::Str(Rc::from(s))),
+            |_, tag, value| Ok(Value::ctor(tag, vec![value])),
         )
     }
 
@@ -1062,14 +1064,15 @@ mod tests {
     };
 
     fn to_heap<'e>(
-        ctx: &NoGcCtx<'e>,
+        ctx: &mut NoGcCtx<'e>,
         v: &Value,
         function: &'static str,
     ) -> Result<HeapValue<'e>, Stop> {
         ToHeapSession::default().convert(ctx, v, function, &RootStack::new(), &mut Vec::new(), 0)
     }
     fn from_heap<'e>(ctx: &ValueCtx<'e>, v: HeapValue<'e>) -> Result<Value, Stop> {
-        FromHeapSession::default().convert(ctx, v, &mut |_| Err(invalid_conversion()))
+        let mut ctx = ctx;
+        FromHeapSession::default().convert(&mut ctx, v, &mut |_, _| Err(invalid_conversion()))
     }
 
     builtin! {
@@ -1303,8 +1306,13 @@ mod tests {
     // ヒープだけのテストは独自の値との変換を通らない。変換の境目で往復し、
     // 等値規則のテストとは別に、ヒープ側の種類も確かめる。差し込み口は加えない。
     fn round_trip(heap: &mut Heap, input: &Value) -> Value {
-        let output =
-            heap.epoch(|ctx| from_heap(ctx, to_heap(ctx, input, "test").unwrap()).unwrap());
+        let output = heap.epoch(|ctx| {
+            {
+                let held = to_heap(ctx, input, "test").unwrap();
+                from_heap(ctx, held)
+            }
+            .unwrap()
+        });
         heap.collect(&RootStack::new());
         assert!(heap.take_fault().is_none());
         assert!(heap.object_ids().is_empty());

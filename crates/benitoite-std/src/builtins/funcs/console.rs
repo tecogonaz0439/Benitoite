@@ -185,7 +185,7 @@ fn read_remaining(
 }
 
 fn remaining_input<'c, 'e>(
-    ctx: &IoCtx<'c, 'e>,
+    ctx: &mut IoCtx<'c, 'e>,
     output: RemainingInput,
     function: &'static str,
     limit: u64,

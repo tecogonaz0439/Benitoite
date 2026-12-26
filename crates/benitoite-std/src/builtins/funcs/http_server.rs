@@ -24,7 +24,7 @@ builtin! {
                 NetworkFault::ConnectionReset => tags::NETWORK_ERROR_KIND_CONNECTION_RESET,
                 NetworkFault::TimedOut => tags::NETWORK_ERROR_KIND_TIMED_OUT,
             };
-            return Ok(IoReply::Done(error(&ctx, Failure { kind, reason: text::INJECTED.into() }, "Benitoite.Network.Http.listen")?));
+            return Ok(IoReply::Done(error(&mut ctx, Failure { kind, reason: text::INJECTED.into() }, "Benitoite.Network.Http.listen")?));
         }
         let host = host.to_owned();
         Ok(IoReply::Wait(IoWait::Worker(WorkerWait::new(Lend::Nothing,
@@ -80,8 +80,8 @@ builtin! {
             }
         };
         Ok(IoReply::Done(match step {
-            Ok(id) => ok(&ctx, Value::Resource(id))?,
-            Err(failure) => error(&ctx, failure, "Benitoite.Network.Http.accept")?,
+            Ok(id) => ok(&mut ctx, Value::Resource(id))?,
+            Err(failure) => error(&mut ctx, failure, "Benitoite.Network.Http.accept")?,
         }))
     }
 }
@@ -95,8 +95,8 @@ builtin! {
             if let http::Resume::Writing(step) = http::resume(view.resources, exchange, view.rt.output_task)? {
                 return match step {
                     None => Ok(IoReply::Wait(IoWait::Readiness { resource: exchange, interest: Interest::Writable })),
-                    Some(Ok(())) => Ok(IoReply::Done(ok(&ctx, Value::Unit)?)),
-                    Some(Err(failure)) => Ok(IoReply::Done(error(&ctx, failure, "Benitoite.Network.Http.respond")?)),
+                    Some(Ok(())) => Ok(IoReply::Done(ok(&mut ctx, Value::Unit)?)),
+                    Some(Err(failure)) => Ok(IoReply::Done(error(&mut ctx, failure, "Benitoite.Network.Http.respond")?)),
                 };
             }
         }
@@ -108,17 +108,17 @@ builtin! {
             name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'!' | b'#' | b'$' | b'%' | b'&' | b'\'' | b'*' | b'+' | b'-' | b'.' | b'^' | b'_' | b'`' | b'|' | b'~'))
                 || !value.bytes().all(|b| matches!(b, b'\t' | b' '..=b'~' | 0x80..=0xff))
         }) { return Err(domain(respond::DECL.name)); }
-        let body = ctx.field(response, 2).and_then(|body| ctx.values().bytes(body)).ok_or_else(|| internal("HTTP response body missing"))?;
+        let body = ctx.field(response, 2).and_then(|body| ctx.values().bytes_arg(body)).ok_or_else(|| internal("HTTP response body missing"))?;
         let view = ctx.services().runtime_view().ok_or_else(|| internal("HTTP runtime unavailable"))?;
         let framing = view.resources.attachments.get(&exchange)
             .and_then(|request| request.downcast_ref::<RequestData>())
             .map_or(http::ResponseFraming::Other, |request| http::ResponseFraming::from_method(&request.method));
-        let bytes = http::response_bytes(u16::try_from(status).map_err(|_| internal("validated HTTP status overflow"))?, &headers, body, framing)?;
+        let bytes = http::response_bytes(u16::try_from(status).map_err(|_| internal("validated HTTP status overflow"))?, &headers, &body, framing)?;
         let step = http::respond(view.resources, exchange, view.rt.output_task, bytes)?;
         match step {
             None => Ok(IoReply::Wait(IoWait::Readiness { resource: exchange, interest: Interest::Writable })),
-            Some(Ok(())) => Ok(IoReply::Done(ok(&ctx, Value::Unit)?)),
-            Some(Err(failure)) => Ok(IoReply::Done(error(&ctx, failure, "Benitoite.Network.Http.respond")?)),
+            Some(Ok(())) => Ok(IoReply::Done(ok(&mut ctx, Value::Unit)?)),
+            Some(Err(failure)) => Ok(IoReply::Done(error(&mut ctx, failure, "Benitoite.Network.Http.respond")?)),
         }
     }
 }
@@ -137,8 +137,8 @@ builtin! {
         let function = "Network.Http.requestOf";
         let method = ctx.alloc_str_utf8(request.method.as_bytes(), function)?.ok_or_else(|| internal("validated HTTP method is not UTF-8"))?;
         let path = ctx.alloc_str_utf8(request.path.as_bytes(), function)?.ok_or_else(|| internal("validated HTTP path is not UTF-8"))?;
-        let query = pairs(&ctx, &request.query, function)?;
-        let headers = pairs(&ctx, &request.headers, function)?;
+        let query = pairs(&mut ctx, &request.query, function)?;
+        let headers = pairs(&mut ctx, &request.headers, function)?;
         let body = ctx.alloc_bytes(&request.body, function)?;
         Ok(StateReply::Done(ctx.alloc_fields(FieldsKind::Ctor, tags::RECORD, &[method, path, query, headers, body])?))
     }
@@ -165,9 +165,9 @@ fn close<'c, 'e>(
     match ctx.services().begin_close(resource)? {
         CloseStep::Wait(wait) => Ok(StateReply::Wait(wait)),
         CloseStep::Done(reason) => Ok(StateReply::Done(match reason {
-            None => ok(&ctx, Value::Unit)?,
+            None => ok(&mut ctx, Value::Unit)?,
             Some(reason) => error(
-                &ctx,
+                &mut ctx,
                 Failure {
                     kind: tags::NETWORK_ERROR_KIND_OTHER,
                     reason,
@@ -194,7 +194,7 @@ fn read_pairs<'e>(ctx: &ValueCtx<'e>, value: Value<'e>) -> Result<Vec<(String, S
     Ok(output)
 }
 fn pairs<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     items: &[(String, String)],
     function: &'static str,
 ) -> Result<Value<'e>, Stop> {
@@ -211,11 +211,11 @@ fn pairs<'e>(
     }
     benitoite_vm::runtime::list::from_values(ctx, &values, function)
 }
-fn ok<'e>(ctx: &ValueCtx<'e>, value: Value<'e>) -> Result<Value<'e>, Stop> {
+fn ok<'e>(ctx: &mut ValueCtx<'e>, value: Value<'e>) -> Result<Value<'e>, Stop> {
     ctx.alloc_fields(FieldsKind::Ctor, tags::RESULT_OK, &[value])
 }
 fn error<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     failure: Failure,
     function: &'static str,
 ) -> Result<Value<'e>, Stop> {

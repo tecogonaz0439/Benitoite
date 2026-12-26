@@ -1,6 +1,6 @@
 # 設計書
 
-> この文書は、[英語版](../../design/README.md)（`docs/design/README.md`）の日本語の訳である。訳の元: 英語版 `docs/design/README.md`（blob `469cb3e931b5fc062be7b1754d4211b8a5957717`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../design/README.md)（`docs/design/README.md`）の日本語の訳である。訳の元: 英語版 `docs/design/README.md`（blob `9d7d2ed51e141a251c0f06592441327a537b8564`）。英語版を正とし、食い違うときは英語版に従う。
 
 関数型スクリプト言語 Benitoite（ベニトアイト）の設計書である。CLI のコマンドの名前は `benitoite`、スクリプトの拡張子は `.bnt` とする。処理系（language implementation）は Rust で実装する。
 
@@ -18,7 +18,7 @@
 
 ## 凡例
 
-- 【決定】合意済み
+- 【決定】確定した設計
 - 【方針】暫定の既定路線
 - 関数一覧の表で `String.split(s, separator)` のように関数とパラメータを示す記法は、呼び出しのコードではない。通常の関数に複数の引数を渡すコードでは、宣言のパラメータ名を付けて `String.split(s: s, separator: separator)` のように名前付きで呼ぶ。
 

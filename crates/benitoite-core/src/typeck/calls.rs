@@ -535,7 +535,7 @@ fn push_inserted_argument(
     let Some(argument) = inserted else {
         return;
     };
-    if !super::generate::is_user_module(ctx) || ctx.value_context.is_none() {
+    if !super::generate::decides_refinements_in(ctx) || ctx.value_context.is_none() {
         return;
     }
     ctx.push_value_context(ValueCtxEntry::Arg {
@@ -573,7 +573,7 @@ fn evaluate_arguments(
     );
     let value_terms = argument_value_terms(ctx, e, expected, inserted, &value_types);
     let outer_context = ctx.value_context;
-    let user_module = super::generate::is_user_module(ctx);
+    let user_module = super::generate::decides_refinements_in(ctx);
     // ラムダの引数では、まだ型を付けていない引数の `Arg` の節も先に置く。期待型の
     // 篩が後に書いた引数の値を読むとき（`hof(f: lambda(x) …, k: 5)` の `k`）、
     // 本体の問い合わせがスロットの型を引けるようにするためである。節の型は、
@@ -646,7 +646,7 @@ fn evaluate_arguments(
             // 持たないので候補を作らない。部分適用の固定式には関係の型 `R` を
             // 足さない（設計書 02-05「Generating refinement obligations」）。
             let direct = partial_ret.is_none() && inserted.is_none() && direct_value_head(ctx, e);
-            let gate = super::generate::is_user_module(ctx)
+            let gate = super::generate::decides_refinements_in(ctx)
                 && ctx.value_context.is_some()
                 // 署名に篩も依存も無い呼び出しのリテラルは、スロットの関係を作らない
                 // （`candidate_keeps_relation` が偽）。項を作っても使われない。
@@ -1209,7 +1209,7 @@ pub(super) fn generate(
     // 左辺は呼ぶ式より先に一度だけ検査する。部分適用では呼ぶ式・固定引数も
     // 生成ラムダの文脈で検査する（設計書 01-02「Placeholders for partial application」）。
     let inserted_gate = partial_ret.is_none()
-        && super::generate::is_user_module(ctx)
+        && super::generate::decides_refinements_in(ctx)
         && ctx.value_context.is_some();
     let mut inserted = insert.map(|value| {
         let ty = ctx.expr(value);
@@ -1544,7 +1544,7 @@ pub(super) fn generate(
 // 結果の外形を別に残し、生成順と本来の制約を保つ（02-05「Constraint generation」）。
 #[inline(never)]
 fn resolve_eager(ctx: &mut Body<'_, '_>, call: PendingCall) {
-    let annotation = super::generate::is_user_module(ctx)
+    let annotation = super::generate::decides_refinements_in(ctx)
         .then(|| call.result_var().zip(ctx.call_annotation_result(&call)))
         .flatten();
     let mut solver = std::mem::take(&mut ctx.solver);
@@ -2599,7 +2599,7 @@ fn resolve_arguments(
     // 義務を前の引数の文脈だけで作ると、前の引数の型が後の引数の `ArgSlot` を
     // 参照するときに文脈が欠ける（設計書 01-12「Calls」）。
     let saved_context = ctx.value_context;
-    let user_module = super::generate::is_user_module(ctx);
+    let user_module = super::generate::decides_refinements_in(ctx);
     if user_module {
         ctx.value_context = value_ctx;
     }
@@ -2810,7 +2810,7 @@ fn argument_flow_value(
     // 型の検査は解く段で篩を消した形にし、篩は義務に回す。ここでは
     // 生成の時点の zonk で行き先を決めず、引数の位置の型をそのまま渡す。
     let mut obligation = None;
-    if super::generate::is_user_module(ctx)
+    if super::generate::decides_refinements_in(ctx)
         && let Some(context) = ctx.require_value_context()
     {
         let value =

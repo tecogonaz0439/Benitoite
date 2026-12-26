@@ -1,6 +1,6 @@
 # 処理系のテスト戦略
 
-> この文書は、[英語版](../../../design/07-quality/07-03-compiler-testing.md)（`docs/design/07-quality/07-03-compiler-testing.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-03-compiler-testing.md`（blob `ba4176d8e1bb93f908b2987e8c1f44d3d2b3f62d`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/07-quality/07-03-compiler-testing.md)（`docs/design/07-quality/07-03-compiler-testing.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-03-compiler-testing.md`（blob `9a1afe611b4e07e87399ab5240ef8c936e658f03`）。英語版を正とし、食い違うときは英語版に従う。
 
 
 ## 目的と範囲
@@ -22,7 +22,7 @@ API を呼ぶテストは、本番と同じ IO の実装で実行する。標準
 
 ### テストの設計の原則
 
-【決定】処理系のテストは、Vladimir Khorikov『Unit Testing Principles, Practices, and Patterns』（邦訳『単体テストの考え方/使い方』）の考え方に沿った次の原則で書く。新しいテストは、プロジェクトのスキル `test-audit`（`.claude/skills/test-audit/`）の作成時の関門を通してから加える。同書の要約は、原典の該当箇所で確かめていない（docs/todo の TODO-160）。
+【決定】処理系のテストは、Vladimir Khorikov『Unit Testing Principles, Practices, and Patterns』（邦訳『単体テストの考え方/使い方』）の考え方に沿った次の原則で書く。同書の要約は、原典の該当箇所で確かめていない（docs/todo の TODO-160）。
 
 【方針】原則は次のとおりである。
 
@@ -34,14 +34,12 @@ API を呼ぶテストは、本番と同じ IO の実装で実行する。標準
 - **網羅率**: 網羅率を目標にしない。網羅率は、テストの足りない箇所を探す手がかりとしてだけ使う。
 - **テストの形**: 準備・実行・確認（Arrange・Act・Assert）の三つの部分に分けて書く。似た場合は、表の形のテスト（パラメータを並べたテスト）の行として足す。
 - **持ち主の境界**: 一つの契約は、最も適した境界の一つのテストで守る。別の層にテストを足すのは、その層に固有の危険があるときに限る。持ち主の境界は、次の三つである。
-  1. 処理系（language implementation）の各段（モジュール（module）の読み込み、字句解析（lexical analysis）、構文解析（parsing）、名前解決、型検査（type checking）、脱糖（desugaring）、判定の木（decision tree）への変換、コード生成、VM、VM のスケジューラ（scheduler）、ランタイム、フォーマッタ（formatter））の公開の関数と型。ランタイムには永続コレクションを含み、リストを単純なモデルと突き合わせるテストはその公開の関数を境界にする。段の中の非公開の関数は、境界ではない。ただし、ヒープの内部の層の入口（`runtime::heap::core`）は、`unsafe` の不変条件を確かめるテストの境界とする。
+  1. 処理系（language implementation）の各段（モジュール（module）の読み込み、字句解析（lexical analysis）、構文解析（parsing）、名前解決、型検査（type checking）、脱糖（desugaring）、判定の木（decision tree）への変換、コード生成、VM、VM のスケジューラ（scheduler）、ランタイム、フォーマッタ（formatter））の公開の関数と型。ランタイムには永続コレクションを含み、リストを単純なモデルと突き合わせるテストはその公開の関数を境界にする。段の中の非公開の関数は、境界ではない。ただし、ヒープの内部の層の入口（モジュール（module）`runtime::heap::core`。`unsafe` を使う層では `runtime/heap/core.rs`、既定の層では `runtime/heap/safe/mod.rs` から建てる）は、層の不変条件（`unsafe` を使う層では `unsafe` の不変条件を含む）を確かめるテストの境界とする。
   2. CLI のゴールデンテスト（golden test）。
   3. 言語仕様の例の検査と、参照インタプリタ（reference interpreter）との差分テスト（differential testing）。
 - **退行テスト**: 不具合を直したときに足すテストは、直す前のコードで失敗し、直した後に通ることを確かめてから加える。
 
-【決定】持ち主の境界は、前述の三つとする。持ち主の境界は本章で定め、スキル `test-audit` の「持ち主の境界」の節は本章と同じ内容を書く。二つが食い違ったときは本章を正とし、スキルを直す。
-
-【方針】テストが増えたときは、`test-audit` の監査の手順で、価値の低いテストを定期的に整理する。整理の時期は、改造を終えるときとする。
+【決定】持ち主の境界は、前述の三つとする。持ち主の境界は本章で定め、スキル `test-audit` の「持ち主の境界」の節は本章と同じ内容を書く。
 
 ### テストの種類
 
@@ -176,8 +174,9 @@ API を呼ぶテストは、本番と同じ IO の実装で実行する。標準
 
 全件と独立プログラムの連結は、元ファイルへの相対パスを持つ索引として保存し、material・manifest・読者 corpus・観測の本文を複写しない。索引と参照先の両方を実行前後のハッシュ照合に含める。実ソースの比較で Lean へ渡した JSON 全文は、実行後に gzip で圧縮して残す。比較する入力・期待値・報告の件数は圧縮のために減らさない。
 
+【決定】`String.matches` の実行時の全体一致に使う Thompson NFA と Lean の模型の比較を、`BenitoiteFormal` の `scripts/check-formal.sh` の独立の段 `regex-nfa` として走らせる。有限個のパターン、直接作った構文木、文字列について、解析の結果、組み立てた命令、文字の集まりへの所属、状態の列とその受理、最後の一致の値を比べる。処理系（language implementation）のソースから書き出しを作るので、前の結果を再利用しない。比較の範囲は [07-04「篩を含む形式化の範囲」](07-04-formal-semantics.md#篩を含む形式化の範囲)に定める。
 
-【方針】全件の書き出しのテストには `#[ignore = "formal: ..."]` を付け、`BenitoiteFormal` の `scripts/check-formal.sh` が走らせる。区間専用の四書き出し（identity・manifest・range・vm）は通常のテストであり、同スクリプトがそれぞれ別の出力先へ一度ずつ実行する。水準なしの互換指定 long/full の `--include-ignored` でも書き出しは走るが、そのときは書き出しが処理系の不具合（internal error）なく終わることだけを確かめる。新水準の long_only は formal の対象を選ばない。全比較の所要時間は関係状態ごとの実測を記録する。理由: 比べるには Lean のツールチェーンが要るので、Rust の普段の検査から分ける（07-04「道具と置き場所」）。
+【方針】全件の書き出しのテストには `#[ignore = "formal: ..."]` を付け、`BenitoiteFormal` の `scripts/check-formal.sh` が走らせる。区間専用の四書き出し（identity・manifest・range・vm）は通常のテストであり、同スクリプトがそれぞれ別の出力先へ一度ずつ実行する。`benitoite-core` の NFA の書き出し `nfa_dump_for_formal_comparison` は、環境変数 `BENITOITE_NFA_DUMP` が出力のファイルを指すときだけ書き出し、無いときは何もしない通常のテストであり、段 `regex-nfa` が走らせる。水準なしの互換指定 long/full の `--include-ignored` でも書き出しは走るが、そのときは書き出しが処理系の不具合（internal error）なく終わることだけを確かめる。新水準の long_only は formal の対象を選ばない。全比較の所要時間は関係状態ごとの実測を記録する。理由: 比べるには Lean のツールチェーンが要るので、Rust の普段の検査から分ける（07-04「道具と置き場所」）。
 
 ### IO の方式のテスト
 
@@ -226,6 +225,7 @@ API を呼ぶテストは、本番と同じ IO の実装で実行する。標準
 | 確かめること | 求めた章 | テストの種類 |
 |---|---|---|
 | 標準ライブラリのソース（standard library source）のすべてのモジュール（module）が、名前解決と型検査（type checking）を誤りなしに通る。`@builtin` の名前がすべて組み込みの関数（built-in function）の表にあり、宣言の型が Rust の実装と合う | [名前解決とモジュール読込](../02-impl/02-04-resolver.md)の「標準ライブラリのソースの持ち方」 | 段ごとの単体テスト（名前解決と型検査（type checking）） |
+| 標準ライブラリ（standard library）のすべての本体が、篩の義務（refinement obligation）を判定されて診断なしに通り、飛ばした本体が無い。葉を持つ本体ごとに、葉の数、採った steps、葉一つの steps の最大を上限と並べて出力し、閾値を置かずに記録する | [型検査器](../02-impl/02-05-typechecker.md)の「標準ライブラリ（standard library）の本体の検査の範囲」と「判定の上限と steps の計上」 | すべての標準のモジュールを import する入力をライブラリの入口で検査する段ごとの単体テスト（型検査（type checking））。既定のライブラリのテスト（`work` の `lib_default`）と一緒に走る |
 | 組み込みの関数（built-in function）の実装が持つ構成子（constructor）のタグの定数が、標準ライブラリのソース（standard library source）の型の宣言の順と一致する | [バイトコードとコード生成](../02-impl/02-07-bytecode.md)の「コンパイル済みプログラム」 | 段ごとの単体テスト（コード生成） |
 | 組み込みの関数（built-in function）が、[標準ライブラリ](../03-interop/03-06-stdlib.md)などで定めた意味どおりに結果・実行時エラー（runtime error）・応答を返す。参照インタプリタ（reference interpreter）は VM と同じ組み込みの関数（built-in function）の実装を呼ぶので、差分テスト（differential testing）ではこの確認を受け持てない | [仮想機械](../02-impl/02-08-vm.md)の「参照インタプリタ」 | 段ごとの単体テスト（ランタイムの組み込みの関数（built-in function））。組み込みの関数（built-in function）ごとに書く。応答を組み立てるだけの `Task`・`TaskGroup` の七つは、スクリプトの受け入れテストで確かめる |
 | タスク（task）の切り替え、待ち、取り消しの動き | [仮想機械](../02-impl/02-08-vm.md)の「タスクの切り替え」 | 段ごとの単体テスト（VM のスケジューラ（scheduler））。切り替える順序を指定できるスケジューラ（scheduler）で、切り替えの位置ごとにテストが与えた順序でタスク（task）を選ぶ |
@@ -278,6 +278,25 @@ API を呼ぶテストは、本番と同じ IO の実装で実行する。標準
 
 【決定】切り替えの順序に依存する振る舞いの再現テストは、実時間の待ちやスレッドの実行の順序の偶然に頼らず、この仕組みで順序を与えて書く。
 
+### プロファイラのテスト
+
+【決定】プロファイラ（profiler）（[CLI](../06-tooling/06-01-cli.md#プロファイラ)の「プロファイラ」、[仮想機械](../02-impl/02-08-vm.md#プロファイラの標本)の「プロファイラの標本」）は、次のようにテストする。テストはプロファイラ（profiler）の内部の表ではなく、観察できる結果（プロファイル、出力、終了状態（exit status）、切り替えの記録）を比べ、断りのない限り実時間の時機に依存しない。
+
+| 確かめること | テストの種類 |
+|---|---|
+| テストが与えた切り替えの順序に従うスケジューラ（scheduler）で、タスク（task）・ハンドラ（handler）・`Lazy`・セル・回収・外部の関数（external function）の呼び出しを含むプログラムが、時間の標本、呼び出しの回数の標本、プロファイラ（profiler）なしのどれでも、同じ切り替えの順序・出力・終了状態（exit status）になる | 段ごとの単体テスト（VM のスケジューラ（scheduler））。各プログラムを三つの形の全てで実行する |
+| 決定的なプログラムの呼び出しの回数の標本が、繰り返した実行で同じ `samples`・`summary`・`allocations`・`operations` を同じ配列の順で書くこと。呼び出しの回数が分かっている小さなプログラムで、期待したスタックになること（例えば `--profiler-calls-interval=1` では全ての呼び出しが標本になるので、重みが呼び出しの回数と等しい。初めの予算より多く呼び出す再帰、譲るタスク（task）、呼び出しをやり直す回収を含む） | 段ごとの単体テスト（VM）と CLI の統合テスト |
+| 呼び出しの回数の標本のための予算の切り分けが、切り替えの間の呼び出しの回数を変えないこと。切り分けの後に回収の要求か取り消しの要求が届く場合と、回収が同じ呼び出しをやり直す場合を含む。数え下げは、遅い経路に入った処理の終わり（回収の要求のある入りでは回収の後）、譲る位置、待ちに入る位置（park）、タスク（task）の終わり、切り替えで入るときの譲った呼び出しの再開で減らす。初めのタスク（task）の始めと、譲った後に同じタスク（task）が再び選ばれる場合を含む。回収の後にやり直す呼び出しと、譲った後に再開する呼び出しは、それぞれちょうど一度数え、再開する前にタスク（task）が取り消されたときは再開する呼び出しを数えない。標本は数え下げが 0 になったときにだけ取り、回収・取り消し・使い切った予算だけで入った遅い経路では取らない | 段ごとの単体テスト（VM の予算と遅い経路） |
+| 長い組み込みの関数（built-in function）の前に求めた時間の標本が、その組み込みの関数（built-in function）の葉に付くこと。回収の間に求めた標本は `<gc>` の葉、外部の関数（external function）の呼び出しの間に求めた標本は外部の関数（external function）の葉（呼び出しがトラップ・燃料（fuel）の切れ・中断の要求（interrupt request）で終わったときも）、待ちに入る前に求めた標本は、組み込みの関数（built-in function）が行う待ちでは待っている組み込みの関数（built-in function）の葉、`FORCE`・`handle` の終わり・解放（release）の枠では待っている命令のスタックに付き、直接呼び出しの形の `IO` の要求の一瞬の `response` の待ちには付かないこと。idle の間の刻みはどこにも付けないこと。止める手順（shutdown procedure）の間の刻みは止めた位置のスタックに付けること。刻みの数が 0 で印が立っていても何も記録しないこと。`late` は切り替えの位置での読み取りだけを数えること | 段ごとの単体テスト（VM）。標本のスレッドの代わりにテストから標本の要求の印と刻みの数を立てる |
+| プロファイラ（profiler）を使っている間も、両方の形で、中断の要求（interrupt request）を次の切り替えの位置で扱い、終了状態（exit status） 130 で終え、プロファイルを書くこと。`time` の形では、直ちに終わる組み込みの関数（built-in function）・回収・外部の関数（external function）の呼び出しの間に届いた要求が、その後の刻みを取る読み取りが標本の要求の印を見ても失われないこと。`calls` の形では標本のスレッドが動かないこと | CLI の統合テスト（中断の要求のテスト）と段ごとの単体テスト（VM） |
+| スタックの作り方: 補助の関数（helper function）の枠を示さないこと、起動したタスク（task）が `<task>` と起動した側の枠を示すこと、節の枠が継続（continuation）を捕らえたときは `handle` を評価した枠の上に、直接の再開では呼び出した枠の上に現れること、末尾呼び出し（tail call）が枠を置き換えること、`--profiler-max-frames` より深いスタックが、根の側の最後の枠の行を持つ `floor(n / 8)` の根の側の枠、葉の側の枠、正しい `m` を持つ `<truncated m>` を残すこと。上限の境 8 と 4,096 の場合と、葉の側の枠が全て補助の関数（helper function）の枠である場合を含む | 段ごとの単体テスト（VM）。深いスタックは `gc-stress` で大きさを下げる |
+| 割当ての標本: 合わせた閾値が、ヒープの二つの内部の層のどちらでも回収の時機を変えないこと。標本の知らせが確保した命令で届くこと。一つの大きな確保が一定の手間で重みを受けること。間隔 1 では重みの和が確保したバイト数と等しく、より大きな間隔でも、間隔に近い大きさの確保を含めて、重み × 間隔が確保したバイト数に近く、二つの層で重みが同じであること。次の標本の位置までの距離が回収をまたいで引き継がれること。二つの閾値を越える確保が両方の知らせを立てること。外部の関数（external function）の呼び出しの結果から変換した値が外部の関数（external function）の葉を受けること。`totalBytes` がヒープの確保の合計と等しいこと | 段ごとの単体テスト（ヒープの両方の層）と VM の単体テスト |
+| エフェクト（effect）の操作（operation）の回数: 捕らえる節、直接の再開、`resume`、E-DropRel、タスク（task）の取り消しで捨てた継続（continuation）を数え、操作を呼ぶ命令に付け、一行の二つの呼び出しをまとめ、止める手順（shutdown procedure）で捨てた継続（continuation）を数えないこと。繰り返した実行でも `gc-stress` でも同じであること | 段ごとの単体テスト（VM のハンドラ（handler））と CLI の統合テスト |
+| オプションの解析: 値の形、単位、`GiB` を含む接尾辞、範囲、0、符号、小数、`--profiler-sampling` と `--profiler-output` との組み合わせ（`--profiler-output` の無い全てのオプション。既定値と同じ値のときも）、`check` が拒否するオプション、二度の指定、受け付けないサブコマンド（`test --check`・`fmt`・`package`・`skill`）、`checkReport` と `testCheckReport` の中への取り込み、開けないプロファイルのパス、使い方の誤りが既存のプロファイルのファイルを変えないこと | CLI の統合テスト |
+| 実行のプロファイルと検査のプロファイルが、それぞれの表の全ての欄を、定めた型と配列の順で持つこと。`--version=json` が `runProfile` と `checkProfile` を示すこと。folded stacks が `;` と制御の文字を逃がし、枠の名前の等しいスタックをまとめ、標本が無ければ空であること。`run` と `test` のそれぞれの終わり方で、定めた `end.kind` とテストの結果（走っていたテストの `interrupted` と `internalError` を含む）のプロファイルを書くこと。`test` のプロファイルの全てのスタックが、テストの結果の行と同じ名前の `<test …>` の枠で始まること（`test` と `run` の doc の例の枠の名前を含む）。複数の入口のプロファイルを一つにまとめること。プロファイルの書き込みの失敗が終了状態（exit status）を変えないこと | CLI の統合テスト |
+| 検査のプロファイル: 篩型（refinement type）の定数を含む、標準ライブラリ（standard library）の外の本体の採った歩数の和が、同じ検査の検査報告の `proofSteps.totalUsed` と等しく、`work` の和が `proofSteps.work.totalUsed` と等しいこと。段の名前が定めた順であること | CLI の統合テスト |
+| プロファイラ（profiler）が `check` の診断（diagnostic）も検査報告も変えないこと | `--profiler-output` の有無で報告を比べる CLI の統合テスト |
+
 ### 実時間の待ちの上限とテストの後片付け
 
 スケジューラ（scheduler）の差し替えで順序を与えられない、実際のスレッドとループバックの通信を待つ Rust のテストの決まりである。
@@ -294,44 +313,44 @@ API を呼ぶテストは、本番と同じ IO の実装で実行する。標準
 
 処理系（language implementation）は LLM が実装する。実装 LLM（implementation LLM） は、文章で書いた規約を読んでも守りきれないことがある。そこで、規約はできるだけ、型の定義、コンパイラと lint、テストで守らせ、文章で頼む規約は、それらで決めにくいものに限る。
 
-【方針】処理系設計（`02-impl/`）が定めるデータ構造は、実装の前に、Rust の型の定義と、主要な関数のシグネチャとして示す。型には、構文木・値・命令・誤りの種類の列挙型と、意味の違う整数（ファイル ID、位置、レジスタの番号など）を取り違えないための専用の型を含める。実装 LLM（implementation LLM） は、示した型とシグネチャを変えずに中身を書く。型やシグネチャを変える必要が生じたときは、実装を進めずに報告し、示した型を改めてから続ける。
+【方針】処理系設計（`02-impl/`）が定めるデータ構造は、実装の前に、Rust の型の定義と、主要な関数のシグネチャとして示す。型には、構文木・値・命令・誤りの種類の列挙型と、意味の違う整数（ファイル ID、位置、レジスタの番号など）を取り違えないための専用の型を含める。
 
-【方針】規約のうち道具で確かめられるものは道具で確かめ、確かめた結果を各作業の完了条件にする。
+【方針】規約のうち道具で確かめられるものは道具で確かめる。
 
-【決定】検査は、作業（work）・段（stage）・改造（change）・リリース（release）の四水準で責任を分ける。水準は検査の時期を表し、単体・統合といった対象の区分とは別である。作業でも本物の部品をつないだ統合テストを行う。具体的な基準・契約・コマンド・構成・対象・担当・見込み時間・結果の保存先を、改造の計画の「検査の割り当て」に集める。[共通依頼文](../../../workflow/implementation-request.md)と[実装プランの雛形](../../../workflow/change-plan-template.md)を改造のディレクトリへ写して使い、`check.sh` と本節を変えるときは同じ変更で保守する。
+【決定】検査は、作業（work）・段（stage）・改造（change）・リリース（release）の四水準で責任を分ける。水準は検査の時期を表し、単体・統合といった対象の区分とは別である。作業でも本物の部品をつないだ統合テストを行う。
 
 理由: 作業中の局所検査、初めてつながる部品の検査、改造全体の回帰、実際の公開候補の受け入れを割り当てれば、同じ全件の反復を減らしながら必要な構成を残せる。
 
 #### 四水準の責任と例外
 
-| 水準 | 担当・確認すること | 実行する検査の集合 | 次の時期に任せるもの |
+| 水準 | 確認すること | 実行する検査の集合 | 次の時期に任せるもの |
 |---|---|---|---|
-| work（作業） | 実装担当。変更した契約と入力の利用側が通ること | 途中は関係するテストのみ。Rustを変える作業の終わりに既定のlib全件・関連統合テスト・clippy・fmtを各一度。clippyはexamplesのコンパイルとlintも含む。関係する生成物・仕様集計・文書例・道具の自己検査。ヒープ（heap）等の例外は下表 | examples を含む全ターゲットのテスト（change で行う）、全件の特殊構成、長いテストの全件、公開候補の確認 |
-| stage（段） | 取りまとめ担当。初めてつながる部品間の受け渡し | 計画で名指しした接続の検査だけ。最後の作業で同じ接続まで確認済みなら本節の条件で引用 | 作業のlib全件やlintの再実行、段数を理由にした全件検査 |
-| change（改造） | 取りまとめ担当。統合後の回帰と構成の選択漏れ | Rustの変更があれば、既定・heap-verifyのworkspace all-targets、既定の文書コメントのテスト（doctest）、heap-verify+gc-stressのlib/tests、二構成のclippy（既定はlib/tests/examples、heap-verifyはworkspace all-targets）、fmt、規約の機械検査、生成Skillと仕様集計、長い対象のみ。道具・依存等の変更には対応する検査も行う。差分の有無にかかわらず `formal_exchange` で書き出し層を検査し、`advisories` で依存の勧告を照合・表示する | 公開候補の版・配布・実CLIの確認。済んだヒープ・形式化の全比較は関係状態が同じなら引用 |
-| release（リリース） | 公開の取りまとめ担当。実際の候補と証拠の一致 | 改造の検査記録との照合、候補の識別、版・同梱物・生成物・移行案内、実CLIの代表例、配布手順。`formal_exchange` で書き出し層を検査し、最適化した構成の `release_stack` を一度実行し、`advisories` で依存の勧告を照合・表示する | 同じ関係状態の回帰全件の反復。タグや公開の操作は別の指示に従う |
+| work（作業） | 変更した契約と入力の利用側が通ること | 途中は関係するテストのみ。Rustを変える作業の終わりに既定のlib全件・関連統合テスト・clippy・fmtを各一度。clippyはexamplesのコンパイルとlintも含む。関係する生成物・仕様集計・文書例・道具の自己検査。ヒープ（heap）等の例外は下表 | examples を含む全ターゲットのテスト（change で行う）、全件の特殊構成、長いテストの全件、公開候補の確認 |
+| stage（段） | 初めてつながる部品間の受け渡し | `--only` で名指しした接続の検査だけ。最後の作業で同じ接続まで確認済みなら本節の条件で引用 | 作業のlib全件やlintの再実行、段数を理由にした全件検査 |
+| change（改造） | 統合後の回帰と構成の選択漏れ | Rustの変更があれば、既定・heap-verifyのworkspace all-targets、既定の文書コメントのテスト（doctest）、heap-verify+gc-stressのlib/tests、二構成のclippy（既定はlib/tests/examples、heap-verifyはworkspace all-targets）、fmt、規約の機械検査、生成Skillと仕様集計、長い対象のみ。道具・依存等の変更には対応する検査も行う。差分の有無にかかわらず `formal_exchange` で書き出し層を検査し、`advisories` で依存の勧告を照合・表示する | 公開候補の版・配布・実CLIの確認。済んだヒープ・形式化の全比較は関係状態が同じなら引用 |
+| release（リリース） | 実際の候補と証拠の一致 | 改造の検査記録との照合、候補の識別、版・同梱物・生成物・移行案内、実CLIの代表例、配布手順。`formal_exchange` で書き出し層を検査し、最適化した構成の `release_stack` を一度実行し、`advisories` で依存の勧告を照合・表示する | 同じ関係状態の回帰全件の反復 |
 
-【決定】作業途中は関係するテストだけを直接実行する。作業末は `scripts/check.sh --level work --base <前の作業の取り込みのコミット> [--test <関連ターゲット> ...]` を一度実行し、計画の名指しがあれば `--only` を使う。最初の作業は計画で固定した開始版を基準にする。work が未実装の移行中だけは計画に直接のコマンドを書く。文書・シェル・Pythonだけ、またはLeanだけの作業には関係しないRustの全libを要求しない。Rustの作業末のlib全件・関連統合テスト・clippy・fmtはこの入口で各一度実行し、直接のコマンドを重ねない。
+【決定】作業途中は関係するテストだけを直接実行する。作業末は `scripts/check.sh --level work --base <前の作業の取り込みのコミット> [--test <関連ターゲット> ...]` を一度実行する。文書・シェル・Pythonだけ、またはLeanだけの作業には関係しないRustの全libを要求しない。Rustの作業末のlib全件・関連統合テスト・clippy・fmtはこの入口で各一度実行し、直接のコマンドを重ねない。
 
-共有の型や入力を変えたら、その入力を読む側まで関連統合テストを広げる。例えばgoldenの追加はcodegen corpus・verifyの読者も、構文の移行はRust文字列中の入力も対象にする。ファイルの分類だけでは決めきれない対象と構成を計画へ補う。
+共有の型や入力を変えたら、その入力を読む側まで関連統合テストを広げる。例えばgoldenの追加はcodegen corpus・verifyの読者も、構文の移行はRust文字列中の入力も対象にする。ファイルの分類だけでは決めきれない対象と構成は補う。
 
-段の検査は、新しい接続、複数作業の相互作用、共有契約の切り替えがあるときに行う。最後の作業で同じ接続まで確認済み、独立した文書変更だけ、または直後の改造全体の検査がその接続を覆う場合は、引用元と省く理由を記す。レビューと指摘修正後の再検査は残す。失敗の修正や関係する追加変更の後は、古くなった検査だけを再実行し、初回の失敗も記録する。期待値・大きさ・ignore・時間制限を実行時間の短縮のために緩めない。
+段の検査は、新しい接続、複数作業の相互作用、共有契約の切り替えがあるときに行う。最後の作業で同じ接続まで確認済み、独立した文書変更だけ、または直後の改造全体の検査がその接続を覆う場合は、段の検査を省ける。失敗の修正や関係する追加変更の後は、古くなった検査だけを再実行する。期待値・大きさ・ignore・時間制限を実行時間の短縮のために緩めない。
 
 | 例外の条件 | 作業時・接続時に必要な検査 | 改造末の扱い |
 |---|---|---|
 | 確保・回収・ポインタの生存・根（root）・書き込みの障壁の不変条件を変える | 関係する既定・heap-verify、doc_default（compile_fail を含む文書テスト）、局所のgc-stress、必要な長い対象と `check-heap.sh`。次の作業の前提にする前に成功させる | 最後の関係変更に対する成功を引用できれば繰り返さない |
 | VM等で安全点（safepoint）を越える値の保存を変える | 場所がheap/の外でも関係するheap-verifyとgc-stress。GC本体に及ぶならcheck-heapも加える | 全件の特殊構成も一度実行する |
-| ヒープのコメント等だけを変える | 実装・入力・構成に影響しない根拠を記録し、計画に明示して絞る | パスだけを理由にMiriを反復しない |
-| 形式化の内側の規則・脱糖（desugaring）を変える | 処理系（language implementation）より先に定義・証明・01-12の写し・必要な対応表。既定の `lake build` とsorryの拒否、定義・言明・仮定のレビュー | RustとLeanが接続した区切りと最終の関係状態で `BenitoiteFormal` の `check-formal.sh` 全体。成功済みなら引用する。ただし前回の結果を写した合成の成功は、最終の関係状態の全比較として引用しない（「結果の保存と引用」） |
+| ヒープのコメント等だけを変える | 実装・入力・構成に影響しないときは明示して絞る | パスだけを理由にMiriを反復しない |
+| 形式化の内側の規則・脱糖（desugaring）を変える | 定義・証明・01-12の写し・必要な対応表。既定の `lake build` とsorryの拒否、定義・言明・仮定のレビュー | RustとLeanが接続した区切りと最終の関係状態で `BenitoiteFormal` の `check-formal.sh` 全体。成功済みなら引用する |
 | 再帰の形・枠・最適化やビルド設定を変える | 関係するrelease_stackを名指しする | 公開するなら最終候補の構成に対応する成功をそろえる。公開しない改造ならchangeで行う |
 
 #### 入口・基準・終了状態
 
-【決定】`scripts/check.sh` の引数なしはworkである。`--level work|stage|change|release` で水準を指定し、work/changeは変更から自動選択し、change は差分の有無にかかわらず `formal_exchange` と `advisories` も選ぶ。stageは計画の `--only` を必須とし、releaseは分類せず、Rustの変更がなくても `formal_exchange`・`release_stack`・`advisories` を自動選択する。releaseでは、版・コミット・未コミット状態・ビルド構成・同梱物で実際の候補を識別し、回帰の証拠・生成物・移行案内・実CLIの代表例・配布手順を手動で照合する。受け入れの判定者と保存先を計画に固定し、check.shの終了0だけで完了にしない。タグや公開の操作は別の明示の指示に従う。
+【決定】`scripts/check.sh` の引数なしはworkである。`--level work|stage|change|release` で水準を指定し、work/changeは変更から自動選択し、change は差分の有無にかかわらず `formal_exchange` と `advisories` も選ぶ。stageは `--only` を必須とし、releaseは分類せず、Rustの変更がなくても `formal_exchange`・`release_stack`・`advisories` を自動選択する。releaseでは、版・コミット・未コミット状態・ビルド構成・同梱物で実際の候補を識別し、回帰の証拠・生成物・移行案内・実CLIの代表例・配布手順を手動で照合する。check.shの終了0だけで完了にしない。
 
-`--base` の既定は `origin/yamagoe` だが、計画には完全なコミットIDを固定する。workは前の作業の取り込み、stageは段の開始、changeは改造の開始を使う。releaseは改造の開始版を表示するだけで、候補は別に識別する。自動選択は基準から現在の作業ツリーまでのステージ済み・未コミット・未追跡を含める。`git diff --name-only --no-renames <基準> --` と `git ls-files --others --exclude-standard` の重複を除き、削除と改名の旧パスも分類する。`BenitoiteFormal` へ移したパスは、作業ツリーに存在しなければ検査を選ばず、分類不能にもならない。無視したファイルを入力に使うなら計画と結果へ明記する。
+`--base` の既定は `origin/yamagoe` である。releaseは `--base` を表示するだけで、候補は別に識別する。自動選択は基準から現在の作業ツリーまでのステージ済み・未コミット・未追跡を含める。`git diff --name-only --no-renames <基準> --` と `git ls-files --others --exclude-standard` の重複を除き、削除と改名の旧パスも分類する。`BenitoiteFormal` へ移したパスは、作業ツリーに存在しなければ検査を選ばず、分類不能にもならない。
 
-`--test <統合テスト名>` はwork/stageで繰り返せる。tests_related・heap_local・stress_localへ同じ対象を渡し、一回のCargo呼び出しにまとめる。Rustの自動workで省略したtests_relatedは `cargo test --workspace --test '*'` とする。`*` は一つの引数としてCargoへ渡す。libだけに閉じる変更で統合テストを省くなら、理由と明示的な `--only` を計画へ書く。対象の存在は実行時のCargoが判断し、通常テストの件数は解析しない。
+`--test <統合テスト名>` はwork/stageで繰り返せる。tests_related・heap_local・stress_localへ同じ対象を渡し、一回のCargo呼び出しにまとめる。Rustの自動workで省略したtests_relatedは `cargo test --workspace --test '*'` とする。`*` は一つの引数としてCargoへ渡す。対象の存在は実行時のCargoが判断し、通常テストの件数は解析しない。
 
 | 指定 | 保つ意味・新しい制限 |
 |---|---|
@@ -341,28 +360,28 @@ API を呼ぶテストは、本番と同じ IO の実装で実行する。標準
 | `--test` | work・stageのtests_related・heap_local・stress_localだけに使う。水準なしの旧only/fullとの併用を拒否。存在しないターゲットは実行時にCargoが失敗し、check.shは検査失敗の1を返す。dry-runでは存在を確認しない |
 | `--base` | work/changeの自動選択だけがコミットの存在を検査する。旧only/full、新水準のonly、releaseでは表示だけ |
 | `--dry-run` | 計画表示だけで、ビルド・テスト・生成をしない。停止なら水準指定の有無によらず3。旧自動選択の「停止予告を出して0」の扱いは引き継がない |
-| `--none` | 設計者が不要と判断したときの明示指定。ほかの実行指定と併用しない |
+| `--none` | 検査を走らせないことの明示指定。ほかの実行指定と併用しない |
 
-【決定】指定の誤りは終了2とする。`--full` と `--level`、full/only/noneの相互併用、不正な水準、値の欠落、空のonly要素、重複した単一オプション、空・重複・不要なtest、stageのonly欠落、明示したtests_relatedや局所検査の対象欠落を含む。計画の指定を直し、設計者への選択の質問へ置き換えない。
+【決定】指定の誤りは終了2とする。`--full` と `--level`、full/only/noneの相互併用、不正な水準、値の欠落、空のonly要素、重複した単一オプション、空・重複・不要なtest、stageのonly欠落、明示したtests_relatedや局所検査の対象欠落を含む。
 
-自動分類の分類不能と基準不明は、検査を始めず `== stop:` を示して終了3とし、dry-runも同じとする。該当ファイルまたは基準を示し、設計者に当該水準の `--level … --only`（停止までに選んだ単位を案内し、分類不能のファイルに必要な単位を補う）、互換の `--full`・水準なしの `--only`、`--none`のどれにするかを尋ね、その答えに従う。既に計画で名指しされた検査はその指定で進める。通常の検査失敗と必要な道具の不在は1、選んだ検査の成功は0であり、水準全体の完了とは区別する。advisoriesは例外として、勧告あり・取得不能・道具不在を表示・記録して終了0、設定の誤り・実行器の不具合を終了1とする。
+自動分類の分類不能と基準不明は、検査を始めず `== stop:` を示して終了3とし、dry-runも同じとする。再実行には、当該水準の `--level … --only`（停止までに選んだ単位を並べ、分類不能のファイルに必要な単位を補う）、互換の `--full`・水準なしの `--only`、`--none`のどれかを使う。通常の検査失敗と必要な道具の不在は1、選んだ検査の成功は0であり、水準全体の完了とは区別する。advisoriesは例外として、勧告あり・取得不能・道具不在を表示・記録して終了0、設定の誤り・実行器の不具合を終了1とする。
 
-検査前に設計者へ種類を知らせ、計画と同じ基準・指定へ `--dry-run` を付けて確認する。長い検査・heap・全件の特殊構成は見込み時間も知らせる。dry-runはビルド・テスト・生成を行わず、水準・基準・変更数・検査名・完全なコマンド・構成・対象・理由・包含で省く検査・後の担当を表示する。分類しない指定では `changed files not classified` と表示する。見込み時間は検査ごとの固定値で、実行時も同じ選択を使う。
+dry-runはビルド・テスト・生成を行わず、水準・基準・変更数・検査名・完全なコマンド・構成・対象・理由・包含で省く検査・後の担当を表示する。分類しない指定では `changed files not classified` と表示する。見込み時間は検査ごとの固定値で、実行時も同じ選択を使う。
 
 #### 検査の実行単位と選択
 
 | 検査名 | 実行するもの・範囲 |
 |---|---|
 | fmt | `cargo fmt --all --check` |
-| lint_default | `cargo clippy --workspace --lib --bins --no-default-features --features gc-mark-sweep` と `cargo clippy --workspace --lib --tests --examples --no-default-features --features gc-mark-sweep`。先に dev-dependencies（`test-hooks`）なしでライブラリとバイナリを lint し、続いて src だけの変更でも tests と examples のコンパイルと lint を行う。benches は明示選択しない |
+| lint_default | `cargo clippy --workspace --lib --bins --no-default-features --features gc-mark-sweep,heap-safe` と `cargo clippy --workspace --lib --tests --examples --no-default-features --features gc-mark-sweep,heap-safe`。先に dev-dependencies（`test-hooks`）なしでライブラリとバイナリを lint し、続いて src だけの変更でも tests と examples のコンパイルと lint を行う。benches は明示選択しない |
 | lib_default | `cargo test --workspace --lib` |
 | tests_related | 上記の関係する統合テスト。未指定のworkは全統合ターゲット |
 | test_default_all | `cargo test --workspace --all-targets` |
-| test_heap_all | `cargo test --workspace --all-targets --no-default-features --features gc-mark-sweep,heap-verify` |
-| test_stress | `cargo test --workspace --lib --tests --no-default-features --features gc-mark-sweep,heap-verify,gc-stress` |
+| test_heap_all | `cargo test --workspace --all-targets --no-default-features --features gc-mark-sweep,heap-safe,heap-verify` |
+| test_stress | `cargo test --workspace --lib --tests --no-default-features --features gc-mark-sweep,heap-safe,heap-verify,gc-stress` |
 | doc_default | `cargo test --workspace --doc` |
-| lint_heap | `cargo clippy --workspace --all-targets --no-default-features --features gc-mark-sweep,heap-verify,alloc-stats` |
-| source_rules | `crates/*/src/` の仮置きの許可・unsafeの許可位置と、`benitoite-vm` 以外のクレートの根の `#![forbid(unsafe_code)]` の検査 |
+| lint_heap | `cargo clippy --workspace --all-targets --no-default-features --features gc-mark-sweep,heap-safe,heap-verify,alloc-stats` |
+| source_rules | `crates/*/src/` の仮置きの許可・unsafeの許可位置と、`benitoite-vm` 以外のクレートの根の `#![forbid(unsafe_code)]`、`unsafe` を書かないヒープの層の根の禁止の検査 |
 | crate_deps | `cargo tree --offline --locked -e normal -p benitoite-core --target all --prefix none --format '{p}'` で禁止した依存（`wasmtime`・`mio`・`signal-hook`・`ureq`・`rustls`・`rustix` と `wasmtime-`・`signal-hook-`・`ureq-`・`rustls-`・`rustix-` で始まるパッケージ）がないこと、`cargo tree --offline --locked -e normal,features -p benitoite-cli` で通常の CLI ビルドに `test-hooks` が有効にならないこと、および `cargo tree --offline --locked -e normal,dev,features -p benitoite-bench` で `benitoite-bench` に `test-hooks` が有効にならないことを照合する |
 | skill_generated | gen_skillによる既存の再生成照合 |
 | builtin_catalog_generated | 組み込みの関数の宣言の表を gen_builtin_catalog で再生成し、前後のファイルの内容のハッシュを照合する。内容が変わったら失敗とする |
@@ -380,7 +399,7 @@ API を呼ぶテストは、本番と同じ IO の実装で実行する。標準
 | release_stack | 名前の前置きで測定済みスタックの対象を release で一括実行。成功件数はちょうど 10 |
 | policy_selftest | `python3 -B scripts/check/test_policy.py`。中で `check.sh`・`check-heap.sh`・`fuzz-seed.sh`・`release/licenses.sh` に `bash -n` も行う |
 
-heap_local・stress_localは `--test` を必須とする。局所のlibテストは、計画に `cargo test --workspace --lib --no-default-features --features gc-mark-sweep,heap-verify <フィルタ>`（または `-p <クレート>`）とgc-stressを加えた構成を直接書く。`BenitoiteFormal` の `scripts/check-formal.sh` の全体も計画の直接のコマンドとする。処理系（language implementation）の作業ツリーの場所は `BENITOITE_REPO` で渡し、既定は `BenitoiteFormal` と並ぶ `../Benitoite` である。
+heap_local・stress_localは `--test` を必須とする。局所のlibテストは、`cargo test --workspace --lib --no-default-features --features gc-mark-sweep,heap-safe,heap-verify <フィルタ>` と、機能に gc-stress を加えた構成で直接走らせる。一つのクレートに限るとき、これらの機能を `--workspace` の代わりに受け付けるのは `-p benitoite-vm` だけである。`benitoite-vm` に依存するほかのライブラリのクレートは `heap-safe` を定めないので、`heap-safe` を選ぶ既定の機能を残し、`benitoite-vm` の機能を名指しする（例: `cargo test -p benitoite-std --lib --features benitoite-vm/heap-verify <フィルタ>`）。gc-stress の構成は、そのクレートの機能 `gc-stress` を加え、持たないクレートでは `benitoite-vm/gc-stress` を加える。`BenitoiteFormal` の `scripts/check-formal.sh` の全体も、`check.sh` の外で直接走らせる。処理系（language implementation）の作業ツリーの場所は `BENITOITE_REPO` で渡し、既定は `BenitoiteFormal` と並ぶ `../Benitoite` である。
 
 | 水準 | `--only` で許す検査名 |
 |---|---|
@@ -436,7 +455,7 @@ Rustのworkは生成元やspec印のパスを別に調べず、skill_generated�
 
 DBの既定の保存先へ書けない環境では`BENITOITE_ADVISORY_DB_PATH`、または補助実行器の`--db-path`へ書き込み可能な領域を指定できる。その場合だけ共通設定の写しへdb-pathを加え、二対象とも同じ写しを使う。原本は変更せず、差分と使用した設定を記録する。dry-runは二コマンドと指定されたDBの差し替えを表示し、道具もネットワークも呼ばない。
 
-【決定】change/releaseで新しい勧告が出た場合は、表示と結果への記録を行い、取りまとめが設計者へ報告する。検出を検査の不合格条件や受け入れの停止条件にせず、次の改造の最初の照合で、対応を組み込むかを設計者が判断する。勧告の有無によって他の検査の失敗を成功へ変えない。
+【決定】change/releaseで新しい勧告が出た場合は、表示と結果への記録を行う。検出を検査の不合格条件や受け入れの停止条件にしない。勧告の有無によって他の検査の失敗を成功へ変えない。
 
 #### 長い対象と方針の自己検査
 
@@ -456,20 +475,6 @@ DBの既定の保存先へ書けない環境では`BENITOITE_ADVISORY_DB_PATH`�
 
 #### 結果の保存と引用
 
-【決定】普通の作業は、基準のコミット、走らせたコマンド、終了状態（exit status）、外側の時間、計画からのずれと申し送りだけを記す。失敗した場合は原因と修正も残す。結果を引用するときに限り、以下の全欄を記録する。全比較の明示の再利用（後述）を除き、自動キャッシュは作らず、担当者が関係する入力の一致を判断する。結果は改造の `<小文字作業ID>/results.md`、段・改造・公開候補の集約は `results.md` に置く。
-
-| 記録する欄 | 必要な内容 |
-|---|---|
-| 対象の状態 | 基準の完全なコミットID、対象HEAD、差分の有無とファイル一覧。別の状態へ結果を引用するときだけ、未コミット差分と未追跡入力の内容のSHA-256も保存する。HEADだけで同一としない |
-| 検査の入力 | 関係するソース、テストと入力・期待値、生成元・生成物、設定、交換器・入力の一覧（manifest）、実行する道具の版またはハッシュ |
-| 実行 | 水準、正確なコマンドと構成・ターゲット・フィルタ、ツールチェーン、対象件数・成功/失敗/無視/対象外、終了状態（exit status）、外側の経過時間、環境の制限 |
-| 引用 | 元の結果の場所、以後の変更、影響しない理由、判断者と日付。引用できない場合は再実行する検査 |
-| 修正 | 初回の失敗、原因、修正、再実行。環境要因という推定を機能の成功で置き換えない |
-
-引用時はHEADと差分の有無・一覧を残し、別の状態へ引用するときは未コミット差分と未追跡入力のSHA-256も保存する。日本語訳でも実行例の抽出対象なら入力の変更である。標準ソース・Cargo設定・build.rs・文書例・生成物・期待位置・交換器・manifest等の変更が、どの検査を古くするかを確認する。影響を説明できない結果は引用しない。引用して省いた検査は計画に記し、必要な残りを `--only` で指定する。
-
-全比較の途中で失敗した場合は、成功した段と、失敗または未到達の段を区別する。修正後は、変更の影響を受ける段と未完の段を再確認し、既に成功した段は上の全欄によって引用する。再生成した入力の旧新のハッシュ、変更箇所、各段への影響を残す。全体の成功の判定が段の引用と再確認を合わせたものであれば、その範囲と判断を明記し、初回の全体の終了状態（exit status）を成功へ書き換えない。
-
 【決定】複数機の全比較の計画（版 2）は、部分・依存・道具・設定・期待だけを持ち、部分を走らせる機械を固定しない。操作者は `run-worker` に機械の名前（ふつうはホスト名）・同時数・部分を渡す。ビルドは段ごとに一つ置き、機械ごとに走らせて出力先の `machines/<機械の名前>/` に置く。ビルド以外の部分は依存にビルドを書かず、要るビルドを段から求めて同じ機械のビルドを使う。要るビルドは、段の道具の実行ファイルを作るビルドと、すべての段に共通の `lean-build` である。`lean-build`（既定のターゲットの `lake build`）は七つの Lean の実行ファイルを作り、その SHA-256 を記録する。段の台本が起動する実行ファイルは段の道具として宣言し、方針の自己検査が台本の中の参照と宣言を突き合わせる。理由: 宣言から漏れた実行ファイルも、同じ機械の今のビルドのものであることを `lean-build` の記録で照合できるようにするためである。`run-worker` は、要るビルドが無ければ先に走らせ、あれば今の実行ファイルの SHA-256 を記録と比べて使う。同じ出力先を二つの `run-worker` が同時に使わないよう、出力先に錠（`run-worker.lock`）を排他で作り、終わると消す。出力先に止めの印（`stop`）を置くと、走っている部分の終わりを待ち、起動しなかった部分を記録して終わる。`collect` は各機の出力先を一つの置き場へ重ね、中身の違う同じ名前の部分を断り、走らせ直した部分の試行の連鎖を、操作者が渡す原因と修正とともに記す。`collect` はすべての照合を写す前に元の場所で行い、断ったときは置き場を変えない。錠の残る出力先は集めない。ビルドの試行の連鎖には、同じ機械の名前と node の失敗の試行だけを付ける。機械を替えた走らせ直しは資源の失敗に限らず、原因の記録があれば判定の失敗の後の試行も採る。失敗の試行と原因は連鎖に残る。合成の結果の `attemptP1Violations` は、失敗の試行の P1 の違反の行（Rust が受理し、必要な交換を完了した Lean が拒否した program の行）を部分と試行ごとに記し、`merge` と `compare-results` がその数を表示する。走らせ直しを採っても、違反が合成の要約から消えないようにするためである。理由: その時点の各機の作業の状況に応じて、部分を走らせる機械を変えられるようにするためである。
 
 比較用 CLI のビルドは、通常の Cargo の出力先の下の `formal-cli/` を使う。応答器のビルドと専用の Rust の証明・検査の段（`proof-rust-build`・`proof-rust-clippy`・`proof-rust-test`・`formal-check-test`）は `formal-exchange/` を使う。書き出しの 6 段（`desugar-export`・`desugar-export-programs`・`interval-export-identity`・`interval-export-manifest`・`interval-export-range`・`interval-export-vm`。いずれも `--features formal-exchange` を付けて走らせる）は通常の Cargo の出力先を使う。理由: テストと書き出しの実行順によって比較用の `benitoite` が張り替わると、部分が使う実行ファイルの SHA-256 がビルドの記録と一致しなくなるためである。
@@ -484,7 +489,7 @@ macOS の `peakRssBytes` は従来どおり `wait4` の `ru_maxrss`（待った�
 
 【決定】全比較（`BenitoiteFormal` の `scripts/check-formal.sh`）は、`reuse-plan` に前回の計画と部分結果を渡したときに限り、鍵の一致した表層の入力と段について、Lean の比較を走らせずに前回の成功した部分の生の証拠を写す。指定しなければ、全部分を今の計画で走らせる。全件の書き出し（`prepare`）、ビルド、Rust で走る段は再利用せず毎回走らせる。理由: Rust の一部を直すたびに全部分をやり直すと複数機で約1時間かかり、交換の資料と Lean の実行ファイルが同じ入力の判定は前回と変わらないためである。
 
-【決定】改造の途中の区切りでは、前回の結果を写した入力・段を含む合成の成功を全比較の成功として数える。改造の最終の関係状態（改造の完了・公開の候補）では写さず、全部分をそのとき走らせる。最終の関係状態の合成と再読は `--final` を付けて走らせ、再利用の一覧の指定と、写した部分・入力を含む結果を断る。前回の結果を写した合成の成功は、関係状態が同じでも、最終の関係状態の全比較として引用しない。理由: 途中の修正の後の比較の時間を減らし、最終の状態では全件をそのとき走らせた証拠を残すためである。
+【決定】`--final` を付けた合成と再読は、再利用の一覧の指定と、写した部分・入力を含む結果を断る。理由: 途中の修正の後の比較の時間を減らし、最終の状態では全件をそのとき走らせた証拠を残すためである。
 
 | 対象 | 鍵の要素 |
 |---|---|
@@ -515,20 +520,14 @@ macOS の `peakRssBytes` は従来どおり `wait4` の `ru_maxrss`（待った�
 | 対象の状態 | 今の HEAD と差分は計画、前回の HEAD・未コミット差分・未追跡入力は再利用の一覧の `previous` と合成の出力の `reuse/` |
 | 検査の入力 | 入力と段ごとの鍵の要素（再利用の一覧、表層の部分の報告の `reused`） |
 | 実行 | 写した段の `reuse-adoption.json` の機械と道具の SHA-256、表層の部分の報告の応答の出し直しの起動と終了 |
-| 引用 | 元の結果の場所は前回の計画の SHA-256・部分の ID・部分の SHA-256。影響しない理由は鍵の各要素の一致。以後の変更は、取りまとめが改造の `results.md` に `git diff --stat <前回の HEAD> <今の HEAD>` で記す。判断者と日付も取りまとめが `results.md` に記す。合成の判断の欄は既定で `merge` であり、人の判断者を表さない |
+| 引用 | 元の結果の場所は前回の計画の SHA-256・部分の ID・部分の SHA-256。影響しない理由は鍵の各要素の一致。合成の判断の欄は既定で `merge` であり、人の判断者を表さない |
 | 修正 | 写せずに走らせた入力・段と理由（表層の部分の報告の `reuseFallbacks`、別機の出力の `worker-<機械の名前>-reuse-fallbacks.json`） |
 
-改造の `results.md` には、写した入力と段の数と、再利用の一覧の SHA-256 も記す。使い方の手順は [`BenitoiteFormal` の README-ja.md「前回の結果の再利用」](https://github.com/tecogonaz0439/BenitoiteFormal/blob/v0.0.15/README-ja.md#前回の結果の再利用)に置く。再利用を初めて使う改造では、全部やり直した結果と `compare-results --strict-raw` で行・件数・生の資料を比べ、終了 0 を受け入れの条件とする。比べないのは、ログ、子の起動の記録（`surface-report.json`）、依存の照合値（`dependencies.json`）、段の失敗の記録（`stage-failure.json`）、再利用の記録と、経過時間と最大常駐量の欄（名前が `Nanos` で終わる欄と、`seconds`・`outerSeconds`・`elapsed_seconds`・`maxRssBytesAuxiliary`・`peakRssBytes`。生の資料に現れた場合）である。部分の記録（`part.json`）は生の資料に入らないので、その `environment`（`memoryLimitBytes`・`peakRssBytes`・機械の名前など）は比べない。上限の値は計画の設定にあり、計画の SHA-256 の比較で同じになる。標準出力の欄（`stdout`）は、JSON として開いて経過時間の欄だけを除く。置き場のパスを `<results>` に替えるのは、パスの欄（起動の引数 `argv`・`command`、区間の manifest の `directories`、資料の参照の `path`）の文字列のうち、部分の ID の前が、その部分の実際の置き場（部分の起動の `--output` の親と、子の起動の記録の絶対パス）であるものだけである。それ以外の文字列は書き換えない。生の JSON の中の資料の参照は、大きさと SHA-256 とパスの末尾が一致する資料を部分の資料から引き、参照先を比べる資料なら参照先の部分とパスを比べ、比べない資料なら比べずにその数（`excludedReferences`）を報告する。参照先が見つからない参照は、大きさと SHA-256 をそのまま比べる。理由: 置き場の違いだけを除き、照会・証明書（proof certificate）・入力の文字列や参照先の違いを隠さないためである。
+使い方の手順は [`BenitoiteFormal` の README-ja.md「前回の結果の再利用」](https://github.com/tecogonaz0439/BenitoiteFormal/blob/v0.0.15/README-ja.md#前回の結果の再利用)に置く。`compare-results --strict-raw` は行・件数・生の資料を比べる。比べないのは、ログ、子の起動の記録（`surface-report.json`）、依存の照合値（`dependencies.json`）、段の失敗の記録（`stage-failure.json`）、再利用の記録と、経過時間と最大常駐量の欄（名前が `Nanos` で終わる欄と、`seconds`・`outerSeconds`・`elapsed_seconds`・`maxRssBytesAuxiliary`・`peakRssBytes`。生の資料に現れた場合）である。部分の記録（`part.json`）は生の資料に入らないので、その `environment`（`memoryLimitBytes`・`peakRssBytes`・機械の名前など）は比べない。上限の値は計画の設定にあり、計画の SHA-256 の比較で同じになる。標準出力の欄（`stdout`）は、JSON として開いて経過時間の欄だけを除く。置き場のパスを `<results>` に替えるのは、パスの欄（起動の引数 `argv`・`command`、区間の manifest の `directories`、資料の参照の `path`）の文字列のうち、部分の ID の前が、その部分の実際の置き場（部分の起動の `--output` の親と、子の起動の記録の絶対パス）であるものだけである。それ以外の文字列は書き換えない。生の JSON の中の資料の参照は、大きさと SHA-256 とパスの末尾が一致する資料を部分の資料から引き、参照先を比べる資料なら参照先の部分とパスを比べ、比べない資料なら比べずにその数（`excludedReferences`）を報告する。参照先が見つからない参照は、大きさと SHA-256 をそのまま比べる。理由: 置き場の違いだけを除き、照会・証明書（proof certificate）・入力の文字列や参照先の違いを隠さないためである。
 
 【方針】全比較の計画・部分・合成・再読（`verify`）・再利用が使う識別は、`BenitoiteFormal` の作業ツリーの状態だけを照合する。照合するのは、計画と部分に記す `HEAD`・未コミット差分・未追跡入力、`reuse-plan` が作る再利用の鍵の追跡ファイルの SHA-256 の一覧、計画の版である。交換の資料の SHA-256 は処理系（language implementation）の書き出しの中身を反映するが、処理系（language implementation）の `HEAD`・未コミット差分・未追跡入力は記録も照合もしない。このため、この識別を両方のリポジトリを照合する形に作り直すまで（docs/todo の TODO-377・TODO-382）、全比較の結果を受け入れに使わない。すなわち、引用せず、途中の区切りでも最終の関係状態でも全比較の成功と数えない。理由: 処理系（language implementation）だけが変わった状態に、`BenitoiteFormal` の状態が一致することを理由に結果を引用できてしまうためである。
 
-【決定】改造の文書を保管先へ移す前に、最終の関係状態の全比較と受け入れの確認を終える。差分が文書の移動、参照と証拠の指紋の更新、移動の確認の記録に限られるなら、移動後に全比較を走らせ直さない。比較の入力、実行するコード、道具、設定が変わらず、移動先で証拠と承認の参照を解決しても、すべての期待の鍵・判定・承認が変わらないことを確かめる。元の実行記録は実際に用いた版と計画に結び付けたまま残し、移動の確認は移動のコミットに別に記録する。条件を満たさない場合は差を解消し、保管する前に受け入れを確定する。
-
-理由: 文書を移すと、比較の判定が変わらなくてもパスと指紋は変わりうる。移動の確認を別に記録することで、実際に走らせた内容の証拠を保てる。
-
 範囲の交換の比較では、比較前に固定した実ソース・手書きの期待値・SHA-256 の一覧と、実際の書き出し・報告・全入力の一覧を分けて保存する。期待値を Rust または Lean の出力から生成しない。不一致の後に期待値だけを差し替えず、初稿・失敗・入力の訂正と理由を残す。補助の観測値に関する期待の誤りも隠さず、必須判定の鍵・添字・拒否理由など、実際に一致した契約と区別する。群ごとの非 Top 件数は書き出しの候補の欄を除いて照合し、候補だけ非 Top で本体が全 Top へ退行した場合を成功にしない。
-
-ビルドキャッシュと検査の証拠を区別し、生ログをtarget/やwork/に置いても、引用に要る状態・コマンド・件数・結論は追跡する文書へ残す。コミットだけが変わり意味上の入力が同じなら回帰の結果を引用できるが、ビルド情報・版・同梱物は実際の公開候補で確認する。
 
 | 検査 | 道具 | 確かめること |
 |---|---|---|
@@ -538,10 +537,10 @@ macOS の `peakRssBytes` は従来どおり `wait4` の `ru_maxrss`（待った�
 | 言語仕様の例 | `benitoite-cli` の `tests/spec_examples.rs`（後述の「言語仕様の例の検査」） | 言語仕様の例が、初回リリース版（first release）の文法の全体で読める |
 | 仕様の項目の集計 | `tools/spec-coverage/` の自己テストと本番の集計 | ゴールデンテスト（golden test）と仕様の節の対応を集計する道具（後述の「受け入れ例と仕様の項目の対応」）が正しく動き、テストの印が実在する節を指し、完了条件の索引に欠けがない |
 | 回収の強制 | `cargo test` を機能 `gc-stress` で実行する（後述の「ヒープとランタイムの確かめ方（初回リリース版）」） | 安全点（safepoint）ごとに必ず回収する設定でも、テストが通る |
-| 既定の構成の lint | 新水準の `lint_default` と互換指定の `rust` の両方: `cargo clippy --workspace --lib --bins --no-default-features --features gc-mark-sweep` と `cargo clippy --workspace --lib --tests --examples --no-default-features --features gc-mark-sweep` | `heap-verify` のない側のコードにも lint を掛ける。先に `test-hooks` なしでライブラリとバイナリを確かめ、続いて tests と examples のコンパイルと lint を行う |
-| 既定の構成のライブラリのテスト | `lib_default`: `cargo test --workspace --lib`。互換の `default_lib`: `cargo test --workspace --lib --no-default-features --features gc-mark-sweep` | 既定の構成（機能 `gc-mark-sweep` だけ）でも、ライブラリのテストが通る。Rust の work では `lib_default`、change では `test_default_all` に含める。旧名 `default_lib` は互換の only/full で保持し、長いテストは含めない |
+| 既定の構成の lint | 新水準の `lint_default` と互換指定の `rust` の両方: `cargo clippy --workspace --lib --bins --no-default-features --features gc-mark-sweep,heap-safe` と `cargo clippy --workspace --lib --tests --examples --no-default-features --features gc-mark-sweep,heap-safe` | `heap-verify` のない側のコードにも lint を掛ける。先に `test-hooks` なしでライブラリとバイナリを確かめ、続いて tests と examples のコンパイルと lint を行う |
+| 既定の構成のライブラリのテスト | `lib_default`: `cargo test --workspace --lib`。互換の `default_lib`: `cargo test --workspace --lib --no-default-features --features gc-mark-sweep,heap-safe` | 既定の構成（機能 `gc-mark-sweep` と `heap-safe`）でも、ライブラリのテストが通る。Rust の work では `lib_default`、change では `test_default_all` に含める。旧名 `default_lib` は互換の only/full で保持し、長いテストは含めない |
 | 仮置きの許可の残り | `scripts/check.sh` の中の検査 | `crates/*/src/` の `todo!()` のないファイルに、`AGENTS.md` の `todo!()` の仮置きのための許可が残っていない |
-| `unsafe_code` の語の場所 | `scripts/check.sh` の `check_unsafe_allows` | `source_rules`（互換指定では `rust`）で、`benitoite-vm` 以外のクレートの根（`crates/*/src/lib.rs` と `crates/benitoite-cli/src/main.rs`）に `#![forbid(unsafe_code)]` の 1 行があること、およびそれ以外の `unsafe_code` を含むファイルが `crates/benitoite-vm/src/runtime/heap/core.rs`・`crates/benitoite-vm/src/runtime/heap/core/` の直下の Rust ファイル・`crates/benitoite-cli/tests/call_allocations.rs` に限られることを確かめ、欠落や外れたファイルと当たった行番号を示す。語を単語として探すので、許す一覧の外ではコメントにもこの語を書かない。子のモジュール（module）への属性の継承や、`#[path]` で指定した子のファイルの場所は確かめない |
+| `unsafe_code` の語の場所 | `scripts/check.sh` の `check_unsafe_allows` | `source_rules`（互換指定では `rust`）で、二種類の場所を分けて確かめる。禁止の行のほかにこの語を書いてよいファイル（許可の例外）は、`crates/benitoite-vm/src/runtime/heap/core.rs`・`crates/benitoite-vm/src/runtime/heap/core/` の直下の Rust ファイル・`crates/benitoite-cli/tests/call_allocations.rs` に限る。`#![forbid(unsafe_code)]` の行を書くファイルは、`benitoite-vm` 以外のクレートの根（`crates/*/src/lib.rs` と `crates/benitoite-cli/src/main.rs`）と、`unsafe` を書かないヒープの層（`crates/benitoite-vm/src/runtime/heap/safe/`。機能 `heap-safe` で選ぶ既定のヒープ）である。クレートの根には、その行が 1 行あり、この語を含むほかの行が無いことを求める。ヒープの層は許可の例外に含まない。根の `mod.rs` には、空行とコメント（行コメントと、入れ子を含むブロックコメント。ブロックコメントを閉じた行の残りは空白だけとし、同じ行に二つ目のコメントを書いても失敗になる）の後の最初の行として、ちょうど `#![forbid(unsafe_code)]` の行が要り、層の下でこの語を含む行は `#![forbid(unsafe_code)]` の行だけを認めるので、禁止を緩める属性（`allow`・`expect` など）は失敗になる。VM のヒープのモジュールがある木で層が欠けたときも失敗にする。欠落や外れたファイルと当たった行番号を示す。語を単語として探すので、これらのファイルの外ではコメントにもこの語を書かない。子のモジュール（module）への属性の継承や、`#[path]` で指定した子のファイルの場所は確かめない。確かめは文字列の検索で行い、Rust の構文を解析しない |
 | Skill の生成物 | `cargo run -p benitoite-cli --example gen_skill` | 同梱の Agent Skill の生成物が、構文の章・標準ライブラリのソース（standard library source）・診断（diagnostic）の表から作り直したものと一致する |
 | 組み込みの関数の宣言の表の生成物 | `cargo run -p benitoite-std --example gen_builtin_catalog` | 宣言の表は `PARTS` の順に、番号に対応する名前・権限・引数の数を記録する。再生成してもファイルの内容が変わらない |
 | 依存のライセンス | cargo-deny の licenses の検査と許可する一覧の比較 | `scripts/release/about.toml` の `accepted` が `deny.toml` の `[licenses]` の `allow` と同じ並びであることと、依存するクレートのライセンスが、許可したライセンスの一覧に入っている（[cargo-deny](https://embarkstudios.github.io/cargo-deny/checks/licenses/index.html)） |
@@ -552,7 +551,7 @@ macOS の `peakRssBytes` は従来どおり `wait4` の `ru_maxrss`（待った�
 
 | lint | 検出するもの | 誤りにする理由 |
 |---|---|---|
-| `unsafe_code`（rustc。`deny` にする） | `unsafe` のブロックなど | 水準を `deny` にし、`benitoite-vm` 以外のクレートの根（`lib.rs` と CLI の `main.rs`）には `#![forbid(unsafe_code)]` を書く。処理系（language implementation）の本体ではヒープの内部の層（`crates/benitoite-vm/src/runtime/heap/core.rs` と `crates/benitoite-vm/src/runtime/heap/core/` の直下の Rust ファイル）でだけ `#[allow(unsafe_code)]` を書く。テストでは、確保を数える確保器（`crates/benitoite-cli/tests/call_allocations.rs`）にだけ書く。許す箇所は `AGENTS.md` の `#[allow]` を書いてよい箇所の表に載せる。`scripts/check.sh` は `unsafe_code` の語を書いたファイルの場所と、`benitoite-vm` 以外のクレートの根の `#![forbid(unsafe_code)]` の有無を確かめる。振り分けのループで範囲の確かめを省くための `unsafe` は許さない（[仮想機械](../02-impl/02-08-vm.md)） |
+| `unsafe_code`（rustc。`deny` にする） | `unsafe` のブロックなど | 水準を `deny` にし、`benitoite-vm` 以外のクレートの根（`lib.rs` と CLI の `main.rs`）には `#![forbid(unsafe_code)]` を書く。処理系（language implementation）の本体では、機能 `heap-safe` を外した構成のヒープの内部の層（`crates/benitoite-vm/src/runtime/heap/core.rs` と `crates/benitoite-vm/src/runtime/heap/core/` の直下の Rust ファイル）でだけ `#[allow(unsafe_code)]` を書く。テストでは、確保を数える確保器（`crates/benitoite-cli/tests/call_allocations.rs`）にだけ書く。許す箇所は `AGENTS.md` の `#[allow]` を書いてよい箇所の表に載せる。`unsafe` を書かないヒープの層（`crates/benitoite-vm/src/runtime/heap/safe/`。機能 `heap-safe` の既定のヒープ）は許す箇所ではなく、根の `mod.rs` に `#![forbid(unsafe_code)]` を書き、層の下では禁止を緩める属性を書かない。`scripts/check.sh` は `unsafe_code` の語を書いたファイルの場所と、`benitoite-vm` 以外のクレートの根の `#![forbid(unsafe_code)]` の有無を確かめる。振り分けのループで範囲の確かめを省くための `unsafe` は許さない（[仮想機械](../02-impl/02-08-vm.md)） |
 | `wildcard_enum_match_arm` | 列挙型の `match` での `_` の分岐 | 構文木・値・命令の種類を加えたときに、処理の漏れを型の検査で見つけるため（[実装言語の比較](../08-appendix/08-01-implementation-language-comparison.md)） |
 | `unwrap_used`・`expect_used` | `Option`・`Result` の `unwrap`・`expect` | 失敗を panic にせず、`Result` で扱うため |
 | `panic`・`todo`・`unimplemented` | `panic!`・`todo!`・`unimplemented!` | panic は処理系の不具合（internal error）に限る（[ランタイム](../02-impl/02-09-runtime.md)の「panic 境界」）。作りかけの箇所を残さない |
@@ -576,26 +575,24 @@ macOS の `peakRssBytes` は従来どおり `wait4` の `ru_maxrss`（待った�
 
 【決定】ワークスペースの `Cargo.toml` の `[profile.dev.package]` で Cranelift・Wasmtime と関連する解析クレートの `opt-level` を 2 にする。理由: debug のビルドでも大きな WASM コンポーネント（component）の検査を短時間で終えるためである。
 
-【方針】道具では確かめにくい規約は、AGENTS.md の「実装の規約」に書き、実装を確かめるときに読む。
+【方針】道具では確かめにくい規約は、AGENTS.md の「実装の規約」に書く。
 
 - 言語の値は、ランタイムのヒープの公開の層の関数を通して作る（[ランタイム](../02-impl/02-09-runtime.md)の「メモリの管理」）。
 - 利用者のプログラムの大きさや深さに比例して、処理系（language implementation）の再帰を深くしない。構文解析器の入れ子の深さの上限（[字句解析器と構文解析器](../02-impl/02-03-frontend.md)の「入れ子の深さ」）の内側で再帰するか、明示の積み重ねを使う（[仮想機械](../02-impl/02-08-vm.md)）。
-- 依存するクレートは、設計者が認めたものに限る。外部のコードを写さない。使う場合は出典とライセンスを記録する。
-
-【方針】実装を確かめるときは、道具で確かめにくい点を、決まった観点の一覧で読む。一覧には、`#[allow]` とその理由、`as` による数値の変換、誤りを文字列で表している箇所、示した型から外れた箇所を含める。【決定】処理系（language implementation）は LLM が実装し、オーケストレータの Claude Code がすべての作業を確かめる。実装を担う LLM は、自分の作業のレビューに加わらない。
+- 外部のコードを写さない。使う場合は出典とライセンスを記録する。
 
 【方針】命名、コメント、モジュール（module）の分け方など、型と道具とテストで決めにくい書き方の規約は、リポジトリの AGENTS.md の「実装の規約」の節に書く。会話ごとのプロンプトに頼らず、どの LLM とハーネス（harness）も同じ規約を読むようにするためである。
 
 ### ヒープとランタイムの確かめ方（初回リリース版）
 
-【決定】ヒープのモジュール（module）の `unsafe` と、タスク（task）とリソース（resource）の状態の扱いは、次のテストで確かめる。検査時期は前述の四水準と例外の表に従う。ヒープの不変条件の変更は、局所の既定・heap-verify・gc-stress と必要な長い対象・`scripts/check-heap.sh` を次の作業の前提にする前に通す。VM 等で安全点（safepoint）を越える値を変える場合も局所の特殊構成を加える。nightly の Miri と到達可能性の長い比較は `check-heap.sh` に置く。heap/ のパスからは work/change の `heap_checks` を自動で選ぶが、コメントだけの変更は理由を記し、計画に明示して絞れる。最後の関係状態への成功を引用できれば反復しない。GitHub Actions は使わない。
+【決定】ヒープのモジュール（module）の `unsafe` と、タスク（task）とリソース（resource）の状態の扱いは、次のテストで確かめる。検査時期は前述の四水準と例外の表に従う。ヒープの不変条件の変更は、局所の既定・heap-verify・gc-stress と必要な長い対象・`scripts/check-heap.sh` を通す。VM 等で安全点（safepoint）を越える値を変える場合も局所の特殊構成を加える。nightly の Miri と到達可能性の長い比較は `check-heap.sh` に置く。heap/ のパスからは work/change の `heap_checks` を自動で選ぶが、コメントだけの変更は明示して絞れる。最後の関係状態への成功を引用できれば反復しない。GitHub Actions は使わない。`scripts/check.sh` のヒープの構成（既定の構成の lint とライブラリのテスト、`lint_heap`、`test_heap_all`、`test_stress`、`heap_local`、`stress_local`）は、既定のヒープ（機能 `heap-safe`）を試す。`heap-safe` を外して建てる `unsafe` を使う内部の層は、`scripts/check-heap.sh` の三つの検査（mark-sweep の Miri、対象ごとの確保の Miri、到達可能性の長い比較）だけで試す。三つとも `-p benitoite-vm --no-default-features` で走らせる。
 
 | 確かめること | テストの種類 |
 |---|---|
 | ヒープのモジュール（module）と小さな VM のプログラムに未定義動作がない | ヒープの単体テスト（`runtime::heap::`）と代表的な VM の Miri テスト（`crates/benitoite-vm/tests/miri.rs` の `miri_tests::`）を Miri で実行する（`-p benitoite-vm --lib --test miri -- runtime::heap:: miri_tests::`）。Miri で動かせないテストは理由を添えて除く。VM のテストは、ヒープの `unsafe` のコードを VM の使い方で通す代表の形を選んだものだけを走らせ、別のスクリプトの全体を 10 分以内に収める |
 | 根（root）の数え漏れがない | 回収の強制。安全点（safepoint）ごとに必ず回収する設定で、ゴールデンテスト（golden test）と差分テスト（differential testing）を走らせる。長さに比例した生きている構造を持ち、安全点（safepoint）ごとに辿ると二次の時間になって終わらないケース（5 万要素のリストなど）は、実行器の中の一覧に名前で書いて回収の強制のビルドでだけ除き、除いた名前を示す |
-| ヒープの形が壊れていない | 機能 `heap-verify` の構成でのヒープの検証器。解放した領域を毒で埋める。値に確保の世代を持たせ、参照を作る前に生存を確かめる。文字列の対象を借りるときに UTF-8 として正しいかを確かめる |
-| 既定の構成でもライブラリのテストが通る | 機能 `gc-mark-sweep` だけ（`heap-verify` なし）のライブラリのテスト。work の `lib_default`、change の `test_default_all` で走らせる。水準なしの互換指定では `default_lib` を保つ |
+| ヒープの形が壊れていない | 両方の層の、機能 `heap-verify` の構成でのヒープの検証器。回収の前と後に、生きている対象の種類と長さが確保したときと合うこと、生きている対象の課金の合計が今のヒープの量と等しいこと、根と生きている対象からの参照が生きている対象を指すことを確かめる。`unsafe` を使う層では、`heap-verify` がさらに、解放した領域を毒で埋め、値に確保の世代を持たせて参照を作る前に生存を確かめ、文字列の対象を借りるときに UTF-8 として正しいかを確かめる。既定の層（`heap-safe`）は、どの構成でも読み出しのたびに確保の世代を照合し、`heap-verify` を加えても値を 16 バイトに保ち、文字列の中身を `Box<str>` に持ち、解放した対象を毒で埋めない |
+| 既定の構成でもライブラリのテストが通る | 既定の機能 `gc-mark-sweep` と `heap-safe`（`heap-verify` なし）のライブラリのテスト。work の `lib_default`、change の `test_default_all` で走らせる。水準なしの互換指定では `default_lib` を保つ |
 | 回収しない区間の外へ値を持ち出せない。別の実行のヒープの値を混ぜられない。作業用のスレッド（worker thread）へ値を渡せない | work の heap は doc_default でコンパイルの失敗のテストも行う。根（root）の保存領域を通して別のヒープの値を混ぜる誤りは、保存した値のヒープの番号の比較（すべてのビルド）の単体テスト |
 | 回収が、到達できる対象を残し、到達できない対象を除く | 確保・参照の書き換え・根（root）の追加と削除を無作為に組み合わせ、独立に計算した到達可能性と比べるテスト |
 | タスク（task）の状態とリソース（resource）の状態の組み合わせごとの遷移（[ランタイム](../02-impl/02-09-runtime.md)の「リソースの追跡」） | 段ごとの単体テスト（VM のスケジューラ（scheduler）とランタイム）。取り消しと完了の順序を入れ替えて、返却と解放（release）が一度ずつ行われることを確かめる |

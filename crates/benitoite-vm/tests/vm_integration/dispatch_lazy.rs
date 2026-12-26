@@ -71,9 +71,12 @@ fn stopping_a_lazy_body_restores_before_and_preserves_its_captures() {
         let func = ctx
             .alloc_fields(FieldsKind::Func, body.0, &[capture])
             .unwrap();
-        let lazy = ctx.alloc_host(LazyState::Before {
-            body: ctx.new_slot(func),
-        });
+        let lazy = {
+            let held = LazyState::Before {
+                body: ctx.new_slot(func),
+            };
+            ctx.alloc_host(held)
+        };
         ctx.store(&mut vm.state.segment_mut().unwrap().regs[0], lazy);
         notify_collect(&mut vm.state, ctx);
         ctx.new_slot(lazy)
@@ -174,11 +177,14 @@ fn update_unwind_obeys_every_cause_and_rejects_non_evaluating_states() {
             } else {
                 vec![]
             };
-            let lazy = ctx.alloc_host(LazyState::Evaluating {
-                body: ctx.new_slot(body),
-                by: rt.current_task,
-                waiters,
-            });
+            let lazy = {
+                let held = LazyState::Evaluating {
+                    body: ctx.new_slot(body),
+                    by: rt.current_task,
+                    waiters,
+                };
+                ctx.alloc_host(held)
+            };
             let slot = ctx.new_slot(lazy);
             assert!(matches!(
                 unwind::unwind_update(
@@ -251,14 +257,20 @@ fn a_hundred_thousand_lazies_stop_at_the_vm_stack_limit() {
     };
     let mut vm = vm(&program, config);
     vm.heap.epoch(|ctx| {
-        let mut lazy = ctx.alloc_host(LazyState::Done {
-            value: ctx.new_slot(Value::Unit),
-        });
+        let mut lazy = {
+            let held = LazyState::Done {
+                value: ctx.new_slot(Value::Unit),
+            };
+            ctx.alloc_host(held)
+        };
         for _ in 0..100_000 {
             let func = ctx.alloc_fields(FieldsKind::Func, body.0, &[lazy]).unwrap();
-            lazy = ctx.alloc_host(LazyState::Before {
-                body: ctx.new_slot(func),
-            });
+            lazy = {
+                let held = LazyState::Before {
+                    body: ctx.new_slot(func),
+                };
+                ctx.alloc_host(held)
+            };
         }
         ctx.store(&mut vm.state.segment_mut().unwrap().regs[0], lazy);
         notify_collect(&mut vm.state, ctx);
@@ -313,14 +325,20 @@ fn force_rejects_invalid_values_and_checks_limits_before_starting_evaluation() {
             let func = ctx.alloc_fields(FieldsKind::Func, body.0, &[]).unwrap();
             let value = match case {
                 "not lazy" => Value::Unit,
-                "self evaluation" => ctx.alloc_host(LazyState::Evaluating {
-                    body: ctx.new_slot(func),
-                    by: vm.state.current_task,
-                    waiters: vec![],
-                }),
-                _ => ctx.alloc_host(LazyState::Before {
-                    body: ctx.new_slot(func),
-                }),
+                "self evaluation" => {
+                    let held = LazyState::Evaluating {
+                        body: ctx.new_slot(func),
+                        by: vm.state.current_task,
+                        waiters: vec![],
+                    };
+                    ctx.alloc_host(held)
+                }
+                _ => {
+                    let held = LazyState::Before {
+                        body: ctx.new_slot(func),
+                    };
+                    ctx.alloc_host(held)
+                }
             };
             ctx.store(&mut vm.state.segment_mut().unwrap().regs[0], value);
         });

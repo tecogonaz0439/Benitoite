@@ -73,7 +73,10 @@ mod vm_integration {
     pub(crate) mod dispatch_tasks_io_output;
     pub(crate) mod dispatch_traits;
     pub(crate) mod dispatch_unwinding;
+    #[cfg(feature = "heap-safe")]
+    pub(crate) mod heap_safe;
     pub(crate) mod miri_helpers;
+    pub(crate) mod profile;
     pub(crate) mod runtime_assert;
     pub(crate) mod runtime_io;
     pub(crate) mod runtime_report;

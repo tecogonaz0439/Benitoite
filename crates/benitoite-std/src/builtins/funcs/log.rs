@@ -43,7 +43,8 @@ builtin! {
     /// 既定処理と明示テキストハンドラが共有する純粋な整形。
     name = "Log.formatRecord",
     pure fn format(ctx, record: Value<'e>) -> Value<'e> {
-        ctx.alloc_str_buf(format_record(&ctx, record, "Log.formatRecord")?)
+        let text = format_record(&ctx, record, "Log.formatRecord")?;
+        ctx.alloc_str_buf(text)
     }
 }
 

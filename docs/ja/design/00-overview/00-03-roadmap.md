@@ -1,6 +1,6 @@
 # ロードマップ
 
-> この文書は、[英語版](../../../design/00-overview/00-03-roadmap.md)（`docs/design/00-overview/00-03-roadmap.md`）の日本語の訳である。訳の元: 英語版 `docs/design/00-overview/00-03-roadmap.md`（blob `330034ca489827ce24bf77a146c6bc9beee323ec`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/00-overview/00-03-roadmap.md)（`docs/design/00-overview/00-03-roadmap.md`）の日本語の訳である。訳の元: 英語版 `docs/design/00-overview/00-03-roadmap.md`（blob `9800da888af8b03f11231e1334f3a4f6adad3da6`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -127,5 +127,3 @@
 ### 設計から実装までの分担と進め方
 
 【決定】処理系（language implementation）は LLM が実装する。設計者は処理系（language implementation）を手で実装せず、LLM が書いた実装を読み、必要なときに実装の理由を LLM に質問して学ぶ（[目的と設計原則](00-01-goals.md)）。設計書と実装が食い違ったら、言語仕様を正として実装を直すか、設計書を改める。
-
-【決定】実装プラン（implementation plan）と処理系（language implementation）のソースコードは、設計書と同じリポジトリに置く。

@@ -1,14 +1,14 @@
 # 版どうしの性能比較
 
-`run.py` は任意のコミットを同じ入力で交互に測る。Python 3.9 以降の標準ライブラリ、git、Cargo、rustc を使う。他の言語との比較は親の `run.py` に残す。実時間には公開 CLI の起動・検査・実行・終了を含み、入力生成とビルドは含めない。本測定の前に所要時間を示し、benchmark スキルに従って静かな計算機の条件と設計者の了承を得る。
+`run.py` は任意のコミットを同じ入力で交互に測る。Python 3.9 以降の標準ライブラリ、git、Cargo、rustc を使う。他の言語との比較は親の `run.py` に残す。実時間には公開 CLI の起動・検査・実行・終了を含み、入力生成とビルドは含めない。本測定の前に所要時間を示し、benchmark スキルに従って静かな計算機の条件を整える。
 
 ## 段の選び方
 
-| 段 | 使う場面 | 見込み時間（ビルドは別） | 内容 |
-|---|---|---|---|
-| short | 通常の改造の末。性能に関わる改造では必須、それ以外は任意 | ビルドを使い回せる状態で15分以内 | 開始版と候補の2状態、全族の代表点、既定5標本。退行の疑いと判定不能を一覧にする |
-| targets | 性能目標を約束した改造 | 目標ファイルによる | JSON が名指しする点と式の参照先、既定10標本。段別時間と RSS を別実行で取る。alloc は `--alloc` で追加する |
-| full | バイナリを配る版のリリース前、性能の大きな改造の受け入れ | 数時間 | 全族・全点、既定10標本、段別時間と RSS/alloc の別実行。`--confirm-full` 必須 |
+| 段 | 見込み時間（ビルドは別） | 内容 |
+|---|---|---|
+| short | ビルドを使い回せる状態で15分以内 | 開始版と候補の2状態、全族の代表点、既定5標本。退行の疑いと判定不能を一覧にする |
+| targets | 目標ファイルによる | JSON が名指しする点と式の参照先、既定10標本。段別時間と RSS を別実行で取る。alloc は `--alloc` で追加する |
+| full | 数時間 | 全族・全点、既定10標本、段別時間と RSS/alloc の別実行。`--confirm-full` 必須 |
 
 `--quick` は段とは別の試走指定であり、小さい入力・既定2標本で出力照合と道具の全経路を通す。性能の受け入れには使わない。targets の quick は目標の大きい点を測らないため、数値目標は判定不能になる。full の quick も確認指定を必要とする。標本数は `--samples N` で明示的に変えられるが、目標ファイルの `min_samples` を満たさない標本を達成とはしない。
 
@@ -29,7 +29,7 @@ python3 tools/bench/compare/run.py --tier short \
 `--section runtime` は既存の8本（fib/loop/list/tree/eval/string/println/lines）だけを run で比較する。関数数は `16.2`、制約と Fail の深さは `16.3`、縮小は `16.4`、構築器は `16.5` である。族の中の各系列も manifest の family として記録する。シナリオの節名は歴史上の番号を引き継ぐが、ランナーはその番号から測定点や機能を決めない。
 
 ```sh
-python3 tools/bench/compare/run.py --tier targets --targets <改造>/bench-targets.json \
+python3 tools/bench/compare/run.py --tier targets --targets <目標ファイル>.json \
   --state old=<ID> --state map=<ID> --state solve=<ID> --state final=<候補> \
   --name syntax-batch3 --alloc --section 16.2
 # 同じ引数に --resume を加えて、--section を 16.3 等へ変える
@@ -93,7 +93,7 @@ probe の型の構築は、この指定で旧版の2引数と新版の3引数を
 ## 見込みと記録
 
 ```sh
-python3 tools/bench/compare/run.py --tier targets --targets <改造>/bench-targets.json \
+python3 tools/bench/compare/run.py --tier targets --targets <目標ファイル>.json \
   --state old=<ID> --state map=<ID> --state solve=<ID> --state final=<ID> \
   --estimate-from target/bench/compare-trial
 python3 tools/bench/compare/run.py --tier full --confirm-full \
@@ -126,7 +126,7 @@ python3 tools/bench/compare/run.py --tier full --confirm-full \
 
 ## 目標ファイルの書き方
 
-改造ディレクトリに JSON を置く。状態名と閾値はランナーへ埋め込まない。`cases` は観察したい入力の ID、`targets` 内の median の参照先も自動で測定対象となる。`sections` は実行する節の既定値、`states` は必要な状態名の集合であり、省略できる。`min_samples` は数値判定に必要な標本数である。
+状態名と閾値はランナーへ埋め込まない。`cases` は観察したい入力の ID、`targets` 内の median の参照先も自動で測定対象となる。`sections` は実行する節の既定値、`states` は必要な状態名の集合であり、省略できる。`min_samples` は数値判定に必要な標本数である。
 
 ```json
 {

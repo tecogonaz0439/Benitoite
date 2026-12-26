@@ -73,7 +73,7 @@ macro_rules! narrow_integer {
                 /// Integer から縮小し、範囲外なら None を返す。
                 name = $from,
                 pure fn from_integer(ctx, n: i64) -> Value<'e> {
-                    super::super::option(&ctx, <$ty>::try_from(n).ok().map(Value::$value))
+                    super::super::option(&mut ctx, <$ty>::try_from(n).ok().map(Value::$value))
                 }
             }
             builtin! {
@@ -91,7 +91,7 @@ macro_rules! narrow_integer {
                     let digits = if $signed { s.strip_prefix('-').unwrap_or(s) } else { s };
                     let parsed = super::super::decimal_integer(digits)
                         .then(|| s.parse::<$ty>().ok()).flatten();
-                    super::super::option(&ctx, parsed.map(Value::$value))
+                    super::super::option(&mut ctx, parsed.map(Value::$value))
                 }
             }
             builtin! {

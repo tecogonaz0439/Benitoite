@@ -1,6 +1,6 @@
 # Benitoite 言語リファレンス
 
-> この文書は、[英語版](../../reference/benitoite.md)（`docs/reference/benitoite.md`）の日本語の訳である。訳の元: 英語版 `docs/reference/benitoite.md`（blob `6ee63cb97e14665cbba9486c5f9cf7c9fdca6d07`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../reference/benitoite.md)（`docs/reference/benitoite.md`）の日本語の訳である。訳の元: 英語版 `docs/reference/benitoite.md`（blob `f558cebe5f00982eed56d16a4325212b54e0797e`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 <!--
 このファイルのコードの例の検査の方法（crates/benitoite-cli/tests/reference_examples.rs）:
@@ -145,8 +145,31 @@ Linux では `#!/usr/bin/env benitoite run` と書かない。Linux はインタ
 | `--preflight=text` または `--preflight=json` | `run` と実行する `test` で、各対象を実行する前に実行前の確認（preflight）の要約を標準エラー出力へ書いてから実行する。JSON は対象ごとに一つの版 1 の `runPreflight` オブジェクトである。`check`・`test --check`・`fmt` はこのオプションを拒否する。 | オフ |
 | `--doc` | `test` で[文書の例](#文書の例)も対象に含める。 | 無効 |
 | `--check` | `test` ではテストを実行せずに検査する。`fmt` ではファイルを書き換えずに、変わるはずのファイルを報告する。 | オフ |
+| `--profiler-output=<path>` | `run`、実行する `test`、`check` で、スクリプトが時間とメモリをどこで使うかを関数とソースの行の単位で測り、プロファイルをそのファイルに書く。[プロファイリング](#プロファイリング)を参照。 | オフ |
+| `--profiler-sampling=time` または `--profiler-sampling=calls` | `run` と実行する `test` で、経過した時間か、数えた呼び出しの回数で、スタックの標本を取る。 | `time` |
+| `--profiler-time-interval=<整数><単位>` | 時間の標本の間隔。単位 `us`・`ms`・`s` を必ず付け、`100us` から `1s` まで。`time` の形でだけ使える。 | `1ms` |
+| `--profiler-calls-interval=<整数>` | 呼び出しの回数の標本の間の、平均の呼び出しの回数。1 から 4,294,967,295 まで。`--profiler-sampling=calls` のときだけ使える。 | `10000` |
+| `--profiler-alloc-interval=<大きさ>` | 割当ての標本の間の、平均の割り当てたバイト数。バイト数か、`KiB`・`MiB`・`GiB` を付けた整数で、1 バイトから `1GiB` まで。 | `512KiB` |
+| `--profiler-max-frames=<整数>` | 標本の一つのスタックで読む呼び出しの枠の最大の数。8 から 4,096 まで。 | `256` |
+| `--profiler-format=json` または `--profiler-format=folded` | JSON のプロファイルを書くか、`run` と実行する `test` では標本のスタックを FlameGraph 用の folded stacks の形で書く。 | `json` |
 
 `run` とテストを実行する `test` の四つの `--wasm-*` オプションは、[実行の上限と統計](#実行の上限と統計)で説明する。
+
+### プロファイリング
+
+`--profiler-output=<path>` を付けると、`run` と実行する `test`（`--doc` を含む）は実行のプロファイルを、`check` は検査のプロファイルを、そのパスに書く。実行のプロファイルは、言語の関数のスタックの標本とソースの行、待ち・idle・回収・外部の関数に使った時間、割当ての標本、エフェクトの操作の回数、段の時間を持つ。検査のプロファイルは、検査の段ごとと、検査した本体ごとの時間を、本体ごとの篩の証明の歩数と、歩数の最も多い 20 の証明の葉とともに持つ。プロファイルは言語の値を持たない。対応する版は、`benitoite --version=json` の `formats.runProfile` と `formats.checkProfile` で調べる。
+
+```sh
+benitoite run --profiler-output=out/p.json report.bnt
+benitoite run --profiler-output=p.json --profiler-sampling=calls sim.bnt
+benitoite test --profiler-output=t.json --profiler-alloc-interval=64KiB tests/
+benitoite check --profiler-output=c.json report.bnt
+benitoite run --profiler-output=p.folded --profiler-format=folded main.bnt
+```
+
+ほかの `--profiler-` のオプションは、既定の値でも `--profiler-output` を必要とする。`check` が受け付けるのは `--profiler-output` と `--profiler-format=json` だけであり、`test --check`・`fmt`・`package`・`skill` は全ての `--profiler-` のオプションを拒否する。`--profiler-sampling=calls` では、決定的なプログラムの二度の実行が同じ標本を出す。プロファイルのファイルは、使い方の検査が全て通った後にだけ開き、コマンドが終わるときに一度書く。誤り、`Process.exit`、中断の要求で終わったときも書く。プロファイラはプログラムの出力も終了状態も変えない。プロファイルを書けなければ、パスを示す一行を標準エラー出力に足す。プロファイルを書くのはスクリプトではなく `benitoite` なので、`File.Write` の許可は要らない。
+
+割当ての標本は、各スタックで割り当てたバイトの累計を見積もるもので、まだ使っているメモリの量ではない。folded stacks は標本のスタックだけを持ち、待ち・割当て・JSON のプロファイルのほかの部分を持たない。末尾呼び出しは呼んだ側の枠を置き換えるので、末尾再帰で書いたループは一つの枠になり、末尾呼び出しで終わる関数は、呼んだ先の関数の下に現れない。
 
 ### `run` と `check` の終了状態
 
@@ -194,7 +217,9 @@ Linux では `#!/usr/bin/env benitoite run` と書かない。Linux はインタ
     "skillDocument": [1],
     "sourcePaths": [1],
     "importRoot": [1],
-    "httpProxy": [1]
+    "httpProxy": [1],
+    "runProfile": [1],
+    "checkProfile": [1]
   },
   "loaderEnvironment": {
     "schemaVersion": 1,
@@ -211,7 +236,7 @@ Linux では `#!/usr/bin/env benitoite run` と書かない。Linux はインタ
 
 `build.commit` は、Git オブジェクト ID の小文字の十六進文字列（省略しないもの）か `null` である。`build.dirty` は真偽値か `null` であり、`null` は不明を意味する。作業ツリーに変更がないという意味ではない。dirty の状態は自動では採取しない。ビルドの入力を省くと `provenance.dirty: "notCollected"` になる。不明を明示した場合を含め、入力を明示すると `"environment"` になる。コミットの由来は `"environment"`、`"git"`、`"unknown"` のいずれかである。これらはビルド時に埋め込んだ値であり、実行時の環境を観測した値ではない。入力・監視の限界・再ビルドの条件は、[ビルド情報](install.md#ビルド情報)を参照する。
 
-`diagnostics: [1]` と `testResults` の版 1 は、`kind: "die"`、`code: null`、テストの `failure.die` を含む既存の JSON Lines 形式を指す。これらの行に `schemaVersion` や最初の版の行は追加しない。`checkReport` と `testCheckReport` は、後述する単一オブジェクトの報告を表す。`effectLimit` は、オプションの構文・集合の比較・`E0512` の契約の版であり、出力オブジェクトではない。`loaderEnvironment` は[明示した環境変数の制約](#io-とネットワークの振る舞い)を表す。`skillList` と `skillDocument` は、[埋め込み Skill の問い合わせ](install.md#インストールせずに-skill-を読む)を表す。`sourcePaths` は、ルートディレクトリ（root directory）の下のモジュール（module）を、ルートディレクトリの表示名にルートディレクトリからの相対パスをつないだパスで示し、一回の起動の中では、同じルートディレクトリを持つどの入口（entry point）から取り込んでも、同じモジュール（module）が同じ表示のパス（display path）になることを表す。`importRoot` は、`check`・`test`・`test --check`・`run` が `--root=<ディレクトリ>` を受け付け、ファイルを、そのディレクトリをルートディレクトリ（root directory）とするプロジェクトの入口（project entry）として扱うことを表す。ルートディレクトリの `package.bnt`、`project` の入口の形（entry form）、`--root` に書いた文字列から作る表示のパス（display path）を使う。`httpProxy` は、`run` と実行する `test` が `--http-proxy=<URL>` を受け付け、すべての HTTP のクライアントの接続をその proxy に通すことを表す。詳細は[第 2 節](#2-コマンドライン)で定める。
+`diagnostics: [1]` と `testResults` の版 1 は、`kind: "die"`、`code: null`、テストの `failure.die` を含む既存の JSON Lines 形式を指す。これらの行に `schemaVersion` や最初の版の行は追加しない。`checkReport` と `testCheckReport` は、後述する単一オブジェクトの報告を表す。`effectLimit` は、オプションの構文・集合の比較・`E0512` の契約の版であり、出力オブジェクトではない。`loaderEnvironment` は[明示した環境変数の制約](#io-とネットワークの振る舞い)を表す。`skillList` と `skillDocument` は、[埋め込み Skill の問い合わせ](install.md#インストールせずに-skill-を読む)を表す。`sourcePaths` は、ルートディレクトリ（root directory）の下のモジュール（module）を、ルートディレクトリの表示名にルートディレクトリからの相対パスをつないだパスで示し、一回の起動の中では、同じルートディレクトリを持つどの入口（entry point）から取り込んでも、同じモジュール（module）が同じ表示のパス（display path）になることを表す。`importRoot` は、`check`・`test`・`test --check`・`run` が `--root=<ディレクトリ>` を受け付け、ファイルを、そのディレクトリをルートディレクトリ（root directory）とするプロジェクトの入口（project entry）として扱うことを表す。ルートディレクトリの `package.bnt`、`project` の入口の形（entry form）、`--root` に書いた文字列から作る表示のパス（display path）を使う。`httpProxy` は、`run` と実行する `test` が `--http-proxy=<URL>` を受け付け、すべての HTTP のクライアントの接続をその proxy に通すことを表す。詳細は[第 2 節](#2-コマンドライン)で定める。`runProfile` と `checkProfile` は、`--profiler-output` が書く実行のプロファイルと検査のプロファイルを表す（[プロファイリング](#プロファイリング)）。版 1 は `--profiler-` のオプションと folded stacks も含む。
 
 欄の削除、型・必須性・意味の変更、成功を判断するために新たな解釈を要する分類の追加では、該当する形式の版が変わる。無視しても意味が変わらない任意の欄は、同じ形式の版の中で追加されることがある。未知の形式・状態・エフェクト名は未対応として扱い、成功や空のエフェクト集合とは扱わない。
 
@@ -230,7 +255,7 @@ benitoite test --check --report=json tests/
 
 `proofSteps` があるときは、`functions[]` に、属性を付けたトップレベルの関数と実装のメソッドを含める。`symbol` は宣言の名前であり、一意の識別子ではない。同じ名前の行は、宣言の名前の `location` で区別し、依存の行は `alias` で対応付ける。宣言ごとの `limit.source` は `function` である。報告の別の `limits` オブジェクトは実行の設定を示すものであり、証明の手数ではなく、これらの設定を解決するまでは null である。
 
-`--report=json` はこの綴りだけを受け付け、分離した値は受け付けない。`--diagnostics=json` と併用でき、その場合も診断は報告の中にだけ現れる。`--diagnostics=text` の明示は使い方の誤りだが、診断の形式を省くことはできる。`--check` のない `test --report=json` は使い方の誤りであり、テストを実行しない。`test --check` は、指定値が既定値と同じでも、`--max-call-stack`、すべての `--wasm-*` オプション、`--allow-effects`、`--preflight`、`--http-proxy`、`--work`、`--tmp`、`--secrets` を拒否する。`run` と `fmt` は報告を受け付けない。
+`--report=json` はこの綴りだけを受け付け、分離した値は受け付けない。`--diagnostics=json` と併用でき、その場合も診断は報告の中にだけ現れる。`--diagnostics=text` の明示は使い方の誤りだが、診断の形式を省くことはできる。`--check` のない `test --report=json` は使い方の誤りであり、テストを実行しない。`test --check` は、指定値が既定値と同じでも、`--max-call-stack`、すべての `--wasm-*` オプション、`--allow-effects`、`--preflight`、`--http-proxy`、`--work`、`--tmp`、`--secrets`、すべての `--profiler-` のオプションを拒否する。`run` と `fmt` は報告を受け付けない。
 
 コマンドのオプションの範囲内で有効な報告オプションを認識すると、それより前の誤りを含め、認識できる使い方の誤りも報告で返す。`check` の範囲はスクリプトのパスまでであり、`test` の範囲はパスの前後のオプションを含む。既知のオプションの分離した値は、その指定方法が不正な場合も走査中に消費する。このため、値がたまたま `--report=json` でも報告は有効にならない。報告オプションを認識しなければ、使い方の誤りは従来どおり標準エラー出力の文章になる。
 
@@ -3149,7 +3174,7 @@ derive の property.generator と property.shrinker は独立して指定でき�
 
 縮小器は再帰する容器の内容の削除を先行し、その後に欄順で一つの欄を縮小する。必須のレコード欄は自分自身を縮小し、親を子で置き換えない。標準の葉と容器は自己候補を除き、再帰節点数を増やさない。制約のない型パラメータに独自 Shrinker を渡す場合、その入力自身を候補から除く責任は呼び出し側にある。独自コールバックの停止と大域的な最小性は保証しない。Show/Order の制約は宣言グラフへ伝播し、Order は組み込みの等値を導かない。
 
-独自の fields.gen/fields.shrink は対にし、完全修飾した純粋・単相・零引数の関数でフィールド全体を置き換える。宣言の inventory と意味ハッシュは版5であり、型とエフェクトの添字、範囲多相の標準シグネチャを含む。設定は版1、manifest・receipt・`.generated.json` 記録の外枠は版3を保つ。manifest と生成記録は `inventoryVersion: 5` と `hashVersion: 5` を持ち、receipt は正確な manifest と記録のハッシュに結び付いたままである。生成規則は `3.2.0-refinement` であり、Property のテンプレートの改訂は 4、Property.libraryVersion は 2.0.0 を保つ。古い manifest と receipt は新しい apply を承認しない。承認は、確認済みの正確な manifest のハッシュと、その入力・道具の同一性に結び付く。生成規則の版が同じでも、古い意味ハッシュを比較できるようにはならず、承認も保たれない。seed だけでは生成器の版をまたぐ分布を再現できない。ハーネスは、手順の正である [derive の道具](../../../tools/derive/README.md)に従い、設定・記録・ソース・具体的な反例・独自関数を保存する。
+独自の fields.gen/fields.shrink は対にし、完全修飾した純粋・単相・零引数の関数でフィールド全体を置き換える。宣言の inventory と意味ハッシュは版5であり、型とエフェクトの添字、範囲多相の標準シグネチャを含む。設定は版1、manifest・receipt・`.generated.json` 記録の外枠は版3を保つ。manifest と生成記録は `inventoryVersion: 5` と `hashVersion: 5` を持ち、receipt は正確な manifest と記録のハッシュに結び付いたままである。生成規則は `3.3.0-refinement` であり、Property のテンプレートの改訂は 4、Property.libraryVersion は 2.0.0 を保つ。古い manifest と receipt は新しい apply を承認しない。承認は、確認済みの正確な manifest のハッシュと、その入力・道具の同一性に結び付く。生成規則の版が同じでも、古い意味ハッシュを比較できるようにはならず、承認も保たれない。seed だけでは生成器の版をまたぐ分布を再現できない。ハーネスは、手順の正である [derive の道具](../../../tools/derive/README.md)に従い、設定・記録・ソース・具体的な反例・独自関数を保存する。
 
 ### Range
 

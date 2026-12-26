@@ -482,6 +482,27 @@ impl Nfa {
     pub fn class_count(&self) -> usize {
         self.classes.len()
     }
+
+    /// 命令の列（形式化の模型と照らす試験のため）。
+    #[cfg(test)]
+    pub fn insts(&self) -> &[Inst] {
+        &self.insts
+    }
+
+    /// 入口の命令の番号（形式化の模型と照らす試験のため）。
+    #[cfg(test)]
+    pub fn entry(&self) -> u32 {
+        self.start
+    }
+
+    /// 文字の集まりの表の `class` 番が文字 `c` を含むか。実行と同じ `CompiledClass::contains` で
+    /// 判定する（形式化の模型と照らす試験のため）。
+    #[cfg(test)]
+    pub fn class_contains(&self, class: u32, c: char) -> bool {
+        self.classes
+            .get(class as usize)
+            .is_some_and(|compiled| compiled.contains(c))
+    }
 }
 
 /// NFA を一文字ずつ進める実行。状態の列は文字の集まりと受理の命令だけを持つ（分岐は閉包の中で辿る）。

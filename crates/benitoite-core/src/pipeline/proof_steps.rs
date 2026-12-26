@@ -434,7 +434,7 @@ mod tests {
     use crate::pipeline::{CheckDetails, CheckOptions, CheckRequest, check_text};
     use crate::proof::query::{LimitSource, StepLimit};
     use crate::typeck::refine_check::{LeafClass, LeafRecord, RefineVerdict};
-    use crate::typeck::test_support::check_files;
+    use crate::typeck::test_support::{check_files, retain_user_refinements};
     use crate::typeck::{ConditionAttempt, ConditionQuery, ConditionRoute, ConditionWork};
 
     // 公開の会計の量を型検査が残す葉から独立に数え直す。二件以上なら、最大を累計に
@@ -471,7 +471,7 @@ mod tests {
     #[test]
     fn leaf_records_follow_the_verdict_and_carry_the_limit_their_meter_used() {
         let source = "function shift(x: Integer{v | v > 0}) -> Integer{v | v > 1}\n  return x + 1\nend function\n@proofSteps(200000)\nfunction annotated(x: Integer{v | v > 0}) -> Integer{v | v > 1}\n  return x + 2\nend function\nfunction main() -> Unit\n  ()\nend function\n";
-        let result = check_text(
+        let mut result = check_text(
             "main.bnt",
             source.as_bytes(),
             CheckOptions {
@@ -479,7 +479,9 @@ mod tests {
                 deny_warnings: false,
             },
         );
-        let program = result.program.as_ref().expect("checked program");
+        let program = result.program.as_mut().expect("checked program");
+        retain_user_refinements(&program.modules, &program.resolved, &mut program.types);
+        let program = &*program;
         let types = &program.types;
         let name = |obligation: u32| {
             let def = types.refine_obligations[obligation as usize].def;
@@ -556,7 +558,8 @@ mod tests {
     #[test]
     fn proof_steps_keep_only_the_successful_retry() {
         let source = retry_source();
-        let (_, _, types, diagnostics) = check_files(&[("main.bnt", &source)], false);
+        let (load, resolved, mut types, diagnostics) = check_files(&[("main.bnt", &source)], false);
+        retain_user_refinements(&load.modules, &resolved, &mut types);
         assert!(
             diagnostics.iter().all(|d| !d.is_error()),
             "{diagnostics:#?}"
@@ -626,7 +629,9 @@ mod tests {
         use ConditionRoute::{Type, Value};
 
         let source = retry_source();
-        let (_, _, baseline, diagnostics) = check_files(&[("main.bnt", &source)], false);
+        let (load, resolved, mut baseline, diagnostics) =
+            check_files(&[("main.bnt", &source)], false);
+        retain_user_refinements(&load.modules, &resolved, &mut baseline);
         assert!(
             diagnostics.iter().all(|d| !d.is_error()),
             "{diagnostics:#?}"
@@ -674,6 +679,7 @@ end function"
                     limits: &limits,
                     proof_attempts,
                     capture_config: false,
+                    clock: None,
                 },
                 &mut CheckDetails::default(),
                 None,
@@ -688,7 +694,8 @@ end function"
         assert!(measured_summary.work.condition_details.take().is_some());
         assert_eq!(plain.proof_steps, measured_summary);
         assert_eq!(plain.diagnostics, measured.diagnostics);
-        let measured = measured.program.unwrap();
+        let mut measured = measured.program.unwrap();
+        retain_user_refinements(&measured.modules, &measured.resolved, &mut measured.types);
         let resolved = &measured.resolved;
         let [selected, recovered] = measured.types.refine_leaves.as_slice() else {
             panic!("{:?}", measured.types.refine_leaves);
@@ -753,7 +760,9 @@ end function"
             })
             .unwrap();
         assert_condition_queries(zero, &[]);
-        let plain = &plain.program.unwrap().types;
+        let mut plain = plain.program.unwrap();
+        retain_user_refinements(&plain.modules, &plain.resolved, &mut plain.types);
+        let plain = &plain.types;
         assert_eq!(plain.refine_leaves, measured.refine_leaves);
         assert_eq!(plain.refine_results, measured.refine_results);
         assert_eq!(plain.condition_work.len(), measured.condition_work.len());
@@ -767,10 +776,11 @@ end function"
         let source = include_str!(
             "../../../benitoite-cli/testdata/types/refinement-e0481-coefficient-representation.bnt"
         );
-        let (loaded, resolved, baseline, baseline_diagnostics) =
+        let (loaded, resolved, mut baseline, baseline_diagnostics) =
             check_files(&[("main.bnt", source)], true);
+        retain_user_refinements(&loaded.modules, &resolved, &mut baseline);
         let (_, limits) = super::super::resolve_limits(&loaded.limits, &LimitOverrides::default());
-        let (rejected, diagnostics) = crate::typeck::typecheck_with(
+        let (mut rejected, diagnostics) = crate::typeck::typecheck_with(
             &loaded.modules,
             &loaded.asts,
             &loaded.sources,
@@ -780,9 +790,11 @@ end function"
             crate::typeck::ProofCheckOptions {
                 limits: &limits,
                 record_attempts: true,
+                timer: None,
             },
         );
         assert_eq!(diagnostics, baseline_diagnostics);
+        retain_user_refinements(&loaded.modules, &resolved, &mut rejected);
         assert_eq!(rejected.refine_leaves, baseline.refine_leaves);
         for leaf in &rejected.refine_leaves {
             let work = rejected
@@ -823,7 +835,9 @@ end function"
                 50000,
             ),
         ] {
-            let (_, resolved, types, diagnostics) = check_files(&[("main.bnt", source)], true);
+            let (load, resolved, mut types, diagnostics) =
+                check_files(&[("main.bnt", source)], true);
+            retain_user_refinements(&load.modules, &resolved, &mut types);
             assert_eq!(
                 diagnostics
                     .iter()
@@ -899,7 +913,7 @@ end function"
             "{diagnostics:#?}"
         );
         let (_, limits) = super::super::resolve_limits(&loaded.limits, &LimitOverrides::default());
-        let (checked, diagnostics) = crate::typeck::typecheck_with(
+        let (mut checked, diagnostics) = crate::typeck::typecheck_with(
             &loaded.modules,
             &loaded.asts,
             &loaded.sources,
@@ -909,6 +923,7 @@ end function"
             crate::typeck::ProofCheckOptions {
                 limits: &limits,
                 record_attempts: true,
+                timer: None,
             },
         );
         assert!(
@@ -919,6 +934,7 @@ end function"
             "{:#?}",
             diagnostics
         );
+        retain_user_refinements(&loaded.modules, &resolved, &mut checked);
         assert!(
             checked.refine_leaves.iter().all(|leaf| {
                 leaf.class == LeafClass::StepsExceeded

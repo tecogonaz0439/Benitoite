@@ -270,6 +270,7 @@ impl ProgramBuilder {
                 name: name.to_owned(),
                 origin: ProtoOrigin::UserFn,
                 span: None,
+                definition: None,
                 boundary: true,
                 code: Vec::new(),
                 consts: Vec::new(),

@@ -44,7 +44,7 @@ fn read_done<'c, 'e>(
     output: String,
     args: &[Value<'e>],
 ) -> Result<Value<'e>, Stop> {
-    let path = ctx.str(args[0]).unwrap();
+    let path = ctx.str(args[0]).unwrap().to_owned();
     let value = ctx.alloc_str(&format!("{path}:{output}"), "fake read")?;
     ctx.alloc_fields(FieldsKind::Ctor, tags::RESULT_OK, &[value])
 }

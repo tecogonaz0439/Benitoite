@@ -53,7 +53,7 @@ fn start_send<'c, 'e>(
 ) -> Result<IoReply<'e>, Stop> {
     let (request, timeout) = match read_request(&ctx, value, function)? {
         Ok(request) => request,
-        Err(failure) => return Ok(IoReply::Done(complete(&ctx, Err(failure), function)?)),
+        Err(failure) => return Ok(IoReply::Done(complete(&mut ctx, Err(failure), function)?)),
     };
     if let Some(endpoint) = &endpoint {
         if !checked_request::matches_endpoint(&request.uri().to_string(), endpoint) {
@@ -62,7 +62,7 @@ fn start_send<'c, 'e>(
             ));
         }
         if let Err(failure) = validate_host(&request, endpoint) {
-            return Ok(IoReply::Done(complete(&ctx, Err(failure), function)?));
+            return Ok(IoReply::Done(complete(&mut ctx, Err(failure), function)?));
         }
     }
     let host = request
@@ -89,7 +89,7 @@ fn start_send<'c, 'e>(
             NetworkFault::TimedOut => tags::NETWORK_ERROR_KIND_TIMED_OUT,
         };
         return Ok(IoReply::Done(complete(
-            &ctx,
+            &mut ctx,
             Err(Failure::Network(kind, text::INJECTED.into())),
             function,
         )?));
@@ -98,7 +98,7 @@ fn start_send<'c, 'e>(
     if request.uri().scheme_str() == Some("https")
         && let Some(failure) = tls_failure(&missing)
     {
-        return Ok(IoReply::Done(complete(&ctx, Err(failure), function)?));
+        return Ok(IoReply::Done(complete(&mut ctx, Err(failure), function)?));
     }
     // スレッドに渡す要求・応答は Rust の所有する値だけにする（設計書 02-09「IO executor」）。
     Ok(IoReply::Wait(IoWait::Worker(WorkerWait::new(
@@ -630,7 +630,7 @@ fn send_done<'c, 'e>(
     complete(ctx, output.0, output.1)
 }
 fn complete<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     output: Result<ResponseData, Failure>,
     function: &'static str,
 ) -> Result<Value<'e>, Stop> {

@@ -20,6 +20,10 @@ mod constants;
 pub(super) mod corpus_reader;
 #[path = "proof_query_slice.rs"]
 mod slice;
+// 標準の束の照会に答える例の道具だけが呼ぶ。
+#[allow(dead_code)]
+#[path = "proof_query_bundle.rs"]
+pub(super) mod standard_bundle;
 #[path = "proof_query_syntax.rs"]
 mod syntax;
 use syntax::{Declarations, Syntax, SyntaxError};
@@ -649,41 +653,8 @@ impl Bundle {
     }
 
     fn row(&self, row: &Value, key: &Key, seen: &mut BTreeSet<Key>) -> Result<Solved, String> {
-        exact(
-            row,
-            &[
-                "path",
-                "index",
-                "premises",
-                "goal",
-                "sorts",
-                "candidate",
-                "priority",
-                "dependsOn",
-                "productionLimit",
-                "comparisonLimit",
-            ],
-        )?;
-        if usize::try_from(nat(field(row, "priority")?)?).ok() != Some(key.priority) {
-            return Err(String::from("priority differs from candidate order"));
-        }
+        check_query_row(row, key, seen, &|path| self.body_limit(path).map(drop))?;
         let body = self.body_limit(&key.path)?;
-        let mut dependencies = BTreeSet::new();
-        for value in array(field(row, "dependsOn")?)? {
-            exact(value, &["path", "index", "candidate"])?;
-            let dependency = Key::read(value)?;
-            self.body_limit(&dependency.path)?;
-            if dependency.priority != key.priority
-                || dependency == *key
-                || !dependencies.insert(dependency)
-            {
-                return Err(String::from("invalid or duplicate query dependency"));
-            }
-        }
-        // 後の回では依存先の応答を Lean が保持し、照会文書に再掲しない。
-        if !seen.insert(key.clone()) {
-            return Err(String::from("duplicate query key and candidate"));
-        }
         let production = positive(field(row, "productionLimit")?, "productionLimit")?;
         let comparison = positive(field(row, "comparisonLimit")?, "comparisonLimit")?;
         let (mut limit, multiplier) = match body {
@@ -718,31 +689,84 @@ impl Bundle {
             ));
         }
 
-        let mut response = match self.solve(
+        let mut response = self.declarations.answer(
             row,
             StepLimit {
                 value: comparison,
                 source: limit.source,
             },
-        ) {
-            Ok(response) => response,
-            Err(SyntaxError::Unsupported(reason)) => unsuccessful("unsupported", &reason, None),
-            Err(SyntaxError::Coefficient) => {
-                unsuccessful("stopped", "coefficientRepresentation", None)
-            }
-            Err(SyntaxError::Invalid(reason)) => return Err(reason),
-        };
+        )?;
         let fields = &mut response.fields;
         fields.insert("path".to_owned(), json!(key.path));
         fields.insert("index".to_owned(), json!(key.index));
         fields.insert("candidate".to_owned(), field(row, "candidate")?.clone());
         Ok(response)
     }
+}
+
+/// 照会の一行の欄（設計書 07-04「Exchange format versions」）。
+const QUERY_ROW_FIELDS: &[&str] = &[
+    "path",
+    "index",
+    "premises",
+    "goal",
+    "sorts",
+    "candidate",
+    "priority",
+    "dependsOn",
+    "productionLimit",
+    "comparisonLimit",
+];
+
+/// 照会の一行の欄・候補の順・依存先を照らし、鍵を `seen` に加える。`check_path` は、
+/// 行と依存先の証明の位置を入力に照らす。
+fn check_query_row(
+    row: &Value,
+    key: &Key,
+    seen: &mut BTreeSet<Key>,
+    check_path: &dyn Fn(&[u32]) -> Result<(), String>,
+) -> Result<(), String> {
+    exact(row, QUERY_ROW_FIELDS)?;
+    if usize::try_from(nat(field(row, "priority")?)?).ok() != Some(key.priority) {
+        return Err(String::from("priority differs from candidate order"));
+    }
+    check_path(&key.path)?;
+    let mut dependencies = BTreeSet::new();
+    for value in array(field(row, "dependsOn")?)? {
+        exact(value, &["path", "index", "candidate"])?;
+        let dependency = Key::read(value)?;
+        check_path(&dependency.path)?;
+        if dependency.priority != key.priority
+            || dependency == *key
+            || !dependencies.insert(dependency)
+        {
+            return Err(String::from("invalid or duplicate query dependency"));
+        }
+    }
+    // 後の回では依存先の応答を Lean が保持し、照会文書に再掲しない。
+    if !seen.insert(key.clone()) {
+        return Err(String::from("duplicate query key and candidate"));
+    }
+    Ok(())
+}
+
+impl Declarations {
+    /// 照会の一行を上限 `limit` で解く。照会の読めない形は、理由を持つ失敗の応答にする。
+    fn answer(&self, row: &Value, limit: StepLimit) -> Result<Solved, String> {
+        match self.solve(row, limit) {
+            Ok(response) => Ok(response),
+            Err(SyntaxError::Unsupported(reason)) => Ok(unsuccessful("unsupported", &reason, None)),
+            Err(SyntaxError::Coefficient) => {
+                Ok(unsuccessful("stopped", "coefficientRepresentation", None))
+            }
+            Err(SyntaxError::Invalid(reason)) => Err(reason),
+        }
+    }
 
     fn solve(&self, row: &Value, limit: StepLimit) -> Result<Solved, SyntaxError> {
         let slots = array(field(row, "sorts")?)?;
         let mut syntax = Syntax {
-            declarations: &self.declarations,
+            declarations: self,
             slots: slots.len(),
         };
         let mut sorts = VarSorts::new();
@@ -773,7 +797,7 @@ impl Bundle {
             sorts,
         };
         query.check_integer_projection_declarations(|reference, count| {
-            self.declarations.integer_projection(reference, count)
+            self.integer_projection(reference, count)
         });
         let mut attempts = Attempts::default();
         if let Some(plan) = slice::plan(&query.premises, &query.goal)
@@ -809,7 +833,7 @@ impl Bundle {
             sorts: query.sorts.clone(),
         };
         sub.check_integer_projection_declarations(|reference, count| {
-            self.declarations.integer_projection(reference, count)
+            self.integer_projection(reference, count)
         });
         // 操作列に数える絞った試行と持ち上げを合わせて、比較の上限の一部（1/SLICE_SHARE）に
         // 収める。どこで失敗しても、全ての前提での解き直しに上限の (SLICE_SHARE - 1)/SLICE_SHARE
@@ -2141,6 +2165,147 @@ mod tests {
         [corpus, builtins, stdlib, queries]
     }
 
+    /// 標準の束の照会の文書。
+    fn bundle_document(rows: Value) -> Value {
+        json!({"deferred":["fn:0"],"queryRows":rows,"errors":[],"incomplete":false,
+            "supplementalData":[],"dataDecls":[]})
+    }
+
+    /// 標準の束の照会に答え、読み直した文書を返す。
+    fn bundle_answer(document: &Value) -> Result<Value, String> {
+        let mut out = Vec::new();
+        standard_bundle::answer_to(
+            document.to_string().as_bytes(),
+            &mut out,
+            MAX_RESPONSE_ACTIONS,
+        )
+        .map_err(|error| error.to_string())?;
+        parse("bundle responses", &out)
+    }
+
+    /// 整数の比較を前提から示す照会の一行（標準の束 1 の照会の一行と同じ前提と目標）。
+    fn arithmetic_row(row: &Value) -> Value {
+        let var = |index: u32| json!({"var":{"index":index}});
+        let int = |value: i64| json!({"integer":{"value":value}});
+        let le = |left: Value, right: Value| json!({"le":{"left":left,"right":right}});
+        let eq = |left: Value, right: Value| json!({"eq":{"left":left,"right":right}});
+        let mut premises = vec![];
+        for index in 0..4 {
+            premises.push(le(int(i64::MIN), var(index)));
+            premises.push(le(var(index), int(i64::MAX)));
+        }
+        premises.push(eq(var(0), var(3)));
+        premises.push(le(var(3), var(2)));
+        premises.push(eq(var(3), var(2)));
+        let mut row = row.clone();
+        row["premises"] = json!(premises);
+        row["goal"] = json!({"and":{"left":le(var(3), var(0)),"right":le(var(0), var(2))}});
+        row["sorts"] = json!(["integer", "integer", "integer", "integer"]);
+        row
+    }
+
+    #[test]
+    fn standard_bundle_without_rows_answers_an_empty_document() {
+        let response = bundle_answer(&bundle_document(json!([]))).expect("empty bundle");
+        assert_eq!(response.to_string(), r#"{"rows":[]}"#);
+    }
+
+    #[test]
+    fn standard_bundle_row_is_answered_by_the_exchange_search() {
+        // 同じ行を交換の照会と束の照会で解き、応答が `priority` の欄を除いて等しい。
+        let [corpus, builtins, stdlib, queries] = depth_documents(1, 1);
+        let mut queries: Value = parse("fixture queries", queries.as_bytes()).expect("queries");
+        let row = arithmetic_row(&queries["queryRows"][0]);
+        queries["queryRows"] = json!([row]);
+        let exchange = answer(
+            corpus.as_bytes(),
+            builtins.as_bytes(),
+            stdlib.as_bytes(),
+            queries.to_string().as_bytes(),
+        )
+        .expect("exchange answer");
+        let expected = &exchange["responses"][0];
+        assert_eq!(expected["status"], "proved", "{expected}");
+        assert!(!expected["actions"].as_array().expect("actions").is_empty());
+
+        let response = bundle_answer(&bundle_document(json!([row]))).expect("bundle answer");
+        let rows = response["rows"].as_array().expect("rows");
+        assert_eq!(rows.len(), 1);
+        let mut actual = rows[0].clone();
+        assert_eq!(actual["priority"], json!(0));
+        actual
+            .as_object_mut()
+            .expect("response row")
+            .remove("priority");
+        assert_eq!(&actual, expected);
+
+        // 束の照会の上限は comparisonLimit であり、productionLimit との関係は照らさない。
+        let mut tight = row.clone();
+        tight["comparisonLimit"] = json!(1);
+        let response = bundle_answer(&bundle_document(json!([tight]))).expect("tight limit");
+        let stopped = &response["rows"][0];
+        assert_eq!(stopped["status"], "stopped", "{stopped}");
+        assert_eq!(stopped["reason"], "comparisonStepsExhausted");
+        assert_eq!(stopped["actions"], json!([]));
+        assert!(stopped["certificate"].is_null());
+    }
+
+    #[test]
+    fn standard_bundle_rejects_broken_documents() {
+        let [_, _, _, queries] = depth_documents(1, 1);
+        let queries: Value = parse("fixture queries", queries.as_bytes()).expect("queries");
+        let row = arithmetic_row(&queries["queryRows"][0]);
+        let good = bundle_document(json!([row]));
+        let mut cases: Vec<(&str, Value, &str)> = Vec::new();
+        let mut missing = good.clone();
+        missing
+            .as_object_mut()
+            .expect("document")
+            .remove("dataDecls");
+        cases.push(("missing field", missing, "missing field dataDecls"));
+        let mut extra = good.clone();
+        extra["round"] = json!(1);
+        cases.push(("extra field", extra, "unexpected field round"));
+        let mut incomplete = good.clone();
+        incomplete["incomplete"] = json!(true);
+        cases.push(("incomplete", incomplete, "incomplete"));
+        let mut errors = good.clone();
+        errors["errors"] = json!(["collection failed"]);
+        cases.push(("errors", errors, "has errors"));
+        let mut row_field = row.clone();
+        row_field["candidateQuery"] = json!(true);
+        cases.push((
+            "row field",
+            bundle_document(json!([row_field])),
+            "unexpected field candidateQuery",
+        ));
+        cases.push((
+            "duplicate row",
+            bundle_document(json!([row, row])),
+            "duplicate query key and candidate",
+        ));
+        let mut priority = row.clone();
+        priority["priority"] = json!(1);
+        cases.push((
+            "priority",
+            bundle_document(json!([priority])),
+            "priority differs from candidate order",
+        ));
+        let mut limit = row.clone();
+        limit["comparisonLimit"] = json!(0);
+        cases.push((
+            "limit",
+            bundle_document(json!([limit])),
+            "comparisonLimit must be positive",
+        ));
+        for (name, document, needle) in cases {
+            let error = bundle_answer(&document).expect_err(name);
+            assert!(error.contains(needle), "{name}: {error}");
+        }
+        let error = bundle_answer(&json!("not a document")).expect_err("not an object");
+        assert!(error.contains("expected object"), "{error}");
+    }
+
     #[test]
     fn too_many_actions_stop_before_the_response_is_written() {
         // 操作の合計が上限を超えた応答は書かず、理由つきで止める。
@@ -2219,7 +2384,7 @@ mod tests {
         let sorts = json!(["integer", "integer", "integer", "integer"]);
         let solve = |premises: Value| {
             let row = json!({"premises":premises,"goal":lt(integer(0), var(0)),"sorts":sorts});
-            match bundle.solve(&row, limit) {
+            match bundle.declarations.solve(&row, limit) {
                 Ok(answer) => answer.into_value(),
                 Err(_) => panic!("valid linear query"),
             }
@@ -2458,6 +2623,7 @@ mod tests {
             "goal":goal(projection_a.clone(), projection_b.clone())});
         let solve = |bundle: &Bundle, input: &Value| {
             bundle
+                .declarations
                 .solve(input, StepLimit::default_limit())
                 .map(Solved::into_value)
         };
@@ -2544,7 +2710,7 @@ mod tests {
         let closed_length = length(&elements);
         let bytes_length = measure("bytesLength", var(0));
         let bridge = eq(bytes_length.clone(), length(&[integer(0), integer(255)]));
-        let solve = |row: &Value, limit| match bundle.solve(row, limit) {
+        let solve = |row: &Value, limit| match bundle.declarations.solve(row, limit) {
             Ok(answer) => answer.into_value(),
             Err(SyntaxError::Invalid(error) | SyntaxError::Unsupported(error)) => {
                 panic!("valid length query: {error}")
@@ -2618,7 +2784,7 @@ mod tests {
         let sorted = json!({"premises":[],"goal":eq(measure("listLength", var(0)), integer(1)),
             "sorts":[null]});
         assert!(matches!(
-            bundle.solve(&sorted, limit),
+            bundle.declarations.solve(&sorted, limit),
             Err(SyntaxError::Invalid(error)) if error.starts_with("ill-sorted query")
         ));
         // 参照できない位置は送り手が sorts に載せない。載っていないスロットは、列の値の
@@ -2626,7 +2792,7 @@ mod tests {
         let unreadable = json!({"premises":[],"goal":eq(length(&[var(0)]), integer(1)),
             "sorts":[]});
         assert!(matches!(
-            bundle.solve(&unreadable, limit),
+            bundle.declarations.solve(&unreadable, limit),
             Err(SyntaxError::Invalid(error)) if error == "missing sort for value slot 0"
         ));
 

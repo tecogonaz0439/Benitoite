@@ -191,7 +191,13 @@ fn push_impl_fn(p: &mut Parser, depth: u32, out: &mut Vec<ImplFn>) -> PResult<()
     }
     // 属性で実装の本体を省略できないため、トップレベルの本体規則を使わない
     // （設計書 01-02「Type classes (first release)」）。
-    let decl = decls::parse_function(p, depth, items::BodyRule::Required, &attrs)?;
+    let decl = decls::parse_function(
+        p,
+        depth,
+        items::BodyRule::Required,
+        &attrs,
+        items::FunctionSite::Implementation,
+    )?;
     out.push(ImplFn {
         id: p.node_id(),
         doc,
@@ -206,10 +212,14 @@ fn finish_line(p: &mut Parser, from: usize) {
     if p.pos == from && !p.at(TokenKind::Eof) {
         p.advance();
     }
+    // 本体の欠けたメソッド（E0808）は、次の宣言を探すために改行を読んでから戻る。
+    // トップレベルと同じく行の始めなら区切りがあるとみなし、次のメソッドを読み飛ばさない
+    // （設計書 02-03「Error recovery」）。
     if !matches!(
         p.peek_kind(),
         TokenKind::Newline | TokenKind::KwEnd | TokenKind::Eof
     ) && !p.symbol("}")
+        && !p.at_line_start()
     {
         p.unexpected(text::NEWLINE_OR_END);
         p.recover(p.pos, Recovery::Line);

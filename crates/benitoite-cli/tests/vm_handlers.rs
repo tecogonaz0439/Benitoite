@@ -290,6 +290,7 @@ fn scripts_connect_real_codegen_to_handlers_and_runtime() {
                     ..HeapConfig::default()
                 },
                 dev_panic_after_first_write: false,
+                profiler: None,
             };
             let end = run::run_program(&p, env);
             if let Some(failure) = failure {
@@ -395,6 +396,7 @@ end function
                         ..HeapConfig::default()
                     },
                     dev_panic_after_first_write: false,
+                    profiler: None,
                 },
             );
             assert_eq!(end.exit_code, 0, "{mode:?}: {end:?}");
@@ -460,6 +462,7 @@ fn file_uses_failure_contract_connects_to_vm_handlers() {
                 vm: VmConfig::default(),
                 heap: HeapConfig::default(),
                 dev_panic_after_first_write: false,
+                profiler: None,
             },
         );
         assert_eq!(result.exit_code, 0, "{mode:?}: {result:?}");
@@ -694,6 +697,7 @@ end function"#
                         ..HeapConfig::default()
                     },
                     dev_panic_after_first_write: false,
+                    profiler: None,
                 },
             );
             assert_eq!(end.end, EndKind::MainError, "{name}, {mode:?}: {end:?}");

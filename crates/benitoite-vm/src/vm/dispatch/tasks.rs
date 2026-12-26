@@ -43,11 +43,11 @@ pub fn empty_task(id: TaskId, budget: u32) -> TaskObj {
 #[cold]
 #[inline(never)]
 #[doc(hidden)]
-pub fn start_main(state: &mut RunState, ctx: &NoGcCtx<'_>) -> Result<(), Stop> {
+pub fn start_main(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> Result<(), Stop> {
     state.tasks.check_insert()?;
-    let id = state
-        .tasks
-        .insert(ctx, |id| ctx.alloc_host(empty_task(id, state.call_budget)));
+    let id = state.tasks.insert(ctx, |ctx, id| {
+        ctx.alloc_host(empty_task(id, state.call_budget))
+    });
     state.current_task = id;
     state.scheduling.active = true;
     state.scheduling.main = Some(id);
@@ -64,7 +64,28 @@ pub fn start_main(state: &mut RunState, ctx: &NoGcCtx<'_>) -> Result<(), Stop> {
 #[inline(never)]
 #[doc(hidden)]
 pub fn slow_path_end(state: &mut RunState, initial: u32) -> Result<bool, Stop> {
-    if state.budget.finish_slow(initial) == SlowPathEnd::Switch {
+    // 回収の後に呼び直す呼出しの遅い経路の終わり。呼ぶ命令は `precall_done` の印から求める。
+    let site = crate::vm::profile::resumed_site(state);
+    slow_path_end_at(state, initial, site)
+}
+
+/// 呼ぶ命令 `site` の遅い経路の終わり（設計書 02-08「Task switching」の手順 3.2）。
+#[cold]
+#[inline(never)]
+#[doc(hidden)]
+pub fn slow_path_end_at(
+    state: &mut RunState,
+    initial: u32,
+    site: Option<InstrRef>,
+) -> Result<bool, Stop> {
+    // 測るときは、呼出しの回数の標本の数え方を挟む（設計書 02-08「Profiler sampling」）。測らないときは予算の
+    // 手順だけで、分岐が一つ増える。
+    let end = match (state.profiler.is_some(), site) {
+        (true, Some(site)) => crate::vm::profile::finish_slow_path(state, initial, site),
+        (true, None) => return Err(missing("called instruction missing")),
+        (false, _) => state.budget.finish_slow(initial),
+    };
+    if end == SlowPathEnd::Switch {
         // 回収だけで戻るときは仮想時間を進めない。時間の境界は待ちと予算の
         // 終わりに限る。
         state.scheduling.switch = Some(Switch::Yield);
@@ -79,6 +100,10 @@ pub fn slow_path_end(state: &mut RunState, initial: u32) -> Result<bool, Stop> {
 #[doc(hidden)]
 pub fn park(state: &mut RunState, reason: WaitReason) -> Result<Control, Stop> {
     state.scheduler.check_park(state.current_task)?;
+    // 待ちの始まりの列と刻み（測るときだけ。設計書 02-08「Profiler sampling」の Parking）。
+    if state.profiler.is_some() {
+        crate::vm::profile::on_park(state, reason);
+    }
     state.scheduler.park(state.current_task, reason);
     state.scheduling.switch = Some(Switch::Park);
     Ok(Control::Return)
@@ -86,6 +111,10 @@ pub fn park(state: &mut RunState, reason: WaitReason) -> Result<Control, Stop> {
 
 // 全欄を同じ区間の中で移す。TaskObj の空の欄と RunState の欄が二重の根にならない。
 fn save(state: &mut RunState, ctx: &mut NoGcCtx<'_>, switch: Switch) -> Result<(), Stop> {
+    // 待ちに入るか終わって切り替わるときに、速い経路が数えた呼出しを数える（設計書 02-08「Profiler sampling」）。
+    if state.profiler.is_some() {
+        crate::vm::profile::calls_at_switch_out(state);
+    }
     state.scheduling.active = false;
     if matches!(switch, Switch::Done) {
         return Ok(());
@@ -144,6 +173,11 @@ fn restore(state: &mut RunState, ctx: &mut NoGcCtx<'_>, id: TaskId) -> Result<()
         state.budget.interrupt();
     }
     cancel::begin(state, ctx, waited_release)?;
+    // 回収の知らせと取り消しの手順の始まりの後に、呼出しの回数の標本の区切りを置く（設計書 02-08
+    // 「Profiler sampling」）。
+    if state.profiler.is_some() {
+        crate::vm::profile::calls_at_switch_in(state);
+    }
     Ok(())
 }
 
@@ -272,6 +306,13 @@ fn switch_inner(
             return Err(missing("task picker refused ready tasks"));
         }
         if state.tasks.live_count() == 0 {
+            // 後始末の中で記録した不具合は、確定した理由を置き換えず記録に残す。理由が無ければ、成功として
+            // 返さず不具合で止める（機能 `heap-safe`）。
+            #[cfg(feature = "heap-safe")]
+            if let Some(stop) = super::heap_fault_result(state, ctx, Ok(())).err() {
+                state.scheduling.outcome = None;
+                state.fail(stop, None);
+            }
             if let Some(reason) = state.stopping.take() {
                 state.roots.truncate(ctx, 0);
                 state.step = Some(VmStep::Stopped(StopEnd {
@@ -285,6 +326,18 @@ fn switch_inner(
         }
         rt.stdout.request_transfer();
         rt.stderr.request_transfer();
+        // 表に残るのに、実行可能な列にも待ちの表にも無いタスクは、どの事象でも進まない。待ちに入らず、
+        // 不整合として止める（機能 `heap-safe`。古いタスクの参照で停止の対象から外れた項目）。
+        #[cfg(feature = "heap-safe")]
+        if usize::try_from(state.tasks.live_count()).unwrap_or(usize::MAX)
+            > state.scheduler.waiting.len()
+        {
+            return Err(super::prefer_heap_fault(
+                state,
+                ctx,
+                missing("live task is neither ready nor waiting"),
+            ));
+        }
         if state.scheduler.is_deadlocked() {
             if state.scheduling.stopping {
                 return Err(missing("scheduler deadlocked while stopping"));
@@ -302,7 +355,11 @@ fn switch_inner(
             begin_stop_all(state, ctx)?;
             continue;
         }
-        match rt.parts.workers.idle(state.scheduler.next_deadline()) {
+        // idle の時間と、idle の前と間の刻みを捨てること（設計書 02-08「Profiler sampling」の Idle）。
+        crate::vm::profile::idle_begin(state);
+        let woke = rt.parts.workers.idle(state.scheduler.next_deadline());
+        crate::vm::profile::idle_end(state);
+        match woke {
             crate::runtime::sched::parts::IdleWake::Progress => {}
             crate::runtime::sched::parts::IdleWake::Interrupted => {
                 if state.stopping.is_none() && rt.interrupt.requested() {
@@ -326,6 +383,14 @@ fn switch_inner(
 #[cold]
 #[inline(never)]
 pub(super) fn stop_without_progress(state: &mut RunState, ctx: &mut NoGcCtx<'_>, stop: Stop) {
+    // 確定した理由を保つ（機能 `heap-safe`）。既に `VmStep::Stopped` に移していれば何もしない。理由が無ければ、
+    // 通常の誤りよりヒープの不具合を先にする。
+    #[cfg(feature = "heap-safe")]
+    let stop = super::prefer_heap_fault(state, ctx, stop);
+    #[cfg(feature = "heap-safe")]
+    if matches!(state.step, Some(VmStep::Stopped(_))) {
+        return;
+    }
     let reason = state
         .stopping
         .take()
@@ -399,6 +464,11 @@ pub(super) fn stop_without_progress(state: &mut RunState, ctx: &mut NoGcCtx<'_>,
         reason,
         release_failures: std::mem::take(&mut state.scheduling.failures),
     }));
+    // 手放す途中で読んだ古い参照は、確定した理由を置き換えず記録に残す（機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = super::heap_fault_stop(ctx) {
+        state.record_late_heap_fault(stop);
+    }
 }
 
 fn discard_stopped_stack(state: &mut RunState, ctx: &NoGcCtx<'_>, stack: TaskStack) {
@@ -462,7 +532,18 @@ pub(super) fn dispatch(
                 instr.a(),
                 value,
             )?;
-            Ok(after_alloc(state, ctx))
+            // 直ちに終わった組込みの関数の後の読み込み（設計書 02-08「Profiler sampling」）。
+            if cursor
+                .interrupt
+                .is_some_and(|flag| flag.load(Ordering::Relaxed))
+            {
+                crate::vm::profile::sample_after_builtin(
+                    state,
+                    at,
+                    crate::vm::profile::SampleLeaf::Builtin(BuiltinRefIdx(u32::from(instr.b()))),
+                );
+            }
+            Ok(after_alloc(state, ctx, &cursor.locals))
         }
         Reply::Wait(WaitRequest::State(wait)) => {
             let reason = match wait {
@@ -486,6 +567,22 @@ pub(super) fn dispatch(
         Reply::Wait(WaitRequest::Io(_)) | Reply::Exit(_) => {
             Err(missing("invalid state builtin reply"))
         }
+    }
+}
+
+// タスクを起動して待たずに終わった組込みの関数（`TaskGroup.spawn` と、空の列の `Task.all`・`Task.allOk`・
+// `Task.race`）の後の読み込み。ほかの直ちに終わる組込みの関数と同じく印を一度読む（設計書 02-08
+// 「Profiler sampling」）。起動の経路は冷たい関数の中なので、振り分けのループに命令を足さない。
+fn spawned_without_wait(state: &mut RunState, cursor: &Cursor<'_>, at: InstrRef, instr: Instr) {
+    if cursor
+        .interrupt
+        .is_some_and(|flag| flag.load(Ordering::Relaxed))
+    {
+        crate::vm::profile::sample_after_builtin(
+            state,
+            at,
+            crate::vm::profile::SampleLeaf::Builtin(BuiltinRefIdx(u32::from(instr.b()))),
+        );
     }
 }
 
@@ -563,7 +660,7 @@ fn spawn_tasks<'e>(
         }
         state.tasks.check_insert()?;
         let mut task_value = Value::Unit;
-        let id = state.tasks.insert(ctx, |id| {
+        let id = state.tasks.insert(ctx, |ctx, id| {
             let mut task = empty_task(id, state.call_budget);
             let mut segment = Segment::default();
             segment
@@ -652,26 +749,26 @@ fn spawn_tasks<'e>(
             instr.a(),
             child,
         )?;
-        return Ok(after_alloc(state, ctx));
+        // 待たずに終わった組込みの関数の後の読み込み（設計書 02-08「Profiler sampling」）。
+        spawned_without_wait(state, cursor, at, instr);
+        return Ok(after_alloc(state, ctx, &cursor.locals));
     }
     if children.is_empty() {
-        write(
-            ctx,
-            active_window(state.segment_mut()?, cursor.locals.base, cursor.active.size)?,
-            instr.a(),
-            match spawn.mode {
-                SpawnMode::All => Value::EmptyList,
-                SpawnMode::AllOk => {
-                    ctx.alloc_fields(FieldsKind::Ctor, tags::RESULT_OK, &[Value::EmptyList])?
-                }
-                SpawnMode::Race => Value::Tag(CtorTag(tags::OPTION_NONE)),
-                SpawnMode::WithTimeout { .. } | SpawnMode::GroupSpawn { .. } => {
-                    return Err(missing("spawn requires a child"));
-                }
-            },
-        )?;
+        let window = active_window(state.segment_mut()?, cursor.locals.base, cursor.active.size)?;
+        let value = match spawn.mode {
+            SpawnMode::All => Value::EmptyList,
+            SpawnMode::AllOk => {
+                ctx.alloc_fields(FieldsKind::Ctor, tags::RESULT_OK, &[Value::EmptyList])?
+            }
+            SpawnMode::Race => Value::Tag(CtorTag(tags::OPTION_NONE)),
+            SpawnMode::WithTimeout { .. } | SpawnMode::GroupSpawn { .. } => {
+                return Err(missing("spawn requires a child"));
+            }
+        };
+        write(ctx, window, instr.a(), value)?;
+        spawned_without_wait(state, cursor, at, instr);
         return Ok(if spawn.mode == SpawnMode::AllOk {
-            after_alloc(state, ctx)
+            after_alloc(state, ctx, &cursor.locals)
         } else {
             Control::Next
         });
@@ -704,7 +801,7 @@ fn spawn_tasks<'e>(
         .deliveries
         .insert(state.current_task, instr.a());
     cursor.locals.save(state.frame_mut()?);
-    notify_collect(state, ctx);
+    crate::vm::dispatch::notify_alloc(state, ctx, crate::vm::profile::AllocSite::At(at));
     park(state, WaitReason::TaskEnd(TaskEndWait::Spawned))
 }
 
@@ -907,7 +1004,14 @@ pub fn deliver_all(
         Ok(())
     })
     .ok_or_else(|| missing("spawner object missing"))??;
-    notify_collect(state, ctx);
+    crate::vm::dispatch::notify_alloc(
+        state,
+        ctx,
+        crate::vm::profile::AllocSite::Parked {
+            task: parent,
+            at: None,
+        },
+    );
     state
         .scheduler
         .wake_if(parent, WaitReason::TaskEnd(TaskEndWait::Spawned));
@@ -1030,9 +1134,17 @@ fn deadlock(state: &RunState, ctx: &NoGcCtx<'_>) -> Result<super::super::StopInf
 #[inline(never)]
 pub(super) fn begin_stop_all(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> Result<(), Stop> {
     use crate::vm::unwind::{ReleaseLog, UnwindCause, UnwindWork};
+    // 停止を始めたら、同じ境界で用意して、まだ外へ返していない要求を返さない。確定した `Stopped` には触れない
+    // （機能 `heap-safe`）。外へ渡した要求の失効は `expire_io` が受け持つ。
+    #[cfg(feature = "heap-safe")]
+    if matches!(state.step, Some(VmStep::Requests(_))) {
+        state.step = None;
+    }
     if state.scheduling.stopping {
         return Ok(());
     }
+    // 停止の手順の始めの列と刻み（`time` の形だけ。設計書 02-08「Profiler sampling」）。
+    crate::vm::profile::sample_at_shutdown_start(state, ctx);
     state.scheduling.stopping = true;
     state.scheduling.expire_io = true;
     state.scheduling.deliveries.clear();
@@ -1048,6 +1160,15 @@ pub(super) fn begin_stop_all(state: &mut RunState, ctx: &mut NoGcCtx<'_>) -> Res
                 .and_then(|s| ctx.host::<TaskObj>(ctx.load(s)).map(|t| t.id))
         })
         .collect();
+    // 表の対象を戻せない項目を黙って除くと、停止の対象から外れたタスクが表に残り、どの事象でも進まない。
+    // 停止の対象を数えられない不整合では、残った所有を手放して終え、誤りを返して呼び出し元の後の処理を止める
+    // （機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    if u32::try_from(ids.len()).ok() != Some(state.tasks.live_count()) {
+        let stop = super::prefer_heap_fault(state, ctx, missing("stopping task object missing"));
+        stop_without_progress(state, ctx, stop.clone());
+        return Err(stop);
+    }
     for id in ids {
         if id == state.current_task && state.scheduling.active {
             state.precall_done = None;
@@ -1132,6 +1253,11 @@ pub(super) fn finish_stop(
 ) -> Result<Control, Stop> {
     if state.scheduling.main.is_none() {
         state.roots.truncate(ctx, 0);
+        // 後始末の中で記録した不具合は、確定した理由を置き換えず記録に残す（機能 `heap-safe`）。
+        #[cfg(feature = "heap-safe")]
+        if let Some(stop) = super::heap_fault_result(state, ctx, Ok(())).err() {
+            state.fail(stop, None);
+        }
         if let Some(reason) = state.stopping.take() {
             state.step = Some(VmStep::Stopped(StopEnd {
                 reason,

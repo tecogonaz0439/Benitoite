@@ -257,7 +257,7 @@ mod tests {
                 (-5, Ok(5)),
                 (i64::MIN, Err(Stop::Runtime(RuntimeError::IntegerOverflow))),
             ] {
-                let call = CallCtx::new(ctx, None, None, None);
+                let mut call = CallCtx::new(ctx, None, None, None);
                 assert_eq!(integer_absolute(call.pure_ctx(), input), expected);
                 let wrapped = call_builtin(
                     &integer_absolute::DECL,
@@ -289,7 +289,7 @@ mod tests {
                 ("あ", 2, "ああ"),
             ] {
                 let input = ctx.alloc_str(s, "test").unwrap();
-                let call = CallCtx::new(ctx, None, None, None);
+                let mut call = CallCtx::new(ctx, None, None, None);
                 let direct = string_repeat(call.pure_ctx(), s, n).unwrap();
                 assert_eq!(ctx.str(direct), Some(expected));
                 let Reply::Done(wrapped) = call_builtin(
@@ -317,7 +317,7 @@ mod tests {
                 ),
                 ("abc", i64::MAX, u64::MAX),
             ] {
-                let call = CallCtx::new(ctx, None, None, None);
+                let mut call = CallCtx::new(ctx, None, None, None);
                 assert_eq!(
                     string_repeat(call.pure_ctx(), s, n).unwrap_err(),
                     Stop::Resource(ResourceError::ValueTooLarge {
@@ -331,7 +331,10 @@ mod tests {
         });
         assert_eq!(heap.stats().allocations, before);
 
-        let mut input = heap.epoch(|ctx| ctx.new_slot(ctx.alloc_str("ab", "test").unwrap()));
+        let mut input = heap.epoch(|ctx| {
+            let held = ctx.alloc_str("ab", "test").unwrap();
+            ctx.new_slot(held)
+        });
         let before = heap.stats().allocations;
         heap.epoch(|ctx| {
             let value = ctx.load(&input);

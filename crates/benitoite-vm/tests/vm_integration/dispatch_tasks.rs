@@ -725,7 +725,7 @@ fn every_task_owned_root_survives_collection_in_isolation() {
         );
         let id = heap.epoch(|ctx| {
             let text = ctx.alloc_str("sole task root", "test").unwrap();
-            state.tasks.insert(ctx, |id| {
+            state.tasks.insert(ctx, |ctx, id| {
                 let mut task = empty_task(id, 1);
                 task.state = TaskState::Waiting(WaitReason::Lazy);
                 match place {
@@ -734,13 +734,16 @@ fn every_task_owned_root_survives_collection_in_isolation() {
                         ..Segment::default()
                     }),
                     1 | 2 => {
-                        let record = ctx.alloc_host(HandlerRecord {
-                            clauses: vec![ctx.new_slot(text)],
-                            desc: benitoite_core::bytecode::program::HandlerIdx(0),
-                            evaluated_by: id,
-                            members: vec![id],
-                            body_finished: false,
-                        });
+                        let record = {
+                            let held = HandlerRecord {
+                                clauses: vec![ctx.new_slot(text)],
+                                desc: benitoite_core::bytecode::program::HandlerIdx(0),
+                                evaluated_by: id,
+                                members: vec![id],
+                                body_finished: false,
+                            };
+                            ctx.alloc_host(held)
+                        };
                         if place == 1 {
                             task.inherited.push(ctx.new_slot(record));
                         } else {
@@ -884,11 +887,14 @@ fn lazy_unwind_wakes_all_matching_waiters_except_while_stopping() {
         state.scheduler.park(a, WaitReason::Lazy);
         state.scheduler.park(b, WaitReason::Lazy);
         heap.epoch(|ctx| {
-            let lazy = ctx.alloc_host(LazyState::Evaluating {
-                body: ctx.new_slot(Value::Unit),
-                by: state.current_task,
-                waiters: vec![a, b],
-            });
+            let lazy = {
+                let held = LazyState::Evaluating {
+                    body: ctx.new_slot(Value::Unit),
+                    by: state.current_task,
+                    waiters: vec![a, b],
+                };
+                ctx.alloc_host(held)
+            };
             let slot = ctx.new_slot(lazy);
             let id = state.current_task;
             assert!(matches!(
@@ -1142,11 +1148,14 @@ end function
             if let (Some(a), Some(c)) = (a, c) {
                 let aid = ctx.host::<TaskObj>(a).unwrap().id;
                 let cid = ctx.host::<TaskObj>(c).unwrap().id;
-                let lazy = ctx.alloc_host(benitoite_vm::vm::handler::LazyState::Evaluating {
-                    body: ctx.new_slot(Value::Unit),
-                    by: aid,
-                    waiters: vec![cid],
-                });
+                let lazy = {
+                    let held = benitoite_vm::vm::handler::LazyState::Evaluating {
+                        body: ctx.new_slot(Value::Unit),
+                        by: aid,
+                        waiters: vec![cid],
+                    };
+                    ctx.alloc_host(held)
+                };
                 state.constants.push(Some(ctx.new_slot(lazy)));
                 ctx.host_mut::<TaskObj, _>(a, |task, slots| {
                     let TaskState::Unwinding(work) = &mut task.state else {
@@ -1321,12 +1330,12 @@ fn task_table_reuses_entries_without_accepting_old_generations() {
     let mut table = benitoite_vm::vm::task::TaskTable::default();
     heap.epoch(|ctx| {
         table.check_insert().unwrap();
-        let old = table.insert(ctx, |id| ctx.alloc_host(empty_task(id, 1)));
+        let old = table.insert(ctx, |ctx, id| ctx.alloc_host(empty_task(id, 1)));
         assert_eq!(table.live_count(), 1);
         table.check_remove(old).unwrap();
         table.remove(ctx, old);
         assert!(table.check_remove(old).is_err());
-        let new = table.insert(ctx, |id| ctx.alloc_host(empty_task(id, 1)));
+        let new = table.insert(ctx, |ctx, id| ctx.alloc_host(empty_task(id, 1)));
         assert_eq!(old.index, new.index);
         assert_eq!(new.generation, old.generation.wrapping_add(1));
         assert!(table.get(ctx, old).is_none());

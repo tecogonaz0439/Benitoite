@@ -1,6 +1,6 @@
 # パイプライン
 
-> この文書は、[英語版](../../../design/02-impl/02-01-pipeline.md)（`docs/design/02-impl/02-01-pipeline.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-01-pipeline.md`（blob `0e5a7bbc749c0a25f09c26fc81c2185d74d16550`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/02-impl/02-01-pipeline.md)（`docs/design/02-impl/02-01-pipeline.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-01-pipeline.md`（blob `c31c6ef031f231d4c10c88f869a4d7f0188caee2`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -139,6 +139,7 @@ shell の判定は、読み込んだモジュール（module）の種類と完�
 | 中断の要求（interrupt request）の読み口 | 中断の印（interrupt request）を読むところ。CLI ではプロセス全体の印を読む | [ランタイム](02-09-runtime.md) |
 | 大きさの計数 | 呼び出しの入れ子の大きさ（すべてのタスク（task）と保存した継続（continuation）の枠を合わせて数える）。ヒープの使用量には上限を設けない | [仮想機械](02-08-vm.md) |
 | 実行時エラー（runtime error）の情報 | 実行時エラー（runtime error）または資源の不足（resource exhaustion）の種類と、呼び出しの履歴（call trace）とタスク（task）の起動の履歴を作る材料 | [仮想機械](02-08-vm.md), [ランタイム](02-09-runtime.md) |
+| プロファイラ（profiler）の状態 | 測るときだけある。標本の要求の印、刻みの数、標本の表など、その実行の測りの記録 | [仮想機械](02-08-vm.md#プロファイラの標本), [ランタイム](02-09-runtime.md#プロファイラの測定) |
 
 初回リリース版（first release）は実行時の権限制御（runtime permission control）を持たないので、実行ごとの状態（per-run state）に権限（permission）の情報を置かない。
 
@@ -170,7 +171,7 @@ shell の判定は、読み込んだモジュール（module）の種類と完�
 | クレート（`crates/<名前>`） | 役割と主な中身 | ワークスペース内の通常の依存 | `unsafe` の扱い |
 |---|---|---|---|
 | `benitoite-core` | 検査とコード生成の段（`syntax`・`resolve`・`typeck`・`proof`・`ModuleFs` トレイトを持つ `modules`・`prelude`・`ir`・`bytecode`・`pipeline`・`SourceMap` と panic 境界を含む `diag`・`base`）、`builtin_catalog`（`PARTS` から生成した宣言の表、型の表、`checked_regex`・`checked_scope`）、`external_decl` のデータ型と `ExternalChecker` トレイト | なし | `#![forbid(unsafe_code)]` |
-| `benitoite-vm` | 仮想機械（`vm`）、ヒープとランタイム（`runtime/io` を含む `runtime`）、`BuiltinDecl`・`BuiltinTable`、`builtin!` マクロ、`ExternalHost` トレイト、共有の算術補助（`int_divide`・`int_modulo`・`decimal_error`） | `benitoite-core` | ヒープの内部の層（`runtime/heap/core.rs` と `runtime/heap/core/` 直下の Rust ファイル）のみ許可 |
+| `benitoite-vm` | 仮想機械（`vm`）、ヒープとランタイム（`runtime/io` を含む `runtime`）、`BuiltinDecl`・`BuiltinTable`、`builtin!` マクロ、`ExternalHost` トレイト、共有の算術補助（`int_divide`・`int_modulo`・`decimal_error`） | `benitoite-core` | 機能 `heap-safe` を外した構成のヒープの内部の層（`runtime/heap/core.rs` と `runtime/heap/core/` 直下の Rust ファイル）のみ許可。既定の層 `runtime/heap/safe/` は `#![forbid(unsafe_code)]` を書く |
 | `benitoite-std` | 標準ライブラリ（standard library）の組み込みの関数（built-in function）の本体（`builtins/funcs/`）と実行本体の表 `PARTS`、`gen_builtin_catalog` の例 | `benitoite-core`・`benitoite-vm` | `#![forbid(unsafe_code)]` |
 | `benitoite-wasmhost` | Wasmtime による外部コンポーネント（component）の照合（`WasmChecker`）と実行（`WasmHost`・`ExternalRuntime`・`ExternalSession`・`ExecutionOptions`） | `benitoite-core`・`benitoite-vm` | `#![forbid(unsafe_code)]` |
 | `benitoite-cli` | `benitoite` 実行ファイル（`[[bin]] name = "benitoite"`）、CLI コマンド、`RealFs`・`check_path`、`build.rs`、`skill/`・`testdata/`・`formal-shared/`・`licenses/`、統合テスト、開発・生成の例 | `benitoite-core`・`benitoite-vm`・`benitoite-std`・`benitoite-wasmhost`（dev: `benitoite-refinterp`） | クレートの根（`lib.rs`・`main.rs`）は `#![forbid(unsafe_code)]`。テストの例外は `tests/call_allocations.rs` のみ |
@@ -185,12 +186,15 @@ shell の判定は、読み込んだモジュール（module）の種類と完�
 | 機能 | 定義または中継するクレート | 範囲 |
 |---|---|---|
 | `gc-mark-sweep`（既定） | `benitoite-vm`（`benitoite-cli` が中継） | マーク・スイープのヒープの実装 |
+| `heap-safe`（既定） | `benitoite-vm`（`benitoite-std`・`benitoite-wasmhost`・`benitoite-refinterp`・`benitoite-cli`・`benitoite-bench` の既定の機能が `benitoite-vm/heap-safe` を有効にする） | `unsafe` を使わないヒープの内部の層（[ランタイム](02-09-runtime.md)の「Memory management」）。`--no-default-features --features gc-mark-sweep` で建てると、`unsafe` を使う内部の層を選ぶ |
 | `gc-stress` | `benitoite-core`・`benitoite-vm`・`benitoite-std`・`benitoite-refinterp`（`benitoite-cli` が中継） | 全安全点での強制回収とテスト規模の縮小 |
-| `heap-verify` | `benitoite-core`・`benitoite-vm`（`benitoite-cli` が中継） | ヒープの検証（解放済み領域の汚染・世代番号・UTF-8 検査） |
+| `heap-verify` | `benitoite-core`・`benitoite-vm`（`benitoite-cli` が中継） | ヒープの検証。両方の層で、回収の前と後にヒープの検証器を走らせる。`unsafe` を使う層では、さらに解放した領域の汚染・値への確保の世代・借りるときの UTF-8 の検査を行う（[処理系のテスト戦略](../07-quality/07-03-compiler-testing.md#ヒープとランタイムの確かめ方初回リリース版)） |
 | `heap-per-object` | `benitoite-vm`（`benitoite-cli` が中継） | Miri 検証用のオブジェクトごとに確保するヒープの実装 |
 | `alloc-stats` | `benitoite-cli` | `BENITOITE_DEV_ALLOC_STATS=1` による確保の統計の出力 |
 | `formal-exchange` | `benitoite-core`（`benitoite-cli` が中継。CLI は `benitoite-core/formal-exchange` と `serde_json/arbitrary_precision` を有効化） | `benitoite-core` の区間解析の観測の記録（形式化の交換だけが使う）、形式化の書き出し層、`interval_inventory`、`answer_proof_queries` |
 | `bundled-licenses` | `benitoite-cli` | 生成した `licenses/THIRD_PARTY_LICENSES` の埋め込み |
 | `test-hooks` | `benitoite-core`・`benitoite-vm`・`benitoite-std`・`benitoite-wasmhost` | `#[cfg(any(test, feature = "test-hooks"))]` で限定するテスト専用の補助 |
+
+【決定】ワークスペースのクレートは、`benitoite-vm`・`benitoite-std`・`benitoite-wasmhost`・`benitoite-refinterp`・`benitoite-cli` に `default-features = false` で依存し、`benitoite-vm` への依存では `gc-mark-sweep` を有効にする。各クレートの既定の機能が `heap-safe` を選ぶので、`--no-default-features` は、選んだクレートを `unsafe` を使う内部の層で建てる（例: `cargo build -p benitoite-cli --no-default-features --features gc-mark-sweep`）。理由: `benitoite-vm` の既定の機能を残す依存があると、命令に `--no-default-features` を渡しても `heap-safe` が有効になるためである。
 
 詳しい決まりは各章に定める。`test-hooks` の制限・`unsafe` の検査・`crate_deps` は[処理系のテスト戦略](../07-quality/07-03-compiler-testing.md#実装の規約と静的な検査)、性能測定用の例を `benitoite-bench` に置く理由は[性能](../07-quality/07-02-performance.md#測る項目)、`#[doc(hidden)] pub` のクレート間項目を公開の埋め込み API に含めないことは[スクリプト実行と埋め込み](02-11-embedding.md#状態の分け方)で定める。

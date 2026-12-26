@@ -3,7 +3,10 @@
 use crate::runtime::heap::{Value, ValueCtx};
 use crate::runtime::{Stop, map};
 
-pub(super) fn map_constant<'e>(ctx: &ValueCtx<'e>, args: &[Value<'e>]) -> Result<Value<'e>, Stop> {
+pub(super) fn map_constant<'e>(
+    ctx: &mut ValueCtx<'e>,
+    args: &[Value<'e>],
+) -> Result<Value<'e>, Stop> {
     let (chunks, remainder) = args.as_chunks::<2>();
     if !remainder.is_empty() {
         return Err(invalid());
@@ -11,7 +14,10 @@ pub(super) fn map_constant<'e>(ctx: &ValueCtx<'e>, args: &[Value<'e>]) -> Result
     let pairs: Vec<_> = chunks.iter().map(|&[key, value]| (key, value)).collect();
     map::map_from_sorted(ctx, &pairs, "LOADK")
 }
-pub(super) fn set_constant<'e>(ctx: &ValueCtx<'e>, args: &[Value<'e>]) -> Result<Value<'e>, Stop> {
+pub(super) fn set_constant<'e>(
+    ctx: &mut ValueCtx<'e>,
+    args: &[Value<'e>],
+) -> Result<Value<'e>, Stop> {
     map::set_from_sorted(ctx, args, "LOADK")
 }
 fn invalid() -> Stop {

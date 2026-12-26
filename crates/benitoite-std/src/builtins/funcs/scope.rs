@@ -11,7 +11,7 @@ use benitoite_core::types::scope::expr::{RangeExpr, TargetInput, snapshot_member
 use benitoite_core::types::scope::text::{parse_pattern_text, parse_target_text};
 use benitoite_core::types::scope::{Kind, Path, Range, Target};
 use benitoite_vm::runtime::Stop;
-use benitoite_vm::runtime::heap::{FieldsKind, Value, ValueCtx};
+use benitoite_vm::runtime::heap::{FieldsKind, StrArg, Value, ValueCtx};
 use benitoite_vm::vm::builtin_iface::{BuiltinDecl, builtin};
 
 fn matches_string(kind: Kind, pattern: &str, target: &str) -> bool {
@@ -43,13 +43,14 @@ builtin! {
     }
 }
 
-fn string<'c, 'e>(ctx: &'c ValueCtx<'e>, value: Value<'e>) -> Result<&'c str, Stop> {
-    ctx.str(value)
+// 確保の関数と並べて読むので、中身を文脈の借用から離して持つ（`ValueCtx::str_arg`）。
+fn string<'e>(ctx: &ValueCtx<'e>, value: Value<'e>) -> Result<StrArg<'e>, Stop> {
+    ctx.str_arg(value)
         .ok_or_else(|| Stop::Internal("Scope expected String".into()))
 }
 
 fn result<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     checked: Result<Option<CheckedPair<'_>>, Failure>,
 ) -> Result<Value<'e>, Stop> {
     let (tag, first, second) = match checked {
@@ -85,41 +86,45 @@ builtin! {
     /// ホストの判定。新しい型の構成子タグは標準ソースだけが使う（設計書 03-06「Scope」）。
     name = "Scope.checkHost",
     pure fn check_host(ctx, pattern: Value<'e>, host: Value<'e>) -> Value<'e> {
-        result(&ctx, checked_scope::check_host(Some(string(&ctx, pattern)?), Some(string(&ctx, host)?)))
+        let (pattern, host) = (string(&ctx, pattern)?, string(&ctx, host)?);
+        result(&mut ctx, checked_scope::check_host(Some(&pattern), Some(&host)))
     }
 }
 builtin! {
     /// 絶対パスの字面を判定する（設計書 03-06「Scope」）。
     name = "Scope.checkPath",
     pure fn check_path(ctx, pattern: Value<'e>, path: Value<'e>) -> Value<'e> {
-        result(&ctx, checked_scope::check_path(Some(string(&ctx, pattern)?), Some(string(&ctx, path)?)))
+        let (pattern, path) = (string(&ctx, pattern)?, string(&ctx, path)?);
+        result(&mut ctx, checked_scope::check_path(Some(&pattern), Some(&path)))
     }
 }
 builtin! {
     /// ホストと三つの整数を共通の失敗順で判定する（設計書 03-06「Scope」）。
     name = "Scope.checkEndpoint",
     pure fn check_endpoint(ctx, pattern: Value<'e>, host: Value<'e>, minimum: i64, maximum: i64, port: i64) -> Value<'e> {
-        result(&ctx, checked_scope::check_endpoint(Some(string(&ctx, pattern)?), Some(string(&ctx, host)?), Some(minimum), Some(maximum), Some(port)))
+        let (pattern, host) = (string(&ctx, pattern)?, string(&ctx, host)?);
+        result(&mut ctx, checked_scope::check_endpoint(Some(&pattern), Some(&host), Some(minimum), Some(maximum), Some(port)))
     }
 }
 
 fn path_in_result<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     pattern: Value<'e>,
     path: Value<'e>,
     range: &Range,
 ) -> Result<Value<'e>, Stop> {
     let path_text = string(ctx, path)?;
-    let checked = checked_scope::check_path(Some(string(ctx, pattern)?), Some(path_text)).and_then(
-        |checked| {
+    let path_text = &*path_text;
+    let pattern_text = string(ctx, pattern)?;
+    let checked =
+        checked_scope::check_path(Some(&pattern_text), Some(path_text)).and_then(|checked| {
             let target = Path::parse(path_text).map_err(|_| Failure::OutsideScope)?;
             if range.matches_kind(Kind::Path, &Target::Path(target)) {
                 Ok(checked)
             } else {
                 Err(Failure::OutsideScope)
             }
-        },
-    );
+        });
     let (tag, value) = match checked {
         Ok(Some(_)) => {
             // 不透明型の欄に検査したStringそのものを残す。既存の構成子の追跡で
@@ -167,7 +172,7 @@ builtin! {
         if !range.fits_kind(Kind::Path) {
             return Err(Stop::Internal("Scope check requires a path range".into()));
         }
-        path_in_result(&ctx, pattern, path, range)
+        path_in_result(&mut ctx, pattern, path, range)
     }
 }
 
@@ -350,7 +355,7 @@ mod tests {
                 .unwrap();
             for (name, ranges, accepted) in rows {
                 let ranges = benitoite_vm::vm::builtin_iface::RangeRefs::of(&ranges).unwrap();
-                let call = CallCtx::new(ctx, None, None, None).with_ranges(ranges.as_slice());
+                let mut call = CallCtx::new(ctx, None, None, None).with_ranges(ranges.as_slice());
                 let result = widen_path_in(call.pure_ctx(), path);
                 if accepted {
                     assert!(ctx.same_object(result.unwrap(), path), "{name}");
@@ -370,7 +375,7 @@ mod tests {
                 ctx.alloc_fields(FieldsKind::Ctor, tags::RECORD, &[Value::Int(0)])
                     .unwrap(),
             ] {
-                let call = CallCtx::new(ctx, None, None, None).with_ranges(ranges.as_slice());
+                let mut call = CallCtx::new(ctx, None, None, None).with_ranges(ranges.as_slice());
                 assert!(matches!(
                     widen_path_in(call.pure_ctx(), malformed),
                     Err(Stop::Internal(_))

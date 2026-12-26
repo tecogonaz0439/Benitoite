@@ -374,7 +374,14 @@ pub(super) fn deliver<'e>(
     remove_timer(state, parent, timer);
     write_result(state, ctx, parent, value, result)?;
     if allocated {
-        notify_collect(state, ctx);
+        crate::vm::dispatch::notify_alloc(
+            state,
+            ctx,
+            crate::vm::profile::AllocSite::Parked {
+                task: parent,
+                at: None,
+            },
+        );
     }
     Ok(())
 }

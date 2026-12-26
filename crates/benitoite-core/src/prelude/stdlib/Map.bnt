@@ -63,9 +63,7 @@ public function filter[K: key, V, effect E](m: Map[K, V], p: function(key: K, va
     bind element <- Pair.second(value)
     return p(key: key, value: element)
   end lambda)
-  // 標準の本体は篩の含意を解かない（設計書 02-05「Constraint solving」）。
-  // fromList の中間の上限を、宣言の上限との厳しい等しさの検査に使わない。
-  bind result: Map[K, V] <- fromList(selected)
+  bind result <- fromList(selected)
   return result
 end function
 

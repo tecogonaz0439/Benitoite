@@ -19,7 +19,7 @@ use crate::typeck::infer::{
 };
 use crate::typeck::refine_lower::{self, TermNames};
 use crate::typeck::resolved_index::ResolvedIndex;
-use crate::typeck::test_support::check_files;
+use crate::typeck::test_support::{check_files, check_user_files};
 use crate::typeck::{RefineOutcome, TypeckOutput};
 use crate::types::builtin::{BuiltinEffectId, BuiltinTypeId as B, RangeIndex};
 use crate::types::refine::{
@@ -3366,7 +3366,7 @@ fn type_contains_variable(ty: &Ty) -> bool {
 #[test]
 fn refine_outcomes_contain_no_type_variables() {
     let source = "function f(x: Integer) -> Unit\n  bind y: Integer{v | 0 < v} <- x\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function";
-    let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+    let (_, _, out, diagnostics) = check_user_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics
             .iter()
@@ -3688,7 +3688,7 @@ fn named_argument_obligations_see_all_arguments() {
     // 検査する。先に書いた引数の義務からも、後に書いた引数の `ArgSlot` が見えなければ、
     // `f(x: x, n: n)` の `x` の篩 `v < n` は証明できない。
     let source = "function f(n: Integer{v | 0 < v}, x: Integer{v | v < n}) -> Unit\n  ()\nend function\nfunction g(n: Integer{v | v = 2}, x: Integer{v | v = 1}) -> Unit\n  f(x: x, n: n)\nend function\nfunction main() -> Unit\n  ()\nend function";
-    let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+    let (_, _, out, diagnostics) = check_user_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
         "{diagnostics:#?}"
@@ -10537,7 +10537,7 @@ end function
 function main() -> Unit
   ()
 end function"#;
-    let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+    let (_, _, out, diagnostics) = check_user_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics
             .iter()

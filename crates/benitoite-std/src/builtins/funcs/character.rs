@@ -20,7 +20,7 @@ builtin! {
     name = "Character.fromInteger",
     pure fn from_integer(ctx, n: i64) -> Value<'e> {
         super::option(
-            &ctx,
+            &mut ctx,
             u32::try_from(n)
                 .ok()
                 .and_then(char::from_u32)

@@ -752,11 +752,9 @@ end implement
 
 implement[K: key, V] Semigroup[Map[K, V]]
   function combine(x: Map[K, V], y: Map[K, V]) -> Map[K, V]
-    // この本体は長さの事実を使わないため、型引数へ残さず通常の型で結合する
-    // （設計書 02-05「Constraint solving」）。
-    bind left: List[Pair[K, V]] <- Map.toList(x)
-    bind right: List[Pair[K, V]] <- Map.toList(y)
-    bind entries: List[Pair[K, V]] <- List.concatenate(xs: left, ys: right)
+    bind left <- Map.toList(x)
+    bind right <- Map.toList(y)
+    bind entries <- List.concatenate(xs: left, ys: right)
     return Map.fromList(entries)
   end function
 end implement

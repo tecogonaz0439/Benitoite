@@ -99,6 +99,12 @@ pub(super) fn parse_args(args: Vec<OsString>) -> Result<Args, String> {
         let (name, setting) = value
             .split_once('=')
             .map_or((value.as_ref(), None), |(n, v)| (n, Some(v)));
+        // プロファイラのオプションは、合わないサブコマンドのオプションとして断る（設計書 06-01「Profiler options」）。
+        if crate::cli::profiler::is_option(name) {
+            return Err(crate::cli::text::OPTION_NOT_FOR_COMMAND
+                .replace("{name}", name)
+                .replace("{command}", "package"));
+        }
         if !matches!(name, "--path" | "--diagnostics") {
             return Err(crate::cli::text::UNKNOWN_OPTION
                 .replace("{name}", crate::cli::usage_argument(&value)));

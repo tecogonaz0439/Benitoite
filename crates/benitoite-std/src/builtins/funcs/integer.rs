@@ -21,7 +21,7 @@ builtin! {
         let parsed = super::decimal_integer(digits)
             .then(|| s.parse::<i64>().ok())
             .flatten();
-        super::option(&ctx, parsed.map(Value::Int))
+        super::option(&mut ctx, parsed.map(Value::Int))
     }
 }
 

@@ -152,6 +152,7 @@ fn scripts_execute_nested_captured_and_repeated_lazy_bodies() {
                         ..HeapConfig::default()
                     },
                     dev_panic_after_first_write: false,
+                    profiler: None,
                 },
             );
             assert_eq!(end.exit_code, 0, "{name}: {end:?}");

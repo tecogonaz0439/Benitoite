@@ -186,25 +186,49 @@ pub fn run_epoch(
 ) -> LoopExit {
     loop {
         if state.scheduling.switch.is_some() || !state.scheduling.active {
-            if let Err(stop) = tasks::switch(program, state, ctx, rt) {
+            let switched = tasks::switch(program, state, ctx, rt);
+            // 切り替えはタスクの表の Slot を読む。通常の誤りより、成功のときも、ヒープの不具合を先にする
+            // （機能 `heap-safe`）。
+            #[cfg(feature = "heap-safe")]
+            let switched = heap_fault_result(state, ctx, switched);
+            if let Err(stop) = switched {
                 if state.scheduling.stopping {
                     tasks::stop_without_progress(state, ctx, stop);
                     return LoopExit::Return;
                 }
                 state.fail(stop, None);
                 if !state.scheduling.active {
-                    if let Err(stop) = tasks::begin_stop_all(state, ctx) {
+                    let begun = tasks::begin_stop_all(state, ctx);
+                    #[cfg(feature = "heap-safe")]
+                    let begun = heap_fault_result(state, ctx, begun);
+                    if let Err(stop) = begun {
+                        // 停止の対象を数えられない不整合では、進められないタスクを残さずに終える（機能 `heap-safe`）。
+                        #[cfg(feature = "heap-safe")]
+                        {
+                            tasks::stop_without_progress(state, ctx, stop);
+                            return LoopExit::Return;
+                        }
+                        #[cfg(not(feature = "heap-safe"))]
                         state.fail(stop, None);
                     }
                     state.scheduling.switch = Some(super::state::Switch::Done);
                     continue;
                 }
             }
+            // 停止が確定した後は、まだ返していない要求を返さず、停止の手順を続ける（機能 `heap-safe`）。
+            #[cfg(feature = "heap-safe")]
+            if matches!(state.step, Some(VmStep::Requests(_))) && state.stop_determined() {
+                state.step = None;
+                continue;
+            }
             if state.step.is_some() {
                 return LoopExit::Return;
             }
             if !state.scheduling.active && ctx.collect_requested() {
-                if let Err(stop) = clear_dead_registers(program, state, ctx) {
+                let cleared = clear_dead_registers(program, state, ctx);
+                #[cfg(feature = "heap-safe")]
+                let cleared = heap_fault_result(state, ctx, cleared);
+                if let Err(stop) = cleared {
                     state.fail(stop, None);
                 }
                 return LoopExit::Collect;
@@ -232,7 +256,10 @@ pub fn run_epoch(
         }
         // 呼び出しの前・戻りの後・停止の途中の出口をここに集め、区間を閉じる前に
         // 回収済みの対象を指す Slot が窓に残らないようにする（設計書 02-08「Causes and handling of frame unwinding」）。
-        match clear_dead_registers(program, state, ctx) {
+        let cleared = clear_dead_registers(program, state, ctx);
+        #[cfg(feature = "heap-safe")]
+        let cleared = heap_fault_result(state, ctx, cleared);
+        match cleared {
             Ok(()) => return LoopExit::Collect,
             Err(stop) => state.fail(stop, None),
         }
@@ -273,7 +300,11 @@ pub fn run_until_exit(
             proto: cursor.locals.proto,
             pc: cursor.locals.pc,
         };
+        #[cfg(feature = "heap-safe")]
+        let determined_before = state.stop_determined();
         let result = execute(program, config, state, ctx, rt, &mut cursor);
+        #[cfg(feature = "heap-safe")]
+        let result = heap_fault_first(state, ctx, determined_before, result);
         match result {
             Ok(Control::Next) => match cursor.locals.pc.checked_add(1) {
                 Some(pc) => cursor.locals.pc = pc,
@@ -303,6 +334,153 @@ pub fn run_until_exit(
             Err(stop) => return handlers::fail_instruction(state, ctx, &cursor, at, stop),
         }
     }
+}
+
+/// 命令の中でヒープが記録した不具合を、命令の結果より先に停止の理由にする（機能 `heap-safe`。
+/// 設計書 02-09「Memory management」）。古い参照を読むと内部の層は `Value::Unit` を返すので、命令はその値で
+/// 別の誤りを返すか、成功して次の命令へ進みうる。どちらの場合も不具合を誤りにして命令の失敗の経路へ渡す。
+/// 規則は `settle_step_fault` に置く。
+#[cfg(feature = "heap-safe")]
+#[cfg_attr(debug_assertions, inline)]
+#[cfg_attr(not(debug_assertions), inline(always))]
+fn heap_fault_first(
+    state: &mut RunState,
+    ctx: &NoGcCtx<'_>,
+    determined_before: bool,
+    result: Result<Control, Stop>,
+) -> Result<Control, Stop> {
+    match heap_fault_stop(ctx) {
+        None => result,
+        Some(stop) => match settle_step_fault(state, stop, determined_before) {
+            None => result,
+            Some(stop) => Err(stop),
+        },
+    }
+}
+
+/// 区間の中の一歩（命令、戻りの再開）の後に取り出したヒープの不具合を扱う（機能 `heap-safe`）。
+/// 一歩の前から停止の理由が確定していれば（`RunState::stop_determined`）、理由・位置・枠を保ち、不具合は
+/// `late_heap_faults` に残して `None` を返す（設計書 02-08「Shutdown procedure」）。
+/// 停止の理由を置く所（検査の命令、外の関数の戻り、IO の応答）は、理由を置く前に不具合を調べるので、一歩の中で
+/// 置かれた理由は、ふつう不具合より後のものではない。取り消すのは検査の失敗だけに限る: 検査は読んだ値を比べた
+/// 結果なので、古い値を読めば失敗になりうる。取り消すときは、付随の検査の失敗の記録も外す。ほかの理由（中断・
+/// 終了・誤り）は読んだ値から生じたとは限らないので取り消さず、確定した理由として保ち、不具合は記録に残す。
+#[cfg(feature = "heap-safe")]
+#[cold]
+#[inline(never)]
+pub(super) fn settle_step_fault(
+    state: &mut RunState,
+    stop: Stop,
+    determined_before: bool,
+) -> Option<Stop> {
+    if determined_before {
+        state.record_late_heap_fault(stop);
+        return None;
+    }
+    match state.stopping.take() {
+        None => {}
+        Some(StopReason::CheckFailed(_)) => state.check_failure = None,
+        Some(reason) => {
+            state.stopping = Some(reason);
+            state.record_late_heap_fault(stop);
+            return None;
+        }
+    }
+    Some(stop)
+}
+
+/// 区間の中で記録した、まだ取り出していないヒープの不具合を取り出し、停止の理由にする（機能 `heap-safe`）。
+/// 説明は内部の層が種類を頭に付けたもので、古い参照なら `stale heap reference` で始まる。
+/// 取り出すので、区間の外の取り出し（`Vm::run_io`）は同じ不具合で二度目の停止を記録しない。
+#[cfg(feature = "heap-safe")]
+#[cfg_attr(debug_assertions, inline)]
+#[cfg_attr(not(debug_assertions), inline(always))]
+pub(super) fn heap_fault_stop(ctx: &NoGcCtx<'_>) -> Option<Stop> {
+    ctx.take_fault_in_epoch()
+        .map(|fault| Stop::Internal(fault.detail))
+}
+
+/// 処理の結果（成功でも失敗でも）より、まだ取り出していないヒープの不具合を先にする（機能 `heap-safe`）。
+/// 停止の理由が確定していれば、不具合は `late_heap_faults` に残し、結果をそのまま返す。
+#[cfg(feature = "heap-safe")]
+pub(super) fn heap_fault_result<T>(
+    state: &mut RunState,
+    ctx: &NoGcCtx<'_>,
+    result: Result<T, Stop>,
+) -> Result<T, Stop> {
+    match heap_fault_stop(ctx) {
+        None => result,
+        Some(stop) if state.stop_determined() => {
+            state.record_late_heap_fault(stop);
+            result
+        }
+        Some(stop) => Err(stop),
+    }
+}
+
+/// 通常の誤り `stop` より、まだ取り出していないヒープの不具合を先にする（機能 `heap-safe`）。
+/// 停止の理由が確定していれば、不具合は `late_heap_faults` に残し、`stop` を返す（確定した理由は置き換わらない）。
+#[cfg(feature = "heap-safe")]
+pub(super) fn prefer_heap_fault(state: &mut RunState, ctx: &NoGcCtx<'_>, stop: Stop) -> Stop {
+    match heap_fault_stop(ctx) {
+        None => stop,
+        Some(fault) if state.stop_determined() => {
+            state.record_late_heap_fault(fault);
+            stop
+        }
+        Some(fault) => fault,
+    }
+}
+
+// 切替えの位置で印を見たときの冷たい経路。`time` の形で本当の中断の要求が無ければ標本を取って偽を返し、呼び出し側は
+// 予算を読まず変えずに同じ命令を続ける。そのほかは中断の停止の手順に入って真を返す（設計書 02-08「Profiler sampling」）。
+// 測っていないときと `calls` の形では、印は本当の中断の印なので、前と同じく停止の手順に入る。
+#[cold]
+#[inline(never)]
+pub(crate) fn flag_raised(
+    state: &mut RunState,
+    locals: Option<&LoopLocals<'_>>,
+    at: InstrRef,
+) -> Result<bool, Stop> {
+    if super::profile::sample_at_switch_point(state, at) {
+        return Ok(false);
+    }
+    super::profile::note_stop_at(state, at);
+    interrupt_call(state, locals)?;
+    Ok(true)
+}
+
+// 呼出しの前の読み取りの冷たい経路。呼び出し側の形を中断だけのときと同じ `return` 一つに保ち、振り分けのループに
+// 展開される命令を変えない。標本を取ったら枠を保存して同じ命令を初めからやり直す。やり直しは予算を読む前の位置から
+// 始まり、印は消えているので速い経路を通る（設計書 02-08「Profiler sampling」）。
+#[cold]
+#[inline(never)]
+fn switch_point_call(
+    state: &mut RunState,
+    locals: &LoopLocals<'_>,
+    at: InstrRef,
+) -> Result<Control, Stop> {
+    if super::profile::sample_at_switch_point(state, at) {
+        locals.save(state.frame_mut()?);
+        return Ok(Control::Reload);
+    }
+    super::profile::note_stop_at(state, at);
+    interrupt_call(state, Some(locals))
+}
+
+// 組込みの関数の後の読み込みで印を見たときの冷たい経路。標本を取るか、何もせずに戻る。停止の手順に入らない
+// （設計書 02-08「Profiler sampling」）。
+#[cold]
+#[inline(never)]
+fn builtin_flag_raised(state: &mut RunState, locals: &LoopLocals<'_>, instr: Instr) {
+    super::profile::sample_after_builtin(
+        state,
+        InstrRef {
+            proto: locals.proto,
+            pc: locals.pc,
+        },
+        super::profile::SampleLeaf::Builtin(BuiltinRefIdx(u32::from(instr.b()))),
+    );
 }
 
 // 中断の停止処理を通常の呼び出しへ展開しない（設計書 02-08「Task switching」）。
@@ -509,16 +687,16 @@ pub fn execute<'p, 'e>(
             | Opcode::BuilderCopy
             | Opcode::BuilderLength => {
                 builder_instruction(ctx, proto, calls, window, instr, opcode)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::GetDict => traits::get_dict(program, window, calls, ctx, instr)?,
             Opcode::Dict => {
                 traits::dict(program, window, ctx, instr)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::Super => {
                 traits::super_dict(program, window, ctx, instr)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::Method | Opcode::TailMethod => {
                 return traits::method(program, config, state, ctx, cursor, instr);
@@ -553,35 +731,29 @@ pub fn execute<'p, 'e>(
                     write(ctx, window, instr.a(), Value::Float(*n))?;
                     return Ok(Control::Next);
                 }
-                if let Some(v) = immediate_constant(program, desc)? {
-                    write(ctx, window, instr.a(), v)?;
-                    // 即値は確保しないので、回収の要求の知らせも調べない。
+                if !load_k_slow(program, &mut state.constants, ctx, window, instr, k, desc)? {
                     return Ok(Control::Next);
                 }
-                let v = constant(program, &mut state.constants, ctx, k)?;
-                write(ctx, window, instr.a(), v)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::GetCap => {
-                let func = ctx.load(
-                    &calls
-                        .last()
-                        .ok_or_else(|| missing("call frame missing"))?
-                        .func,
-                );
-                require_func(ctx, func)?;
+                let func = &calls
+                    .last()
+                    .ok_or_else(|| missing("call frame missing"))?
+                    .func;
                 let value = ctx
-                    .field(func, u32::from(instr.b()))
+                    .load_field(func, FieldsKind::Func, u32::from(instr.b()))
+                    .ok_or_else(|| missing("function value required"))?
                     .ok_or_else(|| missing("capture missing"))?;
                 write(ctx, window, instr.a(), value)?;
             }
             Opcode::Closure => {
                 build_closure(program, ctx, window, calls, instr)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::Call | Opcode::TailCall => {
-                let func = ctx.load(reg_ref(window, instr.b())?);
-                let target = ProtoIdx(require_func(ctx, func)?);
+                let (func, header) = ctx.load_fields_header(reg_ref(window, instr.b())?);
+                let target = ProtoIdx(require_func_header(header)?);
                 let called = program
                     .proto(target)
                     .ok_or_else(|| missing("called prototype missing"))?;
@@ -615,20 +787,7 @@ pub fn execute<'p, 'e>(
                     .ok_or_else(|| missing("exit report table entry missing"))?
                     .is_some()
                 {
-                    let reference = program
-                        .builtin(BuiltinRefIdx(u32::from(instr.b())))
-                        .ok_or_else(|| missing("exit report builtin missing"))?;
-                    if opcode != Opcode::Io
-                        || Some(reference.id)
-                            != benitoite_core::builtin_catalog::lookup_builtin(
-                                "Benitoite.IO.Process.exit",
-                            )
-                        || reference.capability != Capability::Io
-                        || reference.arity != 1
-                        || !matches!(read_one(ctx, window, instr.c())?, Value::Int(1))
-                    {
-                        return Err(missing("exit report requires canonical Process.exit(1)"));
-                    }
+                    check_exit_report(program, ctx, window, instr, opcode)?;
                 }
                 let reference = program
                     .builtin(BuiltinRefIdx(u32::from(instr.b())))
@@ -664,25 +823,37 @@ pub fn execute<'p, 'e>(
                     BuiltinServices { rt },
                     state.builtins,
                 )?;
+                if let BuiltinEnd::Value = end {
+                    // 直ちに終わった組込みの関数の後の読み込み。測らないときも印を一度読む
+                    // （設計書 02-08「Profiler sampling」）。
+                    if cursor
+                        .interrupt
+                        .is_some_and(|flag| flag.load(Ordering::Relaxed))
+                    {
+                        builtin_flag_raised(state, locals, instr);
+                    }
+                    return Ok(after_alloc(state, ctx, locals));
+                }
                 return finish_builtin(state, ctx, locals, end);
             }
             Opcode::Con | Opcode::ConR => {
                 if !build_constructor(program, ctx, window, instr, opcode == Opcode::ConR)? {
                     return Ok(Control::Next);
                 }
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::List => {
                 build_list(ctx, window, instr)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::Field => {
-                let v = read_one(ctx, window, instr.b())?;
-                if !matches!(ctx.fields_header(v), Some((FieldsKind::Ctor, _))) {
-                    return Err(missing("FIELD requires constructor"));
-                }
                 let value = ctx
-                    .field(v, u32::from(instr.c()))
+                    .load_field(
+                        reg_ref(window, instr.b())?,
+                        FieldsKind::Ctor,
+                        u32::from(instr.c()),
+                    )
+                    .ok_or_else(|| missing("FIELD requires constructor"))?
                     .ok_or_else(|| missing("constructor field missing"))?;
                 write(ctx, window, instr.a(), value)?;
             }
@@ -700,10 +871,10 @@ pub fn execute<'p, 'e>(
                 }
             }
             Opcode::Switch => {
-                let v = read_one(ctx, window, instr.a())?;
+                let (v, header) = ctx.load_fields_header(reg_ref(window, instr.a())?);
                 let tag = match v.as_tag() {
                     Some(tag) => tag.0,
-                    None => match ctx.fields_header(v) {
+                    None => match header {
                         Some((FieldsKind::Ctor, tag)) => tag,
                         _ => return Err(missing("SWITCH requires constructor")),
                     },
@@ -807,14 +978,12 @@ pub fn execute<'p, 'e>(
                 |x: &str, y: &str| Ok::<_, Stop>(Value::Bool(x <= y)),
             )?,
             Opcode::Concat => {
-                cold_binary(
-                    ctx,
-                    window,
-                    instr,
-                    |v| ctx.str(v).ok_or_else(|| missing("string operand required")),
-                    |x, y| ctx.alloc_str_parts(&[x, y], "+"),
-                )?;
-                return Ok(after_alloc(state, ctx));
+                let [x, y] = read_pair(ctx, window, instr.b(), instr.c())?;
+                let value = ctx
+                    .alloc_str_concat(x, y, "+")?
+                    .ok_or_else(|| missing("string operand required"))?;
+                write(ctx, window, instr.a(), value)?;
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::EqB => binary_values!(boolean_value, |x, y| Ok::<_, Stop>(Value::Bool(x == y))),
             Opcode::EqV => cold_binary(ctx, window, instr, Ok::<_, Stop>, |x, y| {
@@ -823,27 +992,27 @@ pub fn execute<'p, 'e>(
             Opcode::AddD => {
                 let v = numeric::arithmetic(window, ctx, instr, |x, y| x.checked_add(y))?;
                 write(ctx, window, instr.a(), v)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::SubD => {
                 let v = numeric::arithmetic(window, ctx, instr, |x, y| x.checked_sub(y))?;
                 write(ctx, window, instr.a(), v)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::MulD => {
                 let v = numeric::arithmetic(window, ctx, instr, |x, y| x.checked_mul(y))?;
                 write(ctx, window, instr.a(), v)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::DivD => {
                 let v = numeric::arithmetic(window, ctx, instr, |x, y| x.checked_div(y))?;
                 write(ctx, window, instr.a(), v)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::NegD => {
                 let v = numeric::negate(window, ctx, instr)?;
                 write(ctx, window, instr.a(), v)?;
-                return Ok(after_alloc(state, ctx));
+                return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::EqD => {
                 let v = numeric::compare(window, ctx, instr, |order| order.is_eq())?;
@@ -890,6 +1059,52 @@ pub fn execute<'p, 'e>(
     )
 }
 
+// 整数・浮動小数点数と保存済みの定数は振り分けの中で扱う。ほかの即値も確保しないので、
+// 回収の要求を調べるのは constant を通ったときだけである（設計書 02-07「Constant table」）。
+#[cold]
+#[inline(never)]
+fn load_k_slow(
+    program: &CompiledProgram,
+    constants: &mut [Option<Slot>],
+    ctx: &mut NoGcCtx<'_>,
+    window: &mut [Slot],
+    instr: Instr,
+    k: ConstIdx,
+    desc: &ConstDesc,
+) -> Result<bool, Stop> {
+    if let Some(v) = immediate_constant(program, desc)? {
+        write(ctx, window, instr.a(), v)?;
+        return Ok(false);
+    }
+    let v = constant(program, constants, ctx, k)?;
+    write(ctx, window, instr.a(), v)?;
+    Ok(true)
+}
+
+#[cold]
+#[inline(never)]
+fn check_exit_report(
+    program: &CompiledProgram,
+    ctx: &NoGcCtx<'_>,
+    window: &[Slot],
+    instr: Instr,
+    opcode: Opcode,
+) -> Result<(), Stop> {
+    let reference = program
+        .builtin(BuiltinRefIdx(u32::from(instr.b())))
+        .ok_or_else(|| missing("exit report builtin missing"))?;
+    if opcode != Opcode::Io
+        || Some(reference.id)
+            != benitoite_core::builtin_catalog::lookup_builtin("Benitoite.IO.Process.exit")
+        || reference.capability != Capability::Io
+        || reference.arity != 1
+        || !matches!(read_one(ctx, window, instr.c())?, Value::Int(1))
+    {
+        return Err(missing("exit report requires canonical Process.exit(1)"));
+    }
+    Ok(())
+}
+
 #[inline(never)]
 fn builder_instruction<'e>(
     ctx: &mut NoGcCtx<'e>,
@@ -915,7 +1130,8 @@ fn builder_instruction<'e>(
         if instr.a() != 0 || !site.args.is_empty() {
             return Err(missing("invalid builder new"));
         }
-        ctx.store(slot, crate::runtime::heap::builders::new(ctx, site.kind)?);
+        let value = crate::runtime::heap::builders::new(ctx, site.kind)?;
+        ctx.store(slot, value);
     } else {
         let op = if opcode == Opcode::BuilderAppend {
             BuilderOp::Append
@@ -955,6 +1171,11 @@ fn return_plain<'p>(
     let window = active_window(segment, locals.base, active.size)?;
     let a = instr.a();
     let value = read_one(ctx, window, a)?;
+    // 古い戻り値で枠を降ろさず、呼び出し元へ書かず、タスクも終えない（機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = heap_fault_stop(ctx) {
+        return Err(stop);
+    }
     let calls = &mut segment.calls;
     let frame = calls
         .last_mut()
@@ -1182,7 +1403,7 @@ fn finish_builtin(
             #[cfg(any(test, feature = "test-hooks"))]
             id,
         ),
-        BuiltinEnd::Value => Ok(after_alloc(state, ctx)),
+        BuiltinEnd::Value => Ok(after_alloc(state, ctx, locals)),
     }
 }
 
@@ -1196,7 +1417,11 @@ fn external_call(
     instr: Instr,
 ) -> Result<Control, Stop> {
     if cursor.interrupt.is_some_and(|f| f.load(Ordering::Relaxed)) {
-        return interrupt_call(state, Some(&cursor.locals));
+        let at = InstrRef {
+            proto: cursor.locals.proto,
+            pc: cursor.locals.pc,
+        };
+        return switch_point_call(state, &cursor.locals, at);
     }
     let operands = program
         .external_call_operands(instr)
@@ -1209,20 +1434,60 @@ fn external_call(
         let window = active_window(state.segment_mut()?, cursor.locals.base, cursor.active.size)?;
         read_range(ctx, window, &(start..end))?
     };
+    // 古い参照を読んだ引数を外の関数へ渡さない（機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = heap_fault_stop(ctx) {
+        return Err(stop);
+    }
     let host = state
         .externals
         .as_mut()
         .ok_or_else(|| missing("external host not provided"))?;
     state.external_started = true;
     let interrupt = state.external_interrupt.take();
-    match host.call(interrupt, &program.externals, operands.external, ctx, &args) {
+    // 測るときだけ、呼出しの時間とゲストの中の時間を測る（設計書 02-09「Profiler measurements」）。
+    let started = if state.profiler.is_some() {
+        host.measure_guest_time();
+        Some(std::time::Instant::now())
+    } else {
+        None
+    };
+    let called = host.call(interrupt, &program.externals, operands.external, ctx, &args);
+    if let Some(started) = started {
+        let elapsed = started.elapsed();
+        let guest = host.take_guest_nanos();
+        let at = InstrRef {
+            proto: cursor.locals.proto,
+            pc: cursor.locals.pc,
+        };
+        super::profile::after_external(state, at, operands.external, elapsed, guest);
+    }
+    // 外の関数の中で記録した不具合は、外の関数が返した結果（中断を含む）を停止の理由にする前に、先に理由にする
+    // （機能 `heap-safe`）。
+    #[cfg(feature = "heap-safe")]
+    if let Some(stop) = heap_fault_stop(ctx) {
+        return Err(stop);
+    }
+    // 結果を途中まで変えて失敗した呼出しの確保の知らせも、この命令の位置で受け取る（割当ての標本の知らせと重みを
+    // 停止の後の確保へ持ち越さない。設計書 02-09「Profiler measurements」）。
+    if called.is_err() {
+        let _next = after_alloc(state, ctx, &cursor.locals);
+    }
+    match called {
         Ok(value) => {
             let window =
                 active_window(state.segment_mut()?, cursor.locals.base, cursor.active.size)?;
             write(ctx, window, operands.result, value)?;
             finish_builtin(state, ctx, &mut cursor.locals, BuiltinEnd::Value)
         }
-        Err(ExternalFailure::Interrupted) => interrupt_call(state, Some(&cursor.locals)),
+        Err(ExternalFailure::Interrupted) => {
+            let at = InstrRef {
+                proto: cursor.locals.proto,
+                pc: cursor.locals.pc,
+            };
+            super::profile::note_stop_at(state, at);
+            interrupt_call(state, Some(&cursor.locals))
+        }
         Err(ExternalFailure::Stop(stop)) => Err(stop),
     }
 }
@@ -1259,7 +1524,7 @@ fn builtin_slow(
 #[inline(never)]
 fn build_closure<'e>(
     program: &CompiledProgram,
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     window: &mut [Slot],
     calls: &[CallFrame],
     instr: Instr,
@@ -1273,7 +1538,7 @@ fn build_closure<'e>(
 #[inline(never)]
 fn closure_value<'e>(
     program: &CompiledProgram,
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     window: &[Slot],
     calls: &[CallFrame],
     target: ProtoIdx,
@@ -1342,7 +1607,7 @@ fn build_constructor<'e>(
 }
 
 #[inline(never)]
-fn build_list<'e>(ctx: &NoGcCtx<'e>, window: &mut [Slot], instr: Instr) -> Result<(), Stop> {
+fn build_list<'e>(ctx: &mut NoGcCtx<'e>, window: &mut [Slot], instr: Instr) -> Result<(), Stop> {
     let (a, b, c) = (instr.a(), instr.b(), instr.c());
 
     let regs = reg_range(b, c)?;
@@ -1373,7 +1638,7 @@ fn cold_binary<'e, T>(
 fn call<'p, 'e, const TAIL: bool>(
     config: VmConfig,
     state: &mut RunState,
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     cursor: &mut Cursor<'p>,
     instr: Instr,
     called: CallTarget<'p, 'e>,
@@ -1408,7 +1673,7 @@ fn call<'p, 'e, const TAIL: bool>(
         pc: locals.pc,
     };
     if interrupt.is_some_and(|flag| flag.load(Ordering::Relaxed)) {
-        return interrupt_call(state, Some(locals));
+        return switch_point_call(state, locals, at);
     }
     // 回収から再開した命令は tick を繰り返さず、引数をまだ根に残す。
     if state.precall_done != Some(at)
@@ -1565,7 +1830,7 @@ fn call_slow_path(
 ) -> Result<Option<Control>, Stop> {
     let control = if ctx.collect_requested() {
         Control::Collect
-    } else if tasks::slow_path_end(state, initial)? {
+    } else if tasks::slow_path_end_at(state, initial, Some(at))? {
         Control::Return
     } else {
         return Ok(None);
@@ -1629,17 +1894,61 @@ fn copy_tail_arguments(
 // （設計書 02-08「Task switching」）。
 #[cfg_attr(debug_assertions, inline)]
 #[cfg_attr(not(debug_assertions), inline(always))]
-fn after_alloc(state: &mut RunState, ctx: &NoGcCtx<'_>) -> Control {
-    notify_collect(state, ctx);
+fn after_alloc(state: &mut RunState, ctx: &NoGcCtx<'_>, locals: &LoopLocals<'_>) -> Control {
+    let signals = ctx.take_signals();
+    if signals.any() {
+        heap_signals(
+            state,
+            ctx,
+            signals,
+            super::profile::AllocSite::At(InstrRef {
+                proto: locals.proto,
+                pc: locals.pc,
+            }),
+        );
+    }
     Control::Next
 }
 
+/// 確保の知らせの口（命令の位置を渡さない口）。割当ての標本の位置は、走っているタスクの一番上の枠の保存した位置に
+/// する。
 #[cfg_attr(debug_assertions, inline)]
 #[cfg_attr(not(debug_assertions), inline(always))]
 #[doc(hidden)]
 pub fn notify_collect(state: &mut RunState, ctx: &NoGcCtx<'_>) {
-    if ctx.take_collect_signal() {
+    notify_alloc(state, ctx, super::profile::AllocSite::Top);
+}
+
+/// 確保の知らせの口。知らせが無ければ一つの比べで戻る。回収の要求なら予算を中断し、割当ての標本なら重みを位置
+/// `site` の列に付ける（設計書 02-08「Task switching」、02-09「Profiler measurements」）。
+#[cfg_attr(debug_assertions, inline)]
+#[cfg_attr(not(debug_assertions), inline(always))]
+pub(crate) fn notify_alloc(
+    state: &mut RunState,
+    ctx: &NoGcCtx<'_>,
+    site: super::profile::AllocSite,
+) {
+    let signals = ctx.take_signals();
+    if signals.any() {
+        heap_signals(state, ctx, signals, site);
+    }
+}
+
+// 知らせが立ったときだけの冷たい関数。
+#[cold]
+#[inline(never)]
+fn heap_signals(
+    state: &mut RunState,
+    ctx: &NoGcCtx<'_>,
+    signals: crate::runtime::heap::HeapSignals,
+    site: super::profile::AllocSite,
+) {
+    if signals.collect() {
         state.budget.interrupt();
+    }
+    if signals.sample() {
+        let weight = ctx.take_sample_weight();
+        super::profile::sample_allocation(state, ctx, site, weight);
     }
 }
 
@@ -1747,7 +2056,13 @@ fn read_one<'e>(ctx: &NoGcCtx<'e>, window: &[Slot], reg: u16) -> Result<Value<'e
 #[cfg_attr(debug_assertions, inline)]
 #[cfg_attr(not(debug_assertions), inline(always))]
 fn require_func<'e>(ctx: &NoGcCtx<'e>, value: Value<'e>) -> Result<u32, Stop> {
-    match ctx.fields_header(value) {
+    require_func_header(ctx.fields_header(value))
+}
+
+#[cfg_attr(debug_assertions, inline)]
+#[cfg_attr(not(debug_assertions), inline(always))]
+fn require_func_header(header: Option<(FieldsKind, u32)>) -> Result<u32, Stop> {
+    match header {
         Some((FieldsKind::Func, proto)) => Ok(proto),
         _ => Err(missing("function value required")),
     }
@@ -1894,7 +2209,7 @@ fn other_immediate_constant<'e>(
 fn constant<'e>(
     program: &CompiledProgram,
     constants: &mut [Option<Slot>],
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     wanted: ConstIdx,
 ) -> Result<Value<'e>, Stop> {
     let desc = program
@@ -2101,6 +2416,10 @@ impl<'p> Vm<'p> {
         if let Some(parts) = self.state.scheduling.test_parts.take() {
             rt.parts = parts;
         }
+        // 外の実行器へ戻っていた間は idle（設計書 02-09「Profiler measurements」）。
+        if self.state.profiler.is_some() {
+            super::profile::resume_from_executor(&mut self.state, rt.dispatcher.direct());
+        }
         if !rt.main_announced
             && let Some(main) = self.state.scheduling.main
         {
@@ -2111,12 +2430,21 @@ impl<'p> Vm<'p> {
             self.state
                 .fail(super::state::internal("VM has not started"), None);
         }
+        // 区間の外の三か所（区間の前、区間の直後、回収の直後）の取り出し。機能 `heap-safe` では、停止の理由が
+        // 確定していれば（`stopping` にある間も `VmStep::Stopped` に移った後も）、理由・位置・枠・解放の失敗の
+        // 記録を保ち、不具合は記録に残す（`RunState::heap_fault`）。確定した `VmStep::Stopped` を消さない。
+        // `VmStep::Finished` と `VmStep::Requests` は、不具合が残れば成功や要求として返さず、停止の手順を続ける
+        // （設計書 02-08「Shutdown procedure」）。
         loop {
             if let Some(fault) = self.heap.take_fault() {
                 let at = self.state.frame().ok().map(|f| super::InstrRef {
                     proto: f.proto,
                     pc: f.pc,
                 });
+                #[cfg(feature = "heap-safe")]
+                self.state
+                    .heap_fault(crate::runtime::Stop::Internal(fault.detail), at);
+                #[cfg(not(feature = "heap-safe"))]
                 self.state
                     .fail(crate::runtime::Stop::Internal(fault.detail), at);
             }
@@ -2124,15 +2452,35 @@ impl<'p> Vm<'p> {
                 super::dispatch::run_epoch(self.program, self.config, &mut self.state, ctx, rt)
             });
             if let Some(fault) = self.heap.take_fault() {
-                self.state
-                    .fail(crate::runtime::Stop::Internal(fault.detail), None);
-                self.state.step = None;
-                continue;
+                #[cfg(feature = "heap-safe")]
+                if self
+                    .state
+                    .heap_fault_after_epoch(crate::runtime::Stop::Internal(fault.detail))
+                {
+                    continue;
+                }
+                #[cfg(not(feature = "heap-safe"))]
+                {
+                    self.state
+                        .fail(crate::runtime::Stop::Internal(fault.detail), None);
+                    self.state.step = None;
+                    continue;
+                }
             }
             match exit {
                 super::dispatch::LoopExit::Collect => {
                     self.heap.collect(&self.state);
+                    // 回収の間の刻みを `<gc>` の葉で記録する（設計書 02-08「Profiler sampling」の Collection）。
+                    if self.state.profiler.is_some() {
+                        super::profile::after_collection(&mut self.state);
+                    }
                     if let Some(fault) = self.heap.take_fault() {
+                        #[cfg(feature = "heap-safe")]
+                        self.state.heap_fault(
+                            crate::runtime::Stop::Internal(fault.detail),
+                            self.state.precall_done,
+                        );
+                        #[cfg(not(feature = "heap-safe"))]
                         self.state.fail(
                             crate::runtime::Stop::Internal(fault.detail),
                             self.state.precall_done,
@@ -2150,6 +2498,11 @@ impl<'p> Vm<'p> {
                 }
                 super::dispatch::LoopExit::Return => {
                     if let Some(step) = &self.state.step {
+                        if matches!(step, VmStep::Requests(_)) && self.state.profiler.is_some() {
+                            let step = step.clone();
+                            super::profile::return_to_executor(&mut self.state);
+                            return step;
+                        }
                         return step.clone();
                     }
                     self.state.fail(
@@ -2167,6 +2520,17 @@ impl<'p> Vm<'p> {
         let result = self
             .heap
             .epoch(|ctx| tasks::io::serve(self.program, &mut self.state, ctx, rt, id));
+        // 機能 `heap-safe` の責任の分け方: 引数を読んだ後の確かめ（`serve_inner`）と、タスクを失敗にする前の
+        // 確かめ（`fail_task`）は区間の中で不具合を取り出し、IO の位置と枠を停止の理由に付ける。直接呼び出しの
+        // 方式はここを通らないので、両方式に共通の確かめは `tasks::io` に置く。ここで取り出すのは、それらの確かめの
+        // 後に区間の中で記録した不具合である。例えば、要求を出したタスクの表の対象が古いと、`fail_task` は始めの
+        // 確かめで一つ目の不具合を取り出した後、枠を得るためにタスクを読み直して二つ目を記録し、通常の誤りを返す。
+        // 確定した理由は置き換えず、通常の誤りより先にし、同じ一括の後の要求を失効させる。
+        #[cfg(feature = "heap-safe")]
+        if let Some(fault) = self.heap.take_fault() {
+            self.state.heap_fault(Stop::Internal(fault.detail), None);
+            self.state.scheduling.expire_io = true;
+        }
         if let Err(stop) = result {
             self.state.fail(stop, None);
             // 外側は同じ一括の次の番号も処理する。次の serve より先に失効を反映する。
@@ -2176,5 +2540,70 @@ impl<'p> Vm<'p> {
             self.state.fail(Stop::Internal(fault.detail), None);
             self.state.scheduling.expire_io = true;
         }
+    }
+}
+
+#[cfg(all(test, feature = "heap-safe"))]
+mod heap_safe_tests {
+    // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
+    #![allow(clippy::panic)]
+    use super::*;
+    use crate::runtime::assert::{AssertOp, CheckFailure};
+
+    fn state() -> RunState {
+        RunState::new(VmConfig::default(), 0, &[], None)
+    }
+
+    fn stale() -> Stop {
+        Stop::Internal("stale heap reference: test".into())
+    }
+
+    fn check_failure() -> Box<CheckFailure> {
+        Box::new(CheckFailure {
+            op: AssertOp::NotEqual,
+            message: "values are equal".into(),
+            left: None,
+            right: None,
+            at: InstrRef {
+                proto: benitoite_core::bytecode::program::ProtoIdx(0),
+                pc: 0,
+            },
+            frames: Vec::new(),
+            spawns: Vec::new(),
+        })
+    }
+
+    // 一歩の中で置かれた検査の失敗は、古い値を読んだ検査の結果でありうるので取り消し、付随の記録も外す。
+    #[test]
+    fn settle_step_fault_cancels_a_check_failure_and_its_record() {
+        let mut state = state();
+        state.stopping = Some(StopReason::CheckFailed("Assert.notEqual".into()));
+        state.check_failure = Some(check_failure());
+        assert_eq!(settle_step_fault(&mut state, stale(), false), Some(stale()));
+        assert!(state.stopping.is_none());
+        assert!(state.check_failure.is_none());
+        assert!(state.scheduling.late_heap_faults.is_empty());
+    }
+
+    // 一歩の中で置かれたほかの理由（中断など）は、読んだ値から生じたとは限らないので取り消さない。一歩の前から
+    // 確定していた理由も保つ。どちらも不具合は記録に残す。
+    #[test]
+    fn settle_step_fault_keeps_other_reasons_and_reasons_determined_before() {
+        for determined_before in [false, true] {
+            let mut state = state();
+            state.stopping = Some(StopReason::Interrupted);
+            assert_eq!(
+                settle_step_fault(&mut state, stale(), determined_before),
+                None
+            );
+            assert_eq!(state.stopping, Some(StopReason::Interrupted));
+            assert_eq!(state.scheduling.late_heap_faults, vec![stale()]);
+        }
+        let mut state = state();
+        state.stopping = Some(StopReason::CheckFailed("Assert.notEqual".into()));
+        state.check_failure = Some(check_failure());
+        assert_eq!(settle_step_fault(&mut state, stale(), true), None);
+        assert!(state.check_failure.is_some());
+        assert!(matches!(state.stopping, Some(StopReason::CheckFailed(_))));
     }
 }

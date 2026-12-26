@@ -59,7 +59,7 @@ fn adapted<'e>(
     runtime: &mut ExternalRuntime,
     table: &ExternalTable,
     index: u32,
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     args: &[Value<'e>],
     limit: u64,
 ) -> Result<Value<'e>, ExternalFailure> {

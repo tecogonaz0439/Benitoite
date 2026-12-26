@@ -107,6 +107,7 @@ end function
                 stdin: StdinSource::Empty, stdout: OutputTarget::Capture(Default::default()), stderr: OutputTarget::Capture(Default::default()),
                 interrupt: Box::new(NoInterrupt), parts: None, http_proxy: None, mode,
                 vm: VmConfig::default(), heap: HeapConfig::default(), dev_panic_after_first_write: false,
+                profiler: None,
             });
             (mode, end)
         }).collect()

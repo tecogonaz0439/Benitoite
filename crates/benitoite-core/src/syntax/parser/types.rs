@@ -148,6 +148,7 @@ fn parse_refinement(
     // `{`・`|`・`}` は字句として受け付けない記号なので、篩として読むことを
     // 記号の汎用の診断に知らせる（設計書 02-03「Lexical errors」）。
     p.reported_symbols.insert(p.pos);
+    p.claim_brace();
     p.bump();
     // 束縛名と `|` の位置では、篩の書き誤りと、型の後に波括弧のブロックを書いた誤りを
     // 字句だけでは区別できないので、両方の書き方を示す（設計書 02-03「Diagnostics for other-language syntax」）。
@@ -182,6 +183,7 @@ fn parse_refinement(
         return Err(Fail);
     }
     p.reported_symbols.insert(p.pos);
+    p.claim_brace();
     p.bump();
     Ok(Box::new(TypeExpr::Refined(RefinedType {
         id: p.node_id(),
@@ -234,10 +236,14 @@ fn recover_refinement(p: &mut Parser) {
         if p.at(TokenKind::BadSymbol) {
             p.reported_symbols.insert(p.pos);
         }
+        if p.symbol("{") {
+            p.claim_brace();
+        }
         p.advance();
     }
     if !p.aborted && p.symbol("}") {
         p.reported_symbols.insert(p.pos);
+        p.claim_brace();
         p.advance();
     }
 }

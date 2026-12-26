@@ -31,7 +31,7 @@ builtin! {
             items.push(ctx.alloc_str(&arg, "Benitoite.IO.Process.arguments")?);
         }
         Ok(IoReply::Done(benitoite_vm::runtime::list::from_values(
-            &ctx,
+            &mut ctx,
             &items,
             "Benitoite.IO.Process.arguments",
         )?))
@@ -78,9 +78,9 @@ builtin! {
     io fn environment_variable(ctx, arg0: Value<'e>) -> benitoite_vm::vm::builtin_iface::IoReply<'e> {
         let mut ctx = ctx;
         const FUNCTION: &str = "Benitoite.IO.Process.environmentVariable";
-        let name = ctx.str(arg0).ok_or_else(|| Stop::Internal("environment variable name is not String".into()))?;
+        let name = ctx.str_arg(arg0).ok_or_else(|| Stop::Internal("environment variable name is not String".into()))?;
         if name.is_empty() || name.contains(['\0', '=']) {
-            return Ok(IoReply::Done(super::file::result_error(&ctx,
+            return Ok(IoReply::Done(super::file::result_error(&mut ctx,
                 std::io::Error::new(std::io::ErrorKind::InvalidInput, text::INVALID_NAME).into(), FUNCTION)?));
         }
         let name = name.to_owned();
@@ -88,12 +88,12 @@ builtin! {
         let value = match value {
             Some(value) => match ctx.alloc_str_utf8(value.as_encoded_bytes(), FUNCTION)? {
                 Some(value) => Some(value),
-                None => return Ok(IoReply::Done(super::file::result_error(&ctx,
+                None => return Ok(IoReply::Done(super::file::result_error(&mut ctx,
                     std::io::Error::new(std::io::ErrorKind::InvalidData, text::INVALID_UTF8).into(), FUNCTION)?)),
             },
             None => None,
         };
-        let value = super::option(&ctx, value)?;
+        let value = super::option(&mut ctx, value)?;
         Ok(IoReply::Done(ctx.alloc_fields(FieldsKind::Ctor, tags::RESULT_OK, &[value])?))
     }
 }
@@ -107,7 +107,7 @@ builtin! {
         let path = ctx.services().working_directory().as_os_str().as_encoded_bytes().to_vec();
         let value = match ctx.alloc_str_utf8(&path, FUNCTION)? {
             Some(value) => ctx.alloc_fields(FieldsKind::Ctor, tags::RESULT_OK, &[value])?,
-            None => super::file::result_error(&ctx,
+            None => super::file::result_error(&mut ctx,
                 std::io::Error::new(std::io::ErrorKind::InvalidData, text::INVALID_UTF8).into(), FUNCTION)?,
         };
         Ok(IoReply::Done(value))
@@ -490,9 +490,8 @@ builtin! {
     name = "Benitoite.IO.Process.pathBases",
     io fn path_bases(ctx) -> IoReply<'e> {
         let mut ctx = ctx;
-        let values = ctx.values();
-        let env = ctx.services().path_env();
-        Ok(IoReply::Done(super::scope::bases::alloc_path_bases(values, env)?))
+        let env = ctx.services().path_env().clone();
+        Ok(IoReply::Done(super::scope::bases::alloc_path_bases(&mut ctx, &env)?))
     }
 }
 

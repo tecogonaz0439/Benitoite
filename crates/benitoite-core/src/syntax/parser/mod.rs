@@ -17,7 +17,7 @@
 //! | `items::parse_public` | `p → (Option<Span>, Option<Span>)` |
 //! | `items::body_rule` | `attrs: &[Attribute], kind: SourceKind → BodyRule` |
 //! | `items::check_decl_header` | `p, decl: &TopDecl → ()` |
-//! | `items::report_missing_body` | `p, name: &Name, attrs: &[Attribute] → ()` |
+//! | `items::report_missing_body` | `p, name: &Name, site: FunctionSite → ()` |
 //! | `items::reject_public` | `p, span: Span → ()` |
 //! | `items::try_foreign_decl_start` | `p, depth: u32 → Option<PResult<Item>>` |
 //! | `items::parse_record_decl` | `p, depth: u32 → PResult<Item>` |
@@ -45,7 +45,7 @@
 //! |---|---|
 //! | 字句・名前 | `Parser::{peek, peek_kind, peek_nth_kind, at, advance, bump, eat, expect, expect_name, qual_name, word, symbol, skip_newlines, at_line_start}` |
 //! | 位置・ノード | `Parser::{node_id, span_from, empty_span, error_node_from, error_token_node, snippet}`, `snippet::snippet`, `exprs::{span_of, pattern_span}`, `name_of`, `literal_of` |
-//! | 診断・回復 | `Parser::{report, unexpected, recover}`, `Recovery`, `foreign::{report_symbol, report_unclaimed, operator, take_when, when_ahead, report_when, return_arrow}` |
+//! | 診断・回復 | `Parser::{report, unexpected, recover, claim_brace}`, `Recovery`, `foreign::{report_symbol, report_unclaimed, report_stray_close, operator, take_when, when_ahead, report_when, return_arrow}` |
 //! | 深さ・並び | `Parser::enter`, `child`, `nth_child`, `element_depth`, `comma_list`, `CommaList`, `comma_list_tail`, `patterns::PatternCounter::{new, next_depth}` |
 //! | 式・文・パターン・型 | `exprs::{parse_expr, parse_block, record_ahead}`, `exprs::BlockEnd`, `patterns::parse_pattern`, `types::{parse_type, parse_uses, parse_type_params, parse_alias_type_params}` |
 //! | 宣言・シグネチャ | `decls::{parse_function, parse_signature, parse_params}`, `decls::Signature`, `is_decl_start` |
@@ -257,6 +257,10 @@ pub(super) struct Parser<'a> {
     pub(super) deepest: u32,
     pub(super) blocks: Vec<OpenBlock>,
     pub(super) reported_symbols: BTreeSet<usize>,
+    /// 構文が開きか閉じとして読んだ `{`・`}`（ブロックの開き、篩の波括弧、内側のブロックが
+    /// 数えた記号）の位置。ブロックの文の中で閉じていない `{` の数えから外す
+    /// （設計書 02-03「Error recovery」）。
+    pub(super) claimed_braces: BTreeSet<usize>,
     pub(super) ctx: Context,
     pub(super) lambda_bounds: super::lambda_bounds::Bounds,
     pub(super) interpolation: Option<InterpolationId>,
@@ -307,6 +311,7 @@ impl<'a> Parser<'a> {
             deepest: 0,
             blocks: Vec::new(),
             reported_symbols: BTreeSet::new(),
+            claimed_braces: BTreeSet::new(),
             ctx: Context {
                 clause: ClauseContext::None,
                 escape: EscapeContext::Allowed,
@@ -345,6 +350,23 @@ impl<'a> Parser<'a> {
             self.pos = self.pos.saturating_add(1);
         }
         token
+    }
+
+    /// 今の位置の `{` か `}` を、構文が開きか閉じとして読んだ記号として記す。
+    pub(super) fn claim_brace(&mut self) {
+        self.claimed_braces.insert(self.pos);
+    }
+
+    /// ブロックの始まりの位置の `{` を、その構文の開きとして記して読む。`{` は E0212 で
+    /// 報告し（ブロックを語で始める案内）、ブロックの文の閉じの無い `{` に数えない
+    /// （設計書 02-03「Error recovery」）。読んだら true を返す。
+    pub(super) fn eat_block_brace(&mut self) -> bool {
+        if !self.symbol("{") {
+            return false;
+        }
+        self.claim_brace();
+        self.bump();
+        true
     }
 
     /// 期待どおりの字句として一つ読み進める。報告の抑制を解く（02-03「Error recovery」）。
@@ -1151,6 +1173,7 @@ impl Parser<'_> {
             return self.empty_span();
         }
         if self.symbol("}") {
+            self.claim_brace();
             return self.bump().span;
         }
         let at = self.peek().span;
@@ -2502,6 +2525,503 @@ mod tests {
     }
 
     #[test]
+    fn unclosed_expression_brace_keeps_following_declarations() {
+        // 閉じの `}` が無い `{` でも、続く行と宣言を別に読む。閉じの無いことは `if` の
+        // E0214 の一つで示し、続く関数の本体と次の宣言には誤りを出さない。
+        let cases: &[(&str, &[DiagCode], &[&str])] = &[
+            (
+                "function f(x: Integer) -> Integer\n  if (x > 0) { return x\n  return 0\nend function\nfunction g() -> Unit\n  return ()\nend function\n",
+                &[DiagCode::E0212, DiagCode::E0214],
+                &["f", "g"],
+            ),
+            (
+                "function f(x: Integer) -> Integer\n  if (x > 0) { return x\n  return 0\nend function\nrecord Point\n  x: Integer\nend record\nfunction g() -> Unit\n  return ()\nend function\n",
+                &[DiagCode::E0212, DiagCode::E0214],
+                &["f", "Point", "g"],
+            ),
+            (
+                "function main() -> Unit\n  bind p <- Point { x: 1,\n    y: 2\n  ()\nend function\nfunction g() -> Unit\n  return ()\nend function\n",
+                &[DiagCode::E0212],
+                &["main", "g"],
+            ),
+            // 続く宣言の誤りは、その宣言の位置で一つだけ報告する。
+            (
+                "function f(x: Integer) -> Integer\n  if (x > 0) { return x\n  return 0\nend function\nfunction g() -> Integer\n  let y = 1\n  return y\nend function\n",
+                &[DiagCode::E0212, DiagCode::E0214, DiagCode::E0230],
+                &["f", "g"],
+            ),
+        ];
+        for (source, expected, names) in cases {
+            let out = user(source);
+            assert_eq!(codes(&out), *expected, "{source}: {:?}", out.diagnostics);
+            let declared: Vec<_> = out
+                .module
+                .decls
+                .iter()
+                .map(|decl| match &decl.item {
+                    Item::Fn(f) => f.name.text.as_str(),
+                    Item::Record(r) => r.name.text.as_str(),
+                    Item::Const(_)
+                    | Item::Data(_)
+                    | Item::Alias(_)
+                    | Item::ExternalType(_)
+                    | Item::Trait(_)
+                    | Item::Effect(_)
+                    | Item::Impl(_)
+                    | Item::Error(_) => panic!("{source}: unexpected item"),
+                })
+                .collect();
+            assert_eq!(declared, *names, "{source}");
+        }
+        // 閉じの `}` は、文の中で読み飛ばした `{` に対応させ、関数のブロックを閉じない。
+        // `end function` の案内と、続く `end` への E0201 を出さない。
+        for source in [
+            "function main() -> Unit\n  g() { bind y <- 1\n    return ()\n  }\nend function\nfunction h() -> Unit\n  return ()\nend function\n",
+            "function main() -> Unit\n  bind p <- Point { x: 1,\n    y: 2 }\n  ()\nend function\nfunction h() -> Unit\n  return ()\nend function\n",
+        ] {
+            let out = user(source);
+            assert_eq!(
+                codes(&out),
+                [DiagCode::E0212, DiagCode::E0212],
+                "{source}: {:?}",
+                out.diagnostics
+            );
+            assert!(
+                out.diagnostics[1].helps.is_empty(),
+                "{source}: {:?}",
+                out.diagnostics
+            );
+            assert_eq!(out.module.decls.len(), 2, "{source}: {:?}", out.module);
+        }
+    }
+
+    #[test]
+    fn braces_read_by_constructs_do_not_match_a_later_close() {
+        // 構文が開きとして読んだ `{`、文字列の補間の中の `{`、篩として読んで回復した `{`、
+        // 内側のブロックが数えた `{` は、外側のブロックの閉じの無い `{` に数えない。関数の
+        // 終わりの `}` には `end function` の案内が付き、続く宣言に誤りを出さない
+        // （設計書 02-03「Error recovery」）。
+        let tail = "\nfunction main() -> Unit\n  ()\nend function\n";
+        for (body, expected) in [
+            (
+                "function f(x: Integer) -> Integer\n  if (x > 0) {\n    return 1\n  end if\n  return 0\n}\n",
+                &[DiagCode::E0212, DiagCode::E0212][..],
+            ),
+            (
+                "function f(x: Integer) -> Integer\n  match x {\n    case _ -> 1\n  end match\n  return 0\n}\n",
+                &[DiagCode::E0212, DiagCode::E0212][..],
+            ),
+            (
+                "function f(x: Integer) -> String\n  bind s <- \"${x { 1}\"\n  return s\n}\n",
+                &[DiagCode::E0212, DiagCode::E0212][..],
+            ),
+            (
+                "function f(x: Integer) -> Integer\n  bind y: Integer{n | n > 0\n  return 0\n}\n",
+                &[DiagCode::E0201, DiagCode::E0212][..],
+            ),
+            (
+                "function f() -> Unit\n  if true then\n    g() {\n  end if\n}\n",
+                &[DiagCode::E0212, DiagCode::E0212][..],
+            ),
+        ] {
+            let source = format!("{body}{tail}");
+            let out = user(&source);
+            assert_eq!(codes(&out), expected, "{source}: {:?}", out.diagnostics);
+            let close = out.diagnostics.last().map(|d| d.helps.len());
+            assert_eq!(close, Some(1), "{source}: {:?}", out.diagnostics);
+            assert_eq!(out.module.decls.len(), 2, "{source}: {:?}", out.module);
+        }
+        // `else` の枝の文の区切りを残す。閉じの無い `{` は E0212 の一つだけで示す。
+        let out = user(
+            "function f(x: Integer) -> Integer\n  if (x > 0) { return x\n  else\n    g()\n    g()\n  end if\n  return 0\nend function\n\nfunction g() -> Unit\n  ()\nend function\n",
+        );
+        assert_eq!(codes(&out), [DiagCode::E0212], "{:?}", out.diagnostics);
+        assert_eq!(out.module.decls.len(), 2, "{:?}", out.module);
+    }
+
+    #[test]
+    fn function_close_after_braces_read_by_constructs_keeps_its_suggestion() {
+        // `} else` の間に改行がある `if (c) { … }` と `else { … }`、閉じの無い `if (c) {` が
+        // 二つ並ぶ形、読み飛ばす `fn` と `try { … }` の形の後でも、関数の終わりの `}` には
+        // `end function` の案内が付き、続く宣言に誤りを出さない（設計書 02-03「Error recovery」）。
+        let tail = "\nfunction main() -> Unit\n  ()\nend function\n";
+        for (body, expected) in [
+            (
+                "function f(x: Integer) -> Integer\n  if (x > 0) {\n    return 1\n  }\n  else {\n    return 2\n  }\n  return 0\n}\n",
+                &[
+                    DiagCode::E0212,
+                    DiagCode::E0212,
+                    DiagCode::E0212,
+                    DiagCode::E0212,
+                    DiagCode::E0212,
+                ][..],
+            ),
+            (
+                "function f(x: Integer) -> Integer\n  if (x > 0) {\n    return 1\n  end if\n  if (x < 0) {\n    return 2\n  end if\n  return 0\n}\n",
+                &[DiagCode::E0212, DiagCode::E0212, DiagCode::E0212][..],
+            ),
+            (
+                "function f(x: Integer) -> Integer\n  bind g <- fn (y) { y }\n  return 0\n}\n",
+                &[DiagCode::E0251, DiagCode::E0212][..],
+            ),
+            (
+                "function f(x: Integer) -> Integer\n  try { g() } catch (e) { h() }\n  return 0\n}\n",
+                &[DiagCode::E0235, DiagCode::E0212][..],
+            ),
+        ] {
+            let source = format!("{body}{tail}");
+            let out = user(&source);
+            assert_eq!(codes(&out), expected, "{source}: {:?}", out.diagnostics);
+            let close = out.diagnostics.last().map(|d| {
+                d.helps
+                    .iter()
+                    .map(|help| help.message.as_str())
+                    .collect::<Vec<_>>()
+            });
+            assert_eq!(
+                close,
+                Some(vec!["close the block with `end function` instead of `}`"]),
+                "{source}: {:?}",
+                out.diagnostics
+            );
+            assert_eq!(out.module.decls.len(), 2, "{source}: {:?}", out.module);
+        }
+        // 複数行の篩の述語の中の `if … else if … else … end if` は、文の区切りで切れない。
+        let out = user(
+            "function f() -> Unit\n  bind y: Integer{n | if n > 0 then true\n    else if n = 0 then false\n    else true\n    end if} <- 1\n  ()\nend function\n",
+        );
+        assert!(out.diagnostics.is_empty(), "{:?}", out.diagnostics);
+        assert_eq!(out.module.decls.len(), 1, "{:?}", out.module);
+    }
+
+    #[test]
+    fn braces_at_the_start_of_keyword_blocks_are_read_as_openers() {
+        // 語で始まり `end` で閉じるブロックの始まりの位置の `{` は、その構文の開きとして
+        // 読む。`{` にはブロックを語で始める案内を出し、関数の終わりの `}` には
+        // `end function` の案内を付け、続く宣言に誤りを出さない（設計書 02-03「Error recovery」）。
+        let tail = "\nfunction main() -> Unit\n  ()\nend function\n";
+        let effect = "effect Ask\n  function ask() -> Integer\nend effect\n\n";
+        let open = |source: &str, out: &ParseOutput| {
+            let first = out.diagnostics.first().map(|d| d.helps.len());
+            assert_eq!(first, Some(1), "{source}: {:?}", out.diagnostics);
+        };
+        for body in [
+            "  bind g <- lambda(x: Integer) {\n    return x\n  end lambda\n",
+            "  bind g <- lambda(x: Integer) -> Unit uses Console {\n    Console.writeLine(\"a\")\n  end lambda\n",
+            "  bind y <- block {\n    1\n  end block\n",
+            "  bind y <- lazy {\n    1\n  end lazy\n",
+            "  bind y <- with x = 1 do {\n    x\n  end with\n",
+            "  bind y <- handle {\n    Ask.ask()\n  with\n    case Ask.ask() -> resume(1)\n  end handle\n",
+        ] {
+            let source = format!("{effect}function f() -> Integer\n{body}  return 0\n}}\n{tail}");
+            let out = user(&source);
+            assert_eq!(
+                codes(&out),
+                [DiagCode::E0212, DiagCode::E0212],
+                "{source}: {:?}",
+                out.diagnostics
+            );
+            open(&source, &out);
+            let close = out.diagnostics.last().map(|d| {
+                d.helps
+                    .iter()
+                    .map(|help| help.message.as_str())
+                    .collect::<Vec<_>>()
+            });
+            assert_eq!(
+                close,
+                Some(vec!["close the block with `end function` instead of `}`"]),
+                "{source}: {:?}",
+                out.diagnostics
+            );
+            assert_eq!(out.module.decls.len(), 3, "{source}: {:?}", out.module);
+        }
+        // その構文の閉じの位置の `}` は、その構文を閉じる。`end` と構文の名前で閉じる案内を
+        // 付け、続く文と `end function` に誤りを出さない。`handle` の本体の後の `} with` は
+        // `if … { … } else` と同じく本体の閉じとして読む。
+        for (body, construct) in [
+            (
+                "  bind g <- lambda(x: Integer) {\n    return x\n  }\n",
+                "lambda",
+            ),
+            ("  bind y <- block {\n    1\n  }\n", "block"),
+            ("  bind y <- lazy {\n    1\n  }\n", "lazy"),
+            ("  bind y <- with x = 1 do {\n    x\n  }\n", "with"),
+            (
+                "  bind y <- handle {\n    Ask.ask()\n  } with\n    case Ask.ask() -> resume(1)\n  end handle\n",
+                "handle",
+            ),
+            (
+                "  bind y <- handle {\n    Ask.ask()\n  }\n  with\n    case Ask.ask() -> resume(1)\n  end handle\n",
+                "handle",
+            ),
+        ] {
+            let source =
+                format!("{effect}function f() -> Integer\n{body}  return 0\nend function\n{tail}");
+            let out = user(&source);
+            assert_eq!(
+                codes(&out),
+                [DiagCode::E0212, DiagCode::E0212],
+                "{source}: {:?}",
+                out.diagnostics
+            );
+            open(&source, &out);
+            let close = out.diagnostics.last().map(|d| {
+                d.helps
+                    .iter()
+                    .map(|help| help.message.clone())
+                    .collect::<Vec<_>>()
+            });
+            assert_eq!(
+                close,
+                Some(vec![format!(
+                    "close the block with `end {construct}` instead of `}}`"
+                )]),
+                "{source}: {:?}",
+                out.diagnostics
+            );
+            assert_eq!(out.module.decls.len(), 3, "{source}: {:?}", out.module);
+        }
+        // 一行の短いラムダの `{ … }` は、閉じる語の無い本体の波括弧として読み、`}` には
+        // `end` の語への修正案を付けない。外側の関数を閉じず、続く宣言に誤りを出さない。
+        let source = format!(
+            "function f() -> Integer\n  bind g <- lambda(x: Integer) {{ return x }}\n  return 0\nend function\n{tail}"
+        );
+        let out = user(&source);
+        assert_eq!(
+            codes(&out),
+            [DiagCode::E0212, DiagCode::E0212],
+            "{source}: {:?}",
+            out.diagnostics
+        );
+        open(&source, &out);
+        assert!(
+            out.diagnostics.last().is_some_and(|d| d.helps.is_empty()),
+            "{source}: {:?}",
+            out.diagnostics
+        );
+        assert_eq!(out.module.decls.len(), 2, "{source}: {:?}", out.module);
+    }
+
+    #[test]
+    fn braces_closing_keyword_blocks_inside_parentheses_end_the_construct() {
+        // 括弧とリストの中で、語のブロックの始まりの `{` を `}` で閉じた形では、`}` がその構文を
+        // 閉じ、`}` の後の改行を括弧の中の改行として読む。`)` と `]` の前に E0201 を出さない
+        // （設計書 02-03「Error recovery」）。
+        let apply = "function apply(g: function(x: Integer) -> Integer) -> Integer\n  return g(x: 1)\nend function\n\n";
+        for (source, construct, decls) in [
+            (
+                format!(
+                    "{apply}function main() -> Unit\n  bind y <- apply(\n    g: lambda(x: Integer) {{\n      return x + 1\n    }}\n  )\n  ()\nend function\n"
+                ),
+                "lambda",
+                2,
+            ),
+            (
+                "function main() -> Unit\n  bind xs <- [\n    block {\n      1\n    }\n  ]\n  ()\nend function\n"
+                    .to_string(),
+                "block",
+                1,
+            ),
+            (
+                "function main() -> Unit\n  bind y <- (\n    block {\n      1\n    }\n    - 2\n  )\n  ()\nend function\n"
+                    .to_string(),
+                "block",
+                1,
+            ),
+        ] {
+            let out = user(&source);
+            assert_eq!(
+                codes(&out),
+                [DiagCode::E0212, DiagCode::E0212],
+                "{source}: {:?}",
+                out.diagnostics
+            );
+            let close = out.diagnostics.last().map(|d| {
+                d.helps
+                    .iter()
+                    .map(|help| help.message.clone())
+                    .collect::<Vec<_>>()
+            });
+            assert_eq!(
+                close,
+                Some(vec![format!(
+                    "close the block with `end {construct}` instead of `}}`"
+                )]),
+                "{source}: {:?}",
+                out.diagnostics
+            );
+            assert_eq!(out.module.decls.len(), decls, "{source}: {:?}", out.module);
+        }
+    }
+
+    #[test]
+    fn resource_with_after_a_braced_handle_body_is_not_a_clause() {
+        // `handle {` … `}` の後の `with` は、節を始める形（次が `case`・改行・旧式の `when …:`）の
+        // ときだけ節の `with` として読む。節を書き忘れて資源の `with r = … do` が続く形では、
+        // 資源の `with` を節として読まず、続く誤りを出さない（設計書 02-03「Error recovery」）。
+        let effect = "effect Ask\n  function ask() -> Integer\nend effect\n\n";
+        let tail = "\nfunction main() -> Unit\n  ()\nend function\n";
+        let source = format!(
+            "{effect}function f() -> Integer\n  bind y <- handle {{\n    Ask.ask()\n  }}\n  with r = 1 do\n    r\n  end with\n  return y\nend function\n{tail}"
+        );
+        let out = user(&source);
+        assert_eq!(
+            codes(&out),
+            [DiagCode::E0212, DiagCode::E0212],
+            "{source}: {:?}",
+            out.diagnostics
+        );
+        assert_eq!(out.module.decls.len(), 3, "{source}: {:?}", out.module);
+        // コメントと空行を挟んだ節の `with` と、旧式の節の頭は、今までどおり節として読む。
+        for (clauses, expected) in [
+            (
+                "  }\n  // comment\n\n  with\n    case Ask.ask() -> resume(1)\n  end handle\n",
+                &[DiagCode::E0212, DiagCode::E0212][..],
+            ),
+            (
+                "  } with\n    when Ask.ask(): resume(1)\n  end handle\n",
+                &[DiagCode::E0212, DiagCode::E0212, DiagCode::E0232][..],
+            ),
+        ] {
+            let source = format!(
+                "{effect}function f() -> Integer\n  bind y <- handle {{\n    Ask.ask()\n{clauses}  return y\nend function\n{tail}"
+            );
+            let out = user(&source);
+            assert_eq!(codes(&out), expected, "{source}: {:?}", out.diagnostics);
+            assert_eq!(out.module.decls.len(), 3, "{source}: {:?}", out.module);
+        }
+    }
+
+    #[test]
+    fn stray_braces_inside_lists_report_only_the_braces() {
+        // 語のブロックを記さない閉じの無い `{` と、括弧の中の余分な `}` は、括弧の中の改行の扱いを
+        // 変えない。`end function` で閉じた関数の本体の `{` も、後の宣言の `}` に対応させない。
+        // 波括弧の E0212 の他に、`]` の前の E0201 を出さない（設計書 02-03「Error recovery」）。
+        let list = |item: &str| {
+            format!(
+                "function main() -> Unit\n  bind xs <- [\n    1 {item},\n    2\n  ]\n  ()\nend function\n"
+            )
+        };
+        for (source, expected, decls) in [
+            (list("{"), &[DiagCode::E0212][..], 1),
+            (
+                format!(
+                    "function f() -> Integer {{\n  return 1\nend function\n\n{}",
+                    list("}")
+                ),
+                &[DiagCode::E0212, DiagCode::E0212][..],
+                2,
+            ),
+            (
+                "function g() -> Unit\n  ()\nend function\n\nfunction main() -> Unit\n  g() {\n  bind xs <- [\n    1 },\n    2\n  ]\n  ()\nend function\n"
+                    .to_string(),
+                &[DiagCode::E0212, DiagCode::E0212][..],
+                2,
+            ),
+        ] {
+            let out = user(&source);
+            assert_eq!(codes(&out), expected, "{source}: {:?}", out.diagnostics);
+            assert_eq!(out.module.decls.len(), decls, "{source}: {:?}", out.module);
+        }
+    }
+
+    #[test]
+    fn braces_inside_a_braced_block_in_a_list_report_only_the_braces() {
+        // リストの中の `block {` の中で、`{` で開いていない `if` を閉じる `}` と、文の中で閉じの
+        // 無い `{` の閉じの `}` は、外側の `block {` を閉じない。波括弧の E0212 の他に、ブロック
+        // の中の次の文で E0201 を出さない（設計書 02-03「Error recovery」）。
+        let list = |body: &str| {
+            format!(
+                "function main() -> Unit\n  bind xs <- [\n    block {{\n{body}    end block\n  ]\n  ()\nend function\n"
+            )
+        };
+        for (source, expected) in [
+            (
+                list("      if true then\n        1\n      }\n      2\n"),
+                &[DiagCode::E0212, DiagCode::E0212][..],
+            ),
+            (
+                list("      Point { x: 1\n      bind a <- 1 }\n      1\n      2\n"),
+                &[DiagCode::E0212, DiagCode::E0212, DiagCode::E0212][..],
+            ),
+        ] {
+            let out = user(&source);
+            assert_eq!(codes(&out), expected, "{source}: {:?}", out.diagnostics);
+            assert_eq!(out.module.decls.len(), 1, "{source}: {:?}", out.module);
+        }
+    }
+
+    #[test]
+    fn braced_keyword_blocks_in_arguments_and_lists_close_their_constructs() {
+        // 引数とリストの中で `{` … `}` で書いた語のブロック（`else if` の連なり、ガード付きの腕を
+        // 持つ `match x {`、入れ子の `lambda` と `block`、並べた `lazy`、引数の `if … else` の後の
+        // 次の引数）では、各 `}` に `end <構文の名前>` の案内が付き、`)` と `]` の前に E0201 を
+        // 出さない（設計書 02-03「Error recovery」）。
+        let f = "function f(x: Integer) -> Integer\n  return x\nend function\n\n";
+        let apply = "function apply(g: function(x: Integer) -> Integer) -> Integer\n  return g(x: 1)\nend function\n\n";
+        let add =
+            "function add(a: Integer, b: Integer) -> Integer\n  return a + b\nend function\n\n";
+        for (source, closes, decls) in [
+            (
+                format!(
+                    "{f}function main() -> Unit\n  bind a <- true\n  bind b <- false\n  bind y <- f(x: if (a) {{\n      1\n    }} else if (b) {{\n      2\n    }} else {{\n      3\n    }}\n  )\n  ()\nend function\n"
+                ),
+                &["if", "if", "if"][..],
+                2,
+            ),
+            (
+                format!(
+                    "function g(x: Integer) -> Integer\n  bind y <- f(x: match x {{\n    case 1 -> 10\n    case n if n > 5 -> n\n    case _ -> 0\n  }}\n  )\n  return y\nend function\n\n{f}function main() -> Unit\n  ()\nend function\n"
+                ),
+                &["match"][..],
+                3,
+            ),
+            (
+                format!(
+                    "{apply}function main() -> Unit\n  bind y <- apply(\n    g: lambda(x: Integer) {{\n      bind z <- block {{\n        x\n      }}\n      return z + 1\n    }}\n  )\n  ()\nend function\n"
+                ),
+                &["block", "lambda"][..],
+                2,
+            ),
+            (
+                "function main() -> Unit\n  bind xs <- [\n    lazy {\n      1\n    },\n    lazy {\n      2\n    }\n  ]\n  ()\nend function\n"
+                    .to_string(),
+                &["lazy", "lazy"][..],
+                1,
+            ),
+            (
+                format!(
+                    "{add}function main() -> Unit\n  bind c <- true\n  bind y <- add(a: if c {{\n      1\n    }} else {{\n      2\n    }},\n    b: 3)\n  ()\nend function\n"
+                ),
+                &["if", "if"][..],
+                2,
+            ),
+        ] {
+            let out = user(&source);
+            assert_eq!(
+                codes(&out),
+                vec![DiagCode::E0212; closes.len() * 2],
+                "{source}: {:?}",
+                out.diagnostics
+            );
+            let close_helps: Vec<_> = out
+                .diagnostics
+                .iter()
+                .flat_map(|d| d.helps.iter())
+                .map(|help| help.message.clone())
+                .filter(|message| message.starts_with("close the block"))
+                .collect();
+            let expected: Vec<_> = closes
+                .iter()
+                .map(|c| format!("close the block with `end {c}` instead of `}}`"))
+                .collect();
+            assert_eq!(close_helps, expected, "{source}: {:?}", out.diagnostics);
+            assert_eq!(out.module.decls.len(), decls, "{source}: {:?}", out.module);
+        }
+    }
+
+    #[test]
     fn diagnostics_and_recovery_for_foreign_forms() {
         for (source, expected) in [
             ("_ + 1", vec![DiagCode::E0204]),
@@ -3093,7 +3613,14 @@ mod tests {
             &[],
             IdGen::new(),
         );
-        let f = decls::parse_function(&mut p, 1, items::BodyRule::Omitted, &[]).unwrap();
+        let f = decls::parse_function(
+            &mut p,
+            1,
+            items::BodyRule::Omitted,
+            &[],
+            items::FunctionSite::TopLevel,
+        )
+        .unwrap();
         assert!(f.body.is_none());
         assert!(p.diagnostics.is_empty());
     }

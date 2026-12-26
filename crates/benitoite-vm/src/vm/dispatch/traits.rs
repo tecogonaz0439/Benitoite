@@ -49,7 +49,7 @@ fn check_range_value(program: &CompiledProgram, value: Value<'_>) -> Result<(), 
 /// 定数と辞書の式も、DICT と同じ実装の制約の数と範囲の数を確かめて作る。
 pub(super) fn alloc_dict<'e>(
     program: &CompiledProgram,
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     imp: ImplIdx,
     args: &[Value<'e>],
 ) -> Result<Value<'e>, Stop> {
@@ -107,7 +107,7 @@ pub(super) fn get_dict(
 pub(super) fn dict(
     program: &CompiledProgram,
     window: &mut [Slot],
-    ctx: &NoGcCtx<'_>,
+    ctx: &mut NoGcCtx<'_>,
     instr: Instr,
 ) -> Result<(), Stop> {
     let imp = ImplIdx(u32::from(instr.b()));
@@ -129,7 +129,7 @@ pub(super) fn dict(
 pub(super) fn super_dict(
     program: &CompiledProgram,
     window: &mut [Slot],
-    ctx: &NoGcCtx<'_>,
+    ctx: &mut NoGcCtx<'_>,
     instr: Instr,
 ) -> Result<(), Stop> {
     let dict = read_one(ctx, window, instr.b())?;
@@ -139,7 +139,7 @@ pub(super) fn super_dict(
 
 fn project_super<'e>(
     program: &CompiledProgram,
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     dict: Value<'e>,
     index: u16,
 ) -> Result<Value<'e>, Stop> {
@@ -156,7 +156,7 @@ fn project_super<'e>(
 // （設計書 02-07「Dictionaries and method calls」）。
 fn recipe_value<'e>(
     program: &CompiledProgram,
-    ctx: &NoGcCtx<'e>,
+    ctx: &mut NoGcCtx<'e>,
     dict: Value<'e>,
     recipe: &DictRecipe,
 ) -> Result<Value<'e>, Stop> {
@@ -192,7 +192,7 @@ pub(super) fn method<'p>(
     program: &'p CompiledProgram,
     config: VmConfig,
     state: &mut RunState,
-    ctx: &NoGcCtx<'_>,
+    ctx: &mut NoGcCtx<'_>,
     cursor: &mut Cursor<'p>,
     instr: Instr,
 ) -> Result<Control, Stop> {

@@ -403,7 +403,8 @@ fn tail_methods_repeat_a_million_times_and_resize_windows() {
                 &program,
                 VmConfig {
                     max_call_stack_bytes: 1024,
-                    call_budget: 3
+                    call_budget: 3,
+                    profiler: None,
                 },
                 false
             ),
@@ -435,6 +436,7 @@ fn method_calls_report_stack_limits_at_the_call_site() {
             VmConfig {
                 max_call_stack_bytes: limit,
                 call_budget: 1,
+                profiler: None,
             },
             true,
         ));

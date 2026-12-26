@@ -481,7 +481,7 @@ def main():
     parser.add_argument("--wasm-memory", help="CLI memory limit (default: 64MiB)")
     parser.add_argument("--wasm-fuel", help="CLI fuel limit (default: 10000000000)")
     parser.add_argument("--wasm-transfer", help="CLI transfer budget (default: 256MiB)")
-    parser.add_argument("--build-features", default="default (gc-mark-sweep)", help="features of the measured binaries")
+    parser.add_argument("--build-features", default="default (gc-mark-sweep, heap-safe)", help="features of the measured binaries")
     parser.add_argument("--quick", action="store_true", help="verify tools using small inputs only")
     parser.add_argument("--benitoite", default="target/release/benitoite")
     parser.add_argument("--wasm-cost", default="target/release/examples/wasm_cost")

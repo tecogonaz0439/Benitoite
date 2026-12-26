@@ -656,6 +656,7 @@ mod tests {
             name: "fixture".into(),
             origin: ProtoOrigin::UserFn,
             span: None,
+            definition: None,
             boundary: true,
             positions: vec![None; code.len()],
             method_traits: vec![None; code.len()],

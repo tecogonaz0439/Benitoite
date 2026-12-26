@@ -62,6 +62,85 @@ fn check_loaded_files(
     (load, resolved, out, diagnostics)
 }
 
+/// 篩の義務と、その判定・葉・選択の外の会計のうち、利用者のモジュールの本体のものだけを
+/// 残し、義務の番号を残した順に詰め直す。標準ライブラリの本体も利用者の本体と同じく義務を
+/// 判定するので、入力の利用者の本体の義務だけを調べる試験は、これを通して読む。検査報告の
+/// `proofSteps` が標準の本体の葉を数えないのと同じ分け方である（設計書 02-05「Generating
+/// refinement obligations」、06-01「Non-executing inspection report for main」）。
+#[cfg(test)]
+pub(crate) fn retain_user_refinements(
+    modules: &crate::modules::ModuleTable,
+    resolved: &ResolveOutput,
+    out: &mut TypeckOutput,
+) {
+    use crate::modules::ModuleKind;
+    let user = |def: crate::base::BindingId| {
+        resolved
+            .bindings
+            .get(def)
+            .and_then(|info| modules.get(info.module))
+            .is_some_and(|module| !matches!(module.kind, ModuleKind::Prelude | ModuleKind::Stdlib))
+    };
+    let mut kept = 0u32;
+    let renumber: Vec<Option<u32>> = out
+        .refine_obligations
+        .iter()
+        .map(|outcome| {
+            user(outcome.def).then(|| {
+                let index = kept;
+                kept = kept.saturating_add(1);
+                index
+            })
+        })
+        .collect();
+    let new_index = |obligation: u32| {
+        usize::try_from(obligation)
+            .ok()
+            .and_then(|index| renumber.get(index).copied().flatten())
+    };
+    let mut keep = renumber.iter().map(Option::is_some);
+    out.refine_obligations
+        .retain(|_| keep.next().unwrap_or(false));
+    out.refine_results
+        .retain_mut(|result| match new_index(result.obligation) {
+            Some(index) => {
+                result.obligation = index;
+                true
+            }
+            None => false,
+        });
+    out.refine_leaves
+        .retain_mut(|leaf| match new_index(leaf.obligation) {
+            Some(index) => {
+                leaf.obligation = index;
+                true
+            }
+            None => false,
+        });
+    out.condition_work
+        .retain_mut(|work| match work.candidate_binding {
+            Some(binding) => user(binding),
+            None => match new_index(work.obligation) {
+                Some(index) => {
+                    work.obligation = index;
+                    true
+                }
+                None => false,
+            },
+        });
+}
+
+/// `check_files` の出力から、利用者のモジュールの本体の篩の義務だけを残す（`retain_user_refinements`）。
+#[cfg(test)]
+pub(crate) fn check_user_files(
+    files: &[(&str, &str)],
+    require_main: bool,
+) -> (LoadOutput, ResolveOutput, TypeckOutput, Vec<Diagnostic>) {
+    let (load, resolved, mut out, diagnostics) = check_files(files, require_main);
+    retain_user_refinements(&load.modules, &resolved, &mut out);
+    (load, resolved, out, diagnostics)
+}
+
 /// 未接続の名前付き引数の AST を用意する。型検査と脱糖は公開の入口を使う。
 #[cfg(test)]
 pub(crate) fn name_call_arguments(

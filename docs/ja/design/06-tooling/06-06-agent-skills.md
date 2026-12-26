@@ -1,6 +1,6 @@
 # Agent Skills 対応
 
-> この文書は、[英語版](../../../design/06-tooling/06-06-agent-skills.md)（`docs/design/06-tooling/06-06-agent-skills.md`）の日本語の訳である。訳の元: 英語版 `docs/design/06-tooling/06-06-agent-skills.md`（blob `6c0ba167511434b22f7dda767fc4eee078553d38`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/06-tooling/06-06-agent-skills.md)（`docs/design/06-tooling/06-06-agent-skills.md`）の日本語の訳である。訳の元: 英語版 `docs/design/06-tooling/06-06-agent-skills.md`（blob `53a2b4952b1eaad454c52f60669daeae5296f77e`）。英語版を正とし、食い違うときは英語版に従う。
 
 
 ## 目的と範囲
@@ -71,7 +71,7 @@ Agent Skills の仕様（[Specification](https://agentskills.io/specification)�
 【決定】LLM 向けと利用者向けの文書は英語で書き、英語の版を正とする。
 
 - 英語の言語リファレンスは `docs/reference/benitoite.md` に置く。そのコードの例は、処理系のテストで検査する。
-- 設計者が読むために、`SKILL.md` と手で書く参照の文書（イディオム集、実行前の検査の契約、よくある誤り集、既知の言語との対応表）と、言語リファレンスの日本語の訳を作る。生成する参照の文書は訳さない。日本語の版は、リリースのたびに英語の版から LLM が訳して作る。
+- 設計者が読むために、`SKILL.md` と手で書く参照の文書（イディオム集、実行前の検査の契約、よくある誤り集、既知の言語との対応表）と、言語リファレンスの日本語の訳を作る。生成する参照の文書は訳さない。日本語の版は、英語の版から LLM が訳して作る。
 - 日本語の版の各ファイルの先頭に、訳であること、訳した元の版、英語の版を正とすること、エージェントが使うためのものではないことを書く。
 - 日本語の版は Skill のディレクトリの外に置き、`benitoite skill install` が書き出すものに含めない。`SKILL.md` からも日本語の版を参照しない。
 - 【方針】日本語の版は `docs/ja/` の下に置く。
@@ -98,7 +98,7 @@ benitoite skill uninstall [--user | --project] [--agent <名前>]...
 | `codex` | `~/.agents/skills/benitoite/` | `./.agents/skills/benitoite/` |
 | `opencode` | `~/.agents/skills/benitoite/` | `./.agents/skills/benitoite/` |
 
-表の置き場所は、各エージェントの文書で確かめた、エージェントが Skill を読み込む場所である（Claude Code は [Extend Claude with skills](https://code.claude.com/docs/en/skills)、Codex CLI は [Build skills](https://learn.chatgpt.com/docs/build-skills)、opencode は [Agent Skills](https://opencode.ai/docs/skills/)。2026-10-08 に確認）。opencode は `.claude/skills` と `.agents/skills` の両方を読むので、`--agent` を省くと、同じ名前の Skill を二か所から読む。opencode v2.0.21 のソース（タグ `v2.0.21` の `packages/core/src/config/plugin/compatibility.ts`）では、`.claude` の置き場所を先に、`.agents` の置き場所を後に読み、Skill のディレクトリの名前を鍵にして、後に読んだものが先のものを置き換える。したがって、二か所の `benitoite` は一つの Skill として扱われ、`.agents/skills/benitoite/` の中身が使われる。`install` は二か所に同じ中身を書き出すので、どちらが使われても結果は変わらない。置き場所はエージェントの版で変わりうるので、リリースのたびに文書で確かめ直す。
+表の置き場所は、各エージェントの文書で確かめた、エージェントが Skill を読み込む場所である（Claude Code は [Extend Claude with skills](https://code.claude.com/docs/en/skills)、Codex CLI は [Build skills](https://learn.chatgpt.com/docs/build-skills)、opencode は [Agent Skills](https://opencode.ai/docs/skills/)。2026-10-08 に確認）。opencode は `.claude/skills` と `.agents/skills` の両方を読むので、`--agent` を省くと、同じ名前の Skill を二か所から読む。opencode v2.0.21 のソース（タグ `v2.0.21` の `packages/core/src/config/plugin/compatibility.ts`）では、`.claude` の置き場所を先に、`.agents` の置き場所を後に読み、Skill のディレクトリの名前を鍵にして、後に読んだものが先のものを置き換える。したがって、二か所の `benitoite` は一つの Skill として扱われ、`.agents/skills/benitoite/` の中身が使われる。`install` は二か所に同じ中身を書き出すので、どちらが使われても結果は変わらない。
 
 - 書き出す先に `benitoite/` がすでにあるとき、それが `install` の書き出したもの（`SKILL.md` の前付けの `metadata` に処理系（language implementation）の版の欄があるもの）なら置き換える。そうでなければ書き出さずに失敗とする。`uninstall` も、`install` が書き出したものだけを消す。
 - `install` の書き出したものかの判定では、`SKILL.md` がシンボリックリンクでない普通のファイルであるときだけ、1 MiB の上限まで読む。リンク、FIFO などの普通のファイルでないもの、上限を超えるものは、`install` の書き出したものでないとする。理由: リンクの先のファイルを置き換えの根拠にせず、FIFO を読んで止まらないようにするためである。読み方は、ソースの読み方（[ソース管理と位置情報](../02-impl/02-02-source-and-spans.md)の「ソースとファイル ID」）と同じく、開いた記述子で普通のファイルかを確かめる。
@@ -175,7 +175,6 @@ benitoite skill uninstall [--user | --project] [--agent <名前>]...
 - 課題ごとに複数回試行し、成功率と、成功までの検査と修正の回数を記録する。記録には、処理系（language implementation）と Skill の版、ハーネス（harness）とモデルの版を残す。
 - 課題と記録は `tools/` の下に置き、評価の手順はプロジェクトのスキルとして書く。
 - 同じ仕組みを、構文の案ごとに Skill を差し替えて期待結果までを測る評価にも使う（docs/todo の TODO-017）。
-- 評価は、構文・標準ライブラリ（standard library）・Skill を変えたリリースのときに行う。
 
 【方針】評価の細部は次のとおりとする。
 

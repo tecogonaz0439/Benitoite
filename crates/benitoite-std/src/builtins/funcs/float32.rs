@@ -13,7 +13,7 @@ builtin! {
         // `as` は最近接偶数丸めのために使う（設計書 01-04「Type conversions」）。
         let narrowed = n as f32;
         let value = (!n.is_finite() || narrowed.is_finite()).then_some(Value::Float32(narrowed));
-        super::option(&ctx, value)
+        super::option(&mut ctx, value)
     }
 }
 
@@ -34,7 +34,7 @@ builtin! {
             .then(|| s.parse::<f32>().ok())
             .flatten()
             .filter(|v| v.is_finite());
-        super::option(&ctx, parsed.map(Value::Float32))
+        super::option(&mut ctx, parsed.map(Value::Float32))
     }
 }
 
@@ -51,7 +51,7 @@ builtin! {
         } else {
             None
         };
-        super::option(&ctx, value)
+        super::option(&mut ctx, value)
     }
 }
 

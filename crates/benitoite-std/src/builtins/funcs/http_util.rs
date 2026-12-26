@@ -16,7 +16,7 @@ builtin! {
             let decoded = decode_segment(part);
             values.push(ctx.alloc_str(decoded.as_deref().unwrap_or(part), "Http.pathSegments")?);
         }
-        benitoite_vm::runtime::list::from_values(&ctx, &values, "Http.pathSegments")
+        benitoite_vm::runtime::list::from_values(&mut ctx, &values, "Http.pathSegments")
     }
 }
 

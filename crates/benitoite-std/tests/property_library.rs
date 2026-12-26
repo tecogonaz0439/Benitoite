@@ -67,6 +67,7 @@ fn execute_with_interrupt(
             vm: VmConfig::default(),
             heap: HeapConfig::default(),
             dev_panic_after_first_write: false,
+            profiler: None,
         },
     )
 }

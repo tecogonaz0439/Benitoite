@@ -188,7 +188,8 @@ fn random_reachability_matches_model_and_preserves_contents() {
                             let value = if op == 2 {
                                 ctx.alloc_cell(source)
                             } else {
-                                ctx.alloc_host(Host(ctx.new_slot(source)))
+                                let slot = ctx.new_slot(source);
+                                ctx.alloc_host(Host(slot))
                             };
                             let node = if op == 2 {
                                 Node::Cell(model(ctx, source))
@@ -326,7 +327,10 @@ fn omitted_root_is_detected_without_reading_freed_memory() {
         ..HeapConfig::default()
     });
     let empty = RootStack::new();
-    let saved = heap.epoch(|ctx| ctx.new_slot(ctx.alloc_str("omitted", "heap test").unwrap()));
+    let saved = heap.epoch(|ctx| {
+        let omitted = ctx.alloc_str("omitted", "heap test").unwrap();
+        ctx.new_slot(omitted)
+    });
     heap.collect(&empty);
     assert!(heap.object_ids().is_empty());
     heap.epoch(|ctx| assert!(matches!(ctx.load(&saved), Value::Unit)));

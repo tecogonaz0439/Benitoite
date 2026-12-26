@@ -12,7 +12,7 @@ builtin! {
     /// 標準の文字の表で詰め物付きの Base64 にする（設計書 03-08「Encoding」）。
     name = "Encoding.base64Encode",
     pure fn base64_encode(ctx, data: &'c [u8]) -> Value<'e> {
-        encode(&ctx, data, &STANDARD, true, "Encoding.base64Encode")
+        encode(&mut ctx, data, &STANDARD, true, "Encoding.base64Encode")
     }
 }
 
@@ -20,7 +20,7 @@ builtin! {
     /// 標準の文字の表と正しい詰め物の Base64 を読む（設計書 03-08「Encoding」）。
     name = "Encoding.base64Decode",
     pure fn base64_decode(ctx, source: &'c str) -> Value<'e> {
-        decode(&ctx, source, &STANDARD, "Encoding.base64Decode")
+        decode(&mut ctx, source, &STANDARD, "Encoding.base64Decode")
     }
 }
 
@@ -28,7 +28,7 @@ builtin! {
     /// URL 用の文字の表で詰め物なしの Base64 にする（設計書 03-08「Encoding」）。
     name = "Encoding.base64UrlEncode",
     pure fn base64_url_encode(ctx, data: &'c [u8]) -> Value<'e> {
-        encode(&ctx, data, &URL_SAFE_NO_PAD, false, "Encoding.base64UrlEncode")
+        encode(&mut ctx, data, &URL_SAFE_NO_PAD, false, "Encoding.base64UrlEncode")
     }
 }
 
@@ -36,12 +36,12 @@ builtin! {
     /// URL 用の文字の表で詰め物なしの Base64 を読む（設計書 03-08「Encoding」）。
     name = "Encoding.base64UrlDecode",
     pure fn base64_url_decode(ctx, source: &'c str) -> Value<'e> {
-        decode(&ctx, source, &URL_SAFE_NO_PAD, "Encoding.base64UrlDecode")
+        decode(&mut ctx, source, &URL_SAFE_NO_PAD, "Encoding.base64UrlDecode")
     }
 }
 
 fn encode<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     data: &[u8],
     engine: &GeneralPurpose,
     padding: bool,
@@ -71,7 +71,7 @@ fn encode<'e>(
 }
 
 fn decode<'e>(
-    ctx: &ValueCtx<'e>,
+    ctx: &mut ValueCtx<'e>,
     source: &str,
     engine: &GeneralPurpose,
     function: &'static str,

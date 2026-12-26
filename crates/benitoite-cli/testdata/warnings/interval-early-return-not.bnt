@@ -1,0 +1,49 @@
+// spec: 01-12 Base interval analysis and soundness
+// 関門: not の下で早期に return した値を、本体の返却の域に含める（not は子の返却値を保つ）。
+// 全比較で Lean の解析と照合する。標準出力は各本体が実際に返す値を示す。
+// 未到達の枝だけにある return と、早期の return の無い形を対照に置く。
+import Benitoite.Unofficial.IO.Console
+
+// 返却の域は [1, 9]。
+function shortNot(flag: Boolean, other: Boolean) -> Integer
+  bind _ <- other and not (if flag then return 9 else false end if)
+  return 1
+end function
+
+// 返却の域は [2, 4]。
+function doubleNot(flag: Boolean) -> Integer
+  bind _ <- not (not (if flag then return 4 else true end if))
+  return 2
+end function
+
+// 返却の域は [-9223372036854775808, 1]。
+function minimumNot(flag: Boolean) -> Integer
+  bind _ <- not (if flag then return 0 - 9223372036854775807 - 1 else false end if)
+  return 1
+end function
+
+// 返却の域は Integer8 の [1, 5]。
+function narrowNot(flag: Boolean) -> Integer8
+  bind _ <- not (if flag then return 5s8 else false end if)
+  return 1s8
+end function
+
+// 対照: then の枝に届かないので、返却の域は Integer8 の [1, 1]。
+function unreachableNot(x: Integer8) -> Integer8
+  bind _ <- not (if x > 127s8 then return 9s8 else false end if)
+  return 1s8
+end function
+
+// 対照: 早期の return が無い。返却の域は Integer8 の [1, 3]。
+function plainNot(flag: Boolean) -> Integer8
+  return if not flag then 3s8 else 1s8 end if
+end function
+
+function main() -> Unit uses Console.Write
+  Console.writeLine("shortNot: ${shortNot(flag: true, other: true)} ${shortNot(flag: true, other: false)} ${shortNot(flag: false, other: true)}")
+  Console.writeLine("doubleNot: ${doubleNot(flag: true)} ${doubleNot(flag: false)}")
+  Console.writeLine("minimumNot: ${minimumNot(flag: true)} ${minimumNot(flag: false)}")
+  Console.writeLine("narrowNot: ${narrowNot(flag: true)} ${narrowNot(flag: false)}")
+  Console.writeLine("unreachableNot: ${unreachableNot(x: 127s8)} ${unreachableNot(x: -128s8)}")
+  Console.writeLine("plainNot: ${plainNot(flag: true)} ${plainNot(flag: false)}")
+end function

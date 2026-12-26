@@ -84,6 +84,11 @@ pub enum WaitPoint {
 /// 列を処理する部品（設計書 02-09「IO executor」）。
 pub trait Dispatcher: std::fmt::Debug {
     fn on_wait_point(&mut self, queue: &mut DispatchQueue, at: WaitPoint) -> DispatchAction;
+    /// 待たせる位置でその場の要求を handler 表の関数へ渡す（直接の呼出しの形）か。プロファイラが、`IO` の応答の
+    /// 一瞬の待ちを数えないために読む（設計書 02-09「Profiler measurements」）
+    fn direct(&self) -> bool {
+        false
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -176,6 +181,9 @@ impl DispatchQueue {
     }
 }
 impl Dispatcher for DirectDispatcher {
+    fn direct(&self) -> bool {
+        true
+    }
     fn on_wait_point(&mut self, queue: &mut DispatchQueue, _at: WaitPoint) -> DispatchAction {
         let ids: Vec<_> = queue
             .queued

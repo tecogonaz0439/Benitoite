@@ -164,9 +164,26 @@ pub(super) fn execute_example(
             };
             let out = Arc::new(Mutex::new(Vec::new()));
             let err = Arc::new(Mutex::new(Vec::new()));
+            // `run` の例の枠は `<test path:line:doc:index>`（設計書 06-01「Run profile」の枠の名前）。
+            let frame = runner
+                .profile
+                .is_some()
+                .then(|| crate::cli::profile::TestFrame {
+                    name: format!("<test {}>", example.id),
+                    source: Some(main.test.location.file),
+                    line: example
+                        .checked
+                        .sources
+                        .get(main.test.location.file)
+                        .map(|source| source.line_of(main.test.location.start)),
+                });
+            // 測らないときは時計を読まない。
+            let started = frame.is_some().then(std::time::Instant::now);
+            let mut timed = false;
             let mut end = match preparation {
                 Some(end) => *end,
                 None => {
+                    timed = true;
                     let externals = runner.execution_options(&compiled.limits, selected);
                     run::run_program(
                         &compiled.program,
@@ -184,18 +201,42 @@ pub(super) fn execute_example(
                             http_proxy: runner.http_proxy.clone(),
                             mode: runner.env.mode,
                             heap: runner.env.heap,
-                            vm: execution_vm_config(&compiled.limits),
+                            vm: execution_vm_config(&compiled.limits, runner.profiler),
                             dev_panic_after_first_write: false,
+                            profiler: runner.profiler,
                         },
                     )
                 }
             };
+            let nanos = started
+                .filter(|_| timed)
+                .map(|started| u64::try_from(started.elapsed().as_nanos()).unwrap_or(u64::MAX));
+            let measured = end.profile.take();
             if let Some(file) = example.checked.entry {
                 for diagnostic in &mut end.reports {
                     example.example.source_map.map_diagnostic(file, diagnostic);
                 }
             }
+            let record = |runner: &mut Runner<'_>, outcome| {
+                if let Some(frame) = &frame {
+                    runner.record_profile(
+                        measured.as_deref(),
+                        &example.checked.sources,
+                        frame,
+                        outcome,
+                        nanos,
+                    );
+                }
+            };
             if matches!(end.end, EndKind::Interrupted | EndKind::Internal) {
+                record(
+                    runner,
+                    if end.end == EndKind::Interrupted {
+                        crate::cli::profile::TestOutcome::Interrupted
+                    } else {
+                        crate::cli::profile::TestOutcome::InternalError
+                    },
+                );
                 for diagnostic in &end.reports {
                     write_report(
                         &runner.env,
@@ -212,10 +253,18 @@ pub(super) fn execute_example(
             }
             stdout = take_bytes(&out);
             stderr = take_bytes(&err);
-            if end.exit_code != *exit
+            let mismatch = end.exit_code != *exit
                 || stdout != expected_stdout.as_bytes()
-                || stderr != expected_stderr.as_bytes()
-            {
+                || stderr != expected_stderr.as_bytes();
+            record(
+                runner,
+                if mismatch {
+                    crate::cli::profile::TestOutcome::Failed
+                } else {
+                    crate::cli::profile::TestOutcome::Passed
+                },
+            );
+            if mismatch {
                 let diagnostics = end
                     .reports
                     .iter()

@@ -7,6 +7,8 @@ mod content_hash;
 mod effect_limit;
 mod inspection;
 mod preflight;
+pub mod profile;
+pub mod profiler;
 mod registration;
 pub use effect_limit::EffectLimit;
 mod file_read;
@@ -76,6 +78,9 @@ pub struct Options {
     /// `run` と実行する `test` の `--http-proxy=<URL>`。HTTP のクライアントの接続を
     /// このプロキシに必ず通す（06-01「Options」、03-09「Client」）。
     pub http_proxy: Option<HttpProxy>,
+    /// `run` と `check` の `--profiler-` のオプション。組み合わせまで確かめた指定で、
+    /// `--profiler-output` が無ければ `None`（06-01「Profiler options」）。
+    pub profiler: Option<profiler::Profiler>,
 }
 
 impl Default for Options {
@@ -92,6 +97,7 @@ impl Default for Options {
             allow_effects: None,
             root: None,
             http_proxy: None,
+            profiler: None,
         }
     }
 }
@@ -144,6 +150,9 @@ pub enum DevPanic {
     Run,
     /// `skill`・`test`・`fmt` の本体の先頭で、ファイルに触れる前に panic を起こす
     Tool,
+    /// panic は起こさず、`check --report=json` の報告の組み立てを毎回、処理系の内部の誤りで失敗させる
+    /// （検査の後の組み立てと、その後の代わりの報告の組み立ての両方。`check_report::value`）
+    CheckReport,
 }
 
 /// CLI の一回の実行の環境。`main` はプロセスの標準入出力で作り、ゴールデンテストの実行器は
@@ -217,6 +226,13 @@ Options:
   --preflight=text|json     (run, executing test) write a pre-execution summary to stderr, then run
   --doc                     (test) include documentation examples
   --check                   (test) type-check without running tests; (fmt) report files that would change
+  --profiler-output=<path>  (run, executing test, check) write a profile to <path>
+  --profiler-sampling=time|calls  (run, executing test) sample stacks by time or by calls (default: time)
+  --profiler-format=json|folded   (run, executing test; json only for check) profile format (default: json)
+  --profiler-time-interval=<n><unit>  (run, executing test) time sampling interval, 100us-1s (default: 1ms)
+  --profiler-calls-interval=<count>   (run, executing test) mean calls between samples (default: 10000)
+  --profiler-alloc-interval=<size>    (run, executing test) mean bytes between allocation samples (default: 512KiB)
+  --profiler-max-frames=<count>       (run, executing test) call frames read per stack, 8-4096 (default: 256)
 ";
     /// `--version` の出力。`{version}` は処理系の版、`{unicode}` は文字の分類と変換が従う Unicode の版
     /// （Rust の `char::UNICODE_VERSION`。03-06「Character」）
@@ -276,6 +292,25 @@ Options:
     pub(super) const PREFLIGHT_LIMITS: &str = "Execution limits";
     pub(super) const PREFLIGHT_PROOF_STEPS: &str = "Proof steps";
     pub(super) const PREFLIGHT_PATH_BASES: &str = "Fixed path bases";
+    /// プロファイラのオプションに `--profiler-output` が要る。`{name}` はオプション
+    pub const PROFILER_REQUIRES_OUTPUT: &str = "option `{name}` requires `--profiler-output`";
+    /// 間隔のオプションが標本の形に合わない。`{name}` はオプション、`{mode}` は要る形
+    pub const PROFILER_NEEDS_MODE: &str = "option `{name}` requires `--profiler-sampling={mode}`";
+    /// 時間の間隔に単位が無い（設計書 06-01「Profiler options」の文のとおり）
+    pub const PROFILER_TIME_UNIT: &str =
+        "--profiler-time-interval needs a unit: us, ms or s (for example 250us)";
+    pub const PROFILER_TIME_RANGE: &str = "expected an integer with us, ms or s in 100us-1s";
+    pub const PROFILER_CALLS_RANGE: &str = "expected an integer in 1-4294967295";
+    pub const PROFILER_ALLOC_RANGE: &str =
+        "expected a byte count or an integer with KiB, MiB or GiB in 1-1GiB";
+    pub const PROFILER_FRAMES_RANGE: &str = "expected an integer in 8-4096";
+    /// 検査のプロファイルは JSON だけ
+    pub const PROFILER_FOLDED_FOR_CHECK: &str =
+        "`--profiler-format=folded` is not accepted by `check`";
+    /// プロファイルのファイルを開けない。`{path}` は書いたままのパス、`{reason}` は OS の理由
+    pub const PROFILE_OPEN_FAILED: &str = "cannot open the profile file `{path}`: {reason}";
+    /// プロファイルを書けない（実行の後）。終了状態は変えない。`{path}` は書いたままのパス、`{reason}` は OS の理由
+    pub const PROFILE_WRITE_FAILED: &str = "cannot write the profile file `{path}`: {reason}";
     /// `BENITOITE_DEV_ALLOC_STATS` の行
     pub const ALLOC_STATS: &str = "alloc-stats: allocations={allocations} allocated_bytes={allocated_bytes} peak_heap_bytes={peak_heap_bytes} collections={collections}";
 }
@@ -328,6 +363,7 @@ fn takes_option_value(name: &str) -> bool {
             | "--wasm-fuel"
             | "--wasm-transfer"
     ) || RegistrationOption::from_name(name).is_some()
+        || profiler::is_option(name)
 }
 
 /// 値の書き忘れがあっても、秘密の登録は別のオプションの値として受理しない
@@ -408,6 +444,7 @@ fn parse_invocation(args: Vec<OsString>) -> Result<Command, CliParseError> {
     let mut script_args = Vec::new();
     let mut detail = None;
     let mut report = None;
+    let mut profiling = profiler::ProfilerArgs::default();
     let mut remaining = args.into_iter().enumerate();
     while let Some((index, arg)) = remaining.next() {
         if Some(index) == skip {
@@ -448,7 +485,10 @@ fn parse_invocation(args: Vec<OsString>) -> Result<Command, CliParseError> {
                         .replace("{name}", name)
                         .replace("{command}", "run"));
                 }
-                if matches!(name, "--allow-effects" | "--preflight" | "--http-proxy") && checking {
+                if (matches!(name, "--allow-effects" | "--preflight" | "--http-proxy")
+                    || profiler::rejected_by_check(name))
+                    && checking
+                {
                     return Err(text::OPTION_NOT_FOR_COMMAND
                         .replace("{name}", name)
                         .replace("{command}", "check"));
@@ -464,6 +504,7 @@ fn parse_invocation(args: Vec<OsString>) -> Result<Command, CliParseError> {
                         | "--root"
                         | "--http-proxy"
                 ) && !(WasmOptions::accepts(name) && !checking || name == "--report" && checking)
+                    && !profiler::is_option(name)
                 {
                     return Err(text::UNKNOWN_OPTION.replace("{name}", usage_argument(&value)));
                 }
@@ -472,6 +513,9 @@ fn parse_invocation(args: Vec<OsString>) -> Result<Command, CliParseError> {
                 }
                 if WasmOptions::accepts(name) {
                     return wasm.parse(name, setting);
+                }
+                if profiler::is_option(name) {
+                    return profiling.parse(name, setting);
                 }
                 if name == "--http-proxy" {
                     let value = setting
@@ -533,6 +577,17 @@ fn parse_invocation(args: Vec<OsString>) -> Result<Command, CliParseError> {
         && options.diagnostics == DiagFormat::Text
     {
         detail.get_or_insert_with(|| text::REPORT_TEXT_DIAGNOSTICS.into());
+    }
+    let command = if checking {
+        profiler::ProfiledCommand::Check
+    } else {
+        profiler::ProfiledCommand::Run
+    };
+    match profiling.finish(command) {
+        Ok(profiler) => options.profiler = profiler,
+        Err(error) => {
+            detail.get_or_insert(error);
+        }
     }
     if script.is_none() {
         detail.get_or_insert_with(|| {
@@ -620,7 +675,9 @@ pub fn execute(command: Command, env: CliEnv) -> u8 {
                     "skillDocument": [1],
                     "sourcePaths": [1],
                     "importRoot": [1],
-                    "httpProxy": [1]
+                    "httpProxy": [1],
+                    "runProfile": [1],
+                    "checkProfile": [1]
                 },
                 "loaderEnvironment": {
                     "schemaVersion": 1,
@@ -883,6 +940,10 @@ struct PreparedScript {
     inspection: Option<Result<serde_json::Value, benitoite_core::ir::InternalError>>,
     preflight_contract:
         Option<Result<check_report::RenderedContract, benitoite_core::ir::InternalError>>,
+    /// `--profiler-output` のときの、検査の段と本体ごとの時間と歩数（設計書 02-05「Check profiling」）
+    check_profile: Option<pipeline::check_profile::CheckProfile>,
+    /// `--profiler-output` のときの、脱糖とコード生成の段の時間（段の名前、ナノ秒）
+    compile_stages: Vec<(&'static str, u64)>,
 }
 
 fn prepare_script(
@@ -909,6 +970,11 @@ fn prepare_script(
                 FaultThread::Main,
             ))
         })?;
+    // 測るときだけ時計を検査に渡す（設計書 02-05「Check profiling」）。
+    let clock = options
+        .profiler
+        .is_some()
+        .then(profile::MonotonicClock::default);
     let request = pipeline::CheckRequest {
         external_checker: Some(&benitoite_wasmhost::external::WasmChecker),
         options: CheckOptions {
@@ -918,6 +984,9 @@ fn prepare_script(
         limits: &limits,
         proof_attempts,
         capture_config: false,
+        clock: clock
+            .as_ref()
+            .map(|clock| clock as &dyn pipeline::check_profile::CheckClock),
     };
     // 検査の状態と IR の破棄も段のスレッドで行い、深い構造の drop によるスタック超過を防ぐ
     // （設計書 02-01「Function calls and the language implementation stack」）。
@@ -966,21 +1035,40 @@ fn prepare_script(
                     }
                 }
                 let mut compilation = None;
+                let mut compile_stages = Vec::new();
                 if running
                     && checked.error_count() == 0
                     && checked.program.is_some()
                     && prelude_error(&checked).is_none()
                 {
+                    // 測るときは、脱糖とコード生成の段の時間も測る（06-01「Run profile」の `stages`）。
+                    let now = || {
+                        clock
+                            .as_ref()
+                            .map(pipeline::check_profile::CheckClock::now_nanos)
+                    };
+                    let mut stage = |name: &'static str, started: Option<u64>| {
+                        if let (Some(started), Some(now)) = (started, now()) {
+                            compile_stages.push((name, now.saturating_sub(started)));
+                        }
+                    };
                     compilation = Some(panic_boundary::catch(|| match checked.program.as_ref() {
-                        Some(program) => pipeline::desugar_checked(program)
-                            .map_err(CompileError::Internal)
-                            .and_then(|core| {
-                                pipeline::compile(
+                        Some(program) => {
+                            let started = now();
+                            let core =
+                                pipeline::desugar_checked(program).map_err(CompileError::Internal);
+                            stage("desugar", started);
+                            core.and_then(|core| {
+                                let started = now();
+                                let compiled = pipeline::compile(
                                     &core,
                                     Arc::clone(&sources),
                                     &program.types.narrowed,
-                                )
-                            }),
+                                );
+                                stage("codegen", started);
+                                compiled
+                            })
+                        }
                         None => Err(CompileError::Internal(benitoite_core::ir::InternalError {
                             stage: "desugar",
                             message: "checked program missing".into(),
@@ -1005,6 +1093,8 @@ fn prepare_script(
                     verb,
                     inspection,
                     preflight_contract,
+                    check_profile: details.check_profile,
+                    compile_stages,
                 }
             })
         })
@@ -1088,180 +1178,88 @@ fn execute_script(
     } else {
         None
     };
-    let PreparedScript {
-        checked,
-        proof_step_aliases,
-        compilation: compiled,
-        verb,
-        inspection: _,
-        preflight_contract,
-    } = match prepare_script(&entry, &options, running, None, env.dev_panic, false, wasm) {
-        Ok(prepared) => prepared,
-        Err(diagnostic) => {
-            write_report(&env, options.diagnostics, &SourceTable::new(), &diagnostic);
-            return EXIT_INTERNAL;
-        }
+    // 入口の特定と登録の解決を含む使い方の確かめが全て通った後、読み込みの前に開く。
+    // 中身は実行（又は検査）の終わりに書く（設計書 06-01「Profiler options」）。
+    let profile_file = match options
+        .profiler
+        .as_ref()
+        .map(|profiler| profiler::open(profiler, &env.working_directory))
+        .transpose()
+    {
+        Ok(file) => file,
+        Err(detail) => return usage_error(&env, &detail),
     };
-    if let Some(code) = report_check(
-        &checked,
-        &env,
-        options.diagnostics,
-        verb,
-        &entry.display_name,
-    ) {
-        return code;
-    }
-    let Some((args, bases)) = run_inputs else {
-        return EXIT_OK;
-    };
-    let program = match compiled {
-        Some(Ok(Ok(program))) => program,
-        Some(Err(panic)) => {
-            return write_internal(
-                &env,
-                options.diagnostics,
-                &checked.sources,
-                "compile",
-                &panic.message,
-                Some(&panic),
-                FaultThread::Stage,
-            );
-        }
-        Some(Ok(Err(CompileError::Limit(diags)))) => {
-            match options.diagnostics {
-                DiagFormat::Text => {
-                    let text = render::render_check_text(
-                        &diags,
-                        &checked.sources,
-                        verb,
-                        &entry.display_name,
-                        TextOptions { color: env.color },
-                    );
-                    let _result = env.stderr.write_bytes(text.as_bytes());
-                }
-                DiagFormat::Json => {
-                    for diag in &diags {
-                        write_report(&env, options.diagnostics, &checked.sources, diag);
-                    }
-                }
+    // 実行の後に、どの終わり方でも一度だけプロファイルを書く（設計書 06-01「Profiler options」）。
+    // 本体の途中の戻りもここに戻るよう、本体を一つの関数の値にまとめる。
+    let mut record = profile::Record::default();
+    let exit_code = (|| -> u8 {
+        let PreparedScript {
+            checked,
+            proof_step_aliases,
+            compilation: compiled,
+            verb,
+            inspection: _,
+            preflight_contract,
+            check_profile,
+            compile_stages,
+        } = match prepare_script(&entry, &options, running, None, env.dev_panic, false, wasm) {
+            Ok(prepared) => prepared,
+            Err(diagnostic) => {
+                write_report(&env, options.diagnostics, &SourceTable::new(), &diagnostic);
+                return EXIT_INTERNAL;
             }
-            return EXIT_CHECK;
-        }
-        Some(Ok(Err(CompileError::Internal(error)))) => {
-            return write_internal(
-                &env,
-                options.diagnostics,
-                &checked.sources,
-                error.stage,
-                &error.message,
-                None,
-                FaultThread::Stage,
-            );
-        }
-        None => {
-            return write_internal(
-                &env,
-                options.diagnostics,
-                &checked.sources,
-                "check",
-                "missing compilation result",
-                None,
-                FaultThread::Stage,
-            );
-        }
-    };
-    let arguments = match run::check_args(args) {
-        Ok(arguments) => arguments,
-        Err(diagnostic) => {
-            write_report(&env, options.diagnostics, &checked.sources, &diagnostic);
-            return EXIT_FAILURE;
-        }
-    };
-    let input = match run::run_input_at(&entry, arguments, &bases, None) {
-        Ok(input) => input,
-        Err(error) => {
-            let message = match error {
-                run::RunInputError::Input(error) => error.to_string(),
-                run::RunInputError::Registration(_) => {
-                    "registration error while selecting an entry".into()
-                }
-            };
-            return write_internal(
-                &env,
-                options.diagnostics,
-                &checked.sources,
-                "run",
-                &message,
-                None,
-                FaultThread::Stage,
-            );
-        }
-    };
-    let interrupt = match env.interrupt.take() {
-        Some(interrupt) => interrupt,
-        None => {
-            return write_internal(
-                &env,
-                options.diagnostics,
-                &checked.sources,
-                "run",
-                "missing interrupt source",
-                None,
-                FaultThread::Stage,
-            );
-        }
-    };
-    let Some(limits) = &checked.limits else {
-        return write_internal(
+        };
+        record.sources = profile::sources_value(&checked.sources, "t0");
+        record.stages = profile::check_stages(check_profile.as_ref());
+        profile::add_stages(&mut record.stages, &compile_stages);
+        record.check = Some((check_profile, checked.proof_steps.counting));
+        record.check_sources = Some(Arc::clone(&checked.sources));
+        if let Some(code) = report_check(
+            &checked,
             &env,
             options.diagnostics,
-            &checked.sources,
-            "run",
-            "execution limits missing after successful check",
-            None,
-            FaultThread::Stage,
-        );
-    };
-    // 起点の不足で実行しない対象は、確認にも適用済みの上限にも含めない
-    // （設計書 02-09「Fixing path bases and preparing execution」）。
-    let preparation = run::check_run_bases(&program, None, &input.path_env);
-    if preparation.is_ok()
-        && let Some(format) = options.preflight
-    {
-        let report = (|| {
-            let contract =
-                preflight_contract.ok_or_else(|| benitoite_core::ir::InternalError {
-                    stage: "run",
-                    message: "missing preflight contract after successful check".into(),
-                })??;
-            if !checked.typecheck_started {
-                return Err(benitoite_core::ir::InternalError {
-                    stage: "run",
-                    message: "proof steps missing after successful check".into(),
-                });
+            verb,
+            &entry.display_name,
+        ) {
+            return code;
+        }
+        let Some((args, bases)) = run_inputs else {
+            return EXIT_OK;
+        };
+        let program = match compiled {
+            Some(Ok(Ok(program))) => program,
+            Some(Err(panic)) => {
+                return write_internal(
+                    &env,
+                    options.diagnostics,
+                    &checked.sources,
+                    "compile",
+                    &panic.message,
+                    Some(&panic),
+                    FaultThread::Stage,
+                );
             }
-            preflight::Preflight {
-                entry: &entry,
-                target: preflight::Target::Main,
-                contract: &contract,
-                allow_effects: options.allow_effects.as_ref(),
-                limits,
-                proof_steps: check_report::checked_proof_steps_value(
-                    &checked,
-                    &proof_step_aliases,
-                )?,
-                path_env: &input.path_env,
-            }
-            .render(format)
-        })();
-        match report {
-            Ok(message) => {
-                let exit = write_plain(&env.stderr, &message);
-                if exit != EXIT_OK {
-                    return exit;
+            Some(Ok(Err(CompileError::Limit(diags)))) => {
+                match options.diagnostics {
+                    DiagFormat::Text => {
+                        let text = render::render_check_text(
+                            &diags,
+                            &checked.sources,
+                            verb,
+                            &entry.display_name,
+                            TextOptions { color: env.color },
+                        );
+                        let _result = env.stderr.write_bytes(text.as_bytes());
+                    }
+                    DiagFormat::Json => {
+                        for diag in &diags {
+                            write_report(&env, options.diagnostics, &checked.sources, diag);
+                        }
+                    }
                 }
+                return EXIT_CHECK;
             }
-            Err(error) => {
+            Some(Ok(Err(CompileError::Internal(error)))) => {
                 return write_internal(
                     &env,
                     options.diagnostics,
@@ -1272,50 +1270,221 @@ fn execute_script(
                     FaultThread::Stage,
                 );
             }
+            None => {
+                return write_internal(
+                    &env,
+                    options.diagnostics,
+                    &checked.sources,
+                    "check",
+                    "missing compilation result",
+                    None,
+                    FaultThread::Stage,
+                );
+            }
+        };
+        let arguments = match run::check_args(args) {
+            Ok(arguments) => arguments,
+            Err(diagnostic) => {
+                write_report(&env, options.diagnostics, &checked.sources, &diagnostic);
+                return EXIT_FAILURE;
+            }
+        };
+        let input = match run::run_input_at(&entry, arguments, &bases, None) {
+            Ok(input) => input,
+            Err(error) => {
+                let message = match error {
+                    run::RunInputError::Input(error) => error.to_string(),
+                    run::RunInputError::Registration(_) => {
+                        "registration error while selecting an entry".into()
+                    }
+                };
+                return write_internal(
+                    &env,
+                    options.diagnostics,
+                    &checked.sources,
+                    "run",
+                    &message,
+                    None,
+                    FaultThread::Stage,
+                );
+            }
+        };
+        let interrupt = match env.interrupt.take() {
+            Some(interrupt) => interrupt,
+            None => {
+                return write_internal(
+                    &env,
+                    options.diagnostics,
+                    &checked.sources,
+                    "run",
+                    "missing interrupt source",
+                    None,
+                    FaultThread::Stage,
+                );
+            }
+        };
+        let Some(limits) = &checked.limits else {
+            return write_internal(
+                &env,
+                options.diagnostics,
+                &checked.sources,
+                "run",
+                "execution limits missing after successful check",
+                None,
+                FaultThread::Stage,
+            );
+        };
+        // 起点の不足で実行しない対象は、確認にも適用済みの上限にも含めない
+        // （設計書 02-09「Fixing path bases and preparing execution」）。
+        let preparation = run::check_run_bases(&program, None, &input.path_env);
+        if preparation.is_ok()
+            && let Some(format) = options.preflight
+        {
+            let report = (|| {
+                let contract =
+                    preflight_contract.ok_or_else(|| benitoite_core::ir::InternalError {
+                        stage: "run",
+                        message: "missing preflight contract after successful check".into(),
+                    })??;
+                if !checked.typecheck_started {
+                    return Err(benitoite_core::ir::InternalError {
+                        stage: "run",
+                        message: "proof steps missing after successful check".into(),
+                    });
+                }
+                preflight::Preflight {
+                    entry: &entry,
+                    target: preflight::Target::Main,
+                    contract: &contract,
+                    allow_effects: options.allow_effects.as_ref(),
+                    limits,
+                    proof_steps: check_report::checked_proof_steps_value(
+                        &checked,
+                        &proof_step_aliases,
+                    )?,
+                    path_env: &input.path_env,
+                }
+                .render(format)
+            })();
+            match report {
+                Ok(message) => {
+                    let exit = write_plain(&env.stderr, &message);
+                    if exit != EXIT_OK {
+                        return exit;
+                    }
+                }
+                Err(error) => {
+                    return write_internal(
+                        &env,
+                        options.diagnostics,
+                        &checked.sources,
+                        error.stage,
+                        &error.message,
+                        None,
+                        FaultThread::Stage,
+                    );
+                }
+            }
         }
-    }
-    let end = match preparation {
-        Err(end) => *end,
-        Ok(()) => {
-            let externals = statistics.execution(limits, None, 0, &entry.display_name);
-            run::run_program(
-                &program,
-                run::RunEnv {
-                    builtins: benitoite_std::builtins::funcs::PARTS,
-                    externals: Some(Box::new(benitoite_wasmhost::external::WasmHost::new(
-                        externals,
-                    ))),
-                    input,
-                    stdout: env.stdout.clone(),
-                    stderr: env.stderr.clone(),
-                    stdin: env.stdin.clone(),
-                    interrupt,
-                    parts: env.parts.take(),
-                    http_proxy: options.http_proxy.clone(),
-                    mode: env.mode,
-                    vm: execution_vm_config(limits),
-                    heap: env.heap,
-                    dev_panic_after_first_write: env.dev_panic == DevPanic::Run,
-                },
-            )
+        let end = match preparation {
+            Err(end) => *end,
+            Ok(()) => {
+                let externals = statistics.execution(limits, None, 0, &entry.display_name);
+                // 測らないときは時計を読まない。
+                let execution = options.profiler.is_some().then(std::time::Instant::now);
+                let end = run::run_program(
+                    &program,
+                    run::RunEnv {
+                        builtins: benitoite_std::builtins::funcs::PARTS,
+                        externals: Some(Box::new(benitoite_wasmhost::external::WasmHost::new(
+                            externals,
+                        ))),
+                        input,
+                        stdout: env.stdout.clone(),
+                        stderr: env.stderr.clone(),
+                        stdin: env.stdin.clone(),
+                        interrupt,
+                        parts: env.parts.take(),
+                        http_proxy: options.http_proxy.clone(),
+                        mode: env.mode,
+                        vm: execution_vm_config(
+                            limits,
+                            options.profiler.as_ref().map(|p| p.config),
+                        ),
+                        heap: env.heap,
+                        dev_panic_after_first_write: env.dev_panic == DevPanic::Run,
+                        profiler: options.profiler.as_ref().map(|profiler| profiler.config),
+                    },
+                );
+                if let Some(execution) = execution {
+                    record.stages.push((
+                        "execute",
+                        u64::try_from(execution.elapsed().as_nanos()).unwrap_or(u64::MAX),
+                    ));
+                }
+                end
+            }
+        };
+        write_run_reports(&env, options.diagnostics, &checked.sources, &end);
+        if env.dev_alloc_stats {
+            let message = text::ALLOC_STATS
+                .replace("{allocations}", &end.heap.allocations.to_string())
+                .replace("{allocated_bytes}", &end.heap.allocated_bytes.to_string())
+                .replace("{peak_heap_bytes}", &end.heap.peak_heap_bytes.to_string())
+                .replace("{collections}", &end.heap.collections.to_string());
+            let _result = env.stderr.write_bytes(format!("{message}\n").as_bytes());
         }
-    };
-    write_run_reports(&env, options.diagnostics, &checked.sources, &end);
-    if env.dev_alloc_stats {
-        let message = text::ALLOC_STATS
-            .replace("{allocations}", &end.heap.allocations.to_string())
-            .replace("{allocated_bytes}", &end.heap.allocated_bytes.to_string())
-            .replace("{peak_heap_bytes}", &end.heap.peak_heap_bytes.to_string())
-            .replace("{collections}", &end.heap.collections.to_string());
-        let _result = env.stderr.write_bytes(format!("{message}\n").as_bytes());
+        if let Some(measured) = &end.profile {
+            record
+                .parts
+                .push(profile::part(measured, &checked.sources, "t0"));
+        }
+        record.end = Some(profile::EndKind::of_run(&end));
+        end.exit_code
+    })();
+    // `check` は検査のプロファイルを書く（設計書 06-01「Check profile」）。終わり方は終了状態から決める。
+    if !running && let Some(file) = profile_file {
+        let sources = record
+            .check_sources
+            .take()
+            .unwrap_or_else(|| Arc::new(SourceTable::new()));
+        let (measured, counting) = record.check.take().unwrap_or((None, ""));
+        let input = profile::CheckProfileInput {
+            end: profile::EndKind::of_check(exit_code),
+            exit_status: exit_code,
+            sources: &sources,
+            counting,
+            profile: measured.as_ref(),
+        };
+        profile::write_check(file, &input, &env.stderr);
+    } else if running
+        && let Some(file) = profile_file
+        && let Some(profiler) = &options.profiler
+    {
+        let input = profile::RunProfileInput {
+            end: record
+                .end
+                .unwrap_or_else(|| profile::EndKind::before_execution(exit_code)),
+            exit_status: exit_code,
+            config: profiler.config,
+            sources: record.sources,
+            stages: record.stages,
+            parts: record.parts,
+            tests: None,
+        };
+        profile::write(file, profiler.format, &input, &env.stderr);
     }
-    end.exit_code
+    exit_code
 }
 
 // 検査で選んだバイト数を再選択せず、VM に渡す（設計書 06-01「Options」）。
-fn execution_vm_config(limits: &ExecutionLimits) -> benitoite_vm::vm::VmConfig {
+fn execution_vm_config(
+    limits: &ExecutionLimits,
+    profiler: Option<benitoite_vm::vm::profile::ProfilerConfig>,
+) -> benitoite_vm::vm::VmConfig {
     benitoite_vm::vm::VmConfig {
         max_call_stack_bytes: limits.max_call_stack.bytes,
+        profiler,
         ..benitoite_vm::vm::VmConfig::default()
     }
 }
@@ -1374,6 +1543,7 @@ fn read_development_environment(env: &mut CliEnv) -> Result<(), String> {
             Some("check") => DevPanic::Check,
             Some("run") => DevPanic::Run,
             Some("tool") => DevPanic::Tool,
+            Some("check-report") => DevPanic::CheckReport,
             _ => return Err(bad_environment("BENITOITE_DEV_PANIC", &value)),
         };
     }
@@ -1443,6 +1613,7 @@ mod tests {
                     "broken pipe",
                 )],
                 heap: Default::default(),
+                profile: None,
             };
             write_run_reports(&env, format, &sources, &end);
             let output = String::from_utf8(std::mem::take(&mut *err.lock().unwrap())).unwrap();
@@ -1479,6 +1650,7 @@ mod tests {
                     die_failure: Some(die.clone()),
                     reports: Vec::new(),
                     heap: Default::default(),
+                    profile: None,
                 };
                 write_run_reports(&env, format, &sources, &other);
                 assert!(err.lock().unwrap().is_empty());

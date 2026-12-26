@@ -331,7 +331,9 @@ impl<'p> Gen<'p> {
         let params = count(def.dict_params.len().saturating_add(def.params.len()))?
             .checked_add(own_ranges)
             .ok_or_else(|| internal("parameter count overflow"))?;
-        let proto = self.finish(*fg, def.name.clone(), origin, None, params)?;
+        let mut proto = self.finish(*fg, def.name.clone(), origin, None, params)?;
+        // 定義の位置は呼出しの履歴に示さず、プロファイルの枠の行に使う（設計書 02-07「Prototype names and origin kinds」）。
+        proto.definition = Some(def.span);
         self.set_proto(index, proto)
     }
     fn finish(
@@ -366,6 +368,7 @@ impl<'p> Gen<'p> {
             name,
             origin,
             span,
+            definition: None,
             boundary: fg.boundary,
             code: fg.code,
             consts: fg.consts,

@@ -47,7 +47,7 @@ versioning is updated separately at release. These versions identify different c
 | Declaration inventory | `5` |
 | Manifest / receipt / persistent generation record | `3` |
 | Semantic hash | `5` |
-| GENERATOR_VERSION | `3.2.0-refinement` |
+| GENERATOR_VERSION | `3.3.0-refinement` |
 | Property.libraryVersion | `2.0.0` |
 | Property template revision | `4` |
 | Show / Order template revisions | `2` / `2` |
@@ -152,7 +152,7 @@ Configuration remains version 1; manifests, receipts and persistent records keep
 their version 3 envelopes. Manifests and records carry `inventoryVersion: 5` and
 `hashVersion: 5`; receipts remain bound through the exact manifest digest and
 `recordSha256`.
-Generation rules are `3.2.0-refinement`, with Property template revision `4`. Rebuild the reader and
+Generation rules are `3.3.0-refinement`, with Property template revision `4`. Rebuild the reader and
 formatter, finish any pending old apply/recovery with the saved old tool first,
 then make and review a fresh preview. New tools reject old manifests; old
 records require the existing authenticated migration protocol. Saved old
@@ -189,8 +189,8 @@ Custom JSON/Property callbacks must also have pure merged signatures.
 This check also applies to previously generated targets that used to pass derive
 `check`; reorganize them before making a new preview. The refusal enforces the
 existing purity contract without changing accepted inputs' generated bodies,
-semantic hashes, or records. Generator rules remain `3.2.0-refinement`,
-this check adds no language-version E0908 entry.
+semantic hashes, or records. It does not change the generator rules version,
+and this check adds no language-version E0908 entry.
 It does not make an earlier manifest reusable: `apply` authenticates the tool
 sources and binaries as inputs. Finish any pending apply/recovery with the saved
 old tool **before** updating it; after updating, make and review a fresh preview
@@ -237,9 +237,33 @@ record-wide or alias check uses the root path `[]`. `expected` comes from
 `Refinement.CheckError.expected`, `found` uses the original JSON kind, and
 `reason` is `"refinement not satisfied"`. The expected text uses the same type
 display as diagnostics, so a dependent field's expected text names the
-preceding field by its generated decode local (for example,
-`Integer{h | deriveValue0 <= h}`). Ordinary conversion errors retain all four error fields
-and take precedence over refinement failures, including extra-key errors.
+preceding field by its generated decode local. That local is always the field
+name (for `high: Integer{h | low <= h}`, the expected text is
+`Integer{h | low <= h}`, also for fields named `raw` or `value`). The generator
+chooses its own lowercase names instead: the saved decode parameter
+(`deriveInput`), the Raw result and value (`deriveRaw`, `raw`), the `match`
+pattern variables (`error`, `original`, and each check's `<field>Checked`), the
+check results (`<field>Result`), and the locals of the record-wide and alias
+checks (`deriveRecord`, `deriveWhole`, `deriveRecordChecked`, `deriveAlias`, and
+their `Result` and `Checked` names). When such a name would equal a field name,
+the parameter `value`, or a generator name chosen before it, `Self` is appended
+until it no longer clashes (with fields `low` and `lowResult`, the check result
+of `low` is `lowResultSelf`). A pattern variable that equals a visible local is
+rejected as implicit shadowing, and a `bind` cannot hide a visible local, so the
+generator never reuses these names. The failure helper `derive_<decode>_error`
+is renamed the same way when it would equal a field name, a declaration of the
+source file, or another declaration generated for the target, because a field
+local of that name would hide the helper in the decode body. A field named
+`value` has the same name as the public decode parameter: the generated body
+first binds the parameter to `deriveInput`, reads the original JSON only through
+that name, and binds the field with `shadow value`. A refinement binder is
+renamed by appending `Self` only when it equals the parameter `value` while the
+parameter is still visible (E0341); the renamed binder also avoids the field
+names. Other binders keep their spelling. Generation rules `3.3.0-refinement`
+introduced these local names;
+generated bodies of targets without refined fields are unchanged. Ordinary
+conversion errors retain all four error fields and take precedence over
+refinement failures, including extra-key errors.
 
 The predicate renderer supports Boolean combinations and comparisons of self,
 preceding fields, record projections, Integer/Boolean/String/Unit constants,
@@ -502,7 +526,7 @@ as handwritten code. A changed body is rejected rather than overwritten.
 
 The persistent record is `<config-stem>.generated.json` beside the config. It
 contains `version: 3`, `inventoryVersion: 5`, `hashVersion: 5`,
-`generatorVersion: "3.2.0-refinement"`, and ordered `targets`. Each target
+`generatorVersion: "3.3.0-refinement"`, and ordered `targets`. Each target
 contains `source`, `region`, the resolved `type`, and these SHA-256 hashes:
 
 | Key | Input |

@@ -1,6 +1,6 @@
 # 標準ライブラリ
 
-> この文書は、[英語版](../../../design/03-interop/03-06-stdlib.md)（`docs/design/03-interop/03-06-stdlib.md`）の日本語の訳である。訳の元: 英語版 `docs/design/03-interop/03-06-stdlib.md`（blob `0185a26e911d67fa267030200d10f2ddca35168f`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/03-interop/03-06-stdlib.md)（`docs/design/03-interop/03-06-stdlib.md`）の日本語の訳である。訳の元: 英語版 `docs/design/03-interop/03-06-stdlib.md`（blob `040e7a21029fe4ead6741c504a4b20b99d003c67`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -842,7 +842,7 @@ IO を行う関数は、`Benitoite.IO` の下のモジュール（module）に�
 - 組み込みの型（`Integer`・`List`・`Map` など）、操作を持たないエフェクト（effect） `State`、まとめたエフェクト（effect） `IO.All` は、ソースに宣言を置かず、処理系（language implementation）の表で与える。
 - ほかのモジュール（module）の関数は、利用者のモジュール（module）と同じく import して使う。
 - リストを辿る処理は末尾再帰で書き、結果のリストは `List.append` で末尾に加えて作る。結果の長さの篩を宣言する公開の関数（`List.map`・`List.filter`）は、入力の長さを一度だけ求めて非公開の補助の関数（helper function）へ渡す。補助の関数（helper function）は、その長さ・長さ以下の添字・累積のリストを引数に持ち、要素を非公開の組み込みの関数（built-in function） `getFront` で読み、累積の長さと添字の関係を累積の引数の篩に書く。そのほかの関数（`List.fold` など）は、添字を累積の引数に持つ。
-- 標準ライブラリのソース（standard library source）の本体は篩の義務（refinement obligation）を判定しない（[型検査器](../02-impl/02-05-typechecker.md#制約の解決)）。本体で使わない篩を持つ精密な結果（`List.append` の長さなど）を、篩の無い値と同じ型の位置で合わせる場合は、束縛の型注釈（type annotation。`bind next: List[String] <- List.append(xs: pending, x: part)`）で篩を忘れて書く。
+- 標準ライブラリのソース（standard library source）の本体は、利用者のモジュール（module）の本体と同じく篩の義務（refinement obligation）を作って判定する（[型検査器](../02-impl/02-05-typechecker.md#制約の解決)）。標準の関数の精密な結果型は、本体から証明する。義務が受理されない標準の本体は処理系（language implementation）の不具合であり、処理系の試験は標準ライブラリの全ての本体を検査し、診断（diagnostic）が無いことを求める。
 
 ```text
 /// リストの各要素に f を適用したリストを返す。
@@ -911,7 +911,7 @@ JSON 変換を要求する target では Json.Codec、Property を要求する t
 
 【決定】カスタムのJSON変換・Property関数の純粋さと単相性は、範囲変数（range variable）を含む合併済みの有効な署名で照合する。範囲変数（range variable）を持つ関数は理由を示して拒否する。非Topの添字を持つ型を含む生成注釈は対応範囲外として明示的に拒否し、範囲を省略した注釈を生成しない。deriveのcheckとは別に、ハーネス（harness）から通常のcheck/testで生成後の本体も検査する。
 
-【決定】設定の版は1を保ち、設定と同じディレクトリの `<設定のstem>.generated.json` に、記録の版3・inventoryVersion 5・hashVersion 5・道具の版3.2.0-refinement（Property のテンプレートの版4）、target の識別、宣言順の欄の構造・推移的な依存レコード・カスタム関数のシグネチャ・正規化設定・本番 formatter 後の領域本文の SHA-256 を保存する。型と効果の添字、署名の範囲変数（range variable）の種類・被覆（covering）の条件・対象の形、篩の基の型と述語の木の全体（表示用の束縛の名前を除く）、レコード（record）全体の述語、別名の基と展開した型も意味のハッシュに含める。篩を持たないレコード（record）の意味の構造には篩の欄を足さないので、その生成本文と生成記録の意味は変わらない。Show・Order の生成は篩の行を持つ target を拒否する。意味のキーを明示して正準JSONを作り、位置・元の型の表記・表示・コメント・空白・packageの表示名（display name）は構造ハッシュに含めない。宣言名順のグラフ・型引数付きの辺・強連結成分・有限基底の最小量・予算規則・生成する署名と制約・依存先の設定と指定関数・選択したテンプレートの版・欄順・依存する実装の同一性・Property.libraryVersion（2.0.0）も記録し、無関係な関数の追加では無効化しない。`check` は現在の入力から再生成し、記録と本文の両方を比べる。通常の型検査（type checking）が通る古い出力も、この照合の対象である。
+【決定】設定の版は1を保ち、設定と同じディレクトリの `<設定のstem>.generated.json` に、記録の版3・inventoryVersion 5・hashVersion 5・道具の版3.3.0-refinement（Property のテンプレートの版4）、target の識別、宣言順の欄の構造・推移的な依存レコード・カスタム関数のシグネチャ・正規化設定・本番 formatter 後の領域本文の SHA-256 を保存する。型と効果の添字、署名の範囲変数（range variable）の種類・被覆（covering）の条件・対象の形、篩の基の型と述語の木の全体（表示用の束縛の名前を除く）、レコード（record）全体の述語、別名の基と展開した型も意味のハッシュに含める。篩を持たないレコード（record）の意味の構造には篩の欄を足さないので、その生成本文と生成記録の意味は変わらない。Show・Order の生成は篩の行を持つ target を拒否する。意味のキーを明示して正準JSONを作り、位置・元の型の表記・表示・コメント・空白・packageの表示名（display name）は構造ハッシュに含めない。宣言名順のグラフ・型引数付きの辺・強連結成分・有限基底の最小量・予算規則・生成する署名と制約・依存先の設定と指定関数・選択したテンプレートの版・欄順・依存する実装の同一性・Property.libraryVersion（2.0.0）も記録し、無関係な関数の追加では無効化しない。`check` は現在の入力から再生成し、記録と本文の両方を比べる。通常の型検査（type checking）が通る古い出力も、この照合の対象である。
 
 【決定】編集位置・全入力の生バイトのハッシュ・diff・再適用の receipt は `tools/source-migrate/` を再利用する。`preview` は永続の記録を変えず、変更前後の本文と新しい記録を manifest に含める。`apply` は確認済み manifest のハッシュ、全入力、既存の記録と領域を検証してから書く。複数ファイルの原子的な書き込みと、検証後の外部更新の排除は保証しない。ソースの適用後にreceiptへ版3・生成規則の版・新記録のSHA-256を保存してから生成記録を書き、最後の記録の書き込みだけが失敗した場合は、同じ manifest と receipt の検証後に完了できる。
 

@@ -23,6 +23,9 @@ use crate::syntax::ast::Module;
 use crate::syntax::token::Comment;
 use crate::typeck::TypeckOutput;
 
+/// 検査のプロファイラの時計の口と、段と本体ごとの時間と歩数（設計書 02-05「Check profiling」）。
+#[path = "pipeline/check_profile.rs"]
+pub mod check_profile;
 /// 本体を検査せず、生成道具へ宣言を渡す入口。
 #[path = "pipeline/declarations.rs"]
 pub mod declarations;
@@ -57,6 +60,8 @@ pub struct CheckRequest<'a> {
     pub proof_attempts: bool,
     pub capture_config: bool,
     pub external_checker: Option<&'a dyn ExternalChecker>,
+    /// 検査のプロファイラの時計（設計書 02-05「Check profiling」）。`None` なら時計を読まない
+    pub clock: Option<&'a dyn check_profile::CheckClock>,
 }
 
 impl<'a> CheckRequest<'a> {
@@ -75,6 +80,7 @@ impl<'a> CheckRequest<'a> {
             proof_attempts: false,
             capture_config: false,
             external_checker: None,
+            clock: None,
         }
     }
 }
@@ -376,6 +382,7 @@ fn check_with_optional_externals(
             external_checker,
             proof_attempts: false,
             capture_config: false,
+            clock: None,
         },
         None,
         StdlibBodies::All,
@@ -425,6 +432,9 @@ pub struct CheckDetails {
     /// 型検査で拒否した場合も、依存と関数の帰属を示すために保持する。
     pub proof_step_aliases: proof_steps::ProofStepAliases,
     pub config_snapshot: Option<crate::modules::settings::ConfigSnapshot>,
+    /// 時計を渡した検査の、段と本体ごとの時間と歩数（設計書 02-05「Check profiling」）。段のスレッドの panic で
+    /// 検査が終わったときは `None`
+    pub check_profile: Option<check_profile::CheckProfile>,
 }
 
 /// 文書例の元位置を扱う場合も、通常の入口と同じ証明の会計と別名を返す
@@ -667,14 +677,23 @@ fn check_stages_counted(
         proof_attempts,
         capture_config,
         external_checker,
+        clock,
     } = request;
+    // 時計を渡したときだけ、段と本体の境で時計を読む（設計書 02-05「Check profiling」）。
+    let check_timer = clock.map(check_profile::CheckTimer::new);
+    let timer = check_timer.as_ref();
+    let mut profile_rows = None;
     let mut ids = crate::base::IdGen::new();
     let config = match origin {
         Some(origin) => ConfigInput::Replay(origin.configs),
         None if capture_config => ConfigInput::Capture,
         None => ConfigInput::Live,
     };
+    let started = timer.map(check_profile::CheckTimer::now);
     let mut loaded = load_program_with_config(entry, crate::prelude::STDLIB, fs, &mut ids, config);
+    if let (Some(timer), Some(started)) = (timer, started) {
+        timer.stage(check_profile::CheckStage::Load, started);
+    }
     details.config_snapshot = loaded.config_snapshot.take();
     let hidden_warnings: std::collections::BTreeSet<_> = loaded
         .modules
@@ -709,6 +728,7 @@ fn check_stages_counted(
         let (execution, proof_limits) = resolve_limits(&loaded.limits, cli);
         result.limits = Some(execution);
 
+        let started = timer.map(check_profile::CheckTimer::now);
         let mut resolved =
             crate::resolve::resolve(&loaded.modules, &loaded.asts, &result.sources, &mut ids);
         append_stage(
@@ -716,7 +736,12 @@ fn check_stages_counted(
             std::mem::take(&mut resolved.diagnostics),
             &hidden_warnings,
         );
+        // 名前解決の誤りで止まる検査も、名前解決の段の時間を持つ。後の二つの展開の時間は同じ段に足す。
+        if let (Some(timer), Some(started)) = (timer, started) {
+            timer.stage(check_profile::CheckStage::Resolve, started);
+        }
         if !result.diagnostics.iter().any(Diagnostic::is_error) {
+            let started = timer.map(check_profile::CheckTimer::now);
             let diagnostics = source_location::expand(
                 &loaded.modules,
                 &mut loaded.asts,
@@ -727,6 +752,9 @@ fn check_stages_counted(
             );
             append_stage(&mut result, diagnostics, &hidden_warnings);
             hoist::expand(&loaded.modules, &mut loaded.asts, &mut resolved, &mut ids);
+            if let (Some(timer), Some(started)) = (timer, started) {
+                timer.stage(check_profile::CheckStage::Resolve, started);
+            }
             // 位置の式の誤りはErrorへ置換済みなので、独立した型の誤りも報告する。
             let (types, diagnostics) = crate::typeck::typecheck_with(
                 &loaded.modules,
@@ -738,10 +766,19 @@ fn check_stages_counted(
                 crate::typeck::ProofCheckOptions {
                     limits: &proof_limits,
                     record_attempts: proof_attempts,
+                    timer,
                 },
             );
             result.interval_analysis = types.interval_analysis();
             append_stage(&mut result, diagnostics, &hidden_warnings);
+            if let Some(timer) = timer {
+                profile_rows = Some(check_profile::body_rows(
+                    &loaded.modules,
+                    &resolved,
+                    &types,
+                    &timer.body_times(),
+                ));
+            }
             match proof_steps::summarize_with_aliases(
                 &loaded.modules,
                 &loaded.asts,
@@ -766,6 +803,7 @@ fn check_stages_counted(
                 && resolved.externals.iter().next().is_some()
             {
                 if let Some(checker) = external_checker {
+                    let started = timer.map(check_profile::CheckTimer::now);
                     let (diagnostics, count) = checker.check_externals(
                         entry,
                         fs,
@@ -774,6 +812,9 @@ fn check_stages_counted(
                         &mut resolved,
                         &types,
                     );
+                    if let (Some(timer), Some(started)) = (timer, started) {
+                        timer.stage(check_profile::CheckStage::ExternalVerification, started);
+                    }
                     details.declaration_compilations =
                         details.declaration_compilations.saturating_add(count);
                     append_stage(&mut result, diagnostics, &hidden_warnings);
@@ -796,6 +837,16 @@ fn check_stages_counted(
                 });
             }
         }
+    }
+    if let Some(timer) = check_timer {
+        let (stages, wall_nanos, _) = timer.finish();
+        let (bodies, top_leaves) = profile_rows.unwrap_or_default();
+        details.check_profile = Some(check_profile::CheckProfile {
+            stages,
+            wall_nanos,
+            bodies,
+            top_leaves,
+        });
     }
     // 標準ライブラリと依存の警告を除いた後に deny を適用する（設計書 02-10「Handling warnings」）。
     if opts.deny_warnings {
@@ -1428,6 +1479,7 @@ end function
                     limits: &overrides,
                     proof_attempts: false,
                     capture_config: false,
+                    clock: None,
                 },
                 None,
                 StdlibBodies::All,
@@ -1463,7 +1515,12 @@ end function
                 use crate::typeck::refine_check::LeafClass;
                 use std::collections::BTreeSet;
 
-                let checked = result.program.unwrap();
+                let mut checked = result.program.unwrap();
+                crate::typeck::test_support::retain_user_refinements(
+                    &checked.modules,
+                    &checked.resolved,
+                    &mut checked.types,
+                );
                 let mut observed = BTreeSet::new();
                 for leaf in &checked.types.refine_leaves {
                     assert_eq!(leaf.class, LeafClass::Proved);
@@ -1907,6 +1964,74 @@ end implement
                 source: LimitSource::Default,
             })
         );
+    }
+    // 関門: 標準ライブラリの全ての本体は、利用者の本体と同じく篩の義務を判定され、誤りも警告も無く通る。
+    // ライブラリの入口を使うほかの試験は、その入力が読み込んだ標準のモジュールの本体しか判定しない。
+    // prelude でない標準のモジュールを全て import する入力で、どの本体も飛ばさずに判定したことと、
+    // 判定を飛ばす退行が無いこと（採った葉が 0 にならないこと）を確かめる。葉を持つ本体ごとに、葉の数・
+    // 採った手数の和・葉ごとの手数の最大・上限を出力に書く。上限との差は記録だけにし、閾値では止めない
+    // （設計書 02-05「Decision limits and steps accounting」、07-03「Test design principles」）。
+    #[test]
+    fn every_standard_body_decides_its_obligations() {
+        struct FixedClock;
+        impl check_profile::CheckClock for FixedClock {
+            fn now_nanos(&self) -> u64 {
+                0
+            }
+        }
+        let mut source = String::new();
+        for module in crate::prelude::STDLIB.iter().filter(|m| !m.prelude) {
+            source.push_str(&format!(
+                "import Benitoite.{}{}\n",
+                if module.unofficial { "Unofficial." } else { "" },
+                module.path.join(".")
+            ));
+        }
+        let (entry, fs) = memory_entry(&[("all-standard.bnt", source.as_bytes())]);
+        let clock = FixedClock;
+        let mut request = CheckRequest::without_overrides(CheckOptions {
+            require_main: false,
+            deny_warnings: false,
+        });
+        request.clock = Some(&clock);
+        let (result, details) = check_with_details(&entry, &fs, request, None, StdlibBodies::All);
+        assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+        let program = result.program.unwrap();
+        assert!(program.types.skipped_bodies.is_empty());
+        let standard_modules = program
+            .modules
+            .iter()
+            .filter(|m| matches!(m.kind, ModuleKind::Prelude | ModuleKind::Stdlib))
+            .count();
+        assert_eq!(standard_modules, crate::prelude::STDLIB.len());
+        let profile = details.check_profile.unwrap();
+        let mut decided = 0;
+        let mut leaves = 0;
+        let mut widest = (0, String::new());
+        for body in profile.bodies.iter().filter(|b| b.library && b.leaves > 0) {
+            let limit = program
+                .types
+                .selected_body_proof_steps(body.binding)
+                .map_or(0, |limit| limit.value);
+            let file = body
+                .location
+                .and_then(|span| result.sources.get(span.file))
+                .map_or("", |source| source.name());
+            eprintln!(
+                "standard body {} ({file}): {} leaves, {} adopted steps, {} at most per leaf, limit {limit}",
+                body.symbol, body.leaves, body.adopted, body.max_per_leaf
+            );
+            decided += 1;
+            leaves += body.leaves;
+            if body.max_per_leaf > widest.0 {
+                widest = (body.max_per_leaf, body.symbol.clone());
+            }
+        }
+        eprintln!(
+            "{decided} standard bodies with {leaves} leaves; largest steps per leaf: {} in {}",
+            widest.0, widest.1
+        );
+        assert!(decided > 0 && leaves > 0, "no standard body decided a leaf");
     }
     use crate::diag::DiagCode;
     fn opts(deny_warnings: bool) -> CheckOptions {
