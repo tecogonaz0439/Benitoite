@@ -31,11 +31,6 @@ fn set_mark(marks: &mut [u64], index: u32) -> Option<bool> {
     Some(fresh)
 }
 
-fn has_mark(marks: &[u64], index: u32) -> Option<bool> {
-    let (word, bit) = bit_position(index)?;
-    Some(marks.get(word)? & bit != 0)
-}
-
 struct Marker<'a> {
     core: &'a HeapCore,
     hosts: &'a HostStore,
@@ -154,20 +149,31 @@ pub(super) fn collect(core: &mut HeapCore, hosts: &mut HostStore, roots: &dyn Tr
     if failed {
         return;
     }
-    // 掃除の間は確保しない。添字の昇順で取り除き、空きの再利用順と Host の破棄順を保つ。
-    for index in 0..core.objects.bound() {
-        if has_mark(&core.marks, index).unwrap_or(true) {
-            continue;
-        }
-        match core.free_inner(index) {
-            Ok(Some(host)) => core.drop_host(hosts, host),
-            Ok(None) => {}
-            Err(error) => {
-                core.record_fault(
-                    HeapFaultKind::CorruptHeader,
-                    &format!("mark-sweep cannot free object: {error:?}"),
-                );
-                return;
+    // 印のないビットを下位からたどり、空きの再利用順と Host の破棄順を保つ。
+    let bound = core.objects.bound();
+    for (word, base) in (0..bound).step_by(64).enumerate() {
+        let Some(&marks) = core.marks.get(word) else {
+            // 表の外の添字は解放しない。
+            break;
+        };
+        let mut unmarked = !marks;
+        while unmarked != 0 {
+            // base の下位 6 ビットは 0。最後の語の余ったビットは対象に含めない。
+            let index = base | unmarked.trailing_zeros();
+            if index >= bound {
+                break;
+            }
+            unmarked &= unmarked.wrapping_sub(1);
+            match core.free_inner(index) {
+                Ok(Some(host)) => core.drop_host(hosts, host),
+                Ok(None) => {}
+                Err(error) => {
+                    core.record_fault(
+                        HeapFaultKind::CorruptHeader,
+                        &format!("mark-sweep cannot free object: {error:?}"),
+                    );
+                    return;
+                }
             }
         }
     }

@@ -120,7 +120,8 @@ impl<T> Arena<T> {
 
     /// 掃除で添字を順に調べるときだけ使う。古い参照からは呼ばない（H4・H5）。
     /// 空きは飛ばし、課金の計算が失敗したら取り除かずに返す（O9）。
-    #[inline]
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
     pub(super) fn sweep_at<R, E>(
         &mut self,
         index: u32,

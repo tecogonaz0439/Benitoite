@@ -801,6 +801,8 @@ impl HeapCore {
     }
 
     /// 対象を取り除き、課金の合計を直す（O9）。Host の対象なら、その値の位置を返す。
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
     fn free_inner(&mut self, index: u32) -> Result<Option<ObjAddr>, Stop> {
         let removed = self.objects.sweep_at(index, |object| {
             let current = self
