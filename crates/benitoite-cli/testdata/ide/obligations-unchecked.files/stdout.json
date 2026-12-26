@@ -1,0 +1,63 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0301",
+      "helps": [],
+      "kind": "check",
+      "message": "cannot find `missing` in this scope",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 17,
+          "line": 7,
+          "offset": 142
+        },
+        "file": "main.bnt",
+        "label": "not found",
+        "start": {
+          "column": 10,
+          "line": 7,
+          "offset": 135
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideObligations",
+  "messages": [
+    {
+      "help": [
+        "`benitoite ide diagnostics` shows the errors that stopped the check"
+      ],
+      "kind": "notFound",
+      "location": null,
+      "message": "cannot tell the refinement obligations of `broken`, because the check stopped before type checking",
+      "position": null,
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "resolve",
+  "status": "checkError",
+  "summary": null,
+  "target": {
+    "input": "broken",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "resolve"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

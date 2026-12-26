@@ -12,6 +12,7 @@ pub mod effects;
 pub mod hover;
 pub mod impls;
 pub mod index;
+pub mod obligations;
 pub mod outline;
 pub mod position;
 pub mod query;

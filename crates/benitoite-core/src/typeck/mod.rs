@@ -313,6 +313,9 @@ pub struct TypeckOutput {
     /// コードの探索の検査だけが作る、ラムダのノード → ラムダの本体の潜在のエフェクトの出どころの節。
     /// ほかの検査では空
     pub ide_lambda_effect_origins: NodeMap<Vec<EffectOrigin>>,
+    /// コードの探索の検査だけが作る、判定した篩の義務ごとの表示（[`IdeObligation`]。位置の文・求める条件・
+    /// 分かっている事実・反例）。判定に葉を使わなかった受理は入らない。ほかの検査では空
+    pub ide_obligations: Vec<IdeObligation>,
     /// 試験だけ: コードの探索の検査で、本体の定義の束縛 → 本体のエフェクトの行の解いた状態が控えた
     /// 要素ごとの由来の位置（名前のエフェクトの要素だけ）。出どころの表の節と比べる
     #[cfg(test)]
@@ -826,6 +829,8 @@ mod external;
 mod generate;
 mod ide_effects;
 pub use ide_effects::{EffectOrigin, EffectOriginKind};
+mod ide_obligations;
+pub use ide_obligations::{IdeFacts, IdeObligation, IdeVerdict};
 mod ide_unknown;
 pub use ide_unknown::UnknownKind;
 mod inference;

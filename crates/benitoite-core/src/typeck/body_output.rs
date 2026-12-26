@@ -22,6 +22,8 @@ pub(super) struct BodyOutputCheckpoint {
     refine_obligations_len: usize,
     refine_results_len: usize,
     refine_leaves_len: usize,
+    /// コードの探索の検査だけが作る、義務ごとの表示の表の長さ
+    ide_obligations_len: usize,
 }
 
 impl BodyOutputCheckpoint {
@@ -50,6 +52,7 @@ impl BodyOutputCheckpoint {
             refine_obligations_len: d.out.refine_obligations.len(),
             refine_results_len: d.out.refine_results.len(),
             refine_leaves_len: d.out.refine_leaves.len(),
+            ide_obligations_len: d.out.ide_obligations.len(),
         }
     }
 
@@ -60,6 +63,7 @@ impl BodyOutputCheckpoint {
         out.refine_obligations.truncate(self.refine_obligations_len);
         out.refine_results.truncate(self.refine_results_len);
         out.refine_leaves.truncate(self.refine_leaves_len);
+        out.ide_obligations.truncate(self.ide_obligations_len);
         out.ide_effect_origins.remove(&self.definition);
         for node in &self.nodes {
             out.call_ranges.remove(*node);

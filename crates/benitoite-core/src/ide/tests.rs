@@ -1027,6 +1027,146 @@ end function
         let types = partial.types.as_ref().unwrap();
         assert!(!types.refine_obligations.is_empty());
     }
+
+    // 義務の表示の表の判定が、既定の検査の診断と一致すること。反例か候補不足の判定の義務の位置には
+    // E0474、手数の打ち切りの位置には E0475 があり、証明できた義務の位置にはどちらも無い。逆に、判定した
+    // 義務の E0474 と E0475 は、どれも表の証明できなかった義務の位置にある。E0474 の求める条件と既知の
+    // 事実の注記は、表の求める条件と事実と同じ文である。隠れた束縛（`$1`）を読む事実は描かずに数える
+    #[test]
+    fn obligation_verdicts_match_the_diagnostics() {
+        use crate::typeck::IdeVerdict;
+        let source = "function withTax(price: Integer{v | 0 <= v}, rate: Integer{r | 0 <= r and r <= 100}) -> Integer
+  return price + price * rate div 100
+end function
+
+function discount(price: Integer, cut: Integer) -> Integer
+  return withTax(price: price - cut, rate: 10)
+end function
+
+function keep(x: Integer) -> Integer{r | r = x}
+  return x
+end function
+
+function three() -> Integer
+  return 3
+end function
+
+function hidden() -> Integer
+  bind y: Integer{v | 0 <= v} <- keep(x: three())
+  return y
+end function
+
+function divided(x: Integer, y: Integer{v | 0 < v}) -> Integer{r | 0 <= r}
+  return x mod y
+end function
+
+@proofSteps(1)
+function tight(a: Integer{v | 0 <= v}, b: Integer{v | 0 <= v}) -> Integer{r | 0 <= r}
+  return a * b + a + b
+end function
+";
+        // 既定の検査は表を作らない（誤りがあるので表を残す欄も無い）
+        assert!(check(source, false).ide.is_none());
+        let result = same_with_and_without_switch(source);
+        let partial = result.ide.as_ref().unwrap().partial.as_ref().unwrap();
+        let types = partial.types.as_ref().unwrap();
+        let shown = &types.ide_obligations;
+        let at = |code: crate::diag::DiagCode, span: crate::base::Span| {
+            result.diagnostics.iter().find(|diagnostic| {
+                diagnostic.code == Some(code)
+                    && diagnostic
+                        .primary
+                        .as_ref()
+                        .is_some_and(|label| label.span == span)
+            })
+        };
+        let mut verdicts: Vec<IdeVerdict> = shown.iter().filter_map(|item| item.verdict).collect();
+        verdicts.sort_by_key(|verdict| verdict.as_str());
+        verdicts.dedup();
+        assert_eq!(
+            verdicts,
+            [
+                IdeVerdict::Proved,
+                IdeVerdict::Refuted,
+                IdeVerdict::StepsExceeded,
+                IdeVerdict::Unproved,
+            ]
+        );
+        for item in shown {
+            let refuted = at(crate::diag::DiagCode::E0474, item.span);
+            let cut = at(crate::diag::DiagCode::E0475, item.span);
+            match item.verdict {
+                Some(IdeVerdict::Refuted | IdeVerdict::Unproved) => {
+                    let diagnostic = refuted.unwrap();
+                    let requires = item.requires.as_ref().unwrap();
+                    assert!(
+                        diagnostic
+                            .notes
+                            .iter()
+                            .any(|note| note.contains(&format!("`{requires}`"))),
+                        "{:?} {item:?}",
+                        diagnostic.notes
+                    );
+                    let known = item.known.as_ref().unwrap();
+                    let mut parts: Vec<String> =
+                        known.shown.iter().map(|fact| format!("`{fact}`")).collect();
+                    if known.hidden != 0 {
+                        parts.push(format!(
+                            "{} that refer to call arguments or unnamed values",
+                            known.hidden
+                        ));
+                    }
+                    let facts = format!("known facts: {}", parts.join(", "));
+                    assert!(
+                        diagnostic.notes.iter().any(|note| note.contains(&facts)),
+                        "{:?} {facts}",
+                        diagnostic.notes
+                    );
+                    assert!(
+                        item.counterexample.is_some() || item.verdict == Some(IdeVerdict::Unproved)
+                    );
+                }
+                Some(IdeVerdict::StepsExceeded) => assert!(cut.is_some(), "{item:?}"),
+                Some(IdeVerdict::Proved) => {
+                    assert!(refuted.is_none() && cut.is_none(), "{item:?}");
+                    assert!(item.counterexample.is_none());
+                }
+                None => {}
+            }
+        }
+        for diagnostic in &result.diagnostics {
+            if !matches!(
+                diagnostic.code,
+                Some(crate::diag::DiagCode::E0474 | crate::diag::DiagCode::E0475)
+            ) {
+                continue;
+            }
+            let span = diagnostic.primary.as_ref().unwrap().span;
+            assert!(
+                shown
+                    .iter()
+                    .any(|item| item.span == span
+                        && !matches!(item.verdict, Some(IdeVerdict::Proved))),
+                "{diagnostic:?}"
+            );
+        }
+        // 隠れた束縛 `$1` を読む事実は、名前の無い値として描かずに数える
+        let hidden = shown
+            .iter()
+            .find(|item| item.kind == "bindAnnotation")
+            .unwrap();
+        assert_eq!(hidden.verdict, Some(IdeVerdict::Refuted));
+        assert!(hidden.known.as_ref().unwrap().hidden > 0);
+        assert!(
+            hidden
+                .known
+                .as_ref()
+                .unwrap()
+                .shown
+                .iter()
+                .all(|fact| !fact.contains('$'))
+        );
+    }
 }
 
 mod snapshots {

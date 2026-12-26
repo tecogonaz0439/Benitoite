@@ -1,0 +1,8 @@
+limits
+  proof-steps "1"
+end limits
+import Lib.Price
+
+function main() -> Integer
+  return Price.withTax(price: 5, rate: 10)
+end function

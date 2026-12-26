@@ -5041,7 +5041,7 @@ impl<'a, 'd> Body<'a, 'd> {
     }
 
     /// 篩の判定の拒否の注記に使う名前の表を作り、`show` に渡す。表は誤りの経路でだけ作る。
-    fn with_refine_names<R>(&self, show: impl FnOnce(&TyNames<'_>) -> R) -> R {
+    pub(super) fn with_refine_names<R>(&self, show: impl FnOnce(&TyNames<'_>) -> R) -> R {
         let type_params = self.type_param_names();
         let range_params = self.range_param_names();
         let clause_ranges = self.clause_range_names();
@@ -5167,7 +5167,7 @@ impl<'a, 'd> Body<'a, 'd> {
     ///
     /// `binders` は拒否した葉の依存列の引数の名前（外側が先）である。葉の述語が前の
     /// 引数を読むときは、その名前で述語と反例を示す。
-    fn refine_condition(
+    pub(super) fn refine_condition(
         names: &TyNames<'_>,
         goal: Option<&Ty>,
         facts: Option<&[Pred]>,
@@ -6993,6 +6993,7 @@ impl<'a, 'd> Body<'a, 'd> {
         let mut results = Vec::new();
         let mut leaves = Vec::new();
         let mut condition_work = Vec::new();
+        let mut ide_obligations = Vec::new();
         let context_links = self.always_kept_links();
         let mut kept_states = vec![KeptEntryState::Unknown; context_links.len()];
         // 局所ごとの `Binding` の節の位置。局所を読む自明な義務が最初に要るときに作る。
@@ -7405,7 +7406,7 @@ impl<'a, 'd> Body<'a, 'd> {
                 ConditionRecorder::new(self.decls.record_attempts, self.inference_check.is_some());
             let mut check_attempt = |outcome: &RefineOutcome, attempt| {
                 recorder.begin_attempt(outcome, &full_outcome.ctx, &self.match_slot_calls);
-                super::refine_check::check_outcome_recorded(
+                super::refine_check::check_outcome_routed(
                     outcome,
                     &self.decls.out.data_variances,
                     &self.decls.out.adts,
@@ -7414,7 +7415,8 @@ impl<'a, 'd> Body<'a, 'd> {
                     &mut recorder,
                 )
             };
-            let (mut verdict, mut records) = if trivial {
+            // 判定に使った経路は、コードの探索の検査が証明できた義務の事実を引き直すためだけに使う
+            let (mut verdict, mut records, mut route) = if trivial {
                 let accepted = RefineVerdict::Accepted { usage: Vec::new() };
                 debug_assert_eq!(
                     super::refine_check::check_outcome_with_declarations(
@@ -7426,9 +7428,10 @@ impl<'a, 'd> Body<'a, 'd> {
                     accepted,
                     "自明な流れの判定"
                 );
-                (accepted, Vec::new())
+                (accepted, Vec::new(), None)
             } else {
-                check_attempt(&narrowed, attempt)
+                let (verdict, records, route) = check_attempt(&narrowed, attempt);
+                (verdict, records, Some(route))
             };
             if !matches!(verdict, RefineVerdict::Accepted { .. }) {
                 let full_ctx = all_relevant();
@@ -7437,7 +7440,9 @@ impl<'a, 'd> Body<'a, 'd> {
                         ctx: full_ctx,
                         ..full_outcome.clone()
                     };
-                    (verdict, records) = check_attempt(&full, ConditionAttempt::Full);
+                    let (full_verdict, full_records, full_route) =
+                        check_attempt(&full, ConditionAttempt::Full);
+                    (verdict, records, route) = (full_verdict, full_records, Some(full_route));
                 }
             }
             // 束縛の関係の鎖が長いと、不要な前提の展開だけで手数を使い切る。
@@ -7466,11 +7471,12 @@ impl<'a, 'd> Body<'a, 'd> {
                     ctx: context,
                     ..full_outcome.clone()
                 };
-                if let (accepted @ RefineVerdict::Accepted { .. }, reduced_records) =
+                if let (accepted @ RefineVerdict::Accepted { .. }, reduced_records, reduced_route) =
                     check_attempt(&reduced, ConditionAttempt::Reduced)
                 {
                     verdict = accepted;
                     records = reduced_records;
+                    route = Some(reduced_route);
                 }
             }
             // 記録する文脈は、腕の除外の鎖が短いときは全節のままにする。
@@ -7727,6 +7733,12 @@ impl<'a, 'd> Body<'a, 'd> {
                     }
                 },
             }
+            // コードの探索の検査だけ: 義務ごとの位置の文・求める条件・事実・反例を、記録した義務から控える
+            if self.decls.ide
+                && let Some(shown) = self.ide_obligation(&outcome, &verdict, route, records.len())
+            {
+                ide_obligations.push(shown);
+            }
             outcomes.push(outcome);
             results.push(RefineResult {
                 obligation: index,
@@ -7753,6 +7765,7 @@ impl<'a, 'd> Body<'a, 'd> {
         self.decls.out.refine_results.extend(results);
         self.decls.out.refine_leaves.extend(leaves);
         self.decls.out.condition_work.extend(condition_work);
+        self.decls.out.ide_obligations.extend(ide_obligations);
     }
 
     /// 呼び出しと宣言の直接読者へ、範囲を先に具体化した署名を渡す。

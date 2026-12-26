@@ -111,8 +111,9 @@ impl Operation {
             | Operation::Doc
             | Operation::Hover
             | Operation::Diagnostics
-            | Operation::Effects => true,
-            Operation::Obligations | Operation::SearchType | Operation::Rename => false,
+            | Operation::Effects
+            | Operation::Obligations => true,
+            Operation::SearchType | Operation::Rename => false,
         }
     }
 

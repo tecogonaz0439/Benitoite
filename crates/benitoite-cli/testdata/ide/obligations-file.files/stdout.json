@@ -1,0 +1,166 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0474",
+      "helps": [
+        {
+          "edits": [],
+          "message": "check the value at runtime with `Refinement.check` and handle the failure"
+        },
+        {
+          "edits": [],
+          "message": "state the needed fact in an annotation where the value is bound"
+        }
+      ],
+      "kind": "check",
+      "message": "the refinement condition is not satisfied",
+      "notes": [
+        "the destination requires `0 <= v`",
+        "required by argument `price` of `withTax`",
+        "known facts: `v = price - cut`, 2 that refer to call arguments or unnamed values",
+        "counterexample: v = -1, price = -9223372036854775808, cut = -9223372036854775807"
+      ],
+      "primary": {
+        "end": {
+          "column": 42,
+          "line": 4,
+          "offset": 118
+        },
+        "file": "Lib/Sale.bnt",
+        "label": "",
+        "start": {
+          "column": 31,
+          "line": 4,
+          "offset": 107
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideObligations",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 3,
+    "truncated": false
+  },
+  "results": [
+    {
+      "counterexample": null,
+      "enclosing": "Lib.Price.withTax",
+      "kind": "operands",
+      "known": [
+        "0 <= v and v <= 100",
+        "0 <= rate",
+        "rate <= 100",
+        "0 <= price"
+      ],
+      "location": {
+        "end": {
+          "column": 30,
+          "line": 5,
+          "offset": 206
+        },
+        "file": "Lib/Price.bnt",
+        "label": "",
+        "start": {
+          "column": 26,
+          "line": 5,
+          "offset": 202
+        }
+      },
+      "position": "Lib/Price.bnt:5:26",
+      "requires": "0 <= v",
+      "variants": [],
+      "verdict": "proved"
+    },
+    {
+      "counterexample": null,
+      "enclosing": "Lib.Price.total",
+      "kind": "argument",
+      "known": [
+        "0 <= value",
+        "0 <= rate",
+        "rate <= 100",
+        "8 that refer to call arguments or unnamed values"
+      ],
+      "location": {
+        "end": {
+          "column": 99,
+          "line": 10,
+          "offset": 462
+        },
+        "file": "Lib/Price.bnt",
+        "label": "",
+        "start": {
+          "column": 94,
+          "line": 10,
+          "offset": 457
+        }
+      },
+      "position": "Lib/Price.bnt:10:94",
+      "requires": "0 <= v",
+      "variants": [],
+      "verdict": "proved"
+    },
+    {
+      "counterexample": null,
+      "enclosing": "Lib.Price.total",
+      "kind": "argument",
+      "known": [
+        "0 <= value",
+        "0 <= rate",
+        "rate <= 100",
+        "8 that refer to call arguments or unnamed values"
+      ],
+      "location": {
+        "end": {
+          "column": 111,
+          "line": 10,
+          "offset": 474
+        },
+        "file": "Lib/Price.bnt",
+        "label": "",
+        "start": {
+          "column": 107,
+          "line": 10,
+          "offset": 470
+        }
+      },
+      "position": "Lib/Price.bnt:10:107",
+      "requires": "0 <= r and r <= 100",
+      "variants": [],
+      "verdict": "proved"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "Lib/Price.bnt",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "typecheck"
+      },
+      {
+        "path": "tools/tight.bnt",
+        "stage": "parse"
+      },
+      {
+        "path": null,
+        "stage": "typecheck"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

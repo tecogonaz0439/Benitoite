@@ -1035,6 +1035,21 @@ pub(super) fn check_outcome_recorded(
     attempt: ConditionAttempt,
     recorder: &mut ConditionRecorder,
 ) -> (RefineVerdict, Vec<LeafRecord>) {
+    let (verdict, records, _) =
+        check_outcome_routed(outcome, variances, adts, limit, attempt, recorder);
+    (verdict, records)
+}
+
+/// `check_outcome_recorded` と同じ判定に、判定に使った経路（`combine_routes` が選んだ経路）を添える。
+/// コードの探索の検査が、証明できた義務の事実をその経路と揃えて引き直すために使う。
+pub(super) fn check_outcome_routed(
+    outcome: &RefineOutcome,
+    variances: &BindingMap<Vec<Variance>>,
+    adts: &AdtTable,
+    limit: StepLimit,
+    attempt: ConditionAttempt,
+    recorder: &mut ConditionRecorder,
+) -> (RefineVerdict, Vec<LeafRecord>, ConditionRoute) {
     check_outcome_inner(outcome, variances, Some(adts), limit, |route, record| {
         recorder.record(attempt, route, record);
     })
@@ -1046,7 +1061,7 @@ fn check_outcome_inner(
     adts: Option<&AdtTable>,
     limit: StepLimit,
     mut observe: impl FnMut(ConditionRoute, Result<LeafRecord, Malformation>),
-) -> (RefineVerdict, Vec<LeafRecord>) {
+) -> (RefineVerdict, Vec<LeafRecord>, ConditionRoute) {
     let mut value_records = Vec::new();
     let value_verdict = value_route(
         outcome,
@@ -1059,7 +1074,7 @@ fn check_outcome_inner(
         },
     );
     if let Some(verdict @ RefineVerdict::Accepted { .. }) = value_verdict {
-        return (verdict, value_records);
+        return (verdict, value_records, ConditionRoute::Value);
     }
     let mut type_records = Vec::new();
     let type_verdict = type_route(
@@ -1073,8 +1088,16 @@ fn check_outcome_inner(
         },
     );
     match chosen_route(value_verdict.as_ref(), &type_verdict) {
-        Route::Value => (combine_routes(value_verdict, type_verdict), value_records),
-        Route::Type => (combine_routes(value_verdict, type_verdict), type_records),
+        Route::Value => (
+            combine_routes(value_verdict, type_verdict),
+            value_records,
+            ConditionRoute::Value,
+        ),
+        Route::Type => (
+            combine_routes(value_verdict, type_verdict),
+            type_records,
+            ConditionRoute::Type,
+        ),
     }
 }
 

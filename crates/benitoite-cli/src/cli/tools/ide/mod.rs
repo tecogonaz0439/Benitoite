@@ -16,6 +16,7 @@ pub mod diagnostics;
 pub mod doc;
 pub mod effects;
 pub mod hover;
+pub mod obligations;
 pub mod outline;
 pub mod query;
 pub mod references;
@@ -185,6 +186,34 @@ pub mod text {
     pub const EFFECTS_KIND_TRAIT: &str = "trait method";
     pub const EFFECTS_KIND_SYNTAX: &str = "syntax";
     pub const EFFECTS_KIND_RECURSIVE: &str = "recursive";
+    /// `obligations` の名前の形の対象が関数でないとき
+    pub const OBLIGATIONS_NOT_FUNCTION: &str = "`{target}` does not name a function";
+    /// 答えに使うプログラムが型検査まで進まなかったとき
+    pub const OBLIGATIONS_UNCHECKED: &str = "cannot tell the refinement obligations of `{target}`, because the check stopped before type checking";
+    /// 関数の本体の検査が型の表を埋めずに終わり、義務を判定しなかったとき
+    pub const OBLIGATIONS_UNFINISHED: &str =
+        "the refinement obligations are unknown, because the body has a type error\n";
+    /// 検査が本体を読まない関数（外部の関数、標準ライブラリの関数）のとき
+    pub const OBLIGATIONS_NO_CHECKED_BODY: &str = "the refinement obligations are unknown, because the check does not read a body of this function\n";
+    /// 対象に義務が無いとき（`--failed` では、証明できなかった義務が無いとき）
+    pub const OBLIGATIONS_NONE: &str = "no refinement obligation\n";
+    pub const OBLIGATIONS_NONE_FAILED: &str = "no refinement obligation that is not proved\n";
+    /// `obligations` のテキストの形式の、一覧の範囲の行
+    pub const OBLIGATIONS_PAGE: &str =
+        "showing {shown} of {total} obligations; write `--offset={next}` for the rest\n";
+    /// 義務一つの見出しと、求める条件・事実・反例・入口ごとの判定の行
+    pub const OBLIGATIONS_HEADING: &str = "{position}  {verdict}  {site}\n";
+    pub const OBLIGATIONS_REQUIRES: &str = "  requires: {requires}\n";
+    pub const OBLIGATIONS_KNOWN: &str = "  known:    {known}\n";
+    pub const OBLIGATIONS_COUNTEREXAMPLE: &str = "  counterexample: {assignments}\n";
+    pub const OBLIGATIONS_VARIANTS: &str = "  verdicts by entry: {variants}\n";
+    /// 名前で示せない値（引数のスロット、名前の無い値）を読む求める条件
+    pub const OBLIGATIONS_HIDDEN: &str = "(a condition on call arguments or unnamed values)";
+    /// 描けなかった事実の数（E0474 の既知の事実の注記と同じ句）
+    pub const OBLIGATIONS_HIDDEN_FACTS: &str =
+        "{count} that refer to call arguments or unnamed values";
+    /// 入口ごとの判定の、モジュールのファイルを全て読む仮の入口の名前
+    pub const OBLIGATIONS_WORKSPACE_ENTRY: &str = "(workspace modules)";
 }
 
 /// `benitoite ide` の後の引数を解釈して実行し、終了状態を返す。
@@ -203,17 +232,16 @@ pub fn run_ide_cli(args: Vec<OsString>, env: CliEnv) -> u8 {
         args::Operation::Doc => doc::run(&parsed, &env),
         args::Operation::Hover => hover::run(&parsed, &env),
         args::Operation::Effects => effects::run(&parsed, &env),
-        args::Operation::Obligations | args::Operation::SearchType | args::Operation::Rename => {
-            usage_error(
-                &env,
-                &args::UsageError {
-                    detail: text::UNKNOWN_OPERATION.replace("{name}", parsed.operation.name()),
-                    format: parsed.format,
-                    operation: None,
-                    bad_format: false,
-                },
-            )
-        }
+        args::Operation::Obligations => obligations::run(&parsed, &env),
+        args::Operation::SearchType | args::Operation::Rename => usage_error(
+            &env,
+            &args::UsageError {
+                detail: text::UNKNOWN_OPERATION.replace("{name}", parsed.operation.name()),
+                format: parsed.format,
+                operation: None,
+                bad_format: false,
+            },
+        ),
     }
 }
 
