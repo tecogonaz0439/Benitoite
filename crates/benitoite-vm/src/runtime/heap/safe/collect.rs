@@ -43,13 +43,13 @@ struct Marker<'a> {
 
 impl Marker<'_> {
     fn mark(&mut self, value: Value<'_>) {
-        let Some(object) = value.as_obj() else {
-            return;
-        };
-        let addr = object.addr();
-        if self.core.objects.get(addr).is_none() {
-            // 古い添字を根や対象の中で見つけた。解放後の使用にはならず、不具合として報告する（H4・H5）。
-            self.core.stale();
+        if let Some(object) = value.as_obj() {
+            self.mark_addr(object.addr());
+        }
+    }
+
+    fn mark_addr(&mut self, addr: ObjAddr) {
+        if self.core.object_at(addr).is_none() {
             self.failed = true;
             return;
         }
@@ -101,7 +101,10 @@ impl TraceSink for Marker<'_> {
         if self.tracing_roots {
             self.roots_traced = self.roots_traced.saturating_add(1);
         }
-        self.mark(slot.raw().0);
+        // `Tracer::slot` がヒープの番号を照合した後なので、ここでは世代だけを確かめる（H4・H9）。
+        if let Some((addr, _)) = slot.as_obj() {
+            self.mark_addr(addr);
+        }
     }
     fn foreign_slot(&mut self) {
         if self.tracing_roots {
@@ -121,7 +124,8 @@ pub(super) fn collect(core: &mut HeapCore, hosts: &mut HostStore, roots: &dyn Tr
     let mut marks = std::mem::take(&mut core.marks);
     marks.clear();
     marks.resize(words, 0);
-    let pending = std::mem::take(&mut core.pending);
+    let mut pending = std::mem::take(&mut core.pending);
+    pending.clear();
     let mut marker = Marker {
         core: &*core,
         hosts: &*hosts,

@@ -19,7 +19,8 @@ struct Entry<T> {
 
 impl<T> Entry<T> {
     /// 世代が尽きた添字は、同じ組を二度作らないように退役させる（S2）。
-    #[inline]
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
     fn take(&mut self, index: u32, free: &mut Vec<u32>) -> Option<T> {
         let value = self.value.take()?;
         if let Some(next) = self.generation.checked_add(1) {

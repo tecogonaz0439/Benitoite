@@ -96,7 +96,8 @@ struct Object {
 }
 
 impl Object {
-    #[inline]
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
     fn fields_header(&self) -> Option<(FieldsKind, u32)> {
         if let ObjKind::Fields(kind) = self.kind {
             Some((kind, self.tag))
@@ -275,8 +276,13 @@ impl HeapCore {
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     fn object(&self, value: Value<'_>) -> Option<&Object> {
-        let object = value.as_obj()?;
-        let found = self.objects.get(object.addr());
+        self.object_at(value.as_obj()?.addr())
+    }
+
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    fn object_at(&self, addr: ObjAddr) -> Option<&Object> {
+        let found = self.objects.get(addr);
         if found.is_none() {
             self.stale();
         }
@@ -919,8 +925,7 @@ impl HeapCore {
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub(super) fn check_slot_heap(&self, slot: &Slot) -> bool {
-        let (_, heap) = slot.raw();
-        self.check_heap_no(heap)
+        self.check_heap_no(slot.as_obj().map(|(_, heap)| heap))
     }
 
     #[cfg_attr(debug_assertions, inline)]
@@ -980,6 +985,17 @@ impl HeapCore {
         (value, object.and_then(Object::fields_header))
     }
 
+    /// 親の値を使わない欄の読み出しでも、番号を確かめてから世代を照合する（H4・H9）。
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    fn slot_object(&self, slot: &Slot) -> Option<&Object> {
+        let (addr, heap) = slot.as_obj()?;
+        if !self.check_heap_no(Some(heap)) {
+            return None;
+        }
+        self.object_at(addr)
+    }
+
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub(super) fn slot_field<'e>(
@@ -989,7 +1005,7 @@ impl HeapCore {
         kind: FieldsKind,
         i: u32,
     ) -> Option<Option<Value<'e>>> {
-        let object = self.slot_with_object(slot, epoch).1?;
+        let object = self.slot_object(slot)?;
         if object.kind != ObjKind::Fields(kind) {
             return None;
         }
