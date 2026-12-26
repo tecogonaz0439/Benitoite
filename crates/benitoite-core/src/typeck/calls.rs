@@ -573,7 +573,7 @@ fn evaluate_arguments(
     );
     let value_terms = argument_value_terms(ctx, e, expected, inserted, &value_types);
     let outer_context = ctx.value_context;
-    let user_module = super::generate::decides_refinements_in(ctx);
+    let decides = super::generate::decides_refinements_in(ctx);
     // ラムダの引数では、まだ型を付けていない引数の `Arg` の節も先に置く。期待型の
     // 篩が後に書いた引数の値を読むとき（`hof(f: lambda(x) …, k: 5)` の `k`）、
     // 本体の問い合わせがスロットの型を引けるようにするためである。節の型は、
@@ -587,8 +587,7 @@ fn evaluate_arguments(
         let parameter = argument_parameter(ctx, expected, arg, source, offset);
         let parameter_reads_pattern = parameter.is_some_and(ITy::reads_pattern);
         let (ty, mut r, hole, candidate, bound, evaluated) = if let Some(value) = arg.expr() {
-            if context_needed && user_module && ctx.value_context.is_some() && is_lambda_expr(value)
-            {
+            if context_needed && decides && ctx.value_context.is_some() && is_lambda_expr(value) {
                 for later in source.saturating_add(1)..e.args.len() {
                     if pending_args.get(later).is_some_and(Option::is_some) {
                         continue;
@@ -691,7 +690,7 @@ fn evaluate_arguments(
         };
         // 書き終えた引数を、後ろの引数の式の文脈へ積む。穴は値を待たないので積まない。
         if context_needed
-            && user_module
+            && decides
             && !hole
             && let Some(position) = argument_position(ctx, expected, arg, source, offset)
             && let Ok(index) = u32::try_from(position)
@@ -2599,8 +2598,8 @@ fn resolve_arguments(
     // 義務を前の引数の文脈だけで作ると、前の引数の型が後の引数の `ArgSlot` を
     // 参照するときに文脈が欠ける（設計書 01-12「Calls」）。
     let saved_context = ctx.value_context;
-    let user_module = super::generate::decides_refinements_in(ctx);
-    if user_module {
+    let decides = super::generate::decides_refinements_in(ctx);
+    if decides {
         ctx.value_context = value_ctx;
     }
     // 署名の位置ごとの、値の式の引数の候補。結果型を閉じるときに、スロットの
@@ -2615,7 +2614,7 @@ fn resolve_arguments(
         let valid = usize::try_from(*position)
             .ok()
             .is_some_and(|i| expected_params.get(i).is_some());
-        if valid && user_module && ctx.value_context.is_some() && !refinement_free {
+        if valid && decides && ctx.value_context.is_some() && !refinement_free {
             ctx.push_value_context(ValueCtxEntry::Arg {
                 call: node,
                 index: *position,
@@ -2644,7 +2643,7 @@ fn resolve_arguments(
     // 全引数を積んだ後の文脈を呼び出しごとに記録する。結果型や期待型の下の
     // 検査が、同じスロットの文脈を引けるようにする（設計書 02-05「Closing call result types」）。
     let call_context = ctx.value_context;
-    if user_module
+    if decides
         && let Some(id) = call_context
         && !refinement_free
     {
@@ -2653,7 +2652,7 @@ fn resolve_arguments(
     // 引数のスロットを指す結果型は、呼び出しの解決の後に閉じる。閉じる前の型と
     // 引数の値の候補を、呼び出しのノードごとに残す（設計書 02-05「Closing call result types」）。
     if value_slots
-        && user_module
+        && decides
         && !refinement_free
         && let Some(open) = open_result
     {
@@ -2759,7 +2758,7 @@ fn resolve_arguments(
         // 評価する引数は、束縛の関係を作れた呼び出しでのみ「読まなくても残す」
         // 対象になる。その場合に、その引数自身の前条件の照会では自身の節を
         // 残さないための主語の対応も記録する（`finish_slot_values`）。
-        if a.evaluated && user_module && !refinement_free {
+        if a.evaluated && decides && !refinement_free {
             ctx.evaluated_slots.push((node, position, flow.1));
         }
         if value_slots
@@ -2769,7 +2768,7 @@ fn resolve_arguments(
             ctx.push_slot_value(node, position, candidate, Some(obligation), bound);
         }
     }
-    if user_module {
+    if decides {
         ctx.value_context = saved_context;
     }
     ctx.call_plans.insert(

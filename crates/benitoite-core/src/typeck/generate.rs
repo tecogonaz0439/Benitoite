@@ -1282,10 +1282,10 @@ fn apply(
     // 書いた順に積んだ文脈の下で引数の義務を作り、値の式なら同じ文脈の `Arg` の
     // 型と義務の `from` を関係の型 `R` にそろえる（設計書 02-05「Value terms and binding relations」）。
     let saved = ctx.value_context;
-    let user = decides_refinements_in(ctx);
+    let decides = decides_refinements_in(ctx);
     let mut candidates = Vec::with_capacity(args.len());
     for (index, (ty, expression)) in args.iter().enumerate() {
-        if user
+        if decides
             && ctx.value_context.is_some()
             && let Ok(position) = u32::try_from(index)
         {
@@ -1305,13 +1305,13 @@ fn apply(
             | ITy::Error
             | ITy::Refined(_) => None,
         });
-        candidates.push(if user {
+        candidates.push(if decides {
             super::refine_value::value_candidate_for(ctx, expression, parameter)
         } else {
             None
         });
     }
-    let call_context = if user { ctx.value_context } else { None };
+    let call_context = if decides { ctx.value_context } else { None };
     for (index, ((ty, expression), param)) in args.iter().zip(params).enumerate() {
         // 呼ばれる側の型がまだ決まっていなくても、引数ごとに義務を積む。
         // 行き先の変数は、呼び出しの関数型との等しさで後から決まる。
@@ -1400,10 +1400,10 @@ fn apply_dependent(
         .collect();
     let expected_ret = super::calls::bind_result(node, function.params.len(), &function.ret);
     let saved = ctx.value_context;
-    let user = decides_refinements_in(ctx);
+    let decides = decides_refinements_in(ctx);
     let mut candidates = Vec::with_capacity(args.len());
     for (index, (ty, expression)) in args.iter().enumerate() {
-        if user
+        if decides
             && ctx.value_context.is_some()
             && let Ok(position) = u32::try_from(index)
         {
@@ -1414,13 +1414,13 @@ fn apply_dependent(
             });
         }
         let parameter = expected_params.get(index);
-        candidates.push(if user {
+        candidates.push(if decides {
             super::refine_value::value_candidate_for(ctx, expression, parameter)
         } else {
             None
         });
     }
-    let call_context = if user { ctx.value_context } else { None };
+    let call_context = if decides { ctx.value_context } else { None };
     // 関数型の失敗の型も引数の下にあり、パイプの適用では引数をスロットへ写す。
     // 値の項へ畳むと Lean の `E_PipeCall*` が束縛した変数として具体化する形と
     // 食い違うので、スロットのまま残す。
@@ -3829,7 +3829,7 @@ fn list(ctx: &mut Body<'_, '_>, e: &ListExpr) -> ITy {
         vec![elem.clone()],
         crate::types::builtin::RangeIndex::TOP,
     );
-    let user_module = decides_refinements_in(ctx);
+    let decides = decides_refinements_in(ctx);
     let list_node = e.id;
     // 要素の義務の文脈は、リストの外の文脈とその要素自身の `Arg` の節だけにする。
     // 前の要素の `Arg` を積むと、要素の数に比例して問い合わせの前提が増える
@@ -3869,10 +3869,10 @@ fn list(ctx: &mut Body<'_, '_>, e: &ListExpr) -> ITy {
                 let slot_index = u32::try_from(position).ok();
                 // 値の式の要素だけを関係の型のスロットにする（設計書 02-05「Value terms and binding relations」）。
                 // 値の式でない要素も、リストの要素型への義務は同じ文脈で作る。
-                let candidate = (user_module && outer_context.is_some() && slot_index.is_some())
+                let candidate = (decides && outer_context.is_some() && slot_index.is_some())
                     .then(|| super::refine_value::value_candidate(ctx, e))
                     .flatten();
-                if user_module
+                if decides
                     && outer_context.is_some()
                     && let Some(index) = slot_index
                 {
@@ -3902,10 +3902,10 @@ fn list(ctx: &mut Body<'_, '_>, e: &ListExpr) -> ITy {
                         None,
                         false,
                     );
-                    if user_module {
+                    if decides {
                         element_obligations.push(obligation);
                     }
-                    if user_module
+                    if decides
                         && let (Some(index), Some(candidate), Some(obligation)) =
                             (slot_index, candidate, obligation)
                     {
@@ -3914,7 +3914,7 @@ fn list(ctx: &mut Body<'_, '_>, e: &ListExpr) -> ITy {
                 }
             }
             ListElem::Spread(s) => {
-                if user_module {
+                if decides {
                     ctx.spread_lists.insert(list_node);
                 }
                 let ty = ctx.expr(&s.expr);
@@ -3988,7 +3988,7 @@ fn list(ctx: &mut Body<'_, '_>, e: &ListExpr) -> ITy {
     }
     // 空のリストにも明示要素型を選ぶ位置がある。入力の無い類も第二相へ渡し、
     // 合成した束縛と共有しない正の位置だけで行き先を採る（設計書 02-05「Determining refinement layers」）。
-    if user_module && (e.elems.is_empty() || !element_obligations.is_empty()) {
+    if decides && (e.elems.is_empty() || !element_obligations.is_empty()) {
         ctx.list_elements.insert(list_node, element_obligations);
     }
     ctx.value_context = outer_context;
