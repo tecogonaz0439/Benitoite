@@ -1,6 +1,6 @@
 # コードの探索と名前の変更
 
-> この文書は、[英語版](../../../../crates/benitoite-cli/skill/references/navigation.md)（`crates/benitoite-cli/skill/references/navigation.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/references/navigation.md`（blob `3f77b8018a312eef636eda397191e1cf3f2d7f00`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../../../crates/benitoite-cli/skill/references/navigation.md)（`crates/benitoite-cli/skill/references/navigation.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/references/navigation.md`（blob `294aebc65f7ed264ec92cfd19d8ba296631989b0`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 `benitoite ide` は、ワークスペースのコードを実行せずに、そのコードについての問いに答え、検査した差分で名前を変える。ファイルを開いて文字列を探す前に使う。`ide` は、試験のファイルや、まだ `main` から辿れないモジュールの中の使用を含めて、各名前が何を指すかを知っている。利用者のコードを実行せず、ファイルを書くのは `rename --apply` だけである。
 
@@ -16,7 +16,7 @@ benitoite ide <operation> [options] [arguments...]
 | `references <target> [--include-declaration] [--group-by=declaration]` | 束縛を変える前に、それを使う全ての所を探す |
 | `hover <target>` | 位置の名前か式の、種類・型・エフェクト・ドキュメントコメントを見る |
 | `diagnostics [<path>...]` | `check` が単独では検査できないモジュールのファイルと試験のファイルを含め、ワークスペースの全体を検査する |
-| `effects [<target>] [--effect=<name>] [--depth=<n>]` | 関数に各エフェクトを持ち込む呼び出しを探す（対象が無ければ `main.bnt` の `main`）。型クラスのメソッドの呼び出しには、使う実装か、それを決める呼ぶ側の制約も示す |
+| `effects [<target>] [--effect=<name>] [--depth=<n>]` | 関数に各エフェクトを持ち込む呼び出しを探す（対象が無ければ `main.bnt` の `main`）。型クラスのメソッドの呼び出しと、関数として渡したメソッドには、使う実装か、それを決める制約も示す |
 | `obligations <target> [--failed]` | E0474 か E0475 を調べるときに、関数・位置・ファイルの篩の義務を、事実と判定と一緒に並べる |
 | `search-type '<query>' [--scope=workspace\|all] [--pure]` | 関数・メソッド・エフェクトの操作・構成子を、`function[T](List[T]) -> Option[T]` のような型で探す。引数の順は 6 個まで（問い合わせの中の関数の型では 4 個まで）問わず、この上限のために宣言を見落としたかもしれないときはテキストの最後に注記する。別名は展開し、`_` はどの型にも合い、結果の型の後の `uses Console.Write` はエフェクトがその集合に収まる関数だけを残す。標準ライブラリは、ワークスペースが読むモジュールだけを探すので、答えが空でも、ワークスペースが `import` しないモジュールにその関数が無いとは限らない |
 | `rename <target> <new-name> [--apply] [--expect=<preview-id>]` | ワークスペースの全体で束縛の名前を変える |

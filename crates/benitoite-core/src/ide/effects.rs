@@ -10,11 +10,11 @@
 //! 型クラスのメソッドの呼び出しの節には、型検査が呼び出しごとに控えた辞書（`TypeckOutput::dicts`）から、
 //! 辞書の出どころを添える。具体の実装に決まる辞書は、実装の宣言とその中のメソッドの関数を示す。呼ぶ側の
 //! 定義の制約から来る辞書（上位の型クラスを辿ったものを含む）は、その制約を書いた位置を示す（実装は呼ぶ側に
-//! よって変わる）。`handle` の節が受け取った辞書は示さない。
+//! よって変わる）。`handle` の節が受け取った辞書は、操作の宣言の制約の位置を示す。
 
 use crate::base::{BindingId, NodeId, Span};
 use crate::resolve::{BindingKind, ResolveOutput};
-use crate::syntax::ast::{ConstraintRef, Item, Module, TypeParamDecl, TypeParamKind};
+use crate::syntax::ast::{Item, Module};
 use crate::typeck::{EffectOrigin, EffectOriginKind, TypeckOutput};
 use crate::types::scope::Range;
 use crate::types::scope::expr::RangeExpr;
@@ -77,7 +77,7 @@ pub struct OriginNode {
     pub handled_by: Option<Span>,
     /// 呼ばれる関数の本体の出どころ。辿らなかった節は `None`、辿って出どころが無ければ空
     pub children: Option<Vec<OriginNode>>,
-    /// 型クラスのメソッドの呼び出しの辞書の出どころ。ほかの節と、引けなかった節は `None`
+    /// 型クラスのメソッドを使う節（呼び出しと、値として渡した引数）の辞書の出どころ。ほかの節は `None`
     pub dictionary: Option<DictionarySource>,
 }
 
@@ -90,8 +90,11 @@ pub enum DictionarySource {
         implementation: Span,
         function: Option<Candidate>,
     },
-    /// 呼ぶ側の定義（関数か実装の中の関数）の型クラスの制約。`constraint` は制約に書いた型クラスの名前の範囲
+    /// 呼ぶ側の定義（関数か実装の中の関数）の型クラスの制約か、`handle` の節が受け取る辞書の、操作の宣言の
+    /// 型クラスの制約。`constraint` は制約に書いた型クラスの名前の範囲
     Constraint { constraint: Span },
+    /// 型検査が辞書を控えなかった
+    Unknown,
 }
 
 /// エフェクト一つの出どころ。
@@ -527,6 +530,13 @@ impl Reader<'_> {
                 {
                     node.callee = binding_candidate(self.snapshots, self.number, binding);
                     node.children = self.children(binding, effect, depth, path);
+                    // 型クラスのメソッドを値として渡した引数には、その辞書の出どころを添える
+                    if matches!(
+                        self.resolved.bindings.get(binding).map(|b| b.kind),
+                        Some(BindingKind::Method { .. })
+                    ) {
+                        node.dictionary = Some(self.dictionary(site.node, binding, decl));
+                    }
                 }
             }
             EffectOriginKind::Call => {
@@ -549,7 +559,11 @@ impl Reader<'_> {
                     if let Some(binding) = self.resolved.refs.get(callee).copied() {
                         node.kind = match self.resolved.bindings.get(binding).map(|b| b.kind) {
                             Some(BindingKind::Op { .. }) => OriginKind::Operation,
-                            Some(BindingKind::Method { .. }) => OriginKind::TraitConstraint,
+                            Some(BindingKind::Method { .. })
+                                if self.method_declares(binding, effect) =>
+                            {
+                                OriginKind::TraitConstraint
+                            }
                             _ => OriginKind::Call,
                         };
                         node.callee = binding_candidate(self.snapshots, self.number, binding);
@@ -558,7 +572,7 @@ impl Reader<'_> {
                         } else if node.kind == OriginKind::Call {
                             node.children = self.children(binding, effect, depth, path);
                         } else if node.kind == OriginKind::TraitConstraint {
-                            node.dictionary = self.dictionary(callee, binding, decl);
+                            node.dictionary = Some(self.dictionary(callee, binding, decl));
                         }
                     }
                 }
@@ -592,51 +606,72 @@ impl Reader<'_> {
         Some(children)
     }
 
-    // メソッド `method` を呼ぶ名前の式 `callee` の辞書の出どころ。`decl` は呼び出しのある本体の定義の束縛。
+    // メソッド `method` を名前の式 `callee` で使う所の辞書の出どころ。`decl` は使う所のある本体の定義の束縛。
     fn dictionary(
         &self,
         callee: NodeId,
         method: BindingId,
         decl: Option<BindingId>,
+    ) -> DictionarySource {
+        self.traced_dictionary(callee, method, decl)
+            .unwrap_or(DictionarySource::Unknown)
+    }
+
+    fn traced_dictionary(
+        &self,
+        callee: NodeId,
+        method: BindingId,
+        decl: Option<BindingId>,
     ) -> Option<DictionarySource> {
-        let BindingKind::Method { index, .. } = self.resolved.bindings.get(method)?.kind else {
-            return None;
-        };
-        // 名前の式の辞書の並びの最初が、メソッドの型クラスの辞書である
+        // 名前の式の辞書の並びの最初が、メソッドの型クラスの辞書である（メソッド自身の型パラメータの制約の
+        // 辞書は後に続く）
         match self.types.dicts.get(callee)?.first()? {
             DictExpr::Impl { impl_decl, .. } => {
-                let function = self
-                    .types
-                    .impls
-                    .get(*impl_decl)
-                    .and_then(|def| def.methods.get(usize::try_from(index).ok()?).copied())
-                    .and_then(|function| binding_candidate(self.snapshots, self.number, function));
+                let (implementation, function) = self.implementation(*impl_decl, method)?;
                 Some(DictionarySource::Implementation {
-                    implementation: self.implementation_head(*impl_decl)?,
+                    implementation,
                     function,
                 })
             }
+            // 制約の番号は、型検査が同じ順で控えた制約の位置の表で引く
             DictExpr::Param { constraint, .. } => {
-                let spans = self.constraint_spans(decl?)?;
+                let spans = self.types.ide_class_constraint_spans.get(decl?)?;
                 let constraint = spans.get(usize::try_from(*constraint).ok()?).copied()?;
                 Some(DictionarySource::Constraint { constraint })
             }
-            // `handle` の節が受け取った辞書（操作の型パラメータの制約）は、節の位置から制約を引く表が無いので示さない
-            DictExpr::Clause { .. } => None,
+            DictExpr::Clause {
+                clause, constraint, ..
+            } => {
+                let spans = self.types.ide_clause_constraint_spans.get(*clause)?;
+                let constraint = spans.get(usize::try_from(*constraint).ok()?).copied()?;
+                Some(DictionarySource::Constraint { constraint })
+            }
         }
     }
 
-    // `implement` の宣言の頭（`implement` から実装の対象の型まで。`outline` と同じ範囲）。
-    fn implementation_head(&self, node: NodeId) -> Option<Span> {
+    // `implement` の宣言 `node` の頭（`implement` から実装の対象の型まで。`outline` と同じ範囲）と、その中の
+    // メソッド `method` の関数（名前解決がその関数の名前に結んだメソッドで引く）。
+    fn implementation(&self, node: NodeId, method: BindingId) -> Option<(Span, Option<Candidate>)> {
         self.asts
             .iter()
             .flat_map(|module| &module.decls)
             .find_map(|decl| match &decl.item {
-                Item::Impl(implementation) if implementation.id == node => Some(Span {
-                    file: implementation.span.file,
-                    start: implementation.span.start,
-                    end: implementation.target.span().end,
-                }),
+                Item::Impl(implementation) if implementation.id == node => {
+                    let head = Span {
+                        file: implementation.span.file,
+                        start: implementation.span.start,
+                        end: implementation.target.span().end,
+                    };
+                    let function = implementation
+                        .fns
+                        .iter()
+                        .find(|function| self.resolved.refs.get(function.id) == Some(&method))
+                        .and_then(|function| self.resolved.decls.get(function.decl.id).copied())
+                        .and_then(|function| {
+                            binding_candidate(self.snapshots, self.number, function)
+                        });
+                    Some((head, function))
+                }
                 Item::Fn(_)
                 | Item::Const(_)
                 | Item::Data(_)
@@ -650,59 +685,21 @@ impl Reader<'_> {
             })
     }
 
-    // 定義の型クラスの制約の、制約の番号の順の位置。型検査が `Scheme::class_constraints` を作る順（型パラメータの
-    // 宣言の順、その中は制約を書いた順。実装の中の関数は実装の型パラメータを先にする）に並べる。
-    fn constraint_spans(&self, decl: BindingId) -> Option<Vec<Span>> {
-        let node = match self.resolved.bindings.get(decl)?.decl {
-            crate::resolve::DeclSite::Node(node) => node,
-            crate::resolve::DeclSite::Table => return None,
+    // メソッドの宣言のエフェクトに、出どころのエフェクト `effect` が入りうるか。エフェクト変数か、型を引数に
+    // 取る失敗を宣言したメソッドは、具体化した名前と比べられないので入りうるとする。パイプの右辺の部分適用の
+    // 固定の引数のエフェクトは、呼び出しと同じ位置の節になるので、これで呼び出しの節と分ける。
+    fn method_declares(&self, method: BindingId, effect: &str) -> bool {
+        let Some(scheme) = self.types.decl_types.get(method) else {
+            return true;
         };
-        let params: Vec<&TypeParamDecl> = self
-            .asts
-            .iter()
-            .flat_map(|module| &module.decls)
-            .find_map(|top| match &top.item {
-                Item::Fn(function) if function.id == node => {
-                    Some(function.type_params.iter().collect())
-                }
-                Item::Impl(implementation) => implementation
-                    .fns
-                    .iter()
-                    .find(|function| function.decl.id == node)
-                    .map(|function| {
-                        implementation
-                            .type_params
-                            .iter()
-                            .chain(&function.decl.type_params)
-                            .collect()
-                    }),
-                Item::Fn(_)
-                | Item::Const(_)
-                | Item::Data(_)
-                | Item::Record(_)
-                | Item::Alias(_)
-                | Item::ExternalType(_)
-                | Item::Trait(_)
-                | Item::Effect(_)
-                | Item::Error(_) => None,
-            })?;
-        let mut spans = Vec::new();
-        for param in params {
-            if !matches!(
-                param.kind,
-                TypeParamKind::Value | TypeParamKind::Ctor { .. }
-            ) {
-                continue;
-            }
-            for constraint in &param.constraints {
-                if let ConstraintRef::Class(class) = constraint
-                    && self.resolved.refs.get(class.id).is_some()
-                {
-                    spans.push(class.span);
-                }
-            }
+        if !scheme.effects.vars.is_empty()
+            || (!scheme.effects.failures.is_empty() && effect.starts_with("Failure.Fail["))
+        {
+            return true;
         }
-        Some(spans)
+        self.set_names(&scheme.effects, &self.context(Some(method)))
+            .iter()
+            .any(|name| name == effect)
     }
 
     fn callable(&self, binding: BindingId) -> bool {

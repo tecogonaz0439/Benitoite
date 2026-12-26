@@ -1,0 +1,15 @@
+implFunction speakWith  main.bnt:31:12
+  declared: Console.Write
+
+  Console.Write
+    main.bnt:33:34  Speak.speak  (trait method)
+      constraint: main.bnt:23:14  (the implementation depends on the caller)
+        33 |       case Option.Some(inner) -> Speak.speak(value: inner)
+           |                                  ^^^^^^^^^^^
+    main.bnt:34:27  Benitoite.Unofficial.IO.Console.writeLine  (operation of Console.Write)
+        34 |       case Option.None -> Console.writeLine("none")
+           |                           ^^^^^^^^^^^^^^^^^
+    main.bnt:36:5  Speak.speak  (trait method)
+      constraint: main.bnt:31:25  (the implementation depends on the caller)
+        36 |     Speak.speak(value: other)
+           |     ^^^^^^^^^^^

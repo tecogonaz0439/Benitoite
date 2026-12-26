@@ -600,6 +600,118 @@ end function
     }
 
     #[test]
+    fn class_constraint_positions_are_kept_only_with_the_switch() {
+        let source = "trait Speak[T]
+  function speak(value: T) -> Unit
+  function both[U: Speak](value: T, other: U) -> Unit
+end trait
+
+trait Loud[T: Speak]
+  function loud(value: T) -> Unit
+end trait
+
+effect Say
+  function say[T: Speak](value: T) -> Unit
+end effect
+
+implement Speak[Integer]
+  function speak(value: Integer) -> Unit
+    return ()
+  end function
+
+  function both[U: Speak](value: Integer, other: U) -> Unit
+    return ()
+  end function
+end implement
+
+implement[T: Speak] Speak[Option[T]]
+  function speak(value: Option[T]) -> Unit
+    return ()
+  end function
+
+  function both[U: Speak](value: Option[T], other: U) -> Unit
+    return ()
+  end function
+end implement
+
+function mixed[A: equality & Speak & Loud, effect E, B: Speak](a: A, f: function() -> Unit uses E, b: B) -> Unit uses E
+  return ()
+end function
+
+function main() -> Unit
+  handle say(value: 1) with
+    case say(value) ->
+      Speak.speak(value: value)
+      resume(())
+  end handle
+end function
+";
+        let plain = check(source, false);
+        assert_eq!(plain.error_count(), 0, "{:?}", plain.diagnostics);
+        let types = &plain.program.as_ref().unwrap().types;
+        assert_eq!(types.ide_class_constraint_spans.iter().count(), 0);
+        assert_eq!(types.ide_clause_constraint_spans.iter().count(), 0);
+        let result = same_with_and_without_switch(source);
+        let program = result.program.as_ref().unwrap();
+        let text = |span: crate::base::Span| {
+            let start = usize::try_from(span.start.0).unwrap();
+            let end = usize::try_from(span.end.0).unwrap();
+            format!("{}@{start}", &source[start..end])
+        };
+        let at = |needle: &str, nth: usize| {
+            let start = source.match_indices(needle).nth(nth).unwrap().0;
+            format!("{needle}@{start}")
+        };
+        let spans_of = |name: &str, kind: fn(&crate::resolve::BindingKind) -> bool| {
+            let found: Vec<Vec<String>> = program
+                .resolved
+                .bindings
+                .iter()
+                .filter(|(_, binding)| binding.name == name && kind(&binding.kind))
+                .map(|(id, _)| {
+                    program
+                        .types
+                        .ide_class_constraint_spans
+                        .get(id)
+                        .map(|spans| spans.iter().map(|span| text(*span)).collect())
+                        .unwrap_or_else(|| vec!["(none)".to_owned()])
+                })
+                .collect();
+            found
+        };
+        use crate::resolve::BindingKind;
+        // 型の制約と同じ順（型パラメータの順、その中は書いた順。組み込みの制約とエフェクトの変数は数えない）
+        assert_eq!(
+            spans_of("mixed", |kind| *kind == BindingKind::Fn),
+            [vec![at("Speak", 9), at("Loud", 1), at("Speak", 10)]]
+        );
+        // 実装の中の関数は、実装の型パラメータの制約を先にする
+        let mut both = spans_of("both", |kind| matches!(kind, BindingKind::ImplFn { .. }));
+        both.sort_by_key(Vec::len);
+        assert_eq!(
+            both,
+            [vec![at("Speak", 5)], vec![at("Speak", 6), at("Speak", 8)],]
+        );
+        // 操作は宣言の制約を控え、型クラスのメソッドは控えない
+        assert_eq!(
+            spans_of("say", |kind| matches!(kind, BindingKind::Op { .. })),
+            [vec![at("Speak", 3)]]
+        );
+        assert_eq!(
+            spans_of("both", |kind| matches!(kind, BindingKind::Method { .. })),
+            [vec!["(none)".to_owned()]]
+        );
+        // `handle` の節は、操作の宣言の制約の位置を控える
+        let clauses: Vec<Vec<String>> = program
+            .types
+            .ide_clause_constraint_spans
+            .iter()
+            .map(|(_, spans)| spans.iter().map(|span| text(*span)).collect())
+            .collect();
+        assert_eq!(clauses, [vec![at("Speak", 3)]]);
+    }
+
+    #[test]
     fn effect_origins_are_kept_only_with_the_switch() {
         use crate::typeck::EffectOriginKind::{Call, Die, Instantiation};
         let source = "import Benitoite.Unofficial.IO.Process

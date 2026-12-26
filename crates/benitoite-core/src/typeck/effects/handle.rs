@@ -569,6 +569,18 @@ fn finish<'d>(
             ctx.solver
                 .clause_constraints
                 .insert(clause.id, s.class_constraints.clone());
+            // コードの探索の検査だけ: 節が受け取る辞書の制約の位置（操作の宣言の制約）を控える
+            if ctx.decls.ide
+                && let Some(spans) =
+                    op.and_then(|op| ctx.decls.out.ide_class_constraint_spans.get(op))
+                && spans.len() == s.class_constraints.len()
+            {
+                let spans = spans.clone();
+                ctx.decls
+                    .out
+                    .ide_clause_constraint_spans
+                    .insert(clause.id, spans);
+            }
             ctx.clause_ops.insert(
                 clause.id,
                 (

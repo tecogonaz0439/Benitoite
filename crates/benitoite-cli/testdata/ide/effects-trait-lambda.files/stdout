@@ -1,0 +1,8 @@
+lambda  main.bnt:58:13
+  declared: Console.Write
+
+  Console.Write
+    main.bnt:58:29  Speak.speak  (trait method)
+      constraint: main.bnt:57:22  (the implementation depends on the caller)
+        58 |   bind f <- lambda() return Speak.speak(value: value) end lambda
+           |                             ^^^^^^^^^^^

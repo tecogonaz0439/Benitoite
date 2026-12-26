@@ -282,30 +282,27 @@ fn node_value(checked: &Checked, snapshot: usize, node: &OriginNode) -> Value {
             .map(|child| node_value(checked, snapshot, child))
             .collect::<Vec<_>>()),
     });
-    // 型クラスのメソッドの節だけに、辞書の出どころの欄を足す（省いても意味の変わらない欄なので、形式の版は同じ）
-    if node.kind == OriginKind::TraitConstraint
+    // 型クラスのメソッドを使う節だけに、辞書の出どころの欄を足す（無視しても節の意味が変わらない欄なので、
+    // 形式の版は同じ）
+    if let Some(dictionary) = &node.dictionary
         && let Value::Object(fields) = &mut value
     {
         fields.insert(
             "dictionary".to_owned(),
-            dictionary_value(checked, snapshot, node.dictionary.as_ref()),
+            dictionary_value(checked, snapshot, dictionary),
         );
     }
     value
 }
 
-// 辞書の出どころ。具体の実装は `{source: "implementation", implementation, function}`、呼ぶ側の制約は
-// `{source: "constraint", constraint}`、引けなければ null。
-fn dictionary_value(
-    checked: &Checked,
-    snapshot: usize,
-    dictionary: Option<&DictionarySource>,
-) -> Value {
+// 辞書の出どころ。具体の実装は `{source: "implementation", implementation, function}`、制約は
+// `{source: "constraint", constraint}`、型検査が辞書を控えなかったときは null。
+fn dictionary_value(checked: &Checked, snapshot: usize, dictionary: &DictionarySource) -> Value {
     match dictionary {
-        Some(DictionarySource::Implementation {
+        DictionarySource::Implementation {
             implementation,
             function,
-        }) => {
+        } => {
             let (at, place) = location(checked, snapshot, *implementation);
             let function = function
                 .as_ref()
@@ -317,19 +314,23 @@ fn dictionary_value(
                 "function": function,
             })
         }
-        Some(DictionarySource::Constraint { constraint }) => {
+        DictionarySource::Constraint { constraint } => {
             let (at, place) = location(checked, snapshot, *constraint);
             json!({
                 "source": "constraint",
                 "constraint": {"position": at, "location": place},
             })
         }
-        None => Value::Null,
+        DictionarySource::Unknown => Value::Null,
     }
 }
 
-// 辞書の出どころの行（テキストの形式）。
-fn dictionary_text(checked: &Checked, snapshot: usize, dictionary: &DictionarySource) -> String {
+// 辞書の出どころの行（テキストの形式）。型検査が辞書を控えなかったときは行を出さない。
+fn dictionary_text(
+    checked: &Checked,
+    snapshot: usize,
+    dictionary: &DictionarySource,
+) -> Option<String> {
     let at = |span: Span| {
         escape(
             &position(checked, snapshot, span)
@@ -350,19 +351,22 @@ fn dictionary_text(checked: &Checked, snapshot: usize, dictionary: &DictionarySo
                         .span
                         .and_then(|span| checked.position(found.snapshot, &found.file, span))
                         .map_or_else(|| text::NO_SOURCE.to_owned(), |found| found.position());
-                    text::EFFECTS_IMPLEMENTATION_FUNCTION
-                        .replace("{implementation}", &at(*implementation))
-                        .replace("{function}", &escape(&found.names.qualified))
-                        .replace("{position}", &escape(&place))
+                    Some(
+                        text::EFFECTS_IMPLEMENTATION_FUNCTION
+                            .replace("{implementation}", &at(*implementation))
+                            .replace("{function}", &escape(&found.names.qualified))
+                            .replace("{position}", &escape(&place)),
+                    )
                 }
-                None => {
-                    text::EFFECTS_IMPLEMENTATION.replace("{implementation}", &at(*implementation))
-                }
+                None => Some(
+                    text::EFFECTS_IMPLEMENTATION.replace("{implementation}", &at(*implementation)),
+                ),
             }
         }
         DictionarySource::Constraint { constraint } => {
-            text::EFFECTS_CONSTRAINT.replace("{position}", &at(*constraint))
+            Some(text::EFFECTS_CONSTRAINT.replace("{position}", &at(*constraint)))
         }
+        DictionarySource::Unknown => None,
     }
 }
 
@@ -489,10 +493,14 @@ fn node_text(
     out.push_str(&lead);
     out.push_str(&line);
     out.push('\n');
-    if let Some(dictionary) = &node.dictionary {
+    if let Some(dictionary) = node
+        .dictionary
+        .as_ref()
+        .and_then(|dictionary| dictionary_text(checked, snapshot, dictionary))
+    {
         out.push_str(&lead);
         out.push_str("  ");
-        out.push_str(&dictionary_text(checked, snapshot, dictionary));
+        out.push_str(&dictionary);
         out.push('\n');
     }
     if let Some(focus) = position(checked, snapshot, node.focus)

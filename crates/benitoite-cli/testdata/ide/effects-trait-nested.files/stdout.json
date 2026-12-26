@@ -1,0 +1,211 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideEffects",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declared": {
+        "bounds": [
+          {
+            "name": "Console.Write",
+            "scope": {
+              "kind": "all"
+            }
+          }
+        ],
+        "expanded": [
+          "Console.Write"
+        ],
+        "fileUses": []
+      },
+      "effects": [
+        {
+          "effect": "Console.Write",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": null,
+                "effects": [
+                  "Console.Write"
+                ],
+                "file": "main.bnt",
+                "kind": "method",
+                "location": {
+                  "end": {
+                    "column": 17,
+                    "line": 4,
+                    "offset": 71
+                  },
+                  "file": "main.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 12,
+                    "line": 4,
+                    "offset": 66
+                  }
+                },
+                "module": null,
+                "name": "speak",
+                "opaque": false,
+                "position": "main.bnt:4:12",
+                "qualifiedName": "Speak.speak",
+                "signature": "function speak(value: T) -> Unit uses Console.Write",
+                "visibility": "private"
+              },
+              "children": null,
+              "dictionary": {
+                "function": {
+                  "derivedFrom": null,
+                  "doc": null,
+                  "effects": [
+                    "Console.Write"
+                  ],
+                  "file": "main.bnt",
+                  "kind": "implFunction",
+                  "location": {
+                    "end": {
+                      "column": 17,
+                      "line": 24,
+                      "offset": 649
+                    },
+                    "file": "main.bnt",
+                    "label": "",
+                    "start": {
+                      "column": 12,
+                      "line": 24,
+                      "offset": 644
+                    }
+                  },
+                  "module": null,
+                  "name": "speak",
+                  "opaque": false,
+                  "position": "main.bnt:24:12",
+                  "qualifiedName": "speak",
+                  "signature": "function speak(value: Option[T]) -> Unit uses Console.Write",
+                  "visibility": "private"
+                },
+                "implementation": {
+                  "location": {
+                    "end": {
+                      "column": 36,
+                      "line": 23,
+                      "offset": 631
+                    },
+                    "file": "main.bnt",
+                    "label": "",
+                    "start": {
+                      "column": 1,
+                      "line": 23,
+                      "offset": 596
+                    }
+                  },
+                  "position": "main.bnt:23:1"
+                },
+                "source": "implementation"
+              },
+              "handledBy": null,
+              "kind": "traitConstraint",
+              "location": {
+                "end": {
+                  "column": 24,
+                  "line": 63,
+                  "offset": 1841
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 3,
+                  "line": 63,
+                  "offset": 1820
+                }
+              },
+              "position": "main.bnt:63:3"
+            }
+          ]
+        }
+      ],
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [
+          "Console.Write"
+        ],
+        "file": "main.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 16,
+            "line": 62,
+            "offset": 1766
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 62,
+            "offset": 1760
+          }
+        },
+        "module": null,
+        "name": "nested",
+        "opaque": false,
+        "position": "main.bnt:62:10",
+        "qualifiedName": "nested",
+        "signature": "function nested[U: Speak](x: Option[U]) -> Unit uses Console.Write",
+        "visibility": "private"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "nested",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [
+        "Console.Write"
+      ],
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 16,
+          "line": 62,
+          "offset": 1766
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 62,
+          "offset": 1760
+        }
+      },
+      "module": null,
+      "name": "nested",
+      "opaque": false,
+      "position": "main.bnt:62:10",
+      "qualifiedName": "nested",
+      "signature": "function nested[U: Speak](x: Option[U]) -> Unit uses Console.Write",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

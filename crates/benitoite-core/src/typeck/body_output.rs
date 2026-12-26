@@ -88,6 +88,7 @@ impl BodyOutputCheckpoint {
             out.ide_unknown_types.remove(*node);
             out.ide_unknown_type_args.remove(*node);
             out.ide_lambda_effect_origins.remove(*node);
+            out.ide_clause_constraint_spans.remove(*node);
         }
         for span in &self.spans {
             out.narrowed.remove(span);

@@ -57,7 +57,26 @@
                 "visibility": "private"
               },
               "children": null,
-              "dictionary": null,
+              "dictionary": {
+                "constraint": {
+                  "location": {
+                    "end": {
+                      "column": 24,
+                      "line": 14,
+                      "offset": 303
+                    },
+                    "file": "main.bnt",
+                    "label": "",
+                    "start": {
+                      "column": 19,
+                      "line": 14,
+                      "offset": 298
+                    }
+                  },
+                  "position": "main.bnt:14:19"
+                },
+                "source": "constraint"
+              },
               "handledBy": null,
               "kind": "traitConstraint",
               "location": {

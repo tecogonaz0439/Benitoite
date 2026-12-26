@@ -219,6 +219,11 @@ fn collect_impl(d: &mut Decls<'_>, i: &ImplDecl, module: ModuleId) {
         scheme(vec![], unit()),
         true,
     );
+    let impl_spans = if d.ide {
+        d.ide_constraint_spans.clone()
+    } else {
+        Vec::new()
+    };
     d.scopes.insert(i.id, scope.clone());
     let before_aliases = d.invalid_alias_uses;
     let target = match t.param_kind {
@@ -301,6 +306,10 @@ fn collect_impl(d: &mut Decls<'_>, i: &ImplDecl, module: ModuleId) {
             ranges: scope.ranges.clone(),
         },
     );
+    // コードの探索の検査だけ: 実装の中の関数の制約の位置の前に、実装の制約の位置を置く
+    if d.ide {
+        d.ide_outer_constraint_spans = impl_spans;
+    }
     for f in &i.fns {
         if let Some(id) = d.binding(f.decl.id) {
             let before = d.diagnostics.len();
@@ -310,6 +319,9 @@ fn collect_impl(d: &mut Decls<'_>, i: &ImplDecl, module: ModuleId) {
                 d.invalid.insert(id);
             }
         }
+    }
+    if d.ide {
+        d.ide_outer_constraint_spans.clear();
     }
 }
 fn constructor(d: &Decls<'_>, expr: &TypeExpr) -> Option<(TyCon, u32, String)> {

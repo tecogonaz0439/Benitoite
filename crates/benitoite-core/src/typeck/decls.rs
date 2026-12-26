@@ -753,6 +753,11 @@ pub(super) struct Decls<'a> {
     pub record_attempts: bool,
     /// コードの探索の検査（`benitoite ide`）か。真なら、本体の検査の終わりに型の決まらなかった式の表を作る
     pub ide: bool,
+    /// コードの探索の検査だけ: 最後の `parameters` が型の制約（`Scheme::class_constraints`）を積んだ順の、
+    /// 制約に書いた型クラスの名前の位置。ほかの検査では空のまま
+    pub ide_constraint_spans: Vec<Span>,
+    /// コードの探索の検査だけ: 実装の中の関数の署名を作る間の、囲む実装の制約の位置。ほかの時は空
+    pub ide_outer_constraint_spans: Vec<Span>,
     /// 本体ごとの時間を記録する（設計書 02-05「Check profiling」）。`None` なら時計を読まない
     pub timer: Option<&'a crate::pipeline::check_profile::CheckTimer<'a>>,
     /// 候補の結合を試す本体の束縛（候補の探査の回でだけ渡す）。
@@ -914,6 +919,8 @@ impl<'a> Decls<'a> {
             proof_limits: None,
             record_attempts: false,
             ide: false,
+            ide_constraint_spans: Vec::new(),
+            ide_outer_constraint_spans: Vec::new(),
             timer: None,
             candidate_bindings: std::collections::HashSet::new(),
             candidate_probe: false,
@@ -984,6 +991,9 @@ impl Decls<'_> {
         mut s: Scheme,
         allowed: bool,
     ) -> (Scope, Scheme) {
+        if self.ide {
+            self.ide_constraint_spans.clear();
+        }
         for p in params {
             let Some(id) = self.binding(p.id) else {
                 continue;
@@ -1029,6 +1039,9 @@ impl Decls<'_> {
                                 if let Some(class) = self.reference(c.id) {
                                     s.class_constraints
                                         .push(ClassConstraint { param: i, class });
+                                    if self.ide {
+                                        self.ide_constraint_spans.push(c.span);
+                                    }
                                 }
                             }
                         }
@@ -3028,6 +3041,21 @@ impl Decls<'_> {
     ) -> Scheme {
         let before_aliases = self.invalid_alias_uses;
         let (scope, mut s) = self.parameters(&f.type_params, scope, s, true);
+        // 制約の位置は、囲む実装の制約の位置に続けて、型の制約と同じ数を積めたときだけ控える（型クラスの
+        // メソッドは、自己の型クラスの制約を位置なしで先に置くので控えない）
+        if self.ide
+            && let Some(id) = self.binding(f.id)
+        {
+            let spans: Vec<Span> = self
+                .ide_outer_constraint_spans
+                .iter()
+                .chain(&self.ide_constraint_spans)
+                .copied()
+                .collect();
+            if spans.len() == s.class_constraints.len() {
+                self.out.ide_class_constraint_spans.insert(id, spans);
+            }
+        }
         // 利用者の関数・メソッド・操作の範囲パラメータを、宣言の束縛を鍵にして
         // 一つの表へ載せる。呼び出しごとの具体化はこの表の種類の列を使う。
         if !scope.ranges.is_empty()
@@ -3682,7 +3710,7 @@ pub(super) fn check_recorded(
     // （設計書 02-05「Check profiling」）。
     use crate::pipeline::check_profile::{CheckStage, CheckTimer};
     let started = timer.map(CheckTimer::now);
-    let mut d = declaration_context(modules, asts, sources, resolved, require_main);
+    let mut d = declaration_context(modules, asts, sources, resolved, require_main, ide);
     d.timer = timer;
     if d.type_limit
         || d.diagnostics
@@ -3798,8 +3826,11 @@ fn declaration_context<'a>(
     sources: &'a SourceTable,
     resolved: &'a ResolveOutput,
     require_main: bool,
+    ide: bool,
 ) -> Decls<'a> {
     let mut d = Decls::new(modules, asts, sources, resolved);
+    // コードの探索の検査では、宣言の段で型クラスの制約の位置の表も作る
+    d.ide = ide;
     failure_declarations(&mut d);
     check_declarations(&mut d, require_main);
     d
@@ -3813,7 +3844,7 @@ pub(crate) fn declarations(
     sources: &SourceTable,
     resolved: &ResolveOutput,
 ) -> (TypeckOutput, Vec<Diagnostic>) {
-    let mut d = declaration_context(modules, asts, sources, resolved, false);
+    let mut d = declaration_context(modules, asts, sources, resolved, false, false);
     d.out.alias_types = std::mem::take(&mut d.alias_types);
     finish_output(d)
 }
