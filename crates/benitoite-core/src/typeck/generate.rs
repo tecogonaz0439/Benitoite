@@ -285,15 +285,17 @@ fn literal_type(from: &ITy) -> Option<Ty> {
 /// 篩の義務を作り判定する種類のモジュールか。標準ライブラリの本体も、利用者の本体と
 /// 同じく義務を作り判定する（設計書 02-05「Generating refinement obligations」、
 /// 03-06「Writing standard library source」）。本体を持たない設定ファイルの種類だけを除く。
+/// 変種を全て書き、種類を足したときに、ここで判定するかを決めるまで建たないようにする。
 pub(super) fn decides_refinements(kind: crate::modules::ModuleKind) -> bool {
-    matches!(
-        kind,
-        crate::modules::ModuleKind::Entry
-            | crate::modules::ModuleKind::User
-            | crate::modules::ModuleKind::Package
-            | crate::modules::ModuleKind::Prelude
-            | crate::modules::ModuleKind::Stdlib
-    )
+    use crate::modules::ModuleKind;
+    match kind {
+        ModuleKind::Entry
+        | ModuleKind::User
+        | ModuleKind::Package
+        | ModuleKind::Prelude
+        | ModuleKind::Stdlib => true,
+        ModuleKind::Config | ModuleKind::PackageConfig => false,
+    }
 }
 
 /// 今の本体のモジュールが、篩の義務を作り判定する種類か（`decides_refinements`）。
