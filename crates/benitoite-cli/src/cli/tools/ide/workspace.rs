@@ -6,8 +6,10 @@
 //! 仮の入口から読む。どれもプロジェクトの形の入口なので、根の `package.bnt` とその依存は、
 //! 根に `main.bnt` が無くても読む（設計書 06-09「Settings file checking」）。
 
+use std::collections::BTreeMap;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 
 use benitoite_core::diag::Diagnostic;
 use benitoite_core::diag::panic;
@@ -441,6 +443,52 @@ impl ModuleFs for WorkspaceFs<'_> {
     }
 }
 
+/// 検査の間に `ModuleFs` を通してディスクから読んだファイル（名前の変更の手順 1）。読み直しの比べに使う
+/// ので、読んだパス（読み込みが渡したパス）ごとに中身の SHA-256 を持つ。標準ライブラリは処理系に
+/// 埋め込んであり、仮の入口はメモリに置くので入らない。
+#[derive(Clone, PartialEq, Eq, Debug, Default)]
+pub struct ReadFiles {
+    pub files: BTreeMap<PathBuf, String>,
+}
+
+/// 書き換えた後の検査で、ディスクのファイルの代わりに読むソース（正規化した絶対のパス → 中身）。
+pub type Overlay = BTreeMap<PathBuf, Vec<u8>>;
+
+/// 読んだファイルを記録し、書き換えたソースをディスクの上に重ねる読み込み。
+struct RecordingFs<'a> {
+    inner: &'a (dyn ModuleFs + Sync),
+    overlay: Option<&'a Overlay>,
+    reads: &'a Mutex<ReadFiles>,
+}
+
+impl ModuleFs for RecordingFs<'_> {
+    fn read_file(&self, path: &Path) -> io::Result<Vec<u8>> {
+        if let Some(overlay) = self.overlay
+            && let Ok(canonical) = self.inner.canonicalize(path)
+            && let Some(bytes) = overlay.get(&canonical)
+        {
+            return Ok(bytes.clone());
+        }
+        let bytes = self.inner.read_file(path)?;
+        if !path.as_os_str().as_encoded_bytes().contains(&0)
+            && let Ok(mut reads) = self.reads.lock()
+        {
+            reads
+                .files
+                .insert(path.to_path_buf(), super::rename::sha256_hex(&bytes));
+        }
+        Ok(bytes)
+    }
+
+    fn list_dir(&self, dir: &Path) -> io::Result<Vec<DirEntryName>> {
+        self.inner.list_dir(dir)
+    }
+
+    fn canonicalize(&self, path: &Path) -> io::Result<PathBuf> {
+        self.inner.canonicalize(path)
+    }
+}
+
 /// 検査の選択肢。`ide` は `main` を求めない。外部の関数の照合は、`external` のとき
 /// （`diagnostics` と `rename`）だけ `check` と同じ照合器で行い、ほかの読み取りの操作では省く。
 fn request<'a>(external: bool) -> CheckRequest<'a> {
@@ -483,6 +531,18 @@ pub fn check_all_with(
     external: bool,
     dev_panic: bool,
 ) -> Result<Vec<Snapshot>, CheckFailure> {
+    check_all_recorded(plan, external, dev_panic, None).map(|(snapshots, _)| snapshots)
+}
+
+/// [`check_all_with`] と同じく検査し、`ModuleFs` を通してディスクから読んだファイルを記録する。
+/// `overlay` があれば、そのパスのファイルをディスクの代わりにメモリのソースから読む（書き換えた後の検査）。
+pub fn check_all_recorded(
+    plan: &Plan,
+    external: bool,
+    dev_panic: bool,
+    overlay: Option<&Overlay>,
+) -> Result<(Vec<Snapshot>, ReadFiles), CheckFailure> {
+    let reads = Mutex::new(ReadFiles::default());
     // 検査の状態と IR の破棄も段のスレッドで行い、深い構造の drop によるスタック超過を防ぐ
     // （設計書 02-01「Function calls and the language implementation stack」）。
     let run = |spec: &EntrySpec, fs: &(dyn ModuleFs + Sync)| {
@@ -500,16 +560,27 @@ pub fn check_all_with(
     };
     let mut snapshots = Vec::new();
     for entry in &plan.entries {
-        let result = run(&entry.spec, &RealFs)?;
+        let fs = RecordingFs {
+            inner: &RealFs,
+            overlay,
+            reads: &reads,
+        };
+        let result = run(&entry.spec, &fs)?;
         snapshots.push(Snapshot::new(Some(entry.key.clone()), result));
     }
     if let Some(workspace) = &plan.workspace {
-        let fs = WorkspaceFs {
+        let inner = WorkspaceFs {
             entry: &workspace.spec.path,
             source: &workspace.source,
+        };
+        let fs = RecordingFs {
+            inner: &inner,
+            overlay,
+            reads: &reads,
         };
         let result = run(&workspace.spec, &fs)?;
         snapshots.push(Snapshot::new(None, result));
     }
-    Ok(snapshots)
+    let reads = reads.into_inner().unwrap_or_default();
+    Ok((snapshots, reads))
 }

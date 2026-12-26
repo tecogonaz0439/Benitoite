@@ -1,0 +1,176 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0401",
+      "helps": [],
+      "kind": "check",
+      "message": "mismatched types",
+      "notes": [
+        "the returned value must match the declared return type"
+      ],
+      "primary": {
+        "end": {
+          "column": 16,
+          "line": 2,
+          "offset": 48
+        },
+        "file": "Lib/Bad.bnt",
+        "label": "expected `Integer`, found `String`",
+        "start": {
+          "column": 10,
+          "line": 2,
+          "offset": 42
+        }
+      },
+      "secondary": [
+        {
+          "end": {
+            "column": 33,
+            "line": 1,
+            "offset": 32
+          },
+          "file": "Lib/Bad.bnt",
+          "label": "expected because of this",
+          "start": {
+            "column": 26,
+            "line": 1,
+            "offset": 25
+          }
+        }
+      ],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [
+        "`benitoite ide diagnostics` shows the errors; fix them and run `ide rename` again"
+      ],
+      "kind": "checkStopped",
+      "location": null,
+      "message": "the workspace has errors, so the rename is not checked after rewriting and cannot be applied",
+      "position": null,
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "one",
+          "before": "first",
+          "end": 54,
+          "start": 49
+        },
+        {
+          "after": "one",
+          "before": "first",
+          "end": 264,
+          "start": 259
+        }
+      ],
+      "file": "main.bnt",
+      "newSourceSha256": "35bc5fd69fe44ad66acd68f37c9ccbcce3482f11e1762a7442534003ff14c8a9",
+      "sourceSha256": "50339aeef08b19563c6635fbb99f891745961c76fb7df0f0e5a382e794cd51e8"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:4256b292a8969b96c6248c8139da028052bdf994f1758a6a42c150c0d270f518",
+    "publicRenamed": false,
+    "untouchedMentions": [
+      {
+        "location": {
+          "end": {
+            "column": 11,
+            "line": 12,
+            "offset": 200
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 6,
+            "line": 12,
+            "offset": 195
+          }
+        },
+        "position": "main.bnt:12:6"
+      },
+      {
+        "location": {
+          "end": {
+            "column": 39,
+            "line": 12,
+            "offset": 228
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 34,
+            "line": 12,
+            "offset": 223
+          }
+        },
+        "position": "main.bnt:12:34"
+      }
+    ],
+    "verification": {
+      "postCheck": "skipped",
+      "preCheck": "error",
+      "referencesPreserved": "skipped"
+    }
+  },
+  "target": {
+    "input": "first",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [],
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 15,
+          "line": 3,
+          "offset": 54
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 3,
+          "offset": 49
+        }
+      },
+      "module": null,
+      "name": "first",
+      "opaque": false,
+      "position": "main.bnt:3:10",
+      "qualifiedName": "first",
+      "signature": "function first() -> Integer",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "typecheck"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

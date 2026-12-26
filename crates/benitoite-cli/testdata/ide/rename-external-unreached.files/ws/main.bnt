@@ -1,0 +1,5 @@
+import Lib.Native
+
+function main() -> Unit
+  bind r <- Native.load(name: "a")
+end function

@@ -1,0 +1,59 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [],
+      "kind": "unrenamable",
+      "location": {
+        "end": {
+          "column": 14,
+          "line": 5,
+          "offset": 88
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 5,
+          "offset": 84
+        }
+      },
+      "message": "`main` of an entry file starts the program, and `ide` does not check a renamed or a new `main`",
+      "position": "main.bnt:5:10",
+      "reason": "entryMain",
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:5:10",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

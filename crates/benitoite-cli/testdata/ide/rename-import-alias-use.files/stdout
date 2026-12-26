@@ -1,0 +1,31 @@
+--- a/main.bnt
++++ b/main.bnt
+@@ -1,5 +1,5 @@
+ import Benitoite.Unofficial.IO.Console
+-import Lib.Query as Q
++import Lib.Query as R
+ 
+ function apply(f: function(n: Integer) -> Integer, n: Integer) -> Integer
+   return f(n: n)
+@@ -11,13 +11,13 @@
+ 
+ function main() -> Unit uses Console.Write
+   bind y <- apply(f: double, n: 3)
+-  bind z <- handle Q.askTwice() with
+-    case Q.ask(prompt) -> resume(1)
++  bind z <- handle R.askTwice() with
++    case R.ask(prompt) -> resume(1)
+   end handle
+-  bind p <- Q.Point(x: 1, y: 2)
+-  bind make <- Q.Pair
++  bind p <- R.Point(x: 1, y: 2)
++  bind make <- R.Pair
+   bind q <- make(a: 1, b: 2)
+-  bind px <- Q.Point.x(p)
+-  bind qa <- Q.Pair.a(q)
++  bind px <- R.Point.x(p)
++  bind qa <- R.Pair.a(q)
+   Console.writeLine("y: ${y} ${z} ${px} ${qa}")
+ end function
+= 7 edits in 1 file; check after rename: ok; references preserved: ok
+= not applied (preview id: sha256:0598cdee53c8985cf23e081babf00ca3c83e522b6b8a80e7fc1cf17d8c13ee30)

@@ -1,0 +1,58 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [],
+      "kind": "invalidName",
+      "location": {
+        "end": {
+          "column": 9,
+          "line": 3,
+          "offset": 39
+        },
+        "file": "Lib/Shapes.bnt",
+        "label": "",
+        "start": {
+          "column": 3,
+          "line": 3,
+          "offset": 33
+        }
+      },
+      "message": "`round` cannot name this constructor; its name begins with an uppercase letter",
+      "position": "Lib/Shapes.bnt:3:3",
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "Lib.Shapes.Shape.Circle",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

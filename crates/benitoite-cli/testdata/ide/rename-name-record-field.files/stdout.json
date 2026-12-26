@@ -1,0 +1,54 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [],
+      "kind": "invalidName",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 10,
+          "offset": 201
+        },
+        "file": "Lib/Query.bnt",
+        "label": "",
+        "start": {
+          "column": 3,
+          "line": 10,
+          "offset": 200
+        }
+      },
+      "message": "`record` cannot name a record field, because `(record: ...)` reads as a list of fields",
+      "position": "Lib/Query.bnt:10:3",
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "Lib/Query.bnt:10:3",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

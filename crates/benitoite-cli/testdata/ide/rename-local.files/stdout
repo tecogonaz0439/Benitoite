@@ -1,0 +1,21 @@
+--- a/main.bnt
++++ b/main.bnt
+@@ -10,7 +10,7 @@
+ end function
+ 
+ function main() -> Unit uses Console.Write
+-  bind y <- apply(f: double, n: 3)
++  bind result <- apply(f: double, n: 3)
+   bind z <- handle Q.askTwice() with
+     case Q.ask(prompt) -> resume(1)
+   end handle
+@@ -19,5 +19,5 @@
+   bind q <- make(a: 1, b: 2)
+   bind px <- Q.Point.x(p)
+   bind qa <- Q.Pair.a(q)
+-  Console.writeLine("y: ${y} ${z} ${px} ${qa}")
++  Console.writeLine("y: ${result} ${z} ${px} ${qa}")
+ end function
+= 2 edits in 1 file; check after rename: ok; references preserved: ok
+= 1 mention in comments and strings left unchanged: main.bnt:22:22
+= not applied (preview id: sha256:46e6a2aa0028146da66f8c206c04dcd2b1458c3d7aee5234858e9565e57f0e4b)

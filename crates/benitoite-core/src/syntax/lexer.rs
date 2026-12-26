@@ -991,6 +991,114 @@ pub fn keyword(word: &str) -> Option<TokenKind> {
     })
 }
 
+/// 予約語の字句 `keyword` を、`expected` の種類の名前を求める位置で名前として受け付けるか。
+/// `record` だけが小文字の名前を求める位置で名前になる（設計書 01-01「Keywords」）。構文解析器と
+/// 名前の変更の新しい名前の判定（[`check_name`]）が同じ決まりを使う。
+pub fn keyword_is_name(keyword: TokenKind, expected: TokenKind) -> bool {
+    keyword == TokenKind::KwRecord && expected == TokenKind::LowerIdent
+}
+
+/// 名前を書く位置の種類（新しい名前の判定に使う）。
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum NamePlace {
+    /// 小文字の名前（引数・ラベル・束縛・関数・定数・メソッド・操作）
+    Lower,
+    /// レコードの欄の名前。引数のラベルの並びの位置で `(record: ...)` を欄の並びとして読むので、
+    /// `record` を使えない
+    Field,
+    /// 大文字の名前（型・構成子・型クラス・エフェクト・モジュールの別名・型パラメータ）
+    Upper,
+}
+
+/// 名前として使えない理由。
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub enum NameProblem {
+    /// 識別子の字句でない（空、ASCII の英字・数字・`_` の外の文字、数字で始まる、`_` だけ）
+    NotIdentifier,
+    /// 大文字と小文字の決まりに合わない
+    WrongCase,
+    /// 予約語
+    Keyword(&'static str),
+}
+
+/// `word` を `place` の名前として書けるかを、字句解析と構文解析器の決まりで判定する
+/// （設計書 01-01「Identifiers」「Keywords」）。
+pub fn check_name(word: &str, place: NamePlace) -> Result<(), NameProblem> {
+    let bytes = word.as_bytes();
+    let Some(first) = bytes.first() else {
+        return Err(NameProblem::NotIdentifier);
+    };
+    if !matches!(first, b'a'..=b'z' | b'A'..=b'Z' | b'_')
+        || !bytes.iter().copied().all(is_ident_byte)
+        || word == "_"
+    {
+        return Err(NameProblem::NotIdentifier);
+    }
+    if let Some(kind) = keyword(word) {
+        let expected = match place {
+            NamePlace::Lower => TokenKind::LowerIdent,
+            NamePlace::Field | NamePlace::Upper => TokenKind::UpperIdent,
+        };
+        if !keyword_is_name(kind, expected) {
+            return Err(NameProblem::Keyword(
+                KEYWORDS
+                    .iter()
+                    .copied()
+                    .find(|k| *k == word)
+                    .unwrap_or_default(),
+            ));
+        }
+        return Ok(());
+    }
+    let upper = first.is_ascii_uppercase();
+    match (place, upper) {
+        (NamePlace::Upper, true) | (NamePlace::Lower | NamePlace::Field, false) => Ok(()),
+        (NamePlace::Upper, false) | (NamePlace::Lower | NamePlace::Field, true) => {
+            Err(NameProblem::WrongCase)
+        }
+    }
+}
+
+// 予約語の字面（`NameProblem::Keyword` に静的な文字列で返すため）。
+const KEYWORDS: [&str; 36] = [
+    "and",
+    "bind",
+    "case",
+    "const",
+    "data",
+    "die",
+    "div",
+    "do",
+    "effect",
+    "else",
+    "end",
+    "false",
+    "function",
+    "handle",
+    "if",
+    "implement",
+    "import",
+    "lambda",
+    "block",
+    "lazy",
+    "match",
+    "mod",
+    "not",
+    "or",
+    "public",
+    "record",
+    "resume",
+    "return",
+    "shadow",
+    "then",
+    "trait",
+    "true",
+    "try",
+    "type",
+    "uses",
+    "with",
+];
+
 // ---- 数値の塊の分類 ----
 
 /// 数値の誤り: 診断コード（E0115・E0116・E0124）と、ラベルの鍵。

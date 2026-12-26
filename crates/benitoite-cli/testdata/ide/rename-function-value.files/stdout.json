@@ -1,0 +1,76 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [
+        "keep the parameter name; add `bind value <- n` at the start of the body"
+      ],
+      "kind": "unrenamable",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 8,
+          "offset": 184
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 8,
+          "offset": 183
+        }
+      },
+      "message": "`n` cannot be renamed because it is part of a function contract",
+      "position": "main.bnt:8:17",
+      "reason": "functionValue",
+      "related": [
+        {
+          "label": "the function is used as a value",
+          "location": {
+            "end": {
+              "column": 28,
+              "line": 13,
+              "offset": 305
+            },
+            "file": "main.bnt",
+            "label": "the function is used as a value",
+            "start": {
+              "column": 22,
+              "line": 13,
+              "offset": 299
+            }
+          },
+          "position": "main.bnt:13:22"
+        }
+      ],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:8:17",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

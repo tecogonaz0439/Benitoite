@@ -1,0 +1,111 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [
+        "choose a name that no other declaration in scope uses"
+      ],
+      "kind": "referencesChanged",
+      "location": {
+        "end": {
+          "column": 21,
+          "line": 2,
+          "offset": 59
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 20,
+          "line": 2,
+          "offset": 58
+        }
+      },
+      "message": "renaming `M` to `List` changes what other names refer to",
+      "position": "main.bnt:2:20",
+      "related": [
+        {
+          "label": "refers to module `Benitoite.List.List` before the rename and to module `M` after it",
+          "location": {
+            "end": {
+              "column": 17,
+              "line": 6,
+              "offset": 150
+            },
+            "file": "main.bnt",
+            "label": "refers to module `Benitoite.List.List` before the rename and to module `M` after it",
+            "start": {
+              "column": 13,
+              "line": 6,
+              "offset": 146
+            }
+          },
+          "position": "main.bnt:6:13"
+        },
+        {
+          "label": "refers to builtinFunction `Benitoite.List.length` before the rename and to function `Lib.Mine.length` after it",
+          "location": {
+            "end": {
+              "column": 24,
+              "line": 6,
+              "offset": 157
+            },
+            "file": "main.bnt",
+            "label": "refers to builtinFunction `Benitoite.List.length` before the rename and to function `Lib.Mine.length` after it",
+            "start": {
+              "column": 18,
+              "line": 6,
+              "offset": 151
+            }
+          },
+          "position": "main.bnt:6:18"
+        },
+        {
+          "label": "refers to local `xs` before the rename and to local `xs` after it",
+          "location": {
+            "end": {
+              "column": 27,
+              "line": 6,
+              "offset": 160
+            },
+            "file": "main.bnt",
+            "label": "refers to local `xs` before the rename and to local `xs` after it",
+            "start": {
+              "column": 25,
+              "line": 6,
+              "offset": 158
+            }
+          },
+          "position": "main.bnt:6:25"
+        }
+      ],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:2:20",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

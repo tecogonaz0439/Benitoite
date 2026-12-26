@@ -1,0 +1,57 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [
+        "keep the parameter name; add `bind item <- value` at the start of the body"
+      ],
+      "kind": "unrenamable",
+      "location": {
+        "end": {
+          "column": 23,
+          "line": 18,
+          "offset": 328
+        },
+        "file": "Lib/Fx.bnt",
+        "label": "",
+        "start": {
+          "column": 18,
+          "line": 18,
+          "offset": 323
+        }
+      },
+      "message": "`value` cannot be renamed because the implementations of a trait method follow the parameter names that the trait declares",
+      "position": "Lib/Fx.bnt:18:18",
+      "reason": "traitParameter",
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "Lib/Fx.bnt:18:18",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

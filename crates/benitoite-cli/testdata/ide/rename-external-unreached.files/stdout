@@ -1,0 +1,15 @@
+--- a/Lib/Native.bnt
++++ b/Lib/Native.bnt
+@@ -14,7 +14,7 @@
+ end data
+ 
+ public record Local
+-  count: Integer
++  total: Integer
+ end record
+ 
+ @external("wasm", "wasm/x.wasm", "load")
+= 1 edit in 1 file; check after rename: skipped; references preserved: skipped
+= error(checkStopped): the workspace has errors, so the rename is not checked after rewriting and cannot be applied
+= warning(publicRenamed): renamed the `public` declaration `Lib.Native.Local.count`; users outside the workspace are not checked
+= not applied (preview id: sha256:29fed66d1290f0f2445d9811f754b13e4223a65f8d1b29e747dc74b129e3ce6b)

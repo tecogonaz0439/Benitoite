@@ -20,6 +20,7 @@ pub mod obligations;
 pub mod outline;
 pub mod query;
 pub mod references;
+pub mod rename;
 pub mod report;
 pub mod workspace;
 
@@ -219,6 +220,83 @@ pub mod text {
         "{count} that refer to call arguments or unnamed values";
     /// 入口ごとの判定の、モジュールのファイルを全て読む仮の入口の名前
     pub const OBLIGATIONS_WORKSPACE_ENTRY: &str = "(workspace modules)";
+    /// `rename` の書き込み（`--apply`・`--expect`）は、この版では答えない
+    pub const RENAME_APPLY_UNAVAILABLE: &str = "`ide rename` does not write files in this version; run it without `{name}` to see the edits";
+    /// `rename` の拒む理由ごとの文
+    pub const RENAME_OUTSIDE_WORKSPACE: &str = "`{name}` is declared outside the workspace (in the standard library, a dependency, or the built-in declarations), so it cannot be renamed";
+    pub const RENAME_IMPORT_WITHOUT_ALIAS: &str = "`{name}` is the last segment of the module path in the `import`, so renaming it would move the file";
+    pub const RENAME_IMPORT_WITHOUT_ALIAS_HELP: &str =
+        "write `import {module} as {name}` with `as`, then rename the alias `{name}` to `{new}`";
+    pub const RENAME_TESTER: &str =
+        "`{name}` is a tester made from a constructor name, so it cannot be renamed by itself";
+    pub const RENAME_TESTER_HELP: &str =
+        "rename the constructor; its tester and the uses of the tester are renamed with it";
+    pub const RENAME_TESTER_RELATED: &str = "the constructor";
+    pub const RENAME_CONTRACT: &str =
+        "`{name}` cannot be renamed because it is part of a function contract";
+    pub const RENAME_LAMBDA_HELP: &str =
+        "the contract name cannot be changed; add `bind {new} <- {name}` at the start of the body";
+    pub const RENAME_FUNCTION_CONTRACT_HELP: &str =
+        "the parameter names of a function type are the names that callers and lambdas use";
+    pub const RENAME_FUNCTION_VALUE_RELATED: &str = "the function is used as a value";
+    pub const RENAME_KEEP_HELP: &str =
+        "keep the parameter name; add `bind {new} <- {name}` at the start of the body";
+    pub const RENAME_HOLE_RELATED: &str = "the parameter is a hole of this partial application";
+    pub const RENAME_HOLE_HELP: &str = "the hole names the parameter of the function that the partial application makes; write the call without the hole first";
+    pub const RENAME_TRAIT_PARAMETER: &str = "`{name}` cannot be renamed because the implementations of a trait method follow the parameter names that the trait declares";
+    pub const RENAME_IMPL_FUNCTION: &str = "`{name}` is a function of an implementation, whose name must be the name of the trait method";
+    pub const RENAME_IMPL_FUNCTION_HELP: &str =
+        "rename the trait method; the functions of all its implementations are renamed with it";
+    pub const RENAME_IMPL_FUNCTION_RELATED: &str = "the trait method";
+    pub const RENAME_OPERATION_PARAMETER: &str = "`{name}` cannot be renamed because the `handle` clauses follow the parameter names of the operation";
+    pub const RENAME_CONSTRUCTOR_VALUE: &str = "`{name}` cannot be renamed because the record constructor is used as a value, where the field names are the parameter names of a function type";
+    pub const RENAME_CONSTRUCTOR_VALUE_RELATED: &str = "the record constructor is used as a value";
+    pub const RENAME_EXTERNAL_TYPE: &str = "`{name}` cannot be renamed because its type reaches an external function, whose field and constructor names are matched with the component";
+    pub const RENAME_EXTERNAL_TYPE_RELATED: &str = "the external function";
+    pub const RENAME_ENTRY_MAIN: &str = "`main` of an entry file starts the program, and `ide` does not check a renamed or a new `main`";
+    /// 新しい名前の誤り
+    pub const RENAME_NOT_IDENTIFIER: &str = "`{new}` is not a name; a name is ASCII letters, digits and `_`, and does not begin with a digit";
+    pub const RENAME_KEYWORD: &str = "`{new}` is a keyword";
+    pub const RENAME_RECORD_FIELD: &str =
+        "`record` cannot name a record field, because `(record: ...)` reads as a list of fields";
+    pub const RENAME_WRONG_CASE_UPPER: &str =
+        "`{new}` cannot name this {kind}; its name begins with an uppercase letter";
+    pub const RENAME_WRONG_CASE_LOWER: &str =
+        "`{new}` cannot name this {kind}; its name begins with a lowercase letter or `_`";
+    pub const RENAME_SAME_NAME: &str = "`{new}` is the current name";
+    /// 書き換えた後の検査の誤りと、増えた警告
+    pub const RENAME_POST_CHECK_FAILED: &str =
+        "renaming `{name}` to `{new}` makes the workspace fail the check";
+    pub const RENAME_WARNINGS_INCREASED: &str =
+        "renaming `{name}` to `{new}` adds warnings to the check";
+    pub const RENAME_POST_CHECK_HELP: &str =
+        "the diagnostics show the rewritten sources; choose another name or change the code first";
+    /// 参照の先が変わる
+    pub const RENAME_REFERENCES_CHANGED: &str =
+        "renaming `{name}` to `{new}` changes what other names refer to";
+    pub const RENAME_CHANGED_RELATED: &str =
+        "refers to {before} before the rename and to {after} after it";
+    pub const RENAME_NOTHING: &str = "nothing";
+    pub const RENAME_CHANGED_HELP: &str = "choose a name that no other declaration in scope uses";
+    /// 書き込む前の検査に誤りがあるとき
+    pub const RENAME_PRE_CHECK_ERRORS: &str = "the workspace has errors, so the rename is not checked after rewriting and cannot be applied";
+    pub const RENAME_PRE_CHECK_HELP: &str =
+        "`benitoite ide diagnostics` shows the errors; fix them and run `ide rename` again";
+    /// テキストの形式の要約の行
+    pub const RENAME_SUMMARY: &str =
+        "= {edits} in {files}; check after rename: {post}; references preserved: {refs}\n";
+    pub const RENAME_EDITS_ONE: &str = "1 edit";
+    pub const RENAME_EDITS_MANY: &str = "{count} edits";
+    pub const RENAME_FILES_ONE: &str = "1 file";
+    pub const RENAME_FILES_MANY: &str = "{count} files";
+    pub const RENAME_MENTIONS_ONE: &str =
+        "= 1 mention in comments and strings left unchanged: {positions}\n";
+    pub const RENAME_MENTIONS_MANY: &str =
+        "= {count} mentions in comments and strings left unchanged: {positions}\n";
+    pub const RENAME_NOT_APPLIED: &str = "= not applied (preview id: {id})\n";
+    pub const RENAME_PUBLIC_DECLARATION: &str =
+        "renamed the `public` declaration `{name}`; users outside the workspace are not checked";
+    pub const RENAME_PUBLIC_PARAMETER: &str = "renamed a parameter of the `public` function `{function}`; users outside the workspace are not checked";
 }
 
 /// `benitoite ide` の後の引数を解釈して実行し、終了状態を返す。
@@ -238,7 +316,8 @@ pub fn run_ide_cli(args: Vec<OsString>, env: CliEnv) -> u8 {
         args::Operation::Hover => hover::run(&parsed, &env),
         args::Operation::Effects => effects::run(&parsed, &env),
         args::Operation::Obligations => obligations::run(&parsed, &env),
-        args::Operation::SearchType | args::Operation::Rename => usage_error(
+        args::Operation::Rename => rename::run(&parsed, &env),
+        args::Operation::SearchType => usage_error(
             &env,
             &args::UsageError {
                 detail: text::UNKNOWN_OPERATION.replace("{name}", parsed.operation.name()),
@@ -250,7 +329,7 @@ pub fn run_ide_cli(args: Vec<OsString>, env: CliEnv) -> u8 {
     }
 }
 
-fn usage_error(env: &CliEnv, error: &args::UsageError) -> u8 {
+pub(super) fn usage_error(env: &CliEnv, error: &args::UsageError) -> u8 {
     match error.format {
         args::Format::Json if !error.bad_format => {
             let kind = error

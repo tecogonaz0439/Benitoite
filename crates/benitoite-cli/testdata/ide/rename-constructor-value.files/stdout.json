@@ -1,0 +1,74 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [],
+      "kind": "unrenamable",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 15,
+          "offset": 258
+        },
+        "file": "Lib/Query.bnt",
+        "label": "",
+        "start": {
+          "column": 3,
+          "line": 15,
+          "offset": 257
+        }
+      },
+      "message": "`a` cannot be renamed because the record constructor is used as a value, where the field names are the parameter names of a function type",
+      "position": "Lib/Query.bnt:15:3",
+      "reason": "constructorValue",
+      "related": [
+        {
+          "label": "the record constructor is used as a value",
+          "location": {
+            "end": {
+              "column": 22,
+              "line": 18,
+              "offset": 452
+            },
+            "file": "main.bnt",
+            "label": "the record constructor is used as a value",
+            "start": {
+              "column": 18,
+              "line": 18,
+              "offset": 448
+            }
+          },
+          "position": "main.bnt:18:18"
+        }
+      ],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "Lib/Query.bnt:15:3",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

@@ -1,0 +1,10 @@
+function clamp(limit: Integer{v | 0 <= v}, x: Integer) -> Integer{r | r <= limit}
+  if x <= limit then
+    return x
+  end if
+  return limit
+end function
+
+function main() -> Unit
+  bind a <- clamp(limit: 3, x: 5)
+end function

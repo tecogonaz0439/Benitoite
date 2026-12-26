@@ -1,0 +1,3 @@
+error(unrenamable): `value` cannot be renamed because the implementations of a trait method follow the parameter names that the trait declares
+  --> Lib/Fx.bnt:14:18
+  = help: keep the parameter name; add `bind item <- value` at the start of the body

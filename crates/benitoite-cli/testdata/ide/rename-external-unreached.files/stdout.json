@@ -1,0 +1,167 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E1001",
+      "helps": [],
+      "kind": "check",
+      "message": "cannot read the component `wasm/x.wasm`",
+      "notes": [
+        "no such file"
+      ],
+      "primary": {
+        "end": {
+          "column": 32,
+          "line": 20,
+          "offset": 239
+        },
+        "file": "Lib/Native.bnt",
+        "label": "",
+        "start": {
+          "column": 19,
+          "line": 20,
+          "offset": 226
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    },
+    {
+      "code": "E1001",
+      "helps": [],
+      "kind": "check",
+      "message": "cannot read the component `wasm/x.wasm`",
+      "notes": [
+        "no such file"
+      ],
+      "primary": {
+        "end": {
+          "column": 32,
+          "line": 23,
+          "offset": 324
+        },
+        "file": "Lib/Native.bnt",
+        "label": "",
+        "start": {
+          "column": 19,
+          "line": 23,
+          "offset": 311
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [
+        "`benitoite ide diagnostics` shows the errors; fix them and run `ide rename` again"
+      ],
+      "kind": "checkStopped",
+      "location": null,
+      "message": "the workspace has errors, so the rename is not checked after rewriting and cannot be applied",
+      "position": null,
+      "related": [],
+      "severity": "error"
+    },
+    {
+      "help": [],
+      "kind": "publicRenamed",
+      "location": {
+        "end": {
+          "column": 8,
+          "line": 17,
+          "offset": 186
+        },
+        "file": "Lib/Native.bnt",
+        "label": "",
+        "start": {
+          "column": 3,
+          "line": 17,
+          "offset": 181
+        }
+      },
+      "message": "renamed the `public` declaration `Lib.Native.Local.count`; users outside the workspace are not checked",
+      "position": "Lib/Native.bnt:17:3",
+      "related": [],
+      "severity": "warning"
+    }
+  ],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "total",
+          "before": "count",
+          "end": 186,
+          "start": 181
+        }
+      ],
+      "file": "Lib/Native.bnt",
+      "newSourceSha256": "c1eef892a0ba56fad6cb6c2bbc335bd3ae0ddf5b539c74cd67e0ad0e7801045b",
+      "sourceSha256": "94382b6e3f4e3667f84446e7e6dbd1e0fcfcef798b1a03e4c23d45d3785d6a66"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:29fed66d1290f0f2445d9811f754b13e4223a65f8d1b29e747dc74b129e3ce6b",
+    "publicRenamed": true,
+    "untouchedMentions": [],
+    "verification": {
+      "postCheck": "skipped",
+      "preCheck": "error",
+      "referencesPreserved": "skipped"
+    }
+  },
+  "target": {
+    "input": "Lib/Native.bnt:17:3",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Native.bnt",
+      "kind": "field",
+      "location": {
+        "end": {
+          "column": 8,
+          "line": 17,
+          "offset": 186
+        },
+        "file": "Lib/Native.bnt",
+        "label": "",
+        "start": {
+          "column": 3,
+          "line": 17,
+          "offset": 181
+        }
+      },
+      "module": "Lib.Native",
+      "name": "count",
+      "opaque": false,
+      "position": "Lib/Native.bnt:17:3",
+      "qualifiedName": "Lib.Native.Local.count",
+      "signature": "count: Integer",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "typecheck"
+      },
+      {
+        "path": null,
+        "stage": "typecheck"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

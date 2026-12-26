@@ -4762,3 +4762,37 @@ end trait
         assert!(!glob_match("exact", "exactly"));
     }
 }
+
+#[test]
+fn rename_edits_rewrite_and_map_positions_back() {
+    use super::rename::{Edit, FileEdits};
+    let file = FileEdits {
+        key: "main.bnt".to_owned(),
+        source: b"bind rate <- rate + 1 // rate".to_vec(),
+        edits: vec![
+            Edit {
+                start: 5,
+                end: 9,
+                before: "rate".to_owned(),
+                after: "taxRate".to_owned(),
+            },
+            Edit {
+                start: 13,
+                end: 17,
+                before: "rate".to_owned(),
+                after: "r".to_owned(),
+            },
+        ],
+    };
+    assert_eq!(file.rewritten(), b"bind taxRate <- r + 1 // rate".to_vec());
+    // 編集の前の位置は変わらず、編集の名前の始まりと終わりは前の名前の始まりと終わりに、後ろは長さの差だけ戻る
+    assert_eq!(file.back(0), 0);
+    assert_eq!(file.back(5), 5);
+    assert_eq!(file.back(8), 5);
+    assert_eq!(file.back(12), 9);
+    assert_eq!(file.back(16), 13);
+    assert_eq!(file.back(17), 17);
+    assert_eq!(file.back(14), 11);
+    assert_eq!(file.back(18), 18);
+    assert_eq!(file.back(25), 25);
+}

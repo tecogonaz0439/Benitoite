@@ -1,0 +1,57 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [
+        "rename the trait method; the functions of all its implementations are renamed with it"
+      ],
+      "kind": "unrenamable",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 18,
+          "offset": 322
+        },
+        "file": "Lib/Fx.bnt",
+        "label": "",
+        "start": {
+          "column": 12,
+          "line": 18,
+          "offset": 317
+        }
+      },
+      "message": "`speak` is a function of an implementation, whose name must be the name of the trait method",
+      "position": "Lib/Fx.bnt:18:12",
+      "reason": "implFunction",
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "Lib/Fx.bnt:18:12",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

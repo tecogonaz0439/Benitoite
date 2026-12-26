@@ -1,0 +1,77 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [
+        "the hole names the parameter of the function that the partial application makes; write the call without the hole first",
+        "keep the parameter name; add `bind left <- x` at the start of the body"
+      ],
+      "kind": "unrenamable",
+      "location": {
+        "end": {
+          "column": 15,
+          "line": 18,
+          "offset": 360
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 14,
+          "line": 18,
+          "offset": 359
+        }
+      },
+      "message": "`x` cannot be renamed because it is part of a function contract",
+      "position": "main.bnt:18:14",
+      "reason": "partialApplicationHole",
+      "related": [
+        {
+          "label": "the parameter is a hole of this partial application",
+          "location": {
+            "end": {
+              "column": 21,
+              "line": 27,
+              "offset": 610
+            },
+            "file": "main.bnt",
+            "label": "the parameter is a hole of this partial application",
+            "start": {
+              "column": 18,
+              "line": 27,
+              "offset": 607
+            }
+          },
+          "position": "main.bnt:27:18"
+        }
+      ],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:18:14",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

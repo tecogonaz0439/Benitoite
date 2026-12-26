@@ -349,6 +349,17 @@ fn line_column(source: &Source, pos: BytePos) -> LineColumn {
 
 /// ワークスペースを集めて全ての入口のプログラムを検査する。検査に進めなければ報告を書いて終了状態を返す。
 pub fn check(args: &IdeArgs, env: &CliEnv, kind: &'static str) -> Result<Checked, u8> {
+    check_recorded(args, env, kind, false).map(|(checked, _)| checked)
+}
+
+/// [`check`] と同じく検査し、`ModuleFs` を通して読んだファイルを返す。`external` なら外部の関数の照合まで
+/// 行う（`rename`）。
+pub fn check_recorded(
+    args: &IdeArgs,
+    env: &CliEnv,
+    kind: &'static str,
+    external: bool,
+) -> Result<(Checked, workspace::ReadFiles), u8> {
     let plan = match workspace::plan_from(&env.working_directory, args.root.as_deref()) {
         Ok(plan) => plan,
         Err((path, error)) => {
@@ -367,8 +378,8 @@ pub fn check(args: &IdeArgs, env: &CliEnv, kind: &'static str) -> Result<Checked
         }
     };
     let dev_panic = env.dev_panic == DevPanic::Check;
-    match workspace::check_all_with(&plan, false, dev_panic) {
-        Ok(snapshots) => Ok(Checked { plan, snapshots }),
+    match workspace::check_all_recorded(&plan, external, dev_panic, None) {
+        Ok((snapshots, reads)) => Ok((Checked { plan, snapshots }, reads)),
         Err(failure) => {
             let diagnostic = match &failure {
                 CheckFailure::Thread(error) => internal_diagnostic(
@@ -483,8 +494,8 @@ pub fn page<'a, T>(args: &IdeArgs, items: &'a [T]) -> (Page, Vec<&'a T>) {
     )
 }
 
-// 検査に進めなかったときの報告。
-fn write_unchecked(
+/// 検査に進めなかったときの報告。
+pub fn write_unchecked(
     args: &IdeArgs,
     env: &CliEnv,
     kind: &'static str,

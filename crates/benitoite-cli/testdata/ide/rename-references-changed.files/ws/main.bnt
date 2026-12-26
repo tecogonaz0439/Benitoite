@@ -1,0 +1,8 @@
+import Benitoite.Unofficial.IO.Console
+import Lib.Mine as M
+
+function main() -> Unit uses Console.Write
+  bind a <- M.length(xs: [1])
+  bind b <- List.length(xs: [1, 2])
+  Console.writeLine("${a} ${b}")
+end function

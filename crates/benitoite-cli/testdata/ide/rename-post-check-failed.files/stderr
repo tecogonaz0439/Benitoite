@@ -1,0 +1,14 @@
+error(postCheckFailed): renaming `first` to `second` makes the workspace fail the check
+  --> main.bnt:3:10
+  = help: the diagnostics show the rewritten sources; choose another name or change the code first
+error[E0306]: `second` is defined more than once
+  --> main.bnt:7:10
+   |
+ 7 | function second() -> Integer
+   |          ^^^^^^ redefined here
+   |
+  ::: main.bnt:3:10
+   |
+ 3 | function second() -> Integer
+   |          ------ first defined here
+

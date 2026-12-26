@@ -18,6 +18,7 @@ pub mod position;
 pub mod query;
 pub mod references;
 pub mod relocate;
+pub mod rename;
 pub mod snapshot;
 pub mod symbols;
 pub mod target;

@@ -1,0 +1,58 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [],
+      "kind": "invalidName",
+      "location": {
+        "end": {
+          "column": 62,
+          "line": 9,
+          "offset": 301
+        },
+        "file": "Lib/Price.bnt",
+        "label": "",
+        "start": {
+          "column": 58,
+          "line": 9,
+          "offset": 297
+        }
+      },
+      "message": "`die` is a keyword",
+      "position": "Lib/Price.bnt:9:58",
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "Lib/Price.bnt:9:58",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

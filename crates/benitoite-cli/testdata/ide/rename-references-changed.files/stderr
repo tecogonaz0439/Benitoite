@@ -1,0 +1,6 @@
+error(referencesChanged): renaming `M` to `List` changes what other names refer to
+  --> main.bnt:2:20
+  = note: refers to module `Benitoite.List.List` before the rename and to module `M` after it at main.bnt:6:13
+  = note: refers to builtinFunction `Benitoite.List.length` before the rename and to function `Lib.Mine.length` after it at main.bnt:6:18
+  = note: refers to local `xs` before the rename and to local `xs` after it at main.bnt:6:25
+  = help: choose a name that no other declaration in scope uses

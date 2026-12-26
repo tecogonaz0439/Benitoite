@@ -178,7 +178,7 @@ fn operations_have_names_and_format_names() {
         ]
     );
     // この版が答えるのは `outline`・`definition`・`references`・`hover`・`doc`・`diagnostics`・`effects`・
-    // `obligations` で、ほかの操作の名前は知らない名前として扱う
+    // `obligations`・`rename` で、ほかの操作の名前は知らない名前として扱う
     let answered = [
         Operation::Outline,
         Operation::Definition,
@@ -188,6 +188,7 @@ fn operations_have_names_and_format_names() {
         Operation::Diagnostics,
         Operation::Effects,
         Operation::Obligations,
+        Operation::Rename,
     ];
     assert!(
         super::args::OPERATIONS

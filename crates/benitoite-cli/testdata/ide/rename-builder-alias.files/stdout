@@ -1,0 +1,15 @@
+--- a/main.bnt
++++ b/main.bnt
+@@ -1,7 +1,7 @@
+-import Benitoite.StringBuilder as SB
++import Benitoite.StringBuilder as Text
+ 
+ function main() -> Unit uses State
+-  bind b: SB <- SB.new()
+-  SB.append(builder: b, text: "x")
++  bind b: Text <- Text.new()
++  Text.append(builder: b, text: "x")
+   ()
+ end function
+= 4 edits in 1 file; check after rename: ok; references preserved: ok
+= not applied (preview id: sha256:d6ab04b0caa2e22e2078c00adc8b6278465ddba0c4223eee9db3d808b1f80873)

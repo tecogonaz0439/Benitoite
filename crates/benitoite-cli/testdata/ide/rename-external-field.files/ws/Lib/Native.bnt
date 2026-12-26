@@ -1,0 +1,24 @@
+public record Row
+  id: Integer
+end record
+
+public type Rows = List[Row]
+
+public record Page
+  rows: Rows
+end record
+
+public data Mode
+  Fast
+  Slow
+end data
+
+public record Local
+  count: Integer
+end record
+
+@external("wasm", "wasm/x.wasm", "load")
+public function load(name: String) -> Page
+
+@external("wasm", "wasm/x.wasm", "set")
+public function set(mode: Mode) -> Unit

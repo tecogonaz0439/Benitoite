@@ -1,0 +1,10 @@
+import Lib.Shapes
+
+@test
+function circles() -> Unit uses Assert.Check
+  Assert.equal(actual: Shapes.Shape.isCircle(Shapes.Shape.Circle(2.0)), expected: true)
+end function
+
+function helper() -> Boolean
+  return Shapes.Shape.isCircle(Shapes.Shape.Square(1.0))
+end function

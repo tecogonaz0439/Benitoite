@@ -687,7 +687,8 @@ pub fn execute(command: Command, env: CliEnv) -> u8 {
                     "ideDoc": [1],
                     "ideDiagnostics": [1],
                     "ideEffects": [1],
-                    "ideObligations": [1]
+                    "ideObligations": [1],
+                    "ideRename": [1]
                 },
                 "loaderEnvironment": {
                     "schemaVersion": 1,

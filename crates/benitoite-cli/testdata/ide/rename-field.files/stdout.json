@@ -1,0 +1,130 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [],
+      "kind": "publicRenamed",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 10,
+          "offset": 201
+        },
+        "file": "Lib/Query.bnt",
+        "label": "",
+        "start": {
+          "column": 3,
+          "line": 10,
+          "offset": 200
+        }
+      },
+      "message": "renamed the `public` declaration `Lib.Query.Point.x`; users outside the workspace are not checked",
+      "position": "Lib/Query.bnt:10:3",
+      "related": [],
+      "severity": "warning"
+    }
+  ],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "left",
+          "before": "x",
+          "end": 201,
+          "start": 200
+        },
+        {
+          "after": "left",
+          "before": "x",
+          "end": 350,
+          "start": 349
+        }
+      ],
+      "file": "Lib/Query.bnt",
+      "newSourceSha256": "c2eb897fa7e658728d6b52b46bb6aa59b285e48d14d21683ccd58f59c66de79b",
+      "sourceSha256": "bf287ecb699ef2e129f310c4a874c85d1c4e5aed25cb69a3f8200975de13a6b5"
+    },
+    {
+      "edits": [
+        {
+          "after": "left",
+          "before": "x",
+          "end": 420,
+          "start": 419
+        },
+        {
+          "after": "left",
+          "before": "x",
+          "end": 504,
+          "start": 503
+        }
+      ],
+      "file": "main.bnt",
+      "newSourceSha256": "a0a85a6ed1b30a62bb0de9fe8a1cfa55eecda1fe82ba7d4d89f5a3157a40e41b",
+      "sourceSha256": "a8f2126ccdc20583bde9e7b496d4d4446b69b46b7162511ae893c822b672fc5f"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:475f239c9f86490dbd67090beec8fbf2a5075d176abeca9b5fce1c656526f492",
+    "publicRenamed": true,
+    "untouchedMentions": [],
+    "verification": {
+      "postCheck": "ok",
+      "preCheck": "ok",
+      "referencesPreserved": "ok"
+    }
+  },
+  "target": {
+    "input": "Lib/Query.bnt:10:3",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Query.bnt",
+      "kind": "field",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 10,
+          "offset": 201
+        },
+        "file": "Lib/Query.bnt",
+        "label": "",
+        "start": {
+          "column": 3,
+          "line": 10,
+          "offset": 200
+        }
+      },
+      "module": "Lib.Query",
+      "name": "x",
+      "opaque": false,
+      "position": "Lib/Query.bnt:10:3",
+      "qualifiedName": "Lib.Query.Point.x",
+      "signature": "x: Integer",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}
