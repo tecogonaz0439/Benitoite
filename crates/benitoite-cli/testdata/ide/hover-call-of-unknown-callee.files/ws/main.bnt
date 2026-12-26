@@ -1,0 +1,10 @@
+import Benitoite.Unofficial.IO.Console
+
+function show[T](xs: List[T]) -> Unit uses Console.Write
+  Console.writeLine("list")
+end function
+
+function main() -> Unit uses Console.Write
+  show(xs: [])
+  bind g <- show
+end function

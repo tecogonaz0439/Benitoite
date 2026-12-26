@@ -1,0 +1,82 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0449",
+      "helps": [],
+      "kind": "check",
+      "message": "this function requires named arguments",
+      "notes": [
+        "available parameters, in declaration order: `a`, `b`"
+      ],
+      "primary": {
+        "end": {
+          "column": 18,
+          "line": 6,
+          "offset": 118
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 6,
+          "offset": 117
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideHover",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "doc": null,
+      "effects": [],
+      "expression": {
+        "location": {
+          "end": {
+            "column": 22,
+            "line": 6,
+            "offset": 122
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 13,
+            "line": 6,
+            "offset": 113
+          }
+        },
+        "position": "main.bnt:6:13",
+        "syntax": "call"
+      },
+      "predicate": null,
+      "symbol": null,
+      "type": null,
+      "typeArguments": [],
+      "typeKnown": false,
+      "unknownKind": "invalidContract"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:6:16",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "typecheck"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

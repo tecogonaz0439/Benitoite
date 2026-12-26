@@ -6,7 +6,7 @@
 
 use benitoite_core::diag::render::escape_terminal_controls as escape;
 use benitoite_core::ide::hover::{
-    Hover, HoverExpression, HoverType, expression_hover, name_site, symbol_hover,
+    Hover, HoverExpression, HoverType, expression_hover, file_program, name_site, symbol_hover,
 };
 use benitoite_core::ide::query::{Symbol, symbol};
 use benitoite_core::ide::target::{self, TargetSpec};
@@ -32,20 +32,20 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
     };
     // 列を書いた位置の形で、位置が名前に当たらなければ、位置を覆う一番内側の式を示す
     let mut use_site = None;
-    if let TargetSpec::Position {
-        path,
-        line,
-        column: Some(column),
-    } = target::parse(&written)
+    let mut position = None;
+    if let TargetSpec::Position { path, line, column } = target::parse(&written)
         && let Some((key, module_file)) = position_file(&checked, env, &path, line, column)
     {
-        use_site = name_site(&checked.snapshots, &key, module_file, line, column);
-        if use_site.is_none()
-            && let Some(hover) =
-                expression_hover(&checked.snapshots, &key, module_file, line, column)
-        {
-            return write(args, env, kind, &checked, &written, None, &hover);
+        if let Some(column) = column {
+            use_site = name_site(&checked.snapshots, &key, module_file, line, column);
+            if use_site.is_none()
+                && let Some(hover) =
+                    expression_hover(&checked.snapshots, &key, module_file, line, column)
+            {
+                return write(args, env, kind, &checked, &written, None, &hover);
+            }
         }
+        position = Some((key, module_file));
     }
     let target = match checked.target(&env.working_directory, &written) {
         Ok(target) => target,
@@ -66,12 +66,19 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
             ),
         );
     };
-    let hover = symbol_hover(
+    let mut hover = symbol_hover(
         &checked.snapshots,
         &target.candidate,
         found.clone(),
         use_site,
     );
+    // 位置の形の対象では、宣言の型を別のプログラムから引いても、答えに使うプログラムは対象のファイルの
+    // 正のプログラムとする（`stage`・`complete`・`diagnostics`）
+    if let Some((key, module_file)) = &position
+        && let Some(number) = file_program(&checked.snapshots, key, *module_file)
+    {
+        hover.snapshot = number;
+    }
     write(args, env, kind, &checked, &written, Some(&found), &hover)
 }
 
@@ -82,7 +89,7 @@ fn position_file(
     env: &CliEnv,
     path: &str,
     line: u32,
-    column: u32,
+    column: Option<u32>,
 ) -> Option<(String, bool)> {
     let key = checked
         .plan
@@ -93,7 +100,7 @@ fn position_file(
         .iter()
         .find(|snapshot| snapshot.reads(&key))?;
     let source = snapshot.source(&key)?;
-    Plan::check_position(source, path, line, Some(column)).ok()?;
+    Plan::check_position(source, path, line, column).ok()?;
     let module_file = !checked
         .snapshots
         .iter()
@@ -150,7 +157,8 @@ fn write(
                         "parameter": argument.parameter,
                         "type": argument.ty,
                     })).collect::<Vec<_>>(),
-                    "effects": hover.effects,
+                    // エフェクトが決まらなかったときも欄の形（配列）は変えず、空の配列にする
+                    "effects": hover.effects.clone().unwrap_or_default(),
                     "predicate": hover.predicate,
                     "doc": hover.doc,
                 })],
@@ -200,7 +208,7 @@ fn symbol_text(checked: &Checked, found: &Symbol, hover: &Hover) -> String {
     if let Some(local) = hover.local {
         let mut out = text::HOVER_LOCAL
             .replace("{name}", &escape(&found.name))
-            .replace("{type}", &type_text(&hover.ty))
+            .replace("{type}", &escape(&type_text(&hover.ty)))
             .replace("{binding}", local_kind(local))
             .replace("{position}", &escape(&position));
         details(&mut out, hover, false);
@@ -256,7 +264,8 @@ fn expression_text(checked: &Checked, expression: &HoverExpression, hover: &Hove
     out
 }
 
-// 型引数、エフェクト（`effects` が真なら空でも `none` と示す）、篩の述語の行。
+// 型引数、エフェクト、篩の述語の行。エフェクトの行は、エフェクトが決まったときだけ示し、`effects` が真
+// （関数の類の記号、呼び出しとラムダの式）なら空でも `none` と示す。
 fn details(out: &mut String, hover: &Hover, effects: bool) {
     if !hover.type_arguments.is_empty() {
         let arguments: Vec<String> = hover
@@ -274,11 +283,13 @@ fn details(out: &mut String, hover: &Hover, effects: bool) {
             &text::HOVER_TYPE_ARGUMENTS.replace("{arguments}", &arguments.join(", ")),
         ));
     }
-    if effects || !hover.effects.is_empty() {
-        let names = if hover.effects.is_empty() {
+    if let Some(found) = &hover.effects
+        && (effects || !found.is_empty())
+    {
+        let names = if found.is_empty() {
             text::HOVER_NO_EFFECTS.to_owned()
         } else {
-            hover.effects.join(", ")
+            found.join(", ")
         };
         out.push_str(&indent(&text::HOVER_EFFECTS.replace("{effects}", &names)));
     }
@@ -310,17 +321,29 @@ fn local_kind(kind: LocalKind) -> &'static str {
 }
 
 // 宣言の頭の始めの属性 `@opaque` と公開の水準の語（`public`・`public(package)`）を除く。見出しの行が示すため。
-fn without_visibility(signature: &str) -> String {
+// 型の使用条件の `@extensible` は見出しの行に無いので一行目に残し、その後ろの公開の水準の語を除く。
+pub(super) fn without_visibility(signature: &str) -> String {
+    let mut kept = String::new();
     let mut rest = signature.trim_start();
     loop {
-        let next = rest
-            .strip_prefix("@opaque")
-            .or_else(|| rest.strip_prefix("public(package)"))
-            .or_else(|| rest.strip_prefix("public"))
-            .filter(|after| after.starts_with(char::is_whitespace));
+        let after_word = |word: &str| {
+            rest.strip_prefix(word)
+                .filter(|after| after.starts_with(char::is_whitespace))
+        };
+        if let Some(after) = after_word("@extensible") {
+            kept.push_str("@extensible\n");
+            rest = after.trim_start();
+            continue;
+        }
+        let next = after_word("@opaque")
+            .or_else(|| after_word("public(package)"))
+            .or_else(|| after_word("public"));
         match next {
             Some(after) => rest = after.trim_start(),
-            None => return rest.to_owned(),
+            None => {
+                kept.push_str(rest);
+                return kept;
+            }
         }
     }
 }

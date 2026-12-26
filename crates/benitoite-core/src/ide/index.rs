@@ -170,6 +170,9 @@ pub struct PreExpansionIndex {
     enclosing: BTreeMap<NodeId, Enclosing>,
     /// 呼び出し先が名前の式の呼び出しの、引数のラベル（呼び出しのノードの順）
     calls: BTreeMap<NodeId, CallLabels>,
+    /// 全ての呼び出しのノード → 括弧を剥がした呼び出し先の式のノード（呼び出し先が名前でない高階の呼び出し
+    /// `make()(1)` のエフェクトを、呼び出し先の式の関数の型から引くため）
+    callees: BTreeMap<NodeId, NodeId>,
     /// 関数・メソッド・操作・実装の中の関数の宣言のノード → 引数の宣言のノード（宣言の順）
     decl_params: BTreeMap<NodeId, Vec<NodeId>>,
     /// ファイルごとの式の位置（始まりの順）。篩型の述語の中の式は持たない（型検査が式の型を残さない）。
@@ -270,6 +273,7 @@ impl PreExpansionIndex {
             roles: collector.roles,
             enclosing: collector.enclosing,
             calls: collector.calls,
+            callees: collector.callees,
             decl_params: collector.decl_params,
             exprs,
             bind_statements: collector.bind_statements,
@@ -345,6 +349,11 @@ impl PreExpansionIndex {
         self.calls.values()
     }
 
+    /// 呼び出しのノードの、括弧を剥がした呼び出し先の式のノード（名前の式でもそうでなくても）。
+    pub fn callee(&self, call: NodeId) -> Option<NodeId> {
+        self.callees.get(&call).copied()
+    }
+
     /// 関数・メソッド・操作・実装の中の関数の宣言のノードの、引数の宣言のノード。
     pub fn decl_params(&self, decl: NodeId) -> Option<&[NodeId]> {
         self.decl_params.get(&decl).map(Vec::as_slice)
@@ -391,6 +400,7 @@ struct Collector {
     roles: BTreeMap<NodeId, Role>,
     enclosing: BTreeMap<NodeId, Enclosing>,
     calls: BTreeMap<NodeId, CallLabels>,
+    callees: BTreeMap<NodeId, NodeId>,
     decl_params: BTreeMap<NodeId, Vec<NodeId>>,
     exprs: Vec<ExprSite>,
     bind_statements: BTreeMap<NodeId, NodeId>,
@@ -749,6 +759,8 @@ impl Collector {
                 }
             }
             Expr::Call(call) => {
+                self.callees
+                    .insert(call.id, without_parens(&call.callee).id());
                 // 呼び出し先が括弧を剥がした後で名前の式なら、その名前を呼び出しとして数え、ラベルを控える
                 match callee_name(&call.callee) {
                     Some(name) => {
@@ -955,6 +967,15 @@ fn syntax_name(expr: &Expr) -> &'static str {
         Expr::Handle(_) => "handle",
         Expr::Resume(_) => "resume",
     }
+}
+
+// 括弧を剥がした式。
+fn without_parens(expr: &Expr) -> &Expr {
+    let mut current = expr;
+    while let Expr::Paren(paren) = current {
+        current = &paren.inner;
+    }
+    current
 }
 
 // 呼び出し先の式が、括弧を剥がした後で名前の式ならその名前。

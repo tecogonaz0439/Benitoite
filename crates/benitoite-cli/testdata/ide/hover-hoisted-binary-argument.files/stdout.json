@@ -1,0 +1,56 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideHover",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "doc": null,
+      "effects": [],
+      "expression": {
+        "location": {
+          "end": {
+            "column": 26,
+            "line": 11,
+            "offset": 204
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 21,
+            "line": 11,
+            "offset": 199
+          }
+        },
+        "position": "main.bnt:11:21",
+        "syntax": "binary"
+      },
+      "predicate": "value | value = 1 + 2",
+      "symbol": null,
+      "type": "Integer{value | value = 1 + 2}",
+      "typeArguments": [],
+      "typeKnown": true,
+      "unknownKind": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:11:23",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

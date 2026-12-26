@@ -1,0 +1,7 @@
+import Lib.Geo
+
+function main() -> Unit
+  bind here <- SourceLocation.here()
+  bind s: Geo.Sq <- Geo.Sq(2)
+  bind bad <- 1 + "a"
+end function

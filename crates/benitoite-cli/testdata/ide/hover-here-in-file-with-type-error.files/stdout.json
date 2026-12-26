@@ -1,0 +1,128 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0401",
+      "helps": [
+        {
+          "edits": [],
+          "message": "convert the value with `Integer.toString`, or use string interpolation such as `\"${x}\"`"
+        }
+      ],
+      "kind": "check",
+      "message": "mismatched types",
+      "notes": [
+        "both operands of `+` must have the same type"
+      ],
+      "primary": {
+        "end": {
+          "column": 22,
+          "line": 6,
+          "offset": 128
+        },
+        "file": "main.bnt",
+        "label": "expected `Integer`, found `String`",
+        "start": {
+          "column": 19,
+          "line": 6,
+          "offset": 125
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideHover",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "doc": "The location of this zero-argument direct call. Cannot be stored, partially applied, or piped.",
+      "effects": [],
+      "expression": null,
+      "predicate": null,
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "The location of this zero-argument direct call. Cannot be stored, partially applied, or piped.",
+        "effects": [],
+        "file": "Benitoite/SourceLocation.bnt",
+        "kind": "builtinFunction",
+        "location": {
+          "end": {
+            "column": 21,
+            "line": 12,
+            "offset": 404
+          },
+          "file": "Benitoite/SourceLocation.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 12,
+            "offset": 400
+          }
+        },
+        "module": "Benitoite.Unofficial.SourceLocation",
+        "name": "here",
+        "opaque": false,
+        "position": "Benitoite/SourceLocation.bnt:12:17",
+        "qualifiedName": "Benitoite.Unofficial.SourceLocation.here",
+        "signature": "public function here() -> Location",
+        "visibility": "public"
+      },
+      "type": "function() -> Location",
+      "typeArguments": [],
+      "typeKnown": true,
+      "unknownKind": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:4:31",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "The location of this zero-argument direct call. Cannot be stored, partially applied, or piped.",
+      "effects": [],
+      "file": "Benitoite/SourceLocation.bnt",
+      "kind": "builtinFunction",
+      "location": {
+        "end": {
+          "column": 21,
+          "line": 12,
+          "offset": 404
+        },
+        "file": "Benitoite/SourceLocation.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 12,
+          "offset": 400
+        }
+      },
+      "module": "Benitoite.Unofficial.SourceLocation",
+      "name": "here",
+      "opaque": false,
+      "position": "Benitoite/SourceLocation.bnt:12:17",
+      "qualifiedName": "Benitoite.Unofficial.SourceLocation.here",
+      "signature": "public function here() -> Location",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "typecheck"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

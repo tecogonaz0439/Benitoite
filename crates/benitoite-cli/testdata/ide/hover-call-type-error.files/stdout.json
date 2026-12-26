@@ -1,0 +1,102 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0451",
+      "helps": [
+        {
+          "edits": [
+            {
+              "end": {
+                "column": 12,
+                "line": 8,
+                "offset": 190
+              },
+              "file": "main.bnt",
+              "replacement": "text",
+              "start": {
+                "column": 9,
+                "line": 8,
+                "offset": 187
+              }
+            }
+          ],
+          "message": "rename this label to `text`"
+        }
+      ],
+      "kind": "check",
+      "message": "this function has no parameter named `txt`",
+      "notes": [
+        "available parameters, in declaration order: `text`"
+      ],
+      "primary": {
+        "end": {
+          "column": 12,
+          "line": 8,
+          "offset": 190
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 9,
+          "line": 8,
+          "offset": 187
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideHover",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "doc": null,
+      "effects": [],
+      "expression": {
+        "location": {
+          "end": {
+            "column": 18,
+            "line": 8,
+            "offset": 196
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 3,
+            "line": 8,
+            "offset": 181
+          }
+        },
+        "position": "main.bnt:8:3",
+        "syntax": "call"
+      },
+      "predicate": null,
+      "symbol": null,
+      "type": null,
+      "typeArguments": [],
+      "typeKnown": false,
+      "unknownKind": "error"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:8:8",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "typecheck"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

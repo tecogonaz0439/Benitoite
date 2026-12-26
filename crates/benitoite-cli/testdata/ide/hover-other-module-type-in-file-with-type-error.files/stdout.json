@@ -1,0 +1,128 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0401",
+      "helps": [
+        {
+          "edits": [],
+          "message": "convert the value with `Integer.toString`, or use string interpolation such as `\"${x}\"`"
+        }
+      ],
+      "kind": "check",
+      "message": "mismatched types",
+      "notes": [
+        "both operands of `+` must have the same type"
+      ],
+      "primary": {
+        "end": {
+          "column": 22,
+          "line": 6,
+          "offset": 128
+        },
+        "file": "main.bnt",
+        "label": "expected `Integer`, found `String`",
+        "start": {
+          "column": 19,
+          "line": 6,
+          "offset": 125
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideHover",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "doc": "A square.",
+      "effects": [],
+      "expression": null,
+      "predicate": null,
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "A square.",
+        "effects": null,
+        "file": "Lib/Geo.bnt",
+        "kind": "data",
+        "location": {
+          "end": {
+            "column": 15,
+            "line": 2,
+            "offset": 28
+          },
+          "file": "Lib/Geo.bnt",
+          "label": "",
+          "start": {
+            "column": 13,
+            "line": 2,
+            "offset": 26
+          }
+        },
+        "module": "Lib.Geo",
+        "name": "Sq",
+        "opaque": false,
+        "position": "Lib/Geo.bnt:2:13",
+        "qualifiedName": "Lib.Geo.Sq",
+        "signature": "public data Sq\n  Sq(Integer)\nend data",
+        "visibility": "public"
+      },
+      "type": null,
+      "typeArguments": [],
+      "typeKnown": true,
+      "unknownKind": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:5:15",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "A square.",
+      "effects": null,
+      "file": "Lib/Geo.bnt",
+      "kind": "data",
+      "location": {
+        "end": {
+          "column": 15,
+          "line": 2,
+          "offset": 28
+        },
+        "file": "Lib/Geo.bnt",
+        "label": "",
+        "start": {
+          "column": 13,
+          "line": 2,
+          "offset": 26
+        }
+      },
+      "module": "Lib.Geo",
+      "name": "Sq",
+      "opaque": false,
+      "position": "Lib/Geo.bnt:2:13",
+      "qualifiedName": "Lib.Geo.Sq",
+      "signature": "public data Sq\n  Sq(Integer)\nend data",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "typecheck"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

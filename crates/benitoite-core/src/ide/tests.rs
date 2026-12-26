@@ -621,6 +621,62 @@ end function
     }
 
     #[test]
+    fn hoisted_arguments_stay_in_the_index_at_their_positions() {
+        // 結果型が引数を読む `keep` の値でない引数（呼び出し `three()` と二項の式 `1 + 2`）は、隠れた局所の
+        // 束縛へ出る。展開の前の索引は、その位置に隠れた束縛の名前でなく元の式を持ち、元の式の型は型検査の
+        // 表にある（`hover` が元の式の型を示すため）
+        let source = "function keep(x: Integer) -> Integer{r | r = x}
+  return x
+end function
+
+function three() -> Integer
+  return 3
+end function
+
+function main() -> Unit
+  bind y <- keep(x: three())
+  bind z <- keep(x: 1 + 2)
+end function
+";
+        let result = same_with_and_without_switch(source);
+        let index = result.ide.as_ref().unwrap().index.as_ref().unwrap();
+        let program = result.program.as_ref().unwrap();
+        let hidden = program
+            .resolved
+            .bindings
+            .iter()
+            .filter(|(_, binding)| {
+                binding
+                    .name
+                    .starts_with(crate::pipeline::hoist::HIDDEN_PREFIX)
+            })
+            .count();
+        assert_eq!(hidden, 2);
+        let file = result.entry.unwrap();
+        let names = crate::types::TyNames {
+            bindings: &program.resolved.bindings,
+            adts: &program.types.adts,
+            effects: &program.types.effects,
+            type_params: &[],
+            effect_params: &[],
+            range_params: &[],
+            clause_ranges: &[],
+        };
+        // 呼び出しの括弧と二項の式の演算子の位置で引く
+        let cases = [
+            ("three()", 5, "call", "Integer"),
+            ("1 + 2", 2, "binary", "Integer"),
+        ];
+        for (text, offset, syntax, ty) in cases {
+            let at = u32::try_from(source.rfind(text).unwrap() + offset).unwrap();
+            let site = index.expr_at(file, crate::base::BytePos(at)).unwrap();
+            assert_eq!(site.syntax, syntax, "{text}");
+            let found = program.types.expr_types.get(site.node).unwrap();
+            assert_eq!(found.base().show(&names), ty, "{text}");
+        }
+    }
+
+    #[test]
     fn syntax_errors_keep_the_recovered_ast() {
         let result = same_with_and_without_switch(
             "function count( -> Integer

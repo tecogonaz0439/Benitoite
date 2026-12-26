@@ -1028,3 +1028,29 @@ fn the_note_on_stopped_programs_is_singular_for_one_program() {
         format!("note: 2 of 3 programs {tail}")
     );
 }
+
+#[test]
+fn the_hover_head_drops_the_visibility_after_the_extensible_line() {
+    use super::hover::without_visibility;
+    assert_eq!(
+        without_visibility("@extensible\npublic data Shape\n  Circle(Integer)\nend data"),
+        "@extensible\ndata Shape\n  Circle(Integer)\nend data"
+    );
+    assert_eq!(
+        without_visibility("@extensible\npublic(package) record Point\n  x: Integer\nend record"),
+        "@extensible\nrecord Point\n  x: Integer\nend record"
+    );
+    assert_eq!(
+        without_visibility("@opaque\npublic data Money\n  Money(Integer)\nend data"),
+        "data Money\n  Money(Integer)\nend data"
+    );
+    assert_eq!(
+        without_visibility("public function f() -> Integer"),
+        "function f() -> Integer"
+    );
+    // 公開の水準の語で始まる名前は語として除かない
+    assert_eq!(
+        without_visibility("function publicName() -> Integer"),
+        "function publicName() -> Integer"
+    );
+}

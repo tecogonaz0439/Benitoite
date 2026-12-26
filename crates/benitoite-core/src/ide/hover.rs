@@ -57,14 +57,17 @@ pub struct Hover {
     pub expression: Option<HoverExpression>,
     pub ty: HoverType,
     pub type_arguments: Vec<HoverTypeArgument>,
-    /// 宣言か式のエフェクトの正規の名前。関数の型の値と呼び出しとラムダだけが持つ
-    pub effects: Vec<String>,
+    /// 宣言か式のエフェクトの正規の名前。関数の型の値と呼び出しとラムダで、エフェクトが決まったときだけ
+    /// `Some`（空ならエフェクトが無い）。型が決まらないか型検査まで進まなかったとき、呼び出し先の関数の型を
+    /// 引けないときは `None`（テキストは `effects:` の行を出さない）
+    pub effects: Option<Vec<String>>,
     /// 型の一番外の篩の述語（`v | 0 <= v`）
     pub predicate: Option<String>,
     pub doc: Option<String>,
     /// 局所の束縛の種類
     pub local: Option<LocalKind>,
-    /// 型を引いたプログラムの番号（`stage` と `diagnostics` に使う）
+    /// 答えに使うプログラムの番号（`stage`・`complete`・`diagnostics` に使う）。位置の形の対象では
+    /// 対象のファイルの正のプログラム、名前の形の対象では宣言を読んだ正のプログラム
     pub snapshot: usize,
 }
 
@@ -81,7 +84,7 @@ pub fn symbol_hover(
         expression: None,
         ty: HoverType::Unchecked,
         type_arguments: Vec::new(),
-        effects: Vec::new(),
+        effects: None,
         predicate: None,
         doc: symbol.doc.clone(),
         local: None,
@@ -106,6 +109,16 @@ pub fn symbol_hover(
     hover
 }
 
+/// ファイル `key` を読んだプログラムのうち正とするプログラム（[`program_for_file`]）の番号。位置の形の対象の
+/// 答えに使うプログラムである（設計書の「答えに使うプログラム」。宣言の型を別のプログラムから引いたときも、
+/// `stage`・`complete`・`diagnostics` はこのプログラムから取る）。
+pub fn file_program(snapshots: &[Snapshot], key: &str, module_file: bool) -> Option<usize> {
+    let snapshot = program_for_file(snapshots, key, module_file)?;
+    snapshots
+        .iter()
+        .position(|other| std::ptr::eq(other, snapshot))
+}
+
 /// 位置の形の対象（列あり）が名前に当たったときの、プログラムの番号と名前の位置。名前に当たらなければ `None`。
 pub fn name_site(
     snapshots: &[Snapshot],
@@ -114,10 +127,8 @@ pub fn name_site(
     line: u32,
     column: u32,
 ) -> Option<(usize, NameSite)> {
-    let snapshot = program_for_file(snapshots, key, module_file)?;
-    let number = snapshots
-        .iter()
-        .position(|other| std::ptr::eq(other, snapshot))?;
+    let number = file_program(snapshots, key, module_file)?;
+    let snapshot = snapshots.get(number)?;
     match resolve_position(snapshot, key, line, Some(column)) {
         PositionResolution::Name { site, .. } => Some((number, site)),
         PositionResolution::NoName
@@ -135,10 +146,8 @@ pub fn expression_hover(
     line: u32,
     column: u32,
 ) -> Option<Hover> {
-    let snapshot = program_for_file(snapshots, key, module_file)?;
-    let number = snapshots
-        .iter()
-        .position(|other| std::ptr::eq(other, snapshot))?;
+    let number = file_program(snapshots, key, module_file)?;
+    let snapshot = snapshots.get(number)?;
     let source = snapshot.source(key)?;
     let file = snapshot.files.get(key).copied()?;
     let (index, resolved, types) = tables(snapshot)?;
@@ -152,7 +161,7 @@ pub fn expression_hover(
         }),
         ty: HoverType::Unchecked,
         type_arguments: Vec::new(),
-        effects: Vec::new(),
+        effects: None,
         predicate: None,
         doc: None,
         local: None,
@@ -176,24 +185,35 @@ pub fn expression_hover(
     let qualified = |effect: BindingId| qualified_name(snapshots, number, effect);
     match site.syntax {
         "call" => {
-            // 呼び出し先が名前の式なら、その名前の具体化（型引数）と、具体化した関数の型のエフェクト
+            // 呼び出し先の式（括弧を剥がした式）が名前なら、その名前の具体化（型引数）を示す
             if let Some(callee) = index
                 .calls()
                 .find(|call| call.call == site.node)
                 .map(|call| call.callee)
             {
                 hover.type_arguments = type_arguments(resolved, types, callee, &names);
-                if types.ide_unknown_types.get(callee).is_none()
-                    && let Some(Ty::Fn(function)) = types.expr_types.get(callee)
-                {
-                    hover.effects =
-                        super::declaration::effect_set_names(&function.effects, &names, qualified);
-                }
+            }
+            // エフェクトは、呼び出しの型が決まり、呼び出し先の式（名前でない高階の呼び出し `make()(1)` の
+            // `make()` も含む）の型が決まった関数の型のときだけ、その関数の型から示す
+            if matches!(hover.ty, HoverType::Known(_))
+                && let Some(callee) = index.callee(site.node)
+                && types.ide_unknown_types.get(callee).is_none()
+                && let Some(Ty::Fn(function)) = types.expr_types.get(callee)
+            {
+                hover.effects = Some(super::declaration::effect_set_names(
+                    &function.effects,
+                    &names,
+                    qualified,
+                ));
             }
         }
         "lambda" => {
-            if let Some(effects) = types.lambda_effects.get(site.node) {
-                hover.effects = super::declaration::effect_set_names(effects, &names, qualified);
+            if matches!(hover.ty, HoverType::Known(_))
+                && let Some(effects) = types.lambda_effects.get(site.node)
+            {
+                hover.effects = Some(super::declaration::effect_set_names(
+                    effects, &names, qualified,
+                ));
             }
         }
         _ => {}
@@ -229,10 +249,11 @@ fn use_site_type(
             Some(ty) => {
                 hover.predicate = predicate(ty, &names);
                 if let Ty::Fn(function) = ty {
-                    hover.effects =
-                        super::declaration::effect_set_names(&function.effects, &names, |effect| {
-                            qualified_name(snapshots, number, effect)
-                        });
+                    hover.effects = Some(super::declaration::effect_set_names(
+                        &function.effects,
+                        &names,
+                        |effect| qualified_name(snapshots, number, effect),
+                    ));
                 }
                 HoverType::Known(ty.show(&names))
             }
@@ -273,10 +294,11 @@ fn local_type(snapshots: &[Snapshot], best: &Candidate, hover: &mut Hover) {
     let set = |hover: &mut Hover, ty: &Ty, names: &TyNames<'_>| {
         hover.predicate = predicate(ty, names);
         if let Ty::Fn(function) = ty {
-            hover.effects =
-                super::declaration::effect_set_names(&function.effects, names, |effect| {
-                    qualified_name(snapshots, best.snapshot, effect)
-                });
+            hover.effects = Some(super::declaration::effect_set_names(
+                &function.effects,
+                names,
+                |effect| qualified_name(snapshots, best.snapshot, effect),
+            ));
         }
         hover.ty = HoverType::Known(ty.show(names));
     };
@@ -344,9 +366,11 @@ fn declared_type(
     };
     hover.predicate = predicate(&ty, &names);
     if let Ty::Fn(function) = &ty {
-        hover.effects = super::declaration::effect_set_names(&function.effects, &names, |effect| {
-            qualified_name(snapshots, best.snapshot, effect)
-        });
+        hover.effects = Some(super::declaration::effect_set_names(
+            &function.effects,
+            &names,
+            |effect| qualified_name(snapshots, best.snapshot, effect),
+        ));
     }
     hover.ty = HoverType::Known(ty.show(&names));
 }

@@ -1,0 +1,97 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideHover",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "doc": "Shapes.",
+      "effects": [],
+      "expression": null,
+      "predicate": null,
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Shapes.",
+        "effects": null,
+        "file": "Lib/Shapes.bnt",
+        "kind": "data",
+        "location": {
+          "end": {
+            "column": 18,
+            "line": 3,
+            "offset": 41
+          },
+          "file": "Lib/Shapes.bnt",
+          "label": "",
+          "start": {
+            "column": 13,
+            "line": 3,
+            "offset": 36
+          }
+        },
+        "module": "Lib.Shapes",
+        "name": "Shape",
+        "opaque": false,
+        "position": "Lib/Shapes.bnt:3:13",
+        "qualifiedName": "Lib.Shapes.Shape",
+        "signature": "@extensible\npublic data Shape\n  Circle(Integer)\n  Square(Integer)\nend data",
+        "visibility": "public"
+      },
+      "type": null,
+      "typeArguments": [],
+      "typeKnown": true,
+      "unknownKind": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "Lib/Shapes.bnt:3:13",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Shapes.",
+      "effects": null,
+      "file": "Lib/Shapes.bnt",
+      "kind": "data",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 3,
+          "offset": 41
+        },
+        "file": "Lib/Shapes.bnt",
+        "label": "",
+        "start": {
+          "column": 13,
+          "line": 3,
+          "offset": 36
+        }
+      },
+      "module": "Lib.Shapes",
+      "name": "Shape",
+      "opaque": false,
+      "position": "Lib/Shapes.bnt:3:13",
+      "qualifiedName": "Lib.Shapes.Shape",
+      "signature": "@extensible\npublic data Shape\n  Circle(Integer)\n  Square(Integer)\nend data",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}
