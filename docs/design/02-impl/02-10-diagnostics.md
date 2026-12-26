@@ -541,6 +541,10 @@ Implementation limits (`L` codes) indicate that a program is not erroneous but c
 
 [Provisional] Runtime error reports for failing tests are built from the same internal representation as runtime error reports in this chapter. Text and JSON Lines formats for per-test results are specified in [User program testing](../06-tooling/06-04-test-runner.md).
 
+### Diagnostics in `ide` reports
+
+[Decision] `benitoite ide` ("`ide` command line" in [CLI](../06-tooling/06-01-cli.md)) reports the diagnostics of the programs it checked in the text and JSON formats of this chapter. The `diagnostics` operation adds to each JSON diagnostic the programs that report it (`entries`, display paths, with `null` for the hidden entry of the module files), the key of its file (`fileKey`), and `relocatedFrom` (`"workspaceEntry"` when a diagnostic of the hidden entry's `import` line was moved to the start of the imported module file, otherwise `null`). The errors and warnings of `ide` itself (a target not found, a refused rename, a skipped file, and so on) are not diagnostics and have no diagnostic codes: they are reported as `messages` with a string `kind`, and their text form is `error(<kind>): ...` or `warning(<kind>): ...` with notes and help lines drawn as in "Text format". Rationale: Diagnostic codes are a contract of the language's checks shared by every subcommand; failures of a query tool would otherwise enter that contract and the generated diagnostic reference.
+
 ### Diagnostics for package commands
 
 [Decision] Precondition errors of `benitoite package` commands and malformed records written by those commands belong to the packages-and-dependencies category, while file write failures use `E0126`. Where a pre-edit location is known, that alias or entry is the primary span. Malformed `effects` records (`E0929`) are also reported by the parser during normal loading ("Diagnostics from syntax rules" in [Lexer and parser](02-03-frontend.md)).

@@ -58,6 +58,17 @@ To include documentation examples, keep `--doc` on both the inspection and execu
 
 To find where a script spends time or memory, add `--profiler-output=<path>` to `run`, executing `test`, or `check`, and read [Profiling](references/inspection.md#profiling).
 
+## Working in existing code
+
+`benitoite ide` answers questions about a workspace without running it. Read [Exploring and renaming code](references/navigation.md) before using it.
+
+- Before opening files and searching text, use `benitoite ide outline` and `benitoite ide doc`. Confirm with `doc` that a function exists before calling it.
+- Before changing a declaration, find its uses with `benitoite ide references`. To rename, do not edit text: preview with `benitoite ide rename <target> <new-name>`, then write with `--apply --expect=<previewId>`.
+- After rewriting, run `benitoite check` (or `test --check` for tests) as usual.
+- Check modules without `main` and test files together with `benitoite ide diagnostics`.
+- For the cause of E0474 or E0475, use `benitoite ide obligations <function>`. To remove an effect, find where it comes from with `benitoite ide effects --effect=<name>`.
+- An answer with `complete: false` is partial: do not conclude from it that a name is unused.
+
 ## Before running
 
 The harness must read `intervalAnalysis` on inspection reports and targets separately from `complete`. Its `basis: "localIntervals"` and `coverage: "all"`, `"some"`, or `"none"` describe the range of local interval analysis and do not participate in report acceptance. Keep the acceptance rules below; no warnings does not mean safe, even with `all`. For counts, budget stops, usage, and aggregation, see [Local interval analysis](references/inspection.md#local-interval-analysis).
@@ -307,6 +318,7 @@ Read these when you need them:
 |---|---|
 | `references/idioms.md` | Writing a common task: files, JSON, CSV, external commands, arguments, HTTP, collections, records, tests, numeric conversions, and WASM/WIT declarations. |
 | `references/inspection.md` | Integrating a harness or interpreting inspection reports, build information, effect limits, test summaries, and embedded Skill queries. |
+| `references/navigation.md` | Exploring, checking, or renaming code of a workspace with `benitoite ide`. |
 | `references/common-mistakes.md` | A diagnostic comes from a habit of another language (`let`, braces, `==`, missing imports). |
 | `references/language-comparison.md` | You know how to write something in Python, JavaScript, or Rust and need the Benitoite form. |
 | `references/diagnostics.md` | A diagnostic code (`E0201`, `W0501`, ...) is unclear. |

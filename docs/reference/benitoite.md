@@ -97,6 +97,7 @@ benitoite --licenses
 | `fmt` | Rewrites the given files, or all `.bnt` files under the given directories, in the standard layout. See [Formatting](#17-formatting). |
 | `skill` | Installs or removes the bundled Agent Skill, or lists and retrieves its embedded documents without installing them. See [Installing Benitoite](install.md#3-install-the-agent-skill). |
 | `package` | Experimental. Adds, updates, or moves local dependency declarations. See [The package commands](#the-package-commands). |
+| `ide` | Answers questions about the code of a directory without running it, and renames names with a checked diff. See [Exploring code with `ide`](#exploring-code-with-ide). |
 | `--help` | Prints the usage. |
 | `--version` | Prints the version of `benitoite` on the first line (`benitoite 0.0.15`) and the Unicode version used by character functions on the second line (`Unicode 17.0.0`). |
 | `--version=json` | Prints version, build, and supported-format information as one JSON object. It must be the first argument and accepts no following arguments. |
@@ -216,7 +217,16 @@ Use `benitoite --version=json` to discover the formats that an executable suppor
     "importRoot": [1],
     "httpProxy": [1],
     "runProfile": [1],
-    "checkProfile": [1]
+    "checkProfile": [1],
+    "ideOutline": [1],
+    "ideDefinition": [1],
+    "ideReferences": [1],
+    "ideHover": [1],
+    "ideDoc": [1],
+    "ideDiagnostics": [1],
+    "ideEffects": [1],
+    "ideObligations": [1],
+    "ideRename": [1]
   },
   "loaderEnvironment": {
     "schemaVersion": 1,
@@ -233,7 +243,7 @@ Use `benitoite --version=json` to discover the formats that an executable suppor
 
 `build.commit` is a full lowercase hexadecimal Git object ID or `null`. `build.dirty` is a boolean or `null`; `null` means unknown, not a clean tree. Dirty state is not collected automatically: an unspecified build input gives `provenance.dirty: "notCollected"`. An explicit build input, including an explicit unknown value, gives `"environment"`. Commit provenance is `"environment"`, `"git"`, or `"unknown"`. These are values embedded at build time, not observations of the runtime environment. See [Build information](install.md#build-information) for inputs, monitoring limits, and when to rebuild.
 
-`diagnostics: [1]` and version 1 of `testResults` refer to the existing JSON Lines formats, including `kind: "die"`, `code: null`, and test `failure.die`. Those lines have no added `schemaVersion` or initial version record. `checkReport` and `testCheckReport` describe the single-object reports below. `effectLimit` versions the option syntax, set comparison, and `E0512` contract; it is not an output object. `loaderEnvironment` describes the [explicit environment restriction](#io-and-network-behavior). `skillList` and `skillDocument` describe [embedded Skill queries](install.md#read-the-skill-without-installing-it). `sourcePaths` means that a module under the root directory is shown as the root's display name joined with the module's path relative to the root, so within one invocation the same module has the same display path from every entry point that shares that root. `importRoot` means that `check`, `test`, `test --check`, and `run` accept `--root=<directory>` and treat the file as a project entry rooted there; the root's `package.bnt`, the `project` entry form, and display paths built from the `--root` text apply. `httpProxy` means that `run` and executing `test` accept `--http-proxy=<URL>` and send every HTTP client connection through that proxy, as described in [section 2](#2-the-command-line). `runProfile` and `checkProfile` describe the run and check profiles written by `--profiler-output` ([Profiling](#profiling)); version 1 also covers the `--profiler-` options and folded stacks.
+`diagnostics: [1]` and version 1 of `testResults` refer to the existing JSON Lines formats, including `kind: "die"`, `code: null`, and test `failure.die`. Those lines have no added `schemaVersion` or initial version record. `checkReport` and `testCheckReport` describe the single-object reports below. `effectLimit` versions the option syntax, set comparison, and `E0512` contract; it is not an output object. `loaderEnvironment` describes the [explicit environment restriction](#io-and-network-behavior). `skillList` and `skillDocument` describe [embedded Skill queries](install.md#read-the-skill-without-installing-it). `sourcePaths` means that a module under the root directory is shown as the root's display name joined with the module's path relative to the root, so within one invocation the same module has the same display path from every entry point that shares that root. `importRoot` means that `check`, `test`, `test --check`, and `run` accept `--root=<directory>` and treat the file as a project entry rooted there; the root's `package.bnt`, the `project` entry form, and display paths built from the `--root` text apply. `httpProxy` means that `run` and executing `test` accept `--http-proxy=<URL>` and send every HTTP client connection through that proxy, as described in [section 2](#2-the-command-line). `runProfile` and `checkProfile` describe the run and check profiles written by `--profiler-output` ([Profiling](#profiling)); version 1 also covers the `--profiler-` options and folded stacks. The `ide` format names describe the JSON reports of the `benitoite ide` operations ([Exploring code with `ide`](#exploring-code-with-ide)).
 
 Removing fields or changing their types, required presence, or meaning changes the corresponding format version, as does adding a classification that requires a new interpretation of success. An optional field that can be ignored without changing the meaning may be added within the same format version. Treat unknown formats, statuses, and effect names as unsupported, not as success or an empty effect set.
 
@@ -366,6 +376,91 @@ The newly checked declared upper bound must be a subset of the supplied set; ext
 `run` compiles the same checked program whose contract was compared. With an effect limit, `test` prepares every entry, compares every selected test's contract (including `Assert.Check`), and finishes compilation and execution preparation for all entries before any test starts. If any entry fails preparation, none run. See [Tests](#16-tests) for the resulting summary. Without the option, executing tests retain their usual per-file preparation and execution.
 
 This is a static contract comparison. It neither fixes the source after inspection nor restricts operations at runtime. Changes that keep `File.Write` but alter its path or contents, or keep `Process.Run` but change the command, still fit the same set. Different test entries may also observe different dependency contents if files change between preparations; there is no single snapshot of all inputs. Use the harness or OS sandbox to restrict actual operations and resources.
+
+### Exploring code with `ide`
+
+`benitoite ide <operation>` answers questions about the code under a directory (the *workspace*, `--root=<dir>`, default: the working directory) without running it. It reads every `.bnt` file there as `test` collects them, checks module files (`Lib/Price.bnt`, named `Lib.Price`) together and every other file as its own entry, and does not require `main`. Only `rename --apply` writes files.
+
+| Operation | Answer |
+|---|---|
+| `outline [<path>\|<module>\|<dir>]...` | Top-level declarations, one per line (`--references` adds reference counts) |
+| `doc [<query>...]` | Signatures and doc comments of modules and declarations; `''` lists modules, `*` globs search names |
+| `definition <target>` | The declaration with its doc comment |
+| `references <target>` | Every use of a binding, with its role and enclosing declaration |
+| `hover <target>` | Kind, type, effects, and doc comment at a position |
+| `diagnostics [<path>...]` | Diagnostics of the whole workspace, including files without `main` |
+| `effects [<target>]` | Where each effect of a function comes from (`--effect=<name>`, `--depth=<n>`) |
+| `obligations <target>` | Refinement obligations with facts and verdicts (`--failed`) |
+| `rename <target> <new-name>` | A checked diff that renames a binding; `--apply --expect=<previewId>` writes it |
+
+A target is a position (`Lib/Price.bnt:9:17` or `Lib/Price.bnt:9`) or a name (`Lib.Price.total`, `Price.total`, `List.map`, `Shape.Circle`, `Describe[Integer].describe`, or a top-level name such as `total`). Local bindings are targeted by position. Every result carries a `path:line:column` position that can be passed as the next target. With `--format=json`, each operation writes one JSON object whose `kind` is the format name listed in `formats` (`ideOutline` and so on), with `status` (`ok`, `queryError`, `checkError`, `usageError`, or `internalError`), `complete`, `stage`, `results`, `diagnostics`, and `messages`. When a program stops at an error, the answer is partial and `complete` is `false`: an empty partial answer does not mean that a name is unused. Errors of `ide` itself, such as `notFound` or `unrenamable`, are not diagnostic codes; they are reported as `error(<kind>): ...` and in `messages`. The exit status is 0 for `ok`, 2 for query, check, and usage errors and for a write failure, 3 for an internal error, and 1 when writing standard output fails.
+
+`rename` rewrites the declaration, every use, and the argument labels of calls, checks the rewritten workspace in memory, and compares what each name refers to before and after. It refuses bindings whose names are part of a contract, such as lambda parameters, parameters of type-class methods, and functions inside `implement`. Mentions in comments and strings are listed, not rewritten. Without `--apply` it writes nothing; `--apply` writes only when the workspace has no errors and both checks pass, and `--expect` refuses the rename when the edits differ from the preview:
+
+The example uses a workspace with two files. `main.bnt`:
+
+```text
+import Benitoite.Unofficial.IO.Console
+import Lib.Price
+
+function main() -> Unit uses Console.Write
+  bind total <- Price.total(prices: [120, 80], rate: 10)
+  Console.writeLine("total: ${total}")
+end function
+```
+
+`Lib/Price.bnt`:
+
+```text
+//! Price calculations.
+
+/// Adds tax to a price. `rate` is a percentage.
+public function withTax(price: Integer{v | 0 <= v}, rate: Integer{r | 0 <= r and r <= 100}) -> Integer
+  return price + price * rate div 100
+end function
+
+/// Sums prices after tax.
+public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer
+  return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: rate))
+end function
+```
+
+```text
+$ benitoite ide references Lib.Price.withTax
+1 reference to function `Lib.Price.withTax` (declared at Lib/Price.bnt:4:17)
+
+Lib/Price.bnt:10:79  in Lib.Price.total  (call)
+  10 |   return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: rate))
+     |                                                                               ^^^^^^^
+$ benitoite ide rename Lib/Price.bnt:9:58 taxRate
+--- a/Lib/Price.bnt
++++ b/Lib/Price.bnt
+@@ -6,6 +6,6 @@
+ end function
+
+ /// Sums prices after tax.
+-public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer
+-  return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: rate))
++public function total(prices: List[Integer{v | 0 <= v}], taxRate: Integer{r | 0 <= r and r <= 100}) -> Integer
++  return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: taxRate))
+ end function
+--- a/main.bnt
++++ b/main.bnt
+@@ -2,6 +2,6 @@
+ import Lib.Price
+
+ function main() -> Unit uses Console.Write
+-  bind total <- Price.total(prices: [120, 80], rate: 10)
++  bind total <- Price.total(prices: [120, 80], taxRate: 10)
+   Console.writeLine("total: ${total}")
+ end function
+= 3 edits in 2 files; check after rename: ok; references preserved: ok
+= 1 mention in comments and strings left unchanged: Lib/Price.bnt:3:27
+= warning(publicRenamed): renamed a parameter of the `public` function `Lib.Price.total`; users outside the workspace are not checked
+= not applied (run again with --apply --expect=sha256:6c8b43ce3a181fd08e686a46ba95d1288bcae71d6b07e6fb812d9efa9b0162bf)
+```
+
+The guarantee covers the workspace that `ide` read: after renaming a `public` name, update users in other workspaces. Before writing, `rename` reads every file again and stops if any file was added, removed, or changed; it writes through temporary files and restores replaced files if a later replacement fails.
 
 ## 3. Program structure
 

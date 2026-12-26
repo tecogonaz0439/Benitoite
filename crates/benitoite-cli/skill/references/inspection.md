@@ -18,6 +18,8 @@ In an `ideObligations` report, an empty `results` does not by itself mean that t
 
 In an `ide` report with `status: "checkError"`, a message of `kind: "checkStopped"` means that the check stopped before the stage that the answer needs, such as at a syntax error; it is not `notFound`, so fix the errors that `benitoite ide diagnostics` shows and ask again.
 
+The common fields, results, and `messages` of the `ide` formats are described in [Exploring and renaming code](navigation.md).
+
 Build fields are `commit`, `dirty`, `target`, and `provenance: {commit, dirty}`. A missing commit is `null`; dirty is a boolean or `null`, where `null` means unknown. Dirty state is not collected automatically: an omitted build input has provenance `notCollected`. Explicit build-time `BENITOITE_BUILD_COMMIT` (a full 40- or 64-digit hexadecimal ID or `unknown`) and `BENITOITE_BUILD_DIRTY` (`true`, `false`, or `unknown`) take precedence independently and have provenance `environment`. Otherwise commit lookup uses Git when available, with provenance `git` or `unknown`; the target comes from Cargo. Runtime environment changes do not change embedded information.
 
 Automatic commit lookup monitors existing HEAD, branch ref, packed-refs, and HEAD reflog files, not the index or working files. Changes outside those monitored files can go unnoticed. Change an explicit build input or clean-build the package to recollect information when needed. A build's commit and dirty values neither prove its complete source identity nor attest to executable trust.

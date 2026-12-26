@@ -1,6 +1,6 @@
 # Benitoite 言語リファレンス
 
-> この文書は、[英語版](../../reference/benitoite.md)（`docs/reference/benitoite.md`）の日本語の訳である。訳の元: 英語版 `docs/reference/benitoite.md`（blob `b4885373da4fbe7734f128c5b600fcaea10fcd67`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../reference/benitoite.md)（`docs/reference/benitoite.md`）の日本語の訳である。訳の元: 英語版 `docs/reference/benitoite.md`（blob `a7f8a7063675608efcda354b1d39629557a17f22`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 <!--
 このファイルのコードの例の検査の方法（crates/benitoite-cli/tests/reference_examples.rs）:
@@ -100,6 +100,7 @@ benitoite --licenses
 | `fmt` | 指定したファイル、または指定したディレクトリの下のすべての `.bnt` ファイルを、標準の配置に書き換える。[17. 整形](#17-整形)を参照する。 |
 | `skill` | 同梱の Agent Skill をインストール・削除する。または、インストールせずに埋め込み文書の一覧を取得し、本文を取り出す。[Benitoite のインストール](install.md#3-agent-skill-をインストールする)を参照する。 |
 | `package` | 実験的な機能。局所の依存の宣言を追加・更新・移動する。[パッケージのコマンド](#パッケージのコマンド)を参照する。 |
+| `ide` | ディレクトリのコードについての問いに、それを実行せずに答え、検査した差分で名前を変える。[`ide` でコードを調べる](#ide-でコードを調べる)を参照する。 |
 | `--help` | 使い方を出力する。 |
 | `--version` | 1 行目に `benitoite` の版（`benitoite 0.0.15`）を、2 行目に文字の関数が使う Unicode の版（`Unicode 17.0.0`）を出力する。 |
 | `--version=json` | 版・ビルド・対応する形式の情報を一つの JSON オブジェクトとして出力する。最初の引数でなければならず、後続の引数は受け付けない。 |
@@ -219,7 +220,16 @@ benitoite run --profiler-output=p.folded --profiler-format=folded main.bnt
     "importRoot": [1],
     "httpProxy": [1],
     "runProfile": [1],
-    "checkProfile": [1]
+    "checkProfile": [1],
+    "ideOutline": [1],
+    "ideDefinition": [1],
+    "ideReferences": [1],
+    "ideHover": [1],
+    "ideDoc": [1],
+    "ideDiagnostics": [1],
+    "ideEffects": [1],
+    "ideObligations": [1],
+    "ideRename": [1]
   },
   "loaderEnvironment": {
     "schemaVersion": 1,
@@ -236,7 +246,7 @@ benitoite run --profiler-output=p.folded --profiler-format=folded main.bnt
 
 `build.commit` は、Git オブジェクト ID の小文字の十六進文字列（省略しないもの）か `null` である。`build.dirty` は真偽値か `null` であり、`null` は不明を意味する。作業ツリーに変更がないという意味ではない。dirty の状態は自動では採取しない。ビルドの入力を省くと `provenance.dirty: "notCollected"` になる。不明を明示した場合を含め、入力を明示すると `"environment"` になる。コミットの由来は `"environment"`、`"git"`、`"unknown"` のいずれかである。これらはビルド時に埋め込んだ値であり、実行時の環境を観測した値ではない。入力・監視の限界・再ビルドの条件は、[ビルド情報](install.md#ビルド情報)を参照する。
 
-`diagnostics: [1]` と `testResults` の版 1 は、`kind: "die"`、`code: null`、テストの `failure.die` を含む既存の JSON Lines 形式を指す。これらの行に `schemaVersion` や最初の版の行は追加しない。`checkReport` と `testCheckReport` は、後述する単一オブジェクトの報告を表す。`effectLimit` は、オプションの構文・集合の比較・`E0512` の契約の版であり、出力オブジェクトではない。`loaderEnvironment` は[明示した環境変数の制約](#io-とネットワークの振る舞い)を表す。`skillList` と `skillDocument` は、[埋め込み Skill の問い合わせ](install.md#インストールせずに-skill-を読む)を表す。`sourcePaths` は、ルートディレクトリ（root directory）の下のモジュール（module）を、ルートディレクトリの表示名にルートディレクトリからの相対パスをつないだパスで示し、一回の起動の中では、同じルートディレクトリを持つどの入口（entry point）から取り込んでも、同じモジュール（module）が同じ表示のパス（display path）になることを表す。`importRoot` は、`check`・`test`・`test --check`・`run` が `--root=<ディレクトリ>` を受け付け、ファイルを、そのディレクトリをルートディレクトリ（root directory）とするプロジェクトの入口（project entry）として扱うことを表す。ルートディレクトリの `package.bnt`、`project` の入口の形（entry form）、`--root` に書いた文字列から作る表示のパス（display path）を使う。`httpProxy` は、`run` と実行する `test` が `--http-proxy=<URL>` を受け付け、すべての HTTP のクライアントの接続をその proxy に通すことを表す。詳細は[第 2 節](#2-コマンドライン)で定める。`runProfile` と `checkProfile` は、`--profiler-output` が書く実行のプロファイルと検査のプロファイルを表す（[プロファイリング](#プロファイリング)）。版 1 は `--profiler-` のオプションと folded stacks も含む。
+`diagnostics: [1]` と `testResults` の版 1 は、`kind: "die"`、`code: null`、テストの `failure.die` を含む既存の JSON Lines 形式を指す。これらの行に `schemaVersion` や最初の版の行は追加しない。`checkReport` と `testCheckReport` は、後述する単一オブジェクトの報告を表す。`effectLimit` は、オプションの構文・集合の比較・`E0512` の契約の版であり、出力オブジェクトではない。`loaderEnvironment` は[明示した環境変数の制約](#io-とネットワークの振る舞い)を表す。`skillList` と `skillDocument` は、[埋め込み Skill の問い合わせ](install.md#インストールせずに-skill-を読む)を表す。`sourcePaths` は、ルートディレクトリ（root directory）の下のモジュール（module）を、ルートディレクトリの表示名にルートディレクトリからの相対パスをつないだパスで示し、一回の起動の中では、同じルートディレクトリを持つどの入口（entry point）から取り込んでも、同じモジュール（module）が同じ表示のパス（display path）になることを表す。`importRoot` は、`check`・`test`・`test --check`・`run` が `--root=<ディレクトリ>` を受け付け、ファイルを、そのディレクトリをルートディレクトリ（root directory）とするプロジェクトの入口（project entry）として扱うことを表す。ルートディレクトリの `package.bnt`、`project` の入口の形（entry form）、`--root` に書いた文字列から作る表示のパス（display path）を使う。`httpProxy` は、`run` と実行する `test` が `--http-proxy=<URL>` を受け付け、すべての HTTP のクライアントの接続をその proxy に通すことを表す。詳細は[第 2 節](#2-コマンドライン)で定める。`runProfile` と `checkProfile` は、`--profiler-output` が書く実行のプロファイルと検査のプロファイルを表す（[プロファイリング](#プロファイリング)）。版 1 は `--profiler-` のオプションと folded stacks も含む。`ide` の形式の名前は、`benitoite ide` の操作の JSON の報告を表す（[`ide` でコードを調べる](#ide-でコードを調べる)）。
 
 欄の削除、型・必須性・意味の変更、成功を判断するために新たな解釈を要する分類の追加では、該当する形式の版が変わる。無視しても意味が変わらない任意の欄は、同じ形式の版の中で追加されることがある。未知の形式・状態・エフェクト名は未対応として扱い、成功や空のエフェクト集合とは扱わない。
 
@@ -369,6 +379,91 @@ benitoite --allow-effects= pure.bnt
 `run` は、契約を比較したものと同じ検査済みプログラムをコンパイルする。エフェクトの上限を指定した `test` は、すべての入口を準備し、選んだすべてのテストの契約（`Assert.Check` を含む）を比較し、すべての入口のコンパイルと実行準備を終えてから、テストを開始する。一つでも準備に失敗すれば、どのテストも実行しない。その場合の集計は[テスト](#16-テスト)を参照する。このオプションがなければ、従来どおりファイルごとに準備して実行する。
 
 これは静的な契約の比較である。検査後のソースを固定せず、実行時の操作も制限しない。`File.Write` を保ってパスや内容を変える変更や、`Process.Run` を保ってコマンドを変える変更は、同じ集合に収まる。入口を準備する間にファイルが変われば、テストの入口ごとに異なる依存の内容を読むこともある。すべての入力を一つのスナップショットにするわけではない。実際の操作と資源の制限には、ハーネスか OS のサンドボックスを使う。
+
+### `ide` でコードを調べる
+
+`benitoite ide <operation>` は、ディレクトリ（*ワークスペース*。`--root=<dir>`、既定は作業ディレクトリ）の下のコードについての問いに、それを実行せずに答える。そこの `.bnt` のファイルを `test` と同じく全て集め、モジュールのファイル（`Lib/Price.bnt`。名前は `Lib.Price`）をまとめて、ほかの各ファイルをそれぞれの入口として検査し、`main` を求めない。ファイルを書くのは `rename --apply` だけである。
+
+| 操作 | 答え |
+|---|---|
+| `outline [<path>\|<module>\|<dir>]...` | トップレベルの宣言を一宣言一行で（`--references` で参照の数を加える） |
+| `doc [<query>...]` | モジュールと宣言のシグネチャとドキュメントコメント。`''` はモジュールの一覧、`*` のグロブは名前を探す |
+| `definition <target>` | 宣言とそのドキュメントコメント |
+| `references <target>` | 束縛を使う全ての所と、使い方と、囲む宣言 |
+| `hover <target>` | 位置の種類・型・エフェクト・ドキュメントコメント |
+| `diagnostics [<path>...]` | `main` の無いファイルを含む、ワークスペースの全体の診断 |
+| `effects [<target>]` | 関数の各エフェクトがどこから入るか（`--effect=<name>`、`--depth=<n>`） |
+| `obligations <target>` | 篩の義務と、事実と判定（`--failed`） |
+| `rename <target> <new-name>` | 束縛の名前を変える、検査した差分。`--apply --expect=<previewId>` で書く |
+
+対象は、位置（`Lib/Price.bnt:9:17` か `Lib/Price.bnt:9`）か名前（`Lib.Price.total`、`Price.total`、`List.map`、`Shape.Circle`、`Describe[Integer].describe`、または `total` のようなトップレベルの名前）である。局所の束縛は位置で指す。全ての結果は `path:line:column` の位置を持ち、それを次の対象に渡せる。`--format=json` では、各操作が一つの JSON オブジェクトを書く。その `kind` は `formats` に並ぶ形式の名前（`ideOutline` など）で、`status`（`ok`・`queryError`・`checkError`・`usageError`・`internalError`）、`complete`、`stage`、`results`、`diagnostics`、`messages` を持つ。プログラムが誤りで止まると、答えは不完全になり、`complete` は `false` になる。空の不完全な答えは、名前が使われていないことを意味しない。`notFound` や `unrenamable` のような `ide` 自身の誤りは診断の符号でなく、`error(<kind>): ...` と `messages` で示す。終了状態は、`ok` なら 0、問い合わせ・検査・使い方の誤りと書き込みの失敗なら 2、内部の誤りなら 3、標準出力への書き込みに失敗したら 1 である。
+
+`rename` は、宣言・全ての使用・呼び出しの引数のラベルを書き換え、書き換えたワークスペースをメモリの上で検査し、各名前の指す先を前後で比べる。ラムダの引数、型クラスのメソッドの引数、`implement` の中の関数のように、名前が契約の一部である束縛は拒む。コメントと文字列の中の綴りは、書き換えずに並べる。`--apply` が無ければ何も書かない。`--apply` は、ワークスペースに誤りが無く、二つの検査が通ったときだけ書き、`--expect` は、編集が示した差分と違えば名前の変更を拒む。
+
+例は、二つのファイルのワークスペースを使う。`main.bnt`:
+
+```text
+import Benitoite.Unofficial.IO.Console
+import Lib.Price
+
+function main() -> Unit uses Console.Write
+  bind total <- Price.total(prices: [120, 80], rate: 10)
+  Console.writeLine("total: ${total}")
+end function
+```
+
+`Lib/Price.bnt`:
+
+```text
+//! Price calculations.
+
+/// Adds tax to a price. `rate` is a percentage.
+public function withTax(price: Integer{v | 0 <= v}, rate: Integer{r | 0 <= r and r <= 100}) -> Integer
+  return price + price * rate div 100
+end function
+
+/// Sums prices after tax.
+public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer
+  return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: rate))
+end function
+```
+
+```text
+$ benitoite ide references Lib.Price.withTax
+1 reference to function `Lib.Price.withTax` (declared at Lib/Price.bnt:4:17)
+
+Lib/Price.bnt:10:79  in Lib.Price.total  (call)
+  10 |   return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: rate))
+     |                                                                               ^^^^^^^
+$ benitoite ide rename Lib/Price.bnt:9:58 taxRate
+--- a/Lib/Price.bnt
++++ b/Lib/Price.bnt
+@@ -6,6 +6,6 @@
+ end function
+
+ /// Sums prices after tax.
+-public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer
+-  return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: rate))
++public function total(prices: List[Integer{v | 0 <= v}], taxRate: Integer{r | 0 <= r and r <= 100}) -> Integer
++  return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: taxRate))
+ end function
+--- a/main.bnt
++++ b/main.bnt
+@@ -2,6 +2,6 @@
+ import Lib.Price
+
+ function main() -> Unit uses Console.Write
+-  bind total <- Price.total(prices: [120, 80], rate: 10)
++  bind total <- Price.total(prices: [120, 80], taxRate: 10)
+   Console.writeLine("total: ${total}")
+ end function
+= 3 edits in 2 files; check after rename: ok; references preserved: ok
+= 1 mention in comments and strings left unchanged: Lib/Price.bnt:3:27
+= warning(publicRenamed): renamed a parameter of the `public` function `Lib.Price.total`; users outside the workspace are not checked
+= not applied (run again with --apply --expect=sha256:6c8b43ce3a181fd08e686a46ba95d1288bcae71d6b07e6fb812d9efa9b0162bf)
+```
+
+保証の範囲は、`ide` が読んだワークスペースである。`public` の名前を変えたら、ほかのワークスペースの利用者を直す。書く前に、`rename` は全てのファイルを読み直し、足された・消えた・変わったファイルがあれば止まる。一時ファイルを通して書き、後の置き換えに失敗したら、置き換えたファイルを元に戻す。
 
 ## 3. プログラムの構造
 

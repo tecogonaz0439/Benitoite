@@ -1,6 +1,6 @@
 # 診断エンジン
 
-> この文書は、[英語版](../../../design/02-impl/02-10-diagnostics.md)（`docs/design/02-impl/02-10-diagnostics.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-10-diagnostics.md`（blob `24c1409adee052ae771b17a3c13a91a5bd6f0a2e`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/02-impl/02-10-diagnostics.md)（`docs/design/02-impl/02-10-diagnostics.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-10-diagnostics.md`（blob `c27c338d5036d0e0f5a78ca0335b9211d144cb37`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -542,6 +542,10 @@ error[R0401]: failed to release `File.Writer` opened at count.bnt:5:8
 `test --check` は結果行と集計を出さない。`--report=json` があれば、診断（diagnostic）と入口ごとの契約（contract）・ソースの識別情報だけを単一の報告へ収める。部分結果と完全性、探索失敗、不具合・中断の扱いは [CLI](../06-tooling/06-01-cli.md#テストの非実行の検査報告)で定める。
 
 【方針】失敗したテストの実行時エラー（runtime error）の報告は、本章の実行時エラー（runtime error）の報告と同じ内部の表現から作る。テストごとの結果の文章の形と JSON Lines の形は、[利用者プログラムのテスト](../06-tooling/06-04-test-runner.md)で定める。
+
+### `ide` の報告の診断
+
+【決定】`benitoite ide`（[CLI](../06-tooling/06-01-cli.md)の「`ide` のコマンドライン」）は、検査したプログラムの診断（diagnostic）を、この章のテキストと JSON の形式で示す。`diagnostics` の操作は、JSON の各診断に、それを出したプログラム（`entries`。表示のパスで、モジュールのファイルの見えない入口は `null`）、そのファイルの鍵（`fileKey`）、`relocatedFrom`（見えない入口の `import` の行の診断を、読むモジュールのファイルの先頭に移したときは `"workspaceEntry"`、ほかは `null`）を足す。`ide` 自身の誤りと警告（対象が見つからない、名前の変更を拒んだ、ファイルを読み飛ばした、など）は診断ではなく、診断の符号を持たない。それらは文字列の `kind` を持つ `messages` で示し、テキストの形は `error(<kind>): ...` か `warning(<kind>): ...` で、注記と助言の行は「文章の形式」と同じく描く。理由: 診断の符号は、全てのサブコマンドに共通の、言語の検査の約束である。問い合わせの道具の失敗を診断にすると、その約束と生成する診断の文書に入ってしまう。
 
 ### パッケージ命令の診断
 

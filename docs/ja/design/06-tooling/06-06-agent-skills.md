@@ -1,6 +1,6 @@
 # Agent Skills 対応
 
-> この文書は、[英語版](../../../design/06-tooling/06-06-agent-skills.md)（`docs/design/06-tooling/06-06-agent-skills.md`）の日本語の訳である。訳の元: 英語版 `docs/design/06-tooling/06-06-agent-skills.md`（blob `53a2b4952b1eaad454c52f60669daeae5296f77e`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/06-tooling/06-06-agent-skills.md)（`docs/design/06-tooling/06-06-agent-skills.md`）の日本語の訳である。訳の元: 英語版 `docs/design/06-tooling/06-06-agent-skills.md`（blob `1de556546e5e69120620a790bd7f3fc4d7404268`）。英語版を正とし、食い違うときは英語版に従う。
 
 
 ## 目的と範囲
@@ -41,6 +41,7 @@ Agent Skills の仕様（[Specification](https://agentskills.io/specification)�
 | 診断コード（diagnostic code）の説明 | 診断コード（diagnostic code）ごとの誤りの意味と、よくある直し方 | 処理系（language implementation）の中の診断（diagnostic）の表のコードの説明から生成する（[診断エンジン](../02-impl/02-10-diagnostics.md)の「診断コード」） |
 | イディオム集 | よく行う処理（ファイルの読み書き、JSON・CSV の処理、外部コマンドの起動、HTTP、テストなど）の書き方 | 手で書く |
 | 実行前の検査の契約（`references/inspection.md`） | ハーネス（harness）の連携や JSON の解釈で必要な、版・ビルド情報、非実行の報告、エフェクト上限の照合、テストの集計、同梱文書の取得の契約 | 手で書く |
+| コードの探索と名前の変更（`references/navigation.md`） | `benitoite ide`（[CLI](06-01-cli.md)の「`ide` のコマンドライン」）の使い方。操作、対象の指し方、操作の間で渡す位置、`complete: false` の意味、`messages` の種類、形式の名前、`rename` の保証と拒む束縛（binding） | 手で書く |
 | よくある誤り集 | ほかの言語の書き方を持ち込んだ誤りと、その直し方 | 手で書く |
 | 既知の言語との対応表 | ほかの言語の構文・関数と、Benitoite の書き方の対応 | 手で書く |
 | ライセンス文 | Skill のライセンス（`MIT OR Apache-2.0`）の文 | 処理系（language implementation）のリポジトリのライセンス文を写す |
@@ -59,7 +60,7 @@ Agent Skills の仕様（[Specification](https://agentskills.io/specification)�
    - スクリプト: スクリプトを書く、通常の `benitoite check` で検査する、診断（diagnostic）を読んで直す、を検査が通るまで繰り返す。後述の「実行の前の確認」の直前に一度 `benitoite check --report=json` を実行して宣言上限を取得し、確認を終えてから `benitoite run --allow-effects=<集合>` で実行する。報告が失敗した場合は通常の検査で修正し、確認の前に報告を取り直す。
    - テスト: `check` は `main` のないファイルを誤りとする（[型検査器](../02-impl/02-05-typechecker.md)の「宣言の検査」の `main` の項）ので、テストのファイルには使わない。テストを書く、通常の `benitoite test --check` で非実行の検査をする、診断（diagnostic）を読んで直す、を検査が通るまで繰り返す。確認の直前に一度 `benitoite test --check --report=json` を実行し、選択したテストの宣言上限の和を取得する。確認を終えてから `benitoite test --allow-effects=<集合>` で実行する。報告が失敗した場合は通常の `test --check` で修正し、確認の前に報告を取り直す。
 2. 主な言語の規則の要約。ほかの言語と違い、LLM が書き誤りやすい規則（ブロックを `end` で閉じること、局所の束縛（binding）を `let` ではなく `bind x <- e` と書き、局所の名前（local name）として見えている名前を隠すときだけ `shadow x <- e` と書くこと、パターンで分岐する式を `match 対象 with` と `case パターン -> 本体` で書き、ハンドラ（handler）の節も `with` と `case 操作(引数) -> 節` で書くこと、戻り値の型を `->` の後に書くこと、代数的データ型（algebraic data type）を `data … end data` で宣言すること、`Option` と `Result` の構成子（constructor）を型名で修飾すること、IO のモジュール（module）を import すること、非公式のモジュール（unofficial module）を `Benitoite.Unofficial` の下の名前で取り込むこと、関数のシグネチャに `uses` でエフェクト（effect）を書くことなど）を短く並べる。
-3. 参照の文書の一覧と、それぞれを読む場面。書く前にイディオム集と使用する標準モジュールの文書を読む。`references/inspection.md` は、ハーネス（harness）との連携や報告の解釈が必要なときに読むよう案内する。
+3. 参照の文書の一覧と、それぞれを読む場面。書く前にイディオム集と使用する標準モジュールの文書を読む。`references/inspection.md` は、ハーネス（harness）との連携や報告の解釈が必要なときに読むよう案内し、`references/navigation.md` は、`benitoite ide` で既存のコードを調べるか名前を変える前に読むよう案内する。`SKILL.md` は、既存のコードでの作業として、ファイルを開く前に `ide outline` と `ide doc` を使うこと、宣言を変える前に `ide references` を使うこと、文字列を書き換えずに `ide rename` を `--apply --expect=<previewId>` で使うこと、`main` の無いモジュールと試験のファイルに `ide diagnostics` を使うこと、E0474 と E0475 に `ide obligations` を使うこと、エフェクト（effect）の出どころを `ide effects --effect=<name>` で探すことも挙げる。
 4. 版の確認。エージェントは `benitoite --version` の版と、`SKILL.md` の前付けの版を比べる。違うときは、利用者に `benitoite skill install` を実行し直すよう伝える（[配布形態](../05-platform/05-01-distribution.md)の「互換性の方針」）。機械可読な能力は `benitoite --version=json` の `formats` で確かめ、リリース番号から推測しない。導入せずに同梱文書を読むには `benitoite skill list` と `benitoite skill show <論理名>` を使う。
 
 【決定】主な言語の規則の要約には、35 のキーワードを名前に使えないことと、非予約語・文脈で読む語の区別を含める。`die` は名前や単独の式には使えず、try の失敗時の処置（failure action）としてだけ受理すること、`extensible` は普通の識別子（identifier）であり、引数なしの属性（attribute）として data・record に使えることを明記する。語の一覧は誤り集へ案内し、生成する文法の導入にも同じ区別を記す。四つの標準失敗型の指定、外部の record の分解には包括的な分岐（branch）が必要なこと、構築・更新・getter は使えることも案内する。手書きの idioms には、構成子追加後の網羅性と実行結果の違い、record の欄の追加を互換とする保証がないこと、WIT の構造照合を緩めないことを記す。
@@ -71,7 +72,7 @@ Agent Skills の仕様（[Specification](https://agentskills.io/specification)�
 【決定】LLM 向けと利用者向けの文書は英語で書き、英語の版を正とする。
 
 - 英語の言語リファレンスは `docs/reference/benitoite.md` に置く。そのコードの例は、処理系のテストで検査する。
-- 設計者が読むために、`SKILL.md` と手で書く参照の文書（イディオム集、実行前の検査の契約、よくある誤り集、既知の言語との対応表）と、言語リファレンスの日本語の訳を作る。生成する参照の文書は訳さない。日本語の版は、英語の版から LLM が訳して作る。
+- 設計者が読むために、`SKILL.md` と手で書く参照の文書（イディオム集、実行前の検査の契約、コードの探索と名前の変更、よくある誤り集、既知の言語との対応表）と、言語リファレンスの日本語の訳を作る。生成する参照の文書は訳さない。日本語の版は、英語の版から LLM が訳して作る。
 - 日本語の版の各ファイルの先頭に、訳であること、訳した元の版、英語の版を正とすること、エージェントが使うためのものではないことを書く。
 - 日本語の版は Skill のディレクトリの外に置き、`benitoite skill install` が書き出すものに含めない。`SKILL.md` からも日本語の版を参照しない。
 - 【方針】日本語の版は `docs/ja/` の下に置く。

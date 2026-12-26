@@ -449,6 +449,15 @@ The type checker also outputs tables of type declarations, type class declaratio
 
 Type variables carrying constraints (operator type sets, equality, key, type class, `try` target, resource) that remain undetermined are not replaced and are reported as errors ("Post-body checks" below).
 
+[Decision] For the code exploration check ("Stage progression when errors are found" in [Pipeline](02-01-pipeline.md)), the output also has the following tables, which are empty in other checks:
+
+- Expressions whose type contains an error or was not determined, with the kind (`error`, `unresolved`, or `invalidContract`), including the expressions of a body whose checking ended without filling its tables. Output types replace error types and undetermined type variables with `Unit` or `Option`; this table keeps `ide` from showing those replacements as types.
+- The undetermined type arguments at each use of a polymorphic name.
+- For each body and each lambda, the sources of its effects (effect operation calls, calls of functions declaring the effect, instantiated effect variables, type class constraints, `try ... or die`, `with`, and `handle`), or none for a body whose tables were not filled.
+- For each refinement obligation that was decided with the decision procedure, its display: the position text, the required condition, the known facts, the counterexample, and the verdict, built by the same code as the notes of E0474.
+
+These tables are kept also when type checking reports errors, so that `ide` can answer about a program with E0474 or E0475.
+
 ### Contract names and deferred calls
 
 [Decision] `FnTy` and `Scheme` carry duplicate-free `param_names` of the same length as `params`, included in type equality, hashing, and named type display, with well-formedness checked during declaration collection and type-checker output finalization. User contract names on implementation methods are compared position-by-position against type class declarations without counting internal dictionary parameters.
