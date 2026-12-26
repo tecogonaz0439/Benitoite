@@ -30,6 +30,7 @@ function main  main.bnt:37:10
             34 |   Fx.speakAll(value: 3)
                |   ^^^^^^^^^^^
             Lib/Fx.bnt:24:3  Lib.Fx.Speak.speak  (trait method)
+              constraint: Lib/Fx.bnt:23:29  (the implementation depends on the caller)
                 24 |   Speak.speak(value: value)
                    |   ^^^^^^^^^^^
     main.bnt:44:3  countdown  (call)

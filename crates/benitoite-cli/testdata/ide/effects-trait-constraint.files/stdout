@@ -3,5 +3,6 @@ function Lib.Fx.speakAll  Lib/Fx.bnt:23:17
 
   Console.Write
     Lib/Fx.bnt:24:3  Lib.Fx.Speak.speak  (trait method)
+      constraint: Lib/Fx.bnt:23:29  (the implementation depends on the caller)
         24 |   Speak.speak(value: value)
            |   ^^^^^^^^^^^

@@ -1,0 +1,16 @@
+import Benitoite.Unofficial.IO.Console
+import Lib.Speech
+
+function quiet() -> Unit
+  handle Speech.Tock.tock(value: 1) with
+    case Speech.tick() -> resume(())
+  end handle
+end function
+
+function main() -> Unit uses Console.Write
+  Speech.Speak.speak(value: 1)
+  Speech.speakAll(value: 2)
+  Speech.shoutAll(value: 3)
+  Speech.Speak.speak(value: Option.Some(4))
+  quiet()
+end function

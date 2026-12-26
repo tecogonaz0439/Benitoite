@@ -1,0 +1,8 @@
+function quiet  main.bnt:4:10
+  declared: none
+
+  Lib.Speech.Tick  (handled, does not escape)
+    main.bnt:5:10  Lib.Speech.Tock.tock  (trait method)  handled by the handle at main.bnt:5:3
+      implementation: Lib/Speech.bnt:45:1  function tock  Lib/Speech.bnt:46:12
+         5 |   handle Speech.Tock.tock(value: 1) with
+           |          ^^^^^^^^^^^^^^^^

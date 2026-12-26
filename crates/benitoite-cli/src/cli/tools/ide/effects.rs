@@ -8,8 +8,8 @@
 use benitoite_core::base::Span;
 use benitoite_core::diag::render::escape_terminal_controls as escape;
 use benitoite_core::ide::effects::{
-    EffectEntry, Effects, EffectsTarget, OriginKind, OriginNode, OriginSyntax, RootMain,
-    UnknownOrigins, effects, is_function, lambda_at, root_main,
+    DictionarySource, EffectEntry, Effects, EffectsTarget, OriginKind, OriginNode, OriginSyntax,
+    RootMain, UnknownOrigins, effects, is_function, lambda_at, root_main,
 };
 use benitoite_core::ide::hover::file_program;
 use benitoite_core::ide::query::symbol;
@@ -271,7 +271,7 @@ fn node_value(checked: &Checked, snapshot: usize, node: &OriginNode) -> Value {
         let (at, place) = location(checked, snapshot, span);
         json!({"position": at, "location": place})
     });
-    json!({
+    let mut value = json!({
         "position": at,
         "location": place,
         "kind": node.kind.as_str(),
@@ -281,7 +281,89 @@ fn node_value(checked: &Checked, snapshot: usize, node: &OriginNode) -> Value {
             .iter()
             .map(|child| node_value(checked, snapshot, child))
             .collect::<Vec<_>>()),
-    })
+    });
+    // 型クラスのメソッドの節だけに、辞書の出どころの欄を足す（省いても意味の変わらない欄なので、形式の版は同じ）
+    if node.kind == OriginKind::TraitConstraint
+        && let Value::Object(fields) = &mut value
+    {
+        fields.insert(
+            "dictionary".to_owned(),
+            dictionary_value(checked, snapshot, node.dictionary.as_ref()),
+        );
+    }
+    value
+}
+
+// 辞書の出どころ。具体の実装は `{source: "implementation", implementation, function}`、呼ぶ側の制約は
+// `{source: "constraint", constraint}`、引けなければ null。
+fn dictionary_value(
+    checked: &Checked,
+    snapshot: usize,
+    dictionary: Option<&DictionarySource>,
+) -> Value {
+    match dictionary {
+        Some(DictionarySource::Implementation {
+            implementation,
+            function,
+        }) => {
+            let (at, place) = location(checked, snapshot, *implementation);
+            let function = function
+                .as_ref()
+                .and_then(|candidate| symbol(&checked.snapshots, candidate))
+                .map_or(Value::Null, |found| checked.symbol_value(&found));
+            json!({
+                "source": "implementation",
+                "implementation": {"position": at, "location": place},
+                "function": function,
+            })
+        }
+        Some(DictionarySource::Constraint { constraint }) => {
+            let (at, place) = location(checked, snapshot, *constraint);
+            json!({
+                "source": "constraint",
+                "constraint": {"position": at, "location": place},
+            })
+        }
+        None => Value::Null,
+    }
+}
+
+// 辞書の出どころの行（テキストの形式）。
+fn dictionary_text(checked: &Checked, snapshot: usize, dictionary: &DictionarySource) -> String {
+    let at = |span: Span| {
+        escape(
+            &position(checked, snapshot, span)
+                .map_or_else(|| text::NO_SOURCE.to_owned(), |found| found.position()),
+        )
+    };
+    match dictionary {
+        DictionarySource::Implementation {
+            implementation,
+            function,
+        } => {
+            let function = function
+                .as_ref()
+                .and_then(|candidate| symbol(&checked.snapshots, candidate));
+            match function {
+                Some(found) => {
+                    let place = found
+                        .span
+                        .and_then(|span| checked.position(found.snapshot, &found.file, span))
+                        .map_or_else(|| text::NO_SOURCE.to_owned(), |found| found.position());
+                    text::EFFECTS_IMPLEMENTATION_FUNCTION
+                        .replace("{implementation}", &at(*implementation))
+                        .replace("{function}", &escape(&found.names.qualified))
+                        .replace("{position}", &escape(&place))
+                }
+                None => {
+                    text::EFFECTS_IMPLEMENTATION.replace("{implementation}", &at(*implementation))
+                }
+            }
+        }
+        DictionarySource::Constraint { constraint } => {
+            text::EFFECTS_CONSTRAINT.replace("{position}", &at(*constraint))
+        }
+    }
 }
 
 // テキストの形式: 見出し、宣言した上限、エフェクトごとの出どころの木。
@@ -407,6 +489,12 @@ fn node_text(
     out.push_str(&lead);
     out.push_str(&line);
     out.push('\n');
+    if let Some(dictionary) = &node.dictionary {
+        out.push_str(&lead);
+        out.push_str("  ");
+        out.push_str(&dictionary_text(checked, snapshot, dictionary));
+        out.push('\n');
+    }
     if let Some(focus) = position(checked, snapshot, node.focus)
         && let Some(line_text) = checked
             .snapshots

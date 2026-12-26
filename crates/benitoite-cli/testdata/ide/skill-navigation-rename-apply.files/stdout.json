@@ -1,0 +1,142 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [],
+      "kind": "publicRenamed",
+      "location": {
+        "end": {
+          "column": 62,
+          "line": 9,
+          "offset": 317
+        },
+        "file": "Lib/Price.bnt",
+        "label": "",
+        "start": {
+          "column": 58,
+          "line": 9,
+          "offset": 313
+        }
+      },
+      "message": "renamed a parameter of the `public` function `Lib.Price.total`; users outside the workspace are not checked",
+      "position": "Lib/Price.bnt:9:58",
+      "related": [],
+      "severity": "warning"
+    }
+  ],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "taxRate",
+          "before": "rate",
+          "end": 317,
+          "start": 313
+        },
+        {
+          "after": "taxRate",
+          "before": "rate",
+          "end": 474,
+          "start": 470
+        }
+      ],
+      "file": "Lib/Price.bnt",
+      "newSourceSha256": "d4daccf88fad3ece4b67fc5a722e4e55525cb8e70e7bd9ea19aa6501d65947c1",
+      "sourceSha256": "5bc70b1b3469da284b296d083177b0dc6e85d420ac3cc4aa8868f553984712b7"
+    },
+    {
+      "edits": [
+        {
+          "after": "taxRate",
+          "before": "rate",
+          "end": 151,
+          "start": 147
+        }
+      ],
+      "file": "main.bnt",
+      "newSourceSha256": "7add2bbb12b971fccdf9094334e7531ba90dd278b42da5b4e5e1faa2251dbfac",
+      "sourceSha256": "b7ae7ceed0959f1cea37de9d8326b7376b50f7db5569266bb3a34c2d83951cfa"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": {
+    "applied": true,
+    "previewId": "sha256:6c8b43ce3a181fd08e686a46ba95d1288bcae71d6b07e6fb812d9efa9b0162bf",
+    "publicRenamed": true,
+    "untouchedMentions": [
+      {
+        "location": {
+          "end": {
+            "column": 31,
+            "line": 3,
+            "offset": 55
+          },
+          "file": "Lib/Price.bnt",
+          "label": "",
+          "start": {
+            "column": 27,
+            "line": 3,
+            "offset": 51
+          }
+        },
+        "position": "Lib/Price.bnt:3:27"
+      }
+    ],
+    "verification": {
+      "postCheck": "ok",
+      "preCheck": "ok",
+      "referencesPreserved": "ok"
+    }
+  },
+  "target": {
+    "input": "Lib/Price.bnt:9:58",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Price.bnt",
+      "kind": "local",
+      "location": {
+        "end": {
+          "column": 62,
+          "line": 9,
+          "offset": 317
+        },
+        "file": "Lib/Price.bnt",
+        "label": "",
+        "start": {
+          "column": 58,
+          "line": 9,
+          "offset": 313
+        }
+      },
+      "module": null,
+      "name": "rate",
+      "opaque": false,
+      "position": "Lib/Price.bnt:9:58",
+      "qualifiedName": "rate",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

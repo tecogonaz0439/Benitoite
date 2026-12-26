@@ -18,6 +18,7 @@ function main  main.bnt:45:10
                  5 |   Console.writeLine("x")
                    |   ^^^^^^^^^^^^^^^^^
         main.bnt:26:3  Lib.Fx.Speak.speak  (trait method)
+          implementation: Lib/Fx.bnt:17:1  function speak  Lib/Fx.bnt:18:12
             26 |   3 |> Fx.Speak.speak
                |   ^^^^^^^^^^^^^^^^^^^
         main.bnt:27:13  add  (call)

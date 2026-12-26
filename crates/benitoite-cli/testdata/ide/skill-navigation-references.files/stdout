@@ -1,0 +1,5 @@
+1 reference to function `Lib.Price.withTax` (declared at Lib/Price.bnt:4:17)
+
+Lib/Price.bnt:10:79  in Lib.Price.total  (call)
+  10 |   return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: rate))
+     |                                                                               ^^^^^^^

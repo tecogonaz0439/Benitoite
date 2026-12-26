@@ -1,0 +1,7 @@
+import Benitoite.Unofficial.IO.Console
+import Lib.Price
+
+function main() -> Unit uses Console.Write
+  bind total <- Price.total(prices: [120, 80], rate: 10)
+  Console.writeLine("total: ${total}")
+end function

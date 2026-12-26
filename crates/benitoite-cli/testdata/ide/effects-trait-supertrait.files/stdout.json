@@ -1,0 +1,185 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideEffects",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declared": {
+        "bounds": [
+          {
+            "name": "Console.Write",
+            "scope": {
+              "kind": "all"
+            }
+          }
+        ],
+        "expanded": [
+          "Console.Write"
+        ],
+        "fileUses": []
+      },
+      "effects": [
+        {
+          "effect": "Console.Write",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": null,
+                "effects": [
+                  "Console.Write"
+                ],
+                "file": "Lib/Speech.bnt",
+                "kind": "method",
+                "location": {
+                  "end": {
+                    "column": 17,
+                    "line": 11,
+                    "offset": 189
+                  },
+                  "file": "Lib/Speech.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 12,
+                    "line": 11,
+                    "offset": 184
+                  }
+                },
+                "module": "Lib.Speech",
+                "name": "speak",
+                "opaque": false,
+                "position": "Lib/Speech.bnt:11:12",
+                "qualifiedName": "Lib.Speech.Speak.speak",
+                "signature": "function speak(value: T) -> Unit uses Console.Write",
+                "visibility": "public"
+              },
+              "children": null,
+              "dictionary": {
+                "constraint": {
+                  "location": {
+                    "end": {
+                      "column": 33,
+                      "line": 57,
+                      "offset": 1412
+                    },
+                    "file": "Lib/Speech.bnt",
+                    "label": "",
+                    "start": {
+                      "column": 29,
+                      "line": 57,
+                      "offset": 1408
+                    }
+                  },
+                  "position": "Lib/Speech.bnt:57:29"
+                },
+                "source": "constraint"
+              },
+              "handledBy": null,
+              "kind": "traitConstraint",
+              "location": {
+                "end": {
+                  "column": 28,
+                  "line": 58,
+                  "offset": 1478
+                },
+                "file": "Lib/Speech.bnt",
+                "label": "",
+                "start": {
+                  "column": 3,
+                  "line": 58,
+                  "offset": 1453
+                }
+              },
+              "position": "Lib/Speech.bnt:58:3"
+            }
+          ]
+        }
+      ],
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Speaks through the supertrait of the constraint.",
+        "effects": [
+          "Console.Write"
+        ],
+        "file": "Lib/Speech.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 25,
+            "line": 57,
+            "offset": 1404
+          },
+          "file": "Lib/Speech.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 57,
+            "offset": 1396
+          }
+        },
+        "module": "Lib.Speech",
+        "name": "shoutAll",
+        "opaque": false,
+        "position": "Lib/Speech.bnt:57:17",
+        "qualifiedName": "Lib.Speech.shoutAll",
+        "signature": "public function shoutAll[T: Loud](value: T) -> Unit uses Console.Write",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "Lib.Speech.shoutAll",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Speaks through the supertrait of the constraint.",
+      "effects": [
+        "Console.Write"
+      ],
+      "file": "Lib/Speech.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 25,
+          "line": 57,
+          "offset": 1404
+        },
+        "file": "Lib/Speech.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 57,
+          "offset": 1396
+        }
+      },
+      "module": "Lib.Speech",
+      "name": "shoutAll",
+      "opaque": false,
+      "position": "Lib/Speech.bnt:57:17",
+      "qualifiedName": "Lib.Speech.shoutAll",
+      "signature": "public function shoutAll[T: Loud](value: T) -> Unit uses Console.Write",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

@@ -187,6 +187,12 @@ pub mod text {
     pub const EFFECTS_KIND_CALL: &str = "call";
     pub const EFFECTS_KIND_INSTANTIATION: &str = "effect variable instantiated by this argument";
     pub const EFFECTS_KIND_TRAIT: &str = "trait method";
+    /// 型クラスのメソッドの節の、辞書の出どころの行
+    pub const EFFECTS_IMPLEMENTATION_FUNCTION: &str =
+        "implementation: {implementation}  function {function}  {position}";
+    pub const EFFECTS_IMPLEMENTATION: &str = "implementation: {implementation}";
+    pub const EFFECTS_CONSTRAINT: &str =
+        "constraint: {position}  (the implementation depends on the caller)";
     pub const EFFECTS_KIND_SYNTAX: &str = "syntax";
     pub const EFFECTS_KIND_RECURSIVE: &str = "recursive";
     /// `obligations` の名前の形の対象が関数でないとき
