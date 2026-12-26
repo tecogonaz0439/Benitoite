@@ -1,0 +1,74 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideSearchType",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "match": {
+        "kind": "exact",
+        "reordered": false,
+        "substitution": []
+      },
+      "score": 2203318222848,
+      "signature": "@opaque\npublic record Key\n  id: Integer\nend record",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "A key.",
+        "effects": null,
+        "file": "Lib/T.bnt",
+        "kind": "record",
+        "location": {
+          "end": {
+            "column": 18,
+            "line": 6,
+            "offset": 108
+          },
+          "file": "Lib/T.bnt",
+          "label": "",
+          "start": {
+            "column": 15,
+            "line": 6,
+            "offset": 105
+          }
+        },
+        "module": "Lib.T",
+        "name": "Key",
+        "opaque": true,
+        "position": "Lib/T.bnt:6:15",
+        "qualifiedName": "Lib.T.Key",
+        "signature": "@opaque\npublic record Key\n  id: Integer\nend record",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "function(Integer) -> Key",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

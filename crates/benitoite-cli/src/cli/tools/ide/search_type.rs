@@ -48,6 +48,8 @@ pub mod text {
     /// 型検査まで進まなかったか、誤りで止まったプログラムがあるときの行
     pub const INCOMPLETE_ONE: &str = "note: 1 program stopped before the last stage (earliest: `{stage}`), so the results may be incomplete\n";
     pub const INCOMPLETE_MANY: &str = "note: {count} of {programs} programs stopped before the last stage (earliest: `{stage}`), so the results may be incomplete\n";
+    /// 上限のために、全ての合わせ方を試さなかった候補があったときの行
+    pub const LIMITED: &str = "note: some declarations were compared without trying every parameter order or `Failure.Fail` pairing (every order is tried only up to 6 parameters, or 4 in a nested function type, and at most 4,096 extra orders and pairings per declaration), so the results may be incomplete\n";
 }
 
 /// `search-type` を実行し、終了状態を返す。
@@ -99,8 +101,8 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
         message.help.push(super::text::UNRESOLVED_HELP.to_owned());
         return failure(Status::CheckError, message);
     }
-    let found = if checked.snapshots.is_empty() {
-        Vec::new()
+    let searched = if checked.snapshots.is_empty() {
+        search::Searched::default()
     } else {
         let resolved = match resolve_query(&checked.snapshots, &parsed) {
             Ok(resolved) => resolved,
@@ -117,6 +119,7 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
         };
         search::search(&checked.snapshots, &resolved, scope, pure)
     };
+    let found = searched.found;
     let (stage, complete) = checked.stage();
     let messages = checked.messages();
     let (page, items) = query::page(args, &found);
@@ -160,6 +163,10 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
                         .replace("{total}", &found.len().to_string())
                         .replace("{next}", &next.to_string()),
                 );
+            }
+            // 上限のために見落としたかもしれないことを示す（JSON の `complete` と `messages` は変えない）
+            if searched.limited {
+                out.push_str(text::LIMITED);
             }
             // 結果が空でも、宣言が無いとは限らないことを示す（`diagnostics` の注記と同じ形）
             if !complete {
@@ -289,12 +296,20 @@ fn match_text(found: &Found) -> String {
 fn found_text(checked: &Checked, found: &Found) -> String {
     let name = symbol_name(&checked.snapshots, &found.candidate)
         .map_or_else(String::new, |name| name.qualified);
-    // レコードの署名は欄を並べた宣言の全体なので、テキストの一行には頭の行だけを示す（JSON は全体）
+    // レコードの署名は欄を並べた宣言の全体なので、テキストの一行には頭の行だけを示す（JSON は全体）。
+    // `@opaque` などの属性の行は、頭の行と合わせる
     let signature = symbol(&checked.snapshots, &found.candidate)
         .and_then(|found| {
             let signature = found.signature?;
             Some(if found.kind == "record" {
-                signature.lines().next().unwrap_or_default().to_owned()
+                let mut head = Vec::new();
+                for line in signature.lines() {
+                    head.push(line);
+                    if !line.trim_start().starts_with('@') {
+                        break;
+                    }
+                }
+                head.join(" ")
             } else {
                 signature
             })

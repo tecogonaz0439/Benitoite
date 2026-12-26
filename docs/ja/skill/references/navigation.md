@@ -1,6 +1,6 @@
 # コードの探索と名前の変更
 
-> この文書は、[英語版](../../../../crates/benitoite-cli/skill/references/navigation.md)（`crates/benitoite-cli/skill/references/navigation.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/references/navigation.md`（blob `80cfd12844ba2579c334692482bb1b012f6ea228`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../../../crates/benitoite-cli/skill/references/navigation.md)（`crates/benitoite-cli/skill/references/navigation.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/references/navigation.md`（blob `15c0c85d88fe70210e6c76ac13f95ad015ad4f31`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 `benitoite ide` は、ワークスペースのコードを実行せずに、そのコードについての問いに答え、検査した差分で名前を変える。ファイルを開いて文字列を探す前に使う。`ide` は、試験のファイルや、まだ `main` から辿れないモジュールの中の使用を含めて、各名前が何を指すかを知っている。利用者のコードを実行せず、ファイルを書くのは `rename --apply` だけである。
 
@@ -18,7 +18,7 @@ benitoite ide <operation> [options] [arguments...]
 | `diagnostics [<path>...]` | `check` が単独では検査できないモジュールのファイルと試験のファイルを含め、ワークスペースの全体を検査する |
 | `effects [<target>] [--effect=<name>] [--depth=<n>]` | 関数に各エフェクトを持ち込む呼び出しを探す（対象が無ければ `main.bnt` の `main`） |
 | `obligations <target> [--failed]` | E0474 か E0475 を調べるときに、関数・位置・ファイルの篩の義務を、事実と判定と一緒に並べる |
-| `search-type '<query>' [--scope=workspace\|all] [--pure]` | 関数・メソッド・エフェクトの操作・構成子を、`function[T](List[T]) -> Option[T]` のような型で探す。引数の順は問わず、別名は展開し、`_` はどの型にも合い、結果の型の後の `uses Console.Write` はエフェクトがその集合に収まる関数だけを残す。標準ライブラリは、ワークスペースが読むモジュールだけを探すので、答えが空でも、ワークスペースが `import` しないモジュールにその関数が無いとは限らない |
+| `search-type '<query>' [--scope=workspace\|all] [--pure]` | 関数・メソッド・エフェクトの操作・構成子を、`function[T](List[T]) -> Option[T]` のような型で探す。引数の順は 6 個まで（問い合わせの中の関数の型では 4 個まで）問わず、この上限のために宣言を見落としたかもしれないときはテキストの最後に注記する。別名は展開し、`_` はどの型にも合い、結果の型の後の `uses Console.Write` はエフェクトがその集合に収まる関数だけを残す。標準ライブラリは、ワークスペースが読むモジュールだけを探すので、答えが空でも、ワークスペースが `import` しないモジュールにその関数が無いとは限らない |
 | `rename <target> <new-name> [--apply] [--expect=<preview-id>]` | ワークスペースの全体で束縛の名前を変える |
 
 全ての操作が `--root=<dir>`（ワークスペースの根。既定は作業ディレクトリ）と `--format=text|json` を受け付ける。`references`・`doc`・`obligations`・`search-type`・`diagnostics` は `--limit=<n>`（既定は 100）と `--offset=<n>` を受け付ける。値を取るオプションには `=` が要る。`benitoite ide --help` は操作の一覧を、`benitoite ide <operation> --help` は一つの操作のオプションを示す。

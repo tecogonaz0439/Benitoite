@@ -152,6 +152,7 @@ fn workspace() -> Vec<Snapshot> {
 fn answers(snapshots: &[Snapshot], query: &str, scope: Scope) -> Vec<(String, MatchKind, bool)> {
     let resolved = resolve_query(snapshots, &parse_query(query).unwrap()).unwrap();
     search(snapshots, &resolved, scope, false)
+        .found
         .into_iter()
         .map(|found| {
             let name = symbol_name(snapshots, &found.candidate).unwrap().qualified;
@@ -302,6 +303,7 @@ fn search_expands_aliases_declared_in_modules() {
     )
     .unwrap();
     let found: Vec<String> = search(&snapshots, &resolved, Scope::Workspace, false)
+        .found
         .iter()
         .map(|found| symbol_name(&snapshots, &found.candidate).unwrap().qualified)
         .collect();
@@ -341,6 +343,7 @@ fn single(text: &str) -> Vec<Snapshot> {
 fn substitution(snapshots: &[Snapshot], query: &str) -> Vec<Vec<(String, String)>> {
     let resolved = resolve_query(snapshots, &parse_query(query).unwrap()).unwrap();
     search(snapshots, &resolved, Scope::Workspace, false)
+        .found
         .into_iter()
         .map(|found| {
             found
@@ -442,5 +445,231 @@ end function
             expected: 0,
             found: 1
         }
+    );
+}
+
+fn searched(snapshots: &[Snapshot], query: &str) -> super::Searched {
+    let resolved = resolve_query(snapshots, &parse_query(query).unwrap()).unwrap();
+    search(snapshots, &resolved, Scope::Workspace, false)
+}
+
+#[test]
+fn range_arguments_are_strings_integers_or_integer_ranges() {
+    let query = parse_query(
+        "function(Scope.PathIn[\"/data/**\"]) -> Unit uses Http.Connect[\"a\", 443, \"b\", 80..81]",
+    )
+    .unwrap();
+    assert!(query.uses.unwrap()[0].args.is_empty());
+    let (column, detail) = error("function(Scope.PathIn[\"a\" 443]) -> Unit");
+    assert_eq!(column, 27);
+    assert!(detail.starts_with("expected `,` or `]`"), "{detail}");
+    assert_eq!(
+        error("function(Scope.PathIn[443..]) -> Unit"),
+        (28, "expected an integer, found `]`".to_owned())
+    );
+}
+
+#[test]
+fn nested_function_types_are_matched_by_backtracking() {
+    let snapshots = single(
+        "import Benitoite.Unofficial.Failure
+
+function pair[A, B](f: function(x: A, y: B) -> Unit, g: function(u: A) -> B) -> Unit
+  return ()
+end function
+
+function run[A, B](f: function(x: A, y: B) -> Unit) -> Unit uses Failure.Fail[A]
+  return ()
+end function
+
+function maybe[A, B](f: Option[function(x: A, y: B) -> Unit], x: A, y: B) -> Unit
+  return ()
+end function
+
+function curried[A, B](f: function(x: A) -> B) -> function(y: B, x: A) -> Unit
+  return lambda(y: B, x: A) -> Unit
+    ()
+  end lambda
+end function
+",
+    );
+    // 型の変数を共有する二つの関数の型: 一つ目の引数の順は、二つ目の関数の型と合うものを選ぶ
+    assert_eq!(
+        answers(
+            &snapshots,
+            "function(function(Integer, String) -> Unit, function(String) -> Integer) -> Unit",
+            Scope::Workspace
+        ),
+        [("pair".to_owned(), MatchKind::Instantiated, true)]
+    );
+    assert_eq!(
+        substitution(
+            &snapshots,
+            "function(function(Integer, String) -> Unit, function(String) -> Integer) -> Unit"
+        ),
+        [vec![
+            ("A".to_owned(), "String".to_owned()),
+            ("B".to_owned(), "Integer".to_owned())
+        ]]
+    );
+    // 関数の型と `Fail` が型の変数を共有する
+    assert_eq!(
+        answers(
+            &snapshots,
+            "function(function(Integer, String) -> Unit) -> Unit uses Failure.Fail[String]",
+            Scope::Workspace
+        ),
+        [("run".to_owned(), MatchKind::Instantiated, true)]
+    );
+    // `Option` の中の関数の型
+    assert_eq!(
+        answers(
+            &snapshots,
+            "function(Option[function(String, Integer) -> Unit], Integer, String) -> Unit",
+            Scope::Workspace
+        ),
+        [("maybe".to_owned(), MatchKind::Instantiated, true)]
+    );
+    // 結果の型の関数の型
+    assert_eq!(
+        answers(
+            &snapshots,
+            "function(function(Integer) -> String) -> function(Integer, String) -> Unit",
+            Scope::Workspace
+        ),
+        [("curried".to_owned(), MatchKind::Instantiated, true)]
+    );
+    assert!(
+        !searched(
+            &snapshots,
+            "function(function(Integer) -> String) -> function(Integer, String) -> Unit"
+        )
+        .limited
+    );
+}
+
+#[test]
+fn failures_are_paired_in_every_way_and_the_best_is_chosen() {
+    let snapshots = single(
+        "import Benitoite.Unofficial.Failure
+
+function failer[E](n: Integer) -> Integer uses Failure.Fail[E]
+  return n
+end function
+",
+    );
+    // 書く順によらず、一対一の付け替えで合う `Fail[A]` を選ぶ
+    for query in [
+        "function[A](Integer) -> Integer uses Failure.Fail[Integer], Failure.Fail[A]",
+        "function[A](Integer) -> Integer uses Failure.Fail[A], Failure.Fail[Integer]",
+    ] {
+        assert_eq!(
+            answers(&snapshots, query, Scope::Workspace),
+            [("failer".to_owned(), MatchKind::Exact, false)],
+            "{query}"
+        );
+        assert_eq!(substitution(&snapshots, query), [vec![]], "{query}");
+    }
+    // 同じ順位の合い方は、書く順によらず一つに決まる
+    let forward = substitution(
+        &snapshots,
+        "function(Integer) -> Integer uses Failure.Fail[Integer], Failure.Fail[String]",
+    );
+    let backward = substitution(
+        &snapshots,
+        "function(Integer) -> Integer uses Failure.Fail[String], Failure.Fail[Integer]",
+    );
+    assert_eq!(forward, backward);
+    assert_eq!(forward, [vec![("E".to_owned(), "Integer".to_owned())]]);
+    // 同じ失敗の型を二度書いても同じ答え
+    assert_eq!(
+        substitution(
+            &snapshots,
+            "function(Integer) -> Integer uses Failure.Fail[String], Failure.Fail[String]"
+        ),
+        [vec![("E".to_owned(), "String".to_owned())]]
+    );
+}
+
+#[test]
+fn nested_function_types_beyond_the_limit_keep_the_written_order() {
+    let snapshots = single(
+        "function five(f: function(a: Integer, b: String, c: Boolean, d: List[Integer], e: Option[Integer]) -> Unit) -> Unit
+  return ()
+end function
+
+function four(f: function(a: Integer, b: String, c: Boolean, d: List[Integer]) -> Unit) -> Unit
+  return ()
+end function
+",
+    );
+    let written = "function(function(Integer, String, Boolean, List[Integer], Option[Integer]) -> Unit) -> Unit";
+    assert_eq!(
+        answers(&snapshots, written, Scope::Workspace),
+        [("five".to_owned(), MatchKind::Exact, false)]
+    );
+    // 5 個の引数は書いた順だけで合わせるので、入れ替えると合わない。上限のために試さなかったことを示す
+    let swapped = "function(function(String, Integer, Boolean, List[Integer], Option[Integer]) -> Unit) -> Unit";
+    let result = searched(&snapshots, swapped);
+    assert!(result.found.is_empty());
+    assert!(result.limited);
+    // 4 個までは全ての順を試す
+    let result = searched(
+        &snapshots,
+        "function(function(List[Integer], Boolean, String, Integer) -> Unit) -> Unit",
+    );
+    assert_eq!(result.found.len(), 1);
+    assert!(result.found[0].reordered);
+    assert!(!result.limited);
+}
+
+#[test]
+fn names_of_callback_parameters_rank_the_candidates() {
+    let snapshots = single(
+        "function foldOther[A](f: function(left: A, right: A) -> A, x: A) -> A
+  return f(left: x, right: x)
+end function
+
+function foldNamed[A](f: function(acc: A, value: A) -> A, x: A) -> A
+  return f(acc: x, value: x)
+end function
+",
+    );
+    let result = searched(
+        &snapshots,
+        "function(function(acc: Integer, value: Integer) -> Integer, Integer) -> Integer",
+    );
+    let ranked: Vec<(String, u32)> = result
+        .found
+        .iter()
+        .map(|found| {
+            (
+                symbol_name(&snapshots, &found.candidate).unwrap().qualified,
+                found.names,
+            )
+        })
+        .collect();
+    assert_eq!(
+        ranked,
+        [("foldNamed".to_owned(), 2), ("foldOther".to_owned(), 0)]
+    );
+}
+
+#[test]
+fn higher_kinded_variables_take_the_head_of_an_expanded_alias() {
+    let snapshots = single(
+        "type Prices = List[Integer]
+
+function size[F[_], A](xs: F[A]) -> Integer
+  return 0
+end function
+",
+    );
+    assert_eq!(
+        substitution(&snapshots, "function(Prices) -> Integer"),
+        [vec![
+            ("F".to_owned(), "List".to_owned()),
+            ("A".to_owned(), "Integer".to_owned())
+        ]]
     );
 }
