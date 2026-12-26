@@ -967,7 +967,8 @@ impl HeapCore {
         (value, found)
     }
 
-    #[inline]
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
     pub(super) fn slot_fields_header<'e>(
         &self,
         slot: &Slot,
@@ -977,7 +978,8 @@ impl HeapCore {
         (value, object.and_then(Object::fields_header))
     }
 
-    #[inline]
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
     pub(super) fn slot_field<'e>(
         &self,
         slot: &Slot,

@@ -2030,7 +2030,8 @@ fn require_func<'e>(ctx: &NoGcCtx<'e>, value: Value<'e>) -> Result<u32, Stop> {
     require_func_header(ctx.fields_header(value))
 }
 
-#[inline]
+#[cfg_attr(debug_assertions, inline)]
+#[cfg_attr(not(debug_assertions), inline(always))]
 fn require_func_header(header: Option<(FieldsKind, u32)>) -> Result<u32, Stop> {
     match header {
         Some((FieldsKind::Func, proto)) => Ok(proto),

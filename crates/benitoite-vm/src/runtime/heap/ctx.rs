@@ -591,7 +591,8 @@ impl<'e> NoGcCtx<'e> {
     }
 
     /// `load` と同じ照合で、値と欄の種類・タグを一緒に読む（CALL・SWITCH）。
-    #[inline]
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
     pub(crate) fn load_fields_header(&self, s: &Slot) -> (Value<'e>, Option<(FieldsKind, u32)>) {
         #[cfg(feature = "heap-safe")]
         {
@@ -606,7 +607,8 @@ impl<'e> NoGcCtx<'e> {
 
     /// 種類が違えば外側の `None`、種類が合っても欄を読めなければ内側の `None`。
     /// FIELD・GETCAP が種類の誤りを先に返し、その場合は子を読まないようにする。
-    #[inline]
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
     pub(crate) fn load_field(
         &self,
         s: &Slot,
