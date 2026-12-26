@@ -1,0 +1,29 @@
+import Benitoite.Unofficial.IO.Console
+
+/// Ticks.
+public effect Tick
+  /// Counts one tick.
+  function tick() -> Unit
+end effect
+
+public function run() -> Unit uses Tick
+  tick()
+end function
+
+public trait Speak[T]
+  function speak(value: T) -> Unit uses Console.Write
+end trait
+
+implement Speak[Integer]
+  function speak(value: Integer) -> Unit uses Console.Write
+    Console.writeLine("${value}")
+  end function
+end implement
+
+/// Handles every tick but declares one.
+public function partial() -> Unit uses Tick, Console.Write
+  handle run() with
+    case tick() -> resume(())
+  end handle
+  Console.writeLine("p")
+end function

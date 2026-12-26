@@ -1266,10 +1266,34 @@ impl Solver {
         }
     }
     /// 解いた全てのエフェクトの包含の制約（登録の順）。コードの探索の検査がエフェクトの出どころの表を
-    /// 作るために読む（[`super::ide_effects`]）。[`Solver::keep_effect_constraints`] を呼んだ本体では、
-    /// エフェクトの検査が消費した制約も含める。
+    /// 作るために読む（[`super::ide_effects`]）。[`Solver::keep_effect_constraints`] を呼んだ本体で、
+    /// エフェクトの検査（`solve_effects`）が制約の一覧を消費した後にだけ呼ぶ。消費の前に呼ぶと写しが
+    /// 空なので、その誤りを判定で止める。
     pub(super) fn effect_constraints(&self) -> &[EffectConstraint] {
-        self.kept_effects.as_deref().unwrap_or(&self.effects)
+        debug_assert!(
+            self.kept_effects.is_some() && self.effects.is_empty(),
+            "the effect constraints are read before the effect check consumed them, or without keeping them"
+        );
+        self.kept_effects.as_deref().unwrap_or(&[])
+    }
+    /// 試験だけ: エフェクトの行の解いた状態が控えた、名前のエフェクトの要素ごとの由来の位置。
+    #[cfg(test)]
+    pub(super) fn effect_state_origins(&self, effect: &IEffect) -> Vec<(EffectName, Span)> {
+        effect
+            .var
+            .and_then(|var| usize::try_from(var.0).ok())
+            .and_then(|index| self.effs.get(index))
+            .map(|state| {
+                state
+                    .origins
+                    .iter()
+                    .filter_map(|(elem, span)| match elem {
+                        Elem::Name(name) => Some((name.clone(), *span)),
+                        Elem::Var(_) => None,
+                    })
+                    .collect()
+            })
+            .unwrap_or_default()
     }
     /// コードの探索の検査だけ: エフェクトの検査が制約の一覧を消費するときに、写しを残す。
     pub(super) fn keep_effect_constraints(&mut self) {

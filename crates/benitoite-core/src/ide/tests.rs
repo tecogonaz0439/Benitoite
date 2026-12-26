@@ -657,6 +657,156 @@ end function
         assert_eq!(types.ide_lambda_effect_origins.iter().count(), 1);
     }
 
+    // 名前 `name` のトップレベルの関数か実装の中の関数の束縛。
+    fn function_binding(result: &CheckResult, name: &str) -> crate::base::BindingId {
+        let program = result.program.as_ref().unwrap();
+        program
+            .resolved
+            .bindings
+            .iter()
+            .find(|(_, binding)| {
+                binding.name == name
+                    && matches!(
+                        binding.kind,
+                        crate::resolve::BindingKind::Fn
+                            | crate::resolve::BindingKind::ImplFn { .. }
+                    )
+            })
+            .map(|(id, _)| id)
+            .unwrap()
+    }
+
+    // 名前が同じエフェクトか（範囲は比べない）。
+    fn same_effect(left: &crate::types::EffectName, right: &crate::types::EffectName) -> bool {
+        use crate::types::EffectName::{Builtin, User};
+        match (left, right) {
+            (Builtin(left, _), Builtin(right, _)) => left == right,
+            (User(left, _), User(right, _)) => left == right,
+            (Builtin(..), User(..)) | (User(..), Builtin(..)) => false,
+        }
+    }
+
+    // 本体のエフェクトの行の解いた状態が控えた由来（要素ごとの位置）が、出どころの表の、同じ要素の節の
+    // 一つの位置と一致する。直接の呼び出し・操作・具体化・`with`・`or die`・型クラスのメソッドで確かめる。
+    // 関数の値の呼び出しの先のラムダ（`bind g <- lambda() ... end lambda` の後の `g()`）は、解いた状態は
+    // ラムダの本体の呼び出しを由来にするが、表は一番外の呼び出し `g()` の節にまとめるので、例外である。
+    #[test]
+    fn solved_effect_origins_are_nodes_of_the_origin_table() {
+        let source = "import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.IO.File
+import Benitoite.Unofficial.IO.Process
+
+effect Log
+  function log(message: String) -> Unit
+end effect
+
+trait Speak[T]
+  function speak(value: T) -> Unit uses Console.Write
+end trait
+
+implement Speak[Integer]
+  function speak(value: Integer) -> Unit uses Console.Write
+    Console.writeLine(\"${value}\")
+  end function
+end implement
+
+function say() -> Unit uses Log
+  log(\"a\")
+end function
+
+function twice[effect E](f: function() -> Unit uses E) -> Unit uses E
+  f()
+  f()
+end function
+
+function direct() -> Unit uses Log
+  say()
+end function
+
+function operation() -> Unit uses Console.Write
+  Console.writeLine(\"x\")
+end function
+
+function instantiated() -> Unit uses Log
+  twice(f: say)
+end function
+
+function first(path: String) -> Result[String, String] uses File.Read, State
+  with input = try File.openReader(path) |> Result.mapError(r: _, f: lambda(error) return IOError.message(error) end lambda) do
+    bind line <- try File.readLine(input) |> Result.mapError(r: _, f: lambda(error) return IOError.message(error) end lambda)
+    return Result.Ok(Option.unwrapOr(o: line, fallback: \"\"))
+  end with
+end function
+
+function value(r: Result[Integer, String]) -> Integer uses Process.Exit
+  return try r or die(\"bad\")
+end function
+
+function method[T: Speak](x: T) -> Unit uses Console.Write
+  Speak.speak(value: x)
+end function
+
+function local() -> Unit uses Console.Write
+  bind g <- lambda() return Console.writeLine(\"in lambda\") end lambda
+  g()
+end function
+";
+        let result = check(source, true);
+        assert_eq!(result.error_count(), 0, "{:?}", result.diagnostics);
+        let types = &result.program.as_ref().unwrap().types;
+        let table = |name: &str| {
+            let binding = function_binding(&result, name);
+            let origins = types
+                .ide_effect_origins
+                .get(&binding)
+                .unwrap()
+                .clone()
+                .unwrap();
+            let state = types
+                .ide_effect_state_origins
+                .get(&binding)
+                .unwrap()
+                .clone();
+            (origins, state)
+        };
+        let kinds = |origins: &[crate::typeck::EffectOrigin]| {
+            let mut kinds: Vec<_> = origins.iter().map(|origin| origin.kind).collect();
+            kinds.sort();
+            kinds.dedup();
+            kinds
+        };
+        use crate::typeck::EffectOriginKind::{Call, Die, Instantiation, With};
+        for (name, expected) in [
+            ("direct", vec![Call]),
+            ("operation", vec![Call]),
+            ("instantiated", vec![Instantiation]),
+            ("first", vec![Call, With]),
+            ("value", vec![Die]),
+            ("method", vec![Call]),
+        ] {
+            let (origins, state) = table(name);
+            assert_eq!(kinds(&origins), expected, "{name}: {origins:?}");
+            assert!(!state.is_empty(), "{name}");
+            for (effect, span) in &state {
+                assert!(
+                    origins.iter().any(|origin| origin.span == *span
+                        && origin
+                            .effect
+                            .names
+                            .iter()
+                            .any(|other| same_effect(effect, other))),
+                    "{name}: the solved origin {effect:?} at {span:?} is not a node of {origins:?}"
+                );
+            }
+        }
+        // 例外: 表は `g()` の節にまとめ、解いた状態はラムダの本体の呼び出しを由来にする
+        let (origins, state) = table("local");
+        assert_eq!(kinds(&origins), [Call]);
+        assert_eq!(origins.len(), 1);
+        assert_eq!(state.len(), 1);
+        assert!(state.iter().all(|(_, span)| origins[0].span != *span));
+    }
+
     #[test]
     fn checked_programs_keep_their_tables_in_the_program() {
         let result = same_with_and_without_switch(

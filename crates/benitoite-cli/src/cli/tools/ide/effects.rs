@@ -8,8 +8,8 @@
 use benitoite_core::base::Span;
 use benitoite_core::diag::render::escape_terminal_controls as escape;
 use benitoite_core::ide::effects::{
-    EffectEntry, Effects, EffectsTarget, OriginKind, OriginNode, OriginSyntax, RootMain, effects,
-    is_function, lambda_at, root_main,
+    EffectEntry, Effects, EffectsTarget, OriginKind, OriginNode, OriginSyntax, RootMain,
+    UnknownOrigins, effects, is_function, lambda_at, root_main,
 };
 use benitoite_core::ide::hover::file_program;
 use benitoite_core::ide::query::symbol;
@@ -35,11 +35,14 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
         Ok(checked) => checked,
         Err(code) => return code,
     };
+    // 値は 1 以上の十進の数（引数の解釈が確かめた）。辿る段の数の上限を超える値は上限に丸める
     let depth = args
         .values
         .get("--depth")
-        .and_then(|value| value.parse::<u32>().ok())
-        .unwrap_or(DEFAULT_DEPTH);
+        .and_then(|value| value.parse::<u64>().ok())
+        .map_or(DEFAULT_DEPTH, |value| {
+            u32::try_from(value).unwrap_or(u32::MAX)
+        });
     let effect = args.values.get("--effect").map(String::as_str);
     // 位置の形の対象では、答えに使うプログラムを対象のファイルの正のプログラムとする
     let mut answered = None;
@@ -156,7 +159,7 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
             report::write_json(env, &report, Status::Ok)
         }
         Format::Text => {
-            let out = answer_text(&checked, &target, found.as_ref(), &answer);
+            let out = answer_text(&checked, &target, found.as_ref(), &answer, effect);
             let _result = env.stdout.write_bytes(out.as_bytes());
             query::write_messages(env, &checked.messages());
             report::exit_code(Status::Ok)
@@ -287,6 +290,7 @@ fn answer_text(
     target: &EffectsTarget,
     found: Option<&benitoite_core::ide::query::Symbol>,
     answer: &Effects,
+    filter: Option<&str>,
 ) -> String {
     let heading_position = match (target, found) {
         (EffectsTarget::Lambda { snapshot, site }, _) => position(checked, *snapshot, site.span),
@@ -335,8 +339,16 @@ fn answer_text(
         );
     }
     match &answer.effects {
-        None => out.push_str(text::EFFECTS_UNFINISHED),
-        Some(entries) if entries.is_empty() => out.push_str(text::EFFECTS_NO_ORIGINS),
+        None => out.push_str(match answer.unknown {
+            Some(UnknownOrigins::NoCheckedBody) => text::EFFECTS_NO_CHECKED_BODY,
+            Some(UnknownOrigins::Unfinished) | None => text::EFFECTS_UNFINISHED,
+        }),
+        Some(entries) if entries.is_empty() => match filter {
+            Some(name) => {
+                out.push_str(&text::EFFECTS_NO_ORIGINS_OF.replace("{effect}", &escape(name)))
+            }
+            None => out.push_str(text::EFFECTS_NO_ORIGINS),
+        },
         Some(entries) => {
             for entry in entries {
                 out.push('\n');

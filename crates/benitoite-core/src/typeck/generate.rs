@@ -2865,6 +2865,10 @@ fn lambda_result(ctx: &mut Body<'_, '_>, input: LambdaResultInput<'_>) -> ITy {
     ctx.lambda_body_ends.insert(e.body.span, end);
     equal(ctx, basic(B::UNIT), body, end, ReasonKind::FnBody);
     let exposed = if let Some(fixed) = declared_effect {
+        // コードの探索の検査だけ: 宣言した集合は行の変数を持たないので、出どころの表のために本体の行を控える
+        if ctx.decls.ide && e.uses.is_some() {
+            ctx.ide_lambda_rows.insert(e.id, effect.clone());
+        }
         if let Some(u) = &e.uses {
             let mut r = reason(e.span, ReasonKind::LambdaUses);
             r.related = Some(u.span);

@@ -46,6 +46,8 @@ struct Arity {
 enum ValueRule {
     /// 0 以上の整数
     Count,
+    /// 1 以上の整数（`--limit` と同じく 0 を拒む）
+    Positive,
     /// 決まった値のどれか
     OneOf(&'static [&'static str]),
     /// 空でない文字列
@@ -176,7 +178,10 @@ impl Operation {
         match self {
             Operation::Definition => &[("--context", ValueRule::Count)],
             Operation::References => &[("--group-by", ValueRule::OneOf(&["declaration"]))],
-            Operation::Effects => &[("--effect", ValueRule::Text), ("--depth", ValueRule::Count)],
+            Operation::Effects => &[
+                ("--effect", ValueRule::Text),
+                ("--depth", ValueRule::Positive),
+            ],
             Operation::SearchType => &[("--scope", ValueRule::OneOf(&["workspace", "all"]))],
             Operation::Rename => &[("--expect", ValueRule::Text)],
             Operation::Outline
@@ -443,6 +448,7 @@ impl ValueRule {
     fn accepts(self, value: &str) -> bool {
         match self {
             ValueRule::Count => count(value, false).is_some(),
+            ValueRule::Positive => count(value, true).is_some(),
             ValueRule::OneOf(values) => values.contains(&value),
             ValueRule::Text => !value.is_empty(),
         }

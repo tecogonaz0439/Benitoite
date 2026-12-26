@@ -158,11 +158,16 @@ pub mod text {
     pub const EFFECTS_BOUNDS: &str = "  bounds: {bounds}\n";
     /// ファイルの `uses` から入ったエフェクト
     pub const EFFECTS_FILE_USES: &str = "  from the file's uses: {effect}  {position}\n";
-    /// 型の誤りなどで本体の出どころを決められなかったとき
+    /// 型の誤りなどで本体の検査が型の表を埋めずに終わり、本体の出どころを決められなかったとき
     pub const EFFECTS_UNFINISHED: &str =
         "\n  the origins are unknown, because the body has a type error\n";
+    /// 本体を検査しない関数（標準ライブラリの関数、本体の無い関数）
+    pub const EFFECTS_NO_CHECKED_BODY: &str =
+        "\n  the origins are unknown, because the check does not read a body of this function\n";
     /// 本体からエフェクトが入らないとき
     pub const EFFECTS_NO_ORIGINS: &str = "\n  no effect comes from the body\n";
+    /// `--effect` で絞ったエフェクトが本体から入らないとき
+    pub const EFFECTS_NO_ORIGINS_OF: &str = "\n  no origin of `{effect}` comes from the body\n";
     /// エフェクト一つの見出し（外へ出るもの、全て捕まえたもの）
     pub const EFFECTS_ENTRY: &str = "  {effect}\n";
     pub const EFFECTS_ENTRY_HANDLED: &str = "  {effect}  (handled, does not escape)\n";

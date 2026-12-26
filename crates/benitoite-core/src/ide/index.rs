@@ -171,7 +171,8 @@ pub struct PreExpansionIndex {
     /// 呼び出し先が名前の式の呼び出しの、引数のラベル（呼び出しのノードの順）
     calls: BTreeMap<NodeId, CallLabels>,
     /// 全ての呼び出しのノード → 括弧を剥がした呼び出し先の式のノード（呼び出し先が名前でない高階の呼び出し
-    /// `make()(1)` のエフェクトを、呼び出し先の式の関数の型から引くため）
+    /// `make()(1)` のエフェクトを、呼び出し先の式の関数の型から引くため）。右辺が呼び出しでないパイプ
+    /// （`x |> f`・`x |> f(_)`）のノード → パイプが呼ぶ式のノード（`pipe_callee`）も持つ
     callees: BTreeMap<NodeId, NodeId>,
     /// 関数・メソッド・操作・実装の中の関数の宣言のノード → 引数の宣言のノード（宣言の順）
     decl_params: BTreeMap<NodeId, Vec<NodeId>>,
@@ -354,7 +355,8 @@ impl PreExpansionIndex {
         self.calls.values()
     }
 
-    /// 呼び出しのノードの、括弧を剥がした呼び出し先の式のノード（名前の式でもそうでなくても）。
+    /// 呼び出しのノードの、括弧を剥がした呼び出し先の式のノード（名前の式でもそうでなくても）。パイプの
+    /// ノードなら、パイプが呼ぶ式のノード。
     pub fn callee(&self, call: NodeId) -> Option<NodeId> {
         self.callees.get(&call).copied()
     }
@@ -814,6 +816,7 @@ impl Collector {
             }
             Expr::Unary(unary) => self.expr(&unary.operand),
             Expr::Pipe(pipe) => {
+                self.callees.insert(pipe.id, pipe_callee(&pipe.rhs).id());
                 self.expr(&pipe.lhs);
                 // 右辺の名前（`xs |> f`）は呼び出し先である。右辺が呼び出しなら呼び出しの式で数える
                 match callee_name(&pipe.rhs) {
@@ -972,6 +975,19 @@ fn syntax_name(expr: &Expr) -> &'static str {
         Expr::Handle(_) => "handle",
         Expr::Resume(_) => "resume",
     }
+}
+
+// パイプが呼ぶ式（括弧を剥がした右辺。右辺がプレースホルダを含む呼び出し `f(_)` なら、その呼び出し先）。
+// 右辺がプレースホルダを含まない呼び出しなら、型検査はその呼び出しにパイプの左辺を足して検査するので、
+// パイプのノードの呼び出し先は使わない。
+fn pipe_callee(rhs: &Expr) -> &Expr {
+    let rhs = without_parens(rhs);
+    if let Expr::Call(call) = rhs
+        && call.args.iter().any(|arg| arg.placeholder().is_some())
+    {
+        return without_parens(&call.callee);
+    }
+    rhs
 }
 
 // 括弧を剥がした式。

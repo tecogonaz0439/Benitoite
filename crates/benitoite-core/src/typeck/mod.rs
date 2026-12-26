@@ -313,6 +313,11 @@ pub struct TypeckOutput {
     /// コードの探索の検査だけが作る、ラムダのノード → ラムダの本体の潜在のエフェクトの出どころの節。
     /// ほかの検査では空
     pub ide_lambda_effect_origins: NodeMap<Vec<EffectOrigin>>,
+    /// 試験だけ: コードの探索の検査で、本体の定義の束縛 → 本体のエフェクトの行の解いた状態が控えた
+    /// 要素ごとの由来の位置（名前のエフェクトの要素だけ）。出どころの表の節と比べる
+    #[cfg(test)]
+    pub(crate) ide_effect_state_origins:
+        std::collections::BTreeMap<BindingId, Vec<(crate::types::EffectName, Span)>>,
     pub type_args: NodeMap<TypeArgs>,
     /// 推論で決めた型（次の本体の検査へ渡すための内部の記録）。
     pub(crate) fixed_inference: inference::FixedInference,

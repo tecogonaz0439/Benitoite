@@ -109,6 +109,15 @@ pub enum EffectsTarget {
     Lambda { snapshot: usize, site: ExprSite },
 }
 
+/// 出どころが分からない理由。
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum UnknownOrigins {
+    /// 本体の検査が型の表を埋めずに終わった（型引数の形の誤り、E0208）
+    Unfinished,
+    /// 表に本体の項目が無い（本体を検査しない標準ライブラリの関数、本体の無い関数）
+    NoCheckedBody,
+}
+
 /// `effects` の答え。
 #[derive(Clone, PartialEq, Debug)]
 pub struct Effects {
@@ -117,8 +126,10 @@ pub struct Effects {
     /// 関数の対象の、表を引いたプログラムの候補
     pub function: Option<Candidate>,
     pub declared: Declared,
-    /// エフェクトごとの出どころ。本体の検査が表を埋めずに終わったか、型検査まで進まなかったときは `None`
+    /// エフェクトごとの出どころ。出どころが分からないときは `None`（理由は `unknown`）
     pub effects: Option<Vec<EffectEntry>>,
+    /// `effects` が `None` の理由
+    pub unknown: Option<UnknownOrigins>,
 }
 
 /// 対象の関数かラムダのエフェクトの出どころ。型検査の表の無いプログラム（型検査まで進まなかった）では `None`。
@@ -146,29 +157,41 @@ pub fn effects(
         resolved,
         types,
     };
+    // 本体の表の項目は、本体を検査し終えたら `Some(Some(..))`、表を埋めずに終えたら `Some(None)`、
+    // 本体を検査しなかったら `None` である。ラムダの項目は、本体を表を埋めずに終えたときに除かれる
     let (declared, origins) = match &owner {
         Owner::Body(candidate) => (
             reader.declared(candidate.binding),
-            types.ide_effect_origins.get(&candidate.binding).cloned(),
+            match types.ide_effect_origins.get(&candidate.binding) {
+                Some(Some(origins)) => Ok(origins.as_slice()),
+                Some(None) => Err(UnknownOrigins::Unfinished),
+                None => Err(UnknownOrigins::NoCheckedBody),
+            },
         ),
         Owner::Lambda(site) => (
             reader.lambda_declared(site),
-            Some(types.ide_lambda_effect_origins.get(site.node).cloned()),
+            types
+                .ide_lambda_effect_origins
+                .get(site.node)
+                .map(Vec::as_slice)
+                .ok_or(UnknownOrigins::Unfinished),
         ),
     };
     let decl = owner.decl(resolved);
-    let effects = origins.map(|origins| {
-        let mut path = Vec::new();
-        if let Owner::Body(candidate) = &owner {
-            path.push(candidate.binding);
+    let (effects, unknown) = match origins {
+        Ok(origins) => {
+            let mut path = Vec::new();
+            if let Owner::Body(candidate) = &owner {
+                path.push(candidate.binding);
+            }
+            let mut entries = reader.entries(origins, decl, depth.max(1), &mut path);
+            if let Some(name) = effect {
+                entries.retain(|entry| entry.effect == name);
+            }
+            (Some(entries), None)
         }
-        let mut entries =
-            reader.entries(&origins.unwrap_or_default(), decl, depth.max(1), &mut path);
-        if let Some(name) = effect {
-            entries.retain(|entry| entry.effect == name);
-        }
-        entries
-    });
+        Err(reason) => (None, Some(reason)),
+    };
     Some(Effects {
         snapshot: number,
         function: match owner {
@@ -177,6 +200,7 @@ pub fn effects(
         },
         declared,
         effects,
+        unknown,
     })
 }
 
@@ -423,18 +447,18 @@ impl Reader<'_> {
             children: None,
         };
         // 範囲を持つ呼び出しは、呼び出し先の式を位置にして範囲の具体化を引数と同じ理由で流す。
-        // 呼び出し先の式は引数でないので、その呼び出しの節にする
+        // 呼び出し先の式（括弧で囲んだ呼び出し先、パイプの右辺の名前も）は引数でないので、その呼び出しの節にする
         let mut kind = origin.kind;
         if kind == EffectOriginKind::Instantiation
             && let Some(call) = origin.call
-            && let Some(site) = self
-                .expr_with_span(call)
-                .filter(|site| site.syntax == "call")
+            && let Some(site) = self.call_with_span(call)
             && let Some(callee) = self.index.callee(site.node)
-            && origin.span.start == call.start
+            && origin.span.file == call.file
+            && call.start <= origin.span.start
+            && origin.span.end <= call.end
             && self
                 .callee_span(call.file, callee)
-                .is_some_and(|span| span.end == origin.span.end)
+                .is_some_and(|span| origin.span.start <= span.start && span.end <= origin.span.end)
         {
             kind = EffectOriginKind::Call;
             node.span = call;
@@ -455,20 +479,20 @@ impl Reader<'_> {
             }
             EffectOriginKind::Instantiation => {
                 node.kind = OriginKind::Instantiation;
-                // 名前の関数を渡した引数なら、その関数を呼ぶ束縛として辿る
+                // 名前を渡した引数なら、その束縛を示す。名前の関数なら、その関数を呼ぶ束縛として辿る
+                // （局所の束縛は辿らない）
                 if let Some(site) = self.expr_with_span(origin.span)
                     && site.syntax == "name"
                     && let Some(binding) = self.resolved.refs.get(site.node).copied()
-                    && self.callable(binding)
                 {
                     node.callee = binding_candidate(self.snapshots, self.number, binding);
                     node.children = self.children(binding, effect, depth, path);
                 }
             }
             EffectOriginKind::Call => {
+                // 呼び出しの式か、右辺が呼び出しでないパイプ（`x |> f`・`x |> f(_)`）
                 let callee = self
-                    .expr_with_span(origin.span)
-                    .filter(|site| site.syntax == "call")
+                    .call_with_span(origin.span)
                     .and_then(|site| self.index.callee(site.node));
                 if let Some(callee) = callee {
                     // 下線は呼び出しの先頭から呼び出し先の名前の終わりまで（`Console.writeLine`）
@@ -514,11 +538,13 @@ impl Reader<'_> {
         }
         let origins = self.types.ide_effect_origins.get(&binding)?.as_ref()?;
         path.push(binding);
+        // 呼ばれる関数の中の `handle` が捕まえた出どころは、呼び出しの外へ出ないので子にしない
         let children = self
             .entries(origins, Some(binding), depth.saturating_sub(1), path)
             .into_iter()
             .filter(|entry| entry.effect == effect)
             .flat_map(|entry| entry.origins)
+            .filter(|node| node.handled_by.is_none())
             .collect();
         path.pop();
         Some(children)
@@ -536,6 +562,12 @@ impl Reader<'_> {
             !candidate.key.starts_with(STDLIB_KEY_PREFIX)
                 && !candidate.key.starts_with(DEPENDENCY_KEY_PREFIX)
         })
+    }
+
+    // 範囲がちょうど `span` の、呼び出しの式かパイプの式。
+    fn call_with_span(&self, span: Span) -> Option<ExprSite> {
+        self.expr_with_span(span)
+            .filter(|site| site.syntax == "call" || site.syntax == "pipe")
     }
 
     // 範囲がちょうど `span` の、展開の前の式。

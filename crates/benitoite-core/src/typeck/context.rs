@@ -420,6 +420,10 @@ pub(super) struct Body<'a, 'd> {
     pub operand_types: BodyNodeMap<ITy>,
     pub interp_types: BodyNodeMap<ITy>,
     pub lambda_effects: BodyNodeMap<IEffect>,
+    /// コードの探索の検査だけ: `uses` を書いたラムダのノード → 本体のエフェクトの行。`uses` を書いた
+    /// ラムダの `lambda_effects` は宣言した固定の集合で行の変数を持たないので、出どころの表はこの行から辿る。
+    /// ほかの検査では空のままで、確保しない
+    pub ide_lambda_rows: BTreeMap<NodeId, IEffect>,
     pub try_kinds: BodyNodeMap<(TryKind, TryConstraintAction)>,
     pub die_shows: BodyNodeMap<DictExpr>,
     pub die_message_boundary: bool,
@@ -2123,6 +2127,7 @@ impl<'a, 'd> Body<'a, 'd> {
             operand_types: BodyNodeMap::default(),
             interp_types: BodyNodeMap::default(),
             lambda_effects: BodyNodeMap::default(),
+            ide_lambda_rows: BTreeMap::new(),
             try_kinds: BodyNodeMap::default(),
             die_shows: BodyNodeMap::default(),
             die_message_boundary: false,
@@ -3378,6 +3383,11 @@ impl<'a, 'd> Body<'a, 'd> {
             return;
         }
         if let Some(owner) = self.refine_owner() {
+            #[cfg(test)]
+            self.decls
+                .out
+                .ide_effect_state_origins
+                .insert(owner, self.solver.effect_state_origins(&self.body_effect));
             let origins = super::ide_effects::origins(&self.solver, &self.body_effect);
             self.decls
                 .out
@@ -3385,7 +3395,9 @@ impl<'a, 'd> Body<'a, 'd> {
                 .insert(owner, Some(origins));
         }
         for (node, effect) in self.lambda_effects.iter() {
-            let origins = super::ide_effects::origins(&self.solver, effect);
+            // `uses` を書いたラムダは、宣言した集合でなく本体の行から辿る
+            let row = self.ide_lambda_rows.get(&node).unwrap_or(effect);
+            let origins = super::ide_effects::origins(&self.solver, row);
             self.decls
                 .out
                 .ide_lambda_effect_origins

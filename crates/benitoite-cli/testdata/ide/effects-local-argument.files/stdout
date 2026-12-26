@@ -1,0 +1,7 @@
+function higher  main.bnt:32:10
+  declared: Console.Write
+
+  Console.Write
+    main.bnt:34:12  f  (effect variable instantiated by this argument)
+        34 |   twice(f: f)
+           |            ^
