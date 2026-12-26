@@ -5020,6 +5020,69 @@ end function
 function failures() -> Unit uses Failure.Fail[String]
   1 |> checked(value: _, extra: limit())
 end function
+
+function code() -> Integer uses Failure.Fail[Integer]
+  return Failure.raise(7)
+end function
+
+function caught() -> Unit uses Failure.Fail[String]
+  1 |> checked(value: _, extra: handle code() with
+    case Failure.raise(error) -> error
+  end handle)
+end function
+
+function apply[effect E](value: Integer, f: function(value: Integer) -> Unit uses E) -> Unit uses E
+  f(value)
+end function
+
+function twice[effect E](f: function() -> Integer uses E) -> Integer uses E
+  bind a <- f()
+  return a + f()
+end function
+
+function sayIt(value: Integer) -> Unit uses Console.Write
+  Console.writeLine(\"${value}\")
+end function
+
+function sayNum() -> Integer uses Num
+  return num()
+end function
+
+function applied() -> Unit uses Console.Write
+  1 |> apply(value: _, f: sayIt)
+end function
+
+function inner() -> Unit uses Say, Num
+  1 |> say(value: _, extra: twice(f: sayNum))
+end function
+
+function passed() -> Unit uses Say, Num
+  apply(value: 1, f: say(value: _, extra: num()))
+end function
+
+effect Log
+  function log() -> Unit
+end effect
+
+function makeLogged(n: Integer) -> (function(value: Integer, extra: Integer) -> Unit uses Console.Write) uses Log
+  log()
+  return make(n: n)
+end function
+
+function lateLogged() -> Unit uses Console.Write, Num, Log
+  1 |> makeLogged(n: 1)(value: _, extra: num())
+end function
+
+function lateIf(flag: Boolean) -> Unit uses Console.Write, Num
+  bind h <- if flag then
+    lambda(value: Integer) -> Unit uses Console.Write, Num
+      return Console.writeLine(\"${value}\")
+    end lambda
+  else
+    make(n: 1)(value: _, extra: num())
+  end if
+  h(1)
+end function
 ";
 
     fn check(source: &str) -> crate::pipeline::CheckResult {
@@ -5041,7 +5104,8 @@ end function
         Snapshot::new(Some("main.bnt".to_owned()), result)
     }
 
-    // 関数 `name` の出どころを、「エフェクト 種類 節の位置の字句」で並べる（辿った子は字下げして続ける）。
+    // 関数 `name` の出どころを、「エフェクト 種類 節の位置の字句の最初の行」で並べ、捕まえた節には `handled` を
+    // 添える（辿った子は字下げして続ける）。
     fn origins(snapshot: &Snapshot, name: &str, depth: u32) -> Vec<String> {
         let snapshots = std::slice::from_ref(snapshot);
         let NameResolution::Found(candidate) = resolve_name(snapshots, &[name.to_owned()]) else {
@@ -5060,11 +5124,16 @@ end function
     fn push(effect: &str, node: &OriginNode, level: usize, out: &mut Vec<String>) {
         let start = usize::try_from(node.span.start.0).unwrap();
         let end = usize::try_from(node.span.end.0).unwrap();
+        let text = SOURCE[start..end].lines().next().unwrap_or("");
+        let handled = if node.handled_by.is_some() {
+            " handled"
+        } else {
+            ""
+        };
         out.push(format!(
-            "{}{effect} {:?} {}",
+            "{}{effect} {:?} {text}{handled}",
             "  ".repeat(level),
             node.kind,
-            &SOURCE[start..end]
         ));
         for child in node.children.iter().flatten() {
             push(effect, child, level + 1, out);
@@ -5156,20 +5225,77 @@ end function
                 "Failure.Fail[String] Call limit()",
             ]
         );
-        // 失敗の型が違うと、部分適用のラムダの潜在のエフェクトが二つの失敗の型を持つので、検査が断る
-        let other = SOURCE.replace(
-            "function failures() -> Unit uses Failure.Fail[String]\n  1 |> checked(value: _, extra: limit())",
-            "function code() -> Integer uses Failure.Fail[Integer]\n  return Failure.raise(7)\nend function\n\nfunction failures() -> Unit uses Failure.Fail[String], Failure.Fail[Integer]\n  1 |> checked(value: _, extra: code())",
+        // 固定の引数の中の `handle` が受け止めた `Failure.Fail[Integer]` は、本体の呼び出しの
+        // `Failure.Fail[String]` と分かれ、外へ出ない
+        assert_eq!(
+            origins(&snapshot, "caught", 1),
+            [
+                "Failure.Fail[Integer] Call code() handled",
+                "Failure.Fail[String] Call 1 |> checked(value: _, extra: handle code() with",
+            ]
         );
-        assert_ne!(other, SOURCE);
+        // 失敗の型が違う固定の引数を受け止めないと、宣言が一つの失敗の型だけでも、部分適用のラムダの潜在の
+        // エフェクトが二つの失敗の型を持つので、検査が部分適用の位置で断る
+        let other = format!(
+            "{SOURCE}\nfunction mixed() -> Unit uses Failure.Fail[String]\n  1 |> checked(value: _, extra: code())\nend function\n"
+        );
         let rejected = check(&other);
+        let partial = "checked(value: _, extra: code())";
         assert!(
-            rejected
-                .diagnostics
-                .iter()
-                .any(|diagnostic| diagnostic.code == Some(crate::diag::DiagCode::E0514)),
+            rejected.diagnostics.iter().any(|diagnostic| {
+                diagnostic.code == Some(crate::diag::DiagCode::E0514)
+                    && diagnostic.primary.as_ref().is_some_and(|label| {
+                        let start = usize::try_from(label.span.start.0).unwrap();
+                        let end = usize::try_from(label.span.end.0).unwrap();
+                        other.get(start..end) == Some(partial)
+                    })
+            }),
             "{:?}",
             rejected.diagnostics
+        );
+    }
+
+    #[test]
+    fn instantiations_inside_a_partial_application_are_kept() {
+        let snapshot = program();
+        // 本体の呼び出しのエフェクト変数を、固定の引数の関数の値が決める
+        assert_eq!(
+            origins(&snapshot, "applied", 1),
+            ["Console.Write Instantiation sayIt"]
+        );
+        // 固定の引数の中の呼び出しのエフェクト変数を、その引数が決める
+        assert_eq!(
+            origins(&snapshot, "inner", 1),
+            [
+                "Num Instantiation sayNum",
+                "Say Operation 1 |> say(value: _, extra: twice(f: sayNum))",
+            ]
+        );
+        // 引数に渡した部分適用は、その引数の具体化の節にまとめる
+        assert_eq!(
+            origins(&snapshot, "passed", 1),
+            [
+                "Num Instantiation say(value: _, extra: num())",
+                "Say Instantiation say(value: _, extra: num())",
+            ]
+        );
+    }
+
+    #[test]
+    fn a_late_partial_application_whose_callee_has_effects_keeps_them_at_the_callee() {
+        let snapshot = program();
+        assert_eq!(
+            origins(&snapshot, "lateLogged", 1),
+            [
+                "Console.Write Call 1 |> makeLogged(n: 1)(value: _, extra: num())",
+                "Log Call makeLogged(n: 1)",
+                "Num Operation num()",
+            ]
+        );
+        // `if` の分岐にラムダと後で決まる部分適用を並べて名前に束縛しても、`h(1)` の節だけになる
+        assert_eq!(
+            origins(&snapshot, "lateIf", 1),
+            ["Console.Write Call h(1)", "Num Call h(1)"]
         );
     }
 }
