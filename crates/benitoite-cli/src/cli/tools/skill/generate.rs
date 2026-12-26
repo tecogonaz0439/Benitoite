@@ -12,6 +12,7 @@ use benitoite_core::ide::query::doc_text;
 // 宣言の頭の切り出しと、ソースに宣言の無い名前の表示は、`ide doc` と共有する
 use benitoite_core::ide::declaration::{
     builder_signatures, declaration_head, declaration_name, failure_signature, number_type_names,
+    number_type_paragraphs,
 };
 use benitoite_core::modules::StdlibModuleSource;
 use benitoite_core::prelude::STDLIB;
@@ -163,14 +164,7 @@ function with different names needs an explicit lambda wrapper. See \
     pub const LINE_QUALIFY: &str =
         "Refer to its declarations as `{last}.<name>`, for example `{last}.{example}`.";
     pub const TYPE_DESCRIPTION: &str = "The `{name}` numeric type.";
-    pub const LINE_TYPE_NAME: &str =
-        "Type: `{name}`. Canonical name: `{canonical}`. Displayed as `{display}`.";
-    pub const LINE_TYPE_ALIASES: &str = "Accepted aliases for this type: {aliases}.";
     pub const TYPE_HEADING: &str = "## Type";
-    pub const LINE_TYPE_IDENTITY: &str =
-        "These names denote the same type; they do not require a conversion.";
-    pub const LINE_TYPE_DISTINCT: &str =
-        "This is a distinct numeric type. There are no implicit conversions between numeric types.";
     pub const KIND_CHECK: &str = "check";
     pub const KIND_LIMIT: &str = "limit";
     pub const KIND_RUNTIME: &str = "runtime";
@@ -405,28 +399,10 @@ fn module_reference(module: &StdlibModuleSource, name: &str) -> Result<(String, 
     }
     // ソースに宣言のない組み込みの型も、名前解決と同じ表から同一性を説明する。
     if let Some(names) = number_names {
-        out.push_str(&format!(
-            "\n{}\n\n{}\n",
-            text::TYPE_HEADING,
-            text::LINE_TYPE_NAME
-                .replace("{name}", name)
-                .replace("{canonical}", names.canonical)
-                .replace("{display}", names.display)
-        ));
-        if !names.aliases.is_empty() {
-            let aliases = names
-                .aliases
-                .iter()
-                .map(|alias| format!("`{alias}`"))
-                .collect::<Vec<_>>()
-                .join(", ");
-            out.push_str(&format!(
-                "\n{} {}\n",
-                text::LINE_TYPE_ALIASES.replace("{aliases}", &aliases),
-                text::LINE_TYPE_IDENTITY
-            ));
+        out.push_str(&format!("\n{}\n", text::TYPE_HEADING));
+        for paragraph in number_type_paragraphs(name, names) {
+            out.push_str(&format!("\n{paragraph}\n"));
         }
-        out.push_str(&format!("\n{}\n", text::LINE_TYPE_DISTINCT));
     }
     for signature in builder_signatures(module.path) {
         out.push_str(&format!("\n```text\n{signature}\n```\n"));

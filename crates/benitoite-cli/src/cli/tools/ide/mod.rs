@@ -84,6 +84,8 @@ pub mod text {
     /// `--include-declaration` の、囲む宣言の無い宣言の所（トップレベルの宣言）
     pub const DECLARATION_LINE: &str = "{position}  ({role})\n";
     pub const REFERENCES_GROUP: &str = "{enclosing}: {count}\n";
+    /// `--include-declaration` と `--group-by=declaration` の、トップレベルの宣言の所のまとまり
+    pub const REFERENCES_GROUP_DECLARATION: &str = "declaration at {position}: {count}\n";
     /// 同じ名前の囲む宣言が二つ以上のファイルにあるときの、ファイルを添えた行
     pub const REFERENCES_GROUP_IN_FILE: &str = "{enclosing} ({file}): {count}\n";
     /// 名前解決の誤りで止まったプログラムがあるときの `references` のテキストの形式の行
@@ -109,11 +111,8 @@ pub mod text {
     pub const DOC_BRIEF_DOC: &str = "  // {doc}";
     /// `doc` のグロブに合う宣言が無いとき
     pub const DOC_NO_MATCH: &str = "no declaration in the workspace matches `{query}`";
-    /// `doc` の、どのプログラムも読まなかった標準ライブラリのモジュール
-    pub const DOC_MODULE_NOT_READ: &str =
-        "no program of the workspace imports `{module}`, so its declarations are not checked";
-    pub const DOC_MODULE_NOT_READ_HELP: &str =
-        "write `import {module}` in a file of the workspace to show its declarations";
+    /// `doc` のテキストの形式の宣言の見出しの、`@opaque` を付けた型の印（公開の水準に続ける）
+    pub const DOC_OPAQUE: &str = ", @opaque";
     /// `doc` のテキストの形式の、範囲の外の結果があるときの行
     pub const DOC_PAGE: &str =
         "showing {shown} of {total} results; write `--offset={next}` for the rest\n";

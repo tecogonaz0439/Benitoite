@@ -122,6 +122,39 @@ pub fn number_type_names(path: &[&str]) -> Option<&'static BuiltinTypeNames> {
     })
 }
 
+/// 数値型の名前の段落（同梱の Skill の文書の「Type」の節の本文）。`name` はモジュールの名前（`Benitoite.` を
+/// 除いたもの）。正の名前と表示の名前の段落、別名があれば別名の段落、数値型どうしを変換しない段落の順。
+pub fn number_type_paragraphs(name: &str, names: &BuiltinTypeNames) -> Vec<String> {
+    let mut paragraphs = vec![
+        NUMBER_TYPE_NAME
+            .replace("{name}", name)
+            .replace("{canonical}", names.canonical)
+            .replace("{display}", names.display),
+    ];
+    if !names.aliases.is_empty() {
+        let aliases = names
+            .aliases
+            .iter()
+            .map(|alias| format!("`{alias}`"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        paragraphs.push(format!(
+            "{} {NUMBER_TYPE_IDENTITY}",
+            NUMBER_TYPE_ALIASES.replace("{aliases}", &aliases)
+        ));
+    }
+    paragraphs.push(NUMBER_TYPE_DISTINCT.to_owned());
+    paragraphs
+}
+
+const NUMBER_TYPE_NAME: &str =
+    "Type: `{name}`. Canonical name: `{canonical}`. Displayed as `{display}`.";
+const NUMBER_TYPE_ALIASES: &str = "Accepted aliases for this type: {aliases}.";
+const NUMBER_TYPE_IDENTITY: &str =
+    "These names denote the same type; they do not require a conversion.";
+const NUMBER_TYPE_DISTINCT: &str =
+    "This is a distinct numeric type. There are no implicit conversions between numeric types.";
+
 /// 構築器のモジュール（`StringBuilder`・`ListBuilder`・`BytesBuilder`）の操作のシグネチャ。ソースに宣言が無く、
 /// 名前解決の構築器の表から作る。ほかのモジュールは空。
 pub fn builder_signatures(path: &[&str]) -> Vec<String> {
@@ -306,10 +339,11 @@ pub fn builtin_signature(module: &str, name: &str) -> Option<String> {
 /// 関数・メソッド・実装の中の関数・組み込みの関数の宣言したエフェクトの正規の名前（記号の `effects`）。
 /// 並びは型の表のとおりとし、範囲の違う同じエフェクトは一つにする。型付きの失敗は `Failure.Fail[<型>]`、
 /// 行の変数はその名前で示す。純粋な関数は空。型検査の表の無いプログラムと、宣言の型の無い束縛は `None`。
-/// `qualified` は利用者のエフェクトの束縛の修飾名を返す。
+/// `qualified` は利用者のエフェクトの束縛の修飾名を返す。型付きの失敗の型の中の範囲変数は、宣言の
+/// 範囲パラメータの名前で示す。
 pub fn declared_effects(
     types: &TypeckOutput,
-    bindings: &BindingMap<crate::resolve::Binding>,
+    resolved: &crate::resolve::ResolveOutput,
     id: BindingId,
     qualified: impl Fn(BindingId) -> Option<String>,
 ) -> Option<Vec<String>> {
@@ -319,13 +353,17 @@ pub fn declared_effects(
         .iter()
         .map(|p| p.name.clone())
         .collect::<Vec<_>>();
+    let range_params = match resolved.bindings.get(id).map(|binding| binding.decl) {
+        Some(crate::resolve::DeclSite::Node(node)) => resolved.range_param_names(node),
+        Some(crate::resolve::DeclSite::Table) | None => Vec::new(),
+    };
     let names = TyNames {
-        bindings,
+        bindings: &resolved.bindings,
         adts: &types.adts,
         effects: &types.effects,
         type_params: &type_params,
         effect_params: &scheme.effect_params,
-        range_params: &[],
+        range_params: &range_params,
         clause_ranges: &[],
     };
     let mut out: Vec<String> = Vec::new();

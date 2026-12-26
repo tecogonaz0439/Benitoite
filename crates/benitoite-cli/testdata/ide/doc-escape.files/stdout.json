@@ -1,0 +1,71 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDoc",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "members": [
+        {
+          "derivedFrom": null,
+          "doc": "Rings \u001b[31m red\u0007 and goes on.\nSecond line.",
+          "effects": [],
+          "file": "Lib/Esc.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 21,
+              "line": 5,
+              "offset": 117
+            },
+            "file": "Lib/Esc.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 5,
+              "offset": 113
+            }
+          },
+          "module": "Lib.Esc",
+          "name": "bell",
+          "opaque": false,
+          "position": "Lib/Esc.bnt:5:17",
+          "qualifiedName": "Lib.Esc.bell",
+          "signature": "public function bell() -> Integer",
+          "visibility": "public"
+        }
+      ],
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Escapes \u001b[31m in the module description.",
+        "file": "Lib/Esc.bnt",
+        "name": "Lib.Esc",
+        "readOnly": false
+      },
+      "query": "Lib.Esc",
+      "symbol": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

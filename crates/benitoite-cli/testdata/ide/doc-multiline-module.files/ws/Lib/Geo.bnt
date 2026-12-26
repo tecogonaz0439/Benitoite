@@ -1,0 +1,54 @@
+//! Shapes and sizes.
+//! The second line of the module description.
+import Benitoite.Unofficial.IO.Console
+
+/// Measures an area.
+/// The second line of the description.
+public trait Area[T]
+  function area(x: T) -> Integer
+end trait
+
+public data Sq
+  Sq(Integer)
+end data
+
+/// A hidden size.
+@opaque
+public data Secret
+  Secret(Integer)
+end data
+
+/// Ticks.
+public effect Tick
+  /// Counts one tick.
+  function tick() -> Unit
+end effect
+
+implement Area[Sq]
+  function area(x: Sq) -> Integer
+    return match x with
+      case Sq(n) -> n * n
+    end match
+  end function
+end implement
+
+/// Doubles a number.
+public function twice(n: Integer) -> Integer
+  return n + n
+end function
+
+/// Used inside the package.
+public(package) function shared(n: Integer) -> Integer
+  return n
+end function
+
+function hidden(n: Integer) -> Integer
+  return n
+end function
+
+/// Reads a positive size from the console.
+/// The second sentence is not shown in brief.
+public function readSize(limit: Integer) -> Integer uses Console.Write
+  Console.writeLine("size?")
+  return limit - 1
+end function

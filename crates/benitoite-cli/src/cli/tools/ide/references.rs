@@ -119,6 +119,22 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
                 Some(groups) => {
                     let (_, items) = query::page(args, groups);
                     for group in &items {
+                        // トップレベルの宣言の所は、モジュールの頭と書かずに宣言の位置で示す
+                        if group.declaration {
+                            out.push_str(
+                                &text::REFERENCES_GROUP_DECLARATION
+                                    .replace(
+                                        "{position}",
+                                        &group
+                                            .uses
+                                            .first()
+                                            .map(|item| item.position.position())
+                                            .unwrap_or_default(),
+                                    )
+                                    .replace("{count}", &group.uses.len().to_string()),
+                            );
+                            continue;
+                        }
                         let enclosing = group.enclosing.as_deref().unwrap_or(text::MODULE_HEADER);
                         // 同じ名前の囲む宣言が別のファイルにもあれば、ファイルを添える
                         let shared = groups.iter().any(|other| {
@@ -281,6 +297,9 @@ fn use_value(item: &Shown) -> Value {
 /// 囲む宣言ごとにまとめた使う所。
 struct Group<'a> {
     enclosing: Option<String>,
+    /// `--include-declaration` のトップレベルの宣言の所だけのまとまりか（囲む宣言を持たないが、モジュールの頭の
+    /// 使う所と分ける）
+    declaration: bool,
     key: (FileKey, Option<u32>),
     /// 使う所のファイルの表示のパス（別のファイルの同じ名前の宣言を分ける）
     file: String,
@@ -289,18 +308,22 @@ struct Group<'a> {
 }
 
 // 囲む宣言ごとにまとめる。比べるのは囲む宣言の鍵（ファイルの鍵と宣言の名前の位置）で、名前の文字列では
-// 比べない（入口のファイルの同じ名前の `main` や、別々の実装の同じ名前の関数を分ける）。並びは、囲む宣言の
+// 比べない（入口のファイルの同じ名前の `main` や、別々の実装の同じ名前の関数を分ける）。トップレベルの宣言の
+// 所は、同じファイルのモジュールの頭の使う所と同じ鍵を持つが、別のまとまりにする。並びは、囲む宣言の
 // 最初の使う所の順。
 fn groups(shown: &[Shown]) -> Vec<Group<'_>> {
     let mut groups: Vec<Group<'_>> = Vec::new();
     for item in shown {
-        match groups
-            .iter_mut()
-            .find(|group| group.key == item.enclosing_key && group.in_test == item.in_test)
-        {
+        let declaration = item.enclosing.is_none() && item.role == text::DECLARATION_ROLE;
+        match groups.iter_mut().find(|group| {
+            group.key == item.enclosing_key
+                && group.in_test == item.in_test
+                && group.declaration == declaration
+        }) {
             Some(group) => group.uses.push(item),
             None => groups.push(Group {
                 enclosing: item.enclosing.clone(),
+                declaration,
                 key: item.enclosing_key.clone(),
                 file: item.position.file.clone(),
                 in_test: item.in_test,

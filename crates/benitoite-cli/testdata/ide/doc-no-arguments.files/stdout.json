@@ -1,0 +1,848 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDoc",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 66,
+    "truncated": false
+  },
+  "results": [
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Price calculations.",
+        "file": "Lib/Price.bnt",
+        "name": "Lib.Price",
+        "readOnly": false
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": null,
+        "file": "Lib/Shapes.bnt",
+        "name": "Lib.Shapes",
+        "readOnly": false
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Checks of expected values in tests. The runner of `benitoite test` handles them.",
+        "file": "Benitoite/Assert.bnt",
+        "name": "Benitoite.Assert",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "The type `Boolean` with the values `true` and `false`. It is built in and has no functions here;\nuse `not`, `and`, and `or`.",
+        "file": "Benitoite/Boolean.bnt",
+        "name": "Benitoite.Boolean",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Functions on `Byte`, the integers from 0 to 255.\n\nFor direct calls to this module's shift functions, local interval analysis reports W0404 only when the entire inferred interval for `n` is outside `[0,7]`.\nThe warning means that, if execution reaches the call and all arguments are evaluated successfully, the call stops the program at runtime.\nIntersecting or unknown intervals and calls without normal argument values do not produce W0404. Runtime range checks remain; no warning does not mean safe.",
+        "file": "Benitoite/Byte.bnt",
+        "name": "Benitoite.Byte",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Byte orders for reading and writing integers in `Bytes`.",
+        "file": "Benitoite/ByteOrder.bnt",
+        "name": "Benitoite.ByteOrder",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Functions on `Bytes`, an immutable sequence of `Byte` values. The type `Bytes` is built in.",
+        "file": "Benitoite/Bytes.bnt",
+        "name": "Benitoite.Bytes",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [
+          "BytesBuilder.new() -> BytesBuilder uses State",
+          "BytesBuilder.append(builder: BytesBuilder, value: Byte) -> Unit uses State",
+          "BytesBuilder.appendAll(builder: BytesBuilder, bytes: Bytes) -> Unit uses State",
+          "BytesBuilder.copy(builder: BytesBuilder) -> Bytes uses State",
+          "BytesBuilder.length(builder: BytesBuilder) -> Integer uses State"
+        ],
+        "doc": "Function-local bytes construction. Import Benitoite.BytesBuilder explicitly.\nDeclare with bind b: BytesBuilder <- BytesBuilder.new(). Local operations add no effects; effects from ordinary arguments are preserved.\nA builder is a second-class value: it cannot be stored in an ordinary variable,\nreturned from a function, or captured by a lambda or lazy expression.\nIts kind name is not an ordinary type; builders cannot be ordinary function arguments.\nUse copy to obtain an immutable Bytes before capturing or storing a value.\nBuilders cannot cross lambda, lazy, partial-application, or handler-clause boundaries.\nappendAll accepts previously prepared fragments; callbacks cannot capture the builder.",
+        "file": "Benitoite/BytesBuilder.bnt",
+        "name": "Benitoite.BytesBuilder",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Functions on `Character`, a Unicode scalar value.",
+        "file": "Benitoite/Character.bnt",
+        "name": "Benitoite.Character",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Functions on `Decimal`, the 128-bit decimal fraction type.",
+        "file": "Benitoite/Decimal.bnt",
+        "name": "Benitoite.Decimal",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Functions on `Float`, the IEEE 754 double-precision type.",
+        "file": "Benitoite/Float.bnt",
+        "name": "Benitoite.Float",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Conversions and functions on `Float32`, the IEEE 754 single-precision type.",
+        "file": "Benitoite/Float32.bnt",
+        "name": "Benitoite.Float32",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Functions on `Float64`, the same type as `Float`, exposed under the canonical module name.",
+        "file": "Benitoite/Float64.bnt",
+        "name": "Benitoite.Float64",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "The effect `IO.All`, which stands for all the effects of the modules under `Benitoite.IO`.\nIt is built in. Import the modules under it, such as `Console`, to use their functions.\n\nHandle IO explicitly when a test supplies its own input.\n\n```benitoite test\nimport Benitoite.Unofficial.IO.Console\n@test\nfunction ioExample() -> Unit uses Assert.Check\n  bind value <- handle Console.readLine() with\n    case Console.readLine() -> resume(Result.Ok(Option.Some(\"supplied\")))\n    case Console.readAll() -> resume(Result.Ok(\"supplied\"))\n    case Console.readAllLines() -> resume(Result.Ok([\"supplied\"]))\n    case Console.readAllBytes() -> resume(Result.Ok(Bytes.empty()))\n  end handle\n  match value with\n    case Result.Ok(line) -> Assert.equal(actual: line, expected: Option.Some(\"supplied\"))\n    case Result.Error(_) -> Assert.fail(\"mock input failed\")\n  end match\nend function\n```\n\nThis run example declares the output effect for the pre-execution limit check.\n\n```benitoite\nimport Benitoite.Unofficial.IO.Console\nfunction main() -> Unit uses Console.Write\n  Console.writeLine(\"doc output\")\nend function\n```\n```output\ndoc output\n```",
+        "file": "Benitoite/IO.bnt",
+        "name": "Benitoite.IO",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Failures of IO operations. The type `IOError` is built in.",
+        "file": "Benitoite/IOError.bnt",
+        "name": "Benitoite.IOError",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Kinds of IO failures.",
+        "file": "Benitoite/IOErrorKind.bnt",
+        "name": "Benitoite.IOErrorKind",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Functions on `Integer`, the 64-bit signed integer type.\n\nFor direct calls to this module's shift functions, local interval analysis reports W0404 only when the entire inferred interval for `n` is outside `[0,63]`.\nThe warning means that, if execution reaches the call and all arguments are evaluated successfully, the call stops the program at runtime.\nIntersecting or unknown intervals and calls without normal argument values do not produce W0404. Runtime range checks remain; no warning does not mean safe.\n\nW0404 applies only to direct arguments of standard shift functions, including the fixed-width and Byte modules and their aliases.\nIt does not apply to Process.exit, Http.Listen.listen, Http.Listen.respond, Http.Connect.send, or HTTP record fields: language handlers can replace these operations.",
+        "file": "Benitoite/Integer.bnt",
+        "name": "Benitoite.Integer",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Functions on `Integer16`, the integers from -32768 to 32767.\n\nFor direct calls to this module's shift functions, local interval analysis reports W0404 only when the entire inferred interval for `n` is outside `[0,15]`.\nThe warning means that, if execution reaches the call and all arguments are evaluated successfully, the call stops the program at runtime.\nIntersecting or unknown intervals and calls without normal argument values do not produce W0404. Runtime range checks remain; no warning does not mean safe.",
+        "file": "Benitoite/Integer16.bnt",
+        "name": "Benitoite.Integer16",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Functions on `Integer32`, the integers from -2147483648 to 2147483647.\n\nFor direct calls to this module's shift functions, local interval analysis reports W0404 only when the entire inferred interval for `n` is outside `[0,31]`.\nThe warning means that, if execution reaches the call and all arguments are evaluated successfully, the call stops the program at runtime.\nIntersecting or unknown intervals and calls without normal argument values do not produce W0404. Runtime range checks remain; no warning does not mean safe.",
+        "file": "Benitoite/Integer32.bnt",
+        "name": "Benitoite.Integer32",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Functions on `Integer64`, the same type as `Integer`, exposed under the canonical module name.\n\nFor direct calls to this module's shift functions, local interval analysis reports W0404 only when the entire inferred interval for `n` is outside `[0,63]`.\nThe warning means that, if execution reaches the call and all arguments are evaluated successfully, the call stops the program at runtime.\nIntersecting or unknown intervals and calls without normal argument values do not produce W0404. Runtime range checks remain; no warning does not mean safe.",
+        "file": "Benitoite/Integer64.bnt",
+        "name": "Benitoite.Integer64",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Functions on `Integer8`, the integers from -128 to 127.\n\nFor direct calls to this module's shift functions, local interval analysis reports W0404 only when the entire inferred interval for `n` is outside `[0,7]`.\nThe warning means that, if execution reaches the call and all arguments are evaluated successfully, the call stops the program at runtime.\nIntersecting or unknown intervals and calls without normal argument values do not produce W0404. Runtime range checks remain; no warning does not mean safe.",
+        "file": "Benitoite/Integer8.bnt",
+        "name": "Benitoite.Integer8",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Explicitly delayed values, made with `lazy ... end lazy`. The type `Lazy` is built in.",
+        "file": "Benitoite/Lazy.bnt",
+        "name": "Benitoite.Lazy",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Functions on `List`. Lists are made with list literals and these functions.\n\n```benitoite test\n@test\nfunction listExample() -> Unit uses Assert.Check\n  Assert.equal(actual: List.map(xs: [1, 2, 3], f: lambda(value) return value * 2), expected: [2, 4, 6])\nend function\n```",
+        "file": "Benitoite/List.bnt",
+        "name": "Benitoite.List",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [
+          "ListBuilder.new() -> ListBuilder[T] uses State",
+          "ListBuilder.append(builder: ListBuilder[T], value: T) -> Unit uses State",
+          "ListBuilder.appendAll(builder: ListBuilder[T], values: List[T]) -> Unit uses State",
+          "ListBuilder.copy(builder: ListBuilder[T]) -> List[T] uses State",
+          "ListBuilder.length(builder: ListBuilder[T]) -> Integer uses State"
+        ],
+        "doc": "Function-local list construction. Import Benitoite.ListBuilder explicitly.\nDeclare with bind b: ListBuilder[T] <- ListBuilder.new(). Local operations add no effects; effects from ordinary arguments are preserved.\nA builder is a second-class value: it cannot be stored in an ordinary variable,\nreturned from a function, or captured by a lambda or lazy expression.\nIts kind name is not an ordinary type; builders cannot be ordinary function arguments.\nUse copy to obtain an immutable List before capturing or storing a value.\nBuilders cannot cross lambda, lazy, partial-application, or handler-clause boundaries.\nappendAll accepts previously prepared fragments; callbacks cannot capture the builder.",
+        "file": "Benitoite/ListBuilder.bnt",
+        "name": "Benitoite.ListBuilder",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Functions on `Map`, a persistent map ordered by its keys.",
+        "file": "Benitoite/Map.bnt",
+        "name": "Benitoite.Map",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Failures of network operations. The type `NetworkError` is built in.",
+        "file": "Benitoite/NetworkError.bnt",
+        "name": "Benitoite.NetworkError",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Kinds of network failures.",
+        "file": "Benitoite/NetworkErrorKind.bnt",
+        "name": "Benitoite.NetworkErrorKind",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Optional values.\n\n```benitoite test\n@test\nfunction optionExample() -> Unit uses Assert.Check\n  Assert.equal(actual: Option.map(o: Option.Some(3), f: lambda(value) return value + 1), expected: Option.Some(4))\n  Assert.equal(actual: Option.unwrapOr(o: Option.None, fallback: 9), expected: 9)\nend function\n```",
+        "file": "Benitoite/Option.bnt",
+        "name": "Benitoite.Option",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Pairs of two values.",
+        "file": "Benitoite/Pair.bnt",
+        "name": "Benitoite.Pair",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Mutable cells. The type `Reference` is built in.",
+        "file": "Benitoite/Reference.bnt",
+        "name": "Benitoite.Reference",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Results of operations that may fail.\n\n```benitoite test\n@test\nfunction resultExample() -> Unit uses Assert.Check\n  bind start: Result[Integer, String] <- Result.Ok(3)\n  bind result <- Result.andThen(r: start, f: lambda(value) return Result.Ok(value + 1))\n  Assert.equal(actual: result, expected: Result.Ok(4))\nend function\n```",
+        "file": "Benitoite/Result.bnt",
+        "name": "Benitoite.Result",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Rounding directions for `Decimal.round`.",
+        "file": "Benitoite/RoundingMode.bnt",
+        "name": "Benitoite.RoundingMode",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Functions on `Set`, a persistent set ordered by its elements.",
+        "file": "Benitoite/Set.bnt",
+        "name": "Benitoite.Set",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Functions on `String`, a sequence of Unicode scalar values.\n\n```benitoite test\n@test\nfunction stringExample() -> Unit uses Assert.Check\n  Assert.equal(actual: String.characterCount(\"猫🐈\"), expected: 2)\n  Assert.equal(actual: String.byteLength(\"猫🐈\"), expected: 7)\n  Assert.equal(actual: String.displayWidth(\"猫🐈\"), expected: 4)\n  Assert.equal(actual: String.displayWidthPadStartCJK(s: \"·\", width: 4), expected: \"  ·\")\nend function\n```",
+        "file": "Benitoite/String.bnt",
+        "name": "Benitoite.String",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [
+          "StringBuilder.new() -> StringBuilder uses State",
+          "StringBuilder.append(builder: StringBuilder, text: String) -> Unit uses State",
+          "StringBuilder.appendAll(builder: StringBuilder, texts: List[String]) -> Unit uses State",
+          "StringBuilder.copy(builder: StringBuilder) -> String uses State",
+          "StringBuilder.byteLength(builder: StringBuilder) -> Integer uses State"
+        ],
+        "doc": "Function-local string construction. Import Benitoite.StringBuilder explicitly.\nDeclare with bind b: StringBuilder <- StringBuilder.new(). Local operations add no effects; effects from ordinary arguments are preserved.\nA builder is a second-class value: it cannot be stored in an ordinary variable,\nreturned from a function, or captured by a lambda or lazy expression.\nIts kind name is not an ordinary type; builders cannot be ordinary function arguments.\nUse copy to obtain an immutable String before capturing or storing a value.\nBuilders cannot cross lambda, lazy, partial-application, or handler-clause boundaries.\nappendAll accepts previously prepared fragments; callbacks cannot capture the builder.",
+        "file": "Benitoite/StringBuilder.bnt",
+        "name": "Benitoite.StringBuilder",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Running tasks concurrently and waiting for their results. The type `Task` is built in.",
+        "file": "Benitoite/Task.bnt",
+        "name": "Benitoite.Task",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Groups of tasks started one by one. The resource type `TaskGroup` is built in.",
+        "file": "Benitoite/TaskGroup.bnt",
+        "name": "Benitoite.TaskGroup",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Standard type classes. Import `Benitoite.Trait` and write `Trait.Show.show(x)`.",
+        "file": "Benitoite/Trait.bnt",
+        "name": "Benitoite.Trait",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Triples of three values.",
+        "file": "Benitoite/Triple.bnt",
+        "name": "Benitoite.Triple",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Reading and writing CSV as in RFC 4180. Every field is a `String`.",
+        "file": "Benitoite/Csv.bnt",
+        "name": "Benitoite.Unofficial.Csv",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Base64 encoding of bytes.",
+        "file": "Benitoite/Encoding.bnt",
+        "name": "Benitoite.Unofficial.Encoding",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Typed, non-resumable failures. Import Benitoite.Unofficial.Failure explicitly.\n\nAn entry cannot leave Fail unhandled. Import Failure, catch it with toResult,\nand remove the handled Fail from the entry's uses; other effects remain.\nResult.andThen/flatMap chains Result values rather than catching Fail.\n\n```benitoite error\nimport Benitoite.Unofficial.Failure\nfunction main() -> Unit uses Failure.Fail[String]\n  return Failure.raise(\"bad\")\nend function\n```\n```diagnostic\nE0506\nhandle `Failure.Fail` with `handle ... with` inside `main`\nor convert the failure with Failure.toResult inside `main`\n```\n\n```benitoite test\nimport Benitoite.Unofficial.Failure\nfunction work() -> Integer uses Failure.Fail[String]\n  return Failure.raise(\"bad\")\nend function\n@test\nfunction failureExample() -> Unit uses Assert.Check\n  bind result: Result[Integer, String] <- Failure.toResult(body: lambda() return work() end lambda)\n  Assert.equal(actual: result, expected: Result.Error(\"bad\"))\nend function\n```",
+        "file": "Benitoite/Failure.bnt",
+        "name": "Benitoite.Unofficial.Failure",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Hash values of bytes.",
+        "file": "Benitoite/Hash.bnt",
+        "name": "Benitoite.Unofficial.Hash",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Reading the clock and waiting for time to pass.",
+        "file": "Benitoite/IO/Clock.bnt",
+        "name": "Benitoite.Unofficial.IO.Clock",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Standard input, standard output, and standard error.",
+        "file": "Benitoite/IO/Console.bnt",
+        "name": "Benitoite.Unofficial.IO.Console",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Reading and writing files. The resource types `Reader` and `Writer` are built in.",
+        "file": "Benitoite/IO/File.bnt",
+        "name": "Benitoite.Unofficial.IO.File",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "The running process: its arguments and its exit.",
+        "file": "Benitoite/IO/Process.bnt",
+        "name": "Benitoite.Unofficial.IO.Process",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Random numbers. The type `Generator` is built in.",
+        "file": "Benitoite/IO/Random.bnt",
+        "name": "Benitoite.Unofficial.IO.Random",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "JSON values, parsing, and writing.",
+        "file": "Benitoite/Json.bnt",
+        "name": "Benitoite.Unofficial.Json",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Pure, explicit JSON conversions. Failures contain relative paths, never input payloads.",
+        "file": "Benitoite/Json/Codec.bnt",
+        "name": "Benitoite.Unofficial.Json.Codec",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Explicit structured logging. Unhandled events at Info or above go to stderr.\nLog is independent of IO.All; locations and attributes are always explicit.",
+        "file": "Benitoite/Log.bnt",
+        "name": "Benitoite.Unofficial.Log",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "HTTP/1.1 servers without TLS and clients for http and https URLs.\nThe resource types `Listener` and `Exchange` are built in.\n`RequestIn` is a built-in opaque type. Its optional host and port scope is one invariant endpoint index; the bare type has the unrestricted scope.\nThe server has no limit on the number of connections or the time a client may take to send a request.\nListen on 127.0.0.1, or put the server behind a reverse proxy; do not expose it to the internet directly.",
+        "file": "Benitoite/Network/Http.bnt",
+        "name": "Benitoite.Unofficial.Network.Http",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "A nonempty list, expressed as a refinement of List. Head returns an element and tail may be empty.\nThe list retains its elements and shares any Reference values they contain. Import this module explicitly.\nEquality, key ordering, and Trait.Show are those of List: equality compares elements structurally and keys compare lexicographically. Map.keys and Set.toList return ascending key order.\n\n```benitoite test\nimport Benitoite.Unofficial.NonEmptyList\nimport Benitoite.Trait\n@test\nfunction nonEmptyExample() -> Unit uses Assert.Check\n  match NonEmptyList.fromList([3, 4]) with\n    case Result.Ok(checked) ->\n      Assert.equal(actual: NonEmptyList.head(checked), expected: 3)\n      Assert.equal(actual: NonEmptyList.tail(checked), expected: [4])\n      Assert.equal(actual: Trait.Show.show(checked), expected: \"[3, 4]\")\n      bind mapped <- NonEmptyList.map(value: checked, f: lambda(value) return Integer.toString(value) end lambda)\n      Assert.equal(actual: NonEmptyList.toList(mapped), expected: [\"3\", \"4\"])\n    case Result.Error(_) -> Assert.fail(\"nonempty input was rejected\")\n  end match\nend function\n```",
+        "file": "Benitoite/NonEmptyList.bnt",
+        "name": "Benitoite.Unofficial.NonEmptyList",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Joining and splitting paths as strings. Nothing here reads the file system.",
+        "file": "Benitoite/Path.bnt",
+        "name": "Benitoite.Unofficial.Path",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Pure inclusive Integer range checks. Success retains both bounds and the value; bounds may differ between values of the same CheckedInteger type.\n\nLocal interval analysis recognizes direct calls to the standard checkInteger and value functions, including import aliases. With fixed Integer64 bounds, it can retain the bounds through a direct match or one local binding of the Result. In a single Ok(checked) pattern, a direct Range.value(checked) can supply that interval to later arithmetic.\nThe analysis does not carry this information through aliases, repackaging, value joins, function boundaries, or dynamic bounds. A join of condition environments also forgets it, including information from outside the condition. It adds no warning for Range errors and keeps all runtime checks. This analysis does not extend to CheckedLength or CheckedIndex.\n\n```benitoite test\nimport Benitoite.Unofficial.Range\n@test\nfunction rangeExample() -> Unit uses Assert.Check\n  match Range.checkInteger(minimum: 1, maximum: 10, value: 10) with\n    case Result.Ok(value) ->\n      Assert.equal(actual: Range.minimum(checked: value), expected: 1)\n      Assert.equal(actual: Range.maximum(value), expected: 10)\n      Assert.equal(actual: Range.value(value), expected: 10)\n    case Result.Error(_) -> Assert.fail(\"inclusive bound did not match\")\n  end match\n  match Range.checkInteger(minimum: 10, maximum: 1, value: 0) with\n    case Result.Error(Range.RangeError.InvalidBounds(low, high)) ->\n      Assert.equal(actual: low, expected: 10)\n      Assert.equal(actual: high, expected: 1)\n    case _ -> Assert.fail(\"reversed bounds must take priority\")\n  end match\nend function\n```\n\nInvalid constant inputs are still Result.Error values, so this checks successfully.\n\n```benitoite check\nimport Benitoite.Unofficial.Range\nfunction main() -> Unit\n  bind result <- Range.checkInteger(minimum: 1, maximum: 10, value: 11)\n  return ()\nend function\n```\n\n```benitoite error\nimport Benitoite.Unofficial.Range\nfunction main() -> Unit\n  bind value <- Range.CheckedInteger(minimum: 1, maximum: 10, value: 5)\n  return ()\nend function\n```\n```diagnostic\nE0340\n```\n\nChecked lengths and indices retain their original immutable list. The get function takes only a checked index; getFrom accepts another list whose length equals that of the retained list. Reference elements remain shared.\nWhen the element type supports equality, = compares every stored field structurally, including the original list: minimum/maximum/length/values for CheckedLength and values/index/element for CheckedIndex. Assert failure output shows these internal field names and values; it does not make their automatic accessors public. These wrappers do not implement Trait.Show.\nWhen the element type is a key type, both wrappers are key types and can be Map keys or Set elements. Keys compare lexicographically in stored field declaration order: minimum, maximum, length, values for CheckedLength; values, index, element for CheckedIndex. Map.keys and Set.toList return ascending key order.\n\n```benitoite test\nimport Benitoite.Unofficial.Range\n@test\nfunction checkedListExample() -> Unit uses Assert.Check\n  match Range.checkLength(minimum: 2, maximum: 2, values: [10, 20]) with\n    case Result.Ok(value) ->\n      Assert.equal(actual: Range.checkedLength(value), expected: 2)\n      Assert.equal(actual: Range.lengthValues(value), expected: [10, 20])\n    case Result.Error(_) -> Assert.fail(\"exact length was rejected\")\n  end match\n  match Range.checkIndex(index: 1, values: [10, 20]) with\n    case Result.Ok(value) -> Assert.equal(actual: Range.get(value), expected: 20)\n    case Result.Error(_) -> Assert.fail(\"valid index was rejected\")\n  end match\nend function\n```",
+        "file": "Benitoite/Range.bnt",
+        "name": "Benitoite.Unofficial.Range",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Explicit runtime checks of refinement types. Unofficial.",
+        "file": "Benitoite/Refinement.bnt",
+        "name": "Benitoite.Unofficial.Refinement",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Regular expressions. A single match (`isMatch`, `find`, `replaceFirst`) takes time proportional to the product of the input length and pattern size in the worst case.\nRepeated matching (`findAll`, `replaceAll`, `replaceAllWith`, `split`) can take time proportional to the square of the input length times the pattern size in the worst case. The types `Pattern` and `Match` are built in.",
+        "file": "Benitoite/Regex.bnt",
+        "name": "Benitoite.Unofficial.Regex",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Checks host and absolute-path spelling against an explicit scope. Success preserves the condition and target; it does not grant permission or guarantee DNS resolution, filesystem identity, isolation, or IO success.\n\n`PathIn` is a built-in opaque type. Its optional path scope is an invariant index; the bare type has the unrestricted scope.\n`PathBases` is a built-in opaque type issued by `Process.pathBases()` from the bases fixed for this run.\nIt has no public constructor, equality, key, Show, or Codec support.\nUse the public checks and projections. These checks do not authorize IO.\n\n```benitoite test\nimport Benitoite.Unofficial.Scope\nimport Benitoite.Trait\n@test\nfunction scopeExample() -> Unit uses Assert.Check\n  match Scope.checkHost(pattern: \"*.example.com\", host: \"API.EXAMPLE.COM\") with\n    case Result.Ok(value) -> Assert.equal(actual: Scope.host(value), expected: \"api.example.com\")\n    case Result.Error(_) -> Assert.fail(\"host did not match\")\n  end match\n  match Scope.checkPath(pattern: \"/data/**\", path: \"/data/report.txt\") with\n    case Result.Ok(value) -> Assert.equal(actual: Scope.path(value), expected: \"/data/report.txt\")\n    case Result.Error(_) -> Assert.fail(\"path did not match\")\n  end match\n  match Scope.checkEndpoint(hostPattern: \"example.com\", host: \"example.com\", minimumPort: 443, maximumPort: 443, port: 443) with\n    case Result.Ok(value) -> Assert.equal(actual: Scope.endpointPort(value), expected: 443)\n    case Result.Error(_) -> Assert.fail(\"endpoint did not match\")\n  end match\n  bind detail <- Scope.AtDetail(failure: Scope.AtFailure.StaticIndex, originalPattern: Scope.AtInput.Text(\"/data/**\"), originalTarget: Scope.AtInput.Text(\"/other\"), parsedPattern: Option.None, parsedTarget: Option.None, resolvedPatterns: Option.None, resolvedTarget: Option.None, patternBase: Option.None, targetBase: Option.None)\n  match Scope.ScopeError.At(detail) with\n    case Scope.ScopeError.At(saved) -> Assert.equal(actual: Scope.AtDetail.failure(saved), expected: Scope.AtFailure.StaticIndex)\n    case _ -> Assert.fail(\"expected At detail\")\n  end match\n  Assert.equal(actual: Trait.Show.show(Scope.ScopeError.At(detail)), expected: \"At(StaticIndex, originalPattern=Text(\\\"/data/**\\\"), originalTarget=Text(\\\"/other\\\"), resolvedPatterns=None, resolvedTarget=None)\")\nend function\n```\n\n```benitoite error\nimport Benitoite.Unofficial.Scope\nfunction main() -> Unit\n  bind value <- Scope.CheckedHost(pattern: \"example.com\", host: \"example.com\")\n  return ()\nend function\n```\n```diagnostic\nE0340\n```\n\n```benitoite error\nimport Benitoite.Unofficial.Scope\nfunction main() -> Unit\n  bind result <- Scope.checkHost(pattern: \"*.example.com\", host: \"example.com\")\n  return ()\nend function\n```\n```diagnostic\nE0462\n```",
+        "file": "Benitoite/Scope.bnt",
+        "name": "Benitoite.Unofficial.Scope",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Explicit source locations. `here()` is expanded before type checking.",
+        "file": "Benitoite/SourceLocation.bnt",
+        "name": "Benitoite.Unofficial.SourceLocation",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Pure property trials with explicit random state and bounded shrinking.\nBudgets count candidate trials and individual generation/continuation calls.\nCallback time and allocation still depend on the input and callback implementation.\n\n```benitoite test\nimport Benitoite.Unofficial.Test.Property\n@test\nfunction propertyExample() -> Unit uses Assert.Check\n  bind config <- Property.Config(seed: 42, trials: 3, size: 4, maxShrinks: 10, maxShrinkWork: 20)\n  bind result <- Property.check(config: config, gen: Property.constant(7), shrinker: Property.shrinkInteger(), property: lambda(value)\n    return if value = 7 then Result.Ok(()) else Result.Error(\"expected seven\") end if\n  end lambda)\n  match result with\n    case Result.Ok(_) -> return ()\n    case Result.Error(_) -> Assert.fail(\"property failed\")\n  end match\nend function\n```",
+        "file": "Benitoite/Test/Property.bnt",
+        "name": "Benitoite.Unofficial.Test.Property",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Points in time and calendar dates with a fixed offset from UTC. Time zone names are not used.",
+        "file": "Benitoite/Time.bnt",
+        "name": "Benitoite.Unofficial.Time",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Functions on `UnsignedInteger`, an alias of `UnsignedInteger64`.\n\nFor direct calls to this module's shift functions, local interval analysis reports W0404 only when the entire inferred interval for `n` is outside `[0,63]`.\nThe warning means that, if execution reaches the call and all arguments are evaluated successfully, the call stops the program at runtime.\nIntersecting or unknown intervals and calls without normal argument values do not produce W0404. Runtime range checks remain; no warning does not mean safe.",
+        "file": "Benitoite/UnsignedInteger.bnt",
+        "name": "Benitoite.UnsignedInteger",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Functions on `UnsignedInteger16`, the integers from 0 to 65535.\n\nFor direct calls to this module's shift functions, local interval analysis reports W0404 only when the entire inferred interval for `n` is outside `[0,15]`.\nThe warning means that, if execution reaches the call and all arguments are evaluated successfully, the call stops the program at runtime.\nIntersecting or unknown intervals and calls without normal argument values do not produce W0404. Runtime range checks remain; no warning does not mean safe.",
+        "file": "Benitoite/UnsignedInteger16.bnt",
+        "name": "Benitoite.UnsignedInteger16",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Functions on `UnsignedInteger32`, the integers from 0 to 4294967295.\n\nFor direct calls to this module's shift functions, local interval analysis reports W0404 only when the entire inferred interval for `n` is outside `[0,31]`.\nThe warning means that, if execution reaches the call and all arguments are evaluated successfully, the call stops the program at runtime.\nIntersecting or unknown intervals and calls without normal argument values do not produce W0404. Runtime range checks remain; no warning does not mean safe.",
+        "file": "Benitoite/UnsignedInteger32.bnt",
+        "name": "Benitoite.UnsignedInteger32",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Conversions and functions over the full range of `UnsignedInteger64`.\n\nFor direct calls to this module's shift functions, local interval analysis reports W0404 only when the entire inferred interval for `n` is outside `[0,63]`.\nThe warning means that, if execution reaches the call and all arguments are evaluated successfully, the call stops the program at runtime.\nIntersecting or unknown intervals and calls without normal argument values do not produce W0404. Runtime range checks remain; no warning does not mean safe.",
+        "file": "Benitoite/UnsignedInteger64.bnt",
+        "name": "Benitoite.UnsignedInteger64",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    },
+    {
+      "members": null,
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Functions on `UnsignedInteger8`, the same type as `Byte`, exposed under the canonical module name.\n\nFor direct calls to this module's shift functions, local interval analysis reports W0404 only when the entire inferred interval for `n` is outside `[0,7]`.\nThe warning means that, if execution reaches the call and all arguments are evaluated successfully, the call stops the program at runtime.\nIntersecting or unknown intervals and calls without normal argument values do not produce W0404. Runtime range checks remain; no warning does not mean safe.",
+        "file": "Benitoite/UnsignedInteger8.bnt",
+        "name": "Benitoite.UnsignedInteger8",
+        "readOnly": true
+      },
+      "query": "",
+      "symbol": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

@@ -3390,6 +3390,110 @@ mod symbol_names {
         }
     }
 
+    // 読んだモジュールの宣言の欄（記号から作るもの）と、読まなかったモジュールの宣言の欄（埋め込みのソース
+    // から作るもの）の比べる部分: 名前、修飾名、モジュール、種類、公開の水準、`@opaque`、名前の位置の行と列、
+    // 説明、シグネチャ。
+    type Fields = (
+        String,
+        String,
+        Option<String>,
+        &'static str,
+        &'static str,
+        bool,
+        Option<(u32, u32, u32, u32)>,
+        Option<String>,
+        Option<String>,
+    );
+
+    #[test]
+    fn source_members_agree_with_the_checked_members_of_every_unread_module() {
+        use crate::ide::doc::{module_members, modules, source_members};
+        use crate::ide::query::symbol;
+        let snapshots = all_stdlib();
+        let read = modules(&snapshots);
+        let unread = modules(&[]);
+        let mut compared = 0;
+        for module in unread.iter().filter(|module| module.read_only) {
+            let Some(checked) = read.iter().find(|other| other.name == module.name) else {
+                panic!("{}", module.name);
+            };
+            assert!(checked.snapshot.is_some(), "{}", module.name);
+            let expected: Vec<Fields> = module_members(&snapshots, checked)
+                .iter()
+                .filter_map(|candidate| symbol(&snapshots, candidate))
+                .map(|found| {
+                    let location = found.span.map(|span| {
+                        let source = snapshots[found.snapshot]
+                            .result
+                            .sources
+                            .get(span.file)
+                            .unwrap();
+                        let (start, end) = (source.line_col(span.start), source.line_col(span.end));
+                        (start.line, start.column, end.line, end.column)
+                    });
+                    (
+                        found.name,
+                        found.names.qualified,
+                        found.names.module,
+                        found.kind,
+                        found.visibility.as_str(),
+                        found.opaque,
+                        location,
+                        found.doc,
+                        found.signature,
+                    )
+                })
+                .collect();
+            let actual: Vec<Fields> = source_members(module)
+                .into_iter()
+                .map(|member| {
+                    (
+                        member.name,
+                        member.names.qualified,
+                        member.names.module,
+                        member.kind,
+                        member.visibility.as_str(),
+                        member.opaque,
+                        member
+                            .location
+                            .map(|(start, end)| (start.line, start.column, end.line, end.column)),
+                        member.doc,
+                        member.signature,
+                    )
+                })
+                .collect();
+            assert_eq!(actual, expected, "{}", module.name);
+            compared += expected.len();
+        }
+        assert!(compared > 100, "{compared}");
+    }
+
+    #[test]
+    fn unread_declarations_are_found_by_the_names_of_the_name_form() {
+        use crate::ide::doc::{modules, source_declaration};
+        let unread = modules(&[]);
+        let found = |written: &str| -> Vec<String> {
+            source_declaration(&unread, written)
+                .into_iter()
+                .map(|member| member.names.qualified)
+                .collect()
+        };
+        let compile = vec!["Benitoite.Unofficial.Regex.compile".to_owned()];
+        assert_eq!(found("Benitoite.Unofficial.Regex.compile"), compile);
+        assert_eq!(found("Regex.compile"), compile);
+        // 非公式のモジュールは `Unofficial` を付けない名前で読めない
+        assert_eq!(found("Benitoite.Regex.compile"), Vec::<String>::new());
+        assert_eq!(found("Unofficial.Regex.compile"), Vec::<String>::new());
+        assert_eq!(
+            found("Benitoite.Unofficial.Regex.nothing"),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            found("Benitoite.Unofficial.Failure.raise"),
+            vec!["Benitoite.Unofficial.Failure.raise".to_owned()]
+        );
+    }
+
     #[test]
     fn workspace_names_join_the_module_and_the_declaration() {
         let price = "public data Shape\n  Circle(Float)\nend data\n";

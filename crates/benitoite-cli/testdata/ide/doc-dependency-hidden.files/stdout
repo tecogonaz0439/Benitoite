@@ -1,0 +1,9 @@
+module Textkit.Slug  (deps/textkit/Slug.bnt)
+
+  function Textkit.Slug.slug  (public, deps/textkit/Slug.bnt:2:17)
+    public function slug(text: String) -> String
+    Turns text into a slug.
+
+function Textkit.Slug.slug  (public, deps/textkit/Slug.bnt:2:17)
+  public function slug(text: String) -> String
+  Turns text into a slug.

@@ -17,7 +17,9 @@
       "symbol": {
         "derivedFrom": null,
         "doc": null,
-        "effects": null,
+        "effects": [
+          "Failure.Fail[E]"
+        ],
         "file": "Benitoite/Failure.bnt",
         "kind": "operation",
         "location": null,

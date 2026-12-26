@@ -7,15 +7,17 @@
 //! からは作らない（`exports` は `public` の名前だけを持つ）。標準ライブラリと依存のパッケージは、そのパッケージの
 //! 外から使える `public` の宣言だけを示す。
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::modules::ModuleKind;
 use crate::prelude::STDLIB;
 use crate::resolve::Binding;
 use crate::syntax::ast::{Item, Module};
 
+use super::query::{Visibility, program_for_declaration};
 use super::snapshot::{FileKey, STDLIB_KEY_PREFIX, Snapshot, module_table, program_for_file};
-use super::symbols::{Candidate, binding_candidate};
+use super::symbols::{Candidate, SymbolName, binding_candidate, dependency_declaration_key};
+use super::{LineColumn, SourcePosition};
 
 /// 一覧のモジュール一つ。
 #[derive(Clone, PartialEq, Eq, Debug)]
@@ -62,12 +64,15 @@ pub fn modules(snapshots: &[Snapshot]) -> Vec<DocModule> {
             if found.contains_key(&(group, name.clone())) {
                 continue;
             }
-            let answering = match &key {
-                FileKey::Plain(plain) => program_for_file(snapshots, plain, true)
-                    .and_then(|best| snapshots.iter().position(|other| std::ptr::eq(other, best)))
-                    .unwrap_or(number),
-                FileKey::Dependency(_) => number,
+            let best = match &key {
+                FileKey::Plain(plain) => program_for_file(snapshots, plain, true),
+                FileKey::Dependency(dependency) => {
+                    program_for_declaration(snapshots, &dependency_declaration_key(dependency))
+                }
             };
+            let answering = best
+                .and_then(|best| snapshots.iter().position(|other| std::ptr::eq(other, best)))
+                .unwrap_or(number);
             // 答えるプログラムの、同じファイルのモジュールの ID
             let id = snapshots.get(answering).and_then(|snapshot| {
                 module_table(&snapshot.result)?
@@ -159,8 +164,10 @@ pub fn find_module(modules: &[DocModule], written: &str) -> Option<DocModule> {
 }
 
 /// モジュールのトップレベルの宣言の候補（宣言の順）。標準ライブラリと依存のパッケージは `public` の宣言だけ
-/// （`public(package)` を除く）。ソースに宣言の無い公開の名前（構築器の操作と `Failure.raise`）は、宣言の
-/// 後に名前の順で続ける。どのプログラムも読まなかったモジュールは空。
+/// （`public(package)` を除く）。ソースに宣言の無い公開の名前のうち、組み込みの型（数値型のモジュールの
+/// `Integer` など。同梱の Skill の文書の「Type」の節に当たる）は宣言の前に、ほか（`Failure.Fail` と
+/// `Failure.raise`）は宣言の後に、それぞれ名前の順で並べる。どのプログラムも読まなかったモジュールは空
+/// （[`source_members`] が埋め込みのソースから答える）。
 pub fn module_members(snapshots: &[Snapshot], module: &DocModule) -> Vec<Candidate> {
     let Some(number) = module.snapshot else {
         return Vec::new();
@@ -187,19 +194,27 @@ pub fn module_members(snapshots: &[Snapshot], module: &DocModule) -> Vec<Candida
             binding_candidate(snapshots, number, id)
         })
         .collect();
+    let mut types = Vec::new();
     if let Some(exports) = module.id.and_then(|id| resolved.exports.get(&id)) {
         for id in exports.values() {
-            if resolved
-                .bindings
-                .get(*id)
-                .is_some_and(|binding| binding.span.is_none())
-                && let Some(candidate) = binding_candidate(snapshots, number, *id)
-            {
+            let Some(binding) = resolved.bindings.get(*id) else {
+                continue;
+            };
+            if binding.span.is_some() {
+                continue;
+            }
+            let Some(candidate) = binding_candidate(snapshots, number, *id) else {
+                continue;
+            };
+            if matches!(binding.kind, crate::resolve::BindingKind::BuiltinType(_)) {
+                types.push(candidate);
+            } else {
                 members.push(candidate);
             }
         }
     }
-    members
+    types.append(&mut members);
+    types
 }
 
 fn exported(binding: &Binding) -> bool {
@@ -207,39 +222,69 @@ fn exported(binding: &Binding) -> bool {
 }
 
 /// グロブ `pattern`（`*` が 0 文字以上の任意の文字に合う）に、書ける名前のどれかが合うトップレベルの宣言の
-/// 候補。ワークスペースの入口のファイルとモジュール、依存のパッケージと標準ライブラリの `public` の宣言から
-/// 探す。並びは宣言の鍵の順で、同じ宣言は一つ。
+/// 候補。ワークスペースの入口のファイルとモジュール、依存のパッケージと標準ライブラリの `public` の宣言と、
+/// ソースに宣言の無い公開の名前（`Failure.raise`）から探す。並びは宣言の鍵の順で、同じ宣言は一つ。
+/// どのプログラムも読まなかった標準ライブラリのモジュールは探さない。
+///
+/// 一つのファイルは、それを読んだ最初のプログラムでだけ走査する（答えの記号は、宣言のファイルを正とする
+/// プログラムで作り直す）。書ける名前は、どれもモジュールの名前（非公式のモジュールは `Benitoite.Unofficial.`
+/// の形）と宣言の名前をつないだ字面の部分の文字列なので、パターンの `*` の間の字面が全てその字面に含まれない
+/// 宣言は、書ける名前を作らずに落とす。
 pub fn glob(snapshots: &[Snapshot], pattern: &str) -> Vec<Candidate> {
+    let parts: Vec<&str> = pattern.split('*').filter(|part| !part.is_empty()).collect();
     let mut found: BTreeMap<super::symbols::DeclKey, Candidate> = BTreeMap::new();
+    let mut visited: BTreeSet<FileKey> = BTreeSet::new();
     for (number, snapshot) in snapshots.iter().enumerate() {
-        let (Some(asts), Some(resolved)) = (asts_of(snapshot), resolved_of(snapshot)) else {
+        let (Some(asts), Some(resolved), Some(table)) = (
+            asts_of(snapshot),
+            resolved_of(snapshot),
+            module_table(&snapshot.result),
+        ) else {
             continue;
         };
         for ast in asts {
             let Some(key) = snapshot.file_key(ast.file) else {
                 continue;
             };
+            if !visited.insert(key.clone()) {
+                continue;
+            }
             let read_only = match key {
                 FileKey::Plain(plain) => plain.starts_with(STDLIB_KEY_PREFIX),
                 FileKey::Dependency(_) => true,
             };
-            for top in &ast.decls {
-                let Some(node) = top_node(&top.item) else {
-                    continue;
-                };
-                let Some(id) = resolved.decls.get(node).copied() else {
-                    continue;
-                };
+            let info = table.modules.iter().find(|info| info.id.file() == ast.file);
+            let mut ids: Vec<crate::base::BindingId> = ast
+                .decls
+                .iter()
+                .filter_map(|top| resolved.decls.get(top_node(&top.item)?).copied())
+                .collect();
+            // ソースに宣言の無い公開の名前
+            if let Some(exports) = info.and_then(|info| resolved.exports.get(&info.id)) {
+                ids.extend(exports.values().copied().filter(|id| {
+                    resolved
+                        .bindings
+                        .get(*id)
+                        .is_some_and(|binding| binding.span.is_none())
+                }));
+            }
+            let haystacks = info.map(module_haystacks).unwrap_or_default();
+            for id in ids {
                 let Some(binding) = resolved.bindings.get(id) else {
                     continue;
                 };
                 if read_only && !exported(binding) {
                     continue;
                 }
-                // 書ける名前は宣言の名前で終わる。最後の `*` の後の字面が `.` を含まず、宣言の名前の
-                // 終わりに無ければ、どの書ける名前にも合わないので、名前を作らない
-                let tail = pattern.rsplit('*').next().unwrap_or(pattern);
-                if !tail.contains('.') && !binding.name.ends_with(tail) {
+                let contains_parts = |module: &String| {
+                    let text = if module.is_empty() {
+                        binding.name.clone()
+                    } else {
+                        format!("{module}.{}", binding.name)
+                    };
+                    parts.iter().all(|part| text.contains(part))
+                };
+                if !haystacks.iter().any(contains_parts) {
                     continue;
                 }
                 let Some(candidate) = binding_candidate(snapshots, number, id) else {
@@ -266,25 +311,41 @@ pub fn glob(snapshots: &[Snapshot], pattern: &str) -> Vec<Candidate> {
     found.into_values().collect()
 }
 
+// 前段の照合に使う、モジュールの名前の字面。標準ライブラリのモジュールは、読み込みの名前
+// （`Benitoite.Failure`）と非公式のモジュールの `import` の名前（`Benitoite.Unofficial.Failure`）の二つ。
+// 入口のファイルのモジュールは空の名前。
+fn module_haystacks(info: &crate::modules::ModuleInfo) -> Vec<String> {
+    let dotted = info.name.dotted();
+    let mut out = vec![dotted.clone()];
+    if let Some(rest) = dotted.strip_prefix("Benitoite.") {
+        out.push(format!("Benitoite.Unofficial.{rest}"));
+    }
+    out
+}
+
 // グロブに当てる名前: 修飾名と、標準ライブラリの宣言の `Benitoite.` を省いた名前、`Unofficial.` を省いた
-// 名前、モジュールの名前を最後の段だけにした名前（`Console.writeLine`）。
+// 名前、モジュールの名前を最後の段だけにした名前（`Console.writeLine`、ワークスペースの `Price.total`）。
 fn written_forms(name: &super::symbols::SymbolName, decl: &str) -> Vec<String> {
     let mut forms = vec![name.qualified.clone()];
-    if let Some(rest) = name.qualified.strip_prefix("Benitoite.") {
-        forms.push(rest.to_owned());
-        if let Some(rest) = rest.strip_prefix("Unofficial.") {
-            forms.push(rest.to_owned());
+    let mut push = |form: String| {
+        if !forms.contains(&form) {
+            forms.push(form);
         }
-        if let Some(last) = name
-            .module
-            .as_deref()
-            .and_then(|module| module.rsplit('.').next())
-            .filter(|last| *last != "Benitoite")
-        {
-            forms.push(format!("{last}.{decl}"));
+    };
+    if let Some(rest) = name.qualified.strip_prefix("Benitoite.") {
+        push(rest.to_owned());
+        if let Some(rest) = rest.strip_prefix("Unofficial.") {
+            push(rest.to_owned());
         }
     }
-    forms.dedup();
+    if let Some(last) = name
+        .module
+        .as_deref()
+        .and_then(|module| module.rsplit('.').next())
+        .filter(|last| *last != "Benitoite")
+    {
+        push(format!("{last}.{decl}"));
+    }
     forms
 }
 
@@ -346,4 +407,247 @@ fn resolved_of(snapshot: &Snapshot) -> Option<&crate::resolve::ResolveOutput> {
         .as_ref()?
         .resolved
         .as_ref()
+}
+
+/// どのプログラムも読まなかった標準ライブラリのモジュールの宣言一つ。名前解決と型検査の表が無いので、
+/// 埋め込みのソースの構文木から作る。記号の欄のうち `effects` と `derivedFrom` は持たない（`null`）。
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct SourceMember {
+    pub name: String,
+    /// 修飾名（名前解決の表の正準の名前と同じ形）とモジュールの名前
+    pub names: SymbolName,
+    pub kind: &'static str,
+    /// モジュールのファイルの鍵（`stdlib:Benitoite.<段>`）
+    pub file: FileKey,
+    pub visibility: Visibility,
+    pub opaque: bool,
+    /// 名前の始めと終わりの位置。ソースに宣言の無い名前（組み込みの型、`Failure.raise`）は `None`
+    pub location: Option<(LineColumn, LineColumn)>,
+    pub doc: Option<String>,
+    pub signature: Option<String>,
+}
+
+impl SourceMember {
+    /// 位置（`file` は表示のパス）。
+    pub fn position(&self, file: &str) -> Option<SourcePosition> {
+        let (start, end) = self.location?;
+        Some(SourcePosition {
+            file: file.to_owned(),
+            start,
+            end,
+        })
+    }
+}
+
+/// どのプログラムも読まなかった標準ライブラリのモジュール `module` の宣言（[`module_members`] と同じ並び:
+/// 組み込みの型、`public` のトップレベルの宣言の順、ソースに宣言の無いほかの公開の名前）。ほかのモジュールは空。
+pub fn source_members(module: &DocModule) -> Vec<SourceMember> {
+    if module.snapshot.is_some() {
+        return Vec::new();
+    }
+    let Some(source) = STDLIB
+        .iter()
+        .find(|source| stdlib_display(source) == module.name)
+    else {
+        return Vec::new();
+    };
+    let path: Vec<&str> = source.path.to_vec();
+    let unchecked = crate::base::Source::new(
+        module.name.clone(),
+        crate::base::SourceKind::Prelude,
+        source.text.as_bytes().to_vec(),
+    );
+    let file = crate::base::FileId(0);
+    let lexed = crate::syntax::lexer::lex(file, source.text.as_bytes());
+    let parsed = crate::syntax::parser::parse(
+        file,
+        crate::base::SourceKind::Prelude,
+        source.text.as_bytes(),
+        crate::syntax::newline::resolve_newlines(lexed.tokens),
+        lexed.comments,
+        lexed.pending,
+        &mut crate::base::IdGen::new(),
+    );
+    let at = |pos: crate::base::BytePos| {
+        let found = unchecked.line_col(pos);
+        LineColumn {
+            line: found.line,
+            column: found.column,
+            offset: pos.0,
+        }
+    };
+    let names = |name: &str, module_only: bool| SymbolName {
+        module: Some(module.name.clone()),
+        qualified: if module_only {
+            module.name.clone()
+        } else {
+            format!("{}.{name}", module.name)
+        },
+    };
+    let table = |name: &str, kind: &'static str, signature: Option<String>| SourceMember {
+        name: name.to_owned(),
+        names: names(name, false),
+        kind,
+        file: module.key.clone(),
+        visibility: Visibility::Public,
+        opaque: false,
+        location: None,
+        doc: None,
+        signature,
+    };
+    let mut members: Vec<SourceMember> = crate::types::builtin::builtin_types_in(&path)
+        .map(|(_, name)| {
+            let mut member = table(name, "builtinType", None);
+            member.doc = super::declaration::number_type_names(&path).map(|types| {
+                super::declaration::number_type_paragraphs(&path.join("."), types).join("\n\n")
+            });
+            member
+        })
+        .collect();
+    members.sort_by(|a, b| a.name.cmp(&b.name));
+    let last = path.last().copied().unwrap_or_default();
+    for top in &parsed.module.decls {
+        if top.public.is_none() || top.package.is_some() {
+            continue;
+        }
+        let Some(name) = super::declaration::declaration_name(&top.item) else {
+            continue;
+        };
+        let Some(name_span) = top_name_span(&top.item) else {
+            continue;
+        };
+        let kind = match &top.item {
+            Item::Fn(_) => {
+                if top.attrs.iter().any(|attr| {
+                    attr.name.text == "builtin"
+                        && attr.args.first().is_some_and(|arg| {
+                            crate::builtin_catalog::lookup_builtin(&arg.value).is_some()
+                        })
+                }) {
+                    "builtinFunction"
+                } else {
+                    "function"
+                }
+            }
+            Item::Const(_) => "constant",
+            Item::Data(_) => "data",
+            Item::Alias(_) => "alias",
+            Item::ExternalType(_) => "externalType",
+            Item::Record(_) => "record",
+            Item::Trait(_) => "trait",
+            Item::Effect(_) => "effect",
+            Item::Impl(_) | Item::Error(_) => continue,
+        };
+        // 名前の解決の表は、モジュールと同じ名前の型の中の同じ名前の名前（`Pair` の構成子 `Pair`）を
+        // モジュールの名前に続けて置くので、型はモジュールの名前で書く（[`super::symbols::symbol_name`] と同じ）
+        let module_only = name == last && member_names(&top.item).contains(&name);
+        let opaque = matches!(top.item, Item::Data(_) | Item::Record(_))
+            && top.attrs.iter().any(|attr| attr.name.text == "opaque");
+        members.push(SourceMember {
+            name: name.to_owned(),
+            names: names(name, module_only),
+            kind,
+            file: module.key.clone(),
+            visibility: Visibility::Public,
+            opaque,
+            location: Some((at(name_span.start), at(name_span.end))),
+            doc: top
+                .doc
+                .as_ref()
+                .map(|doc| super::query::doc_text(&doc.text)),
+            signature: super::declaration::declaration_head(source.text, top),
+        });
+    }
+    let failure = crate::types::builtin::FAILURE;
+    if path == [failure.module] {
+        members.push(table(failure.effect, "effect", None));
+        members.push(table(
+            failure.operation,
+            "operation",
+            super::declaration::failure_signature(&path),
+        ));
+    }
+    if path == ["IO"] {
+        members.push(table("All", "builtinEffect", None));
+    }
+    members
+}
+
+/// 宣言の名前 `written` に当たる、どのプログラムも読まなかった標準ライブラリのモジュールの宣言。名前の形の
+/// 対象と同じく、修飾名（標準のモジュールは `Benitoite.` を省いた名前も）に当たるものを探し、無ければ
+/// モジュールの名前を最後の段だけにした字面（`Regex.compile`）に当たるものを探す。
+pub fn source_declaration(modules: &[DocModule], written: &str) -> Vec<SourceMember> {
+    let unofficial = |module: &DocModule| module.name.starts_with("Benitoite.Unofficial.");
+    let exact_forms = |module: &DocModule, member: &SourceMember| {
+        let mut forms = vec![member.names.qualified.clone()];
+        if !unofficial(module)
+            && let Some(rest) = member.names.qualified.strip_prefix("Benitoite.")
+        {
+            forms.push(rest.to_owned());
+        }
+        forms
+    };
+    let mut exact = Vec::new();
+    let mut short = Vec::new();
+    for module in modules.iter().filter(|module| module.snapshot.is_none()) {
+        // 名前の始めがモジュールの名前の字面に当たらないモジュールは、ソースを読まない
+        let last = module.name.rsplit('.').next().unwrap_or_default();
+        let rest = module
+            .name
+            .strip_prefix("Benitoite.")
+            .unwrap_or(&module.name);
+        let prefix_of = |name: &str| {
+            written == name
+                || written
+                    .strip_prefix(name)
+                    .is_some_and(|after| after.starts_with('.'))
+        };
+        if !prefix_of(&module.name) && !prefix_of(rest) && !prefix_of(last) {
+            continue;
+        }
+        for member in source_members(module) {
+            if exact_forms(module, &member)
+                .iter()
+                .any(|form| form == written)
+            {
+                exact.push(member);
+            } else if member.names.qualified != module.name
+                && format!("{last}.{}", member.name) == written
+            {
+                short.push(member);
+            }
+        }
+    }
+    if exact.is_empty() { short } else { exact }
+}
+
+// トップレベルの宣言の名前の範囲。
+fn top_name_span(item: &Item) -> Option<crate::base::Span> {
+    match item {
+        Item::Fn(d) => Some(d.name.span),
+        Item::Const(d) => Some(d.name.span),
+        Item::Data(d) => Some(d.name.span),
+        Item::Alias(d) => Some(d.name.span),
+        Item::ExternalType(d) => Some(d.name.span),
+        Item::Record(d) => Some(d.name.span),
+        Item::Trait(d) => Some(d.name.span),
+        Item::Effect(d) => Some(d.name.span),
+        Item::Impl(_) | Item::Error(_) => None,
+    }
+}
+
+// 型・型クラス・エフェクトの中の名前（構成子・欄・メソッド・操作）。
+fn member_names(item: &Item) -> Vec<&str> {
+    match item {
+        Item::Data(d) => d.variants.iter().map(|v| v.name.text.as_str()).collect(),
+        Item::Record(d) => d.fields.iter().map(|f| f.name.text.as_str()).collect(),
+        Item::Trait(d) => d.methods.iter().map(|m| m.name.text.as_str()).collect(),
+        Item::Effect(d) => d.ops.iter().map(|o| o.name.text.as_str()).collect(),
+        Item::Fn(_)
+        | Item::Const(_)
+        | Item::Alias(_)
+        | Item::ExternalType(_)
+        | Item::Impl(_)
+        | Item::Error(_) => Vec::new(),
+    }
 }

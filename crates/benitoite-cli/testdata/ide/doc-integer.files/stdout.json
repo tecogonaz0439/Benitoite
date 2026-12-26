@@ -14,6 +14,21 @@
       "members": [
         {
           "derivedFrom": null,
+          "doc": "Type: `Integer`.",
+          "effects": null,
+          "file": "Benitoite/Integer.bnt",
+          "kind": "builtinType",
+          "location": null,
+          "module": "Benitoite.Integer",
+          "name": "Integer",
+          "opaque": false,
+          "position": null,
+          "qualifiedName": "Benitoite.Integer.Integer",
+          "signature": null,
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
           "doc": "Returns the decimal representation of `n`, with a leading `-` when negative.",
           "effects": [],
           "file": "Benitoite/Integer.bnt",
@@ -430,21 +445,6 @@
           "position": "Benitoite/Integer.bnt:68:17",
           "qualifiedName": "Benitoite.Integer.shiftRightUnsigned",
           "signature": "public function shiftRightUnsigned(a: Integer, n: Integer) -> Integer",
-          "visibility": "public"
-        },
-        {
-          "derivedFrom": null,
-          "doc": null,
-          "effects": null,
-          "file": "Benitoite/Integer.bnt",
-          "kind": "builtinType",
-          "location": null,
-          "module": "Benitoite.Integer",
-          "name": "Integer",
-          "opaque": false,
-          "position": null,
-          "qualifiedName": "Benitoite.Integer.Integer",
-          "signature": null,
           "visibility": "public"
         }
       ],

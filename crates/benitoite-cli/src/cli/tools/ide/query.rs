@@ -158,9 +158,17 @@ impl Checked {
                     .map_err(|message| TargetFailure::query(*message))?;
                 if let Some(snapshot) = self.snapshots.iter().find(|snapshot| snapshot.reads(&key))
                     && let Some(source) = snapshot.source(&key)
+                    && let Err(mut message) = Plan::check_position(source, path, *line, *column)
                 {
-                    Plan::check_position(source, path, *line, *column)
-                        .map_err(|message| TargetFailure::query(*message))?;
+                    // 行はファイルの中で列だけが行の外なら、名前が無いときと同じく、その行の名前を添える
+                    if benitoite_core::ide::target::locate(source, *line, None).is_some() {
+                        let module_file = !self
+                            .snapshots
+                            .iter()
+                            .any(|snapshot| snapshot.entry.as_deref() == Some(key.as_str()));
+                        message.related = self.names_on_line(&key, module_file, *line);
+                    }
+                    return Err(TargetFailure::query(*message));
                 }
                 Some(key)
             }

@@ -1,0 +1,136 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideReferences",
+  "messages": [
+    {
+      "help": [],
+      "kind": "noNameAtPosition",
+      "location": null,
+      "message": "line 6, column 300 is outside `main.bnt`",
+      "position": null,
+      "related": [
+        {
+          "label": "name `total` on this line",
+          "location": {
+            "end": {
+              "column": 13,
+              "line": 6,
+              "offset": 130
+            },
+            "file": "main.bnt",
+            "label": "name `total` on this line",
+            "start": {
+              "column": 8,
+              "line": 6,
+              "offset": 125
+            }
+          },
+          "position": "main.bnt:6:8"
+        },
+        {
+          "label": "name `Price` on this line",
+          "location": {
+            "end": {
+              "column": 22,
+              "line": 6,
+              "offset": 139
+            },
+            "file": "main.bnt",
+            "label": "name `Price` on this line",
+            "start": {
+              "column": 17,
+              "line": 6,
+              "offset": 134
+            }
+          },
+          "position": "main.bnt:6:17"
+        },
+        {
+          "label": "name `total` on this line",
+          "location": {
+            "end": {
+              "column": 28,
+              "line": 6,
+              "offset": 145
+            },
+            "file": "main.bnt",
+            "label": "name `total` on this line",
+            "start": {
+              "column": 23,
+              "line": 6,
+              "offset": 140
+            }
+          },
+          "position": "main.bnt:6:23"
+        },
+        {
+          "label": "name `prices` on this line",
+          "location": {
+            "end": {
+              "column": 35,
+              "line": 6,
+              "offset": 152
+            },
+            "file": "main.bnt",
+            "label": "name `prices` on this line",
+            "start": {
+              "column": 29,
+              "line": 6,
+              "offset": 146
+            }
+          },
+          "position": "main.bnt:6:29"
+        },
+        {
+          "label": "name `rate` on this line",
+          "location": {
+            "end": {
+              "column": 52,
+              "line": 6,
+              "offset": 169
+            },
+            "file": "main.bnt",
+            "label": "name `rate` on this line",
+            "start": {
+              "column": 48,
+              "line": 6,
+              "offset": 165
+            }
+          },
+          "position": "main.bnt:6:48"
+        }
+      ],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:6:300",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

@@ -657,13 +657,50 @@ fn stdlib_forms(
         .filter(|(_, found)| **found == id)
         .map(|(name, _)| stdlib_name(modules, resolved, name, id))
         .collect();
-    forms.extend(
-        types_named_after_their_module(modules, resolved)
-            .into_iter()
-            .filter(|(found, _)| *found == id)
-            .map(|(_, name)| name),
-    );
+    // 名前の索引に無い束縛だけが、モジュールと同じ名前の型の項目を持ちうる（[`types_named_after_their_module`]
+    // と同じ判定を、この束縛についてだけ行う。宣言ごとに全てのモジュールの項目を作らない）
+    if forms.is_empty() {
+        forms.extend(type_named_after_its_module(modules, resolved, id));
+    }
     forms
+}
+
+// 束縛 `id` が、名前の索引に無いモジュールと同じ名前の型なら、その引き方。`forms` が空のとき（`id` が
+// 名前の索引に無いとき）だけ呼ぶ。
+fn type_named_after_its_module(
+    modules: &ModuleTable,
+    resolved: &ResolveOutput,
+    id: BindingId,
+) -> Option<QualifiedName> {
+    let binding = resolved.bindings.get(id)?;
+    if !is_type_like(binding.kind) {
+        return None;
+    }
+    let info = modules.iter().find(|info| {
+        is_stdlib_module(info.kind)
+            && info.name.0.last() == Some(&binding.name)
+            && resolved
+                .exports
+                .get(&info.id)
+                .and_then(|exports| exports.get(&binding.name))
+                == Some(&id)
+    })?;
+    Some(module_type_name(info))
+}
+
+// モジュール `info` と同じ名前の型の、モジュールの名前でだけ引く形。
+fn module_type_name(info: &crate::modules::ModuleInfo) -> QualifiedName {
+    QualifiedName {
+        module: info.name.0.clone(),
+        decl: info.name.0.last().cloned().into_iter().collect(),
+        stdlib: true,
+        unofficial: is_unofficial(&info.name.0),
+        prelude: info.kind == ModuleKind::Prelude,
+        top_level: false,
+        type_like: true,
+        prelude_type: true,
+        module_only: true,
+    }
 }
 
 // 標準ライブラリの名前の索引の項目一つ（名前 `name` の束縛 `id`）の引き方。
@@ -732,20 +769,7 @@ fn types_named_after_their_module(
         {
             continue;
         }
-        names.push((
-            *id,
-            QualifiedName {
-                module: info.name.0.clone(),
-                decl: vec![last.clone()],
-                stdlib: true,
-                unofficial: is_unofficial(&info.name.0),
-                prelude: info.kind == ModuleKind::Prelude,
-                top_level: false,
-                type_like: true,
-                prelude_type: true,
-                module_only: true,
-            },
-        ));
+        names.push((*id, module_type_name(info)));
     }
     names
 }

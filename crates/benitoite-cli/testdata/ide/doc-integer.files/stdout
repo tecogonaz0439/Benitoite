@@ -1,5 +1,6 @@
 module Benitoite.Integer  (Benitoite/Integer.bnt)
   Functions on `Integer`, the 64-bit signed integer type.
+  Benitoite.Integer.Integer: builtinType  // Type: `Integer`.
   Benitoite.Integer.toString: public function toString(n: Integer) -> String  // Returns the decimal representation of `n`, with a leading `-` when negative.
   Benitoite.Integer.parse: public function parse(s: String) -> Option[Integer]  // Reads a decimal integer.
   Benitoite.Integer.toFloat: public function toFloat(n: Integer) -> Float  // Returns the `Float` nearest to `n`.
@@ -15,4 +16,3 @@ module Benitoite.Integer  (Benitoite/Integer.bnt)
   Benitoite.Integer.shiftLeft: public function shiftLeft(a: Integer, n: Integer) -> Integer  // Shifts left by `n` bits, filling the low bits with 0.
   Benitoite.Integer.shiftRight: public function shiftRight(a: Integer, n: Integer) -> Integer  // Shifts right by `n` bits, filling the high bits with the sign bit.
   Benitoite.Integer.shiftRightUnsigned: public function shiftRightUnsigned(a: Integer, n: Integer) -> Integer  // Shifts right by `n` bits, filling the high bits with 0.
-  Benitoite.Integer.Integer: builtinType

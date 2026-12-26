@@ -143,6 +143,15 @@ impl Visibility {
             Visibility::Public => "public",
         }
     }
+
+    /// ソースに書く形（`private` は書かない水準の名前）。テキストの形式の見出しに使う。
+    pub fn written(self) -> &'static str {
+        match self {
+            Visibility::Private => "private",
+            Visibility::Package => "public(package)",
+            Visibility::Public => "public",
+        }
+    }
 }
 
 /// 記号の欄のうち、位置の表示を除くもの。位置は CLI が表示のパスで描く。
@@ -219,7 +228,7 @@ pub fn symbol(snapshots: &[Snapshot], candidate: &Candidate) -> Option<Symbol> {
         signature: None,
         effects: None,
     };
-    found.doc = documentation(snapshots, &found);
+    found.doc = documentation(snapshots, &found).or_else(|| number_type_doc(binding, &found));
     // ソースの宣言の頭。ソースに宣言の無い組み込みの関数と操作（構築器の操作と `Failure.raise`）は、
     // 同梱の Skill の文書と同じ表示
     found.signature = found
@@ -245,15 +254,10 @@ pub fn symbol(snapshots: &[Snapshot], candidate: &Candidate) -> Option<Symbol> {
         });
     found.effects = if declares_effects(binding.kind) {
         types_of(snapshot).and_then(|types| {
-            super::declaration::declared_effects(
-                types,
-                &resolved.bindings,
-                candidate.binding,
-                |effect| {
-                    let effect = binding_candidate(snapshots, candidate.snapshot, effect)?;
-                    Some(symbol_name(snapshots, &effect)?.qualified)
-                },
-            )
+            super::declaration::declared_effects(types, resolved, candidate.binding, |effect| {
+                let effect = binding_candidate(snapshots, candidate.snapshot, effect)?;
+                Some(symbol_name(snapshots, &effect)?.qualified)
+            })
         })
     } else {
         None
@@ -261,13 +265,27 @@ pub fn symbol(snapshots: &[Snapshot], candidate: &Candidate) -> Option<Symbol> {
     Some(found)
 }
 
-// 記号の `effects` を埋める束縛の種類（関数・組み込みの関数・実装の中の関数・型クラスのメソッド）。
+// ソースに宣言の無い数値型（`Benitoite.Integer` の `Integer`）の説明: 同梱の Skill の文書の「Type」の節と
+// 同じ段落を、空の行で区切って並べる。ほかの束縛は `None`。
+fn number_type_doc(binding: &crate::resolve::Binding, found: &Symbol) -> Option<String> {
+    if !matches!(binding.kind, BindingKind::BuiltinType(_)) {
+        return None;
+    }
+    let module = found.names.module.as_deref()?.strip_prefix("Benitoite.")?;
+    let path: Vec<&str> = module.split('.').collect();
+    let names = super::declaration::number_type_names(&path)?;
+    Some(super::declaration::number_type_paragraphs(module, names).join("\n\n"))
+}
+
+// 記号の `effects` を埋める束縛の種類（関数・組み込みの関数・実装の中の関数・型クラスのメソッド・
+// エフェクトの操作）。操作の宣言の型は、所属するエフェクト（`Failure.raise` は `Failure.Fail[E]`）を持つ。
 fn declares_effects(kind: BindingKind) -> bool {
     match kind {
         BindingKind::Fn
         | BindingKind::BuiltinFn(_)
         | BindingKind::ImplFn { .. }
-        | BindingKind::Method { .. } => true,
+        | BindingKind::Method { .. }
+        | BindingKind::Op { .. } => true,
         BindingKind::Const
         | BindingKind::Data
         | BindingKind::BuiltinType(_)
@@ -280,7 +298,6 @@ fn declares_effects(kind: BindingKind) -> bool {
         | BindingKind::Trait
         | BindingKind::Effect
         | BindingKind::BuiltinEffect(_)
-        | BindingKind::Op { .. }
         | BindingKind::Module(_)
         | BindingKind::NamespaceRoot
         | BindingKind::TypeParam { .. }

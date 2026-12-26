@@ -2,7 +2,8 @@
 //! 周りの行と一緒に示す。
 //!
 //! 既定は宣言の全体で、40 行を超える宣言は始めの 20 行と終わりの行を示して間を省く。標準ライブラリと
-//! 依存のパッケージの宣言は `readOnly: true` とし、ソースに宣言の無い名前は `source: null` とする。
+//! 依存のパッケージの宣言は `readOnly: true` とし、ソースに宣言の無い名前は `source: null` とする
+//! （テキストの形式は、シグネチャがあれば `doc` と同じシグネチャを示す）。
 
 use benitoite_core::base::Source;
 use benitoite_core::ide::Status;
@@ -134,6 +135,14 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
                     out.push_str(&format!(
                         "{line:>width$} | {}\n",
                         benitoite_core::diag::render::escape_terminal_controls(text)
+                    ));
+                }
+            } else if let Some(signature) = &found.signature {
+                // ソースに宣言の無い名前（構築器の操作と `Failure.raise`）は、`doc` と同じシグネチャを示す
+                for line in signature.lines() {
+                    out.push_str(&format!(
+                        "  {}\n",
+                        benitoite_core::diag::render::escape_terminal_controls(line)
                     ));
                 }
             }

@@ -136,7 +136,7 @@ impl Operation {
             | Operation::Hover
             | Operation::Obligations
             | Operation::SearchType => (1, Some(1)),
-            Operation::Doc => (1, None),
+            Operation::Doc => (0, None),
             Operation::Effects => (0, Some(1)),
             Operation::Rename => (2, Some(2)),
         };
