@@ -683,6 +683,7 @@ pub fn execute(command: Command, env: CliEnv) -> u8 {
                     "ideOutline": [1],
                     "ideDefinition": [1],
                     "ideReferences": [1],
+                    "ideHover": [1],
                     "ideDoc": [1],
                     "ideDiagnostics": [1]
                 },

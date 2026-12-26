@@ -3191,6 +3191,7 @@ impl<'a, 'd> Body<'a, 'd> {
 
     pub fn finish(&mut self) {
         if !self.type_arguments_formed_outside_call() {
+            self.ide_unfinished_body();
             self.check_unchecked_patterns();
             self.decls.diagnostics.append(&mut self.diagnostics);
             return;
@@ -3215,6 +3216,7 @@ impl<'a, 'd> Body<'a, 'd> {
             .iter()
             .any(|d| d.code == Some(crate::diag::DiagCode::E0208))
         {
+            self.ide_unfinished_body();
             self.check_unchecked_patterns();
             self.decls.diagnostics.append(&mut self.diagnostics);
             return;
@@ -3223,6 +3225,7 @@ impl<'a, 'd> Body<'a, 'd> {
             self.decls.out.call_plans.insert(node, plan);
         }
         self.revert_unrelated_exit_matches();
+        self.ide_unknown_types();
         for (node, t) in self.expr_types.iter() {
             self.decls
                 .out
@@ -3328,6 +3331,56 @@ impl<'a, 'd> Body<'a, 'd> {
             }
         }
         self.decls.diagnostics.append(&mut self.diagnostics);
+    }
+
+    /// コードの探索の検査だけ: 型を確定する前に、本体の式の型と型引数のうち、誤りを含むか決まらなかったものを
+    /// 控える（[`super::ide_unknown`]）。確定した型の表と診断は変えない。
+    fn ide_unknown_types(&mut self) {
+        if !self.decls.ide {
+            return;
+        }
+        use super::ide_unknown::{unknown_head, unknown_kind};
+        // 同じ本体を検査し直したときに前の検査の項目を残さないよう、決まった型のノードは表から除く
+        for table in [&self.expr_types, &self.operand_types, &self.interp_types] {
+            for (node, t) in table.iter() {
+                match unknown_kind(&self.solver, t) {
+                    Some(kind) => self.decls.out.ide_unknown_types.insert(node, kind),
+                    None => self.decls.out.ide_unknown_types.remove(node),
+                };
+            }
+        }
+        for (node, (args, _)) in self.type_args.iter() {
+            let unknown: Vec<u32> = args
+                .iter()
+                .enumerate()
+                .filter(|(_, arg)| match arg {
+                    IArg::Ty(t) => unknown_kind(&self.solver, t).is_some(),
+                    IArg::Head(h) => unknown_head(&self.solver, *h),
+                })
+                .filter_map(|(index, _)| u32::try_from(index).ok())
+                .collect();
+            if unknown.is_empty() {
+                self.decls.out.ide_unknown_type_args.remove(node);
+            } else {
+                self.decls.out.ide_unknown_type_args.insert(node, unknown);
+            }
+        }
+    }
+
+    /// コードの探索の検査だけ: 型の表を埋めずに検査を終える本体（型引数の形の誤り、E0208）の式は、
+    /// 全て型の決まらなかった式として控える。
+    fn ide_unfinished_body(&mut self) {
+        if !self.decls.ide {
+            return;
+        }
+        for table in [&self.expr_types, &self.operand_types, &self.interp_types] {
+            for (node, _) in table.iter() {
+                self.decls
+                    .out
+                    .ide_unknown_types
+                    .insert(node, super::ide_unknown::UnknownKind::Unresolved);
+            }
+        }
     }
 
     /// 本体の検査が義務の判定まで届かなかった道で、保留のパターンが
@@ -3586,6 +3639,12 @@ impl<'a, 'd> Body<'a, 'd> {
             // 交換の束縛型は局所の検査と同じ型を使う。通常の `expr_types` は
             // 関係を足す前のままにする（設計書 02-05「Value terms and binding relations」）。
             let inferred = lift(&related);
+            // コードの探索の検査だけ: 関係を加えた束縛の型も、決まらなかったかを控える
+            if self.decls.ide
+                && let Some(kind) = super::ide_unknown::unknown_kind(&self.solver, &inferred)
+            {
+                self.decls.out.ide_unknown_types.insert(node, kind);
+            }
             let table = &mut self.decls.out.related_binding_types;
             let recorded = match table.get(node) {
                 Some(previous) => previous == &related,

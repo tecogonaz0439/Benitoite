@@ -8,6 +8,7 @@
 pub mod declaration;
 pub mod diagnostics;
 pub mod doc;
+pub mod hover;
 pub mod impls;
 pub mod index;
 pub mod outline;

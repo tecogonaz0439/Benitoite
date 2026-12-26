@@ -1,0 +1,97 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideHover",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "doc": "Doubles a size.",
+      "effects": [],
+      "expression": null,
+      "predicate": null,
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Doubles a size.",
+        "effects": [],
+        "file": "Lib/Geo.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 22,
+            "line": 23,
+            "offset": 373
+          },
+          "file": "Lib/Geo.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 23,
+            "offset": 368
+          }
+        },
+        "module": "Lib.Geo",
+        "name": "twice",
+        "opaque": false,
+        "position": "Lib/Geo.bnt:23:17",
+        "qualifiedName": "Lib.Geo.twice",
+        "signature": "public function twice(n: Integer{v | 0 <= v}) -> Integer",
+        "visibility": "public"
+      },
+      "type": "function(n: Integer{v | 0 <= v}) -> Integer",
+      "typeArguments": [],
+      "typeKnown": true,
+      "unknownKind": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "Lib.Geo.twice",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Doubles a size.",
+      "effects": [],
+      "file": "Lib/Geo.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 22,
+          "line": 23,
+          "offset": 373
+        },
+        "file": "Lib/Geo.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 23,
+          "offset": 368
+        }
+      },
+      "module": "Lib.Geo",
+      "name": "twice",
+      "opaque": false,
+      "position": "Lib/Geo.bnt:23:17",
+      "qualifiedName": "Lib.Geo.twice",
+      "signature": "public function twice(n: Integer{v | 0 <= v}) -> Integer",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

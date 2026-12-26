@@ -5,6 +5,7 @@
 //! 見つからないクエリは `notFound` の誤りとし、綴りの近い名前を添える。ほかのクエリの結果は示す。
 //! `--brief` は一つの宣言を一行で示し、JSON では説明を最初の一文にする。
 
+use benitoite_core::diag::render::escape_terminal_controls as escape;
 use benitoite_core::ide::declaration::{builder_signatures, first_sentence};
 use benitoite_core::ide::doc::{
     DocModule, SourceMember, find_module, glob, module_members, modules, source_declaration,
@@ -389,7 +390,7 @@ fn found_text(checked: &Checked, found: &Found, brief: bool) -> String {
             let mut out = indent(
                 &text::DOC_MODULE
                     .replace("{name}", &module.name)
-                    .replace("{file}", &file),
+                    .replace("{file}", &escape(&file)),
                 0,
             );
             let Some(members) = members else {
@@ -452,7 +453,7 @@ fn declaration_text(view: &View, brief: bool, depth: usize) -> String {
             .replace("{kind}", view.kind)
             .replace("{name}", &view.qualified)
             .replace("{visibility}", &visibility)
-            .replace("{position}", &view.position),
+            .replace("{position}", &escape(&view.position)),
         depth,
     );
     if let Some(signature) = signature {
@@ -475,7 +476,6 @@ fn declaration_text(view: &View, brief: bool, depth: usize) -> String {
 // 各行を `depth` 段字下げし、改行で終える。空の行は字下げしない。行ごとに端末の制御文字を逃がす（改行で
 // 分けてから逃がすので、複数行の宣言の頭とドキュメントコメントの改行は残る）。
 fn indent(text: &str, depth: usize) -> String {
-    let escape = benitoite_core::diag::render::escape_terminal_controls;
     let prefix = "  ".repeat(depth);
     let mut out = String::new();
     for line in text.lines() {

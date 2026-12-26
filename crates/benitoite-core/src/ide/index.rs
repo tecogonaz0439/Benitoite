@@ -129,6 +129,17 @@ pub struct CallLabels {
     pub labels: Vec<(u32, Span)>,
 }
 
+/// 式一つの位置（`hover` が名前でない位置で一番内側の式を引くために使う）。
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct ExprSite {
+    pub span: Span,
+    pub node: NodeId,
+    /// 式の種類（JSON の `expression.syntax` の値。`call`・`binary`・`literal` など）
+    pub syntax: &'static str,
+    /// 式を囲む宣言。モジュールの頭の式（無い）と、どの宣言にも入らない式は `None`
+    pub enclosing: Option<Enclosing>,
+}
+
 /// 展開の前に控えた索引。
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct PreExpansionIndex {
@@ -161,6 +172,11 @@ pub struct PreExpansionIndex {
     calls: BTreeMap<NodeId, CallLabels>,
     /// 関数・メソッド・操作・実装の中の関数の宣言のノード → 引数の宣言のノード（宣言の順）
     decl_params: BTreeMap<NodeId, Vec<NodeId>>,
+    /// ファイルごとの式の位置（始まりの順）。篩型の述語の中の式は持たない（型検査が式の型を残さない）。
+    /// 展開の前の AST から作るので、`hoist::expand` が隠れた束縛へ移した引数の式も元の位置で引ける
+    exprs: BTreeMap<FileId, Vec<ExprSite>>,
+    /// `bind` の文の左辺の変数のパターンのノード → `bind` の文のノード（関係を加えた束縛の型の鍵）
+    bind_statements: BTreeMap<NodeId, NodeId>,
 }
 
 impl PreExpansionIndex {
@@ -227,6 +243,13 @@ impl PreExpansionIndex {
             }
             names.entry(site.span.file).or_default().push(site);
         }
+        let mut exprs: BTreeMap<FileId, Vec<ExprSite>> = BTreeMap::new();
+        for site in collector.exprs {
+            exprs.entry(site.span.file).or_default().push(site);
+        }
+        for sites in exprs.values_mut() {
+            sites.sort_by_key(|site| (site.span.start, std::cmp::Reverse(site.span.end)));
+        }
         for sites in names.values_mut() {
             // 構文解析は `File.Read["/a", "/b"]` を同じ名前の位置の二つのエフェクトに分けるので、
             // 同じ位置と役割の名前は最初のノードの一つにまとめる（並べ替えは安定なので、最初のノードが残る）
@@ -248,7 +271,42 @@ impl PreExpansionIndex {
             enclosing: collector.enclosing,
             calls: collector.calls,
             decl_params: collector.decl_params,
+            exprs,
+            bind_statements: collector.bind_statements,
         }
+    }
+
+    /// 位置 `pos` を覆う一番内側の式（範囲は半開区間）。同じ範囲の式が二つ以上あれば（括弧を剥がした式など）、
+    /// 後に辿った内側の式を選ぶ。
+    pub fn expr_at(&self, file: FileId, pos: BytePos) -> Option<&ExprSite> {
+        let sites = self.exprs.get(&file)?;
+        let after = sites.partition_point(|site| site.span.start <= pos);
+        sites
+            .get(..after)?
+            .iter()
+            .rev()
+            .filter(|site| pos < site.span.end)
+            .min_by_key(|site| site.span.end.0.saturating_sub(site.span.start.0))
+    }
+
+    /// 式のノードの位置。展開の前の AST の式でなければ `None`。
+    pub fn expr_site(&self, file: FileId, node: NodeId) -> Option<&ExprSite> {
+        self.exprs.get(&file)?.iter().find(|site| site.node == node)
+    }
+
+    /// `bind` の文の左辺の変数のパターンのノードの、`bind` の文のノード。
+    pub fn bind_statement(&self, pattern: NodeId) -> Option<NodeId> {
+        self.bind_statements.get(&pattern).copied()
+    }
+
+    /// 引数の宣言のノード `param` を持つ宣言のノードと、引数の番号。
+    pub fn param_owner(&self, param: NodeId) -> Option<(NodeId, usize)> {
+        self.decl_params.iter().find_map(|(decl, params)| {
+            params
+                .iter()
+                .position(|node| *node == param)
+                .map(|index| (*decl, index))
+        })
     }
 
     /// 名前を使う所のノード `node` の、参照の表が指す名前の位置。展開の前からある名前のノードでなければ
@@ -334,6 +392,8 @@ struct Collector {
     enclosing: BTreeMap<NodeId, Enclosing>,
     calls: BTreeMap<NodeId, CallLabels>,
     decl_params: BTreeMap<NodeId, Vec<NodeId>>,
+    exprs: Vec<ExprSite>,
+    bind_statements: BTreeMap<NodeId, NodeId>,
     /// 辿っている宣言
     current: Option<Enclosing>,
     /// 篩型の述語の中か（入れ子の深さ）
@@ -630,6 +690,9 @@ impl Collector {
         for stmt in &block.stmts {
             match stmt {
                 Stmt::Bind(bind) => {
+                    if let Pattern::Var(var) = &bind.pattern {
+                        self.bind_statements.insert(var.id, bind.id);
+                    }
                     self.pattern(&bind.pattern, false);
                     if let Some(ty) = &bind.ty {
                         self.ty(ty);
@@ -660,6 +723,14 @@ impl Collector {
 
     #[inline(never)]
     fn expr(&mut self, expr: &Expr) {
+        if self.predicate == 0 {
+            self.exprs.push(ExprSite {
+                span: expr.span(),
+                node: expr.id(),
+                syntax: syntax_name(expr),
+                enclosing: self.current,
+            });
+        }
         match expr {
             Expr::Lit(_) | Expr::Unit(_) | Expr::Error(_) => {}
             Expr::Interp(interp) => {
@@ -855,6 +926,34 @@ impl Collector {
                 }
             }
         }
+    }
+}
+
+// 式の種類の名前（JSON の `expression.syntax`）。
+fn syntax_name(expr: &Expr) -> &'static str {
+    match expr {
+        Expr::Lit(_) => "literal",
+        Expr::Unit(_) => "unit",
+        Expr::Error(_) => "error",
+        Expr::Interp(_) => "interpolation",
+        Expr::Name(_) => "name",
+        Expr::Paren(_) => "paren",
+        Expr::List(_) => "list",
+        Expr::Call(_) => "call",
+        Expr::Record(_) => "record",
+        Expr::Binary(_) => "binary",
+        Expr::Unary(_) => "unary",
+        Expr::Pipe(_) => "pipe",
+        Expr::If(_) => "if",
+        Expr::Match(_) => "match",
+        Expr::Lambda(_) => "lambda",
+        Expr::Return(_) => "return",
+        Expr::Try(_) => "try",
+        Expr::Block(_) => "block",
+        Expr::Lazy(_) => "lazy",
+        Expr::With(_) => "with",
+        Expr::Handle(_) => "handle",
+        Expr::Resume(_) => "resume",
     }
 }
 

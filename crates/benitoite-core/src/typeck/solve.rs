@@ -1170,7 +1170,7 @@ impl Solver {
         }
         Some(TypeLink::Type(t))
     }
-    fn head(&self, h: IHead) -> Option<TyHead> {
+    pub(super) fn head(&self, h: IHead) -> Option<TyHead> {
         match h {
             IHead::Param(i) => Some(TyHead::Param(i)),
             IHead::Var(v) => self.heads.get(&self.root(v).0).cloned(),

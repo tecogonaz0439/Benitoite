@@ -4,6 +4,7 @@
 //! 二つ以上のプログラムが同じファイルを読めば、同じ所を一つにまとめ、読んだ入口の一覧 `entries` を添える。
 //! 使い方の種類 `role`、囲むトップレベルの宣言 `enclosing`、`@test` の関数の中か `inTest` を持つ。
 
+use benitoite_core::diag::render::escape_terminal_controls;
 use benitoite_core::ide::query::{Symbol, symbol};
 use benitoite_core::ide::references::{MergedUse, merged_declaration, merged_uses};
 use benitoite_core::ide::snapshot::FileKey;
@@ -103,7 +104,10 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
                 .span
                 .and_then(|span| checked.position(found.snapshot, &found.file, span))
                 .map_or_else(String::new, |position| {
-                    text::DECLARED_AT.replace("{position}", &position.position())
+                    text::DECLARED_AT.replace(
+                        "{position}",
+                        &escape_terminal_controls(&position.position()),
+                    )
                 });
             let count = shown.len();
             let mut out = if count == 1 {
@@ -125,24 +129,30 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
                                 &text::REFERENCES_GROUP_DECLARATION
                                     .replace(
                                         "{position}",
-                                        &group
-                                            .uses
-                                            .first()
-                                            .map(|item| item.position.position())
-                                            .unwrap_or_default(),
+                                        &escape_terminal_controls(
+                                            &group
+                                                .uses
+                                                .first()
+                                                .map(|item| item.position.position())
+                                                .unwrap_or_default(),
+                                        ),
                                     )
                                     .replace("{count}", &group.uses.len().to_string()),
                             );
                             continue;
                         }
                         let enclosing = group.enclosing.as_deref().unwrap_or(text::MODULE_HEADER);
-                        // 同じ名前の囲む宣言が別のファイルにもあれば、ファイルを添える
+                        // 同じ名前の囲む宣言が別のファイルにもあれば、ファイルを添える（トップレベルの宣言の所の
+                        // まとまりは囲む宣言を持たないので、モジュールの頭のまとまりと比べない）
                         let shared = groups.iter().any(|other| {
-                            other.enclosing == group.enclosing && other.file != group.file
+                            other.enclosing == group.enclosing
+                                && other.file != group.file
+                                && !other.declaration
                         });
                         out.push_str(
                             &if shared {
-                                text::REFERENCES_GROUP_IN_FILE.replace("{file}", &group.file)
+                                text::REFERENCES_GROUP_IN_FILE
+                                    .replace("{file}", &escape_terminal_controls(&group.file))
                             } else {
                                 text::REFERENCES_GROUP.to_owned()
                             }
@@ -355,7 +365,10 @@ fn use_text(item: &Shown) -> String {
         ),
     };
     let mut out = line
-        .replace("{position}", &item.position.position())
+        .replace(
+            "{position}",
+            &escape_terminal_controls(&item.position.position()),
+        )
         .replace("{role}", item.role);
     if let Some(line) = &item.line_text {
         out.push_str(&excerpt(item.position.start.line, line, &item.position));
@@ -383,6 +396,6 @@ pub(super) fn excerpt(line: u32, text: &str, position: &SourcePosition) -> Strin
         "{number:>width$} | {text}\n{blank:>width$} | {lead}{carets}\n",
         blank = "",
         carets = "^".repeat(length),
-        text = benitoite_core::diag::render::escape_terminal_controls(text),
+        text = escape_terminal_controls(text),
     )
 }

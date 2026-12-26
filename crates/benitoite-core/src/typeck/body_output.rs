@@ -72,6 +72,8 @@ impl BodyOutputCheckpoint {
             out.pattern_constants.remove(*node);
             out.predicate_pattern_constants.remove(*node);
             out.range_bounds.remove(*node);
+            out.ide_unknown_types.remove(*node);
+            out.ide_unknown_type_args.remove(*node);
         }
         for span in &self.spans {
             out.narrowed.remove(span);

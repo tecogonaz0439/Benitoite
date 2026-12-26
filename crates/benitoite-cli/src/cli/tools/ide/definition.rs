@@ -121,7 +121,13 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
             let mut out = text::DEFINITION_HEADING
                 .replace("{kind}", found.kind)
                 .replace("{name}", &found.names.qualified)
-                .replace("{position}", position.as_deref().unwrap_or(text::NO_SOURCE));
+                .replace(
+                    "{position}",
+                    &position.as_deref().map_or_else(
+                        || text::NO_SOURCE.to_owned(),
+                        benitoite_core::diag::render::escape_terminal_controls,
+                    ),
+                );
             if let Some(excerpt) = &excerpt {
                 let width = excerpt.end_line.to_string().len().max(5);
                 let mut elided = excerpt.elided.iter().peekable();

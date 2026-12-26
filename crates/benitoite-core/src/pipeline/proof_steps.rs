@@ -783,6 +783,7 @@ end function"
             crate::typeck::ProofCheckOptions {
                 limits: &limits,
                 record_attempts: true,
+                ide: false,
                 timer: None,
             },
         );
@@ -913,6 +914,7 @@ end function"
             crate::typeck::ProofCheckOptions {
                 limits: &limits,
                 record_attempts: true,
+                ide: false,
                 timer: None,
             },
         );

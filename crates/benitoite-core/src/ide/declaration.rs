@@ -366,17 +366,28 @@ pub fn declared_effects(
         range_params: &range_params,
         clause_ranges: &[],
     };
+    Some(effect_set_names(&scheme.effects, &names, qualified))
+}
+
+/// エフェクトの集合の正規の名前の並び。利用者のエフェクトは `qualified` が返す修飾名（返さなければ表示の名前）、
+/// 組み込みのエフェクトは組み込みの表の名前、型付きの失敗は `Failure.Fail[<型>]`、行の変数は `names` の
+/// エフェクト変数の名前で示す。範囲の違う同じエフェクトは一つにする。
+pub fn effect_set_names(
+    set: &crate::types::EffectSet,
+    names: &TyNames<'_>,
+    qualified: impl Fn(BindingId) -> Option<String>,
+) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let mut push = |text: String| {
         if !out.contains(&text) {
             out.push(text);
         }
     };
-    for name in &scheme.effects.names {
+    for name in &set.names {
         let text = match name {
             EffectName::Builtin(effect, _) => effect_name(*effect),
             EffectName::User(effect, _) => qualified(*effect).or_else(|| {
-                types
+                names
                     .effects
                     .get(*effect)
                     .map(|def| def.display_name.clone())
@@ -384,17 +395,17 @@ pub fn declared_effects(
         };
         push(text.unwrap_or_else(|| "_".to_owned()));
     }
-    for ty in &scheme.effects.failures {
-        push(format!("Failure.Fail[{}]", ty.show(&names)));
+    for ty in &set.failures {
+        push(format!("Failure.Fail[{}]", ty.show(names)));
     }
-    for var in &scheme.effects.vars {
+    for var in &set.vars {
         push(
-            scheme
+            names
                 .effect_params
                 .get(usize::try_from(var.0).unwrap_or(usize::MAX))
                 .cloned()
                 .unwrap_or_else(|| "_".to_owned()),
         );
     }
-    Some(out)
+    out
 }

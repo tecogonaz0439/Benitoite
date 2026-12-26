@@ -111,7 +111,7 @@ fn found(resolution: NameResolution) -> Result<Candidate, TargetError> {
 }
 
 // プログラムの展開の前の索引・名前解決の出力・型検査の出力（型検査まで進んだときだけ）。
-fn tables(
+pub(super) fn tables(
     snapshot: &Snapshot,
 ) -> Option<(
     &super::index::PreExpansionIndex,
@@ -308,7 +308,7 @@ fn declares_effects(kind: BindingKind) -> bool {
     }
 }
 
-fn types_of(snapshot: &Snapshot) -> Option<&crate::typeck::TypeckOutput> {
+pub(super) fn types_of(snapshot: &Snapshot) -> Option<&crate::typeck::TypeckOutput> {
     if let Some(program) = &snapshot.result.program {
         return Some(&program.types);
     }
@@ -323,7 +323,7 @@ fn types_of(snapshot: &Snapshot) -> Option<&crate::typeck::TypeckOutput> {
 }
 
 // 宣言のファイルを正とするプログラムの、同じ宣言の候補。見つからなければ元の候補。
-fn best_candidate(snapshots: &[Snapshot], candidate: &Candidate) -> Candidate {
+pub(super) fn best_candidate(snapshots: &[Snapshot], candidate: &Candidate) -> Candidate {
     let Some(key) = declaration_key(snapshots, candidate) else {
         return candidate.clone();
     };
@@ -401,7 +401,7 @@ pub fn program_for_declaration<'a>(snapshots: &'a [Snapshot], key: &str) -> Opti
     program_for_file(snapshots, key, module_file)
 }
 
-fn resolved_of(snapshot: &Snapshot) -> Option<&ResolveOutput> {
+pub(super) fn resolved_of(snapshot: &Snapshot) -> Option<&ResolveOutput> {
     if let Some(program) = &snapshot.result.program {
         return Some(&program.resolved);
     }

@@ -107,9 +107,9 @@ impl Operation {
             | Operation::Definition
             | Operation::References
             | Operation::Doc
+            | Operation::Hover
             | Operation::Diagnostics => true,
-            Operation::Hover
-            | Operation::Effects
+            Operation::Effects
             | Operation::Obligations
             | Operation::SearchType
             | Operation::Rename => false,

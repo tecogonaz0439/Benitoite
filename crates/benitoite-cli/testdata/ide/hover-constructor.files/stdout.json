@@ -1,0 +1,97 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideHover",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "doc": null,
+      "effects": [],
+      "expression": null,
+      "predicate": null,
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": null,
+        "file": "Lib/Geo.bnt",
+        "kind": "constructor",
+        "location": {
+          "end": {
+            "column": 5,
+            "line": 11,
+            "offset": 165
+          },
+          "file": "Lib/Geo.bnt",
+          "label": "",
+          "start": {
+            "column": 3,
+            "line": 11,
+            "offset": 163
+          }
+        },
+        "module": "Lib.Geo",
+        "name": "Sq",
+        "opaque": false,
+        "position": "Lib/Geo.bnt:11:3",
+        "qualifiedName": "Lib.Geo.Sq.Sq",
+        "signature": "Sq(Integer)",
+        "visibility": "public"
+      },
+      "type": "function(arg1: Integer) -> Sq",
+      "typeArguments": [],
+      "typeKnown": true,
+      "unknownKind": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:6:17",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Geo.bnt",
+      "kind": "constructor",
+      "location": {
+        "end": {
+          "column": 5,
+          "line": 11,
+          "offset": 165
+        },
+        "file": "Lib/Geo.bnt",
+        "label": "",
+        "start": {
+          "column": 3,
+          "line": 11,
+          "offset": 163
+        }
+      },
+      "module": "Lib.Geo",
+      "name": "Sq",
+      "opaque": false,
+      "position": "Lib/Geo.bnt:11:3",
+      "qualifiedName": "Lib.Geo.Sq.Sq",
+      "signature": "Sq(Integer)",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

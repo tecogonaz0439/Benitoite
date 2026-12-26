@@ -1,0 +1,98 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideHover",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "doc": null,
+      "effects": [],
+      "expression": null,
+      "predicate": null,
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [],
+        "file": "main.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 14,
+            "line": 1,
+            "offset": 13
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 1,
+            "offset": 9
+          }
+        },
+        "module": null,
+        "name": "size",
+        "opaque": false,
+        "position": "main.bnt:1:10",
+        "qualifiedName": "size",
+        "signature": "function size[F[_]](x: Integer) -> Integer",
+        "visibility": "private"
+      },
+      "type": "function(x: Integer) -> Integer",
+      "typeArguments": [
+        {
+          "parameter": "F",
+          "type": null
+        }
+      ],
+      "typeKnown": true,
+      "unknownKind": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:6:13",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [],
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 14,
+          "line": 1,
+          "offset": 13
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 1,
+          "offset": 9
+        }
+      },
+      "module": null,
+      "name": "size",
+      "opaque": false,
+      "position": "main.bnt:1:10",
+      "qualifiedName": "size",
+      "signature": "function size[F[_]](x: Integer) -> Integer",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

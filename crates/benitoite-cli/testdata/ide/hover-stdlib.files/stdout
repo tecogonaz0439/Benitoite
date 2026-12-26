@@ -1,0 +1,6 @@
+function Benitoite.List.map  (public, Benitoite/List.bnt:70:17)
+  function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> List[U]{r | List.length(r) = List.length(xs)} uses E
+  type: function(xs: List[Integer], f: function(value: Integer) -> Integer) -> List[Integer]{r | List.length(r) = List.length(xs)}
+  type arguments: T = Integer, U = Integer
+  effects: none
+  Returns the list of `f` applied to each element.

@@ -751,6 +751,8 @@ pub(super) struct Decls<'a> {
     pub modules: &'a ModuleTable,
     pub proof_limits: Option<&'a crate::pipeline::ProofLimits>,
     pub record_attempts: bool,
+    /// コードの探索の検査（`benitoite ide`）か。真なら、本体の検査の終わりに型の決まらなかった式の表を作る
+    pub ide: bool,
     /// 本体ごとの時間を記録する（設計書 02-05「Check profiling」）。`None` なら時計を読まない
     pub timer: Option<&'a crate::pipeline::check_profile::CheckTimer<'a>>,
     /// 候補の結合を試す本体の束縛（候補の探査の回でだけ渡す）。
@@ -911,6 +913,7 @@ impl<'a> Decls<'a> {
             modules,
             proof_limits: None,
             record_attempts: false,
+            ide: false,
             timer: None,
             candidate_bindings: std::collections::HashSet::new(),
             candidate_probe: false,
@@ -3639,6 +3642,7 @@ pub(super) struct BodyCheckOptions<'a> {
     pub(super) bodies: super::StdlibBodies,
     pub(super) limits: Option<&'a crate::pipeline::ProofLimits>,
     pub(super) record_attempts: bool,
+    pub(super) ide: bool,
     pub(super) timer: Option<&'a crate::pipeline::check_profile::CheckTimer<'a>>,
     pub(super) candidate_bindings: Vec<BindingId>,
     pub(super) candidate_probe: bool,
@@ -3663,6 +3667,7 @@ pub(super) fn check_recorded(
         bodies,
         limits,
         record_attempts,
+        ide,
         timer,
         candidate_bindings,
         candidate_probe,
@@ -3692,6 +3697,7 @@ pub(super) fn check_recorded(
     d.proof_limits = limits;
     d.out.used_proof_limit_table = limits.is_some();
     d.record_attempts = record_attempts;
+    d.ide = ide;
     d.candidate_bindings = candidate_bindings.into_iter().collect();
     d.candidate_probe = candidate_probe;
     d.fixed_inference = std::sync::Arc::new(fixed_inference);

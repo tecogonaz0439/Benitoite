@@ -14,6 +14,7 @@ pub mod args;
 pub mod definition;
 pub mod diagnostics;
 pub mod doc;
+pub mod hover;
 pub mod outline;
 pub mod query;
 pub mod references;
@@ -126,6 +127,19 @@ pub mod text {
     pub const MODULE_AND_DIRECTORY: &str =
         "`{name}` names both a module and a directory; showing the module";
     pub const MODULE_AND_DIRECTORY_HELP: &str = "write `{directory}` to show the directory";
+    /// `hover` のテキストの形式の宣言の見出し（`doc` の見出しと同じ形）
+    pub const HOVER_HEADING: &str = "{kind} {name}  ({visibility}, {position})\n";
+    /// `hover` のテキストの形式の局所の束縛の一行。`{binding}` は束縛の種類（`parameter`・`bind` など）
+    pub const HOVER_LOCAL: &str = "local {name}: {type}  ({binding}, {position})\n";
+    /// `hover` のテキストの形式の名前でない式の見出し。`{syntax}` は JSON の `expression.syntax`
+    pub const HOVER_EXPRESSION: &str = "{syntax} expression  {position}\n";
+    pub const HOVER_TYPE: &str = "type: {type}";
+    pub const HOVER_TYPE_ARGUMENTS: &str = "type arguments: {arguments}";
+    pub const HOVER_EFFECTS: &str = "effects: {effects}";
+    pub const HOVER_NO_EFFECTS: &str = "none";
+    pub const HOVER_PREDICATE: &str = "predicate: {predicate}";
+    /// 型が誤りを含むか決まらなかった式と型引数
+    pub const HOVER_UNKNOWN: &str = "unknown";
 }
 
 /// `benitoite ide` の後の引数を解釈して実行し、終了状態を返す。
@@ -142,8 +156,8 @@ pub fn run_ide_cli(args: Vec<OsString>, env: CliEnv) -> u8 {
         args::Operation::References => references::run(&parsed, &env),
         args::Operation::Outline => outline::run(&parsed, &env),
         args::Operation::Doc => doc::run(&parsed, &env),
-        args::Operation::Hover
-        | args::Operation::Effects
+        args::Operation::Hover => hover::run(&parsed, &env),
+        args::Operation::Effects
         | args::Operation::Obligations
         | args::Operation::SearchType
         | args::Operation::Rename => usage_error(

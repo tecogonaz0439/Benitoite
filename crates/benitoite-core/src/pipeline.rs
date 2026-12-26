@@ -869,6 +869,7 @@ fn check_stages_counted(
                 crate::typeck::ProofCheckOptions {
                     limits: &proof_limits,
                     record_attempts: proof_attempts,
+                    ide,
                     timer,
                 },
             );

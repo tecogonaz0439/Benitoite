@@ -5,6 +5,7 @@
 //! 以外はまずモジュールの名前として引き、合うモジュールが無ければ作業ディレクトリからのディレクトリの
 //! パスとして引く。構成子・欄・メソッド・操作・実装の中の関数は字下げして続ける。
 
+use benitoite_core::diag::render::escape_terminal_controls;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
@@ -331,9 +332,9 @@ fn file_text(checked: &Checked, found: &FileOutline, counts: Option<&Counts>) ->
     let display = checked.plan.display(&found.key);
     let mut out = match module_name(checked, &found.key) {
         Some(module) => text::OUTLINE_MODULE_FILE
-            .replace("{file}", &display)
+            .replace("{file}", &escape_terminal_controls(&display))
             .replace("{module}", &module),
-        None => text::OUTLINE_ENTRY_FILE.replace("{file}", &display),
+        None => text::OUTLINE_ENTRY_FILE.replace("{file}", &escape_terminal_controls(&display)),
     };
     for decl in &found.declarations {
         out.push_str(&decl_text(checked, found, decl, 0, counts));
@@ -370,7 +371,7 @@ fn decl_text(
     let mut out = format!(
         "{line:>4} | {}{}{count}\n",
         "  ".repeat(depth),
-        benitoite_core::diag::render::escape_terminal_controls(&head)
+        escape_terminal_controls(&head)
     );
     for member in &decl.members {
         out.push_str(&decl_text(

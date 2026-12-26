@@ -1,0 +1,97 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideHover",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "doc": null,
+      "effects": [],
+      "expression": null,
+      "predicate": null,
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": null,
+        "file": "main.bnt",
+        "kind": "module",
+        "location": {
+          "end": {
+            "column": 15,
+            "line": 2,
+            "offset": 53
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 12,
+            "line": 2,
+            "offset": 50
+          }
+        },
+        "module": null,
+        "name": "Geo",
+        "opaque": false,
+        "position": "main.bnt:2:12",
+        "qualifiedName": "Geo",
+        "signature": null,
+        "visibility": "private"
+      },
+      "type": null,
+      "typeArguments": [],
+      "typeKnown": true,
+      "unknownKind": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:5:13",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "main.bnt",
+      "kind": "module",
+      "location": {
+        "end": {
+          "column": 15,
+          "line": 2,
+          "offset": 53
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 12,
+          "line": 2,
+          "offset": 50
+        }
+      },
+      "module": null,
+      "name": "Geo",
+      "opaque": false,
+      "position": "main.bnt:2:12",
+      "qualifiedName": "Geo",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}
