@@ -1,0 +1,251 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDoc",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "members": [
+        {
+          "derivedFrom": null,
+          "doc": "A value that may be absent: `Option.Some(x)` holds `x`, and `Option.None` holds nothing.",
+          "effects": null,
+          "file": "Benitoite/Option.bnt",
+          "kind": "data",
+          "location": {
+            "end": {
+              "column": 19,
+              "line": 12,
+              "offset": 454
+            },
+            "file": "Benitoite/Option.bnt",
+            "label": "",
+            "start": {
+              "column": 13,
+              "line": 12,
+              "offset": 448
+            }
+          },
+          "module": "Benitoite.Option",
+          "name": "Option",
+          "opaque": false,
+          "position": "Benitoite/Option.bnt:12:13",
+          "qualifiedName": "Benitoite.Option.Option",
+          "signature": "public data Option[T]\n  Some(T)\n  None\nend data",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Applies `f` to the value inside `Option.Some`.",
+          "effects": [
+            "E"
+          ],
+          "file": "Benitoite/Option.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 20,
+              "line": 18,
+              "offset": 555
+            },
+            "file": "Benitoite/Option.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 18,
+              "offset": 552
+            }
+          },
+          "module": "Benitoite.Option",
+          "name": "map",
+          "opaque": false,
+          "position": "Benitoite/Option.bnt:18:17",
+          "qualifiedName": "Benitoite.Option.map",
+          "signature": "public function map[T, U, effect E](o: Option[T], f: function(value: T) -> U uses E) -> Option[U] uses E",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Applies `f` to the value inside `Option.Some` and returns its result.",
+          "effects": [
+            "E"
+          ],
+          "file": "Benitoite/Option.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 24,
+              "line": 26,
+              "offset": 867
+            },
+            "file": "Benitoite/Option.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 26,
+              "offset": 860
+            }
+          },
+          "module": "Benitoite.Option",
+          "name": "andThen",
+          "opaque": false,
+          "position": "Benitoite/Option.bnt:26:17",
+          "qualifiedName": "Benitoite.Option.andThen",
+          "signature": "public function andThen[T, U, effect E](o: Option[T], f: function(value: T) -> Option[U] uses E) -> Option[U] uses E",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Returns the value inside `Option.Some`, or `fallback` for `Option.None`.",
+          "effects": [],
+          "file": "Benitoite/Option.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 25,
+              "line": 34,
+              "offset": 1178
+            },
+            "file": "Benitoite/Option.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 34,
+              "offset": 1170
+            }
+          },
+          "module": "Benitoite.Option",
+          "name": "unwrapOr",
+          "opaque": false,
+          "position": "Benitoite/Option.bnt:34:17",
+          "qualifiedName": "Benitoite.Option.unwrapOr",
+          "signature": "public function unwrapOr[T](o: Option[T], fallback: T) -> T",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Returns whether `o` is `Option.Some`.",
+          "effects": [],
+          "file": "Benitoite/Option.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 23,
+              "line": 42,
+              "offset": 1388
+            },
+            "file": "Benitoite/Option.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 42,
+              "offset": 1382
+            }
+          },
+          "module": "Benitoite.Option",
+          "name": "isSome",
+          "opaque": false,
+          "position": "Benitoite/Option.bnt:42:17",
+          "qualifiedName": "Benitoite.Option.isSome",
+          "signature": "public function isSome[T](o: Option[T]) -> Boolean",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Returns whether `o` is `Option.None`.",
+          "effects": [],
+          "file": "Benitoite/Option.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 23,
+              "line": 50,
+              "offset": 1591
+            },
+            "file": "Benitoite/Option.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 50,
+              "offset": 1585
+            }
+          },
+          "module": "Benitoite.Option",
+          "name": "isNone",
+          "opaque": false,
+          "position": "Benitoite/Option.bnt:50:17",
+          "qualifiedName": "Benitoite.Option.isNone",
+          "signature": "public function isNone[T](o: Option[T]) -> Boolean",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Turns `Option.Some(x)` into `Result.Ok(x)` and `Option.None` into `Result.Error(error)`.",
+          "effects": [],
+          "file": "Benitoite/Option.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 21,
+              "line": 58,
+              "offset": 1843
+            },
+            "file": "Benitoite/Option.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 58,
+              "offset": 1839
+            }
+          },
+          "module": "Benitoite.Option",
+          "name": "okOr",
+          "opaque": false,
+          "position": "Benitoite/Option.bnt:58:17",
+          "qualifiedName": "Benitoite.Option.okOr",
+          "signature": "public function okOr[T, X](o: Option[T], error: X) -> Result[T, X]",
+          "visibility": "public"
+        }
+      ],
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Optional values.",
+        "file": "Benitoite/Option.bnt",
+        "name": "Benitoite.Option",
+        "readOnly": true
+      },
+      "query": "Option",
+      "symbol": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

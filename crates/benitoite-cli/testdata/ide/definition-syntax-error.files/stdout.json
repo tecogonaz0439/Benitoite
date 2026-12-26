@@ -33,7 +33,7 @@
       "symbol": {
         "derivedFrom": null,
         "doc": "Sums prices after tax.",
-        "effects": null,
+        "effects": [],
         "file": "Lib/Price.bnt",
         "kind": "function",
         "location": {
@@ -55,7 +55,7 @@
         "opaque": false,
         "position": "Lib/Price.bnt:9:17",
         "qualifiedName": "Lib.Price.total",
-        "signature": null,
+        "signature": "public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer",
         "visibility": "public"
       }
     }
@@ -69,7 +69,7 @@
     "symbol": {
       "derivedFrom": null,
       "doc": "Sums prices after tax.",
-      "effects": null,
+      "effects": [],
       "file": "Lib/Price.bnt",
       "kind": "function",
       "location": {
@@ -91,7 +91,7 @@
       "opaque": false,
       "position": "Lib/Price.bnt:9:17",
       "qualifiedName": "Lib.Price.total",
-      "signature": null,
+      "signature": "public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer",
       "visibility": "public"
     }
   },

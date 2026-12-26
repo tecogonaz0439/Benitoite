@@ -1,0 +1,4 @@
+module Lib.Shapes  (Lib/Shapes.bnt)
+  Lib.Shapes.Shape: public data Shape Circle(Float) Square(Float) end data  // A shape.
+  Lib.Shapes.area: public function area(shape: Shape) -> Float
+  Lib.Shapes.unused: public function unused() -> Integer  // Also not used anywhere.

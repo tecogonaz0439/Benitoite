@@ -10,7 +10,7 @@
         {
           "derivedFrom": null,
           "doc": "Adds tax to a price. `rate` is a percentage.",
-          "effects": null,
+          "effects": [],
           "file": "Lib/Price.bnt",
           "kind": "function",
           "location": {
@@ -33,13 +33,13 @@
           "opaque": false,
           "position": "Lib/Price.bnt:4:17",
           "qualifiedName": "Lib.Price.withTax",
-          "signature": null,
+          "signature": "public function withTax(price: Integer{v | 0 <= v}, rate: Integer{r | 0 <= r and r <= 100}) -> Integer",
           "visibility": "public"
         },
         {
           "derivedFrom": null,
           "doc": "Sums prices after tax.",
-          "effects": null,
+          "effects": [],
           "file": "Lib/Price.bnt",
           "kind": "function",
           "location": {
@@ -62,13 +62,13 @@
           "opaque": false,
           "position": "Lib/Price.bnt:9:17",
           "qualifiedName": "Lib.Price.total",
-          "signature": null,
+          "signature": "public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer",
           "visibility": "public"
         },
         {
           "derivedFrom": null,
           "doc": "Not used anywhere.",
-          "effects": null,
+          "effects": [],
           "file": "Lib/Price.bnt",
           "kind": "function",
           "location": {
@@ -91,7 +91,7 @@
           "opaque": false,
           "position": "Lib/Price.bnt:14:17",
           "qualifiedName": "Lib.Price.unused",
-          "signature": null,
+          "signature": "public function unused() -> Integer",
           "visibility": "public"
         }
       ],
@@ -148,7 +148,7 @@
               "opaque": false,
               "position": "Lib/Shapes.bnt:3:3",
               "qualifiedName": "Lib.Shapes.Shape.Circle",
-              "signature": null,
+              "signature": "Circle(Float)",
               "visibility": "public"
             },
             {
@@ -177,7 +177,7 @@
               "opaque": false,
               "position": "Lib/Shapes.bnt:4:3",
               "qualifiedName": "Lib.Shapes.Shape.Square",
-              "signature": null,
+              "signature": "Square(Float)",
               "visibility": "public"
             }
           ],
@@ -186,13 +186,13 @@
           "opaque": false,
           "position": "Lib/Shapes.bnt:2:13",
           "qualifiedName": "Lib.Shapes.Shape",
-          "signature": null,
+          "signature": "public data Shape\n  Circle(Float)\n  Square(Float)\nend data",
           "visibility": "public"
         },
         {
           "derivedFrom": null,
           "doc": null,
-          "effects": null,
+          "effects": [],
           "file": "Lib/Shapes.bnt",
           "kind": "function",
           "location": {
@@ -215,13 +215,13 @@
           "opaque": false,
           "position": "Lib/Shapes.bnt:7:17",
           "qualifiedName": "Lib.Shapes.area",
-          "signature": null,
+          "signature": "public function area(shape: Shape) -> Float",
           "visibility": "public"
         },
         {
           "derivedFrom": null,
           "doc": "Also not used anywhere.",
-          "effects": null,
+          "effects": [],
           "file": "Lib/Shapes.bnt",
           "kind": "function",
           "location": {
@@ -244,7 +244,7 @@
           "opaque": false,
           "position": "Lib/Shapes.bnt:14:17",
           "qualifiedName": "Lib.Shapes.unused",
-          "signature": null,
+          "signature": "public function unused() -> Integer",
           "visibility": "public"
         }
       ],
@@ -257,7 +257,9 @@
         {
           "derivedFrom": null,
           "doc": null,
-          "effects": null,
+          "effects": [
+            "Console.Write"
+          ],
           "file": "main.bnt",
           "kind": "function",
           "location": {
@@ -280,7 +282,7 @@
           "opaque": false,
           "position": "main.bnt:5:10",
           "qualifiedName": "main",
-          "signature": null,
+          "signature": "function main() -> Unit uses Console.Write",
           "visibility": "private"
         }
       ],
@@ -293,7 +295,9 @@
         {
           "derivedFrom": null,
           "doc": null,
-          "effects": null,
+          "effects": [
+            "Assert.Check"
+          ],
           "file": "tests/shapes_test.bnt",
           "kind": "function",
           "location": {
@@ -316,13 +320,13 @@
           "opaque": false,
           "position": "tests/shapes_test.bnt:4:10",
           "qualifiedName": "circles",
-          "signature": null,
+          "signature": "function circles() -> Unit uses Assert.Check",
           "visibility": "private"
         },
         {
           "derivedFrom": null,
           "doc": null,
-          "effects": null,
+          "effects": [],
           "file": "tests/shapes_test.bnt",
           "kind": "function",
           "location": {
@@ -345,7 +349,7 @@
           "opaque": false,
           "position": "tests/shapes_test.bnt:8:10",
           "qualifiedName": "helper",
-          "signature": null,
+          "signature": "function helper() -> Boolean",
           "visibility": "private"
         }
       ],

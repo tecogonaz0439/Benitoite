@@ -1,0 +1,5 @@
+function Benitoite.List.fold  (public, Benitoite/List.bnt:104:17)
+  public function fold[T, A, effect E](xs: List[T], initial: A, f: function(acc: A, value: T) -> A uses E) -> A uses E
+  uses: E
+  Combines the elements from the first with `f`, starting from `initial`.
+

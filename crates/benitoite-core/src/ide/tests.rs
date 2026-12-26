@@ -4007,3 +4007,112 @@ end function
         assert_eq!(roles, [Role::Tester, Role::Tester]);
     }
 }
+
+mod declarations {
+    //! 宣言の取り出し（`doc` と同梱の Skill の文書の生成が共有する）とグロブの照合。
+
+    use crate::base::{FileId, IdGen, SourceKind};
+    use crate::ide::declaration::{declaration_head, first_sentence, signature_at};
+    use crate::ide::doc::glob_match;
+
+    fn parsed(source: &str) -> crate::syntax::ast::Module {
+        let bytes = source.as_bytes();
+        let lexed = crate::syntax::lexer::lex(FileId(0), bytes);
+        crate::syntax::parser::parse(
+            FileId(0),
+            SourceKind::Prelude,
+            bytes,
+            crate::syntax::newline::resolve_newlines(lexed.tokens),
+            lexed.comments,
+            lexed.pending,
+            &mut IdGen::new(),
+        )
+        .module
+    }
+
+    const SOURCE: &str = "/// Shown.
+@opaque
+public data Secret
+  Secret(Integer)
+end data
+
+public(package) function inner(x: Integer) -> Integer uses State
+  return x
+end function
+
+function local(x: Integer) -> Integer
+  return x
+end function
+
+public trait Show[T]
+  function show(value: T) -> String
+end trait
+";
+
+    #[test]
+    fn heads_start_at_public_or_the_declaration_and_keep_the_type_attributes() {
+        let module = parsed(SOURCE);
+        let heads: Vec<Option<String>> = module
+            .decls
+            .iter()
+            .map(|decl| declaration_head(SOURCE, decl))
+            .collect();
+        assert_eq!(
+            heads,
+            [
+                Some("@opaque\npublic data Secret\n  Secret(Integer)\nend data".to_owned()),
+                Some("public(package) function inner(x: Integer) -> Integer uses State".to_owned()),
+                Some("function local(x: Integer) -> Integer".to_owned()),
+                Some(
+                    "public trait Show[T]\n  function show(value: T) -> String\nend trait"
+                        .to_owned()
+                ),
+            ]
+        );
+    }
+
+    #[test]
+    fn members_have_their_own_signatures() {
+        let module = parsed(SOURCE);
+        let asts = [module];
+        let span_of = |text: &str, nth: usize| {
+            let start = SOURCE.match_indices(text).nth(nth).unwrap().0;
+            crate::base::Span {
+                file: FileId(0),
+                start: crate::base::BytePos(u32::try_from(start).unwrap()),
+                end: crate::base::BytePos(u32::try_from(start + text.len()).unwrap()),
+            }
+        };
+        assert_eq!(
+            signature_at(&asts, SOURCE, span_of("Secret", 1)).as_deref(),
+            Some("Secret(Integer)")
+        );
+        assert_eq!(
+            signature_at(&asts, SOURCE, span_of("show", 0)).as_deref(),
+            Some("function show(value: T) -> String")
+        );
+        // 引数の名前は宣言の頭を持たない
+        assert_eq!(signature_at(&asts, SOURCE, span_of("x", 0)), None);
+    }
+
+    #[test]
+    fn first_sentences_do_not_escape_table_bars() {
+        assert_eq!(
+            first_sentence("Pipes `a | b` work. More."),
+            "Pipes `a | b` work."
+        );
+        assert_eq!(first_sentence("a | b"), "a | b");
+    }
+
+    #[test]
+    fn globs_match_any_characters_including_dots() {
+        assert!(glob_match("*total*", "Lib.Price.total"));
+        assert!(glob_match("String.*replace*", "String.replaceAll"));
+        assert!(!glob_match("String.*replace*", "Benitoite.String.replace"));
+        assert!(glob_match("Lib.*", "Lib.Price.total"));
+        assert!(!glob_match("ab*b", "ab"));
+        assert!(glob_match("*", ""));
+        assert!(glob_match("exact", "exact"));
+        assert!(!glob_match("exact", "exactly"));
+    }
+}

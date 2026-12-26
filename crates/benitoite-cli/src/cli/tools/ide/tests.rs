@@ -177,12 +177,13 @@ fn operations_have_names_and_format_names() {
             ("rename", "ideRename"),
         ]
     );
-    // この版が答えるのは `outline`・`definition`・`references`・`diagnostics` で、ほかの操作の名前は
-    // 知らない名前として扱う
+    // この版が答えるのは `outline`・`definition`・`references`・`doc`・`diagnostics` で、ほかの操作の
+    // 名前は知らない名前として扱う
     let answered = [
         Operation::Outline,
         Operation::Definition,
         Operation::References,
+        Operation::Doc,
         Operation::Diagnostics,
     ];
     assert!(

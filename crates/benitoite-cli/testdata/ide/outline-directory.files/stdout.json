@@ -10,7 +10,9 @@
         {
           "derivedFrom": null,
           "doc": null,
-          "effects": null,
+          "effects": [
+            "Assert.Check"
+          ],
           "file": "tests/shapes_test.bnt",
           "kind": "function",
           "location": {
@@ -33,13 +35,13 @@
           "opaque": false,
           "position": "tests/shapes_test.bnt:4:10",
           "qualifiedName": "circles",
-          "signature": null,
+          "signature": "function circles() -> Unit uses Assert.Check",
           "visibility": "private"
         },
         {
           "derivedFrom": null,
           "doc": null,
-          "effects": null,
+          "effects": [],
           "file": "tests/shapes_test.bnt",
           "kind": "function",
           "location": {
@@ -62,7 +64,7 @@
           "opaque": false,
           "position": "tests/shapes_test.bnt:8:10",
           "qualifiedName": "helper",
-          "signature": null,
+          "signature": "function helper() -> Boolean",
           "visibility": "private"
         }
       ],

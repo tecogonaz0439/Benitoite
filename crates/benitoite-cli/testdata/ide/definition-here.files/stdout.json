@@ -29,7 +29,7 @@
       "symbol": {
         "derivedFrom": null,
         "doc": "The location of this zero-argument direct call. Cannot be stored, partially applied, or piped.",
-        "effects": null,
+        "effects": [],
         "file": "Benitoite/SourceLocation.bnt",
         "kind": "builtinFunction",
         "location": {
@@ -51,7 +51,7 @@
         "opaque": false,
         "position": "Benitoite/SourceLocation.bnt:12:17",
         "qualifiedName": "Benitoite.Unofficial.SourceLocation.here",
-        "signature": null,
+        "signature": "public function here() -> Location",
         "visibility": "public"
       }
     }
@@ -65,7 +65,7 @@
     "symbol": {
       "derivedFrom": null,
       "doc": "The location of this zero-argument direct call. Cannot be stored, partially applied, or piped.",
-      "effects": null,
+      "effects": [],
       "file": "Benitoite/SourceLocation.bnt",
       "kind": "builtinFunction",
       "location": {
@@ -87,7 +87,7 @@
       "opaque": false,
       "position": "Benitoite/SourceLocation.bnt:12:17",
       "qualifiedName": "Benitoite.Unofficial.SourceLocation.here",
-      "signature": null,
+      "signature": "public function here() -> Location",
       "visibility": "public"
     }
   },

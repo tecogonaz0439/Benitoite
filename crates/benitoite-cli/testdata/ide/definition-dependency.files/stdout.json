@@ -33,7 +33,7 @@
       "symbol": {
         "derivedFrom": null,
         "doc": "Turns text into a slug.",
-        "effects": null,
+        "effects": [],
         "file": "deps/textkit/Slug.bnt",
         "kind": "function",
         "location": {
@@ -55,7 +55,7 @@
         "opaque": false,
         "position": "deps/textkit/Slug.bnt:2:17",
         "qualifiedName": "Textkit.Slug.slug",
-        "signature": null,
+        "signature": "public function slug(text: String) -> String",
         "visibility": "public"
       }
     }
@@ -69,7 +69,7 @@
     "symbol": {
       "derivedFrom": null,
       "doc": "Turns text into a slug.",
-      "effects": null,
+      "effects": [],
       "file": "deps/textkit/Slug.bnt",
       "kind": "function",
       "location": {
@@ -91,7 +91,7 @@
       "opaque": false,
       "position": "deps/textkit/Slug.bnt:2:17",
       "qualifiedName": "Textkit.Slug.slug",
-      "signature": null,
+      "signature": "public function slug(text: String) -> String",
       "visibility": "public"
     }
   },

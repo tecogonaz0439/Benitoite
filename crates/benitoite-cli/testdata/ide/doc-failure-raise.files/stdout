@@ -1,0 +1,3 @@
+operation Benitoite.Unofficial.Failure.raise  (public, Benitoite/Failure.bnt)
+  Failure.raise[T, E]: function(error: E) -> T uses Failure.Fail[E]
+

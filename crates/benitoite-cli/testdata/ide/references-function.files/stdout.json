@@ -44,7 +44,7 @@
     "symbol": {
       "derivedFrom": null,
       "doc": "Adds tax to a price. `rate` is a percentage.",
-      "effects": null,
+      "effects": [],
       "file": "Lib/Price.bnt",
       "kind": "function",
       "location": {
@@ -66,7 +66,7 @@
       "opaque": false,
       "position": "Lib/Price.bnt:4:17",
       "qualifiedName": "Lib.Price.withTax",
-      "signature": null,
+      "signature": "public function withTax(price: Integer{v | 0 <= v}, rate: Integer{r | 0 <= r and r <= 100}) -> Integer",
       "visibility": "public"
     }
   },

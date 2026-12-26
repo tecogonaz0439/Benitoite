@@ -10,7 +10,7 @@
         {
           "derivedFrom": null,
           "doc": "Adds tax to a price. `rate` is a percentage.",
-          "effects": null,
+          "effects": [],
           "file": "Lib/Price.bnt",
           "kind": "function",
           "location": {
@@ -33,13 +33,13 @@
           "opaque": false,
           "position": "Lib/Price.bnt:4:17",
           "qualifiedName": "Lib.Price.withTax",
-          "signature": null,
+          "signature": "public function withTax(price: Integer{v | 0 <= v}, rate: Integer{r | 0 <= r and r <= 100}) -> Integer",
           "visibility": "public"
         },
         {
           "derivedFrom": null,
           "doc": "Sums prices after tax.",
-          "effects": null,
+          "effects": [],
           "file": "Lib/Price.bnt",
           "kind": "function",
           "location": {
@@ -62,13 +62,13 @@
           "opaque": false,
           "position": "Lib/Price.bnt:9:17",
           "qualifiedName": "Lib.Price.total",
-          "signature": null,
+          "signature": "public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer",
           "visibility": "public"
         },
         {
           "derivedFrom": null,
           "doc": "Not used anywhere.",
-          "effects": null,
+          "effects": [],
           "file": "Lib/Price.bnt",
           "kind": "function",
           "location": {
@@ -91,7 +91,7 @@
           "opaque": false,
           "position": "Lib/Price.bnt:14:17",
           "qualifiedName": "Lib.Price.unused",
-          "signature": null,
+          "signature": "public function unused() -> Integer",
           "visibility": "public"
         }
       ],

@@ -31,7 +31,7 @@
             {
               "derivedFrom": null,
               "doc": null,
-              "effects": null,
+              "effects": [],
               "file": "Lib/Geo.bnt",
               "kind": "method",
               "location": {
@@ -55,7 +55,7 @@
               "position": "Lib/Geo.bnt:2:12",
               "qualifiedName": "Lib.Geo.Area.area",
               "references": 3,
-              "signature": null,
+              "signature": "function area(x: T) -> Integer",
               "visibility": "public"
             }
           ],
@@ -65,7 +65,7 @@
           "position": "Lib/Geo.bnt:1:14",
           "qualifiedName": "Lib.Geo.Area",
           "references": 3,
-          "signature": null,
+          "signature": "public trait Area[T]\n  function area(x: T) -> Integer\nend trait",
           "visibility": "public"
         },
         {
@@ -116,7 +116,7 @@
               "position": "Lib/Geo.bnt:6:3",
               "qualifiedName": "Lib.Geo.Sq.Sq",
               "references": 2,
-              "signature": null,
+              "signature": "Sq(Integer)",
               "visibility": "public"
             }
           ],
@@ -126,7 +126,7 @@
           "position": "Lib/Geo.bnt:5:13",
           "qualifiedName": "Lib.Geo.Sq",
           "references": 2,
-          "signature": null,
+          "signature": "public data Sq\n  Sq(Integer)\nend data",
           "visibility": "public"
         },
         {
@@ -177,7 +177,7 @@
               "position": "Lib/Geo.bnt:10:3",
               "qualifiedName": "Lib.Geo.Tri.Tri",
               "references": 1,
-              "signature": null,
+              "signature": "Tri(Integer)",
               "visibility": "public"
             }
           ],
@@ -187,7 +187,7 @@
           "position": "Lib/Geo.bnt:9:13",
           "qualifiedName": "Lib.Geo.Tri",
           "references": 2,
-          "signature": null,
+          "signature": "public data Tri\n  Tri(Integer)\nend data",
           "visibility": "public"
         },
         {
@@ -214,7 +214,7 @@
             {
               "derivedFrom": null,
               "doc": null,
-              "effects": null,
+              "effects": [],
               "file": "Lib/Geo.bnt",
               "kind": "implFunction",
               "location": {
@@ -238,7 +238,7 @@
               "position": "Lib/Geo.bnt:14:12",
               "qualifiedName": "area",
               "references": 0,
-              "signature": null,
+              "signature": "function area(x: Sq) -> Integer",
               "visibility": "private"
             }
           ],
@@ -275,7 +275,7 @@
             {
               "derivedFrom": null,
               "doc": null,
-              "effects": null,
+              "effects": [],
               "file": "Lib/Geo.bnt",
               "kind": "implFunction",
               "location": {
@@ -299,7 +299,7 @@
               "position": "Lib/Geo.bnt:22:12",
               "qualifiedName": "area",
               "references": 0,
-              "signature": null,
+              "signature": "function area(x: Tri) -> Integer",
               "visibility": "private"
             }
           ],
@@ -315,7 +315,7 @@
         {
           "derivedFrom": null,
           "doc": "Doubles a number.",
-          "effects": null,
+          "effects": [],
           "file": "Lib/Geo.bnt",
           "kind": "function",
           "location": {
@@ -339,7 +339,7 @@
           "position": "Lib/Geo.bnt:30:17",
           "qualifiedName": "Lib.Geo.twice",
           "references": 7,
-          "signature": null,
+          "signature": "public function twice(n: Integer) -> Integer",
           "visibility": "public"
         }
       ],

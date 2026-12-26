@@ -136,8 +136,8 @@ impl Checked {
             "location": location.as_ref().map(|location| report::location_value(location, "")),
             "derivedFrom": derived.as_ref().map(|location| report::location_value(location, "")),
             "position": location.as_ref().map(SourcePosition::position),
-            "signature": Value::Null,
-            "effects": Value::Null,
+            "signature": symbol.signature,
+            "effects": symbol.effects,
             "doc": symbol.doc,
         })
     }

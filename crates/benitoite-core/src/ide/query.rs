@@ -167,6 +167,11 @@ pub struct Symbol {
     pub read_only: bool,
     /// ドキュメントコメント
     pub doc: Option<String>,
+    /// 宣言の頭（[`super::declaration::signature_at`]）。宣言の構文を持たない束縛は `None`
+    pub signature: Option<String>,
+    /// 宣言したエフェクトの正規の名前（[`super::declaration::declared_effects`]）。関数でない束縛と、
+    /// 型検査の表の無いプログラムは `None`
+    pub effects: Option<Vec<String>>,
 }
 
 /// 宣言の候補から記号の欄を作る。束縛は、宣言のファイルを正とするプログラムで引き直す
@@ -211,9 +216,93 @@ pub fn symbol(snapshots: &[Snapshot], candidate: &Candidate) -> Option<Symbol> {
         snapshot: candidate.snapshot,
         read_only,
         doc: None,
+        signature: None,
+        effects: None,
     };
     found.doc = documentation(snapshots, &found);
+    // ソースの宣言の頭。ソースに宣言の無い組み込みの関数と操作（構築器の操作と `Failure.raise`）は、
+    // 同梱の Skill の文書と同じ表示
+    found.signature = found
+        .span
+        .and_then(|span| {
+            let source = snapshot.result.sources.get(span.file)?;
+            let text = std::str::from_utf8(source.text()).ok()?;
+            super::declaration::signature_at(asts_of(snapshot)?, text, span)
+        })
+        .or_else(|| {
+            let builtin = matches!(
+                binding.kind,
+                BindingKind::BuiltinFn(_) | BindingKind::Op { .. }
+            );
+            if !builtin || found.span.is_some() {
+                return None;
+            }
+            found
+                .names
+                .module
+                .as_deref()
+                .and_then(|module| super::declaration::builtin_signature(module, &binding.name))
+        });
+    found.effects = if declares_effects(binding.kind) {
+        types_of(snapshot).and_then(|types| {
+            super::declaration::declared_effects(
+                types,
+                &resolved.bindings,
+                candidate.binding,
+                |effect| {
+                    let effect = binding_candidate(snapshots, candidate.snapshot, effect)?;
+                    Some(symbol_name(snapshots, &effect)?.qualified)
+                },
+            )
+        })
+    } else {
+        None
+    };
     Some(found)
+}
+
+// 記号の `effects` を埋める束縛の種類（関数・組み込みの関数・実装の中の関数・型クラスのメソッド）。
+fn declares_effects(kind: BindingKind) -> bool {
+    match kind {
+        BindingKind::Fn
+        | BindingKind::BuiltinFn(_)
+        | BindingKind::ImplFn { .. }
+        | BindingKind::Method { .. } => true,
+        BindingKind::Const
+        | BindingKind::Data
+        | BindingKind::BuiltinType(_)
+        | BindingKind::Alias
+        | BindingKind::ExternalType
+        | BindingKind::Record
+        | BindingKind::Field { .. }
+        | BindingKind::Ctor { .. }
+        | BindingKind::Tester { .. }
+        | BindingKind::Trait
+        | BindingKind::Effect
+        | BindingKind::BuiltinEffect(_)
+        | BindingKind::Op { .. }
+        | BindingKind::Module(_)
+        | BindingKind::NamespaceRoot
+        | BindingKind::TypeParam { .. }
+        | BindingKind::EffectVar { .. }
+        | BindingKind::RangeParam { .. }
+        | BindingKind::Local(_)
+        | BindingKind::RefinementBinder => false,
+    }
+}
+
+fn types_of(snapshot: &Snapshot) -> Option<&crate::typeck::TypeckOutput> {
+    if let Some(program) = &snapshot.result.program {
+        return Some(&program.types);
+    }
+    snapshot
+        .result
+        .ide
+        .as_ref()?
+        .partial
+        .as_ref()?
+        .types
+        .as_ref()
 }
 
 // 宣言のファイルを正とするプログラムの、同じ宣言の候補。見つからなければ元の候補。

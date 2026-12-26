@@ -2379,7 +2379,7 @@ fn cli_process_contracts() {
                     "dirty": env!("BENITOITE_EMBEDDED_DIRTY_PROVENANCE")
                 }
             },
-            "formats": { "version": [1], "diagnostics": [1], "testResults": [1, 2], "checkReport": [1], "testCheckReport": [1, 2], "effectLimit": [1], "loaderEnvironment": [1], "skillList": [1], "skillDocument": [1], "sourcePaths": [1], "importRoot": [1], "httpProxy": [1], "runProfile": [1], "checkProfile": [1], "ideOutline": [1], "ideDefinition": [1], "ideReferences": [1], "ideDiagnostics": [1] },
+            "formats": { "version": [1], "diagnostics": [1], "testResults": [1, 2], "checkReport": [1], "testCheckReport": [1, 2], "effectLimit": [1], "loaderEnvironment": [1], "skillList": [1], "skillDocument": [1], "sourcePaths": [1], "importRoot": [1], "httpProxy": [1], "runProfile": [1], "checkProfile": [1], "ideOutline": [1], "ideDefinition": [1], "ideReferences": [1], "ideDoc": [1], "ideDiagnostics": [1] },
             "loaderEnvironment": {
                 "schemaVersion": 1,
                 "mode": "always",

@@ -1,0 +1,48 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDoc",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "members": [],
+      "module": {
+        "builtinSignatures": [
+          "StringBuilder.new() -> StringBuilder uses State",
+          "StringBuilder.append(builder: StringBuilder, text: String) -> Unit uses State",
+          "StringBuilder.appendAll(builder: StringBuilder, texts: List[String]) -> Unit uses State",
+          "StringBuilder.copy(builder: StringBuilder) -> String uses State",
+          "StringBuilder.byteLength(builder: StringBuilder) -> Integer uses State"
+        ],
+        "doc": "Function-local string construction. Import Benitoite.StringBuilder explicitly.\nDeclare with bind b: StringBuilder <- StringBuilder.new(). Local operations add no effects; effects from ordinary arguments are preserved.\nA builder is a second-class value: it cannot be stored in an ordinary variable,\nreturned from a function, or captured by a lambda or lazy expression.\nIts kind name is not an ordinary type; builders cannot be ordinary function arguments.\nUse copy to obtain an immutable String before capturing or storing a value.\nBuilders cannot cross lambda, lazy, partial-application, or handler-clause boundaries.\nappendAll accepts previously prepared fragments; callbacks cannot capture the builder.",
+        "file": "Benitoite/StringBuilder.bnt",
+        "name": "Benitoite.StringBuilder",
+        "readOnly": true
+      },
+      "query": "Benitoite.StringBuilder",
+      "symbol": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

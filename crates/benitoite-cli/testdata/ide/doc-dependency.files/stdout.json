@@ -1,0 +1,71 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDoc",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "members": null,
+      "module": null,
+      "query": "*slug*",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Turns text into a slug.",
+        "effects": [],
+        "file": "deps/textkit/Slug.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 21,
+            "line": 2,
+            "offset": 48
+          },
+          "file": "deps/textkit/Slug.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 2,
+            "offset": 44
+          }
+        },
+        "module": "Textkit.Slug",
+        "name": "slug",
+        "opaque": false,
+        "position": "deps/textkit/Slug.bnt:2:17",
+        "qualifiedName": "Textkit.Slug.slug",
+        "signature": "public function slug(text: String) -> String",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/report_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

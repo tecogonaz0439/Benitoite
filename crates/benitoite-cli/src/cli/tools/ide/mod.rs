@@ -13,6 +13,7 @@ use crate::cli::CliEnv;
 pub mod args;
 pub mod definition;
 pub mod diagnostics;
+pub mod doc;
 pub mod outline;
 pub mod query;
 pub mod references;
@@ -97,6 +98,25 @@ pub mod text {
     pub const DEFINITION_HEADING: &str = "{kind} {name}  {position}\n";
     /// ソースに宣言の無い名前の位置の代わり
     pub const NO_SOURCE: &str = "(no source)";
+    /// `doc` のテキストの形式のモジュールの見出し
+    pub const DOC_MODULE: &str = "module {name}  ({file})\n";
+    /// `doc` のテキストの形式の宣言の見出し
+    pub const DOC_HEADING: &str = "{kind} {name}  ({visibility}, {position})\n";
+    /// `doc` のテキストの形式の宣言したエフェクト
+    pub const DOC_EFFECTS: &str = "uses: {effects}\n";
+    /// `doc --brief` の宣言の一行と、それに続ける説明の最初の一文
+    pub const DOC_BRIEF_LINE: &str = "{name}: {signature}";
+    pub const DOC_BRIEF_DOC: &str = "  // {doc}";
+    /// `doc` のグロブに合う宣言が無いとき
+    pub const DOC_NO_MATCH: &str = "no declaration in the workspace matches `{query}`";
+    /// `doc` の、どのプログラムも読まなかった標準ライブラリのモジュール
+    pub const DOC_MODULE_NOT_READ: &str =
+        "no program of the workspace imports `{module}`, so its declarations are not checked";
+    pub const DOC_MODULE_NOT_READ_HELP: &str =
+        "write `import {module}` in a file of the workspace to show its declarations";
+    /// `doc` のテキストの形式の、範囲の外の結果があるときの行
+    pub const DOC_PAGE: &str =
+        "showing {shown} of {total} results; write `--offset={next}` for the rest\n";
     /// `outline` のテキストの形式のファイルの見出し
     pub const OUTLINE_MODULE_FILE: &str = "{file} (module {module})\n";
     pub const OUTLINE_ENTRY_FILE: &str = "{file}\n";
@@ -122,8 +142,8 @@ pub fn run_ide_cli(args: Vec<OsString>, env: CliEnv) -> u8 {
         args::Operation::Definition => definition::run(&parsed, &env),
         args::Operation::References => references::run(&parsed, &env),
         args::Operation::Outline => outline::run(&parsed, &env),
+        args::Operation::Doc => doc::run(&parsed, &env),
         args::Operation::Hover
-        | args::Operation::Doc
         | args::Operation::Effects
         | args::Operation::Obligations
         | args::Operation::SearchType

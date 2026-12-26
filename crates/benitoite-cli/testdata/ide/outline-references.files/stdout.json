@@ -55,7 +55,7 @@
               "position": "Lib/Shapes.bnt:3:3",
               "qualifiedName": "Lib.Shapes.Shape.Circle",
               "references": 6,
-              "signature": null,
+              "signature": "Circle(Float)",
               "visibility": "public"
             },
             {
@@ -85,7 +85,7 @@
               "position": "Lib/Shapes.bnt:4:3",
               "qualifiedName": "Lib.Shapes.Shape.Square",
               "references": 2,
-              "signature": null,
+              "signature": "Square(Float)",
               "visibility": "public"
             }
           ],
@@ -95,13 +95,13 @@
           "position": "Lib/Shapes.bnt:2:13",
           "qualifiedName": "Lib.Shapes.Shape",
           "references": 9,
-          "signature": null,
+          "signature": "public data Shape\n  Circle(Float)\n  Square(Float)\nend data",
           "visibility": "public"
         },
         {
           "derivedFrom": null,
           "doc": null,
-          "effects": null,
+          "effects": [],
           "file": "Lib/Shapes.bnt",
           "kind": "function",
           "location": {
@@ -125,13 +125,13 @@
           "position": "Lib/Shapes.bnt:7:17",
           "qualifiedName": "Lib.Shapes.area",
           "references": 0,
-          "signature": null,
+          "signature": "public function area(shape: Shape) -> Float",
           "visibility": "public"
         },
         {
           "derivedFrom": null,
           "doc": "Also not used anywhere.",
-          "effects": null,
+          "effects": [],
           "file": "Lib/Shapes.bnt",
           "kind": "function",
           "location": {
@@ -155,7 +155,7 @@
           "position": "Lib/Shapes.bnt:14:17",
           "qualifiedName": "Lib.Shapes.unused",
           "references": 0,
-          "signature": null,
+          "signature": "public function unused() -> Integer",
           "visibility": "public"
         }
       ],

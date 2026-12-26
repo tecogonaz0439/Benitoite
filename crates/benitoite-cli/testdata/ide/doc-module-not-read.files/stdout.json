@@ -1,0 +1,49 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDoc",
+  "messages": [
+    {
+      "help": [
+        "write `import Benitoite.Unofficial.Regex` in a file of the workspace to show its declarations"
+      ],
+      "kind": "notFound",
+      "location": null,
+      "message": "no program of the workspace imports `Benitoite.Unofficial.Regex`, so its declarations are not checked",
+      "position": null,
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 0,
+    "truncated": false
+  },
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

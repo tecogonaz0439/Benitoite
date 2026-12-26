@@ -1,0 +1,50 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDoc",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "members": null,
+      "module": null,
+      "query": "Benitoite.Unofficial.Failure.raise",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": null,
+        "file": "Benitoite/Failure.bnt",
+        "kind": "operation",
+        "location": null,
+        "module": "Benitoite.Unofficial.Failure",
+        "name": "raise",
+        "opaque": false,
+        "position": null,
+        "qualifiedName": "Benitoite.Unofficial.Failure.raise",
+        "signature": "Failure.raise[T, E]: function(error: E) -> T uses Failure.Fail[E]",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}
