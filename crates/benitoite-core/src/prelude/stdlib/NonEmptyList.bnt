@@ -33,7 +33,7 @@ end data
 public function fromList[T](values: List[T]) -> Result[NonEmptyList[T], EmptyListError]
   return match values with
     case [] -> Result.Error(EmptyListError.EmptyList)
-    case nonempty -> Result.Ok(nonempty)
+    case [_, ..] -> Result.Ok(values)
   end match
 end function
 

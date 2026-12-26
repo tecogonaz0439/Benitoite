@@ -295,10 +295,10 @@ end function
 
 // 関門: 利用者の本体から届く標準ライブラリの本体は検査され、`library` が真の行を持つ。行の源は `sources` の
 // `kind` が `prelude` のソースで、`library` が偽の行の歩数の和だけが検査の報告の `proofSteps` と等しい。標準
-// ライブラリの本体は篩の義務を作らない（設計書 02-05「Constraint solving」）ので、
-// `library` が真の行の葉と歩数は 0 で、`topLeaves` は標準ライブラリの葉を持たない（設計書 06-01「Check profile」）。
+// ライブラリの本体も篩の義務を判定する（設計書 02-05「Constraint solving」）ので、`library` が真の行は実際の
+// 葉と歩数を持ち、`topLeaves` は利用者の本体の葉だけを持つ（設計書 06-01「Check profile」）。
 #[test]
-fn reached_standard_library_bodies_have_library_rows_without_obligations() {
+fn reached_standard_library_bodies_have_library_rows_with_their_leaves() {
     let directory = script("main.bnt", STANDARD);
     let output = check_in(
         directory.path(),
@@ -323,6 +323,9 @@ fn reached_standard_library_bodies_have_library_rows_without_obligations() {
         })
         .collect();
     let mut library: Vec<&str> = Vec::new();
+    let mut library_leaves = 0;
+    let mut library_adopted = 0;
+    let mut library_work = 0;
     for body in profile["bodies"].as_array().unwrap() {
         let kind = kinds[body["source"].as_str().unwrap()];
         assert_eq!(
@@ -333,16 +336,18 @@ fn reached_standard_library_bodies_have_library_rows_without_obligations() {
         if body["library"] == true {
             library.push(body["symbol"].as_str().unwrap());
             assert_eq!(body["kind"], "function", "{body}");
-            assert_eq!(body["leaves"], 0, "{body}");
-            assert_eq!(
-                (&body["steps"]["adopted"], &body["steps"]["work"]),
-                (&json!(0), &json!(0)),
-                "{body}"
-            );
+            library_leaves += body["leaves"].as_u64().unwrap();
+            library_adopted += body["steps"]["adopted"].as_u64().unwrap();
+            library_work += body["steps"]["work"].as_u64().unwrap();
         }
     }
     library.sort_unstable();
     assert_eq!(library, ["filter", "filterFrom", "map", "mapFrom"]);
+    // `mapFrom`・`filterFrom` は結果の長さの篩の義務を持ち、その判定の仕事も行に数える。
+    assert!(
+        library_leaves > 0 && library_adopted > 0 && library_work > 0,
+        "{profile}"
+    );
     assert!(row(&profile, "shift")["steps"]["adopted"].as_u64().unwrap() > 0);
     let leaves = profile["topLeaves"].as_array().unwrap();
     assert!(!leaves.is_empty(), "{profile}");

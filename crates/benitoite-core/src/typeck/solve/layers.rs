@@ -784,7 +784,10 @@ impl LayerState {
     }
 
     pub fn finish(&mut self, solver: &mut Solver, ctx: &mut Body<'_, '_>) {
-        debug_assert!(!solver.skip_provenance, "L6: 利用者の本体だけで層を決める");
+        debug_assert!(
+            !solver.skip_provenance,
+            "L6: 篩の義務を判定する本体だけで層を決める"
+        );
         self.collect_calls(solver, ctx);
         for index in 0..solver.vars.len() {
             let Ok(v) = u32::try_from(index) else {

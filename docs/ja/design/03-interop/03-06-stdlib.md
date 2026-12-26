@@ -1,6 +1,6 @@
 # 標準ライブラリ
 
-> この文書は、[英語版](../../../design/03-interop/03-06-stdlib.md)（`docs/design/03-interop/03-06-stdlib.md`）の日本語の訳である。訳の元: 英語版 `docs/design/03-interop/03-06-stdlib.md`（blob `f4318775e79f4174e635f1d1f2a47abf75a754b8`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/03-interop/03-06-stdlib.md)（`docs/design/03-interop/03-06-stdlib.md`）の日本語の訳である。訳の元: 英語版 `docs/design/03-interop/03-06-stdlib.md`（blob `040e7a21029fe4ead6741c504a4b20b99d003c67`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -842,7 +842,7 @@ IO を行う関数は、`Benitoite.IO` の下のモジュール（module）に�
 - 組み込みの型（`Integer`・`List`・`Map` など）、操作を持たないエフェクト（effect） `State`、まとめたエフェクト（effect） `IO.All` は、ソースに宣言を置かず、処理系（language implementation）の表で与える。
 - ほかのモジュール（module）の関数は、利用者のモジュール（module）と同じく import して使う。
 - リストを辿る処理は末尾再帰で書き、結果のリストは `List.append` で末尾に加えて作る。結果の長さの篩を宣言する公開の関数（`List.map`・`List.filter`）は、入力の長さを一度だけ求めて非公開の補助の関数（helper function）へ渡す。補助の関数（helper function）は、その長さ・長さ以下の添字・累積のリストを引数に持ち、要素を非公開の組み込みの関数（built-in function） `getFront` で読み、累積の長さと添字の関係を累積の引数の篩に書く。そのほかの関数（`List.fold` など）は、添字を累積の引数に持つ。
-- 標準ライブラリのソース（standard library source）の本体は篩の義務（refinement obligation）を判定しない（[型検査器](../02-impl/02-05-typechecker.md#制約の解決)）。本体で使わない篩を持つ精密な結果（`List.append` の長さなど）を、篩の無い値と同じ型の位置で合わせる場合は、束縛の型注釈（type annotation。`bind next: List[String] <- List.append(xs: pending, x: part)`）で篩を忘れて書く。
+- 標準ライブラリのソース（standard library source）の本体は、利用者のモジュール（module）の本体と同じく篩の義務（refinement obligation）を作って判定する（[型検査器](../02-impl/02-05-typechecker.md#制約の解決)）。標準の関数の精密な結果型は、本体から証明する。義務が受理されない標準の本体は処理系（language implementation）の不具合であり、処理系の試験は標準ライブラリの全ての本体を検査し、診断（diagnostic）が無いことを求める。
 
 ```text
 /// リストの各要素に f を適用したリストを返す。

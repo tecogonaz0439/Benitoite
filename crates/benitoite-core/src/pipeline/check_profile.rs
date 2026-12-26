@@ -259,6 +259,11 @@ pub(crate) fn body_rows(
         row.adopted = row.adopted.saturating_add(record.usage.used);
         row.max = row.max.max(record.usage.used);
         row.leaves = row.leaves.saturating_add(1);
+        // 上位の葉の列は、利用者が手数を減らす所を探すためのものなので、標準の本体の葉を
+        // 入れない。標準の本体の行には葉と手数を数える（設計書 02-05「Check profiling」）。
+        if is_library(modules, resolved, outcome.def) {
+            continue;
+        }
         let symbol = resolved
             .bindings
             .get(outcome.def)

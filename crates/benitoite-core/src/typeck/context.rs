@@ -2021,16 +2021,12 @@ impl<'a, 'd> Body<'a, 'd> {
         proof: Option<BodyProof>,
     ) -> Self {
         let mut solver = Solver::default();
-        // 標準ライブラリの本体の由来は、利用者の本体の診断に使わない。記録の
-        // 費用を標準ライブラリの本体ごとに払わない（Solver は本体ごとに作る）。
-        solver.skip_provenance = !decls.modules.get(module).is_some_and(|info| {
-            matches!(
-                info.kind,
-                crate::modules::ModuleKind::Entry
-                    | crate::modules::ModuleKind::User
-                    | crate::modules::ModuleKind::Package
-            )
-        });
+        // 標準ライブラリの本体も、利用者の本体と同じく三段に分けて解き、由来を記録する
+        // （設計書 02-05「Constraint solving」）。本体を持たない設定ファイルの種類だけを除く。
+        solver.skip_provenance = !decls
+            .modules
+            .get(module)
+            .is_some_and(|info| super::generate::decides_refinements(info.kind));
         let effect = solver.fresh_effect();
         let ret = Some(lift(&scheme.ret));
         let refined_context =
@@ -2834,7 +2830,7 @@ impl<'a, 'd> Body<'a, 'd> {
 
     /// `try` の成功の値の型変数を、`Result`・`Option` の 0 番の型引数として残す。
     pub(super) fn remember_try_pattern(&mut self, result: &ITy, target: &ITy) {
-        if !super::generate::is_user_module(self) {
+        if !super::generate::decides_refinements_in(self) {
             return;
         }
         let ITy::Var(variable) = result else {
