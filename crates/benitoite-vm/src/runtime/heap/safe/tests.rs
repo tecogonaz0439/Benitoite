@@ -336,6 +336,71 @@ fn repeated_reuse_of_one_index_rejects_every_older_generation() {
     });
 }
 
+// 同じ添字に同種の親があっても、欄を読む前にヒープの番号と世代を照合する（H4・H9）。
+#[test]
+fn slot_field_checks_the_parent_heap_and_generation() {
+    fn parent(core: &mut HeapCore, n: i64) -> Slot {
+        let value = core
+            .alloc_fields(Epoch::new(), FieldsKind::Ctor, 0, &[Value::Int(n)])
+            .unwrap();
+        core.slot_new_slot(value)
+    }
+
+    let mut live = HeapCore::new(HeapConfig::default());
+    let mut other = HeapCore::new(HeapConfig::default());
+    let mut gone = HeapCore::with_heap_no(HeapConfig::default(), None);
+    assert!(gone.take_fault().is_some());
+    let immediate = live.slot_new_slot(Value::Int(7));
+    let old = parent(&mut live, 1);
+    let foreign = parent(&mut other, 2);
+    assert_eq!(addr_of(&old), addr_of(&foreign));
+    for (core, slot, expected) in [
+        (&live, &immediate, None),
+        (&gone, &immediate, None),
+        (&live, &foreign, Some(HeapFaultKind::ForeignHeap)),
+        (&gone, &foreign, Some(HeapFaultKind::CorruptHeader)),
+    ] {
+        assert!(
+            core.slot_field(slot, Epoch::new(), FieldsKind::Ctor, 0)
+                .is_none()
+        );
+        let fault = core.take_fault_in_epoch();
+        assert_eq!(fault.as_ref().map(|f| f.kind), expected);
+        if expected == Some(HeapFaultKind::CorruptHeader) {
+            assert!(
+                fault
+                    .unwrap()
+                    .detail
+                    .contains("heap number space is exhausted")
+            );
+        }
+        assert!(core.take_fault_in_epoch().is_none());
+    }
+
+    live.free_object(&mut super::HostStore::new(), addr_of(&old))
+        .unwrap();
+    let new = parent(&mut live, 3);
+    assert_eq!(addr_of(&old).index, addr_of(&new).index);
+    assert_ne!(addr_of(&old).generation, addr_of(&new).generation);
+    assert!(
+        live.slot_field(&old, Epoch::new(), FieldsKind::Ctor, 0)
+            .is_none()
+    );
+    assert_eq!(
+        live.take_fault_in_epoch().unwrap().kind,
+        HeapFaultKind::StaleReference
+    );
+    assert!(live.take_fault_in_epoch().is_none());
+    assert!(matches!(
+        live.slot_field(&new, Epoch::new(), FieldsKind::Ctor, 0),
+        Some(Some(Value::Int(3)))
+    ));
+    assert!(live.take_fault_in_epoch().is_none());
+    live.slot_release(&old);
+    live.slot_release(&new);
+    other.slot_release(&foreign);
+}
+
 // 関門（H4・H5）: 回収の退行や直接の解放で子だけが解放されても、field は古い子を返さない。
 #[test]
 fn field_rejects_a_child_freed_directly() {
@@ -348,7 +413,18 @@ fn field_rejects_a_child_freed_directly() {
         (ctx.new_slot(parent), ctx.new_slot(child))
     });
     heap.free_object(child.raw().0.as_obj().unwrap()).unwrap();
+    // 種類が違えば古い子を読まない。範囲外と古い子は同じ Some(None) でも不具合の有無が違う。
     heap.epoch(|ctx| {
+        assert!(ctx.load_field(&parent, FieldsKind::Func, 1).is_none());
+        assert!(ctx.take_fault_in_epoch().is_none());
+        for (index, expected) in [(2, None), (1, Some(HeapFaultKind::StaleReference))] {
+            assert!(matches!(
+                ctx.load_field(&parent, FieldsKind::Ctor, index),
+                Some(None)
+            ));
+            assert_eq!(ctx.take_fault_in_epoch().map(|f| f.kind), expected);
+            assert!(ctx.take_fault_in_epoch().is_none());
+        }
         let parent = ctx.load(&parent);
         assert!(matches!(ctx.field(parent, 0), Some(Value::Int(7))));
         assert!(ctx.field(parent, 1).is_none());

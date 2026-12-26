@@ -126,6 +126,58 @@ fn stale_function_register_stops_with_the_stale_reference() {
     assert!(vm.heap.take_fault().is_none());
 }
 
+// 左の型を先に調べて右の読み出しを省くと、古い参照より先に型の誤りで止まってしまう。
+#[test]
+fn add_i_reads_the_stale_right_operand_before_rejecting_the_left_type() {
+    let mut b = ProgramBuilder::new();
+    let main = b.proto("main", 0, 16).unwrap();
+    b.code(main).unwrap().op(Opcode::AddI, 2, 0, 1);
+    finish_unit(&mut b, main);
+    let program = b.finish(main).unwrap();
+    let mut vm = start(&program, false);
+    plant_stale(&mut vm, 1, None);
+    vm.heap.epoch(|ctx| {
+        ctx.store(
+            &mut vm.state.segment_mut().unwrap().regs[0],
+            Value::Bool(false),
+        );
+    });
+    let info = stop_info(run(&mut vm, &mut io()));
+    assert_stale(&info);
+    assert_eq!(info.at, Some(InstrRef { proto: main, pc: 0 }), "{info:?}");
+    assert!(vm.heap.take_fault().is_none());
+}
+
+// 整数の LOADK は成功しても、上書きで古い値の参照を終えるときに別のヒープの Slot が見つかる。
+#[test]
+fn integer_load_stops_at_the_overwrite_of_a_foreign_slot() {
+    let mut b = ProgramBuilder::new();
+    let main = b.proto("main", 0, 16).unwrap();
+    b.loadk(main, 0, ConstDesc::Int(1)).unwrap();
+    b.loadk(main, 1, ConstDesc::Int(2)).unwrap();
+    b.loadk(main, 2, ConstDesc::Str("must not be written".into()))
+        .unwrap();
+    output(&mut b, main, 2);
+    finish_unit(&mut b, main);
+    let program = b.finish(main).unwrap();
+    let mut vm = start(&program, false);
+    let mut other = Heap::new(HeapConfig::default());
+    // move_slot では移す時点で番号を調べるので、空のレジスタに直接置く。
+    vm.state.segment_mut().unwrap().regs[1] = other.epoch(|ctx| {
+        let value = ctx.alloc_str("foreign", "test").unwrap();
+        ctx.new_slot(value)
+    });
+    let mut services = io();
+    let info = stop_info(run(&mut vm, &mut services));
+    assert!(
+        matches!(&info.stop, Stop::Internal(s) if s.contains("(ForeignHeap)")),
+        "{info:?}"
+    );
+    assert_eq!(info.at, Some(InstrRef { proto: main, pc: 1 }), "{info:?}");
+    assert!(services.take_output().is_empty());
+    assert!(vm.heap.take_fault().is_none());
+}
+
 // MOVE は Unit を受けて成功する。成功した命令の後でも次の命令へ進まず、後の出力（外への作用）を行わない。
 #[test]
 fn stale_value_accepted_as_unit_stops_before_later_effects() {
@@ -1724,6 +1776,43 @@ fn known_stop_end(main: ProtoIdx) -> VmStep {
         }),
         release_failures: vec![release_failure("A")],
     })
+}
+
+// Vm::run は Stopped をそのまま返すので、命令ループの入口で確定済みの結果を与える。
+// 古い参照は記録にだけ残し、MOVE の成功に従って次の CALL の回収点まで進む。
+#[test]
+fn stale_move_after_a_determined_stop_keeps_the_stop_and_continues_to_collection() {
+    let mut b = ProgramBuilder::new();
+    let main = b.proto("main", 0, 16).unwrap();
+    let callee = b.proto("callee", 0, 1).unwrap();
+    b.code(main).unwrap().op(Opcode::Move, 1, 0, 0);
+    b.code(main).unwrap().abx(Opcode::Closure, 2, callee.0);
+    b.code(main).unwrap().op(Opcode::Call, 3, 2, 0);
+    finish_unit(&mut b, main);
+    b.loadk(callee, 0, ConstDesc::Unit).unwrap();
+    b.code(callee).unwrap().ret(0);
+    let program = b.finish(main).unwrap();
+    let mut vm = start(&program, true);
+    plant_stale(&mut vm, 0, None);
+    let known = known_stop_end(main);
+    vm.state.step = Some(known.clone());
+    let mut services = io();
+    let exit = vm.heap.epoch(|ctx| {
+        benitoite_vm::vm::dispatch::run_until_exit(
+            &program,
+            vm.config,
+            &mut vm.state,
+            ctx,
+            services.runtime(ExecMode::Direct),
+            None,
+        )
+    });
+    assert_eq!(exit, LoopExit::Collect);
+    assert_eq!(vm.state.frame().unwrap().pc, 2);
+    assert_eq!(vm.state.step, Some(known));
+    assert!(vm.state.stopping.is_none());
+    assert_late_stale(&vm);
+    assert!(vm.heap.take_fault().is_none());
 }
 
 // 停止の理由が確定したかは、理由が残っている間と、停止の結果を作った後だけ真である。
