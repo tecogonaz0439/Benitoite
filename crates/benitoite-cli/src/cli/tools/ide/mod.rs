@@ -15,6 +15,7 @@ pub mod definition;
 pub mod diagnostics;
 pub mod doc;
 pub mod effects;
+pub mod help;
 pub mod hover;
 pub mod obligations;
 pub mod outline;
@@ -22,6 +23,7 @@ pub mod query;
 pub mod references;
 pub mod rename;
 pub mod report;
+pub mod search_type;
 pub mod workspace;
 
 /// 報告の文言（設計書 02-10「Message language」）。
@@ -327,12 +329,20 @@ pub mod text {
 
 /// `benitoite ide` の後の引数を解釈して実行し、終了状態を返す。
 pub fn run_ide_cli(args: Vec<OsString>, env: CliEnv) -> u8 {
+    // `--help` は、ほかの引数によらず使い方を標準出力に書く（`benitoite --help` と同じ形）。操作の名前が
+    // 分かれば、その操作の使い方を書く
+    if args.iter().any(|arg| arg == "--help") {
+        let operation = args
+            .iter()
+            .filter_map(|arg| arg.to_str())
+            .find(|arg| !arg.starts_with('-'))
+            .and_then(args::Operation::from_name);
+        return crate::cli::write_plain(&env.stdout, &help::usage(operation));
+    }
     let parsed = match args::parse(args) {
         Ok(parsed) => parsed,
         Err(error) => return usage_error(&env, &error),
     };
-    // 解釈に成功するのは答えられる操作だけである（`Operation::implemented`）。
-    // 操作を足す変更が、ここで操作ごとの本体を呼ぶ。
     match parsed.operation {
         args::Operation::Diagnostics => diagnostics::run(&parsed, &env),
         args::Operation::Definition => definition::run(&parsed, &env),
@@ -343,15 +353,7 @@ pub fn run_ide_cli(args: Vec<OsString>, env: CliEnv) -> u8 {
         args::Operation::Effects => effects::run(&parsed, &env),
         args::Operation::Obligations => obligations::run(&parsed, &env),
         args::Operation::Rename => rename::run(&parsed, &env),
-        args::Operation::SearchType => usage_error(
-            &env,
-            &args::UsageError {
-                detail: text::UNKNOWN_OPERATION.replace("{name}", parsed.operation.name()),
-                format: parsed.format,
-                operation: None,
-                bad_format: false,
-            },
-        ),
+        args::Operation::SearchType => search_type::run(&parsed, &env),
     }
 }
 

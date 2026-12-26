@@ -1,6 +1,6 @@
 # Benitoite
 
-> この文書は、[英語版](../../../crates/benitoite-cli/skill/SKILL.md)（`crates/benitoite-cli/skill/SKILL.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/SKILL.md`（blob `59d4062f4202a1f9a9d468c2df39be1da6fafde3`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../../crates/benitoite-cli/skill/SKILL.md)（`crates/benitoite-cli/skill/SKILL.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/SKILL.md`（blob `a0f1c1d845f37f21c015e64848f3c0b36636afd1`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 原文の前付けを次に示す。この訳では説明用の `text` ブロックであり、実際の YAML frontmatter ではない。`{{benitoite-version}}` は英語の Skill を取得・インストールするときに置換するための印であり、この説明の写しには残す。
 
@@ -69,7 +69,7 @@ Benitoite は、静的に型付けされる関数型のスクリプト言語で�
 
 `benitoite ide` は、ワークスペースを実行せずに、そのコードについての問いに答える。使う前に[コードの探索と名前の変更](references/navigation.md)を読む。
 
-- ファイルを開いて文字列を探す前に、`benitoite ide outline` と `benitoite ide doc` を使う。関数を呼ぶ前に、それがあることを `doc` で確かめる。
+- ファイルを開いて文字列を探す前に、`benitoite ide outline` と `benitoite ide doc` を使う。関数を呼ぶ前に、それがあることを `doc` で確かめる。受け取る型と返す型から関数を探すときは、`benitoite ide search-type 'function(List[Integer]) -> Integer'` を使う。
 - 宣言を変える前に、`benitoite ide references` で使う所を探す。名前を変えるときは文字列を書き換えず、`benitoite ide rename <target> <new-name>` で差分を確かめてから、`--apply --expect=<previewId>` で書く。
 - 書き換えた後は、今までどおり `benitoite check`（試験なら `test --check`）を通す。
 - `main` の無いモジュールと試験のファイルは、`benitoite ide diagnostics` で一緒に検査する。

@@ -1,0 +1,24 @@
+//! Prices.
+
+/// A list of prices.
+public type Prices = List[Integer]
+
+/// Adds tax to a price.
+public function withTax(price: Integer, rate: Integer) -> Integer
+  return price * (100 + rate) div 100
+end function
+
+/// Sums prices after tax.
+public function total(prices: Prices, rate: Integer) -> Integer
+  return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: rate))
+end function
+
+/// Returns the first price.
+public function cheapest[T](xs: List[T]) -> Option[T]
+  return List.head(xs: xs)
+end function
+
+/// Names a price.
+public function label(name: String, price: Integer) -> String
+  return name
+end function

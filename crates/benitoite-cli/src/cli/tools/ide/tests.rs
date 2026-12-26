@@ -177,8 +177,7 @@ fn operations_have_names_and_format_names() {
             ("rename", "ideRename"),
         ]
     );
-    // この版が答えるのは `outline`・`definition`・`references`・`hover`・`doc`・`diagnostics`・`effects`・
-    // `obligations`・`rename` で、ほかの操作の名前は知らない名前として扱う
+    // この版は全ての操作に答える
     let answered = [
         Operation::Outline,
         Operation::Definition,
@@ -188,6 +187,7 @@ fn operations_have_names_and_format_names() {
         Operation::Diagnostics,
         Operation::Effects,
         Operation::Obligations,
+        Operation::SearchType,
         Operation::Rename,
     ];
     assert!(
@@ -201,7 +201,10 @@ fn operations_have_names_and_format_names() {
         Operation::from_name("obligations"),
         Some(Operation::Obligations)
     );
-    assert_eq!(Operation::from_name("search-type"), None);
+    assert_eq!(
+        Operation::from_name("search-type"),
+        Some(Operation::SearchType)
+    );
     assert_eq!(Operation::from_name("outline"), Some(Operation::Outline));
     assert_eq!(
         Operation::from_name("diagnostics"),
@@ -1494,4 +1497,18 @@ fn rename_reports_files_it_could_not_restore() {
             .any(|label| label.contains("temporary file left")),
         "{labels:?}"
     );
+}
+
+#[test]
+fn help_shows_every_operation_and_its_options() {
+    let all = super::help::usage(None);
+    assert!(all.starts_with("Usage:\n"), "{all}");
+    for operation in super::args::OPERATIONS {
+        let line = format!("  benitoite ide {} ", operation.name());
+        assert!(all.contains(&line), "{line}");
+        let one = super::help::usage(Some(operation));
+        assert!(one.starts_with(&format!("Usage:\n{line}")), "{one}");
+        assert_eq!(one.contains("--limit=<n>"), operation.lists(), "{one}");
+        assert!(one.contains("--root=<dir>"), "{one}");
+    }
 }

@@ -16,9 +16,10 @@ benitoite ide <operation> [options] [arguments...]
 | `diagnostics [<path>...]` | Check the whole workspace, including module files and test files that `check` cannot check on their own |
 | `effects [<target>] [--effect=<name>] [--depth=<n>]` | Find the calls that bring each effect into a function (`main` of `main.bnt` when no target is given) |
 | `obligations <target> [--failed]` | List the refinement obligations of a function, position, or file with their facts and verdicts, when investigating E0474 or E0475 |
+| `search-type '<query>' [--scope=workspace\|all] [--pure]` | Find functions, methods, effect operations, and constructors by type, such as `function[T](List[T]) -> Option[T]`; the argument order does not matter, aliases are expanded, and `_` matches any type |
 | `rename <target> <new-name> [--apply] [--expect=<preview-id>]` | Rename a binding everywhere in the workspace |
 
-Every operation accepts `--root=<dir>` (the workspace root; default: the working directory) and `--format=text|json`. `references`, `doc`, `obligations`, and `diagnostics` accept `--limit=<n>` (default 100) and `--offset=<n>`. Value options need `=`.
+Every operation accepts `--root=<dir>` (the workspace root; default: the working directory) and `--format=text|json`. `references`, `doc`, `obligations`, `search-type`, and `diagnostics` accept `--limit=<n>` (default 100) and `--offset=<n>`. Value options need `=`. `benitoite ide --help` lists the operations, and `benitoite ide <operation> --help` shows the options of one operation.
 
 ## The workspace
 

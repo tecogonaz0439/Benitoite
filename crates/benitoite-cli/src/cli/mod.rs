@@ -198,6 +198,7 @@ Usage:
   benitoite package add [options] <alias> --path <directory> [<root or entry>]
   benitoite package update [options] [<alias>] [<root or entry>]
   benitoite package move [options] <entry>
+  benitoite ide <operation> [options] [arguments...]
   benitoite --help
   benitoite --version
   benitoite --version=json
@@ -207,6 +208,9 @@ Usage:
 A file runs on its own, even when `run` is omitted or a shebang starts it.
 It ignores `package.bnt` and cannot use package dependencies.
 To use a project's dependencies and settings, specify its directory, for example `benitoite run .`.
+
+`benitoite ide` answers questions about the code of a directory without running it;
+`benitoite ide --help` lists its operations.
 
 Options:
   --diagnostics=text|json   format of diagnostics and error reports (default: text)
@@ -688,6 +692,7 @@ pub fn execute(command: Command, env: CliEnv) -> u8 {
                     "ideDiagnostics": [1],
                     "ideEffects": [1],
                     "ideObligations": [1],
+                    "ideSearchType": [1],
                     "ideRename": [1]
                 },
                 "loaderEnvironment": {

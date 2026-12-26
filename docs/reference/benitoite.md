@@ -83,6 +83,7 @@ benitoite skill install|uninstall [--user | --project] [--agent <name>]...
 benitoite skill list [--format=text|json]
 benitoite skill show [--format=text|json] <logical-name>
 benitoite package add|update|move ...
+benitoite ide <operation> [options] [arguments...]
 benitoite --help
 benitoite --version
 benitoite --version=json
@@ -391,6 +392,7 @@ This is a static contract comparison. It neither fixes the source after inspecti
 | `diagnostics [<path>...]` | Diagnostics of the whole workspace, including files without `main` |
 | `effects [<target>]` | Where each effect of a function comes from (`--effect=<name>`, `--depth=<n>`) |
 | `obligations <target>` | Refinement obligations with facts and verdicts (`--failed`) |
+| `search-type '<query>'` | Functions whose type matches a function type such as `function[T](List[T]) -> Option[T]`, in any argument order, with aliases expanded and `_` matching any type (`--scope=workspace\|all`, `--pure`) |
 | `rename <target> <new-name>` | A checked diff that renames a binding; `--apply --expect=<previewId>` writes it |
 
 A target is a position (`Lib/Price.bnt:9:17` or `Lib/Price.bnt:9`) or a name (`Lib.Price.total`, `Price.total`, `List.map`, `Shape.Circle`, `Describe[Integer].describe`, or a top-level name such as `total`). Local bindings are targeted by position. Every result carries a `path:line:column` position that can be passed as the next target. With `--format=json`, each operation writes one JSON object whose `kind` is the format name listed in `formats` (`ideOutline` and so on), with `status` (`ok`, `queryError`, `checkError`, `usageError`, or `internalError`), `complete`, `stage`, `results`, `diagnostics`, and `messages`. When a program stops at an error, the answer is partial and `complete` is `false`: an empty partial answer does not mean that a name is unused. Errors of `ide` itself, such as `notFound` or `unrenamable`, are not diagnostic codes; they are reported as `error(<kind>): ...` and in `messages`. The exit status is 0 for `ok`, 2 for query, check, and usage errors and for a write failure, 3 for an internal error, and 1 when writing standard output fails.

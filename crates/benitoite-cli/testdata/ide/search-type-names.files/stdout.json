@@ -1,0 +1,74 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideSearchType",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "match": {
+        "kind": "exact",
+        "reordered": true,
+        "substitution": []
+      },
+      "score": 2199023255554,
+      "signature": "public function label(name: String, price: Integer) -> String",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Names a price.",
+        "effects": [],
+        "file": "Lib/Price.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 22,
+            "line": 22,
+            "offset": 596
+          },
+          "file": "Lib/Price.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 22,
+            "offset": 591
+          }
+        },
+        "module": "Lib.Price",
+        "name": "label",
+        "opaque": false,
+        "position": "Lib/Price.bnt:22:17",
+        "qualifiedName": "Lib.Price.label",
+        "signature": "public function label(name: String, price: Integer) -> String",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "function(price: Integer, name: String) -> String",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

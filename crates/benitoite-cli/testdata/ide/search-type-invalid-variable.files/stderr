@@ -1,0 +1,2 @@
+error(invalidTypeQuery): the type variable `T` is declared twice at column 13 of the type query
+  = help: write a function type such as `function(List[Integer]) -> Integer` or `function[T](List[T]) -> Option[T]`; parameter names may be left out, and `_` matches any type

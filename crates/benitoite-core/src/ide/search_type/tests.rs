@@ -1,0 +1,309 @@
+//! 型で探す操作の試験: 問い合わせの構文と誤りの列、並べ替えの列、照合と順位。
+// テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::indexing_slicing,
+    clippy::arithmetic_side_effects
+)]
+
+use super::{
+    MatchKind, NameError, QueryTypeKind, Scope, parse_query, permutations, resolve_query, search,
+};
+use crate::ide::snapshot::Snapshot;
+use crate::ide::symbols::symbol_name;
+use crate::modules::EntryForm;
+use crate::pipeline::{
+    CheckOptions, CheckRequest, check_reachable_with_details, memory_entry_with_form,
+};
+
+fn error(query: &str) -> (u32, String) {
+    let error = parse_query(query).unwrap_err();
+    (error.column, error.detail)
+}
+
+#[test]
+fn queries_read_names_variables_holes_and_effects() {
+    let query = parse_query(
+        "function[T](xs: List[T], function(Integer) -> _) -> Option[T] uses Console.Write",
+    )
+    .unwrap();
+    assert_eq!(query.variables, ["T"]);
+    assert_eq!(query.params.len(), 2);
+    assert_eq!(query.params[0].name.as_deref(), Some("xs"));
+    assert_eq!(query.params[0].ty.text, "List[T]");
+    assert_eq!(query.params[1].name, None);
+    let QueryTypeKind::Function { ret, .. } = &query.params[1].ty.kind else {
+        panic!("{query:?}");
+    };
+    assert_eq!(ret.kind, QueryTypeKind::Hole);
+    assert_eq!(query.ret.text, "Option[T]");
+    let uses = query.uses.unwrap();
+    assert_eq!(uses[0].path, ["Console", "Write"]);
+}
+
+#[test]
+fn queries_skip_predicates_and_range_arguments() {
+    let query =
+        parse_query("function(Integer{v | 0 <= v and v < 10}, Scope.PathIn[\"/data/**\"]) -> Unit")
+            .unwrap();
+    assert_eq!(query.params[0].ty.text, "Integer");
+    let QueryTypeKind::Named { path, args } = &query.params[1].ty.kind else {
+        panic!("{query:?}");
+    };
+    assert_eq!(path, &["Scope", "PathIn"]);
+    assert!(args.is_empty());
+}
+
+#[test]
+fn query_errors_name_the_column_in_the_query() {
+    assert_eq!(
+        error("List[Integer]"),
+        (1, "expected `function`, found `List`".to_owned())
+    );
+    assert_eq!(
+        error("function(Integer -> Integer"),
+        (18, "expected `,` or `)`, found `->`".to_owned())
+    );
+    assert_eq!(
+        error("function(Integer)"),
+        (18, "expected `->`, found the end of the query".to_owned())
+    );
+    assert_eq!(
+        error("function() -> Integer extra"),
+        (
+            23,
+            "expected the end of the query, found `extra`".to_owned()
+        )
+    );
+    assert_eq!(
+        error("function(Integer) -> ;"),
+        (22, "unexpected character `;`".to_owned())
+    );
+    assert_eq!(
+        error("function[T, T](T) -> T"),
+        (13, "the type variable `T` is declared twice".to_owned())
+    );
+    assert_eq!(
+        error("function[T](T[Integer]) -> T"),
+        (
+            13,
+            "the type variable `T` takes no type arguments".to_owned()
+        )
+    );
+    assert_eq!(error("function[effect E]() -> Unit").0, 10);
+    assert_eq!(error("function(Integer{v | v > 0) -> Unit").0, 17);
+    assert_eq!(error("function(Vector(3)) -> Unit").0, 16);
+    // 列はコードポイントで数える
+    assert_eq!(error("function(é) -> Unit").0, 10);
+    let deep = format!(
+        "function({}Integer{}) -> Unit",
+        "List[".repeat(70),
+        "]".repeat(70)
+    );
+    assert!(error(&deep).1.contains("levels deep"));
+}
+
+#[test]
+fn permutations_start_with_the_written_order_and_cover_every_order() {
+    assert_eq!(permutations(0), [Vec::<usize>::new()]);
+    let three = permutations(3);
+    assert_eq!(three[0], [0, 1, 2]);
+    let mut sorted = three.clone();
+    sorted.sort();
+    sorted.dedup();
+    assert_eq!(sorted.len(), 6);
+    assert_eq!(permutations(5).len(), 120);
+}
+
+const MAIN: &str = "type Prices = List[Integer]
+
+function total(prices: Prices, rate: Integer) -> Integer
+  return rate
+end function
+
+function firstOf[T](xs: List[T]) -> Option[T]
+  return List.head(xs: xs)
+end function
+
+function label(count: Integer, name: String) -> String
+  return name
+end function
+
+function main() -> Unit
+  return ()
+end function
+";
+
+fn workspace() -> Vec<Snapshot> {
+    let (spec, fs) = memory_entry_with_form(&[("main.bnt", MAIN.as_bytes())], EntryForm::Project);
+    let request = CheckRequest {
+        ide: true,
+        ..CheckRequest::without_overrides(CheckOptions {
+            require_main: false,
+            deny_warnings: false,
+        })
+    };
+    let result = check_reachable_with_details(&spec, &fs, request).0;
+    vec![Snapshot::new(Some("main.bnt".to_owned()), result)]
+}
+
+fn answers(snapshots: &[Snapshot], query: &str, scope: Scope) -> Vec<(String, MatchKind, bool)> {
+    let resolved = resolve_query(snapshots, &parse_query(query).unwrap()).unwrap();
+    search(snapshots, &resolved, scope, false)
+        .into_iter()
+        .map(|found| {
+            let name = symbol_name(snapshots, &found.candidate).unwrap().qualified;
+            (name, found.kind, found.reordered)
+        })
+        .collect()
+}
+
+#[test]
+fn search_expands_aliases_and_reorders_parameters() {
+    let snapshots = workspace();
+    assert_eq!(
+        answers(
+            &snapshots,
+            "function(List[Integer], Integer) -> Integer",
+            Scope::Workspace
+        ),
+        [("total".to_owned(), MatchKind::Exact, false)]
+    );
+    assert_eq!(
+        answers(
+            &snapshots,
+            "function(Integer, Prices) -> Integer",
+            Scope::Workspace
+        ),
+        [("total".to_owned(), MatchKind::Exact, true)]
+    );
+    assert_eq!(
+        answers(
+            &snapshots,
+            "function(String, Integer) -> String",
+            Scope::Workspace
+        ),
+        [("label".to_owned(), MatchKind::Exact, true)]
+    );
+}
+
+#[test]
+fn search_instantiates_candidate_variables_but_not_query_variables() {
+    let snapshots = workspace();
+    assert_eq!(
+        answers(
+            &snapshots,
+            "function(List[String]) -> Option[String]",
+            Scope::Workspace
+        ),
+        [("firstOf".to_owned(), MatchKind::Instantiated, false)]
+    );
+    assert_eq!(
+        answers(
+            &snapshots,
+            "function[A](List[A]) -> Option[A]",
+            Scope::Workspace
+        ),
+        [("firstOf".to_owned(), MatchKind::Exact, false)]
+    );
+    // 問い合わせの型の変数に候補の具体の型を当てない
+    assert!(answers(&snapshots, "function[A](A, Integer) -> A", Scope::Workspace).is_empty());
+    // 穴はどの型にも合う
+    assert_eq!(
+        answers(&snapshots, "function(_, String) -> _", Scope::Workspace),
+        [("label".to_owned(), MatchKind::Exact, false)]
+    );
+}
+
+#[test]
+fn search_scope_all_includes_the_standard_library() {
+    let snapshots = workspace();
+    let all = answers(&snapshots, "function[T](List[T]) -> Option[T]", Scope::All);
+    assert!(
+        all.iter()
+            .any(|(name, kind, _)| name == "Benitoite.List.head" && *kind == MatchKind::Exact),
+        "{all:?}"
+    );
+    // ワークスペースの宣言が先に並ぶとは限らないが、どちらも exact である
+    assert!(all.iter().any(|(name, _, _)| name == "firstOf"), "{all:?}");
+}
+
+#[test]
+fn unknown_type_names_are_not_found() {
+    let snapshots = workspace();
+    let error = resolve_query(
+        &snapshots,
+        &parse_query("function(Pricez) -> Integer").unwrap(),
+    )
+    .err()
+    .unwrap();
+    assert_eq!(
+        error,
+        NameError::NotFound {
+            written: "Pricez".to_owned(),
+            column: 10,
+            effect: false
+        }
+    );
+}
+
+const PRICE: &str = "public type Prices = List[Integer]
+
+public function total(prices: Prices, rate: Integer) -> Integer
+  return rate
+end function
+";
+
+fn module_workspace() -> Vec<Snapshot> {
+    let check = |files: &[(&str, &str)]| {
+        let bytes: Vec<(&str, &[u8])> = files
+            .iter()
+            .map(|(path, text)| (*path, text.as_bytes()))
+            .collect();
+        let (spec, fs) = memory_entry_with_form(&bytes, EntryForm::Project);
+        let request = CheckRequest {
+            ide: true,
+            ..CheckRequest::without_overrides(CheckOptions {
+                require_main: false,
+                deny_warnings: false,
+            })
+        };
+        check_reachable_with_details(&spec, &fs, request).0
+    };
+    vec![
+        Snapshot::new(
+            None,
+            check(&[
+                ("\0workspace", "import Lib.Price as M1\n"),
+                ("Lib/Price.bnt", PRICE),
+            ]),
+        ),
+        Snapshot::new(
+            Some("main.bnt".to_owned()),
+            check(&[
+                (
+                    "main.bnt",
+                    "import Lib.Price\n\nfunction main() -> Unit\n  return ()\nend function\n",
+                ),
+                ("Lib/Price.bnt", PRICE),
+            ]),
+        ),
+    ]
+}
+
+#[test]
+fn search_expands_aliases_declared_in_modules() {
+    let snapshots = module_workspace();
+    let resolved = resolve_query(
+        &snapshots,
+        &parse_query("function(Prices, Integer) -> Integer").unwrap(),
+    )
+    .unwrap();
+    let found: Vec<String> = search(&snapshots, &resolved, Scope::Workspace, false)
+        .iter()
+        .map(|found| symbol_name(&snapshots, &found.candidate).unwrap().qualified)
+        .collect();
+    assert_eq!(found, ["Lib.Price.total"], "{resolved:?}");
+}

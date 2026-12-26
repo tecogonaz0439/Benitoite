@@ -1,0 +1,63 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0201",
+      "helps": [],
+      "kind": "check",
+      "message": "expected a lowercase name, found `->`",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 18,
+          "line": 1,
+          "offset": 17
+        },
+        "file": "main.bnt",
+        "label": "unexpected `->`",
+        "start": {
+          "column": 16,
+          "line": 1,
+          "offset": 15
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideSearchType",
+  "messages": [
+    {
+      "help": [
+        "`benitoite ide diagnostics` shows the errors that stopped the check"
+      ],
+      "kind": "checkStopped",
+      "location": null,
+      "message": "cannot search by type, because the check stopped before type checking",
+      "position": null,
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "parse",
+  "status": "checkError",
+  "summary": null,
+  "target": {
+    "input": "function() -> Unit",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "parse"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

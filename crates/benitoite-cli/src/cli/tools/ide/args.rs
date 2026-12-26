@@ -103,6 +103,7 @@ impl Operation {
 
     /// この版の処理系が答えられる操作か。答えられない操作の名前は、知らない操作の名前と同じく
     /// 使い方の誤りにし、`formats` にも載せない（設計書 06-01 は出せない形式を載せない）。
+    /// この版は全ての操作に答える。
     pub fn implemented(self) -> bool {
         match self {
             Operation::Outline
@@ -113,8 +114,8 @@ impl Operation {
             | Operation::Diagnostics
             | Operation::Effects
             | Operation::Obligations
+            | Operation::SearchType
             | Operation::Rename => true,
-            Operation::SearchType => false,
         }
     }
 
@@ -146,7 +147,7 @@ impl Operation {
     }
 
     /// 一覧の結果を返し、`--limit`・`--offset` を受け付ける操作か。
-    fn lists(self) -> bool {
+    pub fn lists(self) -> bool {
         match self {
             Operation::References
             | Operation::Doc

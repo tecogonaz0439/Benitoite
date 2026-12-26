@@ -1,6 +1,6 @@
 # Benitoite 言語リファレンス
 
-> この文書は、[英語版](../../reference/benitoite.md)（`docs/reference/benitoite.md`）の日本語の訳である。訳の元: 英語版 `docs/reference/benitoite.md`（blob `a7f8a7063675608efcda354b1d39629557a17f22`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../reference/benitoite.md)（`docs/reference/benitoite.md`）の日本語の訳である。訳の元: 英語版 `docs/reference/benitoite.md`（blob `fdda68a8648e83367aabbffb661afc243785a0ba`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 <!--
 このファイルのコードの例の検査の方法（crates/benitoite-cli/tests/reference_examples.rs）:
@@ -86,6 +86,7 @@ benitoite skill install|uninstall [--user | --project] [--agent <name>]...
 benitoite skill list [--format=text|json]
 benitoite skill show [--format=text|json] <logical-name>
 benitoite package add|update|move ...
+benitoite ide <operation> [options] [arguments...]
 benitoite --help
 benitoite --version
 benitoite --version=json
@@ -394,6 +395,7 @@ benitoite --allow-effects= pure.bnt
 | `diagnostics [<path>...]` | `main` の無いファイルを含む、ワークスペースの全体の診断 |
 | `effects [<target>]` | 関数の各エフェクトがどこから入るか（`--effect=<name>`、`--depth=<n>`） |
 | `obligations <target>` | 篩の義務と、事実と判定（`--failed`） |
+| `search-type '<query>'` | 型が `function[T](List[T]) -> Option[T]` のような関数の型に合う関数。引数の順は問わず、別名は展開し、`_` はどの型にも合う（`--scope=workspace\|all`、`--pure`） |
 | `rename <target> <new-name>` | 束縛の名前を変える、検査した差分。`--apply --expect=<previewId>` で書く |
 
 対象は、位置（`Lib/Price.bnt:9:17` か `Lib/Price.bnt:9`）か名前（`Lib.Price.total`、`Price.total`、`List.map`、`Shape.Circle`、`Describe[Integer].describe`、または `total` のようなトップレベルの名前）である。局所の束縛は位置で指す。全ての結果は `path:line:column` の位置を持ち、それを次の対象に渡せる。`--format=json` では、各操作が一つの JSON オブジェクトを書く。その `kind` は `formats` に並ぶ形式の名前（`ideOutline` など）で、`status`（`ok`・`queryError`・`checkError`・`usageError`・`internalError`）、`complete`、`stage`、`results`、`diagnostics`、`messages` を持つ。プログラムが誤りで止まると、答えは不完全になり、`complete` は `false` になる。空の不完全な答えは、名前が使われていないことを意味しない。`notFound` や `unrenamable` のような `ide` 自身の誤りは診断の符号でなく、`error(<kind>): ...` と `messages` で示す。終了状態は、`ok` なら 0、問い合わせ・検査・使い方の誤りと書き込みの失敗なら 2、内部の誤りなら 3、標準出力への書き込みに失敗したら 1 である。

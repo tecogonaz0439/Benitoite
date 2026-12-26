@@ -62,7 +62,7 @@ To find where a script spends time or memory, add `--profiler-output=<path>` to 
 
 `benitoite ide` answers questions about a workspace without running it. Read [Exploring and renaming code](references/navigation.md) before using it.
 
-- Before opening files and searching text, use `benitoite ide outline` and `benitoite ide doc`. Confirm with `doc` that a function exists before calling it.
+- Before opening files and searching text, use `benitoite ide outline` and `benitoite ide doc`. Confirm with `doc` that a function exists before calling it. To find a function by the types it takes and returns, use `benitoite ide search-type 'function(List[Integer]) -> Integer'`.
 - Before changing a declaration, find its uses with `benitoite ide references`. To rename, do not edit text: preview with `benitoite ide rename <target> <new-name>`, then write with `--apply --expect=<previewId>`.
 - After rewriting, run `benitoite check` (or `test --check` for tests) as usual.
 - Check modules without `main` and test files together with `benitoite ide diagnostics`.
