@@ -1,0 +1,7 @@
+function dying  main.bnt:92:10
+  declared: Process.Exit
+
+  Process.Exit
+    main.bnt:93:34  or die  (syntax)
+        93 |   return 1 |> add(x: _, y: try r or die("bad"))
+           |                                  ^^^^^^

@@ -701,6 +701,14 @@ end function
             spans_of("both", |kind| matches!(kind, BindingKind::Method { .. })),
             [vec!["(none)".to_owned()]]
         );
+        // 制約の無い関数と実装の中の関数は控えない
+        assert_eq!(
+            spans_of("main", |kind| *kind == BindingKind::Fn),
+            [vec!["(none)".to_owned()]]
+        );
+        let mut speak = spans_of("speak", |kind| matches!(kind, BindingKind::ImplFn { .. }));
+        speak.sort();
+        assert_eq!(speak, [vec!["(none)".to_owned()], vec![at("Speak", 6)]]);
         // `handle` の節は、操作の宣言の制約の位置を控える
         let clauses: Vec<Vec<String>> = program
             .types

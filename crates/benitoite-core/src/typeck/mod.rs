@@ -315,10 +315,11 @@ pub struct TypeckOutput {
     pub ide_lambda_effect_origins: NodeMap<Vec<EffectOrigin>>,
     /// コードの探索の検査だけが作る、関数・実装の中の関数・操作の束縛 → 型クラスの制約に書いた型クラスの名前の
     /// 位置（`Scheme::class_constraints` と同じ順。辞書 `DictExpr::Param` の `constraint` の番号で引く）。
-    /// ほかの検査では空
+    /// 制約の無い束縛は載せない。ほかの検査では空
     pub ide_class_constraint_spans: BindingMap<Vec<Span>>,
     /// コードの探索の検査だけが作る、`handle` の節のノード → 節が受け取る辞書の制約の位置（操作の宣言の
-    /// 型クラスの制約。辞書 `DictExpr::Clause` の `constraint` の番号で引く）。ほかの検査では空
+    /// 型クラスの制約。辞書 `DictExpr::Clause` の `constraint` の番号で引く）。制約の無い節は載せない。
+    /// ほかの検査では空
     pub ide_clause_constraint_spans: NodeMap<Vec<Span>>,
     /// コードの探索の検査だけが作る、判定した篩の義務ごとの表示（[`IdeObligation`]。位置の文・求める条件・
     /// 分かっている事実・反例）。判定に葉を使わなかった受理は入らない。ほかの検査では空

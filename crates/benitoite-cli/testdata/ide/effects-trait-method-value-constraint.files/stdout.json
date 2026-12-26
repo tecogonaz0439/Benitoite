@@ -1,0 +1,181 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideEffects",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declared": {
+        "bounds": [
+          {
+            "name": "Console.Write",
+            "scope": {
+              "kind": "all"
+            }
+          }
+        ],
+        "expanded": [
+          "Console.Write"
+        ],
+        "fileUses": []
+      },
+      "effects": [
+        {
+          "effect": "Console.Write",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": null,
+                "effects": [
+                  "Console.Write"
+                ],
+                "file": "main.bnt",
+                "kind": "method",
+                "location": {
+                  "end": {
+                    "column": 17,
+                    "line": 15,
+                    "offset": 311
+                  },
+                  "file": "main.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 12,
+                    "line": 15,
+                    "offset": 306
+                  }
+                },
+                "module": null,
+                "name": "speak",
+                "opaque": false,
+                "position": "main.bnt:15:12",
+                "qualifiedName": "Speak.speak",
+                "signature": "function speak(value: T) -> Unit uses Console.Write",
+                "visibility": "private"
+              },
+              "children": null,
+              "dictionary": {
+                "constraint": {
+                  "location": {
+                    "end": {
+                      "column": 26,
+                      "line": 114,
+                      "offset": 2870
+                    },
+                    "file": "main.bnt",
+                    "label": "",
+                    "start": {
+                      "column": 21,
+                      "line": 114,
+                      "offset": 2865
+                    }
+                  },
+                  "position": "main.bnt:114:21"
+                },
+                "source": "constraint"
+              },
+              "handledBy": null,
+              "kind": "instantiation",
+              "location": {
+                "end": {
+                  "column": 38,
+                  "line": 115,
+                  "offset": 2949
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 27,
+                  "line": 115,
+                  "offset": 2938
+                }
+              },
+              "position": "main.bnt:115:27"
+            }
+          ]
+        }
+      ],
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [
+          "Console.Write"
+        ],
+        "file": "main.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 17,
+            "line": 114,
+            "offset": 2861
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 114,
+            "offset": 2854
+          }
+        },
+        "module": null,
+        "name": "passAll",
+        "opaque": false,
+        "position": "main.bnt:114:10",
+        "qualifiedName": "passAll",
+        "signature": "function passAll[T: Speak](xs: List[T]) -> Unit uses Console.Write",
+        "visibility": "private"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "passAll",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [
+        "Console.Write"
+      ],
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 114,
+          "offset": 2861
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 114,
+          "offset": 2854
+        }
+      },
+      "module": null,
+      "name": "passAll",
+      "opaque": false,
+      "position": "main.bnt:114:10",
+      "qualifiedName": "passAll",
+      "signature": "function passAll[T: Speak](xs: List[T]) -> Unit uses Console.Write",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

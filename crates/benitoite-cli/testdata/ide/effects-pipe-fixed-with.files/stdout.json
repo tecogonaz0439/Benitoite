@@ -1,0 +1,233 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideEffects",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declared": {
+        "bounds": [
+          {
+            "name": "File.Read",
+            "scope": {
+              "kind": "all"
+            }
+          },
+          {
+            "name": "Process.Exit",
+            "scope": {
+              "kind": "all"
+            }
+          },
+          {
+            "name": "State",
+            "scope": {
+              "kind": "all"
+            }
+          }
+        ],
+        "expanded": [
+          "State",
+          "File.Read",
+          "Process.Exit"
+        ],
+        "fileUses": []
+      },
+      "effects": [
+        {
+          "effect": "File.Read",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": "Opens the file for reading line by line.",
+                "effects": [
+                  "File.Read"
+                ],
+                "file": "Benitoite/IO/File.bnt",
+                "kind": "operation",
+                "location": {
+                  "end": {
+                    "column": 22,
+                    "line": 13,
+                    "offset": 615
+                  },
+                  "file": "Benitoite/IO/File.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 12,
+                    "line": 13,
+                    "offset": 605
+                  }
+                },
+                "module": "Benitoite.Unofficial.IO.File",
+                "name": "openReader",
+                "opaque": false,
+                "position": "Benitoite/IO/File.bnt:13:12",
+                "qualifiedName": "Benitoite.Unofficial.IO.File.openReader",
+                "signature": "function openReader(path: String) -> Result[Reader, IOError]",
+                "visibility": "public"
+              },
+              "children": null,
+              "handledBy": null,
+              "kind": "operation",
+              "location": {
+                "end": {
+                  "column": 66,
+                  "line": 97,
+                  "offset": 2432
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 45,
+                  "line": 97,
+                  "offset": 2411
+                }
+              },
+              "position": "main.bnt:97:45"
+            }
+          ]
+        },
+        {
+          "effect": "Process.Exit",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": null,
+              "children": null,
+              "handledBy": null,
+              "kind": "syntax",
+              "location": {
+                "end": {
+                  "column": 73,
+                  "line": 97,
+                  "offset": 2439
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 67,
+                  "line": 97,
+                  "offset": 2433
+                }
+              },
+              "position": "main.bnt:97:67"
+            }
+          ]
+        },
+        {
+          "effect": "State",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": null,
+              "children": null,
+              "handledBy": null,
+              "kind": "syntax",
+              "location": {
+                "end": {
+                  "column": 11,
+                  "line": 99,
+                  "offset": 2477
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 28,
+                  "line": 97,
+                  "offset": 2394
+                }
+              },
+              "position": "main.bnt:97:28"
+            }
+          ]
+        }
+      ],
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [
+          "State",
+          "File.Read",
+          "Process.Exit"
+        ],
+        "file": "main.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 19,
+            "line": 96,
+            "offset": 2305
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 96,
+            "offset": 2296
+          }
+        },
+        "module": null,
+        "name": "withState",
+        "opaque": false,
+        "position": "main.bnt:96:10",
+        "qualifiedName": "withState",
+        "signature": "function withState(path: String) -> Integer uses File.Read, State, Process.Exit",
+        "visibility": "private"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "withState",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [
+        "State",
+        "File.Read",
+        "Process.Exit"
+      ],
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 19,
+          "line": 96,
+          "offset": 2305
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 96,
+          "offset": 2296
+        }
+      },
+      "module": null,
+      "name": "withState",
+      "opaque": false,
+      "position": "main.bnt:96:10",
+      "qualifiedName": "withState",
+      "signature": "function withState(path: String) -> Integer uses File.Read, State, Process.Exit",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

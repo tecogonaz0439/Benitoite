@@ -1,0 +1,12 @@
+function eachPiped  main.bnt:102:10
+  declared: Console.Write, Num
+
+  Console.Write
+    main.bnt:103:31  shout  (effect variable instantiated by this argument)
+       103 |   1 |> Each.each(value: _, f: shout, extra: num())
+           |                               ^^^^^
+
+  Num
+    main.bnt:103:45  Num.num  (operation of Num)
+       103 |   1 |> Each.each(value: _, f: shout, extra: num())
+           |                                             ^^^

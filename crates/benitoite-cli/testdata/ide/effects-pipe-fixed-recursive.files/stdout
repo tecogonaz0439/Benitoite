@@ -1,0 +1,13 @@
+function again  main.bnt:81:10
+  declared: Console.Write
+
+  Console.Write
+    main.bnt:83:12  counted  (call)
+        83 |     return counted()
+           |            ^^^^^^^
+        main.bnt:65:3  Benitoite.Unofficial.IO.Console.writeLine  (operation of Console.Write)
+            65 |   Console.writeLine("count")
+               |   ^^^^^^^^^^^^^^^^^
+    main.bnt:85:28  again  (recursive)
+        85 |   return 1 |> add(x: _, y: again(n - 1))
+           |                            ^^^^^

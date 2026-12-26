@@ -8,6 +8,6 @@ function Lib.Speech.piped  Lib/Speech.bnt:85:17
            |   ^^^^^^^^^^^^
 
   Lib.Speech.Num
-    Lib/Speech.bnt:86:3  Lib.Speech.Say.say  (call)
+    Lib/Speech.bnt:86:33  Lib.Speech.Num.num  (operation of Lib.Speech.Num)
         86 |   1 |> Say.say(value: _, extra: num())
-           |   ^^^^^^^^^^^^
+           |                                 ^^^

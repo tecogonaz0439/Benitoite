@@ -202,7 +202,7 @@ fn ide_examples(label: &str, text: &str) -> (Vec<IdeExample>, Vec<String>) {
         let mut current: Option<IdeExample> = None;
         for text_line in block.body.lines() {
             line += 1;
-            if let Some(command) = text_line.strip_prefix("$ ") {
+            if let Some(command) = text_line.trim_start().strip_prefix("$ ") {
                 if let Some(example) = current.take() {
                     found.push(example);
                 }
@@ -479,6 +479,24 @@ fn ide_example_check_reports_examples_outside_text_blocks() {
     assert!(examples.is_empty());
     assert_eq!(misplaced.len(), 1, "{misplaced:?}");
     assert!(misplaced[0].starts_with("doc.md:4: "), "{misplaced:?}");
+}
+
+#[test]
+fn ide_example_check_finds_indented_examples_in_text_blocks() {
+    // 字下げした `$ benitoite ide` の行も、`text` のブロックの例として照合に入る。
+    let text = "Run:
+
+```text
+  $ benitoite ide outline
+  main.bnt
+```
+";
+    let (examples, misplaced) = ide_examples("doc.md", text);
+    assert!(misplaced.is_empty(), "{misplaced:?}");
+    assert_eq!(examples.len(), 1);
+    assert_eq!(examples[0].at, "doc.md:4");
+    assert_eq!(examples[0].args, vec!["outline".to_owned()]);
+    assert_eq!(examples[0].output, vec!["  main.bnt".to_owned()]);
 }
 
 #[test]

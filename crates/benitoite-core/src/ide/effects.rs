@@ -7,10 +7,12 @@
 //! 呼ばれる関数の本体の出どころを同じ表から引いて入れる（同じプログラムの表を使う。標準ライブラリと依存の
 //! 関数は辿らない）。同じ関数に戻る呼び出しは `recursive` の葉にする。
 //!
-//! 型クラスのメソッドの呼び出しの節には、型検査が呼び出しごとに控えた辞書（`TypeckOutput::dicts`）から、
-//! 辞書の出どころを添える。具体の実装に決まる辞書は、実装の宣言とその中のメソッドの関数を示す。呼ぶ側の
-//! 定義の制約から来る辞書（上位の型クラスを辿ったものを含む）は、その制約を書いた位置を示す（実装は呼ぶ側に
-//! よって変わる）。`handle` の節が受け取った辞書は、操作の宣言の制約の位置を示す。
+//! 型クラスのメソッドの呼び出しの節と、メソッドを値として渡した引数の節には、型検査が名前の式ごとに控えた
+//! 辞書（`TypeckOutput::dicts`）から、辞書の出どころを添える。具体の実装に決まる辞書は、実装の宣言とその中の
+//! メソッドの関数を示す。使う側の定義の制約から来る辞書（上位の型クラスを辿ったものを含む）は、その制約を
+//! 書いた位置を示す（実装は呼ぶ側によって変わる）。`handle` の節が受け取った辞書は、操作の宣言の制約の位置を
+//! 示す。パイプの右辺の部分適用の固定の引数から入るエフェクトは、型検査の表が固定の引数の中の位置の節にする
+//! ので、パイプの節は部分適用の本体の呼び出しのエフェクトだけを持つ。
 
 use crate::base::{BindingId, NodeId, Span};
 use crate::resolve::{BindingKind, ResolveOutput};
@@ -81,7 +83,7 @@ pub struct OriginNode {
     pub dictionary: Option<DictionarySource>,
 }
 
-/// 型クラスのメソッドの呼び出しの辞書の出どころ。
+/// 型クラスのメソッドの呼び出しか、メソッドを値として渡した引数の、辞書の出どころ。
 #[derive(Clone, PartialEq, Debug)]
 pub enum DictionarySource {
     /// 具体の実装。`implementation` は `implement` の頭（型クラスと型まで）の範囲、`function` はその実装の中の
@@ -90,7 +92,7 @@ pub enum DictionarySource {
         implementation: Span,
         function: Option<Candidate>,
     },
-    /// 呼ぶ側の定義（関数か実装の中の関数）の型クラスの制約か、`handle` の節が受け取る辞書の、操作の宣言の
+    /// 使う側の定義（関数か実装の中の関数）の型クラスの制約か、`handle` の節が受け取る辞書の、操作の宣言の
     /// 型クラスの制約。`constraint` は制約に書いた型クラスの名前の範囲
     Constraint { constraint: Span },
     /// 型検査が辞書を控えなかった
@@ -559,11 +561,7 @@ impl Reader<'_> {
                     if let Some(binding) = self.resolved.refs.get(callee).copied() {
                         node.kind = match self.resolved.bindings.get(binding).map(|b| b.kind) {
                             Some(BindingKind::Op { .. }) => OriginKind::Operation,
-                            Some(BindingKind::Method { .. })
-                                if self.method_declares(binding, effect) =>
-                            {
-                                OriginKind::TraitConstraint
-                            }
+                            Some(BindingKind::Method { .. }) => OriginKind::TraitConstraint,
                             _ => OriginKind::Call,
                         };
                         node.callee = binding_candidate(self.snapshots, self.number, binding);
@@ -683,23 +681,6 @@ impl Reader<'_> {
                 | Item::Impl(_)
                 | Item::Error(_) => None,
             })
-    }
-
-    // メソッドの宣言のエフェクトに、出どころのエフェクト `effect` が入りうるか。エフェクト変数か、型を引数に
-    // 取る失敗を宣言したメソッドは、具体化した名前と比べられないので入りうるとする。パイプの右辺の部分適用の
-    // 固定の引数のエフェクトは、呼び出しと同じ位置の節になるので、これで呼び出しの節と分ける。
-    fn method_declares(&self, method: BindingId, effect: &str) -> bool {
-        let Some(scheme) = self.types.decl_types.get(method) else {
-            return true;
-        };
-        if !scheme.effects.vars.is_empty()
-            || (!scheme.effects.failures.is_empty() && effect.starts_with("Failure.Fail["))
-        {
-            return true;
-        }
-        self.set_names(&scheme.effects, &self.context(Some(method)))
-            .iter()
-            .any(|name| name == effect)
     }
 
     fn callable(&self, binding: BindingId) -> bool {

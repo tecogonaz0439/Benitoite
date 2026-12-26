@@ -1,0 +1,220 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideEffects",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declared": {
+        "bounds": [
+          {
+            "name": "Console.Write",
+            "scope": {
+              "kind": "all"
+            }
+          }
+        ],
+        "expanded": [
+          "Console.Write",
+          "Num"
+        ],
+        "fileUses": []
+      },
+      "effects": [
+        {
+          "effect": "Console.Write",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": null,
+                "effects": [
+                  "Console.Write"
+                ],
+                "file": "main.bnt",
+                "kind": "function",
+                "location": {
+                  "end": {
+                    "column": 15,
+                    "line": 60,
+                    "offset": 1449
+                  },
+                  "file": "main.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 10,
+                    "line": 60,
+                    "offset": 1444
+                  }
+                },
+                "module": null,
+                "name": "shout",
+                "opaque": false,
+                "position": "main.bnt:60:10",
+                "qualifiedName": "shout",
+                "signature": "function shout() -> Unit uses Console.Write",
+                "visibility": "private"
+              },
+              "children": null,
+              "handledBy": null,
+              "kind": "instantiation",
+              "location": {
+                "end": {
+                  "column": 36,
+                  "line": 103,
+                  "offset": 2581
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 31,
+                  "line": 103,
+                  "offset": 2576
+                }
+              },
+              "position": "main.bnt:103:31"
+            }
+          ]
+        },
+        {
+          "effect": "Num",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": null,
+                "effects": [
+                  "Num"
+                ],
+                "file": "main.bnt",
+                "kind": "operation",
+                "location": {
+                  "end": {
+                    "column": 15,
+                    "line": 7,
+                    "offset": 176
+                  },
+                  "file": "main.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 12,
+                    "line": 7,
+                    "offset": 173
+                  }
+                },
+                "module": null,
+                "name": "num",
+                "opaque": false,
+                "position": "main.bnt:7:12",
+                "qualifiedName": "Num.num",
+                "signature": "function num() -> Integer",
+                "visibility": "private"
+              },
+              "children": null,
+              "handledBy": null,
+              "kind": "operation",
+              "location": {
+                "end": {
+                  "column": 50,
+                  "line": 103,
+                  "offset": 2595
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 45,
+                  "line": 103,
+                  "offset": 2590
+                }
+              },
+              "position": "main.bnt:103:45"
+            }
+          ]
+        }
+      ],
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [
+          "Console.Write",
+          "Num"
+        ],
+        "file": "main.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 19,
+            "line": 102,
+            "offset": 2511
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 102,
+            "offset": 2502
+          }
+        },
+        "module": null,
+        "name": "eachPiped",
+        "opaque": false,
+        "position": "main.bnt:102:10",
+        "qualifiedName": "eachPiped",
+        "signature": "function eachPiped() -> Unit uses Console.Write, Num",
+        "visibility": "private"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "eachPiped",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [
+        "Console.Write",
+        "Num"
+      ],
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 19,
+          "line": 102,
+          "offset": 2511
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 102,
+          "offset": 2502
+        }
+      },
+      "module": null,
+      "name": "eachPiped",
+      "opaque": false,
+      "position": "main.bnt:102:10",
+      "qualifiedName": "eachPiped",
+      "signature": "function eachPiped() -> Unit uses Console.Write, Num",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

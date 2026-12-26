@@ -135,52 +135,52 @@
             {
               "callee": {
                 "derivedFrom": null,
-                "doc": null,
+                "doc": "Gives one number.",
                 "effects": [
-                  "Console.Write"
+                  "Lib.Speech.Num"
                 ],
                 "file": "Lib/Speech.bnt",
-                "kind": "method",
+                "kind": "operation",
                 "location": {
                   "end": {
                     "column": 15,
-                    "line": 75,
-                    "offset": 1846
+                    "line": 70,
+                    "offset": 1747
                   },
                   "file": "Lib/Speech.bnt",
                   "label": "",
                   "start": {
                     "column": 12,
-                    "line": 75,
-                    "offset": 1843
+                    "line": 70,
+                    "offset": 1744
                   }
                 },
                 "module": "Lib.Speech",
-                "name": "say",
+                "name": "num",
                 "opaque": false,
-                "position": "Lib/Speech.bnt:75:12",
-                "qualifiedName": "Lib.Speech.Say.say",
-                "signature": "function say(value: T, extra: Integer) -> Unit uses Console.Write",
+                "position": "Lib/Speech.bnt:70:12",
+                "qualifiedName": "Lib.Speech.Num.num",
+                "signature": "function num() -> Integer",
                 "visibility": "public"
               },
               "children": null,
               "handledBy": null,
-              "kind": "call",
+              "kind": "operation",
               "location": {
                 "end": {
-                  "column": 39,
+                  "column": 38,
                   "line": 86,
-                  "offset": 2254
+                  "offset": 2253
                 },
                 "file": "Lib/Speech.bnt",
                 "label": "",
                 "start": {
-                  "column": 3,
+                  "column": 33,
                   "line": 86,
-                  "offset": 2218
+                  "offset": 2248
                 }
               },
-              "position": "Lib/Speech.bnt:86:3"
+              "position": "Lib/Speech.bnt:86:33"
             }
           ]
         }

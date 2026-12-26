@@ -16,13 +16,17 @@
 //!   その引数の位置の出どころ（ラムダの引数なら、ラムダの本体の呼び出しも同じ節にまとめる）。
 //! - `with` の解放の `State`（`WithState`）と、`try ... or die` の `Process.Exit`（固定の要素を直接
 //!   流す `CallEffect`）は、呼び出しでない構文の出どころ。
+//! - パイプの右辺の部分適用（`x |> f(value: _, extra: g())`）は、生成したラムダをその場で呼ぶ。ラムダの
+//!   潜在のエフェクトのうち、部分適用の本体の呼び出し（構造の包含の `CallEffect`）から入る要素はパイプの
+//!   位置の出どころにする。呼ぶ式と固定の引数の評価から入る要素（`g()` の呼び出し、`with`、
+//!   `try ... or die`）は、パイプにまとめず、その式の中の呼び出しや構文の位置の出どころにする。
 //! - `handle` の本体を節の外へ流す制約（`HandleBody`）が固定の要素に持つエフェクトは、その `handle` が
 //!   捕まえる。その下の要素には捕まえた `handle` の位置を添える。
 //! - `lazy` の本体を純粋に限る制約（`LazyBody`）は行き先に行の変数を持たないので、辿らない。
 
 use std::collections::{BTreeMap, HashSet};
 
-use super::infer::{IEffect, ReasonKind};
+use super::infer::{EffectRelation, IEffect, ReasonKind};
 use super::solve::Solver;
 use crate::base::Span;
 use crate::types::{EffectName, EffectSet};
@@ -60,6 +64,9 @@ struct Path {
     call: Option<Span>,
     argument: Option<(Span, Option<Span>)>,
     handles: Vec<Handled>,
+    // 一番外の呼び出しの `CallEffect` から、呼ぶ値の関数の型の一致（その呼び出しか、右辺の部分適用の式の
+    // 位置の制約）だけを通って来た間の、その呼び出しの位置。パイプが右辺の部分適用のラムダを呼ぶ所を見分ける。
+    entered: Option<Span>,
 }
 
 #[derive(Clone, PartialEq, Eq, Hash)]
@@ -70,12 +77,20 @@ struct Handled {
 }
 
 /// 行の変数 `root` へ流れ込むエフェクトの出どころを、本体の制約から集める。同じ位置・種類・要素の節は一つにする。
+// 既定の検査の本体の終わりの関数へ展開されて枠を大きくしないよう、展開しない。
+#[inline(never)]
 pub(super) fn origins(solver: &Solver, root: &IEffect) -> Vec<EffectOrigin> {
     let constraints = solver.effect_constraints();
     let mut into: BTreeMap<u32, Vec<usize>> = BTreeMap::new();
-    for (index, (_, sup, _, _, _)) in constraints.iter().enumerate() {
+    // 部分適用の生成したラムダの潜在のエフェクトの行と、部分適用の呼び出しの式の位置。部分適用の本体の
+    // 呼び出しだけが、構造の包含の `CallEffect` でその行へ流れる（`calls::generate`）
+    let mut partial: BTreeMap<u32, Span> = BTreeMap::new();
+    for (index, (sub, sup, reason, _, relation)) in constraints.iter().enumerate() {
         if let Some(row) = sup.var {
             into.entry(row.0).or_default().push(index);
+            if body_call(sub, &reason.kind, *relation) {
+                partial.insert(row.0, reason.span);
+            }
         }
     }
     let mut out: Vec<EffectOrigin> = Vec::new();
@@ -84,20 +99,40 @@ pub(super) fn origins(solver: &Solver, root: &IEffect) -> Vec<EffectOrigin> {
         call: None,
         argument: None,
         handles: Vec::new(),
+        entered: None,
     };
     let mut pending: Vec<(u32, Path)> = root.var.map(|row| (row.0, start)).into_iter().collect();
     while let Some((row, path)) = pending.pop() {
         if !seen.insert((row, path.clone())) {
             continue;
         }
+        // パイプがその右辺の部分適用のラムダを呼ぶ所（呼び出しの式が部分適用の式を含む）なら、部分適用の式の位置
+        let applied = partial
+            .get(&row)
+            .copied()
+            .filter(|written| path.entered.is_some_and(|call| within(*written, call)));
         for index in into.get(&row).into_iter().flatten() {
-            let Some((sub, sup, reason, _, _)) = constraints.get(*index) else {
+            let Some((sub, sup, reason, _, relation)) = constraints.get(*index) else {
                 continue;
             };
             let mut next = path.clone();
+            // パイプと部分適用の式の位置の制約（関数の型の一致）は、パイプが部分適用のラムダを呼ぶ道のまま辿る
+            next.entered = path.entered.filter(|call| {
+                reason.kind != ReasonKind::CallEffect
+                    && (*call == reason.span || applied == Some(reason.span))
+            });
+            // 部分適用の中の式（呼ぶ式と固定の引数）の評価は、パイプの呼び出しにまとめず、その式の中の位置の
+            // 出どころにする
+            if applied.is_some_and(|written| reason.span != written && within(reason.span, written))
+                && !body_call(sub, &reason.kind, *relation)
+            {
+                next.call = None;
+                next.entered = None;
+            }
             // 一番外の呼び出しを残す（関数の値の呼び出しの先のラムダの本体の呼び出しは、その呼び出しの節にまとめる）
             if reason.kind == ReasonKind::CallEffect && sub.var.is_some() && next.call.is_none() {
                 next.call = Some(reason.span);
+                next.entered = Some(reason.span);
             }
             if matches!(reason.kind, ReasonKind::CallArg { .. }) && next.argument.is_none() {
                 next.argument = Some((reason.span, path.call));
@@ -118,6 +153,16 @@ pub(super) fn origins(solver: &Solver, root: &IEffect) -> Vec<EffectOrigin> {
         }
     }
     out
+}
+
+// 位置 `inner` が位置 `outer` の中にあるか（同じ位置を含む）。
+fn within(inner: Span, outer: Span) -> bool {
+    inner.file == outer.file && outer.start <= inner.start && inner.end <= outer.end
+}
+
+// 部分適用の本体の呼び出しのエフェクトを、生成したラムダの潜在のエフェクトへ流す制約か。
+fn body_call(sub: &IEffect, kind: &ReasonKind, relation: EffectRelation) -> bool {
+    *kind == ReasonKind::CallEffect && relation == EffectRelation::Structural && sub.var.is_some()
 }
 
 // 制約の `sub` の固定の要素を、道の状態から種類と位置を決めて節にする。

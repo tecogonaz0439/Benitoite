@@ -1,0 +1,132 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideEffects",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declared": {
+        "bounds": [
+          {
+            "name": "Process.Exit",
+            "scope": {
+              "kind": "all"
+            }
+          }
+        ],
+        "expanded": [
+          "Process.Exit"
+        ],
+        "fileUses": []
+      },
+      "effects": [
+        {
+          "effect": "Process.Exit",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": null,
+              "children": null,
+              "handledBy": null,
+              "kind": "syntax",
+              "location": {
+                "end": {
+                  "column": 40,
+                  "line": 93,
+                  "offset": 2264
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 34,
+                  "line": 93,
+                  "offset": 2258
+                }
+              },
+              "position": "main.bnt:93:34"
+            }
+          ]
+        }
+      ],
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [
+          "Process.Exit"
+        ],
+        "file": "main.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 15,
+            "line": 92,
+            "offset": 2167
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 92,
+            "offset": 2162
+          }
+        },
+        "module": null,
+        "name": "dying",
+        "opaque": false,
+        "position": "main.bnt:92:10",
+        "qualifiedName": "dying",
+        "signature": "function dying(r: Result[Integer, String]) -> Integer uses Process.Exit",
+        "visibility": "private"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "dying",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [
+        "Process.Exit"
+      ],
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 15,
+          "line": 92,
+          "offset": 2167
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 92,
+          "offset": 2162
+        }
+      },
+      "module": null,
+      "name": "dying",
+      "opaque": false,
+      "position": "main.bnt:92:10",
+      "qualifiedName": "dying",
+      "signature": "function dying(r: Result[Integer, String]) -> Integer uses Process.Exit",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

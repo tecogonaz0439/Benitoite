@@ -1,0 +1,11 @@
+function checkPiped  main.bnt:106:10
+  declared: Failure.Fail[String]
+
+  Failure.Fail[String]
+    main.bnt:107:3  Check.check  (trait method)
+      implementation: main.bnt:46:1  function check  main.bnt:47:12
+       107 |   1 |> Check.check(value: _, extra: limit())
+           |   ^^^^^^^^^^^^^^^^
+    main.bnt:107:37  limit  (call)
+       107 |   1 |> Check.check(value: _, extra: limit())
+           |                                     ^^^^^
