@@ -1,0 +1,10 @@
+/// A token; its `value` is hidden.
+@opaque
+public record Token
+  value: Integer
+end record
+
+/// Makes a token from `raw`; `value` is set.
+public function make(raw: Integer) -> Token
+  return Token(value: raw)
+end function

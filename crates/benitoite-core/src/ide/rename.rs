@@ -831,7 +831,9 @@ fn public_renamed(
         | BindingKind::NamespaceRoot
         | BindingKind::TypeParam { .. }
         | BindingKind::EffectVar { .. }
-        | BindingKind::RangeParam { .. } => found.public && !found.package,
+        | BindingKind::RangeParam { .. } => {
+            found.public && !found.package && !opaque_member(resolved, binding)
+        }
     }
 }
 
@@ -840,13 +842,14 @@ fn public_renamed(
 pub enum MentionScope {
     /// ワークスペースの全てのファイル（`public` と `public(package)` の宣言とその引数）
     Workspace,
-    /// 宣言のファイル（`import` の別名、非公開の宣言とその引数）
+    /// 宣言のファイル（`import` の別名、非公開の宣言とその引数、入口のファイルの宣言、`@opaque` の型の構成子と欄）
     File(String),
     /// 囲むトップレベルの宣言（ファイルの鍵と範囲。宣言の中の局所の束縛）
     Range(String, u32, u32),
 }
 
-// 束縛の見える範囲。宣言の中の局所は囲むトップレベルの宣言、`import` の別名はそのファイル、ほかは
+// 束縛の見える範囲。宣言の中の局所は囲むトップレベルの宣言（ドキュメントコメントを含む。実装の中の関数の
+// 局所はその関数）、`import` の別名・入口のファイルの宣言・`@opaque` の型の構成子と欄はそのファイル、ほかは
 // 囲むトップレベルの宣言が `public`（`public(package)` を含む）ならワークスペース、そうでなければそのファイル。
 fn mention_scope(
     snapshots: &[Snapshot],
@@ -886,13 +889,99 @@ fn mention_scope(
             | BindingKind::EffectVar { .. }
             | BindingKind::RangeParam { .. }
     );
+    // 入口のファイルの宣言は、ほかのファイルから `import` できない
+    let entry = snapshots
+        .iter()
+        .any(|snapshot| snapshot.entry.as_deref() == Some(key.as_str()));
     match top {
-        Some(top) if local => MentionScope::Range(key, top.span.start.0, top.span.end.0),
-        Some(top) if top.public.is_some() && !matches!(found.kind, BindingKind::Module(_)) => {
+        Some(top) if local => {
+            // 宣言自身のドキュメントコメントを含める。実装の中の関数の局所は、その関数に絞る
+            let (start, end) = match &top.item {
+                Item::Impl(implementation) => implementation
+                    .fns
+                    .iter()
+                    .find(|function| {
+                        function.decl.span.start <= span.start && span.end <= function.decl.span.end
+                    })
+                    .map_or((top.span.start.0, top.span.end.0), |function| {
+                        (
+                            function
+                                .doc
+                                .as_ref()
+                                .map_or(function.decl.span.start.0, |doc| {
+                                    doc.span.start.0.min(function.decl.span.start.0)
+                                }),
+                            function.decl.span.end.0,
+                        )
+                    }),
+                Item::Fn(_)
+                | Item::Const(_)
+                | Item::Data(_)
+                | Item::Alias(_)
+                | Item::ExternalType(_)
+                | Item::Record(_)
+                | Item::Trait(_)
+                | Item::Effect(_)
+                | Item::Error(_) => (top.span.start.0, top.span.end.0),
+            };
+            let start = match (&top.item, &top.doc) {
+                (Item::Impl(_), _) | (_, None) => start,
+                (_, Some(doc)) => doc.span.start.0.min(start),
+            };
+            MentionScope::Range(key, start, end)
+        }
+        Some(top)
+            if top.public.is_some()
+                && !entry
+                && !opaque_member(resolved, binding)
+                && !matches!(found.kind, BindingKind::Module(_)) =>
+        {
             MentionScope::Workspace
         }
         Some(_) | None => MentionScope::File(key),
     }
+}
+
+// `@opaque` の型の構成子・欄・判定の関数か（宣言のモジュールの外からは見えない）。
+fn opaque_member(resolved: &ResolveOutput, binding: BindingId) -> bool {
+    let Some(found) = resolved.bindings.get(binding) else {
+        return false;
+    };
+    let parent = match found.kind {
+        BindingKind::Ctor { data, .. } => data,
+        BindingKind::Field { record, .. } => record,
+        BindingKind::Tester { constructor } => {
+            match resolved.bindings.get(constructor).map(|found| found.kind) {
+                Some(BindingKind::Ctor { data, .. }) => data,
+                Some(_) | None => return false,
+            }
+        }
+        BindingKind::Fn
+        | BindingKind::BuiltinFn(_)
+        | BindingKind::ImplFn { .. }
+        | BindingKind::Const
+        | BindingKind::Data
+        | BindingKind::BuiltinType(_)
+        | BindingKind::Alias
+        | BindingKind::ExternalType
+        | BindingKind::Record
+        | BindingKind::Trait
+        | BindingKind::Method { .. }
+        | BindingKind::Effect
+        | BindingKind::BuiltinEffect(_)
+        | BindingKind::Op { .. }
+        | BindingKind::Module(_)
+        | BindingKind::NamespaceRoot
+        | BindingKind::TypeParam { .. }
+        | BindingKind::EffectVar { .. }
+        | BindingKind::RangeParam { .. }
+        | BindingKind::Local(_)
+        | BindingKind::RefinementBinder => return false,
+    };
+    resolved
+        .bindings
+        .get(parent)
+        .is_some_and(|parent| parent.opaque)
 }
 
 // コメント・ドキュメントコメント・文字列の中の、`name` と同じ綴りの語（前後が識別子の文字でない）。

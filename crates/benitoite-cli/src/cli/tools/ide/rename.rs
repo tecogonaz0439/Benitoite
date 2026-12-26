@@ -73,7 +73,7 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
     let written = args.arguments.first().cloned().unwrap_or_default();
     let new_name = args.arguments.get(1).cloned().unwrap_or_default();
     // 書き換える前の検査: 外部の関数の照合まで検査し、読んだファイルを記録する
-    let (checked, reads) = match query::check_recorded(args, env, kind, true) {
+    let (checked, mut reads) = match query::check_recorded(args, env, kind, true) {
         Ok(found) => found,
         Err(code) => return code,
     };
@@ -133,10 +133,32 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
         let overlay = overlay(&checked, &plan.files);
         let after = match workspace::check_all_recorded(&checked.plan, true, false, Some(&overlay))
         {
-            Ok((snapshots, _)) => Checked {
-                plan: checked.plan.clone(),
-                snapshots,
-            },
+            Ok((snapshots, after_reads)) => {
+                // 書き換えないファイルを二つの検査の間に変えられると、比べる前提が崩れる。後の検査で
+                // 初めて読んだファイルは、書き込む前の読み直しのために記録に足す
+                if let Some(path) = after_reads.changed.iter().next().or_else(|| {
+                    after_reads.files.iter().find_map(|(path, hash)| {
+                        reads
+                            .files
+                            .get(path)
+                            .is_some_and(|known| known != hash)
+                            .then_some(path)
+                    })
+                }) {
+                    let message = Message::new(
+                        MessageKind::WorkspaceChanged,
+                        text::RENAME_READ_CHANGED.replace("{path}", &path.display().to_string()),
+                    );
+                    return query::write_query_error(args, env, kind, &checked, &written, message);
+                }
+                for (path, hash) in after_reads.files {
+                    reads.files.entry(path).or_insert(hash);
+                }
+                Checked {
+                    plan: checked.plan.clone(),
+                    snapshots,
+                }
+            }
             Err(failure) => {
                 let detail = match failure {
                     CheckFailure::Thread(error) => {
@@ -290,13 +312,16 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
             // `publicRenamed` は見出しの行だけにする（位置は差分が示す）。ほかの警告は位置と助言の行も書く
             for message in &messages {
                 let shown = report::message_text(message);
-                let lines: Vec<&str> = if message.kind == MessageKind::PublicRenamed {
-                    shown.lines().take(1).collect()
+                let take = if message.kind == MessageKind::PublicRenamed {
+                    1
                 } else {
-                    shown.lines().collect()
+                    usize::MAX
                 };
-                for line in lines {
-                    out.push_str("= ");
+                // 見出しの行だけに `= ` を付け、続く行（`  --> `・`  = help: `）はそのまま書く
+                for (number, line) in shown.lines().take(take).enumerate() {
+                    if number == 0 {
+                        out.push_str("= ");
+                    }
                     out.push_str(line);
                     out.push('\n');
                 }
@@ -360,7 +385,12 @@ fn post_check(
             .diagnostics
             .iter()
             .filter(|d| d.is_warning())
-            .filter(|d| !matches!(checked.plan.relocation(snapshot, d), Relocation::Dropped))
+            .filter(|d| {
+                !matches!(
+                    checked.plan.relocation(snapshot, d),
+                    Relocation::Dropped | Relocation::Internal
+                )
+            })
         {
             let count = counts.entry(code_of(diagnostic)).or_default();
             *count = count.saturating_add(1);

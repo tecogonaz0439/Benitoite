@@ -1,0 +1,108 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "Item",
+          "before": "T",
+          "end": 81,
+          "start": 80
+        },
+        {
+          "after": "Item",
+          "before": "T",
+          "end": 93,
+          "start": 92
+        },
+        {
+          "after": "Item",
+          "before": "T",
+          "end": 107,
+          "start": 106
+        }
+      ],
+      "file": "main.bnt",
+      "newSourceSha256": "a8422935a5faf7160969931f037cd457c6701126606acf276d3b277df7420f37",
+      "sourceSha256": "7d9016688605dc875162f6c5eb8a620b4be88adeaae584023ef0c1785614496c"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:ec9a81d816f8ef259b95216f796ec0c16c676554edaab039d52b8e5f4842bb4d",
+    "publicRenamed": false,
+    "untouchedMentions": [
+      {
+        "location": {
+          "end": {
+            "column": 25,
+            "line": 1,
+            "offset": 24
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 24,
+            "line": 1,
+            "offset": 23
+          }
+        },
+        "position": "main.bnt:1:24"
+      }
+    ],
+    "verification": {
+      "postCheck": "ok",
+      "preCheck": "ok",
+      "referencesPreserved": "ok"
+    }
+  },
+  "target": {
+    "input": "main.bnt:2:16",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "main.bnt",
+      "kind": "typeParameter",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 2,
+          "offset": 81
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 16,
+          "line": 2,
+          "offset": 80
+        }
+      },
+      "module": null,
+      "name": "T",
+      "opaque": false,
+      "position": "main.bnt:2:16",
+      "qualifiedName": "T",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

@@ -139,23 +139,8 @@ impl ReferenceIndex {
         }
         // 型の別名の値の引数のラベル（`Bounded(n: 5)` の `n`）は、別名の宣言の同じ名前の値の引数を指す
         for (node, labels) in index.type_labels() {
-            let Some(alias) = resolved
-                .refs
-                .get(node)
-                .and_then(|alias| resolved.bindings.get(*alias))
-            else {
-                continue;
-            };
-            let (BindingKind::Alias, DeclSite::Node(decl)) = (alias.kind, alias.decl) else {
-                continue;
-            };
-            let params = index.decl_params(decl).unwrap_or_default();
             for (name, span) in labels {
-                let param = params.iter().find_map(|param| {
-                    let binding = *resolved.decls.get(*param)?;
-                    (resolved.bindings.get(binding)?.name == *name).then_some(binding)
-                });
-                if let Some(binding) = param {
+                if let Some(binding) = alias_label_binding(index, resolved, node, name) {
                     add(binding, node, *span, Role::Label);
                 }
             }
@@ -257,6 +242,27 @@ fn is_type(kind: BindingKind) -> bool {
     }
 }
 
+// 型の名前のノード `node` が別名を指すとき、ラベル `name` が指す別名の宣言の値の引数の束縛。
+fn alias_label_binding(
+    index: &PreExpansionIndex,
+    resolved: &ResolveOutput,
+    node: NodeId,
+    name: &str,
+) -> Option<BindingId> {
+    let alias = resolved.bindings.get(*resolved.refs.get(node)?)?;
+    let (BindingKind::Alias, DeclSite::Node(decl)) = (alias.kind, alias.decl) else {
+        return None;
+    };
+    index
+        .decl_params(decl)
+        .unwrap_or_default()
+        .iter()
+        .find_map(|param| {
+            let binding = *resolved.decls.get(*param)?;
+            (resolved.bindings.get(binding)?.name == name).then_some(binding)
+        })
+}
+
 /// 位置の形の対象が当たった名前の束縛。名前解決の表で引けない名前（修飾名の途中の段、呼び出しの引数の
 /// ラベル）は、段ごとの参照の表と呼び出しの計画から引く。型検査まで進まなかったプログラムのラベルは
 /// `None`。
@@ -275,7 +281,12 @@ pub fn site_binding(
     match site.part {
         NamePart::Segment { index: segment, .. } => index.segments().get(&(node, segment)).copied(),
         NamePart::Label { arg } => {
-            let call = index.calls().find(|call| call.call == node)?;
+            let Some(call) = index.calls().find(|call| call.call == node) else {
+                // 呼び出しでなければ、型の別名の値の引数のラベル
+                let (_, labels) = index.type_labels().find(|(found, _)| *found == node)?;
+                let (name, _) = labels.iter().find(|(_, span)| *span == site.span)?;
+                return alias_label_binding(index, resolved, node, name);
+            };
             let plan = types?.call_plans.get(node)?;
             let params = callee_params(index, resolved, call.callee)?;
             let position = plan.source_to_param.get(usize::try_from(arg).ok()?)?;

@@ -1,0 +1,3 @@
+error(unrenamable): `Price` is the last segment of the module path in the `import`, so renaming it would move the file
+  --> main.bnt:2:12
+  = help: write `import Lib.Price as Price` with `as`, then rename the alias `Price` to `Cost`

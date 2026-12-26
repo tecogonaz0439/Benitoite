@@ -1,0 +1,111 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideReferences",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 2,
+    "truncated": false
+  },
+  "results": [
+    {
+      "enclosing": "Lib.Bound.Bounded",
+      "entries": [
+        "main.bnt",
+        null
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 63,
+          "line": 1,
+          "offset": 62
+        },
+        "file": "Lib/Bound.bnt",
+        "label": "",
+        "start": {
+          "column": 62,
+          "line": 1,
+          "offset": 61
+        }
+      },
+      "position": "Lib/Bound.bnt:1:62",
+      "role": "predicate"
+    },
+    {
+      "enclosing": "pick",
+      "entries": [
+        "main.bnt"
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 33,
+          "line": 3,
+          "offset": 50
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 32,
+          "line": 3,
+          "offset": 49
+        }
+      },
+      "position": "main.bnt:3:32",
+      "role": "label"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:3:32",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Bound.bnt",
+      "kind": "local",
+      "location": {
+        "end": {
+          "column": 22,
+          "line": 1,
+          "offset": 21
+        },
+        "file": "Lib/Bound.bnt",
+        "label": "",
+        "start": {
+          "column": 21,
+          "line": 1,
+          "offset": 20
+        }
+      },
+      "module": null,
+      "name": "n",
+      "opaque": false,
+      "position": "Lib/Bound.bnt:1:21",
+      "qualifiedName": "n",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

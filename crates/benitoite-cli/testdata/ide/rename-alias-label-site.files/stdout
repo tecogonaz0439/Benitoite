@@ -1,0 +1,18 @@
+--- a/Lib/Bound.bnt
++++ b/Lib/Bound.bnt
+@@ -1,1 +1,1 @@
+-public type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}
++public type Bounded(limit: Integer) = Integer{i | 0 <= i and i < limit}
+--- a/main.bnt
++++ b/main.bnt
+@@ -1,6 +1,6 @@
+ import Lib.Bound
+ 
+-function pick(x: Bound.Bounded(n: 5)) -> Integer
++function pick(x: Bound.Bounded(limit: 5)) -> Integer
+   return x
+ end function
+ 
+= 3 edits in 2 files; check after rename: ok; references preserved: ok
+= warning(publicRenamed): renamed a parameter of the `public` type alias `Lib.Bound.Bounded`; users outside the workspace are not checked
+= not applied (preview id: sha256:010c20459a9973907593734c4b59c5c86d559d537020a0ba0227d6824014965f)

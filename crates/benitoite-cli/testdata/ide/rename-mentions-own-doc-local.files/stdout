@@ -1,0 +1,16 @@
+--- a/main.bnt
++++ b/main.bnt
+@@ -5,8 +5,8 @@
+ 
+ /// Counts twice; `count` is the running total.
+ function twice() -> Integer
+-  bind count <- 1
+-  return count + count
++  bind total <- 1
++  return total + total
+ end function
+ 
+ record Box
+= 3 edits in 1 file; check after rename: ok; references preserved: ok
+= 1 mention in comments and strings left unchanged: main.bnt:6:20
+= not applied (preview id: sha256:8d712b1fdf527588e9c07f6559ec4414d750fbe72180ffb8b6147fd0aa9ae1e1)

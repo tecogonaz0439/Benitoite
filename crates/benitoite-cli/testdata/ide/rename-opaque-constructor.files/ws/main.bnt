@@ -1,0 +1,6 @@
+import Lib.Secret
+
+// Hidden is mentioned here
+function main() -> Unit
+  bind s <- Secret.make()
+end function
