@@ -227,6 +227,7 @@ Use `benitoite --version=json` to discover the formats that an executable suppor
     "ideDiagnostics": [1],
     "ideEffects": [1],
     "ideObligations": [1],
+    "ideSearchType": [1],
     "ideRename": [1]
   },
   "loaderEnvironment": {

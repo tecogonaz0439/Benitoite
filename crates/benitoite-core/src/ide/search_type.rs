@@ -4,9 +4,10 @@
 //! 処理系の構文に無い形（引数の名前の省略、`function[T]` の型の変数、どの型にも合う穴 `_`）を受けるので、
 //! 問い合わせだけの小さな構文解析器で読む（言語の構文は変えない）。
 //!
-//! 照合の規則（設計の問い 4 の決定）:
+//! 照合の規則（設計書 06-01 の `search-type`）:
 //!
 //! 1. 引数の順を問わない。問い合わせの引数と候補の引数を型で一対一に当てる。入れ替えて合えば `reordered`。
+//!    引数に関数の型を取る候補では、その関数の型の引数も（[`MAX_NESTED_PERMUTED`] 個まで）順を問わない。
 //! 2. 引数の名前は、書いたときだけ順位に使う。名前が違っても候補から外さない。
 //! 3. 候補の型の変数の付け替えだけで合えば `exact`、候補の型の変数に問い合わせの型を当てて合えば
 //!    `instantiated`。問い合わせの型の変数に候補の具体の型は当てない。
@@ -15,7 +16,8 @@
 //! 6. 型クラスの制約は照合に使わない。
 //! 7. 型の別名は展開してから照合する（宣言の型は型検査が展開した型である）。
 //! 8. `_` はどの型にも合う。合った型は代入に `_` として示す。
-//! 9. 探すのは呼べる宣言（トップレベルの関数・外部の関数・型クラスのメソッド・エフェクトの操作・構成子）。
+//! 9. 探すのは呼べる宣言（トップレベルの関数・外部の関数・型クラスのメソッド・エフェクトの操作・
+//!    data とレコードの構成子）。ワークスペースの外の `@opaque` の型の構成子は外から呼べないので探さない。
 //!
 //! 照合の再帰は問い合わせの木の深さで止まる（問い合わせの入れ子は [`MAX_DEPTH`] までに限る）。
 
@@ -25,17 +27,29 @@ use crate::base::BindingId;
 use crate::modules::{ModuleKind, ModuleTable};
 use crate::resolve::{BindingKind, ResolveOutput};
 use crate::typeck::TypeckOutput;
-use crate::types::builtin::{BuiltinEffectId, BuiltinTypeId, find_builtin_effect};
+use crate::types::builtin::{BUILTIN_EFFECTS, BuiltinEffectId, BuiltinTypeId, find_builtin_effect};
 use crate::types::{EffectName, Scheme, Ty, TyCon, TyNames};
 
-use super::snapshot::{Snapshot, program_for_file};
-use super::symbols::{Candidate, DeclKey, TypeNames, binding_candidate, declaration_key};
+use super::query::program_for_declaration;
+use super::snapshot::Snapshot;
+use super::symbols::{
+    Candidate, DeclKey, TypeNames, binding_candidate, binding_candidate_in, declaration_key,
+    file_keys,
+};
 
 /// 問い合わせの入れ子の深さの上限。照合の再帰をこの深さで止める。
 pub const MAX_DEPTH: u32 = 64;
 
 /// 引数の並べ替えを全て試す引数の数の上限。これより多い引数は、書いた順だけで合わせる。
 pub const MAX_PERMUTED: usize = 6;
+
+/// 引数に取る関数の型（入れ子の関数の型）の引数の並べ替えを全て試す、引数の数の上限。これより多い引数は、
+/// 書いた順だけで合わせる。
+pub const MAX_NESTED_PERMUTED: usize = 4;
+
+/// 候補一つについて、入れ子の関数の型の引数の並べ替えを試す回数の上限。使い切った後は書いた順だけで
+/// 合わせる（入れ子の関数の型が深いと、並べ替えの組み合わせが掛け算で増えるため）。
+pub const NESTED_TRIALS: u32 = 4096;
 
 /// 問い合わせの構文の誤り。`column` は問い合わせの文字列の中の列（1 から数え、コードポイントで数える）。
 #[derive(Clone, PartialEq, Eq, Debug)]
@@ -54,6 +68,8 @@ pub mod text {
     pub const TOO_DEEP: &str = "the query nests types more than {limit} levels deep";
     pub const DUPLICATE_VARIABLE: &str = "the type variable `{name}` is declared twice";
     pub const VARIABLE_ARGUMENTS: &str = "the type variable `{name}` takes no type arguments";
+    pub const VARIABLE_NAME: &str =
+        "a type variable starts with an uppercase letter, so `{name}` cannot be one";
     pub const VALUE_ARGUMENTS: &str =
         "value arguments of a type are not compared; write the type without them";
     pub const EFFECT_VARIABLE: &str =
@@ -411,6 +427,12 @@ impl Parser<'_> {
                 let Tok::Ident(name) = token.tok else {
                     return Err(self.error("a type variable"));
                 };
+                if !name.starts_with(|c: char| c.is_ascii_uppercase()) {
+                    return Err(QueryError {
+                        column: token.column,
+                        detail: text::VARIABLE_NAME.replace("{name}", &name),
+                    });
+                }
                 if self.variables.contains(&name) {
                     return Err(QueryError {
                         column: token.column,
@@ -572,7 +594,7 @@ impl Parser<'_> {
         }
     }
 
-    // `[` 型か範囲の文字列, ... `]`。範囲の文字列は読み飛ばす。
+    // `[` 型か範囲の引数, ... `]`。範囲の引数（文字列 `"/data/**"` と整数の範囲 `443..443`）は読み飛ばす。
     fn type_args(&mut self, depth: u32) -> Result<Vec<QueryType>, QueryError> {
         let mut args = Vec::new();
         if self.peek().tok != Tok::LBracket {
@@ -580,8 +602,10 @@ impl Parser<'_> {
         }
         self.bump();
         loop {
-            if self.peek().tok == Tok::Str {
-                self.bump();
+            if matches!(self.peek().tok, Tok::Str | Tok::Number) {
+                while matches!(self.peek().tok, Tok::Str | Tok::Number | Tok::Dot) {
+                    self.bump();
+                }
             } else {
                 args.push(self.ty(depth.saturating_add(1))?);
             }
@@ -695,6 +719,13 @@ pub enum NameError {
         column: u32,
         candidates: Vec<Candidate>,
     },
+    /// 型の別名かエフェクトに書いた型引数の数が、宣言の数と違う（`Fail` は一つ、ほかのエフェクトは無し）
+    Arguments {
+        written: String,
+        column: u32,
+        expected: usize,
+        found: usize,
+    },
 }
 
 // 誤りの有無によらず、モジュールの表・名前解決の出力・型検査の出力を引く。
@@ -733,6 +764,20 @@ impl Keys<'_> {
             .clone()
     }
 
+    // 作った候補 `candidate` の宣言の鍵（表にも入れる）。
+    fn decl_of(
+        &mut self,
+        snapshot: usize,
+        id: BindingId,
+        candidate: &Candidate,
+    ) -> Option<DeclKey> {
+        let snapshots = self.snapshots;
+        self.cache
+            .entry((snapshot, id))
+            .or_insert_with(|| declaration_key(snapshots, candidate))
+            .clone()
+    }
+
     fn con(&mut self, snapshot: usize, con: TyCon) -> Option<TypeKey> {
         match con {
             TyCon::Builtin(id) => Some(TypeKey::Builtin(id)),
@@ -756,16 +801,18 @@ enum TypeDecl {
 }
 
 // 書いた名前 `written` に当たる、種類が `wanted` の束縛を全てのプログラムから集める。宣言の鍵で一つに数える。
-// `names` はプログラムごとの名前の引き方の表（初めて使うときに作る）。
+// 名前の形の対象と同じく、完全な名前に当たる宣言があれば、モジュールの名前を最後の段だけにした字面に
+// 当たる宣言を捨てる。`names` はプログラムごとの名前の引き方の表（初めて使うときに作る）。
 fn named_bindings(
     snapshots: &[Snapshot],
     names: &mut [Option<TypeNames>],
     written: &[String],
     wanted: impl Fn(BindingKind) -> bool,
 ) -> BTreeMap<DeclKey, Candidate> {
-    let mut found = BTreeMap::new();
+    let mut exact = BTreeMap::new();
+    let mut short = BTreeMap::new();
     let Some(last) = written.last() else {
-        return found;
+        return exact;
     };
     for (index, snapshot) in snapshots.iter().enumerate() {
         let Some((modules, resolved, _)) = tables(snapshot) else {
@@ -774,22 +821,27 @@ fn named_bindings(
         let Some(slot) = names.get_mut(index) else {
             continue;
         };
-        let names = slot.get_or_insert_with(|| TypeNames::new(modules, resolved));
+        let names = slot.get_or_insert_with(|| TypeNames::with_packages(modules, resolved));
         for (id, binding) in resolved.bindings.iter() {
             // 書ける名前の最後の段は、どの形でも束縛の名前である
-            if &binding.name != last || !wanted(binding.kind) || !names.names(id, written) {
+            if &binding.name != last || !wanted(binding.kind) {
                 continue;
             }
+            let Some(full) = names.matched(id, written) else {
+                continue;
+            };
             let Some(candidate) = binding_candidate(snapshots, index, id) else {
                 continue;
             };
             let Some(key) = declaration_key(snapshots, &candidate) else {
                 continue;
             };
-            found.entry(key).or_insert(candidate);
+            if full { &mut exact } else { &mut short }
+                .entry(key)
+                .or_insert(candidate);
         }
     }
-    found
+    if exact.is_empty() { short } else { exact }
 }
 
 fn is_type_binding(kind: BindingKind) -> bool {
@@ -865,6 +917,15 @@ impl Resolver<'_> {
                             args,
                         },
                         Some(TypeDecl::Alias(snapshot, id)) => {
+                            let expected = self.alias_arity(snapshot, id);
+                            if expected != args.len() {
+                                return Err(NameError::Arguments {
+                                    written: path.join("."),
+                                    column: ty.column,
+                                    expected,
+                                    found: args.len(),
+                                });
+                            }
                             return Ok(self.expand_alias(snapshot, id, &args, &ty.text));
                         }
                         None => {
@@ -927,8 +988,28 @@ impl Resolver<'_> {
         }
     }
 
+    // 型の別名の型パラメータの数（範囲パラメータを除く）。型パラメータの束縛は、それを並べた宣言の
+    // ノードを持つ。
+    fn alias_arity(&self, snapshot: usize, id: BindingId) -> usize {
+        let Some((_, resolved, _)) = self.snapshots.get(snapshot).and_then(tables) else {
+            return 0;
+        };
+        let Some(crate::resolve::DeclSite::Node(node)) =
+            resolved.bindings.get(id).map(|binding| binding.decl)
+        else {
+            return 0;
+        };
+        resolved
+            .bindings
+            .iter()
+            .filter(|(_, binding)| {
+                matches!(binding.kind, BindingKind::TypeParam { owner, .. } if owner == node)
+            })
+            .count()
+    }
+
     // 型の別名を、書いた型引数で展開する。別名の展開した型は型検査が残したものを使う（別名の右辺の別名も
-    // 展開してある）。展開した型の中の字面は、別名を使った字面 `text` で示す。
+    // 展開してある）。展開した型の一番外の字面は、別名を使った字面 `text` で示す。
     fn expand_alias(
         &mut self,
         snapshot: usize,
@@ -949,7 +1030,11 @@ impl Resolver<'_> {
             })
             .cloned();
         match body {
-            Some(body) => self.convert_ty(snapshot, &body, args, text, 0),
+            Some(body) => {
+                let mut expanded = self.convert_ty(snapshot, &body, args, text, 0);
+                expanded.text = text.to_owned();
+                expanded
+            }
             // 型検査が展開できなかった別名（誤りのある別名）は、どの型とも合わない構成子にする
             None => ResolvedType {
                 text: text.to_owned(),
@@ -967,7 +1052,9 @@ impl Resolver<'_> {
     }
 
     // 別名の展開した型を問い合わせの型にする。別名の型引数 `Ty::Param(i)` は `args[i]` に置き換える。
-    // 型検査の型の大きさの上限があるので深さは有限だが、念のため問い合わせと同じ上限で止める。
+    // 字面は展開した型から作る（型構成子は宣言の名前、型引数は書いた字面）。`text` は比べられない型の
+    // 字面にだけ使う。型検査の型の大きさの上限があるので深さは有限だが、念のため問い合わせと同じ上限で
+    // 止める。
     fn convert_ty(
         &mut self,
         snapshot: usize,
@@ -999,25 +1086,39 @@ impl Resolver<'_> {
                 .and_then(|index| args.get(index))
                 .cloned()
                 .unwrap_or_else(opaque),
-            Ty::Con(con, inner, _) => {
+            Ty::Con(con, inner, range) => {
                 let Some(key) = self.keys.con(snapshot, *con) else {
                     return opaque();
                 };
-                let inner = inner
+                let inner: Vec<ResolvedType> = inner
                     .iter()
                     .map(|arg| self.convert_ty(snapshot, arg, args, text, next))
                     .collect();
+                let head = self.snapshots.get(snapshot).and_then(tables).map_or_else(
+                    || text.to_owned(),
+                    |(_, resolved, types)| {
+                        Ty::Con(*con, Vec::new(), range.clone()).show(&TyNames {
+                            bindings: &resolved.bindings,
+                            adts: &types.adts,
+                            effects: &types.effects,
+                            type_params: &[],
+                            effect_params: &[],
+                            range_params: &[],
+                            clause_ranges: &[],
+                        })
+                    },
+                );
                 ResolvedType {
-                    text: text.to_owned(),
+                    text: con_text(&head, &inner),
                     ty: Resolved::Con {
                         key,
-                        head: text.to_owned(),
+                        head,
                         args: inner,
                     },
                 }
             }
             Ty::Fn(function) => {
-                let params = function
+                let params: Vec<(Option<String>, ResolvedType)> = function
                     .param_names
                     .iter()
                     .zip(&function.params)
@@ -1030,7 +1131,7 @@ impl Resolver<'_> {
                     .collect();
                 let ret = self.convert_ty(snapshot, &function.ret, args, text, next);
                 ResolvedType {
-                    text: text.to_owned(),
+                    text: function_text(&params, &ret),
                     ty: Resolved::Function {
                         params,
                         ret: Box::new(ret),
@@ -1060,7 +1161,18 @@ impl Resolver<'_> {
                     effect: true,
                 })?;
             let (modules, resolved, _) = snapshot;
-            if resolved.stdlib("Benitoite.Failure.Fail") == Some(candidate.binding) {
+            let fail = resolved.stdlib("Benitoite.Failure.Fail") == Some(candidate.binding);
+            // `Fail` は失敗の型を一つ取り、ほかのエフェクトは型引数を取らない（範囲の引数は読み飛ばしてある）
+            let expected = usize::from(fail);
+            if effect.args.len() != expected {
+                return Err(NameError::Arguments {
+                    written: effect.path.join("."),
+                    column: effect.column,
+                    expected,
+                    found: effect.args.len(),
+                });
+            }
+            if fail {
                 for arg in &effect.args {
                     failures.push(self.ty(arg)?);
                 }
@@ -1080,6 +1192,17 @@ impl Resolver<'_> {
                     effect: true,
                 });
             };
+            // `IO.All` は、宣言の型と同じく、それが含むエフェクトの集合にする（候補の型に `IO.All` は現れない）
+            if key == EffectKey::Builtin(BuiltinEffectId::IO_ALL) {
+                for (index, def) in BUILTIN_EFFECTS.iter().enumerate() {
+                    if def.in_io_all
+                        && let Ok(index) = u16::try_from(index)
+                    {
+                        names.insert(EffectKey::Builtin(BuiltinEffectId(index)));
+                    }
+                }
+                continue;
+            }
             names.insert(key);
         }
         Ok((names, failures))
@@ -1179,23 +1302,30 @@ pub struct Found {
 
 /// 型の変数に当てたもの。
 #[derive(Clone, Debug)]
-enum Bound<'q> {
-    Ty(&'q ResolvedType),
-    /// 型構成子を表す型の変数に当てた型の構成子
-    Head(TypeKey, &'q str),
+enum Bound {
+    /// 当てた問い合わせの型。穴を含む型は、後で当てた型で穴を埋めた型に置き換える
+    Ty(ResolvedType),
+    /// 型構成子を表す型の変数に当てた型の構成子と、その字面
+    Head(TypeKey, String),
 }
 
 #[derive(Clone, Default)]
-struct State<'q, 'c> {
-    bound: BTreeMap<u32, Bound<'q>>,
+struct State<'c> {
+    bound: BTreeMap<u32, Bound>,
     /// 穴に合った候補の型
     holes: Vec<&'c Ty>,
     names: u32,
+    /// 入れ子の関数の型の引数を、書いた順と違う順で合わせたか
+    nested_reordered: bool,
 }
 
-struct Matcher<'k, 'a> {
+struct Matcher<'k, 'a, 'p> {
     keys: &'k mut Keys<'a>,
     snapshot: usize,
+    /// 引数の数ごとの並べ替えの表（`orders[n]` は 0..n の全ての並べ替え）
+    orders: &'p [Vec<Vec<usize>>],
+    /// 入れ子の関数の型の引数の並べ替えを試せる残りの回数
+    trials: u32,
 }
 
 // 篩を外した型。
@@ -1207,19 +1337,71 @@ fn base(ty: &Ty) -> &Ty {
     current
 }
 
-// 二つの問い合わせの型が同じか（穴はどの型とも同じ）。
-fn same(a: &ResolvedType, b: &ResolvedType) -> bool {
+// 型構成子と型引数の字面（`List[Integer]`）。
+fn con_text(head: &str, args: &[ResolvedType]) -> String {
+    if args.is_empty() {
+        return head.to_owned();
+    }
+    let args: Vec<&str> = args.iter().map(|arg| arg.text.as_str()).collect();
+    format!("{head}[{}]", args.join(", "))
+}
+
+// 関数の型の字面（`function(Integer) -> String`）。
+fn function_text(params: &[(Option<String>, ResolvedType)], ret: &ResolvedType) -> String {
+    let params: Vec<&str> = params.iter().map(|(_, ty)| ty.text.as_str()).collect();
+    format!("function({}) -> {}", params.join(", "), ret.text)
+}
+
+/// 二つの型の合わせ目を作る再帰の深さの上限（どちらも問い合わせか別名の展開から作った型で、
+/// それぞれ [`MAX_DEPTH`] の深さまでである）。
+const MERGE_DEPTH: u32 = MAX_DEPTH.saturating_mul(2);
+
+// 型の変数に当てた二つの問い合わせの型を合わせる。穴はもう一方の型で埋め、合わなければ `None`。
+// 一方の穴を他方で埋めた型を返すので、`List[_]` を当てた変数に `List[Integer]` を当てると
+// `List[Integer]` になり、その後の `List[String]` は合わない（当てる順によらない）。
+fn merge(a: &ResolvedType, b: &ResolvedType, depth: u32) -> Option<ResolvedType> {
+    if depth > MERGE_DEPTH {
+        return None;
+    }
+    let next = depth.saturating_add(1);
     match (&a.ty, &b.ty) {
-        (Resolved::Hole, _) | (_, Resolved::Hole) => true,
-        (Resolved::Variable(x), Resolved::Variable(y)) => x == y,
+        (Resolved::Hole, _) => Some(b.clone()),
+        (_, Resolved::Hole) => Some(a.clone()),
+        (Resolved::Variable(x), Resolved::Variable(y)) => (x == y).then(|| a.clone()),
         (
             Resolved::Con {
-                key: k1, args: a1, ..
+                key: k1,
+                head,
+                args: a1,
             },
             Resolved::Con {
                 key: k2, args: a2, ..
             },
-        ) => k1 == k2 && a1.len() == a2.len() && a1.iter().zip(a2).all(|(x, y)| same(x, y)),
+        ) => {
+            if k1 != k2 || a1.len() != a2.len() {
+                return None;
+            }
+            let args = a1
+                .iter()
+                .zip(a2)
+                .map(|(x, y)| merge(x, y, next))
+                .collect::<Option<Vec<_>>>()?;
+            let text = if &args == a1 {
+                a.text.clone()
+            } else if &args == a2 {
+                b.text.clone()
+            } else {
+                con_text(head, &args)
+            };
+            Some(ResolvedType {
+                text,
+                ty: Resolved::Con {
+                    key: k1.clone(),
+                    head: head.clone(),
+                    args,
+                },
+            })
+        }
         (
             Resolved::Function {
                 params: p1,
@@ -1230,31 +1412,65 @@ fn same(a: &ResolvedType, b: &ResolvedType) -> bool {
                 ret: r2,
             },
         ) => {
-            p1.len() == p2.len()
-                && p1.iter().zip(p2).all(|((_, x), (_, y))| same(x, y))
-                && same(r1, r2)
+            if p1.len() != p2.len() {
+                return None;
+            }
+            let params = p1
+                .iter()
+                .zip(p2)
+                .map(|((name, x), (_, y))| Some((name.clone(), merge(x, y, next)?)))
+                .collect::<Option<Vec<_>>>()?;
+            let ret = merge(r1, r2, next)?;
+            let same_as = |params_b: &[(Option<String>, ResolvedType)], ret_b: &ResolvedType| {
+                params.len() == params_b.len()
+                    && params.iter().zip(params_b).all(|((_, x), (_, y))| x == y)
+                    && &ret == ret_b
+            };
+            let text = if same_as(p1, r1) {
+                a.text.clone()
+            } else if same_as(p2, r2) {
+                b.text.clone()
+            } else {
+                function_text(&params, &ret)
+            };
+            Some(ResolvedType {
+                text,
+                ty: Resolved::Function {
+                    params,
+                    ret: Box::new(ret),
+                },
+            })
         }
-        (Resolved::Variable(_) | Resolved::Con { .. } | Resolved::Function { .. }, _) => false,
+        (Resolved::Variable(_) | Resolved::Con { .. } | Resolved::Function { .. }, _) => None,
     }
 }
 
-impl Matcher<'_, '_> {
+// 合い方の比べ方。小さいほうがよい（`exact`、書いた順、名前の一致の多さの順）。
+type Rank = (MatchKind, bool, std::cmp::Reverse<u32>);
+
+impl Matcher<'_, '_, '_> {
     // 候補の型 `c` に問い合わせの型 `q` を合わせる。再帰は `q` の深さで止まる。
-    fn unify<'q, 'c>(&mut self, c: &'c Ty, q: &'q ResolvedType, state: &mut State<'q, 'c>) -> bool {
+    fn unify<'c>(&mut self, c: &'c Ty, q: &ResolvedType, state: &mut State<'c>) -> bool {
         let c = base(c);
         if matches!(q.ty, Resolved::Hole) {
             state.holes.push(c);
             return true;
         }
         match c {
-            Ty::Param(index) => match state.bound.get(index) {
-                Some(Bound::Ty(bound)) => same(bound, q),
-                Some(Bound::Head(..)) => false,
-                None => {
-                    state.bound.insert(*index, Bound::Ty(q));
-                    true
+            Ty::Param(index) => {
+                let merged = match state.bound.get(index) {
+                    Some(Bound::Ty(bound)) => merge(bound, q, 0),
+                    Some(Bound::Head(..)) => None,
+                    None => Some(q.clone()),
+                };
+                match merged {
+                    Some(merged) => {
+                        state.bound.insert(*index, Bound::Ty(merged));
+                        true
+                    }
+                    None => false,
                 }
-            },
+            }
             Ty::App(index, cargs) => {
                 let Resolved::Con { key, head, args } = &q.ty else {
                     return false;
@@ -1268,7 +1484,7 @@ impl Matcher<'_, '_> {
                     None => {
                         state
                             .bound
-                            .insert(*index, Bound::Head(key.clone(), head.as_str()));
+                            .insert(*index, Bound::Head(key.clone(), head.clone()));
                     }
                 }
                 cargs.iter().zip(args).all(|(c, q)| self.unify(c, q, state))
@@ -1288,122 +1504,196 @@ impl Matcher<'_, '_> {
                 let Resolved::Function { params, ret } = &q.ty else {
                     return false;
                 };
-                if params.len() != function.params.len() {
-                    return false;
-                }
-                for ((name, q), (cname, c)) in params
-                    .iter()
-                    .zip(function.param_names.iter().zip(&function.params))
-                {
-                    if name.as_ref() == Some(cname) {
-                        state.names = state.names.saturating_add(1);
-                    }
-                    if !self.unify(c, q, state) {
-                        return false;
-                    }
-                }
-                self.unify(&function.ret, ret, state)
+                self.unify_function(function, params, ret, state)
             }
             Ty::Rigid { .. } | Ty::Refined(_) => false,
         }
     }
 
+    // 入れ子の関数の型を合わせる。引数は、[`MAX_NESTED_PERMUTED`] 個までなら全ての順を試し、一番よい合い方を
+    // 選ぶ（試す回数は候補ごとに [`NESTED_TRIALS`] まで）。書いた順と違う順で合わせたら `nested_reordered`。
+    fn unify_function<'c>(
+        &mut self,
+        function: &'c crate::types::FnTy,
+        params: &[(Option<String>, ResolvedType)],
+        ret: &ResolvedType,
+        state: &mut State<'c>,
+    ) -> bool {
+        let count = params.len();
+        if count != function.params.len() {
+            return false;
+        }
+        let identity: Vec<usize> = (0..count).collect();
+        let orders = self.orders;
+        let all = orders
+            .get(count)
+            .filter(|_| count <= MAX_NESTED_PERMUTED && self.trials > 0);
+        let orders: &[Vec<usize>] = all.map_or(std::slice::from_ref(&identity), Vec::as_slice);
+        let mut best: Option<(State<'c>, Rank)> = None;
+        for order in orders {
+            self.trials = self.trials.saturating_sub(1);
+            let mut trial = state.clone();
+            let mut ok = true;
+            for ((name, q), index) in params.iter().zip(order) {
+                let (Some(c), Some(cname)) = (
+                    function.params.get(*index),
+                    function.param_names.get(*index),
+                ) else {
+                    ok = false;
+                    break;
+                };
+                if name.as_ref() == Some(cname) {
+                    trial.names = trial.names.saturating_add(1);
+                }
+                if !self.unify(c, q, &mut trial) {
+                    ok = false;
+                    break;
+                }
+            }
+            if !ok || !self.unify(&function.ret, ret, &mut trial) {
+                continue;
+            }
+            if order.iter().enumerate().any(|(at, index)| at != *index) {
+                trial.nested_reordered = true;
+            }
+            let rank = (
+                kind_of(&trial),
+                trial.nested_reordered,
+                std::cmp::Reverse(trial.names),
+            );
+            if best.as_ref().is_none_or(|(_, current)| rank < *current) {
+                best = Some((trial, rank));
+            }
+        }
+        match best {
+            Some((found, _)) => {
+                *state = found;
+                true
+            }
+            None => false,
+        }
+    }
+
     // 候補の宣言の型に問い合わせを合わせ、一番よい合い方を返す。
-    fn best<'q, 'c>(
+    fn best<'c>(
         &mut self,
         scheme: &'c Scheme,
-        query: &'q ResolvedQuery,
+        query: &ResolvedQuery,
         pure: bool,
-    ) -> Option<(State<'q, 'c>, bool)> {
+    ) -> Option<(State<'c>, bool)> {
         if scheme.params.len() != query.params.len() {
             return None;
         }
         if pure && (!scheme.effects.names.is_empty() || !scheme.effects.failures.is_empty()) {
             return None;
         }
+        // 引数の順によらない検査を先にする: 候補のエフェクトの名前と、結果の型（何も当てていない状態で
+        // 合わなければ、当てた後でも合わない）
+        if let Some((names, _)) = &query.uses
+            && !self.names_fit(scheme, names)
+        {
+            return None;
+        }
+        self.trials = NESTED_TRIALS;
+        if !self.unify(&scheme.ret, &query.ret, &mut State::default()) {
+            return None;
+        }
         let count = scheme.params.len();
-        let orders: Vec<Vec<usize>> = if count <= MAX_PERMUTED {
-            permutations(count)
-        } else {
-            vec![(0..count).collect()]
-        };
-        let mut best: Option<(State<'q, 'c>, bool, (MatchKind, bool, u32))> = None;
+        let identity: Vec<usize> = (0..count).collect();
+        let orders = self.orders;
+        let orders: &[Vec<usize>] = orders
+            .get(count)
+            .filter(|_| count <= MAX_PERMUTED)
+            .map_or(std::slice::from_ref(&identity), Vec::as_slice);
+        let mut best: Option<(State<'c>, bool, Rank)> = None;
         for order in orders {
             let mut state = State::default();
-            let mut ok = true;
-            for ((name, q), index) in query.params.iter().zip(&order) {
-                let (Some(c), Some(cname)) =
-                    (scheme.params.get(*index), scheme.param_names.get(*index))
-                else {
-                    ok = false;
-                    break;
-                };
-                if name.as_ref() == Some(cname) {
-                    state.names = state.names.saturating_add(1);
-                }
-                if !self.unify(c, q, &mut state) {
-                    ok = false;
-                    break;
-                }
+            // 関数の型の引数は最後に合わせる（ほかの引数と結果の型で決まった型の変数で、入れ子の関数の型の
+            // 引数の順を選ぶため）
+            let pairs: Vec<(&(Option<String>, ResolvedType), usize)> =
+                query.params.iter().zip(order.iter().copied()).collect();
+            let (functions, others): (Vec<_>, Vec<_>) =
+                pairs.into_iter().partition(|(_, index)| {
+                    scheme
+                        .params
+                        .get(*index)
+                        .is_some_and(|c| matches!(base(c), Ty::Fn(_)))
+                });
+            let mut ok = self.pairs_fit(scheme, &others, &mut state)
+                && self.unify(&scheme.ret, &query.ret, &mut state)
+                && self.pairs_fit(scheme, &functions, &mut state);
+            if ok && let Some((_, failures)) = &query.uses {
+                ok = self.failures_fit(&scheme.effects.failures, failures, &mut state);
             }
-            if !ok || !self.unify(&scheme.ret, &query.ret, &mut state) {
+            if !ok {
                 continue;
             }
-            if let Some((names, failures)) = &query.uses
-                && !self.effects_fit(scheme, names, failures, &mut state)
-            {
-                continue;
-            }
-            let reordered = order.iter().enumerate().any(|(at, index)| at != *index);
-            let rank = (kind_of(&state), reordered, state.names);
-            let better = best.as_ref().is_none_or(|(_, _, current)| {
-                (rank.0, rank.1, std::cmp::Reverse(rank.2))
-                    < (current.0, current.1, std::cmp::Reverse(current.2))
-            });
-            if better {
+            let reordered =
+                state.nested_reordered || order.iter().enumerate().any(|(at, index)| at != *index);
+            let rank = (kind_of(&state), reordered, std::cmp::Reverse(state.names));
+            if best.as_ref().is_none_or(|(_, _, current)| rank < *current) {
                 best = Some((state, reordered, rank));
             }
         }
         best.map(|(state, reordered, _)| (state, reordered))
     }
 
-    // 候補のエフェクトが、問い合わせの `uses` に収まるか。候補のエフェクトの変数は空にできるので合う。
-    fn effects_fit<'q, 'c>(
+    // 問い合わせの引数と候補の引数の組を合わせる。
+    fn pairs_fit<'c>(
         &mut self,
         scheme: &'c Scheme,
-        names: &BTreeSet<EffectKey>,
-        failures: &'q [ResolvedType],
-        state: &mut State<'q, 'c>,
+        pairs: &[(&(Option<String>, ResolvedType), usize)],
+        state: &mut State<'c>,
     ) -> bool {
-        for name in &scheme.effects.names {
-            if !self
-                .keys
-                .effect(self.snapshot, name)
-                .is_some_and(|key| names.contains(&key))
-            {
+        for ((name, q), index) in pairs {
+            let (Some(c), Some(cname)) =
+                (scheme.params.get(*index), scheme.param_names.get(*index))
+            else {
                 return false;
+            };
+            if name.as_ref() == Some(cname) {
+                state.names = state.names.saturating_add(1);
             }
-        }
-        for failure in &scheme.effects.failures {
-            let mut fitted = false;
-            for q in failures {
-                let mut trial = state.clone();
-                if self.unify(failure, q, &mut trial) {
-                    *state = trial;
-                    fitted = true;
-                    break;
-                }
-            }
-            if !fitted {
+            if !self.unify(c, q, state) {
                 return false;
             }
         }
         true
     }
+
+    // 候補のエフェクトの名前が、問い合わせの `uses` に収まるか。候補のエフェクトの変数は空にできるので合う。
+    fn names_fit(&mut self, scheme: &Scheme, names: &BTreeSet<EffectKey>) -> bool {
+        scheme.effects.names.iter().all(|name| {
+            self.keys
+                .effect(self.snapshot, name)
+                .is_some_and(|key| names.contains(&key))
+        })
+    }
+
+    // 候補の `Fail` の失敗の型の全てが、問い合わせの `Fail` のどれかに合うか。合わせ方を後戻りして探す
+    // （再帰は候補の失敗の型の数で止まる）。
+    fn failures_fit<'c>(
+        &mut self,
+        failures: &'c [Ty],
+        query: &[ResolvedType],
+        state: &mut State<'c>,
+    ) -> bool {
+        let Some((first, rest)) = failures.split_first() else {
+            return true;
+        };
+        for q in query {
+            let mut trial = state.clone();
+            if self.unify(first, q, &mut trial) && self.failures_fit(rest, query, &mut trial) {
+                *state = trial;
+                return true;
+            }
+        }
+        false
+    }
 }
 
 // 候補の型の変数の全てに、問い合わせの型の変数を一対一に当てたときだけ `exact`。
-fn kind_of(state: &State<'_, '_>) -> MatchKind {
+fn kind_of(state: &State<'_>) -> MatchKind {
     let mut seen = BTreeSet::new();
     for bound in state.bound.values() {
         match bound {
@@ -1450,7 +1740,7 @@ fn permutations(count: usize) -> Vec<Vec<usize>> {
     out
 }
 
-// 探す対象の束縛の種類か（設計の問い 4 の規則 9）。
+// 探す対象の束縛の種類か（呼べる宣言。レコードは型の束縛が構成子を兼ねる）。
 fn searched(kind: BindingKind) -> bool {
     matches!(
         kind,
@@ -1459,7 +1749,44 @@ fn searched(kind: BindingKind) -> bool {
             | BindingKind::Method { .. }
             | BindingKind::Op { .. }
             | BindingKind::Ctor { .. }
+            | BindingKind::Record
     )
+}
+
+// `@opaque` の型の構成子か（レコードは型の束縛そのもの、data の構成子は親の型の束縛の印を見る）。
+fn opaque_constructor(resolved: &ResolveOutput, id: BindingId) -> bool {
+    let Some(binding) = resolved.bindings.get(id) else {
+        return false;
+    };
+    match binding.kind {
+        BindingKind::Record => binding.opaque,
+        BindingKind::Ctor { data, .. } => resolved
+            .bindings
+            .get(data)
+            .is_some_and(|parent| parent.opaque),
+        BindingKind::Fn
+        | BindingKind::BuiltinFn(_)
+        | BindingKind::ImplFn { .. }
+        | BindingKind::Const
+        | BindingKind::Data
+        | BindingKind::BuiltinType(_)
+        | BindingKind::Alias
+        | BindingKind::ExternalType
+        | BindingKind::Field { .. }
+        | BindingKind::Tester { .. }
+        | BindingKind::Trait
+        | BindingKind::Method { .. }
+        | BindingKind::Effect
+        | BindingKind::BuiltinEffect(_)
+        | BindingKind::Op { .. }
+        | BindingKind::Module(_)
+        | BindingKind::NamespaceRoot
+        | BindingKind::TypeParam { .. }
+        | BindingKind::EffectVar { .. }
+        | BindingKind::RangeParam { .. }
+        | BindingKind::Local(_)
+        | BindingKind::RefinementBinder => false,
+    }
 }
 
 /// 問い合わせに合う候補を、順位の順に返す。
@@ -1469,20 +1796,22 @@ pub fn search(
     scope: Scope,
     pure: bool,
 ) -> Vec<Found> {
-    let entries: Vec<&str> = snapshots
-        .iter()
-        .filter_map(|snapshot| snapshot.entry.as_deref())
-        .collect();
     let mut keys = Keys {
         snapshots,
         cache: BTreeMap::new(),
     };
-    // 宣言ごとに、そのファイルについて答えに使うプログラムの束縛を選ぶ
+    // 引数の数ごとの並べ替えの表は一度だけ作る
+    let orders: Vec<Vec<Vec<usize>>> = (0..=MAX_PERMUTED.max(MAX_NESTED_PERMUTED))
+        .map(permutations)
+        .collect();
+    // 宣言ごとに、その宣言について答えに使うプログラムの束縛を選ぶ（名前の形の対象と同じ選び方）
     let mut chosen: BTreeMap<DeclKey, Candidate> = BTreeMap::new();
+    let mut preferred: BTreeMap<String, Option<usize>> = BTreeMap::new();
     for (index, snapshot) in snapshots.iter().enumerate() {
         let Some((modules, resolved, types)) = tables(snapshot) else {
             continue;
         };
+        let files = file_keys(snapshot);
         for (id, binding) in resolved.bindings.iter() {
             if !searched(binding.kind) || types.decl_types.get(id).is_none() {
                 continue;
@@ -1495,19 +1824,31 @@ pub fn search(
                 ModuleKind::Prelude | ModuleKind::Stdlib | ModuleKind::Package => false,
                 ModuleKind::Config | ModuleKind::PackageConfig => continue,
             };
-            if !workspace && (scope == Scope::Workspace || !binding.public || binding.package) {
+            if !workspace
+                && (scope == Scope::Workspace
+                    || !binding.public
+                    || binding.package
+                    || opaque_constructor(resolved, id))
+            {
                 continue;
             }
-            let Some(candidate) = binding_candidate(snapshots, index, id) else {
+            let Some(candidate) =
+                binding_candidate_in(snapshots, index, id, |file| files.get(&file).copied())
+            else {
                 continue;
             };
-            let Some(place) = keys.decl(index, id) else {
+            let Some(place) = keys.decl_of(index, id, &candidate) else {
                 continue;
             };
-            let module_file = !entries.contains(&candidate.key.as_str());
-            let preferred = program_for_file(snapshots, &candidate.key, module_file)
-                .is_some_and(|program| std::ptr::eq(program, snapshot));
-            if preferred || !chosen.contains_key(&place) {
+            let program = *preferred.entry(candidate.key.clone()).or_insert_with(|| {
+                program_for_declaration(snapshots, &candidate.key).and_then(|program| {
+                    snapshots
+                        .iter()
+                        .position(|other| std::ptr::eq(other, program))
+                })
+            });
+            let is_preferred = program == Some(index);
+            if is_preferred || !chosen.contains_key(&place) {
                 chosen.insert(place, candidate);
             }
         }
@@ -1523,20 +1864,34 @@ pub fn search(
         let mut matcher = Matcher {
             keys: &mut keys,
             snapshot: candidate.snapshot,
+            orders: &orders,
+            trials: NESTED_TRIALS,
         };
         let Some((state, reordered)) = matcher.best(scheme, query, pure) else {
             continue;
         };
         let kind = kind_of(&state);
+        // 穴に合った候補の型は、候補の型の変数を当てた型で示す（当てていない変数は候補の名前のまま）
+        let shown_params: Vec<String> = scheme
+            .type_params
+            .iter()
+            .enumerate()
+            .map(|(index, param)| {
+                match u32::try_from(index)
+                    .ok()
+                    .and_then(|index| state.bound.get(&index))
+                {
+                    Some(Bound::Ty(ty)) => ty.text.clone(),
+                    Some(Bound::Head(_, head)) => head.clone(),
+                    None => param.name.clone(),
+                }
+            })
+            .collect();
         let names = TyNames {
             bindings: &resolved.bindings,
             adts: &types.adts,
             effects: &types.effects,
-            type_params: &scheme
-                .type_params
-                .iter()
-                .map(|param| param.name.clone())
-                .collect::<Vec<_>>(),
+            type_params: &shown_params,
             effect_params: &scheme.effect_params,
             range_params: &[],
             clause_ranges: &[],
@@ -1553,7 +1908,7 @@ pub fn search(
                     .map_or_else(|| format!("T{index}"), |param| param.name.clone()),
                 ty: match bound {
                     Bound::Ty(ty) => ty.text.clone(),
-                    Bound::Head(_, head) => (*head).to_owned(),
+                    Bound::Head(_, head) => head.clone(),
                 },
             })
             .collect();

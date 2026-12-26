@@ -1,0 +1,3 @@
+/// Adds two numbers in a component.
+@external("wasm", "wasm/x.wasm", "add")
+public function add(a: Integer, b: Integer) -> Integer

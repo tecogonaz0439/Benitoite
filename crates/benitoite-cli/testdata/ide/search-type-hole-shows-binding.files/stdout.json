@@ -1,0 +1,129 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideSearchType",
+  "messages": [],
+  "page": {
+    "limit": 3,
+    "offset": 0,
+    "total": 2,
+    "truncated": false
+  },
+  "results": [
+    {
+      "match": {
+        "kind": "exact",
+        "reordered": false,
+        "substitution": [
+          {
+            "type": "Integer",
+            "variable": "_"
+          }
+        ]
+      },
+      "score": 2203318222848,
+      "signature": "public function at[T](xs: List[T], i: Integer{k | 0 <= k and k < List.length(xs)}) -> T",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Returns the element at a statically checked zero-based index.",
+        "effects": [],
+        "file": "Benitoite/List.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 19,
+            "line": 171,
+            "offset": 7031
+          },
+          "file": "Benitoite/List.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 171,
+            "offset": 7029
+          }
+        },
+        "module": "Benitoite.List",
+        "name": "at",
+        "opaque": false,
+        "position": "Benitoite/List.bnt:171:17",
+        "qualifiedName": "Benitoite.List.at",
+        "signature": "public function at[T](xs: List[T], i: Integer{k | 0 <= k and k < List.length(xs)}) -> T",
+        "visibility": "public"
+      }
+    },
+    {
+      "match": {
+        "kind": "instantiated",
+        "reordered": true,
+        "substitution": [
+          {
+            "type": "A",
+            "variable": "T"
+          },
+          {
+            "type": "List[A]",
+            "variable": "U"
+          },
+          {
+            "type": "A",
+            "variable": "_"
+          }
+        ]
+      },
+      "score": 1099511627776,
+      "signature": "public function first[T, U](a: T, b: U) -> T",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Gives the first of a pair.",
+        "effects": [],
+        "file": "Lib/Kit.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 22,
+            "line": 51,
+            "offset": 1031
+          },
+          "file": "Lib/Kit.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 51,
+            "offset": 1026
+          }
+        },
+        "module": "Lib.Kit",
+        "name": "first",
+        "opaque": false,
+        "position": "Lib/Kit.bnt:51:17",
+        "qualifiedName": "Lib.Kit.first",
+        "signature": "public function first[T, U](a: T, b: U) -> T",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "function[A](List[A], _) -> A",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

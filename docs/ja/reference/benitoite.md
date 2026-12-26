@@ -1,6 +1,6 @@
 # Benitoite 言語リファレンス
 
-> この文書は、[英語版](../../reference/benitoite.md)（`docs/reference/benitoite.md`）の日本語の訳である。訳の元: 英語版 `docs/reference/benitoite.md`（blob `fdda68a8648e83367aabbffb661afc243785a0ba`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../reference/benitoite.md)（`docs/reference/benitoite.md`）の日本語の訳である。訳の元: 英語版 `docs/reference/benitoite.md`（blob `9f8f5b8708c1d0110c70a3c6cab153cc30b86dbf`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 <!--
 このファイルのコードの例の検査の方法（crates/benitoite-cli/tests/reference_examples.rs）:
@@ -230,6 +230,7 @@ benitoite run --profiler-output=p.folded --profiler-format=folded main.bnt
     "ideDiagnostics": [1],
     "ideEffects": [1],
     "ideObligations": [1],
+    "ideSearchType": [1],
     "ideRename": [1]
   },
   "loaderEnvironment": {

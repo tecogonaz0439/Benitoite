@@ -1,0 +1,2 @@
+Lib.Kit.code: public function code(n: Integer) -> Integer uses Failure.Fail[Integer]    exact
+Lib.Kit.Measure.size: function size(x: T) -> Integer    instantiated: T = Integer

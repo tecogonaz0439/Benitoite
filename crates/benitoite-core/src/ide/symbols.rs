@@ -275,11 +275,38 @@ pub fn binding_candidate(
     binding: BindingId,
 ) -> Option<Candidate> {
     let snapshot = snapshots.get(index)?;
+    binding_candidate_in(snapshots, index, binding, |file| {
+        snapshot
+            .files
+            .iter()
+            .find(|(_, other)| **other == file)
+            .map(|(key, _)| key.as_str())
+    })
+}
+
+/// プログラム一つのファイルの番号から鍵を引く表。[`binding_candidate_in`] に渡し、束縛ごとに
+/// ファイルの一覧をたどらないようにする。
+pub(super) fn file_keys(snapshot: &Snapshot) -> BTreeMap<FileId, &str> {
+    snapshot
+        .files
+        .iter()
+        .map(|(key, file)| (*file, key.as_str()))
+        .collect()
+}
+
+/// [`binding_candidate`] と同じ候補を、ファイルの鍵の引き方 `key_of_file` を使って作る。
+pub(super) fn binding_candidate_in<'k>(
+    snapshots: &[Snapshot],
+    index: usize,
+    binding: BindingId,
+    key_of_file: impl Fn(FileId) -> Option<&'k str>,
+) -> Option<Candidate> {
+    let snapshot = snapshots.get(index)?;
     let (_, resolved) = tables(snapshot)?;
     let found = resolved.bindings.get(binding)?;
     let file = found.module.file();
-    let file_key = match snapshot.files.iter().find(|(_, other)| **other == file) {
-        Some((key, _)) => key.clone(),
+    let file_key = match key_of_file(file) {
+        Some(key) => key.to_owned(),
         // 依存のパッケージのファイルは名前と位置の対象を引く表に無いので、読んだファイルの鍵から作る。
         // 鍵は宣言を一つに数えるためだけに使い、表示しない（依存の根の絶対のパスを含む）
         None => match snapshot.keys.get(&file)? {
@@ -718,6 +745,55 @@ impl TypeNames {
             names.entry(id).or_default().push(name);
         }
         Self { names }
+    }
+
+    /// [`TypeNames::new`] に、依存のパッケージの公開の宣言（`public(package)` でないもの）を
+    /// モジュールの名前で引ける形で加えた表。`search-type` の問い合わせの型とエフェクトの名前に使う
+    /// （依存の型も探す範囲に入るため）。
+    pub(super) fn with_packages(modules: &ModuleTable, resolved: &ResolveOutput) -> Self {
+        let mut table = Self::new(modules, resolved);
+        for (id, binding) in resolved.bindings.iter() {
+            let Some(module) = modules.get(binding.module) else {
+                continue;
+            };
+            if module.kind != ModuleKind::Package || !binding.public || binding.package {
+                continue;
+            }
+            let Some((decl, _)) = decl_path(resolved, id, 0) else {
+                continue;
+            };
+            table.names.entry(id).or_default().push(QualifiedName {
+                module: module.name.0.clone(),
+                decl,
+                stdlib: false,
+                unofficial: false,
+                prelude: false,
+                top_level: false,
+                type_like: false,
+                prelude_type: false,
+                module_only: false,
+            });
+        }
+        table
+    }
+
+    /// 書いた型の名前の段 `written` が束縛 `id` をどう指すか。完全な名前（修飾しない標準ライブラリの型を
+    /// 含む）なら `Some(true)`、モジュールの名前を最後の段だけにした字面なら `Some(false)`、指さなければ
+    /// `None`。名前の形の対象と同じく、完全な名前の当たりがあれば短い字面の当たりを捨てるために使う。
+    pub(super) fn matched(&self, id: BindingId, written: &[String]) -> Option<bool> {
+        let forms = self.names.get(&id)?;
+        let mut short = false;
+        for form in forms {
+            match form.matches(written) {
+                Match::Exact => return Some(true),
+                Match::Short => short = true,
+                Match::No => {}
+            }
+            if form.prelude_type && form.decl == written {
+                return Some(true);
+            }
+        }
+        short.then_some(false)
     }
 
     /// 書いた型の名前の段 `written` が束縛 `id` を指すか。名前の形の決まりに加えて、型の位置で修飾せずに

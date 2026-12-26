@@ -16,7 +16,7 @@ benitoite ide <operation> [options] [arguments...]
 | `diagnostics [<path>...]` | Check the whole workspace, including module files and test files that `check` cannot check on their own |
 | `effects [<target>] [--effect=<name>] [--depth=<n>]` | Find the calls that bring each effect into a function (`main` of `main.bnt` when no target is given) |
 | `obligations <target> [--failed]` | List the refinement obligations of a function, position, or file with their facts and verdicts, when investigating E0474 or E0475 |
-| `search-type '<query>' [--scope=workspace\|all] [--pure]` | Find functions, methods, effect operations, and constructors by type, such as `function[T](List[T]) -> Option[T]`; the argument order does not matter, aliases are expanded, and `_` matches any type |
+| `search-type '<query>' [--scope=workspace\|all] [--pure]` | Find functions, methods, effect operations, and constructors by type, such as `function[T](List[T]) -> Option[T]`; the argument order does not matter, aliases are expanded, `_` matches any type, and `uses Console.Write` after the result keeps the functions whose effects are within the set. The standard library is searched only in the modules that the workspace reads, so an empty answer does not mean that a module the workspace does not import has no such function |
 | `rename <target> <new-name> [--apply] [--expect=<preview-id>]` | Rename a binding everywhere in the workspace |
 
 Every operation accepts `--root=<dir>` (the workspace root; default: the working directory) and `--format=text|json`. `references`, `doc`, `obligations`, `search-type`, and `diagnostics` accept `--limit=<n>` (default 100) and `--offset=<n>`. Value options need `=`. `benitoite ide --help` lists the operations, and `benitoite ide <operation> --help` shows the options of one operation.
@@ -92,12 +92,12 @@ When a program in the workspace stops at an error, `ide` answers from the stages
 
 ## Reports
 
-`--format=json` writes one JSON object with `schemaVersion: 1`, `kind` (the format name), `producer`, `status`, `complete`, `stage`, `workspace`, `target`, `results`, `summary`, `page`, `diagnostics`, and `messages`. The format names are `ideOutline`, `ideDefinition`, `ideReferences`, `ideHover`, `ideDoc`, `ideDiagnostics`, `ideEffects`, `ideObligations`, and `ideRename`, each with version `[1]` in `formats` of `benitoite --version=json`; require the one you read. A usage error has `kind: "ideUsage"` when the operation is unknown.
+`--format=json` writes one JSON object with `schemaVersion: 1`, `kind` (the format name), `producer`, `status`, `complete`, `stage`, `workspace`, `target`, `results`, `summary`, `page`, `diagnostics`, and `messages`. The format names are `ideOutline`, `ideDefinition`, `ideReferences`, `ideHover`, `ideDoc`, `ideDiagnostics`, `ideEffects`, `ideObligations`, `ideSearchType`, and `ideRename`, each with version `[1]` in `formats` of `benitoite --version=json`; require the one you read. A usage error has `kind: "ideUsage"` when the operation is unknown.
 
 | `status` | Meaning | Exit status |
 |---|---|---|
 | `ok` | Answered; the results may be empty | 0 |
-| `queryError` | The target was not found or not unique, or the rename was refused | 2 |
+| `queryError` | The target was not found or not unique, the type query of `search-type` cannot be read, or the rename was refused | 2 |
 | `checkError` | Checking stopped before the stage that the answer needs | 2 |
 | `usageError` | The command line is wrong | 2 |
 | `internalError` | An internal error of `benitoite` | 3 |
@@ -111,6 +111,7 @@ Errors and warnings of `ide` itself are not diagnostic codes. They are in `messa
 | `ambiguous` | Several declarations match; pass one of the listed positions |
 | `noNameAtPosition` | No name at the position; the names on the line are listed |
 | `fileNotInWorkspace` | The file of a position target is not in the workspace |
+| `invalidTypeQuery` | The query of `search-type` is not a function type it reads; the message gives the column in the query |
 | `invalidName` | The new name breaks the case rule or is a keyword |
 | `unrenamable` | The binding cannot be renamed; `reason` and `help` say why and what to do instead |
 | `postCheckFailed` | The renamed workspace would fail the check or gain warnings; the diagnostics show the rewritten sources |

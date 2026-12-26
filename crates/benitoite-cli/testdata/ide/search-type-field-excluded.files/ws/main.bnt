@@ -1,0 +1,6 @@
+import Lib.Kit
+
+function main() -> Unit
+  bind _ <- Kit.first(a: 1, b: "x")
+  ()
+end function

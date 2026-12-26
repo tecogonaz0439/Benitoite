@@ -69,11 +69,29 @@ const PAGE_OPTIONS: &str = "  --limit=<n>               results to show (default
   --offset=<n>              results to skip (default: 0)
 ";
 
+const TARGET_NOTE: &str = "<target> is a position (path:line:column or path:line) or a name (Lib.Price.total, List.map).\n";
+
+const QUERY_NOTE: &str = "<query> is a function type such as 'function[T](List[T]) -> Option[T]'; parameter names may be left out, `_` matches any type, and `uses` narrows the results by effects.\n";
+
 const NOTES: &str = "\
-<target> is a position (path:line:column or path:line) or a name (Lib.Price.total, List.map).
 The workspace is the `.bnt` files under the root, collected as `benitoite test` collects a directory.
 `ide` does not run the program; only `rename --apply` writes files.
 ";
+
+// 使い方の行に `<target>` を書く操作か。
+fn takes_target(operation: Operation) -> bool {
+    match operation {
+        Operation::Definition
+        | Operation::References
+        | Operation::Hover
+        | Operation::Effects
+        | Operation::Obligations
+        | Operation::Rename => true,
+        Operation::Outline | Operation::Doc | Operation::Diagnostics | Operation::SearchType => {
+            false
+        }
+    }
+}
 
 /// 使い方の文。`operation` が分かればその操作の使い方、分からなければ全ての操作の一覧。
 pub fn usage(operation: Option<Operation>) -> String {
@@ -83,6 +101,12 @@ pub fn usage(operation: Option<Operation>) -> String {
             out.push_str("  benitoite ide ");
             out.push_str(usage_line(operation));
             out.push_str("\n\n");
+            if takes_target(operation) {
+                out.push_str(TARGET_NOTE);
+            }
+            if operation == Operation::SearchType {
+                out.push_str(QUERY_NOTE);
+            }
             out.push_str(NOTES);
             out.push_str("\nOptions:\n");
             out.push_str(COMMON_OPTIONS);
@@ -98,6 +122,8 @@ pub fn usage(operation: Option<Operation>) -> String {
                 out.push('\n');
             }
             out.push('\n');
+            out.push_str(TARGET_NOTE);
+            out.push_str(QUERY_NOTE);
             out.push_str(NOTES);
             out.push_str(
                 "`benitoite ide <operation> --help` shows the options of one operation.\n",

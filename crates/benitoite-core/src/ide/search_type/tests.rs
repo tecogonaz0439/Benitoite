@@ -307,3 +307,140 @@ fn search_expands_aliases_declared_in_modules() {
         .collect();
     assert_eq!(found, ["Lib.Price.total"], "{resolved:?}");
 }
+
+#[test]
+fn queries_skip_integer_ranges_and_reject_lowercase_variables() {
+    let query =
+        parse_query("function(Integer) -> Unit uses Http.Connect[\"api.example.com\", 443..443]")
+            .unwrap();
+    let uses = query.uses.unwrap();
+    assert_eq!(uses.len(), 1);
+    assert!(uses[0].args.is_empty());
+    assert_eq!(
+        error("function[t](t) -> t"),
+        (
+            10,
+            "a type variable starts with an uppercase letter, so `t` cannot be one".to_owned()
+        )
+    );
+}
+
+fn single(text: &str) -> Vec<Snapshot> {
+    let (spec, fs) = memory_entry_with_form(&[("main.bnt", text.as_bytes())], EntryForm::Project);
+    let request = CheckRequest {
+        ide: true,
+        ..CheckRequest::without_overrides(CheckOptions {
+            require_main: false,
+            deny_warnings: false,
+        })
+    };
+    let result = check_reachable_with_details(&spec, &fs, request).0;
+    vec![Snapshot::new(Some("main.bnt".to_owned()), result)]
+}
+
+fn substitution(snapshots: &[Snapshot], query: &str) -> Vec<Vec<(String, String)>> {
+    let resolved = resolve_query(snapshots, &parse_query(query).unwrap()).unwrap();
+    search(snapshots, &resolved, Scope::Workspace, false)
+        .into_iter()
+        .map(|found| {
+            found
+                .substitution
+                .into_iter()
+                .map(|entry| (entry.variable, entry.ty))
+                .collect()
+        })
+        .collect()
+}
+
+#[test]
+fn holes_bound_to_a_variable_are_filled_by_later_types() {
+    let snapshots = single(
+        "function both[T](a: T, b: T) -> T
+  return a
+end function
+",
+    );
+    // 一つの型の変数に当てた `List[_]` は `List[Integer]` で埋まり、`List[String]` とは合わない（順によらない）
+    assert!(
+        substitution(
+            &snapshots,
+            "function(List[_], List[Integer]) -> List[String]"
+        )
+        .is_empty()
+    );
+    assert!(
+        substitution(
+            &snapshots,
+            "function(List[Integer], List[_]) -> List[String]"
+        )
+        .is_empty()
+    );
+    assert_eq!(
+        substitution(
+            &snapshots,
+            "function(List[_], List[Integer]) -> List[Integer]"
+        ),
+        [vec![("T".to_owned(), "List[Integer]".to_owned())]]
+    );
+    // 穴に合った候補の型の変数は、当てた型で示す
+    assert_eq!(
+        substitution(&snapshots, "function(_, Integer) -> Integer"),
+        [vec![
+            ("T".to_owned(), "Integer".to_owned()),
+            ("_".to_owned(), "Integer".to_owned())
+        ]]
+    );
+}
+
+#[test]
+fn nested_function_parameters_match_in_any_order() {
+    let snapshots = single(
+        "function apply[A, B](x: A, y: B, f: function(left: A, right: B) -> A) -> A
+  return f(left: x, right: y)
+end function
+",
+    );
+    assert_eq!(
+        answers(
+            &snapshots,
+            "function(Integer, String, function(Integer, String) -> Integer) -> Integer",
+            Scope::Workspace
+        ),
+        [("apply".to_owned(), MatchKind::Instantiated, false)]
+    );
+    // 入れ子の関数の型の引数だけを入れ替えても、`reordered` になる
+    assert_eq!(
+        answers(
+            &snapshots,
+            "function(Integer, String, function(String, Integer) -> Integer) -> Integer",
+            Scope::Workspace
+        ),
+        [("apply".to_owned(), MatchKind::Instantiated, true)]
+    );
+}
+
+#[test]
+fn alias_and_effect_type_arguments_are_counted() {
+    let snapshots = single(
+        "type Prices = List[Integer]
+
+function total(prices: Prices) -> Integer
+  return 0
+end function
+",
+    );
+    let error = resolve_query(
+        &snapshots,
+        &parse_query("function(Prices[String]) -> Integer").unwrap(),
+    )
+    .unwrap_err();
+    assert_eq!(
+        error,
+        NameError::Arguments {
+            written: "Prices".to_owned(),
+            column: 10,
+            expected: 0,
+            found: 1
+        }
+    );
+}

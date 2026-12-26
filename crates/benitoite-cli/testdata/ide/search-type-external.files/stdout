@@ -1,0 +1,2 @@
+Lib.Native.add: public function add(a: Integer, b: Integer) -> Integer    exact
+Lib.Kit.first: public function first[T, U](a: T, b: U) -> T    instantiated: T = Integer, U = Integer

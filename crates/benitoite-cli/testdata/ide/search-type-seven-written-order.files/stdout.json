@@ -1,0 +1,74 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideSearchType",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "match": {
+        "kind": "exact",
+        "reordered": false,
+        "substitution": []
+      },
+      "score": 2203318222848,
+      "signature": "public function seven(a: Integer, b: Integer, c: Integer, d: Integer, e: Integer, f: Integer, g: String) -> Integer",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Adds seven numbers.",
+        "effects": [],
+        "file": "Lib/Kit.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 22,
+            "line": 46,
+            "offset": 839
+          },
+          "file": "Lib/Kit.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 46,
+            "offset": 834
+          }
+        },
+        "module": "Lib.Kit",
+        "name": "seven",
+        "opaque": false,
+        "position": "Lib/Kit.bnt:46:17",
+        "qualifiedName": "Lib.Kit.seven",
+        "signature": "public function seven(a: Integer, b: Integer, c: Integer, d: Integer, e: Integer, f: Integer, g: String) -> Integer",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "function(Integer, Integer, Integer, Integer, Integer, Integer, String) -> Integer",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

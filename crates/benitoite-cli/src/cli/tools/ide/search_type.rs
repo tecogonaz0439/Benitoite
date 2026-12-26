@@ -10,7 +10,7 @@ use benitoite_core::ide::search_type::{
     self as search, Found, NameError, Scope, any_typechecked, parse_query, resolve_query,
 };
 use benitoite_core::ide::symbols::symbol_name;
-use benitoite_core::ide::{Message, MessageKind, Related, Status};
+use benitoite_core::ide::{Message, MessageKind, Related, Stage, Status};
 use serde_json::{Value, json};
 
 use crate::cli::CliEnv;
@@ -38,6 +38,16 @@ pub mod text {
     pub const PAGE: &str =
         "showing {shown} of {total} results; write `--offset={next}` for the rest\n";
     pub const NONE: &str = "(none)";
+    pub const ARGUMENTS: &str =
+        "`{name}` at column {column} of the type query takes {expected}, but {found} written";
+    pub const NO_ARGUMENTS: &str = "no type arguments";
+    pub const ONE_ARGUMENT: &str = "1 type argument";
+    pub const MANY_ARGUMENTS: &str = "{count} type arguments";
+    pub const ONE_WRITTEN: &str = "1 is";
+    pub const MANY_WRITTEN: &str = "{count} are";
+    /// 型検査まで進まなかったか、誤りで止まったプログラムがあるときの行
+    pub const INCOMPLETE_ONE: &str = "note: 1 program stopped before the last stage (earliest: `{stage}`), so the results may be incomplete\n";
+    pub const INCOMPLETE_MANY: &str = "note: {count} of {programs} programs stopped before the last stage (earliest: `{stage}`), so the results may be incomplete\n";
 }
 
 /// `search-type` を実行し、終了状態を返す。
@@ -82,25 +92,31 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
             ),
         );
     }
-    if !any_typechecked(&checked.snapshots) {
+    // `.bnt` のファイルも `package.bnt` も無いワークスペースは、探す宣言が無いので空の答えにする
+    // （ほかの操作と同じく `stage: "checked"`・`complete: true`）
+    if !checked.snapshots.is_empty() && !any_typechecked(&checked.snapshots) {
         let mut message = Message::new(MessageKind::CheckStopped, text::UNCHECKED.to_owned());
         message.help.push(super::text::UNRESOLVED_HELP.to_owned());
         return failure(Status::CheckError, message);
     }
-    let resolved = match resolve_query(&checked.snapshots, &parsed) {
-        Ok(resolved) => resolved,
-        Err(error) => return failure(Status::QueryError, name_message(&checked, &error)),
-    };
-    let scope = if args
-        .values
-        .get("--scope")
-        .is_some_and(|scope| scope == "workspace")
-    {
-        Scope::Workspace
+    let found = if checked.snapshots.is_empty() {
+        Vec::new()
     } else {
-        Scope::All
+        let resolved = match resolve_query(&checked.snapshots, &parsed) {
+            Ok(resolved) => resolved,
+            Err(error) => return failure(Status::QueryError, name_message(&checked, &error)),
+        };
+        let scope = if args
+            .values
+            .get("--scope")
+            .is_some_and(|scope| scope == "workspace")
+        {
+            Scope::Workspace
+        } else {
+            Scope::All
+        };
+        search::search(&checked.snapshots, &resolved, scope, pure)
     };
-    let found = search::search(&checked.snapshots, &resolved, scope, pure);
     let (stage, complete) = checked.stage();
     let messages = checked.messages();
     let (page, items) = query::page(args, &found);
@@ -143,6 +159,24 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
                         .replace("{shown}", &shown.to_string())
                         .replace("{total}", &found.len().to_string())
                         .replace("{next}", &next.to_string()),
+                );
+            }
+            // 結果が空でも、宣言が無いとは限らないことを示す（`diagnostics` の注記と同じ形）
+            if !complete {
+                let stopped = checked
+                    .snapshots
+                    .iter()
+                    .filter(|snapshot| snapshot.stage() != Stage::Checked)
+                    .count();
+                out.push_str(
+                    &if checked.snapshots.len() == 1 {
+                        text::INCOMPLETE_ONE
+                    } else {
+                        text::INCOMPLETE_MANY
+                    }
+                    .replace("{count}", &stopped.to_string())
+                    .replace("{programs}", &checked.snapshots.len().to_string())
+                    .replace("{stage}", stage.as_str()),
                 );
             }
             query::write_messages(env, &messages);
@@ -198,6 +232,34 @@ fn name_message(checked: &Checked, error: &NameError) -> Message {
                 .collect();
             message
         }
+        NameError::Arguments {
+            written,
+            column,
+            expected,
+            found,
+        } => {
+            let count = |count: usize, one: &str, many: &str| {
+                if count == 1 { one } else { many }.replace("{count}", &count.to_string())
+            };
+            let expected = if *expected == 0 {
+                text::NO_ARGUMENTS.to_owned()
+            } else {
+                count(*expected, text::ONE_ARGUMENT, text::MANY_ARGUMENTS)
+            };
+            let mut message = Message::new(
+                MessageKind::InvalidTypeQuery,
+                text::ARGUMENTS
+                    .replace("{name}", written)
+                    .replace("{column}", &column.to_string())
+                    .replace("{expected}", &expected)
+                    .replace(
+                        "{found}",
+                        &count(*found, text::ONE_WRITTEN, text::MANY_WRITTEN),
+                    ),
+            );
+            message.help.push(text::QUERY_HELP.to_owned());
+            message
+        }
     }
 }
 
@@ -227,8 +289,16 @@ fn match_text(found: &Found) -> String {
 fn found_text(checked: &Checked, found: &Found) -> String {
     let name = symbol_name(&checked.snapshots, &found.candidate)
         .map_or_else(String::new, |name| name.qualified);
+    // レコードの署名は欄を並べた宣言の全体なので、テキストの一行には頭の行だけを示す（JSON は全体）
     let signature = symbol(&checked.snapshots, &found.candidate)
-        .and_then(|found| found.signature)
+        .and_then(|found| {
+            let signature = found.signature?;
+            Some(if found.kind == "record" {
+                signature.lines().next().unwrap_or_default().to_owned()
+            } else {
+                signature
+            })
+        })
         .map_or_else(
             || text::NONE.to_owned(),
             |signature| signature.split_whitespace().collect::<Vec<_>>().join(" "),

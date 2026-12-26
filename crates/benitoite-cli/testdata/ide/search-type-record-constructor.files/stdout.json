@@ -1,0 +1,74 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideSearchType",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "match": {
+        "kind": "exact",
+        "reordered": false,
+        "substitution": []
+      },
+      "score": 2203318222848,
+      "signature": "public record Point\n  x: Integer\n  y: Integer\nend record",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "A point.",
+        "effects": null,
+        "file": "Lib/Kit.bnt",
+        "kind": "record",
+        "location": {
+          "end": {
+            "column": 20,
+            "line": 7,
+            "offset": 169
+          },
+          "file": "Lib/Kit.bnt",
+          "label": "",
+          "start": {
+            "column": 15,
+            "line": 7,
+            "offset": 164
+          }
+        },
+        "module": "Lib.Kit",
+        "name": "Point",
+        "opaque": false,
+        "position": "Lib/Kit.bnt:7:15",
+        "qualifiedName": "Lib.Kit.Point",
+        "signature": "public record Point\n  x: Integer\n  y: Integer\nend record",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "function(Integer, Integer) -> Point",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

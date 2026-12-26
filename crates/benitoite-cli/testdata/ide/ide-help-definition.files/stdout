@@ -1,0 +1,12 @@
+Usage:
+  benitoite ide definition <target> [--context=<n>] [--full]
+
+<target> is a position (path:line:column or path:line) or a name (Lib.Price.total, List.map).
+The workspace is the `.bnt` files under the root, collected as `benitoite test` collects a directory.
+`ide` does not run the program; only `rename --apply` writes files.
+
+Options:
+  --root=<dir>              workspace root (default: the working directory)
+  --format=text|json        output format (default: text)
+  --context=<n>             add <n> lines before and after the declaration
+  --full                    show every line of the declaration

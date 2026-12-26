@@ -1,0 +1,120 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideSearchType",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 2,
+    "truncated": false
+  },
+  "results": [
+    {
+      "match": {
+        "kind": "exact",
+        "reordered": false,
+        "substitution": []
+      },
+      "score": 2203318222848,
+      "signature": "public function add(a: Integer, b: Integer) -> Integer",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Adds two numbers in a component.",
+        "effects": [],
+        "file": "Lib/Native.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 20,
+            "line": 3,
+            "offset": 96
+          },
+          "file": "Lib/Native.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 3,
+            "offset": 93
+          }
+        },
+        "module": "Lib.Native",
+        "name": "add",
+        "opaque": false,
+        "position": "Lib/Native.bnt:3:17",
+        "qualifiedName": "Lib.Native.add",
+        "signature": "public function add(a: Integer, b: Integer) -> Integer",
+        "visibility": "public"
+      }
+    },
+    {
+      "match": {
+        "kind": "instantiated",
+        "reordered": false,
+        "substitution": [
+          {
+            "type": "Integer",
+            "variable": "T"
+          },
+          {
+            "type": "Integer",
+            "variable": "U"
+          }
+        ]
+      },
+      "score": 1103806595072,
+      "signature": "public function first[T, U](a: T, b: U) -> T",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Gives the first of a pair.",
+        "effects": [],
+        "file": "Lib/Kit.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 22,
+            "line": 51,
+            "offset": 1031
+          },
+          "file": "Lib/Kit.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 51,
+            "offset": 1026
+          }
+        },
+        "module": "Lib.Kit",
+        "name": "first",
+        "opaque": false,
+        "position": "Lib/Kit.bnt:51:17",
+        "qualifiedName": "Lib.Kit.first",
+        "signature": "public function first[T, U](a: T, b: U) -> T",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "function(Integer, Integer) -> Integer",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideSearchType",
+  "messages": [],
+  "page": {
+    "limit": 1,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "match": {
+        "kind": "instantiated",
+        "reordered": false,
+        "substitution": [
+          {
+            "type": "Words.Key",
+            "variable": "T"
+          },
+          {
+            "type": "Integer",
+            "variable": "E"
+          }
+        ]
+      },
+      "score": 1103806595072,
+      "signature": "Failure.raise[T, E]: function(error: E) -> T uses Failure.Fail[E]",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [
+          "Failure.Fail[E]"
+        ],
+        "file": "Benitoite/Failure.bnt",
+        "kind": "operation",
+        "location": null,
+        "module": "Benitoite.Unofficial.Failure",
+        "name": "raise",
+        "opaque": false,
+        "position": null,
+        "qualifiedName": "Benitoite.Unofficial.Failure.raise",
+        "signature": "Failure.raise[T, E]: function(error: E) -> T uses Failure.Fail[E]",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "function(Integer) -> Words.Key",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideSearchType",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 2,
+    "truncated": false
+  },
+  "results": [
+    {
+      "match": {
+        "kind": "exact",
+        "reordered": false,
+        "substitution": []
+      },
+      "score": 2203318222848,
+      "signature": "public function say(n: Integer) -> Integer uses Console.Write",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Writes a number.",
+        "effects": [
+          "Console.Write"
+        ],
+        "file": "Lib/Kit.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 20,
+            "line": 76,
+            "offset": 1611
+          },
+          "file": "Lib/Kit.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 76,
+            "offset": 1608
+          }
+        },
+        "module": "Lib.Kit",
+        "name": "say",
+        "opaque": false,
+        "position": "Lib/Kit.bnt:76:17",
+        "qualifiedName": "Lib.Kit.say",
+        "signature": "public function say(n: Integer) -> Integer uses Console.Write",
+        "visibility": "public"
+      }
+    },
+    {
+      "match": {
+        "kind": "instantiated",
+        "reordered": false,
+        "substitution": [
+          {
+            "type": "Integer",
+            "variable": "T"
+          }
+        ]
+      },
+      "score": 1103806595072,
+      "signature": "function size(x: T) -> Integer",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Gives the size.",
+        "effects": [],
+        "file": "Lib/Kit.bnt",
+        "kind": "method",
+        "location": {
+          "end": {
+            "column": 16,
+            "line": 27,
+            "offset": 469
+          },
+          "file": "Lib/Kit.bnt",
+          "label": "",
+          "start": {
+            "column": 12,
+            "line": 27,
+            "offset": 465
+          }
+        },
+        "module": "Lib.Kit",
+        "name": "size",
+        "opaque": false,
+        "position": "Lib/Kit.bnt:27:12",
+        "qualifiedName": "Lib.Kit.Measure.size",
+        "signature": "function size(x: T) -> Integer",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "function(Integer) -> Integer uses IO.All",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

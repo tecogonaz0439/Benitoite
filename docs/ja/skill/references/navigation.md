@@ -1,6 +1,6 @@
 # コードの探索と名前の変更
 
-> この文書は、[英語版](../../../../crates/benitoite-cli/skill/references/navigation.md)（`crates/benitoite-cli/skill/references/navigation.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/references/navigation.md`（blob `98c88743a1d75807df4272c6c687edee0358a1bc`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../../../crates/benitoite-cli/skill/references/navigation.md)（`crates/benitoite-cli/skill/references/navigation.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/references/navigation.md`（blob `80cfd12844ba2579c334692482bb1b012f6ea228`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 `benitoite ide` は、ワークスペースのコードを実行せずに、そのコードについての問いに答え、検査した差分で名前を変える。ファイルを開いて文字列を探す前に使う。`ide` は、試験のファイルや、まだ `main` から辿れないモジュールの中の使用を含めて、各名前が何を指すかを知っている。利用者のコードを実行せず、ファイルを書くのは `rename --apply` だけである。
 
@@ -18,7 +18,7 @@ benitoite ide <operation> [options] [arguments...]
 | `diagnostics [<path>...]` | `check` が単独では検査できないモジュールのファイルと試験のファイルを含め、ワークスペースの全体を検査する |
 | `effects [<target>] [--effect=<name>] [--depth=<n>]` | 関数に各エフェクトを持ち込む呼び出しを探す（対象が無ければ `main.bnt` の `main`） |
 | `obligations <target> [--failed]` | E0474 か E0475 を調べるときに、関数・位置・ファイルの篩の義務を、事実と判定と一緒に並べる |
-| `search-type '<query>' [--scope=workspace\|all] [--pure]` | 関数・メソッド・エフェクトの操作・構成子を、`function[T](List[T]) -> Option[T]` のような型で探す。引数の順は問わず、別名は展開し、`_` はどの型にも合う |
+| `search-type '<query>' [--scope=workspace\|all] [--pure]` | 関数・メソッド・エフェクトの操作・構成子を、`function[T](List[T]) -> Option[T]` のような型で探す。引数の順は問わず、別名は展開し、`_` はどの型にも合い、結果の型の後の `uses Console.Write` はエフェクトがその集合に収まる関数だけを残す。標準ライブラリは、ワークスペースが読むモジュールだけを探すので、答えが空でも、ワークスペースが `import` しないモジュールにその関数が無いとは限らない |
 | `rename <target> <new-name> [--apply] [--expect=<preview-id>]` | ワークスペースの全体で束縛の名前を変える |
 
 全ての操作が `--root=<dir>`（ワークスペースの根。既定は作業ディレクトリ）と `--format=text|json` を受け付ける。`references`・`doc`・`obligations`・`search-type`・`diagnostics` は `--limit=<n>`（既定は 100）と `--offset=<n>` を受け付ける。値を取るオプションには `=` が要る。`benitoite ide --help` は操作の一覧を、`benitoite ide <operation> --help` は一つの操作のオプションを示す。
@@ -94,12 +94,12 @@ Lib/Price.bnt:10:79  in Lib.Price.total  (call)
 
 ## 報告
 
-`--format=json` は、`schemaVersion: 1`、`kind`（形式の名前）、`producer`、`status`、`complete`、`stage`、`workspace`、`target`、`results`、`summary`、`page`、`diagnostics`、`messages` を持つ一つの JSON オブジェクトを書く。形式の名前は `ideOutline`・`ideDefinition`・`ideReferences`・`ideHover`・`ideDoc`・`ideDiagnostics`・`ideEffects`・`ideObligations`・`ideRename` で、それぞれ `benitoite --version=json` の `formats` に版 `[1]` で載る。読む形式の名前を要求する。操作の分からない使い方の誤りは `kind: "ideUsage"` になる。
+`--format=json` は、`schemaVersion: 1`、`kind`（形式の名前）、`producer`、`status`、`complete`、`stage`、`workspace`、`target`、`results`、`summary`、`page`、`diagnostics`、`messages` を持つ一つの JSON オブジェクトを書く。形式の名前は `ideOutline`・`ideDefinition`・`ideReferences`・`ideHover`・`ideDoc`・`ideDiagnostics`・`ideEffects`・`ideObligations`・`ideSearchType`・`ideRename` で、それぞれ `benitoite --version=json` の `formats` に版 `[1]` で載る。読む形式の名前を要求する。操作の分からない使い方の誤りは `kind: "ideUsage"` になる。
 
 | `status` | 意味 | 終了状態 |
 |---|---|---|
 | `ok` | 答えた。結果が空でもよい | 0 |
-| `queryError` | 対象が見つからないか一つに決まらない、または名前の変更を拒んだ | 2 |
+| `queryError` | 対象が見つからないか一つに決まらない、`search-type` の型の問い合わせが読めない、または名前の変更を拒んだ | 2 |
 | `checkError` | 答えに要る段の前で検査が止まった | 2 |
 | `usageError` | コマンドラインが誤っている | 2 |
 | `internalError` | `benitoite` の内部の誤り | 3 |
@@ -113,6 +113,7 @@ Lib/Price.bnt:10:79  in Lib.Price.total  (call)
 | `ambiguous` | 複数の宣言が当たる。示された位置のどれかを渡す |
 | `noNameAtPosition` | 位置に名前が無い。その行の名前が示される |
 | `fileNotInWorkspace` | 位置の対象のファイルがワークスペースに無い |
+| `invalidTypeQuery` | `search-type` の問い合わせが、読める関数の型でない。文に問い合わせの中の列を書く |
 | `invalidName` | 新しい名前が大文字と小文字の決まりに反するか、キーワードである |
 | `unrenamable` | 束縛の名前を変えられない。`reason` と `help` が理由と代わりの手順を示す |
 | `postCheckFailed` | 名前を変えたワークスペースが検査に通らないか、警告が増える。診断は書き換えたソースを示す |

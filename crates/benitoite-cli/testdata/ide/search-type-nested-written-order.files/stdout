@@ -1,0 +1,1 @@
+Benitoite.List.fold: public function fold[T, A, effect E](xs: List[T], initial: A, f: function(acc: A, value: T) -> A uses E) -> A uses E    instantiated: T = Integer, A = String

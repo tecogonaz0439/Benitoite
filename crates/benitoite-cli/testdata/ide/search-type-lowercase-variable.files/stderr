@@ -1,0 +1,2 @@
+error(invalidTypeQuery): a type variable starts with an uppercase letter, so `t` cannot be one at column 10 of the type query
+  = help: write a function type such as `function(List[Integer]) -> Integer` or `function[T](List[T]) -> Option[T]`; parameter names may be left out, and `_` matches any type

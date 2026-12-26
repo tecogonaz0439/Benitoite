@@ -1,0 +1,98 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0201",
+      "helps": [],
+      "kind": "check",
+      "message": "expected `,` or `)`, found `->`",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 28,
+          "line": 1,
+          "offset": 27
+        },
+        "file": "broken.bnt",
+        "label": "unexpected `->`",
+        "start": {
+          "column": 26,
+          "line": 1,
+          "offset": 25
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideSearchType",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "match": {
+        "kind": "exact",
+        "reordered": false,
+        "substitution": []
+      },
+      "score": 2203318222848,
+      "signature": "function twice(n: Integer) -> Integer",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [],
+        "file": "main.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 15,
+            "line": 5,
+            "offset": 57
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 5,
+            "offset": 52
+          }
+        },
+        "module": null,
+        "name": "twice",
+        "opaque": false,
+        "position": "main.bnt:5:10",
+        "qualifiedName": "twice",
+        "signature": "function twice(n: Integer) -> Integer",
+        "visibility": "private"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "parse",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "function(Integer) -> Integer",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "broken.bnt",
+        "stage": "parse"
+      },
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

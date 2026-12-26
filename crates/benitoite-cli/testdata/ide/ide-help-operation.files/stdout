@@ -1,7 +1,7 @@
 Usage:
   benitoite ide search-type '<query>' [--scope=workspace|all] [--pure]
 
-<target> is a position (path:line:column or path:line) or a name (Lib.Price.total, List.map).
+<query> is a function type such as 'function[T](List[T]) -> Option[T]'; parameter names may be left out, `_` matches any type, and `uses` narrows the results by effects.
 The workspace is the `.bnt` files under the root, collected as `benitoite test` collects a directory.
 `ide` does not run the program; only `rename --apply` writes files.
 
