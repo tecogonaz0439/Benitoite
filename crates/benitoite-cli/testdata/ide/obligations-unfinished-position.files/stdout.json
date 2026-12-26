@@ -1,0 +1,90 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0208",
+      "helps": [],
+      "kind": "check",
+      "message": "the program is nested too deeply",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 11,
+          "line": 28,
+          "offset": 574
+        },
+        "file": "main.bnt",
+        "label": "nesting limit of 16384 nodes in a type reached here",
+        "start": {
+          "column": 8,
+          "line": 28,
+          "offset": 571
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideObligations",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 0,
+    "truncated": false
+  },
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": {
+    "unknownBodies": [
+      {
+        "reason": "unfinishedBody",
+        "symbol": {
+          "derivedFrom": null,
+          "doc": null,
+          "effects": [],
+          "file": "main.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 14,
+              "line": 13,
+              "offset": 187
+            },
+            "file": "main.bnt",
+            "label": "",
+            "start": {
+              "column": 10,
+              "line": 13,
+              "offset": 183
+            }
+          },
+          "module": null,
+          "name": "main",
+          "opaque": false,
+          "position": "main.bnt:13:10",
+          "qualifiedName": "main",
+          "signature": "function main() -> Unit",
+          "visibility": "private"
+        }
+      }
+    ]
+  },
+  "target": {
+    "input": "main.bnt:14:21",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "typecheck"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

@@ -1064,6 +1064,18 @@ end function
 function tight(a: Integer{v | 0 <= v}, b: Integer{v | 0 <= v}) -> Integer{r | 0 <= r}
   return a * b + a + b
 end function
+
+function positive(x: Integer{v | 0 <= v}) -> Integer{r | 0 <= r and r <= x}
+  return x
+end function
+
+function apply(f: function(x: Integer{v | 1 <= v}) -> Integer{r | 0 <= r}, x: Integer{v | 1 <= v}) -> Integer
+  return f(x: x)
+end function
+
+function useApply(seed: Integer{v | 2 <= v}) -> Integer
+  return apply(f: positive, x: seed)
+end function
 ";
         // 既定の検査は表を作らない（誤りがあるので表を残す欄も無い）
         assert!(check(source, false).ide.is_none());
@@ -1150,6 +1162,54 @@ end function
                 "{diagnostic:?}"
             );
         }
+        // 値の項の経路で証明できた義務（`rate: 10`）は、自己と値が等しい事実を先頭に示す
+        let text_of = |needle: &str| {
+            let start = u32::try_from(source.find(needle).unwrap()).unwrap();
+            shown
+                .iter()
+                .find(|item| item.span.start.0 == start)
+                .unwrap_or_else(|| panic!("{needle} {shown:?}"))
+        };
+        let rate = text_of("10)");
+        assert_eq!(rate.verdict, Some(IdeVerdict::Proved));
+        assert_eq!(rate.requires.as_deref(), Some("0 <= r and r <= 100"));
+        assert_eq!(
+            rate.known
+                .as_ref()
+                .unwrap()
+                .shown
+                .first()
+                .map(String::as_str),
+            Some("r = 10")
+        );
+        // 値が局所の束縛の義務（`x: seed`）も、その名前で示す
+        let seed = text_of("seed)");
+        assert_eq!(seed.verdict, Some(IdeVerdict::Proved));
+        assert_eq!(
+            seed.known
+                .as_ref()
+                .unwrap()
+                .shown
+                .first()
+                .map(String::as_str),
+            Some("v = seed")
+        );
+        // 葉が二つの義務（関数の型の引数 `f: positive`）は、文脈の事実を一度だけ示す: 描けない事実の数は、
+        // 同じ呼び出しの次の引数の義務（`x: seed`）の事実のうち自己の分を除いたものと同じで、葉の数だけ重ならない。
+        // 葉の自己（`v`・`r`）の事実も混ぜない
+        let function = text_of("positive, x");
+        assert_eq!(function.verdict, Some(IdeVerdict::Proved));
+        let function_known = function.known.as_ref().unwrap();
+        let seed_known = seed.known.as_ref().unwrap();
+        assert_eq!(function_known.hidden, seed_known.hidden);
+        assert_eq!(function_known.shown, ["2 <= seed"]);
+        assert!(
+            function_known
+                .shown
+                .iter()
+                .all(|fact| !fact.contains('v') && !fact.contains('r')),
+            "{function_known:?}"
+        );
         // 隠れた束縛 `$1` を読む事実は、名前の無い値として描かずに数える
         let hidden = shown
             .iter()

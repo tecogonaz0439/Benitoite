@@ -195,6 +195,11 @@ pub mod text {
         "the refinement obligations are unknown, because the body has a type error\n";
     /// 検査が本体を読まない関数（外部の関数、標準ライブラリの関数）のとき
     pub const OBLIGATIONS_NO_CHECKED_BODY: &str = "the refinement obligations are unknown, because the check does not read a body of this function\n";
+    /// ファイルと位置の対象の、本体の検査が型の表を埋めずに終わった定義（定義ごとの一行）
+    pub const OBLIGATIONS_UNFINISHED_OF: &str =
+        "the refinement obligations of `{name}` are unknown, because the body has a type error\n";
+    /// ファイルと位置の対象の、検査が本体を読まない定義（定義ごとの一行）
+    pub const OBLIGATIONS_NO_CHECKED_BODY_OF: &str = "the refinement obligations of `{name}` are unknown, because the check does not read a body of this function\n";
     /// 対象に義務が無いとき（`--failed` では、証明できなかった義務が無いとき）
     pub const OBLIGATIONS_NONE: &str = "no refinement obligation\n";
     pub const OBLIGATIONS_NONE_FAILED: &str = "no refinement obligation that is not proved\n";

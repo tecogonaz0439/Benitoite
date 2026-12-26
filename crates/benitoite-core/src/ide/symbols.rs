@@ -137,6 +137,88 @@ pub fn resolve_name(snapshots: &[Snapshot], segments: &[String]) -> NameResoluti
     }
 }
 
+/// 名前の形の対象が見つからなかったとき、型検査の前どころか名前解決の前で止まったために引けなかったのかを
+/// 調べ、そうなら答えに使うプログラムの番号を返す。名前解決まで進んだプログラムが一つも無いときは最初の
+/// プログラム、名前解決の前で止まったプログラムの構文の木（回復した AST）に名前の当たる宣言があるときは、
+/// そのプログラムである。名前の解決の表は使わず（作られていない）、構文の木の宣言の名前で引く。
+pub fn unresolved_program(snapshots: &[Snapshot], segments: &[String]) -> Option<usize> {
+    if !snapshots.is_empty() && snapshots.iter().all(|snapshot| tables(snapshot).is_none()) {
+        return Some(0);
+    }
+    snapshots.iter().enumerate().find_map(|(index, snapshot)| {
+        if tables(snapshot).is_some() {
+            return None;
+        }
+        let partial = snapshot.result.ide.as_ref()?.partial.as_ref()?;
+        syntax_names(&partial.modules, &partial.asts)
+            .iter()
+            .any(|name| name.matches(segments) != Match::No)
+            .then_some(index)
+    })
+}
+
+// 構文の木の宣言の名前（ワークスペースのファイルのトップレベルの宣言と、構成子・欄・メソッド・操作）。
+fn syntax_names(modules: &ModuleTable, asts: &[crate::syntax::ast::Module]) -> Vec<QualifiedName> {
+    use crate::syntax::ast::Item;
+    let mut names = Vec::new();
+    for module in modules.iter() {
+        match module.kind {
+            ModuleKind::Entry | ModuleKind::User => {}
+            ModuleKind::Prelude
+            | ModuleKind::Stdlib
+            | ModuleKind::Config
+            | ModuleKind::PackageConfig
+            | ModuleKind::Package => continue,
+        }
+        let Some(ast) = asts.iter().find(|ast| ast.file == module.id.file()) else {
+            continue;
+        };
+        let mut push = |decl: Vec<String>, top_level: bool| {
+            names.push(QualifiedName {
+                module: module.name.0.clone(),
+                decl,
+                stdlib: false,
+                unofficial: false,
+                prelude: false,
+                top_level,
+                type_like: false,
+                prelude_type: false,
+                module_only: false,
+            });
+        };
+        for top in &ast.decls {
+            let (owner, members): (&str, Vec<&str>) = match &top.item {
+                Item::Fn(decl) => (&decl.name.text, Vec::new()),
+                Item::Const(decl) => (&decl.name.text, Vec::new()),
+                Item::Alias(decl) => (&decl.name.text, Vec::new()),
+                Item::ExternalType(decl) => (&decl.name.text, Vec::new()),
+                Item::Data(decl) => (
+                    &decl.name.text,
+                    decl.variants.iter().map(|v| v.name.text.as_str()).collect(),
+                ),
+                Item::Record(decl) => (
+                    &decl.name.text,
+                    decl.fields.iter().map(|f| f.name.text.as_str()).collect(),
+                ),
+                Item::Trait(decl) => (
+                    &decl.name.text,
+                    decl.methods.iter().map(|m| m.name.text.as_str()).collect(),
+                ),
+                Item::Effect(decl) => (
+                    &decl.name.text,
+                    decl.ops.iter().map(|op| op.name.text.as_str()).collect(),
+                ),
+                Item::Impl(_) | Item::Error(_) => continue,
+            };
+            push(vec![owner.to_owned()], true);
+            for member in members {
+                push(vec![owner.to_owned(), member.to_owned()], false);
+            }
+        }
+    }
+    names
+}
+
 /// プログラム `snapshots[index]` の束縛 `binding` の宣言（位置の形の対象の名前から記号を作るときに使う）。
 /// 束縛を置いたモジュールのファイルをこのプログラムが読んでいなければ `None`。
 pub fn binding_candidate(

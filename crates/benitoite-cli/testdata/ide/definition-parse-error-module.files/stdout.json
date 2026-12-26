@@ -1,0 +1,67 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0201",
+      "helps": [],
+      "kind": "check",
+      "message": "expected an expression, found `end`",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 4,
+          "line": 3,
+          "offset": 74
+        },
+        "file": "Lib/Bad.bnt",
+        "label": "unexpected `end`",
+        "start": {
+          "column": 1,
+          "line": 3,
+          "offset": 71
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideDefinition",
+  "messages": [
+    {
+      "help": [
+        "`benitoite ide diagnostics` shows the errors that stopped the check"
+      ],
+      "kind": "notFound",
+      "location": null,
+      "message": "cannot tell what `broken` names, because the check stopped before name resolution",
+      "position": null,
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "parse",
+  "status": "checkError",
+  "summary": null,
+  "target": {
+    "input": "broken",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "parse"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

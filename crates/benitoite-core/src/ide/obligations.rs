@@ -5,7 +5,7 @@
 //! プログラム（対象のファイルを読んだ正のプログラム、関数なら宣言の正のプログラム）の判定を答える。
 //! 同じ義務をほかのプログラムも判定し、判定が違えば、プログラムごとの判定を `variants` に添える
 //! （入口ごとに `limits` が違うとき）。義務は、義務を持つ定義の宣言の鍵・義務の位置（ファイルの鍵とバイトの範囲）・
-//! 求める条件の表示の組で同じものとみなす。
+//! 義務の種類・求める条件の表示の組で同じものとみなす。
 
 use crate::base::{BytePos, Span};
 use crate::typeck::{IdeObligation, IdeVerdict};
@@ -50,6 +50,15 @@ pub struct ObligationEntry {
     pub variants: Vec<Variant>,
 }
 
+/// 義務が分からない定義一つ（封筒の `summary` の `unknownBodies` の要素）。
+#[derive(Clone, PartialEq, Debug)]
+pub struct UnknownBody {
+    /// 定義の、答えに使ったプログラムの候補
+    pub candidate: Candidate,
+    /// 分からないわけ
+    pub reason: UnknownOrigins,
+}
+
 /// `obligations` の答え。
 #[derive(Clone, PartialEq, Debug)]
 pub struct Obligations {
@@ -57,23 +66,26 @@ pub struct Obligations {
     pub snapshot: usize,
     /// 位置の順の義務
     pub entries: Vec<ObligationEntry>,
-    /// 関数の対象の義務が分からないわけ。本体の検査が表を埋めずに終わった（型引数の形の誤り、E0208）か、
-    /// 検査が本体を読まない関数（外部の関数、標準ライブラリ）である。分かるとき（ファイルと位置の対象を含む）は
-    /// `None`
-    pub unknown: Option<UnknownOrigins>,
+    /// 答えに含む定義のうち、義務が分からないもの（位置の順）。本体の検査が表を埋めずに終わった（型引数の形の
+    /// 誤り、E0208）か、検査が本体を読まない関数（外部の関数、標準ライブラリ）である。ファイルと位置の対象では、
+    /// 対象のファイル（位置なら、その位置を覆う定義）のうち本体の検査が表を埋めずに終わった定義を並べる
+    pub unknown: Vec<UnknownBody>,
 }
 
 /// 対象の義務。答えに使うプログラムが型検査まで進まなかったときは `None`。`failed` は証明できなかった義務
-/// （判定が `proved` でないもの）だけに絞るか。
+/// （答えに使ったプログラムか、同じ義務を判定したほかのプログラムの判定が `proved` でないもの）だけに絞るか。
 pub fn obligations(
     snapshots: &[Snapshot],
     target: &ObligationsTarget,
     failed: bool,
 ) -> Option<Obligations> {
+    let mut function = None;
     let (number, select): (usize, Selection) = match target {
         ObligationsTarget::Function(candidate) => {
             let best = best_candidate(snapshots, candidate);
-            (best.snapshot, Selection::Def(best.binding))
+            let found = (best.snapshot, Selection::Def(best.binding));
+            function = Some(best);
+            found
         }
         ObligationsTarget::File { key, module_file } => (
             super::hover::file_program(snapshots, key, *module_file)?,
@@ -94,25 +106,26 @@ pub fn obligations(
         ),
     };
     let snapshot = snapshots.get(number)?;
-    let (_, _, types) = tables(snapshot)?;
+    let (_, resolved, types) = tables(snapshot)?;
     let types = types?;
-    // 本体の表の項目は、本体を検査し終えたら `Some(Some(..))`、表を埋めずに終えたら `Some(None)`、
-    // 本体を検査しなかったら `None` である（`effects` と同じ表で決める）
-    let unknown = match &select {
-        Selection::Def(def) => match types.ide_effect_origins.get(def) {
-            Some(Some(_)) => None,
-            Some(None) => Some(UnknownOrigins::Unfinished),
-            None => Some(UnknownOrigins::NoCheckedBody),
-        },
-        Selection::File { .. } | Selection::Position { .. } => None,
+    let unknown = match &function {
+        // 関数の対象は、その関数の義務が分からないときだけ並べる
+        Some(best) => function_unknown(best, types).into_iter().collect(),
+        None => unknown_bodies(snapshots, number, &select, resolved, types),
     };
     let mut chosen: Vec<&IdeObligation> = types
         .ide_obligations
         .iter()
-        .filter(|shown| select.accepts(snapshot, shown))
-        .filter(|shown| !failed || shown.verdict != Some(IdeVerdict::Proved))
+        .filter(|shown| match &select {
+            Selection::Def(def) => shown.def == *def,
+            Selection::File { .. } | Selection::Position { .. } => {
+                select.accepts(snapshot, shown.span)
+            }
+        })
         .collect();
     chosen.sort_by_key(|shown| (shown.span.start, shown.span.end));
+    // `--failed` は、ほかの入口の判定も見てから絞る（答えに使ったプログラムで証明できても、別の入口で
+    // 証明できなかった義務を残す）
     let entries = chosen
         .into_iter()
         .map(|shown| ObligationEntry {
@@ -120,12 +133,68 @@ pub fn obligations(
             enclosing: binding_candidate(snapshots, number, shown.def),
             variants: variants(snapshots, number, shown),
         })
+        .filter(|entry| {
+            !failed
+                || entry.obligation.verdict != Some(IdeVerdict::Proved)
+                || entry
+                    .variants
+                    .iter()
+                    .any(|variant| variant.verdict != Some(IdeVerdict::Proved))
+        })
         .collect();
     Some(Obligations {
         snapshot: number,
         entries,
         unknown,
     })
+}
+
+/// 関数の対象の義務が分からないわけ。本体の表の項目は、本体を検査し終えたら `Some(Some(..))`、表を埋めずに
+/// 終えたら `Some(None)`、本体を検査しなかったら `None` である（`effects` と同じ表で決める）。
+fn function_unknown(best: &Candidate, types: &crate::typeck::TypeckOutput) -> Option<UnknownBody> {
+    let reason = match types.ide_effect_origins.get(&best.binding) {
+        Some(Some(_)) => return None,
+        Some(None) => UnknownOrigins::Unfinished,
+        None => UnknownOrigins::NoCheckedBody,
+    };
+    Some(UnknownBody {
+        candidate: best.clone(),
+        reason,
+    })
+}
+
+/// ファイルと位置の対象の、答えに含む定義のうち本体の検査が表を埋めずに終わったもの。
+fn unknown_bodies(
+    snapshots: &[Snapshot],
+    number: usize,
+    select: &Selection,
+    resolved: &crate::resolve::ResolveOutput,
+    types: &crate::typeck::TypeckOutput,
+) -> Vec<UnknownBody> {
+    let Some(snapshot) = snapshots.get(number) else {
+        return Vec::new();
+    };
+    let asts = super::query::asts_of(snapshot).unwrap_or_default();
+    let mut found: Vec<(Span, UnknownBody)> = types
+        .ide_effect_origins
+        .iter()
+        .filter(|(_, origins)| origins.is_none())
+        .filter_map(|(def, _)| {
+            let name = resolved.bindings.get(*def)?.span?;
+            // 定義の全体の範囲（位置の対象は、その位置を覆う定義だけを並べる）
+            let (_, whole) = super::query::find_declaration(asts, name)?;
+            let candidate = binding_candidate(snapshots, number, *def)?;
+            select.accepts(snapshot, whole).then_some((
+                whole,
+                UnknownBody {
+                    candidate,
+                    reason: UnknownOrigins::Unfinished,
+                },
+            ))
+        })
+        .collect();
+    found.sort_by_key(|(whole, _)| (whole.start, whole.end));
+    found.into_iter().map(|(_, found)| found).collect()
 }
 
 /// 義務を選ぶ条件。
@@ -142,12 +211,14 @@ enum Selection {
 }
 
 impl Selection {
-    fn accepts(&self, snapshot: &Snapshot, shown: &IdeObligation) -> bool {
+    /// 範囲 `span`（義務の位置か定義の全体の範囲）を答えに含むか。関数の対象は義務の定義で選ぶので、
+    /// 範囲では選ばない。
+    fn accepts(&self, snapshot: &Snapshot, span: Span) -> bool {
         match self {
-            Selection::Def(def) => shown.def == *def,
-            Selection::File { key } => snapshot.files.get(key) == Some(&shown.span.file),
+            Selection::Def(_) => true,
+            Selection::File { key } => snapshot.files.get(key) == Some(&span.file),
             Selection::Position { key, line, column } => {
-                if snapshot.files.get(key) != Some(&shown.span.file) {
+                if snapshot.files.get(key) != Some(&span.file) {
                     return false;
                 }
                 let Some(source) = snapshot.source(key) else {
@@ -155,10 +226,10 @@ impl Selection {
                 };
                 match column {
                     Some(column) => super::target::locate(source, *line, Some(*column))
-                        .is_some_and(|pos| covers(shown.span, pos)),
+                        .is_some_and(|pos| covers(span, pos)),
                     None => {
-                        let first = source.line_col(shown.span.start).line;
-                        let last = source.line_col(shown.span.end).line;
+                        let first = source.line_col(span.start).line;
+                        let last = source.line_col(span.end).line;
                         first <= *line && *line <= last
                     }
                 }
@@ -172,8 +243,17 @@ fn covers(span: Span, pos: BytePos) -> bool {
     span.start <= pos && (pos < span.end || span.start == span.end && pos == span.start)
 }
 
-/// 義務を同じものとみなす鍵: 定義の宣言の鍵、ファイルの鍵とバイトの範囲、求める条件の表示。
-type ObligationKey = (Option<DeclKey>, Option<FileKey>, u32, u32, Option<String>);
+/// 義務を同じものとみなす鍵: 定義の宣言の鍵、ファイルの鍵とバイトの範囲、義務の種類、求める条件の表示。
+/// 種類を含めるのは、同じ範囲に別の事情の義務が重なり、求める条件が描けない（`None`）か同じ表示のときに、
+/// 別の義務を同じとみなさないためである。
+type ObligationKey = (
+    Option<DeclKey>,
+    Option<FileKey>,
+    u32,
+    u32,
+    &'static str,
+    Option<String>,
+);
 
 fn key_of(snapshots: &[Snapshot], number: usize, shown: &IdeObligation) -> ObligationKey {
     let snapshot = snapshots.get(number);
@@ -187,6 +267,7 @@ fn key_of(snapshots: &[Snapshot], number: usize, shown: &IdeObligation) -> Oblig
         file,
         shown.span.start.0,
         shown.span.end.0,
+        shown.kind,
         shown.requires.clone(),
     )
 }

@@ -16,6 +16,7 @@ use super::snapshot::{
 use super::symbols::{
     Candidate, DeclKey, NameResolution, SymbolName, binding_candidate, declaration_key,
     dependency_declaration_key, kind_name, resolve_name, stdlib_root_key, symbol_name,
+    unresolved_program,
 };
 use super::target::TargetSpec;
 
@@ -37,7 +38,8 @@ pub enum TargetError {
     NoName,
     /// 行か列がファイルの外（`noNameAtPosition`）
     OutsideFile,
-    /// 位置の形の対象のファイルを読んだプログラムが名前解決まで進まなかった（`checkError`）
+    /// 位置の形の対象のファイルを読んだプログラムが名前解決まで進まなかった。名前の形の対象では、名前解決まで
+    /// 進んだプログラムが無いか、名前解決の前で止まったプログラムの構文の木に当たる宣言がある（`checkError`）
     Unresolved,
     /// 位置に名前はあるが、宣言の束縛を持たない（`import` のモジュールのパスの段など。`notFound`）
     NoBinding,
@@ -54,12 +56,18 @@ pub fn resolve_target(
     module_file: bool,
 ) -> Result<Target, TargetError> {
     let candidate = match spec {
-        TargetSpec::Name { segments } => found(resolve_name(snapshots, segments))?,
+        TargetSpec::Name { segments } => {
+            found_name(snapshots, segments, resolve_name(snapshots, segments))?
+        }
         TargetSpec::ImplFunction {
             class,
             ty,
             function,
-        } => found(resolve_impl_function(snapshots, class, ty, function))?,
+        } => found_name(
+            snapshots,
+            class,
+            resolve_impl_function(snapshots, class, ty, function),
+        )?,
         TargetSpec::Position { line, column, .. } => {
             let key = file_key.ok_or(TargetError::Unresolved)?;
             let snapshot =
@@ -100,6 +108,23 @@ pub fn resolve_target(
     };
     let key = declaration_key(snapshots, &candidate).ok_or(TargetError::NotFound)?;
     Ok(Target { candidate, key })
+}
+
+// 名前の形の対象の引き当て。名前の解決の前で止まったプログラムの宣言は名前の表に無いので、見つからないときは、
+// 見つからないことと検査が止まったこと（`unresolved_program`）を区別する。
+fn found_name(
+    snapshots: &[Snapshot],
+    segments: &[String],
+    resolution: NameResolution,
+) -> Result<Candidate, TargetError> {
+    match resolution {
+        NameResolution::NotFound if unresolved_program(snapshots, segments).is_some() => {
+            Err(TargetError::Unresolved)
+        }
+        NameResolution::Found(_) | NameResolution::NotFound | NameResolution::Ambiguous(_) => {
+            found(resolution)
+        }
+    }
 }
 
 fn found(resolution: NameResolution) -> Result<Candidate, TargetError> {
@@ -493,7 +518,7 @@ pub fn doc_text(text: &str) -> String {
         .to_string()
 }
 
-fn asts_of(snapshot: &Snapshot) -> Option<&[crate::syntax::ast::Module]> {
+pub(super) fn asts_of(snapshot: &Snapshot) -> Option<&[crate::syntax::ast::Module]> {
     match (&snapshot.result.program, snapshot.result.ide.as_ref()) {
         (Some(program), _) => Some(&program.asts),
         (None, Some(stages)) => Some(&stages.partial.as_ref()?.asts),
@@ -501,9 +526,9 @@ fn asts_of(snapshot: &Snapshot) -> Option<&[crate::syntax::ast::Module]> {
     }
 }
 
-// 名前の範囲が `span` の宣言（トップレベルの宣言と、構成子・欄・メソッド・操作・実装の中の関数）の
-// ドキュメントコメントと全体の範囲。
-fn find_declaration(
+/// 名前の範囲が `span` の宣言（トップレベルの宣言と、構成子・欄・メソッド・操作・実装の中の関数）の
+/// ドキュメントコメントと全体の範囲。
+pub(super) fn find_declaration(
     asts: &[crate::syntax::ast::Module],
     span: Span,
 ) -> Option<(Option<&crate::syntax::ast::DocComment>, Span)> {

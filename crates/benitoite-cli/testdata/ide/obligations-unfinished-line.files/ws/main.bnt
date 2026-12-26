@@ -1,0 +1,31 @@
+function need(x: Integer{v | 0 <= v}) -> Integer
+  return x
+end function
+
+function fine() -> Integer
+  return need(x: 1)
+end function
+
+data Pair[A, B]
+  Pair(A, B)
+end data
+
+function main() -> Unit
+  bind k <- need(x: 1)
+  bind p0 <- Pair(1, 1)
+  bind p1 <- Pair(p0, p0)
+  bind p2 <- Pair(p1, p1)
+  bind p3 <- Pair(p2, p2)
+  bind p4 <- Pair(p3, p3)
+  bind p5 <- Pair(p4, p4)
+  bind p6 <- Pair(p5, p5)
+  bind p7 <- Pair(p6, p6)
+  bind p8 <- Pair(p7, p7)
+  bind p9 <- Pair(p8, p8)
+  bind p10 <- Pair(p9, p9)
+  bind p11 <- Pair(p10, p10)
+  bind p12 <- Pair(p11, p11)
+  bind p13 <- Pair(p12, p12)
+  bind p14 <- Pair(p13, p13)
+  bind p15 <- Pair(p14, p14)
+end function

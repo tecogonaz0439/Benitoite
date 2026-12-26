@@ -7433,6 +7433,9 @@ impl<'a, 'd> Body<'a, 'd> {
                 let (verdict, records, route) = check_attempt(&narrowed, attempt);
                 (verdict, records, Some(route))
             };
+            // コードの探索の検査だけ: 絞った文脈でない試しで判定が決まったときの、その試しの義務。長い文脈では
+            // 記録する義務の文脈を絞った文脈にするので、証明できた義務の事実はこの義務から引き直す
+            let mut adopted: Option<RefineOutcome> = None;
             if !matches!(verdict, RefineVerdict::Accepted { .. }) {
                 let full_ctx = all_relevant();
                 if full_ctx != narrowed.ctx {
@@ -7443,6 +7446,9 @@ impl<'a, 'd> Body<'a, 'd> {
                     let (full_verdict, full_records, full_route) =
                         check_attempt(&full, ConditionAttempt::Full);
                     (verdict, records, route) = (full_verdict, full_records, Some(full_route));
+                    if self.decls.ide {
+                        adopted = Some(full);
+                    }
                 }
             }
             // 束縛の関係の鎖が長いと、不要な前提の展開だけで手数を使い切る。
@@ -7477,13 +7483,17 @@ impl<'a, 'd> Body<'a, 'd> {
                     verdict = accepted;
                     records = reduced_records;
                     route = Some(reduced_route);
+                    if self.decls.ide {
+                        adopted = Some(reduced);
+                    }
                 }
             }
             // 記録する文脈は、腕の除外の鎖が短いときは全節のままにする。
             // 長いときは判定に使った閉包の節だけを記録する。全節を義務ごとに写すと、
             // 腕の数の二乗で確保される。判定はこの記録を
             // 使わず、絞った前提で受理できないときは上の全節で試し直している。
-            let outcome = if full_outcome.ctx.len() <= RECORDED_CONTEXT_LIMIT {
+            let narrowed_record = full_outcome.ctx.len() > RECORDED_CONTEXT_LIMIT;
+            let outcome = if !narrowed_record {
                 full_outcome
             } else {
                 RefineOutcome {
@@ -7535,6 +7545,7 @@ impl<'a, 'd> Body<'a, 'd> {
             {
                 mode.remaining.value = mode.remaining.value.saturating_sub(work.total_used);
             }
+            let mut recovering_query = false;
             match &verdict {
                 RefineVerdict::Accepted { .. } => {}
                 // 分解の不一致は既存の型の誤りの符号にする。同じ位置に型の流れの
@@ -7626,6 +7637,8 @@ impl<'a, 'd> Body<'a, 'd> {
                         if !work.as_ref().is_some_and(|work| work.queries > 0) {
                             continue;
                         }
+                        // 診断を出さない回復中の義務は、コードの探索の検査の表にも載せない
+                        recovering_query = true;
                         // 回復中の義務を採った葉には含めない。失敗より前に実行した
                         // 問い合わせがあれば、その手数を元の義務と対応付けて残す。
                         records.clear();
@@ -7733,11 +7746,18 @@ impl<'a, 'd> Body<'a, 'd> {
                     }
                 },
             }
-            // コードの探索の検査だけ: 義務ごとの位置の文・求める条件・事実・反例を、記録した義務から控える
-            if self.decls.ide
-                && let Some(shown) = self.ide_obligation(&outcome, &verdict, route, records.len())
-            {
-                ide_obligations.push(shown);
+            // コードの探索の検査だけ: 義務ごとの位置の文・求める条件・事実・反例を、記録した義務から控える。
+            // 推論の候補を試す回の判定は捨てるので控えない。長い文脈で絞った文脈でない試しの受理を採ったときは、
+            // その試しの文脈から事実を引き直す（判定に使った事実を示す）
+            if self.decls.ide && self.inference_check.is_none() && !recovering_query {
+                let shown_from = match (&verdict, &adopted) {
+                    (RefineVerdict::Accepted { .. }, Some(adopted)) if narrowed_record => adopted,
+                    _ => &outcome,
+                };
+                if let Some(shown) = self.ide_obligation(shown_from, &verdict, route, records.len())
+                {
+                    ide_obligations.push(shown);
+                }
             }
             outcomes.push(outcome);
             results.push(RefineResult {

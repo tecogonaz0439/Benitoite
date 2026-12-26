@@ -82,6 +82,7 @@
       "enclosing": "Lib.Price.total",
       "kind": "argument",
       "known": [
+        "v = value",
         "0 <= value",
         "0 <= rate",
         "rate <= 100",
@@ -111,6 +112,7 @@
       "enclosing": "Lib.Price.total",
       "kind": "argument",
       "known": [
+        "r = rate",
         "0 <= value",
         "0 <= rate",
         "rate <= 100",

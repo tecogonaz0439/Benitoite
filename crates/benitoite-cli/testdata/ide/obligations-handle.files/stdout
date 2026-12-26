@@ -1,0 +1,6 @@
+main.bnt:52:25  proved  argument `x` of `need`
+  requires: 0 <= v
+  known:    1 <= v, 1 that refer to call arguments or unnamed values
+main.bnt:53:34  proved  argument `x` of `need`
+  requires: 0 <= v
+  known:    v = 5, 1 that refer to call arguments or unnamed values

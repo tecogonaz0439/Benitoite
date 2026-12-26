@@ -1,0 +1,5 @@
+import Lib.Good
+
+function main() -> Unit
+  bind _ <- Good.need(x: 3)
+end function

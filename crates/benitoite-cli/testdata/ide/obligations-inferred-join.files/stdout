@@ -1,0 +1,9 @@
+main.bnt:9:26  proved  the branches of `if` must have compatible types
+  requires: 0 <= v
+  known:    v = 1
+main.bnt:9:33  proved  the branches of `if` must have compatible types
+  requires: 0 <= v
+  known:    v = 2
+main.bnt:10:18  proved  argument `x` of `need`
+  requires: 0 <= v
+  known:    v = y, 0 <= y, 2 that refer to call arguments or unnamed values

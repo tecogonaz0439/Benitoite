@@ -47,7 +47,34 @@
   "summary": null,
   "target": {
     "input": "broken",
-    "symbol": null
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 16,
+          "line": 5,
+          "offset": 89
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 5,
+          "offset": 83
+        }
+      },
+      "module": null,
+      "name": "broken",
+      "opaque": false,
+      "position": "main.bnt:5:10",
+      "qualifiedName": "broken",
+      "signature": "function broken() -> Integer",
+      "visibility": "private"
+    }
   },
   "workspace": {
     "entries": [

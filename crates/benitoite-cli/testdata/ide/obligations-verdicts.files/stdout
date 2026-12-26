@@ -17,7 +17,7 @@ main.bnt:26:19  unknown  argument `f` of `apply`
   known:    unknown
 main.bnt:26:29  proved  argument `x` of `apply`
   requires: 0 <= v
-  known:    1 that refer to call arguments or unnamed values
+  known:    v = 3, 1 that refer to call arguments or unnamed values
 main.bnt:31:10  stepsExceeded  the returned value must match the declared return type
   requires: 0 <= r
   known:    0 <= b, 0 <= a

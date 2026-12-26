@@ -51,7 +51,43 @@
   "schemaVersion": 1,
   "stage": "typecheck",
   "status": "ok",
-  "summary": null,
+  "summary": {
+    "unknownBodies": [
+      {
+        "reason": "noCheckedBody",
+        "symbol": {
+          "derivedFrom": null,
+          "doc": "Returns the list of `f` applied to each element.",
+          "effects": [
+            "E"
+          ],
+          "file": "Benitoite/List.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 20,
+              "line": 70,
+              "offset": 2781
+            },
+            "file": "Benitoite/List.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 70,
+              "offset": 2778
+            }
+          },
+          "module": "Benitoite.List",
+          "name": "map",
+          "opaque": false,
+          "position": "Benitoite/List.bnt:70:17",
+          "qualifiedName": "Benitoite.List.map",
+          "signature": "public function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> List[U]{r | List.length(r) = List.length(xs)} uses E",
+          "visibility": "public"
+        }
+      }
+    ]
+  },
   "target": {
     "input": "List.map",
     "symbol": {

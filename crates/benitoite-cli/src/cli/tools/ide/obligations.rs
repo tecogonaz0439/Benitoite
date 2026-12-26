@@ -11,7 +11,8 @@ use benitoite_core::ide::effects::{UnknownOrigins, is_function};
 use benitoite_core::ide::obligations::{
     ObligationEntry, Obligations, ObligationsTarget, obligations,
 };
-use benitoite_core::ide::query::symbol;
+use benitoite_core::ide::query::{Symbol, symbol};
+use benitoite_core::ide::symbols::unresolved_program;
 use benitoite_core::ide::target::{self, TargetSpec};
 use benitoite_core::ide::{Message, MessageKind, SourcePosition, Status};
 use serde_json::{Value, json};
@@ -54,7 +55,9 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
                 },
                 // ファイルが無いか位置がファイルの外: 誤りは対象の引き当てが報告する
                 None => match checked.target(&env.working_directory, &written) {
-                    Ok(_) => return write_unchecked(args, env, kind, &checked, &written, None),
+                    Ok(_) => {
+                        return write_unchecked(args, env, kind, &checked, &written, None, None);
+                    }
                     Err(failure) => {
                         return query::write_failure(args, env, kind, &checked, &written, *failure);
                     }
@@ -64,6 +67,21 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
         TargetSpec::Name { .. } | TargetSpec::ImplFunction { .. } | TargetSpec::Malformed => {
             let found = match checked.target(&env.working_directory, &written) {
                 Ok(found) => found,
+                // 名前解決の前で止まった: ファイルと位置の対象と同じく、型検査の前で止まったと答える
+                Err(failure) if failure.status == Status::CheckError => {
+                    let used = match &spec {
+                        TargetSpec::Name { segments } => {
+                            unresolved_program(&checked.snapshots, segments)
+                        }
+                        TargetSpec::ImplFunction { class, .. } => {
+                            unresolved_program(&checked.snapshots, class)
+                        }
+                        TargetSpec::File { .. }
+                        | TargetSpec::Position { .. }
+                        | TargetSpec::Malformed => None,
+                    };
+                    return write_unchecked(args, env, kind, &checked, &written, used, None);
+                }
                 Err(failure) => {
                     return query::write_failure(args, env, kind, &checked, &written, *failure);
                 }
@@ -96,7 +114,7 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
                 key, module_file, ..
             } => benitoite_core::ide::hover::file_program(&checked.snapshots, key, *module_file),
         };
-        return write_unchecked(args, env, kind, &checked, &written, used);
+        return write_unchecked(args, env, kind, &checked, &written, used, found.as_ref());
     };
     let (stage, complete) =
         benitoite_core::ide::snapshot::answer_stage(checked.snapshots.get(answer.snapshot));
@@ -118,7 +136,7 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
                     .iter()
                     .map(|entry| entry_value(&checked, &answer, entry))
                     .collect(),
-                summary: Value::Null,
+                summary: summary_value(&checked, &answer),
                 page: Some(page),
                 diagnostics,
                 messages: checked.messages(),
@@ -127,14 +145,8 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
         }
         Format::Text => {
             let mut out = String::new();
-            match answer.unknown {
-                Some(UnknownOrigins::Unfinished) => out.push_str(text::OBLIGATIONS_UNFINISHED),
-                Some(UnknownOrigins::NoCheckedBody) => {
-                    out.push_str(text::OBLIGATIONS_NO_CHECKED_BODY);
-                }
-                None => {}
-            }
-            if answer.unknown.is_none() && answer.entries.is_empty() {
+            unknown_text(&checked, &target, &answer, &mut out);
+            if answer.unknown.is_empty() && answer.entries.is_empty() {
                 out.push_str(if failed {
                     text::OBLIGATIONS_NONE_FAILED
                 } else {
@@ -179,8 +191,9 @@ fn write_unchecked(
     checked: &Checked,
     written: &str,
     used: Option<usize>,
+    found: Option<&Symbol>,
 ) -> u8 {
-    let used = used.unwrap_or(0);
+    let used = used.or(found.map(|found| found.snapshot)).unwrap_or(0);
     let (stage, complete) =
         benitoite_core::ide::snapshot::answer_stage(checked.snapshots.get(used));
     let mut message = Message::new(
@@ -198,7 +211,10 @@ fn write_unchecked(
                 complete,
                 stage: Some(stage),
                 workspace: Some(checked.workspace()),
-                target: json!({"input": written, "symbol": Value::Null}),
+                target: json!({
+                    "input": written,
+                    "symbol": found.map_or(Value::Null, |found| checked.symbol_value(found)),
+                }),
                 results: Vec::new(),
                 summary: Value::Null,
                 page: None,
@@ -211,6 +227,65 @@ fn write_unchecked(
             query::write_messages(env, &messages);
             report::exit_code(Status::CheckError)
         }
+    }
+}
+
+// 分からないわけの JSON の名前。
+fn unknown_reason(reason: UnknownOrigins) -> &'static str {
+    match reason {
+        UnknownOrigins::Unfinished => "unfinishedBody",
+        UnknownOrigins::NoCheckedBody => "noCheckedBody",
+    }
+}
+
+// 封筒の `summary`: 答えに含む定義のうち義務が分からないもの（`{unknownBodies: [{symbol, reason}]}`）。
+// 分からないものが無ければ null。
+fn summary_value(checked: &Checked, answer: &Obligations) -> Value {
+    if answer.unknown.is_empty() {
+        return Value::Null;
+    }
+    let bodies: Vec<Value> = answer
+        .unknown
+        .iter()
+        .map(|body| {
+            json!({
+                "symbol": symbol(&checked.snapshots, &body.candidate)
+                    .map_or(Value::Null, |found| checked.symbol_value(&found)),
+                "reason": unknown_reason(body.reason),
+            })
+        })
+        .collect();
+    json!({ "unknownBodies": bodies })
+}
+
+// テキストの形式の、義務が分からない定義の注記。関数の対象はその関数の文、ファイルと位置の対象は定義ごとに
+// 名前を添えた文（`effects` の「分からない」の文と同じ書き方）。
+fn unknown_text(
+    checked: &Checked,
+    target: &ObligationsTarget,
+    answer: &Obligations,
+    out: &mut String,
+) {
+    for body in &answer.unknown {
+        let line = match (target, body.reason) {
+            (ObligationsTarget::Function(_), UnknownOrigins::Unfinished) => {
+                text::OBLIGATIONS_UNFINISHED.to_owned()
+            }
+            (ObligationsTarget::Function(_), UnknownOrigins::NoCheckedBody) => {
+                text::OBLIGATIONS_NO_CHECKED_BODY.to_owned()
+            }
+            (ObligationsTarget::File { .. } | ObligationsTarget::Position { .. }, reason) => {
+                let name = symbol(&checked.snapshots, &body.candidate)
+                    .map(|found| found.names.qualified)
+                    .unwrap_or_default();
+                match reason {
+                    UnknownOrigins::Unfinished => text::OBLIGATIONS_UNFINISHED_OF,
+                    UnknownOrigins::NoCheckedBody => text::OBLIGATIONS_NO_CHECKED_BODY_OF,
+                }
+                .replace("{name}", &escape(&name))
+            }
+        };
+        out.push_str(&line);
     }
 }
 
@@ -319,10 +394,10 @@ fn entry_text(checked: &Checked, answer: &Obligations, entry: &ObligationEntry, 
             .map(|variant| {
                 format!(
                     "{}: {}",
-                    variant
-                        .entry
-                        .as_deref()
-                        .unwrap_or(text::OBLIGATIONS_WORKSPACE_ENTRY),
+                    variant.entry.as_deref().map_or_else(
+                        || text::OBLIGATIONS_WORKSPACE_ENTRY.to_owned(),
+                        |key| checked.plan.display(key)
+                    ),
                     variant
                         .verdict
                         .map_or(text::HOVER_UNKNOWN, |verdict| verdict.as_str())

@@ -1,3 +1,4 @@
+the refinement obligations of `main` are unknown, because the body has a type error
 main.bnt:6:18  proved  argument `x` of `need`
   requires: 0 <= v
-  known:    1 that refer to call arguments or unnamed values
+  known:    v = 1, 1 that refer to call arguments or unnamed values
