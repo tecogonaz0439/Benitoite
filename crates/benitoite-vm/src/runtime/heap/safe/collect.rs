@@ -1,8 +1,8 @@
 //! 添字の上の非移動のマーク・スイープと検証器（機能 `heap-safe`。設計書 02-09「Memory management」）。
 //! H1・H2: 解放は `&mut HeapCore` を取る `collect` の中だけで行う。
 //! H4・H5: 渡された根と対象の内部参照だけを辿り、Host は `HostStore` の値の `Trace` に委ねる。
-//! M1: 印は対象の外のビットの表（添字ごとに 1 ビット）に置き、回収ごとに作り直す。印付けが panic しても
-//!   表は捨てられ、次の回収で残らない。印付けの間は解放しない。古い添字や別のヒープの `Slot` に当たった回は解放しない。
+//! M1: 印は対象の外のビットの表（添字ごとに 1 ビット）に置き、回収の初めに消す。印付けが panic したら
+//!   取り出した表ごと捨てる。印付けの間と、古い添字や別のヒープの `Slot` に当たった回は解放しない。
 //! M2: 印付けを止める分岐は、全て不具合を記録する（古い添字は `StaleReference`、別のヒープは `Tracer` が
 //!   `ForeignHeap`、表の不整合は `CorruptHeader`）。記録せずに止めると、回収の要求が残ったまま原因を取り出せない。
 
@@ -31,11 +31,6 @@ fn set_mark(marks: &mut [u64], index: u32) -> Option<bool> {
     Some(fresh)
 }
 
-fn has_mark(marks: &[u64], index: u32) -> Option<bool> {
-    let (word, bit) = bit_position(index)?;
-    Some(marks.get(word)? & bit != 0)
-}
-
 struct Marker<'a> {
     core: &'a HeapCore,
     hosts: &'a HostStore,
@@ -48,13 +43,13 @@ struct Marker<'a> {
 
 impl Marker<'_> {
     fn mark(&mut self, value: Value<'_>) {
-        let Some(object) = value.as_obj() else {
-            return;
-        };
-        let addr = object.addr();
-        if self.core.objects.get(addr).is_none() {
-            // 古い添字を根や対象の中で見つけた。解放後の使用にはならず、不具合として報告する（H4・H5）。
-            self.core.stale();
+        if let Some(object) = value.as_obj() {
+            self.mark_addr(object.addr());
+        }
+    }
+
+    fn mark_addr(&mut self, addr: ObjAddr) {
+        if self.core.object_at(addr).is_none() {
             self.failed = true;
             return;
         }
@@ -106,7 +101,10 @@ impl TraceSink for Marker<'_> {
         if self.tracing_roots {
             self.roots_traced = self.roots_traced.saturating_add(1);
         }
-        self.mark(slot.raw().0);
+        // `Tracer::slot` がヒープの番号を照合した後なので、ここでは世代だけを確かめる（H4・H9）。
+        if let Some((addr, _)) = slot.as_obj() {
+            self.mark_addr(addr);
+        }
     }
     fn foreign_slot(&mut self) {
         if self.tracing_roots {
@@ -123,11 +121,16 @@ pub(super) fn collect(core: &mut HeapCore, hosts: &mut HostStore, roots: &dyn Tr
         return;
     }
     let words = usize::try_from(core.objects.bound().div_ceil(64)).unwrap_or(usize::MAX);
+    let mut marks = std::mem::take(&mut core.marks);
+    marks.clear();
+    marks.resize(words, 0);
+    let mut pending = std::mem::take(&mut core.pending);
+    pending.clear();
     let mut marker = Marker {
         core: &*core,
         hosts: &*hosts,
-        marks: vec![0; words],
-        pending: Vec::new(),
+        marks,
+        pending,
         roots_traced: 0,
         tracing_roots: true,
         failed: false,
@@ -137,31 +140,44 @@ pub(super) fn collect(core: &mut HeapCore, hosts: &mut HostStore, roots: &dyn Tr
     while let Some(addr) = marker.pending.pop() {
         marker.trace_object(addr);
     }
-    let roots_traced = marker.roots_traced;
-    let failed = marker.failed;
-    let marks = std::mem::take(&mut marker.marks);
-    drop(marker);
+    let Marker {
+        roots_traced,
+        failed,
+        marks,
+        pending,
+        ..
+    } = marker;
+    core.marks = marks;
+    core.pending = pending;
     // 根が欠けたままの解放は行わない。
     if failed {
         return;
     }
-    let dead: Vec<ObjAddr> = core
-        .objects
-        .iter()
-        // 表の外の添字は回収の中で作られないが、作られたら残す側に倒す。
-        .filter(|(addr, _)| !has_mark(&marks, addr.index).unwrap_or(true))
-        .map(|(addr, _)| addr)
-        .collect();
-    for object in dead {
-        match core.free_inner(object) {
-            Ok(Some(host)) => core.drop_host(hosts, host),
-            Ok(None) => {}
-            Err(error) => {
-                core.record_fault(
-                    HeapFaultKind::CorruptHeader,
-                    &format!("mark-sweep cannot free object: {error:?}"),
-                );
-                return;
+    // 印のないビットを下位からたどり、空きの再利用順と Host の破棄順を保つ。
+    let bound = core.objects.bound();
+    for (word, base) in (0..bound).step_by(64).enumerate() {
+        let Some(&marks) = core.marks.get(word) else {
+            // 表の外の添字は解放しない。
+            break;
+        };
+        let mut unmarked = !marks;
+        while unmarked != 0 {
+            // base の下位 6 ビットは 0。最後の語の余ったビットは対象に含めない。
+            let index = base | unmarked.trailing_zeros();
+            if index >= bound {
+                break;
+            }
+            unmarked &= unmarked.wrapping_sub(1);
+            match core.free_inner(index) {
+                Ok(Some(host)) => core.drop_host(hosts, host),
+                Ok(None) => {}
+                Err(error) => {
+                    core.record_fault(
+                        HeapFaultKind::CorruptHeader,
+                        &format!("mark-sweep cannot free object: {error:?}"),
+                    );
+                    return;
+                }
             }
         }
     }

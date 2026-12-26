@@ -589,6 +589,46 @@ impl<'e> NoGcCtx<'e> {
     pub fn load(&self, s: &Slot) -> Value<'e> {
         self.values.core.slot_load(s, self.values.epoch)
     }
+
+    /// `load` と同じ照合で、値と欄の種類・タグを一緒に読む（CALL・SWITCH）。
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(crate) fn load_fields_header(&self, s: &Slot) -> (Value<'e>, Option<(FieldsKind, u32)>) {
+        #[cfg(feature = "heap-safe")]
+        {
+            self.values.core.slot_fields_header(s, self.values.epoch)
+        }
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            let value = self.load(s);
+            (value, self.fields_header(value))
+        }
+    }
+
+    /// 種類が違えば外側の `None`、種類が合っても欄を読めなければ内側の `None`。
+    /// FIELD・GETCAP が種類の誤りを先に返し、その場合は子を読まないようにする。
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(crate) fn load_field(
+        &self,
+        s: &Slot,
+        kind: FieldsKind,
+        i: u32,
+    ) -> Option<Option<Value<'e>>> {
+        #[cfg(feature = "heap-safe")]
+        {
+            self.values.core.slot_field(s, self.values.epoch, kind, i)
+        }
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            let value = self.load(s);
+            if self.fields_header(value)?.0 != kind {
+                return None;
+            }
+            Some(self.field(value, i))
+        }
+    }
+
     /// `v` を持つ新しい `Slot` を作る（`v` の参照の開始を方式に知らせる）。
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]

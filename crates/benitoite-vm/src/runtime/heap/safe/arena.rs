@@ -5,11 +5,6 @@
 
 #![forbid(unsafe_code)]
 
-/// 最初の塊の大きさの 2 の指数（1,024 個）。塊 k は `1024 << k` 個を持つ。
-const FIRST_BITS: u32 = 10;
-/// 塊の数。`u32` の添字（`u32::MAX` を除く）を全て覆う。
-const CHUNKS: usize = 23;
-
 /// 表の中の位置。添字と、置いたときの世代の組（S2）。
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub(in crate::runtime::heap) struct ObjAddr {
@@ -22,35 +17,30 @@ struct Entry<T> {
     value: Option<T>,
 }
 
+impl<T> Entry<T> {
+    /// 世代が尽きた添字は、同じ組を二度作らないように退役させる（S2）。
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    fn take(&mut self, index: u32, free: &mut Vec<u32>) -> Option<T> {
+        let value = self.value.take()?;
+        if let Some(next) = self.generation.checked_add(1) {
+            self.generation = next;
+            free.push(index);
+        }
+        Some(value)
+    }
+}
+
 pub(super) struct Arena<T> {
-    chunks: [Option<Box<[Entry<T>]>>; CHUNKS],
-    next: u32,
+    // 確保をまたぐのは ObjAddr だけなので、配列の伸長で格納領域が移ってもよい（S1）。
+    entries: Vec<Entry<T>>,
     free: Vec<u32>,
-}
-
-/// 添字から塊の番号と塊の中の位置を求める。
-#[cfg_attr(debug_assertions, inline)]
-#[cfg_attr(not(debug_assertions), inline(always))]
-fn locate(index: u32) -> Option<(usize, usize)> {
-    let first = 1_u64.checked_shl(FIRST_BITS)?;
-    let n = u64::from(index).checked_add(first)?;
-    let bit = 63_u32.checked_sub(n.leading_zeros())?;
-    let chunk = bit.checked_sub(FIRST_BITS)?;
-    let start = first.checked_shl(chunk)?;
-    let offset = n.checked_sub(start)?;
-    Some((usize::try_from(chunk).ok()?, usize::try_from(offset).ok()?))
-}
-
-fn chunk_len(chunk: usize) -> Option<usize> {
-    let shift = u32::try_from(chunk).ok()?.checked_add(FIRST_BITS)?;
-    usize::try_from(1_u64.checked_shl(shift)?).ok()
 }
 
 impl<T> Arena<T> {
     pub(super) fn new() -> Self {
         Self {
-            chunks: std::array::from_fn(|_| None),
-            next: 0,
+            entries: Vec::new(),
             free: Vec::new(),
         }
     }
@@ -58,14 +48,12 @@ impl<T> Arena<T> {
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     fn entry(&self, index: u32) -> Option<&Entry<T>> {
-        let (chunk, offset) = locate(index)?;
-        self.chunks.get(chunk)?.as_deref()?.get(offset)
+        self.entries.get(usize::try_from(index).ok()?)
     }
 
     #[inline]
     fn entry_mut(&mut self, index: u32) -> Option<&mut Entry<T>> {
-        let (chunk, offset) = locate(index)?;
-        self.chunks.get_mut(chunk)?.as_deref_mut()?.get_mut(offset)
+        self.entries.get_mut(usize::try_from(index).ok()?)
     }
 
     /// 添字と世代が置いた中身を指せば、その中身を返す（S2）。
@@ -89,94 +77,89 @@ impl<T> Arena<T> {
 
     /// まだ添字を払い出せるか。払い出した添字は `u32::MAX` 未満である。
     pub(super) fn can_insert(&self) -> bool {
-        !self.free.is_empty() || self.next != u32::MAX
+        !self.free.is_empty() || self.bound() != u32::MAX
     }
 
     /// 中身を置き、その位置を返す。置けなければ中身を返す（S1）。
     pub(super) fn insert(&mut self, value: T) -> Result<ObjAddr, T> {
-        let reused = self.free.pop();
-        let index = match reused {
-            Some(index) => index,
-            None => {
-                let index = self.next;
-                if index == u32::MAX {
-                    return Err(value);
-                }
-                index
+        if let Some(index) = self.free.pop() {
+            let Some(entry) = self.entry_mut(index) else {
+                return Err(value);
+            };
+            if entry.value.is_some() {
+                return Err(value);
             }
-        };
-        let Some((chunk, offset)) = locate(index) else {
+            entry.value = Some(value);
+            return Ok(ObjAddr {
+                index,
+                generation: entry.generation,
+            });
+        }
+        let index = self.bound();
+        if index == u32::MAX {
             return Err(value);
-        };
-        let Some(len) = chunk_len(chunk) else {
-            return Err(value);
-        };
-        let Some(slot) = self.chunks.get_mut(chunk) else {
-            return Err(value);
-        };
-        let entries = slot.get_or_insert_with(|| {
-            (0..len)
-                .map(|_| Entry {
-                    generation: 0,
-                    value: None,
-                })
-                .collect()
+        }
+        self.entries.push(Entry {
+            generation: 0,
+            value: Some(value),
         });
-        let Some(entry) = entries.get_mut(offset) else {
-            return Err(value);
-        };
-        // 空きの並びの添字は中身を持たない（S1）。食い違えば添字を戻さずに中身を返す。
-        if entry.value.is_some() {
-            return Err(value);
-        }
-        entry.value = Some(value);
-        let generation = entry.generation;
-        if reused.is_none() {
-            // index は u32::MAX 未満なので溢れない。
-            self.next = index.saturating_add(1);
-        }
-        Ok(ObjAddr { index, generation })
+        Ok(ObjAddr {
+            index,
+            generation: 0,
+        })
     }
 
     /// 置いた中身を取り除いて返し、世代を上げる。世代が尽きた添字は空きの並びに戻さない（S2）。
-    /// 回収の掃除は死んだ対象ごとにこれを呼ぶ（呼び出し元の `free_inner` に展開してよいことを示す）。
     #[inline]
     pub(super) fn remove(&mut self, addr: ObjAddr) -> Option<T> {
-        let entry = self.entry_mut(addr.index)?;
+        let entry = self.entries.get_mut(usize::try_from(addr.index).ok()?)?;
         if entry.generation != addr.generation {
             return None;
         }
-        let value = entry.value.take()?;
-        match entry.generation.checked_add(1) {
-            Some(next) => {
-                entry.generation = next;
-                self.free.push(addr.index);
-            }
-            None => {
-                // 同じ組を二度作らないよう、この添字を退役させる。
-            }
-        }
-        Some(value)
+        entry.take(addr.index, &mut self.free)
+    }
+
+    /// 掃除で添字を順に調べるときだけ使う。古い参照からは呼ばない（H4・H5）。
+    /// 空きは飛ばし、課金の計算が失敗したら取り除かずに返す（O9）。
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn sweep_at<R, E>(
+        &mut self,
+        index: u32,
+        prepare: impl FnOnce(&T) -> Result<R, E>,
+    ) -> Result<Option<(T, R)>, E> {
+        let Some(entry) = usize::try_from(index)
+            .ok()
+            .and_then(|i| self.entries.get_mut(i))
+        else {
+            return Ok(None);
+        };
+        let Some(value) = &entry.value else {
+            return Ok(None);
+        };
+        let update = prepare(value)?;
+        Ok(entry.take(index, &mut self.free).map(|v| (v, update)))
     }
 
     /// 払い出した添字の上限（これより小さい添字だけが中身を持ちうる）。
     pub(super) fn bound(&self) -> u32 {
-        self.next
+        u32::try_from(self.entries.len()).unwrap_or(u32::MAX)
     }
 
     /// 置いた中身を添字の順に返す。
     pub(super) fn iter(&self) -> impl Iterator<Item = (ObjAddr, &T)> + '_ {
-        (0..self.next).filter_map(move |index| {
-            let entry = self.entry(index)?;
-            let value = entry.value.as_ref()?;
-            Some((
-                ObjAddr {
-                    index,
-                    generation: entry.generation,
-                },
-                value,
-            ))
-        })
+        (0..self.bound())
+            .zip(&self.entries)
+            .filter_map(|(index, entry)| {
+                let value = entry.value.as_ref()?;
+                Some((
+                    ObjAddr {
+                        index,
+                        generation: entry.generation,
+                    },
+                    value,
+                ))
+            })
     }
 }
 
@@ -191,7 +174,25 @@ mod tests {
     )]
     use super::*;
 
-    // 作成時の関門: 塊の境目の添字の計算と、取り除いた後の古い世代の拒否を守る。
+    // 旧表と同じ添字を払い出すことを境目で比べるため、旧表の計算は試験にだけ残す。
+    const FIRST_BITS: u32 = 10;
+    const CHUNKS: usize = 23;
+
+    fn locate(index: u32) -> Option<(usize, usize)> {
+        let first = 1_u64.checked_shl(FIRST_BITS)?;
+        let n = u64::from(index).checked_add(first)?;
+        let bit = 63_u32.checked_sub(n.leading_zeros())?;
+        let chunk = bit.checked_sub(FIRST_BITS)?;
+        let start = first.checked_shl(chunk)?;
+        let offset = n.checked_sub(start)?;
+        Some((usize::try_from(chunk).ok()?, usize::try_from(offset).ok()?))
+    }
+
+    fn chunk_len(chunk: usize) -> Option<usize> {
+        let shift = u32::try_from(chunk).ok()?.checked_add(FIRST_BITS)?;
+        usize::try_from(1_u64.checked_shl(shift)?).ok()
+    }
+
     #[test]
     fn locate_covers_chunk_boundaries_and_the_last_index() {
         assert_eq!(locate(0), Some((0, 0)));
@@ -202,6 +203,15 @@ mod tests {
         let (chunk, offset) = locate(u32::MAX - 1).unwrap();
         assert!(chunk < CHUNKS);
         assert!(offset < chunk_len(chunk).unwrap());
+
+        let mut arena = Arena::new();
+        for index in 0..=3072 {
+            let addr = arena.insert(index).unwrap();
+            let (chunk, offset) = locate(index).unwrap();
+            let start: usize = (0..chunk).map(|k| chunk_len(k).unwrap()).sum();
+            assert_eq!(usize::try_from(addr.index).unwrap(), start + offset);
+            assert_eq!(arena.get(addr), Some(&index));
+        }
     }
 
     #[test]

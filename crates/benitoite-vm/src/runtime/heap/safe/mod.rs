@@ -95,6 +95,18 @@ struct Object {
     payload: Payload,
 }
 
+impl Object {
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    fn fields_header(&self) -> Option<(FieldsKind, u32)> {
+        if let ObjKind::Fields(kind) = self.kind {
+            Some((kind, self.tag))
+        } else {
+            None
+        }
+    }
+}
+
 /// Host の対象の Rust の値の表（H7・H8）。`Heap` が持ち、区間の中では `NoGcCtx` が可変で借りる。
 pub(in crate::runtime::heap) struct HostStore {
     hosts: Arena<Box<dyn HostData>>,
@@ -124,6 +136,9 @@ pub(super) struct HeapCore {
     #[cfg(test)]
     notifications: Events,
     objects: Arena<Object>,
+    // 回収の間だけ取り出し、印と未処理の対象を消してから使い回す（collect.rs の M1）。
+    marks: Vec<u64>,
+    pending: Vec<ObjAddr>,
     next_serial: u64,
     stats: HeapStats,
     current_bytes: u64,
@@ -167,6 +182,8 @@ impl HeapCore {
             #[cfg(test)]
             notifications: Events::default(),
             objects: Arena::new(),
+            marks: Vec::new(),
+            pending: Vec::new(),
             next_serial: 1,
             stats: HeapStats::default(),
             current_bytes: 0,
@@ -259,8 +276,13 @@ impl HeapCore {
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     fn object(&self, value: Value<'_>) -> Option<&Object> {
-        let object = value.as_obj()?;
-        let found = self.objects.get(object.addr());
+        self.object_at(value.as_obj()?.addr())
+    }
+
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    fn object_at(&self, addr: ObjAddr) -> Option<&Object> {
+        let found = self.objects.get(addr);
         if found.is_none() {
             self.stale();
         }
@@ -310,12 +332,7 @@ impl HeapCore {
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub(super) fn fields_header(&self, value: Value<'_>) -> Option<(FieldsKind, u32)> {
-        let object = self.object(value)?;
-        if let ObjKind::Fields(kind) = object.kind {
-            Some((kind, object.tag))
-        } else {
-            None
-        }
+        self.object(value)?.fields_header()
     }
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
@@ -697,7 +714,13 @@ impl HeapCore {
         value: Value<'e>,
         i: u32,
     ) -> Option<Value<'e>> {
-        if let Payload::Fields(values) = &self.object(value)?.payload {
+        self.field_of(epoch, self.object(value)?, i)
+    }
+
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    fn field_of<'e>(&self, epoch: Epoch<'e>, object: &Object, i: u32) -> Option<Value<'e>> {
+        if let Payload::Fields(values) = &object.payload {
             let raw = *values.get(usize::try_from(i).ok()?)?;
             // 子も cell_get と同じく生存を確かめてから返す（H4・H5）。
             if raw.as_obj().is_some() && self.object(raw).is_none() {
@@ -756,7 +779,11 @@ impl HeapCore {
         hosts: &mut HostStore,
         object: ObjAddr,
     ) -> Result<(), Stop> {
-        if let Some(host) = self.free_inner(object)? {
+        // 掃除と違い、呼び出し元から受け取った世代も照合する。
+        if self.objects.get(object).is_none() {
+            return Err(Stop::Internal("cannot free a non-live object".into()));
+        }
+        if let Some(host) = self.free_inner(object.index)? {
             self.drop_host(hosts, host);
         }
         Ok(())
@@ -780,15 +807,20 @@ impl HeapCore {
     }
 
     /// 対象を取り除き、課金の合計を直す（O9）。Host の対象なら、その値の位置を返す。
-    fn free_inner(&mut self, object: ObjAddr) -> Result<Option<ObjAddr>, Stop> {
-        let non_live = || Stop::Internal("cannot free a non-live object".into());
-        let charged = self.objects.get(object).ok_or_else(non_live)?.charged;
-        let current = self
-            .current_bytes
-            .checked_sub(charged)
-            .ok_or_else(size_overflow)?;
-        let frees = self.stats.frees.checked_add(1).ok_or_else(size_overflow)?;
-        let removed = self.objects.remove(object).ok_or_else(non_live)?;
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    fn free_inner(&mut self, index: u32) -> Result<Option<ObjAddr>, Stop> {
+        let removed = self.objects.sweep_at(index, |object| {
+            let current = self
+                .current_bytes
+                .checked_sub(object.charged)
+                .ok_or_else(size_overflow)?;
+            let frees = self.stats.frees.checked_add(1).ok_or_else(size_overflow)?;
+            Ok::<_, Stop>((current, frees))
+        })?;
+        let Some((removed, (current, frees))) = removed else {
+            return Ok(None);
+        };
         self.stats.frees = frees;
         self.current_bytes = current;
         let host = if let Payload::Host(host) = removed.payload {
@@ -893,8 +925,7 @@ impl HeapCore {
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub(super) fn check_slot_heap(&self, slot: &Slot) -> bool {
-        let (_, heap) = slot.raw();
-        self.check_heap_no(heap)
+        self.check_heap_no(slot.as_obj().map(|(_, heap)| heap))
     }
 
     #[cfg_attr(debug_assertions, inline)]
@@ -924,10 +955,61 @@ impl HeapCore {
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     pub(super) fn slot_load<'e>(&self, slot: &Slot, epoch: Epoch<'e>) -> Value<'e> {
-        let (value, heap) = slot.raw();
-        retime_checked(value, epoch, |object| {
-            self.check_heap_no(heap) && self.live(object)
-        })
+        self.slot_with_object(slot, epoch).0
+    }
+
+    /// 読み出し時に照合した対象を同じ借用の間だけ使う。番号が違えば表を引かない（H4・H9）。
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    fn slot_with_object<'e>(&self, slot: &Slot, epoch: Epoch<'e>) -> (Value<'e>, Option<&Object>) {
+        let (raw, heap) = slot.raw();
+        let mut found = None;
+        let value = retime_checked(raw, epoch, |object| {
+            if !self.check_heap_no(heap) {
+                return false;
+            }
+            found = self.object(Value::Obj(object));
+            found.is_some()
+        });
+        (value, found)
+    }
+
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn slot_fields_header<'e>(
+        &self,
+        slot: &Slot,
+        epoch: Epoch<'e>,
+    ) -> (Value<'e>, Option<(FieldsKind, u32)>) {
+        let (value, object) = self.slot_with_object(slot, epoch);
+        (value, object.and_then(Object::fields_header))
+    }
+
+    /// 親の値を使わない欄の読み出しでも、番号を確かめてから世代を照合する（H4・H9）。
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    fn slot_object(&self, slot: &Slot) -> Option<&Object> {
+        let (addr, heap) = slot.as_obj()?;
+        if !self.check_heap_no(Some(heap)) {
+            return None;
+        }
+        self.object_at(addr)
+    }
+
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn slot_field<'e>(
+        &self,
+        slot: &Slot,
+        epoch: Epoch<'e>,
+        kind: FieldsKind,
+        i: u32,
+    ) -> Option<Option<Value<'e>>> {
+        let object = self.slot_object(slot)?;
+        if object.kind != ObjKind::Fields(kind) {
+            return None;
+        }
+        Some(self.field_of(epoch, object, i))
     }
 
     #[cfg_attr(debug_assertions, inline)]

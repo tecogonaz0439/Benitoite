@@ -731,25 +731,19 @@ pub fn execute<'p, 'e>(
                     write(ctx, window, instr.a(), Value::Float(*n))?;
                     return Ok(Control::Next);
                 }
-                if let Some(v) = immediate_constant(program, desc)? {
-                    write(ctx, window, instr.a(), v)?;
-                    // 即値は確保しないので、回収の要求の知らせも調べない。
+                if !load_k_slow(program, &mut state.constants, ctx, window, instr, k, desc)? {
                     return Ok(Control::Next);
                 }
-                let v = constant(program, &mut state.constants, ctx, k)?;
-                write(ctx, window, instr.a(), v)?;
                 return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::GetCap => {
-                let func = ctx.load(
-                    &calls
-                        .last()
-                        .ok_or_else(|| missing("call frame missing"))?
-                        .func,
-                );
-                require_func(ctx, func)?;
+                let func = &calls
+                    .last()
+                    .ok_or_else(|| missing("call frame missing"))?
+                    .func;
                 let value = ctx
-                    .field(func, u32::from(instr.b()))
+                    .load_field(func, FieldsKind::Func, u32::from(instr.b()))
+                    .ok_or_else(|| missing("function value required"))?
                     .ok_or_else(|| missing("capture missing"))?;
                 write(ctx, window, instr.a(), value)?;
             }
@@ -758,8 +752,8 @@ pub fn execute<'p, 'e>(
                 return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::Call | Opcode::TailCall => {
-                let func = ctx.load(reg_ref(window, instr.b())?);
-                let target = ProtoIdx(require_func(ctx, func)?);
+                let (func, header) = ctx.load_fields_header(reg_ref(window, instr.b())?);
+                let target = ProtoIdx(require_func_header(header)?);
                 let called = program
                     .proto(target)
                     .ok_or_else(|| missing("called prototype missing"))?;
@@ -793,20 +787,7 @@ pub fn execute<'p, 'e>(
                     .ok_or_else(|| missing("exit report table entry missing"))?
                     .is_some()
                 {
-                    let reference = program
-                        .builtin(BuiltinRefIdx(u32::from(instr.b())))
-                        .ok_or_else(|| missing("exit report builtin missing"))?;
-                    if opcode != Opcode::Io
-                        || Some(reference.id)
-                            != benitoite_core::builtin_catalog::lookup_builtin(
-                                "Benitoite.IO.Process.exit",
-                            )
-                        || reference.capability != Capability::Io
-                        || reference.arity != 1
-                        || !matches!(read_one(ctx, window, instr.c())?, Value::Int(1))
-                    {
-                        return Err(missing("exit report requires canonical Process.exit(1)"));
-                    }
+                    check_exit_report(program, ctx, window, instr, opcode)?;
                 }
                 let reference = program
                     .builtin(BuiltinRefIdx(u32::from(instr.b())))
@@ -866,12 +847,13 @@ pub fn execute<'p, 'e>(
                 return Ok(after_alloc(state, ctx, locals));
             }
             Opcode::Field => {
-                let v = read_one(ctx, window, instr.b())?;
-                if !matches!(ctx.fields_header(v), Some((FieldsKind::Ctor, _))) {
-                    return Err(missing("FIELD requires constructor"));
-                }
                 let value = ctx
-                    .field(v, u32::from(instr.c()))
+                    .load_field(
+                        reg_ref(window, instr.b())?,
+                        FieldsKind::Ctor,
+                        u32::from(instr.c()),
+                    )
+                    .ok_or_else(|| missing("FIELD requires constructor"))?
                     .ok_or_else(|| missing("constructor field missing"))?;
                 write(ctx, window, instr.a(), value)?;
             }
@@ -889,10 +871,10 @@ pub fn execute<'p, 'e>(
                 }
             }
             Opcode::Switch => {
-                let v = read_one(ctx, window, instr.a())?;
+                let (v, header) = ctx.load_fields_header(reg_ref(window, instr.a())?);
                 let tag = match v.as_tag() {
                     Some(tag) => tag.0,
-                    None => match ctx.fields_header(v) {
+                    None => match header {
                         Some((FieldsKind::Ctor, tag)) => tag,
                         _ => return Err(missing("SWITCH requires constructor")),
                     },
@@ -1075,6 +1057,52 @@ pub fn execute<'p, 'e>(
         instr,
         BuiltinServices { rt },
     )
+}
+
+// 整数・浮動小数点数と保存済みの定数は振り分けの中で扱う。ほかの即値も確保しないので、
+// 回収の要求を調べるのは constant を通ったときだけである（設計書 02-07「Constant table」）。
+#[cold]
+#[inline(never)]
+fn load_k_slow(
+    program: &CompiledProgram,
+    constants: &mut [Option<Slot>],
+    ctx: &mut NoGcCtx<'_>,
+    window: &mut [Slot],
+    instr: Instr,
+    k: ConstIdx,
+    desc: &ConstDesc,
+) -> Result<bool, Stop> {
+    if let Some(v) = immediate_constant(program, desc)? {
+        write(ctx, window, instr.a(), v)?;
+        return Ok(false);
+    }
+    let v = constant(program, constants, ctx, k)?;
+    write(ctx, window, instr.a(), v)?;
+    Ok(true)
+}
+
+#[cold]
+#[inline(never)]
+fn check_exit_report(
+    program: &CompiledProgram,
+    ctx: &NoGcCtx<'_>,
+    window: &[Slot],
+    instr: Instr,
+    opcode: Opcode,
+) -> Result<(), Stop> {
+    let reference = program
+        .builtin(BuiltinRefIdx(u32::from(instr.b())))
+        .ok_or_else(|| missing("exit report builtin missing"))?;
+    if opcode != Opcode::Io
+        || Some(reference.id)
+            != benitoite_core::builtin_catalog::lookup_builtin("Benitoite.IO.Process.exit")
+        || reference.capability != Capability::Io
+        || reference.arity != 1
+        || !matches!(read_one(ctx, window, instr.c())?, Value::Int(1))
+    {
+        return Err(missing("exit report requires canonical Process.exit(1)"));
+    }
+    Ok(())
 }
 
 #[inline(never)]
@@ -2028,7 +2056,13 @@ fn read_one<'e>(ctx: &NoGcCtx<'e>, window: &[Slot], reg: u16) -> Result<Value<'e
 #[cfg_attr(debug_assertions, inline)]
 #[cfg_attr(not(debug_assertions), inline(always))]
 fn require_func<'e>(ctx: &NoGcCtx<'e>, value: Value<'e>) -> Result<u32, Stop> {
-    match ctx.fields_header(value) {
+    require_func_header(ctx.fields_header(value))
+}
+
+#[cfg_attr(debug_assertions, inline)]
+#[cfg_attr(not(debug_assertions), inline(always))]
+fn require_func_header(header: Option<(FieldsKind, u32)>) -> Result<u32, Stop> {
+    match header {
         Some((FieldsKind::Func, proto)) => Ok(proto),
         _ => Err(missing("function value required")),
     }

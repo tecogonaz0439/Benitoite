@@ -52,6 +52,18 @@ impl Default for Slot {
 }
 
 impl Slot {
+    /// 対象だけを調べるときは、即値を `Value` に戻さず、位置とヒープの番号を一緒に渡す（H9）。
+    #[cfg(feature = "heap-safe")]
+    #[cfg_attr(debug_assertions, inline)]
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn as_obj(&self) -> Option<(super::core::ObjAddr, HeapNo)> {
+        if let SlotRaw::Obj(object, heap) = self.raw {
+            Some((object.addr(), heap))
+        } else {
+            None
+        }
+    }
+
     /// 中身の値と、対象を指すときはそのヒープの番号。
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
