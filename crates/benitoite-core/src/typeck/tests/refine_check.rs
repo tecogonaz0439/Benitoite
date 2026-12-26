@@ -1230,7 +1230,7 @@ use crate::proof::query::LimitSource;
 use crate::proof::steps::{STEPS_VERSION, StepUsage};
 use crate::typeck::infer::{IContract, IEffect, IFnTy, IRefinedTy, ITy, ReasonKind};
 use crate::typeck::refine_check::{RefineVerdict, combine_routes, leaf_verdict};
-use crate::typeck::test_support::check_files;
+use crate::typeck::test_support::{check_files, check_user_files};
 
 /// 判定の結果を一つ持つ証明の結果。`leaf_verdict` の写しだけを確かめる。
 fn proof_outcome(decision: Decision) -> ProofOutcome {
@@ -1252,7 +1252,7 @@ fn proof_outcome(decision: Decision) -> ProofOutcome {
 
 /// 一つのソースを型検査し、誤りが無いことを確かめて出力を返す。
 fn accepted(source: &str) -> crate::typeck::TypeckOutput {
-    let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+    let (_, _, out, diagnostics) = check_user_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
         "{diagnostics:#?}"
@@ -2389,7 +2389,7 @@ fn cutoff_route_wins_over_refuted_route_and_reports_its_steps() {
     // 打ち切りの歩数で E0475 を報告する（設計書 02-05「Connecting refinement obligations
     // to decision」）。古い判定は型の経路の反例を E0474 として報告した。
     let source = "@proofSteps(18000)\nfunction maxn(x0: Integer, x1: Integer, x2: Integer, x3: Integer, x4: Integer) -> Integer{r | r >= x0 and r >= x1 and r >= x2 and r >= x3 and r >= x4}\n  return (if x0 >= x1 then (if x0 >= x2 then (if x0 >= x3 then (if x0 >= x4 then x0 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) else (if x2 >= x3 then (if x2 >= x4 then x2 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) end if) else (if x1 >= x2 then (if x1 >= x3 then (if x1 >= x4 then x1 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) else (if x2 >= x3 then (if x2 >= x4 then x2 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) end if) end if)\nend function\nfunction main() -> Unit\n  ()\nend function";
-    let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+    let (_, _, out, diagnostics) = check_user_files(&[("main.bnt", source)], false);
     assert_eq!(diagnostics.len(), 16, "{diagnostics:#?}");
     assert!(
         diagnostics.iter().all(|d| d.code == Some(C::E0475)),
@@ -2419,12 +2419,12 @@ fn cutoff_before_refutation_accepts_at_default_limit_and_reports_cutoff_at_40000
     // 値の経路の打ち切りを型の経路の反証より優先して E0475 を 1 件報告する
     // （設計書 02-05「Connecting refinement obligations to decision」）。
     let body = "function cutoffOnValueRoute(x0: Integer, x: Integer, w: Unit{u | x = x0 or x = x0 + 1 or x = x0 + 2 or x = x0 + 3 or x = x0 + 4 or x = x0 + 5 or x = x0 + 6 or x = x0 + 7 or x = x0 + 8 or x = x0 + 9 or x = x0 + 10 or x = x0 + 11 or x = x0 + 12 or x = x0 + 13 or x = x0 + 14 or x = x0 + 15}) -> Integer{v | v >= x0}\n  return x\nend function\nfunction main() -> Unit\n  ()\nend function\n";
-    let (_, _, out, diagnostics) = check_files(&[("main.bnt", body)], false);
+    let (_, _, out, diagnostics) = check_user_files(&[("main.bnt", body)], false);
     assert!(diagnostics.is_empty(), "{diagnostics:#?}");
     assert_eq!(out.refine_leaves.len(), 1, "{out:#?}");
     assert_eq!(out.refine_leaves[0].usage.used, 57_269, "{out:#?}");
     let limited = format!("@proofSteps(40000)\n{body}");
-    let (_, _, out, diagnostics) = check_files(&[("main.bnt", limited.as_str())], false);
+    let (_, _, out, diagnostics) = check_user_files(&[("main.bnt", limited.as_str())], false);
     assert_eq!(diagnostics.len(), 1, "{diagnostics:#?}");
     assert_eq!(diagnostics[0].code, Some(C::E0475), "{diagnostics:#?}");
     assert!(
@@ -3017,7 +3017,7 @@ fn record_field_literals_are_related() {
 
     // `second: 0` は `R(Integer, 0)` で正の整数の欄を満たさない。E0474 で断る。
     let rejected = "record Pair[A]\n  first: A\n  second: A\nend record\nfunction make(p: Integer{v | 0 < v}) -> Unit\n  bind r <- Pair(first: p, second: 0)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
-    let (_, _, out, diagnostics) = check_files(&[("main.bnt", rejected)], false);
+    let (_, _, out, diagnostics) = check_user_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
             .iter()
@@ -3047,7 +3047,7 @@ fn slots_of_different_calls_are_distinct() {
         let source = format!(
             "function one() -> Integer{{v | v = 1}}\n return 1\nend function\nfunction two() -> Integer{{v | v = 2}}\n return 2\nend function\nfunction f(n: Integer, x: Integer{{v | v < n}}) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  f(n: {first}, x: 1)\n  f(n: {second}, x: 2)\n  ()\nend function"
         );
-        let (_, _, out, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
+        let (_, _, out, diagnostics) = check_user_files(&[("main.bnt", source.as_str())], false);
         assert!(
             diagnostics
                 .iter()
@@ -11396,7 +11396,7 @@ fn field_links_require_an_observable_scrutinee() {
         let source = format!(
             "function needPositive(n: Integer{{v | 0 < v}}) -> Unit\n ()\nend function\nfunction f(callback: function(value: Integer) -> Integer) -> Unit\n match callback with\n case captured ->\n  needPositive(n: {value})\n end match\nend function\nfunction main() -> Unit\n ()\nend function"
         );
-        let (_, _, out, diagnostics) = check_files(&[("main.bnt", &source)], false);
+        let (_, _, out, diagnostics) = check_user_files(&[("main.bnt", &source)], false);
         assert_no_internal(&diagnostics);
         assert_eq!(
             error_codes(&diagnostics),
@@ -11636,7 +11636,7 @@ fn match_declared_type_agrees_with_c_match() {
     // スロットの型は、宣言した照合する値の型と同じでなければならない
     // （`Ty.Declared` の宣言済みの形）。型変数と誤りの型からは事実を作らない。
     let source = "data MyOption[T]\n Some(T)\n None\nend data\nfunction needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(x: MyOption[Integer]{v | MyOption.isSome(v)}) -> Unit\n  match x with\n  case MyOption.Some(nopt) ->\n    needPositive(n: 1)\n  case MyOption.None ->\n    needPositive(n: 2)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
-    let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+    let (_, resolved, out, diagnostics) = check_user_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
         "{diagnostics:#?}"
@@ -11689,7 +11689,7 @@ fn match_declared_type_agrees_with_c_match() {
 
     // 型変数を照合する match は sort を持たないので、スロットも事実も作らない。
     let generic = "function f[T](x: T) -> Unit\n  match x with\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
-    let (_, _, out, diagnostics) = check_files(&[("main.bnt", generic)], false);
+    let (_, _, out, diagnostics) = check_user_files(&[("main.bnt", generic)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
         "{diagnostics:#?}"
@@ -11706,7 +11706,7 @@ fn match_declared_type_agrees_with_c_match() {
 
     // 誤りの型（構成子の引数の誤り）からも事実を作らず、処理系の不具合にしない。
     let broken = "function f() -> Unit\n  match Option.Some() with\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
-    let (_, _, out, diagnostics) = check_files(&[("main.bnt", broken)], false);
+    let (_, _, out, diagnostics) = check_user_files(&[("main.bnt", broken)], false);
     assert!(
         diagnostics.iter().any(|diagnostic| diagnostic.is_error()),
         "the malformed constructor call must be reported: {diagnostics:#?}"
@@ -15993,7 +15993,8 @@ fn list_pattern_field_facts_follow_lean_order() {
         let source = format!(
             "{declarations}function f(xs: List[Integer]) -> Unit\n  match xs with\n  case {pattern} ->\n    needPositive(n: 1)\n{fallback}  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
         );
-        let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
+        let (_, resolved, out, diagnostics) =
+            check_user_files(&[("main.bnt", source.as_str())], false);
         assert!(
             diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
             "{pattern}: {diagnostics:#?}"
@@ -20201,7 +20202,7 @@ fn candidate_work_order_is_independent_of_unrelated_bodies() {
     let alone = format!("{header}{f}{main}");
     let mixed = format!("{header}{f}{g}{main}");
     let flags = |source: &str| {
-        let (_, _, out, _) = check_files(&[("main.bnt", source)], false);
+        let (_, _, out, _) = check_user_files(&[("main.bnt", source)], false);
         out.condition_work
             .iter()
             .map(|work| work.candidate_binding.is_some())

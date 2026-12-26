@@ -1515,7 +1515,12 @@ end function
                 use crate::typeck::refine_check::LeafClass;
                 use std::collections::BTreeSet;
 
-                let checked = result.program.unwrap();
+                let mut checked = result.program.unwrap();
+                crate::typeck::test_support::retain_user_refinements(
+                    &checked.modules,
+                    &checked.resolved,
+                    &mut checked.types,
+                );
                 let mut observed = BTreeSet::new();
                 for leaf in &checked.types.refine_leaves {
                     assert_eq!(leaf.class, LeafClass::Proved);
@@ -1959,6 +1964,74 @@ end implement
                 source: LimitSource::Default,
             })
         );
+    }
+    // 関門: 標準ライブラリの全ての本体は、利用者の本体と同じく篩の義務を判定され、誤りも警告も無く通る。
+    // ライブラリの入口を使うほかの試験は、その入力が読み込んだ標準のモジュールの本体しか判定しない。
+    // prelude でない標準のモジュールを全て import する入力で、どの本体も飛ばさずに判定したことと、
+    // 判定を飛ばす退行が無いこと（採った葉が 0 にならないこと）を確かめる。葉を持つ本体ごとに、葉の数・
+    // 採った手数の和・葉ごとの手数の最大・上限を出力に書く。上限との差は記録だけにし、閾値では止めない
+    // （設計書 02-05「Decision limits and steps accounting」、07-03「Test design principles」）。
+    #[test]
+    fn every_standard_body_decides_its_obligations() {
+        struct FixedClock;
+        impl check_profile::CheckClock for FixedClock {
+            fn now_nanos(&self) -> u64 {
+                0
+            }
+        }
+        let mut source = String::new();
+        for module in crate::prelude::STDLIB.iter().filter(|m| !m.prelude) {
+            source.push_str(&format!(
+                "import Benitoite.{}{}\n",
+                if module.unofficial { "Unofficial." } else { "" },
+                module.path.join(".")
+            ));
+        }
+        let (entry, fs) = memory_entry(&[("all-standard.bnt", source.as_bytes())]);
+        let clock = FixedClock;
+        let mut request = CheckRequest::without_overrides(CheckOptions {
+            require_main: false,
+            deny_warnings: false,
+        });
+        request.clock = Some(&clock);
+        let (result, details) = check_with_details(&entry, &fs, request, None, StdlibBodies::All);
+        assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+        let program = result.program.unwrap();
+        assert!(program.types.skipped_bodies.is_empty());
+        let standard_modules = program
+            .modules
+            .iter()
+            .filter(|m| matches!(m.kind, ModuleKind::Prelude | ModuleKind::Stdlib))
+            .count();
+        assert_eq!(standard_modules, crate::prelude::STDLIB.len());
+        let profile = details.check_profile.unwrap();
+        let mut decided = 0;
+        let mut leaves = 0;
+        let mut widest = (0, String::new());
+        for body in profile.bodies.iter().filter(|b| b.library && b.leaves > 0) {
+            let limit = program
+                .types
+                .selected_body_proof_steps(body.binding)
+                .map_or(0, |limit| limit.value);
+            let file = body
+                .location
+                .and_then(|span| result.sources.get(span.file))
+                .map_or("", |source| source.name());
+            eprintln!(
+                "standard body {} ({file}): {} leaves, {} adopted steps, {} at most per leaf, limit {limit}",
+                body.symbol, body.leaves, body.adopted, body.max_per_leaf
+            );
+            decided += 1;
+            leaves += body.leaves;
+            if body.max_per_leaf > widest.0 {
+                widest = (body.max_per_leaf, body.symbol.clone());
+            }
+        }
+        eprintln!(
+            "{decided} standard bodies with {leaves} leaves; largest steps per leaf: {} in {}",
+            widest.0, widest.1
+        );
+        assert!(decided > 0 && leaves > 0, "no standard body decided a leaf");
     }
     use crate::diag::DiagCode;
     fn opts(deny_warnings: bool) -> CheckOptions {

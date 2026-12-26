@@ -43,9 +43,38 @@ mod tests {
     use crate::types::{TyCon, TypeArg};
 
     fn checked(source: &str) -> (ResolveOutput, TypeckOutput) {
-        let (_, resolved, out, diagnostics) =
+        let (load, resolved, mut out, diagnostics) =
             super::super::test_support::check_files(&[("main.bnt", source)], false);
         assert!(diagnostics.is_empty(), "{diagnostics:#?}");
+        // 標準ライブラリの本体も篩を持つ型引数を残すので、目標型は利用者の本体の
+        // 呼び出しの型引数だけから読む（設計書 02-05「Generating refinement obligations」）。
+        let mut user = std::collections::BTreeSet::new();
+        for (module, ast) in load.modules.iter().zip(&load.asts) {
+            if matches!(
+                module.kind,
+                crate::modules::ModuleKind::Prelude | crate::modules::ModuleKind::Stdlib
+            ) {
+                continue;
+            }
+            for decl in &ast.decls {
+                if let crate::syntax::ast::Item::Fn(f) = &decl.item
+                    && let Some(body) = &f.body
+                {
+                    super::super::consts::visit_block(body, &mut |e| {
+                        user.insert(e.id());
+                    });
+                }
+            }
+        }
+        let standard: Vec<_> = out
+            .type_args
+            .iter()
+            .map(|(node, _)| node)
+            .filter(|node| !user.contains(node))
+            .collect();
+        for node in standard {
+            out.type_args.remove(node);
+        }
         (resolved, out)
     }
     fn node(p: &RefineCheckPlan, id: CheckId) -> &CheckNode {

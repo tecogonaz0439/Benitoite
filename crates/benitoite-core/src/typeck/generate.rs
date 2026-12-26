@@ -246,7 +246,7 @@ fn add_refine_obligation_value(
     reason: Reason,
     candidate: Option<super::refine_value::ValueCandidate>,
 ) -> Option<usize> {
-    if !is_user_module(ctx) {
+    if !decides_refinements_in(ctx) {
         return None;
     }
     let context = ctx.require_value_context()?;
@@ -282,22 +282,32 @@ fn literal_type(from: &ITy) -> Option<Ty> {
     }
 }
 
-/// 義務を作る対象のモジュールか。標準ライブラリの本体は利用者の
-/// プログラムではないので対象にしない。
-pub(super) fn is_user_module(ctx: &Body<'_, '_>) -> bool {
-    ctx.decls.modules.get(ctx.module).is_some_and(|module| {
-        matches!(
-            module.kind,
-            crate::modules::ModuleKind::Entry
-                | crate::modules::ModuleKind::User
-                | crate::modules::ModuleKind::Package
-        )
-    })
+/// 篩の義務を作り判定する種類のモジュールか。標準ライブラリの本体も、利用者の本体と
+/// 同じく義務を作り判定する（設計書 02-05「Generating refinement obligations」、
+/// 03-06「Writing standard library source」）。本体を持たない設定ファイルの種類だけを除く。
+pub(super) fn decides_refinements(kind: crate::modules::ModuleKind) -> bool {
+    matches!(
+        kind,
+        crate::modules::ModuleKind::Entry
+            | crate::modules::ModuleKind::User
+            | crate::modules::ModuleKind::Package
+            | crate::modules::ModuleKind::Prelude
+            | crate::modules::ModuleKind::Stdlib
+    )
+}
+
+/// 今の本体のモジュールが、篩の義務を作り判定する種類か（`decides_refinements`）。
+/// 標準ライブラリと prelude の本体でも真になる。
+pub(super) fn decides_refinements_in(ctx: &Body<'_, '_>) -> bool {
+    ctx.decls
+        .modules
+        .get(ctx.module)
+        .is_some_and(|module| decides_refinements(module.kind))
 }
 
 /// 照合で束縛した局所の型変数から、照合する値の型の構成子と型引数を引く対応を残す。
 pub(super) fn remember_pattern_type(ctx: &mut Body<'_, '_>, pattern_ty: &ITy, expected: &ITy) {
-    if !is_user_module(ctx) {
+    if !decides_refinements_in(ctx) {
         return;
     }
     let ITy::Con(con, args, _) = pattern_ty else {
@@ -1237,7 +1247,7 @@ fn apply(
     let function = function_shape(ctx, &callee);
     if let Some(ITy::Fn(function)) = &function
         && function.params.len() == args.len()
-        && is_user_module(ctx)
+        && decides_refinements_in(ctx)
         && (super::calls::ret_needs_arg_slots(&function.ret)
             || function
                 .effect
@@ -1272,7 +1282,7 @@ fn apply(
     // 書いた順に積んだ文脈の下で引数の義務を作り、値の式なら同じ文脈の `Arg` の
     // 型と義務の `from` を関係の型 `R` にそろえる（設計書 02-05「Value terms and binding relations」）。
     let saved = ctx.value_context;
-    let user = is_user_module(ctx);
+    let user = decides_refinements_in(ctx);
     let mut candidates = Vec::with_capacity(args.len());
     for (index, (ty, expression)) in args.iter().enumerate() {
         if user
@@ -1390,7 +1400,7 @@ fn apply_dependent(
         .collect();
     let expected_ret = super::calls::bind_result(node, function.params.len(), &function.ret);
     let saved = ctx.value_context;
-    let user = is_user_module(ctx);
+    let user = decides_refinements_in(ctx);
     let mut candidates = Vec::with_capacity(args.len());
     for (index, (ty, expression)) in args.iter().enumerate() {
         if user
@@ -3819,7 +3829,7 @@ fn list(ctx: &mut Body<'_, '_>, e: &ListExpr) -> ITy {
         vec![elem.clone()],
         crate::types::builtin::RangeIndex::TOP,
     );
-    let user_module = is_user_module(ctx);
+    let user_module = decides_refinements_in(ctx);
     let list_node = e.id;
     // 要素の義務の文脈は、リストの外の文脈とその要素自身の `Arg` の節だけにする。
     // 前の要素の `Arg` を積むと、要素の数に比例して問い合わせの前提が増える
@@ -4793,12 +4803,14 @@ fn bind_pattern(
     // 設計書 02-05「Value terms and binding relations」）。由来は AST の注釈の有無とパターンの形で決め、
     // 推論した後の型から注釈の有無を推し量らない。候補は左辺の変数を文脈へ積む前に
     // 取る（shadow の右辺が外側の束縛を指す）。
-    let candidate =
-        if bind.ty.is_none() && matches!(bind.pattern, Pattern::Var(_)) && is_user_module(ctx) {
-            super::refine_value::value_candidate(ctx, &bind.value)
-        } else {
-            None
-        };
+    let candidate = if bind.ty.is_none()
+        && matches!(bind.pattern, Pattern::Var(_))
+        && decides_refinements_in(ctx)
+    {
+        super::refine_value::value_candidate(ctx, &bind.value)
+    } else {
+        None
+    };
     let target = if let Some(ann) = &bind.ty {
         let reads_pattern = annotation.as_ref().is_some_and(|ty| ty.reads_pattern());
         let annotation = annotation.unwrap_or(ITy::Error);

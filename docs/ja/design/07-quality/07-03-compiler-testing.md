@@ -1,6 +1,6 @@
 # 処理系のテスト戦略
 
-> この文書は、[英語版](../../../design/07-quality/07-03-compiler-testing.md)（`docs/design/07-quality/07-03-compiler-testing.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-03-compiler-testing.md`（blob `8d1a5dcc5942356b0d4ee547e5a5a6457a38cc18`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/07-quality/07-03-compiler-testing.md)（`docs/design/07-quality/07-03-compiler-testing.md`）の日本語の訳である。訳の元: 英語版 `docs/design/07-quality/07-03-compiler-testing.md`（blob `9a1afe611b4e07e87399ab5240ef8c936e658f03`）。英語版を正とし、食い違うときは英語版に従う。
 
 
 ## 目的と範囲
@@ -225,6 +225,7 @@ API を呼ぶテストは、本番と同じ IO の実装で実行する。標準
 | 確かめること | 求めた章 | テストの種類 |
 |---|---|---|
 | 標準ライブラリのソース（standard library source）のすべてのモジュール（module）が、名前解決と型検査（type checking）を誤りなしに通る。`@builtin` の名前がすべて組み込みの関数（built-in function）の表にあり、宣言の型が Rust の実装と合う | [名前解決とモジュール読込](../02-impl/02-04-resolver.md)の「標準ライブラリのソースの持ち方」 | 段ごとの単体テスト（名前解決と型検査（type checking）） |
+| 標準ライブラリ（standard library）のすべての本体が、篩の義務（refinement obligation）を判定されて診断なしに通り、飛ばした本体が無い。葉を持つ本体ごとに、葉の数、採った steps、葉一つの steps の最大を上限と並べて出力し、閾値を置かずに記録する | [型検査器](../02-impl/02-05-typechecker.md)の「標準ライブラリ（standard library）の本体の検査の範囲」と「判定の上限と steps の計上」 | すべての標準のモジュールを import する入力をライブラリの入口で検査する段ごとの単体テスト（型検査（type checking））。既定のライブラリのテスト（`work` の `lib_default`）と一緒に走る |
 | 組み込みの関数（built-in function）の実装が持つ構成子（constructor）のタグの定数が、標準ライブラリのソース（standard library source）の型の宣言の順と一致する | [バイトコードとコード生成](../02-impl/02-07-bytecode.md)の「コンパイル済みプログラム」 | 段ごとの単体テスト（コード生成） |
 | 組み込みの関数（built-in function）が、[標準ライブラリ](../03-interop/03-06-stdlib.md)などで定めた意味どおりに結果・実行時エラー（runtime error）・応答を返す。参照インタプリタ（reference interpreter）は VM と同じ組み込みの関数（built-in function）の実装を呼ぶので、差分テスト（differential testing）ではこの確認を受け持てない | [仮想機械](../02-impl/02-08-vm.md)の「参照インタプリタ」 | 段ごとの単体テスト（ランタイムの組み込みの関数（built-in function））。組み込みの関数（built-in function）ごとに書く。応答を組み立てるだけの `Task`・`TaskGroup` の七つは、スクリプトの受け入れテストで確かめる |
 | タスク（task）の切り替え、待ち、取り消しの動き | [仮想機械](../02-impl/02-08-vm.md)の「タスクの切り替え」 | 段ごとの単体テスト（VM のスケジューラ（scheduler））。切り替える順序を指定できるスケジューラ（scheduler）で、切り替えの位置ごとにテストが与えた順序でタスク（task）を選ぶ |

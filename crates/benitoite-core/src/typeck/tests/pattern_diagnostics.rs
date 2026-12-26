@@ -783,7 +783,8 @@ fn error_codes(diagnostics: &[Diagnostic]) -> Vec<C> {
 #[test]
 fn body_annotation_is_checked_without_other_obligations() {
     let source = "function f(p: String) -> Unit\n  bind _ <- lambda(x: String{y | String.matches(text: y, pattern: p)})\n    ()\n  end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n";
-    let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
+    let (load, resolved, mut out, diagnostics) = check_files(&[("main.bnt", source)], false);
+    crate::typeck::test_support::retain_user_refinements(&load.modules, &resolved, &mut out);
     assert!(
         out.refine_obligations.is_empty(),
         "fixture must have no refinement obligations: {:#?}",
