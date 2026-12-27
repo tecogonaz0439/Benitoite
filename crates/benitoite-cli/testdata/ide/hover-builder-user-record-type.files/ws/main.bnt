@@ -1,0 +1,8 @@
+record StringBuilder
+  text: String
+end record
+
+function main() -> Unit
+  bind b: StringBuilder <- StringBuilder(text: "x")
+  ()
+end function

@@ -57,14 +57,21 @@ fn builder_at_site(snapshot: &Snapshot, site: &NameSite) -> Option<BuilderName> 
         return None;
     };
     // 構築器のモジュールの見分け方は、名前解決（`builder_special`）と同じにする
+    // （ほかに、モジュールの名前が二段であることも確かめる）
     let info = module_table(&snapshot.result)?.get(module)?;
-    if info.kind != ModuleKind::Stdlib || info.name.0.first()?.as_str() != "Benitoite" {
+    let [root, name] = info.name.0.as_slice() else {
+        return None;
+    };
+    if info.kind != ModuleKind::Stdlib || root != "Benitoite" {
         return None;
     }
-    let class = BuilderClass::named(info.name.0.get(1)?)?;
+    let class = BuilderClass::named(name)?;
+    // 型は型の注釈の名前、操作は呼び出しか値の名前だけとする（型の注釈やパターンに誤って書いた
+    // `StringBuilder.append` は操作として答えない）
+    let role = names.role(node);
     match index {
-        0 => (names.role(node) == Some(Role::Type)).then_some(BuilderName::Type(class)),
-        1 => {
+        0 => (role == Some(Role::Type)).then_some(BuilderName::Type(class)),
+        1 if matches!(role, Some(Role::Call | Role::Value)) => {
             let source = snapshot.result.sources.get(site.span.file)?;
             let start = usize::try_from(site.span.start.0).ok()?;
             let end = usize::try_from(site.span.end.0).ok()?;
@@ -105,13 +112,11 @@ fn operation(class: BuilderClass, name: &str) -> Option<BuilderName> {
         .map(|contract| BuilderName::Operation(class, contract.name))
 }
 
-/// 構築器の名前を読んだプログラムの番号。構築器のモジュールを読んだ最初のプログラム、無ければ最初のプログラム。
+/// 構築器の名前を読んだプログラムの番号。構築器のモジュールを読んだ最初のプログラムで、どのプログラムも
+/// 読まなければ `None`（ほかの宣言と同じく、名前の形の対象はプログラムが読んだモジュールだけを見る）。
 pub fn builder_program(snapshots: &[Snapshot], found: BuilderName) -> Option<usize> {
     let key = module_key(class_of(found));
-    snapshots
-        .iter()
-        .position(|snapshot| snapshot.reads(&key))
-        .or_else(|| (!snapshots.is_empty()).then_some(0))
+    snapshots.iter().position(|snapshot| snapshot.reads(&key))
 }
 
 fn class_of(found: BuilderName) -> BuilderClass {

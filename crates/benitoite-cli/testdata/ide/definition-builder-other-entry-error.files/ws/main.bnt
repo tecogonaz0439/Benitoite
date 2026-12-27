@@ -1,0 +1,7 @@
+import Benitoite.StringBuilder
+
+function main() -> Unit
+  bind b: StringBuilder <- StringBuilder.new()
+  StringBuilder.append(builder: b, text: "x")
+  ()
+end function

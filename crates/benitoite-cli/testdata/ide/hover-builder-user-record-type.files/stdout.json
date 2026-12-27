@@ -1,0 +1,93 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideHover",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "doc": null,
+      "effects": [],
+      "expression": null,
+      "predicate": null,
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": null,
+        "file": "main.bnt",
+        "kind": "record",
+        "location": {
+          "end": {
+            "column": 21,
+            "line": 1,
+            "offset": 20
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 8,
+            "line": 1,
+            "offset": 7
+          }
+        },
+        "module": null,
+        "name": "StringBuilder",
+        "opaque": false,
+        "position": "main.bnt:1:8",
+        "qualifiedName": "StringBuilder",
+        "signature": "record StringBuilder\n  text: String\nend record",
+        "visibility": "private"
+      },
+      "type": "function(text: String) -> StringBuilder",
+      "typeArguments": [],
+      "typeKnown": true,
+      "unknownKind": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:6:11",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "main.bnt",
+      "kind": "record",
+      "location": {
+        "end": {
+          "column": 21,
+          "line": 1,
+          "offset": 20
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 8,
+          "line": 1,
+          "offset": 7
+        }
+      },
+      "module": null,
+      "name": "StringBuilder",
+      "opaque": false,
+      "position": "main.bnt:1:8",
+      "qualifiedName": "StringBuilder",
+      "signature": "record StringBuilder\n  text: String\nend record",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

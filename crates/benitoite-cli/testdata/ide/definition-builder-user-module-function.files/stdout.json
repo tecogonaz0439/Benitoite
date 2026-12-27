@@ -1,0 +1,109 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDefinition",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "readOnly": false,
+      "source": {
+        "elided": [],
+        "endLine": 3,
+        "lines": [
+          {
+            "line": 1,
+            "text": "public function make() -> Integer"
+          },
+          {
+            "line": 2,
+            "text": "  return 1"
+          },
+          {
+            "line": 3,
+            "text": "end function"
+          }
+        ],
+        "startLine": 1
+      },
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [],
+        "file": "StringBuilder.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 21,
+            "line": 1,
+            "offset": 20
+          },
+          "file": "StringBuilder.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 1,
+            "offset": 16
+          }
+        },
+        "module": "StringBuilder",
+        "name": "make",
+        "opaque": false,
+        "position": "StringBuilder.bnt:1:17",
+        "qualifiedName": "StringBuilder.make",
+        "signature": "public function make() -> Integer",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "StringBuilder.make",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [],
+      "file": "StringBuilder.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 21,
+          "line": 1,
+          "offset": 20
+        },
+        "file": "StringBuilder.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 1,
+          "offset": 16
+        }
+      },
+      "module": "StringBuilder",
+      "name": "make",
+      "opaque": false,
+      "position": "StringBuilder.bnt:1:17",
+      "qualifiedName": "StringBuilder.make",
+      "signature": "public function make() -> Integer",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}
