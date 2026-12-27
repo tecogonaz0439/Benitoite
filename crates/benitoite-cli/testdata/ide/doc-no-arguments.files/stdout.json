@@ -98,11 +98,11 @@
       "members": null,
       "module": {
         "builtinSignatures": [
-          "BytesBuilder.new() -> BytesBuilder uses State",
-          "BytesBuilder.append(builder: BytesBuilder, value: Byte) -> Unit uses State",
-          "BytesBuilder.appendAll(builder: BytesBuilder, bytes: Bytes) -> Unit uses State",
-          "BytesBuilder.copy(builder: BytesBuilder) -> Bytes uses State",
-          "BytesBuilder.length(builder: BytesBuilder) -> Integer uses State"
+          "BytesBuilder.new() -> BytesBuilder",
+          "BytesBuilder.append(builder: BytesBuilder, value: Byte) -> Unit",
+          "BytesBuilder.appendAll(builder: BytesBuilder, bytes: Bytes) -> Unit",
+          "BytesBuilder.copy(builder: BytesBuilder) -> Bytes",
+          "BytesBuilder.length(builder: BytesBuilder) -> Integer"
         ],
         "doc": "Function-local bytes construction. Import Benitoite.BytesBuilder explicitly.\nDeclare with bind b: BytesBuilder <- BytesBuilder.new(). Local operations add no effects; effects from ordinary arguments are preserved.\nA builder is a second-class value: it cannot be stored in an ordinary variable,\nreturned from a function, or captured by a lambda or lazy expression.\nIts kind name is not an ordinary type; builders cannot be ordinary function arguments.\nUse copy to obtain an immutable Bytes before capturing or storing a value.\nBuilders cannot cross lambda, lazy, partial-application, or handler-clause boundaries.\nappendAll accepts previously prepared fragments; callbacks cannot capture the builder.",
         "file": "Benitoite/BytesBuilder.bnt",
@@ -296,11 +296,11 @@
       "members": null,
       "module": {
         "builtinSignatures": [
-          "ListBuilder.new() -> ListBuilder[T] uses State",
-          "ListBuilder.append(builder: ListBuilder[T], value: T) -> Unit uses State",
-          "ListBuilder.appendAll(builder: ListBuilder[T], values: List[T]) -> Unit uses State",
-          "ListBuilder.copy(builder: ListBuilder[T]) -> List[T] uses State",
-          "ListBuilder.length(builder: ListBuilder[T]) -> Integer uses State"
+          "ListBuilder.new() -> ListBuilder[T]",
+          "ListBuilder.append(builder: ListBuilder[T], value: T) -> Unit",
+          "ListBuilder.appendAll(builder: ListBuilder[T], values: List[T]) -> Unit",
+          "ListBuilder.copy(builder: ListBuilder[T]) -> List[T]",
+          "ListBuilder.length(builder: ListBuilder[T]) -> Integer"
         ],
         "doc": "Function-local list construction. Import Benitoite.ListBuilder explicitly.\nDeclare with bind b: ListBuilder[T] <- ListBuilder.new(). Local operations add no effects; effects from ordinary arguments are preserved.\nA builder is a second-class value: it cannot be stored in an ordinary variable,\nreturned from a function, or captured by a lambda or lazy expression.\nIts kind name is not an ordinary type; builders cannot be ordinary function arguments.\nUse copy to obtain an immutable List before capturing or storing a value.\nBuilders cannot cross lambda, lazy, partial-application, or handler-clause boundaries.\nappendAll accepts previously prepared fragments; callbacks cannot capture the builder.",
         "file": "Benitoite/ListBuilder.bnt",
@@ -434,11 +434,11 @@
       "members": null,
       "module": {
         "builtinSignatures": [
-          "StringBuilder.new() -> StringBuilder uses State",
-          "StringBuilder.append(builder: StringBuilder, text: String) -> Unit uses State",
-          "StringBuilder.appendAll(builder: StringBuilder, texts: List[String]) -> Unit uses State",
-          "StringBuilder.copy(builder: StringBuilder) -> String uses State",
-          "StringBuilder.byteLength(builder: StringBuilder) -> Integer uses State"
+          "StringBuilder.new() -> StringBuilder",
+          "StringBuilder.append(builder: StringBuilder, text: String) -> Unit",
+          "StringBuilder.appendAll(builder: StringBuilder, texts: List[String]) -> Unit",
+          "StringBuilder.copy(builder: StringBuilder) -> String",
+          "StringBuilder.byteLength(builder: StringBuilder) -> Integer"
         ],
         "doc": "Function-local string construction. Import Benitoite.StringBuilder explicitly.\nDeclare with bind b: StringBuilder <- StringBuilder.new(). Local operations add no effects; effects from ordinary arguments are preserved.\nA builder is a second-class value: it cannot be stored in an ordinary variable,\nreturned from a function, or captured by a lambda or lazy expression.\nIts kind name is not an ordinary type; builders cannot be ordinary function arguments.\nUse copy to obtain an immutable String before capturing or storing a value.\nBuilders cannot cross lambda, lazy, partial-application, or handler-clause boundaries.\nappendAll accepts previously prepared fragments; callbacks cannot capture the builder.",
         "file": "Benitoite/StringBuilder.bnt",

@@ -8,8 +8,8 @@ module Benitoite.StringBuilder  (Benitoite/StringBuilder.bnt)
   Builders cannot cross lambda, lazy, partial-application, or handler-clause boundaries.
   appendAll accepts previously prepared fragments; callbacks cannot capture the builder.
 
-  StringBuilder.new() -> StringBuilder uses State
-  StringBuilder.append(builder: StringBuilder, text: String) -> Unit uses State
-  StringBuilder.appendAll(builder: StringBuilder, texts: List[String]) -> Unit uses State
-  StringBuilder.copy(builder: StringBuilder) -> String uses State
-  StringBuilder.byteLength(builder: StringBuilder) -> Integer uses State
+  StringBuilder.new() -> StringBuilder
+  StringBuilder.append(builder: StringBuilder, text: String) -> Unit
+  StringBuilder.appendAll(builder: StringBuilder, texts: List[String]) -> Unit
+  StringBuilder.copy(builder: StringBuilder) -> String
+  StringBuilder.byteLength(builder: StringBuilder) -> Integer

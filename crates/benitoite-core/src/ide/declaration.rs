@@ -189,8 +189,9 @@ pub fn builder_signatures(path: &[&str]) -> Vec<String> {
                 })
                 .collect::<Vec<_>>()
                 .join(", ");
+            // 専用の操作はエフェクトを足さないので、`uses` を書かない（設計書 01-07）
             format!(
-                "{name}.{}({parameters}) -> {} uses State",
+                "{name}.{}({parameters}) -> {}",
                 contract.name, contract.result
             )
         })
