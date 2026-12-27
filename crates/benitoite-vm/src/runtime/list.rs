@@ -821,6 +821,38 @@ mod tests {
         });
     }
 
+    // 根の最初の葉を一部隠したまま、満杯の末尾を既存の根に加える。
+    // 根の大きさと先頭のずれを各版で確かめる（設計書 03-06「Internal representation of List」）。
+    #[cfg(feature = "heap-safe")]
+    #[test]
+    fn rooted_shifted_tail_append_keeps_the_root_and_previous_versions() {
+        let mut heap = Heap::new(HeapConfig::default());
+        heap.epoch(|ctx| {
+            let values: Vec<_> = (0..63).map(Value::Int).collect();
+            let original = from_values(ctx, &values, "list").unwrap();
+            for (shifted, start) in [
+                (tail(ctx, original).unwrap().unwrap(), 1),
+                (slice(ctx, original, 31, 63).unwrap(), 31),
+            ] {
+                let full = append(ctx, shifted, Value::Int(63), "append").unwrap();
+                let next = append(ctx, full, Value::Int(64), "append").unwrap();
+                for (list, end, root_size, leaf_size) in
+                    [(shifted, 63, 32, 31), (full, 64, 32, 32), (next, 65, 64, 1)]
+                {
+                    let (root, leaf, skip) = parts(ctx, list, len(ctx, list).unwrap()).unwrap();
+                    assert_eq!(
+                        (root.unwrap().size, leaf.size, skip),
+                        (root_size, leaf_size, start)
+                    );
+                    assert_eq!(ints(ctx, list), (i64::from(start)..end).collect::<Vec<_>>());
+                    assert_valid_tree(ctx, list);
+                }
+            }
+            assert_eq!(ints(ctx, original), (0..63).collect::<Vec<_>>());
+            assert_valid_tree(ctx, original);
+        });
+    }
+
     // 通常の追加では呼び出し前に除かれる入力を、葉の検査に直接渡す
     // （設計書 03-06「Internal representation of List」）。
     #[cfg(feature = "heap-safe")]

@@ -1020,6 +1020,43 @@ fn stale_key_fault_precedes_invalid_key_stop() {
     heap.epoch(|ctx| ctx.discard(old));
 }
 
+// 親は生きたまま第 2 欄だけを古くする。複合鍵の欄を作業列に積む時点で
+// 左右のどちらでも古い子を検出する（H4・H5）。
+#[test]
+fn stale_second_field_of_a_composite_key_is_rejected_on_either_side() {
+    use crate::runtime::{Stop, map};
+    let mut heap = Heap::new(HeapConfig::default());
+    let (child, a, b) = heap.epoch(|ctx| {
+        let old = ctx.alloc_str("text", "test").unwrap();
+        let text = ctx.alloc_str("text", "test").unwrap();
+        let a = ctx
+            .alloc_fields(FieldsKind::Ctor, 0, &[Value::Int(1), old])
+            .unwrap();
+        let b = ctx
+            .alloc_fields(FieldsKind::Ctor, 0, &[Value::Int(1), text])
+            .unwrap();
+        assert_eq!(map::compare_keys(ctx, a, b), Ok(std::cmp::Ordering::Equal));
+        (ctx.new_slot(old), ctx.new_slot(a), ctx.new_slot(b))
+    });
+    heap.free_object(child.raw().0.as_obj().unwrap()).unwrap();
+    heap.epoch(|ctx| {
+        let (x, y) = (ctx.load(&a), ctx.load(&b));
+        assert!(ctx.take_fault_in_epoch().is_none());
+        for (left, right) in [(x, y), (y, x)] {
+            assert_eq!(
+                map::compare_keys(ctx, left, right),
+                Err(Stop::Internal("invalid ordered collection or key".into()))
+            );
+            assert_eq!(
+                ctx.take_fault_in_epoch().unwrap().kind,
+                HeapFaultKind::StaleReference
+            );
+            assert!(ctx.take_fault_in_epoch().is_none());
+        }
+        ctx.discard(vec![child, a, b]);
+    });
+}
+
 // 同じ木同士でも、解放済みの鍵を読まずに等しいと判定してはならない。
 #[test]
 fn equality_detects_a_freed_map_or_set_key() {
