@@ -1,0 +1,74 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideSearchType",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "match": {
+        "kind": "exact",
+        "reordered": false,
+        "substitution": []
+      },
+      "score": 2203318222848,
+      "signature": "public function total(prices: Prices, rate: Integer) -> Integer",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Sums prices after tax.",
+        "effects": [],
+        "file": "Lib/Price.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 22,
+            "line": 12,
+            "offset": 262
+          },
+          "file": "Lib/Price.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 12,
+            "offset": 257
+          }
+        },
+        "module": "Lib.Price",
+        "name": "total",
+        "opaque": false,
+        "position": "Lib/Price.bnt:12:17",
+        "qualifiedName": "Lib.Price.total",
+        "signature": "public function total(prices: Prices, rate: Integer) -> Integer",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "function(Prices, Integer) -> Integer",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

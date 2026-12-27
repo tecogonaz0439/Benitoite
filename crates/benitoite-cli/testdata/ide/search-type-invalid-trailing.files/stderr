@@ -1,0 +1,2 @@
+error(invalidTypeQuery): expected the end of the query, found `extra` at column 23 of the type query
+  = help: write a function type such as `function(List[Integer]) -> Integer` or `function[T](List[T]) -> Option[T]`; parameter names may be left out, and `_` matches any type

@@ -1,0 +1,74 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideSearchType",
+  "messages": [],
+  "page": {
+    "limit": 1,
+    "offset": 0,
+    "total": 3,
+    "truncated": true
+  },
+  "results": [
+    {
+      "match": {
+        "kind": "exact",
+        "reordered": false,
+        "substitution": []
+      },
+      "score": 2203318222848,
+      "signature": "public function token(text: String) -> Token",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Reads a token.",
+        "effects": [],
+        "file": "deps/textkit/Words.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 22,
+            "line": 24,
+            "offset": 379
+          },
+          "file": "deps/textkit/Words.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 24,
+            "offset": 374
+          }
+        },
+        "module": "Textkit.Words",
+        "name": "token",
+        "opaque": false,
+        "position": "deps/textkit/Words.bnt:24:17",
+        "qualifiedName": "Textkit.Words.token",
+        "signature": "public function token(text: String) -> Token",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "function(String) -> Words.Token",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

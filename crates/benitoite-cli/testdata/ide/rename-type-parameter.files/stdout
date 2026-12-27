@@ -1,0 +1,12 @@
+--- a/Lib/Geo.bnt
++++ b/Lib/Geo.bnt
+@@ -13,6 +13,6 @@
+ 
+ public const unit: Float = 1.0
+ 
+-public function first[T](xs: List[T]) -> Option[T]
++public function first[Item](xs: List[Item]) -> Option[Item]
+   return List.head(xs)
+ end function
+= 3 edits in 1 file; check after rename: ok; references preserved: ok
+= not applied (run again with --apply --expect=sha256:809e5e3b2d152dd92c958909e3a581f8f94fb89485e5e9660c1151be86b8ddc5)

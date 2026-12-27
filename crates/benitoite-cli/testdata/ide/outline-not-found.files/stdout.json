@@ -1,0 +1,45 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideOutline",
+  "messages": [
+    {
+      "help": [],
+      "kind": "notFound",
+      "location": null,
+      "message": "cannot find `Nope` in the workspace",
+      "position": null,
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "Nope",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

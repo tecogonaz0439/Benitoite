@@ -1,0 +1,3 @@
+error(ambiguous): `Ping` at column 25 of the type query names more than one declaration
+  = note: effect `Lib.Foo.Ping` at Lib/Foo.bnt:12:15
+  = note: effect `Lib.Other.Ping` at Lib/Other.bnt:2:15

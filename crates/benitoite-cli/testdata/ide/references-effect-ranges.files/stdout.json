@@ -1,0 +1,129 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideReferences",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 3,
+    "truncated": false
+  },
+  "results": [
+    {
+      "enclosing": "both",
+      "entries": [
+        "main.bnt"
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 42,
+          "line": 3,
+          "offset": 78
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 38,
+          "line": 3,
+          "offset": 74
+        }
+      },
+      "position": "main.bnt:3:38",
+      "role": "uses"
+    },
+    {
+      "enclosing": "one",
+      "entries": [
+        "main.bnt"
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 41,
+          "line": 7,
+          "offset": 156
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 37,
+          "line": 7,
+          "offset": 152
+        }
+      },
+      "position": "main.bnt:7:37",
+      "role": "uses"
+    },
+    {
+      "enclosing": "Benitoite.Unofficial.IO.File.copy",
+      "entries": [
+        "main.bnt"
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 82,
+          "line": 80,
+          "offset": 4956
+        },
+        "file": "Benitoite/IO/File.bnt",
+        "label": "",
+        "start": {
+          "column": 78,
+          "line": 80,
+          "offset": 4952
+        }
+      },
+      "position": "Benitoite/IO/File.bnt:80:78",
+      "role": "uses"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:3:38",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Reading files.",
+      "effects": null,
+      "file": "Benitoite/IO/File.bnt",
+      "kind": "effect",
+      "location": {
+        "end": {
+          "column": 19,
+          "line": 7,
+          "offset": 192
+        },
+        "file": "Benitoite/IO/File.bnt",
+        "label": "",
+        "start": {
+          "column": 15,
+          "line": 7,
+          "offset": 188
+        }
+      },
+      "module": "Benitoite.Unofficial.IO.File",
+      "name": "Read",
+      "opaque": false,
+      "position": "Benitoite/IO/File.bnt:7:15",
+      "qualifiedName": "Benitoite.Unofficial.IO.File.Read",
+      "signature": "public effect Read\n  /// Reads the whole file as text. Fails with `IOErrorKind.InvalidUTF8` when the content is not UTF-8.\n  function readText(path: String) -> Result[String, IOError]\n  /// Reads the whole file as text using the path retained in `PathIn`. The input range also determines `Read`'s range.\n  function readTextIn(path: Scope.PathIn) -> Result[String, IOError]\n  /// Opens the file for reading line by line.\n  function openReader(path: String) -> Result[Reader, IOError]\n  /// Reads one line. Returns `Option.None` at the end of the file.\n  function readLine(reader: Reader) -> Result[Option[String], IOError]\n  /// Reads the whole file as bytes.\n  function readBytes(path: String) -> Result[Bytes, IOError]\n  /// Reads the whole file as bytes using the path retained in `PathIn`.\n  function readBytesIn(path: Scope.PathIn) -> Result[Bytes, IOError]\n  /// Reads the whole file as text and splits it into lines.\n  function readLines(path: String) -> Result[List[String], IOError]\n  /// Returns whether something exists at the path. Fails when it cannot be checked.\n  function exists(path: String) -> Result[Boolean, IOError]\n  /// Returns information about the file. A symbolic link itself is described, not its target.\n  function info(path: String) -> Result[Info, IOError]\n  /// Returns the names in the directory, ordered by their UTF-8 bytes.\n  function listDirectory(path: String) -> Result[List[String], IOError]\n  /// Returns every file and directory under the directory as relative paths, ordered by their UTF-8 bytes.\n  function walk(path: String) -> Result[List[String], IOError]\n  /// Returns the absolute path with symbolic links resolved.\n  function canonicalize(path: String) -> Result[String, IOError]\n  /// Reads at most `maximumBytes` bytes. Returns `Option.None` at the end of the file.\n  function readChunk(reader: Reader, maximumBytes: Integer) -> Result[Option[Bytes], IOError]\nend effect",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

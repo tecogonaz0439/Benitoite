@@ -1,0 +1,385 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideOutline",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declarations": [
+        {
+          "derivedFrom": null,
+          "doc": "Adds tax to a price. `rate` is a percentage.",
+          "effects": [],
+          "file": "Lib/Price.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 24,
+              "line": 4,
+              "offset": 97
+            },
+            "file": "Lib/Price.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 4,
+              "offset": 90
+            }
+          },
+          "members": [],
+          "module": "Lib.Price",
+          "name": "withTax",
+          "opaque": false,
+          "position": "Lib/Price.bnt:4:17",
+          "qualifiedName": "Lib.Price.withTax",
+          "signature": "public function withTax(price: Integer{v | 0 <= v}, rate: Integer{r | 0 <= r and r <= 100}) -> Integer",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Sums prices after tax.",
+          "effects": [],
+          "file": "Lib/Price.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 22,
+              "line": 9,
+              "offset": 261
+            },
+            "file": "Lib/Price.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 9,
+              "offset": 256
+            }
+          },
+          "members": [],
+          "module": "Lib.Price",
+          "name": "total",
+          "opaque": false,
+          "position": "Lib/Price.bnt:9:17",
+          "qualifiedName": "Lib.Price.total",
+          "signature": "public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Not used anywhere.",
+          "effects": [],
+          "file": "Lib/Price.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 23,
+              "line": 14,
+              "offset": 520
+            },
+            "file": "Lib/Price.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 14,
+              "offset": 514
+            }
+          },
+          "members": [],
+          "module": "Lib.Price",
+          "name": "unused",
+          "opaque": false,
+          "position": "Lib/Price.bnt:14:17",
+          "qualifiedName": "Lib.Price.unused",
+          "signature": "public function unused() -> Integer",
+          "visibility": "public"
+        }
+      ],
+      "doc": "Price calculations.",
+      "file": "Lib/Price.bnt",
+      "module": "Lib.Price"
+    },
+    {
+      "declarations": [
+        {
+          "derivedFrom": null,
+          "doc": "A shape.",
+          "effects": null,
+          "file": "Lib/Shapes.bnt",
+          "kind": "data",
+          "location": {
+            "end": {
+              "column": 18,
+              "line": 2,
+              "offset": 30
+            },
+            "file": "Lib/Shapes.bnt",
+            "label": "",
+            "start": {
+              "column": 13,
+              "line": 2,
+              "offset": 25
+            }
+          },
+          "members": [
+            {
+              "derivedFrom": null,
+              "doc": null,
+              "effects": null,
+              "file": "Lib/Shapes.bnt",
+              "kind": "constructor",
+              "location": {
+                "end": {
+                  "column": 9,
+                  "line": 3,
+                  "offset": 39
+                },
+                "file": "Lib/Shapes.bnt",
+                "label": "",
+                "start": {
+                  "column": 3,
+                  "line": 3,
+                  "offset": 33
+                }
+              },
+              "members": [],
+              "module": "Lib.Shapes",
+              "name": "Circle",
+              "opaque": false,
+              "position": "Lib/Shapes.bnt:3:3",
+              "qualifiedName": "Lib.Shapes.Shape.Circle",
+              "signature": "Circle(Float)",
+              "visibility": "public"
+            },
+            {
+              "derivedFrom": null,
+              "doc": null,
+              "effects": null,
+              "file": "Lib/Shapes.bnt",
+              "kind": "constructor",
+              "location": {
+                "end": {
+                  "column": 9,
+                  "line": 4,
+                  "offset": 55
+                },
+                "file": "Lib/Shapes.bnt",
+                "label": "",
+                "start": {
+                  "column": 3,
+                  "line": 4,
+                  "offset": 49
+                }
+              },
+              "members": [],
+              "module": "Lib.Shapes",
+              "name": "Square",
+              "opaque": false,
+              "position": "Lib/Shapes.bnt:4:3",
+              "qualifiedName": "Lib.Shapes.Shape.Square",
+              "signature": "Square(Float)",
+              "visibility": "public"
+            }
+          ],
+          "module": "Lib.Shapes",
+          "name": "Shape",
+          "opaque": false,
+          "position": "Lib/Shapes.bnt:2:13",
+          "qualifiedName": "Lib.Shapes.Shape",
+          "signature": "public data Shape\n  Circle(Float)\n  Square(Float)\nend data",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": null,
+          "effects": [],
+          "file": "Lib/Shapes.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 21,
+              "line": 7,
+              "offset": 93
+            },
+            "file": "Lib/Shapes.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 7,
+              "offset": 89
+            }
+          },
+          "members": [],
+          "module": "Lib.Shapes",
+          "name": "area",
+          "opaque": false,
+          "position": "Lib/Shapes.bnt:7:17",
+          "qualifiedName": "Lib.Shapes.area",
+          "signature": "public function area(shape: Shape) -> Float",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Also not used anywhere.",
+          "effects": [],
+          "file": "Lib/Shapes.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 23,
+              "line": 14,
+              "offset": 270
+            },
+            "file": "Lib/Shapes.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 14,
+              "offset": 264
+            }
+          },
+          "members": [],
+          "module": "Lib.Shapes",
+          "name": "unused",
+          "opaque": false,
+          "position": "Lib/Shapes.bnt:14:17",
+          "qualifiedName": "Lib.Shapes.unused",
+          "signature": "public function unused() -> Integer",
+          "visibility": "public"
+        }
+      ],
+      "doc": null,
+      "file": "Lib/Shapes.bnt",
+      "module": "Lib.Shapes"
+    },
+    {
+      "declarations": [
+        {
+          "derivedFrom": null,
+          "doc": null,
+          "effects": [
+            "Console.Write"
+          ],
+          "file": "main.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 14,
+              "line": 5,
+              "offset": 88
+            },
+            "file": "main.bnt",
+            "label": "",
+            "start": {
+              "column": 10,
+              "line": 5,
+              "offset": 84
+            }
+          },
+          "members": [],
+          "module": null,
+          "name": "main",
+          "opaque": false,
+          "position": "main.bnt:5:10",
+          "qualifiedName": "main",
+          "signature": "function main() -> Unit uses Console.Write",
+          "visibility": "private"
+        }
+      ],
+      "doc": null,
+      "file": "main.bnt",
+      "module": null
+    },
+    {
+      "declarations": [
+        {
+          "derivedFrom": null,
+          "doc": null,
+          "effects": [
+            "Assert.Check"
+          ],
+          "file": "tests/shapes_test.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 17,
+              "line": 4,
+              "offset": 41
+            },
+            "file": "tests/shapes_test.bnt",
+            "label": "",
+            "start": {
+              "column": 10,
+              "line": 4,
+              "offset": 34
+            }
+          },
+          "members": [],
+          "module": null,
+          "name": "circles",
+          "opaque": false,
+          "position": "tests/shapes_test.bnt:4:10",
+          "qualifiedName": "circles",
+          "signature": "function circles() -> Unit uses Assert.Check",
+          "visibility": "private"
+        },
+        {
+          "derivedFrom": null,
+          "doc": null,
+          "effects": [],
+          "file": "tests/shapes_test.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 16,
+              "line": 8,
+              "offset": 187
+            },
+            "file": "tests/shapes_test.bnt",
+            "label": "",
+            "start": {
+              "column": 10,
+              "line": 8,
+              "offset": 181
+            }
+          },
+          "members": [],
+          "module": null,
+          "name": "helper",
+          "opaque": false,
+          "position": "tests/shapes_test.bnt:8:10",
+          "qualifiedName": "helper",
+          "signature": "function helper() -> Boolean",
+          "visibility": "private"
+        }
+      ],
+      "doc": null,
+      "file": "tests/shapes_test.bnt",
+      "module": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

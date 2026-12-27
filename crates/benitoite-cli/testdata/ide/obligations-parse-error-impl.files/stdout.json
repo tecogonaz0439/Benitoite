@@ -1,0 +1,67 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0201",
+      "helps": [],
+      "kind": "check",
+      "message": "expected an expression, found `end`",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 4,
+          "line": 13,
+          "offset": 222
+        },
+        "file": "Lib/Bad.bnt",
+        "label": "unexpected `end`",
+        "start": {
+          "column": 1,
+          "line": 13,
+          "offset": 219
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideObligations",
+  "messages": [
+    {
+      "help": [
+        "`benitoite ide diagnostics` shows the errors that stopped the check"
+      ],
+      "kind": "checkStopped",
+      "location": null,
+      "message": "cannot tell the refinement obligations of `Show[Box].show`, because the check stopped before type checking",
+      "position": null,
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "parse",
+  "status": "checkError",
+  "summary": null,
+  "target": {
+    "input": "Show[Box].show",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "parse"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

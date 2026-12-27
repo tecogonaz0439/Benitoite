@@ -1,0 +1,9 @@
+Lib/Price.bnt:5:26  proved  both operands of `*` must have the same type
+  requires: 0 <= v
+  known:    0 <= v and v <= 100, 0 <= rate, rate <= 100, 0 <= price
+Lib/Price.bnt:10:94  proved  argument `price` of `withTax`
+  requires: 0 <= v
+  known:    v = value, 0 <= value, 0 <= rate, rate <= 100, 8 that refer to call arguments or unnamed values
+Lib/Price.bnt:10:107  proved  argument `rate` of `withTax`
+  requires: 0 <= r and r <= 100
+  known:    r = rate, 0 <= value, 0 <= rate, rate <= 100, 8 that refer to call arguments or unnamed values

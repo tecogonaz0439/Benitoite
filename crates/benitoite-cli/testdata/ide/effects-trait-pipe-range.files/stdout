@@ -1,0 +1,14 @@
+function fetchPiped  main.bnt:110:10
+  declared: File.Read, Num
+  bounds: File.Read["/data/**"]
+
+  File.Read
+    main.bnt:111:3  Fetch.fetch  (trait method)
+      implementation: main.bnt:54:1  function fetch  main.bnt:55:12
+       111 |   1 |> Fetch.fetch(value: _, extra: num())
+           |   ^^^^^^^^^^^^^^^^
+
+  Num
+    main.bnt:111:37  Num.num  (operation of Num)
+       111 |   1 |> Fetch.fetch(value: _, extra: num())
+           |                                     ^^^

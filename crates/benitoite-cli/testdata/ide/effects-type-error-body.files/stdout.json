@@ -1,0 +1,252 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0401",
+      "helps": [],
+      "kind": "check",
+      "message": "mismatched types",
+      "notes": [
+        "argument 1 must match the parameter type of the called function"
+      ],
+      "primary": {
+        "end": {
+          "column": 16,
+          "line": 8,
+          "offset": 196
+        },
+        "file": "main.bnt",
+        "label": "expected `String`, found `Integer`",
+        "start": {
+          "column": 15,
+          "line": 8,
+          "offset": 195
+        }
+      },
+      "secondary": [
+        {
+          "end": {
+            "column": 28,
+            "line": 3,
+            "offset": 67
+          },
+          "file": "main.bnt",
+          "label": "expected because of this",
+          "start": {
+            "column": 22,
+            "line": 3,
+            "offset": 61
+          }
+        }
+      ],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideEffects",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declared": {
+        "bounds": [
+          {
+            "name": "Console.Write",
+            "scope": {
+              "kind": "all"
+            }
+          }
+        ],
+        "expanded": [
+          "Console.Write"
+        ],
+        "fileUses": []
+      },
+      "effects": [
+        {
+          "effect": "Console.Write",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": null,
+                "effects": [
+                  "Console.Write"
+                ],
+                "file": "main.bnt",
+                "kind": "function",
+                "location": {
+                  "end": {
+                    "column": 15,
+                    "line": 3,
+                    "offset": 54
+                  },
+                  "file": "main.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 10,
+                    "line": 3,
+                    "offset": 49
+                  }
+                },
+                "module": null,
+                "name": "shout",
+                "opaque": false,
+                "position": "main.bnt:3:10",
+                "qualifiedName": "shout",
+                "signature": "function shout(text: String) -> Unit uses Console.Write",
+                "visibility": "private"
+              },
+              "children": null,
+              "handledBy": null,
+              "kind": "call",
+              "location": {
+                "end": {
+                  "column": 17,
+                  "line": 8,
+                  "offset": 197
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 3,
+                  "line": 8,
+                  "offset": 183
+                }
+              },
+              "position": "main.bnt:8:3"
+            },
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": "Writes `text` and a line feed to standard output.",
+                "effects": [
+                  "Console.Write"
+                ],
+                "file": "Benitoite/IO/Console.bnt",
+                "kind": "operation",
+                "location": {
+                  "end": {
+                    "column": 21,
+                    "line": 8,
+                    "offset": 284
+                  },
+                  "file": "Benitoite/IO/Console.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 12,
+                    "line": 8,
+                    "offset": 275
+                  }
+                },
+                "module": "Benitoite.Unofficial.IO.Console",
+                "name": "writeLine",
+                "opaque": false,
+                "position": "Benitoite/IO/Console.bnt:8:12",
+                "qualifiedName": "Benitoite.Unofficial.IO.Console.writeLine",
+                "signature": "function writeLine(text: String) -> Unit",
+                "visibility": "public"
+              },
+              "children": null,
+              "handledBy": null,
+              "kind": "operation",
+              "location": {
+                "end": {
+                  "column": 29,
+                  "line": 9,
+                  "offset": 226
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 3,
+                  "line": 9,
+                  "offset": 200
+                }
+              },
+              "position": "main.bnt:9:3"
+            }
+          ]
+        }
+      ],
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [
+          "Console.Write"
+        ],
+        "file": "main.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 16,
+            "line": 7,
+            "offset": 151
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 7,
+            "offset": 145
+          }
+        },
+        "module": null,
+        "name": "broken",
+        "opaque": false,
+        "position": "main.bnt:7:10",
+        "qualifiedName": "broken",
+        "signature": "function broken() -> Unit uses Console.Write",
+        "visibility": "private"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "broken",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [
+        "Console.Write"
+      ],
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 16,
+          "line": 7,
+          "offset": 151
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 7,
+          "offset": 145
+        }
+      },
+      "module": null,
+      "name": "broken",
+      "opaque": false,
+      "position": "main.bnt:7:10",
+      "qualifiedName": "broken",
+      "signature": "function broken() -> Unit uses Console.Write",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "typecheck"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

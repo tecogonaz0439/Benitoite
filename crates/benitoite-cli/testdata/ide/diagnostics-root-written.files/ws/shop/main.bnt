@@ -1,0 +1,6 @@
+import Lib.Price
+
+function main() -> Unit
+  bind _ <- Price.withTax(price: 120, rate: 10)
+  ()
+end function

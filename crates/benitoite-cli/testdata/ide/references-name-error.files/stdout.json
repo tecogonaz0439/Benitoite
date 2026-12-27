@@ -1,0 +1,184 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0301",
+      "helps": [],
+      "kind": "check",
+      "message": "cannot find `missing` in this scope",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 38,
+          "line": 4,
+          "offset": 83
+        },
+        "file": "tools/names.bnt",
+        "label": "not found",
+        "start": {
+          "column": 31,
+          "line": 4,
+          "offset": 76
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideReferences",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 4,
+    "truncated": false
+  },
+  "results": [
+    {
+      "enclosing": "main",
+      "entries": [
+        "main.bnt"
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 28,
+          "line": 6,
+          "offset": 145
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 23,
+          "line": 6,
+          "offset": 140
+        }
+      },
+      "position": "main.bnt:6:23",
+      "role": "call"
+    },
+    {
+      "enclosing": "main",
+      "entries": [
+        "main.bnt"
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 37,
+          "line": 7,
+          "offset": 211
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 32,
+          "line": 7,
+          "offset": 206
+        }
+      },
+      "position": "main.bnt:7:32",
+      "role": "call"
+    },
+    {
+      "enclosing": "main",
+      "entries": [
+        "main.bnt"
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 28,
+          "line": 8,
+          "offset": 248
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 23,
+          "line": 8,
+          "offset": 243
+        }
+      },
+      "position": "main.bnt:8:23",
+      "role": "call"
+    },
+    {
+      "enclosing": "names",
+      "entries": [
+        "tools/names.bnt"
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 21,
+          "line": 4,
+          "offset": 66
+        },
+        "file": "tools/names.bnt",
+        "label": "",
+        "start": {
+          "column": 16,
+          "line": 4,
+          "offset": 61
+        }
+      },
+      "position": "tools/names.bnt:4:16",
+      "role": "call"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "resolve",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "Lib.Price.total",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Sums prices after tax.",
+      "effects": [],
+      "file": "Lib/Price.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 22,
+          "line": 9,
+          "offset": 261
+        },
+        "file": "Lib/Price.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 9,
+          "offset": 256
+        }
+      },
+      "module": "Lib.Price",
+      "name": "total",
+      "opaque": false,
+      "position": "Lib/Price.bnt:9:17",
+      "qualifiedName": "Lib.Price.total",
+      "signature": "public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tools/names.bnt",
+        "stage": "resolve"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

@@ -1,0 +1,22 @@
+main.bnt:7:20  proved  argument `x` of `need`
+  requires: 0 <= v
+  known:    v = x, 0 <= x, 1 that refer to call arguments or unnamed values
+main.bnt:9:18  proved  argument `x` of `need`
+  requires: 0 <= v
+  known:    v = 0 - x, not (0 <= x), 1 that refer to call arguments or unnamed values
+main.bnt:16:18  proved  argument `x` of `need`
+  requires: 0 <= v
+  known:    v = x, not (x < 0), 1 that refer to call arguments or unnamed values
+main.bnt:20:18  proved  argument `x` of `need`
+  requires: 0 <= v
+  known:    v = a, 0 <= a, 2 that refer to call arguments or unnamed values
+main.bnt:20:31  refuted  argument `x` of `need`
+  requires: 0 <= v
+  known:    v = b, 0 <= a, 1 that refer to call arguments or unnamed values
+  counterexample: v = -9223372036854775808, a = 0, b = -9223372036854775808
+main.bnt:25:20  proved  argument `x` of `need`
+  requires: 0 <= v
+  known:    v = n + 1, 0 <= n, 1 that refer to call arguments or unnamed values
+main.bnt:33:26  proved  argument `a` of `twoOnLine`
+  requires: 0 <= v
+  known:    v = 1, 2 that refer to call arguments or unnamed values

@@ -12,21 +12,21 @@ Builders cannot cross lambda, lazy, partial-application, or handler-clause bound
 appendAll accepts previously prepared fragments; callbacks cannot capture the builder.
 
 ```text
-BytesBuilder.new() -> BytesBuilder uses State
+BytesBuilder.new() -> BytesBuilder
 ```
 
 ```text
-BytesBuilder.append(builder: BytesBuilder, value: Byte) -> Unit uses State
+BytesBuilder.append(builder: BytesBuilder, value: Byte) -> Unit
 ```
 
 ```text
-BytesBuilder.appendAll(builder: BytesBuilder, bytes: Bytes) -> Unit uses State
+BytesBuilder.appendAll(builder: BytesBuilder, bytes: Bytes) -> Unit
 ```
 
 ```text
-BytesBuilder.copy(builder: BytesBuilder) -> Bytes uses State
+BytesBuilder.copy(builder: BytesBuilder) -> Bytes
 ```
 
 ```text
-BytesBuilder.length(builder: BytesBuilder) -> Integer uses State
+BytesBuilder.length(builder: BytesBuilder) -> Integer
 ```

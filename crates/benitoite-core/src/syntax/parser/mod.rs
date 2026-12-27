@@ -421,7 +421,7 @@ impl<'a> Parser<'a> {
             });
         }
         // 標準APIのrecordラベルを、名前を要求する位置だけで許す（設計書 01-02「Named arguments and function types」）。
-        if kind == TokenKind::LowerIdent && self.at(TokenKind::KwRecord) {
+        if super::lexer::keyword_is_name(self.peek_kind(), kind) {
             let span = self.bump().span;
             return Ok(Name {
                 text: "record".into(),

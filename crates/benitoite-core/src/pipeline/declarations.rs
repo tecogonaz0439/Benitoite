@@ -132,6 +132,7 @@ fn collect(entry: &EntrySpec, fs: &dyn ModuleFs) -> DeclarationResult {
         limits: None,
         typecheck_started: false,
         program: None,
+        ide: None,
     };
     super::append_stage(&mut result, loaded.diagnostics, &hidden);
     let mut inventory = None;

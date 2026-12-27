@@ -1,0 +1,83 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideSearchType",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "match": {
+        "kind": "instantiated",
+        "reordered": true,
+        "substitution": [
+          {
+            "type": "String",
+            "variable": "A"
+          },
+          {
+            "type": "Integer",
+            "variable": "B"
+          }
+        ]
+      },
+      "score": 1099511627776,
+      "signature": "public function pair[A, B](f: function(x: A, y: B) -> Unit, g: function(u: A) -> B) -> Unit",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Pairs two callbacks.",
+        "effects": [],
+        "file": "Lib/T.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 21,
+            "line": 11,
+            "offset": 180
+          },
+          "file": "Lib/T.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 11,
+            "offset": 176
+          }
+        },
+        "module": "Lib.T",
+        "name": "pair",
+        "opaque": false,
+        "position": "Lib/T.bnt:11:17",
+        "qualifiedName": "Lib.T.pair",
+        "signature": "public function pair[A, B](f: function(x: A, y: B) -> Unit, g: function(u: A) -> B) -> Unit",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "function(function(Integer, String) -> Unit, function(String) -> Integer) -> Unit",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

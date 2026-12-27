@@ -1,0 +1,9 @@
+import Benitoite.Unofficial.IO.Console
+
+function shout(text: String) -> Unit uses Console.Write
+  Console.writeLine(text)
+end function
+
+function main() -> Unit uses Console.Write
+  shout(txt: "b")
+end function

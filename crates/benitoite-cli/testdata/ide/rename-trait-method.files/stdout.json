@@ -1,0 +1,126 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [],
+      "kind": "publicRenamed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 14,
+          "offset": 232
+        },
+        "file": "Lib/Fx.bnt",
+        "label": "",
+        "start": {
+          "column": 12,
+          "line": 14,
+          "offset": 227
+        }
+      },
+      "message": "renamed the `public` declaration `Lib.Fx.Speak.speak`; users outside the workspace are not checked",
+      "position": "Lib/Fx.bnt:14:12",
+      "related": [],
+      "severity": "warning"
+    }
+  ],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "talk",
+          "before": "speak",
+          "end": 232,
+          "start": 227
+        },
+        {
+          "after": "talk",
+          "before": "speak",
+          "end": 322,
+          "start": 317
+        }
+      ],
+      "file": "Lib/Fx.bnt",
+      "newSourceSha256": "3200b409694f30a2219d274eed82c1e8909539f0b9a57ef19f2d23474e05cda7",
+      "sourceSha256": "95cd375e5025245ef2abfa86ac104ffa793304545f4720a4e479d72813a8c1e0"
+    },
+    {
+      "edits": [
+        {
+          "after": "talk",
+          "before": "speak",
+          "end": 589,
+          "start": 584
+        }
+      ],
+      "file": "main.bnt",
+      "newSourceSha256": "25d84cc0ebcc28ec1d9fd518ec7616334537eff9d258a324f73453430767651d",
+      "sourceSha256": "525adf2688a3dc6dfe95d08b89885792abc6470b61d78f8729c8226ad2a5ff1f"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:c1ec80dbc87db725656cdadb7ca8bbd0e27d6c4ca765665658cbe3309e5268d1",
+    "publicRenamed": true,
+    "untouchedMentions": [],
+    "verification": {
+      "postCheck": "ok",
+      "preCheck": "ok",
+      "referencesPreserved": "ok"
+    }
+  },
+  "target": {
+    "input": "Lib.Fx.Speak.speak",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [
+        "Console.Write"
+      ],
+      "file": "Lib/Fx.bnt",
+      "kind": "method",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 14,
+          "offset": 232
+        },
+        "file": "Lib/Fx.bnt",
+        "label": "",
+        "start": {
+          "column": 12,
+          "line": 14,
+          "offset": 227
+        }
+      },
+      "module": "Lib.Fx",
+      "name": "speak",
+      "opaque": false,
+      "position": "Lib/Fx.bnt:14:12",
+      "qualifiedName": "Lib.Fx.Speak.speak",
+      "signature": "function speak(value: T) -> Unit uses Console.Write",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

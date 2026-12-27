@@ -563,7 +563,7 @@ fn user_candidates(
         .collect()
 }
 
-fn module_segment(segment: &str) -> bool {
+pub(crate) fn module_segment(segment: &str) -> bool {
     segment
         .as_bytes()
         .first()

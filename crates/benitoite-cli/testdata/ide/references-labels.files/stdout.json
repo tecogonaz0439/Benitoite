@@ -1,0 +1,161 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideReferences",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 4,
+    "truncated": false
+  },
+  "results": [
+    {
+      "enclosing": "Lib.Price.total",
+      "entries": [
+        "main.bnt",
+        null
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 111,
+          "line": 10,
+          "offset": 458
+        },
+        "file": "Lib/Price.bnt",
+        "label": "",
+        "start": {
+          "column": 107,
+          "line": 10,
+          "offset": 454
+        }
+      },
+      "position": "Lib/Price.bnt:10:107",
+      "role": "value"
+    },
+    {
+      "enclosing": "main",
+      "entries": [
+        "main.bnt"
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 52,
+          "line": 6,
+          "offset": 169
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 48,
+          "line": 6,
+          "offset": 165
+        }
+      },
+      "position": "main.bnt:6:48",
+      "role": "label"
+    },
+    {
+      "enclosing": "main",
+      "entries": [
+        "main.bnt"
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 42,
+          "line": 7,
+          "offset": 216
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 38,
+          "line": 7,
+          "offset": 212
+        }
+      },
+      "position": "main.bnt:7:38",
+      "role": "label"
+    },
+    {
+      "enclosing": "main",
+      "entries": [
+        "main.bnt"
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 44,
+          "line": 8,
+          "offset": 264
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 40,
+          "line": 8,
+          "offset": 260
+        }
+      },
+      "position": "main.bnt:8:40",
+      "role": "label"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "Lib/Price.bnt:9:58",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Price.bnt",
+      "kind": "local",
+      "location": {
+        "end": {
+          "column": 62,
+          "line": 9,
+          "offset": 301
+        },
+        "file": "Lib/Price.bnt",
+        "label": "",
+        "start": {
+          "column": 58,
+          "line": 9,
+          "offset": 297
+        }
+      },
+      "module": null,
+      "name": "rate",
+      "opaque": false,
+      "position": "Lib/Price.bnt:9:58",
+      "qualifiedName": "rate",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

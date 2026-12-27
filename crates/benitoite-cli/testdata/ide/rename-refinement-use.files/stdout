@@ -1,0 +1,19 @@
+--- a/main.bnt
++++ b/main.bnt
+@@ -1,10 +1,10 @@
+-function clamp(limit: Integer{v | 0 <= v}, x: Integer) -> Integer{r | r <= limit}
+-  if x <= limit then
++function clamp(bound: Integer{v | 0 <= v}, x: Integer) -> Integer{r | r <= bound}
++  if x <= bound then
+     return x
+   end if
+-  return limit
++  return bound
+ end function
+ 
+ function main() -> Unit
+-  bind a <- clamp(limit: 3, x: 5)
++  bind a <- clamp(bound: 3, x: 5)
+ end function
+= 5 edits in 1 file; check after rename: ok; references preserved: ok
+= not applied (run again with --apply --expect=sha256:7963c128e8bbb2675872e997def210538971875b46ac584bf7f68789c8cce059)

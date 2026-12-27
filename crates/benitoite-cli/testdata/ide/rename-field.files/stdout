@@ -1,0 +1,36 @@
+--- a/Lib/Query.bnt
++++ b/Lib/Query.bnt
+@@ -7,7 +7,7 @@
+ end function
+ 
+ public record Point
+-  x: Integer
++  left: Integer
+   y: Integer
+ end record
+ 
+@@ -17,5 +17,5 @@
+ end record
+ 
+ public function sum(p: Point) -> Integer
+-  return Point.x(p) + Point.y(p)
++  return Point.left(p) + Point.y(p)
+ end function
+--- a/main.bnt
++++ b/main.bnt
+@@ -14,10 +14,10 @@
+   bind z <- handle Q.askTwice() with
+     case Q.ask(prompt) -> resume(1)
+   end handle
+-  bind p <- Q.Point(x: 1, y: 2)
++  bind p <- Q.Point(left: 1, y: 2)
+   bind make <- Q.Pair
+   bind q <- make(a: 1, b: 2)
+-  bind px <- Q.Point.x(p)
++  bind px <- Q.Point.left(p)
+   bind qa <- Q.Pair.a(q)
+   Console.writeLine("y: ${y} ${z} ${px} ${qa}")
+ end function
+= 4 edits in 2 files; check after rename: ok; references preserved: ok
+= warning(publicRenamed): renamed the `public` declaration `Lib.Query.Point.x`; users outside the workspace are not checked
+= not applied (run again with --apply --expect=sha256:475f239c9f86490dbd67090beec8fbf2a5075d176abeca9b5fce1c656526f492)

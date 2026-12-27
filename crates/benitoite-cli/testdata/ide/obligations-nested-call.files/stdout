@@ -1,0 +1,6 @@
+main.bnt:26:18  proved  argument `x` of `need`
+  requires: 0 <= v
+  known:    1 <= v, 0 <= y, 1 that refer to call arguments or unnamed values
+main.bnt:26:26  proved  argument `x` of `bump`
+  requires: 0 <= v
+  known:    v = y, 0 <= y, 2 that refer to call arguments or unnamed values

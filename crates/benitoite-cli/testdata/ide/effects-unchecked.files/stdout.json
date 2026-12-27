@@ -1,0 +1,63 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0201",
+      "helps": [],
+      "kind": "check",
+      "message": "expected `,` or `)`, found `end`",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 4,
+          "line": 5,
+          "offset": 110
+        },
+        "file": "main.bnt",
+        "label": "unexpected `end`",
+        "start": {
+          "column": 1,
+          "line": 5,
+          "offset": 107
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideEffects",
+  "messages": [
+    {
+      "help": [
+        "`benitoite ide diagnostics` shows the errors that stopped the check"
+      ],
+      "kind": "checkStopped",
+      "location": null,
+      "message": "cannot tell the effects of `main`, because the check stopped before type checking",
+      "position": null,
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "parse",
+  "status": "checkError",
+  "summary": null,
+  "target": {
+    "input": "",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "parse"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

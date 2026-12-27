@@ -1,0 +1,87 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0401",
+      "helps": [
+        {
+          "edits": [],
+          "message": "convert the value with `Integer.toString`, or use string interpolation such as `\"${x}\"`"
+        }
+      ],
+      "kind": "check",
+      "message": "mismatched types",
+      "notes": [
+        "both operands of `+` must have the same type"
+      ],
+      "primary": {
+        "end": {
+          "column": 20,
+          "line": 2,
+          "offset": 43
+        },
+        "file": "main.bnt",
+        "label": "expected `Integer`, found `String`",
+        "start": {
+          "column": 17,
+          "line": 2,
+          "offset": 40
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideHover",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "doc": null,
+      "effects": null,
+      "expression": {
+        "location": {
+          "end": {
+            "column": 20,
+            "line": 2,
+            "offset": 43
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 13,
+            "line": 2,
+            "offset": 36
+          }
+        },
+        "position": "main.bnt:2:13",
+        "syntax": "binary"
+      },
+      "predicate": null,
+      "symbol": null,
+      "type": null,
+      "typeArguments": [],
+      "typeKnown": false,
+      "unknownKind": "error"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:2:15",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "typecheck"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

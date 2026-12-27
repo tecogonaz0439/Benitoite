@@ -109,6 +109,7 @@ pub enum ToolCommand {
     Fmt,
     Skill,
     Package,
+    Ide,
 }
 
 /// 解釈したコマンドライン。
@@ -197,6 +198,7 @@ Usage:
   benitoite package add [options] <alias> --path <directory> [<root or entry>]
   benitoite package update [options] [<alias>] [<root or entry>]
   benitoite package move [options] <entry>
+  benitoite ide <operation> [options] [arguments...]
   benitoite --help
   benitoite --version
   benitoite --version=json
@@ -206,6 +208,9 @@ Usage:
 A file runs on its own, even when `run` is omitted or a shebang starts it.
 It ignores `package.bnt` and cannot use package dependencies.
 To use a project's dependencies and settings, specify its directory, for example `benitoite run .`.
+
+`benitoite ide` answers questions about the code of a directory without running it;
+`benitoite ide --help` lists its operations.
 
 Options:
   --diagnostics=text|json   format of diagnostics and error reports (default: text)
@@ -414,6 +419,7 @@ fn parse_invocation(args: Vec<OsString>) -> Result<Command, CliParseError> {
             "fmt" => Some(ToolCommand::Fmt),
             "skill" => Some(ToolCommand::Skill),
             "package" => Some(ToolCommand::Package),
+            "ide" => Some(ToolCommand::Ide),
             _ => None,
         };
         if let Some(tool) = tool {
@@ -677,7 +683,17 @@ pub fn execute(command: Command, env: CliEnv) -> u8 {
                     "importRoot": [1],
                     "httpProxy": [1],
                     "runProfile": [1],
-                    "checkProfile": [1]
+                    "checkProfile": [1],
+                    "ideOutline": [1],
+                    "ideDefinition": [1],
+                    "ideReferences": [1],
+                    "ideHover": [1],
+                    "ideDoc": [1],
+                    "ideDiagnostics": [1],
+                    "ideEffects": [1],
+                    "ideObligations": [1],
+                    "ideSearchType": [1],
+                    "ideRename": [1]
                 },
                 "loaderEnvironment": {
                     "schemaVersion": 1,
@@ -987,6 +1003,8 @@ fn prepare_script(
         clock: clock
             .as_ref()
             .map(|clock| clock as &dyn pipeline::check_profile::CheckClock),
+        ide: false,
+        skip_external_check: false,
     };
     // 検査の状態と IR の破棄も段のスレッドで行い、深い構造の drop によるスタック超過を防ぐ
     // （設計書 02-01「Function calls and the language implementation stack」）。
@@ -1085,6 +1103,7 @@ fn prepare_script(
                     limits: checked.limits,
                     typecheck_started: checked.typecheck_started,
                     program: None,
+                    ide: None,
                 };
                 PreparedScript {
                     checked: result,
@@ -3600,6 +3619,7 @@ end function
             limits: None,
             typecheck_started: false,
             program: None,
+            ide: None,
             diagnostics: vec![
                 benitoite_core::diag::DiagBuilder::new(benitoite_core::diag::DiagCode::E0301)
                     .arg("name", "bad")

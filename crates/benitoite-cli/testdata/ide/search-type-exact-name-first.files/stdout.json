@@ -1,0 +1,70 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideSearchType",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "match": {
+        "kind": "exact",
+        "reordered": false,
+        "substitution": []
+      },
+      "score": 2203318222848,
+      "signature": "public function read(bar: Bar) -> Integer",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Reads a bar.",
+        "effects": [],
+        "file": "Foo.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 21,
+            "line": 7,
+            "offset": 89
+          },
+          "file": "Foo.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 7,
+            "offset": 85
+          }
+        },
+        "module": "Foo",
+        "name": "read",
+        "opaque": false,
+        "position": "Foo.bnt:7:17",
+        "qualifiedName": "Foo.read",
+        "signature": "public function read(bar: Bar) -> Integer",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "function(Foo.Bar) -> Integer",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

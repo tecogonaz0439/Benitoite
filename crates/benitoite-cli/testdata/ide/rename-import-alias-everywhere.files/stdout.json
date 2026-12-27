@@ -1,0 +1,130 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "Shapes",
+          "before": "G",
+          "end": 19,
+          "start": 18
+        },
+        {
+          "after": "Shapes",
+          "before": "G",
+          "end": 70,
+          "start": 69
+        },
+        {
+          "after": "Shapes",
+          "before": "G",
+          "end": 188,
+          "start": 187
+        },
+        {
+          "after": "Shapes",
+          "before": "G",
+          "end": 237,
+          "start": 236
+        },
+        {
+          "after": "Shapes",
+          "before": "G",
+          "end": 269,
+          "start": 268
+        },
+        {
+          "after": "Shapes",
+          "before": "G",
+          "end": 350,
+          "start": 349
+        },
+        {
+          "after": "Shapes",
+          "before": "G",
+          "end": 359,
+          "start": 358
+        },
+        {
+          "after": "Shapes",
+          "before": "G",
+          "end": 426,
+          "start": 425
+        },
+        {
+          "after": "Shapes",
+          "before": "G",
+          "end": 441,
+          "start": 440
+        }
+      ],
+      "file": "main.bnt",
+      "newSourceSha256": "0837e1da31aed5516c56929ce3e9fc29ba8c3f71f3f7433a5a042b28bd3ee51f",
+      "sourceSha256": "373d7e924bd5742de219b8f75dc92b422b7fb7f74a5744c7f137ab964d2d2f2d"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:874be82c2d92ff37e8ed95774c73a8b643930a03ccdb4ea634e775a8644098c2",
+    "publicRenamed": false,
+    "untouchedMentions": [],
+    "verification": {
+      "postCheck": "ok",
+      "preCheck": "ok",
+      "referencesPreserved": "ok"
+    }
+  },
+  "target": {
+    "input": "main.bnt:1:19",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "main.bnt",
+      "kind": "module",
+      "location": {
+        "end": {
+          "column": 20,
+          "line": 1,
+          "offset": 19
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 19,
+          "line": 1,
+          "offset": 18
+        }
+      },
+      "module": null,
+      "name": "G",
+      "opaque": false,
+      "position": "main.bnt:1:19",
+      "qualifiedName": "G",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

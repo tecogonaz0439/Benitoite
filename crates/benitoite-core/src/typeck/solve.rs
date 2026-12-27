@@ -104,7 +104,7 @@ impl Escape {
     }
 }
 type LateFailure = (DiagCode, ITy, ITy, Reason, Option<Escape>);
-type EffectConstraint = (IEffect, IEffect, Reason, Option<(ITy, ITy)>, EffectRelation);
+pub(super) type EffectConstraint = (IEffect, IEffect, Reason, Option<(ITy, ITy)>, EffectRelation);
 
 /// 合流が無い本体では表の本体を確保しない。層の状態へのポインタを加えても、
 /// 本体の枠を増やさず、定数の列の確保と測定済みのスタックを保つ（設計書 02-05「Checking unit and procedure」）。
@@ -156,6 +156,9 @@ pub(super) struct Solver {
     failure_reported: std::collections::HashSet<(Span, DiagCode)>,
     effects: Vec<EffectConstraint>,
     effect_index: HashSet<EffectConstraintKey>,
+    // コードの探索の検査だけ: エフェクトの検査が消費した制約の写し（出どころの表を作るため）。
+    // ほかの検査では `None` のままで、写しを作らない。
+    kept_effects: Option<Vec<EffectConstraint>>,
     // 宣言集合が固定した本体の検査の間だけ使う。推論結果は記憶しない。
     pub(super) superclass_paths: RefCell<SuperPaths>,
     required: Vec<(ITy, Reason)>,
@@ -1172,7 +1175,7 @@ impl Solver {
         }
         Some(TypeLink::Type(t))
     }
-    fn head(&self, h: IHead) -> Option<TyHead> {
+    pub(super) fn head(&self, h: IHead) -> Option<TyHead> {
         match h {
             IHead::Param(i) => Some(TyHead::Param(i)),
             IHead::Var(v) => self.heads.get(&self.root(v).0).cloned(),
@@ -1263,6 +1266,40 @@ impl Solver {
                 }
             }
         }
+    }
+    /// 解いた全てのエフェクトの包含の制約（登録の順）。コードの探索の検査がエフェクトの出どころの表を
+    /// 作るために読む（[`super::ide_effects`]）。[`Solver::keep_effect_constraints`] を呼んだ本体で、
+    /// エフェクトの検査（`solve_effects`）が制約の一覧を消費した後にだけ呼ぶ。消費の前に呼ぶと写しが
+    /// 空なので、その誤りを判定で止める。
+    pub(super) fn effect_constraints(&self) -> &[EffectConstraint] {
+        debug_assert!(
+            self.kept_effects.is_some() && self.effects.is_empty(),
+            "the effect constraints are read before the effect check consumed them, or without keeping them"
+        );
+        self.kept_effects.as_deref().unwrap_or(&[])
+    }
+    /// 試験だけ: エフェクトの行の解いた状態が控えた、名前のエフェクトの要素ごとの由来の位置。
+    #[cfg(test)]
+    pub(super) fn effect_state_origins(&self, effect: &IEffect) -> Vec<(EffectName, Span)> {
+        effect
+            .var
+            .and_then(|var| usize::try_from(var.0).ok())
+            .and_then(|index| self.effs.get(index))
+            .map(|state| {
+                state
+                    .origins
+                    .iter()
+                    .filter_map(|(elem, span)| match elem {
+                        Elem::Name(name) => Some((name.clone(), *span)),
+                        Elem::Var(_) => None,
+                    })
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+    /// コードの探索の検査だけ: エフェクトの検査が制約の一覧を消費するときに、写しを残す。
+    pub(super) fn keep_effect_constraints(&mut self) {
+        self.kept_effects = Some(Vec::new());
     }
     /// 保護本体の最小効果へ流れ込む推論用の行だけをたどる。
     /// 呼ばない lambda の潜在効果など、構文上だけ内側にある行は含めない。
@@ -4810,6 +4847,9 @@ impl Solver {
         let mut reported = BTreeSet::new();
         self.effect_index.clear();
         let items = std::mem::take(&mut self.effects);
+        if let Some(kept) = &mut self.kept_effects {
+            kept.extend(items.iter().cloned());
+        }
         for (sub, sup, r, pair, relation) in items {
             if pair.as_ref().is_some_and(|(a, b)| {
                 matches!(self.zonk(a), ITy::Error) || matches!(self.zonk(b), ITy::Error)
@@ -4955,7 +4995,7 @@ impl Solver {
                             builder = builder.secondary(span, "declared");
                         }
                         let mut diagnostic = builder.build();
-                        diagnostic.data = Some(DiagData::Scope(Box::new(ScopeData {
+                        diagnostic.data = Some(Box::new(DiagData::Scope(ScopeData {
                             role: ScopeRole::Effect,
                             reason,
                             definition: None,

@@ -1,0 +1,6 @@
+import Lib.Tok
+
+// value and Token are mentioned here
+function main() -> Unit
+  bind t <- Tok.make(raw: 3)
+end function

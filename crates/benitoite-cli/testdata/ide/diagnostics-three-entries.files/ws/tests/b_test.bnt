@@ -1,0 +1,6 @@
+import Lib.Shared
+
+@test
+function b() -> Unit uses Assert.Check
+  Assert.equal(actual: Shared.shared(), expected: 1)
+end function

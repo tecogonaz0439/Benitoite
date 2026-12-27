@@ -1,0 +1,75 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideSearchType",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "match": {
+        "kind": "instantiated",
+        "reordered": false,
+        "substitution": [
+          {
+            "type": "List[Integer]",
+            "variable": "T"
+          }
+        ]
+      },
+      "score": 1103806595072,
+      "signature": "function both[T](a: T, b: T) -> T",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Returns the first of two.",
+        "effects": [],
+        "file": "main.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 14,
+            "line": 6,
+            "offset": 86
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 6,
+            "offset": 82
+          }
+        },
+        "module": null,
+        "name": "both",
+        "opaque": false,
+        "position": "main.bnt:6:10",
+        "qualifiedName": "both",
+        "signature": "function both[T](a: T, b: T) -> T",
+        "visibility": "private"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "function(List[_], List[Integer]) -> List[Integer]",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

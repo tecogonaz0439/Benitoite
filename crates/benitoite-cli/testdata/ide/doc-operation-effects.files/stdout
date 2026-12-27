@@ -1,0 +1,9 @@
+operation Benitoite.Unofficial.IO.Console.writeLine  (public, Benitoite/IO/Console.bnt:8:12)
+  function writeLine(text: String) -> Unit
+  uses: Console.Write
+  Writes `text` and a line feed to standard output.
+
+operation Lib.Geo.Tick.tick  (public, Lib/Geo.bnt:24:12)
+  function tick() -> Unit
+  uses: Lib.Geo.Tick
+  Counts one tick.

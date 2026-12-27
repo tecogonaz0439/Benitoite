@@ -1,0 +1,114 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideReferences",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 2,
+    "truncated": false
+  },
+  "results": [
+    {
+      "enclosing": "main",
+      "entries": [
+        "main.bnt"
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 9,
+          "line": 4,
+          "offset": 48
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 8,
+          "line": 4,
+          "offset": 47
+        }
+      },
+      "position": "main.bnt:4:8",
+      "role": "declaration"
+    },
+    {
+      "enclosing": "main",
+      "entries": [
+        "main.bnt"
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 10,
+          "offset": 222
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 28,
+          "line": 10,
+          "offset": 221
+        }
+      },
+      "position": "main.bnt:10:28",
+      "role": "value"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:4:8",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "main.bnt",
+      "kind": "local",
+      "location": {
+        "end": {
+          "column": 9,
+          "line": 4,
+          "offset": 48
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 8,
+          "line": 4,
+          "offset": 47
+        }
+      },
+      "module": null,
+      "name": "a",
+      "opaque": false,
+      "position": "main.bnt:4:8",
+      "qualifiedName": "a",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tools/x.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

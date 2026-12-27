@@ -1,0 +1,113 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDefinition",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "readOnly": true,
+      "source": {
+        "elided": [],
+        "endLine": 12,
+        "lines": [
+          {
+            "line": 10,
+            "text": "/// The location of this zero-argument direct call. Cannot be stored, partially applied, or piped."
+          },
+          {
+            "line": 11,
+            "text": "@builtin(\"SourceLocation.here\")"
+          },
+          {
+            "line": 12,
+            "text": "public function here() -> Location"
+          }
+        ],
+        "startLine": 10
+      },
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "The location of this zero-argument direct call. Cannot be stored, partially applied, or piped.",
+        "effects": [],
+        "file": "Benitoite/SourceLocation.bnt",
+        "kind": "builtinFunction",
+        "location": {
+          "end": {
+            "column": 21,
+            "line": 12,
+            "offset": 404
+          },
+          "file": "Benitoite/SourceLocation.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 12,
+            "offset": 400
+          }
+        },
+        "module": "Benitoite.Unofficial.SourceLocation",
+        "name": "here",
+        "opaque": false,
+        "position": "Benitoite/SourceLocation.bnt:12:17",
+        "qualifiedName": "Benitoite.Unofficial.SourceLocation.here",
+        "signature": "public function here() -> Location",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:10:31",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "The location of this zero-argument direct call. Cannot be stored, partially applied, or piped.",
+      "effects": [],
+      "file": "Benitoite/SourceLocation.bnt",
+      "kind": "builtinFunction",
+      "location": {
+        "end": {
+          "column": 21,
+          "line": 12,
+          "offset": 404
+        },
+        "file": "Benitoite/SourceLocation.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 12,
+          "offset": 400
+        }
+      },
+      "module": "Benitoite.Unofficial.SourceLocation",
+      "name": "here",
+      "opaque": false,
+      "position": "Benitoite/SourceLocation.bnt:12:17",
+      "qualifiedName": "Benitoite.Unofficial.SourceLocation.here",
+      "signature": "public function here() -> Location",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

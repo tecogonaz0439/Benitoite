@@ -1,0 +1,5 @@
+error(unrenamable): `x` cannot be renamed because it is part of a function contract
+  --> main.bnt:18:14
+  = note: the parameter is a hole of this partial application at main.bnt:27:18
+  = help: the hole names the parameter of the function that the partial application makes; write the call without the hole first
+  = help: keep the parameter name; add `bind left <- x` at the start of the body

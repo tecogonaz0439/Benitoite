@@ -1,6 +1,6 @@
 # Benitoite
 
-> この文書は、[英語版](../../../crates/benitoite-cli/skill/SKILL.md)（`crates/benitoite-cli/skill/SKILL.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/SKILL.md`（blob `3ca9e1f279d6f1929b0e5ce5820fb2207c77dfef`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../../crates/benitoite-cli/skill/SKILL.md)（`crates/benitoite-cli/skill/SKILL.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/SKILL.md`（blob `ec08a172ad5e9d09f0260df617835524667d5413`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 原文の前付けを次に示す。この訳では説明用の `text` ブロックであり、実際の YAML frontmatter ではない。`{{benitoite-version}}` は英語の Skill を取得・インストールするときに置換するための印であり、この説明の写しには残す。
 
@@ -64,6 +64,17 @@ Benitoite は、静的に型付けされる関数型のスクリプト言語で�
 `test --check` は `--allow-effects`、`--max-call-stack`、`--preflight`、`--http-proxy`、`--work`、`--tmp`、`--secrets`、すべての `--wasm-*` オプション、すべての `--profiler-` のオプションを拒否する。`--check` のない `test --report=json` は使い方の誤りである。非実行の検査は `test` や `testSummary` の行を書かない。部分結果、終了状態、実行するテストの集計を扱うときは、[実行前の検査](references/inspection.md)を読む。
 
 スクリプトが時間やメモリをどこで使うかを調べるには、`run`、実行する `test`、`check` に `--profiler-output=<path>` を付け、[プロファイリング](references/inspection.md#プロファイリング)を読む。
+
+## 既存のコードでの作業
+
+`benitoite ide` は、ワークスペースを実行せずに、そのコードについての問いに答える。使う前に[コードの探索と名前の変更](references/navigation.md)を読む。
+
+- ファイルを開いて文字列を探す前に、`benitoite ide outline` と `benitoite ide doc` を使う。関数を呼ぶ前に、それがあることを `doc` で確かめる。受け取る型と返す型から関数を探すときは、`benitoite ide search-type 'function(List[Integer]) -> Integer'` を使う。
+- 宣言を変える前に、`benitoite ide references` で使う所を探す。名前を変えるときは文字列を書き換えず、`benitoite ide rename <target> <new-name>` で差分を確かめてから、`--apply --expect=<previewId>` で書く。
+- 書き換えた後は、今までどおり `benitoite check`（試験なら `test --check`）を通す。
+- `main` の無いモジュールと試験のファイルは、`benitoite ide diagnostics` で一緒に検査する。
+- E0474 か E0475 の原因は、`benitoite ide obligations <function>` で調べる。エフェクトを外したいときは、`benitoite ide effects --effect=<name>` で、それがどこから入るかを探す。
+- `complete: false` の答えは不完全である。それを根拠に、名前が使われていないと判断しない。
 
 ## 実行の前に
 
@@ -314,6 +325,7 @@ end function
 |---|---|
 | `references/idioms.md` | よくある作業（ファイル、JSON、CSV、外部のコマンド、引数、HTTP、コレクション、レコード、テスト、数値の変換、WASM/WIT の宣言）を書くとき。 |
 | `references/inspection.md` | ハーネスを連携させるとき、または検査報告、ビルド情報、エフェクト上限、テストの集計、同梱 Skill の問い合わせを解釈するとき。 |
+| `references/navigation.md` | `benitoite ide` で、ワークスペースのコードを調べる・検査する・名前を変えるとき。 |
 | `references/common-mistakes.md` | ほかの言語の習慣（`let`、波括弧、`==`、取り込みの漏れ）から診断が出たとき。 |
 | `references/language-comparison.md` | Python、JavaScript、Rust での書き方は知っていて、Benitoite の形が必要なとき。 |
 | `references/diagnostics.md` | 診断のコード（`E0201`、`W0501` など）の意味がわからないとき。 |

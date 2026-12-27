@@ -1,0 +1,97 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDefinition",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "readOnly": false,
+      "source": {
+        "elided": [],
+        "endLine": 1,
+        "lines": [
+          {
+            "line": 1,
+            "text": "import Benitoite.StringBuilder"
+          }
+        ],
+        "startLine": 1
+      },
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": null,
+        "file": "main.bnt",
+        "kind": "module",
+        "location": {
+          "end": {
+            "column": 31,
+            "line": 1,
+            "offset": 30
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 18,
+            "line": 1,
+            "offset": 17
+          }
+        },
+        "module": null,
+        "name": "StringBuilder",
+        "opaque": false,
+        "position": "main.bnt:1:18",
+        "qualifiedName": "StringBuilder",
+        "signature": null,
+        "visibility": "private"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:4:28",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "main.bnt",
+      "kind": "module",
+      "location": {
+        "end": {
+          "column": 31,
+          "line": 1,
+          "offset": 30
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 18,
+          "line": 1,
+          "offset": 17
+        }
+      },
+      "module": null,
+      "name": "StringBuilder",
+      "opaque": false,
+      "position": "main.bnt:1:18",
+      "qualifiedName": "StringBuilder",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

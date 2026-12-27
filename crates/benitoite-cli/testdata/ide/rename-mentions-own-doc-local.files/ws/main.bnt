@@ -1,0 +1,36 @@
+/// Returns the first `T` of `xs`, and `count` is not used here.
+function first[T](xs: List[T]) -> Option[T]
+  return List.head(xs)
+end function
+
+/// Counts twice; `count` is the running total.
+function twice() -> Integer
+  bind count <- 1
+  return count + count
+end function
+
+record Box
+  size: Integer
+end record
+
+trait Show[A]
+  function show(value: A) -> Integer
+end trait
+
+implement Show[Box]
+  /// Uses `n` once.
+  function show(value: Box) -> Integer
+    bind n <- Box.size(value)
+    return n
+  end function
+end implement
+
+function other() -> Integer
+  // n here is another name
+  return 0
+end function
+
+function main() -> Unit
+  bind a <- first(xs: [1])
+  bind b <- twice()
+end function

@@ -1,0 +1,16 @@
+error[E0904]: the dependency `Dep` has no `path`
+  --> package.bnt:1:12
+   |
+ 1 | dependency Dep
+   |            ^^^
+   |
+   = help: write the directory of the package, such as `path "../textkit"`
+
+error[E0201]: expected a string without interpolation, found a newline
+  --> package.bnt:2:7
+   |
+ 2 |   path
+   |       ^ unexpected a newline
+
+note: 1 program stopped before the last stage (earliest: `parse`), so diagnostics of later stages are missing
+diagnostics: 2 errors, 0 warnings

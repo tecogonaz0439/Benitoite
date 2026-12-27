@@ -1,0 +1,9 @@
+/// Doubles.
+public function double(n: Integer) -> Integer
+  return n + n
+end function
+
+public function use() -> Integer
+  bind a <- double(n: 2)
+  return "x"
+end function

@@ -1,0 +1,13 @@
+/// Turns text into a slug.
+public function slug(text: String) -> String
+  return slugInside(text: slugHidden(text: text))
+end function
+
+/// Used inside the package.
+public(package) function slugInside(text: String) -> String
+  return text
+end function
+
+function slugHidden(text: String) -> String
+  return text
+end function

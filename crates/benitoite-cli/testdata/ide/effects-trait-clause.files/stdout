@@ -1,0 +1,13 @@
+function main  main.bnt:21:10
+  declared: Console.Write
+
+  Console.Write
+    main.bnt:24:7  Speak.speak  (trait method)
+      constraint: main.bnt:14:19  (the implementation depends on the caller)
+        24 |       Speak.speak(value: value)
+           |       ^^^^^^^^^^^
+
+  Say  (handled, does not escape)
+    main.bnt:22:10  talk  (call)  handled by the handle at main.bnt:22:3
+        22 |   handle talk() with
+           |          ^^^^

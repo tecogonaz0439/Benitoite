@@ -1,0 +1,5 @@
+import Lib.Geo
+
+function main() -> Unit
+  bind n <- Geo.twice(n: 3)
+end function

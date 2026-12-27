@@ -1,0 +1,41 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideEffects",
+  "messages": [
+    {
+      "help": [],
+      "kind": "notFound",
+      "location": null,
+      "message": "`Lib.Fx.Tick` does not name a function or a lambda",
+      "position": null,
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "Lib.Fx.Tick",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

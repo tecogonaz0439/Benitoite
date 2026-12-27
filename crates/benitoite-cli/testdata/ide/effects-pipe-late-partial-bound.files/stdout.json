@@ -1,0 +1,220 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideEffects",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declared": {
+        "bounds": [
+          {
+            "name": "Console.Write",
+            "scope": {
+              "kind": "all"
+            }
+          }
+        ],
+        "expanded": [
+          "Console.Write",
+          "Lib.Late.Num"
+        ],
+        "fileUses": []
+      },
+      "effects": [
+        {
+          "effect": "Console.Write",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": null,
+                "effects": null,
+                "file": "Lib/Late.bnt",
+                "kind": "local",
+                "location": {
+                  "end": {
+                    "column": 9,
+                    "line": 23,
+                    "offset": 724
+                  },
+                  "file": "Lib/Late.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 8,
+                    "line": 23,
+                    "offset": 723
+                  }
+                },
+                "module": null,
+                "name": "h",
+                "opaque": false,
+                "position": "Lib/Late.bnt:23:8",
+                "qualifiedName": "h",
+                "signature": null,
+                "visibility": "private"
+              },
+              "children": null,
+              "handledBy": null,
+              "kind": "call",
+              "location": {
+                "end": {
+                  "column": 7,
+                  "line": 24,
+                  "offset": 769
+                },
+                "file": "Lib/Late.bnt",
+                "label": "",
+                "start": {
+                  "column": 3,
+                  "line": 24,
+                  "offset": 765
+                }
+              },
+              "position": "Lib/Late.bnt:24:3"
+            }
+          ]
+        },
+        {
+          "effect": "Lib.Late.Num",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": null,
+                "effects": null,
+                "file": "Lib/Late.bnt",
+                "kind": "local",
+                "location": {
+                  "end": {
+                    "column": 9,
+                    "line": 23,
+                    "offset": 724
+                  },
+                  "file": "Lib/Late.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 8,
+                    "line": 23,
+                    "offset": 723
+                  }
+                },
+                "module": null,
+                "name": "h",
+                "opaque": false,
+                "position": "Lib/Late.bnt:23:8",
+                "qualifiedName": "h",
+                "signature": null,
+                "visibility": "private"
+              },
+              "children": null,
+              "handledBy": null,
+              "kind": "call",
+              "location": {
+                "end": {
+                  "column": 7,
+                  "line": 24,
+                  "offset": 769
+                },
+                "file": "Lib/Late.bnt",
+                "label": "",
+                "start": {
+                  "column": 3,
+                  "line": 24,
+                  "offset": 765
+                }
+              },
+              "position": "Lib/Late.bnt:24:3"
+            }
+          ]
+        }
+      ],
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Binds a partial application of a returned function.",
+        "effects": [
+          "Console.Write",
+          "Lib.Late.Num"
+        ],
+        "file": "Lib/Late.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 25,
+            "line": 22,
+            "offset": 681
+          },
+          "file": "Lib/Late.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 22,
+            "offset": 673
+          }
+        },
+        "module": "Lib.Late",
+        "name": "lateBind",
+        "opaque": false,
+        "position": "Lib/Late.bnt:22:17",
+        "qualifiedName": "Lib.Late.lateBind",
+        "signature": "public function lateBind() -> Unit uses Console.Write, Num",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "Lib.Late.lateBind",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Binds a partial application of a returned function.",
+      "effects": [
+        "Console.Write",
+        "Lib.Late.Num"
+      ],
+      "file": "Lib/Late.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 25,
+          "line": 22,
+          "offset": 681
+        },
+        "file": "Lib/Late.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 22,
+          "offset": 673
+        }
+      },
+      "module": "Lib.Late",
+      "name": "lateBind",
+      "opaque": false,
+      "position": "Lib/Late.bnt:22:17",
+      "qualifiedName": "Lib.Late.lateBind",
+      "signature": "public function lateBind() -> Unit uses Console.Write, Num",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

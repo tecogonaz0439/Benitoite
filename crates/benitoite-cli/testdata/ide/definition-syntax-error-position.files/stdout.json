@@ -1,0 +1,71 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0201",
+      "helps": [],
+      "kind": "check",
+      "message": "expected a lowercase name, found `->`",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 20,
+          "line": 7,
+          "offset": 121
+        },
+        "file": "tools/broken.bnt",
+        "label": "unexpected `->`",
+        "start": {
+          "column": 18,
+          "line": 7,
+          "offset": 119
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideDefinition",
+  "messages": [
+    {
+      "help": [
+        "`benitoite ide diagnostics` shows the errors that stopped the check"
+      ],
+      "kind": "checkStopped",
+      "location": null,
+      "message": "cannot tell what `tools/broken.bnt:4:16` names, because the check stopped before name resolution",
+      "position": null,
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "parse",
+  "status": "checkError",
+  "summary": null,
+  "target": {
+    "input": "tools/broken.bnt:4:16",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tools/broken.bnt",
+        "stage": "parse"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

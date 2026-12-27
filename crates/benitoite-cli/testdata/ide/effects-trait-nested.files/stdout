@@ -1,0 +1,8 @@
+function nested  main.bnt:62:10
+  declared: Console.Write
+
+  Console.Write
+    main.bnt:63:3  Speak.speak  (trait method)
+      implementation: main.bnt:23:1  function speak  main.bnt:24:12
+        63 |   Speak.speak(value: x)
+           |   ^^^^^^^^^^^

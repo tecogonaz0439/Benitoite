@@ -1,0 +1,115 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0208",
+      "helps": [],
+      "kind": "check",
+      "message": "the program is nested too deeply",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 11,
+          "line": 21,
+          "offset": 471
+        },
+        "file": "main.bnt",
+        "label": "nesting limit of 16384 nodes in a type reached here",
+        "start": {
+          "column": 8,
+          "line": 21,
+          "offset": 468
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideEffects",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declared": {
+        "bounds": [],
+        "expanded": [],
+        "fileUses": []
+      },
+      "effects": null,
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [],
+        "file": "main.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 14,
+            "line": 5,
+            "offset": 52
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 5,
+            "offset": 48
+          }
+        },
+        "module": null,
+        "name": "main",
+        "opaque": false,
+        "position": "main.bnt:5:10",
+        "qualifiedName": "main",
+        "signature": "function main() -> Unit",
+        "visibility": "private"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [],
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 14,
+          "line": 5,
+          "offset": 52
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 5,
+          "offset": 48
+        }
+      },
+      "module": null,
+      "name": "main",
+      "opaque": false,
+      "position": "main.bnt:5:10",
+      "qualifiedName": "main",
+      "signature": "function main() -> Unit",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "typecheck"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

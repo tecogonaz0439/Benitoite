@@ -1,0 +1,71 @@
+import Benitoite.Unofficial.IO.Console
+
+function need(x: Integer{v | 0 <= v}) -> Integer{r | 0 <= r}
+  return x
+end function
+
+// 合流の型を候補の述語で推論して、引数の義務を示す
+function pick(flag: Boolean) -> Integer
+  bind y <- if flag then 1 else 2 end if
+  return need(x: y)
+end function
+
+// 高階の関数に渡す無名のラムダの引数を推論して、ラムダの中の義務を示す
+function mapped(xs: List[Integer{v | 0 <= v}]) -> List[Integer]
+  return List.map(xs: xs, f: lambda(value) -> Integer
+    return need(x: value)
+  end lambda)
+end function
+
+function bump(x: Integer{v | 0 <= v}) -> Integer{r | 1 <= r}
+  return x + 1
+end function
+
+// 入れ子の呼び出し: 内側の呼び出しの引数の位置は、外側の引数の義務と内側の引数の義務の両方に覆われる
+function nested(y: Integer{v | 0 <= v}) -> Integer
+  return need(x: bump(x: y))
+end function
+
+data Shape
+  Circle(Integer)
+  Square(Integer)
+end data
+
+// match の腕の束縛と腕の除外の事実
+function area(s: Shape) -> Integer
+  match s with
+    case Shape.Circle(r) if r >= 0 ->
+      return need(x: r)
+    case Shape.Circle(r) ->
+      return need(x: 0 - r)
+    case Shape.Square(w) ->
+      return need(x: w)
+  end match
+end function
+
+effect Ask
+  function ask() -> Integer{v | 0 <= v}
+end effect
+
+// handle の本体と節の中の義務
+function asked() -> Integer
+  return handle need(x: bump(x: ask())) with
+    case ask() -> resume(need(x: 5))
+  end handle
+end function
+
+// with の本体の中の義務
+function grouped(y: Integer{v | 0 <= v}) -> Integer uses State
+  with group = TaskGroup.open() do
+    return need(x: y)
+  end with
+end function
+
+// 係数が固定幅に収まらない義務（E0481）
+function wide(x: Integer, y: Integer{v | 1152921504606846977 * x + v <= 0 and v - 1152921504606846975 * x <= -1}) -> Integer{v | v = 0}
+  return y
+end function
+
+function main() -> Unit uses Console.Write
+  Console.writeLine("${pick(flag: true)}")
+end function

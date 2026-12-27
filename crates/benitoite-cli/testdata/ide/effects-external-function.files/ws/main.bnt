@@ -1,0 +1,9 @@
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.IO.File
+import Lib.Store
+import Lib.Native
+
+function main() -> Unit uses File.Read["/data/**"], Console.Write
+  Store.report()
+  bind _ <- Native.add(a: 1, b: 2)
+end function

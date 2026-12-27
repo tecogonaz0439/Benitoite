@@ -1,0 +1,13 @@
+function told  main.bnt:122:10
+  declared: Console.Write
+
+  Console.Write
+    main.bnt:125:31  Speak.speak  (effect variable instantiated by this argument)
+      constraint: main.bnt:25:20  (the implementation depends on the caller)
+       125 |       List.forEach(xs: xs, f: Speak.speak)
+           |                               ^^^^^^^^^^^
+
+  Tell  (handled, does not escape)
+    main.bnt:123:10  talk  (call)  handled by the handle at main.bnt:123:3
+       123 |   handle talk() with
+           |          ^^^^

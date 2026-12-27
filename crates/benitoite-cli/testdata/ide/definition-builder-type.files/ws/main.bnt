@@ -1,0 +1,8 @@
+import Benitoite.StringBuilder
+
+function main() -> Unit uses State
+  bind b: StringBuilder <- StringBuilder.new()
+  StringBuilder.append(builder: b, text: "x")
+  bind n: Integer <- StringBuilder.byteLength(builder: b)
+  ()
+end function

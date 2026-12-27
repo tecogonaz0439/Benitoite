@@ -1,0 +1,123 @@
+{
+  "complete": true,
+  "diagnostics": [
+    {
+      "code": "E0335",
+      "helps": [
+        {
+          "edits": [
+            {
+              "end": {
+                "column": 9,
+                "line": 3,
+                "offset": 54
+              },
+              "file": "main.bnt",
+              "replacement": "bind",
+              "start": {
+                "column": 3,
+                "line": 3,
+                "offset": 48
+              }
+            }
+          ],
+          "message": "write `bind` to introduce `sum`"
+        }
+      ],
+      "kind": "check",
+      "message": "`sum` is not a local name here",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 9,
+          "line": 3,
+          "offset": 54
+        },
+        "file": "main.bnt",
+        "label": "nothing to shadow",
+        "start": {
+          "column": 3,
+          "line": 3,
+          "offset": 48
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [
+        "the diagnostics show the rewritten sources; choose another name or change the code first"
+      ],
+      "kind": "postCheckFailed",
+      "location": {
+        "end": {
+          "column": 15,
+          "line": 3,
+          "offset": 60
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 3,
+          "offset": 55
+        }
+      },
+      "message": "renaming `total` to `sum` makes the workspace fail the check",
+      "position": "main.bnt:3:10",
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:3:10",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "main.bnt",
+      "kind": "local",
+      "location": {
+        "end": {
+          "column": 15,
+          "line": 3,
+          "offset": 60
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 3,
+          "offset": 55
+        }
+      },
+      "module": null,
+      "name": "total",
+      "opaque": false,
+      "position": "main.bnt:3:10",
+      "qualifiedName": "total",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

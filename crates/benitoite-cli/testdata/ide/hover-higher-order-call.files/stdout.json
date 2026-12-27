@@ -1,0 +1,58 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideHover",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "doc": null,
+      "effects": [
+        "Console.Write"
+      ],
+      "expression": {
+        "location": {
+          "end": {
+            "column": 25,
+            "line": 17,
+            "offset": 432
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 13,
+            "line": 17,
+            "offset": 420
+          }
+        },
+        "position": "main.bnt:17:13",
+        "syntax": "call"
+      },
+      "predicate": null,
+      "symbol": null,
+      "type": "Integer",
+      "typeArguments": [],
+      "typeKnown": true,
+      "unknownKind": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:17:19",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

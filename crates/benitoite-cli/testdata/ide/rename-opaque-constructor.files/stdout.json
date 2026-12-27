@@ -1,0 +1,106 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "Kept",
+          "before": "Hidden",
+          "end": 68,
+          "start": 62
+        },
+        {
+          "after": "Kept",
+          "before": "Hidden",
+          "end": 163,
+          "start": 157
+        }
+      ],
+      "file": "Lib/Secret.bnt",
+      "newSourceSha256": "e17674fdd436be771d7e8d40cc589b13fb4d7f99a966c7ca801908882e26d623",
+      "sourceSha256": "2c7ff48cdfc5d8520b63f55d11d8f8cb4d55671ac46a6b92ff7d31fac205588e"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:e90c4632390b13d88fe9f33621c538ee4a4fd8d32742e592ef6b81a46f4b6d06",
+    "publicRenamed": false,
+    "untouchedMentions": [
+      {
+        "location": {
+          "end": {
+            "column": 22,
+            "line": 1,
+            "offset": 21
+          },
+          "file": "Lib/Secret.bnt",
+          "label": "",
+          "start": {
+            "column": 16,
+            "line": 1,
+            "offset": 15
+          }
+        },
+        "position": "Lib/Secret.bnt:1:16"
+      }
+    ],
+    "verification": {
+      "postCheck": "ok",
+      "preCheck": "ok",
+      "referencesPreserved": "ok"
+    }
+  },
+  "target": {
+    "input": "Lib/Secret.bnt:4:3",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Secret.bnt",
+      "kind": "constructor",
+      "location": {
+        "end": {
+          "column": 9,
+          "line": 4,
+          "offset": 68
+        },
+        "file": "Lib/Secret.bnt",
+        "label": "",
+        "start": {
+          "column": 3,
+          "line": 4,
+          "offset": 62
+        }
+      },
+      "module": "Lib.Secret",
+      "name": "Hidden",
+      "opaque": false,
+      "position": "Lib/Secret.bnt:4:3",
+      "qualifiedName": "Lib.Secret.Secret.Hidden",
+      "signature": "Hidden(Integer)",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

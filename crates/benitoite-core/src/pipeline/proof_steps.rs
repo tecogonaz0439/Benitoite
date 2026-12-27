@@ -680,6 +680,8 @@ end function"
                     proof_attempts,
                     capture_config: false,
                     clock: None,
+                    ide: false,
+                    skip_external_check: false,
                 },
                 &mut CheckDetails::default(),
                 None,
@@ -790,6 +792,7 @@ end function"
             crate::typeck::ProofCheckOptions {
                 limits: &limits,
                 record_attempts: true,
+                ide: false,
                 timer: None,
             },
         );
@@ -923,6 +926,7 @@ end function"
             crate::typeck::ProofCheckOptions {
                 limits: &limits,
                 record_attempts: true,
+                ide: false,
                 timer: None,
             },
         );

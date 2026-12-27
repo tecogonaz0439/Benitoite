@@ -1,0 +1,247 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideEffects",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declared": {
+        "bounds": [
+          {
+            "name": "File.Read",
+            "scope": {
+              "kind": "all"
+            }
+          },
+          {
+            "name": "State",
+            "scope": {
+              "kind": "all"
+            }
+          }
+        ],
+        "expanded": [
+          "State",
+          "File.Read"
+        ],
+        "fileUses": []
+      },
+      "effects": [
+        {
+          "effect": "File.Read",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": "Opens the file for reading line by line.",
+                "effects": [
+                  "File.Read"
+                ],
+                "file": "Benitoite/IO/File.bnt",
+                "kind": "operation",
+                "location": {
+                  "end": {
+                    "column": 22,
+                    "line": 13,
+                    "offset": 615
+                  },
+                  "file": "Benitoite/IO/File.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 12,
+                    "line": 13,
+                    "offset": 605
+                  }
+                },
+                "module": "Benitoite.Unofficial.IO.File",
+                "name": "openReader",
+                "opaque": false,
+                "position": "Benitoite/IO/File.bnt:13:12",
+                "qualifiedName": "Benitoite.Unofficial.IO.File.openReader",
+                "signature": "function openReader(path: String) -> Result[Reader, IOError]",
+                "visibility": "public"
+              },
+              "children": null,
+              "handledBy": null,
+              "kind": "operation",
+              "location": {
+                "end": {
+                  "column": 41,
+                  "line": 4,
+                  "offset": 154
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 20,
+                  "line": 4,
+                  "offset": 133
+                }
+              },
+              "position": "main.bnt:4:20"
+            },
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": "Reads one line. Returns `Option.None` at the end of the file.",
+                "effects": [
+                  "File.Read"
+                ],
+                "file": "Benitoite/IO/File.bnt",
+                "kind": "operation",
+                "location": {
+                  "end": {
+                    "column": 20,
+                    "line": 15,
+                    "offset": 744
+                  },
+                  "file": "Benitoite/IO/File.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 12,
+                    "line": 15,
+                    "offset": 736
+                  }
+                },
+                "module": "Benitoite.Unofficial.IO.File",
+                "name": "readLine",
+                "opaque": false,
+                "position": "Benitoite/IO/File.bnt:15:12",
+                "qualifiedName": "Benitoite.Unofficial.IO.File.readLine",
+                "signature": "function readLine(reader: Reader) -> Result[Option[String], IOError]",
+                "visibility": "public"
+              },
+              "children": null,
+              "handledBy": null,
+              "kind": "operation",
+              "location": {
+                "end": {
+                  "column": 42,
+                  "line": 5,
+                  "offset": 283
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 22,
+                  "line": 5,
+                  "offset": 263
+                }
+              },
+              "position": "main.bnt:5:22"
+            }
+          ]
+        },
+        {
+          "effect": "State",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": null,
+              "children": null,
+              "handledBy": null,
+              "kind": "syntax",
+              "location": {
+                "end": {
+                  "column": 11,
+                  "line": 7,
+                  "offset": 439
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 3,
+                  "line": 4,
+                  "offset": 116
+                }
+              },
+              "position": "main.bnt:4:3"
+            }
+          ]
+        }
+      ],
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [
+          "State",
+          "File.Read"
+        ],
+        "file": "main.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 15,
+            "line": 3,
+            "offset": 51
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 3,
+            "offset": 46
+          }
+        },
+        "module": null,
+        "name": "first",
+        "opaque": false,
+        "position": "main.bnt:3:10",
+        "qualifiedName": "first",
+        "signature": "function first(path: String) -> Result[String, String] uses File.Read, State",
+        "visibility": "private"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "first",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [
+        "State",
+        "File.Read"
+      ],
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 15,
+          "line": 3,
+          "offset": 51
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 3,
+          "offset": 46
+        }
+      },
+      "module": null,
+      "name": "first",
+      "opaque": false,
+      "position": "main.bnt:3:10",
+      "qualifiedName": "first",
+      "signature": "function first(path: String) -> Result[String, String] uses File.Read, State",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

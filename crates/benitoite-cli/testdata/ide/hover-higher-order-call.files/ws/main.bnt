@@ -1,0 +1,19 @@
+import Benitoite.Unofficial.IO.Console
+
+function make() -> function(n: Integer) -> Integer uses Console.Write
+  return lambda(n: Integer) -> Integer uses Console.Write
+    Console.writeLine("n")
+    return n
+  end lambda
+end function
+
+function pure() -> function(n: Integer) -> Integer
+  return lambda(n: Integer) -> Integer
+    return n
+  end lambda
+end function
+
+function main() -> Unit uses Console.Write
+  bind a <- make()(n: 1)
+  bind b <- (pure())(n: 2)
+end function

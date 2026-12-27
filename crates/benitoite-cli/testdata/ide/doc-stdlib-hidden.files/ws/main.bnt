@@ -1,0 +1,5 @@
+import Benitoite.Unofficial.Regex
+
+function main() -> Unit
+  bind found <- Regex.compile("a")
+end function

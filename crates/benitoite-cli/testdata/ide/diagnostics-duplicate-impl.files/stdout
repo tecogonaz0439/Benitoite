@@ -1,0 +1,24 @@
+error[E0702]: `Echo` is implemented more than once for `Integer`
+  --> Lib/Echo.bnt:11:1
+   |
+11 | implement Echo[Integer]
+   | ^^^^^^^^^^^^^^^^^^^^^^^ overlapping implementation
+   |
+  ::: Lib/Echo.bnt:5:1
+   |
+ 5 | implement Echo[Integer]
+   | ----------------------- the other implementation is here
+
+error[E0702]: `Twice` is implemented more than once for `Integer`
+  --> Lib/Twice.bnt:11:1
+   |
+11 | implement Twice[Integer]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^ overlapping implementation
+   |
+  ::: Lib/Twice.bnt:5:1
+   |
+ 5 | implement Twice[Integer]
+   | ------------------------ the other implementation is here
+
+note: 2 of 2 programs stopped before the last stage (earliest: `typecheck`), so diagnostics of later stages are missing
+diagnostics: 2 errors, 0 warnings

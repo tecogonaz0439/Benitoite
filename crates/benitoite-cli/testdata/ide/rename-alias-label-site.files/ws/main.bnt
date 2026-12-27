@@ -1,0 +1,9 @@
+import Lib.Bound
+
+function pick(x: Bound.Bounded(n: 5)) -> Integer
+  return x
+end function
+
+function main() -> Unit
+  bind a <- pick(x: 3)
+end function

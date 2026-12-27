@@ -1,0 +1,29 @@
+--- a/main.bnt
++++ b/main.bnt
+@@ -1,19 +1,19 @@
+ record Span
+-  low: Integer
+-  high: Integer{h | low <= h}
++  start: Integer
++  high: Integer{h | start <= h}
+ end record
+ 
+ function widen(s: Span) -> Span
+-  return Span(..s, low: 0, high: 5)
++  return Span(..s, start: 0, high: 5)
+ end function
+ 
+ function lower(s: Span) -> Integer
+   return match s with
+-    case Span(low: a, high: _) -> a
++    case Span(start: a, high: _) -> a
+   end match
+ end function
+ 
+ function main() -> Unit
+-  bind s <- widen(s: Span(low: 1, high: 2))
++  bind s <- widen(s: Span(start: 1, high: 2))
+   bind l <- lower(s: s)
+ end function
+= 5 edits in 1 file; check after rename: ok; references preserved: ok
+= not applied (run again with --apply --expect=sha256:483fa18a7b9e2627d9dbc05b152614a36e6260aa8e377d0293d9bbd369bf9382)

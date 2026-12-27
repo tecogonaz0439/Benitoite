@@ -1,0 +1,28 @@
+error[E0401]: mismatched types
+  --> vendor/one/Calc.bnt:2:10
+   |
+ 2 |   return "one"
+   |          ^^^^^ expected `Integer`, found `String`
+   |
+  ::: vendor/one/Calc.bnt:1:28
+   |
+ 1 | public function total() -> Integer
+   |                            ------- expected because of this
+   |
+   = note: the returned value must match the declared return type
+
+error[E0401]: mismatched types
+  --> vendor/two/Calc.bnt:2:10
+   |
+ 2 |   return "two"
+   |          ^^^^^ expected `Integer`, found `String`
+   |
+  ::: vendor/two/Calc.bnt:1:28
+   |
+ 1 | public function total() -> Integer
+   |                            ------- expected because of this
+   |
+   = note: the returned value must match the declared return type
+
+note: 2 of 2 programs stopped before the last stage (earliest: `typecheck`), so diagnostics of later stages are missing
+diagnostics: 2 errors, 0 warnings

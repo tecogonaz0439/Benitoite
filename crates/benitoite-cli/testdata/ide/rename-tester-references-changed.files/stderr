@@ -1,0 +1,7 @@
+error(referencesChanged): renaming `Choice` to `Option` changes what other names refer to
+  --> main.bnt:1:6
+  = note: refers to module `Benitoite.Option` before the rename and to data `Choice` after it at main.bnt:7:13
+  = note: refers to function `Benitoite.Option.isSome` before the rename and to tester `Choice.isSome` after it at main.bnt:7:20
+  = note: refers to module `Benitoite.Option` before the rename and to data `Choice` after it at main.bnt:7:27
+  = note: refers to constructor `Benitoite.Option.Some` before the rename and to constructor `Choice.Some` after it at main.bnt:7:34
+  = help: choose a name that no other declaration in scope uses

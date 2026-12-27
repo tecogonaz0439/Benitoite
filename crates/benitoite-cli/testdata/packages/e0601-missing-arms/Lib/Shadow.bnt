@@ -1,0 +1,15 @@
+data Option
+  Empty
+end data
+
+public function pick(o: Benitoite.Option[Integer]) -> Integer
+  return match o with
+    case Benitoite.Option.Some(n) -> n
+  end match
+end function
+
+public function empty() -> Integer
+  return match Option.Empty with
+    case Option.Empty -> 0
+  end match
+end function

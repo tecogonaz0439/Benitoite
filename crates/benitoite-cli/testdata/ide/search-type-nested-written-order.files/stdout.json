@@ -1,0 +1,85 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideSearchType",
+  "messages": [],
+  "page": {
+    "limit": 3,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "match": {
+        "kind": "instantiated",
+        "reordered": false,
+        "substitution": [
+          {
+            "type": "Integer",
+            "variable": "T"
+          },
+          {
+            "type": "String",
+            "variable": "A"
+          }
+        ]
+      },
+      "score": 1103806595072,
+      "signature": "public function fold[T, A, effect E](xs: List[T], initial: A, f: function(acc: A, value: T) -> A uses E) -> A uses E",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Combines the elements from the first with `f`, starting from `initial`.",
+        "effects": [
+          "E"
+        ],
+        "file": "Benitoite/List.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 21,
+            "line": 104,
+            "offset": 4335
+          },
+          "file": "Benitoite/List.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 104,
+            "offset": 4331
+          }
+        },
+        "module": "Benitoite.List",
+        "name": "fold",
+        "opaque": false,
+        "position": "Benitoite/List.bnt:104:17",
+        "qualifiedName": "Benitoite.List.fold",
+        "signature": "public function fold[T, A, effect E](xs: List[T], initial: A, f: function(acc: A, value: T) -> A uses E) -> A uses E",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "function(List[Integer], String, function(String, Integer) -> String) -> String",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

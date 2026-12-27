@@ -1,0 +1,104 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDoc",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 2,
+    "truncated": false
+  },
+  "results": [
+    {
+      "members": null,
+      "module": null,
+      "query": "Benitoite.Unofficial.Regex.compile",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Builds a regular expression. Returns the reason as `Result.Error` when the syntax is wrong.",
+        "effects": null,
+        "file": "Benitoite/Regex.bnt",
+        "kind": "builtinFunction",
+        "location": {
+          "end": {
+            "column": 24,
+            "line": 6,
+            "offset": 541
+          },
+          "file": "Benitoite/Regex.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 6,
+            "offset": 534
+          }
+        },
+        "module": "Benitoite.Unofficial.Regex",
+        "name": "compile",
+        "opaque": false,
+        "position": "Benitoite/Regex.bnt:6:17",
+        "qualifiedName": "Benitoite.Unofficial.Regex.compile",
+        "signature": "public function compile(source: String) -> Result[Pattern, String]",
+        "visibility": "public"
+      }
+    },
+    {
+      "members": null,
+      "module": null,
+      "query": "Regex.split",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Splits `text` at each match.",
+        "effects": null,
+        "file": "Benitoite/Regex.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 22,
+            "line": 51,
+            "offset": 2396
+          },
+          "file": "Benitoite/Regex.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 51,
+            "offset": 2391
+          }
+        },
+        "module": "Benitoite.Unofficial.Regex",
+        "name": "split",
+        "opaque": false,
+        "position": "Benitoite/Regex.bnt:51:17",
+        "qualifiedName": "Benitoite.Unofficial.Regex.split",
+        "signature": "public function split(pattern: Pattern, text: String) -> List[String]",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDefinition",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "readOnly": true,
+      "source": {
+        "elided": [],
+        "endLine": 106,
+        "lines": [
+          {
+            "line": 103,
+            "text": "/// Combines the elements from the first with `f`, starting from `initial`."
+          },
+          {
+            "line": 104,
+            "text": "public function fold[T, A, effect E](xs: List[T], initial: A, f: function(acc: A, value: T) -> A uses E) -> A uses E"
+          },
+          {
+            "line": 105,
+            "text": "  return foldFrom(xs: xs, acc: initial, f: f, i: 0)"
+          },
+          {
+            "line": 106,
+            "text": "end function"
+          }
+        ],
+        "startLine": 103
+      },
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Combines the elements from the first with `f`, starting from `initial`.",
+        "effects": [
+          "E"
+        ],
+        "file": "Benitoite/List.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 21,
+            "line": 104,
+            "offset": 4335
+          },
+          "file": "Benitoite/List.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 104,
+            "offset": 4331
+          }
+        },
+        "module": "Benitoite.List",
+        "name": "fold",
+        "opaque": false,
+        "position": "Benitoite/List.bnt:104:17",
+        "qualifiedName": "Benitoite.List.fold",
+        "signature": "public function fold[T, A, effect E](xs: List[T], initial: A, f: function(acc: A, value: T) -> A uses E) -> A uses E",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "List.fold",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Combines the elements from the first with `f`, starting from `initial`.",
+      "effects": [
+        "E"
+      ],
+      "file": "Benitoite/List.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 21,
+          "line": 104,
+          "offset": 4335
+        },
+        "file": "Benitoite/List.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 104,
+          "offset": 4331
+        }
+      },
+      "module": "Benitoite.List",
+      "name": "fold",
+      "opaque": false,
+      "position": "Benitoite/List.bnt:104:17",
+      "qualifiedName": "Benitoite.List.fold",
+      "signature": "public function fold[T, A, effect E](xs: List[T], initial: A, f: function(acc: A, value: T) -> A uses E) -> A uses E",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

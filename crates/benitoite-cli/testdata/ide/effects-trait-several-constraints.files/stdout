@@ -1,0 +1,16 @@
+function both  main.bnt:46:10
+  declared: Console.Write
+
+  Console.Write
+    main.bnt:47:3  Speak.speak  (trait method)
+      constraint: main.bnt:46:18  (the implementation depends on the caller)
+        47 |   Speak.speak(value: a)
+           |   ^^^^^^^^^^^
+    main.bnt:48:3  Speak.speak  (trait method)
+      constraint: main.bnt:46:28  (the implementation depends on the caller)
+        48 |   Speak.speak(value: b)
+           |   ^^^^^^^^^^^
+    main.bnt:49:3  Loud.loud  (trait method)
+      constraint: main.bnt:46:28  (the implementation depends on the caller)
+        49 |   Loud.loud(value: b)
+           |   ^^^^^^^^^

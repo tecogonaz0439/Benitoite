@@ -1,0 +1,73 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideOutline",
+  "messages": [
+    {
+      "help": [
+        "write `Lib/` to show the directory"
+      ],
+      "kind": "moduleAndDirectory",
+      "location": null,
+      "message": "`Lib` names both a module and a directory; showing the module",
+      "position": null,
+      "related": [],
+      "severity": "warning"
+    }
+  ],
+  "page": null,
+  "results": [
+    {
+      "declarations": [
+        {
+          "derivedFrom": null,
+          "doc": null,
+          "effects": [],
+          "file": "Lib.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 20,
+              "line": 3,
+              "offset": 40
+            },
+            "file": "Lib.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 3,
+              "offset": 37
+            }
+          },
+          "members": [],
+          "module": "Lib",
+          "name": "top",
+          "opaque": false,
+          "position": "Lib.bnt:3:17",
+          "qualifiedName": "Lib.top",
+          "signature": "public function top() -> Integer",
+          "visibility": "public"
+        }
+      ],
+      "doc": "The top module.",
+      "file": "Lib.bnt",
+      "module": "Lib"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

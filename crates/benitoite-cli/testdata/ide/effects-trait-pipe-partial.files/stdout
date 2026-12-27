@@ -1,0 +1,13 @@
+function Lib.Speech.piped  Lib/Speech.bnt:85:17
+  declared: Console.Write, Lib.Speech.Num
+
+  Console.Write
+    Lib/Speech.bnt:86:3  Lib.Speech.Say.say  (trait method)
+      implementation: Lib/Speech.bnt:78:1  function say  Lib/Speech.bnt:79:12
+        86 |   1 |> Say.say(value: _, extra: num())
+           |   ^^^^^^^^^^^^
+
+  Lib.Speech.Num
+    Lib/Speech.bnt:86:33  Lib.Speech.Num.num  (operation of Lib.Speech.Num)
+        86 |   1 |> Say.say(value: _, extra: num())
+           |                                 ^^^

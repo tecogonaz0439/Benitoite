@@ -1,0 +1,74 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideSearchType",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "match": {
+        "kind": "exact",
+        "reordered": false,
+        "substitution": []
+      },
+      "score": 2203318222848,
+      "signature": "public function zero() -> Integer",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Gives zero.",
+        "effects": [],
+        "file": "Lib/T.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 21,
+            "line": 24,
+            "offset": 481
+          },
+          "file": "Lib/T.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 24,
+            "offset": 477
+          }
+        },
+        "module": "Lib.T",
+        "name": "zero",
+        "opaque": false,
+        "position": "Lib/T.bnt:24:17",
+        "qualifiedName": "Lib.T.zero",
+        "signature": "public function zero() -> Integer",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "function() -> Integer",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

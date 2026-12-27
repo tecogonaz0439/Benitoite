@@ -1,0 +1,17 @@
+function withState  main.bnt:96:10
+  declared: State, File.Read, Process.Exit
+
+  File.Read
+    main.bnt:97:45  Benitoite.Unofficial.IO.File.openReader  (operation of File.Read)
+        97 |   return 1 |> add(x: _, y: with input = try File.openReader(path) or die("no file") do
+           |                                             ^^^^^^^^^^^^^^^
+
+  Process.Exit
+    main.bnt:97:67  or die  (syntax)
+        97 |   return 1 |> add(x: _, y: with input = try File.openReader(path) or die("no file") do
+           |                                                                   ^^^^^^
+
+  State
+    main.bnt:97:28  with  (syntax)
+        97 |   return 1 |> add(x: _, y: with input = try File.openReader(path) or die("no file") do
+           |                            ^

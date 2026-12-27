@@ -1,0 +1,123 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "amount",
+          "before": "value",
+          "end": 71,
+          "start": 66
+        },
+        {
+          "after": "amount",
+          "before": "value",
+          "end": 203,
+          "start": 198
+        }
+      ],
+      "file": "Lib/Tok.bnt",
+      "newSourceSha256": "9bc9965419a85a23e7d31480ba62c3611b777b2ac4566031161db6ec1213ce66",
+      "sourceSha256": "25fa0d9fc5ee2a7a6f86fd6d6796e4c613a80a42928168e6d9c32d0a97596425"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:07702b2832982af88e8bdcf4e74bb6cb553b821f37bda06b1349eada0ecb784f",
+    "publicRenamed": false,
+    "untouchedMentions": [
+      {
+        "location": {
+          "end": {
+            "column": 24,
+            "line": 1,
+            "offset": 23
+          },
+          "file": "Lib/Tok.bnt",
+          "label": "",
+          "start": {
+            "column": 19,
+            "line": 1,
+            "offset": 18
+          }
+        },
+        "position": "Lib/Tok.bnt:1:19"
+      },
+      {
+        "location": {
+          "end": {
+            "column": 37,
+            "line": 7,
+            "offset": 129
+          },
+          "file": "Lib/Tok.bnt",
+          "label": "",
+          "start": {
+            "column": 32,
+            "line": 7,
+            "offset": 124
+          }
+        },
+        "position": "Lib/Tok.bnt:7:32"
+      }
+    ],
+    "verification": {
+      "postCheck": "ok",
+      "preCheck": "ok",
+      "referencesPreserved": "ok"
+    }
+  },
+  "target": {
+    "input": "Lib/Tok.bnt:4:3",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Tok.bnt",
+      "kind": "field",
+      "location": {
+        "end": {
+          "column": 8,
+          "line": 4,
+          "offset": 71
+        },
+        "file": "Lib/Tok.bnt",
+        "label": "",
+        "start": {
+          "column": 3,
+          "line": 4,
+          "offset": 66
+        }
+      },
+      "module": "Lib.Tok",
+      "name": "value",
+      "opaque": false,
+      "position": "Lib/Tok.bnt:4:3",
+      "qualifiedName": "Lib.Tok.Token.value",
+      "signature": "value: Integer",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

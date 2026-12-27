@@ -1,0 +1,23 @@
+--- a/Lib/Geo.bnt
++++ b/Lib/Geo.bnt
+@@ -11,7 +11,7 @@
+   function tick() -> Unit
+ end effect
+ 
+-public const unit: Float = 1.0
++public const one: Float = 1.0
+ 
+ public function first[T](xs: List[T]) -> Option[T]
+   return List.head(xs)
+--- a/main.bnt
++++ b/main.bnt
+@@ -22,5 +22,5 @@
+ end function
+ 
+ function main() -> Unit
+-  bind a <- area(s: G.Shape.Circle(G.unit))
++  bind a <- area(s: G.Shape.Circle(G.one))
+ end function
+= 2 edits in 2 files; check after rename: ok; references preserved: ok
+= warning(publicRenamed): renamed the `public` declaration `Lib.Geo.unit`; users outside the workspace are not checked
+= not applied (run again with --apply --expect=sha256:01341c4b38258777d294ea680f22cae773e280c4cc43771e9225537c825628f9)

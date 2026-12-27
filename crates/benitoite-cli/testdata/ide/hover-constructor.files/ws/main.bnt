@@ -1,0 +1,12 @@
+import Benitoite.Unofficial.IO.Console
+import Lib.Geo
+
+function main() -> Unit uses Console.Write
+  bind a <- Geo.twice(n: 3)
+  bind s <- Geo.Sq(2)
+  bind d <- Geo.Area.area(x: s)
+  bind e <- a + d
+  bind ys <- List.map(xs: [1, 2], f: lambda(value) return value + 1)
+  bind here <- SourceLocation.here()
+  Console.writeLine("total: ${e}")
+end function

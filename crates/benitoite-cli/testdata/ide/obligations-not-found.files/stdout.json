@@ -1,0 +1,143 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0474",
+      "helps": [
+        {
+          "edits": [],
+          "message": "check the value at runtime with `Refinement.check` and handle the failure"
+        },
+        {
+          "edits": [],
+          "message": "state the needed fact in an annotation where the value is bound"
+        }
+      ],
+      "kind": "check",
+      "message": "the refinement condition is not satisfied",
+      "notes": [
+        "the destination requires `0 <= v`",
+        "the value must match the type annotation",
+        "known facts: 1 that refer to call arguments or unnamed values",
+        "counterexample: v = -9223372036854775808, a local value = -9223372036854775808"
+      ],
+      "primary": {
+        "end": {
+          "column": 50,
+          "line": 13,
+          "offset": 261
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 34,
+          "line": 13,
+          "offset": 245
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    },
+    {
+      "code": "E0931",
+      "helps": [],
+      "kind": "check",
+      "message": "`limits` is not allowed in a starting file",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 7,
+          "line": 1,
+          "offset": 6
+        },
+        "file": "tools/tight.bnt",
+        "label": "invalid placement",
+        "start": {
+          "column": 1,
+          "line": 1,
+          "offset": 0
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    },
+    {
+      "code": "E0474",
+      "helps": [
+        {
+          "edits": [],
+          "message": "check the value at runtime with `Refinement.check` and handle the failure"
+        },
+        {
+          "edits": [],
+          "message": "state the needed fact in an annotation where the value is bound"
+        }
+      ],
+      "kind": "check",
+      "message": "the refinement condition is not satisfied",
+      "notes": [
+        "the destination requires `0 <= v`",
+        "required by argument `price` of `withTax`",
+        "known facts: `v = price - cut`, 2 that refer to call arguments or unnamed values",
+        "counterexample: v = -1, price = -9223372036854775808, cut = -9223372036854775807"
+      ],
+      "primary": {
+        "end": {
+          "column": 42,
+          "line": 4,
+          "offset": 118
+        },
+        "file": "Lib/Sale.bnt",
+        "label": "",
+        "start": {
+          "column": 31,
+          "line": 4,
+          "offset": 107
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideObligations",
+  "messages": [
+    {
+      "help": [],
+      "kind": "notFound",
+      "location": null,
+      "message": "cannot find `nothing` in the workspace",
+      "position": null,
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "parse",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "nothing",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "typecheck"
+      },
+      {
+        "path": "tools/tight.bnt",
+        "stage": "parse"
+      },
+      {
+        "path": null,
+        "stage": "typecheck"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

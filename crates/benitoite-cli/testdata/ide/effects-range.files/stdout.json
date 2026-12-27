@@ -1,0 +1,226 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideEffects",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declared": {
+        "bounds": [
+          {
+            "name": "Console.Write",
+            "scope": {
+              "kind": "all"
+            }
+          },
+          {
+            "name": "File.Read",
+            "scope": {
+              "kind": "pathTree",
+              "path": "/data"
+            }
+          }
+        ],
+        "expanded": [
+          "Console.Write",
+          "File.Read"
+        ],
+        "fileUses": []
+      },
+      "effects": [
+        {
+          "effect": "Console.Write",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": "Writes a report.",
+                "effects": [
+                  "Console.Write"
+                ],
+                "file": "Lib/Store.bnt",
+                "kind": "function",
+                "location": {
+                  "end": {
+                    "column": 23,
+                    "line": 8,
+                    "offset": 173
+                  },
+                  "file": "Lib/Store.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 17,
+                    "line": 8,
+                    "offset": 167
+                  }
+                },
+                "module": "Lib.Store",
+                "name": "report",
+                "opaque": false,
+                "position": "Lib/Store.bnt:8:17",
+                "qualifiedName": "Lib.Store.report",
+                "signature": "public function report() -> Unit",
+                "visibility": "public"
+              },
+              "children": [
+                {
+                  "callee": {
+                    "derivedFrom": null,
+                    "doc": "Writes `text` and a line feed to standard output.",
+                    "effects": [
+                      "Console.Write"
+                    ],
+                    "file": "Benitoite/IO/Console.bnt",
+                    "kind": "operation",
+                    "location": {
+                      "end": {
+                        "column": 21,
+                        "line": 8,
+                        "offset": 284
+                      },
+                      "file": "Benitoite/IO/Console.bnt",
+                      "label": "",
+                      "start": {
+                        "column": 12,
+                        "line": 8,
+                        "offset": 275
+                      }
+                    },
+                    "module": "Benitoite.Unofficial.IO.Console",
+                    "name": "writeLine",
+                    "opaque": false,
+                    "position": "Benitoite/IO/Console.bnt:8:12",
+                    "qualifiedName": "Benitoite.Unofficial.IO.Console.writeLine",
+                    "signature": "function writeLine(text: String) -> Unit",
+                    "visibility": "public"
+                  },
+                  "children": null,
+                  "handledBy": null,
+                  "kind": "operation",
+                  "location": {
+                    "end": {
+                      "column": 30,
+                      "line": 9,
+                      "offset": 213
+                    },
+                    "file": "Lib/Store.bnt",
+                    "label": "",
+                    "start": {
+                      "column": 3,
+                      "line": 9,
+                      "offset": 186
+                    }
+                  },
+                  "position": "Lib/Store.bnt:9:3"
+                }
+              ],
+              "handledBy": null,
+              "kind": "call",
+              "location": {
+                "end": {
+                  "column": 17,
+                  "line": 6,
+                  "offset": 175
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 3,
+                  "line": 6,
+                  "offset": 161
+                }
+              },
+              "position": "main.bnt:6:3"
+            }
+          ]
+        }
+      ],
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [
+          "Console.Write",
+          "File.Read"
+        ],
+        "file": "main.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 14,
+            "line": 5,
+            "offset": 106
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 5,
+            "offset": 102
+          }
+        },
+        "module": null,
+        "name": "main",
+        "opaque": false,
+        "position": "main.bnt:5:10",
+        "qualifiedName": "main",
+        "signature": "function main() -> Unit uses File.Read[\"/data/**\"], Console.Write",
+        "visibility": "private"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [
+        "Console.Write",
+        "File.Read"
+      ],
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 14,
+          "line": 5,
+          "offset": 106
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 5,
+          "offset": 102
+        }
+      },
+      "module": null,
+      "name": "main",
+      "opaque": false,
+      "position": "main.bnt:5:10",
+      "qualifiedName": "main",
+      "signature": "function main() -> Unit uses File.Read[\"/data/**\"], Console.Write",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

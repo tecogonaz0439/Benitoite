@@ -1,0 +1,12 @@
+import Benitoite.Unofficial.IO.Console
+import Lib.Price
+import Lib.Shapes
+
+function main() -> Unit uses Console.Write
+  bind total <- Price.total(prices: [120, 80], rate: 10)
+  bind more <- [1, 2] |> Price.total(rate: 5)
+  bind later <- Price.total(prices: _, rate: 20)
+  bind round <- Shapes.Shape.isCircle(Shapes.Shape.Circle(1.0))
+  bind here <- SourceLocation.here()
+  Console.writeLine("total: ${total}")
+end function

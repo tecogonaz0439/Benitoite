@@ -806,6 +806,7 @@ pub(super) fn run_check(options: Options, script: PathBuf, env: CliEnv) -> u8 {
             limits: None,
             typecheck_started: false,
             program: None,
+            ide: None,
         },
         profile_file: None,
         check_profile: None,

@@ -1,0 +1,6 @@
+import Lib.Report
+
+@test
+function titled() -> Unit uses Assert.Check
+  Assert.equal(actual: Report.title("x"), expected: "x")
+end function

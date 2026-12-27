@@ -1,0 +1,45 @@
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.IO.Process
+import Lib.Fx
+
+function twice[effect E](f: function() -> Unit uses E) -> Unit uses E
+  f()
+  f()
+end function
+
+function shout() -> Unit uses Console.Write
+  Console.writeLine("hi")
+end function
+
+function helper() -> Unit uses Console.Write
+  shout()
+  Console.write("x")
+end function
+
+function countdown(n: Integer) -> Unit uses Console.Write
+  if n > 0 then
+    countdown(n - 1)
+  end if
+  Console.writeLine("done")
+end function
+
+function value(r: Result[Integer, String]) -> Integer uses Process.Exit
+  return try r or die("bad")
+end function
+
+function quiet() -> Unit uses Console.Write
+  handle Fx.run() with
+    case Fx.tick() -> resume(())
+  end handle
+  Fx.speakAll(value: 3)
+end function
+
+function main() -> Unit uses Console.Write, Process.Exit
+  twice(f: shout)
+  helper()
+  bind _ <- value(Result.Ok(1))
+  bind g <- lambda() return Console.writeLine("in lambda") end lambda
+  g()
+  quiet()
+  countdown(2)
+end function

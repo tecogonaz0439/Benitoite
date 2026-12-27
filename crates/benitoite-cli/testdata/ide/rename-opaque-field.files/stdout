@@ -1,0 +1,18 @@
+--- a/Lib/Tok.bnt
++++ b/Lib/Tok.bnt
+@@ -1,10 +1,10 @@
+ /// A token; its `value` is hidden.
+ @opaque
+ public record Token
+-  value: Integer
++  amount: Integer
+ end record
+ 
+ /// Makes a token from `raw`; `value` is set.
+ public function make(raw: Integer) -> Token
+-  return Token(value: raw)
++  return Token(amount: raw)
+ end function
+= 2 edits in 1 file; check after rename: ok; references preserved: ok
+= 2 mentions in comments and strings left unchanged: Lib/Tok.bnt:1:19, Lib/Tok.bnt:7:32
+= not applied (run again with --apply --expect=sha256:07702b2832982af88e8bdcf4e74bb6cb553b821f37bda06b1349eada0ecb784f)

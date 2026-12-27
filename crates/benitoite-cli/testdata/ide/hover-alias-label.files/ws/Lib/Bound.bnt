@@ -1,0 +1,1 @@
+public type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}

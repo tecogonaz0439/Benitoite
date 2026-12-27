@@ -1,0 +1,31 @@
+//! Declarations searched by type.
+import Benitoite.Unofficial.Failure
+
+/// A key.
+@opaque
+public record Key
+  id: Integer
+end record
+
+/// Pairs two callbacks.
+public function pair[A, B](f: function(x: A, y: B) -> Unit, g: function(u: A) -> B) -> Unit
+  return ()
+end function
+
+/// Fails with any type.
+public function failer[E](n: Integer) -> Integer uses Failure.Fail[E]
+  return n
+end function
+
+/// A limit.
+public const limit: Integer = 10
+
+/// Gives zero.
+public function zero() -> Integer
+  return 0
+end function
+
+/// Takes a callback of five parameters.
+public function five(f: function(a: Integer, b: String, c: Boolean, d: List[Integer], e: Option[Integer]) -> Unit) -> Unit
+  return ()
+end function

@@ -1,0 +1,5 @@
+import Lib.Mine
+
+function main() -> Unit
+  bind b <- Mine.size(xs: [3])
+end function

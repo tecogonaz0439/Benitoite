@@ -1,0 +1,17 @@
+import Lib.Price
+
+function discount(price: Integer, cut: Integer) -> Integer
+  return Price.withTax(price: price - cut, rate: 10)
+end function
+
+function positive(x: Integer{v | 0 <= v}) -> Integer{r | 0 <= r and r <= x}
+  return x
+end function
+
+function apply(f: function(x: Integer{v | 1 <= v}) -> Integer{r | 0 <= r}, x: Integer{v | 1 <= v}) -> Integer
+  return f(x: x)
+end function
+
+function useApply() -> Integer
+  return apply(f: positive, x: 3)
+end function

@@ -1,0 +1,45 @@
+--- a/Lib/Shapes.bnt
++++ b/Lib/Shapes.bnt
+@@ -1,12 +1,12 @@
+ /// A shape.
+ public data Shape
+-  Circle(Float)
++  Round(Float)
+   Square(Float)
+ end data
+ 
+ public function area(shape: Shape) -> Float
+   return match shape with
+-    case Shape.Circle(r), Shape.Square(r) -> r * r
++    case Shape.Round(r), Shape.Square(r) -> r * r
+   end match
+ end function
+ 
+--- a/main.bnt
++++ b/main.bnt
+@@ -6,7 +6,7 @@
+   bind total <- Price.total(prices: [120, 80], rate: 10)
+   bind more <- [1, 2] |> Price.total(rate: 5)
+   bind later <- Price.total(prices: _, rate: 20)
+-  bind round <- Shapes.Shape.isCircle(Shapes.Shape.Circle(1.0))
++  bind round <- Shapes.Shape.isRound(Shapes.Shape.Round(1.0))
+   bind here <- SourceLocation.here()
+   Console.writeLine("total: ${total}")
+ end function
+--- a/tests/shapes_test.bnt
++++ b/tests/shapes_test.bnt
+@@ -2,9 +2,9 @@
+ 
+ @test
+ function circles() -> Unit uses Assert.Check
+-  Assert.equal(actual: Shapes.Shape.isCircle(Shapes.Shape.Circle(2.0)), expected: true)
++  Assert.equal(actual: Shapes.Shape.isRound(Shapes.Shape.Round(2.0)), expected: true)
+ end function
+ 
+ function helper() -> Boolean
+-  return Shapes.Shape.isCircle(Shapes.Shape.Square(1.0))
++  return Shapes.Shape.isRound(Shapes.Shape.Square(1.0))
+ end function
+= 7 edits in 3 files; check after rename: ok; references preserved: ok
+= warning(publicRenamed): renamed the `public` declaration `Lib.Shapes.Shape.Circle`; users outside the workspace are not checked
+= not applied (run again with --apply --expect=sha256:41e3cf980ca851055cab0afe5dcda46755fc5e8eb6b0627565ae13153ae40abe)

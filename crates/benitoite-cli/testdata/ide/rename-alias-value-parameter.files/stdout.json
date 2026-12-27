@@ -1,0 +1,124 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [],
+      "kind": "publicRenamed",
+      "location": {
+        "end": {
+          "column": 22,
+          "line": 1,
+          "offset": 21
+        },
+        "file": "Lib/Bound.bnt",
+        "label": "",
+        "start": {
+          "column": 21,
+          "line": 1,
+          "offset": 20
+        }
+      },
+      "message": "renamed a parameter of the `public` type alias `Lib.Bound.Bounded`; users outside the workspace are not checked",
+      "position": "Lib/Bound.bnt:1:21",
+      "related": [],
+      "severity": "warning"
+    }
+  ],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "limit",
+          "before": "n",
+          "end": 21,
+          "start": 20
+        },
+        {
+          "after": "limit",
+          "before": "n",
+          "end": 62,
+          "start": 61
+        }
+      ],
+      "file": "Lib/Bound.bnt",
+      "newSourceSha256": "5d55d8051486ec1a0f0e59b46429bcd88c78e950ef9e5157cbdd1aec39758e69",
+      "sourceSha256": "fcf2529dfd014ba23349c77ceafe66eb701cffe3bcd3c442bb54c1604bcac6c7"
+    },
+    {
+      "edits": [
+        {
+          "after": "limit",
+          "before": "n",
+          "end": 50,
+          "start": 49
+        }
+      ],
+      "file": "main.bnt",
+      "newSourceSha256": "4d68f5b5a7bb441258bd6e74f2dbf6a4c44f485b5dd36b2cd5a120038d5db0a1",
+      "sourceSha256": "d858e9a472bb3c974fe132a8cae92d798332a792350590251966e7429b372b61"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:010c20459a9973907593734c4b59c5c86d559d537020a0ba0227d6824014965f",
+    "publicRenamed": true,
+    "untouchedMentions": [],
+    "verification": {
+      "postCheck": "ok",
+      "preCheck": "ok",
+      "referencesPreserved": "ok"
+    }
+  },
+  "target": {
+    "input": "Lib/Bound.bnt:1:21",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Bound.bnt",
+      "kind": "local",
+      "location": {
+        "end": {
+          "column": 22,
+          "line": 1,
+          "offset": 21
+        },
+        "file": "Lib/Bound.bnt",
+        "label": "",
+        "start": {
+          "column": 21,
+          "line": 1,
+          "offset": 20
+        }
+      },
+      "module": null,
+      "name": "n",
+      "opaque": false,
+      "position": "Lib/Bound.bnt:1:21",
+      "qualifiedName": "n",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

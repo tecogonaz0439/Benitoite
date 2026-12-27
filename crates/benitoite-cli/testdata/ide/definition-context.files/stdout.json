@@ -1,0 +1,125 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDefinition",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "readOnly": false,
+      "source": {
+        "elided": [],
+        "endLine": 7,
+        "lines": [
+          {
+            "line": 2,
+            "text": ""
+          },
+          {
+            "line": 3,
+            "text": "/// Adds tax to a price. `rate` is a percentage."
+          },
+          {
+            "line": 4,
+            "text": "public function withTax(price: Integer{v | 0 <= v}, rate: Integer{r | 0 <= r and r <= 100}) -> Integer"
+          },
+          {
+            "line": 5,
+            "text": "  return price + rate"
+          },
+          {
+            "line": 6,
+            "text": "end function"
+          },
+          {
+            "line": 7,
+            "text": ""
+          }
+        ],
+        "startLine": 2
+      },
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Adds tax to a price. `rate` is a percentage.",
+        "effects": [],
+        "file": "Lib/Price.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 24,
+            "line": 4,
+            "offset": 97
+          },
+          "file": "Lib/Price.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 4,
+            "offset": 90
+          }
+        },
+        "module": "Lib.Price",
+        "name": "withTax",
+        "opaque": false,
+        "position": "Lib/Price.bnt:4:17",
+        "qualifiedName": "Lib.Price.withTax",
+        "signature": "public function withTax(price: Integer{v | 0 <= v}, rate: Integer{r | 0 <= r and r <= 100}) -> Integer",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "Lib.Price.withTax",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Adds tax to a price. `rate` is a percentage.",
+      "effects": [],
+      "file": "Lib/Price.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 24,
+          "line": 4,
+          "offset": 97
+        },
+        "file": "Lib/Price.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 4,
+          "offset": 90
+        }
+      },
+      "module": "Lib.Price",
+      "name": "withTax",
+      "opaque": false,
+      "position": "Lib/Price.bnt:4:17",
+      "qualifiedName": "Lib.Price.withTax",
+      "signature": "public function withTax(price: Integer{v | 0 <= v}, rate: Integer{r | 0 <= r and r <= 100}) -> Integer",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

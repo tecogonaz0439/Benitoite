@@ -1,0 +1,18 @@
+module Benitoite.Integer  (Benitoite/Integer.bnt)
+  Functions on `Integer`, the 64-bit signed integer type.
+  Benitoite.Integer.Integer: builtinType  // Type: `Integer`.
+  Benitoite.Integer.toString: public function toString(n: Integer) -> String  // Returns the decimal representation of `n`, with a leading `-` when negative.
+  Benitoite.Integer.parse: public function parse(s: String) -> Option[Integer]  // Reads a decimal integer.
+  Benitoite.Integer.toFloat: public function toFloat(n: Integer) -> Float  // Returns the `Float` nearest to `n`.
+  Benitoite.Integer.floorDivide: public function floorDivide(a: Integer, b: Integer) -> Integer  // Divides and rounds the quotient toward negative infinity.
+  Benitoite.Integer.floorModulo: public function floorModulo(a: Integer, b: Integer) -> Integer  // Returns the remainder whose sign follows `b`.
+  Benitoite.Integer.absolute: public function absolute(n: Integer) -> Integer  // Returns the absolute value.
+  Benitoite.Integer.minimum: public function minimum(a: Integer, b: Integer) -> Integer  // Returns the smaller of `a` and `b`.
+  Benitoite.Integer.maximum: public function maximum(a: Integer, b: Integer) -> Integer  // Returns the larger of `a` and `b`.
+  Benitoite.Integer.bitwiseAnd: public function bitwiseAnd(a: Integer, b: Integer) -> Integer  // Returns the bitwise AND.
+  Benitoite.Integer.bitwiseOr: public function bitwiseOr(a: Integer, b: Integer) -> Integer  // Returns the bitwise OR.
+  Benitoite.Integer.bitwiseExclusiveOr: public function bitwiseExclusiveOr(a: Integer, b: Integer) -> Integer  // Returns the bitwise exclusive OR.
+  Benitoite.Integer.bitwiseNot: public function bitwiseNot(a: Integer) -> Integer  // Inverts all bits.
+  Benitoite.Integer.shiftLeft: public function shiftLeft(a: Integer, n: Integer) -> Integer  // Shifts left by `n` bits, filling the low bits with 0.
+  Benitoite.Integer.shiftRight: public function shiftRight(a: Integer, n: Integer) -> Integer  // Shifts right by `n` bits, filling the high bits with the sign bit.
+  Benitoite.Integer.shiftRightUnsigned: public function shiftRightUnsigned(a: Integer, n: Integer) -> Integer  // Shifts right by `n` bits, filling the high bits with 0.

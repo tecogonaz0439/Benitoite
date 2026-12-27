@@ -1,6 +1,6 @@
 # 型検査器
 
-> この文書は、[英語版](../../../design/02-impl/02-05-typechecker.md)（`docs/design/02-impl/02-05-typechecker.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-05-typechecker.md`（blob `58203ea95a0aee8574effbc4df15fc2a5ec03e43`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/02-impl/02-05-typechecker.md)（`docs/design/02-impl/02-05-typechecker.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-05-typechecker.md`（blob `70bce8524f6a7af2bee7118468a8a687eaca21d2`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -450,6 +450,16 @@ main/test の報告全体と各 Target は、追加欄 `intervalAnalysis` に `b
 - 決まっていないエフェクト（effect）の変数は空集合に置き換える。
 
 制約（演算子の型の集まり、等値、鍵、型クラス（type class）、`try` の対象、リソース（resource））を持つ型変数（type variable）が決まっていなければ、置き換えずに誤りとする（後述の「本体の後の検査」）。
+
+【決定】コードの探索の検査（[パイプライン](02-01-pipeline.md)の「誤りが見つかったときの段の進め方」）では、出力が次の表も持つ。ほかの検査では、これらの表は空である。
+
+- 型が誤りを含むか決まらなかった式と、その種類（`error`・`unresolved`・`invalidContract`）。表を埋めずに検査を終えた本体の式も含む。出力の型は、誤りの型と決まらなかった型変数を `Unit` か `Option` に置き換える。この表があるので、`ide` は置き換えた型を型として示さない。
+- 多相な名前を使う所ごとの、決まらなかった型引数。
+- 本体とラムダごとの、エフェクト（effect）の出どころ（エフェクトの操作の呼び出し、そのエフェクトを宣言した関数の呼び出し、具体化したエフェクト変数（effect variable）、型クラスの制約（type class constraint）、`try ... or die`、`with`、`handle`）。表を埋めなかった本体では無い。
+- 関数、実装の中の関数（実装の制約の後に続ける）、操作ごとの、書いた型クラスの制約（type class constraint）の位置。受け取る辞書と同じ順に並べる。`handle` の節ごとには、その節が処理する操作の制約の位置を持つ。辞書の解決の表と合わせて、`ide` がメソッドを使う所の辞書の出どころ（実装か制約）を示すのに使う。制約の無い束縛（binding）と節は持たない。
+- 判定の手続きで判定した篩の義務ごとの表示。位置の文、求める条件、分かっている事実、反例、判定であり、E0474 の注記と同じ処理で作る。
+
+これらの表は、型検査（type checking）が誤りを報告したときも残す。`ide` が E0474 や E0475 のあるプログラムについて答えられるようにするためである。
 
 ### 契約名と保留した呼び出し
 
@@ -1127,7 +1137,7 @@ Scopeの一次位置は不良の引数である。所属不良では対象を一
 
 【決定】Rust の `MatchIssue::NonExhaustive` と `BindingCheck` は、反例の文字列と別に、含まれる将来の形の型の束縛番号の集合を返す。探索中の各列の反例と記憶にも表示と集合を一緒に保持し、構成子（constructor）・リストの反例を組み立てるときに集合を合わせる。一つの探索で view は不変であり、異なる view の間で記憶を共有しない。
 
-将来の形の表示は data で `<future constructor of TypeName>`、record で `<future shape of TypeName>` とし、`TypeName` は `AdtDef.name` を使う。E0601/E0607 は束縛番号から宣言の副位置と包括的なパターンの help を作る。E0601 の将来の形を含む反例には、反例を構文として書く従来の `add_arm` の案内を付けない。E0607 の将来の形に対する help は、`match ... with` に書き換え、ガード（guard）なしの `case _ ->` の分岐を加えるよう案内し、従来の `match` への案内は重ねて付けない。通常の反例の表示と案内は保つ。理由: 将来の形はソースで書ける構成子（constructor）ではなく、表示文字列だけでは同名の型の宣言を区別できないためである。
+将来の形の表示は data で `<future constructor of TypeName>`、record で `<future shape of TypeName>` とし、`TypeName` は `AdtDef.name` を使う。E0601/E0607 は束縛番号から宣言の副位置と包括的なパターンの help を作る。E0601 の将来の形を含む反例は腕の構文として書かず、腕の help は書ける欠けたパターンを示し、将来の形は `_` にする（[診断](02-10-diagnostics.md)の「修正案」）。書けるパターンが `_` だけのときは腕の help を付けない。E0607 の将来の形に対する help は、`match ... with` に書き換え、ガード（guard）なしの `case _ ->` の分岐を加えるよう案内し、従来の `match` への案内は重ねて付けない。通常の反例の表示と案内は保つ。理由: 将来の形はソースで書ける構成子（constructor）ではなく、表示文字列だけでは同名の型の宣言を区別できないためである。
 
 【決定】Lean の定義には、データ型ごとの指定 `CoverageView := DataName → Bool` と `shapesWithView` を定義している。`shapesWithView(P, ctors, view, ty, column)` は、従来の `shapes` の並びの末尾に、`ty = data d ts` かつ `view d = true` のときだけ `Shape.future d` を一つ追加する。将来の形は欄を持たず、変数と `_` だけで特殊化でき、反例には `CoverageWitness.future d` として型の出どころを残す。整数の残りの形 `other` の有無は全域の被覆（covering）で決め、文字列の `other` は常に残す。Rust も下記の Lean の規則と同じ条件を使う。Release の view 付き有用性（usefulness）の再帰はこの列挙を使い、入れ子の構成子（constructor）の欄とリストの要素にも同じ view を渡す。Rust の `shapes` も同じ view による将来の形の追加を使い、`Shape::Future(BindingId)` として型の出どころを保持する。ソースの属性（attribute）と型表を直接作る独立入力の両方から指定を渡し、判定を比較する。Lean の表層への接続は後の段落に記す。理由: 追加する形の判定と現在の値についての健全性を検査するためである。
 

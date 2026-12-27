@@ -1,0 +1,118 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [],
+      "kind": "publicRenamed",
+      "location": {
+        "end": {
+          "column": 19,
+          "line": 1,
+          "offset": 18
+        },
+        "file": "Lib/Geo.bnt",
+        "label": "",
+        "start": {
+          "column": 14,
+          "line": 1,
+          "offset": 13
+        }
+      },
+      "message": "renamed the `public` declaration `Lib.Geo.Label`; users outside the workspace are not checked",
+      "position": "Lib/Geo.bnt:1:14",
+      "related": [],
+      "severity": "warning"
+    }
+  ],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "Named",
+          "before": "Label",
+          "end": 18,
+          "start": 13
+        }
+      ],
+      "file": "Lib/Geo.bnt",
+      "newSourceSha256": "94098ca3e8fcf8abc0ab49543e28ef4c80db05034c5d757aa63f020620fdf49c",
+      "sourceSha256": "9915bd90632a4e1c4eef7967acb217a50f3767d24275c416789477ea9dc363a6"
+    },
+    {
+      "edits": [
+        {
+          "after": "Named",
+          "before": "Label",
+          "end": 76,
+          "start": 71
+        }
+      ],
+      "file": "main.bnt",
+      "newSourceSha256": "e26eaa8b5d38e55397b8561aa750cb297dddcc4f9ca7f003ebc383a99f64c669",
+      "sourceSha256": "373d7e924bd5742de219b8f75dc92b422b7fb7f74a5744c7f137ab964d2d2f2d"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:394a626d262b03c4d138e5206d7dbde0b70d0cb3905720efd96015e38440a3dc",
+    "publicRenamed": true,
+    "untouchedMentions": [],
+    "verification": {
+      "postCheck": "ok",
+      "preCheck": "ok",
+      "referencesPreserved": "ok"
+    }
+  },
+  "target": {
+    "input": "Lib.Geo.Label",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Geo.bnt",
+      "kind": "trait",
+      "location": {
+        "end": {
+          "column": 19,
+          "line": 1,
+          "offset": 18
+        },
+        "file": "Lib/Geo.bnt",
+        "label": "",
+        "start": {
+          "column": 14,
+          "line": 1,
+          "offset": 13
+        }
+      },
+      "module": "Lib.Geo",
+      "name": "Label",
+      "opaque": false,
+      "position": "Lib/Geo.bnt:1:14",
+      "qualifiedName": "Lib.Geo.Label",
+      "signature": "public trait Label[T]\n  function label(value: T) -> String\nend trait",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

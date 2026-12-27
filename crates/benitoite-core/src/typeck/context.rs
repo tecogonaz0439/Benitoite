@@ -45,6 +45,8 @@ pub(super) struct MatchInfo {
     /// 照合する式の位置。判定の木への変換でコア IR の `match` の由来と照合し、
     /// 篩で網羅と判定した `match` を見分ける。
     pub span: Span,
+    /// `match` の結果の型。網羅しない診断の機械向けの値に、足す腕の本体の型として示すだけに使う
+    pub result: ITy,
 }
 /// 後検査には分岐の本体やガードの式を保存する必要がない。
 pub(super) struct MatchArmInfo {
@@ -418,6 +420,10 @@ pub(super) struct Body<'a, 'd> {
     pub operand_types: BodyNodeMap<ITy>,
     pub interp_types: BodyNodeMap<ITy>,
     pub lambda_effects: BodyNodeMap<IEffect>,
+    /// コードの探索の検査だけ: `uses` を書いたラムダのノード → 本体のエフェクトの行。`uses` を書いた
+    /// ラムダの `lambda_effects` は宣言した固定の集合で行の変数を持たないので、出どころの表はこの行から辿る。
+    /// ほかの検査では空のままで、確保しない
+    pub ide_lambda_rows: BTreeMap<NodeId, IEffect>,
     pub try_kinds: BodyNodeMap<(TryKind, TryConstraintAction)>,
     pub die_shows: BodyNodeMap<DictExpr>,
     pub die_message_boundary: bool,
@@ -2021,6 +2027,9 @@ impl<'a, 'd> Body<'a, 'd> {
         proof: Option<BodyProof>,
     ) -> Self {
         let mut solver = Solver::default();
+        if decls.ide {
+            solver.keep_effect_constraints();
+        }
         // 標準ライブラリの本体も、利用者の本体と同じく三段に分けて解き、由来を記録する
         // （設計書 02-05「Constraint solving」）。本体を持たない設定ファイルの種類だけを除く。
         solver.skip_provenance = !decls
@@ -2114,6 +2123,7 @@ impl<'a, 'd> Body<'a, 'd> {
             operand_types: BodyNodeMap::default(),
             interp_types: BodyNodeMap::default(),
             lambda_effects: BodyNodeMap::default(),
+            ide_lambda_rows: BTreeMap::new(),
             try_kinds: BodyNodeMap::default(),
             die_shows: BodyNodeMap::default(),
             die_message_boundary: false,
@@ -3185,6 +3195,7 @@ impl<'a, 'd> Body<'a, 'd> {
 
     pub fn finish(&mut self) {
         if !self.type_arguments_formed_outside_call() {
+            self.ide_unfinished_body();
             self.check_unchecked_patterns();
             self.decls.diagnostics.append(&mut self.diagnostics);
             return;
@@ -3209,6 +3220,7 @@ impl<'a, 'd> Body<'a, 'd> {
             .iter()
             .any(|d| d.code == Some(crate::diag::DiagCode::E0208))
         {
+            self.ide_unfinished_body();
             self.check_unchecked_patterns();
             self.decls.diagnostics.append(&mut self.diagnostics);
             return;
@@ -3217,6 +3229,8 @@ impl<'a, 'd> Body<'a, 'd> {
             self.decls.out.call_plans.insert(node, plan);
         }
         self.revert_unrelated_exit_matches();
+        self.ide_unknown_types();
+        self.ide_effect_origins();
         for (node, t) in self.expr_types.iter() {
             self.decls
                 .out
@@ -3322,6 +3336,91 @@ impl<'a, 'd> Body<'a, 'd> {
             }
         }
         self.decls.diagnostics.append(&mut self.diagnostics);
+    }
+
+    /// コードの探索の検査だけ: 型を確定する前に、本体の式の型と型引数のうち、誤りを含むか決まらなかったものを
+    /// 控える（[`super::ide_unknown`]）。確定した型の表と診断は変えない。
+    fn ide_unknown_types(&mut self) {
+        if !self.decls.ide {
+            return;
+        }
+        use super::ide_unknown::{unknown_head, unknown_kind};
+        // 同じ本体を検査し直したときに前の検査の項目を残さないよう、決まった型のノードは表から除く
+        for table in [&self.expr_types, &self.operand_types, &self.interp_types] {
+            for (node, t) in table.iter() {
+                match unknown_kind(&self.solver, t) {
+                    Some(kind) => self.decls.out.ide_unknown_types.insert(node, kind),
+                    None => self.decls.out.ide_unknown_types.remove(node),
+                };
+            }
+        }
+        for (node, (args, _)) in self.type_args.iter() {
+            let unknown: Vec<u32> = args
+                .iter()
+                .enumerate()
+                .filter(|(_, arg)| match arg {
+                    IArg::Ty(t) => unknown_kind(&self.solver, t).is_some(),
+                    IArg::Head(h) => unknown_head(&self.solver, *h),
+                })
+                .filter_map(|(index, _)| u32::try_from(index).ok())
+                .collect();
+            if unknown.is_empty() {
+                self.decls.out.ide_unknown_type_args.remove(node);
+            } else {
+                self.decls.out.ide_unknown_type_args.insert(node, unknown);
+            }
+        }
+    }
+
+    /// コードの探索の検査だけ: 制約を解き終えた本体と、本体の中のラムダの、エフェクトの出どころの節を控える
+    /// （[`super::ide_effects`]）。`Solver` の制約は本体の検査の後に捨てられるので、ここで作る。
+    fn ide_effect_origins(&mut self) {
+        if !self.decls.ide {
+            return;
+        }
+        if let Some(owner) = self.refine_owner() {
+            #[cfg(test)]
+            self.decls
+                .out
+                .ide_effect_state_origins
+                .insert(owner, self.solver.effect_state_origins(&self.body_effect));
+            let origins = super::ide_effects::origins(&self.solver, &self.body_effect);
+            self.decls
+                .out
+                .ide_effect_origins
+                .insert(owner, Some(origins));
+        }
+        for (node, effect) in self.lambda_effects.iter() {
+            // `uses` を書いたラムダは、宣言した集合でなく本体の行から辿る
+            let row = self.ide_lambda_rows.get(&node).unwrap_or(effect);
+            let origins = super::ide_effects::origins(&self.solver, row);
+            self.decls
+                .out
+                .ide_lambda_effect_origins
+                .insert(node, origins);
+        }
+    }
+
+    /// コードの探索の検査だけ: 型の表を埋めずに検査を終える本体（型引数の形の誤り、E0208）の式は、
+    /// 全て型の決まらなかった式として控え、本体のエフェクトの出どころは決まらなかったとする。
+    fn ide_unfinished_body(&mut self) {
+        if !self.decls.ide {
+            return;
+        }
+        if let Some(owner) = self.refine_owner() {
+            self.decls.out.ide_effect_origins.insert(owner, None);
+        }
+        for (node, _) in self.lambda_effects.iter() {
+            self.decls.out.ide_lambda_effect_origins.remove(node);
+        }
+        for table in [&self.expr_types, &self.operand_types, &self.interp_types] {
+            for (node, _) in table.iter() {
+                self.decls
+                    .out
+                    .ide_unknown_types
+                    .insert(node, super::ide_unknown::UnknownKind::Unresolved);
+            }
+        }
     }
 
     /// 本体の検査が義務の判定まで届かなかった道で、保留のパターンが
@@ -3580,6 +3679,12 @@ impl<'a, 'd> Body<'a, 'd> {
             // 交換の束縛型は局所の検査と同じ型を使う。通常の `expr_types` は
             // 関係を足す前のままにする（設計書 02-05「Value terms and binding relations」）。
             let inferred = lift(&related);
+            // コードの探索の検査だけ: 関係を加えた束縛の型も、決まらなかったかを控える
+            if self.decls.ide
+                && let Some(kind) = super::ide_unknown::unknown_kind(&self.solver, &inferred)
+            {
+                self.decls.out.ide_unknown_types.insert(node, kind);
+            }
             let table = &mut self.decls.out.related_binding_types;
             let recorded = match table.get(node) {
                 Some(previous) => previous == &related,
@@ -4932,7 +5037,7 @@ impl<'a, 'd> Body<'a, 'd> {
     }
 
     /// 篩の判定の拒否の注記に使う名前の表を作り、`show` に渡す。表は誤りの経路でだけ作る。
-    fn with_refine_names<R>(&self, show: impl FnOnce(&TyNames<'_>) -> R) -> R {
+    pub(super) fn with_refine_names<R>(&self, show: impl FnOnce(&TyNames<'_>) -> R) -> R {
         let type_params = self.type_param_names();
         let range_params = self.range_param_names();
         let clause_ranges = self.clause_range_names();
@@ -5058,7 +5163,7 @@ impl<'a, 'd> Body<'a, 'd> {
     ///
     /// `binders` は拒否した葉の依存列の引数の名前（外側が先）である。葉の述語が前の
     /// 引数を読むときは、その名前で述語と反例を示す。
-    fn refine_condition(
+    pub(super) fn refine_condition(
         names: &TyNames<'_>,
         goal: Option<&Ty>,
         facts: Option<&[Pred]>,
@@ -6884,6 +6989,7 @@ impl<'a, 'd> Body<'a, 'd> {
         let mut results = Vec::new();
         let mut leaves = Vec::new();
         let mut condition_work = Vec::new();
+        let mut ide_obligations = Vec::new();
         let context_links = self.always_kept_links();
         let mut kept_states = vec![KeptEntryState::Unknown; context_links.len()];
         // 局所ごとの `Binding` の節の位置。局所を読む自明な義務が最初に要るときに作る。
@@ -7296,7 +7402,7 @@ impl<'a, 'd> Body<'a, 'd> {
                 ConditionRecorder::new(self.decls.record_attempts, self.inference_check.is_some());
             let mut check_attempt = |outcome: &RefineOutcome, attempt| {
                 recorder.begin_attempt(outcome, &full_outcome.ctx, &self.match_slot_calls);
-                super::refine_check::check_outcome_recorded(
+                super::refine_check::check_outcome_routed(
                     outcome,
                     &self.decls.out.data_variances,
                     &self.decls.out.adts,
@@ -7305,7 +7411,8 @@ impl<'a, 'd> Body<'a, 'd> {
                     &mut recorder,
                 )
             };
-            let (mut verdict, mut records) = if trivial {
+            // 判定に使った経路は、コードの探索の検査が証明できた義務の事実を引き直すためだけに使う
+            let (mut verdict, mut records, mut route) = if trivial {
                 let accepted = RefineVerdict::Accepted { usage: Vec::new() };
                 debug_assert_eq!(
                     super::refine_check::check_outcome_with_declarations(
@@ -7317,10 +7424,14 @@ impl<'a, 'd> Body<'a, 'd> {
                     accepted,
                     "自明な流れの判定"
                 );
-                (accepted, Vec::new())
+                (accepted, Vec::new(), None)
             } else {
-                check_attempt(&narrowed, attempt)
+                let (verdict, records, route) = check_attempt(&narrowed, attempt);
+                (verdict, records, Some(route))
             };
+            // コードの探索の検査だけ: 絞った文脈でない試しで判定が決まったときの、その試しの義務。長い文脈では
+            // 記録する義務の文脈を絞った文脈にするので、証明できた義務の事実はこの義務から引き直す
+            let mut adopted: Option<RefineOutcome> = None;
             if !matches!(verdict, RefineVerdict::Accepted { .. }) {
                 let full_ctx = all_relevant();
                 if full_ctx != narrowed.ctx {
@@ -7328,7 +7439,12 @@ impl<'a, 'd> Body<'a, 'd> {
                         ctx: full_ctx,
                         ..full_outcome.clone()
                     };
-                    (verdict, records) = check_attempt(&full, ConditionAttempt::Full);
+                    let (full_verdict, full_records, full_route) =
+                        check_attempt(&full, ConditionAttempt::Full);
+                    (verdict, records, route) = (full_verdict, full_records, Some(full_route));
+                    if self.decls.ide {
+                        adopted = Some(full);
+                    }
                 }
             }
             // 束縛の関係の鎖が長いと、不要な前提の展開だけで手数を使い切る。
@@ -7357,18 +7473,23 @@ impl<'a, 'd> Body<'a, 'd> {
                     ctx: context,
                     ..full_outcome.clone()
                 };
-                if let (accepted @ RefineVerdict::Accepted { .. }, reduced_records) =
+                if let (accepted @ RefineVerdict::Accepted { .. }, reduced_records, reduced_route) =
                     check_attempt(&reduced, ConditionAttempt::Reduced)
                 {
                     verdict = accepted;
                     records = reduced_records;
+                    route = Some(reduced_route);
+                    if self.decls.ide {
+                        adopted = Some(reduced);
+                    }
                 }
             }
             // 記録する文脈は、腕の除外の鎖が短いときは全節のままにする。
             // 長いときは判定に使った閉包の節だけを記録する。全節を義務ごとに写すと、
             // 腕の数の二乗で確保される。判定はこの記録を
             // 使わず、絞った前提で受理できないときは上の全節で試し直している。
-            let outcome = if full_outcome.ctx.len() <= RECORDED_CONTEXT_LIMIT {
+            let narrowed_record = full_outcome.ctx.len() > RECORDED_CONTEXT_LIMIT;
+            let outcome = if !narrowed_record {
                 full_outcome
             } else {
                 RefineOutcome {
@@ -7420,6 +7541,7 @@ impl<'a, 'd> Body<'a, 'd> {
             {
                 mode.remaining.value = mode.remaining.value.saturating_sub(work.total_used);
             }
+            let mut recovering_query = false;
             match &verdict {
                 RefineVerdict::Accepted { .. } => {}
                 // 分解の不一致は既存の型の誤りの符号にする。同じ位置に型の流れの
@@ -7511,6 +7633,8 @@ impl<'a, 'd> Body<'a, 'd> {
                         if !work.as_ref().is_some_and(|work| work.queries > 0) {
                             continue;
                         }
+                        // 診断を出さない回復中の義務は、コードの探索の検査の表にも載せない
+                        recovering_query = true;
                         // 回復中の義務を採った葉には含めない。失敗より前に実行した
                         // 問い合わせがあれば、その手数を元の義務と対応付けて残す。
                         records.clear();
@@ -7618,6 +7742,19 @@ impl<'a, 'd> Body<'a, 'd> {
                     }
                 },
             }
+            // コードの探索の検査だけ: 義務ごとの位置の文・求める条件・事実・反例を、記録した義務から控える。
+            // 推論の候補を試す回の判定は捨てるので控えない。長い文脈で絞った文脈でない試しの受理を採ったときは、
+            // その試しの文脈から事実を引き直す（判定に使った事実を示す）
+            if self.decls.ide && self.inference_check.is_none() && !recovering_query {
+                let shown_from = match (&verdict, &adopted) {
+                    (RefineVerdict::Accepted { .. }, Some(adopted)) if narrowed_record => adopted,
+                    _ => &outcome,
+                };
+                if let Some(shown) = self.ide_obligation(shown_from, &verdict, route, records.len())
+                {
+                    ide_obligations.push(shown);
+                }
+            }
             outcomes.push(outcome);
             results.push(RefineResult {
                 obligation: index,
@@ -7644,6 +7781,7 @@ impl<'a, 'd> Body<'a, 'd> {
         self.decls.out.refine_results.extend(results);
         self.decls.out.refine_leaves.extend(leaves);
         self.decls.out.condition_work.extend(condition_work);
+        self.decls.out.ide_obligations.extend(ide_obligations);
     }
 
     /// 呼び出しと宣言の直接読者へ、範囲を先に具体化した署名を渡す。

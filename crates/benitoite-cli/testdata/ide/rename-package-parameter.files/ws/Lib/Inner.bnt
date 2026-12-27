@@ -1,0 +1,9 @@
+/// Uses a rate.
+public(package) function helper(rate: Integer) -> Integer
+  return rate
+end function
+
+public function total(x: Integer) -> Integer
+  bind doubled <- x + x
+  return doubled
+end function

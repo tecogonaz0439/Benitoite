@@ -103,6 +103,10 @@ Message, note, and suggestion templates live in `diag::codes`, while reason enum
 - The language implementation does not apply replacements. CLI text format previews the line with replacements applied ("Text format" below), and JSON format emits replacement ranges and strings ("JSON format" below).
 - The sentence explains how to judge whether to apply the replacement and is written so the fix is clear even without replacements.
 
+[Decision] `E0601` keeps the single counterexample of the primary label specified in [Algebraic data types and pattern matching](../01-spec/01-05-data-types.md) (including `<future constructor of T>` and concrete `Integer` and `Character` values), and separately builds the missing branch patterns that can be written in the current module. Constructor and record names use the qualification visible from the current module: the type name in the same module, the `import` alias (or the last segment of the module name) for imported modules, and for a prelude type the name of its module, which is the type name itself when the two names are the same (`Option.None`) and comes before the type name otherwise (`Log.Level.Debug`, or the `import` alias of that module when the current module imports it); `Benitoite.` comes first when a name of the current module or an `import` name hides that module name. As in name lookup, the type name is left out only for a record and for a `data` type whose single constructor has the type's name (`Box(false)` when `Box` is the only constructor of `data Box`, but `Node.Node(_)` when `data Node` also has `Empty`). Constructors of `@opaque` types outside their declaring module, types of modules the current module does not import, future shapes of `@extensible` types outside their package, and wide domains (`Integer`, `Character`, `String`, `Float`, functions, and type variables) become `_`; a record whose fields are all `_` becomes `_`, and lists are written as `[]`, `[_]`, `[_, ..]` and so on. Parts of a counterexample nested deeper than 32 levels from the outside become `_`, so the outer constructors remain. Integers are written as a value or range only in the narrowed domain of a refinement at the top of the matched type (such as `1..12`). The patterns are collected by adding each written pattern to the rows and searching again, so every pattern covers values that the earlier ones do not, up to 16 patterns within the remaining exhaustiveness budget; once the first counterexample has decided that the `match` is not exhaustive, reaching the budget or the limit ends the collection without turning the error into `E0609`. The help lists every collected branch (``add the branches `case A ->` and `case B ->`, or `case _ ->` ``); when the limit or the budget stopped the collection, it lists them as examples and says that `case _ ->` matches the remaining values; when the only branch is `_`, it suggests `case _ ->` alone, and it is omitted when the help on future shapes already says so.
+
+`E0601` attaches no replacements (`edits`) for any result type, including `Unit`, because the language has no expression that every result type accepts without adding effects, and a branch body (even a no-op `()`) cannot be determined by the language implementation. Instead, JSON output attaches `data.missingArms` ("JSON format" below), so that an agent can write the bodies and add the branches in one edit without parsing the help. Rationale: Replacements that leave a branch without a valid body would stop the whole-program check at a parse or type error, and keeping `edits` limited to changes that resolve the error lets them be applied mechanically.
+
 [Decision] The unhandled-entry-effect diagnostic `E0506` keeps existing `handle ... with` guidance. Only for the resolved standard `Failure.Fail`, it also adds guidance to turn failures back into values inside the entry point via `Failure.toResult`; this is not added for same-named user effects or `Log`. The explanation includes importing `Benitoite.Unofficial.Failure` and removing the handled `Fail` from the entry point's `uses`. Applicability is decided by the standard effect's binding ID, not by spelling.
 
 [Provisional] Diagnostics carrying suggestions include at least the following, each requested by a specification chapter or an implementation design chapter. The "Replacements" column indicates whether replacements are attached.
@@ -395,6 +399,18 @@ Text format and JSON format are produced from the same internal representation, 
 
 When a rule chooses `Top` due to unknown provenance or budget overflow, the elements of `known` are also `{"kind":"all"}`; the reason for choosing `Top` is distinguished by `reason` and `source`.
 
+[Decision] `E0601` diagnostics populate `data.missingArms` as follows in both JSON Lines and single inspection reports. This is an optional-field addition that does not change the diagnostic format or inspection report versions.
+
+| Field | Value |
+|---|---|
+| `insertAt` | Place to insert the branches, with `file` (display name), `line`, `column`, and `offset`: the start of the line of `end match`, or the position of `end` when other tokens precede it on that line (a one-line `match`) |
+| `indent` | Whitespace at the start of the line of the last `case`, placed before each added branch |
+| `lineEnding` | Line ending of the line of the last `case` (`"\n"` when that line has none), placed after each added branch |
+| `newLineBefore` | `true` when a line ending must precede the inserted branches (one-line `match`) |
+| `resultType` | Result type of the `match` in the type display rules ("Displaying types" above); `null` when unknown |
+| `patterns` | Array of the writable patterns in the order to add them (at most 16) |
+| `complete` | `true` when adding branches for all `patterns` makes the `match` exhaustive; `false` when the limit of 16 or the exhaustiveness budget stopped the collection |
+
 ### Path base preparation failures
 
 [Decision] When the run's `σ` lacks a path base required by the entry point's known contracts, emit `R0302` naming the missing base and return before starting `main` or tests as a stop with exit status 1. Dynamic `At` failures remain `ScopeError.At` values and are never turned into `R0302`.
@@ -524,6 +540,10 @@ Implementation limits (`L` codes) indicate that a program is not erroneous but c
 `test --check` emits no result lines or totals. With `--report=json`, only diagnostics, per-entry contracts, and source identification are placed in a single report. Partial results and completeness, discovery failures, internal errors, and interrupts are specified in [CLI](../06-tooling/06-01-cli.md#non-executing-inspection-report-for-tests).
 
 [Provisional] Runtime error reports for failing tests are built from the same internal representation as runtime error reports in this chapter. Text and JSON Lines formats for per-test results are specified in [User program testing](../06-tooling/06-04-test-runner.md).
+
+### Diagnostics in `ide` reports
+
+[Decision] `benitoite ide` ("`ide` command line" in [CLI](../06-tooling/06-01-cli.md)) reports the diagnostics of the programs it checked in the text and JSON formats of this chapter. The `diagnostics` operation adds to each JSON diagnostic the programs that report it (`entries`, display paths, with `null` for the hidden entry of the module files), the key of its file (`fileKey`), and `relocatedFrom` (`"workspaceEntry"` when a diagnostic of the hidden entry's `import` line was moved to the start of the imported module file, otherwise `null`). The errors and warnings of `ide` itself (a target not found, a refused rename, a skipped file, and so on) are not diagnostics and have no diagnostic codes: they are reported as `messages` with a string `kind`, and their text form is `error(<kind>): ...` or `warning(<kind>): ...` with notes and help lines drawn as in "Text format". Rationale: Diagnostic codes are a contract of the language's checks shared by every subcommand; failures of a query tool would otherwise enter that contract and the generated diagnostic reference.
 
 ### Diagnostics for package commands
 

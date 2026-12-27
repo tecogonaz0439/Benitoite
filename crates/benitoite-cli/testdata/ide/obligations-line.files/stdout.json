@@ -1,0 +1,160 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0474",
+      "helps": [
+        {
+          "edits": [],
+          "message": "check the value at runtime with `Refinement.check` and handle the failure"
+        },
+        {
+          "edits": [],
+          "message": "state the needed fact in an annotation where the value is bound"
+        }
+      ],
+      "kind": "check",
+      "message": "the refinement condition is not satisfied",
+      "notes": [
+        "the destination requires `0 <= v`",
+        "the value must match the type annotation",
+        "known facts: 1 that refer to call arguments or unnamed values",
+        "counterexample: v = -9223372036854775808, a local value = -9223372036854775808"
+      ],
+      "primary": {
+        "end": {
+          "column": 50,
+          "line": 13,
+          "offset": 261
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 34,
+          "line": 13,
+          "offset": 245
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideObligations",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 3,
+    "truncated": false
+  },
+  "results": [
+    {
+      "counterexample": null,
+      "enclosing": "main",
+      "kind": "listElement",
+      "known": [
+        "v = 120",
+        "1 that refer to call arguments or unnamed values"
+      ],
+      "location": {
+        "end": {
+          "column": 41,
+          "line": 18,
+          "offset": 370
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 38,
+          "line": 18,
+          "offset": 367
+        }
+      },
+      "position": "main.bnt:18:38",
+      "requires": "0 <= v",
+      "variants": [],
+      "verdict": "proved"
+    },
+    {
+      "counterexample": null,
+      "enclosing": "main",
+      "kind": "listElement",
+      "known": [
+        "v = 80",
+        "1 that refer to call arguments or unnamed values"
+      ],
+      "location": {
+        "end": {
+          "column": 45,
+          "line": 18,
+          "offset": 374
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 43,
+          "line": 18,
+          "offset": 372
+        }
+      },
+      "position": "main.bnt:18:43",
+      "requires": "0 <= v",
+      "variants": [],
+      "verdict": "proved"
+    },
+    {
+      "counterexample": null,
+      "enclosing": "main",
+      "kind": "argument",
+      "known": [
+        "r = 10",
+        "3 that refer to call arguments or unnamed values"
+      ],
+      "location": {
+        "end": {
+          "column": 56,
+          "line": 18,
+          "offset": 385
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 54,
+          "line": 18,
+          "offset": 383
+        }
+      },
+      "position": "main.bnt:18:54",
+      "requires": "0 <= r and r <= 100",
+      "variants": [],
+      "verdict": "proved"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:18",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "typecheck"
+      },
+      {
+        "path": "tools/tight.bnt",
+        "stage": "parse"
+      },
+      {
+        "path": null,
+        "stage": "typecheck"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

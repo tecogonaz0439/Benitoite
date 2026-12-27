@@ -1,0 +1,9 @@
+/// A bar.
+public data Bar
+  Bar(Integer)
+end data
+
+/// Reads a bar.
+public function read(bar: Bar) -> Integer
+  return 1
+end function

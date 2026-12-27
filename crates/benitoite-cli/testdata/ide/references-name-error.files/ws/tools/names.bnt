@@ -1,0 +1,5 @@
+import Lib.Price
+
+function names() -> Integer
+  return Price.total(prices: [missing], rate: 1)
+end function

@@ -1,0 +1,118 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDiagnostics",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 3,
+    "truncated": false
+  },
+  "results": [
+    {
+      "code": "W0401",
+      "entries": [
+        null
+      ],
+      "fileKey": "Lib/Calc.bnt",
+      "helps": [],
+      "kind": "check",
+      "message": "this divides by zero",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 21,
+          "line": 2,
+          "offset": 68
+        },
+        "file": "Lib/Calc.bnt",
+        "label": "the divisor is always 0",
+        "start": {
+          "column": 20,
+          "line": 2,
+          "offset": 67
+        }
+      },
+      "relocatedFrom": null,
+      "secondary": [],
+      "severity": "warning"
+    },
+    {
+      "code": "W0401",
+      "entries": [
+        null
+      ],
+      "fileKey": "Lib/Calc.bnt",
+      "helps": [],
+      "kind": "check",
+      "message": "this divides by zero",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 21,
+          "line": 6,
+          "offset": 152
+        },
+        "file": "Lib/Calc.bnt",
+        "label": "the divisor is always 0",
+        "start": {
+          "column": 20,
+          "line": 6,
+          "offset": 151
+        }
+      },
+      "relocatedFrom": null,
+      "secondary": [],
+      "severity": "warning"
+    },
+    {
+      "code": "W0401",
+      "entries": [
+        "tools/report.bnt"
+      ],
+      "fileKey": "tools/report.bnt",
+      "helps": [],
+      "kind": "check",
+      "message": "this divides by zero",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 20,
+          "line": 2,
+          "offset": 43
+        },
+        "file": "tools/report.bnt",
+        "label": "the divisor is always 0",
+        "start": {
+          "column": 19,
+          "line": 2,
+          "offset": 42
+        }
+      },
+      "relocatedFrom": null,
+      "secondary": [],
+      "severity": "warning"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "tools/report.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

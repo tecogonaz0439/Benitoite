@@ -1,0 +1,18 @@
+public trait Label[T]
+  function label(value: T) -> String
+end trait
+
+public data Shape
+  Circle(Float)
+  Square(Float)
+end data
+
+public effect Tick
+  function tick() -> Unit
+end effect
+
+public const unit: Float = 1.0
+
+public function first[T](xs: List[T]) -> Option[T]
+  return List.head(xs)
+end function

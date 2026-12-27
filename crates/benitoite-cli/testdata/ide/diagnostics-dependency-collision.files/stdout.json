@@ -1,0 +1,63 @@
+{
+  "complete": false,
+  "diagnostics": [],
+  "kind": "ideDiagnostics",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "code": "E0918",
+      "entries": [
+        null
+      ],
+      "fileKey": "Textkit/Slug.bnt",
+      "helps": [],
+      "kind": "check",
+      "message": "`Textkit.Slug` names both a module under the root directory and a module of the dependency `Textkit`",
+      "notes": [
+        "under the root directory: `Textkit/Slug.bnt`",
+        "in the package `Textkit`: `deps/textkit/Slug.bnt`",
+        "rename the directory under the root directory, or the dependency",
+        "reported when `ide` read every module of the workspace"
+      ],
+      "primary": {
+        "end": {
+          "column": 1,
+          "line": 1,
+          "offset": 0
+        },
+        "file": "Textkit/Slug.bnt",
+        "label": "",
+        "start": {
+          "column": 1,
+          "line": 1,
+          "offset": 0
+        }
+      },
+      "relocatedFrom": "workspaceEntry",
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "parse",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": null,
+        "stage": "parse"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

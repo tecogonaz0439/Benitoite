@@ -1,0 +1,85 @@
+{
+  "complete": false,
+  "diagnostics": [],
+  "kind": "ideDiagnostics",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "code": "E0401",
+      "entries": [
+        null,
+        "main.bnt",
+        "tests/report_test.bnt"
+      ],
+      "fileKey": "dep:Textkit/Slug.bnt",
+      "helps": [],
+      "kind": "check",
+      "message": "mismatched types",
+      "notes": [
+        "the returned value must match the declared return type"
+      ],
+      "primary": {
+        "end": {
+          "column": 11,
+          "line": 2,
+          "offset": 55
+        },
+        "file": "deps/textkit/Slug.bnt",
+        "label": "expected `String`, found `Integer`",
+        "start": {
+          "column": 10,
+          "line": 2,
+          "offset": 54
+        }
+      },
+      "relocatedFrom": null,
+      "secondary": [
+        {
+          "end": {
+            "column": 45,
+            "line": 1,
+            "offset": 44
+          },
+          "file": "deps/textkit/Slug.bnt",
+          "label": "expected because of this",
+          "start": {
+            "column": 39,
+            "line": 1,
+            "offset": 38
+          }
+        }
+      ],
+      "severity": "error"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "typecheck"
+      },
+      {
+        "path": "tests/report_test.bnt",
+        "stage": "typecheck"
+      },
+      {
+        "path": null,
+        "stage": "typecheck"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

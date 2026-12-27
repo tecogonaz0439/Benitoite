@@ -1,0 +1,11 @@
+import Benitoite.Unofficial.IO.Console
+import Lib.Price
+
+/// Prints the total.
+function report(prices: List[Integer]) -> Unit uses Console.Write
+  Console.writeLine("total: ${Price.total(prices: prices, rate: 10)}")
+end function
+
+function main() -> Unit uses Console.Write
+  report(prices: [120, 80])
+end function

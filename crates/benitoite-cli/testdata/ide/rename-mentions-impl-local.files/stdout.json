@@ -1,0 +1,102 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "size",
+          "before": "n",
+          "end": 302,
+          "start": 301
+        },
+        {
+          "after": "size",
+          "before": "n",
+          "end": 334,
+          "start": 333
+        }
+      ],
+      "file": "main.bnt",
+      "newSourceSha256": "fab1a3cbafbd5fc92ca90cd37bd8eddb13bd2e89a233e93f3bda34c729f6b031",
+      "sourceSha256": "9689f01f65cf44e860d4e6ffc37cdd3cfbe4858739d72735c0fb710bb7d52622"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:736415b70e6250bf047617a2edb51edf02703e638de50b200fb3b519388453c9",
+    "publicRenamed": false,
+    "untouchedMentions": [
+      {
+        "location": {
+          "end": {
+            "column": 14,
+            "line": 12,
+            "offset": 245
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 13,
+            "line": 12,
+            "offset": 244
+          }
+        },
+        "position": "main.bnt:12:13"
+      }
+    ],
+    "verification": {
+      "postCheck": "ok",
+      "preCheck": "ok",
+      "referencesPreserved": "ok"
+    }
+  },
+  "target": {
+    "input": "main.bnt:14:10",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "main.bnt",
+      "kind": "local",
+      "location": {
+        "end": {
+          "column": 11,
+          "line": 14,
+          "offset": 302
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 14,
+          "offset": 301
+        }
+      },
+      "module": null,
+      "name": "n",
+      "opaque": false,
+      "position": "main.bnt:14:10",
+      "qualifiedName": "n",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

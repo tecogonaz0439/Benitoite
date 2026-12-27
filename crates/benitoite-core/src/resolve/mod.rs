@@ -171,6 +171,11 @@ pub struct ResolveOutput {
     pub main: Option<BindingId>,
     /// 誤りと警告（`@deprecated` の参照）
     pub diagnostics: Vec<Diagnostic>,
+    /// 段ごとの参照の表: （修飾名のノード, 段の番号） → その段の束縛。参照の表 `refs` は最後の段の束縛だけを
+    /// 持つので、途中の段（`Shape.Circle` の `Shape`、`Price.total` の `Price`）と、構築器の修飾名の先頭の段
+    /// （`SB.append` の `SB`）をここに書く。コードの探索の検査（[`resolve_for_ide`]）のときだけ `Some` で、
+    /// 呼び出し側は取り出してから残りの表を使う（`check`・`run`・`test` の名前解決は作らない）
+    pub segment_refs: Option<BTreeMap<(NodeId, u32), BindingId>>,
 }
 
 use crate::base::{IdGen, SourceTable};
@@ -211,6 +216,22 @@ pub fn resolve(
     ids: &mut IdGen,
 ) -> ResolveOutput {
     let mut resolver = collect::Resolver::new(modules, asts, sources, ids);
+    resolver.declarations();
+    resolver.bodies();
+    resolver.check_constants();
+    resolver.out
+}
+
+/// コードの探索の検査のための名前解決。[`resolve`] と同じ表を作り、加えて段ごとの参照の表
+/// （`ResolveOutput::segment_refs`）を作る。ほかの表と診断は [`resolve`] と同じである。
+pub fn resolve_for_ide(
+    modules: &ModuleTable,
+    asts: &[Module],
+    sources: &SourceTable,
+    ids: &mut IdGen,
+) -> ResolveOutput {
+    let mut resolver = collect::Resolver::new(modules, asts, sources, ids);
+    resolver.out.segment_refs = Some(BTreeMap::new());
     resolver.declarations();
     resolver.bodies();
     resolver.check_constants();

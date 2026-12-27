@@ -1,0 +1,186 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideEffects",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declared": {
+        "bounds": [
+          {
+            "name": "Console.Write",
+            "scope": {
+              "kind": "all"
+            }
+          }
+        ],
+        "expanded": [
+          "Console.Write",
+          "File.Read"
+        ],
+        "fileUses": [
+          {
+            "effect": "Console.Write",
+            "location": {
+              "end": {
+                "column": 19,
+                "line": 5,
+                "offset": 128
+              },
+              "file": "Lib/Store.bnt",
+              "label": "",
+              "start": {
+                "column": 6,
+                "line": 5,
+                "offset": 115
+              }
+            }
+          }
+        ]
+      },
+      "effects": [
+        {
+          "effect": "File.Read",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": "Reads the whole file as text using the path retained in `PathIn`. The input range also determines `Read`'s range.",
+                "effects": [
+                  "File.Read"
+                ],
+                "file": "Benitoite/IO/File.bnt",
+                "kind": "operation",
+                "location": {
+                  "end": {
+                    "column": 22,
+                    "line": 11,
+                    "offset": 499
+                  },
+                  "file": "Benitoite/IO/File.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 12,
+                    "line": 11,
+                    "offset": 489
+                  }
+                },
+                "module": "Benitoite.Unofficial.IO.File",
+                "name": "readTextIn",
+                "opaque": false,
+                "position": "Benitoite/IO/File.bnt:11:12",
+                "qualifiedName": "Benitoite.Unofficial.IO.File.readTextIn",
+                "signature": "function readTextIn(path: Scope.PathIn) -> Result[String, IOError]",
+                "visibility": "public"
+              },
+              "children": null,
+              "handledBy": null,
+              "kind": "operation",
+              "location": {
+                "end": {
+                  "column": 37,
+                  "line": 14,
+                  "offset": 406
+                },
+                "file": "Lib/Store.bnt",
+                "label": "",
+                "start": {
+                  "column": 10,
+                  "line": 14,
+                  "offset": 379
+                }
+              },
+              "position": "Lib/Store.bnt:14:10"
+            }
+          ]
+        }
+      ],
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Reads a file under the range `R`.",
+        "effects": [
+          "Console.Write",
+          "File.Read"
+        ],
+        "file": "Lib/Store.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 21,
+            "line": 13,
+            "offset": 286
+          },
+          "file": "Lib/Store.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 13,
+            "offset": 282
+          }
+        },
+        "module": "Lib.Store",
+        "name": "load",
+        "opaque": false,
+        "position": "Lib/Store.bnt:13:17",
+        "qualifiedName": "Lib.Store.load",
+        "signature": "public function load[range R: path](path: Scope.PathIn[R]) -> Result[String, IOError] uses File.Read[R]",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "Lib.Store.load",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Reads a file under the range `R`.",
+      "effects": [
+        "Console.Write",
+        "File.Read"
+      ],
+      "file": "Lib/Store.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 21,
+          "line": 13,
+          "offset": 286
+        },
+        "file": "Lib/Store.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 13,
+          "offset": 282
+        }
+      },
+      "module": "Lib.Store",
+      "name": "load",
+      "opaque": false,
+      "position": "Lib/Store.bnt:13:17",
+      "qualifiedName": "Lib.Store.load",
+      "signature": "public function load[range R: path](path: Scope.PathIn[R]) -> Result[String, IOError] uses File.Read[R]",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

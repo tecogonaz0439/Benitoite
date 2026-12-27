@@ -1,0 +1,3 @@
+Lib.Price.withTax: public function withTax(price: Integer, rate: Integer) -> Integer    exact: _ = Integer, _ = Integer
+Lib.Price.total: public function total(prices: Prices, rate: Integer) -> Integer    exact: _ = List[Integer], _ = Integer
+Lib.Price.label: public function label(name: String, price: Integer) -> String    exact: _ = String, _ = String

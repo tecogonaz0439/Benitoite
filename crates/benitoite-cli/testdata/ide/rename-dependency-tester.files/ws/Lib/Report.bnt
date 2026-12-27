@@ -1,0 +1,9 @@
+import Textkit.Slug
+
+public function title(text: String) -> String
+  return Slug.slug(text)
+end function
+
+public function plain() -> Boolean
+  return Slug.Mark.isPlain(Slug.Mark.Plain)
+end function

@@ -1,0 +1,20 @@
+--- a/main.bnt
++++ b/main.bnt
+@@ -1,6 +1,6 @@
+ import Benitoite.Unofficial.IO.Console
+ 
+-function first() -> Integer
++function one() -> Integer
+   return 1
+ end function
+ 
+@@ -10,5 +10,5 @@
+ 
+ function main() -> Unit uses Console.Write
+   // first is written here, and "first" here.
+-  Console.writeLine("${first()} ${second()}")
++  Console.writeLine("${one()} ${second()}")
+ end function
+= 2 edits in 1 file; check after rename: ok; references preserved: ok
+= 2 mentions in comments and strings left unchanged: main.bnt:12:6, main.bnt:12:34
+= not applied (run again with --apply --expect=sha256:4256b292a8969b96c6248c8139da028052bdf994f1758a6a42c150c0d270f518)

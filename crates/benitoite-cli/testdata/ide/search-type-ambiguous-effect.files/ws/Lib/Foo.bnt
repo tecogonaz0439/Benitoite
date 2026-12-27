@@ -1,0 +1,15 @@
+/// Another bar.
+public data Bar
+  Bar(String)
+end data
+
+/// Shows a bar.
+public function show(bar: Bar) -> String
+  return "bar"
+end function
+
+/// Another effect.
+public effect Ping
+  /// Pings.
+  function ping() -> Unit
+end effect

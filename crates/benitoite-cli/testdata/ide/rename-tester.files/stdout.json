@@ -1,0 +1,94 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [
+        "rename the constructor; its tester and the uses of the tester are renamed with it"
+      ],
+      "kind": "unrenamable",
+      "location": null,
+      "message": "`isCircle` is a tester made from a constructor name, so it cannot be renamed by itself",
+      "position": null,
+      "reason": "tester",
+      "related": [
+        {
+          "label": "the constructor",
+          "location": {
+            "end": {
+              "column": 9,
+              "line": 3,
+              "offset": 39
+            },
+            "file": "Lib/Shapes.bnt",
+            "label": "the constructor",
+            "start": {
+              "column": 3,
+              "line": 3,
+              "offset": 33
+            }
+          },
+          "position": "Lib/Shapes.bnt:3:3"
+        }
+      ],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "Lib.Shapes.Shape.isCircle",
+    "symbol": {
+      "derivedFrom": {
+        "end": {
+          "column": 9,
+          "line": 3,
+          "offset": 39
+        },
+        "file": "Lib/Shapes.bnt",
+        "label": "",
+        "start": {
+          "column": 3,
+          "line": 3,
+          "offset": 33
+        }
+      },
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Shapes.bnt",
+      "kind": "tester",
+      "location": null,
+      "module": "Lib.Shapes",
+      "name": "isCircle",
+      "opaque": false,
+      "position": null,
+      "qualifiedName": "Lib.Shapes.Shape.isCircle",
+      "signature": null,
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

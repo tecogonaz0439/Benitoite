@@ -1,0 +1,104 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "side",
+          "before": "r",
+          "end": 166,
+          "start": 165
+        },
+        {
+          "after": "side",
+          "before": "r",
+          "end": 183,
+          "start": 182
+        },
+        {
+          "after": "side",
+          "before": "r",
+          "end": 189,
+          "start": 188
+        },
+        {
+          "after": "side",
+          "before": "r",
+          "end": 193,
+          "start": 192
+        }
+      ],
+      "file": "Lib/Shapes.bnt",
+      "newSourceSha256": "b28bf14c98912517ced7cfbf41f7b22fafcc4469de1de36ab310dc9d212f5b6d",
+      "sourceSha256": "99a4fa88223c89954764b7349292b032e8b7669ab75d1d2277d95291601b44cb"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:aa4ada45a55a42224a3b8474bd29ed14a82a0dab6876a850f34f11035b1fe0f2",
+    "publicRenamed": false,
+    "untouchedMentions": [],
+    "verification": {
+      "postCheck": "ok",
+      "preCheck": "ok",
+      "referencesPreserved": "ok"
+    }
+  },
+  "target": {
+    "input": "Lib/Shapes.bnt:9:23",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Shapes.bnt",
+      "kind": "local",
+      "location": {
+        "end": {
+          "column": 24,
+          "line": 9,
+          "offset": 166
+        },
+        "file": "Lib/Shapes.bnt",
+        "label": "",
+        "start": {
+          "column": 23,
+          "line": 9,
+          "offset": 165
+        }
+      },
+      "module": null,
+      "name": "r",
+      "opaque": false,
+      "position": "Lib/Shapes.bnt:9:23",
+      "qualifiedName": "r",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

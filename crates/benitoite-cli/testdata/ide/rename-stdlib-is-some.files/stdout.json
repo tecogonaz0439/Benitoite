@@ -1,0 +1,86 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [],
+      "kind": "unrenamable",
+      "location": {
+        "end": {
+          "column": 23,
+          "line": 42,
+          "offset": 1388
+        },
+        "file": "Benitoite/Option.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 42,
+          "offset": 1382
+        }
+      },
+      "message": "`isSome` is declared outside the workspace (in the standard library, a dependency, or the built-in declarations), so it cannot be renamed",
+      "position": "Benitoite/Option.bnt:42:17",
+      "reason": "outsideWorkspace",
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "Option.isSome",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Returns whether `o` is `Option.Some`.",
+      "effects": [],
+      "file": "Benitoite/Option.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 23,
+          "line": 42,
+          "offset": 1388
+        },
+        "file": "Benitoite/Option.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 42,
+          "offset": 1382
+        }
+      },
+      "module": "Benitoite.Option",
+      "name": "isSome",
+      "opaque": false,
+      "position": "Benitoite/Option.bnt:42:17",
+      "qualifiedName": "Benitoite.Option.isSome",
+      "signature": "public function isSome[T](o: Option[T]) -> Boolean",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

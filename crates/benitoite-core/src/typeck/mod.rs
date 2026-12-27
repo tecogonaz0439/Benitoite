@@ -300,6 +300,35 @@ pub struct TypeckOutput {
     pub exit_return_types: NodeMap<Ty>,
     /// 式の型とは別に、右辺との関係を新たに加えた束縛型を束縛文のノードで持つ。
     pub(crate) related_binding_types: crate::base::NodeMap<crate::types::Ty>,
+    /// コードの探索の検査（`benitoite ide`）だけが作る、型が誤りを含むか決まらなかった式のノード → 種類。
+    /// 出力の型は誤りの型や未確定の型変数を `Unit` や `Option` に置き換えるので、置き換えた型を示さない
+    /// ために控える。本体の表を埋めずに検査を終えた本体の式も入る。ほかの検査では空
+    pub ide_unknown_types: NodeMap<UnknownKind>,
+    /// コードの探索の検査だけが作る、多相な名前を使う所のノード → 決まらなかった型引数の位置（型引数の
+    /// 番号の順）。ほかの検査では空
+    pub ide_unknown_type_args: NodeMap<Vec<u32>>,
+    /// コードの探索の検査だけが作る、本体の定義の束縛 → 本体のエフェクトの出どころの節（[`EffectOrigin`]）。
+    /// 本体の表を埋めずに検査を終えた本体（型引数の形の誤り、E0208）は `None`。ほかの検査では空
+    pub ide_effect_origins: std::collections::BTreeMap<BindingId, Option<Vec<EffectOrigin>>>,
+    /// コードの探索の検査だけが作る、ラムダのノード → ラムダの本体の潜在のエフェクトの出どころの節。
+    /// ほかの検査では空
+    pub ide_lambda_effect_origins: NodeMap<Vec<EffectOrigin>>,
+    /// コードの探索の検査だけが作る、関数・実装の中の関数・操作の束縛 → 型クラスの制約に書いた型クラスの名前の
+    /// 位置（`Scheme::class_constraints` と同じ順。辞書 `DictExpr::Param` の `constraint` の番号で引く）。
+    /// 制約の無い束縛は載せない。ほかの検査では空
+    pub ide_class_constraint_spans: BindingMap<Vec<Span>>,
+    /// コードの探索の検査だけが作る、`handle` の節のノード → 節が受け取る辞書の制約の位置（操作の宣言の
+    /// 型クラスの制約。辞書 `DictExpr::Clause` の `constraint` の番号で引く）。制約の無い節は載せない。
+    /// ほかの検査では空
+    pub ide_clause_constraint_spans: NodeMap<Vec<Span>>,
+    /// コードの探索の検査だけが作る、判定した篩の義務ごとの表示（[`IdeObligation`]。位置の文・求める条件・
+    /// 分かっている事実・反例）。判定に葉を使わなかった受理は入らない。ほかの検査では空
+    pub ide_obligations: Vec<IdeObligation>,
+    /// 試験だけ: コードの探索の検査で、本体の定義の束縛 → 本体のエフェクトの行の解いた状態が控えた
+    /// 要素ごとの由来の位置（名前のエフェクトの要素だけ）。出どころの表の節と比べる
+    #[cfg(test)]
+    pub(crate) ide_effect_state_origins:
+        std::collections::BTreeMap<BindingId, Vec<(crate::types::EffectName, Span)>>,
     pub type_args: NodeMap<TypeArgs>,
     /// 推論で決めた型（次の本体の検査へ渡すための内部の記録）。
     pub(crate) fixed_inference: inference::FixedInference,
@@ -444,6 +473,7 @@ pub fn typecheck(
         bodies: StdlibBodies::All,
         limits: None,
         record_attempts: false,
+        ide: false,
         timer: None,
     }
     .run(None)
@@ -548,6 +578,8 @@ fn failing_candidate_bindings(out: &TypeckOutput) -> Vec<crate::base::BindingId>
 pub(crate) struct ProofCheckOptions<'a> {
     pub limits: &'a crate::pipeline::ProofLimits,
     pub(crate) record_attempts: bool,
+    /// コードの探索の検査（`benitoite ide`）か。真なら型の決まらなかった式の表を作る
+    pub(crate) ide: bool,
     /// 段と本体の時間を記録する（設計書 02-05「Check profiling」）。`None` なら時計を読まない
     pub(crate) timer: Option<&'a crate::pipeline::check_profile::CheckTimer<'a>>,
 }
@@ -561,6 +593,7 @@ struct TypecheckInput<'a> {
     bodies: StdlibBodies,
     limits: Option<&'a crate::pipeline::ProofLimits>,
     record_attempts: bool,
+    ide: bool,
     timer: Option<&'a crate::pipeline::check_profile::CheckTimer<'a>>,
 }
 
@@ -613,6 +646,7 @@ impl TypecheckInput<'_> {
                 bodies: self.bodies,
                 limits: self.limits,
                 record_attempts: self.record_attempts,
+                ide: self.ide,
                 timer: self.timer,
                 candidate_bindings,
                 candidate_probe,
@@ -728,6 +762,7 @@ pub(crate) fn typecheck_with(
     let ProofCheckOptions {
         limits,
         record_attempts,
+        ide,
         timer,
     } = proofs;
     TypecheckInput {
@@ -739,6 +774,7 @@ pub(crate) fn typecheck_with(
         bodies,
         limits: Some(limits),
         record_attempts,
+        ide,
         timer,
     }
     .run(None)
@@ -779,6 +815,7 @@ pub fn typecheck_observed(
         bodies: StdlibBodies::All,
         limits,
         record_attempts: false,
+        ide: false,
         timer: None,
     };
     let (output, diagnostics) = input.run(Some(&mut observations));
@@ -798,6 +835,12 @@ mod candidate_flow;
 mod effects;
 mod external;
 mod generate;
+mod ide_effects;
+pub use ide_effects::{EffectOrigin, EffectOriginKind};
+mod ide_obligations;
+pub use ide_obligations::{IdeFacts, IdeObligation, IdeVerdict};
+mod ide_unknown;
+pub use ide_unknown::UnknownKind;
 mod inference;
 mod interval;
 

@@ -1,0 +1,119 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "count",
+          "before": "n",
+          "end": 112,
+          "start": 111
+        },
+        {
+          "after": "count",
+          "before": "n",
+          "end": 146,
+          "start": 145
+        }
+      ],
+      "file": "main.bnt",
+      "newSourceSha256": "161ff52a41ff2d64c3c1b73c6311c8ee1c45a37116a074c090666dbd24751cd9",
+      "sourceSha256": "a01c1a49a69c5ef22f380b38b24fb62bd222e273eea0575667b1179dccfd9a48"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:4c5d8275512b42014219f14c0a1fbcf172e9f5d5a6ea1d19b3dbd03f51512b58",
+    "publicRenamed": false,
+    "untouchedMentions": [
+      {
+        "location": {
+          "end": {
+            "column": 7,
+            "line": 4,
+            "offset": 89
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 6,
+            "line": 4,
+            "offset": 88
+          }
+        },
+        "position": "main.bnt:4:6"
+      },
+      {
+        "location": {
+          "end": {
+            "column": 23,
+            "line": 6,
+            "offset": 140
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 22,
+            "line": 6,
+            "offset": 139
+          }
+        },
+        "position": "main.bnt:6:22"
+      }
+    ],
+    "verification": {
+      "postCheck": "ok",
+      "preCheck": "ok",
+      "referencesPreserved": "ok"
+    }
+  },
+  "target": {
+    "input": "main.bnt:5:8",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "main.bnt",
+      "kind": "local",
+      "location": {
+        "end": {
+          "column": 9,
+          "line": 5,
+          "offset": 112
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 8,
+          "line": 5,
+          "offset": 111
+        }
+      },
+      "module": null,
+      "name": "n",
+      "opaque": false,
+      "position": "main.bnt:5:8",
+      "qualifiedName": "n",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

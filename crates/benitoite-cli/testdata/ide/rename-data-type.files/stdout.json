@@ -1,0 +1,136 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [],
+      "kind": "publicRenamed",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 5,
+          "offset": 87
+        },
+        "file": "Lib/Geo.bnt",
+        "label": "",
+        "start": {
+          "column": 13,
+          "line": 5,
+          "offset": 82
+        }
+      },
+      "message": "renamed the `public` declaration `Lib.Geo.Shape`; users outside the workspace are not checked",
+      "position": "Lib/Geo.bnt:5:13",
+      "related": [],
+      "severity": "warning"
+    }
+  ],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "Form",
+          "before": "Shape",
+          "end": 87,
+          "start": 82
+        }
+      ],
+      "file": "Lib/Geo.bnt",
+      "newSourceSha256": "043d7c0401078e4fcea31da6b1dcb813507b82a30b1c3cd0bac9090211ea8d69",
+      "sourceSha256": "9915bd90632a4e1c4eef7967acb217a50f3767d24275c416789477ea9dc363a6"
+    },
+    {
+      "edits": [
+        {
+          "after": "Form",
+          "before": "Shape",
+          "end": 194,
+          "start": 189
+        },
+        {
+          "after": "Form",
+          "before": "Shape",
+          "end": 243,
+          "start": 238
+        },
+        {
+          "after": "Form",
+          "before": "Shape",
+          "end": 275,
+          "start": 270
+        },
+        {
+          "after": "Form",
+          "before": "Shape",
+          "end": 432,
+          "start": 427
+        }
+      ],
+      "file": "main.bnt",
+      "newSourceSha256": "b0b559d0f97889444bd43071c0f040265476b5cbdef9693b4236234f8b18b46b",
+      "sourceSha256": "373d7e924bd5742de219b8f75dc92b422b7fb7f74a5744c7f137ab964d2d2f2d"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:a640cb60418ee6523c4ee7ce5454acd2eca8586bb48f816fd5743fa0511d38c9",
+    "publicRenamed": true,
+    "untouchedMentions": [],
+    "verification": {
+      "postCheck": "ok",
+      "preCheck": "ok",
+      "referencesPreserved": "ok"
+    }
+  },
+  "target": {
+    "input": "Lib.Geo.Shape",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Geo.bnt",
+      "kind": "data",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 5,
+          "offset": 87
+        },
+        "file": "Lib/Geo.bnt",
+        "label": "",
+        "start": {
+          "column": 13,
+          "line": 5,
+          "offset": 82
+        }
+      },
+      "module": "Lib.Geo",
+      "name": "Shape",
+      "opaque": false,
+      "position": "Lib/Geo.bnt:5:13",
+      "qualifiedName": "Lib.Geo.Shape",
+      "signature": "public data Shape\n  Circle(Float)\n  Square(Float)\nend data",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

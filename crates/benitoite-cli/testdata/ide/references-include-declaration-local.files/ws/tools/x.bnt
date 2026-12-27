@@ -1,0 +1,5 @@
+import Lib.Geo
+
+function main() -> Unit
+  bind z <- Geo.twice(n: 1)
+end function

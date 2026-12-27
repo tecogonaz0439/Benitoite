@@ -217,7 +217,7 @@ pub fn entry_spec_with_root(path: &Path, root: &Path) -> Result<EntrySpec, Entry
 }
 
 /// 根の表示名。`Path::components` で重なった `/` と途中の `.` を落とし、`./.` は `.`、`proj//` と `proj/.` は `proj` にする。
-fn root_display_name(root: &Path) -> PathBuf {
+pub(crate) fn root_display_name(root: &Path) -> PathBuf {
     let display: PathBuf = root.components().collect();
     if display.as_os_str().is_empty() {
         PathBuf::from(".")

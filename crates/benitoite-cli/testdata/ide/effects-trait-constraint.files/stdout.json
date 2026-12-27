@@ -1,0 +1,185 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideEffects",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declared": {
+        "bounds": [
+          {
+            "name": "Console.Write",
+            "scope": {
+              "kind": "all"
+            }
+          }
+        ],
+        "expanded": [
+          "Console.Write"
+        ],
+        "fileUses": []
+      },
+      "effects": [
+        {
+          "effect": "Console.Write",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": null,
+                "effects": [
+                  "Console.Write"
+                ],
+                "file": "Lib/Fx.bnt",
+                "kind": "method",
+                "location": {
+                  "end": {
+                    "column": 17,
+                    "line": 14,
+                    "offset": 232
+                  },
+                  "file": "Lib/Fx.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 12,
+                    "line": 14,
+                    "offset": 227
+                  }
+                },
+                "module": "Lib.Fx",
+                "name": "speak",
+                "opaque": false,
+                "position": "Lib/Fx.bnt:14:12",
+                "qualifiedName": "Lib.Fx.Speak.speak",
+                "signature": "function speak(value: T) -> Unit uses Console.Write",
+                "visibility": "public"
+              },
+              "children": null,
+              "dictionary": {
+                "constraint": {
+                  "location": {
+                    "end": {
+                      "column": 34,
+                      "line": 23,
+                      "offset": 463
+                    },
+                    "file": "Lib/Fx.bnt",
+                    "label": "",
+                    "start": {
+                      "column": 29,
+                      "line": 23,
+                      "offset": 458
+                    }
+                  },
+                  "position": "Lib/Fx.bnt:23:29"
+                },
+                "source": "constraint"
+              },
+              "handledBy": null,
+              "kind": "traitConstraint",
+              "location": {
+                "end": {
+                  "column": 28,
+                  "line": 24,
+                  "offset": 529
+                },
+                "file": "Lib/Fx.bnt",
+                "label": "",
+                "start": {
+                  "column": 3,
+                  "line": 24,
+                  "offset": 504
+                }
+              },
+              "position": "Lib/Fx.bnt:24:3"
+            }
+          ]
+        }
+      ],
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [
+          "Console.Write"
+        ],
+        "file": "Lib/Fx.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 25,
+            "line": 23,
+            "offset": 454
+          },
+          "file": "Lib/Fx.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 23,
+            "offset": 446
+          }
+        },
+        "module": "Lib.Fx",
+        "name": "speakAll",
+        "opaque": false,
+        "position": "Lib/Fx.bnt:23:17",
+        "qualifiedName": "Lib.Fx.speakAll",
+        "signature": "public function speakAll[T: Speak](value: T) -> Unit uses Console.Write",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "Lib.Fx.speakAll",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [
+        "Console.Write"
+      ],
+      "file": "Lib/Fx.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 25,
+          "line": 23,
+          "offset": 454
+        },
+        "file": "Lib/Fx.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 23,
+          "offset": 446
+        }
+      },
+      "module": "Lib.Fx",
+      "name": "speakAll",
+      "opaque": false,
+      "position": "Lib/Fx.bnt:23:17",
+      "qualifiedName": "Lib.Fx.speakAll",
+      "signature": "public function speakAll[T: Speak](value: T) -> Unit uses Console.Write",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

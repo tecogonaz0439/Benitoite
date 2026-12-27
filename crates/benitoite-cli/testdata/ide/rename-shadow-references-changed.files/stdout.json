@@ -1,0 +1,98 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [
+        "choose a name that no other declaration in scope uses"
+      ],
+      "kind": "referencesChanged",
+      "location": {
+        "end": {
+          "column": 11,
+          "line": 10,
+          "offset": 167
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 10,
+          "offset": 166
+        }
+      },
+      "message": "renaming `b` to `a` changes what other names refer to",
+      "position": "main.bnt:10:10",
+      "related": [
+        {
+          "label": "refers to local `a` declared at main.bnt:8:8 before the rename and to local `b` declared at main.bnt:10:10 after it",
+          "location": {
+            "end": {
+              "column": 11,
+              "line": 11,
+              "offset": 187
+            },
+            "file": "main.bnt",
+            "label": "refers to local `a` declared at main.bnt:8:8 before the rename and to local `b` declared at main.bnt:10:10 after it",
+            "start": {
+              "column": 10,
+              "line": 11,
+              "offset": 186
+            }
+          },
+          "position": "main.bnt:11:10"
+        }
+      ],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:10:10",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "main.bnt",
+      "kind": "local",
+      "location": {
+        "end": {
+          "column": 11,
+          "line": 10,
+          "offset": 167
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 10,
+          "offset": 166
+        }
+      },
+      "module": null,
+      "name": "b",
+      "opaque": false,
+      "position": "main.bnt:10:10",
+      "qualifiedName": "b",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

@@ -124,6 +124,30 @@ impl Source {
 
     /// 1 から数えた行番号の行の内容。改行（LF と、CR LF の CR）と、1 行目の先頭の BOM を含まない。
     pub fn line_text(&self, line: u32) -> Option<&[u8]> {
+        let (start, end) = self.line_bounds(line)?;
+        self.text.get(start..end)
+    }
+
+    /// 行と列（1 から数え、列はコードポイントの数）のバイトの位置。`line_col` の逆で、`line_col` が
+    /// その行と列を返す最初の位置を返す。1 行目の 1 列は先頭の BOM の後を指す。列は行の末尾
+    /// （LF と、その前の CR の前）の一つ先まで受け付け、それより後と、ファイルの外の行は `None` にする。
+    /// 不正な UTF-8 のバイトは、`line_col` と同じく一つを 1 列と数える。行を一度だけ前から読む。
+    pub fn byte_pos(&self, at: LineCol) -> Option<BytePos> {
+        let (start, end) = self.line_bounds(at.line)?;
+        let target = at.column.checked_sub(1)?;
+        let line = self.text.get(start..end)?;
+        let mut column = 0_u32;
+        let mut offset = 0_usize;
+        while column < target {
+            offset = offset.checked_add(next_unit_len(line.get(offset..)?)?)?;
+            column = column.checked_add(1)?;
+        }
+        u32::try_from(start.checked_add(offset)?).ok().map(BytePos)
+    }
+
+    // 行の内容のバイトの範囲（`line_text` の範囲）。1 行目は先頭の BOM の後から、末尾は LF と、
+    // その前の CR を除く。
+    fn line_bounds(&self, line: u32) -> Option<(usize, usize)> {
         let line_index = usize::try_from(line.checked_sub(1)?).ok()?;
         let mut start = usize::try_from(self.line_starts.get(line_index)?.0).ok()?;
         if line_index == 0 && self.text.starts_with(b"\xEF\xBB\xBF") {
@@ -141,8 +165,7 @@ impl Source {
                 end = end.checked_sub(1)?;
             }
         }
-
-        self.text.get(start..end)
+        Some((start, end))
     }
 
     pub fn line_count(&self) -> u32 {
@@ -222,6 +245,23 @@ fn count_code_points(text: &[u8], start: usize, end: usize) -> u32 {
     }
 
     count
+}
+
+// 行の残り `rest` の先頭の 1 列のバイト数。正しい UTF-8 の文字はその長さ、不正なバイトは 1 とする
+// （`count_code_points` と同じ数え方）。残りが空なら `None`。
+fn next_unit_len(rest: &[u8]) -> Option<usize> {
+    let first = rest.first()?;
+    let width = match first {
+        0x00..=0x7F => 1,
+        0xC0..=0xDF => 2,
+        0xE0..=0xEF => 3,
+        0xF0..=0xF7 => 4,
+        _ => return Some(1),
+    };
+    let valid = rest
+        .get(..width)
+        .is_some_and(|bytes| std::str::from_utf8(bytes).is_ok());
+    Some(if valid { width } else { 1 })
 }
 
 fn count_complete_code_points(bytes: &[u8]) -> u32 {
@@ -337,6 +377,52 @@ mod tests {
         assert_eq!(crlf.line_col(BytePos(1)), LineCol { line: 1, column: 2 });
         assert_eq!(crlf.line_col(BytePos(3)), LineCol { line: 2, column: 1 });
         assert_eq!(crlf.line_text(1), Some(b"a".as_slice()));
+    }
+
+    #[test]
+    fn byte_pos_returns_the_first_position_of_each_line_and_column() {
+        let texts: [&[u8]; 6] = [
+            b"ab\ncd",
+            b"\xEF\xBB\xBFab\r\nc\rd\n",
+            "é日x\n\u{1F600}y".as_bytes(),
+            b"a\xFFb\n\xE3\x81z\n\xF0\x9F",
+            b"\n\r\n",
+            b"",
+        ];
+        for text in texts {
+            let source = Source::new("pos.bnt".to_owned(), SourceKind::User, text.to_vec());
+            for line in 1..=source.line_count() {
+                let (start, end) = source.line_bounds(line).unwrap();
+                for pos in start..=end {
+                    let at = source.line_col(BytePos(pos as u32));
+                    let first = (start..=pos)
+                        .find(|q| source.line_col(BytePos(*q as u32)) == at)
+                        .unwrap();
+                    assert_eq!(
+                        source.byte_pos(at),
+                        Some(BytePos(first as u32)),
+                        "{text:?} at {pos}"
+                    );
+                }
+                let past = source.line_col(BytePos(end as u32));
+                let past = LineCol {
+                    line: past.line,
+                    column: past.column + 1,
+                };
+                assert_eq!(source.byte_pos(past), None, "{text:?} line {line}");
+                assert_eq!(
+                    source.byte_pos(LineCol { line, column: 0 }),
+                    None,
+                    "{text:?} line {line}"
+                );
+            }
+            let outside = LineCol {
+                line: source.line_count() + 1,
+                column: 1,
+            };
+            assert_eq!(source.byte_pos(outside), None, "{text:?}");
+            assert_eq!(source.byte_pos(LineCol { line: 0, column: 1 }), None);
+        }
     }
 
     #[test]

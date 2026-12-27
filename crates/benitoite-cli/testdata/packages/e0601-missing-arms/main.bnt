@@ -1,0 +1,114 @@
+// spec: 01-05 Exhaustiveness checking
+import Dep.Types
+import Lib.Geom as G
+import Lib.Shadow
+
+data Animal
+  Cat
+  Dog
+  Bird
+end data
+
+record Flags
+  on: Boolean
+  count: Integer
+end record
+
+data Wide
+  W01
+  W02
+  W03
+  W04
+  W05
+  W06
+  W07
+  W08
+  W09
+  W10
+  W11
+  W12
+  W13
+  W14
+  W15
+  W16
+  W17
+  W18
+end data
+
+function sameModule(a: Animal) -> String
+  return match a with
+    case Animal.Cat -> "cat"
+  end match
+end function
+
+function imported(s: G.Shape) -> Integer
+  return match s with
+    case G.Shape.Line -> 0
+  end match
+end function
+
+function opaque(t: G.Token) -> Integer
+  return match t with
+    case _ if Shadow.empty() > 0 -> 1
+  end match
+end function
+
+function extensible(k: Types.Kind) -> Integer
+  return match k with
+    case Types.Kind.Known -> 1
+  end match
+end function
+
+function records(f: Flags, p: G.Point) -> Integer
+  bind first <- match f with
+    case Flags(on: true, count: _) -> 1
+  end match
+  bind second <- match p with
+    case G.Point(x: 0, y: _) -> 2
+  end match
+  return first + second
+end function
+
+function lists(xs: List[Integer]) -> Integer
+  bind first <- match xs with
+    case [] -> 0
+  end match
+  bind second <- match xs with
+    case [_] -> 1
+  end match
+  return first + second
+end function
+
+function integers(n: Integer) -> String
+  return match n with
+    case 0..9 -> "digit"
+  end match
+end function
+
+function month(n: Integer{v | 1 <= v and v <= 12}) -> String
+  return match n with
+    case 1..6 -> "first half"
+    case 9 -> "september"
+  end match
+end function
+
+function wide(w: Wide) -> Integer
+  return match w with
+    case Wide.W01 -> 1
+  end match
+end function
+
+function nested(o: Option[Result[Integer, String]]) -> Integer
+  return match o with
+    case Option.Some(Result.Ok(n)) -> n
+  end match
+end function
+
+function booleans(b: Boolean) -> Integer
+  bind first <- match b with case true -> 1 end match
+  return first
+end function
+
+function main() -> Unit
+  ()
+end function

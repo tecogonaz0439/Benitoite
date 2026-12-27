@@ -1,0 +1,9 @@
+dependency Money
+  path "vendor/two"
+end dependency
+
+import Lib.Use
+
+function main() -> Integer
+  return Use.use()
+end function

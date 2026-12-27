@@ -1,0 +1,10 @@
+function broken  main.bnt:7:10
+  declared: Console.Write
+
+  Console.Write
+    main.bnt:8:3  shout  (call)
+         8 |   shout(text: 1)
+           |   ^^^^^
+    main.bnt:9:3  Benitoite.Unofficial.IO.Console.writeLine  (operation of Console.Write)
+         9 |   Console.writeLine("after")
+           |   ^^^^^^^^^^^^^^^^^

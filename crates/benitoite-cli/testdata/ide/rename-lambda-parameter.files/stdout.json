@@ -1,0 +1,88 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [
+        "the contract name cannot be changed; add `bind sum <- acc` at the start of the body"
+      ],
+      "kind": "unrenamable",
+      "location": {
+        "end": {
+          "column": 57,
+          "line": 10,
+          "offset": 404
+        },
+        "file": "Lib/Price.bnt",
+        "label": "",
+        "start": {
+          "column": 54,
+          "line": 10,
+          "offset": 401
+        }
+      },
+      "message": "`acc` cannot be renamed because it is part of a function contract",
+      "position": "Lib/Price.bnt:10:54",
+      "reason": "lambdaParameter",
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "Lib/Price.bnt:10:54",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Price.bnt",
+      "kind": "local",
+      "location": {
+        "end": {
+          "column": 57,
+          "line": 10,
+          "offset": 404
+        },
+        "file": "Lib/Price.bnt",
+        "label": "",
+        "start": {
+          "column": 54,
+          "line": 10,
+          "offset": 401
+        }
+      },
+      "module": null,
+      "name": "acc",
+      "opaque": false,
+      "position": "Lib/Price.bnt:10:54",
+      "qualifiedName": "acc",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

@@ -1,0 +1,439 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDoc",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "members": [
+        {
+          "derivedFrom": null,
+          "doc": null,
+          "effects": null,
+          "file": "Benitoite/Regex.bnt",
+          "kind": "builtinType",
+          "location": null,
+          "module": "Benitoite.Unofficial.Regex",
+          "name": "Match",
+          "opaque": false,
+          "position": null,
+          "qualifiedName": "Benitoite.Unofficial.Regex.Match",
+          "signature": null,
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": null,
+          "effects": null,
+          "file": "Benitoite/Regex.bnt",
+          "kind": "builtinType",
+          "location": null,
+          "module": "Benitoite.Unofficial.Regex",
+          "name": "Pattern",
+          "opaque": false,
+          "position": null,
+          "qualifiedName": "Benitoite.Unofficial.Regex.Pattern",
+          "signature": null,
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Builds a regular expression.",
+          "effects": [],
+          "file": "Benitoite/Regex.bnt",
+          "kind": "builtinFunction",
+          "location": {
+            "end": {
+              "column": 24,
+              "line": 6,
+              "offset": 541
+            },
+            "file": "Benitoite/Regex.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 6,
+              "offset": 534
+            }
+          },
+          "module": "Benitoite.Unofficial.Regex",
+          "name": "compile",
+          "opaque": false,
+          "position": "Benitoite/Regex.bnt:6:17",
+          "qualifiedName": "Benitoite.Unofficial.Regex.compile",
+          "signature": "public function compile(source: String) -> Result[Pattern, String]",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Returns whether some part of `text` matches.",
+          "effects": [],
+          "file": "Benitoite/Regex.bnt",
+          "kind": "builtinFunction",
+          "location": {
+            "end": {
+              "column": 24,
+              "line": 10,
+              "offset": 684
+            },
+            "file": "Benitoite/Regex.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 10,
+              "offset": 677
+            }
+          },
+          "module": "Benitoite.Unofficial.Regex",
+          "name": "isMatch",
+          "opaque": false,
+          "position": "Benitoite/Regex.bnt:10:17",
+          "qualifiedName": "Benitoite.Unofficial.Regex.isMatch",
+          "signature": "public function isMatch(pattern: Pattern, text: String) -> Boolean",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Returns the leftmost match.",
+          "effects": [],
+          "file": "Benitoite/Regex.bnt",
+          "kind": "builtinFunction",
+          "location": {
+            "end": {
+              "column": 21,
+              "line": 14,
+              "offset": 804
+            },
+            "file": "Benitoite/Regex.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 14,
+              "offset": 800
+            }
+          },
+          "module": "Benitoite.Unofficial.Regex",
+          "name": "find",
+          "opaque": false,
+          "position": "Benitoite/Regex.bnt:14:17",
+          "qualifiedName": "Benitoite.Unofficial.Regex.find",
+          "signature": "public function find(pattern: Pattern, text: String) -> Option[Match]",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Returns the non-overlapping matches from the left.",
+          "effects": [],
+          "file": "Benitoite/Regex.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 24,
+              "line": 17,
+              "offset": 933
+            },
+            "file": "Benitoite/Regex.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 17,
+              "offset": 926
+            }
+          },
+          "module": "Benitoite.Unofficial.Regex",
+          "name": "findAll",
+          "opaque": false,
+          "position": "Benitoite/Regex.bnt:17:17",
+          "qualifiedName": "Benitoite.Unofficial.Regex.findAll",
+          "signature": "public function findAll(pattern: Pattern, text: String) -> List[Match]",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Returns the matched text.",
+          "effects": [],
+          "file": "Benitoite/Regex.bnt",
+          "kind": "builtinFunction",
+          "location": {
+            "end": {
+              "column": 26,
+              "line": 23,
+              "offset": 1167
+            },
+            "file": "Benitoite/Regex.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 23,
+              "offset": 1158
+            }
+          },
+          "module": "Benitoite.Unofficial.Regex",
+          "name": "matchText",
+          "opaque": false,
+          "position": "Benitoite/Regex.bnt:23:17",
+          "qualifiedName": "Benitoite.Unofficial.Regex.matchText",
+          "signature": "public function matchText(m: Match) -> String",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Returns the byte position where the match starts.",
+          "effects": [],
+          "file": "Benitoite/Regex.bnt",
+          "kind": "builtinFunction",
+          "location": {
+            "end": {
+              "column": 31,
+              "line": 27,
+              "offset": 1306
+            },
+            "file": "Benitoite/Regex.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 27,
+              "offset": 1292
+            }
+          },
+          "module": "Benitoite.Unofficial.Regex",
+          "name": "matchByteStart",
+          "opaque": false,
+          "position": "Benitoite/Regex.bnt:27:17",
+          "qualifiedName": "Benitoite.Unofficial.Regex.matchByteStart",
+          "signature": "public function matchByteStart(m: Match) -> Integer",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Returns the byte position where the match ends.",
+          "effects": [],
+          "file": "Benitoite/Regex.bnt",
+          "kind": "builtinFunction",
+          "location": {
+            "end": {
+              "column": 29,
+              "line": 31,
+              "offset": 1503
+            },
+            "file": "Benitoite/Regex.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 31,
+              "offset": 1491
+            }
+          },
+          "module": "Benitoite.Unofficial.Regex",
+          "name": "matchByteEnd",
+          "opaque": false,
+          "position": "Benitoite/Regex.bnt:31:17",
+          "qualifiedName": "Benitoite.Unofficial.Regex.matchByteEnd",
+          "signature": "public function matchByteEnd(m: Match) -> Integer",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Returns the text of capture group `index`, where 0 is the whole match.",
+          "effects": [],
+          "file": "Benitoite/Regex.bnt",
+          "kind": "builtinFunction",
+          "location": {
+            "end": {
+              "column": 22,
+              "line": 35,
+              "offset": 1646
+            },
+            "file": "Benitoite/Regex.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 35,
+              "offset": 1641
+            }
+          },
+          "module": "Benitoite.Unofficial.Regex",
+          "name": "group",
+          "opaque": false,
+          "position": "Benitoite/Regex.bnt:35:17",
+          "qualifiedName": "Benitoite.Unofficial.Regex.group",
+          "signature": "public function group(m: Match, index: Integer) -> Option[String]",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Returns the text of the capture group named `name`.",
+          "effects": [],
+          "file": "Benitoite/Regex.bnt",
+          "kind": "builtinFunction",
+          "location": {
+            "end": {
+              "column": 27,
+              "line": 39,
+              "offset": 1803
+            },
+            "file": "Benitoite/Regex.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 39,
+              "offset": 1793
+            }
+          },
+          "module": "Benitoite.Unofficial.Regex",
+          "name": "namedGroup",
+          "opaque": false,
+          "position": "Benitoite/Regex.bnt:39:17",
+          "qualifiedName": "Benitoite.Unofficial.Regex.namedGroup",
+          "signature": "public function namedGroup(m: Match, name: String) -> Option[String]",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Replaces the first match with `replacement`, taken literally.",
+          "effects": [],
+          "file": "Benitoite/Regex.bnt",
+          "kind": "builtinFunction",
+          "location": {
+            "end": {
+              "column": 29,
+              "line": 43,
+              "offset": 1972
+            },
+            "file": "Benitoite/Regex.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 43,
+              "offset": 1960
+            }
+          },
+          "module": "Benitoite.Unofficial.Regex",
+          "name": "replaceFirst",
+          "opaque": false,
+          "position": "Benitoite/Regex.bnt:43:17",
+          "qualifiedName": "Benitoite.Unofficial.Regex.replaceFirst",
+          "signature": "public function replaceFirst(pattern: Pattern, text: String, replacement: String) -> String",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Replaces every match with `replacement`, taken literally.",
+          "effects": [],
+          "file": "Benitoite/Regex.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 27,
+              "line": 46,
+              "offset": 2125
+            },
+            "file": "Benitoite/Regex.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 46,
+              "offset": 2115
+            }
+          },
+          "module": "Benitoite.Unofficial.Regex",
+          "name": "replaceAll",
+          "opaque": false,
+          "position": "Benitoite/Regex.bnt:46:17",
+          "qualifiedName": "Benitoite.Unofficial.Regex.replaceAll",
+          "signature": "public function replaceAll(pattern: Pattern, text: String, replacement: String) -> String",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Splits `text` at each match.",
+          "effects": [],
+          "file": "Benitoite/Regex.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 22,
+              "line": 51,
+              "offset": 2396
+            },
+            "file": "Benitoite/Regex.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 51,
+              "offset": 2391
+            }
+          },
+          "module": "Benitoite.Unofficial.Regex",
+          "name": "split",
+          "opaque": false,
+          "position": "Benitoite/Regex.bnt:51:17",
+          "qualifiedName": "Benitoite.Unofficial.Regex.split",
+          "signature": "public function split(pattern: Pattern, text: String) -> List[String]",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Replaces every match with `f` applied to it.",
+          "effects": [
+            "E"
+          ],
+          "file": "Benitoite/Regex.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 31,
+              "line": 56,
+              "offset": 2669
+            },
+            "file": "Benitoite/Regex.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 56,
+              "offset": 2655
+            }
+          },
+          "module": "Benitoite.Unofficial.Regex",
+          "name": "replaceAllWith",
+          "opaque": false,
+          "position": "Benitoite/Regex.bnt:56:17",
+          "qualifiedName": "Benitoite.Unofficial.Regex.replaceAllWith",
+          "signature": "public function replaceAllWith[effect E](pattern: Pattern, text: String, f: function(matched: Match) -> String uses E) -> String uses E",
+          "visibility": "public"
+        }
+      ],
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Regular expressions.",
+        "file": "Benitoite/Regex.bnt",
+        "name": "Benitoite.Unofficial.Regex",
+        "readOnly": true
+      },
+      "query": "Benitoite.Unofficial.Regex",
+      "symbol": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

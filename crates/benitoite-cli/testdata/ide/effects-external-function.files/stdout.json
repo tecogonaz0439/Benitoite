@@ -1,0 +1,95 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideEffects",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declared": {
+        "bounds": [],
+        "expanded": [],
+        "fileUses": []
+      },
+      "effects": null,
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [],
+        "file": "Lib/Native.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 20,
+            "line": 2,
+            "offset": 59
+          },
+          "file": "Lib/Native.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 2,
+            "offset": 56
+          }
+        },
+        "module": "Lib.Native",
+        "name": "add",
+        "opaque": false,
+        "position": "Lib/Native.bnt:2:17",
+        "qualifiedName": "Lib.Native.add",
+        "signature": "public function add(a: Integer, b: Integer) -> Integer",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "Lib.Native.add",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [],
+      "file": "Lib/Native.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 20,
+          "line": 2,
+          "offset": 59
+        },
+        "file": "Lib/Native.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 2,
+          "offset": 56
+        }
+      },
+      "module": "Lib.Native",
+      "name": "add",
+      "opaque": false,
+      "position": "Lib/Native.bnt:2:17",
+      "qualifiedName": "Lib.Native.add",
+      "signature": "public function add(a: Integer, b: Integer) -> Integer",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

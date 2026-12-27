@@ -1,0 +1,21 @@
+public effect Ask
+  function ask(prompt: String) -> Integer
+end effect
+
+public function askTwice() -> Integer uses Ask
+  return ask(prompt: "a") + ask(prompt: "b")
+end function
+
+public record Point
+  x: Integer
+  y: Integer
+end record
+
+public record Pair
+  a: Integer
+  b: Integer
+end record
+
+public function sum(p: Point) -> Integer
+  return Point.x(p) + Point.y(p)
+end function

@@ -1,0 +1,486 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDoc",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "members": [
+        {
+          "derivedFrom": null,
+          "doc": "Type: `Integer`.",
+          "effects": null,
+          "file": "Benitoite/Integer.bnt",
+          "kind": "builtinType",
+          "location": null,
+          "module": "Benitoite.Integer",
+          "name": "Integer",
+          "opaque": false,
+          "position": null,
+          "qualifiedName": "Benitoite.Integer.Integer",
+          "signature": null,
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Returns the decimal representation of `n`, with a leading `-` when negative.",
+          "effects": [],
+          "file": "Benitoite/Integer.bnt",
+          "kind": "builtinFunction",
+          "location": {
+            "end": {
+              "column": 25,
+              "line": 12,
+              "offset": 972
+            },
+            "file": "Benitoite/Integer.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 12,
+              "offset": 964
+            }
+          },
+          "module": "Benitoite.Integer",
+          "name": "toString",
+          "opaque": false,
+          "position": "Benitoite/Integer.bnt:12:17",
+          "qualifiedName": "Benitoite.Integer.toString",
+          "signature": "public function toString(n: Integer) -> String",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Reads a decimal integer.",
+          "effects": [],
+          "file": "Benitoite/Integer.bnt",
+          "kind": "builtinFunction",
+          "location": {
+            "end": {
+              "column": 22,
+              "line": 16,
+              "offset": 1141
+            },
+            "file": "Benitoite/Integer.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 16,
+              "offset": 1136
+            }
+          },
+          "module": "Benitoite.Integer",
+          "name": "parse",
+          "opaque": false,
+          "position": "Benitoite/Integer.bnt:16:17",
+          "qualifiedName": "Benitoite.Integer.parse",
+          "signature": "public function parse(s: String) -> Option[Integer]",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Returns the `Float` nearest to `n`.",
+          "effects": [],
+          "file": "Benitoite/Integer.bnt",
+          "kind": "builtinFunction",
+          "location": {
+            "end": {
+              "column": 24,
+              "line": 20,
+              "offset": 1264
+            },
+            "file": "Benitoite/Integer.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 20,
+              "offset": 1257
+            }
+          },
+          "module": "Benitoite.Integer",
+          "name": "toFloat",
+          "opaque": false,
+          "position": "Benitoite/Integer.bnt:20:17",
+          "qualifiedName": "Benitoite.Integer.toFloat",
+          "signature": "public function toFloat(n: Integer) -> Float",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Divides and rounds the quotient toward negative infinity.",
+          "effects": [],
+          "file": "Benitoite/Integer.bnt",
+          "kind": "builtinFunction",
+          "location": {
+            "end": {
+              "column": 28,
+              "line": 24,
+              "offset": 1441
+            },
+            "file": "Benitoite/Integer.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 24,
+              "offset": 1430
+            }
+          },
+          "module": "Benitoite.Integer",
+          "name": "floorDivide",
+          "opaque": false,
+          "position": "Benitoite/Integer.bnt:24:17",
+          "qualifiedName": "Benitoite.Integer.floorDivide",
+          "signature": "public function floorDivide(a: Integer, b: Integer) -> Integer",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Returns the remainder whose sign follows `b`.",
+          "effects": [],
+          "file": "Benitoite/Integer.bnt",
+          "kind": "builtinFunction",
+          "location": {
+            "end": {
+              "column": 28,
+              "line": 28,
+              "offset": 1620
+            },
+            "file": "Benitoite/Integer.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 28,
+              "offset": 1609
+            }
+          },
+          "module": "Benitoite.Integer",
+          "name": "floorModulo",
+          "opaque": false,
+          "position": "Benitoite/Integer.bnt:28:17",
+          "qualifiedName": "Benitoite.Integer.floorModulo",
+          "signature": "public function floorModulo(a: Integer, b: Integer) -> Integer",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Returns the absolute value.",
+          "effects": [],
+          "file": "Benitoite/Integer.bnt",
+          "kind": "builtinFunction",
+          "location": {
+            "end": {
+              "column": 25,
+              "line": 32,
+              "offset": 1796
+            },
+            "file": "Benitoite/Integer.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 32,
+              "offset": 1788
+            }
+          },
+          "module": "Benitoite.Integer",
+          "name": "absolute",
+          "opaque": false,
+          "position": "Benitoite/Integer.bnt:32:17",
+          "qualifiedName": "Benitoite.Integer.absolute",
+          "signature": "public function absolute(n: Integer) -> Integer",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Returns the smaller of `a` and `b`.",
+          "effects": [],
+          "file": "Benitoite/Integer.bnt",
+          "kind": "builtinFunction",
+          "location": {
+            "end": {
+              "column": 24,
+              "line": 36,
+              "offset": 1912
+            },
+            "file": "Benitoite/Integer.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 36,
+              "offset": 1905
+            }
+          },
+          "module": "Benitoite.Integer",
+          "name": "minimum",
+          "opaque": false,
+          "position": "Benitoite/Integer.bnt:36:17",
+          "qualifiedName": "Benitoite.Integer.minimum",
+          "signature": "public function minimum(a: Integer, b: Integer) -> Integer",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Returns the larger of `a` and `b`.",
+          "effects": [],
+          "file": "Benitoite/Integer.bnt",
+          "kind": "builtinFunction",
+          "location": {
+            "end": {
+              "column": 24,
+              "line": 40,
+              "offset": 2039
+            },
+            "file": "Benitoite/Integer.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 40,
+              "offset": 2032
+            }
+          },
+          "module": "Benitoite.Integer",
+          "name": "maximum",
+          "opaque": false,
+          "position": "Benitoite/Integer.bnt:40:17",
+          "qualifiedName": "Benitoite.Integer.maximum",
+          "signature": "public function maximum(a: Integer, b: Integer) -> Integer",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Returns the bitwise AND.",
+          "effects": [],
+          "file": "Benitoite/Integer.bnt",
+          "kind": "builtinFunction",
+          "location": {
+            "end": {
+              "column": 27,
+              "line": 44,
+              "offset": 2162
+            },
+            "file": "Benitoite/Integer.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 44,
+              "offset": 2152
+            }
+          },
+          "module": "Benitoite.Integer",
+          "name": "bitwiseAnd",
+          "opaque": false,
+          "position": "Benitoite/Integer.bnt:44:17",
+          "qualifiedName": "Benitoite.Integer.bitwiseAnd",
+          "signature": "public function bitwiseAnd(a: Integer, b: Integer) -> Integer",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Returns the bitwise OR.",
+          "effects": [],
+          "file": "Benitoite/Integer.bnt",
+          "kind": "builtinFunction",
+          "location": {
+            "end": {
+              "column": 26,
+              "line": 48,
+              "offset": 2282
+            },
+            "file": "Benitoite/Integer.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 48,
+              "offset": 2273
+            }
+          },
+          "module": "Benitoite.Integer",
+          "name": "bitwiseOr",
+          "opaque": false,
+          "position": "Benitoite/Integer.bnt:48:17",
+          "qualifiedName": "Benitoite.Integer.bitwiseOr",
+          "signature": "public function bitwiseOr(a: Integer, b: Integer) -> Integer",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Returns the bitwise exclusive OR.",
+          "effects": [],
+          "file": "Benitoite/Integer.bnt",
+          "kind": "builtinFunction",
+          "location": {
+            "end": {
+              "column": 35,
+              "line": 52,
+              "offset": 2430
+            },
+            "file": "Benitoite/Integer.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 52,
+              "offset": 2412
+            }
+          },
+          "module": "Benitoite.Integer",
+          "name": "bitwiseExclusiveOr",
+          "opaque": false,
+          "position": "Benitoite/Integer.bnt:52:17",
+          "qualifiedName": "Benitoite.Integer.bitwiseExclusiveOr",
+          "signature": "public function bitwiseExclusiveOr(a: Integer, b: Integer) -> Integer",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Inverts all bits.",
+          "effects": [],
+          "file": "Benitoite/Integer.bnt",
+          "kind": "builtinFunction",
+          "location": {
+            "end": {
+              "column": 27,
+              "line": 56,
+              "offset": 2546
+            },
+            "file": "Benitoite/Integer.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 56,
+              "offset": 2536
+            }
+          },
+          "module": "Benitoite.Integer",
+          "name": "bitwiseNot",
+          "opaque": false,
+          "position": "Benitoite/Integer.bnt:56:17",
+          "qualifiedName": "Benitoite.Integer.bitwiseNot",
+          "signature": "public function bitwiseNot(a: Integer) -> Integer",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Shifts left by `n` bits, filling the low bits with 0.",
+          "effects": [],
+          "file": "Benitoite/Integer.bnt",
+          "kind": "builtinFunction",
+          "location": {
+            "end": {
+              "column": 26,
+              "line": 60,
+              "offset": 2684
+            },
+            "file": "Benitoite/Integer.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 60,
+              "offset": 2675
+            }
+          },
+          "module": "Benitoite.Integer",
+          "name": "shiftLeft",
+          "opaque": false,
+          "position": "Benitoite/Integer.bnt:60:17",
+          "qualifiedName": "Benitoite.Integer.shiftLeft",
+          "signature": "public function shiftLeft(a: Integer, n: Integer) -> Integer",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Shifts right by `n` bits, filling the high bits with the sign bit.",
+          "effects": [],
+          "file": "Benitoite/Integer.bnt",
+          "kind": "builtinFunction",
+          "location": {
+            "end": {
+              "column": 27,
+              "line": 64,
+              "offset": 2849
+            },
+            "file": "Benitoite/Integer.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 64,
+              "offset": 2839
+            }
+          },
+          "module": "Benitoite.Integer",
+          "name": "shiftRight",
+          "opaque": false,
+          "position": "Benitoite/Integer.bnt:64:17",
+          "qualifiedName": "Benitoite.Integer.shiftRight",
+          "signature": "public function shiftRight(a: Integer, n: Integer) -> Integer",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Shifts right by `n` bits, filling the high bits with 0.",
+          "effects": [],
+          "file": "Benitoite/Integer.bnt",
+          "kind": "builtinFunction",
+          "location": {
+            "end": {
+              "column": 35,
+              "line": 68,
+              "offset": 3019
+            },
+            "file": "Benitoite/Integer.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 68,
+              "offset": 3001
+            }
+          },
+          "module": "Benitoite.Integer",
+          "name": "shiftRightUnsigned",
+          "opaque": false,
+          "position": "Benitoite/Integer.bnt:68:17",
+          "qualifiedName": "Benitoite.Integer.shiftRightUnsigned",
+          "signature": "public function shiftRightUnsigned(a: Integer, n: Integer) -> Integer",
+          "visibility": "public"
+        }
+      ],
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Functions on `Integer`, the 64-bit signed integer type.",
+        "file": "Benitoite/Integer.bnt",
+        "name": "Benitoite.Integer",
+        "readOnly": true
+      },
+      "query": "Integer",
+      "symbol": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

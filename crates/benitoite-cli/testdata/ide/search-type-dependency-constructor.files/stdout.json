@@ -1,0 +1,74 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideSearchType",
+  "messages": [],
+  "page": {
+    "limit": 1,
+    "offset": 0,
+    "total": 3,
+    "truncated": true
+  },
+  "results": [
+    {
+      "match": {
+        "kind": "exact",
+        "reordered": false,
+        "substitution": []
+      },
+      "score": 2203318222848,
+      "signature": "public record Word\n  text: String\nend record",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "A word.",
+        "effects": null,
+        "file": "deps/textkit/Words.bnt",
+        "kind": "record",
+        "location": {
+          "end": {
+            "column": 19,
+            "line": 2,
+            "offset": 30
+          },
+          "file": "deps/textkit/Words.bnt",
+          "label": "",
+          "start": {
+            "column": 15,
+            "line": 2,
+            "offset": 26
+          }
+        },
+        "module": "Textkit.Words",
+        "name": "Word",
+        "opaque": false,
+        "position": "deps/textkit/Words.bnt:2:15",
+        "qualifiedName": "Textkit.Words.Word",
+        "signature": "public record Word\n  text: String\nend record",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "function(String) -> Words.Word",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

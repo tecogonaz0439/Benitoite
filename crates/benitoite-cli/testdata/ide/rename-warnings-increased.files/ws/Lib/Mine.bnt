@@ -1,0 +1,8 @@
+public function size(xs: List[Integer]) -> Integer
+  return 0
+end function
+
+@deprecated("use size")
+public function length(xs: List[Integer]) -> Integer
+  return 0
+end function

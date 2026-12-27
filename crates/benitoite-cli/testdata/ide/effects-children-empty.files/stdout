@@ -1,0 +1,18 @@
+function caller  main.bnt:40:10
+  declared: Console.Write, Lib.Fx.Tick
+
+  Console.Write
+    main.bnt:41:3  noisy  (call)
+        41 |   noisy()
+           |   ^^^^^
+    main.bnt:42:3  Lib.Fx.partial  (call)
+        42 |   Fx.partial()
+           |   ^^^^^^^^^^
+        Lib/Fx.bnt:28:3  Benitoite.Unofficial.IO.Console.writeLine  (operation of Console.Write)
+            28 |   Console.writeLine("p")
+               |   ^^^^^^^^^^^^^^^^^
+
+  Lib.Fx.Tick
+    main.bnt:42:3  Lib.Fx.partial  (call)
+        42 |   Fx.partial()
+           |   ^^^^^^^^^^

@@ -4,16 +4,21 @@
 //! 生成物は、構文の章・標準ライブラリのソース・組み込みの型名の表・診断の表から決まる。
 //! 実行の日時や環境を読まない（設計書 06-06「Bundled Agent Skill layout」）。
 
-use benitoite_core::base::{FileId, IdGen, SourceKind, Span};
+use benitoite_core::base::{FileId, IdGen, SourceKind};
 use benitoite_core::diag::codes::ALL;
 use benitoite_core::diag::{ReportKind, Severity};
+// ドキュメントコメントの本文の整え方は、`ide` の記号の説明と共有する
+use benitoite_core::ide::query::doc_text;
+// 宣言の頭の切り出しと、ソースに宣言の無い名前の表示は、`ide doc` と共有する
+use benitoite_core::ide::declaration::{
+    builder_signatures, declaration_head, declaration_name, failure_signature, number_type_names,
+    number_type_paragraphs,
+};
 use benitoite_core::modules::StdlibModuleSource;
 use benitoite_core::prelude::STDLIB;
-use benitoite_core::syntax::ast::{Item, TopDecl};
 use benitoite_core::syntax::lexer::lex;
 use benitoite_core::syntax::newline::resolve_newlines;
 use benitoite_core::syntax::parser::parse;
-use benitoite_core::types::builtin::NUMBER_TYPE_NAMES;
 
 /// 生成する文書一つ。
 #[derive(Clone, PartialEq, Eq, Debug)]
@@ -159,14 +164,7 @@ function with different names needs an explicit lambda wrapper. See \
     pub const LINE_QUALIFY: &str =
         "Refer to its declarations as `{last}.<name>`, for example `{last}.{example}`.";
     pub const TYPE_DESCRIPTION: &str = "The `{name}` numeric type.";
-    pub const LINE_TYPE_NAME: &str =
-        "Type: `{name}`. Canonical name: `{canonical}`. Displayed as `{display}`.";
-    pub const LINE_TYPE_ALIASES: &str = "Accepted aliases for this type: {aliases}.";
     pub const TYPE_HEADING: &str = "## Type";
-    pub const LINE_TYPE_IDENTITY: &str =
-        "These names denote the same type; they do not require a conversion.";
-    pub const LINE_TYPE_DISTINCT: &str =
-        "This is a distinct numeric type. There are no implicit conversions between numeric types.";
     pub const KIND_CHECK: &str = "check";
     pub const KIND_LIMIT: &str = "limit";
     pub const KIND_RUNTIME: &str = "runtime";
@@ -359,10 +357,7 @@ fn module_reference(module: &StdlibModuleSource, name: &str) -> Result<(String, 
     if !lexed.diagnostics.is_empty() || !parsed.diagnostics.is_empty() {
         return Err(format!("{}: {name}", text::PARSE_FAILED));
     }
-    let number_names = NUMBER_TYPE_NAMES.iter().find(|names| {
-        module.path == [names.canonical]
-            || names.aliases.iter().any(|alias| module.path == [*alias])
-    });
+    let number_names = number_type_names(module.path);
     let doc = parsed
         .module
         .doc
@@ -389,7 +384,7 @@ fn module_reference(module: &StdlibModuleSource, name: &str) -> Result<(String, 
         .decls
         .iter()
         .filter(|d| d.public.is_some() && d.package.is_none())
-        .find_map(|d| decl_name(&d.item));
+        .find_map(|d| declaration_name(&d.item));
     if let Some(example) = example {
         let last = module.path.last().copied().unwrap_or(name);
         out.push_str(&format!(
@@ -404,82 +399,17 @@ fn module_reference(module: &StdlibModuleSource, name: &str) -> Result<(String, 
     }
     // ソースに宣言のない組み込みの型も、名前解決と同じ表から同一性を説明する。
     if let Some(names) = number_names {
-        out.push_str(&format!(
-            "\n{}\n\n{}\n",
-            text::TYPE_HEADING,
-            text::LINE_TYPE_NAME
-                .replace("{name}", name)
-                .replace("{canonical}", names.canonical)
-                .replace("{display}", names.display)
-        ));
-        if !names.aliases.is_empty() {
-            let aliases = names
-                .aliases
-                .iter()
-                .map(|alias| format!("`{alias}`"))
-                .collect::<Vec<_>>()
-                .join(", ");
-            out.push_str(&format!(
-                "\n{} {}\n",
-                text::LINE_TYPE_ALIASES.replace("{aliases}", &aliases),
-                text::LINE_TYPE_IDENTITY
-            ));
-        }
-        out.push_str(&format!("\n{}\n", text::LINE_TYPE_DISTINCT));
-    }
-    if let [name] = module.path
-        && let Some(class) = benitoite_core::resolve::builders::BuilderClass::named(name)
-    {
-        for contract in class.operations() {
-            let parameters = contract
-                .labels
-                .iter()
-                .map(|label| match *label {
-                    "builder" => format!(
-                        "builder: {}{}",
-                        class.module(),
-                        if *name == "ListBuilder" { "[T]" } else { "" }
-                    ),
-                    "value" => format!(
-                        "value: {}",
-                        if *name == "ListBuilder" { "T" } else { "Byte" }
-                    ),
-                    "values" => "values: List[T]".to_owned(),
-                    "bytes" => "bytes: Bytes".to_owned(),
-                    "text" => "text: String".to_owned(),
-                    "texts" => "texts: List[String]".to_owned(),
-                    other => (*other).to_owned(),
-                })
-                .collect::<Vec<_>>()
-                .join(", ");
-            out.push_str(&format!(
-                "\n```text\n{name}.{}({parameters}) -> {} uses State\n```\n",
-                contract.name, contract.result
-            ));
+        out.push_str(&format!("\n{}\n", text::TYPE_HEADING));
+        for paragraph in number_type_paragraphs(name, names) {
+            out.push_str(&format!("\n{paragraph}\n"));
         }
     }
-    if module.path == [benitoite_core::types::builtin::FAILURE.module] {
-        let decl = benitoite_core::types::builtin::FAILURE;
-        let s = decl.scheme();
-        let type_params = s
-            .type_params
-            .iter()
-            .map(|p| p.name.clone())
-            .collect::<Vec<_>>();
-        let shown = s.fn_ty().show(&benitoite_core::types::TyNames {
-            bindings: &benitoite_core::base::BindingMap::default(),
-            adts: &benitoite_core::types::AdtTable::default(),
-            effects: &benitoite_core::base::BindingMap::default(),
-            type_params: &type_params,
-            effect_params: &[],
-            range_params: &[],
-            clause_ranges: &[],
-        });
+    for signature in builder_signatures(module.path) {
+        out.push_str(&format!("\n```text\n{signature}\n```\n"));
+    }
+    if let Some(signature) = failure_signature(module.path) {
         out.push_str(&format!(
-            "\n```text\n{}.{}[T, E]: {}\n```\n\n{}\n",
-            decl.module,
-            decl.operation,
-            shown,
+            "\n```text\n{signature}\n```\n\n{}\n",
             text::FAILURE_CONTRACT
         ));
     }
@@ -487,10 +417,10 @@ fn module_reference(module: &StdlibModuleSource, name: &str) -> Result<(String, 
         if decl.package.is_some() {
             continue;
         }
-        let Some(public) = decl.public else {
+        if decl.public.is_none() {
             continue;
-        };
-        let Some(head) = decl_head(module.text, public, decl) else {
+        }
+        let Some(head) = declaration_head(module.text, decl) else {
             return Err(format!("{}: {name}", text::PARSE_FAILED));
         };
         out.push_str(&format!("\n{}\n{head}\n```\n", text::CODE_FENCE));
@@ -501,85 +431,9 @@ fn module_reference(module: &StdlibModuleSource, name: &str) -> Result<(String, 
     Ok((doc, out))
 }
 
-/// 宣言の頭をソースのとおりに切り出す。型の使用条件を示す `@extensible`・`@opaque` だけを `public` の前に残し、
-/// `@builtin` などの実装用の属性は含めない。
-/// 関数は戻りの型（`uses` があればその終わり）までとし、本体を除く。定数は型までとし、右辺を除く。
-/// 型・エフェクト・型クラスは、構成子・操作・メソッドの宣言を含む宣言の全体とする（設計書 06-06「Bundled Agent Skill layout」）。
-fn decl_head(source: &str, public: Span, decl: &TopDecl) -> Option<String> {
-    let end = match &decl.item {
-        Item::Fn(f) => match &f.uses {
-            Some(uses) => uses.span.end,
-            None => f.ret.span().end,
-        },
-        Item::Const(c) => c.ty.span().end,
-        Item::Data(d) => d.span.end,
-        Item::Alias(a) => a.span.end,
-        Item::ExternalType(d) => d.span.end,
-        Item::Record(r) => r.span.end,
-        Item::Trait(t) => t.span.end,
-        Item::Effect(e) => e.span.end,
-        Item::Impl(_) | Item::Error(_) => return None,
-    };
-    let start = usize::try_from(public.start.0).ok()?;
-    let end = usize::try_from(end.0).ok()?;
-    let head = source.get(start..end)?.trim_end();
-    let Some(attr) = decl
-        .attrs
-        .iter()
-        .find(|attr| matches!(attr.name.text.as_str(), "extensible" | "opaque"))
-    else {
-        return Some(head.to_string());
-    };
-    let attr_start = usize::try_from(attr.span.start.0).ok()?;
-    let attr_end = usize::try_from(attr.span.end.0).ok()?;
-    Some(format!("{}\n{head}", source.get(attr_start..attr_end)?))
-}
-
-/// 宣言の名前（修飾の例に使う）。
-fn decl_name(item: &Item) -> Option<&str> {
-    let name = match item {
-        Item::Fn(f) => &f.name,
-        Item::Const(c) => &c.name,
-        Item::Data(d) => &d.name,
-        Item::Alias(a) => &a.name,
-        Item::ExternalType(d) => &d.name,
-        Item::Record(r) => &r.name,
-        Item::Trait(t) => &t.name,
-        Item::Effect(e) => &e.name,
-        Item::Impl(_) | Item::Error(_) => return None,
-    };
-    Some(&name.text)
-}
-
-/// 接頭辞直後の一空白だけを除き、例や期待出力の字下げを保つ（設計書 02-02「Position mapping for doc comments」）。
-fn doc_text(text: &str) -> String {
-    text.lines()
-        .map(|line| line.strip_prefix(' ').unwrap_or(line))
-        .collect::<Vec<_>>()
-        .join("\n")
-        .trim()
-        .to_string()
-}
-
-/// 説明の最初の文。改行を空白にし、逆引用符の外にある最初の「. 」までとする。表の区切りの `|` は逃がす。
+/// 説明の最初の文（`ide doc --brief` と同じ切り出し）。表の区切りの `|` は逃がす。
 fn first_sentence(doc: &str) -> String {
-    let flat = doc.split_whitespace().collect::<Vec<_>>().join(" ");
-    let mut in_code = false;
-    let mut cut = None;
-    let mut chars = flat.char_indices().peekable();
-    while let Some((pos, c)) = chars.next() {
-        if c == '`' {
-            in_code = !in_code;
-        } else if c == '.' && !in_code && chars.peek().is_some_and(|&(_, n)| n == ' ') {
-            cut = Some(pos);
-            break;
-        }
-    }
-    let sentence = match cut {
-        Some(pos) => flat.get(..=pos).unwrap_or(&flat).to_string(),
-        None => flat.clone(),
-    };
-    sentence.replace('|', "\\|")
+    benitoite_core::ide::declaration::first_sentence(doc).replace('|', "\\|")
 }
 
 /// 埋め込みの一覧 `bundle.rs` の Rust のソースを作る。`paths` は Skill の中のパスの並び（手で書く文書と生成物と

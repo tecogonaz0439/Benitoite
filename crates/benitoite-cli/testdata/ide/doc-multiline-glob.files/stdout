@@ -1,0 +1,42 @@
+trait Lib.Geo.Area  (public, Lib/Geo.bnt:7:14)
+  public trait Area[T]
+    function area(x: T) -> Integer
+  end trait
+  Measures an area.
+  The second line of the description.
+
+data Lib.Geo.Sq  (public, Lib/Geo.bnt:11:13)
+  public data Sq
+    Sq(Integer)
+  end data
+
+data Lib.Geo.Secret  (public, @opaque, Lib/Geo.bnt:17:13)
+  @opaque
+  public data Secret
+    Secret(Integer)
+  end data
+  A hidden size.
+
+effect Lib.Geo.Tick  (public, Lib/Geo.bnt:22:15)
+  public effect Tick
+    /// Counts one tick.
+    function tick() -> Unit
+  end effect
+  Ticks.
+
+function Lib.Geo.twice  (public, Lib/Geo.bnt:36:17)
+  public function twice(n: Integer) -> Integer
+  Doubles a number.
+
+function Lib.Geo.shared  (public(package), Lib/Geo.bnt:41:26)
+  public(package) function shared(n: Integer) -> Integer
+  Used inside the package.
+
+function Lib.Geo.hidden  (private, Lib/Geo.bnt:45:10)
+  function hidden(n: Integer) -> Integer
+
+function Lib.Geo.readSize  (public, Lib/Geo.bnt:51:17)
+  public function readSize(limit: Integer) -> Integer uses Console.Write
+  uses: Console.Write
+  Reads a positive size from the console.
+  The second sentence is not shown in brief.

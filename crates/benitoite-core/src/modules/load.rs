@@ -331,6 +331,25 @@ fn load_impl(
                         (limits, config_input),
                         Some((block, &root, &display_root)),
                     ) {
+                        // 依存の鍵のために、読めた設定の別名・パッケージの名前・根を写す。
+                        // 読み込みの振る舞いは変えない
+                        output.dependency_packages.insert(
+                            config.id,
+                            super::DependencyPackage {
+                                alias: block.name.text.clone(),
+                                package_name: config.parsed.module.header.iter().find_map(|item| {
+                                    match item {
+                                        HeaderItem::Package(package) => {
+                                            Some(package.name.text.clone())
+                                        }
+                                        HeaderItem::Language(_)
+                                        | HeaderItem::Dependency(_)
+                                        | HeaderItem::Limits(_) => None,
+                                    }
+                                }),
+                                root: root.clone(),
+                            },
+                        );
                         if let Some(package) =
                             config
                                 .parsed
@@ -374,6 +393,13 @@ fn load_impl(
             }
         }
         let mut imports = Vec::new();
+        if !hashes_valid {
+            output.imports_skipped_for_hashes = true;
+        }
+        if project_entry {
+            // 読めなかった依存の別名を写す。読み込みの振る舞いは変えない
+            output.failed_dependency_aliases = finder.failed_aliases.clone();
+        }
         // ハッシュの誤りがあれば名前解決へ進めない。未照合のモジュールを読まず、追加の誤りも避ける。
         for import in parsed.module.imports.iter().filter(|_| hashes_valid) {
             let span = find::import_span(import);

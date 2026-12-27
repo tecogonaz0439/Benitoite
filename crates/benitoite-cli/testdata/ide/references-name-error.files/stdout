@@ -1,0 +1,18 @@
+4 references to function `Lib.Price.total` (declared at Lib/Price.bnt:9:17)
+
+main.bnt:6:23  in main  (call)
+   6 |   bind total <- Price.total(prices: [120, 80], rate: 10)
+     |                       ^^^^^
+
+main.bnt:7:32  in main  (call)
+   7 |   bind more <- [1, 2] |> Price.total(rate: 5)
+     |                                ^^^^^
+
+main.bnt:8:23  in main  (call)
+   8 |   bind later <- Price.total(prices: _, rate: 20)
+     |                       ^^^^^
+
+tools/names.bnt:4:16  in names  (call)
+   4 |   return Price.total(prices: [missing], rate: 1)
+     |                ^^^^^
+note: 1 name resolution error in the workspace, so the references may be incomplete

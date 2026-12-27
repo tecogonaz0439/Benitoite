@@ -230,7 +230,7 @@ pub(super) fn scope_admission_diagnostic(
         .note("scope_rule")
         .help("scope_rule")
         .build();
-    diagnostic.data = Some(DiagData::Scope(Box::new(ScopeData {
+    diagnostic.data = Some(Box::new(DiagData::Scope(ScopeData {
         role: ScopeRole::Admission,
         reason,
         definition: None,
@@ -273,7 +273,7 @@ pub(super) fn scope_undetermined_diagnostic(
         .note(note)
         .help(help)
         .build_variant("undetermined");
-    diagnostic.data = Some(DiagData::Scope(Box::new(ScopeData {
+    diagnostic.data = Some(Box::new(DiagData::Scope(ScopeData {
         role: ScopeRole::Admission,
         reason,
         definition: None,
@@ -919,16 +919,45 @@ fn known_facts(facts: &KnownFacts) -> String {
         parts.push(and_more(more));
     }
     if facts.hidden != 0 {
-        parts.push(format!(
-            "{} that refer to call arguments or unnamed values",
-            facts.hidden
-        ));
+        parts.push(hidden_facts_phrase(facts.hidden));
     }
     if parts.is_empty() {
         NO_KNOWN_FACTS.to_owned()
     } else {
         parts.join(", ")
     }
+}
+
+/// 描けなかった事実（引数のスロットや名前の無い値を読む事実）の数の句。
+pub(crate) fn hidden_facts_phrase(hidden: usize) -> String {
+    format!("{hidden} that refer to call arguments or unnamed values")
+}
+
+/// 篩の義務の行き先の位置の句（E0474 の位置の注記に埋める句と同じ文）。コードの探索の検査
+/// （`benitoite ide obligations`）が、判定の後に義務ごとに控える。
+pub(crate) fn site_phrase(position: &RefinePosition, names: &crate::types::TyNames<'_>) -> String {
+    match position_text(position, names) {
+        PositionText::RequiredBy(text) | PositionText::Because(text) => text,
+    }
+}
+
+/// 反例の割り当てを、名前と値の組の並びで返す。名前と値の描き方は E0474 の反例の注記と同じで、
+/// 値一つを注記の全体の上限の内に描く。コードの探索の検査が、判定の後に義務ごとに控える。
+pub(crate) fn counterexample_pairs(
+    assignment: &[(crate::types::refine::TermVar, crate::types::refine::Term)],
+    binder: &str,
+    bounds: &[String],
+    names: &crate::types::TyNames<'_>,
+) -> Vec<(String, String)> {
+    assignment
+        .iter()
+        .map(|(variable, value)| {
+            (
+                counterexample_name(variable, binder, bounds, names),
+                counterexample_value(value, COUNTEREXAMPLE_BYTES, names),
+            )
+        })
+        .collect()
 }
 
 /// 反例の割り当てを `name = value` の並びで示す。

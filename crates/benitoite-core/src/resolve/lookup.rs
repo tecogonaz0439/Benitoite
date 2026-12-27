@@ -370,6 +370,14 @@ impl Resolver<'_> {
         );
     }
 
+    /// 修飾名のノード `node` の `index` 段目の束縛を、段ごとの参照の表に書く。表はコードの探索の検査の
+    /// ときだけあり、ほかの検査では何もしない（参照の表と診断は変えない）。
+    pub(super) fn record_segment(&mut self, node: NodeId, index: usize, id: BindingId) {
+        if let Some(table) = &mut self.out.segment_refs {
+            table.insert((node, u32::try_from(index).unwrap_or(u32::MAX)), id);
+        }
+    }
+
     pub(super) fn record_ref(&mut self, ctx: &mut Ctx, node: NodeId, id: BindingId, span: Span) {
         self.check_later_value(ctx, id, span);
         self.out.refs.insert(node, id);
@@ -651,6 +659,8 @@ impl Resolver<'_> {
         }
         let shadowing = id;
         for (index, next) in path.iter().enumerate().skip(1) {
+            // 途中の段の束縛を、コードの探索の検査のときだけ段ごとの参照の表に書く
+            self.record_segment(node, index.saturating_sub(1), id);
             let binding = self.out.bindings.get(id)?.clone();
             let module = self.as_module(id);
             if module.is_none()

@@ -1,0 +1,32 @@
+--- a/Lib/Price.bnt
++++ b/Lib/Price.bnt
+@@ -6,8 +6,8 @@
+ end function
+ 
+ /// Sums prices after tax.
+-public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer
+-  return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: rate))
++public function total(prices: List[Integer{v | 0 <= v}], record: Integer{r | 0 <= r and r <= 100}) -> Integer
++  return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: record))
+ end function
+ 
+ /// Not used anywhere.
+--- a/main.bnt
++++ b/main.bnt
+@@ -3,9 +3,9 @@
+ import Lib.Shapes
+ 
+ function main() -> Unit uses Console.Write
+-  bind total <- Price.total(prices: [120, 80], rate: 10)
+-  bind more <- [1, 2] |> Price.total(rate: 5)
+-  bind later <- Price.total(prices: _, rate: 20)
++  bind total <- Price.total(prices: [120, 80], record: 10)
++  bind more <- [1, 2] |> Price.total(record: 5)
++  bind later <- Price.total(prices: _, record: 20)
+   bind round <- Shapes.Shape.isCircle(Shapes.Shape.Circle(1.0))
+   bind here <- SourceLocation.here()
+   Console.writeLine("total: ${total}")
+= 5 edits in 2 files; check after rename: ok; references preserved: ok
+= 1 mention in comments and strings left unchanged: Lib/Price.bnt:3:27
+= warning(publicRenamed): renamed a parameter of the `public` function `Lib.Price.total`; users outside the workspace are not checked
+= not applied (run again with --apply --expect=sha256:d8bf3e855260f00edf6e7b62c60136edfdd1cd6ecaaa58e6e3453a01839a3a79)

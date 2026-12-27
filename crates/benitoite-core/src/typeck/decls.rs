@@ -751,6 +751,11 @@ pub(super) struct Decls<'a> {
     pub modules: &'a ModuleTable,
     pub proof_limits: Option<&'a crate::pipeline::ProofLimits>,
     pub record_attempts: bool,
+    /// コードの探索の検査（`benitoite ide`）か。真なら、本体の検査の終わりに型の決まらなかった式の表を作る
+    pub ide: bool,
+    /// コードの探索の検査だけ: 最後の `parameters` が型の制約（`Scheme::class_constraints`）を積んだ順の、
+    /// 制約に書いた型クラスの名前の位置。ほかの検査では空のまま
+    pub ide_constraint_spans: Vec<Span>,
     /// 本体ごとの時間を記録する（設計書 02-05「Check profiling」）。`None` なら時計を読まない
     pub timer: Option<&'a crate::pipeline::check_profile::CheckTimer<'a>>,
     /// 候補の結合を試す本体の束縛（候補の探査の回でだけ渡す）。
@@ -911,6 +916,8 @@ impl<'a> Decls<'a> {
             modules,
             proof_limits: None,
             record_attempts: false,
+            ide: false,
+            ide_constraint_spans: Vec::new(),
             timer: None,
             candidate_bindings: std::collections::HashSet::new(),
             candidate_probe: false,
@@ -981,6 +988,9 @@ impl Decls<'_> {
         mut s: Scheme,
         allowed: bool,
     ) -> (Scope, Scheme) {
+        if self.ide {
+            self.ide_constraint_spans.clear();
+        }
         for p in params {
             let Some(id) = self.binding(p.id) else {
                 continue;
@@ -1026,6 +1036,9 @@ impl Decls<'_> {
                                 if let Some(class) = self.reference(c.id) {
                                     s.class_constraints
                                         .push(ClassConstraint { param: i, class });
+                                    if self.ide {
+                                        self.ide_constraint_spans.push(c.span);
+                                    }
                                 }
                             }
                         }
@@ -3013,8 +3026,17 @@ impl Decls<'_> {
         }
     }
 
-    pub fn signature(&mut self, f: &FnDecl, scope: Scope, s: Scheme) -> Scheme {
-        self.signature_with_file(f, scope, s, None)
+    /// 関数の署名。`outer_spans` は、コードの探索の検査で制約の位置を控えるときの、`s` が先に持つ型の制約
+    /// （囲む実装の制約）の位置である。型クラスのメソッドは、自己の型クラスの制約を位置なしで先に置くので
+    /// `None` を渡し、控えない。
+    pub fn signature(
+        &mut self,
+        f: &FnDecl,
+        scope: Scope,
+        s: Scheme,
+        outer_spans: Option<&[Span]>,
+    ) -> Scheme {
+        self.signature_with_file(f, scope, s, None, outer_spans)
     }
     fn signature_with_file(
         &mut self,
@@ -3022,9 +3044,25 @@ impl Decls<'_> {
         scope: Scope,
         s: Scheme,
         file: Option<&EffectiveEffects>,
+        outer_spans: Option<&[Span]>,
     ) -> Scheme {
         let before_aliases = self.invalid_alias_uses;
         let (scope, mut s) = self.parameters(&f.type_params, scope, s, true);
+        // 制約の位置は、囲む実装の制約の位置に続けて積む。制約の無い関数は控えない
+        if self.ide
+            && let Some(outer_spans) = outer_spans
+            && let Some(id) = self.binding(f.id)
+        {
+            let spans: Vec<Span> = outer_spans
+                .iter()
+                .chain(&self.ide_constraint_spans)
+                .copied()
+                .collect();
+            debug_assert_eq!(spans.len(), s.class_constraints.len());
+            if !spans.is_empty() {
+                self.out.ide_class_constraint_spans.insert(id, spans);
+            }
+        }
         // 利用者の関数・メソッド・操作の範囲パラメータを、宣言の束縛を鍵にして
         // 一つの表へ載せる。呼び出しごとの具体化はこの表の種類の列を使う。
         if !scope.ranges.is_empty()
@@ -3639,6 +3677,7 @@ pub(super) struct BodyCheckOptions<'a> {
     pub(super) bodies: super::StdlibBodies,
     pub(super) limits: Option<&'a crate::pipeline::ProofLimits>,
     pub(super) record_attempts: bool,
+    pub(super) ide: bool,
     pub(super) timer: Option<&'a crate::pipeline::check_profile::CheckTimer<'a>>,
     pub(super) candidate_bindings: Vec<BindingId>,
     pub(super) candidate_probe: bool,
@@ -3663,6 +3702,7 @@ pub(super) fn check_recorded(
         bodies,
         limits,
         record_attempts,
+        ide,
         timer,
         candidate_bindings,
         candidate_probe,
@@ -3677,7 +3717,7 @@ pub(super) fn check_recorded(
     // （設計書 02-05「Check profiling」）。
     use crate::pipeline::check_profile::{CheckStage, CheckTimer};
     let started = timer.map(CheckTimer::now);
-    let mut d = declaration_context(modules, asts, sources, resolved, require_main);
+    let mut d = declaration_context(modules, asts, sources, resolved, require_main, ide);
     d.timer = timer;
     if d.type_limit
         || d.diagnostics
@@ -3792,8 +3832,11 @@ fn declaration_context<'a>(
     sources: &'a SourceTable,
     resolved: &'a ResolveOutput,
     require_main: bool,
+    ide: bool,
 ) -> Decls<'a> {
     let mut d = Decls::new(modules, asts, sources, resolved);
+    // コードの探索の検査では、宣言の段で型クラスの制約の位置の表も作る
+    d.ide = ide;
     failure_declarations(&mut d);
     check_declarations(&mut d, require_main);
     d
@@ -3807,7 +3850,7 @@ pub(crate) fn declarations(
     sources: &SourceTable,
     resolved: &ResolveOutput,
 ) -> (TypeckOutput, Vec<Diagnostic>) {
-    let mut d = declaration_context(modules, asts, sources, resolved, false);
+    let mut d = declaration_context(modules, asts, sources, resolved, false, false);
     d.out.alias_types = std::mem::take(&mut d.alias_types);
     finish_output(d)
 }
@@ -4028,6 +4071,7 @@ fn check_declarations(d: &mut Decls<'_>, require_main: bool) {
                         Scope::default(),
                         scheme(vec![], unit()),
                         Some(&file),
+                        Some(&[]),
                     );
                     let s = precise_builtin_signature(d, binding, s);
                     d.out.decl_types.insert(binding, s);
@@ -4096,7 +4140,12 @@ fn check_declarations(d: &mut Decls<'_>, require_main: bool) {
                                 uses: None,
                                 body: None,
                             };
-                            let mut s = d.signature(&f, Scope::default(), scheme(vec![], unit()));
+                            let mut s = d.signature(
+                                &f,
+                                Scope::default(),
+                                scheme(vec![], unit()),
+                                Some(&[]),
+                            );
                             s.effects.insert_name(name.clone());
                             d.out.decl_types.insert(id, s);
                             ops.push(id);

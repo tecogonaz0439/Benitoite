@@ -825,6 +825,8 @@ impl TestCheck {
             proof_attempts: false,
             capture_config,
             clock: None,
+            ide: false,
+            skip_external_check: false,
         }
     }
 }
@@ -1562,6 +1564,7 @@ fn prepare(
             limits: checked.limits,
             typecheck_started: checked.typecheck_started,
             program: None,
+            ide: None,
         },
         compiled,
         compile_stages,

@@ -1,0 +1,9 @@
+2 references to local `a` (declared at main.bnt:4:8)
+
+main.bnt:4:8  in main  (declaration)
+   4 |   bind a <- Geo.twice(n: 3)
+     |        ^
+
+main.bnt:10:28  in main  (value)
+  10 |   shadow a <- Geo.twice(n: a)
+     |                            ^

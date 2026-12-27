@@ -1,0 +1,7 @@
+import Benitoite.Unofficial.Log
+
+public function rank(level: Log.Level) -> Integer
+  return match level with
+    case Log.Level.Error -> 3
+  end match
+end function

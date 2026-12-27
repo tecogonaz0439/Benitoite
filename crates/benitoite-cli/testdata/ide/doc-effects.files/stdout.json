@@ -1,0 +1,73 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDoc",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "members": [
+        {
+          "derivedFrom": null,
+          "doc": null,
+          "effects": [
+            "Failure.Fail[String]"
+          ],
+          "file": "Lib/Work.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 21,
+              "line": 3,
+              "offset": 57
+            },
+            "file": "Lib/Work.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 3,
+              "offset": 53
+            }
+          },
+          "module": "Lib.Work",
+          "name": "work",
+          "opaque": false,
+          "position": "Lib/Work.bnt:3:17",
+          "qualifiedName": "Lib.Work.work",
+          "signature": "public function work() -> Integer uses Failure.Fail[String]",
+          "visibility": "public"
+        }
+      ],
+      "module": {
+        "builtinSignatures": [],
+        "doc": null,
+        "file": "Lib/Work.bnt",
+        "name": "Lib.Work",
+        "readOnly": false
+      },
+      "query": "Lib.Work",
+      "symbol": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

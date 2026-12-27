@@ -1,0 +1,115 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [],
+      "kind": "publicRenamed",
+      "location": {
+        "end": {
+          "column": 24,
+          "line": 4,
+          "offset": 97
+        },
+        "file": "Lib/Price.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 4,
+          "offset": 90
+        }
+      },
+      "message": "renamed the `public` declaration `Lib.Price.withTax`; users outside the workspace are not checked",
+      "position": "Lib/Price.bnt:4:17",
+      "related": [],
+      "severity": "warning"
+    }
+  ],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "addTax",
+          "before": "withTax",
+          "end": 97,
+          "start": 90
+        },
+        {
+          "after": "addTax",
+          "before": "withTax",
+          "end": 433,
+          "start": 426
+        }
+      ],
+      "file": "Lib/Price.bnt",
+      "newSourceSha256": "6f2be8ec4b08f89313dba9604960e2cafb747b9df0d31a36f9c75e0db7e71689",
+      "sourceSha256": "6358a7d49bcf9e5c39566750ba7c311e54d4c86b3daf468ac1b6eb1322711a6a"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:e2c8c08cec8ec43cd59c6fb2c2fe10b909cf8fa112f44d7afb97caf3378b7614",
+    "publicRenamed": true,
+    "untouchedMentions": [],
+    "verification": {
+      "postCheck": "ok",
+      "preCheck": "ok",
+      "referencesPreserved": "ok"
+    }
+  },
+  "target": {
+    "input": "Lib.Price.withTax",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Adds tax to a price. `rate` is a percentage.",
+      "effects": [],
+      "file": "Lib/Price.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 24,
+          "line": 4,
+          "offset": 97
+        },
+        "file": "Lib/Price.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 4,
+          "offset": 90
+        }
+      },
+      "module": "Lib.Price",
+      "name": "withTax",
+      "opaque": false,
+      "position": "Lib/Price.bnt:4:17",
+      "qualifiedName": "Lib.Price.withTax",
+      "signature": "public function withTax(price: Integer{v | 0 <= v}, rate: Integer{r | 0 <= r and r <= 100}) -> Integer",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

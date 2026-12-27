@@ -1,0 +1,207 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideSearchType",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 4,
+    "truncated": false
+  },
+  "results": [
+    {
+      "match": {
+        "kind": "exact",
+        "reordered": false,
+        "substitution": [
+          {
+            "type": "T",
+            "variable": "_"
+          }
+        ]
+      },
+      "score": 2203318222848,
+      "signature": "function size(x: T) -> Integer",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Gives the size.",
+        "effects": [],
+        "file": "Lib/Kit.bnt",
+        "kind": "method",
+        "location": {
+          "end": {
+            "column": 16,
+            "line": 27,
+            "offset": 469
+          },
+          "file": "Lib/Kit.bnt",
+          "label": "",
+          "start": {
+            "column": 12,
+            "line": 27,
+            "offset": 465
+          }
+        },
+        "module": "Lib.Kit",
+        "name": "size",
+        "opaque": false,
+        "position": "Lib/Kit.bnt:27:12",
+        "qualifiedName": "Lib.Kit.Measure.size",
+        "signature": "function size(x: T) -> Integer",
+        "visibility": "public"
+      }
+    },
+    {
+      "match": {
+        "kind": "exact",
+        "reordered": false,
+        "substitution": [
+          {
+            "type": "Integer",
+            "variable": "_"
+          }
+        ]
+      },
+      "score": 2203318222848,
+      "signature": "function step(n: Integer) -> Integer",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Counts a step.",
+        "effects": [
+          "Lib.Kit.Tick"
+        ],
+        "file": "Lib/Kit.bnt",
+        "kind": "operation",
+        "location": {
+          "end": {
+            "column": 16,
+            "line": 42,
+            "offset": 758
+          },
+          "file": "Lib/Kit.bnt",
+          "label": "",
+          "start": {
+            "column": 12,
+            "line": 42,
+            "offset": 754
+          }
+        },
+        "module": "Lib.Kit",
+        "name": "step",
+        "opaque": false,
+        "position": "Lib/Kit.bnt:42:12",
+        "qualifiedName": "Lib.Kit.Tick.step",
+        "signature": "function step(n: Integer) -> Integer",
+        "visibility": "public"
+      }
+    },
+    {
+      "match": {
+        "kind": "exact",
+        "reordered": false,
+        "substitution": [
+          {
+            "type": "Word",
+            "variable": "_"
+          }
+        ]
+      },
+      "score": 2203318222848,
+      "signature": "public function wordSize(word: Words.Word) -> Integer",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Counts the letters of a dependency word.",
+        "effects": [],
+        "file": "Lib/Kit.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 25,
+            "line": 82,
+            "offset": 1776
+          },
+          "file": "Lib/Kit.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 82,
+            "offset": 1768
+          }
+        },
+        "module": "Lib.Kit",
+        "name": "wordSize",
+        "opaque": false,
+        "position": "Lib/Kit.bnt:82:17",
+        "qualifiedName": "Lib.Kit.wordSize",
+        "signature": "public function wordSize(word: Words.Word) -> Integer",
+        "visibility": "public"
+      }
+    },
+    {
+      "match": {
+        "kind": "exact",
+        "reordered": false,
+        "substitution": [
+          {
+            "type": "List[Pair[Integer, Integer]]",
+            "variable": "_"
+          }
+        ]
+      },
+      "score": 2203318222848,
+      "signature": "public function pairs(xs: Twice[Integer]) -> Integer",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Counts the pairs.",
+        "effects": [],
+        "file": "Lib/Kit.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 22,
+            "line": 87,
+            "offset": 1892
+          },
+          "file": "Lib/Kit.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 87,
+            "offset": 1887
+          }
+        },
+        "module": "Lib.Kit",
+        "name": "pairs",
+        "opaque": false,
+        "position": "Lib/Kit.bnt:87:17",
+        "qualifiedName": "Lib.Kit.pairs",
+        "signature": "public function pairs(xs: Twice[Integer]) -> Integer",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "function(_) -> Integer uses Tick",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

@@ -1,0 +1,14 @@
+error[E0919]: the contents of the dependency `Textkit` do not match its `hash`
+  --> package.bnt:3:8
+   |
+ 3 |   hash "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected: sha256:0000000000000000000000000000000000000000000000000000000000000000
+   = note: computed: sha256:3fe610a9df2522ade8b7cc55014db713edbd745aa4cb8974b350285ccfe8b865
+   = note: package: `Textkit`
+   = note: if the change is intended, write the computed hash
+   = note: `ide` did not read the module files of the workspace (2 files)
+
+note: 2 of 2 programs stopped before the last stage (earliest: `parse`), so diagnostics of later stages are missing
+diagnostics: 1 error, 0 warnings

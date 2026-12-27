@@ -1,0 +1,8 @@
+function Lib.Speech.passed  Lib/Speech.bnt:90:17
+  declared: Console.Write
+
+  Console.Write
+    Lib/Speech.bnt:91:27  Lib.Speech.Speak.speak  (effect variable instantiated by this argument)
+      implementation: Lib/Speech.bnt:24:1  function speak  Lib/Speech.bnt:25:12
+        91 |   List.forEach(xs: xs, f: Speak.speak)
+           |                           ^^^^^^^^^^^

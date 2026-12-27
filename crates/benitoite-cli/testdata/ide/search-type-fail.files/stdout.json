@@ -1,0 +1,118 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideSearchType",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 2,
+    "truncated": false
+  },
+  "results": [
+    {
+      "match": {
+        "kind": "exact",
+        "reordered": false,
+        "substitution": []
+      },
+      "score": 2203318222848,
+      "signature": "public function code(n: Integer) -> Integer uses Failure.Fail[Integer]",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Fails with a number.",
+        "effects": [
+          "Failure.Fail[Integer]"
+        ],
+        "file": "Lib/Kit.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 21,
+            "line": 71,
+            "offset": 1495
+          },
+          "file": "Lib/Kit.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 71,
+            "offset": 1491
+          }
+        },
+        "module": "Lib.Kit",
+        "name": "code",
+        "opaque": false,
+        "position": "Lib/Kit.bnt:71:17",
+        "qualifiedName": "Lib.Kit.code",
+        "signature": "public function code(n: Integer) -> Integer uses Failure.Fail[Integer]",
+        "visibility": "public"
+      }
+    },
+    {
+      "match": {
+        "kind": "instantiated",
+        "reordered": false,
+        "substitution": [
+          {
+            "type": "Integer",
+            "variable": "T"
+          }
+        ]
+      },
+      "score": 1103806595072,
+      "signature": "function size(x: T) -> Integer",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Gives the size.",
+        "effects": [],
+        "file": "Lib/Kit.bnt",
+        "kind": "method",
+        "location": {
+          "end": {
+            "column": 16,
+            "line": 27,
+            "offset": 469
+          },
+          "file": "Lib/Kit.bnt",
+          "label": "",
+          "start": {
+            "column": 12,
+            "line": 27,
+            "offset": 465
+          }
+        },
+        "module": "Lib.Kit",
+        "name": "size",
+        "opaque": false,
+        "position": "Lib/Kit.bnt:27:12",
+        "qualifiedName": "Lib.Kit.Measure.size",
+        "signature": "function size(x: T) -> Integer",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "function(Integer) -> Integer uses Failure.Fail[Integer]",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

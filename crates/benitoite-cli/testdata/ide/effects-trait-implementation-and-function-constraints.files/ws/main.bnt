@@ -1,0 +1,73 @@
+import Benitoite.Unofficial.IO.Console
+
+trait Speak[T]
+  function speak(value: T) -> Unit uses Console.Write
+  function speakWith[U: Speak](value: T, other: U) -> Unit uses Console.Write
+end trait
+
+trait Loud[T: Speak]
+  function loud(value: T) -> Unit uses Console.Write
+end trait
+
+implement Speak[Integer]
+  function speak(value: Integer) -> Unit uses Console.Write
+    Console.writeLine("${value}")
+  end function
+
+  function speakWith[U: Speak](value: Integer, other: U) -> Unit uses Console.Write
+    Console.writeLine("${value}")
+    Speak.speak(value: other)
+  end function
+end implement
+
+implement[T: Speak] Speak[Option[T]]
+  function speak(value: Option[T]) -> Unit uses Console.Write
+    match value with
+      case Option.Some(inner) -> Speak.speak(value: inner)
+      case Option.None -> Console.writeLine("none")
+    end match
+  end function
+
+  function speakWith[U: Speak](value: Option[T], other: U) -> Unit uses Console.Write
+    match value with
+      case Option.Some(inner) -> Speak.speak(value: inner)
+      case Option.None -> Console.writeLine("none")
+    end match
+    Speak.speak(value: other)
+  end function
+end implement
+
+implement Loud[Integer]
+  function loud(value: Integer) -> Unit uses Console.Write
+    Console.writeLine("${value}!")
+  end function
+end implement
+
+function both[A: Speak, B: Loud](a: A, b: B) -> Unit uses Console.Write
+  Speak.speak(value: a)
+  Speak.speak(value: b)
+  Loud.loud(value: b)
+end function
+
+function mixed[T: equality & Speak & Loud](value: T) -> Unit uses Console.Write
+  Loud.loud(value: value)
+  Speak.speak(value: value)
+end function
+
+function inLambda[T: Speak](value: T) -> Unit uses Console.Write
+  bind f <- lambda() return Speak.speak(value: value) end lambda
+  f()
+end function
+
+function nested[U: Speak](x: Option[U]) -> Unit uses Console.Write
+  Speak.speak(value: x)
+end function
+
+function main() -> Unit uses Console.Write
+  Speak.speakWith(value: 1, other: 2)
+  (Speak.speak)(value: 3)
+  both(a: 1, b: 2)
+  mixed(value: 3)
+  inLambda(value: 4)
+  nested(x: Option.Some(5))
+end function

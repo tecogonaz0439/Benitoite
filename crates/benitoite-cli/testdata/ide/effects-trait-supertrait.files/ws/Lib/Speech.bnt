@@ -1,0 +1,59 @@
+import Benitoite.Unofficial.IO.Console
+
+/// Ticks.
+public effect Tick
+  /// Counts one tick.
+  function tick() -> Unit
+end effect
+
+/// Speaks a value.
+public trait Speak[T]
+  function speak(value: T) -> Unit uses Console.Write
+end trait
+
+/// Speaks loudly; every loud type also speaks.
+public trait Loud[T: Speak]
+  function loud(value: T) -> Unit uses Console.Write
+end trait
+
+/// Ticks for a value.
+public trait Tock[T]
+  function tock(value: T) -> Unit uses Tick
+end trait
+
+implement Speak[Integer]
+  function speak(value: Integer) -> Unit uses Console.Write
+    Console.writeLine("${value}")
+  end function
+end implement
+
+implement[T: Speak] Speak[Option[T]]
+  function speak(value: Option[T]) -> Unit uses Console.Write
+    match value with
+      case Option.Some(inner) -> Speak.speak(value: inner)
+      case Option.None -> Console.writeLine("none")
+    end match
+  end function
+end implement
+
+implement Loud[Integer]
+  function loud(value: Integer) -> Unit uses Console.Write
+    Console.writeLine("${value}!")
+  end function
+end implement
+
+implement Tock[Integer]
+  function tock(value: Integer) -> Unit uses Tick
+    tick()
+  end function
+end implement
+
+/// Speaks through the constraint of the caller.
+public function speakAll[T: Speak](value: T) -> Unit uses Console.Write
+  Speak.speak(value: value)
+end function
+
+/// Speaks through the supertrait of the constraint.
+public function shoutAll[T: Loud](value: T) -> Unit uses Console.Write
+  Speak.speak(value: value)
+end function

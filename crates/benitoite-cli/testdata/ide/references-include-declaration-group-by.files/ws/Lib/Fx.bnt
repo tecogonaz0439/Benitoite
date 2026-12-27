@@ -1,0 +1,10 @@
+uses Tick
+
+/// Ticks.
+public effect Tick
+  function tick() -> Unit
+end effect
+
+public function run() -> Unit uses Tick
+  tick()
+end function

@@ -1,0 +1,158 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0401",
+      "helps": [],
+      "kind": "check",
+      "message": "mismatched types",
+      "notes": [
+        "the returned value must match the declared return type"
+      ],
+      "primary": {
+        "end": {
+          "column": 43,
+          "line": 4,
+          "offset": 87
+        },
+        "file": "tools/types.bnt",
+        "label": "expected `String`, found `Integer`",
+        "start": {
+          "column": 10,
+          "line": 4,
+          "offset": 54
+        }
+      },
+      "secondary": [
+        {
+          "end": {
+            "column": 27,
+            "line": 3,
+            "offset": 44
+          },
+          "file": "tools/types.bnt",
+          "label": "expected because of this",
+          "start": {
+            "column": 21,
+            "line": 3,
+            "offset": 38
+          }
+        }
+      ],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideDefinition",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "readOnly": false,
+      "source": {
+        "elided": [],
+        "endLine": 11,
+        "lines": [
+          {
+            "line": 8,
+            "text": "/// Sums prices after tax."
+          },
+          {
+            "line": 9,
+            "text": "public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer"
+          },
+          {
+            "line": 10,
+            "text": "  return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: rate))"
+          },
+          {
+            "line": 11,
+            "text": "end function"
+          }
+        ],
+        "startLine": 8
+      },
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Sums prices after tax.",
+        "effects": [],
+        "file": "Lib/Price.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 22,
+            "line": 9,
+            "offset": 261
+          },
+          "file": "Lib/Price.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 9,
+            "offset": 256
+          }
+        },
+        "module": "Lib.Price",
+        "name": "total",
+        "opaque": false,
+        "position": "Lib/Price.bnt:9:17",
+        "qualifiedName": "Lib.Price.total",
+        "signature": "public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "tools/types.bnt:4:16",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Sums prices after tax.",
+      "effects": [],
+      "file": "Lib/Price.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 22,
+          "line": 9,
+          "offset": 261
+        },
+        "file": "Lib/Price.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 9,
+          "offset": 256
+        }
+      },
+      "module": "Lib.Price",
+      "name": "total",
+      "opaque": false,
+      "position": "Lib/Price.bnt:9:17",
+      "qualifiedName": "Lib.Price.total",
+      "signature": "public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tools/types.bnt",
+        "stage": "typecheck"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

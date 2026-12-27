@@ -1,0 +1,237 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideEffects",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declared": {
+        "bounds": [
+          {
+            "name": "Console.Write",
+            "scope": {
+              "kind": "all"
+            }
+          }
+        ],
+        "expanded": [
+          "Console.Write"
+        ],
+        "fileUses": []
+      },
+      "effects": [
+        {
+          "effect": "Console.Write",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": null,
+                "effects": [
+                  "Console.Write"
+                ],
+                "file": "Lib/Fx.bnt",
+                "kind": "function",
+                "location": {
+                  "end": {
+                    "column": 25,
+                    "line": 23,
+                    "offset": 454
+                  },
+                  "file": "Lib/Fx.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 17,
+                    "line": 23,
+                    "offset": 446
+                  }
+                },
+                "module": "Lib.Fx",
+                "name": "speakAll",
+                "opaque": false,
+                "position": "Lib/Fx.bnt:23:17",
+                "qualifiedName": "Lib.Fx.speakAll",
+                "signature": "public function speakAll[T: Speak](value: T) -> Unit uses Console.Write",
+                "visibility": "public"
+              },
+              "children": null,
+              "handledBy": null,
+              "kind": "call",
+              "location": {
+                "end": {
+                  "column": 24,
+                  "line": 34,
+                  "offset": 760
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 3,
+                  "line": 34,
+                  "offset": 739
+                }
+              },
+              "position": "main.bnt:34:3"
+            }
+          ]
+        },
+        {
+          "effect": "Lib.Fx.Tick",
+          "escapes": false,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": null,
+                "effects": [
+                  "Lib.Fx.Tick"
+                ],
+                "file": "Lib/Fx.bnt",
+                "kind": "function",
+                "location": {
+                  "end": {
+                    "column": 20,
+                    "line": 9,
+                    "offset": 150
+                  },
+                  "file": "Lib/Fx.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 17,
+                    "line": 9,
+                    "offset": 147
+                  }
+                },
+                "module": "Lib.Fx",
+                "name": "run",
+                "opaque": false,
+                "position": "Lib/Fx.bnt:9:17",
+                "qualifiedName": "Lib.Fx.run",
+                "signature": "public function run() -> Unit uses Tick",
+                "visibility": "public"
+              },
+              "children": null,
+              "handledBy": {
+                "location": {
+                  "end": {
+                    "column": 13,
+                    "line": 33,
+                    "offset": 736
+                  },
+                  "file": "main.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 3,
+                    "line": 31,
+                    "offset": 670
+                  }
+                },
+                "position": "main.bnt:31:3"
+              },
+              "kind": "call",
+              "location": {
+                "end": {
+                  "column": 18,
+                  "line": 31,
+                  "offset": 685
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 10,
+                  "line": 31,
+                  "offset": 677
+                }
+              },
+              "position": "main.bnt:31:10"
+            }
+          ]
+        }
+      ],
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [
+          "Console.Write"
+        ],
+        "file": "main.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 15,
+            "line": 30,
+            "offset": 638
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 30,
+            "offset": 633
+          }
+        },
+        "module": null,
+        "name": "quiet",
+        "opaque": false,
+        "position": "main.bnt:30:10",
+        "qualifiedName": "quiet",
+        "signature": "function quiet() -> Unit uses Console.Write",
+        "visibility": "private"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "quiet",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [
+        "Console.Write"
+      ],
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 15,
+          "line": 30,
+          "offset": 638
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 30,
+          "offset": 633
+        }
+      },
+      "module": null,
+      "name": "quiet",
+      "opaque": false,
+      "position": "main.bnt:30:10",
+      "qualifiedName": "quiet",
+      "signature": "function quiet() -> Unit uses Console.Write",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

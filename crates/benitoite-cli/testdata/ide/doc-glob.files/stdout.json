@@ -1,0 +1,104 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDoc",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 2,
+    "truncated": false
+  },
+  "results": [
+    {
+      "members": null,
+      "module": null,
+      "query": "*total*",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Sums prices after tax.",
+        "effects": [],
+        "file": "Lib/Price.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 22,
+            "line": 9,
+            "offset": 261
+          },
+          "file": "Lib/Price.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 9,
+            "offset": 256
+          }
+        },
+        "module": "Lib.Price",
+        "name": "total",
+        "opaque": false,
+        "position": "Lib/Price.bnt:9:17",
+        "qualifiedName": "Lib.Price.total",
+        "signature": "public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer",
+        "visibility": "public"
+      }
+    },
+    {
+      "members": null,
+      "module": null,
+      "query": "String.*replace*",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Replaces every non-overlapping `old` in `s` with `new`, from the start.",
+        "effects": [],
+        "file": "Benitoite/String.bnt",
+        "kind": "builtinFunction",
+        "location": {
+          "end": {
+            "column": 24,
+            "line": 75,
+            "offset": 3205
+          },
+          "file": "Benitoite/String.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 75,
+            "offset": 3198
+          }
+        },
+        "module": "Benitoite.String",
+        "name": "replace",
+        "opaque": false,
+        "position": "Benitoite/String.bnt:75:17",
+        "qualifiedName": "Benitoite.String.replace",
+        "signature": "public function replace(s: String, old: String, new: String) -> String",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

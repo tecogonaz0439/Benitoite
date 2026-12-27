@@ -1,0 +1,10 @@
+//! Price calculations.
+
+/// Adds tax to a price. `rate` is a percentage.
+public function withTax(price: Integer, rate: Integer) -> Integer
+  return price + price * rate div 100
+end function
+
+public function broken() -> Integer
+  return "text"
+end function

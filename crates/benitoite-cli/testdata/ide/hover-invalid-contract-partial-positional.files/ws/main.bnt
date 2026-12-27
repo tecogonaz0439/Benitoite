@@ -1,0 +1,7 @@
+function add(a: Integer, b: Integer) -> Integer
+  return a + b
+end function
+
+function main() -> Unit
+  bind f <- add(1, _)
+end function

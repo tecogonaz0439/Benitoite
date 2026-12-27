@@ -1,0 +1,124 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0401",
+      "helps": [],
+      "kind": "check",
+      "message": "mismatched types",
+      "notes": [
+        "the returned value must match the declared return type"
+      ],
+      "primary": {
+        "end": {
+          "column": 16,
+          "line": 2,
+          "offset": 48
+        },
+        "file": "Lib/Bad.bnt",
+        "label": "expected `Integer`, found `String`",
+        "start": {
+          "column": 10,
+          "line": 2,
+          "offset": 42
+        }
+      },
+      "secondary": [
+        {
+          "end": {
+            "column": 33,
+            "line": 1,
+            "offset": 32
+          },
+          "file": "Lib/Bad.bnt",
+          "label": "expected because of this",
+          "start": {
+            "column": 26,
+            "line": 1,
+            "offset": 25
+          }
+        }
+      ],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [
+        "`benitoite ide diagnostics` shows the errors; fix them and run `ide rename` again"
+      ],
+      "kind": "checkStopped",
+      "location": {
+        "end": {
+          "column": 15,
+          "line": 3,
+          "offset": 54
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 3,
+          "offset": 49
+        }
+      },
+      "message": "the workspace has errors, so the rename is not checked after rewriting and cannot be applied",
+      "position": "main.bnt:3:10",
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "checkError",
+  "summary": null,
+  "target": {
+    "input": "first",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [],
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 15,
+          "line": 3,
+          "offset": 54
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 3,
+          "offset": 49
+        }
+      },
+      "module": null,
+      "name": "first",
+      "opaque": false,
+      "position": "main.bnt:3:10",
+      "qualifiedName": "first",
+      "signature": "function first() -> Integer",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "typecheck"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

@@ -1,0 +1,7 @@
+lambda  main.bnt:46:13
+  declared: Console.Write
+
+  Console.Write
+    main.bnt:46:56  Benitoite.Unofficial.IO.Console.writeLine  (operation of Console.Write)
+        46 |   bind g <- lambda() -> Unit uses Console.Write return Console.writeLine("a") end lambda
+           |                                                        ^^^^^^^^^^^^^^^^^

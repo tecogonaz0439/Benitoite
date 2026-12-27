@@ -1,0 +1,19 @@
+warning[W0401]: this divides by zero
+  --> Lib/Calc.bnt:2:20
+   |
+ 2 |   return value div 0
+   |                    ^ the divisor is always 0
+
+warning[W0401]: this divides by zero
+  --> Lib/Calc.bnt:6:20
+   |
+ 6 |   return value div 0
+   |                    ^ the divisor is always 0
+
+warning[W0401]: this divides by zero
+  --> tools/report.bnt:2:19
+   |
+ 2 |   bind _ <- 1 div 0
+   |                   ^ the divisor is always 0
+
+diagnostics: 0 errors, 3 warnings

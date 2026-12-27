@@ -1,0 +1,111 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideSearchType",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 2,
+    "truncated": false
+  },
+  "results": [
+    {
+      "match": {
+        "kind": "exact",
+        "reordered": false,
+        "substitution": []
+      },
+      "score": 2203318222848,
+      "signature": "Circle(Integer)",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": null,
+        "file": "Lib/Kit.bnt",
+        "kind": "constructor",
+        "location": {
+          "end": {
+            "column": 9,
+            "line": 14,
+            "offset": 247
+          },
+          "file": "Lib/Kit.bnt",
+          "label": "",
+          "start": {
+            "column": 3,
+            "line": 14,
+            "offset": 241
+          }
+        },
+        "module": "Lib.Kit",
+        "name": "Circle",
+        "opaque": false,
+        "position": "Lib/Kit.bnt:14:3",
+        "qualifiedName": "Lib.Kit.Shape.Circle",
+        "signature": "Circle(Integer)",
+        "visibility": "public"
+      }
+    },
+    {
+      "match": {
+        "kind": "exact",
+        "reordered": false,
+        "substitution": []
+      },
+      "score": 2203318222848,
+      "signature": "Square(Integer)",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": null,
+        "file": "Lib/Kit.bnt",
+        "kind": "constructor",
+        "location": {
+          "end": {
+            "column": 9,
+            "line": 15,
+            "offset": 265
+          },
+          "file": "Lib/Kit.bnt",
+          "label": "",
+          "start": {
+            "column": 3,
+            "line": 15,
+            "offset": 259
+          }
+        },
+        "module": "Lib.Kit",
+        "name": "Square",
+        "opaque": false,
+        "position": "Lib/Kit.bnt:15:3",
+        "qualifiedName": "Lib.Kit.Shape.Square",
+        "signature": "Square(Integer)",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "function(Integer) -> Shape",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

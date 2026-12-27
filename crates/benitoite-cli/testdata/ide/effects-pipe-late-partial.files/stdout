@@ -1,0 +1,12 @@
+function Lib.Late.latePipe  Lib/Late.bnt:17:17
+  declared: Console.Write, Lib.Late.Num
+
+  Console.Write
+    Lib/Late.bnt:18:3  (call)  (call)
+        18 |   1 |> make(n: 1)(value: _, extra: num())
+           |   ^^^^^^^^^^^^^^^
+
+  Lib.Late.Num
+    Lib/Late.bnt:18:36  Lib.Late.Num.num  (operation of Lib.Late.Num)
+        18 |   1 |> make(n: 1)(value: _, extra: num())
+           |                                    ^^^
