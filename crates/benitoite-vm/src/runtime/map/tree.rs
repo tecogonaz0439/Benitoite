@@ -150,6 +150,7 @@ impl TreeKind {
             right,
         })
     }
+    #[cfg(not(feature = "heap-safe"))]
     fn make<'e>(
         self,
         ctx: &mut ValueCtx<'e>,
@@ -177,6 +178,47 @@ impl TreeKind {
         );
         Ok(result)
     }
+    #[cfg(feature = "heap-safe")]
+    fn make<'e>(
+        self,
+        ctx: &mut ValueCtx<'e>,
+        n: Node<'e>,
+        left: Value<'e>,
+        right: Value<'e>,
+    ) -> Result<Value<'e>, Stop> {
+        let l = self.len(ctx, left)?;
+        let r = self.len(ctx, right)?;
+        self.make_sized(ctx, n, (left, l), (right, r))
+    }
+    // 長さを調べた子とその長さを対にして渡す。回転で子が変わる場合は make で調べ直す。
+    #[cfg(feature = "heap-safe")]
+    fn make_sized<'e>(
+        self,
+        ctx: &mut ValueCtx<'e>,
+        n: Node<'e>,
+        (left, l): (Value<'e>, u32),
+        (right, r): (Value<'e>, u32),
+    ) -> Result<Value<'e>, Stop> {
+        debug_assert_eq!(self.len(ctx, left), Ok(l));
+        debug_assert_eq!(self.len(ctx, right), Ok(r));
+        let count = l
+            .checked_add(r)
+            .and_then(|n| n.checked_add(1))
+            .ok_or_else(invalid)?;
+        let lw = u64::from(l).saturating_add(1);
+        let rw = u64::from(r).saturating_add(1);
+        debug_assert!(DELTA.saturating_mul(lw) >= rw && DELTA.saturating_mul(rw) >= lw);
+        let result = match self {
+            Self::Map => ctx.alloc_fields(self.kind(), count, &[n.key, n.value, left, right])?,
+            Self::Set => ctx.alloc_fields(self.kind(), count, &[n.key, left, right])?,
+        };
+        debug_assert_eq!(ctx.fields_header(result), Some((self.kind(), count)));
+        debug_assert_eq!(
+            u64::from(count),
+            u64::from(l).saturating_add(u64::from(r)).saturating_add(1)
+        );
+        Ok(result)
+    }
     // 重み size + 1 の原型の条件で回転する。一重の判定は厳密な < とする
     // （設計書 02-08「Value representation」。Hirai・Yamamoto 2011（JFP 21(3)）の 3.4 節の原型の条件）。
     fn balance<'e>(
@@ -186,7 +228,16 @@ impl TreeKind {
         left: Value<'e>,
         right: Value<'e>,
     ) -> Result<Value<'e>, Stop> {
+        #[cfg(feature = "heap-safe")]
+        let (l, r) = (self.len(ctx, left)?, self.len(ctx, right)?);
+        #[cfg(feature = "heap-safe")]
+        let (lw, rw) = (
+            u64::from(l).saturating_add(1),
+            u64::from(r).saturating_add(1),
+        );
+        #[cfg(not(feature = "heap-safe"))]
         let lw = self.weight(ctx, left)?;
+        #[cfg(not(feature = "heap-safe"))]
         let rw = self.weight(ctx, right)?;
         if rw > DELTA.saturating_mul(lw) {
             let r = self.node(ctx, right)?;
@@ -211,7 +262,14 @@ impl TreeKind {
                 self.make(ctx, middle, l, r)
             }
         } else {
-            self.make(ctx, n, left, right)
+            #[cfg(feature = "heap-safe")]
+            {
+                self.make_sized(ctx, n, (left, l), (right, r))
+            }
+            #[cfg(not(feature = "heap-safe"))]
+            {
+                self.make(ctx, n, left, right)
+            }
         }
     }
     // 重い側の内側を下り、帰りに Γ の判定で回転する。Hirai・Yamamoto 2011 の付属の
@@ -459,6 +517,70 @@ impl TreeKind {
         }
         results.pop().ok_or_else(invalid)
     }
+}
+
+// 無回転の境界と左右の一重・二重回転では、作り直す節の子がそれぞれ異なる
+// （設計書 02-08「Value representation」）。
+#[cfg(all(test, feature = "heap-safe"))]
+#[test]
+fn balance_counts_children_after_rotations_and_rejects_overflow() -> Result<(), Stop> {
+    use crate::runtime::heap::{Heap, HeapConfig};
+    let mut heap = Heap::new(HeapConfig::default());
+    heap.epoch(|ctx| {
+        for kind in [TreeKind::Map, TreeKind::Set] {
+            let empty = kind.empty();
+            let node = |key| Node {
+                key: Value::Int(key),
+                value: Value::Unit,
+                left: empty,
+                right: empty,
+            };
+            for sign in [1, -1] {
+                let sides = |a, b| if sign == 1 { (a, b) } else { (b, a) };
+                let range = |lo, hi| {
+                    let mut pairs: Vec<_> = (lo..hi)
+                        .map(|i| (Value::Int(sign * i), Value::Unit))
+                        .collect();
+                    if sign < 0 {
+                        pairs.reverse();
+                    }
+                    pairs
+                };
+                // Δ の等号では回さない。内側の重みが外側のちょうど Γ 倍なら二重に回す。
+                // 2 要素の内側の木では、昇順で後の鍵（2 または −1）が根になる。
+                let middle = if sign == 1 { 2 } else { 1 };
+                for (inner, outer, expected) in [(1, 0, 0), (1, 1, 2), (2, 0, middle), (3, 1, 2)] {
+                    let a = kind.build_sorted(ctx, &range(1, inner + 1))?;
+                    let b = kind.build_sorted(ctx, &range(inner + 2, inner + outer + 2))?;
+                    let (left, right) = sides(a, b);
+                    let heavy = kind.make(ctx, node(sign * (inner + 1)), left, right)?;
+                    let (left, right) = sides(empty, heavy);
+                    let result = kind.balance(ctx, node(0), left, right)?;
+                    assert_eq!(kind.node(ctx, result)?.key.as_int(), Some(sign * expected));
+                    assert_eq!(i64::from(kind.len(ctx, result)?), inner + outer + 2);
+                    for (key, _) in range(0, inner + outer + 2) {
+                        assert!(kind.find(ctx, result, key)?.is_some());
+                    }
+                }
+            }
+            for (left, right) in [(empty, Value::Unit), (Value::Unit, empty)] {
+                assert_eq!(
+                    kind.balance(ctx, node(0), left, right).err(),
+                    Some(invalid())
+                );
+            }
+        }
+        let set = TreeKind::Set;
+        let empty = set.empty();
+        let fields = [Value::Int(0), empty, empty];
+        let large = ctx.alloc_fields(set.kind(), 1 << 31, &fields)?;
+        let smaller = ctx.alloc_fields(set.kind(), (1 << 31) - 1, &fields)?;
+        let n = set.node(ctx, large)?;
+        for right in [smaller, large] {
+            assert_eq!(set.balance(ctx, n, large, right).err(), Some(invalid()));
+        }
+        Ok(())
+    })
 }
 
 // 中順の位置だけを保存し、木全体の写しを持たない。
