@@ -191,10 +191,10 @@ pub(super) fn expr(ctx: &mut Body<'_, '_>, e: &RecordExpr) -> ITy {
             // 欄の値は、構築子の呼び出しの引数と同じく、値を新しい変数へ束縛する位置で
             // ある。書いた順に文脈へ積み、値の式の欄だけを関係の型のスロットにする
             // （設計書 02-05「Generating refinement obligations」）。
-            let user_module = decides_refinements_in(ctx);
+            let decides = decides_refinements_in(ctx);
             let slot_index = u32::try_from(i).ok();
             let declared_ty = declared_fields.as_ref().and_then(|types| types.get(i));
-            let candidate = (user_module
+            let candidate = (decides
                 && !duplicate
                 && ctx.value_context.is_some()
                 && slot_index.is_some())
@@ -202,7 +202,7 @@ pub(super) fn expr(ctx: &mut Body<'_, '_>, e: &RecordExpr) -> ITy {
                 super::refine_value::value_candidate_for(ctx, &f.value, declared_ty.or(Some(p)))
             })
             .flatten();
-            if user_module
+            if decides
                 && !duplicate
                 && ctx.value_context.is_some()
                 && let Some(index) = slot_index

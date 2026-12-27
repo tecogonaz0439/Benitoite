@@ -218,10 +218,12 @@ fn repeated_constant_uses(n: usize) -> String {
 // 上限と比べるのは、同じimportと同じ呼び出しを持つconst 1個の入力との確保の差である。
 // 読み込んだ標準ライブラリの本体の検査と篩の義務の判定の費用は連鎖の長さによらず、
 // 標準ライブラリの本体が変わるたびに動くので、差から除く（設計書 07-02「Performance gate」）。
-// 一度だけの初期化の確保も、先に測る短い入力の側に入って差から消える。
+// 一度だけの初期化の確保は短い入力の側だけに入り、差を小さく見積もらせるので、
+// 測る前に同じ短い入力を一度検査して済ませる。
 #[test]
 fn long_constant_chain_has_bounded_check_allocations() {
     let _measurement = MEASUREMENT.lock().unwrap();
+    drop(check_allocated_bytes("chain.bnt", &constant_chain(1)));
     let (short, checked) = check_allocated_bytes("chain.bnt", &constant_chain(1));
     let errors: Vec<_> = checked
         .diagnostics
@@ -251,7 +253,11 @@ fn long_constant_chain_has_bounded_check_allocations() {
     );
     // ソースの読み込み・名前解決・型検査の全確保の和の差に対する上限であり、64 MiBの評価予算とは別。
     assert!(
-        long.saturating_sub(short) < 512 * 1024 * 1024,
+        long >= short,
+        "the long input allocated less: {long} < {short}"
+    );
+    assert!(
+        long - short < 512 * 1024 * 1024,
         "quadratic allocation regression: {long} - {short}"
     );
 }
@@ -259,12 +265,16 @@ fn long_constant_chain_has_bounded_check_allocations() {
 // 関門: 同じ由来を持つ診断が連鎖全体の走査を繰り返す退行を総確保で検出する。
 // 単発の長い連鎖では診断数との積を捕まえられない。公開checkと既存の計数器を使う。
 // 上限と比べるのは、同じimportと同じ1000件の診断を持つconst 1個の入力との確保の差である
-// （理由は一つ前の関門と同じ。設計書 07-02「Performance gate」）。差は上限の半分に満たないので、
+// （理由と測る前の一度の検査は一つ前の関門と同じ。設計書 07-02「Performance gate」）。差は上限の半分に満たないので、
 // 総確保を比べていたときより感度が低い。診断とconstの組ごとに数十バイトより小さい確保が増える
 // 退行は、この関門では捕まえない。
 #[test]
 fn repeated_constant_diagnostics_share_bounded_origin_work() {
     let _measurement = MEASUREMENT.lock().unwrap();
+    drop(check_allocated_bytes(
+        "repeated.bnt",
+        &repeated_constant_uses(1),
+    ));
     let (short, checked) = check_allocated_bytes("repeated.bnt", &repeated_constant_uses(1));
     let errors: Vec<_> = checked
         .diagnostics
@@ -297,7 +307,11 @@ fn repeated_constant_diagnostics_share_bounded_origin_work() {
         }
     }
     assert!(
-        long.saturating_sub(short) < 256 * 1024 * 1024,
+        long >= short,
+        "the long input allocated less: {long} < {short}"
+    );
+    assert!(
+        long - short < 256 * 1024 * 1024,
         "repeated origin traversal regression: {long} - {short}"
     );
 }

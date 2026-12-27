@@ -4689,64 +4689,6 @@ impl Surface<'_> {
         Ok(())
     }
 
-    /// 明示した束縛型から、結果を動的に検査する型実引数を具体化する。
-    fn complete_refinement_check(
-        &mut self,
-        bind: &a::BindStmt,
-        expr: &mut Value,
-    ) -> Result<(), String> {
-        if bind.ty.is_none() {
-            return Ok(());
-        }
-        let a::Expr::Call(call) = &bind.value else {
-            return Ok(());
-        };
-        let a::Expr::Name(name) = call.callee.as_ref() else {
-            return Ok(());
-        };
-        if self.p.resolved.stdlib("Benitoite.Refinement.check") != Some(self.reference(name.id)?) {
-            return Ok(());
-        }
-        let Ty::Con(TyCon::Adt(owner), args, _) = self.expression_ty(bind.id)? else {
-            return Ok(());
-        };
-        if self.p.resolved.stdlib("Benitoite.Result.Result") != Some(owner) {
-            return Ok(());
-        }
-        let [success @ Ty::Refined(target), _] = args.as_slice() else {
-            return Ok(());
-        };
-        let type_args = self
-            .p
-            .types
-            .type_args
-            .get(call.callee.id())
-            .required("Refinement.check type arguments")?;
-        let [TypeArg::Ty(input), TypeArg::Ty(inferred)] = type_args.tys.as_slice() else {
-            return Err("invalid Refinement.check type arguments".to_string());
-        };
-        if input != inferred || inferred != target.base() {
-            return Ok(());
-        }
-        // 本番では基の型どうしの検査を Ok に脱糖する。Lean の引数検査では、
-        // Ok に渡すレコードが篩付きの成功型を満たすことを確かめる。
-        let ty = self.annotation_ty(success)?;
-        let value = if self.record_origins {
-            expr.get_mut("expr").required("interval expression")?
-        } else {
-            expr
-        };
-        let callee = value
-            .get_mut("call")
-            .and_then(|call| call.get_mut("callee"))
-            .and_then(|callee| callee.get_mut("primName"))
-            .required("Refinement.check callee material")?;
-        require_eq!(json_field(callee, "name")?, &json!("Refinement.check"));
-        set_json_field(callee, "tys", json!([ty, ty]))?;
-
-        Ok(())
-    }
-
     #[inline(never)]
     fn annotate_partial_call(
         &mut self,
@@ -4965,7 +4907,6 @@ impl Surface<'_> {
                     return Ok(tagged("builderBind", json!({"kind":kind,"rest":rest})));
                 }
                 let mut expr = self.expr(&b.value, env)?;
-                self.complete_refinement_check(b, &mut expr)?;
                 self.complete_generator_binding(b, &mut expr)?;
                 if self.record_origins {
                     self.prepare_interval_binding_type(b)?;
