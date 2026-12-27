@@ -808,18 +808,25 @@ fn stale_key_fault_precedes_invalid_key_stop() {
     use crate::runtime::{Stop, map};
     let mut heap = Heap::new(HeapConfig::default());
     let old = stale_string_slot(&mut heap);
+    let invalid = Stop::Internal("invalid ordered collection or key".into());
+    heap.epoch(|ctx| {
+        let text = ctx.alloc_str("old", "test").unwrap();
+        let cell = ctx.alloc_cell(Value::Unit);
+        let stale = super::retime(old.raw().0, Epoch::new());
+        assert!(ctx.take_fault_in_epoch().is_none());
+        for other in [Value::Int(0), text, Value::Float(0.0), cell] {
+            for (a, b) in [(other, stale), (stale, other)] {
+                let result = map::compare_keys(ctx, a, b);
+                let fault = ctx.take_fault_in_epoch().unwrap();
+                assert_eq!(fault.kind, HeapFaultKind::StaleReference);
+                assert!(ctx.take_fault_in_epoch().is_none());
+                assert_eq!(result, Err(invalid.clone()));
+            }
+        }
+    });
     let before = heap.stats().allocations;
     heap.epoch(|ctx| {
         let stale = super::retime(old.raw().0, Epoch::new());
-        let int = Value::Int(0);
-        let invalid = Stop::Internal("invalid ordered collection or key".into());
-        for (a, b) in [(int, stale), (stale, int)] {
-            let result = map::compare_keys(ctx, a, b);
-            let fault = ctx.take_fault_in_epoch().unwrap();
-            assert_eq!(fault.kind, HeapFaultKind::StaleReference);
-            assert!(ctx.take_fault_in_epoch().is_none());
-            assert_eq!(result, Err(invalid.clone()));
-        }
         let result = map::map_insert(ctx, Value::EmptyMap, stale, Value::Unit, "test");
         assert_eq!(result.unwrap_err(), invalid);
     });
