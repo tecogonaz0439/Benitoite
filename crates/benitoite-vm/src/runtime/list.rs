@@ -821,35 +821,56 @@ mod tests {
         });
     }
 
-    // 根の最初の葉を一部隠したまま、満杯の末尾を既存の根に加える。
+    // 根の先頭を最大 1023 要素隠したまま、満杯の末尾を既存の根に加える。
     // 根の大きさと先頭のずれを各版で確かめる（設計書 03-06「Internal representation of List」）。
     #[cfg(feature = "heap-safe")]
     #[test]
     fn rooted_shifted_tail_append_keeps_the_root_and_previous_versions() {
         let mut heap = Heap::new(HeapConfig::default());
         heap.epoch(|ctx| {
-            let values: Vec<_> = (0..63).map(Value::Int).collect();
-            let original = from_values(ctx, &values, "list").unwrap();
-            for (shifted, start) in [
-                (tail(ctx, original).unwrap().unwrap(), 1),
-                (slice(ctx, original, 31, 63).unwrap(), 31),
-            ] {
-                let full = append(ctx, shifted, Value::Int(63), "append").unwrap();
-                let next = append(ctx, full, Value::Int(64), "append").unwrap();
-                for (list, end, root_size, leaf_size) in
-                    [(shifted, 63, 32, 31), (full, 64, 32, 32), (next, 65, 64, 1)]
-                {
-                    let (root, leaf, skip) = parts(ctx, list, len(ctx, list).unwrap()).unwrap();
+            for (count, start, size, shift) in
+                [(63, 1, 32, 0), (63, 31, 32, 0), (1055, 1023, 1024, 5)]
+            {
+                let values: Vec<_> = (0..i64::from(count)).map(Value::Int).collect();
+                let original = from_values(ctx, &values, "list").unwrap();
+                let shifted = if start == 1 {
+                    tail(ctx, original).unwrap().unwrap()
+                } else {
+                    slice(ctx, original, start, count).unwrap()
+                };
+                let full = append(ctx, shifted, Value::Int(i64::from(count)), "append").unwrap();
+                let next = append(ctx, full, Value::Int(i64::from(count + 1)), "append").unwrap();
+                for (list, end, root_size, root_shift, leaf_size) in [
+                    (shifted, count, size, shift, 31),
+                    (full, count + 1, size, shift, 32),
+                    (next, count + 2, size + 32, shift + 5, 1),
+                ] {
+                    let length = len(ctx, list).unwrap();
+                    let (root, leaf, skip) = parts(ctx, list, length).unwrap();
+                    let root = root.unwrap();
                     assert_eq!(
-                        (root.unwrap().size, leaf.size, skip),
-                        (root_size, leaf_size, start)
+                        (root.size, root.shift, leaf.size, skip),
+                        (root_size, root_shift, leaf_size, start)
                     );
-                    assert_eq!(ints(ctx, list), (i64::from(start)..end).collect::<Vec<_>>());
+                    let boundary = root_size - start;
+                    for i in [0, boundary - 1, boundary, length - 1] {
+                        assert_eq!(
+                            get(ctx, list, i).unwrap().unwrap().as_int(),
+                            Some(i64::from(start + i))
+                        );
+                    }
+                    assert_eq!(
+                        ints(ctx, list),
+                        (i64::from(start)..i64::from(end)).collect::<Vec<_>>()
+                    );
                     assert_valid_tree(ctx, list);
                 }
+                assert_eq!(
+                    ints(ctx, original),
+                    (0..i64::from(count)).collect::<Vec<_>>()
+                );
+                assert_valid_tree(ctx, original);
             }
-            assert_eq!(ints(ctx, original), (0..63).collect::<Vec<_>>());
-            assert_valid_tree(ctx, original);
         });
     }
 

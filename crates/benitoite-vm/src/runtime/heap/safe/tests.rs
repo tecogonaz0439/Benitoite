@@ -1057,6 +1057,55 @@ fn stale_second_field_of_a_composite_key_is_rejected_on_either_side() {
     });
 }
 
+// 第 2 欄の 1 欄構成子は生かし、作業列から取り出して比べるときにだけ
+// 古い孫を検出する。第 1 欄で順序が決まるときは孫を読まない（H4・H5）。
+#[test]
+fn stale_grandchild_in_a_pending_key_is_rejected_on_either_side() {
+    use crate::runtime::{Stop, map};
+    use std::cmp::Ordering;
+
+    let mut heap = Heap::new(HeapConfig::default());
+    let (child, a, b, different) = heap.epoch(|ctx| {
+        let old = ctx.alloc_str("text", "test").unwrap();
+        let text = ctx.alloc_str("text", "test").unwrap();
+        let inner_old = ctx.alloc_fields(FieldsKind::Ctor, 0, &[old]).unwrap();
+        let inner_live = ctx.alloc_fields(FieldsKind::Ctor, 0, &[text]).unwrap();
+        let mut pair = |first, second| {
+            ctx.alloc_fields(FieldsKind::Ctor, 0, &[Value::Int(first), second])
+                .unwrap()
+        };
+        let a = pair(1, inner_old);
+        let b = pair(1, inner_live);
+        let different = pair(2, inner_live);
+        assert_eq!(map::compare_keys(ctx, a, b), Ok(Ordering::Equal));
+        (
+            ctx.new_slot(old),
+            ctx.new_slot(a),
+            ctx.new_slot(b),
+            ctx.new_slot(different),
+        )
+    });
+    heap.free_object(child.raw().0.as_obj().unwrap()).unwrap();
+    heap.epoch(|ctx| {
+        let (x, y, z) = (ctx.load(&a), ctx.load(&b), ctx.load(&different));
+        assert_eq!(map::compare_keys(ctx, x, z), Ok(Ordering::Less));
+        assert_eq!(map::compare_keys(ctx, z, x), Ok(Ordering::Greater));
+        assert!(ctx.take_fault_in_epoch().is_none());
+        for (left, right) in [(x, y), (y, x)] {
+            assert_eq!(
+                map::compare_keys(ctx, left, right),
+                Err(Stop::Internal("invalid ordered collection or key".into()))
+            );
+            assert_eq!(
+                ctx.take_fault_in_epoch().unwrap().kind,
+                HeapFaultKind::StaleReference
+            );
+            assert!(ctx.take_fault_in_epoch().is_none());
+        }
+        ctx.discard(vec![child, a, b, different]);
+    });
+}
+
 // 同じ木同士でも、解放済みの鍵を読まずに等しいと判定してはならない。
 #[test]
 fn equality_detects_a_freed_map_or_set_key() {
