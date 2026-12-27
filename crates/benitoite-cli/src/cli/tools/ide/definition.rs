@@ -3,19 +3,21 @@
 //!
 //! 既定は宣言の全体で、40 行を超える宣言は始めの 20 行と終わりの行を示して間を省く。標準ライブラリと
 //! 依存のパッケージの宣言は `readOnly: true` とし、ソースに宣言の無い名前は `source: null` とする
-//! （テキストの形式は、シグネチャがあれば `doc` と同じシグネチャを示す）。
+//! （テキストの形式は、`doc` と同じくシグネチャと説明を示す）。構築器の型と専用の操作は
+//! 束縛を持たないので、名前の段と組み込みの契約から記号を作る。
 
 use benitoite_core::base::Source;
-use benitoite_core::ide::Status;
+use benitoite_core::ide::builder::{builder_at, builder_named, builder_program, builder_symbol};
 use benitoite_core::ide::hover::file_program;
-use benitoite_core::ide::query::{declaration_range, symbol};
+use benitoite_core::ide::query::{Symbol, declaration_range, symbol};
 use benitoite_core::ide::target::{self, TargetSpec};
+use benitoite_core::ide::{MessageKind, Status};
 use serde_json::{Value, json};
 
 use crate::cli::CliEnv;
 
 use super::args::{Format, IdeArgs, Operation};
-use super::query;
+use super::query::{self, Checked, TargetFailure};
 use super::report::{self, Report};
 use super::text;
 
@@ -41,24 +43,34 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
         Ok(checked) => checked,
         Err(code) => return code,
     };
-    let target = match checked.target(&env.working_directory, &written) {
-        Ok(target) => target,
-        Err(failure) => {
-            return query::write_failure(args, env, kind, &checked, &written, *failure);
-        }
-    };
-    let Some(found) = symbol(&checked.snapshots, &target.candidate) else {
-        return query::write_query_error(
-            args,
-            env,
-            kind,
-            &checked,
-            &written,
-            benitoite_core::ide::Message::new(
-                benitoite_core::ide::MessageKind::NotFound,
-                text::NOT_FOUND.replace("{target}", &written),
-            ),
-        );
+    // 構築器の型と専用の操作は束縛を持たないので、宣言の引き当ての前（位置の形）か、見つからなかった後
+    // （名前の形）に見分ける
+    let found = match builder_position(&checked, env, &written) {
+        Some(found) => found,
+        None => match checked.target(&env.working_directory, &written) {
+            Ok(target) => {
+                let Some(found) = symbol(&checked.snapshots, &target.candidate) else {
+                    return query::write_query_error(
+                        args,
+                        env,
+                        kind,
+                        &checked,
+                        &written,
+                        benitoite_core::ide::Message::new(
+                            MessageKind::NotFound,
+                            text::NOT_FOUND.replace("{target}", &written),
+                        ),
+                    );
+                };
+                found
+            }
+            Err(failure) => match builder_by_name(&checked, &written, &failure) {
+                Some(found) => found,
+                None => {
+                    return query::write_failure(args, env, kind, &checked, &written, *failure);
+                }
+            },
+        },
     };
     let context = args
         .values
@@ -154,13 +166,23 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
                         benitoite_core::diag::render::escape_terminal_controls(text)
                     ));
                 }
-            } else if let Some(signature) = &found.signature {
-                // ソースに宣言の無い名前（構築器の操作と `Failure.raise`）は、`doc` と同じシグネチャを示す
-                for line in signature.lines() {
-                    out.push_str(&format!(
-                        "  {}\n",
-                        benitoite_core::diag::render::escape_terminal_controls(line)
-                    ));
+            } else {
+                // ソースに宣言の無い名前（数値型・構築器の型と操作・`Failure.raise`）は、`doc` と同じく
+                // シグネチャと説明を示す（シグネチャがエフェクトを含むので、エフェクトの行は出さない）
+                let lines = found
+                    .signature
+                    .iter()
+                    .chain(&found.doc)
+                    .flat_map(|text| text.lines());
+                for line in lines {
+                    if line.is_empty() {
+                        out.push('\n');
+                    } else {
+                        out.push_str(&format!(
+                            "  {}\n",
+                            benitoite_core::diag::render::escape_terminal_controls(line)
+                        ));
+                    }
                 }
             }
             query::write_messages(env, &checked.messages());
@@ -172,6 +194,39 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
             }
         }
     }
+}
+
+/// 位置の形の対象（列あり）が構築器の型か専用の操作に当たれば、その記号（`definition` と `hover`）。
+pub(super) fn builder_position(checked: &Checked, env: &CliEnv, written: &str) -> Option<Symbol> {
+    let TargetSpec::Position {
+        path,
+        line,
+        column: Some(column),
+    } = target::parse(written)
+    else {
+        return None;
+    };
+    let (key, module_file) = super::hover::position_file(checked, env, &path, line, Some(column))?;
+    let (number, found) = builder_at(&checked.snapshots, &key, module_file, line, column)?;
+    Some(builder_symbol(number, found))
+}
+
+/// 名前の形の対象がワークスペースと標準ライブラリの宣言に見つからず、構築器の型か専用の操作の名前なら、
+/// その記号（`definition` と `hover`）。
+pub(super) fn builder_by_name(
+    checked: &Checked,
+    written: &str,
+    failure: &TargetFailure,
+) -> Option<Symbol> {
+    if failure.message.kind != MessageKind::NotFound {
+        return None;
+    }
+    let TargetSpec::Name { segments } = target::parse(written) else {
+        return None;
+    };
+    let found = builder_named(&segments)?;
+    let number = builder_program(&checked.snapshots, found)?;
+    Some(builder_symbol(number, found))
 }
 
 // 宣言の行 `first`〜`last` に前後の `context` 行を加え、`full` でなければ長い宣言の間を省く。

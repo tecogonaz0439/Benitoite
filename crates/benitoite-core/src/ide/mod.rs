@@ -5,6 +5,7 @@
 //! OS のファイルシステムには触れず、ワークスペースのファイルは `ModuleFs` を通して読む
 //! （設計書 02-01「Workspace crate layout」）。
 
+pub mod builder;
 pub mod declaration;
 pub mod diagnostics;
 pub mod doc;

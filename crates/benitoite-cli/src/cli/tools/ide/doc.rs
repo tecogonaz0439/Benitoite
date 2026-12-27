@@ -307,7 +307,7 @@ fn view(checked: &Checked, member: &Member) -> View {
                 .span
                 .and_then(|span| checked.position(found.snapshot, &found.file, span))
                 .map(|position| position.position())
-                .or_else(|| checked.display(found.snapshot, &found.file, None))
+                .or_else(|| checked.symbol_file(found))
                 .unwrap_or_else(|| text::NO_SOURCE.to_owned()),
             signature: found.signature.clone(),
             effects: found.effects.clone(),

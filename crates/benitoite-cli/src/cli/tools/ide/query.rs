@@ -116,6 +116,16 @@ impl Checked {
         })
     }
 
+    /// 記号のファイルの表示のパス。ソースの位置を持たない記号（型から作ったテスター）は、作った元の
+    /// 宣言の位置でファイルを引く（依存のパッケージのファイルの表示の名前は位置のファイルから取るため）。
+    pub fn symbol_file(&self, symbol: &Symbol) -> Option<String> {
+        self.display(
+            symbol.snapshot,
+            &symbol.file,
+            symbol.span.or(symbol.derived_from),
+        )
+    }
+
     /// 記号の JSON（`{name, qualifiedName, kind, module, file, visibility, opaque, location, derivedFrom,
     /// position, signature, effects, doc}`）。
     pub fn symbol_value(&self, symbol: &Symbol) -> Value {
@@ -130,7 +140,7 @@ impl Checked {
             "qualifiedName": symbol.names.qualified,
             "kind": symbol.kind,
             "module": symbol.names.module,
-            "file": self.display(symbol.snapshot, &symbol.file, symbol.span),
+            "file": self.symbol_file(symbol),
             "visibility": symbol.visibility.as_str(),
             "opaque": symbol.opaque,
             "location": location.as_ref().map(|location| report::location_value(location, "")),

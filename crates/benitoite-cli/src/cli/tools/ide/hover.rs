@@ -5,6 +5,7 @@
 //! `unknown` と示す。
 
 use benitoite_core::diag::render::escape_terminal_controls as escape;
+use benitoite_core::ide::builder::builder_hover;
 use benitoite_core::ide::hover::{
     Hover, HoverExpression, HoverType, expression_hover, file_program, name_site, symbol_hover,
 };
@@ -30,6 +31,11 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
         Ok(checked) => checked,
         Err(code) => return code,
     };
+    // 構築器の型と専用の操作は束縛を持たないので、名前から記号を作り、`doc` と同じシグネチャを示す
+    if let Some(found) = super::definition::builder_position(&checked, env, &written) {
+        let hover = builder_hover(found.clone());
+        return write(args, env, kind, &checked, &written, Some(&found), &hover);
+    }
     // 列を書いた位置の形で、位置が名前に当たらなければ、位置を覆う一番内側の式を示す
     let mut use_site = None;
     let mut position = None;
@@ -50,6 +56,10 @@ pub fn run(args: &IdeArgs, env: &CliEnv) -> u8 {
     let target = match checked.target(&env.working_directory, &written) {
         Ok(target) => target,
         Err(failure) => {
+            if let Some(found) = super::definition::builder_by_name(&checked, &written, &failure) {
+                let hover = builder_hover(found.clone());
+                return write(args, env, kind, &checked, &written, Some(&found), &hover);
+            }
             return query::write_failure(args, env, kind, &checked, &written, *failure);
         }
     };
@@ -198,7 +208,7 @@ fn symbol_position(checked: &Checked, found: &Symbol) -> String {
         .span
         .and_then(|span| checked.position(found.snapshot, &found.file, span))
         .map(|position| position.position())
-        .or_else(|| checked.display(found.snapshot, &found.file, None))
+        .or_else(|| checked.symbol_file(found))
         .unwrap_or_else(|| text::NO_SOURCE.to_owned())
 }
 
