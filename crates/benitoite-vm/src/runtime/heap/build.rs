@@ -89,3 +89,74 @@ impl StrBuf {
         self.buf
     }
 }
+
+#[cfg(all(test, feature = "heap-safe"))]
+mod tests {
+    use super::*;
+    use crate::runtime::heap::{Heap, HeapConfig};
+
+    // 構築器の余りを値の大きさに含めると、同じ内容でも確保量や回収の時点が変わる。
+    // 通常の文字列の確保と一つずつ照合する（設計書 02-09「Memory management」）。
+    #[test]
+    fn built_strings_charge_only_their_contents() -> Result<(), Stop> {
+        let config = HeapConfig {
+            trigger_min_bytes: 256,
+            ..HeapConfig::default()
+        };
+        let mut copied = Heap::new(config);
+        let mut built = Heap::new(config);
+        // 頭の32バイトを含めて最後の区分（4096バイト）に収まる場合と超える場合。
+        let boundary = "a".repeat(4096 - 32);
+        let larger = format!("{boundary}b");
+        for text in [
+            "", "a", "ab", "京", "🙂", "京ab", "京都", "京🙂", &boundary, &larger,
+        ] {
+            for spare in [false, true] {
+                let mut buf = StrBuf::new("test");
+                if spare {
+                    buf.buf.reserve(text.len() + 128);
+                } else {
+                    buf.buf.reserve_exact(text.len());
+                }
+                buf.push_str(text)?;
+                assert_eq!(buf.buf.len() < buf.buf.capacity(), spare);
+                copied.epoch(|ctx| ctx.alloc_str(text, "test").map(|_| ()))?;
+                built.epoch(|ctx| -> Result<(), Stop> {
+                    let value = ctx.alloc_str_buf(buf)?;
+                    assert_eq!(ctx.str(value), Some(text));
+                    Ok(())
+                })?;
+                assert_eq!(built.stats(), copied.stats());
+                assert_eq!(built.collect_requested(), copied.collect_requested());
+            }
+        }
+        assert!(built.take_fault().is_none());
+        assert!(copied.take_fault().is_none());
+        Ok(())
+    }
+
+    // 長さの判定だけでは、失敗した追加の前の内容が残ることを確かめられない。
+    #[test]
+    #[ignore = "long: 文字列の上限と同じ長さの入力を使う"]
+    fn rejected_append_preserves_the_built_string() -> Result<(), Stop> {
+        let mut buf = StrBuf::new("test");
+        buf.push_char('x')?;
+        let limit = usize::try_from(MAX_STRING_BYTES).unwrap_or(usize::MAX);
+        assert_eq!(
+            buf.push_str(&"a".repeat(limit)),
+            Err(Stop::Resource(ResourceError::ValueTooLarge {
+                function: "test",
+                size: MAX_STRING_BYTES + 1,
+                unit: SizeUnit::Bytes,
+                limit: MAX_STRING_BYTES,
+            }))
+        );
+        assert_eq!(buf.as_str(), "x");
+        let mut heap = Heap::new(HeapConfig::default());
+        heap.epoch(|ctx| {
+            let value = ctx.alloc_str_buf(buf)?;
+            assert_eq!(ctx.str(value), Some("x"));
+            Ok(())
+        })
+    }
+}

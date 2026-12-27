@@ -847,7 +847,14 @@ impl<'e> ValueCtx<'e> {
         }
     }
     pub fn alloc_str_buf(&mut self, buf: StrBuf) -> Result<Value<'e>, Stop> {
-        self.core.alloc_str(self.epoch, &buf.into_string())
+        #[cfg(feature = "heap-safe")]
+        {
+            self.core.alloc_str_owned(self.epoch, buf.into_string())
+        }
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            self.core.alloc_str(self.epoch, &buf.into_string())
+        }
     }
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]

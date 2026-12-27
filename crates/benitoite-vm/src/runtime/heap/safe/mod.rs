@@ -15,7 +15,7 @@
 //! H7・H8: Host の Rust の値は `HeapCore` と別の `HostStore` に置く。共有の参照は `&HostStore`、
 //!   可変の参照は `&mut HostStore` からだけ作る。`NoGcCtx` が `&mut HostStore` を持ち、`host_mut` の閉包へ渡す
 //!   `SlotOps`・`ValueCtx` は `HostStore` を持たない。`ObjRef` は `PhantomData<*const ()>` で `Send` でない。
-//! H12: 文字列の中身は `Box<str>` に置く。
+//! H12: 文字列の中身は `Box<str>` に置く。`alloc_str_owned` は検査済みの `String` を受け取る。
 //! O9: 生存対象の課金の合計は `current_bytes` と等しい。`commit`・`free_inner`・`recharge_host` だけが揃えて直す。
 //! 量の計算は今の内部の層と同じ式（頭 32 バイト、16 バイトへの切り上げ、大きさ別の区分）で行う。
 
@@ -84,6 +84,8 @@ enum Payload {
     Opaque(Box<dyn OpaqueData>),
     /// `HostStore` の中の位置
     Host(ObjAddr),
+    /// 1 欄なら別の箱を確保しない。種類・長さ・課金は他の欄列と同じ規則を使う。
+    Field1(Value<'static>),
 }
 
 struct Object {
@@ -426,6 +428,27 @@ impl HeapCore {
         let len = u32::try_from(text.len()).map_err(|_| size_overflow())?;
         self.allocate(epoch, ObjKind::Str, len, 0, Payload::Str(Box::from(text)))
     }
+    /// 容量が余ると `into_boxed_str` で縮小が必要になるため、その場合は従来どおり写す。
+    /// 課金にはどちらも文字列のバイト長を使う（設計書 02-09「Memory management」）。
+    // 容量が余るときは呼び出し元から直接 alloc_str に渡す。
+    #[cfg_attr(not(debug_assertions), inline(always))]
+    pub(super) fn alloc_str_owned<'e>(
+        &mut self,
+        epoch: Epoch<'e>,
+        text: String,
+    ) -> Result<Value<'e>, Stop> {
+        if text.len() != text.capacity() {
+            return self.alloc_str(epoch, &text);
+        }
+        let len = u32::try_from(text.len()).map_err(|_| size_overflow())?;
+        self.allocate(
+            epoch,
+            ObjKind::Str,
+            len,
+            0,
+            Payload::Str(text.into_boxed_str()),
+        )
+    }
     pub(super) fn alloc_str_parts<'e>(
         &mut self,
         epoch: Epoch<'e>,
@@ -607,7 +630,42 @@ impl HeapCore {
             Payload::Bytes(Box::from(bytes)),
         )
     }
+    #[inline]
     pub(super) fn alloc_fields<'e>(
+        &mut self,
+        epoch: Epoch<'e>,
+        kind: FieldsKind,
+        tag: u32,
+        items: &[Value<'e>],
+    ) -> Result<Value<'e>, Stop> {
+        if let [value] = items {
+            self.alloc_field1(epoch, kind, tag, *value)
+        } else {
+            self.alloc_fields_boxed(epoch, kind, tag, items)
+        }
+    }
+    fn alloc_field1<'e>(
+        &mut self,
+        epoch: Epoch<'e>,
+        kind: FieldsKind,
+        tag: u32,
+        value: Value<'e>,
+    ) -> Result<Value<'e>, Stop> {
+        if value.as_obj().is_some() && self.object(value).is_none() {
+            return Err(Stop::Internal("field refers to an invalid object".into()));
+        }
+        let len = 1_u32;
+        let charge = self.charge(ObjKind::Fields(kind), len, 0)?;
+        self.commit(
+            epoch,
+            charge,
+            ObjKind::Fields(kind),
+            len,
+            tag,
+            Payload::Field1(retime(value, Epoch::new())),
+        )
+    }
+    fn alloc_fields_boxed<'e>(
         &mut self,
         epoch: Epoch<'e>,
         kind: FieldsKind,
@@ -720,16 +778,17 @@ impl HeapCore {
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     fn field_of<'e>(&self, epoch: Epoch<'e>, object: &Object, i: u32) -> Option<Value<'e>> {
-        if let Payload::Fields(values) = &object.payload {
-            let raw = *values.get(usize::try_from(i).ok()?)?;
-            // 子も cell_get と同じく生存を確かめてから返す（H4・H5）。
-            if raw.as_obj().is_some() && self.object(raw).is_none() {
-                return None;
-            }
-            Some(retime(raw, epoch))
-        } else {
-            None
+        let raw = match (&object.payload, i) {
+            (Payload::Fields(values), index) => *values.get(usize::try_from(index).ok()?)?,
+            (Payload::Field1(value), 0) => *value,
+            // Payload に欄の列を表す変種を足すときは、ここにも腕を足す。
+            _ => return None,
+        };
+        // 子も cell_get と同じく生存を確かめてから返す（H4・H5）。
+        if raw.as_obj().is_some() && self.object(raw).is_none() {
+            return None;
         }
+        Some(retime(raw, epoch))
     }
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]

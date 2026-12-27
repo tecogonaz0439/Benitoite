@@ -1437,6 +1437,34 @@ end function
     }
 }
 
+// 定数の木を実行時に検索・更新する。基本鍵と組の中の文字列のどちらも、
+// 定数評価と同じ順でなければ正しい節をたどれない（設計書 02-07「Constant table」）。
+#[test]
+fn constant_string_keys_keep_their_order_during_updates() {
+    let program = compile(
+        r#"
+const words: Map[String, Integer] = Map.fromList([Pair("🙂", 3), Pair("京", 2), Pair("é", 1), Pair("", 0)])
+const pairs: Map[Pair[String, Integer], Integer] = Map.fromList([Pair(Pair("京都", 0), 3), Pair(Pair("京", 1), 2), Pair(Pair("京", 0), 1)])
+function main() -> Result[Unit, String]
+  bind m <- Map.set(m: words, k: "京都", value: 4)
+  bind n <- Map.set(m: pairs, k: Pair("京", 1), value: 5)
+  return if Map.keys(m) = ["", "é", "京", "京都", "🙂"] and Map.get(m: words, k: "🙂") = Option.Some(3) and Map.get(m: pairs, k: Pair("京", 1)) = Option.Some(2) and Map.toList(n) = [Pair(Pair("京", 0), 1), Pair(Pair("京", 1), 5), Pair(Pair("京都", 0), 3)] then
+    Result.Ok(())
+  else
+    Result.Error("string keys")
+  end if
+end function
+"#,
+    );
+    for mode in [ExecMode::Direct, ExecMode::Request] {
+        let end = run::run_program(&program, environment(mode, Arc::default()));
+        assert_eq!(end.end, EndKind::Returned, "{mode:?}: {end:?}");
+        assert_eq!(end.exit_code, 0, "{mode:?}: {end:?}");
+        assert!(end.main_error.is_none(), "{mode:?}: {end:?}");
+        assert!(end.reports.is_empty(), "{mode:?}: {end:?}");
+    }
+}
+
 // 関門: Trait の辞書を選び、Map・Set の Show・Semigroup・Monoid のソースを実行する契約。
 // 型検査を通すだけでは、鍵順の表示、右の値の優先、空の値、元の Decimal の鍵の保存を
 // 確かめられないため、公開の実行経路で出力と終了結果まで確かめる。
