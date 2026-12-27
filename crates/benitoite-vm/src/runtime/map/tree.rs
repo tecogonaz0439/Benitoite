@@ -60,6 +60,14 @@ impl<T: Copy, const N: usize> Path<T, N> {
         }
     }
 
+    fn len(&self) -> usize {
+        self.used.saturating_add(self.extra.len())
+    }
+
+    fn pop_above(&mut self, base: usize) -> Option<T> {
+        if self.len() > base { self.pop() } else { None }
+    }
+
     fn pop(&mut self) -> Option<T> {
         if let Some(value) = self.extra.pop() {
             return Some(value);
@@ -291,6 +299,90 @@ impl TreeKind {
     // Coq のスクリプト Balance.v の join と同じ形で、join_balanced（Δ = 3、Γ = 2）が
     // その平衡を示す。一方が空のとき Coq は insert を呼ぶ点が違う
     // （設計書 02-08「Value representation」）。
+    #[cfg(feature = "heap-safe")]
+    fn join<'e>(
+        self,
+        ctx: &mut ValueCtx<'e>,
+        pivot: Node<'e>,
+        left: Value<'e>,
+        right: Value<'e>,
+    ) -> Result<Value<'e>, Stop> {
+        self.join_with_path(ctx, pivot, left, right, &mut UpdatePath::new())
+    }
+    #[cfg(feature = "heap-safe")]
+    fn join_with_path<'e, const N: usize>(
+        self,
+        ctx: &mut ValueCtx<'e>,
+        pivot: Node<'e>,
+        mut left: Value<'e>,
+        mut right: Value<'e>,
+        path: &mut Path<(Node<'e>, bool), N>,
+    ) -> Result<Value<'e>, Stop> {
+        let base = path.len();
+        loop {
+            let lw = self.weight(ctx, left)?;
+            let rw = self.weight(ctx, right)?;
+            if lw > DELTA.saturating_mul(rw) {
+                let n = self.node(ctx, left)?;
+                path.push((n, true));
+                left = n.right;
+            } else if rw > DELTA.saturating_mul(lw) {
+                let n = self.node(ctx, right)?;
+                path.push((n, false));
+                right = n.left;
+            } else {
+                break;
+            }
+        }
+        let mut result = self.make(ctx, pivot, left, right)?;
+        while let Some((n, from_left)) = path.pop_above(base) {
+            result = if from_left {
+                self.balance(ctx, n, n.left, result)?
+            } else {
+                self.balance(ctx, n, result, n.right)?
+            };
+        }
+        Ok(result)
+    }
+    #[cfg(feature = "heap-safe")]
+    fn join2<'e>(
+        self,
+        ctx: &mut ValueCtx<'e>,
+        left: Value<'e>,
+        right: Value<'e>,
+    ) -> Result<Value<'e>, Stop> {
+        self.join2_with_path(ctx, left, right, &mut UpdatePath::new())
+    }
+    #[cfg(feature = "heap-safe")]
+    fn join2_with_path<'e, const N: usize>(
+        self,
+        ctx: &mut ValueCtx<'e>,
+        left: Value<'e>,
+        mut right: Value<'e>,
+        path: &mut Path<(Node<'e>, bool), N>,
+    ) -> Result<Value<'e>, Stop> {
+        if self.len(ctx, left)? == 0 {
+            return Ok(right);
+        }
+        if self.len(ctx, right)? == 0 {
+            return Ok(left);
+        }
+        let base = path.len();
+        let pivot = loop {
+            let n = self.node(ctx, right)?;
+            if self.len(ctx, n.left)? == 0 {
+                right = n.right;
+                break n;
+            }
+            path.push((n, false));
+            right = n.left;
+        };
+        while let Some((n, _)) = path.pop_above(base) {
+            right = self.balance(ctx, n, right, n.right)?;
+        }
+        self.join_with_path(ctx, pivot, left, right, path)
+    }
+    #[cfg(not(feature = "heap-safe"))]
     fn join<'e>(
         self,
         ctx: &mut ValueCtx<'e>,
@@ -324,6 +416,7 @@ impl TreeKind {
         }
         Ok(result)
     }
+    #[cfg(not(feature = "heap-safe"))]
     fn join2<'e>(
         self,
         ctx: &mut ValueCtx<'e>,
@@ -433,7 +526,14 @@ impl TreeKind {
             }
             let n = self.node(ctx, at)?;
             match compare_keys(ctx, key, n.key)? {
-                Ordering::Equal => break self.join2(ctx, n.left, n.right)?,
+                Ordering::Equal => {
+                    // 削除する節までの道と、右の子から最小の節までの道は元の木の
+                    // 一つの根から葉への道に収まる。深さの和は木の高さを超えない。
+                    #[cfg(feature = "heap-safe")]
+                    break self.join2_with_path(ctx, n.left, n.right, &mut path)?;
+                    #[cfg(not(feature = "heap-safe"))]
+                    break self.join2(ctx, n.left, n.right)?;
+                }
                 Ordering::Less => {
                     path.push((n, false));
                     at = n.left;
@@ -532,6 +632,105 @@ impl TreeKind {
         }
         results.pop().ok_or_else(invalid)
     }
+}
+
+// 削除と結合の道を深さ 65 まで調べる。全節を作ると数億件になるため、
+// 下らない兄弟は件数を持つ頭だけで代用する。下る側は実際の節を作り、
+// 帰りに作り直す各節の鍵と件数を Vec に保存した列と照らす。
+#[cfg(all(test, feature = "heap-safe"))]
+#[test]
+fn deletion_and_join_preserve_the_outer_path() -> Result<(), Stop> {
+    use crate::runtime::heap::{Heap, HeapConfig};
+    fn check<'e, const N: usize>(
+        ctx: &mut ValueCtx<'e>,
+        left: Value<'e>,
+        right: Value<'e>,
+        depth: usize,
+    ) -> Result<(), Stop> {
+        let set = TreeKind::Set;
+        let pivot = set.node(ctx, left)?;
+        let mut path = Path::<_, N>::new();
+        // 呼び手の節だけで境をまたぐ場合と、最小の取り出しで初めて超える場合。
+        for i in 0..depth {
+            path.push((
+                Node {
+                    key: Value::Int(i64::try_from(i).map_err(|_| invalid())?),
+                    ..pivot
+                },
+                true,
+            ));
+        }
+        let joined = set.join2_with_path(ctx, left, right, &mut path)?;
+        let direct = set.join_with_path(ctx, pivot, set.empty(), right, &mut path)?;
+        for tree in [joined, direct] {
+            assert_eq!(set.len(ctx, tree)?, set.len(ctx, right)?.saturating_add(1));
+            assert!(set.find(ctx, tree, pivot.key)?.is_some());
+            assert!(set.find(ctx, tree, Value::Int(1))?.is_some());
+        }
+        assert_eq!(path.len(), depth);
+        for i in (0..depth).rev() {
+            let (node, side) = path.pop().ok_or_else(invalid)?;
+            assert!(side);
+            assert_eq!(node.key.as_int(), i64::try_from(i).ok());
+        }
+        assert!(path.pop().is_none());
+        Ok(())
+    }
+    let mut heap = Heap::new(HeapConfig::default());
+    heap.epoch(|ctx| {
+        let set = TreeKind::Set;
+        let empty = set.empty();
+        let leaf = |i| (Value::Int(i), Value::Unit);
+        let left = set.build_sorted(ctx, &[leaf(-1)])?;
+        let mut right = set.build_sorted(ctx, &[leaf(1)])?;
+        let mut tree = set.build_sorted(ctx, &[leaf(-1), leaf(0), leaf(1), leaf(2), leaf(3)])?;
+        let mut model = Vec::new();
+        for depth in 0..=65 {
+            check::<2>(ctx, left, right, depth)?;
+            check::<32>(ctx, left, right, depth)?;
+            check::<0>(ctx, left, right, depth)?;
+            let mut at = set.remove(ctx, tree, Value::Int(1))?;
+            assert!(set.find(ctx, at, Value::Int(1))?.is_none());
+            assert!(set.find(ctx, tree, Value::Int(1))?.is_some());
+            for &(key, count) in model.iter().rev() {
+                let n = set.node(ctx, at)?;
+                assert_eq!(n.key.as_int(), Some(key));
+                assert_eq!(set.len(ctx, at)?, count);
+                at = n.left;
+            }
+            assert_eq!(set.len(ctx, at)?, 4);
+            if depth < 65 {
+                let key = i64::try_from(depth)
+                    .map_err(|_| invalid())?
+                    .saturating_mul(2)
+                    .saturating_add(10);
+                for t in [&mut tree, &mut right] {
+                    let weight = set.weight(ctx, *t)?;
+                    let size =
+                        u32::try_from(weight.saturating_add(1).div_ceil(3).saturating_sub(1))
+                            .map_err(|_| invalid())?;
+                    let sibling = if size == 0 {
+                        empty
+                    } else {
+                        ctx.alloc_fields(
+                            FieldsKind::SetNode,
+                            size,
+                            &[Value::Int(key.saturating_add(1)), empty, empty],
+                        )?
+                    };
+                    let pivot = Node {
+                        key: Value::Int(key),
+                        value: Value::Unit,
+                        left: *t,
+                        right: sibling,
+                    };
+                    *t = set.make(ctx, pivot, *t, sibling)?;
+                }
+                model.push((key, set.len(ctx, tree)?.saturating_sub(1)));
+            }
+        }
+        Ok(())
+    })
 }
 
 // 無回転の境界と左右の一重・二重回転では、作り直す節の子がそれぞれ異なる
