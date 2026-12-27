@@ -26,6 +26,81 @@ pub(super) struct Node<'e> {
     right: Value<'e>,
 }
 
+// 更新の帰りにたどる節を逆順に取り出す。32 は木の高さの上限ではない。
+// slots の先頭 used 個に extra を続けた列が、まだ戻っていない道筋になる
+// （設計書 03-06「Map and Set (first release)」）。
+#[cfg(feature = "heap-safe")]
+type UpdatePath<T> = Path<T, 32>;
+#[cfg(not(feature = "heap-safe"))]
+type UpdatePath<T> = Vec<T>;
+
+#[cfg(feature = "heap-safe")]
+struct Path<T: Copy, const N: usize> {
+    slots: [Option<T>; N],
+    used: usize,
+    extra: Vec<T>,
+}
+
+#[cfg(feature = "heap-safe")]
+impl<T: Copy, const N: usize> Path<T, N> {
+    fn new() -> Self {
+        Self {
+            slots: [None; N],
+            used: 0,
+            extra: Vec::new(),
+        }
+    }
+
+    fn push(&mut self, value: T) {
+        if let Some(slot) = self.slots.get_mut(self.used) {
+            *slot = Some(value);
+            self.used = self.used.saturating_add(1);
+        } else {
+            self.extra.push(value);
+        }
+    }
+
+    fn pop(&mut self) -> Option<T> {
+        if let Some(value) = self.extra.pop() {
+            return Some(value);
+        }
+        self.used = self.used.checked_sub(1)?;
+        self.slots.get_mut(self.used)?.take()
+    }
+}
+
+// 平衡木の通常の入力では届きにくい深さと、境界をまたいで再び積む場合を照合する
+// （設計書 03-06「Map and Set (first release)」）。
+#[cfg(all(test, feature = "heap-safe"))]
+#[test]
+fn update_path_matches_vec_across_spills() {
+    fn check<const N: usize>() {
+        for depth in [0, 1, 2, 3, 31, 32, 33, 65] {
+            let mut path = Path::<_, N>::new();
+            let mut model = Vec::new();
+            for i in 0..depth {
+                path.push(i);
+                model.push(i);
+            }
+            assert_eq!(path.used, depth.min(N));
+            assert_eq!(path.extra.len(), depth.saturating_sub(N));
+            for _ in 0..depth / 2 {
+                assert_eq!(path.pop(), model.pop());
+            }
+            for i in 100..135 {
+                path.push(i);
+                model.push(i);
+            }
+            while let Some(value) = model.pop() {
+                assert_eq!(path.pop(), Some(value));
+            }
+            assert_eq!(path.pop(), None);
+        }
+    }
+    check::<2>();
+    check::<32>();
+}
+
 impl TreeKind {
     fn empty<'e>(self) -> Value<'e> {
         match self {
@@ -150,7 +225,7 @@ impl TreeKind {
         mut left: Value<'e>,
         mut right: Value<'e>,
     ) -> Result<Value<'e>, Stop> {
-        let mut path = Vec::new();
+        let mut path = UpdatePath::new();
         loop {
             let lw = self.weight(ctx, left)?;
             let rw = self.weight(ctx, right)?;
@@ -188,7 +263,7 @@ impl TreeKind {
         if self.len(ctx, right)? == 0 {
             return Ok(left);
         }
-        let mut path = Vec::new();
+        let mut path = UpdatePath::new();
         let pivot = loop {
             let n = self.node(ctx, right)?;
             if self.len(ctx, n.left)? == 0 {
@@ -227,7 +302,7 @@ impl TreeKind {
         value: Value<'e>,
     ) -> Result<Value<'e>, Stop> {
         let mut at = tree;
-        let mut path = Vec::new();
+        let mut path = UpdatePath::new();
         let mut result = loop {
             if self.len(ctx, at)? == 0 {
                 compare_keys(ctx, key, key)?;
@@ -278,7 +353,7 @@ impl TreeKind {
         key: Value<'e>,
     ) -> Result<Value<'e>, Stop> {
         let mut at = tree;
-        let mut path = Vec::new();
+        let mut path = UpdatePath::new();
         let mut result = loop {
             if self.len(ctx, at)? == 0 {
                 return Ok(tree);
