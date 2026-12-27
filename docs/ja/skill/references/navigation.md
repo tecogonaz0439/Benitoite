@@ -1,6 +1,6 @@
 # コードの探索と名前の変更
 
-> この文書は、[英語版](../../../../crates/benitoite-cli/skill/references/navigation.md)（`crates/benitoite-cli/skill/references/navigation.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/references/navigation.md`（blob `294aebc65f7ed264ec92cfd19d8ba296631989b0`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../../../crates/benitoite-cli/skill/references/navigation.md)（`crates/benitoite-cli/skill/references/navigation.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/references/navigation.md`（blob `c42d797727982761a4c73e4c0077527920d4c728`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 `benitoite ide` は、ワークスペースのコードを実行せずに、そのコードについての問いに答え、検査した差分で名前を変える。ファイルを開いて文字列を探す前に使う。`ide` は、試験のファイルや、まだ `main` から辿れないモジュールの中の使用を含めて、各名前が何を指すかを知っている。利用者のコードを実行せず、ファイルを書くのは `rename --apply` だけである。
 
@@ -89,6 +89,7 @@ Lib/Price.bnt:10:79  in Lib.Price.total  (call)
 
 - `stage` は、答えに使った最後の段（`parse`・`resolve`・`typecheck`・`checked`）である。
 - `hover` で `typeKnown: false` と `unknownKind: "error"`・`"unresolved"`・`"invalidContract"` は、その式の型が分からないことを表す。`typeKnown: false` と `unknownKind: null` は、そのプログラムが型検査まで進まなかったことを表す。`effects` はエフェクトが決まったときだけ配列で、`null` は分からないこと、`[]` はエフェクトが無いことを表す。
+- `effects` の操作の `effects: null`（テキストでは「the origins are unknown」）は、検査が本体を読まない（外部の関数、標準ライブラリの関数）か、本体に型の誤りがあることを表す。関数がエフェクトを持たないことは表さない。`declared` は宣言した上限を示す。
 - `doc` は、ワークスペースが `import` しない標準ライブラリのモジュールを埋め込みのソースから答え、`effects: null` とする。グロブは、プログラムが読んだ標準ライブラリのモジュールだけを探す。
 - `obligations` で、`results` が空で `summary.unknownBodies` があるときは、調べられなかった本体がある（型の誤りなら `unfinishedBody`、検査が読まない本体なら `noCheckedBody`）。
 

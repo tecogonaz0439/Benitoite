@@ -1,6 +1,6 @@
 # 型検査器
 
-> この文書は、[英語版](../../../design/02-impl/02-05-typechecker.md)（`docs/design/02-impl/02-05-typechecker.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-05-typechecker.md`（blob `bb73f5470dca62cdafc115fdc1067bf8bca037d9`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/02-impl/02-05-typechecker.md)（`docs/design/02-impl/02-05-typechecker.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-05-typechecker.md`（blob `9f844c475cd52d4c7145db30f0cb526dfa5bb557`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -456,6 +456,7 @@ main/test の報告全体と各 Target は、追加欄 `intervalAnalysis` に `b
 - 型が誤りを含むか決まらなかった式と、その種類（`error`・`unresolved`・`invalidContract`）。表を埋めずに検査を終えた本体の式も含む。出力の型は、誤りの型と決まらなかった型変数を `Unit` か `Option` に置き換える。この表があるので、`ide` は置き換えた型を型として示さない。
 - 多相な名前を使う所ごとの、決まらなかった型引数。
 - 本体とラムダごとの、エフェクト（effect）の出どころ（エフェクトの操作の呼び出し、そのエフェクトを宣言した関数の呼び出し、具体化したエフェクト変数（effect variable）、型クラスの制約（type class constraint）、`try ... or die`、`with`、`handle`）。表を埋めなかった本体では無い。
+- 関数、実装の中の関数（実装の制約の後に続ける）、操作ごとの、書いた型クラスの制約（type class constraint）の位置。受け取る辞書と同じ順に並べる。`handle` の節ごとには、その節が処理する操作の制約の位置を持つ。辞書の解決の表と合わせて、`ide` がメソッドを使う所の辞書の出どころ（実装か制約）を示すのに使う。制約の無い束縛（binding）と節は持たない。
 - 判定の手続きで判定した篩の義務ごとの表示。位置の文、求める条件、分かっている事実、反例、判定であり、E0474 の注記と同じ処理で作る。
 
 これらの表は、型検査（type checking）が誤りを報告したときも残す。`ide` が E0474 や E0475 のあるプログラムについて答えられるようにするためである。

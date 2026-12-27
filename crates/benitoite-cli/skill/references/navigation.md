@@ -87,6 +87,7 @@ When a program in the workspace stops at an error, `ide` answers from the stages
 
 - `stage` is the last stage used: `parse`, `resolve`, `typecheck`, or `checked`.
 - In `hover`, `typeKnown: false` with `unknownKind: "error"`, `"unresolved"`, or `"invalidContract"` means that the type of that expression is unknown; `typeKnown: false` with `unknownKind: null` means that the program did not reach type checking. `effects` is an array only when the effects are known; `null` means unknown, and `[]` means none.
+- In `effects`, `effects: null` ("the origins are unknown" in text) means that the check does not read the body (an external or standard library function) or that the body has a type error. It does not mean that the function has no effects; `declared` still shows the declared bound.
 - `doc` answers standard library modules that the workspace does not import from the embedded source, with `effects: null`; globs search only the standard library modules that the programs read.
 - In `obligations`, an empty `results` with `summary.unknownBodies` means that some bodies could not be examined (`unfinishedBody` for a type error, `noCheckedBody` for a body the check does not read).
 
