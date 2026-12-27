@@ -59,6 +59,41 @@ fn elements<'e>(ctx: &ValueCtx<'e>, mode: u8, s: Value<'e>) -> Vec<i64> {
         .collect()
 }
 
+// 整数の両端をまたぐ比較と、片方だけが整数のときの型の検査を確かめる。
+// 空の木には比較相手がいないが、不正な鍵で最初の節を作ってはならない。
+#[cfg(feature = "heap-safe")]
+#[test]
+fn integer_key_boundaries_and_mixed_keys() {
+    let mut heap = Heap::new(HeapConfig::default());
+    heap.epoch(|ctx| {
+        let numbers = [i64::MIN, -1, 0, 1, i64::MAX];
+        for x in numbers {
+            for y in numbers {
+                let (a, b) = (Value::Int(x), Value::Int(y));
+                let order = compare_keys(ctx, a, b);
+                assert_eq!(order, Ok(x.cmp(&y)));
+                assert_eq!(order, keys::compare(ctx, a, b));
+            }
+        }
+        let int = Value::Int(1);
+        for other in [Value::Int8(1), Value::UInt64(1), Value::Float(1.0)] {
+            for (a, b) in [(int, other), (other, int)] {
+                assert_eq!(compare_keys(ctx, a, b), Err(tree::invalid()));
+            }
+        }
+        let map = map_insert(ctx, Value::EmptyMap, int, Value::Unit, "test").unwrap();
+        assert!(matches!(map_get(ctx, map, int), Ok(Some(Value::Unit))));
+    });
+    let before = heap.stats().allocations;
+    heap.epoch(|ctx| {
+        let bad = Value::Float(1.0);
+        let result = map_insert(ctx, Value::EmptyMap, bad, Value::Unit, "test");
+        assert_eq!(result.unwrap_err(), tree::invalid());
+    });
+    assert_eq!(heap.stats().allocations, before);
+    assert!(heap.take_fault().is_none());
+}
+
 // 作成時の関門: 新しい整数の符号・幅と u64 の上半分の順序、重複の置換を守る。
 // 既存のモデルは旧 Integer だけなので幅の読み違いを検出できない。
 // 公開の Map/Set を未整列の値から作り、独立した期待列と回収後にも比較する。

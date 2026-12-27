@@ -744,6 +744,62 @@ fn stale_string_slot(heap: &mut Heap) -> Slot {
     slot
 }
 
+// 型違いでも左右の古い鍵を検出し、空の木でも挿入前に拒む。通常の Slot の読み出しでは
+// 比較の前に古い参照を検出するため、回収前の値を直接比較へ渡す（設計書 02-09「Memory management」）。
+#[test]
+fn stale_key_fault_precedes_invalid_key_stop() {
+    use crate::runtime::{Stop, map};
+    let mut heap = Heap::new(HeapConfig::default());
+    let old = stale_string_slot(&mut heap);
+    let before = heap.stats().allocations;
+    heap.epoch(|ctx| {
+        let stale = super::retime(old.raw().0, Epoch::new());
+        let int = Value::Int(0);
+        let invalid = Stop::Internal("invalid ordered collection or key".into());
+        for (a, b) in [(int, stale), (stale, int)] {
+            let result = map::compare_keys(ctx, a, b);
+            let fault = ctx.take_fault_in_epoch().unwrap();
+            assert_eq!(fault.kind, HeapFaultKind::StaleReference);
+            assert!(ctx.take_fault_in_epoch().is_none());
+            assert_eq!(result, Err(invalid.clone()));
+        }
+        let result = map::map_insert(ctx, Value::EmptyMap, stale, Value::Unit, "test");
+        assert_eq!(result.unwrap_err(), invalid);
+    });
+    stale_fault(&mut heap);
+    assert!(heap.take_fault().is_none());
+    assert_eq!(heap.stats().allocations, before);
+    heap.epoch(|ctx| ctx.discard(old));
+}
+
+// 同じ木同士でも、解放済みの鍵を読まずに等しいと判定してはならない。
+#[test]
+fn equality_detects_a_freed_map_or_set_key() {
+    use crate::runtime::{Stop, equal::values_equal, map};
+    let mut heap = Heap::new(HeapConfig::default());
+    let (key, trees) = heap.epoch(|ctx| {
+        let key = ctx.alloc_str("key", "test").unwrap();
+        let map = map::map_insert(ctx, Value::EmptyMap, key, Value::Unit, "test").unwrap();
+        let set = map::set_insert(ctx, Value::EmptySet, key, "test").unwrap();
+        (ctx.new_slot(key), [ctx.new_slot(map), ctx.new_slot(set)])
+    });
+    heap.free_object(key.raw().0.as_obj().unwrap()).unwrap();
+    heap.epoch(|ctx| {
+        for tree in trees {
+            let value = ctx.load(&tree);
+            assert!(matches!(
+                values_equal(ctx, value, value),
+                Err(Stop::Internal(_))
+            ));
+            let fault = ctx.take_fault_in_epoch().unwrap();
+            assert_eq!(fault.kind, HeapFaultKind::StaleReference);
+            assert!(ctx.take_fault_in_epoch().is_none());
+            ctx.discard(tree);
+        }
+        ctx.discard(key);
+    });
+}
+
 // alloc_str_concat は一つ目の引数が文字列でなければ二つ目を読まない。二つ目が古い対象でも不具合を記録せず、
 // 確保もしない（`unsafe` を使う内部の層と同じ読み出しの規則）。
 #[test]

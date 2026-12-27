@@ -16,6 +16,13 @@ use tree::TreeKind::{Map, Set};
 
 /// 二つの鍵を鍵の順序で比べる。鍵の型でない値に出会ったら `Stop::Internal`。
 pub fn compare_keys<'e>(ctx: &ValueCtx<'e>, a: Value<'e>, b: Value<'e>) -> Result<Ordering, Stop> {
+    // 整数同士には生存の検査も子の比較も要らない。順序は定数評価と共通にする
+    // （設計書 03-06「Map and Set (first release)」）。
+    #[cfg(feature = "heap-safe")]
+    if let (Value::Int(x), Value::Int(y)) = (a, b) {
+        use benitoite_core::base::prim::{KeyAtom::Integer, cmp_key_atom};
+        return cmp_key_atom(Integer(x), Integer(y)).ok_or_else(tree::invalid);
+    }
     keys::compare(ctx, a, b)
 }
 

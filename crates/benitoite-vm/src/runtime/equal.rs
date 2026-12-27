@@ -599,6 +599,18 @@ mod tests {
             let (b, sb) = build!(&[9, 7, 5, 3, 1, 2, 4, 6, 8], false);
             assert!(values_equal(ctx, a, b).unwrap());
             assert!(values_equal(ctx, sa, sb).unwrap());
+            #[cfg(feature = "heap-safe")]
+            {
+                // 件数と値が同じでも、鍵だけが違う場合を区別する。
+                let key = Value::Int(1);
+                let one = map::map_insert(ctx, Value::EmptyMap, key, Value::Unit, "test").unwrap();
+                let other =
+                    map::map_insert(ctx, Value::EmptyMap, Value::Int(2), Value::Unit, "test")
+                        .unwrap();
+                assert!(!values_equal(ctx, one, other).unwrap());
+                let different = build!(&[1, 2, 3, 4, 5, 6, 7, 8, 10], false).1;
+                assert!(!values_equal(ctx, sa, different).unwrap());
+            }
             let changed = build!(&[9, 7, 5, 3, 1, 2, 4, 6, 8], true).0;
             assert!(!values_equal(ctx, a, changed).unwrap());
             assert!(
