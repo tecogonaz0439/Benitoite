@@ -436,6 +436,53 @@ fn field_rejects_a_child_freed_directly() {
     });
 }
 
+// 先頭を隠した末尾でも、旧要素を読み終えてから追加する子を検査する。
+// どちらの検査で止まっても、葉も頭も増やさない（設計書 03-06「Internal representation of List」）。
+#[test]
+fn append_checks_old_leaf_elements_before_the_new_child() {
+    use crate::runtime::{Stop, list};
+    for (index, stale_x) in [
+        (Some(0), false),
+        (Some(30), false),
+        (None, true),
+        (Some(30), true),
+    ] {
+        let mut heap = Heap::new(HeapConfig::default());
+        let (list, child) = heap.epoch(|ctx| {
+            let child = ctx.alloc_str("child", "test").unwrap();
+            let mut items = [Value::Unit; 31];
+            if let Some(i) = index {
+                items[i] = child;
+            }
+            let list = list::from_values(ctx, &items, "test").unwrap();
+            let tail = list::tail(ctx, list).unwrap().unwrap();
+            (ctx.new_slot(tail), ctx.new_slot(child))
+        });
+        heap.free_object(child.raw().0.as_obj().unwrap()).unwrap();
+        let before = heap.stats().allocations;
+        heap.epoch(|ctx| {
+            let tail = ctx.load(&list);
+            let x = if stale_x {
+                super::retime(child.raw().0, Epoch::new())
+            } else {
+                Value::Unit
+            };
+            let message = if index.is_some() {
+                "invalid persistent list value or node"
+            } else {
+                "field refers to an invalid object"
+            };
+            let stop = list::append(ctx, tail, x, "test").unwrap_err();
+            assert_eq!(stop, Stop::Internal(message.into()));
+            ctx.discard(list);
+            ctx.discard(child);
+        });
+        stale_fault(&mut heap);
+        assert!(heap.take_fault().is_none());
+        assert_eq!(heap.stats().allocations, before);
+    }
+}
+
 // 古い根で回収を止めた後に、正しい根で回収し直すと、ごみを解放し、生存対象と統計が正しい。
 // 印は回収ごとに作り直すので、止めた回の印が次の回に残らない。
 #[test]

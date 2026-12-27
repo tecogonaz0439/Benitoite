@@ -224,9 +224,16 @@ pub fn append<'e>(
     // 追加は右端だけを変え、最初の葉を縮めないので、先頭のずれをそのまま保つ。
     let (mut root, tail, skip) = parts(ctx, list, old_len)?;
     let tail = if tail.size < 32 {
-        let mut items = rrb::elements(ctx, tail)?;
-        items.push(x);
-        rrb::leaf(ctx, &items)?
+        #[cfg(feature = "heap-safe")]
+        {
+            rrb::append_leaf(ctx, tail, x)?
+        }
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            let mut items = rrb::elements(ctx, tail)?;
+            items.push(x);
+            rrb::leaf(ctx, &items)?
+        }
     } else {
         root = Some(rrb::push_leaf(ctx, root, tail)?);
         rrb::leaf(ctx, &[x])?
@@ -801,7 +808,9 @@ mod tests {
     fn leaf_reads_keep_order_at_tail_boundaries_and_reject_mismatched_leaves() {
         let mut heap = Heap::new(HeapConfig::default());
         heap.epoch(|ctx| {
-            for n in [0_i64, 1, 2, 31, 32, 33, 63, 64, 65, 1055, 1056, 1057] {
+            for n in [
+                0_i64, 1, 2, 31, 32, 33, 63, 64, 65, 1023, 1024, 1025, 1055, 1056, 1057,
+            ] {
                 let values: Vec<_> = (0..n).map(Value::Int).collect();
                 let list = from_values(ctx, &values, "list").unwrap();
                 let appended = append(ctx, list, Value::Int(-1), "append").unwrap();
@@ -810,6 +819,30 @@ mod tests {
                 model.push(-1);
                 assert_eq!(ints(ctx, appended), model, "after {n}");
                 assert_valid_tree(ctx, appended);
+            }
+            #[cfg(feature = "heap-safe")]
+            {
+                // 要素数が合っていても、末尾が葉でなければ追加できない。
+                let bad = ctx
+                    .alloc_fields(FieldsKind::ListNode, 1, &[Value::Unit])
+                    .unwrap();
+                let list = ctx
+                    .alloc_fields(
+                        FieldsKind::ListNode,
+                        rrb::HEAD,
+                        &[
+                            Value::Int(1),
+                            Value::Int(0),
+                            Value::Unit,
+                            bad,
+                            Value::Int(0),
+                        ],
+                    )
+                    .unwrap();
+                assert_eq!(
+                    append(ctx, list, Value::Unit, "append").unwrap_err(),
+                    invalid_list()
+                );
             }
             // 長さ 33・ずれ 0 の頭は、根に大きさ 32 の葉を、末尾に 1 要素の葉を持つ。
             // タグは「シフト量 << 2 | 役割」で、葉は 3、厳密な内部ノードは 1。

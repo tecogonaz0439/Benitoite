@@ -77,12 +77,35 @@ pub(super) fn leaf_tree<'e>(ctx: &ValueCtx<'e>, value: Value<'e>) -> Result<Tree
     Ok(tree)
 }
 
+/// `parts` と `leaf_tree` で検査した長さ 1〜31 の末尾に追加する。
+/// 葉の幅は固定なので、新しい葉を作るまでの一時領域を別に確保しない
+/// （設計書 03-06「Internal representation of List」）。
+#[cfg(feature = "heap-safe")]
+pub(super) fn append_leaf<'e>(
+    ctx: &mut ValueCtx<'e>,
+    tree: Tree<'e>,
+    x: Value<'e>,
+) -> Result<Tree<'e>, Stop> {
+    if role(ctx, tree)? != LEAF || ctx.fields_len(tree.value) != Some(tree.size) {
+        return Err(invalid_list());
+    }
+    let size = usize::try_from(tree.size).map_err(|_| invalid_list())?;
+    let mut items = [Value::Unit; WIDTH];
+    let used = items.get_mut(..=size).ok_or_else(invalid_list)?;
+    let (last, rest) = used.split_last_mut().ok_or_else(invalid_list)?;
+    for (i, slot) in (0..tree.size).zip(rest) {
+        *slot = ctx.field(tree.value, i).ok_or_else(invalid_list)?;
+    }
+    *last = x;
+    leaf(ctx, used)
+}
+
 /// 一つの葉の要素だけを読み出す。
 pub(super) fn elements<'e>(ctx: &ValueCtx<'e>, tree: Tree<'e>) -> Result<Vec<Value<'e>>, Stop> {
     if role(ctx, tree)? != LEAF || ctx.fields_len(tree.value) != Some(tree.size) {
         return Err(invalid_list());
     }
-    // 追加のたびに末尾の葉を読む熱い経路なので、`Result` の collect に任せず、
+    // 葉を読むたびに使うため、`Result` の collect に任せず、
     // 大きさを先に取った Vec へ明示のループで詰める。collect の反復の形は、
     // 同じソースでもクレートのほかの変更によるインライン化の判断で遅い形に変わりうる。
     let mut items = Vec::with_capacity(usize::try_from(tree.size).map_err(|_| invalid_list())?);
