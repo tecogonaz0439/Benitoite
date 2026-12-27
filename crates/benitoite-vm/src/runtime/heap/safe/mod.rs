@@ -428,6 +428,8 @@ impl HeapCore {
     }
     /// 容量が余ると `into_boxed_str` で縮小が必要になるため、その場合は従来どおり写す。
     /// 課金にはどちらも文字列のバイト長を使う（設計書 02-09「Memory management」）。
+    // 容量が余るときは呼び出し元から直接 alloc_str に渡す。
+    #[cfg_attr(not(debug_assertions), inline(always))]
     pub(super) fn alloc_str_owned<'e>(
         &mut self,
         epoch: Epoch<'e>,
