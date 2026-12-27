@@ -305,7 +305,9 @@ mod verify {
             Payload::Bytes(bytes) => object.kind == ObjKind::Bytes && len == Some(bytes.len()),
             Payload::Field1(_) => matches!(object.kind, ObjKind::Fields(_)) && object.len == 1,
             Payload::Fields(values) => {
-                matches!(object.kind, ObjKind::Fields(_)) && len == Some(values.len())
+                matches!(object.kind, ObjKind::Fields(_))
+                    && values.len() != 1
+                    && len == Some(values.len())
             }
             Payload::Decimal(_) => object.kind == ObjKind::Decimal && object.len == 1,
             Payload::Cell(_) => object.kind == ObjKind::Cell && object.len == 1,

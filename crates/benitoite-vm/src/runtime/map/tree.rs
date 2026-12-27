@@ -139,6 +139,21 @@ impl TreeKind {
             return Err(invalid());
         }
         let field = |i| ctx.field(tree, i).ok_or_else(invalid);
+        // 0 以外の固定添字は読み出しに直接渡し、1 欄の分岐を省けるようにする。
+        #[cfg(feature = "heap-safe")]
+        let (value, left, right) = match self {
+            Self::Map => (
+                ctx.field(tree, 1).ok_or_else(invalid)?,
+                ctx.field(tree, 2).ok_or_else(invalid)?,
+                ctx.field(tree, 3).ok_or_else(invalid)?,
+            ),
+            Self::Set => (
+                Value::Unit,
+                ctx.field(tree, 1).ok_or_else(invalid)?,
+                ctx.field(tree, 2).ok_or_else(invalid)?,
+            ),
+        };
+        #[cfg(not(feature = "heap-safe"))]
         let (value, left, right) = match self {
             Self::Map => (field(1)?, field(2)?, field(3)?),
             Self::Set => (Value::Unit, field(1)?, field(2)?),

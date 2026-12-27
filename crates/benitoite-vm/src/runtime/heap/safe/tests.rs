@@ -490,6 +490,20 @@ fn single_field_rejects_an_old_child_generation() {
 // 親に置いた欄でも、壊れた種類や長さを検査で拒む（O2）。
 #[cfg(feature = "heap-verify")]
 #[test]
+fn single_field_verify_rejects_boxed_singleton() {
+    let mut core = HeapCore::new(HeapConfig::default());
+    let hosts = super::HostStore::new();
+    // 入口の振り分けを通さず、頭の長さだけは正しい不正な表現を作る（O2）。
+    core.alloc_fields_boxed(Epoch::new(), FieldsKind::Ctor, 0, &[Value::Unit])
+        .unwrap();
+    assert_eq!(
+        core.verify(&hosts, &RootStack::new()).unwrap_err().kind,
+        HeapFaultKind::CorruptHeader
+    );
+}
+
+#[cfg(feature = "heap-verify")]
+#[test]
 fn single_field_verify_rejects_corrupt_headers() {
     let mut core = HeapCore::new(HeapConfig::default());
     let hosts = super::HostStore::new();

@@ -79,13 +79,13 @@ enum Payload {
     Str(Box<str>),
     Bytes(Box<[u8]>),
     Decimal(Decimal),
-    /// 1 欄なら別の箱を確保しない。種類・長さ・課金は他の欄列と同じ規則を使う。
-    Field1(Value<'static>),
     Fields(Box<[Value<'static>]>),
     Cell(CellPayload),
     Opaque(Box<dyn OpaqueData>),
     /// `HostStore` の中の位置
     Host(ObjAddr),
+    /// 1 欄なら別の箱を確保しない。種類・長さ・課金は他の欄列と同じ規則を使う。
+    Field1(Value<'static>),
 }
 
 struct Object {
@@ -630,7 +630,42 @@ impl HeapCore {
             Payload::Bytes(Box::from(bytes)),
         )
     }
+    #[inline]
     pub(super) fn alloc_fields<'e>(
+        &mut self,
+        epoch: Epoch<'e>,
+        kind: FieldsKind,
+        tag: u32,
+        items: &[Value<'e>],
+    ) -> Result<Value<'e>, Stop> {
+        if let [value] = items {
+            self.alloc_field1(epoch, kind, tag, *value)
+        } else {
+            self.alloc_fields_boxed(epoch, kind, tag, items)
+        }
+    }
+    fn alloc_field1<'e>(
+        &mut self,
+        epoch: Epoch<'e>,
+        kind: FieldsKind,
+        tag: u32,
+        value: Value<'e>,
+    ) -> Result<Value<'e>, Stop> {
+        if value.as_obj().is_some() && self.object(value).is_none() {
+            return Err(Stop::Internal("field refers to an invalid object".into()));
+        }
+        let len = 1_u32;
+        let charge = self.charge(ObjKind::Fields(kind), len, 0)?;
+        self.commit(
+            epoch,
+            charge,
+            ObjKind::Fields(kind),
+            len,
+            tag,
+            Payload::Field1(retime(value, Epoch::new())),
+        )
+    }
+    fn alloc_fields_boxed<'e>(
         &mut self,
         epoch: Epoch<'e>,
         kind: FieldsKind,
@@ -644,16 +679,18 @@ impl HeapCore {
         }
         let len = u32::try_from(items.len()).map_err(|_| size_overflow())?;
         let charge = self.charge(ObjKind::Fields(kind), len, 0)?;
-        let payload = match items {
-            [value] => Payload::Field1(retime(*value, Epoch::new())),
-            _ => Payload::Fields(
-                items
-                    .iter()
-                    .map(|value| retime(*value, Epoch::new()))
-                    .collect(),
-            ),
-        };
-        self.commit(epoch, charge, ObjKind::Fields(kind), len, tag, payload)
+        let values = items
+            .iter()
+            .map(|value| retime(*value, Epoch::new()))
+            .collect();
+        self.commit(
+            epoch,
+            charge,
+            ObjKind::Fields(kind),
+            len,
+            tag,
+            Payload::Fields(values),
+        )
     }
     pub(super) fn alloc_decimal<'e>(
         &mut self,
@@ -741,16 +778,10 @@ impl HeapCore {
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     fn field_of<'e>(&self, epoch: Epoch<'e>, object: &Object, i: u32) -> Option<Value<'e>> {
-        let raw = match &object.payload {
-            Payload::Field1(value) if i == 0 => *value,
-            Payload::Fields(values) => *values.get(usize::try_from(i).ok()?)?,
-            Payload::Field1(_)
-            | Payload::Str(_)
-            | Payload::Bytes(_)
-            | Payload::Decimal(_)
-            | Payload::Cell(_)
-            | Payload::Opaque(_)
-            | Payload::Host(_) => return None,
+        let raw = match (&object.payload, i) {
+            (Payload::Fields(values), index) => *values.get(usize::try_from(index).ok()?)?,
+            (Payload::Field1(value), 0) => *value,
+            _ => return None,
         };
         // 子も cell_get と同じく生存を確かめてから返す（H4・H5）。
         if raw.as_obj().is_some() && self.object(raw).is_none() {
