@@ -79,6 +79,8 @@ enum Payload {
     Str(Box<str>),
     Bytes(Box<[u8]>),
     Decimal(Decimal),
+    /// 1 欄なら別の箱を確保しない。種類・長さ・課金は他の欄列と同じ規則を使う。
+    Field1(Value<'static>),
     Fields(Box<[Value<'static>]>),
     Cell(CellPayload),
     Opaque(Box<dyn OpaqueData>),
@@ -642,18 +644,16 @@ impl HeapCore {
         }
         let len = u32::try_from(items.len()).map_err(|_| size_overflow())?;
         let charge = self.charge(ObjKind::Fields(kind), len, 0)?;
-        let values = items
-            .iter()
-            .map(|value| retime(*value, Epoch::new()))
-            .collect();
-        self.commit(
-            epoch,
-            charge,
-            ObjKind::Fields(kind),
-            len,
-            tag,
-            Payload::Fields(values),
-        )
+        let payload = match items {
+            [value] => Payload::Field1(retime(*value, Epoch::new())),
+            _ => Payload::Fields(
+                items
+                    .iter()
+                    .map(|value| retime(*value, Epoch::new()))
+                    .collect(),
+            ),
+        };
+        self.commit(epoch, charge, ObjKind::Fields(kind), len, tag, payload)
     }
     pub(super) fn alloc_decimal<'e>(
         &mut self,
@@ -741,16 +741,22 @@ impl HeapCore {
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]
     fn field_of<'e>(&self, epoch: Epoch<'e>, object: &Object, i: u32) -> Option<Value<'e>> {
-        if let Payload::Fields(values) = &object.payload {
-            let raw = *values.get(usize::try_from(i).ok()?)?;
-            // 子も cell_get と同じく生存を確かめてから返す（H4・H5）。
-            if raw.as_obj().is_some() && self.object(raw).is_none() {
-                return None;
-            }
-            Some(retime(raw, epoch))
-        } else {
-            None
+        let raw = match &object.payload {
+            Payload::Field1(value) if i == 0 => *value,
+            Payload::Fields(values) => *values.get(usize::try_from(i).ok()?)?,
+            Payload::Field1(_)
+            | Payload::Str(_)
+            | Payload::Bytes(_)
+            | Payload::Decimal(_)
+            | Payload::Cell(_)
+            | Payload::Opaque(_)
+            | Payload::Host(_) => return None,
+        };
+        // 子も cell_get と同じく生存を確かめてから返す（H4・H5）。
+        if raw.as_obj().is_some() && self.object(raw).is_none() {
+            return None;
         }
+        Some(retime(raw, epoch))
     }
     #[cfg_attr(debug_assertions, inline)]
     #[cfg_attr(not(debug_assertions), inline(always))]

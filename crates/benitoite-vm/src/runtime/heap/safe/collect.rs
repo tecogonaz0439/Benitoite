@@ -77,6 +77,7 @@ impl Marker<'_> {
                     self.mark(*value);
                 }
             }
+            Payload::Field1(value) => self.mark(*value),
             Payload::Cell(body) => self.mark(body.value.get()),
             Payload::Host(host) => {
                 let hosts = self.hosts;
@@ -271,6 +272,7 @@ mod verify {
                         self.value(*value);
                     }
                 }
+                Payload::Field1(value) => self.value(*value),
                 Payload::Cell(body) => self.value(body.value.get()),
                 Payload::Host(host) => {
                     let hosts = self.hosts;
@@ -301,6 +303,7 @@ mod verify {
         match &object.payload {
             Payload::Str(text) => object.kind == ObjKind::Str && len == Some(text.len()),
             Payload::Bytes(bytes) => object.kind == ObjKind::Bytes && len == Some(bytes.len()),
+            Payload::Field1(_) => matches!(object.kind, ObjKind::Fields(_)) && object.len == 1,
             Payload::Fields(values) => {
                 matches!(object.kind, ObjKind::Fields(_)) && len == Some(values.len())
             }

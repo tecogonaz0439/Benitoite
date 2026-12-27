@@ -346,6 +346,175 @@ fn repeated_reuse_of_one_index_rejects_every_older_generation() {
     });
 }
 
+// 一つの欄を親に直接置いても、前後の長さと同じ読み方、課金、再使用の条件を守る（O2・O9）。
+#[test]
+fn single_field_uses_the_same_length_charge_and_reuse_rules() {
+    let mut core = HeapCore::new(HeapConfig::default());
+    for items in [&[][..], &[Value::Int(1)], &[Value::Int(1), Value::Int(2)]] {
+        let len = u32::try_from(items.len()).unwrap();
+        let before = core.current_bytes;
+        let parent = core
+            .alloc_fields(Epoch::new(), FieldsKind::Ctor, 7, items)
+            .unwrap();
+        let charge = charged_capacity(ObjKind::Fields(FieldsKind::Ctor), len).unwrap();
+        assert_eq!(core.current_bytes - before, u64::try_from(charge).unwrap());
+        let object = core.object(parent).unwrap();
+        assert_eq!(object.len, len);
+        assert_eq!(
+            matches!(object.payload, super::Payload::Field1(_)),
+            len == 1
+        );
+        assert!(
+            core.reuse_ctor(Epoch::new(), parent, 8, items)
+                .unwrap()
+                .is_none()
+        );
+        assert!(
+            core.reuse_ctor(Epoch::new(), parent, 8, &[Value::Unit; 3])
+                .is_err()
+        );
+        let slot = core.slot_new_slot(parent);
+        for i in [0, 1, 2, u32::MAX] {
+            let expected = items
+                .get(usize::try_from(i).unwrap())
+                .and_then(|v| v.as_int());
+            assert_eq!(
+                core.slot_field(&slot, Epoch::new(), FieldsKind::Ctor, i)
+                    .unwrap()
+                    .and_then(|v| v.as_int()),
+                expected
+            );
+        }
+        core.slot_release(&slot);
+    }
+    assert!(core.take_fault().is_none());
+}
+
+// 一要素の葉や一つの捕捉値を根にする。印付けで欄を見落とすと子だけが消える（H5）。
+#[test]
+fn single_field_retains_a_child_only_while_rooted() {
+    for kind in [
+        FieldsKind::ListNode,
+        FieldsKind::Func,
+        FieldsKind::Ctor,
+        FieldsKind::Dict,
+        FieldsKind::IoError,
+        FieldsKind::NetworkError,
+    ] {
+        let mut heap = Heap::new(HeapConfig::default());
+        let root = heap.epoch(|ctx| {
+            let child = ctx.alloc_str("child", "test").unwrap();
+            let parent = ctx.alloc_fields(kind, 1, &[child]).unwrap();
+            ctx.new_slot(parent)
+        });
+        heap.collect(&root);
+        assert_eq!(heap.object_ids().len(), 2);
+        assert_eq!(heap.verify(&root), Ok(()));
+        heap.epoch(|ctx| {
+            let parent = ctx.load(&root);
+            assert_eq!(ctx.fields_header(parent), Some((kind, 1)));
+            let child = ctx.field(parent, 0).unwrap();
+            assert_eq!(ctx.str(child), Some("child"));
+            assert!(ctx.field(parent, 1).is_none());
+            ctx.discard(root);
+        });
+        heap.collect(&RootStack::new());
+        assert!(heap.object_ids().is_empty());
+        assert!(heap.take_fault().is_none());
+    }
+}
+
+// 子の添字を使い直しても、欄の読み、印付け、根からの検査と全対象の検査で世代を照合する（H4・H5）。
+#[test]
+fn single_field_rejects_an_old_child_generation() {
+    let mut heap = Heap::new(HeapConfig::default());
+    let (root, old) = heap.epoch(|ctx| {
+        let child = ctx.alloc_str("old", "test").unwrap();
+        let parent = ctx.alloc_fields(FieldsKind::Func, 3, &[child]).unwrap();
+        (ctx.new_slot(parent), ctx.new_slot(child))
+    });
+    heap.free_object(old.raw().0.as_obj().unwrap()).unwrap();
+    heap.epoch(|ctx| {
+        let new = ctx
+            .alloc_str("new", "test")
+            .unwrap()
+            .as_obj()
+            .unwrap()
+            .addr();
+        assert_eq!(new.index, addr_of(&old).index);
+        assert_ne!(new.generation, addr_of(&old).generation);
+        assert!(ctx.load_field(&root, FieldsKind::Ctor, 0).is_none());
+        assert!(matches!(
+            ctx.load_field(&root, FieldsKind::Func, 1),
+            Some(None)
+        ));
+        assert!(ctx.take_fault_in_epoch().is_none());
+        assert!(matches!(
+            ctx.load_field(&root, FieldsKind::Func, 0),
+            Some(None)
+        ));
+        assert_eq!(
+            ctx.take_fault_in_epoch().unwrap().kind,
+            HeapFaultKind::StaleReference
+        );
+        assert!(ctx.field(ctx.load(&root), 0).is_none());
+    });
+    stale_fault(&mut heap);
+    #[cfg(feature = "heap-verify")]
+    {
+        assert_eq!(
+            heap.verify(&root).unwrap_err().kind,
+            HeapFaultKind::ReachableFreed
+        );
+        assert_eq!(
+            heap.verify(&RootStack::new()).unwrap_err().kind,
+            HeapFaultKind::StaleReference
+        );
+    }
+    heap.collect(&root);
+    // 検証器を使うときは印付けの前に根からの検査で止まる。
+    #[cfg(feature = "heap-verify")]
+    assert_eq!(
+        heap.take_fault().unwrap().kind,
+        HeapFaultKind::ReachableFreed
+    );
+    #[cfg(not(feature = "heap-verify"))]
+    stale_fault(&mut heap);
+    assert_eq!(heap.object_ids().len(), 2);
+    heap.epoch(|ctx| {
+        ctx.discard(old);
+        ctx.discard(root);
+    });
+}
+
+// 親に置いた欄でも、壊れた種類や長さを検査で拒む（O2）。
+#[cfg(feature = "heap-verify")]
+#[test]
+fn single_field_verify_rejects_corrupt_headers() {
+    let mut core = HeapCore::new(HeapConfig::default());
+    let hosts = super::HostStore::new();
+    let kind = FieldsKind::Ctor;
+    let parent = core
+        .alloc_fields(Epoch::new(), kind, 0, &[Value::Unit])
+        .unwrap();
+    for (k, len) in [
+        (ObjKind::Str, 1),
+        (ObjKind::Fields(kind), 0),
+        (ObjKind::Fields(kind), 2),
+    ] {
+        let object = core
+            .objects
+            .get_mut(parent.as_obj().unwrap().addr())
+            .unwrap();
+        object.kind = k;
+        object.len = len;
+        assert_eq!(
+            core.verify(&hosts, &RootStack::new()).unwrap_err().kind,
+            HeapFaultKind::CorruptHeader
+        );
+    }
+}
+
 // 同じ添字に同種の親があっても、欄を読む前にヒープの番号と世代を照合する（H4・H9）。
 #[test]
 fn slot_field_checks_the_parent_heap_and_generation() {
