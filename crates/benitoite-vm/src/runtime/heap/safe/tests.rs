@@ -812,9 +812,10 @@ fn stale_key_fault_precedes_invalid_key_stop() {
     heap.epoch(|ctx| {
         let text = ctx.alloc_str("old", "test").unwrap();
         let cell = ctx.alloc_cell(Value::Unit);
+        let ctor = ctx.alloc_fields(FieldsKind::Ctor, 0, &[text]).unwrap();
         let stale = super::retime(old.raw().0, Epoch::new());
         assert!(ctx.take_fault_in_epoch().is_none());
-        for other in [Value::Int(0), text, Value::Float(0.0), cell] {
+        for other in [Value::Int(0), text, Value::Float(0.0), cell, ctor, stale] {
             for (a, b) in [(other, stale), (stale, other)] {
                 let result = map::compare_keys(ctx, a, b);
                 let fault = ctx.take_fault_in_epoch().unwrap();

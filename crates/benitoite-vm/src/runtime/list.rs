@@ -799,6 +799,49 @@ mod tests {
         assert!(heap.take_fault().is_none());
     }
 
+    // 先頭がずれたまま、末尾を満たしてから根に移す。各時点の版を後から調べる
+    // （設計書 03-06「Internal representation of List」）。
+    #[test]
+    fn shifted_tail_append_preserves_previous_versions() {
+        let mut heap = Heap::new(HeapConfig::default());
+        heap.epoch(|ctx| {
+            let values: Vec<_> = (0..31).map(Value::Int).collect();
+            let original = from_values(ctx, &values, "list").unwrap();
+            let shifted = tail(ctx, original).unwrap().unwrap();
+            let full = append(ctx, shifted, Value::Int(31), "append").unwrap();
+            let next = append(ctx, full, Value::Int(32), "append").unwrap();
+            for (list, end, size) in [(shifted, 31, 31), (full, 32, 32), (next, 33, 1)] {
+                let (_, leaf, skip) = parts(ctx, list, len(ctx, list).unwrap()).unwrap();
+                assert_eq!((leaf.size, skip), (size, 1));
+                assert_eq!(ints(ctx, list), (1..end).collect::<Vec<_>>());
+                assert_valid_tree(ctx, list);
+            }
+            assert_eq!(ints(ctx, original), (0..31).collect::<Vec<_>>());
+            assert_valid_tree(ctx, original);
+        });
+    }
+
+    // 通常の追加では呼び出し前に除かれる入力を、葉の検査に直接渡す
+    // （設計書 03-06「Internal representation of List」）。
+    #[cfg(feature = "heap-safe")]
+    #[test]
+    fn append_leaf_rejects_wrong_role_size_and_full_leaf() {
+        let mut heap = Heap::new(HeapConfig::default());
+        heap.epoch(|ctx| {
+            let one = rrb::leaf(ctx, &[Value::Unit]).unwrap();
+            let value = ctx
+                .alloc_fields(FieldsKind::ListNode, 1, &[Value::Unit])
+                .unwrap();
+            let full = rrb::leaf(ctx, &[Value::Unit; rrb::WIDTH]).unwrap();
+            for tree in [Tree { value, ..one }, Tree { size: 2, ..one }, full] {
+                assert_eq!(
+                    rrb::append_leaf(ctx, tree, Value::Unit).err(),
+                    Some(invalid_list())
+                );
+            }
+        });
+    }
+
     // 関門: 葉の要素の読み出しが、末尾の葉の大きさの境で順と旧値を保ち、役割か欄の数が
     // 親の示す大きさと合わない葉を、要素を返さずに同じ停止で断る。既存の無作為の試験は、
     // 末尾の葉が 1・31・32 要素のときの追加を必ずは通らず、壊れた葉の値も作らない。

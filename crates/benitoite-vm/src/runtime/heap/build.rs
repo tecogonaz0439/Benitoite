@@ -105,11 +105,16 @@ mod tests {
         };
         let mut copied = Heap::new(config);
         let mut built = Heap::new(config);
-        for text in ["", "a", "ab", "京", "🙂", "京ab", "京都", "京🙂"] {
+        // 頭の32バイトを含めて最後の区分（4096バイト）に収まる場合と超える場合。
+        let boundary = "a".repeat(4096 - 32);
+        let larger = format!("{boundary}b");
+        for text in [
+            "", "a", "ab", "京", "🙂", "京ab", "京都", "京🙂", &boundary, &larger,
+        ] {
             for spare in [false, true] {
                 let mut buf = StrBuf::new("test");
                 if spare {
-                    buf.buf.reserve(128);
+                    buf.buf.reserve(text.len() + 128);
                 } else {
                     buf.buf.reserve_exact(text.len());
                 }
