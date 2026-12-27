@@ -781,6 +781,7 @@ impl HeapCore {
         let raw = match (&object.payload, i) {
             (Payload::Fields(values), index) => *values.get(usize::try_from(index).ok()?)?,
             (Payload::Field1(value), 0) => *value,
+            // Payload に欄の列を表す変種を足すときは、ここにも腕を足す。
             _ => return None,
         };
         // 子も cell_get と同じく生存を確かめてから返す（H4・H5）。

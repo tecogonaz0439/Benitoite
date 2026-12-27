@@ -146,7 +146,6 @@ impl TreeKind {
         if self.len(ctx, tree)? == 0 {
             return Err(invalid());
         }
-        let field = |i| ctx.field(tree, i).ok_or_else(invalid);
         // 0 以外の固定添字は読み出しに直接渡し、1 欄の分岐を省けるようにする。
         #[cfg(feature = "heap-safe")]
         let (value, left, right) = match self {
@@ -162,11 +161,16 @@ impl TreeKind {
             ),
         };
         #[cfg(not(feature = "heap-safe"))]
+        let field = |i| ctx.field(tree, i).ok_or_else(invalid);
+        #[cfg(not(feature = "heap-safe"))]
         let (value, left, right) = match self {
             Self::Map => (field(1)?, field(2)?, field(3)?),
             Self::Set => (Value::Unit, field(1)?, field(2)?),
         };
         Ok(Node {
+            #[cfg(feature = "heap-safe")]
+            key: ctx.field(tree, 0).ok_or_else(invalid)?,
+            #[cfg(not(feature = "heap-safe"))]
             key: field(0)?,
             value,
             left,
@@ -529,6 +533,8 @@ impl TreeKind {
                 Ordering::Equal => {
                     // 削除する節までの道と、右の子から最小の節までの道は元の木の
                     // 一つの根から葉への道に収まる。深さの和は木の高さを超えない。
+                    // 最小の節を取り出す道を戻り切ってから join_with_path に渡すので、
+                    // 二つの結合の道も同時には重ならない。
                     #[cfg(feature = "heap-safe")]
                     break self.join2_with_path(ctx, n.left, n.right, &mut path)?;
                     #[cfg(not(feature = "heap-safe"))]
