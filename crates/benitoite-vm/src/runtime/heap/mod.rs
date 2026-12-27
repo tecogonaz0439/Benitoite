@@ -28,8 +28,9 @@
 //! H11: `discard` が参照の終了を知らせるのは、捨てる値が所有する `Slot` だけである。
 //!   型が守る。`Discard` は値を消費し、`Discarder::slot` は `Clone` のない `Slot` を値で受け取る。
 //! H12: 文字列の対象の中身は、確保の時点から正しい UTF-8 である。
-//!   型と内部の層が守る。`Str` の中身を書くのは `alloc_str`（`&str` を写す）、`alloc_str_parts`（`&str` の部分を写す）、
-//!   `alloc_str_space_padded`（`&str` の前後へ U+0020 を補う）だけで、正しい UTF-8 の入力と空白だけから作る。
+//!   `alloc_str` と `alloc_str_parts` は `&str` を写し、`alloc_str_space_padded` は前後に U+0020 を補う。
+//!   `heap-safe` の `alloc_str_concat` と `alloc_str_slice` は `&str` の連結と文字境界での切り出しを行い、
+//!   `alloc_str_owned` は正しい UTF-8 の `String` を移すか写す。
 
 //! 安全の範囲: 公開の層に `unsafe fn` はない。機能 `heap-safe` を外した構成（`unsafe` を使う内部の層 `core/`）では、
 //! 公開の層の API は無条件に安全（sound）ではない

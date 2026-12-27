@@ -15,7 +15,7 @@
 //! H7・H8: Host の Rust の値は `HeapCore` と別の `HostStore` に置く。共有の参照は `&HostStore`、
 //!   可変の参照は `&mut HostStore` からだけ作る。`NoGcCtx` が `&mut HostStore` を持ち、`host_mut` の閉包へ渡す
 //!   `SlotOps`・`ValueCtx` は `HostStore` を持たない。`ObjRef` は `PhantomData<*const ()>` で `Send` でない。
-//! H12: 文字列の中身は `Box<str>` に置く。
+//! H12: 文字列の中身は `Box<str>` に置く。`alloc_str_owned` は検査済みの `String` を受け取る。
 //! O9: 生存対象の課金の合計は `current_bytes` と等しい。`commit`・`free_inner`・`recharge_host` だけが揃えて直す。
 //! 量の計算は今の内部の層と同じ式（頭 32 バイト、16 バイトへの切り上げ、大きさ別の区分）で行う。
 
@@ -425,6 +425,25 @@ impl HeapCore {
     ) -> Result<Value<'e>, Stop> {
         let len = u32::try_from(text.len()).map_err(|_| size_overflow())?;
         self.allocate(epoch, ObjKind::Str, len, 0, Payload::Str(Box::from(text)))
+    }
+    /// 容量が余ると `into_boxed_str` で縮小が必要になるため、その場合は従来どおり写す。
+    /// 課金にはどちらも文字列のバイト長を使う（設計書 02-09「Memory management」）。
+    pub(super) fn alloc_str_owned<'e>(
+        &mut self,
+        epoch: Epoch<'e>,
+        text: String,
+    ) -> Result<Value<'e>, Stop> {
+        if text.len() != text.capacity() {
+            return self.alloc_str(epoch, &text);
+        }
+        let len = u32::try_from(text.len()).map_err(|_| size_overflow())?;
+        self.allocate(
+            epoch,
+            ObjKind::Str,
+            len,
+            0,
+            Payload::Str(text.into_boxed_str()),
+        )
     }
     pub(super) fn alloc_str_parts<'e>(
         &mut self,

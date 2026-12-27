@@ -285,12 +285,22 @@ fn exhausted_heap_refuses_allocation_and_slot_reads() {
         core.take_fault().unwrap().kind,
         HeapFaultKind::CorruptHeader
     );
-    assert!(core.alloc_str(Epoch::new(), "refused").is_err());
-    assert_eq!(
-        core.take_fault().unwrap().kind,
-        HeapFaultKind::CorruptHeader
-    );
-    assert!(core.object_ids().is_empty());
+    let before = core.stats();
+    let stop = core.alloc_str(Epoch::new(), "refused").unwrap_err();
+    let fault = core.take_fault().unwrap();
+    assert_eq!(fault.kind, HeapFaultKind::CorruptHeader);
+    assert!(core.take_fault().is_none());
+    for capacity in [7, 128] {
+        let mut text = String::with_capacity(capacity);
+        text.push_str("refused");
+        assert_eq!(text.len() == text.capacity(), capacity == 7);
+        let result = core.alloc_str_owned(Epoch::new(), text);
+        assert_eq!(result.unwrap_err(), stop);
+        assert_eq!(core.take_fault().unwrap(), fault);
+        assert!(core.take_fault().is_none());
+        assert!(core.object_ids().is_empty());
+        assert_eq!(core.stats(), before);
+    }
     assert!(matches!(
         core.slot_load(&foreign, Epoch::new()),
         Value::Unit
