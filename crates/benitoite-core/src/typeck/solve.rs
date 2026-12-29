@@ -17,6 +17,8 @@ use std::collections::{BTreeMap, BTreeSet, HashSet};
 mod effect_key;
 pub(super) mod layers;
 mod provenance;
+#[cfg(test)]
+mod zonk_tests;
 use effect_key::EffectConstraintKey;
 
 // 子を左から順に展開し、親の型は子をすべて作ってから組み立てる。
@@ -794,9 +796,14 @@ impl Solver {
             None => return Err(TypeLimit::Depth),
         };
         let mut budget = TypeBudget::default();
-        // 子の無い型は一節で展開が終わる。芯を繰り返し読む第二相でも、
+        // 子の無い型と、その型を基に持つ篩は展開を要しない。第二相でも、
         // 同じ結果のために走査用の列を確保しない（02-05「Representation of types and effects」）。
         match t {
+            ITy::Refined(r) if matches!(&r.base, ITy::Con(_, args, _) if args.is_empty()) => {
+                budget.enter(1)?;
+                budget.enter(2)?;
+                return Ok(t.clone());
+            }
             ITy::Con(_, args, _) if args.is_empty() => {
                 budget.enter(1)?;
                 return Ok(t.clone());
