@@ -73,6 +73,52 @@ fn expansion_preserves_index_binder_and_recovery() {
 }
 
 #[test]
+fn nullary_children_keep_the_index_and_resolve_the_head() {
+    let mut solver = Solver::default();
+    let head = solver.fresh_head();
+    let con = TyCon::Builtin(B::INTEGER);
+    assert!(solver.bind_head(head, TyHead::Con(con)).is_ok());
+    let indexed = ITy::Con(con, vec![], RangeIndex::var(5));
+    let pair = |arg| ITy::App(IHead::Param(1), vec![indexed.clone(), arg]);
+    assert_eq!(
+        solver.zonk(&pair(ITy::App(head, vec![]))),
+        pair(ITy::Con(con, vec![], RangeIndex::TOP))
+    );
+}
+
+#[test]
+fn reachability_distinguishes_visible_failures_from_counted_links() {
+    let mut solver = Solver::default();
+    let visible = refined(ITy::Param(0));
+    let hidden = linked(&mut solver, visible.clone());
+    let function = |failures| {
+        ITy::Fn(Box::new(IFnTy {
+            contract: IContract::Known(vec![]),
+            params: vec![],
+            ret: ITy::Param(0),
+            effect: IEffect {
+                failures,
+                ..IEffect::default()
+            },
+        }))
+    };
+    assert!(solver.has_refinement_reachable(&hidden));
+    assert!(solver.has_refinement_reachable(&function(vec![visible])));
+    assert!(!solver.has_refinement_reachable(&function(vec![hidden])));
+    let failures = vec![ITy::Param(0); MAX_TYPE_NODES];
+    assert!(solver.has_refinement_reachable(&function(failures)));
+
+    // 子から同じ型に戻ると、深さの上限までに篩が無いと確定できない。
+    let cycle = solver.fresh_ty();
+    if let ITy::Var(v) = cycle
+        && let Some(node) = solver.node_mut(v)
+    {
+        node.binding = Some(ITy::App(IHead::Param(0), vec![cycle.clone()]));
+    }
+    assert!(solver.has_refinement_reachable(&cycle));
+}
+
+#[test]
 fn expansion_counts_the_base_and_latent_failures_at_both_limits() {
     let solver = Solver::default();
     for size in [MAX_TYPE_DEPTH - 1, MAX_TYPE_DEPTH, MAX_TYPE_DEPTH + 1] {

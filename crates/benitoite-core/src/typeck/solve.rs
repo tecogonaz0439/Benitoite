@@ -19,6 +19,7 @@ mod effect_key;
 mod finalize_tests;
 pub(super) mod layers;
 mod provenance;
+mod zonk_app;
 #[cfg(test)]
 mod zonk_tests;
 use effect_key::EffectConstraintKey;
@@ -845,6 +846,14 @@ impl Solver {
                     }
                     budget.enter(depth)?;
                     let children = match t {
+                        ITy::Con(_, args, _) if args.is_empty() => {
+                            result = t.clone();
+                            None
+                        }
+                        ITy::App(h, args) if args.is_empty() => {
+                            result = self.zonked_app(*h, Vec::new());
+                            None
+                        }
                         ITy::Con(c, args, ix) => Some((ZonkHead::Con(*c, ix), args.as_slice())),
                         ITy::App(h, args) => Some((ZonkHead::App(*h), args.as_slice())),
                         ITy::Fn(f) => {
@@ -957,15 +966,7 @@ impl Solver {
                     } else {
                         match head {
                             ZonkHead::Con(c, ix) => result = ITy::Con(c, built, ix.clone()),
-                            ZonkHead::App(h) => {
-                                result = match self.head(h) {
-                                    Some(TyHead::Con(c)) => {
-                                        ITy::Con(c, built, crate::types::builtin::RangeIndex::TOP)
-                                    }
-                                    Some(TyHead::Param(i)) => ITy::App(IHead::Param(i), built),
-                                    None => ITy::App(h, built),
-                                };
-                            }
+                            ZonkHead::App(h) => result = self.zonked_app(h, built),
                             ZonkHead::Fn(f) => {
                                 pending.push(ZonkStep::Return(f, built));
                                 pending.push(ZonkStep::Visit(&f.ret, depth));
@@ -993,7 +994,7 @@ impl Solver {
         Ok(result)
     }
     /// `self.zonk(t).has_refinement()` と同じ答えを、型を組み立てずに束縛と
-    /// 子の位置を辿って返す。篩型は基を問わず真なので、篩の位置だけを覚える。
+    /// 子の位置を辿って返す。篩型は基を問わず真なので、見つけた時点で返す。
     /// zonk と同じ深さ・節の予算を使う。上限を超えた場合と束縛を辿れない場合は、
     /// 篩が無いと確かめられないので真を返す。偽は篩の義務を捨てる側の答えなので、
     /// 確かめられないときに偽を返すと、篩の位置への流れを義務なしに受ける経路が
@@ -1001,9 +1002,10 @@ impl Solver {
     pub(super) fn has_refinement_reachable(&self, t: &ITy) -> bool {
         let tracking = !self.provenance.diagnosed_roots.is_empty();
         let mut budget = TypeBudget::default();
-        let mut pending = vec![RefinementStep::Check(t, 1)];
-        let mut found = false;
-        while let Some(step) = pending.pop() {
+        // 根で答えが決まれば、子を辿る列は確保しない。
+        let mut pending = Vec::new();
+        let mut current = Some(RefinementStep::Check(t, 1));
+        while let Some(step) = current {
             match step {
                 RefinementStep::Check(t, depth) => {
                     let linked = self.follow_type_links(t, tracking);
@@ -1016,10 +1018,7 @@ impl Solver {
                         // 診断済みの変数は zonk で誤りの型になる。篩も子も持たない。
                         Some(TypeLink::Error) => {}
                         Some(TypeLink::Type(t)) => match t {
-                            ITy::Refined(refined) => {
-                                found = true;
-                                pending.push(RefinementStep::Check(&refined.base, next));
-                            }
+                            ITy::Refined(_) => return true,
                             ITy::Con(_, args, _) | ITy::App(_, args) => {
                                 pending.extend(
                                     args.iter().map(|child| RefinementStep::Check(child, next)),
@@ -1029,7 +1028,7 @@ impl Solver {
                                 // zonk は関数型の潜在エフェクトを展開せずに保持する。
                                 // そのため、失敗の型は束縛を辿らずに現れた形だけで見る。
                                 if function.effect.failures.iter().any(ITy::has_refinement) {
-                                    found = true;
+                                    return true;
                                 }
                                 for failure in &function.effect.failures {
                                     pending.push(RefinementStep::Count(failure, next));
@@ -1097,8 +1096,9 @@ impl Solver {
                     }
                 }
             }
+            current = pending.pop();
         }
-        found
+        false
     }
     /// 義務を省けるのは、第二相でも層が現れないと確定する型だけである。
     /// 通常の束縛は芯しか持たないため、固定した注釈の控えと、出どころから
