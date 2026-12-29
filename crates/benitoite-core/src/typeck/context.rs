@@ -1,4 +1,5 @@
 //! 本体ごとに作って捨てる推論の文脈（設計書 02-05「Checking unit and procedure」）。
+mod chain;
 mod match_slots;
 mod resolved_locals;
 
@@ -4149,19 +4150,7 @@ impl<'a, 'd> Body<'a, 'd> {
 
     /// 文脈の鎖を、表の位置と節への参照の列として内側から根まで辿る。
     fn context_chain_with_indices(&self, context: ValueCtxId) -> Vec<(usize, &ValueCtxEntry)> {
-        let mut chain = Vec::new();
-        let mut current = Some(context);
-        while let Some(id) = current {
-            let Some(index) = usize::try_from(id.0).ok() else {
-                break;
-            };
-            let Some(entry) = self.value_contexts.get(index) else {
-                break;
-            };
-            chain.push((index, &entry.entry));
-            current = entry.parent;
-        }
-        chain
+        chain::iter(&self.value_contexts, context).collect()
     }
 
     /// 型が未確定で、文脈から除く候補にできる節なら、その診断の種類を返す。
@@ -4398,11 +4387,9 @@ impl<'a, 'd> Body<'a, 'd> {
         // 文脈の鎖を節の写しの列にせず、節への参照の列として辿る。鎖の全体を
         // 写すと、本体の長さと義務の数の積になり、長い本体で義務が多いと
         // 二乗の確保になる（設計書 02-05「Post-body checks」）。
-        let all = self.context_chain_with_indices(context);
-        let chain: Vec<&ValueCtxEntry> = all
-            .iter()
+        let chain: Vec<&ValueCtxEntry> = chain::iter(&self.value_contexts, context)
             .filter_map(|(index, entry)| {
-                (!excluded.is_some_and(|excluded| excluded.contains(index))).then_some(*entry)
+                (!excluded.is_some_and(|excluded| excluded.contains(&index))).then_some(entry)
             })
             .collect();
         let result = obligation_context_refs(
@@ -4420,6 +4407,8 @@ impl<'a, 'd> Body<'a, 'd> {
         match result {
             Ok(entries) => Ok(entries),
             Err(error) if excluded.is_none() => {
+                // 未確定の節の除外にだけ、元の添字を含む鎖が要る。
+                let all = self.context_chain_with_indices(context);
                 let excluded = self.resolve_unresolved_context(&all, from, to, value, error)?;
                 self.obligation_context_excluding(
                     context,
