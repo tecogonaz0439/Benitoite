@@ -6,6 +6,9 @@
 //! 確かめる（設計書 01-12「Surface checking and acceptance with refinements」）。開発用の例なので文言の
 //! 表は使わない。
 
+#[cfg(unix)]
+#[path = "stack_probe/signal.rs"]
+mod signal;
 #[path = "stack_probe/support.rs"]
 mod support;
 use benitoite_core::{
@@ -186,7 +189,17 @@ fn succeeds(shape: &str, depth: usize, bytes: usize, stage: &str) -> Result<bool
         .map_err(|e| e.to_string())?;
     match output.status.code() {
         Some(0) => Ok(true),
-        None => Ok(false),
+        #[cfg(unix)]
+        None => {
+            signal::expect_stack_signal(&output.status, &output.stderr)
+                .map_err(|error| format!("{shape} {stage} depth={depth} stack={bytes}: {error}"))?;
+            Ok(false)
+        }
+        #[cfg(not(unix))]
+        None => Err(format!(
+            "child terminated without an exit code: {}",
+            output.status
+        )),
         Some(code) => Err(format!(
             "child exited with {code}: {}",
             String::from_utf8_lossy(&output.stderr)
