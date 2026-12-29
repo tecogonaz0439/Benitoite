@@ -27,11 +27,6 @@ enum ZonkHead<'a> {
     Con(TyCon, &'a crate::types::builtin::RangeIndex),
     App(IHead),
     Fn(&'a IFnTy),
-    /// 篩型。基を zonk した後に束縛名と述語をそのまま付け直す。
-    Refined(
-        crate::types::refine::BinderName,
-        &'a crate::types::refine::SharedPred,
-    ),
 }
 enum ZonkStep<'a> {
     Visit(&'a ITy, usize),
@@ -43,6 +38,7 @@ enum ZonkStep<'a> {
         depth: usize,
         has_child: bool,
     },
+    Wrap(&'a IRefinedTy),
     Return(&'a IFnTy, Vec<ITy>),
 }
 
@@ -863,10 +859,11 @@ impl Solver {
                             Some((ZonkHead::Fn(f), f.params.as_slice()))
                         }
                         // 篩型の子は基だけである。基を zonk してから包み直す。
-                        ITy::Refined(r) => Some((
-                            ZonkHead::Refined(r.binder.clone(), &r.pred),
-                            std::slice::from_ref(&r.base),
-                        )),
+                        ITy::Refined(r) => {
+                            pending.push(ZonkStep::Wrap(r));
+                            pending.push(ZonkStep::Visit(&r.base, depth.saturating_add(1)));
+                            None
+                        }
                         ITy::Var(v) => {
                             result = ITy::Var(self.root(*v));
                             None
@@ -971,21 +968,15 @@ impl Solver {
                                 pending.push(ZonkStep::Return(f, built));
                                 pending.push(ZonkStep::Visit(&f.ret, depth));
                             }
-                            ZonkHead::Refined(binder, pred) => {
-                                // 子は基の一つだけである。組み立ての経路が欠けた場合は
-                                // 篩を黙って落とさず、誤りの型として残す。
-                                if let Some(base) = built.into_iter().next() {
-                                    result = ITy::Refined(Box::new(IRefinedTy {
-                                        base,
-                                        binder,
-                                        pred: crate::types::refine::SharedPred::clone(pred),
-                                    }));
-                                } else {
-                                    result = ITy::Error;
-                                }
-                            }
                         }
                     }
+                }
+                ZonkStep::Wrap(r) => {
+                    result = ITy::Refined(Box::new(IRefinedTy {
+                        base: result,
+                        binder: r.binder.clone(),
+                        pred: crate::types::refine::SharedPred::clone(&r.pred),
+                    }));
                 }
                 ZonkStep::Return(f, params) => {
                     result = ITy::Fn(Box::new(IFnTy {
