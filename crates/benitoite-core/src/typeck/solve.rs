@@ -15,6 +15,8 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 mod effect_key;
+#[cfg(test)]
+mod finalize_tests;
 pub(super) mod layers;
 mod provenance;
 #[cfg(test)]
@@ -1231,10 +1233,17 @@ impl Solver {
         (!has_error(&normalized)).then(|| self.finalize_zonked(normalized, r))
     }
 
+    // 通常の子は入口で展開済み。区間解析では erase_refinements が同じ子を全て
+    // 辿り、篩が無いときだけ None を返す。潜在効果の失敗は finalize_effect で
+    // 別に展開する（設計書 02-05「Constraint solving」）。
     fn finalize_zonked(&self, t: ITy, r: &ResolveOutput) -> Ty {
         match t {
             ITy::Var(_) | ITy::Error => super::decls::unit(),
-            ITy::Con(c, a, ix) => Ty::Con(c, a.iter().map(|t| self.finalize(t, r)).collect(), ix),
+            ITy::Con(c, a, ix) => Ty::Con(
+                c,
+                a.into_iter().map(|t| self.finalize_zonked(t, r)).collect(),
+                ix,
+            ),
             ITy::Fn(f)
                 if self.contract_names(&f.contract).is_none_or(|names| {
                     names.len() != f.params.len()
@@ -1245,8 +1254,12 @@ impl Solver {
             }
             ITy::Fn(f) => Ty::Fn(Box::new(FnTy {
                 param_names: self.contract_names(&f.contract).unwrap_or_default(),
-                params: f.params.iter().map(|t| self.finalize(t, r)).collect(),
-                ret: self.finalize(&f.ret, r),
+                params: f
+                    .params
+                    .into_iter()
+                    .map(|t| self.finalize_zonked(t, r))
+                    .collect(),
+                ret: self.finalize_zonked(f.ret, r),
                 effects: self.finalize_effect(&f.effect),
             })),
             ITy::Param(i) => Ty::Param(i),
@@ -1257,7 +1270,7 @@ impl Solver {
                 Ty::refined_shared(self.finalize_zonked(base, r), binder, pred)
             }
             ITy::App(h, a) => {
-                let args = a.iter().map(|t| self.finalize(t, r)).collect();
+                let args = a.into_iter().map(|t| self.finalize_zonked(t, r)).collect();
                 match self.finalize_head(h, r) {
                     TyHead::Con(c) => Ty::Con(c, args, crate::types::builtin::RangeIndex::TOP),
                     TyHead::Param(i) => Ty::App(i, args),
