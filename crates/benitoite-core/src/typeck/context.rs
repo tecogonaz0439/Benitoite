@@ -1,5 +1,6 @@
 //! 本体ごとに作って捨てる推論の文脈（設計書 02-05「Checking unit and procedure」）。
 mod match_slots;
+mod resolved_locals;
 
 use super::ConditionAttempt;
 use super::body_map::{BodyBindingMap, BodyNodeMap};
@@ -3811,8 +3812,8 @@ impl<'a, 'd> Body<'a, 'd> {
         value: Option<&Term>,
     ) -> Result<Vec<ValueCtxEntry>, UnresolvedContextType> {
         let mut locals = Vec::new();
-        collect_ty_locals(&lift(from), &mut locals);
-        collect_ty_locals(&lift(to), &mut locals);
+        resolved_locals::collect(from, &mut locals);
+        resolved_locals::collect(to, &mut locals);
         if let Some(value) = value {
             collect_term_locals(value, &mut locals);
         }
