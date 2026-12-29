@@ -1,4 +1,6 @@
 //! 本体ごとに作って捨てる推論の文脈（設計書 02-05「Checking unit and procedure」）。
+mod match_slots;
+
 use super::ConditionAttempt;
 use super::body_map::{BodyBindingMap, BodyNodeMap};
 use super::candidate_flow::{Candidate, CandidateFlow, FlowNode, add_candidate};
@@ -6233,26 +6235,30 @@ impl<'a, 'd> Body<'a, 'd> {
     /// `R(a, t)` にする（Lean の `.matchE` が照合する値に付ける `bindValue .related`）。
     /// 関係を作れない型（sort の無い型、範囲の対象など）では元の型のままにする。
     fn finish_match_slot_values(&mut self, limit: StepLimit) {
+        if self.match_slot_values.is_empty() {
+            return;
+        }
+        let len = self.value_contexts.len();
+        let slots = match_slots::Positions::new(&self.value_contexts, self.match_slot_values.len());
         for (call, candidate) in std::mem::take(&mut self.match_slot_values) {
-            let positions: Vec<usize> = self
-                .value_contexts
-                .iter()
-                .enumerate()
-                .filter(|(_, context)| {
-                    matches!(&context.entry, ValueCtxEntry::Arg { call: c, index: 0, .. } if *c == call)
-                })
-                .map(|(position, _)| position)
-                .collect();
+            let positions = slots.get(&self.value_contexts, call);
             // 同じ match のスロットの節が複数の鎖にあるとき（同じ式を二度型付けるときなど）、
             // 節ごとに型と、関係の項の局所がその節の文脈にあるかを確かめる。
-            for position in positions {
-                let Some(related) = self.match_slot_relation(position, &candidate, limit) else {
-                    continue;
-                };
+            for &position in positions.iter() {
+                let related = self.match_slot_relation(position, &candidate, limit);
+                debug_assert_eq!(self.value_contexts.len(), len);
                 if let Some(context) = self.value_contexts.get_mut(position)
-                    && let ValueCtxEntry::Arg { ty, .. } = &mut context.entry
+                    && let ValueCtxEntry::Arg {
+                        call: id,
+                        index,
+                        ty,
+                        ..
+                    } = &mut context.entry
                 {
-                    *ty = related;
+                    debug_assert_eq!((*id, *index), (call, 0));
+                    if let Some(related) = related {
+                        *ty = related;
+                    }
                 }
             }
         }
