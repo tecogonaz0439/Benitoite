@@ -1,4 +1,5 @@
 //! 本体ごとに作って捨てる推論の文脈（設計書 02-05「Checking unit and procedure」）。
+mod annotation_inputs;
 mod chain;
 mod match_slots;
 mod resolved_locals;
@@ -2693,17 +2694,10 @@ impl<'a, 'd> Body<'a, 'd> {
     /// 本体の位置で見える局所を `ValueContext` にする（注釈と lambda の `uses` の型を、
     /// 局所を `Local` のまま篩から読めるようにする）。
     pub(super) fn annotation_values(&self) -> ValueContext {
-        let entries = self.locals.iter().map(|(binding, ty)| {
-            // 未解決のパターンの型変数ではなく、記録済みの右辺又は宣言の型を
-            // 読む。制約を解く順を変えずに、Lean の `Ctx.Readable` と同じ局所の
-            // sort を注釈へ渡す（設計書 02-05「Declaration checks」）。
-            let ty = self.annotation_source_type(ty);
-            // 頭が決まっていれば、その sort を使う。決まっていない型変数を
-            // finalize すると Unit になるので、finalize の結果から sort を引かない。
-            let sort = itu_sort_width_head(&self.solver, &ty).map(|(sort, _)| sort);
-            let ty = self.solver.finalize(&ty, self.decls.resolved);
-            (binding, ty, sort, true)
-        });
+        let entries = self
+            .locals
+            .iter()
+            .map(|(binding, ty)| self.annotation_entry(binding, ty));
         ValueContext::from_outer(entries.collect::<Vec<_>>())
     }
 
@@ -2728,7 +2722,8 @@ impl<'a, 'd> Body<'a, 'd> {
         // sort を持たない局所も、述語が観測したときに署名と同じ E0469 にするため、
         // 束縛として値の文脈へ入れる。sort が引けないことと、束縛が無いことを混ぜない。
         let values = if type_expr_reads_values(t) {
-            self.annotation_values()
+            self.integer_annotation_values(t)
+                .unwrap_or_else(|| self.annotation_values())
         } else {
             ValueContext::default()
         };
