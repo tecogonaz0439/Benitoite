@@ -823,10 +823,13 @@ impl LayerState {
             }
         }
 
-        for pair in std::mem::take(&mut self.pairs) {
-            self.connect_pair(&pair);
-            self.pairs.push(pair);
+        // 接続では組を追加しない。後の照合にも同じ列を同じ順で使う。
+        let pairs = std::mem::take(&mut self.pairs);
+        for pair in &pairs {
+            self.connect_pair(pair);
         }
+        debug_assert!(self.pairs.is_empty());
+        self.pairs = pairs;
         for (target, result) in std::mem::take(&mut self.tries) {
             let target_atoms = self.atoms(&target);
             let result_atoms = self.atoms(&result);
