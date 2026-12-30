@@ -910,7 +910,11 @@ impl LayerState {
         self.decide(solver, ctx);
         self.check_partial_signatures(ctx);
         for pair in &self.pairs {
-            if pair.kind != PairKind::Equal {
+            // 使う側の要求は芯の相で比較済み。Fail の型だけは書き戻し後にも照合する
+            // （設計書 02-05「Destination-driven type arguments and element types」）。
+            if pair.kind != PairKind::Equal
+                || (pair.reason.kind != ReasonKind::FailureType && self.pair_is_use(pair))
+            {
                 continue;
             }
             let left = solver.zonk(&self.read_type(&pair.a));
@@ -926,10 +930,6 @@ impl LayerState {
                 {
                     solver.failure(ctx, DiagCode::E0514, &left, &right, &pair.reason);
                 }
-                continue;
-            }
-            // 使う側の要求は層を共有しない（設計書 02-05「Destination-driven type arguments and element types」）。比較は芯の相が済ませた。
-            if self.pair_is_use(pair) {
                 continue;
             }
             if flatten(&left) != flatten(&right)
