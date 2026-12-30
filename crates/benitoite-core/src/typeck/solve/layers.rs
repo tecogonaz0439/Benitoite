@@ -15,6 +15,8 @@ use crate::types::variance::Polarity;
 use crate::types::{TyCon, builtin::BuiltinTypeId as B};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 
+mod cells;
+
 pub(in crate::typeck) mod text {
     pub const HIDDEN_LAYER_CONFLICT: &str =
         "the types have different refinements that are omitted from this type display";
@@ -210,7 +212,7 @@ pub(in crate::typeck) struct LayerState {
     immediate_pipes: HashSet<NodeId>,
     immediate_pipe_holes: HashSet<crate::base::Span>,
     lists: Vec<JoinRecord>,
-    cells: BTreeMap<(Owner, usize), usize>,
+    cells: cells::Cells,
     classes: Vec<Class>,
     shapes: BTreeMap<Owner, ITy>,
     pub scopes: Vec<(ITy, Option<ValueCtxId>)>,
@@ -788,6 +790,7 @@ impl LayerState {
             !solver.skip_provenance,
             "L6: 篩の義務を判定する本体だけで層を決める"
         );
+        debug_assert!(self.shapes.is_empty() && self.cells.is_empty() && self.classes.is_empty());
         self.collect_calls(solver, ctx);
         for index in 0..solver.vars.len() {
             let Ok(v) = u32::try_from(index) else {
@@ -796,10 +799,7 @@ impl LayerState {
             self.shapes
                 .insert(Owner::Variable(v), core(&solver.zonk(&ITy::Var(TyVar(v)))));
         }
-        let owners: Vec<_> = self.shapes.keys().copied().collect();
-        for owner in owners {
-            self.owner_atoms(owner);
-        }
+        self.assign_cells();
         let known = std::mem::take(&mut self.known);
         for (variable, fixed) in &known {
             let left = self.atoms(variable);
@@ -955,15 +955,15 @@ impl LayerState {
                 "L5: 書き戻しと義務の型"
             );
         }
-        for ((Owner::Variable(variable), _), cell) in &self.cells {
-            let root = self.root(*cell);
+        for ((Owner::Variable(variable), _), cell) in self.cells.iter() {
+            let root = self.root(cell);
             if let Some(class) = self.classes.get(root)
                 && (class.default_base
                     || class.default_base_hidden
                     || !class.fixed.is_empty()
                     || !class.destinations.is_empty())
             {
-                solver.layer_excluded_vars.insert(*variable);
+                solver.layer_excluded_vars.insert(variable);
             }
         }
         for record in &self.try_returns {
@@ -1024,21 +1024,8 @@ impl LayerState {
         id
     }
 
-    fn owner_atoms(&mut self, owner: Owner) -> Vec<Atom> {
-        let count = self.shapes.get(&owner).map_or(0, |t| flatten(t).len());
-        (0..count)
-            .map(|position| {
-                let id = *self.cells.entry((owner, position)).or_insert_with(|| {
-                    let id = self.classes.len();
-                    self.classes.push(Class {
-                        parent: id,
-                        ..Class::default()
-                    });
-                    id
-                });
-                Atom::Cell(id)
-            })
-            .collect()
+    fn owner_atoms(&self, owner: Owner) -> Vec<Atom> {
+        self.cells.ids(owner).map(Atom::Cell).collect()
     }
 
     fn atoms(&mut self, ty: &ITy) -> Vec<Atom> {
@@ -1603,11 +1590,10 @@ impl LayerState {
         let Some(shape) = self.shapes.get(&owner) else {
             return ITy::Error;
         };
-        let mut layers = (0..flatten(shape).len()).map(|position| {
-            self.cells
-                .get(&(owner, position))
-                .and_then(|id| self.atom_layer(&Atom::Cell(*id)))
-        });
+        let mut layers = self
+            .cells
+            .ids(owner)
+            .map(|id| self.atom_layer(&Atom::Cell(id)));
         overlay(shape, &mut layers)
     }
 
@@ -1657,33 +1643,27 @@ impl LayerState {
         };
         owners
             .into_iter()
-            .flat_map(|owner| {
-                self.cells
-                    .range((owner, 0)..=(owner, usize::MAX))
-                    .map(|(_, id)| self.root(*id))
-            })
+            .flat_map(|owner| self.cells.ids(owner).map(|id| self.root(id)))
             .collect()
     }
     /// 生の型のセルの配置と同じ前順で極性を辿る。芯の深い写しの中でも、セルの類に
     /// 印を付けるので、署名の型引数と式の型が同じ選択を読む（設計書 02-05「Determining refinement layers」）。
     fn mark_invariant_cells(&mut self, ctx: &Body<'_, '_>) {
-        let shapes = std::mem::take(&mut self.shapes);
-        for (owner, shape) in &shapes {
+        for (owner, shape) in &self.shapes {
             if children(shape).is_empty() {
                 continue;
             }
             for (position, polarity) in polarities(shape, ctx).into_iter().enumerate() {
                 if polarity == Polarity::Both
-                    && let Some(id) = self.cells.get(&(*owner, position))
+                    && let Some(id) = self.cells.get(*owner, position)
                 {
-                    let root = self.root(*id);
+                    let root = self.root(id);
                     if let Some(class) = self.classes.get_mut(root) {
                         class.invariant = true;
                     }
                 }
             }
         }
-        self.shapes = shapes;
     }
 
     /// 引数の元の型や固定した層は変更せず、選べる型引数の類を印す。
@@ -1748,8 +1728,9 @@ impl LayerState {
             // `decide_components` が先に守る。
             let cells: Vec<(usize, usize)> = self
                 .cells
-                .range((Owner::Variable(variable), 0)..=(Owner::Variable(variable), usize::MAX))
-                .map(|((_, position), id)| (*position, self.root(*id)))
+                .ids(Owner::Variable(variable))
+                .enumerate()
+                .map(|(position, id)| (position, self.root(id)))
                 .collect();
             for (position, root) in cells {
                 if position == 0 {
@@ -1846,12 +1827,11 @@ impl LayerState {
             match ty {
                 ITy::Var(v) => {
                     let owner = Owner::Variable(v.0);
-                    let count = self.shapes.get(&owner).map_or(0, |t| flatten(t).len());
-                    flags.extend((0..count).map(|position| {
+                    flags.extend(
                         self.cells
-                            .get(&(owner, position))
-                            .is_some_and(|id| self.atom_is_operator(&Atom::Cell(*id)))
-                    }));
+                            .ids(owner)
+                            .map(|id| self.atom_is_operator(&Atom::Cell(id))),
+                    );
                 }
                 ITy::Refined(r) => {
                     let mut base = self.operator_flags(&r.base);
@@ -2008,23 +1988,19 @@ impl LayerState {
             .collect();
         // 類ごとの最初のセルを一度だけ求める。`join_sources` が類ごとに全てのセルを
         // 先頭から探すと、セルの数と類の数の積で時間が増える（文の数の二乗）。
-        // `decide` の中ではセルを足さず（`owner_atoms` を呼ばない）、類を結ばない
-        // （`equate` を呼ばない）ので、表は `decide` の間ずっと正しい。
+        // セルは割り当て済みで、`decide` は類を結ばないので、決め直しても表は変わらない。
         let mut class_cells = BTreeMap::new();
-        for (cell, id) in &self.cells {
-            class_cells.entry(self.root(*id)).or_insert(*cell);
+        for (cell, id) in self.cells.iter() {
+            class_cells.entry(self.root(id)).or_insert(cell);
         }
         self.class_cells = class_cells;
         let (mut edges, mut components) = self.decision_graph(&roots);
         let mut variables_by_class = BTreeMap::<usize, BTreeSet<u32>>::new();
-        for ((owner, _), id) in &self.cells {
-            let Owner::Variable(variable) = owner;
-            {
-                variables_by_class
-                    .entry(self.root(*id))
-                    .or_default()
-                    .insert(*variable);
-            }
+        for ((Owner::Variable(variable), _), id) in self.cells.iter() {
+            variables_by_class
+                .entry(self.root(id))
+                .or_default()
+                .insert(variable);
         }
         let has_class_variable = ctx.constraints.iter().any(|c| {
             matches!(
@@ -2126,8 +2102,8 @@ impl LayerState {
             }
             // Equal が合わせた類を全て同じ選択にする。引数の流れは別の辺なので
             // 元の篩を残し、第三相が基の型への適合を引き続き確かめる（設計書 02-05「Determining refinement layers」）。
-            for (_, id) in self.cells.range((owner, 0)..=(owner, usize::MAX)) {
-                changed |= erased.insert(self.root(*id));
+            for id in self.cells.ids(owner) {
+                changed |= erased.insert(self.root(id));
             }
         }
         changed
