@@ -88,7 +88,7 @@ end function
     text
 }
 
-fn observations(text: &str) -> Vec<Value> {
+pub(super) fn observations(text: &str) -> Vec<Value> {
     let (load, resolved, _, diagnostics) =
         benitoite_core::typeck::test_support::check_files(&[("main.bnt", text)], false);
     assert!(!diagnostics.iter().any(|d| d.is_error()), "{diagnostics:?}");
@@ -103,7 +103,7 @@ fn observations(text: &str) -> Vec<Value> {
     records
 }
 
-fn body<'a>(rows: &'a [Value], name: &str) -> &'a Value {
+pub(super) fn body<'a>(rows: &'a [Value], name: &str) -> &'a Value {
     let definition = format!(".{name}");
     rows.iter()
         .find(|r| r["definition"] == definition)
@@ -129,8 +129,18 @@ fn names_and_literals_preserve_a_later_return() {
     // リストの連結・補間の変換・呼び先は独立入力。親は依然として未対応である。
     for (name, count) in [("compound", 2), ("called", 1)] {
         let parent = body(&rows, name);
-        assert_eq!(parent["returnUnknown"], true);
-        assert_full_return(&parent["value"]);
+        assert_eq!(parent["unsupported"], true);
+        if name == "called" {
+            assert_eq!(parent["returnUnknown"], false);
+            assert_eq!(
+                parent["value"]["returnedInteger"],
+                json!({"closed":["7","7"]})
+            );
+            assert_eq!(parent["value"]["returnedWidths"], integer_widths());
+        } else {
+            assert_eq!(parent["returnUnknown"], true);
+            assert_full_return(&parent["value"]);
+        }
         let mut found = 0;
         for child in parent["independent"].as_array().unwrap() {
             let start: usize = child["start"].as_str().unwrap().parse().unwrap();

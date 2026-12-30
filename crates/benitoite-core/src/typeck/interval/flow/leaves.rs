@@ -4,7 +4,7 @@ use super::*;
 use crate::typeck::interval::input::SurfaceForm;
 
 impl Approx {
-    fn unknown_leaf() -> Self {
+    pub(super) fn unknown_leaf() -> Self {
         Self {
             unsupported: true,
             ..Self::any_value()

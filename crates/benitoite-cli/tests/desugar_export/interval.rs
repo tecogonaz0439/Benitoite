@@ -263,6 +263,8 @@ pub(super) fn export_interval_manifest() {
             .any(|d| d["name"] == "Lib.value")
     );
 }
+#[path = "interval/calls.rs"]
+mod calls;
 #[path = "interval/leaves.rs"]
 mod leaves;
 #[path = "interval/source.rs"]
@@ -651,6 +653,7 @@ pub(super) fn export_interval_identity() {
         .collect();
     cases.push(("return-widths".to_owned(), return_width_source()));
     cases.push(("return-leaves".to_owned(), leaves::source()));
+    cases.push(("return-calls".to_owned(), calls::SOURCE.to_owned()));
     cases.extend(contract_cases());
     let mut records = Vec::new();
     let mut inputs = Vec::new();
@@ -690,6 +693,9 @@ pub(super) fn export_interval_identity() {
             "{label}: {diagnostics:?}"
         );
         leaves::assert_flags(&observed);
+        if label == "return-calls" {
+            calls::assert_returns(&observed);
+        }
         if label == "return-widths" {
             assert_return_observations(&observed);
         }
