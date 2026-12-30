@@ -16,6 +16,7 @@ use crate::types::{TyCon, builtin::BuiltinTypeId as B};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 
 mod cells;
+mod known_variables;
 
 pub(in crate::typeck) mod text {
     pub const HIDDEN_LAYER_CONFLICT: &str =
@@ -801,7 +802,13 @@ impl LayerState {
         }
         self.assign_cells();
         let known = std::mem::take(&mut self.known);
+        let mut marked = known_variables::KnownVariables::new(if known.is_empty() {
+            0
+        } else {
+            solver.vars.len()
+        });
         for (variable, fixed) in &known {
+            marked.mark(variable);
             let left = self.atoms(variable);
             let right = self.atoms(fixed);
             self.equate(&left, &right, false);
@@ -813,7 +820,7 @@ impl LayerState {
             let Ok(v) = u32::try_from(index) else {
                 continue;
             };
-            if known.iter().any(|(known, _)| *known == ITy::Var(TyVar(v))) {
+            if marked.contains(index) {
                 continue;
             }
             let left = self.owner_atoms(Owner::Variable(v));
