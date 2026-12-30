@@ -30,6 +30,7 @@ impl<'ast> Flow<'_, 'ast, '_> {
         let Some(kind) = kind else {
             self.skip(SkipInput::Arms(&source.arms), fuel)?;
             self.unsupported = true;
+            self.return_unknown = true;
             let mut result = Approx::unknown();
             result.preceded_by(&tested);
             return Ok(result);

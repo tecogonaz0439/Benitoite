@@ -75,10 +75,10 @@ pub(super) fn record(
         .flat_map(|flow| &flow.independent)
         .map(|input| {
             json!({"start":input.start.to_string(),
-                "value":Approx::observed(&input.value,input.unsupported),
+                "value":Approx::observed(&input.value,input.return_unknown),
                 "candidates":input.candidates.iter().map(candidate).collect::<Vec<_>>(),
                 "stopped":input.value.as_ref().err().map(|reason| format!("{reason:?}")),
-                "unsupported":input.unsupported})
+                "unsupported":input.unsupported,"returnUnknown":input.return_unknown})
         })
         .collect();
     let context_budget = records
@@ -96,8 +96,9 @@ pub(super) fn record(
         json!({"kind":if identity.is_separate() {"separate"} else {"definition"},
             "definition":identity.definition, "occurrences":occurrences,"contextBudget":context_budget,
             "next":identity.next.to_string(), "coverage":format!("{:?}",report.coverage),
-            "value":report.flow.as_ref().map(|flow| Approx::observed(&flow.value,flow.unsupported)),
+            "value":report.flow.as_ref().map(|flow| Approx::observed(&flow.value,flow.return_unknown)),
             "unsupported":report.flow.as_ref().is_some_and(|flow|flow.unsupported),
+            "returnUnknown":report.flow.as_ref().is_some_and(|flow|flow.return_unknown),
             "usage":{"operations":report.usage.operations.to_string(),
                 "temporary":report.usage.temporary.to_string(),"saved":report.usage.saved.to_string(),
                 "peak":report.usage.peak.to_string()},

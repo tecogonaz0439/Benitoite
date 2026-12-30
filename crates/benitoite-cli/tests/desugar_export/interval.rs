@@ -3,7 +3,7 @@
 use super::*;
 use benitoite_core::resolve::BindingKind;
 
-const CORPUS_VERSION: u32 = 3;
+const CORPUS_VERSION: u32 = 4;
 const EMBEDDED_SURFACE_VERSION: u32 = 20;
 
 #[path = "interval/manifest.rs"]
@@ -263,6 +263,10 @@ pub(super) fn export_interval_manifest() {
             .any(|d| d["name"] == "Lib.value")
     );
 }
+#[path = "interval/calls.rs"]
+mod calls;
+#[path = "interval/leaves.rs"]
+mod leaves;
 #[path = "interval/source.rs"]
 mod source;
 
@@ -648,6 +652,8 @@ pub(super) fn export_interval_identity() {
         .map(|(label, text)| (label.to_owned(), text.to_owned()))
         .collect();
     cases.push(("return-widths".to_owned(), return_width_source()));
+    cases.push(("return-leaves".to_owned(), leaves::source()));
+    cases.push(("return-calls".to_owned(), calls::SOURCE.to_owned()));
     cases.extend(contract_cases());
     let mut records = Vec::new();
     let mut inputs = Vec::new();
@@ -686,6 +692,10 @@ pub(super) fn export_interval_identity() {
                 .any(benitoite_core::diag::Diagnostic::is_error),
             "{label}: {diagnostics:?}"
         );
+        leaves::assert_flags(&observed);
+        if label == "return-calls" {
+            calls::assert_returns(&observed);
+        }
         if label == "return-widths" {
             assert_return_observations(&observed);
         }
@@ -738,9 +748,9 @@ pub(super) fn export_interval_identity() {
                 let bottom_widths = integer_widths();
                 let expected = json!({"integer":{"closed":["42","42"]},"boolean":[false,false],"other":false,"mayFail":false,
                     "nonIntegerOther":false,"widths":bottom_widths,"returnedInteger":"bottom","returnedWidths":bottom_widths,
-                    "warnings":[],"coverage":"complete","after":{"body":zero,"whole":{"operations":"8","saved":"3","peak":"7"}},
+                    "warnings":[],"coverage":"complete","returnUnknown":false,"after":{"body":zero,"whole":{"operations":"8","saved":"3","peak":"7"}},
                     "context":{"budget":{"body":{"operations":"7","temporary":"0","saved":"3","peak":"7"},"whole":{"operations":"8","saved":"0","peak":"7"}},
-                        "next":[".point","2"],"identities":[[".point","0"],[".point","1"]],"unsupported":false}});
+                        "next":[".point","2"],"identities":[[".point","0"],[".point","1"]],"unsupported":false,"returnUnknown":false}});
                 fs::write(
                     output.join("point.json"),
                     exchange::to_vec(

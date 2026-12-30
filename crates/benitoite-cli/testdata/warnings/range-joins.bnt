@@ -1,0 +1,79 @@
+import Benitoite.Unofficial.Range
+
+function shifted(x: Integer) -> Integer
+  return match Range.checkInteger(minimum: 1, maximum: 10, value: x) with
+    case Result.Ok(checked) ->
+      if x = 3 or x = 4 then Range.value(checked) + 9223372036854775807 else 0 end if
+    case Result.Error(_) -> 0
+  end match
+end function
+
+function whenFalse(x: Integer) -> Integer
+  return match Range.checkInteger(minimum: 1, maximum: 10, value: x) with
+    case Result.Ok(checked) ->
+      if x <> 3 and x <> 4 then 0 else Range.value(checked) + 9223372036854775807 end if
+    case Result.Error(_) -> 0
+  end match
+end function
+
+function nested(x: Integer) -> Integer
+  return match Range.checkInteger(minimum: 1, maximum: 10, value: x) with
+    case Result.Ok(checked) ->
+      if (x = 3 or x = 4) or x = 5 then Range.value(checked) + 9223372036854775807 else 0 end if
+    case Result.Error(_) -> 0
+  end match
+end function
+
+function rightOnly(x: Integer, flag: Boolean) -> Integer
+  return match Range.checkInteger(minimum: 1, maximum: 10, value: x) with
+    case Result.Ok(checked) ->
+      if flag or Range.value(checked) = 4 then Range.value(checked) + 9223372036854775807 else 0 end if
+    case Result.Error(_) -> 0
+  end match
+end function
+
+function twoChecks(x: Integer) -> Integer
+  return match Range.checkInteger(minimum: 1, maximum: 10, value: x) with
+    case Result.Ok(checked) ->
+      match Range.checkInteger(minimum: 100, maximum: 110, value: 105) with
+        case Result.Ok(inner) ->
+          if x = 3 or x = 4 then
+            Range.value(inner) - Range.value(checked) + 9223372036854775807
+          else 0 end if
+        case Result.Error(_) -> 0
+      end match
+    case Result.Error(_) -> 0
+  end match
+end function
+
+function shadowed(x: Integer, other: Range.CheckedInteger) -> Integer
+  return match Range.checkInteger(minimum: 1, maximum: 10, value: x) with
+    case Result.Ok(checked) ->
+      shadow checked <- other
+      if x = 3 or x = 4 then Range.value(checked) + 9223372036854775807 else 0 end if
+    case Result.Error(_) -> 0
+  end match
+end function
+
+function atLimit(x: Integer) -> Integer
+  return match Range.checkInteger(minimum: 1, maximum: 10, value: x) with
+    case Result.Ok(checked) ->
+      if x = 3 or x = 4 then Range.value(checked) + 9223372036854775797 else 0 end if
+    case Result.Error(_) -> 0
+  end match
+end function
+
+function alternatives(x: Integer) -> Integer
+  return match Range.checkInteger(minimum: 1, maximum: 10, value: x) with
+    case Result.Ok(checked) ->
+      match x with
+        case 3, 4 -> Range.value(checked) + 9223372036854775807
+        case _ -> 0
+      end match
+    case Result.Error(_) -> 0
+  end match
+end function
+
+function main() -> Unit
+  return ()
+end function
