@@ -11,6 +11,7 @@ pub(in crate::typeck) struct IndependentResult {
     pub value: Result<Approx, IdentityStop>,
     pub candidates: Vec<Candidate>,
     pub unsupported: bool,
+    pub return_unknown: bool,
 }
 
 impl<'ast> Flow<'_, 'ast, '_> {
@@ -40,7 +41,8 @@ impl<'ast> Flow<'_, 'ast, '_> {
             .map_err(IdentityStop::AnalysisBudget)?;
         let start = self.identity.next;
         let parent = std::mem::take(&mut self.candidates);
-        let parent_unsupported = std::mem::replace(&mut self.unsupported, false);
+        let parent_unsupported = std::mem::take(&mut self.unsupported);
+        let parent_return_unknown = std::mem::take(&mut self.return_unknown);
         let checkpoint = self.env.checkpoint();
         let value = self
             .env
@@ -49,6 +51,7 @@ impl<'ast> Flow<'_, 'ast, '_> {
             .and_then(|()| work(self));
         if let Ok(value) = &value {
             self.unsupported |= value.unsupported;
+            self.return_unknown |= value.return_unknown;
         }
         self.env.rollback(checkpoint, self.budget);
         let candidates = std::mem::replace(&mut self.candidates, parent);
@@ -58,6 +61,7 @@ impl<'ast> Flow<'_, 'ast, '_> {
             value,
             candidates,
             unsupported,
+            return_unknown: std::mem::replace(&mut self.return_unknown, parent_return_unknown),
         });
         self.independent.last().map_or(Ok(()), |entry| {
             entry.value.as_ref().map(|_| ()).map_err(|e| *e)
@@ -125,7 +129,7 @@ impl<'ast> Flow<'_, 'ast, '_> {
             )
             .ok_or(IdentityStop::Unmapped(source.id()))?;
         match occurrence.form.handling() {
-            Handling::UnknownValue => return Ok(Approx::unknown()),
+            Handling::UnknownValue => return Ok(Approx::unknown_form(occurrence.form)),
             Handling::SeparateBody => {
                 let body = match source {
                     Expr::Lambda(l) => &l.body,

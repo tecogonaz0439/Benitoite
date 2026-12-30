@@ -7,6 +7,7 @@
 
 mod fixed_domain;
 mod independent;
+mod leaves;
 mod matching;
 pub(super) mod range;
 mod widths;
@@ -40,6 +41,7 @@ pub(in crate::typeck) struct Approx {
     pub boolean: (bool, bool),
     pub may_fail: bool,
     pub unsupported: bool,
+    pub return_unknown: bool,
     widths: widths::Widths,
     returned_widths: widths::Widths,
 }
@@ -49,15 +51,15 @@ impl Approx {
     #[cfg(feature = "formal-exchange")]
     pub(super) fn observed(
         value: &Result<Self, IdentityStop>,
-        unsupported: bool,
+        return_unknown: bool,
     ) -> serde_json::Value {
         match value {
-            Ok(value) => value.observed_approx(unsupported),
+            Ok(value) => value.observed_approx(return_unknown),
             Err(_) => Self::unknown().observed_approx(true),
         }
     }
 
-    /// 未対応や停止では返却域が確定しないため、交換には各型の全値域を出す。
+    /// 停止した場合と、返却を見落としうる場合だけ各型の全値域を出す。
     #[cfg(feature = "formal-exchange")]
     fn observed_approx(&self, unknown_return: bool) -> serde_json::Value {
         use serde_json::json;
@@ -89,6 +91,14 @@ impl Approx {
 
     fn unknown() -> Self {
         Self {
+            unsupported: true,
+            return_unknown: true,
+            ..Self::any_value()
+        }
+    }
+
+    fn any_value() -> Self {
+        Self {
             normal: Interval::top(),
             provenance: Provenance::default(),
             returned: Interval::bottom(),
@@ -97,7 +107,8 @@ impl Approx {
             non_integer_other: true,
             boolean: (true, true),
             may_fail: true,
-            unsupported: true,
+            unsupported: false,
+            return_unknown: false,
             widths: widths::Widths::Top,
             returned_widths: widths::Widths::Empty,
         }
@@ -111,9 +122,8 @@ impl Approx {
             non_integer_other: false,
             boolean: (false, false),
             may_fail: false,
-            unsupported: false,
             widths: widths::Widths::Empty,
-            ..Self::unknown()
+            ..Self::any_value()
         }
     }
 
@@ -158,9 +168,8 @@ impl Approx {
             normal: Interval::bottom(),
             boolean: (false, false),
             may_fail: false,
-            unsupported: false,
             widths: widths::Widths::Empty,
-            ..Self::unknown()
+            ..Self::any_value()
         }
     }
 
@@ -196,6 +205,7 @@ impl Approx {
         );
         self.may_fail |= other.may_fail;
         self.unsupported |= other.unsupported;
+        self.return_unknown |= other.return_unknown;
     }
 
     fn preceded_by(&mut self, previous: &Self) {
@@ -203,6 +213,7 @@ impl Approx {
         self.returned_widths.join(&previous.returned_widths);
         self.may_fail |= previous.may_fail;
         self.unsupported |= previous.unsupported;
+        self.return_unknown |= previous.return_unknown;
     }
 }
 
@@ -213,6 +224,7 @@ pub(in crate::typeck) struct Analysis {
     pub candidates: Vec<Candidate>,
     pub independent: Vec<independent::IndependentResult>,
     pub unsupported: bool,
+    pub return_unknown: bool,
 }
 
 /// 引数・捕捉値の事実を忘れ、本体の一時表を必ず解放する。
@@ -235,6 +247,7 @@ pub(super) fn analyze<'ast>(
         candidates: Vec::new(),
         independent: Vec::new(),
         unsupported: false,
+        return_unknown: false,
         root_body: entry.1,
         current_occurrence: 0,
     };
@@ -258,12 +271,20 @@ pub(super) fn analyze<'ast>(
     );
     flow.identity.stopped = value.as_ref().err().copied();
     flow.identity.finish_embedding();
-    Analysis {
+    let analysis = Analysis {
         value,
         candidates: flow.candidates,
         independent: flow.independent,
         unsupported: flow.unsupported,
+        return_unknown: flow.return_unknown,
+    };
+    if cfg!(test) {
+        debug_assert!(!analysis.return_unknown || analysis.unsupported);
+        for child in &analysis.independent {
+            debug_assert!(!child.return_unknown || child.unsupported);
+        }
     }
+    analysis
 }
 
 struct Flow<'a, 'ast, 'tables> {
@@ -276,6 +297,7 @@ struct Flow<'a, 'ast, 'tables> {
     candidates: Vec<Candidate>,
     independent: Vec<independent::IndependentResult>,
     unsupported: bool,
+    return_unknown: bool,
     root_body: Option<&'ast Block>,
     current_occurrence: u64,
 }
@@ -325,6 +347,7 @@ impl<'ast> Flow<'_, 'ast, '_> {
         })();
         if let Ok(value) = &result {
             self.unsupported |= value.unsupported;
+            self.return_unknown |= value.return_unknown;
             for key in start..start.saturating_add(held) {
                 self.identity.finish(key);
             }
@@ -348,9 +371,9 @@ impl<'ast> Flow<'_, 'ast, '_> {
                 self.unknown_with(source, index, fuel)?;
                 Ok(Approx::unknown())
             }
-            Node::Synthetic(..) => {
+            Node::Synthetic(_, _, origin) => {
                 fuel.checked_sub(1).ok_or(IdentityStop::Depth)?;
-                Ok(Approx::unknown())
+                self.unknown_value(origin.node)
             }
             Node::Root => self.root(fuel),
         }
@@ -447,10 +470,9 @@ impl<'ast> Flow<'_, 'ast, '_> {
         if !values.live {
             return Ok(values);
         }
-        let mut output = projected.map_or_else(Approx::unknown, Approx::integer);
+        let mut output = projected.map_or_else(Approx::any_value, Approx::integer);
         // 精密な射影でも失敗可能性を残す（設計書 01-12「Base interval analysis and soundness」）。
         output.may_fail = true;
-        output.unsupported = false;
         output.preceded_by(&values);
         Ok(output)
     }
@@ -1082,25 +1104,12 @@ impl<'ast> Flow<'_, 'ast, '_> {
             .literals
             .get(node)
             .ok_or(IdentityStop::MissingLiteral(node))?;
-        let result = Self::value(value);
-        if result.unsupported && super::input::integer_literal(value).is_none() {
-            // 未対応の葉も unknownChildren の深さを確認してから unsupported を記録する。
-            fuel.checked_sub(1).ok_or(IdentityStop::Depth)?;
-        }
-        Ok(result)
-    }
-
-    fn value(value: &ConstValue) -> Approx {
+        // widthLiteral は値域外でも子を走査しない。他の未対応の葉だけ深さを確かめる。
         if let Some((kind, value)) = super::input::integer_literal(value) {
-            // Lean の widthLiteral は値域外を Bottom に正規化せず未知にする。
-            return if kind.min() <= value && value <= kind.max() {
-                Approx::integer_kind(kind, Interval::normalize_kind(kind, value, value))
-            } else {
-                Approx::unknown()
-            };
+            return Ok(Approx::width_literal(kind, value));
         }
         match value {
-            ConstValue::Boolean(value) => Approx::boolean((!value, *value)),
+            ConstValue::Boolean(value) => Ok(Approx::boolean((!value, *value))),
             ConstValue::Float(_)
             | ConstValue::String(_)
             | ConstValue::Character(_)
@@ -1118,7 +1127,10 @@ impl<'ast> Flow<'_, 'ast, '_> {
             | ConstValue::UnsignedInteger16(_)
             | ConstValue::UnsignedInteger32(_)
             | ConstValue::UnsignedInteger64(_)
-            | ConstValue::Float32(_) => Approx::unknown(),
+            | ConstValue::Float32(_) => {
+                fuel.checked_sub(1).ok_or(IdentityStop::Depth)?;
+                self.unknown_value(node)
+            }
         }
     }
 
@@ -1172,10 +1184,7 @@ impl<'ast> Flow<'_, 'ast, '_> {
                         may_fail: true,
                         ..Approx::integer_kind(kind, range)
                     },
-                    _ => Approx {
-                        unsupported: false,
-                        ..Approx::unknown()
-                    },
+                    _ => Approx::any_value(),
                 })
             }
             // 判定の関数は値としては関数であり、数の区間を持たない。本体はまだ
@@ -1203,7 +1212,7 @@ impl<'ast> Flow<'_, 'ast, '_> {
             | BindingKind::EffectVar { .. }
             | BindingKind::RefinementBinder => {
                 fuel.checked_sub(1).ok_or(IdentityStop::Depth)?;
-                Ok(Approx::unknown())
+                self.unknown_value(name.id)
             }
         }
     }
