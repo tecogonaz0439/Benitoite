@@ -817,7 +817,9 @@ impl Solver {
             }
             ITy::Con(..) | ITy::Fn(_) | ITy::App(..) | ITy::Refined(_) => {}
         }
-        let mut pending = vec![ZonkStep::Visit(t, 1)];
+        // 子を展開するときは親の続きも積む。浅い型で列を伸ばさずに済ませる。
+        let mut pending = Vec::with_capacity(4);
+        pending.push(ZonkStep::Visit(t, 1));
         let mut result = ITy::Error;
         while let Some(step) = pending.pop() {
             match step {
