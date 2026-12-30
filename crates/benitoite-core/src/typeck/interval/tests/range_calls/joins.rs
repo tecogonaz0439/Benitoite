@@ -6,6 +6,109 @@ const CHECK: &str = "R.checkInteger(minimum: 1, maximum: 10, value: x)";
 const ADD: &str = "R.value(c) + 9223372036854775807";
 
 #[test]
+fn fixed_width_alternatives_keep_the_outer_checked_binding() {
+    use crate::syntax::ast::{Expr, Stmt};
+
+    let source = format!(
+        "import Benitoite.Unofficial.Range as R
+function sample(x: Integer, y: Integer8) -> Integer
+ return match {CHECK} with
+ case Result.Ok(c) -> match y with
+   case n -> {ADD}
+ end match
+ case Result.Error(_) -> 0
+ end match
+end function\n"
+    );
+    identity::tests::fixture_owned(&source, |inputs, tables| {
+        let mut input = inputs.into_iter().next().unwrap();
+        let BodySource::Function { declaration, body } = input.definition.source else {
+            panic!("expected a function");
+        };
+        // 変数の後の選択肢は言語では到達不能。型検査後の本体の写しでだけ、
+        // 同じ番号を束縛する選択肢を二つにして幅付き整数の合流を通す。
+        let mut body = body.clone();
+        let [Stmt::Expr(Expr::Return(ret))] = body.stmts.as_mut_slice() else {
+            panic!("expected a single return");
+        };
+        let Expr::Match(outer) = ret.value.as_mut() else {
+            panic!("expected a Range result match");
+        };
+        let [Stmt::Expr(Expr::Match(inner))] = outer.arms[0].body.stmts.as_mut_slice() else {
+            panic!("expected an Integer8 match");
+        };
+        let patterns = &mut inner.arms[0].patterns;
+        patterns.push(patterns[0].clone());
+        input.definition.source = BodySource::Function {
+            declaration,
+            body: &body,
+        };
+        let result = analyze_body(
+            &input,
+            tables,
+            &BTreeMap::new(),
+            &mut budget::Budget::default(),
+            200,
+        );
+        assert_eq!(result.coverage, Coverage::Prepared);
+        let flow = result.flow.unwrap();
+        assert!(!flow.unsupported);
+        assert_eq!(flow.value.unwrap().returned.bounds(), Some((0, 0)));
+        assert_overflow(&source, &flow.candidates, ADD, (1, 10));
+    });
+}
+
+#[test]
+fn match_guard_and_single_live_alternative_keep_checked_bounds() {
+    for body in [
+        format!(
+            "match (if flag then 3s8 else 4s8 end if) with\n case n if n = 3s8 or n = 4s8 -> {ADD}\n case _ -> 0\n end match"
+        ),
+        format!("match 4 with\n case 3, 4 -> {ADD}\n case _ -> 0\n end match"),
+    ] {
+        check_overflow(&body, ADD, (1, 10));
+    }
+}
+
+#[test]
+fn match_binding_and_last_representable_sum() {
+    // 加算の下限だけが型域に残る。別の腕の return は正常区間を広げない。
+    for (body, expected) in [
+        ("match x with\n case n -> R.value(c)\n end match", (1, 10)),
+        (
+            "match x with\n case 3, 4 -> R.value(c) + 9223372036854775806\n case _ -> return 0\n end match",
+            (Interval::MAX, Interval::MAX),
+        ),
+    ] {
+        let source = projection_source("", CHECK, body);
+        inspect_projection(&source, |value, candidates, unsupported| {
+            assert_eq!(value.normal.bounds(), Some(expected), "{source}");
+            assert!(candidates.is_empty());
+            assert!(!unsupported);
+        });
+    }
+}
+
+#[test]
+fn pattern_variable_cannot_hide_a_checked_binding() {
+    let source = projection_source(
+        "",
+        CHECK,
+        "match x with\n case c -> c + 9223372036854775807\n end match",
+    );
+    let (_, _, output, diagnostics) = check_files(&[("main.bnt", &source)], false);
+    assert_eq!(diagnostics.len(), 1, "{diagnostics:?}");
+    let diagnostic = &diagnostics[0];
+    assert_eq!(diagnostic.code, Some(crate::diag::DiagCode::E0338));
+    let span = diagnostic.primary.as_ref().unwrap().span;
+    assert_eq!(
+        usize::try_from(span.start.0).unwrap(),
+        source.find("c ->").unwrap()
+    );
+    assert!(output.interval.bodies.is_empty());
+}
+
+#[test]
 fn condition_join_keeps_the_original_projection() {
     let call = "R.checkInteger(minimum: 0, maximum: 10, value: x)";
     for body in [
@@ -27,18 +130,27 @@ fn check_overflow(body: &str, addition: &str, left: (i128, i128)) {
     inspect_projection(&source, |value, candidates, unsupported| {
         assert!(!unsupported);
         assert_eq!(value.normal.bounds(), Some((0, 0)), "{source}");
-        assert_eq!(candidates.len(), 1, "{source}");
-        let candidate = &candidates[0];
-        assert_eq!(candidate.cause, arithmetic::Cause::Overflow);
-        assert_eq!(candidate.left.bounds(), Some(left));
-        assert_eq!(
-            candidate.right.bounds(),
-            Some((Interval::MAX, Interval::MAX))
-        );
-        let start = usize::try_from(candidate.primary.start.0).unwrap();
-        let end = usize::try_from(candidate.primary.end.0).unwrap();
-        assert_eq!(&source[start..end], addition);
+        assert_overflow(&source, candidates, addition, left);
     });
+}
+
+fn assert_overflow(
+    source: &str,
+    candidates: &[arithmetic::Candidate],
+    addition: &str,
+    left: (i128, i128),
+) {
+    assert_eq!(candidates.len(), 1, "{source}");
+    let candidate = &candidates[0];
+    assert_eq!(candidate.cause, arithmetic::Cause::Overflow);
+    assert_eq!(candidate.left.bounds(), Some(left));
+    assert_eq!(
+        candidate.right.bounds(),
+        Some((Interval::MAX, Interval::MAX))
+    );
+    let start = usize::try_from(candidate.primary.start.0).unwrap();
+    let end = usize::try_from(candidate.primary.end.0).unwrap();
+    assert_eq!(&source[start..end], addition);
 }
 
 #[test]

@@ -278,11 +278,9 @@ pub(super) fn analyze<'ast>(
         unsupported: flow.unsupported,
         return_unknown: flow.return_unknown,
     };
-    if cfg!(test) {
-        debug_assert!(!analysis.return_unknown || analysis.unsupported);
-        for child in &analysis.independent {
-            debug_assert!(!child.return_unknown || child.unsupported);
-        }
+    debug_assert!(!analysis.return_unknown || analysis.unsupported);
+    for child in &analysis.independent {
+        debug_assert!(!child.return_unknown || child.unsupported);
     }
     analysis
 }

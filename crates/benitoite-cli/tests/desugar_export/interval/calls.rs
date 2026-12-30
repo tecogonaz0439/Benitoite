@@ -114,6 +114,46 @@ pub(super) fn assert_returns(rows: &[Value]) {
 }
 
 #[test]
+fn fixed_and_constructor_arguments_keep_their_own_returns() {
+    let rows = leaves::observations(
+        r#"data Color
+ Rgb(Integer, Integer, Integer)
+end data
+function pair(first: Integer, second: Integer) -> Integer
+ return first + second
+end function
+function fixed(flag: Boolean) -> Integer
+ bind _ <- pair(first: if flag then return 9 else 0 end if, second: _)
+ return 7
+end function
+function rgb(flag: Boolean) -> Integer
+ bind _ <- Color.Rgb(if flag then return 9 else 0 end if, 0, 0)
+ return 7
+end function
+"#,
+    );
+    for (name, form, start) in [("fixed", "PartialCall", "3"), ("rgb", "ConCall", "2")] {
+        let parent = leaves::body(&rows, name);
+        assert_eq!(parent["occurrences"][1]["form"], form);
+        assert_eq!(parent["coverage"], "Prepared");
+        assert_eq!(parent["returnUnknown"], true);
+        assert_full_return(&parent["value"]);
+        let argument = parent["independent"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|child| child["start"] == start)
+            .unwrap();
+        assert_eq!(argument["returnUnknown"], false);
+        assert_eq!(
+            argument["value"]["returnedInteger"],
+            json!({"closed":["9","9"]})
+        );
+        assert_eq!(argument["value"]["returnedWidths"], integer_widths());
+    }
+}
+
+#[test]
 fn nested_call_budget() {
     // 深い入力の構文解析にも通常の検査と同じスタックを使う。
     std::thread::Builder::new()

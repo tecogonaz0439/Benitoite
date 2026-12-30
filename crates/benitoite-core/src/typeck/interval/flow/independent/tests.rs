@@ -111,6 +111,51 @@ end function
     }
 }
 
+#[test]
+fn non_ordinary_calls_keep_argument_returns_separate() {
+    let source = r#"data Color
+ Rgb(Integer, Integer, Integer)
+end data
+function pair(first: Integer, second: Integer) -> Integer
+ return first + second
+end function
+function fixed(flag: Boolean) -> Integer
+ bind _ <- pair(first: if flag then return 9 else 0 end if, second: _)
+ return 7
+end function
+function rgb(flag: Boolean) -> Integer
+ bind _ <- Color.Rgb(if flag then return 9 else 0 end if, 0, 0)
+ return 7
+end function
+"#;
+    let (_, _, output, diagnostics) = check_files(&[("main.bnt", source)], false);
+    assert!(diagnostics.is_empty(), "{diagnostics:?}");
+    for (name, start) in [(".fixed", 3), (".rgb", 2)] {
+        let body = output
+            .interval
+            .bodies
+            .iter()
+            .find(|b| b.name == name)
+            .unwrap();
+        assert_eq!(body.coverage, Coverage::Prepared);
+        let flow = body.flow.as_ref().unwrap();
+        assert!(flow.unsupported && flow.return_unknown, "{name}");
+        // 全値域に置き換える前の親に、子の 9 が混ざっていないことを確認する。
+        assert_eq!(
+            flow.value.as_ref().unwrap().returned.bounds(),
+            Some((7, 7)),
+            "{name}"
+        );
+        let argument = flow.independent.iter().find(|c| c.start == start).unwrap();
+        assert!(!argument.return_unknown);
+        assert_eq!(
+            argument.value.as_ref().unwrap().returned.bounds(),
+            Some((9, 9)),
+            "{name}"
+        );
+    }
+}
+
 // 先行する保存行を再利用せず、子の深さ停止を同じ理由で親へ伝える。
 #[test]
 fn stopped_argument_stops_the_parent() {
