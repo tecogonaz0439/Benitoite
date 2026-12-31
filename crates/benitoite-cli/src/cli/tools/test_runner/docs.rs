@@ -11,6 +11,8 @@ use benitoite_core::diag::internal::internal_diagnostic;
 
 mod execute;
 mod prepare;
+#[cfg(test)]
+mod tests;
 use execute::execute_example;
 use prepare::prepare_examples;
 

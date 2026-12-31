@@ -13,6 +13,10 @@ use crate::resolve::ResolveOutput;
 use crate::syntax::ast::Module;
 use crate::typeck::TypeckOutput;
 
+#[cfg(test)]
+#[path = "declarations/tests.rs"]
+mod tests;
+
 /// 宣言の構造を所有する情報。型・制約は通常の型検査と同じ表現である。
 /// AST の本体は構文解析済みだが、参照・型・定数値の表には本体の結果を含まない。
 /// `CheckedProgram` として実行・コンパイルへ渡すことはできない。

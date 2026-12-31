@@ -11,6 +11,9 @@
 
 use super::test_support::resolve_files;
 
+#[cfg(debug_assertions)]
+mod bodies;
+
 #[test]
 fn record_construction_assists_preserve_field_order_and_qualification() {
     // フィールドの宣言順と修飾名を保持し、data や無関係な名前へ案内を出す退行を防ぐ。

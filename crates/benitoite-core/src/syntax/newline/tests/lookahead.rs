@@ -5,6 +5,7 @@ use super::assert_newlines;
 fn recovery_reads_the_physical_token_after_record() {
     assert_newlines("Integer{v | v > 0\n\n\nrecord Point", &[1]);
     assert_newlines("Integer{v | v > 0\n\n\nrecord\nPoint", &[]);
+    assert_newlines("Integer{v | v > 0\nrecord", &[]);
 }
 
 // 閉じた直後に入力が尽きても、節を探して改行や次の字句を消費しない。

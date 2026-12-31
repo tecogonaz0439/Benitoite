@@ -3,7 +3,8 @@
 use super::{Diagnostic, FaultThread, internal_diagnostic, panic_boundary, pipeline};
 use pipeline::stage::StageStack;
 
-// 通常の準備と文書例では panic の診断に示す段が異なるため、段の中で別々に捕らえる。
+/// 閉包が返す `Err(panic)` は常に段 `"check"` の不具合として報告する。
+/// 文書例のように別の段で報告する場合は、閉包の中で捕らえて `Ok` に包んで返す。
 pub(super) fn run<T: Send>(
     prepare: impl for<'a> FnOnce(&StageStack<'a>) -> Result<T, panic_boundary::PanicReport> + Send,
 ) -> Result<T, Box<Diagnostic>> {
