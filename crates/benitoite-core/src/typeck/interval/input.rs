@@ -240,6 +240,31 @@ pub(in crate::typeck) enum Handling {
 }
 
 impl SurfaceForm {
+    /// 値を近似できなくても、子のない名前と字句からは return しない。
+    /// 同定済みの出現を使い、束縛の種類から構文を再構成しない（設計書 02-05「Internal inputs for interval analysis」）。
+    pub(super) fn childless_value(self) -> bool {
+        matches!(
+            self,
+            Self::FunName
+                | Self::FunDicts
+                | Self::MethName
+                | Self::PrimName
+                | Self::OpName
+                | Self::OpDicts
+                | Self::Raise
+                | Self::NullCon
+                | Self::ConValue
+                | Self::Literal
+                | Self::NegInt
+                | Self::NegInteger8
+                | Self::NegInteger16
+                | Self::NegInteger32
+                | Self::NegFloat
+                | Self::NegDecimal
+                | Self::NegFloat32
+        )
+    }
+
     pub fn handling(self) -> Handling {
         match self {
             Self::Local

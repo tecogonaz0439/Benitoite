@@ -96,6 +96,7 @@ impl Export {
                 .any(benitoite_core::diag::Diagnostic::is_error),
             "{name}: {diagnostics:?}"
         );
+        leaves::assert_flags(&observations);
         let summary = types.interval_analysis();
         assert_eq!(
             summary,
@@ -346,7 +347,7 @@ impl Export {
         self.readers.finish(&self.output.join("interval-manifest-corpus.json"),json!({"kind":"interval-corpus","version":CORPUS_VERSION,"surfaceVersion":EMBEDDED_SURFACE_VERSION,"traversalVersion":1,"profile":"domain"}));
         self.observations.finish(
             &self.output.join("interval-observations.json"),
-            json!({"kind":"interval-source-observations","version":2}),
+            json!({"kind":"interval-source-observations","version":3}),
         );
     }
 }

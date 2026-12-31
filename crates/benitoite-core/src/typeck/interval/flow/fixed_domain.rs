@@ -198,9 +198,8 @@ impl<'ast> Flow<'_, 'ast, '_> {
         let mut output = if outside {
             Approx::empty()
         } else {
-            Approx::unknown()
+            Approx::any_value()
         };
-        output.unsupported = false;
         output.may_fail = true;
         output.preceded_by(&selected);
         Ok(output)

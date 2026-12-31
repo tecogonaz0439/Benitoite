@@ -4,6 +4,9 @@
 use super::*;
 use crate::typeck::interval::input::{Handling, SurfaceForm};
 
+#[cfg(test)]
+mod tests;
+
 /// 入れ子の内側から保存する。環境の initial は Lean の証明用なので保存しない。
 #[derive(Debug)]
 pub(in crate::typeck) struct IndependentResult {
@@ -11,6 +14,25 @@ pub(in crate::typeck) struct IndependentResult {
     pub value: Result<Approx, IdentityStop>,
     pub candidates: Vec<Candidate>,
     pub unsupported: bool,
+    pub return_unknown: bool,
+}
+
+impl Approx {
+    // 子の途中で立った印も含めるため、値自身ではなく保存行の印を使う。
+    fn merge_call_return(&mut self, entry: Option<&IndependentResult>) {
+        let Some(IndependentResult {
+            value: Ok(value),
+            return_unknown,
+            ..
+        }) = entry
+        else {
+            *self = Self::unknown();
+            return;
+        };
+        self.returned = self.returned.join(value.returned);
+        self.returned_widths.join(&value.returned_widths);
+        self.return_unknown |= return_unknown;
+    }
 }
 
 impl<'ast> Flow<'_, 'ast, '_> {
@@ -40,7 +62,8 @@ impl<'ast> Flow<'_, 'ast, '_> {
             .map_err(IdentityStop::AnalysisBudget)?;
         let start = self.identity.next;
         let parent = std::mem::take(&mut self.candidates);
-        let parent_unsupported = std::mem::replace(&mut self.unsupported, false);
+        let parent_unsupported = std::mem::take(&mut self.unsupported);
+        let parent_return_unknown = std::mem::take(&mut self.return_unknown);
         let checkpoint = self.env.checkpoint();
         let value = self
             .env
@@ -49,6 +72,7 @@ impl<'ast> Flow<'_, 'ast, '_> {
             .and_then(|()| work(self));
         if let Ok(value) = &value {
             self.unsupported |= value.unsupported;
+            self.return_unknown |= value.return_unknown;
         }
         self.env.rollback(checkpoint, self.budget);
         let candidates = std::mem::replace(&mut self.candidates, parent);
@@ -58,6 +82,7 @@ impl<'ast> Flow<'_, 'ast, '_> {
             value,
             candidates,
             unsupported,
+            return_unknown: std::mem::replace(&mut self.return_unknown, parent_return_unknown),
         });
         self.independent.last().map_or(Ok(()), |entry| {
             entry.value.as_ref().map(|_| ()).map_err(|e| *e)
@@ -77,8 +102,18 @@ impl<'ast> Flow<'_, 'ast, '_> {
     fn child_list(
         &mut self,
         sources: impl Iterator<Item = Option<&'ast Expr>>,
+        fuel: u32,
+        visit_fuel: u32,
+    ) -> Result<(), IdentityStop> {
+        self.child_list_with_returns(sources, fuel, visit_fuel, None)
+    }
+
+    fn child_list_with_returns(
+        &mut self,
+        sources: impl Iterator<Item = Option<&'ast Expr>>,
         mut fuel: u32,
         visit_fuel: u32,
+        mut parent: Option<&mut Approx>,
     ) -> Result<(), IdentityStop> {
         let mut held = 0_u64;
         let result = (|| {
@@ -89,6 +124,9 @@ impl<'ast> Flow<'_, 'ast, '_> {
                 self.tick(Operation::Classification)?;
                 if let Some(source) = source {
                     self.independent_expr(source, visit_fuel)?;
+                    if let Some(output) = parent.as_deref_mut() {
+                        output.merge_call_return(self.independent.last());
+                    }
                 }
             }
             Ok(())
@@ -125,7 +163,7 @@ impl<'ast> Flow<'_, 'ast, '_> {
             )
             .ok_or(IdentityStop::Unmapped(source.id()))?;
         match occurrence.form.handling() {
-            Handling::UnknownValue => return Ok(Approx::unknown()),
+            Handling::UnknownValue => return Ok(Approx::unknown_form(occurrence.form)),
             Handling::SeparateBody => {
                 let body = match source {
                     Expr::Lambda(l) => &l.body,
@@ -163,7 +201,7 @@ impl<'ast> Flow<'_, 'ast, '_> {
                 self.independent_expr(&p.lhs, fuel)?;
                 self.independent_expr(&p.rhs, fuel)?;
             }
-            Expr::Call(c) => self.unknown_call(c, occurrence.form, fuel, child_fuel)?,
+            Expr::Call(c) => return self.unknown_call(c, occurrence.form, fuel, child_fuel),
             Expr::Record(r) => {
                 if let Some(base) = &r.base {
                     self.independent_expr(base, fuel)?;
@@ -215,9 +253,19 @@ impl<'ast> Flow<'_, 'ast, '_> {
         form: SurfaceForm,
         fuel: u32,
         child_fuel: u32,
-    ) -> Result<(), IdentityStop> {
-        if matches!(form, SurfaceForm::Call | SurfaceForm::PartialCall) {
+    ) -> Result<Approx, IdentityStop> {
+        // 穴付きの呼出しの固定引数は生成した関数に属する。通常の呼出しだけで合わせる。
+        let ordinary = form == SurfaceForm::Call;
+        let mut output = if ordinary {
+            Approx::unknown_leaf()
+        } else {
+            Approx::unknown()
+        };
+        if ordinary || form == SurfaceForm::PartialCall {
             self.independent_expr(&source.callee, fuel)?;
+            if ordinary {
+                output.merge_call_return(self.independent.last());
+            }
         }
         let builder = self
             .tables
@@ -228,7 +276,8 @@ impl<'ast> Flow<'_, 'ast, '_> {
         let args = source.args.iter().filter(|arg| {
             !matches!(arg.expr(), Some(Expr::Name(n)) if builder.is_some_and(|b| self.tables.resolved.refs.get(n.id) == Some(&b.0)))
         }).map(|arg| arg.expr());
-        self.child_list(args, child_fuel, fuel)
+        self.child_list_with_returns(args, child_fuel, fuel, ordinary.then_some(&mut output))?;
+        Ok(output)
     }
 
     fn synthetic_input(&mut self, node: Node<'ast>, fuel: u32) -> Result<(), IdentityStop> {

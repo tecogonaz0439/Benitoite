@@ -5,6 +5,8 @@
 use super::*;
 use std::collections::BTreeMap;
 
+mod joins;
+
 fn inspect(source: &str, check: impl FnOnce(&flow::Analysis)) {
     inspect_files(&[("main.bnt", source)], check);
 }
@@ -638,7 +640,7 @@ fn range_projection_preserves_original_binding_and_distinct_nested_origins() {
 }
 
 #[test]
-fn range_projection_forgets_aliases_boundaries_and_both_kinds_of_merge() {
+fn range_projection_forgets_aliases_boundaries_and_merged_values() {
     let call = "R.checkInteger(minimum: 0, maximum: 10, value: x)";
     for body in [
         "bind alias <- c\n R.value(alias)",
@@ -650,9 +652,6 @@ fn range_projection_forgets_aliases_boundaries_and_both_kinds_of_merge() {
         "c |> R.value",
         "bind merged <- if flag then c else c end if\n R.value(merged)",
         "bind wrapped: Result[R.CheckedInteger, R.RangeError] <- Result.Ok(c)\n match wrapped with\n case Result.Ok(payload) -> R.value(payload)\n case Result.Error(_) -> return -99\n end match",
-        // orの真・andの偽の入口は、条件の外のcの記録まで忘れる。
-        "if x < 0 or x > 5 then R.value(c) else 1 end if",
-        "if x >= 0 and x <= 5 then 1 else R.value(c) end if",
     ] {
         let source = projection_source("", call, body);
         inspect_projection(&source, |value, candidates, _unsupported| {
