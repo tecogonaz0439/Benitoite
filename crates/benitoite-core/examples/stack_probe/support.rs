@@ -55,6 +55,12 @@ pub const SHAPES: &[(&str, usize, usize)] = &[
     // 引数の型は深さ 3。List の引数と関数の戻り値は一段ずつ増える。
     ("list-type", 1, 3),
     ("function-type", 1, 3),
+    // 関数の戻り値を n 段辿った先の篩から、外側の引数を参照する。
+    ("refined-call-result", 1, 5),
+    ("refined-partial", 1, 5),
+    // ラムダの引数の型は外側の引数より三段深い。
+    ("refined-lambda", 1, 8),
+    ("refined-join", 1, 5),
     // 篩の型式は基を括弧で包むたびに一段、篩の段と述語で一段増える。型の入れ子は
     // 一巡ごとに二段（内側の型と篩の型）増えるので 2n + 2。以前の式 n + 3 は
     // 検査の段の数え方と合わず、max で E0208 になった。
@@ -115,6 +121,34 @@ pub fn source(shape: &str, n: usize) -> Result<String, String> {
                 .collect::<Vec<_>>()
                 .join(",");
             format!("f({args})")
+        }
+        "refined-call-result" | "refined-partial" | "refined-lambda" | "refined-join" => {
+            let ty = nest("function() -> ", "Integer{r | r = x}", "", n);
+            if shape == "refined-join" {
+                // 両腕の末端に同じ篩を置き、合流後の型にもその層を要求する。
+                return Ok(format!(
+                    "function choose(x: Integer, flag: Boolean, a: {ty}, b: {ty}) -> {ty}\n bind selected <- if flag then a else b end if\n return selected\nend function\n"
+                ));
+            }
+            let body = match shape {
+                "refined-lambda" => {
+                    format!(" bind k <- lambda(y: {ty})\n return y\n end lambda\n return k(cb)")
+                }
+                _ => {
+                    declarations = format!(
+                        "function keep(x: Integer, cb: {ty}) -> {ty}\n return cb\nend function\n"
+                    );
+                    if shape == "refined-partial" {
+                        // cb が参照する x も穴にして、依存する署名を部分適用後に残す。
+                        " bind k <- keep(x: _, cb: _)\n return k(x: x, cb: cb)".into()
+                    } else {
+                        " return keep(x: x, cb: cb)".into()
+                    }
+                }
+            };
+            return Ok(format!(
+                "{declarations}function useIt(x: Integer, cb: {ty}) -> {ty}\n{body}\nend function\n"
+            ));
         }
         "refinement-decomposition" => {
             let from = nest("List[", "Integer{v | 0 < v}", "]", n);

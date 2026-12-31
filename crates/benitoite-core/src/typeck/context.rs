@@ -1,4 +1,9 @@
 //! 本体ごとに作って捨てる推論の文脈（設計書 02-05「Checking unit and procedure」）。
+mod annotation_inputs;
+mod chain;
+mod match_slots;
+mod resolved_locals;
+
 use super::ConditionAttempt;
 use super::body_map::{BodyBindingMap, BodyNodeMap};
 use super::candidate_flow::{Candidate, CandidateFlow, FlowNode, add_candidate};
@@ -2689,17 +2694,10 @@ impl<'a, 'd> Body<'a, 'd> {
     /// 本体の位置で見える局所を `ValueContext` にする（注釈と lambda の `uses` の型を、
     /// 局所を `Local` のまま篩から読めるようにする）。
     pub(super) fn annotation_values(&self) -> ValueContext {
-        let entries = self.locals.iter().map(|(binding, ty)| {
-            // 未解決のパターンの型変数ではなく、記録済みの右辺又は宣言の型を
-            // 読む。制約を解く順を変えずに、Lean の `Ctx.Readable` と同じ局所の
-            // sort を注釈へ渡す（設計書 02-05「Declaration checks」）。
-            let ty = self.annotation_source_type(ty);
-            // 頭が決まっていれば、その sort を使う。決まっていない型変数を
-            // finalize すると Unit になるので、finalize の結果から sort を引かない。
-            let sort = itu_sort_width_head(&self.solver, &ty).map(|(sort, _)| sort);
-            let ty = self.solver.finalize(&ty, self.decls.resolved);
-            (binding, ty, sort, true)
-        });
+        let entries = self
+            .locals
+            .iter()
+            .map(|(binding, ty)| self.annotation_entry(binding, ty));
         ValueContext::from_outer(entries.collect::<Vec<_>>())
     }
 
@@ -2724,7 +2722,8 @@ impl<'a, 'd> Body<'a, 'd> {
         // sort を持たない局所も、述語が観測したときに署名と同じ E0469 にするため、
         // 束縛として値の文脈へ入れる。sort が引けないことと、束縛が無いことを混ぜない。
         let values = if type_expr_reads_values(t) {
-            self.annotation_values()
+            self.integer_annotation_values(t)
+                .unwrap_or_else(|| self.annotation_values())
         } else {
             ValueContext::default()
         };
@@ -3809,8 +3808,8 @@ impl<'a, 'd> Body<'a, 'd> {
         value: Option<&Term>,
     ) -> Result<Vec<ValueCtxEntry>, UnresolvedContextType> {
         let mut locals = Vec::new();
-        collect_ty_locals(&lift(from), &mut locals);
-        collect_ty_locals(&lift(to), &mut locals);
+        resolved_locals::collect(from, &mut locals);
+        resolved_locals::collect(to, &mut locals);
         if let Some(value) = value {
             collect_term_locals(value, &mut locals);
         }
@@ -4146,19 +4145,7 @@ impl<'a, 'd> Body<'a, 'd> {
 
     /// 文脈の鎖を、表の位置と節への参照の列として内側から根まで辿る。
     fn context_chain_with_indices(&self, context: ValueCtxId) -> Vec<(usize, &ValueCtxEntry)> {
-        let mut chain = Vec::new();
-        let mut current = Some(context);
-        while let Some(id) = current {
-            let Some(index) = usize::try_from(id.0).ok() else {
-                break;
-            };
-            let Some(entry) = self.value_contexts.get(index) else {
-                break;
-            };
-            chain.push((index, &entry.entry));
-            current = entry.parent;
-        }
-        chain
+        chain::iter(&self.value_contexts, context).collect()
     }
 
     /// 型が未確定で、文脈から除く候補にできる節なら、その診断の種類を返す。
@@ -4395,11 +4382,9 @@ impl<'a, 'd> Body<'a, 'd> {
         // 文脈の鎖を節の写しの列にせず、節への参照の列として辿る。鎖の全体を
         // 写すと、本体の長さと義務の数の積になり、長い本体で義務が多いと
         // 二乗の確保になる（設計書 02-05「Post-body checks」）。
-        let all = self.context_chain_with_indices(context);
-        let chain: Vec<&ValueCtxEntry> = all
-            .iter()
+        let chain: Vec<&ValueCtxEntry> = chain::iter(&self.value_contexts, context)
             .filter_map(|(index, entry)| {
-                (!excluded.is_some_and(|excluded| excluded.contains(index))).then_some(*entry)
+                (!excluded.is_some_and(|excluded| excluded.contains(&index))).then_some(entry)
             })
             .collect();
         let result = obligation_context_refs(
@@ -4417,6 +4402,8 @@ impl<'a, 'd> Body<'a, 'd> {
         match result {
             Ok(entries) => Ok(entries),
             Err(error) if excluded.is_none() => {
+                // 未確定の節の除外にだけ、元の添字を含む鎖が要る。
+                let all = self.context_chain_with_indices(context);
                 let excluded = self.resolve_unresolved_context(&all, from, to, value, error)?;
                 self.obligation_context_excluding(
                     context,
@@ -6233,26 +6220,30 @@ impl<'a, 'd> Body<'a, 'd> {
     /// `R(a, t)` にする（Lean の `.matchE` が照合する値に付ける `bindValue .related`）。
     /// 関係を作れない型（sort の無い型、範囲の対象など）では元の型のままにする。
     fn finish_match_slot_values(&mut self, limit: StepLimit) {
+        if self.match_slot_values.is_empty() {
+            return;
+        }
+        let len = self.value_contexts.len();
+        let slots = match_slots::Positions::new(&self.value_contexts, self.match_slot_values.len());
         for (call, candidate) in std::mem::take(&mut self.match_slot_values) {
-            let positions: Vec<usize> = self
-                .value_contexts
-                .iter()
-                .enumerate()
-                .filter(|(_, context)| {
-                    matches!(&context.entry, ValueCtxEntry::Arg { call: c, index: 0, .. } if *c == call)
-                })
-                .map(|(position, _)| position)
-                .collect();
+            let positions = slots.get(&self.value_contexts, call);
             // 同じ match のスロットの節が複数の鎖にあるとき（同じ式を二度型付けるときなど）、
             // 節ごとに型と、関係の項の局所がその節の文脈にあるかを確かめる。
-            for position in positions {
-                let Some(related) = self.match_slot_relation(position, &candidate, limit) else {
-                    continue;
-                };
+            for &position in positions.iter() {
+                let related = self.match_slot_relation(position, &candidate, limit);
+                debug_assert_eq!(self.value_contexts.len(), len);
                 if let Some(context) = self.value_contexts.get_mut(position)
-                    && let ValueCtxEntry::Arg { ty, .. } = &mut context.entry
+                    && let ValueCtxEntry::Arg {
+                        call: id,
+                        index,
+                        ty,
+                        ..
+                    } = &mut context.entry
                 {
-                    *ty = related;
+                    debug_assert_eq!((*id, *index), (call, 0));
+                    if let Some(related) = related {
+                        *ty = related;
+                    }
                 }
             }
         }

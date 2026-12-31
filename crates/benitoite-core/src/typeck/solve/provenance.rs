@@ -1,6 +1,7 @@
 //! 宣言・束縛・型の部分の依存を、単一化の結果と分けて保持する
 //! （設計書 02-05「Error reporting and continuing checking」）。成功する型付けの順序は変えない。
 use super::*;
+use std::collections::HashMap;
 
 // 転記先、元の部分の経路、転記先の部分の経路。合成と射影を同じ辺で表す。
 type ValueDependent = (u32, Vec<usize>, Vec<usize>);
@@ -26,7 +27,8 @@ pub(super) struct Provenance {
     // zonk が消す List 要素・構成子の欄・関数の各部分への経路を残す。
     shapes: BTreeMap<u32, (ITy, Reason)>,
     recovered: BTreeMap<u32, ITy>,
-    components: BTreeMap<u32, OriginComponent>,
+    // 変数番号を指定して読む。根の選択や診断の順をハッシュ順に依存させないため、反復しない。
+    components: HashMap<u32, OriginComponent>,
     uses: Vec<(ITy, ITy, Reason)>,
     // 成功時には組だけを積み、経路と依存表は診断が必要になってから作る。
     values: Vec<ValueRecord>,
@@ -73,6 +75,10 @@ impl Provenance {
         }
         v
     }
+    fn root_component(&self, v: u32) -> Option<&OriginComponent> {
+        self.components.get(&self.root(v))
+    }
+
     fn component(&mut self, v: u32) -> &mut OriginComponent {
         let root = self.root(v);
         self.components.entry(root).or_insert(OriginComponent {
@@ -880,8 +886,7 @@ impl Solver {
 
     fn origin_confirmed(&self, v: u32) -> bool {
         self.provenance
-            .components
-            .get(&self.provenance.root(v))
+            .root_component(v)
             .is_some_and(|c| c.confirmed)
     }
 
@@ -902,8 +907,7 @@ impl Solver {
     fn origin_declaration(&self, ty: &ITy) -> Option<Reason> {
         let ITy::Var(v) = ty else { return None };
         self.provenance
-            .components
-            .get(&self.provenance.root(v.0))
+            .root_component(v.0)
             .and_then(|c| c.declaration.clone())
     }
 

@@ -15,8 +15,13 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 mod effect_key;
+#[cfg(test)]
+mod finalize_tests;
 pub(super) mod layers;
 mod provenance;
+mod zonk_app;
+#[cfg(test)]
+mod zonk_tests;
 use effect_key::EffectConstraintKey;
 
 // 子を左から順に展開し、親の型は子をすべて作ってから組み立てる。
@@ -25,11 +30,6 @@ enum ZonkHead<'a> {
     Con(TyCon, &'a crate::types::builtin::RangeIndex),
     App(IHead),
     Fn(&'a IFnTy),
-    /// 篩型。基を zonk した後に束縛名と述語をそのまま付け直す。
-    Refined(
-        crate::types::refine::BinderName,
-        &'a crate::types::refine::SharedPred,
-    ),
 }
 enum ZonkStep<'a> {
     Visit(&'a ITy, usize),
@@ -41,6 +41,7 @@ enum ZonkStep<'a> {
         depth: usize,
         has_child: bool,
     },
+    Wrap(&'a IRefinedTy),
     Return(&'a IFnTy, Vec<ITy>),
 }
 
@@ -794,9 +795,14 @@ impl Solver {
             None => return Err(TypeLimit::Depth),
         };
         let mut budget = TypeBudget::default();
-        // 子の無い型は一節で展開が終わる。芯を繰り返し読む第二相でも、
+        // 子の無い型と、その型を基に持つ篩は展開を要しない。第二相でも、
         // 同じ結果のために走査用の列を確保しない（02-05「Representation of types and effects」）。
         match t {
+            ITy::Refined(r) if matches!(&r.base, ITy::Con(_, args, _) if args.is_empty()) => {
+                budget.enter(1)?;
+                budget.enter(2)?;
+                return Ok(t.clone());
+            }
             ITy::Con(_, args, _) if args.is_empty() => {
                 budget.enter(1)?;
                 return Ok(t.clone());
@@ -811,7 +817,9 @@ impl Solver {
             }
             ITy::Con(..) | ITy::Fn(_) | ITy::App(..) | ITy::Refined(_) => {}
         }
-        let mut pending = vec![ZonkStep::Visit(t, 1)];
+        // 子を展開するときは親の続きも積む。浅い型で列を伸ばさずに済ませる。
+        let mut pending = Vec::with_capacity(4);
+        pending.push(ZonkStep::Visit(t, 1));
         let mut result = ITy::Error;
         while let Some(step) = pending.pop() {
             match step {
@@ -840,6 +848,14 @@ impl Solver {
                     }
                     budget.enter(depth)?;
                     let children = match t {
+                        ITy::Con(_, args, _) if args.is_empty() => {
+                            result = t.clone();
+                            None
+                        }
+                        ITy::App(h, args) if args.is_empty() => {
+                            result = self.zonked_app(*h, Vec::new());
+                            None
+                        }
                         ITy::Con(c, args, ix) => Some((ZonkHead::Con(*c, ix), args.as_slice())),
                         ITy::App(h, args) => Some((ZonkHead::App(*h), args.as_slice())),
                         ITy::Fn(f) => {
@@ -856,10 +872,11 @@ impl Solver {
                             Some((ZonkHead::Fn(f), f.params.as_slice()))
                         }
                         // 篩型の子は基だけである。基を zonk してから包み直す。
-                        ITy::Refined(r) => Some((
-                            ZonkHead::Refined(r.binder.clone(), &r.pred),
-                            std::slice::from_ref(&r.base),
-                        )),
+                        ITy::Refined(r) => {
+                            pending.push(ZonkStep::Wrap(r));
+                            pending.push(ZonkStep::Visit(&r.base, depth.saturating_add(1)));
+                            None
+                        }
                         ITy::Var(v) => {
                             result = ITy::Var(self.root(*v));
                             None
@@ -951,34 +968,20 @@ impl Solver {
                     } else {
                         match head {
                             ZonkHead::Con(c, ix) => result = ITy::Con(c, built, ix.clone()),
-                            ZonkHead::App(h) => {
-                                result = match self.head(h) {
-                                    Some(TyHead::Con(c)) => {
-                                        ITy::Con(c, built, crate::types::builtin::RangeIndex::TOP)
-                                    }
-                                    Some(TyHead::Param(i)) => ITy::App(IHead::Param(i), built),
-                                    None => ITy::App(h, built),
-                                };
-                            }
+                            ZonkHead::App(h) => result = self.zonked_app(h, built),
                             ZonkHead::Fn(f) => {
                                 pending.push(ZonkStep::Return(f, built));
                                 pending.push(ZonkStep::Visit(&f.ret, depth));
                             }
-                            ZonkHead::Refined(binder, pred) => {
-                                // 子は基の一つだけである。組み立ての経路が欠けた場合は
-                                // 篩を黙って落とさず、誤りの型として残す。
-                                if let Some(base) = built.into_iter().next() {
-                                    result = ITy::Refined(Box::new(IRefinedTy {
-                                        base,
-                                        binder,
-                                        pred: crate::types::refine::SharedPred::clone(pred),
-                                    }));
-                                } else {
-                                    result = ITy::Error;
-                                }
-                            }
                         }
                     }
+                }
+                ZonkStep::Wrap(r) => {
+                    result = ITy::Refined(Box::new(IRefinedTy {
+                        base: result,
+                        binder: r.binder.clone(),
+                        pred: crate::types::refine::SharedPred::clone(&r.pred),
+                    }));
                 }
                 ZonkStep::Return(f, params) => {
                     result = ITy::Fn(Box::new(IFnTy {
@@ -993,7 +996,7 @@ impl Solver {
         Ok(result)
     }
     /// `self.zonk(t).has_refinement()` と同じ答えを、型を組み立てずに束縛と
-    /// 子の位置を辿って返す。篩型は基を問わず真なので、篩の位置だけを覚える。
+    /// 子の位置を辿って返す。篩型は基を問わず真なので、見つけた時点で返す。
     /// zonk と同じ深さ・節の予算を使う。上限を超えた場合と束縛を辿れない場合は、
     /// 篩が無いと確かめられないので真を返す。偽は篩の義務を捨てる側の答えなので、
     /// 確かめられないときに偽を返すと、篩の位置への流れを義務なしに受ける経路が
@@ -1001,9 +1004,10 @@ impl Solver {
     pub(super) fn has_refinement_reachable(&self, t: &ITy) -> bool {
         let tracking = !self.provenance.diagnosed_roots.is_empty();
         let mut budget = TypeBudget::default();
-        let mut pending = vec![RefinementStep::Check(t, 1)];
-        let mut found = false;
-        while let Some(step) = pending.pop() {
+        // 根で答えが決まれば、子を辿る列は確保しない。
+        let mut pending = Vec::new();
+        let mut current = Some(RefinementStep::Check(t, 1));
+        while let Some(step) = current {
             match step {
                 RefinementStep::Check(t, depth) => {
                     let linked = self.follow_type_links(t, tracking);
@@ -1016,10 +1020,7 @@ impl Solver {
                         // 診断済みの変数は zonk で誤りの型になる。篩も子も持たない。
                         Some(TypeLink::Error) => {}
                         Some(TypeLink::Type(t)) => match t {
-                            ITy::Refined(refined) => {
-                                found = true;
-                                pending.push(RefinementStep::Check(&refined.base, next));
-                            }
+                            ITy::Refined(_) => return true,
                             ITy::Con(_, args, _) | ITy::App(_, args) => {
                                 pending.extend(
                                     args.iter().map(|child| RefinementStep::Check(child, next)),
@@ -1029,7 +1030,7 @@ impl Solver {
                                 // zonk は関数型の潜在エフェクトを展開せずに保持する。
                                 // そのため、失敗の型は束縛を辿らずに現れた形だけで見る。
                                 if function.effect.failures.iter().any(ITy::has_refinement) {
-                                    found = true;
+                                    return true;
                                 }
                                 for failure in &function.effect.failures {
                                     pending.push(RefinementStep::Count(failure, next));
@@ -1097,8 +1098,9 @@ impl Solver {
                     }
                 }
             }
+            current = pending.pop();
         }
-        found
+        false
     }
     /// 義務を省けるのは、第二相でも層が現れないと確定する型だけである。
     /// 通常の束縛は芯しか持たないため、固定した注釈の控えと、出どころから
@@ -1233,10 +1235,17 @@ impl Solver {
         (!has_error(&normalized)).then(|| self.finalize_zonked(normalized, r))
     }
 
+    // 通常の子は入口で展開済み。区間解析では erase_refinements が同じ子を全て
+    // 辿り、篩が無いときだけ None を返す。潜在効果の失敗は finalize_effect で
+    // 別に展開する（設計書 02-05「Constraint solving」）。
     fn finalize_zonked(&self, t: ITy, r: &ResolveOutput) -> Ty {
         match t {
             ITy::Var(_) | ITy::Error => super::decls::unit(),
-            ITy::Con(c, a, ix) => Ty::Con(c, a.iter().map(|t| self.finalize(t, r)).collect(), ix),
+            ITy::Con(c, a, ix) => Ty::Con(
+                c,
+                a.into_iter().map(|t| self.finalize_zonked(t, r)).collect(),
+                ix,
+            ),
             ITy::Fn(f)
                 if self.contract_names(&f.contract).is_none_or(|names| {
                     names.len() != f.params.len()
@@ -1247,8 +1256,12 @@ impl Solver {
             }
             ITy::Fn(f) => Ty::Fn(Box::new(FnTy {
                 param_names: self.contract_names(&f.contract).unwrap_or_default(),
-                params: f.params.iter().map(|t| self.finalize(t, r)).collect(),
-                ret: self.finalize(&f.ret, r),
+                params: f
+                    .params
+                    .into_iter()
+                    .map(|t| self.finalize_zonked(t, r))
+                    .collect(),
+                ret: self.finalize_zonked(f.ret, r),
                 effects: self.finalize_effect(&f.effect),
             })),
             ITy::Param(i) => Ty::Param(i),
@@ -1259,7 +1272,7 @@ impl Solver {
                 Ty::refined_shared(self.finalize_zonked(base, r), binder, pred)
             }
             ITy::App(h, a) => {
-                let args = a.iter().map(|t| self.finalize(t, r)).collect();
+                let args = a.into_iter().map(|t| self.finalize_zonked(t, r)).collect();
                 match self.finalize_head(h, r) {
                     TyHead::Con(c) => Ty::Con(c, args, crate::types::builtin::RangeIndex::TOP),
                     TyHead::Param(i) => Ty::App(i, args),
