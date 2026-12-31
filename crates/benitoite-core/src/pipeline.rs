@@ -37,6 +37,8 @@ pub mod hoist;
 pub mod proof_steps;
 #[path = "pipeline/source_location.rs"]
 pub mod source_location;
+#[path = "pipeline/stage.rs"]
+pub mod stage;
 
 /// 検査・脱糖・コンパイルの段を動かすスレッドのスタックの大きさ（64 MiB。02-01「Function calls and the language implementation stack」）。
 pub const STAGE_STACK_BYTES: usize = 64 * 1024 * 1024;
@@ -490,46 +492,11 @@ pub fn check_with_details(
     origin: Option<source_location::DocOrigin<'_>>,
     bodies: StdlibBodies,
 ) -> (CheckResult, CheckDetails) {
+    // 詳細は呼び手が持ち、スレッドの戻り値に含めない。
     let mut details = CheckDetails::default();
-    let result = match on_large_stack(|| {
-        crate::diag::panic::catch(|| {
-            check_stages_counted(entry, fs, request, &mut details, origin, bodies)
-        })
-    }) {
-        Ok(Ok(result)) => result,
-        Ok(Err(panic)) => CheckResult {
-            sources: Arc::new(SourceTable::new()),
-            entry: None,
-            diagnostics: vec![internal_diagnostic(
-                "check",
-                &panic.message,
-                Some(&panic),
-                FaultThread::Stage,
-            )],
-            interval_analysis: Default::default(),
-            proof_steps: Default::default(),
-            limits: None,
-            typecheck_started: false,
-            program: None,
-            ide: None,
-        },
-        Err(error) => CheckResult {
-            sources: Arc::new(SourceTable::new()),
-            entry: None,
-            diagnostics: vec![internal_diagnostic(
-                "check",
-                &error.to_string(),
-                None,
-                FaultThread::Stage,
-            )],
-            interval_analysis: Default::default(),
-            proof_steps: Default::default(),
-            limits: None,
-            typecheck_started: false,
-            program: None,
-            ide: None,
-        },
-    };
+    let result =
+        on_large_stack(|| stage::check_into(entry, fs, request, &mut details, origin, bodies))
+            .unwrap_or_else(|error| stage::check_failure(&error.to_string(), None));
     (result, details)
 }
 
@@ -634,15 +601,7 @@ pub fn check_text_with_externals(
 
 /// 脱糖してコア IR を作る（設計書 02-06「Desugaring」）。`STAGE_STACK_BYTES` のスタックを持つスレッドで行う。
 pub fn desugar_checked(checked: &CheckedProgram) -> Result<CoreProgram, InternalError> {
-    on_large_stack(|| {
-        crate::ir::desugar::desugar(
-            &checked.modules,
-            &checked.asts,
-            &checked.resolved,
-            &checked.types,
-        )
-    })
-    .map_err(|error| InternalError {
+    on_large_stack(|| stage::desugar(checked)).map_err(|error| InternalError {
         stage: "desugar",
         message: error.to_string(),
     })?
@@ -659,24 +618,7 @@ pub fn compile(
     sources: Arc<SourceTable>,
     narrowed: &std::collections::HashSet<Span>,
 ) -> Result<CompiledProgram, CompileError> {
-    on_large_stack(|| {
-        let lower =
-            crate::ir::decision::lower_program_with(core, narrowed).map_err(
-                |error| match error {
-                    crate::ir::decision::LowerError::Limit(diags) => CompileError::Limit(diags),
-                    crate::ir::decision::LowerError::Internal(error) => {
-                        CompileError::Internal(error)
-                    }
-                },
-            )?;
-        crate::bytecode::codegen::codegen(&lower, sources).map_err(|error| match error {
-            crate::bytecode::codegen::CodegenError::Limit(diags) => CompileError::Limit(diags),
-            crate::bytecode::codegen::CodegenError::Internal(error) => {
-                CompileError::Internal(error)
-            }
-        })
-    })
-    .map_err(|error| {
+    on_large_stack(|| stage::compile(core, sources, narrowed)).map_err(|error| {
         CompileError::Internal(InternalError {
             stage: "codegen",
             message: error.to_string(),

@@ -107,7 +107,7 @@ pub(super) fn prepare_examples(
         let mut request = check.request(false);
         request.options.require_main = require_main;
         request.clock = clock;
-        let (mut checked, details) = pipeline::check_with_details(
+        let (mut checked, details) = pipeline::stage::check_with_details(
             &input.entry,
             &input,
             request,

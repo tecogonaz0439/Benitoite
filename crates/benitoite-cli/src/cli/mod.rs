@@ -1011,7 +1011,7 @@ fn prepare_script(
     let prepared = panic_boundary::catch(|| {
         pipeline::on_large_stack(|| {
             panic_boundary::catch(|| {
-                let (mut checked, details) = pipeline::check_reachable_with_details(
+                let (mut checked, details) = pipeline::stage::check_reachable(
                     entry,
                     &crate::cli::filesystem::RealFs,
                     request,
@@ -1074,11 +1074,11 @@ fn prepare_script(
                         Some(program) => {
                             let started = now();
                             let core =
-                                pipeline::desugar_checked(program).map_err(CompileError::Internal);
+                                pipeline::stage::desugar(program).map_err(CompileError::Internal);
                             stage("desugar", started);
                             core.and_then(|core| {
                                 let started = now();
-                                let compiled = pipeline::compile(
+                                let compiled = pipeline::stage::compile(
                                     &core,
                                     Arc::clone(&sources),
                                     &program.types.narrowed,

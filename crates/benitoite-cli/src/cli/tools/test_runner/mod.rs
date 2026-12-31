@@ -4,6 +4,7 @@
 mod check_report;
 mod docs;
 mod parallel;
+mod prepare_stage;
 mod profile;
 pub mod report;
 pub(super) use check_report::usage_error as check_usage_error;
@@ -1462,22 +1463,9 @@ fn prepare_entry(
     observation: Option<&crate::cli::check_report::CheckObservation>,
     fs: &(dyn ModuleFs + Sync),
 ) -> Result<Prepared, Box<Diagnostic>> {
-    let prepared = panic_boundary::catch(|| {
-        pipeline::on_large_stack(|| {
-            panic_boundary::catch(|| prepare(entry, request, mode, input, observation, fs))
-        })
-    });
-    let diagnostic = match prepared {
-        Ok(Ok(Ok(prepared))) => return Ok(prepared),
-        Ok(Ok(Err(panic))) => {
-            internal_diagnostic("check", &panic.message, Some(&panic), FaultThread::Stage)
-        }
-        Err(panic) => internal_diagnostic("check", &panic.message, Some(&panic), FaultThread::Main),
-        Ok(Err(error)) => {
-            internal_diagnostic("check", &error.to_string(), None, FaultThread::Stage)
-        }
-    };
-    Err(Box::new(diagnostic))
+    prepare_stage::run(|| {
+        panic_boundary::catch(|| prepare(entry, request, mode, input, observation, fs))
+    })
 }
 
 // 検査からコンパイルまで（設計書 06-04「Test execution」）。大きなスタックのスレッドで行う。
@@ -1490,7 +1478,7 @@ fn prepare(
     fs: &(dyn ModuleFs + Sync),
 ) -> Prepared {
     let clock = request.clock;
-    let (checked, details) = pipeline::check_reachable_with_details(entry, fs, request);
+    let (checked, details) = pipeline::stage::check_reachable(entry, fs, request);
     let inspection = if mode == PrepareMode::Inspect {
         if let (Some(program), Some(file), None) = (
             checked.program.as_ref(),
@@ -1667,14 +1655,15 @@ fn compile_selected(
         message,
     })?;
     let started = clock.map(pipeline::check_profile::CheckClock::now_nanos);
-    let core = pipeline::desugar_checked(program).map_err(|error| PrepareError::Internal {
+    let core = pipeline::stage::desugar(program).map_err(|error| PrepareError::Internal {
         stage: error.stage,
         message: error.message,
     });
     stage("desugar", started);
     let core = core?;
     let started = clock.map(pipeline::check_profile::CheckClock::now_nanos);
-    let compiled_program = pipeline::compile(&core, Arc::clone(sources), &program.types.narrowed);
+    let compiled_program =
+        pipeline::stage::compile(&core, Arc::clone(sources), &program.types.narrowed);
     stage("codegen", started);
     let compiled_program = compiled_program.map_err(|error| match error {
         CompileError::Limit(diags) => PrepareError::Limit(diags),
