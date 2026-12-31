@@ -1009,13 +1009,12 @@ fn prepare_script(
     // 検査の状態と IR の破棄も段のスレッドで行い、深い構造の drop によるスタック超過を防ぐ
     // （設計書 02-01「Function calls and the language implementation stack」）。
     let prepared = panic_boundary::catch(|| {
-        pipeline::on_large_stack(|| {
+        pipeline::with_stage_stack(|stack| {
             panic_boundary::catch(|| {
-                let (mut checked, details) = pipeline::stage::check_reachable(
-                    entry,
-                    &crate::cli::filesystem::RealFs,
-                    request,
-                );
+                let fs = &crate::cli::filesystem::RealFs;
+                let (mut checked, details) =
+                    pipeline::stage::check_reachable(stack, entry, fs, request);
+
                 if dev_panic == DevPanic::Check && checked.program.is_some() {
                     development_check_panic();
                 }
@@ -1073,12 +1072,13 @@ fn prepare_script(
                     compilation = Some(panic_boundary::catch(|| match checked.program.as_ref() {
                         Some(program) => {
                             let started = now();
-                            let core =
-                                pipeline::stage::desugar(program).map_err(CompileError::Internal);
+                            let core = pipeline::stage::desugar(stack, program)
+                                .map_err(CompileError::Internal);
                             stage("desugar", started);
                             core.and_then(|core| {
                                 let started = now();
                                 let compiled = pipeline::stage::compile(
+                                    stack,
                                     &core,
                                     Arc::clone(&sources),
                                     &program.types.narrowed,

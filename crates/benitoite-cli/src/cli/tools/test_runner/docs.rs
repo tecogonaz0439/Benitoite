@@ -82,9 +82,10 @@ pub(super) fn prepare(
 ) -> Result<(Prepared, Batch), Box<Diagnostic>> {
     let mut request = check.request(true);
     request.clock = clock;
-    let (ordinary, result) = prepare_stage::run(|| {
+    let (ordinary, result) = prepare_stage::run(|stack| {
         let mut ordinary = panic_boundary::catch(|| {
             super::prepare(
+                stack,
                 entry,
                 request,
                 prepare_mode,
@@ -96,9 +97,9 @@ pub(super) fn prepare(
         let config_snapshot = ordinary.config_snapshot.take();
         let result = panic_boundary::catch(|| {
             prepare_examples(
+                stack,
                 entry,
-                &mut ordinary.result,
-                config_snapshot.as_ref(),
+                (&mut ordinary.result, config_snapshot.as_ref()),
                 check,
                 prepare_mode,
                 input.as_mut(),

@@ -494,9 +494,10 @@ pub fn check_with_details(
 ) -> (CheckResult, CheckDetails) {
     // 詳細は呼び手が持ち、スレッドの戻り値に含めない。
     let mut details = CheckDetails::default();
-    let result =
-        on_large_stack(|| stage::check_into(entry, fs, request, &mut details, origin, bodies))
-            .unwrap_or_else(|error| stage::check_failure(&error.to_string(), None));
+    let result = with_stage_stack(|stack| {
+        stage::check_into(stack, entry, fs, request, &mut details, origin, bodies)
+    })
+    .unwrap_or_else(|error| stage::check_failure(&error.to_string(), None));
     (result, details)
 }
 
@@ -601,7 +602,7 @@ pub fn check_text_with_externals(
 
 /// 脱糖してコア IR を作る（設計書 02-06「Desugaring」）。`STAGE_STACK_BYTES` のスタックを持つスレッドで行う。
 pub fn desugar_checked(checked: &CheckedProgram) -> Result<CoreProgram, InternalError> {
-    on_large_stack(|| stage::desugar(checked)).map_err(|error| InternalError {
+    with_stage_stack(|stack| stage::desugar(stack, checked)).map_err(|error| InternalError {
         stage: "desugar",
         message: error.to_string(),
     })?
@@ -618,12 +619,20 @@ pub fn compile(
     sources: Arc<SourceTable>,
     narrowed: &std::collections::HashSet<Span>,
 ) -> Result<CompiledProgram, CompileError> {
-    on_large_stack(|| stage::compile(core, sources, narrowed)).map_err(|error| {
+    with_stage_stack(|stack| stage::compile(stack, core, sources, narrowed)).map_err(|error| {
         CompileError::Internal(InternalError {
             stage: "codegen",
             message: error.to_string(),
         })
     })?
+}
+
+/// `STAGE_STACK_BYTES` の段スレッドを作り、その中でだけ使える証人を渡す。
+/// 検査とコンパイルを続けて行うときは、同じ証人で [`stage`] の各関数を呼ぶ。
+pub fn with_stage_stack<T: Send>(
+    f: impl for<'a> FnOnce(&stage::StageStack<'a>) -> T + Send,
+) -> std::io::Result<T> {
+    on_large_stack(|| f(&stage::StageStack::new_on_stage_thread()))
 }
 
 // 借用したファイルシステムも段に渡せるよう scoped thread を使う（設計書 02-01「Function calls and the language implementation stack」）。
