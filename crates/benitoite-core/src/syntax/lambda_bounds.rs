@@ -13,6 +13,10 @@ pub(super) struct Bound {
     pub(super) boundary: BytePos,
 }
 
+#[cfg(test)]
+mod tests;
+
+#[derive(Default)]
 pub(super) struct Bounds {
     by_start: BTreeMap<BytePos, Bound>,
     short_boundaries: BTreeSet<BytePos>,
@@ -25,6 +29,10 @@ impl Bounds {
         self.short_boundaries.contains(&boundary)
     }
     pub(super) fn new(tokens: &[Token]) -> Self {
+        // どちらの表にもラムダの見出しからしか書き込まない。
+        if !tokens.iter().any(|token| token.kind == K::KwLambda) {
+            return Self::default();
+        }
         let ts: Vec<_> = tokens
             .iter()
             .filter(|t| !matches!(t.kind, K::LineBreak | K::Newline))
