@@ -1902,7 +1902,7 @@ fn prepared_record_calls_distinguish_constructor_bindings_and_preserve_name_erro
         resolver.imports();
         resolver.signatures();
         resolver.check_declarations();
-        let mut ctx = resolver.contexts.get(owner).unwrap().clone();
+        let mut ctx = resolver.contexts.get(&owner).unwrap().clone();
         resolver.resolve_named_record(&mut ctx, record);
         assert_eq!(
             resolver

@@ -9,6 +9,8 @@
 //! （設計書 07-03「Background」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 
+#[path = "cli_process/body_resolution.rs"]
+mod body_resolution;
 #[path = "cli_process/check_profile.rs"]
 mod check_profile;
 #[cfg(all(unix, feature = "formal-exchange"))]

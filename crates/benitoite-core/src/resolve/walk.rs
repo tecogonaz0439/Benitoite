@@ -755,7 +755,7 @@ impl Resolver<'_> {
             .get(top.item.id())
             .and_then(|id| self.out.bindings.get(*id))
             .is_some_and(|b| b.opaque);
-        match &top.item {
+        let body_id = match &top.item {
             Item::Fn(d) => {
                 self.signature(
                     &mut ctx,
@@ -768,7 +768,7 @@ impl Resolver<'_> {
                         body: d.body.as_ref(),
                     },
                 );
-                self.contexts.insert(d.id, ctx.clone());
+                d.body.as_ref().map(|_| d.id)
             }
             Item::Const(d) => {
                 // 定数の型の篩は、その位置で見える定数と関数を値として引ける。
@@ -776,7 +776,7 @@ impl Resolver<'_> {
                 ctx.refinements = true;
                 self.ty(&mut ctx, &d.ty);
                 ctx.refinements = false;
-                self.contexts.insert(d.id, ctx.clone());
+                Some(d.id)
             }
             Item::Data(d) => {
                 self.type_parameters(&mut ctx, d.id, &d.type_params, false);
@@ -796,6 +796,7 @@ impl Resolver<'_> {
                 if let Some(head) = head {
                     ctx.used = head;
                 }
+                None
             }
             Item::Alias(d) => {
                 self.type_parameters(&mut ctx, d.id, &d.type_params, true);
@@ -804,6 +805,7 @@ impl Resolver<'_> {
                     self.alias_edges
                         .insert(id, self.used_of_kind(&ctx, BindingKind::Alias));
                 }
+                None
             }
             Item::Record(d) => {
                 self.type_parameters(&mut ctx, d.id, &d.type_params, false);
@@ -814,6 +816,7 @@ impl Resolver<'_> {
                 if let Some(head) = head {
                     ctx.used = head;
                 }
+                None
             }
             Item::Trait(d) => {
                 self.type_parameters(&mut ctx, d.id, std::slice::from_ref(&d.param), false);
@@ -837,6 +840,7 @@ impl Resolver<'_> {
                     );
                     ctx.used.extend(method_ctx.used);
                 }
+                None
             }
             Item::Effect(d) => {
                 for op in &d.ops {
@@ -854,6 +858,7 @@ impl Resolver<'_> {
                     );
                     ctx.used.extend(op_ctx.used);
                 }
+                None
             }
             Item::Impl(d) => {
                 // 実装の頭は範囲パラメータを持てる。形の制限（範囲パラメータは一つ、型パラメータは
@@ -879,12 +884,18 @@ impl Resolver<'_> {
                             body: f.decl.body.as_ref(),
                         },
                     );
-                    self.contexts.insert(f.decl.id, fn_ctx);
+                    if f.decl.body.is_some() {
+                        self.contexts.insert(f.decl.id, fn_ctx);
+                    }
                 }
+                None
             }
-            Item::ExternalType(_) | Item::Error(_) => {}
-        }
+            Item::ExternalType(_) | Item::Error(_) => None,
+        };
         self.save_contract(top, &ctx);
+        if let Some(id) = body_id {
+            self.contexts.insert(id, ctx);
+        }
     }
 
     pub(super) fn used_of_kind(&self, ctx: &Ctx, kind: BindingKind) -> Vec<BindingId> {
@@ -898,20 +909,24 @@ impl Resolver<'_> {
     }
 
     pub(super) fn bodies(&mut self) {
+        // 本体のないモジュールだけでも、二度目の走査を検出する。
+        debug_assert!(!self.bodies_walked);
+        self.bodies_walked = true;
+        let mut contexts = std::mem::take(&mut self.contexts);
         for module in self.modules.iter() {
             let Some(ast) = self.ast(module.id) else {
                 continue;
             };
             for top in &ast.decls {
                 match &top.item {
-                    Item::Fn(d) => self.function_body(d),
+                    Item::Fn(d) => self.function_body(d, contexts.remove(&d.id)),
                     Item::Impl(d) => {
                         for f in &d.fns {
-                            self.function_body(&f.decl);
+                            self.function_body(&f.decl, contexts.remove(&f.decl.id));
                         }
                     }
                     Item::Const(d) => {
-                        let Some(mut ctx) = self.contexts.get(d.id).cloned() else {
+                        let Some(mut ctx) = contexts.remove(&d.id) else {
                             continue;
                         };
                         ctx.used.clear();
@@ -934,10 +949,8 @@ impl Resolver<'_> {
         }
     }
 
-    fn function_body(&mut self, decl: &FnDecl) {
-        if let Some(body) = &decl.body
-            && let Some(mut ctx) = self.contexts.get(decl.id).cloned()
-        {
+    fn function_body(&mut self, decl: &FnDecl, ctx: Option<Ctx>) {
+        if let (Some(body), Some(mut ctx)) = (&decl.body, ctx) {
             ctx.used.clear();
             self.block(&mut ctx, body);
         }
