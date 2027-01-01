@@ -2,12 +2,14 @@
 //!
 //! 等しさの比べも `=` なので、篩型の述語の中の `=` は型の終わりではない。括弧・角括弧・文字列の
 //! 中と、`end refinement` で閉じた述語・`uses` で終わった述語の中の `=` を飛ばし、その外の最初の
-//! `=` を型の終わりとする。
+//! `=` を型の終わりとする。述語の中のラムダの見出しの `uses` は、述語を終えない。
 //!
 //! 閉じていない短い形の述語の中の `=` は、型の終わりとも述語の比べとも読める。この形は
-//! `check_const_value` が E0265 で断るので、ここでは回復の位置だけを選ぶ。比べは連ねられない
-//! （`a < b = c` は E0202）ので、同じ項の中の二つ目の比べの `=` を型の終わりとする。そうした `=` が
-//! 無ければ、述語の中の最後の `=` を型の終わりとする（`where true = 5`）。
+//! `check_const_value` が E0265 で断るので、ここでは回復の位置だけを選ぶ。述語が閉じるかは行の
+//! 終わりまで見ないと分からないので、候補を控えて読み進める。閉じたときは候補を捨てる（閉じた述語の
+//! 中の `a < b = c` は、述語を読む側が E0202 で報告する）。閉じないまま行が終わったときは、比べは
+//! 連ねられないので、同じ項の中の二つ目の比べの `=` を型の終わりとする。そうした `=` が無ければ、
+//! 述語の中の最後の `=` を型の終わりとする（`where true = 5`）。
 
 use super::Parser;
 use crate::syntax::token::{Token, TokenKind, is_where};
@@ -26,7 +28,7 @@ pub(in crate::syntax::parser) fn const_value_at(p: &Parser) -> Option<usize> {
         match scan.step(offset, token, next) {
             Step::Go => {}
             Step::Value => return Some(p.pos.saturating_add(offset)),
-            Step::Stop => return scan.last.map(|at| p.pos.saturating_add(at)),
+            Step::Stop => return scan.candidate().map(|at| p.pos.saturating_add(at)),
         }
     }
     None
@@ -38,14 +40,24 @@ struct Scan {
     nesting: usize,
     /// `refinement(` を開いた深さ。閉じの `)` の後の `where` が述語を始める。
     heads: Vec<usize>,
-    /// 述語を始めた深さ。`end refinement`・`uses`・その深さの閉じで終わる。
-    preds: Vec<usize>,
-    /// 今の述語の項に比べが既にあるか。
-    compared: bool,
-    /// 閉じていない述語の中の最後の `=`（字句の列の中の位置）。
-    last: Option<usize>,
+    /// 閉じていない述語。`end refinement`・`uses`・その深さの閉じで終わる。
+    preds: Vec<Pred>,
     /// 読み飛ばす字句の数。
     skip: usize,
+}
+
+/// 閉じていない述語の状態。
+struct Pred {
+    /// 述語を始めた深さ。
+    level: usize,
+    /// 今の項に比べが既にあるか。
+    compared: bool,
+    /// 同じ項の中の二つ目の比べの `=` のうち最初のもの（字句の列の中の位置）。
+    chained: Option<usize>,
+    /// 最後の `=`。
+    last: Option<usize>,
+    /// 述語の中のラムダの見出しを読んでいるか。見出しの `uses` は述語を終えない。
+    lambda_header: bool,
 }
 
 enum Step {
@@ -56,7 +68,15 @@ enum Step {
 
 impl Scan {
     fn in_pred(&self) -> bool {
-        self.preds.last() == Some(&self.nesting)
+        self.preds.last().map(|pred| pred.level) == Some(self.nesting)
+    }
+
+    /// 閉じないまま終わった述語の中で、型の終わりとする `=`。外側の述語の候補を先に選ぶ。
+    fn candidate(&self) -> Option<usize> {
+        self.preds
+            .iter()
+            .find_map(|pred| pred.chained)
+            .or_else(|| self.preds.iter().rev().find_map(|pred| pred.last))
     }
 
     fn step(&mut self, offset: usize, token: &Token, next: Option<&Token>) -> Step {
@@ -114,39 +134,55 @@ impl Scan {
 
     // 閉じていない述語の中の字句。
     fn in_predicate(&mut self, offset: usize, kind: TokenKind) -> Step {
-        if kind == TokenKind::KwUses {
-            self.end_pred();
+        let Some(pred) = self.preds.last_mut() else {
             return Step::Go;
+        };
+        if kind == TokenKind::KwUses {
+            if !pred.lambda_header {
+                self.end_pred();
+            }
+            return Step::Go;
+        }
+        if kind == TokenKind::KwLambda {
+            pred.lambda_header = true;
+        } else if kind == TokenKind::KwReturn {
+            pred.lambda_header = false;
         }
         if is_comparison(kind) {
             if kind == TokenKind::Eq {
-                if self.compared {
-                    return Step::Value;
+                if pred.compared && pred.chained.is_none() {
+                    pred.chained = Some(offset);
                 }
-                self.last = Some(offset);
+                pred.last = Some(offset);
             }
-            self.compared = true;
+            pred.compared = true;
         } else if separates_terms(kind) {
-            self.compared = false;
+            pred.compared = false;
         }
         Step::Go
     }
 
     fn open_pred(&mut self) {
-        self.preds.push(self.nesting);
+        self.preds.push(Pred {
+            level: self.nesting,
+            compared: false,
+            chained: None,
+            last: None,
+            lambda_header: false,
+        });
         self.skip = 1;
-        self.compared = false;
-        self.last = None;
     }
 
     fn end_pred(&mut self) {
         self.preds.pop();
-        self.compared = false;
-        self.last = None;
     }
 
     fn close_deeper(&mut self) {
-        while self.preds.last().is_some_and(|level| *level > self.nesting) {
+        while self
+            .preds
+            .last()
+            .is_some_and(|pred| pred.level > self.nesting)
+        {
             self.end_pred();
         }
         while self.heads.last().is_some_and(|level| *level > self.nesting) {

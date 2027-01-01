@@ -132,7 +132,7 @@ impl Cursor<'_> {
                 return self
                     .ts
                     .get(at.saturating_add(1))
-                    .is_some_and(|next| next.kind == K::KwRefinement);
+                    .is_some_and(|next| next.kind == K::KwRefinement && next.start_line == line);
             }
             at = self.pairs.get(&at).copied().unwrap_or(at.saturating_add(1));
         }
@@ -275,6 +275,7 @@ fn starts_operand(kind: K) -> bool {
             | K::KwIf
             | K::KwMatch
             | K::KwReturn
+            | K::KwRecord
             | K::LBracket
             | K::Underscore
     )

@@ -1,6 +1,6 @@
 # 構文
 
-> この文書は、[英語版](../../../design/01-spec/01-02-syntax.md)（`docs/design/01-spec/01-02-syntax.md`）の日本語の訳である。訳の元: 英語版 `docs/design/01-spec/01-02-syntax.md`（blob `063b134fdf72d71ec8fb5b9f439d6e966cfbebc0`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/01-spec/01-02-syntax.md)（`docs/design/01-spec/01-02-syntax.md`）の日本語の訳である。訳の元: 英語版 `docs/design/01-spec/01-02-syntax.md`（blob `817fc963cb3490cf99fd0c0a98702fa26e667ba1`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -350,7 +350,7 @@ function clamp(x: refinement(v: Integer) where 0 <= v, limit: Integer) -> refine
 end function
 ```
 
-最後の例では、引数 `x` の述語は `,` の前で終わり、束縛の述語は `<-` の前で終わる。戻り値の型の述語は行の終わりで終わる。篩型は `(refinement(x: T) where p)` のように括弧で囲むこともでき、このとき述語は `)` で終わる（前述の「文法」）。基の型を篩型にすることもでき（`refinement(xs: List[refinement(a: Integer) where 0 < a]) where 0 < List.length(xs)`）、関数の型は括弧なしで基にできる（`refinement(f: function(x: Integer) -> Integer) where true`）。
+最後の例では、引数 `x` の述語は `,` の前で終わり、束縛の述語は `<-` の前で終わる。戻り値の型の述語は行の終わりで終わる。篩型は `(refinement(x: T) where p)` のように括弧で囲むこともでき、このとき述語は `)` で終わる（前述の「文法」）。基の型を篩型にすることもでき（`refinement(k: refinement(m: Integer) where m < 10) where 0 < k`）、型引数を篩型にすることもでき（`refinement(xs: List[refinement(a: Integer) where 0 < a]) where 0 < List.length(xs)`）、関数の型は括弧なしで基にできる（`refinement(f: function(x: Integer) -> Integer) where true`）。
 
 【決定】ラムダ（lambda）の結果型と、定数（constant）の宣言の `=` の前での短い形の述語の終わりは、本章の「ラムダ」と「定数（初回リリース版）」で定める。
 

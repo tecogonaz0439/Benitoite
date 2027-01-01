@@ -132,3 +132,81 @@ fn result_conditions_read_spaced_calls_before_return() {
     assert_eq!(codes(&out), [DiagCode::E0265], "{:?}", out.diagnostics);
     assert!(matches!(bound_lambda(&out), LambdaEnding::Omitted { .. }));
 }
+
+// `end refinement` で閉じた述語の中では、二つ目の比べの `=` も、ラムダの見出しの `uses` も、
+// `block` の後の `=` も型の終わりではない。閉じた述語の中の連ねた比べは、述語を読む側が E0202 で
+// 報告する。
+#[test]
+fn closed_constant_conditions_are_read_to_end_refinement() {
+    for src in [
+        "const c: refinement(f: function(a: Integer) -> Boolean uses IO.All) where f = lambda(a: Integer) -> Boolean uses IO.All return a = 1 end refinement = g",
+        "const c: refinement(x: Integer) where block x = 1 end block = true end refinement = 1",
+        "const k: refinement(k: refinement(m: Integer) where m < 10) where 0 < k end refinement = 1",
+    ] {
+        accepted(src);
+    }
+    for (src, expected) in [
+        (
+            "const c: refinement(x: Integer) where 0 < x = 1 end refinement = 1",
+            DiagCode::E0202,
+        ),
+        (
+            "const bad: refinement(x: Integer) where x in 0..10 end refinement = 5",
+            DiagCode::E0201,
+        ),
+        (
+            "const bad: refinement(x: Integer) where x = 1 and (x < 10) = 1",
+            DiagCode::E0265,
+        ),
+    ] {
+        let out = user(src);
+        assert_eq!(codes(&out), [expected], "{src}: {:?}", out.diagnostics);
+        let Item::Const(constant) = &out.module.decls[0].item else {
+            panic!("{src}: {:?}", out.module)
+        };
+        assert!(matches!(constant.value, Expr::Lit(_)), "{src}");
+    }
+}
+
+// ラムダの結果型の後の 1 行の波括弧は、篩ではなく短い本体のブロックの `{` である。
+#[test]
+fn block_braces_after_a_lambda_result_are_not_refinements() {
+    for src in [
+        "function f() -> Unit\n  bind g <- lambda() -> Unit { () }\n  ()\nend function",
+        "function h() -> Unit\n  bind g <- lambda() -> Integer { return 1 }\n  ()\nend function",
+    ] {
+        let out = user(src);
+        assert_eq!(
+            codes(&out).first(),
+            Some(&DiagCode::E0212),
+            "{src}: {:?}",
+            out.diagnostics
+        );
+        assert!(!codes(&out).contains(&DiagCode::E0263), "{src}");
+        assert!(
+            matches!(bound_lambda(&out), LambdaEnding::Omitted { .. }),
+            "{src}"
+        );
+    }
+}
+
+// 短いラムダの述語の後の `end refinement` と、本体の中の篩型を `<-` で終える形。
+#[test]
+fn lambda_conditions_close_before_the_body() {
+    accepted(
+        "function f(g: function(n: Integer) -> Boolean) -> Unit\n  bind h <- lambda(x: Integer) -> refinement(r: Integer) where g (r) end refinement return x\n  ()\nend function",
+    );
+    let out = accepted(
+        "function f(h: function(a: Integer) -> Integer) -> Unit\n  bind outer <- lambda() -> Unit bind x: refinement(f: function(a: Integer) -> Integer) where lambda(a: Integer) -> Unit bind y: refinement(n: Integer) where 0 < n <- a end refinement <- h end lambda\n  ()\nend function",
+    );
+    assert!(matches!(bound_lambda(&out), LambdaEnding::Explicit { .. }));
+}
+
+// `refinement` の無い `where` の後の `record` は小文字の名前の値であり、条件を始める。
+#[test]
+fn where_without_the_keyword_reads_record_as_a_value() {
+    let out = user(
+        "function f(record: Integer) -> Unit\n  bind g <- lambda(x: Integer) -> Integer where record > 0\n    return x\n  end lambda\n  ()\nend function",
+    );
+    assert_eq!(codes(&out), [DiagCode::E0266], "{:?}", out.diagnostics);
+}

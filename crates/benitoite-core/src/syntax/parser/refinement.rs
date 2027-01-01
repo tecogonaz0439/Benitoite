@@ -18,7 +18,7 @@ use super::{Fail, PResult, Parser, child, exprs, text, types};
 use crate::base::{BytePos, Span};
 use crate::diag::{DiagBuilder, DiagCode};
 use crate::syntax::ast::{Expr, RefinedType, TypeExpr};
-use crate::syntax::token::{TokenKind, TokenValue, is_where};
+use crate::syntax::token::{TokenKind, brace_refinement_ahead, is_where};
 
 mod value;
 pub(super) use value::const_value_at;
@@ -266,6 +266,7 @@ fn starts_operand(kind: TokenKind) -> bool {
             | TokenKind::KwIf
             | TokenKind::KwMatch
             | TokenKind::KwReturn
+            | TokenKind::KwRecord
             | TokenKind::LBracket
             | TokenKind::Underscore
     )
@@ -395,82 +396,12 @@ fn ends_short_result(kind: TokenKind) -> bool {
     )
 }
 
-/// 型の後の `{` が古い形の篩を書こうとしたものか。`{` と同じ行の閉じの `}` までに、括弧の外の `|` か
-/// 比べの演算子があれば篩と読む。`{` の直後が改行・`}`・キーワード・`(` なら、他の言語の波括弧の
-/// ブロック（`function main() -> Unit { () }`）であり、篩ではない。
+/// 型の後の `{` が古い形の篩を書こうとしたものか（`token::brace_refinement_ahead`）。
 pub(super) fn brace_intent(p: &Parser) -> bool {
-    if !p.symbol("{") {
-        return false;
-    }
-    let Some(open) = p.tokens.get(p.pos) else {
-        return false;
-    };
-    let line = open.end_line;
-    let Some(first) = p.tokens.get(p.pos.saturating_add(1)) else {
-        return false;
-    };
-    if first.start_line > line
-        || !matches!(
-            first.kind,
-            TokenKind::LowerIdent
-                | TokenKind::UpperIdent
-                | TokenKind::Underscore
-                | TokenKind::IntLit
-                | TokenKind::FloatLit
-                | TokenKind::DecimalLit
-                | TokenKind::KwTrue
-                | TokenKind::KwFalse
-                | TokenKind::KwNot
-                | TokenKind::Minus
-        )
-    {
-        return false;
-    }
-    let mut braces = 0_usize;
-    let mut nesting = 0_usize;
-    for t in p.tokens.iter().skip(p.pos.saturating_add(1)) {
-        if t.start_line > line || t.kind == TokenKind::Eof {
-            return false;
-        }
-        let symbol = if let (TokenKind::BadSymbol, TokenValue::Symbol(s)) = (&t.kind, &t.value) {
-            s.as_str()
-        } else {
-            ""
-        };
-        let outside = nesting == 0 && braces == 0;
-        if matches!(
-            t.kind,
-            TokenKind::LParen | TokenKind::LBracket | TokenKind::StrStart
-        ) {
-            nesting = nesting.saturating_add(1);
-        } else if matches!(
-            t.kind,
-            TokenKind::RParen | TokenKind::RBracket | TokenKind::StrEnd
-        ) {
-            nesting = nesting.saturating_sub(1);
-        } else if outside
-            && (symbol == "|"
-                || matches!(
-                    t.kind,
-                    TokenKind::Eq
-                        | TokenKind::NotEq
-                        | TokenKind::Lt
-                        | TokenKind::Le
-                        | TokenKind::Gt
-                        | TokenKind::Ge
-                ))
-        {
-            return true;
-        } else if symbol == "{" {
-            braces = braces.saturating_add(1);
-        } else if symbol == "}" {
-            let Some(inner) = braces.checked_sub(1) else {
-                return false;
-            };
-            braces = inner;
-        }
-    }
-    false
+    p.symbol("{")
+        && p.tokens.get(p.pos).is_some_and(|open| {
+            brace_refinement_ahead(open, p.tokens.get(p.pos.saturating_add(1)..).unwrap_or(&[]))
+        })
 }
 
 /// 古い形 `基{束縛名 | 述語}` を E0263 で報告する。古い形の読み方（`read`）で閉じの `}` まで読み、

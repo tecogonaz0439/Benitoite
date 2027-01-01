@@ -42,7 +42,7 @@ Identifiers exclude the 37 keywords listed in [Keywords as names](common-mistake
 `die` cannot be a name, including in labels, fields, import aliases, and names after a dot. \
 It is accepted only as a failure action of `try`, not as a standalone expression. \
 `fn`, `pub`, `impl`, `mut`, `async`, `await`, `spawn`, and `select` remain ordinary identifiers. \
-`as`, file-header words, built-in constraint names, and attribute names are read specially only \
+`as`, `where`, file-header words, built-in constraint names, and attribute names are read specially only \
 in their own contexts. `extensible` is an ordinary identifier. The argument-free `@extensible` attribute \
 applies to data and record declarations. Outside their defining package, patterns must cover future \
 shapes with an unguarded variable or `_`. The argument-free `@opaque` attribute applies to public or \

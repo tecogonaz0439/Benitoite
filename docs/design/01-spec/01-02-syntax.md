@@ -348,7 +348,7 @@ function clamp(x: refinement(v: Integer) where 0 <= v, limit: Integer) -> refine
 end function
 ```
 
-In the last example, the predicate of the parameter `x` ends before `,`, and the predicate in the binding ends before `<-`. The predicate of the return type ends at the end of the line. A refinement type can also be enclosed in parentheses, as in `(refinement(x: T) where p)`, which ends the predicate at `)` ("Grammar" above). A base can itself be a refinement type, as in `refinement(xs: List[refinement(a: Integer) where 0 < a]) where 0 < List.length(xs)`, and a function type can be the base without parentheses, as in `refinement(f: function(x: Integer) -> Integer) where true`.
+In the last example, the predicate of the parameter `x` ends before `,`, and the predicate in the binding ends before `<-`. The predicate of the return type ends at the end of the line. A refinement type can also be enclosed in parentheses, as in `(refinement(x: T) where p)`, which ends the predicate at `)` ("Grammar" above). A base can itself be a refinement type, as in `refinement(k: refinement(m: Integer) where m < 10) where 0 < k`, a type argument can be one, as in `refinement(xs: List[refinement(a: Integer) where 0 < a]) where 0 < List.length(xs)`, and a function type can be the base without parentheses, as in `refinement(f: function(x: Integer) -> Integer) where true`.
 
 [Decision] The ends of a short-form predicate in the result type of a lambda and before `=` in a constant declaration are specified in "Lambdas" and "Constants (first release)" in this chapter.
 

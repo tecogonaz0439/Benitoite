@@ -1,7 +1,7 @@
 //! AST を作らずラムダの見出しと終端候補を調べる（設計書 02-03「Lambda boundary scan」）。
 //! 生の改行と NEWLINE を同じように除いて読み、キーには開始位置を使う。
 
-use super::token::{Token, TokenKind as K, TokenValue};
+use super::token::{Token, TokenKind as K, TokenValue, brace_refinement_ahead};
 use crate::base::BytePos;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -365,6 +365,16 @@ impl Cursor<'_> {
                     .is_none_or(|next| next.start_line > brace.end_line)
             })
     }
+    // 型の直後の `{` が古い形の篩か。構文解析器と同じ判定を使う（`token::brace_refinement_ahead`）。
+    fn brace_refinement(&self) -> bool {
+        self.symbol("{")
+            && self.ts.get(self.pos).is_some_and(|open| {
+                brace_refinement_ahead(
+                    open,
+                    self.ts.iter().skip(self.pos.saturating_add(1)).copied(),
+                )
+            })
+    }
     // 型の直後の篩 `{ 束縛 | 述語 }` を、入れ子の波括弧を数えて読み飛ばす。
     // 補間を含む文字列は全体を飛ばし、文字列の中の波括弧を数えない
     // （設計書 01-02「Lambdas」、02-03「Type parsing」）。
@@ -461,7 +471,7 @@ impl Cursor<'_> {
                 // 型の直後の篩を読み飛ばさないと、本体が次の行にある明示の
                 // ラムダを短い本体と誤認する（設計書 01-02「Lambdas」、
                 // 02-03「Lambda boundary scan」）。
-                if self.symbol("{") && !self.brace_ends_line() && !self.refinement() {
+                if self.brace_refinement() && !self.refinement() {
                     return false;
                 }
                 self.where_condition();

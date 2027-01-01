@@ -24352,7 +24352,8 @@
     "name": "testdata/syntax/refinement-diag-brace-block-after-result-type.bnt",
     "version": 29,
     "excluded": [
-      "Some(E0201)"
+      "Some(E0212)",
+      "Some(E0212)"
     ],
     "scopes": {},
     "coverage": null
@@ -24406,8 +24407,8 @@
     "name": "testdata/syntax/refinement-diag-missing-binder.bnt",
     "version": 29,
     "excluded": [
-      "Some(E0201)",
-      "Some(E0201)"
+      "Some(E0263)",
+      "Some(E0263)"
     ],
     "scopes": {},
     "coverage": null
@@ -26630,6 +26631,7 @@
     "name": "testdata/fmt/refinement-keyword-multi-line.bnt",
     "version": 29,
     "excluded": [
+      "Some(E0474)",
       "Some(E0414)"
     ],
     "scopes": {},

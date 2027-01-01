@@ -230,10 +230,12 @@ mod tests {
                 "if (x > 0) { return x\nreturn 0\nend function\nfunction g",
                 vec![1, 2, 3],
             ),
+            // `|` も比べも無い `{` は篩の開きでなく、ブロックの `{` の開きである。
             (
                 "Point { x: 1,\ny: 2\n()\nend function\nfunction g",
-                vec![3, 4],
+                vec![2, 3, 4],
             ),
+            ("lambda() -> Unit { ()\n}\nx", vec![1, 2]),
             ("f(x: Integer{n |\nn > 0}) -> Integer\nreturn x", vec![2]),
             ("T{n | f(a,\nreturn)}\nx", vec![2]),
             ("T{n | n\nrecord}\nreturn x", vec![2]),

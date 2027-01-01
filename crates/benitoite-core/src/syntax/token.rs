@@ -262,6 +262,85 @@ fn legacy_clause_head(tokens: &[Token]) -> bool {
     false
 }
 
+/// 型の後の `{`（`open`）が古い形の篩 `基{束縛名 | 述語}` を書こうとしたものか。`{` の直後が同じ行の
+/// 値の字句で、同じ行の閉じの `}` までの括弧の外に `|` か比べの演算子があれば篩と読む。それ以外
+/// （直後が改行・`}`・キーワード・`(` など）は、他の言語の波括弧のブロック
+/// （`function main() -> Unit { () }`）である（設計書 01-02「Refinement types」）。`rest` は `{` の後の
+/// 字句の並びであり、改行の判定の前と後のどちらの列でもよい（行の番号で同じ行かを見る）。
+/// 構文解析器・改行の判定・ラムダの境目の先読みが、この一つの判定を共に使う。
+pub(crate) fn brace_refinement_ahead<'a>(
+    open: &Token,
+    rest: impl IntoIterator<Item = &'a Token>,
+) -> bool {
+    let line = open.end_line;
+    let mut rest = rest.into_iter().peekable();
+    let Some(first) = rest.peek() else {
+        return false;
+    };
+    if first.start_line > line
+        || !matches!(
+            first.kind,
+            TokenKind::LowerIdent
+                | TokenKind::UpperIdent
+                | TokenKind::Underscore
+                | TokenKind::IntLit
+                | TokenKind::FloatLit
+                | TokenKind::DecimalLit
+                | TokenKind::KwTrue
+                | TokenKind::KwFalse
+                | TokenKind::KwNot
+                | TokenKind::Minus
+        )
+    {
+        return false;
+    }
+    let mut braces = 0_usize;
+    let mut nesting = 0_usize;
+    for t in rest {
+        if t.start_line > line || t.kind == TokenKind::Eof {
+            return false;
+        }
+        let symbol = if let (TokenKind::BadSymbol, TokenValue::Symbol(s)) = (&t.kind, &t.value) {
+            s.as_str()
+        } else {
+            ""
+        };
+        let outside = nesting == 0 && braces == 0;
+        if matches!(
+            t.kind,
+            TokenKind::LParen | TokenKind::LBracket | TokenKind::StrStart
+        ) {
+            nesting = nesting.saturating_add(1);
+        } else if matches!(
+            t.kind,
+            TokenKind::RParen | TokenKind::RBracket | TokenKind::StrEnd
+        ) {
+            nesting = nesting.saturating_sub(1);
+        } else if outside
+            && (symbol == "|"
+                || matches!(
+                    t.kind,
+                    TokenKind::Eq
+                        | TokenKind::NotEq
+                        | TokenKind::Lt
+                        | TokenKind::Le
+                        | TokenKind::Gt
+                        | TokenKind::Ge
+                ))
+        {
+            return true;
+        } else if symbol == "{" {
+            braces = braces.saturating_add(1);
+        } else if symbol == "}" {
+            let Some(inner) = braces.checked_sub(1) else {
+                return false;
+            };
+            braces = inner;
+        }
+    }
+    false
+}
+
 /// コメントの種類（02-03「Comments and documentation comments」）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum CommentKind {
