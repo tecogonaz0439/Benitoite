@@ -1,6 +1,7 @@
 //! 型と型パラメータの解析（設計書 02-03「Type parsing」、01-02「Full first-release grammar」）。
 use super::{
-    CommaList, Fail, PResult, Parser, child, comma_list, exprs, patterns_ext, text, traits,
+    CommaList, Fail, PResult, Parser, child, comma_list, exprs, patterns_ext, refinement, text,
+    traits,
 };
 use crate::base::Span;
 use crate::diag::{DiagBuilder, DiagCode, Edit};
@@ -33,6 +34,7 @@ pub(super) fn parse_type_in(
         TokenKind::LParen => parse_paren(p, depth)?,
         TokenKind::KwFunction => parse_fn(p, depth, in_list)?,
         TokenKind::UpperIdent | TokenKind::KwDie => parse_named(p, depth, read_value_args)?,
+        TokenKind::KwRefinement => return refinement::parse_refinement(p, depth),
         TokenKind::LowerIdent
         | TokenKind::IntLit
         | TokenKind::FloatLit
@@ -105,22 +107,28 @@ pub(super) fn parse_type_in(
         | TokenKind::BadSymbol
         | TokenKind::Eof => return Err(p.unexpected(text::TYPE)),
     };
-    with_refinement(p, start, depth, base)
+    with_refinement(p, start, depth, base, !read_value_args)
 }
 
 // 型の直後の `{` を篩として読む（設計書 01-06「Types」、02-03「Type parsing」）。
 // 篩の形をしていない `{` は読まずに残し、型注釈の後のブロックを書いた誤りとして
 // 既存の E0212 の診断と修正案へ渡す（設計書 02-03「Diagnostics for other-language syntax」）。
+// `refinement` の無い `基 where 述語` は、新しい形を示して読み飛ばす（E0266）。古い形は一回目の間だけ
+// 診断なしで読む（`refinement::LEGACY_BRACE_FORM`）。
 fn with_refinement(
     p: &mut Parser,
     start: usize,
     depth: u32,
     base: Box<TypeExpr>,
+    lambda_result: bool,
 ) -> PResult<Box<TypeExpr>> {
     if !refinement_ahead(p) {
-        return Ok(base);
+        return refinement::where_without_keyword(p, base, lambda_result).unwrap_or_else(Ok);
     }
-    parse_refinement(p, start, depth, base)
+    if refinement::LEGACY_BRACE_FORM {
+        return parse_refinement(p, start, depth, base);
+    }
+    refinement::brace_form(p, start, |p| parse_refinement(p, start, depth, base))
 }
 
 // 篩の始まりかを字句を読まずに見る。`{` の直後が改行・ファイルの終わり・`}` なら、

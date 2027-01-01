@@ -10,6 +10,7 @@
 pub mod builtin;
 pub mod check_plan;
 pub mod refine;
+mod refinement_display;
 pub mod scope;
 pub mod signature;
 pub mod variance;
@@ -26,10 +27,11 @@ mod text {
         format!("{name} of {operation}")
     }
 
-    /// 篩型の表示の区切り。型の表示と同じ行に述語を置く最小の形にする。
-    pub const REFINEMENT_OPEN: &str = "{";
-    pub const REFINEMENT_SEPARATOR: &str = " | ";
-    pub const REFINEMENT_CLOSE: &str = "}";
+    /// 篩型の表示の区切り。利用者が書く短い形 `refinement(x: T) where p` で、型の表示と同じ行に
+    /// 述語を置く（設計書 02-10「Displaying types」）。
+    pub const REFINEMENT_OPEN: &str = "refinement(";
+    pub const REFINEMENT_BINDER_SEPARATOR: &str = ": ";
+    pub const REFINEMENT_WHERE: &str = ") where ";
 
     pub const TRUE: &str = "true";
     pub const FALSE: &str = "false";
@@ -1813,12 +1815,12 @@ fn show_ty(
             // 利用者が読める形にできない篩の層は、基の型だけを示す
             // （例は関数の結果型の全体に付く篩）。
             if refinement_is_displayable(r.pred(), names, bounds) {
-                show_ty(r.base(), names, qualified, bounds, out);
                 out.push_str(text::REFINEMENT_OPEN);
                 out.push_str(r.binder().0.as_str());
-                out.push_str(text::REFINEMENT_SEPARATOR);
+                out.push_str(text::REFINEMENT_BINDER_SEPARATOR);
+                show_ty(r.base(), names, qualified, bounds, out);
+                out.push_str(text::REFINEMENT_WHERE);
                 show_pred(r.pred(), r.binder().0.as_str(), names, bounds, out);
-                out.push_str(text::REFINEMENT_CLOSE);
             } else {
                 show_ty(r.base(), names, qualified, bounds, out);
             }

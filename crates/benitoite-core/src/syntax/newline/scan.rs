@@ -1,5 +1,6 @@
 use super::super::lambda_bounds::Bounds;
 use super::super::token::{Token, TokenKind, TokenValue, with_starts_clause};
+use super::refinement;
 
 #[derive(Clone, Copy)]
 struct Opening {
@@ -22,6 +23,8 @@ struct Opening {
     /// 語のブロックの本体が `{` 無しに始まったか（`then`・`with` の後、文の区切りの後）。
     /// 始まった後の `{` は文の中の `{` で、語の開きの `{` ではない。
     body: bool,
+    /// `refinement` の直後の `(`。対応する `)` の後の `where` が長い形の述語を始めるかを決める。
+    refinement_head: bool,
 }
 impl Opening {
     fn new(kind: TokenKind, depth: usize) -> Self {
@@ -34,6 +37,7 @@ impl Opening {
             block_brace: false,
             owner: None,
             body: false,
+            refinement_head: false,
         }
     }
 }
@@ -50,6 +54,8 @@ pub fn resolve_newlines(tokens: Vec<Token>) -> Vec<Token> {
     let mut previous_ends_die = false;
     let mut previous_is_end_word = false;
     let mut depth = 0usize;
+    // 直前の `)` が `refinement` の直後の `(` を閉じたか。
+    let mut closed_refinement_head = false;
     let mut strings = Vec::new();
     let mut input = tokens.into_iter();
     while let Some(mut token) = input.next() {
@@ -115,7 +121,10 @@ pub fn resolve_newlines(tokens: Vec<Token>) -> Vec<Token> {
             // 閉じの無い `{` として数え、後の `}` をその閉じとして読むので、後の `}` が外側の
             // ブロックの `{` の開きを降ろさないようにする。
             while let Some(index) = innermost(&stack)
-                && stack.get(index).is_some_and(|o| o.refinement_brace)
+                && stack.get(index).is_some_and(|o| {
+                    o.refinement_brace
+                        && !refinement::closes_long_form(o.kind, rest.first(), rest.get(1))
+                })
                 && starts_statement(rest.first(), rest.get(1))
             {
                 let outer = index
@@ -172,12 +181,32 @@ pub fn resolve_newlines(tokens: Vec<Token>) -> Vec<Token> {
                 {
                     die_message_depths.push(depth);
                 }
-                stack.push(Opening::new(kind, depth));
+                stack.push(Opening {
+                    refinement_head: refinement::opens_head(kind, previous),
+                    ..Opening::new(kind, depth)
+                });
             } else if kind == K::RParen {
+                closed_refinement_head = stack
+                    .iter()
+                    .rposition(|o| o.kind == K::LParen)
+                    .and_then(|index| stack.get(index))
+                    .is_some_and(|o| o.refinement_head);
                 close(&mut stack, K::LParen, &mut depth);
                 die_message_depths.retain(|d| *d <= depth);
             } else if kind == K::RBracket {
                 close(&mut stack, K::LBracket, &mut depth);
+            } else if previous == Some(K::RParen)
+                && closed_refinement_head
+                && refinement::long_form_where(&token, input.as_slice().first())
+            {
+                // 篩型の長い形の述語は、`end refinement` まで括弧と同じく改行を読み飛ばす
+                // （設計書 02-03「Processing flow」の工程 2）。閉じの無い長い形は、篩の `{` と同じく
+                // 文と宣言を始める語の前で降ろす。
+                depth = depth.saturating_add(1);
+                stack.push(Opening {
+                    refinement_brace: true,
+                    ..Opening::new(K::KwRefinement, depth)
+                });
             } else if kind == K::BadSymbol && symbol_is(&token, "{") {
                 // 篩の `{` かを構文解析器の `refinement_ahead` に近い形で先に見る。
                 // 篩は型の直後にだけ書けるので、直前が型の終わりになりうる字句のときだけ
@@ -298,6 +327,7 @@ fn is_keyword(kind: TokenKind) -> bool {
             | K::KwOr
             | K::KwPublic
             | K::KwRecord
+            | K::KwRefinement
             | K::KwResume
             | K::KwReturn
             | K::KwShadow

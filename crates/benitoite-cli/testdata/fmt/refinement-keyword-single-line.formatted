@@ -1,0 +1,29 @@
+// 06-03「Inter-token spacing」: `refinement(` は密着し、束縛名の `:` の後と `where` の前後に空白を置く
+type Port = refinement(p: Integer) where 1 <= p and p <= 65535
+
+type Small = refinement(n: Integer) where n < 10
+
+const limit: (refinement(v: Integer) where 0 < v) = 10
+const other: refinement(v: Integer) where 0 < v end refinement = 10
+
+data Shape
+  Circle(refinement(r: Float) where 0.0 < r)
+  Rect(refinement(w: Integer) where 0 < w, refinement(h: Integer) where 0 < h)
+end data
+
+function clamp(x: refinement(v: Integer) where 0 <= v, xs: List[refinement(e: Integer) where 0 < e]) -> refinement(r: Integer) where 0 <= r
+  bind y: refinement(z: Integer) where 0 <= z <- x
+  bind f: function(a: refinement(q: Integer) where 0 < q) -> refinement(q: Integer) where 0 < q <- lambda(a) return a
+  bind g <- lambda(a: Integer) -> refinement(q: Integer) where 0 < q return a
+  return y
+end function
+
+type Wrapped = refinement(f: function(x: Integer) -> Integer) where true
+
+type Opt = refinement(o: Option[refinement(i: Integer) where 0 < i]) where Option.isSome(o) or Option.isNone(o)
+
+implement Show[refinement(n: Integer) where 0 < n]
+  function show(value: refinement(n: Integer) where 0 < n) -> String
+    return Integer.show(value)
+  end function
+end implement

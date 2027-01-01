@@ -191,7 +191,7 @@ diag_codes! {
          die_action: "use `try value or die` or `try value or die(message)` to exit on failure",
          type_arguments: "call functions without type arguments, such as `Map.empty()`; write the type on the binding, such as `bind m: Map[String, Integer] <- Map.empty()`, and use `List.get` to read list elements",
          brace_block: "if `{` starts a block, remove the braces: start the body on the next line and close it with `end` and the construct name, such as `end function`",
-         refinement_form: "a refinement type names the value before `|`, such as `Integer{x | 0 < x}`",
+         refinement_form: "a refinement type is written `refinement(x: Integer) where 0 < x`",
          binder: "name the value before the condition with `{name} |`",
          interval: "write the bounds as comparisons joined by `and`, such as `0 <= x and x < 10`",
          lambda_value_args: "to pass value arguments to `{name}` in the result type of a lambda, put the type in parentheses, such as `-> ({name}(...))`; without them `(...)` starts the lambda body"]
@@ -258,7 +258,7 @@ diag_codes! {
         "A line break after the value of `match` ends the expression, so `with` must follow on the same line.";
     E0216 Check "`{word}` is a keyword and cannot be used as a name" "keyword used as a name"
         [rename: "choose another name",
-         refinement_form: "a refinement type names the value before `|`, such as `Integer{x | 0 < x}`",
+         refinement_form: "a refinement type is written `refinement(x: Integer) where 0 < x`",
          brace_block: "if `{` starts a block, remove the braces: start the body on the next line and close it with `end` and the construct name, such as `end function`",
          renamed: "`{old}` was renamed to `{new}` in 0.0.1",
          alias: "use `{new}`"]
@@ -456,6 +456,26 @@ diag_codes! {
          alternate: "`#` requires `b`, `o`, `x`, or `X`"]
         fix [empty, whitespace, minus, fixed]
         "After a complete expression, the colon starts a static format. Its syntax, bounds, and flag combinations are checked separately from compatibility with the expression's type.";
+
+    E0263 Check "refinement types are written `refinement(name: Type) where condition`" "braces do not write a refinement type"
+        [brace_block: "if `{` starts a block, remove the braces: start the body on the next line and close it with `end` and the construct name, such as `end function`"]
+        "A refinement type names the value and its base type in parentheses after `refinement` and writes the condition after `where`, such as `refinement(x: Integer) where 0 <= x`. Braces do not write refinement types.";
+
+    E0264 Check "a refinement type without `end refinement` must fit on one physical line" ""
+        [crossed: "the condition continues on another physical line",
+         end: "to write the condition on several lines, end the line after `where`, start the condition on the next line, and close the type with `end refinement`"]
+        "A refinement type whose condition starts on the line of `where` ends at the end of that physical line. A condition written on several lines starts on the line after `where` and is closed with `end refinement`.";
+
+    E0265 Check "enclose the refinement type in parentheses or close it with `end refinement`" ""
+        [value: "the condition reads `=` and the value of the constant as part of it",
+         end: "close the type with `end refinement` before `=`",
+         lambda: "in the result type of a lambda, the condition ends at `uses`, `return`, or the end of the line"]
+        "A refinement type without `end refinement` ends at the end of its physical line or before `,`, `)`, `]`, `<-`, `uses`, or `return`. Where other text follows on the same line, such as `=` and the value of a `const` declaration, enclose the type in parentheses or close it with `end refinement`.";
+
+    E0266 Check "a refinement type starts with `refinement`" "`where` without `refinement`"
+        [form: "write the type as `refinement(x: {base}) where condition`",
+         constraint: "declare constraints of type parameters in brackets, such as `function render[T: Trait.Show](value: T) -> String`"]
+        "`where` follows the parenthesized name and base type of a refinement type, such as `refinement(x: Integer) where 0 <= x`. Constraints of type parameters are declared in the brackets of the type parameters.";
 
     // ---- E03: 名前、import、公開 ----
     E0301 Check "cannot find `{name}` in this scope" "not found"

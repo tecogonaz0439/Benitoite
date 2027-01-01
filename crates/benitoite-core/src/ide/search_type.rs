@@ -146,6 +146,8 @@ enum Tok {
     Underscore,
     /// 読み飛ばした篩の述語 `{...}`
     Predicate,
+    /// 読み飛ばした篩型の `where` と述語（`refinement(x: T) where p` の `where p`）
+    Where,
     End,
 }
 
@@ -174,6 +176,7 @@ fn describe(tok: &Tok) -> String {
         Tok::Arrow => "`->`".to_owned(),
         Tok::Underscore => "`_`".to_owned(),
         Tok::Predicate => "a refinement predicate".to_owned(),
+        Tok::Where => "a refinement condition".to_owned(),
         Tok::End => text::END.to_owned(),
     }
 }
@@ -211,6 +214,17 @@ fn lex(query: &str) -> Result<Vec<Token>, QueryError> {
                 .iter()
                 .map(|(_, c)| *c)
                 .collect();
+            // 篩型の `where` から述語の終わりまでを一つの字句にする（照合に述語を使わない）。
+            if let Some(after) = refinement::where_end(&chars, index, end) {
+                tokens.push(Token {
+                    tok: Tok::Where,
+                    column,
+                    start,
+                    end: byte_of(after),
+                });
+                index = after;
+                continue;
+            }
             let tok = if word == "_" {
                 Tok::Underscore
             } else {
@@ -534,6 +548,9 @@ impl Parser<'_> {
                     ret: Box::new(ret),
                 }
             }
+            Tok::Ident(word) if word == "refinement" && self.peek_second() == &Tok::LParen => {
+                return self.refinement(depth);
+            }
             Tok::Ident(_) => {
                 let path = self.path()?;
                 let args = self.type_args(depth)?;
@@ -565,6 +582,7 @@ impl Parser<'_> {
             | Tok::Dot
             | Tok::Arrow
             | Tok::Predicate
+            | Tok::Where
             | Tok::End => return Err(self.error("a type")),
         };
         let end = self.last_end();
@@ -628,6 +646,7 @@ impl Parser<'_> {
                 | Tok::Arrow
                 | Tok::Underscore
                 | Tok::Predicate
+                | Tok::Where
                 | Tok::End => args.push(self.ty(depth.saturating_add(1))?),
             }
             if self.peek().tok == Tok::Comma {
@@ -2057,5 +2076,6 @@ fn score(kind: MatchKind, reordered: bool, names: u32) -> u64 {
         .saturating_add(u64::from(names))
 }
 
+mod refinement;
 #[cfg(test)]
 mod tests;

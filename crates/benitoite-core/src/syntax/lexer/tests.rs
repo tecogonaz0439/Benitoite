@@ -925,6 +925,7 @@ fn first_release_keywords_and_identifiers() {
         ("or", K::KwOr),
         ("public", K::KwPublic),
         ("record", K::KwRecord),
+        ("refinement", K::KwRefinement),
         ("resume", K::KwResume),
         ("return", K::KwReturn),
         ("shadow", K::KwShadow),
@@ -1513,7 +1514,14 @@ fn width_literal_values_and_separate_minus() {
 #[test]
 fn names_follow_the_lexer_and_the_parser() {
     // 予約語の字面は、字句解析の予約語の逆
-    for kind in [K::KwAnd, K::KwRecord, K::KwDie, K::KwWith, K::KwBlock] {
+    for kind in [
+        K::KwAnd,
+        K::KwRecord,
+        K::KwRefinement,
+        K::KwDie,
+        K::KwWith,
+        K::KwBlock,
+    ] {
         let word = keyword_text(kind).unwrap();
         assert_eq!(keyword(word), Some(kind), "{word}");
     }
@@ -1545,6 +1553,7 @@ fn names_follow_the_lexer_and_the_parser() {
         "or",
         "public",
         "record",
+        "refinement",
         "resume",
         "return",
         "shadow",

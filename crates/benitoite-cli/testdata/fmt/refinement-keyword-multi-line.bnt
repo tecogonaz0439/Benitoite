@@ -1,0 +1,33 @@
+// 06-03「Indentation」: 長い形の述語は `refinement` の行より一段深く、`end refinement` は `refinement` の行と同じ段に置く
+type Window[T](n:Integer)=refinement(xs:List[T])where
+List.length(xs)=n
+and 0<n
+ end refinement
+function f(x:refinement(v:Integer)where
+0<=v
+end refinement,
+y:refinement(w:Integer)where w<x)->Unit
+ bind z:refinement(u:Integer)where
+
+ // 上限は引数
+ u<=x
+ // 閉じの前のコメント
+ end refinement<-x
+ bind g<-lambda(a:Integer)->refinement(q:Integer)where
+ 0<q
+ end refinement
+ return a
+ end lambda
+ ()
+end function
+record Pair
+ low:Integer
+ high:refinement(h:Integer)where
+ low<=h
+ end refinement
+end record
+type Nested=refinement(xs:List[refinement(a:Integer)where
+ 0<a
+ end refinement])where
+ 0<List.length(xs)
+ end refinement

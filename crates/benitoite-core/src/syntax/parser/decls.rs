@@ -158,6 +158,7 @@ fn parse_item(p: &mut Parser, attrs: &[Attribute], depth: u32) -> PResult<Item> 
         | TokenKind::KwNot
         | TokenKind::KwOr
         | TokenKind::KwPublic
+        | TokenKind::KwRefinement
         | TokenKind::KwResume
         | TokenKind::KwReturn
         | TokenKind::KwShadow

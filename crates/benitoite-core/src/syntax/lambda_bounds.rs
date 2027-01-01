@@ -13,6 +13,7 @@ pub(super) struct Bound {
     pub(super) boundary: BytePos,
 }
 
+mod refinement;
 #[cfg(test)]
 mod tests;
 
@@ -85,6 +86,15 @@ impl Bounds {
                     break;
                 }
                 budget = budget.saturating_sub(1);
+                // 本体の中の同じ行の `end refinement` は、篩型の短い形の閉じでありラムダを閉じない。
+                if t.kind == K::KwEnd
+                    && ts.get(j.saturating_add(1)).is_some_and(|next| {
+                        next.kind == K::KwRefinement && (multiline || next.end_line == line)
+                    })
+                {
+                    j = j.saturating_add(2);
+                    continue;
+                }
                 if t.kind == K::KwEnd {
                     if ts
                         .get(j.saturating_add(1))
@@ -255,6 +265,7 @@ fn delimiter_pairs(ts: &[&Token]) -> BTreeMap<usize, usize> {
             | K::KwOr
             | K::KwPublic
             | K::KwRecord
+            | K::KwRefinement
             | K::KwResume
             | K::KwReturn
             | K::KwShadow
@@ -406,6 +417,12 @@ impl Cursor<'_> {
                     return false;
                 }
             } else {
+                if self.kind() == Some(K::KwRefinement) {
+                    if !self.refinement_type() {
+                        return false;
+                    }
+                    break;
+                }
                 if self.kind() == Some(K::LParen) {
                     if !self.group(K::LParen) {
                         return false;

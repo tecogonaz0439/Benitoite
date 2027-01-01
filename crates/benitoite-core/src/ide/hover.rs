@@ -420,18 +420,9 @@ fn type_arguments(
         .collect()
 }
 
-// 型の一番外の篩の述語の表示（`v | 0 <= v`）。篩でないか、述語を利用者の読める形にできない型は `None`。
+// 型の一番外の篩の述語だけの表示（`0 <= v`）。篩でないか、述語を利用者の読める形にできない型は `None`。
 fn predicate(ty: &Ty, names: &TyNames<'_>) -> Option<String> {
-    let Ty::Refined(refined) = ty else {
-        return None;
-    };
-    let whole = ty.show(names);
-    let base = refined.base().show(names);
-    whole
-        .strip_prefix(base.as_str())?
-        .strip_prefix('{')?
-        .strip_suffix('}')
-        .map(str::to_owned)
+    ty.refinement_predicate(names)
 }
 
 fn qualified_name(snapshots: &[Snapshot], snapshot: usize, effect: BindingId) -> Option<String> {

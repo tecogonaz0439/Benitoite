@@ -64,6 +64,7 @@ mod items;
 mod patterns;
 mod patterns_ext;
 mod records;
+mod refinement;
 mod snippet;
 mod spread;
 #[cfg(any(test, feature = "test-hooks"))]

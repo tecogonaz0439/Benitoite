@@ -16,6 +16,8 @@ use benitoite_core::syntax::ast::{
 };
 use benitoite_core::syntax::token::{Token, TokenKind, TokenValue};
 
+mod refinement;
+
 /// 行の最初の字句の段の決め方（06-03「Indentation」の規則 1〜3）。添字は字句の列の添字である。
 #[derive(Clone, Copy, Debug)]
 enum Place {
@@ -743,6 +745,9 @@ impl<'a> Walker<'a> {
                 self.ty(&t.inner);
             }
             TypeExpr::Refined(t) => {
+                if self.keyword_refinement(t) {
+                    return;
+                }
                 self.ty(&t.base);
                 let Some(open) = self.last(t.base.span()).and_then(|last| self.next(last)) else {
                     return;

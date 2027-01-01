@@ -1,6 +1,7 @@
 //! 改行の判定（設計書 01-01「Line breaks as separators」、02-03「Processing flow」の工程 2）。
 //! 閉じ方の誤りでは一致する開きまで戻し、診断は構文解析器に委ねる。
 
+mod refinement;
 mod scan;
 
 pub use scan::resolve_newlines;
@@ -22,6 +23,7 @@ mod tests {
     use TokenKind as K;
 
     mod lookahead;
+    mod refinement;
 
     // 補間内の未対応の括弧やブロックで外側の文の改行を消さない契約を守る。
     // 既存の平坦な補間の例では、入れ子から外側への状態の漏れを検出できない。

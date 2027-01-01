@@ -46,6 +46,7 @@ pub enum TokenKind {
     KwOr,
     KwPublic,
     KwRecord,
+    KwRefinement,
     KwResume,
     KwReturn,
     KwShadow,
@@ -223,6 +224,13 @@ pub(crate) fn with_starts_clause(tokens: &[Token]) -> bool {
     matches!(next.kind, TokenKind::KwCase | TokenKind::Newline)
         || matches!(&next.value, TokenValue::Ident(s) if s == "when")
             && legacy_clause_head(rest.get(1..).unwrap_or_default())
+}
+
+/// 篩型の述語を始める語 `where` か。予約語でないので、小文字の名前の字句として来る
+/// （設計書 01-01「Keywords」、01-02「Refinement types」）。
+pub(crate) fn is_where(token: &Token) -> bool {
+    token.kind == TokenKind::LowerIdent
+        && matches!(&token.value, TokenValue::Ident(word) if word == "where")
 }
 
 /// 旧式の節の頭 `when …:` か。括弧の外の `:` まで確かめる（foreign::when_ahead と同じ）。

@@ -4,7 +4,7 @@ use super::{
     ClauseContext, CommaList, EscapeContext, Fail, PResult, Parser, Recovery, child, comma_list,
     decls, effects, foreign, interp, literal_of, nth_child,
     patterns::{self, PatternCounter},
-    patterns_ext, records, spread, text, types,
+    patterns_ext, records, refinement, spread, text, types,
 };
 use crate::base::Span;
 use crate::diag::{DiagBuilder, DiagCode, Edit};
@@ -338,6 +338,7 @@ fn parse_primary(p: &mut Parser, depth: u32, stop_action: bool) -> PResult<Box<E
         | TokenKind::KwOr
         | TokenKind::KwPublic
         | TokenKind::KwRecord
+        | TokenKind::KwRefinement
         | TokenKind::KwReturn
         | TokenKind::KwShadow
         | TokenKind::KwThen
@@ -1081,6 +1082,9 @@ fn parse_lambda(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
     } else {
         None
     };
+    if let Some(ret) = &ret {
+        refinement::check_lambda_result(p, ret);
+    }
     let uses = if ret.is_some() {
         types::parse_uses(p, depth, None)?
     } else {

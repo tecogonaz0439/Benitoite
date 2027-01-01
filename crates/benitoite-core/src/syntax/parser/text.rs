@@ -39,6 +39,7 @@ pub(super) fn token_name(kind: TokenKind) -> &'static str {
         TokenKind::KwOr => "`or`",
         TokenKind::KwPublic => "`public`",
         TokenKind::KwRecord => "`record`",
+        TokenKind::KwRefinement => "`refinement`",
         TokenKind::KwResume => "`resume`",
         TokenKind::KwReturn => "`return`",
         TokenKind::KwShadow => "`shadow`",
@@ -119,6 +120,7 @@ pub(super) fn keyword(kind: TokenKind) -> Option<&'static str> {
         TokenKind::KwOr => Some("or"),
         TokenKind::KwPublic => Some("public"),
         TokenKind::KwRecord => Some("record"),
+        TokenKind::KwRefinement => Some("refinement"),
         TokenKind::KwResume => Some("resume"),
         TokenKind::KwReturn => Some("return"),
         TokenKind::KwShadow => Some("shadow"),
@@ -222,6 +224,9 @@ pub(super) const RPAREN: &str = "`)`";
 // （設計書 02-03「Diagnostics from syntax rules」「Type parsing」）。
 pub(super) const VERTICAL_BAR: &str = "`|`";
 pub(super) const RBRACE: &str = "`}`";
+// 篩型の述語を始める語。予約語でないので、字面で見分ける（設計書 01-02「Refinement types」）。
+pub(super) const WHERE_WORD: &str = "where";
+pub(super) const WHERE: &str = "`where`";
 
 // 先頭の部分の呼び名は予約語の表とは分ける（設計書 01-01「Keywords」）。
 pub(super) use crate::syntax::header::{
