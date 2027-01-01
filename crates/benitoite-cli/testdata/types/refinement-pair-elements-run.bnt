@@ -1,0 +1,49 @@
+// spec: 01-06 Refinement types
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.Refinement
+
+type FirstIsTen = refinement(p: Pair[Integer, Integer]) where Pair.first(p) = 10
+type SecondIsTen = refinement(p: Pair[Integer, Integer]) where Pair.second(p) = 10
+type TripleFirstIsTen = refinement(t: Triple[Integer, Integer, Integer]) where Triple.first(t) = 10
+type TripleSecondIsTen = refinement(t: Triple[Integer, Integer, Integer]) where Triple.second(t) = 10
+type ThirdIsThirty = refinement(t: Triple[Integer, Integer, Integer]) where Triple.third(t) = 30
+
+function show(ok: Boolean) -> String
+  if ok then
+    return "ok"
+  else
+    return "error"
+  end if
+end function
+
+function firstIsTen(p: Pair[Integer, Integer]) -> Boolean
+  bind r: Result[FirstIsTen, Refinement.CheckError] <- Refinement.check(value: p)
+  return Result.isOk(r)
+end function
+
+function secondIsTen(p: Pair[Integer, Integer]) -> Boolean
+  bind r: Result[SecondIsTen, Refinement.CheckError] <- Refinement.check(value: p)
+  return Result.isOk(r)
+end function
+
+function tripleFirstIsTen(t: Triple[Integer, Integer, Integer]) -> Boolean
+  bind r: Result[TripleFirstIsTen, Refinement.CheckError] <- Refinement.check(value: t)
+  return Result.isOk(r)
+end function
+
+function tripleSecondIsTen(t: Triple[Integer, Integer, Integer]) -> Boolean
+  bind r: Result[TripleSecondIsTen, Refinement.CheckError] <- Refinement.check(value: t)
+  return Result.isOk(r)
+end function
+
+function thirdIsThirty(t: Triple[Integer, Integer, Integer]) -> Boolean
+  bind r: Result[ThirdIsThirty, Refinement.CheckError] <- Refinement.check(value: t)
+  return Result.isOk(r)
+end function
+
+function main() -> Unit uses Console.Write
+  bind p <- Pair(10, 20)
+  bind t <- Triple(10, 20, 30)
+  Console.writeLine("${Pair.first(p)} ${Pair.second(p)} ${Triple.first(t)} ${Triple.second(t)} ${Triple.third(t)}")
+  Console.writeLine("${show(firstIsTen(p))} ${show(secondIsTen(p))} ${show(tripleFirstIsTen(t))} ${show(tripleSecondIsTen(t))} ${show(thirdIsThirty(t))}")
+end function

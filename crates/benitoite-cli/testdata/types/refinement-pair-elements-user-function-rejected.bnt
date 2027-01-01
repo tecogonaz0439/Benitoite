@@ -1,0 +1,12 @@
+// spec: 01-06 Refinement types
+function first(p: Pair[Integer, Integer]) -> Integer
+  match p with
+    case Pair(a, _) -> return a
+  end match
+end function
+
+type Small = refinement(p: Pair[Integer, Integer]) where first(p) < 3
+
+function main() -> Unit
+  ()
+end function

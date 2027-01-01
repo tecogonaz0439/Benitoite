@@ -26647,5 +26647,63 @@
     ],
     "scopes": {},
     "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-pair-elements-accepted.bnt",
+    "version": 29,
+    "excluded": [],
+    "scopes": {
+      "accessor": 2,
+      "inScope": 6
+    },
+    "coverage": {
+      "matches": 3,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-pair-elements-body-call-rejected.bnt",
+    "version": 29,
+    "excluded": [
+      "Some(E0474)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-pair-elements-run.bnt",
+    "version": 29,
+    "excluded": [],
+    "scopes": {
+      "inScope": 7
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-pair-elements-user-function-rejected.bnt",
+    "version": 29,
+    "excluded": [
+      "Some(E0469)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-pair-elements-width-rejected.bnt",
+    "version": 29,
+    "excluded": [
+      "Some(E0401)",
+      "Some(E0401)"
+    ],
+    "scopes": {},
+    "coverage": null
   }
 ]

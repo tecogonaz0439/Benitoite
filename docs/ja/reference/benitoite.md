@@ -1,6 +1,6 @@
 # Benitoite 言語リファレンス
 
-> この文書は、[英語版](../../reference/benitoite.md)（`docs/reference/benitoite.md`）の日本語の訳である。訳の元: 英語版 `docs/reference/benitoite.md`（blob `6865649b299d8a39c717339d0f141df7dd6e063f`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../reference/benitoite.md)（`docs/reference/benitoite.md`）の日本語の訳である。訳の元: 英語版 `docs/reference/benitoite.md`（blob `54e9f69f406cbb339b620ad3ef9d12b1f3f3f509`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 <!--
 このファイルのコードの例の検査の方法（crates/benitoite-cli/tests/reference_examples.rs）:
@@ -1198,7 +1198,7 @@ end function
 
 - 束縛名と、見えているほかの値の変数（前のパラメータ、型の別名の値引数、後述する前のレコードの欄）。
 - リテラル: 任意の幅の整数、浮動小数点数か10進のリテラル、文字、文字列、`true`・`false`、`()`。
-- 欄の射影: レコードのアクセサ（`Span.low(s)` など。連鎖できる）と、9個の `Range` の射影（`minimum`・`maximum`・`value`・`lengthMinimum`・`lengthMaximum`・`checkedLength`・`lengthValues`・`indexValue`・`indexValues`）を対応する欄の観測として読むもの。
+- 欄の射影: レコードのアクセサ（`Span.low(s)` など。連鎖できる）と、9個の `Range` の射影（`minimum`・`maximum`・`value`・`lengthMinimum`・`lengthMaximum`・`checkedLength`・`lengthValues`・`indexValue`・`indexValues`）を対応する欄の観測として読むものと、組の取り出し `Pair.first`・`Pair.second`・`Triple.first`・`Triple.second`・`Triple.third`（例: `refinement(p: Pair[Integer, Integer]) where Pair.first(p) <= Pair.second(p)`）。組の取り出しが項になるのは述語の中だけである。関数の本体の `Pair.first(p)` は通常の呼び出しであり、その結果は `p` の篩を知らない。関係する要素を本体で使うときは、`case Pair(a, b) -> ...` のような `match` の腕で分ける。
 - 変数か欄の射影の連鎖に適用した *measure*（下の表）。
 - 項どうしの整数の算術: `+`・`-`（二項と単項）、一方が整数リテラルの場合の `*`（`2 * v`・`v * 2` など）、および除数が閉じた整数の定数式（任意の幅の整数リテラル、単項の `-`、`+`・`-`・`*`、定数の `div`・`mod` を、あふれずに 0 でない整数へ評価したもの）である場合の `div`・`mod`。0・あふれる・定数でない除数は E0469 で拒否する。例えば `refinement(v: Integer) where v mod 2 = 0` は受理する。
 

@@ -214,6 +214,7 @@ impl TermNames for TestNames {
     fn field_integer_width(
         &self,
         reference: &FieldRef,
+        _receiver: &crate::types::refine::Term,
     ) -> Option<crate::types::builtin::BuiltinTypeId> {
         if reference.result == Sort::Integer {
             Some(crate::types::builtin::BuiltinTypeId::INTEGER)

@@ -970,7 +970,7 @@ diag_codes! {
 
     E0469 Check "this expression cannot be used in a refinement type ({reason})" ""
         [relative_path: "write an absolute pattern such as `/data/**`, or check a relative pattern against the path bases at runtime with `Scope.checkPathInAt(bases: Process.pathBases(), pattern: ..., path: ...)`"]
-        "A refinement predicate may use variables, literals, arithmetic that the type can hold (including `div` and `mod` by a closed constant nonzero integer expression that evaluates without overflow), registered measures, public field projections, the constructor tests generated for data types, the `Float` and `Float32` classification tests such as `Float.isNaN`, `String.charactersIn`, `Scope.pathMatches`, and `Scope.hostMatches`. Division by zero, a non-constant divisor, `/`, a product of two variables, other calls, conditionals, matches, and lambdas are rejected. List patterns and list accesses use the internal logical functions `listAt` and `listSlice` and list observation equality; these internal names are not written in predicates.";
+        "A refinement predicate may use variables, literals, arithmetic that the type can hold (including `div` and `mod` by a closed constant nonzero integer expression that evaluates without overflow), registered measures, public field projections (including the `Pair` and `Triple` element projections), the constructor tests generated for data types, the `Float` and `Float32` classification tests such as `Float.isNaN`, `String.charactersIn`, `Scope.pathMatches`, and `Scope.hostMatches`. Division by zero, a non-constant divisor, `/`, a product of two variables, other calls, conditionals, matches, and lambdas are rejected. List patterns and list accesses use the internal logical functions `listAt` and `listSlice` and list observation equality; these internal names are not written in predicates.";
     E0470 Check "a measure takes only a variable or a field of variables" "not a variable or a field"
         []
         "The argument of a measure in a refinement predicate must be a variable or a chain of public field projections. Measures and function calls cannot be nested inside a measure.";
@@ -1007,6 +1007,7 @@ diag_codes! {
          check: "check the value at runtime with `Refinement.check` and handle the failure",
          check_elements: "check each list element at runtime with `Refinement.check`, handle any failures, and collect the checked elements",
          annotate: "state the needed fact in an annotation where the value is bound",
+         projection_match: "a call such as `{function}` in the body does not carry the refinement's facts about the element; take the value apart with a `match` arm such as `{pattern}` to use them",
          inference_attempt: "inference at {position}: tried {candidates}; {outcome}",
          inference_attempt_none_shown: "none could be shown",
          inference_attempt_partial: "could not show {failed}; the rest were not used because a condition in the body could not be shown",

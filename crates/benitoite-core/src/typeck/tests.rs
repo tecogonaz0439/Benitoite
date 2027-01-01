@@ -22,6 +22,7 @@ mod interpolation_formats;
 mod pattern_constants;
 mod pattern_diagnostics;
 mod refine_check;
+mod refine_projections;
 mod refine_query;
 mod refinement;
 mod refinement_forms;

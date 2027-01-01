@@ -1,0 +1,12 @@
+// spec: 01-06 Refinement types
+record Two[A, B]
+  a: A
+  b: B
+end record
+
+type Mixed = refinement(t: Two[Integer8, Integer]) where Two.a(t) < Two.b(t)
+type MixedPair = refinement(p: Pair[Integer8, Integer]) where Pair.first(p) < Pair.second(p)
+
+function main() -> Unit
+  ()
+end function

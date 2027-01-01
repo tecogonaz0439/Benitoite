@@ -600,6 +600,8 @@ All `Result` functions are defined in standard library source, following the sam
 | `Triple.second(t)` | `function[A, B, C](t: Triple[A, B, C]) -> B` | Second element | Source |
 | `Triple.third(t)` | `function[A, B, C](t: Triple[A, B, C]) -> C` | Third element | Source |
 
+[Decision] Inside a refinement predicate, these five functions are field projections of the constructor, so a type such as `refinement(p: Pair[Integer, Integer]) where Pair.first(p) <= Pair.second(p)` can relate the elements ("Refinement types" in [Type system](../01-spec/01-06-type-system.md)). In a function body they are ordinary calls whose results carry no fact from the refinement; take the value apart with a `match` arm such as `case Pair(a, b) -> ...` to use the relation.
+
 ### Map and Set (first release)
 
 [Decision] `Map[K, V]` and `Set[T]` are persistent collections whose constructors are not public. Updating functions return new values without modifying the original. Key and set-element types must be key types ("Key types (first release)" in [Type system](../01-spec/01-06-type-system.md)). Iteration order (the order in which `Map.toList`, etc. emit elements) is ascending key order below.

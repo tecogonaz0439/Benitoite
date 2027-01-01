@@ -1,6 +1,6 @@
 # 標準ライブラリ
 
-> この文書は、[英語版](../../../design/03-interop/03-06-stdlib.md)（`docs/design/03-interop/03-06-stdlib.md`）の日本語の訳である。訳の元: 英語版 `docs/design/03-interop/03-06-stdlib.md`（blob `c9431703f7241fa7fd20a755eeee24371d62b5eb`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/03-interop/03-06-stdlib.md)（`docs/design/03-interop/03-06-stdlib.md`）の日本語の訳である。訳の元: 英語版 `docs/design/03-interop/03-06-stdlib.md`（blob `2e5e5a90add6279572780d393db6be4dfe7a736c`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -601,6 +601,8 @@ W0404 はシフトの直接引数に限り、`Process.exit`・`Http.Listen.liste
 | `Triple.first(t)` | `function[A, B, C](t: Triple[A, B, C]) -> A` | 1 番目の要素 | ソース |
 | `Triple.second(t)` | `function[A, B, C](t: Triple[A, B, C]) -> B` | 2 番目の要素 | ソース |
 | `Triple.third(t)` | `function[A, B, C](t: Triple[A, B, C]) -> C` | 3 番目の要素 | ソース |
+
+【決定】篩の述語の中では、この五つの関数は構成子の欄の射影である。例えば `refinement(p: Pair[Integer, Integer]) where Pair.first(p) <= Pair.second(p)` のように、要素の間の関係を型に書ける（[型システム](../01-spec/01-06-type-system.md)の「篩型」）。関数の本体では通常の呼び出しであり、その結果は篩の事実を持たない。本体で関係を使うときは、`case Pair(a, b) -> ...` のような `match` の腕で値を分ける。
 
 ### Map と Set（初回リリース版）
 

@@ -1,0 +1,10 @@
+// spec: 01-06 Refinement types
+type Ordered = refinement(p: Pair[Integer, Integer]) where Pair.first(p) <= Pair.second(p)
+
+function gap(p: Ordered) -> refinement(g: Integer) where 0 <= g
+  return Pair.second(p) - Pair.first(p)
+end function
+
+function main() -> Unit
+  ()
+end function

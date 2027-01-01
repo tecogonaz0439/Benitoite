@@ -41,6 +41,7 @@ pub mod patterns;
 pub mod refine_check;
 mod refine_ctx;
 mod refine_lower;
+mod refine_projections;
 pub mod refine_query;
 mod refine_value;
 mod variance;

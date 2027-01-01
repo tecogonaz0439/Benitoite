@@ -1071,6 +1071,7 @@ E0474 reports a violated or unproved refinement and displays a counterexample on
 | Referencing earlier field from inside a record field type | E0480 | Referencing type span |
 | Comparison in a refinement with an operand that has no observable sort | E0469 | That operand |
 | Constructor predicate applied to a value not of the corresponding `data` type | E0469 | Entire predicate call |
+| Record or tuple field projection whose field type, after substituting the receiver's type arguments, has no observable sort (such as a function element of a `Pair`) | E0469 | That projection |
 | Type argument referencing unbound sibling argument slot | E0407 | Name reference span instantiating the type argument |
 | Undetermined target type of `Refinement.check` | E0407 | Standard-name reference span |
 | Disallowed type-argument pair of `Refinement.check` | E0401 | Standard-name reference span |

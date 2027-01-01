@@ -96,7 +96,7 @@ Recognition of these six declarations is restricted to the resolved standard dec
 
 - a variable: the binder, an earlier parameter or alias value argument, or, in the position just described, an earlier record field;
 - a literal: an integer of any width, a floating-point literal, a decimal literal, a character literal, a string literal, `true` or `false`, or `()`;
-- a field projection: a record accessor applied to one term, such as `Span.low(s)`, including chains of projections, and the nine public `Range` projections (`minimum`, `maximum`, `value`, `lengthMinimum`, `lengthMaximum`, `checkedLength`, `lengthValues`, `indexValue`, `indexValues`) read as observations of the corresponding fields. Matching is by resolved standard binding, not by spelling;
+- a field projection: a record accessor applied to one term, such as `Span.low(s)`, including chains of projections, and the nine public `Range` projections (`minimum`, `maximum`, `value`, `lengthMinimum`, `lengthMaximum`, `checkedLength`, `lengthValues`, `indexValue`, `indexValues`) read as observations of the corresponding fields, and the five standard tuple projections (`Pair.first`, `Pair.second`, `Triple.first`, `Triple.second`, `Triple.third`) read as the corresponding constructor fields. Matching is by resolved standard binding, not by spelling, so a user function named `first` is an ordinary call. The sort and integer width of a field projection are those of the field's declared type after substituting the type arguments of the receiver's type; for example, `Pair.first(p)` with `p: Pair[Integer8, Integer]` has width `Integer8`;
 - a measure (below) applied to one argument;
 - integer arithmetic over terms: `+` and `-` (binary and unary), `*` only when one operand is an integer literal, denoting integer scaling, and `div`/`mod` only when the divisor is a closed constant integer expression (integer literals of any width, unary minus, `+`/`-`/`*`, and constant `div`/`mod`, evaluated without overflow to a nonzero integer); a zero, overflowing, or non-constant divisor is E0469. Parentheses do not change a term.
 
@@ -113,11 +113,25 @@ No other expression form is a term. In particular, calls other than measures and
 
 [Decision] A non-constant pattern term inside a type predicate is accepted only when `String.isPattern` for it is proved from the value context at the position where the type is written—earlier parameters, enclosing type-alias value arguments, earlier record fields, and the left-hand conjunct when the refined type is applied—or, in a body annotation, from the facts at that annotation's position after type inference. This check is performed only by the language implementation: it adds no proof obligation or exchange query, and Lean leaves predicates total by evaluating an unparseable pattern string as `false`. The check only rejects more programs, so it preserves agreement with Lean acceptance. A constant pattern that fails to parse is E0482 at the constant expression with the constant declaration locations attached; a pattern term whose validity cannot be proved is E0482 whose reason is that the pattern value cannot be proved valid.
 
-[Decision] Named argument labels in refinement predicate calls are checked against the declared parameter names of the resolved signature. This covers measures, public `Range` and record-field projections, generated constructor tests, `Float`/`Float32` classification tests, `String.charactersIn`, `String.matches`, `String.isPattern`, `Scope.pathMatches`, `Scope.hostMatches`, and multi-argument operator relations. A label that does not name a declared parameter is E0451 at the label span; when exactly one unknown label and one missing declared name remain, the diagnostic proposes replacing the label with the declared name. Correct labels and positional arguments remain accepted. Ordinary calls and aliases use the same unique-rename rule for E0451.
+[Decision] Named argument labels in refinement predicate calls are checked against the declared parameter names of the resolved signature. This covers measures, public `Range`, tuple, and record-field projections, generated constructor tests, `Float`/`Float32` classification tests, `String.charactersIn`, `String.matches`, `String.isPattern`, `Scope.pathMatches`, `Scope.hostMatches`, and multi-argument operator relations. A label that does not name a declared parameter is E0451 at the label span; when exactly one unknown label and one missing declared name remain, the diagnostic proposes replacing the label with the declared name. Correct labels and positional arguments remain accepted. Ordinary calls and aliases use the same unique-rename rule for E0451.
 
 [Decision] In a record declaration, a field's top-level refinement may refer to earlier fields; it becomes part of the whole-record predicate and is checked on construction and on update. Referring to the field itself or a later field is E0343. A refinement nested inside a field's type, such as inside a type argument or a function type, cannot refer to an earlier field (E0480).
 
 [Decision] A flow into a refined position is accepted only when the predicate implied by the known facts at that site (context types, branch and matching facts, precise result types of operators and standard functions) is proved by the decision procedure. Failure to prove it is E0474, reported as specified for refinement diagnostics ([Diagnostics engine](../02-impl/02-10-diagnostics.md#refinement-decision-diagnostics)); exhausting the per-query step budget is E0475 (default 100000 steps under `proof-steps-v1`, selectable by `@proofSteps(n)` and by the settings described in "Decision limits and steps accounting" in [Type checker](../02-impl/02-05-typechecker.md#decision-limits-and-steps-accounting)). Subtyping into and out of refined types follows the rules in "Types" above; the runtime counterpart is "Explicit runtime refinement checking" below.
+
+[Decision] The tuple projections are terms only inside predicates. In a function body, `Pair.first(p)` is an ordinary call whose result carries no fact from the refinement of `p`. To use the relation in a body, take the value apart with a `match` arm; the pattern variables of the arm carry the facts about the fields. When a definition that calls one of the five tuple projections in its body is rejected with E0474, the diagnostic suggests the arm.
+
+```benitoite
+type Ordered = refinement(p: Pair[Integer, Integer]) where Pair.first(p) <= Pair.second(p)
+
+function gap(p: Ordered) -> refinement(g: Integer) where 0 <= g
+  match p with
+    case Pair(a, b) -> return b - a   // accepted: a <= b is known in the arm
+  end match
+end function
+
+// return Pair.second(p) - Pair.first(p) is E0474: the calls carry no facts
+```
 
 ### Explicit runtime refinement checking
 

@@ -3224,6 +3224,7 @@ impl<'a, 'd> Body<'a, 'd> {
             self.decls.diagnostics.append(&mut self.diagnostics);
             return;
         }
+        let projection_calls = self.projection_calls();
         for (node, plan) in self.call_plans.take_entries() {
             self.decls.out.call_plans.insert(node, plan);
         }
@@ -3312,6 +3313,7 @@ impl<'a, 'd> Body<'a, 'd> {
         self.finish_refine_obligations();
         self.check_unchecked_patterns();
         self.attach_inference_guidance();
+        self.attach_projection_guidance(&projection_calls);
         if self.diagnostics.iter().all(|d| !d.is_error()) {
             let auto: Vec<_> = self
                 .auto_join_guides

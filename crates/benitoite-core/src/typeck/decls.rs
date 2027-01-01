@@ -230,9 +230,7 @@ struct TermContext<'a, 'd> {
 
 impl TermContext<'_, '_> {
     fn field_type(&self, reference: &FieldRef) -> Option<&Ty> {
-        let adt = self.adts.get(reference.owner)?;
-        let ctor = adt.ctors.first()?;
-        ctor.fields.get(usize::try_from(reference.position).ok()?)
+        super::refine_projections::field_declared_type(self.adts, reference)
     }
 }
 
@@ -340,33 +338,39 @@ impl super::refine_lower::TermNames for TermContext<'_, '_> {
         let BindingKind::Field { record, index } = info.kind else {
             return None;
         };
-        let adt = self.adts.get(record)?;
-        let ctor = adt.ctors.first()?;
-        let field = ctor.fields.get(usize::try_from(index).ok()?)?;
-        let args = receiver
-            .and_then(|receiver| self.nominal(receiver))
-            .filter(|(owner, _)| *owner == record)
-            .map(|(_, args)| args)
-            .unwrap_or_default();
-        let substituted = field.subst(&args.into_iter().map(TypeArg::Ty).collect::<Vec<_>>(), &[]);
-        Some(FieldRef {
-            owner: record,
-            constructor: record,
-            position: index,
-            result: sort_of_ty(&substituted)?,
-        })
+        super::refine_projections::constructor_field(
+            self.adts,
+            self.resolved,
+            record,
+            index,
+            receiver.and_then(|receiver| self.nominal(receiver)),
+        )
+    }
+
+    fn data_field(
+        &self,
+        constructor: BindingId,
+        position: u32,
+        receiver: &Term,
+    ) -> Option<FieldRef> {
+        super::refine_projections::constructor_field(
+            self.adts,
+            self.resolved,
+            constructor,
+            position,
+            self.nominal(receiver),
+        )
     }
 
     fn nominal(&self, term: &Term) -> Option<(BindingId, Vec<Ty>)> {
         let ty = if let Term::Var(variable) = term {
             self.values.type_of(variable)?.clone()
         } else if let Term::Field(reference, receiver) = term {
-            let field = self.field_type(reference)?.clone();
-            let args = self
-                .nominal(receiver)
-                .map(|(_, args)| args)
-                .unwrap_or_default();
-            field.subst(&args.into_iter().map(TypeArg::Ty).collect::<Vec<_>>(), &[])
+            super::refine_projections::substitute_receiver(
+                self.field_type(reference)?,
+                reference.owner,
+                self.nominal(receiver),
+            )
         } else {
             return None;
         };
@@ -388,8 +392,12 @@ impl super::refine_lower::TermNames for TermContext<'_, '_> {
         self.values.width(variable)
     }
 
-    fn field_integer_width(&self, reference: &FieldRef) -> Option<B> {
-        self.field_type(reference).and_then(width_of_ty)
+    fn field_integer_width(&self, reference: &FieldRef, receiver: &Term) -> Option<B> {
+        width_of_ty(&super::refine_projections::substitute_receiver(
+            self.field_type(reference)?,
+            reference.owner,
+            self.nominal(receiver),
+        ))
     }
 }
 
@@ -3483,7 +3491,11 @@ impl Decls<'_> {
         }]
     }
 
-    fn projection_hint(&mut self, ty: &TypeExpr, seen: &mut BTreeSet<BindingId>) -> Option<Ty> {
+    pub(super) fn projection_hint(
+        &mut self,
+        ty: &TypeExpr,
+        seen: &mut BTreeSet<BindingId>,
+    ) -> Option<Ty> {
         match ty {
             TypeExpr::Paren(paren) => self.projection_hint(&paren.inner, seen),
             TypeExpr::Refined(refined) => self.projection_hint(&refined.base, seen),
@@ -3954,11 +3966,11 @@ fn check_declarations(d: &mut Decls<'_>, require_main: bool) {
             }
             // 別名と record の欄の型は互いを参照できる。欄の型と篩を変換する
             // 前に、射影を解決するための欄の並び・型パラメータ・欄の sort の
-            // 手掛かりだけを置く。本物の欄の型は check_record が上書きする。
+            // 手掛かりだけを置く。本物の欄の型は check_record・check_data が上書きする。
             let ctors = match &top.item {
                 Item::Record(record) => d.projection_ctors(binding, record),
-                Item::Data(_)
-                | Item::Alias(_)
+                Item::Data(data) => d.projection_data_ctors(data),
+                Item::Alias(_)
                 | Item::Fn(_)
                 | Item::Const(_)
                 | Item::ExternalType(_)

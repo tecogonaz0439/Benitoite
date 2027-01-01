@@ -111,6 +111,16 @@ pub(crate) trait TermNames: SortCtx {
     fn variable(&self, binding: BindingId) -> Option<TermVar>;
     /// 解決済みの欄の名前に対応する射影。欄でない名前は `None`。
     fn field(&self, binding: BindingId, receiver: Option<&Term>) -> Option<FieldRef>;
+    /// data の構成子 `constructor` の `position` 番目の欄の射影。結果の sort は受け手の型引数を
+    /// 代入して決める。引けないときは `None`。
+    fn data_field(
+        &self,
+        _constructor: BindingId,
+        _position: u32,
+        _receiver: &Term,
+    ) -> Option<FieldRef> {
+        None
+    }
     /// 項の名目型（data の束縛と型引数）。
     fn nominal(&self, term: &Term) -> Option<(BindingId, Vec<Ty>)>;
     /// 構成子の所属する data。
@@ -128,8 +138,9 @@ pub(crate) trait TermNames: SortCtx {
     }
     /// 整数の値の変数の幅。整数でない変数は `None`。
     fn integer_width(&self, variable: &TermVar) -> Option<B>;
-    /// 欄の整数の幅。整数でない欄は `None`。
-    fn field_integer_width(&self, reference: &FieldRef) -> Option<B>;
+    /// 受け手 `receiver` の欄の整数の幅。多相の欄は受け手の型引数を代入して読む。整数でない欄は
+    /// `None`。
+    fn field_integer_width(&self, reference: &FieldRef, receiver: &Term) -> Option<B>;
 
     /// パターンの位置の定数の文字列式の値。写せない定数式は `Unknown` とし、
     /// 呼び出し側が変数の項の写しへ落とす。
@@ -283,6 +294,14 @@ fn lower_call(resolved: &ResolvedIndex<'_>, names: &dyn TermNames, call: &CallEx
     if let Some((field_binding, parameter)) = projection_field_binding(resolved, binding)? {
         return lower_field_call(resolved, names, call, field_binding, parameter);
     }
+    if let Some((constructor, position, parameter)) = data_projection(resolved, binding)? {
+        let Some(argument) = checked_single_argument(call, parameter)? else {
+            return Err(unsupported(call.span, text::REFINEMENT_ONE_ARGUMENT));
+        };
+        let argument = lower(resolved, names, argument)?;
+        return data_field_term(names, constructor, position, argument)
+            .ok_or_else(|| unsupported(call.span, text::REFINEMENT_FIELD_VALUE));
+    }
     if resolved
         .output
         .bindings
@@ -354,6 +373,47 @@ fn projection_field_binding(
     Ok(Some((field, projection.parameter)))
 }
 
+/// 標準の組の要素の取り出しの表の行（構成子・位置・引数名）。表の構成子が標準に無ければ
+/// 内部診断にする。
+fn data_projection(
+    resolved: &ResolvedIndex<'_>,
+    binding: BindingId,
+) -> Result<Option<(BindingId, u32, &'static str)>, Box<Diagnostic>> {
+    let Some(projection) = super::refine_projections::data_projection(resolved.output, binding)
+    else {
+        return Ok(None);
+    };
+    let constructor =
+        super::refine_projections::projection_constructor(resolved.output, projection)
+            .ok_or_else(|| internal("refinement data projection has no constructor"))?;
+    Ok(Some((
+        constructor,
+        projection.position,
+        projection.parameter,
+    )))
+}
+
+/// 受け手 `receiver` の構成子の欄の項。受け手の型が構成子の data でなければ `None`。
+fn data_field_term(
+    names: &dyn TermNames,
+    constructor: BindingId,
+    position: u32,
+    receiver: Term,
+) -> Option<Term> {
+    let field = names.data_field(constructor, position, &receiver)?;
+    names
+        .constructor_receiver_ok(constructor, &receiver)
+        .then(|| Term::Field(field, Box::new(receiver)))
+}
+
+/// measure の引数の欄の連鎖の一段。
+enum MeasureStep {
+    /// record の欄の束縛。
+    Field(BindingId),
+    /// data の構成子とその欄の位置。
+    Data(BindingId, u32),
+}
+
 /// measure の引数を、変数か公開の射影の欄の連鎖だけから作る。
 ///
 /// 入れ子の measure や関数呼び出しは、項の形ではなく制限の理由で断る。引数の欄の連鎖は
@@ -363,7 +423,7 @@ fn measure_argument(
     names: &dyn TermNames,
     expr: &Expr,
 ) -> LowerResult {
-    let mut fields: Vec<FieldRef> = Vec::new();
+    let mut steps: Vec<MeasureStep> = Vec::new();
     let mut cursor = expr;
     loop {
         if let Expr::Paren(paren) = cursor {
@@ -386,12 +446,24 @@ fn measure_argument(
                 }
                 return Err(nested_measure(name.span));
             };
+            // 欄の結果の sort は受け手の型引数で決まるので、変数から外へ向かって作る。
             let mut value = Term::Var(variable);
-            for field in fields.iter().rev() {
-                if !names.field_receiver_ok(field, &value) {
-                    return Err(unsupported(expr.span(), text::REFINEMENT_FIELD_VALUE));
-                }
-                value = Term::Field(field.clone(), Box::new(value));
+            for step in steps.iter().rev() {
+                value = match step {
+                    MeasureStep::Field(binding) => {
+                        let Some(field) = names.field(*binding, Some(&value)) else {
+                            return Err(unsupported(expr.span(), text::REFINEMENT_FIELD_VALUE));
+                        };
+                        if !names.field_receiver_ok(&field, &value) {
+                            return Err(unsupported(expr.span(), text::REFINEMENT_FIELD_VALUE));
+                        }
+                        Term::Field(field, Box::new(value))
+                    }
+                    MeasureStep::Data(constructor, position) => {
+                        data_field_term(names, *constructor, *position, value)
+                            .ok_or_else(|| unsupported(expr.span(), text::REFINEMENT_FIELD_VALUE))?
+                    }
+                };
             }
             return Ok(value);
         }
@@ -404,26 +476,31 @@ fn measure_argument(
         let Some(binding) = binding_of(resolved, callee.id) else {
             return Err(internal("refinement call is not resolved"));
         };
-        let (field_binding, parameter) = match projection_field_binding(resolved, binding)? {
-            Some((field_binding, parameter)) => (field_binding, parameter),
-            None => (binding, crate::base::parameter_names::VALUE),
-        };
-        let Some(field) = names.field(field_binding, None) else {
+        let (step, parameter) = if let Some((field_binding, parameter)) =
+            projection_field_binding(resolved, binding)?
+        {
+            (MeasureStep::Field(field_binding), parameter)
+        } else if let Some((constructor, position, parameter)) = data_projection(resolved, binding)?
+        {
+            (MeasureStep::Data(constructor, position), parameter)
+        } else if resolved
+            .output
+            .bindings
+            .get(binding)
+            .is_some_and(|info| matches!(info.kind, BindingKind::Field { .. }))
+        {
+            (
+                MeasureStep::Field(binding),
+                crate::base::parameter_names::VALUE,
+            )
+        } else {
             // 欄でない呼び出しも、measure の引数としては同じ制限に当たる。
-            if resolved
-                .output
-                .bindings
-                .get(binding)
-                .is_some_and(|info| matches!(info.kind, BindingKind::Field { .. }))
-            {
-                return Err(internal("refinement field has no projection"));
-            }
             return Err(nested_measure(call.span));
         };
         let Some(argument) = checked_single_argument(call, parameter)? else {
             return Err(nested_measure(call.span));
         };
-        fields.push(field);
+        steps.push(step);
         cursor = argument;
     }
 }
@@ -1000,7 +1077,7 @@ fn term_width(term: &Term, names: &dyn TermNames) -> Result<Option<B>, (B, B)> {
     match term {
         Term::Var(variable) => Ok(names.integer_width(variable)),
         Term::Integer(_) => Ok(None),
-        Term::Field(reference, _) => Ok(names.field_integer_width(reference)),
+        Term::Field(reference, receiver) => Ok(names.field_integer_width(reference, receiver)),
         Term::Measure(_, _) => Ok(Some(B::INTEGER)),
         Term::Add(left, right) => match (term_width(left, names)?, term_width(right, names)?) {
             (Some(left), Some(right)) if left == right => Ok(Some(left)),
