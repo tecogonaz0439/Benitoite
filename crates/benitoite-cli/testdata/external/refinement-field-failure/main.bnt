@@ -9,7 +9,7 @@ data RawBox
   Empty
 end data
 data Box
-  Circle(Integer{x | 0 < x})
+  Circle(refinement(x: Integer) where 0 < x)
   Rect(Point)
   Empty
 end data

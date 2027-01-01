@@ -1,7 +1,7 @@
 // spec: 01-02 Programs and declarations
 import Benitoite.Unofficial.IO.Console
 
-type Bounded(n: Integer) = Integer{i | i = n}
+type Bounded(n: Integer) = refinement(i: Integer) where i = n
 
 function exact() -> Bounded(0)
   return 0

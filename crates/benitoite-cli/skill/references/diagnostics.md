@@ -43,10 +43,10 @@ Bidirectional control characters and a byte order mark after the start of the fi
 - Kind: check (error)
 - Message: unexpected symbol `{symbol}`
 - Label: not a valid token
-- `bar`: `|` is written only inside a refinement type
-- `bar_help`: in a refinement type, write `|` between the bound name and the condition, such as `Integer{x | 0 < x}`; for a logical or, write `or`
+- `bar`: `|` is not part of the language
+- `bar_help`: write a refinement type as `refinement(x: Integer) where 0 < x`; for a logical or, write `or`
 
-This symbol is not part of the language. `|` is written only inside a refinement type, between the bound name and the condition.
+This symbol is not part of the language. A refinement type is written `refinement(x: T) where condition`, without `|`.
 
 ## E0106
 
@@ -2051,8 +2051,8 @@ The proof stopped because a coefficient it needed does not fit in a signed 128-b
 - `help_size`: reduce repetition counts or split the pattern
 - `help_depth`: reduce the nesting of groups
 - `help_repeat`: keep the repetition count at most 1,000
-- `help_unknown`: give the value the type `String{p | String.isPattern(p)}`, use it in the branch of `if String.isPattern(p)`, or check it with `String.parsePattern`
-- `help_const_type`: write `String{p | String.isPattern(p)}` as the constant's type
+- `help_unknown`: give the value the type `refinement(p: String) where String.isPattern(p)`, use it in the branch of `if String.isPattern(p)`, or check it with `String.parsePattern`
+- `help_const_type`: write `(refinement(p: String) where String.isPattern(p))` as the constant's type
 - `help_order`: write the `String.isPattern` condition before `String.matches`
 
 A regular expression pattern passed to String.matches or required by a predicate must use the supported dialect and be valid. Matching is always over the whole text. A literal invalid pattern is rejected before execution; a variable pattern is accepted when its type proves String.isPattern or when a branch fact or earlier condition establishes it. String.isPattern reports false and String.parsePattern returns Result.Error at runtime rather than producing a diagnostic.

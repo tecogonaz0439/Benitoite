@@ -914,7 +914,7 @@ ValueParams = "(" CommaList(Param) ")" .
 ```text
 type UserId = Integer
 type Validator[T] = function(value: T) -> Result[T, String]
-type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}
+type Bounded(n: Integer) = refinement(i: Integer) where 0 <= i and i < n
 ```
 
 - `type` is used only for type aliases; algebraic data types are declared with `data`. Listing constructors after `type Name` without `=` (`type Shape ... end type`) is a syntax error, and the diagnostic suggests `data`.

@@ -9,7 +9,7 @@
       ],
       "kind": "workspaceChanged",
       "location": null,
-      "message": "the edits differ from the preview `sha256:0000` (now `sha256:79ac2a9fab342fc3a8168121d52a9c8d7bf6c50d1e7d8b01c56ce706833130e4`), so the rename is not applied",
+      "message": "the edits differ from the preview `sha256:0000` (now `sha256:80fb10cdb320bf93a70d8abb119c616707befb013085da7c46d58c48dab9a30f`), so the rename is not applied",
       "position": null,
       "related": [],
       "severity": "error"
@@ -22,7 +22,7 @@
   "status": "queryError",
   "summary": null,
   "target": {
-    "input": "Lib/Price.bnt:9:58",
+    "input": "Lib/Price.bnt:9:74",
     "symbol": {
       "derivedFrom": null,
       "doc": null,
@@ -31,22 +31,22 @@
       "kind": "local",
       "location": {
         "end": {
-          "column": 62,
+          "column": 78,
           "line": 9,
-          "offset": 301
+          "offset": 349
         },
         "file": "Lib/Price.bnt",
         "label": "",
         "start": {
-          "column": 58,
+          "column": 74,
           "line": 9,
-          "offset": 297
+          "offset": 345
         }
       },
       "module": null,
       "name": "rate",
       "opaque": false,
-      "position": "Lib/Price.bnt:9:58",
+      "position": "Lib/Price.bnt:9:74",
       "qualifiedName": "rate",
       "signature": null,
       "visibility": "private"

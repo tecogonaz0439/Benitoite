@@ -1,38 +1,38 @@
 // 06-03「Indentation」: 篩の中の改行は丸括弧の中と同じに扱い、行の始めの `}` は `{` の行と同じ段に置く
 type Window[T](n: Integer) =
-  List[T]{xs |
+  refinement(xs: List[T]) where
     List.length(xs) = n
       and 0 < n
-  }
+  end refinement
 
-type Closed = Integer{i |
+type Closed = refinement(i: Integer) where
   0 <= i
-    and i < 10}
+    and i < 10
+end refinement
 
-type Lead = Integer{i
-  | 0 <= i}
+type Lead = refinement(i: Integer) where 0 <= i
 
-function f(x: Integer{v |
+function f(x: refinement(v: Integer) where
   0 <= v
-},
-  y: Integer{w | w < x}) -> Unit
-  bind z: Integer{u |
+end refinement,
+  y: refinement(w: Integer) where w < x) -> Unit
+  bind z: refinement(u: Integer) where
     // 上限は引数
     u <= x
     // 閉じの前のコメント
-  } <- x
+  end refinement <- x
   ()
 end function
 
 record Pair
   low: Integer
-  high: Integer{h |
+  high: refinement(h: Integer) where
     low <= h
-  }
+  end refinement
 end record
 
-type Nested = List[Integer{a |
+type Nested = refinement(xs: List[refinement(a: Integer) where
   0 < a
-}]{xs |
+end refinement]) where
   0 < List.length(xs)
-}
+end refinement

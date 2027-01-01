@@ -550,7 +550,7 @@ fn checked_match_fixture() -> CheckedProgram {
         b"function probe(flag: Boolean, fallback: Integer, xs: List[Integer]) -> Integer
  return match xs with
   case [0, first, second, ..], [1, second, first, ..] if flag ->
-   bind chosen: Integer{v | v = fallback} <- fallback
+   bind chosen: refinement(v: Integer) where v = fallback <- fallback
    first
   case _ -> fallback
  end match
@@ -818,10 +818,10 @@ impl CoreSlot {
 pub(super) const REFINEMENT_CHECK_CORE_SOURCE: &str = r#"
 import Benitoite.Unofficial.Refinement
 
-function yes() -> Result[Integer{x | 0 < x}, Refinement.CheckError]
+function yes() -> Result[refinement(x: Integer) where 0 < x, Refinement.CheckError]
   return Refinement.check(value: 4)
 end function
-function no() -> Result[Integer{x | 0 < x}, Refinement.CheckError]
+function no() -> Result[refinement(x: Integer) where 0 < x, Refinement.CheckError]
   return Refinement.check(value: 0)
 end function
 function plain() -> Result[Integer, Refinement.CheckError]
@@ -830,7 +830,7 @@ end function
 function read(value: Integer) -> Integer
   return value
 end function
-function consume(limit: Integer, checked: Result[Integer{x | x < limit}, Refinement.CheckError]) -> Boolean
+function consume(limit: Integer, checked: Result[refinement(x: Integer) where x < limit, Refinement.CheckError]) -> Boolean
   return match checked with
     case Result.Ok(_) -> true
     case Result.Error(_) -> false
@@ -4037,7 +4037,7 @@ impl Surface<'_> {
                     "rangeParams":self.coverage_range_params(),
                     "scrutineeTy":scrutinee_ty,
                     "arms":coverage_arms}));
-                // 後ろの文へ事実 q を渡す if の真の枝の終わりの `match` は、`Unit{u | q}` を書く
+                // 後ろの文へ事実 q を渡す if の真の枝の終わりの `match` は、`refinement(u: Unit) where q` を書く
                 // （`return` と同じ。Lean は真の枝の型からこの q を読む）。
                 let ret = match self.p.types.exit_return_types.get(v.id) {
                     Some(ty) if position.control() == Position::Other => {
@@ -4052,7 +4052,7 @@ impl Surface<'_> {
                 )
             }
             a::Expr::Return(v) => {
-                // 後ろの文へ偽の枝の事実 q を渡す if の真の枝の `return` は、`Unit{u | q}` を書く
+                // 後ろの文へ偽の枝の事実 q を渡す if の真の枝の `return` は、`refinement(u: Unit) where q` を書く
                 // （Lean の `E_IfOnlyFacts` が q をこの型から読む）。
                 let ret = match self.p.types.exit_return_types.get(v.id) {
                     Some(ty) if position.control() == Position::Other => {

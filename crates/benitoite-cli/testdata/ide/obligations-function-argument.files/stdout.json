@@ -59,18 +59,18 @@
         "end": {
           "column": 27,
           "line": 16,
-          "offset": 443
+          "offset": 523
         },
         "file": "Lib/Sale.bnt",
         "label": "",
         "start": {
           "column": 19,
           "line": 16,
-          "offset": 435
+          "offset": 515
         }
       },
       "position": "Lib/Sale.bnt:16:19",
-      "requires": "function(x: Integer{v | 1 <= v}) -> Integer{r | 0 <= r}",
+      "requires": "function(x: refinement(v: Integer) where 1 <= v) -> refinement(r: Integer) where 0 <= r",
       "variants": [],
       "verdict": "proved"
     },
@@ -86,14 +86,14 @@
         "end": {
           "column": 33,
           "line": 16,
-          "offset": 449
+          "offset": 529
         },
         "file": "Lib/Sale.bnt",
         "label": "",
         "start": {
           "column": 32,
           "line": 16,
-          "offset": 448
+          "offset": 528
         }
       },
       "position": "Lib/Sale.bnt:16:32",
@@ -118,14 +118,14 @@
         "end": {
           "column": 18,
           "line": 15,
-          "offset": 403
+          "offset": 483
         },
         "file": "Lib/Sale.bnt",
         "label": "",
         "start": {
           "column": 10,
           "line": 15,
-          "offset": 395
+          "offset": 475
         }
       },
       "module": "Lib.Sale",

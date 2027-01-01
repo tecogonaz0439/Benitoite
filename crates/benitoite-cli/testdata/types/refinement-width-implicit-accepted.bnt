@@ -1,4 +1,4 @@
-type Width = Integer8{v | v < 1}
+type Width = refinement(v: Integer8) where v < 1
 function main() -> Unit
   ()
 end function

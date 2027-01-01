@@ -26,14 +26,14 @@
         "end": {
           "column": 27,
           "line": 40,
-          "offset": 1201
+          "offset": 1297
         },
         "file": "main.bnt",
         "label": "",
         "start": {
           "column": 22,
           "line": 40,
-          "offset": 1196
+          "offset": 1292
         }
       },
       "secondary": [],
@@ -64,14 +64,14 @@
         "end": {
           "column": 23,
           "line": 42,
-          "offset": 1253
+          "offset": 1349
         },
         "file": "main.bnt",
         "label": "",
         "start": {
           "column": 22,
           "line": 42,
-          "offset": 1252
+          "offset": 1348
         }
       },
       "secondary": [],
@@ -99,14 +99,14 @@
         "end": {
           "column": 11,
           "line": 66,
-          "offset": 1903
+          "offset": 2063
         },
         "file": "main.bnt",
         "label": "",
         "start": {
           "column": 10,
           "line": 66,
-          "offset": 1902
+          "offset": 2062
         }
       },
       "secondary": [],
@@ -135,14 +135,14 @@
         "end": {
           "column": 25,
           "line": 16,
-          "offset": 565
+          "offset": 613
         },
         "file": "main.bnt",
         "label": "",
         "start": {
           "column": 20,
           "line": 16,
-          "offset": 560
+          "offset": 608
         }
       },
       "position": "main.bnt:16:20",
@@ -167,14 +167,14 @@
         "end": {
           "column": 16,
           "line": 14,
-          "offset": 438
+          "offset": 470
         },
         "file": "main.bnt",
         "label": "",
         "start": {
           "column": 10,
           "line": 14,
-          "offset": 432
+          "offset": 464
         }
       },
       "module": null,
@@ -182,7 +182,7 @@
       "opaque": false,
       "position": "main.bnt:14:10",
       "qualifiedName": "mapped",
-      "signature": "function mapped(xs: List[Integer{v | 0 <= v}]) -> List[Integer]",
+      "signature": "function mapped(xs: List[refinement(v: Integer) where 0 <= v]) -> List[Integer]",
       "visibility": "private"
     }
   },

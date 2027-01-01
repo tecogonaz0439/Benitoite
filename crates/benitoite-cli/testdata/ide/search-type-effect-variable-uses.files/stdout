@@ -1,1 +1,1 @@
-Benitoite.List.map: public function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> List[U]{r | List.length(r) = List.length(xs)} uses E    instantiated: T = String, U = Integer
+Benitoite.List.map: public function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> refinement(r: List[U]) where List.length(r) = List.length(xs) uses E    instantiated: T = String, U = Integer

@@ -1,2 +1,2 @@
-Lib.Price.total: public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer  // Sums prices after tax.
+Lib.Price.total: public function total(prices: List[refinement(v: Integer) where 0 <= v], rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer  // Sums prices after tax.
 Benitoite.String.replace: public function replace(s: String, old: String, new: String) -> String  // Replaces every non-overlapping `old` in `s` with `new`, from the start.

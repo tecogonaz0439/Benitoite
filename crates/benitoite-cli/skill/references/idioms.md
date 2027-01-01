@@ -693,7 +693,7 @@ Character ranges covering all Unicode scalars need no catch-all: use `case '\u{0
 An unannotated `if` or `match` passed to a refined parameter keeps a refined join type when every returning branch proves a candidate predicate visible from signatures, annotations, or argument types:
 
 ```benitoite check
-function needPositive(n: Integer{v | 0 < v}) -> Unit
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 
@@ -713,7 +713,7 @@ end function
 Call type arguments and unannotated lambda parameters in a body that does not pass ordinary checking are inferred from candidate predicates at those positions, narrowed to predicates written where the inferred value flows to or from. Here `List.fold` needs no explicit type arguments or lambda parameter annotations:
 
 ```benitoite check
-function sumPositive(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
+function sumPositive(xs: List[refinement(v: Integer) where 0 < v]) -> refinement(v: Integer) where 0 <= v
   return List.fold(xs: xs, initial: 0,
     f: lambda(acc, value) return acc + value end lambda)
 end function
@@ -726,11 +726,11 @@ end function
 Candidate predicates come from enclosing signatures, annotations, called argument types, and constructor argument types, but an unrelated line such as `needSmall(n: 3)` or an unused parameter does not supply a candidate; conditions, guards, `Reference` cells, and effects are not followed. If the needed refinement is not on a flow path, write it in an annotation. When inference does not reach a proof, E0474 keeps the pre-inference diagnostic and adds `inference_attempt` notes in source order for at most eight inference positions with candidates:
 
 ```benitoite error
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   ()
 end function
 
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 11 - acc end lambda)
   needSmall(n: r)
   return r
@@ -751,12 +751,12 @@ error[E0474]: the refinement condition is not satisfied
 Each note gives the position and source line, the tried candidates, and the outcome (none could be shown, some could not be shown and the rest were not used, or no candidate failed and the result was not used because a condition in the body could not be shown), with the proof step limit when cut off; positions without candidates are omitted, long candidate lists show a remaining count, and extra positions are summarized as `inference was also tried at N more positions`. Add an annotation, strengthen branch facts, or split the computation. For example, annotating the value fixes the rejection caused by the unrelated `needSmall(n: 3)` call:
 
 ```benitoite check
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+function f(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   needSmall(n: 3)
-  bind r: Integer{v | 0 <= v and v <= 10} <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  bind r: refinement(v: Integer) where 0 <= v and v <= 10 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
 end function
 function main() -> Unit
@@ -770,7 +770,7 @@ A cutoff in a candidate join or inference query drops that candidate or inferenc
 
 ## Validating a user-supplied pattern
 
-When the pattern comes from user input, check it with `String.parsePattern` and handle `Result.Error` instead of passing a plain string to `String.matches`. The success value has type `String{p | String.isPattern(p)}` and can be used as a pattern; on failure, `String.PatternError.position` and `String.PatternError.reason` describe the problem.
+When the pattern comes from user input, check it with `String.parsePattern` and handle `Result.Error` instead of passing a plain string to `String.matches`. The success value has type `refinement(p: String) where String.isPattern(p)` and can be used as a pattern; on failure, `String.PatternError.position` and `String.PatternError.reason` describe the problem.
 
 ```benitoite
 import Benitoite.Unofficial.IO.Console

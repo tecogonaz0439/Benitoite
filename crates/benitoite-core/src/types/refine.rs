@@ -4710,7 +4710,7 @@ mod tests {
                 original.clone(),
             );
             let shown = ty.show(&names);
-            assert!(shown.starts_with("Integer{"));
+            assert!(shown.starts_with("refinement("));
 
             drop(cloned);
             drop(debug);
@@ -5502,10 +5502,10 @@ mod tests {
         assert_eq!(
             shown,
             "function() -> Integer uses \
-Failure.Fail[Integer{v | Shape.isC9(v)}], \
-Failure.Fail[Integer{v | Shape.isC10(v)}], \
-Failure.Fail[Integer{v | Shape.isC99(v)}], \
-Failure.Fail[Integer{v | Shape.isC100(v)}]"
+Failure.Fail[refinement(v: Integer) where Shape.isC9(v)], \
+Failure.Fail[refinement(v: Integer) where Shape.isC10(v)], \
+Failure.Fail[refinement(v: Integer) where Shape.isC99(v)], \
+Failure.Fail[refinement(v: Integer) where Shape.isC100(v)]"
         );
     }
 

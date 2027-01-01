@@ -58,7 +58,7 @@
           },
           {
             "line": 9,
-            "text": "public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer"
+            "text": "public function total(prices: List[refinement(v: Integer) where 0 <= v], rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer"
           },
           {
             "line": 10,
@@ -81,14 +81,14 @@
           "end": {
             "column": 22,
             "line": 9,
-            "offset": 261
+            "offset": 293
           },
           "file": "Lib/Price.bnt",
           "label": "",
           "start": {
             "column": 17,
             "line": 9,
-            "offset": 256
+            "offset": 288
           }
         },
         "module": "Lib.Price",
@@ -96,7 +96,7 @@
         "opaque": false,
         "position": "Lib/Price.bnt:9:17",
         "qualifiedName": "Lib.Price.total",
-        "signature": "public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer",
+        "signature": "public function total(prices: List[refinement(v: Integer) where 0 <= v], rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer",
         "visibility": "public"
       }
     }
@@ -117,14 +117,14 @@
         "end": {
           "column": 22,
           "line": 9,
-          "offset": 261
+          "offset": 293
         },
         "file": "Lib/Price.bnt",
         "label": "",
         "start": {
           "column": 17,
           "line": 9,
-          "offset": 256
+          "offset": 288
         }
       },
       "module": "Lib.Price",
@@ -132,7 +132,7 @@
       "opaque": false,
       "position": "Lib/Price.bnt:9:17",
       "qualifiedName": "Lib.Price.total",
-      "signature": "public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer",
+      "signature": "public function total(prices: List[refinement(v: Integer) where 0 <= v], rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer",
       "visibility": "public"
     }
   },

@@ -1,4 +1,4 @@
-function clamp(limit: Integer, x: Integer{v | v <= limit}) -> Integer
+function clamp(limit: Integer, x: refinement(v: Integer) where v <= limit) -> Integer
   return x
 end function
 

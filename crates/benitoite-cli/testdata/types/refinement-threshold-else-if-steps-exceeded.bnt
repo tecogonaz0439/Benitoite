@@ -1,8 +1,8 @@
-function need(n: Integer{v | v >= 0}) -> Integer
+function need(n: refinement(v: Integer) where v >= 0) -> Integer
   return n
 end function
 
-function g(t0: Integer{v | v > 0}, t1: Integer{v | v > t0}, t2: Integer{v | v > t1}, t3: Integer{v | v > t2}, t4: Integer{v | v > t3}, t5: Integer{v | v > t4}, t6: Integer{v | v > t5}, t7: Integer{v | v > t6}, t8: Integer{v | v > t7}, t9: Integer{v | v > t8}, t10: Integer{v | v > t9}, n: Integer) -> Integer
+function g(t0: refinement(v: Integer) where v > 0, t1: refinement(v: Integer) where v > t0, t2: refinement(v: Integer) where v > t1, t3: refinement(v: Integer) where v > t2, t4: refinement(v: Integer) where v > t3, t5: refinement(v: Integer) where v > t4, t6: refinement(v: Integer) where v > t5, t7: refinement(v: Integer) where v > t6, t8: refinement(v: Integer) where v > t7, t9: refinement(v: Integer) where v > t8, t10: refinement(v: Integer) where v > t9, n: Integer) -> Integer
   if n < 0 then
     return 0
   else if n < t0 then

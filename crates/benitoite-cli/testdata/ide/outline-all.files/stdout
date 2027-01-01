@@ -1,6 +1,6 @@
 Lib/Price.bnt (module Lib.Price)
-   4 | public function withTax(price: Integer{v | 0 <= v}, rate: Integer{r | 0 <= r and r <= 100}) -> Integer
-   9 | public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer
+   4 | public function withTax(price: refinement(v: Integer) where 0 <= v, rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
+   9 | public function total(prices: List[refinement(v: Integer) where 0 <= v], rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
   14 | public function unused() -> Integer
 Lib/Shapes.bnt (module Lib.Shapes)
    2 | public data Shape

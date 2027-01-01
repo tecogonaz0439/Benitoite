@@ -155,7 +155,7 @@ mod tests {
     #[test]
     fn data_field_refinement_reaches_plan_from_source() {
         let (_, out) = checked(
-            "data Box\n Box(Integer{v | 0 < v})\nend data\nfunction f(box: Box) -> Unit\n ()\nend function",
+            "data Box\n Box(refinement(v: Integer) where 0 < v)\nend data\nfunction f(box: Box) -> Unit\n ()\nend function",
         );
         let ty = nominal(&out, "Box", vec![]);
         let Ty::Con(TyCon::Adt(binding), ..) = ty else {
@@ -181,7 +181,7 @@ mod tests {
     #[test]
     fn record_top_field_refinement_follows_lean_condecl() {
         let (_, out) = checked(
-            "record Span\n start: Integer{v | 0 < v}\n stop: Integer{v | start <= v}\n items: List[Integer{v | 0 < v}]\nend record\ntype ValidSpan = Span{s | Span.start(s) <= Span.stop(s)}\nrecord Flat\n value: Integer{v | 0 < v}\nend record\nfunction f(raw: Span, valid: ValidSpan) -> Unit\n ()\nend function",
+            "record Span\n start: refinement(v: Integer) where 0 < v\n stop: refinement(v: Integer) where start <= v\n items: List[refinement(v: Integer) where 0 < v]\nend record\ntype ValidSpan = refinement(s: Span) where Span.start(s) <= Span.stop(s)\nrecord Flat\n value: refinement(v: Integer) where 0 < v\nend record\nfunction f(raw: Span, valid: ValidSpan) -> Unit\n ()\nend function",
         );
         let scheme = out
             .decl_types
@@ -274,7 +274,7 @@ mod tests {
         // 実在する多相の呼び出しの型引数から、消去前の目標型を読む。
         // 実行の組み込みへ接続する前でも、型検査の出力の境界で観測の計画を検査できる。
         let (resolved, out) = checked(
-            "data Box[T]\n Box(T)\nend data\nfunction f[T](xs: List[T], n: Integer, b: Box[T]) -> Unit\n bind _ <- List.length(xs)\n bind _ <- Box.isBox(b)\n bind _: Option[Integer{x | x < List.length(xs) and Box.isBox(b)}] <- List.head(xs: [])\n ()\nend function",
+            "data Box[T]\n Box(T)\nend data\nfunction f[T](xs: List[T], n: Integer, b: Box[T]) -> Unit\n bind _ <- List.length(xs)\n bind _ <- Box.isBox(b)\n bind _: Option[refinement(x: Integer) where x < List.length(xs) and Box.isBox(b)] <- List.head(xs: [])\n ()\nend function",
         );
         let locals = [
             local(&resolved, &out, "xs", 0),
@@ -313,7 +313,7 @@ mod tests {
         let (_, _, _, diagnostics) = super::super::test_support::check_files(
             &[(
                 "main.bnt",
-                "record Box[T]\n value: T\nend record\nfunction f[T](b: Box[T], q: Integer{x | x < Box.value(b)}) -> Unit\n ()\nend function",
+                "record Box[T]\n value: T\nend record\nfunction f[T](b: Box[T], q: refinement(x: Integer) where x < Box.value(b)) -> Unit\n ()\nend function",
             )],
             false,
         );
@@ -327,12 +327,12 @@ mod tests {
             // Lean: Ty.sort?.tvar。操作の節では剛な型変数である。
             (
                 "rigid",
-                "effect Source\n function take[A](xs: List[A]) -> Unit\nend effect\nfunction f() -> Unit\n handle take(xs: [1]) with\n case take(xs) ->\n  bind _ <- List.length(xs)\n  bind _: Option[Integer{x | x < List.length(xs)}] <- List.head(xs: [])\n  resume(())\n end handle\nend function",
+                "effect Source\n function take[A](xs: List[A]) -> Unit\nend effect\nfunction f() -> Unit\n handle take(xs: [1]) with\n case take(xs) ->\n  bind _ <- List.length(xs)\n  bind _: Option[refinement(x: Integer) where x < List.length(xs)] <- List.head(xs: [])\n  resume(())\n end handle\nend function",
             ),
             // Lean: Ty.sort?.tapp。高カインドの型変数の適用である。
             (
                 "applied",
-                "function f[F[_]](xs: List[F[Integer]]) -> Unit\n bind _ <- List.length(xs)\n bind _: Option[Integer{x | x < List.length(xs)}] <- List.head(xs: [])\n ()\nend function",
+                "function f[F[_]](xs: List[F[Integer]]) -> Unit\n bind _ <- List.length(xs)\n bind _: Option[refinement(x: Integer) where x < List.length(xs)] <- List.head(xs: [])\n ()\nend function",
             ),
         ];
         for (label, source) in rows {

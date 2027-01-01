@@ -1,1 +1,1 @@
-Benitoite.List.length: public function length[T](xs: List[T]) -> Integer{r | r = List.length(xs)}    instantiated: T = Integer
+Benitoite.List.length: public function length[T](xs: List[T]) -> refinement(r: Integer) where r = List.length(xs)    instantiated: T = Integer

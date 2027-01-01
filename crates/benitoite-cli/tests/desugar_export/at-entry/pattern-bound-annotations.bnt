@@ -1,7 +1,7 @@
 function optionBound(a: Option[Integer]) -> Unit
   match a with
     case Option.Some(n) ->
-      bind x: Integer{v | v = n} <- n
+      bind x: refinement(v: Integer) where v = n <- n
       ()
     case Option.None -> ()
   end match
@@ -14,7 +14,7 @@ end function
 function resultBound() -> Unit
   match resultOf() with
     case Result.Ok(n) ->
-      bind x: Integer{v | v = n} <- n
+      bind x: refinement(v: Integer) where v = n <- n
       ()
     case Result.Error(_) -> ()
   end match
@@ -23,7 +23,7 @@ end function
 function literalBound() -> Unit
   match Option.Some(1) with
     case Option.Some(n) ->
-      bind x: Integer{v | v = n} <- n
+      bind x: refinement(v: Integer) where v = n <- n
       ()
     case Option.None -> ()
   end match
@@ -32,7 +32,7 @@ end function
 function listBound(xs: List[Integer]) -> Unit
   match xs with
     case [n, ..rest] ->
-      bind x: Integer{v | v = n} <- n
+      bind x: refinement(v: Integer) where v = n <- n
       ()
     case _ -> ()
   end match
@@ -41,7 +41,7 @@ end function
 function nestedBound(a: Option[Option[Integer]]) -> Unit
   match a with
     case Option.Some(Option.Some(n)) ->
-      bind x: Integer{v | v = n} <- n
+      bind x: refinement(v: Integer) where v = n <- n
       ()
     case _ -> ()
   end match
@@ -49,7 +49,7 @@ end function
 
 function tryBound() -> Result[Unit, String]
   bind n <- try resultOf()
-  bind x: Integer{v | v = n} <- n
+  bind x: refinement(v: Integer) where v = n <- n
   return Result.Ok(())
 end function
 

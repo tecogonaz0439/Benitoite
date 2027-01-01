@@ -123,7 +123,12 @@ pub fn source(shape: &str, n: usize) -> Result<String, String> {
             format!("f({args})")
         }
         "refined-call-result" | "refined-partial" | "refined-lambda" | "refined-join" => {
-            let ty = nest("function() -> ", "Integer{r | r = x}", "", n);
+            let ty = nest(
+                "function() -> ",
+                "refinement(r: Integer) where r = x",
+                "",
+                n,
+            );
             if shape == "refined-join" {
                 // 両腕の末端に同じ篩を置き、合流後の型にもその層を要求する。
                 return Ok(format!(
@@ -151,15 +156,15 @@ pub fn source(shape: &str, n: usize) -> Result<String, String> {
             ));
         }
         "refinement-decomposition" => {
-            let from = nest("List[", "Integer{v | 0 < v}", "]", n);
-            let to = nest("List[", "Integer{v | 0 <= v}", "]", n);
+            let from = nest("List[", "refinement(v: Integer) where 0 < v", "]", n);
+            let to = nest("List[", "refinement(v: Integer) where 0 <= v", "]", n);
             return Ok(format!(
                 "function f(x: {from}) -> {to}\n return x\nend function\n"
             ));
         }
         "named-refinement-arguments" => {
             let params = (0..n)
-                .map(|i| format!("x{i}: Integer{{v | 0 < v}}"))
+                .map(|i| format!("x{i}: refinement(v: Integer) where 0 < v"))
                 .collect::<Vec<_>>()
                 .join(",");
             let args = (0..n)
@@ -167,7 +172,7 @@ pub fn source(shape: &str, n: usize) -> Result<String, String> {
                 .collect::<Vec<_>>()
                 .join(",");
             return Ok(format!(
-                "function need({params}) -> Unit\n ()\nend function\nfunction f(x: Integer{{v | 0 < v}}) -> Unit\n need({args})\nend function\n"
+                "function need({params}) -> Unit\n ()\nend function\nfunction f(x: refinement(v: Integer) where 0 < v) -> Unit\n need({args})\nend function\n"
             ));
         }
         "mutual-data-variance" => {
@@ -184,7 +189,7 @@ pub fn source(shape: &str, n: usize) -> Result<String, String> {
                 ));
             }
             return Ok(format!(
-                "{declarations}function f(x: D0[Integer{{v | 0 < v}}]) -> D0[Integer{{v | 0 <= v}}]\n return x\nend function\n"
+                "{declarations}function f(x: D0[refinement(v: Integer) where 0 < v]) -> D0[refinement(v: Integer) where 0 <= v]\n return x\nend function\n"
             ));
         }
         "fields" => {
@@ -296,14 +301,14 @@ pub fn source(shape: &str, n: usize) -> Result<String, String> {
                 "list-type" => nest("List[", "Integer", "]", n),
                 "function-type" => nest("function() -> ", "Integer", "", n),
                 "refined-type" => {
-                    // 篩の基を括弧で包み、その外側に篩を重ねる。一巡ごとに型の子が一段深くなる。
-                    nest("(", "Integer", "){x | true}", n)
+                    // 篩の基に篩を重ねる。一巡ごとに型の子が一段深くなる。
+                    nest("refinement(x: ", "Integer", ") where true", n)
                 }
                 "refinement-predicate" => {
                     // 外側の括弧を三段置き、その中の `and` の連なりを長くする。
                     // `and` をループで下りていれば、深さが増えても解析の再帰は増えない。
                     let conjunction = format!("{}true", "true and ".repeat(n));
-                    format!("Integer{{x | ((({conjunction})))}}")
+                    format!("refinement(x: Integer) where ((({conjunction})))")
                 }
                 _ => return Err(format!("unknown shape: {shape}")),
             };

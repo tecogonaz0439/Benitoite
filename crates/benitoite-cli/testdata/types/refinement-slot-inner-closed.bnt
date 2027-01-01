@@ -1,8 +1,8 @@
-function wrap(n: Integer) -> List[Integer{v | v = n}]
+function wrap(n: Integer) -> List[refinement(v: Integer) where v = n]
   return [n]
 end function
 function main() -> Unit
   bind xs <- 5 |> wrap()
-  bind ys: List[Integer{v | v = 5}] <- xs
+  bind ys: List[refinement(v: Integer) where v = 5] <- xs
   ()
 end function

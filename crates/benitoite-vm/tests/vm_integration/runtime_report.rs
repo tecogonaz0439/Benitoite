@@ -84,7 +84,7 @@ fn external_refinement_report() {
         assert_eq!(
             text.lines().next(),
             Some(
-                "runtime error[R0602]: the result of external function `add` does not satisfy `Integer{x | 0 < x}`"
+                "runtime error[R0602]: the result of external function `add` does not satisfy `refinement(x: Integer) where 0 < x`"
             )
         );
         let json: serde_json::Value =
@@ -94,7 +94,7 @@ fn external_refinement_report() {
         assert_eq!(json["code"], "R0602");
         assert_eq!(
             json["message"],
-            "the result of external function `add` does not satisfy `Integer{x | 0 < x}`"
+            "the result of external function `add` does not satisfy `refinement(x: Integer) where 0 < x`"
         );
         assert_eq!(json["primary"]["file"], "main.bnt");
         assert_eq!(json["primary"]["start"]["line"], 3);

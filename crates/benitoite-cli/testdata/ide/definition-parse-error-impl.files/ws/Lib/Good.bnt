@@ -1,3 +1,3 @@
-public function need(x: Integer{v | 0 <= v}) -> Integer
+public function need(x: refinement(v: Integer) where 0 <= v) -> Integer
   return x
 end function

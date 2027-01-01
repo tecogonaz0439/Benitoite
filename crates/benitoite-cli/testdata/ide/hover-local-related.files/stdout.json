@@ -9,7 +9,7 @@
       "doc": null,
       "effects": null,
       "expression": null,
-      "predicate": "value | value = a + d",
+      "predicate": "value = a + d",
       "symbol": {
         "derivedFrom": null,
         "doc": null,
@@ -38,7 +38,7 @@
         "signature": null,
         "visibility": "private"
       },
-      "type": "Integer{value | value = a + d}",
+      "type": "refinement(value: Integer) where value = a + d",
       "typeArguments": [],
       "typeKnown": true,
       "unknownKind": null

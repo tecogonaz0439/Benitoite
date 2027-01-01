@@ -76,7 +76,7 @@ end function
 public record CheckedInteger
   minimum: Integer
   maximum: Integer
-  value: Integer{v | minimum <= v and v <= maximum}
+  value: refinement(v: Integer) where minimum <= v and v <= maximum
 end record
 ```
 
@@ -98,19 +98,19 @@ public function checkInteger(minimum: Integer, maximum: Integer, value: Integer)
 Checks minimum <= value <= maximum, rejecting reversed bounds first. Constant invalid inputs still return Result.Error. No upper-bound addition is used.
 
 ```benitoite
-public function minimum(checked: CheckedInteger) -> Integer{r | r = CheckedInteger.minimum(checked)}
+public function minimum(checked: CheckedInteger) -> refinement(r: Integer) where r = CheckedInteger.minimum(checked)
 ```
 
 Returns the inclusive lower bound retained by the check.
 
 ```benitoite
-public function maximum(checked: CheckedInteger) -> Integer{r | r = CheckedInteger.maximum(checked)}
+public function maximum(checked: CheckedInteger) -> refinement(r: Integer) where r = CheckedInteger.maximum(checked)
 ```
 
 Returns the inclusive upper bound retained by the check.
 
 ```benitoite
-public function value(checked: CheckedInteger) -> Integer{r | r = CheckedInteger.value(checked)}
+public function value(checked: CheckedInteger) -> refinement(r: Integer) where r = CheckedInteger.value(checked)
 ```
 
 Returns the checked Integer. Call checkInteger again to check it against different bounds.
@@ -121,7 +121,7 @@ public record CheckedLength[T]
   minimum: Integer
   maximum: Integer
   length: Integer
-  values: List[T]{xs | length = List.length(xs) and minimum <= length and length <= maximum}
+  values: refinement(xs: List[T]) where length = List.length(xs) and minimum <= length and length <= maximum
 end record
 ```
 
@@ -143,25 +143,25 @@ public function checkLength[T](minimum: Integer, maximum: Integer, values: List[
 Checks the element count. A negative minimum or reversed bounds is rejected before comparing the length. Constant invalid inputs still return Result.Error.
 
 ```benitoite
-public function lengthMinimum[T](checked: CheckedLength[T]) -> Integer{r | r = CheckedLength.minimum(checked)}
+public function lengthMinimum[T](checked: CheckedLength[T]) -> refinement(r: Integer) where r = CheckedLength.minimum(checked)
 ```
 
 Returns the inclusive minimum length retained by the check.
 
 ```benitoite
-public function lengthMaximum[T](checked: CheckedLength[T]) -> Integer{r | r = CheckedLength.maximum(checked)}
+public function lengthMaximum[T](checked: CheckedLength[T]) -> refinement(r: Integer) where r = CheckedLength.maximum(checked)
 ```
 
 Returns the inclusive maximum length retained by the check.
 
 ```benitoite
-public function checkedLength[T](checked: CheckedLength[T]) -> Integer{r | r = CheckedLength.length(checked) and r = List.length(CheckedLength.values(checked)) and CheckedLength.minimum(checked) <= r and r <= CheckedLength.maximum(checked)}
+public function checkedLength[T](checked: CheckedLength[T]) -> refinement(r: Integer) where r = CheckedLength.length(checked) and r = List.length(CheckedLength.values(checked)) and CheckedLength.minimum(checked) <= r and r <= CheckedLength.maximum(checked)
 ```
 
 Returns the element count at the successful check.
 
 ```benitoite
-public function lengthValues[T](checked: CheckedLength[T]) -> List[T]{r | List.length(r) = CheckedLength.length(checked) and CheckedLength.minimum(checked) <= List.length(r) and List.length(r) <= CheckedLength.maximum(checked)}
+public function lengthValues[T](checked: CheckedLength[T]) -> refinement(r: List[T]) where List.length(r) = CheckedLength.length(checked) and CheckedLength.minimum(checked) <= List.length(r) and List.length(r) <= CheckedLength.maximum(checked)
 ```
 
 Returns the original immutable list. Its elements, including Reference values, remain shared.
@@ -170,7 +170,7 @@ Returns the original immutable list. Its elements, including Reference values, r
 @opaque
 public record CheckedIndex[T]
   values: List[T]
-  index: Integer{i | 0 <= i and i < List.length(values)}
+  index: refinement(i: Integer) where 0 <= i and i < List.length(values)
   element: T
 end record
 ```
@@ -192,13 +192,13 @@ public function checkIndex[T](index: Integer, values: List[T]) -> Result[Checked
 Checks the zero-based index and retains its successful element. Both negative and too-large indices return OutOfBounds, including constant inputs.
 
 ```benitoite
-public function indexValue[T](checked: CheckedIndex[T]) -> Integer{r | r = CheckedIndex.index(checked) and 0 <= r and r < List.length(CheckedIndex.values(checked))}
+public function indexValue[T](checked: CheckedIndex[T]) -> refinement(r: Integer) where r = CheckedIndex.index(checked) and 0 <= r and r < List.length(CheckedIndex.values(checked))
 ```
 
 Returns the zero-based index retained by the check.
 
 ```benitoite
-public function indexValues[T](checked: CheckedIndex[T]) -> List[T]{r | List.length(r) = List.length(CheckedIndex.values(checked))}
+public function indexValues[T](checked: CheckedIndex[T]) -> refinement(r: List[T]) where List.length(r) = List.length(CheckedIndex.values(checked))
 ```
 
 Returns the original immutable list retained by the check.
@@ -210,7 +210,7 @@ public function get[T](checked: CheckedIndex[T]) -> T
 Returns the element found during construction in the original list.
 
 ```benitoite
-public function getFrom[T, U](checked: CheckedIndex[T], ys: List[U]{v | List.length(v) = List.length(CheckedIndex.values(checked))}) -> U
+public function getFrom[T, U](checked: CheckedIndex[T], ys: refinement(v: List[U]) where List.length(v) = List.length(CheckedIndex.values(checked))) -> U
 ```
 
 Returns the element at the checked index from a list of the same length.

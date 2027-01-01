@@ -616,7 +616,7 @@ has digits
 行き先の型が後で決まる位置（リストの要素など）では、値が正しいパターンでも、注釈の無い定数をパターンに使えない。定数に篩付きの型を書く:
 
 ```benitoite error
-type Pattern = String{p | String.isPattern(p)}
+type Pattern = refinement(p: String) where String.isPattern(p)
 const plain: String = "[0-9]+"
 function many(ps: List[Pattern]) -> Unit
   ()
@@ -631,7 +631,7 @@ error[E0482]: invalid regular expression pattern: cannot prove that the pattern 
 ```
 
 ```benitoite check
-type Pattern = String{p | String.isPattern(p)}
+type Pattern = refinement(p: String) where String.isPattern(p)
 const pattern: Pattern = "[0-9]+"
 function many(ps: List[Pattern]) -> Unit
   ()

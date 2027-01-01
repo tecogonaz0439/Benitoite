@@ -155,7 +155,7 @@ Benitoite は、静的に型付けされる関数型のスクリプト言語で�
 
 ## 篩型
 
-篩型（refinement type）は、型に述語を付ける。`Integer{v | 0 <= v}`・`List[Integer{v | 0 < v}]` などである。束縛名は説明する値を指し、パラメータ（parameter）・戻り値・欄・型引数・注釈の位置に現れる（ただし `implement` 宣言の対象には書けない）。後のパラメータと結果は前のパラメータを参照でき、型の別名（type alias）はその述語で使う値引数を取れる（`type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}`）。完全な規則と例は、言語リファレンスの[篩型](https://github.com/tecogonaz0439/Benitoite/blob/v0.0.15/docs/reference/benitoite.md#refinement-types)を読む。
+篩型（refinement type）は、型に述語を付ける。`refinement(v: Integer) where 0 <= v`・`List[refinement(v: Integer) where 0 < v]` などである。束縛名は説明する値を指し、パラメータ（parameter）・戻り値・欄・型引数・注釈の位置に現れる（ただし `implement` 宣言の対象には書けない）。後のパラメータと結果は前のパラメータを参照でき、型の別名（type alias）はその述語で使う値引数を取れる（`type Bounded(n: Integer) = refinement(i: Integer) where 0 <= i and i < n`）。完全な規則と例は、言語リファレンスの[篩型](https://github.com/tecogonaz0439/Benitoite/blob/v0.0.15/docs/reference/benitoite.md#refinement-types)を読む。
 
 述語に書ける項は次だけである。有効範囲（scope）の変数（束縛名、前のパラメータ、型の別名の値引数、前のレコード（record）の欄）、リテラル、レコードの欄の射影（`Span.low(s)` など。9個の `Range` の射影も含む）、変数か欄の射影の連鎖に適用した measure の `List.length`・`Bytes.length`・`String.characterCount`・`String.byteLength`・`Map.size`・`Set.size`・`Character.toInteger`（それ以外は E0470）、整数の `+`・`-`、一方が整数リテラルである場合の `*`、および除数が閉じた整数の定数式（任意の幅の整数リテラル、単項の `-`、`+`・`-`・`*`、定数の `div`・`mod`）であり、あふれずに 0 でない整数へ評価するものである場合の `div`・`mod` である。裸の Boolean の変数ではなく `b = true` と書いて、`and`・`or`・`not` で比較を組み合わせる。比較は被演算子の型に従う。整数の型・`Character`・`Decimal`・`Float`・`Float32` は6種類すべて、`Boolean`・`String`・`Unit` は `=` と `<>` だけ、リスト・写像・集合・バイト列・レコードとデータ型・範囲付きの対象の値・型パラメータ・関数はなしである。述語の呼び出しは、生成した構成子（constructor）の検査（`Shape.isCircle(s)` など。生成するのは利用者が宣言したデータ型だけであり、標準ライブラリ（standard library）の `Option`・`Result` には無い）、`Float`/`Float32` の分類の検査、文字リテラルの端点を持つ `String.charactersIn`、`String.matches(text: t, pattern: P)` と `String.isPattern(t)`（型の述語の中の変数のパターンは、型を書いた位置で正しいと示さなければならない）、リテラルのパターンを持つ `Scope.pathMatches`/`hostMatches` に限る。そのほかは E0469 である。`/`、0・あふれる・定数でない除数を持つ `div`・`mod`、変数どうしの積、ふつうの関数や利用者の関数の呼び出し（`Option.isSome` を含む）、項としての定数（constant）の名前、`if`・`match`・ラムダ（lambda）・リストかレコードのリテラルである。リストのパターンは、内部の論理の関数 `listAt`・`listSlice` とリストの観測の等号を使う。リストのパターンの要素だけが `listAt` に、残りの部分が `listSlice` に関係付けられ、リストの束縛とレコードのリストの欄の取り出しは長さと観測の等号の両方を保つ。ふつうの式の `List.at` の結果は `listAt` に関係付けられない。これらの内部の名前は述語に書かない。ふつうの式では `List.at` を書き、リストはパターンで照合する。レコードの欄の頂上の篩は前の欄だけを参照できる。後の欄は E0343、前の欄への入れ子の参照は E0480 である。
 
@@ -164,7 +164,7 @@ Benitoite は、静的に型付けされる関数型のスクリプト言語で�
 ふつうの式の `div`・`mod` の定数の除数は、整数リテラル・括弧・単項の `-`・`+`・`-`・定数の `div`・`mod` を畳むが、`2 * 3` のような積は畳まない。`x mod (1 + 5)` は `x mod 6` と同じに扱い、`x mod (2 * 3)` は畳まない。
 
 ```benitoite check
-function needPositive(n: Integer{v | 0 < v}) -> Unit
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 
@@ -184,7 +184,7 @@ E0474（示せない）では、その注記（要求された条件、位置、
 関数の引数として直接渡した `if` や `match` は、見える候補の述語を戻る枝がすべて示すとき、注釈なしで篩付きの合流の型を受け取る:
 
 ```benitoite check
-function needPositive(n: Integer{v | 0 < v}) -> Unit
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 
@@ -204,7 +204,7 @@ end function
 本体が通常の検査で通らないとき、呼び出しの型引数と注釈の無いラムダの引数に、その位置で見える候補の述語を署名も含めた値の流れで絞り、篩型を推論できる:
 
 ```benitoite check
-function sumPositive(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
+function sumPositive(xs: List[refinement(v: Integer) where 0 < v]) -> refinement(v: Integer) where 0 <= v
   return List.fold(xs: xs, initial: 0,
     f: lambda(acc, value) return acc + value end lambda)
 end function
@@ -217,12 +217,12 @@ end function
 `needSmall(n: 3)` のような無関係な行は `v <= 10` を候補にしない。次は注釈が無ければ E0474 になり、値に注釈を書くと通る:
 
 ```benitoite check
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+function f(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   needSmall(n: 3)
-  bind r: Integer{v | 0 <= v and v <= 10} <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  bind r: refinement(v: Integer) where 0 <= v and v <= 10 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
 end function
 function main() -> Unit

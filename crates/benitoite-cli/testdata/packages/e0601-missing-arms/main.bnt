@@ -85,7 +85,7 @@ function integers(n: Integer) -> String
   end match
 end function
 
-function month(n: Integer{v | 1 <= v and v <= 12}) -> String
+function month(n: refinement(v: Integer) where 1 <= v and v <= 12) -> String
   return match n with
     case 1..6 -> "first half"
     case 9 -> "september"

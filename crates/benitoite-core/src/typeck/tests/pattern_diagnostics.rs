@@ -134,7 +134,7 @@ fn e0482_literal_reasons_positions_helps_and_edits() {
     assert!(diags[0].helps[0].edits.is_empty());
 
     let size = format!(
-        "type P = String{{s | String.matches(text: s, pattern: \"{}\")}}\n",
+        "type P = refinement(s: String) where String.matches(text: s, pattern: \"{}\")\n",
         "a".repeat(usize::try_from(SIZE_LIMIT).unwrap() + 1)
     );
     let (_, diagnostics) = check(&size);
@@ -143,7 +143,7 @@ fn e0482_literal_reasons_positions_helps_and_edits() {
     assert!(diags[0].message.contains(&SIZE_LIMIT.to_string()));
 
     let depth = format!(
-        "type P = String{{s | String.matches(text: s, pattern: \"{}a{}\")}}\n",
+        "type P = refinement(s: String) where String.matches(text: s, pattern: \"{}a{}\")\n",
         "(".repeat(DEPTH_LIMIT + 1),
         ")".repeat(DEPTH_LIMIT + 1),
     );
@@ -153,7 +153,7 @@ fn e0482_literal_reasons_positions_helps_and_edits() {
     assert!(diags[0].message.contains(&DEPTH_LIMIT.to_string()));
 
     let repeat = format!(
-        "type P = String{{s | String.matches(text: s, pattern: \"a{{{}}}\")}}\n",
+        "type P = refinement(s: String) where String.matches(text: s, pattern: \"a{{{}}}\")\n",
         REPEAT_LIMIT + 1
     );
     let (_, diagnostics) = check(&repeat);
@@ -207,7 +207,7 @@ fn e0482_constant_origins_and_omission() {
 
 #[test]
 fn e0482_type_predicate_literals_and_constants() {
-    let literal = "type P = String{s | String.matches(text: s, pattern: \"[\")}\n";
+    let literal = "type P = refinement(s: String) where String.matches(text: s, pattern: \"[\")\n";
     let (load, diagnostics) = check(literal);
     let diags = e0482(&diagnostics);
     assert_eq!(diags.len(), 1, "{diagnostics:#?}");
@@ -217,8 +217,7 @@ fn e0482_type_predicate_literals_and_constants() {
     );
     assert_eq!(diags[0].primary.as_ref().unwrap().text, "invalid pattern");
 
-    let constant =
-        "const k: String = \"[\"\ntype P = String{s | String.matches(text: s, pattern: k)}\n";
+    let constant = "const k: String = \"[\"\ntype P = refinement(s: String) where String.matches(text: s, pattern: k)\n";
     let (load, diagnostics) = check(constant);
     let diags = e0482(&diagnostics);
     assert_eq!(diags.len(), 1, "{diagnostics:#?}");
@@ -229,15 +228,15 @@ fn e0482_type_predicate_literals_and_constants() {
     assert_eq!(diags[0].secondary.len(), 1);
     assert_eq!(source_at(&load, diags[0].secondary[0].span), "k");
 
-    let is_pattern_literal = "type P = String{s | String.isPattern(\"[\")}\n";
+    let is_pattern_literal = "type P = refinement(s: String) where String.isPattern(\"[\")\n";
     let (_, diagnostics) = check(is_pattern_literal);
     assert!(e0482(&diagnostics).is_empty(), "{diagnostics:#?}");
 
-    let variable = "type P = String{s | String.isPattern(s)}\n";
+    let variable = "type P = refinement(s: String) where String.isPattern(s)\n";
     let (_, diagnostics) = check(variable);
     assert!(errors(&diagnostics).is_empty(), "{diagnostics:#?}");
 
-    let invalid_constant = "const bad: String = \"${127s8 + 1s8}\"\ntype P = String{s | String.matches(text: s, pattern: bad)}\n";
+    let invalid_constant = "const bad: String = \"${127s8 + 1s8}\"\ntype P = refinement(s: String) where String.matches(text: s, pattern: bad)\n";
     let (_, diagnostics) = check(invalid_constant);
     assert!(
         errors(&diagnostics)
@@ -255,7 +254,7 @@ fn e0482_type_predicate_literals_and_constants() {
             level - 1
         ));
     }
-    budget.push_str("type P = String{s | String.matches(text: s, pattern: c25)}\n");
+    budget.push_str("type P = refinement(s: String) where String.matches(text: s, pattern: c25)\n");
     let (_, diagnostics) = check(&budget);
     assert!(
         errors(&diagnostics)
@@ -269,29 +268,29 @@ fn e0482_type_predicate_literals_and_constants() {
 #[test]
 fn type_predicates_accept_proven_variable_patterns() {
     let source = r#"
-function f(p: String{v | String.isPattern(v)}, s: String{t | String.matches(text: t, pattern: p)}) -> Unit
+function f(p: refinement(v: String) where String.isPattern(v), s: refinement(t: String) where String.matches(text: t, pattern: p)) -> Unit
   ()
 end function
 
-function transform(p: String{v | String.isPattern(v)}, s: String{t | String.matches(text: t, pattern: p)}) -> String{t | String.matches(text: t, pattern: p)}
+function transform(p: refinement(v: String) where String.isPattern(v), s: refinement(t: String) where String.matches(text: t, pattern: p)) -> refinement(t: String) where String.matches(text: t, pattern: p)
   return s
 end function
 
-type AliasPattern(p: String{v | String.isPattern(v)}) = String{s | String.matches(text: s, pattern: p)}
+type AliasPattern(p: refinement(v: String) where String.isPattern(v)) = refinement(s: String) where String.matches(text: s, pattern: p)
 
-type SameBinder = String{p | String.isPattern(p) and String.matches(text: "a", pattern: p)}
+type SameBinder = refinement(p: String) where String.isPattern(p) and String.matches(text: "a", pattern: p)
 
-type FnType = function(p: String{v | String.isPattern(v)}, s: String{t | String.matches(text: t, pattern: p)}) -> Unit
+type FnType = function(p: refinement(v: String) where String.isPattern(v), s: refinement(t: String) where String.matches(text: t, pattern: p)) -> Unit
 
 record Pair
-  first: String{p | String.isPattern(p)}
-  second: String{s | String.matches(text: s, pattern: first)}
+  first: refinement(p: String) where String.isPattern(p)
+  second: refinement(s: String) where String.matches(text: s, pattern: first)
 end record
 
 function branch(p: String, t: String) -> Unit
   if String.isPattern(p) then
     if String.matches(text: t, pattern: p) then
-      bind s: String{x | String.matches(text: x, pattern: p)} <- t
+      bind s: refinement(x: String) where String.matches(text: x, pattern: p) <- t
       ()
     else ()
     end if
@@ -303,7 +302,7 @@ function fromSource(source: String) -> Unit
   match String.parsePattern(source) with
     case Result.Ok(p) ->
       if String.matches(text: "a", pattern: p) then
-        bind s: String{t | String.matches(text: t, pattern: p)} <- "a"
+        bind s: refinement(t: String) where String.matches(text: t, pattern: p) <- "a"
         ()
       else ()
       end if
@@ -323,24 +322,24 @@ end function
 #[test]
 fn type_predicates_reject_unproved_variable_patterns() {
     let cases = [
-        r#"function f(p: String, s: String{t | String.matches(text: t, pattern: p)}) -> Unit
+        r#"function f(p: String, s: refinement(t: String) where String.matches(text: t, pattern: p)) -> Unit
   ()
 end function
 "#,
-        r#"type P = String{p | String.matches(text: "a", pattern: p) and String.isPattern(p)}
+        r#"type P = refinement(p: String) where String.matches(text: "a", pattern: p) and String.isPattern(p)
 "#,
-        r#"type P = String{p | String.isPattern(p) or String.matches(text: "a", pattern: p)}
+        r#"type P = refinement(p: String) where String.isPattern(p) or String.matches(text: "a", pattern: p)
 "#,
         r#"function f(p: String, q: String) -> Unit
   if String.isPattern(p) then
     ()
   else
-    bind s: String{t | String.matches(text: t, pattern: p)} <- q
+    bind s: refinement(t: String) where String.matches(text: t, pattern: p) <- q
     ()
   end if
 end function
 "#,
-        r#"function f(p: String{v | String.isPattern(v)}, q: String, s: String{t | String.matches(text: t, pattern: q)}) -> Unit
+        r#"function f(p: refinement(v: String) where String.isPattern(v), q: String, s: refinement(t: String) where String.matches(text: t, pattern: q)) -> Unit
   ()
 end function
 "#,
@@ -396,7 +395,7 @@ fn ordinary_pattern_obligations_use_e0482_only_for_pattern_goals() {
     assert_eq!(diags[0].secondary.len(), 1);
     assert_eq!(source_at(&load, diags[0].secondary[0].span), "bad");
 
-    let late = "type Pattern = String{p | String.isPattern(p)}\nconst plain: String = \"[0-9]+\"\nfunction many(ps: List[Pattern]) -> Unit\n  ()\nend function\nfunction use() -> Unit\n  many(ps: [plain])\n  ()\nend function\n";
+    let late = "type Pattern = refinement(p: String) where String.isPattern(p)\nconst plain: String = \"[0-9]+\"\nfunction many(ps: List[Pattern]) -> Unit\n  ()\nend function\nfunction use() -> Unit\n  many(ps: [plain])\n  ()\nend function\n";
     let (load, diagnostics) = check(late);
     let diags = e0482(&diagnostics);
     assert_eq!(diags.len(), 1, "{diagnostics:#?}");
@@ -416,7 +415,7 @@ fn ordinary_pattern_obligations_use_e0482_only_for_pattern_goals() {
             .any(|help| help.message.contains("as the constant's type"))
     );
 
-    let mixed = "function need(s: String{p | String.isPattern(p) and String.characterCount(p) < 10}) -> Unit\n  ()\nend function\nfunction use() -> Unit\n  need(s: \"[\")\n  ()\nend function\n";
+    let mixed = "function need(s: refinement(p: String) where String.isPattern(p) and String.characterCount(p) < 10) -> Unit\n  ()\nend function\nfunction use() -> Unit\n  need(s: \"[\")\n  ()\nend function\n";
     let (_, diagnostics) = check(mixed);
     assert!(e0482(&diagnostics).is_empty(), "{diagnostics:#?}");
     assert!(
@@ -549,7 +548,7 @@ fn exhausted_pattern_obligations_report_invalid_constants_as_e0482() {
         "{diagnostics:#?}"
     );
 
-    let refined_argument = "@proofSteps(100)\nfunction probe(p: String{v | String.isPattern(v)}) -> Boolean\n  return String.matches(text: \"a\", pattern: p)\nend function\n";
+    let refined_argument = "@proofSteps(100)\nfunction probe(p: refinement(v: String) where String.isPattern(v)) -> Boolean\n  return String.matches(text: \"a\", pattern: p)\nend function\n";
     let (_, diagnostics) = check(refined_argument);
     assert_eq!(
         error_codes(&diagnostics),
@@ -578,122 +577,122 @@ fn body_annotation_positions_agree_between_annotated_and_plain_forms() {
     let table = [
         (
             "ok_if",
-            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if String.isPattern(p) then\n    if String.matches(text: t, pattern: p) then\n      bind s: String{x | String.matches(text: x, pattern: p)} <- t\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if String.isPattern(p) then\n    if String.matches(text: t, pattern: p) then\n      bind s: refinement(x: String) where String.matches(text: x, pattern: p) <- t\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if String.isPattern(p) then\n    if String.matches(text: t, pattern: p) then\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             true,
         ),
         (
             "ok_if_and",
-            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if String.isPattern(p) and n > 0 then\n    if String.matches(text: t, pattern: p) then\n      bind s: String{x | String.matches(text: x, pattern: p)} <- t\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if String.isPattern(p) and n > 0 then\n    if String.matches(text: t, pattern: p) then\n      bind s: refinement(x: String) where String.matches(text: x, pattern: p) <- t\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if String.isPattern(p) and n > 0 then\n    if String.matches(text: t, pattern: p) then\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             true,
         ),
         (
             "ok_if_and_r",
-            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if n > 0 and String.isPattern(p) then\n    if String.matches(text: t, pattern: p) then\n      bind s: String{x | String.matches(text: x, pattern: p)} <- t\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if n > 0 and String.isPattern(p) then\n    if String.matches(text: t, pattern: p) then\n      bind s: refinement(x: String) where String.matches(text: x, pattern: p) <- t\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if n > 0 and String.isPattern(p) then\n    if String.matches(text: t, pattern: p) then\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             true,
         ),
         (
             "ok_if_paren",
-            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if (String.isPattern(p)) then\n    if String.matches(text: t, pattern: p) then\n      bind s: String{x | String.matches(text: x, pattern: p)} <- t\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if (String.isPattern(p)) then\n    if String.matches(text: t, pattern: p) then\n      bind s: refinement(x: String) where String.matches(text: x, pattern: p) <- t\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if (String.isPattern(p)) then\n    if String.matches(text: t, pattern: p) then\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             true,
         ),
         (
             "ok_elseif",
-            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if n < 0 then\n    ()\n  else if String.isPattern(p) then\n    if String.matches(text: t, pattern: p) then\n      bind s: String{x | String.matches(text: x, pattern: p)} <- t\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if n < 0 then\n    ()\n  else if String.isPattern(p) then\n    if String.matches(text: t, pattern: p) then\n      bind s: refinement(x: String) where String.matches(text: x, pattern: p) <- t\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if n < 0 then\n    ()\n  else if String.isPattern(p) then\n    if String.matches(text: t, pattern: p) then\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             true,
         ),
         (
             "ok_pipe",
-            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if p |> String.isPattern then\n    if String.matches(text: t, pattern: p) then\n      bind s: String{x | String.matches(text: x, pattern: p)} <- t\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if p |> String.isPattern then\n    if String.matches(text: t, pattern: p) then\n      bind s: refinement(x: String) where String.matches(text: x, pattern: p) <- t\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if p |> String.isPattern then\n    if String.matches(text: t, pattern: p) then\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             true,
         ),
         (
             "ok_matches_fact",
-            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if String.isPattern(p) and String.matches(text: t, pattern: p) then\n    bind s: String{x | String.matches(text: x, pattern: p)} <- t\n    ()\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if String.isPattern(p) and String.matches(text: t, pattern: p) then\n    bind s: refinement(x: String) where String.matches(text: x, pattern: p) <- t\n    ()\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if String.isPattern(p) and String.matches(text: t, pattern: p) then\n    ()\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             true,
         ),
         (
             "ok_bind_bool",
-            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  bind ok <- String.isPattern(p)\n  if ok then\n    if String.matches(text: t, pattern: p) then\n      bind s: String{x | String.matches(text: x, pattern: p)} <- t\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  bind ok <- String.isPattern(p)\n  if ok then\n    if String.matches(text: t, pattern: p) then\n      bind s: refinement(x: String) where String.matches(text: x, pattern: p) <- t\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  bind ok <- String.isPattern(p)\n  if ok then\n    if String.matches(text: t, pattern: p) then\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             true,
         ),
         (
             "ok_bind_alias",
-            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if String.isPattern(p) then\n    bind q <- p\n    if String.matches(text: t, pattern: q) then\n      bind s: String{x | String.matches(text: x, pattern: q)} <- t\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if String.isPattern(p) then\n    bind q <- p\n    if String.matches(text: t, pattern: q) then\n      bind s: refinement(x: String) where String.matches(text: x, pattern: q) <- t\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if String.isPattern(p) then\n    bind q <- p\n    if String.matches(text: t, pattern: q) then\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             true,
         ),
         (
             "ok_bind_annot",
-            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if String.isPattern(p) then\n    bind q: String{v | String.isPattern(v)} <- p\n    if String.matches(text: t, pattern: q) then\n      bind s: String{x | String.matches(text: x, pattern: q)} <- t\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
-            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if String.isPattern(p) then\n    bind q: String{v | String.isPattern(v)} <- p\n    if String.matches(text: t, pattern: q) then\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if String.isPattern(p) then\n    bind q: refinement(v: String) where String.isPattern(v) <- p\n    if String.matches(text: t, pattern: q) then\n      bind s: refinement(x: String) where String.matches(text: x, pattern: q) <- t\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if String.isPattern(p) then\n    bind q: refinement(v: String) where String.isPattern(v) <- p\n    if String.matches(text: t, pattern: q) then\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             true,
         ),
         (
             "ok_guard",
-            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  match n with\n    case k if String.isPattern(p) ->\n      if String.matches(text: t, pattern: p) then\n        bind s: String{x | String.matches(text: x, pattern: p)} <- t\n        ()\n      else ()\n      end if\n    case _ -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  match n with\n    case k if String.isPattern(p) ->\n      if String.matches(text: t, pattern: p) then\n        bind s: refinement(x: String) where String.matches(text: x, pattern: p) <- t\n        ()\n      else ()\n      end if\n    case _ -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  match n with\n    case k if String.isPattern(p) ->\n      if String.matches(text: t, pattern: p) then\n        ()\n      else ()\n      end if\n    case _ -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             true,
         ),
         (
             "ok_list",
-            "function f(ps: List[String{v | String.isPattern(v)}], t: String) -> Unit\n  match ps with\n    case [p, ..rest] ->\n      if String.matches(text: t, pattern: p) then\n        bind s: String{x | String.matches(text: x, pattern: p)} <- t\n        ()\n      else ()\n      end if\n    case _ -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
-            "function f(ps: List[String{v | String.isPattern(v)}], t: String) -> Unit\n  match ps with\n    case [p, ..rest] ->\n      if String.matches(text: t, pattern: p) then\n        ()\n      else ()\n      end if\n    case _ -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(ps: List[refinement(v: String) where String.isPattern(v)], t: String) -> Unit\n  match ps with\n    case [p, ..rest] ->\n      if String.matches(text: t, pattern: p) then\n        bind s: refinement(x: String) where String.matches(text: x, pattern: p) <- t\n        ()\n      else ()\n      end if\n    case _ -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(ps: List[refinement(v: String) where String.isPattern(v)], t: String) -> Unit\n  match ps with\n    case [p, ..rest] ->\n      if String.matches(text: t, pattern: p) then\n        ()\n      else ()\n      end if\n    case _ -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             true,
         ),
         (
             "ok_fnresult",
-            "function g() -> String{v | String.isPattern(v)}\n  return \"a\"\nend function\nfunction f(t: String) -> Unit\n  bind p <- g()\n  if String.matches(text: t, pattern: p) then\n    bind s: String{x | String.matches(text: x, pattern: p)} <- t\n    ()\n  else ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
-            "function g() -> String{v | String.isPattern(v)}\n  return \"a\"\nend function\nfunction f(t: String) -> Unit\n  bind p <- g()\n  if String.matches(text: t, pattern: p) then\n    ()\n  else ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function g() -> refinement(v: String) where String.isPattern(v)\n  return \"a\"\nend function\nfunction f(t: String) -> Unit\n  bind p <- g()\n  if String.matches(text: t, pattern: p) then\n    bind s: refinement(x: String) where String.matches(text: x, pattern: p) <- t\n    ()\n  else ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function g() -> refinement(v: String) where String.isPattern(v)\n  return \"a\"\nend function\nfunction f(t: String) -> Unit\n  bind p <- g()\n  if String.matches(text: t, pattern: p) then\n    ()\n  else ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             true,
         ),
         (
             "ok_parse",
-            "function f(a: String, t: String) -> Unit\n  match String.parsePattern(a) with\n    case Result.Ok(p) ->\n      if String.matches(text: t, pattern: p) then\n        bind s: String{x | String.matches(text: x, pattern: p)} <- t\n        ()\n      else ()\n      end if\n    case Result.Error(_) -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(a: String, t: String) -> Unit\n  match String.parsePattern(a) with\n    case Result.Ok(p) ->\n      if String.matches(text: t, pattern: p) then\n        bind s: refinement(x: String) where String.matches(text: x, pattern: p) <- t\n        ()\n      else ()\n      end if\n    case Result.Error(_) -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             "function f(a: String, t: String) -> Unit\n  match String.parsePattern(a) with\n    case Result.Ok(p) ->\n      if String.matches(text: t, pattern: p) then\n        ()\n      else ()\n      end if\n    case Result.Error(_) -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             true,
         ),
         (
             "ok_parse_try",
-            "function f(a: String, t: String) -> Result[Unit, String.PatternError]\n  bind p <- try String.parsePattern(a)\n  if String.matches(text: t, pattern: p) then\n    bind s: String{x | String.matches(text: x, pattern: p)} <- t\n    ()\n  else ()\n  end if\n  return Result.Ok(())\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(a: String, t: String) -> Result[Unit, String.PatternError]\n  bind p <- try String.parsePattern(a)\n  if String.matches(text: t, pattern: p) then\n    bind s: refinement(x: String) where String.matches(text: x, pattern: p) <- t\n    ()\n  else ()\n  end if\n  return Result.Ok(())\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             "function f(a: String, t: String) -> Result[Unit, String.PatternError]\n  bind p <- try String.parsePattern(a)\n  if String.matches(text: t, pattern: p) then\n    ()\n  else ()\n  end if\n  return Result.Ok(())\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             true,
         ),
         (
             "ok_lambda",
-            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if String.isPattern(p) then\n    bind g <- lambda(u: String)\n      if String.matches(text: u, pattern: p) then\n        bind s: String{x | String.matches(text: x, pattern: p)} <- u\n        ()\n      else ()\n      end if\n    end lambda\n    g(t)\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if String.isPattern(p) then\n    bind g <- lambda(u: String)\n      if String.matches(text: u, pattern: p) then\n        bind s: refinement(x: String) where String.matches(text: x, pattern: p) <- u\n        ()\n      else ()\n      end if\n    end lambda\n    g(t)\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if String.isPattern(p) then\n    bind g <- lambda(u: String)\n      if String.matches(text: u, pattern: p) then\n        ()\n      else ()\n      end if\n    end lambda\n    g(t)\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             true,
         ),
         (
             "ok_return",
-            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if not String.isPattern(p) then\n    return ()\n  end if\n  if String.matches(text: t, pattern: p) then\n    bind s: String{x | String.matches(text: x, pattern: p)} <- t\n    ()\n  else ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if not String.isPattern(p) then\n    return ()\n  end if\n  if String.matches(text: t, pattern: p) then\n    bind s: refinement(x: String) where String.matches(text: x, pattern: p) <- t\n    ()\n  else ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if not String.isPattern(p) then\n    return ()\n  end if\n  if String.matches(text: t, pattern: p) then\n    ()\n  else ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             false,
         ),
         (
             "ok_return_or",
-            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if not String.isPattern(p) or n < 0 then\n    return ()\n  end if\n  if String.matches(text: t, pattern: p) then\n    bind s: String{x | String.matches(text: x, pattern: p)} <- t\n    ()\n  else ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if not String.isPattern(p) or n < 0 then\n    return ()\n  end if\n  if String.matches(text: t, pattern: p) then\n    bind s: refinement(x: String) where String.matches(text: x, pattern: p) <- t\n    ()\n  else ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if not String.isPattern(p) or n < 0 then\n    return ()\n  end if\n  if String.matches(text: t, pattern: p) then\n    ()\n  else ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             false,
         ),
         (
             "ok_if_eq_true",
-            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if String.isPattern(p) = true then\n    if String.matches(text: t, pattern: p) then\n      bind s: String{x | String.matches(text: x, pattern: p)} <- t\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if String.isPattern(p) = true then\n    if String.matches(text: t, pattern: p) then\n      bind s: refinement(x: String) where String.matches(text: x, pattern: p) <- t\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             "function f(p: String, t: String, n: Integer, b: Boolean) -> Unit\n  if String.isPattern(p) = true then\n    if String.matches(text: t, pattern: p) then\n      ()\n    else ()\n    end if\n  else\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             false,
         ),
         (
             "ok_record_field",
-            "record R\n  pat: String{v | String.isPattern(v)}\nend record\nfunction f(r: R, t: String) -> Unit\n  bind p <- R.pat(r)\n  if String.matches(text: t, pattern: p) then\n    bind s: String{x | String.matches(text: x, pattern: p)} <- t\n    ()\n  else ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
-            "record R\n  pat: String{v | String.isPattern(v)}\nend record\nfunction f(r: R, t: String) -> Unit\n  bind p <- R.pat(r)\n  if String.matches(text: t, pattern: p) then\n    ()\n  else ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "record R\n  pat: refinement(v: String) where String.isPattern(v)\nend record\nfunction f(r: R, t: String) -> Unit\n  bind p <- R.pat(r)\n  if String.matches(text: t, pattern: p) then\n    bind s: refinement(x: String) where String.matches(text: x, pattern: p) <- t\n    ()\n  else ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "record R\n  pat: refinement(v: String) where String.isPattern(v)\nend record\nfunction f(r: R, t: String) -> Unit\n  bind p <- R.pat(r)\n  if String.matches(text: t, pattern: p) then\n    ()\n  else ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             false,
         ),
     ];
@@ -782,7 +781,7 @@ fn error_codes(diagnostics: &[Diagnostic]) -> Vec<C> {
 
 #[test]
 fn body_annotation_is_checked_without_other_obligations() {
-    let source = "function f(p: String) -> Unit\n  bind _ <- lambda(x: String{y | String.matches(text: y, pattern: p)})\n    ()\n  end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let source = "function f(p: String) -> Unit\n  bind _ <- lambda(x: refinement(y: String) where String.matches(text: y, pattern: p))\n    ()\n  end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n";
     let (load, resolved, mut out, diagnostics) = check_files(&[("main.bnt", source)], false);
     crate::typeck::test_support::retain_user_refinements(&load.modules, &resolved, &mut out);
     assert!(
@@ -796,12 +795,12 @@ fn body_annotation_is_checked_without_other_obligations() {
 #[test]
 fn match_bound_integer_annotations_are_accepted_and_wrong_values_rejected() {
     for source in [
-        "function f(a: Option[Integer]) -> Unit\n  match a with\n    case Option.Some(n) ->\n      bind x: Integer{v | v = n} <- n\n      ()\n    case Option.None -> ()\n  end match\nend function\n",
-        "function g() -> Result[Integer, String]\n  return Result.Ok(1)\nend function\nfunction f() -> Unit\n  match g() with\n    case Result.Ok(n) ->\n      bind x: Integer{v | v = n} <- n\n      ()\n    case Result.Error(_) -> ()\n  end match\nend function\n",
-        "function f(xs: List[Integer]) -> Unit\n  match xs with\n    case [n, ..rest] ->\n      bind x: Integer{v | v = n} <- n\n      ()\n    case _ -> ()\n  end match\nend function\n",
-        "function f(a: Option[Option[Integer]]) -> Unit\n  match a with\n    case Option.Some(Option.Some(n)) ->\n      bind x: Integer{v | v = n} <- n\n      ()\n    case _ -> ()\n  end match\nend function\n",
-        "function g() -> Result[Integer, String]\n  return Result.Ok(1)\nend function\nfunction f() -> Result[Unit, String]\n  bind n <- try g()\n  bind x: Integer{v | v = n} <- n\n  return Result.Ok(())\nend function\n",
-        "function f() -> Unit\n  match Option.Some(1) with\n    case Option.Some(n) ->\n      bind x: Integer{v | v = n} <- n\n      ()\n    case Option.None -> ()\n  end match\nend function\n",
+        "function f(a: Option[Integer]) -> Unit\n  match a with\n    case Option.Some(n) ->\n      bind x: refinement(v: Integer) where v = n <- n\n      ()\n    case Option.None -> ()\n  end match\nend function\n",
+        "function g() -> Result[Integer, String]\n  return Result.Ok(1)\nend function\nfunction f() -> Unit\n  match g() with\n    case Result.Ok(n) ->\n      bind x: refinement(v: Integer) where v = n <- n\n      ()\n    case Result.Error(_) -> ()\n  end match\nend function\n",
+        "function f(xs: List[Integer]) -> Unit\n  match xs with\n    case [n, ..rest] ->\n      bind x: refinement(v: Integer) where v = n <- n\n      ()\n    case _ -> ()\n  end match\nend function\n",
+        "function f(a: Option[Option[Integer]]) -> Unit\n  match a with\n    case Option.Some(Option.Some(n)) ->\n      bind x: refinement(v: Integer) where v = n <- n\n      ()\n    case _ -> ()\n  end match\nend function\n",
+        "function g() -> Result[Integer, String]\n  return Result.Ok(1)\nend function\nfunction f() -> Result[Unit, String]\n  bind n <- try g()\n  bind x: refinement(v: Integer) where v = n <- n\n  return Result.Ok(())\nend function\n",
+        "function f() -> Unit\n  match Option.Some(1) with\n    case Option.Some(n) ->\n      bind x: refinement(v: Integer) where v = n <- n\n      ()\n    case Option.None -> ()\n  end match\nend function\n",
     ] {
         let (_, diagnostics) = check(source);
         assert!(
@@ -809,7 +808,7 @@ fn match_bound_integer_annotations_are_accepted_and_wrong_values_rejected() {
             "{source}\n{diagnostics:#?}"
         );
     }
-    let wrong = "function f(a: Option[Integer]) -> Unit\n  match a with\n    case Option.Some(n) ->\n      bind x: Integer{v | v = n} <- 5\n      ()\n    case _ -> ()\n  end match\nend function\n";
+    let wrong = "function f(a: Option[Integer]) -> Unit\n  match a with\n    case Option.Some(n) ->\n      bind x: refinement(v: Integer) where v = n <- 5\n      ()\n    case _ -> ()\n  end match\nend function\n";
     let (_, diagnostics) = check(wrong);
     assert_eq!(
         error_codes(&diagnostics),
@@ -940,7 +939,7 @@ fn interpolated_pattern_expression_is_evaluated_after_hoisting() {
 
 #[test]
 fn untyped_lambda_argument_in_predicate_is_e0469() {
-    let source = "function f() -> Unit\n  bind g <- lambda(n)\n    bind a: String{x | String.matches(text: x, pattern: n)} <- \"a\"\n    bind b: String{x | String.isPattern(n)} <- \"a\"\n    bind c: String{x | String.charactersIn(text: n, minimum: '0', maximum: '9')} <- \"1\"\n    ()\n  end lambda\n  g(1)\n  ()\nend function\n";
+    let source = "function f() -> Unit\n  bind g <- lambda(n)\n    bind a: refinement(x: String) where String.matches(text: x, pattern: n) <- \"a\"\n    bind b: refinement(x: String) where String.isPattern(n) <- \"a\"\n    bind c: refinement(x: String) where String.charactersIn(text: n, minimum: '0', maximum: '9') <- \"1\"\n    ()\n  end lambda\n  g(1)\n  ()\nend function\n";
     let (_, diagnostics) = check(source);
     let codes = error_codes(&diagnostics);
     assert_eq!(
@@ -990,14 +989,14 @@ fn nested_quantifier_edits_ignore_escapes_and_character_classes() {
 
 #[test]
 fn known_invalid_patterns_are_e0482_before_proof_regardless_of_facts() {
-    let contradictory = "function f(n: Integer{v | v < 0 and 0 <= v}, s: String) -> Boolean\n  return String.matches(text: s, pattern: \"a**\")\nend function\n";
+    let contradictory = "function f(n: refinement(v: Integer) where v < 0 and 0 <= v, s: String) -> Boolean\n  return String.matches(text: s, pattern: \"a**\")\nend function\n";
     let cases = [
         contradictory.to_string(),
-        "const bad: String = \"a**\"\nfunction f(n: Integer{v | v < 0 and 0 <= v}, s: String) -> Boolean\n  return String.matches(text: s, pattern: bad)\nend function\n".to_string(),
-        "function f(n: Integer{v | v < 0 and 0 <= v}, s: String) -> Boolean\n  return String.matches(text: s, pattern: \"a*\" + \"*\")\nend function\n".to_string(),
-        "function f(n: Integer{v | v < 0 and 0 <= v}, s: String) -> Boolean\n  return String.matches(text: s, pattern: \"${\"a*\"}*\")\nend function\n".to_string(),
+        "const bad: String = \"a**\"\nfunction f(n: refinement(v: Integer) where v < 0 and 0 <= v, s: String) -> Boolean\n  return String.matches(text: s, pattern: bad)\nend function\n".to_string(),
+        "function f(n: refinement(v: Integer) where v < 0 and 0 <= v, s: String) -> Boolean\n  return String.matches(text: s, pattern: \"a*\" + \"*\")\nend function\n".to_string(),
+        "function f(n: refinement(v: Integer) where v < 0 and 0 <= v, s: String) -> Boolean\n  return String.matches(text: s, pattern: \"${\"a*\"}*\")\nend function\n".to_string(),
         "function f(s: String) -> Boolean\n  return String.matches(text: s, pattern: \"a**\")\nend function\n".to_string(),
-        "@proofSteps(1)\nfunction f(n: Integer{v | v < 0 and 0 <= v}, s: String) -> Boolean\n  return String.matches(text: s, pattern: \"a**\")\nend function\n".to_string(),
+        "@proofSteps(1)\nfunction f(n: refinement(v: Integer) where v < 0 and 0 <= v, s: String) -> Boolean\n  return String.matches(text: s, pattern: \"a**\")\nend function\n".to_string(),
     ];
     for (index, source) in cases.iter().enumerate() {
         let (_, diagnostics) = check(source);

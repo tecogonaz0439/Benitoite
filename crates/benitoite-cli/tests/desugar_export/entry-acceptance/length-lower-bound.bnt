@@ -1,7 +1,7 @@
-function need(xs: List[Integer], g: function(x: Integer{v | List.length(xs) < v}) -> Unit) -> Unit
+function need(xs: List[Integer], g: function(x: refinement(v: Integer) where List.length(xs) < v) -> Unit) -> Unit
  ()
 end function
-function h(x: Integer{v | 3 < v}) -> Unit
+function h(x: refinement(v: Integer) where 3 < v) -> Unit
  ()
 end function
 function main() -> Unit

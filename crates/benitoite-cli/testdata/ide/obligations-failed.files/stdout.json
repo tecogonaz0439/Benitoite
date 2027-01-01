@@ -25,14 +25,14 @@
         "end": {
           "column": 23,
           "line": 6,
-          "offset": 135
+          "offset": 151
         },
         "file": "main.bnt",
         "label": "",
         "start": {
           "column": 18,
           "line": 6,
-          "offset": 130
+          "offset": 146
         }
       },
       "secondary": [],
@@ -62,14 +62,14 @@
         "end": {
           "column": 27,
           "line": 10,
-          "offset": 238
+          "offset": 270
         },
         "file": "main.bnt",
         "label": "",
         "start": {
           "column": 18,
           "line": 10,
-          "offset": 229
+          "offset": 261
         }
       },
       "secondary": [],
@@ -100,14 +100,14 @@
         "end": {
           "column": 25,
           "line": 14,
-          "offset": 341
+          "offset": 389
         },
         "file": "main.bnt",
         "label": "",
         "start": {
           "column": 18,
           "line": 14,
-          "offset": 334
+          "offset": 382
         }
       },
       "secondary": [],
@@ -119,36 +119,36 @@
       "kind": "check",
       "message": "function parameter names do not match",
       "notes": [
-        "expected `function(x: Integer{v | 0 <= v}) -> Integer`, found `function(y: Integer{v | 0 <= v}) -> Integer`",
+        "expected `function(x: refinement(v: Integer) where 0 <= v) -> Integer`, found `function(y: refinement(v: Integer) where 0 <= v) -> Integer`",
         "parameter 1: expected `x`, found `y`"
       ],
       "primary": {
         "end": {
           "column": 24,
           "line": 26,
-          "offset": 615
+          "offset": 711
         },
         "file": "main.bnt",
         "label": "",
         "start": {
           "column": 19,
           "line": 26,
-          "offset": 610
+          "offset": 706
         }
       },
       "secondary": [
         {
           "end": {
-            "column": 62,
+            "column": 78,
             "line": 17,
-            "offset": 418
+            "offset": 482
           },
           "file": "main.bnt",
           "label": "",
           "start": {
             "column": 19,
             "line": 17,
-            "offset": 375
+            "offset": 423
           }
         }
       ],
@@ -180,14 +180,14 @@
         "end": {
           "column": 23,
           "line": 31,
-          "offset": 760
+          "offset": 904
         },
         "file": "main.bnt",
         "label": "",
         "start": {
           "column": 10,
           "line": 31,
-          "offset": 747
+          "offset": 891
         }
       },
       "secondary": [
@@ -195,14 +195,14 @@
           "end": {
             "column": 14,
             "line": 29,
-            "offset": 650
+            "offset": 746
           },
           "file": "main.bnt",
           "label": "the limit comes from `@proofSteps` here",
           "start": {
             "column": 13,
             "line": 29,
-            "offset": 649
+            "offset": 745
           }
         }
       ],
@@ -236,14 +236,14 @@
         "end": {
           "column": 23,
           "line": 6,
-          "offset": 135
+          "offset": 151
         },
         "file": "main.bnt",
         "label": "",
         "start": {
           "column": 18,
           "line": 6,
-          "offset": 130
+          "offset": 146
         }
       },
       "position": "main.bnt:6:18",
@@ -275,14 +275,14 @@
         "end": {
           "column": 27,
           "line": 10,
-          "offset": 238
+          "offset": 270
         },
         "file": "main.bnt",
         "label": "",
         "start": {
           "column": 18,
           "line": 10,
-          "offset": 229
+          "offset": 261
         }
       },
       "position": "main.bnt:10:18",
@@ -302,14 +302,14 @@
         "end": {
           "column": 25,
           "line": 14,
-          "offset": 341
+          "offset": 389
         },
         "file": "main.bnt",
         "label": "",
         "start": {
           "column": 18,
           "line": 14,
-          "offset": 334
+          "offset": 382
         }
       },
       "position": "main.bnt:14:18",
@@ -326,18 +326,18 @@
         "end": {
           "column": 24,
           "line": 26,
-          "offset": 615
+          "offset": 711
         },
         "file": "main.bnt",
         "label": "",
         "start": {
           "column": 19,
           "line": 26,
-          "offset": 610
+          "offset": 706
         }
       },
       "position": "main.bnt:26:19",
-      "requires": "function(x: Integer{v | 0 <= v}) -> Integer",
+      "requires": "function(x: refinement(v: Integer) where 0 <= v) -> Integer",
       "variants": [],
       "verdict": null
     },
@@ -353,14 +353,14 @@
         "end": {
           "column": 23,
           "line": 31,
-          "offset": 760
+          "offset": 904
         },
         "file": "main.bnt",
         "label": "",
         "start": {
           "column": 10,
           "line": 31,
-          "offset": 747
+          "offset": 891
         }
       },
       "position": "main.bnt:31:10",

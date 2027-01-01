@@ -75,14 +75,14 @@
         "end": {
           "column": 29,
           "line": 8,
-          "offset": 154
+          "offset": 170
         },
         "file": "shop/Lib/Use.bnt",
         "label": "",
         "start": {
           "column": 18,
           "line": 8,
-          "offset": 143
+          "offset": 159
         }
       },
       "secondary": [],
@@ -132,14 +132,14 @@
         "end": {
           "column": 14,
           "line": 8,
-          "offset": 139
+          "offset": 155
         },
         "file": "shop/Lib/Use.bnt",
         "label": "",
         "start": {
           "column": 10,
           "line": 8,
-          "offset": 135
+          "offset": 151
         }
       },
       "position": "shop/Lib/Use.bnt:8:10",
@@ -177,7 +177,7 @@
       "opaque": false,
       "position": "shop/Lib/Use.bnt:3:10",
       "qualifiedName": "Lib.Use.need",
-      "signature": "function need(x: Integer{v | 0 <= v}) -> Integer",
+      "signature": "function need(x: refinement(v: Integer) where 0 <= v) -> Integer",
       "visibility": "private"
     }
   },

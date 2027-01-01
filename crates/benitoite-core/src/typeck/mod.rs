@@ -296,7 +296,7 @@ pub struct TypeckOutput {
         std::collections::HashMap<crate::base::NodeId, Ty>,
     >,
     /// else の無い if の真の枝が `return` で終わり、後ろの文へ偽の枝の事実 q を渡すときの、
-    /// その `return` の交換の型 `Unit{u | q}`（Lean の `E_IfOnlyFacts`・`B_SeqFacts`）。
+    /// その `return` の交換の型 `refinement(u: Unit) where q`（Lean の `E_IfOnlyFacts`・`B_SeqFacts`）。
     pub exit_return_types: NodeMap<Ty>,
     /// 式の型とは別に、右辺との関係を新たに加えた束縛型を束縛文のノードで持つ。
     pub(crate) related_binding_types: crate::base::NodeMap<crate::types::Ty>,

@@ -1,2 +1,2 @@
-Benitoite.List.at: public function at[T](xs: List[T], i: Integer{k | 0 <= k and k < List.length(xs)}) -> T    exact: _ = Integer
+Benitoite.List.at: public function at[T](xs: List[T], i: refinement(k: Integer) where 0 <= k and k < List.length(xs)) -> T    exact: _ = Integer
 Lib.Kit.first: public function first[T, U](a: T, b: U) -> T    instantiated, reordered: T = A, U = List[A], _ = A

@@ -613,7 +613,7 @@ has digits
 When the destination type is decided later, such as a list element, an unannotated constant cannot be used as a pattern even if its value is a valid pattern. Give the constant the refined type:
 
 ```benitoite error
-type Pattern = String{p | String.isPattern(p)}
+type Pattern = refinement(p: String) where String.isPattern(p)
 const plain: String = "[0-9]+"
 function many(ps: List[Pattern]) -> Unit
   ()
@@ -628,7 +628,7 @@ error[E0482]: invalid regular expression pattern: cannot prove that the pattern 
 ```
 
 ```benitoite check
-type Pattern = String{p | String.isPattern(p)}
+type Pattern = refinement(p: String) where String.isPattern(p)
 const pattern: Pattern = "[0-9]+"
 function many(ps: List[Pattern]) -> Unit
   ()

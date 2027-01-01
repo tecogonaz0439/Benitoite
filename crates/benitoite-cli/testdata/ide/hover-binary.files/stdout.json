@@ -26,9 +26,9 @@
         "position": "main.bnt:8:13",
         "syntax": "binary"
       },
-      "predicate": "value | value = a + d",
+      "predicate": "value = a + d",
       "symbol": null,
-      "type": "Integer{value | value = a + d}",
+      "type": "refinement(value: Integer) where value = a + d",
       "typeArguments": [],
       "typeKnown": true,
       "unknownKind": null

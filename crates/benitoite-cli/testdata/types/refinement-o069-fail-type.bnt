@@ -3,7 +3,7 @@ function apply(f: function() -> Unit uses Failure.Fail[Integer]) -> Unit uses Fa
   f()
 end function
 function run() -> Unit uses Failure.Fail[Integer]
-  bind g <- lambda() -> Unit uses Failure.Fail[Integer{v | v = 7}]
+  bind g <- lambda() -> Unit uses Failure.Fail[refinement(v: Integer) where v = 7]
     ()
   end lambda
   apply(f: g)

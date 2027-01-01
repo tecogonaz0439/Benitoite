@@ -1,4 +1,4 @@
-function f(v: Integer{r | String.isEmpty("a") = true}) -> Unit
+function f(v: refinement(r: Integer) where String.isEmpty("a") = true) -> Unit
   ()
 end function
 function main() -> Unit

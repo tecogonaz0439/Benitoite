@@ -86,7 +86,7 @@ mod tests {
 
     fn plan(pred: Pred) -> RefineCheckPlan {
         RefineCheckPlan {
-            expected: "Integer{x | 0 < x}".into(),
+            expected: "refinement(x: Integer) where 0 < x".into(),
             root: CheckId(1),
             nodes: vec![
                 CheckNode::Scalar(Sort::Integer),

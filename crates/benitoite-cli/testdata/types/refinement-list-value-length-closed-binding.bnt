@@ -1,5 +1,5 @@
 function probe() -> Unit
-  bind xs: List[Integer]{v | List.length(v) = 2} <- [1, 2]
+  bind xs: refinement(v: List[Integer]) where List.length(v) = 2 <- [1, 2]
   ()
 end function
 function main() -> Unit

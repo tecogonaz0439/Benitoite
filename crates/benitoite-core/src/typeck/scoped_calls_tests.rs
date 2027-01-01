@@ -2313,7 +2313,7 @@ end function"#,
  return Scope.checkPathInAt(bases: bases, pattern: path, path: path)
 end function
 function sample(bases: Scope.PathBases, path: String) -> Unit
- bind checked: Result[Scope.PathIn["/a/**"]{p | false}, Scope.ScopeError] <- make(bases: bases, path: path)
+ bind checked: Result[refinement(p: Scope.PathIn["/a/**"]) where false, Scope.ScopeError] <- make(bases: bases, path: path)
  return ()
 end function"#,
             C::E0474,

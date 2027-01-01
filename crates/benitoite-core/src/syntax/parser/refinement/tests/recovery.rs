@@ -1,7 +1,6 @@
 //! 篩型の新しい書き方の誤りの報告と回復の試験。誤りを一つの診断で報告し、後ろの値・本体・宣言を
 //! 読み続けることを、公開の parse の診断と構文木で確かめる。
 
-use super::super::LEGACY_BRACE_FORM;
 use super::{accepted, bound_lambda, user};
 use crate::diag::DiagCode;
 use crate::syntax::ast::{Expr, Item, LambdaEnding};
@@ -147,21 +146,18 @@ fn line_breaks_inside_a_refinement_are_reported() {
     );
 }
 
-// 古い形を外した後は、複数行・入れ子・補間を含む古い形を一つの E0263 にし、後の宣言を読む。
+// 複数行・入れ子・補間を含む古い形を一つの E0263 にし、後の宣言を読む。
 #[test]
 fn brace_forms_recover_into_the_next_declaration() {
     let out = user(
         "type A = List[Integer{a | 0 < a}]{xs |\n  0 < List.length(xs)\n}\ntype B = String{s | s <> \"${1}\"}\nfunction main() -> Unit\n  ()\nend function",
     );
-    if LEGACY_BRACE_FORM {
-        assert!(out.diagnostics.is_empty(), "{:?}", out.diagnostics);
-    } else {
-        assert!(
-            codes(&out).iter().all(|code| *code == DiagCode::E0263),
-            "{:?}",
-            out.diagnostics
-        );
-        assert_eq!(codes(&out).len(), 2, "{:?}", out.diagnostics);
-    }
+    assert!(
+        codes(&out).iter().all(|code| *code == DiagCode::E0263),
+        "{:?}",
+        out.diagnostics
+    );
+    // 古い形の一つに一つ（入れ子の内側と外側に一つずつ）。
+    assert_eq!(codes(&out).len(), 3, "{:?}", out.diagnostics);
     assert_eq!(out.module.decls.len(), 3, "{:?}", out.module);
 }

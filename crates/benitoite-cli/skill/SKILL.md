@@ -148,7 +148,7 @@ A script that passes `check` performs no built-in operation outside the `uses` o
 
 ## Refinement types
 
-A refinement type attaches a predicate to a type: `Integer{v | 0 <= v}`, `List[Integer{v | 0 < v}]`. The binder names the described value and can appear in parameter, return, field, type-argument, and annotation positions (but not as the target of an `implement` declaration); later parameters and results can refer to earlier parameters, and a type alias can take value arguments used in its predicate (`type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}`). See [Refinement types](https://github.com/tecogonaz0439/Benitoite/blob/v0.0.15/docs/reference/benitoite.md#refinement-types) in the language reference for the full rules and examples.
+A refinement type attaches a predicate to a type: `refinement(v: Integer) where 0 <= v`, `List[refinement(v: Integer) where 0 < v]`. The binder names the described value and can appear in parameter, return, field, type-argument, and annotation positions (but not as the target of an `implement` declaration); later parameters and results can refer to earlier parameters, and a type alias can take value arguments used in its predicate (`type Bounded(n: Integer) = refinement(i: Integer) where 0 <= i and i < n`). See [Refinement types](https://github.com/tecogonaz0439/Benitoite/blob/v0.0.15/docs/reference/benitoite.md#refinement-types) in the language reference for the full rules and examples.
 
 Write only these terms in a predicate: variables in scope (the binder, earlier parameters, alias value arguments, earlier record fields), literals, record field projections such as `Span.low(s)` (and the nine `Range` projections), the measures `List.length`, `Bytes.length`, `String.characterCount`, `String.byteLength`, `Map.size`, `Set.size`, and `Character.toInteger` applied to a variable or a field-projection chain (E0470 otherwise), and integer `+` and `-`, `*` when one side is an integer literal, and `div`/`mod` only when the divisor is a closed constant integer expression (integer literals of any width, unary minus, `+`, `-`, `*`, and constant `div`/`mod`) that evaluates without overflow to a nonzero integer. Combine comparisons with `and`, `or`, and `not` (write `b = true`, not a bare Boolean variable). Comparisons follow the operand types: all six for integer types, `Character`, `Decimal`, `Float`, and `Float32`; only `=` and `<>` for `Boolean`, `String`, and `Unit`; none for lists, maps, sets, bytes, records and data values, scoped target values, type parameters, and functions. Direct predicate calls are limited to generated constructor tests such as `Shape.isCircle(s)` (generated only for data types declared in user programs; standard-library `Option` and `Result` have none), the `Float`/`Float32` classification tests, `String.charactersIn` with character-literal bounds, `String.matches(text: t, pattern: P)` and `String.isPattern(t)` (a variable pattern inside a type predicate must be proved valid where the type is written), and `Scope.pathMatches`/`hostMatches` with a literal pattern. Everything else is E0469: `/`, `div` or `mod` with a zero, overflowing, or non-constant divisor, a product of two variables, ordinary or user-defined function calls (including `Option.isSome`), constant names as terms, `if`, `match`, lambdas, and list or record literals. List patterns use the internal logical functions `listAt` and `listSlice` and list observation equality: only pattern elements are related to `listAt` and the rest part to `listSlice`, and list bindings and record list accessors preserve both length and observable equality. An ordinary `List.at` call is not related to `listAt` in refinements. These internal names are not written in predicates; write `List.at` in an ordinary expression or match the list with a pattern when the refinement needs element facts. A record field's top-level refinement may refer to earlier fields only; later fields are E0343 and nested references to earlier fields are E0480.
 
@@ -157,7 +157,7 @@ The checker proves a refinement statically from known facts: parameter types, th
 A constant divisor in an ordinary `div` or `mod` expression folds integer literals, parentheses, unary `-`, `+`, `-`, and constant `div` or `mod`, but not a product such as `2 * 3`: `x mod (1 + 5)` is treated like `x mod 6`, while `x mod (2 * 3)` is not folded.
 
 ```benitoite check
-function needPositive(n: Integer{v | 0 < v}) -> Unit
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 
@@ -177,7 +177,7 @@ For E0474 (not proved), read its notes (required condition, position, known fact
 A direct `if` or `match` argument keeps a refined join type without an annotation when visible candidate predicates are proved by every returning branch:
 
 ```benitoite check
-function needPositive(n: Integer{v | 0 < v}) -> Unit
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 
@@ -197,7 +197,7 @@ end function
 When a body does not pass ordinary checking, call type arguments and unannotated lambda parameters can be inferred from candidate predicates at those positions, narrowed by value flow (including function signatures):
 
 ```benitoite check
-function sumPositive(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
+function sumPositive(xs: List[refinement(v: Integer) where 0 < v]) -> refinement(v: Integer) where 0 <= v
   return List.fold(xs: xs, initial: 0,
     f: lambda(acc, value) return acc + value end lambda)
 end function
@@ -210,12 +210,12 @@ end function
 An unrelated line such as `needSmall(n: 3)` does not make `v <= 10` a candidate; without an annotation this body fails with E0474, and annotating the value makes it pass:
 
 ```benitoite check
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+function f(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   needSmall(n: 3)
-  bind r: Integer{v | 0 <= v and v <= 10} <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  bind r: refinement(v: Integer) where 0 <= v and v <= 10 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
 end function
 function main() -> Unit

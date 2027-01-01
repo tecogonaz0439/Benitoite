@@ -9,7 +9,6 @@
     clippy::arithmetic_side_effects
 )]
 
-use super::LEGACY_BRACE_FORM;
 use crate::base::SourceKind;
 use crate::diag::DiagCode;
 use crate::syntax::ast::{Expr, Item, LambdaEnding, Stmt, TypeExpr};
@@ -154,20 +153,16 @@ fn keyword_form_builds_the_same_tree_as_the_brace_form() {
     for (brace, keyword) in pairs {
         let brace_out = user(brace);
         let keyword_out = accepted(keyword);
-        if LEGACY_BRACE_FORM {
-            assert!(
-                brace_out.diagnostics.is_empty(),
-                "{brace}: {:?}",
-                brace_out.diagnostics
-            );
-            assert_eq!(
-                without_positions(&brace_out),
-                without_positions(&keyword_out),
-                "{keyword}"
-            );
-        } else {
-            assert!(codes(&brace_out).contains(&DiagCode::E0263), "{brace}");
-        }
+        let reported = codes(&brace_out);
+        assert!(
+            !reported.is_empty() && reported.iter().all(|code| *code == DiagCode::E0263),
+            "{brace}: {reported:?}"
+        );
+        assert_eq!(
+            without_positions(&brace_out),
+            without_positions(&keyword_out),
+            "{keyword}"
+        );
     }
 }
 
@@ -300,15 +295,11 @@ fn malformed_refinements_report_the_new_diagnostics() {
     assert!(format!("{help:?}").contains("brackets"), "{help:?}");
 }
 
-// 古い形は移行の間だけ診断なしで読む。外した後は、閉じの `}` までを一つの E0263 にする。
+// 古い形は、閉じの `}` までを一つの E0263 にする。
 #[test]
 fn brace_form_is_reported_once_after_the_transition() {
     let out = user("type P = Integer{n | 0 <= n}\ntype Q = Integer{x > 0}");
-    if LEGACY_BRACE_FORM {
-        assert!(codes(&out).iter().all(|code| *code != DiagCode::E0263));
-    } else {
-        assert_eq!(codes(&out), [DiagCode::E0263, DiagCode::E0263]);
-    }
+    assert_eq!(codes(&out), [DiagCode::E0263, DiagCode::E0263]);
 }
 
 mod recovery;

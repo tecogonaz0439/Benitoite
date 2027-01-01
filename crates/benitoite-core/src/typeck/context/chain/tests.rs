@@ -34,10 +34,10 @@ fn preserves_table_positions_and_stops_at_missing_parents() {
 fn retry_without_an_unused_parameter_keeps_the_outer_fact_and_the_obligation() {
     for (arg, expected) in [("n", vec![]), ("0", vec![Some(DiagCode::E0474)])] {
         let source = format!(
-            "function take(v: Integer{{k | 0 < k}}) -> Unit
+            "function take(v: refinement(k: Integer) where 0 < k) -> Unit
   ()
 end function
-function f(n: Integer{{v | 0 < v}}) -> Unit
+function f(n: refinement(v: Integer) where 0 < v) -> Unit
   bind g <- lambda(x)
     take({arg})
   end lambda

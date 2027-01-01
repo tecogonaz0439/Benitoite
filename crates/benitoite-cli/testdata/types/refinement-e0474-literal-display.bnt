@@ -1,22 +1,22 @@
 // 篩の述語のリテラルを、利用者が書ける形（Show と同じ逃がしの文字と文字列、最短の
 // 十進表記の浮動小数点数、Decimal リテラル）で示す。`<>` は `<>` のまま示す。
 import Benitoite.String
-function float(x: Float{v | v < 1.5}) -> Unit
+function float(x: refinement(v: Float) where v < 1.5) -> Unit
   ()
 end function
-function single(x: Float32{v | v < -0.25f32}) -> Unit
+function single(x: refinement(v: Float32) where v < -0.25f32) -> Unit
   ()
 end function
-function decimal(x: Decimal{v | v < 1.50m}) -> Unit
+function decimal(x: refinement(v: Decimal) where v < 1.50m) -> Unit
   ()
 end function
-function text(x: String{s | not (s = "\$a\t")}) -> Unit
+function text(x: refinement(s: String) where not (s = "\$a\t")) -> Unit
   ()
 end function
-function letters(x: String{s | String.charactersIn(text: s, minimum: '\'', maximum: 'z')}) -> Unit
+function letters(x: refinement(s: String) where String.charactersIn(text: s, minimum: '\'', maximum: 'z')) -> Unit
   ()
 end function
-function other(x: Integer{v | v <> 5}) -> Unit
+function other(x: refinement(v: Integer) where v <> 5) -> Unit
   ()
 end function
 function main() -> Unit

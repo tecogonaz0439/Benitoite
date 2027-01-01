@@ -1,6 +1,6 @@
 import Benitoite.Reference
 import Benitoite.Unofficial.IO.Console
-type Month = Integer{v | 1 <= v and v <= 12}
+type Month = refinement(v: Integer) where 1 <= v and v <= 12
 // 決定 (3): mkSetter(x: 3) の受理で、返した関数が参照へ 3 を書く。
 function mkSetter[T](x: T) -> function(r: Reference[T]) -> Unit uses State
   return lambda(r: Reference[T]) -> Unit uses State

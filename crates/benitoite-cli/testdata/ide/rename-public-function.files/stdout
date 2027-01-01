@@ -4,13 +4,13 @@
  //! Price calculations.
  
  /// Adds tax to a price. `rate` is a percentage.
--public function withTax(price: Integer{v | 0 <= v}, rate: Integer{r | 0 <= r and r <= 100}) -> Integer
-+public function addTax(price: Integer{v | 0 <= v}, rate: Integer{r | 0 <= r and r <= 100}) -> Integer
+-public function withTax(price: refinement(v: Integer) where 0 <= v, rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
++public function addTax(price: refinement(v: Integer) where 0 <= v, rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
    return price + rate
  end function
  
  /// Sums prices after tax.
- public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer
+ public function total(prices: List[refinement(v: Integer) where 0 <= v], rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
 -  return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: rate))
 +  return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + addTax(price: value, rate: rate))
  end function
@@ -18,4 +18,4 @@
  /// Not used anywhere.
 = 2 edits in 1 file; check after rename: ok; references preserved: ok
 = warning(publicRenamed): renamed the `public` declaration `Lib.Price.withTax`; users outside the workspace are not checked
-= not applied (run again with --apply --expect=sha256:e2c8c08cec8ec43cd59c6fb2c2fe10b909cf8fa112f44d7afb97caf3378b7614)
+= not applied (run again with --apply --expect=sha256:9ef46c15388cc4c2182fd2a8bc74a484bb0213981ca576df4ecf7317184ed244)

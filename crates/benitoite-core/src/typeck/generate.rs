@@ -2972,10 +2972,10 @@ fn lambda_result(ctx: &mut Body<'_, '_>, input: LambdaResultInput<'_>) -> ITy {
     }))
 }
 /// else の無い if の真の枝が必ず抜けるとき、偽の枝の事実 q を後ろの文の文脈の最後に置く
-/// （Lean の `E_IfOnlyFacts`・`B_SeqFacts`。Φ' は Φ ++ [q]）。q を交換の型 `Unit{u | q}` に
+/// （Lean の `E_IfOnlyFacts`・`B_SeqFacts`。Φ' は Φ ++ [q]）。q を交換の型 `refinement(u: Unit) where q` に
 /// 書くので、真の枝は、最後の文を辿って `return` に着く形に限る（`exit_tails`）。`else if` の
 /// 連なりで、最後の else が無く、全ての枝がその形のときは、各条件の偽の事実の連言を q にする
-/// （Lean の `E_ElseIf` は二つの枝の型 `Unit{u | q}` を結ぶ）。
+/// （Lean の `E_ElseIf` は二つの枝の型 `refinement(u: Unit) where q` を結ぶ）。
 /// 直前の else の無い if の条件の型を、文の並びの `push_exit_fact` のために残す。
 #[inline(never)]
 fn remember_if_only_condition(ctx: &mut Body<'_, '_>, node: NodeId, cond: &ITy) {
@@ -3122,10 +3122,10 @@ fn set_exit_match(ctx: &mut Body<'_, '_>, e: &Expr) {
     );
     ctx.exit_matches.insert(m.id, q);
 }
-/// `match_expr` が結果の型を `Unit{u | q}` にした match の後ろの文へ q を置き、前の腕の
-/// 終わりの `return` と match の交換の型に `Unit{u | q}` を記録する。記録は match の
+/// `match_expr` が結果の型を `refinement(u: Unit) where q` にした match の後ろの文へ q を置き、前の腕の
+/// 終わりの `return` と match の交換の型に `refinement(u: Unit) where q` を記録する。記録は match の
 /// ノードを鍵にして引くので、腕の中の別の match の文が取り違えない。結果の型を
-/// `Unit{u | q}` にした match は、ここで必ず記録する（記録しないと、抜ける腕を合流から
+/// `refinement(u: Unit) where q` にした match は、ここで必ず記録する（記録しないと、抜ける腕を合流から
 /// 除いた処理系の受理に対して、交換の `return` の型が `Unit` のまま残る）。
 #[inline(never)]
 fn push_exit_match_fact(ctx: &mut Body<'_, '_>, e: &Expr) {
@@ -4343,8 +4343,8 @@ fn take_exit_match(ctx: &mut Body<'_, '_>, node: NodeId) -> Option<Pred> {
     }
     ctx.exit_matches.remove(&node)
 }
-/// 腕の事実を後ろの文へ渡す match は、結果の型を `Unit{u | q}` にする（Lean の `E_Match` の
-/// 結果の型。交換の `matchE` の型）。終わらない腕は、その腕の文脈で `Unit{u | q}` へ型付ける。
+/// 腕の事実を後ろの文へ渡す match は、結果の型を `refinement(u: Unit) where q` にする（Lean の `E_Match` の
+/// 結果の型。交換の `matchE` の型）。終わらない腕は、その腕の文脈で `refinement(u: Unit) where q` へ型付ける。
 /// 照合する値のスロットと元の変数の関係が無いと q を示せないので、スロットを作れたときに限る。
 /// 返す真偽は、前の腕の除外の事実を積むか（Lean の `excludedTests`）である。
 #[inline(never)]
@@ -4433,7 +4433,7 @@ fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
         let value = block_pattern_value_candidate(ctx, &arm.body, &result);
         let arm_reason = reason(arm.body.span, ReasonKind::MatchArms);
         // 腕の事実を後ろの文へ渡す match の抜ける腕は、終わりの `return` の交換の型を
-        // `Unit{u | q}` にするので、Lean も照会を作らない（`return` の型をそのまま結ぶ）。
+        // `refinement(u: Unit) where q` にするので、Lean も照会を作らない（`return` の型をそのまま結ぶ）。
         if !(exit_exclusions && always_block(&arm.body)) {
             // 腕の合流の出どころを記録する（Lean の `E_Match` と `inferArmsFuel` の
             // `joinType`、第7.2.6節）。

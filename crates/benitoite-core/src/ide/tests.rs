@@ -986,7 +986,7 @@ end function
         // 結果型が引数を読む `keep` の値でない引数（呼び出し `three()` と二項の式 `1 + 2`）は、隠れた局所の
         // 束縛へ出る。展開の前の索引は、その位置に隠れた束縛の名前でなく元の式を持ち、元の式の型は型検査の
         // 表にある（`hover` が元の式の型を示すため）
-        let source = "function keep(x: Integer) -> Integer{r | r = x}
+        let source = "function keep(x: Integer) -> refinement(r: Integer) where r = x
   return x
 end function
 
@@ -1132,7 +1132,7 @@ end function
     #[test]
     fn refinement_errors_keep_the_obligations() {
         let result = same_with_and_without_switch(
-            "function withTax(price: Integer{v | 0 <= v}) -> Integer
+            "function withTax(price: refinement(v: Integer) where 0 <= v) -> Integer
   return price
 end function
 
@@ -1155,7 +1155,7 @@ end function
     #[test]
     fn obligation_verdicts_match_the_diagnostics() {
         use crate::typeck::IdeVerdict;
-        let source = "function withTax(price: Integer{v | 0 <= v}, rate: Integer{r | 0 <= r and r <= 100}) -> Integer
+        let source = "function withTax(price: refinement(v: Integer) where 0 <= v, rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
   return price + price * rate div 100
 end function
 
@@ -1163,7 +1163,7 @@ function discount(price: Integer, cut: Integer) -> Integer
   return withTax(price: price - cut, rate: 10)
 end function
 
-function keep(x: Integer) -> Integer{r | r = x}
+function keep(x: Integer) -> refinement(r: Integer) where r = x
   return x
 end function
 
@@ -1172,28 +1172,28 @@ function three() -> Integer
 end function
 
 function hidden() -> Integer
-  bind y: Integer{v | 0 <= v} <- keep(x: three())
+  bind y: refinement(v: Integer) where 0 <= v <- keep(x: three())
   return y
 end function
 
-function divided(x: Integer, y: Integer{v | 0 < v}) -> Integer{r | 0 <= r}
+function divided(x: Integer, y: refinement(v: Integer) where 0 < v) -> refinement(r: Integer) where 0 <= r
   return x mod y
 end function
 
 @proofSteps(1)
-function tight(a: Integer{v | 0 <= v}, b: Integer{v | 0 <= v}) -> Integer{r | 0 <= r}
+function tight(a: refinement(v: Integer) where 0 <= v, b: refinement(v: Integer) where 0 <= v) -> refinement(r: Integer) where 0 <= r
   return a * b + a + b
 end function
 
-function positive(x: Integer{v | 0 <= v}) -> Integer{r | 0 <= r and r <= x}
+function positive(x: refinement(v: Integer) where 0 <= v) -> refinement(r: Integer) where 0 <= r and r <= x
   return x
 end function
 
-function apply(f: function(x: Integer{v | 1 <= v}) -> Integer{r | 0 <= r}, x: Integer{v | 1 <= v}) -> Integer
+function apply(f: function(x: refinement(v: Integer) where 1 <= v) -> refinement(r: Integer) where 0 <= r, x: refinement(v: Integer) where 1 <= v) -> Integer
   return f(x: x)
 end function
 
-function useApply(seed: Integer{v | 2 <= v}) -> Integer
+function useApply(seed: refinement(v: Integer) where 2 <= v) -> Integer
   return apply(f: positive, x: seed)
 end function
 ";
@@ -1358,11 +1358,11 @@ end function
         // 自己の事実 `v = 0` だけになる
         let params: Vec<String> = (1..=17).map(|i| format!("a{i}: Integer")).collect();
         let source = format!(
-            "function need(n: Integer{{v | 0 < v}}) -> Unit
+            "function need(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 
-function f({}, b: Boolean{{x | x = true}}) -> Unit
+function f({}, b: refinement(x: Boolean) where x = true) -> Unit
   match b with
     case true -> ()
     case false -> need(n: 0)
@@ -2954,7 +2954,7 @@ implement Describe[List[function(x: Integer) -> Integer uses IO.All]]
   end function
 end implement
 
-type Bounded(n: Integer) = Integer{i | i = n}
+type Bounded(n: Integer) = refinement(i: Integer) where i = n
 
 implement Describe[Option[Bounded(3)]]
   function describe(value: Option[Bounded(3)]) -> String
@@ -3198,7 +3198,7 @@ end implement
   function describe(value: T) -> String
 end trait
 
-type Bounded(n: Integer) = Integer{i | i = n}
+type Bounded(n: Integer) = refinement(i: Integer) where i = n
 
 implement Describe[Option[Bounded(
   3
@@ -4761,7 +4761,7 @@ end function
   Square(Float)
 end data
 
-function round(s: Shape) -> Boolean{b | b = Shape.isCircle(s)}
+function round(s: Shape) -> refinement(b: Boolean) where b = Shape.isCircle(s)
   return Shape.isCircle(s)
 end function
 ";

@@ -190,7 +190,7 @@ fn export_annotation_rejection_sources() {
     let cases = [
         (
             "match-result",
-            r#"function fixture(flag: Boolean) -> Integer{r | r = 1}
+            r#"function fixture(flag: Boolean) -> refinement(r: Integer) where r = 1
   return match flag with
     case true -> 1
     case false -> 1
@@ -208,20 +208,20 @@ end function"#,
         ),
         (
             "shadow-binding",
-            r#"function fixture(x: Integer{v | 0 < v}) -> Unit
+            r#"function fixture(x: refinement(v: Integer) where 0 < v) -> Unit
   shadow x <- x + 1
   ()
 end function"#,
         ),
         (
             "result-constructor",
-            r#"function fixture() -> Result[Integer{r | r = 1}, String]
+            r#"function fixture() -> Result[refinement(r: Integer) where r = 1, String]
   return Result.Ok(1)
 end function"#,
         ),
         (
             "pair-constructor",
-            r#"function fixture() -> Pair[Integer{r | r = 1}, String]
+            r#"function fixture() -> Pair[refinement(r: Integer) where r = 1, String]
   return Pair(1, "value")
 end function"#,
         ),
@@ -230,7 +230,7 @@ end function"#,
             r#"import Benitoite.Unofficial.Test.Property
 import Benitoite.Unofficial.IO.Random
 function fixture() -> Unit
-  bind _: Property.Gen[Integer{r | r = 1}] <- Property.Gen(run: lambda(generator: Random.Generator, size: Integer) -> Pair[Integer{r | r = 1}, Random.Generator]
+  bind _: Property.Gen[refinement(r: Integer) where r = 1] <- Property.Gen(run: lambda(generator: Random.Generator, size: Integer) -> Pair[refinement(r: Integer) where r = 1, Random.Generator]
     return Pair(1, generator)
   end lambda)
 end function"#,
@@ -252,7 +252,7 @@ end function"#,
         (
             "with-result",
             r#"import Benitoite.Unofficial.IO.File
-function fixture(reader: File.Reader, flag: Boolean, n: Integer) -> Integer{r | r = n} uses State
+function fixture(reader: File.Reader, flag: Boolean, n: Integer) -> refinement(r: Integer) where r = n uses State
   with scoped = reader do
     return match flag with
       case true -> n
@@ -280,7 +280,7 @@ function fixture(reader: File.Reader, other: File.Reader, flag: Boolean) -> Inte
   return applyTwo(reader: reader, other: other, f: lambda(source: File.Reader, second: File.Reader, m: Integer)
     with scoped = source do
       with again = second do
-        bind exact <- lambda(k: Integer) -> Integer{r | r = k}
+        bind exact <- lambda(k: Integer) -> refinement(r: Integer) where r = k
           match flag with
             case true -> return k
             case false -> return k
@@ -294,7 +294,7 @@ function fixture(reader: File.Reader, other: File.Reader, flag: Boolean) -> Inte
     end with
   end lambda)
 end function
-function applyTwo(reader: File.Reader, other: File.Reader, f: function(source: File.Reader, second: File.Reader, m: Integer) -> Integer{r | r = m} uses State) -> Integer uses State
+function applyTwo(reader: File.Reader, other: File.Reader, f: function(source: File.Reader, second: File.Reader, m: Integer) -> refinement(r: Integer) where r = m uses State) -> Integer uses State
   return f(source: reader, second: other, m: 3)
 end function"#,
         ),
@@ -311,7 +311,7 @@ function fixture(reader: File.Reader, flag: Boolean) -> Integer uses State
     end with
   end lambda)
 end function
-function apply(reader: File.Reader, f: function(source: File.Reader, m: Integer) -> Integer{r | r = m} uses State) -> Integer uses State
+function apply(reader: File.Reader, f: function(source: File.Reader, m: Integer) -> refinement(r: Integer) where r = m uses State) -> Integer uses State
   return f(source: reader, m: 3)
 end function"#,
         ),

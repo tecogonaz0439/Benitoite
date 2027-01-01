@@ -1,4 +1,4 @@
-type Pattern = String{p | String.isPattern(p)}
+type Pattern = refinement(p: String) where String.isPattern(p)
 
 function probe(text: String, pattern: Pattern) -> Boolean
   return String.matches(text: text, pattern: pattern)

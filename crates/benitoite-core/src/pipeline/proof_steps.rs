@@ -470,7 +470,7 @@ mod tests {
     // 試験は件数と出どころだけを見る（設計書 02-05「Decision limits and steps accounting」）。
     #[test]
     fn leaf_records_follow_the_verdict_and_carry_the_limit_their_meter_used() {
-        let source = "function shift(x: Integer{v | v > 0}) -> Integer{v | v > 1}\n  return x + 1\nend function\n@proofSteps(200000)\nfunction annotated(x: Integer{v | v > 0}) -> Integer{v | v > 1}\n  return x + 2\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+        let source = "function shift(x: refinement(v: Integer) where v > 0) -> refinement(v: Integer) where v > 1\n  return x + 1\nend function\n@proofSteps(200000)\nfunction annotated(x: refinement(v: Integer) where v > 0) -> refinement(v: Integer) where v > 1\n  return x + 2\nend function\nfunction main() -> Unit\n  ()\nend function\n";
         let mut result = check_text(
             "main.bnt",
             source.as_bytes(),
@@ -549,7 +549,7 @@ mod tests {
             .collect::<Vec<_>>()
             .join(", ");
         format!(
-            "function need(n: Integer{{v | 0 < v}}) -> Unit\n ()\nend function\nfunction f(b: Boolean{{x | x = true}}, {unrelated}) -> Unit\n match b with\n case true -> ()\n case false -> need(n: 0)\n end match\nend function"
+            "function need(n: refinement(v: Integer) where 0 < v) -> Unit\n ()\nend function\nfunction f(b: refinement(x: Boolean) where x = true, {unrelated}) -> Unit\n match b with\n case true -> ()\n case false -> need(n: 0)\n end match\nend function"
         )
     }
 
@@ -658,10 +658,10 @@ mod tests {
         let source = format!(
             "{source}
 @proofSteps(1024)
-function recover(x: Integer{{v | {expensive}}}, {padding}) -> Integer{{v | v = x}}
+function recover(x: refinement(v: Integer) where {expensive}, {padding}) -> refinement(v: Integer) where v = x
  return x
 end function
-function forget(n: Integer{{v | 0 < v}}) -> Integer
+function forget(n: refinement(v: Integer) where 0 < v) -> Integer
  return n
 end function"
         );
@@ -903,7 +903,7 @@ end function"
             .join(", ");
         let expr = "(if x0 >= x1 then (if x0 >= x2 then (if x0 >= x3 then (if x0 >= x4 then x0 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) else (if x2 >= x3 then (if x2 >= x4 then x2 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) end if) else (if x1 >= x2 then (if x1 >= x3 then (if x1 >= x4 then x1 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) else (if x2 >= x3 then (if x2 >= x4 then x2 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) end if) end if)";
         let source = format!(
-            "@proofSteps(18000)\nfunction maxn({params}) -> Integer{{r | r >= x0 and r >= x1 and r >= x2 and r >= x3 and r >= x4}}\n  return {expr}\nend function\nfunction main() -> Unit\n  ()\nend function"
+            "@proofSteps(18000)\nfunction maxn({params}) -> refinement(r: Integer) where r >= x0 and r >= x1 and r >= x2 and r >= x3 and r >= x4\n  return {expr}\nend function\nfunction main() -> Unit\n  ()\nend function"
         );
         let (loaded, resolved, _, diagnostics) = check_files(&[("main.bnt", &source)], false);
         assert_eq!(

@@ -22,7 +22,7 @@
         ]
       },
       "score": 2203318222848,
-      "signature": "public function at[T](xs: List[T], i: Integer{k | 0 <= k and k < List.length(xs)}) -> T",
+      "signature": "public function at[T](xs: List[T], i: refinement(k: Integer) where 0 <= k and k < List.length(xs)) -> T",
       "symbol": {
         "derivedFrom": null,
         "doc": "Returns the element at a statically checked zero-based index.",
@@ -33,14 +33,14 @@
           "end": {
             "column": 19,
             "line": 171,
-            "offset": 7031
+            "offset": 7287
           },
           "file": "Benitoite/List.bnt",
           "label": "",
           "start": {
             "column": 17,
             "line": 171,
-            "offset": 7029
+            "offset": 7285
           }
         },
         "module": "Benitoite.List",
@@ -48,7 +48,7 @@
         "opaque": false,
         "position": "Benitoite/List.bnt:171:17",
         "qualifiedName": "Benitoite.List.at",
-        "signature": "public function at[T](xs: List[T], i: Integer{k | 0 <= k and k < List.length(xs)}) -> T",
+        "signature": "public function at[T](xs: List[T], i: refinement(k: Integer) where 0 <= k and k < List.length(xs)) -> T",
         "visibility": "public"
       }
     },

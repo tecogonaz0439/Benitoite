@@ -26,7 +26,7 @@
         ]
       },
       "score": 1103806595072,
-      "signature": "public function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> List[U]{r | List.length(r) = List.length(xs)} uses E",
+      "signature": "public function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> refinement(r: List[U]) where List.length(r) = List.length(xs) uses E",
       "symbol": {
         "derivedFrom": null,
         "doc": "Returns the list of `f` applied to each element.",
@@ -39,14 +39,14 @@
           "end": {
             "column": 20,
             "line": 70,
-            "offset": 2781
+            "offset": 2877
           },
           "file": "Benitoite/List.bnt",
           "label": "",
           "start": {
             "column": 17,
             "line": 70,
-            "offset": 2778
+            "offset": 2874
           }
         },
         "module": "Benitoite.List",
@@ -54,7 +54,7 @@
         "opaque": false,
         "position": "Benitoite/List.bnt:70:17",
         "qualifiedName": "Benitoite.List.map",
-        "signature": "public function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> List[U]{r | List.length(r) = List.length(xs)} uses E",
+        "signature": "public function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> refinement(r: List[U]) where List.length(r) = List.length(xs) uses E",
         "visibility": "public"
       }
     }

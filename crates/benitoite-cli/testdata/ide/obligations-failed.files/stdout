@@ -10,7 +10,7 @@ main.bnt:14:18  unproved  argument `x` of `need`
   requires: 0 <= v
   known:    0 < y, 2 that refer to call arguments or unnamed values
 main.bnt:26:19  unknown  argument `f` of `apply`
-  requires: function(x: Integer{v | 0 <= v}) -> Integer
+  requires: function(x: refinement(v: Integer) where 0 <= v) -> Integer
   known:    unknown
 main.bnt:31:10  stepsExceeded  the returned value must match the declared return type
   requires: 0 <= r

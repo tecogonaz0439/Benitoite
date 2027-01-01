@@ -113,8 +113,8 @@ pub(super) fn parse_type_in(
 // 型の直後の `{` を篩として読む（設計書 01-06「Types」、02-03「Type parsing」）。
 // 篩の形をしていない `{` は読まずに残し、型注釈の後のブロックを書いた誤りとして
 // 既存の E0212 の診断と修正案へ渡す（設計書 02-03「Diagnostics for other-language syntax」）。
-// `refinement` の無い `基 where 述語` は、新しい形を示して読み飛ばす（E0266）。古い形は、移行の間だけ
-// 診断なしで読む（`refinement::LEGACY_BRACE_FORM`）。
+// `refinement` の無い `基 where 述語` は、新しい形を示して読み飛ばす（E0266）。古い形は閉じの `}` までを
+// 読んで E0263 を一つ報告し、同じ篩型の木を作って続きを読む（`refinement::brace_form`）。
 fn with_refinement(
     p: &mut Parser,
     start: usize,
@@ -124,9 +124,6 @@ fn with_refinement(
 ) -> PResult<Box<TypeExpr>> {
     if !refinement_ahead(p) {
         return refinement::where_without_keyword(p, base, lambda_result).unwrap_or_else(Ok);
-    }
-    if refinement::LEGACY_BRACE_FORM {
-        return parse_refinement(p, start, depth, base);
     }
     refinement::brace_form(p, start, |p| parse_refinement(p, start, depth, base))
 }
@@ -1150,7 +1147,7 @@ mod tests {
     #[test]
     fn refinement_after_named_type_is_parsed() {
         // 基・束縛名・述語・範囲を、名前の型と型引数を持つ型の両方で確かめる。
-        let source = "type Port = Integer{x | 0 < x}\n";
+        let source = "type Port = refinement(x: Integer) where 0 < x\n";
         let ty = alias_type(source);
         let refined_ty = refined(&ty, source);
         assert_eq!(named_path(&refined_ty.base), ["Integer"]);
@@ -1170,9 +1167,12 @@ mod tests {
         let Ok(end) = usize::try_from(refined_ty.span.end.0) else {
             panic!("span end out of range")
         };
-        assert_eq!(source.get(start..end), Some("Integer{x | 0 < x}"));
+        assert_eq!(
+            source.get(start..end),
+            Some("refinement(x: Integer) where 0 < x")
+        );
 
-        let source = "type Length = List[T]{xs | 0 < List.length(xs)}\n";
+        let source = "type Length = refinement(xs: List[T]) where 0 < List.length(xs)\n";
         let ty = alias_type(source);
         let refined_ty = refined(&ty, source);
         let base = named_path(&refined_ty.base);
@@ -1199,7 +1199,7 @@ mod tests {
         ));
 
         // 述語は `or` を含む式の水準で読み、比較の連なりとして切り落とさない。
-        let source = "type Flag = Boolean{b | b = true or b = false}\n";
+        let source = "type Flag = refinement(b: Boolean) where b = true or b = false\n";
         let ty = alias_type(source);
         let refined_ty = refined(&ty, source);
         let Expr::Binary(disjunction) = refined_ty.pred.as_ref() else {
@@ -1211,7 +1211,7 @@ mod tests {
     #[test]
     fn refinement_inside_list_and_function_types_is_parsed() {
         // 型引数の中と関数型の引数・結果の位置でも、篩を型として読む。
-        let source = "type L = List[Integer{x | 0 <= x}]\n";
+        let source = "type L = List[refinement(x: Integer) where 0 <= x]\n";
         let ty = alias_type(source);
         let TypeExpr::Named(list) = &ty else {
             panic!("expected a list type: {source}")
@@ -1220,7 +1220,7 @@ mod tests {
         assert_eq!(named_path(&inner.base), ["Integer"]);
         assert_eq!(inner.binder.text, "x");
 
-        let source = "type F = function(arg: Integer{x | 0 < x}) -> Integer{y | y < 10}\n";
+        let source = "type F = function(arg: refinement(x: Integer) where 0 < x) -> refinement(y: Integer) where y < 10\n";
         let ty = alias_type(source);
         let TypeExpr::Fn(function) = &ty else {
             panic!("expected a function type: {source}")
@@ -1242,7 +1242,7 @@ mod tests {
 
         // 括弧で囲んだ型と値引数の後でも、型の終わりは `)` なので篩を読む。
         // 篩の中の改行も読み飛ばされることを、述語を次の行に置いて確かめる。
-        let source = "type P = (Integer){x |\n  0 < x\n}\n";
+        let source = "type P = refinement(x: (Integer)) where\n  0 < x\nend refinement\n";
         let ty = alias_type(source);
         let inner = refined(&ty, source);
         assert!(
@@ -1251,7 +1251,7 @@ mod tests {
         );
         assert_eq!(inner.binder.text, "x");
 
-        let source = "type B = Bounded(1){i |\n  0 < i\n}\n";
+        let source = "type B = refinement(i: Bounded(1)) where\n  0 < i\nend refinement\n";
         let ty = alias_type(source);
         let inner = refined(&ty, source);
         let TypeExpr::Named(named) = inner.base.as_ref() else {
@@ -1266,7 +1266,7 @@ mod tests {
         // 型の直後の `{` から閉じの `}` までを、括弧の中と同じく改行を読み飛ばす範囲に
         // する。束縛名の直後と述語の途中の改行が式を切り落とさないことを、基・束縛名・
         // 述語の形で確かめる（01-01「Line breaks as separators」、01-06「Types」）。
-        let source = "type Window[T](n: Integer) =\n  List[T]{xs |\n    List.length(xs) = n\n    and 0 < n\n  }\n";
+        let source = "type Window[T](n: Integer) =\n  refinement(xs: List[T]) where\n    List.length(xs) = n\n    and 0 < n\n  end refinement\n";
         let alias = alias_decl(source);
         assert_eq!(
             alias
@@ -1351,14 +1351,8 @@ mod tests {
 
     #[test]
     fn refinement_without_binder_is_a_syntax_error() {
-        // 束縛名と区切りの `|` は必ず書く。欠けた形は基の型として捨てず、構文の誤りにする。
-        for (ty, message) in [
-            (
-                "Integer{0 < x}",
-                "expected a lowercase name, found an integer literal",
-            ),
-            ("Integer{x > 0}", "expected `|`, found `>`"),
-        ] {
+        // 束縛名と区切りの `|` の欠けた古い形も、基の型として捨てず、新しい形を示す E0263 の一つにする。
+        for ty in ["Integer{0 < x}", "Integer{x > 0}"] {
             let source = format!("type Bad = {ty}\nfunction after() -> Unit\n ()\nend function\n");
             let (out, lexical) = parse_source(&source, SourceKind::User);
             assert!(lexical.is_empty(), "{source}: {lexical:?}");
@@ -1367,11 +1361,10 @@ mod tests {
                     .iter()
                     .map(|diag| diag.code)
                     .collect::<Vec<_>>(),
-                [Some(DiagCode::E0201)],
+                [Some(DiagCode::E0263)],
                 "{source}: {:?}",
                 out.diagnostics
             );
-            assert_eq!(out.diagnostics[0].message, message, "{source}");
             // 誤りの後の宣言は読み続け、誤った型を基の型として AST に残さない。
             assert!(
                 out.module
@@ -1462,7 +1455,8 @@ mod tests {
     #[test]
     fn alias_value_parameters_follow_type_parameters() {
         // 型引数の角括弧の後に値引数の丸括弧を置き、仮引数と同じ形で名前と型を持つ。
-        let source = "type Window[T](n: Integer) = List[T]{xs | List.length(xs) = n}\n";
+        let source =
+            "type Window[T](n: Integer) = refinement(xs: List[T]) where List.length(xs) = n\n";
         let alias = alias_decl(source);
         assert_eq!(
             alias
@@ -1487,7 +1481,7 @@ mod tests {
         assert!(matches!(alias.ty, TypeExpr::Refined(_)), "{source}");
 
         // 型引数の無い別名でも、値引数の丸括弧を読む。
-        let source = "type Bounded(m: Integer) = Integer{i | 0 <= i and i < m}\n";
+        let source = "type Bounded(m: Integer) = refinement(i: Integer) where 0 <= i and i < m\n";
         let alias = alias_decl(source);
         assert!(alias.type_params.is_empty(), "{source}");
         let [param] = alias.value_params.as_slice() else {

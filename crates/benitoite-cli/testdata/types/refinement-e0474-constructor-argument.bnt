@@ -1,5 +1,5 @@
 data Box
-    Positive(Integer{v | 0 < v})
+    Positive(refinement(v: Integer) where 0 < v)
 end data
 function make(size: Integer) -> Box
   return Box.Positive(size)

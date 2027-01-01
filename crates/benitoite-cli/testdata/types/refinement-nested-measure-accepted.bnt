@@ -1,4 +1,4 @@
-type BytesMeasure(text: String) = Integer{r | String.byteLength(text) = r}
+type BytesMeasure(text: String) = refinement(r: Integer) where String.byteLength(text) = r
 function main() -> Unit
   ()
 end function

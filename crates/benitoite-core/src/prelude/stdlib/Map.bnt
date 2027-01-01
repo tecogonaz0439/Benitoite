@@ -6,14 +6,14 @@ public function empty[K: key, V]() -> Map[K, V]
 
 /// Returns the map of the pairs in `pairs`. A later pair wins when two pairs have the same key.
 @builtin("Map.fromList")
-public function fromList[K: key, V](pairs: List[Pair[K, V]]) -> Map[K, V]{r | Map.size(r) <= List.length(pairs)}
+public function fromList[K: key, V](pairs: List[Pair[K, V]]) -> refinement(r: Map[K, V]) where Map.size(r) <= List.length(pairs)
 
 /// Returns the pairs in the order of their keys.
 @builtin("Map.toList")
-public function toList[K: key, V](m: Map[K, V]) -> List[Pair[K, V]]{r | List.length(r) = Map.size(m)}
+public function toList[K: key, V](m: Map[K, V]) -> refinement(r: List[Pair[K, V]]) where List.length(r) = Map.size(m)
 
 @builtin("Map.replaceValues")
-function replaceValues[K: key, V, U](m: Map[K, V], values: List[U]{vs | List.length(vs) = Map.size(m)}) -> Map[K, U]{r | Map.size(r) = Map.size(m)}
+function replaceValues[K: key, V, U](m: Map[K, V], values: refinement(vs: List[U]) where List.length(vs) = Map.size(m)) -> refinement(r: Map[K, U]) where Map.size(r) = Map.size(m)
 
 /// Returns the value for `k`, or `Option.None` when the map does not have it.
 @builtin("Map.get")
@@ -21,11 +21,11 @@ public function get[K: key, V](m: Map[K, V], k: K) -> Option[V]
 
 /// Returns the map with the value for `k` set to `value`. An existing key keeps its original form.
 @builtin("Map.set")
-public function set[K: key, V](m: Map[K, V], k: K, value: V) -> Map[K, V]{r | Map.size(r) = Map.size(m) or Map.size(r) = Map.size(m) + 1}
+public function set[K: key, V](m: Map[K, V], k: K, value: V) -> refinement(r: Map[K, V]) where Map.size(r) = Map.size(m) or Map.size(r) = Map.size(m) + 1
 
 /// Returns the map without `k`.
 @builtin("Map.remove")
-public function remove[K: key, V](m: Map[K, V], k: K) -> Map[K, V]{r | Map.size(r) = Map.size(m) or Map.size(r) = Map.size(m) - 1}
+public function remove[K: key, V](m: Map[K, V], k: K) -> refinement(r: Map[K, V]) where Map.size(r) = Map.size(m) or Map.size(r) = Map.size(m) - 1
 
 /// Returns whether the map has `k`.
 @builtin("Map.contains")
@@ -33,20 +33,20 @@ public function contains[K: key, V](m: Map[K, V], k: K) -> Boolean
 
 /// Returns the number of pairs.
 @builtin("Map.size")
-public function size[K: key, V](m: Map[K, V]) -> Integer{r | r = Map.size(m)}
+public function size[K: key, V](m: Map[K, V]) -> refinement(r: Integer) where r = Map.size(m)
 
 /// Returns the keys in order.
 @builtin("Map.keys")
-public function keys[K: key, V](m: Map[K, V]) -> List[K]{r | List.length(r) = Map.size(m)}
+public function keys[K: key, V](m: Map[K, V]) -> refinement(r: List[K]) where List.length(r) = Map.size(m)
 
 /// Returns the values in the order of their keys.
 @builtin("Map.values")
-public function values[K: key, V](m: Map[K, V]) -> List[V]{r | List.length(r) = Map.size(m)}
+public function values[K: key, V](m: Map[K, V]) -> refinement(r: List[V]) where List.length(r) = Map.size(m)
 
 /// Returns the map whose values are `f` applied to each key and value. The keys stay the same.
-public function map[K: key, V, U, effect E](m: Map[K, V], f: function(key: K, value: V) -> U uses E) -> Map[K, U]{r | Map.size(r) = Map.size(m)} uses E
+public function map[K: key, V, U, effect E](m: Map[K, V], f: function(key: K, value: V) -> U uses E) -> refinement(r: Map[K, U]) where Map.size(r) = Map.size(m) uses E
   bind pairs <- toList(m)
-  bind values: List[U]{vs | List.length(vs) = List.length(pairs)} <- List.map(xs: pairs, f: lambda(value)
+  bind values: refinement(vs: List[U]) where List.length(vs) = List.length(pairs) <- List.map(xs: pairs, f: lambda(value)
     bind key <- Pair.first(value)
     bind element <- Pair.second(value)
     return f(key: key, value: element)
@@ -56,9 +56,9 @@ public function map[K: key, V, U, effect E](m: Map[K, V], f: function(key: K, va
 end function
 
 /// Returns the pairs for which `p` returns `true`.
-public function filter[K: key, V, effect E](m: Map[K, V], p: function(key: K, value: V) -> Boolean uses E) -> Map[K, V]{r | Map.size(r) <= Map.size(m)} uses E
+public function filter[K: key, V, effect E](m: Map[K, V], p: function(key: K, value: V) -> Boolean uses E) -> refinement(r: Map[K, V]) where Map.size(r) <= Map.size(m) uses E
   bind pairs <- toList(m)
-  bind selected: List[Pair[K, V]]{vs | List.length(vs) <= List.length(pairs)} <- List.filter(xs: pairs, p: lambda(value)
+  bind selected: refinement(vs: List[Pair[K, V]]) where List.length(vs) <= List.length(pairs) <- List.filter(xs: pairs, p: lambda(value)
     bind key <- Pair.first(value)
     bind element <- Pair.second(value)
     return p(key: key, value: element)

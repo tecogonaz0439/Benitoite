@@ -1,4 +1,4 @@
-function need(s: String{v | String.characterCount(s: v) >= 0}) -> Unit
+function need(s: refinement(v: String) where String.characterCount(s: v) >= 0) -> Unit
   ()
 end function
 

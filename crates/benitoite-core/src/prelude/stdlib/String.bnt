@@ -12,7 +12,7 @@
 
 /// Returns the number of bytes in the UTF-8 encoding of `s`.
 @builtin("String.byteLength")
-public function byteLength(s: String) -> Integer{r | r = String.byteLength(s)}
+public function byteLength(s: String) -> refinement(r: Integer) where r = String.byteLength(s)
 
 /// Returns the part from byte position `start` to `stop`, or `Option.None` when the positions are not valid.
 @builtin("String.byteSlice")
@@ -20,7 +20,7 @@ public function byteSlice(s: String, start: Integer, stop: Integer) -> Option[St
 
 /// Returns the number of scalar values in `s`.
 @builtin("String.characterCount")
-public function characterCount(s: String) -> Integer{r | r = String.characterCount(s)}
+public function characterCount(s: String) -> refinement(r: Integer) where r = String.characterCount(s)
 
 /// Returns whether every scalar value in `text` is between `minimum` and `maximum`, inclusive. The empty string returns true.
 @builtin("String.charactersIn")
@@ -84,7 +84,7 @@ public function characters(s: String) -> List[Character]
 
 /// Joins the characters of `cs` into a string.
 @builtin("String.fromCharacters")
-public function fromCharacters(cs: List[Character]) -> String{r | String.characterCount(r) = List.length(cs)}
+public function fromCharacters(cs: List[Character]) -> refinement(r: String) where String.characterCount(r) = List.length(cs)
 
 /// Returns `s` with each character changed by `Character.toUppercase`.
 @builtin("String.toUppercase")
@@ -131,11 +131,11 @@ public function displayWidthPadEndCJK(s: String, width: Integer) -> String
 
 /// Returns whether `text` is a pattern that `String.matches` accepts.
 @builtin("String.isPattern")
-public function isPattern(text: String) -> Boolean{r | (r = true and String.isPattern(text)) or (not (r = true) and not String.isPattern(text))}
+public function isPattern(text: String) -> refinement(r: Boolean) where (r = true and String.isPattern(text)) or (not (r = true) and not String.isPattern(text))
 
 /// Returns whether the whole of `text` matches `pattern`.
 @builtin("String.matches")
-public function matches(text: String, pattern: String{p | String.isPattern(p)}) -> Boolean{r | (r = true and String.matches(text: text, pattern: pattern)) or (not (r = true) and not String.matches(text: text, pattern: pattern))}
+public function matches(text: String, pattern: refinement(p: String) where String.isPattern(p)) -> refinement(r: Boolean) where (r = true and String.matches(text: text, pattern: pattern)) or (not (r = true) and not String.matches(text: text, pattern: pattern))
 
 /// Why a pattern was rejected.
 @extensible
@@ -156,7 +156,7 @@ public record PatternError
 end record
 
 /// Checks `text` as a pattern. An error gives the character position, counted from 0, and the reason.
-public function parsePattern(text: String) -> Result[String{p | String.isPattern(p)}, PatternError]
+public function parsePattern(text: String) -> Result[refinement(p: String) where String.isPattern(p), PatternError]
   return if isPattern(text) then Result.Ok(text)
   else match inspectPattern(text) with
     case Pair(position, reason) -> Result.Error(PatternError(position: position, reason: patternError(number: reason)))

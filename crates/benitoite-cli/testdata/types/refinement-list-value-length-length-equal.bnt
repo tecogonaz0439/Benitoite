@@ -1,4 +1,4 @@
-function needOne[T](acc: List[T]{a | List.length(a) = 1}) -> Unit
+function needOne[T](acc: refinement(a: List[T]) where List.length(a) = 1) -> Unit
   return ()
 end function
 function probe[U](seed: U) -> Unit

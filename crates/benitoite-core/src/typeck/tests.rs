@@ -2251,12 +2251,12 @@ fn new_forms_stop_type_checking_with_a_diagnostic() {
     for (what, source, expected) in [
         (
             "refined bind annotation",
-            "function f(x: Integer) -> Unit\n  bind y: Integer{v | 0 < v} <- x\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function f(x: Integer) -> Unit\n  bind y: refinement(v: Integer) where 0 < v <- x\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function",
             "E0474",
         ),
         (
             "call argument with refinement",
-            "function f(x: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction g(x: Integer) -> Unit\n  f(0)\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function f(x: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction g(x: Integer) -> Unit\n  f(0)\nend function\nfunction main() -> Unit\n  ()\nend function",
             "E0474",
         ),
         // 定数の宣言の型の篩は型検査の型として扱える。受理と、使う位置の型が
@@ -2269,12 +2269,12 @@ fn new_forms_stop_type_checking_with_a_diagnostic() {
         // が確かめる。
         (
             "record refinement construction",
-            "record Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\nfunction main() -> Unit\n  bind _ <- Span(low: 5, high: 3)\n  ()\nend function",
+            "record Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\nfunction main() -> Unit\n  bind _ <- Span(low: 5, high: 3)\n  ()\nend function",
             "E0474",
         ),
         (
             "refined implementation target",
-            "trait C[T]\n  function m(x: T) -> Unit\nend trait\nimplement C[Integer{v | 0 < v}]\n  function m(x: Integer) -> Unit\n    ()\n  end function\nend implement\nfunction main() -> Unit\n  ()\nend function",
+            "trait C[T]\n  function m(x: T) -> Unit\nend trait\nimplement C[refinement(v: Integer) where 0 < v]\n  function m(x: Integer) -> Unit\n    ()\n  end function\nend implement\nfunction main() -> Unit\n  ()\nend function",
             "E0479",
         ),
     ] {
@@ -2323,8 +2323,8 @@ fn new_forms_stop_type_checking_with_a_diagnostic() {
 
     // 別名の値引数・範囲パラメータ・値引数の適用は、型検査の型へ展開される。
     for source in [
-        "type Window[T](n: Integer) = List[T]{xs | List.length(xs) = n}\nfunction f(n: Integer, w: Window[Integer](n)) -> Unit\n  ()\nend function",
-        "type Window(n: Integer) = Integer{x | 0 <= x and x < n}\nfunction f(n: Integer, w: Window(n)) -> Unit\n  ()\nend function",
+        "type Window[T](n: Integer) = refinement(xs: List[T]) where List.length(xs) = n\nfunction f(n: Integer, w: Window[Integer](n)) -> Unit\n  ()\nend function",
+        "type Window(n: Integer) = refinement(x: Integer) where 0 <= x and x < n\nfunction f(n: Integer, w: Window(n)) -> Unit\n  ()\nend function",
     ] {
         let (load, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
         assert!(
@@ -2380,7 +2380,7 @@ fn new_forms_stop_type_checking_with_a_diagnostic() {
 
     // record の欄の篩と生成判定関数は、型検査の型として使える。
     for source in [
-        "record Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\nfunction f(s: Span) -> Integer\n  return Span.high(s)\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "record Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\nfunction f(s: Span) -> Integer\n  return Span.high(s)\nend function\nfunction main() -> Unit\n  ()\nend function",
         "data Shape\n  Circle(Float)\n  Square(Float)\nend data\nfunction f(s: Shape) -> Unit\n  bind _ <- Shape.isCircle(s)\nend function\nfunction main() -> Unit\n  ()\nend function",
     ] {
         let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
@@ -2391,7 +2391,7 @@ fn new_forms_stop_type_checking_with_a_diagnostic() {
     }
 
     // 関数の引数の篩は、この単位で型検査の型（Ty::Refined）になる。
-    let source = "function f(x: Integer{v | 0 < v}) -> Unit\n  ()\nend function";
+    let source = "function f(x: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function";
     let (load, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|d| !d.is_error()),

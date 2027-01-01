@@ -1,4 +1,4 @@
-function apply(f: function(x: Integer) -> Option[Integer{v | 0 < v}]) -> Unit
+function apply(f: function(x: Integer) -> Option[refinement(v: Integer) where 0 < v]) -> Unit
   ()
 end function
 function main() -> Unit

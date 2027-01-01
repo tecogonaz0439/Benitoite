@@ -1,5 +1,5 @@
 record Span
-  low: Integer{h | h <= high}
+  low: refinement(h: Integer) where h <= high
   high: Integer
 end record
 

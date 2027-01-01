@@ -4,9 +4,9 @@
  end function
  
  /// Sums prices after tax.
--public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer
+-public function total(prices: List[refinement(v: Integer) where 0 <= v], rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
 -  return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: rate))
-+public function total(prices: List[Integer{v | 0 <= v}], taxRate: Integer{r | 0 <= r and r <= 100}) -> Integer
++public function total(prices: List[refinement(v: Integer) where 0 <= v], taxRate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
 +  return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: taxRate))
  end function
 --- a/main.bnt
@@ -22,4 +22,4 @@
 = 3 edits in 2 files; check after rename: ok; references preserved: ok
 = 1 mention in comments and strings left unchanged: Lib/Price.bnt:3:27
 = warning(publicRenamed): renamed a parameter of the `public` function `Lib.Price.total`; users outside the workspace are not checked
-= applied (preview id: sha256:6c8b43ce3a181fd08e686a46ba95d1288bcae71d6b07e6fb812d9efa9b0162bf)
+= applied (preview id: sha256:7d14c6742c95f2c2a17112b2253797cd958551cc451c1d317efa8fa5997ce4c7)

@@ -4275,7 +4275,7 @@ fn precise_builtin_signature(d: &mut Decls<'_>, binding: BindingId, declared: Sc
 /// 実装の対象に篩型を書いた宣言を E0479 で断る（設計書 02-05「Implementation checks」）。
 ///
 /// 対象は辞書の選択の鍵になる型であり、`SatAll` が読む正規化した型と、不変の
-/// 辞書の対象の下で `implement Show[Integer]` が `Show[Integer{v | 0 < v}]` の
+/// 辞書の対象の下で `implement Show[Integer]` が `Show[refinement(v: Integer) where 0 < v]` の
 /// 辞書として選ばれることを確かめていない。この形を断って、処理系が受理した比較対象を
 /// Lean の実入口でも受理するという P1 を保つ（設計書 07-04「Scope of the formalization with refinements」）。
 ///

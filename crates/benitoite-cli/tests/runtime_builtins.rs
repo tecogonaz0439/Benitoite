@@ -871,10 +871,10 @@ end function
 #[test]
 fn refined_values_erase_runtime_operation_types_and_preserve_results() {
     use benitoite_core::diag::codes::DiagCode as C;
-    let map = "Map[Integer, Integer]{v | Map.size(v) <= 2}";
-    let set = "Set[Integer]{v | Set.size(v) <= 3}";
-    let list = "List[Integer]{v | 0 < List.length(v)}";
-    let integer = "Integer{v | 0 < v}";
+    let map = "refinement(v: Map[Integer, Integer]) where Map.size(v) <= 2";
+    let set = "refinement(v: Set[Integer]) where Set.size(v) <= 3";
+    let list = "refinement(v: List[Integer]) where 0 < List.length(v)";
+    let integer = "refinement(v: Integer) where 0 < v";
     let rows = [
         // Lean: StandardStructuralEqualityResponse / structuralEqual。
         (
@@ -969,7 +969,7 @@ fn refined_values_erase_runtime_operation_types_and_preserve_results() {
         // 設計書 03-06「Standard type classes (first release)」: 要素の篩も辞書の型引数から消去する。
         (
             "List nested Order dictionary",
-            "List[Integer{v | 0 < v}]",
+            "List[refinement(v: Integer) where 0 < v]",
             "[1, 2]",
             "[1, 3]",
             "Trait.Order.compare(x: x, y: y) = Trait.Ordering.Less",
@@ -996,7 +996,7 @@ fn refined_values_erase_runtime_operation_types_and_preserve_results() {
         // 設計書 03-06「Standard type classes (first release)」: 入れ子の辞書にも篩を残さない。
         (
             "List nested Show dictionary",
-            "List[Integer{v | 0 < v}]",
+            "List[refinement(v: Integer) where 0 < v]",
             "[1, 2]",
             "[2]",
             "Trait.Show.show(x) = \"[1, 2]\"",
@@ -1070,7 +1070,7 @@ fn refined_values_erase_runtime_operation_types_and_preserve_results() {
         // 演算の消去を検査するため、外側の篩を持つ入力は実際の検査で作る。
         // ここでは fromList の上限から定数の大きさを導く静的な精度に依存しない。
         let initialize = |name: &str, expression: &str| {
-            if ty.ends_with('}') {
+            if ty.starts_with("refinement(") {
                 format!(
                     "bind {name}Checked: Result[{ty}, Refinement.CheckError] <- Refinement.check(value: {expression})\nbind {name}: {ty} <- try Result.mapError(r: {name}Checked, f: lambda(error) return \"fixture refinement\" end lambda)\n"
                 )
@@ -1080,7 +1080,7 @@ fn refined_values_erase_runtime_operation_types_and_preserve_results() {
         };
         let setup = initialize("left", left) + &initialize("right", right);
         let helpers = if name.ends_with("refined key field") {
-            "record Key\n value: Integer{v | 0 < v}\nend record\n"
+            "record Key\n value: refinement(v: Integer) where 0 < v\nend record\n"
         } else {
             ""
         };
@@ -1407,11 +1407,11 @@ function record(log: Reference[List[Integer]], n: Integer) -> Integer uses State
   Reference.set(reference: log, value: List.append(xs: Reference.get(log), x: n))
   return n
 end function
-function below(log: Reference[List[Integer]], tag: Integer, n: Integer) -> Integer{v | v < n} uses State
+function below(log: Reference[List[Integer]], tag: Integer, n: Integer) -> refinement(v: Integer) where v < n uses State
   bind _ <- record(log: log, n: tag)
   return n - 1
 end function
-function need(n: Integer, x: Integer{v | v < n}, y: Integer) -> Integer
+function need(n: Integer, x: refinement(v: Integer) where v < n, y: Integer) -> Integer
   return n * 100 + x * 10 + y
 end function
 function main() -> Result[Unit, String] uses State

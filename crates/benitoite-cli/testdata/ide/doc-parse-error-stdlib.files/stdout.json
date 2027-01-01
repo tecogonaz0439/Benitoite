@@ -11,98 +11,14 @@
         "end": {
           "column": 19,
           "line": 24,
-          "offset": 502
+          "offset": 550
         },
         "file": "main.bnt",
         "label": "unexpected `function`",
         "start": {
           "column": 11,
           "line": 24,
-          "offset": 494
-        }
-      },
-      "secondary": [],
-      "severity": "error"
-    },
-    {
-      "code": "E0212",
-      "helps": [
-        {
-          "edits": [],
-          "message": "start the block with the keyword of the construct; it ends with `end` and the construct name, such as `end function` or `end if`"
-        }
-      ],
-      "kind": "check",
-      "message": "blocks are not written with braces",
-      "notes": [],
-      "primary": {
-        "end": {
-          "column": 31,
-          "line": 24,
-          "offset": 514
-        },
-        "file": "main.bnt",
-        "label": "braces are not used",
-        "start": {
-          "column": 30,
-          "line": 24,
-          "offset": 513
-        }
-      },
-      "secondary": [],
-      "severity": "error"
-    },
-    {
-      "code": "E0105",
-      "helps": [
-        {
-          "edits": [],
-          "message": "in a refinement type, write `|` between the bound name and the condition, such as `Integer{x | 0 < x}`; for a logical or, write `or`"
-        }
-      ],
-      "kind": "check",
-      "message": "unexpected symbol `|`",
-      "notes": [],
-      "primary": {
-        "end": {
-          "column": 34,
-          "line": 24,
-          "offset": 517
-        },
-        "file": "main.bnt",
-        "label": "`|` is written only inside a refinement type",
-        "start": {
-          "column": 33,
-          "line": 24,
-          "offset": 516
-        }
-      },
-      "secondary": [],
-      "severity": "error"
-    },
-    {
-      "code": "E0212",
-      "helps": [
-        {
-          "edits": [],
-          "message": "close the block with `end function` instead of `}`"
-        }
-      ],
-      "kind": "check",
-      "message": "blocks are not written with braces",
-      "notes": [],
-      "primary": {
-        "end": {
-          "column": 42,
-          "line": 24,
-          "offset": 525
-        },
-        "file": "main.bnt",
-        "label": "braces are not used",
-        "start": {
-          "column": 41,
-          "line": 24,
-          "offset": 524
+          "offset": 542
         }
       },
       "secondary": [],
@@ -118,14 +34,14 @@
         "end": {
           "column": 9,
           "line": 27,
-          "offset": 587
+          "offset": 651
         },
         "file": "main.bnt",
         "label": "unexpected `return`",
         "start": {
           "column": 3,
           "line": 27,
-          "offset": 581
+          "offset": 645
         }
       },
       "secondary": [],
@@ -155,14 +71,14 @@
           "end": {
             "column": 20,
             "line": 70,
-            "offset": 2781
+            "offset": 2877
           },
           "file": "Benitoite/List.bnt",
           "label": "",
           "start": {
             "column": 17,
             "line": 70,
-            "offset": 2778
+            "offset": 2874
           }
         },
         "module": "Benitoite.List",
@@ -170,7 +86,7 @@
         "opaque": false,
         "position": "Benitoite/List.bnt:70:17",
         "qualifiedName": "Benitoite.List.map",
-        "signature": "public function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> List[U]{r | List.length(r) = List.length(xs)} uses E",
+        "signature": "public function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> refinement(r: List[U]) where List.length(r) = List.length(xs) uses E",
         "visibility": "public"
       }
     }

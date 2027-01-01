@@ -12,10 +12,10 @@ use crate::types::Ty;
 fn repeated_local_references_keep_their_bindings() {
     for (value, expected) in [("lo", vec![]), ("upper", vec![Some(DiagCode::E0474)])] {
         let source = format!(
-            r#"function pick(lo: Integer, hi: Integer{{n | lo < n}}) -> Unit
+            r#"function pick(lo: Integer, hi: refinement(n: Integer) where lo < n) -> Unit
   bind v <- "unused"
   bind upper <- hi
-  bind y: Integer{{v | (v < upper) and (lo = v) and (lo < upper)}} <- {value}
+  bind y: refinement(v: Integer) where (v < upper) and (lo = v) and (lo < upper) <- {value}
   ()
 end function"#
         );
@@ -31,7 +31,7 @@ end function"#
 fn later_call_does_not_give_a_lambda_parameter_a_sort_in_an_annotation() {
     let source = "function f() -> Unit
   bind h <- lambda(x)
-    bind y: Integer{v | x = x} <- 1
+    bind y: refinement(v: Integer) where x = x <- 1
     return y
   end lambda
   bind _ <- h(x: 1)
@@ -77,7 +77,7 @@ fn constants_and_unresolved_names_keep_distinct_diagnostics() {
     check(
         "const limit: Integer = 5
 function f() -> Unit
-  bind y: Integer{v | v < limit} <- 1
+  bind y: refinement(v: Integer) where v < limit <- 1
   ()
 end function",
         &[(
@@ -88,7 +88,7 @@ end function",
     );
     check(
         "function f() -> Unit
-  bind y: Integer{v | (bottom < v) and (v < ceiling)} <- 1
+  bind y: refinement(v: Integer) where (bottom < v) and (v < ceiling) <- 1
   ()
 end function",
         &[
@@ -112,7 +112,7 @@ fn predicates_with_calls_and_conditionals_use_the_full_context() {
     for (value, expected) in [("0", vec![]), ("1", vec![(DiagCode::E0474, REFUTED, "1")])] {
         let source = format!(
             "function f(xs: List[Integer]) -> Unit
-  bind y: Integer{{v | v <= List.length(xs)}} <- {value}
+  bind y: refinement(v: Integer) where v <= List.length(xs) <- {value}
   ()
 end function"
         );
@@ -120,7 +120,7 @@ end function"
     }
     check(
         "function f(n: Integer) -> Unit
-  bind y: Integer{v | if n > 0 then v < n else v = n end if} <- n
+  bind y: refinement(v: Integer) where if n > 0 then v < n else v = n end if <- n
   ()
 end function",
         &[(
@@ -143,7 +143,7 @@ fn other_bases_preserve_local_equality() {
             let source = format!(
                 "{header}function f() -> Unit
   bind x <- {one}
-  bind y: {base}{{n | n = x}} <- {value}
+  bind y: refinement(n: {base}) where n = x <- {value}
   ()
 end function"
             );
@@ -162,8 +162,8 @@ fn a_referenced_local_keeps_the_refinement_of_its_dependency() {
     ] {
         let outcomes = |base: &str| {
             let source = format!(
-                "function f(lo: Integer{{a | 0 <= a}}, hi: Integer{{n | lo < n}}) -> Unit
-  bind y: {base}{{v | v < hi}} <- {value}
+                "function f(lo: refinement(a: Integer) where 0 <= a, hi: refinement(n: Integer) where lo < n) -> Unit
+  bind y: refinement(v: {base}) where v < hi <- {value}
   ()
 end function"
             );
@@ -203,8 +203,8 @@ fn locals_without_a_sort_are_reported_at_each_use_in_order() {
     check(
         "function f[T](x: T) -> Unit
   bind bound <- lambda() -> Integer return 3 end lambda
-  bind y: Integer{v | v < bound} <- 1
-  bind z: Integer{v | x = v} <- 0
+  bind y: refinement(v: Integer) where v < bound <- 1
+  bind z: refinement(v: Integer) where x = v <- 0
   ()
 end function",
         &[

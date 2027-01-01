@@ -1,8 +1,8 @@
 --- a/Lib/Bound.bnt
 +++ b/Lib/Bound.bnt
 @@ -1,1 +1,1 @@
--public type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}
-+public type Bounded(limit: Integer) = Integer{i | 0 <= i and i < limit}
+-public type Bounded(n: Integer) = refinement(i: Integer) where 0 <= i and i < n
++public type Bounded(limit: Integer) = refinement(i: Integer) where 0 <= i and i < limit
 --- a/main.bnt
 +++ b/main.bnt
 @@ -1,6 +1,6 @@
@@ -15,4 +15,4 @@
  
 = 3 edits in 2 files; check after rename: ok; references preserved: ok
 = warning(publicRenamed): renamed a parameter of the `public` type alias `Lib.Bound.Bounded`; users outside the workspace are not checked
-= not applied (run again with --apply --expect=sha256:010c20459a9973907593734c4b59c5c86d559d537020a0ba0227d6824014965f)
+= not applied (run again with --apply --expect=sha256:0e3542e240098b888cf62a84187e9bc3e0385b5f2ed9ff60cb8c91f86174ef91)

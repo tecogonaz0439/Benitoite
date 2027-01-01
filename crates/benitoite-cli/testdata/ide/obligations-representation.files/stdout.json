@@ -26,14 +26,14 @@
         "end": {
           "column": 27,
           "line": 40,
-          "offset": 1201
+          "offset": 1297
         },
         "file": "main.bnt",
         "label": "",
         "start": {
           "column": 22,
           "line": 40,
-          "offset": 1196
+          "offset": 1292
         }
       },
       "secondary": [],
@@ -64,14 +64,14 @@
         "end": {
           "column": 23,
           "line": 42,
-          "offset": 1253
+          "offset": 1349
         },
         "file": "main.bnt",
         "label": "",
         "start": {
           "column": 22,
           "line": 42,
-          "offset": 1252
+          "offset": 1348
         }
       },
       "secondary": [],
@@ -99,14 +99,14 @@
         "end": {
           "column": 11,
           "line": 66,
-          "offset": 1903
+          "offset": 2063
         },
         "file": "main.bnt",
         "label": "",
         "start": {
           "column": 10,
           "line": 66,
-          "offset": 1902
+          "offset": 2062
         }
       },
       "secondary": [],
@@ -135,14 +135,14 @@
         "end": {
           "column": 11,
           "line": 66,
-          "offset": 1903
+          "offset": 2063
         },
         "file": "main.bnt",
         "label": "",
         "start": {
           "column": 10,
           "line": 66,
-          "offset": 1902
+          "offset": 2062
         }
       },
       "position": "main.bnt:66:10",
@@ -167,14 +167,14 @@
         "end": {
           "column": 14,
           "line": 65,
-          "offset": 1770
+          "offset": 1898
         },
         "file": "main.bnt",
         "label": "",
         "start": {
           "column": 10,
           "line": 65,
-          "offset": 1766
+          "offset": 1894
         }
       },
       "module": null,
@@ -182,7 +182,7 @@
       "opaque": false,
       "position": "main.bnt:65:10",
       "qualifiedName": "wide",
-      "signature": "function wide(x: Integer, y: Integer{v | 1152921504606846977 * x + v <= 0 and v - 1152921504606846975 * x <= -1}) -> Integer{v | v = 0}",
+      "signature": "function wide(x: Integer, y: refinement(v: Integer) where 1152921504606846977 * x + v <= 0 and v - 1152921504606846975 * x <= -1) -> refinement(v: Integer) where v = 0",
       "visibility": "private"
     }
   },

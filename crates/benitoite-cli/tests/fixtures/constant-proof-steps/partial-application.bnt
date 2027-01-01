@@ -1,11 +1,11 @@
-const base: Integer{v | 10 < v} = 20
-const positive: Integer{v | 0 < v and 1 < v and 2 < v} = base
+const base: refinement(v: Integer) where 10 < v end refinement = 20
+const positive: refinement(v: Integer) where 0 < v and 1 < v and 2 < v end refinement = base
 
 data Pair
   Pair(Integer, Integer)
 end data
 
-function need(a: Integer, b: Integer{v | 0 < v}) -> Integer
+function need(a: Integer, b: refinement(v: Integer) where 0 < v) -> Integer
   return a + b
 end function
 

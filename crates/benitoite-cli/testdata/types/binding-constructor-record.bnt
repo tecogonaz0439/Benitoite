@@ -1,16 +1,16 @@
 data Box
-  Box(Integer{v | v = 1})
+  Box(refinement(v: Integer) where v = 1)
 end data
 
 record Window
-  width: Integer{v | v = 1}
+  width: refinement(v: Integer) where v = 1
 end record
 
-function need(n: Integer{v | v = 1}) -> Unit
+function need(n: refinement(v: Integer) where v = 1) -> Unit
   ()
 end function
 
-function needPositive(n: Integer{v | 0 < v}) -> Unit
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 

@@ -1,4 +1,4 @@
-function f(n: Integer{k | k <= m}, m: Integer) -> Integer
+function f(n: refinement(k: Integer) where k <= m, m: Integer) -> Integer
   return m
 end function
 

@@ -1,7 +1,7 @@
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function apply[T](x: Integer{v | 0 < v}, f: function(value: Integer{v | 0 < v}) -> T) -> T
+function apply[T](x: refinement(v: Integer) where 0 < v, f: function(value: refinement(v: Integer) where 0 < v) -> T) -> T
   return f(value: x)
 end function
 function f() -> Unit

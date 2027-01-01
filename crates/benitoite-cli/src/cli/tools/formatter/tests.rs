@@ -97,8 +97,8 @@ fn refined_types_keep_the_brackets_and_the_binder() {
     // 篩の `{` は基に、`}` は述語に密着し、束縛名と述語の間の `|` は前後に空白を置く。
     check(
         "refined named type, list element and function type",
-        "type Port=Integer{p|1<=p and p<=65535}\ntype Length=List[T]{xs|0<List.length(xs)}\ntype F=function(arg:Integer{x|0<x})->Integer{y|y<10}\n",
-        "type Port = Integer{p | 1 <= p and p <= 65535}\n\ntype Length = List[T]{xs | 0 < List.length(xs)}\n\ntype F = function(arg: Integer{x | 0 < x}) -> Integer{y | y < 10}\n",
+        "type Port=refinement(p: Integer) where 1<=p and p<=65535\ntype Length=refinement(xs: List[T]) where 0<List.length(xs)\ntype F=function(arg:refinement(x: Integer) where 0<x)->refinement(y: Integer) where y<10\n",
+        "type Port = refinement(p: Integer) where 1 <= p and p <= 65535\n\ntype Length = refinement(xs: List[T]) where 0 < List.length(xs)\n\ntype F = function(arg: refinement(x: Integer) where 0 < x) -> refinement(y: Integer) where y < 10\n",
     );
 }
 

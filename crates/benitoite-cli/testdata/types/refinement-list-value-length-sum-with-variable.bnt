@@ -1,4 +1,4 @@
-function needLt(xs: List[Integer], k: Integer{v | v < List.length(xs) + v}) -> Unit
+function needLt(xs: List[Integer], k: refinement(v: Integer) where v < List.length(xs) + v) -> Unit
   return ()
 end function
 function probe(n: Integer) -> Unit

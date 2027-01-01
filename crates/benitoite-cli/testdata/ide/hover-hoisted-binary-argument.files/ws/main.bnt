@@ -1,4 +1,4 @@
-function keep(x: Integer) -> Integer{r | r = x}
+function keep(x: Integer) -> refinement(r: Integer) where r = x
   return x
 end function
 

@@ -2,7 +2,7 @@ record Box
   value: Integer
 end record
 
-function f(b: Box) -> Integer{r | r = Box.value(b)}
+function f(b: Box) -> refinement(r: Integer) where r = Box.value(b)
   bind c0 <- b
   bind c1 <- c0
   bind c2 <- c1

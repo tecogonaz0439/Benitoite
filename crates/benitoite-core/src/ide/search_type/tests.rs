@@ -46,7 +46,7 @@ fn queries_read_names_variables_holes_and_effects() {
 #[test]
 fn queries_skip_predicates_and_range_arguments() {
     let query =
-        parse_query("function(Integer{v | 0 <= v and v < 10}, Scope.PathIn[\"/data/**\"]) -> Unit")
+        parse_query("function(refinement(v: Integer) where 0 <= v and v < 10, Scope.PathIn[\"/data/**\"]) -> Unit")
             .unwrap();
     assert_eq!(query.params[0].ty.text, "Integer");
     let QueryTypeKind::Named { path, args } = &query.params[1].ty.kind else {

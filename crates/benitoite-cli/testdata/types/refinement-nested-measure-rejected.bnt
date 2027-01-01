@@ -1,4 +1,4 @@
-function f(v: Integer{r | List.length(String.byteLength("a")) = r}) -> Unit
+function f(v: refinement(r: Integer) where List.length(String.byteLength("a")) = r) -> Unit
   ()
 end function
 function main() -> Unit

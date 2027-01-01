@@ -19,10 +19,6 @@ use crate::diag::{DiagBuilder, DiagCode};
 use crate::syntax::ast::{Expr, RefinedType, TypeExpr};
 use crate::syntax::token::{TokenKind, is_where};
 
-/// 古い形 `基{束縛名 | 述語}` を診断なしで読むか。移行の間は既存のソース（標準ライブラリを含む）を
-/// 読めるように残し、書き換えの後に外して E0263 にする。
-pub(super) const LEGACY_BRACE_FORM: bool = true;
-
 /// `refinement` で始まる篩型を読む。今の字句は `refinement` である。
 // 再帰の入口の枠を小さく保つ（設計書 02-01「Function calls and the language implementation stack」）。
 #[inline(never)]

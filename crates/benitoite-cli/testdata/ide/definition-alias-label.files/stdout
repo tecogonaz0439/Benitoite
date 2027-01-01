@@ -1,2 +1,2 @@
 local n  Lib/Bound.bnt:1:21
-    1 | public type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}
+    1 | public type Bounded(n: Integer) = refinement(i: Integer) where 0 <= i and i < n

@@ -45,7 +45,7 @@ pub enum NamePart {
     Label { arg: u32 },
     /// レコードの構築とレコードのパターンの欄の名前
     Field,
-    /// 篩型の束縛の名前（`Integer{v | ...}` の `v`）
+    /// 篩型の束縛の名前（`refinement(v: Integer) where ...` の `v`）
     RefinementBinder,
     /// 関数型の引数の名前（`function(x: Integer) -> ...` の `x`）。AST のノードを持たない
     FnTypeParam,

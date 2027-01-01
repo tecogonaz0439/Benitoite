@@ -1,4 +1,4 @@
-function need(x: Integer{v | 0 <= v}) -> Integer
+function need(x: refinement(v: Integer) where 0 <= v) -> Integer
   return x
 end function
 
@@ -16,12 +16,12 @@ function early(x: Integer) -> Integer
   return need(x: x)
 end function
 
-function twoOnLine(a: Integer{v | 0 <= v}, b: Integer) -> Integer
+function twoOnLine(a: refinement(v: Integer) where 0 <= v, b: Integer) -> Integer
   return need(x: a) + need(x: b)
 end function
 
-function viaLambda(xs: List[Integer{v | 0 <= v}]) -> Integer
-  let f = function(n: Integer{v | 0 <= v}) -> Integer
+function viaLambda(xs: List[refinement(v: Integer) where 0 <= v]) -> Integer
+  let f = function(n: refinement(v: Integer) where 0 <= v) -> Integer
     return need(x: n + 1)
   end function
   return 0

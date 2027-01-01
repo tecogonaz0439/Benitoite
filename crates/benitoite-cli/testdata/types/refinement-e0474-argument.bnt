@@ -1,7 +1,7 @@
-function positive(amount: Integer{v | 0 < v}) -> Integer
+function positive(amount: refinement(v: Integer) where 0 < v) -> Integer
   return amount
 end function
-function caller(count: Integer{v | v < 10}) -> Integer
+function caller(count: refinement(v: Integer) where v < 10) -> Integer
   return positive(amount: count)
 end function
 function main() -> Unit

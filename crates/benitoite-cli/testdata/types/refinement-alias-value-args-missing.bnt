@@ -1,5 +1,5 @@
 // spec: 01-06 Type aliases (first release)
-type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}
+type Bounded(n: Integer) = refinement(i: Integer) where 0 <= i and i < n
 
 function f(i: Bounded) -> Integer
   return i

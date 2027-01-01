@@ -1,20 +1,20 @@
 import Dep.Limits as D
 
 @proofSteps(9000)
-function fixed(x: Integer{v | 0 <= v}) -> Integer{v | -1 <= v}
+function fixed(x: refinement(v: Integer) where 0 <= v) -> refinement(v: Integer) where -1 <= v
   return x
 end function
 
-function inherits(x: Integer{v | 0 <= v}) -> Integer{v | -1 <= v}
+function inherits(x: refinement(v: Integer) where 0 <= v) -> refinement(v: Integer) where -1 <= v
   return x
 end function
 
 trait Measure[T]
-  function measure(x: Integer{v | 0 < v}, tag: T) -> Integer{v | 1 < v}
+  function measure(x: refinement(v: Integer) where 0 < v, tag: T) -> refinement(v: Integer) where 1 < v
 end trait
 
 implement Measure[Unit]
-  function measure(x: Integer{v | 0 < v}, tag: Unit) -> Integer{v | 1 < v}
+  function measure(x: refinement(v: Integer) where 0 < v, tag: Unit) -> refinement(v: Integer) where 1 < v
     return x + 1
   end function
 end implement

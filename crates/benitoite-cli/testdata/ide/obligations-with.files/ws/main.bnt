@@ -1,6 +1,6 @@
 import Benitoite.Unofficial.IO.Console
 
-function need(x: Integer{v | 0 <= v}) -> Integer{r | 0 <= r}
+function need(x: refinement(v: Integer) where 0 <= v) -> refinement(r: Integer) where 0 <= r
   return x
 end function
 
@@ -11,18 +11,18 @@ function pick(flag: Boolean) -> Integer
 end function
 
 // 高階の関数に渡す無名のラムダの引数を推論して、ラムダの中の義務を示す
-function mapped(xs: List[Integer{v | 0 <= v}]) -> List[Integer]
+function mapped(xs: List[refinement(v: Integer) where 0 <= v]) -> List[Integer]
   return List.map(xs: xs, f: lambda(value) -> Integer
     return need(x: value)
   end lambda)
 end function
 
-function bump(x: Integer{v | 0 <= v}) -> Integer{r | 1 <= r}
+function bump(x: refinement(v: Integer) where 0 <= v) -> refinement(r: Integer) where 1 <= r
   return x + 1
 end function
 
 // 入れ子の呼び出し: 内側の呼び出しの引数の位置は、外側の引数の義務と内側の引数の義務の両方に覆われる
-function nested(y: Integer{v | 0 <= v}) -> Integer
+function nested(y: refinement(v: Integer) where 0 <= v) -> Integer
   return need(x: bump(x: y))
 end function
 
@@ -44,7 +44,7 @@ function area(s: Shape) -> Integer
 end function
 
 effect Ask
-  function ask() -> Integer{v | 0 <= v}
+  function ask() -> refinement(v: Integer) where 0 <= v
 end effect
 
 // handle の本体と節の中の義務
@@ -55,14 +55,14 @@ function asked() -> Integer
 end function
 
 // with の本体の中の義務
-function grouped(y: Integer{v | 0 <= v}) -> Integer uses State
+function grouped(y: refinement(v: Integer) where 0 <= v) -> Integer uses State
   with group = TaskGroup.open() do
     return need(x: y)
   end with
 end function
 
 // 係数が固定幅に収まらない義務（E0481）
-function wide(x: Integer, y: Integer{v | 1152921504606846977 * x + v <= 0 and v - 1152921504606846975 * x <= -1}) -> Integer{v | v = 0}
+function wide(x: Integer, y: refinement(v: Integer) where 1152921504606846977 * x + v <= 0 and v - 1152921504606846975 * x <= -1) -> refinement(v: Integer) where v = 0
   return y
 end function
 

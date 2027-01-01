@@ -74,28 +74,28 @@ pub(super) fn path_bases_cannot_be_forged() {
         (
             "string to PathIn",
             "String",
-            "Scope.PathIn{q | 0 < n}",
+            "refinement(q: Scope.PathIn) where 0 < n",
             false,
         ),
         // Lean: PublicNames.checkAdmits。芯の範囲添字も等号に含まれる。
         (
             "narrow PathIn",
             "Scope.PathIn",
-            "Scope.PathIn[\"/data/**\"]{q | 0 < n}",
+            "refinement(q: Scope.PathIn[\"/data/**\"]) where 0 < n",
             false,
         ),
         // Lean: PublicNames.checkAdmits。PathBases と String の芯は異なる。
         (
             "string to PathBases",
             "String",
-            "Scope.PathBases{q | 0 < n}",
+            "refinement(q: Scope.PathBases) where 0 < n",
             false,
         ),
         // Lean: PublicNames.checkAdmits / RefinementCheck.accepts。既に持つ同じ起点だけを返す。
         (
             "existing PathBases",
             "Scope.PathBases",
-            "Scope.PathBases{q | 0 < n}",
+            "refinement(q: Scope.PathBases) where 0 < n",
             true,
         ),
     ] {
@@ -219,10 +219,10 @@ import Benitoite.Unofficial.Json
 import Benitoite.Unofficial.Json.Codec
 import Benitoite.Unofficial.Refinement
 record Span
-  low: Integer{l | 0 <= l}
-  high: Integer{h | low <= h}
+  low: refinement(l: Integer) where 0 <= l
+  high: refinement(h: Integer) where low <= h
 end record
-type Window = Span{s | Span.high(s) - Span.low(s) <= 10}
+type Window = refinement(s: Span) where Span.high(s) - Span.low(s) <= 10
 record SpanRaw
   low: Integer
   high: Integer
@@ -243,13 +243,13 @@ function decodeWindow(value: Json.Value) -> Result[Window, Codec.ConversionError
   return match raw with
     case Result.Error(error) -> windowError(error)
     case Result.Ok(r) ->
-      bind lowResult: Result[Integer{l | 0 <= l}, Refinement.CheckError] <- Refinement.check(value: SpanRaw.low(r))
+      bind lowResult: Result[refinement(l: Integer) where 0 <= l, Refinement.CheckError] <- Refinement.check(value: SpanRaw.low(r))
       match lowResult with
         case Result.Error(error) -> windowError(Codec.ConversionError(path: [Codec.PathPart.Field("low")], expected: Refinement.CheckError.expected(error), found: "integer", reason: "refinement not satisfied"))
         case Result.Ok(checkedLow) ->
           // 後の欄の述語を読む時点で、前の欄の型を確定させる。
-          bind a: Integer{l | 0 <= l} <- checkedLow
-          bind highResult: Result[Integer{h | a <= h}, Refinement.CheckError] <- Refinement.check(value: SpanRaw.high(r))
+          bind a: refinement(l: Integer) where 0 <= l <- checkedLow
+          bind highResult: Result[refinement(h: Integer) where a <= h, Refinement.CheckError] <- Refinement.check(value: SpanRaw.high(r))
           match highResult with
             case Result.Error(error) -> windowError(Codec.ConversionError(path: [Codec.PathPart.Field("high")], expected: Refinement.CheckError.expected(error), found: "integer", reason: "refinement not satisfied"))
             case Result.Ok(b) ->

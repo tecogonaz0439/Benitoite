@@ -1,4 +1,4 @@
-function make(c: Character) -> String{s | String.characterCount(s) = 2}
+function make(c: Character) -> refinement(s: String) where String.characterCount(s) = 2
   return String.fromCharacters(cs: [c, c])
 end function
 function main() -> Unit

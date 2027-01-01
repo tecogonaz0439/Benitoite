@@ -1493,22 +1493,22 @@ end function
 "#;
         let local = br#"@proofSteps(5000)
 function annotated() -> Unit
-  bind f <- lambda() -> Integer{v | v > 0}
+  bind f <- lambda() -> refinement(v: Integer) where v > 0
     return 3
   end lambda
   ()
 end function
 "#;
-        let dependency = r#"public function need(n: Integer{v | v > 0}) -> Unit
+        let dependency = r#"public function need(n: refinement(v: Integer) where v > 0) -> Unit
 end function
 public function own() -> Unit
   need(n: 4)
 end function
 "#;
         let first_body = format!(
-            "{dependency}const limit: Integer{{v | v > 0}} = 5\n\
-             trait Check[T]\n  function positive(x: T) -> Integer{{v | v > 0}}\nend trait\n\
-             implement Check[Unit]\n  function positive(x: Unit) -> Integer{{v | v > 0}}\n    return 6\n  end function\nend implement\n"
+            "{dependency}const limit: refinement(v: Integer) where v > 0 end refinement = 5\n\
+             trait Check[T]\n  function positive(x: T) -> refinement(v: Integer) where v > 0\nend trait\n\
+             implement Check[Unit]\n  function positive(x: Unit) -> refinement(v: Integer) where v > 0\n    return 6\n  end function\nend implement\n"
         );
         let dep_config = format!(
             "language \"{}\"\npackage Kit\nend package\n",
@@ -2037,7 +2037,7 @@ end implement
             // 篩付きの生成器と縮小器は `Refinement.check` と非公開の補助を推移的に呼ぶ。
             ReachableRow {
                 name: "Property.stringOfLength",
-                source: "import Benitoite.Unofficial.IO.Console\nimport Benitoite.Unofficial.Refinement\nimport Benitoite.Unofficial.Test.Property\nfunction main() -> Unit uses Console.Write\n bind narrow: function(value: Integer) -> Result[Integer{x | 0 <= x}, Refinement.CheckError] <- lambda(value: Integer) -> Result[Integer{x | 0 <= x}, Refinement.CheckError]\n  return Refinement.check(value: value)\n end lambda\n bind widen: function(value: Integer{x | 0 <= x}) -> Integer <- lambda(value: Integer{x | 0 <= x}) -> Integer\n  return value\n end lambda\n bind shrinker <- Property.refineShrinker(base: Property.shrinkInteger(), narrow: narrow, widen: widen)\n match Property.stringOfLength(minimum: 1, maximum: 3) with\n  case Result.Ok(_) -> Console.writeLine(\"generator\")\n  case Result.Error(message) -> Console.writeLine(message)\n end match\nend function\n",
+                source: "import Benitoite.Unofficial.IO.Console\nimport Benitoite.Unofficial.Refinement\nimport Benitoite.Unofficial.Test.Property\nfunction main() -> Unit uses Console.Write\n bind narrow: function(value: Integer) -> Result[refinement(x: Integer) where 0 <= x, Refinement.CheckError] <- lambda(value: Integer) -> Result[refinement(x: Integer) where 0 <= x, Refinement.CheckError]\n  return Refinement.check(value: value)\n end lambda\n bind widen: function(value: refinement(x: Integer) where 0 <= x) -> Integer <- lambda(value: refinement(x: Integer) where 0 <= x) -> Integer\n  return value\n end lambda\n bind shrinker <- Property.refineShrinker(base: Property.shrinkInteger(), narrow: narrow, widen: widen)\n match Property.stringOfLength(minimum: 1, maximum: 3) with\n  case Result.Ok(_) -> Console.writeLine(\"generator\")\n  case Result.Error(message) -> Console.writeLine(message)\n end match\nend function\n",
                 reached: &[
                     ("Property", "stringOfLength"),
                     ("Property", "listOfLength"),

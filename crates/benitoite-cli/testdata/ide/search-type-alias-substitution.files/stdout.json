@@ -22,7 +22,7 @@
         ]
       },
       "score": 1103806595072,
-      "signature": "public function length[T](xs: List[T]) -> Integer{r | r = List.length(xs)}",
+      "signature": "public function length[T](xs: List[T]) -> refinement(r: Integer) where r = List.length(xs)",
       "symbol": {
         "derivedFrom": null,
         "doc": "Returns the number of elements.",
@@ -48,7 +48,7 @@
         "opaque": false,
         "position": "Benitoite/List.bnt:12:17",
         "qualifiedName": "Benitoite.List.length",
-        "signature": "public function length[T](xs: List[T]) -> Integer{r | r = List.length(xs)}",
+        "signature": "public function length[T](xs: List[T]) -> refinement(r: Integer) where r = List.length(xs)",
         "visibility": "public"
       }
     }

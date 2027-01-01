@@ -463,7 +463,7 @@ pub enum Ty {
         clause: NodeId,
         index: u32,
     },
-    /// 篩型 `T{x | p}`。正規形を保つため、必ず `Ty::refined` で作る。
+    /// 篩型 `refinement(x: T) where p`。正規形を保つため、必ず `Ty::refined` で作る。
     Refined(Box<RefinedTy>),
 }
 
@@ -2920,14 +2920,14 @@ mod tests {
                         constructor: ConName::declared(BindingId(2)),
                     },
                 ),
-                "Integer{v | Shape.isCircle(v)}",
+                "refinement(v: Integer) where Shape.isCircle(v)",
             ),
             (
                 shown(
                     integer(),
                     lt(own(), Term::Var(TermVar::Local(BindingId(3)))),
                 ),
-                "Integer{v | v < limit}",
+                "refinement(v: Integer) where v < limit",
             ),
             (
                 shown(
@@ -2951,7 +2951,7 @@ mod tests {
                         ),
                     ),
                 ),
-                "Integer{v | (0 < v or v < -5) and not (v < 9) and v <> String.characterCount(v) - 1}",
+                "refinement(v: Integer) where (0 < v or v < -5) and not (v < 9) and v <> String.characterCount(v) - 1",
             ),
             (
                 shown(
@@ -2969,7 +2969,7 @@ mod tests {
                         },
                     ),
                 ),
-                "Integer{v | Float32.isFinite(v) or String.charactersIn(text: v, minimum: 'a', maximum: 'z')}",
+                "refinement(v: Integer) where Float32.isFinite(v) or String.charactersIn(text: v, minimum: 'a', maximum: 'z')",
             ),
             (
                 shown(
@@ -2980,7 +2980,7 @@ mod tests {
                         range: path,
                     },
                 ),
-                "Integer{v | Scope.pathMatches(pattern: \"/data/**\", path: v)}",
+                "refinement(v: Integer) where Scope.pathMatches(pattern: \"/data/**\", path: v)",
             ),
             // 名前を引けない構成子と局所を含む層は、内部の番号を出さずに基の型だけを示す。
             (

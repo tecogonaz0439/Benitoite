@@ -343,10 +343,10 @@ pub(super) struct Body<'a, 'd> {
     /// 腕の事実を後ろの文へ渡す形の match（`exit_match_shape`）の候補と、その事実 q。
     /// 文の並びが候補を置き、`match_expr` がスロットを作れたときに q を残す。
     pub exit_matches: HashMap<NodeId, Pred>,
-    /// 結果の型を `Unit{u | q}` にした match の q と、その型。match のノードを鍵にし、文の
+    /// 結果の型を `refinement(u: Unit) where q` にした match の q と、その型。match のノードを鍵にし、文の
     /// 並びがその match の文の後で取り出す（腕の中の match の文が外の match の q を取らない）。
     pub exit_match_fact: HashMap<NodeId, (Pred, ITy)>,
-    /// 結果の型を `Unit{u | q}` にし、後ろの文へ q を置いた match と、q の節と、その型。
+    /// 結果の型を `refinement(u: Unit) where q` にし、後ろの文へ q を置いた match と、q の節と、その型。
     /// 照合する値のスロットの関係を作れないときに、この形をやめる（`revert_unrelated_exit_matches`）。
     pub exit_match_forms: Vec<(NodeId, ValueCtxId, ITy)>,
     /// 入れ子のラムダごとの、結果型の注釈の型（`return` の期待型として枝へ渡す）。注釈の無い
@@ -6278,10 +6278,10 @@ impl<'a, 'd> Body<'a, 'd> {
             .map(|(_, related)| related)
     }
 
-    /// 結果の型を `Unit{u | q}` にした match のうち、照合する値のスロットの関係を作れない
+    /// 結果の型を `refinement(u: Unit) where q` にした match のうち、照合する値のスロットの関係を作れない
     /// もの（照合する値の型が確定しないなど）は、この形をやめて、腕の事実を後ろの文へ渡さない
-    /// 形に戻す。関係が無いと終わらない腕で q を示せず、`Unit{u | q}` への流れが E0474・E0407
-    /// になるためである。q の節を `True` にし（交換の `return` の型も書かない）、`Unit{u | q}`
+    /// 形に戻す。関係が無いと終わらない腕で q を示せず、`refinement(u: Unit) where q` への流れが E0474・E0407
+    /// になるためである。q の節を `True` にし（交換の `return` の型も書かない）、`refinement(u: Unit) where q`
     /// を行き先・出どころとする義務と式の型を `Unit` にする。Lean の `matchE` の型も `Unit` になる。
     fn revert_unrelated_exit_matches(&mut self) {
         if self.exit_match_forms.is_empty() {
@@ -6345,8 +6345,8 @@ impl<'a, 'd> Body<'a, 'd> {
     /// `or` の条件の早い `return` の後へ渡す事実 q を、Lean の判定と同じく照会で確かめる。
     ///
     /// Lean は条件の位置の篩付きの `or` の版（`CheckInfer` の `.or` の `orType`）を、入れ子の
-    /// 各段で作る。版の型は事実ごとの選言の連言 `Boolean{v | (v = true or G1) and … and
-    /// (v = true or Gn)}` であり、版の事実・右辺から版の型への部分型・真の枝の `true` は、
+    /// 各段で作る。版の型は事実ごとの選言の連言 `refinement(v: Boolean) where (v = true or G1) and … and
+    /// (v = true or Gn)` であり、版の事実・右辺から版の型への部分型・真の枝の `true` は、
     /// 推論が構造から作る証明書で示し、照会にも本体の上限にも数えない。偽の枝の事実は、
     /// 葉の型の篩を偽で開いた述語を左から右へ並べた列である。`.ifOnly` は、その事実から q
     /// （子の位置 2）を示せなければ、事実を渡さない `E_IfOnly` に戻る。処理系はこの q の照会
@@ -6475,7 +6475,7 @@ impl<'a, 'd> Body<'a, 'd> {
         self.exit_or_value_query_holds(check, &goal, kept)
     }
 
-    /// 前提 `Γ.facts ++ Φ ++ extra`、結論 `p.open true`（`goal` は `Boolean{v | p}`）の照会。
+    /// 前提 `Γ.facts ++ Φ ++ extra`、結論 `p.open true`（`goal` は `refinement(v: Boolean) where p`）の照会。
     fn exit_or_value_query_holds(
         &self,
         check: &ExitOrCheck<'_>,
@@ -6584,7 +6584,7 @@ impl<'a, 'd> Body<'a, 'd> {
         ))
     }
 
-    /// 後ろの文へ渡した事実 q を、真の枝の終わりの `return` の交換の型 `Unit{u | q}` にする。
+    /// 後ろの文へ渡した事実 q を、真の枝の終わりの `return` の交換の型 `refinement(u: Unit) where q` にする。
     /// 事実が `True`（使えない原子を含む条件など）なら書かず、Lean も事実を渡さない形になる。
     fn record_exit_return_types(&mut self) {
         for (node, context) in std::mem::take(&mut self.exit_facts) {

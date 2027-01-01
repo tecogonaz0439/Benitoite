@@ -141,8 +141,8 @@ pub enum QueryShape {
 
 /// `RefineOutcome` の頂上の篩から葉の問い合わせを作る（Lean の `assumptions Γ Φ a`）。
 ///
-/// 行き先 `to` が篩型 `T{v | q}` のときだけ問い合わせを作る。値の型 `from` が基の型
-/// `T` と等しければ導入（`introduce`）の葉、`from` が同じ基の篩型 `T{v | p}` なら
+/// 行き先 `to` が篩型 `refinement(v: T) where q` のときだけ問い合わせを作る。値の型 `from` が基の型
+/// `T` と等しければ導入（`introduce`）の葉、`from` が同じ基の篩型 `refinement(v: T) where p` なら
 /// 篩どうしの含意（`refine`）の葉である。どちらでもない形は、頂上の構成子だけを
 /// 比べて受理せず `NeedsDecomposition` を返す。行き先の型のどこにも篩を持たない
 /// ときだけ `NoRefinement` を返す（設計書 01-12「Surface checking and acceptance with refinements」）。

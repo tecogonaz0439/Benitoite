@@ -1,4 +1,4 @@
-function needPos[T](acc: List[T]{a | 0 < List.length(a)}) -> Unit
+function needPos[T](acc: refinement(a: List[T]) where 0 < List.length(a)) -> Unit
   return ()
 end function
 function probe(seed: Integer) -> Unit

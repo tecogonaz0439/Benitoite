@@ -86,7 +86,7 @@ Recognition of these six declarations is restricted to the resolved standard dec
 
 ### Refinement types
 
-[Decision] A refinement type is written `T{x | p}`, where `T` is any type, `x` is a lowercase binder name for the described value, and `p` is a predicate. A refinement type may appear in any type position: parameter types, return types, type arguments, field types, binding annotations, constant types, the right-hand side of an alias, and nested inside any of these. The one exception is the target type of an `implement` declaration, which cannot have a refinement type (E0479). The binder must not have the same name as a parameter already in scope; such a binder is rejected rather than shadowing the parameter.
+[Decision] A refinement type is written `refinement(x: T) where p`, where `T` is any type, `x` is a lowercase binder name for the described value, and `p` is a predicate. A refinement type may appear in any type position: parameter types, return types, type arguments, field types, binding annotations, constant types, the right-hand side of an alias, and nested inside any of these. The one exception is the target type of an `implement` declaration, which cannot have a refinement type (E0479). The binder must not have the same name as a parameter already in scope; such a binder is rejected rather than shadowing the parameter.
 
 [Decision] The predicate may refer to the binder `x` and to value bindings declared before the refined type in the enclosing telescope: earlier parameters of a function type or declaration (a result type may refer to all parameters), and the value arguments of an enclosing type alias after they are substituted into the alias body. In the top-level refinement of a record field only, it may also refer to earlier fields of that record ("Records (first release)" in [Algebraic data types and pattern matching](01-05-data-types.md)). Names of later parameters are not in scope, and the field types of a data constructor cannot refer to sibling fields.
 
@@ -119,7 +119,7 @@ No other expression form is a term. In particular, calls other than measures and
 
 ### Explicit runtime refinement checking
 
-[Decision] `Refinement.check[T, U](value: T) -> Result[U, Refinement.CheckError]` is a pure function. `U` must be a normal form `T{x | p}` for some predicate `p` (allowing `U = T` when `p` is true). Range indices of `T` and refinements nested inside the type structure are preserved; an outer check cannot introduce inner refinements or alter range indices. Rationale: To prevent substituting an outer predicate check for inner structural type conformance.
+[Decision] `Refinement.check[T, U](value: T) -> Result[U, Refinement.CheckError]` is a pure function. `U` must be a normal form `refinement(x: T) where p` for some predicate `p` (allowing `U = T` when `p` is true). Range indices of `T` and refinements nested inside the type structure are preserved; an outer check cannot introduce inner refinements or alter range indices. Rationale: To prevent substituting an outer predicate check for inner structural type conformance.
 
 [Decision] `U` is determined from the expected type, reporting E0407 if not uniquely determined; `U` is never inferred from the input alone. `T` is chosen as the base of `U`, and the actual argument is checked for passability to `T` under ordinary subtyping rules (for example, an input with a stronger refinement can be forgotten to the base type). Inadmissible type-argument pairs are E0401.
 

@@ -279,7 +279,7 @@ fn function_positions_follow_f3() {
         EffectSet::empty(),
     );
 
-    // 依存する引数 `b: Integer{v | a < v}` を持つ関数型。引数 `b` の型は一つ前の
+    // 依存する引数 `b: refinement(v: Integer) where a < v` を持つ関数型。引数 `b` の型は一つ前の
     // 引数 `a` を `Bound(1)`（自己は `Bound(0)`）で指す。
     let dependent = function(
         vec![("a", integer.clone()), ("b", after_a.clone())],
@@ -825,8 +825,8 @@ fn function_position_notes_follow_f3() {
 
 #[test]
 fn two_parameter_result_leaf_uses_inner_binder() {
-    // 単位の例: `(a: Integer{v | 0 < v}, b: Integer) -> Integer{v | v == b}` ≤
-    // `(a: Integer{v | 0 < v}, b: Integer) -> Integer{v | 0 < v}`。結果の葉は二つの
+    // 単位の例: `(a: refinement(v: Integer) where 0 < v, b: Integer) -> refinement(v: Integer) where v == b` ≤
+    // `(a: refinement(v: Integer) where 0 < v, b: Integer) -> refinement(v: Integer) where 0 < v`。結果の葉は二つの
     // 束縛の下にあり、`v == b` の `b` は `Bound(1)`（最も内側の引数）、`a` は
     // `Bound(2)` である。`a` の事実を `b` に取り違えると `0 < b` と `v == b` から
     // `0 < v` が出て誤って `Proved` になる。
@@ -1266,7 +1266,7 @@ fn annotation_with_matching_refinement_is_accepted() {
     // 基の型へ落としてから `E_Refine` で `p.open x` を証明する。ここでは元の型が
     // 行き先の篩 `{v | 0 < v}` と同じなので、篩どうしの葉（`Ty.LeQ.refine`）が
     // 仮定から結論を導く。
-    let source = "function f(x: Integer{v | 0 < v}) -> Unit\n  bind y: Integer{v | 0 < v} <- x\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function f(x: refinement(v: Integer) where 0 < v) -> Unit\n  bind y: refinement(v: Integer) where 0 < v <- x\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let out = accepted(source);
     assert_eq!(out.refine_results.len(), 1, "{out:#?}");
     assert!(
@@ -1281,7 +1281,7 @@ fn annotation_with_matching_refinement_is_accepted() {
 #[test]
 fn literal_satisfying_refinement_is_accepted() {
     // Lean の `E_Refine` は値の項 `3` について `0 < 3` を閉じた評価で証明する。
-    let source = "function f() -> Unit\n  bind y: Integer{v | 0 < v} <- 3\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function f() -> Unit\n  bind y: refinement(v: Integer) where 0 < v <- 3\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let out = accepted(source);
     assert_eq!(out.refine_results.len(), 1, "{out:#?}");
     assert!(
@@ -1298,7 +1298,7 @@ fn literal_violating_refinement_is_e0474() {
     // 値の項 `0` は `0 < 0` を満たさない。Lean の `LogicCertificate.check` は
     // この葉を `Refuted` にし、`classify` は `.proved` にしない。処理系は拒否を
     // E0474 で示す。
-    let source = "function f() -> Unit\n  bind y: Integer{v | 0 < v} <- 0\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function f() -> Unit\n  bind y: refinement(v: Integer) where 0 < v <- 0\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics
@@ -1321,11 +1321,11 @@ fn literal_violating_refinement_is_e0474() {
 #[test]
 fn value_route_needs_base_fit() {
     // 行き先の頂上の述語 `List.length(s) = 1` は元の型の同じ述語から証明できるが、
-    // 要素の型 `Integer{v | 0 < v}` は元の要素 `Integer` と構造が違う。Lean の
+    // 要素の型 `refinement(v: Integer) where 0 < v` は元の要素 `Integer` と構造が違う。Lean の
     // `coerceExpr` はこの形で `E_Sub` の葉（`decompose(from, b)`）を要求するので、
     // 値の項の経路では基の型への適合の葉が `Proved` にならない限り受理しない。
     // 要素の値について `0 < v` の事実が無いので、E0474 で断る。
-    let source = "function f(xs: List[Integer]{s | List.length(s) = 1}) -> Unit\n  bind ys: List[Integer{v | 0 < v}]{s | List.length(s) = 1} <- xs\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function f(xs: refinement(s: List[Integer]) where List.length(s) = 1) -> Unit\n  bind ys: refinement(s: List[refinement(v: Integer) where 0 < v]) where List.length(s) = 1 <- xs\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics
@@ -1373,7 +1373,7 @@ fn steps_exhausted_is_e0475() {
     // `@proofSteps(1)` は一つの葉の判定の上限を 1 にする。Lean の計上器は入力の
     // 走査で上限を使い切ると `.stopped .stepsExhausted` を返し、`classify` は
     // `.unknown` にする。処理系はこの拒否を E0475 で示す。
-    let source = "@proofSteps(1)\nfunction f(x: Integer) -> Integer{v | 0 < v}\n  return x\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "@proofSteps(1)\nfunction f(x: Integer) -> refinement(v: Integer) where 0 < v\n  return x\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics
@@ -1433,7 +1433,7 @@ fn only_proved_accepts() {
 fn results_align_with_obligations() {
     // 二つの本体（受理と拒否）を続けて型検査し、結果の番号が出力の義務の全体と
     // 揃うこと、判定の結果が診断の符号と対応することを確かめる。
-    let source = "function f(n: Integer, x: Integer{v | v < n}) -> Unit\n  ()\nend function\nfunction good() -> Unit\n  bind y: Integer{v | 0 < v} <- 3\n  return ()\nend function\nfunction rejected(n: Integer, x: Integer) -> Unit\n  f(x: x, n: n)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function f(n: Integer, x: refinement(v: Integer) where v < n) -> Unit\n  ()\nend function\nfunction good() -> Unit\n  bind y: refinement(v: Integer) where 0 < v <- 3\n  return ()\nend function\nfunction rejected(n: Integer, x: Integer) -> Unit\n  f(x: x, n: n)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert_eq!(
         out.refine_obligations.len(),
@@ -1479,7 +1479,7 @@ fn named_reordered_slot_obligation_stays_pending() {
     // 名前を並べ替えても、x の行き先は v < n である。
     // `x: Integer` の値は `v < n` を満たすと限らないので、判定は受理ではなく E0474 で
     // ある。文脈不足を処理系の不具合（終了状態 3）にしない。
-    let source = "function f(n: Integer, x: Integer{v | v < n}) -> Unit\n  ()\nend function\nfunction g(n: Integer, x: Integer) -> Unit\n  f(x: x, n: n)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function f(n: Integer, x: refinement(v: Integer) where v < n) -> Unit\n  ()\nend function\nfunction g(n: Integer, x: Integer) -> Unit\n  f(x: x, n: n)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics
@@ -1542,11 +1542,11 @@ fn named_reordered_slot_obligation_stays_pending() {
 #[test]
 fn named_reordered_dependent_call_is_decided() {
     // Lean の `E_CallDirect` は全ての実引数を書いた順に `bindParams Γ as` へ積み、
-    // 宣言の位置の型で各引数を検査する。`f(n: Integer, x: Integer{v | v < n})` を
+    // 宣言の位置の型で各引数を検査する。`f(n: Integer, x: refinement(v: Integer) where v < n)` を
     // `f(x: one, n: two)` と呼ぶと、`x` の篩の `n` は宣言の位置 0 のスロット
     // （`two`）を指す。`one` の型 `v == 1` と `two` の型 `v == 2` から `1 < 2` が
     // 証明できるので、この呼び出しは受理される。
-    let accepted_source = "function f(n: Integer, x: Integer{v | v < n}) -> Unit\n  ()\nend function\nfunction g(one: Integer{v | v = 1}, two: Integer{v | v = 2}) -> Unit\n  f(x: one, n: two)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let accepted_source = "function f(n: Integer, x: refinement(v: Integer) where v < n) -> Unit\n  ()\nend function\nfunction g(one: refinement(v: Integer) where v = 1, two: refinement(v: Integer) where v = 2) -> Unit\n  f(x: one, n: two)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let out = accepted(accepted_source);
     for index in [1, 2] {
         let (number, _) = call_argument_outcome(&out, index);
@@ -1558,7 +1558,7 @@ fn named_reordered_dependent_call_is_decided() {
 
     // `three` の型 `v == 3` と `two` の型 `v == 2` から `3 < 2` は証明できないので、
     // 同じ形の呼び出しは E0474 である。
-    let rejected_source = "function f(n: Integer, x: Integer{v | v < n}) -> Unit\n  ()\nend function\nfunction g(three: Integer{v | v = 3}, two: Integer{v | v = 2}) -> Unit\n  f(x: three, n: two)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let rejected_source = "function f(n: Integer, x: refinement(v: Integer) where v < n) -> Unit\n  ()\nend function\nfunction g(three: refinement(v: Integer) where v = 3, two: refinement(v: Integer) where v = 2) -> Unit\n  f(x: three, n: two)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", rejected_source)], false);
     assert!(
         diagnostics
@@ -1585,7 +1585,7 @@ fn named_argument_slots_keep_nested_function_depth() {
     // `Bound(1)` のままである。E_CallDirectValues で外の n は元の局所 two へ移り、
     // 引数を書いた順（`f` が先、`n` が後）と宣言の位置（`n` が 0、`f` が 1）が
     // 違っても、番号の深さを取り違えない（設計書 02-05「Structural decomposition of refinement obligations」）。
-    let source = "function h(n: Integer{v | v = 2}, f: function(a: Integer, b: Integer{v | a < n}) -> Unit) -> Unit\n  ()\nend function\nfunction caller(two: Integer{v | v = 2}, f: function(a: Integer, b: Integer{v | a < 2}) -> Unit) -> Unit\n  h(f: f, n: two)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function h(n: refinement(v: Integer) where v = 2, f: function(a: Integer, b: refinement(v: Integer) where a < n) -> Unit) -> Unit\n  ()\nend function\nfunction caller(two: refinement(v: Integer) where v = 2, f: function(a: Integer, b: refinement(v: Integer) where a < 2) -> Unit) -> Unit\n  h(f: f, n: two)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -1677,12 +1677,12 @@ fn function_param_pred(ty: &Ty, index: usize) -> &Pred {
 
 #[test]
 fn nested_function_parameter_is_not_mapped_to_outer_slot() {
-    // 単位の例: `g(n: Integer{v | 100 < v}, f: function(a: Integer, b: Integer{v | a < v}) -> Unit)`
+    // 単位の例: `g(n: refinement(v: Integer) where 100 < v, f: function(a: Integer, b: refinement(v: Integer) where a < v) -> Unit)`
     // を `g(n: m, f: …)` と呼ぶ。期待される `f` の型の `b` の篩の中の `a` は、入れ子の
     // 関数型自身の引数（`Tel` の中の `Bound(1)`）を指さなければならない。外の呼び出しの
     // 引数 `n` のスロット（`ArgSlot(call, 0)`）へ写してはいけない。
     //
-    // 行 1（受理）: 実引数の `b` の型を書かない。`Integer` は `Integer{v | a < v}` より
+    // 行 1（受理）: 実引数の `b` の型を書かない。`Integer` は `refinement(v: Integer) where a < v` より
     // 広いので、関数型の分解の後は引数の逆変の比較で受理される。
     // 行 2（拒否）: 実引数の `b` が `100 < v` であり、`a < v` から `100 < v` は導けない。
     // 関数型の分解で E0474 になる。
@@ -1699,13 +1699,13 @@ fn nested_function_parameter_is_not_mapped_to_outer_slot() {
         },
         Row {
             name: "拒否",
-            actual: "lambda(a: Integer, b: Integer{v | 100 < v})\n    return ()\n  end lambda",
+            actual: "lambda(a: Integer, b: refinement(v: Integer) where 100 < v)\n    return ()\n  end lambda",
             expected: Some(C::E0474),
         },
     ];
     for row in rows {
         let source = format!(
-            "function g(n: Integer{{v | 100 < v}}, f: function(a: Integer, b: Integer{{v | a < v}}) -> Unit) -> Unit\n  ()\nend function\nfunction caller(m: Integer{{v | 100 < v}}) -> Unit\n  g(n: m, f: {})\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function g(n: refinement(v: Integer) where 100 < v, f: function(a: Integer, b: refinement(v: Integer) where a < v) -> Unit) -> Unit\n  ()\nend function\nfunction caller(m: refinement(v: Integer) where 100 < v) -> Unit\n  g(n: m, f: {})\nend function\nfunction main() -> Unit\n  ()\nend function",
             row.actual
         );
         let (_, _, out, diagnostics) = check_files(&[("main.bnt", &source)], false);
@@ -1754,7 +1754,7 @@ fn nested_function_parameter_is_not_mapped_to_outer_slot() {
 #[test]
 fn nested_function_result_is_not_mapped_to_last_slot() {
     // 結果型が関数型の場合（`bind_result`）。`g` の結果型
-    // `function(a: Integer, b: Integer{v | a < v}) -> Integer{v | n < v}` を `g(n: m)` の
+    // `function(a: Integer, b: refinement(v: Integer) where a < v) -> refinement(v: Integer) where n < v` を `g(n: m)` の
     // 呼び出しの位置へ写す。行 1 は入れ子の関数型自身の引数 `a`（`Bound(1)`）を指し、
     // 行 2 は外の引数 `n` を `ArgSlot(call, 0)` へ写す（`Tel.rawBind` と `Ty.rawBind` の
     // `.refined`）。`a` を最後の引数のスロットへ写してはいけない。
@@ -1808,7 +1808,7 @@ fn nested_function_refers_to_outer_value_and_own_parameter() {
     // 比較は `forget` になり、関数型の分解は葉を残さずに受理する。
     for (argument, direct) in [("m", true), ("same(m)", false)] {
         let source = format!(
-            "function same(x: Integer{{v | 100 < v}}) -> Integer{{v | 100 < v}}\n  return x\nend function\nfunction g(n: Integer{{v | 100 < v}}, f: function(a: Integer, b: Integer{{v | a < v and n < v}}) -> Unit) -> Unit\n  ()\nend function\nfunction caller(m: Integer{{v | 100 < v}}) -> Unit\n  g(n: {argument}, f: lambda(a, b)\n    return ()\n  end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function"
+            "function same(x: refinement(v: Integer) where 100 < v) -> refinement(v: Integer) where 100 < v\n  return x\nend function\nfunction g(n: refinement(v: Integer) where 100 < v, f: function(a: Integer, b: refinement(v: Integer) where a < v and n < v) -> Unit) -> Unit\n  ()\nend function\nfunction caller(m: refinement(v: Integer) where 100 < v) -> Unit\n  g(n: {argument}, f: lambda(a, b)\n    return ()\n  end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function"
         );
         let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
         let (_, outcome) = call_argument_outcome(&out, 2);
@@ -1845,9 +1845,9 @@ fn nested_function_refers_to_outer_value_and_own_parameter() {
 
 #[test]
 fn source_only_parameter_refinement_is_rejected() {
-    // Lean の `TelLe.param` は引数を逆変に比べる。`(x: Integer{v | 0 < v}) -> Integer`
+    // Lean の `TelLe.param` は引数を逆変に比べる。`(x: refinement(v: Integer) where 0 < v) -> Integer`
     // は `(x: Integer) -> Integer` の位置に収まらない（0 を受け取れない）。
-    let source = "function need(f: function(x: Integer) -> Integer) -> Unit\n  ()\nend function\nfunction refined(x: Integer{v | 0 < v}) -> Integer\n  return x\nend function\nfunction caller() -> Unit\n  need(f: refined)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function need(f: function(x: Integer) -> Integer) -> Unit\n  ()\nend function\nfunction refined(x: refinement(v: Integer) where 0 < v) -> Integer\n  return x\nend function\nfunction caller() -> Unit\n  need(f: refined)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics
@@ -1871,9 +1871,9 @@ fn source_only_parameter_refinement_is_rejected() {
 
 #[test]
 fn list_forget_is_accepted() {
-    // `Ty.LeQ.list` の要素は共変である。`Integer{v | 0 < v} ≤ Integer` は
+    // `Ty.LeQ.list` の要素は共変である。`refinement(v: Integer) where 0 < v ≤ Integer` は
     // `Ty.LeQ.forget` で葉を残さず、`List` の共変の位置を通って受理される。
-    let source = "function f(xs: List[Integer{v | 0 < v}]) -> Unit\n  bind ys: List[Integer] <- xs\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function f(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  bind ys: List[Integer] <- xs\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let out = accepted(source);
     assert!(!out.refine_results.is_empty(), "{out:#?}");
     assert!(
@@ -1889,7 +1889,7 @@ fn reference_is_invariant() {
     // `Reference` の型引数は不変である（`Ty.LeQ` は `.reference` の規則を持たず、
     // `convert` の正規化後の等号だけを通す）。篩を消した形の検査は形だけを通すので、
     // 不変の位置の違いは分解の `Mismatch::Invariant` が既存の E0401 にする。
-    let source = "function f(r: Reference[Integer{v | 0 < v}]) -> Unit\n  bind s: Reference[Integer] <- r\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function f(r: Reference[refinement(v: Integer) where 0 < v]) -> Unit\n  bind s: Reference[Integer] <- r\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics
@@ -1917,7 +1917,7 @@ fn nested_list_refinement_is_decided() {
     // `Ty.LeQ.list` の要素の共変の位置を、導入の葉（`Ty.LeQ.introduce`）で判定する。
     // 要素の型が既に篩を持つ局所は満たし、篩を持たない局所は E0474 である。
     // 裸のリテラルの要素は値の項の関係まで扱わない。
-    let accepted_source = "function needp(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nfunction ok(p: Integer{v | 0 < v}) -> Unit\n  needp([p, p])\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let accepted_source = "function needp(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nfunction ok(p: refinement(v: Integer) where 0 < v) -> Unit\n  needp([p, p])\nend function\nfunction main() -> Unit\n  ()\nend function";
     let out = accepted(accepted_source);
     assert!(
         out.refine_results
@@ -1926,7 +1926,7 @@ fn nested_list_refinement_is_decided() {
         "{out:#?}"
     );
 
-    let rejected_source = "function needp(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nfunction bad(n: Integer) -> Unit\n  needp([n])\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let rejected_source = "function needp(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nfunction bad(n: Integer) -> Unit\n  needp([n])\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", rejected_source)], false);
     assert!(
         diagnostics
@@ -1953,10 +1953,10 @@ fn function_argument_contravariance_is_decided() {
     // `TelLe.param` の引数は逆変、`TelLe.done` の結果は共変である。
     // 期待が引数の篩を要求する向きと、実引数が結果の篩を要求する向きを確かめる。
     let accepted_sources = [
-        // 引数: 期待 `Integer{v | 0 < v}` ≤ 実引数 `Integer`（forget）。
-        "function need(f: function(x: Integer{v | 0 < v}) -> Integer) -> Unit\n  ()\nend function\nfunction plain(x: Integer) -> Integer\n  return x\nend function\nfunction caller() -> Unit\n  need(f: plain)\nend function\nfunction main() -> Unit\n  ()\nend function",
-        // 結果: 実引数 `Integer{v | 0 < v}` ≤ 期待 `Integer`（forget）。
-        "function need(f: function() -> Integer) -> Unit\n  ()\nend function\nfunction positive() -> Integer{v | 0 < v}\n  return 1\nend function\nfunction caller() -> Unit\n  need(f: positive)\nend function\nfunction main() -> Unit\n  ()\nend function",
+        // 引数: 期待 `refinement(v: Integer) where 0 < v` ≤ 実引数 `Integer`（forget）。
+        "function need(f: function(x: refinement(v: Integer) where 0 < v) -> Integer) -> Unit\n  ()\nend function\nfunction plain(x: Integer) -> Integer\n  return x\nend function\nfunction caller() -> Unit\n  need(f: plain)\nend function\nfunction main() -> Unit\n  ()\nend function",
+        // 結果: 実引数 `refinement(v: Integer) where 0 < v` ≤ 期待 `Integer`（forget）。
+        "function need(f: function() -> Integer) -> Unit\n  ()\nend function\nfunction positive() -> refinement(v: Integer) where 0 < v\n  return 1\nend function\nfunction caller() -> Unit\n  need(f: positive)\nend function\nfunction main() -> Unit\n  ()\nend function",
     ];
     for source in accepted_sources {
         let out = accepted(source);
@@ -1968,9 +1968,9 @@ fn function_argument_contravariance_is_decided() {
         );
     }
 
-    // 結果: 実引数 `Integer` ≤ 期待 `Integer{v | 0 < v}` は、引数の値を知らないので
+    // 結果: 実引数 `Integer` ≤ 期待 `refinement(v: Integer) where 0 < v` は、引数の値を知らないので
     // 導入の葉が `Proved` にならない（E0474）。
-    let rejected = "function need(f: function() -> Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction plain() -> Integer\n  return 0\nend function\nfunction caller() -> Unit\n  need(f: plain)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let rejected = "function need(f: function() -> refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction plain() -> Integer\n  return 0\nend function\nfunction caller() -> Unit\n  need(f: plain)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -1999,7 +1999,7 @@ fn data_covariance_is_decided() {
     // 篩を足す向きは導入の葉が `Proved` にならず E0474 である。
     let setup = "record Box[A]\n  v: A\nend record\n";
     let accepted_source = format!(
-        "{setup}function f(b: Box[Integer{{v | 0 < v}}]) -> Unit\n  bind c: Box[Integer] <- b\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "{setup}function f(b: Box[refinement(v: Integer) where 0 < v]) -> Unit\n  bind c: Box[Integer] <- b\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let out = accepted(&accepted_source);
     assert!(
@@ -2010,7 +2010,7 @@ fn data_covariance_is_decided() {
     );
 
     let rejected_source = format!(
-        "{setup}function f(b: Box[Integer]) -> Unit\n  bind c: Box[Integer{{v | 0 < v}}] <- b\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "{setup}function f(b: Box[Integer]) -> Unit\n  bind c: Box[refinement(v: Integer) where 0 < v] <- b\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", rejected_source.as_str())], false);
     assert!(
@@ -2037,7 +2037,7 @@ fn data_covariance_is_decided() {
 fn no_pending_for_decomposition() {
     // 構造の分解が要る義務は、`decompose` の葉の判定で受理か拒否に決まる。
     // どちらの経路も無い義務は残らず、内部の誤りも出さない。
-    let source = "function f(xs: List[Integer], ys: List[Integer{v | 0 < v}]) -> Unit\n  bind zs: List[Integer{v | 0 < v}] <- xs\n  bind plain: List[Integer] <- ys\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function f(xs: List[Integer], ys: List[refinement(v: Integer) where 0 < v]) -> Unit\n  bind zs: List[refinement(v: Integer) where 0 < v] <- xs\n  bind plain: List[Integer] <- ys\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(!out.refine_results.is_empty(), "{out:#?}");
     assert!(
@@ -2388,7 +2388,7 @@ fn cutoff_route_wins_over_refuted_route_and_reports_its_steps() {
     // 値の経路が上限で打ち切られ、型の経路が反証されたときは、値の経路の
     // 打ち切りの歩数で E0475 を報告する（設計書 02-05「Connecting refinement obligations
     // to decision」）。古い判定は型の経路の反例を E0474 として報告した。
-    let source = "@proofSteps(18000)\nfunction maxn(x0: Integer, x1: Integer, x2: Integer, x3: Integer, x4: Integer) -> Integer{r | r >= x0 and r >= x1 and r >= x2 and r >= x3 and r >= x4}\n  return (if x0 >= x1 then (if x0 >= x2 then (if x0 >= x3 then (if x0 >= x4 then x0 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) else (if x2 >= x3 then (if x2 >= x4 then x2 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) end if) else (if x1 >= x2 then (if x1 >= x3 then (if x1 >= x4 then x1 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) else (if x2 >= x3 then (if x2 >= x4 then x2 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) end if) end if)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "@proofSteps(18000)\nfunction maxn(x0: Integer, x1: Integer, x2: Integer, x3: Integer, x4: Integer) -> refinement(r: Integer) where r >= x0 and r >= x1 and r >= x2 and r >= x3 and r >= x4\n  return (if x0 >= x1 then (if x0 >= x2 then (if x0 >= x3 then (if x0 >= x4 then x0 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) else (if x2 >= x3 then (if x2 >= x4 then x2 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) end if) else (if x1 >= x2 then (if x1 >= x3 then (if x1 >= x4 then x1 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) else (if x2 >= x3 then (if x2 >= x4 then x2 else x4 end if) else (if x3 >= x4 then x3 else x4 end if) end if) end if) end if)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, out, diagnostics) = check_user_files(&[("main.bnt", source)], false);
     assert_eq!(diagnostics.len(), 16, "{diagnostics:#?}");
     assert!(
@@ -2414,11 +2414,11 @@ fn cutoff_route_wins_over_refuted_route_and_reports_its_steps() {
 
 #[test]
 fn cutoff_before_refutation_accepts_at_default_limit_and_reports_cutoff_at_40000() {
-    // 選言 16 項の `Unit{u | ...}` を引数に持つ関数の 1 件の義務は、型の経路が先に反証され、
+    // 選言 16 項の `refinement(u: Unit) where ...` を引数に持つ関数の 1 件の義務は、型の経路が先に反証され、
     // 値の経路の証明は 57,269 歩かかる。既定の上限では受理し、`@proofSteps(40000)` では
     // 値の経路の打ち切りを型の経路の反証より優先して E0475 を 1 件報告する
     // （設計書 02-05「Connecting refinement obligations to decision」）。
-    let body = "function cutoffOnValueRoute(x0: Integer, x: Integer, w: Unit{u | x = x0 or x = x0 + 1 or x = x0 + 2 or x = x0 + 3 or x = x0 + 4 or x = x0 + 5 or x = x0 + 6 or x = x0 + 7 or x = x0 + 8 or x = x0 + 9 or x = x0 + 10 or x = x0 + 11 or x = x0 + 12 or x = x0 + 13 or x = x0 + 14 or x = x0 + 15}) -> Integer{v | v >= x0}\n  return x\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let body = "function cutoffOnValueRoute(x0: Integer, x: Integer, w: refinement(u: Unit) where x = x0 or x = x0 + 1 or x = x0 + 2 or x = x0 + 3 or x = x0 + 4 or x = x0 + 5 or x = x0 + 6 or x = x0 + 7 or x = x0 + 8 or x = x0 + 9 or x = x0 + 10 or x = x0 + 11 or x = x0 + 12 or x = x0 + 13 or x = x0 + 14 or x = x0 + 15) -> refinement(v: Integer) where v >= x0\n  return x\nend function\nfunction main() -> Unit\n  ()\nend function\n";
     let (_, _, out, diagnostics) = check_user_files(&[("main.bnt", body)], false);
     assert!(diagnostics.is_empty(), "{diagnostics:#?}");
     assert_eq!(out.refine_leaves.len(), 1, "{out:#?}");
@@ -2445,14 +2445,14 @@ fn cutoff_before_refutation_accepts_at_default_limit_and_reports_cutoff_at_40000
 
 #[test]
 fn dependent_binder_does_not_escape_through_type_variable() {
-    // `mk` の型引数 `T` を `k` の引数 `b` の型 `Integer{v | a < v}`
+    // `mk` の型引数 `T` を `k` の引数 `b` の型 `refinement(v: Integer) where a < v`
     // へ結ぶと、`Bound(1)` が `k` の引数 `a` を指したまま `g` の結果の位置（深さ 2）で
     // 読まれ、字面の同じ `h` の型と一致して受理される。型引数は呼び出しの文脈で
     // 形成するので、内側で束縛されない番号を持つ篩は `T` へ結ぶ前に落とす
     // （Lean の `Ty.Annotation` と `Tel`）。落とした篩は `mk(f: k, …)` の流れの義務が
     // 検査し、E0474 で断る（意味の上でも `k` の契約 `b > a` は `g(c: 0, d: 0)` で破れる）。
-    let two_arguments = "function mk[T](f: function(a: Integer, b: T) -> Unit, g: function(c: Integer, d: Integer) -> T) -> Unit\n  f(a: 1000, b: g(c: 0, d: 0))\nend function\nfunction k(a: Integer, b: Integer{v | a < v}) -> Unit\n  ()\nend function\nfunction caller(h: function(c: Integer, d: Integer) -> Integer{v | d < v}) -> Unit\n  mk(f: k, g: h)\nend function\nfunction main() -> Unit\n  ()\nend function";
-    let one_argument = "function mk[T](f: function(a: Integer, b: T) -> Unit, g: function(c: Integer) -> T) -> Unit\n  f(a: 1000, b: g(c: 0))\nend function\nfunction k(a: Integer, b: Integer{v | a < v}) -> Unit\n  ()\nend function\nfunction caller(h: function(c: Integer) -> Integer{v | c < v}) -> Unit\n  mk(f: k, g: h)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let two_arguments = "function mk[T](f: function(a: Integer, b: T) -> Unit, g: function(c: Integer, d: Integer) -> T) -> Unit\n  f(a: 1000, b: g(c: 0, d: 0))\nend function\nfunction k(a: Integer, b: refinement(v: Integer) where a < v) -> Unit\n  ()\nend function\nfunction caller(h: function(c: Integer, d: Integer) -> refinement(v: Integer) where d < v) -> Unit\n  mk(f: k, g: h)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let one_argument = "function mk[T](f: function(a: Integer, b: T) -> Unit, g: function(c: Integer) -> T) -> Unit\n  f(a: 1000, b: g(c: 0))\nend function\nfunction k(a: Integer, b: refinement(v: Integer) where a < v) -> Unit\n  ()\nend function\nfunction caller(h: function(c: Integer) -> refinement(v: Integer) where c < v) -> Unit\n  mk(f: k, g: h)\nend function\nfunction main() -> Unit\n  ()\nend function";
     for (name, source) in [("二引数の g", two_arguments), ("一引数の g", one_argument)] {
         let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
         assert!(
@@ -2476,7 +2476,7 @@ fn dependent_binder_escape_to_depth_zero_is_rejected() {
     // `T` が `Bound` を抱えたまま本体の値の文脈へ入り、参照先が文脈にない `Bound` が
     // `QueryFailed` になってしまう。篩を落として
     // 結び、`mk(f: k, x: 5)` の流れの義務で E0474 として断る。
-    let source = "function mk[T](f: function(a: Integer, b: T) -> Unit, x: T) -> Unit\n  f(a: 1000, b: x)\nend function\nfunction k(a: Integer, b: Integer{v | a < v}) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  mk(f: k, x: 5)\nend function";
+    let source = "function mk[T](f: function(a: Integer, b: T) -> Unit, x: T) -> Unit\n  f(a: 1000, b: x)\nend function\nfunction k(a: Integer, b: refinement(v: Integer) where a < v) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  mk(f: k, x: 5)\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics
@@ -2499,7 +2499,7 @@ fn annotated_binding_flows_to_weaker_return() {
     // `return y` は `y` の篩から行き先の篩 `0 < v` を導く。パターンの変数を注釈の
     // 型へ生成の時点で結ばないと、優先度の高い戻り値の流れが先に `y` を返り値の型へ
     // 結び、注釈の流れの義務が自明な一致になって E0401 を重ねる（設計書 02-05「Destination-driven type arguments and element types」）。
-    let source = "function f(x: Integer{v | 5 < v}) -> Integer{v | 0 < v}\n  bind y: Integer{v | 5 < v} <- x\n  return y\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function f(x: refinement(v: Integer) where 5 < v) -> refinement(v: Integer) where 0 < v\n  bind y: refinement(v: Integer) where 5 < v <- x\n  return y\nend function\nfunction main() -> Unit\n  ()\nend function";
     let out = accepted(source);
     assert!(!out.refine_results.is_empty(), "{out:#?}");
     assert!(
@@ -2510,7 +2510,7 @@ fn annotated_binding_flows_to_weaker_return() {
     );
     // 注釈の篩を消して受理しないことを同じ試験で確かめる。出どころが `0 < v` だけで
     // 注釈が `5 < v` なら、Lean の `E_Refine` は `5 < x` を導けないので E0474 である。
-    let rejected = "function f(x: Integer{v | 0 < v}) -> Unit\n  bind y: Integer{v | 5 < v} <- x\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let rejected = "function f(x: refinement(v: Integer) where 0 < v) -> Unit\n  bind y: refinement(v: Integer) where 5 < v <- x\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -2526,7 +2526,7 @@ fn mismatch_is_not_reported_after_type_error() {
     // （`reference_is_invariant`）。同じ本体に別の型の誤りがあるときは、その報告を
     // 主とし、回復した型から作った二つ目の E0401 を重ねない（同じ位置に限らない。
     // 設計書 02-05「Connecting refinement obligations to decision」）。判定と `RefineVerdict` は変えない。
-    let source = "function f(r: Reference[Integer{v | 0 < v}], n: Integer) -> Unit\n  bind s: Reference[Integer] <- r\n  bind t: String <- n\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function f(r: Reference[refinement(v: Integer) where 0 < v], n: Integer) -> Unit\n  bind s: Reference[Integer] <- r\n  bind t: String <- n\n  return ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     let errors: Vec<_> = diagnostics
         .iter()
@@ -2572,12 +2572,12 @@ fn refined_constant_is_decided() {
     for (lean, source, rejected) in [
         (
             "E_Const/E_Refine: 値の項 1 について 0 < 1 を閉じた評価で証明する",
-            "const positive: Integer{v | 0 < v} = 1\nfunction main() -> Unit\n  ()\nend function\n",
+            "const positive: refinement(v: Integer) where 0 < v end refinement = 1\nfunction main() -> Unit\n  ()\nend function\n",
             false,
         ),
         (
             "E_Const/E_Refine: 値の項 0 は 0 < 0 を満たさないので classify は proved にしない",
-            "const zero: Integer{v | 0 < v} = 0\nfunction main() -> Unit\n  ()\nend function\n",
+            "const zero: refinement(v: Integer) where 0 < v end refinement = 0\nfunction main() -> Unit\n  ()\nend function\n",
             true,
         ),
     ] {
@@ -2618,11 +2618,11 @@ fn refined_constant_is_decided() {
     }
 
     // 使う位置の型は宣言の型である（E_Const の結果の型 `a`）。値の項を持たない
-    // 定数の参照を基の型 `Integer` で型付け直すと、引数の `Integer{v | 0 < v}` への
+    // 定数の参照を基の型 `Integer` で型付け直すと、引数の `refinement(v: Integer) where 0 < v` への
     // 導入の葉は仮定から証明できず E0474 になる。この関数呼び出しが受理されることと、
     // 参照の型が篩を持つことが、宣言の型を事実にしている証拠である。
     use crate::syntax::ast::{Expr, Item};
-    let source = "const one: Integer{v | 0 < v} = 1\nfunction takes(x: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  takes(one)\n  ()\nend function\n";
+    let source = "const one: refinement(v: Integer) where 0 < v end refinement = 1\nfunction takes(x: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  takes(one)\n  ()\nend function\n";
     let (load, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -2853,8 +2853,8 @@ fn first_constructor_binding(pred: &Pred) -> Option<BindingId> {
 #[test]
 fn literal_argument_satisfies_refined_parameter() {
     // Lean の `S.ValueBindingInferExamples.positive_call` と同じ形である。値の式の
-    // 引数は `R(Integer, 1) = Integer{v | v = 1}` で束縛され、行き先 `0 < v` を満たす。
-    let source = "function needPositive(x: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  needPositive(1)\n  ()\nend function";
+    // 引数は `R(Integer, 1) = refinement(v: Integer) where v = 1` で束縛され、行き先 `0 < v` を満たす。
+    let source = "function needPositive(x: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  needPositive(1)\n  ()\nend function";
     let out = accepted(source);
     let (number, outcome) = call_argument_outcome(&out, 1);
     assert!(
@@ -2872,7 +2872,7 @@ fn literal_argument_satisfies_refined_parameter() {
 
     // `needPositive(0)` の関係 `v = 0` から `0 < v` は出ない（`E_Refine` の葉が
     // `Refuted` になる）。E0474 で断り、処理系の不具合にしない。
-    let rejected = "function needPositive(x: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  needPositive(0)\n  ()\nend function";
+    let rejected = "function needPositive(x: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  needPositive(0)\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -2897,7 +2897,7 @@ fn literal_argument_satisfies_refined_parameter() {
 fn named_reordered_literal_call_is_decided() {
     // Lean の `S.ValueBindingAcceptanceExamples.dependent_named` と同じ形である。
     // E_CallDirectValues は宣言順に元の2と1で具体化し、1<2を検査する。
-    let source = "function f(n: Integer, x: Integer{v | v < n}) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  f(x: 1, n: 2)\n  ()\nend function";
+    let source = "function f(n: Integer, x: refinement(v: Integer) where v < n) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  f(x: 1, n: 2)\n  ()\nend function";
     let out = accepted(source);
     for index in [1, 2] {
         let (number, _) = call_argument_outcome(&out, index);
@@ -2916,7 +2916,7 @@ fn named_reordered_literal_call_is_decided() {
 
     // `f(x: 3, n: 2)` は `3 < 2` を満たさない。Lean の `E_CallDirectValues` の引数の葉は
     // `Refuted` になり、処理系は E0474 で断る。
-    let rejected = "function f(n: Integer, x: Integer{v | v < n}) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  f(x: 3, n: 2)\n  ()\nend function";
+    let rejected = "function f(n: Integer, x: refinement(v: Integer) where v < n) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  f(x: 3, n: 2)\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -2941,8 +2941,8 @@ fn named_reordered_literal_call_is_decided() {
 fn list_literal_elements_satisfy_refined_element() {
     // Lean の `S.ValueBindingInferExamples.elements_and_fields` のリストの行と同じ形で
     // ある。要素は `R(Integer, 1)` と `R(Integer, 2)` で束縛され、行き先の要素型
-    // `Integer{v | 0 < v}` を満たす（`E_List` の `ValsTys`）。
-    let source = "function main() -> Unit\n  bind xs: List[Integer{v | 0 < v}] <- [1, 2]\n  ()\nend function";
+    // `refinement(v: Integer) where 0 < v` を満たす（`E_List` の `ValsTys`）。
+    let source = "function main() -> Unit\n  bind xs: List[refinement(v: Integer) where 0 < v] <- [1, 2]\n  ()\nend function";
     let out = accepted(source);
     let element_obligations = obligations_with_reason(&out, &ReasonKind::ListElement);
     assert_eq!(element_obligations.len(), 2, "{out:#?}");
@@ -2965,13 +2965,11 @@ fn list_literal_elements_satisfy_refined_element() {
     assert_eq!(integers, vec![1, 2], "{out:#?}");
 
     // 定数の宣言の型へ流す形も同じである（`E_Const` の本体を `coerceExpr` が受け止める）。
-    let constant =
-        "const xs: List[Integer{v | 0 < v}] = [1, 2]\nfunction main() -> Unit\n  ()\nend function";
+    let constant = "const xs: List[refinement(v: Integer) where 0 < v] = [1, 2]\nfunction main() -> Unit\n  ()\nend function";
     accepted(constant);
 
     // `[0]` の関係 `v = 0` から `0 < v` は出ない。E0474 で断る。
-    let rejected =
-        "function main() -> Unit\n  bind xs: List[Integer{v | 0 < v}] <- [0]\n  ()\nend function";
+    let rejected = "function main() -> Unit\n  bind xs: List[refinement(v: Integer) where 0 < v] <- [0]\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -2994,7 +2992,7 @@ fn record_field_literals_are_related() {
     // Lean の `S.ValueBindingInferExamples.elements_and_fields` の record の行と同じ形で
     // ある。構築子の引数と同じく、欄の値は書いた順に束縛する。`first: p` が型引数 A を
     // 正の整数に決め、`second: 1` は `R(Integer, 1)` でその欄の型を満たす。
-    let source = "record Pair[A]\n  first: A\n  second: A\nend record\nfunction make(p: Integer{v | 0 < v}) -> Unit\n  bind r <- Pair(first: p, second: 1)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "record Pair[A]\n  first: A\n  second: A\nend record\nfunction make(p: refinement(v: Integer) where 0 < v) -> Unit\n  bind r <- Pair(first: p, second: 1)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let out = accepted(source);
     // 欄の束縛の番号は宣言ごとに違うので、理由の種類の名前だけでは絞れない。
     let fields: Vec<_> = out
@@ -3016,7 +3014,7 @@ fn record_field_literals_are_related() {
     }
 
     // `second: 0` は `R(Integer, 0)` で正の整数の欄を満たさない。E0474 で断る。
-    let rejected = "record Pair[A]\n  first: A\n  second: A\nend record\nfunction make(p: Integer{v | 0 < v}) -> Unit\n  bind r <- Pair(first: p, second: 0)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let rejected = "record Pair[A]\n  first: A\n  second: A\nend record\nfunction make(p: refinement(v: Integer) where 0 < v) -> Unit\n  bind r <- Pair(first: p, second: 0)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, out, diagnostics) = check_user_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -3045,7 +3043,7 @@ fn slots_of_different_calls_are_distinct() {
     // 値の x は元の値の項を義務の自己にする。どちらも 1<2 は受理、2<1 は拒否。
     for (first, second, direct) in [("2", "1", true), ("two()", "one()", false)] {
         let source = format!(
-            "function one() -> Integer{{v | v = 1}}\n return 1\nend function\nfunction two() -> Integer{{v | v = 2}}\n return 2\nend function\nfunction f(n: Integer, x: Integer{{v | v < n}}) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  f(n: {first}, x: 1)\n  f(n: {second}, x: 2)\n  ()\nend function"
+            "function one() -> refinement(v: Integer) where v = 1\n return 1\nend function\nfunction two() -> refinement(v: Integer) where v = 2\n return 2\nend function\nfunction f(n: Integer, x: refinement(v: Integer) where v < n) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  f(n: {first}, x: 1)\n  f(n: {second}, x: 2)\n  ()\nend function"
         );
         let (_, _, out, diagnostics) = check_user_files(&[("main.bnt", source.as_str())], false);
         assert!(
@@ -3103,7 +3101,7 @@ fn slots_of_different_calls_are_distinct() {
 fn slot_type_and_obligation_share_relation() {
     // 同じスロットの `OutCtxEntry::Arg` の型と、そのスロットの値の義務の `from` は
     // 同じ `R(a, u)` である。行き先の述語 `100 < v` を出どころの型へ移さない。
-    let source = "function f(x: Integer{v | 100 < v}) -> Unit\n  ()\nend function\nfunction g(x: Integer{v | 0 < v}) -> Unit\n  f(x)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function f(x: refinement(v: Integer) where 100 < v) -> Unit\n  ()\nend function\nfunction g(x: refinement(v: Integer) where 0 < v) -> Unit\n  f(x)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics
@@ -3160,7 +3158,7 @@ fn float_argument_relation_follows_lean() {
     // Lean の `R.valueBindingType` は Float に `floatFieldRelation` を使う。IEEE 等号
     // 又は両辺 NaN の選言に、六分類（finite・NaN・±Infinity・±0）の同値を足す。
     // NaN の局所は、その型の既存の篩から行き先の NaN を満たす（Lean の受理）。
-    let accepted_source = "function needNaN(x: Float{v | Float.isNaN(v)}) -> Unit\n  ()\nend function\nfunction g(x: Float{v | Float.isNaN(v)}) -> Unit\n  needNaN(x)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let accepted_source = "function needNaN(x: refinement(v: Float) where Float.isNaN(v)) -> Unit\n  ()\nend function\nfunction g(x: refinement(v: Float) where Float.isNaN(v)) -> Unit\n  needNaN(x)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let out = accepted(accepted_source);
     let (number, outcome) = call_argument_outcome(&out, 1);
     assert!(
@@ -3219,7 +3217,7 @@ fn float_argument_relation_follows_lean() {
     // 型が Float だけの局所は、NaN の値を知らない。`floatFieldRelation` の NaN の
     // 選言は「両辺 NaN」を要求するので、行き先の NaN を証明できない。受理にせず、
     // 処理系の不具合にもしない（Lean の拒否と、証明の打ち切り E0475 の区別を保つ）。
-    let unknown = "function needNaN(x: Float{v | Float.isNaN(v)}) -> Unit\n  ()\nend function\nfunction h(y: Float) -> Unit\n  needNaN(y)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let unknown = "function needNaN(x: refinement(v: Float) where Float.isNaN(v)) -> Unit\n  ()\nend function\nfunction h(y: Float) -> Unit\n  needNaN(y)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", unknown)], false);
     assert!(
         diagnostics.iter().any(|diagnostic| {
@@ -3278,7 +3276,7 @@ fn dependent_local_arguments_are_related() {
     // 本体の局所 `n`・`x` は値の式なので、
     // スロットの関係 `n = n`・`x = x` と、`x` の型の `x < n` から `x < n` を導ける。
     // Lean の `E_CallDirect` は全ての引数を束縛してから宣言の位置の型で検査する。
-    let written = "function f(n: Integer, x: Integer{v | v < n}) -> Unit\n  ()\nend function\nfunction g(n: Integer, x: Integer{v | v < n}) -> Unit\n  f(n: n, x: x)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let written = "function f(n: Integer, x: refinement(v: Integer) where v < n) -> Unit\n  ()\nend function\nfunction g(n: Integer, x: refinement(v: Integer) where v < n) -> Unit\n  f(n: n, x: x)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let out = accepted(written);
     for index in [1, 2] {
         let (number, _) = call_argument_outcome(&out, index);
@@ -3287,7 +3285,7 @@ fn dependent_local_arguments_are_related() {
             "argument {index}: {out:#?}"
         );
     }
-    let reordered = "function f(n: Integer, x: Integer{v | v < n}) -> Unit\n  ()\nend function\nfunction g(n: Integer, x: Integer{v | v < n}) -> Unit\n  f(x: x, n: n)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let reordered = "function f(n: Integer, x: refinement(v: Integer) where v < n) -> Unit\n  ()\nend function\nfunction g(n: Integer, x: refinement(v: Integer) where v < n) -> Unit\n  f(x: x, n: n)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let out = accepted(reordered);
     for index in [1, 2] {
         let (number, _) = call_argument_outcome(&out, index);
@@ -3297,7 +3295,7 @@ fn dependent_local_arguments_are_related() {
         );
     }
     // 三つの依存する引数を逆順に渡す形も同じである。
-    let reversed = "function f(a: Integer, b: Integer{v | a < v}, c: Integer{v | b < v}) -> Unit\n  ()\nend function\nfunction g(x: Integer, y: Integer{v | x < v}, z: Integer{v | y < v}) -> Unit\n  f(c: z, b: y, a: x)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let reversed = "function f(a: Integer, b: refinement(v: Integer) where a < v, c: refinement(v: Integer) where b < v) -> Unit\n  ()\nend function\nfunction g(x: Integer, y: refinement(v: Integer) where x < v, z: refinement(v: Integer) where y < v) -> Unit\n  f(c: z, b: y, a: x)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let out = accepted(reversed);
     for index in [1, 2, 3] {
         let (number, _) = call_argument_outcome(&out, index);
@@ -3308,7 +3306,7 @@ fn dependent_local_arguments_are_related() {
     }
     // 局所の型が逆向き（`n < v`）なら、関係 `x = x` を足しても `x < n` は出ない。
     // 受理の行と同じ形の拒否の行として E0474 を確かめる。
-    let wrong = "function f(n: Integer, x: Integer{v | v < n}) -> Unit\n  ()\nend function\nfunction g(n: Integer, x: Integer{v | n < v}) -> Unit\n  f(n: n, x: x)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let wrong = "function f(n: Integer, x: refinement(v: Integer) where v < n) -> Unit\n  ()\nend function\nfunction g(n: Integer, x: refinement(v: Integer) where n < v) -> Unit\n  f(n: n, x: x)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", wrong)], false);
     assert!(
         diagnostics
@@ -3328,7 +3326,7 @@ fn dependent_local_arguments_are_related() {
 fn pipe_left_operand_is_related() {
     // パイプの左辺は、呼び出しの位置 0 の引数として一度だけ評価した値である。Lean の
     // `S.ValueBindingInferExamples.pipe_argument` と同じく、`R(Integer, 1)` で束縛する。
-    let source = "function f(x: Integer{v | 0 < v}, n: Integer) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  1 |> f(n: 2)\n  ()\nend function";
+    let source = "function f(x: refinement(v: Integer) where 0 < v, n: Integer) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  1 |> f(n: 2)\n  ()\nend function";
     let out = accepted(source);
     let (number, _) = call_argument_outcome(&out, 1);
     assert!(
@@ -3337,7 +3335,7 @@ fn pipe_left_operand_is_related() {
     );
 
     // `0` の関係 `v = 0` は `0 < v` を満たさない。E0474 で断る。
-    let rejected = "function f(x: Integer{v | 0 < v}, n: Integer) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  0 |> f(n: 2)\n  ()\nend function";
+    let rejected = "function f(x: refinement(v: Integer) where 0 < v, n: Integer) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  0 |> f(n: 2)\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -3363,7 +3361,7 @@ fn list_spread_is_not_specialized() {
     // 展開 `..e` を含むリストの要素型を、明示の要素だけから行き先の要素型へ置き換えると、
     // 展開で加わる要素を検査しないままリスト全体を受理してしまう。展開を含むリストは
     // 従来のリスト全体の比較を保つ（設計書 02-05「Generating refinement obligations」の spread の行）。
-    let rejected = "function needl(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nfunction bad(xs: List[Integer]) -> Unit\n  needl([..xs, 1])\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let rejected = "function needl(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nfunction bad(xs: List[Integer]) -> Unit\n  needl([..xs, 1])\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -3379,7 +3377,7 @@ fn list_spread_is_not_specialized() {
     );
 
     // 展開の元が既に正の要素型なら、リスト全体の比較で受理する。
-    let source = "function needl(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nfunction ok(xs: List[Integer{v | 0 < v}]) -> Unit\n  needl([..xs, 1])\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function needl(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nfunction ok(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  needl([..xs, 1])\nend function\nfunction main() -> Unit\n  ()\nend function";
     accepted(source);
 }
 
@@ -3388,10 +3386,10 @@ fn list_non_value_elements_are_checked_against_destination() {
     // Lean の `E_List` は全ての要素を一つの要素型で検査する。値の式でない要素
     // （呼び出し・算術）も、自分の型から行き先の要素型への義務を持つ。
     let rejected = [
-        "function g() -> Integer\n  return 0\nend function\nfunction main() -> Unit\n  bind xs: List[Integer{v | 0 < v}] <- [1, g()]\n  ()\nend function",
-        "function g() -> Integer\n  return 0\nend function\nfunction need(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  need([1, 2, g()])\n  ()\nend function",
-        "function main2(y: Integer) -> Unit\n  bind xs: List[Integer{v | 0 < v}] <- [1, y + 0]\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function",
-        "function g(x: Integer) -> Integer\n  return x\nend function\nfunction main() -> Unit\n  bind xs: List[Integer{v | 0 < v}] <- [g(0)]\n  ()\nend function",
+        "function g() -> Integer\n  return 0\nend function\nfunction main() -> Unit\n  bind xs: List[refinement(v: Integer) where 0 < v] <- [1, g()]\n  ()\nend function",
+        "function g() -> Integer\n  return 0\nend function\nfunction need(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  need([1, 2, g()])\n  ()\nend function",
+        "function main2(y: Integer) -> Unit\n  bind xs: List[refinement(v: Integer) where 0 < v] <- [1, y + 0]\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "function g(x: Integer) -> Integer\n  return x\nend function\nfunction main() -> Unit\n  bind xs: List[refinement(v: Integer) where 0 < v] <- [g(0)]\n  ()\nend function",
     ];
     for source in rejected {
         let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
@@ -3410,7 +3408,7 @@ fn list_non_value_elements_are_checked_against_destination() {
     }
 
     // 篩を持つ値を返す呼び出しは、その型から行き先の要素型へ適合する。
-    let source = "function pos() -> Integer{v | 0 < v}\n  return 1\nend function\nfunction main() -> Unit\n  bind xs: List[Integer{v | 0 < v}] <- [1, pos()]\n  ()\nend function";
+    let source = "function pos() -> refinement(v: Integer) where 0 < v\n  return 1\nend function\nfunction main() -> Unit\n  bind xs: List[refinement(v: Integer) where 0 < v] <- [1, pos()]\n  ()\nend function";
     accepted(source);
 }
 
@@ -3420,14 +3418,14 @@ fn long_positive_literal_list_is_accepted() {
     // 要素の数に比例して増え、21 番目以降が E0475 になる。40 要素で確かめる。
     let ones = vec!["1"; 40].join(", ");
     let source = format!(
-        "function main() -> Unit\n  bind xs: List[Integer{{v | 0 < v}}] <- [{ones}]\n  ()\nend function"
+        "function main() -> Unit\n  bind xs: List[refinement(v: Integer) where 0 < v] <- [{ones}]\n  ()\nend function"
     );
     accepted(&source);
 
     // 同じ長さのリストに 0 を一つ混ぜると、その要素の関係から `0 < v` は出ない。
     let zero = vec!["1"; 40].join(", ").replacen('1', "0", 1);
     let rejected = format!(
-        "function main() -> Unit\n  bind xs: List[Integer{{v | 0 < v}}] <- [{zero}]\n  ()\nend function"
+        "function main() -> Unit\n  bind xs: List[refinement(v: Integer) where 0 < v] <- [{zero}]\n  ()\nend function"
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", &rejected)], false);
     assert!(
@@ -3448,7 +3446,7 @@ fn long_positive_literal_list_is_accepted() {
 fn list_and_call_args_do_not_remain_in_later_contexts() {
     // リストの要素の `Arg` は、リストの後の文の義務の文脈に残さない。呼び出しの
     // `Arg` も `resolve_arguments` が呼び出しの前の文脈へ戻すので残らない。
-    let source = "function f(x: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  f(1)\n  bind xs: List[Integer{v | 0 < v}] <- [1, 2]\n  bind y: Integer{v | 0 < v} <- 3\n  ()\nend function";
+    let source = "function f(x: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  f(1)\n  bind xs: List[refinement(v: Integer) where 0 < v] <- [1, 2]\n  bind y: refinement(v: Integer) where 0 < v <- 3\n  ()\nend function";
     let out = accepted(source);
     let bind = out
         .refine_obligations
@@ -3470,7 +3468,7 @@ fn record_fields_do_not_grow_later_contexts() {
     // record の欄の `Arg` は、record の式の後の文の義務の文脈に残さない。欄 `j` の
     // 義務の文脈は、record より前の文脈とその欄自身の `Arg` の節だけである
     // （リストの要素と同じ形。設計書 02-05「Value terms and binding relations」）。
-    let source = "record Pair[A]\n  first: A\n  second: A\nend record\nfunction make(p: Integer{v | 0 < v}) -> Unit\n  bind r <- Pair(first: p, second: 1)\n  bind y: Integer{v | 0 < v} <- 3\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "record Pair[A]\n  first: A\n  second: A\nend record\nfunction make(p: refinement(v: Integer) where 0 < v) -> Unit\n  bind r <- Pair(first: p, second: 1)\n  bind y: refinement(v: Integer) where 0 < v <- 3\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let out = accepted(source);
     let fields: Vec<_> = out
         .refine_obligations
@@ -3497,7 +3495,7 @@ fn record_fields_do_not_grow_later_contexts() {
 fn relation_type_is_not_shown_in_diagnostics() {
     // 値の式 `"bad"` は String であり、行き先の Unit と基の形が合わない。関係を
     // 足さないので、E0401 の表示は利用者の型 `String` のままで、内部の関係
-    // `String{v | and(v = "bad", …)}` を出さない。
+    // `refinement(v: String) where and(v = "bad", …)` を出さない。
     let source = "function needUnit(x: Unit) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  needUnit(\"bad\")\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
     let error = diagnostics
@@ -3506,7 +3504,7 @@ fn relation_type_is_not_shown_in_diagnostics() {
         .unwrap_or_else(|| panic!("the type error is missing: {diagnostics:#?}"));
     let text = format!("{error:#?}");
     assert!(text.contains("found `String`"), "{text}");
-    assert!(!text.contains("{v |"), "{text}");
+    assert!(!text.contains("refinement(v:"), "{text}");
     assert!(!text.contains("String.bytes"), "{text}");
     assert!(
         diagnostics
@@ -3627,8 +3625,8 @@ fn context_binding_type(outcome: &crate::typeck::RefineOutcome, binding: Binding
 #[test]
 fn unannotated_let_literal_is_related() {
     // Lean の `S.LetBindingExamples.positive_let` と同じ形である。`bind y <- 1` は
-    // `y : R(Integer, 1) = Integer{v | v = 1}` となり、`needPositive(n: y)` を満たす。
-    let accepted_source = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind y <- 1\n  needPositive(n: y)\n  ()\nend function";
+    // `y : R(Integer, 1) = refinement(v: Integer) where v = 1` となり、`needPositive(n: y)` を満たす。
+    let accepted_source = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind y <- 1\n  needPositive(n: y)\n  ()\nend function";
     let (load, resolved, out, diagnostics) = check_files(&[("main.bnt", accepted_source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -3668,7 +3666,7 @@ fn unannotated_let_literal_is_related() {
 
     // `bind y <- 0` の関係 `v = 0` から `0 < v` は出ない。E0474 で断り、
     // 処理系の不具合にしない。
-    let rejected_source = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind y <- 0\n  needPositive(n: y)\n  ()\nend function";
+    let rejected_source = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind y <- 0\n  needPositive(n: y)\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected_source)], false);
     assert!(
         diagnostics
@@ -3689,7 +3687,7 @@ fn unannotated_let_alias_keeps_relation() {
     // Lean の `S.LetBindingCases.alias_and_shadow` と同じ形である。`bind y <- x` は
     // 元の `x` の篩 `1000 < v` を捨てずに `R = Integer{(1000 < v) ∧ (v = x)}` を作り、
     // `100 < v` を要する位置へ流せる。行き先の `100 < v` は seed へ流し込まない。
-    let accepted_source = "function take(n: Integer{v | 100 < v}) -> Unit\n  ()\nend function\nfunction pass(x: Integer{v | 1000 < v}) -> Unit\n  bind y <- x\n  take(n: y)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let accepted_source = "function take(n: refinement(v: Integer) where 100 < v) -> Unit\n  ()\nend function\nfunction pass(x: refinement(v: Integer) where 1000 < v) -> Unit\n  bind y <- x\n  take(n: y)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (load, resolved, out, diagnostics) = check_files(&[("main.bnt", accepted_source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -3724,7 +3722,7 @@ fn unannotated_let_alias_keeps_relation() {
     );
 
     // `1000 < v` から `10000 < v` は出ない。E0474 で断る。
-    let rejected_source = "function take(n: Integer{v | 10000 < v}) -> Unit\n  ()\nend function\nfunction pass(x: Integer{v | 1000 < v}) -> Unit\n  bind y <- x\n  take(n: y)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let rejected_source = "function take(n: refinement(v: Integer) where 10000 < v) -> Unit\n  ()\nend function\nfunction pass(x: refinement(v: Integer) where 1000 < v) -> Unit\n  bind y <- x\n  take(n: y)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected_source)], false);
     assert!(
         diagnostics
@@ -3765,7 +3763,7 @@ fn let_relation_excluded_sites() {
     ];
     for (label, body) in cases {
         let source = format!(
-            "function needPositive(n: Integer{{v | 0 < v}}) -> Unit\n  ()\nend function\n{body}"
+            "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\n{body}"
         );
         let (_, _, _, diagnostics) = check_files(&[("main.bnt", &source)], false);
         assert!(
@@ -3803,7 +3801,7 @@ fn let_relation_excluded_sites() {
 fn let_relation_shadow() {
     // Lean の `S.LetBindingCases.alias_and_shadow` と同じ形である。shadow の右辺は
     // 外側の束縛を指し、新しい関係は外側の値との同値になる。
-    let source = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind x <- 1\n  shadow x <- x\n  needPositive(n: x)\n  ()\nend function";
+    let source = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind x <- 1\n  shadow x <- x\n  needPositive(n: x)\n  ()\nend function";
     let (load, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -3861,7 +3859,7 @@ fn let_relation_shadow() {
     assert_ne!(alias, inner_binding, "the shadow must not relate to itself");
 
     // `shadow x <- 0` の内側の関係から `0 < v` は出ない。E0474 で断る。
-    let rejected_source = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind x <- 1\n  shadow x <- 0\n  needPositive(n: x)\n  ()\nend function";
+    let rejected_source = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind x <- 1\n  shadow x <- 0\n  needPositive(n: x)\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected_source)], false);
     assert!(
         diagnostics
@@ -3884,7 +3882,7 @@ fn many_bindings_do_not_exhaust_the_proof_steps() {
     // 義務と関係のない束縛を前提から除くので、
     // 100 個の束縛の直後でも、義務に関係する値を引いて判定できる。
     let mut source = String::from(
-        "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction main() -> Unit\n",
+        "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction main() -> Unit\n",
     );
     for index in 0..100 {
         source.push_str(&format!("  bind y{index} <- {}\n", index + 1));
@@ -3906,7 +3904,7 @@ fn many_bindings_do_not_exhaust_the_proof_steps() {
 fn let_relation_float() {
     // Lean の `floatFieldRelation` を Float の束縛にも使う。NaN の篩を持つ局所の
     // 別名は、六分類の同値を通して NaN の行き先を満たす（Lean の受理と同じ）。
-    let accepted_source = "function needNaN(x: Float{v | Float.isNaN(v)}) -> Unit\n  ()\nend function\nfunction pass(x: Float{v | Float.isNaN(v)}) -> Unit\n  bind y <- x\n  needNaN(x: y)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let accepted_source = "function needNaN(x: refinement(v: Float) where Float.isNaN(v)) -> Unit\n  ()\nend function\nfunction pass(x: refinement(v: Float) where Float.isNaN(v)) -> Unit\n  bind y <- x\n  needNaN(x: y)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (load, resolved, out, diagnostics) = check_files(&[("main.bnt", accepted_source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -3970,7 +3968,7 @@ fn let_relation_float() {
     // `bind y <- 1.5` の関係は有限の分類を持つが、行き先の NaN は示せない。
     // 関係だけでは行き先の分類を導けないため、証明は得られない。基の版でも
     // 既定の歩数を超えて E0475 になる。Lean もこの形を受理しない。今の振る舞いを固定する。
-    let rejected_source = "function needNaN(x: Float{v | Float.isNaN(v)}) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind y <- 1.5\n  needNaN(x: y)\n  ()\nend function";
+    let rejected_source = "function needNaN(x: refinement(v: Float) where Float.isNaN(v)) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind y <- 1.5\n  needNaN(x: y)\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected_source)], false);
     assert!(
         diagnostics
@@ -4181,7 +4179,7 @@ fn assert_binding_flow(source: &str, expected: Option<(C, u32, u32, u32)>) {
 
 #[test]
 fn range_binding_relation_applies_only_to_its_value() {
-    let header = "import Benitoite.Unofficial.Scope\n\nfunction probe[range R: path](flag: Boolean, xs: List[Scope.PathIn[R]], ok: Unit{u | 0 < List.length(xs)}, zs: List[Scope.PathIn[R]]) -> List[Scope.PathIn[R]]{v | 0 < List.length(v)}\n";
+    let header = "import Benitoite.Unofficial.Scope\n\nfunction probe[range R: path](flag: Boolean, xs: List[Scope.PathIn[R]], ok: refinement(u: Unit) where 0 < List.length(xs), zs: List[Scope.PathIn[R]]) -> refinement(v: List[Scope.PathIn[R]]) where 0 < List.length(v)\n";
     let tail = "end function\n\nfunction main() -> Unit\n  ()\nend function\n";
     for (body, expected) in [
         (
@@ -4208,11 +4206,11 @@ fn range_binding_relation_applies_only_to_its_value() {
 fn range_binding_relation_keeps_slot_argument_checks() {
     let source = r#"import Benitoite.Unofficial.Scope
 
-function need[range S: path](value: List[Scope.PathIn[S]]{v | 0 < List.length(v)}) -> Unit
+function need[range S: path](value: refinement(v: List[Scope.PathIn[S]]) where 0 < List.length(v)) -> Unit
   ()
 end function
 
-function probe[range R: path](xs: List[Scope.PathIn[R]], ok: Unit{u | 0 < List.length(xs)}, zs: List[Scope.PathIn[R]]) -> Unit
+function probe[range R: path](xs: List[Scope.PathIn[R]], ok: refinement(u: Unit) where 0 < List.length(xs), zs: List[Scope.PathIn[R]]) -> Unit
   bind ys <- xs
   need(value: SOURCE)
 end function
@@ -4234,7 +4232,7 @@ end function
 #[test]
 fn closing_result_types_keeps_binding_relations_separate() {
     // 値の項を持たない引数 n の篩を閉じると、xs と zs の型は同じになる。
-    let source = r#"function trivial(n: Integer, input: List[Integer]) -> List[Integer]{v | n = n}
+    let source = r#"function trivial(n: Integer, input: List[Integer]) -> refinement(v: List[Integer]) where n = n
   return input
 end function
 
@@ -4242,7 +4240,7 @@ function probe(a: List[Integer], b: List[Integer]) -> Unit
   bind xs <- trivial(n: 0 + 0, input: a)
   bind zs <- trivial(n: 0 + 0, input: b)
   bind ys <- xs
-  bind checked: List[Integer]{v | List.length(v) = List.length(xs)} <- SOURCE
+  bind checked: refinement(v: List[Integer]) where List.length(v) = List.length(xs) <- SOURCE
   ()
 end function
 
@@ -4250,7 +4248,7 @@ function main() -> Unit
   ()
 end function
 "#;
-    for (name, expected) in [("ys", None), ("zs", Some((C::E0474, 9, 72, 74)))] {
+    for (name, expected) in [("ys", None), ("zs", Some((C::E0474, 9, 88, 90)))] {
         assert_binding_flow(&source.replace("SOURCE", name), expected);
     }
 }
@@ -4260,10 +4258,10 @@ fn handler_clause_binding_relation_applies_only_to_its_value() {
     let source = r#"import Benitoite.Unofficial.Scope
 
 effect Source
-  function fetch[range R: path](xs: List[Scope.PathIn[R]], ok: Unit{u | 0 < List.length(xs)}, zs: List[Scope.PathIn[R]]) -> List[Scope.PathIn[R]]{v | 0 < List.length(v)}
+  function fetch[range R: path](xs: List[Scope.PathIn[R]], ok: refinement(u: Unit) where 0 < List.length(xs), zs: List[Scope.PathIn[R]]) -> refinement(v: List[Scope.PathIn[R]]) where 0 < List.length(v)
 end effect
 
-function handled[range S: path](xs: List[Scope.PathIn[S]], ok: Unit{u | 0 < List.length(xs)}, zs: List[Scope.PathIn[S]]) -> Unit
+function handled[range S: path](xs: List[Scope.PathIn[S]], ok: refinement(u: Unit) where 0 < List.length(xs), zs: List[Scope.PathIn[S]]) -> Unit
   handle
     bind _ <- fetch(xs: xs, ok: ok, zs: zs)
   with
@@ -4285,8 +4283,8 @@ end function
 #[test]
 fn dependent_result_checked_under_call_context() {
     // E_CallDirectValues の exprAs は元の Γ で r ≤ target を検査する。
-    // inc(p) の r は Integer{v | p <= v} であり、新しいスロットを参照しない。
-    let source = "function inc(x: Integer{v | 0 < v}) -> Integer{v | x <= v}\n  return x\nend function\nfunction main() -> Unit\n  bind p: Integer{v | 0 < v} <- 1\n  bind y: Integer{v | 0 < v} <- inc(p)\n  ()\nend function";
+    // inc(p) の r は refinement(v: Integer) where p <= v であり、新しいスロットを参照しない。
+    let source = "function inc(x: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where x <= v\n  return x\nend function\nfunction main() -> Unit\n  bind p: refinement(v: Integer) where 0 < v <- 1\n  bind y: refinement(v: Integer) where 0 < v <- inc(p)\n  ()\nend function";
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -4313,7 +4311,7 @@ fn dependent_result_checked_under_call_context() {
         &Pred::Le(context_local_term(outcome, &resolved, "p"), var(0))
     );
     // 拒否の行: `p > 0` から `100 < v` は導けない。
-    let rejected = "function inc(x: Integer{v | 0 < v}) -> Integer{v | x <= v}\n  return x\nend function\nfunction main() -> Unit\n  bind p: Integer{v | 0 < v} <- 1\n  bind y: Integer{v | 100 < v} <- inc(p)\n  ()\nend function";
+    let rejected = "function inc(x: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where x <= v\n  return x\nend function\nfunction main() -> Unit\n  bind p: refinement(v: Integer) where 0 < v <- 1\n  bind y: refinement(v: Integer) where 100 < v <- inc(p)\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -4334,7 +4332,7 @@ fn escaping_dependent_result_follows_j_r10b_1a() {
     // 期待型の無い位置（注釈の無い束縛の右辺）の式の型は、`close_call_result` で
     // 閉じる。外へ持ち出す型には、スロットを値の項で置き換えることで自由なスロットを残さない
     // （設計書 02-05「Closing call result types」）。
-    let source = "function inc(x: Integer{v | 0 < v}) -> Integer{v | x <= v}\n  return x\nend function\nfunction needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind p: Integer{v | 0 < v} <- 1\n  bind y <- inc(p)\n  needPositive(n: y)\n  ()\nend function";
+    let source = "function inc(x: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where x <= v\n  return x\nend function\nfunction needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind p: refinement(v: Integer) where 0 < v <- 1\n  bind y <- inc(p)\n  needPositive(n: y)\n  ()\nend function";
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -4375,7 +4373,7 @@ fn escaping_dependent_result_follows_j_r10b_1a() {
     );
 
     // 拒否の行: 関係の無い値へ同じ結果を流すと E0474 である。
-    let rejected = "function inc(x: Integer{v | 0 < v}) -> Integer{v | x <= v}\n  return x\nend function\nfunction needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind p: Integer{v | 0 < v} <- 0\n  needPositive(n: p)\n  ()\nend function";
+    let rejected = "function inc(x: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where x <= v\n  return x\nend function\nfunction needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind p: refinement(v: Integer) where 0 < v <- 0\n  needPositive(n: p)\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -4418,10 +4416,10 @@ fn dependent_result_closes_on_every_call_route() {
     // Lean の `S/CheckOuterValues.outerValues?` の型列と項列の六つの経路
     // （設計書 02-05「Closing call result types」）。パイプの適用（`x |> f`）も
     // `generate::apply_dependent` で同じ引数の文脈とスロットを作る。
-    let inc =
-        "function inc(x: Integer{v | 0 < v}) -> Integer{v | x <= v}\n  return x\nend function";
-    let need_positive = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function";
-    let p = "bind p: Integer{v | 0 < v} <- 1";
+    let inc = "function inc(x: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where x <= v\n  return x\nend function";
+    let need_positive =
+        "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function";
+    let p = "bind p: refinement(v: Integer) where 0 < v <- 1";
 
     // 1. 直接の呼び出し。
     let direct = format!(
@@ -4440,7 +4438,7 @@ fn dependent_result_closes_on_every_call_route() {
 
     // 2. 動的な呼び出し（関数の値を局所から呼ぶ）。
     let dynamic = format!(
-        "{inc}\n{need_positive}\nfunction use(f: function(x: Integer{{v | 0 < v}}) -> Integer{{v | x <= v}}, p: Integer{{v | 0 < v}}) -> Unit\n  bind y <- f(x: p)\n  needPositive(n: y)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "{inc}\n{need_positive}\nfunction use(f: function(x: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where x <= v, p: refinement(v: Integer) where 0 < v) -> Unit\n  bind y <- f(x: p)\n  needPositive(n: y)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", dynamic.as_str())], false);
     assert!(
@@ -4458,10 +4456,8 @@ fn dependent_result_closes_on_every_call_route() {
     assert!(ty_arg_slots(&closed).is_empty(), "dynamic: {closed:?}");
 
     // 3. 引数を持つパイプの直接の呼び出しと 4. 動的な呼び出し。
-    let keep =
-        "function keep(x: Integer, n: Integer) -> Integer{v | x <= v}\n  return x\nend function";
-    let need_non_negative =
-        "function needNonNegative(n: Integer{v | 0 <= v}) -> Unit\n  ()\nend function";
+    let keep = "function keep(x: Integer, n: Integer) -> refinement(v: Integer) where x <= v\n  return x\nend function";
+    let need_non_negative = "function needNonNegative(n: refinement(v: Integer) where 0 <= v) -> Unit\n  ()\nend function";
     let pipe_direct = format!(
         "{keep}\n{need_non_negative}\nfunction main() -> Unit\n  bind q: Integer <- 200\n  bind y <- 0 |> keep(n: q)\n  needNonNegative(n: y)\n  ()\nend function"
     );
@@ -4474,7 +4470,7 @@ fn dependent_result_closes_on_every_call_route() {
         );
     });
     let pipe_dynamic = format!(
-        "{keep}\n{need_non_negative}\nfunction use(f: function(x: Integer, n: Integer) -> Integer{{v | x <= v}}, q: Integer) -> Unit\n  bind y <- 0 |> f(n: q)\n  needNonNegative(n: y)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "{keep}\n{need_non_negative}\nfunction use(f: function(x: Integer, n: Integer) -> refinement(v: Integer) where x <= v, q: Integer) -> Unit\n  bind y <- 0 |> f(n: q)\n  needNonNegative(n: y)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     asserted_closed_result("pipe-dynamic", &pipe_dynamic, "y", |closed| {
         assert!(
@@ -4503,7 +4499,7 @@ fn dependent_result_closes_on_every_call_route() {
         "pipe-apply-direct: {closed:?}"
     );
     let apply_dynamic = format!(
-        "{inc}\n{need_positive}\nfunction use(f: function(x: Integer{{v | 0 < v}}) -> Integer{{v | x <= v}}, p: Integer{{v | 0 < v}}) -> Unit\n  bind y <- p |> f\n  needPositive(n: y)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "{inc}\n{need_positive}\nfunction use(f: function(x: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where x <= v, p: refinement(v: Integer) where 0 < v) -> Unit\n  bind y <- p |> f\n  needPositive(n: y)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, resolved, out, diagnostics) =
         check_files(&[("main.bnt", apply_dynamic.as_str())], false);
@@ -4526,7 +4522,7 @@ fn dependent_result_closes_on_every_call_route() {
 
     // 拒否の行: 直接の呼び出しでも、p > 0 から 100 < v は導けない。
     let rejected = format!(
-        "{inc}\nfunction main() -> Unit\n  {p}\n  bind y: Integer{{v | 100 < v}} <- inc(p)\n  ()\nend function"
+        "{inc}\nfunction main() -> Unit\n  {p}\n  bind y: refinement(v: Integer) where 100 < v <- inc(p)\n  ()\nend function"
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected.as_str())], false);
     assert!(
@@ -4542,7 +4538,7 @@ fn dependent_result_reordering_and_non_value_arguments() {
     // 名前付きの引数の並べ替え: 結果型の `n` は署名の位置 0 のスロットであり、
     // 書いた順（`x` が先）ではない（Lean の `recordFields`）。値でない引数 `x` は
     // 項を持たないが、結果型が `n` だけを読む層は残る（設計書 02-05「Closing call result types」）。
-    let source = "function f(n: Integer, x: Integer) -> Integer{v | n <= v}\n  return n\nend function\nfunction needAtLeast(n: Integer, v: Integer{q | n <= q}) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind q: Integer <- 200\n  bind y <- f(x: q - 1, n: q)\n  needAtLeast(n: q, v: y)\n  ()\nend function";
+    let source = "function f(n: Integer, x: Integer) -> refinement(v: Integer) where n <= v\n  return n\nend function\nfunction needAtLeast(n: Integer, v: refinement(q: Integer) where n <= q) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind q: Integer <- 200\n  bind y <- f(x: q - 1, n: q)\n  needAtLeast(n: q, v: y)\n  ()\nend function";
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -4559,7 +4555,7 @@ fn dependent_result_reordering_and_non_value_arguments() {
     );
 
     // 拒否の行: 結果の `n` を `q + 1` と取り違えれば `q <= v` を導けない。
-    let rejected = "function f(n: Integer, x: Integer) -> Integer{v | n <= v}\n  return n\nend function\nfunction needAtLeast(n: Integer, v: Integer{q | n + 1 <= q}) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind q: Integer <- 200\n  bind y <- f(x: q - 1, n: q)\n  needAtLeast(n: q, v: y)\n  ()\nend function";
+    let rejected = "function f(n: Integer, x: Integer) -> refinement(v: Integer) where n <= v\n  return n\nend function\nfunction needAtLeast(n: Integer, v: refinement(q: Integer) where n + 1 <= q) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind q: Integer <- 200\n  bind y <- f(x: q - 1, n: q)\n  needAtLeast(n: q, v: y)\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -4574,7 +4570,7 @@ fn dependent_result_names_the_nested_call_context() {
     // 呼び出しの結果を別の呼び出しの引数へ渡す形。内側の呼び出しのスロットは
     // 内側の呼び出しの文脈にだけあり、外側の文脈へ漏らさない。`S/CheckInfer.lean`
     // の `E_CallDirect` は引数の型を `bindParams Γ ss.types` の下で検査する。
-    let source = "function k(m: Integer) -> Integer{v | v <= m}\n  return m\nend function\nfunction f(n: Integer, x: Integer{v | v <= n}) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind n: Integer <- 3\n  f(x: k(m: n), n: n)\n  ()\nend function";
+    let source = "function k(m: Integer) -> refinement(v: Integer) where v <= m\n  return m\nend function\nfunction f(n: Integer, x: refinement(v: Integer) where v <= n) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind n: Integer <- 3\n  f(x: k(m: n), n: n)\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -4595,7 +4591,7 @@ fn dependent_result_names_the_nested_call_context() {
     }
     // 拒否の行: 外側の引数 `x` の型 `v <= n` は、内側の結果 `v <= m` と n の
     // 関係だけでは `v <= n` を満たさない n の値で偽になる。
-    let rejected = "function k(m: Integer) -> Integer{v | m <= v}\n  return m\nend function\nfunction f(n: Integer, x: Integer{v | v <= n}) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind n: Integer <- 3\n  f(x: k(m: n), n: n)\n  ()\nend function";
+    let rejected = "function k(m: Integer) -> refinement(v: Integer) where m <= v\n  return m\nend function\nfunction f(n: Integer, x: refinement(v: Integer) where v <= n) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind n: Integer <- 3\n  f(x: k(m: n), n: n)\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -4610,7 +4606,7 @@ fn dependent_result_nested_positions_drop_the_slot() {
     // 頂上より内側（リストの要素型）がスロットを読む結果型も、値の引数なら
     // その値の項で置き換えて閉じる。値の項で置き換えられない
     // 層は除き、自由なスロットを残さない。
-    let source = "function k(m: Integer, xs: List[Integer{v | v <= m}]) -> List[Integer{v | v <= m}]\n  return xs\nend function\nfunction takeZero(xs: List[Integer{v | 0 <= v}]) -> Unit\n  ()\nend function\nfunction use(q: Integer, ys: List[Integer{v | v <= q}]) -> Unit\n  bind y <- k(m: q, xs: ys)\n  takeZero(xs: y)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function k(m: Integer, xs: List[refinement(v: Integer) where v <= m]) -> List[refinement(v: Integer) where v <= m]\n  return xs\nend function\nfunction takeZero(xs: List[refinement(v: Integer) where 0 <= v]) -> Unit\n  ()\nend function\nfunction use(q: Integer, ys: List[refinement(v: Integer) where v <= q]) -> Unit\n  bind y <- k(m: q, xs: ys)\n  takeZero(xs: y)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     let binding = local_binding(&resolved, "y");
     let closed = closed_local_type(&out, binding);
@@ -4765,8 +4761,8 @@ fn named_call_result_flows_to_annotation() {
     // 結果型が引数に依存しない名前付きの呼び出しでも、期待型の位置（束縛の注釈・
     // `return`）では、閉じる前の結果型を期待型へ比べる（Lean の `.call` の腕の
     // `exprAs`）。呼び出しの解決より先に注釈の基の型を結果の変数へ結ぶと、
-    // `Integer{v | 0 < v}` が `Integer` との比較で E0401 になっていた。
-    let source = "function pos(n: Integer) -> Integer{v | 0 < v}\n  return 1\nend function\nfunction returning() -> Integer{v | 0 < v}\n  return pos(n: 1)\nend function\nfunction main() -> Unit\n  bind y: Integer{v | 0 < v} <- pos(n: 1)\n  ()\nend function";
+    // `refinement(v: Integer) where 0 < v` が `Integer` との比較で E0401 になっていた。
+    let source = "function pos(n: Integer) -> refinement(v: Integer) where 0 < v\n  return 1\nend function\nfunction returning() -> refinement(v: Integer) where 0 < v\n  return pos(n: 1)\nend function\nfunction main() -> Unit\n  bind y: refinement(v: Integer) where 0 < v <- pos(n: 1)\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -4787,7 +4783,7 @@ fn named_call_result_flows_to_annotation() {
         );
     }
     // 拒否の行: `0 < v` から `1 < v` は導けない。
-    let rejected = "function pos(n: Integer) -> Integer{v | 0 < v}\n  return 1\nend function\nfunction main() -> Unit\n  bind y: Integer{v | 1 < v} <- pos(n: 1)\n  ()\nend function";
+    let rejected = "function pos(n: Integer) -> refinement(v: Integer) where 0 < v\n  return 1\nend function\nfunction main() -> Unit\n  bind y: refinement(v: Integer) where 1 < v <- pos(n: 1)\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -4806,8 +4802,8 @@ fn named_call_result_flows_to_annotation() {
 #[test]
 fn named_dependent_result_flows_to_annotation() {
     // E_CallDirectValues / recordFields は名前付きの引数にも元の p を使う。
-    // exprAs は Integer{v | p <= v} を元の Γ の下で注釈へ比べる。
-    let source = "function inc(x: Integer{v | 0 < v}) -> Integer{v | x <= v}\n  return x\nend function\nfunction main() -> Unit\n  bind p: Integer{v | 0 < v} <- 1\n  bind y: Integer{v | 0 < v} <- inc(x: p)\n  ()\nend function";
+    // exprAs は refinement(v: Integer) where p <= v を元の Γ の下で注釈へ比べる。
+    let source = "function inc(x: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where x <= v\n  return x\nend function\nfunction main() -> Unit\n  bind p: refinement(v: Integer) where 0 < v <- 1\n  bind y: refinement(v: Integer) where 0 < v <- inc(x: p)\n  ()\nend function";
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -4830,7 +4826,7 @@ fn named_dependent_result_flows_to_annotation() {
         "{out:#?}"
     );
     // 拒否の行: `0 < p` と `p <= v` から `1 < v` は導けない。
-    let rejected = "function inc(x: Integer{v | 0 < v}) -> Integer{v | x <= v}\n  return x\nend function\nfunction main() -> Unit\n  bind p: Integer{v | 0 < v} <- 1\n  bind y: Integer{v | 1 < v} <- inc(x: p)\n  ()\nend function";
+    let rejected = "function inc(x: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where x <= v\n  return x\nend function\nfunction main() -> Unit\n  bind p: refinement(v: Integer) where 0 < v <- 1\n  bind y: refinement(v: Integer) where 1 < v <- inc(x: p)\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -4848,19 +4844,18 @@ fn named_dependent_result_flows_to_annotation() {
 
 #[test]
 fn named_dependent_result_slot_order() {
-    // `pick(a, b) -> Integer{v | v = b}` の結果は、E_CallDirectValues により
+    // `pick(a, b) -> refinement(v: Integer) where v = b` の結果は、E_CallDirectValues により
     // 宣言の位置1の元の m を参照する。ソース順に `a: 0, b: m` と書いても、
     // 名前を並べ替えて `b: m, a: 0` と書いても、同じ m で具体化する
-    // （Lean の `recordFields` の宣言順）。`m: Integer{v | 0 < v}` なら
+    // （Lean の `recordFields` の宣言順）。`m: refinement(v: Integer) where 0 < v` なら
     // `0 < v` を満たし、`m: Integer` なら E0474 である。
-    let pick =
-        "function pick(a: Integer, b: Integer) -> Integer{v | v = b}\n  return b\nend function\n";
+    let pick = "function pick(a: Integer, b: Integer) -> refinement(v: Integer) where v = b\n  return b\nend function\n";
     for (label, call) in [
         ("source order", "pick(a: 0, b: m)"),
         ("reordered", "pick(b: m, a: 0)"),
     ] {
         let source = format!(
-            "{pick}function positive() -> Integer{{v | 0 < v}}\n  bind m: Integer{{v | 0 < v}} <- 1\n  return {call}\nend function\nfunction main() -> Unit\n  ()\nend function"
+            "{pick}function positive() -> refinement(v: Integer) where 0 < v\n  bind m: refinement(v: Integer) where 0 < v <- 1\n  return {call}\nend function\nfunction main() -> Unit\n  ()\nend function"
         );
         let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
         assert!(
@@ -4893,7 +4888,7 @@ fn named_dependent_result_slot_order() {
         ("reordered", "pick(b: m, a: 1)"),
     ] {
         let source = format!(
-            "{pick}function positive() -> Integer{{v | 0 < v}}\n  bind m: Integer <- 1\n  return {call}\nend function\nfunction main() -> Unit\n  ()\nend function"
+            "{pick}function positive() -> refinement(v: Integer) where 0 < v\n  bind m: Integer <- 1\n  return {call}\nend function\nfunction main() -> Unit\n  ()\nend function"
         );
         let (_, _, _, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
         assert!(
@@ -4916,7 +4911,7 @@ fn named_dependent_result_slot_order() {
         ("reordered", "pick(b: 0, a: 5)"),
     ] {
         let source = format!(
-            "{pick}function main() -> Unit\n  bind y: Integer{{v | 0 < v}} <- {call}\n  ()\nend function"
+            "{pick}function main() -> Unit\n  bind y: refinement(v: Integer) where 0 < v <- {call}\n  ()\nend function"
         );
         let (_, _, _, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
         assert!(
@@ -4935,7 +4930,7 @@ fn named_dependent_result_slot_order() {
     // 値でない引数（呼び出し）は結果の関係を写す値の項を持たない。`b: g()` の
     // `g()` は値の式ではないので、結果型 `v = b` を `0 < v` へ写せず E0474 である。
     let non_value = format!(
-        "{pick}function g() -> Integer\n  return 0\nend function\nfunction main() -> Unit\n  bind y: Integer{{v | 0 < v}} <- pick(a: 5, b: g())\n  ()\nend function"
+        "{pick}function g() -> Integer\n  return 0\nend function\nfunction main() -> Unit\n  bind y: refinement(v: Integer) where 0 < v <- pick(a: 5, b: g())\n  ()\nend function"
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", non_value.as_str())], false);
     assert!(
@@ -4954,27 +4949,27 @@ fn named_dependent_result_slot_order() {
 
 #[test]
 fn named_call_result_group_a_annotation() {
-    // 型注釈が呼び出しの結果型を先に決めてしまうと E0401 になる形。`f(n: Integer{v | 100 < v}) -> Integer{v | n < v}`
+    // 型注釈が呼び出しの結果型を先に決めてしまうと E0401 になる形。`f(n: refinement(v: Integer) where 100 < v) -> refinement(v: Integer) where n < v`
     // を `bind x: Integer <- f(n: m)` と呼ぶと、注釈の基の型 `Integer` が結果の変数を
-    // 先に結び、`Integer{v | ArgSlot(n) < v}` の結果と食い違っていた。Lean の
+    // 先に結び、`refinement(v: Integer) where ArgSlot(n) < v` の結果と食い違っていた。Lean の
     // `.call` の腕の `exprAs` は閉じる前の結果型を `Integer` へ比べるので、
     // 結果の篩を捨てる `Ty.LeQ.forget` で受理する。本体は再帰呼び出しで型を
     // 満たす（`S/CheckInfer.lean` の `.call` の腕と同じ判定）。
-    let source = "function f(n: Integer{v | 100 < v}) -> Integer{v | n < v}\n  return f(n: n)\nend function\nfunction use() -> Unit\n  bind m: Integer{v | 100 < v} <- 101\n  bind x: Integer <- f(n: m)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function f(n: refinement(v: Integer) where 100 < v) -> refinement(v: Integer) where n < v\n  return f(n: n)\nend function\nfunction use() -> Unit\n  bind m: refinement(v: Integer) where 100 < v <- 101\n  bind x: Integer <- f(n: m)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
         "{diagnostics:#?}"
     );
     // 注釈の無い束縛（結果を閉じる経路）でも同じである。
-    let escaped = "function f(n: Integer{v | 100 < v}) -> Integer{v | n < v}\n  return f(n: n)\nend function\nfunction use() -> Unit\n  bind m: Integer{v | 100 < v} <- 101\n  bind x <- f(n: m)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let escaped = "function f(n: refinement(v: Integer) where 100 < v) -> refinement(v: Integer) where n < v\n  return f(n: n)\nend function\nfunction use() -> Unit\n  bind m: refinement(v: Integer) where 100 < v <- 101\n  bind x <- f(n: m)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", escaped)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
         "{diagnostics:#?}"
     );
     // 引数が `100 < v` を満たさなければ E0474 で、E0401 には戻らない。
-    let rejected = "function f(n: Integer{v | 100 < v}) -> Integer{v | n < v}\n  return f(n: n)\nend function\nfunction use() -> Unit\n  bind m: Integer <- 101\n  bind x: Integer <- f(n: m)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let rejected = "function f(n: refinement(v: Integer) where 100 < v) -> refinement(v: Integer) where n < v\n  return f(n: n)\nend function\nfunction use() -> Unit\n  bind m: Integer <- 101\n  bind x: Integer <- f(n: m)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -4989,7 +4984,7 @@ fn named_call_result_group_a_annotation() {
         "{diagnostics:#?}"
     );
     // 基の型が違う注釈は、型の誤りとして E0401 のままである。
-    let mismatch = "function pos(n: Integer) -> Integer{v | 0 < v}\n  return 1\nend function\nfunction main() -> Unit\n  bind y: Boolean <- pos(n: 1)\n  ()\nend function";
+    let mismatch = "function pos(n: Integer) -> refinement(v: Integer) where 0 < v\n  return 1\nend function\nfunction main() -> Unit\n  bind y: Boolean <- pos(n: 1)\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", mismatch)], false);
     assert!(
         diagnostics
@@ -5015,7 +5010,9 @@ fn named_call_result_proof_steps_do_not_grow_with_arity() {
     for count in [20_usize, 40] {
         let params = (0..count.saturating_sub(1))
             .map(|index| format!("a{index}: Integer"))
-            .chain(std::iter::once("n: Integer{v | 0 < v}".to_string()))
+            .chain(std::iter::once(
+                "n: refinement(v: Integer) where 0 < v".to_string(),
+            ))
             .collect::<Vec<_>>()
             .join(", ");
         let arguments = (0..count.saturating_sub(1))
@@ -5024,7 +5021,7 @@ fn named_call_result_proof_steps_do_not_grow_with_arity() {
             .collect::<Vec<_>>()
             .join(", ");
         let source = format!(
-            "function f({params}) -> Integer{{v | n <= v}}\n  return n\nend function\nfunction main() -> Unit\n  bind m: Integer{{v | 0 < v}} <- 1\n  bind y: Integer{{v | 0 < v}} <- f({arguments})\n  ()\nend function"
+            "function f({params}) -> refinement(v: Integer) where n <= v\n  return n\nend function\nfunction main() -> Unit\n  bind m: refinement(v: Integer) where 0 < v <- 1\n  bind y: refinement(v: Integer) where 0 < v <- f({arguments})\n  ()\nend function"
         );
         let (_, _, _, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
         assert!(
@@ -5047,7 +5044,7 @@ fn positional_call_result_flows_to_annotation() {
     // 関数型の制約が通常の優先度なので、宣言の流れ（注釈・`return`）を先に解くと
     // 結果の型変数が注釈の基の型へ結ばれて E0401 になっていた。結果が篩型に
     // なりうる位置呼び出しの結果の変数も、期待型の位置の流れを待たせる。
-    let source = "function pos(n: Integer) -> Integer{v | 0 < v}\n  return 1\nend function\nfunction returning() -> Integer{v | 0 < v}\n  return pos(1)\nend function\nfunction main() -> Unit\n  bind y: Integer{v | 0 < v} <- pos(1)\n  ()\nend function";
+    let source = "function pos(n: Integer) -> refinement(v: Integer) where 0 < v\n  return 1\nend function\nfunction returning() -> refinement(v: Integer) where 0 < v\n  return pos(1)\nend function\nfunction main() -> Unit\n  bind y: refinement(v: Integer) where 0 < v <- pos(1)\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -5062,7 +5059,7 @@ fn positional_call_result_flows_to_annotation() {
         );
     }
     // 拒否の行: `0 < v` から `1 < v` は導けない。
-    let rejected = "function pos(n: Integer) -> Integer{v | 0 < v}\n  return 1\nend function\nfunction main() -> Unit\n  bind y: Integer{v | 1 < v} <- pos(1)\n  ()\nend function";
+    let rejected = "function pos(n: Integer) -> refinement(v: Integer) where 0 < v\n  return 1\nend function\nfunction main() -> Unit\n  bind y: refinement(v: Integer) where 1 < v <- pos(1)\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -5071,7 +5068,7 @@ fn positional_call_result_flows_to_annotation() {
         "{diagnostics:#?}"
     );
     // 基の型が違う注釈は、型の誤りとして E0401 のままである。
-    let mismatch = "function pos(n: Integer) -> Integer{v | 0 < v}\n  return 1\nend function\nfunction main() -> Unit\n  bind y: String <- pos(1)\n  ()\nend function";
+    let mismatch = "function pos(n: Integer) -> refinement(v: Integer) where 0 < v\n  return 1\nend function\nfunction main() -> Unit\n  bind y: String <- pos(1)\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", mismatch)], false);
     assert!(
         diagnostics
@@ -5091,7 +5088,7 @@ fn positional_call_result_flows_to_annotation() {
 fn positional_dependent_result_is_kept() {
     // E_CallDirectValues の位置引数の形 inc(p) は、元の p を結果へ代入する。
     // 期待型の義務も元の Γ で検査し、篩を捨てずに受理する。
-    let source = "function inc(x: Integer{v | 0 < v}) -> Integer{v | x <= v}\n  return x\nend function\nfunction main() -> Unit\n  bind p: Integer{v | 0 < v} <- 1\n  bind y: Integer{v | 0 < v} <- inc(p)\n  ()\nend function";
+    let source = "function inc(x: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where x <= v\n  return x\nend function\nfunction main() -> Unit\n  bind p: refinement(v: Integer) where 0 < v <- 1\n  bind y: refinement(v: Integer) where 0 < v <- inc(p)\n  ()\nend function";
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -5113,7 +5110,7 @@ fn positional_dependent_result_is_kept() {
         &Pred::Le(context_local_term(outcome, &resolved, "p"), var(0))
     );
     // 拒否の行: `0 < p` と `p <= v` から `1 < v` は導けない。
-    let rejected = "function inc(x: Integer{v | 0 < v}) -> Integer{v | x <= v}\n  return x\nend function\nfunction main() -> Unit\n  bind p: Integer{v | 0 < v} <- 1\n  bind y: Integer{v | 1 < v} <- inc(p)\n  ()\nend function";
+    let rejected = "function inc(x: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where x <= v\n  return x\nend function\nfunction main() -> Unit\n  bind p: refinement(v: Integer) where 0 < v <- 1\n  bind y: refinement(v: Integer) where 1 < v <- inc(p)\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -5152,22 +5149,22 @@ fn function_value_call_is_decided() {
     // 結果をそのまま `ValsTel` に渡す。呼ぶ値が変数でも、宣言された関数型の引数の
     // 篩と結果の `Bound` を使う（形だけの比較で篩を落とさない）。結果型が引数を
     // 参照するときは `outerValues?` が結果の値を引数の値の項で置き換える。
-    let pick =
-        "function pick(a: Integer, b: Integer) -> Integer{v | v = b}\n  return b\nend function";
-    let g = "function g(a: Integer{v | 5 < v}) -> Integer\n  return a\nend function";
+    let pick = "function pick(a: Integer, b: Integer) -> refinement(v: Integer) where v = b\n  return b\nend function";
+    let g =
+        "function g(a: refinement(v: Integer) where 5 < v) -> Integer\n  return a\nend function";
     let main = "function main() -> Unit\n  ()\nend function";
     let accept = [
         // E_Call: 注釈の無い束縛に受けた関数値。結果 `v = b` は `b` の値の項 5 になる。
-        format!("{pick}\nfunction use() -> Integer{{v | v = 5}}\n  bind h <- pick\n  return h(a: 0, b: 5)\nend function\n{main}"),
+        format!("{pick}\nfunction use() -> refinement(v: Integer) where v = 5\n  bind h <- pick\n  return h(a: 0, b: 5)\nend function\n{main}"),
         // 同上、注釈の位置へ流す形。
-        format!("{pick}\nfunction use() -> Unit\n  bind h <- pick\n  bind y: Integer{{v | v = 5}} <- h(a: 0, b: 5)\n  ()\nend function\n{main}"),
+        format!("{pick}\nfunction use() -> Unit\n  bind h <- pick\n  bind y: refinement(v: Integer) where v = 5 <- h(a: 0, b: 5)\n  ()\nend function\n{main}"),
         // E_Call: 注釈で関数型を書いた束縛。
-        format!("{pick}\nfunction use() -> Unit\n  bind h: function(a: Integer, b: Integer) -> Integer{{v | v = b}} <- pick\n  bind y: Integer{{v | v = 5}} <- h(a: 0, b: 5)\n  ()\nend function\n{main}"),
+        format!("{pick}\nfunction use() -> Unit\n  bind h: function(a: Integer, b: Integer) -> refinement(v: Integer) where v = b <- pick\n  bind y: refinement(v: Integer) where v = 5 <- h(a: 0, b: 5)\n  ()\nend function\n{main}"),
         // E_Call: 関数型の引数を持つ形。引数 6 の値の項で `5 < v` を証明する。
-        "function use(h: function(a: Integer{v | 5 < v}) -> Integer) -> Integer\n  return h(a: 6)\nend function\nfunction main() -> Unit\n  ()\nend function".to_string(),
+        "function use(h: function(a: refinement(v: Integer) where 5 < v) -> Integer) -> Integer\n  return h(a: 6)\nend function\nfunction main() -> Unit\n  ()\nend function".to_string(),
         // E_Call: 局所に受けた篩付きの引数を持つ関数値（注釈あり・なしとも）。
         format!("{g}\nfunction use() -> Unit\n  bind h <- g\n  bind y: Integer <- h(a: 6)\n  ()\nend function\n{main}"),
-        format!("{g}\nfunction use() -> Unit\n  bind h: function(a: Integer{{v | 5 < v}}) -> Integer <- g\n  bind y: Integer <- h(a: 6)\n  ()\nend function\n{main}"),
+        format!("{g}\nfunction use() -> Unit\n  bind h: function(a: refinement(v: Integer) where 5 < v) -> Integer <- g\n  bind y: Integer <- h(a: 6)\n  ()\nend function\n{main}"),
     ];
     for (row, source) in accept.iter().enumerate() {
         let (_, _, _, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
@@ -5189,11 +5186,11 @@ fn function_value_call_is_decided() {
         ),
         // `closeCallResult` の結果 `v = 0` は `0 < v` を満たさない。
         format!(
-            "{pick}\nfunction use() -> Unit\n  bind h <- pick\n  bind y: Integer{{v | 0 < v}} <- h(a: 5, b: 0)\n  ()\nend function\n{main}"
+            "{pick}\nfunction use() -> Unit\n  bind h <- pick\n  bind y: refinement(v: Integer) where 0 < v <- h(a: 5, b: 0)\n  ()\nend function\n{main}"
         ),
         // 結果 `v = 5` は行き先の `v = 4` を満たさない。
         format!(
-            "{pick}\nfunction use() -> Unit\n  bind h <- pick\n  bind y: Integer{{v | v = 4}} <- h(a: 0, b: 5)\n  ()\nend function\n{main}"
+            "{pick}\nfunction use() -> Unit\n  bind h <- pick\n  bind y: refinement(v: Integer) where v = 4 <- h(a: 0, b: 5)\n  ()\nend function\n{main}"
         ),
     ];
     for (row, source) in reject.iter().enumerate() {
@@ -5241,10 +5238,10 @@ fn pipe_inserts_left_at_position_zero() {
     // Lean の `E_PipeCallDirect` は左辺を位置 0 に挿入し、`recordFields` で宣言の
     // 位置に並べる。`E_PipeApplyDirect` は左辺だけを一引数として `ValsTel` に渡す。
     // `E_PipeApply`（呼ぶ値が関数の値）も左辺の値を最初の引数として渡す。
-    let need_positive =
-        "function needPositive(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function";
-    let f = "function f(x: Integer{v | 0 < v}, n: Integer) -> Integer\n  return x\nend function";
-    let g = "function g(a: Integer{v | 5 < v}) -> Integer\n  return a\nend function";
+    let need_positive = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Integer\n  return n\nend function";
+    let f = "function f(x: refinement(v: Integer) where 0 < v, n: Integer) -> Integer\n  return x\nend function";
+    let g =
+        "function g(a: refinement(v: Integer) where 5 < v) -> Integer\n  return a\nend function";
     let main = "function main() -> Unit\n  ()\nend function";
     let accept = [
         // E_PipeApplyDirect: 名前だけの右辺。左辺 1 の値の項で `0 < v` を証明する。
@@ -5254,7 +5251,7 @@ fn pipe_inserts_left_at_position_zero() {
         // E_PipeApplyDirect: 引数の篩が 5 < v の形。
         format!("{g}\nfunction use() -> Unit\n  bind y: Integer <- 6 |> g\n  ()\nend function\n{main}"),
         // E_PipeApply: 呼ぶ値が関数の値。依存する結果 `x <= v` を左辺の値で閉じる。
-        "function inc(x: Integer{v | 0 < v}) -> Integer{v | x <= v}\n  return x\nend function\nfunction needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction use(p: Integer{v | 0 < v}) -> Unit\n  bind h <- inc\n  bind y <- p |> h\n  needPositive(n: y)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function".to_string(),
+        "function inc(x: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where x <= v\n  return x\nend function\nfunction needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction use(p: refinement(v: Integer) where 0 < v) -> Unit\n  bind h <- inc\n  bind y <- p |> h\n  needPositive(n: y)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function".to_string(),
     ];
     for (row, source) in accept.iter().enumerate() {
         let (_, _, _, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
@@ -5328,17 +5325,17 @@ fn method_call_arguments_are_decided() {
     // `E_CallDirect` の `ValsTel` が引数の値の項で引数の篩を決め、`outerValues?` が
     // 結果の `Bound` を引数の値に置き換える。メソッドの値を局所に受けて呼ぶ形は
     // `E_Call` である。
-    let trait_decl = "trait Take[T]\n  function take(value: T, n: Integer{v | 0 < v}) -> Integer{v | v = n}\nend trait";
-    let impl_decl = "implement Take[Integer]\n  function take(value: Integer, n: Integer{v | 0 < v}) -> Integer{v | v = n}\n    return n\n  end function\nend implement";
+    let trait_decl = "trait Take[T]\n  function take(value: T, n: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where v = n\nend trait";
+    let impl_decl = "implement Take[Integer]\n  function take(value: Integer, n: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where v = n\n    return n\n  end function\nend implement";
     let main = "function main() -> Unit\n  ()\nend function";
     let accept = [
         // E_CallDirect（メソッド）: 引数 3 で `0 < v` を証明し、結果 `v = n` を 3 にする。
         format!(
-            "{trait_decl}\n{impl_decl}\nfunction use() -> Unit\n  bind y: Integer{{v | v = 3}} <- Take.take(value: 1, n: 3)\n  ()\nend function\n{main}"
+            "{trait_decl}\n{impl_decl}\nfunction use() -> Unit\n  bind y: refinement(v: Integer) where v = 3 <- Take.take(value: 1, n: 3)\n  ()\nend function\n{main}"
         ),
         // E_Call: メソッドの値を局所に受けた呼び出し。
         format!(
-            "{trait_decl}\n{impl_decl}\nfunction use() -> Unit\n  bind h <- Take.take\n  bind y: Integer{{v | v = 3}} <- h(value: 1, n: 3)\n  ()\nend function\n{main}"
+            "{trait_decl}\n{impl_decl}\nfunction use() -> Unit\n  bind h <- Take.take\n  bind y: refinement(v: Integer) where v = 3 <- h(value: 1, n: 3)\n  ()\nend function\n{main}"
         ),
     ];
     for (row, source) in accept.iter().enumerate() {
@@ -5361,7 +5358,7 @@ fn method_call_arguments_are_decided() {
         ),
         // 結果 `v = 3` は行き先の `v = 2` を満たさない。
         format!(
-            "{trait_decl}\n{impl_decl}\nfunction use() -> Unit\n  bind y: Integer{{v | v = 2}} <- Take.take(value: 1, n: 3)\n  ()\nend function\n{main}"
+            "{trait_decl}\n{impl_decl}\nfunction use() -> Unit\n  bind y: refinement(v: Integer) where v = 2 <- Take.take(value: 1, n: 3)\n  ()\nend function\n{main}"
         ),
         // E_Call: メソッドの値でも同じく 0 は受け付けない。
         format!(
@@ -5388,9 +5385,9 @@ fn method_call_arguments_are_decided() {
 #[test]
 fn operator_results_carry_precise_relations() {
     // Lean の `E_Binary` は被演算子を実際の型で型付け、結果に型ごとの
-    // 精密な契約の篩を付ける。`x + 1` の結果は `Integer{v | v = x + 1}`、
-    // `x > 0` の結果は `Boolean{v | v = true iff 0 < x}` である。
-    let source = "function f(x: Integer{v | 0 < v}) -> Unit\n  bind a <- x + 1\n  bind b <- x > 0\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    // 精密な契約の篩を付ける。`x + 1` の結果は `refinement(v: Integer) where v = x + 1`、
+    // `x > 0` の結果は `refinement(v: Boolean) where v = true iff 0 < x` である。
+    let source = "function f(x: refinement(v: Integer) where 0 < v) -> Unit\n  bind a <- x + 1\n  bind b <- x > 0\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (load, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -5425,8 +5422,8 @@ fn operator_results_carry_precise_relations() {
     );
     // 整数の加算結果を要求する位置と、加算結果を引数に渡す位置の受理を保つ。
     let r10a = [
-        "function ok(x: Integer{v | 0 < v}) -> Integer\n  return x + 1\nend function\nfunction main() -> Unit\n  ()\nend function",
-        "function f(x: Integer{v | 0 < v}) -> Integer\n  return x + 1\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "function ok(x: refinement(v: Integer) where 0 < v) -> Integer\n  return x + 1\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "function f(x: refinement(v: Integer) where 0 < v) -> Integer\n  return x + 1\nend function\nfunction main() -> Unit\n  ()\nend function",
     ];
     for (row, source) in r10a.iter().enumerate() {
         let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
@@ -5442,10 +5439,9 @@ fn operator_results_carry_precise_relations() {
 // の `holeTel` と `ValsTel`、`S/CheckInfer.lean` の `inferPartialFuel`）。
 #[test]
 fn partial_application_dependent_result() {
-    let function =
-        "function inc(n: Integer{v | 0 < v}) -> Integer{v | n <= v}\n  return n\nend function\n";
+    let function = "function inc(n: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where n <= v\n  return n\nend function\n";
     let accepted = format!(
-        "{function}function main() -> Unit\n  bind f <- inc(_)\n  bind y: Integer{{v | 0 < v}} <- f(3)\n  ()\nend function"
+        "{function}function main() -> Unit\n  bind f <- inc(_)\n  bind y: refinement(v: Integer) where 0 < v <- f(3)\n  ()\nend function"
     );
     let (load, _, out, diagnostics) = check_files(&[("main.bnt", accepted.as_str())], false);
     assert!(
@@ -5486,7 +5482,7 @@ fn partial_application_dependent_result() {
 
     // 拒否の行: `3 <= v` から `4 < v` は導けない。
     let rejected_annotation = format!(
-        "{function}function main() -> Unit\n  bind f <- inc(_)\n  bind y: Integer{{v | 4 < v}} <- f(3)\n  ()\nend function"
+        "{function}function main() -> Unit\n  bind f <- inc(_)\n  bind y: refinement(v: Integer) where 4 < v <- f(3)\n  ()\nend function"
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected_annotation.as_str())], false);
     assert!(
@@ -5526,11 +5522,11 @@ fn partial_application_dependent_result() {
 // と `holeTel`）。
 #[test]
 fn partial_application_fixed_argument_is_checked() {
-    let function = "function take(n: Integer{v | 0 < v}, m: Integer{v | 10 < v}) -> Integer{v | n <= v}\n  return n\nend function\n";
+    let function = "function take(n: refinement(v: Integer) where 0 < v, m: refinement(v: Integer) where 10 < v) -> refinement(v: Integer) where n <= v\n  return n\nend function\n";
     // 受理の行: 固定の引数 `11` は `10 < v` を満たす。穴 `n` は部分適用の時点で
     // 値を持たないので確かめず、穴に `3` を渡す呼び出しで `0 < v` を確かめる。
     let accepted = format!(
-        "{function}function main() -> Unit\n  bind g <- take(n: _, m: 11)\n  bind y: Integer{{v | 0 < v}} <- g(n: 3)\n  ()\nend function"
+        "{function}function main() -> Unit\n  bind g <- take(n: _, m: 11)\n  bind y: refinement(v: Integer) where 0 < v <- g(n: 3)\n  ()\nend function"
     );
     let (load, _, out, diagnostics) = check_files(&[("main.bnt", accepted.as_str())], false);
     assert!(
@@ -5559,7 +5555,7 @@ fn partial_application_fixed_argument_is_checked() {
 
     // 受理の行: 固定の引数が局所の値でも、その値の項で確かめる。
     let accepted_local = format!(
-        "{function}function main() -> Unit\n  bind m: Integer{{v | 10 < v}} <- 11\n  bind g <- take(n: _, m: m)\n  ()\nend function"
+        "{function}function main() -> Unit\n  bind m: refinement(v: Integer) where 10 < v <- 11\n  bind g <- take(n: _, m: m)\n  ()\nend function"
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", accepted_local.as_str())], false);
     assert!(
@@ -5593,9 +5589,9 @@ fn partial_application_fixed_argument_is_checked() {
 
     // 逆変の拒否の行: 引数の篩の強い関数型（`100 < v`）の部分適用を、弱い
     // `0 < v` を受け取る関数型の位置へ渡すと断る（Lean の `Ty.LeQ.fn` の逆変）。
-    let strong = "function strong(n: Integer{v | 100 < v}, m: Integer) -> Integer\n  return n\nend function\n";
+    let strong = "function strong(n: refinement(v: Integer) where 100 < v, m: Integer) -> Integer\n  return n\nend function\n";
     let contravariance = format!(
-        "{strong}function need(h: function(n: Integer{{v | 0 < v}}) -> Integer) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind g <- strong(n: _, m: 1)\n  need(h: g)\n  ()\nend function"
+        "{strong}function need(h: function(n: refinement(v: Integer) where 0 < v) -> Integer) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind g <- strong(n: _, m: 1)\n  need(h: g)\n  ()\nend function"
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", contravariance.as_str())], false);
     assert!(
@@ -5614,10 +5610,9 @@ fn partial_application_fixed_argument_is_checked() {
     // 受理の対照: 引数の篩の弱い部分適用（`0 < v`）を、篩の強い `100 < v` を
     // 受け取る関数型の位置へ渡す形は、反変の正しい向きである（`100 < v` ならば
     // `0 < v`）。
-    let weak =
-        "function weak(n: Integer{v | 0 < v}, m: Integer) -> Integer\n  return n\nend function\n";
+    let weak = "function weak(n: refinement(v: Integer) where 0 < v, m: Integer) -> Integer\n  return n\nend function\n";
     let contravariance_ok = format!(
-        "{weak}function need(h: function(n: Integer{{v | 100 < v}}) -> Integer) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind g <- weak(n: _, m: 1)\n  need(h: g)\n  ()\nend function"
+        "{weak}function need(h: function(n: refinement(v: Integer) where 100 < v) -> Integer) -> Unit\n  ()\nend function\nfunction main() -> Unit\n  bind g <- weak(n: _, m: 1)\n  need(h: g)\n  ()\nend function"
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", contravariance_ok.as_str())], false);
     assert!(
@@ -5649,7 +5644,7 @@ fn bound_value_type(
 fn join_of_equal_refinements_keeps_refinement() {
     // Lean の `joinType` はまず `a ≤ b` を試し、`Proved` なら b を返す。同じ篩の
     // 二つの枝は反射（`Ty.LeQ.refl`）で b が選ばれ、篩は保たれる。
-    let source = "function f(x: Integer{v | 0 < v}, y: Integer{v | 0 < v}, c: Boolean) -> Integer\n  bind z <- if c then x else y end if\n  return z\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function f(x: refinement(v: Integer) where 0 < v, y: refinement(v: Integer) where 0 < v, c: Boolean) -> Integer\n  bind z <- if c then x else y end if\n  return z\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (load, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -5666,7 +5661,7 @@ fn join_of_equal_refinements_keeps_refinement() {
 fn join_of_comparable_refinements_takes_weaker() {
     // `{v | 1 < v} ≤ {v | 0 < v}` は判定の手続きで `Proved` になるので、Lean の
     // `joinType` は弱い方の b を返す（`S/CheckInfer.lean` の `joinType`）。
-    let source = "function f(x: Integer{v | 1 < v}, y: Integer{v | 0 < v}, c: Boolean) -> Integer\n  bind z <- if c then x else y end if\n  return z\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function f(x: refinement(v: Integer) where 1 < v, y: refinement(v: Integer) where 0 < v, c: Boolean) -> Integer\n  bind z <- if c then x else y end if\n  return z\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (load, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -5690,7 +5685,7 @@ fn join_implication_uses_the_body_proof_budget() {
     use crate::pipeline::{CheckOptions, check_files_in_project};
     use crate::syntax::ast::Item;
 
-    let body = b"function f(x: Integer{v | 1 < v}, y: Integer{v | 0 < v}, c: Boolean) -> Integer\n  bind z <- if c then x else y end if\n  return z\nend function\n";
+    let body = b"function f(x: refinement(v: Integer) where 1 < v, y: refinement(v: Integer) where 0 < v, c: Boolean) -> Integer\n  bind z <- if c then x else y end if\n  return z\nend function\n";
     for (steps, proved) in [(1, false), (4000, true)] {
         let config = format!("limits\nproof-steps \"{steps}\"\nend limits\n");
         let checked = check_files_in_project(
@@ -5741,7 +5736,7 @@ fn join_implication_uses_the_body_proof_budget() {
 fn join_of_incomparable_refinements_forgets() {
     // `{v | v < 5}` と `{v | 0 < v}` はどちらの向きも `Proved` にならない。篩を
     // 除いた核（core）が構造で等しいので、Lean の `joinType` は a.core を返す。
-    let source = "function f(x: Integer{v | v < 5}, y: Integer{v | 0 < v}, c: Boolean) -> Integer\n  bind z <- if c then x else y end if\n  return z\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function f(x: refinement(v: Integer) where v < 5, y: refinement(v: Integer) where 0 < v, c: Boolean) -> Integer\n  bind z <- if c then x else y end if\n  return z\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (load, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -5765,12 +5760,12 @@ fn annotated_join_checks_each_source() {
     // 基底の型の比較にだけ使い、篩は出どころごとに確かめる。
     let accept = [
         // 行 1: 強い篩の二つの枝と弱い注釈。`{v | 1 < v} ≤ {v | 0 < v}` は Proved。
-        "function f(x: Integer{v | 1 < v}, y: Integer{v | 1 < v}, c: Boolean) -> Unit\n  bind z: Integer{v | 0 < v} <- if c then x else y end if\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "function f(x: refinement(v: Integer) where 1 < v, y: refinement(v: Integer) where 1 < v, c: Boolean) -> Unit\n  bind z: refinement(v: Integer) where 0 < v <- if c then x else y end if\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function",
         // 行 2: リテラルの枝。`3` は値の項で
         // `0 < 3` を閉じた評価で証明する（Lean の `E_Refine`）。
-        "function f(x: Integer{v | 1 < v}, c: Boolean) -> Unit\n  bind z: Integer{v | 0 < v} <- if c then x else 3 end if\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "function f(x: refinement(v: Integer) where 1 < v, c: Boolean) -> Unit\n  bind z: refinement(v: Integer) where 0 < v <- if c then x else 3 end if\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function",
         // 行 3: match の腕も同じ規則で各出どころを検査する。
-        "function f(x: Integer{v | 1 < v}, c: Boolean) -> Unit\n  bind z: Integer{v | 0 < v} <- match c with\n  case true -> x\n  case false -> 3\n  end match\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "function f(x: refinement(v: Integer) where 1 < v, c: Boolean) -> Unit\n  bind z: refinement(v: Integer) where 0 < v <- match c with\n  case true -> x\n  case false -> 3\n  end match\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function",
     ];
     for (row, source) in accept.iter().enumerate() {
         let (_, _, _, diagnostics) = check_files(&[("main.bnt", *source)], false);
@@ -5782,9 +5777,9 @@ fn annotated_join_checks_each_source() {
     let reject = [
         // 行 4: 弱い篩の枝と強い注釈。`{v | 0 < v} ≤ {v | 1 < v}` は Proved に
         // ならない。もう一方の枝 `2` は `1 < 2` を満たすので、弱い枝だけで断る。
-        "function f(x: Integer{v | 0 < v}, c: Boolean) -> Unit\n  bind z: Integer{v | 1 < v} <- if c then x else 2 end if\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "function f(x: refinement(v: Integer) where 0 < v, c: Boolean) -> Unit\n  bind z: refinement(v: Integer) where 1 < v <- if c then x else 2 end if\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function",
         // 行 5: リテラルの枝が注釈を満たさない（`0 < 0` は偽）。
-        "function f(x: Integer{v | 1 < v}, c: Boolean) -> Unit\n  bind z: Integer{v | 0 < v} <- if c then x else 0 end if\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "function f(x: refinement(v: Integer) where 1 < v, c: Boolean) -> Unit\n  bind z: refinement(v: Integer) where 0 < v <- if c then x else 0 end if\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function",
     ];
     for (row, source) in reject.iter().enumerate() {
         let (_, _, _, diagnostics) = check_files(&[("main.bnt", *source)], false);
@@ -5808,7 +5803,7 @@ fn join_does_not_make_first_branch_the_target() {
     // 合流の結果を最初の枝の型に
     // すると、二番目の枝をその篩へ合わせて受理してしまう。Lean の `joinType` は
     // 弱い方の核へ忘却し、要素型の導入の葉は `Proved` にならない。
-    let source = "function needl(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nfunction bad(x: Integer{v | 0 < v}, c: Boolean) -> Unit\n  needl([if c then x else -x end if])\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function needl(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nfunction bad(x: refinement(v: Integer) where 0 < v, c: Boolean) -> Unit\n  needl([if c then x else -x end if])\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics
@@ -5822,7 +5817,7 @@ fn join_does_not_make_first_branch_the_target() {
             .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
         "{diagnostics:#?}"
     );
-    let merged = "function needl(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nfunction bad(x: Integer{v | 0 < v}, c: Boolean) -> Unit\n  needl([match c with\n  case true -> x\n  case false -> x - x\n  end match])\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let merged = "function needl(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nfunction bad(x: refinement(v: Integer) where 0 < v, c: Boolean) -> Unit\n  needl([match c with\n  case true -> x\n  case false -> x - x\n  end match])\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", merged)], false);
     assert!(
         diagnostics
@@ -5843,7 +5838,7 @@ fn handler_join_uses_same_rule() {
     // ハンドラの結果も保護本体と節の本体の合流であり、Lean の `inferClauseResultFuel`
     // は節ごとに `joinType` で畳む。期待型の下では各出どころを同じ行き先へ比べる
     // （`coerceBlock` の値の位置）。
-    let accept = "effect Pick\n  function pick() -> Integer\nend effect\nfunction f(x: Integer{v | 1 < v}, c: Boolean) -> Integer{v | 0 < v}\n  return handle\n    if c then x else 3 end if\n  with\n    case pick() -> 2\n  end handle\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let accept = "effect Pick\n  function pick() -> Integer\nend effect\nfunction f(x: refinement(v: Integer) where 1 < v, c: Boolean) -> refinement(v: Integer) where 0 < v\n  return handle\n    if c then x else 3 end if\n  with\n    case pick() -> 2\n  end handle\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", accept)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -5851,7 +5846,7 @@ fn handler_join_uses_same_rule() {
     );
     // 拒否の行: 節の本体 `0` は `0 < v` を満たさない。合流の型ではなく出どころごとに
     // 検査していなければ、本体の枝だけで受理してしまう。
-    let reject = "effect Pick\n  function pick() -> Integer\nend effect\nfunction f(x: Integer{v | 1 < v}, c: Boolean) -> Integer{v | 0 < v}\n  return handle\n    if c then x else 3 end if\n  with\n    case pick() -> 0\n  end handle\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let reject = "effect Pick\n  function pick() -> Integer\nend effect\nfunction f(x: refinement(v: Integer) where 1 < v, c: Boolean) -> refinement(v: Integer) where 0 < v\n  return handle\n    if c then x else 3 end if\n  with\n    case pick() -> 0\n  end handle\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", reject)], false);
     assert!(
         diagnostics
@@ -5897,7 +5892,9 @@ fn join_obligations_do_not_grow_with_arity_or_nesting() {
     for count in [20_usize, 40] {
         let params = (0..count.saturating_sub(1))
             .map(|index| format!("a{index}: Integer"))
-            .chain(std::iter::once("n: Integer{v | 0 < v}".to_string()))
+            .chain(std::iter::once(
+                "n: refinement(v: Integer) where 0 < v".to_string(),
+            ))
             .collect::<Vec<_>>()
             .join(", ");
         let arguments = (0..count.saturating_sub(1))
@@ -5906,7 +5903,7 @@ fn join_obligations_do_not_grow_with_arity_or_nesting() {
             .collect::<Vec<_>>()
             .join(", ");
         let source = format!(
-            "function many({params}) -> Integer{{v | n <= v}}\n  return n\nend function\nfunction f(c: Boolean) -> Unit\n  bind m: Integer{{v | 0 < v}} <- 1\n  bind y: Integer{{v | 0 < v}} <- if c then many({arguments}) else 2 end if\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function"
+            "function many({params}) -> refinement(v: Integer) where n <= v\n  return n\nend function\nfunction f(c: Boolean) -> Unit\n  bind m: refinement(v: Integer) where 0 < v <- 1\n  bind y: refinement(v: Integer) where 0 < v <- if c then many({arguments}) else 2 end if\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function"
         );
         let (_, _, _, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
         assert!(
@@ -5925,7 +5922,7 @@ fn join_obligations_do_not_grow_with_arity_or_nesting() {
         nested = format!("pos({nested})");
     }
     let source = format!(
-        "function pos(x: Integer) -> Integer{{v | 0 < v}}\n  return 1\nend function\nfunction f(c: Boolean) -> Unit\n  bind y: Integer{{v | 0 < v}} <- if c then {nested} else 2 end if\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "function pos(x: Integer) -> refinement(v: Integer) where 0 < v\n  return 1\nend function\nfunction f(c: Boolean) -> Unit\n  bind y: refinement(v: Integer) where 0 < v <- if c then {nested} else 2 end if\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
     assert!(
@@ -6000,7 +5997,7 @@ fn join_of_ranges_and_refinements_widens_ranges_to_top() {
     // 範囲の違う二つの検査の結果を組にした合流。合流の比較は範囲を含む芯で行い、
     // 同じ未確定の変数を共有する検査の既定値の衝突で `Top` へ広がる。
     // 篩は単位の規則（a ≤ b・b ≤ a・共通の核）で弱い方 `{v | 0 < v}` になる。
-    let source = "import Benitoite.Unofficial.Scope\nfunction first(n: Integer{v | 0 < v}) -> Integer{v | 0 < v}\n  return n\nend function\nfunction second(n: Integer{v | 1 < v}) -> Integer{v | 1 < v}\n  return n\nend function\nfunction sample(flag: Boolean, path: String) -> Unit\n  bind checked <- if flag then\n    Pair(Scope.checkPathIn(pattern: \"/data/a\", path: path), first(n: 1))\n  else\n    Pair(Scope.checkPathIn(pattern: \"/data/b\", path: path), second(n: 2))\n  end if\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "import Benitoite.Unofficial.Scope\nfunction first(n: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where 0 < v\n  return n\nend function\nfunction second(n: refinement(v: Integer) where 1 < v) -> refinement(v: Integer) where 1 < v\n  return n\nend function\nfunction sample(flag: Boolean, path: String) -> Unit\n  bind checked <- if flag then\n    Pair(Scope.checkPathIn(pattern: \"/data/a\", path: path), first(n: 1))\n  else\n    Pair(Scope.checkPathIn(pattern: \"/data/b\", path: path), second(n: 2))\n  end if\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (load, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -6046,7 +6043,7 @@ fn join_of_ranges_and_refinements_widens_ranges_to_top() {
 #[test]
 fn join_of_ranges_and_refinements_does_not_accept_wrong_annotations() {
     // 拒否の行 1: 注釈の篩が強い（`1 < v`）。弱い方の枝 `0 < v` だけで断る。
-    let strong = "import Benitoite.Unofficial.Scope\nfunction first(n: Integer{v | 0 < v}) -> Integer{v | 0 < v}\n  return n\nend function\nfunction second(n: Integer{v | 1 < v}) -> Integer{v | 1 < v}\n  return n\nend function\nfunction sample(flag: Boolean, path: String) -> Unit\n  bind checked: Pair[Result[Scope.PathIn, Scope.ScopeError], Integer{v | 1 < v}] <- if flag then\n    Pair(Scope.checkPathIn(pattern: \"/data/a\", path: path), first(n: 1))\n  else\n    Pair(Scope.checkPathIn(pattern: \"/data/b\", path: path), second(n: 2))\n  end if\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let strong = "import Benitoite.Unofficial.Scope\nfunction first(n: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where 0 < v\n  return n\nend function\nfunction second(n: refinement(v: Integer) where 1 < v) -> refinement(v: Integer) where 1 < v\n  return n\nend function\nfunction sample(flag: Boolean, path: String) -> Unit\n  bind checked: Pair[Result[Scope.PathIn, Scope.ScopeError], refinement(v: Integer) where 1 < v] <- if flag then\n    Pair(Scope.checkPathIn(pattern: \"/data/a\", path: path), first(n: 1))\n  else\n    Pair(Scope.checkPathIn(pattern: \"/data/b\", path: path), second(n: 2))\n  end if\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", strong)], false);
     assert!(
         diagnostics
@@ -6062,7 +6059,7 @@ fn join_of_ranges_and_refinements_does_not_accept_wrong_annotations() {
     );
     // 拒否の行 2: 注釈の範囲が狭い（`/data/a`）。二つの検査は範囲を共有し、注釈がその
     // 範囲を `/data/a` に決めるので、`/data/b` の検査を覆わず必須の受理で断る（E0519）。
-    let narrow = "import Benitoite.Unofficial.Scope\nfunction first(n: Integer{v | 0 < v}) -> Integer{v | 0 < v}\n  return n\nend function\nfunction second(n: Integer{v | 1 < v}) -> Integer{v | 1 < v}\n  return n\nend function\nfunction sample(flag: Boolean, path: String) -> Unit\n  bind checked: Pair[Result[Scope.PathIn[\"/data/a\"], Scope.ScopeError], Integer{v | 0 < v}] <- if flag then\n    Pair(Scope.checkPathIn(pattern: \"/data/a\", path: path), first(n: 1))\n  else\n    Pair(Scope.checkPathIn(pattern: \"/data/b\", path: path), second(n: 2))\n  end if\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let narrow = "import Benitoite.Unofficial.Scope\nfunction first(n: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where 0 < v\n  return n\nend function\nfunction second(n: refinement(v: Integer) where 1 < v) -> refinement(v: Integer) where 1 < v\n  return n\nend function\nfunction sample(flag: Boolean, path: String) -> Unit\n  bind checked: Pair[Result[Scope.PathIn[\"/data/a\"], Scope.ScopeError], refinement(v: Integer) where 0 < v] <- if flag then\n    Pair(Scope.checkPathIn(pattern: \"/data/a\", path: path), first(n: 1))\n  else\n    Pair(Scope.checkPathIn(pattern: \"/data/b\", path: path), second(n: 2))\n  end if\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", narrow)], false);
     assert!(
         diagnostics
@@ -6085,9 +6082,9 @@ fn join_of_ranges_and_refinements_does_not_accept_wrong_annotations() {
 /// 本体の事実になる（`E_Call` の `ValsTel` が引数の位置に置く型）。
 #[test]
 fn lambda_parameter_gets_expected_refinement() {
-    // 受理: `E_Lam` の `ps` が期待型の `Integer{v | 100 < v}` になり、本体の
+    // 受理: `E_Lam` の `ps` が期待型の `refinement(v: Integer) where 100 < v` になり、本体の
     // `need(x)` の引数は `TelLe.param` の同じ型どうしの比較になる。
-    let accepted_source = "function need(x: Integer{v | 100 < v}) -> Unit\n  ()\nend function\nfunction hof(f: function(x: Integer{v | 100 < v}) -> Unit) -> Unit\n  ()\nend function\nfunction caller() -> Unit\n  hof(f: lambda(x) return need(x) end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let accepted_source = "function need(x: refinement(v: Integer) where 100 < v) -> Unit\n  ()\nend function\nfunction hof(f: function(x: refinement(v: Integer) where 100 < v) -> Unit) -> Unit\n  ()\nend function\nfunction caller() -> Unit\n  hof(f: lambda(x) return need(x) end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let out = accepted(accepted_source);
     assert!(
         out.refine_results
@@ -6099,7 +6096,7 @@ fn lambda_parameter_gets_expected_refinement() {
     // 拒否 1: 注釈の付いたラムダの引数は推論しない（候補の述語による推論は
     // 期待型の無いラムダの注釈の無い引数だけが対象である）。`need` の位置の
     // `TelLe.param` は `x` が `100 < x` を満たすことを示せず E0474 である。
-    let annotated_no_expected = "function need(x: Integer{v | 100 < v}) -> Unit\n  ()\nend function\nfunction bad() -> Unit\n  bind f <- lambda(x: Integer) return need(x) end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let annotated_no_expected = "function need(x: refinement(v: Integer) where 100 < v) -> Unit\n  ()\nend function\nfunction bad() -> Unit\n  bind f <- lambda(x: Integer) return need(x) end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", annotated_no_expected)], false);
     assert!(
         diagnostics
@@ -6121,8 +6118,8 @@ fn lambda_parameter_gets_expected_refinement() {
     );
 
     // 拒否 2: 期待の関数型より引数の篩の強いラムダは、引数の逆変（`TelLe.param`）で
-    // 断られる。期待の引数 `Integer` をラムダの `Integer{v | 100 < v}` へ流せない。
-    let stronger_parameter = "function hof(f: function(x: Integer) -> Unit) -> Unit\n  ()\nend function\nfunction bad() -> Unit\n  hof(f: lambda(x: Integer{v | 100 < v}) return () end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    // 断られる。期待の引数 `Integer` をラムダの `refinement(v: Integer) where 100 < v` へ流せない。
+    let stronger_parameter = "function hof(f: function(x: Integer) -> Unit) -> Unit\n  ()\nend function\nfunction bad() -> Unit\n  hof(f: lambda(x: refinement(v: Integer) where 100 < v) return () end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", stronger_parameter)], false);
     assert!(
         diagnostics
@@ -6154,7 +6151,7 @@ fn lambda_result_obligation_is_not_refl() {
     // 受理 1: 依存する結果型のラムダを同じ形の関数型の引数へ流す。結果型は
     // 自分の引数を `Bound(1)` で指す関数値の型になり（`Tel.param` の数え方）、
     // 本体の `return x` は `E_Refine` の `x <= v` を満たす。
-    let accepted_hof = "function hof(f: function(x: Integer) -> Integer{v | x <= v}) -> Unit\n  ()\nend function\nfunction bad() -> Unit\n  hof(f: lambda(x: Integer) -> Integer{v | x <= v} return x end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let accepted_hof = "function hof(f: function(x: Integer) -> refinement(v: Integer) where x <= v) -> Unit\n  ()\nend function\nfunction bad() -> Unit\n  hof(f: lambda(x: Integer) -> refinement(v: Integer) where x <= v return x end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let out = accepted(accepted_hof);
     assert!(
         out.refine_results
@@ -6164,7 +6161,7 @@ fn lambda_result_obligation_is_not_refl() {
     );
 
     // 受理 2: 同じラムダを注釈付きの束縛へ流す（`B_Bind` の行き先の型）。
-    let accepted_binding = "function bad() -> Unit\n  bind h: function(x: Integer) -> Integer{v | x <= v} <- lambda(x: Integer) -> Integer{v | x <= v} return x end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let accepted_binding = "function bad() -> Unit\n  bind h: function(x: Integer) -> refinement(v: Integer) where x <= v <- lambda(x: Integer) -> refinement(v: Integer) where x <= v return x end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let out = accepted(accepted_binding);
     assert!(
         out.refine_results
@@ -6174,7 +6171,7 @@ fn lambda_result_obligation_is_not_refl() {
     );
 
     // 受理 3: 同じラムダを `return` で返す（`E_ReturnTail` の結果位置）。
-    let accepted_return = "function mk() -> function(x: Integer) -> Integer{v | x <= v}\n  return lambda(x: Integer) -> Integer{v | x <= v} return x end lambda\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let accepted_return = "function mk() -> function(x: Integer) -> refinement(v: Integer) where x <= v\n  return lambda(x: Integer) -> refinement(v: Integer) where x <= v return x end lambda\nend function\nfunction main() -> Unit\n  ()\nend function";
     let out = accepted(accepted_return);
     assert!(
         out.refine_results
@@ -6186,7 +6183,7 @@ fn lambda_result_obligation_is_not_refl() {
     // 受理 4: `return` するラムダの結果型が、最後の引数 `b` を `Bound(1)` で
     // 指す形。義務の文脈に `b` の sort が無いと
     // 終了状態 3 になる形である。
-    let accepted_return_last = "function mk() -> function(a: Integer, b: Integer) -> Integer{v | v = b}\n  return lambda(a: Integer, b: Integer) -> Integer{v | v = b} return b end lambda\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let accepted_return_last = "function mk() -> function(a: Integer, b: Integer) -> refinement(v: Integer) where v = b\n  return lambda(a: Integer, b: Integer) -> refinement(v: Integer) where v = b return b end lambda\nend function\nfunction main() -> Unit\n  ()\nend function";
     let out = accepted(accepted_return_last);
     assert!(
         out.refine_results
@@ -6196,14 +6193,14 @@ fn lambda_result_obligation_is_not_refl() {
     );
 
     // 拒否 1: `c16_lambda_ret_unannot`。注釈の無い結果型は期待型の
-    // `Integer{v | 0 < v}` になる。`return -x` の値はその篩を満たさず E0474。
-    let unannotated_return = "function hof(f: function() -> Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction bad(x: Integer{v | 0 < v}) -> Unit\n  hof(f: lambda() return -x end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    // `refinement(v: Integer) where 0 < v` になる。`return -x` の値はその篩を満たさず E0474。
+    let unannotated_return = "function hof(f: function() -> refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction bad(x: refinement(v: Integer) where 0 < v) -> Unit\n  hof(f: lambda() return -x end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function";
     // 拒否 2: `f08_neg_top_return_lambda_unannot`。注釈の無い束縛のラムダの
-    // 結果型 `Integer` を、結果位置の `Integer{v | 0 < v}` へ流せない。
-    let unannotated_binding = "function bad(x: Integer{v | 0 < v}) -> Unit\n  bind f <- lambda() return -x end lambda\n  bind g: function() -> Integer{v | 0 < v} <- f\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    // 結果型 `Integer` を、結果位置の `refinement(v: Integer) where 0 < v` へ流せない。
+    let unannotated_binding = "function bad(x: refinement(v: Integer) where 0 < v) -> Unit\n  bind f <- lambda() return -x end lambda\n  bind g: function() -> refinement(v: Integer) where 0 < v <- f\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     // 拒否 3: 結果型の注釈が期待型と同じでも、本体の `0` が `0 < v` を満たさない。
     // 結果型を本体の型と等号で結べばこの行が受理されてしまう。
-    let unsatisfied_annotation = "function hof(f: function() -> Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction bad() -> Unit\n  hof(f: lambda() -> Integer{v | 0 < v} return 0 end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let unsatisfied_annotation = "function hof(f: function() -> refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction bad() -> Unit\n  hof(f: lambda() -> refinement(v: Integer) where 0 < v return 0 end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function";
     for source in [
         unannotated_return,
         unannotated_binding,
@@ -6241,7 +6238,7 @@ fn lambda_result_obligation_is_not_refl() {
 fn function_value_flow_uses_f3() {
     // 受理 1: 注釈の無い束縛 `f` へ流し（`(Fn, Var)`）、関数型の引数の位置で
     // 比べる（`(Fn, Fn)`）。結果型の `Bound(1)` が `f` の引数を指す。
-    let accepted_one = "function hof(f: function(x: Integer) -> Integer{v | x <= v}) -> Unit\n  ()\nend function\nfunction bad() -> Unit\n  bind f <- lambda(x: Integer) -> Integer{v | x <= v} return x end lambda\n  hof(f: f)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let accepted_one = "function hof(f: function(x: Integer) -> refinement(v: Integer) where x <= v) -> Unit\n  ()\nend function\nfunction bad() -> Unit\n  bind f <- lambda(x: Integer) -> refinement(v: Integer) where x <= v return x end lambda\n  hof(f: f)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let out = accepted(accepted_one);
     assert!(
         out.refine_results
@@ -6251,7 +6248,7 @@ fn function_value_flow_uses_f3() {
     );
 
     // 受理 2: 二引数の関数型。結果型は古い引数 `a` を `Bound(2)` で指す。
-    let accepted_two = "function hof(f: function(a: Integer, b: Integer) -> Integer{v | a <= v}) -> Unit\n  ()\nend function\nfunction bad() -> Unit\n  bind f <- lambda(a: Integer, b: Integer) -> Integer{v | a <= v} return a end lambda\n  hof(f: f)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let accepted_two = "function hof(f: function(a: Integer, b: Integer) -> refinement(v: Integer) where a <= v) -> Unit\n  ()\nend function\nfunction bad() -> Unit\n  bind f <- lambda(a: Integer, b: Integer) -> refinement(v: Integer) where a <= v return a end lambda\n  hof(f: f)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let out = accepted(accepted_two);
     assert!(
         out.refine_results
@@ -6262,8 +6259,8 @@ fn function_value_flow_uses_f3() {
 
     // 受理 3: 関数値の呼び出しの結果を、期待型の位置で閉じるとき、
     // `closeCallResult` でスロットを実引数 `x: 1` の値の項へ置き換える。結果型は
-    // `Integer{v | 1 <= v}` になり、注釈 `Integer{v | 1 <= v}` を満たす。
-    let accepted_call = "function bad() -> Unit\n  bind f <- lambda(x: Integer) -> Integer{v | x <= v} return x end lambda\n  bind y: Integer{v | 1 <= v} <- f(x: 1)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    // `refinement(v: Integer) where 1 <= v` になり、注釈 `refinement(v: Integer) where 1 <= v` を満たす。
+    let accepted_call = "function bad() -> Unit\n  bind f <- lambda(x: Integer) -> refinement(v: Integer) where x <= v return x end lambda\n  bind y: refinement(v: Integer) where 1 <= v <- f(x: 1)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let out = accepted(accepted_call);
     assert!(
         out.refine_results
@@ -6275,7 +6272,7 @@ fn function_value_flow_uses_f3() {
     // 受理 4: 入れ子の関数型。内側の結果型は外側の引数 `n` を、内側の引数の
     // 分だけ深い `Bound(2)` で指す（`Tel.param` は入れ子の各引数で深さを 1 ずつ
     // 足す）。内側の本体は `return n` で `n <= v` を満たす。
-    let accepted_nested = "function hof(f: function(n: Integer) -> function(x: Integer) -> Integer{v | n <= v}) -> Unit\n  ()\nend function\nfunction bad() -> Unit\n  hof(f: lambda(n) return lambda(x: Integer) -> Integer{v | n <= v} return n end lambda end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let accepted_nested = "function hof(f: function(n: Integer) -> function(x: Integer) -> refinement(v: Integer) where n <= v) -> Unit\n  ()\nend function\nfunction bad() -> Unit\n  hof(f: lambda(n) return lambda(x: Integer) -> refinement(v: Integer) where n <= v return n end lambda end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let out = accepted(accepted_nested);
     assert!(
         out.refine_results
@@ -6287,7 +6284,7 @@ fn function_value_flow_uses_f3() {
     // 拒否: 結果型が新しい引数 `b` を指すラムダを、古い引数 `a` を指す関数型へ
     // 流す。`TelLe.done` の結果の共変の位置で `b <= v` から `a <= v` は出ない
     // （E0474）。番号を取り違えると `a <= v` どうしの比較になり受理されてしまう。
-    let rejected = "function hof(f: function(a: Integer, b: Integer) -> Integer{v | a <= v}) -> Unit\n  ()\nend function\nfunction bad() -> Unit\n  hof(f: lambda(a: Integer, b: Integer) -> Integer{v | b <= v} return b end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let rejected = "function hof(f: function(a: Integer, b: Integer) -> refinement(v: Integer) where a <= v) -> Unit\n  ()\nend function\nfunction bad() -> Unit\n  hof(f: lambda(a: Integer, b: Integer) -> refinement(v: Integer) where b <= v return b end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -6310,7 +6307,7 @@ fn function_value_flow_uses_f3() {
 
     // 拒否: 同じ関数値の呼び出しの結果を、スロットの値を閉じても満たせない注釈へ
     // 流す。`1 <= v` から `2 <= v` は出ない（E0474）。
-    let rejected_call = "function bad() -> Unit\n  bind f <- lambda(x: Integer) -> Integer{v | x <= v} return x end lambda\n  bind y: Integer{v | 2 <= v} <- f(x: 1)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let rejected_call = "function bad() -> Unit\n  bind f <- lambda(x: Integer) -> refinement(v: Integer) where x <= v return x end lambda\n  bind y: refinement(v: Integer) where 2 <= v <- f(x: 1)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", rejected_call)], false);
     assert!(
         diagnostics
@@ -6344,11 +6341,11 @@ fn partial_hole_refinement_reading_fixed_argument_is_checked() {
     // `Ty.dependentFn (holeTel …)`）と `S/Rules.lean` の `E_PartialCallDirect` の
     // `HasFixedQ`・`ValsTel`。
     // | 入力 | Lean の規則 | 期待 |
-    // | `lt(b: _, a: 5)` の後 `h(b: 1)` | 穴 `b` の型 `Integer{v | a < v}` は固定の `a` を読み、穴の列へ写せない | E0474 |
+    // | `lt(b: _, a: 5)` の後 `h(b: 1)` | 穴 `b` の型 `refinement(v: Integer) where a < v` は固定の `a` を読み、穴の列へ写せない | E0474 |
     // | `lt(b: _, a: g())` の後 `h(b: 1)` | 固定式が値でなく、穴の型を宣言の型に照らせない | E0474 |
     // | `take(n: _, m: 11)` の後 `g(n: 3)` | 固定の `11` は `10 < v` を満たし、穴の型は固定の引数を読まない | 受理 |
-    let lt = "function lt(a: Integer, b: Integer{v | a < v}) -> Unit\n  ()\nend function\n";
-    let take = "function take(n: Integer{v | 0 < v}, m: Integer{v | 10 < v}) -> Integer{v | n <= v}\n  return n\nend function\n";
+    let lt = "function lt(a: Integer, b: refinement(v: Integer) where a < v) -> Unit\n  ()\nend function\n";
+    let take = "function take(n: refinement(v: Integer) where 0 < v, m: refinement(v: Integer) where 10 < v) -> refinement(v: Integer) where n <= v\n  return n\nend function\n";
     let g = "function g() -> Integer\n  return 0\nend function\n";
 
     let rejected_literal =
@@ -6385,7 +6382,7 @@ fn partial_hole_refinement_reading_fixed_argument_is_checked() {
     );
 
     let accepted = format!(
-        "{take}function main() -> Unit\n  bind g <- take(n: _, m: 11)\n  bind y: Integer{{v | 0 < v}} <- g(n: 3)\n  ()\nend function"
+        "{take}function main() -> Unit\n  bind g <- take(n: _, m: 11)\n  bind y: refinement(v: Integer) where 0 < v <- g(n: 3)\n  ()\nend function"
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", accepted.as_str())], false);
     assert!(
@@ -6400,10 +6397,10 @@ fn partial_fixed_refinement_reading_hole_is_not_internal() {
     // `E_CallDirect` の `ValsTel`。固定した式の型が穴を読むなら、穴を束縛しない
     // 文脈では型付けられないので、処理系の不具合にせず利用者向けの誤りにする。
     // | 入力 | Lean の規則 | 期待 |
-    // | `lt(a: _, b: 1)` の後 `h(a: 5)` | 固定した `1` の型 `Integer{v | a < v}` が穴 `a` を読む | E0474 |
+    // | `lt(a: _, b: 1)` の後 `h(a: 5)` | 固定した `1` の型 `refinement(v: Integer) where a < v` が穴 `a` を読む | E0474 |
     // | `posfst(a: _, b: 1)` の後 `h(a: 5)` | 固定した `1` の型 `Integer` は穴を読まない | 受理 |
-    let lt = "function lt(a: Integer, b: Integer{v | a < v}) -> Unit\n  ()\nend function\n";
-    let posfst = "function posfst(a: Integer{v | 0 < v}, b: Integer) -> Unit\n  ()\nend function\n";
+    let lt = "function lt(a: Integer, b: refinement(v: Integer) where a < v) -> Unit\n  ()\nend function\n";
+    let posfst = "function posfst(a: refinement(v: Integer) where 0 < v, b: Integer) -> Unit\n  ()\nend function\n";
 
     let rejected =
         format!("{lt}function main() -> Unit\n  bind h <- lt(a: _, b: 1)\n  h(a: 5)\nend function");
@@ -6437,9 +6434,9 @@ fn contravariant_slot_in_closed_result_is_not_dropped() {
     // `S/Rules.lean` の `Ty.LeQ.fn` の引数の反変。結果型の中の関数型の引数は逆変の
     // 位置であり、層を除くと前提が消えて受理が広がる。断るときは利用者向けの誤りにする。
     // | 入力 | Lean の規則 | 期待 |
-    // | `mk(n: 5)` の後 `h(x: 1)` | 引数 `x` の型 `Integer{v | n < v}` が結果型の逆変の位置でスロットを読む | E0474 |
+    // | `mk(n: 5)` の後 `h(x: 1)` | 引数 `x` の型 `refinement(v: Integer) where n < v` が結果型の逆変の位置でスロットを読む | E0474 |
     // | `mk_plain(n: 5)` の後 `h(x: 1)` | 引数 `x` の型は `Integer` でスロットを読まない | 受理 |
-    let mk = "function mk(n: Integer) -> function(x: Integer{v | n < v}) -> Unit\n  return lambda(x: Integer{v | n < v}) -> Unit\n    ()\n  end lambda\nend function\n";
+    let mk = "function mk(n: Integer) -> function(x: refinement(v: Integer) where n < v) -> Unit\n  return lambda(x: refinement(v: Integer) where n < v) -> Unit\n    ()\n  end lambda\nend function\n";
     let mk_plain = "function mk_plain(n: Integer) -> function(x: Integer) -> Unit\n  return lambda(x: Integer) -> Unit\n    ()\n  end lambda\nend function\n";
 
     // 受理の行: 引数の型がスロットを読まない。
@@ -6492,14 +6489,13 @@ fn bound_dependent_result_flows_to_expected_type() {
     // `S/CheckOuterValues.lean` の `outerValues?`。呼び出しの結果を局所に束縛して
     // から流す形は、出どころの式のノード（その呼び出し自身）で直接の流れを見分ける。
     // | 入力 | Lean の規則 | 期待 |
-    // | `bind r <- pick(a: 0, b: m)` の後 `return r` | `m: Integer{v | 0 < v}` なので結果 `v = m` は `0 < v` | 受理 |
-    // | `bind s: Integer{v | 0 < v} <- r` | 同じ | 受理 |
+    // | `bind r <- pick(a: 0, b: m)` の後 `return r` | `m: refinement(v: Integer) where 0 < v` なので結果 `v = m` は `0 < v` | 受理 |
+    // | `bind s: refinement(v: Integer) where 0 < v <- r` | 同じ | 受理 |
     // | `bind r <- pick(a: 1, b: 0)` の後 `return r` | 結果 `v = 0` は `0 < v` を満たさない | E0474 |
-    let pick =
-        "function pick(a: Integer, b: Integer) -> Integer{v | v = b}\n  return b\nend function\n";
+    let pick = "function pick(a: Integer, b: Integer) -> refinement(v: Integer) where v = b\n  return b\nend function\n";
 
     let accepted = format!(
-        "{pick}function f(m: Integer{{v | 0 < v}}) -> Integer{{v | 0 < v}}\n  bind r <- pick(a: 0, b: m)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "{pick}function f(m: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where 0 < v\n  bind r <- pick(a: 0, b: m)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", accepted.as_str())], false);
     assert!(
@@ -6508,7 +6504,7 @@ fn bound_dependent_result_flows_to_expected_type() {
     );
 
     let accepted_annotation = format!(
-        "{pick}function f(m: Integer{{v | 0 < v}}) -> Unit\n  bind r <- pick(a: 0, b: m)\n  bind s: Integer{{v | 0 < v}} <- r\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "{pick}function f(m: refinement(v: Integer) where 0 < v) -> Unit\n  bind r <- pick(a: 0, b: m)\n  bind s: refinement(v: Integer) where 0 < v <- r\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", accepted_annotation.as_str())], false);
     assert!(
@@ -6517,7 +6513,7 @@ fn bound_dependent_result_flows_to_expected_type() {
     );
 
     let rejected = format!(
-        "{pick}function f() -> Integer{{v | 0 < v}}\n  bind r <- pick(a: 1, b: 0)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "{pick}function f() -> refinement(v: Integer) where 0 < v\n  bind r <- pick(a: 1, b: 0)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected.as_str())], false);
     assert!(
@@ -6536,16 +6532,16 @@ fn bound_dependent_result_flows_to_expected_type() {
     // 第二相が位置指定の結果にも署名の層を戻す。Lean の E_CallDirect と
     // closeCallResult による v = m は、m > 0 の文脈で正の戻り値を満たす。
     // 行き先を出どころへ移さず、m: Integer の行は引き続き E0474 にする。
-    let idf = "function idf(x: Integer) -> Integer{v | v = x}\n  return x\nend function\n";
+    let idf = "function idf(x: Integer) -> refinement(v: Integer) where v = x\n  return x\nend function\n";
     let positional = format!(
-        "{idf}function f(m: Integer{{v | 0 < v}}) -> Integer{{v | 0 < v}}\n  bind r <- idf(m)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "{idf}function f(m: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where 0 < v\n  bind r <- idf(m)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", positional.as_str())], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
         "{diagnostics:#?}"
     );
-    let invalid = positional.replace("f(m: Integer{v | 0 < v})", "f(m: Integer)");
+    let invalid = positional.replace("f(m: refinement(v: Integer) where 0 < v)", "f(m: Integer)");
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", invalid.as_str())], false);
     assert!(
         diagnostics
@@ -6561,13 +6557,12 @@ fn generic_constructor_with_dependent_call_under_expected_type() {
     // `S/CheckOuterValues.lean` の `outerValues?`・`E_Refine`。
     // 構成子 `Option.Some` の型引数を、期待型の位置で依存する呼び出しの結果から決める。
     // | 入力 | Lean の規則 | 期待 |
-    // | `Option.Some(pick(a: x, b: m))` を `Option[Integer{v | 0 < v}]` へ | `m > 0` なので結果 `v = m` は `0 < v` | 受理 |
-    // | `Option.Some(pick(a: x, b: 0))` を `Option[Integer{v | 0 < v}]` へ | 結果 `v = 0` は `0 < v` を満たさない | E0474 |
-    let pick =
-        "function pick(a: Integer, b: Integer) -> Integer{v | v = b}\n  return b\nend function\n";
+    // | `Option.Some(pick(a: x, b: m))` を `Option[refinement(v: Integer) where 0 < v]` へ | `m > 0` なので結果 `v = m` は `0 < v` | 受理 |
+    // | `Option.Some(pick(a: x, b: 0))` を `Option[refinement(v: Integer) where 0 < v]` へ | 結果 `v = 0` は `0 < v` を満たさない | E0474 |
+    let pick = "function pick(a: Integer, b: Integer) -> refinement(v: Integer) where v = b\n  return b\nend function\n";
 
     let accepted = format!(
-        "{pick}function f(m: Integer{{v | 0 < v}}, x: Integer) -> Unit\n  bind o: Option[Integer{{v | 0 < v}}] <- Option.Some(pick(a: x, b: m))\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "{pick}function f(m: refinement(v: Integer) where 0 < v, x: Integer) -> Unit\n  bind o: Option[refinement(v: Integer) where 0 < v] <- Option.Some(pick(a: x, b: m))\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", accepted.as_str())], false);
     assert!(
@@ -6576,7 +6571,7 @@ fn generic_constructor_with_dependent_call_under_expected_type() {
     );
 
     let rejected = format!(
-        "{pick}function f(x: Integer) -> Unit\n  bind o: Option[Integer{{v | 0 < v}}] <- Option.Some(pick(a: x, b: 0))\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "{pick}function f(x: Integer) -> Unit\n  bind o: Option[refinement(v: Integer) where 0 < v] <- Option.Some(pick(a: x, b: 0))\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected.as_str())], false);
     assert!(
@@ -6601,11 +6596,9 @@ fn block_local_in_closed_result_is_not_internal() {
     // | 入力 | Lean の規則 | 期待 |
     // | `bind r <- block bind x <- g(); pick(a: 0, b: x) end block` の後 `needPositive(n: r)` | `x` はブロックの外に無く、`r` の依存する層を外へ出せない | E0474 |
     // | `bind p <- block bind x <- g(); idf(x) end block` と `bind q <- block bind x <- 7; idf(x) end block` の後 `needEq(a: p, b: q)` | 同じ | E0474 |
-    let pick =
-        "function pick(a: Integer, b: Integer) -> Integer{v | v = b}\n  return b\nend function\n";
+    let pick = "function pick(a: Integer, b: Integer) -> refinement(v: Integer) where v = b\n  return b\nend function\n";
     let g = "function g() -> Integer\n  return 0\nend function\n";
-    let need_positive =
-        "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
+    let need_positive = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\n";
 
     let leaked = format!(
         "{pick}{g}{need_positive}function main() -> Unit\n  bind r <- block\n    bind x <- g()\n    pick(a: 0, b: x)\n  end block\n  needPositive(n: r)\nend function"
@@ -6624,9 +6617,8 @@ fn block_local_in_closed_result_is_not_internal() {
         "{diagnostics:#?}"
     );
 
-    let idf = "function idf(x: Integer) -> Integer{v | v = x}\n  return x\nend function\n";
-    let need_eq =
-        "function needEq(a: Integer, b: Integer{v | v = a}) -> Unit\n  ()\nend function\n";
+    let idf = "function idf(x: Integer) -> refinement(v: Integer) where v = x\n  return x\nend function\n";
+    let need_eq = "function needEq(a: Integer, b: refinement(v: Integer) where v = a) -> Unit\n  ()\nend function\n";
     let two_blocks = format!(
         "{idf}{g}{need_eq}function main() -> Unit\n  bind p <- block\n    bind x <- g()\n    idf(x)\n  end block\n  bind q <- block\n    bind x <- 7\n    idf(x)\n  end block\n  needEq(a: p, b: q)\nend function"
     );
@@ -6651,9 +6643,9 @@ fn match_join_uses_the_context_before_the_arms() {
     // 最初の腕のパターンと束縛を積んだ文脈ではなく、腕の前の文脈で判定する。
     // | 入力 | Lean の規則 | 期待 |
     // | `case true -> bind y <- 1; idf(y)` と `case false -> idf(1)` | 腕の前の文脈に `y` は無く、`v = y` と `v = 1` は比べられない | 合流は `Integer` |
-    let idf = "function idf(x: Integer) -> Integer{v | v = x}\n  return x\nend function\n";
+    let idf = "function idf(x: Integer) -> refinement(v: Integer) where v = x\n  return x\nend function\n";
     let source = format!(
-        "{idf}function f(o: Option[Integer{{v | v = 1}}]) -> Integer\n  return match o with\n    case Option.Some(y) ->\n      idf(y)\n    case Option.None ->\n      idf(1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "{idf}function f(o: Option[refinement(v: Integer) where v = 1]) -> Integer\n  return match o with\n    case Option.Some(y) ->\n      idf(y)\n    case Option.None ->\n      idf(1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (load, _, out, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
     assert!(
@@ -6693,7 +6685,7 @@ fn pipe_call_result_cannot_move_a_contravariant_slot() {
     // | `bind h <- 5 |> mk()` の後 `h(x: 1)` | `mk` の結果の引数 `x` が呼び出しの引数 `n` を読む | E0474 |
     // | `(5 |> mk())(x: 1)` | 同じ | E0474 |
     // | `bind h <- 5 |> mk_plain()` の後 `h(x: 1)` | 引数 `x` の型は `Integer` | 受理 |
-    let mk = "function mk(n: Integer) -> function(x: Integer{v | n < v}) -> Unit\n  return lambda(x: Integer{v | n < v}) -> Unit\n    ()\n  end lambda\nend function\n";
+    let mk = "function mk(n: Integer) -> function(x: refinement(v: Integer) where n < v) -> Unit\n  return lambda(x: refinement(v: Integer) where n < v) -> Unit\n    ()\n  end lambda\nend function\n";
     let mk_plain = "function mk_plain(n: Integer) -> function(x: Integer) -> Unit\n  return lambda(x: Integer) -> Unit\n    ()\n  end lambda\nend function\n";
 
     let accepted = format!(
@@ -6738,7 +6730,7 @@ fn pipe_call_result_cannot_move_a_contravariant_slot() {
 
     // 関数値のパイプ（`p08`）と、`use` の引数の位置（`p10`）。
     let function_value = format!(
-        "{mk}function app(k: function(n: Integer) -> function(x: Integer{{v | n < v}}) -> Unit) -> Unit\n  bind h <- 5 |> k()\n  h(x: 1)\nend function\nfunction main() -> Unit\n  app(k: mk)\nend function"
+        "{mk}function app(k: function(n: Integer) -> function(x: refinement(v: Integer) where n < v) -> Unit) -> Unit\n  bind h <- 5 |> k()\n  h(x: 1)\nend function\nfunction main() -> Unit\n  app(k: mk)\nend function"
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", function_value.as_str())], false);
     assert!(
@@ -6779,9 +6771,9 @@ fn inner_covariant_slot_is_closed_at_inference_positions() {
     // 全体が正の位置（リストの要素、結果型の関数の結果）だけでスロットを読む層は、
     // Lean の極性付きの `outerValues?` と同じく層を除いて閉じ、受理する
     // （設計書 02-05「Closing call result types」）。
-    let mk = "function mk(n: Integer) -> List[Integer{v | v = n}]\n  return [n]\nend function\n";
+    let mk = "function mk(n: Integer) -> List[refinement(v: Integer) where v = n]\n  return [n]\nend function\n";
     let need_l = "function needL(xs: List[Integer]) -> Unit\n  ()\nend function\n";
-    let mk_fn = "function mk(n: Integer) -> function(x: Integer) -> Integer{v | v = n}\n  return lambda(x: Integer) -> Integer{v | v = n}\n    return n\n  end lambda\nend function\n";
+    let mk_fn = "function mk(n: Integer) -> function(x: Integer) -> refinement(v: Integer) where v = n\n  return lambda(x: Integer) -> refinement(v: Integer) where v = n\n    return n\n  end lambda\nend function\n";
     let need_f = "function needF(h: function(x: Integer) -> Integer) -> Unit\n  ()\nend function\n";
 
     for argument in ["5", "if true then 5 else 5 end if"] {
@@ -6807,8 +6799,8 @@ fn inner_covariant_slot_is_closed_at_inference_positions() {
     // 対照: 関数の引数（負の位置）でスロットを読む層は、閉じると前提が消えるので、
     // 値でない引数では `contravariant_slot` で断る。失敗の型（両方の位置）で引数を読む
     // 署名は、宣言の検査が先に内部の誤りにするので（基準の版も同じ）、ソースからは作れない。
-    let mk_contra = "function mk(n: Integer) -> function(x: Integer{v | v = n}) -> Integer\n  return lambda(x: Integer{v | v = n}) -> Integer\n    return x\n  end lambda\nend function\n";
-    let need_c = "function needC(h: function(x: Integer{v | v = 5}) -> Integer) -> Unit\n  ()\nend function\n";
+    let mk_contra = "function mk(n: Integer) -> function(x: refinement(v: Integer) where v = n) -> Integer\n  return lambda(x: refinement(v: Integer) where v = n) -> Integer\n    return x\n  end lambda\nend function\n";
+    let need_c = "function needC(h: function(x: refinement(v: Integer) where v = 5) -> Integer) -> Unit\n  ()\nend function\n";
     {
         let source = format!(
             "{mk_contra}{need_c}function main() -> Unit\n  needC(h: mk(n: if true then 5 else 5 end if))\nend function"
@@ -6866,7 +6858,7 @@ fn unresolved_type_argument_does_not_become_internal() {
     // | `mkg(n: 5, t: [])` の後 `h(x: 1, y: [])` | 引数 `x` の型が呼び出しの引数 `n` を読む | E0474 |
     // | `mkg(n: 5, t: [])` の後 `h(x: 1)`（結果が `T`） | 同じ | E0474 |
     // | `mkg2(n: 5, t: [])`（結果が `function(y: T) -> Unit`） | スロットを読まない | 受理 |
-    let mkg = "function mkg[T](n: Integer, t: T) -> function(x: Integer{v | n < v}, y: T) -> Unit\n  return lambda(x: Integer{v | n < v}, y: T) -> Unit\n    ()\n  end lambda\nend function\n";
+    let mkg = "function mkg[T](n: Integer, t: T) -> function(x: refinement(v: Integer) where n < v, y: T) -> Unit\n  return lambda(x: refinement(v: Integer) where n < v, y: T) -> Unit\n    ()\n  end lambda\nend function\n";
 
     let rejected = format!(
         "{mkg}function main() -> Unit\n  bind h <- mkg(n: 5, t: [])\n  h(x: 1, y: [])\nend function"
@@ -6885,7 +6877,7 @@ fn unresolved_type_argument_does_not_become_internal() {
         "{diagnostics:#?}"
     );
 
-    let mkg_t = "function mkg[T](n: Integer, t: T) -> function(x: Integer{v | n < v}) -> T\n  return lambda(x: Integer{v | n < v}) -> T\n    return t\n  end lambda\nend function\n";
+    let mkg_t = "function mkg[T](n: Integer, t: T) -> function(x: refinement(v: Integer) where n < v) -> T\n  return lambda(x: refinement(v: Integer) where n < v) -> T\n    return t\n  end lambda\nend function\n";
     let rejected_t = format!(
         "{mkg_t}function main() -> Unit\n  bind h <- mkg(n: 5, t: [])\n  bind r <- h(x: 1)\n  ()\nend function"
     );
@@ -6914,10 +6906,8 @@ fn unresolved_type_argument_does_not_become_internal() {
 
     // 型引数が決まらないスロットでも、結果型の頂上の層がそのスロットを読まなければ、
     // 他の引数の値で閉じる（`outerValues?` の `slots` は読まないスロットを必要としない）。
-    let pickg =
-        "function pickg[T](t: T, b: Integer) -> Integer{v | v = b}\n  return b\nend function\n";
-    let need_positive =
-        "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
+    let pickg = "function pickg[T](t: T, b: Integer) -> refinement(v: Integer) where v = b\n  return b\nend function\n";
+    let need_positive = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\n";
     let accepted_unresolved = format!(
         "{pickg}{need_positive}function main() -> Unit\n  needPositive(n: pickg(t: [], b: 5))\nend function"
     );
@@ -6937,10 +6927,8 @@ fn partial_application_drops_a_top_result_layer_reading_a_fixed_argument() {
     // | `pick(a: _, b: 1)` の後 `h(a: 5)` | 結果 `v = b` の頂上の層を除く | 受理 |
     // | `pick(a: _, b: 0)` の後 `needPositive(n: h(a: 5))` | 層を除くと結果は `Integer` | E0474 |
     // | `pick2(a: 0, b: _)` の後 `needPositive(n: h(b: 1))` | 結果 `v = a` を除く | E0474 |
-    let pick =
-        "function pick(a: Integer, b: Integer) -> Integer{v | v = b}\n  return b\nend function\n";
-    let need_positive =
-        "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
+    let pick = "function pick(a: Integer, b: Integer) -> refinement(v: Integer) where v = b\n  return b\nend function\n";
+    let need_positive = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\n";
 
     let accepted = format!(
         "{pick}function main() -> Unit\n  bind h <- pick(a: _, b: 1)\n  bind r <- h(a: 5)\n  ()\nend function"
@@ -6968,8 +6956,7 @@ fn partial_application_drops_a_top_result_layer_reading_a_fixed_argument() {
         "{diagnostics:#?}"
     );
 
-    let pick2 =
-        "function pick2(a: Integer, b: Integer) -> Integer{v | v = a}\n  return a\nend function\n";
+    let pick2 = "function pick2(a: Integer, b: Integer) -> refinement(v: Integer) where v = a\n  return a\nend function\n";
     let rejected_fixed = format!(
         "{pick2}{need_positive}function main() -> Unit\n  bind h <- pick2(a: 0, b: _)\n  needPositive(n: h(b: 1))\nend function"
     );
@@ -7000,12 +6987,10 @@ fn bound_call_result_type_is_closed_at_expected_positions() {
     // | `bind r <- k(x: 1)` の後 `needPositive(n: r)` | 同じ | E0474 |
     // | `bind xs <- mk(n: 0)` の後 `match xs` の要素を `needPositive` へ | 要素の層は `v = 0` | E0474 |
     // | ブロックの中の `bind t <- mk(n: 0)` の後 `t(x: 1)` | 同じ | E0474 |
-    let mk_fn = "function mk(n: Integer) -> function(x: Integer) -> Integer{v | v = n}\n  return lambda(x: Integer) -> Integer{v | v = n}\n    return n\n  end lambda\nend function\n";
-    let mk_list =
-        "function mk(n: Integer) -> List[Integer{v | v = n}]\n  return [n]\nend function\n";
-    let mk_list_arg = "function mkWith(n: Integer, d: List[Integer{v | v = n}]) -> List[Integer{v | v = n}]\n  return d\nend function\n";
-    let need_positive =
-        "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
+    let mk_fn = "function mk(n: Integer) -> function(x: Integer) -> refinement(v: Integer) where v = n\n  return lambda(x: Integer) -> refinement(v: Integer) where v = n\n    return n\n  end lambda\nend function\n";
+    let mk_list = "function mk(n: Integer) -> List[refinement(v: Integer) where v = n]\n  return [n]\nend function\n";
+    let mk_list_arg = "function mkWith(n: Integer, d: List[refinement(v: Integer) where v = n]) -> List[refinement(v: Integer) where v = n]\n  return d\nend function\n";
+    let need_positive = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\n";
 
     let accepted = format!(
         "{mk_fn}{need_positive}function main() -> Unit\n  bind k <- mk(n: 4)\n  needPositive(n: k(x: 1))\nend function"
@@ -7124,10 +7109,10 @@ fn record_update_base_flow_keeps_obligation() {
     // で流し、義務の `from` に欄の篩を残す。行き先の注釈の篩は `Equal` で
     // 出どころの型へ移さない（設計書 02-05「Destination-driven type arguments and element types」）。
     // | 入力 | Lean の規則 | 期待 |
-    // | `b: Pair[Integer{v | 0 < v}]` に `Pair(..b, second: 1)` | `E_RecordUpdate` の `ts = Integer{v | 0 < v}`、`ValsTys` が欄をその型で検査する | 受理。`RecordBase` の from と to は同じ篩型、結果も篩型 |
-    // | 同じ `b` に `Pair(..b, second: 6)` を `Pair[Integer{v | 5 < v}]` の注釈へ流す | 注釈の篩は `Flow` の義務で判定し、出どころへ移さない | E0474。元の値の型は `0 < v` のまま |
-    // | `b: Pair[Integer]` の更新を `Pair[Integer{v | 0 < v}]` の引数へ渡す | 値の式でない結果に `E_Refine` の導入は無い | E0474 |
-    let source = "record Pair[A]\n  first: A\n  second: A\nend record\nfunction make(b: Pair[Integer{v | 0 < v}]) -> Unit\n  bind c <- Pair(..b, second: 1)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    // | `b: Pair[refinement(v: Integer) where 0 < v]` に `Pair(..b, second: 1)` | `E_RecordUpdate` の `ts = refinement(v: Integer) where 0 < v`、`ValsTys` が欄をその型で検査する | 受理。`RecordBase` の from と to は同じ篩型、結果も篩型 |
+    // | 同じ `b` に `Pair(..b, second: 6)` を `Pair[refinement(v: Integer) where 5 < v]` の注釈へ流す | 注釈の篩は `Flow` の義務で判定し、出どころへ移さない | E0474。元の値の型は `0 < v` のまま |
+    // | `b: Pair[Integer]` の更新を `Pair[refinement(v: Integer) where 0 < v]` の引数へ渡す | 値の式でない結果に `E_Refine` の導入は無い | E0474 |
+    let source = "record Pair[A]\n  first: A\n  second: A\nend record\nfunction make(b: Pair[refinement(v: Integer) where 0 < v]) -> Unit\n  bind c <- Pair(..b, second: 1)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (load, _, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -7181,7 +7166,7 @@ fn record_update_base_flow_keeps_obligation() {
 
     // 行き先の注釈の篩（`5 < v`）は出どころへ移らない。元の値の `first` は
     // `0 < v` しか満たさないので、注釈への流れは E0474 になる。
-    let annotated = "record Pair[A]\n  first: A\n  second: A\nend record\nfunction make(b: Pair[Integer{v | 0 < v}]) -> Unit\n  bind c: Pair[Integer{v | 5 < v}] <- Pair(..b, second: 6)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let annotated = "record Pair[A]\n  first: A\n  second: A\nend record\nfunction make(b: Pair[refinement(v: Integer) where 0 < v]) -> Unit\n  bind c: Pair[refinement(v: Integer) where 5 < v] <- Pair(..b, second: 6)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (load, _, out, diagnostics) = check_files(&[("main.bnt", annotated)], false);
     assert!(
         diagnostics
@@ -7220,7 +7205,7 @@ fn record_update_base_flow_keeps_obligation() {
 
     // 拒否の行。篩を持たない元の値の更新は、篩型の欄を持つ引数の位置で
     // `E_Refine` の導入を値の項でしたがらない（値の式ではない）ので E0474 になる。
-    let rejected = "record Pair[A]\n  first: A\n  second: A\nend record\nfunction need(p: Pair[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nfunction bad(b: Pair[Integer]) -> Unit\n  need(Pair(..b, second: 1))\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let rejected = "record Pair[A]\n  first: A\n  second: A\nend record\nfunction need(p: Pair[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nfunction bad(b: Pair[Integer]) -> Unit\n  need(Pair(..b, second: 1))\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -7237,7 +7222,7 @@ fn record_update_base_flow_keeps_obligation() {
 }
 
 /// レコード更新の試験で共通に使う宣言。
-const RECORD_UPDATE_PROBE_SETUP: &str = "import Benitoite.Unofficial.IO.Console\nfunction needPositive(n: Integer{v | 0 < v}) -> Unit uses Console.Write\n  Console.writeLine(\"${Integer.toString(n)}\")\nend function\nrecord Pair[A]\n  first: A\n  second: A\nend record\nrecord F[A]\n  f: function(x: A) -> Unit uses Console.Write\n  tag: Integer\nend record\nrecord R[A]\n  r: Reference[A]\n  tag: Integer\nend record\n";
+const RECORD_UPDATE_PROBE_SETUP: &str = "import Benitoite.Unofficial.IO.Console\nfunction needPositive(n: refinement(v: Integer) where 0 < v) -> Unit uses Console.Write\n  Console.writeLine(\"${Integer.toString(n)}\")\nend function\nrecord Pair[A]\n  first: A\n  second: A\nend record\nrecord F[A]\n  f: function(x: A) -> Unit uses Console.Write\n  tag: Integer\nend record\nrecord R[A]\n  r: Reference[A]\n  tag: Integer\nend record\n";
 
 #[test]
 fn record_update_keeps_the_base_type_arguments() {
@@ -7246,41 +7231,41 @@ fn record_update_keeps_the_base_type_arguments() {
     // 具体化した欄の型への `ValsTys` で検査する。共変・逆変の型引数でも、元の値の
     // 型引数をそのまま保つ。
     // | 入力 | Lean の規則 | 期待 |
-    // | `r01`: `b: Pair[Integer{v | 0 < v}]` の更新の後 `needPositive(n: Pair.first(c))` | `ts` と `first` の型が `Integer{v | 0 < v}` | 受理 |
-    // | `r02`: 同じ `b` を `second: 0` で更新し、`Pair[Integer{v | 0 < v}]` の注釈へ流す | 欄の値 `0` は `0 < v` を満たさない | E0474 |
-    // | `r03`: `b: F[Integer{v | 0 < v}]` の更新の後 `h(x: 0)` | `f` の引数 `x` の型が `Integer{v | 0 < v}` | E0474 |
+    // | `r01`: `b: Pair[refinement(v: Integer) where 0 < v]` の更新の後 `needPositive(n: Pair.first(c))` | `ts` と `first` の型が `refinement(v: Integer) where 0 < v` | 受理 |
+    // | `r02`: 同じ `b` を `second: 0` で更新し、`Pair[refinement(v: Integer) where 0 < v]` の注釈へ流す | 欄の値 `0` は `0 < v` を満たさない | E0474 |
+    // | `r03`: `b: F[refinement(v: Integer) where 0 < v]` の更新の後 `h(x: 0)` | `f` の引数 `x` の型が `refinement(v: Integer) where 0 < v` | E0474 |
     // | `r04`: 同じ更新を `F[Integer]` の注釈へ流す | 逆変の型引数の層を落とせない | E0474 |
-    // | `r06`: `b: F[Integer{v | 0 < v}]` の更新の後 `h(x: 1)` | 更新が型引数を保つ | 受理 |
+    // | `r06`: `b: F[refinement(v: Integer) where 0 < v]` の更新の後 `h(x: 1)` | 更新が型引数を保つ | 受理 |
     let main_empty = "function main() -> Unit\n  ()\nend function";
-    let lambda_main = "function main() -> Unit uses Console.Write\n  g(b: F(f: lambda(x: Integer{v | 0 < v}) -> Unit uses Console.Write needPositive(n: x) end lambda, tag: 0))\nend function";
+    let lambda_main = "function main() -> Unit uses Console.Write\n  g(b: F(f: lambda(x: refinement(v: Integer) where 0 < v) -> Unit uses Console.Write needPositive(n: x) end lambda, tag: 0))\nend function";
     let rows = [
         (
             "r01",
-            "function g(b: Pair[Integer{v | 0 < v}]) -> Unit uses Console.Write\n  bind c <- Pair(..b, second: 1)\n  needPositive(n: Pair.first(c))\nend function",
+            "function g(b: Pair[refinement(v: Integer) where 0 < v]) -> Unit uses Console.Write\n  bind c <- Pair(..b, second: 1)\n  needPositive(n: Pair.first(c))\nend function",
             main_empty,
             true,
         ),
         (
             "r02",
-            "function g(b: Pair[Integer{v | 0 < v}]) -> Unit uses Console.Write\n  bind c: Pair[Integer{v | 0 < v}] <- Pair(..b, second: 0)\n  return ()\nend function",
+            "function g(b: Pair[refinement(v: Integer) where 0 < v]) -> Unit uses Console.Write\n  bind c: Pair[refinement(v: Integer) where 0 < v] <- Pair(..b, second: 0)\n  return ()\nend function",
             main_empty,
             false,
         ),
         (
             "r03",
-            "function g(b: F[Integer{v | 0 < v}]) -> Unit uses Console.Write\n  bind c <- F(..b, tag: 1)\n  bind h <- F.f(c)\n  h(x: 0)\nend function",
+            "function g(b: F[refinement(v: Integer) where 0 < v]) -> Unit uses Console.Write\n  bind c <- F(..b, tag: 1)\n  bind h <- F.f(c)\n  h(x: 0)\nend function",
             lambda_main,
             false,
         ),
         (
             "r04",
-            "function g(b: F[Integer{v | 0 < v}]) -> Unit uses Console.Write\n  bind c: F[Integer] <- F(..b, tag: 1)\n  bind h <- F.f(c)\n  h(x: 0)\nend function",
+            "function g(b: F[refinement(v: Integer) where 0 < v]) -> Unit uses Console.Write\n  bind c: F[Integer] <- F(..b, tag: 1)\n  bind h <- F.f(c)\n  h(x: 0)\nend function",
             lambda_main,
             false,
         ),
         (
             "r06",
-            "function g(b: F[Integer{v | 0 < v}]) -> Unit uses Console.Write\n  bind c <- F(..b, tag: 1)\n  bind h <- F.f(c)\n  h(x: 1)\nend function",
+            "function g(b: F[refinement(v: Integer) where 0 < v]) -> Unit uses Console.Write\n  bind c <- F(..b, tag: 1)\n  bind h <- F.f(c)\n  h(x: 1)\nend function",
             lambda_main,
             true,
         ),
@@ -7321,9 +7306,9 @@ fn record_update_keeps_the_base_type_arguments() {
 
     // `r05`: 不変の型引数（`Reference[A]`）を持つ `R[A]` の更新そのものは受理する。
     // 後の `Reference.set(value: 0)` の引数と、`State` を宣言していない `g` の
-    // 誤りは別であり、更新の式の型は `R[Integer{v | 0 < v}]` のままである。
+    // 誤りは別であり、更新の式の型は `R[refinement(v: Integer) where 0 < v]` のままである。
     let r05 = format!(
-        "{RECORD_UPDATE_PROBE_SETUP}function g(b: R[Integer{{v | 0 < v}}]) -> Unit uses Console.Write\n  bind c <- R(..b, tag: 1)\n  Reference.set(reference: R.r(c), value: 0)\n  needPositive(n: Reference.get(reference: R.r(b)))\nend function\n{main_empty}"
+        "{RECORD_UPDATE_PROBE_SETUP}function g(b: R[refinement(v: Integer) where 0 < v]) -> Unit uses Console.Write\n  bind c <- R(..b, tag: 1)\n  Reference.set(reference: R.r(c), value: 0)\n  needPositive(n: Reference.get(reference: R.r(b)))\nend function\n{main_empty}"
     );
     let (load, _, out, diagnostics) = check_files(&[("main.bnt", r05.as_str())], false);
     assert!(
@@ -7376,10 +7361,9 @@ fn record_update_keeps_the_base_type_arguments() {
         diagnostics
             .iter()
             .any(|diagnostic| diagnostic.code == Some(C::E0401)
-                && diagnostic
-                    .primary
-                    .as_ref()
-                    .is_some_and(|primary| primary.text.contains("Reference[Integer{v | 0 < v}]"))),
+                && diagnostic.primary.as_ref().is_some_and(|primary| primary
+                    .text
+                    .contains("Reference[refinement(v: Integer) where 0 < v]"))),
         "{diagnostics:#?}"
     );
 }
@@ -7407,54 +7391,54 @@ fn try_expected_types_follow_o068() {
     //   合成として読む。専用の規則を足さない。
     let main = "function main() -> Unit\n  ()\nend function";
     let rows: [(&str, String, TryResultExpected); 31] = [
-        // `E_TryResult`。対象の成功型 `Integer{v | 0 <= v}` は束縛の注釈から
+        // `E_TryResult`。対象の成功型 `refinement(v: Integer) where 0 <= v` は束縛の注釈から
         // 一意に決まり、内側の Result の注釈を要求しない。
         (
             "result_bare_refined_success",
-            "function f(r: Result[Integer{v | 0 <= v}, Integer]) -> Result[Unit, Integer]\n  bind port: Integer{v | 0 <= v} <- try r\n  return Result.Ok(())\nend function".to_owned(),
+            "function f(r: Result[refinement(v: Integer) where 0 <= v, Integer]) -> Result[Unit, Integer]\n  bind port: refinement(v: Integer) where 0 <= v <- try r\n  return Result.Ok(())\nend function".to_owned(),
             TryResultExpected::Accepted,
         ),
         // `E_TryResult` と `or return`。誤りの型は戻り値の `Integer` と同一である。
         (
             "result_or_return_refined_success",
-            "function f(r: Result[Integer{v | 0 <= v}, Integer]) -> Result[Unit, Integer]\n  bind port: Integer{v | 0 <= v} <- try r or return\n  return Result.Ok(())\nend function".to_owned(),
+            "function f(r: Result[refinement(v: Integer) where 0 <= v, Integer]) -> Result[Unit, Integer]\n  bind port: refinement(v: Integer) where 0 <= v <- try r or return\n  return Result.Ok(())\nend function".to_owned(),
             TryResultExpected::Accepted,
         ),
         // `E_TryResult` と `Result.mapError`（通常の呼び出し）の合成。mapError は
         // 成功型を保ち、誤り型だけを lambda の結果型に変える。
         (
             "result_map_error_refined_success",
-            "function f(r: Result[Integer{v | 0 <= v}, IOError]) -> Result[Unit, String]\n  bind port: Integer{v | 0 <= v} <- try r |> Result.mapError(r: _, f: lambda(error) return IOError.message(error) end lambda) or return\n  return Result.Ok(())\nend function".to_owned(),
+            "function f(r: Result[refinement(v: Integer) where 0 <= v, IOError]) -> Result[Unit, String]\n  bind port: refinement(v: Integer) where 0 <= v <- try r |> Result.mapError(r: _, f: lambda(error) return IOError.message(error) end lambda) or return\n  return Result.Ok(())\nend function".to_owned(),
             TryResultExpected::Accepted,
         ),
         // `E_TryResult` と通常の呼び出しの合成。型引数 T の対象は篩を保つ。
         (
             "result_call_refined_success",
-            "function id[T](x: T) -> T\n  return x\nend function\nfunction f(r: Result[Integer{v | 0 <= v}, Integer]) -> Result[Unit, Integer]\n  bind port: Integer{v | 0 <= v} <- try id(r) or return\n  return Result.Ok(())\nend function".to_owned(),
+            "function id[T](x: T) -> T\n  return x\nend function\nfunction f(r: Result[refinement(v: Integer) where 0 <= v, Integer]) -> Result[Unit, Integer]\n  bind port: refinement(v: Integer) where 0 <= v <- try id(r) or return\n  return Result.Ok(())\nend function".to_owned(),
             TryResultExpected::Accepted,
         ),
         // `E_TryOption`。成功型は束縛の注釈から決まる。
         (
             "option_bare_refined_success",
-            "function f(r: Option[Integer{v | 0 <= v}]) -> Option[Unit]\n  bind port: Integer{v | 0 <= v} <- try r\n  return Option.Some(())\nend function".to_owned(),
+            "function f(r: Option[refinement(v: Integer) where 0 <= v]) -> Option[Unit]\n  bind port: refinement(v: Integer) where 0 <= v <- try r\n  return Option.Some(())\nend function".to_owned(),
             TryResultExpected::Accepted,
         ),
         // `E_TryOption` と `or return`。
         (
             "option_or_return_refined_success",
-            "function f(r: Option[Integer{v | 0 <= v}]) -> Option[Unit]\n  bind port: Integer{v | 0 <= v} <- try r or return\n  return Option.Some(())\nend function".to_owned(),
+            "function f(r: Option[refinement(v: Integer) where 0 <= v]) -> Option[Unit]\n  bind port: refinement(v: Integer) where 0 <= v <- try r or return\n  return Option.Some(())\nend function".to_owned(),
             TryResultExpected::Accepted,
         ),
         // `E_TryResultDie`。戻り値型は `Unit` であり Result に制約しない。
         (
             "die_refined_success",
-            "import Benitoite.Unofficial.IO.Process\nfunction f(r: Result[Integer{v | 0 <= v}, String]) -> Unit uses Process.Exit\n  bind port: Integer{v | 0 <= v} <- try r or die\n  return ()\nend function".to_owned(),
+            "import Benitoite.Unofficial.IO.Process\nfunction f(r: Result[refinement(v: Integer) where 0 <= v, String]) -> Unit uses Process.Exit\n  bind port: refinement(v: Integer) where 0 <= v <- try r or die\n  return ()\nend function".to_owned(),
             TryResultExpected::Accepted,
         ),
         // `E_TryResultDie` と `Result.mapError` の合成。
         (
             "die_map_error_refined_success",
-            "import Benitoite.Unofficial.IO.Process\nfunction f(r: Result[Integer{v | 0 <= v}, Integer]) -> Unit uses Process.Exit\n  bind port: Integer{v | 0 <= v} <- try r |> Result.mapError(r: _, f: lambda(error) return Integer.toString(error) end lambda) or die\n  return ()\nend function".to_owned(),
+            "import Benitoite.Unofficial.IO.Process\nfunction f(r: Result[refinement(v: Integer) where 0 <= v, Integer]) -> Unit uses Process.Exit\n  bind port: refinement(v: Integer) where 0 <= v <- try r |> Result.mapError(r: _, f: lambda(error) return Integer.toString(error) end lambda) or die\n  return ()\nend function".to_owned(),
             TryResultExpected::Accepted,
         ),
         // `E_TryResult`。誤り型の引数 `E` は対象と戻り値で同じ型パラメータである。
@@ -7473,56 +7457,56 @@ fn try_expected_types_follow_o068() {
         // `String` が mapError の lambda の結果型と一致する。
         (
             "argument_map_error",
-            "function f(r: Result[Integer{v | 0 <= v}, Integer]) -> Result[Unit, String]\n  bind port: Integer{v | 0 <= v} <- try Result.mapError(r: r, f: lambda(error) return Integer.toString(error) end lambda) or return\n  return Result.Ok(())\nend function".to_owned(),
+            "function f(r: Result[refinement(v: Integer) where 0 <= v, Integer]) -> Result[Unit, String]\n  bind port: refinement(v: Integer) where 0 <= v <- try Result.mapError(r: r, f: lambda(error) return Integer.toString(error) end lambda) or return\n  return Result.Ok(())\nend function".to_owned(),
             TryResultExpected::Accepted,
         ),
         // `E_TryResult`。注釈の無い束縛 `bind n <- try r or return` は、対象の
-        // 成功型 `Integer{v | 0 < v}`（篩を含む）を受ける。`Result.Ok(n)` の結果型も
-        // その成功型を保ち、戻り値の `Result[Integer{v | 0 < v}, String]` へ流れる。
+        // 成功型 `refinement(v: Integer) where 0 < v`（篩を含む）を受ける。`Result.Ok(n)` の結果型も
+        // その成功型を保ち、戻り値の `Result[refinement(v: Integer) where 0 < v, String]` へ流れる。
         (
             "unannotated_bind_keeps_refined_success",
-            "function f(r: Result[Integer{v | 0 < v}, String]) -> Result[Integer{v | 0 < v}, String]\n  bind n <- try r or return\n  return Result.Ok(n)\nend function".to_owned(),
+            "function f(r: Result[refinement(v: Integer) where 0 < v, String]) -> Result[refinement(v: Integer) where 0 < v, String]\n  bind n <- try r or return\n  return Result.Ok(n)\nend function".to_owned(),
             TryResultExpected::Accepted,
         ),
         // `E_TryResultDie`。注釈の無い束縛で受けた成功型を、そのまま戻り値の
-        // `Integer{v | 0 < v}` へ流す。
+        // `refinement(v: Integer) where 0 < v` へ流す。
         (
             "unannotated_bind_keeps_refined_success_die",
-            "import Benitoite.Unofficial.IO.Process\nfunction f(r: Result[Integer{v | 0 < v}, String]) -> Integer{v | 0 < v} uses Process.Exit\n  bind n <- try r or die\n  return n\nend function".to_owned(),
+            "import Benitoite.Unofficial.IO.Process\nfunction f(r: Result[refinement(v: Integer) where 0 < v, String]) -> refinement(v: Integer) where 0 < v uses Process.Exit\n  bind n <- try r or die\n  return n\nend function".to_owned(),
             TryResultExpected::Accepted,
         ),
         // `E_TryResult` と `B_Bind`。注釈の無い束縛の変数の型は、後の篩付きの
         // 注釈へ流れる。
         (
             "unannotated_bind_flows_to_annotation",
-            "function f(r: Result[Integer{v | 0 < v}, String]) -> Result[Unit, String]\n  bind n <- try r or return\n  bind m: Integer{v | 0 < v} <- n\n  return Result.Ok(())\nend function".to_owned(),
+            "function f(r: Result[refinement(v: Integer) where 0 < v, String]) -> Result[Unit, String]\n  bind n <- try r or return\n  bind m: refinement(v: Integer) where 0 < v <- n\n  return Result.Ok(())\nend function".to_owned(),
             TryResultExpected::Accepted,
         ),
         // `E_TryResult` と `E_Call` の引数。注釈の無い束縛の変数を、篩付きの
         // 引数の位置へ渡す。
         (
             "unannotated_bind_flows_to_argument",
-            "function g(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction f(r: Result[Integer{v | 0 < v}, String]) -> Result[Integer, String]\n  bind n <- try r or return\n  return Result.Ok(g(n))\nend function".to_owned(),
+            "function g(n: refinement(v: Integer) where 0 < v) -> Integer\n  return n\nend function\nfunction f(r: Result[refinement(v: Integer) where 0 < v, String]) -> Result[Integer, String]\n  bind n <- try r or return\n  return Result.Ok(g(n))\nend function".to_owned(),
             TryResultExpected::Accepted,
         ),
         // 括弧で囲んだ `try` も同じ規則である（`(try r or return)`）。
         (
             "unannotated_bind_paren_keeps_refined_success",
-            "function f(r: Result[Integer{v | 0 < v}, String]) -> Result[Unit, String]\n  bind n <- (try r or return)\n  bind m: Integer{v | 0 < v} <- n\n  return Result.Ok(())\nend function".to_owned(),
+            "function f(r: Result[refinement(v: Integer) where 0 < v, String]) -> Result[Unit, String]\n  bind n <- (try r or return)\n  bind m: refinement(v: Integer) where 0 < v <- n\n  return Result.Ok(())\nend function".to_owned(),
             TryResultExpected::Accepted,
         ),
         // `E_TryResult`。注釈の無い束縛の変数をリストの要素に置き、そのリストを
-        // `Result.List[Integer{v | 0 < v}]` の成功型へ流す。要素型 `Var` を共有する
+        // `Result.List[refinement(v: Integer) where 0 < v]` の成功型へ流す。要素型 `Var` を共有する
         // 要素の流れも待ち、束縛の変数の篩を保つ。
         (
             "unannotated_bind_list_element_keeps_refined_success",
-            "function f(r: Result[Integer{v | 0 < v}, String]) -> Result[List[Integer{v | 0 < v}], String]\n  bind n <- try r or return\n  return Result.Ok([n, 1])\nend function".to_owned(),
+            "function f(r: Result[refinement(v: Integer) where 0 < v, String]) -> Result[List[refinement(v: Integer) where 0 < v], String]\n  bind n <- try r or return\n  return Result.Ok([n, 1])\nend function".to_owned(),
             TryResultExpected::Accepted,
         ),
         // 同じ形で、リテラルの要素 `0` が篩を満たさない。E0474 を要素の位置で断る。
         (
             "reject_unannotated_bind_list_literal_element",
-            "function f(r: Result[Integer{v | 0 < v}, String]) -> Result[List[Integer{v | 0 < v}], String]\n  bind n <- try r or return\n  return Result.Ok([n, 0])\nend function".to_owned(),
+            "function f(r: Result[refinement(v: Integer) where 0 < v, String]) -> Result[List[refinement(v: Integer) where 0 < v], String]\n  bind n <- try r or return\n  return Result.Ok([n, 0])\nend function".to_owned(),
             TryResultExpected::Rejected(&[C::E0474]),
         ),
         // `E_TryResult` と `E_Call` の名前付きの引数。束縛の変数の型 `v < k` を、
@@ -7530,42 +7514,42 @@ fn try_expected_types_follow_o068() {
         // `j` は別なので E0474。断る位置は引数 `n` であり、本文に内部の項を出さない。
         (
             "reject_named_argument_missing_refinement",
-            "function g(k: Integer, n: Integer{v | v < k}) -> Unit\n  ()\nend function\nfunction f(k: Integer, j: Integer, r: Result[Integer{v | v < k}, String]) -> Result[Unit, String]\n  bind n <- try r or return\n  g(k: j, n: n)\n  return Result.Ok(())\nend function".to_owned(),
+            "function g(k: Integer, n: refinement(v: Integer) where v < k) -> Unit\n  ()\nend function\nfunction f(k: Integer, j: Integer, r: Result[refinement(v: Integer) where v < k, String]) -> Result[Unit, String]\n  bind n <- try r or return\n  g(k: j, n: n)\n  return Result.Ok(())\nend function".to_owned(),
             TryResultExpected::Rejected(&[C::E0474]),
         ),
         // `E_TryResult`。注釈の無い束縛の変数を演算子の被演算子へ渡す
         // （`n + 1`）。被演算子の基の型への流れは、try の成功型を待つ。
         (
             "unannotated_bind_operator_argument",
-            "function f(r: Result[Integer{v | 0 < v}, String]) -> Result[Integer, String]\n  bind n <- try r or return\n  return Result.Ok(n + 1)\nend function".to_owned(),
+            "function f(r: Result[refinement(v: Integer) where 0 < v, String]) -> Result[Integer, String]\n  bind n <- try r or return\n  return Result.Ok(n + 1)\nend function".to_owned(),
             TryResultExpected::Accepted,
         ),
         // 同じ形を、注釈の無い束縛 `bind m <- n` を挟んで行う。`m` の型も同じ
         // 順序で try の成功型を待つ。
         (
             "unannotated_bind_alias_operator_argument",
-            "function f(r: Result[Integer{v | 0 < v}, String]) -> Result[Integer, String]\n  bind n <- try r or return\n  bind m <- n\n  return Result.Ok(m + 1)\nend function".to_owned(),
+            "function f(r: Result[refinement(v: Integer) where 0 < v, String]) -> Result[Integer, String]\n  bind n <- try r or return\n  bind m <- n\n  return Result.Ok(m + 1)\nend function".to_owned(),
             TryResultExpected::Accepted,
         ),
         // 同じ別名を、通常の関数の引数へ渡す（`g(m)`）。`m` の型は try の
-        // 成功型 `Integer{v | 0 < v}` であり、`Integer` の引数へ流れる。
+        // 成功型 `refinement(v: Integer) where 0 < v` であり、`Integer` の引数へ流れる。
         (
             "unannotated_bind_alias_call_argument",
-            "function g(x: Integer) -> Integer\n  return x\nend function\nfunction f(r: Result[Integer{v | 0 < v}, String]) -> Result[Integer, String]\n  bind n <- try r or return\n  bind m <- n\n  return Result.Ok(g(m))\nend function".to_owned(),
+            "function g(x: Integer) -> Integer\n  return x\nend function\nfunction f(r: Result[refinement(v: Integer) where 0 < v, String]) -> Result[Integer, String]\n  bind n <- try r or return\n  bind m <- n\n  return Result.Ok(g(m))\nend function".to_owned(),
             TryResultExpected::Accepted,
         ),
         // `E_TryResult`。対象の成功型が `Integer`（篩なし）なので、注釈の無い
-        // 束縛の変数は `Integer{v | 0 < v}` を満たさない。E0474 で断る。
+        // 束縛の変数は `refinement(v: Integer) where 0 < v` を満たさない。E0474 で断る。
         (
             "reject_unannotated_bind_missing_refinement",
-            "function f(r: Result[Integer, String]) -> Result[Integer{v | 0 < v}, String]\n  bind n <- try r or return\n  return Result.Ok(n)\nend function".to_owned(),
+            "function f(r: Result[Integer, String]) -> Result[refinement(v: Integer) where 0 < v, String]\n  bind n <- try r or return\n  return Result.Ok(n)\nend function".to_owned(),
             TryResultExpected::Rejected(&[C::E0474]),
         ),
         // `E_TryResultDie`。同じく対象の成功型が `Integer` なので、戻り値の
-        // `Integer{v | 0 < v}` を満たさない。
+        // `refinement(v: Integer) where 0 < v` を満たさない。
         (
             "reject_unannotated_bind_missing_refinement_die",
-            "import Benitoite.Unofficial.IO.Process\nfunction f(r: Result[Integer, String]) -> Integer{v | 0 < v} uses Process.Exit\n  bind n <- try r or die\n  return n\nend function".to_owned(),
+            "import Benitoite.Unofficial.IO.Process\nfunction f(r: Result[Integer, String]) -> refinement(v: Integer) where 0 < v uses Process.Exit\n  bind n <- try r or die\n  return n\nend function".to_owned(),
             TryResultExpected::Rejected(&[C::E0474]),
         ),
         // `E_TryResult` の `e1.norm = e'.norm` を満たさない。誤りの型の篩を忘れて
@@ -7576,10 +7560,10 @@ fn try_expected_types_follow_o068() {
             TryResultExpected::Rejected(&[C::E0442]),
         ),
         // `E_TryResult` の誤りの型の同一は篩も含む。対象の
-        // `String{v | v = "a"}` と戻り値の `String` は同じ型ではない。
+        // `refinement(v: String) where v = "a"` と戻り値の `String` は同じ型ではない。
         (
             "reject_refined_error_identity",
-            "function f(r: Result[Integer, String{v | v = \"a\"}]) -> Result[Unit, String]\n  bind n <- try r or return\n  return Result.Ok(())\nend function".to_owned(),
+            "function f(r: Result[Integer, refinement(v: String) where v = \"a\"]) -> Result[Unit, String]\n  bind n <- try r or return\n  return Result.Ok(())\nend function".to_owned(),
             TryResultExpected::Rejected(&[C::E0442]),
         ),
         // `E_TryResult` の `R = some (Result ...)` を満たさない戻り値型（`Integer`）。
@@ -7657,12 +7641,12 @@ fn try_expected_types_follow_o068() {
     let rejected_at = [
         (
             "reject_unannotated_bind_list_literal_element",
-            "function f(r: Result[Integer{v | 0 < v}, String]) -> Result[List[Integer{v | 0 < v}], String]\n  bind n <- try r or return\n  return Result.Ok([n, 0])\nend function",
+            "function f(r: Result[refinement(v: Integer) where 0 < v, String]) -> Result[List[refinement(v: Integer) where 0 < v], String]\n  bind n <- try r or return\n  return Result.Ok([n, 0])\nend function",
             "0",
         ),
         (
             "reject_named_argument_missing_refinement",
-            "function g(k: Integer, n: Integer{v | v < k}) -> Unit\n  ()\nend function\nfunction f(k: Integer, j: Integer, r: Result[Integer{v | v < k}, String]) -> Result[Unit, String]\n  bind n <- try r or return\n  g(k: j, n: n)\n  return Result.Ok(())\nend function",
+            "function g(k: Integer, n: refinement(v: Integer) where v < k) -> Unit\n  ()\nend function\nfunction f(k: Integer, j: Integer, r: Result[refinement(v: Integer) where v < k, String]) -> Result[Unit, String]\n  bind n <- try r or return\n  g(k: j, n: n)\n  return Result.Ok(())\nend function",
             "n",
         ),
     ];
@@ -7815,16 +7799,17 @@ fn refined_record_construction_is_decided() {
     // Lean の `E_RecordRefined` は、欄の値のスロットを欄の項にした `Entails` を要求する。
     // 処理系は同じ結論を、`Field(ref, self)` を欄の値の項へ簡約して判定する。
     // | 入力 | Lean の規則 | 期待 |
-    // | `Span(low: 3, high: 5)`（`high: Integer{h | low <= h}`） | `E_RecordRefined` の全体の篩 `3 <= 5` | 受理。式の型は全体の篩を持つ |
+    // | `Span(low: 3, high: 5)`（`high: refinement(h: Integer) where low <= h`） | `E_RecordRefined` の全体の篩 `3 <= 5` | 受理。式の型は全体の篩を持つ |
     // | `Span(low: 5, high: 3)` | 同じ全体の篩 `5 <= 3` が偽 | E0474。処理系の不具合にしない |
-    // | `Pos(n: p)`（`p: Integer{v | 0 < v}`） | 関係 `v = p` と `p` の型の事実から `0 < v` | 受理 |
+    // | `Pos(n: p)`（`p: refinement(v: Integer) where 0 < v`） | 関係 `v = p` と `p` の型の事実から `0 < v` | 受理 |
     // | `Pos(n: 0)` | 関係 `v = 0` から `0 < v` は出ない | E0474 |
-    // | `Span(low: a, high: b)`（`b: Integer{v | a <= v}`） | 引数のスロットの関係から `a <= b` | 受理 |
-    // | `Span(low: a, high: b)`（`b: Integer{v | v <= a}`） | 逆の関係から `a <= b` は出ない | E0474 |
-    // | `Pos(n: pos())`（`pos() -> Integer{v | 0 < v}`） | 呼び出しの結果の篩が事実 | 受理 |
+    // | `Span(low: a, high: b)`（`b: refinement(v: Integer) where a <= v`） | 引数のスロットの関係から `a <= b` | 受理 |
+    // | `Span(low: a, high: b)`（`b: refinement(v: Integer) where v <= a`） | 逆の関係から `a <= b` は出ない | E0474 |
+    // | `Pos(n: pos())`（`pos() -> refinement(v: Integer) where 0 < v`） | 呼び出しの結果の篩が事実 | 受理 |
     // | `Pos(n: plain())`（`plain() -> Integer`） | 結果の篩が無い | E0474 |
-    let span_setup = "record Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\n";
-    let pos_setup = "record Pos\n  n: Integer{v | 0 < v}\nend record\n";
+    let span_setup =
+        "record Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\n";
+    let pos_setup = "record Pos\n  n: refinement(v: Integer) where 0 < v\nend record\n";
     let main = "function main() -> Unit\n  ()\nend function";
     let rows = [
         (
@@ -7844,7 +7829,7 @@ fn refined_record_construction_is_decided() {
         (
             "construction_refined_local",
             format!(
-                "{pos_setup}function f(p: Integer{{v | 0 < v}}) -> Unit\n  bind s <- Pos(n: p)\n  ()\nend function"
+                "{pos_setup}function f(p: refinement(v: Integer) where 0 < v) -> Unit\n  bind s <- Pos(n: p)\n  ()\nend function"
             ),
             true,
         ),
@@ -7856,21 +7841,21 @@ fn refined_record_construction_is_decided() {
         (
             "construction_argument_slot",
             format!(
-                "{span_setup}function f(a: Integer, b: Integer{{v | a <= v}}) -> Unit\n  bind s <- Span(low: a, high: b)\n  ()\nend function"
+                "{span_setup}function f(a: Integer, b: refinement(v: Integer) where a <= v) -> Unit\n  bind s <- Span(low: a, high: b)\n  ()\nend function"
             ),
             true,
         ),
         (
             "construction_argument_slot_rejected",
             format!(
-                "{span_setup}function f(a: Integer, b: Integer{{v | v <= a}}) -> Unit\n  bind s <- Span(low: a, high: b)\n  ()\nend function"
+                "{span_setup}function f(a: Integer, b: refinement(v: Integer) where v <= a) -> Unit\n  bind s <- Span(low: a, high: b)\n  ()\nend function"
             ),
             false,
         ),
         (
             "construction_call_result",
             format!(
-                "{pos_setup}function pos() -> Integer{{v | 0 < v}}\n  return 1\nend function\nfunction f() -> Unit\n  bind s <- Pos(n: pos())\n  ()\nend function"
+                "{pos_setup}function pos() -> refinement(v: Integer) where 0 < v\n  return 1\nend function\nfunction f() -> Unit\n  bind s <- Pos(n: pos())\n  ()\nend function"
             ),
             true,
         ),
@@ -7923,11 +7908,13 @@ fn refined_record_update_rechecks_whole() {
     // | 入力 | Lean の規則 | 期待 |
     // | `Span(..s, low: 3, high: 5)` | 全体の篩 `3 <= 5` | 受理 |
     // | `Span(..s, high: 3)` | 残す `low` は元の値の観測で、`low <= 3` は出ない | E0474 |
-    // | 同じ更新で `s: Span{x | Span.low(x) <= Span.high(x)}` | 元の値の全体の篩は事実にしない | E0474 |
+    // | 同じ更新で `s: refinement(x: Span) where Span.low(x) <= Span.high(x)` | 元の値の全体の篩は事実にしない | E0474 |
     // | `Mixed(..m, n: 1)`（`tag: Integer` は篩を持たない） | 残す欄に篩が無い | 受理 |
     // | `Mixed(..m, n: 0)` | `0 < 1` ではなく `0 < 0` | E0474 |
-    let span_setup = "record Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\n";
-    let mixed_setup = "record Mixed\n  n: Integer{v | 0 < v}\n  tag: Integer\nend record\n";
+    let span_setup =
+        "record Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\n";
+    let mixed_setup =
+        "record Mixed\n  n: refinement(v: Integer) where 0 < v\n  tag: Integer\nend record\n";
     let main = "function main() -> Unit\n  ()\nend function";
     let rows = [
         (
@@ -7947,7 +7934,7 @@ fn refined_record_update_rechecks_whole() {
         (
             "update_refined_base_rejected",
             format!(
-                "{span_setup}function f(s: Span{{x | Span.low(x) <= Span.high(x)}}) -> Unit\n  bind t <- Span(..s, high: 3)\n  ()\nend function"
+                "{span_setup}function f(s: refinement(x: Span) where Span.low(x) <= Span.high(x)) -> Unit\n  bind t <- Span(..s, high: 3)\n  ()\nend function"
             ),
             false,
         ),
@@ -8033,11 +8020,12 @@ fn record_constructor_value_checks_field_refinements() {
     // Lean の `.conValue` は欄を宣言の型で型付ける。後の欄の型が前の欄を参照するなら
     // 依存する引数の型になる。関数型への部分型でも欄の篩が義務になる。
     // | 入力 | Lean の規則 | 期待 |
-    // | `ctor <- Span` の後の `ctor(low: 5, high: 3)` | `E_Record` の `ValsTys` が `high` を `Integer{h | low <= h}` で型付ける | E0474 |
+    // | `ctor <- Span` の後の `ctor(low: 5, high: 3)` | `E_Record` の `ValsTys` が `high` を `refinement(h: Integer) where low <= h` で型付ける | E0474 |
     // | `ctor(low: a, high: b)`（`a`・`b` は `Integer`） | 同じ欄の型から `a <= b` は出ない | E0474 |
-    // | `mk(g: Span)`（`mk` は `function(low: Integer, high: Integer) -> Span` を取る） | 引数は逆変。`Integer` は `Integer{h | low <= h}` の部分型でない | E0474 |
+    // | `mk(g: Span)`（`mk` は `function(low: Integer, high: Integer) -> Span` を取る） | 引数は逆変。`Integer` は `refinement(h: Integer) where low <= h` の部分型でない | E0474 |
     // | `return ctor(low: 5, high: 3)`（戻り値 `Span`） | 呼び出しの欄の義務 | E0474 |
-    let span = "record Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\n";
+    let span =
+        "record Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\n";
     let main = "function main() -> Unit\n  ()\nend function";
     let rejected = [
         (
@@ -8086,7 +8074,7 @@ fn record_constructor_value_checks_field_refinements() {
     // `cd.args.all (wfTy 0 cd.ntys 0)` が許さない。構築・更新・照合・構成子の値の
     // どの経路でも契約を確かめられないので、宣言で E0480 として断る
     // （設計書 02-05「Position checks」）。
-    let dependent = "record H\n  n: Integer\n  f: function(x: Integer{v | n < v}) -> Unit\nend record\nfunction f() -> Unit\n  ()\nend function\n";
+    let dependent = "record H\n  n: Integer\n  f: function(x: refinement(v: Integer) where n < v) -> Unit\nend record\nfunction f() -> Unit\n  ()\nend function\n";
     let source = format!("{dependent}{main}");
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
     assert!(
@@ -8102,7 +8090,7 @@ fn record_constructor_value_checks_field_refinements() {
         "{diagnostics:#?}"
     );
     // 頂上の層（record 全体の篩へ移す層）の依存は、今までどおり受理する。
-    let positive = "record H\n  n: Integer\n  m: Integer{v | n < v}\nend record\nfunction f() -> H\n  return H(n: 0, m: 1)\nend function";
+    let positive = "record H\n  n: Integer\n  m: refinement(v: Integer) where n < v\nend record\nfunction f() -> H\n  return H(n: 0, m: 1)\nend function";
     let source = format!("{positive}\n{main}");
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
     assert!(
@@ -8194,7 +8182,7 @@ fn constructor_field_refinement_is_decided() {
     // data の欄は前の欄の名前を値にしない（`ConDecl.Scoped` の `nv = 0`）ので、
     // 欄の型の篩の自己だけがその欄の値である。
     // | 入力 | Lean の規則 | 期待 |
-    // | `Box.Box(3)` | 欄 `Integer{v | 0 < v}` に `R(Integer, 3)` を渡す | 受理 |
+    // | `Box.Box(3)` | 欄 `refinement(v: Integer) where 0 < v` に `R(Integer, 3)` を渡す | 受理 |
     // | `Box.Box(0)` | `R(Integer, 0)` は `0 < 0` を満たさない | E0474 |
     // | 篩型の局所 `p` を渡す | 局所の型の事実が欄の篩を満たす | 受理 |
     // | 基の型の局所を渡す | 欄の篩を満たさない | E0474 |
@@ -8203,18 +8191,21 @@ fn constructor_field_refinement_is_decided() {
     // | `bind c <- Box.Box` の後の `c(3)` | 構成子の値の引数も宣言の欄の型 | 受理 |
     // | 同じ `c(0)` | 同じ引数の型で `0 < 0` を満たさない | E0474 |
     // | `3 |> Box.Box` / `0 |> Box.Box` | パイプの左辺の値の引数 | 受理／E0474 |
-    // | 欄 `List[Integer{v | 0 < v}]` に `[1, 2]` / `[0, 1]` | 要素の関係 | 受理／E0474 |
-    // | 欄 `function(x: Integer{v | 0 < v}) -> Unit` に `g`・`plain`・`strong` | 逆変の欄の型 | 受理・受理・E0474 |
+    // | 欄 `List[refinement(v: Integer) where 0 < v]` に `[1, 2]` / `[0, 1]` | 要素の関係 | 受理／E0474 |
+    // | 欄 `function(x: refinement(v: Integer) where 0 < v) -> Unit` に `g`・`plain`・`strong` | 逆変の欄の型 | 受理・受理・E0474 |
     // | 照合 `case Box.Box(x) -> needs(x)` | 欄の束縛の型は基の型 | E0474 |
-    // | 欄 `Reference[Integer{v | 0 < v}]` に `Reference[Integer]` | 不変の型引数 | E0401 |
+    // | 欄 `Reference[refinement(v: Integer) where 0 < v]` に `Reference[Integer]` | 不変の型引数 | E0401 |
     let main = "function main() -> Unit\n  ()\nend function";
-    let box_data = "data Box\n  Box(Integer{v | 0 < v})\nend data\n";
-    let positive = "function pos() -> Integer{v | 0 < v}\n  return 1\nend function\n";
+    let box_data = "data Box\n  Box(refinement(v: Integer) where 0 < v)\nend data\n";
+    let positive =
+        "function pos() -> refinement(v: Integer) where 0 < v\n  return 1\nend function\n";
     let plain = "function plainValue() -> Integer\n  return 0\nend function\n";
-    let boxed = "data Boxed\n  Boxed(List[Integer{v | 0 < v}])\nend data\n";
-    let function_field = "data H\n  H(function(x: Integer{v | 0 < v}) -> Unit)\nend data\n";
-    let functions = "function g(x: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction plainFn(x: Integer) -> Unit\n  ()\nend function\nfunction strong(x: Integer{v | 5 < v}) -> Unit\n  ()\nend function\n";
-    let needs_pos = "function needs(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
+    let boxed = "data Boxed\n  Boxed(List[refinement(v: Integer) where 0 < v])\nend data\n";
+    let function_field =
+        "data H\n  H(function(x: refinement(v: Integer) where 0 < v) -> Unit)\nend data\n";
+    let functions = "function g(x: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction plainFn(x: Integer) -> Unit\n  ()\nend function\nfunction strong(x: refinement(v: Integer) where 5 < v) -> Unit\n  ()\nend function\n";
+    let needs_pos =
+        "function needs(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\n";
     let rows: [(&str, String, bool); 14] = [
         (
             "field_literal",
@@ -8233,7 +8224,7 @@ fn constructor_field_refinement_is_decided() {
         (
             "field_refined_local",
             format!(
-                "{box_data}function f(n: Integer{{v | 0 < v}}) -> Unit\n  bind b <- Box.Box(n)\n  ()\nend function\n{main}"
+                "{box_data}function f(n: refinement(v: Integer) where 0 < v) -> Unit\n  bind b <- Box.Box(n)\n  ()\nend function\n{main}"
             ),
             true,
         ),
@@ -8356,7 +8347,7 @@ fn constructor_field_refinement_is_decided() {
 
     // 不変の位置（`Reference` の型引数）は層を除かずに断る。受理の対照は、同じ
     // 篩型の `Reference` を渡す形である。
-    let reference = "data Cell\n  Cell(Reference[Integer{v | 0 < v}])\nend data\n";
+    let reference = "data Cell\n  Cell(Reference[refinement(v: Integer) where 0 < v])\nend data\n";
     let rejected = format!(
         "{reference}function f(r: Reference[Integer]) -> Cell\n  return Cell.Cell(r)\nend function\n{main}"
     );
@@ -8374,7 +8365,7 @@ fn constructor_field_refinement_is_decided() {
         "{diagnostics:#?}"
     );
     let accepted_reference = format!(
-        "{reference}function f(r: Reference[Integer{{v | 0 < v}}]) -> Cell\n  return Cell.Cell(r)\nend function\n{main}"
+        "{reference}function f(r: Reference[refinement(v: Integer) where 0 < v]) -> Cell\n  return Cell.Cell(r)\nend function\n{main}"
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", accepted_reference.as_str())], false);
     assert!(
@@ -8424,7 +8415,7 @@ fn constructor_field_cannot_refer_to_other_fields() {
     // したがって欄の篩はその欄の値だけを参照でき、他の欄の束縛は参照できない。
     // 処理系は data の欄を record と違って前の欄の名前を値にせず、
     // 他の欄の束縛名は名前解決で見つからない（E0301）。
-    let other = "data Bad\n  Bad(Integer{v | 0 < v}, Integer{w | v < w})\nend data\nfunction main() -> Unit\n  ()\nend function";
+    let other = "data Bad\n  Bad(refinement(v: Integer) where 0 < v, refinement(w: Integer) where v < w)\nend data\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", other)], false);
     assert!(
         diagnostics
@@ -8441,7 +8432,7 @@ fn constructor_field_cannot_refer_to_other_fields() {
 
     // 対照: 各欄の篩が自分の束縛だけを読む形は受理し、構築の義務は欄ごとに
     // 自分の値で確かめる。`Good.Good(1, 0)` の二番目の欄は `0 < 0` になる。
-    let good = "data Good\n  Good(Integer{v | 0 < v}, Integer{w | 0 < w})\nend data\nfunction f() -> Unit\n  bind g <- Good.Good(1, 2)\n  ()\nend function\nfunction h() -> Unit\n  bind g <- Good.Good(1, 0)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let good = "data Good\n  Good(refinement(v: Integer) where 0 < v, refinement(w: Integer) where 0 < w)\nend data\nfunction f() -> Unit\n  bind g <- Good.Good(1, 2)\n  ()\nend function\nfunction h() -> Unit\n  bind g <- Good.Good(1, 0)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", good)], false);
     assert!(
         diagnostics
@@ -8458,7 +8449,7 @@ fn constructor_field_cannot_refer_to_other_fields() {
 
     // 入れ子の関数型の引数の束縛は、欄の型の中の自分自身の束縛であり、他の欄の
     // 参照ではない。結果の型がその引数を読む形は受理する。
-    let nested = "data Fn\n  Fn(function(x: Integer) -> Integer{v | v < x})\nend data\nfunction main() -> Unit\n  ()\nend function";
+    let nested = "data Fn\n  Fn(function(x: Integer) -> refinement(v: Integer) where v < x)\nend data\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", nested)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -8475,21 +8466,21 @@ fn implement_target_refinement_follows_j_r10b_7() {
     // 確かめていないためである。この形を断って、処理系が受理した比較対象を Lean の実入口でも
     // 受理するという P1 を保つ（設計書 07-04「Scope of the formalization with refinements」）。
     // | 入力 | Lean の規則 | 期待 |
-    // | `implement C[Integer{v | 0 < v}]` | `ImplDecl.Scoped` の対象と辞書の選択 | E0479 |
-    // | `implement C[List[Integer{v | 0 < v}]]` | 入れ子の型引数の篩も同じ | E0479 |
-    // | `type Pos = Integer{v | 0 < v}` を対象にする | 別名の展開の後の型で読む | E0479 |
+    // | `implement C[refinement(v: Integer) where 0 < v]` | `ImplDecl.Scoped` の対象と辞書の選択 | E0479 |
+    // | `implement C[List[refinement(v: Integer) where 0 < v]]` | 入れ子の型引数の篩も同じ | E0479 |
+    // | `type Pos = refinement(v: Integer) where 0 < v` を対象にする | 別名の展開の後の型で読む | E0479 |
     // | `describe(1)`（`T = Integer`） | 基の型の実装が選ばれる | 受理 |
-    // | `describe(v)`（`v: Integer{x | 0 < x}`） | 推論は T = Integer を選び、引数を部分型で渡す | 受理 |
+    // | `describe(v)`（`v: refinement(x: Integer) where 0 < x`） | 推論は T = Integer を選び、引数を部分型で渡す | 受理 |
     let main = "function main() -> Unit\n  ()\nend function";
     let class = "trait C[T]\n  function m(x: T) -> Unit\nend trait\n";
     let refined_target = format!(
-        "{class}implement C[Integer{{v | 0 < v}}]\n  function m(x: Integer) -> Unit\n    ()\n  end function\nend implement\n{main}"
+        "{class}implement C[refinement(v: Integer) where 0 < v]\n  function m(x: Integer) -> Unit\n    ()\n  end function\nend implement\n{main}"
     );
     let nested_target = format!(
-        "{class}implement C[List[Integer{{v | 0 < v}}]]\n  function m(x: List[Integer]) -> Unit\n    ()\n  end function\nend implement\n{main}"
+        "{class}implement C[List[refinement(v: Integer) where 0 < v]]\n  function m(x: List[Integer]) -> Unit\n    ()\n  end function\nend implement\n{main}"
     );
     let alias_target = format!(
-        "type Pos = Integer{{v | 0 < v}}\n{class}implement C[Pos]\n  function m(x: Integer) -> Unit\n    ()\n  end function\nend implement\n{main}"
+        "type Pos = refinement(v: Integer) where 0 < v\n{class}implement C[Pos]\n  function m(x: Integer) -> Unit\n    ()\n  end function\nend implement\n{main}"
     );
     // 旧版の不透明な名目型は利用者自身の型クラスの対象にできた。
     // 標準の別名を展開し忘れると、既存の数値別名の行が通ってもこの契約を破る。
@@ -8538,7 +8529,7 @@ fn implement_target_refinement_follows_j_r10b_7() {
     // 選んでから辞書と引数を検査する。辞書だけを芯へ変えて篩型の T を残さない
     // （Lean の CheckArguments.dict / rawTyEq、coerceExpr / Ty.LeQ.forget）。
     let refined_value = format!(
-        "{show}function f(v: Integer{{x | 0 < x}}) -> String\n  return describe(v)\nend function\n{main}"
+        "{show}function f(v: refinement(x: Integer) where 0 < x) -> String\n  return describe(v)\nend function\n{main}"
     );
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", refined_value.as_str())], false);
     for (node, args) in out.type_args.iter() {
@@ -8671,7 +8662,7 @@ fn tester_value_and_results_are_typed() {
 /// 足さない（値は構築の義務を通らない経路でも作られうる）。
 #[test]
 fn accessor_result_has_field_relation() {
-    let source = "record Pair\n  left: Integer\n  right: Integer\n  callback: function() -> Unit\nend record\nrecord Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\n@proofSteps(1)\nfunction probe(p: Pair, s: Span) -> Unit\n  bind x <- Pair.left(p)\n  bind r <- Pair.right(p)\n  bind _ <- Pair.callback(p)\n  bind h <- Span.high(s)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "record Pair\n  left: Integer\n  right: Integer\n  callback: function() -> Unit\nend record\nrecord Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\n@proofSteps(1)\nfunction probe(p: Pair, s: Span) -> Unit\n  bind x <- Pair.left(p)\n  bind r <- Pair.right(p)\n  bind _ <- Pair.callback(p)\n  bind h <- Span.high(s)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (load, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -8752,7 +8743,7 @@ fn accessor_result_has_field_relation() {
     // `s` を引数にして、構築の式の結果型（record 全体の篩）から事実を得ない形にする。
     // 構築した値なら `Span.low(s) <= Span.high(s)` が構築の結果型から得られ、関係
     // `v = Span.high(s)` と合わせて受理する（下の `accepted`）。
-    let rejected = "record Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\nfunction take(s: Span, high: Integer{v | Span.low(s) <= v}) -> Unit\n  ()\nend function\n@proofSteps(100000)\nfunction probe(s: Span) -> Unit\n  take(s: s, high: Span.high(s))\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let rejected = "record Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\nfunction take(s: Span, high: refinement(v: Integer) where Span.low(s) <= v) -> Unit\n  ()\nend function\n@proofSteps(100000)\nfunction probe(s: Span) -> Unit\n  take(s: s, high: Span.high(s))\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -8766,7 +8757,7 @@ fn accessor_result_has_field_relation() {
             .all(|diagnostic| diagnostic.kind != crate::diag::ReportKind::Internal),
         "{diagnostics:#?}"
     );
-    let accepted = "record Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\nfunction take(s: Span, high: Integer{v | Span.low(s) <= v}) -> Unit\n  ()\nend function\n@proofSteps(100000)\nfunction main() -> Unit\n  bind s <- Span(low: 0, high: 1)\n  take(s: s, high: Span.high(s))\n  ()\nend function";
+    let accepted = "record Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\nfunction take(s: Span, high: refinement(v: Integer) where Span.low(s) <= v) -> Unit\n  ()\nend function\n@proofSteps(100000)\nfunction main() -> Unit\n  bind s <- Span(low: 0, high: 1)\n  take(s: s, high: Span.high(s))\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", accepted)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -8879,24 +8870,39 @@ fn accessor_of_record_field_relates_the_record_constructor() {
 #[test]
 fn record_field_inner_refinement_cannot_read_earlier_fields() {
     // | 入力（`F` の欄 `n: Integer` の後の欄） | Lean の規則 | 期待 |
-    // | `g: function(x: Integer{v | n < v}) -> Unit` | `fieldBase` の後も引数の型に値の自由変数が残る（`wfTy 0`） | E0480 |
-    // | `g: function() -> Integer{v | n < v}` | 結果の型に値の自由変数が残る | E0480 |
-    // | `o: List[Integer{v | n < v}]` | 要素の型に値の自由変数が残る | E0480 |
-    // | `o: Option[Integer{v | n < v}]` | 型引数に値の自由変数が残る | E0480 |
-    // | `r: Reference[Integer{v | n < v}]` | 不変の型引数に値の自由変数が残る | E0480 |
-    // | `m: Map[String, Integer{v | n < v}]` | 型引数に値の自由変数が残る | E0480 |
-    // | `high: Integer{h | low <= h}` | 頂上の篩は `record 全体の篩` へ移る | 受理 |
-    // | `g: function(x: Integer, y: Integer{v | x < v}) -> Unit` | 関数型自身の引数は値の文脈に積まれる | 受理 |
+    // | `g: function(x: refinement(v: Integer) where n < v) -> Unit` | `fieldBase` の後も引数の型に値の自由変数が残る（`wfTy 0`） | E0480 |
+    // | `g: function() -> refinement(v: Integer) where n < v` | 結果の型に値の自由変数が残る | E0480 |
+    // | `o: List[refinement(v: Integer) where n < v]` | 要素の型に値の自由変数が残る | E0480 |
+    // | `o: Option[refinement(v: Integer) where n < v]` | 型引数に値の自由変数が残る | E0480 |
+    // | `r: Reference[refinement(v: Integer) where n < v]` | 不変の型引数に値の自由変数が残る | E0480 |
+    // | `m: Map[String, refinement(v: Integer) where n < v]` | 型引数に値の自由変数が残る | E0480 |
+    // | `high: refinement(h: Integer) where low <= h` | 頂上の篩は `record 全体の篩` へ移る | 受理 |
+    // | `g: function(x: Integer, y: refinement(v: Integer) where x < v) -> Unit` | 関数型自身の引数は値の文脈に積まれる | 受理 |
     let rejected = [
         (
             "function_argument",
-            "  g: function(x: Integer{v | n < v}) -> Unit",
+            "  g: function(x: refinement(v: Integer) where n < v) -> Unit",
         ),
-        ("function_result", "  g: function() -> Integer{v | n < v}"),
-        ("list_element", "  o: List[Integer{v | n < v}]"),
-        ("option_argument", "  o: Option[Integer{v | n < v}]"),
-        ("reference_argument", "  r: Reference[Integer{v | n < v}]"),
-        ("map_value", "  m: Map[String, Integer{v | n < v}]"),
+        (
+            "function_result",
+            "  g: function() -> refinement(v: Integer) where n < v",
+        ),
+        (
+            "list_element",
+            "  o: List[refinement(v: Integer) where n < v]",
+        ),
+        (
+            "option_argument",
+            "  o: Option[refinement(v: Integer) where n < v]",
+        ),
+        (
+            "reference_argument",
+            "  r: Reference[refinement(v: Integer) where n < v]",
+        ),
+        (
+            "map_value",
+            "  m: Map[String, refinement(v: Integer) where n < v]",
+        ),
     ];
     for (name, field) in rejected {
         let source = format!(
@@ -8920,13 +8926,13 @@ fn record_field_inner_refinement_cannot_read_earlier_fields() {
     let accepted_rows = [
         (
             "top_layer",
-            "  low: Integer\n  high: Integer{h | low <= h}",
+            "  low: Integer\n  high: refinement(h: Integer) where low <= h",
             "  return F(low: 1, high: 5)",
             "F".to_owned(),
         ),
         (
             "own_parameter",
-            "  n: Integer\n  g: function(x: Integer, y: Integer{v | x < v}) -> Unit",
+            "  n: Integer\n  g: function(x: Integer, y: refinement(v: Integer) where x < v) -> Unit",
             "  ()",
             "Unit".to_owned(),
         ),
@@ -8954,7 +8960,7 @@ fn whole_record_obligation_splits_conjuncts() {
     // | 12 欄の一つを 0 で作る | その欄の篩の葉が `Refuted` | E0474 |
     for count in [10_usize, 12] {
         let fields = (1..=count)
-            .map(|index| format!("  f{index}: Integer{{v | 0 < v}}"))
+            .map(|index| format!("  f{index}: refinement(v: Integer) where 0 < v"))
             .collect::<Vec<_>>()
             .join("\n");
         let arguments = (1..=count)
@@ -8962,7 +8968,7 @@ fn whole_record_obligation_splits_conjuncts() {
             .collect::<Vec<_>>()
             .join(", ");
         let source = format!(
-            "record R\n{fields}\nend record\nfunction f(p: Integer{{v | 0 < v}}) -> R\n  return R({arguments})\nend function\nfunction main() -> Unit\n  ()\nend function"
+            "record R\n{fields}\nend record\nfunction f(p: refinement(v: Integer) where 0 < v) -> R\n  return R({arguments})\nend function\nfunction main() -> Unit\n  ()\nend function"
         );
         let (_, _, out, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
         assert!(
@@ -8978,7 +8984,7 @@ fn whole_record_obligation_splits_conjuncts() {
         assert!(!out.refine_results.is_empty(), "{count}: {out:#?}");
     }
     let fields = (1..=12)
-        .map(|index| format!("  f{index}: Integer{{v | 0 < v}}"))
+        .map(|index| format!("  f{index}: refinement(v: Integer) where 0 < v"))
         .collect::<Vec<_>>()
         .join("\n");
     let arguments = (1..=12)
@@ -9012,8 +9018,8 @@ fn whole_record_obligation_splits_conjuncts() {
     // record の式の位置を与えると、同じ位置・同じ文の E0474 が葉の数だけ並ぶ
     // （設計書 02-05「Connecting refinement obligations to decision」）。
     // | 入力 | Lean の規則 | 期待 |
-    // | 5 欄の `Integer{v | 0 < v}` を全て 0 で作る | `E_RecordRefined` の `Entails` の連言の 5 葉がそれぞれ `Refuted` | E0474 が 5 件、位置は 5 つの欄の値 |
-    let five = "record R\n  a: Integer{v | 0 < v}\n  b: Integer{v | 0 < v}\n  c: Integer{v | 0 < v}\n  d: Integer{v | 0 < v}\n  e: Integer{v | 0 < v}\nend record\nfunction f() -> R\n  return R(a: 0, b: 0, c: 0, d: 0, e: 0)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    // | 5 欄の `refinement(v: Integer) where 0 < v` を全て 0 で作る | `E_RecordRefined` の `Entails` の連言の 5 葉がそれぞれ `Refuted` | E0474 が 5 件、位置は 5 つの欄の値 |
+    let five = "record R\n  a: refinement(v: Integer) where 0 < v\n  b: refinement(v: Integer) where 0 < v\n  c: refinement(v: Integer) where 0 < v\n  d: refinement(v: Integer) where 0 < v\n  e: refinement(v: Integer) where 0 < v\nend record\nfunction f() -> R\n  return R(a: 0, b: 0, c: 0, d: 0, e: 0)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", five)], false);
     let refusals: Vec<_> = diagnostics
         .iter()
@@ -9044,11 +9050,11 @@ fn whole_record_obligation_splits_conjuncts() {
 fn alias_chain_into_generic_constructor_is_not_exhausted() {
     // 構成子の結果の待ちを、行き先に篩がある流れに限る。行き先に篩の無い
     // (`Result[Integer, String]`) 流れでは、構成子の型引数を引数の実際の型
-    // (別名の連鎖を前提に持つ `Integer{v | ...}`) にしない。待たせると、16 段の
+    // (別名の連鎖を前提に持つ `refinement(v: Integer) where ...`) にしない。待たせると、16 段の
     // 別名の連鎖を前提に持つ問い合わせが走り、証明の手数で打ち切られる。
     // | 入力 | Lean の規則 | 期待 |
     // | 16 段の別名から `Result.Ok(n16)` を `Result[Integer, String]` へ | `E_ConCall` の型引数は `Integer` | 受理 |
-    // | 2 段の別名（篩の無い引数）から `Result[Integer{v | 0 < v}, String]` へ | `ValsTys` が欄の篩を満たさない | E0474 |
+    // | 2 段の別名（篩の無い引数）から `Result[refinement(v: Integer) where 0 < v, String]` へ | `ValsTys` が欄の篩を満たさない | E0474 |
     let chain = |count: usize| {
         (0..=count)
             .map(|index| {
@@ -9062,12 +9068,12 @@ fn alias_chain_into_generic_constructor_is_not_exhausted() {
             .join("\n")
     };
     let chained = format!(
-        "function f(p: Integer{{v | 0 < v}}) -> Result[Integer, String]\n{}\n  return Result.Ok(n16)\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "function f(p: refinement(v: Integer) where 0 < v) -> Result[Integer, String]\n{}\n  return Result.Ok(n16)\nend function\nfunction main() -> Unit\n  ()\nend function",
         chain(16)
     );
     accepted(&chained);
     let small = format!(
-        "function f(p: Integer) -> Result[Integer{{v | 0 < v}}, String]\n{}\n  return Result.Ok(n2)\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "function f(p: Integer) -> Result[refinement(v: Integer) where 0 < v, String]\n{}\n  return Result.Ok(n2)\nend function\nfunction main() -> Unit\n  ()\nend function",
         chain(2)
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", small.as_str())], false);
@@ -9101,11 +9107,11 @@ fn lambda_against_dependent_parameter_is_not_internal() {
     // | 入れ子の `hof`・`hofy` で内側の `need(n: y)` | `y > 0` は `y` の型から | 受理 |
     // | `5 |> hof(f: lambda(x) need(n: x) end lambda)` | 左辺が位置 0 の引数。`x > 5` から `x > 0` | 受理 |
     // | `-5 |> hof(f: lambda(x) need(n: x) end lambda)` | `x > -5` から `x > 0` は出ない | E0474 |
-    let prelude = "function need(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction hof(k: Integer, f: function(x: Integer{v | k < v}) -> Unit) -> Unit\n  ()\nend function\n";
-    let hofy = "function hofy(k: Integer, f: function(y: Integer{v | k < v}) -> Unit) -> Unit\n  ()\nend function\n";
+    let prelude = "function need(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction hof(k: Integer, f: function(x: refinement(v: Integer) where k < v) -> Unit) -> Unit\n  ()\nend function\n";
+    let hofy = "function hofy(k: Integer, f: function(y: refinement(v: Integer) where k < v) -> Unit) -> Unit\n  ()\nend function\n";
     let main = "function main() -> Unit\n  ()\nend function";
     let m04 = format!(
-        "record Span\n  low: Integer\n  high: Integer{{h | low <= h}}\nend record\nfunction hofR(k: Integer, f: function(x: Integer{{v | k < v}}) -> Span) -> Unit\n  ()\nend function\nfunction f() -> Unit\n  hofR(k: 0, f: lambda(x) return Span(low: 1, high: 2) end lambda)\nend function\n{main}"
+        "record Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\nfunction hofR(k: Integer, f: function(x: refinement(v: Integer) where k < v) -> Span) -> Unit\n  ()\nend function\nfunction f() -> Unit\n  hofR(k: 0, f: lambda(x) return Span(low: 1, high: 2) end lambda)\nend function\n{main}"
     );
     let rows = [
         (
@@ -9183,11 +9189,11 @@ fn generic_tester_on_unresolved_constructor_is_not_internal() {
     // 関数の結果のスロットを値の項で閉じ、文脈の型引数を既定の型にする。
     // | 入力 | Lean の規則 | 期待 |
     // | `return Opt.isSome(Opt.None)` | `E_ConCall` の `closeCallResult` が値を閉じる | 受理 |
-    // | `return Opt.isSome(Opt.None)` を `Boolean{r | r = true}` へ | 判定の結果は偽 | E0474 |
+    // | `return Opt.isSome(Opt.None)` を `refinement(r: Boolean) where r = true` へ | 判定の結果は偽 | E0474 |
     let body = "data Opt[A]\n  Some(A)\n  None\nend data\nfunction f() -> RET\n  return Opt.isSome(Opt.None)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let accepted_source = body.replace("RET", "Boolean");
     accepted(&accepted_source);
-    let rejected = body.replace("RET", "Boolean{r | r = true}");
+    let rejected = body.replace("RET", "refinement(r: Boolean) where r = true");
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected.as_str())], false);
     assert!(
         diagnostics
@@ -9212,7 +9218,8 @@ fn refined_record_binding_matches_with_p_refined() {
     // | `bind Span(low: l, high: h) <- Span(low: 1, high: 5)` | `P_Refined` が頂上を落とす | 受理 |
     // | `bind a <- Span(...)` の後の `match a with case Span(...)` | 同じ | 受理 |
     // | `bind Span(low: l, high: h) <- 5` | 基の型が合わない | E0401 |
-    let span = "record Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\n";
+    let span =
+        "record Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\n";
     let accepted_rows = [
         "function f() -> Integer\n  bind Span(low: l, high: h) <- Span(low: 1, high: 5)\n  return h - l\nend function",
         "function f() -> Integer\n  bind a <- Span(low: 1, high: 5)\n  return match a with\n    case Span(low: l, high: h) -> h - l\n  end match\nend function",
@@ -9246,7 +9253,7 @@ fn record_field_references_are_not_shown_in_diagnostics() {
     // | 入力 | Lean の規則 | 期待 |
     // | `List.map(xs: xs, f: W)` | `W` は記録の構成子の値で、引数の名前が合わない | E0454、`#` を出さない |
     // | `return Span(low: 1, high: 5)` を `Integer` の位置へ | 基の型が合わない | E0401、`Span.low(value)` を出す |
-    let map = "record W\n  n: Integer{v | 0 < v}\nend record\nfunction f(xs: List[Integer]) -> List[W]\n  return List.map(xs: xs, f: W)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let map = "record W\n  n: refinement(v: Integer) where 0 < v\nend record\nfunction f(xs: List[Integer]) -> List[W]\n  return List.map(xs: xs, f: W)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", map)], false);
     assert!(
         diagnostics
@@ -9259,7 +9266,7 @@ fn record_field_references_are_not_shown_in_diagnostics() {
     assert!(!text.contains("ArgSlot"), "{text}");
     assert!(text.contains("-> W"), "{text}");
 
-    let span = "record Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\nfunction f() -> Integer\n  return Span(low: 1, high: 5)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let span = "record Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\nfunction f() -> Integer\n  return Span(low: 1, high: 5)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", span)], false);
     let error = diagnostics
         .iter()
@@ -9276,8 +9283,8 @@ fn record_field_references_are_not_shown_in_diagnostics() {
     // 引数の番号まで広げると、比べる二つの型が同じ文字列になる
     // （設計書 02-05「Diagnostic codes for refinement checking」）。
     // | 入力 | Lean の規則 | 期待 |
-    // | `function(a: Integer, b: Integer{v | a < v})` を `a <= v` の位置へ | 表示だけなので Lean の定義は無い（02-10） | E0401、expected と found が違い、`a` を出す |
-    let h10 = "function g(r: Reference[function(a: Integer, b: Integer{v | a < v}) -> Unit]) -> Reference[function(a: Integer, b: Integer{v | a <= v}) -> Unit]\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function";
+    // | `function(a: Integer, b: refinement(v: Integer) where a < v)` を `a <= v` の位置へ | 表示だけなので Lean の定義は無い（02-10） | E0401、expected と found が違い、`a` を出す |
+    let h10 = "function g(r: Reference[function(a: Integer, b: refinement(v: Integer) where a < v) -> Unit]) -> Reference[function(a: Integer, b: refinement(v: Integer) where a <= v) -> Unit]\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", h10)], false);
     let error = diagnostics
         .iter()
@@ -9286,7 +9293,8 @@ fn record_field_references_are_not_shown_in_diagnostics() {
     let text = format!("{error:#?}");
     assert!(!text.contains('#'), "{text}");
     assert!(
-        text.contains("b: Integer{v | a <= v}") && text.contains("b: Integer{v | a < v}"),
+        text.contains("b: refinement(v: Integer) where a <= v")
+            && text.contains("b: refinement(v: Integer) where a < v"),
         "{text}"
     );
 }
@@ -9405,9 +9413,9 @@ fn branch_facts_follow_lean() {
     // （受理を広げないための判定。Lean の照会のループでの受理の確かめが済む
     // までは広げない）。
     // 行 3: 篩の無い `Boolean` には事実が無い。
-    let need = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
+    let need = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\n";
     let local = format!(
-        "{need}function local_condition(x: Integer, b: Boolean{{v | 0 < x}}) -> Unit\n  if b then\n    needPositive(n: x)\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "{need}function local_condition(x: Integer, b: refinement(v: Boolean) where 0 < x) -> Unit\n  if b then\n    needPositive(n: x)\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", local.as_str())], false);
     assert!(
@@ -9458,14 +9466,14 @@ fn branch_facts_follow_lean() {
 #[test]
 fn short_circuit_facts() {
     // `E_And` の右辺は左辺が真の事実の下、`E_Or` の右辺は左辺が偽の事実の下で
-    // 型付ける。左辺の型 `Boolean{v | v = true and 0 < x}` を真で開くと
-    // `true = true` と `0 < x`、`Boolean{v | v = false and 0 < x}` を偽で開くと
+    // 型付ける。左辺の型 `refinement(v: Boolean) where v = true and 0 < x` を真で開くと
+    // `true = true` と `0 < x`、`refinement(v: Boolean) where v = false and 0 < x` を偽で開くと
     // `false = false` と `0 < x` になる。`true = true` と `false = false` は閉じて真で、
-    // `0 < x` は条件の型の原子と同じである。最後の行の `Boolean{v | v = true or 0 < x}`
+    // `0 < x` は条件の型の原子と同じである。最後の行の `refinement(v: Boolean) where v = true or 0 < x`
     // は、`or` の右辺が偽で開くと `false = true or 0 < x` になり、選言は直接の
     // `use` でも閉じた結論でもないので事実にしない（`factsEntailed` は事実の全体を
     // 要求する）。右辺の `positive(x)` を E0474 で断る。
-    let source = "function positive(x: Integer{v | 0 < v}) -> Boolean\n  return true\nend function\nfunction and_case(x: Integer, b: Boolean{v | v = true and 0 < x}) -> Boolean\n  return b and positive(x)\nend function\nfunction or_case(x: Integer, b: Boolean{v | v = false and 0 < x}) -> Boolean\n  return b or positive(x)\nend function\nfunction or_reject(x: Integer, b: Boolean{v | v = true or 0 < x}) -> Boolean\n  return b or positive(x)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function positive(x: refinement(v: Integer) where 0 < v) -> Boolean\n  return true\nend function\nfunction and_case(x: Integer, b: refinement(v: Boolean) where v = true and 0 < x) -> Boolean\n  return b and positive(x)\nend function\nfunction or_case(x: Integer, b: refinement(v: Boolean) where v = false and 0 < x) -> Boolean\n  return b or positive(x)\nend function\nfunction or_reject(x: Integer, b: refinement(v: Boolean) where v = true or 0 < x) -> Boolean\n  return b or positive(x)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert_eq!(
         diagnostics
@@ -9509,13 +9517,13 @@ fn short_circuit_facts() {
 fn preprocessing_facts_survive_a_small_proof_budget() {
     for attribute in ["", "@proofSteps(1)\n"] {
         let source = format!(
-            "function need(n: Integer{{v | 0 < v}}) -> Unit
+            "function need(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
-function one() -> Integer{{v | v = 1}}
+function one() -> refinement(v: Integer) where v = 1
   1
 end function
-{attribute}function f(x: Integer, b: Boolean{{v | v = true and 0 < x}}) -> Unit
+{attribute}function f(x: Integer, b: refinement(v: Boolean) where v = true and 0 < x) -> Unit
   bind y <- 1
   bind xs <- [1, one()]
   need(n: y)
@@ -9571,7 +9579,7 @@ fn if_return_on_unrefined_condition_adds_no_fact_to_rest() {
     // 条件 `b` の型は篩の無い `Boolean` なので、偽の枝の事実が無く（Lean の `branchFacts`
     // は篩の無い型から事実を作らない）、`if … return` の後の文へ渡す事実も無い。
     // `needFalse` の位置に `b = false` の事実は無い。
-    let source = "function needFalse(b: Boolean{v | v = false}) -> Unit\n  ()\nend function\nfunction f(b: Boolean) -> Unit\n  if b then\n    return ()\n  end if\n  needFalse(b)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function needFalse(b: refinement(v: Boolean) where v = false) -> Unit\n  ()\nend function\nfunction f(b: Boolean) -> Unit\n  if b then\n    return ()\n  end if\n  needFalse(b)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics
@@ -9599,15 +9607,15 @@ fn if_return_on_unrefined_condition_adds_no_fact_to_rest() {
 fn if_return_passes_false_fact_to_rest() {
     // 真の枝が `return` で終わる else の無い if は、偽の枝の事実を後ろの文へ渡す
     // （Lean の `E_IfOnlyFacts`・`B_SeqFacts`）。終わらない枝の後ろには渡さない。
-    let accepted = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction g(x: Integer) -> Unit\n  if x <= 0 then\n    return ()\n  end if\n  needPositive(n: x)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let accepted = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction g(x: Integer) -> Unit\n  if x <= 0 then\n    return ()\n  end if\n  needPositive(n: x)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", accepted)], false);
     assert!(diagnostics.is_empty(), "{diagnostics:#?}");
     assert_eq!(
         out.exit_return_types.iter().count(),
         1,
-        "the return carries Unit{{u | q}}"
+        "the return carries refinement(u: Unit) where q"
     );
-    let rejected = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction log(x: Integer) -> Unit\n  ()\nend function\nfunction g2(x: Integer) -> Unit\n  if x <= 0 then\n    log(x)\n  end if\n  needPositive(n: x)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let rejected = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction log(x: Integer) -> Unit\n  ()\nend function\nfunction g2(x: Integer) -> Unit\n  if x <= 0 then\n    log(x)\n  end if\n  needPositive(n: x)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -9623,7 +9631,7 @@ fn exiting_branch_forms_pass_false_facts_to_rest() {
     // 真の枝の終わりの文を辿って全ての経路が `return` に着く形（入れ子の if・else、
     // 全ての腕が抜ける match）、`or` の条件（両辺の偽の事実の連言）、最後の else の無い
     // `else if` の連なり（各条件の偽の事実の連言）は、事実を後ろの文へ渡す。
-    let head = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
+    let head = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\n";
     let tail = "function main() -> Unit\n  ()\nend function";
     let accepted = [
         (
@@ -9654,7 +9662,7 @@ fn exiting_branch_forms_pass_false_facts_to_rest() {
         assert_eq!(
             out.exit_return_types.iter().count(),
             returns,
-            "{name}: each exiting return (and the match) carries Unit{{u | q}}"
+            "{name}: each exiting return (and the match) carries refinement(u: Unit) where q"
         );
     }
     // 終わらない経路が残る形は事実を渡さない。
@@ -9691,7 +9699,7 @@ fn exit_or_fact_uses_the_propositional_search() {
     // 事実の連言なので、Lean の推論の自前の探索（連言を分け、前提にそのまま在る項を示す）が
     // 葉の数に比例する手数で示す。照会を本体の上限の中で示せなければ事実を渡さず、交換の
     // `return` の型も書かない（Lean の `E_IfOnly` への戻り）。事実を使わない後ろの文は受理を変えない。
-    let head = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
+    let head = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\n";
     let tail = "function main() -> Unit\n  ()\nend function";
     let body = |attribute: &str, argument: &str| {
         format!(
@@ -9721,10 +9729,10 @@ fn exit_or_fact_uses_the_propositional_search() {
 #[test]
 fn lambda_return_if_reads_annotated_result() {
     // 結果型を注釈したラムダの `return` の if は、注釈の型を枝の期待型にする（Lean の `E_Lam`）。
-    let accepted = "function f() -> Integer\n  bind g <- lambda(y: Integer) -> Integer{v | 0 <= v}\n    return if y >= 0 then y else 0 end if\n  end lambda\n  return g(y: 1)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let accepted = "function f() -> Integer\n  bind g <- lambda(y: Integer) -> refinement(v: Integer) where 0 <= v\n    return if y >= 0 then y else 0 end if\n  end lambda\n  return g(y: 1)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", accepted)], false);
     assert!(diagnostics.is_empty(), "{diagnostics:#?}");
-    let rejected = "function f() -> Integer\n  bind g <- lambda(y: Integer) -> Integer{v | 0 <= v}\n    return if y >= 0 then y else 0 - 1 end if\n  end lambda\n  return g(y: 1)\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let rejected = "function f() -> Integer\n  bind g <- lambda(y: Integer) -> refinement(v: Integer) where 0 <= v\n    return if y >= 0 then y else 0 - 1 end if\n  end lambda\n  return g(y: 1)\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -9739,7 +9747,7 @@ fn handled_failure_keeps_raised_refinement() {
     // handle の失敗の型は本体の raise の失敗の型と同じ層を読み、節の値に篩が残る。
     let source = |bound: u32| {
         format!(
-            "import Benitoite.Unofficial.Failure\nfunction need(n: Integer{{v | {bound} < v}}) -> Unit\n  ()\nend function\nfunction f(p: Integer{{v | 0 < v}}) -> Unit\n  return handle Failure.raise(error: p) with\n    case Failure.raise(error) -> need(n: error)\n  end handle\nend function\nfunction main() -> Unit\n  ()\nend function"
+            "import Benitoite.Unofficial.Failure\nfunction need(n: refinement(v: Integer) where {bound} < v) -> Unit\n  ()\nend function\nfunction f(p: refinement(v: Integer) where 0 < v) -> Unit\n  return handle Failure.raise(error: p) with\n    case Failure.raise(error) -> need(n: error)\n  end handle\nend function\nfunction main() -> Unit\n  ()\nend function"
         )
     };
     let accepted = source(0);
@@ -9759,7 +9767,7 @@ fn handled_failure_keeps_raised_refinement() {
 fn match_on_local_relates_slot_to_variable() {
     // 局所の変数を照合する match は、腕の欄の事実を元の変数の事実へ写す（Lean の `.matchE` の
     // `bindValue .related`）。
-    let accepted = "record Box\n  value: Integer\nend record\nfunction unbox(b: Box) -> Integer{v | v = Box.value(b)}\n  return match b with\n    case Box(value: v) -> v\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let accepted = "record Box\n  value: Integer\nend record\nfunction unbox(b: Box) -> refinement(v: Integer) where v = Box.value(b)\n  return match b with\n    case Box(value: v) -> v\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", accepted)], false);
     assert!(diagnostics.is_empty(), "{diagnostics:#?}");
 }
@@ -9773,7 +9781,7 @@ fn return_uses_branch_facts() {
     // 事実の届かない位置（別の枝、枝の外、腕の関係の無い match）では受理しない。
     let pair = "record Pair\n a: Integer\n b: Integer\nend record\n";
     let accepted = format!(
-        "{pair}function if_true(x: Integer) -> Integer{{v | 0 < v}}\n  if 0 < x then\n    return x\n  else\n    return 1\n  end if\nend function\nfunction else_if_true(x: Integer) -> Integer{{v | 0 < v}}\n  if x < 0 then\n    return 1\n  else if 0 < x then\n    return x\n  else\n    return 1\n  end if\nend function\nfunction guard_true(x: Integer) -> Integer{{v | 0 < v}}\n  match x with\n  case _ if 0 < x ->\n    return x\n  case _ ->\n    return 1\n  end match\nend function\nfunction and_true(x: Integer) -> Integer{{v | 0 < v}}\n  if (0 < x) and (block return x end block) then\n    return 1\n  else\n    return 1\n  end if\nend function\nfunction or_true(x: Integer) -> Integer{{v | 0 < v}}\n  if (x <= 0) or (block return x end block) then\n    return 1\n  else\n    return 1\n  end if\nend function\nfunction arm_field(p: Pair{{v | 0 < Pair.a(v)}}) -> Integer{{v | 0 < v}}\n  match p with\n  case Pair(a: x, b: _) ->\n    return x\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "{pair}function if_true(x: Integer) -> refinement(v: Integer) where 0 < v\n  if 0 < x then\n    return x\n  else\n    return 1\n  end if\nend function\nfunction else_if_true(x: Integer) -> refinement(v: Integer) where 0 < v\n  if x < 0 then\n    return 1\n  else if 0 < x then\n    return x\n  else\n    return 1\n  end if\nend function\nfunction guard_true(x: Integer) -> refinement(v: Integer) where 0 < v\n  match x with\n  case _ if 0 < x ->\n    return x\n  case _ ->\n    return 1\n  end match\nend function\nfunction and_true(x: Integer) -> refinement(v: Integer) where 0 < v\n  if (0 < x) and (block return x end block) then\n    return 1\n  else\n    return 1\n  end if\nend function\nfunction or_true(x: Integer) -> refinement(v: Integer) where 0 < v\n  if (x <= 0) or (block return x end block) then\n    return 1\n  else\n    return 1\n  end if\nend function\nfunction arm_field(p: refinement(v: Pair) where 0 < Pair.a(v)) -> refinement(v: Integer) where 0 < v\n  match p with\n  case Pair(a: x, b: _) ->\n    return x\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", accepted.as_str())], false);
     assert!(
@@ -9790,16 +9798,16 @@ fn return_uses_branch_facts() {
     // 事実は枝・腕の外へ残らない（`B_Seq` と `HasArmsQ`）。どの行も `return` の
     // 値の位置の E0474 一つだけを出す。
     let else_branch = String::from(
-        "function f(x: Integer) -> Integer{v | 0 < v}\n  if 0 < x then\n    return 1\n  else\n    return x\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "function f(x: Integer) -> refinement(v: Integer) where 0 < v\n  if 0 < x then\n    return 1\n  else\n    return x\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function",
     );
     let after_branch = String::from(
-        "function f(x: Integer) -> Integer{v | 0 < v}\n  if 0 < x then\n    return 1\n  end if\n  return x\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "function f(x: Integer) -> refinement(v: Integer) where 0 < v\n  if 0 < x then\n    return 1\n  end if\n  return x\nend function\nfunction main() -> Unit\n  ()\nend function",
     );
     let or_right = String::from(
-        "function f(x: Integer) -> Integer{v | 0 < v}\n  if (x < 0) or (block return x end block) then\n    return 1\n  else\n    return 1\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "function f(x: Integer) -> refinement(v: Integer) where 0 < v\n  if (x < 0) or (block return x end block) then\n    return 1\n  else\n    return 1\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function",
     );
     let unrefined_arm = format!(
-        "{pair}function f(p: Pair) -> Integer{{v | 0 < v}}\n  match p with\n  case Pair(a: x, b: _) ->\n    return x\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "{pair}function f(p: Pair) -> refinement(v: Integer) where 0 < v\n  match p with\n  case Pair(a: x, b: _) ->\n    return x\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     for (name, source) in [
         ("else branch", else_branch),
@@ -9828,7 +9836,7 @@ fn bool_layers_follow_lean() {
     // `S.LetBindingCases.bool_layers`・`guard_layers` に当たる形。篩付きの Bool の
     // 別名の後の真偽の枝、入れ子の別名、一層と入れ子の guard を受理する。事実は
     // `Ty.refinementPredicates` の内側の層（`0 < x`）から作る。
-    let source = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction alias_condition(x: Integer, b: Boolean{v | 0 < x}) -> Unit\n  bind c <- b\n  if c then\n    needPositive(n: x)\n  else\n    needPositive(n: x)\n  end if\nend function\nfunction annotated_alias(x: Integer, b: Boolean{v | 0 < x}) -> Unit\n  bind c: Boolean{v | 0 < x} <- b\n  if c then\n    needPositive(n: x)\n  end if\nend function\nfunction nested_alias(x: Integer, b: Boolean{v | 0 < x}) -> Unit\n  bind c <- b\n  bind d <- c\n  if d then\n    needPositive(n: x)\n  end if\nend function\nfunction guard_one(x: Integer, b: Boolean{v | 0 < x}) -> Unit\n  match 0 with\n  case _ if b ->\n    needPositive(n: x)\n  case _ ->\n    ()\n  end match\nend function\nfunction guard_nested(x: Integer, b: Boolean{v | 0 < x}) -> Unit\n  bind c <- b\n  match 0 with\n  case _ if c ->\n    needPositive(n: x)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction alias_condition(x: Integer, b: refinement(v: Boolean) where 0 < x) -> Unit\n  bind c <- b\n  if c then\n    needPositive(n: x)\n  else\n    needPositive(n: x)\n  end if\nend function\nfunction annotated_alias(x: Integer, b: refinement(v: Boolean) where 0 < x) -> Unit\n  bind c: refinement(v: Boolean) where 0 < x <- b\n  if c then\n    needPositive(n: x)\n  end if\nend function\nfunction nested_alias(x: Integer, b: refinement(v: Boolean) where 0 < x) -> Unit\n  bind c <- b\n  bind d <- c\n  if d then\n    needPositive(n: x)\n  end if\nend function\nfunction guard_one(x: Integer, b: refinement(v: Boolean) where 0 < x) -> Unit\n  match 0 with\n  case _ if b ->\n    needPositive(n: x)\n  case _ ->\n    ()\n  end match\nend function\nfunction guard_nested(x: Integer, b: refinement(v: Boolean) where 0 < x) -> Unit\n  bind c <- b\n  match 0 with\n  case _ if c ->\n    needPositive(n: x)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -9849,7 +9857,7 @@ fn predicate_function_fact_follows_lean() {
     // 閉じない。処理系もこの事実を型付けの根拠にせず、両方の枝を E0474 で断る。
     // （処理系の完全な探索はこの形を閉じるが、Lean の検査器で照らせる証明書を
     // 確かめていないので受理に使わない。）
-    let source = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction conditional(x: Integer, b: Boolean{v | (v = true and 0 < x) or (v = false and not(0 < x))}) -> Unit\n  if b then\n    needPositive(n: x)\n  else\n    needPositive(n: x)\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction conditional(x: Integer, b: refinement(v: Boolean) where (v = true and 0 < x) or (v = false and not(0 < x))) -> Unit\n  if b then\n    needPositive(n: x)\n  else\n    needPositive(n: x)\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert_eq!(
         diagnostics
@@ -9884,7 +9892,7 @@ fn false_branch_facts_keep_negation_forms() {
     // 偽の枝では `not` を外した `a = b` になる。文字列の `=` の偽の枝は `not (a = b)` である。
     // Lean の `CheckStructural.openFact` の `#guard` と同じ形である。
     // 最後の偽の枝の呼出しの照会の文脈に、二つの偽の枝の事実が並ぶ。
-    let source = "function needZero(n: Integer{v | v = 0}) -> Unit\n  ()\nend function\nfunction f(y: Integer, s: String, t: String) -> Unit\n  if y <> 0 then\n    ()\n  else if s = t then\n    ()\n  else\n    needZero(n: y)\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function needZero(n: refinement(v: Integer) where v = 0) -> Unit\n  ()\nend function\nfunction f(y: Integer, s: String, t: String) -> Unit\n  if y <> 0 then\n    ()\n  else if s = t then\n    ()\n  else\n    needZero(n: y)\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -9918,11 +9926,11 @@ fn false_branch_facts_keep_negation_forms() {
 #[test]
 fn comparison_condition_gives_branch_fact() {
     // Lean の 比較・算術の型付けの大小比較の結果は
-    // `Boolean{v | v = true iff p}`（`predicateIff (boolCond self true) p`）である。
+    // `refinement(v: Boolean) where v = true iff p`（`predicateIff (boolCond self true) p`）である。
     // `S/CheckInfer.lean` の `branchFacts` はこの層を値で開き、極性で簡約した
     // 事実を置く（`CheckStructural.openFact`）。真の枝は `p`、偽の枝は `not p` である。
     // Lean の `integer_true_branch`・`integer_false_branch` と同じ形を確かめる。
-    let need = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
+    let need = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\n";
     let accepted = format!(
         "{need}function f(x: Integer) -> Unit\n  if x > 0 then\n    needPositive(n: x)\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
@@ -9978,7 +9986,7 @@ fn evaluated_argument_and_branch_call_keep_their_contexts() {
     use crate::typeck::context::{Body, SlotKeep};
     use std::collections::HashSet;
     // 評価する引数 `j: n + 1` を併せ持つ結果の位置の呼出し。
-    let evaluated = "record Box\n  value: Integer\nend record\nfunction f(b: Box, k: Integer, j: Integer) -> Integer{r | r = k}\n  return k\nend function\nfunction g(n: Integer{v | v > 1}) -> Integer{r | r > 0}\n  return f(b: Box(value: 1), k: n, j: n + 1)\nend function\nfunction main() -> Unit\n  bind _ <- g(n: 5)\n  return ()\nend function";
+    let evaluated = "record Box\n  value: Integer\nend record\nfunction f(b: Box, k: Integer, j: Integer) -> refinement(r: Integer) where r = k\n  return k\nend function\nfunction g(n: refinement(v: Integer) where v > 1) -> refinement(r: Integer) where r > 0\n  return f(b: Box(value: 1), k: n, j: n + 1)\nend function\nfunction main() -> Unit\n  bind _ <- g(n: 5)\n  return ()\nend function";
     let out = accepted(evaluated);
     let returns = obligations_with_reason(&out, &ReasonKind::Return);
     assert!(
@@ -9992,7 +10000,7 @@ fn evaluated_argument_and_branch_call_keep_their_contexts() {
 
     // 期待型の下の if の枝の末尾の呼出し。枝の義務の文脈に `Box` の引数と
     // 枝の事実が残る。
-    let branch_source = "record Box\n  value: Integer\nend record\nfunction f(b: Box, k: Integer) -> Integer{r | r = k}\n  return k\nend function\nfunction g(n: Integer) -> Integer{r | r > 0}\n  return if n > 0 then f(b: Box(value: 1), k: n) else 1 end if\nend function\nfunction main() -> Unit\n  bind _ <- g(n: 5)\n  return ()\nend function";
+    let branch_source = "record Box\n  value: Integer\nend record\nfunction f(b: Box, k: Integer) -> refinement(r: Integer) where r = k\n  return k\nend function\nfunction g(n: Integer) -> refinement(r: Integer) where r > 0\n  return if n > 0 then f(b: Box(value: 1), k: n) else 1 end if\nend function\nfunction main() -> Unit\n  bind _ <- g(n: 5)\n  return ()\nend function";
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", branch_source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -10017,7 +10025,7 @@ fn evaluated_argument_and_branch_call_keep_their_contexts() {
     );
 
     // 前条件の照会では、主語であるスロット自身の `Arg` の節を残さない。
-    let own_source = "record Big\n  f0: Integer\n  f1: Integer\nend record\nfunction use(b: Big{v | Big.f0(v) = Big.f1(v)}) -> Integer\n  return Big.f0(b)\nend function\nfunction f(s: Integer) -> Integer\n  return use(b: Big(f0: s, f1: s))\nend function\nfunction main() -> Unit\n  bind _ <- f(s: 5)\n  return ()\nend function";
+    let own_source = "record Big\n  f0: Integer\n  f1: Integer\nend record\nfunction use(b: refinement(v: Big) where Big.f0(v) = Big.f1(v)) -> Integer\n  return Big.f0(b)\nend function\nfunction f(s: Integer) -> Integer\n  return use(b: Big(f0: s, f1: s))\nend function\nfunction main() -> Unit\n  bind _ <- f(s: 5)\n  return ()\nend function";
     let out = accepted(own_source);
     let arguments = obligations_with_reason(&out, &ReasonKind::CallArg { index: 1 });
     let outcome = arguments
@@ -10084,7 +10092,7 @@ fn evaluated_argument_and_branch_call_keep_their_contexts() {
 
     // ラムダの本体の義務へは、外側の呼び出しの評価する引数を持ち込まない
     // （持ち主の条件）。この形は E0474 のままである。
-    let lambda_source = "record Box\n  value: Integer\nend record\nfunction chk(x: Integer) -> Integer{r | r = x and x > 0}\n  return chk(x: x)\nend function\nfunction f7(b: Box, j: Integer, h: function() -> Integer{r | r > 0}) -> Integer\n  return h()\nend function\nfunction g(n: Integer) -> Integer\n  return f7(b: Box(value: 1), j: chk(x: n), h: lambda() -> Integer{r | r > 0}\n    return n\n  end lambda)\nend function\nfunction main() -> Unit\n  bind _ <- g(n: 5)\n  return ()\nend function";
+    let lambda_source = "record Box\n  value: Integer\nend record\nfunction chk(x: Integer) -> refinement(r: Integer) where r = x and x > 0\n  return chk(x: x)\nend function\nfunction f7(b: Box, j: Integer, h: function() -> refinement(r: Integer) where r > 0) -> Integer\n  return h()\nend function\nfunction g(n: Integer) -> Integer\n  return f7(b: Box(value: 1), j: chk(x: n), h: lambda() -> refinement(r: Integer) where r > 0\n    return n\n  end lambda)\nend function\nfunction main() -> Unit\n  bind _ <- g(n: 5)\n  return ()\nend function";
     let (_, _, out, diagnostics) = check_files(&[("main.bnt", lambda_source)], false);
     assert!(
         diagnostics
@@ -10153,7 +10161,7 @@ fn branch_fact_premise_order_follows_phi() {
     // Φ の順である。else if の内側の枝では外側の偽の事実が内側の真の事実より
     // 前にあり、guard の事実は腕の事実より前にある。
     use crate::typeck::refine_query::{QueryShape, leaf_query};
-    let need = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
+    let need = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\n";
     let else_if = format!(
         "{need}function g(x: Integer, y: Integer) -> Unit\n  if x > 0 then\n    ()\n  else if y > 0 then\n    needPositive(n: y)\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
@@ -10210,7 +10218,7 @@ fn branch_fact_premise_order_follows_phi() {
     );
 
     // guard の事実は腕の事実より前にある。
-    let guard_source = "function need(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction g(x: Integer, y: Integer) -> Integer\n  return match y with\n    case 0 if x > 0 -> need(n: x)\n    case _ -> 1\n  end match\nend function\nfunction main() -> Unit\n  bind _ <- g(x: 5, y: 0)\n  return ()\nend function";
+    let guard_source = "function need(n: refinement(v: Integer) where 0 < v) -> Integer\n  return n\nend function\nfunction g(x: Integer, y: Integer) -> Integer\n  return match y with\n    case 0 if x > 0 -> need(n: x)\n    case _ -> 1\n  end match\nend function\nfunction main() -> Unit\n  bind _ <- g(x: 5, y: 0)\n  return ()\nend function";
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", guard_source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -10265,7 +10273,7 @@ fn arithmetic_result_relation_follows_lean() {
     // （Lean の `old_and_precise_programs`・`integer_actual_stop`。実際に走ると
     // IntegerOverflow で止まる）。停止を型で排除したのではないことを、この行と
     // 下の拒否の行で区別する。
-    let source = "function add_one(x: Integer) -> Unit\n  bind y: Integer{v | x < v} <- x + 1\n  ()\nend function\nfunction sub_one(x: Integer) -> Unit\n  bind y: Integer{v | v < x} <- x - 1\n  ()\nend function\nfunction negate(x: Integer) -> Unit\n  bind y: Integer{v | v = -x} <- -x\n  ()\nend function\nfunction overflow(x: Integer8) -> Unit\n  bind y: Integer8{v | x < v} <- x + 1s8\n  ()\nend function\nfunction max_add() -> Unit\n  bind y: Integer8{v | 127s8 < v} <- 127s8 + 1s8\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function add_one(x: Integer) -> Unit\n  bind y: refinement(v: Integer) where x < v <- x + 1\n  ()\nend function\nfunction sub_one(x: Integer) -> Unit\n  bind y: refinement(v: Integer) where v < x <- x - 1\n  ()\nend function\nfunction negate(x: Integer) -> Unit\n  bind y: refinement(v: Integer) where v = -x <- -x\n  ()\nend function\nfunction overflow(x: Integer8) -> Unit\n  bind y: refinement(v: Integer8) where x < v <- x + 1s8\n  ()\nend function\nfunction max_add() -> Unit\n  bind y: refinement(v: Integer8) where 127s8 < v <- 127s8 + 1s8\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -10282,7 +10290,7 @@ fn arithmetic_result_relation_follows_lean() {
     );
 
     // 表の拒否の行: 減算の関係は `v = x - 1` なので、`x < v` は成り立たない。
-    let rejected = "function f(x: Integer) -> Unit\n  bind y: Integer{v | x < v} <- x - 1\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let rejected = "function f(x: Integer) -> Unit\n  bind y: refinement(v: Integer) where x < v <- x - 1\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -10301,11 +10309,11 @@ fn arithmetic_result_relation_follows_lean() {
 #[test]
 fn float_comparison_follows_lean() {
     // Lean の Float 二幅の比較は IEEE の比較であり、結果は
-    // `Boolean{v | v = true iff compare sort op x 0}` である。偽の枝は比較の否定で
+    // `refinement(v: Boolean) where v = true iff compare sort op x 0` である。偽の枝は比較の否定で
     // あり、NaN を除かないので `x <= 0` へ強めない（Lean の `float_false_branches`）。
     // 値の文脈で事実を使う行にする（呼び出しの引数の値の関係は Float の
     // 六分類を含み、この試験の対象ではない）。
-    let accepted = "function f(x: Float) -> Unit\n  if x > 0.0 then\n    bind y: Float{v | v > 0.0} <- x\n    ()\n  else\n    bind y: Float{v | not(v > 0.0)} <- x\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let accepted = "function f(x: Float) -> Unit\n  if x > 0.0 then\n    bind y: refinement(v: Float) where v > 0.0 <- x\n    ()\n  else\n    bind y: refinement(v: Float) where not(v > 0.0) <- x\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", accepted)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -10314,7 +10322,7 @@ fn float_comparison_follows_lean() {
 
     // NaN の行: NaN は `x > 0.0` を偽にするが `x <= 0.0` も偽にする。
     // 偽の枝の事実（比較の否定 `not (x > 0.0)`）から `x <= 0.0` は出ない（E0474）。
-    let rejected = "function f(x: Float) -> Unit\n  if x > 0.0 then\n    ()\n  else\n    bind y: Float{v | v <= 0.0} <- x\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let rejected = "function f(x: Float) -> Unit\n  if x > 0.0 then\n    ()\n  else\n    bind y: refinement(v: Float) where v <= 0.0 <- x\n    ()\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -10360,17 +10368,17 @@ fn list_element_join_follows_lean() {
         ),
         (
             "inferred mixed list",
-            "function f(n: Integer{v | 0 < v}) -> Unit\n  bind xs <- [n, 0]\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function f(n: refinement(v: Integer) where 0 < v) -> Unit\n  bind xs <- [n, 0]\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function",
             false,
         ),
         (
             "annotated positive list",
-            "function f(n: Integer{v | 0 < v}) -> Unit\n  bind xs: List[Integer{v | 0 < v}] <- [n, 1]\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function f(n: refinement(v: Integer) where 0 < v) -> Unit\n  bind xs: List[refinement(v: Integer) where 0 < v] <- [n, 1]\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function",
             false,
         ),
         (
             "annotated mixed list",
-            "function f(n: Integer{v | 0 < v}) -> Unit\n  bind xs: List[Integer{v | 0 < v}] <- [n, 0]\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function f(n: refinement(v: Integer) where 0 < v) -> Unit\n  bind xs: List[refinement(v: Integer) where 0 < v] <- [n, 0]\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function",
             true,
         ),
     ];
@@ -10623,10 +10631,10 @@ fn match_arm_facts_follow_lean() {
     // 行 5（呼び出しの結果を直接照合する対象）: `.matchE` は対象を新しい値の
     // スロットへ束縛する。事実は `ArgSlot { call: match, index: 0 }` を読み、
     // 外側の局所は読まない。
-    let need = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
+    let need = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\n";
     let pair = "record Pair\n a: Integer\n b: Integer\nend record\n";
     let accepted = format!(
-        "{pair}{need}function ok(p: Pair{{v | 0 < Pair.a(v)}}) -> Unit\n  match p with\n  case Pair(a: xpair, b: _) ->\n    needPositive(n: xpair)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "{pair}{need}function ok(p: refinement(v: Pair) where 0 < Pair.a(v)) -> Unit\n  match p with\n  case Pair(a: xpair, b: _) ->\n    needPositive(n: xpair)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", accepted.as_str())], false);
     assert!(
@@ -10666,7 +10674,7 @@ fn match_arm_facts_follow_lean() {
 
     let color_decl = "data Color\n Red\n Blue\nend data\n";
     let excluded = format!(
-        "{color_decl}{need}function f(c: Color{{v | Color.isRed(v)}}) -> Unit\n  match c with\n  case Color.Red ->\n    needPositive(n: 101)\n  case Color.Blue ->\n    needPositive(n: 102)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "{color_decl}{need}function f(c: refinement(v: Color) where Color.isRed(v)) -> Unit\n  match c with\n  case Color.Red ->\n    needPositive(n: 101)\n  case Color.Blue ->\n    needPositive(n: 102)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", excluded.as_str())], false);
     assert!(
@@ -10733,7 +10741,7 @@ fn match_arm_facts_follow_lean() {
     // ガードのある腕の否定は後の腕へ足さない（`HasArmsQ.guarded` は `rest` に
     // `Φ` をそのまま渡す）。
     let guarded = format!(
-        "{color_decl}{need}function f(c: Color{{v | Color.isRed(v)}}, b: Boolean) -> Unit\n  match c with\n  case Color.Red if b ->\n    needPositive(n: 101)\n  case Color.Blue ->\n    needPositive(n: 102)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "{color_decl}{need}function f(c: refinement(v: Color) where Color.isRed(v), b: Boolean) -> Unit\n  match c with\n  case Color.Red if b ->\n    needPositive(n: 101)\n  case Color.Blue ->\n    needPositive(n: 102)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, resolved, out, _) = check_files(&[("main.bnt", guarded.as_str())], false);
     let color_ty = type_binding(&resolved, "Color");
@@ -10762,9 +10770,9 @@ fn match_arm_facts_follow_lean() {
 
     // 前の腕の除外と対象の型の篩が矛盾する腕（Lean の `HasArmsQ.plain` の
     // `excludedTests` と `E_Match` の対象の型の事実、`Entails.false_elim`）。
-    // 対象の型が `Color{v | Color.isRed(v)}` なので、`case Color.Red` の後の
+    // 対象の型が `refinement(v: Color) where Color.isRed(v)` なので、`case Color.Red` の後の
     // `case _` の腕は矛盾した文脈を持ち、`0 < -1` を導ける。
-    let excluded_accept = "data Color\n Red\n Blue\nend data\nfunction needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(c: Color{v | Color.isRed(v)}) -> Unit\n  match c with\n  case Color.Red ->\n    ()\n  case _ ->\n    needPositive(n: -1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let excluded_accept = "data Color\n Red\n Blue\nend data\nfunction needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction f(c: refinement(v: Color) where Color.isRed(v)) -> Unit\n  match c with\n  case Color.Red ->\n    ()\n  case _ ->\n    needPositive(n: -1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", excluded_accept)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -10772,7 +10780,7 @@ fn match_arm_facts_follow_lean() {
     );
     // ガードのある腕は後の腕を除外しない（`HasArmsQ.guarded` の `rest` は `Φ` の
     // まま）。同じ本体は E0474 になる。
-    let guarded_reject = "data Color\n Red\n Blue\nend data\nfunction needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(c: Color{v | Color.isRed(v)}, b: Boolean) -> Unit\n  match c with\n  case Color.Red if b ->\n    ()\n  case _ ->\n    needPositive(n: -1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let guarded_reject = "data Color\n Red\n Blue\nend data\nfunction needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction f(c: refinement(v: Color) where Color.isRed(v), b: Boolean) -> Unit\n  match c with\n  case Color.Red if b ->\n    ()\n  case _ ->\n    needPositive(n: -1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", guarded_reject)], false);
     assert!(
         diagnostics
@@ -10783,7 +10791,7 @@ fn match_arm_facts_follow_lean() {
 
     // ガードの `q.open true`。
     let guard = format!(
-        "{need}function f(x: Integer, b: Boolean{{v | 0 < x}}) -> Unit\n  match 0 with\n  case _ if b ->\n    needPositive(n: x)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "{need}function f(x: Integer, b: refinement(v: Boolean) where 0 < x) -> Unit\n  match 0 with\n  case _ if b ->\n    needPositive(n: x)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", guard.as_str())], false);
     assert!(
@@ -10799,7 +10807,7 @@ fn match_arm_facts_follow_lean() {
     // 呼び出しの結果を直接照合する対象。事実は対象のスロットだけを読み、
     // 外側の局所 `x` を対象の値と同一視しない。
     let call_source = format!(
-        "{need}function flag(x: Integer{{v | 0 < v}}) -> Boolean{{v | 0 < x}}\n  return true\nend function\nfunction f(x: Integer{{v | 0 < v}}) -> Unit\n  match flag(x) with\n  case true ->\n    needPositive(n: x)\n  case false ->\n    needPositive(n: x)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "{need}function flag(x: refinement(v: Integer) where 0 < v) -> refinement(v: Boolean) where 0 < x\n  return true\nend function\nfunction f(x: refinement(v: Integer) where 0 < v) -> Unit\n  match flag(x) with\n  case true ->\n    needPositive(n: x)\n  case false ->\n    needPositive(n: x)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", call_source.as_str())], false);
     assert!(
@@ -10835,7 +10843,7 @@ fn match_arm_facts_follow_lean() {
     // 外側の局所との同一性を使わないこと（Lean の `.matchE` の腕の番号 0 は
     // 照合する値である）。`x` を `false` として返す位置は証明できない。
     let outer = format!(
-        "{need}function needFalse(b: Boolean{{v | v = false}}) -> Unit\n  ()\nend function\nfunction f(x: Boolean) -> Unit\n  match x with\n  case true ->\n    ()\n  case _ ->\n    needFalse(b: x)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "{need}function needFalse(b: refinement(v: Boolean) where v = false) -> Unit\n  ()\nend function\nfunction f(x: Boolean) -> Unit\n  match x with\n  case true ->\n    ()\n  case _ ->\n    needFalse(b: x)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", outer.as_str())], false);
     assert!(
@@ -10853,11 +10861,11 @@ fn field_relations_follow_lean() {
     // 関係の形が変わり、Float は比較の等号だけを前提にしない（NaN と ±0 の
     // 分類の同値を連言する）。複数の選択肢を持つパターンには欄の関係を作らない
     // （`inferFieldLinks` は `alts = [alt]` のときだけ作る）。
-    let need = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
+    let need = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\n";
 
     // 整数の等号（`L/FieldRelationSyntax.lean` の `fieldRelation .integer .. none`）。
     let integer = format!(
-        "record RInt\n value: Integer\nend record\n{need}function f(p: RInt{{v | 0 < RInt.value(v)}}) -> Unit\n  match p with\n  case RInt(value: vint) ->\n    needPositive(n: 1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "record RInt\n value: Integer\nend record\n{need}function f(p: refinement(v: RInt) where 0 < RInt.value(v)) -> Unit\n  match p with\n  case RInt(value: vint) ->\n    needPositive(n: 1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", integer.as_str())], false);
     assert!(
@@ -10891,7 +10899,7 @@ fn field_relations_follow_lean() {
 
     // Character は比較の等号と `characterCode` の測度の等号（`fieldRelation .character`）。
     let character = format!(
-        "record RChar\n value: Character\nend record\n{need}function f(p: RChar{{v | 'a' <= RChar.value(v)}}) -> Unit\n  match p with\n  case RChar(value: vchar) ->\n    needPositive(n: 1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "record RChar\n value: Character\nend record\n{need}function f(p: refinement(v: RChar) where 'a' <= RChar.value(v)) -> Unit\n  match p with\n  case RChar(value: vchar) ->\n    needPositive(n: 1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", character.as_str())], false);
     assert!(
@@ -10934,7 +10942,7 @@ fn field_relations_follow_lean() {
     // あること）で落ちる。Lean の `floatFieldRelation` は NaN を等号の側にだけ
     // 入れ、分類の同値を別に要求する。
     let float = format!(
-        "record RFloat\n value: Float\nend record\n{need}function f(p: RFloat{{v | RFloat.value(v) = RFloat.value(v)}}) -> Unit\n  match p with\n  case RFloat(value: vfloat) ->\n    needPositive(n: 1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "record RFloat\n value: Float\nend record\n{need}function f(p: refinement(v: RFloat) where RFloat.value(v) = RFloat.value(v)) -> Unit\n  match p with\n  case RFloat(value: vfloat) ->\n    needPositive(n: 1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", float.as_str())], false);
     assert!(
@@ -11025,7 +11033,7 @@ fn field_relations_follow_lean() {
 
     // String は等号と byte 数・文字数の一致（`fieldRelation .string`）。
     let string = format!(
-        "record RString\n value: String\nend record\n{need}function f(p: RString{{v | RString.value(v) = \"\"}}) -> Unit\n  match p with\n  case RString(value: vstring) ->\n    needPositive(n: 1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "record RString\n value: String\nend record\n{need}function f(p: refinement(v: RString) where RString.value(v) = \"\") -> Unit\n  match p with\n  case RString(value: vstring) ->\n    needPositive(n: 1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", string.as_str())], false);
     assert!(
@@ -11091,7 +11099,7 @@ fn field_relations_follow_lean() {
         ),
     ] {
         let source = format!(
-            "record {name}\n value: {record_ty}\nend record\n{need}function f(p: {name}{{v | {refined}}}) -> Unit\n  match p with\n  case {name}(value: {local_name}) ->\n    needPositive(n: 1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
+            "record {name}\n value: {record_ty}\nend record\n{need}function f(p: refinement(v: {name}) where {refined}) -> Unit\n  match p with\n  case {name}(value: {local_name}) ->\n    needPositive(n: 1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
         );
         let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source.as_str())], false);
         assert!(
@@ -11116,7 +11124,7 @@ fn field_relations_follow_lean() {
     // data の欄は、宣言順の構成子ごとに判定の同値（`constructorFieldRelation`、
     // `FieldRelation.Valid` の `cs ≠ []`）。
     let data = format!(
-        "data Color\n Red\n Blue\nend data\nrecord RData\n n: Integer\n value: Color\nend record\n{need}function f(p: RData{{v | 0 < RData.n(v)}}) -> Unit\n  match p with\n  case RData(n: _, value: vdata) ->\n    needPositive(n: 1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "data Color\n Red\n Blue\nend data\nrecord RData\n n: Integer\n value: Color\nend record\n{need}function f(p: refinement(v: RData) where 0 < RData.n(v)) -> Unit\n  match p with\n  case RData(n: _, value: vdata) ->\n    needPositive(n: 1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", data.as_str())], false);
     assert!(
@@ -11161,7 +11169,7 @@ fn field_relations_follow_lean() {
     // 複数の選択肢を持つパターンには欄の関係を作らない（`inferFieldLinks` は
     // `alts = [alt]` のときだけ作る）。
     let alternatives = format!(
-        "data EitherI\n A(Integer)\n B(Integer)\nend data\n{need}function f(e: EitherI{{v | EitherI.isA(v)}}) -> Unit\n  match e with\n  case EitherI.A(xalt), EitherI.B(xalt) ->\n    needPositive(n: 1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
+        "data EitherI\n A(Integer)\n B(Integer)\nend data\n{need}function f(e: refinement(v: EitherI) where EitherI.isA(v)) -> Unit\n  match e with\n  case EitherI.A(xalt), EitherI.B(xalt) ->\n    needPositive(n: 1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function"
     );
     let (_, resolved, out, diagnostics) =
         check_files(&[("main.bnt", alternatives.as_str())], false);
@@ -11210,10 +11218,10 @@ record Outer[T]
   first: Inner[T]
   second: Integer
 end record
-function needPositive(n: Integer{v | 0 < v}) -> Unit
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
-function needNonempty[T](xs: List[T]{v | 0 < List.length(v)}) -> Unit
+function needNonempty[T](xs: refinement(v: List[T]) where 0 < List.length(v)) -> Unit
   ()
 end function
 "#;
@@ -11233,7 +11241,7 @@ end function
     ] {
         let source = format!(
             r#"{declarations}
-function f[T](limit: Integer{{v | 0 < v}}, p: Outer[T]{{v | {predicate}}}) -> Unit
+function f[T](limit: refinement(v: Integer) where 0 < v, p: refinement(v: Outer[T]) where {predicate}) -> Unit
   match p with
   case Outer(second: after, first: Inner(callback: callbackValue, opaque: token, tail: nestedItems, head: before)) ->
     needPositive(n: before)
@@ -11302,7 +11310,7 @@ end function"#
 
 #[test]
 fn field_links_stop_at_alternatives_and_list_patterns() {
-    let declarations = "record Boxed\n values: List[Integer]\n tag: Integer\nend record\nfunction needPositive(n: Integer{v | 0 < v}) -> Unit\n ()\nend function\n";
+    let declarations = "record Boxed\n values: List[Integer]\n tag: Integer\nend record\nfunction needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n ()\nend function\n";
     for (label, pattern, value, fallback, has_fact, expected) in [
         (
             "single record pattern",
@@ -11363,7 +11371,7 @@ fn field_links_stop_at_alternatives_and_list_patterns() {
             100_000
         };
         let source = format!(
-            "{declarations}@proofSteps({steps})\nfunction f(p: Boxed{{v | 0 < Boxed.tag(v)}}) -> Unit\n match p with\n case {pattern} ->\n  needPositive(n: {value})\n {fallback}\n end match\nend function\nfunction main() -> Unit\n ()\nend function"
+            "{declarations}@proofSteps({steps})\nfunction f(p: refinement(v: Boxed) where 0 < Boxed.tag(v)) -> Unit\n match p with\n case {pattern} ->\n  needPositive(n: {value})\n {fallback}\n end match\nend function\nfunction main() -> Unit\n ()\nend function"
         );
         let (_, _, out, diagnostics) = check_files(&[("main.bnt", &source)], false);
         assert_no_internal(&diagnostics);
@@ -11394,7 +11402,7 @@ fn field_links_require_an_observable_scrutinee() {
         ("0", true),
     ] {
         let source = format!(
-            "function needPositive(n: Integer{{v | 0 < v}}) -> Unit\n ()\nend function\nfunction f(callback: function(value: Integer) -> Integer) -> Unit\n match callback with\n case captured ->\n  needPositive(n: {value})\n end match\nend function\nfunction main() -> Unit\n ()\nend function"
+            "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n ()\nend function\nfunction f(callback: function(value: Integer) -> Integer) -> Unit\n match callback with\n case captured ->\n  needPositive(n: {value})\n end match\nend function\nfunction main() -> Unit\n ()\nend function"
         );
         let (_, _, out, diagnostics) = check_user_files(&[("main.bnt", &source)], false);
         assert_no_internal(&diagnostics);
@@ -11418,10 +11426,10 @@ record Guarded
   left: Integer
   right: Integer
 end record
-function needPositive(n: Integer{v | 0 < v}) -> Unit
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
-function guardPositive(n: Integer{v | 0 < v}, b: Boolean) -> Boolean
+function guardPositive(n: refinement(v: Integer) where 0 < v, b: Boolean) -> Boolean
   return b
 end function
 "#;
@@ -11456,7 +11464,7 @@ end function
     ] {
         let source = format!(
             r#"{declarations}
-function f(p: Guarded{{v | 0 < Guarded.left(v)}}, b: Boolean) -> Unit
+function f(p: refinement(v: Guarded) where 0 < Guarded.left(v), b: Boolean) -> Unit
   match p with
   case {first_pattern}{guard} ->
     {first_body}
@@ -11506,7 +11514,7 @@ end function"#
 fn handler_clause_parameters_enter_context() {
     // Lean の `HasClausesQ.cons` は節の引数を `sg.context Γ t ε` で値の文脈へ入れる。
     // 節の本体の義務は、その引数の型の篩を前提にできる。
-    let source = "effect Logger\n function emit(nl: Integer{v | 0 < v}) -> Unit\n function note(nk: Integer{v | 0 < v}) -> Unit\nend effect\nfunction needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction run() -> Unit uses Logger\n  handle\n    emit(1)\n  with\n  case emit(nl) ->\n    needPositive(n: nl)\n  case note(nk) ->\n    needPositive(n: nk)\n  end handle\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "effect Logger\n function emit(nl: refinement(v: Integer) where 0 < v) -> Unit\n function note(nk: refinement(v: Integer) where 0 < v) -> Unit\nend effect\nfunction needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction run() -> Unit uses Logger\n  handle\n    emit(1)\n  with\n  case emit(nl) ->\n    needPositive(n: nl)\n  case note(nk) ->\n    needPositive(n: nk)\n  end handle\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -11547,7 +11555,7 @@ fn handler_clause_parameters_enter_context() {
         );
     }
     // 拒否の行: 節の引数の篩は、その型の篩だけを前提にする。負の篩は導けない。
-    let rejected = "effect Logger\n function emit(nl: Integer{v | 0 < v}) -> Unit\nend effect\nfunction needNegative(n: Integer{v | v < 0}) -> Unit\n  ()\nend function\nfunction run() -> Unit uses Logger\n  handle\n    emit(1)\n  with\n  case emit(nl) ->\n    needNegative(n: nl)\n  end handle\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let rejected = "effect Logger\n function emit(nl: refinement(v: Integer) where 0 < v) -> Unit\nend effect\nfunction needNegative(n: refinement(v: Integer) where v < 0) -> Unit\n  ()\nend function\nfunction run() -> Unit uses Logger\n  handle\n    emit(1)\n  with\n  case emit(nl) ->\n    needNegative(n: nl)\n  end handle\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -11570,7 +11578,7 @@ fn handler_clause_parameters_enter_context() {
 fn list_rest_pattern_enters_context() {
     // Lean の `PatTy.P_List` は、`..rest` の束縛を残りの型で束縛の列へ加える。
     // 腕の本体の義務は、その束縛の型を前提にできる。
-    let source = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction needList(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nfunction f(xs: List[Integer{v | 0 < v}]) -> Unit\n  match xs with\n  case [xfirst, ..rest] ->\n    needPositive(n: xfirst)\n    needList(xs: rest)\n  case [] ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction needList(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nfunction f(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  match xs with\n  case [xfirst, ..rest] ->\n    needPositive(n: xfirst)\n    needList(xs: rest)\n  case [] ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (load, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -11617,7 +11625,7 @@ fn list_rest_pattern_enters_context() {
         }
     }
     // 拒否の行: `[x, ..rest]` の rest は空でもよいので、非空は導けない。
-    let rejected = "function needNonempty(xs: List[Integer]{v | 0 < List.length(v)}) -> Unit\n  ()\nend function\nfunction f(xs: List[Integer{v | 0 < v}]) -> Unit\n  match xs with\n  case [xfirst, ..rest] ->\n    needNonempty(xs: rest)\n  case [] ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let rejected = "function needNonempty(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Unit\n  ()\nend function\nfunction f(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  match xs with\n  case [xfirst, ..rest] ->\n    needNonempty(xs: rest)\n  case [] ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert!(
         diagnostics
@@ -11635,7 +11643,7 @@ fn match_declared_type_agrees_with_c_match() {
     // 処理系は型を宣言から解決するので受理は変わらないが、腕の事実の対象の
     // スロットの型は、宣言した照合する値の型と同じでなければならない
     // （`Ty.Declared` の宣言済みの形）。型変数と誤りの型からは事実を作らない。
-    let source = "data MyOption[T]\n Some(T)\n None\nend data\nfunction needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(x: MyOption[Integer]{v | MyOption.isSome(v)}) -> Unit\n  match x with\n  case MyOption.Some(nopt) ->\n    needPositive(n: 1)\n  case MyOption.None ->\n    needPositive(n: 2)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "data MyOption[T]\n Some(T)\n None\nend data\nfunction needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction f(x: refinement(v: MyOption[Integer]) where MyOption.isSome(v)) -> Unit\n  match x with\n  case MyOption.Some(nopt) ->\n    needPositive(n: 1)\n  case MyOption.None ->\n    needPositive(n: 2)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, resolved, out, diagnostics) = check_user_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -11770,93 +11778,93 @@ fn coverage_reads_four_refinement_shapes() {
         // `irrefutableWithView`（`domainReport` の witness が none）で必ず照合する。
         (
             "empty binding",
-            "function f(n: Integer{v | false}) -> Unit\n  bind 1 <- n\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function f(n: refinement(v: Integer) where false) -> Unit\n  bind 1 <- n\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function",
             vec![],
         ),
         // `InitialDomain.empty`: どの候補も `InitialDomain.target` が none なので、
         // 唯一の腕は選ばれない（`checkMatchWithView` の `unreachable`）。
         (
             "empty type arm",
-            "function f(n: Integer{v | false}) -> Unit\n  match n with\n    case 1 -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function f(n: refinement(v: Integer) where false) -> Unit\n  match n with\n    case 1 -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
             vec![(C::E0602, None)],
         ),
         // `InitialDomain.month`: 問いは `monthPattern`（`1..12`）で、`monthTarget` が
         // 定数と範囲をその範囲へ切り詰める。12 個の定数は領域を覆う。
         (
             "month covers 1 to 12",
-            "function f(n: Integer{v | 1 <= v and v <= 12}) -> Integer\n  return match n with\n    case 1 -> 1\n    case 2 -> 2\n    case 3 -> 3\n    case 4 -> 4\n    case 5 -> 5\n    case 6 -> 6\n    case 7 -> 7\n    case 8 -> 8\n    case 9 -> 9\n    case 10 -> 10\n    case 11 -> 11\n    case 12 -> 12\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function f(n: refinement(v: Integer) where 1 <= v and v <= 12) -> Integer\n  return match n with\n    case 1 -> 1\n    case 2 -> 2\n    case 3 -> 3\n    case 4 -> 4\n    case 5 -> 5\n    case 6 -> 6\n    case 7 -> 7\n    case 8 -> 8\n    case 9 -> 9\n    case 10 -> 10\n    case 11 -> 11\n    case 12 -> 12\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
             vec![],
         ),
         // `InitialDomain.month`: `1..11` は `monthTarget` でそのまま残り、12 が残る。
         (
             "month misses 12",
-            "function f(n: Integer{v | 1 <= v and v <= 12}) -> Integer\n  return match n with\n    case 1..11 -> 1\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function f(n: refinement(v: Integer) where 1 <= v and v <= 12) -> Integer\n  return match n with\n    case 1..11 -> 1\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
             vec![(C::E0601, Some("`12`"))],
         ),
         // `InitialDomain.month`: 範囲の外の定数は `monthTarget` が none にする。
         (
             "month outside arm",
-            "function f(n: Integer{v | 1 <= v and v <= 12}) -> Integer\n  return match n with\n    case 0 -> 0\n    case 1..12 -> 1\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function f(n: refinement(v: Integer) where 1 <= v and v <= 12) -> Integer\n  return match n with\n    case 0 -> 0\n    case 1..12 -> 1\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
             vec![(C::E0602, None)],
         ),
         // `InitialDomain.month`: `monthTarget` は範囲を 1..12 へ切り詰めるので、
         // `0..20` は領域を覆う。
         (
             "month wide range",
-            "function f(n: Integer{v | 1 <= v and v <= 12}) -> Integer\n  return match n with\n    case 0..20 -> 1\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function f(n: refinement(v: Integer) where 1 <= v and v <= 12) -> Integer\n  return match n with\n    case 0..20 -> 1\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
             vec![],
         ),
         // `InitialDomain.nonempty`: 問いは `headRestPattern`（`[_, ..]`）で、先頭の
         // 要素を持つリストの候補はそのまま残る。
         (
             "nonempty head arm",
-            "function f(xs: List[Integer]{v | 0 < List.length(v)}) -> Unit\n  match xs with\n    case [x, ..rest] -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function f(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Unit\n  match xs with\n    case [x, ..rest] -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
             vec![],
         ),
         // `InitialDomain.nonempty`: `[]` は `InitialDomain.target` が none で、
         // 問い `[_, ..]` も覆わない。
         (
             "nonempty empty arm",
-            "function f(xs: List[Integer]{v | 0 < List.length(v)}) -> Unit\n  match xs with\n    case [] -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function f(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Unit\n  match xs with\n    case [] -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
             vec![(C::E0602, None), (C::E0601, Some("`[_, ..]`"))],
         ),
         // `InitialDomain.length`: 問いは `exactLengthPattern 2`（`[_, _]`）。
         (
             "length exact arm",
-            "function f(xs: List[Integer]{v | List.length(v) = 2}) -> Unit\n  match xs with\n    case [a, b] -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function f(xs: refinement(v: List[Integer]) where List.length(v) = 2) -> Unit\n  match xs with\n    case [a, b] -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
             vec![],
         ),
         // `InitialDomain.length`: `..rest` の候補は長さの問いへ埋められる。
         (
             "length rest arm",
-            "function f(xs: List[Integer]{v | List.length(v) = 2}) -> Unit\n  match xs with\n    case [a, ..rest] -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function f(xs: refinement(v: List[Integer]) where List.length(v) = 2) -> Unit\n  match xs with\n    case [a, ..rest] -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
             vec![],
         ),
         // `InitialDomain.length`: `[]` は長さ 2 に合わず `InitialDomain.target` が
         // none で、問い `[_, _]` も覆わない。
         (
             "length empty arm",
-            "function f(xs: List[Integer]{v | List.length(v) = 2}) -> Unit\n  match xs with\n    case [] -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function f(xs: refinement(v: List[Integer]) where List.length(v) = 2) -> Unit\n  match xs with\n    case [] -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
             vec![(C::E0602, None), (C::E0601, Some("`[_, _]`"))],
         ),
         // `InitialDomain.length`: 長さ 3 の型に長さ 2 の候補は値を持たない。
         (
             "length wrong arm",
-            "function f(xs: List[Integer]{v | List.length(v) = 3}) -> Unit\n  match xs with\n    case [a, b] -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function f(xs: refinement(v: List[Integer]) where List.length(v) = 3) -> Unit\n  match xs with\n    case [a, b] -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
             vec![(C::E0602, None), (C::E0601, Some("`[_, _, _]`"))],
         ),
         // 四つの形の外（`0 <= v and v <= 2`）は `InitialDomain.plain` なので、
         // 篩は行列の判定に使わない。0・1・2 の三つの腕でも 3 などが残る。
         (
             "other integer refinement stays plain",
-            "function f(n: Integer{v | 0 <= v and v <= 2}) -> Integer\n  return match n with\n    case 0 -> 1\n    case 1 -> 2\n    case 2 -> 3\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function f(n: refinement(v: Integer) where 0 <= v and v <= 2) -> Integer\n  return match n with\n    case 0 -> 1\n    case 1 -> 2\n    case 2 -> 3\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
             vec![(C::E0601, None)],
         ),
         // 四つの形の外（`1 <= List.length(v)`）は `InitialDomain.plain` なので、
         // 非空と同じ意味でも `[x, ..]` は `[]` を覆わない。
         (
             "other list refinement stays plain",
-            "function f(xs: List[Integer]{v | 1 <= List.length(v)}) -> Unit\n  match xs with\n    case [x, ..rest] -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function f(xs: refinement(v: List[Integer]) where 1 <= List.length(v)) -> Unit\n  match xs with\n    case [x, ..rest] -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
             vec![(C::E0601, Some("`[]`"))],
         ),
         // `initialDomain` は文脈の事実を読まない。`if 0 < List.length(xs)` の枝の
@@ -11894,40 +11902,40 @@ fn impossible_arm_is_still_checked() {
         // 本体の `String <- Integer` の誤り（`E0401`）を報告する。
         (
             "empty type arm with a type error",
-            "function f(n: Integer{v | false}) -> Unit\n  match n with\n    case 3 ->\n      bind s: String <- 1\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function f(n: refinement(v: Integer) where false) -> Unit\n  match n with\n    case 3 ->\n      bind s: String <- 1\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
             vec![C::E0401, C::E0602],
         ),
         // `InitialDomain.empty` の腕の効果の誤り。`uses Console.Write` の無い関数で
         // `Console.writeLine` を呼ぶ（`E0501`）。
         (
             "empty type arm with an effect error",
-            "import Benitoite.Unofficial.IO.Console\n\nfunction f(n: Integer{v | false}) -> Unit\n  match n with\n    case 3 ->\n      Console.writeLine(\"x\")\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "import Benitoite.Unofficial.IO.Console\n\nfunction f(n: refinement(v: Integer) where false) -> Unit\n  match n with\n    case 3 ->\n      Console.writeLine(\"x\")\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
             vec![C::E0501, C::E0602],
         ),
         // `InitialDomain.empty` の腕の名前の誤り。match の型が誤りの型になるので、
         // 網羅性の診断は出ないが、名前の誤りは出る。
         (
             "empty type arm with a name error",
-            "function f(n: Integer{v | false}) -> Unit\n  match n with\n    case 3 ->\n      missing(n: 1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function f(n: refinement(v: Integer) where false) -> Unit\n  match n with\n    case 3 ->\n      missing(n: 1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
             vec![C::E0301],
         ),
         // `InitialDomain.nonempty` の `[]` の腕の型の誤り。腕は選ばれないが、
         // 本体の型の誤りを報告する。残る `[x, ..rest]` が領域を覆うので `E0601` は出ない。
         (
             "nonempty empty arm with a type error",
-            "function f(xs: List[Integer]{v | 0 < List.length(v)}) -> Unit\n  match xs with\n    case [] ->\n      bind s: String <- 1\n    case [x, ..rest] -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function f(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Unit\n  match xs with\n    case [] ->\n      bind s: String <- 1\n    case [x, ..rest] -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
             vec![C::E0401, C::E0602],
         ),
         // `InitialDomain.nonempty` の `[]` の腕の名前の誤り。
         (
             "nonempty empty arm with a name error",
-            "function f(xs: List[Integer]{v | 0 < List.length(v)}) -> Unit\n  match xs with\n    case [] ->\n      missing(n: 1)\n    case [x, ..rest] -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function f(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Unit\n  match xs with\n    case [] ->\n      missing(n: 1)\n    case [x, ..rest] -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
             vec![C::E0301],
         ),
         // `InitialDomain.month` の範囲外の腕（`monthTarget` が none）の名前の誤り。
         (
             "month outside arm with a name error",
-            "function f(n: Integer{v | 1 <= v and v <= 12}) -> Unit\n  match n with\n    case 0 ->\n      missing(n: 1)\n    case 1..12 -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+            "function f(n: refinement(v: Integer) where 1 <= v and v <= 12) -> Unit\n  match n with\n    case 0 ->\n      missing(n: 1)\n    case 1..12 -> ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
             vec![C::E0301],
         ),
     ];
@@ -12015,8 +12023,8 @@ fn handler_clause_dependent_parameters_are_closed() {
     // Lean の `HasClausesQ.cons` は節の引数を `sg.context Γ t ε` で文脈へ入れる。
     // 前の引数を読む型は、本体の局所の項へ移してから入れる。移さないと節の本体の
     // 問い合わせが開いた番号を含み、終了状態 3 になる（設計書 02-05「Connecting refinement obligations to decision」）。
-    let console = "import Benitoite.Unofficial.IO.Console\nfunction need(n: Integer{v | 0 < v}) -> Unit uses Console.Write\n  Console.writeLine(\"need got ${n}\")\nend function\n";
-    let put_effect = "effect Src\n  function put(k: Integer, m: Integer{v | k < v}) -> Unit\nend effect\nfunction body() -> Unit uses Src\n  put(k: 1, m: 5)\nend function\n";
+    let console = "import Benitoite.Unofficial.IO.Console\nfunction need(n: refinement(v: Integer) where 0 < v) -> Unit uses Console.Write\n  Console.writeLine(\"need got ${n}\")\nend function\n";
+    let put_effect = "effect Src\n  function put(k: Integer, m: refinement(v: Integer) where k < v) -> Unit\nend effect\nfunction body() -> Unit uses Src\n  put(k: 1, m: 5)\nend function\n";
     let handle = |clause: &str, call: &str| {
         format!(
             "{console}{put_effect}function main() -> Unit uses Console.Write\n  handle\n    body()\n  with\n    case {clause} ->\n      {call}\n      resume(())\n  end handle\nend function"
@@ -12056,7 +12064,7 @@ fn handler_clause_dependent_parameters_are_closed() {
     // 操作の結果型が引数に依存する形も、節の引数の局所へ移す。
     // `p/h06` の `resume(k)` は `k < v` を満たさない。`p/h07` の `resume(k + 1)` は
     // 満たす。
-    let get_effect = "effect Src2\n  function get(k: Integer) -> Integer{v | k < v}\nend effect\nfunction getBody() -> Unit uses Src2, Console.Write\n  bind r <- get(k: 1)\n  need(n: r)\nend function\n";
+    let get_effect = "effect Src2\n  function get(k: Integer) -> refinement(v: Integer) where k < v\nend effect\nfunction getBody() -> Unit uses Src2, Console.Write\n  bind r <- get(k: 1)\n  need(n: r)\nend function\n";
     let get = |clause: &str| {
         format!(
             "{console}{get_effect}function main() -> Unit uses Console.Write\n  handle\n    getBody()\n  with\n    case {clause} -> resume(k)\n  end handle\nend function"
@@ -12076,8 +12084,9 @@ fn unrelated_branch_facts_do_not_exhaust_obligations() {
     // 関係の無い `y` の `else if` を並べても、`need(n: p)` の義務の前提には
     // `p` を読む節だけが入る。全ての枝の事実を前提にすると、証明の手数が枝の数で
     // 打ち切られる。前の枝の除外を全て複製する実装と区別する。
-    let need = "function need(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
-    let mut elif = format!("{need}function f(p: Integer{{v | 0 < v}}, y: Integer) -> Unit\n");
+    let need = "function need(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\n";
+    let mut elif =
+        format!("{need}function f(p: refinement(v: Integer) where 0 < v, y: Integer) -> Unit\n");
     for k in 0..70 {
         let keyword = if k == 0 { "if" } else { "else if" };
         elif.push_str(&format!("  {keyword} y < {k} then\n    need(n: p)\n"));
@@ -12091,7 +12100,8 @@ fn unrelated_branch_facts_do_not_exhaust_obligations() {
     );
 
     // 入れ子の `if` も同じ（`perf/nestp_70`）。
-    let mut nested = format!("{need}function f(p: Integer{{v | 0 < v}}, y: Integer) -> Unit\n");
+    let mut nested =
+        format!("{need}function f(p: refinement(v: Integer) where 0 < v, y: Integer) -> Unit\n");
     for k in 0..70 {
         nested.push_str(&format!("  {}if y > {k} then\n", " ".repeat(k)));
     }
@@ -12114,12 +12124,15 @@ fn arm_exclusions_do_not_grow_quadratically() {
     // 前の腕の除外を腕ごとに写すと、腕の数の二乗で事実が積まれ、後の腕の義務が
     // 手数の上限で打ち切られる（設計書 02-05「Branch and matching facts」）。Lean の `HasArmsQ.plain` は
     // 前の腕の除外を後の腕の文脈に置くが、その鎖は腕ごとに一つだけ伸びる。
-    let mut source =
-        String::from("function need(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\ndata T\n");
+    let mut source = String::from(
+        "function need(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\ndata T\n",
+    );
     for i in 0..400 {
         source.push_str(&format!("  C{i}(Integer)\n"));
     }
-    source.push_str("end data\nfunction f(t: T{v | not(T.isC0(v))}) -> Unit\n  match t with\n");
+    source.push_str(
+        "end data\nfunction f(t: refinement(v: T) where not(T.isC0(v))) -> Unit\n  match t with\n",
+    );
     for i in 0..400 {
         source.push_str(&format!("    case T.C{i}(a) -> need(n: 1)\n"));
     }
@@ -12166,7 +12179,7 @@ fn range_variables_are_shown_by_name() {
 fn contradictory_arm_facts_preserve_acceptance() {
     // 対象の型の事実と腕の事実が矛盾する腕は、絞った前提では矛盾を引けない。
     // 全節の前提で試し直して、受理を落とさない（設計書 02-05「Connecting refinement obligations to decision」）。
-    let source = "function need(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(b: Boolean{x | x = true}) -> Unit\n  match b with\n    case true -> ()\n    case false -> need(n: 0)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function need(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction f(b: refinement(x: Boolean) where x = true) -> Unit\n  match b with\n    case true -> ()\n    case false -> need(n: 0)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert_no_internal(&diagnostics);
     assert!(
@@ -12268,9 +12281,9 @@ fn operator_result_bindings_flow_to_base_types() {
 
     let reject = [(
         // 逆変の位置。期待する引数 `Integer` は、実際の引数
-        // `Integer{v | 0 < v}` を満たすと限らない（Lean の `TelLe.param`）。
+        // `refinement(v: Integer) where 0 < v` を満たすと限らない（Lean の `TelLe.param`）。
         "contravariant parameter",
-        "function take(f: function(x: Integer) -> Integer) -> Unit\n  ()\nend function\nfunction f(g: function(x: Integer{v | 0 < v}) -> Integer) -> Unit\n  bind y <- g\n  bind _ <- take(f: y)\n  ()\nend function",
+        "function take(f: function(x: Integer) -> Integer) -> Unit\n  ()\nend function\nfunction f(g: function(x: refinement(v: Integer) where 0 < v) -> Integer) -> Unit\n  bind y <- g\n  bind _ <- take(f: y)\n  ()\nend function",
         C::E0474,
     )];
     for (name, body, expected) in reject {
@@ -12538,7 +12551,7 @@ fn three_phase_invariants_hold() {
         // Lean: PatTy.P_Refined / P_Const: 頂上の篩だけを除いて整数を照合する（設計書 02-05「Determining refinement layers」）。
         (
             "literal pattern keeps source layer",
-            "function f(x:Integer{v|0<v}) -> Unit\n match x with\n case 1 ->\n bind n <- x\n ()\n case _ -> ()\n end match\nend function\n",
+            "function f(x:refinement(v: Integer) where 0<v) -> Unit\n match x with\n case 1 ->\n bind n <- x\n ()\n case _ -> ()\n end match\nend function\n",
             "n",
             true,
         ),
@@ -12546,7 +12559,7 @@ fn three_phase_invariants_hold() {
         // パターンの束縛から得た層と、照合対象の層を区別する。
         (
             "pattern source",
-            "function f(o: Option[Integer{v | 0 < v}]) -> Integer\n match o with\n case Option.Some(n) -> return n\n case Option.None -> return 1\n end match\nend function",
+            "function f(o: Option[refinement(v: Integer) where 0 < v]) -> Integer\n match o with\n case Option.Some(n) -> return n\n case Option.None -> return 1\n end match\nend function",
             "n",
             true,
         ),
@@ -12554,7 +12567,7 @@ fn three_phase_invariants_hold() {
         // リストをそのまま返しても要素型の層は変わらない。
         (
             "list identity",
-            "function idT[T](x: T) -> T\nreturn x\nend function\nfunction f(n: Integer{v | 0 < v}) -> List[Integer{v | 0 < v}]\nbind xs <- [n, idT(n)]\nreturn xs\nend function",
+            "function idT[T](x: T) -> T\nreturn x\nend function\nfunction f(n: refinement(v: Integer) where 0 < v) -> List[refinement(v: Integer) where 0 < v]\nbind xs <- [n, idT(n)]\nreturn xs\nend function",
             "xs",
             true,
         ),
@@ -12570,7 +12583,7 @@ fn three_phase_invariants_hold() {
         // 戻り値の篩を消費者に置き、関係が使われる本体で同じ期待を保つ。
         (
             "operator binding",
-            "function f(x: Integer) -> Integer{v | v = x + 1}\nbind n <- x + 1\nreturn n\nend function",
+            "function f(x: Integer) -> refinement(v: Integer) where v = x + 1\nbind n <- x + 1\nreturn n\nend function",
             "n",
             true,
         ),
@@ -12578,7 +12591,7 @@ fn three_phase_invariants_hold() {
         // 注釈で固定した層を出どころの層で置き換えない。
         (
             "fixed annotation",
-            "function f(x: Integer{v | 0 < v}) -> Integer\nbind n: Integer <- x\nreturn n\nend function",
+            "function f(x: refinement(v: Integer) where 0 < v) -> Integer\nbind n: Integer <- x\nreturn n\nend function",
             "n",
             false,
         ),
@@ -12586,7 +12599,7 @@ fn three_phase_invariants_hold() {
         // 行き先の要求から出どころへ層を逆流させない。
         (
             "destination cannot refine source",
-            "function f(x: Integer) -> Integer{v | 0 < v}\nbind n <- x\nreturn n\nend function",
+            "function f(x: Integer) -> refinement(v: Integer) where 0 < v\nbind n <- x\nreturn n\nend function",
             "n",
             false,
         ),
@@ -12602,7 +12615,7 @@ fn three_phase_invariants_hold() {
         // 芯だけの比較では二つとも function() -> Integer である（設計書 02-05「Determining refinement layers」）。
         (
             "distinct fixed layers keep the same core",
-            "function f() -> Unit\nbind n: function() -> Integer{v | v = 1} <- lambda() -> Integer{v | v = 2} return 2 end lambda\n()\nend function",
+            "function f() -> Unit\nbind n: function() -> refinement(v: Integer) where v = 1 <- lambda() -> refinement(v: Integer) where v = 2 return 2 end lambda\n()\nend function",
             "n",
             true,
         ),
@@ -12610,7 +12623,7 @@ fn three_phase_invariants_hold() {
         // 枝の合流を最初の枝だけで決めない。
         (
             "branch join",
-            "function f(p: Boolean, x: Integer{v | 0 < v}, y: Integer{v | 0 < v}) -> Unit\nbind n <- if p then x else y end if\n()\nend function",
+            "function f(p: Boolean, x: refinement(v: Integer) where 0 < v, y: refinement(v: Integer) where 0 < v) -> Unit\nbind n <- if p then x else y end if\n()\nend function",
             "n",
             true,
         ),
@@ -12646,37 +12659,37 @@ fn layers_follow_sources_after_cores() {
         // Lean の対応: E_ConCall / exprAs / E_Sub、既存の明示の型引数の選択。
         (
             "parameter refinement through 100 bindings",
-            "function f(p: Integer{v | 0 < v}) -> Result[Integer, String]\n  bind n0 <- p\n  bind n1 <- n0\n  bind n2 <- n1\n  bind n3 <- n2\n  bind n4 <- n3\n  bind n5 <- n4\n  bind n6 <- n5\n  bind n7 <- n6\n  bind n8 <- n7\n  bind n9 <- n8\n  bind n10 <- n9\n  bind n11 <- n10\n  bind n12 <- n11\n  bind n13 <- n12\n  bind n14 <- n13\n  bind n15 <- n14\n  bind n16 <- n15\n  bind n17 <- n16\n  bind n18 <- n17\n  bind n19 <- n18\n  bind n20 <- n19\n  bind n21 <- n20\n  bind n22 <- n21\n  bind n23 <- n22\n  bind n24 <- n23\n  bind n25 <- n24\n  bind n26 <- n25\n  bind n27 <- n26\n  bind n28 <- n27\n  bind n29 <- n28\n  bind n30 <- n29\n  bind n31 <- n30\n  bind n32 <- n31\n  bind n33 <- n32\n  bind n34 <- n33\n  bind n35 <- n34\n  bind n36 <- n35\n  bind n37 <- n36\n  bind n38 <- n37\n  bind n39 <- n38\n  bind n40 <- n39\n  bind n41 <- n40\n  bind n42 <- n41\n  bind n43 <- n42\n  bind n44 <- n43\n  bind n45 <- n44\n  bind n46 <- n45\n  bind n47 <- n46\n  bind n48 <- n47\n  bind n49 <- n48\n  bind n50 <- n49\n  bind n51 <- n50\n  bind n52 <- n51\n  bind n53 <- n52\n  bind n54 <- n53\n  bind n55 <- n54\n  bind n56 <- n55\n  bind n57 <- n56\n  bind n58 <- n57\n  bind n59 <- n58\n  bind n60 <- n59\n  bind n61 <- n60\n  bind n62 <- n61\n  bind n63 <- n62\n  bind n64 <- n63\n  bind n65 <- n64\n  bind n66 <- n65\n  bind n67 <- n66\n  bind n68 <- n67\n  bind n69 <- n68\n  bind n70 <- n69\n  bind n71 <- n70\n  bind n72 <- n71\n  bind n73 <- n72\n  bind n74 <- n73\n  bind n75 <- n74\n  bind n76 <- n75\n  bind n77 <- n76\n  bind n78 <- n77\n  bind n79 <- n78\n  bind n80 <- n79\n  bind n81 <- n80\n  bind n82 <- n81\n  bind n83 <- n82\n  bind n84 <- n83\n  bind n85 <- n84\n  bind n86 <- n85\n  bind n87 <- n86\n  bind n88 <- n87\n  bind n89 <- n88\n  bind n90 <- n89\n  bind n91 <- n90\n  bind n92 <- n91\n  bind n93 <- n92\n  bind n94 <- n93\n  bind n95 <- n94\n  bind n96 <- n95\n  bind n97 <- n96\n  bind n98 <- n97\n  bind n99 <- n98\n  bind n100 <- n99\n  return Result.Ok(n100)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(p: refinement(v: Integer) where 0 < v) -> Result[Integer, String]\n  bind n0 <- p\n  bind n1 <- n0\n  bind n2 <- n1\n  bind n3 <- n2\n  bind n4 <- n3\n  bind n5 <- n4\n  bind n6 <- n5\n  bind n7 <- n6\n  bind n8 <- n7\n  bind n9 <- n8\n  bind n10 <- n9\n  bind n11 <- n10\n  bind n12 <- n11\n  bind n13 <- n12\n  bind n14 <- n13\n  bind n15 <- n14\n  bind n16 <- n15\n  bind n17 <- n16\n  bind n18 <- n17\n  bind n19 <- n18\n  bind n20 <- n19\n  bind n21 <- n20\n  bind n22 <- n21\n  bind n23 <- n22\n  bind n24 <- n23\n  bind n25 <- n24\n  bind n26 <- n25\n  bind n27 <- n26\n  bind n28 <- n27\n  bind n29 <- n28\n  bind n30 <- n29\n  bind n31 <- n30\n  bind n32 <- n31\n  bind n33 <- n32\n  bind n34 <- n33\n  bind n35 <- n34\n  bind n36 <- n35\n  bind n37 <- n36\n  bind n38 <- n37\n  bind n39 <- n38\n  bind n40 <- n39\n  bind n41 <- n40\n  bind n42 <- n41\n  bind n43 <- n42\n  bind n44 <- n43\n  bind n45 <- n44\n  bind n46 <- n45\n  bind n47 <- n46\n  bind n48 <- n47\n  bind n49 <- n48\n  bind n50 <- n49\n  bind n51 <- n50\n  bind n52 <- n51\n  bind n53 <- n52\n  bind n54 <- n53\n  bind n55 <- n54\n  bind n56 <- n55\n  bind n57 <- n56\n  bind n58 <- n57\n  bind n59 <- n58\n  bind n60 <- n59\n  bind n61 <- n60\n  bind n62 <- n61\n  bind n63 <- n62\n  bind n64 <- n63\n  bind n65 <- n64\n  bind n66 <- n65\n  bind n67 <- n66\n  bind n68 <- n67\n  bind n69 <- n68\n  bind n70 <- n69\n  bind n71 <- n70\n  bind n72 <- n71\n  bind n73 <- n72\n  bind n74 <- n73\n  bind n75 <- n74\n  bind n76 <- n75\n  bind n77 <- n76\n  bind n78 <- n77\n  bind n79 <- n78\n  bind n80 <- n79\n  bind n81 <- n80\n  bind n82 <- n81\n  bind n83 <- n82\n  bind n84 <- n83\n  bind n85 <- n84\n  bind n86 <- n85\n  bind n87 <- n86\n  bind n88 <- n87\n  bind n89 <- n88\n  bind n90 <- n89\n  bind n91 <- n90\n  bind n92 <- n91\n  bind n93 <- n92\n  bind n94 <- n93\n  bind n95 <- n94\n  bind n96 <- n95\n  bind n97 <- n96\n  bind n98 <- n97\n  bind n99 <- n98\n  bind n100 <- n99\n  return Result.Ok(n100)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: E_ConCall / exprAs / E_Sub、既存の明示の型引数の選択。
         (
             "try success refinement through 100 bindings",
-            "function f(r: Result[Integer{v | 0 < v}, String]) -> Result[Integer, String]\n  bind n0 <- try r or return\n  bind n1 <- n0\n  bind n2 <- n1\n  bind n3 <- n2\n  bind n4 <- n3\n  bind n5 <- n4\n  bind n6 <- n5\n  bind n7 <- n6\n  bind n8 <- n7\n  bind n9 <- n8\n  bind n10 <- n9\n  bind n11 <- n10\n  bind n12 <- n11\n  bind n13 <- n12\n  bind n14 <- n13\n  bind n15 <- n14\n  bind n16 <- n15\n  bind n17 <- n16\n  bind n18 <- n17\n  bind n19 <- n18\n  bind n20 <- n19\n  bind n21 <- n20\n  bind n22 <- n21\n  bind n23 <- n22\n  bind n24 <- n23\n  bind n25 <- n24\n  bind n26 <- n25\n  bind n27 <- n26\n  bind n28 <- n27\n  bind n29 <- n28\n  bind n30 <- n29\n  bind n31 <- n30\n  bind n32 <- n31\n  bind n33 <- n32\n  bind n34 <- n33\n  bind n35 <- n34\n  bind n36 <- n35\n  bind n37 <- n36\n  bind n38 <- n37\n  bind n39 <- n38\n  bind n40 <- n39\n  bind n41 <- n40\n  bind n42 <- n41\n  bind n43 <- n42\n  bind n44 <- n43\n  bind n45 <- n44\n  bind n46 <- n45\n  bind n47 <- n46\n  bind n48 <- n47\n  bind n49 <- n48\n  bind n50 <- n49\n  bind n51 <- n50\n  bind n52 <- n51\n  bind n53 <- n52\n  bind n54 <- n53\n  bind n55 <- n54\n  bind n56 <- n55\n  bind n57 <- n56\n  bind n58 <- n57\n  bind n59 <- n58\n  bind n60 <- n59\n  bind n61 <- n60\n  bind n62 <- n61\n  bind n63 <- n62\n  bind n64 <- n63\n  bind n65 <- n64\n  bind n66 <- n65\n  bind n67 <- n66\n  bind n68 <- n67\n  bind n69 <- n68\n  bind n70 <- n69\n  bind n71 <- n70\n  bind n72 <- n71\n  bind n73 <- n72\n  bind n74 <- n73\n  bind n75 <- n74\n  bind n76 <- n75\n  bind n77 <- n76\n  bind n78 <- n77\n  bind n79 <- n78\n  bind n80 <- n79\n  bind n81 <- n80\n  bind n82 <- n81\n  bind n83 <- n82\n  bind n84 <- n83\n  bind n85 <- n84\n  bind n86 <- n85\n  bind n87 <- n86\n  bind n88 <- n87\n  bind n89 <- n88\n  bind n90 <- n89\n  bind n91 <- n90\n  bind n92 <- n91\n  bind n93 <- n92\n  bind n94 <- n93\n  bind n95 <- n94\n  bind n96 <- n95\n  bind n97 <- n96\n  bind n98 <- n97\n  bind n99 <- n98\n  bind n100 <- n99\n  return Result.Ok(n100)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(r: Result[refinement(v: Integer) where 0 < v, String]) -> Result[Integer, String]\n  bind n0 <- try r or return\n  bind n1 <- n0\n  bind n2 <- n1\n  bind n3 <- n2\n  bind n4 <- n3\n  bind n5 <- n4\n  bind n6 <- n5\n  bind n7 <- n6\n  bind n8 <- n7\n  bind n9 <- n8\n  bind n10 <- n9\n  bind n11 <- n10\n  bind n12 <- n11\n  bind n13 <- n12\n  bind n14 <- n13\n  bind n15 <- n14\n  bind n16 <- n15\n  bind n17 <- n16\n  bind n18 <- n17\n  bind n19 <- n18\n  bind n20 <- n19\n  bind n21 <- n20\n  bind n22 <- n21\n  bind n23 <- n22\n  bind n24 <- n23\n  bind n25 <- n24\n  bind n26 <- n25\n  bind n27 <- n26\n  bind n28 <- n27\n  bind n29 <- n28\n  bind n30 <- n29\n  bind n31 <- n30\n  bind n32 <- n31\n  bind n33 <- n32\n  bind n34 <- n33\n  bind n35 <- n34\n  bind n36 <- n35\n  bind n37 <- n36\n  bind n38 <- n37\n  bind n39 <- n38\n  bind n40 <- n39\n  bind n41 <- n40\n  bind n42 <- n41\n  bind n43 <- n42\n  bind n44 <- n43\n  bind n45 <- n44\n  bind n46 <- n45\n  bind n47 <- n46\n  bind n48 <- n47\n  bind n49 <- n48\n  bind n50 <- n49\n  bind n51 <- n50\n  bind n52 <- n51\n  bind n53 <- n52\n  bind n54 <- n53\n  bind n55 <- n54\n  bind n56 <- n55\n  bind n57 <- n56\n  bind n58 <- n57\n  bind n59 <- n58\n  bind n60 <- n59\n  bind n61 <- n60\n  bind n62 <- n61\n  bind n63 <- n62\n  bind n64 <- n63\n  bind n65 <- n64\n  bind n66 <- n65\n  bind n67 <- n66\n  bind n68 <- n67\n  bind n69 <- n68\n  bind n70 <- n69\n  bind n71 <- n70\n  bind n72 <- n71\n  bind n73 <- n72\n  bind n74 <- n73\n  bind n75 <- n74\n  bind n76 <- n75\n  bind n77 <- n76\n  bind n78 <- n77\n  bind n79 <- n78\n  bind n80 <- n79\n  bind n81 <- n80\n  bind n82 <- n81\n  bind n83 <- n82\n  bind n84 <- n83\n  bind n85 <- n84\n  bind n86 <- n85\n  bind n87 <- n86\n  bind n88 <- n87\n  bind n89 <- n88\n  bind n90 <- n89\n  bind n91 <- n90\n  bind n92 <- n91\n  bind n93 <- n92\n  bind n94 <- n93\n  bind n95 <- n94\n  bind n96 <- n95\n  bind n97 <- n96\n  bind n98 <- n97\n  bind n99 <- n98\n  bind n100 <- n99\n  return Result.Ok(n100)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // CheckCompare.failSub / E_FunName / E_Call: 関数値の潜在する Fail の篩を戻す。
         (
             "refined failure in function value",
-            "import Benitoite.Unofficial.Failure\nfunction fail(n:Integer{v|0<v}) -> Unit uses Failure.Fail[Integer{v|0<v}]\n return Failure.raise(n)\nend function\nfunction use() -> Unit uses Failure.Fail[Integer{v|0<v}]\n bind f <- fail\n f(n:1)\nend function\nfunction main() -> Unit\n ()\nend function\n",
+            "import Benitoite.Unofficial.Failure\nfunction fail(n:refinement(v: Integer) where 0<v) -> Unit uses Failure.Fail[refinement(v: Integer) where 0<v]\n return Failure.raise(n)\nend function\nfunction use() -> Unit uses Failure.Fail[refinement(v: Integer) where 0<v]\n bind f <- fail\n f(n:1)\nend function\nfunction main() -> Unit\n ()\nend function\n",
             None,
         ),
         // failSub は基の Integer と篩付きの Integer を同じ失敗型にしない。
         (
             "different failure in function value",
-            "import Benitoite.Unofficial.Failure\nfunction fail(n:Integer{v|0<v}) -> Unit uses Failure.Fail[Integer{v|0<v}]\n return Failure.raise(n)\nend function\nfunction use() -> Unit uses Failure.Fail[Integer]\n bind f <- fail\n f(n:1)\nend function\nfunction main() -> Unit\n ()\nend function\n",
+            "import Benitoite.Unofficial.Failure\nfunction fail(n:refinement(v: Integer) where 0<v) -> Unit uses Failure.Fail[refinement(v: Integer) where 0<v]\n return Failure.raise(n)\nend function\nfunction use() -> Unit uses Failure.Fail[Integer]\n bind f <- fail\n f(n:1)\nend function\nfunction main() -> Unit\n ()\nend function\n",
             Some(C::E0514),
         ),
         // Lean の対応: B_Bind / E_List / E_Sub。
         (
             "list element after 16 bindings",
-            "function f(p: Integer{v | 0 < v}) -> List[Integer]\n  bind n0 <- p\n  bind n1 <- n0\n  bind n2 <- n1\n  bind n3 <- n2\n  bind n4 <- n3\n  bind n5 <- n4\n  bind n6 <- n5\n  bind n7 <- n6\n  bind n8 <- n7\n  bind n9 <- n8\n  bind n10 <- n9\n  bind n11 <- n10\n  bind n12 <- n11\n  bind n13 <- n12\n  bind n14 <- n13\n  bind n15 <- n14\n  bind n16 <- n15\n  return [n16]\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(p: refinement(v: Integer) where 0 < v) -> List[Integer]\n  bind n0 <- p\n  bind n1 <- n0\n  bind n2 <- n1\n  bind n3 <- n2\n  bind n4 <- n3\n  bind n5 <- n4\n  bind n6 <- n5\n  bind n7 <- n6\n  bind n8 <- n7\n  bind n9 <- n8\n  bind n10 <- n9\n  bind n11 <- n10\n  bind n12 <- n11\n  bind n13 <- n12\n  bind n14 <- n13\n  bind n15 <- n14\n  bind n16 <- n15\n  return [n16]\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: B_Bind / E_List / E_Sub。
         (
             "list element after 30 bindings",
-            "function f(p: Integer{v | 0 < v}) -> List[Integer]\n  bind n0 <- p\n  bind n1 <- n0\n  bind n2 <- n1\n  bind n3 <- n2\n  bind n4 <- n3\n  bind n5 <- n4\n  bind n6 <- n5\n  bind n7 <- n6\n  bind n8 <- n7\n  bind n9 <- n8\n  bind n10 <- n9\n  bind n11 <- n10\n  bind n12 <- n11\n  bind n13 <- n12\n  bind n14 <- n13\n  bind n15 <- n14\n  bind n16 <- n15\n  bind n17 <- n16\n  bind n18 <- n17\n  bind n19 <- n18\n  bind n20 <- n19\n  bind n21 <- n20\n  bind n22 <- n21\n  bind n23 <- n22\n  bind n24 <- n23\n  bind n25 <- n24\n  bind n26 <- n25\n  bind n27 <- n26\n  bind n28 <- n27\n  bind n29 <- n28\n  bind n30 <- n29\n  return [n30]\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(p: refinement(v: Integer) where 0 < v) -> List[Integer]\n  bind n0 <- p\n  bind n1 <- n0\n  bind n2 <- n1\n  bind n3 <- n2\n  bind n4 <- n3\n  bind n5 <- n4\n  bind n6 <- n5\n  bind n7 <- n6\n  bind n8 <- n7\n  bind n9 <- n8\n  bind n10 <- n9\n  bind n11 <- n10\n  bind n12 <- n11\n  bind n13 <- n12\n  bind n14 <- n13\n  bind n15 <- n14\n  bind n16 <- n15\n  bind n17 <- n16\n  bind n18 <- n17\n  bind n19 <- n18\n  bind n20 <- n19\n  bind n21 <- n20\n  bind n22 <- n21\n  bind n23 <- n22\n  bind n24 <- n23\n  bind n25 <- n24\n  bind n26 <- n25\n  bind n27 <- n26\n  bind n28 <- n27\n  bind n29 <- n28\n  bind n30 <- n29\n  return [n30]\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: CheckCompare.failSub / normTyEq。
@@ -12688,103 +12701,103 @@ fn layers_follow_sources_after_cores() {
         // 「different failure in function value」の行が引き続き拒否で守る。
         (
             "function value with refined failure",
-            "import Benitoite.Unofficial.Failure\nrecord Pos\n  n: Integer{v | 0 < v}\nend record\nfunction bad() -> Unit uses Failure.Fail[Pos]\n  bind p: Pos{z | 0 < Pos.n(z)} <- Pos(n: 1)\n  bind u <- Failure.raise(error: p)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "import Benitoite.Unofficial.Failure\nrecord Pos\n  n: refinement(v: Integer) where 0 < v\nend record\nfunction bad() -> Unit uses Failure.Fail[Pos]\n  bind p: refinement(z: Pos) where 0 < Pos.n(z) <- Pos(n: 1)\n  bind u <- Failure.raise(error: p)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // CheckCompare.failSub: 同じ篩の失敗は同じ上限に入る。
         (
             "same refined failure type",
-            "import Benitoite.Unofficial.Failure\nfunction f(p:Integer{v|0<v}) -> Unit uses Failure.Fail[Integer{v|0<v}]\n return Failure.raise(error:p)\nend function\nfunction main() -> Unit\n ()\nend function\n",
+            "import Benitoite.Unofficial.Failure\nfunction f(p:refinement(v: Integer) where 0<v) -> Unit uses Failure.Fail[refinement(v: Integer) where 0<v]\n return Failure.raise(error:p)\nend function\nfunction main() -> Unit\n ()\nend function\n",
             None,
         ),
         // Lean の対応: CheckOpenInfer.bindValue / E_Binary。
         (
             "guard proves call argument",
-            "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction needOne(n: Integer{v | v = 1}) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: List[Integer]{v | 0 < List.length(v)}) -> Unit\n  ()\nend function\nfunction needAll(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\ndata Color\n Red\n Blue\nend data\nfunction f(p: Pair) -> Unit\n  match p with\n  case Pair(a: x, b: _) if 0 < x ->\n    needPositive(n: x)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction needOne(n: refinement(v: Integer) where v = 1) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Unit\n  ()\nend function\nfunction needAll(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\ndata Color\n Red\n Blue\nend data\nfunction f(p: Pair) -> Unit\n  match p with\n  case Pair(a: x, b: _) if 0 < x ->\n    needPositive(n: x)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: CheckOpenInfer.bindValue / E_Binary。
         (
             "if branch proves call argument",
-            "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction needOne(n: Integer{v | v = 1}) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: List[Integer]{v | 0 < List.length(v)}) -> Unit\n  ()\nend function\nfunction needAll(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\ndata Color\n Red\n Blue\nend data\nfunction f(p: Pair) -> Unit\n  match p with\n  case Pair(a: x, b: _) ->\n    if 0 < x then\n      needPositive(n: x)\n    end if\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction needOne(n: refinement(v: Integer) where v = 1) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Unit\n  ()\nend function\nfunction needAll(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\ndata Color\n Red\n Blue\nend data\nfunction f(p: Pair) -> Unit\n  match p with\n  case Pair(a: x, b: _) ->\n    if 0 < x then\n      needPositive(n: x)\n    end if\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: CheckOpenInfer.bindValue / E_Binary。
         (
             "guard after matching an integer",
-            "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction needOne(n: Integer{v | v = 1}) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: List[Integer]{v | 0 < List.length(v)}) -> Unit\n  ()\nend function\nfunction needAll(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\ndata Color\n Red\n Blue\nend data\nfunction f(n: Integer) -> Unit\n  match n with\n  case k if 0 < k ->\n    needPositive(n: k)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction needOne(n: refinement(v: Integer) where v = 1) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Unit\n  ()\nend function\nfunction needAll(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\ndata Color\n Red\n Blue\nend data\nfunction f(n: Integer) -> Unit\n  match n with\n  case k if 0 < k ->\n    needPositive(n: k)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: CheckOpenInfer.bindValue / E_Binary。
         (
             "if fact through a local binding",
-            "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction needOne(n: Integer{v | v = 1}) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: List[Integer]{v | 0 < List.length(v)}) -> Unit\n  ()\nend function\nfunction needAll(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\ndata Color\n Red\n Blue\nend data\nfunction f(p: Pair) -> Unit\n  bind y <- Pair.a(p)\n  if 0 < y then\n    needPositive(n: y)\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction needOne(n: refinement(v: Integer) where v = 1) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Unit\n  ()\nend function\nfunction needAll(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\ndata Color\n Red\n Blue\nend data\nfunction f(p: Pair) -> Unit\n  bind y <- Pair.a(p)\n  if 0 < y then\n    needPositive(n: y)\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: CheckOpenInfer.bindValue / E_Binary。
         (
             "if fact through pair destructuring",
-            "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction needOne(n: Integer{v | v = 1}) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: List[Integer]{v | 0 < List.length(v)}) -> Unit\n  ()\nend function\nfunction needAll(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\ndata Color\n Red\n Blue\nend data\nfunction f(o: Option[Integer]) -> Unit\n  match o with\n  case Option.Some(x) ->\n    if 0 < x then\n      needPositive(n: x)\n    end if\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction needOne(n: refinement(v: Integer) where v = 1) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Unit\n  ()\nend function\nfunction needAll(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\ndata Color\n Red\n Blue\nend data\nfunction f(o: Option[Integer]) -> Unit\n  match o with\n  case Option.Some(x) ->\n    if 0 < x then\n      needPositive(n: x)\n    end if\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: CheckOpenInfer.bindValue / E_Binary。
         (
             "if fact through parameter binding",
-            "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction needOne(n: Integer{v | v = 1}) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: List[Integer]{v | 0 < List.length(v)}) -> Unit\n  ()\nend function\nfunction needAll(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\ndata Color\n Red\n Blue\nend data\nfunction f(m: Integer) -> Unit\n  bind y <- m\n  if 0 < y then\n    needPositive(n: y)\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction needOne(n: refinement(v: Integer) where v = 1) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Unit\n  ()\nend function\nfunction needAll(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\ndata Color\n Red\n Blue\nend data\nfunction f(m: Integer) -> Unit\n  bind y <- m\n  if 0 < y then\n    needPositive(n: y)\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: CheckOpenInfer.bindValue / E_Binary。
         (
             "if fact through a call result",
-            "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction needOne(n: Integer{v | v = 1}) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: List[Integer]{v | 0 < List.length(v)}) -> Unit\n  ()\nend function\nfunction needAll(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\ndata Color\n Red\n Blue\nend data\nfunction g(m: Integer) -> Integer\n  return m\nend function\nfunction f(m: Integer) -> Unit\n  bind y <- g(m: m)\n  if 0 < y then\n    needPositive(n: y)\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction needOne(n: refinement(v: Integer) where v = 1) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Unit\n  ()\nend function\nfunction needAll(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\ndata Color\n Red\n Blue\nend data\nfunction g(m: Integer) -> Integer\n  return m\nend function\nfunction f(m: Integer) -> Unit\n  bind y <- g(m: m)\n  if 0 < y then\n    needPositive(n: y)\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: CheckOpenInfer.joinType / E_List。
         (
             "list join with a call result",
-            "function f(n: Integer{v | 0 < v}) -> List[Integer{v | 0 < v}]\n  bind xs <- [n + 1, n + 1]\n  return xs\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(n: refinement(v: Integer) where 0 < v) -> List[refinement(v: Integer) where 0 < v]\n  bind xs <- [n + 1, n + 1]\n  return xs\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: CheckOpenInfer.joinType / E_List。
         (
             "list join with distinct refinements",
-            "function idT[T](x: T) -> T\n  return x\nend function\nfunction need(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nfunction f(n: Integer{v | 0 < v}) -> Unit\n  bind xs <- [n, idT(n)]\n  need(xs: xs)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function idT[T](x: T) -> T\n  return x\nend function\nfunction need(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nfunction f(n: refinement(v: Integer) where 0 < v) -> Unit\n  bind xs <- [n, idT(n)]\n  need(xs: xs)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: CheckOpenInfer.joinType / E_List。
         (
             "list join in an expected type",
-            "function idT[T](x: T) -> T\n  return x\nend function\nfunction first[T](xs: List[T], d: T) -> T\n  return d\nend function\nfunction some[T](x: T) -> Option[T]\n  return Option.Some(x)\nend function\nfunction need(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nfunction f(n: Integer{v | 0 < v}) -> Unit\n  bind xs <- [idT(n), n]\n  need(xs: xs)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function idT[T](x: T) -> T\n  return x\nend function\nfunction first[T](xs: List[T], d: T) -> T\n  return d\nend function\nfunction some[T](x: T) -> Option[T]\n  return Option.Some(x)\nend function\nfunction need(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nfunction f(n: refinement(v: Integer) where 0 < v) -> Unit\n  bind xs <- [idT(n), n]\n  need(xs: xs)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: CheckOpenInfer.joinType / E_List。
         (
             "nested list join",
-            "function idT[T](x: T) -> T\n  return x\nend function\nfunction first[T](xs: List[T], d: T) -> T\n  return d\nend function\nfunction some[T](x: T) -> Option[T]\n  return Option.Some(x)\nend function\nfunction need(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nfunction f(n: Integer{v | 0 < v}, ps: List[Integer{v | 0 < v}]) -> Unit\n  bind xs <- [n, first(xs: ps, d: n)]\n  need(xs: xs)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function idT[T](x: T) -> T\n  return x\nend function\nfunction first[T](xs: List[T], d: T) -> T\n  return d\nend function\nfunction some[T](x: T) -> Option[T]\n  return Option.Some(x)\nend function\nfunction need(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nfunction f(n: refinement(v: Integer) where 0 < v, ps: List[refinement(v: Integer) where 0 < v]) -> Unit\n  bind xs <- [n, first(xs: ps, d: n)]\n  need(xs: xs)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: CheckOpenInfer.joinType / E_List。
         (
             "list join with refined arguments",
-            "function idT[T](x: T) -> T\n  return x\nend function\nfunction first[T](xs: List[T], d: T) -> T\n  return d\nend function\nfunction some[T](x: T) -> Option[T]\n  return Option.Some(x)\nend function\nfunction need(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nfunction f(n: Integer{v | 0 < v}) -> Unit\n  bind xs <- [n, idT(x: n), 1]\n  need(xs: xs)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function idT[T](x: T) -> T\n  return x\nend function\nfunction first[T](xs: List[T], d: T) -> T\n  return d\nend function\nfunction some[T](x: T) -> Option[T]\n  return Option.Some(x)\nend function\nfunction need(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nfunction f(n: refinement(v: Integer) where 0 < v) -> Unit\n  bind xs <- [n, idT(x: n), 1]\n  need(xs: xs)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: PatTy.P_Refined / E_Match。
         (
             "refined match result",
-            "record Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\nfunction f() -> Integer\n  bind a <- Span(low: 1, high: 5)\n  return match a with\n    case Span(low: l, high: h) -> h - l\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "record Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\nfunction f() -> Integer\n  bind a <- Span(low: 1, high: 5)\n  return match a with\n    case Span(low: l, high: h) -> h - l\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: PatTy.P_Refined / E_Match。
         (
             "match with refined pattern binding",
-            "record Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\nfunction f() -> Integer\n  bind Span(low: l, high: h) <- Span(low: 1, high: 5)\n  return h - l\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "record Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\nfunction f() -> Integer\n  bind Span(low: l, high: h) <- Span(low: 1, high: 5)\n  return h - l\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: PatTy.P_Refined / E_Match。
         (
             "pattern binding chain",
-            "function f(p: Integer{v | 0 < v}) -> Result[Integer, String]\n  bind n0 <- p\n  bind n1 <- n0\n  bind n2 <- n1\n  bind n3 <- n2\n  bind n4 <- n3\n  bind n5 <- n4\n  bind n6 <- n5\n  bind n7 <- n6\n  bind n8 <- n7\n  bind n9 <- n8\n  bind n10 <- n9\n  bind n11 <- n10\n  bind n12 <- n11\n  bind n13 <- n12\n  bind n14 <- n13\n  bind n15 <- n14\n  bind n16 <- n15\n  return Result.Ok(n16)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(p: refinement(v: Integer) where 0 < v) -> Result[Integer, String]\n  bind n0 <- p\n  bind n1 <- n0\n  bind n2 <- n1\n  bind n3 <- n2\n  bind n4 <- n3\n  bind n5 <- n4\n  bind n6 <- n5\n  bind n7 <- n6\n  bind n8 <- n7\n  bind n9 <- n8\n  bind n10 <- n9\n  bind n11 <- n10\n  bind n12 <- n11\n  bind n13 <- n12\n  bind n14 <- n13\n  bind n15 <- n14\n  bind n16 <- n15\n  return Result.Ok(n16)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: PatTy.P_Refined / E_Match。
@@ -12796,26 +12809,26 @@ fn layers_follow_sources_after_cores() {
         // Lean の対応: PatTy.P_Refined / E_Match。
         (
             "match on a refined value",
-            "function f(o: Option[Integer{v | 0 < v}]) -> Integer\n  match o with\n  case Option.Some(n) -> return n\n  case Option.None -> return 1\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(o: Option[refinement(v: Integer) where 0 < v]) -> Integer\n  match o with\n  case Option.Some(n) -> return n\n  case Option.None -> return 1\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: PatTy.P_Con / P_Refined。
         (
             "constructor pattern keeps refinement",
-            "function needPos(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\ndata Shape\n    Circle(Integer)\n    Square(Integer)\nend data\ndata Box\n    Box(Integer{v | 0 < v})\nend data\nfunction f(o: Option[Integer{v | 0 < v}]) -> Integer{v | 0 < v}\n  match o with\n  case Option.Some(n) -> return n\n  case Option.None -> return 1\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function needPos(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\ndata Shape\n    Circle(Integer)\n    Square(Integer)\nend data\ndata Box\n    Box(refinement(v: Integer) where 0 < v)\nend data\nfunction f(o: Option[refinement(v: Integer) where 0 < v]) -> refinement(v: Integer) where 0 < v\n  match o with\n  case Option.Some(n) -> return n\n  case Option.None -> return 1\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: E_Handle / E_Binary。
         (
             "refined handler resume",
-            "import Benitoite.Unofficial.IO.Console\nfunction need(n: Integer{v | 0 < v}) -> Unit uses Console.Write\n  if n <= 0 then\n    Console.writeLine(\"need got ${n}\")\n  end if\nend function\neffect Src\n  function get(k: Integer) -> Integer{v | k < v}\nend effect\nfunction body() -> Unit uses Src, Console.Write\n  bind r <- get(k: 5)\n  need(n: r - 5)\nend function\nfunction main() -> Unit uses Console.Write\n  handle\n    body()\n  with\n    case get(k) ->\n      resume(k + 1)\n  end handle\nend function\n",
+            "import Benitoite.Unofficial.IO.Console\nfunction need(n: refinement(v: Integer) where 0 < v) -> Unit uses Console.Write\n  if n <= 0 then\n    Console.writeLine(\"need got ${n}\")\n  end if\nend function\neffect Src\n  function get(k: Integer) -> refinement(v: Integer) where k < v\nend effect\nfunction body() -> Unit uses Src, Console.Write\n  bind r <- get(k: 5)\n  need(n: r - 5)\nend function\nfunction main() -> Unit uses Console.Write\n  handle\n    body()\n  with\n    case get(k) ->\n      resume(k + 1)\n  end handle\nend function\n",
             None,
         ),
         // Lean の対応: E_Let / E_Binary / E_ReturnTail。
         (
             // 演算の層を読む検査を加え、元の戻り先と受理・拒否の期待を保つ。
             "arithmetic result: bind and check sum",
-            "function f(x: Integer) -> Integer\n bind y <- x + 1\n bind _: Integer{v | v = x + 1} <- y\n return y\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(x: Integer) -> Integer\n bind y <- x + 1\n bind _: refinement(v: Integer) where v = x + 1 <- y\n return y\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: E_Let / E_Binary / E_ReturnTail。
@@ -12840,28 +12853,28 @@ fn layers_follow_sources_after_cores() {
         (
             // 演算の層を読む検査を加え、元の戻り先と受理・拒否の期待を保つ。
             "arithmetic result: comparison fact in branch",
-            "function f(x: Integer) -> Boolean\n bind y <- x < 1\n if y then\n  bind _: Integer{v | v < 1} <- x\n  ()\n end if\n return y\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(x: Integer) -> Boolean\n bind y <- x < 1\n if y then\n  bind _: refinement(v: Integer) where v < 1 <- x\n  ()\n end if\n return y\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: E_Let / E_Binary / E_ReturnTail。
         (
             // 演算の層を読む検査を加え、元の戻り先と受理・拒否の期待を保つ。
             "arithmetic result: bind and check negation",
-            "function f(x: Integer) -> Integer\n bind y <- -x\n bind _: Integer{v | v = -x} <- y\n return y\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(x: Integer) -> Integer\n bind y <- -x\n bind _: refinement(v: Integer) where v = -x <- y\n return y\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: E_Let / E_Binary / E_ReturnTail。
         (
             // 演算の層を読む検査を加え、元の戻り先と受理・拒否の期待を保つ。
             "arithmetic result: check constant sum",
-            "function f() -> Integer\n bind y <- 1 + 2\n bind _: Integer{v | v = 3} <- y\n return y\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f() -> Integer\n bind y <- 1 + 2\n bind _: refinement(v: Integer) where v = 3 <- y\n return y\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: E_Let / E_Binary / E_ReturnTail。
         (
             // 演算の層を読む検査を加え、元の戻り先と受理・拒否の期待を保つ。
             "arithmetic result: check sum of two locals",
-            "function f(x: Integer, z: Integer) -> Integer\n bind y <- x + z\n bind _: Integer{v | v = x + z} <- y\n return y\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(x: Integer, z: Integer) -> Integer\n bind y <- x + z\n bind _: refinement(v: Integer) where v = x + z <- y\n return y\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: E_Let / E_Binary / E_ReturnTail。
@@ -12880,7 +12893,7 @@ fn layers_follow_sources_after_cores() {
         (
             // 演算の層を読む検査を加え、元の戻り先と受理・拒否の期待を保つ。
             "arithmetic result: reject unreturned sum",
-            "function f(x: Integer) -> Integer\n bind y <- x + 1\n bind _: Integer{v | v = x + 1} <- y\n y\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function f(x: Integer) -> Integer\n bind y <- x + 1\n bind _: refinement(v: Integer) where v = x + 1 <- y\n y\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             Some(C::E0416),
         ),
         // Lean の対応: E_Let / E_Binary / E_ReturnTail。
@@ -12892,25 +12905,25 @@ fn layers_follow_sources_after_cores() {
         // Lean の対応: E_ConCall / CheckOpenInfer.coerceExpr。
         (
             "constructor field refinement in a result",
-            "import Benitoite.Unofficial.IO.Console\nfunction need(n: Integer{v | 0 < v}) -> Unit uses Console.Write\n  Console.writeLine(\"need got ${n}\")\nend function\ntype Pos = Integer{v | 0 < v}\nfunction wrap[A](x: A) -> A\n  return x\nend function\nfunction firstOk(r: Result[List[Pos], String]) -> Unit uses Console.Write\n  match r with\n    case Result.Ok([h, ..t]) -> need(n: h)\n    case _ -> ()\n  end match\nend function\nfunction main() -> Unit uses Console.Write\n  bind r: Result[List[Pos], String] <- Result.Ok([1])\n  firstOk(r: r)\nend function\n",
+            "import Benitoite.Unofficial.IO.Console\nfunction need(n: refinement(v: Integer) where 0 < v) -> Unit uses Console.Write\n  Console.writeLine(\"need got ${n}\")\nend function\ntype Pos = refinement(v: Integer) where 0 < v\nfunction wrap[A](x: A) -> A\n  return x\nend function\nfunction firstOk(r: Result[List[Pos], String]) -> Unit uses Console.Write\n  match r with\n    case Result.Ok([h, ..t]) -> need(n: h)\n    case _ -> ()\n  end match\nend function\nfunction main() -> Unit uses Console.Write\n  bind r: Result[List[Pos], String] <- Result.Ok([1])\n  firstOk(r: r)\nend function\n",
             None,
         ),
         // Lean の対応: E_ConCall / CheckOpenInfer.coerceExpr。
         (
             "constructor argument with a list refinement",
-            "import Benitoite.Unofficial.IO.Console\nfunction need(n: Integer{v | 0 < v}) -> Unit uses Console.Write\n  Console.writeLine(\"need got ${n}\")\nend function\ntype Pos = Integer{v | 0 < v}\nfunction wrap[A](x: A) -> A\n  return x\nend function\nfunction firstOk(r: Result[List[Pos], String]) -> Unit uses Console.Write\n  match r with\n    case Result.Ok([h, ..t]) -> need(n: h)\n    case _ -> ()\n  end match\nend function\nfunction main() -> Unit uses Console.Write\n  firstOk(r: Result.Ok([1]))\nend function\n",
+            "import Benitoite.Unofficial.IO.Console\nfunction need(n: refinement(v: Integer) where 0 < v) -> Unit uses Console.Write\n  Console.writeLine(\"need got ${n}\")\nend function\ntype Pos = refinement(v: Integer) where 0 < v\nfunction wrap[A](x: A) -> A\n  return x\nend function\nfunction firstOk(r: Result[List[Pos], String]) -> Unit uses Console.Write\n  match r with\n    case Result.Ok([h, ..t]) -> need(n: h)\n    case _ -> ()\n  end match\nend function\nfunction main() -> Unit uses Console.Write\n  firstOk(r: Result.Ok([1]))\nend function\n",
             None,
         ),
         // Lean の対応: E_ConCall / CheckOpenInfer.coerceExpr。
         (
             "constructor argument with a function refinement",
-            "import Benitoite.Unofficial.IO.Console\nfunction need(n: Integer{v | 0 < v}) -> Unit uses Console.Write\n  Console.writeLine(\"need got ${n}\")\nend function\ntype Pos = Integer{v | 0 < v}\nfunction wrap[A](x: A) -> A\n  return x\nend function\nfunction firstOk(r: Result[List[Pos], String]) -> Unit uses Console.Write\n  match r with\n    case Result.Ok([h, ..t]) -> need(n: h)\n    case _ -> ()\n  end match\nend function\nfunction main() -> Unit uses Console.Write\n  bind r: Result[List[Pos], String] <- wrap(x: Result.Ok([1]))\n  firstOk(r: r)\nend function\n",
+            "import Benitoite.Unofficial.IO.Console\nfunction need(n: refinement(v: Integer) where 0 < v) -> Unit uses Console.Write\n  Console.writeLine(\"need got ${n}\")\nend function\ntype Pos = refinement(v: Integer) where 0 < v\nfunction wrap[A](x: A) -> A\n  return x\nend function\nfunction firstOk(r: Result[List[Pos], String]) -> Unit uses Console.Write\n  match r with\n    case Result.Ok([h, ..t]) -> need(n: h)\n    case _ -> ()\n  end match\nend function\nfunction main() -> Unit uses Console.Write\n  bind r: Result[List[Pos], String] <- wrap(x: Result.Ok([1]))\n  firstOk(r: r)\nend function\n",
             None,
         ),
         // Lean の対応: E_ConCall / CheckOpenInfer.coerceExpr。
         (
             "constructor argument with nested refinements",
-            "import Benitoite.Unofficial.IO.Console\nfunction need(n: Integer{v | 0 < v}) -> Unit uses Console.Write\n  Console.writeLine(\"need got ${n}\")\nend function\ntype Pos = Integer{v | 0 < v}\nfunction wrap[A](x: A) -> A\n  return x\nend function\nfunction firstOk(r: Result[List[Pos], String]) -> Unit uses Console.Write\n  match r with\n    case Result.Ok([h, ..t]) -> need(n: h)\n    case _ -> ()\n  end match\nend function\nfunction main() -> Unit uses Console.Write\n  bind rs: List[Result[List[Pos], String]] <- [Result.Ok([1]), Result.Ok([2])]\n  ()\nend function\n",
+            "import Benitoite.Unofficial.IO.Console\nfunction need(n: refinement(v: Integer) where 0 < v) -> Unit uses Console.Write\n  Console.writeLine(\"need got ${n}\")\nend function\ntype Pos = refinement(v: Integer) where 0 < v\nfunction wrap[A](x: A) -> A\n  return x\nend function\nfunction firstOk(r: Result[List[Pos], String]) -> Unit uses Console.Write\n  match r with\n    case Result.Ok([h, ..t]) -> need(n: h)\n    case _ -> ()\n  end match\nend function\nfunction main() -> Unit uses Console.Write\n  bind rs: List[Result[List[Pos], String]] <- [Result.Ok([1]), Result.Ok([2])]\n  ()\nend function\n",
             None,
         ),
     ];
@@ -12950,12 +12963,7 @@ fn layers_follow_sources_after_cores() {
         // 書かない行は、演算子の関係を読む後段（篩付きの行き先・照合・型クラス）が
         // 無いので層を作らない（設計書 02-05「Determining refinement layers」）。層が残れば第二相が無駄に走って
         // いる。判定関数の結果を流す例などでは層を出力する。
-        let writes_refinement = source.split('{').skip(1).any(|rest| {
-            rest.split_once('|').is_some_and(|(binder, _)| {
-                let binder = binder.trim();
-                !binder.is_empty() && binder.chars().all(|c| c.is_alphanumeric() || c == '_')
-            })
-        });
+        let writes_refinement = source.contains("refinement(");
         // 層を保持するかは利用者の本体ごとに決まり、All で検査した標準の精密な式を含めない。
         let user_nodes =
             crate::typeck::test_support::function_expression_nodes(&load, crate::base::FileId(0));
@@ -13031,97 +13039,97 @@ fn operator_relations_follow_solved_cores() {
         // Lean の対応: CheckOpenInfer.bindValue / E_Binary / closeCallResult / branchFacts / coerceExpr。
         (
             "if branch proves call argument",
-            "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction needOne(n: Integer{v | v = 1}) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: List[Integer]{v | 0 < List.length(v)}) -> Unit\n  ()\nend function\nfunction needAll(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\ndata Color\n Red\n Blue\nend data\nfunction f(p: Pair) -> Unit\n  match p with\n  case Pair(a: x, b: _) ->\n    if 0 < x then\n      needPositive(n: x)\n    end if\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction needOne(n: refinement(v: Integer) where v = 1) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Unit\n  ()\nend function\nfunction needAll(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\ndata Color\n Red\n Blue\nend data\nfunction f(p: Pair) -> Unit\n  match p with\n  case Pair(a: x, b: _) ->\n    if 0 < x then\n      needPositive(n: x)\n    end if\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: CheckOpenInfer.bindValue / E_Binary / closeCallResult / branchFacts / coerceExpr。
         (
             "guard after matching an integer",
-            "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction needOne(n: Integer{v | v = 1}) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: List[Integer]{v | 0 < List.length(v)}) -> Unit\n  ()\nend function\nfunction needAll(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\ndata Color\n Red\n Blue\nend data\nfunction f(n: Integer) -> Unit\n  match n with\n  case k if 0 < k ->\n    needPositive(n: k)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction needOne(n: refinement(v: Integer) where v = 1) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Unit\n  ()\nend function\nfunction needAll(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\ndata Color\n Red\n Blue\nend data\nfunction f(n: Integer) -> Unit\n  match n with\n  case k if 0 < k ->\n    needPositive(n: k)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: CheckOpenInfer.bindValue / E_Binary / closeCallResult / branchFacts / coerceExpr。
         (
             "if fact through a local binding",
-            "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction needOne(n: Integer{v | v = 1}) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: List[Integer]{v | 0 < List.length(v)}) -> Unit\n  ()\nend function\nfunction needAll(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\ndata Color\n Red\n Blue\nend data\nfunction f(p: Pair) -> Unit\n  bind y <- Pair.a(p)\n  if 0 < y then\n    needPositive(n: y)\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction needOne(n: refinement(v: Integer) where v = 1) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Unit\n  ()\nend function\nfunction needAll(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\ndata Color\n Red\n Blue\nend data\nfunction f(p: Pair) -> Unit\n  bind y <- Pair.a(p)\n  if 0 < y then\n    needPositive(n: y)\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: CheckOpenInfer.bindValue / E_Binary / closeCallResult / branchFacts / coerceExpr。
         (
             "if fact through pair destructuring",
-            "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction needOne(n: Integer{v | v = 1}) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: List[Integer]{v | 0 < List.length(v)}) -> Unit\n  ()\nend function\nfunction needAll(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\ndata Color\n Red\n Blue\nend data\nfunction f(o: Option[Integer]) -> Unit\n  match o with\n  case Option.Some(x) ->\n    if 0 < x then\n      needPositive(n: x)\n    end if\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction needOne(n: refinement(v: Integer) where v = 1) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Unit\n  ()\nend function\nfunction needAll(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\ndata Color\n Red\n Blue\nend data\nfunction f(o: Option[Integer]) -> Unit\n  match o with\n  case Option.Some(x) ->\n    if 0 < x then\n      needPositive(n: x)\n    end if\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: CheckOpenInfer.bindValue / E_Binary / closeCallResult / branchFacts / coerceExpr。
         (
             "if fact through parameter binding",
-            "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction needOne(n: Integer{v | v = 1}) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: List[Integer]{v | 0 < List.length(v)}) -> Unit\n  ()\nend function\nfunction needAll(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\ndata Color\n Red\n Blue\nend data\nfunction f(m: Integer) -> Unit\n  bind y <- m\n  if 0 < y then\n    needPositive(n: y)\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction needOne(n: refinement(v: Integer) where v = 1) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Unit\n  ()\nend function\nfunction needAll(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\ndata Color\n Red\n Blue\nend data\nfunction f(m: Integer) -> Unit\n  bind y <- m\n  if 0 < y then\n    needPositive(n: y)\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: CheckOpenInfer.bindValue / E_Binary / closeCallResult / branchFacts / coerceExpr。
         (
             "if fact through a call result",
-            "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction needOne(n: Integer{v | v = 1}) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: List[Integer]{v | 0 < List.length(v)}) -> Unit\n  ()\nend function\nfunction needAll(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\ndata Color\n Red\n Blue\nend data\nfunction g(m: Integer) -> Integer\n  return m\nend function\nfunction f(m: Integer) -> Unit\n  bind y <- g(m: m)\n  if 0 < y then\n    needPositive(n: y)\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction needOne(n: refinement(v: Integer) where v = 1) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Unit\n  ()\nend function\nfunction needAll(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\ndata Color\n Red\n Blue\nend data\nfunction g(m: Integer) -> Integer\n  return m\nend function\nfunction f(m: Integer) -> Unit\n  bind y <- g(m: m)\n  if 0 < y then\n    needPositive(n: y)\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: CheckOpenInfer.bindValue / E_Binary / closeCallResult / branchFacts / coerceExpr。
         (
             "guard proves call argument",
-            "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction needOne(n: Integer{v | v = 1}) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: List[Integer]{v | 0 < List.length(v)}) -> Unit\n  ()\nend function\nfunction needAll(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\ndata Color\n Red\n Blue\nend data\nfunction f(p: Pair) -> Unit\n  match p with\n  case Pair(a: x, b: _) if 0 < x ->\n    needPositive(n: x)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction needOne(n: refinement(v: Integer) where v = 1) -> Unit\n  ()\nend function\nfunction needNonEmpty(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Unit\n  ()\nend function\nfunction needAll(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nrecord Pair\n  a: Integer\n  b: Integer\nend record\nrecord Box\n  x: Integer\nend record\nrecord Inner\n  a: Integer\n  b: Integer\nend record\nrecord Outer\n  inner: Inner\nend record\nrecord Cell[T]\n  item: T\nend record\nrecord Named\n  name: String\nend record\nrecord Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\ndata Color\n Red\n Blue\nend data\nfunction f(p: Pair) -> Unit\n  match p with\n  case Pair(a: x, b: _) if 0 < x ->\n    needPositive(n: x)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: E_Handle / E_Call / E_Binary / closeCallResult。
         (
             "refined handler resume",
-            "import Benitoite.Unofficial.IO.Console\nfunction need(n: Integer{v | 0 < v}) -> Unit uses Console.Write\n  if n <= 0 then\n    Console.writeLine(\"need got ${n}\")\n  end if\nend function\neffect Src\n  function get(k: Integer) -> Integer{v | k < v}\nend effect\nfunction body() -> Unit uses Src, Console.Write\n  bind r <- get(k: 5)\n  need(n: r - 5)\nend function\nfunction main() -> Unit uses Console.Write\n  handle\n    body()\n  with\n    case get(k) ->\n      resume(k + 1)\n  end handle\nend function\n",
+            "import Benitoite.Unofficial.IO.Console\nfunction need(n: refinement(v: Integer) where 0 < v) -> Unit uses Console.Write\n  if n <= 0 then\n    Console.writeLine(\"need got ${n}\")\n  end if\nend function\neffect Src\n  function get(k: Integer) -> refinement(v: Integer) where k < v\nend effect\nfunction body() -> Unit uses Src, Console.Write\n  bind r <- get(k: 5)\n  need(n: r - 5)\nend function\nfunction main() -> Unit uses Console.Write\n  handle\n    body()\n  with\n    case get(k) ->\n      resume(k + 1)\n  end handle\nend function\n",
             None,
         ),
         // 局所を経由した加算。Lean の対応: CheckOpenInfer.bindValue / E_Binary / closeCallResult。
         (
             "delayed add",
-            "function f(n: Integer{v | 0 < v}) -> Integer{v | 0 < v}\n bind x <- n\n return x + 1\nend function\n",
+            "function f(n: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where 0 < v\n bind x <- n\n return x + 1\nend function\n",
             None,
         ),
         // 無注釈の束縛を経由した負号。Lean の対応: CheckOpenInfer.bindValue / E_Neg / closeCallResult。
         (
             "delayed negate",
-            "function f(n: Integer{v | 0 < v}) -> Integer{v | v < 0}\n bind x <- n\n return -x\nend function\n",
+            "function f(n: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where v < 0\n bind x <- n\n return -x\nend function\n",
             None,
         ),
         // 出どころ: false branch。Lean: CheckOpenInfer.branchFacts(false) は正を含意しない。
         (
             "false branch",
-            "function need(n: Integer{v | 0 < v}) -> Unit\n ()\nend function\nfunction f(n: Integer) -> Unit\n bind x <- n\n if 0 < x then\n  ()\n else\n  need(n: x)\n end if\nend function\n",
+            "function need(n: refinement(v: Integer) where 0 < v) -> Unit\n ()\nend function\nfunction f(n: Integer) -> Unit\n bind x <- n\n if 0 < x then\n  ()\n else\n  need(n: x)\n end if\nend function\n",
             Some(C::E0474),
         ),
         // 出どころ: wrong guard。Lean: CheckOpenInfer.armFacts / branchFacts は逆向きの不等式を含意しない。
         (
             "wrong guard",
-            "function need(n: Integer{v | 0 < v}) -> Unit\n ()\nend function\nfunction f(n: Integer) -> Unit\n match n with\n case k if k <= 0 -> need(n: k)\n case _ -> ()\n end match\nend function\n",
+            "function need(n: refinement(v: Integer) where 0 < v) -> Unit\n ()\nend function\nfunction f(n: Integer) -> Unit\n match n with\n case k if k <= 0 -> need(n: k)\n case _ -> ()\n end match\nend function\n",
             Some(C::E0474),
         ),
         // 出どころ: insufficient add。Lean: CheckOpenInfer.E_Binary の加算の関係だけから正は証明できない。
         (
             "insufficient add",
-            "function need(n: Integer{v | 0 < v}) -> Unit\n ()\nend function\nfunction f(n: Integer) -> Unit\n bind x <- n\n bind y <- x + 1\n need(n: y)\nend function\n",
+            "function need(n: refinement(v: Integer) where 0 < v) -> Unit\n ()\nend function\nfunction f(n: Integer) -> Unit\n bind x <- n\n bind y <- x + 1\n need(n: y)\nend function\n",
             Some(C::E0474),
         ),
         // 出どころ: float false is not greater。Lean: CheckOpenInfer.branchFacts / StandardOrderResponse.predicate: NaN を排除できない。
         (
             "float false is not greater",
-            "function f(x: Float) -> Unit\n if x > 0.0 then\n  ()\n else\n  bind y: Float{v | v <= 0.0} <- x\n  ()\n end if\nend function\n",
+            "function f(x: Float) -> Unit\n if x > 0.0 then\n  ()\n else\n  bind y: refinement(v: Float) where v <= 0.0 <- x\n  ()\n end if\nend function\n",
             Some(C::E0474),
         ),
         // 出どころ: decimal add has no relation。Lean: SP.Entry.signature / E_Binary: Decimal の加算には整数の関係を付けない。
         (
             "decimal add has no relation",
-            "function f(n: Decimal) -> Decimal{v | v = 2.0m}\n bind x <- n\n return x + 1.0m\nend function\n",
+            "function f(n: Decimal) -> refinement(v: Decimal) where v = 2.0m\n bind x <- n\n return x + 1.0m\nend function\n",
             Some(C::E0474),
         ),
         // 出どころ: float negate has no relation。Lean: SP.Entry.signature / E_Neg: Float の負号には整数の関係を付けない。
         (
             "float negate has no relation",
-            "function f(n: Float) -> Float{v | v = 0.0}\n bind x <- n\n return -x\nend function\n",
+            "function f(n: Float) -> refinement(v: Float) where v = 0.0\n bind x <- n\n return -x\nend function\n",
             Some(C::E0474),
         ),
         // 出どころ: reference-known。Lean: CheckOpenInfer.coerceExpr / Ty.LeQ.forget、Reference.newのT=Integerとdictを要しない型引数の一致。
@@ -13139,13 +13147,13 @@ fn operator_relations_follow_solved_cores() {
         // Lean: CheckArguments.head / Ty.LeQ.forget。p の篩を保ち、新しいセルの T は Integer に選ぶ。
         (
             "written reference layer",
-            "function f(x: Integer{v | 0 < v}) -> Unit uses State\n bind p: Integer{v | 0 < v} <- x\n bind original <- Reference.new(p)\n bind r: Reference[Integer] <- original\n ()\nend function\n",
+            "function f(x: refinement(v: Integer) where 0 < v) -> Unit uses State\n bind p: refinement(v: Integer) where 0 < v <- x\n bind original <- Reference.new(p)\n bind r: Reference[Integer] <- original\n ()\nend function\n",
             None,
         ),
         // Lean: E_Call / Ty.LeQ.forget。宣言の結果の篩を保ち、Reference.new の T は Integer に選ぶ。
         (
             "declared result reference layer",
-            "function positive(x: Integer{v | 0 < v}) -> Integer{v | 0 < v}\n return x\nend function\nfunction f(x: Integer{v | 0 < v}) -> Unit uses State\n bind original <- Reference.new(positive(x))\n bind r: Reference[Integer] <- original\n ()\nend function\n",
+            "function positive(x: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where 0 < v\n return x\nend function\nfunction f(x: refinement(v: Integer) where 0 < v) -> Unit uses State\n bind original <- Reference.new(positive(x))\n bind r: Reference[Integer] <- original\n ()\nend function\n",
             None,
         ),
         // 出どころ: opaque operator layer。Lean: CheckVariance.metadataの不変の型引数とE_ConCall / coerceExpr、書き出すT=Integer。
@@ -13157,13 +13165,13 @@ fn operator_relations_follow_solved_cores() {
         // Lean: CheckArguments.head / E_ConCall。新しく作る Box の T は Integer に選ぶ。
         (
             "opaque written layer",
-            "@opaque\npublic data Box[T]\n Value(T)\nend data\nfunction need(b: Box[Integer]) -> Unit\n ()\nend function\nfunction f(x: Integer{v | 0 < v}) -> Unit\n bind b <- Box.Value(x)\n need(b)\nend function\n",
+            "@opaque\npublic data Box[T]\n Value(T)\nend data\nfunction need(b: Box[Integer]) -> Unit\n ()\nend function\nfunction f(x: refinement(v: Integer) where 0 < v) -> Unit\n bind b <- Box.Value(x)\n need(b)\nend function\n",
             None,
         ),
         // Lean: Ty.LeQ は既存の Reference の内側を忘れない。新しい T の選択とは別である。
         (
             "existing reference remains invariant",
-            "function f(original: Reference[Integer{v | 0 < v}]) -> Unit\n bind r: Reference[Integer] <- original\n ()\nend function\n",
+            "function f(original: Reference[refinement(v: Integer) where 0 < v]) -> Unit\n bind r: Reference[Integer] <- original\n ()\nend function\n",
             Some(C::E0401),
         ),
         // Lean の対応: CheckOpenInfer.bindValue / closeCallResult / coerceExpr、入れ子も範囲の外の局所を残さず、Ty.LeQ.forgetで基の型へ流す。
@@ -13377,37 +13385,37 @@ fn class_variable_drops_layer_without_instance() {
         // 出どころ: describe refined value。Lean: CheckArguments.dict / rawTyEq と E_Call の引数の部分型。
         (
             "describe refined value",
-            "trait Show[T]\n function show(x: T) -> String\nend trait\nimplement Show[Integer]\n function show(x: Integer) -> String\n  return Integer.toString(x)\n end function\nend implement\nfunction describe[T: Show](x: T) -> String\n return Show.show(x)\nend function\nfunction f(v: Integer{x | 0 < x}) -> String\n return describe(v)\nend function\n",
+            "trait Show[T]\n function show(x: T) -> String\nend trait\nimplement Show[Integer]\n function show(x: Integer) -> String\n  return Integer.toString(x)\n end function\nend implement\nfunction describe[T: Show](x: T) -> String\n return Show.show(x)\nend function\nfunction f(v: refinement(x: Integer) where 0 < x) -> String\n return describe(v)\nend function\n",
             None,
         ),
         // 出どころ: make result cannot regain layer。Lean: CheckArguments.dict と E_Call の結果 T は基の型、coerceExpr は正を証明できない。
         (
             "make result cannot regain layer",
-            "trait Factory[T]\n function make() -> T\nend trait\nimplement Factory[Integer]\n function make() -> Integer\n  return 0\n end function\nend implement\nfunction f(v: Integer{x | 0 < x}) -> Integer{x | 0 < x}\n return Factory.make()\nend function\n",
+            "trait Factory[T]\n function make() -> T\nend trait\nimplement Factory[Integer]\n function make() -> Integer\n  return 0\n end function\nend implement\nfunction f(v: refinement(x: Integer) where 0 < x) -> refinement(x: Integer) where 0 < x\n return Factory.make()\nend function\n",
             Some(C::E0474),
         ),
         // 出どころ: same result cannot regain layer。Lean: CheckArguments.dict / E_Call の結果 T、coerceExpr の目標の層を推論へ戻さない。
         (
             "same result cannot regain layer",
-            "trait Show[T]\n function show(x: T) -> String\nend trait\nimplement Show[Integer]\n function show(x: Integer) -> String\n  return Integer.toString(x)\n end function\nend implement\nfunction same[T: Show](a: T, b: T) -> T\n bind _ <- Show.show(a)\n return b\nend function\nfunction f(v: Integer{x | 0 < x}) -> Integer{x | 0 < x}\n return same(a: v, b: v)\nend function\n",
+            "trait Show[T]\n function show(x: T) -> String\nend trait\nimplement Show[Integer]\n function show(x: Integer) -> String\n  return Integer.toString(x)\n end function\nend implement\nfunction same[T: Show](a: T, b: T) -> T\n bind _ <- Show.show(a)\n return b\nend function\nfunction f(v: refinement(x: Integer) where 0 < x) -> refinement(x: Integer) where 0 < x\n return same(a: v, b: v)\nend function\n",
             Some(C::E0474),
         ),
         // 出どころ: equal binding cannot regain layer。Lean: E_Let / CheckArguments.dict、Equal の類全体を基の型に決め、結果にも同じ T を使う。
         (
             "equal binding cannot regain layer",
-            "trait Show[T]\n function show(x: T) -> String\nend trait\nimplement Show[Integer]\n function show(x: Integer) -> String\n  return Integer.toString(x)\n end function\nend implement\nfunction same[T: Show](a: T, b: T) -> T\n bind _ <- Show.show(a)\n return b\nend function\nfunction f(v: Integer{x | 0 < x}) -> Integer{x | 0 < x}\n bind y <- same(a: v, b: v)\n bind z <- y\n return z\nend function\n",
+            "trait Show[T]\n function show(x: T) -> String\nend trait\nimplement Show[Integer]\n function show(x: Integer) -> String\n  return Integer.toString(x)\n end function\nend implement\nfunction same[T: Show](a: T, b: T) -> T\n bind _ <- Show.show(a)\n return b\nend function\nfunction f(v: refinement(x: Integer) where 0 < x) -> refinement(x: Integer) where 0 < x\n bind y <- same(a: v, b: v)\n bind z <- y\n return z\nend function\n",
             Some(C::E0474),
         ),
         // 出どころ: no core instance。Lean: CheckArguments.dict / rawTyEq は芯にも辞書が無ければ断る。
         (
             "no core instance",
-            "trait Show[T]\n function show(x: T) -> String\nend trait\nimplement Show[Integer]\n function show(x: Integer) -> String\n  return Integer.toString(x)\n end function\nend implement\nfunction describe[T: Show](x: T) -> String\n return Show.show(x)\nend function\nfunction f(v: Boolean{x | x = true}) -> String\n return describe(v)\nend function\n",
+            "trait Show[T]\n function show(x: T) -> String\nend trait\nimplement Show[Integer]\n function show(x: Integer) -> String\n  return Integer.toString(x)\n end function\nend implement\nfunction describe[T: Show](x: T) -> String\n return Show.show(x)\nend function\nfunction f(v: refinement(x: Boolean) where x = true) -> String\n return describe(v)\nend function\n",
             Some(C::E0705),
         ),
         // 出どころ: nested generic instance。Lean: CheckArguments.dict の再帰する引数、E_Call の型引数も内側まで芯に揃える。
         (
             "nested generic instance",
-            "trait Show[T]\n function show(x: T) -> String\nend trait\nimplement Show[Integer]\n function show(x: Integer) -> String\n  return Integer.toString(x)\n end function\nend implement\nimplement[T: Show] Show[List[T]]\n function show(x: List[T]) -> String\n  return \"list\"\n end function\nend implement\nfunction describe[T: Show](x: T) -> String\n return Show.show(x)\nend function\nfunction f(v: List[Integer{x | 0 < x}]) -> String\n return describe(v)\nend function\n",
+            "trait Show[T]\n function show(x: T) -> String\nend trait\nimplement Show[Integer]\n function show(x: Integer) -> String\n  return Integer.toString(x)\n end function\nend implement\nimplement[T: Show] Show[List[T]]\n function show(x: List[T]) -> String\n  return \"list\"\n end function\nend implement\nfunction describe[T: Show](x: T) -> String\n return Show.show(x)\nend function\nfunction f(v: List[refinement(x: Integer) where 0 < x]) -> String\n return describe(v)\nend function\n",
             None,
         ),
     ];
@@ -13446,14 +13454,14 @@ fn operator_layers_follow_consumers() {
         (
             // Lean: E_ReturnTail / Ty.LeQ.refine。宣言した篩へ結果を流す。
             "fixed return consumes the relation",
-            "function f(x: Integer) -> Integer{v | v = x + 1}\n bind n <- x + 1\n return n\nend function",
+            "function f(x: Integer) -> refinement(v: Integer) where v = x + 1\n bind n <- x + 1\n return n\nend function",
             true,
             None,
         ),
         (
             // Lean: E_ReturnTail / E_Refine。異なる等式は証明できない。
             "fixed return rejects a different relation",
-            "function f(x: Integer) -> Integer{v | v = x + 2}\n bind n <- x + 1\n return n\nend function",
+            "function f(x: Integer) -> refinement(v: Integer) where v = x + 2\n bind n <- x + 1\n return n\nend function",
             true,
             Some(C::E0474),
         ),
@@ -13485,170 +13493,170 @@ fn destination_rule_follows_lean() {
         // Lean: E_List / E_ReturnTail / coerceExpr。要素の無い明示要素型をPosにできる。
         (
             "empty list return",
-            "function f() -> List[Integer{v | 0 < v}]\n return []\nend function\n",
+            "function f() -> List[refinement(v: Integer) where 0 < v]\n return []\nend function\n",
             None,
         ),
         // Lean: E_List / E_CallDirect / valTelInfo。空の要素列には未検査の入力が無い。
         (
             "empty list argument",
-            "function need(xs: List[Integer{v | 0 < v}]) -> Unit\n ()\nend function\nfunction f() -> Unit\n need(xs: [])\nend function\n",
+            "function need(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n ()\nend function\nfunction f() -> Unit\n need(xs: [])\nend function\n",
             None,
         ),
         // Lean: E_List / E_ConCall / TypeArgsLe.covariant_cons。両方の正の型引数を明示できる。
         (
             "empty list inside Some",
-            "function f() -> Option[List[Integer{v | 0 < v}]]\n return Option.Some([])\nend function\n",
+            "function f() -> Option[List[refinement(v: Integer) where 0 < v]]\n return Option.Some([])\nend function\n",
             None,
         ),
         // Lean: B_Bind / E_Local / E_List。束縛xsの合成したList[Integer]を後の行き先で強めない。
         (
             "empty list unannotated binding",
-            "function need(xs: List[Integer{v | 0 < v}]) -> Unit\n ()\nend function\nfunction f() -> Unit\n bind xs <- []\n need(xs: xs)\nend function\n",
+            "function need(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n ()\nend function\nfunction f() -> Unit\n bind xs <- []\n need(xs: xs)\nend function\n",
             Some(C::E0474),
         ),
         // Lean: E_List / valTysInfo。入力0の義務が正の要素型への選択を断る。
         (
             "nonempty list return zero",
-            "function f() -> List[Integer{v | 0 < v}]\n return [0]\nend function\n",
+            "function f() -> List[refinement(v: Integer) where 0 < v]\n return [0]\nend function\n",
             Some(C::E0474),
         ),
         // Lean の対応: E_ConCall / E_CallDirect / E_List / coerceExpr。
         (
             "constructor argument with a list refinement",
-            "import Benitoite.Unofficial.IO.Console\nfunction need(n: Integer{v | 0 < v}) -> Unit uses Console.Write\n  Console.writeLine(\"need got ${n}\")\nend function\ntype Pos = Integer{v | 0 < v}\nfunction wrap[A](x: A) -> A\n  return x\nend function\nfunction firstOk(r: Result[List[Pos], String]) -> Unit uses Console.Write\n  match r with\n    case Result.Ok([h, ..t]) -> need(n: h)\n    case _ -> ()\n  end match\nend function\nfunction main() -> Unit uses Console.Write\n  firstOk(r: Result.Ok([1]))\nend function\n",
+            "import Benitoite.Unofficial.IO.Console\nfunction need(n: refinement(v: Integer) where 0 < v) -> Unit uses Console.Write\n  Console.writeLine(\"need got ${n}\")\nend function\ntype Pos = refinement(v: Integer) where 0 < v\nfunction wrap[A](x: A) -> A\n  return x\nend function\nfunction firstOk(r: Result[List[Pos], String]) -> Unit uses Console.Write\n  match r with\n    case Result.Ok([h, ..t]) -> need(n: h)\n    case _ -> ()\n  end match\nend function\nfunction main() -> Unit uses Console.Write\n  firstOk(r: Result.Ok([1]))\nend function\n",
             None,
         ),
         // Lean の対応: E_ConCall / E_CallDirect / E_List / coerceExpr。
         (
             "constructor argument with a function refinement",
-            "import Benitoite.Unofficial.IO.Console\nfunction need(n: Integer{v | 0 < v}) -> Unit uses Console.Write\n  Console.writeLine(\"need got ${n}\")\nend function\ntype Pos = Integer{v | 0 < v}\nfunction wrap[A](x: A) -> A\n  return x\nend function\nfunction firstOk(r: Result[List[Pos], String]) -> Unit uses Console.Write\n  match r with\n    case Result.Ok([h, ..t]) -> need(n: h)\n    case _ -> ()\n  end match\nend function\nfunction main() -> Unit uses Console.Write\n  bind r: Result[List[Pos], String] <- wrap(x: Result.Ok([1]))\n  firstOk(r: r)\nend function\n",
+            "import Benitoite.Unofficial.IO.Console\nfunction need(n: refinement(v: Integer) where 0 < v) -> Unit uses Console.Write\n  Console.writeLine(\"need got ${n}\")\nend function\ntype Pos = refinement(v: Integer) where 0 < v\nfunction wrap[A](x: A) -> A\n  return x\nend function\nfunction firstOk(r: Result[List[Pos], String]) -> Unit uses Console.Write\n  match r with\n    case Result.Ok([h, ..t]) -> need(n: h)\n    case _ -> ()\n  end match\nend function\nfunction main() -> Unit uses Console.Write\n  bind r: Result[List[Pos], String] <- wrap(x: Result.Ok([1]))\n  firstOk(r: r)\nend function\n",
             None,
         ),
         // Lean の対応: E_ConCall / E_CallDirect / E_List / coerceExpr。
         (
             "constructor argument with nested refinements",
-            "import Benitoite.Unofficial.IO.Console\nfunction need(n: Integer{v | 0 < v}) -> Unit uses Console.Write\n  Console.writeLine(\"need got ${n}\")\nend function\ntype Pos = Integer{v | 0 < v}\nfunction wrap[A](x: A) -> A\n  return x\nend function\nfunction firstOk(r: Result[List[Pos], String]) -> Unit uses Console.Write\n  match r with\n    case Result.Ok([h, ..t]) -> need(n: h)\n    case _ -> ()\n  end match\nend function\nfunction main() -> Unit uses Console.Write\n  bind rs: List[Result[List[Pos], String]] <- [Result.Ok([1]), Result.Ok([2])]\n  ()\nend function\n",
+            "import Benitoite.Unofficial.IO.Console\nfunction need(n: refinement(v: Integer) where 0 < v) -> Unit uses Console.Write\n  Console.writeLine(\"need got ${n}\")\nend function\ntype Pos = refinement(v: Integer) where 0 < v\nfunction wrap[A](x: A) -> A\n  return x\nend function\nfunction firstOk(r: Result[List[Pos], String]) -> Unit uses Console.Write\n  match r with\n    case Result.Ok([h, ..t]) -> need(n: h)\n    case _ -> ()\n  end match\nend function\nfunction main() -> Unit uses Console.Write\n  bind rs: List[Result[List[Pos], String]] <- [Result.Ok([1]), Result.Ok([2])]\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: E_CallDirect / valTelInfo / coerceExpr。
         (
             "direct call with observed field",
-            "function idT[T](x: T) -> T\n  return x\nend function\nfunction f() -> Integer{v | 0 < v}\n  bind y: Integer{v | 0 < v} <- idT(5)\n  return y\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function idT[T](x: T) -> T\n  return x\nend function\nfunction f() -> refinement(v: Integer) where 0 < v\n  bind y: refinement(v: Integer) where 0 < v <- idT(5)\n  return y\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: E_CallDirect / valTelInfo / coerceExpr。
         (
             "direct call preserves predicate result",
-            "function idT[T](x: T) -> T\n  return x\nend function\nfunction f() -> Integer{v | 0 < v}\n  return idT(5)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function idT[T](x: T) -> T\n  return x\nend function\nfunction f() -> refinement(v: Integer) where 0 < v\n  return idT(5)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: E_CallDirect / valTelInfo / coerceExpr。
         (
             "direct call preserves accessor result",
-            "function need(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction idT[T](x: T) -> T\n  return x\nend function\nfunction f() -> Unit\n  need(n: idT(5))\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function need(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction idT[T](x: T) -> T\n  return x\nend function\nfunction f() -> Unit\n  need(n: idT(5))\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: E_CallDirect / valTelInfo / coerceExpr。
         (
             "direct call with observed field result",
-            "function idT[T](x: T) -> T\n  return x\nend function\nfunction f() -> Integer{v | 0 < v}\n  bind y: Integer{v | 0 < v} <- idT(0)\n  return y\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function idT[T](x: T) -> T\n  return x\nend function\nfunction f() -> refinement(v: Integer) where 0 < v\n  bind y: refinement(v: Integer) where 0 < v <- idT(0)\n  return y\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             Some(C::E0474),
         ),
         // Lean の対応: E_List / valTysInfo / CheckOpenInfer.joinType。
         (
             "list join with refined arguments",
-            "function idT[T](x: T) -> T\n  return x\nend function\nfunction first[T](xs: List[T], d: T) -> T\n  return d\nend function\nfunction some[T](x: T) -> Option[T]\n  return Option.Some(x)\nend function\nfunction need(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\nfunction f(n: Integer{v | 0 < v}) -> Unit\n  bind xs <- [n, idT(x: n), 1]\n  need(xs: xs)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function idT[T](x: T) -> T\n  return x\nend function\nfunction first[T](xs: List[T], d: T) -> T\n  return d\nend function\nfunction some[T](x: T) -> Option[T]\n  return Option.Some(x)\nend function\nfunction need(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\nfunction f(n: refinement(v: Integer) where 0 < v) -> Unit\n  bind xs <- [n, idT(x: n), 1]\n  need(xs: xs)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: E_CallDirect / valTelInfo。引数trueの義務でfalseの篩を断る。
         (
             "boolean argument obligation",
-            "function idT[T](x: T) -> T\n return x\nend function\nfunction f() -> Boolean{v | v = false}\n return idT(true)\nend function\nfunction main() -> Unit\n ()\nend function\n",
+            "function idT[T](x: T) -> T\n return x\nend function\nfunction f() -> refinement(v: Boolean) where v = false\n return idT(true)\nend function\nfunction main() -> Unit\n ()\nend function\n",
             Some(C::E0474),
         ),
         // 出どころ: unannotated binding。Lean: E_Let / E_List / coerceExpr: 束縛とEqualで共有した位置は強めない（設計書 02-05「Destination-driven type arguments and element types」）。
         (
             "unannotated binding",
-            "function idT[T](x: T) -> T\n return x\nend function\nfunction need(x: List[Integer{v | 0 < v}]) -> Unit\n ()\nend function\nfunction f() -> Unit\n bind xs <- [1]\n bind _: List[Integer{v | 0 < v}] <- idT(xs)\n need(x: xs)\nend function\nfunction main() -> Unit\n ()\nend function\n",
+            "function idT[T](x: T) -> T\n return x\nend function\nfunction need(x: List[refinement(v: Integer) where 0 < v]) -> Unit\n ()\nend function\nfunction f() -> Unit\n bind xs <- [1]\n bind _: List[refinement(v: Integer) where 0 < v] <- idT(xs)\n need(x: xs)\nend function\nfunction main() -> Unit\n ()\nend function\n",
             Some(C::E0474),
         ),
         // 推論したリストの照合に対応する Lean の規則は PatTy.P_List / E_List / E_CallDirect。
         // 要素1自身は正でも、合成したパターンのhの型を後のneedで強めない（設計書 02-05「Destination-driven type arguments and element types」）。
         (
             "inferred pattern binding",
-            "function need(n: Integer{v | 0 < v}) -> Unit\n ()\nend function\nfunction idT[T](x: T) -> T\n return x\nend function\nfunction f() -> Unit\n match idT(x: [1]) with\n case [h, ..t] -> need(n: h)\n case _ -> ()\n end match\nend function\nfunction main() -> Unit\n ()\nend function\n",
+            "function need(n: refinement(v: Integer) where 0 < v) -> Unit\n ()\nend function\nfunction idT[T](x: T) -> T\n return x\nend function\nfunction f() -> Unit\n match idT(x: [1]) with\n case [h, ..t] -> need(n: h)\n case _ -> ()\n end match\nend function\nfunction main() -> Unit\n ()\nend function\n",
             Some(C::E0474),
         ),
         // 出どころ: slot contravariant weaker。Lean: E_CallDirect / Ty.LeQ.fn / coerceExpr: 関数の引数は逆向きに比較する。
         (
             "slot contravariant weaker",
-            "function idT[T](x: T) -> T\n return x\nend function\nfunction take(n: Integer, f: Option[function(x: Integer{v | v < n}) -> Unit]) -> Unit\n ()\nend function\nfunction f(n: Integer, g: function(x: Integer{v | v <= n}) -> Unit) -> Unit\n take(n: n, f: idT(Option.Some(g)))\nend function\nfunction main() -> Unit\n ()\nend function\n",
+            "function idT[T](x: T) -> T\n return x\nend function\nfunction take(n: Integer, f: Option[function(x: refinement(v: Integer) where v < n) -> Unit]) -> Unit\n ()\nend function\nfunction f(n: Integer, g: function(x: refinement(v: Integer) where v <= n) -> Unit) -> Unit\n take(n: n, f: idT(Option.Some(g)))\nend function\nfunction main() -> Unit\n ()\nend function\n",
             None,
         ),
         // 出どころ: slot contravariant stronger。Lean: E_CallDirect / Ty.LeQ.fn / coerceExpr: 関数の引数は逆向きに比較する。
         (
             "slot contravariant stronger",
-            "function idT[T](x: T) -> T\n return x\nend function\nfunction take(n: Integer, f: Option[function(x: Integer{v | v < n}) -> Unit]) -> Unit\n ()\nend function\nfunction f(n: Integer, g: function(x: Integer{v | v < n - 1}) -> Unit) -> Unit\n take(n: n, f: idT(Option.Some(g)))\nend function\nfunction main() -> Unit\n ()\nend function\n",
+            "function idT[T](x: T) -> T\n return x\nend function\nfunction take(n: Integer, f: Option[function(x: refinement(v: Integer) where v < n) -> Unit]) -> Unit\n ()\nend function\nfunction f(n: Integer, g: function(x: refinement(v: Integer) where v < n - 1) -> Unit) -> Unit\n take(n: n, f: idT(Option.Some(g)))\nend function\nfunction main() -> Unit\n ()\nend function\n",
             Some(C::E0474),
         ),
         // 出どころ: local contravariant weaker。Lean: E_CallDirect / Ty.LeQ.fn / coerceExpr: 関数の引数は逆向きに比較する。
         (
             "local contravariant weaker",
-            "function idT[T](x: T) -> T\n return x\nend function\nfunction f(n: Integer, g: function(x: Integer{v | v <= n}) -> Unit) -> Unit\n bind _: Option[function(x: Integer{v | v < n}) -> Unit] <- idT(Option.Some(g))\n ()\nend function\nfunction main() -> Unit\n ()\nend function\n",
+            "function idT[T](x: T) -> T\n return x\nend function\nfunction f(n: Integer, g: function(x: refinement(v: Integer) where v <= n) -> Unit) -> Unit\n bind _: Option[function(x: refinement(v: Integer) where v < n) -> Unit] <- idT(Option.Some(g))\n ()\nend function\nfunction main() -> Unit\n ()\nend function\n",
             None,
         ),
         // 出どころ: local contravariant stronger。Lean: E_CallDirect / Ty.LeQ.fn / coerceExpr: 関数の引数は逆向きに比較する。
         (
             "local contravariant stronger",
-            "function idT[T](x: T) -> T\n return x\nend function\nfunction f(n: Integer, g: function(x: Integer{v | v < n - 1}) -> Unit) -> Unit\n bind _: Option[function(x: Integer{v | v < n}) -> Unit] <- idT(Option.Some(g))\n ()\nend function\nfunction main() -> Unit\n ()\nend function\n",
+            "function idT[T](x: T) -> T\n return x\nend function\nfunction f(n: Integer, g: function(x: refinement(v: Integer) where v < n - 1) -> Unit) -> Unit\n bind _: Option[function(x: refinement(v: Integer) where v < n) -> Unit] <- idT(Option.Some(g))\n ()\nend function\nfunction main() -> Unit\n ()\nend function\n",
             Some(C::E0474),
         ),
         // 出どころ: invariant reference。Lean: E_CallDirect / rawTyEq: Referenceの不変の位置の異なる層を忘れない。
         (
             "invariant reference",
-            "import Benitoite.Reference\nfunction idT[T](x: T) -> T\n return x\nend function\nfunction f(r: Reference[Integer{v | 0 <= v}]) -> Reference[Integer{v | 0 < v}]\n return idT(r)\nend function\nfunction main() -> Unit\n ()\nend function\n",
+            "import Benitoite.Reference\nfunction idT[T](x: T) -> T\n return x\nend function\nfunction f(r: Reference[refinement(v: Integer) where 0 <= v]) -> Reference[refinement(v: Integer) where 0 < v]\n return idT(r)\nend function\nfunction main() -> Unit\n ()\nend function\n",
             Some(C::E0401),
         ),
         // Lean の対応: E_CallDirect / Ty.LeQ.dependentFn / forget。T=Integerで、戻る関数の引数はPosを受けられる。
         (
             "p3/c01",
-            "type Pos = Integer{v | 0 < v}\nfunction need(n: Pos) -> Unit\n  ()\nend function\nfunction takesPos(value: Pos) -> Unit\n  ()\nend function\nfunction idT[T](x: T) -> T\n  return x\nend function\nfunction take(n: Integer, f: function(x: Integer{v | v < n}) -> Unit) -> Unit\n  ()\nend function\nfunction mk[T](x: T) -> function(value: T) -> Unit\n  return lambda(value) ()\nend function\nfunction f() -> Unit\n  bind h: function(value: Pos) -> Unit <- mk(x: 0)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "type Pos = refinement(v: Integer) where 0 < v\nfunction need(n: Pos) -> Unit\n  ()\nend function\nfunction takesPos(value: Pos) -> Unit\n  ()\nend function\nfunction idT[T](x: T) -> T\n  return x\nend function\nfunction take(n: Integer, f: function(x: refinement(v: Integer) where v < n) -> Unit) -> Unit\n  ()\nend function\nfunction mk[T](x: T) -> function(value: T) -> Unit\n  return lambda(value) ()\nend function\nfunction f() -> Unit\n  bind h: function(value: Pos) -> Unit <- mk(x: 0)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: E_CallDirect / TypeArgsLe.contravariant_cons。Sinkの反変のTへPosを採らない。
         (
             "p3/c01f",
-            "type Pos = Integer{v | 0 < v}\nfunction mk[T](x: T) -> function(value: T) -> Unit\n  return lambda(value) ()\nend function\ndata Sink[T]\n  Sink(function(value: T) -> Unit)\nend data\nfunction takesInt(value: Integer) -> Unit\n  ()\nend function\nfunction mkSink[T](x: T) -> Sink[T]\n  return Sink.Sink(lambda(value) ())\nend function\nfunction f() -> Unit\n  bind h: Sink[Pos] <- mkSink(x: 0)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "type Pos = refinement(v: Integer) where 0 < v\nfunction mk[T](x: T) -> function(value: T) -> Unit\n  return lambda(value) ()\nend function\ndata Sink[T]\n  Sink(function(value: T) -> Unit)\nend data\nfunction takesInt(value: Integer) -> Unit\n  ()\nend function\nfunction mkSink[T](x: T) -> Sink[T]\n  return Sink.Sink(lambda(value) ())\nend function\nfunction f() -> Unit\n  bind h: Sink[Pos] <- mkSink(x: 0)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // 注釈の内側の Pos/Nat が候補になり、T を Pos に推論して両方の位置を満たす（候補が無ければ出どころの Integer に決まり E0474）。
         (
             "p3/d01",
-            "type Pos = Integer{v | 0 < v}\ntype Nat = Integer{v | 0 <= v}\ntype Small = Integer{v | v < 3}\nfunction need(n: Pos) -> Unit\n  ()\nend function\nfunction needL(xs: List[Pos]) -> Unit\n  ()\nend function\nfunction idT[T](x: T) -> T\n  return x\nend function\nfunction takeL(n: Integer, xs: List[Integer{v | v < n}]) -> Unit\n  ()\nend function\nfunction both[T](x: T) -> Result[T, T]\n  return Result.Ok(x)\nend function\nfunction f() -> Unit\n  bind r: Result[Pos, Nat] <- both(x: 1)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "type Pos = refinement(v: Integer) where 0 < v\ntype Nat = refinement(v: Integer) where 0 <= v\ntype Small = refinement(v: Integer) where v < 3\nfunction need(n: Pos) -> Unit\n  ()\nend function\nfunction needL(xs: List[Pos]) -> Unit\n  ()\nend function\nfunction idT[T](x: T) -> T\n  return x\nend function\nfunction takeL(n: Integer, xs: List[refinement(v: Integer) where v < n]) -> Unit\n  ()\nend function\nfunction both[T](x: T) -> Result[T, T]\n  return Result.Ok(x)\nend function\nfunction f() -> Unit\n  bind r: Result[Pos, Nat] <- both(x: 1)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // 注釈の内側の Pos/Nat が候補になり、T を Pos に推論して両方の位置を満たす（候補が無ければ出どころの Integer に決まり E0474）。
         (
             "p3/d02",
-            "type Pos = Integer{v | 0 < v}\ntype Nat = Integer{v | 0 <= v}\ntype Small = Integer{v | v < 3}\nfunction need(n: Pos) -> Unit\n  ()\nend function\nfunction needL(xs: List[Pos]) -> Unit\n  ()\nend function\nfunction idT[T](x: T) -> T\n  return x\nend function\nfunction takeL(n: Integer, xs: List[Integer{v | v < n}]) -> Unit\n  ()\nend function\nfunction both[T](x: T) -> Result[T, T]\n  return Result.Ok(x)\nend function\nfunction f() -> Unit\n  bind r: Result[Nat, Pos] <- both(x: 1)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "type Pos = refinement(v: Integer) where 0 < v\ntype Nat = refinement(v: Integer) where 0 <= v\ntype Small = refinement(v: Integer) where v < 3\nfunction need(n: Pos) -> Unit\n  ()\nend function\nfunction needL(xs: List[Pos]) -> Unit\n  ()\nend function\nfunction idT[T](x: T) -> T\n  return x\nend function\nfunction takeL(n: Integer, xs: List[refinement(v: Integer) where v < n]) -> Unit\n  ()\nend function\nfunction both[T](x: T) -> Result[T, T]\n  return Result.Ok(x)\nend function\nfunction f() -> Unit\n  bind r: Result[Nat, Pos] <- both(x: 1)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean の対応: E_CallDirect / TypeArgsLe.invariant_cons。Reference.getのTを入力Reference[Integer]から決め、needの義務で断る。
         (
             "p3/r04",
-            "type Pos = Integer{v | 0 < v}\nfunction need(n: Pos) -> Unit\n  ()\nend function\nfunction idT[T](x: T) -> T\n  return x\nend function\nfunction f() -> Unit uses State\n  bind r <- Reference.new(3)\n  need(n: Reference.get(r))\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "type Pos = refinement(v: Integer) where 0 < v\nfunction need(n: Pos) -> Unit\n  ()\nend function\nfunction idT[T](x: T) -> T\n  return x\nend function\nfunction f() -> Unit uses State\n  bind r <- Reference.new(3)\n  need(n: Reference.get(r))\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             Some(C::E0474),
         ),
         // 注釈の内側の Pos が候補になり、T を Pos に推論するため受理する（候補が無ければ出どころから決まり E0474）。
         (
             "p3/d04-one",
-            "type Pos = Integer{v | 0 < v}\ntype Nat = Integer{v | 0 <= v}\ntype Small = Integer{v | v < 3}\nfunction need(n: Pos) -> Unit\n  ()\nend function\nfunction needL(xs: List[Pos]) -> Unit\n  ()\nend function\nfunction idT[T](x: T) -> T\n  return x\nend function\nfunction takeL(n: Integer, xs: List[Integer{v | v < n}]) -> Unit\n  ()\nend function\nfunction both[T](x: T) -> Result[T, T]\n  return Result.Ok(x)\nend function\nfunction f() -> Unit\n  bind r: Result[Pos, Integer] <- both(x: 1)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "type Pos = refinement(v: Integer) where 0 < v\ntype Nat = refinement(v: Integer) where 0 <= v\ntype Small = refinement(v: Integer) where v < 3\nfunction need(n: Pos) -> Unit\n  ()\nend function\nfunction needL(xs: List[Pos]) -> Unit\n  ()\nend function\nfunction idT[T](x: T) -> T\n  return x\nend function\nfunction takeL(n: Integer, xs: List[refinement(v: Integer) where v < n]) -> Unit\n  ()\nend function\nfunction both[T](x: T) -> Result[T, T]\n  return Result.Ok(x)\nend function\nfunction f() -> Unit\n  bind r: Result[Pos, Integer] <- both(x: 1)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // 注釈の内側の Pos が候補になり、T を Pos に推論するため受理する（候補が無ければ出どころから決まり E0474）。
         (
             "p3/d05-one",
-            "type Pos = Integer{v | 0 < v}\ntype Nat = Integer{v | 0 <= v}\ntype Small = Integer{v | v < 3}\nfunction need(n: Pos) -> Unit\n  ()\nend function\nfunction needL(xs: List[Pos]) -> Unit\n  ()\nend function\nfunction idT[T](x: T) -> T\n  return x\nend function\nfunction takeL(n: Integer, xs: List[Integer{v | v < n}]) -> Unit\n  ()\nend function\nfunction both[T](x: T) -> Result[T, T]\n  return Result.Ok(x)\nend function\nfunction f() -> Unit\n  bind r: Result[Integer, Pos] <- both(x: 1)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "type Pos = refinement(v: Integer) where 0 < v\ntype Nat = refinement(v: Integer) where 0 <= v\ntype Small = refinement(v: Integer) where v < 3\nfunction need(n: Pos) -> Unit\n  ()\nend function\nfunction needL(xs: List[Pos]) -> Unit\n  ()\nend function\nfunction idT[T](x: T) -> T\n  return x\nend function\nfunction takeL(n: Integer, xs: List[refinement(v: Integer) where v < n]) -> Unit\n  ()\nend function\nfunction both[T](x: T) -> Result[T, T]\n  return Result.Ok(x)\nend function\nfunction f() -> Unit\n  bind r: Result[Integer, Pos] <- both(x: 1)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             None,
         ),
         // Lean: E_CallDirect / valTelInfo / TypeArgsLe.invariant_cons。束縛の注釈の
@@ -13656,7 +13664,7 @@ fn destination_rule_follows_lean() {
         (
             "invariant destination binding",
             r#"import Benitoite.Reference
-type Month = Integer{v | 1 <= v and v <= 12}
+type Month = refinement(v: Integer) where 1 <= v and v <= 12
 function f() -> Unit uses State
   bind r: Reference[Month] <- Reference.new(3)
   ()
@@ -13672,7 +13680,7 @@ end function
         (
             "invariant destination return",
             r#"import Benitoite.Reference
-type Month = Integer{v | 1 <= v and v <= 12}
+type Month = refinement(v: Integer) where 1 <= v and v <= 12
 function f() -> Reference[Month] uses State
   return Reference.new(3)
 end function
@@ -13687,7 +13695,7 @@ end function
         (
             "invariant destination argument",
             r#"import Benitoite.Reference
-type Month = Integer{v | 1 <= v and v <= 12}
+type Month = refinement(v: Integer) where 1 <= v and v <= 12
 function keepMonth(r: Reference[Month]) -> Unit
   ()
 end function
@@ -13705,7 +13713,7 @@ end function
         (
             "invariant destination list element",
             r#"import Benitoite.Reference
-type Month = Integer{v | 1 <= v and v <= 12}
+type Month = refinement(v: Integer) where 1 <= v and v <= 12
 function f() -> Unit uses State
   bind rs: List[Reference[Month]] <- [Reference.new(3), Reference.new(12)]
   ()
@@ -13720,7 +13728,7 @@ end function
         (
             "invariant destination rejects outside layer",
             r#"import Benitoite.Reference
-type Month = Integer{v | 1 <= v and v <= 12}
+type Month = refinement(v: Integer) where 1 <= v and v <= 12
 function f() -> Unit uses State
   bind r: Reference[Month] <- Reference.new(13)
   ()
@@ -13736,7 +13744,7 @@ end function
         (
             "later annotation chooses invariant destination",
             r#"import Benitoite.Reference
-type Month = Integer{v | 1 <= v and v <= 12}
+type Month = refinement(v: Integer) where 1 <= v and v <= 12
 function f() -> Unit uses State
   bind v <- Reference.new(3)
   bind r: Reference[Month] <- v
@@ -13752,7 +13760,7 @@ end function
         (
             "later annotation keeps the input obligation",
             r#"import Benitoite.Reference
-type Month = Integer{v | 1 <= v and v <= 12}
+type Month = refinement(v: Integer) where 1 <= v and v <= 12
 function f() -> Unit uses State
   bind v <- Reference.new(13)
   bind r: Reference[Month] <- v
@@ -13769,7 +13777,7 @@ end function
         (
             "invariant destination inside a function argument",
             r#"import Benitoite.Reference
-type Month = Integer{v | 1 <= v and v <= 12}
+type Month = refinement(v: Integer) where 1 <= v and v <= 12
 function mkSetter[T](x: T) -> function(r: Reference[T]) -> Unit
   return lambda(r) ()
 end function
@@ -13787,7 +13795,7 @@ end function
         (
             "invariant destination inside a function argument rejects 13",
             r#"import Benitoite.Reference
-type Month = Integer{v | 1 <= v and v <= 12}
+type Month = refinement(v: Integer) where 1 <= v and v <= 12
 function mkSetter[T](x: T) -> function(r: Reference[T]) -> Unit
   return lambda(r) ()
 end function
@@ -13806,8 +13814,8 @@ end function
         (
             "conflicting invariant destinations",
             r#"import Benitoite.Reference
-type Month = Integer{v | 1 <= v and v <= 12}
-type Small = Integer{v | v < 3}
+type Month = refinement(v: Integer) where 1 <= v and v <= 12
+type Small = refinement(v: Integer) where v < 3
 function both2[T](x: T) -> Result[Reference[T], Reference[T]] uses State
   return Result.Ok(Reference.new(x))
 end function
@@ -13826,8 +13834,8 @@ end function
         (
             "invariant and positive destinations",
             r#"import Benitoite.Reference
-type Month = Integer{v | 1 <= v and v <= 12}
-type Pos = Integer{v | 0 < v}
+type Month = refinement(v: Integer) where 1 <= v and v <= 12
+type Pos = refinement(v: Integer) where 0 < v
 function pair[T](x: T) -> Result[Reference[T], T] uses State
   return Result.Ok(Reference.new(x))
 end function
@@ -13846,8 +13854,8 @@ end function
         (
             "invariant and positive destinations check the positive one",
             r#"import Benitoite.Reference
-type Month = Integer{v | 1 <= v and v <= 12}
-type Small = Integer{v | v < 3}
+type Month = refinement(v: Integer) where 1 <= v and v <= 12
+type Small = refinement(v: Integer) where v < 3
 function pair[T](x: T) -> Result[Reference[T], T] uses State
   return Result.Ok(Reference.new(x))
 end function
@@ -13872,7 +13880,7 @@ function mkS[T](x: T) -> function(n: Integer, r: Reference[T]) -> Unit uses Stat
   end lambda
 end function
 function f() -> Unit uses State
-  bind s: function(n: Integer, r: Reference[Integer{v | v < n}]) -> Unit uses State <- mkS(x: 100)
+  bind s: function(n: Integer, r: Reference[refinement(v: Integer) where v < n]) -> Unit uses State <- mkS(x: 100)
   ()
 end function
 function main() -> Unit
@@ -13891,7 +13899,7 @@ function mkS[T](x: T) -> function(n: Integer, r: Reference[T]) -> Unit uses Stat
     Reference.set(reference: r, value: x)
   end lambda
 end function
-function build() -> function(n: Integer, r: Reference[Integer{v | v < n}]) -> Unit uses State
+function build() -> function(n: Integer, r: Reference[refinement(v: Integer) where v < n]) -> Unit uses State
   return mkS(x: 100)
 end function
 function main() -> Unit
@@ -13912,7 +13920,7 @@ function mkS[T](x: T) -> function(n: Integer, r: Reference[T]) -> Unit uses Stat
 end function
 function f() -> Unit uses State
   bind n <- 1000
-  bind s: function(n: Integer, r: Reference[Integer{v | v < n}]) -> Unit uses State <- mkS(x: 100)
+  bind s: function(n: Integer, r: Reference[refinement(v: Integer) where v < n]) -> Unit uses State <- mkS(x: 100)
   ()
 end function
 function main() -> Unit
@@ -13931,7 +13939,7 @@ function mkS[T](x: T) -> function(n: Integer, r: Reference[T]) -> Unit uses Stat
   end lambda
 end function
 function f() -> Unit uses State
-  bind s: function(n: Integer, r: Reference[Integer{v | v < n}]) -> Unit uses State <- mkS(x: 3)
+  bind s: function(n: Integer, r: Reference[refinement(v: Integer) where v < n]) -> Unit uses State <- mkS(x: 3)
   ()
 end function
 function main() -> Unit
@@ -13952,7 +13960,7 @@ function mkS[T](x: T) -> function(n: Integer, r: Reference[T]) -> Unit uses Stat
 end function
 function f() -> Unit uses State
   bind s0 <- mkS(x: 100)
-  bind s: function(n: Integer, r: Reference[Integer{v | v < n}]) -> Unit uses State <- s0
+  bind s: function(n: Integer, r: Reference[refinement(v: Integer) where v < n]) -> Unit uses State <- s0
   ()
 end function
 function main() -> Unit
@@ -13972,7 +13980,7 @@ function mkR[T](x: T) -> function(n: Integer) -> Reference[T] uses State
   end lambda
 end function
 function f() -> Unit uses State
-  bind r: function(n: Integer) -> Reference[Integer{v | v < n}] uses State <- mkR(x: 100)
+  bind r: function(n: Integer) -> Reference[refinement(v: Integer) where v < n] uses State <- mkR(x: 100)
   ()
 end function
 function main() -> Unit
@@ -13992,7 +14000,7 @@ function mkF[T](x: T) -> function(n: Integer) -> T
   end lambda
 end function
 function f() -> Unit uses Console.Write
-  bind g: function(n: Integer) -> Integer{v | v < n} <- mkF(x: 100)
+  bind g: function(n: Integer) -> refinement(v: Integer) where v < n <- mkF(x: 100)
   bind got <- g(n: 5)
   Console.writeLine("${got}")
 end function
@@ -14012,11 +14020,11 @@ function mkF[T](x: T) -> function(n: Integer) -> T
     return x
   end lambda
 end function
-function needSmall(k: Integer{v | v < 5}) -> Unit uses Console.Write
+function needSmall(k: refinement(v: Integer) where v < 5) -> Unit uses Console.Write
   Console.writeLine("small=${k}")
 end function
 function main() -> Unit uses Console.Write
-  bind g: function(n: Integer) -> Integer{v | v < n} <- mkF(x: 100)
+  bind g: function(n: Integer) -> refinement(v: Integer) where v < n <- mkF(x: 100)
   needSmall(k: g(n: 5))
 end function
 "#,
@@ -14032,12 +14040,12 @@ function mkF[T](x: T) -> function(n: Integer) -> T
     return x
   end lambda
 end function
-function needSmall(k: Integer{v | v < 5}) -> Unit uses Console.Write
+function needSmall(k: refinement(v: Integer) where v < 5) -> Unit uses Console.Write
   Console.writeLine("small=${k}")
 end function
 function main() -> Unit uses Console.Write
   bind g0 <- mkF(x: 100)
-  bind g: function(n: Integer) -> Integer{v | v < n} <- g0
+  bind g: function(n: Integer) -> refinement(v: Integer) where v < n <- g0
   needSmall(k: g(n: 5))
 end function
 "#,
@@ -14053,10 +14061,10 @@ function mkF[T](x: T) -> function(n: Integer) -> T
     return x
   end lambda
 end function
-function needSmall(k: Integer{v | v < 5}) -> Unit uses Console.Write
+function needSmall(k: refinement(v: Integer) where v < 5) -> Unit uses Console.Write
   Console.writeLine("small=${k}")
 end function
-function use(f: function(n: Integer) -> Integer{v | v < n}) -> Unit uses Console.Write
+function use(f: function(n: Integer) -> refinement(v: Integer) where v < n) -> Unit uses Console.Write
   needSmall(k: f(n: 5))
 end function
 function main() -> Unit uses Console.Write
@@ -14075,10 +14083,10 @@ function mkF[T](x: T) -> function(n: Integer) -> T
     return x
   end lambda
 end function
-function needSmall(k: Integer{v | v < 5}) -> Unit uses Console.Write
+function needSmall(k: refinement(v: Integer) where v < 5) -> Unit uses Console.Write
   Console.writeLine("small=${k}")
 end function
-function make() -> function(n: Integer) -> Integer{v | v < n}
+function make() -> function(n: Integer) -> refinement(v: Integer) where v < n
   return mkF(x: 100)
 end function
 function main() -> Unit uses Console.Write
@@ -14100,11 +14108,11 @@ function mkG[T](x: T) -> function(n: Integer) -> function(m: Integer) -> T
     end lambda
   end lambda
 end function
-function needSmall(k: Integer{v | v < 5}) -> Unit uses Console.Write
+function needSmall(k: refinement(v: Integer) where v < 5) -> Unit uses Console.Write
   Console.writeLine("small=${k}")
 end function
 function main() -> Unit uses Console.Write
-  bind g: function(n: Integer) -> function(m: Integer) -> Integer{v | v < n} <- mkG(x: 100)
+  bind g: function(n: Integer) -> function(m: Integer) -> refinement(v: Integer) where v < n <- mkG(x: 100)
   bind h <- g(n: 5)
   needSmall(k: h(m: 0))
 end function
@@ -14123,11 +14131,11 @@ function mkG[T](x: T) -> function(n: Integer) -> function(m: Integer) -> T
     end lambda
   end lambda
 end function
-function needSmall(k: Integer{v | v < 5}) -> Unit uses Console.Write
+function needSmall(k: refinement(v: Integer) where v < 5) -> Unit uses Console.Write
   Console.writeLine("small=${k}")
 end function
 function main() -> Unit uses Console.Write
-  bind g: function(n: Integer) -> function(m: Integer) -> Integer{v | v < m} <- mkG(x: 100)
+  bind g: function(n: Integer) -> function(m: Integer) -> refinement(v: Integer) where v < m <- mkG(x: 100)
   bind h <- g(n: 0)
   needSmall(k: h(m: 5))
 end function
@@ -14145,7 +14153,7 @@ function mkF[T](x: T) -> function(xs: List[Integer]) -> T
   end lambda
 end function
 function main() -> Unit uses Console.Write
-  bind f: function(xs: List[Integer]) -> Integer{v | v < List.length(xs)} <- mkF(x: 100)
+  bind f: function(xs: List[Integer]) -> refinement(v: Integer) where v < List.length(xs) <- mkF(x: 100)
   Console.writeLine("${f(xs: [1, 2])}")
 end function
 "#,
@@ -14158,11 +14166,11 @@ end function
 function wrap[T](x: T) -> Option[T]
   return Option.Some(x)
 end function
-function dec(n: Integer) -> Integer{v | v < n}
+function dec(n: Integer) -> refinement(v: Integer) where v < n
   return n - 1
 end function
 function main() -> Unit uses Console.Write
-  bind o: Option[function(n: Integer) -> Integer{v | v < n}] <- wrap(x: dec)
+  bind o: Option[function(n: Integer) -> refinement(v: Integer) where v < n] <- wrap(x: dec)
   match o with
   case Option.Some(f) -> Console.writeLine("${f(n: 5)}")
   case Option.None -> ()
@@ -14177,10 +14185,10 @@ end function
             "function parameter in a return layer",
             r#"import Benitoite.Reference
 import Benitoite.Unofficial.IO.Console
-function r(k: Integer) -> Reference[Integer{v | v < k}] uses State
+function r(k: Integer) -> Reference[refinement(v: Integer) where v < k] uses State
   return Reference.new(k - 1)
 end function
-function o(k: Integer) -> Option[Integer{v | v < k}]
+function o(k: Integer) -> Option[refinement(v: Integer) where v < k]
   return Option.Some(k - 1)
 end function
 function main() -> Unit uses State, Console.Write
@@ -14200,10 +14208,10 @@ end function
             "lambda parameter in a return layer",
             r#"import Benitoite.Reference
 function main() -> Unit uses State
-  bind f: function(n: Integer) -> Option[Integer{v | v < n}] <- lambda(n: Integer) -> Option[Integer{v | v < n}]
+  bind f: function(n: Integer) -> Option[refinement(v: Integer) where v < n] <- lambda(n: Integer) -> Option[refinement(v: Integer) where v < n]
     return Option.Some(n - 1)
   end lambda
-  bind g: function(n: Integer) -> Reference[Integer{v | v < n}] uses State <- lambda(n: Integer) -> Reference[Integer{v | v < n}] uses State
+  bind g: function(n: Integer) -> Reference[refinement(v: Integer) where v < n] uses State <- lambda(n: Integer) -> Reference[refinement(v: Integer) where v < n] uses State
     return Reference.new(n - 1)
   end lambda
   ()
@@ -14221,11 +14229,11 @@ function mkF[T](x: T) -> function(n: Integer) -> T
     return x
   end lambda
 end function
-function needSmall(k: Integer{v | v < 5}) -> Unit uses Console.Write
+function needSmall(k: refinement(v: Integer) where v < 5) -> Unit uses Console.Write
   Console.writeLine("small=${k}")
 end function
-function run(k: Integer{v | v = 5}) -> Unit uses Console.Write
-  bind f: function(n: Integer) -> Integer{v | v < k} <- mkF(x: k - 1)
+function run(k: refinement(v: Integer) where v = 5) -> Unit uses Console.Write
+  bind f: function(n: Integer) -> refinement(v: Integer) where v < k <- mkF(x: k - 1)
   needSmall(k: f(n: 100))
 end function
 function main() -> Unit uses Console.Write
@@ -14286,12 +14294,12 @@ fn wrapped_arguments_keep_nested_contract_obligations() {
   cb(x: 0)
 end function
 
-function need(x: Integer{v | 0 < v}) -> Unit
+function need(x: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 
 function main() -> Unit
-  bind cb: function(x: Integer{v | 0 < v}) -> Unit <- need
+  bind cb: function(x: refinement(v: Integer) where 0 < v) -> Unit <- need
   takes(cb: block cb end block)
 end function
 "#,
@@ -14304,12 +14312,12 @@ end function
   cb(x: 0)
 end function
 
-function need(x: Integer{v | 0 < v}) -> Unit
+function need(x: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 
 function main() -> Unit
-  bind cb: function(x: Integer{v | 0 < v}) -> Unit <- need
+  bind cb: function(x: refinement(v: Integer) where 0 < v) -> Unit <- need
   takes(cb: cb)
 end function
 "#,
@@ -14322,8 +14330,8 @@ end function
   ()
 end function
 
-function g(p: Reference[Integer{v | 0 < v}]) -> Unit
-  bind r: Reference[Integer{v | 0 < v}] <- p
+function g(p: Reference[refinement(v: Integer) where 0 < v]) -> Unit
+  bind r: Reference[refinement(v: Integer) where 0 < v] <- p
   takes(r: block r end block)
 end function
 
@@ -14340,8 +14348,8 @@ end function
   ()
 end function
 
-function g(p: Reference[Integer{v | 0 < v}]) -> Unit
-  bind r: Reference[Integer{v | 0 < v}] <- p
+function g(p: Reference[refinement(v: Integer) where 0 < v]) -> Unit
+  bind r: Reference[refinement(v: Integer) where 0 < v] <- p
   takes(r: r)
 end function
 
@@ -14361,15 +14369,15 @@ fn partial_holes_preserve_nested_binders() {
         // Lean: inferPartialFuel / valTelInfo / Tel.rawBind / TelLe.param.
         (
             "reordered nested second parameter",
-            r#"function needOne(n: Integer{v | v = 1}) -> Unit
+            r#"function needOne(n: refinement(v: Integer) where v = 1) -> Unit
   ()
 end function
 
-function consume(cb: function(x: Integer, y: Integer) -> Integer{v | v = y}, a: Integer) -> Unit
+function consume(cb: function(x: Integer, y: Integer) -> refinement(v: Integer) where v = y, a: Integer) -> Unit
   needOne(n: cb(x: 0, y: 1))
 end function
 
-function zero(x: Integer, y: Integer) -> Integer{v | v = 0}
+function zero(x: Integer, y: Integer) -> refinement(v: Integer) where v = 0
   return 0
 end function
 
@@ -14383,15 +14391,15 @@ end function
         // Lean: inferPartialFuel / valTelInfo / Tel.rawBind / TelLe.param.
         (
             "direct nested second parameter",
-            r#"function needOne(n: Integer{v | v = 1}) -> Unit
+            r#"function needOne(n: refinement(v: Integer) where v = 1) -> Unit
   ()
 end function
 
-function consume(cb: function(x: Integer, y: Integer) -> Integer{v | v = y}, a: Integer) -> Unit
+function consume(cb: function(x: Integer, y: Integer) -> refinement(v: Integer) where v = y, a: Integer) -> Unit
   needOne(n: cb(x: 0, y: 1))
 end function
 
-function zero(x: Integer, y: Integer) -> Integer{v | v = 0}
+function zero(x: Integer, y: Integer) -> refinement(v: Integer) where v = 0
   return 0
 end function
 
@@ -14404,15 +14412,15 @@ end function
         // Lean: inferPartialFuel / valTelInfo / Tel.rawBind / TelLe.param.
         (
             "reordered correct callback",
-            r#"function needOne(n: Integer{v | v = 1}) -> Unit
+            r#"function needOne(n: refinement(v: Integer) where v = 1) -> Unit
   ()
 end function
 
-function consume(cb: function(x: Integer, y: Integer) -> Integer{v | v = y}, a: Integer) -> Unit
+function consume(cb: function(x: Integer, y: Integer) -> refinement(v: Integer) where v = y, a: Integer) -> Unit
   needOne(n: cb(x: 0, y: 1))
 end function
 
-function zero(x: Integer, y: Integer) -> Integer{v | v = y}
+function zero(x: Integer, y: Integer) -> refinement(v: Integer) where v = y
   return y
 end function
 
@@ -14426,11 +14434,11 @@ end function
         // Lean: inferPartialFuel / valTelInfo / Tel.rawBind / TelLe.param.
         (
             "two nested telescopes",
-            r#"function consume(cb: function(x: Integer, y: Integer) -> function(u: Integer, v: Integer) -> Integer{z | z = v}, a: Integer) -> Unit
+            r#"function consume(cb: function(x: Integer, y: Integer) -> function(u: Integer, v: Integer) -> refinement(z: Integer) where z = v, a: Integer) -> Unit
   ()
 end function
-function zero(x: Integer, y: Integer) -> function(u: Integer, v: Integer) -> Integer{z | z = 0}
-  return lambda(u: Integer, v: Integer) -> Integer{z | z = 0}
+function zero(x: Integer, y: Integer) -> function(u: Integer, v: Integer) -> refinement(z: Integer) where z = 0
+  return lambda(u: Integer, v: Integer) -> refinement(z: Integer) where z = 0
     return 0
   end lambda
 end function
@@ -14444,11 +14452,11 @@ end function
         // Lean: inferPartialFuel / valTelInfo / Tel.rawBind / TelLe.param.
         (
             "two nested telescopes correct",
-            r#"function consume(cb: function(x: Integer, y: Integer) -> function(u: Integer, v: Integer) -> Integer{z | z = v}, a: Integer) -> Unit
+            r#"function consume(cb: function(x: Integer, y: Integer) -> function(u: Integer, v: Integer) -> refinement(z: Integer) where z = v, a: Integer) -> Unit
   ()
 end function
-function zero(x: Integer, y: Integer) -> function(u: Integer, v: Integer) -> Integer{z | z = v}
-  return lambda(u: Integer, v: Integer) -> Integer{z | z = v}
+function zero(x: Integer, y: Integer) -> function(u: Integer, v: Integer) -> refinement(z: Integer) where z = v
+  return lambda(u: Integer, v: Integer) -> refinement(z: Integer) where z = v
     return v
   end lambda
 end function
@@ -14471,7 +14479,7 @@ fn dependent_record_fields_always_check_the_core() {
             "f3 wrong core",
             r#"record Span
   low: Integer
-  high: Integer{h | low <= h}
+  high: refinement(h: Integer) where low <= h
 end record
 
 function main() -> Unit
@@ -14486,7 +14494,7 @@ end function
             "f3 valid dependent field",
             r#"record Span
   low: Integer
-  high: Integer{h | low <= h}
+  high: refinement(h: Integer) where low <= h
 end record
 
 function main() -> Unit
@@ -14501,7 +14509,7 @@ end function
             "f3 invalid dependent field",
             r#"record Span
   low: Integer
-  high: Integer{h | low <= h}
+  high: refinement(h: Integer) where low <= h
 end record
 
 function main() -> Unit
@@ -14516,7 +14524,7 @@ end function
             "f3u wrong core",
             r#"record Span
   low: Integer
-  high: Integer{h | low <= h}
+  high: refinement(h: Integer) where low <= h
 end record
 
 function main() -> Unit
@@ -14532,7 +14540,7 @@ end function
             "f3u valid dependent field",
             r#"record Span
   low: Integer
-  high: Integer{h | low <= h}
+  high: refinement(h: Integer) where low <= h
 end record
 
 function main() -> Unit
@@ -14548,7 +14556,7 @@ end function
             "f3u invalid dependent field",
             r#"record Span
   low: Integer
-  high: Integer{h | low <= h}
+  high: refinement(h: Integer) where low <= h
 end record
 
 function main() -> Unit
@@ -14569,7 +14577,7 @@ fn binary_operands_check_common_type_with_variance() {
         // Lean: CheckOpenInfer.coerceExpr / valTelInfo / leFuel (list, map, convert).
         (
             "f4",
-            r#"type Pos = Integer{v | 0 < v}
+            r#"type Pos = refinement(v: Integer) where 0 < v
 
 function equalSets(a: Set[Pos], b: Set[Integer]) -> Boolean
   return a = b
@@ -14584,7 +14592,7 @@ end function
         // Lean: CheckOpenInfer.coerceExpr / valTelInfo / leFuel (list, map, convert).
         (
             "f4m",
-            r#"type Pos = Integer{v | 0 < v}
+            r#"type Pos = refinement(v: Integer) where 0 < v
 
 function equalMaps(a: Map[Pos, Integer], b: Map[Integer, Integer]) -> Boolean
   return a = b
@@ -14599,7 +14607,7 @@ end function
         // Lean: CheckOpenInfer.coerceExpr / valTelInfo / leFuel (list, map, convert).
         (
             "f4l",
-            r#"type Pos = Integer{v | 0 < v}
+            r#"type Pos = refinement(v: Integer) where 0 < v
 
 function equalSets(a: List[Pos], b: List[Integer]) -> Boolean
   return a = b
@@ -14614,7 +14622,7 @@ end function
         // Lean: CheckOpenInfer.coerceExpr / valTelInfo / leFuel (list, map, convert).
         (
             "f4s",
-            r#"type Pos = Integer{v | 0 < v}
+            r#"type Pos = refinement(v: Integer) where 0 < v
 
 function equalSets(a: Set[Pos], b: Set[Pos]) -> Boolean
   return a = b
@@ -14629,7 +14637,7 @@ end function
         // Lean: Ty.LeQ.convert / Ty.LeQ.map_value / TypeArgsLe.invariant_cons.
         (
             "Reference mismatch",
-            r#"type Pos = Integer{v | 0 < v}
+            r#"type Pos = refinement(v: Integer) where 0 < v
 function common[T](a: T, b: T) -> Unit
   ()
 end function
@@ -14645,7 +14653,7 @@ end function
         // Lean: Ty.LeQ.convert / Ty.LeQ.map_value / TypeArgsLe.invariant_cons.
         (
             "Reference equal",
-            r#"type Pos = Integer{v | 0 < v}
+            r#"type Pos = refinement(v: Integer) where 0 < v
 function common[T](a: T, b: T) -> Unit
   ()
 end function
@@ -14661,7 +14669,7 @@ end function
         // Lean: Ty.LeQ.convert / Ty.LeQ.map_value / TypeArgsLe.invariant_cons.
         (
             "Map value covariance",
-            r#"type Pos = Integer{v | 0 < v}
+            r#"type Pos = refinement(v: Integer) where 0 < v
 
 function equalSets(a: Map[Integer, Pos], b: Map[Integer, Integer]) -> Boolean
   return a = b
@@ -14696,7 +14704,7 @@ fn try_die_checks_actual_error_against_show_dictionary() {
             "unannotated copy Set[Pos]",
             r#"import Benitoite.Unofficial.IO.Process
 
-type Pos = Integer{v | 0 < v}
+type Pos = refinement(v: Integer) where 0 < v
 
 function f(r: Result[Unit, Set[Pos]]) -> Unit uses Process.Exit
   bind copied <- r
@@ -14715,7 +14723,7 @@ end function
             "unannotated copy Pos",
             r#"import Benitoite.Unofficial.IO.Process
 
-type Pos = Integer{v | 0 < v}
+type Pos = refinement(v: Integer) where 0 < v
 
 function f(r: Result[Unit, Pos]) -> Unit uses Process.Exit
   bind copied <- r
@@ -14734,7 +14742,7 @@ end function
             "unannotated copy List[Pos]",
             r#"import Benitoite.Unofficial.IO.Process
 
-type Pos = Integer{v | 0 < v}
+type Pos = refinement(v: Integer) where 0 < v
 
 function f(r: Result[Unit, List[Pos]]) -> Unit uses Process.Exit
   bind copied <- r
@@ -14753,7 +14761,7 @@ end function
             "annotated copy Set[Pos]",
             r#"import Benitoite.Unofficial.IO.Process
 
-type Pos = Integer{v | 0 < v}
+type Pos = refinement(v: Integer) where 0 < v
 
 function f(r: Result[Unit, Set[Pos]]) -> Unit uses Process.Exit
   bind copied: Result[Unit, Set[Pos]] <- r
@@ -14772,7 +14780,7 @@ end function
             "annotated copy Pos",
             r#"import Benitoite.Unofficial.IO.Process
 
-type Pos = Integer{v | 0 < v}
+type Pos = refinement(v: Integer) where 0 < v
 
 function f(r: Result[Unit, Pos]) -> Unit uses Process.Exit
   bind copied: Result[Unit, Pos] <- r
@@ -14791,7 +14799,7 @@ end function
             "annotated copy List[Pos]",
             r#"import Benitoite.Unofficial.IO.Process
 
-type Pos = Integer{v | 0 < v}
+type Pos = refinement(v: Integer) where 0 < v
 
 function f(r: Result[Unit, List[Pos]]) -> Unit uses Process.Exit
   bind copied: Result[Unit, List[Pos]] <- r
@@ -14810,7 +14818,7 @@ end function
             "direct Set[Pos]",
             r#"import Benitoite.Unofficial.IO.Process
 
-type Pos = Integer{v | 0 < v}
+type Pos = refinement(v: Integer) where 0 < v
 
 function f(r: Result[Unit, Set[Pos]]) -> Unit uses Process.Exit
   bind x <- try r or die
@@ -14828,7 +14836,7 @@ end function
             "direct Pos",
             r#"import Benitoite.Unofficial.IO.Process
 
-type Pos = Integer{v | 0 < v}
+type Pos = refinement(v: Integer) where 0 < v
 
 function f(r: Result[Unit, Pos]) -> Unit uses Process.Exit
   bind x <- try r or die
@@ -14846,7 +14854,7 @@ end function
             "direct List[Pos]",
             r#"import Benitoite.Unofficial.IO.Process
 
-type Pos = Integer{v | 0 < v}
+type Pos = refinement(v: Integer) where 0 < v
 
 function f(r: Result[Unit, List[Pos]]) -> Unit uses Process.Exit
   bind x <- try r or die
@@ -14871,7 +14879,7 @@ fn try_return_does_not_strengthen_earlier_bindings() {
         // 推論も試さない（f6c は篩の義務の失敗なので推論を試す）。
         (
             "f6",
-            r#"type Pos = Integer{v | 0 < v}
+            r#"type Pos = refinement(v: Integer) where 0 < v
 
 function need(x: Pos) -> Unit
   ()
@@ -14902,7 +14910,7 @@ end function
         // その型を満たすので受理する（推論した型引数は交換の注釈として検査器が確かめる）。
         (
             "f6c",
-            r#"type Pos = Integer{v | 0 < v}
+            r#"type Pos = refinement(v: Integer) where 0 < v
 
 function need(x: Pos) -> Unit
   ()
@@ -14930,7 +14938,7 @@ end function
         // Lean: E_TryResult / CheckOpenInfer.inferExprFuel.tryResult / CheckInfer.inferExprFuel.tryResult。
         (
             "f6a",
-            r#"type Pos = Integer{v | 0 < v}
+            r#"type Pos = refinement(v: Integer) where 0 < v
 
 function f(r: Result[Unit, Pos]) -> Result[Unit, Pos]
   bind copied <- r
@@ -14947,7 +14955,7 @@ end function
         // Lean: E_TryResult / CheckOpenInfer.inferExprFuel.tryResult / CheckInfer.inferExprFuel.tryResult。
         (
             "f6d",
-            r#"type Pos = Integer{v | 0 < v}
+            r#"type Pos = refinement(v: Integer) where 0 < v
 
 function makeError[T](x: T) -> Result[Unit, T]
   return Result.Error(x)
@@ -14967,7 +14975,7 @@ end function
         // Lean: E_TryResult / valTelInfo. 選んだ T=Pos への入力0の義務は失敗する。
         (
             "direct generic invalid input",
-            r#"type Pos = Integer{v | 0 < v}
+            r#"type Pos = refinement(v: Integer) where 0 < v
 
 function makeError[T](x: T) -> Result[Unit, T]
   return Result.Error(x)
@@ -14997,7 +15005,7 @@ fn try_layers_check_final_boundaries() {
         ("unannotated", "bind copied <- r", "copied"),
         (
             "annotated",
-            "bind copied: Result[Unit, Integer]{v | flag = true} <- r",
+            "bind copied: refinement(v: Result[Unit, Integer]) where flag = true <- r",
             "copied",
         ),
     ] {
@@ -15008,8 +15016,8 @@ fn try_layers_check_final_boundaries() {
         ] {
             // Lean: E_TryResult / CheckOpen.E_TryResult / CheckNoRangeClauses.E_TryResult.
             rows.push((format!("{copy} error={error}"), format!(r#"
-                type Pos = Integer{{v | 0 < v}}
-                function f(flag: Boolean, r: Result[Unit, Integer]{{v | flag = true}}) -> Result[Unit, {error}]
+                type Pos = refinement(v: Integer) where 0 < v
+                function f(flag: Boolean, r: refinement(v: Result[Unit, Integer]) where flag = true) -> Result[Unit, {error}]
                   {binding}
                   bind x <- try {target} or return
                   return Result.Ok(())
@@ -15028,7 +15036,7 @@ end function
             (
                 "function",
                 format!(
-                    r#"function f(flag: Boolean{{v | v = true}}, r: {input}) -> {input}{{v | flag = true}}
+                    r#"function f(flag: refinement(v: Boolean) where v = true, r: {input}) -> refinement(v: {input}) where flag = true
                 bind x <- try r or return
                 return {result}
                 end function"#
@@ -15038,8 +15046,8 @@ end function
             (
                 "lambda",
                 format!(
-                    r#"function f(flag: Boolean{{v | v = true}}, r: {input}) -> Unit
-                bind k <- lambda() -> {input}{{v | flag = true}}
+                    r#"function f(flag: refinement(v: Boolean) where v = true, r: {input}) -> Unit
+                bind k <- lambda() -> refinement(v: {input}) where flag = true
                   bind x <- try r or return
                   return {result}
                 end lambda
@@ -15051,7 +15059,7 @@ end function
             (
                 "inferred lambda",
                 format!(
-                    r#"function f(flag: Boolean{{v | v = true}}, r: {input}) -> Unit
+                    r#"function f(flag: refinement(v: Boolean) where v = true, r: {input}) -> Unit
                 bind k <- lambda()
                   bind x <- try r or return
                   return {result}
@@ -15078,7 +15086,7 @@ end function"
             ("unannotated", "bind copied <- r".to_owned(), "copied"),
             (
                 "annotated",
-                format!("bind copied: {input}{{v | flag = true}} <- r"),
+                format!("bind copied: refinement(v: {input}) where flag = true <- r"),
                 "copied",
             ),
         ] {
@@ -15088,7 +15096,7 @@ end function"
                     format!("{kind} {copy} source"),
                     format!(
                         r#"
-                    function f(flag: Boolean, r: {input}{{v | flag = true}}) -> {input}
+                    function f(flag: Boolean, r: refinement(v: {input}) where flag = true) -> {input}
                       {binding}
                       bind x <- try {target} or return
                       return {result}
@@ -15107,7 +15115,7 @@ end function
                 format!(
                     r#"
                 import Benitoite.Unofficial.IO.Process
-                function f(flag: Boolean, r: {input}{{v | flag = true}}) -> Unit uses Process.Exit
+                function f(flag: Boolean, r: refinement(v: {input}) where flag = true) -> Unit uses Process.Exit
                   {binding}
                   bind x <- try {target} or die
                   ()
@@ -15134,8 +15142,8 @@ end function
             );
             let source = if lambda {
                 format!(
-                    r#"function f(flag: Boolean{{v | v = true}}, r: {input}) -> Unit
-                  bind k <- lambda() -> {input}{{v | flag = true}} uses Process.Exit
+                    r#"function f(flag: refinement(v: Boolean) where v = true, r: {input}) -> Unit
+                  bind k <- lambda() -> refinement(v: {input}) where flag = true uses Process.Exit
                     {body}
                   end lambda
                   ()
@@ -15143,7 +15151,7 @@ end function
                 )
             } else {
                 format!(
-                    r#"function f(flag: Boolean{{v | v = true}}, r: {input}) -> {input}{{v | flag = true}} uses Process.Exit
+                    r#"function f(flag: refinement(v: Boolean) where v = true, r: {input}) -> refinement(v: {input}) where flag = true uses Process.Exit
                   {body}
                 end function"#
                 )
@@ -15157,15 +15165,15 @@ end function
         ("unannotated", "bind copied <- r", "copied"),
         (
             "annotated",
-            "bind copied: Result[Unit, Set[Pos]]{v | flag = true} <- r",
+            "bind copied: refinement(v: Result[Unit, Set[Pos]]) where flag = true <- r",
             "copied",
         ),
     ] {
         // Lean: E_TryResultDie / valTelInfo / TypeArgsLe.invariant_cons.
         rows.push((format!("die {copy} invariant error"), format!(r#"
           import Benitoite.Unofficial.IO.Process
-          type Pos = Integer{{v | 0 < v}}
-          function f(flag: Boolean, r: Result[Unit, Set[Pos]]{{v | flag = true}}) -> Unit uses Process.Exit
+          type Pos = refinement(v: Integer) where 0 < v
+          function f(flag: Boolean, r: refinement(v: Result[Unit, Set[Pos]]) where flag = true) -> Unit uses Process.Exit
             {binding}
             bind x <- try {target} or die
             ()
@@ -15192,13 +15200,13 @@ end function
 fn late_call_results_close_with_argument_values() {
     use crate::diag::DiagCode as C;
     let definitions = r#"
-        function same(x: Integer) -> Integer{v | v = x}
+        function same(x: Integer) -> refinement(v: Integer) where v = x
           return x
         end function
-        function mk(a: Integer) -> function(x: Integer) -> Integer{v | v = x}
+        function mk(a: Integer) -> function(x: Integer) -> refinement(v: Integer) where v = x
           return same
         end function
-        function need(n: Integer{v | v = 0}) -> Unit
+        function need(n: refinement(v: Integer) where v = 0) -> Unit
           ()
         end function
     "#;
@@ -15209,7 +15217,10 @@ fn late_call_results_close_with_argument_values() {
     ] {
         for (annotation, ty) in [
             ("inferred", ""),
-            ("annotated", ": function(x: Integer) -> Integer{v | v = x}"),
+            (
+                "annotated",
+                ": function(x: Integer) -> refinement(v: Integer) where v = x",
+            ),
         ] {
             for local in [false, true] {
                 for (argument, reject) in [("0", false), ("1", true), ("block 0 end block", true)] {
@@ -15248,11 +15259,11 @@ fn late_call_results_close_with_argument_values() {
 fn call_result_scans_latent_failure_types() {
     use crate::diag::DiagCode as C;
     let dependent = r#"import Benitoite.Unofficial.Failure
-function make(x: Integer, cb: function() -> Unit uses Failure.Fail[Integer{v | v = x}]) -> (function() -> Unit uses Failure.Fail[Integer{v | v = x}])
+function make(x: Integer, cb: function() -> Unit uses Failure.Fail[refinement(v: Integer) where v = x]) -> (function() -> Unit uses Failure.Fail[refinement(v: Integer) where v = x])
   return cb
 end function
 function main() -> Unit
-  bind f <- make(x: 0, cb: lambda() -> Unit uses Failure.Fail[Integer{v | v = 0}]
+  bind f <- make(x: 0, cb: lambda() -> Unit uses Failure.Fail[refinement(v: Integer) where v = 0]
     ()
   end lambda)
   ()
@@ -15277,8 +15288,8 @@ end function
         (
             "closed failure",
             dependent
-                .replace("Integer{v | v = x}", "Integer")
-                .replace("Integer{v | v = 0}", "Integer"),
+                .replace("refinement(v: Integer) where v = x", "Integer")
+                .replace("refinement(v: Integer) where v = 0", "Integer"),
             false,
         ),
     ] {
@@ -15297,13 +15308,13 @@ end function
 fn late_partial_holes_bind_result_dependencies() {
     use crate::diag::DiagCode as C;
     let definitions = r#"
-function same(x: Integer) -> Integer{v | v = x}
+function same(x: Integer) -> refinement(v: Integer) where v = x
   return x
 end function
-function mk(a: Integer) -> function(x: Integer) -> Integer{v | v = x}
+function mk(a: Integer) -> function(x: Integer) -> refinement(v: Integer) where v = x
   return same
 end function
-function need(n: Integer{v | v = 0}) -> Unit
+function need(n: refinement(v: Integer) where v = 0) -> Unit
   ()
 end function
 "#;
@@ -15315,12 +15326,19 @@ end function
     ] {
         for (annotation, ty) in [
             ("inferred", ""),
-            ("annotated", ": function(x: Integer) -> Integer{v | v = x}"),
+            (
+                "annotated",
+                ": function(x: Integer) -> refinement(v: Integer) where v = x",
+            ),
         ] {
             for (source_ty, argument, reject) in [
                 ("", 0, false),
                 ("", 1, true),
-                (": function(x: Integer) -> Integer{v | v = x}", 1, true),
+                (
+                    ": function(x: Integer) -> refinement(v: Integer) where v = x",
+                    1,
+                    true,
+                ),
             ] {
                 // Lean: inferPartialFuel / fnTel / valTelInfo / holeTel / E_PartialCallDep.
                 // 結果を使う値は通常呼び出しで閉じ、穴の束縛自体は関数型に残す。
@@ -15352,13 +15370,13 @@ end function
 fn late_partial_holes_preserve_telescope_checks() {
     use crate::diag::DiagCode as C;
     let helpers = r#"
-function need(n: Integer{v | v = 0}) -> Unit
+function need(n: refinement(v: Integer) where v = 0) -> Unit
   ()
 end function
-function same(x: Integer, y: Integer) -> Integer{v | v = y}
+function same(x: Integer, y: Integer) -> refinement(v: Integer) where v = y
   return y
 end function
-function zero(x: Integer, y: Integer) -> Integer{v | v = 0}
+function zero(x: Integer, y: Integer) -> refinement(v: Integer) where v = 0
   return 0
 end function
 "#;
@@ -15367,7 +15385,7 @@ end function
         (
             "multiple",
             "x: Integer, y: Integer",
-            "Integer{v | v = y}",
+            "refinement(v: Integer) where v = y",
             "return y",
             "x: _, y: _",
             "need(n: h(x: 1, y: 0))",
@@ -15377,7 +15395,7 @@ end function
         (
             "multiple negative",
             "x: Integer, y: Integer",
-            "Integer{v | v = y}",
+            "refinement(v: Integer) where v = y",
             "return y",
             "x: _, y: _",
             "need(n: h(x: 0, y: 1))",
@@ -15387,7 +15405,7 @@ end function
         (
             "reordered",
             "x: Integer, y: Integer",
-            "Integer{v | v = y}",
+            "refinement(v: Integer) where v = y",
             "return y",
             "y: _, x: _",
             "need(n: h(y: 0, x: 1))",
@@ -15397,7 +15415,7 @@ end function
         (
             "reordered negative",
             "x: Integer, y: Integer",
-            "Integer{v | v = y}",
+            "refinement(v: Integer) where v = y",
             "return y",
             "y: _, x: _",
             "need(n: h(y: 1, x: 0))",
@@ -15406,8 +15424,8 @@ end function
         // Lean: valTelInfo / Tel.rawBind. 後の穴の型は前の穴だけを読む。
         (
             "dependent parameter",
-            "x: Integer, y: Integer{v | v = x}",
-            "Integer{v | v = y}",
+            "x: Integer, y: refinement(v: Integer) where v = x",
+            "refinement(v: Integer) where v = y",
             "return y",
             "x: _, y: _",
             "need(n: h(x: 0, y: 0))",
@@ -15416,8 +15434,8 @@ end function
         // Lean: valTelInfo / TelLe.param. 穴から元の引数への適合も残す。
         (
             "dependent parameter negative",
-            "x: Integer, y: Integer{v | v = x}",
-            "Integer{v | v = y}",
+            "x: Integer, y: refinement(v: Integer) where v = x",
+            "refinement(v: Integer) where v = y",
             "return y",
             "x: _, y: _",
             "need(n: h(x: 0, y: 1))",
@@ -15426,8 +15444,8 @@ end function
         // Lean: NamesWF / holeTel. 後の穴を読む穴の型は形成できない。
         (
             "forward hole",
-            "x: Integer, y: Integer{v | v = x}",
-            "Integer{v | v = y}",
+            "x: Integer, y: refinement(v: Integer) where v = x",
+            "refinement(v: Integer) where v = y",
             "return y",
             "y: _, x: _",
             "()",
@@ -15436,8 +15454,8 @@ end function
         // Lean: NamesWF / holeTel. 固定引数は穴の束縛に含めない。
         (
             "hole reads fixed",
-            "x: Integer, y: Integer{v | v = x}",
-            "Integer{v | v = y}",
+            "x: Integer, y: refinement(v: Integer) where v = x",
+            "refinement(v: Integer) where v = y",
             "return y",
             "x: 0, y: _",
             "()",
@@ -15446,8 +15464,8 @@ end function
         // Lean: HasFixedQ / valTelInfo. 固定式の型付けで穴の値は使えない。
         (
             "fixed reads hole",
-            "x: Integer, y: Integer{v | v = x}",
-            "Integer{v | v = y}",
+            "x: Integer, y: refinement(v: Integer) where v = x",
+            "refinement(v: Integer) where v = y",
             "return y",
             "x: _, y: 0",
             "()",
@@ -15457,7 +15475,7 @@ end function
         (
             "fixed unrepresentable result",
             "x: Integer, y: Integer",
-            "Integer{v | v = x}",
+            "refinement(v: Integer) where v = x",
             "return x",
             "x: block 0 end block, y: _",
             "need(n: h(y: 0))",
@@ -15467,7 +15485,7 @@ end function
         (
             "fixed independent result",
             "x: Integer, y: Integer",
-            "Integer{v | v = x}",
+            "refinement(v: Integer) where v = x",
             "return x",
             "x: _, y: block 0 end block",
             "need(n: h(x: 0))",
@@ -15476,7 +15494,7 @@ end function
         // Lean: valTelInfo / Tel.rawBind / TelLe.param. 内側のyは外の穴aではない。
         (
             "nested correct",
-            "cb: function(x: Integer, y: Integer) -> Integer{v | v = y}, a: Integer",
+            "cb: function(x: Integer, y: Integer) -> refinement(v: Integer) where v = y, a: Integer",
             "Unit",
             "()",
             "a: _, cb: _",
@@ -15486,7 +15504,7 @@ end function
         // Lean: valTelInfo / Tel.rawBind / TelLe.param.
         (
             "nested wrong",
-            "cb: function(x: Integer, y: Integer) -> Integer{v | v = y}, a: Integer",
+            "cb: function(x: Integer, y: Integer) -> refinement(v: Integer) where v = y, a: Integer",
             "Unit",
             "()",
             "a: _, cb: _",
@@ -15496,7 +15514,7 @@ end function
         // Lean: Ty.Annotation / Tel.rawBind. 関数型の引数の内側の依存も保持する。
         (
             "inner dependent parameter",
-            "cb: function(x: Integer, y: Integer{v | v = x}) -> Integer{v | v = y}, a: Integer",
+            "cb: function(x: Integer, y: refinement(v: Integer) where v = x) -> refinement(v: Integer) where v = y, a: Integer",
             "Unit",
             "()",
             "a: _, cb: _",
@@ -15506,7 +15524,7 @@ end function
         // Lean: TelLe.param / TelLe.result. 弱い結果の関数は内側の契約を満たさない。
         (
             "inner dependent parameter negative",
-            "cb: function(x: Integer, y: Integer{v | v = x}) -> Integer{v | v = y}, a: Integer",
+            "cb: function(x: Integer, y: refinement(v: Integer) where v = x) -> refinement(v: Integer) where v = y, a: Integer",
             "Unit",
             "()",
             "a: _, cb: _",
@@ -15516,8 +15534,8 @@ end function
         // Lean: CheckOuterValues.valueSlotsFree / Ty.Annotation. 内側の固定引数への依存は消さない。
         (
             "inner result reads fixed",
-            "x: Integer, cb: function(y: Integer) -> Integer{v | v = x}",
-            "function(y: Integer) -> Integer{v | v = x}",
+            "x: Integer, cb: function(y: Integer) -> refinement(v: Integer) where v = x",
+            "function(y: Integer) -> refinement(v: Integer) where v = x",
             "return cb",
             "x: 0, cb: _",
             "()",
@@ -15526,8 +15544,8 @@ end function
         // Lean: CheckOuterValues.valueSlotsFree / FailSub.eq. 潜在失敗型の固定引数への依存も検査する。
         (
             "inner failure reads fixed",
-            "x: Integer, cb: function() -> Unit uses Failure.Fail[Integer{v | v = x}]",
-            "(function() -> Unit uses Failure.Fail[Integer{v | v = x}])",
+            "x: Integer, cb: function() -> Unit uses Failure.Fail[refinement(v: Integer) where v = x]",
+            "(function() -> Unit uses Failure.Fail[refinement(v: Integer) where v = x])",
             "return cb",
             "x: 0, cb: _",
             "()",
@@ -15536,20 +15554,20 @@ end function
         // Lean: CheckOuterValues.valueSlotsFree / Ty.Annotation. 結果の内側に固定式への依存を残せない。
         (
             "inner result fixed callback",
-            "x: Integer, cb: function(y: Integer) -> Integer{v | v = x}, a: Integer",
-            "function(y: Integer) -> Integer{v | v = x}",
+            "x: Integer, cb: function(y: Integer) -> refinement(v: Integer) where v = x, a: Integer",
+            "function(y: Integer) -> refinement(v: Integer) where v = x",
             "return cb",
-            "x: 0, cb: lambda(y: Integer) -> Integer{v | v = 0} return 0 end lambda, a: _",
+            "x: 0, cb: lambda(y: Integer) -> refinement(v: Integer) where v = 0 return 0 end lambda, a: _",
             "()",
             Some(C::E0478),
         ),
         // Lean: CheckOuterValues.valueSlotsFree / FailSub.eq. 潜在失敗型は不変なので固定式への依存を消せない。
         (
             "inner failure fixed callback",
-            "x: Integer, cb: function() -> Unit uses Failure.Fail[Integer{v | v = x}], a: Integer",
-            "(function() -> Unit uses Failure.Fail[Integer{v | v = x}])",
+            "x: Integer, cb: function() -> Unit uses Failure.Fail[refinement(v: Integer) where v = x], a: Integer",
+            "(function() -> Unit uses Failure.Fail[refinement(v: Integer) where v = x])",
             "return cb",
-            "x: 0, cb: lambda() -> Unit uses Failure.Fail[Integer{v | v = 0}] () end lambda, a: _",
+            "x: 0, cb: lambda() -> Unit uses Failure.Fail[refinement(v: Integer) where v = 0] () end lambda, a: _",
             "()",
             Some(C::E0478),
         ),
@@ -15947,14 +15965,14 @@ fn refine_note_keys_are_in_the_tables() {
 // 欄の等号を篩に持つ関数への構成子の値の引数は受理し、欄の多い形は既定の上限で断る。
 #[test]
 fn bound_constructor_argument_is_checked_with_slot_relation() {
-    let accepted2 = "record Big\n  f0: Integer\n  f1: Integer\nend record\n\nfunction use(b: Big{v | Big.f0(v) = Big.f1(v)}) -> Integer\n  return Big.f0(b)\nend function\n\nfunction f(s: Integer) -> Integer\n  return use(b: Big(f0: s, f1: s))\nend function\n\nfunction main() -> Unit\n  bind _ <- f(s: 5)\n  return ()\nend function\n";
+    let accepted2 = "record Big\n  f0: Integer\n  f1: Integer\nend record\n\nfunction use(b: refinement(v: Big) where Big.f0(v) = Big.f1(v)) -> Integer\n  return Big.f0(b)\nend function\n\nfunction f(s: Integer) -> Integer\n  return use(b: Big(f0: s, f1: s))\nend function\n\nfunction main() -> Unit\n  bind _ <- f(s: 5)\n  return ()\nend function\n";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", accepted2)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
         "{diagnostics:#?}"
     );
 
-    let accepted_x05 = "record Box\n  value: Integer\nend record\n\nfunction id(b: Box) -> Integer{r | r = Box.value(b)}\n  return Box.value(b)\nend function\n\nfunction f(seed: Integer) -> Integer{r | r = seed}\n  return id(b: Box(value: seed))\nend function\n\nfunction main() -> Unit\n  bind _ <- f(seed: 5)\n  return ()\nend function\n";
+    let accepted_x05 = "record Box\n  value: Integer\nend record\n\nfunction id(b: Box) -> refinement(r: Integer) where r = Box.value(b)\n  return Box.value(b)\nend function\n\nfunction f(seed: Integer) -> refinement(r: Integer) where r = seed\n  return id(b: Box(value: seed))\nend function\n\nfunction main() -> Unit\n  bind _ <- f(seed: 5)\n  return ()\nend function\n";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", accepted_x05)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -15970,7 +15988,7 @@ fn bound_constructor_argument_is_checked_with_slot_relation() {
     );
 
     // 欄が 12 個の形は既定の上限では閉じず、拒否する（上限を外せば受理する）。
-    let rejected12 = "record Big\n  f0: Integer\n  f1: Integer\n  f2: Integer\n  f3: Integer\n  f4: Integer\n  f5: Integer\n  f6: Integer\n  f7: Integer\n  f8: Integer\n  f9: Integer\n  f10: Integer\n  f11: Integer\nend record\n\nfunction use(b: Big{v | Big.f0(v) = Big.f1(v) and Big.f1(v) = Big.f2(v) and Big.f2(v) = Big.f3(v) and Big.f3(v) = Big.f4(v) and Big.f4(v) = Big.f5(v) and Big.f5(v) = Big.f6(v) and Big.f6(v) = Big.f7(v) and Big.f7(v) = Big.f8(v) and Big.f8(v) = Big.f9(v) and Big.f9(v) = Big.f10(v) and Big.f10(v) = Big.f11(v)}) -> Integer\n  return Big.f0(b)\nend function\n\nfunction f(s: Integer) -> Integer\n  return use(b: Big(f0: s, f1: s, f2: s, f3: s, f4: s, f5: s, f6: s, f7: s, f8: s, f9: s, f10: s, f11: s))\nend function\n\nfunction main() -> Unit\n  bind _ <- f(s: 5)\n  return ()\nend function\n";
+    let rejected12 = "record Big\n  f0: Integer\n  f1: Integer\n  f2: Integer\n  f3: Integer\n  f4: Integer\n  f5: Integer\n  f6: Integer\n  f7: Integer\n  f8: Integer\n  f9: Integer\n  f10: Integer\n  f11: Integer\nend record\n\nfunction use(b: refinement(v: Big) where Big.f0(v) = Big.f1(v) and Big.f1(v) = Big.f2(v) and Big.f2(v) = Big.f3(v) and Big.f3(v) = Big.f4(v) and Big.f4(v) = Big.f5(v) and Big.f5(v) = Big.f6(v) and Big.f6(v) = Big.f7(v) and Big.f7(v) = Big.f8(v) and Big.f8(v) = Big.f9(v) and Big.f9(v) = Big.f10(v) and Big.f10(v) = Big.f11(v)) -> Integer\n  return Big.f0(b)\nend function\n\nfunction f(s: Integer) -> Integer\n  return use(b: Big(f0: s, f1: s, f2: s, f3: s, f4: s, f5: s, f6: s, f7: s, f8: s, f9: s, f10: s, f11: s))\nend function\n\nfunction main() -> Unit\n  bind _ <- f(s: 5)\n  return ()\nend function\n";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected12)], false);
     assert!(
         diagnostics.iter().any(|diagnostic| diagnostic.is_error()),
@@ -15983,7 +16001,7 @@ fn list_pattern_field_facts_follow_lean_order() {
     // Lean: FieldFacts.lean の `inferFieldLinks` のリストの枝。
     // 前の直接の変数（左から）、残りの束縛、後ろの直接の変数（左から）の順に、
     // 要素は `fieldRelation` の整数等号、残りは `obsEq .list` と `listSlice` を置く。
-    let declarations = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
+    let declarations = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\n";
     let check = |pattern: &str| {
         let fallback = if pattern == "[..lpPureRest]" {
             ""
@@ -16102,19 +16120,19 @@ fn list_pattern_field_facts_follow_lean_order() {
 fn list_pattern_acceptance_with_refined_elements_and_nan() {
     // 正の要素のリストの要素の関係と、NaN の Float の要素の関係（Lean の
     // `fieldRelation` の `.float64` は NaN 同士を含む）で受理する。
-    let positive = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(xs: List[Integer{v | 0 < v}]) -> Unit\n  match xs with\n  case [a, ..rest] ->\n    needPositive(n: a)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let positive = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction f(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  match xs with\n  case [a, ..rest] ->\n    needPositive(n: a)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", positive)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
         "{diagnostics:#?}"
     );
-    let nan = "function needNaN(x: Float{v | Float.isNaN(v)}) -> Unit\n  ()\nend function\nfunction f(xs: List[Float{v | Float.isNaN(v)}]) -> Unit\n  match xs with\n  case [a, b] ->\n    needNaN(x: a)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let nan = "function needNaN(x: refinement(v: Float) where Float.isNaN(v)) -> Unit\n  ()\nend function\nfunction f(xs: List[refinement(v: Float) where Float.isNaN(v)]) -> Unit\n  match xs with\n  case [a, b] ->\n    needNaN(x: a)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", nan)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
         "{diagnostics:#?}"
     );
-    let nan_literal = "function needNaN(x: Float{v | Float.isNaN(v)}) -> Unit\n  ()\nend function\nfunction f(n: Float{v | Float.isNaN(v)}, m: Float{v | Float.isNaN(v)}) -> Unit\n  match [n, m] with\n  case [a, b] ->\n    needNaN(x: a)\n    needNaN(x: b)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let nan_literal = "function needNaN(x: refinement(v: Float) where Float.isNaN(v)) -> Unit\n  ()\nend function\nfunction f(n: refinement(v: Float) where Float.isNaN(v), m: refinement(v: Float) where Float.isNaN(v)) -> Unit\n  match [n, m] with\n  case [a, b] ->\n    needNaN(x: a)\n    needNaN(x: b)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", nan_literal)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -16122,7 +16140,7 @@ fn list_pattern_acceptance_with_refined_elements_and_nan() {
     );
 
     // 要素の型が篩を持たないリストからは、要素の正しさを導かない（E0474）。
-    let rejected = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(xs: List[Integer]) -> Unit\n  match xs with\n  case [a, b] ->\n    needPositive(n: a)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let rejected = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction f(xs: List[Integer]) -> Unit\n  match xs with\n  case [a, b] ->\n    needPositive(n: a)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     assert_eq!(
         error_codes(&diagnostics),
@@ -16136,7 +16154,7 @@ fn list_binding_and_accessor_relations_include_observation_equality() {
     // Lean: `FieldRelationSyntax.lean` の `fieldRelation` の list の行（長さの等式と
     // `obsEq .list` の連言）と、`Surface/Basic.lean` の `accessorMeasure` の list を
     // none にしたこと。値の束縛と record の欄の関係が同じ連言を持つ。
-    let source = "record L41Bag\n  items: List[Integer]\nend record\nfunction needSameLength(a: List[Integer], b: List[Integer]{v | List.length(v) = List.length(a)}) -> Unit\n  ()\nend function\nfunction f(l41Xs: List[Integer], l41Bag: L41Bag) -> Unit\n  bind l41Ys <- l41Xs\n  bind l41Zs <- L41Bag.items(l41Bag)\n  needSameLength(a: l41Xs, b: l41Ys)\n  needSameLength(a: L41Bag.items(l41Bag), b: l41Zs)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "record L41Bag\n  items: List[Integer]\nend record\nfunction needSameLength(a: List[Integer], b: refinement(v: List[Integer]) where List.length(v) = List.length(a)) -> Unit\n  ()\nend function\nfunction f(l41Xs: List[Integer], l41Bag: L41Bag) -> Unit\n  bind l41Ys <- l41Xs\n  bind l41Zs <- L41Bag.items(l41Bag)\n  needSameLength(a: l41Xs, b: l41Ys)\n  needSameLength(a: L41Bag.items(l41Bag), b: l41Zs)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, resolved, out, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -16239,10 +16257,10 @@ fn definition_id(resolved: &crate::resolve::ResolveOutput, name: &str) -> Bindin
 #[test]
 fn inference_keeps_a_successful_body_when_another_body_is_discarded() {
     let source = r#"import Benitoite.Unofficial.NonEmptyList
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   needSmall(n: r)
   return r
@@ -16295,11 +16313,11 @@ end function
 
 #[test]
 fn inference_shared_limit_reverts_and_leaves_the_final_cutoff_ordinary() {
-    let source = r#"function needSmall(n: Integer{v | v <= 10}) -> Unit
+    let source = r#"function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
 @proofSteps(40000)
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   needSmall(n: r)
   return r
@@ -16334,7 +16352,7 @@ end function
 
 #[test]
 fn inference_excludes_default_base_class_and_failure_raise_type_arguments() {
-    let reference = r#"type Pos = Integer{v | 0 < v}
+    let reference = r#"type Pos = refinement(v: Integer) where 0 < v
 function need(n: Pos) -> Unit
   ()
 end function
@@ -16374,7 +16392,7 @@ implement Show[Integer]
     return "int"
   end function
 end implement
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
 function same[T: Show](x: T) -> T
@@ -16404,10 +16422,10 @@ end function
     );
 
     let raise = r#"import Benitoite.Unofficial.Failure
-function needPositive(n: Integer{v | 0 < v}) -> Unit
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
-function raiseJoin(c: Boolean, x: Integer{v | 0 < v}) -> Integer uses Failure.Fail[String]
+function raiseJoin(c: Boolean, x: refinement(v: Integer) where 0 < v) -> Integer uses Failure.Fail[String]
   bind y <- if c then x else Failure.raise(error: "bad") end if
   needPositive(n: y)
   return y
@@ -16426,7 +16444,7 @@ end function
 
 #[test]
 fn inference_is_not_tried_for_the_try_error_type_mismatch() {
-    let source = r#"type Pos = Integer{v | 0 < v}
+    let source = r#"type Pos = refinement(v: Integer) where 0 < v
 function need(x: Pos) -> Unit
   ()
 end function
@@ -16465,13 +16483,13 @@ end function
 
 #[test]
 fn unrelated_signature_candidate_is_narrowed_before_lambda_parameter_inference() {
-    let source = r#"function needPos(n: Integer{v | 0 < v}) -> Unit
+    let source = r#"function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
 function acceptList(xs: List[Integer]) -> Unit
   return ()
 end function
-function f(c: Boolean, ne: List[Integer]{v | 0 < List.length(v)}) -> Integer
+function f(c: Boolean, ne: refinement(v: List[Integer]) where 0 < List.length(v)) -> Integer
   bind y <- if c then 1 else 2 end if
   needPos(n: y)
   bind g <- lambda(xs)
@@ -16533,7 +16551,7 @@ fn successful_join_guides_choose_the_base_guide_only_for_discarded_definitions()
 
 #[test]
 fn inference_removes_candidates_on_invariant_mismatch() {
-    let source = r#"function needPos(n: Integer{v | 0 < v}) -> Unit
+    let source = r#"function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
 function id[T](x: T) -> T
@@ -16563,7 +16581,7 @@ end function
 
 #[test]
 fn discarded_inference_keeps_the_join_guide_of_a_passing_body() {
-    let passing = r#"function needPos(n: Integer{v | 0 < v}) -> Unit
+    let passing = r#"function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
 function passing(c: Boolean) -> Integer
@@ -16571,7 +16589,7 @@ function passing(c: Boolean) -> Integer
   return 0
 end function
 "#;
-    let bad = r#"function head(xs: List[Integer]{v | 0 < List.length(v)}) -> Integer
+    let bad = r#"function head(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Integer
   return 0
 end function
 function bad() -> Unit
@@ -16586,10 +16604,10 @@ function bad() -> Unit
   ()
 end function
 "#;
-    let inference = r#"function needSmall(n: Integer{v | v <= 10}) -> Unit
+    let inference = r#"function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   needSmall(n: r)
   return r
@@ -16617,11 +16635,11 @@ fn rejected_certificate_on_discarded_candidate_query_is_an_internal_error() {
     for (name, source) in [
         (
             "inference",
-            "function needSmall(n: Integer{v | v <= 10}) -> Unit\n  return ()\nend function\nfunction flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit\n  return ()\nend function\nfunction flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function\n",
         ),
         (
             "join",
-            "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  return ()\nend function\nfunction pickOne(c: Boolean) -> Unit\n  bind y <- if c then 1 else 2 end if\n  needPositive(n: y)\nend function\nfunction main() -> Unit\n  pickOne(c: true)\nend function\n",
+            "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  return ()\nend function\nfunction pickOne(c: Boolean) -> Unit\n  bind y <- if c then 1 else 2 end if\n  needPositive(n: y)\nend function\nfunction main() -> Unit\n  pickOne(c: true)\nend function\n",
         ),
     ] {
         crate::typeck::refine_check::reject_next_candidate_query_for_test();
@@ -16646,23 +16664,23 @@ fn inference_iterations_reset_body_output_records() {
     let accepted = [
         (
             "lambda_binding",
-            "function needPos(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction f(n: Integer{v | 0 < v}, k: Integer{v | v <= 5}) -> Integer\n  bind g <- lambda(x)\n    bind y <- x\n    return needPos(n: y)\n  end lambda\n  return g(n)\nend function\n",
+            "function needPos(n: refinement(v: Integer) where 0 < v) -> Integer\n  return n\nend function\nfunction f(n: refinement(v: Integer) where 0 < v, k: refinement(v: Integer) where v <= 5) -> Integer\n  bind g <- lambda(x)\n    bind y <- x\n    return needPos(n: y)\n  end lambda\n  return g(n)\nend function\n",
         ),
         (
             "if_lambda_binding",
-            "function needPos(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction f(c: Boolean, n: Integer{v | 0 < v}) -> Integer\n  bind z <- if c then 1 else 2 end if\n  bind g <- lambda(x)\n    bind y <- x\n    return needPos(n: y)\n  end lambda\n  return g(n)\nend function\n",
+            "function needPos(n: refinement(v: Integer) where 0 < v) -> Integer\n  return n\nend function\nfunction f(c: Boolean, n: refinement(v: Integer) where 0 < v) -> Integer\n  bind z <- if c then 1 else 2 end if\n  bind g <- lambda(x)\n    bind y <- x\n    return needPos(n: y)\n  end lambda\n  return g(n)\nend function\n",
         ),
         (
             "lambda_argument_if",
-            "function needPos(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction f(c: Boolean) -> Integer\n  bind g <- lambda(x)\n    bind y <- x\n    return needPos(n: y)\n  end lambda\n  return g(if c then 1 else 2 end if)\nend function\n",
+            "function needPos(n: refinement(v: Integer) where 0 < v) -> Integer\n  return n\nend function\nfunction f(c: Boolean) -> Integer\n  bind g <- lambda(x)\n    bind y <- x\n    return needPos(n: y)\n  end lambda\n  return g(if c then 1 else 2 end if)\nend function\n",
         ),
         (
             "fold_lambda_bindings",
-            "function needPos(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction f(xs: List[Integer{v | 0 < v}], k: Integer{v | v <= 5}) -> Integer{v | 0 <= v}\n  return List.fold(xs: xs, initial: 0, f: lambda(acc, value)\n    bind a <- acc\n    bind b <- value\n    return a + b\n  end lambda)\nend function\n",
+            "function needPos(n: refinement(v: Integer) where 0 < v) -> Integer\n  return n\nend function\nfunction f(xs: List[refinement(v: Integer) where 0 < v], k: refinement(v: Integer) where v <= 5) -> refinement(v: Integer) where 0 <= v\n  return List.fold(xs: xs, initial: 0, f: lambda(acc, value)\n    bind a <- acc\n    bind b <- value\n    return a + b\n  end lambda)\nend function\n",
         ),
         (
             "polymorphic_lambda_binding",
-            "function needPos(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction apply[T](x: T, f: function(value: T) -> Integer) -> Integer\n  return f(value: x)\nend function\nfunction f(k: Integer{v | v <= 5}) -> Integer\n  return apply(x: 10, f: lambda(value)\n    bind y <- value\n    return needPos(n: y)\n  end lambda)\nend function\n",
+            "function needPos(n: refinement(v: Integer) where 0 < v) -> Integer\n  return n\nend function\nfunction apply[T](x: T, f: function(value: T) -> Integer) -> Integer\n  return f(value: x)\nend function\nfunction f(k: refinement(v: Integer) where v <= 5) -> Integer\n  return apply(x: 10, f: lambda(value)\n    bind y <- value\n    return needPos(n: y)\n  end lambda)\nend function\n",
         ),
     ];
     for (name, source) in accepted {
@@ -16679,7 +16697,7 @@ fn inference_iterations_reset_body_output_records() {
             "{name}: {diagnostics:#?}"
         );
     }
-    let rejected = "function needPos(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction id[T](x: T) -> T\n  return x\nend function\nfunction call0(f: function(p: Integer) -> Integer) -> Integer\n  return f(p: 0)\nend function\nrecord Box\n  f: function(p: Integer) -> Integer\nend record\nrecord GBox[T]\n  f: T\nend record\nfunction konst[T](x: T, y: T) -> T\n  return x\nend function\nfunction applyTo[A, B](x: A, f: function(p: A) -> B) -> B\n  return f(p: x)\nend function\nfunction two(a: Integer, f: function(p: Integer{v | 0 < v}) -> Integer) -> Integer\n  return f(p: 1)\nend function\nfunction f() -> Integer\n  bind g <- lambda(p) return needPos(n: p) end lambda\n  bind b <- GBox(f: g)\n  return call0(f: GBox.f(b))\nend function\n";
+    let rejected = "function needPos(n: refinement(v: Integer) where 0 < v) -> Integer\n  return n\nend function\nfunction id[T](x: T) -> T\n  return x\nend function\nfunction call0(f: function(p: Integer) -> Integer) -> Integer\n  return f(p: 0)\nend function\nrecord Box\n  f: function(p: Integer) -> Integer\nend record\nrecord GBox[T]\n  f: T\nend record\nfunction konst[T](x: T, y: T) -> T\n  return x\nend function\nfunction applyTo[A, B](x: A, f: function(p: A) -> B) -> B\n  return f(p: x)\nend function\nfunction two(a: Integer, f: function(p: refinement(v: Integer) where 0 < v) -> Integer) -> Integer\n  return f(p: 1)\nend function\nfunction f() -> Integer\n  bind g <- lambda(p) return needPos(n: p) end lambda\n  bind b <- GBox(f: g)\n  return call0(f: GBox.f(b))\nend function\n";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", &format!("{rejected}{main}"))], false);
     assert!(
         diagnostics
@@ -16698,23 +16716,23 @@ fn inference_iterations_reset_body_output_records() {
 #[test]
 fn join_guides_keep_call_destinations_and_shapes() {
     let main = "function main() -> Unit\n  ()\nend function\n";
-    let need = "function needPos(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction needSmall(n: Integer{v | v <= 10}) -> Integer\n  return n\nend function\n";
+    let need = "function needPos(n: refinement(v: Integer) where 0 < v) -> Integer\n  return n\nend function\nfunction needSmall(n: refinement(v: Integer) where v <= 10) -> Integer\n  return n\nend function\n";
     let accepted = [
         (
             "mixed_bind_and_call",
-            format!("{need}function needLe(n: Integer, k: Integer{{v | v <= n}}) -> Integer\n  return k\nend function\nfunction f(c: Boolean, n: Integer{{v | 5 <= v}}) -> Integer\n  bind y <- if c then 1 else 2 end if\n  bind a <- needPos(n: y)\n  return needLe(n: n, k: if c then 1 else 2 end if)\nend function\n"),
+            format!("{need}function needLe(n: Integer, k: refinement(v: Integer) where v <= n) -> Integer\n  return k\nend function\nfunction f(c: Boolean, n: refinement(v: Integer) where 5 <= v) -> Integer\n  bind y <- if c then 1 else 2 end if\n  bind a <- needPos(n: y)\n  return needLe(n: n, k: if c then 1 else 2 end if)\nend function\n"),
         ),
         (
             "elseif_mixed",
-            format!("{need}function needLe(n: Integer, k: Integer{{v | v <= n}}) -> Integer\n  return k\nend function\nfunction f(c: Boolean, d: Boolean, n: Integer{{v | 5 <= v}}) -> Integer\n  bind y <- if c then 1 else 2 end if\n  bind a <- needPos(n: y)\n  return needLe(n: n, k: if c then 1 else if d then 2 else 3 end if)\nend function\n"),
+            format!("{need}function needLe(n: Integer, k: refinement(v: Integer) where v <= n) -> Integer\n  return k\nend function\nfunction f(c: Boolean, d: Boolean, n: refinement(v: Integer) where 5 <= v) -> Integer\n  bind y <- if c then 1 else 2 end if\n  bind a <- needPos(n: y)\n  return needLe(n: n, k: if c then 1 else if d then 2 else 3 end if)\nend function\n"),
         ),
         (
             "nested_mixed",
-            format!("{need}function needLe(n: Integer, k: Integer{{v | v <= n}}) -> Integer\n  return k\nend function\nfunction f(c: Boolean, d: Boolean, n: Integer{{v | 5 <= v}}) -> Integer\n  bind y <- if c then 1 else 2 end if\n  bind a <- needPos(n: y)\n  return needLe(n: n, k: if c then 1 else (if d then 2 else 3 end if) end if)\nend function\n"),
+            format!("{need}function needLe(n: Integer, k: refinement(v: Integer) where v <= n) -> Integer\n  return k\nend function\nfunction f(c: Boolean, d: Boolean, n: refinement(v: Integer) where 5 <= v) -> Integer\n  bind y <- if c then 1 else 2 end if\n  bind a <- needPos(n: y)\n  return needLe(n: n, k: if c then 1 else (if d then 2 else 3 end if) end if)\nend function\n"),
         ),
         (
             "inferred_lambda_mixed",
-            format!("{need}function needLe(n: Integer, k: Integer{{v | v <= n}}) -> Integer\n  return k\nend function\nfunction f(c: Boolean, n: Integer{{v | 5 <= v}}) -> Integer\n  bind a <- needLe(n: n, k: if c then 1 else 2 end if)\n  bind g <- lambda(x) return needPos(n: x) end lambda\n  return g(n)\nend function\n"),
+            format!("{need}function needLe(n: Integer, k: refinement(v: Integer) where v <= n) -> Integer\n  return k\nend function\nfunction f(c: Boolean, n: refinement(v: Integer) where 5 <= v) -> Integer\n  bind a <- needLe(n: n, k: if c then 1 else 2 end if)\n  bind g <- lambda(x) return needPos(n: x) end lambda\n  return g(n)\nend function\n"),
         ),
         (
             "two_destinations",
@@ -16730,15 +16748,15 @@ fn join_guides_keep_call_destinations_and_shapes() {
         ),
         (
             "lambda_inference_join",
-            format!("{need}function f(c: Boolean, xs: List[Integer{{v | 0 < v}}]) -> Integer{{v | 0 <= v}}\n  return List.fold(xs: xs, initial: 0, f: lambda(acc, value)\n    bind y <- if c then 1 else 2 end if\n    bind a <- needPos(n: y)\n    bind b <- needSmall(n: y)\n    return acc + value\n  end lambda)\nend function\n"),
+            format!("{need}function f(c: Boolean, xs: List[refinement(v: Integer) where 0 < v]) -> refinement(v: Integer) where 0 <= v\n  return List.fold(xs: xs, initial: 0, f: lambda(acc, value)\n    bind y <- if c then 1 else 2 end if\n    bind a <- needPos(n: y)\n    bind b <- needSmall(n: y)\n    return acc + value\n  end lambda)\nend function\n"),
         ),
         (
             "refined_join_destination",
-            format!("{need}function needLe(n: Integer, k: Integer{{v | v <= n}}) -> Integer\n  return k\nend function\nfunction f(c: Boolean, p: Integer{{v | 0 < v}}, q: Integer{{v | 0 < v}}, n: Integer{{v | p <= v and q <= v}}) -> Integer\n  return needLe(n: n, k: if c then p else q end if)\nend function\nfunction g(c: Boolean, p: Integer{{v | 0 < v}}, q: Integer{{v | 0 < v}}, r: Integer{{v | p <= 5 and q <= 5}}) -> Integer\n  return needPos(n: if c then p else q end if)\nend function\n"),
+            format!("{need}function needLe(n: Integer, k: refinement(v: Integer) where v <= n) -> Integer\n  return k\nend function\nfunction f(c: Boolean, p: refinement(v: Integer) where 0 < v, q: refinement(v: Integer) where 0 < v, n: refinement(v: Integer) where p <= v and q <= v) -> Integer\n  return needLe(n: n, k: if c then p else q end if)\nend function\nfunction g(c: Boolean, p: refinement(v: Integer) where 0 < v, q: refinement(v: Integer) where 0 < v, r: refinement(v: Integer) where p <= 5 and q <= 5) -> Integer\n  return needPos(n: if c then p else q end if)\nend function\n"),
         ),
         (
             "refined_elseif_and_nested",
-            "function needLe(n: Integer, k: Integer{v | v <= n}) -> Integer\n  return k\nend function\nfunction f(c: Boolean, d: Boolean, p: Integer{v | 0 < v}, q: Integer{v | 0 < v}, r: Integer{v | 0 < v}, n: Integer{v | p <= v and q <= v and r <= v}) -> Integer\n  bind a <- needLe(n: n, k: if c then p else if d then q else r end if)\n  return needLe(n: n, k: if c then p else (if d then q else r end if) end if)\nend function\n".to_owned(),
+            "function needLe(n: Integer, k: refinement(v: Integer) where v <= n) -> Integer\n  return k\nend function\nfunction f(c: Boolean, d: Boolean, p: refinement(v: Integer) where 0 < v, q: refinement(v: Integer) where 0 < v, r: refinement(v: Integer) where 0 < v, n: refinement(v: Integer) where p <= v and q <= v and r <= v) -> Integer\n  bind a <- needLe(n: n, k: if c then p else if d then q else r end if)\n  return needLe(n: n, k: if c then p else (if d then q else r end if) end if)\nend function\n".to_owned(),
         ),
     ];
     for (name, source) in accepted {
@@ -16759,8 +16777,8 @@ fn join_guides_keep_call_destinations_and_shapes() {
         }
     }
     let negative = [
-        "function needLe(n: Integer, k: Integer{v | v <= n}) -> Integer\n  return k\nend function\nfunction f(c: Boolean, p: Integer{v | 0 < v}, q: Integer{v | 0 < v}, n: Integer{v | p <= v}) -> Integer\n  return needLe(n: n, k: if c then p else q end if)\nend function\n",
-        "function needPos(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction f(c: Boolean) -> Integer\n  bind y <- if c then 1 else 0 end if\n  return needPos(n: y)\nend function\n",
+        "function needLe(n: Integer, k: refinement(v: Integer) where v <= n) -> Integer\n  return k\nend function\nfunction f(c: Boolean, p: refinement(v: Integer) where 0 < v, q: refinement(v: Integer) where 0 < v, n: refinement(v: Integer) where p <= v) -> Integer\n  return needLe(n: n, k: if c then p else q end if)\nend function\n",
+        "function needPos(n: refinement(v: Integer) where 0 < v) -> Integer\n  return n\nend function\nfunction f(c: Boolean) -> Integer\n  bind y <- if c then 1 else 0 end if\n  return needPos(n: y)\nend function\n",
     ];
     for source in negative {
         let (_, _, _, diagnostics) =
@@ -16778,9 +16796,9 @@ fn join_guides_keep_call_destinations_and_shapes() {
 fn join_candidates_use_locals_visible_at_the_join_position() {
     let main = "function main() -> Unit\n  ()\nend function\n";
     let accepted = [
-        "function f(c: Boolean, n: Integer{v | 5 <= v}) -> Integer{v | v <= n}\n  bind y <- if c then 1 else 2 end if\n  return y\nend function\n",
-        "function f(c: Boolean, n: Integer{v | 5 <= v}) -> Integer{v | v <= 5}\n  bind y <- if c then 1 else 2 end if\n  return y\nend function\n",
-        "function f(n: Integer{v | 5 <= v}) -> Integer{v | v <= n}\n  bind g <- lambda(x)\n    bind z: Integer{v | v <= n} <- x\n    return z\n  end lambda\n  bind q <- g(3)\n  return 1\nend function\n",
+        "function f(c: Boolean, n: refinement(v: Integer) where 5 <= v) -> refinement(v: Integer) where v <= n\n  bind y <- if c then 1 else 2 end if\n  return y\nend function\n",
+        "function f(c: Boolean, n: refinement(v: Integer) where 5 <= v) -> refinement(v: Integer) where v <= 5\n  bind y <- if c then 1 else 2 end if\n  return y\nend function\n",
+        "function f(n: refinement(v: Integer) where 5 <= v) -> refinement(v: Integer) where v <= n\n  bind g <- lambda(x)\n    bind z: refinement(v: Integer) where v <= n <- x\n    return z\n  end lambda\n  bind q <- g(3)\n  return 1\nend function\n",
     ];
     for source in accepted {
         let (_, _, _, diagnostics) =
@@ -16790,7 +16808,7 @@ fn join_candidates_use_locals_visible_at_the_join_position() {
             "{diagnostics:#?}"
         );
     }
-    let nested_need = "function nn(x: Integer) -> Integer{v | 0 <= v}\n  return 0\nend function\nfunction needPos(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\n";
+    let nested_need = "function nn(x: Integer) -> refinement(v: Integer) where 0 <= v\n  return 0\nend function\nfunction needPos(n: refinement(v: Integer) where 0 < v) -> Integer\n  return n\nend function\n";
     let rejected = [
         format!(
             "{nested_need}function f(c: Boolean, x: Integer) -> Integer\n  bind y <- if c then\n    block\n      bind a <- nn(x: x)\n      bind b <- a + 1\n      b\n    end block\n  else 3 end if\n  return needPos(n: y)\nend function\n"
@@ -16814,13 +16832,13 @@ fn join_candidates_use_locals_visible_at_the_join_position() {
 fn inference_iterations_use_base_join_guides_and_raise_bodies_accept() {
     let main = "function main() -> Unit\n  ()\nend function\n";
     let sources = [
-        "function needPos(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction f(c: Boolean, n: Integer{v | 0 < v}) -> Integer\n  bind g <- lambda(x) return needPos(n: x) end lambda\n  bind y <- if c then 1 else 2 end if\n  return needPos(n: y)\nend function\n",
-        "function needPos(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction f(c: Boolean, n: Integer{v | 0 < v}) -> Integer\n  bind y <- if c then 1 else 2 end if\n  bind a <- needPos(n: y)\n  bind g <- lambda(x) return needPos(n: x) end lambda\n  return g(n)\nend function\n",
-        "import Benitoite.Unofficial.Failure\nfunction f(c: Boolean, xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v} uses Failure.Fail[String]\n  bind y <- if c then\n    List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\n  else\n    Failure.raise(error: \"bad\")\n  end if\n  return y\nend function\n",
-        "import Benitoite.Unofficial.Failure\nfunction f(c: Boolean, xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v} uses Failure.Fail[String]\n  bind y <- if c then\n    Failure.raise(error: \"bad\")\n  else\n    List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\n  end if\n  return y\nend function\n",
-        "import Benitoite.Unofficial.Failure\nfunction f(c: Boolean, xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v} uses Failure.Fail[String]\n  bind z <- if c then 1 else Failure.raise(error: \"bad\") end if\n  return List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\nend function\n",
-        "import Benitoite.Unofficial.Failure\nfunction f(c: Boolean, xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v} uses Failure.Fail[String]\n  bind y <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\n  bind z <- if c then 1 else Failure.raise(error: \"bad\") end if\n  return y\nend function\n",
-        "function idf[T](x: T) -> T\n  return x\nend function\nfunction f(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}\n  return idf(x: List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda))\nend function\n",
+        "function needPos(n: refinement(v: Integer) where 0 < v) -> Integer\n  return n\nend function\nfunction f(c: Boolean, n: refinement(v: Integer) where 0 < v) -> Integer\n  bind g <- lambda(x) return needPos(n: x) end lambda\n  bind y <- if c then 1 else 2 end if\n  return needPos(n: y)\nend function\n",
+        "function needPos(n: refinement(v: Integer) where 0 < v) -> Integer\n  return n\nend function\nfunction f(c: Boolean, n: refinement(v: Integer) where 0 < v) -> Integer\n  bind y <- if c then 1 else 2 end if\n  bind a <- needPos(n: y)\n  bind g <- lambda(x) return needPos(n: x) end lambda\n  return g(n)\nend function\n",
+        "import Benitoite.Unofficial.Failure\nfunction f(c: Boolean, xs: List[refinement(v: Integer) where 0 < v]) -> refinement(v: Integer) where 0 <= v uses Failure.Fail[String]\n  bind y <- if c then\n    List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\n  else\n    Failure.raise(error: \"bad\")\n  end if\n  return y\nend function\n",
+        "import Benitoite.Unofficial.Failure\nfunction f(c: Boolean, xs: List[refinement(v: Integer) where 0 < v]) -> refinement(v: Integer) where 0 <= v uses Failure.Fail[String]\n  bind y <- if c then\n    Failure.raise(error: \"bad\")\n  else\n    List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\n  end if\n  return y\nend function\n",
+        "import Benitoite.Unofficial.Failure\nfunction f(c: Boolean, xs: List[refinement(v: Integer) where 0 < v]) -> refinement(v: Integer) where 0 <= v uses Failure.Fail[String]\n  bind z <- if c then 1 else Failure.raise(error: \"bad\") end if\n  return List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\nend function\n",
+        "import Benitoite.Unofficial.Failure\nfunction f(c: Boolean, xs: List[refinement(v: Integer) where 0 < v]) -> refinement(v: Integer) where 0 <= v uses Failure.Fail[String]\n  bind y <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\n  bind z <- if c then 1 else Failure.raise(error: \"bad\") end if\n  return y\nend function\n",
+        "function idf[T](x: T) -> T\n  return x\nend function\nfunction f(xs: List[refinement(v: Integer) where 0 < v]) -> refinement(v: Integer) where 0 <= v\n  return idf(x: List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda))\nend function\n",
     ];
     for source in sources {
         let (_, _, _, diagnostics) =
@@ -16841,13 +16859,13 @@ fn inference_iterations_use_base_join_guides_and_raise_bodies_accept() {
 #[test]
 fn inference_fixes_accept_reported_cases() {
     let sources = [
-        r##"function zz(n: Integer{v | 0 < v}) -> Unit
+        r##"function zz(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   zz(n: 3)
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   needSmall(n: r)
@@ -16857,13 +16875,13 @@ function main() -> Unit
   ()
 end function
 "##,
-        r##"function zz(n: Integer{v | 0 < v and v <= 10}) -> Unit
+        r##"function zz(n: refinement(v: Integer) where 0 < v and v <= 10) -> Unit
   return ()
 end function
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   zz(n: 3)
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   needSmall(n: r)
@@ -16873,10 +16891,10 @@ function main() -> Unit
   ()
 end function
 "##,
-        r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+        r##"function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind u <- List.fold(xs: xs, initial: 100, f: lambda(acc, value) return acc + value end lambda)
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   needSmall(n: r)
@@ -16887,31 +16905,31 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+function keep(x: Integer, unused: refinement(v: Integer) where v <= 10) -> refinement(r: Integer) where r = x
   return x
 end function
-function lim() -> Integer{v | v <= 10 and v <> 5}
+function lim() -> refinement(v: Integer) where v <= 10 and v <> 5
   return 1
 end function
 function takeRef(r: Reference[Integer]) -> Unit
   return ()
 end function
-function takeRefNat(r: Reference[Integer{v | 0 <= v}]) -> Unit
+function takeRefNat(r: Reference[refinement(v: Integer) where 0 <= v]) -> Unit
   return ()
 end function
 function idf[T](x: T) -> T
   return x
 end function
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v} uses State
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v uses State
   needPos(n: 3)
   bind c <- Reference.new(0)
   takeRef(r: c)
@@ -16942,22 +16960,22 @@ end function
 #[test]
 fn exact_inference_limit_boundary_is_accepted() {
     let source = r##"import Benitoite.Reference
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+function keep(x: Integer, unused: refinement(v: Integer) where v <= 10) -> refinement(r: Integer) where r = x
   return x
 end function
-function lim() -> Integer{v | v <= 10 and v <> 5}
+function lim() -> refinement(v: Integer) where v <= 10 and v <> 5
   return 1
 end function
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind _ <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   needSmall(n: r)
@@ -17004,12 +17022,12 @@ fn candidate_flow_rules_cover_table_and_ignore_unrelated_lines() {
     let cases = [
         (
             "local name",
-            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+            r##"function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+function f(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   // UNRELATED
-  bind start: Integer{v | 0 <= v and v <= 10} <- 0
+  bind start: refinement(v: Integer) where 0 <= v and v <= 10 <- 0
   bind r <- List.fold(xs: xs, initial: start, f: lambda(acc, value) return 10 - acc end lambda)
   return r
 end function
@@ -17021,12 +17039,12 @@ end function
         ),
         (
             "bind pattern",
-            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+            r##"function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+function f(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   // UNRELATED
-  bind r: Integer{v | 0 <= v and v <= 10} <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  bind r: refinement(v: Integer) where 0 <= v and v <= 10 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
 end function
 function main() -> Unit
@@ -17037,12 +17055,12 @@ end function
         ),
         (
             "parentheses",
-            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+            r##"function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+function f(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   // UNRELATED
-  bind r: Integer{v | 0 <= v and v <= 10} <- (List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda))
+  bind r: refinement(v: Integer) where 0 <= v and v <= 10 <- (List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda))
   return r
 end function
 function main() -> Unit
@@ -17053,12 +17071,12 @@ end function
         ),
         (
             "call and pipe",
-            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+            r##"function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+function f(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   // UNRELATED
-  bind start: Integer{v | 0 <= v and v <= 10} <- 0
+  bind start: refinement(v: Integer) where 0 <= v and v <= 10 <- 0
   bind r <- start |> List.fold(xs: xs, initial: _, f: lambda(acc, value) return 10 - acc end lambda)
   return r
 end function
@@ -17070,12 +17088,12 @@ end function
         ),
         (
             "named lambda argument and alias",
-            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+            r##"function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+function f(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   // UNRELATED
-  bind start: Integer{v | 0 <= v and v <= 10} <- 0
+  bind start: refinement(v: Integer) where 0 <= v and v <= 10 <- 0
   bind step <- lambda(acc, value) return 10 - acc end lambda
   bind g <- step
   bind r <- List.fold(xs: xs, initial: start, f: g)
@@ -17089,10 +17107,10 @@ end function
         ),
         (
             "lambda and function body",
-            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+            r##"function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function f(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
+function f(xs: List[refinement(v: Integer) where 0 < v]) -> refinement(v: Integer) where 0 <= v
   // UNRELATED
   return List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)
 end function
@@ -17104,12 +17122,12 @@ end function
         ),
         (
             "if branch",
-            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+            r##"function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function f(c: Boolean, xs: List[Integer]) -> Integer{v | 0 <= v}
+function f(c: Boolean, xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   // UNRELATED
-  bind start: Integer{v | 0 <= v and v <= 10} <- 0
+  bind start: refinement(v: Integer) where 0 <= v and v <= 10 <- 0
   bind r <- if c then
     List.fold(xs: xs, initial: start, f: lambda(acc, value) return 10 - acc end lambda)
   else
@@ -17125,12 +17143,12 @@ end function
         ),
         (
             "condition is excluded",
-            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+            r##"function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+function f(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   // UNRELATED
-  bind k: Integer{v | v <= 10} <- 1
+  bind k: refinement(v: Integer) where v <= 10 <- 1
   if k = 1 then
     bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
     return r
@@ -17145,10 +17163,10 @@ end function
         ),
         (
             "non-final expression statement",
-            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+            r##"function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+function f(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   // UNRELATED
   needSmall(n: List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda))
   return 0
@@ -17161,7 +17179,7 @@ end function
         ),
         (
             "unrelated need line",
-            r##"type Pos = Integer{v | 0 < v}
+            r##"type Pos = refinement(v: Integer) where 0 < v
 function need(n: Pos) -> Unit
   return ()
 end function
@@ -17218,11 +17236,11 @@ end function
 
 #[test]
 fn named_lambda_alias_flows_call_arguments_to_parameters() {
-    let source = r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+    let source = r##"function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function f(xs: List[Integer]) -> Integer{v | 0 <= v}
-  bind start: Integer{v | 0 <= v and v <= 10} <- 0
+function f(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
+  bind start: refinement(v: Integer) where 0 <= v and v <= 10 <- 0
   bind step <- lambda(acc, value) return 10 - acc end lambda
   bind g <- step
   bind r <- List.fold(xs: xs, initial: start, f: g)
@@ -17251,13 +17269,13 @@ fn signature_candidates_follow_value_flow() {
     let cases = [
         (
             "unused parameter",
-            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+            r##"function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function h(xs: List[Integer], k: Integer{v | v <= 10}) -> Integer{v | 0 <= v}
+function h(xs: List[Integer], k: refinement(v: Integer) where v <= 10) -> refinement(v: Integer) where 0 <= v
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
 end function
@@ -17269,13 +17287,13 @@ end function
         ),
         (
             "used parameter",
-            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+            r##"function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function h(xs: List[Integer], k: Integer{v | 0 <= v and v <= 10}) -> Integer{v | 0 <= v}
+function h(xs: List[Integer], k: refinement(v: Integer) where 0 <= v and v <= 10) -> refinement(v: Integer) where 0 <= v
   bind r <- List.fold(xs: xs, initial: k, f: lambda(acc, value) return 10 - acc end lambda)
   return r
 end function
@@ -17287,13 +17305,13 @@ end function
         ),
         (
             "result not on condition branch",
-            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+            r##"function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function h(xs: List[Integer]) -> Integer{v | 0 <= v}
+function h(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   needSmall(n: r)
   if r = 3 then
@@ -17309,13 +17327,13 @@ end function
         ),
         (
             "result other value",
-            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+            r##"function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function h(xs: List[Integer]) -> Integer{v | 0 <= v}
+function h(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   needSmall(n: r)
   return 3
@@ -17328,13 +17346,13 @@ end function
         ),
         (
             "two parameters",
-            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+            r##"function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function h(xs: List[Integer], lo: Integer{v | 0 <= v}) -> Unit
+function h(xs: List[Integer], lo: refinement(v: Integer) where 0 <= v) -> Unit
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + lo end lambda)
   needNat(n: r)
 end function
@@ -17346,13 +17364,13 @@ end function
         ),
         (
             "bound parameter",
-            r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+            r##"function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function h(xs: List[Integer], n: Integer{v | 0 < v}) -> Integer
+function h(xs: List[Integer], n: refinement(v: Integer) where 0 < v) -> Integer
   bind r <- List.fold(xs: xs, initial: 1, f: lambda(acc, value) return acc + n end lambda)
   return 100 div r
 end function
@@ -17381,10 +17399,10 @@ end function
 
 #[test]
 fn unused_need_small_call_is_not_a_candidate_but_annotation_is() {
-    let rejected = r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+    let rejected = r##"function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+function f(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   needSmall(n: 3)
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
@@ -17393,12 +17411,12 @@ function main() -> Unit
   ()
 end function
 "##;
-    let annotated = r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+    let annotated = r##"function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+function f(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   needSmall(n: 3)
-  bind r: Integer{v | 0 <= v and v <= 10} <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  bind r: refinement(v: Integer) where 0 <= v and v <= 10 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
 end function
 function main() -> Unit
@@ -17422,7 +17440,7 @@ end function
 #[test]
 fn shared_argument_origins_require_related_candidate_h() {
     let sources = [
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -17454,7 +17472,7 @@ function f(c: Boolean) -> Unit uses State
   Reference.set(reference: r, value: y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -17487,7 +17505,7 @@ function f(c: Boolean) -> Unit uses State
   Reference.set(reference: r, value: y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -17518,7 +17536,7 @@ function f(c: Boolean, b: RB) -> Unit uses State
   Reference.set(reference: RB.cell(b), value: y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -17550,7 +17568,7 @@ function f(c: Boolean, b: RB) -> Unit uses State
   Reference.set(reference: RB.cell(b), value: y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -17582,7 +17600,7 @@ function f(c: Boolean, k: Pos) -> Unit uses State
   Reference.set(reference: r, value: y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -17615,7 +17633,7 @@ function f(c: Boolean) -> Unit uses State
   Reference.set(reference: r, value: y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -17647,7 +17665,7 @@ function f(xs: List[Integer]) -> Unit uses State
   Reference.set(reference: r, value: y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -17705,7 +17723,7 @@ end function
 #[test]
 fn shared_argument_origin_mutations_remain_rejected() {
     let sources = [
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -17737,7 +17755,7 @@ function f(c: Boolean) -> Unit uses State
   Reference.set(reference: r, value: y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -17770,7 +17788,7 @@ function f(c: Boolean) -> Unit uses State
   Reference.set(reference: r, value: y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -17801,7 +17819,7 @@ function f(c: Boolean, b: RB) -> Unit uses State
   Reference.set(reference: RB.cell(b), value: y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -17833,7 +17851,7 @@ function f(c: Boolean, b: RB) -> Unit uses State
   Reference.set(reference: RB.cell(b), value: y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -17865,7 +17883,7 @@ function f(c: Boolean, k: Pos) -> Unit uses State
   Reference.set(reference: r, value: y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -17917,7 +17935,7 @@ end function
 #[test]
 fn review_flow_accepted_refinement_shapes_remain() {
     let sources = [
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -17951,7 +17969,7 @@ function f(c: Boolean, a: List[Pos]) -> List[Pos]
   return put(b: y, a: a)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -17985,7 +18003,7 @@ function f(c: Boolean, a: List[Pos]) -> List[Pos]
   return a |> put(b: y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18019,7 +18037,7 @@ function f(c: Boolean, a: List[Pos]) -> List[Pos]
   return y |> put(a: a, b: _)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18054,7 +18072,7 @@ function f(c: Boolean, a: List[Pos]) -> List[Pos]
   return p(y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18086,7 +18104,7 @@ function f(c: Boolean) -> Unit uses State
   Reference.set(reference: r, value: y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18137,7 +18155,7 @@ end function
 #[test]
 fn function_value_entry_accepts_review_shapes() {
     let sources = [
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18165,7 +18183,7 @@ function f(c: Boolean) -> Unit
   return (lambda(x) return need(n: x) end lambda)(y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18193,7 +18211,7 @@ function f(c: Boolean) -> Unit
   return y |> (lambda(x) return need(n: x) end lambda)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18222,7 +18240,7 @@ function f(c: Boolean) -> Unit
   return g(y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18253,7 +18271,7 @@ function f(c: Boolean) -> Unit
   return g(y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18282,7 +18300,7 @@ function f(c: Boolean) -> Unit
   return g()(y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18313,7 +18331,7 @@ function f(c: Boolean) -> Integer
   return add(a: _, b: 1)(y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18364,7 +18382,7 @@ end function
 #[test]
 fn function_value_entry_mutations_remain_rejected() {
     let sources = [
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18392,7 +18410,7 @@ function f(c: Boolean) -> Unit
   return (lambda(x) return need(n: x) end lambda)(y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18420,7 +18438,7 @@ function f(c: Boolean) -> Unit
   return y |> (lambda(x) return need(n: x) end lambda)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18449,7 +18467,7 @@ function f(c: Boolean) -> Unit
   return g(y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18480,7 +18498,7 @@ function f(c: Boolean) -> Unit
   return g(y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18509,7 +18527,7 @@ function f(c: Boolean) -> Unit
   return g()(y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18540,7 +18558,7 @@ function f(c: Boolean) -> Integer
   return add(a: _, b: 1)(y)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18592,7 +18610,7 @@ end function
 fn builder_append_non_builder_arguments_flow() {
     let sources = [
         r##"import Benitoite.ListBuilder
-type Pos = Integer{v | 0 < v}
+type Pos = refinement(v: Integer) where 0 < v
 function need(n: Pos) -> Unit
   return ()
 end function
@@ -18606,7 +18624,7 @@ function f(c: Boolean) -> Unit
 end function
 "##,
         r##"import Benitoite.ListBuilder
-type Pos = Integer{v | 0 < v}
+type Pos = refinement(v: Integer) where 0 < v
 function need(n: Pos) -> Unit
   return ()
 end function
@@ -18638,7 +18656,7 @@ end function
 #[test]
 fn builder_append_mutation_remains_rejected() {
     let sources = [r##"import Benitoite.ListBuilder
-type Pos = Integer{v | 0 < v}
+type Pos = refinement(v: Integer) where 0 < v
 function need(n: Pos) -> Unit
   return ()
 end function
@@ -18670,7 +18688,7 @@ end function
 fn builder_unrelated_and_literal_append_remain_rejected() {
     let sources = [
         r##"import Benitoite.ListBuilder
-type Pos = Integer{v | 0 < v}
+type Pos = refinement(v: Integer) where 0 < v
 function need(n: Pos) -> Unit
   return ()
 end function
@@ -18684,7 +18702,7 @@ function f(c: Boolean, n: Integer) -> Unit
 end function
 "##,
         r##"import Benitoite.ListBuilder
-type Pos = Integer{v | 0 < v}
+type Pos = refinement(v: Integer) where 0 < v
 function need(n: Pos) -> Unit
   return ()
 end function
@@ -18697,7 +18715,7 @@ function f(c: Boolean) -> Unit
 end function
 "##,
         r##"import Benitoite.ListBuilder
-type Pos = Integer{v | 0 < v}
+type Pos = refinement(v: Integer) where 0 < v
 function need(n: Pos) -> Unit
   return ()
 end function
@@ -18730,7 +18748,7 @@ end function
 #[test]
 fn builder_copy_remains_accepted() {
     let sources = [r##"import Benitoite.ListBuilder
-type Pos = Integer{v | 0 < v}
+type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18780,7 +18798,7 @@ end function
 #[test]
 fn pipe_name_call_head_candidates_accept() {
     let sources = [
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18808,7 +18826,7 @@ function f(c: Boolean) -> Unit
   return y |> need
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18836,7 +18854,7 @@ function f(c: Boolean) -> Unit
   return y |> (need)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18864,7 +18882,7 @@ function f(c: Boolean) -> Unit
   return y |> need(n: _)
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18911,7 +18929,7 @@ end function
 #[test]
 fn pipe_name_call_head_mutations_remain_rejected() {
     let sources = [
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18939,7 +18957,7 @@ function f(c: Boolean) -> Unit
   return y |> need
 end function
 "##,
-        r##"type Pos = Integer{v | 0 < v}
+        r##"type Pos = refinement(v: Integer) where 0 < v
 record Box
   value: Pos
 end record
@@ -18986,7 +19004,7 @@ end function
 #[test]
 fn shared_argument_origin_reaches_a_fixed_point_across_calls() {
     let source = r##"import Benitoite.Reference
-type Pos = Integer{v | 0 < v}
+type Pos = refinement(v: Integer) where 0 < v
 function mkr() -> Reference[Pos] uses State
   return Reference.new(1)
 end function
@@ -19023,7 +19041,7 @@ end data
 function make[A, B](a: A, b: B, f: function(x: B) -> B) -> Pair2[A, B]
   return Pair2(a, [f])
 end function
-function needPair(p: Pair2[Integer{v | 0 < v}, Integer]) -> Unit
+function needPair(p: Pair2[refinement(v: Integer) where 0 < v, Integer]) -> Unit
   return ()
 end function
 function f(c: Boolean) -> Unit
@@ -19044,7 +19062,7 @@ end function
 #[test]
 fn builder_append_all_zero_fold_mutation_remains_rejected() {
     let source = r##"import Benitoite.ListBuilder
-type Pos = Integer{v | 0 < v}
+type Pos = refinement(v: Integer) where 0 < v
 function need(n: Pos) -> Unit
   return ()
 end function
@@ -19068,7 +19086,7 @@ end function
 fn shared_type_argument_and_hole_rules_accept_gi_forms() {
     let sources = [
         r##"import Benitoite.Reference
-function f(c: Boolean, g: function(x: Integer{v | 0 < v}) -> Unit) -> Unit
+function f(c: Boolean, g: function(x: refinement(v: Integer) where 0 < v) -> Unit) -> Unit
   bind y <- if c then 1 else 2 end if
   return g(y)
 end function
@@ -19078,7 +19096,7 @@ end function
 "##,
         r##"import Benitoite.Reference
 function f(c: Boolean) -> Unit
-  bind g <- lambda(x: Integer{v | 0 < v}) return () end lambda
+  bind g <- lambda(x: refinement(v: Integer) where 0 < v) return () end lambda
   bind y <- if c then 1 else 2 end if
   return g(y)
 end function
@@ -19087,8 +19105,8 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function f(xs: List[Integer]) -> Integer{v | 0 < v}
-  bind s: Integer{v | 0 < v} <- 1
+function f(xs: List[Integer]) -> refinement(v: Integer) where 0 < v
+  bind s: refinement(v: Integer) where 0 < v <- 1
   bind r <- List.fold(xs: xs, initial: s, f: lambda(acc, value) return acc + 1 end lambda)
   return r
 end function
@@ -19103,7 +19121,7 @@ end function
 function both[T](q: Reference[T], g: function(x: T) -> T, b: T) -> Unit
   return ()
 end function
-function f(c: Boolean, q: Reference[Integer{v | 0 < v}]) -> Unit
+function f(c: Boolean, q: Reference[refinement(v: Integer) where 0 < v]) -> Unit
   bind y <- if c then 1 else 2 end if
   return both(q: q, g: lambda(x) return x end lambda, b: y)
 end function
@@ -19118,7 +19136,7 @@ end function
 function both[T](q: Reference[T], g: function(x: T) -> T, b: T) -> Unit
   return ()
 end function
-function f(c: Boolean, a: List[Integer{v | 0 < v}]) -> List[Integer{v | 0 < v}]
+function f(c: Boolean, a: List[refinement(v: Integer) where 0 < v]) -> List[refinement(v: Integer) where 0 < v]
   bind y <- if c then 1 else 2 end if
   return put(a: a, b: y)
 end function
@@ -19130,7 +19148,7 @@ end function
 function apply[T](g: function(x: T) -> Unit, b: T) -> Unit
   return g(b)
 end function
-function f(c: Boolean, g: function(x: Integer{v | 0 < v}) -> Unit) -> Unit
+function f(c: Boolean, g: function(x: refinement(v: Integer) where 0 < v) -> Unit) -> Unit
   bind y <- if c then 1 else 2 end if
   return apply(g: g, b: y)
 end function
@@ -19139,7 +19157,7 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function f(c: Boolean, a: List[Integer{v | 0 < v}]) -> List[Integer{v | 0 < v}]
+function f(c: Boolean, a: List[refinement(v: Integer) where 0 < v]) -> List[refinement(v: Integer) where 0 < v]
   bind y <- if c then 1 else 2 end if
   return [y, ..a]
 end function
@@ -19148,7 +19166,7 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function add(a: Integer{v | 0 < v}, b: Integer) -> Integer
+function add(a: refinement(v: Integer) where 0 < v, b: Integer) -> Integer
   return a + b
 end function
 function f(c: Boolean) -> Integer
@@ -19168,12 +19186,12 @@ function both[T](q: Reference[T], g: function(x: T) -> T, b: T) -> Unit
   return ()
 end function
 function f(c: Boolean) -> Unit
-  bind a: List[Integer{v | 0 < v}] <- [1]
+  bind a: List[refinement(v: Integer) where 0 < v] <- [1]
   bind y <- if c then 1 else 2 end if
   bind z <- put(a: a, b: y)
   needL(a: z)
 end function
-function needL(a: List[Integer{v | 0 < v}]) -> Unit
+function needL(a: List[refinement(v: Integer) where 0 < v]) -> Unit
   return ()
 end function
 function main() -> Unit
@@ -19181,7 +19199,7 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function f(xs: List[Integer], q: Reference[Integer{v | 0 < v}]) -> Unit uses State
+function f(xs: List[Integer], q: Reference[refinement(v: Integer) where 0 < v]) -> Unit uses State
   bind r <- List.fold(xs: xs, initial: 1, f: lambda(acc, value) return acc + 1 end lambda)
   Reference.set(reference: q, value: r)
   ()
@@ -19197,7 +19215,7 @@ function f(xs: List[Integer], q: Reference[Integer]) -> Unit uses State
   Reference.set(reference: q, value: r)
   ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
 function main() -> Unit
@@ -19206,7 +19224,7 @@ end function
 "##,
         r##"import Benitoite.Reference
 function f(c: Boolean) -> Unit uses State
-  bind q: Reference[Integer{v | 0 < v}] <- Reference.new(1)
+  bind q: Reference[refinement(v: Integer) where 0 < v] <- Reference.new(1)
   bind y <- if c then 1 else 2 end if
   Reference.set(reference: q, value: y)
   ()
@@ -19216,7 +19234,7 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function f(c: Boolean, q: Reference[Integer{v | 0 < v}]) -> Unit uses State
+function f(c: Boolean, q: Reference[refinement(v: Integer) where 0 < v]) -> Unit uses State
   bind y <- if c then 1 else 2 end if
   Reference.set(reference: q, value: y)
   ()
@@ -19226,7 +19244,7 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function f(c: Boolean, q: Reference[Integer{v | 0 < v}]) -> Unit uses State
+function f(c: Boolean, q: Reference[refinement(v: Integer) where 0 < v]) -> Unit uses State
   Reference.set(reference: q, value: if c then 1 else 2 end if)
   ()
 end function
@@ -19235,7 +19253,7 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function f(c: Boolean, q: Reference[Integer{v | 0 < v}]) -> Unit uses State
+function f(c: Boolean, q: Reference[refinement(v: Integer) where 0 < v]) -> Unit uses State
   if c then 1 else 2 end if |> Reference.set(reference: q, value: _)
   ()
 end function
@@ -19244,7 +19262,7 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function f(c: Boolean, q: Reference[Integer{v | 0 < v}], k: Reference[Integer]) -> Unit uses State
+function f(c: Boolean, q: Reference[refinement(v: Integer) where 0 < v], k: Reference[Integer]) -> Unit uses State
   bind y <- if c then 1 else 2 end if
   Reference.set(reference: k, value: y)
   ()
@@ -19272,16 +19290,16 @@ end function
 #[test]
 fn shared_type_argument_and_hole_rules_do_not_widen() {
     let sources = [
-        r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+        r##"function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function f(xs: List[Integer], k: Integer) -> Integer{v | 0 <= v}
+function f(xs: List[Integer], k: Integer) -> refinement(v: Integer) where 0 <= v
   if k <= 10 and 0 <= k then
     needSmall(n: k)
     bind r <- List.fold(xs: xs, initial: k, f: lambda(acc, value) return 10 - acc end lambda)
@@ -19294,16 +19312,16 @@ function main() -> Unit
   ()
 end function
 "##,
-        r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+        r##"function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function f(xs: List[Integer], k: Integer) -> Integer{v | 0 <= v}
+function f(xs: List[Integer], k: Integer) -> refinement(v: Integer) where 0 <= v
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   if k <= 10 then
     needSmall(n: k)
@@ -19315,23 +19333,23 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+function keep(x: Integer, unused: refinement(v: Integer) where v <= 10) -> refinement(r: Integer) where r = x
   return x
 end function
-function lim() -> Integer{v | v <= 10 and v <> 5}
+function lim() -> refinement(v: Integer) where v <= 10 and v <> 5
   return 1
 end function
-type Small = Integer{v | v <= 10}
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+type Small = refinement(v: Integer) where v <= 10
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind u: Small <- 3
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
@@ -19341,23 +19359,23 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+function keep(x: Integer, unused: refinement(v: Integer) where v <= 10) -> refinement(r: Integer) where r = x
   return x
 end function
-function lim() -> Integer{v | v <= 10 and v <> 5}
+function lim() -> refinement(v: Integer) where v <= 10 and v <> 5
   return 1
 end function
-type Small = Integer{v | v <= 10}
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+type Small = refinement(v: Integer) where v <= 10
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind u: List[Small] <- [3]
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
@@ -19367,23 +19385,23 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+function keep(x: Integer, unused: refinement(v: Integer) where v <= 10) -> refinement(r: Integer) where r = x
   return x
 end function
-function lim() -> Integer{v | v <= 10 and v <> 5}
+function lim() -> refinement(v: Integer) where v <= 10 and v <> 5
   return 1
 end function
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
-  bind u: Integer{v | v <= 10} <- 3
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
+  bind u: refinement(v: Integer) where v <= 10 <- 3
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
 end function
@@ -19392,23 +19410,23 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+function keep(x: Integer, unused: refinement(v: Integer) where v <= 10) -> refinement(r: Integer) where r = x
   return x
 end function
-function lim() -> Integer{v | v <= 10 and v <> 5}
+function lim() -> refinement(v: Integer) where v <= 10 and v <> 5
   return 1
 end function
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
-  bind u: List[Integer{v | v <= 10}] <- [3]
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
+  bind u: List[refinement(v: Integer) where v <= 10] <- [3]
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
 end function
@@ -19417,25 +19435,25 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+function keep(x: Integer, unused: refinement(v: Integer) where v <= 10) -> refinement(r: Integer) where r = x
   return x
 end function
-function lim() -> Integer{v | v <= 10 and v <> 5}
+function lim() -> refinement(v: Integer) where v <= 10 and v <> 5
   return 1
 end function
 data Wrap
-  Wrap(Integer{v | v <= 10})
+  Wrap(refinement(v: Integer) where v <= 10)
 end data
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind u <- Wrap.Wrap(3)
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
@@ -19445,22 +19463,22 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+function keep(x: Integer, unused: refinement(v: Integer) where v <= 10) -> refinement(r: Integer) where r = x
   return x
 end function
-function lim() -> Integer{v | v <= 10 and v <> 5}
+function lim() -> refinement(v: Integer) where v <= 10 and v <> 5
   return 1
 end function
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind u <- needSmall
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
@@ -19470,22 +19488,22 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+function keep(x: Integer, unused: refinement(v: Integer) where v <= 10) -> refinement(r: Integer) where r = x
   return x
 end function
-function lim() -> Integer{v | v <= 10 and v <> 5}
+function lim() -> refinement(v: Integer) where v <= 10 and v <> 5
   return 1
 end function
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind u <- needSmall
   u(3)
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
@@ -19496,22 +19514,22 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+function keep(x: Integer, unused: refinement(v: Integer) where v <= 10) -> refinement(r: Integer) where r = x
   return x
 end function
-function lim() -> Integer{v | v <= 10 and v <> 5}
+function lim() -> refinement(v: Integer) where v <= 10 and v <> 5
   return 1
 end function
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind u <- keep(x: _, unused: 3)
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
@@ -19521,22 +19539,22 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+function keep(x: Integer, unused: refinement(v: Integer) where v <= 10) -> refinement(r: Integer) where r = x
   return x
 end function
-function lim() -> Integer{v | v <= 10 and v <> 5}
+function lim() -> refinement(v: Integer) where v <= 10 and v <> 5
   return 1
 end function
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind u <- keep(x: 1, unused: _)
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
@@ -19546,23 +19564,23 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+function keep(x: Integer, unused: refinement(v: Integer) where v <= 10) -> refinement(r: Integer) where r = x
   return x
 end function
-function lim() -> Integer{v | v <= 10 and v <> 5}
+function lim() -> refinement(v: Integer) where v <= 10 and v <> 5
   return 1
 end function
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
-  bind u <- (lambda(x: Integer{v | v <= 10}) return x end lambda)(3)
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
+  bind u <- (lambda(x: refinement(v: Integer) where v <= 10) return x end lambda)(3)
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
 end function
@@ -19571,23 +19589,23 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+function keep(x: Integer, unused: refinement(v: Integer) where v <= 10) -> refinement(r: Integer) where r = x
   return x
 end function
-function lim() -> Integer{v | v <= 10 and v <> 5}
+function lim() -> refinement(v: Integer) where v <= 10 and v <> 5
   return 1
 end function
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
-  bind u <- lambda(x: Integer{v | v <= 10}) return x end lambda
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
+  bind u <- lambda(x: refinement(v: Integer) where v <= 10) return x end lambda
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
 end function
@@ -19596,23 +19614,23 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+function keep(x: Integer, unused: refinement(v: Integer) where v <= 10) -> refinement(r: Integer) where r = x
   return x
 end function
-function lim() -> Integer{v | v <= 10 and v <> 5}
+function lim() -> refinement(v: Integer) where v <= 10 and v <> 5
   return 1
 end function
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
-  bind u <- lambda(x: Integer) -> Integer{v | v <= 10} return 3 end lambda
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
+  bind u <- lambda(x: Integer) -> refinement(v: Integer) where v <= 10 return 3 end lambda
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
 end function
@@ -19621,25 +19639,25 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+function keep(x: Integer, unused: refinement(v: Integer) where v <= 10) -> refinement(r: Integer) where r = x
   return x
 end function
-function lim() -> Integer{v | v <= 10 and v <> 5}
+function lim() -> refinement(v: Integer) where v <= 10 and v <> 5
   return 1
 end function
-function mk(k: Integer) -> function(n: Integer{v | v <= 10}) -> Unit
+function mk(k: Integer) -> function(n: refinement(v: Integer) where v <= 10) -> Unit
   return lambda(n) () end lambda
 end function
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   mk(1)(3)
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
@@ -19649,22 +19667,22 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+function keep(x: Integer, unused: refinement(v: Integer) where v <= 10) -> refinement(r: Integer) where r = x
   return x
 end function
-function lim() -> Integer{v | v <= 10 and v <> 5}
+function lim() -> refinement(v: Integer) where v <= 10 and v <> 5
   return 1
 end function
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   3 |> needSmall
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
@@ -19674,22 +19692,22 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+function keep(x: Integer, unused: refinement(v: Integer) where v <= 10) -> refinement(r: Integer) where r = x
   return x
 end function
-function lim() -> Integer{v | v <= 10 and v <> 5}
+function lim() -> refinement(v: Integer) where v <= 10 and v <> 5
   return 1
 end function
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   3 |> needSmall()
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
@@ -19699,25 +19717,25 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+function keep(x: Integer, unused: refinement(v: Integer) where v <= 10) -> refinement(r: Integer) where r = x
   return x
 end function
-function lim() -> Integer{v | v <= 10 and v <> 5}
+function lim() -> refinement(v: Integer) where v <= 10 and v <> 5
   return 1
 end function
 record Box
-  size: Integer{v | v <= 10}
+  size: refinement(v: Integer) where v <= 10
 end record
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind u <- Box(size: 3)
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
@@ -19727,25 +19745,25 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+function keep(x: Integer, unused: refinement(v: Integer) where v <= 10) -> refinement(r: Integer) where r = x
   return x
 end function
-function lim() -> Integer{v | v <= 10 and v <> 5}
+function lim() -> refinement(v: Integer) where v <= 10 and v <> 5
   return 1
 end function
 record Box
-  size: Integer{v | v <= 10}
+  size: refinement(v: Integer) where v <= 10
 end record
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind u <- Box(size: 3)
   bind w <- Box(..u, size: 4)
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
@@ -19756,22 +19774,22 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+function keep(x: Integer, unused: refinement(v: Integer) where v <= 10) -> refinement(r: Integer) where r = x
   return x
 end function
-function lim() -> Integer{v | v <= 10 and v <> 5}
+function lim() -> refinement(v: Integer) where v <= 10 and v <> 5
   return 1
 end function
-function h(xs: List[Integer], k: Integer{v | v <= 10}) -> Integer{v | 0 <= v}
+function h(xs: List[Integer], k: refinement(v: Integer) where v <= 10) -> refinement(v: Integer) where 0 <= v
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
 end function
@@ -19780,22 +19798,22 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+function keep(x: Integer, unused: refinement(v: Integer) where v <= 10) -> refinement(r: Integer) where r = x
   return x
 end function
-function lim() -> Integer{v | v <= 10 and v <> 5}
+function lim() -> refinement(v: Integer) where v <= 10 and v <> 5
   return 1
 end function
-function h(xs: List[Integer]) -> Integer{v | 0 <= v}
+function h(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   needSmall(n: r)
   if r = 3 then
@@ -19808,22 +19826,22 @@ function main() -> Unit
 end function
 "##,
         r##"import Benitoite.Reference
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+function keep(x: Integer, unused: refinement(v: Integer) where v <= 10) -> refinement(r: Integer) where r = x
   return x
 end function
-function lim() -> Integer{v | v <= 10 and v <> 5}
+function lim() -> refinement(v: Integer) where v <= 10 and v <> 5
   return 1
 end function
-function h(xs: List[Integer]) -> Integer{v | 0 <= v}
+function h(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   needSmall(n: r)
   return 3
@@ -19834,7 +19852,7 @@ end function
 "##,
         r##"import Benitoite.Reference
 record Cell
-  slot: Reference[Integer{v | 0 < v}]
+  slot: Reference[refinement(v: Integer) where 0 < v]
 end record
 function f(c: Boolean, k: Cell) -> Unit uses State
   bind y <- if c then 1 else 2 end if
@@ -19864,22 +19882,22 @@ end function
 #[test]
 fn inference_notes_report_lines_outcomes_and_limit_positions() {
     let unrelated = r##"import Benitoite.Reference
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+function keep(x: Integer, unused: refinement(v: Integer) where v <= 10) -> refinement(r: Integer) where r = x
   return x
 end function
-function lim() -> Integer{v | v <= 10 and v <> 5}
+function lim() -> refinement(v: Integer) where v <= 10 and v <> 5
   return 1
 end function
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind g0 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   needSmall(n: g0)
   bind q <- List.length(xs) - 1
@@ -19913,22 +19931,22 @@ end function
     );
 
     let many = r##"import Benitoite.Reference
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function needNat(n: Integer{v | 0 <= v}) -> Unit
+function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function keep(x: Integer, unused: Integer{v | v <= 10}) -> Integer{r | r = x}
+function keep(x: Integer, unused: refinement(v: Integer) where v <= 10) -> refinement(r: Integer) where r = x
   return x
 end function
-function lim() -> Integer{v | v <= 10 and v <> 5}
+function lim() -> refinement(v: Integer) where v <= 10 and v <> 5
   return 1
 end function
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind g0 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
   needNat(n: g0)
   bind g1 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
@@ -20015,13 +20033,13 @@ end function
         .collect();
     assert_eq!(lines, vec![18, 18, 20, 20, 22, 22, 24, 24]);
 
-    let partial = r##"function needSmall(n: Integer{v | v <= 10}) -> Unit
+    let partial = r##"function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind g <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
   needSmall(n: g)
   bind q <- List.length(xs) - 1
@@ -20056,13 +20074,13 @@ end function
         "{notes:#?}"
     );
 
-    let singular = r##"function needNat(n: Integer{v | 0 <= v}) -> Unit
+    let singular = r##"function needNat(n: refinement(v: Integer) where 0 <= v) -> Unit
   return ()
 end function
-function needPos(n: Integer{v | 0 < v}) -> Unit
+function needPos(n: refinement(v: Integer) where 0 < v) -> Unit
   return ()
 end function
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind g0 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
   needNat(n: g0)
   bind g1 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + 1 end lambda)
@@ -20112,7 +20130,7 @@ end function
 
 #[test]
 fn cutoff_inference_note_names_the_limit() {
-    let source = "@proofSteps(3000)\nfunction flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let source = "@proofSteps(3000)\nfunction flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function\n";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics
@@ -20132,7 +20150,7 @@ fn cutoff_inference_note_names_the_limit() {
         "{:?}",
         error.notes
     );
-    let normal = "function head(xs: List[Integer]{v | 0 < List.length(v)}) -> Integer\n  return 0\nend function\nfunction bad() -> Unit\n  bind f <- lambda(xs) -> Integer\n    match xs with\n    case [] -> ()\n    case _ -> ()\n    end match\n    bind a <- head(xs: xs)\n    return a\n  end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let normal = "function head(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Integer\n  return 0\nend function\nfunction bad() -> Unit\n  bind f <- lambda(xs) -> Integer\n    match xs with\n    case [] -> ()\n    case _ -> ()\n    end match\n    bind a <- head(xs: xs)\n    return a\n  end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", normal)], false);
     let note = diagnostics
         .iter()
@@ -20195,7 +20213,8 @@ fn candidate_leaf_recorder_counts_queries_and_propagates_rejection() {
 
 #[test]
 fn candidate_work_order_is_independent_of_unrelated_bodies() {
-    let header = "function need0(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n";
+    let header =
+        "function need0(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\n";
     let f = "function f(c: Boolean) -> Unit\n  bind y <- if c then 1 else 0 end if\n  need0(n: y)\nend function\n";
     let g = "function g(c: Boolean) -> Unit\n  bind y <- if c then 1 else 2 end if\n  need0(n: y)\nend function\n";
     let main = "function main() -> Unit\n  ()\nend function\n";
@@ -20222,7 +20241,7 @@ fn handler_reinference_and_inference_coexist() {
 effect Tick
  function tick() -> Integer
 end effect
-function needPos(n: Integer{v | 0 < v}) -> Integer
+function needPos(n: refinement(v: Integer) where 0 < v) -> Integer
  return n
 end function
 function apply[T](x: T, f: function(value: T) -> Integer) -> Integer
@@ -20275,29 +20294,29 @@ end function
 #[test]
 fn record_field_candidates_require_annotations_and_ignore_unrelated_records() {
     let main = "function main() -> Unit\n  ()\nend function\n";
-    let fold = "function flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\n";
-    let bounds = "record Bounds\n  cap: Integer{v | v <= 10}\nend record\n";
+    let fold = "function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\n";
+    let bounds = "record Bounds\n  cap: refinement(v: Integer) where v <= 10\nend record\n";
     let none = format!("{fold}{main}");
     let unused = format!("{bounds}{fold}{main}");
     let param = format!(
-        "{bounds}function flip(xs: List[Integer], b: Bounds) -> Integer{{v | 0 <= v}}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\n{main}"
+        "{bounds}function flip(xs: List[Integer], b: Bounds) -> refinement(v: Integer) where 0 <= v\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\n{main}"
     );
-    let annot = "function flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r: Integer{v | 0 <= v and v <= 10} <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\n";
+    let annot = "function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v\n  bind r: refinement(v: Integer) where 0 <= v and v <= 10 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\n";
     let annot = format!("{annot}{main}");
     let projected = format!(
-        "{bounds}function flip(xs: List[Integer], b: Bounds) -> Integer{{v | 0 <= v}}\n  bind k <- Bounds.cap(b)\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\n{main}"
+        "{bounds}function flip(xs: List[Integer], b: Bounds) -> refinement(v: Integer) where 0 <= v\n  bind k <- Bounds.cap(b)\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\n{main}"
     );
     let projected_annot = format!(
-        "{bounds}function flip(xs: List[Integer], b: Bounds) -> Integer{{v | 0 <= v}}\n  bind k <- Bounds.cap(b)\n  bind r: Integer{{v | 0 <= v and v <= 10}} <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\n{main}"
+        "{bounds}function flip(xs: List[Integer], b: Bounds) -> refinement(v: Integer) where 0 <= v\n  bind k <- Bounds.cap(b)\n  bind r: refinement(v: Integer) where 0 <= v and v <= 10 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\n{main}"
     );
-    let config = "record Config\n  a0: Integer{v | 0 <= v}\n  b0: Integer{v | v <= 0}\n  a1: Integer{v | 1 <= v}\n  b1: Integer{v | v <= 1}\n  a2: Integer{v | 2 <= v}\n  b2: Integer{v | v <= 2}\n  a3: Integer{v | 3 <= v}\n  b3: Integer{v | v <= 3}\nend record\n";
+    let config = "record Config\n  a0: refinement(v: Integer) where 0 <= v\n  b0: refinement(v: Integer) where v <= 0\n  a1: refinement(v: Integer) where 1 <= v\n  b1: refinement(v: Integer) where v <= 1\n  a2: refinement(v: Integer) where 2 <= v\n  b2: refinement(v: Integer) where v <= 2\n  a3: refinement(v: Integer) where 3 <= v\n  b3: refinement(v: Integer) where v <= 3\nend record\n";
     let cfg_unused = format!(
-        "{config}function f(xs: List[Integer{{v | 0 < v}}]) -> Integer{{v | 0 <= v}}\n  return List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\nend function\n{main}"
+        "{config}function f(xs: List[refinement(v: Integer) where 0 < v]) -> refinement(v: Integer) where 0 <= v\n  return List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\nend function\n{main}"
     );
     let cfg_param = format!(
-        "{config}function f(g: Config, xs: List[Integer{{v | 0 < v}}]) -> Integer{{v | 0 <= v}}\n  return List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\nend function\n{main}"
+        "{config}function f(g: Config, xs: List[refinement(v: Integer) where 0 < v]) -> refinement(v: Integer) where 0 <= v\n  return List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\nend function\n{main}"
     );
-    let perf = "record R0\n  a: Integer{v | 0 <= v}\n  b: Integer{v | v <= 0}\nend record\nrecord R1\n  a: Integer{v | 1 <= v}\n  b: Integer{v | v <= 1}\nend record\nrecord R2\n  a: Integer{v | 2 <= v}\n  b: Integer{v | v <= 2}\nend record\nrecord R3\n  a: Integer{v | 3 <= v}\n  b: Integer{v | v <= 3}\nend record\nfunction needPos(n: Integer{v | 0 < v}) -> Integer\n  return n\nend function\nfunction f(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}\n  return List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let perf = "record R0\n  a: refinement(v: Integer) where 0 <= v\n  b: refinement(v: Integer) where v <= 0\nend record\nrecord R1\n  a: refinement(v: Integer) where 1 <= v\n  b: refinement(v: Integer) where v <= 1\nend record\nrecord R2\n  a: refinement(v: Integer) where 2 <= v\n  b: refinement(v: Integer) where v <= 2\nend record\nrecord R3\n  a: refinement(v: Integer) where 3 <= v\n  b: refinement(v: Integer) where v <= 3\nend record\nfunction needPos(n: refinement(v: Integer) where 0 < v) -> Integer\n  return n\nend function\nfunction f(xs: List[refinement(v: Integer) where 0 < v]) -> refinement(v: Integer) where 0 <= v\n  return List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function\n";
     for (name, source) in [
         ("annot", annot.as_str()),
         ("projected_annot", projected_annot.as_str()),
@@ -20367,10 +20386,11 @@ fn record_field_candidates_require_annotations_and_ignore_unrelated_records() {
 #[test]
 fn call_result_candidates_are_limited_to_four_sources() {
     let main = "function main() -> Unit\n  ()\nend function\n";
-    let limit = "function limit() -> Integer{v | v <= 10}\n  return 10\nend function\n";
+    let limit =
+        "function limit() -> refinement(v: Integer) where v <= 10\n  return 10\nend function\n";
     let fold = "  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n";
     let ret_mid = format!(
-        "{limit}function f(xs: List[Integer]) -> Integer{{v | 0 <= v}}\n  bind top <- limit()\n{fold}  return r\nend function\n{main}"
+        "{limit}function f(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v\n  bind top <- limit()\n{fold}  return r\nend function\n{main}"
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", &ret_mid)], false);
     assert!(
@@ -20380,7 +20400,7 @@ fn call_result_candidates_are_limited_to_four_sources() {
         "{diagnostics:#?}"
     );
     let ret_mid_annot = format!(
-        "function f(xs: List[Integer]) -> Integer{{v | 0 <= v}}\n  bind r: Integer{{v | 0 <= v and v <= 10}} <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\n{main}"
+        "function f(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v\n  bind r: refinement(v: Integer) where 0 <= v and v <= 10 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\n{main}"
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", &ret_mid_annot)], false);
     assert!(
@@ -20388,13 +20408,13 @@ fn call_result_candidates_are_limited_to_four_sources() {
         "{diagnostics:#?}"
     );
     let plain = format!(
-        "function f(xs: List[Integer]) -> Integer{{v | 0 <= v}}\n{fold}  return r\nend function\n{main}"
+        "function f(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v\n{fold}  return r\nend function\n{main}"
     );
     let unrelated = format!(
-        "{limit}function f(xs: List[Integer]) -> Integer{{v | 0 <= v}}\n  bind top <- limit()\n{fold}  return r\nend function\n{main}"
+        "{limit}function f(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v\n  bind top <- limit()\n{fold}  return r\nend function\n{main}"
     );
     let annot_extra = format!(
-        "{limit}function f(xs: List[Integer]) -> Integer{{v | 0 <= v}}\n  bind top <- limit()\n  bind r: Integer{{v | 0 <= v and v <= 10}} <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\n{main}"
+        "{limit}function f(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v\n  bind top <- limit()\n  bind r: refinement(v: Integer) where 0 <= v and v <= 10 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  return r\nend function\n{main}"
     );
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", &annot_extra)], false);
     assert!(

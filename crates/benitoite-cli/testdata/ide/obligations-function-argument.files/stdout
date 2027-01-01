@@ -1,5 +1,5 @@
 Lib/Sale.bnt:16:19  proved  argument `f` of `apply`
-  requires: function(x: Integer{v | 1 <= v}) -> Integer{r | 0 <= r}
+  requires: function(x: refinement(v: Integer) where 1 <= v) -> refinement(r: Integer) where 0 <= r
   known:    1 that refer to call arguments or unnamed values
 Lib/Sale.bnt:16:32  proved  argument `x` of `apply`
   requires: 1 <= v

@@ -1,4 +1,4 @@
-main.bnt:13:34  refuted  the value must match the type annotation
+main.bnt:13:50  refuted  the value must match the type annotation
   requires: 0 <= v
   known:    1 that refer to call arguments or unnamed values
   counterexample: v = -9223372036854775808, a local value = -9223372036854775808

@@ -2028,7 +2028,8 @@ fn opaque_representation_is_private_to_its_declaring_module() {
 fn refinement_binder_rejects_same_parameter_name() {
     // 束縛名が同じ関数の引数名と同じなら、述語の中のその名前が引数でなく束縛名を指す。
     // 取り違えを型検査へ渡さず、名前解決で拒む。
-    let source = "function f(x: Integer{x | 0 < x}) -> Integer\n  return x\nend function";
+    let source =
+        "function f(x: refinement(x: Integer) where 0 < x) -> Integer\n  return x\nend function";
     let (load, out, _) = resolve_files(&[("main.bnt", source)]);
     assert_eq!(out.diagnostics.len(), 1, "{:?}", out.diagnostics);
     let d = diagnostic(&out, DiagCode::E0341);
@@ -2037,7 +2038,8 @@ fn refinement_binder_rejects_same_parameter_name() {
     assert_eq!(snippet(&load, d.secondary[0].span), "x");
 
     // 束縛名を引数の名前と変えれば、述語の中で束縛名を使える。
-    let accepted = "function f(x: Integer{v | 0 < v}) -> Integer\n  return x\nend function";
+    let accepted =
+        "function f(x: refinement(v: Integer) where 0 < v) -> Integer\n  return x\nend function";
     let (_, out, _) = resolve_files(&[("main.bnt", accepted)]);
     clean(&out);
 }
@@ -2046,8 +2048,7 @@ fn refinement_binder_rejects_same_parameter_name() {
 fn later_parameter_reference_is_rejected() {
     // 引数の型は、その引数より前の引数だけを値として参照できる。
     // 後の引数を参照すると、その型を書く位置ではまだ値が定まっていない。
-    let source =
-        "function f(n: Integer{k | k <= m}, m: Integer) -> Integer\n  return m\nend function";
+    let source = "function f(n: refinement(k: Integer) where k <= m, m: Integer) -> Integer\n  return m\nend function";
     let (load, out, _) = resolve_files(&[("main.bnt", source)]);
     assert_eq!(out.diagnostics.len(), 1, "{:?}", out.diagnostics);
     let d = diagnostic(&out, DiagCode::E0342);
@@ -2056,8 +2057,7 @@ fn later_parameter_reference_is_rejected() {
     assert_eq!(snippet(&load, d.secondary[0].span), "m");
 
     // 前の引数を参照する形は通る。
-    let accepted =
-        "function f(m: Integer, n: Integer{k | k <= m}) -> Integer\n  return n\nend function";
+    let accepted = "function f(m: Integer, n: refinement(k: Integer) where k <= m) -> Integer\n  return n\nend function";
     let (_, out, _) = resolve_files(&[("main.bnt", accepted)]);
     clean(&out);
 }
@@ -2065,7 +2065,8 @@ fn later_parameter_reference_is_rejected() {
 #[test]
 fn result_type_sees_all_parameters() {
     // 結果型の篩は全ての引数を参照でき、その名前は引数の束縛へ解ける。
-    let source = "function f(n: Integer) -> Integer{r | r <= n}\n  return n\nend function";
+    let source =
+        "function f(n: Integer) -> refinement(r: Integer) where r <= n\n  return n\nend function";
     let (load, out, _) = resolve_files(&[("main.bnt", source)]);
     clean(&out);
     let f = function(&load, "f");
@@ -2093,7 +2094,7 @@ fn result_type_sees_all_parameters() {
 #[test]
 fn refinement_in_annotation_sees_local_bindings() {
     // 本体の中の注釈の篩は、その位置で見える局所の束縛と関数の引数を値として引ける。
-    let source = "function f(x: Integer) -> Integer\n  bind a: Integer <- x\n  bind y: Integer{v | a < v and v < x} <- a\n  return y\nend function";
+    let source = "function f(x: Integer) -> Integer\n  bind a: Integer <- x\n  bind y: refinement(v: Integer) where a < v and v < x <- a\n  return y\nend function";
     let (load, out, _) = resolve_files(&[("main.bnt", source)]);
     clean(&out);
     let f = function(&load, "f");
@@ -2130,7 +2131,7 @@ fn refinement_in_annotation_sees_local_bindings() {
     assert_eq!(x_binding.kind, BindingKind::Local(LocalKind::Param));
 
     // 見えない名前は、既存の未定義の名前の誤りになる。
-    let source = "function f(x: Integer) -> Integer\n  bind y: Integer{v | v < missing} <- x\n  return y\nend function";
+    let source = "function f(x: Integer) -> Integer\n  bind y: refinement(v: Integer) where v < missing <- x\n  return y\nend function";
     let (load, out, _) = resolve_files(&[("main.bnt", source)]);
     assert_eq!(out.diagnostics.len(), 1, "{:?}", out.diagnostics);
     let d = diagnostic(&out, DiagCode::E0301);
@@ -2138,7 +2139,7 @@ fn refinement_in_annotation_sees_local_bindings() {
     assert!(d.secondary.is_empty(), "{d:?}");
 
     // 構築器の注釈も、その位置で見える局所の値を値の文脈にする。
-    let source = "import Benitoite.ListBuilder as LB\nfunction f(x: Integer) -> Unit\n  bind xs: LB[Integer{v | 0 < v and v < x}] <- LB.new()\n  ()\nend function";
+    let source = "import Benitoite.ListBuilder as LB\nfunction f(x: Integer) -> Unit\n  bind xs: LB[refinement(v: Integer) where 0 < v and v < x] <- LB.new()\n  ()\nend function";
     let (load, out, _) = resolve_files(&[("main.bnt", source)]);
     clean(&out);
     let f = function(&load, "f");
@@ -2165,7 +2166,7 @@ fn refinement_in_annotation_sees_local_bindings() {
     assert_eq!(binding.name, "x");
 
     // 本体の型注釈で、関数の引数を隠す束縛名を拒否する（設計書 01-03「Shadowing」）。
-    let source = "function f(x: Integer) -> Integer\n  bind y: Integer{x | 0 < x} <- x\n  return y\nend function";
+    let source = "function f(x: Integer) -> Integer\n  bind y: refinement(x: Integer) where 0 < x <- x\n  return y\nend function";
     let (load, out, _) = resolve_files(&[("main.bnt", source)]);
     assert_eq!(out.diagnostics.len(), 1, "{:?}", out.diagnostics);
     let d = diagnostic(&out, DiagCode::E0341);
@@ -2175,7 +2176,7 @@ fn refinement_in_annotation_sees_local_bindings() {
 
     // 局所の `bind` の変数と同じ束縛名は、`bind` が外側の局所を隠す既存の
     // 扱いに揃えて診断しない。述語の中の名前は束縛名を指す。
-    let source = "function f(x: Integer) -> Integer\n  bind a: Integer <- x\n  bind y: Integer{a | 0 < a} <- a\n  return y\nend function";
+    let source = "function f(x: Integer) -> Integer\n  bind a: Integer <- x\n  bind y: refinement(a: Integer) where 0 < a <- a\n  return y\nend function";
     let (load, out, _) = resolve_files(&[("main.bnt", source)]);
     clean(&out);
     let f = function(&load, "f");
@@ -2199,7 +2200,7 @@ fn refinement_in_annotation_sees_local_bindings() {
 fn refinement_in_constant_and_constructor_field_is_resolved() {
     // 定数の型と data の構成子の欄と `implement` の対象の篩は、その位置で見える
     // 定数と関数を値として引ける。
-    let source = "const base: Integer = 2\nfunction limit() -> Integer\n  return 5\nend function\nconst c: Integer{k | base < k and k < limit()} = 3\n\ndata Box\n  Box(Integer{v | v < base})\nend data\n\ntrait C[T]\n  function m(x: T) -> Unit\nend trait\n\nimplement C[Integer{v | v < base}]\n  function m(x: Integer) -> Unit\n    ()\n  end function\nend implement\n\nfunction main() -> Unit\n  ()\nend function\n";
+    let source = "const base: Integer = 2\nfunction limit() -> Integer\n  return 5\nend function\nconst c: refinement(k: Integer) where base < k and k < limit() end refinement = 3\n\ndata Box\n  Box(refinement(v: Integer) where v < base)\nend data\n\ntrait C[T]\n  function m(x: T) -> Unit\nend trait\n\nimplement C[refinement(v: Integer) where v < base]\n  function m(x: Integer) -> Unit\n    ()\n  end function\nend implement\n\nfunction main() -> Unit\n  ()\nend function\n";
     let (load, out, _) = resolve_files(&[("main.bnt", source)]);
     clean(&out);
     let module = entry(&load);
@@ -2300,12 +2301,12 @@ fn refinement_in_constant_and_constructor_field_is_resolved() {
     for (what, source, name) in [
         (
             "previous binder",
-            "data Pair\n  Pair(Integer{first | 0 < first}, Integer{second | first < second})\nend data\nfunction main() -> Unit\n  return ()\nend function",
+            "data Pair\n  Pair(refinement(first: Integer) where 0 < first, refinement(second: Integer) where first < second)\nend data\nfunction main() -> Unit\n  return ()\nend function",
             "first",
         ),
         (
             "record field",
-            "record Span\n  low: Integer\nend record\ndata D\n  D(Integer{v | low < v})\nend data\nfunction main() -> Unit\n  return ()\nend function",
+            "record Span\n  low: Integer\nend record\ndata D\n  D(refinement(v: Integer) where low < v)\nend data\nfunction main() -> Unit\n  return ()\nend function",
             "low",
         ),
     ] {
@@ -2320,7 +2321,7 @@ fn refinement_in_constant_and_constructor_field_is_resolved() {
 #[test]
 fn value_argument_application_is_resolved_in_context() {
     // 型の中の値引数の適用の式は、その型を書いた位置の値の文脈で解く。
-    let source = "type Window(n: Integer) = Integer{i | 0 <= i and i < n}\n\nfunction earlier(n: Integer, w: Window(n)) -> Integer\n  return w\nend function\n\nfunction result(n: Integer) -> Window(n)\n  return 0\nend function\n\nfunction body(n: Integer) -> Integer\n  bind a: Integer <- n\n  bind w: Window(a) <- 0\n  return w\nend function\n\nrecord R\n  n: Integer\n  w: Window(n)\nend record\n\nfunction main() -> Unit\n  ()\nend function\n";
+    let source = "type Window(n: Integer) = refinement(i: Integer) where 0 <= i and i < n\n\nfunction earlier(n: Integer, w: Window(n)) -> Integer\n  return w\nend function\n\nfunction result(n: Integer) -> Window(n)\n  return 0\nend function\n\nfunction body(n: Integer) -> Integer\n  bind a: Integer <- n\n  bind w: Window(a) <- 0\n  return w\nend function\n\nrecord R\n  n: Integer\n  w: Window(n)\nend record\n\nfunction main() -> Unit\n  ()\nend function\n";
     let (load, out, _) = resolve_files(&[("main.bnt", source)]);
     clean(&out);
 
@@ -2386,7 +2387,7 @@ fn value_argument_application_is_resolved_in_context() {
     assert_eq!(binding.name, "n");
 
     // `uses` の中の型引数でも、全ての引数を値として引ける。
-    let source = "import Benitoite.Unofficial.Failure\ntype Window(n: Integer) = Integer{i | 0 <= i and i < n}\nfunction uses_param(n: Integer) -> Unit uses Failure.Fail[Window(n)]\n  ()\nend function";
+    let source = "import Benitoite.Unofficial.Failure\ntype Window(n: Integer) = refinement(i: Integer) where 0 <= i and i < n\nfunction uses_param(n: Integer) -> Unit uses Failure.Fail[Window(n)]\n  ()\nend function";
     let (load, out, _) = resolve_files(&[("main.bnt", source)]);
     clean(&out);
     let uses_param = function(&load, "uses_param");
@@ -2408,7 +2409,7 @@ fn value_argument_application_is_resolved_in_context() {
     assert_eq!(binding.kind, BindingKind::Local(LocalKind::Param));
 
     // 後の引数の型では、後の引数を値として引けない。
-    let source = "type Window(n: Integer) = Integer{i | 0 <= i and i < n}\nfunction late(w: Window(n), n: Integer) -> Integer\n  return 0\nend function";
+    let source = "type Window(n: Integer) = refinement(i: Integer) where 0 <= i and i < n\nfunction late(w: Window(n), n: Integer) -> Integer\n  return 0\nend function";
     let (load, out, _) = resolve_files(&[("main.bnt", source)]);
     assert_eq!(out.diagnostics.len(), 1, "{:?}", out.diagnostics);
     let d = diagnostic(&out, DiagCode::E0342);
@@ -2421,7 +2422,7 @@ fn value_argument_application_is_resolved_in_context() {
 fn alias_value_parameter_is_visible_in_body() {
     // 別名の本体の篩は、宣言した値引数を値として引ける。値引数の型は値引数について
     // 閉じているので、前の値引数も後の値引数も参照できない。
-    let source = "type Window[T](n: Integer) = List[T]{xs | List.length(xs) = n}\nfunction main() -> Unit\n  return ()\nend function";
+    let source = "type Window[T](n: Integer) = refinement(xs: List[T]) where List.length(xs) = n\nfunction main() -> Unit\n  return ()\nend function";
     let (load, out, _) = resolve_files(&[("main.bnt", source)]);
     clean(&out);
     let alias = alias(&load, "Window");
@@ -2442,22 +2443,22 @@ fn alias_value_parameter_is_visible_in_body() {
     for (what, source, name) in [
         (
             "later",
-            "type Window[T](n: Integer{k | k <= m}, m: Integer) = List[T]{xs | List.length(xs) = n}\nfunction main() -> Unit\n  return ()\nend function",
+            "type Window[T](n: refinement(k: Integer) where k <= m, m: Integer) = refinement(xs: List[T]) where List.length(xs) = n\nfunction main() -> Unit\n  return ()\nend function",
             "m",
         ),
         (
             "earlier",
-            "type Window[T](n: Integer, m: Integer{k | k <= n}) = List[T]{xs | List.length(xs) = n}\nfunction main() -> Unit\n  return ()\nend function",
+            "type Window[T](n: Integer, m: refinement(k: Integer) where k <= n) = refinement(xs: List[T]) where List.length(xs) = n\nfunction main() -> Unit\n  return ()\nend function",
             "n",
         ),
         (
             "self",
-            "type Window[T](n: Integer{k | k <= n}) = List[T]{xs | List.length(xs) = n}\nfunction main() -> Unit\n  return ()\nend function",
+            "type Window[T](n: refinement(k: Integer) where k <= n) = refinement(xs: List[T]) where List.length(xs) = n\nfunction main() -> Unit\n  return ()\nend function",
             "n",
         ),
         (
             "lambda",
-            "type W(n: Integer, m: Integer{k | (lambda(q: Integer{z | z < n}) return q end lambda)(k) = k}) = Integer\nfunction main() -> Unit\n  return ()\nend function",
+            "type W(n: Integer, m: refinement(k: Integer) where (lambda(q: refinement(z: Integer) where z < n) return q end lambda)(k) = k) = Integer\nfunction main() -> Unit\n  return ()\nend function",
             "n",
         ),
     ] {
@@ -2470,7 +2471,7 @@ fn alias_value_parameter_is_visible_in_body() {
     }
 
     // 束縛名が値引数の名前と同じなら E0341 にする。
-    let source = "type Window[T](n: Integer{n | 0 < n}) = Integer{x | 0 < x}\nfunction main() -> Unit\n  return ()\nend function";
+    let source = "type Window[T](n: refinement(n: Integer) where 0 < n) = refinement(x: Integer) where 0 < x\nfunction main() -> Unit\n  return ()\nend function";
     let (load, out, _) = resolve_files(&[("main.bnt", source)]);
     assert_eq!(out.diagnostics.len(), 1, "{:?}", out.diagnostics);
     let d = diagnostic(&out, DiagCode::E0341);
@@ -2482,7 +2483,7 @@ fn alias_value_parameter_is_visible_in_body() {
 #[test]
 fn record_field_refers_to_earlier_field() {
     // record の欄の型の篩は、その欄より前の欄の名前を値として引ける。
-    let source = "record Span\n  low: Integer\n  high: Integer{h | low <= h}\nend record\nfunction main() -> Unit\n  return ()\nend function";
+    let source = "record Span\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record\nfunction main() -> Unit\n  return ()\nend function";
     let (load, out, _) = resolve_files(&[("main.bnt", source)]);
     clean(&out);
     let record = record(&load, "Span");
@@ -2504,8 +2505,8 @@ fn record_field_refers_to_earlier_field() {
 fn record_field_cannot_refer_to_later_field() {
     // 後ろの欄と自分自身は、その欄の型を書く位置ではまだ値として定まっていない。
     for fields in [
-        "low: Integer{h | h <= high}\n  high: Integer",
-        "low: Integer\n  high: Integer{h | h <= high}",
+        "low: refinement(h: Integer) where h <= high\n  high: Integer",
+        "low: Integer\n  high: refinement(h: Integer) where h <= high",
     ] {
         let source = format!(
             "record Span\n  {fields}\nend record\nfunction main() -> Unit\n  return ()\nend function"
@@ -2522,7 +2523,7 @@ fn record_field_cannot_refer_to_later_field() {
 #[test]
 fn refinement_binder_rejects_same_field_name() {
     // 束縛名が欄の名前と同じなら、述語の中のその名前が欄でなく束縛名を指す。
-    let source = "record Span\n  low: Integer\n  high: Integer{high | 0 < high}\nend record\nfunction main() -> Unit\n  return ()\nend function";
+    let source = "record Span\n  low: Integer\n  high: refinement(high: Integer) where 0 < high\nend record\nfunction main() -> Unit\n  return ()\nend function";
     let (load, out, _) = resolve_files(&[("main.bnt", source)]);
     assert_eq!(out.diagnostics.len(), 1, "{:?}", out.diagnostics);
     let d = diagnostic(&out, DiagCode::E0344);
@@ -2929,7 +2930,7 @@ fn range_parameter_is_accepted_on_impl_head() {
 fn generated_tester_is_visible_with_data() {
     // 利用者の data の構成子ごとに `D.isC` の判定の関数の束縛を作り、篩の外と
     // 篩の述語の中の同じ呼び出しを、同じ束縛へ解く。
-    let source = "data Shape\n  Circle(Float)\n  Square(Float)\nend data\nfunction outside(s: Shape) -> Boolean\n  return Shape.isCircle(s)\nend function\nfunction inside(value: Shape{s | Shape.isCircle(s)}) -> Boolean\n  return true\nend function\n";
+    let source = "data Shape\n  Circle(Float)\n  Square(Float)\nend data\nfunction outside(s: Shape) -> Boolean\n  return Shape.isCircle(s)\nend function\nfunction inside(value: refinement(s: Shape) where Shape.isCircle(s)) -> Boolean\n  return true\nend function\n";
     let (load, out, _) = resolve_files(&[("main.bnt", source)]);
     clean(&out);
     let shape = out
@@ -3057,7 +3058,7 @@ fn lambda_in_refinement_keeps_outer_parameter_scope() {
     // 関数の引数の型の篩の述語の中のラムダを解いた後も、外側の引数の文脈で
     // 後の引数の参照を検査する。ラムダの署名の文脈を外へ残すと、ラムダより後の
     // 参照が検査されずに通る。
-    let source = "function f(x: Integer{v | (lambda(q: Integer) return q end lambda) = v and 0 < y}, y: Integer) -> Unit\n  return ()\nend function";
+    let source = "function f(x: refinement(v: Integer) where (lambda(q: Integer) return q end lambda) = v and 0 < y, y: Integer) -> Unit\n  return ()\nend function";
     let (load, out, _) = resolve_files(&[("main.bnt", source)]);
     assert_eq!(out.diagnostics.len(), 1, "{:?}", out.diagnostics);
     let d = diagnostic(&out, DiagCode::E0342);
@@ -3263,7 +3264,7 @@ fn invalid_relative_argument_is_rejected() {
 
 #[test]
 fn nested_function_type_parameters_are_visible() {
-    let source = "function f(g: function(x: Integer, y: Integer{r | x < r}) -> Integer{r | r <= x}) -> Unit\n  ()\nend function\n";
+    let source = "function f(g: function(x: Integer, y: refinement(r: Integer) where x < r) -> refinement(r: Integer) where r <= x) -> Unit\n  ()\nend function\n";
     let (load, out, _) = resolve_files(&[("main.bnt", source)]);
     assert!(out.diagnostics.is_empty(), "{:?}", out.diagnostics);
     let f = function(&load, "f");
@@ -3293,7 +3294,7 @@ fn nested_function_type_parameters_are_visible() {
     assert!(matches!(binding.kind, BindingKind::Local(LocalKind::Param)));
     assert_eq!(binding.span, Some(function_type.param_names[0].span));
 
-    let later = "function f(g: function(x: Integer{r | n < r}, n: Integer) -> Unit) -> Unit\n  ()\nend function\n";
+    let later = "function f(g: function(x: refinement(r: Integer) where n < r, n: Integer) -> Unit) -> Unit\n  ()\nend function\n";
     let (_, out, _) = resolve_files(&[("main.bnt", later)]);
     assert!(
         out.diagnostics
@@ -3303,8 +3304,7 @@ fn nested_function_type_parameters_are_visible() {
         out.diagnostics
     );
 
-    let binder =
-        "function f(g: function(x: Integer) -> Integer{x | x <= 1}) -> Unit\n  ()\nend function\n";
+    let binder = "function f(g: function(x: Integer) -> refinement(x: Integer) where x <= 1) -> Unit\n  ()\nend function\n";
     let (_, out, _) = resolve_files(&[("main.bnt", binder)]);
     assert!(
         out.diagnostics
@@ -3314,7 +3314,7 @@ fn nested_function_type_parameters_are_visible() {
         out.diagnostics
     );
 
-    let outer_later = "function f(g: function() -> Integer{r | r <= n}, n: Integer) -> Unit\n  ()\nend function\n";
+    let outer_later = "function f(g: function() -> refinement(r: Integer) where r <= n, n: Integer) -> Unit\n  ()\nend function\n";
     let (_, out, _) = resolve_files(&[("main.bnt", outer_later)]);
     assert!(
         out.diagnostics

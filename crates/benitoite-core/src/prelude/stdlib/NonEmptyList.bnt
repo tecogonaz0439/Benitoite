@@ -22,7 +22,7 @@
 import Benitoite.Trait
 
 /// A List whose length is positive. Any List with a proven positive length can be used directly.
-public type NonEmptyList[T] = List[T]{xs | 0 < List.length(xs)}
+public type NonEmptyList[T] = refinement(xs: List[T]) where 0 < List.length(xs)
 
 /// Construction failed because the input list was empty. The input list is not retained.
 public data EmptyListError
@@ -38,7 +38,7 @@ public function fromList[T](values: List[T]) -> Result[NonEmptyList[T], EmptyLis
 end function
 
 /// Returns all elements in the original order, preserving shared Reference elements.
-public function toList[T](value: NonEmptyList[T]) -> List[T]{r | 0 < List.length(r) and List.length(r) = List.length(value)}
+public function toList[T](value: NonEmptyList[T]) -> refinement(r: List[T]) where 0 < List.length(r) and List.length(r) = List.length(value)
   return value
 end function
 
@@ -50,7 +50,7 @@ public function head[T](value: NonEmptyList[T]) -> T
 end function
 
 /// Returns the remaining elements, which may be empty.
-public function tail[T](value: NonEmptyList[T]) -> List[T]{r | List.length(r) = List.length(value) - 1}
+public function tail[T](value: NonEmptyList[T]) -> refinement(r: List[T]) where List.length(r) = List.length(value) - 1
   bind result <- List.tail(value)
   return match result with
     case Option.None -> []
@@ -59,7 +59,7 @@ public function tail[T](value: NonEmptyList[T]) -> List[T]{r | List.length(r) = 
 end function
 
 /// Applies f once to each element, from first to last. Effects and failures propagate; a successful result remains nonempty.
-public function map[T, U, effect E](value: NonEmptyList[T], f: function(value: T) -> U uses E) -> List[U]{r | 0 < List.length(r) and List.length(r) = List.length(value)} uses E
+public function map[T, U, effect E](value: NonEmptyList[T], f: function(value: T) -> U uses E) -> refinement(r: List[U]) where 0 < List.length(r) and List.length(r) = List.length(value) uses E
   bind mapped <- List.map(xs: value, f: f)
   return mapped
 end function

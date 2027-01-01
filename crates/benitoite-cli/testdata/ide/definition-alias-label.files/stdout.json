@@ -13,7 +13,7 @@
         "lines": [
           {
             "line": 1,
-            "text": "public type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}"
+            "text": "public type Bounded(n: Integer) = refinement(i: Integer) where 0 <= i and i < n"
           }
         ],
         "startLine": 1

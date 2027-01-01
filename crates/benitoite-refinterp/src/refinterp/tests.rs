@@ -1429,7 +1429,7 @@ fn refinement_check_matches_vm() {
         // Lean: RefinementCheck.run・ok・errorValue。各行は成功と拒否を含む。
         (
             "scalar",
-            "type Pos = Integer{x | 0 < x}",
+            "type Pos = refinement(x: Integer) where 0 < x",
             r#"
   bind yes: Result[Pos, Refinement.CheckError] <- Refinement.check(value: 443)
   bind no: Result[Pos, Refinement.CheckError] <- Refinement.check(value: 0)
@@ -1439,7 +1439,7 @@ fn refinement_check_matches_vm() {
   end match
   bind rejected <- match no with
     case Result.Ok(_) -> false
-    case Result.Error(e) -> Refinement.CheckError.expected(e) = "Integer{x | 0 < x}"
+    case Result.Error(e) -> Refinement.CheckError.expected(e) = "refinement(x: Integer) where 0 < x"
   end match
   return if positive and rejected then Result.Ok(()) else Result.Error("scalar") end if
 "#,
@@ -1448,7 +1448,7 @@ fn refinement_check_matches_vm() {
         // Lean: RefinementCheck.accepts・Observation.measure.listLength。各行は成功と拒否を含む。
         (
             "list length",
-            "type NonEmpty = List[Integer]{xs | 0 < List.length(xs)}",
+            "type NonEmpty = refinement(xs: List[Integer]) where 0 < List.length(xs)",
             r#"
   bind yes: Result[NonEmpty, Refinement.CheckError] <- Refinement.check(value: [1])
   bind no: Result[NonEmpty, Refinement.CheckError] <- Refinement.check(value: [])
@@ -1459,7 +1459,7 @@ fn refinement_check_matches_vm() {
         // Lean: RefinementCheck.accepts・Pred.evalClosed の regexMatch の原子。
         (
             "string pattern",
-            r#"type Lower = String{s | String.matches(text: s, pattern: "[a-z]+")}"#,
+            r#"type Lower = refinement(s: String) where String.matches(text: s, pattern: "[a-z]+")"#,
             r#"
   bind yes: Result[Lower, Refinement.CheckError] <- Refinement.check(value: "abc")
   bind no: Result[Lower, Refinement.CheckError] <- Refinement.check(value: "ab1")
@@ -1474,7 +1474,7 @@ fn refinement_check_matches_vm() {
   low: Integer
   high: Integer
 end record
-type Ordered = Span{s | Span.low(s) <= Span.high(s)}"#,
+type Ordered = refinement(s: Span) where Span.low(s) <= Span.high(s)"#,
             r#"
   bind yes: Result[Ordered, Refinement.CheckError] <- Refinement.check(value: Span(low: 1, high: 2))
   bind no: Result[Ordered, Refinement.CheckError] <- Refinement.check(value: Span(low: 2, high: 1))
@@ -1490,8 +1490,8 @@ type Ordered = Span{s | Span.low(s) <= Span.high(s)}"#,
   return n
 end function"#,
             r#"
-  bind yes: Result[Integer{x | 0 < x}, Refinement.CheckError] <- Refinement.check(value: value(n: 443))
-  bind no: Result[Integer{x | 0 < x}, Refinement.CheckError] <- Refinement.check(value: value(n: 0))
+  bind yes: Result[refinement(x: Integer) where 0 < x, Refinement.CheckError] <- Refinement.check(value: value(n: 443))
+  bind no: Result[refinement(x: Integer) where 0 < x, Refinement.CheckError] <- Refinement.check(value: value(n: 0))
   return if isOk(yes) and not isOk(no) then Result.Ok(()) else Result.Error("once") end if
 "#,
             "value\nvalue\n",
@@ -1499,7 +1499,7 @@ end function"#,
         // Lean: RefinementCheck.accepts（呼び出しごとの代入）。各行は成功と拒否を含む。
         (
             "runtime environment",
-            r#"function bounded(n: Integer) -> Result[Integer{x | x < n}, Refinement.CheckError]
+            r#"function bounded(n: Integer) -> Result[refinement(x: Integer) where x < n, Refinement.CheckError]
   return Refinement.check(value: 4)
 end function"#,
             r#"
@@ -1513,7 +1513,7 @@ end function"#,
         (
             "captured environment",
             r#"function make(n: Integer) -> function(value: Integer) -> Boolean
-  bind f: function(value: Integer) -> Result[Integer{x | x < n}, Refinement.CheckError] <- Refinement.check
+  bind f: function(value: Integer) -> Result[refinement(x: Integer) where x < n, Refinement.CheckError] <- Refinement.check
   return lambda(value: Integer) -> Boolean
     bind result <- f(value: value)
     return isOk(result)
@@ -1529,11 +1529,11 @@ end function"#,
         // Lean: RefinementCheck.accepts（sort? = none）・Ty.refineNorm。各行は成功と拒否を含む。
         (
             "none sort target",
-            r#"type Pos = Integer{x | 0 < x}
-function sized[T](xs: List[T], value: T) -> Result[T{x | 0 < List.length(xs)}, Refinement.CheckError]
+            r#"type Pos = refinement(x: Integer) where 0 < x
+function sized[T](xs: List[T], value: T) -> Result[refinement(x: T) where 0 < List.length(xs), Refinement.CheckError]
   return Refinement.check(value: value)
 end function
-function functionSized(n: Integer, value: function(x: Integer) -> Integer) -> Result[(function(x: Integer) -> Integer){g | 0 < n}, Refinement.CheckError]
+function functionSized(n: Integer, value: function(x: Integer) -> Integer) -> Result[refinement(g: (function(x: Integer) -> Integer)) where 0 < n, Refinement.CheckError]
   return Refinement.check(value: value)
 end function
 function identity(x: Integer) -> Integer
@@ -1561,8 +1561,8 @@ end function"#,
   Point(Integer)
 end data
 function sized[K: key, V](s: Set[K], m: Map[K, V], n: Integer) -> Pair[Boolean, Boolean]
-  bind a: Result[Integer{x | x <= Set.size(s)}, Refinement.CheckError] <- Refinement.check(value: n)
-  bind b: Result[Integer{x | x <= Map.size(m)}, Refinement.CheckError] <- Refinement.check(value: n)
+  bind a: Result[refinement(x: Integer) where x <= Set.size(s), Refinement.CheckError] <- Refinement.check(value: n)
+  bind b: Result[refinement(x: Integer) where x <= Map.size(m), Refinement.CheckError] <- Refinement.check(value: n)
   return Pair(isOk(a), isOk(b))
 end function"#,
             r#"
@@ -1584,14 +1584,14 @@ function applyCheck[U](f: function(value: Integer) -> Result[U, Refinement.Check
   return f(value: value)
 end function
 function boundedBy[T](xs: List[T], n: Integer) -> Pair[Boolean, Boolean]
-  bind f: function(value: Integer) -> Result[Integer{x | x < List.length(xs)}, Refinement.CheckError] <- Refinement.check
+  bind f: function(value: Integer) -> Result[refinement(x: Integer) where x < List.length(xs), Refinement.CheckError] <- Refinement.check
   bind a <- f(value: n)
-  bind b: Result[Integer{x | x < List.length(xs)}, Refinement.CheckError] <- applyCheck(f: Refinement.check, value: n)
+  bind b: Result[refinement(x: Integer) where x < List.length(xs), Refinement.CheckError] <- applyCheck(f: Refinement.check, value: n)
   return Pair(isOk(a), isOk(b))
 end function
 function captured[T](xs: List[T]) -> function(n: Integer) -> Boolean
   return lambda(n: Integer) -> Boolean
-    bind r: Result[Integer{x | x < List.length(xs)}, Refinement.CheckError] <- Refinement.check(value: n)
+    bind r: Result[refinement(x: Integer) where x < List.length(xs), Refinement.CheckError] <- Refinement.check(value: n)
     return isOk(r)
   end lambda
 end function"#,
@@ -1611,7 +1611,7 @@ end data
 data Color
   Red
 end data
-function boundedBy[T](xs: List[T], n: Integer) -> Result[Integer{x | x < List.length(xs)}, Refinement.CheckError]
+function boundedBy[T](xs: List[T], n: Integer) -> Result[refinement(x: Integer) where x < List.length(xs), Refinement.CheckError]
   return Refinement.check(value: n)
 end function
 function capture[T](xs: List[T]) -> function(n: Integer) -> Result[Integer, Refinement.CheckError]
@@ -1642,11 +1642,11 @@ end function"#,
             r#"data Shape
   Point(Integer)
 end data
-function boundedBy(xs: List[Shape], n: Integer) -> Result[Integer{x | x < List.length(xs)}, Refinement.CheckError]
+function boundedBy(xs: List[Shape], n: Integer) -> Result[refinement(x: Integer) where x < List.length(xs), Refinement.CheckError]
   return Refinement.check(value: n)
 end function
 function capture(xs: List[Shape]) -> function(value: Integer) -> Result[Integer, Refinement.CheckError]
-  bind f: function(value: Integer) -> Result[Integer{x | x < List.length(xs)}, Refinement.CheckError] <- Refinement.check
+  bind f: function(value: Integer) -> Result[refinement(x: Integer) where x < List.length(xs), Refinement.CheckError] <- Refinement.check
   return f
 end function"#,
             r#"
@@ -1671,7 +1671,7 @@ record Forest
   tree: Tree
   size: Integer
 end record
-type HasBranch = Forest{f | Tree.isBranch(Forest.tree(f)) and 0 < Forest.size(f)}"#,
+type HasBranch = refinement(f: Forest) where Tree.isBranch(Forest.tree(f)) and 0 < Forest.size(f)"#,
             r#"
   bind yes: Result[HasBranch, Refinement.CheckError] <- Refinement.check(value: Forest(tree: Tree.Branch(Tree.Leaf(1), Tree.Branch(Tree.Leaf(2), Tree.Leaf(3))), size: 3))
   bind wrongTree: Result[HasBranch, Refinement.CheckError] <- Refinement.check(value: Forest(tree: Tree.Leaf(1), size: 1))
@@ -1687,7 +1687,7 @@ type HasBranch = Forest{f | Tree.isBranch(Forest.tree(f)) and 0 < Forest.size(f)
   value: Integer
   children: List[Tree]
 end record
-type Branch = Tree{t | 0 < Tree.value(t) and 0 < List.length(Tree.children(t))}"#,
+type Branch = refinement(t: Tree) where 0 < Tree.value(t) and 0 < List.length(Tree.children(t))"#,
             r#"
   bind leaf <- Tree(value: 1, children: [])
   bind child <- Tree(value: 2, children: [leaf])
@@ -1740,10 +1740,10 @@ fn refinement_check_expected_matches_diagnostic_display() {
             "",
             "",
             "List[Integer]",
-            "List[Integer]{xs | 0 < List.length(xs)}",
+            "refinement(xs: List[Integer]) where 0 < List.length(xs)",
             "[]",
             "probe()",
-            "List[Integer]{xs | 0 < List.length(xs)}",
+            "refinement(xs: List[Integer]) where 0 < List.length(xs)",
         ),
         // Lean: RefinementCheck.run_rejected・errorValue（レコードの射影を含む期待型）。
         (
@@ -1752,10 +1752,10 @@ fn refinement_check_expected_matches_diagnostic_display() {
             "",
             "",
             "Span",
-            "Span{s | Span.low(s) <= Span.high(s)}",
+            "refinement(s: Span) where Span.low(s) <= Span.high(s)",
             "Span(low: 2, high: 1)",
             "probe()",
-            "Span{s | Span.low(s) <= Span.high(s)}",
+            "refinement(s: Span) where Span.low(s) <= Span.high(s)",
         ),
         // 構成子の判定は名前解決が付けた判定の関数の名前で示す。
         (
@@ -1764,10 +1764,10 @@ fn refinement_check_expected_matches_diagnostic_display() {
             "",
             "",
             "Shape",
-            "Shape{v | Shape.isCircle(v)}",
+            "refinement(v: Shape) where Shape.isCircle(v)",
             "Shape.Square(1)",
             "probe()",
-            "Shape{v | Shape.isCircle(v)}",
+            "refinement(v: Shape) where Shape.isCircle(v)",
         ),
         // 捕捉した局所は束縛の名前で、論理は中置と前置で示す。
         (
@@ -1776,10 +1776,10 @@ fn refinement_check_expected_matches_diagnostic_display() {
             "",
             "limit: Integer, ",
             "Integer",
-            "Integer{v | v < limit and not (v = 3)}",
+            "refinement(v: Integer) where v < limit and not (v = 3)",
             "5",
             "probe(limit: 2)",
-            "Integer{v | v < limit and v <> 3}",
+            "refinement(v: Integer) where v < limit and v <> 3",
         ),
         // measure は標準ライブラリの関数の名前で、否定した等号は利用者の書く <> で示す。
         (
@@ -1788,10 +1788,10 @@ fn refinement_check_expected_matches_diagnostic_display() {
             "",
             "",
             "String",
-            "String{s | 2 <= String.characterCount(s) or String.byteLength(s) <> 1}",
+            "refinement(s: String) where 2 <= String.characterCount(s) or String.byteLength(s) <> 1",
             "\"x\"",
             "probe()",
-            "String{s | 2 <= String.characterCount(s) or String.byteLength(s) <> 1}",
+            "refinement(s: String) where 2 <= String.characterCount(s) or String.byteLength(s) <> 1",
         ),
         // 述語のリテラルは利用者が書ける形で示す。浮動小数点数は最短の十進表記に幅の
         // 接尾辞、十進の小数は Decimal リテラル、文字列は Show と同じ逃がし（`$` を含む）。
@@ -1801,10 +1801,10 @@ fn refinement_check_expected_matches_diagnostic_display() {
             "",
             "",
             "Float",
-            "Float{v | v < 1.5}",
+            "refinement(v: Float) where v < 1.5",
             "2.0",
             "probe()",
-            "Float{v | v < 1.5}",
+            "refinement(v: Float) where v < 1.5",
         ),
         (
             "float32 literal",
@@ -1812,10 +1812,10 @@ fn refinement_check_expected_matches_diagnostic_display() {
             "",
             "",
             "Float32",
-            "Float32{v | v < -0.25f32}",
+            "refinement(v: Float32) where v < -0.25f32",
             "1.0f32",
             "probe()",
-            "Float32{v | v < -0.25f32}",
+            "refinement(v: Float32) where v < -0.25f32",
         ),
         (
             "decimal literal",
@@ -1823,10 +1823,10 @@ fn refinement_check_expected_matches_diagnostic_display() {
             "",
             "",
             "Decimal",
-            "Decimal{v | v < 1.50m}",
+            "refinement(v: Decimal) where v < 1.50m",
             "2.00m",
             "probe()",
-            "Decimal{v | v < 1.50m}",
+            "refinement(v: Decimal) where v < 1.50m",
         ),
         (
             "escaped string literal",
@@ -1834,10 +1834,10 @@ fn refinement_check_expected_matches_diagnostic_display() {
             "",
             "",
             "String",
-            r#"String{s | s <> "\$a\t"}"#,
+            r#"refinement(s: String) where s <> "\$a\t""#,
             r#""\$a\t""#,
             "probe()",
-            r#"String{s | s <> "\$a\t"}"#,
+            r#"refinement(s: String) where s <> "\$a\t""#,
         ),
         // 浮動小数点数の分類と文字の範囲は判定の関数の呼び出しで示す。
         (
@@ -1846,10 +1846,10 @@ fn refinement_check_expected_matches_diagnostic_display() {
             "",
             "",
             "Float",
-            "Float{f | Float.isFinite(f)}",
+            "refinement(f: Float) where Float.isFinite(f)",
             "Float.squareRoot(-1.0)",
             "probe()",
-            "Float{f | Float.isFinite(f)}",
+            "refinement(f: Float) where Float.isFinite(f)",
         ),
         (
             "character range",
@@ -1857,10 +1857,10 @@ fn refinement_check_expected_matches_diagnostic_display() {
             "",
             "",
             "String",
-            "String{s | String.charactersIn(text: s, minimum: 'a', maximum: 'z')}",
+            "refinement(s: String) where String.charactersIn(text: s, minimum: 'a', maximum: 'z')",
             "\"A\"",
             "probe()",
-            "String{s | String.charactersIn(text: s, minimum: 'a', maximum: 'z')}",
+            "refinement(s: String) where String.charactersIn(text: s, minimum: 'a', maximum: 'z')",
         ),
         // 減算は負の項との和でなく減算で示す。
         (
@@ -1869,10 +1869,10 @@ fn refinement_check_expected_matches_diagnostic_display() {
             "",
             "",
             "Integer",
-            "Integer{x | x - 1 < 0}",
+            "refinement(x: Integer) where x - 1 < 0",
             "5",
             "probe()",
-            "Integer{x | x - 1 < 0}",
+            "refinement(x: Integer) where x - 1 < 0",
         ),
         // 範囲変数は関数の宣言の名前で示す。
         (
@@ -1881,13 +1881,13 @@ fn refinement_check_expected_matches_diagnostic_display() {
             "[range R: path]",
             "paths: List[Scope.PathIn[R]], ",
             "List[Scope.PathIn[R]]",
-            "List[Scope.PathIn[R]]{xs | 0 < List.length(xs)}",
+            "refinement(xs: List[Scope.PathIn[R]]) where 0 < List.length(xs)",
             "paths",
             r#"match Scope.checkPathIn(pattern: "/tmp/**", path: "/tmp/x") with
     case Result.Ok(p) -> probe(paths: List.drop(xs: [p], n: 1))
     case Result.Error(_) -> Console.writeLine("unchecked")
   end match"#,
-            "List[Scope.PathIn[R]]{xs | 0 < List.length(xs)}",
+            "refinement(xs: List[Scope.PathIn[R]]) where 0 < List.length(xs)",
         ),
     ] {
         let prelude = format!(
@@ -1961,7 +1961,7 @@ fn refinement_check_invalid_ir_and_unevaluable_predicate() {
 
     fn plan() -> RefineCheckPlan {
         RefineCheckPlan {
-            expected: "Integer{x | 0 < x}".into(),
+            expected: "refinement(x: Integer) where 0 < x".into(),
             root: CheckId(1),
             nodes: vec![
                 CheckNode::Scalar(Sort::Integer),
@@ -2010,7 +2010,7 @@ fn refinement_check_invalid_ir_and_unevaluable_predicate() {
     let base = compile(
         r#"import Benitoite.Unofficial.Refinement
 function main() -> Result[Unit, String]
-  bind r: Result[Integer{x | 0 < x}, Refinement.CheckError] <- Refinement.check(value: 443)
+  bind r: Result[refinement(x: Integer) where 0 < x, Refinement.CheckError] <- Refinement.check(value: 443)
   return match r with
     case Result.Ok(x) -> if x = 443 then Result.Ok(()) else Result.Error("changed value") end if
     case Result.Error(e) -> Result.Error(Refinement.CheckError.expected(e))
@@ -2133,7 +2133,9 @@ end function"#,
             "accepted" => assert_eq!(out, RefOutcome::Finished(MainOutcome::Ok), "{row}"),
             "false" | "unevaluable" => assert_eq!(
                 out,
-                RefOutcome::Finished(MainOutcome::Error("Integer{x | 0 < x}".into())),
+                RefOutcome::Finished(MainOutcome::Error(
+                    "refinement(x: Integer) where 0 < x".into()
+                )),
                 "{row}"
             ),
             _ => assert!(
@@ -2179,11 +2181,11 @@ function isOk[T](r: Result[T, Refinement.CheckError]) -> Boolean
 end function
 function main() -> Result[Unit, String]
   // Lean: RefinementCheck.accepts・Val.toTerm?。深いdataの受理と拒否。
-  bind yes: Result[Tree{{t | Tree.isBranch(t)}}, Refinement.CheckError] <- Refinement.check(value: tree({depth}))
-  bind no: Result[Tree{{t | Tree.isBranch(t)}}, Refinement.CheckError] <- Refinement.check(value: Tree.Leaf)
+  bind yes: Result[refinement(t: Tree) where Tree.isBranch(t), Refinement.CheckError] <- Refinement.check(value: tree({depth}))
+  bind no: Result[refinement(t: Tree) where Tree.isBranch(t), Refinement.CheckError] <- Refinement.check(value: Tree.Leaf)
   // Lean: RefinementCheck.accepts・Observation.measure.listLength。長いリストの受理と拒否。
-  bind long: Result[List[Integer]{{xs | 0 < List.length(xs)}}, Refinement.CheckError] <- Refinement.check(value: values(n: {length}, xs: []))
-  bind empty: Result[List[Integer]{{xs | 0 < List.length(xs)}}, Refinement.CheckError] <- Refinement.check(value: [])
+  bind long: Result[refinement(xs: List[Integer]) where 0 < List.length(xs), Refinement.CheckError] <- Refinement.check(value: values(n: {length}, xs: []))
+  bind empty: Result[refinement(xs: List[Integer]) where 0 < List.length(xs), Refinement.CheckError] <- Refinement.check(value: [])
   return if isOk(yes) and not isOk(no) and isOk(long) and not isOk(empty) then Result.Ok(()) else Result.Error("deep or long") end if
 end function"#
     );
@@ -2315,7 +2317,7 @@ fn refinement_check_in_dependent_arguments_matches_vm() {
         // Lean: Tel.instantiate / PublicNames.checkAdmits / RefinementCheck.run。
         (
             "value",
-            r#"function g(n: Integer, r: Result[Integer{x | x < n}, Refinement.CheckError]) -> Boolean
+            r#"function g(n: Integer, r: Result[refinement(x: Integer) where x < n, Refinement.CheckError]) -> Boolean
   return isOk(r)
 end function"#,
             "bind yes <- g(n: 5, r: Refinement.check(value: 4))\n bind no <- g(n: 5, r: Refinement.check(value: 6))\n return if yes and not no then Result.Ok(()) else Result.Error(\"dependent value\") end if",
@@ -2323,7 +2325,7 @@ end function"#,
         // Lean: Tel.instantiate / RefinementCheck.signature / RefinementCheck.run。
         (
             "function",
-            r#"function g(n: Integer, f: function(value: Integer) -> Result[Integer{x | x < n}, Refinement.CheckError]) -> Boolean
+            r#"function g(n: Integer, f: function(value: Integer) -> Result[refinement(x: Integer) where x < n, Refinement.CheckError]) -> Boolean
   bind yes <- isOk(f(value: 4))
   bind no <- isOk(f(value: 6))
   return yes and not no
@@ -2333,7 +2335,7 @@ end function"#,
         // Lean: Tel.instantiate / PublicNames.checkAdmits / RefinementCheck.run。
         (
             "reversed value",
-            r#"function g(n: Integer, r: Result[Integer{x | x < n}, Refinement.CheckError]) -> Boolean
+            r#"function g(n: Integer, r: Result[refinement(x: Integer) where x < n, Refinement.CheckError]) -> Boolean
   return isOk(r)
 end function"#,
             "bind yes <- g(r: Refinement.check(value: 4), n: 5)\n bind no <- g(r: Refinement.check(value: 6), n: 5)\n return if yes and not no then Result.Ok(()) else Result.Error(\"reversed value\") end if",
@@ -2341,7 +2343,7 @@ end function"#,
         // Lean: Tel.instantiate / RefinementCheck.signature / RefinementCheck.run。
         (
             "reversed function",
-            r#"function g(n: Integer, f: function(value: Integer) -> Result[Integer{x | x < n}, Refinement.CheckError]) -> Boolean
+            r#"function g(n: Integer, f: function(value: Integer) -> Result[refinement(x: Integer) where x < n, Refinement.CheckError]) -> Boolean
   return isOk(f(value: 4)) and not isOk(f(value: 6))
 end function"#,
             "return if g(f: Refinement.check, n: 5) then Result.Ok(()) else Result.Error(\"reversed function\") end if",
@@ -2349,7 +2351,7 @@ end function"#,
         // Lean: CheckArguments.head / signatureInstance / bindValueTel / RefinementCheck.run。入力の評価順も比較する。
         (
             "reversed expression",
-            r#"function g(n: Integer, r: Result[Integer{x | x < n}, Refinement.CheckError]) -> Boolean
+            r#"function g(n: Integer, r: Result[refinement(x: Integer) where x < n, Refinement.CheckError]) -> Boolean
   return isOk(r)
 end function
 function observed(value: Integer) -> Integer uses Console.Write
@@ -2361,7 +2363,7 @@ end function"#,
         // Lean: CheckArguments.head / signatureInstance / inferValsTel / bindValueTel / RefinementCheck.run。
         (
             "nested check declared",
-            r#"function g(n: Integer, r: Result[Integer{x | x < n}, Refinement.CheckError]) -> Boolean
+            r#"function g(n: Integer, r: Result[refinement(x: Integer) where x < n, Refinement.CheckError]) -> Boolean
  return isOk(r)
 end function
 function same[T](r: T) -> T
@@ -2374,7 +2376,7 @@ end function"#,
         // Lean: CheckArguments.head / signatureInstance / inferValsTel / bindValueTel / RefinementCheck.run。
         (
             "nested check reversed",
-            r#"function g(n: Integer, r: Result[Integer{x | x < n}, Refinement.CheckError]) -> Boolean
+            r#"function g(n: Integer, r: Result[refinement(x: Integer) where x < n, Refinement.CheckError]) -> Boolean
  return isOk(r)
 end function
 function same[T](r: T) -> T
@@ -2387,7 +2389,7 @@ end function"#,
         // Lean: CheckArguments.head / signatureInstance / inferValsTel / bindValueTel / RefinementCheck.run。
         (
             "pipe check declared",
-            r#"function g(n: Integer, r: Result[Integer{x | x < n}, Refinement.CheckError]) -> Boolean
+            r#"function g(n: Integer, r: Result[refinement(x: Integer) where x < n, Refinement.CheckError]) -> Boolean
  return isOk(r)
 end function
 function same[T](r: T) -> T
@@ -2400,7 +2402,7 @@ end function"#,
         // Lean: CheckArguments.head / signatureInstance / inferValsTel / bindValueTel / RefinementCheck.run。
         (
             "pipe check reversed",
-            r#"function g(n: Integer, r: Result[Integer{x | x < n}, Refinement.CheckError]) -> Boolean
+            r#"function g(n: Integer, r: Result[refinement(x: Integer) where x < n, Refinement.CheckError]) -> Boolean
  return isOk(r)
 end function
 function same[T](r: T) -> T
@@ -2413,7 +2415,7 @@ end function"#,
         // Lean: CheckArguments.head / signatureInstance / inferValsTel / bindValueTel / RefinementCheck.run。
         (
             "partial check declared",
-            r#"function h(n: Integer, f: function(value: Integer) -> Result[Integer{x | x < n}, Refinement.CheckError]) -> Boolean
+            r#"function h(n: Integer, f: function(value: Integer) -> Result[refinement(x: Integer) where x < n, Refinement.CheckError]) -> Boolean
  return isOk(f(value: 4)) and not isOk(f(value: 6))
 end function
 function same[T](r: T) -> T
@@ -2424,7 +2426,7 @@ end function"#,
         // Lean: CheckArguments.head / signatureInstance / inferValsTel / bindValueTel / RefinementCheck.run。
         (
             "partial check reversed",
-            r#"function h(n: Integer, f: function(value: Integer) -> Result[Integer{x | x < n}, Refinement.CheckError]) -> Boolean
+            r#"function h(n: Integer, f: function(value: Integer) -> Result[refinement(x: Integer) where x < n, Refinement.CheckError]) -> Boolean
  return isOk(f(value: 4)) and not isOk(f(value: 6))
 end function
 function same[T](r: T) -> T
@@ -2435,7 +2437,7 @@ end function"#,
         // Lean: CheckArguments.head / signatureInstance / inferValsTel / bindValueTel / RefinementCheck.run。
         (
             "nested function declared",
-            r#"function h(n: Integer, f: function(value: Integer) -> Result[Integer{x | x < n}, Refinement.CheckError]) -> Boolean
+            r#"function h(n: Integer, f: function(value: Integer) -> Result[refinement(x: Integer) where x < n, Refinement.CheckError]) -> Boolean
  return isOk(f(value: 4)) and not isOk(f(value: 6))
 end function
 function same[T](r: T) -> T
@@ -2446,7 +2448,7 @@ end function"#,
         // Lean: CheckArguments.head / signatureInstance / inferValsTel / bindValueTel / RefinementCheck.run。
         (
             "nested function reversed",
-            r#"function h(n: Integer, f: function(value: Integer) -> Result[Integer{x | x < n}, Refinement.CheckError]) -> Boolean
+            r#"function h(n: Integer, f: function(value: Integer) -> Result[refinement(x: Integer) where x < n, Refinement.CheckError]) -> Boolean
  return isOk(f(value: 4)) and not isOk(f(value: 6))
 end function
 function same[T](r: T) -> T
@@ -2457,7 +2459,7 @@ end function"#,
         // Lean: Expr.valueOf? (.local) / signatureInstance / RefinementCheck.run。
         (
             "local and order",
-            r#"function g(n: Integer, r: Result[Integer{x | x < n}, Refinement.CheckError], stamp: Integer) -> Boolean
+            r#"function g(n: Integer, r: Result[refinement(x: Integer) where x < n, Refinement.CheckError], stamp: Integer) -> Boolean
  return isOk(r)
 end function
 function same[T](r: T) -> T
@@ -2475,8 +2477,8 @@ return if yes and not no then Result.Ok(()) else Result.Error("local and order")
         // Lean: PublicNames.checkAdmits（p = truth、T = Integer）/ RefinementCheck.run。
         (
             "bare and widened",
-            "type Pos = Integer{x | 0 < x}\nfunction positive() -> Pos\n return 12\nend function",
-            "bind bare: Result[Integer, Refinement.CheckError] <- Refinement.check(value: positive())\n bind yes: Result[Integer{x | x < 10}, Refinement.CheckError] <- Refinement.check(value: 4)\n bind no: Result[Integer{x | x < 10}, Refinement.CheckError] <- Refinement.check(value: positive())\n return if isOk(bare) and isOk(yes) and not isOk(no) then Result.Ok(()) else Result.Error(\"target inference\") end if",
+            "type Pos = refinement(x: Integer) where 0 < x\nfunction positive() -> Pos\n return 12\nend function",
+            "bind bare: Result[Integer, Refinement.CheckError] <- Refinement.check(value: positive())\n bind yes: Result[refinement(x: Integer) where x < 10, Refinement.CheckError] <- Refinement.check(value: 4)\n bind no: Result[refinement(x: Integer) where x < 10, Refinement.CheckError] <- Refinement.check(value: positive())\n return if isOk(bare) and isOk(yes) and not isOk(no) then Result.Ok(()) else Result.Error(\"target inference\") end if",
         ),
     ] {
         let source = format!(

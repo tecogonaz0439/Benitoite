@@ -1363,40 +1363,40 @@ fn export_dependent_lambda_annotations() {
     let p = checked(r#"
 import Benitoite.Unofficial.Failure
 
-function target(n: Integer, x: Integer{v | v = n}) -> Integer
+function target(n: Integer, x: refinement(v: Integer) where v = n) -> Integer
   return x
 end function
-function twoHoles() -> function(n: Integer, x: Integer{v | v = n}) -> Integer
+function twoHoles() -> function(n: Integer, x: refinement(v: Integer) where v = n) -> Integer
   return target(n: _, x: _)
 end function
-function explicit() -> function(n: Integer) -> Integer{v | v = n}
-  return lambda(n: Integer) -> Integer{v | v = n}
+function explicit() -> function(n: Integer) -> refinement(v: Integer) where v = n
+  return lambda(n: Integer) -> refinement(v: Integer) where v = n
     return n
   end lambda
 end function
-function sumTarget(n: Integer, m: Integer, x: Integer{v | v = n + m}) -> Integer
+function sumTarget(n: Integer, m: Integer, x: refinement(v: Integer) where v = n + m) -> Integer
   return x
 end function
-function reorderedHoles() -> function(m: Integer, n: Integer, x: Integer{v | v = n + m}) -> Integer
+function reorderedHoles() -> function(m: Integer, n: Integer, x: refinement(v: Integer) where v = n + m) -> Integer
   return sumTarget(m: _, n: _, x: _)
 end function
-function dependentArgument() -> function(n: Integer, x: Integer{v | v = n}) -> Integer{v | v = n}
-  return lambda(n: Integer, x: Integer{v | v = n}) -> Integer{v | v = n}
+function dependentArgument() -> function(n: Integer, x: refinement(v: Integer) where v = n) -> refinement(v: Integer) where v = n
+  return lambda(n: Integer, x: refinement(v: Integer) where v = n) -> refinement(v: Integer) where v = n
     return x
   end lambda
 end function
-function outerLambda(outer: Integer) -> function(n: Integer, x: Integer{v | v = outer}) -> Integer{v | v = outer}
-  return lambda(n: Integer, x: Integer{v | v = outer}) -> Integer{v | v = outer}
+function outerLambda(outer: Integer) -> function(n: Integer, x: refinement(v: Integer) where v = outer) -> refinement(v: Integer) where v = outer
+  return lambda(n: Integer, x: refinement(v: Integer) where v = outer) -> refinement(v: Integer) where v = outer
     return outer
   end lambda
 end function
-function outerHole(outer: Integer, apply: function(n: Integer, x: Integer{v | v = outer}) -> Integer) -> function(n: Integer, x: Integer{v | v = outer}) -> Integer
+function outerHole(outer: Integer, apply: function(n: Integer, x: refinement(v: Integer) where v = outer) -> Integer) -> function(n: Integer, x: refinement(v: Integer) where v = outer) -> Integer
   return apply(n: _, x: _)
 end function
-function outerNested(outer: Integer, apply: function(n: Integer, callback: function(value: Integer{v | v = outer}) -> Integer) -> Integer) -> function(n: Integer) -> Integer
-  return apply(callback: lambda(value: Integer{v | v = outer}) -> Integer return value end lambda, n: _)
+function outerNested(outer: Integer, apply: function(n: Integer, callback: function(value: refinement(v: Integer) where v = outer) -> Integer) -> Integer) -> function(n: Integer) -> Integer
+  return apply(callback: lambda(value: refinement(v: Integer) where v = outer) -> Integer return value end lambda, n: _)
 end function
-function effectContract(callback: function(n: Integer) -> Integer uses Failure.Fail[Integer{v | v = n}]) -> Unit
+function effectContract(callback: function(n: Integer) -> Integer uses Failure.Fail[refinement(v: Integer) where v = n]) -> Unit
   ()
 end function
 function also(outer: Integer) -> Integer
@@ -1405,16 +1405,16 @@ end function
 function fixed() -> Integer
   return 7
 end function
-function choose(value: Integer, prefix: Integer, saved: Integer) -> Integer{v | v = value} uses Failure.Fail[Integer]
+function choose(value: Integer, prefix: Integer, saved: Integer) -> refinement(v: Integer) where v = value uses Failure.Fail[Integer]
   return value
 end function
-function ordered(outer: Integer) -> function(value: Integer) -> Integer{v | v = value} uses Failure.Fail[Integer]
+function ordered(outer: Integer) -> function(value: Integer) -> refinement(v: Integer) where v = value uses Failure.Fail[Integer]
   return choose(saved: also(outer: outer), value: _, prefix: fixed())
 end function
-function callbackTarget(n: Integer, callback: function(value: Integer{v | v = n}) -> Integer) -> Integer
+function callbackTarget(n: Integer, callback: function(value: refinement(v: Integer) where v = n) -> Integer) -> Integer
   return n
 end function
-function nested() -> function(n: Integer, callback: function(value: Integer{v | v = n}) -> Integer) -> Integer
+function nested() -> function(n: Integer, callback: function(value: refinement(v: Integer) where v = n) -> Integer) -> Integer
   return callbackTarget(n: _, callback: _)
 end function
 function contravariant() -> Integer
@@ -1611,7 +1611,7 @@ end function
 /// 検査済みの添字と、その元のリストと同じ長さのリストへの添字の義務。
 /// `Range.indexValue` の上限と `Range.indexValues` の長さの等号を足し合わせないと閉じない。
 const CHECKED_INDEX_REPLAY: &str = r#"import Benitoite.Unofficial.Range
-function within(ys: List[Integer], k: Integer{v | 0 <= v and v < List.length(ys)}) -> Integer
+function within(ys: List[Integer], k: refinement(v: Integer) where 0 <= v and v < List.length(ys)) -> Integer
   return k
 end function
 function probe(xs: List[Integer], i: Integer) -> Integer

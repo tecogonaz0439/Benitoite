@@ -2,14 +2,14 @@ record Box[T]
   run: function(size: Integer) -> T
 end record
 
-function use(b: Box[Integer{x | 0 < x}]) -> Integer{x | 1 < x}
+function use(b: Box[refinement(x: Integer) where 0 < x]) -> refinement(x: Integer) where 1 < x
   bind Box(run: f) <- b
-  bind w: Integer{x | 1 < x} <- f(size: 1)
+  bind w: refinement(x: Integer) where 1 < x <- f(size: 1)
   return w
 end function
 
 function main() -> Unit
-  bind _ <- use(b: Box(run: lambda(size: Integer) -> Integer{x | 0 < x}
+  bind _ <- use(b: Box(run: lambda(size: Integer) -> refinement(x: Integer) where 0 < x
     return 1
   end lambda))
   return ()

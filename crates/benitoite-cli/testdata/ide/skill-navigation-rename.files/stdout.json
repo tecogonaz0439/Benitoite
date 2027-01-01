@@ -8,20 +8,20 @@
       "kind": "publicRenamed",
       "location": {
         "end": {
-          "column": 62,
+          "column": 78,
           "line": 9,
-          "offset": 317
+          "offset": 365
         },
         "file": "Lib/Price.bnt",
         "label": "",
         "start": {
-          "column": 58,
+          "column": 74,
           "line": 9,
-          "offset": 313
+          "offset": 361
         }
       },
       "message": "renamed a parameter of the `public` function `Lib.Price.total`; users outside the workspace are not checked",
-      "position": "Lib/Price.bnt:9:58",
+      "position": "Lib/Price.bnt:9:74",
       "related": [],
       "severity": "warning"
     }
@@ -33,19 +33,19 @@
         {
           "after": "taxRate",
           "before": "rate",
-          "end": 317,
-          "start": 313
+          "end": 365,
+          "start": 361
         },
         {
           "after": "taxRate",
           "before": "rate",
-          "end": 474,
-          "start": 470
+          "end": 538,
+          "start": 534
         }
       ],
       "file": "Lib/Price.bnt",
-      "newSourceSha256": "d4daccf88fad3ece4b67fc5a722e4e55525cb8e70e7bd9ea19aa6501d65947c1",
-      "sourceSha256": "5bc70b1b3469da284b296d083177b0dc6e85d420ac3cc4aa8868f553984712b7"
+      "newSourceSha256": "37889ad38ec9ad76e3919bbfd7b10449cd9c2e416ecf500957e3fcff82415f66",
+      "sourceSha256": "d132c464e525d0955f26d922695dc461f008960b8e4366296c0696a0ecda0f49"
     },
     {
       "edits": [
@@ -66,7 +66,7 @@
   "status": "ok",
   "summary": {
     "applied": false,
-    "previewId": "sha256:6c8b43ce3a181fd08e686a46ba95d1288bcae71d6b07e6fb812d9efa9b0162bf",
+    "previewId": "sha256:7d14c6742c95f2c2a17112b2253797cd958551cc451c1d317efa8fa5997ce4c7",
     "publicRenamed": true,
     "untouchedMentions": [
       {
@@ -94,7 +94,7 @@
     }
   },
   "target": {
-    "input": "Lib/Price.bnt:9:58",
+    "input": "Lib/Price.bnt:9:74",
     "symbol": {
       "derivedFrom": null,
       "doc": null,
@@ -103,22 +103,22 @@
       "kind": "local",
       "location": {
         "end": {
-          "column": 62,
+          "column": 78,
           "line": 9,
-          "offset": 317
+          "offset": 365
         },
         "file": "Lib/Price.bnt",
         "label": "",
         "start": {
-          "column": 58,
+          "column": 74,
           "line": 9,
-          "offset": 313
+          "offset": 361
         }
       },
       "module": null,
       "name": "rate",
       "opaque": false,
-      "position": "Lib/Price.bnt:9:58",
+      "position": "Lib/Price.bnt:9:74",
       "qualifiedName": "rate",
       "signature": null,
       "visibility": "private"

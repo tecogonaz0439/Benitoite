@@ -83,7 +83,7 @@ pub enum BindingKind {
     },
     /// 局所の束縛
     Local(LocalKind),
-    /// 篩 `{x | p}` の束縛名。その篩の述語の中だけで見える値の名前
+    /// 篩 `refinement(x: T) where p` の束縛名。その篩の述語の中だけで見える値の名前
     RefinementBinder,
 }
 

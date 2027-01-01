@@ -482,7 +482,7 @@ const MAX_DOMAIN_LENGTH: usize = 1 << 10;
 enum InitialDomain<'a> {
     /// 篩を読まない通常の行列判定。基の型は元の型のまま。
     Plain,
-    /// 値を持たない型 `a{v | false}`。どのパターンも値を持たない。
+    /// 値を持たない型 `refinement(v: a) where false`。どのパターンも値を持たない。
     Empty,
     /// 月の範囲 `1 <= v and v <= 12` を持つ整数。
     Month(&'a Ty),

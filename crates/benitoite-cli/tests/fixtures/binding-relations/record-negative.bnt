@@ -1,5 +1,5 @@
 record Window
-  width: Integer{v | v = 1}
+  width: refinement(v: Integer) where v = 1
 end record
 
 function main() -> Unit

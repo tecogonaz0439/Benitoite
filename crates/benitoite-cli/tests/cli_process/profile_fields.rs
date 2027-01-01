@@ -584,7 +584,7 @@ fn run_profiles_have_every_field_of_their_table_and_no_other() {
 }
 
 // 篩型の定数と関数を持つ入口。
-const REFINED: &str = "const base: Integer{v | 10 < v} = 20\nfunction shift(x: Integer{v | v > 0}) -> Integer{v | v > 1}\n  return x + 1\nend function\nfunction main() -> Unit\n  bind _ <- shift(base)\nend function\n";
+const REFINED: &str = "const base: refinement(v: Integer) where 10 < v end refinement = 20\nfunction shift(x: refinement(v: Integer) where v > 0) -> refinement(v: Integer) where v > 1\n  return x + 1\nend function\nfunction main() -> Unit\n  bind _ <- shift(base)\nend function\n";
 
 // 関門: 検査のプロファイルは 06-01「Check profile」の表の全ての欄を、決まった型で、表に無い欄を持たずに書く。通る
 // 検査、篩の義務が証明できない検査、解析できない検査のそれぞれで、`--report=json` と一緒のときも同じ。
@@ -594,7 +594,7 @@ fn check_profiles_have_every_field_of_their_table_and_no_other() {
     directory.write("refined.bnt", REFINED);
     directory.write(
         "broken.bnt",
-        "function shrink(x: Integer{v | v > 0}) -> Integer{v | v > 1}\n  return x\nend function\nfunction main() -> Unit\n  bind _ <- shrink(3)\nend function\n",
+        "function shrink(x: refinement(v: Integer) where v > 0) -> refinement(v: Integer) where v > 1\n  return x\nend function\nfunction main() -> Unit\n  bind _ <- shrink(3)\nend function\n",
     );
     directory.write("parse.bnt", "function main( -> Unit\nend function\n");
     let producer = report_producer(directory.path(), "refined.bnt");

@@ -1,4 +1,4 @@
 function Lib.Geo.twice  (public, Lib/Geo.bnt:23:17)
-  function twice(n: Integer{v | 0 <= v}) -> Integer
+  function twice(n: refinement(v: Integer) where 0 <= v) -> Integer
   effects: none
   Doubles a size.

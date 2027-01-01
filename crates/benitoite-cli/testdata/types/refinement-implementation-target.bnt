@@ -2,7 +2,7 @@
 trait Describe[T]
   function describe(x: T) -> String
 end trait
-implement Describe[Integer{v | 0 < v}]
+implement Describe[refinement(v: Integer) where 0 < v]
   function describe(x: Integer) -> String
     return "positive"
   end function

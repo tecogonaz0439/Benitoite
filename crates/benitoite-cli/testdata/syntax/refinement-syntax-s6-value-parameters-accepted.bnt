@@ -1,5 +1,5 @@
 // spec: 01-02 Grammar
 type Window[T](n: Integer) =
-  List[T]{xs |
+  refinement(xs: List[T]) where
     List.length(xs) = n
-  }
+  end refinement

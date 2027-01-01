@@ -1,4 +1,4 @@
-function probe() -> Bytes{r | Bytes.length(r) = 2}
+function probe() -> refinement(r: Bytes) where Bytes.length(r) = 2
   return Bytes.fromList(bs: [0u8, 255u8])
 end function
 function main() -> Unit

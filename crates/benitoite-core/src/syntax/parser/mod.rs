@@ -1531,13 +1531,13 @@ mod tests {
         // E0201 になる（設計書 01-02「Lambdas」、02-03「Lambda boundary scan」）。
         let sources = [
             // 篩をそのまま書いた結果型と、括弧で囲んだ同じ型。
-            "lambda() -> Integer{v | v < n}\n  bind y <- n\n  return y\nend lambda",
-            "lambda() -> (Integer{v | v < n})\n  bind y <- n\n  return y\nend lambda",
+            "lambda() -> refinement(v: Integer) where v < n\n  bind y <- n\n  return y\nend lambda",
+            "lambda() -> (refinement(v: Integer) where v < n)\n  bind y <- n\n  return y\nend lambda",
             // 型引数の中の篩と、篩の無い型。もとから通る形の分類を変えない。
-            "lambda() -> List[Integer{v | v < n}]\n  bind y <- n\n  return y\nend lambda",
+            "lambda() -> List[refinement(v: Integer) where v < n]\n  bind y <- n\n  return y\nend lambda",
             "lambda() -> Integer\n  bind y <- n\n  return y\nend lambda",
             // 篩の中の入れ子の波括弧と文字列。
-            "lambda() -> Integer{v | g(f: lambda(w: Integer{u | u < v}) return w end lambda, s: \"${v}\")}\n  bind y <- v\n  return y\nend lambda",
+            "lambda() -> refinement(v: Integer) where g(f: lambda(w: refinement(u: Integer) where u < v) return w end lambda, s: \"${v}\")\n  bind y <- v\n  return y\nend lambda",
         ];
         let mut lambdas = Vec::new();
         for source in sources {
@@ -1568,7 +1568,7 @@ mod tests {
 
         // 同じ結果型でも、本体が同じ行に始まる形は今までどおり短い本体として読む。
         for source in [
-            "lambda() -> Integer{v | v < n} return n",
+            "lambda() -> refinement(v: Integer) where v < n return n",
             "lambda() -> Integer return n",
         ] {
             let out = user(&body(source));
@@ -2622,7 +2622,7 @@ mod tests {
             ),
             (
                 "function f(x: Integer) -> Integer\n  bind y: Integer{n | n > 0\n  return 0\n}\n",
-                &[DiagCode::E0201, DiagCode::E0212][..],
+                &[DiagCode::E0263, DiagCode::E0212][..],
             ),
             (
                 "function f() -> Unit\n  if true then\n    g() {\n  end if\n}\n",
@@ -2693,7 +2693,7 @@ mod tests {
         }
         // 複数行の篩の述語の中の `if … else if … else … end if` は、文の区切りで切れない。
         let out = user(
-            "function f() -> Unit\n  bind y: Integer{n | if n > 0 then true\n    else if n = 0 then false\n    else true\n    end if} <- 1\n  ()\nend function\n",
+            "function f() -> Unit\n  bind y: refinement(n: Integer) where\n    if n > 0 then true\n    else if n = 0 then false\n    else true\n    end if\n  end refinement <- 1\n  ()\nend function\n",
         );
         assert!(out.diagnostics.is_empty(), "{:?}", out.diagnostics);
         assert_eq!(out.module.decls.len(), 1, "{:?}", out.module);

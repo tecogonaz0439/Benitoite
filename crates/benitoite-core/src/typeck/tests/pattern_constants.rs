@@ -145,7 +145,7 @@ const letter: Character = 'あ'
 const numeric: String = "[0-9]{${year}}"
 const scalar: String = "${flag}-${letter}"
 const nested: String = date + ":" + tagged
-type One = String{v | v = "x"}
+type One = refinement(v: String) where v = "x"
 const annotated: One = "x"
 "#,
     );
@@ -175,12 +175,12 @@ const escapedPattern: String = "[0-9]+\\n"
 const badDigits: String = "abc"
 const badTagged: String = "x12"
 const badYearly: String = "123"
-type Low = String{s | String.matches(text: s, pattern: digits)}
-type Date = String{s | String.matches(text: s, pattern: date)}
-type Tagged = String{s | String.matches(text: s, pattern: tagged)}
-type Yearly = String{s | String.matches(text: s, pattern: yearly)}
-type Escaped = String{s | String.matches(text: s, pattern: escapedPattern)}
-type Pattern = String{p | String.isPattern(p)}
+type Low = refinement(s: String) where String.matches(text: s, pattern: digits)
+type Date = refinement(s: String) where String.matches(text: s, pattern: date)
+type Tagged = refinement(s: String) where String.matches(text: s, pattern: tagged)
+type Yearly = refinement(s: String) where String.matches(text: s, pattern: yearly)
+type Escaped = refinement(s: String) where String.matches(text: s, pattern: escapedPattern)
+type Pattern = refinement(p: String) where String.isPattern(p)
 function needLow(s: Low) -> Unit
   ()
 end function
@@ -238,23 +238,23 @@ const text: String = "123"
 const lower: String = "abc"
 const badPattern: String = "["
 const notPattern: String = "("
-function needText(s: String{v | String.matches(text: v, pattern: digits)}) -> Unit
+function needText(s: refinement(v: String) where String.matches(text: v, pattern: digits)) -> Unit
   ()
 end function
-function needPattern(p: String{v | String.isPattern(v)}) -> Unit
+function needPattern(p: refinement(v: String) where String.isPattern(v)) -> Unit
   ()
 end function
-function needChars(s: String{v | String.charactersIn(text: v, minimum: 'a', maximum: 'z')}) -> Unit
+function needChars(s: refinement(v: String) where String.charactersIn(text: v, minimum: 'a', maximum: 'z')) -> Unit
   ()
 end function
-function needEqual(s: String{v | v = "abc"}) -> Unit
+function needEqual(s: refinement(v: String) where v = "abc") -> Unit
   ()
 end function
-function returnText() -> String{v | String.matches(text: v, pattern: digits)}
+function returnText() -> refinement(v: String) where String.matches(text: v, pattern: digits)
   return text
 end function
 function bindText() -> Unit
-  bind x: String{v | String.matches(text: v, pattern: digits)} <- text
+  bind x: refinement(v: String) where String.matches(text: v, pattern: digits) <- text
   ()
 end function
 function accepted() -> Unit
@@ -300,14 +300,14 @@ fn annotated_and_imported_constants_are_available_as_patterns() {
     let helper = "public const digits: String = \"[0-9]+\"\npublic const date: String = digits + \"-\" + digits\n";
     let main = String::from(
         r#"import Helper as H
-type Pattern = String{p | String.isPattern(p)}
-type Low = String{s | String.matches(text: s, pattern: H.digits)}
-type Date = String{s | String.matches(text: s, pattern: H.date)}
+type Pattern = refinement(p: String) where String.isPattern(p)
+type Low = refinement(s: String) where String.matches(text: s, pattern: H.digits)
+type Date = refinement(s: String) where String.matches(text: s, pattern: H.date)
 const low: Low = "123"
 const lowConcat: Low = "1" + "23"
 const lowInterpolated: Low = "1${"23"}"
-type FromLow = String{s | String.matches(text: s, pattern: lowConcat)}
-type FromInterpolated = String{s | String.matches(text: s, pattern: lowInterpolated)}
+type FromLow = refinement(s: String) where String.matches(text: s, pattern: lowConcat)
+type FromInterpolated = refinement(s: String) where String.matches(text: s, pattern: lowInterpolated)
 function needLow(s: Low) -> Unit
   ()
 end function
@@ -552,7 +552,7 @@ const quotient: String = "${6 div 2}"
 const remainder: String = "${6 mod 2}"
 const numericFormat: String = "${1:d}"
 const paddedFormat: String = "${1:5}"
-type Pattern = String{p | String.isPattern(p)}
+type Pattern = refinement(p: String) where String.isPattern(p)
 function copy(s: String) -> String
   return s
 end function
@@ -603,12 +603,14 @@ fn out_of_range_pattern_predicate_arguments_are_rejected() {
         r#"function copy(s: String) -> String
   return s
 end function
-type IfPattern = String{s | String.matches(text: s, pattern: if true then "a" else "b" end if)}
-type MatchPattern = String{s | String.matches(text: s, pattern: match 1 with
+type IfPattern = refinement(s: String) where String.matches(text: s, pattern: if true then "a" else "b" end if)
+type MatchPattern = refinement(s: String) where
+  String.matches(text: s, pattern: match 1 with
   case 1 -> "a"
   case _ -> "b"
-end match)}
-type CallPattern = String{s | String.matches(text: s, pattern: copy(s: "a"))}
+end match)
+end refinement
+type CallPattern = refinement(s: String) where String.matches(text: s, pattern: copy(s: "a"))
 "#,
     );
     let (_, _, diagnostics) = typecheck_files(&[("main.bnt", source.as_str())]);
@@ -850,7 +852,7 @@ fn user_def<'a>(
 fn marked_pattern_constant_equals_written_literal_in_core_and_queries() {
     let constant = String::from(
         r#"const digits: String = "[0-9]" + "+"
-function needPattern(p: String{v | String.isPattern(v)}) -> Unit
+function needPattern(p: refinement(v: String) where String.isPattern(v)) -> Unit
   ()
 end function
 function viaConstant() -> Unit
@@ -859,7 +861,7 @@ end function
 "#,
     );
     let literal = String::from(
-        r#"function needPattern(p: String{v | String.isPattern(v)}) -> Unit
+        r#"function needPattern(p: refinement(v: String) where String.isPattern(v)) -> Unit
   ()
 end function
 function viaLiteral() -> Unit
@@ -904,7 +906,7 @@ end function
 #[test]
 fn pattern_constants_are_marked_at_every_flow_position() {
     let source = String::from(
-        r#"type Pattern = String{v | String.isPattern(v)}
+        r#"type Pattern = refinement(v: String) where String.isPattern(v)
 function needPattern(p: Pattern) -> Unit
   ()
 end function
@@ -1012,7 +1014,7 @@ fn core_string_arcs(comp: &crate::ir::core_ir::Comp, out: &mut Vec<std::sync::Ar
 fn repeated_constant_uses_share_the_marked_value() {
     let source = String::from(
         r#"const shared: String = "a" + "b"
-function needPattern(p: String{v | String.isPattern(v)}) -> Unit
+function needPattern(p: refinement(v: String) where String.isPattern(v)) -> Unit
   ()
 end function
 function one() -> Unit
@@ -1057,7 +1059,7 @@ end function
 /// 同じ核になることを確かめる。
 #[test]
 fn constant_patterns_in_known_destination_positions_match_literals() {
-    let head = r#"type Pattern = String{p | String.isPattern(p)}
+    let head = r#"type Pattern = refinement(p: String) where String.isPattern(p)
 const digits: String = "[0-9]" + "+"
 record Rule
   name: String
@@ -1072,7 +1074,7 @@ end function
 function two(p: Pattern, n: Integer) -> Unit
   ()
 end function
-function depReturn(p: Pattern) -> String{v | String.characterCount(v) = String.characterCount(p)}
+function depReturn(p: Pattern) -> refinement(v: String) where String.characterCount(v) = String.characterCount(p)
   return p
 end function
 function many(ps: List[Pattern]) -> Unit
@@ -1174,7 +1176,7 @@ end function
 /// 型にパターンの篩を書いた定数なら使える。
 #[test]
 fn pattern_constants_at_late_destinations_need_annotations() {
-    let head = r#"type Pattern = String{p | String.isPattern(p)}
+    let head = r#"type Pattern = refinement(p: String) where String.isPattern(p)
 const plain: String = "[0-9]" + "+"
 const annotated: Pattern = "[0-9]" + "+"
 function needPattern(p: Pattern) -> Unit
@@ -1228,18 +1230,18 @@ const named: String = "n"
 const concatenated: String = "c" + "1"
 const interpolated: String = "i${named}"
 const combined2: String = "d" + "2"
-type AliasPattern = String{s | String.matches(text: s, pattern: named)}
+type AliasPattern = refinement(s: String) where String.matches(text: s, pattern: named)
 record Holder
-  field: String{v | String.matches(text: v, pattern: interpolated)}
+  field: refinement(v: String) where String.matches(text: v, pattern: interpolated)
 end record
-function takeArgument(x: String{v | String.matches(text: v, pattern: concatenated)}) -> Unit
+function takeArgument(x: refinement(v: String) where String.matches(text: v, pattern: concatenated)) -> Unit
   ()
 end function
-function produceResult() -> String{v | String.matches(text: v, pattern: H.imported)}
+function produceResult() -> refinement(v: String) where String.matches(text: v, pattern: H.imported)
   return "m"
 end function
 function bindAnnotated() -> Unit
-  bind x: String{v | String.matches(text: v, pattern: combined2)} <- "d2"
+  bind x: refinement(v: String) where String.matches(text: v, pattern: combined2) <- "d2"
   ()
 end function
 function useAlias(x: AliasPattern) -> Unit
@@ -1267,8 +1269,8 @@ end function
 
 #[test]
 fn predicate_pattern_constants_are_empty_for_literals_and_non_pattern_types() {
-    let source = r#"type LiteralOnly = String{s | String.matches(text: s, pattern: "[0-9]+")}
-type NonPattern = String{s | String.characterCount(s) > 0}
+    let source = r#"type LiteralOnly = refinement(s: String) where String.matches(text: s, pattern: "[0-9]+")
+type NonPattern = refinement(s: String) where String.characterCount(s) > 0
 function use(x: LiteralOnly, y: NonPattern) -> Unit
   ()
 end function
@@ -1284,35 +1286,35 @@ end function
 #[test]
 fn regex_byte_length_examples_are_accepted_or_rejected_as_expected() {
     let accepted = [
-        r#"function f(h: String{s | String.matches(text: s, pattern: "[0-9a-f]{64}")}) -> String{s | String.byteLength(s) = 64}
+        r#"function f(h: refinement(s: String) where String.matches(text: s, pattern: "[0-9a-f]{64}")) -> refinement(s: String) where String.byteLength(s) = 64
   return h
 end function
 "#,
-        r#"function f(h: String{s | String.matches(text: s, pattern: "[0-9a-f]{64}")}) -> String{s | String.byteLength(s) <= 64}
+        r#"function f(h: refinement(s: String) where String.matches(text: s, pattern: "[0-9a-f]{64}")) -> refinement(s: String) where String.byteLength(s) <= 64
   return h
 end function
 "#,
-        r#"function f(h: String{s | String.matches(text: s, pattern: "[0-9a-f]{64}")}) -> String{s | String.characterCount(s) = 64}
+        r#"function f(h: refinement(s: String) where String.matches(text: s, pattern: "[0-9a-f]{64}")) -> refinement(s: String) where String.characterCount(s) = 64
   return h
 end function
 "#,
-        r#"function f(h: String{s | String.matches(text: s, pattern: "[0-9a-f]{64}")}) -> String{s | String.byteLength(s) >= 64}
+        r#"function f(h: refinement(s: String) where String.matches(text: s, pattern: "[0-9a-f]{64}")) -> refinement(s: String) where String.byteLength(s) >= 64
   return h
 end function
 "#,
-        r#"function f(h: String{s | String.charactersIn(text: s, minimum: '0', maximum: 'f') and String.characterCount(s) = 64}) -> String{s | String.byteLength(s) = 64}
+        r#"function f(h: refinement(s: String) where String.charactersIn(text: s, minimum: '0', maximum: 'f') and String.characterCount(s) = 64) -> refinement(s: String) where String.byteLength(s) = 64
   return h
 end function
 "#,
-        r#"function f(h: String{s | String.matches(text: s, pattern: "[0-9a-f]{64}")}) -> String{s | String.charactersIn(text: s, minimum: '0', maximum: 'f')}
+        r#"function f(h: refinement(s: String) where String.matches(text: s, pattern: "[0-9a-f]{64}")) -> refinement(s: String) where String.charactersIn(text: s, minimum: '0', maximum: 'f')
   return h
 end function
 "#,
-        r#"function f(h: String{s | String.matches(text: s, pattern: "[あ-ん]{2}")}) -> String{s | String.byteLength(s) = 6}
+        r#"function f(h: refinement(s: String) where String.matches(text: s, pattern: "[あ-ん]{2}")) -> refinement(s: String) where String.byteLength(s) = 6
   return h
 end function
 "#,
-        r#"function f(h: String{s | String.matches(text: s, pattern: "[a-zあ-ん]{2}")}) -> String{s | String.byteLength(s) <= 6}
+        r#"function f(h: refinement(s: String) where String.matches(text: s, pattern: "[a-zあ-ん]{2}")) -> refinement(s: String) where String.byteLength(s) <= 6
   return h
 end function
 "#,
@@ -1325,11 +1327,11 @@ end function
         );
     }
     let rejected = [
-        r#"function f(h: String{s | String.matches(text: s, pattern: "[a-zあ-ん]{2}")}) -> String{s | String.byteLength(s) = 2}
+        r#"function f(h: refinement(s: String) where String.matches(text: s, pattern: "[a-zあ-ん]{2}")) -> refinement(s: String) where String.byteLength(s) = 2
   return h
 end function
 "#,
-        r#"function f(h: String{s | String.matches(text: s, pattern: "[0-9a-f]+")}) -> String{s | String.byteLength(s) = 64}
+        r#"function f(h: refinement(s: String) where String.matches(text: s, pattern: "[0-9a-f]+")) -> refinement(s: String) where String.byteLength(s) = 64
   return h
 end function
 "#,
@@ -1351,8 +1353,8 @@ end function
 
 #[test]
 fn variable_pattern_names_are_not_recorded_as_predicate_constants() {
-    let source = r#"type Pattern = String{p | String.isPattern(p)}
-function keep(pattern: Pattern, text: String{s | String.matches(text: s, pattern: pattern)}) -> Unit
+    let source = r#"type Pattern = refinement(p: String) where String.isPattern(p)
+function keep(pattern: Pattern, text: refinement(s: String) where String.matches(text: s, pattern: pattern)) -> Unit
   ()
 end function
 "#;

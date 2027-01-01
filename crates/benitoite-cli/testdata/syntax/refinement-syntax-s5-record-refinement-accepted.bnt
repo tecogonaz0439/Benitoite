@@ -4,4 +4,4 @@ record Span
   high: Integer
 end record
 
-type ValidSpan = Span{s | Span.low(s) <= Span.high(s)}
+type ValidSpan = refinement(s: Span) where Span.low(s) <= Span.high(s)

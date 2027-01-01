@@ -1,1 +1,1 @@
-public type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}
+public type Bounded(n: Integer) = refinement(i: Integer) where 0 <= i and i < n

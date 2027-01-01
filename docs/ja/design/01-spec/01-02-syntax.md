@@ -916,7 +916,7 @@ ValueParams = "(" CommaList(Param) ")" .
 ```text
 type UserId = Integer
 type Validator[T] = function(value: T) -> Result[T, String]
-type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}
+type Bounded(n: Integer) = refinement(i: Integer) where 0 <= i and i < n
 ```
 
 - `type` は型の別名（type alias）だけに使う。代数的データ型（algebraic data type）は `data` で宣言する。`type 名前` の後に `=` を書かずに構成子（constructor）を並べたとき（`type Shape … end type`）は、構文エラーとし、診断（diagnostic）は `data` と書く修正案（suggestion）を示す。

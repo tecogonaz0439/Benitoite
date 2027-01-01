@@ -7,12 +7,12 @@ record Outer
   inner: Inner
 end record
 
-function valueOf(b: Inner) -> Integer{r | r = Inner.value(b)}
+function valueOf(b: Inner) -> refinement(r: Integer) where r = Inner.value(b)
   return Inner.value(b)
 end function
 
 // 誤った主張: other を value と取り違える（断るべき）
-function deep(o: Outer) -> Integer{r | r = Inner.other(Outer.inner(o))}
+function deep(o: Outer) -> refinement(r: Integer) where r = Inner.other(Outer.inner(o))
   bind c <- o
   bind i <- Outer.inner(c)
   bind n <- valueOf(b: i)

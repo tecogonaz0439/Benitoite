@@ -2,7 +2,7 @@ record Point
   x: Integer
 end record
 
-function need(n: Integer{v | v = 1}) -> Unit
+function need(n: refinement(v: Integer) where v = 1) -> Unit
   ()
 end function
 

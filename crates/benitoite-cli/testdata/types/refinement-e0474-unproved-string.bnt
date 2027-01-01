@@ -1,4 +1,4 @@
-function name(text: String{s | String.characterCount(s) < 1}) -> String{s | String.byteLength(s) < 1}
+function name(text: refinement(s: String) where String.characterCount(s) < 1) -> refinement(s: String) where String.byteLength(s) < 1
   return text
 end function
 function main() -> Unit

@@ -9,7 +9,7 @@
       "doc": null,
       "effects": null,
       "expression": null,
-      "predicate": "v | 0 <= v",
+      "predicate": "0 <= v",
       "symbol": {
         "derivedFrom": null,
         "doc": null,
@@ -38,7 +38,7 @@
         "signature": null,
         "visibility": "private"
       },
-      "type": "Integer{v | 0 <= v}",
+      "type": "refinement(v: Integer) where 0 <= v",
       "typeArguments": [],
       "typeKnown": true,
       "unknownKind": null

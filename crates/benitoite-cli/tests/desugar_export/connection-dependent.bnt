@@ -1,4 +1,4 @@
-function same(n: Integer) -> Integer{v | v = n}
+function same(n: Integer) -> refinement(v: Integer) where v = n
   return n
 end function
 

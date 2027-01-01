@@ -2219,7 +2219,7 @@ fn resolve_arguments(
         direct_values.as_deref(),
     );
     // 依存する失敗の型も引数の値の項かスロットへ写す。値の引数から決まる
-    // 失敗の型（`uses Failure.Fail[Integer{v | v = n}]` の n など）を、呼び出しの
+    // 失敗の型（`uses Failure.Fail[refinement(v: Integer) where v = n]` の n など）を、呼び出しの
     // 効果で宣言した型と直接に比べられるようにする。
     let effect_terms = if let Some(terms) = direct_values.as_deref() {
         terms.to_vec()

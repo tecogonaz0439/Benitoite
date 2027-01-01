@@ -39,13 +39,13 @@
         {
           "after": "addTax",
           "before": "withTax",
-          "end": 433,
-          "start": 426
+          "end": 497,
+          "start": 490
         }
       ],
       "file": "Lib/Price.bnt",
-      "newSourceSha256": "6f2be8ec4b08f89313dba9604960e2cafb747b9df0d31a36f9c75e0db7e71689",
-      "sourceSha256": "6358a7d49bcf9e5c39566750ba7c311e54d4c86b3daf468ac1b6eb1322711a6a"
+      "newSourceSha256": "e7719ad2f76e7f4160487427c36e6579814275d4e94c35d2ffaa1a433550f6d6",
+      "sourceSha256": "435b20b30362c3a567feb532060051a0363e4aeb97898b152e6ea36912abae08"
     }
   ],
   "schemaVersion": 1,
@@ -53,7 +53,7 @@
   "status": "ok",
   "summary": {
     "applied": false,
-    "previewId": "sha256:e2c8c08cec8ec43cd59c6fb2c2fe10b909cf8fa112f44d7afb97caf3378b7614",
+    "previewId": "sha256:9ef46c15388cc4c2182fd2a8bc74a484bb0213981ca576df4ecf7317184ed244",
     "publicRenamed": true,
     "untouchedMentions": [],
     "verification": {
@@ -89,7 +89,7 @@
       "opaque": false,
       "position": "Lib/Price.bnt:4:17",
       "qualifiedName": "Lib.Price.withTax",
-      "signature": "public function withTax(price: Integer{v | 0 <= v}, rate: Integer{r | 0 <= r and r <= 100}) -> Integer",
+      "signature": "public function withTax(price: refinement(v: Integer) where 0 <= v, rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer",
       "visibility": "public"
     }
   },

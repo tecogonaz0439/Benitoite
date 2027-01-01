@@ -1216,10 +1216,10 @@ fn inventory_writes_refined_signatures() {
     let p = Project::new();
     p.write("main.bnt", "import People\n");
     p.write("People.bnt", "public record Person\n name: String\nend record\n\
-        public function argument(value: Integer{x | x >= 0}) -> Integer\n return value\nend function\n\
-        public function result(value: Integer) -> Integer{r | r >= 1}\n return value\nend function\n\
-        public function dependent(n: Integer, values: List[Integer]{xs | List.length(xs) = n}) -> List[Integer]{r | List.length(r) = n}\n return values\nend function\n\
-        public function callback(f: function(value: Integer{x | x >= 0}) -> Integer{r | r > 0}) -> Integer\n return 1\nend function\n");
+        public function argument(value: refinement(x: Integer) where x >= 0) -> Integer\n return value\nend function\n\
+        public function result(value: Integer) -> refinement(r: Integer) where r >= 1\n return value\nend function\n\
+        public function dependent(n: Integer, values: refinement(xs: List[Integer]) where List.length(xs) = n) -> refinement(r: List[Integer]) where List.length(r) = n\n return values\nend function\n\
+        public function callback(f: function(value: refinement(x: Integer) where x >= 0) -> refinement(r: Integer) where r > 0) -> Integer\n return 1\nend function\n");
     let c = config();
     let inv = derive_inventory::inventory(&p.0, &c, &serde_json::to_vec(&c).unwrap()).unwrap();
     let wire: Value = serde_json::from_str(&derive_inventory::to_string(&inv).unwrap()).unwrap();
@@ -1274,7 +1274,7 @@ fn inventory_reads_refined_fields_and_aliases() {
     p.write("main.bnt", "import People\n");
     let plain = "public record Person\n name: String\nend record\n";
     let source = format!(
-        "{plain}\npublic record Span\n low: Integer{{l | 0 <= l}}\n high: Integer{{h | low <= h}}\nend record\npublic type Window = Span{{s | Span.high(s) - Span.low(s) <= 10}}\n"
+        "{plain}\npublic record Span\n low: refinement(l: Integer) where 0 <= l\n high: refinement(h: Integer) where low <= h\nend record\npublic type Window = refinement(s: Span) where Span.high(s) - Span.low(s) <= 10\n"
     );
     p.write("People.bnt", &source);
     let mut c = config();
@@ -1414,7 +1414,7 @@ fn inventory_reads_refined_fields_and_aliases() {
     );
     assert_eq!(target["fields"], record["fields"]);
     assert_eq!(target["recordPredicate"], record["recordPredicate"]);
-    p.write("People.bnt",&format!("{source}\npublic record Box[T]\n value: T\n n: Integer\nend record\npublic type WindowBox[A] = Box[A]{{b | 0 <= Box.n(b)}}\npublic type IntegerBox = Box[Integer]{{b | 0 <= Box.n(b)}}\n"));
+    p.write("People.bnt",&format!("{source}\npublic record Box[T]\n value: T\n n: Integer\nend record\npublic type WindowBox[A] = refinement(b: Box[A]) where 0 <= Box.n(b)\npublic type IntegerBox = refinement(b: Box[Integer]) where 0 <= Box.n(b)\n"));
     for (name, expected, parameters) in [
         (
             "WindowBox",
@@ -1749,8 +1749,8 @@ fn inventory_writes_regex_predicate_terms() {
     p.write("main.bnt", "import People\n");
     p.write(
         "People.bnt",
-        "public type Digits = String{s | String.matches(text: s, pattern: \"[0-9]+\")}\n\
-         public type Pattern = String{p | String.isPattern(p)}\n\
+        "public type Digits = refinement(s: String) where String.matches(text: s, pattern: \"[0-9]+\")\n\
+         public type Pattern = refinement(p: String) where String.isPattern(p)\n\
          public record Person\n\
          \x20digits: Digits\n\
          \x20pattern: Pattern\n\

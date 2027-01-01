@@ -39,7 +39,7 @@
         "opaque": false,
         "position": "Lib/Price.bnt:4:17",
         "qualifiedName": "Lib.Price.withTax",
-        "signature": "public function withTax(price: Integer{v | 0 <= v}, rate: Integer{r | 0 <= r and r <= 100}) -> Integer",
+        "signature": "public function withTax(price: refinement(v: Integer) where 0 <= v, rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer",
         "visibility": "public"
       }
     }

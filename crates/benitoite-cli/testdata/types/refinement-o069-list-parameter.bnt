@@ -1,5 +1,5 @@
 function main() -> Unit
-  bind g <- lambda(x: Integer{v | 0 < v}) -> Integer
+  bind g <- lambda(x: refinement(v: Integer) where 0 < v) -> Integer
     return x
   end lambda
   bind fs: List[function(x: Integer) -> Integer] <- [g]

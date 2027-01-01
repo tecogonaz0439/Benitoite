@@ -1,6 +1,6 @@
 record Span
   low: Integer
-  high: Integer{h | low <= h}
+  high: refinement(h: Integer) where low <= h
 end record
 
 function widen(s: Span) -> Span

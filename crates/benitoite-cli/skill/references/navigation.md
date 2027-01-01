@@ -56,12 +56,12 @@ end function
 //! Price calculations.
 
 /// Adds tax to a price. `rate` is a percentage.
-public function withTax(price: Integer{v | 0 <= v}, rate: Integer{r | 0 <= r and r <= 100}) -> Integer
+public function withTax(price: refinement(v: Integer) where 0 <= v, rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
   return price + price * rate div 100
 end function
 
 /// Sums prices after tax.
-public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer
+public function total(prices: List[refinement(v: Integer) where 0 <= v], rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
   return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: rate))
 end function
 ```
@@ -70,7 +70,7 @@ end function
 $ benitoite ide definition main.bnt:5:23
 function Lib.Price.total  Lib/Price.bnt:9:17
     8 | /// Sums prices after tax.
-    9 | public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer
+    9 | public function total(prices: List[refinement(v: Integer) where 0 <= v], rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
    10 |   return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: rate))
    11 | end function
 $ benitoite ide references Lib.Price.withTax
@@ -129,16 +129,16 @@ Errors and warnings of `ide` itself are not diagnostic codes. They are in `messa
 Do not rename by editing text: use `rename`, which rewrites the declaration, every use, and the argument labels of calls, then checks the rewritten workspace in memory and compares what every name refers to before and after. First preview the diff, then apply it with the `previewId` that the preview printed:
 
 ```text
-$ benitoite ide rename Lib/Price.bnt:9:58 taxRate
+$ benitoite ide rename Lib/Price.bnt:9:74 taxRate
 --- a/Lib/Price.bnt
 +++ b/Lib/Price.bnt
 @@ -6,6 +6,6 @@
  end function
  
  /// Sums prices after tax.
--public function total(prices: List[Integer{v | 0 <= v}], rate: Integer{r | 0 <= r and r <= 100}) -> Integer
+-public function total(prices: List[refinement(v: Integer) where 0 <= v], rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
 -  return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: rate))
-+public function total(prices: List[Integer{v | 0 <= v}], taxRate: Integer{r | 0 <= r and r <= 100}) -> Integer
++public function total(prices: List[refinement(v: Integer) where 0 <= v], taxRate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
 +  return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: taxRate))
  end function
 --- a/main.bnt
@@ -154,10 +154,10 @@ $ benitoite ide rename Lib/Price.bnt:9:58 taxRate
 = 3 edits in 2 files; check after rename: ok; references preserved: ok
 = 1 mention in comments and strings left unchanged: Lib/Price.bnt:3:27
 = warning(publicRenamed): renamed a parameter of the `public` function `Lib.Price.total`; users outside the workspace are not checked
-= not applied (run again with --apply --expect=sha256:6c8b43ce3a181fd08e686a46ba95d1288bcae71d6b07e6fb812d9efa9b0162bf)
-$ benitoite ide rename Lib/Price.bnt:9:58 taxRate --apply --expect=sha256:6c8b43ce3a181fd08e686a46ba95d1288bcae71d6b07e6fb812d9efa9b0162bf
+= not applied (run again with --apply --expect=sha256:7d14c6742c95f2c2a17112b2253797cd958551cc451c1d317efa8fa5997ce4c7)
+$ benitoite ide rename Lib/Price.bnt:9:74 taxRate --apply --expect=sha256:7d14c6742c95f2c2a17112b2253797cd958551cc451c1d317efa8fa5997ce4c7
 ...
-= applied (preview id: sha256:6c8b43ce3a181fd08e686a46ba95d1288bcae71d6b07e6fb812d9efa9b0162bf)
+= applied (preview id: sha256:7d14c6742c95f2c2a17112b2253797cd958551cc451c1d317efa8fa5997ce4c7)
 ```
 
 - `--expect` refuses the rename with `workspaceChanged` when the edits built now differ from the preview, with or without `--apply`. Without `--expect`, `--apply` writes what it builds now.

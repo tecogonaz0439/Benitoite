@@ -26624,5 +26624,26 @@
     ],
     "scopes": {},
     "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/fmt/refinement-keyword-multi-line.bnt",
+    "version": 29,
+    "excluded": [
+      "Some(E0414)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/fmt/refinement-keyword-single-line.bnt",
+    "version": 29,
+    "excluded": [
+      "Some(E0301)",
+      "Some(E0303)"
+    ],
+    "scopes": {},
+    "coverage": null
   }
 ]

@@ -133,7 +133,7 @@ fn run() {
         }
         let (entry, fs) = memory_entry_with_form(
             &[
-                ("main.bnt", b"function shift(x: Integer{v | 0 < v}) -> Integer{v | 1 < v}\n  return x + 1\nend function\n"),
+                ("main.bnt", b"function shift(x: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where 1 < v\n  return x + 1\nend function\n"),
                 ("package.bnt", b"limits\nproof-steps \"1\"\nend limits\n"),
             ],
             EntryForm::Project,

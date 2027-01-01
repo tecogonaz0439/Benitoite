@@ -3,7 +3,7 @@ record Big
   f1: Integer
 end record
 
-function use(b: Big{v | Big.f0(v) = Big.f1(v)}) -> Integer
+function use(b: refinement(v: Big) where Big.f0(v) = Big.f1(v)) -> Integer
   return Big.f0(b)
 end function
 

@@ -35,10 +35,10 @@
         "opaque": false,
         "position": "Lib/Geo.bnt:23:17",
         "qualifiedName": "Lib.Geo.twice",
-        "signature": "public function twice(n: Integer{v | 0 <= v}) -> Integer",
+        "signature": "public function twice(n: refinement(v: Integer) where 0 <= v) -> Integer",
         "visibility": "public"
       },
-      "type": "function(n: Integer{v | 0 <= v}) -> Integer",
+      "type": "function(n: refinement(v: Integer) where 0 <= v) -> Integer",
       "typeArguments": [],
       "typeKnown": true,
       "unknownKind": null
@@ -75,7 +75,7 @@
       "opaque": false,
       "position": "Lib/Geo.bnt:23:17",
       "qualifiedName": "Lib.Geo.twice",
-      "signature": "public function twice(n: Integer{v | 0 <= v}) -> Integer",
+      "signature": "public function twice(n: refinement(v: Integer) where 0 <= v) -> Integer",
       "visibility": "public"
     }
   },

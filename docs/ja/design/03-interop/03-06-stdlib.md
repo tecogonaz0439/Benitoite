@@ -246,7 +246,7 @@ At の Show は失敗の種類、元のパターン・対象、解決済みの�
 
 ### Range
 
-【決定】`Benitoite.Range` は、整数の閉区間とListの長さ・添字を検査する純粋（pure）な非公式モジュールである。`import Benitoite.Unofficial.Range` で取り込む。`CheckedInteger` は不透明型（opaque type）の `@opaque public record` とし、`minimum: Integer`・`maximum: Integer`・`value: Integer{v | minimum <= v and v <= maximum}` をこの順で保存する。外部での内部表現の使用は、[名前とモジュール](../01-spec/01-03-names-modules.md#公開初回リリース版)の規範に従って E0340 で拒否し、型注釈（type annotation）と通常の値の受け渡しを許す。
+【決定】`Benitoite.Range` は、整数の閉区間とListの長さ・添字を検査する純粋（pure）な非公式モジュールである。`import Benitoite.Unofficial.Range` で取り込む。`CheckedInteger` は不透明型（opaque type）の `@opaque public record` とし、`minimum: Integer`・`maximum: Integer`・`value: refinement(v: Integer) where minimum <= v and v <= maximum` をこの順で保存する。外部での内部表現の使用は、[名前とモジュール](../01-spec/01-03-names-modules.md#公開初回リリース版)の規範に従って E0340 で拒否し、型注釈（type annotation）と通常の値の受け渡しを許す。
 
 | 公開関数 | 型 |
 |---|---|
@@ -261,9 +261,9 @@ At の Show は失敗の種類、元のパターン・対象、解決済みの�
 
 成功が表すのは、保存した端点に値が収まることである。同じCheckedInteger型でも値ごとに端点が異なるので、特定の区間を要求する関数は端点を確認するか、`value` で取り出した整数を新しい端点で再検査する。Integerへの暗黙変換や範囲付きの演算は提供しない。成否だけ要る場合は `Result.ok` でOptionへ変換できる。
 
-【決定】三つの検査済みの型（`CheckedInteger`・後述の `CheckedLength[T]`・`CheckedIndex[T]`）は、欄の篩をレコード（record）全体の述語へ移したものを篩に持つ型として扱う。型検査（type checking）は名前の型をこの篩付きの型へ写し、射影の結果の篩と合わせて、同じ値の欄どうしの関係を呼び出し側の事実にする。例えば、`checkInteger` の成功値 `c` は、`Range.CheckedInteger{q | Range.minimum(q) <= Range.value(q)}` と注釈した束縛へ渡せる。利用者が宣言したレコード（record）の型は、欄に篩を持っても名前の型のまま扱う。理由: 形式化の標準の依存列が篩付きのデータ型として明示するのは、この三型だけだからである（[型検査器](../02-impl/02-05-typechecker.md#宣言の検査)）。
+【決定】三つの検査済みの型（`CheckedInteger`・後述の `CheckedLength[T]`・`CheckedIndex[T]`）は、欄の篩をレコード（record）全体の述語へ移したものを篩に持つ型として扱う。型検査（type checking）は名前の型をこの篩付きの型へ写し、射影の結果の篩と合わせて、同じ値の欄どうしの関係を呼び出し側の事実にする。例えば、`checkInteger` の成功値 `c` は、`refinement(q: Range.CheckedInteger) where Range.minimum(q) <= Range.value(q)` と注釈した束縛へ渡せる。利用者が宣言したレコード（record）の型は、欄に篩を持っても名前の型のまま扱う。理由: 形式化の標準の依存列が篩付きのデータ型として明示するのは、この三型だけだからである（[型検査器](../02-impl/02-05-typechecker.md#宣言の検査)）。
 
-【決定】利用者の篩の中では、九つの射影（`minimum`・`maximum`・`value`・`lengthMinimum`・`lengthMaximum`・`checkedLength`・`lengthValues`・`indexValue`・`indexValues`）の直接の呼び出しを、対応する欄の観測として書ける（`Integer{v | Range.minimum(c) <= v}` など）。綴りではなく解決済みの標準の束縛で照合し、利用者の同名の関数は対象にしない。`get`・`getFrom` と、ほかの純粋（pure）な関数の呼び出しは、篩の中では従来どおり E0469 とする。
+【決定】利用者の篩の中では、九つの射影（`minimum`・`maximum`・`value`・`lengthMinimum`・`lengthMaximum`・`checkedLength`・`lengthValues`・`indexValue`・`indexValues`）の直接の呼び出しを、対応する欄の観測として書ける（`refinement(v: Integer) where Range.minimum(c) <= v` など）。綴りではなく解決済みの標準の束縛で照合し、利用者の同名の関数は対象にしない。`get`・`getFrom` と、ほかの純粋（pure）な関数の呼び出しは、篩の中では従来どおり E0469 とする。
 
 【決定】局所の区間解析（interval analysis）は、標準 `checkInteger`・`value` の入力と結果の関係を function summary として使う。直接呼び出しを、解決済みの標準宣言と引数の対応で認定する。同じ宣言の import 別名を認め、利用者の同名関数・穴・パイプ（pipe）・関数値を対象外とする。認定した call の頭は番号だけを辿り、引数は親と同じ環境でソース順に解析する。未認定の call の頭と引数は、外の事実を忘れた独立入力として解析する。標準の関数本体を呼び出しごとに再解析しない。用語の出典は[型検査器](../02-impl/02-05-typechecker.md#区間解析の範囲と保証)に記す。
 
@@ -275,7 +275,7 @@ At の Show は失敗の種類、元のパターン・対象、解決済みの�
 
 定数引数が逆転または範囲外でも、通常のResult.Errorを返す。Scope・Regexの定数引数の追加拒否の対象には含めない。トップレベルconstに書ける式は従来の規則に従う。実装は標準ソースの通常の関数・レコード（record）・data・比較・Call と `Refinement.check` であり、新しいVM値や範囲付きの型・エフェクト（effect）は加えない。
 
-【決定】`CheckedLength[T]` はminimum・maximum・実長・元のListを、`CheckedIndex[T]` は元のList・添字・成功した要素を保持する不透明な公開レコードである。いずれも外部の構築・更新・表現パターン・自動アクセサをE0340で拒否する。CheckedLength の `values` の欄は `List[T]{xs | length = List.length(xs) and minimum <= length and length <= maximum}`、CheckedIndex の `index` の欄は `Integer{i | 0 <= i and i < List.length(values)}` の篩を持つ。
+【決定】`CheckedLength[T]` はminimum・maximum・実長・元のListを、`CheckedIndex[T]` は元のList・添字・成功した要素を保持する不透明な公開レコードである。いずれも外部の構築・更新・表現パターン・自動アクセサをE0340で拒否する。CheckedLength の `values` の欄は `refinement(xs: List[T]) where length = List.length(xs) and minimum <= length and length <= maximum`、CheckedIndex の `index` の欄は `refinement(i: Integer) where 0 <= i and i < List.length(values)` の篩を持つ。
 
 | 公開関数 | 型 |
 |---|---|
@@ -306,7 +306,7 @@ At の Show は失敗の種類、元のパターン・対象、解決済みの�
 
 ### NonEmptyList
 
-【決定】`Benitoite.NonEmptyList` は `import Benitoite.Unofficial.NonEmptyList` で明示的に取り込む非公式モジュールであり、preludeには加えない。`NonEmptyList[T]` は篩付きのListの公開の別名 `List[T]{xs | 0 < List.length(xs)}` である。長さが正であることを示したListは、変換なしにこの型の位置へ渡せる。不透明型（opaque type）ではなく、構成子（constructor）と欄を持たないので、E0340 の対象にもならない。Listのパターンと `List` の関数をそのまま使える。理由: 非空の事実を通常のListの長さの篩として表せば、精密な `List.append` の結果や引数の篩から得た非空の事実を、包みの変換なしに使えるためである。
+【決定】`Benitoite.NonEmptyList` は `import Benitoite.Unofficial.NonEmptyList` で明示的に取り込む非公式モジュールであり、preludeには加えない。`NonEmptyList[T]` は篩付きのListの公開の別名 `refinement(xs: List[T]) where 0 < List.length(xs)` である。長さが正であることを示したListは、変換なしにこの型の位置へ渡せる。不透明型（opaque type）ではなく、構成子（constructor）と欄を持たないので、E0340 の対象にもならない。Listのパターンと `List` の関数をそのまま使える。理由: 非空の事実を通常のListの長さの篩として表せば、精密な `List.append` の結果や引数の篩から得た非空の事実を、包みの変換なしに使えるためである。
 
 | 公開関数 | 型 |
 |---|---|
@@ -414,7 +414,7 @@ W0404 はシフトの直接引数に限り、`Process.exit`・`Http.Listen.liste
 
 丸め・平方根は binary32 の値に対して行い、倍精度の計算結果の縮小で代用しない。
 
-【決定】Float・Float32 の分類の関数（`isFinite`・`isInfinite`・`isPositiveInfinity`・`isNegativeInfinity`・`isPositiveZero`・`isNegativeZero`）は、NaN に対しては符号と payload によらず偽を返す。`0.0 = -0.0` は真なので、正負の零は数の比較でなく符号のビットで区別する。これらの関数の直接の呼び出しで、引数が局所の値かリテラルなら、結果を `Boolean{r | (r = true and P) or (not (r = true) and not P)}`（P は引数についての同じ分類の述語）として型付ける。例えば、`if Float.isFinite(x) then … end if` の真の枝では、`x` を `Float{v | Float.isFinite(v)}` の位置へ渡せる。宣言の型と関数の値は篩の無い `Boolean` のままであり、計算式の引数・間接の呼び出し・パイプ（pipe）・部分適用（partial application）の結果には篩を付けない。理由: 呼び出しの結果を具体化するときに引数の値の項（value term）を使える場合に限り、同じ分類の述語を事実にできるためである（[型検査器](../02-impl/02-05-typechecker.md#呼び出しの結果型の閉じ方)）。`Float.isNaN`・`Float32.isNaN` の結果には篩を付けない。
+【決定】Float・Float32 の分類の関数（`isFinite`・`isInfinite`・`isPositiveInfinity`・`isNegativeInfinity`・`isPositiveZero`・`isNegativeZero`）は、NaN に対しては符号と payload によらず偽を返す。`0.0 = -0.0` は真なので、正負の零は数の比較でなく符号のビットで区別する。これらの関数の直接の呼び出しで、引数が局所の値かリテラルなら、結果を `refinement(r: Boolean) where (r = true and P) or (not (r = true) and not P)`（P は引数についての同じ分類の述語）として型付ける。例えば、`if Float.isFinite(x) then … end if` の真の枝では、`x` を `refinement(v: Float) where Float.isFinite(v)` の位置へ渡せる。宣言の型と関数の値は篩の無い `Boolean` のままであり、計算式の引数・間接の呼び出し・パイプ（pipe）・部分適用（partial application）の結果には篩を付けない。理由: 呼び出しの結果を具体化するときに引数の値の項（value term）を使える場合に限り、同じ分類の述語を事実にできるためである（[型検査器](../02-impl/02-05-typechecker.md#呼び出しの結果型の閉じ方)）。`Float.isNaN`・`Float32.isNaN` の結果には篩を付けない。
 
 ### 書式付き補間の内部書式化
 
@@ -452,7 +452,7 @@ W0404 はシフトの直接引数に限り、`Process.exit`・`Http.Listen.liste
 
 ### String
 
-位置と長さを扱う関数（`byteLength`・`byteSlice`・`characterCount`・`characterAt`・`characterSlice`）は[基本型の意味論](../01-spec/01-04-types-basic.md)で定め、すべて組み込みで実装する。`byteLength` と `characterCount` の宣言の結果型は、それぞれ `Integer{r | r = String.byteLength(s)}`・`Integer{r | r = String.characterCount(s)}` であり、呼び出しの結果を同じ引数の測度に結ぶ（後述の List の測度と同じ）。
+位置と長さを扱う関数（`byteLength`・`byteSlice`・`characterCount`・`characterAt`・`characterSlice`）は[基本型の意味論](../01-spec/01-04-types-basic.md)で定め、すべて組み込みで実装する。`byteLength` と `characterCount` の宣言の結果型は、それぞれ `refinement(r: Integer) where r = String.byteLength(s)`・`refinement(r: Integer) where r = String.characterCount(s)` であり、呼び出しの結果を同じ引数の測度に結ぶ（後述の List の測度と同じ）。
 
 【決定】`String.displayWidth`・`String.displayWidthCJK` は表示の幅（display width）を返す純粋（pure）な関数である。共通の本体 `base::display_width` は、表示の幅（display width）と、目標の幅に不足する U+0020 の個数を計算する。U+0000〜001F、U+007F〜009F、U+2028、U+2029 を幅 0 の境界とし、境界を除いた最大の連続部分ごとに `unicode-width` 0.2.2 の文字列の算法を適用して合計する。既定のモードと CJK のモードは、それぞれ同クレートの `width` と `width_cjk` に従い、文字列全体の例外を含む（出典: [0.2.2 の幅の規則](https://docs.rs/unicode-width/0.2.2/unicode_width/#rules-for-determining-width)）。ANSI 列の解釈や除去は行わず、幅はカーソルの移動量や行の最大幅を表さない。列を揃える用途は、制御文字のない一行を前提とする。理由: 任意の String に幅を定義し、値に依存する失敗や端末の状態への依存を加えないためである。
 
@@ -481,9 +481,9 @@ W0404 はシフトの直接引数に限り、`Process.exit`・`Http.Listen.liste
 | `String.toLowercase(s)` | `function(s: String) -> String` | `s` を小文字にした文字列。ギリシャ文字のシグマは、語の終わりでは `ς` にする | 組み込み |
 | `String.charactersIn(text, minimum, maximum)` | `function(text: String, minimum: Character, maximum: Character) -> Boolean` | `text` のすべてのスカラー値が、スカラー値の大小で `minimum` 以上 `maximum` 以下か。空文字列なら `true`。`minimum > maximum` なら、空でない文字列は `false` | 組み込み |
 
-【決定】`String.charactersIn` の直接の呼び出しで、`minimum` と `maximum` が文字のリテラルであり、`text` が局所の値かリテラルなら、結果を Float の分類の関数と同じ形の篩付きの Boolean で型付ける（P は `text` についての `String.charactersIn` の述語）。真の枝では、`text` を `String{v | String.charactersIn(text: v, minimum: 'a', maximum: 'z')}` のような篩の位置へ渡せる。端点がリテラルでない呼び出しの結果には篩を付けない。理由: 篩の中の `charactersIn` の述語は、端点がリテラルのときだけ文字の所属の述語へ写るためである。
+【決定】`String.charactersIn` の直接の呼び出しで、`minimum` と `maximum` が文字のリテラルであり、`text` が局所の値かリテラルなら、結果を Float の分類の関数と同じ形の篩付きの Boolean で型付ける（P は `text` についての `String.charactersIn` の述語）。真の枝では、`text` を `refinement(v: String) where String.charactersIn(text: v, minimum: 'a', maximum: 'z')` のような篩の位置へ渡せる。端点がリテラルでない呼び出しの結果には篩を付けない。理由: 篩の中の `charactersIn` の述語は、端点がリテラルのときだけ文字の所属の述語へ写るためである。
 
-【決定】`String.fromCharacters` の結果の文字数は、引数のListの長さの事実から示せる。長さの篩を持つ引数でも、値だけを並べたリストのリテラルを直接渡す呼び出し（`String.fromCharacters(cs: ['a', 'é', 'c'])`）でも、結果を `String{s | String.characterCount(s) = 3}` として使える。結果の UTF-8 のバイト数（`String.byteLength`）は文字数から決まらないので、同じ形でバイト数を主張する篩は E0474 で拒否する。
+【決定】`String.fromCharacters` の結果の文字数は、引数のListの長さの事実から示せる。長さの篩を持つ引数でも、値だけを並べたリストのリテラルを直接渡す呼び出し（`String.fromCharacters(cs: ['a', 'é', 'c'])`）でも、結果を `refinement(s: String) where String.characterCount(s) = 3` として使える。結果の UTF-8 のバイト数（`String.byteLength`）は文字数から決まらないので、同じ形でバイト数を主張する篩は E0474 で拒否する。
 
 【決定】表示の幅（display width）で埋める四関数は純粋（pure）であり、`width` が 0 以下、または元の幅以下なら元の値を返す。それ以外は U+0020 だけを補い、内容を切らない。確保に成功した結果の幅は、対応するモードで `max(元の幅, width)` となる。表示の幅（display width）は Unicode 17.0.0 に固定し、Character の分類・変換の Unicode の版とは区別する。端末や地域からモードを自動選択しない。必要な UTF-8 バイト数を論理上限で検査してから、`usize` への検査付きの変換と共通のヒープの計上・確保を行う。空白を一時文字列として確保しない。動的な `width` が巨大な場合まで成功する保証はない。理由: 元の内容の切断と、幅 0 の埋め文字の繰り返しを避けるためである。
 
@@ -535,7 +535,7 @@ W0404 はシフトの直接引数に限り、`Process.exit`・`Http.Listen.liste
 
 【決定】`List.at` は、添字が範囲の内にあることを呼び出しの位置で型検査（type checking）が確かめる関数である。範囲は、添字の篩、先に得た長さとの比較の条件（`bind n <- List.length(xs: xs)` の後に `if 0 <= i and i < n then List.at(xs: xs, i: i) … end if`。条件の中で `List.length(xs)` を直接比べると添字が範囲にあることは示せない）などから示す。示せない呼び出しは E0474 とする。`List.get` の `Option` を返す契約（contract）は変えない。`List.at` の本体は、要素を直接取り出す非公開の組み込みの関数（built-in function）を呼び、範囲の外の添字が届いたときは処理系の不具合（internal error。`Stop::Internal`）として止める。
 
-【決定】リストのリテラルは、長さの篩を持つ期待型の下で、要素の数を長さとする（`bind a: List[Integer]{v | List.length(v) = 2} <- [1, block 2 end block]`）。呼び出しの引数の位置では、全ての要素が値の式（局所の値・リテラル・符号付きのリテラル・Unit・引数のない構成子（constructor）と、それらを括弧で囲んだ式）であるリテラルを、括弧で囲んだものも含めて値として扱い、ほかの引数の依存列と結果型を具体化する。例えば、`takes(xs: [1, 2])` は `xs: List[Integer]{v | List.length(v) = 2}` の引数へ渡せる。要素に値でない式を含むリテラルは、引数の位置では値として扱わない。要素は期待する引数の型の要素型で検査し、期待する型が List でなければ値として扱わない（[型検査器](../02-impl/02-05-typechecker.md#値の項と束縛の関係)）。
+【決定】リストのリテラルは、長さの篩を持つ期待型の下で、要素の数を長さとする（`bind a: refinement(v: List[Integer]) where List.length(v) = 2 <- [1, block 2 end block]`）。呼び出しの引数の位置では、全ての要素が値の式（局所の値・リテラル・符号付きのリテラル・Unit・引数のない構成子（constructor）と、それらを括弧で囲んだ式）であるリテラルを、括弧で囲んだものも含めて値として扱い、ほかの引数の依存列と結果型を具体化する。例えば、`takes(xs: [1, 2])` は `xs: refinement(v: List[Integer]) where List.length(v) = 2` の引数へ渡せる。要素に値でない式を含むリテラルは、引数の位置では値として扱わない。要素は期待する引数の型の要素型で検査し、期待する型が List でなければ値として扱わない（[型検査器](../02-impl/02-05-typechecker.md#値の項と束縛の関係)）。
 
 【決定】型引数の決まらない空のリスト（`NonEmptyList.head([])`・`Range.getFrom(checked: c, ys: [])` など、要素の型を決める材料の無い `[]`）を篩付きの位置へ渡す本体は、その値の位置で E0407 とする。篩の義務（refinement obligation）の文脈に型の決まらない束縛が残るためであり、その束縛を除いて残りを検査する受理は行わない。
 
@@ -647,7 +647,7 @@ W0404 はシフトの直接引数に限り、`Process.exit`・`Http.Listen.liste
 | `Set.fold(s, initial, f)` | `function[T: key, A, effect E](s: Set[T], initial: A, f: function(acc: A, value: T) -> A uses E) -> A uses E` | `initial` から始め、鍵の順に `f(acc: acc, value: x)` で畳み込んだ値 | O(n) |
 | `Set.forEach(s, f)` | `function[T: key, effect E](s: Set[T], f: function(value: T) -> Unit uses E) -> Unit uses E` | 各要素に `f` を適用する | O(n) |
 
-`Map.map` は、鍵の順の組のリストを `List.map` で変換し、得た値のリストを非公開の組み込みの関数（built-in function） `replaceValues`（`function[K: key, V, U](m: Map[K, V], values: List[U]{vs | List.length(vs) = Map.size(m)}) -> Map[K, U]{r | Map.size(r) = Map.size(m)}`）で元の鍵へ順に置き換える。`Map.filter`・`Set.map`・`Set.filter` も、組か要素のリストを `List.map`・`List.filter` で処理してから作り直す。`replaceValues` は名前を `public` にせず、利用者は呼べない。
+`Map.map` は、鍵の順の組のリストを `List.map` で変換し、得た値のリストを非公開の組み込みの関数（built-in function） `replaceValues`（`function[K: key, V, U](m: Map[K, V], values: refinement(vs: List[U]) where List.length(vs) = Map.size(m)) -> refinement(r: Map[K, U]) where Map.size(r) = Map.size(m)`）で元の鍵へ順に置き換える。`Map.filter`・`Set.map`・`Set.filter` も、組か要素のリストを `List.map`・`List.filter` で処理してから作り直す。`replaceValues` は名前を `public` にせず、利用者は呼べない。
 
 【決定】`Map` と `Set` のリテラルの構文はない。`Map.fromList`・`Set.fromList`・`Map.empty()`・`Set.empty()` は、定数式（constant expression）に書ける（[構文](../01-spec/01-02-syntax.md)の「定数（初回リリース版）」）。定数式（constant expression）の外で、`Map.fromList` の引数のリストのリテラルに、鍵が定数式（constant expression）で同じ値になる組が二つ以上あるときは、処理系（language implementation）は警告を出す。`Set.fromList` の要素も同じである。警告は検査と実行を止めず、値は表のとおり後の組の値を使う。定数式（constant expression）の中では誤りとする。
 
@@ -846,11 +846,11 @@ IO を行う関数は、`Benitoite.IO` の下のモジュール（module）に�
 
 ```text
 /// リストの各要素に f を適用したリストを返す。
-public function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> List[U]{r | List.length(r) = List.length(xs)} uses E
+public function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> refinement(r: List[U]) where List.length(r) = List.length(xs) uses E
   return mapFrom(xs: xs, f: f, n: length(xs: xs), i: 0, acc: [])
 end function
 
-function mapFrom[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E, n: Integer{k | k = List.length(xs)}, i: Integer{k | k <= n}, acc: List[U]{a | List.length(a) = i}) -> List[U]{r | List.length(r) = List.length(xs)} uses E
+function mapFrom[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E, n: refinement(k: Integer) where k = List.length(xs), i: refinement(k: Integer) where k <= n, acc: refinement(a: List[U]) where List.length(a) = i) -> refinement(r: List[U]) where List.length(r) = List.length(xs) uses E
   return if i < n then
     bind x <- getFront(xs: xs, index: i)
     bind y <- f(x)
