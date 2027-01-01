@@ -288,8 +288,8 @@ class Management(Project, unittest.TestCase):
     # 別名を未知として断る、全体の述語や別名の基を落とす退行を捕まえる。
     # 既存の署名の試験はrecordの行を通らない。試験専用の入口は不要である。
     def test_record_refinement_inventory_hashes_and_edges(self):
-        source = ('public record Person\n value: Integer{x | x >= 0}\nend record\n'
-                  'public type W = Person{s | Person.value(s) <= 10}\n')
+        source = ('public record Person\n value: refinement(x: Integer) where x >= 0\nend record\n'
+                  'public type W = refinement(s: Person) where Person.value(s) <= 10\n')
         self.source.write_text(source)
         inv = derive.collect(self.root, self.config)
         record = inv['targets'][0]
@@ -349,7 +349,7 @@ class Management(Project, unittest.TestCase):
 
         self.source.write_text('import Benitoite.Trait\n'
                                'public record Box[T]\n value: T\n n: Integer\nend record\n'
-                               'public type W[A] = Box[A]{b | 0 <= Box.n(b)}\n')
+                               'public type W[A] = refinement(b: Box[A]) where 0 <= Box.n(b)\n')
         generic = derive.collect(self.root, self.config)
         row = generic['targets'][0]
         self.assertEqual(row['fields'][0]['type'], {'tag': 'parameter', 'index': 0})
@@ -392,7 +392,7 @@ class Management(Project, unittest.TestCase):
             derive.reject_refined_target(dependency_inv['targets'][0], dependency_inv)
 
         self.source.write_text('public record SpanRaw\n low: Integer\n high: Integer\nend record\n'
-                               'public type W = SpanRaw{s | SpanRaw.high(s) - SpanRaw.low(s) <= 10}\n')
+                               'public type W = refinement(s: SpanRaw) where SpanRaw.high(s) - SpanRaw.low(s) <= 10\n')
         self.config_value['targets'][0]['type'] = 'People.W'
         self.save_config()
         inv = derive.collect(self.root, self.config)
@@ -430,10 +430,10 @@ class Management(Project, unittest.TestCase):
     # 既存の範囲の試験は述語を持たない。本番の差し込み口は足さない。
     def test_refined_inventory_reader_and_predicate_semantic_hash(self):
         self.source.write_text(self.source.read_text() + '''
-public function bounded(value: Integer{x | x >= 0}) -> Integer{r | r > 0}
+public function bounded(value: refinement(x: Integer) where x >= 0) -> refinement(r: Integer) where r > 0
  return value
 end function
-public function dependent(n: Integer, xs: List[Integer]{v | List.length(v) = n}) -> Integer
+public function dependent(n: Integer, xs: refinement(v: List[Integer]) where List.length(v) = n) -> Integer
  return n
 end function
 ''')
@@ -476,8 +476,8 @@ end function
 
     def test_regex_predicate_terms_and_malformed_fields(self):
         self.source.write_text(
-            'public type Digits = String{s | String.matches(text: s, pattern: "[0-9]+")}\n'
-            'public type Pattern = String{p | String.isPattern(p)}\n'
+            'public type Digits = refinement(s: String) where String.matches(text: s, pattern: "[0-9]+")\n'
+            'public type Pattern = refinement(p: String) where String.isPattern(p)\n'
             'public record Person\n digits: Digits\n pattern: Pattern\nend record\n')
         inv = derive.collect(self.root, self.config)
         derive.validate_inventory(inv, self.root)
@@ -515,9 +515,9 @@ end function
         self.save_config()
         plain = self.source.read_text()
         for field, dependency in (
-            ('Integer{x | x <> 0}', ''),
-            ('List[Integer{x | x >= 0}]', ''),
-            ('Detail', 'public record Detail\n value: Integer{x | x <> 0}\nend record\n'),
+            ('refinement(x: Integer) where x <> 0', ''),
+            ('List[refinement(x: Integer) where x >= 0]', ''),
+            ('Detail', 'public record Detail\n value: refinement(x: Integer) where x <> 0\nend record\n'),
         ):
             with self.subTest(field=field):
                 self.source.write_text(plain.replace('name: String', 'name: ' + field) + dependency)
@@ -535,7 +535,7 @@ end function
         self.assertEqual(plan['version'], 3)
         self.assertEqual(plan['inventoryVersion'], 5)
         self.assertEqual(plan['hashVersion'], 5)
-        self.assertEqual(plan['generatorVersion'], '3.3.0-refinement')
+        self.assertEqual(plan['generatorVersion'], '3.4.0-refinement')
 
     def test_preview_apply_check_reapply_and_empty_second_diff(self):
         # UTF-8 before the declaration and both original line-ending styles.
@@ -1204,7 +1204,7 @@ end function
         receipt = manifest.with_name(manifest.name + '.receipt.json')
         proof = json.loads(receipt.read_bytes())
         self.assertEqual(proof['version'], 3)
-        self.assertEqual(proof['generatorVersion'], '3.3.0-refinement')
+        self.assertEqual(proof['generatorVersion'], '3.4.0-refinement')
         self.assertEqual(proof['recordSha256'], hashlib.sha256(self.manager.record.read_bytes()).hexdigest())
         self.manager.check()
         self.assertIsNone(self.manager.apply(manifest, checksum))
@@ -1308,10 +1308,10 @@ class JsonGeneration(Project, unittest.TestCase):
 import Benitoite.Unofficial.Json
 import Benitoite.Unofficial.Json.Codec
 public record Span
-  low: Integer{l | 0 <= l}
-  high: Integer{h | low <= h}
+  low: refinement(l: Integer) where 0 <= l
+  high: refinement(h: Integer) where low <= h
 end record
-public type Window = Span{s | Span.high(s) - Span.low(s) <= 10}
+public type Window = refinement(s: Span) where Span.high(s) - Span.low(s) <= 10
 function main() -> Unit
   ()
 end function
@@ -1324,14 +1324,14 @@ end function
             ('valid', '{"low":0,"high":3}', 'Result.Ok(Span(low: 0, high: 3))'),
             # Lean: StandardDecode.checksBody の errorReturn 0。両欄の違反でも先の欄。
             ('low', '{"low":-1,"high":-2}', ('[Codec.PathPart.Field("low")]',
-                'Integer{l | 0 <= l}', 'integer', 'refinement not satisfied')),
+                'refinement(l: Integer) where 0 <= l', 'integer', 'refinement not satisfied')),
             # Lean: StandardDecode.checksBody の errorReturn 1。期待型は診断と同じく、
             # 前の欄を decode の局所の名前で示す。局所は欄の名前なので、宣言の綴りと同じになる。
             ('high', '{"low":5,"high":3}', ('[Codec.PathPart.Field("high")]',
-                'Integer{h | low <= h}', 'integer', 'refinement not satisfied')),
+                'refinement(h: Integer) where low <= h', 'integer', 'refinement not satisfied')),
             # Lean: StandardDecode.checksBody の errorReturn 2。全体検査の脱落を捕まえる。
             ('whole', '{"low":0,"high":11}', ('[]',
-                'Span{s | Span.high(s) - Span.low(s) <= 10}', 'object', 'refinement not satisfied')),
+                'refinement(s: Span) where Span.high(s) - Span.low(s) <= 10', 'object', 'refinement not satisfied')),
             # Lean: StandardDecode.postprocessBody の errorArm。
             ('kind', '{"low":"secret-input","high":3}', ('[Codec.PathPart.Field("low")]',
                 'integer', 'string', 'wrong JSON kind')),
@@ -1367,7 +1367,7 @@ public record SpanRaw
   low: Integer
   high: Integer
 end record
-public type W = SpanRaw{s | SpanRaw.high(s) - SpanRaw.low(s) <= 10}
+public type W = refinement(s: SpanRaw) where SpanRaw.high(s) - SpanRaw.low(s) <= 10
 function main() -> Unit
   ()
 end function
@@ -1376,7 +1376,7 @@ function whole() -> Unit uses Assert.Check
   bind good <- Json.Value.Object(Map.fromList([Pair("low", Json.Value.Integer(0)), Pair("high", Json.Value.Integer(10))]))
   Assert.equal(actual: decodePerson(good), expected: Result.Ok(SpanRaw(low: 0, high: 10)))
   bind bad <- Json.Value.Object(Map.fromList([Pair("low", Json.Value.Integer(0)), Pair("high", Json.Value.Integer(11))]))
-  Assert.equal(actual: decodePerson(bad), expected: Result.Error(Codec.ConversionError(path: [], expected: "SpanRaw{s | SpanRaw.high(s) - SpanRaw.low(s) <= 10}", found: "object", reason: "refinement not satisfied")))
+  Assert.equal(actual: decodePerson(bad), expected: Result.Error(Codec.ConversionError(path: [], expected: "refinement(s: SpanRaw) where SpanRaw.high(s) - SpanRaw.low(s) <= 10", found: "object", reason: "refinement not satisfied")))
 end function
 ''')
         self.config_value['targets'][0]['type'] = 'People.W'
@@ -1394,9 +1394,9 @@ import Benitoite.Unofficial.Json
 import Benitoite.Unofficial.Json.Codec
 public record Person
   value: Integer
-  high: Integer{valueSelf | value <= valueSelf}
-  text: String{s | String.characterCount(s) >= 1}
-  items: List[Integer]{xs | List.length(xs) >= 1}
+  high: refinement(valueSelf: Integer) where value <= valueSelf
+  text: refinement(s: String) where String.characterCount(s) >= 1
+  items: refinement(xs: List[Integer]) where List.length(xs) >= 1
 end record
 function main() -> Unit
   ()
@@ -1414,11 +1414,11 @@ function bounds() -> Unit uses Assert.Check
       Assert.equal(actual: Result.andThen(r: encodePerson(person), f: decodePerson), expected: Result.Ok(person))
   end match
   bind bad <- Json.Value.Object(Map.fromList([Pair("value", Json.Value.Integer(5)), Pair("upper", Json.Value.Integer(3)), Pair("text", Json.Value.String("")), Pair("items", Json.Value.Array([]))]))
-  Assert.equal(actual: decodePerson(bad), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("upper")], expected: "Integer{valueSelf | value <= valueSelf}", found: "integer", reason: "refinement not satisfied")))
+  Assert.equal(actual: decodePerson(bad), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("upper")], expected: "refinement(valueSelf: Integer) where value <= valueSelf", found: "integer", reason: "refinement not satisfied")))
   bind emptyText <- Json.Value.Object(Map.fromList([Pair("value", Json.Value.Integer(5)), Pair("upper", Json.Value.Integer(6)), Pair("text", Json.Value.String("")), Pair("items", Json.Value.Array([]))]))
-  Assert.equal(actual: decodePerson(emptyText), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("text")], expected: "String{s | 1 <= String.characterCount(s)}", found: "string", reason: "refinement not satisfied")))
+  Assert.equal(actual: decodePerson(emptyText), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("text")], expected: "refinement(s: String) where 1 <= String.characterCount(s)", found: "string", reason: "refinement not satisfied")))
   bind emptyItems <- Json.Value.Object(Map.fromList([Pair("value", Json.Value.Integer(5)), Pair("upper", Json.Value.Integer(6)), Pair("text", Json.Value.String("é")), Pair("items", Json.Value.Array([]))]))
-  Assert.equal(actual: decodePerson(emptyItems), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("items")], expected: "List[Integer]{xs | 1 <= List.length(xs)}", found: "array", reason: "refinement not satisfied")))
+  Assert.equal(actual: decodePerson(emptyItems), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("items")], expected: "refinement(xs: List[Integer]) where 1 <= List.length(xs)", found: "array", reason: "refinement not satisfied")))
 end function
 ''')
         self.config_value['targets'][0]['json']['keys'] = {'high': 'upper'}
@@ -1440,15 +1440,15 @@ end function
 import Benitoite.Unofficial.Json
 import Benitoite.Unofficial.Json.Codec
 public record Person
-  value: Integer{v | 0 <= v}
+  value: refinement(v: Integer) where 0 <= v
   raw: Integer
-  error: Integer{e | value <= e}
-  original: Integer{o | raw <= o}
+  error: refinement(e: Integer) where value <= e
+  original: refinement(o: Integer) where raw <= o
   lowResult: Integer
-  low: Integer{l | 0 <= l}
+  low: refinement(l: Integer) where 0 <= l
   deriveRaw: Integer
   derive_decodePerson_error: Integer
-  next: Integer{n | low <= n}
+  next: refinement(n: Integer) where low <= n
 end record
 function main() -> Unit
   ()
@@ -1460,11 +1460,11 @@ function locals() -> Unit uses Assert.Check
   Assert.equal(actual: decodePerson(good), expected: Result.Ok(person))
   Assert.equal(actual: Result.andThen(r: encodePerson(person), f: decodePerson), expected: Result.Ok(person))
   bind badError <- Result.unwrapOr(r: Json.parse("{\\"value\\":4,\\"raw\\":2,\\"error\\":3,\\"original\\":4,\\"lowResult\\":5,\\"low\\":6,\\"deriveRaw\\":7,\\"derive_decodePerson_error\\":8,\\"next\\":9}"), fallback: Json.Value.Null)
-  Assert.equal(actual: decodePerson(badError), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("error")], expected: "Integer{e | value <= e}", found: "integer", reason: "refinement not satisfied")))
+  Assert.equal(actual: decodePerson(badError), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("error")], expected: "refinement(e: Integer) where value <= e", found: "integer", reason: "refinement not satisfied")))
   bind badOriginal <- Result.unwrapOr(r: Json.parse("{\\"value\\":1,\\"raw\\":5,\\"error\\":3,\\"original\\":4,\\"lowResult\\":5,\\"low\\":6,\\"deriveRaw\\":7,\\"derive_decodePerson_error\\":8,\\"next\\":9}"), fallback: Json.Value.Null)
-  Assert.equal(actual: decodePerson(badOriginal), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("original")], expected: "Integer{o | raw <= o}", found: "integer", reason: "refinement not satisfied")))
+  Assert.equal(actual: decodePerson(badOriginal), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("original")], expected: "refinement(o: Integer) where raw <= o", found: "integer", reason: "refinement not satisfied")))
   bind badNext <- Result.unwrapOr(r: Json.parse("{\\"value\\":1,\\"raw\\":2,\\"error\\":3,\\"original\\":4,\\"lowResult\\":5,\\"low\\":6,\\"deriveRaw\\":7,\\"derive_decodePerson_error\\":8,\\"next\\":5}"), fallback: Json.Value.Null)
-  Assert.equal(actual: decodePerson(badNext), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("next")], expected: "Integer{n | low <= n}", found: "integer", reason: "refinement not satisfied")))
+  Assert.equal(actual: decodePerson(badNext), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("next")], expected: "refinement(n: Integer) where low <= n", found: "integer", reason: "refinement not satisfied")))
 end function
 ''')
         self.install()
@@ -1474,18 +1474,18 @@ end function
                      'bind deriveRawSelf <- derive_decodePerson_raw(deriveInput)',
                      'case Result.Error(errorSelf) -> derive_decodePerson_errorSelf(errorSelf)',
                      'case Result.Ok(rawSelf) ->',
-                     'shadow value: Integer{v | (0 <= v)} <- valueChecked',
+                     'shadow value: refinement(v: Integer) where (0 <= v) <- valueChecked',
                      'bind raw: Integer <- Derive_decodePerson_Raw.raw(rawSelf)',
                      'match Json.get(value: deriveInput, k: "error") with',
                      'case Option.Some(originalSelf) -> Codec.kind(originalSelf)',
-                     'bind error: Integer{e | (value <= e)} <- errorChecked',
-                     'bind original: Integer{o | (raw <= o)} <- originalChecked',
+                     'bind error: refinement(e: Integer) where (value <= e) <- errorChecked',
+                     'bind original: refinement(o: Integer) where (raw <= o) <- originalChecked',
                      'bind lowResult: Integer <- Derive_decodePerson_Raw.lowResult(rawSelf)',
-                     'bind lowResultSelf: Result[Integer{l | (0 <= l)}, Refinement.CheckError]',
-                     'bind low: Integer{l | (0 <= l)} <- lowChecked',
+                     'bind lowResultSelf: Result[refinement(l: Integer) where (0 <= l), Refinement.CheckError]',
+                     'bind low: refinement(l: Integer) where (0 <= l) <- lowChecked',
                      'bind deriveRaw: Integer <- Derive_decodePerson_Raw.deriveRaw(rawSelf)',
                      'bind derive_decodePerson_error: Integer <- Derive_decodePerson_Raw.derive_decodePerson_error(rawSelf)',
-                     'bind next: Integer{n | (low <= n)} <- nextChecked'):
+                     'bind next: refinement(n: Integer) where (low <= n) <- nextChecked'):
             self.assertIn(line, body)
         self.normal('check')
         self.assertIn('1 passed', self.normal().stdout.decode())
@@ -1500,7 +1500,7 @@ import Benitoite.Unofficial.Json.Codec
 public record Person
   a: Integer
   b: Integer
-  c: Integer{v | a <= v and v <= b}
+  c: refinement(v: Integer) where a <= v and v <= b
 end record
 function main() -> Unit
   ()
@@ -1510,13 +1510,13 @@ function between() -> Unit uses Assert.Check
   bind inside <- Result.unwrapOr(r: Json.parse("{\\"a\\":1,\\"b\\":9,\\"c\\":5}"), fallback: Json.Value.Null)
   Assert.equal(actual: decodePerson(inside), expected: Result.Ok(Person(a: 1, b: 9, c: 5)))
   bind below <- Result.unwrapOr(r: Json.parse("{\\"a\\":4,\\"b\\":9,\\"c\\":3}"), fallback: Json.Value.Null)
-  Assert.equal(actual: decodePerson(below), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("c")], expected: "Integer{v | a <= v and v <= b}", found: "integer", reason: "refinement not satisfied")))
+  Assert.equal(actual: decodePerson(below), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("c")], expected: "refinement(v: Integer) where a <= v and v <= b", found: "integer", reason: "refinement not satisfied")))
   bind above <- Result.unwrapOr(r: Json.parse("{\\"a\\":1,\\"b\\":4,\\"c\\":5}"), fallback: Json.Value.Null)
-  Assert.equal(actual: decodePerson(above), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("c")], expected: "Integer{v | a <= v and v <= b}", found: "integer", reason: "refinement not satisfied")))
+  Assert.equal(actual: decodePerson(above), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("c")], expected: "refinement(v: Integer) where a <= v and v <= b", found: "integer", reason: "refinement not satisfied")))
 end function
 ''')
         self.install()
-        self.assertIn('bind c: Integer{v | ((a <= v) and (v <= b))} <- cChecked',
+        self.assertIn('bind c: refinement(v: Integer) where ((a <= v) and (v <= b)) <- cChecked',
                       self.source.read_text(encoding='utf-8'))
         self.normal('check')
         self.assertIn('1 passed', self.normal().stdout.decode())
@@ -1524,15 +1524,15 @@ end function
 
     def test_json_field_names_like_generated_locals_keep_expected_text(self):
         # 欄 raw・error が生成器の Raw の値とパターン変数と同じ名前でも、依存する欄の
-        # expected は欄の名前で示す（Integer{e | raw <= e}）。
+        # expected は欄の名前で示す（refinement(e: Integer) where raw <= e）。
         self.source.write_text('''import Benitoite.Unofficial.Refinement
 import Benitoite.Unofficial.Json
 import Benitoite.Unofficial.Json.Codec
 public record Clash
   raw: Integer
-  error: Integer{e | raw <= e}
+  error: refinement(e: Integer) where raw <= e
   low: Integer
-  high: Integer{h | low <= h}
+  high: refinement(h: Integer) where low <= h
 end record
 function main() -> Unit
   ()
@@ -1540,9 +1540,9 @@ end function
 @test
 function messages() -> Unit uses Assert.Check
   bind bad1 <- Json.Value.Object(Map.fromList([Pair("raw", Json.Value.Integer(5)), Pair("error", Json.Value.Integer(3)), Pair("low", Json.Value.Integer(1)), Pair("high", Json.Value.Integer(2))]))
-  Assert.equal(actual: decodeClash(bad1), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("error")], expected: "Integer{e | raw <= e}", found: "integer", reason: "refinement not satisfied")))
+  Assert.equal(actual: decodeClash(bad1), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("error")], expected: "refinement(e: Integer) where raw <= e", found: "integer", reason: "refinement not satisfied")))
   bind bad2 <- Json.Value.Object(Map.fromList([Pair("raw", Json.Value.Integer(1)), Pair("error", Json.Value.Integer(3)), Pair("low", Json.Value.Integer(4)), Pair("high", Json.Value.Integer(2))]))
-  Assert.equal(actual: decodeClash(bad2), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("high")], expected: "Integer{h | low <= h}", found: "integer", reason: "refinement not satisfied")))
+  Assert.equal(actual: decodeClash(bad2), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("high")], expected: "refinement(h: Integer) where low <= h", found: "integer", reason: "refinement not satisfied")))
 end function
 ''')
         self.config_value['targets'][0].update(
@@ -1561,7 +1561,7 @@ import Benitoite.Unofficial.Json
 import Benitoite.Unofficial.Json.Codec
 public record Person
   low: Integer
-  high: Integer{value | low <= value}
+  high: refinement(value: Integer) where low <= value
 end record
 function main() -> Unit
   ()
@@ -1571,11 +1571,11 @@ function binder() -> Unit uses Assert.Check
   bind good <- Result.unwrapOr(r: Json.parse("{\\"low\\":1,\\"high\\":2}"), fallback: Json.Value.Null)
   Assert.equal(actual: decodePerson(good), expected: Result.Ok(Person(low: 1, high: 2)))
   bind bad <- Result.unwrapOr(r: Json.parse("{\\"low\\":3,\\"high\\":2}"), fallback: Json.Value.Null)
-  Assert.equal(actual: decodePerson(bad), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("high")], expected: "Integer{valueSelf | low <= valueSelf}", found: "integer", reason: "refinement not satisfied")))
+  Assert.equal(actual: decodePerson(bad), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("high")], expected: "refinement(valueSelf: Integer) where low <= valueSelf", found: "integer", reason: "refinement not satisfied")))
 end function
 ''')
         self.install()
-        self.assertIn('bind high: Integer{valueSelf | (low <= valueSelf)} <- highChecked',
+        self.assertIn('bind high: refinement(valueSelf: Integer) where (low <= valueSelf) <- highChecked',
                       self.source.read_text(encoding='utf-8'))
         self.normal('check')
         self.assertIn('1 passed', self.normal().stdout.decode())
@@ -1589,19 +1589,19 @@ end function
 import Benitoite.Unofficial.Json
 import Benitoite.Unofficial.Json.Codec
 public record A
-  x: Integer{raw | 0 <= raw}
+  x: refinement(raw: Integer) where 0 <= raw
 end record
 public record B
-  low: Integer{l | 0 <= l}
-  high: Integer{lowResult | low <= lowResult}
+  low: refinement(l: Integer) where 0 <= l
+  high: refinement(lowResult: Integer) where low <= lowResult
 end record
 public record D
   raw: Integer
-  x: Integer{rawSelf | raw <= rawSelf}
+  x: refinement(rawSelf: Integer) where raw <= rawSelf
 end record
 public record E
   valueSelf: Integer
-  high: Integer{value | valueSelf <= value}
+  high: refinement(value: Integer) where valueSelf <= value
 end record
 function main() -> Unit
   ()
@@ -1609,13 +1609,13 @@ end function
 @test
 function messages() -> Unit uses Assert.Check
   bind a <- Json.Value.Object(Map.fromList([Pair("x", Json.Value.Integer(-1))]))
-  Assert.equal(actual: decodeA(a), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("x")], expected: "Integer{raw | 0 <= raw}", found: "integer", reason: "refinement not satisfied")))
+  Assert.equal(actual: decodeA(a), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("x")], expected: "refinement(raw: Integer) where 0 <= raw", found: "integer", reason: "refinement not satisfied")))
   bind b <- Json.Value.Object(Map.fromList([Pair("low", Json.Value.Integer(5)), Pair("high", Json.Value.Integer(2))]))
-  Assert.equal(actual: decodeB(b), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("high")], expected: "Integer{lowResult | low <= lowResult}", found: "integer", reason: "refinement not satisfied")))
+  Assert.equal(actual: decodeB(b), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("high")], expected: "refinement(lowResult: Integer) where low <= lowResult", found: "integer", reason: "refinement not satisfied")))
   bind d <- Json.Value.Object(Map.fromList([Pair("raw", Json.Value.Integer(5)), Pair("x", Json.Value.Integer(2))]))
-  Assert.equal(actual: decodeD(d), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("x")], expected: "Integer{rawSelf | raw <= rawSelf}", found: "integer", reason: "refinement not satisfied")))
+  Assert.equal(actual: decodeD(d), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("x")], expected: "refinement(rawSelf: Integer) where raw <= rawSelf", found: "integer", reason: "refinement not satisfied")))
   bind e <- Json.Value.Object(Map.fromList([Pair("valueSelf", Json.Value.Integer(5)), Pair("high", Json.Value.Integer(2))]))
-  Assert.equal(actual: decodeE(e), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("high")], expected: "Integer{valueSelfSelf | valueSelf <= valueSelfSelf}", found: "integer", reason: "refinement not satisfied")))
+  Assert.equal(actual: decodeE(e), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("high")], expected: "refinement(valueSelfSelf: Integer) where valueSelf <= valueSelfSelf", found: "integer", reason: "refinement not satisfied")))
   bind good <- Json.Value.Object(Map.fromList([Pair("valueSelf", Json.Value.Integer(1)), Pair("high", Json.Value.Integer(2))]))
   Assert.equal(actual: decodeE(good), expected: Result.Ok(E(valueSelf: 1, high: 2)))
 end function
@@ -1629,11 +1629,11 @@ end function
         self.install()
         body = self.source.read_text(encoding='utf-8')
         for line in ('case Result.Ok(raw) ->',
-                     'bind x: Integer{raw | (0 <= raw)} <- xChecked',
-                     'bind high: Integer{lowResult | (low <= lowResult)} <- highChecked',
+                     'bind x: refinement(raw: Integer) where (0 <= raw) <- xChecked',
+                     'bind high: refinement(lowResult: Integer) where (low <= lowResult) <- highChecked',
                      'case Result.Ok(rawSelf) ->',
-                     'bind x: Integer{rawSelf | (raw <= rawSelf)} <- xChecked',
-                     'bind high: Integer{valueSelfSelf | (valueSelf <= valueSelfSelf)} <- highChecked'):
+                     'bind x: refinement(rawSelf: Integer) where (raw <= rawSelf) <- xChecked',
+                     'bind high: refinement(valueSelfSelf: Integer) where (valueSelf <= valueSelfSelf) <- highChecked'):
             self.assertIn(line, body)
         self.normal('check')
         self.assertIn('1 passed', self.normal().stdout.decode())
@@ -1647,10 +1647,10 @@ end function
 import Benitoite.Unofficial.Json
 import Benitoite.Unofficial.Json.Codec
 public record Span
-  value: Integer{v | 0 <= v}
-  high: Integer{h | value <= h}
+  value: refinement(v: Integer) where 0 <= v
+  high: refinement(h: Integer) where value <= h
 end record
-public type W = Span{s | Span.high(s) - Span.value(s) <= 10}
+public type W = refinement(s: Span) where Span.high(s) - Span.value(s) <= 10
 function main() -> Unit
   ()
 end function
@@ -1659,9 +1659,9 @@ function whole() -> Unit uses Assert.Check
   bind good <- Json.Value.Object(Map.fromList([Pair("value", Json.Value.Integer(0)), Pair("high", Json.Value.Integer(10))]))
   Assert.equal(actual: decodePerson(good), expected: Result.Ok(Span(value: 0, high: 10)))
   bind wide <- Json.Value.Object(Map.fromList([Pair("value", Json.Value.Integer(0)), Pair("high", Json.Value.Integer(11))]))
-  Assert.equal(actual: decodePerson(wide), expected: Result.Error(Codec.ConversionError(path: [], expected: "Span{s | Span.high(s) - Span.value(s) <= 10}", found: "object", reason: "refinement not satisfied")))
+  Assert.equal(actual: decodePerson(wide), expected: Result.Error(Codec.ConversionError(path: [], expected: "refinement(s: Span) where Span.high(s) - Span.value(s) <= 10", found: "object", reason: "refinement not satisfied")))
   bind low <- Json.Value.Object(Map.fromList([Pair("value", Json.Value.Integer(5)), Pair("high", Json.Value.Integer(4))]))
-  Assert.equal(actual: decodePerson(low), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("high")], expected: "Integer{h | value <= h}", found: "integer", reason: "refinement not satisfied")))
+  Assert.equal(actual: decodePerson(low), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("high")], expected: "refinement(h: Integer) where value <= h", found: "integer", reason: "refinement not satisfied")))
 end function
 ''')
         self.config_value['targets'][0]['type'] = 'People.W'
@@ -1669,14 +1669,14 @@ end function
         self.install()
         body = self.source.read_text(encoding='utf-8')
         self.assertIn('bind deriveInput <- value', body)
-        self.assertIn('shadow value: Integer{v | (0 <= v)} <- valueChecked', body)
+        self.assertIn('shadow value: refinement(v: Integer) where (0 <= v) <- valueChecked', body)
         self.assertIn('Codec.kind(deriveInput)', body)
         self.assertNotIn('Codec.kind(value)', body)
         self.normal('check')
         self.assertIn('1 passed', self.normal().stdout.decode())
         self.manager.check()
         # 全体の述語（在庫の recordPredicate）も同じく退避した引数の種類を報告する。
-        self.source.write_text('import Benitoite.Unofficial.Refinement\nimport Benitoite.Unofficial.Json\nimport Benitoite.Unofficial.Json.Codec\npublic record Person\n value: Integer{v | 0 <= v}\nend record\n')
+        self.source.write_text('import Benitoite.Unofficial.Refinement\nimport Benitoite.Unofficial.Json\nimport Benitoite.Unofficial.Json.Codec\npublic record Person\n value: refinement(v: Integer) where 0 <= v\nend record\n')
         self.config_value['targets'][0]['type'] = 'People.Person'
         self.save_config()
         inv = derive.collect(self.root, self.config)
@@ -1696,7 +1696,7 @@ end function
 @test
 function whole() -> Unit uses Assert.Check
   bind invalid <- Json.Value.Object(Map.fromList([Pair("value", Json.Value.Integer(11))]))
-  Assert.equal(actual: decodePerson(invalid), expected: Result.Error(Codec.ConversionError(path: [], expected: "Person{deriveWhole | Person.value(deriveWhole) <= 10}", found: "object", reason: "refinement not satisfied")))
+  Assert.equal(actual: decodePerson(invalid), expected: Result.Error(Codec.ConversionError(path: [], expected: "refinement(deriveWhole: Person) where Person.value(deriveWhole) <= 10", found: "object", reason: "refinement not satisfied")))
 end function
 ''')
         self.normal('check')
@@ -1710,12 +1710,12 @@ end function
 import Benitoite.Unofficial.Json
 import Benitoite.Unofficial.Json.Codec
 public record Person
-  value: Integer{v | 0 <= v}
+  value: refinement(v: Integer) where 0 <= v
   deriveInput: Integer
   deriveRecord: Integer
-  deriveAlias: Integer{a | value <= a}
+  deriveAlias: refinement(a: Integer) where value <= a
 end record
-public type W = Person{p | Person.deriveAlias(p) - Person.value(p) <= 10}
+public type W = refinement(p: Person) where Person.deriveAlias(p) - Person.value(p) <= 10
 function main() -> Unit
   ()
 end function
@@ -1724,9 +1724,9 @@ function names() -> Unit uses Assert.Check
   bind good <- Json.Value.Object(Map.fromList([Pair("value", Json.Value.Integer(1)), Pair("deriveInput", Json.Value.Integer(2)), Pair("deriveRecord", Json.Value.Integer(3)), Pair("deriveAlias", Json.Value.Integer(4))]))
   Assert.equal(actual: decodePerson(good), expected: Result.Ok(Person(value: 1, deriveInput: 2, deriveRecord: 3, deriveAlias: 4)))
   bind field <- Json.Value.Object(Map.fromList([Pair("value", Json.Value.Integer(5)), Pair("deriveInput", Json.Value.Integer(2)), Pair("deriveRecord", Json.Value.Integer(3)), Pair("deriveAlias", Json.Value.Integer(4))]))
-  Assert.equal(actual: decodePerson(field), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("deriveAlias")], expected: "Integer{a | value <= a}", found: "integer", reason: "refinement not satisfied")))
+  Assert.equal(actual: decodePerson(field), expected: Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("deriveAlias")], expected: "refinement(a: Integer) where value <= a", found: "integer", reason: "refinement not satisfied")))
   bind wide <- Json.Value.Object(Map.fromList([Pair("value", Json.Value.Integer(1)), Pair("deriveInput", Json.Value.Integer(2)), Pair("deriveRecord", Json.Value.Integer(3)), Pair("deriveAlias", Json.Value.Integer(12))]))
-  Assert.equal(actual: decodePerson(wide), expected: Result.Error(Codec.ConversionError(path: [], expected: "Person{p | Person.deriveAlias(p) - Person.value(p) <= 10}", found: "object", reason: "refinement not satisfied")))
+  Assert.equal(actual: decodePerson(wide), expected: Result.Error(Codec.ConversionError(path: [], expected: "refinement(p: Person) where Person.deriveAlias(p) - Person.value(p) <= 10", found: "object", reason: "refinement not satisfied")))
 end function
 ''')
         self.config_value['targets'][0]['type'] = 'People.W'
@@ -1736,7 +1736,7 @@ end function
         for line in ('bind deriveInputSelf <- value',
                      'bind deriveInput: Integer <- ',
                      'bind deriveRecord: Integer <- ',
-                     'bind deriveAlias: Integer{a | (value <= a)} <- deriveAliasChecked',
+                     'bind deriveAlias: refinement(a: Integer) where (value <= a) <- deriveAliasChecked',
                      'bind deriveRecordSelf <- ',
                      'bind deriveAliasSelf: W <- deriveAliasSelfChecked',
                      'Codec.kind(deriveInputSelf)'):
@@ -1745,7 +1745,7 @@ end function
         self.assertIn('1 passed', self.normal().stdout.decode())
         self.manager.check()
         # 全体の述語の束縛名と検査の束縛も、同じ名前の欄を避ける。
-        self.source.write_text('import Benitoite.Unofficial.Refinement\nimport Benitoite.Unofficial.Json\nimport Benitoite.Unofficial.Json.Codec\npublic record Person\n value: Integer{v | 0 <= v}\n deriveInput: Integer\n deriveWhole: Integer\n deriveRecordChecked: Integer\n deriveRecord: Integer\nend record\n')
+        self.source.write_text('import Benitoite.Unofficial.Refinement\nimport Benitoite.Unofficial.Json\nimport Benitoite.Unofficial.Json.Codec\npublic record Person\n value: refinement(v: Integer) where 0 <= v\n deriveInput: Integer\n deriveWhole: Integer\n deriveRecordChecked: Integer\n deriveRecord: Integer\nend record\n')
         self.config_value['targets'][0]['type'] = 'People.Person'
         self.save_config()
         inv = derive.collect(self.root, self.config)
@@ -1757,7 +1757,7 @@ end function
         derive.validate_inventory(inv, self.root)
         generated = derive.generate(target, inv, derive.Imports({}, set(), inv['modules']))
         for line in ('bind deriveInputSelf <- value', 'bind deriveRecordSelf <- ',
-                     'bind deriveRecordCheckedSelf: Person{deriveWholeSelf | ',
+                     'bind deriveRecordCheckedSelf: refinement(deriveWholeSelf: Person) where ',
                      'Codec.kind(deriveInputSelf)'):
             self.assertIn(line, generated.body)
         self.source.write_text(self.source.read_text() + generated.body + '''
@@ -1767,7 +1767,7 @@ end function
 @test
 function whole() -> Unit uses Assert.Check
   bind invalid <- Json.Value.Object(Map.fromList([Pair("value", Json.Value.Integer(1)), Pair("deriveInput", Json.Value.Integer(2)), Pair("deriveWhole", Json.Value.Integer(11)), Pair("deriveRecordChecked", Json.Value.Integer(4)), Pair("deriveRecord", Json.Value.Integer(5))]))
-  Assert.equal(actual: decodePerson(invalid), expected: Result.Error(Codec.ConversionError(path: [], expected: "Person{deriveWholeSelf | Person.deriveWhole(deriveWholeSelf) <= 10}", found: "object", reason: "refinement not satisfied")))
+  Assert.equal(actual: decodePerson(invalid), expected: Result.Error(Codec.ConversionError(path: [], expected: "refinement(deriveWholeSelf: Person) where Person.deriveWhole(deriveWholeSelf) <= 10", found: "object", reason: "refinement not satisfied")))
 end function
 ''')
         self.normal('check')
@@ -1795,14 +1795,14 @@ function whole() -> Unit uses Assert.Check
   bind valid <- Json.Value.Object(Map.fromList([Pair("value", Json.Value.Integer(10))]))
   Assert.equal(actual: decodePerson(valid), expected: Result.Ok(Person(value: 10)))
   bind invalid <- Json.Value.Object(Map.fromList([Pair("value", Json.Value.Integer(11))]))
-  Assert.equal(actual: decodePerson(invalid), expected: Result.Error(Codec.ConversionError(path: [], expected: "Person{deriveWhole | Person.value(deriveWhole) <= 10}", found: "object", reason: "refinement not satisfied")))
+  Assert.equal(actual: decodePerson(invalid), expected: Result.Error(Codec.ConversionError(path: [], expected: "refinement(deriveWhole: Person) where Person.value(deriveWhole) <= 10", found: "object", reason: "refinement not satisfied")))
 end function
 ''')
         self.normal('check')
         self.normal()
 
     def test_json_unsupported_refinements_refuse_without_writes(self):
-        for field in ('List[Integer{x | x >= 0}]', 'Float{x | Float.isNaN(x)}'):
+        for field in ('List[refinement(x: Integer) where x >= 0]', 'refinement(x: Float) where Float.isNaN(x)'):
             with self.subTest(field=field):
                 self.source.write_text(f'public record Person\n value: {field}\nend record\n')
                 before = self.files()
@@ -2092,19 +2092,19 @@ class PropertyGeneration(Project, unittest.TestCase):
         # Lean: Property の新しい関数は合成表の外。通常の本体と篩の検査を使う。
         self.source.write_text('''import Benitoite.Unofficial.Test.Property as P
 import Benitoite.Unofficial.IO.Random
-public type Small = Integer{x | -2 <= x}
+public type Small = refinement(x: Integer) where -2 <= x
 public record Person
-  bounded: Integer{v | -3 < v and v < 5}
-  natural: Integer{v | v >= 0}
-  fixed: Integer{v | v = 7}
-  negative: Integer{v | v <= -5}
-  items: List[Integer]{xs | 2 <= List.length(xs) and List.length(xs) <= 4}
-  nonempty: List[Integer]{xs | 0 < List.length(xs)}
-  text: String{s | 1 <= String.characterCount(s) and String.characterCount(s) <= 3}
-  fixedText: String{s | String.characterCount(s) = 2}
-  layered: Small{v | v < 1}
-  emptyItems: List[Integer]{xs | List.length(xs) = 0}
-  emptyText: String{s | String.characterCount(s) = 0}
+  bounded: refinement(v: Integer) where -3 < v and v < 5
+  natural: refinement(v: Integer) where v >= 0
+  fixed: refinement(v: Integer) where v = 7
+  negative: refinement(v: Integer) where v <= -5
+  items: refinement(xs: List[Integer]) where 2 <= List.length(xs) and List.length(xs) <= 4
+  nonempty: refinement(xs: List[Integer]) where 0 < List.length(xs)
+  text: refinement(s: String) where 1 <= String.characterCount(s) and String.characterCount(s) <= 3
+  fixedText: refinement(s: String) where String.characterCount(s) = 2
+  layered: refinement(v: Small) where v < 1
+  emptyItems: refinement(xs: List[Integer]) where List.length(xs) = 0
+  emptyText: refinement(s: String) where String.characterCount(s) = 0
 end record
 function main() -> Unit
   ()
@@ -2141,14 +2141,14 @@ end function
     def test_refined_shrink_candidates_keep_all_fields_and_work_budget(self):
         # 標準のアダプタだけでは、生成した欄の更新と検査の接続を確かめられない。
         self.source.write_text('''import Benitoite.Unofficial.Test.Property as P
-public type Positive = Integer{x | 3 <= x}
+public type Positive = refinement(x: Integer) where 3 <= x
 public record Person
-  positive: Positive{x | x <= 12}
-  negative: Integer{x | -12 <= x and x <= -3}
-  fixed: Integer{x | x = 7}
-  items: List[Integer]{xs | 2 <= List.length(xs) and List.length(xs) <= 3}
-  nonempty: List[Integer]{xs | 0 < List.length(xs)}
-  text: String{s | 2 <= String.characterCount(s) and String.characterCount(s) <= 3}
+  positive: refinement(x: Positive) where x <= 12
+  negative: refinement(x: Integer) where -12 <= x and x <= -3
+  fixed: refinement(x: Integer) where x = 7
+  items: refinement(xs: List[Integer]) where 2 <= List.length(xs) and List.length(xs) <= 3
+  nonempty: refinement(xs: List[Integer]) where 0 < List.length(xs)
+  text: refinement(s: String) where 2 <= String.characterCount(s) and String.characterCount(s) <= 3
 end record
 function main() -> Unit
   ()
@@ -2168,9 +2168,9 @@ function obeys(value: Person) -> Boolean
 end function
 @test
 function shrunkRefinements() -> Unit uses Assert.Check
-  bind items: List[Integer]{xs | 2 <= List.length(xs) and List.length(xs) <= 3} <- [8, 4, 2]
-  bind nonempty: List[Integer]{xs | 0 < List.length(xs)} <- [8]
-  bind text: String{s | 2 <= String.characterCount(s) and String.characterCount(s) <= 3} <- "é😀a"
+  bind items: refinement(xs: List[Integer]) where 2 <= List.length(xs) and List.length(xs) <= 3 <- [8, 4, 2]
+  bind nonempty: refinement(xs: List[Integer]) where 0 < List.length(xs) <- [8]
+  bind text: refinement(s: String) where 2 <= String.characterCount(s) and String.characterCount(s) <= 3 <- "é😀a"
   bind original <- Person(positive: 12, negative: -12, fixed: 7, items: items, nonempty: nonempty, text: text)
   bind candidates <- collect(steps: P.Shrinker.candidates(shrinkPerson())(original), acc: [])
   Assert.equal(actual: List.isEmpty(candidates), expected: false)
@@ -2200,7 +2200,7 @@ end function
     def test_refined_dependency_generation(self):
         self.source.write_text('''import Benitoite.Unofficial.Test.Property as P
 public record Detail
-  value: Integer{x | x >= 0}
+  value: refinement(x: Integer) where x >= 0
 end record
 public record Person
   detail: Detail
@@ -2229,16 +2229,16 @@ end function
     def test_empty_and_unsupported_refinements_refuse_without_writes(self):
         # 拒否の期待は区間の空性・対応範囲から決め、出力から写さない。
         rows = [
-            ('empty-integer', 'n: Integer{x | x < 1 and 1 <= x}', 'derive.empty_refinement'),
-            ('strict-maximum', 'n: Integer{x | x > 9223372036854775807}', 'derive.empty_refinement'),
-            ('strict-minimum', 'n: Integer{x | x < -9223372036854775808}', 'derive.empty_refinement'),
-            ('empty-list', 'items: List[Integer]{xs | List.length(xs) < 0}', 'derive.empty_refinement'),
-            ('empty-string', 'text: String{s | String.characterCount(s) < 0}', 'derive.empty_refinement'),
-            ('preceding-field', 'low: Integer\n high: Integer{x | low <= x}', 'derive.unsupported_refinement'),
-            ('disjunction', 'n: Integer{x | x = 0 or x = 2}', 'derive.unsupported_refinement'),
-            ('not-equal', 'n: Integer{x | x <> 0}', 'derive.unsupported_refinement'),
-            ('byte-length', 'text: String{s | 1 <= String.byteLength(s)}', 'derive.unsupported_refinement'),
-            ('inner-refinement', 'items: List[Integer{x | 0 <= x}]', 'derive.unsupported_refinement'),
+            ('empty-integer', 'n: refinement(x: Integer) where x < 1 and 1 <= x', 'derive.empty_refinement'),
+            ('strict-maximum', 'n: refinement(x: Integer) where x > 9223372036854775807', 'derive.empty_refinement'),
+            ('strict-minimum', 'n: refinement(x: Integer) where x < -9223372036854775808', 'derive.empty_refinement'),
+            ('empty-list', 'items: refinement(xs: List[Integer]) where List.length(xs) < 0', 'derive.empty_refinement'),
+            ('empty-string', 'text: refinement(s: String) where String.characterCount(s) < 0', 'derive.empty_refinement'),
+            ('preceding-field', 'low: Integer\n high: refinement(x: Integer) where low <= x', 'derive.unsupported_refinement'),
+            ('disjunction', 'n: refinement(x: Integer) where x = 0 or x = 2', 'derive.unsupported_refinement'),
+            ('not-equal', 'n: refinement(x: Integer) where x <> 0', 'derive.unsupported_refinement'),
+            ('byte-length', 'text: refinement(s: String) where 1 <= String.byteLength(s)', 'derive.unsupported_refinement'),
+            ('inner-refinement', 'items: List[refinement(x: Integer) where 0 <= x]', 'derive.unsupported_refinement'),
         ]
         for label, fields, error in rows:
             with self.subTest(label=label):
@@ -2667,7 +2667,7 @@ class RecursiveGeneration(Project, unittest.TestCase):
         self.configure('''import Benitoite.Unofficial.Test.Property as P
 import Benitoite.Unofficial.IO.Random
 public record Pair2[T]
-  children: List[Leaf[T]]{xs | 2 <= List.length(xs) and List.length(xs) <= 3}
+  children: refinement(xs: List[Leaf[T]]) where 2 <= List.length(xs) and List.length(xs) <= 3
 end record
 public record Leaf[T]
   value: T

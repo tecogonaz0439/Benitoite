@@ -25,7 +25,7 @@ BENITOITE = REPO / 'target/debug/benitoite'
 # Includes the management protocol and template revision. Bump when rules change.
 # 純粋さの契約に既に反する生成の事前拒否は、受理入力の本文と記録を
 # 変えないため、生成規則の版を上げる変更には当たらない。
-GENERATOR_VERSION = '3.3.0-refinement'
+GENERATOR_VERSION = '3.4.0-refinement'
 INVENTORY_VERSION = 5
 HASH_VERSION = 5
 MARKER = re.compile(rb'// benitoite-derive:(begin|end) ([A-Za-z0-9_-]+)')
@@ -302,7 +302,8 @@ def resolved_type(ty):
         return (name + ('[' + ', '.join(resolved_type(t) for t in args) + ']' if args else '')
                 + range_suffix(ty['ix']))
     if ty['tag'] == 'refined':
-        return resolved_type(ty['base']) + '{' + ty['binder'] + ' | ' + json.dumps(ty['predicate'], ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '}'
+        return ('refinement(' + ty['binder'] + ': ' + resolved_type(ty['base']) + ') where '
+                + json.dumps(ty['predicate'], ensure_ascii=False, sort_keys=True, separators=(',', ':')))
     if ty['tag'] == 'parameter':
         return '$' + str(ty['index'])
     return ('function(' + ', '.join(p['name'] + ': ' + resolved_type(p['type']) for p in ty['params'])
@@ -1272,8 +1273,8 @@ class JsonRefinements(Template):
             if binder in parameters:
                 while binder in parameters or binder in avoid:
                     binder += 'Self'
-            return (self.annotation(ty['base'], preceding, parameters, avoid) + '{' + binder + ' | '
-                    + self.predicate(ty['predicate'], binder, preceding) + '}')
+            return ('refinement(' + binder + ': ' + self.annotation(ty['base'], preceding, parameters, avoid)
+                    + ') where ' + self.predicate(ty['predicate'], binder, preceding))
         return self.type_name(ty)
 
     def validate(self):
@@ -1412,7 +1413,7 @@ def generate_refined_json(target, inventory, imports):
     if 'recordPredicate' in target:
         whole = names.choose('deriveWhole')
         checked = names.choose('deriveRecordChecked')
-        annotation = base_name + '{' + whole + ' | ' + template.predicate(target['recordPredicate'], whole) + '}'
+        annotation = 'refinement(' + whole + ': ' + base_name + ') where ' + template.predicate(target['recordPredicate'], whole)
         check(value, annotation, checked, names.choose(checked + 'Result'), names.choose(checked + 'Checked'),
               '[]', f'{codec}.kind({source})')
         value = checked
@@ -1438,7 +1439,7 @@ def generate_property(target, inventory, imports):
             while ty['tag'] == 'refined':
                 predicates.append(self.predicate(ty['predicate'], binder))
                 ty = ty['base']
-            return super().type_name(ty) + '{' + binder + ' | ' + ' and '.join(predicates) + '}'
+            return 'refinement(' + binder + ': ' + super().type_name(ty) + ') where ' + ' and '.join(predicates)
 
         def checked_value(self, value, ty):
             ty = ty.get('_tree', ty)
