@@ -4,7 +4,7 @@ The base grammar of Benitoite in EBNF. `{ ... }` means zero or more repetitions,
 
 In a function declaration, a same-line `(` immediately after the result type name or its type arguments starts value arguments, so start a body beginning with `(` on the next line.
 
-Identifiers exclude the 36 keywords listed in [Keywords as names](common-mistakes.md#keywords-as-names), except that `record` is also accepted where a lowercase name is required (including parameters, labels, bindings, and value references). `die` cannot be a name, including in labels, fields, import aliases, and names after a dot. It is accepted only as a failure action of `try`, not as a standalone expression. `fn`, `pub`, `impl`, `mut`, `async`, `await`, `spawn`, and `select` remain ordinary identifiers. `as`, file-header words, built-in constraint names, and attribute names are read specially only in their own contexts. `extensible` is an ordinary identifier. The argument-free `@extensible` attribute applies to data and record declarations. Outside their defining package, patterns must cover future shapes with an unguarded variable or `_`. The argument-free `@opaque` attribute applies to public or package-public data and record declarations. It exposes the type and ordinary values while restricting constructors, record updates, representation patterns, and field accessors to the declaring module. Other modules of the same package are outside this boundary; use public construction and inspection functions.
+Identifiers exclude the 37 keywords listed in [Keywords as names](common-mistakes.md#keywords-as-names), except that `record` is also accepted where a lowercase name is required (including parameters, labels, bindings, and value references). `die` cannot be a name, including in labels, fields, import aliases, and names after a dot. It is accepted only as a failure action of `try`, not as a standalone expression. `fn`, `pub`, `impl`, `mut`, `async`, `await`, `spawn`, and `select` remain ordinary identifiers. `as`, file-header words, built-in constraint names, and attribute names are read specially only in their own contexts. `extensible` is an ordinary identifier. The argument-free `@extensible` attribute applies to data and record declarations. Outside their defining package, patterns must cover future shapes with an unguarded variable or `_`. The argument-free `@opaque` attribute applies to public or package-public data and record declarations. It exposes the type and ordinary values while restricting constructors, record updates, representation patterns, and field accessors to the declaring module. Other modules of the same package are outside this boundary; use public construction and inspection functions.
 
 A physical line break immediately after `return` always ends the statement, even inside parentheses or before an operator on the next line. Comments and blank lines do not change this rule. For an ordinary `return`, start the required value on the same physical line (otherwise E0201). Once the value has started, ordinary multiline continuation is allowed after operators, inside parentheses or call arguments, and after `then`. A short lambda must still fit on one physical line.
 
@@ -89,13 +89,13 @@ ProofStepsAttribute = "@" "proofSteps" "(" IntLit ")" .
 EffectDecl  = "effect" UpperIdent LineList(OpSig) "end" "effect" .
 OpSig       = "function" LowerIdent [ FnTypeParams ] "(" CommaList(Param) ")" "->" Type .
 
-Type        = ( NamedTypeBase | OtherType ) [ Refinement ] .
+Type        = NamedTypeBase | OtherType | RefinedType .
 NamedTypeBase = QualUpper ( ScopeArgs | [ TypeArgs ] [ TypeValueArgs ] ) .
 OtherType   = "function" "(" CommaList(NamedType) ")" "->" Type [ Uses ]
             | "(" Type ")" .
 TypeValueArgs = "(" CommaList(TypeValueArg) ")" .
 TypeValueArg  = [ LowerIdent ":" ] Expr .
-Refinement    = "{" LowerIdent "|" Expr "}" .
+RefinedType = "refinement" "(" LowerIdent ":" Type ")" "where" Expr [ "end" "refinement" ] .
 ScopeArgs   = "[" ScopeArg { "," ScopeArg } [ "," ] "]" .
 ScopeArg    = UpperIdent | StringLit | EndpointArg .
 QualUpper   = UpperIdent { "." UpperIdent } .
@@ -155,7 +155,7 @@ Arm         = "case" Pattern { "," Pattern } [ "if" Expr ] "->" ArmBody .
 ArmBody     = Stmt { NL Stmt } .
 Lambda      = LambdaHeader ( Body "end" "lambda" | ShortBody ) .
 LambdaHeader = "lambda" "(" CommaList(LambdaParam) ")" [ "->" LambdaResult [ Uses ] ] .
-LambdaResult = ( QualUpper [ TypeArgs | ScopeArgs ] | OtherType ) [ Refinement ] .
+LambdaResult = QualUpper [ TypeArgs | ScopeArgs ] | OtherType | RefinedType .
 ShortBody   = Stmt .
 LambdaParam = LowerIdent [ ":" Type ] .
 WithExpr    = "with" WithBind { "," WithBind } "do" Body "end" "with" .

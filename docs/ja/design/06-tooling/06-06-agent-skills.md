@@ -1,6 +1,6 @@
 # Agent Skills 対応
 
-> この文書は、[英語版](../../../design/06-tooling/06-06-agent-skills.md)（`docs/design/06-tooling/06-06-agent-skills.md`）の日本語の訳である。訳の元: 英語版 `docs/design/06-tooling/06-06-agent-skills.md`（blob `6f68a99ac4a28ff0f98975cda8aafa2eb1ffe3ee`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/06-tooling/06-06-agent-skills.md)（`docs/design/06-tooling/06-06-agent-skills.md`）の日本語の訳である。訳の元: 英語版 `docs/design/06-tooling/06-06-agent-skills.md`（blob `ffb0135b54018d36b62b2a58cd344302bbfb1f8d`）。英語版を正とし、食い違うときは英語版に従う。
 
 
 ## 目的と範囲
@@ -63,7 +63,7 @@ Agent Skills の仕様（[Specification](https://agentskills.io/specification)�
 3. 参照の文書の一覧と、それぞれを読む場面。書く前にイディオム集と使用する標準モジュールの文書を読む。`references/inspection.md` は、ハーネス（harness）との連携や報告の解釈が必要なときに読むよう案内し、`references/navigation.md` は、`benitoite ide` で既存のコードを調べるか名前を変える前に読むよう案内する。`SKILL.md` は、既存のコードでの作業として、ファイルを開く前に `ide outline` と `ide doc` を使うこと、受け取る型と返す型で関数を探すのに `ide search-type` を使うこと、宣言を変える前に `ide references` を使うこと、文字列を書き換えずに `ide rename` を `--apply --expect=<previewId>` で使うこと、`main` の無いモジュールと試験のファイルに `ide diagnostics` を使うこと、E0474 と E0475 に `ide obligations` を使うこと、エフェクト（effect）の出どころを `ide effects --effect=<name>` で探すことも挙げる。
 4. 版の確認。エージェントは `benitoite --version` の版と、`SKILL.md` の前付けの版を比べる。違うときは、利用者に `benitoite skill install` を実行し直すよう伝える（[配布形態](../05-platform/05-01-distribution.md)の「互換性の方針」）。機械可読な能力は `benitoite --version=json` の `formats` で確かめ、リリース番号から推測しない。導入せずに同梱文書を読むには `benitoite skill list` と `benitoite skill show <論理名>` を使う。
 
-【決定】主な言語の規則の要約には、35 のキーワードを名前に使えないことと、非予約語・文脈で読む語の区別を含める。`die` は名前や単独の式には使えず、try の失敗時の処置（failure action）としてだけ受理すること、`extensible` は普通の識別子（identifier）であり、引数なしの属性（attribute）として data・record に使えることを明記する。語の一覧は誤り集へ案内し、生成する文法の導入にも同じ区別を記す。四つの標準失敗型の指定、外部の record の分解には包括的な分岐（branch）が必要なこと、構築・更新・getter は使えることも案内する。手書きの idioms には、構成子追加後の網羅性と実行結果の違い、record の欄の追加を互換とする保証がないこと、WIT の構造照合を緩めないことを記す。
+【決定】主な言語の規則の要約には、37 のキーワードを名前に使えないことと、非予約語・文脈で読む語の区別を含める。`die` は名前や単独の式には使えず、try の失敗時の処置（failure action）としてだけ受理すること、`extensible` は普通の識別子（identifier）であり、引数なしの属性（attribute）として data・record に使えることを明記する。語の一覧は誤り集へ案内し、生成する文法の導入にも同じ区別を記す。四つの標準失敗型の指定、外部の record の分解には包括的な分岐（branch）が必要なこと、構築・更新・getter は使えることも案内する。手書きの idioms には、構成子追加後の網羅性と実行結果の違い、record の欄の追加を互換とする保証がないこと、WIT の構造照合を緩めないことを記す。
 
 【決定】主な言語の規則の要約には、`Process.shell` に渡す文字列を POSIX の sh の範囲で書き、bash などに固有の書き方（配列、`[[ ]]` など）を使わないことを含める。あわせて、シェルの機能が要らなければ `Process.shell` より `Process.run` を使うよう指示する。`/bin/sh` の実装は OS と設定によって違う（[IO のモジュール](../03-interop/03-07-io-modules.md)の「Process」）ので、POSIX の sh の範囲に限れば、どの機械でも同じ意味になる。
 

@@ -1158,7 +1158,28 @@ Not Found
 
 ### Refinement types
 
-A *refinement type* attaches a predicate to any type: `refinement(v: Integer) where 0 <= v` is the type of integers satisfying `0 <= v`. The name after `{` is the *binder*: a lowercase name for the value being described. A refinement type can appear wherever a type can appear: in a parameter or return type, inside a type argument such as `List[refinement(v: Integer) where 0 < v]`, in a field type, and in a binding annotation. The predicate may refer to the binder, to earlier parameters of the enclosing function type, and to value arguments of an enclosing type alias. The binder must not have the same name as a parameter it would shadow; choose a different binder name in that case. A refinement type cannot, however, be written as the target type of an `implement` declaration (E0479).
+A *refinement type* attaches a predicate to any type: `refinement(v: Integer) where 0 <= v` is the type of integers satisfying `0 <= v`. Inside the parentheses after `refinement`, the name before `:` is the *binder*, a lowercase name for the value being described, and the type after `:` is the base type. The predicate follows `where`. A refinement type can appear wherever a type can appear: in a parameter or return type, inside a type argument such as `List[refinement(v: Integer) where 0 < v]`, in a field type, and in a binding annotation. The predicate may refer to the binder, to earlier parameters of the enclosing function type, and to value arguments of an enclosing type alias. The binder must not have the same name as a parameter it would shadow; choose a different binder name in that case. A refinement type cannot, however, be written as the target type of an `implement` declaration (E0479).
+
+A refinement type has two forms. In the short form, the predicate starts on the line of `where` and ends at the end of that line; it also ends before `,`, `)`, `]`, `<-`, `uses`, or `return`, so it can be written inside a parameter list or before the arrow of a binding. In the long form, `where` ends its line, the predicate follows on the next lines, and `end refinement` closes the type. A short-form predicate cannot continue on the next line (E0264); use the long form instead:
+
+```benitoite check
+type Window = refinement(xs: List[Integer]) where
+  0 < List.length(xs)
+    and List.length(xs) <= 10
+end refinement
+
+function size(xs: Window) -> refinement(n: Integer) where 0 < n and n <= 10
+  return List.length(xs)
+end function
+
+function main() -> Unit
+  bind _ <- size([1, 2, 3])
+end function
+```
+
+A refinement type can also be written in parentheses, as in `(refinement(v: Integer) where 0 < v)`, and its base can be another refinement type or a function type. When a constant's type ends with a short-form refinement type, enclose the type in parentheses or close it with `end refinement` before `=`: `const limit: (refinement(v: Integer) where 0 < v) = 10`. Without them the predicate would also read `=` and the value (E0265). In the result type of a lambda, a short-form predicate ends at `uses`, `return`, or the end of the line, so start a short body after it with `return`, as in `lambda(x: refinement(v: Integer) where 0 < v) -> refinement(r: Integer) where 0 < r return x`.
+
+`where` is not a keyword and can be used as a name elsewhere. Braces do not write refinement types: `Integer{v | 0 <= v}` is E0263, and `Integer where 0 <= v` without `refinement` is E0266.
 
 A type alias can take value arguments, and its predicate can use them:
 
@@ -1191,7 +1212,7 @@ function main() -> Unit
 end function
 ```
 
-A refined value can be used wherever its base type is expected, and wherever a weaker refinement is expected when the checker can prove the implication: an `refinement(v: Integer) where v < 10` can be passed to an `refinement(w: Integer) where w <= 10` position, and a `List[refinement(v: Integer) where 0 < v]` can be passed to a `List[Integer]` position. The reverse direction is not automatic: a plain `Integer` does not become `refinement(v: Integer) where 0 < v` without a proof or a runtime check (see [Fixing E0474 and E0475](#fixing-e0474-and-e0475) below). In invariant type-argument positions such as `Set` elements, `Map` keys, and `Reference` contents, the two types must instead be the same including the refinement; forgetting is not accepted there in either direction.
+A refined value can be used wherever its base type is expected, and wherever a weaker refinement is expected when the checker can prove the implication: a value of type `refinement(v: Integer) where v < 10` can be passed to a `refinement(w: Integer) where w <= 10` position, and a `List[refinement(v: Integer) where 0 < v]` can be passed to a `List[Integer]` position. The reverse direction is not automatic: a plain `Integer` does not become `refinement(v: Integer) where 0 < v` without a proof or a runtime check (see [Fixing E0474 and E0475](#fixing-e0474-and-e0475) below). In invariant type-argument positions such as `Set` elements, `Map` keys, and `Reference` contents, the two types must instead be the same including the refinement; forgetting is not accepted there in either direction.
 
 #### Predicates you can write
 

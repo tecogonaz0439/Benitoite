@@ -249,9 +249,9 @@ Request checking, projection, and explicit widening live in `Benitoite.Network.H
 | Public function | Type |
 |---|---|
 | `checkInteger` | `function(minimum: Integer, maximum: Integer, value: Integer) -> Result[CheckedInteger, RangeError]` |
-| `minimum` | `function(checked: CheckedInteger) -> Integer{r \| r = CheckedInteger.minimum(checked)}` |
-| `maximum` | `function(checked: CheckedInteger) -> Integer{r \| r = CheckedInteger.maximum(checked)}` |
-| `value` | `function(checked: CheckedInteger) -> Integer{r \| r = CheckedInteger.value(checked)}` |
+| `minimum` | `function(checked: CheckedInteger) -> refinement(r: Integer) where r = CheckedInteger.minimum(checked)` |
+| `maximum` | `function(checked: CheckedInteger) -> refinement(r: Integer) where r = CheckedInteger.maximum(checked)` |
+| `value` | `function(checked: CheckedInteger) -> refinement(r: Integer) where r = CheckedInteger.value(checked)` |
 
 `checkInteger` returns `RangeError.InvalidBounds(minimum, maximum)` if `minimum > maximum`. If endpoints are not inverted and `value < minimum` or `value > maximum`, it returns `RangeError.OutOfRange(minimum, maximum, value)`. Otherwise it returns `Ok` holding a `CheckedInteger` preserving the three inputs as given, and each projection returns the corresponding input. On the success path, the record constructed from the three inputs that passed comparison is checked for its field refinement via `Refinement.check` with an explicit result type, and its `Result.Ok` value is wrapped and returned; if that check fails, the same `OutOfRange` is returned. `RangeError` is a closed public `data` type with these two constructors; its handwritten `Show` displays the constructor name and all inputs, such as `InvalidBounds(10, 0)` and `OutOfRange(0, 10, 11)`.
 
@@ -278,15 +278,15 @@ Even when constant arguments are inverted or out of range, ordinary `Result.Erro
 | Public function | Type |
 |---|---|
 | `checkLength` | `function[T](minimum: Integer, maximum: Integer, values: List[T]) -> Result[CheckedLength[T], LengthError]` |
-| `lengthMinimum` | `function[T](checked: CheckedLength[T]) -> Integer{r \| r = CheckedLength.minimum(checked)}` |
-| `lengthMaximum` | `function[T](checked: CheckedLength[T]) -> Integer{r \| r = CheckedLength.maximum(checked)}` |
-| `checkedLength` | `function[T](checked: CheckedLength[T]) -> Integer{r \| r = CheckedLength.length(checked) and r = List.length(CheckedLength.values(checked)) and CheckedLength.minimum(checked) <= r and r <= CheckedLength.maximum(checked)}` |
-| `lengthValues` | `function[T](checked: CheckedLength[T]) -> List[T]{r \| List.length(r) = CheckedLength.length(checked) and CheckedLength.minimum(checked) <= List.length(r) and List.length(r) <= CheckedLength.maximum(checked)}` |
+| `lengthMinimum` | `function[T](checked: CheckedLength[T]) -> refinement(r: Integer) where r = CheckedLength.minimum(checked)` |
+| `lengthMaximum` | `function[T](checked: CheckedLength[T]) -> refinement(r: Integer) where r = CheckedLength.maximum(checked)` |
+| `checkedLength` | `function[T](checked: CheckedLength[T]) -> refinement(r: Integer) where r = CheckedLength.length(checked) and r = List.length(CheckedLength.values(checked)) and CheckedLength.minimum(checked) <= r and r <= CheckedLength.maximum(checked)` |
+| `lengthValues` | `function[T](checked: CheckedLength[T]) -> refinement(r: List[T]) where List.length(r) = CheckedLength.length(checked) and CheckedLength.minimum(checked) <= List.length(r) and List.length(r) <= CheckedLength.maximum(checked)` |
 | `checkIndex` | `function[T](index: Integer, values: List[T]) -> Result[CheckedIndex[T], IndexError]` |
-| `indexValue` | `function[T](checked: CheckedIndex[T]) -> Integer{r \| r = CheckedIndex.index(checked) and 0 <= r and r < List.length(CheckedIndex.values(checked))}` |
-| `indexValues` | `function[T](checked: CheckedIndex[T]) -> List[T]{r \| List.length(r) = List.length(CheckedIndex.values(checked))}` |
+| `indexValue` | `function[T](checked: CheckedIndex[T]) -> refinement(r: Integer) where r = CheckedIndex.index(checked) and 0 <= r and r < List.length(CheckedIndex.values(checked))` |
+| `indexValues` | `function[T](checked: CheckedIndex[T]) -> refinement(r: List[T]) where List.length(r) = List.length(CheckedIndex.values(checked))` |
 | `get` | `function[T](checked: CheckedIndex[T]) -> T` |
-| `getFrom` | `function[T, U](checked: CheckedIndex[T], ys: List[U]{v \| List.length(v) = List.length(CheckedIndex.values(checked))}) -> U` |
+| `getFrom` | `function[T, U](checked: CheckedIndex[T], ys: refinement(v: List[U]) where List.length(v) = List.length(CheckedIndex.values(checked))) -> U` |
 
 `checkLength` checks negative `minimum` or `maximum < minimum` first, returning `LengthError.InvalidBounds(minimum, maximum)`. Next, if actual length lies outside the closed interval, it returns `LengthError.OutOfRange(minimum, maximum, length)`; otherwise it stores the four fields (endpoints, actual length, and target). `minimum = maximum` checks exact length, and `minimum = maximum = 0` accepts an empty `List`. `lengthMinimum`, `lengthMaximum`, `checkedLength`, and `lengthValues` return the stored lower bound, upper bound, actual length, and target, respectively.
 
@@ -309,10 +309,10 @@ The implemented `List` length limit `MAX_LIST_LEN = 16,777,216` is at most the m
 | Public function | Type |
 |---|---|
 | `fromList` | `function[T](values: List[T]) -> Result[NonEmptyList[T], EmptyListError]` |
-| `toList` | `function[T](value: NonEmptyList[T]) -> List[T]{r \| 0 < List.length(r) and List.length(r) = List.length(value)}` |
+| `toList` | `function[T](value: NonEmptyList[T]) -> refinement(r: List[T]) where 0 < List.length(r) and List.length(r) = List.length(value)` |
 | `head` | `function[T](value: NonEmptyList[T]) -> T` |
-| `tail` | `function[T](value: NonEmptyList[T]) -> List[T]{r \| List.length(r) = List.length(value) - 1}` |
-| `map` | `function[T, U, effect E](value: NonEmptyList[T], f: function(value: T) -> U uses E) -> List[U]{r \| 0 < List.length(r) and List.length(r) = List.length(value)} uses E` |
+| `tail` | `function[T](value: NonEmptyList[T]) -> refinement(r: List[T]) where List.length(r) = List.length(value) - 1` |
+| `map` | `function[T, U, effect E](value: NonEmptyList[T], f: function(value: T) -> U uses E) -> refinement(r: List[U]) where 0 < List.length(r) and List.length(r) = List.length(value) uses E` |
 
 `fromList` returns public `data` `EmptyListError.EmptyList` for an empty `List` and the same `List` as the success value if non-empty. Ordinary `Trait.Show` for `EmptyListError` returns `EmptyList`. Constant empty lists also return `Result.Error`. `toList` returns the same `List`, `head` returns the first element without wrapping in `Option`, and `tail` may be empty. All of these are pure. `head`'s body has only a single arm with list pattern `[first, ..rest]` and passes exhaustiveness checking via the parameter's non-empty refinement.
 
@@ -474,7 +474,7 @@ Position and length functions (`byteLength`, `byteSlice`, `characterCount`, `cha
 | `String.replace(s, old, new)` | `function(s: String, old: String, new: String) -> String` | Replaces all non-overlapping occurrences of `old` in `s` from the start with `new`; returns `s` if `old` is empty | Built-in |
 | `String.repeat(s, n)` | `function(s: String, n: Integer) -> String` | Concatenates `s` `n` times; empty string if `n` ≤ 0 | Built-in |
 | `String.characters(s)` | `function(s: String) -> List[Character]` | List of scalar values of `s` in order | Built-in |
-| `String.fromCharacters(cs)` | `function(cs: List[Character]) -> String{r \| String.characterCount(r) = List.length(cs)}` | String concatenating characters of `cs` in order; character count equals length of `cs` | Built-in |
+| `String.fromCharacters(cs)` | `function(cs: List[Character]) -> refinement(r: String) where String.characterCount(r) = List.length(cs)` | String concatenating characters of `cs` in order; character count equals length of `cs` | Built-in |
 | `String.toUppercase(s)` | `function(s: String) -> String` | String concatenating `Character.toUppercase` of each character in `s` | Built-in |
 | `String.toLowercase(s)` | `function(s: String) -> String` | Lowercase string of `s`; word-final Greek sigma becomes `ς` | Built-in |
 | `String.charactersIn(text, minimum, maximum)` | `function(text: String, minimum: Character, maximum: Character) -> Boolean` | Whether every scalar value in `text` is ≥ `minimum` and ≤ `maximum` in scalar value order; `true` for empty string; `false` for non-empty strings if `minimum > maximum` | Built-in |
@@ -498,28 +498,28 @@ Position and length functions (`byteLength`, `byteSlice`, `characterCount`, `cha
 
 | Function | Type | Value | Complexity | Implementation |
 |---|---|---|---|---|
-| `List.length(xs)` | `function[T](xs: List[T]) -> Integer{r \| r = List.length(xs)}` | Number of elements | O(1) | Built-in |
-| `List.isEmpty(xs)` | `function[T](xs: List[T]) -> Boolean{r \| (r = true and List.length(xs) = 0) or (not (r = true) and not (List.length(xs) = 0))}` | Whether empty | O(1) | Built-in |
+| `List.length(xs)` | `function[T](xs: List[T]) -> refinement(r: Integer) where r = List.length(xs)` | Number of elements | O(1) | Built-in |
+| `List.isEmpty(xs)` | `function[T](xs: List[T]) -> refinement(r: Boolean) where (r = true and List.length(xs) = 0) or (not (r = true) and not (List.length(xs) = 0))` | Whether empty | O(1) | Built-in |
 | `List.head(xs)` | `function[T](xs: List[T]) -> Option[T]` | First element; `Option.None` if empty | O(log n) | Built-in |
 | `List.tail(xs)` | `function[T](xs: List[T]) -> Option[List[T]]` | List without the first element; `Option.None` if empty | O(log n) | Built-in |
 | `List.get(xs, i)` | `function[T](xs: List[T], i: Integer) -> Option[T]` | Element at position `i` (0-based); `Option.None` if `i` is out of range | O(log n) | Built-in |
-| `List.prepend(xs, x)` | `function[T](xs: List[T], x: T) -> List[T]{r \| List.length(r) = List.length(xs) + 1}` | List with `x` added at the start | O(log n) | Built-in |
-| `List.append(xs, x)` | `function[T](xs: List[T], x: T) -> List[T]{r \| List.length(r) = List.length(xs) + 1}` | List with `x` added at the end | O(log n) | Built-in |
-| `List.concatenate(xs, ys)` | `function[T](xs: List[T], ys: List[T]) -> List[T]{r \| List.length(r) = List.length(xs) + List.length(ys)}` | List with `ys` following `xs` | O(log n) | Built-in |
-| `List.reverse(xs)` | `function[T](xs: List[T]) -> List[T]{r \| List.length(r) = List.length(xs)}` | List in reverse order | O(n) | Built-in |
+| `List.prepend(xs, x)` | `function[T](xs: List[T], x: T) -> refinement(r: List[T]) where List.length(r) = List.length(xs) + 1` | List with `x` added at the start | O(log n) | Built-in |
+| `List.append(xs, x)` | `function[T](xs: List[T], x: T) -> refinement(r: List[T]) where List.length(r) = List.length(xs) + 1` | List with `x` added at the end | O(log n) | Built-in |
+| `List.concatenate(xs, ys)` | `function[T](xs: List[T], ys: List[T]) -> refinement(r: List[T]) where List.length(r) = List.length(xs) + List.length(ys)` | List with `ys` following `xs` | O(log n) | Built-in |
+| `List.reverse(xs)` | `function[T](xs: List[T]) -> refinement(r: List[T]) where List.length(r) = List.length(xs)` | List in reverse order | O(n) | Built-in |
 | `List.take(xs, n)` | `function[T](xs: List[T], n: Integer) -> List[T]` | First `n` elements; `[]` if `n` ≤ 0, `xs` if `n` ≥ length | O(log n) | Built-in |
 | `List.drop(xs, n)` | `function[T](xs: List[T], n: Integer) -> List[T]` | List without the first `n` elements; `xs` if `n` ≤ 0, `[]` if `n` ≥ length | O(log n) | Built-in |
 | `List.range(start, stop)` | `function(start: Integer, stop: Integer) -> List[Integer]` | List of integers ≥ `start` and < `stop` in ascending order; `[]` if `stop` ≤ `start` | O(stop − start) | Built-in |
 | `List.contains(xs, x)` | `function[T: equality](xs: List[T], x: T) -> Boolean` | Whether any element equals `x` under `=` | O(n) | Built-in |
 | `List.sort(xs)` | `function[T: ordered](xs: List[T]) -> List[T]` | List sorted in ascending order (below) | O(n log n) | Built-in |
-| `List.map(xs, f)` | `function[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> List[U]{r \| List.length(r) = List.length(xs)} uses E` | List of results of applying `f` to each element | O(n log n) | Source |
-| `List.filter(xs, p)` | `function[T, effect E](xs: List[T], p: function(value: T) -> Boolean uses E) -> List[T]{r \| List.length(r) <= List.length(xs)} uses E` | List of elements for which `p` returns `true`, preserving order | O(n log n) | Source |
+| `List.map(xs, f)` | `function[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> refinement(r: List[U]) where List.length(r) = List.length(xs) uses E` | List of results of applying `f` to each element | O(n log n) | Source |
+| `List.filter(xs, p)` | `function[T, effect E](xs: List[T], p: function(value: T) -> Boolean uses E) -> refinement(r: List[T]) where List.length(r) <= List.length(xs) uses E` | List of elements for which `p` returns `true`, preserving order | O(n log n) | Source |
 | `List.fold(xs, initial, f)` | `function[T, A, effect E](xs: List[T], initial: A, f: function(acc: A, value: T) -> A uses E) -> A uses E` | Value folded from `initial` using `f(acc: acc, value: x)` from first element onward | O(n) | Source |
 | `List.forEach(xs, f)` | `function[T, effect E](xs: List[T], f: function(value: T) -> Unit uses E) -> Unit uses E` | Applies `f` to each element | O(n) | Source |
 | `List.any(xs, p)` | `function[T, effect E](xs: List[T], p: function(value: T) -> Boolean uses E) -> Boolean uses E` | Whether `p` returns `true` for any element | O(n) | Source |
 | `List.all(xs, p)` | `function[T, effect E](xs: List[T], p: function(value: T) -> Boolean uses E) -> Boolean uses E` | Whether `p` returns `true` for all elements; `true` if empty | O(n) | Source |
 | `List.find(xs, p)` | `function[T, effect E](xs: List[T], p: function(value: T) -> Boolean uses E) -> Option[T] uses E` | First element for which `p` returns `true` | O(n) | Source |
-| `List.at(xs, i)` | `function[T](xs: List[T], i: Integer{k \| 0 <= k and k < List.length(xs)}) -> T` | Element at position `i` (0-based); accepts only calls where type checking proves `i` is in range | O(log n) | Source |
+| `List.at(xs, i)` | `function[T](xs: List[T], i: refinement(k: Integer) where 0 <= k and k < List.length(xs)) -> T` | Element at position `i` (0-based); accepts only calls where type checking proves `i` is in range | O(log n) | Source |
 
 In complexities, `n` is the length of `xs` (for `List.concatenate`, the sum of the lengths of the two lists). The logarithm base of O(log n) is the tree branching factor (32), making it a small constant for practical lengths. Complexities for functions taking functions count each invocation of the passed function as 1.
 
@@ -607,28 +607,28 @@ All `Result` functions are defined in standard library source, following the sam
 | Function | Type | Value | Complexity |
 |---|---|---|---|
 | `Map.empty()` | `function[K: key, V]() -> Map[K, V]` | Empty map | O(1) |
-| `Map.fromList(pairs)` | `function[K: key, V](pairs: List[Pair[K, V]]) -> Map[K, V]{r \| Map.size(r) <= List.length(pairs)}` | Map built by inserting pairs in order; on duplicate keys, the later pair's value wins | O(n log n) |
-| `Map.toList(m)` | `function[K: key, V](m: Map[K, V]) -> List[Pair[K, V]]{r \| List.length(r) = Map.size(m)}` | List of pairs in key order | O(n) |
+| `Map.fromList(pairs)` | `function[K: key, V](pairs: List[Pair[K, V]]) -> refinement(r: Map[K, V]) where Map.size(r) <= List.length(pairs)` | Map built by inserting pairs in order; on duplicate keys, the later pair's value wins | O(n log n) |
+| `Map.toList(m)` | `function[K: key, V](m: Map[K, V]) -> refinement(r: List[Pair[K, V]]) where List.length(r) = Map.size(m)` | List of pairs in key order | O(n) |
 | `Map.get(m, k)` | `function[K: key, V](m: Map[K, V], k: K) -> Option[V]` | Value for `k`, or `Option.None` if absent | O(log n) |
-| `Map.set(m, k, value)` | `function[K: key, V](m: Map[K, V], k: K, value: V) -> Map[K, V]{r \| Map.size(r) = Map.size(m) or Map.size(r) = Map.size(m) + 1}` | Map with `k` mapped to `value` | O(log n) |
-| `Map.remove(m, k)` | `function[K: key, V](m: Map[K, V], k: K) -> Map[K, V]{r \| Map.size(r) = Map.size(m) or Map.size(r) = Map.size(m) - 1}` | Map with `k` removed; equal to `m` if `k` is absent | O(log n) |
+| `Map.set(m, k, value)` | `function[K: key, V](m: Map[K, V], k: K, value: V) -> refinement(r: Map[K, V]) where Map.size(r) = Map.size(m) or Map.size(r) = Map.size(m) + 1` | Map with `k` mapped to `value` | O(log n) |
+| `Map.remove(m, k)` | `function[K: key, V](m: Map[K, V], k: K) -> refinement(r: Map[K, V]) where Map.size(r) = Map.size(m) or Map.size(r) = Map.size(m) - 1` | Map with `k` removed; equal to `m` if `k` is absent | O(log n) |
 | `Map.contains(m, k)` | `function[K: key, V](m: Map[K, V], k: K) -> Boolean` | Whether `k` is present | O(log n) |
-| `Map.size(m)` | `function[K: key, V](m: Map[K, V]) -> Integer{r \| r = Map.size(m)}` | Number of pairs | O(1) |
-| `Map.keys(m)` | `function[K: key, V](m: Map[K, V]) -> List[K]{r \| List.length(r) = Map.size(m)}` | List of keys in key order | O(n) |
-| `Map.values(m)` | `function[K: key, V](m: Map[K, V]) -> List[V]{r \| List.length(r) = Map.size(m)}` | List of values in key order | O(n) |
+| `Map.size(m)` | `function[K: key, V](m: Map[K, V]) -> refinement(r: Integer) where r = Map.size(m)` | Number of pairs | O(1) |
+| `Map.keys(m)` | `function[K: key, V](m: Map[K, V]) -> refinement(r: List[K]) where List.length(r) = Map.size(m)` | List of keys in key order | O(n) |
+| `Map.values(m)` | `function[K: key, V](m: Map[K, V]) -> refinement(r: List[V]) where List.length(r) = Map.size(m)` | List of values in key order | O(n) |
 
 | Function | Type | Value | Complexity |
 |---|---|---|---|
 | `Set.empty()` | `function[T: key]() -> Set[T]` | Empty set | O(1) |
-| `Set.fromList(xs)` | `function[T: key](xs: List[T]) -> Set[T]{r \| Set.size(r) <= List.length(xs)}` | Set of elements of `xs` | O(n log n) |
-| `Set.toList(s)` | `function[T: key](s: Set[T]) -> List[T]{r \| List.length(r) = Set.size(s)}` | List of elements in key order | O(n) |
+| `Set.fromList(xs)` | `function[T: key](xs: List[T]) -> refinement(r: Set[T]) where Set.size(r) <= List.length(xs)` | Set of elements of `xs` | O(n log n) |
+| `Set.toList(s)` | `function[T: key](s: Set[T]) -> refinement(r: List[T]) where List.length(r) = Set.size(s)` | List of elements in key order | O(n) |
 | `Set.contains(s, x)` | `function[T: key](s: Set[T], x: T) -> Boolean` | Whether `x` is present | O(log n) |
-| `Set.add(s, x)` | `function[T: key](s: Set[T], x: T) -> Set[T]{r \| Set.size(r) = Set.size(s) or Set.size(r) = Set.size(s) + 1}` | Set with `x` added | O(log n) |
-| `Set.remove(s, x)` | `function[T: key](s: Set[T], x: T) -> Set[T]{r \| Set.size(r) = Set.size(s) or Set.size(r) = Set.size(s) - 1}` | Set with `x` removed | O(log n) |
-| `Set.size(s)` | `function[T: key](s: Set[T]) -> Integer{r \| r = Set.size(s)}` | Number of elements | O(1) |
-| `Set.union(a, b)` | `function[T: key](a: Set[T], b: Set[T]) -> Set[T]{r \| Set.size(a) <= Set.size(r) and (Set.size(b) <= Set.size(r) and Set.size(r) <= Set.size(a) + Set.size(b))}` | Union | O(m log(n/m + 1)), where `m` and `n` are the smaller and larger element counts |
-| `Set.intersection(a, b)` | `function[T: key](a: Set[T], b: Set[T]) -> Set[T]{r \| Set.size(r) <= Set.size(a) and Set.size(r) <= Set.size(b)}` | Intersection | Same as above |
-| `Set.difference(a, b)` | `function[T: key](a: Set[T], b: Set[T]) -> Set[T]{r \| Set.size(r) <= Set.size(a)}` | Difference | Same as above |
+| `Set.add(s, x)` | `function[T: key](s: Set[T], x: T) -> refinement(r: Set[T]) where Set.size(r) = Set.size(s) or Set.size(r) = Set.size(s) + 1` | Set with `x` added | O(log n) |
+| `Set.remove(s, x)` | `function[T: key](s: Set[T], x: T) -> refinement(r: Set[T]) where Set.size(r) = Set.size(s) or Set.size(r) = Set.size(s) - 1` | Set with `x` removed | O(log n) |
+| `Set.size(s)` | `function[T: key](s: Set[T]) -> refinement(r: Integer) where r = Set.size(s)` | Number of elements | O(1) |
+| `Set.union(a, b)` | `function[T: key](a: Set[T], b: Set[T]) -> refinement(r: Set[T]) where Set.size(a) <= Set.size(r) and (Set.size(b) <= Set.size(r) and Set.size(r) <= Set.size(a) + Set.size(b))` | Union | O(m log(n/m + 1)), where `m` and `n` are the smaller and larger element counts |
+| `Set.intersection(a, b)` | `function[T: key](a: Set[T], b: Set[T]) -> refinement(r: Set[T]) where Set.size(r) <= Set.size(a) and Set.size(r) <= Set.size(b)` | Intersection | Same as above |
+| `Set.difference(a, b)` | `function[T: key](a: Set[T], b: Set[T]) -> refinement(r: Set[T]) where Set.size(r) <= Set.size(a)` | Difference | Same as above |
 
 Refined result types in the tables express relationships between result sizes and argument sizes/lengths that callers can use as facts. `Set.union`'s result refinement is written as a right-associated conjunction. Rationale: Matches the nesting shape of the formalization's standard signature so predicates translated by type checking agree in structure. `key` in the table types is the built-in constraint requiring `K` and `T` to be key types; users can also write it in function types, enabling generic functions using `Map` and `Set` (such as `function countBy[T, K: key](xs: List[T], f: function(value: T) -> K) -> Map[K, Integer]`; [Type system](../01-spec/01-06-type-system.md)).
 
@@ -636,12 +636,12 @@ Refined result types in the tables express relationships between result sizes an
 
 | Function | Type | Value | Complexity |
 |---|---|---|---|
-| `Map.map(m, f)` | `function[K: key, V, U, effect E](m: Map[K, V], f: function(key: K, value: V) -> U uses E) -> Map[K, U]{r \| Map.size(r) = Map.size(m)} uses E` | Map replacing each pair's value with `f(key: k, value: v)`, keeping keys unchanged | O(n) |
-| `Map.filter(m, p)` | `function[K: key, V, effect E](m: Map[K, V], p: function(key: K, value: V) -> Boolean uses E) -> Map[K, V]{r \| Map.size(r) <= Map.size(m)} uses E` | Map of only pairs for which `p(key: k, value: v)` returns `true` | O(n) |
+| `Map.map(m, f)` | `function[K: key, V, U, effect E](m: Map[K, V], f: function(key: K, value: V) -> U uses E) -> refinement(r: Map[K, U]) where Map.size(r) = Map.size(m) uses E` | Map replacing each pair's value with `f(key: k, value: v)`, keeping keys unchanged | O(n) |
+| `Map.filter(m, p)` | `function[K: key, V, effect E](m: Map[K, V], p: function(key: K, value: V) -> Boolean uses E) -> refinement(r: Map[K, V]) where Map.size(r) <= Map.size(m) uses E` | Map of only pairs for which `p(key: k, value: v)` returns `true` | O(n) |
 | `Map.fold(m, initial, f)` | `function[K: key, V, A, effect E](m: Map[K, V], initial: A, f: function(acc: A, key: K, value: V) -> A uses E) -> A uses E` | Value folded from `initial` in key order using `f(acc: acc, key: k, value: v)` | O(n) |
 | `Map.forEach(m, f)` | `function[K: key, V, effect E](m: Map[K, V], f: function(key: K, value: V) -> Unit uses E) -> Unit uses E` | Applies `f` to each pair | O(n) |
-| `Set.map(s, f)` | `function[T: key, U: key, effect E](s: Set[T], f: function(value: T) -> U uses E) -> Set[U]{r \| Set.size(r) <= Set.size(s)} uses E` | Set of results of applying `f` to each element; equal results deduplicate | O(n log n) |
-| `Set.filter(s, p)` | `function[T: key, effect E](s: Set[T], p: function(value: T) -> Boolean uses E) -> Set[T]{r \| Set.size(r) <= Set.size(s)} uses E` | Set of only elements for which `p` returns `true` | O(n) |
+| `Set.map(s, f)` | `function[T: key, U: key, effect E](s: Set[T], f: function(value: T) -> U uses E) -> refinement(r: Set[U]) where Set.size(r) <= Set.size(s) uses E` | Set of results of applying `f` to each element; equal results deduplicate | O(n log n) |
+| `Set.filter(s, p)` | `function[T: key, effect E](s: Set[T], p: function(value: T) -> Boolean uses E) -> refinement(r: Set[T]) where Set.size(r) <= Set.size(s) uses E` | Set of only elements for which `p` returns `true` | O(n) |
 | `Set.fold(s, initial, f)` | `function[T: key, A, effect E](s: Set[T], initial: A, f: function(acc: A, value: T) -> A uses E) -> A uses E` | Value folded from `initial` in key order using `f(acc: acc, value: x)` | O(n) |
 | `Set.forEach(s, f)` | `function[T: key, effect E](s: Set[T], f: function(value: T) -> Unit uses E) -> Unit uses E` | Applies `f` to each element | O(n) |
 
@@ -667,14 +667,14 @@ Refined result types in the tables express relationships between result sizes an
 | Function | Type | Value | Complexity |
 |---|---|---|---|
 | `Bytes.empty()` | `function() -> Bytes` | Empty byte sequence | O(1) |
-| `Bytes.fromList(bs)` | `function(bs: List[Byte]) -> Bytes{r \| Bytes.length(r) = List.length(bs)}` | Byte sequence from `bs` in order | O(n) |
+| `Bytes.fromList(bs)` | `function(bs: List[Byte]) -> refinement(r: Bytes) where Bytes.length(r) = List.length(bs)` | Byte sequence from `bs` in order | O(n) |
 | `Bytes.fromIntegers(ns)` | `function(ns: List[Integer]) -> Option[Bytes]` | Byte sequence converting each value in `ns` to `Byte`; `Option.None` if any value is outside 0–255 | O(n) |
 | `Bytes.fromHex(s)` | `function(s: String) -> Option[Bytes]` | Byte sequence parsed from 2 hex digits per byte; `Option.None` if rules below are not met | O(n) |
 | `Bytes.fromBinary(s)` | `function(s: String) -> Option[Bytes]` | Byte sequence parsed from 8 binary digits per byte; `Option.None` if rules below are not met | O(n) |
-| `Bytes.toList(b)` | `function(b: Bytes) -> List[Byte]{r \| List.length(r) = Bytes.length(b)}` | List of elements | O(n) |
+| `Bytes.toList(b)` | `function(b: Bytes) -> refinement(r: List[Byte]) where List.length(r) = Bytes.length(b)` | List of elements | O(n) |
 | `Bytes.toHex(b)` | `function(b: Bytes) -> String` | String of 2 lowercase hex digits per byte with no separators | O(n) |
 | `Bytes.toBinary(b)` | `function(b: Bytes) -> String` | String of 8 binary digits per byte with no separators | O(n) |
-| `Bytes.length(b)` | `function(b: Bytes) -> Integer{r \| r = Bytes.length(b)}` | Byte count | O(1) |
+| `Bytes.length(b)` | `function(b: Bytes) -> refinement(r: Integer) where r = Bytes.length(b)` | Byte count | O(1) |
 | `Bytes.get(b, i)` | `function(b: Bytes, i: Integer) -> Option[Byte]` | Byte at position `i` | O(1) |
 | `Bytes.slice(b, start, stop)` | `function(b: Bytes, start: Integer, stop: Integer) -> Option[Bytes]` | Byte sequence from `start` up to (excluding) `stop` | O(n) |
 | `Bytes.concatenate(a, b)` | `function(a: Bytes, b: Bytes) -> Bytes` | Byte sequence with `b` following `a` | O(n) |

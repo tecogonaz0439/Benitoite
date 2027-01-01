@@ -1,6 +1,6 @@
 # Benitoite の定番の書き方
 
-> この文書は、[英語版](../../../../crates/benitoite-cli/skill/references/idioms.md)（`crates/benitoite-cli/skill/references/idioms.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/references/idioms.md`（blob `7c71db6cd9dabe3a998b7ed628bf89cb822c94fa`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../../../crates/benitoite-cli/skill/references/idioms.md)（`crates/benitoite-cli/skill/references/idioms.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/references/idioms.md`（blob `0b67350408fa0083866522d91ee4b316cc7538de`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 <!--
 このファイルのコードの例の検査の方法（tests/skill_examples.rs）:

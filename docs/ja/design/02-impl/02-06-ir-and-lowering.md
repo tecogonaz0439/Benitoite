@@ -1,6 +1,6 @@
 # 中間表現と脱糖
 
-> この文書は、[英語版](../../../design/02-impl/02-06-ir-and-lowering.md)（`docs/design/02-impl/02-06-ir-and-lowering.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-06-ir-and-lowering.md`（blob `a7f7252dade18836e73ecb1fc9537ef08fbbca1d`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/02-impl/02-06-ir-and-lowering.md)（`docs/design/02-impl/02-06-ir-and-lowering.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-06-ir-and-lowering.md`（blob `ff7006061840221b2838fad9c561956be9c08e38`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 

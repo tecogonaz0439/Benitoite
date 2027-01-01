@@ -1,6 +1,6 @@
 # テキストとデータの処理
 
-> この文書は、[英語版](../../../design/03-interop/03-08-text-and-data.md)（`docs/design/03-interop/03-08-text-and-data.md`）の日本語の訳である。訳の元: 英語版 `docs/design/03-interop/03-08-text-and-data.md`（blob `1eac25a2f9a9e2585a6903ff9eeecb34eaf762fc`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/03-interop/03-08-text-and-data.md)（`docs/design/03-interop/03-08-text-and-data.md`）の日本語の訳である。訳の元: 英語版 `docs/design/03-interop/03-08-text-and-data.md`（blob `18b058d0ed282ca18cfde690f29db456dfe6c63a`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 

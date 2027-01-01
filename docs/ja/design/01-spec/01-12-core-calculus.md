@@ -1,6 +1,6 @@
 # コア計算と脱糖
 
-> この文書は、[英語版](../../../design/01-spec/01-12-core-calculus.md)（`docs/design/01-spec/01-12-core-calculus.md`）の日本語の訳である。訳の元: 英語版 `docs/design/01-spec/01-12-core-calculus.md`（blob `ace696faf24d1ce165689b815885eea4ef731020`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/01-spec/01-12-core-calculus.md)（`docs/design/01-spec/01-12-core-calculus.md`）の日本語の訳である。訳の元: 英語版 `docs/design/01-spec/01-12-core-calculus.md`（blob `e5c9ede2433bd6e2c463b747126d5a1ecbb3c045`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 

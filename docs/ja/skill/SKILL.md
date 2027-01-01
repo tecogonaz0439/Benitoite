@@ -1,6 +1,6 @@
 # Benitoite
 
-> この文書は、[英語版](../../../crates/benitoite-cli/skill/SKILL.md)（`crates/benitoite-cli/skill/SKILL.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/SKILL.md`（blob `ec08a172ad5e9d09f0260df617835524667d5413`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../../crates/benitoite-cli/skill/SKILL.md)（`crates/benitoite-cli/skill/SKILL.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/SKILL.md`（blob `39649ffd0e0e6524b26e26a0d9a35442aaf19fca`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 原文の前付けを次に示す。この訳では説明用の `text` ブロックであり、実際の YAML frontmatter ではない。`{{benitoite-version}}` は英語の Skill を取得・インストールするときに置換するための印であり、この説明の写しには残す。
 
@@ -114,7 +114,7 @@ Benitoite は、静的に型付けされる関数型のスクリプト言語で�
 
 ## ほかの言語と異なる言語の規則
 
-- キーワードは 36 語ある。[キーワードを名前に使う](references/common-mistakes.md#キーワードを名前に使う)を参照する。`block` は予約語であり、引数のラベル、フィールド、取り込みの別名、ドットの後の名前にも使えない（E0216）。`record` は、引数、引数のラベル、束縛、値の参照など、小文字の名前を要する位置でも使える。宣言の位置では引き続きレコードの宣言を始める。`die` は予約語であり、ラベル、フィールド、取り込みの別名、ドットの後の名前を含め、名前に使えない。`try value or die` と `try value or die(message)` の中でだけ受理し、説明は純粋な String、Result のエラーには Show の制約、エフェクトには Process.Exit を要する。単独の `die` は拒否する。`fn`、`pub`、`impl`、`mut`、`async`、`await`、`spawn`、`select` は通常の名前のままであり、構文の略記ではない。宣言には `function`、`public`、`implement`、無名関数には `lambda` を使う。`as`、ファイルのヘッダの語、属性名は、それぞれの文脈でだけ特別な意味を持つ。`extensible` は通常の名前である。引数のない属性 `@extensible` は、データ型とレコードの宣言に使える。定義したパッケージの外では、ガードのない変数か `_` のパターンで将来の形も覆う必要がある。
+- キーワードは 37 語ある。[キーワードを名前に使う](references/common-mistakes.md#キーワードを名前に使う)を参照する。`block` は予約語であり、引数のラベル、フィールド、取り込みの別名、ドットの後の名前にも使えない（E0216）。`record` は、引数、引数のラベル、束縛、値の参照など、小文字の名前を要する位置でも使える。宣言の位置では引き続きレコードの宣言を始める。`die` は予約語であり、ラベル、フィールド、取り込みの別名、ドットの後の名前を含め、名前に使えない。`try value or die` と `try value or die(message)` の中でだけ受理し、説明は純粋な String、Result のエラーには Show の制約、エフェクトには Process.Exit を要する。単独の `die` は拒否する。`fn`、`pub`、`impl`、`mut`、`async`、`await`、`spawn`、`select` は通常の名前のままであり、構文の略記ではない。宣言には `function`、`public`、`implement`、無名関数には `lambda` を使う。`as`、`where`、ファイルのヘッダの語、属性名は、それぞれの文脈でだけ特別な意味を持つ。`extensible` は通常の名前である。引数のない属性 `@extensible` は、データ型とレコードの宣言に使える。定義したパッケージの外では、ガードのない変数か `_` のパターンで将来の形も覆う必要がある。
 - 短いラムダを除き、ブロックは `end` とキーワードで終わる: `end function`、`end if`、`end match`、`end lambda`、`end data`、`end record`、`end handle`、`end with`、`end block`。波括弧も字下げの規則もない。
 - 局所の名前は、`let` ではなく `bind x <- e` で束縛する。`shadow x <- e` は既に見えている局所名を隠せるが、推奨しない。意図的な隠蔽でも、新しい値の意味を表す別の名前を使う。名前に再代入はできない。
 - 関数は `function name(a: Type, b: Type) -> ReturnType uses Effect1, Effect2` ... `end function` と書く。戻り値の型は `:` ではなく必ず `->` の後に書く。値は `return` で返す。値は `return` と同じ物理行で書き始める。直後の改行は、括弧の中でも文を終え、誤り（E0201）になる。値を書き始めた後は、通常の複数行の継続（演算子、括弧、呼び出しの引数、`then`）を使える。短いラムダは、一つの物理行に収める必要がある。
@@ -156,6 +156,8 @@ Benitoite は、静的に型付けされる関数型のスクリプト言語で�
 ## 篩型
 
 篩型（refinement type）は、型に述語を付ける。`refinement(v: Integer) where 0 <= v`・`List[refinement(v: Integer) where 0 < v]` などである。束縛名は説明する値を指し、パラメータ（parameter）・戻り値・欄・型引数・注釈の位置に現れる（ただし `implement` 宣言の対象には書けない）。後のパラメータと結果は前のパラメータを参照でき、型の別名（type alias）はその述語で使う値引数を取れる（`type Bounded(n: Integer) = refinement(i: Integer) where 0 <= i and i < n`）。完全な規則と例は、言語リファレンスの[篩型](https://github.com/tecogonaz0439/Benitoite/blob/v0.0.15/docs/reference/benitoite.md#refinement-types)を読む。
+
+短い形では、述語を `where` の行で始め、その行の終わりか、`,`・`)`・`]`・`<-`・`uses`・`return` の前で終える。述語を複数の行に書くときは、`where` で行を終え、`end refinement` で型を閉じる（長い形）。短い形の述語を次の行へ続けると E0264 になる。定数（constant）の `=` の前では、短い形の型を括弧で囲むか `end refinement` で閉じる（`const limit: (refinement(v: Integer) where 0 < v) = 10`。そうしないと E0265）。ラムダ（lambda）の結果型では、述語の後の短い本体を `return` で始める。波括弧（`Integer{v | 0 <= v}`）は E0263、`refinement` を書かない `where` は E0266 になる。
 
 述語に書ける項は次だけである。有効範囲（scope）の変数（束縛名、前のパラメータ、型の別名の値引数、前のレコード（record）の欄）、リテラル、レコードの欄の射影（`Span.low(s)` など。9個の `Range` の射影も含む）、変数か欄の射影の連鎖に適用した measure の `List.length`・`Bytes.length`・`String.characterCount`・`String.byteLength`・`Map.size`・`Set.size`・`Character.toInteger`（それ以外は E0470）、整数の `+`・`-`、一方が整数リテラルである場合の `*`、および除数が閉じた整数の定数式（任意の幅の整数リテラル、単項の `-`、`+`・`-`・`*`、定数の `div`・`mod`）であり、あふれずに 0 でない整数へ評価するものである場合の `div`・`mod` である。裸の Boolean の変数ではなく `b = true` と書いて、`and`・`or`・`not` で比較を組み合わせる。比較は被演算子の型に従う。整数の型・`Character`・`Decimal`・`Float`・`Float32` は6種類すべて、`Boolean`・`String`・`Unit` は `=` と `<>` だけ、リスト・写像・集合・バイト列・レコードとデータ型・範囲付きの対象の値・型パラメータ・関数はなしである。述語の呼び出しは、生成した構成子（constructor）の検査（`Shape.isCircle(s)` など。生成するのは利用者が宣言したデータ型だけであり、標準ライブラリ（standard library）の `Option`・`Result` には無い）、`Float`/`Float32` の分類の検査、文字リテラルの端点を持つ `String.charactersIn`、`String.matches(text: t, pattern: P)` と `String.isPattern(t)`（型の述語の中の変数のパターンは、型を書いた位置で正しいと示さなければならない）、リテラルのパターンを持つ `Scope.pathMatches`/`hostMatches` に限る。そのほかは E0469 である。`/`、0・あふれる・定数でない除数を持つ `div`・`mod`、変数どうしの積、ふつうの関数や利用者の関数の呼び出し（`Option.isSome` を含む）、項としての定数（constant）の名前、`if`・`match`・ラムダ（lambda）・リストかレコードのリテラルである。リストのパターンは、内部の論理の関数 `listAt`・`listSlice` とリストの観測の等号を使う。リストのパターンの要素だけが `listAt` に、残りの部分が `listSlice` に関係付けられ、リストの束縛とレコードのリストの欄の取り出しは長さと観測の等号の両方を保つ。ふつうの式の `List.at` の結果は `listAt` に関係付けられない。これらの内部の名前は述語に書かない。ふつうの式では `List.at` を書き、リストはパターンで照合する。レコードの欄の頂上の篩は前の欄だけを参照できる。後の欄は E0343、前の欄への入れ子の参照は E0480 である。
 

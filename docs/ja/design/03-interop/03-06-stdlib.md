@@ -1,6 +1,6 @@
 # 標準ライブラリ
 
-> この文書は、[英語版](../../../design/03-interop/03-06-stdlib.md)（`docs/design/03-interop/03-06-stdlib.md`）の日本語の訳である。訳の元: 英語版 `docs/design/03-interop/03-06-stdlib.md`（blob `040e7a21029fe4ead6741c504a4b20b99d003c67`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/03-interop/03-06-stdlib.md)（`docs/design/03-interop/03-06-stdlib.md`）の日本語の訳である。訳の元: 英語版 `docs/design/03-interop/03-06-stdlib.md`（blob `c9431703f7241fa7fd20a755eeee24371d62b5eb`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -251,9 +251,9 @@ At の Show は失敗の種類、元のパターン・対象、解決済みの�
 | 公開関数 | 型 |
 |---|---|
 | `checkInteger` | `function(minimum: Integer, maximum: Integer, value: Integer) -> Result[CheckedInteger, RangeError]` |
-| `minimum` | `function(checked: CheckedInteger) -> Integer{r \| r = CheckedInteger.minimum(checked)}` |
-| `maximum` | `function(checked: CheckedInteger) -> Integer{r \| r = CheckedInteger.maximum(checked)}` |
-| `value` | `function(checked: CheckedInteger) -> Integer{r \| r = CheckedInteger.value(checked)}` |
+| `minimum` | `function(checked: CheckedInteger) -> refinement(r: Integer) where r = CheckedInteger.minimum(checked)` |
+| `maximum` | `function(checked: CheckedInteger) -> refinement(r: Integer) where r = CheckedInteger.maximum(checked)` |
+| `value` | `function(checked: CheckedInteger) -> refinement(r: Integer) where r = CheckedInteger.value(checked)` |
 
 `checkInteger` は、`minimum > maximum` なら `RangeError.InvalidBounds(minimum, maximum)` を返す。端点が逆転しておらず、`value < minimum` または `value > maximum` なら `RangeError.OutOfRange(minimum, maximum, value)` を返す。それ以外では三入力をそのまま保持したCheckedIntegerをOkで返し、各射影は対応する入力を返す。成功の経路では、比較を通った三入力から作ったレコード（record）を、結果型を明示した `Refinement.check` で欄の篩について検査し、その `Result.Ok` の値を包んで返す。この検査が失敗した場合は、範囲外と同じ `OutOfRange` を返す。RangeErrorは、この二構成子を持つ閉じた公開dataである。手書きのShowは `InvalidBounds(10, 0)`・`OutOfRange(0, 10, 11)` のように構成子名と全入力を表示する。
 
@@ -280,15 +280,15 @@ At の Show は失敗の種類、元のパターン・対象、解決済みの�
 | 公開関数 | 型 |
 |---|---|
 | `checkLength` | `function[T](minimum: Integer, maximum: Integer, values: List[T]) -> Result[CheckedLength[T], LengthError]` |
-| `lengthMinimum` | `function[T](checked: CheckedLength[T]) -> Integer{r \| r = CheckedLength.minimum(checked)}` |
-| `lengthMaximum` | `function[T](checked: CheckedLength[T]) -> Integer{r \| r = CheckedLength.maximum(checked)}` |
-| `checkedLength` | `function[T](checked: CheckedLength[T]) -> Integer{r \| r = CheckedLength.length(checked) and r = List.length(CheckedLength.values(checked)) and CheckedLength.minimum(checked) <= r and r <= CheckedLength.maximum(checked)}` |
-| `lengthValues` | `function[T](checked: CheckedLength[T]) -> List[T]{r \| List.length(r) = CheckedLength.length(checked) and CheckedLength.minimum(checked) <= List.length(r) and List.length(r) <= CheckedLength.maximum(checked)}` |
+| `lengthMinimum` | `function[T](checked: CheckedLength[T]) -> refinement(r: Integer) where r = CheckedLength.minimum(checked)` |
+| `lengthMaximum` | `function[T](checked: CheckedLength[T]) -> refinement(r: Integer) where r = CheckedLength.maximum(checked)` |
+| `checkedLength` | `function[T](checked: CheckedLength[T]) -> refinement(r: Integer) where r = CheckedLength.length(checked) and r = List.length(CheckedLength.values(checked)) and CheckedLength.minimum(checked) <= r and r <= CheckedLength.maximum(checked)` |
+| `lengthValues` | `function[T](checked: CheckedLength[T]) -> refinement(r: List[T]) where List.length(r) = CheckedLength.length(checked) and CheckedLength.minimum(checked) <= List.length(r) and List.length(r) <= CheckedLength.maximum(checked)` |
 | `checkIndex` | `function[T](index: Integer, values: List[T]) -> Result[CheckedIndex[T], IndexError]` |
-| `indexValue` | `function[T](checked: CheckedIndex[T]) -> Integer{r \| r = CheckedIndex.index(checked) and 0 <= r and r < List.length(CheckedIndex.values(checked))}` |
-| `indexValues` | `function[T](checked: CheckedIndex[T]) -> List[T]{r \| List.length(r) = List.length(CheckedIndex.values(checked))}` |
+| `indexValue` | `function[T](checked: CheckedIndex[T]) -> refinement(r: Integer) where r = CheckedIndex.index(checked) and 0 <= r and r < List.length(CheckedIndex.values(checked))` |
+| `indexValues` | `function[T](checked: CheckedIndex[T]) -> refinement(r: List[T]) where List.length(r) = List.length(CheckedIndex.values(checked))` |
 | `get` | `function[T](checked: CheckedIndex[T]) -> T` |
-| `getFrom` | `function[T, U](checked: CheckedIndex[T], ys: List[U]{v \| List.length(v) = List.length(CheckedIndex.values(checked))}) -> U` |
+| `getFrom` | `function[T, U](checked: CheckedIndex[T], ys: refinement(v: List[U]) where List.length(v) = List.length(CheckedIndex.values(checked))) -> U` |
 
 `checkLength` は負のminimumまたはmaximum < minimumを先に `LengthError.InvalidBounds(minimum, maximum)` で返す。次に実長が閉区間の外なら `LengthError.OutOfRange(minimum, maximum, length)` を返し、それ以外なら端点・実長・対象の四欄を保存する。minimum = maximumは完全一致、minimum = maximum = 0は空Listを認める。`lengthMinimum`・`lengthMaximum`・`checkedLength`・`lengthValues` はそれぞれ保存した下端・上端・実長・対象を返す。
 
@@ -311,10 +311,10 @@ At の Show は失敗の種類、元のパターン・対象、解決済みの�
 | 公開関数 | 型 |
 |---|---|
 | `fromList` | `function[T](values: List[T]) -> Result[NonEmptyList[T], EmptyListError]` |
-| `toList` | `function[T](value: NonEmptyList[T]) -> List[T]{r \| 0 < List.length(r) and List.length(r) = List.length(value)}` |
+| `toList` | `function[T](value: NonEmptyList[T]) -> refinement(r: List[T]) where 0 < List.length(r) and List.length(r) = List.length(value)` |
 | `head` | `function[T](value: NonEmptyList[T]) -> T` |
-| `tail` | `function[T](value: NonEmptyList[T]) -> List[T]{r \| List.length(r) = List.length(value) - 1}` |
-| `map` | `function[T, U, effect E](value: NonEmptyList[T], f: function(value: T) -> U uses E) -> List[U]{r \| 0 < List.length(r) and List.length(r) = List.length(value)} uses E` |
+| `tail` | `function[T](value: NonEmptyList[T]) -> refinement(r: List[T]) where List.length(r) = List.length(value) - 1` |
+| `map` | `function[T, U, effect E](value: NonEmptyList[T], f: function(value: T) -> U uses E) -> refinement(r: List[U]) where 0 < List.length(r) and List.length(r) = List.length(value) uses E` |
 
 `fromList` は空Listなら公開dataの `EmptyListError.EmptyList`、非空なら同じListを成功値として返す。EmptyListErrorの通常のTrait.Showは `EmptyList` を返す。定数の空ListもResult.Errorである。`toList` は同じListを返し、`head` は先頭の要素をOptionで包まず返す。`tail` は空でもよい。これらは純粋（pure）である。`head` の本体はListのパターン `[first, ..rest]` の一つの腕だけを持ち、引数の非空の篩によって網羅性の検査（exhaustiveness checking）を通る。
 
@@ -476,7 +476,7 @@ W0404 はシフトの直接引数に限り、`Process.exit`・`Http.Listen.liste
 | `String.replace(s, old, new)` | `function(s: String, old: String, new: String) -> String` | `s` の中の `old` の出現を、先頭から重ならないように順にすべて `new` に置き換えた文字列。`old` が空なら `s` | 組み込み |
 | `String.repeat(s, n)` | `function(s: String, n: Integer) -> String` | `s` を `n` 回連結した文字列。`n` が 0 以下なら空文字列 | 組み込み |
 | `String.characters(s)` | `function(s: String) -> List[Character]` | `s` のスカラー値を順に並べたリスト | 組み込み |
-| `String.fromCharacters(cs)` | `function(cs: List[Character]) -> String{r \| String.characterCount(r) = List.length(cs)}` | `cs` の文字を順に連結した文字列。文字数は `cs` の長さに等しい | 組み込み |
+| `String.fromCharacters(cs)` | `function(cs: List[Character]) -> refinement(r: String) where String.characterCount(r) = List.length(cs)` | `cs` の文字を順に連結した文字列。文字数は `cs` の長さに等しい | 組み込み |
 | `String.toUppercase(s)` | `function(s: String) -> String` | `s` の各文字を `Character.toUppercase` で変換して連結した文字列 | 組み込み |
 | `String.toLowercase(s)` | `function(s: String) -> String` | `s` を小文字にした文字列。ギリシャ文字のシグマは、語の終わりでは `ς` にする | 組み込み |
 | `String.charactersIn(text, minimum, maximum)` | `function(text: String, minimum: Character, maximum: Character) -> Boolean` | `text` のすべてのスカラー値が、スカラー値の大小で `minimum` 以上 `maximum` 以下か。空文字列なら `true`。`minimum > maximum` なら、空でない文字列は `false` | 組み込み |
@@ -500,28 +500,28 @@ W0404 はシフトの直接引数に限り、`Process.exit`・`Http.Listen.liste
 
 | 関数 | 型 | 値 | 計算量 | 実装 |
 |---|---|---|---|---|
-| `List.length(xs)` | `function[T](xs: List[T]) -> Integer{r \| r = List.length(xs)}` | 要素の数 | O(1) | 組み込み |
-| `List.isEmpty(xs)` | `function[T](xs: List[T]) -> Boolean{r \| (r = true and List.length(xs) = 0) or (not (r = true) and not (List.length(xs) = 0))}` | 空か | O(1) | 組み込み |
+| `List.length(xs)` | `function[T](xs: List[T]) -> refinement(r: Integer) where r = List.length(xs)` | 要素の数 | O(1) | 組み込み |
+| `List.isEmpty(xs)` | `function[T](xs: List[T]) -> refinement(r: Boolean) where (r = true and List.length(xs) = 0) or (not (r = true) and not (List.length(xs) = 0))` | 空か | O(1) | 組み込み |
 | `List.head(xs)` | `function[T](xs: List[T]) -> Option[T]` | 先頭の要素。空なら `Option.None` | O(log n) | 組み込み |
 | `List.tail(xs)` | `function[T](xs: List[T]) -> Option[List[T]]` | 先頭を除いたリスト。空なら `Option.None` | O(log n) | 組み込み |
 | `List.get(xs, i)` | `function[T](xs: List[T], i: Integer) -> Option[T]` | 位置 `i`（0 から数える）の要素。`i` が範囲の外なら `Option.None` | O(log n) | 組み込み |
-| `List.prepend(xs, x)` | `function[T](xs: List[T], x: T) -> List[T]{r \| List.length(r) = List.length(xs) + 1}` | 先頭に `x` を加えたリスト | O(log n) | 組み込み |
-| `List.append(xs, x)` | `function[T](xs: List[T], x: T) -> List[T]{r \| List.length(r) = List.length(xs) + 1}` | 末尾に `x` を加えたリスト | O(log n) | 組み込み |
-| `List.concatenate(xs, ys)` | `function[T](xs: List[T], ys: List[T]) -> List[T]{r \| List.length(r) = List.length(xs) + List.length(ys)}` | `xs` の後に `ys` を続けたリスト | O(log n) | 組み込み |
-| `List.reverse(xs)` | `function[T](xs: List[T]) -> List[T]{r \| List.length(r) = List.length(xs)}` | 逆順のリスト | O(n) | 組み込み |
+| `List.prepend(xs, x)` | `function[T](xs: List[T], x: T) -> refinement(r: List[T]) where List.length(r) = List.length(xs) + 1` | 先頭に `x` を加えたリスト | O(log n) | 組み込み |
+| `List.append(xs, x)` | `function[T](xs: List[T], x: T) -> refinement(r: List[T]) where List.length(r) = List.length(xs) + 1` | 末尾に `x` を加えたリスト | O(log n) | 組み込み |
+| `List.concatenate(xs, ys)` | `function[T](xs: List[T], ys: List[T]) -> refinement(r: List[T]) where List.length(r) = List.length(xs) + List.length(ys)` | `xs` の後に `ys` を続けたリスト | O(log n) | 組み込み |
+| `List.reverse(xs)` | `function[T](xs: List[T]) -> refinement(r: List[T]) where List.length(r) = List.length(xs)` | 逆順のリスト | O(n) | 組み込み |
 | `List.take(xs, n)` | `function[T](xs: List[T], n: Integer) -> List[T]` | 先頭から `n` 個。`n` が 0 以下なら `[]`、長さ以上なら `xs` | O(log n) | 組み込み |
 | `List.drop(xs, n)` | `function[T](xs: List[T], n: Integer) -> List[T]` | 先頭の `n` 個を除いたリスト。`n` が 0 以下なら `xs`、長さ以上なら `[]` | O(log n) | 組み込み |
 | `List.range(start, stop)` | `function(start: Integer, stop: Integer) -> List[Integer]` | `start` 以上 `stop` 未満の整数を昇順に並べたリスト。`stop` が `start` 以下なら `[]` | O(stop − start) | 組み込み |
 | `List.contains(xs, x)` | `function[T: equality](xs: List[T], x: T) -> Boolean` | `x` と `=` で等しい要素があるか | O(n) | 組み込み |
 | `List.sort(xs)` | `function[T: ordered](xs: List[T]) -> List[T]` | 昇順に並べ替えたリスト（後述） | O(n log n) | 組み込み |
-| `List.map(xs, f)` | `function[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> List[U]{r \| List.length(r) = List.length(xs)} uses E` | 各要素に `f` を適用した値のリスト | O(n log n) | ソース |
-| `List.filter(xs, p)` | `function[T, effect E](xs: List[T], p: function(value: T) -> Boolean uses E) -> List[T]{r \| List.length(r) <= List.length(xs)} uses E` | `p` が `true` を返す要素だけを、順序を保って並べたリスト | O(n log n) | ソース |
+| `List.map(xs, f)` | `function[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> refinement(r: List[U]) where List.length(r) = List.length(xs) uses E` | 各要素に `f` を適用した値のリスト | O(n log n) | ソース |
+| `List.filter(xs, p)` | `function[T, effect E](xs: List[T], p: function(value: T) -> Boolean uses E) -> refinement(r: List[T]) where List.length(r) <= List.length(xs) uses E` | `p` が `true` を返す要素だけを、順序を保って並べたリスト | O(n log n) | ソース |
 | `List.fold(xs, initial, f)` | `function[T, A, effect E](xs: List[T], initial: A, f: function(acc: A, value: T) -> A uses E) -> A uses E` | `initial` から始め、先頭の要素から順に `f(acc: acc, value: x)` で畳み込んだ値 | O(n) | ソース |
 | `List.forEach(xs, f)` | `function[T, effect E](xs: List[T], f: function(value: T) -> Unit uses E) -> Unit uses E` | 各要素に `f` を適用する | O(n) | ソース |
 | `List.any(xs, p)` | `function[T, effect E](xs: List[T], p: function(value: T) -> Boolean uses E) -> Boolean uses E` | `p` が `true` を返す要素があるか | O(n) | ソース |
 | `List.all(xs, p)` | `function[T, effect E](xs: List[T], p: function(value: T) -> Boolean uses E) -> Boolean uses E` | すべての要素で `p` が `true` を返すか。空なら `true` | O(n) | ソース |
 | `List.find(xs, p)` | `function[T, effect E](xs: List[T], p: function(value: T) -> Boolean uses E) -> Option[T] uses E` | `p` が `true` を返す最初の要素 | O(n) | ソース |
-| `List.at(xs, i)` | `function[T](xs: List[T], i: Integer{k \| 0 <= k and k < List.length(xs)}) -> T` | 位置 `i`（0 から数える）の要素。`i` が範囲の内にあることを型検査（type checking）で示した呼び出しだけを受理する | O(log n) | ソース |
+| `List.at(xs, i)` | `function[T](xs: List[T], i: refinement(k: Integer) where 0 <= k and k < List.length(xs)) -> T` | 位置 `i`（0 から数える）の要素。`i` が範囲の内にあることを型検査（type checking）で示した呼び出しだけを受理する | O(log n) | ソース |
 
 計算量の n は `xs` の長さ（`List.concatenate` では二つのリストの長さの和）である。O(log n) の対数の底は木の分岐の数（32）であり、実用上の長さでは小さい定数になる。関数を引数にとる関数の計算量は、受け取った関数の呼び出しを 1 と数えたものである。
 
@@ -609,28 +609,28 @@ W0404 はシフトの直接引数に限り、`Process.exit`・`Http.Listen.liste
 | 関数 | 型 | 値 | 計算量 |
 |---|---|---|---|
 | `Map.empty()` | `function[K: key, V]() -> Map[K, V]` | 空のマップ | O(1) |
-| `Map.fromList(pairs)` | `function[K: key, V](pairs: List[Pair[K, V]]) -> Map[K, V]{r \| Map.size(r) <= List.length(pairs)}` | 組を順に加えたマップ。同じ鍵があれば後の組の値を使う | O(n log n) |
-| `Map.toList(m)` | `function[K: key, V](m: Map[K, V]) -> List[Pair[K, V]]{r \| List.length(r) = Map.size(m)}` | 鍵の順序（key order）で並べた組のリスト | O(n) |
+| `Map.fromList(pairs)` | `function[K: key, V](pairs: List[Pair[K, V]]) -> refinement(r: Map[K, V]) where Map.size(r) <= List.length(pairs)` | 組を順に加えたマップ。同じ鍵があれば後の組の値を使う | O(n log n) |
+| `Map.toList(m)` | `function[K: key, V](m: Map[K, V]) -> refinement(r: List[Pair[K, V]]) where List.length(r) = Map.size(m)` | 鍵の順序（key order）で並べた組のリスト | O(n) |
 | `Map.get(m, k)` | `function[K: key, V](m: Map[K, V], k: K) -> Option[V]` | `k` の値。なければ `Option.None` | O(log n) |
-| `Map.set(m, k, value)` | `function[K: key, V](m: Map[K, V], k: K, value: V) -> Map[K, V]{r \| Map.size(r) = Map.size(m) or Map.size(r) = Map.size(m) + 1}` | `k` の値を `value` にしたマップ | O(log n) |
-| `Map.remove(m, k)` | `function[K: key, V](m: Map[K, V], k: K) -> Map[K, V]{r \| Map.size(r) = Map.size(m) or Map.size(r) = Map.size(m) - 1}` | `k` を除いたマップ。`k` がなければ `m` と等しい | O(log n) |
+| `Map.set(m, k, value)` | `function[K: key, V](m: Map[K, V], k: K, value: V) -> refinement(r: Map[K, V]) where Map.size(r) = Map.size(m) or Map.size(r) = Map.size(m) + 1` | `k` の値を `value` にしたマップ | O(log n) |
+| `Map.remove(m, k)` | `function[K: key, V](m: Map[K, V], k: K) -> refinement(r: Map[K, V]) where Map.size(r) = Map.size(m) or Map.size(r) = Map.size(m) - 1` | `k` を除いたマップ。`k` がなければ `m` と等しい | O(log n) |
 | `Map.contains(m, k)` | `function[K: key, V](m: Map[K, V], k: K) -> Boolean` | `k` があるか | O(log n) |
-| `Map.size(m)` | `function[K: key, V](m: Map[K, V]) -> Integer{r \| r = Map.size(m)}` | 組の数 | O(1) |
-| `Map.keys(m)` | `function[K: key, V](m: Map[K, V]) -> List[K]{r \| List.length(r) = Map.size(m)}` | 鍵の順序（key order）で並べた鍵のリスト | O(n) |
-| `Map.values(m)` | `function[K: key, V](m: Map[K, V]) -> List[V]{r \| List.length(r) = Map.size(m)}` | 鍵の順序（key order）で並べた値のリスト | O(n) |
+| `Map.size(m)` | `function[K: key, V](m: Map[K, V]) -> refinement(r: Integer) where r = Map.size(m)` | 組の数 | O(1) |
+| `Map.keys(m)` | `function[K: key, V](m: Map[K, V]) -> refinement(r: List[K]) where List.length(r) = Map.size(m)` | 鍵の順序（key order）で並べた鍵のリスト | O(n) |
+| `Map.values(m)` | `function[K: key, V](m: Map[K, V]) -> refinement(r: List[V]) where List.length(r) = Map.size(m)` | 鍵の順序（key order）で並べた値のリスト | O(n) |
 
 | 関数 | 型 | 値 | 計算量 |
 |---|---|---|---|
 | `Set.empty()` | `function[T: key]() -> Set[T]` | 空の集合 | O(1) |
-| `Set.fromList(xs)` | `function[T: key](xs: List[T]) -> Set[T]{r \| Set.size(r) <= List.length(xs)}` | `xs` の要素の集合 | O(n log n) |
-| `Set.toList(s)` | `function[T: key](s: Set[T]) -> List[T]{r \| List.length(r) = Set.size(s)}` | 鍵の順序（key order）で並べた要素のリスト | O(n) |
+| `Set.fromList(xs)` | `function[T: key](xs: List[T]) -> refinement(r: Set[T]) where Set.size(r) <= List.length(xs)` | `xs` の要素の集合 | O(n log n) |
+| `Set.toList(s)` | `function[T: key](s: Set[T]) -> refinement(r: List[T]) where List.length(r) = Set.size(s)` | 鍵の順序（key order）で並べた要素のリスト | O(n) |
 | `Set.contains(s, x)` | `function[T: key](s: Set[T], x: T) -> Boolean` | `x` を含むか | O(log n) |
-| `Set.add(s, x)` | `function[T: key](s: Set[T], x: T) -> Set[T]{r \| Set.size(r) = Set.size(s) or Set.size(r) = Set.size(s) + 1}` | `x` を加えた集合 | O(log n) |
-| `Set.remove(s, x)` | `function[T: key](s: Set[T], x: T) -> Set[T]{r \| Set.size(r) = Set.size(s) or Set.size(r) = Set.size(s) - 1}` | `x` を除いた集合 | O(log n) |
-| `Set.size(s)` | `function[T: key](s: Set[T]) -> Integer{r \| r = Set.size(s)}` | 要素の数 | O(1) |
-| `Set.union(a, b)` | `function[T: key](a: Set[T], b: Set[T]) -> Set[T]{r \| Set.size(a) <= Set.size(r) and (Set.size(b) <= Set.size(r) and Set.size(r) <= Set.size(a) + Set.size(b))}` | 和集合 | O(m log(n/m + 1))。m と n は小さいほうと大きいほうの要素の数 |
-| `Set.intersection(a, b)` | `function[T: key](a: Set[T], b: Set[T]) -> Set[T]{r \| Set.size(r) <= Set.size(a) and Set.size(r) <= Set.size(b)}` | 共通部分 | 同上 |
-| `Set.difference(a, b)` | `function[T: key](a: Set[T], b: Set[T]) -> Set[T]{r \| Set.size(r) <= Set.size(a)}` | 差集合 | 同上 |
+| `Set.add(s, x)` | `function[T: key](s: Set[T], x: T) -> refinement(r: Set[T]) where Set.size(r) = Set.size(s) or Set.size(r) = Set.size(s) + 1` | `x` を加えた集合 | O(log n) |
+| `Set.remove(s, x)` | `function[T: key](s: Set[T], x: T) -> refinement(r: Set[T]) where Set.size(r) = Set.size(s) or Set.size(r) = Set.size(s) - 1` | `x` を除いた集合 | O(log n) |
+| `Set.size(s)` | `function[T: key](s: Set[T]) -> refinement(r: Integer) where r = Set.size(s)` | 要素の数 | O(1) |
+| `Set.union(a, b)` | `function[T: key](a: Set[T], b: Set[T]) -> refinement(r: Set[T]) where Set.size(a) <= Set.size(r) and (Set.size(b) <= Set.size(r) and Set.size(r) <= Set.size(a) + Set.size(b))` | 和集合 | O(m log(n/m + 1))。m と n は小さいほうと大きいほうの要素の数 |
+| `Set.intersection(a, b)` | `function[T: key](a: Set[T], b: Set[T]) -> refinement(r: Set[T]) where Set.size(r) <= Set.size(a) and Set.size(r) <= Set.size(b)` | 共通部分 | 同上 |
+| `Set.difference(a, b)` | `function[T: key](a: Set[T], b: Set[T]) -> refinement(r: Set[T]) where Set.size(r) <= Set.size(a)` | 差集合 | 同上 |
 
 表の篩付きの結果型は、結果の大きさと引数の大きさ・長さの関係を表し、呼び出し側はその関係を事実として使える。`Set.union` の結果の篩は右に結合した連言で書く。理由: 形式化の標準の署名と同じ入れ子の形にし、型検査（type checking）が写す述語の形を一致させるためである。表の型の `key` は、`K` と `T` が鍵の型（key type）であるという組み込みの制約（built-in constraint）である。利用者も関数の型に書けるので、`Map` と `Set` を使う汎用の関数（`function countBy[T, K: key](xs: List[T], f: function(value: T) -> K) -> Map[K, Integer]` など）を書ける（[型システム](../01-spec/01-06-type-system.md)）。
 
@@ -638,12 +638,12 @@ W0404 はシフトの直接引数に限り、`Process.exit`・`Http.Listen.liste
 
 | 関数 | 型 | 値 | 計算量 |
 |---|---|---|---|
-| `Map.map(m, f)` | `function[K: key, V, U, effect E](m: Map[K, V], f: function(key: K, value: V) -> U uses E) -> Map[K, U]{r \| Map.size(r) = Map.size(m)} uses E` | 各組の値を `f(key: k, value: v)` に替えたマップ。鍵は変えない | O(n) |
-| `Map.filter(m, p)` | `function[K: key, V, effect E](m: Map[K, V], p: function(key: K, value: V) -> Boolean uses E) -> Map[K, V]{r \| Map.size(r) <= Map.size(m)} uses E` | `p(key: k, value: v)` が `true` を返す組だけのマップ | O(n) |
+| `Map.map(m, f)` | `function[K: key, V, U, effect E](m: Map[K, V], f: function(key: K, value: V) -> U uses E) -> refinement(r: Map[K, U]) where Map.size(r) = Map.size(m) uses E` | 各組の値を `f(key: k, value: v)` に替えたマップ。鍵は変えない | O(n) |
+| `Map.filter(m, p)` | `function[K: key, V, effect E](m: Map[K, V], p: function(key: K, value: V) -> Boolean uses E) -> refinement(r: Map[K, V]) where Map.size(r) <= Map.size(m) uses E` | `p(key: k, value: v)` が `true` を返す組だけのマップ | O(n) |
 | `Map.fold(m, initial, f)` | `function[K: key, V, A, effect E](m: Map[K, V], initial: A, f: function(acc: A, key: K, value: V) -> A uses E) -> A uses E` | `initial` から始め、鍵の順に `f(acc: acc, key: k, value: v)` で畳み込んだ値 | O(n) |
 | `Map.forEach(m, f)` | `function[K: key, V, effect E](m: Map[K, V], f: function(key: K, value: V) -> Unit uses E) -> Unit uses E` | 各組に `f` を適用する | O(n) |
-| `Set.map(s, f)` | `function[T: key, U: key, effect E](s: Set[T], f: function(value: T) -> U uses E) -> Set[U]{r \| Set.size(r) <= Set.size(s)} uses E` | 各要素に `f` を適用した値の集合。同じ値になった要素は一つにまとめる | O(n log n) |
-| `Set.filter(s, p)` | `function[T: key, effect E](s: Set[T], p: function(value: T) -> Boolean uses E) -> Set[T]{r \| Set.size(r) <= Set.size(s)} uses E` | `p` が `true` を返す要素だけの集合 | O(n) |
+| `Set.map(s, f)` | `function[T: key, U: key, effect E](s: Set[T], f: function(value: T) -> U uses E) -> refinement(r: Set[U]) where Set.size(r) <= Set.size(s) uses E` | 各要素に `f` を適用した値の集合。同じ値になった要素は一つにまとめる | O(n log n) |
+| `Set.filter(s, p)` | `function[T: key, effect E](s: Set[T], p: function(value: T) -> Boolean uses E) -> refinement(r: Set[T]) where Set.size(r) <= Set.size(s) uses E` | `p` が `true` を返す要素だけの集合 | O(n) |
 | `Set.fold(s, initial, f)` | `function[T: key, A, effect E](s: Set[T], initial: A, f: function(acc: A, value: T) -> A uses E) -> A uses E` | `initial` から始め、鍵の順に `f(acc: acc, value: x)` で畳み込んだ値 | O(n) |
 | `Set.forEach(s, f)` | `function[T: key, effect E](s: Set[T], f: function(value: T) -> Unit uses E) -> Unit uses E` | 各要素に `f` を適用する | O(n) |
 
@@ -669,14 +669,14 @@ W0404 はシフトの直接引数に限り、`Process.exit`・`Http.Listen.liste
 | 関数 | 型 | 値 | 計算量 |
 |---|---|---|---|
 | `Bytes.empty()` | `function() -> Bytes` | 空のバイト列 | O(1) |
-| `Bytes.fromList(bs)` | `function(bs: List[Byte]) -> Bytes{r \| Bytes.length(r) = List.length(bs)}` | `bs` を並べたバイト列 | O(n) |
+| `Bytes.fromList(bs)` | `function(bs: List[Byte]) -> refinement(r: Bytes) where Bytes.length(r) = List.length(bs)` | `bs` を並べたバイト列 | O(n) |
 | `Bytes.fromIntegers(ns)` | `function(ns: List[Integer]) -> Option[Bytes]` | `ns` の各値を `Byte` にして並べたバイト列。0〜255 の外の値があれば `Option.None` | O(n) |
 | `Bytes.fromHex(s)` | `function(s: String) -> Option[Bytes]` | 16 進の表記を 2 桁ずつ 1 バイトとして読んだバイト列。後述の規則に合わなければ `Option.None` | O(n) |
 | `Bytes.fromBinary(s)` | `function(s: String) -> Option[Bytes]` | 2 進の表記を 8 桁ずつ 1 バイトとして読んだバイト列。後述の規則に合わなければ `Option.None` | O(n) |
-| `Bytes.toList(b)` | `function(b: Bytes) -> List[Byte]{r \| List.length(r) = Bytes.length(b)}` | 要素のリスト | O(n) |
+| `Bytes.toList(b)` | `function(b: Bytes) -> refinement(r: List[Byte]) where List.length(r) = Bytes.length(b)` | 要素のリスト | O(n) |
 | `Bytes.toHex(b)` | `function(b: Bytes) -> String` | 各バイトを小文字の 16 進 2 桁で表し、区切りなしで並べた文字列 | O(n) |
 | `Bytes.toBinary(b)` | `function(b: Bytes) -> String` | 各バイトを 2 進 8 桁で表し、区切りなしで並べた文字列 | O(n) |
-| `Bytes.length(b)` | `function(b: Bytes) -> Integer{r \| r = Bytes.length(b)}` | バイト数 | O(1) |
+| `Bytes.length(b)` | `function(b: Bytes) -> refinement(r: Integer) where r = Bytes.length(b)` | バイト数 | O(1) |
 | `Bytes.get(b, i)` | `function(b: Bytes, i: Integer) -> Option[Byte]` | 位置 `i` のバイト | O(1) |
 | `Bytes.slice(b, start, stop)` | `function(b: Bytes, start: Integer, stop: Integer) -> Option[Bytes]` | 位置 `start` から `stop` の手前までのバイト列 | O(n) |
 | `Bytes.concatenate(a, b)` | `function(a: Bytes, b: Bytes) -> Bytes` | `a` の後に `b` を続けたバイト列 | O(n) |

@@ -2005,11 +2005,13 @@ mod tests {
             };
             for fenced in section.split("```text\n").skip(1) {
                 let source = fenced.split_once("```").unwrap().0;
-                examples.push(if program || source.starts_with("function ") {
-                    source.to_owned()
-                } else {
-                    body(source)
-                });
+                examples.push(
+                    if program || source.starts_with("function ") || source.starts_with("type ") {
+                        source.to_owned()
+                    } else {
+                        body(source)
+                    },
+                );
             }
         }
         examples
@@ -2018,7 +2020,7 @@ mod tests {
     #[test]
     fn specification_examples_and_golden_programs_parse() {
         let examples = spec_examples();
-        assert_eq!(examples.len(), 15);
+        assert_eq!(examples.len(), 17);
         for source in &examples {
             let out = user(source);
             assert!(
@@ -2027,7 +2029,11 @@ mod tests {
                 out.diagnostics
             );
         }
-        let shape = user(&examples[12]);
+        let shape = examples
+            .iter()
+            .find(|source| source.contains("function totalArea"))
+            .map(|source| user(source))
+            .unwrap();
         let Item::Fn(area) = &shape.module.decls[1].item else {
             panic!();
         };
@@ -2272,7 +2278,9 @@ mod tests {
 
     #[test]
     fn nodes_cover_their_tokens_and_have_distinct_ids_across_files() {
+        // 型の別名を宣言する例（篩型の節）は、この試験が見る宣言の種類の外なので除く。
         let mut sources = spec_examples();
+        sources.retain(|source| !source.starts_with("type "));
         sources.push("data Tree[T]\nLeaf\nNode(Tree[T], T, Tree[T])\nend data\nfunction f[T: M.Show & equality, F[_, _], effect E](x: (function(value: T) -> T uses E)) -> Unit\nbind Pair(a, b): Pair[Integer, Integer] <- Pair(-1, 2)\nshadow a <- 3\nbind _ <- f(_, 1)\nbind _ <- [1.2m, 'あ', \"文字\", true]\nmatch x with\ncase C(-1, 'a', \"x\", true, (), _) -> ()\ncase C() -> ()\nend match\nend function".to_owned());
         let mut ids = IdGen::new();
         let mut seen = BTreeSet::new();

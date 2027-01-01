@@ -1,6 +1,6 @@
 # Benitoite 言語リファレンス
 
-> この文書は、[英語版](../../reference/benitoite.md)（`docs/reference/benitoite.md`）の日本語の訳である。訳の元: 英語版 `docs/reference/benitoite.md`（blob `6b6f9696f1b4f5f030764d74e5ce34f0273774d3`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../reference/benitoite.md)（`docs/reference/benitoite.md`）の日本語の訳である。訳の元: 英語版 `docs/reference/benitoite.md`（blob `6865649b299d8a39c717339d0f141df7dd6e063f`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 <!--
 このファイルのコードの例の検査の方法（crates/benitoite-cli/tests/reference_examples.rs）:
@@ -1136,7 +1136,28 @@ Not Found
 
 ### 篩型
 
-篩型（refinement type）は、任意の型に述語を付ける。`refinement(v: Integer) where 0 <= v` は、`0 <= v` を満たす整数の型である。`{` の後の名前が束縛名（binder）であり、説明する値への小文字の名前である。篩型は、型を書ける場所であればどこにでも現れる。パラメータ（parameter）と戻り値の型、型引数の内側（`List[refinement(v: Integer) where 0 < v]` など）、欄の型、束縛の注釈である。述語は、束縛名と、関数型の前のパラメータと、囲む型の別名の値引数を参照できる。束縛名が影になるパラメータと同じ名前のときは、別の束縛名を選ぶ。ただし、`implement` 宣言の対象の型には書けない（E0479）。
+篩型（refinement type）は、任意の型に述語を付ける。`refinement(v: Integer) where 0 <= v` は、`0 <= v` を満たす整数の型である。`refinement` の後の括弧の中で、`:` の前の名前が束縛名（binder）であり、説明する値への小文字の名前である。`:` の後の型が基の型である。述語は `where` の後に書く。篩型は、型を書ける場所であればどこにでも現れる。パラメータ（parameter）と戻り値の型、型引数の内側（`List[refinement(v: Integer) where 0 < v]` など）、欄の型、束縛の注釈である。述語は、束縛名と、関数型の前のパラメータと、囲む型の別名の値引数を参照できる。束縛名が影になるパラメータと同じ名前のときは、別の束縛名を選ぶ。ただし、`implement` 宣言の対象の型には書けない（E0479）。
+
+篩型には二つの形がある。短い形では、述語を `where` の行で始め、その行の終わりで閉じる。述語は `,`・`)`・`]`・`<-`・`uses`・`return` の前でも終わるので、引数の並びの中や、束縛の矢印の前にも書ける。長い形では、`where` で行を終え、次の行から述語を書き、`end refinement` で型を閉じる。短い形の述語は次の行へ続けられない（E0264）。そのときは長い形を使う。
+
+```benitoite check
+type Window = refinement(xs: List[Integer]) where
+  0 < List.length(xs)
+    and List.length(xs) <= 10
+end refinement
+
+function size(xs: Window) -> refinement(n: Integer) where 0 < n and n <= 10
+  return List.length(xs)
+end function
+
+function main() -> Unit
+  bind _ <- size([1, 2, 3])
+end function
+```
+
+篩型は `(refinement(v: Integer) where 0 < v)` のように括弧で囲んでも書け、基の型には別の篩型や関数の型も書ける。定数（constant）の型が短い形の篩型で終わるときは、`=` の前で型を括弧で囲むか `end refinement` で閉じる（`const limit: (refinement(v: Integer) where 0 < v) = 10`）。どちらも無いと、述語が `=` と値までを読むとも読めるので E0265 になる。ラムダ（lambda）の結果型では、短い形の述語は `uses`・`return`・行の終わりで終わるので、その後の短い本体は `return` で始める（`lambda(x: refinement(v: Integer) where 0 < v) -> refinement(r: Integer) where 0 < r return x`）。
+
+`where` はキーワードではなく、ほかの位置では名前として使える。波括弧では篩型を書けない。`Integer{v | 0 <= v}` は E0263 になり、`refinement` を書かない `Integer where 0 <= v` は E0266 になる。
 
 型の別名は値引数を取れ、その述語は値引数を使える。
 
@@ -1169,7 +1190,7 @@ function main() -> Unit
 end function
 ```
 
-篩付きの値は、基の型が期待される場所であればどこでも使え、検査器が含意を示せる弱い篩が期待される場所でも使える。`refinement(v: Integer) where v < 10` は `refinement(w: Integer) where w <= 10` の位置へ渡せ、`List[refinement(v: Integer) where 0 < v]` は `List[Integer]` の位置へ渡せる。逆の向きは自動ではない。ふつうの `Integer` は、証明か実行時の検査なしに `refinement(v: Integer) where 0 < v` にはならない（後述の「E0474 と E0475 の直し方」）。`Set` の要素・`Map` の鍵・`Reference` の中身のような不変の型引数の位置では、篩を含めて同じ型でなければならず、どちらの向きの忘却も受理しない。
+篩付きの値は、基の型が期待される場所であればどこでも使え、検査器が含意を示せる弱い篩が期待される場所でも使える。`refinement(v: Integer) where v < 10` の値は `refinement(w: Integer) where w <= 10` の位置へ渡せ、`List[refinement(v: Integer) where 0 < v]` は `List[Integer]` の位置へ渡せる。逆の向きは自動ではない。ふつうの `Integer` は、証明か実行時の検査なしに `refinement(v: Integer) where 0 < v` にはならない（後述の「E0474 と E0475 の直し方」）。`Set` の要素・`Map` の鍵・`Reference` の中身のような不変の型引数の位置では、篩を含めて同じ型でなければならず、どちらの向きの忘却も受理しない。
 
 #### 書ける述語
 

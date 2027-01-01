@@ -1,6 +1,6 @@
 # コードの探索と名前の変更
 
-> この文書は、[英語版](../../../../crates/benitoite-cli/skill/references/navigation.md)（`crates/benitoite-cli/skill/references/navigation.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/references/navigation.md`（blob `c42d797727982761a4c73e4c0077527920d4c728`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../../../crates/benitoite-cli/skill/references/navigation.md)（`crates/benitoite-cli/skill/references/navigation.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/references/navigation.md`（blob `a37a1b6f8af18b78d40bbecc670acb2f58992232`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 `benitoite ide` は、ワークスペースのコードを実行せずに、そのコードについての問いに答え、検査した差分で名前を変える。ファイルを開いて文字列を探す前に使う。`ide` は、試験のファイルや、まだ `main` から辿れないモジュールの中の使用を含めて、各名前が何を指すかを知っている。利用者のコードを実行せず、ファイルを書くのは `rename --apply` だけである。
 

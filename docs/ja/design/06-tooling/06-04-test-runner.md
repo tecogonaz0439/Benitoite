@@ -1,6 +1,6 @@
 # 利用者プログラムのテスト
 
-> この文書は、[英語版](../../../design/06-tooling/06-04-test-runner.md)（`docs/design/06-tooling/06-04-test-runner.md`）の日本語の訳である。訳の元: 英語版 `docs/design/06-tooling/06-04-test-runner.md`（blob `5b16de4f3a450219cf352e3984456ca009e9b351`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/06-tooling/06-04-test-runner.md)（`docs/design/06-tooling/06-04-test-runner.md`）の日本語の訳である。訳の元: 英語版 `docs/design/06-tooling/06-04-test-runner.md`（blob `9f7ebf70c00e04d4b9cf85e335e1cffec07a3708`）。英語版を正とし、食い違うときは英語版に従う。
 
 
 ## 目的と範囲
