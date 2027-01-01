@@ -585,7 +585,7 @@ The current language implementation checks type compatibility, but because execu
 
 ### Diagnostics for refinement type syntax
 
-[Decision] `E0263` reports a refinement type written with braces after a type, such as `Integer{x | 0 < x}`, once over the whole braces, and shows the form `refinement(x: Integer) where 0 < x`. The diagnostics produced while reading the braces are not reported separately. A `{` after a type is read this way only under the test in "Diagnostics for other-language syntax" in [Lexer and parser](02-03-frontend.md); other braces report `E0212`.
+[Decision] `E0263` reports a refinement type written with braces after a type, such as `Integer{x | 0 < x}`, once over the whole type, and shows the form `refinement(x: Integer) where 0 < x`. The diagnostics produced while reading the braces are not reported separately. A `{` after a type is read this way only under the test in "Diagnostics for other-language syntax" in [Lexer and parser](02-03-frontend.md); other braces report `E0212`.
 
 [Decision] `E0264` reports a short-form condition that continues on a later physical line. The primary span covers `refinement` and a secondary span the token on the later line, and the help shows the long form, which ends the line after `where` and closes the type with `end refinement`. A long form without `end refinement` reports `E0214`.
 

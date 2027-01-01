@@ -2,7 +2,10 @@
 //!
 //! 等しさの比べも `=` なので、篩型の述語の中の `=` は型の終わりではない。括弧・角括弧・文字列の
 //! 中と、`end refinement` で閉じた述語・`uses` で終わった述語の中の `=` を飛ばし、その外の最初の
-//! `=` を型の終わりとする。述語の中のラムダの見出しの `uses` は、述語を終えない。
+//! `=` を型の終わりとする。述語の中のラムダの見出しの `uses` は、述語を終えない。述語の中の
+//! ラムダの結果の型や束縛の型の短い形の述語は、`return`・`<-` で終わる。`end` で閉じる構文
+//! （`block`・`lazy`・`handle`・`with`・`match`・`if`・ラムダなど）の中の比べは、その外の `=` と
+//! 同じ項にしない。
 //!
 //! 閉じていない短い形の述語の中の `=` は、型の終わりとも述語の比べとも読める。この形は
 //! `check_const_value` が E0265 で断るので、ここでは回復の位置だけを選ぶ。述語が閉じるかは行の
@@ -56,7 +59,8 @@ struct Pred {
     chained: Option<usize>,
     /// 最後の `=`。
     last: Option<usize>,
-    /// 述語の中のラムダの見出しを読んでいるか。見出しの `uses` は述語を終えない。
+    /// 述語の中のラムダを、`return` か `end lambda` の前まで読んでいるか。その間の `uses` は
+    /// 述語を終えない。
     lambda_header: bool,
 }
 
@@ -129,11 +133,14 @@ impl Scan {
                 Step::Go
             };
         }
-        self.in_predicate(offset, kind)
+        self.in_predicate(offset, kind, next)
     }
 
     // 閉じていない述語の中の字句。
-    fn in_predicate(&mut self, offset: usize, kind: TokenKind) -> Step {
+    fn in_predicate(&mut self, offset: usize, kind: TokenKind, next: Option<&Token>) -> Step {
+        if matches!(kind, TokenKind::KwReturn | TokenKind::LeftArrow) {
+            self.leave_inner();
+        }
         let Some(pred) = self.preds.last_mut() else {
             return Step::Go;
         };
@@ -147,6 +154,12 @@ impl Scan {
             pred.lambda_header = true;
         } else if kind == TokenKind::KwReturn {
             pred.lambda_header = false;
+        } else if kind == TokenKind::KwEnd {
+            // `end` の後の語（`end lambda` の `lambda` など）は、新しい構文を始めない。
+            self.skip = 1;
+            if next.is_some_and(|t| t.kind == TokenKind::KwLambda) {
+                pred.lambda_header = false;
+            }
         }
         if is_comparison(kind) {
             if kind == TokenKind::Eq {
@@ -175,6 +188,17 @@ impl Scan {
 
     fn end_pred(&mut self) {
         self.preds.pop();
+    }
+
+    /// 外側の述語の中のラムダの結果の型や、その本体の束縛の型の短い形の述語を、`return`・`<-` で
+    /// 終える。内側の述語の中に読みかけのラムダがあるときは、その `return`・`<-` は内側のものである。
+    fn leave_inner(&mut self) {
+        let [.., outer, inner] = self.preds.as_slice() else {
+            return;
+        };
+        if outer.lambda_header && !inner.lambda_header && outer.level == inner.level {
+            self.end_pred();
+        }
     }
 
     fn close_deeper(&mut self) {
@@ -215,9 +239,14 @@ fn separates_terms(kind: TokenKind) -> bool {
             | TokenKind::KwElse
             | TokenKind::KwMatch
             | TokenKind::KwWith
+            | TokenKind::KwDo
             | TokenKind::KwCase
             | TokenKind::KwLambda
             | TokenKind::KwReturn
+            | TokenKind::KwEnd
+            | TokenKind::KwBlock
+            | TokenKind::KwLazy
+            | TokenKind::KwHandle
             | TokenKind::Arrow
             | TokenKind::Comma
     )

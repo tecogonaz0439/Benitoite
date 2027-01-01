@@ -96,6 +96,7 @@ fn block_braces_after_a_result_type_are_not_refinements() {
         "type Bad = Integer{x | 0 < x}",
         "type Bad = Integer{x > 0}",
         "type Bad = Integer{0 < x}",
+        "type Bad = Integer{record | record > 0}",
     ] {
         assert_eq!(codes(&user(src)), [DiagCode::E0263], "{src}");
     }
@@ -209,4 +210,63 @@ fn where_without_the_keyword_reads_record_as_a_value() {
         "function f(record: Integer) -> Unit\n  bind g <- lambda(x: Integer) -> Integer where record > 0\n    return x\n  end lambda\n  ()\nend function",
     );
     assert_eq!(codes(&out), [DiagCode::E0266], "{:?}", out.diagnostics);
+}
+
+// 述語の中のラムダの結果の型の短い篩は `return` で終わり、`return` の無いラムダは `end lambda` で
+// 終わる。`end` で閉じる構文の中の比べは、その後の `=` と同じ項にしない。どれも閉じた条件として
+// 読み、述語に書けない式は後の段が報告する。
+#[test]
+fn constructs_inside_constant_conditions_close_before_the_value() {
+    for src in [
+        "const c: refinement(f: function() -> refinement(r: Integer) where r = 1) where block 1 = 1 end block = true and f = lambda() -> refinement(r: Integer) where r = 1 return 1 end refinement = g",
+        "const c: function() -> refinement(f: function() -> Unit) where block 1 = 1 end block = true and f = lambda() -> Unit () end lambda uses IO = g",
+        "const c: refinement(f: function() -> refinement(r: Boolean) where r = true) where lambda() -> refinement(r: Boolean) where r = true return 1 = 1 end lambda = f and f = lambda() -> refinement(r: Boolean) where r = true return 1 = 1 end lambda end refinement = h",
+        "const c: refinement(x: Integer) where block 1 = 1 end block = true and x = 1 end refinement = 1",
+        "const c: refinement(x: Integer) where match x with case _ -> x = 1 end match = true end refinement = 1",
+        "const c: refinement(x: Integer) where if x = 1 then true else x = 2 end if = true end refinement = 1",
+    ] {
+        let out = accepted(src);
+        let Item::Const(constant) = &out.module.decls[0].item else {
+            panic!("{src}: {:?}", out.module)
+        };
+        assert!(
+            matches!(constant.value, Expr::Name(_) | Expr::Lit(_)),
+            "{src}: {:?}",
+            constant.value
+        );
+    }
+}
+
+// 閉じていない条件の中の `end` で閉じる構文の後の `=` は、同じ項の二つ目の比べではない。その後の
+// `=` を型と値の区切りとして、E0265 を一つ出す。
+#[test]
+fn unclosed_conditions_after_closed_constructs_report_one_e0265() {
+    for src in [
+        "const bad: refinement(x: Integer) where block x = 1 end block = true = 1",
+        "const bad: refinement(x: Integer) where match x with case _ -> x = 1 end match = true = 1",
+        "const bad: refinement(x: Integer) where x = block 1 = 1 end block = 1",
+        "const bad: refinement(x: Integer) where x = lazy 1 = 1 end lazy = 1",
+        "const bad: refinement(x: Integer) where x = handle 1 = 1 with case Fail.fail() -> true end handle = 1",
+        "const bad: refinement(x: Integer) where with a = 1 do x = a end with = 1",
+    ] {
+        let out = user(src);
+        assert_eq!(
+            codes(&out),
+            [DiagCode::E0265],
+            "{src}: {:?}",
+            out.diagnostics
+        );
+        let Item::Const(constant) = &out.module.decls[0].item else {
+            panic!("{src}: {:?}", out.module)
+        };
+        assert!(matches!(constant.value, Expr::Lit(_)), "{src}");
+    }
+    let src = "const bad: refinement(x: Integer) where x = 1 and (x < 10) = lambda(a) return a = 1";
+    let out = user(src);
+    assert_eq!(
+        codes(&out),
+        [DiagCode::E0265],
+        "{src}: {:?}",
+        out.diagnostics
+    );
 }

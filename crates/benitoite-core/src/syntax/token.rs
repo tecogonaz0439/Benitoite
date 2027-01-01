@@ -281,6 +281,7 @@ pub(crate) fn brace_refinement_ahead<'a>(
         || !matches!(
             first.kind,
             TokenKind::LowerIdent
+                | TokenKind::KwRecord
                 | TokenKind::UpperIdent
                 | TokenKind::Underscore
                 | TokenKind::IntLit
