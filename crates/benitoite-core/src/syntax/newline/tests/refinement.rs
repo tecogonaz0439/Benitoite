@@ -25,3 +25,26 @@ fn long_refinements_read_their_condition_like_a_parenthesis() {
         &[5],
     );
 }
+
+// 短い形の同じ行の `end refinement` は開きを積まない短い形の閉じなので、外側の長い形も括弧も
+// 降ろさない。長い形の中の余分な `}` も長い形を閉じない。`)` の後で行を変えた `where` は長い形を
+// 始めない。
+#[test]
+fn only_end_refinement_closes_the_long_form_it_opened() {
+    assert_newlines(
+        "type T = refinement(xs: L) where\n(f(y: refinement(a: Integer) where 0 < a end refinement))\nand g(xs)\nend refinement\nnext",
+        &[4],
+    );
+    assert_newlines(
+        "type T = refinement(n: Integer) where\n0 < n }\nand n < 3\nend refinement\nnext",
+        &[4],
+    );
+    assert_newlines(
+        "type T = refinement(n: Integer) where\n0 < n\nfunction g(\na: refinement(x: Integer) where 0 < x end refinement,\nb: Integer\n) -> Unit\n()\nend function",
+        &[2, 6, 7],
+    );
+    assert_newlines(
+        "type T = refinement(x: Integer)\nwhere\n0 < x\nend refinement\nnext",
+        &[1, 2, 3, 4],
+    );
+}

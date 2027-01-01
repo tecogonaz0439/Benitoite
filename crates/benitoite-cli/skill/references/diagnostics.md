@@ -813,7 +813,7 @@ A refinement type whose condition starts on the line of `where` ends at the end 
 
 - Kind: check (error)
 - Message: enclose the refinement type in parentheses or close it with `end refinement`
-- `value`: the condition reads `=` and the value of the constant as part of it
+- `value`: without parentheses or `end refinement`, the condition also reads `=` and the value
 - `end`: close the type with `end refinement` before `=`
 - `lambda`: in the result type of a lambda, the condition ends at `uses`, `return`, or the end of the line
 

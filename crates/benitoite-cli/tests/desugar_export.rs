@@ -35,6 +35,8 @@ mod program;
 mod range_budget;
 #[path = "desugar_export/range_sources.rs"]
 mod range_sources;
+#[path = "desugar_export/refinement_forms.rs"]
+mod refinement_forms;
 #[path = "desugar_export/result_annotations.rs"]
 mod result_annotations;
 #[path = "desugar_export/scope_tables.rs"]

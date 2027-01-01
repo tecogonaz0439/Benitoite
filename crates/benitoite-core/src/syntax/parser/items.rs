@@ -1,7 +1,5 @@
 //! 宣言と属性、説明の結び付け（設計書 01-02、02-03「Context restrictions」）。
-use super::{
-    Fail, PResult, Parser, Recovery, child, decls, exprs, foreign, refinement, text, types,
-};
+use super::{PResult, Parser, Recovery, child, decls, exprs, foreign, refinement, text, types};
 use crate::base::{BytePos, SourceKind, Span};
 use crate::diag::{DiagBuilder, DiagCode, Diagnostic, Edit};
 use crate::syntax::{
@@ -1180,10 +1178,12 @@ pub(super) fn parse_const_decl(p: &mut Parser, depth: u32) -> PResult<Item> {
     p.expect(TokenKind::KwConst)?;
     let name = p.expect_name(TokenKind::LowerIdent, text::LOWER_NAME)?;
     p.expect(TokenKind::Colon)?;
-    let ty = *types::parse_type(p, child(depth))?;
-    if !p.at(TokenKind::Eq) && refinement::report_const_value(p, &ty) {
-        return Err(Fail);
-    }
+    let value_at = refinement::const_value_at(p);
+    let outer = std::mem::replace(&mut p.const_value, value_at);
+    let ty = types::parse_type(p, child(depth));
+    p.const_value = outer;
+    let ty = *ty?;
+    refinement::check_const_value(p, &ty);
     p.expect(TokenKind::Eq)?;
     let value = exprs::parse_expr(p, child(depth))?;
     Ok(finish_const(p, start, name, ty, *value))

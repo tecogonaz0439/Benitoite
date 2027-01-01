@@ -24,6 +24,7 @@ mod pattern_diagnostics;
 mod refine_check;
 mod refine_query;
 mod refinement;
+mod refinement_forms;
 mod trust_boundary;
 mod variance;
 

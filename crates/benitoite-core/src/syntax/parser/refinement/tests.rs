@@ -61,7 +61,7 @@ fn bound_lambda(out: &ParseOutput) -> LambdaEnding {
 }
 
 // 新しい書き方は、古い書き方と同じ構文木（ノードの番号・基・束縛名・述語）を作る。交換の形式と
-// 形式化が読む形を変えないことと、二回目の書き換えの前後で構文木が変わらないことの根拠になる。
+// 形式化が読む形を変えないことと、書き換えの前後で構文木が変わらないことの根拠になる。
 #[test]
 fn keyword_form_builds_the_same_tree_as_the_brace_form() {
     let pairs = [
@@ -100,6 +100,42 @@ fn keyword_form_builds_the_same_tree_as_the_brace_form() {
         (
             "record Range\n  low: Integer\n  high: Integer{h | low <= h}\nend record",
             "record Range\n  low: Integer\n  high: refinement(h: Integer) where low <= h\nend record",
+        ),
+        (
+            "function f() -> Unit uses Failure.Fail[Integer{n | 0 <= n}]\n  ()\nend function",
+            "function f() -> Unit uses Failure.Fail[refinement(n: Integer) where 0 <= n]\n  ()\nend function",
+        ),
+        (
+            "uses Failure.Fail[Integer{n | 0 <= n}]\nfunction f() -> Unit\n  ()\nend function",
+            "uses Failure.Fail[refinement(n: Integer) where 0 <= n]\nfunction f() -> Unit\n  ()\nend function",
+        ),
+        (
+            "implement Show[Integer{n | 0 < n}]\n  function show(value: Integer) -> String\n    return \"\"\n  end function\nend implement",
+            "implement Show[refinement(n: Integer) where 0 < n]\n  function show(value: Integer) -> String\n    return \"\"\n  end function\nend implement",
+        ),
+        (
+            "function f(n: Integer, x: Bounded(n){x | 0 < x}) -> Unit\n  ()\nend function",
+            "function f(n: Integer, x: refinement(x: Bounded(n)) where 0 < x) -> Unit\n  ()\nend function",
+        ),
+        (
+            "function f() -> Unit\n  bind g <- lambda(x: Integer) -> Integer{r | 0 < r} uses IO return x\n  ()\nend function",
+            "function f() -> Unit\n  bind g <- lambda(x: Integer) -> refinement(r: Integer) where 0 < r uses IO return x\n  ()\nend function",
+        ),
+        (
+            "type T = Integer{n | // note\n  0 < n\n}",
+            "type T = refinement(n: Integer) where // note\n  0 < n\nend refinement",
+        ),
+        (
+            "const c: Integer{x |\n  0 <= x\n} = 5",
+            "const c: refinement(x: Integer) where\n  0 <= x\nend refinement = 5",
+        ),
+        (
+            "function f(x: Integer) -> Unit\n  bind z: Integer{u |\n    u <= x\n  } <- x\n  ()\nend function",
+            "function f(x: Integer) -> Unit\n  bind z: refinement(u: Integer) where\n    u <= x\n  end refinement <- x\n  ()\nend function",
+        ),
+        (
+            "type W = (function(x: Integer) -> Integer uses IO){f | true}",
+            "type W = refinement(f: (function(x: Integer) -> Integer uses IO)) where true",
         ),
         (
             "data D\n  A(Integer{n | 0 < n}, String)\nend data",
@@ -143,8 +179,11 @@ fn short_form_ends_before_the_surrounding_syntax() {
         "type L = List[refinement(n: Integer) where 0 < n]",
         "type F = function(value: Integer) -> refinement(n: Integer) where 0 <= n uses IO",
         "const c: (refinement(x: Integer) where true) = 5",
-        // 篩型の基に篩型を書ける（古い書き方には無い形）。
+        // 篩型の基に篩型を書ける（古い書き方には無い形）。長い形の入れ子も書ける。
         "type Twice = refinement(k: refinement(m: Integer) where m < 10) where 0 < k",
+        "type Twice = refinement(k: refinement(m: Integer) where\n  m < 10\nend refinement) where\n  0 < k\nend refinement",
+        // 関数の型を括弧なしで基にできる。
+        "type Wrapped = refinement(f: function(x: Integer) -> Integer uses IO) where true",
         "function f() -> Unit\n  bind checked: Result[refinement(n: Integer) where 0 <= n, Refinement.CheckError] <- Refinement.check(value: 1)\n  ()\nend function",
         "function f() -> refinement(n: Integer) where 0 <= n\n  return 1\nend function",
         "function f(where: Integer) -> refinement(where: Integer) where where > 0\n  return where\nend function",
@@ -177,7 +216,7 @@ fn long_form_reads_lines_until_end_refinement() {
 }
 
 // 見出しの先読みは、結果型の篩型の述語を `uses`・`return`・行の終わり・同じ行の
-// `end refinement` で切り、短い本体と明示の本体を構文解析器と同じに分ける（問い 6）。
+// `end refinement` で切り、短い本体と明示の本体を構文解析器と同じに分ける（設計書 01-02「Lambdas」）。
 #[test]
 fn lambda_result_refinements_keep_the_lambda_form() {
     for (src, explicit) in [
@@ -214,7 +253,7 @@ fn lambda_result_refinements_keep_the_lambda_form() {
 #[test]
 fn malformed_refinements_report_the_new_diagnostics() {
     for (src, expected) in [
-        // 問い 1: `where` の行で始めた述語を次の行へ続ける形。
+        // `where` の行で始めた述語を次の行へ続ける形。
         (
             "type T = refinement(n: Integer) where 0 <= n and\n  n <= 100\nend refinement",
             &[DiagCode::E0264][..],
@@ -232,7 +271,7 @@ fn malformed_refinements_report_the_new_diagnostics() {
             &[DiagCode::E0265],
         ),
         (
-            "function f() -> Unit\n  bind g <- lambda(x: Integer) -> refinement(r: Integer) where 0 < r x\n  ()\nend lambda\nend function",
+            "function f() -> Unit\n  bind g <- lambda(x: Integer) -> refinement(r: Integer) where 0 < r x\n  ()\nend function",
             &[DiagCode::E0265],
         ),
         (
@@ -261,7 +300,7 @@ fn malformed_refinements_report_the_new_diagnostics() {
     assert!(format!("{help:?}").contains("brackets"), "{help:?}");
 }
 
-// 古い形は一回目の間だけ診断なしで読む。外した後は、閉じの `}` までを一つの E0263 にする。
+// 古い形は移行の間だけ診断なしで読む。外した後は、閉じの `}` までを一つの E0263 にする。
 #[test]
 fn brace_form_is_reported_once_after_the_transition() {
     let out = user("type P = Integer{n | 0 <= n}\ntype Q = Integer{x > 0}");
@@ -271,3 +310,5 @@ fn brace_form_is_reported_once_after_the_transition() {
         assert_eq!(codes(&out), [DiagCode::E0263, DiagCode::E0263]);
     }
 }
+
+mod recovery;

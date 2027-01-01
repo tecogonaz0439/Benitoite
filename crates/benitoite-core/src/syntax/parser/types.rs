@@ -113,7 +113,7 @@ pub(super) fn parse_type_in(
 // 型の直後の `{` を篩として読む（設計書 01-06「Types」、02-03「Type parsing」）。
 // 篩の形をしていない `{` は読まずに残し、型注釈の後のブロックを書いた誤りとして
 // 既存の E0212 の診断と修正案へ渡す（設計書 02-03「Diagnostics for other-language syntax」）。
-// `refinement` の無い `基 where 述語` は、新しい形を示して読み飛ばす（E0266）。古い形は一回目の間だけ
+// `refinement` の無い `基 where 述語` は、新しい形を示して読み飛ばす（E0266）。古い形は、移行の間だけ
 // 診断なしで読む（`refinement::LEGACY_BRACE_FORM`）。
 fn with_refinement(
     p: &mut Parser,
@@ -422,7 +422,11 @@ fn parse_scope_named(p: &mut Parser, start: usize, path: Vec<Name>) -> PResult<B
 fn type_start(kind: TokenKind) -> bool {
     matches!(
         kind,
-        TokenKind::UpperIdent | TokenKind::KwDie | TokenKind::KwFunction | TokenKind::LParen
+        TokenKind::UpperIdent
+            | TokenKind::KwDie
+            | TokenKind::KwFunction
+            | TokenKind::KwRefinement
+            | TokenKind::LParen
     )
 }
 // 再帰中の枠に AST の構築領域を置かない（設計書 02-01「Function calls and the language implementation stack」）。

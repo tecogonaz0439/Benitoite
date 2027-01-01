@@ -7,15 +7,20 @@
 //!
 //! 構文木は古い形と同じ `RefinedType`（基・束縛名・述語）であり、ノードの番号は基・述語・篩の順に
 //! 振る。交換の形式と形式化が読む形は変わらない。
+//!
+//! 短い形の述語の終わりは、二つの位置で先に決める。ラムダの結果型では、見出しの先読み
+//! （`lambda_bounds::refinement`）が述語の式の形の終わりを記し、構文解析器はその位置で述語を切る。
+//! 両者が同じ位置で切るので、短い本体と明示の本体の分け方が食い違わない。`const` の型では、括弧の
+//! 外の `=` の前で切り、値を述語に読み込まない（どちらも E0265 で括弧か `end refinement` を求める）。
 
 use super::{Fail, PResult, Parser, child, exprs, text, types};
-use crate::base::Span;
+use crate::base::{BytePos, Span};
 use crate::diag::{DiagBuilder, DiagCode};
-use crate::syntax::ast::{BinOp, Expr, RefinedType, TypeExpr};
+use crate::syntax::ast::{Expr, RefinedType, TypeExpr};
 use crate::syntax::token::{TokenKind, is_where};
 
-/// 古い形 `基{束縛名 | 述語}` を診断なしで読むか。一回目の間は既存のソース（標準ライブラリを含む）を
-/// 読めるように残し、二回目の一括の書き換えの後に外して E0263 にする。
+/// 古い形 `基{束縛名 | 述語}` を診断なしで読むか。移行の間は既存のソース（標準ライブラリを含む）を
+/// 読めるように残し、書き換えの後に外して E0263 にする。
 pub(super) const LEGACY_BRACE_FORM: bool = true;
 
 /// `refinement` で始まる篩型を読む。今の字句は `refinement` である。
@@ -34,11 +39,12 @@ pub(super) fn parse_refinement(p: &mut Parser, depth: u32) -> PResult<Box<TypeEx
     if !p.word(text::WHERE_WORD) {
         return Err(p.unexpected(text::WHERE));
     }
-    let where_line = p.bump().end_line;
-    let pred = if p.at(TokenKind::Newline) || p.peek().start_line > where_line {
+    let word = p.bump();
+    let pred = if p.at(TokenKind::Newline) || p.peek().start_line > word.end_line {
         long_predicate(p, depth, keyword)?
     } else {
-        short_predicate(p, depth, keyword, where_line)?
+        let limit = predicate_limit(p, word.span.start, word.end_line);
+        short_predicate(p, depth, keyword, word.end_line, limit)?
     };
     Ok(finish(p, start, base, binder, pred))
 }
@@ -76,9 +82,15 @@ fn long_predicate(p: &mut Parser, depth: u32, keyword: Span) -> PResult<Box<Expr
 }
 
 // 短い形。述語は `where` の物理行で終わる。同じ行の `end refinement` は、この篩の閉じとして読む。
-fn short_predicate(p: &mut Parser, depth: u32, keyword: Span, line: u32) -> PResult<Box<Expr>> {
+fn short_predicate(
+    p: &mut Parser,
+    depth: u32,
+    keyword: Span,
+    line: u32,
+    limit: Option<usize>,
+) -> PResult<Box<Expr>> {
     let first = p.pos;
-    let pred = exprs::parse_expr(p, child(depth))?;
+    let pred = with_limit(p, limit, |p| exprs::parse_expr(p, child(depth)))?;
     let crossed = p
         .tokens
         .get(first..p.pos)
@@ -95,7 +107,9 @@ fn short_predicate(p: &mut Parser, depth: u32, keyword: Span, line: u32) -> PRes
         return Ok(pred);
     }
     if p.at(TokenKind::KwEnd)
-        && p.peek_nth_kind(1) == TokenKind::KwRefinement
+        && p.tokens
+            .get(p.pos.saturating_add(1))
+            .is_some_and(|t| t.kind == TokenKind::KwRefinement && t.end_line == line)
         && p.peek().start_line == line
     {
         p.bump();
@@ -135,6 +149,62 @@ fn skip_end(p: &mut Parser, end: usize) {
     }
 }
 
+/// 短い形の述語を読む前に決める終わり（その字句の位置）。ラムダの結果型では見出しの先読みが記した
+/// 位置、`const` の型では型と値を分ける `=`（`const_value_at`）。どちらも `where` と同じ物理行にある。
+fn predicate_limit(p: &Parser, where_start: BytePos, line: u32) -> Option<usize> {
+    let tokens = p.tokens.get(p.pos..).unwrap_or_default();
+    let mut on_line = tokens.iter().take_while(|t| t.start_line == line);
+    if let Some(cut) = p.lambda_bounds.refinement_cut(where_start) {
+        return on_line
+            .position(|t| t.span.start == cut)
+            .map(|i| i.saturating_add(p.pos));
+    }
+    p.const_value
+        .filter(|at| *at >= p.pos && p.tokens.get(*at).is_some_and(|t| t.start_line == line))
+}
+
+/// `const` の型の始まり（今の字句）から、型と値を分ける `=` の位置を探す。括弧・角括弧・文字列の中の
+/// `=` は型の中の述語の一部であり、外の最初の `=` が型の終わりである。行をまたぐ長い形の中は
+/// 改行の判定が行の終わりを消しているので、同じ字句の列として数える。
+pub(super) fn const_value_at(p: &Parser) -> Option<usize> {
+    let mut nesting = 0_usize;
+    for (i, t) in p.tokens.iter().enumerate().skip(p.pos) {
+        let kind = t.kind;
+        let closes = matches!(
+            kind,
+            TokenKind::RParen | TokenKind::RBracket | TokenKind::StrEnd
+        );
+        if matches!(
+            kind,
+            TokenKind::LParen | TokenKind::LBracket | TokenKind::StrStart
+        ) {
+            nesting = nesting.saturating_add(1);
+        } else if nesting > 0 {
+            if closes {
+                nesting = nesting.saturating_sub(1);
+            }
+        } else if kind == TokenKind::Eq {
+            return Some(i);
+        } else if closes || matches!(kind, TokenKind::Newline | TokenKind::Eof) {
+            return None;
+        }
+    }
+    None
+}
+
+// `limit` の字句を一時的に行の終わりに替えて読む。述語の式はその前で終わる。
+fn with_limit<T>(p: &mut Parser, limit: Option<usize>, read: impl FnOnce(&mut Parser) -> T) -> T {
+    let Some(token) = limit.and_then(|i| p.tokens.get_mut(i)) else {
+        return read(p);
+    };
+    let kind = std::mem::replace(&mut token.kind, TokenKind::Newline);
+    let result = read(p);
+    if let Some(token) = limit.and_then(|i| p.tokens.get_mut(i)) {
+        token.kind = kind;
+    }
+    result
+}
+
 #[cold]
 #[inline(never)]
 fn report_multiline(p: &mut Parser, keyword: Span, crossed: Span) {
@@ -149,7 +219,8 @@ fn report_multiline(p: &mut Parser, keyword: Span, crossed: Span) {
 
 /// 名前の型などの後に、`refinement` を書かずに `where` を続けた形（`Integer where 0 < x`・
 /// `T where T: Ord`）を E0266 で報告し、その述語を読み飛ばして基の型を返す。`where` が続かなければ
-/// `None`。ラムダの結果型の後の、空白を置かない `where(` は、短い本体の関数の呼び出しとして残す。
+/// `None`。`where` は予約語でないので、ラムダの結果型の後の `where` は短い本体の式の始まりでもありうる。
+/// 式の始まりとして読めるとき（`where` の後が演算子・`.`・`(`・行の終わりなど）は報告しない。
 pub(super) fn where_without_keyword(
     p: &mut Parser,
     base: Box<TypeExpr>,
@@ -165,10 +236,9 @@ pub(super) fn where_without_keyword(
         return Err(base);
     }
     let where_span = token.span;
+    let line = token.end_line;
     let next = p.tokens.get(p.pos.saturating_add(1));
-    if lambda_result
-        && next.is_some_and(|t| t.kind == TokenKind::LParen && t.span.start == where_span.end)
-    {
+    if lambda_result && !next.is_some_and(|t| t.start_line == line && starts_operand(t.kind)) {
         return Err(base);
     }
     let constraint = next.is_some_and(|t| t.kind == TokenKind::UpperIdent)
@@ -189,7 +259,32 @@ pub(super) fn where_without_keyword(
     Ok(Ok(base))
 }
 
-// `where` から、同じ行で括弧の外の `,`・`)`・`]` の前までを、報告を重ねずに読み飛ばす。
+// 式の値を始める字句か。`where` の直後にこれがあれば、`where` を式の値として読めない（二つの値を
+// 演算子なしに並べた形になる）。
+fn starts_operand(kind: TokenKind) -> bool {
+    matches!(
+        kind,
+        TokenKind::LowerIdent
+            | TokenKind::UpperIdent
+            | TokenKind::IntLit
+            | TokenKind::FloatLit
+            | TokenKind::DecimalLit
+            | TokenKind::StringLit
+            | TokenKind::StrStart
+            | TokenKind::CharLit
+            | TokenKind::KwTrue
+            | TokenKind::KwFalse
+            | TokenKind::KwNot
+            | TokenKind::KwIf
+            | TokenKind::KwMatch
+            | TokenKind::KwReturn
+            | TokenKind::LBracket
+            | TokenKind::Underscore
+    )
+}
+
+// `where` から、同じ行で括弧の外の `,`・`)`・`]`・`<-`・`uses`・`return` の前までを、報告を重ねずに
+// 読み飛ばす。`const` の型では `=` の前でも止め、値を読めるようにする。
 fn skip_condition(p: &mut Parser) {
     let line = p.peek().start_line;
     let mut nesting = 0_usize;
@@ -199,56 +294,67 @@ fn skip_condition(p: &mut Parser) {
             break;
         }
         let kind = token.kind;
+        let closes = matches!(kind, TokenKind::RParen | TokenKind::RBracket);
         if matches!(kind, TokenKind::LParen | TokenKind::LBracket) {
             nesting = nesting.saturating_add(1);
-        } else if matches!(
-            kind,
-            TokenKind::RParen | TokenKind::RBracket | TokenKind::Comma
-        ) && nesting == 0
+        } else if nesting > 0 {
+            if closes {
+                nesting = nesting.saturating_sub(1);
+            }
+        } else if closes
+            || matches!(
+                kind,
+                TokenKind::Comma | TokenKind::LeftArrow | TokenKind::KwUses | TokenKind::KwReturn
+            )
+            || p.const_value == Some(p.pos)
         {
             break;
-        } else if matches!(kind, TokenKind::RParen | TokenKind::RBracket) {
-            nesting = nesting.saturating_sub(1);
         }
         p.advance();
     }
 }
 
-/// 短い形で、`end refinement` も括弧も無い篩型か。述語の終わりが型の終わりである。
-fn short_form(ty: &TypeExpr) -> Option<&RefinedType> {
-    let TypeExpr::Refined(refined) = ty else {
-        return None;
-    };
-    (refined.span.end == refined.pred.span().end).then_some(refined)
+/// 型の末尾の短い形の篩型（`end refinement` も括弧も無い篩型）。関数の型では、`uses` の無い戻り値の
+/// 型の末尾を見る。述語の終わりが型の終わりである。
+fn trailing_short(ty: &TypeExpr) -> Option<&RefinedType> {
+    let mut ty = ty;
+    loop {
+        if let TypeExpr::Fn(function) = ty
+            && function.uses.is_none()
+        {
+            ty = &function.ret;
+            continue;
+        }
+        let TypeExpr::Refined(refined) = ty else {
+            return None;
+        };
+        return (refined.span.end == refined.pred.span().end).then_some(refined);
+    }
 }
 
-/// `const` の型の短い形の篩型が、`=` と値を述語に読み込んだ形を E0265 で報告する。報告したら
-/// `true` を返す。呼び出し側は、型の後に `=` が無いことを確かめてから呼ぶ。
-pub(super) fn report_const_value(p: &mut Parser, ty: &TypeExpr) -> bool {
-    let Some(refined) = short_form(ty) else {
-        return false;
+/// `const` の型の末尾の短い形の篩型の後に `=` が続く形を E0265 で報告する。述語は `=` の前で切って
+/// あり（`predicate_limit`）、呼び出し側は続けて `=` と値を読む。
+pub(super) fn check_const_value(p: &mut Parser, ty: &TypeExpr) {
+    let Some(refined) = trailing_short(ty) else {
+        return;
     };
-    let Expr::Binary(binary) = refined.pred.as_ref() else {
-        return false;
-    };
-    if binary.op != BinOp::Eq {
-        return false;
+    if !p.at(TokenKind::Eq) {
+        return;
     }
     p.report(
         DiagBuilder::new(DiagCode::E0265)
             .primary(refined.span)
-            .secondary(binary.op_span, "value")
+            .secondary(p.peek().span, "value")
             .help("end")
             .build(),
     );
-    true
 }
 
-/// ラムダの結果型の短い形の篩型の後に、同じ行で `uses`・`return` 以外の字句が続く形を E0265 で
-/// 報告し、その行の残りを読み飛ばす。見出しの先読み（`lambda_bounds::refinement`）も同じ範囲を
-/// 篩の述語として読むので、本体の分類と合う（設計書 01-02「Lambdas」）。
-pub(super) fn check_lambda_result(p: &mut Parser, ty: &TypeExpr) {
-    let Some(refined) = short_form(ty) else {
+/// ラムダの結果型の末尾の短い形の篩型の後に、同じ行で `uses`・`return` 以外の字句が続く形を E0265 で
+/// 報告する（設計書 01-02「Lambdas」）。見出しの先読みが述語をその字句の前で切り、ラムダを短い形に
+/// 分けたとき（`short`）は、その字句から短い本体を読む。そうでなければ行の残りを読み飛ばす。
+pub(super) fn check_lambda_result(p: &mut Parser, ty: &TypeExpr, short: bool) {
+    let Some(refined) = trailing_short(ty) else {
         return;
     };
     let token = p.peek();
@@ -267,6 +373,9 @@ pub(super) fn check_lambda_result(p: &mut Parser, ty: &TypeExpr) {
             .help("lambda")
             .build(),
     );
+    if short {
+        return;
+    }
     while !p.aborted && !ends_short_result(p.peek_kind()) && p.peek().start_line == line {
         p.advance();
     }

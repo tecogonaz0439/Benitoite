@@ -22,8 +22,11 @@ impl Walker<'_> {
             self.element(t.binder.span.to(t.base.span()), Place::Deeper(paren));
         }
         self.ty(&t.base);
-        // 長い形と同じ行の閉じはどちらも span の終わりが `end refinement` である。
-        self.open_end(open, t.span);
+        // 長い形と同じ行の閉じはどちらも span の最後の字句が `end refinement` の `refinement` である。
+        // 短い形の述語が `end if` などで終わるときは、その `end` をこの篩の閉じとしない。
+        if self.last(t.span).and_then(|i| self.kind(i)) == Some(TokenKind::KwRefinement) {
+            self.open_end(open, t.span);
+        }
         self.element(t.pred.span(), Place::Deeper(open));
         self.expr(&t.pred);
         true

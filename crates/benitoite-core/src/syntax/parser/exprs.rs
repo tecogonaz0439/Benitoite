@@ -1083,7 +1083,7 @@ fn parse_lambda(p: &mut Parser, depth: u32) -> PResult<Box<Expr>> {
         None
     };
     if let Some(ret) = &ret {
-        refinement::check_lambda_result(p, ret);
+        refinement::check_lambda_result(p, ret, bound.is_some_and(|b| !b.explicit));
     }
     let uses = if ret.is_some() {
         types::parse_uses(p, depth, None)?

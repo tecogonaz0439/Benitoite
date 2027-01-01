@@ -264,6 +264,9 @@ pub(super) struct Parser<'a> {
     pub(super) claimed_braces: BTreeSet<usize>,
     pub(super) ctx: Context,
     pub(super) lambda_bounds: super::lambda_bounds::Bounds,
+    /// `const` の型を読む間の、型と値を分ける `=` の字句の位置。短い形の篩の述語をその前で切る
+    /// （`refinement`）。
+    pub(super) const_value: Option<usize>,
     pub(super) interpolation: Option<InterpolationId>,
     pub(super) formats: BTreeMap<InterpolationId, Span>,
     docs: items::DocStore<'a>,
@@ -299,6 +302,7 @@ impl<'a> Parser<'a> {
             interpolation: None,
             formats: BTreeMap::new(),
             lambda_bounds,
+            const_value: None,
             file,
             kind,
             text,

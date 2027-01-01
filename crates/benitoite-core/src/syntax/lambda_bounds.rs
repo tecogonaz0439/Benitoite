@@ -21,6 +21,8 @@ mod tests;
 pub(super) struct Bounds {
     by_start: BTreeMap<BytePos, Bound>,
     short_boundaries: BTreeSet<BytePos>,
+    /// 結果型の短い形の篩の `where` の位置と、その述語の後に続く字句の位置（`refinement`）。
+    cuts: BTreeMap<BytePos, BytePos>,
 }
 impl Bounds {
     pub(super) fn get(&self, token: &Token) -> Option<Bound> {
@@ -28,6 +30,9 @@ impl Bounds {
     }
     pub(super) fn short_body_ends_at(&self, boundary: BytePos) -> bool {
         self.short_boundaries.contains(&boundary)
+    }
+    pub(super) fn refinement_cut(&self, where_start: BytePos) -> Option<BytePos> {
+        self.cuts.get(&where_start).copied()
     }
     pub(super) fn new(tokens: &[Token]) -> Self {
         // どちらの表にもラムダの見出しからしか書き込まない。
@@ -41,6 +46,7 @@ impl Bounds {
         let pairs = delimiter_pairs(&ts);
         let mut bounds = BTreeMap::new();
         let mut short_boundaries = BTreeSet::new();
+        let mut cuts = BTreeMap::new();
         // 内側の分類を再利用し、不正入力の探索量も入力長に比例させる。
         let mut budget = ts.len().saturating_mul(8);
         for (i, token) in ts.iter().enumerate().rev() {
@@ -55,6 +61,7 @@ impl Bounds {
                 ts: &ts,
                 pairs: &pairs,
                 pos: i.saturating_add(1),
+                cut: None,
             };
             if !cursor.group(K::LParen) {
                 continue;
@@ -146,6 +153,7 @@ impl Bounds {
             if !explicit {
                 short_boundaries.insert(boundary);
             }
+            cuts.extend(cursor.cut);
             bounds.insert(
                 token.span.start,
                 Bound {
@@ -159,6 +167,7 @@ impl Bounds {
         Self {
             by_start: bounds,
             short_boundaries,
+            cuts,
         }
     }
 }
@@ -321,6 +330,8 @@ struct Cursor<'a> {
     ts: &'a [&'a Token],
     pairs: &'a BTreeMap<usize, usize>,
     pos: usize,
+    /// 短い形の篩の述語を式の形の終わりで切った所（`where` の位置と、続く字句の位置）
+    cut: Option<(BytePos, BytePos)>,
 }
 impl Cursor<'_> {
     fn kind(&self) -> Option<K> {

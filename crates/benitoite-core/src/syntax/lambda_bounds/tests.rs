@@ -9,6 +9,7 @@ fn only_lambda_headers_contribute_boundaries() {
         let Bounds {
             by_start,
             short_boundaries,
+            ..
         } = Bounds::new(&tokens);
         assert!(
             by_start.is_empty() && short_boundaries.is_empty(),
@@ -57,5 +58,48 @@ fn refinement_results_end_before_the_lambda_body() {
         let bounds = Bounds::new(&tokens);
         let bound = bounds.by_start.get(&BytePos(0));
         assert_eq!(bound.map(|b| b.explicit), Some(explicit), "{source}");
+    }
+}
+
+// 結果型の短い形の述語の後に、演算子でない字句が同じ行に続けば、述語はその前で終わり、その字句から
+// 短い本体が始まる。空白を置いた `(` は呼び出しでなく本体の始まりである。
+#[test]
+fn refinement_results_are_cut_where_the_condition_expression_ends() {
+    for (source, cut) in [
+        (
+            "lambda(x) -> refinement(r: Integer) where 0 < r x",
+            Some("x"),
+        ),
+        ("lambda() -> refinement(u: Unit) where true ()", Some("()")),
+        (
+            "lambda(x) -> refinement(r: Integer) where f(r) and not g(r) x",
+            Some("x"),
+        ),
+        (
+            "lambda(x) -> refinement(r: Integer) where 0 < r return x",
+            None,
+        ),
+        (
+            "lambda(x) -> refinement(r: Integer) where List.length([r]) > 0\nx\nend lambda",
+            None,
+        ),
+    ] {
+        let tokens = lex(FileId(0), source.as_bytes()).tokens;
+        let bounds = Bounds::new(&tokens);
+        let word = tokens
+            .iter()
+            .find(|t| crate::syntax::token::is_where(t))
+            .map(|t| t.span.start);
+        let found = word
+            .and_then(|word| bounds.refinement_cut(word))
+            .and_then(|at| usize::try_from(at.0).ok())
+            .and_then(|start| source.get(start..));
+        assert_eq!(found, cut, "{source}");
+        let explicit = bounds.by_start.get(&BytePos(0)).map(|b| b.explicit);
+        assert_eq!(
+            explicit,
+            Some(cut.is_none() && source.contains('\n')),
+            "{source}"
+        );
     }
 }

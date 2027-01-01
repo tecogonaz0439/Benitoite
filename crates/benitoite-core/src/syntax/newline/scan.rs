@@ -165,7 +165,8 @@ pub fn resolve_newlines(tokens: Vec<Token>) -> Vec<Token> {
         let ends_die =
             kind == K::KwDie || kind == K::RParen && die_message_depths.last() == Some(&depth);
         let end_word = previous == Some(K::KwEnd) && is_keyword(kind);
-        if end_word {
+        let top = innermost(&stack).and_then(|i| stack.get(i)).map(|o| o.kind);
+        if end_word && refinement::closes(kind, top) {
             close(&mut stack, kind, &mut depth);
             if kind == K::KwFunction {
                 close_function_braces(&mut stack, &mut depth);
@@ -186,22 +187,18 @@ pub fn resolve_newlines(tokens: Vec<Token>) -> Vec<Token> {
                     ..Opening::new(kind, depth)
                 });
             } else if kind == K::RParen {
-                closed_refinement_head = stack
-                    .iter()
-                    .rposition(|o| o.kind == K::LParen)
-                    .and_then(|index| stack.get(index))
-                    .is_some_and(|o| o.refinement_head);
+                let head = stack.iter().rfind(|o| o.kind == K::LParen);
+                closed_refinement_head = head.is_some_and(|o| o.refinement_head);
                 close(&mut stack, K::LParen, &mut depth);
                 die_message_depths.retain(|d| *d <= depth);
             } else if kind == K::RBracket {
                 close(&mut stack, K::LBracket, &mut depth);
             } else if previous == Some(K::RParen)
                 && closed_refinement_head
-                && refinement::long_form_where(&token, input.as_slice().first())
+                && refinement::long_form_where(output.last(), &token, input.as_slice().first())
             {
-                // 篩型の長い形の述語は、`end refinement` まで括弧と同じく改行を読み飛ばす
-                // （設計書 02-03「Processing flow」の工程 2）。閉じの無い長い形は、篩の `{` と同じく
-                // 文と宣言を始める語の前で降ろす。
+                // 長い形の述語は `end refinement` まで括弧と同じく改行を読み飛ばし、閉じが無ければ
+                // 篩の `{` と同じく文と宣言を始める語の前で降ろす（02-03「Processing flow」の工程 2）。
                 depth = depth.saturating_add(1);
                 stack.push(Opening {
                     refinement_brace: true,
@@ -475,7 +472,8 @@ fn close_brace(stack: &mut Vec<Opening>, depth: &mut usize, rest: &[Token]) {
         .iter()
         .rposition(|o| o.block_brace)
         .filter(|index| *index >= bound);
-    let Some(index) = block.or_else(|| stack.iter().rposition(|o| o.refinement_brace)) else {
+    let brace = || refinement::brace(stack.iter().map(|o| (o.kind, o.refinement_brace)));
+    let Some(index) = block.or_else(brace) else {
         return;
     };
     let owner = stack.get(index).and_then(|o| o.owner);

@@ -49,3 +49,23 @@ fn malformed_keyword_refinements_name_the_column() {
         assert_eq!(error.column, column, "{query}: {}", error.detail);
     }
 }
+
+// 述語の中の文字と文字列のリテラルの記号、括弧の中の `end` は、述語を終えない。述語の無い `where` は
+// 問い合わせの誤りである。
+#[test]
+fn conditions_skip_literals_and_need_a_body() {
+    for query in [
+        "function(refinement(c: Character) where c <> ')') -> Unit",
+        "function(refinement(s: String) where s <> \",]\") -> Unit",
+        "function(refinement(n: Integer) where f(end, refinement) > 0) -> Unit",
+    ] {
+        let parsed = parse_query(query).unwrap_or_else(|error| panic!("{query}: {error:?}"));
+        assert_eq!(parsed.params.len(), 1, "{query}");
+    }
+    let error = parse_query("function(refinement(n: Integer) where) -> Unit").unwrap_err();
+    assert!(
+        error.detail.contains("a refinement condition"),
+        "{}",
+        error.detail
+    );
+}
