@@ -88,19 +88,31 @@ impl Bounds {
             let line = body.start_line;
             let mut j = cursor.pos;
             let mut explicit = multiline;
+            // 本体の中で開いた篩型の数。`end refinement` はその閉じであり、ラムダを閉じない。開いて
+            // いない `end refinement` は、このラムダを述語に含む外側の篩の閉じである。
+            let mut opened = 0_usize;
             while let Some(t) = ts.get(j) {
                 if budget == 0 {
                     break;
                 }
                 budget = budget.saturating_sub(1);
-                // 本体の中の同じ行の `end refinement` は、篩型の短い形の閉じでありラムダを閉じない。
                 if t.kind == K::KwEnd
-                    && ts.get(j.saturating_add(1)).is_some_and(|next| {
-                        next.kind == K::KwRefinement && (multiline || next.end_line == line)
-                    })
+                    && ts
+                        .get(j.saturating_add(1))
+                        .is_some_and(|next| next.kind == K::KwRefinement)
                 {
+                    if opened == 0 {
+                        break;
+                    }
+                    opened = opened.saturating_sub(1);
                     j = j.saturating_add(2);
                     continue;
+                }
+                if t.kind == K::KwRefinement {
+                    opened = opened.saturating_add(1);
+                } else if matches!(t.kind, K::LeftArrow | K::KwUses | K::KwReturn) {
+                    // 短い形の述語はここで終わる。
+                    opened = 0;
                 }
                 if t.kind == K::KwEnd {
                     if ts
@@ -452,6 +464,7 @@ impl Cursor<'_> {
                 if self.symbol("{") && !self.brace_ends_line() && !self.refinement() {
                     return false;
                 }
+                self.where_condition();
                 break;
             }
         }

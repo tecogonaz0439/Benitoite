@@ -62,10 +62,16 @@ fn conditions_skip_literals_and_need_a_body() {
         let parsed = parse_query(query).unwrap_or_else(|error| panic!("{query}: {error:?}"));
         assert_eq!(parsed.params.len(), 1, "{query}");
     }
-    let error = parse_query("function(refinement(n: Integer) where) -> Unit").unwrap_err();
-    assert!(
-        error.detail.contains("a refinement condition"),
-        "{}",
-        error.detail
-    );
+    for query in [
+        "function(refinement(n: Integer) where) -> Unit",
+        "function(refinement(n: Integer) where uses IO) -> Unit",
+        "function(refinement(n: Integer) where end refinement) -> Unit",
+    ] {
+        let error = parse_query(query).unwrap_err();
+        assert!(
+            error.detail.contains("a refinement condition"),
+            "{query}: {}",
+            error.detail
+        );
+    }
 }

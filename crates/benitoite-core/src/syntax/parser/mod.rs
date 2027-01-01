@@ -1121,15 +1121,6 @@ impl Parser<'_> {
         self.at(TokenKind::BadSymbol)
             && matches!(&self.peek().value, TokenValue::Symbol(s) if s == symbol)
     }
-    /// 今の位置から `offset` 個先の字句が、`symbol` の字面の記号か。字句を読まずに形を見るための補助。
-    pub(super) fn symbol_at(&self, offset: usize, symbol: &str) -> bool {
-        self.tokens
-            .get(self.pos.saturating_add(offset))
-            .is_some_and(|token| {
-                token.kind == TokenKind::BadSymbol
-                    && matches!(&token.value, TokenValue::Symbol(s) if s == symbol)
-            })
-    }
     pub(super) fn word(&self, word: &str) -> bool {
         self.at(TokenKind::LowerIdent)
             && matches!(&self.peek().value, TokenValue::Ident(s) if s == word)

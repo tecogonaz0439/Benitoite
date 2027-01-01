@@ -10,14 +10,18 @@
 //!
 //! 短い形の述語の終わりは、二つの位置で先に決める。ラムダの結果型では、見出しの先読み
 //! （`lambda_bounds::refinement`）が述語の式の形の終わりを記し、構文解析器はその位置で述語を切る。
-//! 両者が同じ位置で切るので、短い本体と明示の本体の分け方が食い違わない。`const` の型では、括弧の
-//! 外の `=` の前で切り、値を述語に読み込まない（どちらも E0265 で括弧か `end refinement` を求める）。
+//! 両者が同じ位置で切るので、短い本体と明示の本体の分け方が食い違わない。`const` の型では、型と
+//! 値を分ける `=`（`value`）の前で切り、値を述語に読み込まない（どちらも E0265 で括弧か
+//! `end refinement` を求める）。
 
 use super::{Fail, PResult, Parser, child, exprs, text, types};
 use crate::base::{BytePos, Span};
 use crate::diag::{DiagBuilder, DiagCode};
 use crate::syntax::ast::{Expr, RefinedType, TypeExpr};
-use crate::syntax::token::{TokenKind, is_where};
+use crate::syntax::token::{TokenKind, TokenValue, is_where};
+
+mod value;
+pub(super) use value::const_value_at;
 
 /// `refinement` で始まる篩型を読む。今の字句は `refinement` である。
 // 再帰の入口の枠を小さく保つ（設計書 02-01「Function calls and the language implementation stack」）。
@@ -72,6 +76,7 @@ fn long_predicate(p: &mut Parser, depth: u32, keyword: Span) -> PResult<Box<Expr
         p.blocks.pop();
         return Err(Fail);
     };
+    interval(p);
     p.skip_newlines();
     p.close_block(TokenKind::KwRefinement);
     Ok(pred)
@@ -87,6 +92,7 @@ fn short_predicate(
 ) -> PResult<Box<Expr>> {
     let first = p.pos;
     let pred = with_limit(p, limit, |p| exprs::parse_expr(p, child(depth)))?;
+    interval(p);
     let crossed = p
         .tokens
         .get(first..p.pos)
@@ -159,35 +165,6 @@ fn predicate_limit(p: &Parser, where_start: BytePos, line: u32) -> Option<usize>
         .filter(|at| *at >= p.pos && p.tokens.get(*at).is_some_and(|t| t.start_line == line))
 }
 
-/// `const` の型の始まり（今の字句）から、型と値を分ける `=` の位置を探す。括弧・角括弧・文字列の中の
-/// `=` は型の中の述語の一部であり、外の最初の `=` が型の終わりである。行をまたぐ長い形の中は
-/// 改行の判定が行の終わりを消しているので、同じ字句の列として数える。
-pub(super) fn const_value_at(p: &Parser) -> Option<usize> {
-    let mut nesting = 0_usize;
-    for (i, t) in p.tokens.iter().enumerate().skip(p.pos) {
-        let kind = t.kind;
-        let closes = matches!(
-            kind,
-            TokenKind::RParen | TokenKind::RBracket | TokenKind::StrEnd
-        );
-        if matches!(
-            kind,
-            TokenKind::LParen | TokenKind::LBracket | TokenKind::StrStart
-        ) {
-            nesting = nesting.saturating_add(1);
-        } else if nesting > 0 {
-            if closes {
-                nesting = nesting.saturating_sub(1);
-            }
-        } else if kind == TokenKind::Eq {
-            return Some(i);
-        } else if closes || matches!(kind, TokenKind::Newline | TokenKind::Eof) {
-            return None;
-        }
-    }
-    None
-}
-
 // `limit` の字句を一時的に行の終わりに替えて読む。述語の式はその前で終わる。
 fn with_limit<T>(p: &mut Parser, limit: Option<usize>, read: impl FnOnce(&mut Parser) -> T) -> T {
     let Some(token) = limit.and_then(|i| p.tokens.get_mut(i)) else {
@@ -199,6 +176,21 @@ fn with_limit<T>(p: &mut Parser, limit: Option<usize>, read: impl FnOnce(&mut Pa
         token.kind = kind;
     }
     result
+}
+
+/// 述語の後の区間の略記（`x in 0..10`）を E0201 で報告し、比べを `and` でつなぐ形を示す（設計書
+/// 01-02「Grammar」の篩の述語）。`in` から述語の残りを読み飛ばす。
+fn interval(p: &mut Parser) {
+    let same_line = p
+        .pos
+        .checked_sub(1)
+        .and_then(|i| p.tokens.get(i))
+        .is_some_and(|previous| previous.end_line == p.peek().start_line);
+    if !same_line || !p.at(TokenKind::LowerIdent) || p.snippet(p.peek().span) != "in" {
+        return;
+    }
+    let _: Fail = p.unexpected_with(text::NEWLINE_OR_END, &|d| d.help("interval"));
+    skip_condition(p);
 }
 
 #[cold]
@@ -279,8 +271,8 @@ fn starts_operand(kind: TokenKind) -> bool {
     )
 }
 
-// `where` から、同じ行で括弧の外の `,`・`)`・`]`・`<-`・`uses`・`return` の前までを、報告を重ねずに
-// 読み飛ばす。`const` の型では `=` の前でも止め、値を読めるようにする。
+// `where` から、同じ行で括弧・文字列の外の `,`・`)`・`]`・`<-`・`uses`・`return`・`end` の前までを、
+// 報告を重ねずに読み飛ばす。`const` の型では `=` の前でも止め、値を読めるようにする。
 fn skip_condition(p: &mut Parser) {
     let line = p.peek().start_line;
     let mut nesting = 0_usize;
@@ -290,8 +282,14 @@ fn skip_condition(p: &mut Parser) {
             break;
         }
         let kind = token.kind;
-        let closes = matches!(kind, TokenKind::RParen | TokenKind::RBracket);
-        if matches!(kind, TokenKind::LParen | TokenKind::LBracket) {
+        let closes = matches!(
+            kind,
+            TokenKind::RParen | TokenKind::RBracket | TokenKind::StrEnd
+        );
+        if matches!(
+            kind,
+            TokenKind::LParen | TokenKind::LBracket | TokenKind::StrStart
+        ) {
             nesting = nesting.saturating_add(1);
         } else if nesting > 0 {
             if closes {
@@ -300,7 +298,11 @@ fn skip_condition(p: &mut Parser) {
         } else if closes
             || matches!(
                 kind,
-                TokenKind::Comma | TokenKind::LeftArrow | TokenKind::KwUses | TokenKind::KwReturn
+                TokenKind::Comma
+                    | TokenKind::LeftArrow
+                    | TokenKind::KwUses
+                    | TokenKind::KwReturn
+                    | TokenKind::KwEnd
             )
             || p.const_value == Some(p.pos)
         {
@@ -391,6 +393,84 @@ fn ends_short_result(kind: TokenKind) -> bool {
             | TokenKind::StrMid
             | TokenKind::StrEnd
     )
+}
+
+/// 型の後の `{` が古い形の篩を書こうとしたものか。`{` と同じ行の閉じの `}` までに、括弧の外の `|` か
+/// 比べの演算子があれば篩と読む。`{` の直後が改行・`}`・キーワード・`(` なら、他の言語の波括弧の
+/// ブロック（`function main() -> Unit { () }`）であり、篩ではない。
+pub(super) fn brace_intent(p: &Parser) -> bool {
+    if !p.symbol("{") {
+        return false;
+    }
+    let Some(open) = p.tokens.get(p.pos) else {
+        return false;
+    };
+    let line = open.end_line;
+    let Some(first) = p.tokens.get(p.pos.saturating_add(1)) else {
+        return false;
+    };
+    if first.start_line > line
+        || !matches!(
+            first.kind,
+            TokenKind::LowerIdent
+                | TokenKind::UpperIdent
+                | TokenKind::Underscore
+                | TokenKind::IntLit
+                | TokenKind::FloatLit
+                | TokenKind::DecimalLit
+                | TokenKind::KwTrue
+                | TokenKind::KwFalse
+                | TokenKind::KwNot
+                | TokenKind::Minus
+        )
+    {
+        return false;
+    }
+    let mut braces = 0_usize;
+    let mut nesting = 0_usize;
+    for t in p.tokens.iter().skip(p.pos.saturating_add(1)) {
+        if t.start_line > line || t.kind == TokenKind::Eof {
+            return false;
+        }
+        let symbol = if let (TokenKind::BadSymbol, TokenValue::Symbol(s)) = (&t.kind, &t.value) {
+            s.as_str()
+        } else {
+            ""
+        };
+        let outside = nesting == 0 && braces == 0;
+        if matches!(
+            t.kind,
+            TokenKind::LParen | TokenKind::LBracket | TokenKind::StrStart
+        ) {
+            nesting = nesting.saturating_add(1);
+        } else if matches!(
+            t.kind,
+            TokenKind::RParen | TokenKind::RBracket | TokenKind::StrEnd
+        ) {
+            nesting = nesting.saturating_sub(1);
+        } else if outside
+            && (symbol == "|"
+                || matches!(
+                    t.kind,
+                    TokenKind::Eq
+                        | TokenKind::NotEq
+                        | TokenKind::Lt
+                        | TokenKind::Le
+                        | TokenKind::Gt
+                        | TokenKind::Ge
+                ))
+        {
+            return true;
+        } else if symbol == "{" {
+            braces = braces.saturating_add(1);
+        } else if symbol == "}" {
+            let Some(inner) = braces.checked_sub(1) else {
+                return false;
+            };
+            braces = inner;
+        }
+    }
+    false
 }
 
 /// 古い形 `基{束縛名 | 述語}` を E0263 で報告する。古い形の読み方（`read`）で閉じの `}` まで読み、

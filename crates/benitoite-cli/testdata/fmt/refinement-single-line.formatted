@@ -1,4 +1,4 @@
-// 06-03「Inter-token spacing」: 篩の `{`・`}` は基と述語に密着し、`|` の前後に空白を置く
+// 06-03「Inter-token spacing」: 篩型の `(`・`)` は束縛名と基に密着し、`where` と述語の演算子の前後に空白を置く
 type Port = refinement(p: Integer) where 1 <= p and p <= 65535
 
 type Small = refinement(n: Integer) where n < 10

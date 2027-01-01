@@ -93,7 +93,15 @@ fn query_errors_name_the_column_in_the_query() {
         )
     );
     assert_eq!(error("function[effect E]() -> Unit").0, 10);
-    assert_eq!(error("function(Integer{v | v > 0) -> Unit").0, 17);
+    assert_eq!(
+        error("function(Integer{v | v > 0}) -> Unit"),
+        (
+            17,
+            "refinement types are written `refinement(name: Type) where condition`, not with braces"
+                .to_owned()
+        )
+    );
+
     assert_eq!(error("function(Vector(3)) -> Unit").0, 16);
     // 列はコードポイントで数える
     assert_eq!(error("function(é) -> Unit").0, 10);

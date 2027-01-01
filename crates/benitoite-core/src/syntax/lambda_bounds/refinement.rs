@@ -5,8 +5,10 @@
 //! 一番外の短い形の述語は、値と演算子が交互に並ぶ式の形も追う。値の後に演算子でない字句が同じ行に
 //! 続けば、述語はその前で終わり、その字句から短い本体が始まる（`where 0 < r x`、`where true ()`）。
 //! 終わりの位置は `Cursor::cut` に記し、構文解析器も同じ位置で述語を切る（`parser::refinement`）。
-//! 呼び出しの `(` は値に空白を置かずに続くものだけとする。式の形を追えない字句（`lambda` など）に
-//! 出会えば、行の終わりまで述語として読む。
+//! 呼び出しの `(` は値に空白を置かずに続くものだけとする。ただし、同じ行の後ろに `uses`・`return`・
+//! `end refinement` があれば、述語はそこで終わるので、式の形では切らない（空白を置いた呼び出し
+//! `f (r)` も述語の一部として読む）。式の形を追えない字句（`lambda` など）に出会えば、行の終わり
+//! まで述語として読む。
 
 use super::Cursor;
 use crate::syntax::token::{Token, TokenKind as K, is_where};
@@ -93,6 +95,7 @@ impl Cursor<'_> {
                     let previous = self.pos.checked_sub(1).and_then(|i| self.ts.get(i));
                     match step(shape, previous, t) {
                         Some(next) => shape = next,
+                        None if self.ends_later(line) => shape = Shape::Lost,
                         None => {
                             self.cut = word.map(|word| (word, t.span.start));
                             open.pop();
@@ -106,6 +109,80 @@ impl Cursor<'_> {
                     .copied()
                     .unwrap_or(self.pos.saturating_add(1));
             }
+        }
+    }
+
+    // 今の字句から同じ行の後ろ（括弧の外）に、短い形の述語を終える `uses`・`return`・
+    // `end refinement` があるか。
+    fn ends_later(&self, line: u32) -> bool {
+        let mut at = self.pos;
+        while let Some(t) = self.ts.get(at) {
+            if t.start_line > line
+                || matches!(
+                    t.kind,
+                    K::RParen | K::RBracket | K::Comma | K::Eof | K::StrMid | K::StrEnd
+                )
+            {
+                return false;
+            }
+            if matches!(t.kind, K::KwUses | K::KwReturn) {
+                return true;
+            }
+            if t.kind == K::KwEnd {
+                return self
+                    .ts
+                    .get(at.saturating_add(1))
+                    .is_some_and(|next| next.kind == K::KwRefinement);
+            }
+            at = self.pairs.get(&at).copied().unwrap_or(at.saturating_add(1));
+        }
+        false
+    }
+
+    /// `refinement` を書かずに型の後に続けた `where` の条件（`Integer where 0 < x`）を読み飛ばす。
+    /// 構文解析器は E0266 で報告し、同じ範囲を読み飛ばす（`parser::refinement::where_without_keyword`）。
+    /// `where` の後が値の始まりでなければ、`where` は短い本体の式の始まりであり、読まない。
+    pub(super) fn where_condition(&mut self) {
+        let Some(word) = self.ts.get(self.pos).filter(|t| is_where(t)) else {
+            return;
+        };
+        let line = word.end_line;
+        let same_line = self
+            .pos
+            .checked_sub(1)
+            .and_then(|i| self.ts.get(i))
+            .is_some_and(|previous| previous.end_line == word.start_line);
+        let operand = self
+            .ts
+            .get(self.pos.saturating_add(1))
+            .is_some_and(|t| t.start_line == line && starts_operand(t.kind));
+        if !same_line || !operand {
+            return;
+        }
+        self.pos = self.pos.saturating_add(1);
+        while let Some(t) = self.ts.get(self.pos) {
+            if t.start_line > line
+                || matches!(
+                    t.kind,
+                    K::RParen
+                        | K::RBracket
+                        | K::Comma
+                        | K::LeftArrow
+                        | K::KwUses
+                        | K::KwReturn
+                        | K::KwEnd
+                        | K::Eof
+                        | K::StrMid
+                        | K::StrEnd
+                )
+            {
+                return;
+            }
+            self.pos = self
+                .pairs
+                .get(&self.pos)
+                .copied()
+                .unwrap_or(self.pos.saturating_add(1));
         }
     }
 
@@ -126,6 +203,7 @@ fn step(shape: Shape, previous: Option<&&Token>, t: &Token) -> Option<Shape> {
         } else if matches!(
             t.kind,
             K::LowerIdent
+                | K::KwRecord
                 | K::UpperIdent
                 | K::IntLit
                 | K::FloatLit
@@ -177,4 +255,27 @@ fn step(shape: Shape, previous: Option<&&Token>, t: &Token) -> Option<Shape> {
         }
         Shape::Lost => Some(Shape::Lost),
     }
+}
+
+// 式の値を始める字句か（`parser::refinement::starts_operand` と同じ）。
+fn starts_operand(kind: K) -> bool {
+    matches!(
+        kind,
+        K::LowerIdent
+            | K::UpperIdent
+            | K::IntLit
+            | K::FloatLit
+            | K::DecimalLit
+            | K::StringLit
+            | K::StrStart
+            | K::CharLit
+            | K::KwTrue
+            | K::KwFalse
+            | K::KwNot
+            | K::KwIf
+            | K::KwMatch
+            | K::KwReturn
+            | K::LBracket
+            | K::Underscore
+    )
 }

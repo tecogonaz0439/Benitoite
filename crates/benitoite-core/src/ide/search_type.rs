@@ -66,7 +66,8 @@ pub mod text {
     pub const END: &str = "the end of the query";
     pub const UNEXPECTED_CHARACTER: &str = "unexpected character `{character}`";
     pub const UNTERMINATED_STRING: &str = "the string is not closed";
-    pub const UNTERMINATED_PREDICATE: &str = "the refinement predicate is not closed with `}`";
+    pub const BRACE_REFINEMENT: &str =
+        "refinement types are written `refinement(name: Type) where condition`, not with braces";
     pub const TOO_DEEP: &str = "the query nests types more than {limit} levels deep";
     pub const DUPLICATE_VARIABLE: &str = "the type variable `{name}` is declared twice";
     pub const VARIABLE_ARGUMENTS: &str = "the type variable `{name}` takes no type arguments";
@@ -145,7 +146,6 @@ enum Tok {
     Arrow,
     Underscore,
     /// 読み飛ばした篩の述語 `{...}`
-    Predicate,
     /// 読み飛ばした篩型の `where` と述語（`refinement(x: T) where p` の `where p`）
     Where,
     End,
@@ -175,7 +175,6 @@ fn describe(tok: &Tok) -> String {
         Tok::Dot => "`.`".to_owned(),
         Tok::Arrow => "`->`".to_owned(),
         Tok::Underscore => "`_`".to_owned(),
-        Tok::Predicate => "a refinement predicate".to_owned(),
         Tok::Where => "a refinement condition".to_owned(),
         Tok::End => text::END.to_owned(),
     }
@@ -295,19 +294,12 @@ fn lex(query: &str) -> Result<Vec<Token>, QueryError> {
             index = end;
             continue;
         }
+        // 古い形の篩 `T{x | p}` は書けない（設計書 01-02「Refinement types」）。
         if c == '{' {
-            let end = skip_predicate(&chars, index).ok_or_else(|| QueryError {
+            return Err(QueryError {
                 column,
-                detail: text::UNTERMINATED_PREDICATE.to_owned(),
-            })?;
-            tokens.push(Token {
-                tok: Tok::Predicate,
-                column,
-                start,
-                end: byte_of(end),
+                detail: text::BRACE_REFINEMENT.to_owned(),
             });
-            index = end;
-            continue;
         }
         return Err(QueryError {
             column,
@@ -330,29 +322,6 @@ fn skip_string(chars: &[(usize, char)], start: usize) -> Option<usize> {
         match chars.get(index)?.1 {
             '"' => return Some(index.saturating_add(1)),
             '\\' => index = index.saturating_add(2),
-            _ => index = index.saturating_add(1),
-        }
-    }
-}
-
-// `{` で始まる篩の述語の終わりの次の添字。入れ子の `{}` と文字列を数える。
-fn skip_predicate(chars: &[(usize, char)], start: usize) -> Option<usize> {
-    let mut depth = 0u32;
-    let mut index = start;
-    loop {
-        match chars.get(index)?.1 {
-            '{' => {
-                depth = depth.saturating_add(1);
-                index = index.saturating_add(1);
-            }
-            '}' => {
-                depth = depth.saturating_sub(1);
-                index = index.saturating_add(1);
-                if depth == 0 {
-                    return Some(index);
-                }
-            }
-            '"' => index = skip_string(chars, index)?,
             _ => index = index.saturating_add(1),
         }
     }
@@ -581,15 +550,10 @@ impl Parser<'_> {
             | Tok::Colon
             | Tok::Dot
             | Tok::Arrow
-            | Tok::Predicate
             | Tok::Where
             | Tok::End => return Err(self.error("a type")),
         };
         let end = self.last_end();
-        // 篩の述語は読み飛ばす（照合に使わない）
-        while self.peek().tok == Tok::Predicate {
-            self.bump();
-        }
         Ok(QueryType {
             text: self.slice(first.start, end),
             column: first.column,
@@ -645,7 +609,6 @@ impl Parser<'_> {
                 | Tok::Dot
                 | Tok::Arrow
                 | Tok::Underscore
-                | Tok::Predicate
                 | Tok::Where
                 | Tok::End => args.push(self.ty(depth.saturating_add(1))?),
             }

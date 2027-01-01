@@ -190,12 +190,9 @@ diag_codes! {
          return_value_line: "start the return value on the same physical line as `return`",
          die_action: "use `try value or die` or `try value or die(message)` to exit on failure",
          type_arguments: "call functions without type arguments, such as `Map.empty()`; write the type on the binding, such as `bind m: Map[String, Integer] <- Map.empty()`, and use `List.get` to read list elements",
-         brace_block: "if `{` starts a block, remove the braces: start the body on the next line and close it with `end` and the construct name, such as `end function`",
-         refinement_form: "a refinement type is written `refinement(x: Integer) where 0 < x`",
-         binder: "name the value before the condition with `{name} |`",
          interval: "write the bounds as comparisons joined by `and`, such as `0 <= x and x < 10`",
          lambda_value_args: "to pass value arguments to `{name}` in the result type of a lambda, put the type in parentheses, such as `-> ({name}(...))`; without them `(...)` starts the lambda body"]
-        fix [type_arguments, binder, lambda_value_args]
+        fix [type_arguments, lambda_value_args]
         "The parser found a token that cannot appear here.";
     E0202 Check "comparison operators cannot be chained" "second comparison"
         [and: "write the comparisons separately, such as `a < b and b < c`"]
@@ -258,8 +255,6 @@ diag_codes! {
         "A line break after the value of `match` ends the expression, so `with` must follow on the same line.";
     E0216 Check "`{word}` is a keyword and cannot be used as a name" "keyword used as a name"
         [rename: "choose another name",
-         refinement_form: "a refinement type is written `refinement(x: Integer) where 0 < x`",
-         brace_block: "if `{` starts a block, remove the braces: start the body on the next line and close it with `end` and the construct name, such as `end function`",
          renamed: "`{old}` was renamed to `{new}` in 0.0.1",
          alias: "use `{new}`"]
         fix [renamed, alias]

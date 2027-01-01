@@ -1,4 +1,4 @@
-// 06-03「Indentation」: 篩の中の改行は丸括弧の中と同じに扱い、行の始めの `}` は `{` の行と同じ段に置く
+// 06-03「Indentation」: 篩型の長い形の述語は丸括弧の中と同じに字下げし、行の始めの `end refinement` は `refinement` の行と同じ段に置く
 type Window[T](n:Integer)=
  refinement(xs: List[T]) where
  List.length(xs)=n

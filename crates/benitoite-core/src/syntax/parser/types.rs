@@ -128,15 +128,9 @@ fn with_refinement(
     refinement::brace_form(p, start, |p| parse_refinement(p, start, depth, base))
 }
 
-// 篩の始まりかを字句を読まずに見る。`{` の直後が改行・ファイルの終わり・`}` なら、
-// ブロックを開こうとした `{` であり篩ではない。ほかは束縛名の欠落を含めて篩の形として読む。
+// 古い形の篩の始まりかを字句を読まずに見る（`refinement::brace_intent`）。
 fn refinement_ahead(p: &Parser) -> bool {
-    p.symbol("{")
-        && !matches!(
-            p.peek_nth_kind(1),
-            TokenKind::Newline | TokenKind::Eof | TokenKind::Error
-        )
-        && !p.symbol_at(1, "}")
+    refinement::brace_intent(p)
 }
 
 // 再帰の入口の枠を小さく保つ（設計書 02-01「Function calls and the language implementation stack」）。
@@ -155,18 +149,13 @@ fn parse_refinement(
     p.reported_symbols.insert(p.pos);
     p.claim_brace();
     p.bump();
-    // 束縛名と `|` の位置では、篩の書き誤りと、型の後に波括弧のブロックを書いた誤りを
-    // 字句だけでは区別できないので、両方の書き方を示す（設計書 02-03「Diagnostics for other-language syntax」）。
-    let Ok(binder) = p.expect_name_with(
-        TokenKind::LowerIdent,
-        text::LOWER_NAME,
-        &ambiguous_brace_help,
-    ) else {
+    // 途中の診断は `refinement::brace_form` が一つの E0263 に置き換える。
+    let Ok(binder) = p.expect_name(TokenKind::LowerIdent, text::LOWER_NAME) else {
         recover_refinement(p);
         return Err(Fail);
     };
     if !p.symbol("|") {
-        let _: Fail = missing_bar(p, &binder);
+        let _: Fail = p.unexpected(text::VERTICAL_BAR);
         recover_refinement(p);
         return Err(Fail);
     }
@@ -177,13 +166,7 @@ fn parse_refinement(
         return Err(Fail);
     };
     if !p.symbol("}") {
-        // 区間の略記（`x in 0..10`）は書けない。比較を `and` でつなぐ形を示す
-        // （設計書 01-02「Grammar」の篩の述語）。
-        let _: Fail = if p.at(TokenKind::LowerIdent) && p.snippet(p.peek().span) == "in" {
-            p.unexpected_with(text::RBRACE, &|d| d.help("interval"))
-        } else {
-            p.unexpected(text::RBRACE)
-        };
+        let _: Fail = p.unexpected(text::RBRACE);
         recover_refinement(p);
         return Err(Fail);
     }
@@ -197,40 +180,6 @@ fn parse_refinement(
         binder,
         pred,
     })))
-}
-
-fn ambiguous_brace_help(diagnostic: DiagBuilder) -> DiagBuilder {
-    diagnostic.help("refinement_form").help("brace_block")
-}
-
-// 束縛名の直後に比較の演算子が来る形（`Integer{x > 0}`）は、束縛名を書き落とした述語と
-// 読める。束縛名と `|` を補う置き換えを示す。ほかの字句では二通りの書き方を示す。
-#[cold]
-#[inline(never)]
-fn missing_bar(p: &mut Parser, binder: &Name) -> Fail {
-    let comparison = matches!(
-        p.peek_kind(),
-        TokenKind::Lt
-            | TokenKind::Le
-            | TokenKind::Gt
-            | TokenKind::Ge
-            | TokenKind::Eq
-            | TokenKind::NotEq
-    );
-    if !comparison || binder.text.is_empty() {
-        return p.unexpected_with(text::VERTICAL_BAR, &ambiguous_brace_help);
-    }
-    let edit = Edit {
-        span: Span {
-            end: binder.span.start,
-            ..binder.span
-        },
-        replacement: format!("{} | ", binder.text),
-    };
-    p.unexpected_with(text::VERTICAL_BAR, &|d| {
-        d.arg("name", binder.text.clone())
-            .help_edits("binder", vec![edit.clone()])
-    })
 }
 
 // 篩として読み始めた後の誤りでは、閉じの `}` までの残りを読み飛ばす。篩の記号は
@@ -1263,9 +1212,9 @@ mod tests {
 
     #[test]
     fn multiline_refinement_is_parsed() {
-        // 型の直後の `{` から閉じの `}` までを、括弧の中と同じく改行を読み飛ばす範囲に
-        // する。束縛名の直後と述語の途中の改行が式を切り落とさないことを、基・束縛名・
-        // 述語の形で確かめる（01-01「Line breaks as separators」、01-06「Types」）。
+        // 長い形の `where` から `end refinement` までを、括弧の中と同じく改行を読み飛ばす範囲に
+        // する。述語の途中の改行が式を切り落とさないことを、基・束縛名・述語の形で確かめる
+        // （01-01「Line breaks as separators」、01-06「Types」）。
         let source = "type Window[T](n: Integer) =\n  refinement(xs: List[T]) where\n    List.length(xs) = n\n    and 0 < n\n  end refinement\n";
         let alias = alias_decl(source);
         assert_eq!(

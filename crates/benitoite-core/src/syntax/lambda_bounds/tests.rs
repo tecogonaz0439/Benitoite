@@ -83,6 +83,20 @@ fn refinement_results_are_cut_where_the_condition_expression_ends() {
             "lambda(x) -> refinement(r: Integer) where List.length([r]) > 0\nx\nend lambda",
             None,
         ),
+        // `record` は小文字の名前として値になる。
+        (
+            "lambda(x) -> refinement(r: Integer) where 0 < record x",
+            Some("x"),
+        ),
+        // 同じ行の後ろの `return`・`uses` で述語が終わるので、空白を置いた呼び出しでは切らない。
+        (
+            "lambda(x) -> refinement(r: Integer) where f (r) return x",
+            None,
+        ),
+        (
+            "lambda(x) -> refinement(r: Integer) where f (r) uses IO return x",
+            None,
+        ),
     ] {
         let tokens = lex(FileId(0), source.as_bytes()).tokens;
         let bounds = Bounds::new(&tokens);
@@ -102,4 +116,26 @@ fn refinement_results_are_cut_where_the_condition_expression_ends() {
             "{source}"
         );
     }
+}
+
+// 本体の中で開いていない `end refinement` は、ラムダを述語に含む外側の篩の閉じであり、短い本体は
+// その前で終わる。本体の中で開いた篩の `end refinement` は、ラムダを閉じない。
+#[test]
+fn unopened_end_refinement_ends_a_short_body() {
+    let source = "lambda() -> Unit bind x: refinement(f: function(a: Integer) -> Integer) where lambda(a) return a end refinement <- f end lambda";
+    let tokens = lex(FileId(0), source.as_bytes()).tokens;
+    let bounds = Bounds::new(&tokens);
+    let inner = source
+        .find("lambda(a)")
+        .and_then(|at| u32::try_from(at).ok());
+    let inner = inner.and_then(|at| bounds.by_start.get(&BytePos(at)));
+    let end = source
+        .find("end refinement")
+        .and_then(|at| u32::try_from(at).ok());
+    assert_eq!(
+        inner.map(|b| (b.explicit, b.boundary)),
+        end.map(|at| (false, BytePos(at)))
+    );
+    let outer = bounds.by_start.get(&BytePos(0));
+    assert_eq!(outer.map(|b| b.explicit), Some(true));
 }

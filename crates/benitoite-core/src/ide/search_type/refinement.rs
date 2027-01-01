@@ -4,7 +4,8 @@
 use super::{Parser, QueryError, QueryType, Tok, skip_string};
 
 /// 添字 `start`〜`end` の語が篩型の `where` なら、述語の終わりの次の文字の添字。引数の名前
-/// （`where: Integer`）の `where` と、述語の無い `where` は `None`（後者は解析が誤りにする）。述語は、
+/// （`where: Integer`）の `where` と、述語の無い `where`（直後が閉じの記号・`uses`・`end refinement`・
+/// 問い合わせの終わり）は `None`（後者は解析が誤りにする）。述語は、
 /// 括弧の外の `,`・`)`・`]`、括弧の外の語 `uses`、問い合わせの終わりの前で終わり、括弧の外に
 /// `end refinement` を書けばその後で終わる（設計書 01-02「Refinement types」の短い形と長い形の閉じ方）。
 /// 文字列と文字のリテラルの中の記号は数えない。
@@ -19,6 +20,19 @@ pub(super) fn where_end(chars: &[(usize, char)], start: usize, end: usize) -> Op
         .find(|(_, c)| !c.is_whitespace());
     if next.is_none_or(|(_, c)| matches!(c, ':' | ')' | ',' | ']')) {
         return None;
+    }
+    // 述語の無い `where`（直後が `uses` か `end refinement`）も誤りにする。
+    let first = skip_spaces(chars, end);
+    let first_end = word_end(chars, first);
+    match word(chars, first, first_end).as_str() {
+        "uses" => return None,
+        "end" => {
+            let second = skip_spaces(chars, first_end);
+            if word(chars, second, word_end(chars, second)) == "refinement" {
+                return None;
+            }
+        }
+        _ => {}
     }
     let mut nesting = 0_usize;
     let mut index = end;
