@@ -7,7 +7,7 @@
 //! 結果には欄の事実を付けないので、本体で関係が要るときは `match` のパターンで分ける。
 
 use super::context::Body;
-use crate::base::BindingId;
+use crate::base::{BindingId, Span};
 use crate::diag::{DiagCode, Help};
 use crate::resolve::{BindingKind, ResolveOutput};
 use crate::syntax::ast::DataDecl;
@@ -179,56 +179,124 @@ impl super::decls::Decls<'_> {
     }
 }
 
+/// 本体で取り出しの関数を呼んだ位置（呼出しの式の範囲）と、その取り出し。
+pub(super) type ProjectionCall = (Span, &'static DataProjection);
+
 impl Body<'_, '_> {
-    /// 本体で呼んだ取り出しの関数。同じ形の `match` を示すものは、完全名の昇順で最初の一つだけを
-    /// 残す。
-    pub(super) fn projection_calls(&self) -> Vec<&'static DataProjection> {
+    /// 本体で呼んだ取り出しの関数と、その呼出しの式の範囲。
+    pub(super) fn projection_calls(&self) -> Vec<ProjectionCall> {
         let resolved = self.decls.resolved;
-        let mut called: Vec<&'static DataProjection> = self
-            .call_plans
+        self.call_plans
             .iter()
-            .filter_map(|(_, plan)| {
-                plan.direct_callee
-                    .and_then(|callee| data_projection(resolved, callee))
+            .filter_map(|(node, plan)| {
+                let projection = plan
+                    .direct_callee
+                    .and_then(|callee| data_projection(resolved, callee))?;
+                Some((*self.expr_spans.get(&node)?, projection))
             })
-            .collect();
-        called.sort_by_key(|projection| projection.function);
-        called.dedup_by_key(|projection| projection.pattern);
-        called
+            .collect()
     }
 
-    /// 本体で取り出しの関数を呼んだ定義の E0474 に、`match` のパターンで分ける案内を足す。
-    /// 本体の呼出しの結果は篩の欄の事実を持たないからである（設計書 01-06「Refinement types」）。
-    pub(super) fn attach_projection_guidance(&mut self, called: &[&'static DataProjection]) {
-        let helps: Vec<String> = called
-            .iter()
-            .map(|projection| {
-                let function = projection
-                    .function
-                    .strip_prefix("Benitoite.")
-                    .unwrap_or(projection.function);
-                crate::diag::extra_text(
-                    DiagCode::E0474,
-                    "projection_match",
-                    &[
-                        ("function", function.to_owned()),
-                        ("pattern", projection.pattern.to_owned()),
-                    ],
-                )
-            })
-            .collect();
-        for diagnostic in &mut self.diagnostics {
+    /// 満たせなかった値が本体の取り出しの呼出しの結果に由来する E0474 に、`match` のパターンで
+    /// 分ける案内を足す。本体の呼出しの結果は篩の欄の事実を持たないからである（設計書 01-06
+    /// 「Refinement types」）。由来は近似で見る。義務の式の範囲の中に取り出しの呼出しがあるか、
+    /// その範囲の中の局所の名前の束縛が取り出しの呼出しを直接束ねたもの（`bind a <- Pair.first(p)`）
+    /// であるときに付ける。同じ形の `match` を示すものは、完全名の昇順で最初の一つだけを残す。
+    pub(super) fn attach_projection_guidance(&mut self, calls: &[ProjectionCall]) {
+        if calls.is_empty() {
+            return;
+        }
+        for index in 0..self.diagnostics.len() {
+            let Some(diagnostic) = self.diagnostics.get(index) else {
+                continue;
+            };
             if diagnostic.code != Some(DiagCode::E0474) || !diagnostic.is_error() {
                 continue;
             }
-            for message in &helps {
-                if !diagnostic.helps.iter().any(|help| &help.message == message) {
+            let Some(site) = diagnostic.primary.as_ref().map(|label| label.span) else {
+                continue;
+            };
+            let helps = projection_helps(self.sources_of(site, calls));
+            let Some(diagnostic) = self.diagnostics.get_mut(index) else {
+                continue;
+            };
+            for message in helps {
+                if !diagnostic.helps.iter().any(|help| help.message == message) {
                     diagnostic.helps.push(Help {
-                        message: message.clone(),
+                        message,
                         edits: Vec::new(),
                     });
                 }
             }
         }
     }
+
+    // 義務の式の範囲 `site` の値の由来になった取り出し。
+    fn sources_of(&self, site: Span, calls: &[ProjectionCall]) -> Vec<&'static DataProjection> {
+        let binders: Vec<Span> = self
+            .expr_spans
+            .iter()
+            .filter(|(_, span)| within(**span, site))
+            .filter_map(|(node, _)| {
+                let binding = self.decls.reference(*node)?;
+                self.locals.get(binding)?;
+                self.decls.resolved.bindings.get(binding)?.span
+            })
+            .collect();
+        calls
+            .iter()
+            .filter(|(call, _)| {
+                within(*call, site) || binders.iter().any(|binder| self.binds_call(*binder, *call))
+            })
+            .map(|(_, projection)| *projection)
+            .collect()
+    }
+
+    // 束縛の名前 `binder` の後に、同じ行で `<-` か `=` だけを置いて呼出し `call` が続くか
+    // （`bind a <- Pair.first(p)`・`bind a: Integer <- Pair.first(p)`・`with a = Pair.first(p)`）。
+    fn binds_call(&self, binder: Span, call: Span) -> bool {
+        if binder.file != call.file || binder.end > call.start {
+            return false;
+        }
+        let Some(source) = self.decls.sources.get(call.file) else {
+            return false;
+        };
+        let between = usize::try_from(binder.end.0)
+            .ok()
+            .zip(usize::try_from(call.start.0).ok())
+            .and_then(|(from, to)| source.text().get(from..to));
+        let Some(between) = between else {
+            return false;
+        };
+        let text = String::from_utf8_lossy(between);
+        let text = text.trim_end();
+        !text.contains('\n') && (text.ends_with("<-") || text.trim() == "=")
+    }
+}
+
+fn within(inner: Span, outer: Span) -> bool {
+    inner.file == outer.file && outer.start <= inner.start && inner.end <= outer.end
+}
+
+// 取り出しの案内の文。同じ形の `match` を示すものは、完全名の昇順で最初の一つだけを残す。
+fn projection_helps(mut called: Vec<&'static DataProjection>) -> Vec<String> {
+    called.sort_by_key(|projection| projection.function);
+    called.dedup_by_key(|projection| projection.pattern);
+    called
+        .iter()
+        .map(|projection| {
+            let function = projection
+                .function
+                .strip_prefix("Benitoite.")
+                .unwrap_or(projection.function);
+            crate::diag::extra_text(
+                DiagCode::E0474,
+                "projection_match",
+                &[
+                    ("function", function.to_owned()),
+                    ("pattern", projection.pattern.to_owned()),
+                ],
+            )
+        })
+        .collect()
 }

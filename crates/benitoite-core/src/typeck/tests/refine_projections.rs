@@ -241,3 +241,74 @@ end function";
     assert!(!gap[0].contains("bind"), "{gap:?}");
     assert_eq!(suggestions(plain), Vec::<String>::new());
 }
+
+fn projection_help(d: &Diagnostic) -> bool {
+    d.helps
+        .iter()
+        .any(|help| help.message.contains("`match` arm"))
+}
+
+// 案内は、満たせなかった値が本体の取り出しの呼出しの結果に由来する E0474 にだけ付ける。同じ定義で
+// 別の値に取り出しを呼んでいても、無関係な E0474 には付けない。
+#[test]
+fn projection_guidance_follows_the_rejected_value() {
+    let need = "\
+function needPos(x: refinement(n: Integer) where 0 < n) -> Integer
+  return x
+end function";
+    for (body, expected) in [
+        ("  bind a <- Pair.first(p)\n  return needPos(y) + a", false),
+        ("  bind a <- Pair.first(p)\n  return needPos(a) + y", true),
+        (
+            "  bind a: Integer <- Pair.first(p)\n  return needPos(a) + y",
+            true,
+        ),
+    ] {
+        let source = format!(
+            "{need}\nfunction f(p: Pair[Integer, Integer], y: Integer) -> Integer\n{body}\nend function"
+        );
+        let (_, _, _, diagnostics) = check(&source);
+        let rejected: Vec<&Diagnostic> = diagnostics
+            .iter()
+            .filter(|d| d.code == Some(C::E0474))
+            .collect();
+        assert_eq!(rejected.len(), 1, "{body}: {diagnostics:?}");
+        assert_eq!(projection_help(rejected[0]), expected, "{body}");
+    }
+}
+
+// 入れ子の取り出し、接尾辞の付いた幅の整数、別名の import からの取り出しを篩の中で読む。幅の違う
+// 整数と幅の外の整数は E0401 である。
+#[test]
+fn projections_read_nesting_widths_and_aliases() {
+    let source = "\
+import Benitoite.Pair as P
+type Inner = refinement(p: Pair[Pair[Integer, Integer], Integer]) where Pair.second(Pair.first(p)) < Pair.second(p)
+type Aliased = refinement(p: Pair[Integer, Integer]) where P.first(p) <= P.second(p)
+type Small = refinement(p: Pair[Integer8, Integer]) where Pair.first(p) = 1s8";
+    let (_, _, _, diagnostics) = check(source);
+    assert_eq!(errors(&diagnostics), Vec::<C>::new(), "{diagnostics:?}");
+    let widths = "\
+type Wide = refinement(p: Pair[Integer8, Integer]) where Pair.first(p) = 1s64
+type Far = refinement(p: Pair[Integer8, Integer]) where Pair.first(p) = 200";
+    let (_, _, _, diagnostics) = check(widths);
+    assert_eq!(errors(&diagnostics), vec![C::E0401, C::E0401]);
+}
+
+// 利用者のモジュールの `first` は、組の取り出しと同じ形で呼んでも標準の取り出しではない（E0469）。
+#[test]
+fn user_modules_named_like_the_tuples_are_not_projections() {
+    let module = "\
+public function first(p: Pair[Integer, Integer]) -> Integer
+  match p with
+    case Pair(a, _) -> return a
+  end match
+end function
+";
+    let main = format!(
+        "import Tuples as T\ntype Small = refinement(p: Pair[Integer, Integer]) where T.first(p) < 3\n{MAIN}"
+    );
+    let (_, _, _, diagnostics) =
+        check_files(&[("main.bnt", main.as_str()), ("Tuples.bnt", module)], true);
+    assert_eq!(errors(&diagnostics), vec![C::E0469], "{diagnostics:?}");
+}
