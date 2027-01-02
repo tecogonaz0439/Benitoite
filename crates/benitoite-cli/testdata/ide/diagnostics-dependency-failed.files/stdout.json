@@ -1,0 +1,88 @@
+{
+  "complete": false,
+  "diagnostics": [],
+  "kind": "ideDiagnostics",
+  "messages": [
+    {
+      "help": [],
+      "kind": "dependencyAliasFailed",
+      "location": {
+        "end": {
+          "column": 1,
+          "line": 1,
+          "offset": 0
+        },
+        "file": "Dep/Foo.bnt",
+        "label": "",
+        "start": {
+          "column": 1,
+          "line": 1,
+          "offset": 0
+        }
+      },
+      "message": "dependency `Dep` could not be loaded, so this file was not read",
+      "position": "Dep/Foo.bnt:1:1",
+      "related": [],
+      "severity": "warning"
+    }
+  ],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "code": "E0916",
+      "entries": [
+        null
+      ],
+      "fileKey": "package.bnt",
+      "helps": [],
+      "kind": "check",
+      "message": "cannot read the dependency `Dep` at `deps/missing`",
+      "notes": [
+        "the path does not exist"
+      ],
+      "primary": {
+        "end": {
+          "column": 22,
+          "line": 2,
+          "offset": 36
+        },
+        "file": "package.bnt",
+        "label": "",
+        "start": {
+          "column": 8,
+          "line": 2,
+          "offset": 22
+        }
+      },
+      "relocatedFrom": null,
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "parse",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": null,
+        "stage": "parse"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": [
+      {
+        "path": "Dep/Foo.bnt",
+        "reason": "dependencyAliasFailed"
+      }
+    ]
+  }
+}

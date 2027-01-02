@@ -1,0 +1,200 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0474",
+      "helps": [
+        {
+          "edits": [],
+          "message": "check the value at runtime with `Refinement.check` and handle the failure"
+        },
+        {
+          "edits": [],
+          "message": "state the needed fact in an annotation where the value is bound"
+        }
+      ],
+      "kind": "check",
+      "message": "the refinement condition is not satisfied",
+      "notes": [
+        "the destination requires `0 <= v`",
+        "required by argument `x` of `need`",
+        "known facts: `v = 0 - r`, 5 that refer to call arguments or unnamed values",
+        "the known facts do not imply the condition; no counterexample was confirmed (a key of the candidate cannot be realized)",
+        "building concrete values for some terms of the condition is not supported, so a counterexample cannot be confirmed"
+      ],
+      "primary": {
+        "end": {
+          "column": 27,
+          "line": 40,
+          "offset": 1297
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 22,
+          "line": 40,
+          "offset": 1292
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    },
+    {
+      "code": "E0474",
+      "helps": [
+        {
+          "edits": [],
+          "message": "check the value at runtime with `Refinement.check` and handle the failure"
+        },
+        {
+          "edits": [],
+          "message": "state the needed fact in an annotation where the value is bound"
+        }
+      ],
+      "kind": "check",
+      "message": "the refinement condition is not satisfied",
+      "notes": [
+        "the destination requires `0 <= v`",
+        "required by argument `x` of `need`",
+        "known facts: `v = w`, 6 that refer to call arguments or unnamed values",
+        "the known facts do not imply the condition; no counterexample was confirmed (a key of the candidate cannot be realized)",
+        "building concrete values for some terms of the condition is not supported, so a counterexample cannot be confirmed"
+      ],
+      "primary": {
+        "end": {
+          "column": 23,
+          "line": 42,
+          "offset": 1349
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 22,
+          "line": 42,
+          "offset": 1348
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    },
+    {
+      "code": "E0481",
+      "helps": [
+        {
+          "edits": [],
+          "message": "split the condition with an explicit `if` or `match` so that each branch needs smaller coefficients"
+        },
+        {
+          "edits": [],
+          "message": "use smaller constants or move the large arithmetic out of the refinement"
+        }
+      ],
+      "kind": "check",
+      "message": "the refinement condition needs a coefficient outside the supported range",
+      "notes": [
+        "coefficients are limited to signed 128-bit integers",
+        "used 6203 of 100000 proof steps for this proof query (limit: the default; counting: proof-steps-v1)"
+      ],
+      "primary": {
+        "end": {
+          "column": 11,
+          "line": 66,
+          "offset": 2063
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 66,
+          "offset": 2062
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideObligations",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "counterexample": null,
+      "enclosing": "mapped",
+      "kind": "argument",
+      "known": [
+        "v = value",
+        "0 <= value",
+        "4 that refer to call arguments or unnamed values"
+      ],
+      "location": {
+        "end": {
+          "column": 25,
+          "line": 16,
+          "offset": 613
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 20,
+          "line": 16,
+          "offset": 608
+        }
+      },
+      "position": "main.bnt:16:20",
+      "requires": "0 <= v",
+      "variants": [],
+      "verdict": "proved"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "mapped",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [],
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 16,
+          "line": 14,
+          "offset": 470
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 14,
+          "offset": 464
+        }
+      },
+      "module": null,
+      "name": "mapped",
+      "opaque": false,
+      "position": "main.bnt:14:10",
+      "qualifiedName": "mapped",
+      "signature": "function mapped(xs: List[refinement(v: Integer) where 0 <= v]) -> List[Integer]",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "typecheck"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

@@ -1,0 +1,3 @@
+main.bnt:66:10  unknown  the returned value must match the declared return type
+  requires: v = 0
+  known:    1152921504606846977 * x + v <= 0 and v - 1152921504606846975 * x <= -1, 1152921504606846977 * x + y <= 0, y - 1152921504606846975 * x <= -1

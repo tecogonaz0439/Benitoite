@@ -1,0 +1,6 @@
+import Lib.Inner
+
+function main() -> Unit
+  bind a <- Inner.helper(rate: 1)
+  bind b <- Inner.total(x: 2)
+end function

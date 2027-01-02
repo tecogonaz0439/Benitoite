@@ -1,0 +1,11 @@
+public data Animal
+  Cat
+  Dog
+  Bird
+end data
+
+public function name(a: Animal) -> String
+  return match a with
+    case Animal.Cat -> "cat"
+  end match
+end function

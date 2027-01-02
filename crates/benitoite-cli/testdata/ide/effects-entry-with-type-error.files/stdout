@@ -1,0 +1,7 @@
+function report  tools/report.bnt:4:10
+  declared: Console.Write
+
+  Console.Write
+    tools/report.bnt:5:3  Lib.Shared.greet  (call)
+         5 |   Shared.greet()
+           |   ^^^^^^^^^^^^

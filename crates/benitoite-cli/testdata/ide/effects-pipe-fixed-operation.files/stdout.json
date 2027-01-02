@@ -1,0 +1,213 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideEffects",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declared": {
+        "bounds": [],
+        "expanded": [
+          "Num",
+          "Say"
+        ],
+        "fileUses": []
+      },
+      "effects": [
+        {
+          "effect": "Num",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": null,
+                "effects": [
+                  "Num"
+                ],
+                "file": "main.bnt",
+                "kind": "operation",
+                "location": {
+                  "end": {
+                    "column": 15,
+                    "line": 7,
+                    "offset": 176
+                  },
+                  "file": "main.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 12,
+                    "line": 7,
+                    "offset": 173
+                  }
+                },
+                "module": null,
+                "name": "num",
+                "opaque": false,
+                "position": "main.bnt:7:12",
+                "qualifiedName": "Num.num",
+                "signature": "function num() -> Integer",
+                "visibility": "private"
+              },
+              "children": null,
+              "handledBy": null,
+              "kind": "operation",
+              "location": {
+                "end": {
+                  "column": 34,
+                  "line": 78,
+                  "offset": 1878
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 29,
+                  "line": 78,
+                  "offset": 1873
+                }
+              },
+              "position": "main.bnt:78:29"
+            }
+          ]
+        },
+        {
+          "effect": "Say",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": null,
+                "effects": [
+                  "Say"
+                ],
+                "file": "main.bnt",
+                "kind": "operation",
+                "location": {
+                  "end": {
+                    "column": 15,
+                    "line": 11,
+                    "offset": 227
+                  },
+                  "file": "main.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 12,
+                    "line": 11,
+                    "offset": 224
+                  }
+                },
+                "module": null,
+                "name": "say",
+                "opaque": false,
+                "position": "main.bnt:11:12",
+                "qualifiedName": "Say.say",
+                "signature": "function say(value: Integer, extra: Integer) -> Unit",
+                "visibility": "private"
+              },
+              "children": null,
+              "handledBy": null,
+              "kind": "operation",
+              "location": {
+                "end": {
+                  "column": 35,
+                  "line": 78,
+                  "offset": 1879
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 3,
+                  "line": 78,
+                  "offset": 1847
+                }
+              },
+              "position": "main.bnt:78:3"
+            }
+          ]
+        }
+      ],
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [
+          "Num",
+          "Say"
+        ],
+        "file": "main.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 19,
+            "line": 77,
+            "offset": 1820
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 77,
+            "offset": 1811
+          }
+        },
+        "module": null,
+        "name": "operation",
+        "opaque": false,
+        "position": "main.bnt:77:10",
+        "qualifiedName": "operation",
+        "signature": "function operation() -> Unit uses Say, Num",
+        "visibility": "private"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "operation",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [
+        "Num",
+        "Say"
+      ],
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 19,
+          "line": 77,
+          "offset": 1820
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 77,
+          "offset": 1811
+        }
+      },
+      "module": null,
+      "name": "operation",
+      "opaque": false,
+      "position": "main.bnt:77:10",
+      "qualifiedName": "operation",
+      "signature": "function operation() -> Unit uses Say, Num",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

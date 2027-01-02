@@ -1,0 +1,128 @@
+{
+  "complete": true,
+  "diagnostics": [
+    {
+      "code": "W0301",
+      "helps": [],
+      "kind": "check",
+      "message": "`length` is deprecated",
+      "notes": [
+        "use size"
+      ],
+      "primary": {
+        "end": {
+          "column": 42,
+          "line": 4,
+          "offset": 99
+        },
+        "file": "Lib/Use.bnt",
+        "label": "deprecated",
+        "start": {
+          "column": 31,
+          "line": 4,
+          "offset": 88
+        }
+      },
+      "secondary": [
+        {
+          "end": {
+            "column": 23,
+            "line": 6,
+            "offset": 122
+          },
+          "file": "Lib/Mine.bnt",
+          "label": "declared deprecated here",
+          "start": {
+            "column": 17,
+            "line": 6,
+            "offset": 116
+          }
+        }
+      ],
+      "severity": "warning"
+    }
+  ],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [
+        "the diagnostics show the rewritten sources; choose another name or change the code first"
+      ],
+      "kind": "postCheckFailed",
+      "location": {
+        "end": {
+          "column": 21,
+          "line": 1,
+          "offset": 20
+        },
+        "file": "Lib/Use.bnt",
+        "label": "",
+        "start": {
+          "column": 20,
+          "line": 1,
+          "offset": 19
+        }
+      },
+      "message": "renaming `M` to `List` adds warnings to the check",
+      "position": "Lib/Use.bnt:1:20",
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "Lib/Use.bnt:1:20",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Use.bnt",
+      "kind": "module",
+      "location": {
+        "end": {
+          "column": 21,
+          "line": 1,
+          "offset": 20
+        },
+        "file": "Lib/Use.bnt",
+        "label": "",
+        "start": {
+          "column": 20,
+          "line": 1,
+          "offset": 19
+        }
+      },
+      "module": null,
+      "name": "M",
+      "opaque": false,
+      "position": "Lib/Use.bnt:1:20",
+      "qualifiedName": "M",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tools/report.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

@@ -6,13 +6,36 @@
 //! 同じ値を渡すためである。値の名前は JSON の値の字面であり、人向けの文ではないので、
 //! この層に置く。判定の手続き（`proof`）にも型検査にも依存しない。
 
-/// 診断に添える機械向けの値。符号ごとに形を決める。今は E0519 だけが持つ。値は箱に置き、
-/// 値を持たない大多数の診断と、診断を値で返す再帰の枠を大きくしない（設計書 02-01
-/// 「Function calls and the language implementation stack」）。
+/// 診断に添える機械向けの値。符号ごとに形を決める。今は E0519 と E0601 が持つ。`Diagnostic` は
+/// この値全体を一つの箱に置く（`Option<Box<DiagData>>`）ので、値の中では箱に置かない。値を持たない
+/// 大多数の診断と、診断を値で返す再帰の枠を大きくしない（設計書 02-01「Function calls and the
+/// language implementation stack」）。
 #[derive(Clone, PartialEq, Debug)]
 pub enum DiagData {
     /// E0519（Scope の必須の判定と範囲の被覆）の値。
-    Scope(Box<ScopeData>),
+    Scope(ScopeData),
+    /// E0601（網羅しない `match`）の欠けた腕。
+    MissingArms(MissingArmsData),
+}
+
+/// E0601 の欠けた腕（設計書 02-10「Suggestions」）。処理系は腕の本体を決められないので
+/// 置き換えを付けず、読み手が本体を書いて一度の編集で腕を足せるよう、位置と書けるパターンを渡す。
+#[derive(Clone, PartialEq, Debug)]
+pub struct MissingArmsData {
+    /// 腕を足す位置（長さ 0 の範囲）。`end match` の行の頭。一行の `match` では `end` の位置
+    pub insert_at: crate::base::Span,
+    /// 足す腕の行の頭に置く空白（最後の `case` の行の頭の空白）
+    pub indent: String,
+    /// 足す腕の行の終わりに置く改行（最後の `case` の行の改行。無ければ LF）
+    pub line_ending: String,
+    /// 足す腕の前に改行が要るか（`end` の前に同じ行の字句がある一行の `match`）
+    pub new_line_before: bool,
+    /// `match` の結果の型の表示（設計書 02-10「Displaying types」）。分からなければ `None`
+    pub result_type: Option<String>,
+    /// 今のモジュールで書けるパターン（足す順）
+    pub patterns: Vec<String>,
+    /// 全てのパターンを足せば網羅するか
+    pub complete: bool,
 }
 
 /// 診断の範囲。閉じた範囲は構造を保ち、変数は宣言の名前で示す。
@@ -238,5 +261,20 @@ impl BudgetScope {
             Self::Body => "body",
             Self::Whole => "whole",
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::DiagData;
+
+    // 診断の欄 `data` は、値の種類が増えてもポインタ一つの大きさ（64 ビットの機械で 8 バイト）に
+    // 収まる。箱の niche で `None` を表すので、`Option` の判別の欄が付かない。
+    #[test]
+    fn the_data_field_of_a_diagnostic_is_one_pointer() {
+        assert_eq!(
+            std::mem::size_of::<Option<Box<DiagData>>>(),
+            std::mem::size_of::<usize>()
+        );
     }
 }

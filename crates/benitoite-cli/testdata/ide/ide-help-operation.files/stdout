@@ -1,0 +1,14 @@
+Usage:
+  benitoite ide search-type '<query>' [--scope=workspace|all] [--pure]
+
+<query> is a function type such as 'function[T](List[T]) -> Option[T]'; parameter names may be left out, `_` matches any type, and `uses` narrows the results by effects.
+The workspace is the `.bnt` files under the root, collected as `benitoite test` collects a directory.
+`ide` does not run the program; only `rename --apply` writes files.
+
+Options:
+  --root=<dir>              workspace root (default: the working directory)
+  --format=text|json        output format (default: text)
+  --limit=<n>               results to show (default: 100)
+  --offset=<n>              results to skip (default: 0)
+  --scope=workspace|all     search the workspace only, or also dependencies and the standard library (default: all)
+  --pure                    keep functions without effects

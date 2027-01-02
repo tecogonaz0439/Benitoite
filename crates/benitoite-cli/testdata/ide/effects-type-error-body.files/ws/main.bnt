@@ -1,0 +1,14 @@
+import Benitoite.Unofficial.IO.Console
+
+function shout(text: String) -> Unit uses Console.Write
+  Console.writeLine(text)
+end function
+
+function broken() -> Unit uses Console.Write
+  shout(text: 1)
+  Console.writeLine("after")
+end function
+
+function main() -> Unit uses Console.Write
+  broken()
+end function

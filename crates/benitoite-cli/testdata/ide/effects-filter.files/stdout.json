@@ -1,0 +1,196 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideEffects",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declared": {
+        "bounds": [
+          {
+            "name": "Console.Write",
+            "scope": {
+              "kind": "all"
+            }
+          },
+          {
+            "name": "Process.Exit",
+            "scope": {
+              "kind": "all"
+            }
+          }
+        ],
+        "expanded": [
+          "Console.Write",
+          "Process.Exit"
+        ],
+        "fileUses": []
+      },
+      "effects": [
+        {
+          "effect": "Process.Exit",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": null,
+                "effects": [
+                  "Process.Exit"
+                ],
+                "file": "main.bnt",
+                "kind": "function",
+                "location": {
+                  "end": {
+                    "column": 15,
+                    "line": 26,
+                    "offset": 523
+                  },
+                  "file": "main.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 10,
+                    "line": 26,
+                    "offset": 518
+                  }
+                },
+                "module": null,
+                "name": "value",
+                "opaque": false,
+                "position": "main.bnt:26:10",
+                "qualifiedName": "value",
+                "signature": "function value(r: Result[Integer, String]) -> Integer uses Process.Exit",
+                "visibility": "private"
+              },
+              "children": [
+                {
+                  "callee": null,
+                  "children": null,
+                  "handledBy": null,
+                  "kind": "syntax",
+                  "location": {
+                    "end": {
+                      "column": 22,
+                      "line": 27,
+                      "offset": 602
+                    },
+                    "file": "main.bnt",
+                    "label": "",
+                    "start": {
+                      "column": 16,
+                      "line": 27,
+                      "offset": 596
+                    }
+                  },
+                  "position": "main.bnt:27:16"
+                }
+              ],
+              "handledBy": null,
+              "kind": "call",
+              "location": {
+                "end": {
+                  "column": 32,
+                  "line": 40,
+                  "offset": 892
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 13,
+                  "line": 40,
+                  "offset": 873
+                }
+              },
+              "position": "main.bnt:40:13"
+            }
+          ]
+        }
+      ],
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [
+          "Console.Write",
+          "Process.Exit"
+        ],
+        "file": "main.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 14,
+            "line": 37,
+            "offset": 788
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 37,
+            "offset": 784
+          }
+        },
+        "module": null,
+        "name": "main",
+        "opaque": false,
+        "position": "main.bnt:37:10",
+        "qualifiedName": "main",
+        "signature": "function main() -> Unit uses Console.Write, Process.Exit",
+        "visibility": "private"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [
+        "Console.Write",
+        "Process.Exit"
+      ],
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 14,
+          "line": 37,
+          "offset": 788
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 37,
+          "offset": 784
+        }
+      },
+      "module": null,
+      "name": "main",
+      "opaque": false,
+      "position": "main.bnt:37:10",
+      "qualifiedName": "main",
+      "signature": "function main() -> Unit uses Console.Write, Process.Exit",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

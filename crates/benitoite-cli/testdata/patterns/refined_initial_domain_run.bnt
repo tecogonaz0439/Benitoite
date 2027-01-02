@@ -1,7 +1,7 @@
 // spec: 01-05 Exhaustiveness checking
 import Benitoite.Unofficial.IO.Console
 
-function month(n: Integer{v | 1 <= v and v <= 12}) -> Integer
+function month(n: refinement(v: Integer) where 1 <= v and v <= 12) -> Integer
   return match n with
     case 1 -> 10
     case 2 -> 20
@@ -18,26 +18,26 @@ function month(n: Integer{v | 1 <= v and v <= 12}) -> Integer
   end match
 end function
 
-function monthWild(n: Integer{v | 1 <= v and v <= 12}) -> Integer
+function monthWild(n: refinement(v: Integer) where 1 <= v and v <= 12) -> Integer
   return match n with
     case 0..20 -> 1
   end match
 end function
 
-function monthBind(n: Integer{v | 1 <= v and v <= 12}) -> Integer
+function monthBind(n: refinement(v: Integer) where 1 <= v and v <= 12) -> Integer
   bind 1..12 <- n
   return n + 100
 end function
 
 // 値を作れない初期の領域（非空・長さの等号）の `match` も、判定の木へ変換できる
 // ことをこのケースのコンパイルで確かめる。呼び出しは値を作れないので行わない。
-function nonemptyHead(xs: List[Integer]{v | 0 < List.length(v)}) -> Integer
+function nonemptyHead(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Integer
   return match xs with
     case [x, ..rest] -> x
   end match
 end function
 
-function exactTwo(xs: List[Integer]{v | List.length(v) = 2}) -> Integer
+function exactTwo(xs: refinement(v: List[Integer]) where List.length(v) = 2) -> Integer
   return match xs with
     case [a, ..rest] -> a
   end match

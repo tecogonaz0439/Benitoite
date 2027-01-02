@@ -1,0 +1,118 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "Questions",
+          "before": "Q",
+          "end": 60,
+          "start": 59
+        },
+        {
+          "after": "Questions",
+          "before": "Q",
+          "end": 333,
+          "start": 332
+        },
+        {
+          "after": "Questions",
+          "before": "Q",
+          "end": 360,
+          "start": 359
+        },
+        {
+          "after": "Questions",
+          "before": "Q",
+          "end": 412,
+          "start": 411
+        },
+        {
+          "after": "Questions",
+          "before": "Q",
+          "end": 447,
+          "start": 446
+        },
+        {
+          "after": "Questions",
+          "before": "Q",
+          "end": 496,
+          "start": 495
+        },
+        {
+          "after": "Questions",
+          "before": "Q",
+          "end": 522,
+          "start": 521
+        }
+      ],
+      "file": "main.bnt",
+      "newSourceSha256": "9e5d1f86f26b8c9b102de971525023dbf3d6f2a197321e67754eba2d8989c7d1",
+      "sourceSha256": "a8f2126ccdc20583bde9e7b496d4d4446b69b46b7162511ae893c822b672fc5f"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:4cd66c1d4ed579caee5caba89840ef24cb655915812c72e5ca208644f88aa737",
+    "publicRenamed": false,
+    "untouchedMentions": [],
+    "verification": {
+      "postCheck": "ok",
+      "preCheck": "ok",
+      "referencesPreserved": "ok"
+    }
+  },
+  "target": {
+    "input": "main.bnt:2:21",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "main.bnt",
+      "kind": "module",
+      "location": {
+        "end": {
+          "column": 22,
+          "line": 2,
+          "offset": 60
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 21,
+          "line": 2,
+          "offset": 59
+        }
+      },
+      "module": null,
+      "name": "Q",
+      "opaque": false,
+      "position": "main.bnt:2:21",
+      "qualifiedName": "Q",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0208",
+      "helps": [],
+      "kind": "check",
+      "message": "the program is nested too deeply",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 11,
+          "line": 28,
+          "offset": 590
+        },
+        "file": "main.bnt",
+        "label": "nesting limit of 16384 nodes in a type reached here",
+        "start": {
+          "column": 8,
+          "line": 28,
+          "offset": 587
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideObligations",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "counterexample": null,
+      "enclosing": "fine",
+      "kind": "argument",
+      "known": [
+        "v = 1",
+        "1 that refer to call arguments or unnamed values"
+      ],
+      "location": {
+        "end": {
+          "column": 19,
+          "line": 6,
+          "offset": 135
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 18,
+          "line": 6,
+          "offset": 134
+        }
+      },
+      "position": "main.bnt:6:18",
+      "requires": "0 <= v",
+      "variants": [],
+      "verdict": "proved"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:6",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "typecheck"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

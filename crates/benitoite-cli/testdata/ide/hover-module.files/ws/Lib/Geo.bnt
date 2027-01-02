@@ -1,0 +1,25 @@
+//! Shapes and sizes.
+
+/// Measures an area.
+public trait Area[T]
+  /// Gives the area.
+  function area(x: T) -> Integer
+end trait
+
+/// A square.
+public data Sq
+  Sq(Integer)
+end data
+
+implement Area[Sq]
+  function area(x: Sq) -> Integer
+    return match x with
+      case Sq(n) -> n * n
+    end match
+  end function
+end implement
+
+/// Doubles a size.
+public function twice(n: refinement(v: Integer) where 0 <= v) -> Integer
+  return n + n
+end function

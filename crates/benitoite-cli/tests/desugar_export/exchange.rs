@@ -550,7 +550,7 @@ fn checked_match_fixture() -> CheckedProgram {
         b"function probe(flag: Boolean, fallback: Integer, xs: List[Integer]) -> Integer
  return match xs with
   case [0, first, second, ..], [1, second, first, ..] if flag ->
-   bind chosen: Integer{v | v = fallback} <- fallback
+   bind chosen: refinement(v: Integer) where v = fallback <- fallback
    first
   case _ -> fallback
  end match
@@ -818,10 +818,10 @@ impl CoreSlot {
 pub(super) const REFINEMENT_CHECK_CORE_SOURCE: &str = r#"
 import Benitoite.Unofficial.Refinement
 
-function yes() -> Result[Integer{x | 0 < x}, Refinement.CheckError]
+function yes() -> Result[refinement(x: Integer) where 0 < x, Refinement.CheckError]
   return Refinement.check(value: 4)
 end function
-function no() -> Result[Integer{x | 0 < x}, Refinement.CheckError]
+function no() -> Result[refinement(x: Integer) where 0 < x, Refinement.CheckError]
   return Refinement.check(value: 0)
 end function
 function plain() -> Result[Integer, Refinement.CheckError]
@@ -830,7 +830,7 @@ end function
 function read(value: Integer) -> Integer
   return value
 end function
-function consume(limit: Integer, checked: Result[Integer{x | x < limit}, Refinement.CheckError]) -> Boolean
+function consume(limit: Integer, checked: Result[refinement(x: Integer) where x < limit, Refinement.CheckError]) -> Boolean
   return match checked with
     case Result.Ok(_) -> true
     case Result.Error(_) -> false
@@ -4039,7 +4039,7 @@ impl Surface<'_> {
                     "rangeParams":self.coverage_range_params(),
                     "scrutineeTy":scrutinee_ty,
                     "arms":coverage_arms}));
-                // 後ろの文へ事実 q を渡す if の真の枝の終わりの `match` は、`Unit{u | q}` を書く
+                // 後ろの文へ事実 q を渡す if の真の枝の終わりの `match` は、`refinement(u: Unit) where q` を書く
                 // （`return` と同じ。Lean は真の枝の型からこの q を読む）。
                 let ret = match self.p.types.exit_return_types.get(v.id) {
                     Some(ty) if position.control() == Position::Other => {
@@ -4054,7 +4054,7 @@ impl Surface<'_> {
                 )
             }
             a::Expr::Return(v) => {
-                // 後ろの文へ偽の枝の事実 q を渡す if の真の枝の `return` は、`Unit{u | q}` を書く
+                // 後ろの文へ偽の枝の事実 q を渡す if の真の枝の `return` は、`refinement(u: Unit) where q` を書く
                 // （Lean の `E_IfOnlyFacts` が q をこの型から読む）。
                 let ret = match self.p.types.exit_return_types.get(v.id) {
                     Some(ty) if position.control() == Position::Other => {
@@ -4691,64 +4691,6 @@ impl Surface<'_> {
         Ok(())
     }
 
-    /// 明示した束縛型から、結果を動的に検査する型実引数を具体化する。
-    fn complete_refinement_check(
-        &mut self,
-        bind: &a::BindStmt,
-        expr: &mut Value,
-    ) -> Result<(), String> {
-        if bind.ty.is_none() {
-            return Ok(());
-        }
-        let a::Expr::Call(call) = &bind.value else {
-            return Ok(());
-        };
-        let a::Expr::Name(name) = call.callee.as_ref() else {
-            return Ok(());
-        };
-        if self.p.resolved.stdlib("Benitoite.Refinement.check") != Some(self.reference(name.id)?) {
-            return Ok(());
-        }
-        let Ty::Con(TyCon::Adt(owner), args, _) = self.expression_ty(bind.id)? else {
-            return Ok(());
-        };
-        if self.p.resolved.stdlib("Benitoite.Result.Result") != Some(owner) {
-            return Ok(());
-        }
-        let [success @ Ty::Refined(target), _] = args.as_slice() else {
-            return Ok(());
-        };
-        let type_args = self
-            .p
-            .types
-            .type_args
-            .get(call.callee.id())
-            .required("Refinement.check type arguments")?;
-        let [TypeArg::Ty(input), TypeArg::Ty(inferred)] = type_args.tys.as_slice() else {
-            return Err("invalid Refinement.check type arguments".to_string());
-        };
-        if input != inferred || inferred != target.base() {
-            return Ok(());
-        }
-        // 本番では基の型どうしの検査を Ok に脱糖する。Lean の引数検査では、
-        // Ok に渡すレコードが篩付きの成功型を満たすことを確かめる。
-        let ty = self.annotation_ty(success)?;
-        let value = if self.record_origins {
-            expr.get_mut("expr").required("interval expression")?
-        } else {
-            expr
-        };
-        let callee = value
-            .get_mut("call")
-            .and_then(|call| call.get_mut("callee"))
-            .and_then(|callee| callee.get_mut("primName"))
-            .required("Refinement.check callee material")?;
-        require_eq!(json_field(callee, "name")?, &json!("Refinement.check"));
-        set_json_field(callee, "tys", json!([ty, ty]))?;
-
-        Ok(())
-    }
-
     #[inline(never)]
     fn annotate_partial_call(
         &mut self,
@@ -4967,7 +4909,6 @@ impl Surface<'_> {
                     return Ok(tagged("builderBind", json!({"kind":kind,"rest":rest})));
                 }
                 let mut expr = self.expr(&b.value, env)?;
-                self.complete_refinement_check(b, &mut expr)?;
                 self.complete_generator_binding(b, &mut expr)?;
                 if self.record_origins {
                     self.prepare_interval_binding_type(b)?;
@@ -5198,7 +5139,7 @@ const WIDEN_EXPORT_SOURCES: [(&str, &str); 5] = [
     (
         "named.bnt",
         r#"
-function named(x: Byte{v | v = 5}) -> Integer{v | v = 5}
+function named(x: refinement(v: Byte) where v = 5) -> refinement(v: Integer) where v = 5
   return Byte.toInteger(b: x)
 end function
 "#,
@@ -5206,7 +5147,7 @@ end function
     (
         "hole.bnt",
         r#"
-function hole(x: Byte{v | v = 5}) -> Integer{v | v = 5}
+function hole(x: refinement(v: Byte) where v = 5) -> refinement(v: Integer) where v = 5
   return x |> Byte.toInteger(_)
 end function
 "#,
@@ -5218,7 +5159,7 @@ function apply(f: function(b: Byte) -> Integer, x: Byte) -> Integer
   return f(b: x)
 end function
 
-function applyPos(f: function(b: Byte) -> Integer{v | 0 <= v}, x: Byte) -> Integer{v | 0 <= v}
+function applyPos(f: function(b: Byte) -> refinement(v: Integer) where 0 <= v, x: Byte) -> refinement(v: Integer) where 0 <= v
   return f(b: x)
 end function
 
@@ -5226,7 +5167,7 @@ function use1(x: Byte) -> Integer
   return apply(f: Byte.toInteger, x: x)
 end function
 
-function use2(x: Byte) -> Integer{v | 0 <= v}
+function use2(x: Byte) -> refinement(v: Integer) where 0 <= v
   return applyPos(f: Byte.toInteger, x: x)
 end function
 "#,
@@ -5234,7 +5175,7 @@ end function
     (
         "wrapper.bnt",
         r#"
-function wrapped(x: UnsignedInteger8{v | 1 <= v}) -> Integer{v | 1 <= v}
+function wrapped(x: refinement(v: UnsignedInteger8) where 1 <= v) -> refinement(v: Integer) where 1 <= v
   return UnsignedInteger8.toInteger(x)
 end function
 "#,

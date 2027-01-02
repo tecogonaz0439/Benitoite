@@ -1,0 +1,19 @@
+record Span
+  low: Integer
+  high: refinement(h: Integer) where low <= h
+end record
+
+function widen(s: Span) -> Span
+  return Span(..s, low: 0, high: 5)
+end function
+
+function lower(s: Span) -> Integer
+  return match s with
+    case Span(low: a, high: _) -> a
+  end match
+end function
+
+function main() -> Unit
+  bind s <- widen(s: Span(low: 1, high: 2))
+  bind l <- lower(s: s)
+end function

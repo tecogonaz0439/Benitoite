@@ -1,0 +1,80 @@
+{
+  "complete": false,
+  "diagnostics": [],
+  "kind": "ideDiagnostics",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "code": "E0401",
+      "entries": [
+        null,
+        "shop/main.bnt"
+      ],
+      "fileKey": "Lib/Price.bnt",
+      "helps": [],
+      "kind": "check",
+      "message": "mismatched types",
+      "notes": [
+        "the returned value must match the declared return type"
+      ],
+      "primary": {
+        "end": {
+          "column": 16,
+          "line": 9,
+          "offset": 243
+        },
+        "file": "shop/Lib/Price.bnt",
+        "label": "expected `Integer`, found `String`",
+        "start": {
+          "column": 10,
+          "line": 9,
+          "offset": 237
+        }
+      },
+      "relocatedFrom": null,
+      "secondary": [
+        {
+          "end": {
+            "column": 36,
+            "line": 8,
+            "offset": 227
+          },
+          "file": "shop/Lib/Price.bnt",
+          "label": "expected because of this",
+          "start": {
+            "column": 29,
+            "line": 8,
+            "offset": 220
+          }
+        }
+      ],
+      "severity": "error"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "shop/main.bnt",
+        "stage": "typecheck"
+      },
+      {
+        "path": null,
+        "stage": "typecheck"
+      }
+    ],
+    "files": 2,
+    "root": "shop",
+    "skipped": []
+  }
+}

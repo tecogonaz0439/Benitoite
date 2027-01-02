@@ -1,0 +1,273 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDoc",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "members": [
+        {
+          "derivedFrom": null,
+          "doc": "Measures an area.\nThe second line of the description.",
+          "effects": null,
+          "file": "Lib/Geo.bnt",
+          "kind": "trait",
+          "location": {
+            "end": {
+              "column": 18,
+              "line": 7,
+              "offset": 188
+            },
+            "file": "Lib/Geo.bnt",
+            "label": "",
+            "start": {
+              "column": 14,
+              "line": 7,
+              "offset": 184
+            }
+          },
+          "module": "Lib.Geo",
+          "name": "Area",
+          "opaque": false,
+          "position": "Lib/Geo.bnt:7:14",
+          "qualifiedName": "Lib.Geo.Area",
+          "signature": "public trait Area[T]\n  function area(x: T) -> Integer\nend trait",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": null,
+          "effects": null,
+          "file": "Lib/Geo.bnt",
+          "kind": "data",
+          "location": {
+            "end": {
+              "column": 15,
+              "line": 11,
+              "offset": 250
+            },
+            "file": "Lib/Geo.bnt",
+            "label": "",
+            "start": {
+              "column": 13,
+              "line": 11,
+              "offset": 248
+            }
+          },
+          "module": "Lib.Geo",
+          "name": "Sq",
+          "opaque": false,
+          "position": "Lib/Geo.bnt:11:13",
+          "qualifiedName": "Lib.Geo.Sq",
+          "signature": "public data Sq\n  Sq(Integer)\nend data",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "A hidden size.",
+          "effects": null,
+          "file": "Lib/Geo.bnt",
+          "kind": "data",
+          "location": {
+            "end": {
+              "column": 19,
+              "line": 17,
+              "offset": 320
+            },
+            "file": "Lib/Geo.bnt",
+            "label": "",
+            "start": {
+              "column": 13,
+              "line": 17,
+              "offset": 314
+            }
+          },
+          "module": "Lib.Geo",
+          "name": "Secret",
+          "opaque": true,
+          "position": "Lib/Geo.bnt:17:13",
+          "qualifiedName": "Lib.Geo.Secret",
+          "signature": "@opaque\npublic data Secret\n  Secret(Integer)\nend data",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Ticks.",
+          "effects": null,
+          "file": "Lib/Geo.bnt",
+          "kind": "effect",
+          "location": {
+            "end": {
+              "column": 19,
+              "line": 22,
+              "offset": 378
+            },
+            "file": "Lib/Geo.bnt",
+            "label": "",
+            "start": {
+              "column": 15,
+              "line": 22,
+              "offset": 374
+            }
+          },
+          "module": "Lib.Geo",
+          "name": "Tick",
+          "opaque": false,
+          "position": "Lib/Geo.bnt:22:15",
+          "qualifiedName": "Lib.Geo.Tick",
+          "signature": "public effect Tick\n  /// Counts one tick.\n  function tick() -> Unit\nend effect",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Doubles a number.",
+          "effects": [],
+          "file": "Lib/Geo.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 22,
+              "line": 36,
+              "offset": 630
+            },
+            "file": "Lib/Geo.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 36,
+              "offset": 625
+            }
+          },
+          "module": "Lib.Geo",
+          "name": "twice",
+          "opaque": false,
+          "position": "Lib/Geo.bnt:36:17",
+          "qualifiedName": "Lib.Geo.twice",
+          "signature": "public function twice(n: Integer) -> Integer",
+          "visibility": "public"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Used inside the package.",
+          "effects": [],
+          "file": "Lib/Geo.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 32,
+              "line": 41,
+              "offset": 743
+            },
+            "file": "Lib/Geo.bnt",
+            "label": "",
+            "start": {
+              "column": 26,
+              "line": 41,
+              "offset": 737
+            }
+          },
+          "module": "Lib.Geo",
+          "name": "shared",
+          "opaque": false,
+          "position": "Lib/Geo.bnt:41:26",
+          "qualifiedName": "Lib.Geo.shared",
+          "signature": "public(package) function shared(n: Integer) -> Integer",
+          "visibility": "package"
+        },
+        {
+          "derivedFrom": null,
+          "doc": null,
+          "effects": [],
+          "file": "Lib/Geo.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 16,
+              "line": 45,
+              "offset": 807
+            },
+            "file": "Lib/Geo.bnt",
+            "label": "",
+            "start": {
+              "column": 10,
+              "line": 45,
+              "offset": 801
+            }
+          },
+          "module": "Lib.Geo",
+          "name": "hidden",
+          "opaque": false,
+          "position": "Lib/Geo.bnt:45:10",
+          "qualifiedName": "Lib.Geo.hidden",
+          "signature": "function hidden(n: Integer) -> Integer",
+          "visibility": "private"
+        },
+        {
+          "derivedFrom": null,
+          "doc": "Reads a positive size from the console.\nThe second sentence is not shown in brief.",
+          "effects": [
+            "Console.Write"
+          ],
+          "file": "Lib/Geo.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 25,
+              "line": 51,
+              "offset": 971
+            },
+            "file": "Lib/Geo.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 51,
+              "offset": 963
+            }
+          },
+          "module": "Lib.Geo",
+          "name": "readSize",
+          "opaque": false,
+          "position": "Lib/Geo.bnt:51:17",
+          "qualifiedName": "Lib.Geo.readSize",
+          "signature": "public function readSize(limit: Integer) -> Integer uses Console.Write",
+          "visibility": "public"
+        }
+      ],
+      "module": {
+        "builtinSignatures": [],
+        "doc": "Shapes and sizes.\nThe second line of the module description.",
+        "file": "Lib/Geo.bnt",
+        "name": "Lib.Geo",
+        "readOnly": false
+      },
+      "query": "Lib.Geo",
+      "symbol": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

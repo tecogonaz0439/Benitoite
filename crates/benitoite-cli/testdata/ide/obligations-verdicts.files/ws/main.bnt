@@ -1,0 +1,40 @@
+function need(x: refinement(v: Integer) where 0 <= v) -> Integer
+  return x
+end function
+
+function square(x: Integer) -> Integer
+  return need(x: x * x)
+end function
+
+function cube(x: refinement(v: Integer) where 0 <= v, y: Integer) -> Integer
+  return need(x: x * y * y)
+end function
+
+function divided(x: Integer, y: refinement(v: Integer) where 0 < v) -> Integer
+  return need(x: x mod y)
+end function
+
+function apply(f: function(x: refinement(v: Integer) where 0 <= v) -> Integer, x: refinement(v: Integer) where 0 <= v) -> Integer
+  return f(x: x)
+end function
+
+function other(y: refinement(v: Integer) where 0 <= v) -> Integer
+  return y
+end function
+
+function mismatch() -> Integer
+  return apply(f: other, x: 3)
+end function
+
+@proofSteps(1)
+function tight(a: refinement(v: Integer) where 0 <= v, b: refinement(v: Integer) where 0 <= v) -> refinement(r: Integer) where 0 <= r
+  return a * b + a + b
+end function
+
+function three() -> Integer
+  return 3
+end function
+
+function main() -> Unit
+  bind _ <- square(x: 2)
+end function

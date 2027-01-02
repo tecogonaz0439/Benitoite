@@ -1,4 +1,4 @@
-function check(a: Integer{v | 0 < v}, b: Integer{v | 1 < v}, c: Integer{v | 2 < v}, d: Integer{v | 3 < v}, e: Integer{v | 4 < v}, f: Integer{v | 5 < v}, g: Integer{v | 6 < v}, h: Integer{v | 7 < v}, i: Integer{v | 8 < v}, j: Integer{v | 9 < v}) -> Integer{v | 100 < v}
+function check(a: refinement(v: Integer) where 0 < v, b: refinement(v: Integer) where 1 < v, c: refinement(v: Integer) where 2 < v, d: refinement(v: Integer) where 3 < v, e: refinement(v: Integer) where 4 < v, f: refinement(v: Integer) where 5 < v, g: refinement(v: Integer) where 6 < v, h: refinement(v: Integer) where 7 < v, i: refinement(v: Integer) where 8 < v, j: refinement(v: Integer) where 9 < v) -> refinement(v: Integer) where 100 < v
   return a + b + c + d + e + f + g + h + i + j
 end function
 function main() -> Unit

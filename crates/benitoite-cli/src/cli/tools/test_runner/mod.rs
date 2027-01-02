@@ -4,6 +4,7 @@
 mod check_report;
 mod docs;
 mod parallel;
+mod prepare_stage;
 mod profile;
 pub mod report;
 pub(super) use check_report::usage_error as check_usage_error;
@@ -825,6 +826,8 @@ impl TestCheck {
             proof_attempts: false,
             capture_config,
             clock: None,
+            ide: false,
+            skip_external_check: false,
         }
     }
 }
@@ -1460,26 +1463,14 @@ fn prepare_entry(
     observation: Option<&crate::cli::check_report::CheckObservation>,
     fs: &(dyn ModuleFs + Sync),
 ) -> Result<Prepared, Box<Diagnostic>> {
-    let prepared = panic_boundary::catch(|| {
-        pipeline::on_large_stack(|| {
-            panic_boundary::catch(|| prepare(entry, request, mode, input, observation, fs))
-        })
-    });
-    let diagnostic = match prepared {
-        Ok(Ok(Ok(prepared))) => return Ok(prepared),
-        Ok(Ok(Err(panic))) => {
-            internal_diagnostic("check", &panic.message, Some(&panic), FaultThread::Stage)
-        }
-        Err(panic) => internal_diagnostic("check", &panic.message, Some(&panic), FaultThread::Main),
-        Ok(Err(error)) => {
-            internal_diagnostic("check", &error.to_string(), None, FaultThread::Stage)
-        }
-    };
-    Err(Box::new(diagnostic))
+    prepare_stage::run(|stack| {
+        panic_boundary::catch(|| prepare(stack, entry, request, mode, input, observation, fs))
+    })
 }
 
 // 検査からコンパイルまで（設計書 06-04「Test execution」）。大きなスタックのスレッドで行う。
 fn prepare(
+    stack: &pipeline::stage::StageStack<'_>,
     entry: &EntrySpec,
     request: pipeline::CheckRequest<'_>,
     mode: PrepareMode<'_>,
@@ -1488,7 +1479,7 @@ fn prepare(
     fs: &(dyn ModuleFs + Sync),
 ) -> Prepared {
     let clock = request.clock;
-    let (checked, details) = pipeline::check_reachable_with_details(entry, fs, request);
+    let (checked, details) = pipeline::stage::check_reachable(stack, entry, fs, request);
     let inspection = if mode == PrepareMode::Inspect {
         if let (Some(program), Some(file), None) = (
             checked.program.as_ref(),
@@ -1541,9 +1532,12 @@ fn prepare(
             file,
             &checked,
             input,
-            allowed,
-            preflight.map(|_| &details.proof_step_aliases),
-            clock,
+            CompileChecks {
+                stack,
+                allowed,
+                preflight: preflight.map(|_| &details.proof_step_aliases),
+                clock,
+            },
         );
         compiled = Some(result);
         compile_stages = stages;
@@ -1562,6 +1556,7 @@ fn prepare(
             limits: checked.limits,
             typecheck_started: checked.typecheck_started,
             program: None,
+            ide: None,
         },
         compiled,
         compile_stages,
@@ -1574,9 +1569,7 @@ fn compile_tests(
     file: FileId,
     checked: &CheckResult,
     input: Option<&mut EntryInput<'_>>,
-    allowed: Option<&EffectLimit>,
-    preflight: Option<&ProofStepAliases>,
-    clock: Option<&dyn pipeline::check_profile::CheckClock>,
+    checks: CompileChecks<'_>,
 ) -> (Result<Compiled, PrepareError>, Vec<(&'static str, u64)>) {
     let mut stages = Vec::new();
     let tests = match collect_tests(program, file) {
@@ -1589,24 +1582,13 @@ fn compile_tests(
             return (Err(error), stages);
         }
     };
-    let compiled = compile_selected(
-        program,
-        tests,
-        checked,
-        input,
-        CompileChecks {
-            allowed,
-            preflight,
-            clock,
-        },
-        Ok,
-        &mut stages,
-    );
+    let compiled = compile_selected(program, tests, checked, input, checks, Ok, &mut stages);
     (compiled, stages)
 }
 
-/// 試験のコンパイルの前の照合と、段の時間の時計。
+/// 試験のコンパイルに使う段スレッドの証人、事前の照合と時計。
 struct CompileChecks<'a> {
+    stack: &'a pipeline::stage::StageStack<'a>,
     allowed: Option<&'a EffectLimit>,
     preflight: Option<&'a ProofStepAliases>,
     /// 測るときの時計（脱糖とコード生成の段の時間）
@@ -1623,6 +1605,7 @@ fn compile_selected(
     stages: &mut Vec<(&'static str, u64)>,
 ) -> Result<Compiled, PrepareError> {
     let CompileChecks {
+        stack,
         allowed,
         preflight,
         clock,
@@ -1664,14 +1647,15 @@ fn compile_selected(
         message,
     })?;
     let started = clock.map(pipeline::check_profile::CheckClock::now_nanos);
-    let core = pipeline::desugar_checked(program).map_err(|error| PrepareError::Internal {
+    let core = pipeline::stage::desugar(stack, program).map_err(|error| PrepareError::Internal {
         stage: error.stage,
         message: error.message,
     });
     stage("desugar", started);
     let core = core?;
     let started = clock.map(pipeline::check_profile::CheckClock::now_nanos);
-    let compiled_program = pipeline::compile(&core, Arc::clone(sources), &program.types.narrowed);
+    let compiled_program =
+        pipeline::stage::compile(stack, &core, Arc::clone(sources), &program.types.narrowed);
     stage("codegen", started);
     let compiled_program = compiled_program.map_err(|error| match error {
         CompileError::Limit(diags) => PrepareError::Limit(diags),

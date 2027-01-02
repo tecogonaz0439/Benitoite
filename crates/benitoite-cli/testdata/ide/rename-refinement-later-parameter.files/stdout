@@ -1,0 +1,14 @@
+--- a/main.bnt
++++ b/main.bnt
+@@ -1,7 +1,7 @@
+-function clamp(limit: Integer, x: refinement(v: Integer) where v <= limit) -> Integer
++function clamp(bound: Integer, x: refinement(v: Integer) where v <= bound) -> Integer
+   return x
+ end function
+ 
+ function main() -> Unit
+-  bind a <- clamp(limit: 3, x: 2)
++  bind a <- clamp(bound: 3, x: 2)
+ end function
+= 3 edits in 1 file; check after rename: ok; references preserved: ok
+= not applied (run again with --apply --expect=sha256:877ead25aa68df41517776ded6a7e094b38facb9a0f2bf362486f322369ce0cf)

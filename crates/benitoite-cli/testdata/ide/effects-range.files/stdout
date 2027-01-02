@@ -1,0 +1,11 @@
+function main  main.bnt:5:10
+  declared: Console.Write, File.Read
+  bounds: File.Read["/data/**"]
+
+  Console.Write
+    main.bnt:6:3  Lib.Store.report  (call)
+         6 |   Store.report()
+           |   ^^^^^^^^^^^^
+        Lib/Store.bnt:9:3  Benitoite.Unofficial.IO.Console.writeLine  (operation of Console.Write)
+             9 |   Console.writeLine("report")
+               |   ^^^^^^^^^^^^^^^^^

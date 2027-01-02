@@ -1,0 +1,4 @@
+error(unrenamable): `speak` is a function of an implementation, whose name must be the name of the trait method
+  --> Lib/Fx.bnt:18:12
+  = note: the trait method at Lib/Fx.bnt:14:12
+  = help: rename the trait method `Lib.Fx.Speak.speak`; the functions of all its implementations are renamed with it

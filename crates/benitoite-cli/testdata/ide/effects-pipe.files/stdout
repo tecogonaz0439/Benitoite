@@ -1,0 +1,29 @@
+function piped  main.bnt:23:10
+  declared: Console.Write
+
+  Console.Write
+    main.bnt:24:3  Benitoite.Unofficial.IO.Console.writeLine  (operation of Console.Write)
+        24 |   "hi" |> Console.writeLine
+           |   ^^^^^^^^^^^^^^^^^^^^^^^^^
+    main.bnt:25:13  logged  (call)
+        25 |   bind a <- 1 |> logged
+           |             ^^^^^^^^^^^
+        main.bnt:5:3  Benitoite.Unofficial.IO.Console.writeLine  (operation of Console.Write)
+             5 |   Console.writeLine("x")
+               |   ^^^^^^^^^^^^^^^^^
+    main.bnt:26:3  Lib.Fx.Speak.speak  (trait method)
+      implementation: Lib/Fx.bnt:17:1  function speak  Lib/Fx.bnt:18:12
+        26 |   3 |> Fx.Speak.speak
+           |   ^^^^^^^^^^^^^^^^^^^
+    main.bnt:27:13  add  (call)
+        27 |   bind b <- 2 |> add(x: _, y: 1)
+           |             ^^^^^^^^
+        main.bnt:19:3  Benitoite.Unofficial.IO.Console.writeLine  (operation of Console.Write)
+            19 |   Console.writeLine("add")
+               |   ^^^^^^^^^^^^^^^^^
+    main.bnt:28:13  logged  (call)
+        28 |   bind c <- 4 |> (logged)
+           |             ^^^^^^^^^^^^
+        main.bnt:5:3  Benitoite.Unofficial.IO.Console.writeLine  (operation of Console.Write)
+             5 |   Console.writeLine("x")
+               |   ^^^^^^^^^^^^^^^^^

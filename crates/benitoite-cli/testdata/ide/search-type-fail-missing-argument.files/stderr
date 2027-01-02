@@ -1,0 +1,2 @@
+error(invalidTypeQuery): `Failure.Fail` at column 35 of the type query takes 1 type argument, but 0 are written
+  = help: write a function type such as `function(List[Integer]) -> Integer` or `function[T](List[T]) -> Option[T]`; parameter names may be left out, and `_` matches any type

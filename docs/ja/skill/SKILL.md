@@ -1,6 +1,6 @@
 # Benitoite
 
-> この文書は、[英語版](../../../crates/benitoite-cli/skill/SKILL.md)（`crates/benitoite-cli/skill/SKILL.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/SKILL.md`（blob `3ca9e1f279d6f1929b0e5ce5820fb2207c77dfef`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../../crates/benitoite-cli/skill/SKILL.md)（`crates/benitoite-cli/skill/SKILL.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/SKILL.md`（blob `6f7ef0e04219b4081c23f53eb29db2352254cec0`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 原文の前付けを次に示す。この訳では説明用の `text` ブロックであり、実際の YAML frontmatter ではない。`{{benitoite-version}}` は英語の Skill を取得・インストールするときに置換するための印であり、この説明の写しには残す。
 
@@ -65,6 +65,17 @@ Benitoite は、静的に型付けされる関数型のスクリプト言語で�
 
 スクリプトが時間やメモリをどこで使うかを調べるには、`run`、実行する `test`、`check` に `--profiler-output=<path>` を付け、[プロファイリング](references/inspection.md#プロファイリング)を読む。
 
+## 既存のコードでの作業
+
+`benitoite ide` は、ワークスペースを実行せずに、そのコードについての問いに答える。使う前に[コードの探索と名前の変更](references/navigation.md)を読む。
+
+- ファイルを開いて文字列を探す前に、`benitoite ide outline` と `benitoite ide doc` を使う。関数を呼ぶ前に、それがあることを `doc` で確かめる。受け取る型と返す型から関数を探すときは、`benitoite ide search-type 'function(List[Integer]) -> Integer'` を使う。
+- 宣言を変える前に、`benitoite ide references` で使う所を探す。名前を変えるときは文字列を書き換えず、`benitoite ide rename <target> <new-name>` で差分を確かめてから、`--apply --expect=<previewId>` で書く。
+- 書き換えた後は、今までどおり `benitoite check`（試験なら `test --check`）を通す。
+- `main` の無いモジュールと試験のファイルは、`benitoite ide diagnostics` で一緒に検査する。
+- E0474 か E0475 の原因は、`benitoite ide obligations <function>` で調べる。エフェクトを外したいときは、`benitoite ide effects --effect=<name>` で、それがどこから入るかを探す。
+- `complete: false` の答えは不完全である。それを根拠に、名前が使われていないと判断しない。
+
 ## 実行の前に
 
 ハーネスは、検査報告と対象の `intervalAnalysis` を `complete` と別に読む。`basis: "localIntervals"` と `coverage: "all"`、`"some"`、`"none"` は局所の区間解析の範囲を表し、報告の受理条件には含めない。後述の受理条件を保つ。`all` で警告がなくても、安全とは限らない。件数、予算による停止、使用量、集計は、[局所の区間解析](references/inspection.md#局所の区間解析)を参照する。
@@ -103,7 +114,7 @@ Benitoite は、静的に型付けされる関数型のスクリプト言語で�
 
 ## ほかの言語と異なる言語の規則
 
-- キーワードは 36 語ある。[キーワードを名前に使う](references/common-mistakes.md#キーワードを名前に使う)を参照する。`block` は予約語であり、引数のラベル、フィールド、取り込みの別名、ドットの後の名前にも使えない（E0216）。`record` は、引数、引数のラベル、束縛、値の参照など、小文字の名前を要する位置でも使える。宣言の位置では引き続きレコードの宣言を始める。`die` は予約語であり、ラベル、フィールド、取り込みの別名、ドットの後の名前を含め、名前に使えない。`try value or die` と `try value or die(message)` の中でだけ受理し、説明は純粋な String、Result のエラーには Show の制約、エフェクトには Process.Exit を要する。単独の `die` は拒否する。`fn`、`pub`、`impl`、`mut`、`async`、`await`、`spawn`、`select` は通常の名前のままであり、構文の略記ではない。宣言には `function`、`public`、`implement`、無名関数には `lambda` を使う。`as`、ファイルのヘッダの語、属性名は、それぞれの文脈でだけ特別な意味を持つ。`extensible` は通常の名前である。引数のない属性 `@extensible` は、データ型とレコードの宣言に使える。定義したパッケージの外では、ガードのない変数か `_` のパターンで将来の形も覆う必要がある。
+- キーワードは 37 語ある。[キーワードを名前に使う](references/common-mistakes.md#キーワードを名前に使う)を参照する。`block` は予約語であり、引数のラベル、フィールド、取り込みの別名、ドットの後の名前にも使えない（E0216）。`record` は、引数、引数のラベル、束縛、値の参照など、小文字の名前を要する位置でも使える。宣言の位置では引き続きレコードの宣言を始める。`die` は予約語であり、ラベル、フィールド、取り込みの別名、ドットの後の名前を含め、名前に使えない。`try value or die` と `try value or die(message)` の中でだけ受理し、説明は純粋な String、Result のエラーには Show の制約、エフェクトには Process.Exit を要する。単独の `die` は拒否する。`fn`、`pub`、`impl`、`mut`、`async`、`await`、`spawn`、`select` は通常の名前のままであり、構文の略記ではない。宣言には `function`、`public`、`implement`、無名関数には `lambda` を使う。`as`、`where`、ファイルのヘッダの語、属性名は、それぞれの文脈でだけ特別な意味を持つ。`extensible` は通常の名前である。引数のない属性 `@extensible` は、データ型とレコードの宣言に使える。定義したパッケージの外では、ガードのない変数か `_` のパターンで将来の形も覆う必要がある。
 - 短いラムダを除き、ブロックは `end` とキーワードで終わる: `end function`、`end if`、`end match`、`end lambda`、`end data`、`end record`、`end handle`、`end with`、`end block`。波括弧も字下げの規則もない。
 - 局所の名前は、`let` ではなく `bind x <- e` で束縛する。`shadow x <- e` は既に見えている局所名を隠せるが、推奨しない。意図的な隠蔽でも、新しい値の意味を表す別の名前を使う。名前に再代入はできない。
 - 関数は `function name(a: Type, b: Type) -> ReturnType uses Effect1, Effect2` ... `end function` と書く。戻り値の型は `:` ではなく必ず `->` の後に書く。値は `return` で返す。値は `return` と同じ物理行で書き始める。直後の改行は、括弧の中でも文を終え、誤り（E0201）になる。値を書き始めた後は、通常の複数行の継続（演算子、括弧、呼び出しの引数、`then`）を使える。短いラムダは、一つの物理行に収める必要がある。
@@ -144,16 +155,18 @@ Benitoite は、静的に型付けされる関数型のスクリプト言語で�
 
 ## 篩型
 
-篩型（refinement type）は、型に述語を付ける。`Integer{v | 0 <= v}`・`List[Integer{v | 0 < v}]` などである。束縛名は説明する値を指し、パラメータ（parameter）・戻り値・欄・型引数・注釈の位置に現れる（ただし `implement` 宣言の対象には書けない）。後のパラメータと結果は前のパラメータを参照でき、型の別名（type alias）はその述語で使う値引数を取れる（`type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}`）。完全な規則と例は、言語リファレンスの[篩型](https://github.com/tecogonaz0439/Benitoite/blob/v0.0.15/docs/reference/benitoite.md#refinement-types)を読む。
+篩型（refinement type）は、型に述語を付ける。`refinement(v: Integer) where 0 <= v`・`List[refinement(v: Integer) where 0 < v]` などである。束縛名は説明する値を指し、パラメータ（parameter）・戻り値・欄・型引数・注釈の位置に現れる（ただし `implement` 宣言の対象には書けない）。後のパラメータと結果は前のパラメータを参照でき、型の別名（type alias）はその述語で使う値引数を取れる（`type Bounded(n: Integer) = refinement(i: Integer) where 0 <= i and i < n`）。完全な規則と例は、言語リファレンスの[篩型](https://github.com/tecogonaz0439/Benitoite/blob/v0.0.15/docs/reference/benitoite.md#refinement-types)を読む。
 
-述語に書ける項は次だけである。有効範囲（scope）の変数（束縛名、前のパラメータ、型の別名の値引数、前のレコード（record）の欄）、リテラル、レコードの欄の射影（`Span.low(s)` など。9個の `Range` の射影も含む）、変数か欄の射影の連鎖に適用した measure の `List.length`・`Bytes.length`・`String.characterCount`・`String.byteLength`・`Map.size`・`Set.size`・`Character.toInteger`（それ以外は E0470）、整数の `+`・`-`、一方が整数リテラルである場合の `*`、および除数が閉じた整数の定数式（任意の幅の整数リテラル、単項の `-`、`+`・`-`・`*`、定数の `div`・`mod`）であり、あふれずに 0 でない整数へ評価するものである場合の `div`・`mod` である。裸の Boolean の変数ではなく `b = true` と書いて、`and`・`or`・`not` で比較を組み合わせる。比較は被演算子の型に従う。整数の型・`Character`・`Decimal`・`Float`・`Float32` は6種類すべて、`Boolean`・`String`・`Unit` は `=` と `<>` だけ、リスト・写像・集合・バイト列・レコードとデータ型・範囲付きの対象の値・型パラメータ・関数はなしである。述語の呼び出しは、生成した構成子（constructor）の検査（`Shape.isCircle(s)` など。生成するのは利用者が宣言したデータ型だけであり、標準ライブラリ（standard library）の `Option`・`Result` には無い）、`Float`/`Float32` の分類の検査、文字リテラルの端点を持つ `String.charactersIn`、`String.matches(text: t, pattern: P)` と `String.isPattern(t)`（型の述語の中の変数のパターンは、型を書いた位置で正しいと示さなければならない）、リテラルのパターンを持つ `Scope.pathMatches`/`hostMatches` に限る。そのほかは E0469 である。`/`、0・あふれる・定数でない除数を持つ `div`・`mod`、変数どうしの積、ふつうの関数や利用者の関数の呼び出し（`Option.isSome` を含む）、項としての定数（constant）の名前、`if`・`match`・ラムダ（lambda）・リストかレコードのリテラルである。リストのパターンは、内部の論理の関数 `listAt`・`listSlice` とリストの観測の等号を使う。リストのパターンの要素だけが `listAt` に、残りの部分が `listSlice` に関係付けられ、リストの束縛とレコードのリストの欄の取り出しは長さと観測の等号の両方を保つ。ふつうの式の `List.at` の結果は `listAt` に関係付けられない。これらの内部の名前は述語に書かない。ふつうの式では `List.at` を書き、リストはパターンで照合する。レコードの欄の頂上の篩は前の欄だけを参照できる。後の欄は E0343、前の欄への入れ子の参照は E0480 である。
+短い形では、述語を `where` の行で始め、その行の終わりか、`,`・`)`・`]`・`<-`・`uses`・`return` の前で終える。述語を複数の行に書くときは、`where` で行を終え、`end refinement` で型を閉じる（長い形）。短い形の述語を次の行へ続けると E0264 になる。定数（constant）の `=` の前では、短い形の型を括弧で囲むか `end refinement` で閉じる（`const limit: (refinement(v: Integer) where 0 < v) = 10`。そうしないと E0265）。ラムダ（lambda）の結果型では、述語の後の短い本体を `return` で始める。波括弧（`Integer{v | 0 <= v}`）は E0263、`refinement` を書かない `where` は E0266 になる。
 
-検査器は、既知の事実から篩を静的に示す。パラメータの型、`if`・`else if` の条件（その枝の内側と、`else` の枝でのその否定）、条件の位置の `and` の両辺、比較・生成した構成子の検査・比較を束縛した Boolean の変数の `match` のガード、比較の `match` の `true`・`false` の腕、短絡の `and`・`or` の右の被演算子、演算子と標準の関数の精密な結果型である。ふつうの整数の `div`・`mod` の式は、定数でない除数を含めて篩の層に結果の関係 `result = intDiv(a, b)`・`result = intMod(a, b)` を持つ。局所の変数を照合する `match` は腕の事実をその変数へも渡し（ほかの式を照合するときは照合した値についての事実だけを与える）、条件の中で呼び出しの結果（`List.length(xs)` など）を直接比べるとその引数との関係は得られず（先に束縛してから比べる）、`not` と `or` の条件はどちらの枝にも事実を与えない（正の条件で書き、`if x <= 0 then () else if 100 < x then () else needPositive(x) end if` のように `else if` で一つずつ除く。早い `return` の `or` の条件は、次に書く例外である）。else の無い `if` の枝が、各ブロックの最後の文を辿って（入れ子の `if`・`else` と、ガードの無い `match` の腕を通って）全ての経路で `return` に着くとき、後ろの文は条件の否定を知る（`if x <= 0 then return () end if` の後に `0 < x` が残る）。`or` の条件では、検査器が両辺の否定から条件全体の否定を証明の手数の上限の中で示せるとき両辺の否定を知り（この確かめは、最初の辺の後の辺ごとに一手を数えるので、長い `or` も既定の上限に収まる）、最後の `else` の無い `else if` の連なりで全ての枝がそう終わるときは、全ての条件の否定を知る。局所のリストの変数を照合する `match` で、前の腕が `[]` でそう終わり、最後の腕が一つの `_` か変数の腕なら、後ろの文へ `0 < List.length(xs)` を渡す。必ず終わるとは限らない枝は事実を渡さず、失敗を上げて終わる枝（`Failure.raise`）は終わると見ない。候補の述語が見え、戻る枝がすべてそれを示せるときは、注釈の無い `if`・`match` の合流も篩付きの型を保てる。候補を示せないときは従来どおり篩を忘れて合流し、注釈で型を明示できる。篩付きの値は基の型へ忘却でき、検査器が含意で示せる弱い篩へも渡せる。逆は証明を要する。要素の篩は要素の型だけからは推論しない。候補の述語は、囲む関数の署名、本体の注釈、呼び出す関数の引数の型、構成子の引数の型から来るが、推論する値が流れる先か、流れ込む元に書いた篩だけが候補になる。無関係な行や使わない引数の篩は候補にならず、条件とガード、`Reference` のセル、エフェクトは辿らない。必要な篩が流れの経路に無いときは、注釈に書く。呼び出しの結果の型の篩とレコードの欄に宣言した篩は、注釈に書く必要がある。
+述語に書ける項は次だけである。有効範囲（scope）の変数（束縛名、前のパラメータ、型の別名の値引数、前のレコード（record）の欄）、リテラル、レコードの欄の射影（`Span.low(s)` など。9個の `Range` の射影と、組の取り出し `Pair.first`・`Pair.second`・`Triple.first`・`Triple.second`・`Triple.third` も含む。例: `where Pair.first(p) <= Pair.second(p)`）、変数か欄の射影の連鎖に適用した measure の `List.length`・`Bytes.length`・`String.characterCount`・`String.byteLength`・`Map.size`・`Set.size`・`Character.toInteger`（それ以外は E0470）、整数の `+`・`-`、一方が整数リテラルである場合の `*`、および除数が閉じた整数の定数式（任意の幅の整数リテラル、単項の `-`、`+`・`-`・`*`、定数の `div`・`mod`）であり、あふれずに 0 でない整数へ評価するものである場合の `div`・`mod` である。裸の Boolean の変数ではなく `b = true` と書いて、`and`・`or`・`not` で比較を組み合わせる。比較は被演算子の型に従う。整数の型・`Character`・`Decimal`・`Float`・`Float32` は6種類すべて、`Boolean`・`String`・`Unit` は `=` と `<>` だけ、リスト・写像・集合・バイト列・レコードとデータ型・範囲付きの対象の値・型パラメータ・関数はなしである。述語の呼び出しは、生成した構成子（constructor）の検査（`Shape.isCircle(s)` など。生成するのは利用者が宣言したデータ型だけであり、標準ライブラリ（standard library）の `Option`・`Result` には無い）、`Float`/`Float32` の分類の検査、文字リテラルの端点を持つ `String.charactersIn`、`String.matches(text: t, pattern: P)` と `String.isPattern(t)`（型の述語の中の変数のパターンは、型を書いた位置で正しいと示さなければならない）、リテラルのパターンを持つ `Scope.pathMatches`/`hostMatches` に限る。そのほかは E0469 である。`/`、0・あふれる・定数でない除数を持つ `div`・`mod`、変数どうしの積、ふつうの関数や利用者の関数の呼び出し（`Option.isSome` を含む）、項としての定数（constant）の名前、`if`・`match`・ラムダ（lambda）・リストかレコードのリテラルである。リストのパターンは、内部の論理の関数 `listAt`・`listSlice` とリストの観測の等号を使う。リストのパターンの要素だけが `listAt` に、残りの部分が `listSlice` に関係付けられ、リストの束縛とレコードのリストの欄の取り出しは長さと観測の等号の両方を保つ。ふつうの式の `List.at` の結果は `listAt` に関係付けられない。これらの内部の名前は述語に書かない。ふつうの式では `List.at` を書き、リストはパターンで照合する。レコードの欄の頂上の篩は前の欄だけを参照できる。後の欄は E0343、前の欄への入れ子の参照は E0480 である。
+
+検査器は、既知の事実から篩を静的に示す。パラメータの型、`if`・`else if` の条件（その枝の内側と、`else` の枝でのその否定）、条件の位置の `and` の両辺、比較・生成した構成子の検査・比較を束縛した Boolean の変数の `match` のガード、比較の `match` の `true`・`false` の腕、短絡の `and`・`or` の右の被演算子、演算子と標準の関数の精密な結果型である。ふつうの整数の `div`・`mod` の式は、定数でない除数を含めて篩の層に結果の関係 `result = intDiv(a, b)`・`result = intMod(a, b)` を持つ。本体の `Pair.first(p)` などの組の取り出しは通常の呼び出しであり、その結果は `p` の篩を知らない。`case Pair(a, b) -> return b - a` のような `match` の腕で値を分けると、パターンの変数が事実を持つ（`bind` のパターンは持たない）。局所の変数を照合する `match` は腕の事実をその変数へも渡し（ほかの式を照合するときは照合した値についての事実だけを与える）、条件の中で呼び出しの結果（`List.length(xs)` など）を直接比べるとその引数との関係は得られず（先に束縛してから比べる）、`not` と `or` の条件はどちらの枝にも事実を与えない（正の条件で書き、`if x <= 0 then () else if 100 < x then () else needPositive(x) end if` のように `else if` で一つずつ除く。早い `return` の `or` の条件は、次に書く例外である）。else の無い `if` の枝が、各ブロックの最後の文を辿って（入れ子の `if`・`else` と、ガードの無い `match` の腕を通って）全ての経路で `return` に着くとき、後ろの文は条件の否定を知る（`if x <= 0 then return () end if` の後に `0 < x` が残る）。`or` の条件では、検査器が両辺の否定から条件全体の否定を証明の手数の上限の中で示せるとき両辺の否定を知り（この確かめは、最初の辺の後の辺ごとに一手を数えるので、長い `or` も既定の上限に収まる）、最後の `else` の無い `else if` の連なりで全ての枝がそう終わるときは、全ての条件の否定を知る。局所のリストの変数を照合する `match` で、前の腕が `[]` でそう終わり、最後の腕が一つの `_` か変数の腕なら、後ろの文へ `0 < List.length(xs)` を渡す。必ず終わるとは限らない枝は事実を渡さず、失敗を上げて終わる枝（`Failure.raise`）は終わると見ない。候補の述語が見え、戻る枝がすべてそれを示せるときは、注釈の無い `if`・`match` の合流も篩付きの型を保てる。候補を示せないときは従来どおり篩を忘れて合流し、注釈で型を明示できる。篩付きの値は基の型へ忘却でき、検査器が含意で示せる弱い篩へも渡せる。逆は証明を要する。要素の篩は要素の型だけからは推論しない。候補の述語は、囲む関数の署名、本体の注釈、呼び出す関数の引数の型、構成子の引数の型から来るが、推論する値が流れる先か、流れ込む元に書いた篩だけが候補になる。無関係な行や使わない引数の篩は候補にならず、条件とガード、`Reference` のセル、エフェクトは辿らない。必要な篩が流れの経路に無いときは、注釈に書く。呼び出しの結果の型の篩とレコードの欄に宣言した篩は、注釈に書く必要がある。
 
 ふつうの式の `div`・`mod` の定数の除数は、整数リテラル・括弧・単項の `-`・`+`・`-`・定数の `div`・`mod` を畳むが、`2 * 3` のような積は畳まない。`x mod (1 + 5)` は `x mod 6` と同じに扱い、`x mod (2 * 3)` は畳まない。
 
 ```benitoite check
-function needPositive(n: Integer{v | 0 < v}) -> Unit
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 
@@ -173,7 +186,7 @@ E0474（示せない）では、その注記（要求された条件、位置、
 関数の引数として直接渡した `if` や `match` は、見える候補の述語を戻る枝がすべて示すとき、注釈なしで篩付きの合流の型を受け取る:
 
 ```benitoite check
-function needPositive(n: Integer{v | 0 < v}) -> Unit
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 
@@ -193,7 +206,7 @@ end function
 本体が通常の検査で通らないとき、呼び出しの型引数と注釈の無いラムダの引数に、その位置で見える候補の述語を署名も含めた値の流れで絞り、篩型を推論できる:
 
 ```benitoite check
-function sumPositive(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
+function sumPositive(xs: List[refinement(v: Integer) where 0 < v]) -> refinement(v: Integer) where 0 <= v
   return List.fold(xs: xs, initial: 0,
     f: lambda(acc, value) return acc + value end lambda)
 end function
@@ -206,12 +219,12 @@ end function
 `needSmall(n: 3)` のような無関係な行は `v <= 10` を候補にしない。次は注釈が無ければ E0474 になり、値に注釈を書くと通る:
 
 ```benitoite check
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+function f(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   needSmall(n: 3)
-  bind r: Integer{v | 0 <= v and v <= 10} <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  bind r: refinement(v: Integer) where 0 <= v and v <= 10 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
 end function
 function main() -> Unit
@@ -314,6 +327,7 @@ end function
 |---|---|
 | `references/idioms.md` | よくある作業（ファイル、JSON、CSV、外部のコマンド、引数、HTTP、コレクション、レコード、テスト、数値の変換、WASM/WIT の宣言）を書くとき。 |
 | `references/inspection.md` | ハーネスを連携させるとき、または検査報告、ビルド情報、エフェクト上限、テストの集計、同梱 Skill の問い合わせを解釈するとき。 |
+| `references/navigation.md` | `benitoite ide` で、ワークスペースのコードを調べる・検査する・名前を変えるとき。 |
 | `references/common-mistakes.md` | ほかの言語の習慣（`let`、波括弧、`==`、取り込みの漏れ）から診断が出たとき。 |
 | `references/language-comparison.md` | Python、JavaScript、Rust での書き方は知っていて、Benitoite の形が必要なとき。 |
 | `references/diagnostics.md` | 診断のコード（`E0201`、`W0501` など）の意味がわからないとき。 |

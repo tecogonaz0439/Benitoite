@@ -1,0 +1,8 @@
+function passAll  main.bnt:114:10
+  declared: Console.Write
+
+  Console.Write
+    main.bnt:115:27  Speak.speak  (effect variable instantiated by this argument)
+      constraint: main.bnt:114:21  (the implementation depends on the caller)
+       115 |   List.forEach(xs: xs, f: Speak.speak)
+           |                           ^^^^^^^^^^^

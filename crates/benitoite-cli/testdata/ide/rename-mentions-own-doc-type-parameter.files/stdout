@@ -1,0 +1,12 @@
+--- a/main.bnt
++++ b/main.bnt
+@@ -1,5 +1,5 @@
+ /// Returns the first `T` of `xs`, and `count` is not used here.
+-function first[T](xs: List[T]) -> Option[T]
++function first[Item](xs: List[Item]) -> Option[Item]
+   return List.head(xs)
+ end function
+ 
+= 3 edits in 1 file; check after rename: ok; references preserved: ok
+= 1 mention in comments and strings left unchanged: main.bnt:1:24
+= not applied (run again with --apply --expect=sha256:ec9a81d816f8ef259b95216f796ec0c16c676554edaab039d52b8e5f4842bb4d)

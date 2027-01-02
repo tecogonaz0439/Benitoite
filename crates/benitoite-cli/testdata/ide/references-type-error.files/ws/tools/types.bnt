@@ -1,0 +1,5 @@
+import Lib.Price
+
+function types() -> String
+  return Price.total(prices: [1], rate: 1)
+end function

@@ -1,0 +1,103 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideHover",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "doc": "Counts one tick.",
+      "effects": [
+        "Lib.Fx.Tick"
+      ],
+      "expression": null,
+      "predicate": null,
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Counts one tick.",
+        "effects": [
+          "Lib.Fx.Tick"
+        ],
+        "file": "Lib/Fx.bnt",
+        "kind": "operation",
+        "location": {
+          "end": {
+            "column": 16,
+            "line": 6,
+            "offset": 79
+          },
+          "file": "Lib/Fx.bnt",
+          "label": "",
+          "start": {
+            "column": 12,
+            "line": 6,
+            "offset": 75
+          }
+        },
+        "module": "Lib.Fx",
+        "name": "tick",
+        "opaque": false,
+        "position": "Lib/Fx.bnt:6:12",
+        "qualifiedName": "Lib.Fx.Tick.tick",
+        "signature": "function tick() -> Unit",
+        "visibility": "public"
+      },
+      "type": "function() -> Unit uses Tick",
+      "typeArguments": [],
+      "typeKnown": true,
+      "unknownKind": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "Lib/Fx.bnt:10:3",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Counts one tick.",
+      "effects": [
+        "Lib.Fx.Tick"
+      ],
+      "file": "Lib/Fx.bnt",
+      "kind": "operation",
+      "location": {
+        "end": {
+          "column": 16,
+          "line": 6,
+          "offset": 79
+        },
+        "file": "Lib/Fx.bnt",
+        "label": "",
+        "start": {
+          "column": 12,
+          "line": 6,
+          "offset": 75
+        }
+      },
+      "module": "Lib.Fx",
+      "name": "tick",
+      "opaque": false,
+      "position": "Lib/Fx.bnt:6:12",
+      "qualifiedName": "Lib.Fx.Tick.tick",
+      "signature": "function tick() -> Unit",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

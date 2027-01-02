@@ -2183,8 +2183,8 @@ fn range_arguments_are_checked_without_a_range_signature() {
 #[test]
 fn refinement_erasure_covers_effects_projection_functions_and_adt_fields() {
     let cases = [
-        "import Benitoite.Unofficial.Failure\nfunction f() -> Unit uses Failure.Fail[Integer{v | 0 < v}]\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function",
-        "record Box\n  values: List[Integer{v | 0 < v}]\nend record\nfunction main() -> Unit\n  ()\nend function",
+        "import Benitoite.Unofficial.Failure\nfunction f() -> Unit uses Failure.Fail[refinement(v: Integer) where 0 < v]\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "record Box\n  values: List[refinement(v: Integer) where 0 < v]\nend record\nfunction main() -> Unit\n  ()\nend function",
     ];
     for source in cases {
         // compile は脱糖の出力の全ての型を走査する。
@@ -2200,7 +2200,7 @@ fn refinement_erasure_covers_effects_projection_functions_and_adt_fields() {
 #[test]
 fn call_type_arguments_keep_refinements_until_lowering() {
     let program = compile(
-        "function id[T](value: T) -> T\n  return value\nend function\nfunction f(x: Integer{v | 0 <= v}) -> Option[Integer{v | 0 <= v}]\n  bind y <- id(value: x)\n  return Option.Some(y)\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "function id[T](value: T) -> T\n  return value\nend function\nfunction f(x: refinement(v: Integer) where 0 <= v) -> Option[refinement(v: Integer) where 0 <= v]\n  bind y <- id(value: x)\n  return Option.Some(y)\nend function\nfunction main() -> Unit\n  ()\nend function",
     );
     let errors = crate::ir::check::check_program(&program);
     assert!(errors.is_empty(), "{errors:#?}");
@@ -2244,7 +2244,7 @@ fn call_type_arguments_keep_refinements_until_lowering() {
 #[test]
 fn equality_type_arguments_keep_refinements_until_lowering() {
     let program = compile(
-        "type Pos = Integer{v | 0 < v}\nfunction same(a: Pos, b: Pos) -> Boolean\n  return a = b\nend function\nfunction sets(a: Set[Pos], b: Set[Pos]) -> Boolean\n  return a <> b\nend function\nfunction keys(a: Map[Pos, Integer], b: Map[Pos, Integer]) -> Boolean\n  return a = b\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "type Pos = refinement(v: Integer) where 0 < v\nfunction same(a: Pos, b: Pos) -> Boolean\n  return a = b\nend function\nfunction sets(a: Set[Pos], b: Set[Pos]) -> Boolean\n  return a <> b\nend function\nfunction keys(a: Map[Pos, Integer], b: Map[Pos, Integer]) -> Boolean\n  return a = b\nend function\nfunction main() -> Unit\n  ()\nend function",
     );
     let errors = crate::ir::check::check_program(&program);
     assert!(errors.is_empty(), "{errors:#?}");
@@ -2349,7 +2349,7 @@ fn tester_result_binding_erases_refinements() {
 #[test]
 fn refined_parameter_definition_passes_core_check() {
     let program = compile(
-        "function f(x: Integer{v | 0 < v}) -> Integer\n  return 1\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "function f(x: refinement(v: Integer) where 0 < v) -> Integer\n  return 1\nend function\nfunction main() -> Unit\n  ()\nend function",
     );
     assert!(program.defs.iter().any(|def| def.name == "f"));
 }
@@ -2387,7 +2387,7 @@ fn range_and_type_arguments_preserve_caller_range() {
 #[test]
 fn handler_continuation_erases_refined_operation_result() {
     let program = compile(
-        "effect Ask\n  function ask() -> Integer{v | 0 < v}\nend effect\nfunction f() -> Integer\n  return handle 5 with\n    case ask() -> 2\n  end handle\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "effect Ask\n  function ask() -> refinement(v: Integer) where 0 < v\nend effect\nfunction f() -> Integer\n  return handle 5 with\n    case ask() -> 2\n  end handle\nend function\nfunction main() -> Unit\n  ()\nend function",
     );
     assert!(program.defs.iter().any(|def| def.name == "f"));
 }
@@ -2711,25 +2711,30 @@ fn refine_check_plan_keeps_layers() {
     use crate::types::check_plan::CheckNode;
     let rows = [
         // Lean: RefinementCheck.accepts.refined / PublicNames.checkAdmits。
-        ("alias", "type Pos = Integer{x | 0 < x}", "Pos", "Integer"),
+        (
+            "alias",
+            "type Pos = refinement(x: Integer) where 0 < x",
+            "Pos",
+            "Integer",
+        ),
         // Lean: RefinementCheck.instantiated / V_Sub.forget / PublicNames.checkAdmits。
         (
             "widened input",
-            "type Pos = Integer{x | 0 < x}",
-            "Integer{x | x < 10}",
+            "type Pos = refinement(x: Integer) where 0 < x",
+            "refinement(x: Integer) where x < 10",
             "Pos",
         ),
         // Lean: RefinementCheck.accepts.refined / Observation.measure.listLength。
         (
             "list",
             "",
-            "List[Integer]{xs | 0 < List.length(xs)}",
+            "refinement(xs: List[Integer]) where 0 < List.length(xs)",
             "List[Integer]",
         ),
         // Lean: RefinementCheck.accepts.refined / RecordDecl.refinement。
         (
             "record",
-            "record Span\n start: Integer\n stop: Integer\nend record\ntype ValidSpan = Span{s | Span.start(s) <= Span.stop(s)}",
+            "record Span\n start: Integer\n stop: Integer\nend record\ntype ValidSpan = refinement(s: Span) where Span.start(s) <= Span.stop(s)",
             "ValidSpan",
             "Span",
         ),
@@ -2779,7 +2784,7 @@ fn refine_check_plan_keeps_layers() {
 #[test]
 fn refine_check_passes_environment_values() {
     use crate::types::check_plan::EnvSource;
-    let source = "import Benitoite.Unofficial.Refinement\nfunction f(n: Integer, value: Integer) -> Unit\n bind result: Result[Integer{x | x < n}, Refinement.CheckError] <- Refinement.check(value: value)\n bind check: function(value: Integer) -> Result[Integer{x | x < n}, Refinement.CheckError] <- Refinement.check\n ()\nend function";
+    let source = "import Benitoite.Unofficial.Refinement\nfunction f(n: Integer, value: Integer) -> Unit\n bind result: Result[refinement(x: Integer) where x < n, Refinement.CheckError] <- Refinement.check(value: value)\n bind check: function(value: Integer) -> Result[refinement(x: Integer) where x < n, Refinement.CheckError] <- Refinement.check\n ()\nend function";
     let core = compile(source);
     let f = def(&core, "f");
     let calls = refine_calls(&f.body);
@@ -2815,7 +2820,7 @@ fn refine_check_passes_environment_values() {
 fn refine_check_polymorphic_environment_is_unobserved() {
     use crate::types::check_plan::CheckNode;
     let core = compile(
-        "import Benitoite.Unofficial.Refinement\nfunction f[T](xs: List[T], value: Integer) -> Unit\n bind result: Result[Integer{x | x < List.length(xs)}, Refinement.CheckError] <- Refinement.check(value: value)\n ()\nend function",
+        "import Benitoite.Unofficial.Refinement\nfunction f[T](xs: List[T], value: Integer) -> Unit\n bind result: Result[refinement(x: Integer) where x < List.length(xs), Refinement.CheckError] <- Refinement.check(value: value)\n ()\nend function",
     );
     let calls = refine_calls(&def(&core, "f").body);
     assert_eq!(calls.len(), 1);
@@ -2834,7 +2839,7 @@ fn refine_check_polymorphic_environment_is_unobserved() {
     let (_, _, _, diagnostics) = crate::typeck::test_support::check_files(
         &[(
             "main.bnt",
-            "import Benitoite.Unofficial.Refinement\nrecord Box[T]\n value: T\nend record\nfunction f[T](box: Box[T]) -> Unit\n bind result: Result[Integer{x | x < Box.value(box)}, Refinement.CheckError] <- Refinement.check(value: 1)\n ()\nend function",
+            "import Benitoite.Unofficial.Refinement\nrecord Box[T]\n value: T\nend record\nfunction f[T](box: Box[T]) -> Unit\n bind result: Result[refinement(x: Integer) where x < Box.value(box), Refinement.CheckError] <- Refinement.check(value: 1)\n ()\nend function",
         )],
         false,
     );
@@ -2850,7 +2855,7 @@ fn refine_check_polymorphic_environment_is_unobserved() {
 fn refine_check_environment_carries_types() {
     use crate::types::check_plan::CheckNode;
     let core = compile(
-        "import Benitoite.Unofficial.Refinement\ndata Shape\n Point(Integer)\nend data\nfunction f(xs: List[Shape], value: Integer) -> Unit\n bind result: Result[Integer{x | x < List.length(xs)}, Refinement.CheckError] <- Refinement.check(value: value)\n ()\nend function",
+        "import Benitoite.Unofficial.Refinement\ndata Shape\n Point(Integer)\nend data\nfunction f(xs: List[Shape], value: Integer) -> Unit\n bind result: Result[refinement(x: Integer) where x < List.length(xs), Refinement.CheckError] <- Refinement.check(value: value)\n ()\nend function",
     );
     let f = def(&core, "f");
     let (plan, args) = refine_calls(&f.body)[0];
@@ -2874,7 +2879,7 @@ fn refine_check_environment_carries_types() {
     let (_, _, _, diagnostics) = crate::typeck::test_support::check_files(
         &[(
             "main.bnt",
-            "import Benitoite.Unofficial.Refinement\nfunction f(xs: Integer) -> Unit\n bind result: Result[Integer{x | x < List.length(xs)}, Refinement.CheckError] <- Refinement.check(value: 1)\n ()\nend function",
+            "import Benitoite.Unofficial.Refinement\nfunction f(xs: Integer) -> Unit\n bind result: Result[refinement(x: Integer) where x < List.length(xs), Refinement.CheckError] <- Refinement.check(value: 1)\n ()\nend function",
         )],
         false,
     );

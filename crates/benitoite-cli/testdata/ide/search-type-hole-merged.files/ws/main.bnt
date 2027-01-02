@@ -1,0 +1,8 @@
+function main() -> Unit
+  ()
+end function
+
+/// Returns the first of two.
+function both[T](a: T, b: T) -> T
+  return a
+end function

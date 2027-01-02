@@ -1,0 +1,65 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDefinition",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "readOnly": true,
+      "source": null,
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [
+          "Failure.Fail[E]"
+        ],
+        "file": "Benitoite/Failure.bnt",
+        "kind": "operation",
+        "location": null,
+        "module": "Benitoite.Unofficial.Failure",
+        "name": "raise",
+        "opaque": false,
+        "position": null,
+        "qualifiedName": "Benitoite.Unofficial.Failure.raise",
+        "signature": "Failure.raise[T, E]: function(error: E) -> T uses Failure.Fail[E]",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "Benitoite.Unofficial.Failure.raise",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [
+        "Failure.Fail[E]"
+      ],
+      "file": "Benitoite/Failure.bnt",
+      "kind": "operation",
+      "location": null,
+      "module": "Benitoite.Unofficial.Failure",
+      "name": "raise",
+      "opaque": false,
+      "position": null,
+      "qualifiedName": "Benitoite.Unofficial.Failure.raise",
+      "signature": "Failure.raise[T, E]: function(error: E) -> T uses Failure.Fail[E]",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideSearchType",
+  "messages": [],
+  "page": {
+    "limit": 3,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "match": {
+        "kind": "instantiated",
+        "reordered": false,
+        "substitution": [
+          {
+            "type": "Integer",
+            "variable": "T"
+          }
+        ]
+      },
+      "score": 1103806595072,
+      "signature": "public function length[T](xs: List[T]) -> refinement(r: Integer) where r = List.length(xs)",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Returns the number of elements.",
+        "effects": [],
+        "file": "Benitoite/List.bnt",
+        "kind": "builtinFunction",
+        "location": {
+          "end": {
+            "column": 23,
+            "line": 12,
+            "offset": 385
+          },
+          "file": "Benitoite/List.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 12,
+            "offset": 379
+          }
+        },
+        "module": "Benitoite.List",
+        "name": "length",
+        "opaque": false,
+        "position": "Benitoite/List.bnt:12:17",
+        "qualifiedName": "Benitoite.List.length",
+        "signature": "public function length[T](xs: List[T]) -> refinement(r: Integer) where r = List.length(xs)",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "function(Prices) -> Integer",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

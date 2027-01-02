@@ -1,0 +1,117 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDefinition",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "readOnly": false,
+      "source": {
+        "elided": [],
+        "endLine": 11,
+        "lines": [
+          {
+            "line": 8,
+            "text": "/// Sums prices after tax."
+          },
+          {
+            "line": 9,
+            "text": "public function total(prices: List[refinement(v: Integer) where 0 <= v], rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer"
+          },
+          {
+            "line": 10,
+            "text": "  return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: rate))"
+          },
+          {
+            "line": 11,
+            "text": "end function"
+          }
+        ],
+        "startLine": 8
+      },
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Sums prices after tax.",
+        "effects": [],
+        "file": "Lib/Price.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 22,
+            "line": 9,
+            "offset": 293
+          },
+          "file": "Lib/Price.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 9,
+            "offset": 288
+          }
+        },
+        "module": "Lib.Price",
+        "name": "total",
+        "opaque": false,
+        "position": "Lib/Price.bnt:9:17",
+        "qualifiedName": "Lib.Price.total",
+        "signature": "public function total(prices: List[refinement(v: Integer) where 0 <= v], rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:6:23",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Sums prices after tax.",
+      "effects": [],
+      "file": "Lib/Price.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 22,
+          "line": 9,
+          "offset": 293
+        },
+        "file": "Lib/Price.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 9,
+          "offset": 288
+        }
+      },
+      "module": "Lib.Price",
+      "name": "total",
+      "opaque": false,
+      "position": "Lib/Price.bnt:9:17",
+      "qualifiedName": "Lib.Price.total",
+      "signature": "public function total(prices: List[refinement(v: Integer) where 0 <= v], rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

@@ -1,0 +1,15 @@
+Lib/Price.bnt (module Lib.Price)
+   4 | public function withTax(price: refinement(v: Integer) where 0 <= v, rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
+   9 | public function total(prices: List[refinement(v: Integer) where 0 <= v], rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
+  14 | public function unused() -> Integer
+Lib/Shapes.bnt (module Lib.Shapes)
+   2 | public data Shape
+   3 |   Circle(Float)
+   4 |   Square(Float)
+   7 | public function area(shape: Shape) -> Float
+  14 | public function unused() -> Integer
+main.bnt
+   5 | function main() -> Unit uses Console.Write
+tests/shapes_test.bnt
+   4 | function circles() -> Unit uses Assert.Check
+   8 | function helper() -> Boolean

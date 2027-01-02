@@ -1,4 +1,4 @@
-function needSmall[T](acc: List[T]{a | List.length(a) <= 2}) -> Unit
+function needSmall[T](acc: refinement(a: List[T]) where List.length(a) <= 2) -> Unit
   return ()
 end function
 function probe(seed: String) -> Unit

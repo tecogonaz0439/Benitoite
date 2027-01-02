@@ -1,3 +1,3 @@
-function probe(x: Integer{v | 0 < v}) -> Integer{v | 0 <= v}
+function probe(x: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where 0 <= v
   return x
 end function

@@ -11,6 +11,8 @@ use benitoite_core::diag::internal::internal_diagnostic;
 
 mod execute;
 mod prepare;
+#[cfg(test)]
+mod tests;
 use execute::execute_example;
 use prepare::prepare_examples;
 
@@ -82,31 +84,35 @@ pub(super) fn prepare(
 ) -> Result<(Prepared, Batch), Box<Diagnostic>> {
     let mut request = check.request(true);
     request.clock = clock;
-    let mut ordinary = prepare_entry(
-        entry,
-        request,
-        prepare_mode,
-        input.as_mut(),
-        None,
-        &crate::cli::filesystem::RealFs,
-    )?;
-    let config_snapshot = ordinary.config_snapshot.take();
-    let result = pipeline::on_large_stack(|| {
-        panic_boundary::catch(|| {
-            prepare_examples(
+    let (ordinary, result) = prepare_stage::run(|stack| {
+        let mut ordinary = panic_boundary::catch(|| {
+            super::prepare(
+                stack,
                 entry,
-                &mut ordinary.result,
-                config_snapshot.as_ref(),
+                request,
+                prepare_mode,
+                input.as_mut(),
+                None,
+                &crate::cli::filesystem::RealFs,
+            )
+        })?;
+        let config_snapshot = ordinary.config_snapshot.take();
+        let result = panic_boundary::catch(|| {
+            prepare_examples(
+                stack,
+                entry,
+                (&mut ordinary.result, config_snapshot.as_ref()),
                 check,
                 prepare_mode,
                 input.as_mut(),
                 clock,
             )
-        })
-    });
+        });
+        Ok((ordinary, result))
+    })?;
     let batch = match result {
-        Ok(Ok(Ok(batch))) => batch,
-        Ok(Ok(Err(error))) => {
+        Ok(Ok(batch)) => batch,
+        Ok(Err(error)) => {
             return Err(Box::new(internal_diagnostic(
                 error.stage,
                 &error.message,
@@ -114,19 +120,11 @@ pub(super) fn prepare(
                 FaultThread::Stage,
             )));
         }
-        Ok(Err(panic)) => {
+        Err(panic) => {
             return Err(Box::new(internal_diagnostic(
                 text_stage(),
                 &panic.message,
                 Some(&panic),
-                FaultThread::Stage,
-            )));
-        }
-        Err(error) => {
-            return Err(Box::new(internal_diagnostic(
-                text_stage(),
-                &error.to_string(),
-                None,
                 FaultThread::Stage,
             )));
         }

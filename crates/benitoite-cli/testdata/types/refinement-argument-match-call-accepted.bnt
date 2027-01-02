@@ -2,11 +2,11 @@ record Box
   value: Integer
 end record
 
-function f(b: Box, k: Integer) -> Integer{r | r = k}
+function f(b: Box, k: Integer) -> refinement(r: Integer) where r = k
   return k
 end function
 
-function h(x: Integer{v | v > 0}) -> Integer
+function h(x: refinement(v: Integer) where v > 0) -> Integer
   return x
 end function
 

@@ -1,0 +1,12 @@
+import Benitoite.Unofficial.IO.File
+
+function first(path: String) -> Result[String, String] uses File.Read, State
+  with input = try File.openReader(path) |> Result.mapError(r: _, f: lambda(error) return IOError.message(error) end lambda) do
+    bind line <- try File.readLine(input) |> Result.mapError(r: _, f: lambda(error) return IOError.message(error) end lambda)
+    return Result.Ok(Option.unwrapOr(o: line, fallback: ""))
+  end with
+end function
+
+function main() -> Unit
+  ()
+end function

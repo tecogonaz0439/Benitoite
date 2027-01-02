@@ -897,7 +897,7 @@ mod tests {
     #[test]
     fn plan_keeps_alias_type_argument_and_field_layers() {
         let out = checked(
-            "type Pos = Integer{v | 0 < v}\ndata Box\n Box(List[Pos])\nend data\nfunction f(xs: List[Pos], plain: List[Integer]) -> Unit\n ()\nend function",
+            "type Pos = refinement(v: Integer) where 0 < v\ndata Box\n Box(List[Pos])\nend data\nfunction f(xs: List[Pos], plain: List[Integer]) -> Unit\n ()\nend function",
         );
         let scheme = out
             .decl_types
@@ -940,7 +940,7 @@ mod tests {
             // Lean: externalCheck.data / externalCheckFields。直接再帰。
             (
                 "direct",
-                "data Tree\n Leaf(Integer{v | 0 < v})\n Branch(Tree, Tree)\nend data",
+                "data Tree\n Leaf(refinement(v: Integer) where 0 < v)\n Branch(Tree, Tree)\nend data",
                 "Tree",
                 vec![],
                 1,
@@ -948,7 +948,7 @@ mod tests {
             // Lean: externalCheck.data / externalCheckFields。相互再帰。
             (
                 "mutual",
-                "data Left\n L(Right)\nend data\ndata Right\n R(Left, Integer{v | 0 < v})\nend data",
+                "data Left\n L(Right)\nend data\ndata Right\n R(Left, refinement(v: Integer) where 0 < v)\nend data",
                 "Left",
                 vec![],
                 2,
@@ -956,7 +956,7 @@ mod tests {
             // Lean: externalCheckFields の Ty.subst。具体化を展開すると終わらない多相再帰。
             (
                 "polymorphic",
-                "data Nest[T]\n End\n More(T, Nest[List[T]], Integer{v | 0 < v})\nend data",
+                "data Nest[T]\n End\n More(T, Nest[List[T]], refinement(v: Integer) where 0 < v)\nend data",
                 "Nest",
                 vec![int()],
                 1,

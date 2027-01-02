@@ -1,8 +1,8 @@
-function one() -> Integer{v | v = 1}
+function one() -> refinement(v: Integer) where v = 1
   return 1
 end function
 
-function needOnes(xs: List[Integer{v | v = 1}]) -> Unit
+function needOnes(xs: List[refinement(v: Integer) where v = 1]) -> Unit
   ()
 end function
 

@@ -1,0 +1,6 @@
+import Lib.Report
+
+function main() -> Unit
+  bind _ <- Report.title("x")
+  ()
+end function

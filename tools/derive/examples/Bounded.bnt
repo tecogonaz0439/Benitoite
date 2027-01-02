@@ -42,36 +42,36 @@ public function decodeSample(value: Json.Value) -> Result[Sample, Codec.Conversi
   return match deriveRaw with
     case Result.Error(error) -> derive_decodeSample_error(error)
     case Result.Ok(raw) ->
-      bind countResult: Result[Integer{n | ((3 <= n) and (n <= 12))}, Refinement.CheckError] <- Refinement.check(value: Derive_decodeSample_Raw.count(raw))
+      bind countResult: Result[refinement(n: Integer) where ((3 <= n) and (n <= 12)), Refinement.CheckError] <- Refinement.check(value: Derive_decodeSample_Raw.count(raw))
       match countResult with
         case Result.Error(error) -> derive_decodeSample_error(Codec.ConversionError(path: [Codec.PathPart.Field("count")], expected: Refinement.CheckError.expected(error), found: (match Json.get(value: value, k: "count") with
           case Option.Some(original) -> Codec.kind(original)
           case Option.None -> "missing"
         end match), reason: "refinement not satisfied"))
         case Result.Ok(countChecked) ->
-          bind count: Integer{n | ((3 <= n) and (n <= 12))} <- countChecked
-          bind itemsResult: Result[List[Integer]{xs | ((2 <= List.length(xs)) and (List.length(xs) <= 3))}, Refinement.CheckError] <- Refinement.check(value: Derive_decodeSample_Raw.items(raw))
+          bind count: refinement(n: Integer) where ((3 <= n) and (n <= 12)) <- countChecked
+          bind itemsResult: Result[refinement(xs: List[Integer]) where ((2 <= List.length(xs)) and (List.length(xs) <= 3)), Refinement.CheckError] <- Refinement.check(value: Derive_decodeSample_Raw.items(raw))
           match itemsResult with
             case Result.Error(error) -> derive_decodeSample_error(Codec.ConversionError(path: [Codec.PathPart.Field("items")], expected: Refinement.CheckError.expected(error), found: (match Json.get(value: value, k: "items") with
               case Option.Some(original) -> Codec.kind(original)
               case Option.None -> "missing"
             end match), reason: "refinement not satisfied"))
             case Result.Ok(itemsChecked) ->
-              bind items: List[Integer]{xs | ((2 <= List.length(xs)) and (List.length(xs) <= 3))} <- itemsChecked
-              bind labelResult: Result[String{s | ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3))}, Refinement.CheckError] <- Refinement.check(value: Derive_decodeSample_Raw.label(raw))
+              bind items: refinement(xs: List[Integer]) where ((2 <= List.length(xs)) and (List.length(xs) <= 3)) <- itemsChecked
+              bind labelResult: Result[refinement(s: String) where ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3)), Refinement.CheckError] <- Refinement.check(value: Derive_decodeSample_Raw.label(raw))
               match labelResult with
                 case Result.Error(error) -> derive_decodeSample_error(Codec.ConversionError(path: [Codec.PathPart.Field("label")], expected: Refinement.CheckError.expected(error), found: (match Json.get(value: value, k: "label") with
                   case Option.Some(original) -> Codec.kind(original)
                   case Option.None -> "missing"
                 end match), reason: "refinement not satisfied"))
                 case Result.Ok(labelChecked) ->
-                  bind label: String{s | ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3))} <- labelChecked
+                  bind label: refinement(s: String) where ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3)) <- labelChecked
                   bind deriveRecord <- Sample(count: count, items: items, label: label)
-                  bind deriveRecordCheckedResult: Result[Sample{deriveWhole | (((3 <= Sample.count(deriveWhole)) and (Sample.count(deriveWhole) <= 12)) and (((2 <= List.length(Sample.items(deriveWhole))) and (List.length(Sample.items(deriveWhole)) <= 3)) and ((2 <= String.characterCount(Sample.label(deriveWhole))) and (String.characterCount(Sample.label(deriveWhole)) <= 3))))}, Refinement.CheckError] <- Refinement.check(value: deriveRecord)
+                  bind deriveRecordCheckedResult: Result[refinement(deriveWhole: Sample) where (((3 <= Sample.count(deriveWhole)) and (Sample.count(deriveWhole) <= 12)) and (((2 <= List.length(Sample.items(deriveWhole))) and (List.length(Sample.items(deriveWhole)) <= 3)) and ((2 <= String.characterCount(Sample.label(deriveWhole))) and (String.characterCount(Sample.label(deriveWhole)) <= 3)))), Refinement.CheckError] <- Refinement.check(value: deriveRecord)
                   match deriveRecordCheckedResult with
                     case Result.Error(error) -> derive_decodeSample_error(Codec.ConversionError(path: [], expected: Refinement.CheckError.expected(error), found: Codec.kind(value), reason: "refinement not satisfied"))
                     case Result.Ok(deriveRecordCheckedChecked) ->
-                      bind deriveRecordChecked: Sample{deriveWhole | (((3 <= Sample.count(deriveWhole)) and (Sample.count(deriveWhole) <= 12)) and (((2 <= List.length(Sample.items(deriveWhole))) and (List.length(Sample.items(deriveWhole)) <= 3)) and ((2 <= String.characterCount(Sample.label(deriveWhole))) and (String.characterCount(Sample.label(deriveWhole)) <= 3))))} <- deriveRecordCheckedChecked
+                      bind deriveRecordChecked: refinement(deriveWhole: Sample) where (((3 <= Sample.count(deriveWhole)) and (Sample.count(deriveWhole) <= 12)) and (((2 <= List.length(Sample.items(deriveWhole))) and (List.length(Sample.items(deriveWhole)) <= 3)) and ((2 <= String.characterCount(Sample.label(deriveWhole))) and (String.characterCount(Sample.label(deriveWhole)) <= 3)))) <- deriveRecordCheckedChecked
                       Result.Ok(deriveRecordChecked)
                   end match
               end match
@@ -80,42 +80,42 @@ public function decodeSample(value: Json.Value) -> Result[Sample, Codec.Conversi
   end match
 end function
 
-function derive_shrinkSample_narrow0(value: Integer) -> Result[Integer{n | ((3 <= n) and (n <= 12))}, Refinement.CheckError]
+function derive_shrinkSample_narrow0(value: Integer) -> Result[refinement(n: Integer) where ((3 <= n) and (n <= 12)), Refinement.CheckError]
   return Refinement.check(value: value)
 end function
 
-function derive_shrinkSample_narrow0_widen(value: Integer{n | ((3 <= n) and (n <= 12))}) -> Integer
+function derive_shrinkSample_narrow0_widen(value: refinement(n: Integer) where ((3 <= n) and (n <= 12))) -> Integer
   return value
 end function
 
-function derive_shrinkSample_narrow2(value: List[Integer]) -> Result[List[Integer]{xs | ((2 <= List.length(xs)) and (List.length(xs) <= 3))}, Refinement.CheckError]
+function derive_shrinkSample_narrow2(value: List[Integer]) -> Result[refinement(xs: List[Integer]) where ((2 <= List.length(xs)) and (List.length(xs) <= 3)), Refinement.CheckError]
   return Refinement.check(value: value)
 end function
 
-function derive_shrinkSample_narrow2_widen(value: List[Integer]{xs | ((2 <= List.length(xs)) and (List.length(xs) <= 3))}) -> List[Integer]
+function derive_shrinkSample_narrow2_widen(value: refinement(xs: List[Integer]) where ((2 <= List.length(xs)) and (List.length(xs) <= 3))) -> List[Integer]
   return value
 end function
 
-function derive_shrinkSample_narrow4(value: String) -> Result[String{s | ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3))}, Refinement.CheckError]
+function derive_shrinkSample_narrow4(value: String) -> Result[refinement(s: String) where ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3)), Refinement.CheckError]
   return Refinement.check(value: value)
 end function
 
-function derive_shrinkSample_narrow4_widen(value: String{s | ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3))}) -> String
+function derive_shrinkSample_narrow4_widen(value: refinement(s: String) where ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3))) -> String
   return value
 end function
 
-function derive_shrinkSample_0(original: Sample, value: Integer{n | ((3 <= n) and (n <= 12))}) -> Sample
+function derive_shrinkSample_0(original: Sample, value: refinement(n: Integer) where ((3 <= n) and (n <= 12))) -> Sample
   return block
-    bind deriveUpdated0: Integer{n | ((3 <= n) and (n <= 12))} <- block
-      bind deriveChecked: Result[Integer{n | ((3 <= n) and (n <= 12))}, Refinement.CheckError] <- Refinement.check(value: value)
+    bind deriveUpdated0: refinement(n: Integer) where ((3 <= n) and (n <= 12)) <- block
+      bind deriveChecked: Result[refinement(n: Integer) where ((3 <= n) and (n <= 12)), Refinement.CheckError] <- Refinement.check(value: value)
       derive_genSample_require(result: deriveChecked)
     end block
-    bind deriveUpdated1: List[Integer]{xs | ((2 <= List.length(xs)) and (List.length(xs) <= 3))} <- block
-      bind deriveChecked: Result[List[Integer]{xs | ((2 <= List.length(xs)) and (List.length(xs) <= 3))}, Refinement.CheckError] <- Refinement.check(value: Sample.items(original))
+    bind deriveUpdated1: refinement(xs: List[Integer]) where ((2 <= List.length(xs)) and (List.length(xs) <= 3)) <- block
+      bind deriveChecked: Result[refinement(xs: List[Integer]) where ((2 <= List.length(xs)) and (List.length(xs) <= 3)), Refinement.CheckError] <- Refinement.check(value: Sample.items(original))
       derive_genSample_require(result: deriveChecked)
     end block
-    bind deriveUpdated2: String{s | ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3))} <- block
-      bind deriveChecked: Result[String{s | ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3))}, Refinement.CheckError] <- Refinement.check(value: Sample.label(original))
+    bind deriveUpdated2: refinement(s: String) where ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3)) <- block
+      bind deriveChecked: Result[refinement(s: String) where ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3)), Refinement.CheckError] <- Refinement.check(value: Sample.label(original))
       derive_genSample_require(result: deriveChecked)
     end block
     Sample(count: deriveUpdated0, items: deriveUpdated1, label: deriveUpdated2)
@@ -126,24 +126,24 @@ function derive_shrinkSample_steps_0(value: Sample) -> Property.ShrinkStep[Sampl
   return Property.ShrinkStep.Skip(lambda()
     bind candidates <- Property.Shrinker.candidates(Property.refineShrinker(base: Property.shrinkInteger(), narrow: derive_shrinkSample_narrow0, widen: derive_shrinkSample_narrow0_widen))
     return Property.appendSteps(left: Property.mapSteps(steps: candidates(block
-      bind deriveChecked: Result[Integer{n | ((3 <= n) and (n <= 12))}, Refinement.CheckError] <- Refinement.check(value: Sample.count(value))
+      bind deriveChecked: Result[refinement(n: Integer) where ((3 <= n) and (n <= 12)), Refinement.CheckError] <- Refinement.check(value: Sample.count(value))
       derive_genSample_require(result: deriveChecked)
     end block), f: derive_shrinkSample_0(original: value, value: _)), right: lambda() return derive_shrinkSample_steps_1(value) end lambda)
   end lambda)
 end function
 
-function derive_shrinkSample_1(original: Sample, value: List[Integer]{xs | ((2 <= List.length(xs)) and (List.length(xs) <= 3))}) -> Sample
+function derive_shrinkSample_1(original: Sample, value: refinement(xs: List[Integer]) where ((2 <= List.length(xs)) and (List.length(xs) <= 3))) -> Sample
   return block
-    bind deriveUpdated0: Integer{n | ((3 <= n) and (n <= 12))} <- block
-      bind deriveChecked: Result[Integer{n | ((3 <= n) and (n <= 12))}, Refinement.CheckError] <- Refinement.check(value: Sample.count(original))
+    bind deriveUpdated0: refinement(n: Integer) where ((3 <= n) and (n <= 12)) <- block
+      bind deriveChecked: Result[refinement(n: Integer) where ((3 <= n) and (n <= 12)), Refinement.CheckError] <- Refinement.check(value: Sample.count(original))
       derive_genSample_require(result: deriveChecked)
     end block
-    bind deriveUpdated1: List[Integer]{xs | ((2 <= List.length(xs)) and (List.length(xs) <= 3))} <- block
-      bind deriveChecked: Result[List[Integer]{xs | ((2 <= List.length(xs)) and (List.length(xs) <= 3))}, Refinement.CheckError] <- Refinement.check(value: value)
+    bind deriveUpdated1: refinement(xs: List[Integer]) where ((2 <= List.length(xs)) and (List.length(xs) <= 3)) <- block
+      bind deriveChecked: Result[refinement(xs: List[Integer]) where ((2 <= List.length(xs)) and (List.length(xs) <= 3)), Refinement.CheckError] <- Refinement.check(value: value)
       derive_genSample_require(result: deriveChecked)
     end block
-    bind deriveUpdated2: String{s | ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3))} <- block
-      bind deriveChecked: Result[String{s | ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3))}, Refinement.CheckError] <- Refinement.check(value: Sample.label(original))
+    bind deriveUpdated2: refinement(s: String) where ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3)) <- block
+      bind deriveChecked: Result[refinement(s: String) where ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3)), Refinement.CheckError] <- Refinement.check(value: Sample.label(original))
       derive_genSample_require(result: deriveChecked)
     end block
     Sample(count: deriveUpdated0, items: deriveUpdated1, label: deriveUpdated2)
@@ -154,24 +154,24 @@ function derive_shrinkSample_steps_1(value: Sample) -> Property.ShrinkStep[Sampl
   return Property.ShrinkStep.Skip(lambda()
     bind candidates <- Property.Shrinker.candidates(Property.refineShrinker(base: Property.shrinkList(element: Property.shrinkInteger()), narrow: derive_shrinkSample_narrow2, widen: derive_shrinkSample_narrow2_widen))
     return Property.appendSteps(left: Property.mapSteps(steps: candidates(block
-      bind deriveChecked: Result[List[Integer]{xs | ((2 <= List.length(xs)) and (List.length(xs) <= 3))}, Refinement.CheckError] <- Refinement.check(value: Sample.items(value))
+      bind deriveChecked: Result[refinement(xs: List[Integer]) where ((2 <= List.length(xs)) and (List.length(xs) <= 3)), Refinement.CheckError] <- Refinement.check(value: Sample.items(value))
       derive_genSample_require(result: deriveChecked)
     end block), f: derive_shrinkSample_1(original: value, value: _)), right: lambda() return derive_shrinkSample_steps_2(value) end lambda)
   end lambda)
 end function
 
-function derive_shrinkSample_2(original: Sample, value: String{s | ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3))}) -> Sample
+function derive_shrinkSample_2(original: Sample, value: refinement(s: String) where ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3))) -> Sample
   return block
-    bind deriveUpdated0: Integer{n | ((3 <= n) and (n <= 12))} <- block
-      bind deriveChecked: Result[Integer{n | ((3 <= n) and (n <= 12))}, Refinement.CheckError] <- Refinement.check(value: Sample.count(original))
+    bind deriveUpdated0: refinement(n: Integer) where ((3 <= n) and (n <= 12)) <- block
+      bind deriveChecked: Result[refinement(n: Integer) where ((3 <= n) and (n <= 12)), Refinement.CheckError] <- Refinement.check(value: Sample.count(original))
       derive_genSample_require(result: deriveChecked)
     end block
-    bind deriveUpdated1: List[Integer]{xs | ((2 <= List.length(xs)) and (List.length(xs) <= 3))} <- block
-      bind deriveChecked: Result[List[Integer]{xs | ((2 <= List.length(xs)) and (List.length(xs) <= 3))}, Refinement.CheckError] <- Refinement.check(value: Sample.items(original))
+    bind deriveUpdated1: refinement(xs: List[Integer]) where ((2 <= List.length(xs)) and (List.length(xs) <= 3)) <- block
+      bind deriveChecked: Result[refinement(xs: List[Integer]) where ((2 <= List.length(xs)) and (List.length(xs) <= 3)), Refinement.CheckError] <- Refinement.check(value: Sample.items(original))
       derive_genSample_require(result: deriveChecked)
     end block
-    bind deriveUpdated2: String{s | ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3))} <- block
-      bind deriveChecked: Result[String{s | ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3))}, Refinement.CheckError] <- Refinement.check(value: value)
+    bind deriveUpdated2: refinement(s: String) where ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3)) <- block
+      bind deriveChecked: Result[refinement(s: String) where ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3)), Refinement.CheckError] <- Refinement.check(value: value)
       derive_genSample_require(result: deriveChecked)
     end block
     Sample(count: deriveUpdated0, items: deriveUpdated1, label: deriveUpdated2)
@@ -182,7 +182,7 @@ function derive_shrinkSample_steps_2(value: Sample) -> Property.ShrinkStep[Sampl
   return Property.ShrinkStep.Skip(lambda()
     bind candidates <- Property.Shrinker.candidates(Property.refineShrinker(base: Property.shrinkString(), narrow: derive_shrinkSample_narrow4, widen: derive_shrinkSample_narrow4_widen))
     return Property.appendSteps(left: Property.mapSteps(steps: candidates(block
-      bind deriveChecked: Result[String{s | ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3))}, Refinement.CheckError] <- Refinement.check(value: Sample.label(value))
+      bind deriveChecked: Result[refinement(s: String) where ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3)), Refinement.CheckError] <- Refinement.check(value: Sample.label(value))
       derive_genSample_require(result: deriveChecked)
     end block), f: derive_shrinkSample_2(original: value, value: _)), right: lambda() return Property.ShrinkStep.Done end lambda)
   end lambda)
@@ -201,12 +201,12 @@ function derive_genSample_failure[T](divisor: Integer) -> T
 end function
 
 function derive_genSample_budget(budget: Integer, generator: Random.Generator, size: Integer) -> Pair[Sample, Pair[Integer, Random.Generator]]
-  bind deriveField0: Pair[Integer{n | ((3 <= n) and (n <= 12))}, Pair[Integer, Random.Generator]] <- block
+  bind deriveField0: Pair[refinement(n: Integer) where ((3 <= n) and (n <= 12)), Pair[Integer, Random.Generator]] <- block
     bind deriveRun <- Property.Gen.run(block
       bind deriveBounded: Result[Property.Gen[Integer], String] <- Property.integer(low: 3, high: 12)
-      Property.map(gen: derive_genSample_require(result: deriveBounded), f: lambda(value: Integer) -> Integer{n | ((3 <= n) and (n <= 12))}
+      Property.map(gen: derive_genSample_require(result: deriveBounded), f: lambda(value: Integer) -> refinement(n: Integer) where ((3 <= n) and (n <= 12))
         return block
-          bind deriveChecked: Result[Integer{n | ((3 <= n) and (n <= 12))}, Refinement.CheckError] <- Refinement.check(value: value)
+          bind deriveChecked: Result[refinement(n: Integer) where ((3 <= n) and (n <= 12)), Refinement.CheckError] <- Refinement.check(value: value)
           derive_genSample_require(result: deriveChecked)
         end block
       end lambda)
@@ -215,12 +215,12 @@ function derive_genSample_budget(budget: Integer, generator: Random.Generator, s
     Pair(Pair.first(derivePair), Pair(0, Pair.second(derivePair)))
   end block
   bind deriveUsed0 <- 0 + Pair.first(Pair.second(deriveField0))
-  bind deriveField1: Pair[List[Integer]{xs | ((2 <= List.length(xs)) and (List.length(xs) <= 3))}, Pair[Integer, Random.Generator]] <- block
+  bind deriveField1: Pair[refinement(xs: List[Integer]) where ((2 <= List.length(xs)) and (List.length(xs) <= 3)), Pair[Integer, Random.Generator]] <- block
     bind deriveRun <- Property.Gen.run(block
       bind deriveBounded: Result[Property.Gen[List[Integer]], String] <- Property.listOfLength(element: Result.unwrapOr(r: Property.integer(low: -9223372036854775808, high: 9223372036854775807), fallback: Property.constant(0)), minimum: 2, maximum: Integer.minimum(a: 3, b: Integer.maximum(a: 2, b: size)))
-      Property.map(gen: derive_genSample_require(result: deriveBounded), f: lambda(value: List[Integer]) -> List[Integer]{xs | ((2 <= List.length(xs)) and (List.length(xs) <= 3))}
+      Property.map(gen: derive_genSample_require(result: deriveBounded), f: lambda(value: List[Integer]) -> refinement(xs: List[Integer]) where ((2 <= List.length(xs)) and (List.length(xs) <= 3))
         return block
-          bind deriveChecked: Result[List[Integer]{xs | ((2 <= List.length(xs)) and (List.length(xs) <= 3))}, Refinement.CheckError] <- Refinement.check(value: value)
+          bind deriveChecked: Result[refinement(xs: List[Integer]) where ((2 <= List.length(xs)) and (List.length(xs) <= 3)), Refinement.CheckError] <- Refinement.check(value: value)
           derive_genSample_require(result: deriveChecked)
         end block
       end lambda)
@@ -229,12 +229,12 @@ function derive_genSample_budget(budget: Integer, generator: Random.Generator, s
     Pair(Pair.first(derivePair), Pair(0, Pair.second(derivePair)))
   end block
   bind deriveUsed1 <- deriveUsed0 + Pair.first(Pair.second(deriveField1))
-  bind deriveField2: Pair[String{s | ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3))}, Pair[Integer, Random.Generator]] <- block
+  bind deriveField2: Pair[refinement(s: String) where ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3)), Pair[Integer, Random.Generator]] <- block
     bind deriveRun <- Property.Gen.run(block
       bind deriveBounded: Result[Property.Gen[String], String] <- Property.stringOfLength(minimum: 2, maximum: Integer.minimum(a: 3, b: Integer.maximum(a: 2, b: size)))
-      Property.map(gen: derive_genSample_require(result: deriveBounded), f: lambda(value: String) -> String{s | ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3))}
+      Property.map(gen: derive_genSample_require(result: deriveBounded), f: lambda(value: String) -> refinement(s: String) where ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3))
         return block
-          bind deriveChecked: Result[String{s | ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3))}, Refinement.CheckError] <- Refinement.check(value: value)
+          bind deriveChecked: Result[refinement(s: String) where ((2 <= String.characterCount(s)) and (String.characterCount(s) <= 3)), Refinement.CheckError] <- Refinement.check(value: value)
           derive_genSample_require(result: deriveChecked)
         end block
       end lambda)
@@ -265,17 +265,17 @@ end function
 // benitoite-derive:end sample
 
 public record Sample
-  count: Integer{n | 3 <= n and n <= 12}
-  items: List[Integer]{xs | 2 <= List.length(xs) and List.length(xs) <= 3}
-  label: String{s | 2 <= String.characterCount(s) and String.characterCount(s) <= 3}
+  count: refinement(n: Integer) where 3 <= n and n <= 12
+  items: refinement(xs: List[Integer]) where 2 <= List.length(xs) and List.length(xs) <= 3
+  label: refinement(s: String) where 2 <= String.characterCount(s) and String.characterCount(s) <= 3
 end record
 
 public record Span
-  low: Integer{l | 0 <= l}
-  high: Integer{h | low <= h}
+  low: refinement(l: Integer) where 0 <= l
+  high: refinement(h: Integer) where low <= h
 end record
 
-public type Window = Span{s | Span.high(s) - Span.low(s) <= 10}
+public type Window = refinement(s: Span) where Span.high(s) - Span.low(s) <= 10
 
 function main() -> Unit
   ()
@@ -360,28 +360,28 @@ public function decodeWindow(value: Json.Value) -> Result[Window, Codec.Conversi
   return match deriveRaw with
     case Result.Error(error) -> derive_decodeWindow_error(error)
     case Result.Ok(raw) ->
-      bind lowResult: Result[Integer{l | (0 <= l)}, Refinement.CheckError] <- Refinement.check(value: Derive_decodeWindow_Raw.low(raw))
+      bind lowResult: Result[refinement(l: Integer) where (0 <= l), Refinement.CheckError] <- Refinement.check(value: Derive_decodeWindow_Raw.low(raw))
       match lowResult with
         case Result.Error(error) -> derive_decodeWindow_error(Codec.ConversionError(path: [Codec.PathPart.Field("low")], expected: Refinement.CheckError.expected(error), found: (match Json.get(value: value, k: "low") with
           case Option.Some(original) -> Codec.kind(original)
           case Option.None -> "missing"
         end match), reason: "refinement not satisfied"))
         case Result.Ok(lowChecked) ->
-          bind low: Integer{l | (0 <= l)} <- lowChecked
-          bind highResult: Result[Integer{h | (low <= h)}, Refinement.CheckError] <- Refinement.check(value: Derive_decodeWindow_Raw.high(raw))
+          bind low: refinement(l: Integer) where (0 <= l) <- lowChecked
+          bind highResult: Result[refinement(h: Integer) where (low <= h), Refinement.CheckError] <- Refinement.check(value: Derive_decodeWindow_Raw.high(raw))
           match highResult with
             case Result.Error(error) -> derive_decodeWindow_error(Codec.ConversionError(path: [Codec.PathPart.Field("high")], expected: Refinement.CheckError.expected(error), found: (match Json.get(value: value, k: "high") with
               case Option.Some(original) -> Codec.kind(original)
               case Option.None -> "missing"
             end match), reason: "refinement not satisfied"))
             case Result.Ok(highChecked) ->
-              bind high: Integer{h | (low <= h)} <- highChecked
+              bind high: refinement(h: Integer) where (low <= h) <- highChecked
               bind deriveRecord <- Span(low: low, high: high)
-              bind deriveRecordCheckedResult: Result[Span{deriveWhole | ((0 <= Span.low(deriveWhole)) and (Span.low(deriveWhole) <= Span.high(deriveWhole)))}, Refinement.CheckError] <- Refinement.check(value: deriveRecord)
+              bind deriveRecordCheckedResult: Result[refinement(deriveWhole: Span) where ((0 <= Span.low(deriveWhole)) and (Span.low(deriveWhole) <= Span.high(deriveWhole))), Refinement.CheckError] <- Refinement.check(value: deriveRecord)
               match deriveRecordCheckedResult with
                 case Result.Error(error) -> derive_decodeWindow_error(Codec.ConversionError(path: [], expected: Refinement.CheckError.expected(error), found: Codec.kind(value), reason: "refinement not satisfied"))
                 case Result.Ok(deriveRecordCheckedChecked) ->
-                  bind deriveRecordChecked: Span{deriveWhole | ((0 <= Span.low(deriveWhole)) and (Span.low(deriveWhole) <= Span.high(deriveWhole)))} <- deriveRecordCheckedChecked
+                  bind deriveRecordChecked: refinement(deriveWhole: Span) where ((0 <= Span.low(deriveWhole)) and (Span.low(deriveWhole) <= Span.high(deriveWhole))) <- deriveRecordCheckedChecked
                   bind deriveAliasResult: Result[Window, Refinement.CheckError] <- Refinement.check(value: deriveRecordChecked)
                   match deriveAliasResult with
                     case Result.Error(error) -> derive_decodeWindow_error(Codec.ConversionError(path: [], expected: Refinement.CheckError.expected(error), found: Codec.kind(value), reason: "refinement not satisfied"))

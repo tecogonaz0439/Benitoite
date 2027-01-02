@@ -440,7 +440,7 @@ fn lazy_resources_and_taskgroup_placement() {
     // 戻り値の型の篩が関係を読む後段になる。後段の無い本体は演算子の関係を作らない
     // （設計書 02-05「Determining refinement layers」）ので、層の位置を見るこの試験は篩の行き先を置く。
     let (l, _, t) = clean(
-        "function f() -> Lazy[Integer{v | 0 < v}]\n return lazy 1 + 2 end lazy\nend function\n",
+        "function f() -> Lazy[refinement(v: Integer) where 0 < v]\n return lazy 1 + 2 end lazy\nend function\n",
     );
     let Stmt::Expr(Expr::Return(e)) = &function(&l, "f").body.as_ref().unwrap().stmts[0] else {
         panic!()

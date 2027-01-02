@@ -1,0 +1,6 @@
+import Benitoite.Unofficial.IO.Console
+
+/// Greets.
+public function greet() -> Unit uses Console.Write
+  Console.writeLine("hello")
+end function

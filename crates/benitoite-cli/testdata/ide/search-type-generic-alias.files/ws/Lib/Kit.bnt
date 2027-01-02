@@ -1,0 +1,89 @@
+//! A kit of declarations of each kind.
+import Benitoite.Unofficial.Failure
+import Benitoite.Unofficial.IO.Console
+import Textkit.Words
+
+/// A point.
+public record Point
+  x: Integer
+  y: Integer
+end record
+
+/// A shape.
+public data Shape
+  Circle(Integer)
+  Square(Integer)
+end data
+
+/// Pairs of a type.
+public type Twice[T] = List[Pair[T, T]]
+
+/// A limit.
+public const limit: Integer = 10
+
+/// Measures.
+public trait Measure[T]
+  /// Gives the size.
+  function size(x: T) -> Integer
+end trait
+
+implement Measure[Shape]
+  function size(x: Shape) -> Integer
+    return match x with
+      case Shape.Circle(r) -> r
+      case Shape.Square(s) -> s
+    end match
+  end function
+end implement
+
+/// Ticks.
+public effect Tick
+  /// Counts a step.
+  function step(n: Integer) -> Integer
+end effect
+
+/// Adds seven numbers.
+public function seven(a: Integer, b: Integer, c: Integer, d: Integer, e: Integer, f: Integer, g: String) -> Integer
+  return a + b + c + d + e + f
+end function
+
+/// Gives the first of a pair.
+public function first[T, U](a: T, b: U) -> T
+  return a
+end function
+
+/// Labels a number by price.
+public function byPrice(price: Integer, label: String) -> String
+  return label
+end function
+
+/// Labels a number by count.
+public function byCount(count: Integer, label: String) -> String
+  return label
+end function
+
+/// Fails with a message.
+public function check(n: Integer) -> Integer uses Failure.Fail[String]
+  return n
+end function
+
+/// Fails with a number.
+public function code(n: Integer) -> Integer uses Failure.Fail[Integer]
+  return n
+end function
+
+/// Writes a number.
+public function say(n: Integer) -> Integer uses Console.Write
+  Console.writeLine("${n}")
+  return n
+end function
+
+/// Counts the letters of a dependency word.
+public function wordSize(word: Words.Word) -> Integer
+  return Words.letters(word)
+end function
+
+/// Counts the pairs.
+public function pairs(xs: Twice[Integer]) -> Integer
+  return List.length(xs)
+end function

@@ -18,7 +18,7 @@ type Batch[T] = List[Option[Result[Envelope[T], String]]]
 function transfer(x: Batch[Alias]) -> Batch[SecondAlias] uses State
 
 @external("wasm", "x.wasm", "scalar")
-function scalar(x: Integer{v | 0 <= v}) -> Integer
+function scalar(x: refinement(v: Integer) where 0 <= v) -> Integer
 
 function probe(x: Batch[Cell]) -> Batch[Cell] uses State
   return match x with
@@ -27,6 +27,6 @@ function probe(x: Batch[Cell]) -> Batch[Cell] uses State
   end match
 end function
 
-function proof(x: Integer{v | 0 < v}) -> Integer
+function proof(x: refinement(v: Integer) where 0 < v) -> Integer
   return scalar(x)
 end function

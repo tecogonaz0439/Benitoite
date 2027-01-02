@@ -1,0 +1,2 @@
+error(invalidTypeQuery): expected `function`, found `List` at column 1 of the type query
+  = help: write a function type such as `function(List[Integer]) -> Integer` or `function[T](List[T]) -> Option[T]`; parameter names may be left out, and `_` matches any type

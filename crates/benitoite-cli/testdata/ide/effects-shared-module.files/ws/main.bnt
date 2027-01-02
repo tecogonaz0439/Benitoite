@@ -1,0 +1,6 @@
+import Benitoite.Unofficial.IO.Console
+import Lib.Shared
+
+function main() -> Unit uses Console.Write
+  Shared.greet()
+end function

@@ -1,0 +1,60 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDiagnostics",
+  "messages": [
+    {
+      "help": [],
+      "kind": "stdlibPrefixedFile",
+      "location": {
+        "end": {
+          "column": 1,
+          "line": 1,
+          "offset": 0
+        },
+        "file": "Benitoite/Foo.bnt",
+        "label": "",
+        "start": {
+          "column": 1,
+          "line": 1,
+          "offset": 0
+        }
+      },
+      "message": "module names starting with `Benitoite` refer to the standard library, so this file cannot be imported",
+      "position": "Benitoite/Foo.bnt:1:1",
+      "related": [],
+      "severity": "warning"
+    }
+  ],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 0,
+    "truncated": false
+  },
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "Benitoite/Foo.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

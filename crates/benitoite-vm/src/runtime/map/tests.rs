@@ -59,6 +59,41 @@ fn elements<'e>(ctx: &ValueCtx<'e>, mode: u8, s: Value<'e>) -> Vec<i64> {
         .collect()
 }
 
+// 整数の両端をまたぐ比較と、片方だけが整数のときの型の検査を確かめる。
+// 空の木には比較相手がいないが、不正な鍵で最初の節を作ってはならない。
+#[cfg(feature = "heap-safe")]
+#[test]
+fn integer_key_boundaries_and_mixed_keys() {
+    let mut heap = Heap::new(HeapConfig::default());
+    heap.epoch(|ctx| {
+        let numbers = [i64::MIN, -1, 0, 1, i64::MAX];
+        for x in numbers {
+            for y in numbers {
+                let (a, b) = (Value::Int(x), Value::Int(y));
+                let order = compare_keys(ctx, a, b);
+                assert_eq!(order, Ok(x.cmp(&y)));
+                assert_eq!(order, keys::compare(ctx, a, b));
+            }
+        }
+        let int = Value::Int(1);
+        for other in [Value::Int8(1), Value::UInt64(1), Value::Float(1.0)] {
+            for (a, b) in [(int, other), (other, int)] {
+                assert_eq!(compare_keys(ctx, a, b), Err(tree::invalid()));
+            }
+        }
+        let map = map_insert(ctx, Value::EmptyMap, int, Value::Unit, "test").unwrap();
+        assert!(matches!(map_get(ctx, map, int), Ok(Some(Value::Unit))));
+    });
+    let before = heap.stats().allocations;
+    heap.epoch(|ctx| {
+        let bad = Value::Float(1.0);
+        let result = map_insert(ctx, Value::EmptyMap, bad, Value::Unit, "test");
+        assert_eq!(result.unwrap_err(), tree::invalid());
+    });
+    assert_eq!(heap.stats().allocations, before);
+    assert!(heap.take_fault().is_none());
+}
+
 // 作成時の関門: 新しい整数の符号・幅と u64 の上半分の順序、重複の置換を守る。
 // 既存のモデルは旧 Integer だけなので幅の読み違いを検出できない。
 // 公開の Map/Set を未整列の値から作り、独立した期待列と回収後にも比較する。
@@ -325,10 +360,23 @@ fn key_order_is_lexicographic_for_all_key_kinds_and_rejects_invalid_values() {
         }
         let cases = [
             (Value::Int(-4), Value::Int(3), Ordering::Less),
+            (Value::Int8(i8::MIN), Value::Int8(i8::MAX), Ordering::Less),
+            (Value::Int16(i16::MIN), Value::Int16(0), Ordering::Less),
+            (Value::Int32(-1), Value::Int32(i32::MAX), Ordering::Less),
+            (Value::UInt16(0), Value::UInt16(u16::MAX), Ordering::Less),
+            (Value::UInt32(1), Value::UInt32(u32::MAX), Ordering::Less),
+            (Value::UInt64(1), Value::UInt64(u64::MAX), Ordering::Less),
             (Value::Byte(0), Value::Byte(255), Ordering::Less),
             (Value::Char('é'), Value::Char('あ'), Ordering::Less),
             (Value::Bool(false), Value::Bool(true), Ordering::Less),
             (Value::Unit, Value::Unit, Ordering::Equal),
+            (
+                Value::Tag(CtorTag(0)),
+                Value::Tag(CtorTag(1)),
+                Ordering::Less,
+            ),
+            (Value::Tag(CtorTag(1)), ctor!(1, &[]), Ordering::Equal),
+            (ctor!(1, &[]), ctor!(1, &[Value::Unit]), Ordering::Less),
             (dec!(-10, 1), dec!(-100, 2), Ordering::Equal),
             (dec!(10, 1), dec!(101, 2), Ordering::Less),
             (
@@ -455,10 +503,19 @@ fn key_order_is_lexicographic_for_all_key_kinds_and_rejects_invalid_values() {
                 Err(Stop::Internal(_))
             ));
         }
-        assert!(matches!(
-            compare_keys(ctx, Value::Int(1), Value::Bool(true)),
-            Err(Stop::Internal(_))
-        ));
+        let text = ctx.alloc_str("a", "test").unwrap();
+        let bytes = ctx.alloc_bytes(b"a", "test").unwrap();
+        for (x, y) in [
+            (Value::Int(1), Value::Bool(true)),
+            (text, bytes),
+            (bytes, Value::Float(1.0)),
+            (ctx.alloc_cell(Value::Unit), text),
+            (Value::Tag(CtorTag(0)), Value::Int8(0)),
+        ] {
+            for (a, b) in [(x, y), (y, x)] {
+                assert_eq!(compare_keys(ctx, a, b), Err(tree::invalid()));
+            }
+        }
         let mut a = Value::Int(1);
         let mut b = Value::Int(2);
         for _ in 0..if cfg!(miri) { 24 } else { 20_000 } {

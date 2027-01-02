@@ -1,0 +1,203 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0415",
+      "helps": [],
+      "kind": "check",
+      "message": "`main` has an invalid signature",
+      "notes": [
+        "`main` must return `Unit` or `Result[Unit, String]`"
+      ],
+      "primary": {
+        "end": {
+          "column": 14,
+          "line": 7,
+          "offset": 82
+        },
+        "file": "shop/tools/a.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 7,
+          "offset": 78
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    },
+    {
+      "code": "E0415",
+      "helps": [],
+      "kind": "check",
+      "message": "`main` has an invalid signature",
+      "notes": [
+        "`main` must return `Unit` or `Result[Unit, String]`"
+      ],
+      "primary": {
+        "end": {
+          "column": 14,
+          "line": 7,
+          "offset": 82
+        },
+        "file": "shop/tools/b.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 7,
+          "offset": 78
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    },
+    {
+      "code": "E0474",
+      "helps": [
+        {
+          "edits": [],
+          "message": "check the value at runtime with `Refinement.check` and handle the failure"
+        },
+        {
+          "edits": [],
+          "message": "state the needed fact in an annotation where the value is bound"
+        }
+      ],
+      "kind": "check",
+      "message": "the refinement condition is not satisfied",
+      "notes": [
+        "the destination requires `0 <= v`",
+        "required by argument `x` of `need`",
+        "known facts: `v = -5`, 1 that refer to call arguments or unnamed values",
+        "counterexample: v = -5"
+      ],
+      "primary": {
+        "end": {
+          "column": 29,
+          "line": 8,
+          "offset": 170
+        },
+        "file": "shop/Lib/Use.bnt",
+        "label": "",
+        "start": {
+          "column": 18,
+          "line": 8,
+          "offset": 159
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    },
+    {
+      "code": "E0318",
+      "helps": [],
+      "kind": "check",
+      "message": "cannot find module `Money.Calc`",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 18,
+          "line": 1,
+          "offset": 17
+        },
+        "file": "shop/Lib/Use.bnt",
+        "label": "no file `Money/Calc.bnt` under the root directory",
+        "start": {
+          "column": 8,
+          "line": 1,
+          "offset": 7
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideReferences",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "enclosing": "Lib.Use.use",
+      "entries": [
+        "shop/tools/a.bnt",
+        "shop/tools/b.bnt"
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 14,
+          "line": 8,
+          "offset": 155
+        },
+        "file": "shop/Lib/Use.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 8,
+          "offset": 151
+        }
+      },
+      "position": "shop/Lib/Use.bnt:8:10",
+      "role": "call"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "parse",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "Lib.Use.need",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [],
+      "file": "shop/Lib/Use.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 14,
+          "line": 3,
+          "offset": 32
+        },
+        "file": "shop/Lib/Use.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 3,
+          "offset": 28
+        }
+      },
+      "module": "Lib.Use",
+      "name": "need",
+      "opaque": false,
+      "position": "shop/Lib/Use.bnt:3:10",
+      "qualifiedName": "Lib.Use.need",
+      "signature": "function need(x: refinement(v: Integer) where 0 <= v) -> Integer",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "shop/tools/a.bnt",
+        "stage": "typecheck"
+      },
+      {
+        "path": "shop/tools/b.bnt",
+        "stage": "typecheck"
+      },
+      {
+        "path": null,
+        "stage": "parse"
+      }
+    ],
+    "files": 3,
+    "root": "shop",
+    "skipped": []
+  }
+}

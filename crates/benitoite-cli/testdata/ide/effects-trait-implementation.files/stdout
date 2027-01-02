@@ -1,0 +1,18 @@
+function main  main.bnt:10:10
+  declared: Console.Write
+
+  Console.Write
+    main.bnt:11:3  Lib.Speech.Speak.speak  (trait method)
+      implementation: Lib/Speech.bnt:24:1  function speak  Lib/Speech.bnt:25:12
+        11 |   Speech.Speak.speak(value: 1)
+           |   ^^^^^^^^^^^^^^^^^^
+    main.bnt:12:3  Lib.Speech.speakAll  (call)
+        12 |   Speech.speakAll(value: 2)
+           |   ^^^^^^^^^^^^^^^
+    main.bnt:13:3  Lib.Speech.shoutAll  (call)
+        13 |   Speech.shoutAll(value: 3)
+           |   ^^^^^^^^^^^^^^^
+    main.bnt:14:3  Lib.Speech.Speak.speak  (trait method)
+      implementation: Lib/Speech.bnt:30:1  function speak  Lib/Speech.bnt:31:12
+        14 |   Speech.Speak.speak(value: Option.Some(4))
+           |   ^^^^^^^^^^^^^^^^^^

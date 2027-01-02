@@ -1,0 +1,118 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideReferences",
+  "messages": [
+    {
+      "help": [],
+      "kind": "noNameAtPosition",
+      "location": null,
+      "message": "there is no name at `main.bnt:1:1`",
+      "position": null,
+      "related": [
+        {
+          "label": "name `Benitoite` on this line",
+          "location": {
+            "end": {
+              "column": 17,
+              "line": 1,
+              "offset": 16
+            },
+            "file": "main.bnt",
+            "label": "name `Benitoite` on this line",
+            "start": {
+              "column": 8,
+              "line": 1,
+              "offset": 7
+            }
+          },
+          "position": "main.bnt:1:8"
+        },
+        {
+          "label": "name `Unofficial` on this line",
+          "location": {
+            "end": {
+              "column": 28,
+              "line": 1,
+              "offset": 27
+            },
+            "file": "main.bnt",
+            "label": "name `Unofficial` on this line",
+            "start": {
+              "column": 18,
+              "line": 1,
+              "offset": 17
+            }
+          },
+          "position": "main.bnt:1:18"
+        },
+        {
+          "label": "name `IO` on this line",
+          "location": {
+            "end": {
+              "column": 31,
+              "line": 1,
+              "offset": 30
+            },
+            "file": "main.bnt",
+            "label": "name `IO` on this line",
+            "start": {
+              "column": 29,
+              "line": 1,
+              "offset": 28
+            }
+          },
+          "position": "main.bnt:1:29"
+        },
+        {
+          "label": "name `Console` on this line",
+          "location": {
+            "end": {
+              "column": 39,
+              "line": 1,
+              "offset": 38
+            },
+            "file": "main.bnt",
+            "label": "name `Console` on this line",
+            "start": {
+              "column": 32,
+              "line": 1,
+              "offset": 31
+            }
+          },
+          "position": "main.bnt:1:32"
+        }
+      ],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:1:1",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

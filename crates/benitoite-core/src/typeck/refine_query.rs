@@ -141,8 +141,8 @@ pub enum QueryShape {
 
 /// `RefineOutcome` の頂上の篩から葉の問い合わせを作る（Lean の `assumptions Γ Φ a`）。
 ///
-/// 行き先 `to` が篩型 `T{v | q}` のときだけ問い合わせを作る。値の型 `from` が基の型
-/// `T` と等しければ導入（`introduce`）の葉、`from` が同じ基の篩型 `T{v | p}` なら
+/// 行き先 `to` が篩型 `refinement(v: T) where q` のときだけ問い合わせを作る。値の型 `from` が基の型
+/// `T` と等しければ導入（`introduce`）の葉、`from` が同じ基の篩型 `refinement(v: T) where p` なら
 /// 篩どうしの含意（`refine`）の葉である。どちらでもない形は、頂上の構成子だけを
 /// 比べて受理せず `NeedsDecomposition` を返す。行き先の型のどこにも篩を持たない
 /// ときだけ `NoRefinement` を返す（設計書 01-12「Surface checking and acceptance with refinements」）。
@@ -444,11 +444,30 @@ fn value_query_with(
         return Err(QueryError::OpenContext);
     }
 
+    let (premises, sorts) = context_premises(&outcome.ctx, carrier)?;
+    Ok(Some(LogicQuery {
+        premises,
+        goal,
+        sorts,
+    }))
+}
+
+/// 義務の文脈の事実（`Γ.facts ++ Φ`。自己を含めない）を、表示のために型の値域の事実を除いて作る。
+/// コードの探索の検査が、葉が二つ以上の義務の事実を一度だけ示すために使う。
+pub(super) fn context_diagnostic_facts(outcome: &RefineOutcome) -> Result<Vec<Pred>, QueryError> {
+    context_premises(&outcome.ctx, CarrierFacts::Omit).map(|(premises, _)| premises)
+}
+
+/// 文脈の節の型の事実と事実の節を、値の項の問い合わせの前提の順（Lean の `Γ.facts ++ Φ`）に並べる。
+fn context_premises(
+    ctx: &[OutCtxEntry],
+    carrier: CarrierFacts,
+) -> Result<(Vec<Pred>, VarSorts), QueryError> {
     let mut premises = Vec::new();
     let mut sorts = VarSorts::new();
     // 事実の節は型の事実の後ろへまとめる（Lean の `Γ.facts ++ Φ` の順）。
     let mut value_facts: Vec<(Pred, bool)> = Vec::new();
-    for entry in &outcome.ctx {
+    for entry in ctx {
         match entry {
             OutCtxEntry::Binding { binding, ty } => {
                 let var = TermVar::Local(*binding);
@@ -471,12 +490,7 @@ fn value_query_with(
         }
     }
     premises.extend(phi_order(value_facts));
-
-    Ok(Some(LogicQuery {
-        premises,
-        goal,
-        sorts,
-    }))
+    Ok((premises, sorts))
 }
 
 /// 文脈の順（内側が先）の事実を Lean の Φ の順へ並べ直す。

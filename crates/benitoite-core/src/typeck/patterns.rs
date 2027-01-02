@@ -117,13 +117,196 @@ struct Witness {
     text: String,
     future_types: BTreeSet<BindingId>,
     cells: usize,
+    /// 反例の構造。欠けた腕の書けるパターンを作るためだけに持ち、判定と表示の文には使わない。
+    /// `None` は `Found::Any`。探索の枠に置く反例を大きくしないよう箱に置く
+    found: Option<Box<Found>>,
+    /// `found` の入れ子の深さ（`MAX_FOUND_DEPTH` 以下）
+    depth: u32,
 }
+impl Witness {
+    fn found(&self) -> Found {
+        self.found.as_deref().cloned().unwrap_or(Found::Any)
+    }
+}
+fn boxed(found: Found) -> Option<Box<Found>> {
+    (found != Found::Any).then(|| Box::new(found))
+}
+
+/// 反例の構造の入れ子の深さの上限。深い反例の構造を複製・破棄・比較する再帰が、深いパターンの
+/// 探索を明示したスタックで行う作り（07-03「Test design principles」の深い入力）を壊さないよう、
+/// 外から数えてこれより深い部分は `Found::Any` に丸める（外の構成子と浅い兄弟の形は残す）。
+/// 丸めた構造から作る書けるパターンも反例を含む。
+const MAX_FOUND_DEPTH: u32 = 32;
 impl From<String> for Witness {
     fn from(text: String) -> Self {
         Self {
             text,
             future_types: BTreeSet::new(),
             cells: 1,
+            found: None,
+            depth: 0,
+        }
+    }
+}
+
+/// 反例の構造。表示の文（`Witness::text`）と同じ探索の結果から作る。
+#[derive(Clone, PartialEq, Debug)]
+enum Found {
+    /// どの値でもよい位置（ワイルドカードの列、開いた領域の残り、文字、文字列）
+    Any,
+    /// 拡張できる型の将来の形
+    Future,
+    Ctor {
+        adt: BindingId,
+        tag: u32,
+        args: Vec<Found>,
+    },
+    Boolean(bool),
+    Unit,
+    /// 整数の区間（両端を含む）
+    Integer(i128, i128),
+    List {
+        before: Vec<Found>,
+        rest: bool,
+        after: Vec<Found>,
+    },
+}
+impl Found {
+    // 不整合の行列で問いのパターンをそのまま反例にしたときの構造。`room` より深い部分は `Any` にする。
+    fn from_pat(p: &Pat, room: u32) -> Self {
+        let Some(inner) = room.checked_sub(1) else {
+            return Self::Any;
+        };
+        let map = |ps: &[Pat]| ps.iter().map(|p| Self::from_pat(p, inner)).collect();
+        match p {
+            Pat::Ctor { adt, tag, args } => Self::Ctor {
+                adt: *adt,
+                tag: *tag,
+                args: map(args),
+            },
+            Pat::Integer(v) => Self::Integer(i128::from(*v), i128::from(*v)),
+            Pat::IntegerRange(a, b) => Self::Integer(i128::from(*a), i128::from(*b)),
+            Pat::Boolean(v) => Self::Boolean(*v),
+            Pat::Unit => Self::Unit,
+            Pat::List {
+                before,
+                rest,
+                after,
+            } => Self::List {
+                before: map(before),
+                rest: *rest,
+                after: map(after),
+            },
+            Pat::Wild | Pat::Character(_) | Pat::CharacterRange(..) | Pat::String(_) => Self::Any,
+        }
+    }
+    // 入れ子の深さ。`Any` は 0、ほかの形は欄の深さの最大に 1 を足す（`Witness::depth` と同じ数え方）。
+    // `from_pat` と `from_shape` は上限より深い構造を作らないので、再帰も上限の中にある。
+    fn depth(&self) -> u32 {
+        match self {
+            Self::Any => return 0,
+            Self::Ctor { args, .. } => args.iter().map(Self::depth).max().unwrap_or(0),
+            Self::List { before, after, .. } => before
+                .iter()
+                .chain(after)
+                .map(Self::depth)
+                .max()
+                .unwrap_or(0),
+            Self::Future | Self::Boolean(_) | Self::Unit | Self::Integer(..) => 0,
+        }
+        .saturating_add(1)
+    }
+    // 上から `room` 段を残し、それより深い部分を `Any` にする（`from_pat` と同じ向き）。
+    fn truncate(self, room: u32) -> Self {
+        let Some(inner) = room.checked_sub(1) else {
+            return Self::Any;
+        };
+        let cut = |xs: Vec<Self>| xs.into_iter().map(|x| x.truncate(inner)).collect();
+        match self {
+            Self::Ctor { adt, tag, args } => Self::Ctor {
+                adt,
+                tag,
+                args: cut(args),
+            },
+            Self::List {
+                before,
+                rest,
+                after,
+            } => Self::List {
+                before: cut(before),
+                rest,
+                after: cut(after),
+            },
+            leaf @ (Self::Any
+            | Self::Future
+            | Self::Boolean(_)
+            | Self::Unit
+            | Self::Integer(..)) => leaf,
+        }
+    }
+    // 形一つと、その欄の反例の構造から、入れ子の反例の構造とその深さを作る。欄の深さは上限の中に
+    // あるので、組み立てた構造は上限を一段だけ超えうる。超えたら上から上限の段を残して深い部分を
+    // `Any` にし、外の構成子と浅い兄弟の形を残す。
+    fn from_shape(shape: &Shape, fields: &[Witness]) -> (Option<Box<Self>>, u32) {
+        let found = Self::from_fields(shape, fields);
+        if found == Self::Any {
+            return (None, 0);
+        }
+        let depth = fields
+            .iter()
+            .map(|w| w.depth)
+            .max()
+            .unwrap_or(0)
+            .saturating_add(1);
+        if depth > MAX_FOUND_DEPTH {
+            let trimmed = found.truncate(MAX_FOUND_DEPTH);
+            let depth = trimmed.depth();
+            return (boxed(trimmed), depth);
+        }
+        (boxed(found), depth)
+    }
+    fn from_fields(shape: &Shape, fields: &[Witness]) -> Self {
+        let args = || fields.iter().map(Witness::found).collect::<Vec<_>>();
+        match shape {
+            Shape::Ctor { adt, tag, .. } => Self::Ctor {
+                adt: *adt,
+                tag: *tag,
+                args: args(),
+            },
+            Shape::Future(_) => Self::Future,
+            Shape::Boolean(v) => Self::Boolean(*v),
+            Shape::Unit => Self::Unit,
+            Shape::Interval {
+                character: false,
+                lo,
+                hi,
+            } => Self::Integer(*lo, *hi),
+            Shape::Exact(..) => Self::List {
+                before: args(),
+                rest: false,
+                after: Vec::new(),
+            },
+            Shape::Long {
+                min, front, back, ..
+            } => {
+                if *min == 0 {
+                    return Self::Any;
+                }
+                let all = args();
+                let mut before = all.iter().take(*front).cloned().collect::<Vec<_>>();
+                before.resize((*front).max(min.saturating_sub(*back)), Self::Any);
+                Self::List {
+                    before,
+                    rest: true,
+                    after: all.iter().skip(*front).cloned().collect(),
+                }
+            }
+            Shape::Interval {
+                character: true, ..
+            }
+            | Shape::IntegerOther(_)
+            | Shape::String(_)
+            | Shape::Other => Self::Any,
         }
     }
 }
@@ -299,7 +482,7 @@ const MAX_DOMAIN_LENGTH: usize = 1 << 10;
 enum InitialDomain<'a> {
     /// 篩を読まない通常の行列判定。基の型は元の型のまま。
     Plain,
-    /// 値を持たない型 `a{v | false}`。どのパターンも値を持たない。
+    /// 値を持たない型 `refinement(v: a) where false`。どのパターンも値を持たない。
     Empty,
     /// 月の範囲 `1 <= v and v <= 12` を持つ整数。
     Month(&'a Ty),
@@ -557,17 +740,36 @@ fn length_target(n: usize, pat: &Pat) -> Option<Pat> {
     }
 }
 
-/// 公開の交換結果は抽象的な形を保ち、ソース診断だけで具体的な整数を選ぶ。
-/// （設計書 02-05「Post-body checks」）。
+/// 診断に添える欠けた腕の数の上限（設計書 02-10「Suggestions」）。
+pub(super) const MAX_MISSING_ARMS: usize = 16;
+
+/// 欠けた腕の書けるパターン（設計書 02-10「Suggestions」）。
+#[derive(Clone, PartialEq, Debug)]
+pub(super) struct MissingArms {
+    /// 今のモジュールで書けるパターンを、足す順に並べたもの。前のパターンの後に足せば、
+    /// どれも選ばれない腕にならない
+    pub patterns: Vec<String>,
+    /// 全てのパターンを足せば網羅するか。上限を超えたときと、追加の探索が予算に達したときは偽
+    pub complete: bool,
+}
+
+/// 構成子とレコードの、今のモジュールから見える修飾の頭（`""`・`"G."`・`"Benitoite."`）を返す。
+/// 構成子を書けない型（宣言のモジュールの外の `@opaque` 型、`import` していないモジュールの型、
+/// 見えない型）は `None`。
+pub(super) type ArmNames<'a> = dyn Fn(BindingId) -> Option<String> + 'a;
+
+/// ソースの診断の判定。`MatchCheck` は公開の交換結果と同じ判定で、網羅しないときだけ、
+/// 同じ予算の残りで欠けた腕を集める。集める探索は `MatchCheck::work` に数えない。
 pub(super) fn check_match_diagnostic(
     scrutinee: &Ty,
     arms: &[ArmPats],
     adts: &AdtTable,
     view: &CoverageView,
-) -> Result<MatchCheck, Undecided> {
+    names: &ArmNames<'_>,
+) -> Result<(MatchCheck, Option<MissingArms>), Undecided> {
     let mut search = Search::new(MAX_COVERAGE_WORK, view);
     search.concrete = true;
-    let mut checked = check_match_with(scrutinee, arms, adts, &mut search)?;
+    let (mut checked, missing) = check_match_rows(scrutinee, arms, adts, &mut search)?;
     if matches!(scrutinee, Ty::Con(TyCon::Builtin(b), _, _) if *b == B::INTEGER) {
         for issue in &mut checked.issues {
             if let MatchIssue::NonExhaustive { witness, .. } = issue
@@ -577,7 +779,144 @@ pub(super) fn check_match_diagnostic(
             }
         }
     }
-    Ok(checked)
+    let missing =
+        missing.map(|(rows, found)| missing_arms(scrutinee, rows, found, adts, &mut search, names));
+    Ok((checked, missing))
+}
+
+// 最初の反例の後、書けるパターンを行に足して探し直し、上限まで欠けた形を集める。書けるパターンは
+// 反例を含むので、足した行は前の行の覆わない値を必ず覆い、探索は同じ形を二度返さない。最初の反例で
+// 網羅しないことは決まっているので、予算に達しても判定を止めず、そこまでの形を `complete: false` で返す。
+fn missing_arms(
+    scrutinee: &Ty,
+    mut rows: Vec<Pat>,
+    first: Found,
+    adts: &AdtTable,
+    search: &mut Search,
+    names: &ArmNames<'_>,
+) -> MissingArms {
+    let Ok(domain) = initial_domain(scrutinee) else {
+        return MissingArms {
+            patterns: Vec::new(),
+            complete: false,
+        };
+    };
+    // 整数の値と範囲を書くのは、篩で狭めた頂上の領域（月）だけである。広い領域は `_` にする。
+    let narrow = matches!(domain, InitialDomain::Month(_));
+    let query = domain.query();
+    let mut patterns = Vec::new();
+    let mut found = first;
+    let complete = loop {
+        let (pat, text) = writable(&found, adts, names, narrow);
+        patterns.push(text);
+        rows.push(pat);
+        let Some(base) = domain.base_type(scrutinee) else {
+            break true;
+        };
+        match useful(base, &rows, &query, adts, search) {
+            Ok(None) => break true,
+            Ok(Some(_)) if patterns.len() >= MAX_MISSING_ARMS => break false,
+            Ok(Some(next)) => found = next.found(),
+            Err(Undecided) => break false,
+        }
+    };
+    MissingArms { patterns, complete }
+}
+
+// 反例の構造から、今のモジュールで書けるパターンと、探し直すときに行に足すパターンを作る。
+// 書けない形は `_` に丸める（丸めたパターンも反例を含む）。
+fn writable(found: &Found, adts: &AdtTable, names: &ArmNames<'_>, narrow: bool) -> (Pat, String) {
+    let wild = || (Pat::Wild, "_".to_owned());
+    match found {
+        Found::Any | Found::Future => wild(),
+        Found::Boolean(v) => (Pat::Boolean(*v), v.to_string()),
+        Found::Unit => (Pat::Unit, "()".to_owned()),
+        Found::Integer(lo, hi) if narrow => {
+            let (Ok(a), Ok(b)) = (i64::try_from(*lo), i64::try_from(*hi)) else {
+                return wild();
+            };
+            if a == b {
+                (Pat::Integer(a), a.to_string())
+            } else {
+                (Pat::IntegerRange(a, b), format!("{a}..{b}"))
+            }
+        }
+        Found::Integer(..) => wild(),
+        Found::Ctor { adt, tag, args } => {
+            let Some(prefix) = names(*adt) else {
+                return wild();
+            };
+            let Some(def) = adts.get(*adt) else {
+                return wild();
+            };
+            let Some(ctor) = def.ctors.iter().find(|c| c.tag == *tag) else {
+                return wild();
+            };
+            let parts = args
+                .iter()
+                .map(|arg| writable(arg, adts, names, false))
+                .collect::<Vec<_>>();
+            if def.record.is_some() && parts.iter().all(|(p, _)| matches!(p, Pat::Wild)) {
+                return wild();
+            }
+            // 型の名前を省けるのは、名前の解決が型の名前で構成子を引く形だけである。`resolve/lookup.rs`
+            // の `final_name` は、構成子の位置の data の名前を、構成子がただ一つで型と同じ名前のときだけ
+            // その構成子に読み替える（判定の関数は数えない）。レコードは型の名前で引く。構成子が二つ
+            // 以上の型の、型と同じ名前の構成子は `Node.Node(_)` と型の名前から書く。
+            let name = if def.record.is_some() || (def.ctors.len() == 1 && def.name == ctor.name) {
+                format!("{prefix}{}", ctor.name)
+            } else {
+                format!("{prefix}{}.{}", def.name, ctor.name)
+            };
+            let text = if let Some(fields) = &def.record {
+                let values = fields
+                    .iter()
+                    .zip(&parts)
+                    .map(|(f, (_, p))| format!("{}: {p}", f.name))
+                    .collect::<Vec<_>>();
+                format!("{name}({})", values.join(", "))
+            } else if parts.is_empty() {
+                name
+            } else {
+                let values = parts.iter().map(|(_, p)| p.as_str()).collect::<Vec<_>>();
+                format!("{name}({})", values.join(", "))
+            };
+            let pat = Pat::Ctor {
+                adt: *adt,
+                tag: *tag,
+                args: parts.into_iter().map(|(p, _)| p).collect(),
+            };
+            (pat, text)
+        }
+        Found::List {
+            before,
+            rest,
+            after,
+        } => {
+            if *rest && before.is_empty() && after.is_empty() {
+                return wild();
+            }
+            let before = before
+                .iter()
+                .map(|p| writable(p, adts, names, false))
+                .collect::<Vec<_>>();
+            let after = after
+                .iter()
+                .map(|p| writable(p, adts, names, false))
+                .collect::<Vec<_>>();
+            let mut texts = before.iter().map(|(_, t)| t.clone()).collect::<Vec<_>>();
+            if *rest {
+                texts.push("..".to_owned());
+            }
+            texts.extend(after.iter().map(|(_, t)| t.clone()));
+            let pat = Pat::List {
+                before: before.into_iter().map(|(p, _)| p).collect(),
+                rest: *rest,
+                after: after.into_iter().map(|(p, _)| p).collect(),
+            };
+            (pat, format!("[{}]", texts.join(", ")))
+        }
+    }
 }
 
 /// 一つの `match` を検査する。構成子の名前は型名で修飾し、同名の構成子とレコードは修飾しない。
@@ -600,6 +939,18 @@ fn check_match_with(
     adts: &AdtTable,
     search: &mut Search,
 ) -> Result<MatchCheck, Undecided> {
+    check_match_rows(scrutinee, arms, adts, search).map(|(checked, _)| checked)
+}
+// 網羅しない `match` の、反例を探した行と最初の反例の構造。
+type Unmatched = (Vec<Pat>, Found);
+
+// 判定の結果と、網羅しないときは `Unmatched`。
+fn check_match_rows(
+    scrutinee: &Ty,
+    arms: &[ArmPats],
+    adts: &AdtTable,
+    search: &mut Search,
+) -> Result<(MatchCheck, Option<Unmatched>), Undecided> {
     let domain = initial_domain(scrutinee)?;
     let mut issues = Vec::new();
     let mut covering = Vec::new();
@@ -644,17 +995,23 @@ fn check_match_with(
         // 空の領域は値を持たないので、空の腕も網羅する。
         None => None,
     };
+    let mut missing = None;
     if let Some(witness) = witness {
+        let found = witness.found();
         issues.push(MatchIssue::NonExhaustive {
             witness: witness.text,
             future_types: witness.future_types,
         });
+        missing = Some((rows, found));
     }
-    Ok(MatchCheck {
-        issues,
-        covering,
-        work: search.used,
-    })
+    Ok((
+        MatchCheck {
+            issues,
+            covering,
+            work: search.used,
+        },
+        missing,
+    ))
 }
 
 /// 束縛の文の反例まで、一つの予算で一度だけ求める。
@@ -1074,7 +1431,17 @@ struct SearchInput {
 }
 impl SearchInput {
     fn fallback(&self, adts: &AdtTable) -> Option<Vec<Witness>> {
-        Some(
+        let mut witnesses = self.fallback_texts(adts);
+        // 構造は表示の文を作った後に別に作り、深いパターンを表示する再帰の枠を大きくしない。
+        for (witness, p) in witnesses.iter_mut().zip(&self.query) {
+            let found = Found::from_pat(p, MAX_FOUND_DEPTH);
+            witness.depth = found.depth();
+            witness.found = boxed(found);
+        }
+        Some(witnesses)
+    }
+    fn fallback_texts(&self, adts: &AdtTable) -> Vec<Witness> {
+        {
             self.query
                 .iter()
                 .map(|p| {
@@ -1103,10 +1470,12 @@ impl SearchInput {
                         text,
                         cells,
                         future_types: BTreeSet::new(),
+                        found: None,
+                        depth: 0,
                     }
                 })
-                .collect(),
-        )
+                .collect::<Vec<_>>()
+        }
     }
 }
 struct Branches {
@@ -1190,10 +1559,13 @@ fn usefulness(
                                     } else {
                                         cells
                                     };
+                                    let (found, depth) = Found::from_shape(&shape, fields);
                                     let mut witness = vec![Witness {
                                         text,
                                         future_types,
                                         cells,
+                                        found,
+                                        depth,
                                     }];
                                     witness.extend_from_slice(rest);
                                     Some(witness)
@@ -2118,6 +2490,170 @@ mod tests {
             tag: 1,
             args: vec![p],
         }
+    }
+
+    // 欠けた腕は、書ける形を行に足して探し直して全て集め、足した後は網羅する。最初の反例の後の
+    // 探索が予算に達したら、判定を止めずに、そこまでの形を `complete: false` で返す。
+    #[test]
+    fn missing_arms_are_collected_and_stop_at_the_budget() {
+        let (ty, table) = option();
+        let view = CoverageView::new();
+        let names = |_: BindingId| Some(String::new());
+        let arms = [arm(some(Pat::Boolean(true)))];
+        let (checked, collected) =
+            check_match_diagnostic(&ty, &arms, &table, &view, &names).unwrap();
+        assert_eq!(checked.issues, [missing("Option.None")]);
+        // 集める探索は判定の仕事量に数えない
+        assert_eq!(checked, check_match(&ty, &arms, &table, &view).unwrap());
+        assert_eq!(
+            collected,
+            Some(MissingArms {
+                patterns: vec!["Option.None".into(), "Option.Some(false)".into()],
+                complete: true,
+            })
+        );
+        // 型を書けなければ `_` に丸め、丸めた行で網羅する
+        let hidden = |_: BindingId| None;
+        let (_, collected) = check_match_diagnostic(&ty, &arms, &table, &view, &hidden).unwrap();
+        assert_eq!(
+            collected,
+            Some(MissingArms {
+                patterns: vec!["_".into()],
+                complete: true,
+            })
+        );
+        let mut search = Search::new(MAX_COVERAGE_WORK, &view);
+        let (_, state) = check_match_rows(&ty, &arms, &table, &mut search).unwrap();
+        let (rows, first) = state.unwrap();
+        let mut spent = Search::new(0, &view);
+        assert_eq!(
+            missing_arms(&ty, rows, first, &table, &mut spent, &names),
+            MissingArms {
+                patterns: vec!["Option.None".into()],
+                complete: false,
+            }
+        );
+    }
+    // 単体の試験の data: 名前・構成子（名前と欄の型）を与え、モジュール 0 に置く。
+    fn data_def(id: u32, name: &str, ctors: Vec<(&str, Vec<Ty>)>) -> AdtDef {
+        AdtDef {
+            extensible: false,
+            binding: BindingId(id),
+            name: name.into(),
+            module: ModuleId(0),
+            type_params: vec![],
+            ctors: ctors
+                .into_iter()
+                .enumerate()
+                .map(|(tag, (name, fields))| CtorDef {
+                    name: name.into(),
+                    binding: BindingId(id + 1 + u32::try_from(tag).unwrap()),
+                    tag: u32::try_from(tag).unwrap(),
+                    fields,
+                })
+                .collect(),
+            record: None,
+            eq_summary: TypeSummary::default(),
+            key_summary: TypeSummary::default(),
+        }
+    }
+    fn adt(id: u32) -> Ty {
+        Ty::Con(
+            TyCon::Adt(BindingId(id)),
+            vec![],
+            crate::types::builtin::RangeIndex::TOP,
+        )
+    }
+    fn ctor(id: u32, tag: u32, args: Vec<Pat>) -> Pat {
+        Pat::Ctor {
+            adt: BindingId(id),
+            tag,
+            args,
+        }
+    }
+
+    // 型の名前を省けるのは、名前の解決と同じく、構成子がただ一つで型と同じ名前の data だけである。
+    // 構成子が二つ以上なら、型と同じ名前の構成子も型の名前から書く（`Node(_)` は data を指して断られる）。
+    #[test]
+    fn missing_arms_omit_the_type_name_only_for_a_single_constructor_of_its_name() {
+        let mut table = AdtTable::default();
+        table.adts.insert(
+            BindingId(0),
+            data_def(
+                0,
+                "Node",
+                vec![("Node", vec![builtin(B::INTEGER)]), ("Empty", vec![])],
+            ),
+        );
+        table.adts.insert(
+            BindingId(10),
+            data_def(10, "Box", vec![("Box", vec![builtin(B::BOOLEAN)])]),
+        );
+        let view = CoverageView::new();
+        let names = |_: BindingId| Some(String::new());
+        for (ty, arms, expected) in [
+            (adt(0), [arm(ctor(0, 1, vec![]))], "Node.Node(_)"),
+            (
+                adt(10),
+                [arm(ctor(10, 0, vec![Pat::Boolean(true)]))],
+                "Box(false)",
+            ),
+        ] {
+            let (_, collected) = check_match_diagnostic(&ty, &arms, &table, &view, &names).unwrap();
+            assert_eq!(
+                collected,
+                Some(MissingArms {
+                    patterns: vec![expected.into()],
+                    complete: true,
+                })
+            );
+        }
+    }
+
+    // 32 段より深い反例は、外から 32 段を残して深い部分を `_` にする。外の構成子と、書ける兄弟の
+    // 構成子が残り、反例を深くしても書けるパターンは変わらない（深さに対して単調）。
+    #[test]
+    fn deep_missing_arms_keep_the_outer_levels() {
+        let mut table = AdtTable::default();
+        table.adts.insert(
+            BindingId(0),
+            data_def(0, "Chain", vec![("End", vec![]), ("Next", vec![adt(0)])]),
+        );
+        table.adts.insert(
+            BindingId(10),
+            data_def(10, "D", vec![("A", vec![adt(0)]), ("B", vec![])]),
+        );
+        let view = CoverageView::new();
+        let names = |_: BindingId| Some(String::new());
+        let chain = |nexts: usize, last: Pat| (0..nexts).fold(last, |p, _| ctor(0, 1, vec![p]));
+        // `D.A` と 31 段の `Chain.Next` の 32 段を残し、その下を `_` にする
+        let kept = format!("D.A({}_{})", "Chain.Next(".repeat(31), ")".repeat(31));
+        // 腕に `D.A(Chain.Next^k(Chain.End))`（k < nexts）を全て書くと、反例は
+        // `D.A(Chain.Next^nexts(_))` で、深さは nexts + 1 段（33・34・66 段を含む）
+        for nexts in [31, 32, 33, 65] {
+            let arms = (0..nexts)
+                .map(|k| arm(ctor(10, 0, vec![chain(k, ctor(0, 0, vec![]))])))
+                .collect::<Vec<_>>();
+            let (checked, collected) =
+                check_match_diagnostic(&adt(10), &arms, &table, &view, &names).unwrap();
+            assert_eq!(checked.issues.len(), 1, "{nexts}");
+            let collected = collected.unwrap();
+            assert!(collected.complete, "{nexts}");
+            let mut patterns = collected.patterns;
+            patterns.sort();
+            assert_eq!(patterns, [kept.clone(), "D.B".to_owned()], "{nexts}");
+        }
+        // 丸めた構造は上限の深さに収まり、浅い構造は丸めない
+        let deep = Found::from_pat(&chain(40, Pat::Wild), 40);
+        assert_eq!(deep.depth(), 40);
+        let trimmed = deep.truncate(MAX_FOUND_DEPTH);
+        assert_eq!(trimmed.depth(), MAX_FOUND_DEPTH);
+        assert_eq!(
+            trimmed,
+            Found::from_pat(&chain(40, Pat::Wild), MAX_FOUND_DEPTH)
+        );
+        let shallow = Found::from_pat(&chain(3, Pat::Wild), MAX_FOUND_DEPTH);
+        assert_eq!(shallow.clone().truncate(MAX_FOUND_DEPTH), shallow);
     }
     #[test]
     fn constructor_fields_are_instantiated_and_combined() {

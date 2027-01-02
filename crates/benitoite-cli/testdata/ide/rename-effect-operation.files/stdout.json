@@ -1,0 +1,132 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [],
+      "kind": "publicRenamed",
+      "location": {
+        "end": {
+          "column": 15,
+          "line": 2,
+          "offset": 32
+        },
+        "file": "Lib/Query.bnt",
+        "label": "",
+        "start": {
+          "column": 12,
+          "line": 2,
+          "offset": 29
+        }
+      },
+      "message": "renamed the `public` declaration `Lib.Query.Ask.ask`; users outside the workspace are not checked",
+      "position": "Lib/Query.bnt:2:12",
+      "related": [],
+      "severity": "warning"
+    }
+  ],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "query",
+          "before": "ask",
+          "end": 32,
+          "start": 29
+        },
+        {
+          "after": "query",
+          "before": "ask",
+          "end": 131,
+          "start": 128
+        },
+        {
+          "after": "query",
+          "before": "ask",
+          "end": 150,
+          "start": 147
+        }
+      ],
+      "file": "Lib/Query.bnt",
+      "newSourceSha256": "2c34edb07621e10c001dadbf7aff4fd86abaeb5bcc20966d90f321f21cd6b99b",
+      "sourceSha256": "bf287ecb699ef2e129f310c4a874c85d1c4e5aed25cb69a3f8200975de13a6b5"
+    },
+    {
+      "edits": [
+        {
+          "after": "query",
+          "before": "ask",
+          "end": 364,
+          "start": 361
+        }
+      ],
+      "file": "main.bnt",
+      "newSourceSha256": "2c5157f53f5814e0bdfe74b9a165e543272b6ab64eabd90054d940bdaebc4d07",
+      "sourceSha256": "a8f2126ccdc20583bde9e7b496d4d4446b69b46b7162511ae893c822b672fc5f"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:a683e070ce1c211c26c7088268669f4d64a5962e097f7eb39b8985aae1fb586b",
+    "publicRenamed": true,
+    "untouchedMentions": [],
+    "verification": {
+      "postCheck": "ok",
+      "preCheck": "ok",
+      "referencesPreserved": "ok"
+    }
+  },
+  "target": {
+    "input": "Lib.Query.Ask.ask",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [
+        "Lib.Query.Ask"
+      ],
+      "file": "Lib/Query.bnt",
+      "kind": "operation",
+      "location": {
+        "end": {
+          "column": 15,
+          "line": 2,
+          "offset": 32
+        },
+        "file": "Lib/Query.bnt",
+        "label": "",
+        "start": {
+          "column": 12,
+          "line": 2,
+          "offset": 29
+        }
+      },
+      "module": "Lib.Query",
+      "name": "ask",
+      "opaque": false,
+      "position": "Lib/Query.bnt:2:12",
+      "qualifiedName": "Lib.Query.Ask.ask",
+      "signature": "function ask(prompt: String) -> Integer",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

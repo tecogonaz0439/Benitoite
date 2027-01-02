@@ -1,0 +1,161 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideReferences",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 3,
+    "truncated": false
+  },
+  "results": [
+    {
+      "count": 1,
+      "enclosing": "main",
+      "file": "main.bnt",
+      "inTest": false,
+      "references": [
+        {
+          "enclosing": "main",
+          "entries": [
+            "main.bnt"
+          ],
+          "inTest": false,
+          "location": {
+            "end": {
+              "column": 38,
+              "line": 9,
+              "offset": 307
+            },
+            "file": "main.bnt",
+            "label": "",
+            "start": {
+              "column": 30,
+              "line": 9,
+              "offset": 299
+            }
+          },
+          "position": "main.bnt:9:30",
+          "role": "tester"
+        }
+      ]
+    },
+    {
+      "count": 1,
+      "enclosing": "circles",
+      "file": "tests/shapes_test.bnt",
+      "inTest": true,
+      "references": [
+        {
+          "enclosing": "circles",
+          "entries": [
+            "tests/shapes_test.bnt"
+          ],
+          "inTest": true,
+          "location": {
+            "end": {
+              "column": 45,
+              "line": 5,
+              "offset": 114
+            },
+            "file": "tests/shapes_test.bnt",
+            "label": "",
+            "start": {
+              "column": 37,
+              "line": 5,
+              "offset": 106
+            }
+          },
+          "position": "tests/shapes_test.bnt:5:37",
+          "role": "tester"
+        }
+      ]
+    },
+    {
+      "count": 1,
+      "enclosing": "helper",
+      "file": "tests/shapes_test.bnt",
+      "inTest": false,
+      "references": [
+        {
+          "enclosing": "helper",
+          "entries": [
+            "tests/shapes_test.bnt"
+          ],
+          "inTest": false,
+          "location": {
+            "end": {
+              "column": 31,
+              "line": 9,
+              "offset": 231
+            },
+            "file": "tests/shapes_test.bnt",
+            "label": "",
+            "start": {
+              "column": 23,
+              "line": 9,
+              "offset": 223
+            }
+          },
+          "position": "tests/shapes_test.bnt:9:23",
+          "role": "tester"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "Lib.Shapes.Shape.isCircle",
+    "symbol": {
+      "derivedFrom": {
+        "end": {
+          "column": 9,
+          "line": 3,
+          "offset": 39
+        },
+        "file": "Lib/Shapes.bnt",
+        "label": "",
+        "start": {
+          "column": 3,
+          "line": 3,
+          "offset": 33
+        }
+      },
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Shapes.bnt",
+      "kind": "tester",
+      "location": null,
+      "module": "Lib.Shapes",
+      "name": "isCircle",
+      "opaque": false,
+      "position": null,
+      "qualifiedName": "Lib.Shapes.Shape.isCircle",
+      "signature": null,
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

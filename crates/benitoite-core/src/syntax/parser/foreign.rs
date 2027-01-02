@@ -219,9 +219,8 @@ pub(super) fn report_unclaimed(p: &mut Parser) {
                 _ => "question",
             })
             .build(),
-        // `|` は篩型の束縛名と条件の間にだけ書く記号であり、言語に無い記号ではない。
-        // 他言語の論理和や合併型の綴りと読み分け、篩型の書き方と `or` を案内する
-        // （設計書 01-01「Operators and delimiters」）。
+        // `|` は言語に無い記号である。他言語の論理和・合併型・篩の集合の記法の綴りと読み分け、
+        // 篩型の書き方と `or` を案内する（設計書 01-01「Operators and delimiters」）。
         "|" => DiagBuilder::new(DiagCode::E0105)
             .arg("symbol", symbol)
             .primary_label(span, "bar")

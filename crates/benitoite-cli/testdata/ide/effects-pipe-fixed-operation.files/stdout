@@ -1,0 +1,12 @@
+function operation  main.bnt:77:10
+  declared: Num, Say
+
+  Num
+    main.bnt:78:29  Num.num  (operation of Num)
+        78 |   1 |> say(value: _, extra: num())
+           |                             ^^^
+
+  Say
+    main.bnt:78:3  Say.say  (operation of Say)
+        78 |   1 |> say(value: _, extra: num())
+           |   ^^^^^^^^

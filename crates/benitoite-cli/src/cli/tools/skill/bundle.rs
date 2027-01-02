@@ -34,6 +34,10 @@ pub const FILES: &[SkillFile] = &[
         text: include_str!("../../../../skill/references/language-comparison.md"),
     },
     SkillFile {
+        path: "references/navigation.md",
+        text: include_str!("../../../../skill/references/navigation.md"),
+    },
+    SkillFile {
         path: "references/stdlib/Assert.md",
         text: include_str!("../../../../skill/references/stdlib/Assert.md"),
     },

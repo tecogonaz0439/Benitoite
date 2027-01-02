@@ -1,0 +1,5 @@
+import Lib.Shapes
+
+function main() -> Unit
+  bind s <- Shapes.Shape.Circle(1)
+end function

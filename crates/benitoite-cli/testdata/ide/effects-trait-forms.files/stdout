@@ -1,0 +1,24 @@
+function main  main.bnt:66:10
+  declared: Console.Write
+
+  Console.Write
+    main.bnt:67:3  Speak.speakWith  (trait method)
+      implementation: main.bnt:12:1  function speakWith  main.bnt:17:12
+        67 |   Speak.speakWith(value: 1, other: 2)
+           |   ^^^^^^^^^^^^^^^
+    main.bnt:68:3  Speak.speak  (trait method)
+      implementation: main.bnt:12:1  function speak  main.bnt:13:12
+        68 |   (Speak.speak)(value: 3)
+           |   ^^^^^^^^^^^^
+    main.bnt:69:3  both  (call)
+        69 |   both(a: 1, b: 2)
+           |   ^^^^
+    main.bnt:70:3  mixed  (call)
+        70 |   mixed(value: 3)
+           |   ^^^^^
+    main.bnt:71:3  inLambda  (call)
+        71 |   inLambda(value: 4)
+           |   ^^^^^^^^
+    main.bnt:72:3  nested  (call)
+        72 |   nested(x: Option.Some(5))
+           |   ^^^^^^

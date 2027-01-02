@@ -1,0 +1,67 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideHover",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "doc": null,
+      "effects": [],
+      "expression": null,
+      "predicate": null,
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [],
+        "file": "Benitoite/StringBuilder.bnt",
+        "kind": "builtinFunction",
+        "location": null,
+        "module": "Benitoite.StringBuilder",
+        "name": "append",
+        "opaque": false,
+        "position": null,
+        "qualifiedName": "Benitoite.StringBuilder.append",
+        "signature": "StringBuilder.append(builder: StringBuilder, text: String) -> Unit",
+        "visibility": "public"
+      },
+      "type": null,
+      "typeArguments": [],
+      "typeKnown": true,
+      "unknownKind": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "Benitoite.StringBuilder.append",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [],
+      "file": "Benitoite/StringBuilder.bnt",
+      "kind": "builtinFunction",
+      "location": null,
+      "module": "Benitoite.StringBuilder",
+      "name": "append",
+      "opaque": false,
+      "position": null,
+      "qualifiedName": "Benitoite.StringBuilder.append",
+      "signature": "StringBuilder.append(builder: StringBuilder, text: String) -> Unit",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

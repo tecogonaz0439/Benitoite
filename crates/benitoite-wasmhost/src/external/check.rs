@@ -937,7 +937,7 @@ mod tests {
                 "outer",
                 "",
                 "v: Integer",
-                "Integer{x | 0 < x}",
+                "refinement(x: Integer) where 0 < x",
                 "integer",
                 1,
                 false,
@@ -945,7 +945,7 @@ mod tests {
             // Lean: externalCheckEach。型引数と別名の内側。
             (
                 "alias-list",
-                "type Pos = Integer{x | 0 < x}\ntype PosList = List[Pos]\n",
+                "type Pos = refinement(x: Integer) where 0 < x\ntype PosList = List[Pos]\n",
                 "v: List[Integer]",
                 "PosList",
                 "list",
@@ -955,9 +955,9 @@ mod tests {
             // Lean: externalCheck.refined / externalCheckEach。内外の両方。
             (
                 "nested",
-                "type Pos = Integer{x | 0 < x}\n",
+                "type Pos = refinement(x: Integer) where 0 < x\n",
                 "v: List[Integer]",
-                "List[Pos]{xs | 0 < List.length(xs)}",
+                "refinement(xs: List[Pos]) where 0 < List.length(xs)",
                 "list",
                 2,
                 false,
@@ -967,7 +967,7 @@ mod tests {
                 "dependent",
                 "",
                 "v: Integer",
-                "Integer{x | v < x}",
+                "refinement(x: Integer) where v < x",
                 "integer",
                 1,
                 true,
@@ -1014,7 +1014,7 @@ mod tests {
             (func (export "f") (result $record)
                 (canon lift (core func $i "f") (memory (core memory $i "memory")))))"#;
         let record_spec = spec(
-            "type Pos = Integer{x | 0 < x}\nrecord Container\n items: List[Pos]\nend record\n@external(\"wasm\", \"x.wasm\", \"f\")\nfunction f() -> Container\nfunction main() -> Unit\n ()\nend function\n",
+            "type Pos = refinement(x: Integer) where 0 < x\nrecord Container\n items: List[Pos]\nend record\n@external(\"wasm\", \"x.wasm\", \"f\")\nfunction f() -> Container\nfunction main() -> Unit\n ()\nend function\n",
             record,
         );
         let plan = record_spec.result_check.as_ref().unwrap();
@@ -1032,7 +1032,7 @@ mod tests {
     #[test]
     fn data_field_only_refinement_reaches_spec() {
         // Lean: externalCheck.data / externalCheckFields。CtorDef.fields の消去で欄を失わない。
-        for (field, count) in [("Integer{x | 0 < x}", 1), ("Integer", 0)] {
+        for (field, count) in [("refinement(x: Integer) where 0 < x", 1), ("Integer", 0)] {
             let source = format!(
                 "record Point\n byteStart: Integer\n y: Integer\nend record\ndata Box\n Circle({field})\n Rect(Point)\n Empty\nend data\n@external(\"wasm\", \"x.wasm\", \"bnt:test/shapes#echo-shape\")\nfunction f(s: Box) -> Box\nfunction main() -> Unit\n ()\nend function\n"
             );

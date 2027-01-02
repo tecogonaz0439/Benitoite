@@ -1,2 +1,2 @@
 // spec: 01-02 Grammar
-type Length[T] = List[T]{xs | 0 < List.length(xs)}
+type Length[T] = refinement(xs: List[T]) where 0 < List.length(xs)

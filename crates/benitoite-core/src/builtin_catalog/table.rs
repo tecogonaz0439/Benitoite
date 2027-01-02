@@ -1202,7 +1202,7 @@ pub const WIDEN_CONVERSIONS: [(&str, BuiltinTypeId, &str); 6] = [
     ),
 ];
 
-/// 幅を広げる整数の変換の精密な署名。結果は引数と等しい（`Integer{v | v = 引数}`。Lean の
+/// 幅を広げる整数の変換の精密な署名。結果は引数と等しい（`refinement(v: Integer) where v = 引数`。Lean の
 /// `StandardOperatorPrecision.Entry.widen` の述語 `.eq (.var 0) (.var 1)`）。
 /// 採用する側は、篩を外した基がソースの宣言と一致することを確かめる。
 pub fn builtin_widen_scheme(id: BuiltinId) -> Option<Scheme> {

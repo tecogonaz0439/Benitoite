@@ -1,0 +1,15 @@
+function first  main.bnt:3:10
+  declared: State, File.Read
+
+  File.Read
+    main.bnt:4:20  Benitoite.Unofficial.IO.File.openReader  (operation of File.Read)
+         4 |   with input = try File.openReader(path) |> Result.mapError(r: _, f: lambda(error) return IOError.message(error) end lambda) do
+           |                    ^^^^^^^^^^^^^^^
+    main.bnt:5:22  Benitoite.Unofficial.IO.File.readLine  (operation of File.Read)
+         5 |     bind line <- try File.readLine(input) |> Result.mapError(r: _, f: lambda(error) return IOError.message(error) end lambda)
+           |                      ^^^^^^^^^^^^^
+
+  State
+    main.bnt:4:3  with  (syntax)
+         4 |   with input = try File.openReader(path) |> Result.mapError(r: _, f: lambda(error) return IOError.message(error) end lambda) do
+           |   ^

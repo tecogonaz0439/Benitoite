@@ -124,7 +124,7 @@ public function both[A, B](left: Gen[A], right: Gen[B]) -> Gen[Pair[A, B]]
 Generates left then right, passing the next random state and the same size.
 
 ```benitoite
-public function integer(low: Integer, high: Integer) -> Result[Gen[Integer{x | low <= x and x <= high}], String]
+public function integer(low: Integer, high: Integer) -> Result[Gen[refinement(x: Integer) where low <= x and x <= high], String]
 ```
 
 Inclusive bounds, with deliberate bias to zero and endpoints; not uniform.
@@ -154,14 +154,14 @@ public function list[T](element: Gen[T]) -> Gen[List[T]]
 Generates 0..size elements, passing the same size to each element generator. Direct run requires size in 0..10000.
 
 ```benitoite
-public function listOfLength[T](element: Gen[T], minimum: Integer, maximum: Integer) -> Result[Gen[List[T]{xs | minimum <= List.length(xs) and List.length(xs) <= maximum}], String]
+public function listOfLength[T](element: Gen[T], minimum: Integer, maximum: Integer) -> Result[Gen[refinement(xs: List[T]) where minimum <= List.length(xs) and List.length(xs) <= maximum], String]
 ```
 
 Generates minimum..maximum elements independently of size; invalid bounds fail at construction.
 Passes size unchanged to each element generator.
 
 ```benitoite
-public function stringOfLength(minimum: Integer, maximum: Integer) -> Result[Gen[String{s | minimum <= String.characterCount(s) and String.characterCount(s) <= maximum}], String]
+public function stringOfLength(minimum: Integer, maximum: Integer) -> Result[Gen[refinement(s: String) where minimum <= String.characterCount(s) and String.characterCount(s) <= maximum], String]
 ```
 
 Generates valid Unicode scalars with an inclusive character count, independently of size.

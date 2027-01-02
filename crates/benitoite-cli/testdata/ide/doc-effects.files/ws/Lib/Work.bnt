@@ -1,0 +1,5 @@
+import Benitoite.Unofficial.Failure
+
+public function work() -> Integer uses Failure.Fail[String]
+  return Failure.raise("bad")
+end function

@@ -1,0 +1,12 @@
+function need(x: refinement(v: Integer) where 0 <= v) -> Integer
+  return x
+end function
+
+function broken() -> Integer
+  bind a <- need(x: 1)
+  return missing + a
+end function
+
+function main() -> Unit
+  bind b <- need(x: 2)
+end function

@@ -182,7 +182,7 @@ fn collect_trait(d: &mut Decls<'_>, t: &TraitDecl) {
             uses: m.uses.clone(),
             body: None,
         };
-        let s = d.signature(&f, scope.clone(), s.clone());
+        let s = d.signature(&f, scope.clone(), s.clone(), None);
         if before == d.diagnostics.len()
             && !d.invalid.contains(&id)
             && !s.params.iter().any(|t| has_param(t, 0))
@@ -219,6 +219,11 @@ fn collect_impl(d: &mut Decls<'_>, i: &ImplDecl, module: ModuleId) {
         scheme(vec![], unit()),
         true,
     );
+    let impl_spans = if d.ide {
+        d.ide_constraint_spans.clone()
+    } else {
+        Vec::new()
+    };
     d.scopes.insert(i.id, scope.clone());
     let before_aliases = d.invalid_alias_uses;
     let target = match t.param_kind {
@@ -304,7 +309,8 @@ fn collect_impl(d: &mut Decls<'_>, i: &ImplDecl, module: ModuleId) {
     for f in &i.fns {
         if let Some(id) = d.binding(f.decl.id) {
             let before = d.diagnostics.len();
-            let sig = d.signature(&f.decl, scope.clone(), s.clone());
+            // コードの探索の検査だけ: 実装の中の関数の制約の位置の前に、実装の制約の位置を置く
+            let sig = d.signature(&f.decl, scope.clone(), s.clone(), Some(&impl_spans));
             d.out.decl_types.insert(id, sig);
             if invalid || before != d.diagnostics.len() {
                 d.invalid.insert(id);

@@ -17,7 +17,7 @@ end function
 ```
 
 ```benitoite
-public function byteLength(s: String) -> Integer{r | r = String.byteLength(s)}
+public function byteLength(s: String) -> refinement(r: Integer) where r = String.byteLength(s)
 ```
 
 Returns the number of bytes in the UTF-8 encoding of `s`.
@@ -29,7 +29,7 @@ public function byteSlice(s: String, start: Integer, stop: Integer) -> Option[St
 Returns the part from byte position `start` to `stop`, or `Option.None` when the positions are not valid.
 
 ```benitoite
-public function characterCount(s: String) -> Integer{r | r = String.characterCount(s)}
+public function characterCount(s: String) -> refinement(r: Integer) where r = String.characterCount(s)
 ```
 
 Returns the number of scalar values in `s`.
@@ -125,7 +125,7 @@ public function characters(s: String) -> List[Character]
 Returns the scalar values of `s` in order.
 
 ```benitoite
-public function fromCharacters(cs: List[Character]) -> String{r | String.characterCount(r) = List.length(cs)}
+public function fromCharacters(cs: List[Character]) -> refinement(r: String) where String.characterCount(r) = List.length(cs)
 ```
 
 Joins the characters of `cs` into a string.
@@ -194,13 +194,13 @@ public function displayWidthPadEndCJK(s: String, width: Integer) -> String
 Appends U+0020 spaces to reach width in displayWidthCJK units. Returns s when already wide enough or width <= 0.
 
 ```benitoite
-public function isPattern(text: String) -> Boolean{r | (r = true and String.isPattern(text)) or (not (r = true) and not String.isPattern(text))}
+public function isPattern(text: String) -> refinement(r: Boolean) where (r = true and String.isPattern(text)) or (not (r = true) and not String.isPattern(text))
 ```
 
 Returns whether `text` is a pattern that `String.matches` accepts.
 
 ```benitoite
-public function matches(text: String, pattern: String{p | String.isPattern(p)}) -> Boolean{r | (r = true and String.matches(text: text, pattern: pattern)) or (not (r = true) and not String.matches(text: text, pattern: pattern))}
+public function matches(text: String, pattern: refinement(p: String) where String.isPattern(p)) -> refinement(r: Boolean) where (r = true and String.matches(text: text, pattern: pattern)) or (not (r = true) and not String.matches(text: text, pattern: pattern))
 ```
 
 Returns whether the whole of `text` matches `pattern`.
@@ -230,7 +230,7 @@ end record
 Where and why a pattern was rejected. `position` counts characters from 0.
 
 ```benitoite
-public function parsePattern(text: String) -> Result[String{p | String.isPattern(p)}, PatternError]
+public function parsePattern(text: String) -> Result[refinement(p: String) where String.isPattern(p), PatternError]
 ```
 
 Checks `text` as a pattern. An error gives the character position, counted from 0, and the reason.

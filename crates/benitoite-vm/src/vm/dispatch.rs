@@ -303,8 +303,18 @@ pub fn run_until_exit(
         #[cfg(feature = "heap-safe")]
         let determined_before = state.stop_determined();
         let result = execute(program, config, state, ctx, rt, &mut cursor);
+        // 命令の中でヒープが記録した不具合を、命令の結果より先に停止の理由にする（機能 `heap-safe`。
+        // 設計書 02-09「Memory management」）。古い参照を読むと内部の層は `Value::Unit` を返すので、命令は
+        // その値で別の誤りを返すか、成功して次の命令へ進みうる。どちらの場合も `settle_step_fault` の規則で
+        // 不具合を優先するときは、古い結果を先に捨て、下の `Err(stop)` の腕と同じ `handlers::fail_instruction`
+        // を同じ引数で呼ぶこと。
         #[cfg(feature = "heap-safe")]
-        let result = heap_fault_first(state, ctx, determined_before, result);
+        if let Some(stop) = heap_fault_stop(ctx)
+            && let Some(stop) = settle_step_fault(state, stop, determined_before)
+        {
+            drop(result);
+            return handlers::fail_instruction(state, ctx, &cursor, at, stop);
+        }
         match result {
             Ok(Control::Next) => match cursor.locals.pc.checked_add(1) {
                 Some(pc) => cursor.locals.pc = pc,
@@ -333,28 +343,6 @@ pub fn run_until_exit(
             Ok(Control::Return) => return LoopExit::Return,
             Err(stop) => return handlers::fail_instruction(state, ctx, &cursor, at, stop),
         }
-    }
-}
-
-/// 命令の中でヒープが記録した不具合を、命令の結果より先に停止の理由にする（機能 `heap-safe`。
-/// 設計書 02-09「Memory management」）。古い参照を読むと内部の層は `Value::Unit` を返すので、命令はその値で
-/// 別の誤りを返すか、成功して次の命令へ進みうる。どちらの場合も不具合を誤りにして命令の失敗の経路へ渡す。
-/// 規則は `settle_step_fault` に置く。
-#[cfg(feature = "heap-safe")]
-#[cfg_attr(debug_assertions, inline)]
-#[cfg_attr(not(debug_assertions), inline(always))]
-fn heap_fault_first(
-    state: &mut RunState,
-    ctx: &NoGcCtx<'_>,
-    determined_before: bool,
-    result: Result<Control, Stop>,
-) -> Result<Control, Stop> {
-    match heap_fault_stop(ctx) {
-        None => result,
-        Some(stop) => match settle_step_fault(state, stop, determined_before) {
-            None => result,
-            Some(stop) => Err(stop),
-        },
     }
 }
 

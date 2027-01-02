@@ -3106,7 +3106,11 @@ fn result_checks_stop_on_unevaluable_predicates_and_invalid_plans() {
     ] {
         // Lean: externalCheckedOutcome / externalCheck。壊れた計画は処理系の不整合で止める。
         let checked = check(
-            &declaration("a: Integer, b: Integer", "Integer{x | 0 < x}", "add"),
+            &declaration(
+                "a: Integer, b: Integer",
+                "refinement(x: Integer) where 0 < x",
+                "add",
+            ),
             &wat::parse_str(ADD).unwrap(),
         );
         assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
@@ -3201,7 +3205,7 @@ fn unit_result_refinements_are_checked_without_wit_payload() {
     use benitoite_vm::runtime::heap::{Heap, HeapConfig};
     use benitoite_vm::runtime::{RuntimeError, Stop};
     let program = map_program(
-        &declaration("a: Integer", "Unit{u | 0 < a}", "void"),
+        &declaration("a: Integer", "refinement(u: Unit) where 0 < a", "void"),
         r#"(component (core module $m (func (export "f") (param i64)))
             (core instance $i (instantiate $m))
             (func (export "void") (param "a" s64) (canon lift (core func $i "f"))))"#,

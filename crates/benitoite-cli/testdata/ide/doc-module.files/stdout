@@ -1,0 +1,14 @@
+module Lib.Price  (Lib/Price.bnt)
+  Price calculations.
+
+  function Lib.Price.withTax  (public, Lib/Price.bnt:4:17)
+    public function withTax(price: refinement(v: Integer) where 0 <= v, rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
+    Adds tax to a price. `rate` is a percentage.
+
+  function Lib.Price.total  (public, Lib/Price.bnt:9:17)
+    public function total(prices: List[refinement(v: Integer) where 0 <= v], rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
+    Sums prices after tax.
+
+  function Lib.Price.unused  (public, Lib/Price.bnt:14:17)
+    public function unused() -> Integer
+    Not used anywhere.

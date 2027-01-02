@@ -1,0 +1,88 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "twice",
+          "before": "doubled",
+          "end": 162,
+          "start": 155
+        },
+        {
+          "after": "twice",
+          "before": "doubled",
+          "end": 188,
+          "start": 181
+        }
+      ],
+      "file": "Lib/Inner.bnt",
+      "newSourceSha256": "071e3b6c7a401a16f41163d399c57b0ee6bb58370a9e66460e6ed28074f2426a",
+      "sourceSha256": "5cbb7febf093ee83742bce6a2bda7bc3526ac4b041d8939e6192a6abfe2af8a7"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:1ee0bc7f3a99febf31ff55f1f5cc07df125fa521e410d3186f8b84d9164a5494",
+    "publicRenamed": false,
+    "untouchedMentions": [],
+    "verification": {
+      "postCheck": "ok",
+      "preCheck": "ok",
+      "referencesPreserved": "ok"
+    }
+  },
+  "target": {
+    "input": "Lib/Inner.bnt:7:8",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Inner.bnt",
+      "kind": "local",
+      "location": {
+        "end": {
+          "column": 15,
+          "line": 7,
+          "offset": 162
+        },
+        "file": "Lib/Inner.bnt",
+        "label": "",
+        "start": {
+          "column": 8,
+          "line": 7,
+          "offset": 155
+        }
+      },
+      "module": null,
+      "name": "doubled",
+      "opaque": false,
+      "position": "Lib/Inner.bnt:7:8",
+      "qualifiedName": "doubled",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

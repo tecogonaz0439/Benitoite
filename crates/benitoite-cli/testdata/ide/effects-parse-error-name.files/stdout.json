@@ -1,0 +1,86 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0201",
+      "helps": [],
+      "kind": "check",
+      "message": "expected an expression, found `function`",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 19,
+          "line": 24,
+          "offset": 550
+        },
+        "file": "main.bnt",
+        "label": "unexpected `function`",
+        "start": {
+          "column": 11,
+          "line": 24,
+          "offset": 542
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    },
+    {
+      "code": "E0201",
+      "helps": [],
+      "kind": "check",
+      "message": "expected a declaration, found `return`",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 9,
+          "line": 27,
+          "offset": 651
+        },
+        "file": "main.bnt",
+        "label": "unexpected `return`",
+        "start": {
+          "column": 3,
+          "line": 27,
+          "offset": 645
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideEffects",
+  "messages": [
+    {
+      "help": [
+        "`benitoite ide diagnostics` shows the errors that stopped the check"
+      ],
+      "kind": "checkStopped",
+      "location": null,
+      "message": "cannot tell what `guarded` names, because the check stopped before name resolution",
+      "position": null,
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "parse",
+  "status": "checkError",
+  "summary": null,
+  "target": {
+    "input": "guarded",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "parse"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

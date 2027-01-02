@@ -1,0 +1,15 @@
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.IO.File
+import Benitoite.Unofficial.Scope
+
+uses Console.Write
+
+/// Writes a report.
+public function report() -> Unit
+  Console.writeLine("report")
+end function
+
+/// Reads a file under the range `R`.
+public function load[range R: path](path: Scope.PathIn[R]) -> Result[String, IOError] uses File.Read[R]
+  return File.readTextIn(path: path)
+end function

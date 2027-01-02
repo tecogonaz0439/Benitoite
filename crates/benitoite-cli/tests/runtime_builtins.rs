@@ -871,10 +871,10 @@ end function
 #[test]
 fn refined_values_erase_runtime_operation_types_and_preserve_results() {
     use benitoite_core::diag::codes::DiagCode as C;
-    let map = "Map[Integer, Integer]{v | Map.size(v) <= 2}";
-    let set = "Set[Integer]{v | Set.size(v) <= 3}";
-    let list = "List[Integer]{v | 0 < List.length(v)}";
-    let integer = "Integer{v | 0 < v}";
+    let map = "refinement(v: Map[Integer, Integer]) where Map.size(v) <= 2";
+    let set = "refinement(v: Set[Integer]) where Set.size(v) <= 3";
+    let list = "refinement(v: List[Integer]) where 0 < List.length(v)";
+    let integer = "refinement(v: Integer) where 0 < v";
     let rows = [
         // Lean: StandardStructuralEqualityResponse / structuralEqual。
         (
@@ -969,7 +969,7 @@ fn refined_values_erase_runtime_operation_types_and_preserve_results() {
         // 設計書 03-06「Standard type classes (first release)」: 要素の篩も辞書の型引数から消去する。
         (
             "List nested Order dictionary",
-            "List[Integer{v | 0 < v}]",
+            "List[refinement(v: Integer) where 0 < v]",
             "[1, 2]",
             "[1, 3]",
             "Trait.Order.compare(x: x, y: y) = Trait.Ordering.Less",
@@ -996,7 +996,7 @@ fn refined_values_erase_runtime_operation_types_and_preserve_results() {
         // 設計書 03-06「Standard type classes (first release)」: 入れ子の辞書にも篩を残さない。
         (
             "List nested Show dictionary",
-            "List[Integer{v | 0 < v}]",
+            "List[refinement(v: Integer) where 0 < v]",
             "[1, 2]",
             "[2]",
             "Trait.Show.show(x) = \"[1, 2]\"",
@@ -1070,7 +1070,7 @@ fn refined_values_erase_runtime_operation_types_and_preserve_results() {
         // 演算の消去を検査するため、外側の篩を持つ入力は実際の検査で作る。
         // ここでは fromList の上限から定数の大きさを導く静的な精度に依存しない。
         let initialize = |name: &str, expression: &str| {
-            if ty.ends_with('}') {
+            if ty.starts_with("refinement(") {
                 format!(
                     "bind {name}Checked: Result[{ty}, Refinement.CheckError] <- Refinement.check(value: {expression})\nbind {name}: {ty} <- try Result.mapError(r: {name}Checked, f: lambda(error) return \"fixture refinement\" end lambda)\n"
                 )
@@ -1080,7 +1080,7 @@ fn refined_values_erase_runtime_operation_types_and_preserve_results() {
         };
         let setup = initialize("left", left) + &initialize("right", right);
         let helpers = if name.ends_with("refined key field") {
-            "record Key\n value: Integer{v | 0 < v}\nend record\n"
+            "record Key\n value: refinement(v: Integer) where 0 < v\nend record\n"
         } else {
             ""
         };
@@ -1407,11 +1407,11 @@ function record(log: Reference[List[Integer]], n: Integer) -> Integer uses State
   Reference.set(reference: log, value: List.append(xs: Reference.get(log), x: n))
   return n
 end function
-function below(log: Reference[List[Integer]], tag: Integer, n: Integer) -> Integer{v | v < n} uses State
+function below(log: Reference[List[Integer]], tag: Integer, n: Integer) -> refinement(v: Integer) where v < n uses State
   bind _ <- record(log: log, n: tag)
   return n - 1
 end function
-function need(n: Integer, x: Integer{v | v < n}, y: Integer) -> Integer
+function need(n: Integer, x: refinement(v: Integer) where v < n, y: Integer) -> Integer
   return n * 100 + x * 10 + y
 end function
 function main() -> Result[Unit, String] uses State
@@ -1425,6 +1425,34 @@ function main() -> Result[Unit, String] uses State
     return Result.Error("mixed call result")
   end if
   return Result.Ok(())
+end function
+"#,
+    );
+    for mode in [ExecMode::Direct, ExecMode::Request] {
+        let end = run::run_program(&program, environment(mode, Arc::default()));
+        assert_eq!(end.end, EndKind::Returned, "{mode:?}: {end:?}");
+        assert_eq!(end.exit_code, 0, "{mode:?}: {end:?}");
+        assert!(end.main_error.is_none(), "{mode:?}: {end:?}");
+        assert!(end.reports.is_empty(), "{mode:?}: {end:?}");
+    }
+}
+
+// 定数の木を実行時に検索・更新する。基本鍵と組の中の文字列のどちらも、
+// 定数評価と同じ順でなければ正しい節をたどれない（設計書 02-07「Constant table」）。
+#[test]
+fn constant_string_keys_keep_their_order_during_updates() {
+    let program = compile(
+        r#"
+const words: Map[String, Integer] = Map.fromList([Pair("🙂", 3), Pair("京", 2), Pair("é", 1), Pair("", 0)])
+const pairs: Map[Pair[String, Integer], Integer] = Map.fromList([Pair(Pair("京都", 0), 3), Pair(Pair("京", 1), 2), Pair(Pair("京", 0), 1)])
+function main() -> Result[Unit, String]
+  bind m <- Map.set(m: words, k: "京都", value: 4)
+  bind n <- Map.set(m: pairs, k: Pair("京", 1), value: 5)
+  return if Map.keys(m) = ["", "é", "京", "京都", "🙂"] and Map.get(m: words, k: "🙂") = Option.Some(3) and Map.get(m: pairs, k: Pair("京", 1)) = Option.Some(2) and Map.toList(n) = [Pair(Pair("京", 0), 1), Pair(Pair("京", 1), 5), Pair(Pair("京都", 0), 3)] then
+    Result.Ok(())
+  else
+    Result.Error("string keys")
+  end if
 end function
 "#,
     );

@@ -1,5 +1,5 @@
-function mk(n: Integer) -> function(x: Integer{v | n < v}) -> Unit
-  return lambda(x: Integer{v | n < v}) -> Unit
+function mk(n: Integer) -> function(x: refinement(v: Integer) where n < v) -> Unit
+  return lambda(x: refinement(v: Integer) where n < v) -> Unit
     ()
   end lambda
 end function

@@ -1,5 +1,5 @@
 effect Source
-  function next() -> Integer{v | 0 < v}
+  function next() -> refinement(v: Integer) where 0 < v
 end effect
 function main() -> Unit
   bind n <- handle next() with

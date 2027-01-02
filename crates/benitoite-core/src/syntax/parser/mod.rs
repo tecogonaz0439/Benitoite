@@ -64,6 +64,7 @@ mod items;
 mod patterns;
 mod patterns_ext;
 mod records;
+mod refinement;
 mod snippet;
 mod spread;
 #[cfg(any(test, feature = "test-hooks"))]
@@ -263,6 +264,9 @@ pub(super) struct Parser<'a> {
     pub(super) claimed_braces: BTreeSet<usize>,
     pub(super) ctx: Context,
     pub(super) lambda_bounds: super::lambda_bounds::Bounds,
+    /// `const` の型を読む間の、型と値を分ける `=` の字句の位置。短い形の篩の述語をその前で切る
+    /// （`refinement`）。
+    pub(super) const_value: Option<usize>,
     pub(super) interpolation: Option<InterpolationId>,
     pub(super) formats: BTreeMap<InterpolationId, Span>,
     docs: items::DocStore<'a>,
@@ -298,6 +302,7 @@ impl<'a> Parser<'a> {
             interpolation: None,
             formats: BTreeMap::new(),
             lambda_bounds,
+            const_value: None,
             file,
             kind,
             text,
@@ -421,7 +426,7 @@ impl<'a> Parser<'a> {
             });
         }
         // 標準APIのrecordラベルを、名前を要求する位置だけで許す（設計書 01-02「Named arguments and function types」）。
-        if kind == TokenKind::LowerIdent && self.at(TokenKind::KwRecord) {
+        if super::lexer::keyword_is_name(self.peek_kind(), kind) {
             let span = self.bump().span;
             return Ok(Name {
                 text: "record".into(),
@@ -1116,15 +1121,6 @@ impl Parser<'_> {
         self.at(TokenKind::BadSymbol)
             && matches!(&self.peek().value, TokenValue::Symbol(s) if s == symbol)
     }
-    /// 今の位置から `offset` 個先の字句が、`symbol` の字面の記号か。字句を読まずに形を見るための補助。
-    pub(super) fn symbol_at(&self, offset: usize, symbol: &str) -> bool {
-        self.tokens
-            .get(self.pos.saturating_add(offset))
-            .is_some_and(|token| {
-                token.kind == TokenKind::BadSymbol
-                    && matches!(&token.value, TokenValue::Symbol(s) if s == symbol)
-            })
-    }
     pub(super) fn word(&self, word: &str) -> bool {
         self.at(TokenKind::LowerIdent)
             && matches!(&self.peek().value, TokenValue::Ident(s) if s == word)
@@ -1526,13 +1522,13 @@ mod tests {
         // E0201 になる（設計書 01-02「Lambdas」、02-03「Lambda boundary scan」）。
         let sources = [
             // 篩をそのまま書いた結果型と、括弧で囲んだ同じ型。
-            "lambda() -> Integer{v | v < n}\n  bind y <- n\n  return y\nend lambda",
-            "lambda() -> (Integer{v | v < n})\n  bind y <- n\n  return y\nend lambda",
+            "lambda() -> refinement(v: Integer) where v < n\n  bind y <- n\n  return y\nend lambda",
+            "lambda() -> (refinement(v: Integer) where v < n)\n  bind y <- n\n  return y\nend lambda",
             // 型引数の中の篩と、篩の無い型。もとから通る形の分類を変えない。
-            "lambda() -> List[Integer{v | v < n}]\n  bind y <- n\n  return y\nend lambda",
+            "lambda() -> List[refinement(v: Integer) where v < n]\n  bind y <- n\n  return y\nend lambda",
             "lambda() -> Integer\n  bind y <- n\n  return y\nend lambda",
             // 篩の中の入れ子の波括弧と文字列。
-            "lambda() -> Integer{v | g(f: lambda(w: Integer{u | u < v}) return w end lambda, s: \"${v}\")}\n  bind y <- v\n  return y\nend lambda",
+            "lambda() -> refinement(v: Integer) where g(f: lambda(w: refinement(u: Integer) where u < v) return w end lambda, s: \"${v}\")\n  bind y <- v\n  return y\nend lambda",
         ];
         let mut lambdas = Vec::new();
         for source in sources {
@@ -1563,7 +1559,7 @@ mod tests {
 
         // 同じ結果型でも、本体が同じ行に始まる形は今までどおり短い本体として読む。
         for source in [
-            "lambda() -> Integer{v | v < n} return n",
+            "lambda() -> refinement(v: Integer) where v < n return n",
             "lambda() -> Integer return n",
         ] {
             let out = user(&body(source));
@@ -2009,11 +2005,13 @@ mod tests {
             };
             for fenced in section.split("```text\n").skip(1) {
                 let source = fenced.split_once("```").unwrap().0;
-                examples.push(if program || source.starts_with("function ") {
-                    source.to_owned()
-                } else {
-                    body(source)
-                });
+                examples.push(
+                    if program || source.starts_with("function ") || source.starts_with("type ") {
+                        source.to_owned()
+                    } else {
+                        body(source)
+                    },
+                );
             }
         }
         examples
@@ -2022,7 +2020,7 @@ mod tests {
     #[test]
     fn specification_examples_and_golden_programs_parse() {
         let examples = spec_examples();
-        assert_eq!(examples.len(), 15);
+        assert_eq!(examples.len(), 17);
         for source in &examples {
             let out = user(source);
             assert!(
@@ -2031,7 +2029,11 @@ mod tests {
                 out.diagnostics
             );
         }
-        let shape = user(&examples[12]);
+        let shape = examples
+            .iter()
+            .find(|source| source.contains("function totalArea"))
+            .map(|source| user(source))
+            .unwrap();
         let Item::Fn(area) = &shape.module.decls[1].item else {
             panic!();
         };
@@ -2276,7 +2278,9 @@ mod tests {
 
     #[test]
     fn nodes_cover_their_tokens_and_have_distinct_ids_across_files() {
+        // 型の別名を宣言する例（篩型の節）は、この試験が見る宣言の種類の外なので除く。
         let mut sources = spec_examples();
+        sources.retain(|source| !source.starts_with("type "));
         sources.push("data Tree[T]\nLeaf\nNode(Tree[T], T, Tree[T])\nend data\nfunction f[T: M.Show & equality, F[_, _], effect E](x: (function(value: T) -> T uses E)) -> Unit\nbind Pair(a, b): Pair[Integer, Integer] <- Pair(-1, 2)\nshadow a <- 3\nbind _ <- f(_, 1)\nbind _ <- [1.2m, 'あ', \"文字\", true]\nmatch x with\ncase C(-1, 'a', \"x\", true, (), _) -> ()\ncase C() -> ()\nend match\nend function".to_owned());
         let mut ids = IdGen::new();
         let mut seen = BTreeSet::new();
@@ -2617,7 +2621,7 @@ mod tests {
             ),
             (
                 "function f(x: Integer) -> Integer\n  bind y: Integer{n | n > 0\n  return 0\n}\n",
-                &[DiagCode::E0201, DiagCode::E0212][..],
+                &[DiagCode::E0263, DiagCode::E0212][..],
             ),
             (
                 "function f() -> Unit\n  if true then\n    g() {\n  end if\n}\n",
@@ -2688,7 +2692,7 @@ mod tests {
         }
         // 複数行の篩の述語の中の `if … else if … else … end if` は、文の区切りで切れない。
         let out = user(
-            "function f() -> Unit\n  bind y: Integer{n | if n > 0 then true\n    else if n = 0 then false\n    else true\n    end if} <- 1\n  ()\nend function\n",
+            "function f() -> Unit\n  bind y: refinement(n: Integer) where\n    if n > 0 then true\n    else if n = 0 then false\n    else true\n    end if\n  end refinement <- 1\n  ()\nend function\n",
         );
         assert!(out.diagnostics.is_empty(), "{:?}", out.diagnostics);
         assert_eq!(out.module.decls.len(), 1, "{:?}", out.module);

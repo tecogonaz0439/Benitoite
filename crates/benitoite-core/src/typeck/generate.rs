@@ -285,15 +285,17 @@ fn literal_type(from: &ITy) -> Option<Ty> {
 /// 篩の義務を作り判定する種類のモジュールか。標準ライブラリの本体も、利用者の本体と
 /// 同じく義務を作り判定する（設計書 02-05「Generating refinement obligations」、
 /// 03-06「Writing standard library source」）。本体を持たない設定ファイルの種類だけを除く。
+/// 変種を全て書き、種類を足したときに、ここで判定するかを決めるまで建たないようにする。
 pub(super) fn decides_refinements(kind: crate::modules::ModuleKind) -> bool {
-    matches!(
-        kind,
-        crate::modules::ModuleKind::Entry
-            | crate::modules::ModuleKind::User
-            | crate::modules::ModuleKind::Package
-            | crate::modules::ModuleKind::Prelude
-            | crate::modules::ModuleKind::Stdlib
-    )
+    use crate::modules::ModuleKind;
+    match kind {
+        ModuleKind::Entry
+        | ModuleKind::User
+        | ModuleKind::Package
+        | ModuleKind::Prelude
+        | ModuleKind::Stdlib => true,
+        ModuleKind::Config | ModuleKind::PackageConfig => false,
+    }
 }
 
 /// 今の本体のモジュールが、篩の義務を作り判定する種類か（`decides_refinements`）。
@@ -435,7 +437,7 @@ pub(super) fn check_function(d: &mut Decls<'_>, f: &FnDecl) {
     let mut inference_ready = false;
     let body_output_checkpoint = if d.candidate_probe {
         Some(super::body_output::BodyOutputCheckpoint::capture(
-            d, block, &f.params,
+            d, id, block, &f.params,
         ))
     } else {
         None
@@ -1282,10 +1284,10 @@ fn apply(
     // 書いた順に積んだ文脈の下で引数の義務を作り、値の式なら同じ文脈の `Arg` の
     // 型と義務の `from` を関係の型 `R` にそろえる（設計書 02-05「Value terms and binding relations」）。
     let saved = ctx.value_context;
-    let user = decides_refinements_in(ctx);
+    let decides = decides_refinements_in(ctx);
     let mut candidates = Vec::with_capacity(args.len());
     for (index, (ty, expression)) in args.iter().enumerate() {
-        if user
+        if decides
             && ctx.value_context.is_some()
             && let Ok(position) = u32::try_from(index)
         {
@@ -1305,13 +1307,13 @@ fn apply(
             | ITy::Error
             | ITy::Refined(_) => None,
         });
-        candidates.push(if user {
+        candidates.push(if decides {
             super::refine_value::value_candidate_for(ctx, expression, parameter)
         } else {
             None
         });
     }
-    let call_context = if user { ctx.value_context } else { None };
+    let call_context = if decides { ctx.value_context } else { None };
     for (index, ((ty, expression), param)) in args.iter().zip(params).enumerate() {
         // 呼ばれる側の型がまだ決まっていなくても、引数ごとに義務を積む。
         // 行き先の変数は、呼び出しの関数型との等しさで後から決まる。
@@ -1400,10 +1402,10 @@ fn apply_dependent(
         .collect();
     let expected_ret = super::calls::bind_result(node, function.params.len(), &function.ret);
     let saved = ctx.value_context;
-    let user = decides_refinements_in(ctx);
+    let decides = decides_refinements_in(ctx);
     let mut candidates = Vec::with_capacity(args.len());
     for (index, (ty, expression)) in args.iter().enumerate() {
-        if user
+        if decides
             && ctx.value_context.is_some()
             && let Ok(position) = u32::try_from(index)
         {
@@ -1414,13 +1416,13 @@ fn apply_dependent(
             });
         }
         let parameter = expected_params.get(index);
-        candidates.push(if user {
+        candidates.push(if decides {
             super::refine_value::value_candidate_for(ctx, expression, parameter)
         } else {
             None
         });
     }
-    let call_context = if user { ctx.value_context } else { None };
+    let call_context = if decides { ctx.value_context } else { None };
     // 関数型の失敗の型も引数の下にあり、パイプの適用では引数をスロットへ写す。
     // 値の項へ畳むと Lean の `E_PipeCall*` が束縛した変数として具体化する形と
     // 食い違うので、スロットのまま残す。
@@ -2890,6 +2892,10 @@ fn lambda_result(ctx: &mut Body<'_, '_>, input: LambdaResultInput<'_>) -> ITy {
     ctx.lambda_body_ends.insert(e.body.span, end);
     equal(ctx, basic(B::UNIT), body, end, ReasonKind::FnBody);
     let exposed = if let Some(fixed) = declared_effect {
+        // コードの探索の検査だけ: 宣言した集合は行の変数を持たないので、出どころの表のために本体の行を控える
+        if ctx.decls.ide && e.uses.is_some() {
+            ctx.ide_lambda_rows.insert(e.id, effect.clone());
+        }
         if let Some(u) = &e.uses {
             let mut r = reason(e.span, ReasonKind::LambdaUses);
             r.related = Some(u.span);
@@ -2981,10 +2987,10 @@ fn lambda_result(ctx: &mut Body<'_, '_>, input: LambdaResultInput<'_>) -> ITy {
     }))
 }
 /// else の無い if の真の枝が必ず抜けるとき、偽の枝の事実 q を後ろの文の文脈の最後に置く
-/// （Lean の `E_IfOnlyFacts`・`B_SeqFacts`。Φ' は Φ ++ [q]）。q を交換の型 `Unit{u | q}` に
+/// （Lean の `E_IfOnlyFacts`・`B_SeqFacts`。Φ' は Φ ++ [q]）。q を交換の型 `refinement(u: Unit) where q` に
 /// 書くので、真の枝は、最後の文を辿って `return` に着く形に限る（`exit_tails`）。`else if` の
 /// 連なりで、最後の else が無く、全ての枝がその形のときは、各条件の偽の事実の連言を q にする
-/// （Lean の `E_ElseIf` は二つの枝の型 `Unit{u | q}` を結ぶ）。
+/// （Lean の `E_ElseIf` は二つの枝の型 `refinement(u: Unit) where q` を結ぶ）。
 /// 直前の else の無い if の条件の型を、文の並びの `push_exit_fact` のために残す。
 #[inline(never)]
 fn remember_if_only_condition(ctx: &mut Body<'_, '_>, node: NodeId, cond: &ITy) {
@@ -3131,10 +3137,10 @@ fn set_exit_match(ctx: &mut Body<'_, '_>, e: &Expr) {
     );
     ctx.exit_matches.insert(m.id, q);
 }
-/// `match_expr` が結果の型を `Unit{u | q}` にした match の後ろの文へ q を置き、前の腕の
-/// 終わりの `return` と match の交換の型に `Unit{u | q}` を記録する。記録は match の
+/// `match_expr` が結果の型を `refinement(u: Unit) where q` にした match の後ろの文へ q を置き、前の腕の
+/// 終わりの `return` と match の交換の型に `refinement(u: Unit) where q` を記録する。記録は match の
 /// ノードを鍵にして引くので、腕の中の別の match の文が取り違えない。結果の型を
-/// `Unit{u | q}` にした match は、ここで必ず記録する（記録しないと、抜ける腕を合流から
+/// `refinement(u: Unit) where q` にした match は、ここで必ず記録する（記録しないと、抜ける腕を合流から
 /// 除いた処理系の受理に対して、交換の `return` の型が `Unit` のまま残る）。
 #[inline(never)]
 fn push_exit_match_fact(ctx: &mut Body<'_, '_>, e: &Expr) {
@@ -3850,7 +3856,7 @@ fn list(ctx: &mut Body<'_, '_>, e: &ListExpr) -> ITy {
         vec![elem.clone()],
         crate::types::builtin::RangeIndex::TOP,
     );
-    let user_module = decides_refinements_in(ctx);
+    let decides = decides_refinements_in(ctx);
     let list_node = e.id;
     // 要素の義務の文脈は、リストの外の文脈とその要素自身の `Arg` の節だけにする。
     // 前の要素の `Arg` を積むと、要素の数に比例して問い合わせの前提が増える
@@ -3890,10 +3896,10 @@ fn list(ctx: &mut Body<'_, '_>, e: &ListExpr) -> ITy {
                 let slot_index = u32::try_from(position).ok();
                 // 値の式の要素だけを関係の型のスロットにする（設計書 02-05「Value terms and binding relations」）。
                 // 値の式でない要素も、リストの要素型への義務は同じ文脈で作る。
-                let candidate = (user_module && outer_context.is_some() && slot_index.is_some())
+                let candidate = (decides && outer_context.is_some() && slot_index.is_some())
                     .then(|| super::refine_value::value_candidate(ctx, e))
                     .flatten();
-                if user_module
+                if decides
                     && outer_context.is_some()
                     && let Some(index) = slot_index
                 {
@@ -3923,10 +3929,10 @@ fn list(ctx: &mut Body<'_, '_>, e: &ListExpr) -> ITy {
                         None,
                         false,
                     );
-                    if user_module {
+                    if decides {
                         element_obligations.push(obligation);
                     }
-                    if user_module
+                    if decides
                         && let (Some(index), Some(candidate), Some(obligation)) =
                             (slot_index, candidate, obligation)
                     {
@@ -3935,7 +3941,7 @@ fn list(ctx: &mut Body<'_, '_>, e: &ListExpr) -> ITy {
                 }
             }
             ListElem::Spread(s) => {
-                if user_module {
+                if decides {
                     ctx.spread_lists.insert(list_node);
                 }
                 let ty = ctx.expr(&s.expr);
@@ -4009,7 +4015,7 @@ fn list(ctx: &mut Body<'_, '_>, e: &ListExpr) -> ITy {
     }
     // 空のリストにも明示要素型を選ぶ位置がある。入力の無い類も第二相へ渡し、
     // 合成した束縛と共有しない正の位置だけで行き先を採る（設計書 02-05「Determining refinement layers」）。
-    if user_module && (e.elems.is_empty() || !element_obligations.is_empty()) {
+    if decides && (e.elems.is_empty() || !element_obligations.is_empty()) {
         ctx.list_elements.insert(list_node, element_obligations);
     }
     ctx.value_context = outer_context;
@@ -4358,8 +4364,8 @@ fn take_exit_match(ctx: &mut Body<'_, '_>, node: NodeId) -> Option<Pred> {
     }
     ctx.exit_matches.remove(&node)
 }
-/// 腕の事実を後ろの文へ渡す match は、結果の型を `Unit{u | q}` にする（Lean の `E_Match` の
-/// 結果の型。交換の `matchE` の型）。終わらない腕は、その腕の文脈で `Unit{u | q}` へ型付ける。
+/// 腕の事実を後ろの文へ渡す match は、結果の型を `refinement(u: Unit) where q` にする（Lean の `E_Match` の
+/// 結果の型。交換の `matchE` の型）。終わらない腕は、その腕の文脈で `refinement(u: Unit) where q` へ型付ける。
 /// 照合する値のスロットと元の変数の関係が無いと q を示せないので、スロットを作れたときに限る。
 /// 返す真偽は、前の腕の除外の事実を積むか（Lean の `excludedTests`）である。
 #[inline(never)]
@@ -4441,7 +4447,7 @@ fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
             super::pattern_ext::guard(ctx, g);
         }
         // 腕の事実を後ろの文へ渡す match の抜ける腕は、終わりの `return` の交換の型を
-        // `Unit{u | q}` にするので、Lean も照会を作らない（`return` の型をそのまま結ぶ）。
+        // `refinement(u: Unit) where q` にするので、Lean も照会を作らない（`return` の型をそのまま結ぶ）。
         let flows = !(exit_exclusions && always_block(&arm.body));
         // 期待の型のある腕は、if の枝と同じく、腕のブロックの末尾の文脈で末尾を期待の型へ流す。
         let inside = flows && expected_branch_destination(ctx, ctx.expected_destinations.get(e.id));
@@ -4511,6 +4517,7 @@ fn match_expr(ctx: &mut Body<'_, '_>, e: &MatchExpr) -> ITy {
                 .collect(),
             scrutinee: e.scrutinee.span(),
             span: e.span,
+            result: result.clone(),
         },
         scrutinee,
     ));

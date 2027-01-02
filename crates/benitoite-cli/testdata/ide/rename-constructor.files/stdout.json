@@ -1,0 +1,159 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [],
+      "kind": "publicRenamed",
+      "location": {
+        "end": {
+          "column": 9,
+          "line": 3,
+          "offset": 39
+        },
+        "file": "Lib/Shapes.bnt",
+        "label": "",
+        "start": {
+          "column": 3,
+          "line": 3,
+          "offset": 33
+        }
+      },
+      "message": "renamed the `public` declaration `Lib.Shapes.Shape.Circle`; users outside the workspace are not checked",
+      "position": "Lib/Shapes.bnt:3:3",
+      "related": [],
+      "severity": "warning"
+    }
+  ],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "Round",
+          "before": "Circle",
+          "end": 39,
+          "start": 33
+        },
+        {
+          "after": "Round",
+          "before": "Circle",
+          "end": 164,
+          "start": 158
+        }
+      ],
+      "file": "Lib/Shapes.bnt",
+      "newSourceSha256": "0a94c97aeb6a640e761b4e88389a2afefcdbda3d5ac39a540f49da8e98c6bee7",
+      "sourceSha256": "99a4fa88223c89954764b7349292b032e8b7669ab75d1d2277d95291601b44cb"
+    },
+    {
+      "edits": [
+        {
+          "after": "isRound",
+          "before": "isCircle",
+          "end": 307,
+          "start": 299
+        },
+        {
+          "after": "Round",
+          "before": "Circle",
+          "end": 327,
+          "start": 321
+        }
+      ],
+      "file": "main.bnt",
+      "newSourceSha256": "5ebb4b58b9245eb76b5793fe9ffb275bd8dffd53220bd326aa28e40afad32a5f",
+      "sourceSha256": "1f439396d049171f24b2d114b1f0809e0c7a137ed3e34b9c5e6560ee6430a7c9"
+    },
+    {
+      "edits": [
+        {
+          "after": "isRound",
+          "before": "isCircle",
+          "end": 114,
+          "start": 106
+        },
+        {
+          "after": "Round",
+          "before": "Circle",
+          "end": 134,
+          "start": 128
+        },
+        {
+          "after": "isRound",
+          "before": "isCircle",
+          "end": 231,
+          "start": 223
+        }
+      ],
+      "file": "tests/shapes_test.bnt",
+      "newSourceSha256": "4c2514e3b942f0cc7f97e6410d1185d7a2a021592c67d8ee8e11e0779306a5f7",
+      "sourceSha256": "c3b5e035961cba6f651f5e839f3d7c47e38bf94c3507e5dec6942ec0b5b17592"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:41e3cf980ca851055cab0afe5dcda46755fc5e8eb6b0627565ae13153ae40abe",
+    "publicRenamed": true,
+    "untouchedMentions": [],
+    "verification": {
+      "postCheck": "ok",
+      "preCheck": "ok",
+      "referencesPreserved": "ok"
+    }
+  },
+  "target": {
+    "input": "Lib.Shapes.Shape.Circle",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Shapes.bnt",
+      "kind": "constructor",
+      "location": {
+        "end": {
+          "column": 9,
+          "line": 3,
+          "offset": 39
+        },
+        "file": "Lib/Shapes.bnt",
+        "label": "",
+        "start": {
+          "column": 3,
+          "line": 3,
+          "offset": 33
+        }
+      },
+      "module": "Lib.Shapes",
+      "name": "Circle",
+      "opaque": false,
+      "position": "Lib/Shapes.bnt:3:3",
+      "qualifiedName": "Lib.Shapes.Shape.Circle",
+      "signature": "Circle(Float)",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

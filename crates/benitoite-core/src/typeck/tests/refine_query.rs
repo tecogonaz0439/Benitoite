@@ -490,9 +490,9 @@ fn open_context_is_rejected() {
 #[test]
 fn typeck_outcome_becomes_query() {
     // 型検査の出力 `TypeckOutput.refine_obligations` の義務をそのまま写す。
-    // 注釈の義務は値の型 `Integer` と篩型 `Integer{v | 0 < v}` の導入であり、
+    // 注釈の義務は値の型 `Integer` と篩型 `refinement(v: Integer) where 0 < v` の導入であり、
     // 前提は値域の事実、文脈の値の値域の事実、事実の節 `True` の順になる。
-    let source = "function f(x: Integer) -> Integer{v | 0 < v}\n  return x\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let source = "function f(x: Integer) -> refinement(v: Integer) where 0 < v\n  return x\nend function\nfunction main() -> Unit\n  ()\nend function";
     let (_, _, out, diagnostics) =
         crate::typeck::test_support::check_files(&[("main.bnt", source)], false);
     assert!(

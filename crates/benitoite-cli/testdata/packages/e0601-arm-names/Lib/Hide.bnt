@@ -1,0 +1,7 @@
+import Lib.Log
+
+public function name(level: Benitoite.Log.Level) -> String
+  return match level with
+    case Benitoite.Log.Level.Debug -> Log.label()
+  end match
+end function

@@ -1,4 +1,4 @@
-type Pos = Integer{v | 0 < v}
+type Pos = refinement(v: Integer) where 0 < v
 function need(n: Pos) -> Unit
   ()
 end function

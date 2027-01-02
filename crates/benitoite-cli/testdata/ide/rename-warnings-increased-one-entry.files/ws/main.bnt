@@ -1,0 +1,5 @@
+import Lib.Use
+
+function main() -> Unit
+  bind a <- Use.use()
+end function

@@ -26,7 +26,7 @@ end function
 ```
 
 ```benitoite
-public type NonEmptyList[T] = List[T]{xs | 0 < List.length(xs)}
+public type NonEmptyList[T] = refinement(xs: List[T]) where 0 < List.length(xs)
 ```
 
 A List whose length is positive. Any List with a proven positive length can be used directly.
@@ -46,7 +46,7 @@ public function fromList[T](values: List[T]) -> Result[NonEmptyList[T], EmptyLis
 Checks whether the list is nonempty. Even a constant empty input returns Result.Error.
 
 ```benitoite
-public function toList[T](value: NonEmptyList[T]) -> List[T]{r | 0 < List.length(r) and List.length(r) = List.length(value)}
+public function toList[T](value: NonEmptyList[T]) -> refinement(r: List[T]) where 0 < List.length(r) and List.length(r) = List.length(value)
 ```
 
 Returns all elements in the original order, preserving shared Reference elements.
@@ -58,13 +58,13 @@ public function head[T](value: NonEmptyList[T]) -> T
 Returns the first element without an Option wrapper.
 
 ```benitoite
-public function tail[T](value: NonEmptyList[T]) -> List[T]{r | List.length(r) = List.length(value) - 1}
+public function tail[T](value: NonEmptyList[T]) -> refinement(r: List[T]) where List.length(r) = List.length(value) - 1
 ```
 
 Returns the remaining elements, which may be empty.
 
 ```benitoite
-public function map[T, U, effect E](value: NonEmptyList[T], f: function(value: T) -> U uses E) -> List[U]{r | 0 < List.length(r) and List.length(r) = List.length(value)} uses E
+public function map[T, U, effect E](value: NonEmptyList[T], f: function(value: T) -> U uses E) -> refinement(r: List[U]) where 0 < List.length(r) and List.length(r) = List.length(value) uses E
 ```
 
 Applies f once to each element, from first to last. Effects and failures propagate; a successful result remains nonempty.

@@ -1,0 +1,5 @@
+import Lib.Mine as M
+
+public function use() -> Integer
+  return M.size(xs: [1]) + List.length(xs: [1, 2])
+end function

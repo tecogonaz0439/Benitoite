@@ -1,0 +1,107 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideEffects",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declared": {
+        "bounds": [
+          {
+            "name": "Console.Write",
+            "scope": {
+              "kind": "all"
+            }
+          }
+        ],
+        "expanded": [
+          "Console.Write"
+        ],
+        "fileUses": []
+      },
+      "effects": [
+        {
+          "effect": "Console.Write",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": "Writes `text` and a line feed to standard output.",
+                "effects": [
+                  "Console.Write"
+                ],
+                "file": "Benitoite/IO/Console.bnt",
+                "kind": "operation",
+                "location": {
+                  "end": {
+                    "column": 21,
+                    "line": 8,
+                    "offset": 284
+                  },
+                  "file": "Benitoite/IO/Console.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 12,
+                    "line": 8,
+                    "offset": 275
+                  }
+                },
+                "module": "Benitoite.Unofficial.IO.Console",
+                "name": "writeLine",
+                "opaque": false,
+                "position": "Benitoite/IO/Console.bnt:8:12",
+                "qualifiedName": "Benitoite.Unofficial.IO.Console.writeLine",
+                "signature": "function writeLine(text: String) -> Unit",
+                "visibility": "public"
+              },
+              "children": null,
+              "handledBy": null,
+              "kind": "operation",
+              "location": {
+                "end": {
+                  "column": 78,
+                  "line": 46,
+                  "offset": 1044
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 56,
+                  "line": 46,
+                  "offset": 1022
+                }
+              },
+              "position": "main.bnt:46:56"
+            }
+          ]
+        }
+      ],
+      "symbol": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:46:13",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

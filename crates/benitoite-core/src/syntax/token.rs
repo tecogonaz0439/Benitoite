@@ -46,6 +46,7 @@ pub enum TokenKind {
     KwOr,
     KwPublic,
     KwRecord,
+    KwRefinement,
     KwResume,
     KwReturn,
     KwShadow,
@@ -225,6 +226,13 @@ pub(crate) fn with_starts_clause(tokens: &[Token]) -> bool {
             && legacy_clause_head(rest.get(1..).unwrap_or_default())
 }
 
+/// 篩型の述語を始める語 `where` か。予約語でないので、小文字の名前の字句として来る
+/// （設計書 01-01「Keywords」、01-02「Refinement types」）。
+pub(crate) fn is_where(token: &Token) -> bool {
+    token.kind == TokenKind::LowerIdent
+        && matches!(&token.value, TokenValue::Ident(word) if word == "where")
+}
+
 /// 旧式の節の頭 `when …:` か。括弧の外の `:` まで確かめる（foreign::when_ahead と同じ）。
 fn legacy_clause_head(tokens: &[Token]) -> bool {
     let mut nesting = 0_u32;
@@ -249,6 +257,131 @@ fn legacy_clause_head(tokens: &[Token]) -> bool {
             nesting = nesting.saturating_add(1);
         } else if matches!(token.kind, TokenKind::RParen | TokenKind::RBracket) {
             nesting = nesting.saturating_sub(1);
+        }
+    }
+    false
+}
+
+/// 型の後の `{`（`open`）が古い形の篩 `基{束縛名 | 述語}` を書こうとしたものか。`{` の直後が同じ行の
+/// 値の字句で、同じ行の閉じの `}` までの括弧の外に `|` か比べの演算子があれば篩と読む。それ以外
+/// （直後が改行・`}`・キーワード・`(` など）は、他の言語の波括弧のブロック
+/// （`function main() -> Unit { () }`）である（設計書 01-02「Refinement types」）。`rest` は `{` の後の
+/// 字句の並びであり、改行の判定の前と後のどちらの列でもよい（行の番号で同じ行かを見る）。
+/// `result` は、`{` が結果の型の後に空白を置いて書いたものか（`brace_after_result`）。その `{` は
+/// 他の言語の本体の波括弧でもあるので（`-> Boolean { x > 0 }`）、比べでなく `|` だけで篩と読む。
+/// 構文解析器・改行の判定・ラムダの境目の先読みが、この一つの判定を共に使う。
+pub(crate) fn brace_refinement_ahead<'a>(
+    open: &Token,
+    rest: impl IntoIterator<Item = &'a Token>,
+    result: bool,
+) -> bool {
+    let line = open.end_line;
+    let mut rest = rest.into_iter().peekable();
+    let Some(first) = rest.peek() else {
+        return false;
+    };
+    if first.start_line > line
+        || !matches!(
+            first.kind,
+            TokenKind::LowerIdent
+                | TokenKind::KwRecord
+                | TokenKind::UpperIdent
+                | TokenKind::Underscore
+                | TokenKind::IntLit
+                | TokenKind::FloatLit
+                | TokenKind::DecimalLit
+                | TokenKind::KwTrue
+                | TokenKind::KwFalse
+                | TokenKind::KwNot
+                | TokenKind::Minus
+        )
+    {
+        return false;
+    }
+    let mut braces = 0_usize;
+    let mut nesting = 0_usize;
+    for t in rest {
+        if t.start_line > line || t.kind == TokenKind::Eof {
+            return false;
+        }
+        let symbol = if let (TokenKind::BadSymbol, TokenValue::Symbol(s)) = (&t.kind, &t.value) {
+            s.as_str()
+        } else {
+            ""
+        };
+        let outside = nesting == 0 && braces == 0;
+        // 補間の中の `{` では、補間の終わり（`}${` と `}"`）が波括弧の区間も終える。
+        if nesting == 0 && matches!(t.kind, TokenKind::StrMid | TokenKind::StrEnd) {
+            return false;
+        }
+        if matches!(
+            t.kind,
+            TokenKind::LParen | TokenKind::LBracket | TokenKind::StrStart
+        ) {
+            nesting = nesting.saturating_add(1);
+        } else if matches!(
+            t.kind,
+            TokenKind::RParen | TokenKind::RBracket | TokenKind::StrEnd
+        ) {
+            nesting = nesting.saturating_sub(1);
+        } else if outside
+            && (symbol == "|"
+                || !result
+                    && matches!(
+                        t.kind,
+                        TokenKind::Eq
+                            | TokenKind::NotEq
+                            | TokenKind::Lt
+                            | TokenKind::Le
+                            | TokenKind::Gt
+                            | TokenKind::Ge
+                    ))
+        {
+            return true;
+        } else if symbol == "{" {
+            braces = braces.saturating_add(1);
+        } else if symbol == "}" {
+            let Some(inner) = braces.checked_sub(1) else {
+                return false;
+            };
+            braces = inner;
+        }
+    }
+    false
+}
+
+/// `{`（`open`）が、関数やラムダの結果の型（`->` の後の型）の後に空白を置いて書いたものか。`before` は
+/// `{` の前の字句を近い方から並べたもの。型の名前・`.`・角括弧と丸括弧の組を遡り、`->` に届けば
+/// 結果の型である。型に付けて書いた `{`（`-> Integer{x > 0}`）は古い形の篩の書き方なので含めない。
+pub(crate) fn brace_after_result<'a>(
+    open: &Token,
+    before: impl IntoIterator<Item = &'a Token>,
+) -> bool {
+    let mut before = before.into_iter().peekable();
+    if before
+        .peek()
+        .is_none_or(|last| last.span.end >= open.span.start)
+    {
+        return false;
+    }
+    let mut depth = 0_usize;
+    for t in before {
+        if matches!(t.kind, TokenKind::RBracket | TokenKind::RParen) {
+            depth = depth.saturating_add(1);
+        } else if matches!(t.kind, TokenKind::LBracket | TokenKind::LParen) {
+            let Some(outer) = depth.checked_sub(1) else {
+                return false;
+            };
+            depth = outer;
+        } else if depth == 0 && t.kind == TokenKind::Arrow {
+            return true;
+        } else if depth == 0
+            && !matches!(
+                t.kind,
+                TokenKind::UpperIdent | TokenKind::Dot | TokenKind::KwDie
+            )
+        {
+            return false;
         }
     }
     false

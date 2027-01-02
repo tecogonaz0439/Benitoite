@@ -148,6 +148,32 @@ end function
 hi
 ```
 
+Braces do not write refinement types either. Write the binder and the base type in parentheses after `refinement`, and the predicate after `where`.
+
+```benitoite error
+function needPositive(n: Integer{v | 0 < v}) -> Integer
+  return n
+end function
+
+function main() -> Unit
+  bind _ <- needPositive(1)
+end function
+```
+
+```diagnostic
+error[E0263]: refinement types are written `refinement(name: Type) where condition`
+```
+
+```benitoite check
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Integer
+  return n
+end function
+
+function main() -> Unit
+  bind _ <- needPositive(1)
+end function
+```
+
 ## C-style operators
 
 `==`, `!=`, `&&`, `||`, and `!` are not operators. Equality is `=`, inequality is `<>`, and the logical operators are the words `and`, `or`, `not`.
@@ -464,7 +490,7 @@ end function
 
 ## Keywords as names
 
-These 36 words are keywords: `and`, `bind`, `block`, `case`, `const`, `data`, `die`, `div`, `do`, `effect`, `else`, `end`, `false`, `function`, `handle`, `if`, `implement`, `import`, `lambda`, `lazy`, `match`, `mod`, `not`, `or`, `public`, `record`, `resume`, `return`, `shadow`, `then`, `trait`, `true`, `try`, `type`, `uses`, `with`. `record` is also accepted where a lowercase name is required, including parameters, argument labels, bindings, and value references. It still starts a record declaration at declaration position. Choose another name for the other keywords; that restriction also applies to argument labels, fields, import aliases, and names after a dot. `die` is accepted only as a failure action: `try value or die` or `try value or die(message)`. A standalone `die` expression is rejected. `Die`, `died`, and `dieLater` are ordinary identifiers.
+These 37 words are keywords: `and`, `bind`, `block`, `case`, `const`, `data`, `die`, `div`, `do`, `effect`, `else`, `end`, `false`, `function`, `handle`, `if`, `implement`, `import`, `lambda`, `lazy`, `match`, `mod`, `not`, `or`, `public`, `record`, `refinement`, `resume`, `return`, `shadow`, `then`, `trait`, `true`, `try`, `type`, `uses`, `with`. `record` is also accepted where a lowercase name is required, including parameters, argument labels, bindings, and value references. It still starts a record declaration at declaration position. Choose another name for the other keywords; that restriction also applies to argument labels, fields, import aliases, and names after a dot. `die` is accepted only as a failure action: `try value or die` or `try value or die(message)`. A standalone `die` expression is rejected. `Die`, `died`, and `dieLater` are ordinary identifiers.
 
 `fn`, `pub`, `impl`, and `mut` are ordinary names, not abbreviations for syntax. Write declarations with `function`, `public`, and `implement`, and anonymous functions with `lambda`. `for`, `while`, `loop`, `break`, `continue`, `switch`, `where`, `async`, `await`, `spawn`, and `select` are not reserved either. Use collection functions such as `List.map`, `List.fold`, and `List.forEach` for iteration, and APIs such as `Task.await`, `TaskGroup.spawn`, and `Task.race` for concurrency.
 
@@ -613,7 +639,7 @@ has digits
 When the destination type is decided later, such as a list element, an unannotated constant cannot be used as a pattern even if its value is a valid pattern. Give the constant the refined type:
 
 ```benitoite error
-type Pattern = String{p | String.isPattern(p)}
+type Pattern = refinement(p: String) where String.isPattern(p)
 const plain: String = "[0-9]+"
 function many(ps: List[Pattern]) -> Unit
   ()
@@ -628,7 +654,7 @@ error[E0482]: invalid regular expression pattern: cannot prove that the pattern 
 ```
 
 ```benitoite check
-type Pattern = String{p | String.isPattern(p)}
+type Pattern = refinement(p: String) where String.isPattern(p)
 const pattern: Pattern = "[0-9]+"
 function many(ps: List[Pattern]) -> Unit
   ()

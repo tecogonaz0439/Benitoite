@@ -1,0 +1,8 @@
+function Lib.Store.report  Lib/Store.bnt:8:17
+  declared: Console.Write
+  from the file's uses: Console.Write  Lib/Store.bnt:5:6
+
+  Console.Write
+    Lib/Store.bnt:9:3  Benitoite.Unofficial.IO.Console.writeLine  (operation of Console.Write)
+         9 |   Console.writeLine("report")
+           |   ^^^^^^^^^^^^^^^^^

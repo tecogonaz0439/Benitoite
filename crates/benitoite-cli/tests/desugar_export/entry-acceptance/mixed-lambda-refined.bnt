@@ -1,10 +1,10 @@
-function zeroE() -> Integer{v | v = 0}
+function zeroE() -> refinement(v: Integer) where v = 0
  return 0
 end function
-function apply(n: Integer, g: function(x: Integer{v | v < n}) -> Unit) -> Unit
+function apply(n: Integer, g: function(x: refinement(v: Integer) where v < n) -> Unit) -> Unit
  ()
 end function
-function need(n: Integer, k: Integer{v | v < n}) -> Unit
+function need(n: Integer, k: refinement(v: Integer) where v < n) -> Unit
  ()
 end function
 function main() -> Unit

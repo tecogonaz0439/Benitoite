@@ -1,0 +1,118 @@
+{
+  "complete": true,
+  "diagnostics": [
+    {
+      "code": "E0306",
+      "helps": [],
+      "kind": "check",
+      "message": "`second` is defined more than once",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 16,
+          "line": 7,
+          "offset": 109
+        },
+        "file": "main.bnt",
+        "label": "redefined here",
+        "start": {
+          "column": 10,
+          "line": 7,
+          "offset": 103
+        }
+      },
+      "secondary": [
+        {
+          "end": {
+            "column": 16,
+            "line": 3,
+            "offset": 55
+          },
+          "file": "main.bnt",
+          "label": "first defined here",
+          "start": {
+            "column": 10,
+            "line": 3,
+            "offset": 49
+          }
+        }
+      ],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [
+        "the diagnostics show the rewritten sources; choose another name or change the code first"
+      ],
+      "kind": "postCheckFailed",
+      "location": {
+        "end": {
+          "column": 15,
+          "line": 3,
+          "offset": 54
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 3,
+          "offset": 49
+        }
+      },
+      "message": "renaming `first` to `second` makes the workspace fail the check",
+      "position": "main.bnt:3:10",
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "first",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [],
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 15,
+          "line": 3,
+          "offset": 54
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 3,
+          "offset": 49
+        }
+      },
+      "module": null,
+      "name": "first",
+      "opaque": false,
+      "position": "main.bnt:3:10",
+      "qualifiedName": "first",
+      "signature": "function first() -> Integer",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

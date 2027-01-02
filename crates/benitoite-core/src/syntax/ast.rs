@@ -397,7 +397,7 @@ pub enum TypeExpr {
     Error(ErrorNode),
 }
 
-/// 篩を付けた型式 `基{束縛名 | 述語}`。`id` は型式全体のノード。
+/// 篩を付けた型式 `refinement(束縛名: 基) where 述語`。`id` は型式全体のノード。
 #[derive(Clone, PartialEq, Debug)]
 pub struct RefinedType {
     pub id: NodeId,

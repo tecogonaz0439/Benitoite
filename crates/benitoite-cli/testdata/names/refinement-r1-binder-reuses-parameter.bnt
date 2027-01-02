@@ -1,4 +1,4 @@
-function f(x: Integer{x | 0 < x}) -> Integer
+function f(x: refinement(x: Integer) where 0 < x) -> Integer
   return x
 end function
 

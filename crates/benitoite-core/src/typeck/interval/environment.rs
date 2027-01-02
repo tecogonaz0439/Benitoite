@@ -520,8 +520,8 @@ impl Environment {
                 held = held.saturating_sub(1);
             }
             self.head = tail;
+            // 基準の位置順に項目を複製したので、成功値の記録も同じ位置で参照できる。
             self.ranges = base.ranges;
-            self.forget_ranges();
             Ok(())
         })();
         budget.release(Lifetime::Temporary, held);

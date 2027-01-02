@@ -1,0 +1,101 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideHover",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "doc": "Doubles a size.",
+      "effects": [],
+      "expression": null,
+      "predicate": null,
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Doubles a size.",
+        "effects": [],
+        "file": "Lib/Geo.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 22,
+            "line": 7,
+            "offset": 94
+          },
+          "file": "Lib/Geo.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 7,
+            "offset": 89
+          }
+        },
+        "module": "Lib.Geo",
+        "name": "twice",
+        "opaque": false,
+        "position": "Lib/Geo.bnt:7:17",
+        "qualifiedName": "Lib.Geo.twice",
+        "signature": "public function twice(n: Integer) -> Integer",
+        "visibility": "public"
+      },
+      "type": "function(n: Integer) -> Integer",
+      "typeArguments": [],
+      "typeKnown": true,
+      "unknownKind": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:4:17",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Doubles a size.",
+      "effects": [],
+      "file": "Lib/Geo.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 22,
+          "line": 7,
+          "offset": 94
+        },
+        "file": "Lib/Geo.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 7,
+          "offset": 89
+        }
+      },
+      "module": "Lib.Geo",
+      "name": "twice",
+      "opaque": false,
+      "position": "Lib/Geo.bnt:7:17",
+      "qualifiedName": "Lib.Geo.twice",
+      "signature": "public function twice(n: Integer) -> Integer",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tools/broken.bnt",
+        "stage": "parse"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

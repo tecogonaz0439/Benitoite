@@ -1,0 +1,20 @@
+public data Shape
+  Circle(Integer)
+  Square(Integer)
+  Line
+end data
+
+public record Point
+  x: Integer
+  y: Integer
+end record
+
+@opaque
+public data Token
+  Word(String)
+  Mark
+end data
+
+public function token() -> Token
+  return Token.Mark
+end function

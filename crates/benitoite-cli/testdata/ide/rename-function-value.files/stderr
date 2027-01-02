@@ -1,0 +1,4 @@
+error(unrenamable): `n` cannot be renamed because it is part of a function contract
+  --> main.bnt:8:17
+  = note: the function is used as a value at main.bnt:13:22
+  = help: keep the parameter name; add `bind value <- n` at the start of the body

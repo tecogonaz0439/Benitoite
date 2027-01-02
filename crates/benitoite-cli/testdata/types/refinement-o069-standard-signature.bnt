@@ -1,5 +1,5 @@
 function main() -> Unit
-  bind g <- lambda(value: Integer{v | 0 < v}) -> Integer
+  bind g <- lambda(value: refinement(v: Integer) where 0 < v) -> Integer
     return value
   end lambda
   bind ys <- List.map(xs: [0, 1], f: g)

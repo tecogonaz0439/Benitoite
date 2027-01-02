@@ -1,0 +1,100 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideOutline",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declarations": [
+        {
+          "derivedFrom": null,
+          "doc": null,
+          "effects": [
+            "Assert.Check"
+          ],
+          "file": "tests/shapes_test.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 17,
+              "line": 4,
+              "offset": 41
+            },
+            "file": "tests/shapes_test.bnt",
+            "label": "",
+            "start": {
+              "column": 10,
+              "line": 4,
+              "offset": 34
+            }
+          },
+          "members": [],
+          "module": null,
+          "name": "circles",
+          "opaque": false,
+          "position": "tests/shapes_test.bnt:4:10",
+          "qualifiedName": "circles",
+          "signature": "function circles() -> Unit uses Assert.Check",
+          "visibility": "private"
+        },
+        {
+          "derivedFrom": null,
+          "doc": null,
+          "effects": [],
+          "file": "tests/shapes_test.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 16,
+              "line": 8,
+              "offset": 187
+            },
+            "file": "tests/shapes_test.bnt",
+            "label": "",
+            "start": {
+              "column": 10,
+              "line": 8,
+              "offset": 181
+            }
+          },
+          "members": [],
+          "module": null,
+          "name": "helper",
+          "opaque": false,
+          "position": "tests/shapes_test.bnt:8:10",
+          "qualifiedName": "helper",
+          "signature": "function helper() -> Boolean",
+          "visibility": "private"
+        }
+      ],
+      "doc": null,
+      "file": "tests/shapes_test.bnt",
+      "module": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

@@ -18,9 +18,9 @@ use crate::types::{EffectName, EffectSet, Ty, TyCon};
 
 /// E0519 の `data` の Scope の値。理由・番号・上限は人向けの注記でなくここから読む。
 fn scope_data(diagnostic: &Diagnostic) -> Option<&crate::diag::data::ScopeData> {
-    match diagnostic.data.as_ref() {
-        Some(crate::diag::data::DiagData::Scope(data)) => Some(data.as_ref()),
-        None => None,
+    match diagnostic.data.as_deref() {
+        Some(crate::diag::data::DiagData::Scope(data)) => Some(data),
+        Some(crate::diag::data::DiagData::MissingArms(_)) | None => None,
     }
 }
 
@@ -2313,7 +2313,7 @@ end function"#,
  return Scope.checkPathInAt(bases: bases, pattern: path, path: path)
 end function
 function sample(bases: Scope.PathBases, path: String) -> Unit
- bind checked: Result[Scope.PathIn["/a/**"]{p | false}, Scope.ScopeError] <- make(bases: bases, path: path)
+ bind checked: Result[refinement(p: Scope.PathIn["/a/**"]) where false, Scope.ScopeError] <- make(bases: bases, path: path)
  return ()
 end function"#,
             C::E0474,

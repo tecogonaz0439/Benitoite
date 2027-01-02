@@ -1,5 +1,5 @@
 import Benitoite.Reference
-type Month = Integer{v | 1 <= v and v <= 12}
+type Month = refinement(v: Integer) where 1 <= v and v <= 12
 // 束縛の後の注釈から T = Month を決める。行き先を直接の期待型に限らない。
 function sample() -> Unit uses State
   bind v <- Reference.new(3)

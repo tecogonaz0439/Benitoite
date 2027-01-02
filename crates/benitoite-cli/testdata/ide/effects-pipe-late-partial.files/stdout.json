@@ -1,0 +1,195 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideEffects",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declared": {
+        "bounds": [
+          {
+            "name": "Console.Write",
+            "scope": {
+              "kind": "all"
+            }
+          }
+        ],
+        "expanded": [
+          "Console.Write",
+          "Lib.Late.Num"
+        ],
+        "fileUses": []
+      },
+      "effects": [
+        {
+          "effect": "Console.Write",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": null,
+              "children": null,
+              "handledBy": null,
+              "kind": "call",
+              "location": {
+                "end": {
+                  "column": 42,
+                  "line": 18,
+                  "offset": 586
+                },
+                "file": "Lib/Late.bnt",
+                "label": "",
+                "start": {
+                  "column": 3,
+                  "line": 18,
+                  "offset": 547
+                }
+              },
+              "position": "Lib/Late.bnt:18:3"
+            }
+          ]
+        },
+        {
+          "effect": "Lib.Late.Num",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": "Gives one number.",
+                "effects": [
+                  "Lib.Late.Num"
+                ],
+                "file": "Lib/Late.bnt",
+                "kind": "operation",
+                "location": {
+                  "end": {
+                    "column": 15,
+                    "line": 6,
+                    "offset": 115
+                  },
+                  "file": "Lib/Late.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 12,
+                    "line": 6,
+                    "offset": 112
+                  }
+                },
+                "module": "Lib.Late",
+                "name": "num",
+                "opaque": false,
+                "position": "Lib/Late.bnt:6:12",
+                "qualifiedName": "Lib.Late.Num.num",
+                "signature": "function num() -> Integer",
+                "visibility": "public"
+              },
+              "children": null,
+              "handledBy": null,
+              "kind": "operation",
+              "location": {
+                "end": {
+                  "column": 41,
+                  "line": 18,
+                  "offset": 585
+                },
+                "file": "Lib/Late.bnt",
+                "label": "",
+                "start": {
+                  "column": 36,
+                  "line": 18,
+                  "offset": 580
+                }
+              },
+              "position": "Lib/Late.bnt:18:36"
+            }
+          ]
+        }
+      ],
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Pipes into a partial application of a returned function.",
+        "effects": [
+          "Console.Write",
+          "Lib.Late.Num"
+        ],
+        "file": "Lib/Late.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 25,
+            "line": 17,
+            "offset": 510
+          },
+          "file": "Lib/Late.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 17,
+            "offset": 502
+          }
+        },
+        "module": "Lib.Late",
+        "name": "latePipe",
+        "opaque": false,
+        "position": "Lib/Late.bnt:17:17",
+        "qualifiedName": "Lib.Late.latePipe",
+        "signature": "public function latePipe() -> Unit uses Console.Write, Num",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "Lib.Late.latePipe",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Pipes into a partial application of a returned function.",
+      "effects": [
+        "Console.Write",
+        "Lib.Late.Num"
+      ],
+      "file": "Lib/Late.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 25,
+          "line": 17,
+          "offset": 510
+        },
+        "file": "Lib/Late.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 17,
+          "offset": 502
+        }
+      },
+      "module": "Lib.Late",
+      "name": "latePipe",
+      "opaque": false,
+      "position": "Lib/Late.bnt:17:17",
+      "qualifiedName": "Lib.Late.latePipe",
+      "signature": "public function latePipe() -> Unit uses Console.Write, Num",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

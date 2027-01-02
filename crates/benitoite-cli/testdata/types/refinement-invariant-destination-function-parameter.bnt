@@ -5,10 +5,10 @@ function mkF[T](x: T) -> function(n: Integer) -> T
     return x
   end lambda
 end function
-function needSmall(k: Integer{v | v < 5}) -> Unit uses Console.Write
+function needSmall(k: refinement(v: Integer) where v < 5) -> Unit uses Console.Write
   Console.writeLine("small=${k}")
 end function
 function main() -> Unit uses Console.Write
-  bind f: function(n: Integer) -> Integer{v | v < n} <- mkF(x: 100)
+  bind f: function(n: Integer) -> refinement(v: Integer) where v < n <- mkF(x: 100)
   needSmall(k: f(n: 5))
 end function

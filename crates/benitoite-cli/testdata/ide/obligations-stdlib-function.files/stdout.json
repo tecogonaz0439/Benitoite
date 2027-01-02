@@ -1,0 +1,143 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0474",
+      "helps": [
+        {
+          "edits": [],
+          "message": "check the value at runtime with `Refinement.check` and handle the failure"
+        },
+        {
+          "edits": [],
+          "message": "state the needed fact in an annotation where the value is bound"
+        }
+      ],
+      "kind": "check",
+      "message": "the refinement condition is not satisfied",
+      "notes": [
+        "the destination requires `0 <= v`",
+        "required by argument `price` of `withTax`",
+        "known facts: `v = price - cut`, 2 that refer to call arguments or unnamed values",
+        "counterexample: v = -1, price = -9223372036854775808, cut = -9223372036854775807"
+      ],
+      "primary": {
+        "end": {
+          "column": 42,
+          "line": 4,
+          "offset": 118
+        },
+        "file": "Lib/Sale.bnt",
+        "label": "",
+        "start": {
+          "column": 31,
+          "line": 4,
+          "offset": 107
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideObligations",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 0,
+    "truncated": false
+  },
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": {
+    "unknownBodies": [
+      {
+        "reason": "noCheckedBody",
+        "symbol": {
+          "derivedFrom": null,
+          "doc": "Returns the list of `f` applied to each element.",
+          "effects": [
+            "E"
+          ],
+          "file": "Benitoite/List.bnt",
+          "kind": "function",
+          "location": {
+            "end": {
+              "column": 20,
+              "line": 70,
+              "offset": 2877
+            },
+            "file": "Benitoite/List.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 70,
+              "offset": 2874
+            }
+          },
+          "module": "Benitoite.List",
+          "name": "map",
+          "opaque": false,
+          "position": "Benitoite/List.bnt:70:17",
+          "qualifiedName": "Benitoite.List.map",
+          "signature": "public function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> refinement(r: List[U]) where List.length(r) = List.length(xs) uses E",
+          "visibility": "public"
+        }
+      }
+    ]
+  },
+  "target": {
+    "input": "List.map",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Returns the list of `f` applied to each element.",
+      "effects": [
+        "E"
+      ],
+      "file": "Benitoite/List.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 20,
+          "line": 70,
+          "offset": 2877
+        },
+        "file": "Benitoite/List.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 70,
+          "offset": 2874
+        }
+      },
+      "module": "Benitoite.List",
+      "name": "map",
+      "opaque": false,
+      "position": "Benitoite/List.bnt:70:17",
+      "qualifiedName": "Benitoite.List.map",
+      "signature": "public function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> refinement(r: List[U]) where List.length(r) = List.length(xs) uses E",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "typecheck"
+      },
+      {
+        "path": "tools/tight.bnt",
+        "stage": "parse"
+      },
+      {
+        "path": null,
+        "stage": "typecheck"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

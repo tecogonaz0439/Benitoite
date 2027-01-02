@@ -1,0 +1,61 @@
+{
+  "complete": false,
+  "diagnostics": [],
+  "kind": "ideDiagnostics",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "code": "E0101",
+      "entries": [
+        null
+      ],
+      "fileKey": "Lib/Big.bnt",
+      "helps": [],
+      "kind": "check",
+      "message": "cannot read file `Lib/Big.bnt`",
+      "notes": [
+        "the source file exceeds the size limit of 256 MiB",
+        "reported when `ide` read every module of the workspace"
+      ],
+      "primary": {
+        "end": {
+          "column": 1,
+          "line": 1,
+          "offset": 0
+        },
+        "file": "Lib/Big.bnt",
+        "label": "",
+        "start": {
+          "column": 1,
+          "line": 1,
+          "offset": 0
+        }
+      },
+      "relocatedFrom": "workspaceEntry",
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "parse",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": null,
+        "stage": "parse"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

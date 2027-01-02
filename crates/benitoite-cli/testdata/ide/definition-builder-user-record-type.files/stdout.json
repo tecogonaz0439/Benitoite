@@ -1,0 +1,105 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDefinition",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "readOnly": false,
+      "source": {
+        "elided": [],
+        "endLine": 3,
+        "lines": [
+          {
+            "line": 1,
+            "text": "record StringBuilder"
+          },
+          {
+            "line": 2,
+            "text": "  text: String"
+          },
+          {
+            "line": 3,
+            "text": "end record"
+          }
+        ],
+        "startLine": 1
+      },
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": null,
+        "file": "main.bnt",
+        "kind": "record",
+        "location": {
+          "end": {
+            "column": 21,
+            "line": 1,
+            "offset": 20
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 8,
+            "line": 1,
+            "offset": 7
+          }
+        },
+        "module": null,
+        "name": "StringBuilder",
+        "opaque": false,
+        "position": "main.bnt:1:8",
+        "qualifiedName": "StringBuilder",
+        "signature": "record StringBuilder\n  text: String\nend record",
+        "visibility": "private"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "StringBuilder",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "main.bnt",
+      "kind": "record",
+      "location": {
+        "end": {
+          "column": 21,
+          "line": 1,
+          "offset": 20
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 8,
+          "line": 1,
+          "offset": 7
+        }
+      },
+      "module": null,
+      "name": "StringBuilder",
+      "opaque": false,
+      "position": "main.bnt:1:8",
+      "qualifiedName": "StringBuilder",
+      "signature": "record StringBuilder\n  text: String\nend record",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [],
+      "kind": "publicRenamed",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 14,
+          "offset": 204
+        },
+        "file": "Lib/Geo.bnt",
+        "label": "",
+        "start": {
+          "column": 14,
+          "line": 14,
+          "offset": 200
+        }
+      },
+      "message": "renamed the `public` declaration `Lib.Geo.unit`; users outside the workspace are not checked",
+      "position": "Lib/Geo.bnt:14:14",
+      "related": [],
+      "severity": "warning"
+    }
+  ],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "one",
+          "before": "unit",
+          "end": 204,
+          "start": 200
+        }
+      ],
+      "file": "Lib/Geo.bnt",
+      "newSourceSha256": "975c42956f778013f2b4421806fb17bfaf0b4b1e4101257c1ac62fc7d4431d2b",
+      "sourceSha256": "9915bd90632a4e1c4eef7967acb217a50f3767d24275c416789477ea9dc363a6"
+    },
+    {
+      "edits": [
+        {
+          "after": "one",
+          "before": "unit",
+          "end": 446,
+          "start": 442
+        }
+      ],
+      "file": "main.bnt",
+      "newSourceSha256": "aa7dd56c9e74838ed0ca96f3095d3d0d83c93233e32e6ad9d02f0fb227ff523e",
+      "sourceSha256": "373d7e924bd5742de219b8f75dc92b422b7fb7f74a5744c7f137ab964d2d2f2d"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:01341c4b38258777d294ea680f22cae773e280c4cc43771e9225537c825628f9",
+    "publicRenamed": true,
+    "untouchedMentions": [],
+    "verification": {
+      "postCheck": "ok",
+      "preCheck": "ok",
+      "referencesPreserved": "ok"
+    }
+  },
+  "target": {
+    "input": "Lib.Geo.unit",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Geo.bnt",
+      "kind": "constant",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 14,
+          "offset": 204
+        },
+        "file": "Lib/Geo.bnt",
+        "label": "",
+        "start": {
+          "column": 14,
+          "line": 14,
+          "offset": 200
+        }
+      },
+      "module": "Lib.Geo",
+      "name": "unit",
+      "opaque": false,
+      "position": "Lib/Geo.bnt:14:14",
+      "qualifiedName": "Lib.Geo.unit",
+      "signature": "public const unit: Float",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

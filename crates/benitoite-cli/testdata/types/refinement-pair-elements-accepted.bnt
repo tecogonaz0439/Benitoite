@@ -1,0 +1,45 @@
+// spec: 01-06 Refinement types
+record Span
+  low: Integer
+  high: Integer
+end record
+
+type Ordered = refinement(p: Pair[Integer, Integer]) where Pair.first(p) <= Pair.second(p)
+type Rising = refinement(t: Triple[Integer, Integer, Integer]) where Triple.first(t) < Triple.second(t) and Triple.second(t) < Triple.third(t)
+type Counted = refinement(p: Pair[List[Integer], Integer]) where List.length(Pair.first(p)) = Pair.second(p)
+type Inside = refinement(p: Pair[Integer, Span]) where Span.low(Pair.second(p)) <= Pair.first(p) and Pair.first(p) <= Span.high(Pair.second(p))
+type Nested = refinement(p: Pair[Pair[Integer, Integer], Integer]) where Pair.first(Pair.first(p: p)) < Pair.second(p: p)
+type Narrow = refinement(p: Pair[Integer8, Integer8]) where Pair.first(p) < Pair.second(p)
+
+function gap(p: Ordered) -> refinement(g: Integer) where 0 <= g
+  match p with
+    case Pair(a, b) -> return b - a
+  end match
+end function
+
+function span(t: Rising) -> refinement(g: Integer) where 1 < g
+  match t with
+    case Triple(a, _, c) -> return c - a
+  end match
+end function
+
+function count(p: Counted) -> refinement(n: Integer) where 0 <= n
+  match p with
+    case Pair(_, n) -> return n
+  end match
+end function
+
+function ordered(a: Integer, b: refinement(v: Integer) where a <= v) -> Ordered
+  return Pair(a, b)
+end function
+
+function rising(a: Integer, b: refinement(v: Integer) where a < v, c: refinement(v: Integer) where b < v) -> Rising
+  return Triple(a, b, c)
+end function
+
+function main() -> Unit
+  bind p <- ordered(a: 1, b: 3)
+  bind g <- gap(p)
+  bind s <- span(rising(a: 1, b: 3, c: 5))
+  ()
+end function

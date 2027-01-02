@@ -1,0 +1,103 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0415",
+      "helps": [],
+      "kind": "check",
+      "message": "`main` has an invalid signature",
+      "notes": [
+        "`main` must return `Unit` or `Result[Unit, String]`"
+      ],
+      "primary": {
+        "end": {
+          "column": 14,
+          "line": 7,
+          "offset": 82
+        },
+        "file": "shop/tools/a.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 7,
+          "offset": 78
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideObligations",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "counterexample": null,
+      "enclosing": "Lib.Use.use",
+      "kind": "argument",
+      "known": [
+        "v = 5",
+        "1 that refer to call arguments or unnamed values"
+      ],
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 8,
+          "offset": 170
+        },
+        "file": "shop/Lib/Use.bnt",
+        "label": "",
+        "start": {
+          "column": 18,
+          "line": 8,
+          "offset": 159
+        }
+      },
+      "position": "shop/Lib/Use.bnt:8:18",
+      "requires": "0 <= v",
+      "variants": [
+        {
+          "entry": "shop/tools/a.bnt",
+          "verdict": "proved"
+        },
+        {
+          "entry": "shop/tools/b.bnt",
+          "verdict": "refuted"
+        }
+      ],
+      "verdict": "proved"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "shop/Lib/Use.bnt",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "shop/tools/a.bnt",
+        "stage": "typecheck"
+      },
+      {
+        "path": "shop/tools/b.bnt",
+        "stage": "typecheck"
+      },
+      {
+        "path": null,
+        "stage": "parse"
+      }
+    ],
+    "files": 3,
+    "root": "shop",
+    "skipped": []
+  }
+}

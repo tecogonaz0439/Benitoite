@@ -1,10 +1,10 @@
 // 06-03「Inter-token spacing」: 別名の値引数の宣言と適用の `(` は前に空白を置かない
-type Bounded(n:Integer)=Integer{i|0<=i and i<n}
-type Box[T](lo:Integer,hi:Integer)=List[T]{xs|lo<=List.length(xs) and List.length(xs)<=hi}
+type Bounded(n:Integer)=refinement(i: Integer) where 0<=i and i<n
+type Box[T](lo:Integer,hi:Integer)=refinement(xs: List[T]) where lo<=List.length(xs) and List.length(xs)<=hi
 type Wide(
  lo:Integer,
  hi:Integer
-)=Integer{v|lo<=v and v<=hi}
+)=refinement(v: Integer) where lo<=v and v<=hi
 function pick[T](xs:List[T],i:Bounded( List.length(xs) ))->T
  bind w:Box[T](lo:1,hi:List.length(xs))<-xs
  bind v:Wide(lo:0,

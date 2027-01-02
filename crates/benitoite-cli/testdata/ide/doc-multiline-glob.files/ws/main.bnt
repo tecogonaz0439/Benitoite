@@ -1,0 +1,8 @@
+import Lib.Geo
+
+function main() -> Unit
+  bind a <- Geo.twice(n: 3)
+  bind s <- Geo.Sq(2)
+  bind d <- Geo.Area.area(x: s)
+  bind e <- a + d
+end function

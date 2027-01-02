@@ -1,8 +1,8 @@
 import Benitoite.Unofficial.Refinement
-type Digits = String{s | String.matches(text: s, pattern: "[0-9]+")}
-type Hex = String{s | String.matches(text: s, pattern: "[0-9a-f]+")}
-type Sha256Hex = String{s | String.matches(text: s, pattern: "[0-9a-f]{64}")}
-type Pattern = String{p | String.isPattern(p)}
+type Digits = refinement(s: String) where String.matches(text: s, pattern: "[0-9]+")
+type Hex = refinement(s: String) where String.matches(text: s, pattern: "[0-9a-f]+")
+type Sha256Hex = refinement(s: String) where String.matches(text: s, pattern: "[0-9a-f]{64}")
+type Pattern = refinement(p: String) where String.isPattern(p)
 
 const digit: String = "[0-9]"
 const digits: String = digit + "+"
@@ -12,11 +12,11 @@ function asDigits(text: String) -> Option[Digits]
   return if String.matches(text: text, pattern: digits) then Option.Some(text) else Option.None end if
 end function
 
-function viaConstantType(text: String{s | String.matches(text: s, pattern: digits)}) -> Digits
+function viaConstantType(text: refinement(s: String) where String.matches(text: s, pattern: digits)) -> Digits
   return text
 end function
 
-function keep(pattern: Pattern, text: String{s | String.matches(text: s, pattern: pattern)}) -> String{s | String.matches(text: s, pattern: pattern)}
+function keep(pattern: Pattern, text: refinement(s: String) where String.matches(text: s, pattern: pattern)) -> refinement(s: String) where String.matches(text: s, pattern: pattern)
   return text
 end function
 
@@ -91,11 +91,11 @@ function branchTransfer(t: String, fallback: Hex) -> Hex
   return if String.matches(text: t, pattern: digits) then asHex(t) else fallback end if
 end function
 
-function shaChars(h: Sha256Hex) -> String{s | String.characterCount(s) <= 64}
+function shaChars(h: Sha256Hex) -> refinement(s: String) where String.characterCount(s) <= 64
   return h
 end function
 
-function hexBytes(h: Sha256Hex) -> String{s | String.byteLength(s) = 64}
+function hexBytes(h: Sha256Hex) -> refinement(s: String) where String.byteLength(s) = 64
   return h
 end function
 

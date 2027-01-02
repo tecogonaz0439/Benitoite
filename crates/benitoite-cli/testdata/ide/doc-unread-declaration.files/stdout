@@ -1,0 +1,7 @@
+builtinFunction Benitoite.Unofficial.Regex.compile  (public, Benitoite/Regex.bnt:6:17)
+  public function compile(source: String) -> Result[Pattern, String]
+  Builds a regular expression. Returns the reason as `Result.Error` when the syntax is wrong.
+
+function Benitoite.Unofficial.Regex.split  (public, Benitoite/Regex.bnt:51:17)
+  public function split(pattern: Pattern, text: String) -> List[String]
+  Splits `text` at each match.

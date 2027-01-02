@@ -37,6 +37,8 @@ pub mod hoist;
 pub mod proof_steps;
 #[path = "pipeline/source_location.rs"]
 pub mod source_location;
+#[path = "pipeline/stage.rs"]
+pub mod stage;
 
 /// 検査・脱糖・コンパイルの段を動かすスレッドのスタックの大きさ（64 MiB。02-01「Function calls and the language implementation stack」）。
 pub const STAGE_STACK_BYTES: usize = 64 * 1024 * 1024;
@@ -62,6 +64,12 @@ pub struct CheckRequest<'a> {
     pub external_checker: Option<&'a dyn ExternalChecker>,
     /// 検査のプロファイラの時計（設計書 02-05「Check profiling」）。`None` なら時計を読まない
     pub clock: Option<&'a dyn check_profile::CheckClock>,
+    /// コードの探索の検査（`benitoite ide`）か。真なら、誤りで止まった段までの表を
+    /// `CheckResult::ide` に残す。`check`・`run`・`test` は偽にし、表を作る費用を払わない
+    pub ide: bool,
+    /// 外部の関数の照合を省くか。真なら、外部の関数があっても照合器を求めない。
+    /// 照合を行わないことを明示した読み取りの検査だけが使う
+    pub skip_external_check: bool,
 }
 
 impl<'a> CheckRequest<'a> {
@@ -81,6 +89,8 @@ impl<'a> CheckRequest<'a> {
             capture_config: false,
             external_checker: None,
             clock: None,
+            ide: false,
+            skip_external_check: false,
         }
     }
 }
@@ -291,6 +301,39 @@ pub struct CheckResult {
     pub limits: Option<ExecutionLimits>,
     /// 空の集計と、型検査に届かなかったか会計を構築できなかった検査を区別する。
     pub typecheck_started: bool,
+    /// コードの探索の検査（`CheckRequest::ide`）のときだけ `Some`。誤りの有無によらず、
+    /// 進んだ段までの表を持つ。`program` の意味は変えない（誤りの無いプログラムだけが脱糖に進む）
+    pub ide: Option<Box<IdeStages>>,
+}
+
+/// コードの探索の検査が、誤りで止まった段までに得た表（設計書 02-01「Stage progression when errors are found」）。
+/// 誤りの無い検査では、表は `CheckResult::program` にあり、ここには段だけを残す。
+#[derive(Debug)]
+pub struct IdeStages {
+    /// 検査が進んだ最後の段
+    pub stage: crate::ide::Stage,
+    /// 依存のハッシュの照合に失敗したので、入口の `import` を読まなかったか
+    pub imports_skipped_for_hashes: bool,
+    /// 入口の依存のうち読み込みに失敗した別名。この別名で始まる `import` は読まれない
+    pub failed_dependency_aliases: std::collections::BTreeSet<String>,
+    /// 依存のパッケージのファイル（設定のファイルとモジュールのファイル）のモジュールの ID → そのパッケージ。
+    /// 依存のファイルの鍵を作るために読み込みの値を写す
+    pub dependency_files: std::collections::BTreeMap<ModuleId, crate::modules::DependencyPackage>,
+    /// 展開の前の索引。名前解決まで進んだときだけ `Some`（名前解決の誤りで止まったときも作る）
+    pub index: Option<crate::ide::index::PreExpansionIndex>,
+    /// 誤りがあったときの表。誤りが無ければ `None`（表は `CheckResult::program` にある）
+    pub partial: Option<PartialProgram>,
+}
+
+/// 誤りで止まった検査の表。構文の誤りから回復した AST を含む。
+/// 名前解決まで進まなければ `resolved` は `None`、型検査まで進まなければ `types` は `None`。
+#[derive(Debug)]
+pub struct PartialProgram {
+    pub modules: ModuleTable,
+    pub asts: Vec<Module>,
+    pub comments: Vec<Vec<Comment>>,
+    pub resolved: Option<ResolveOutput>,
+    pub types: Option<TypeckOutput>,
 }
 
 impl CheckResult {
@@ -371,6 +414,7 @@ fn check_with_optional_externals(
             proof_steps: Default::default(),
             limits: None,
             typecheck_started: false,
+            ide: None,
         };
     }
     check_with_source_origin(
@@ -383,6 +427,8 @@ fn check_with_optional_externals(
             proof_attempts: false,
             capture_config: false,
             clock: None,
+            ide: false,
+            skip_external_check: false,
         },
         None,
         StdlibBodies::All,
@@ -446,44 +492,12 @@ pub fn check_with_details(
     origin: Option<source_location::DocOrigin<'_>>,
     bodies: StdlibBodies,
 ) -> (CheckResult, CheckDetails) {
+    // 詳細は呼び手が持ち、スレッドの戻り値に含めない。
     let mut details = CheckDetails::default();
-    let result = match on_large_stack(|| {
-        crate::diag::panic::catch(|| {
-            check_stages_counted(entry, fs, request, &mut details, origin, bodies)
-        })
-    }) {
-        Ok(Ok(result)) => result,
-        Ok(Err(panic)) => CheckResult {
-            sources: Arc::new(SourceTable::new()),
-            entry: None,
-            diagnostics: vec![internal_diagnostic(
-                "check",
-                &panic.message,
-                Some(&panic),
-                FaultThread::Stage,
-            )],
-            interval_analysis: Default::default(),
-            proof_steps: Default::default(),
-            limits: None,
-            typecheck_started: false,
-            program: None,
-        },
-        Err(error) => CheckResult {
-            sources: Arc::new(SourceTable::new()),
-            entry: None,
-            diagnostics: vec![internal_diagnostic(
-                "check",
-                &error.to_string(),
-                None,
-                FaultThread::Stage,
-            )],
-            interval_analysis: Default::default(),
-            proof_steps: Default::default(),
-            limits: None,
-            typecheck_started: false,
-            program: None,
-        },
-    };
+    let result = with_stage_stack(|stack| {
+        stage::check_into(stack, entry, fs, request, &mut details, origin, bodies)
+    })
+    .unwrap_or_else(|error| stage::check_failure(&error.to_string(), None));
     (result, details)
 }
 
@@ -588,15 +602,7 @@ pub fn check_text_with_externals(
 
 /// 脱糖してコア IR を作る（設計書 02-06「Desugaring」）。`STAGE_STACK_BYTES` のスタックを持つスレッドで行う。
 pub fn desugar_checked(checked: &CheckedProgram) -> Result<CoreProgram, InternalError> {
-    on_large_stack(|| {
-        crate::ir::desugar::desugar(
-            &checked.modules,
-            &checked.asts,
-            &checked.resolved,
-            &checked.types,
-        )
-    })
-    .map_err(|error| InternalError {
+    with_stage_stack(|stack| stage::desugar(stack, checked)).map_err(|error| InternalError {
         stage: "desugar",
         message: error.to_string(),
     })?
@@ -613,29 +619,20 @@ pub fn compile(
     sources: Arc<SourceTable>,
     narrowed: &std::collections::HashSet<Span>,
 ) -> Result<CompiledProgram, CompileError> {
-    on_large_stack(|| {
-        let lower =
-            crate::ir::decision::lower_program_with(core, narrowed).map_err(
-                |error| match error {
-                    crate::ir::decision::LowerError::Limit(diags) => CompileError::Limit(diags),
-                    crate::ir::decision::LowerError::Internal(error) => {
-                        CompileError::Internal(error)
-                    }
-                },
-            )?;
-        crate::bytecode::codegen::codegen(&lower, sources).map_err(|error| match error {
-            crate::bytecode::codegen::CodegenError::Limit(diags) => CompileError::Limit(diags),
-            crate::bytecode::codegen::CodegenError::Internal(error) => {
-                CompileError::Internal(error)
-            }
-        })
-    })
-    .map_err(|error| {
+    with_stage_stack(|stack| stage::compile(stack, core, sources, narrowed)).map_err(|error| {
         CompileError::Internal(InternalError {
             stage: "codegen",
             message: error.to_string(),
         })
     })?
+}
+
+/// `STAGE_STACK_BYTES` の段スレッドを作り、その中でだけ使える証人を渡す。
+/// 検査とコンパイルを続けて行うときは、同じ証人で [`stage`] の各関数を呼ぶ。
+pub fn with_stage_stack<T: Send>(
+    f: impl for<'a> FnOnce(&stage::StageStack<'a>) -> T + Send,
+) -> std::io::Result<T> {
+    on_large_stack(|| f(&stage::StageStack::new_on_stage_thread()))
 }
 
 // 借用したファイルシステムも段に渡せるよう scoped thread を使う（設計書 02-01「Function calls and the language implementation stack」）。
@@ -663,6 +660,20 @@ pub fn check_stages(entry: &EntrySpec, fs: &dyn ModuleFs, opts: CheckOptions) ->
     )
 }
 
+// 依存のパッケージのファイルごとに、そのパッケージを引く表（コードの探索の検査だけが作る）。
+// 依存の設定のファイルは自身の ID で、依存のモジュールのファイルは持ち主の設定のファイルの ID で引く。
+fn ide_dependency_files(
+    loaded: &crate::modules::LoadOutput,
+) -> std::collections::BTreeMap<ModuleId, crate::modules::DependencyPackage> {
+    let mut files = loaded.dependency_packages.clone();
+    for (module, owner) in &loaded.limits.dependency_owners {
+        if let Some(package) = loaded.dependency_packages.get(owner) {
+            files.insert(*module, package.clone());
+        }
+    }
+    files
+}
+
 fn check_stages_counted(
     entry: &EntrySpec,
     fs: &dyn ModuleFs,
@@ -678,6 +689,8 @@ fn check_stages_counted(
         capture_config,
         external_checker,
         clock,
+        ide,
+        skip_external_check,
     } = request;
     // 時計を渡したときだけ、段と本体の境で時計を読む（設計書 02-05「Check profiling」）。
     let check_timer = clock.map(check_profile::CheckTimer::new);
@@ -695,6 +708,13 @@ fn check_stages_counted(
         timer.stage(check_profile::CheckStage::Load, started);
     }
     details.config_snapshot = loaded.config_snapshot.take();
+    let imports_skipped_for_hashes = loaded.imports_skipped_for_hashes;
+    let mut failed_dependency_aliases = std::mem::take(&mut loaded.failed_dependency_aliases);
+    let mut dependency_files = if ide {
+        ide_dependency_files(&loaded)
+    } else {
+        std::collections::BTreeMap::new()
+    };
     let hidden_warnings: std::collections::BTreeSet<_> = loaded
         .modules
         .iter()
@@ -720,8 +740,16 @@ fn check_stages_counted(
         limits: None,
         typecheck_started: false,
         program: None,
+        ide: None,
     };
     append_stage(&mut result, loaded.diagnostics, &hidden_warnings);
+    // 段ごとに誤りで止まったときの表を、コードの探索の検査だけが受け取る。
+    let mut stopped: Option<(
+        crate::ide::Stage,
+        Option<ResolveOutput>,
+        Option<TypeckOutput>,
+    )> = None;
+    let mut index = None;
     if !result.diagnostics.iter().any(Diagnostic::is_error) {
         // 読み込みの誤りがあると設定表が不完全なため、成功時だけ選ぶ。
         // （設計書 02-01「Stage progression when errors are found」、02-05「Decision limits and steps accounting」）。
@@ -729,8 +757,19 @@ fn check_stages_counted(
         result.limits = Some(execution);
 
         let started = timer.map(check_profile::CheckTimer::now);
-        let mut resolved =
-            crate::resolve::resolve(&loaded.modules, &loaded.asts, &result.sources, &mut ids);
+        // コードの探索の検査だけが段ごとの参照の表を作る。表は名前解決の出力から取り出して索引に移すので、
+        // 後の段と `program` の名前解決の出力は既定の道と同じになる。
+        let mut resolved = if ide {
+            crate::resolve::resolve_for_ide(
+                &loaded.modules,
+                &loaded.asts,
+                &result.sources,
+                &mut ids,
+            )
+        } else {
+            crate::resolve::resolve(&loaded.modules, &loaded.asts, &result.sources, &mut ids)
+        };
+        let segment_refs = resolved.segment_refs.take().unwrap_or_default();
         append_stage(
             &mut result,
             std::mem::take(&mut resolved.diagnostics),
@@ -740,7 +779,22 @@ fn check_stages_counted(
         if let (Some(timer), Some(started)) = (timer, started) {
             timer.stage(check_profile::CheckStage::Resolve, started);
         }
-        if !result.diagnostics.iter().any(Diagnostic::is_error) {
+        // 展開の前の索引は、コードの探索の検査だけが作る（`check`・`run`・`test` は費用を払わない）。
+        // 名前解決の誤りで止まるときも作り、解決できた名前を位置で引けるようにする。
+        if ide {
+            index = Some(crate::ide::index::PreExpansionIndex::before_expansion(
+                &ids,
+                &loaded.asts,
+                &resolved,
+                segment_refs,
+            ));
+        }
+        if result.diagnostics.iter().any(Diagnostic::is_error) {
+            // 既定の道では名前解決の出力をこの区画の終わりで捨て、生存期間とメモリを変えない。
+            if ide {
+                stopped = Some((crate::ide::Stage::Resolve, Some(resolved), None));
+            }
+        } else {
             let started = timer.map(check_profile::CheckTimer::now);
             let diagnostics = source_location::expand(
                 &loaded.modules,
@@ -766,6 +820,7 @@ fn check_stages_counted(
                 crate::typeck::ProofCheckOptions {
                     limits: &proof_limits,
                     record_attempts: proof_attempts,
+                    ide,
                     timer,
                 },
             );
@@ -799,7 +854,16 @@ fn check_stages_counted(
                     FaultThread::Stage,
                 )),
             }
-            if !result.diagnostics.iter().any(Diagnostic::is_error)
+            // 型検査の誤りで止まった表は、外部の関数の照合より前の状態で残す。
+            let typecheck_failed = result.diagnostics.iter().any(Diagnostic::is_error);
+            // コードの探索の検査は、型検査と義務の要約が済んだら、展開の後の本体を捨てる。名前と位置は展開の
+            // 前の索引から引き、型の表はノードの番号で引くので、展開の後の本体は答えに使わない。外部の関数の
+            // 照合は宣言の頭だけを読む。宣言の頭とドキュメントコメントは展開が書き換えないので残す
+            if ide {
+                crate::ide::index::drop_bodies(&mut loaded.asts);
+            }
+            if !typecheck_failed
+                && !skip_external_check
                 && resolved.externals.iter().next().is_some()
             {
                 if let Some(checker) = external_checker {
@@ -828,15 +892,47 @@ fn check_stages_counted(
                 }
             }
             if !result.diagnostics.iter().any(Diagnostic::is_error) {
+                // 止まった段の表を後で取り出す道と同じ値を、取り出して渡す。
                 result.program = Some(CheckedProgram {
-                    modules: loaded.modules,
-                    asts: loaded.asts,
-                    comments: loaded.comments,
+                    modules: std::mem::take(&mut loaded.modules),
+                    asts: std::mem::take(&mut loaded.asts),
+                    comments: std::mem::take(&mut loaded.comments),
                     resolved,
                     types,
                 });
+                if ide {
+                    result.ide = Some(Box::new(IdeStages {
+                        stage: crate::ide::Stage::Checked,
+                        imports_skipped_for_hashes,
+                        failed_dependency_aliases: std::mem::take(&mut failed_dependency_aliases),
+                        dependency_files: std::mem::take(&mut dependency_files),
+                        index: index.take(),
+                        partial: None,
+                    }));
+                }
+            } else if ide {
+                // 外部の関数の照合の誤りも、型検査の表で答える（照合は表を変えない）。
+                stopped = Some((crate::ide::Stage::Typecheck, Some(resolved), Some(types)));
             }
         }
+    } else if ide {
+        stopped = Some((crate::ide::Stage::Parse, None, None));
+    }
+    if ide && let Some((stage, resolved, types)) = stopped {
+        result.ide = Some(Box::new(IdeStages {
+            stage,
+            imports_skipped_for_hashes,
+            failed_dependency_aliases,
+            dependency_files,
+            index,
+            partial: Some(PartialProgram {
+                modules: loaded.modules,
+                asts: loaded.asts,
+                comments: loaded.comments,
+                resolved,
+                types,
+            }),
+        }));
     }
     if let Some(timer) = check_timer {
         let (stages, wall_nanos, _) = timer.finish();
@@ -856,7 +952,21 @@ fn check_stages_counted(
             }
         }
         if result.error_count() > 0 {
-            result.program = None;
+            let denied = result.program.take();
+            // 警告を誤りにして `program` を捨てるときは、コードの探索の検査の表を止まった段の表へ移し、
+            // `program` と段を食い違わせない。全ての段を通ったが誤りがあるので、段は型検査とする。
+            if let (Some(program), Some(stages)) = (denied, result.ide.as_deref_mut())
+                && stages.partial.is_none()
+            {
+                stages.stage = crate::ide::Stage::Typecheck;
+                stages.partial = Some(PartialProgram {
+                    modules: program.modules,
+                    asts: program.asts,
+                    comments: program.comments,
+                    resolved: Some(program.resolved),
+                    types: Some(program.types),
+                });
+            }
         }
     }
     result
@@ -1383,22 +1493,22 @@ end function
 "#;
         let local = br#"@proofSteps(5000)
 function annotated() -> Unit
-  bind f <- lambda() -> Integer{v | v > 0}
+  bind f <- lambda() -> refinement(v: Integer) where v > 0
     return 3
   end lambda
   ()
 end function
 "#;
-        let dependency = r#"public function need(n: Integer{v | v > 0}) -> Unit
+        let dependency = r#"public function need(n: refinement(v: Integer) where v > 0) -> Unit
 end function
 public function own() -> Unit
   need(n: 4)
 end function
 "#;
         let first_body = format!(
-            "{dependency}const limit: Integer{{v | v > 0}} = 5\n\
-             trait Check[T]\n  function positive(x: T) -> Integer{{v | v > 0}}\nend trait\n\
-             implement Check[Unit]\n  function positive(x: Unit) -> Integer{{v | v > 0}}\n    return 6\n  end function\nend implement\n"
+            "{dependency}const limit: refinement(v: Integer) where v > 0 end refinement = 5\n\
+             trait Check[T]\n  function positive(x: T) -> refinement(v: Integer) where v > 0\nend trait\n\
+             implement Check[Unit]\n  function positive(x: Unit) -> refinement(v: Integer) where v > 0\n    return 6\n  end function\nend implement\n"
         );
         let dep_config = format!(
             "language \"{}\"\npackage Kit\nend package\n",
@@ -1480,6 +1590,8 @@ end function
                     proof_attempts: false,
                     capture_config: false,
                     clock: None,
+                    ide: false,
+                    skip_external_check: false,
                 },
                 None,
                 StdlibBodies::All,
@@ -1925,7 +2037,7 @@ end implement
             // 篩付きの生成器と縮小器は `Refinement.check` と非公開の補助を推移的に呼ぶ。
             ReachableRow {
                 name: "Property.stringOfLength",
-                source: "import Benitoite.Unofficial.IO.Console\nimport Benitoite.Unofficial.Refinement\nimport Benitoite.Unofficial.Test.Property\nfunction main() -> Unit uses Console.Write\n bind narrow: function(value: Integer) -> Result[Integer{x | 0 <= x}, Refinement.CheckError] <- lambda(value: Integer) -> Result[Integer{x | 0 <= x}, Refinement.CheckError]\n  return Refinement.check(value: value)\n end lambda\n bind widen: function(value: Integer{x | 0 <= x}) -> Integer <- lambda(value: Integer{x | 0 <= x}) -> Integer\n  return value\n end lambda\n bind shrinker <- Property.refineShrinker(base: Property.shrinkInteger(), narrow: narrow, widen: widen)\n match Property.stringOfLength(minimum: 1, maximum: 3) with\n  case Result.Ok(_) -> Console.writeLine(\"generator\")\n  case Result.Error(message) -> Console.writeLine(message)\n end match\nend function\n",
+                source: "import Benitoite.Unofficial.IO.Console\nimport Benitoite.Unofficial.Refinement\nimport Benitoite.Unofficial.Test.Property\nfunction main() -> Unit uses Console.Write\n bind narrow: function(value: Integer) -> Result[refinement(x: Integer) where 0 <= x, Refinement.CheckError] <- lambda(value: Integer) -> Result[refinement(x: Integer) where 0 <= x, Refinement.CheckError]\n  return Refinement.check(value: value)\n end lambda\n bind widen: function(value: refinement(x: Integer) where 0 <= x) -> Integer <- lambda(value: refinement(x: Integer) where 0 <= x) -> Integer\n  return value\n end lambda\n bind shrinker <- Property.refineShrinker(base: Property.shrinkInteger(), narrow: narrow, widen: widen)\n match Property.stringOfLength(minimum: 1, maximum: 3) with\n  case Result.Ok(_) -> Console.writeLine(\"generator\")\n  case Result.Error(message) -> Console.writeLine(message)\n end match\nend function\n",
                 reached: &[
                     ("Property", "stringOfLength"),
                     ("Property", "listOfLength"),

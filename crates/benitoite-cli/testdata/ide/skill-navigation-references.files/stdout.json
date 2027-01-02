@@ -1,0 +1,88 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideReferences",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "enclosing": "Lib.Price.total",
+      "entries": [
+        "main.bnt",
+        null
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 86,
+          "line": 10,
+          "offset": 513
+        },
+        "file": "Lib/Price.bnt",
+        "label": "",
+        "start": {
+          "column": 79,
+          "line": 10,
+          "offset": 506
+        }
+      },
+      "position": "Lib/Price.bnt:10:79",
+      "role": "call"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "Lib.Price.withTax",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Adds tax to a price. `rate` is a percentage.",
+      "effects": [],
+      "file": "Lib/Price.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 24,
+          "line": 4,
+          "offset": 97
+        },
+        "file": "Lib/Price.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 4,
+          "offset": 90
+        }
+      },
+      "module": "Lib.Price",
+      "name": "withTax",
+      "opaque": false,
+      "position": "Lib/Price.bnt:4:17",
+      "qualifiedName": "Lib.Price.withTax",
+      "signature": "public function withTax(price: refinement(v: Integer) where 0 <= v, rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

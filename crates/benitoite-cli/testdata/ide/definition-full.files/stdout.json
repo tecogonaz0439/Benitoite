@@ -1,0 +1,277 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDefinition",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "readOnly": false,
+      "source": {
+        "elided": [],
+        "endLine": 46,
+        "lines": [
+          {
+            "line": 1,
+            "text": "function long() -> Integer"
+          },
+          {
+            "line": 2,
+            "text": "  bind v1 <- 1"
+          },
+          {
+            "line": 3,
+            "text": "  bind v2 <- 2"
+          },
+          {
+            "line": 4,
+            "text": "  bind v3 <- 3"
+          },
+          {
+            "line": 5,
+            "text": "  bind v4 <- 4"
+          },
+          {
+            "line": 6,
+            "text": "  bind v5 <- 5"
+          },
+          {
+            "line": 7,
+            "text": "  bind v6 <- 6"
+          },
+          {
+            "line": 8,
+            "text": "  bind v7 <- 7"
+          },
+          {
+            "line": 9,
+            "text": "  bind v8 <- 8"
+          },
+          {
+            "line": 10,
+            "text": "  bind v9 <- 9"
+          },
+          {
+            "line": 11,
+            "text": "  bind v10 <- 10"
+          },
+          {
+            "line": 12,
+            "text": "  bind v11 <- 11"
+          },
+          {
+            "line": 13,
+            "text": "  bind v12 <- 12"
+          },
+          {
+            "line": 14,
+            "text": "  bind v13 <- 13"
+          },
+          {
+            "line": 15,
+            "text": "  bind v14 <- 14"
+          },
+          {
+            "line": 16,
+            "text": "  bind v15 <- 15"
+          },
+          {
+            "line": 17,
+            "text": "  bind v16 <- 16"
+          },
+          {
+            "line": 18,
+            "text": "  bind v17 <- 17"
+          },
+          {
+            "line": 19,
+            "text": "  bind v18 <- 18"
+          },
+          {
+            "line": 20,
+            "text": "  bind v19 <- 19"
+          },
+          {
+            "line": 21,
+            "text": "  bind v20 <- 20"
+          },
+          {
+            "line": 22,
+            "text": "  bind v21 <- 21"
+          },
+          {
+            "line": 23,
+            "text": "  bind v22 <- 22"
+          },
+          {
+            "line": 24,
+            "text": "  bind v23 <- 23"
+          },
+          {
+            "line": 25,
+            "text": "  bind v24 <- 24"
+          },
+          {
+            "line": 26,
+            "text": "  bind v25 <- 25"
+          },
+          {
+            "line": 27,
+            "text": "  bind v26 <- 26"
+          },
+          {
+            "line": 28,
+            "text": "  bind v27 <- 27"
+          },
+          {
+            "line": 29,
+            "text": "  bind v28 <- 28"
+          },
+          {
+            "line": 30,
+            "text": "  bind v29 <- 29"
+          },
+          {
+            "line": 31,
+            "text": "  bind v30 <- 30"
+          },
+          {
+            "line": 32,
+            "text": "  bind v31 <- 31"
+          },
+          {
+            "line": 33,
+            "text": "  bind v32 <- 32"
+          },
+          {
+            "line": 34,
+            "text": "  bind v33 <- 33"
+          },
+          {
+            "line": 35,
+            "text": "  bind v34 <- 34"
+          },
+          {
+            "line": 36,
+            "text": "  bind v35 <- 35"
+          },
+          {
+            "line": 37,
+            "text": "  bind v36 <- 36"
+          },
+          {
+            "line": 38,
+            "text": "  bind v37 <- 37"
+          },
+          {
+            "line": 39,
+            "text": "  bind v38 <- 38"
+          },
+          {
+            "line": 40,
+            "text": "  bind v39 <- 39"
+          },
+          {
+            "line": 41,
+            "text": "  bind v40 <- 40"
+          },
+          {
+            "line": 42,
+            "text": "  bind v41 <- 41"
+          },
+          {
+            "line": 43,
+            "text": "  bind v42 <- 42"
+          },
+          {
+            "line": 44,
+            "text": "  bind v43 <- 43"
+          },
+          {
+            "line": 45,
+            "text": "  return v43"
+          },
+          {
+            "line": 46,
+            "text": "end function"
+          }
+        ],
+        "startLine": 1
+      },
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [],
+        "file": "main.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 14,
+            "line": 1,
+            "offset": 13
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 1,
+            "offset": 9
+          }
+        },
+        "module": null,
+        "name": "long",
+        "opaque": false,
+        "position": "main.bnt:1:10",
+        "qualifiedName": "long",
+        "signature": "function long() -> Integer",
+        "visibility": "private"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:1:10",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [],
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 14,
+          "line": 1,
+          "offset": 13
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 1,
+          "offset": 9
+        }
+      },
+      "module": null,
+      "name": "long",
+      "opaque": false,
+      "position": "main.bnt:1:10",
+      "qualifiedName": "long",
+      "signature": "function long() -> Integer",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

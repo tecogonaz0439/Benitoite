@@ -300,10 +300,10 @@ import Benitoite.Unofficial.Json
 import Benitoite.Unofficial.Json.Codec
 import Benitoite.Unofficial.Refinement
 record Span
-  low: Integer{l | 0 <= l}
-  high: Integer{h | low <= h}
+  low: refinement(l: Integer) where 0 <= l
+  high: refinement(h: Integer) where low <= h
 end record
-type Window = Span{s | Span.high(s) - Span.low(s) <= 10}
+type Window = refinement(s: Span) where Span.high(s) - Span.low(s) <= 10
 record SpanRaw
   low: Integer
   high: Integer
@@ -324,13 +324,13 @@ function decodeWindow(value: Json.Value) -> Result[Window, Codec.ConversionError
   return match raw with
     case Result.Error(error) -> windowError(error)
     case Result.Ok(r) ->
-      bind lowResult: Result[Integer{l | 0 <= l}, Refinement.CheckError] <- Refinement.check(value: SpanRaw.low(r))
+      bind lowResult: Result[refinement(l: Integer) where 0 <= l, Refinement.CheckError] <- Refinement.check(value: SpanRaw.low(r))
       match lowResult with
         case Result.Error(error) -> windowError(Codec.ConversionError(path: [Codec.PathPart.Field("low")], expected: Refinement.CheckError.expected(error), found: "integer", reason: "refinement not satisfied"))
         case Result.Ok(checkedLow) ->
           // 後の欄の述語を読む時点で、前の欄の型を確定させる。
-          bind a: Integer{l | 0 <= l} <- checkedLow
-          bind highResult: Result[Integer{h | a <= h}, Refinement.CheckError] <- Refinement.check(value: SpanRaw.high(r))
+          bind a: refinement(l: Integer) where 0 <= l <- checkedLow
+          bind highResult: Result[refinement(h: Integer) where a <= h, Refinement.CheckError] <- Refinement.check(value: SpanRaw.high(r))
           match highResult with
             case Result.Error(error) -> windowError(Codec.ConversionError(path: [Codec.PathPart.Field("high")], expected: Refinement.CheckError.expected(error), found: "integer", reason: "refinement not satisfied"))
             case Result.Ok(b) ->
@@ -356,21 +356,21 @@ end function
         (
             "low",
             r#"{"low":-1,"high":-2}"#,
-            r#"Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("low")], expected: "Integer{l | 0 <= l}", found: "integer", reason: "refinement not satisfied"))"#,
+            r#"Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("low")], expected: "refinement(l: Integer) where 0 <= l", found: "integer", reason: "refinement not satisfied"))"#,
         ),
         // Lean: StandardDecode.checksBody の errorReturn 1。a の捕捉を要する依存の篩。
         // 期待型は診断と同じく、捕捉した局所を束縛の名前 a で示す。
         (
             "high",
             r#"{"low":5,"high":3}"#,
-            r#"Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("high")], expected: "Integer{h | a <= h}", found: "integer", reason: "refinement not satisfied"))"#,
+            r#"Result.Error(Codec.ConversionError(path: [Codec.PathPart.Field("high")], expected: "refinement(h: Integer) where a <= h", found: "integer", reason: "refinement not satisfied"))"#,
         ),
         // Lean: StandardDecode.checksBody の errorReturn 2（欄を通った後の全体）。
         // 差は述語の項で加算と負号に写るが、診断と同じく減算として表示する。
         (
             "whole",
             r#"{"low":0,"high":11}"#,
-            r#"Result.Error(Codec.ConversionError(path: [], expected: "Span{s | Span.high(s) - Span.low(s) <= 10}", found: "object", reason: "refinement not satisfied"))"#,
+            r#"Result.Error(Codec.ConversionError(path: [], expected: "refinement(s: Span) where Span.high(s) - Span.low(s) <= 10", found: "object", reason: "refinement not satisfied"))"#,
         ),
         // Lean: StandardDecode.decodeThen_firstReturn・postprocessBody の errorArm。
         (
@@ -419,7 +419,7 @@ fn refined_decode_rejects_first_failing_field() {
             "count below minimum, all fields invalid",
             r#"{"label":"x","items":[],"count":2}"#,
             "count",
-            "Integer{n | 3 <= n and n <= 12}",
+            "refinement(n: Integer) where 3 <= n and n <= 12",
             "integer",
         ),
         // Lean: StandardDecode.checksBody の errorReturn 0。
@@ -427,7 +427,7 @@ fn refined_decode_rejects_first_failing_field() {
             "count above maximum",
             r#"{"count":13,"items":[1,2],"label":"ok"}"#,
             "count",
-            "Integer{n | 3 <= n and n <= 12}",
+            "refinement(n: Integer) where 3 <= n and n <= 12",
             "integer",
         ),
         // Lean: StandardDecode.checksBody の errorReturn 1・second_failure_steps。
@@ -435,7 +435,7 @@ fn refined_decode_rejects_first_failing_field() {
             "items below minimum, label also invalid",
             r#"{"label":"x","items":[1],"count":3}"#,
             "items",
-            "List[Integer]{xs | 2 <= List.length(xs) and List.length(xs) <= 3}",
+            "refinement(xs: List[Integer]) where 2 <= List.length(xs) and List.length(xs) <= 3",
             "array",
         ),
         // Lean: StandardDecode.checksBody の宣言順の検査（第2欄）。
@@ -443,7 +443,7 @@ fn refined_decode_rejects_first_failing_field() {
             "items above maximum",
             r#"{"count":12,"items":[1,2,3,4],"label":"ok"}"#,
             "items",
-            "List[Integer]{xs | 2 <= List.length(xs) and List.length(xs) <= 3}",
+            "refinement(xs: List[Integer]) where 2 <= List.length(xs) and List.length(xs) <= 3",
             "array",
         ),
         // Lean: StandardDecode.checksBody の宣言順の検査を第3欄へ適用する。
@@ -452,7 +452,7 @@ fn refined_decode_rejects_first_failing_field() {
             "label below character minimum",
             r#"{"count":3,"items":[1,2],"label":"😀"}"#,
             "label",
-            "String{s | 2 <= String.characterCount(s) and String.characterCount(s) <= 3}",
+            "refinement(s: String) where 2 <= String.characterCount(s) and String.characterCount(s) <= 3",
             "string",
         ),
         // Lean: StandardDecode.checksBody の宣言順の検査を第3欄へ適用する。
@@ -460,7 +460,7 @@ fn refined_decode_rejects_first_failing_field() {
             "label above character maximum",
             r#"{"count":3,"items":[1,2],"label":"é😀ab"}"#,
             "label",
-            "String{s | 2 <= String.characterCount(s) and String.characterCount(s) <= 3}",
+            "refinement(s: String) where 2 <= String.characterCount(s) and String.characterCount(s) <= 3",
             "string",
         ),
     ]
@@ -518,11 +518,11 @@ fn refinement_check_does_not_refine_source_before_match() {
         let source = format!(
             r#"
 import Benitoite.Unofficial.Refinement
-function need(value: Integer{{v | 0 <= v}}) -> Unit
+function need(value: refinement(v: Integer) where 0 <= v) -> Unit
   ()
 end function
 function sample(x: Integer) -> Unit
-  bind r: Result[Integer{{v | 0 <= v}}, Refinement.CheckError] <- Refinement.check(value: x)
+  bind r: Result[refinement(v: Integer) where 0 <= v, Refinement.CheckError] <- Refinement.check(value: x)
   {use_value}
 end function
 "#

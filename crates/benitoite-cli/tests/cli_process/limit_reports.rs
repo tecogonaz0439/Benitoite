@@ -54,7 +54,7 @@ fn unrelated_disequalities_fit_default_proof_steps() {
         .map(|i| format!(" and noise{i} <> {i}"))
         .collect::<String>();
     let source = format!(
-        "function narrow({noise_parameters}x: Integer{{v | 0 <= v and v <= 10{noise_conditions}}}) -> Integer{{v | v <= 11}}\n  return x\nend function\n\nfunction main() -> Unit\n  ()\nend function\n"
+        "function narrow({noise_parameters}x: refinement(v: Integer) where 0 <= v and v <= 10{noise_conditions}) -> refinement(v: Integer) where v <= 11\n  return x\nend function\n\nfunction main() -> Unit\n  ()\nend function\n"
     );
     let script = directory.write("noise.bnt", &source);
 
@@ -349,10 +349,10 @@ pub(super) fn assert_measures(measures: &Value, queried: bool) {
     }
 }
 
-pub(super) const SHIFT: &str = "function shift(x: Integer{v | v > 0}) -> Integer{v | v > 1}\n  return x + 1\nend function\nfunction main() -> Unit\n  ()\nend function\n";
-pub(super) const STEPS: &str = "@proofSteps(1000)\nfunction limited(x1: Integer{v | v = 0 or v = 1}, x2: Integer{v | v = 0 or v = 2}, x3: Integer{v | v = 0 or v = 3}, x4: Integer{v | v = 0 or v = 4}, s: Integer{v | v = x1 + x2 + x3 + x4}) -> Integer{v | v <= 10}\n  return s\nend function\nfunction inherited(x1: Integer{v | v = 0 or v = 1}, x2: Integer{v | v = 0 or v = 2}, x3: Integer{v | v = 0 or v = 3}, x4: Integer{v | v = 0 or v = 4}, s: Integer{v | v = x1 + x2 + x3 + x4}) -> Integer{v | v <= 10}\n  return s\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+pub(super) const SHIFT: &str = "function shift(x: refinement(v: Integer) where v > 0) -> refinement(v: Integer) where v > 1\n  return x + 1\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+pub(super) const STEPS: &str = "@proofSteps(1000)\nfunction limited(x1: refinement(v: Integer) where v = 0 or v = 1, x2: refinement(v: Integer) where v = 0 or v = 2, x3: refinement(v: Integer) where v = 0 or v = 3, x4: refinement(v: Integer) where v = 0 or v = 4, s: refinement(v: Integer) where v = x1 + x2 + x3 + x4) -> refinement(v: Integer) where v <= 10\n  return s\nend function\nfunction inherited(x1: refinement(v: Integer) where v = 0 or v = 1, x2: refinement(v: Integer) where v = 0 or v = 2, x3: refinement(v: Integer) where v = 0 or v = 3, x4: refinement(v: Integer) where v = 0 or v = 4, s: refinement(v: Integer) where v = x1 + x2 + x3 + x4) -> refinement(v: Integer) where v <= 10\n  return s\nend function\nfunction main() -> Unit\n  ()\nend function\n";
 // 大きな係数を含む入力。結合が保存幅を超え、E0481 で拒否する。
-const REPRESENTATION: &str = "function inherited(x: Integer, y: Integer{v | 1152921504606846977 * x + v <= 0 and v - 1152921504606846975 * x <= -1}) -> Integer{v | v = 0}\n  return y\nend function\n@proofSteps(50000)\nfunction limited(x: Integer, y: Integer{v | 1152921504606846977 * x + v <= 0 and v - 1152921504606846975 * x <= -1}) -> Integer{v | v = 0}\n  return y\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+const REPRESENTATION: &str = "function inherited(x: Integer, y: refinement(v: Integer) where 1152921504606846977 * x + v <= 0 and v - 1152921504606846975 * x <= -1) -> refinement(v: Integer) where v = 0\n  return y\nend function\n@proofSteps(50000)\nfunction limited(x: Integer, y: refinement(v: Integer) where 1152921504606846977 * x + v <= 0 and v - 1152921504606846975 * x <= -1) -> refinement(v: Integer) where v = 0\n  return y\nend function\nfunction main() -> Unit\n  ()\nend function\n";
 
 // 関門: 実 CLI の入口選択と CLI の優先順を、診断の位置・終了状態で確かめる。
 #[test]
@@ -427,7 +427,7 @@ fn proof_budget_exhausts_the_query_without_losing_the_argument_relation() {
     let directory = TestDirectory::new();
     let elements = vec!["1"; 250].join(", ");
     let source = format!(
-        "function need(xs: List[Integer]{{v | 0 < List.length(v)}}) -> Unit
+        "function need(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Unit
   ()
 end function
 function main() -> Unit
@@ -729,7 +729,7 @@ fn proof_steps_report_function_limits_and_leaf_outcomes() {
         .collect::<Vec<_>>()
         .join(" or ");
     let source = format!(
-        "function wide(unused: Integer{{v | {alternatives}}}, x: Integer{{v | v > 0}}) -> Pair[Unit, Pair[Unit, Integer{{v | v > 1}}]]\n  return Pair((), Pair((), x + 1))\nend function\nfunction main() -> Unit\nend function\n"
+        "function wide(unused: refinement(v: Integer) where {alternatives}, x: refinement(v: Integer) where v > 0) -> Pair[Unit, Pair[Unit, refinement(v: Integer) where v > 1]]\n  return Pair((), Pair((), x + 1))\nend function\nfunction main() -> Unit\nend function\n"
     );
     let script = directory.write("wide.bnt", &source);
     for (option, expected) in [
@@ -770,7 +770,7 @@ fn proof_steps_report_function_limits_and_leaf_outcomes() {
     }
 
     // 完成した積を流すと、拒否したのは値全体でなく入れ子の型引数になる。
-    let nested = "function nested(pair: Pair[Unit, Pair[Unit, Integer{v | 0 < v}]]) -> Pair[Unit, Pair[Unit, Integer{v | 1 < v}]]\n return pair\nend function\nfunction main() -> Unit\nend function\n";
+    let nested = "function nested(pair: Pair[Unit, Pair[Unit, refinement(v: Integer) where 0 < v]]) -> Pair[Unit, Pair[Unit, refinement(v: Integer) where 1 < v]]\n return pair\nend function\nfunction main() -> Unit\nend function\n";
     let script = directory.write("nested.bnt", nested);
     let report = check_report(&directory, &script, &[]);
     assert_eq!(report["status"], "checkError", "{report}");
@@ -805,7 +805,7 @@ fn proof_steps_report_function_limits_and_leaf_outcomes() {
     );
     directory.write(
         "kit/Helper.bnt",
-        "public function bump(x: Integer{v | v > 0}) -> Integer{v | v > 1}\n return x + 1\nend function\n",
+        "public function bump(x: refinement(v: Integer) where v > 0) -> refinement(v: Integer) where v > 1\n return x + 1\nend function\n",
     );
     let uses_dependency =
         "import Kit.Helper\nfunction main() -> Unit\n bind _ <- Helper.bump(3)\nend function\n";
@@ -814,7 +814,7 @@ fn proof_steps_report_function_limits_and_leaf_outcomes() {
         ("default", SHIFT, None, None, default_limit),
         (
             "function",
-            "@proofSteps(200000)\nfunction fixed() -> Integer{v | 2 < v}\n return 4\nend function\nfunction main() -> Unit\nend function\n",
+            "@proofSteps(200000)\nfunction fixed() -> refinement(v: Integer) where 2 < v\n return 4\nend function\nfunction main() -> Unit\nend function\n",
             None,
             None,
             json!({"value": 200000, "source": "function"}),
@@ -828,7 +828,7 @@ fn proof_steps_report_function_limits_and_leaf_outcomes() {
         ),
         (
             "entryPackage",
-            "function inc(x: Integer{v | v > 1}) -> Integer{v | v > 2}\n return x + 1\nend function\nfunction main() -> Unit\nend function\n",
+            "function inc(x: refinement(v: Integer) where v > 1) -> refinement(v: Integer) where v > 2\n return x + 1\nend function\nfunction main() -> Unit\nend function\n",
             None,
             None,
             json!({"value": 30000, "source": "entryPackage"}),
@@ -887,10 +887,10 @@ fn proof_steps_report_attempts_only_when_requested() {
         .collect::<Vec<_>>()
         .join(", ");
     let source = format!(
-        "function need(n: Integer{{v | 0 < v}}) -> Unit
+        "function need(n: refinement(v: Integer) where 0 < v) -> Unit
  ()
 end function
-function retry(b: Boolean{{x | x = true}}, {padding}) -> Unit
+function retry(b: refinement(x: Boolean) where x = true, {padding}) -> Unit
  match b with
  case true -> ()
  case false -> need(n: 0)
@@ -1118,7 +1118,7 @@ fn limits_report_command_line_values_and_defaults() {
 #[test]
 fn dependency_packages_report_their_conditions_and_function_limits() {
     let directory = TestDirectory::new();
-    let helper = "@proofSteps(5000)\npublic function bump(x: Integer{v | v > 0}) -> Integer{v | v > 1}\n  return x + 1\nend function\n";
+    let helper = "@proofSteps(5000)\npublic function bump(x: refinement(v: Integer) where v > 0) -> refinement(v: Integer) where v > 1\n  return x + 1\nend function\n";
     let other = "@proofSteps(6000)\npublic function bump() -> Unit\nend function\n";
     for (path, source, limits) in [
         (
@@ -1203,7 +1203,9 @@ fn dependency_packages_report_their_conditions_and_function_limits() {
 
 fn method_source(unit_attribute: &str, string_attribute: &str) -> String {
     let signature = |tag: &str| {
-        format!("function measure(x: Integer{{v | 0 < v}}, tag: {tag}) -> Integer{{v | 1 < v}}")
+        format!(
+            "function measure(x: refinement(v: Integer) where 0 < v, tag: {tag}) -> refinement(v: Integer) where 1 < v"
+        )
     };
     format!(
         "trait Measure[T]\n  {}\nend trait\n\
@@ -1703,7 +1705,7 @@ fn data_eq_free_queries_keep_baseline_proof_steps() {
     let field_projection_cases = [
         (
             "field-projection-list.bnt",
-            "record R\n  items: List[Integer]\n  name: String\n  n: Integer{v | 0 < v}\nend record\nfunction size(r: R) -> Integer{v | 0 <= v}\n  return List.length(R.items(r))\nend function\nfunction size2(r: R, s: R) -> Integer{v | 0 <= v}\n  return List.length(R.items(r)) + List.length(R.items(s))\nend function\nfunction nameLen(r: R) -> Integer{v | 0 <= v}\n  return String.byteLength(R.name(r))\nend function\nfunction pos(r: R, s: R) -> Integer{v | 1 < v}\n  return R.n(r) + R.n(s)\nend function\nfunction either(r: R, k: Integer{v | v < 0 or 5 < v}) -> Integer{v | 0 <= v}\n  if k < 0 then\n    return List.length(R.items(r))\n  else\n    return k + List.length(R.items(r))\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "record R\n  items: List[Integer]\n  name: String\n  n: refinement(v: Integer) where 0 < v\nend record\nfunction size(r: R) -> refinement(v: Integer) where 0 <= v\n  return List.length(R.items(r))\nend function\nfunction size2(r: R, s: R) -> refinement(v: Integer) where 0 <= v\n  return List.length(R.items(r)) + List.length(R.items(s))\nend function\nfunction nameLen(r: R) -> refinement(v: Integer) where 0 <= v\n  return String.byteLength(R.name(r))\nend function\nfunction pos(r: R, s: R) -> refinement(v: Integer) where 1 < v\n  return R.n(r) + R.n(s)\nend function\nfunction either(r: R, k: refinement(v: Integer) where v < 0 or 5 < v) -> refinement(v: Integer) where 0 <= v\n  if k < 0 then\n    return List.length(R.items(r))\n  else\n    return k + List.length(R.items(r))\n  end if\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             vec![
                 ("either", "type", "proved", 10470),
                 ("either", "type", "proved", 31904),
@@ -1722,7 +1724,7 @@ fn data_eq_free_queries_keep_baseline_proof_steps() {
         ),
         (
             "field-projection-window.bnt",
-            "record Span\n  low: Integer\n  high: Integer\nend record\ntype Window = Span{s | Span.low(s) <= Span.high(s)}\nfunction widen(s: Window, d: Integer{v | 0 <= v}) -> Window\n  return Span(low: Span.low(s) - d, high: Span.high(s) + d)\nend function\nfunction shift(s: Window, d: Integer) -> Integer{v | v <= 0}\n  return Span.low(s) - Span.high(s)\nend function\nfunction bad(s: Window, d: Integer) -> Integer{v | v < 0}\n  return Span.low(s) - Span.high(s)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "record Span\n  low: Integer\n  high: Integer\nend record\ntype Window = refinement(s: Span) where Span.low(s) <= Span.high(s)\nfunction widen(s: Window, d: refinement(v: Integer) where 0 <= v) -> Window\n  return Span(low: Span.low(s) - d, high: Span.high(s) + d)\nend function\nfunction shift(s: Window, d: Integer) -> refinement(v: Integer) where v <= 0\n  return Span.low(s) - Span.high(s)\nend function\nfunction bad(s: Window, d: Integer) -> refinement(v: Integer) where v < 0\n  return Span.low(s) - Span.high(s)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             vec![
                 ("bad", "type", "unproved", 5154),
                 ("shift", "type", "proved", 16257),
@@ -1771,12 +1773,12 @@ fn exhausted_candidate_join_queries_stop_before_zero_limit_attempts() {
         let mut needs = String::new();
         for index in 0..6 {
             needs.push_str(&format!(
-                "function need{index}(n: Integer{{v | {index} < v}}) -> Unit\n  ()\nend function\n"
+                "function need{index}(n: refinement(v: Integer) where {index} < v) -> Unit\n  ()\nend function\n"
             ));
         }
         let calls: String = (0..6).map(|i| format!("  need{i}(n: y)\n")).collect();
         let source = format!(
-            "{needs}@proofSteps({limit})\nfunction f(c: Boolean, p: Integer{{v | 0 < v and v < 100}}, q: Integer{{v | 3 < v and v < 90}}) -> Unit\n  bind y <- if c then p + 0 else q + 0 end if\n{calls}end function\nfunction main() -> Unit\n  ()\nend function\n"
+            "{needs}@proofSteps({limit})\nfunction f(c: Boolean, p: refinement(v: Integer) where 0 < v and v < 100, q: refinement(v: Integer) where 3 < v and v < 90) -> Unit\n  bind y <- if c then p + 0 else q + 0 end if\n{calls}end function\nfunction main() -> Unit\n  ()\nend function\n"
         );
         let script = directory.write(&format!("candidate-{limit}.bnt"), &source);
         let report = check_report_with_attempts(&directory, &script, &[], true);

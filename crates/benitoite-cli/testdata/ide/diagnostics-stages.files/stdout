@@ -1,0 +1,44 @@
+error[E0401]: mismatched types
+  --> Lib/Types.bnt:2:10
+   |
+ 2 |   return "text"
+   |          ^^^^^^ expected `Integer`, found `String`
+   |
+  ::: Lib/Types.bnt:1:29
+   |
+ 1 | public function broken() -> Integer
+   |                             ------- expected because of this
+   |
+   = note: the returned value must match the declared return type
+
+error[E0405]: `/` cannot be applied to `Integer`
+  --> Lib/Types.bnt:6:10
+   |
+ 6 |   return value / 2
+   |          ^^^^^^^^^
+   |
+   = note: `/` works on `Float`, `Decimal`, `Float32`
+   = help: use `div` for integer division, or convert with `Integer.toFloat` before `/`
+   |
+ 6 |   return value div 2
+   |                ~~~
+
+error[E0301]: cannot find `cout` in this scope
+  --> tools/names.bnt:3:13
+   |
+ 3 |   bind _ <- cout + 1
+   |             ^^^^ not found
+   |
+   = help: a similar name exists: `count`
+   |
+ 3 |   bind _ <- count + 1
+   |             ~~~~~
+
+error[E0201]: expected a lowercase name, found `->`
+  --> tools/syntax.bnt:1:18
+   |
+ 1 | function broken( -> Unit
+   |                  ^^ unexpected `->`
+
+note: 3 of 3 programs stopped before the last stage (earliest: `parse`), so diagnostics of later stages are missing
+diagnostics: 4 errors, 0 warnings

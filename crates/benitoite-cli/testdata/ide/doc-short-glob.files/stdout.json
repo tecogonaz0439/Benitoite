@@ -1,0 +1,137 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDoc",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 3,
+    "truncated": false
+  },
+  "results": [
+    {
+      "members": null,
+      "module": null,
+      "query": "Price.*",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Adds tax to a price.",
+        "effects": [],
+        "file": "Lib/Price.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 24,
+            "line": 4,
+            "offset": 97
+          },
+          "file": "Lib/Price.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 4,
+            "offset": 90
+          }
+        },
+        "module": "Lib.Price",
+        "name": "withTax",
+        "opaque": false,
+        "position": "Lib/Price.bnt:4:17",
+        "qualifiedName": "Lib.Price.withTax",
+        "signature": "public function withTax(price: refinement(v: Integer) where 0 <= v, rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer",
+        "visibility": "public"
+      }
+    },
+    {
+      "members": null,
+      "module": null,
+      "query": "Price.*",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Sums prices after tax.",
+        "effects": [],
+        "file": "Lib/Price.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 22,
+            "line": 9,
+            "offset": 293
+          },
+          "file": "Lib/Price.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 9,
+            "offset": 288
+          }
+        },
+        "module": "Lib.Price",
+        "name": "total",
+        "opaque": false,
+        "position": "Lib/Price.bnt:9:17",
+        "qualifiedName": "Lib.Price.total",
+        "signature": "public function total(prices: List[refinement(v: Integer) where 0 <= v], rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer",
+        "visibility": "public"
+      }
+    },
+    {
+      "members": null,
+      "module": null,
+      "query": "Price.*",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Not used anywhere.",
+        "effects": [],
+        "file": "Lib/Price.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 23,
+            "line": 14,
+            "offset": 584
+          },
+          "file": "Lib/Price.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 14,
+            "offset": 578
+          }
+        },
+        "module": "Lib.Price",
+        "name": "unused",
+        "opaque": false,
+        "position": "Lib/Price.bnt:14:17",
+        "qualifiedName": "Lib.Price.unused",
+        "signature": "public function unused() -> Integer",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

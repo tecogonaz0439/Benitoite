@@ -1,6 +1,6 @@
 # ロードマップ
 
-> この文書は、[英語版](../../../design/00-overview/00-03-roadmap.md)（`docs/design/00-overview/00-03-roadmap.md`）の日本語の訳である。訳の元: 英語版 `docs/design/00-overview/00-03-roadmap.md`（blob `9800da888af8b03f11231e1334f3a4f6adad3da6`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/00-overview/00-03-roadmap.md)（`docs/design/00-overview/00-03-roadmap.md`）の日本語の訳である。訳の元: 英語版 `docs/design/00-overview/00-03-roadmap.md`（blob `c9e2b32ce7edb20b7e44909b8a8d8f1e99a4826f`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -68,7 +68,7 @@
 
 初回リリース版（first release）の後に、実験的（experimental）としてパッケージ（package。手元のパスの依存と `benitoite package`）、パッケージの中だけの公開（package visibility。`public(package)`）、外部の関数（external function）と外部の型（external type）を加えた。外部の関数（external function）は world の直下とインターフェース（interface）の中の関数を指せ、レコード（record）・直和型・外部の型（external type）も受け渡せる。`package add`・`update` は依存の公開の契約（contract）にある組み込みのエフェクト（built-in effect）と、その記録の変更を示す（[パッケージ](../06-tooling/06-09-packages.md)）。この報告は、実行前の `main` の権限（permission）の表示とは区別する。
 
-【決定】現在の処理系（language implementation）は、36 語のキーワード、`@extensible` による外部の網羅性の条件、`return` の値を同じ物理行で書き始める規則、`try` の明示的な失敗時の処置（failure action）を実装している。`try e or return` は失敗を呼び出し元へ返し、`try e or die` は `Process.Exit` で終了操作を行う。裸の `try e` は今後も失敗を返す意味に固定する。型とエフェクト（effect）の検査は、説明や表示の停止性、意図との一致、外部操作の成功を保証しない（[エラー処理](../01-spec/01-09-errors.md)）。
+【決定】現在の処理系（language implementation）は、37 語のキーワード、`@extensible` による外部の網羅性の条件、`return` の値を同じ物理行で書き始める規則、`try` の明示的な失敗時の処置（failure action）を実装している。`try e or return` は失敗を呼び出し元へ返し、`try e or die` は `Process.Exit` で終了操作を行う。裸の `try e` は今後も失敗を返す意味に固定する。型とエフェクト（effect）の検査は、説明や表示の停止性、意図との一致、外部操作の成功を保証しない（[エラー処理](../01-spec/01-09-errors.md)）。
 
 #### 完了条件
 

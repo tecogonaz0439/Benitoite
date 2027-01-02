@@ -1,5 +1,5 @@
 // 長さから作った文字列 "aaa" は条件 `v <> "bbb"` を満たすので、反例にならない。
-function notB(s: String{v | String.characterCount(v) = 3}) -> String{v | v <> "bbb"}
+function notB(s: refinement(v: String) where String.characterCount(v) = 3) -> refinement(v: String) where v <> "bbb"
   return s
 end function
 function main() -> Unit

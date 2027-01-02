@@ -39,7 +39,7 @@ pub enum ITy {
     },
     /// 誤りの型。どの型とも等しいものとして扱う（02-05「Representation of types and effects」）
     Error,
-    /// 篩型 `T{x | p}`。確定した型と同じく基は篩型にならない。
+    /// 篩型 `refinement(x: T) where p`。確定した型と同じく基は篩型にならない。
     Refined(Box<IRefinedTy>),
 }
 

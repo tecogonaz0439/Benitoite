@@ -1,4 +1,4 @@
-function f(a: Integer8, x: Integer{v | v < a}) -> Unit
+function f(a: Integer8, x: refinement(v: Integer) where v < a) -> Unit
   ()
 end function
 function main() -> Unit

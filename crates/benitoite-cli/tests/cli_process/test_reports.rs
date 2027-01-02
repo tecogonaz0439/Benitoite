@@ -9,7 +9,7 @@ use super::scoped_reports::location;
 use super::{TestDirectory, command, exit_code};
 use serde_json::{Value, json};
 
-const TESTS: &str = "import Benitoite.Unofficial.IO.Console\nimport Benitoite.Unofficial.IO.File\nuses Console.Write\n@proofSteps(50000)\nfunction shift(x: Integer{v | v > 0}) -> Integer{v | v > 1}\n  return x + 1\nend function\n@test(\"reads\")\nfunction reads() -> Unit uses File.Read[\"data/**\"], Assert.Check\nend function\n@test\nfunction plain() -> Unit\nend function\n";
+const TESTS: &str = "import Benitoite.Unofficial.IO.Console\nimport Benitoite.Unofficial.IO.File\nuses Console.Write\n@proofSteps(50000)\nfunction shift(x: refinement(v: Integer) where v > 0) -> refinement(v: Integer) where v > 1\n  return x + 1\nend function\n@test(\"reads\")\nfunction reads() -> Unit uses File.Read[\"data/**\"], Assert.Check\nend function\n@test\nfunction plain() -> Unit\nend function\n";
 
 fn default_limits() -> Value {
     json!({

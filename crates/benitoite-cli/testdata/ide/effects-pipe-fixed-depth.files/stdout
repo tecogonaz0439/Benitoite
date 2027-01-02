@@ -1,0 +1,10 @@
+function nested  main.bnt:88:10
+  declared: Console.Write
+
+  Console.Write
+    main.bnt:89:28  counted  (call)
+        89 |   return 1 |> add(x: _, y: counted())
+           |                            ^^^^^^^
+        main.bnt:65:3  Benitoite.Unofficial.IO.Console.writeLine  (operation of Console.Write)
+            65 |   Console.writeLine("count")
+               |   ^^^^^^^^^^^^^^^^^

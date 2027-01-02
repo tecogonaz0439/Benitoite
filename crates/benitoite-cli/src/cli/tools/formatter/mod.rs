@@ -44,7 +44,7 @@ pub mod text {
 
 use std::io::Write;
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use super::args::{self, PathArgs};
 use crate::cli::{CliEnv, DiagFormat};
@@ -303,29 +303,88 @@ pub(crate) fn replace_file_with(
     code: DiagCode,
     suffix: &str,
 ) -> Result<(), Box<Diagnostic>> {
-    let write_error = |error: &std::io::Error| {
-        DiagBuilder::new(code)
-            .arg("path", display)
-            .arg("reason", error.to_string())
-            .note("reason")
+    let Err(failure) = prepare_replacement(path, content, suffix).and_then(Replacement::commit)
+    else {
+        return Ok(());
+    };
+    let mut builder = DiagBuilder::new(code)
+        .arg("path", display)
+        .arg("reason", failure.error.to_string())
+        .note("reason");
+    if let Some(temp) = failure.temp_left {
+        builder = builder
+            .arg("temp", temp.to_string_lossy().into_owned())
+            .note("temp_left");
+    }
+    Err(Box::new(builder.build()))
+}
+
+/// 中身を書き終え、元の許可を写した一時ファイル。`commit` で元のファイルを置き換える。
+pub(crate) struct Replacement {
+    temp: PathBuf,
+    target: PathBuf,
+}
+
+/// 置き換えの失敗の理由と、消せずに残った一時ファイル。
+pub(crate) struct ReplaceFailure {
+    pub(crate) error: std::io::Error,
+    pub(crate) temp_left: Option<PathBuf>,
+}
+
+impl Replacement {
+    /// 置き換える先（直接与えたリンクは辿った先）。
+    pub(crate) fn target(&self) -> &Path {
+        &self.target
+    }
+
+    /// 一時ファイルを rename で元のファイルに付け替える。失敗したら一時ファイルを消す。
+    pub(crate) fn commit(self) -> Result<(), ReplaceFailure> {
+        std::fs::rename(&self.temp, &self.target).map_err(|error| ReplaceFailure {
+            error,
+            temp_left: std::fs::remove_file(&self.temp)
+                .is_err()
+                .then(|| self.temp.clone()),
+        })
+    }
+
+    /// 置き換えずに一時ファイルを消す。消せなかった一時ファイルを返す。
+    pub(crate) fn discard(self) -> Option<PathBuf> {
+        std::fs::remove_file(&self.temp)
+            .is_err()
+            .then_some(self.temp)
+    }
+}
+
+/// `path` を置き換える一時ファイルを、同じディレクトリに 0600 で作って `content` を書き、元の許可を写す。
+/// 他人の持つファイル、持ち主の書き込みの許可の無いファイル、固いリンクが二つ以上のファイルは拒む。
+/// 失敗したら一時ファイルを消す。
+pub(crate) fn prepare_replacement(
+    path: &Path,
+    content: &[u8],
+    suffix: &str,
+) -> Result<Replacement, ReplaceFailure> {
+    let plain = |error: std::io::Error| ReplaceFailure {
+        error,
+        temp_left: None,
     };
     // 直接与えたリンクは辿った先のファイルを置き換え、リンクそのものは変えない（設計書 06-01「`fmt` command line (first release)」）。
     let is_link = std::fs::symlink_metadata(path).is_ok_and(|m| m.file_type().is_symlink());
     let target = if is_link {
-        std::fs::canonicalize(path).map_err(|e| Box::new(write_error(&e).build()))?
+        std::fs::canonicalize(path).map_err(plain)?
     } else {
         path.to_path_buf()
     };
     let Some(name) = target.file_name() else {
-        let error = std::io::Error::from(std::io::ErrorKind::InvalidInput);
-        return Err(Box::new(write_error(&error).build()));
+        return Err(plain(std::io::Error::from(
+            std::io::ErrorKind::InvalidInput,
+        )));
     };
     let mut temp_name = std::ffi::OsString::from(".");
     temp_name.push(name);
     temp_name.push(format!(".{suffix}-{}", std::process::id()));
     let temp = target.with_file_name(temp_name);
     // 既にあるファイルは他者のものかもしれないので、作れなければ消さずに失敗とする（create_new）。
-    let mut file = create_temp_file(&temp).map_err(|e| Box::new(write_error(&e).build()))?;
+    let mut file = create_temp_file(&temp).map_err(plain)?;
     let result = file.metadata().and_then(|temporary| {
         let original = std::fs::metadata(&target)?;
         if let Some(reason) = replacement_refusal(temporary.uid(), &original) {
@@ -340,17 +399,13 @@ pub(crate) fn replace_file_with(
         file.set_permissions(original.permissions())
     });
     drop(file);
-    let result = result.and_then(|()| std::fs::rename(&temp, &target));
-    let Err(error) = result else {
-        return Ok(());
-    };
-    let mut builder = write_error(&error);
-    if std::fs::remove_file(&temp).is_err() {
-        builder = builder
-            .arg("temp", temp.to_string_lossy().into_owned())
-            .note("temp_left");
+    match result {
+        Ok(()) => Ok(Replacement { temp, target }),
+        Err(error) => Err(ReplaceFailure {
+            error,
+            temp_left: std::fs::remove_file(&temp).is_err().then_some(temp),
+        }),
     }
-    Err(Box::new(builder.build()))
 }
 
 // 内容を書き始める前から他者による読み取りを禁止する。後から chmod しても既に開かれた記述子を取り戻せない。

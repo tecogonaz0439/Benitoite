@@ -1,0 +1,50 @@
+import Benitoite.Unofficial.IO.Console
+import Lib.Fx
+
+function logged(x: Integer) -> Integer uses Console.Write
+  Console.writeLine("x")
+  return x + 1
+end function
+
+function twice[effect E](f: function() -> Unit uses E) -> Unit uses E
+  f()
+  f()
+end function
+
+function shout() -> Unit uses Console.Write
+  Console.writeLine("hi")
+end function
+
+function add(x: Integer, y: Integer) -> Integer uses Console.Write
+  Console.writeLine("add")
+  return x + y
+end function
+
+function piped() -> Integer uses Console.Write
+  "hi" |> Console.writeLine
+  bind a <- 1 |> logged
+  3 |> Fx.Speak.speak
+  bind b <- 2 |> add(x: _, y: 1)
+  bind c <- 4 |> (logged)
+  return a + b + c
+end function
+
+function higher() -> Unit uses Console.Write
+  bind f <- shout
+  twice(f: f)
+end function
+
+function noisy() -> Unit uses Console.Write
+end function
+
+function caller() -> Unit uses Console.Write, Fx.Tick
+  noisy()
+  Fx.partial()
+end function
+
+function main() -> Unit uses Console.Write
+  bind g <- lambda() -> Unit uses Console.Write return Console.writeLine("a") end lambda
+  g()
+  bind _ <- piped()
+  higher()
+end function

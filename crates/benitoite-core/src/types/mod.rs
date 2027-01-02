@@ -10,6 +10,7 @@
 pub mod builtin;
 pub mod check_plan;
 pub mod refine;
+mod refinement_display;
 pub mod scope;
 pub mod signature;
 pub mod variance;
@@ -26,10 +27,11 @@ mod text {
         format!("{name} of {operation}")
     }
 
-    /// 篩型の表示の区切り。型の表示と同じ行に述語を置く最小の形にする。
-    pub const REFINEMENT_OPEN: &str = "{";
-    pub const REFINEMENT_SEPARATOR: &str = " | ";
-    pub const REFINEMENT_CLOSE: &str = "}";
+    /// 篩型の表示の区切り。利用者が書く短い形 `refinement(x: T) where p` で、型の表示と同じ行に
+    /// 述語を置く（設計書 02-10「Displaying types」）。
+    pub const REFINEMENT_OPEN: &str = "refinement(";
+    pub const REFINEMENT_BINDER_SEPARATOR: &str = ": ";
+    pub const REFINEMENT_WHERE: &str = ") where ";
 
     pub const TRUE: &str = "true";
     pub const FALSE: &str = "false";
@@ -461,7 +463,7 @@ pub enum Ty {
         clause: NodeId,
         index: u32,
     },
-    /// 篩型 `T{x | p}`。正規形を保つため、必ず `Ty::refined` で作る。
+    /// 篩型 `refinement(x: T) where p`。正規形を保つため、必ず `Ty::refined` で作る。
     Refined(Box<RefinedTy>),
 }
 
@@ -1813,12 +1815,12 @@ fn show_ty(
             // 利用者が読める形にできない篩の層は、基の型だけを示す
             // （例は関数の結果型の全体に付く篩）。
             if refinement_is_displayable(r.pred(), names, bounds) {
-                show_ty(r.base(), names, qualified, bounds, out);
                 out.push_str(text::REFINEMENT_OPEN);
                 out.push_str(r.binder().0.as_str());
-                out.push_str(text::REFINEMENT_SEPARATOR);
+                out.push_str(text::REFINEMENT_BINDER_SEPARATOR);
+                show_ty(r.base(), names, qualified, bounds, out);
+                out.push_str(text::REFINEMENT_WHERE);
                 show_pred(r.pred(), r.binder().0.as_str(), names, bounds, out);
-                out.push_str(text::REFINEMENT_CLOSE);
             } else {
                 show_ty(r.base(), names, qualified, bounds, out);
             }
@@ -2918,14 +2920,14 @@ mod tests {
                         constructor: ConName::declared(BindingId(2)),
                     },
                 ),
-                "Integer{v | Shape.isCircle(v)}",
+                "refinement(v: Integer) where Shape.isCircle(v)",
             ),
             (
                 shown(
                     integer(),
                     lt(own(), Term::Var(TermVar::Local(BindingId(3)))),
                 ),
-                "Integer{v | v < limit}",
+                "refinement(v: Integer) where v < limit",
             ),
             (
                 shown(
@@ -2949,7 +2951,7 @@ mod tests {
                         ),
                     ),
                 ),
-                "Integer{v | (0 < v or v < -5) and not (v < 9) and v <> String.characterCount(v) - 1}",
+                "refinement(v: Integer) where (0 < v or v < -5) and not (v < 9) and v <> String.characterCount(v) - 1",
             ),
             (
                 shown(
@@ -2967,7 +2969,7 @@ mod tests {
                         },
                     ),
                 ),
-                "Integer{v | Float32.isFinite(v) or String.charactersIn(text: v, minimum: 'a', maximum: 'z')}",
+                "refinement(v: Integer) where Float32.isFinite(v) or String.charactersIn(text: v, minimum: 'a', maximum: 'z')",
             ),
             (
                 shown(
@@ -2978,7 +2980,7 @@ mod tests {
                         range: path,
                     },
                 ),
-                "Integer{v | Scope.pathMatches(pattern: \"/data/**\", path: v)}",
+                "refinement(v: Integer) where Scope.pathMatches(pattern: \"/data/**\", path: v)",
             ),
             // 名前を引けない構成子と局所を含む層は、内部の番号を出さずに基の型だけを示す。
             (

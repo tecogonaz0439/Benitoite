@@ -1,5 +1,5 @@
 function f(x: Integer) -> Unit
-  bind y: Integer{v | 0 < v} <- x
+  bind y: refinement(v: Integer) where 0 < v <- x
   return ()
 end function
 function main() -> Unit

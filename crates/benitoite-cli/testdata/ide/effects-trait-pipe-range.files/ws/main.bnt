@@ -1,0 +1,132 @@
+import Benitoite.Unofficial.Failure
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.IO.File
+import Benitoite.Unofficial.IO.Process
+
+effect Num
+  function num() -> Integer
+end effect
+
+effect Say
+  function say(value: Integer, extra: Integer) -> Unit
+end effect
+
+trait Speak[T]
+  function speak(value: T) -> Unit uses Console.Write
+end trait
+
+implement Speak[Integer]
+  function speak(value: Integer) -> Unit uses Console.Write
+    Console.writeLine("${value}")
+  end function
+end implement
+
+effect Tell
+  function tell[T: Speak](xs: List[T]) -> Unit
+end effect
+
+trait Each[T]
+  function each[effect E](value: T, f: function() -> Unit uses E, extra: Integer) -> Unit uses E
+end trait
+
+trait Check[T]
+  function check(value: T, extra: Integer) -> Unit uses Failure.Fail[String]
+end trait
+
+trait Fetch[T]
+  function fetch(value: T, extra: Integer) -> Unit uses File.Read["/data/**"]
+end trait
+
+implement Each[Integer]
+  function each[effect E](value: Integer, f: function() -> Unit uses E, extra: Integer) -> Unit uses E
+    f()
+  end function
+end implement
+
+implement Check[Integer]
+  function check(value: Integer, extra: Integer) -> Unit uses Failure.Fail[String]
+    if value > extra then
+      Failure.raise("too large")
+    end if
+  end function
+end implement
+
+implement Fetch[Integer]
+  function fetch(value: Integer, extra: Integer) -> Unit uses File.Read["/data/**"]
+    return ()
+  end function
+end implement
+
+function shout() -> Unit uses Console.Write
+  Console.writeLine("hi")
+end function
+
+function counted() -> Integer uses Console.Write
+  Console.writeLine("count")
+  return 1
+end function
+
+function limit() -> Integer uses Failure.Fail[String]
+  return Failure.raise("no limit")
+end function
+
+function add(x: Integer, y: Integer) -> Integer
+  return x + y
+end function
+
+function operation() -> Unit uses Say, Num
+  1 |> say(value: _, extra: num())
+end function
+
+function again(n: Integer) -> Integer uses Console.Write
+  if n <= 0 then
+    return counted()
+  end if
+  return 1 |> add(x: _, y: again(n - 1))
+end function
+
+function nested() -> Integer uses Console.Write
+  return 1 |> add(x: _, y: counted())
+end function
+
+function dying(r: Result[Integer, String]) -> Integer uses Process.Exit
+  return 1 |> add(x: _, y: try r or die("bad"))
+end function
+
+function withState(path: String) -> Integer uses File.Read, State, Process.Exit
+  return 1 |> add(x: _, y: with input = try File.openReader(path) or die("no file") do
+    return 2
+  end with)
+end function
+
+function eachPiped() -> Unit uses Console.Write, Num
+  1 |> Each.each(value: _, f: shout, extra: num())
+end function
+
+function checkPiped() -> Unit uses Failure.Fail[String]
+  1 |> Check.check(value: _, extra: limit())
+end function
+
+function fetchPiped() -> Unit uses File.Read["/data/**"], Num
+  1 |> Fetch.fetch(value: _, extra: num())
+end function
+
+function passAll[T: Speak](xs: List[T]) -> Unit uses Console.Write
+  List.forEach(xs: xs, f: Speak.speak)
+end function
+
+function talk() -> Unit uses Tell
+  tell(xs: [1, 2])
+end function
+
+function told() -> Unit uses Console.Write
+  handle talk() with
+    case tell(xs) ->
+      List.forEach(xs: xs, f: Speak.speak)
+      resume(())
+  end handle
+end function
+
+function main() -> Unit
+  return ()
+end function

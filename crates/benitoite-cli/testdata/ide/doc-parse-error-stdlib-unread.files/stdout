@@ -1,0 +1,3 @@
+builtinFunction Benitoite.Unofficial.Regex.compile  (public, Benitoite/Regex.bnt:6:17)
+  public function compile(source: String) -> Result[Pattern, String]
+  Builds a regular expression. Returns the reason as `Result.Error` when the syntax is wrong.

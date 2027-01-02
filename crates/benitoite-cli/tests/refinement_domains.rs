@@ -98,8 +98,8 @@ fn o124_integer_widths_and_signs() {
                 // Lean の StandardInteger.IntKind・integerWidth と E_Refine（幅付きリテラル）
                 "integer8 positive literal",
                 r#"function main() -> Unit
-  bind a: Integer8{v | v = 1} <- 1s8
-  bind b: Integer64{v | v < 0} <- -1s64
+  bind a: refinement(v: Integer8) where v = 1 <- 1s8
+  bind b: refinement(v: Integer64) where v < 0 <- -1s64
   ()
 end function"#,
                 Expect::Accept,
@@ -108,7 +108,7 @@ end function"#,
                 // Lean の StandardInteger.IntKind・integerWidth と E_Refine（幅付きリテラル）
                 "integer8 negative is not positive",
                 r#"function main() -> Unit
-  bind a: Integer8{v | 0 < v} <- -1s8
+  bind a: refinement(v: Integer8) where 0 < v <- -1s8
   ()
 end function"#,
                 Expect::Reject(C::E0474),
@@ -136,7 +136,7 @@ fn o125_byte_value_range() {
                 // Lean の StandardByteCharacter.byteConvert・byteDelta（Byte の 0〜255）
                 "byte upper endpoint",
                 r#"function main() -> Unit
-  bind b: Byte{v | v = 255u8} <- 255u8
+  bind b: refinement(v: Byte) where v = 255u8 <- 255u8
   ()
 end function"#,
                 Expect::Accept,
@@ -145,7 +145,7 @@ end function"#,
                 // Lean の StandardByteCharacter.byteConvert・byteDelta（Byte の 0〜255）
                 "byte lower endpoint",
                 r#"function main() -> Unit
-  bind b: Byte{v | v = 0u8} <- 0u8
+  bind b: refinement(v: Byte) where v = 0u8 <- 0u8
   ()
 end function"#,
                 Expect::Accept,
@@ -154,7 +154,7 @@ end function"#,
                 // Lean の StandardByteCharacter.byteConvert・byteDelta（Byte の 0〜255）
                 "byte literal differs",
                 r#"function main() -> Unit
-  bind b: Byte{v | v = 0u8} <- 1u8
+  bind b: refinement(v: Byte) where v = 0u8 <- 1u8
   ()
 end function"#,
                 Expect::Reject(C::E0474),
@@ -183,7 +183,7 @@ fn o126_character_value_range() {
                 // Lean の StandardByteCharacter.characterConvert・character_code・FieldRelationSyntax.character
                 "character comparison holds",
                 r#"function main() -> Unit
-  bind c: Character{v | 'a' <= v} <- 'b'
+  bind c: refinement(v: Character) where 'a' <= v <- 'b'
   ()
 end function"#,
                 Expect::Accept,
@@ -192,7 +192,7 @@ end function"#,
                 // Lean の StandardByteCharacter.characterConvert・character_code・FieldRelationSyntax.character
                 "character comparison fails",
                 r#"function main() -> Unit
-  bind c: Character{v | 'b' <= v} <- 'a'
+  bind c: refinement(v: Character) where 'b' <= v <- 'a'
   ()
 end function"#,
                 Expect::Reject(C::E0474),
@@ -214,7 +214,7 @@ fn o127_string_character_range() {
                 "characters inside the range",
                 r#"import Benitoite.String
 function main() -> Unit
-  bind s: String{v | String.charactersIn(text: v, minimum: 'a', maximum: 'z')} <- "abc"
+  bind s: refinement(v: String) where String.charactersIn(text: v, minimum: 'a', maximum: 'z') <- "abc"
   ()
 end function"#,
                 Expect::Accept,
@@ -224,7 +224,7 @@ end function"#,
                 "characters outside the range",
                 r#"import Benitoite.String
 function main() -> Unit
-  bind s: String{v | String.charactersIn(text: v, minimum: 'a', maximum: 'z')} <- "Abc"
+  bind s: refinement(v: String) where String.charactersIn(text: v, minimum: 'a', maximum: 'z') <- "Abc"
   ()
 end function"#,
                 Expect::Reject(C::E0474),
@@ -244,8 +244,8 @@ fn o128_float_and_float32() {
                 // Lean の FieldRelationSyntax.floatFieldRelation・PredicateResponse.FloatTest.predicate
                 "float literals satisfy their ranges",
                 r#"function main() -> Unit
-  bind f: Float{v | 0.0 < v} <- 1.5
-  bind g: Float32{v | v < 0.0f32} <- -2.5f32
+  bind f: refinement(v: Float) where 0.0 < v <- 1.5
+  bind g: refinement(v: Float32) where v < 0.0f32 <- -2.5f32
   ()
 end function"#,
                 Expect::Accept,
@@ -257,7 +257,7 @@ end function"#,
   if x > 0.0 then
     ()
   else
-    bind y: Float{v | v <= 0.0} <- x
+    bind y: refinement(v: Float) where v <= 0.0 <- x
     ()
   end if
 end function
@@ -281,8 +281,8 @@ fn o129_decimal_range_and_comparison() {
                 // Lean の StandardDecimal・Pred.decimalRepresented
                 "decimal scales normalize",
                 r#"function main() -> Unit
-  bind d: Decimal{v | v = 1.00m} <- 1.0m
-  bind e: Decimal{v | 1.0m < v} <- 2.5m
+  bind d: refinement(v: Decimal) where v = 1.00m <- 1.0m
+  bind e: refinement(v: Decimal) where 1.0m < v <- 2.5m
   ()
 end function"#,
                 Expect::Accept,
@@ -291,7 +291,7 @@ end function"#,
                 // Lean の StandardDecimal・Pred.decimalRepresented
                 "decimal equality differs",
                 r#"function main() -> Unit
-  bind d: Decimal{v | v = 1.01m} <- 1.0m
+  bind d: refinement(v: Decimal) where v = 1.01m <- 1.0m
   ()
 end function"#,
                 Expect::Reject(C::E0474),
@@ -311,8 +311,8 @@ fn o130_string_lengths() {
                 // Lean の StandardCollections.countReply・lengthDelta（String の二長）
                 "byte length and character count differ",
                 r#"function main() -> Unit
-  bind s: String{v | String.byteLength(v) = 3} <- "abc"
-  bind t: String{v | String.characterCount(v) = 1} <- "é"
+  bind s: refinement(v: String) where String.byteLength(v) = 3 <- "abc"
+  bind t: refinement(v: String) where String.characterCount(v) = 1 <- "é"
   ()
 end function"#,
                 Expect::Accept,
@@ -321,7 +321,7 @@ end function"#,
                 // Lean の StandardCollections.countReply・lengthDelta（String の二長）
                 "two byte character is not three bytes",
                 r#"function main() -> Unit
-  bind s: String{v | String.byteLength(v) = 3} <- "é"
+  bind s: refinement(v: String) where String.byteLength(v) = 3 <- "é"
   ()
 end function"#,
                 Expect::Reject(C::E0474),
@@ -340,10 +340,10 @@ fn o131_list_length() {
             (
                 // Lean の StandardCollections.lengthDelta・S/CheckInfer.lean の .list
                 "same length flows",
-                r#"function keep(xs: List[Integer]{v | List.length(v) = 2}) -> List[Integer]{v | List.length(v) = 2}
+                r#"function keep(xs: refinement(v: List[Integer]) where List.length(v) = 2) -> refinement(v: List[Integer]) where List.length(v) = 2
   return xs
 end function
-function use(xs: List[Integer]{v | List.length(v) = 2}) -> Unit
+function use(xs: refinement(v: List[Integer]) where List.length(v) = 2) -> Unit
   bind ys <- keep(xs: xs)
   ()
 end function
@@ -355,10 +355,10 @@ end function"#,
             (
                 // Lean の StandardCollections.lengthDelta・S/CheckInfer.lean の .list
                 "different lengths do not flow",
-                r#"function need3(xs: List[Integer]{v | List.length(v) = 3}) -> Unit
+                r#"function need3(xs: refinement(v: List[Integer]) where List.length(v) = 3) -> Unit
   ()
 end function
-function use(xs: List[Integer]{v | List.length(v) = 2}) -> Unit
+function use(xs: refinement(v: List[Integer]) where List.length(v) = 2) -> Unit
   need3(xs: xs)
 end function
 function main() -> Unit
@@ -370,7 +370,7 @@ end function"#,
                 // Lean の ListLiteralEntryExamples.literalDef 2 [one, two]。
                 "list expression has the exact length",
                 r#"function main() -> Unit
-  bind xs: List[Integer]{v | List.length(v) = 2} <- [1, 2]
+  bind xs: refinement(v: List[Integer]) where List.length(v) = 2 <- [1, 2]
   ()
 end function"#,
                 Expect::Accept,
@@ -380,7 +380,7 @@ end function"#,
                 // 無い型パラメータの値も参照できる値として問い合わせに入り（Lean の Ctx.Readable）、
                 // 長さの篩を満たさなければ処理系の不具合でなく E0474 になる。
                 "type parameter element list argument is too long",
-                r#"function needEmpty[U](acc: List[U]{a | List.length(a) = 0}) -> Unit
+                r#"function needEmpty[U](acc: refinement(a: List[U]) where List.length(a) = 0) -> Unit
   return ()
 end function
 function probe[U](seed: U) -> Unit
@@ -395,10 +395,10 @@ end function"#,
                 // 一致を示すものではない（列の値の長さの事実の扱いが両者で異なる。別件で調査中）。
                 "unsorted element list arguments have their length",
                 r#"import Benitoite.Unofficial.NonEmptyList
-function needOne[T](acc: List[T]{a | List.length(a) = 1}) -> Unit
+function needOne[T](acc: refinement(a: List[T]) where List.length(a) = 1) -> Unit
   return ()
 end function
-function same[T](xs: List[T]) -> List[T]{r | List.length(r) = List.length(xs)}
+function same[T](xs: List[T]) -> refinement(r: List[T]) where List.length(r) = List.length(xs)
   return xs
 end function
 function typeParameter[U](seed: U) -> Unit
@@ -436,10 +436,10 @@ fn o132_bytes_length() {
             (
                 // Lean の StandardCollections.lengthDelta・StandardBytesResponse
                 "same bytes length flows",
-                r#"function keep(bs: Bytes{v | 0 < Bytes.length(v)}) -> Bytes{v | 0 < Bytes.length(v)}
+                r#"function keep(bs: refinement(v: Bytes) where 0 < Bytes.length(v)) -> refinement(v: Bytes) where 0 < Bytes.length(v)
   return bs
 end function
-function use(bs: Bytes{v | 0 < Bytes.length(v)}) -> Unit
+function use(bs: refinement(v: Bytes) where 0 < Bytes.length(v)) -> Unit
   bind ys <- keep(bs: bs)
   ()
 end function
@@ -451,10 +451,10 @@ end function"#,
             (
                 // Lean の StandardCollections.lengthDelta・StandardBytesResponse
                 "different bytes lengths do not flow",
-                r#"function need3(bs: Bytes{v | Bytes.length(v) = 3}) -> Unit
+                r#"function need3(bs: refinement(v: Bytes) where Bytes.length(v) = 3) -> Unit
   ()
 end function
-function use(bs: Bytes{v | Bytes.length(v) = 2}) -> Unit
+function use(bs: refinement(v: Bytes) where Bytes.length(v) = 2) -> Unit
   need3(bs: bs)
 end function
 function main() -> Unit
@@ -476,10 +476,10 @@ fn o133_map_size_and_variance() {
             (
                 // Lean の L/Le.lean の TypeArgsLe（varianceFor）・StandardCollectionResponses・型引数の変性
                 "map size flows",
-                r#"function keep(m: Map[String, Integer]{v | Map.size(v) = 1}) -> Map[String, Integer]{v | Map.size(v) = 1}
+                r#"function keep(m: refinement(v: Map[String, Integer]) where Map.size(v) = 1) -> refinement(v: Map[String, Integer]) where Map.size(v) = 1
   return m
 end function
-function use(m: Map[String, Integer]{v | Map.size(v) = 1}) -> Unit
+function use(m: refinement(v: Map[String, Integer]) where Map.size(v) = 1) -> Unit
   bind n <- keep(m: m)
   ()
 end function
@@ -491,7 +491,7 @@ end function"#,
             (
                 // Lean の L/Le.lean の TypeArgsLe（varianceFor）・StandardCollectionResponses・型引数の変性
                 "map value position is covariant",
-                r#"function forget(m: Map[String, Integer{v | 0 < v}]) -> Map[String, Integer]
+                r#"function forget(m: Map[String, refinement(v: Integer) where 0 < v]) -> Map[String, Integer]
   return m
 end function
 function main() -> Unit
@@ -502,7 +502,7 @@ end function"#,
             (
                 // Lean の L/Le.lean の TypeArgsLe（varianceFor）・StandardCollectionResponses・型引数の変性
                 "map key position is invariant",
-                r#"function need(m: Map[String{v | 0 < String.byteLength(v)}, Integer]) -> Unit
+                r#"function need(m: Map[refinement(v: String) where 0 < String.byteLength(v), Integer]) -> Unit
   ()
 end function
 function f(m: Map[String, Integer]) -> Unit
@@ -519,7 +519,7 @@ end function"#,
                 r#"function need(m: Map[Integer, String]) -> Unit
   ()
 end function
-function use(m: Map[Integer{v | 0 <= v}, String]) -> Unit
+function use(m: Map[refinement(v: Integer) where 0 <= v, String]) -> Unit
   need(m: m)
 end function"#,
                 Expect::Reject(C::E0401),
@@ -537,10 +537,10 @@ fn o134_set_size_and_invariance() {
             (
                 // Lean の TypeArgsLe は Set の要素を不変に扱う。
                 "set size flows",
-                r#"function keep(s: Set[Integer]{v | Set.size(v) = 1}) -> Set[Integer]{v | Set.size(v) = 1}
+                r#"function keep(s: refinement(v: Set[Integer]) where Set.size(v) = 1) -> refinement(v: Set[Integer]) where Set.size(v) = 1
   return s
 end function
-function use(s: Set[Integer]{v | Set.size(v) = 1}) -> Unit
+function use(s: refinement(v: Set[Integer]) where Set.size(v) = 1) -> Unit
   bind t <- keep(s: s)
   ()
 end function
@@ -552,7 +552,7 @@ end function"#,
             (
                 // Lean の TypeArgsLe は Set の要素を不変に扱う。
                 "set element position is invariant",
-                r#"function forget(s: Set[Integer{v | 0 < v}]) -> Set[Integer]
+                r#"function forget(s: Set[refinement(v: Integer) where 0 < v]) -> Set[Integer]
   return s
 end function
 function main() -> Unit
@@ -575,10 +575,10 @@ fn o135_record_fields_and_whole_condition() {
                 // Lean の E_RecordRefined・FieldFacts.FieldLink.Valid・FieldRelationSyntax.fieldRelation
                 "field and whole refinement hold",
                 r#"record Positive
-  value: Integer{v | 0 < v}
+  value: refinement(v: Integer) where 0 < v
 end record
 function main() -> Unit
-  bind p: Positive{v | 0 < Positive.value(v)} <- Positive(value: 3)
+  bind p: refinement(v: Positive) where 0 < Positive.value(v) <- Positive(value: 3)
   ()
 end function"#,
                 Expect::Accept,
@@ -587,7 +587,7 @@ end function"#,
                 // Lean の E_RecordRefined・FieldFacts.FieldLink.Valid・FieldRelationSyntax.fieldRelation
                 "field refinement fails",
                 r#"record Positive
-  value: Integer{v | 0 < v}
+  value: refinement(v: Integer) where 0 < v
 end record
 function main() -> Unit
   bind p: Positive <- Positive(value: 0)
@@ -602,7 +602,7 @@ end function"#,
   n: Integer
 end record
 function main() -> Unit
-  bind b: Box{v | 0 < Box.n(v)} <- Box(n: 0)
+  bind b: refinement(v: Box) where 0 < Box.n(v) <- Box(n: 0)
   ()
 end function"#,
                 Expect::Reject(C::E0474),
@@ -614,14 +614,14 @@ end function"#,
 #[test]
 fn record_field_projection_typecheck() {
     let record = r#"record R
-  a: Integer{v | 0 < v}
-  b: Integer{v | 0 < v}
+  a: refinement(v: Integer) where 0 < v
+  b: refinement(v: Integer) where 0 < v
 end record
-function probe(x: Integer{v | 0 < v}, y: Integer{v | 0 < v}) -> R{r | 0 < R.a(r) and 0 < R.b(r)}
+function probe(x: refinement(v: Integer) where 0 < v, y: refinement(v: Integer) where 0 < v) -> refinement(r: R) where 0 < R.a(r) and 0 < R.b(r)
   return R(a: x, b: y)
 end function
 "#;
-    let missing = record.replace("y: Integer{v | 0 < v}", "y: Integer");
+    let missing = record.replace("y: refinement(v: Integer) where 0 < v", "y: Integer");
     let legacy = record.replace("b: y", "b: 0");
     let low_steps = record.replace(
         "function probe",
@@ -708,10 +708,10 @@ fn o136_dependent_endpoints_and_linear_relations() {
             (
                 // Lean の E_Refine・Ty.refineNorm
                 "dependent argument endpoint flows",
-                r#"function below(n: Integer, x: Integer{v | v < n}) -> Integer
+                r#"function below(n: Integer, x: refinement(v: Integer) where v < n) -> Integer
   return x
 end function
-function use(n: Integer, x: Integer{v | v < n}) -> Integer
+function use(n: Integer, x: refinement(v: Integer) where v < n) -> Integer
   return below(n: n, x: x)
 end function
 function main() -> Unit
@@ -722,12 +722,12 @@ end function"#,
             (
                 // Lean の E_Refine・Ty.refineNorm
                 "dependent result endpoint flows",
-                r#"function inc(x: Integer{v | 0 < v}) -> Integer{v | v = x + 1}
+                r#"function inc(x: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where v = x + 1
   return x + 1
 end function
 function main() -> Unit
-  bind p: Integer{v | 0 < v} <- 1
-  bind y: Integer{v | 1 < v} <- inc(x: p)
+  bind p: refinement(v: Integer) where 0 < v <- 1
+  bind y: refinement(v: Integer) where 1 < v <- inc(x: p)
   ()
 end function"#,
                 Expect::Accept,
@@ -735,7 +735,7 @@ end function"#,
             (
                 // Lean の E_Refine・Ty.refineNorm
                 "dependent argument endpoint fails",
-                r#"function below(n: Integer, x: Integer{v | v < n}) -> Integer
+                r#"function below(n: Integer, x: refinement(v: Integer) where v < n) -> Integer
   return x
 end function
 function main() -> Unit
@@ -747,11 +747,11 @@ end function"#,
             (
                 // Lean の E_Refine・Ty.refineNorm
                 "dependent result endpoint is too strong",
-                r#"function inc(x: Integer{v | 0 < v}) -> Integer{v | v = x + 1}
+                r#"function inc(x: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where v = x + 1
   return x + 1
 end function
-function use(p: Integer{v | 0 < v}) -> Unit
-  bind y: Integer{v | 2 < v} <- inc(x: p)
+function use(p: refinement(v: Integer) where 0 < v) -> Unit
+  bind y: refinement(v: Integer) where 2 < v <- inc(x: p)
   ()
 end function
 function main() -> Unit
@@ -774,11 +774,11 @@ fn o137_arithmetic_contracts() {
                 // Lean の E_Binary・E_Neg
                 "addition and negation carry their relations",
                 r#"function addOne(x: Integer) -> Unit
-  bind y: Integer{v | x < v} <- x + 1
+  bind y: refinement(v: Integer) where x < v <- x + 1
   ()
 end function
 function negate(x: Integer) -> Unit
-  bind y: Integer{v | v = -x} <- -x
+  bind y: refinement(v: Integer) where v = -x <- -x
   ()
 end function
 function main() -> Unit
@@ -791,7 +791,7 @@ end function"#,
                 // Lean の E_Binary・E_Neg
                 "subtraction does not prove the addition relation",
                 r#"function subOne(x: Integer) -> Unit
-  bind y: Integer{v | x < v} <- x - 1
+  bind y: refinement(v: Integer) where x < v <- x - 1
   ()
 end function
 function main() -> Unit
@@ -803,7 +803,7 @@ end function"#,
                 // Lean の E_Binary・E_Neg
                 "a width overflow keeps the normal result contract",
                 r#"function overflow(x: Integer8) -> Unit
-  bind y: Integer8{v | x < v} <- x + 1s8
+  bind y: refinement(v: Integer8) where x < v <- x + 1s8
   ()
 end function
 function main() -> Unit
@@ -834,7 +834,7 @@ end function"#;
             (
                 // Lean の E_If・E_And・E_Or・S/CheckInfer.lean の branchFacts
                 "true branch carries the comparison",
-                r#"function needPositive(x: Integer{v | 0 < v}) -> Unit
+                r#"function needPositive(x: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 function f(x: Integer) -> Unit
@@ -852,10 +852,10 @@ end function"#,
             (
                 // Lean の E_If・E_And・E_Or・S/CheckInfer.lean の branchFacts
                 "short circuit right operand sees the left fact",
-                r#"function positive(x: Integer{v | 0 < v}) -> Boolean
+                r#"function positive(x: refinement(v: Integer) where 0 < v) -> Boolean
   return true
 end function
-function andCase(x: Integer, b: Boolean{v | v = true and 0 < x}) -> Boolean
+function andCase(x: Integer, b: refinement(v: Boolean) where v = true and 0 < x) -> Boolean
   return b and positive(x)
 end function
 function main() -> Unit
@@ -866,7 +866,7 @@ end function"#,
             (
                 // Lean の E_If・E_And・E_Or・S/CheckInfer.lean の branchFacts
                 "false branch does not prove positivity",
-                r#"function needPositive(x: Integer{v | 0 < v}) -> Unit
+                r#"function needPositive(x: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 function f(x: Integer) -> Unit
@@ -905,14 +905,14 @@ fn o139_named_function_and_lambda_contracts() {
             (
                 // Lean の E_Fun・E_Lam・L/Le.lean の TelLe
                 "annotated lambda keeps its contract",
-                r#"function apply(f: function(x: Integer{v | 0 < v}) -> Integer{v | 0 < v}, x: Integer{v | 0 < v}) -> Integer{v | 0 < v}
+                r#"function apply(f: function(x: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where 0 < v, x: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where 0 < v
   return f(x: x)
 end function
 function main() -> Unit
-  bind g <- lambda(x: Integer{v | 0 < v}) -> Integer{v | 0 < v}
+  bind g <- lambda(x: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where 0 < v
     return x
   end lambda
-  bind y: Integer{v | 0 < v} <- apply(f: g, x: 1)
+  bind y: refinement(v: Integer) where 0 < v <- apply(f: g, x: 1)
   ()
 end function"#,
                 Expect::Accept,
@@ -920,8 +920,8 @@ end function"#,
             (
                 // Lean の E_Fun・E_Lam・L/Le.lean の TelLe
                 "lambda result must satisfy the expected result",
-                r#"function apply(f: function(x: Integer) -> Integer{v | 0 < v}, x: Integer) -> Unit
-  bind y: Integer{v | 0 < v} <- f(x: x)
+                r#"function apply(f: function(x: Integer) -> refinement(v: Integer) where 0 < v, x: Integer) -> Unit
+  bind y: refinement(v: Integer) where 0 < v <- f(x: x)
   ()
 end function
 function main() -> Unit
@@ -946,11 +946,11 @@ fn o140_higher_order_contracts() {
         &[
             (
                 "equivalent dependent callbacks accept both named argument orders",
-                r#"function apply(f: function(a: Integer, b: Integer{v | v > a}) -> Unit) -> Unit
+                r#"function apply(f: function(a: Integer, b: refinement(v: Integer) where v > a) -> Unit) -> Unit
   f(a: 1, b: 2)
   f(b: 2, a: 1)
 end function
-function ordered(a: Integer, b: Integer{v | a < v}) -> Unit
+function ordered(a: Integer, b: refinement(v: Integer) where a < v) -> Unit
   ()
 end function
 function main() -> Unit
@@ -961,11 +961,11 @@ end function"#,
             (
                 // Lean の functionFuel・telescopeFuel・L/Le.lean の TelLe
                 "callback result is covariant",
-                r#"function accept(f: function(x: Integer) -> Integer{v | 0 < v}) -> Unit
+                r#"function accept(f: function(x: Integer) -> refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 function main() -> Unit
-  bind ok <- lambda(x: Integer) -> Integer{v | 0 < v}
+  bind ok <- lambda(x: Integer) -> refinement(v: Integer) where 0 < v
     return 1
   end lambda
   accept(f: ok)
@@ -976,7 +976,7 @@ end function"#,
             (
                 // Lean の functionFuel・telescopeFuel・L/Le.lean の TelLe
                 "callback argument is contravariant",
-                r#"function need(f: function(x: Integer{v | 0 < v}) -> Unit) -> Unit
+                r#"function need(f: function(x: refinement(v: Integer) where 0 < v) -> Unit) -> Unit
   ()
 end function
 function wide(x: Integer) -> Unit
@@ -991,7 +991,7 @@ end function"#,
             (
                 // Lean の functionFuel・telescopeFuel・L/Le.lean の TelLe
                 "callback result cannot drop the refinement",
-                r#"function accept(f: function(x: Integer) -> Integer{v | 0 < v}) -> Unit
+                r#"function accept(f: function(x: Integer) -> refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 function main() -> Unit
@@ -1009,7 +1009,7 @@ end function"#,
                 r#"function need(f: function(x: Integer) -> Unit) -> Unit
   ()
 end function
-function narrow(x: Integer{v | 0 < v}) -> Unit
+function narrow(x: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 function main() -> Unit
@@ -1021,9 +1021,9 @@ end function"#,
             (
                 // Lean の TelClosure.apply と Ty.LeQ は関数の引数を反変に比べる。List.map の f は
                 // function(value: T) -> U（StandardModelPreciseList.callback）で、要素が
-                // Integer なら Integer を Integer{v | 0 <= v} の引数へ渡せない。
+                // Integer なら Integer を refinement(v: Integer) where 0 <= v の引数へ渡せない。
                 "map callback cannot narrow the element",
-                r#"function probe(xs: List[Integer], g: function(value: Integer{v | 0 <= v}) -> Integer) -> List[Integer]
+                r#"function probe(xs: List[Integer], g: function(value: refinement(v: Integer) where 0 <= v) -> Integer) -> List[Integer]
   return List.map(xs: xs, f: g)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -1031,7 +1031,7 @@ end function"#,
             (
                 // List.map では、要素の篩が callback の引数の篩を含意する。
                 "map callback accepts the refined element",
-                r#"function probe(xs: List[Integer{v | 0 <= v}], g: function(value: Integer{v | 0 <= v}) -> Integer) -> List[Integer]
+                r#"function probe(xs: List[refinement(v: Integer) where 0 <= v], g: function(value: refinement(v: Integer) where 0 <= v) -> Integer) -> List[Integer]
   return List.map(xs: xs, f: g)
 end function"#,
                 Expect::Accept,
@@ -1039,7 +1039,7 @@ end function"#,
             (
                 // 行1 の filter。p の引数の位置も反変である（StandardModelPreciseList.callback true）。
                 "filter predicate cannot narrow the element",
-                r#"function probe(xs: List[Integer], p: function(value: Integer{v | 0 <= v}) -> Boolean) -> List[Integer]
+                r#"function probe(xs: List[Integer], p: function(value: refinement(v: Integer) where 0 <= v) -> Boolean) -> List[Integer]
   return List.filter(xs: xs, p: p)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -1047,7 +1047,7 @@ end function"#,
             (
                 // 行2 の filter。要素の篩が p の引数の篩を含意する。
                 "filter predicate accepts the refined element",
-                r#"function probe(xs: List[Integer{v | 0 <= v}], p: function(value: Integer{v | 0 <= v}) -> Boolean) -> List[Integer{v | 0 <= v}]
+                r#"function probe(xs: List[refinement(v: Integer) where 0 <= v], p: function(value: refinement(v: Integer) where 0 <= v) -> Boolean) -> List[refinement(v: Integer) where 0 <= v]
   return List.filter(xs: xs, p: p)
 end function"#,
                 Expect::Accept,
@@ -1056,7 +1056,7 @@ end function"#,
                 // 反変の位置の篩が別の引数 n を参照する形（TelClosure.apply・Ty.LeQ の反変）。
                 // 要素の v < n が callback の引数の v < n を含意する。
                 "map callback argument refers to another parameter",
-                r#"function probe(n: Integer, xs: List[Integer{v | v < n}], g: function(value: Integer{v | v < n}) -> Integer) -> List[Integer]
+                r#"function probe(n: Integer, xs: List[refinement(v: Integer) where v < n], g: function(value: refinement(v: Integer) where v < n) -> Integer) -> List[Integer]
   return List.map(xs: xs, f: g)
 end function"#,
                 Expect::Accept,
@@ -1064,7 +1064,7 @@ end function"#,
             (
                 // 同上の対照。v < n から v < n - 1 は出ない。
                 "map callback argument cannot require more than the element",
-                r#"function probe(n: Integer, xs: List[Integer{v | v < n}], g: function(value: Integer{v | v < n - 1}) -> Integer) -> List[Integer]
+                r#"function probe(n: Integer, xs: List[refinement(v: Integer) where v < n], g: function(value: refinement(v: Integer) where v < n - 1) -> Integer) -> List[Integer]
   return List.map(xs: xs, f: g)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -1143,7 +1143,7 @@ function use(xs: List[Integer]) -> Unit
   match NonEmptyList.fromList(values: xs) with
     case Result.Ok(ne) ->
       bind h: Integer <- NonEmptyList.head(value: ne)
-      bind t: List[Integer]{v | 0 < List.length(v)} <- NonEmptyList.tail(value: ne)
+      bind t: refinement(v: List[Integer]) where 0 < List.length(v) <- NonEmptyList.tail(value: ne)
       ()
     case Result.Error(_) -> ()
   end match
@@ -1174,7 +1174,7 @@ end function"#,
                 // NonEmptyListEntryExamples.refinedParamDef / (c) 引数の篩で受けた値の受理（実入口の #guard）。
                 "refined parameter feeds head",
                 r#"import Benitoite.Unofficial.NonEmptyList
-function use(xs: List[Integer]{v | 0 < List.length(v)}) -> Integer
+function use(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Integer
   return NonEmptyList.head(value: xs)
 end function"#,
                 Expect::Accept,
@@ -1193,7 +1193,7 @@ end function"#,
                 "map result has the original length",
                 r#"import Benitoite.Unofficial.NonEmptyList
 function use(ne: NonEmptyList.NonEmptyList[Integer], f: function(value: Integer) -> Integer) -> Unit
-  bind mapped: List[Integer]{r | List.length(r) = List.length(ne)} <- NonEmptyList.map(value: ne, f: f)
+  bind mapped: refinement(r: List[Integer]) where List.length(r) = List.length(ne) <- NonEmptyList.map(value: ne, f: f)
   ()
 end function"#,
                 Expect::Accept,
@@ -1203,7 +1203,7 @@ end function"#,
                 "map result cannot have one extra element",
                 r#"import Benitoite.Unofficial.NonEmptyList
 function use(ne: NonEmptyList.NonEmptyList[Integer], f: function(value: Integer) -> Integer) -> Unit
-  bind mapped: List[Integer]{r | List.length(r) = List.length(ne) + 1} <- NonEmptyList.map(value: ne, f: f)
+  bind mapped: refinement(r: List[Integer]) where List.length(r) = List.length(ne) + 1 <- NonEmptyList.map(value: ne, f: f)
   ()
 end function"#,
                 Expect::Reject(C::E0474),
@@ -1212,7 +1212,7 @@ end function"#,
                 // NonEmptyListEntryExamples.mapDef / (d 対照) 長さを越える主張の拒否（実入口の #guard）。
                 "map cannot increase the length",
                 r#"import Benitoite.Unofficial.NonEmptyList
-function use(value: NonEmptyList.NonEmptyList[Integer], f: function(value: Integer) -> Integer) -> List[Integer]{v | List.length(v) = List.length(value) + 1}
+function use(value: NonEmptyList.NonEmptyList[Integer], f: function(value: Integer) -> Integer) -> refinement(v: List[Integer]) where List.length(v) = List.length(value) + 1
   return NonEmptyList.map(value: value, f: f)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -1266,7 +1266,7 @@ end function"#,
             (
                 // Lean の CoverageRefinement.nonemptyType・StandardSafeContracts.safeHead・Coverage.initialDomain
                 "nonempty alias removes the empty arm",
-                r#"type NonEmpty[T] = List[T]{xs | 0 < List.length(xs)}
+                r#"type NonEmpty[T] = refinement(xs: List[T]) where 0 < List.length(xs)
 function head[T](xs: NonEmpty[T]) -> T
   return match xs with
     case [x, ..rest] -> x
@@ -1283,10 +1283,10 @@ end function"#,
             (
                 // Lean の CoverageRefinement.nonemptyType・StandardSafeContracts.safeHead・Coverage.initialDomain
                 "the tail of a nonempty list may be empty",
-                r#"function needNonempty(xs: List[Integer]{v | 0 < List.length(v)}) -> Unit
+                r#"function needNonempty(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Unit
   ()
 end function
-function f(xs: List[Integer{v | 0 < v}]) -> Unit
+function f(xs: List[refinement(v: Integer) where 0 < v]) -> Unit
   return match xs with
     case [first, ..rest] ->
       needNonempty(xs: rest)
@@ -1314,10 +1314,10 @@ fn o143_same_length_index_is_usable() {
             (
                 // Lean の StandardSafeContracts.checkedIndexType・sameLengthGet
                 "same length refinements flow",
-                r#"function sameLength(left: List[Integer]{xs | List.length(xs) = 2}, right: List[Integer]{ys | List.length(ys) = 2}) -> Unit
+                r#"function sameLength(left: refinement(xs: List[Integer]) where List.length(xs) = 2, right: refinement(ys: List[Integer]) where List.length(ys) = 2) -> Unit
   ()
 end function
-function use(left: List[Integer]{xs | List.length(xs) = 2}, right: List[Integer]{ys | List.length(ys) = 2}) -> Unit
+function use(left: refinement(xs: List[Integer]) where List.length(xs) = 2, right: refinement(ys: List[Integer]) where List.length(ys) = 2) -> Unit
   sameLength(left: left, right: right)
 end function
 function main() -> Unit
@@ -1343,10 +1343,10 @@ end function"#,
             (
                 // Lean の StandardSafeContracts.checkedIndexType・sameLengthGet
                 "different length refinements do not flow",
-                r#"function sameLength(left: List[Integer]{xs | List.length(xs) = 2}, right: List[Integer]{ys | List.length(ys) = 2}) -> Unit
+                r#"function sameLength(left: refinement(xs: List[Integer]) where List.length(xs) = 2, right: refinement(ys: List[Integer]) where List.length(ys) = 2) -> Unit
   ()
 end function
-function use(left: List[Integer]{xs | List.length(xs) = 2}, right: List[Integer]{ys | List.length(ys) = 3}) -> Unit
+function use(left: refinement(xs: List[Integer]) where List.length(xs) = 2, right: refinement(ys: List[Integer]) where List.length(ys) = 3) -> Unit
   sameLength(left: left, right: right)
 end function
 function main() -> Unit
@@ -1371,8 +1371,8 @@ fn o144_logic_measure_and_target_membership() {
                 // Lean の L/BuiltinLogic.lean・L/Logic.lean・RangeIndex::covers（線形整数の論理・measure の引数の形）
                 "linear logic and builtin measures",
                 r#"function main() -> Unit
-  bind x: Integer{v | 1 < v and v < 4} <- 3
-  bind s: String{v | String.byteLength(v) = 3 and v = "abc"} <- "abc"
+  bind x: refinement(v: Integer) where 1 < v and v < 4 <- 3
+  bind s: refinement(v: String) where String.byteLength(v) = 3 and v = "abc" <- "abc"
   ()
 end function"#,
                 Expect::Accept,
@@ -1396,7 +1396,7 @@ end function"#,
             (
                 // Lean の L/BuiltinLogic.lean・L/Logic.lean・RangeIndex::covers（線形整数の論理・measure の引数の形）
                 "nested measures are excluded",
-                r#"function f(v: Integer{r | List.length(String.byteLength("a")) = r}) -> Unit
+                r#"function f(v: refinement(r: Integer) where List.length(String.byteLength("a")) = r) -> Unit
   ()
 end function
 function main() -> Unit
@@ -1431,7 +1431,7 @@ fn o167_inference_restrictions_and_their_contrasts() {
                 // 線形整数の論理。Lean の L/BuiltinLogic.lean・L/Logic.lean の
                 // `Pred` は線形整数と閉じた measure だけを扱い、除算・積を持たない
                 "division in a refinement is rejected",
-                r#"function f(x: Integer{v | 1 div v = 1}) -> Unit
+                r#"function f(x: refinement(v: Integer) where 1 div v = 1) -> Unit
   ()
 end function
 function main() -> Unit
@@ -1442,7 +1442,7 @@ end function"#,
             (
                 // 線形整数の論理。同じ `Pred` の加算と定数は線形の項として扱う
                 "linear arithmetic is accepted",
-                r#"function f(x: Integer{v | v + 1 = 2}) -> Unit
+                r#"function f(x: refinement(v: Integer) where v + 1 = 2) -> Unit
   ()
 end function
 function main() -> Unit
@@ -1454,7 +1454,7 @@ end function"#,
                 // 観測できる値の種類。Lean の L/Context.lean の `Ty.sort?` が none の
                 // Reference は述語の値として観測できない
                 "a reference cell is not observable",
-                r#"function f(r: Reference[Integer], s: Reference[Integer], x: Integer{v | r = s}) -> Unit
+                r#"function f(r: Reference[Integer], s: Reference[Integer], x: refinement(v: Integer) where r = s) -> Unit
   ()
 end function
 function main() -> Unit
@@ -1465,7 +1465,7 @@ end function"#,
             (
                 // 観測できる値の種類。同じ `Ty.sort?` が integer を持つ値は観測できる
                 "an integer value is observable",
-                r#"function f(x: Integer{v | v = 0}) -> Unit
+                r#"function f(x: refinement(v: Integer) where v = 0) -> Unit
   ()
 end function
 function main() -> Unit
@@ -1481,7 +1481,7 @@ end function"#,
   Circle
   Square
 end data
-function bad(f: function() -> Unit, x: Integer{v | Shape.isCircle(f)}) -> Unit
+function bad(f: function() -> Unit, x: refinement(v: Integer) where Shape.isCircle(f)) -> Unit
   ()
 end function
 function main() -> Unit
@@ -1496,7 +1496,7 @@ end function"#,
   Circle
   Square
 end data
-function ok(x: Shape{v | Shape.isCircle(v)}) -> Unit
+function ok(x: refinement(v: Shape) where Shape.isCircle(v)) -> Unit
   ()
 end function
 function main() -> Unit
@@ -1509,7 +1509,7 @@ end function"#,
                 // `L/Context.lean` の `Ty.HasSort` は幅ごとの型を区別し、暗黙の
                 // 変換を足さない
                 "an implicit width conversion is rejected",
-                r#"function f(a: Integer8, x: Integer{v | v < a}) -> Unit
+                r#"function f(a: Integer8, x: refinement(v: Integer) where v < a) -> Unit
   ()
 end function
 function main() -> Unit
@@ -1520,7 +1520,7 @@ end function"#,
             (
                 // 整数の幅。同じ幅どうしの比較は変換を要しない
                 "the same width is accepted",
-                r#"function f(a: Integer8, x: Integer8{v | v < a}) -> Unit
+                r#"function f(a: Integer8, x: refinement(v: Integer8) where v < a) -> Unit
   ()
 end function
 function main() -> Unit
@@ -1533,7 +1533,7 @@ end function"#,
                 // `S/CheckInferCertificates.lean` の `telescopeFuel` は後ろの引数を
                 // 前の引数の型で参照させない
                 "a later parameter is not referable",
-                r#"function f(n: Integer{k | k <= m}, m: Integer) -> Integer
+                r#"function f(n: refinement(k: Integer) where k <= m, m: Integer) -> Integer
   return m
 end function
 function main() -> Unit
@@ -1544,7 +1544,7 @@ end function"#,
             (
                 // 値引数の参照順。前の引数だけを参照する依存する引数は受理する
                 "an earlier parameter is referable",
-                r#"function f(a: Integer, b: Integer{v | a < v}) -> Unit
+                r#"function f(a: Integer, b: refinement(v: Integer) where a < v) -> Unit
   ()
 end function
 function main() -> Unit
@@ -1556,7 +1556,7 @@ end function"#,
                 // 値引数の参照順。結果の型は全ての引数を参照できる（前の引数だけの
                 // 制限は引数の型にだけ掛かる）
                 "the result may refer to all arguments",
-                r#"function f(n: Integer) -> Integer{v | v = n}
+                r#"function f(n: Integer) -> refinement(v: Integer) where v = n
   return n
 end function
 function main() -> Unit
@@ -1569,7 +1569,7 @@ end function"#,
                 // `S/CheckSubtyping.lean` の `classify` は証明できない所属を
                 // 動的な検査にしない（`S/CheckEntrypoints.lean` の `proofFailure`）
                 "an unprovable refinement is rejected without a dynamic check",
-                r#"function needp(n: Integer{v | 0 < v}) -> Unit
+                r#"function needp(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 function main() -> Unit
@@ -1581,11 +1581,11 @@ end function"#,
             (
                 // 所属の静的な証明。証明できる所属は受理する
                 "a provable refinement is accepted",
-                r#"function needp(n: Integer{v | 0 < v}) -> Unit
+                r#"function needp(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 function main() -> Unit
-  bind x: Integer{v | 0 < v} <- 1
+  bind x: refinement(v: Integer) where 0 < v <- 1
   needp(x)
 end function"#,
                 Expect::Accept,
@@ -1594,7 +1594,7 @@ end function"#,
                 // 篩付きの型の合流。Lean の `S/CheckInfer.lean` の `joinType` は
                 // 有限の候補（同じ型・型引数の中の共通の核）だけを返す
                 "a join of different refinements falls to the base type",
-                r#"function needp(n: Integer{v | 0 < v}) -> Unit
+                r#"function needp(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 function main() -> Unit
@@ -1607,7 +1607,7 @@ end function"#,
             (
                 // 篩付きの型の合流。同じ篩を持つ二つの腕の合流はその型を保つ
                 "a join of the same refinement keeps it",
-                r#"function pick(cond: Boolean, a: Integer{v | 0 < v}, b: Integer{v | 0 < v}) -> Integer{v | 0 < v}
+                r#"function pick(cond: Boolean, a: refinement(v: Integer) where 0 < v, b: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where 0 < v
   return if cond then a else b end if
 end function
 function main() -> Unit
@@ -1619,7 +1619,7 @@ end function"#,
                 // 型引数の変性。Lean の `L/Le.lean` の `TypeArgsLe`・`varianceFor`
                 // で Reference の型引数は不変である
                 "an invariant type argument is rejected",
-                r#"function f(r: Reference[Integer{v | 0 < v}]) -> Unit
+                r#"function f(r: Reference[refinement(v: Integer) where 0 < v]) -> Unit
   bind s: Reference[Integer] <- r
   ()
 end function
@@ -1631,7 +1631,7 @@ end function"#,
             (
                 // 型引数の変性。同じ `TypeArgsLe` で List の要素は共変である
                 "a covariant type argument is accepted",
-                r#"function f(xs: List[Integer{v | 0 < v}]) -> Unit
+                r#"function f(xs: List[refinement(v: Integer) where 0 < v]) -> Unit
   bind ys: List[Integer] <- xs
   ()
 end function
@@ -1672,7 +1672,7 @@ end function"#,
                 // 成功に写さない（E0475）
                 "exhausted proof steps do not accept",
                 r#"@proofSteps(1)
-function f(x: Integer) -> Integer{v | 0 < v}
+function f(x: Integer) -> refinement(v: Integer) where 0 < v
   return x
 end function
 function main() -> Unit
@@ -1684,7 +1684,7 @@ end function"#,
                 // 証明の上限。同じ上限でも、既に篩を持つ値は証明できる
                 "the same step limit accepts a proved value",
                 r#"@proofSteps(1)
-function f(x: Integer{v | 0 < v}) -> Integer{v | 0 < v}
+function f(x: refinement(v: Integer) where 0 < v) -> refinement(v: Integer) where 0 < v
   return x
 end function
 function main() -> Unit
@@ -1696,7 +1696,7 @@ end function"#,
                 // 許される measure・利用者の関数呼び出しの禁止。Lean の L/TermSyntax.lean の `Term` と
                 // `Pred` は適用や量化を持たず、利用者の述語は呼べない
                 "a user predicate parameter is rejected",
-                r#"function bad(p: function(x: Integer) -> Boolean, x: Integer{v | p(v)}) -> Unit
+                r#"function bad(p: function(x: Integer) -> Boolean, x: refinement(v: Integer) where p(v)) -> Unit
   ()
 end function
 function main() -> Unit
@@ -1707,7 +1707,7 @@ end function"#,
             (
                 // 許される measure。閉じた組込みの measure は `Term.measure` として使える
                 "a closed builtin measure is accepted",
-                r#"function f(xs: List[Integer]{v | List.length(v) = 0}) -> Unit
+                r#"function f(xs: refinement(v: List[Integer]) where List.length(v) = 0) -> Unit
   ()
 end function
 function main() -> Unit
@@ -1719,7 +1719,7 @@ end function"#,
                 // 比較の連鎖は Lean の `Pred` の二項の比較に対応せず、
                 // 構文で断る
                 "a comparison chain is rejected by the syntax",
-                r#"type Bad = Integer{x | 0 < x < 10}
+                r#"type Bad = refinement(x: Integer) where 0 < x < 10
 function main() -> Unit
   ()
 end function"#,
@@ -1728,7 +1728,7 @@ end function"#,
             (
                 // 比較の連鎖と区間の略記の禁止。区間の略記を使わず二つの比較を and で結べば通る
                 "separate comparisons with and are accepted",
-                r#"type Good = Integer{v | 0 < v and v < 10}
+                r#"type Good = refinement(v: Integer) where 0 < v and v < 10
 function main() -> Unit
   ()
 end function"#,
@@ -1741,7 +1741,7 @@ end function"#,
                 r#"function myLength(xs: List[Integer]) -> Integer
   return List.length(xs)
 end function
-function bad(xs: List[Integer]{v | myLength(v) = 0}) -> Unit
+function bad(xs: refinement(v: List[Integer]) where myLength(v) = 0) -> Unit
   ()
 end function
 function main() -> Unit
@@ -1752,7 +1752,7 @@ end function"#,
             (
                 // 組込み measure の閉じた集合。閉じた組込みの measure は受理する
                 "a standard measure is accepted",
-                r#"function ok(xs: List[Integer]{v | List.length(v) = 0}) -> Unit
+                r#"function ok(xs: refinement(v: List[Integer]) where List.length(v) = 0) -> Unit
   ()
 end function
 function main() -> Unit
@@ -1764,7 +1764,7 @@ end function"#,
                 // measure の引数の形。measure の引数は変数か公開の欄の連鎖だけで、
                 // measure の入れ子は E0470 で断る
                 "a nested measure is rejected",
-                r#"function f(v: Integer{r | List.length(String.byteLength("a")) = r}) -> Unit
+                r#"function f(v: refinement(r: Integer) where List.length(String.byteLength("a")) = r) -> Unit
   ()
 end function
 function main() -> Unit
@@ -1778,7 +1778,7 @@ end function"#,
                 r#"record Bag
   items: List[Integer]
 end record
-function ok(b: Bag{v | List.length(Bag.items(v)) = 0}) -> Unit
+function ok(b: refinement(v: Bag) where List.length(Bag.items(v)) = 0) -> Unit
   ()
 end function
 function main() -> Unit
@@ -1888,7 +1888,7 @@ end function"#
 fn refinement_check_runs() {
     // Lean: RefinementCheck.run・ok・errorValue。443 は元の値、0 は期待型の表示。
     run_refinement(
-        "type Pos = Integer{x | 0 < x}",
+        "type Pos = refinement(x: Integer) where 0 < x",
         r#"
   bind yes: Result[Pos, Refinement.CheckError] <- Refinement.check(value: 443)
   bind no: Result[Pos, Refinement.CheckError] <- Refinement.check(value: 0)
@@ -1898,7 +1898,7 @@ fn refinement_check_runs() {
   end match
   bind rejected <- match no with
     case Result.Ok(_) -> false
-    case Result.Error(e) -> Refinement.CheckError.expected(e) = "Integer{x | 0 < x}"
+    case Result.Error(e) -> Refinement.CheckError.expected(e) = "refinement(x: Integer) where 0 < x"
   end match
   return if positive and rejected then Result.Ok(()) else Result.Error("scalar") end if
 "#,
@@ -1909,7 +1909,7 @@ fn refinement_check_runs() {
 fn refinement_check_on_list_length() {
     // Lean: RefinementCheck.accepts・Observation.measure.listLength。
     run_refinement(
-        "type NonEmpty = List[Integer]{xs | 0 < List.length(xs)}",
+        "type NonEmpty = refinement(xs: List[Integer]) where 0 < List.length(xs)",
         r#"
   bind yes: Result[NonEmpty, Refinement.CheckError] <- Refinement.check(value: [1])
   bind no: Result[NonEmpty, Refinement.CheckError] <- Refinement.check(value: [])
@@ -1926,7 +1926,7 @@ fn refinement_check_on_record_refinement() {
   low: Integer
   high: Integer
 end record
-type Ordered = Span{s | Span.low(s) <= Span.high(s)}"#,
+type Ordered = refinement(s: Span) where Span.low(s) <= Span.high(s)"#,
         r#"
   bind yes: Result[Ordered, Refinement.CheckError] <- Refinement.check(value: Span(low: 1, high: 2))
   bind no: Result[Ordered, Refinement.CheckError] <- Refinement.check(value: Span(low: 2, high: 1))
@@ -1944,8 +1944,8 @@ fn refinement_check_value_evaluated_once() {
   return n
 end function"#,
         r#"
-  bind yes: Result[Integer{x | 0 < x}, Refinement.CheckError] <- Refinement.check(value: value(n: 443))
-  bind no: Result[Integer{x | 0 < x}, Refinement.CheckError] <- Refinement.check(value: value(n: 0))
+  bind yes: Result[refinement(x: Integer) where 0 < x, Refinement.CheckError] <- Refinement.check(value: value(n: 443))
+  bind no: Result[refinement(x: Integer) where 0 < x, Refinement.CheckError] <- Refinement.check(value: value(n: 0))
   return if isOk(yes) and not isOk(no) then Result.Ok(()) else Result.Error("once") end if
 "#,
         "value\nvalue\n",
@@ -1955,7 +1955,7 @@ end function"#,
 fn refinement_check_uses_runtime_environment() {
     // Lean: RefinementCheck.accepts の閉じた代入。同じ値4を同じ箇所で二度検査する。
     run_refinement(
-        r#"function bounded(n: Integer) -> Result[Integer{x | x < n}, Refinement.CheckError]
+        r#"function bounded(n: Integer) -> Result[refinement(x: Integer) where x < n, Refinement.CheckError]
   return Refinement.check(value: 4)
 end function"#,
         r#"
@@ -1971,7 +1971,7 @@ fn refinement_check_captured_environment() {
     // Lean: RefinementCheck.delta・値の代入。関数値にした検査がnを保持する。
     run_refinement(
         r#"function make(n: Integer) -> function(value: Integer) -> Boolean
-  bind f: function(value: Integer) -> Result[Integer{x | x < n}, Refinement.CheckError] <- Refinement.check
+  bind f: function(value: Integer) -> Result[refinement(x: Integer) where x < n, Refinement.CheckError] <- Refinement.check
   return lambda(value: Integer) -> Boolean
     bind result <- f(value: value)
     return isOk(result)
@@ -1989,11 +1989,11 @@ end function"#,
 fn refinement_check_none_sort_target() {
     // Lean: RefinementCheck.accepts の sort? = none・Ty.refineNorm。
     let (_, checked) = run_refinement(
-        r#"type Pos = Integer{x | 0 < x}
-function sized[T](xs: List[T], value: T) -> Result[T{x | 0 < List.length(xs)}, Refinement.CheckError]
+        r#"type Pos = refinement(x: Integer) where 0 < x
+function sized[T](xs: List[T], value: T) -> Result[refinement(x: T) where 0 < List.length(xs), Refinement.CheckError]
   return Refinement.check(value: value)
 end function
-function functionSized(n: Integer, value: function(x: Integer) -> Integer) -> Result[(function(x: Integer) -> Integer){g | 0 < n}, Refinement.CheckError]
+function functionSized(n: Integer, value: function(x: Integer) -> Integer) -> Result[refinement(g: (function(x: Integer) -> Integer)) where 0 < n, Refinement.CheckError]
   return Refinement.check(value: value)
 end function
 function identity(x: Integer) -> Integer
@@ -2044,8 +2044,8 @@ fn refinement_check_polymorphic_set_and_map_environment() {
   Point(Integer)
 end data
 function sized[K: key, V](s: Set[K], m: Map[K, V], n: Integer) -> Pair[Boolean, Boolean]
-  bind a: Result[Integer{x | x <= Set.size(s)}, Refinement.CheckError] <- Refinement.check(value: n)
-  bind b: Result[Integer{x | x <= Map.size(m)}, Refinement.CheckError] <- Refinement.check(value: n)
+  bind a: Result[refinement(x: Integer) where x <= Set.size(s), Refinement.CheckError] <- Refinement.check(value: n)
+  bind b: Result[refinement(x: Integer) where x <= Map.size(m), Refinement.CheckError] <- Refinement.check(value: n)
   return Pair(isOk(a), isOk(b))
 end function"#,
         r#"
@@ -2069,14 +2069,14 @@ function applyCheck[U](f: function(value: Integer) -> Result[U, Refinement.Check
   return f(value: value)
 end function
 function boundedBy[T](xs: List[T], n: Integer) -> Pair[Boolean, Boolean]
-  bind f: function(value: Integer) -> Result[Integer{x | x < List.length(xs)}, Refinement.CheckError] <- Refinement.check
+  bind f: function(value: Integer) -> Result[refinement(x: Integer) where x < List.length(xs), Refinement.CheckError] <- Refinement.check
   bind a <- f(value: n)
-  bind b: Result[Integer{x | x < List.length(xs)}, Refinement.CheckError] <- applyCheck(f: Refinement.check, value: n)
+  bind b: Result[refinement(x: Integer) where x < List.length(xs), Refinement.CheckError] <- applyCheck(f: Refinement.check, value: n)
   return Pair(isOk(a), isOk(b))
 end function
 function captured[T](xs: List[T]) -> function(n: Integer) -> Boolean
   return lambda(n: Integer) -> Boolean
-    bind r: Result[Integer{x | x < List.length(xs)}, Refinement.CheckError] <- Refinement.check(value: n)
+    bind r: Result[refinement(x: Integer) where x < List.length(xs), Refinement.CheckError] <- Refinement.check(value: n)
     return isOk(r)
   end lambda
 end function"#,
@@ -2118,7 +2118,7 @@ end data
 data Color
   Red
 end data
-function boundedBy[T](xs: List[T], n: Integer) -> Result[Integer{x | x < List.length(xs)}, Refinement.CheckError]
+function boundedBy[T](xs: List[T], n: Integer) -> Result[refinement(x: Integer) where x < List.length(xs), Refinement.CheckError]
   return Refinement.check(value: n)
 end function
 function capture[T](xs: List[T]) -> function(n: Integer) -> Result[Integer, Refinement.CheckError]
@@ -2151,11 +2151,11 @@ fn refinement_check_environment_with_data_collection() {
         r#"data Shape
   Point(Integer)
 end data
-function boundedBy(xs: List[Shape], n: Integer) -> Result[Integer{x | x < List.length(xs)}, Refinement.CheckError]
+function boundedBy(xs: List[Shape], n: Integer) -> Result[refinement(x: Integer) where x < List.length(xs), Refinement.CheckError]
   return Refinement.check(value: n)
 end function
 function capture(xs: List[Shape]) -> function(value: Integer) -> Result[Integer, Refinement.CheckError]
-  bind f: function(value: Integer) -> Result[Integer{x | x < List.length(xs)}, Refinement.CheckError] <- Refinement.check
+  bind f: function(value: Integer) -> Result[refinement(x: Integer) where x < List.length(xs), Refinement.CheckError] <- Refinement.check
   return f
 end function"#,
         r#"
@@ -2182,7 +2182,7 @@ record Forest
   tree: Tree
   size: Integer
 end record
-type HasBranch = Forest{f | Tree.isBranch(Forest.tree(f)) and 0 < Forest.size(f)}"#,
+type HasBranch = refinement(f: Forest) where Tree.isBranch(Forest.tree(f)) and 0 < Forest.size(f)"#,
         r#"
   bind yes: Result[HasBranch, Refinement.CheckError] <- Refinement.check(value: Forest(tree: Tree.Branch(Tree.Leaf(1), Tree.Branch(Tree.Leaf(2), Tree.Leaf(3))), size: 3))
   bind wrongTree: Result[HasBranch, Refinement.CheckError] <- Refinement.check(value: Forest(tree: Tree.Leaf(1), size: 1))
@@ -2197,7 +2197,7 @@ type HasBranch = Forest{f | Tree.isBranch(Forest.tree(f)) and 0 < Forest.size(f)
   value: Integer
   children: List[Tree]
 end record
-type Branch = Tree{t | 0 < Tree.value(t) and 0 < List.length(Tree.children(t))}"#,
+type Branch = refinement(t: Tree) where 0 < Tree.value(t) and 0 < List.length(Tree.children(t))"#,
         r#"
   bind leaf <- Tree(value: 1, children: [])
   bind child <- Tree(value: 2, children: [leaf])
@@ -2215,7 +2215,7 @@ fn refinement_check_in_dependent_arguments() {
     for (declarations, body) in [
         // Lean: Tel.instantiate / PublicNames.checkAdmits / RefinementCheck.run。
         (
-            r#"function g(n: Integer, r: Result[Integer{x | x < n}, Refinement.CheckError]) -> Boolean
+            r#"function g(n: Integer, r: Result[refinement(x: Integer) where x < n, Refinement.CheckError]) -> Boolean
   return isOk(r)
 end function"#,
             r#"
@@ -2225,7 +2225,7 @@ end function"#,
         ),
         // Lean: Tel.instantiate / RefinementCheck.signature / RefinementCheck.run。
         (
-            r#"function g(n: Integer, f: function(value: Integer) -> Result[Integer{x | x < n}, Refinement.CheckError]) -> Boolean
+            r#"function g(n: Integer, f: function(value: Integer) -> Result[refinement(x: Integer) where x < n, Refinement.CheckError]) -> Boolean
   bind yes <- isOk(f(value: 4))
   bind no <- isOk(f(value: 6))
   return yes and not no
@@ -2236,7 +2236,7 @@ end function"#,
         ),
         // Lean: Tel.instantiate / PublicNames.checkAdmits / RefinementCheck.run。
         (
-            r#"function g(n: Integer, r: Result[Integer{x | x < n}, Refinement.CheckError]) -> Boolean
+            r#"function g(n: Integer, r: Result[refinement(x: Integer) where x < n, Refinement.CheckError]) -> Boolean
   return isOk(r)
 end function"#,
             r#"
@@ -2246,7 +2246,7 @@ end function"#,
         ),
         // Lean: Tel.instantiate / RefinementCheck.signature / RefinementCheck.run。
         (
-            r#"function g(n: Integer, f: function(value: Integer) -> Result[Integer{x | x < n}, Refinement.CheckError]) -> Boolean
+            r#"function g(n: Integer, f: function(value: Integer) -> Result[refinement(x: Integer) where x < n, Refinement.CheckError]) -> Boolean
   return isOk(f(value: 4)) and not isOk(f(value: 6))
 end function"#,
             r#"
@@ -2255,10 +2255,10 @@ end function"#,
     ] {
         run_refinement(declarations, body, "");
     }
-    let declarations = r#"function g(n: Integer, r: Result[Integer{x | x < n}, Refinement.CheckError]) -> Boolean
+    let declarations = r#"function g(n: Integer, r: Result[refinement(x: Integer) where x < n, Refinement.CheckError]) -> Boolean
   return isOk(r)
 end function
-function h(n: Integer, f: function(value: Integer) -> Result[Integer{x | x < n}, Refinement.CheckError]) -> Boolean
+function h(n: Integer, f: function(value: Integer) -> Result[refinement(x: Integer) where x < n, Refinement.CheckError]) -> Boolean
   return isOk(f(value: 4)) and not isOk(f(value: 6))
 end function
 function same[T](r: T) -> T
@@ -2327,7 +2327,7 @@ end function"#;
     // Lean: Expr.valueOf? (.local) / signatureInstance / RefinementCheck.run。
     // 先に束縛した値は Γ の局所として捕捉でき、独立した引数の評価順も変えない。
     run_refinement(
-        r#"function g(n: Integer, r: Result[Integer{x | x < n}, Refinement.CheckError], stamp: Integer) -> Boolean
+        r#"function g(n: Integer, r: Result[refinement(x: Integer) where x < n, Refinement.CheckError], stamp: Integer) -> Boolean
  return isOk(r)
 end function
 function same[T](r: T) -> T
@@ -2361,11 +2361,11 @@ return if yes and not no then Result.Ok(()) else Result.Error("local and order")
 fn refinement_check_bare_and_widened_targets() {
     // Lean: checkAdmits（p = truth、T = Integer）/ RefinementCheck.instantiated / run。
     run_refinement(
-        "type Pos = Integer{x | 0 < x}\nfunction positive() -> Pos\n return 12\nend function",
+        "type Pos = refinement(x: Integer) where 0 < x\nfunction positive() -> Pos\n return 12\nend function",
         r#"
   bind bare: Result[Integer, Refinement.CheckError] <- Refinement.check(value: positive())
-  bind yes: Result[Integer{x | x < 10}, Refinement.CheckError] <- Refinement.check(value: 4)
-  bind no: Result[Integer{x | x < 10}, Refinement.CheckError] <- Refinement.check(value: positive())
+  bind yes: Result[refinement(x: Integer) where x < 10, Refinement.CheckError] <- Refinement.check(value: 4)
+  bind no: Result[refinement(x: Integer) where x < 10, Refinement.CheckError] <- Refinement.check(value: positive())
   bind f: function(value: Pos) -> Result[Integer, Refinement.CheckError] <- Refinement.check
   bind viaFunction <- f(value: positive())
   bind original <- match bare with
@@ -2388,8 +2388,8 @@ fn dependent_function_result_local_obligations() {
     let declarations = r#"function same[T](r: T) -> T
   return r
 end function
-function h(n: Integer) -> function(v: Integer) -> Integer{x | x < n}
-  return lambda(v: Integer) -> Integer{x | x < n}
+function h(n: Integer) -> function(v: Integer) -> refinement(x: Integer) where x < n
+  return lambda(v: Integer) -> refinement(x: Integer) where x < n
     return n - 1
   end lambda
 end function"#;
@@ -2427,7 +2427,7 @@ end function"#;
         &[(
             "result still checked",
             &format!(
-                "{declarations}\nfunction main() -> Unit\n bind f <- h(n: 5)\n bind r <- f(v: 4)\n bind b <- same(r)\n bind bad: Integer{{x | 5 <= x}} <- b\n ()\nend function"
+                "{declarations}\nfunction main() -> Unit\n bind f <- h(n: 5)\n bind r <- f(v: 4)\n bind b <- same(r)\n bind bad: refinement(x: Integer) where 5 <= x <- b\n ()\nend function"
             ),
             Expect::Reject(C::E0474),
         )],
@@ -2440,63 +2440,63 @@ fn refinement_annotations_read_inferred_locals() {
         // Lean: Ctx.Readable / CheckOpen.checkBlockAt の .B_Bind / BuiltinSchema.candidates（measureNonnegative）。
         (
             "h0",
-            "bind xs <- [1, 2]\nbind a: Integer{x | x <= List.length(xs)} <- 0",
+            "bind xs <- [1, 2]\nbind a: refinement(x: Integer) where x <= List.length(xs) <- 0",
         ),
         // Lean: Ctx.Readable / Term.Shape.measure / BuiltinSchema.candidates（measureNonnegative）。
         // 名前付きの呼び出しの結果も、既知の Set の sort を持つ。
         (
             "set local",
-            "bind s <- Set.fromList(xs: [1, 2])\nbind a: Integer{x | x <= Set.size(s)} <- 0",
+            "bind s <- Set.fromList(xs: [1, 2])\nbind a: refinement(x: Integer) where x <= Set.size(s) <- 0",
         ),
         // Lean: Ctx.Readable / CheckValueBinding.bindingAt? / CheckInfer.coerceExpr。
         (
             "integer local",
-            "bind n <- 5\nbind a: Integer{x | x <= n} <- 0",
+            "bind n <- 5\nbind a: refinement(x: Integer) where x <= n <- 0",
         ),
         // Lean: Ctx.Readable / Term.Shape.measure / BuiltinSchema.candidates（measureNonnegative）。
         (
             "string local",
-            "bind s <- \"ab\"\nbind a: Integer{x | x <= String.characterCount(s)} <- 0",
+            "bind s <- \"ab\"\nbind a: refinement(x: Integer) where x <= String.characterCount(s) <- 0",
         ),
         // Lean: Ctx.Readable / CheckValueBinding.bindingAt? / StandardScalar.integerWidth。
         (
             "width local",
-            "bind n <- 5s8\nbind a: Integer8{x | x <= n} <- 0s8",
+            "bind n <- 5s8\nbind a: refinement(x: Integer8) where x <= n <- 0s8",
         ),
         // Lean: Ctx.Readable / RefinementCheck.accepts。局所を実行時の環境にも渡す。
         (
             "check local environment",
-            "bind n <- 5\nbind checked: Result[Integer{x | x < n}, Refinement.CheckError] <- Refinement.check(value: 4)\nbind a <- if isOk(checked) then 0 else 1 end if",
+            "bind n <- 5\nbind checked: Result[refinement(x: Integer) where x < n, Refinement.CheckError] <- Refinement.check(value: 4)\nbind a <- if isOk(checked) then 0 else 1 end if",
         ),
         // Lean: CheckFormation.declaredTerm / BuiltinSchema.candidates（measureNonnegative）。
         (
             "generic list result",
-            "bind xs <- same(r: [1, 2])\nbind a: Integer{x | x <= List.length(xs)} <- 0",
+            "bind xs <- same(r: [1, 2])\nbind a: refinement(x: Integer) where x <= List.length(xs) <- 0",
         ),
         // Lean: CheckInfer.inferExprFuel (.call) / CheckFormation.declaredTerm / BuiltinSchema.candidates。
         (
             "positional generic list result",
-            "bind xs <- same([1, 2])\nbind a: Integer{x | x <= List.length(xs)} <- 0",
+            "bind xs <- same([1, 2])\nbind a: refinement(x: Integer) where x <= List.length(xs) <- 0",
         ),
         // Lean: CheckFormation.declaredTerm / Term.Shape.measure / BuiltinSchema.candidates。
         (
             "generic string result",
-            "bind s <- pick(b: \"cd\", a: \"ab\")\nbind a: Integer{x | x <= String.characterCount(s)} <- 0",
+            "bind s <- pick(b: \"cd\", a: \"ab\")\nbind a: refinement(x: Integer) where x <= String.characterCount(s) <- 0",
         ),
         // Lean: CheckFormation.declaredTerm (.var) / inferArg / BuiltinSchema.measureNonnegative。
         (
             "nested type parameter",
-            "bind xs <- wrap(xs: [[1, 2]])\nbind a: Integer{x | x <= List.length(xs)} <- 0",
+            "bind xs <- wrap(xs: [[1, 2]])\nbind a: refinement(x: Integer) where x <= List.length(xs) <- 0",
         ),
         // Lean: CheckFormation.declaredTerm (.var) / inferArg / BuiltinSchema.measureNonnegative。
         (
             "nested and default",
-            "bind xs <- head(xs: [[1, 2]], d: [])\nbind a: Integer{x | x <= List.length(xs)} <- 0",
+            "bind xs <- head(xs: [[1, 2]], d: [])\nbind a: refinement(x: Integer) where x <= List.length(xs) <- 0",
         ),
         // Lean: CheckInfer.inferExprFuel (.call) / CheckFormation.declaredTerm / BuiltinSchema.candidates。
         (
             "pair first result",
-            "bind xs <- Pair.first(Pair([1, 2], 3))\nbind a: Integer{x | x <= List.length(xs)} <- 0",
+            "bind xs <- Pair.first(Pair([1, 2], 3))\nbind a: refinement(x: Integer) where x <= List.length(xs) <- 0",
         ),
     ] {
         let zero = if label == "width local" { "0s8" } else { "0" };
@@ -2515,43 +2515,43 @@ fn refinement_annotations_read_inferred_locals() {
             // Lean: CheckInfer.coerceExpr / BuiltinSchema.candidates。呼び出しの結果の長さは未知。
             (
                 "generic result length unknown",
-                "function same[T](r: T) -> T\n return r\nend function\nfunction main() -> Unit\n bind v <- same(r: [1, 2])\n bind a: Integer{x | x <= List.length(v)} <- 2\n ()\nend function",
+                "function same[T](r: T) -> T\n return r\nend function\nfunction main() -> Unit\n bind v <- same(r: [1, 2])\n bind a: refinement(x: Integer) where x <= List.length(v) <- 2\n ()\nend function",
                 Expect::Reject(C::E0474),
             ),
             // Lean: inferArg / Ty.LeQ.refine。入れ子の型引数から長さの等式は得られない。
             (
                 "nested result length unknown",
-                "function wrap[T](xs: List[T]) -> T\n return match xs with\n case [x] -> x\n case _ -> wrap(xs: xs)\n end match\nend function\nfunction main() -> Unit\n bind v <- wrap(xs: [[1, 2]])\n bind a: Integer{x | x <= List.length(v)} <- 2\n ()\nend function",
+                "function wrap[T](xs: List[T]) -> T\n return match xs with\n case [x] -> x\n case _ -> wrap(xs: xs)\n end match\nend function\nfunction main() -> Unit\n bind v <- wrap(xs: [[1, 2]])\n bind a: refinement(x: Integer) where x <= List.length(v) <- 2\n ()\nend function",
                 Expect::Reject(C::E0474),
             ),
             // Lean: Term.Shape / Pred.Sorted。汎用の結果も関数型を整数として読めない。
             (
                 "generic noninteger local",
-                "function same[T](r: T) -> T\n return r\nend function\nfunction main() -> Unit\n bind n <- same(r: lambda() -> Integer return 5 end lambda)\n bind a: Integer{x | x <= n} <- 0\n ()\nend function",
+                "function same[T](r: T) -> T\n return r\nend function\nfunction main() -> Unit\n bind n <- same(r: lambda() -> Integer return 5 end lambda)\n bind a: refinement(x: Integer) where x <= n <- 0\n ()\nend function",
                 Expect::Reject(C::E0469),
             ),
             // Lean: CheckInfer.coerceExpr / Ty.LeQ.refine。n = 5 から 6 <= n は導けない。
             (
                 "integer outside bound",
-                "function main() -> Unit\n bind n <- 5\n bind a: Integer{x | x <= n} <- 6\n ()\nend function",
+                "function main() -> Unit\n bind n <- 5\n bind a: refinement(x: Integer) where x <= n <- 6\n ()\nend function",
                 Expect::Reject(C::E0474),
             ),
             // Lean: CheckInfer.coerceExpr / BuiltinSchema.candidates（measureNonnegative）。length(xs) <= -1 は導けない。
             (
                 "negative length",
-                "function main() -> Unit\n bind xs <- [1, 2]\n bind a: Integer{x | List.length(xs) <= x} <- -1\n ()\nend function",
+                "function main() -> Unit\n bind xs <- [1, 2]\n bind a: refinement(x: Integer) where List.length(xs) <= x <- -1\n ()\nend function",
                 Expect::Reject(C::E0474),
             ),
             // Lean: Pred.Sorted / Term.Shape。Integer と String の sort は異なる。
             (
                 "different sort",
-                "function main() -> Unit\n bind n <- \"five\"\n bind a: Integer{x | x = n} <- 0\n ()\nend function",
+                "function main() -> Unit\n bind n <- \"five\"\n bind a: refinement(x: Integer) where x = n <- 0\n ()\nend function",
                 Expect::Reject(C::E0401),
             ),
             // Lean: Ctx.Readable / Pred.Sorted。関数値は整数の sort を持たない。
             (
                 "noninteger local",
-                "function main() -> Unit\n bind n <- lambda() -> Integer return 5 end lambda\n bind a: Integer{x | x <= n} <- 0\n ()\nend function",
+                "function main() -> Unit\n bind n <- lambda() -> Integer return 5 end lambda\n bind a: refinement(x: Integer) where x <= n <- 0\n ()\nend function",
                 Expect::Reject(C::E0469),
             ),
         ],
@@ -2560,10 +2560,10 @@ fn refinement_annotations_read_inferred_locals() {
 // 関門: 依存する汎用の型引数を外の文脈で形成し、逆順でも利用者の診断を返す。
 #[test]
 fn generic_type_arguments_in_dependent_arguments() {
-    let declarations = r#"function k(n: Integer, r: Integer{x | x < n}) -> Integer
+    let declarations = r#"function k(n: Integer, r: refinement(x: Integer) where x < n) -> Integer
   return r
 end function
-function m(n: Integer, r: Result[Integer{x | x < n}, String]) -> Integer
+function m(n: Integer, r: Result[refinement(x: Integer) where x < n, String]) -> Integer
   return match r with
     case Result.Ok(v) -> v
     case Result.Error(_) -> 0
@@ -2619,8 +2619,8 @@ fn generic_type_arguments_from_dependent_function_results() {
         // Lean: inferValsTel / CheckFormation.bindValueTel。値3を結果の関数型へ代入する。
         (
             "result",
-            r#"function make(n: Integer) -> function(value: Integer) -> Result[Integer{x | x < n}, String]
- return lambda(value: Integer) -> Result[Integer{x | x < n}, String]
+            r#"function make(n: Integer) -> function(value: Integer) -> Result[refinement(x: Integer) where x < n, String]
+ return lambda(value: Integer) -> Result[refinement(x: Integer) where x < n, String]
    return Result.Ok(n - 1)
   end lambda
 end function
@@ -2635,8 +2635,8 @@ end function
         // Lean: inferValsTel / CheckFormation.bindValueTel。Optionの要素型も同じ値で閉じる。
         (
             "option",
-            r#"function make(n: Integer) -> function(value: Integer) -> Option[Integer{x | x < n}]
- return lambda(value: Integer) -> Option[Integer{x | x < n}]
+            r#"function make(n: Integer) -> function(value: Integer) -> Option[refinement(x: Integer) where x < n]
+ return lambda(value: Integer) -> Option[refinement(x: Integer) where x < n]
    return Option.None
   end lambda
 end function
@@ -2652,8 +2652,8 @@ end function
         (
             "check",
             r#"import Benitoite.Unofficial.Refinement
-function make(n: Integer) -> function(value: Integer) -> Result[Integer{x | x < n}, Refinement.CheckError]
- return lambda(value: Integer) -> Result[Integer{x | x < n}, Refinement.CheckError]
+function make(n: Integer) -> function(value: Integer) -> Result[refinement(x: Integer) where x < n, Refinement.CheckError]
+ return lambda(value: Integer) -> Result[refinement(x: Integer) where x < n, Refinement.CheckError]
    return Refinement.check(value: value)
   end lambda
 end function
@@ -2725,68 +2725,68 @@ fn value_arguments_instantiate_dependent_calls() {
             (
                 // Lean: OuterValueExamples.literal_result / program_accepted。
                 "literal result retains its value",
-                "function identity(n: Integer) -> Integer{v | v = n}\n return n\nend function\nfunction caller() -> Integer{v | v = 1}\n bind value <- identity(1)\n return value\nend function",
+                "function identity(n: Integer) -> refinement(v: Integer) where v = n\n return n\nend function\nfunction caller() -> refinement(v: Integer) where v = 1\n bind value <- identity(1)\n return value\nend function",
                 Expect::Accept,
             ),
             (
                 // Lean: OuterValueExamples.caller_local。元の局所を自己と取り違えない。
                 "local result retains its caller binding",
-                "function identity(n: Integer) -> Integer{v | v = n}\n return n\nend function\nfunction caller(n: Integer) -> Integer{v | v = n}\n return identity(n)\nend function",
+                "function identity(n: Integer) -> refinement(v: Integer) where v = n\n return n\nend function\nfunction caller(n: Integer) -> refinement(v: Integer) where v = n\n return identity(n)\nend function",
                 Expect::Accept,
             ),
             (
                 // Lean: ValueBindingInferExamples.public_entry / positive_call。
                 "positive value argument",
-                "function need(n: Integer{v | 0 < v}) -> Unit\n ()\nend function\nfunction main() -> Unit\n need(1)\nend function",
+                "function need(n: refinement(v: Integer) where 0 < v) -> Unit\n ()\nend function\nfunction main() -> Unit\n need(1)\nend function",
                 Expect::Accept,
             ),
             (
                 // Lean: ValueBindingInferExamples.public_entry / positive_call（0 の拒否）。
                 "zero does not meet the argument contract",
-                "function need(n: Integer{v | 0 < v}) -> Unit\n ()\nend function\nfunction main() -> Unit\n need(0)\nend function",
+                "function need(n: refinement(v: Integer) where 0 < v) -> Unit\n ()\nend function\nfunction main() -> Unit\n need(0)\nend function",
                 Expect::Reject(C::E0474),
             ),
             (
                 // Lean: ValueBindingAcceptanceExamples.dependent_program（1 < 2）。
                 "later parameter uses the original earlier value",
-                "function need(n: Integer, x: Integer{v | v < n}) -> Unit\n ()\nend function\nfunction main() -> Unit\n need(n: 2, x: 1)\nend function",
+                "function need(n: Integer, x: refinement(v: Integer) where v < n) -> Unit\n ()\nend function\nfunction main() -> Unit\n need(n: 2, x: 1)\nend function",
                 Expect::Accept,
             ),
             (
                 // Lean: ValueBindingAcceptanceExamples.dependent_program（3 < 2 の拒否）。
                 "later parameter keeps its obligation",
-                "function need(n: Integer, x: Integer{v | v < n}) -> Unit\n ()\nend function\nfunction main() -> Unit\n need(n: 2, x: 3)\nend function",
+                "function need(n: Integer, x: refinement(v: Integer) where v < n) -> Unit\n ()\nend function\nfunction main() -> Unit\n need(n: 2, x: 3)\nend function",
                 Expect::Reject(C::E0474),
             ),
             (
                 // Lean: ValueBindingAcceptanceExamples.dependent_named（wrong sort の拒否）。
                 "value substitution keeps structural checking",
-                "function need(n: Integer, x: Integer{v | v < n}) -> Unit\n ()\nend function\nfunction main() -> Unit\n need(n: 2, x: true)\nend function",
+                "function need(n: Integer, x: refinement(v: Integer) where v < n) -> Unit\n ()\nend function\nfunction main() -> Unit\n need(n: 2, x: true)\nend function",
                 Expect::Reject(C::E0401),
             ),
             (
                 // Lean: Rules.E_CallDirectValues / Ty.rawBind.fn / LeQ の反変。
                 // 外の n を内側の関数の引数の Bound と混同しない。
                 "dependent function parameter in the result",
-                "function gate(n: Integer) -> function(x: Integer{v | v < n}) -> Unit\n return lambda(x) () end lambda\nend function\nfunction caller(n: Integer) -> function(x: Integer{v | v < n}) -> Unit\n return gate(n)\nend function",
+                "function gate(n: Integer) -> function(x: refinement(v: Integer) where v < n) -> Unit\n return lambda(x) () end lambda\nend function\nfunction caller(n: Integer) -> function(x: refinement(v: Integer) where v < n) -> Unit\n return gate(n)\nend function",
                 Expect::Accept,
             ),
             (
                 // Lean: Rules.E_CallDirectValues / Ty.rawBind.fn / LeQ の反変。
                 "result cannot strengthen a contravariant parameter",
-                "function gate(n: Integer) -> function(x: Integer{v | v < n}) -> Unit\n return lambda(x) () end lambda\nend function\nfunction caller(n: Integer) -> function(x: Integer) -> Unit\n return gate(n)\nend function",
+                "function gate(n: Integer) -> function(x: refinement(v: Integer) where v < n) -> Unit\n return lambda(x) () end lambda\nend function\nfunction caller(n: Integer) -> function(x: Integer) -> Unit\n return gate(n)\nend function",
                 Expect::Reject(C::E0474),
             ),
             (
                 // Lean: Expr.valueOf?.negInteger8 / E_CallDirectValues / Ty.rawBind.fn。
                 "signed narrow integer remains the original value",
-                "function gate(n: Integer8) -> function(x: Integer8{v | v < n}) -> Unit\n return lambda(x) () end lambda\nend function\nfunction caller() -> function(x: Integer8{v | v < -1s8}) -> Unit\n return gate(-1s8)\nend function",
+                "function gate(n: Integer8) -> function(x: refinement(v: Integer8) where v < n) -> Unit\n return lambda(x) () end lambda\nend function\nfunction caller() -> function(x: refinement(v: Integer8) where v < -1s8) -> Unit\n return gate(-1s8)\nend function",
                 Expect::Accept,
             ),
             (
                 // Lean: Expr.valueOf?.unit / nullCon / E_CallDirectValues。
                 "unit and nullary constructor are direct values",
-                "data Choice\n Red\nend data\nfunction gate(n: Integer, unit: Unit, choice: Choice) -> function(x: Integer{v | v < n}) -> Unit\n return lambda(x) () end lambda\nend function\nfunction caller() -> function(x: Integer{v | v < -1}) -> Unit\n return gate(n: -1, unit: (), choice: Choice.Red)\nend function",
+                "data Choice\n Red\nend data\nfunction gate(n: Integer, unit: Unit, choice: Choice) -> function(x: refinement(v: Integer) where v < n) -> Unit\n return lambda(x) () end lambda\nend function\nfunction caller() -> function(x: refinement(v: Integer) where v < -1) -> Unit\n return gate(n: -1, unit: (), choice: Choice.Red)\nend function",
                 Expect::Accept,
             ),
             (
@@ -2795,7 +2795,7 @@ fn value_arguments_instantiate_dependent_calls() {
                 // 結果の反変の位置の n は元の n であり、closeCallResult が閉じる束縛を読まない
                 // （ValueCallEntryExamples.higherOrder (.local 1) と同じ判別）。
                 "one nonvalue keeps the other values original",
-                "data Choice\n Red\nend data\nfunction gate(n: Integer, unit: Unit, choice: Choice) -> function(x: Integer{v | v < n}) -> Unit\n return lambda(x) () end lambda\nend function\nfunction caller(n: Integer) -> function(x: Integer{v | v < n}) -> Unit\n return gate(n: n, unit: if true then () else () end if, choice: Choice.Red)\nend function",
+                "data Choice\n Red\nend data\nfunction gate(n: Integer, unit: Unit, choice: Choice) -> function(x: refinement(v: Integer) where v < n) -> Unit\n return lambda(x) () end lambda\nend function\nfunction caller(n: Integer) -> function(x: refinement(v: Integer) where v < n) -> Unit\n return gate(n: n, unit: if true then () else () end if, choice: Choice.Red)\nend function",
                 Expect::Accept,
             ),
             (
@@ -2803,7 +2803,7 @@ fn value_arguments_instantiate_dependent_calls() {
                 // その束縛を読む反変の位置の篩を呼出し元の n で強められない
                 // （exprAs の Ty.LeQ (bindParams Γ as) と closeCallResult）。
                 "result cannot strengthen a contravariant parameter from a nonvalue",
-                "data Choice\n Red\nend data\nfunction zero() -> Integer\n return 0\nend function\nfunction gate(n: Integer, unit: Unit, choice: Choice) -> function(x: Integer{v | v < n}) -> Unit\n return lambda(x) () end lambda\nend function\nfunction caller(n: Integer) -> function(x: Integer{v | v < n}) -> Unit\n return gate(n: zero(), unit: (), choice: Choice.Red)\nend function",
+                "data Choice\n Red\nend data\nfunction zero() -> Integer\n return 0\nend function\nfunction gate(n: Integer, unit: Unit, choice: Choice) -> function(x: refinement(v: Integer) where v < n) -> Unit\n return lambda(x) () end lambda\nend function\nfunction caller(n: Integer) -> function(x: refinement(v: Integer) where v < n) -> Unit\n return gate(n: zero(), unit: (), choice: Choice.Red)\nend function",
                 Expect::Reject(C::E0474),
             ),
         ],
@@ -2822,9 +2822,8 @@ fn value_arguments_instantiate_dependent_calls() {
 // の末尾の `q01`・`q09`・`q11`・`scalar` を `atHead`・`needHead`（裸の頭）と `.paren`（括弧の頭）
 // で呼ぶ実入口の `#guard` を指す（証明書の有無の両方）に従う。
 fn parenthesized_heads_follow_lean_entry() {
-    let need_length = "function need(xs: List[Integer], k: Integer{v | v = List.length(xs)}) -> Unit\n ()\nend function\n";
-    let need_scalar =
-        "function need(n: Integer, x: Integer{v | v < n}) -> Unit\n ()\nend function\n";
+    let need_length = "function need(xs: List[Integer], k: refinement(v: Integer) where v = List.length(xs)) -> Unit\n ()\nend function\n";
+    let need_scalar = "function need(n: Integer, x: refinement(v: Integer) where v < n) -> Unit\n ()\nend function\n";
     let at = |body: &str| format!("function main() -> Unit\n{body}\n ()\nend function");
     let rows: Vec<(&str, String, Expect)> = vec![
         // 括弧の頭の `List.at` は間接の呼び出しで、`i` の義務
@@ -2893,7 +2892,7 @@ fn parenthesized_heads_follow_lean_entry() {
         // `{v | v < List.length(xs)} ⊆ {v | v < 3}` はスロットの長さを知らずに示せない。
         (
             "parenthesized head does not strengthen a contravariant parameter",
-            "function need(xs: List[Integer], g: function(x: Integer{v | v < List.length(xs)}) -> Unit) -> Unit\n ()\nend function\nfunction h(x: Integer{v | v < 3}) -> Unit\n ()\nend function\nfunction main() -> Unit\n (need)(xs: [1, 2, 3], g: h)\nend function".to_string(),
+            "function need(xs: List[Integer], g: function(x: refinement(v: Integer) where v < List.length(xs)) -> Unit) -> Unit\n ()\nend function\nfunction h(x: refinement(v: Integer) where v < 3) -> Unit\n ()\nend function\nfunction main() -> Unit\n (need)(xs: [1, 2, 3], g: h)\nend function".to_string(),
             Expect::Reject(C::E0474),
         ),
         // 対照。スカラーのリテラルは `valueOf?` でも値なので、
@@ -2920,38 +2919,38 @@ fn parenthesized_heads_follow_lean_entry() {
 // 結果を元の値で具体化しないと通らない形にし、拒否の行は値の経路でも残す検査を確かめる。
 fn value_call_heads_follow_lean_entry() {
     // 宣言は t, n, m の順。結果の関数の引数の篩は n を読む。
-    let method = "trait Gate[T]\n function gate(t: T, n: Integer, m: Integer) -> function(x: Integer{v | v < n}) -> Unit\nend trait\nimplement Gate[Unit]\n function gate(t: Unit, n: Integer, m: Integer) -> function(x: Integer{v | v < n}) -> Unit\n  return lambda(x) () end lambda\n end function\nend implement\n";
+    let method = "trait Gate[T]\n function gate(t: T, n: Integer, m: Integer) -> function(x: refinement(v: Integer) where v < n) -> Unit\nend trait\nimplement Gate[Unit]\n function gate(t: Unit, n: Integer, m: Integer) -> function(x: refinement(v: Integer) where v < n) -> Unit\n  return lambda(x) () end lambda\n end function\nend implement\n";
     let method_call = |call: &str| {
         format!(
-            "{method}function caller(n: Integer, other: Integer) -> function(x: Integer{{v | v < n}}) -> Unit\n return {call}\nend function"
+            "{method}function caller(n: Integer, other: Integer) -> function(x: refinement(v: Integer) where v < n) -> Unit\n return {call}\nend function"
         )
     };
     // メソッドと関数の範囲パラメータ R は、引数・結果・効果に同じ列で現れる。
-    let ranged_method = "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\ntrait Paths[T]\n function id[range R: path](t: T, path: Scope.PathIn[R], n: Integer) -> (function(x: Integer{v | v < n}) -> Scope.PathIn[R]) uses File.Read[R]\nend trait\nimplement Paths[Unit]\n function id[range R: path](t: Unit, path: Scope.PathIn[R], n: Integer) -> (function(x: Integer{v | v < n}) -> Scope.PathIn[R]) uses File.Read[R]\n  return lambda(x) return path end lambda\n end function\nend implement\n";
-    let ranged_function = "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\nfunction gate[range R: path](path: Scope.PathIn[R], n: Integer) -> (function(x: Integer{v | v < n}) -> Scope.PathIn[R]) uses File.Read[R]\n return lambda(x) return path end lambda\nend function\n";
+    let ranged_method = "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\ntrait Paths[T]\n function id[range R: path](t: T, path: Scope.PathIn[R], n: Integer) -> (function(x: refinement(v: Integer) where v < n) -> Scope.PathIn[R]) uses File.Read[R]\nend trait\nimplement Paths[Unit]\n function id[range R: path](t: Unit, path: Scope.PathIn[R], n: Integer) -> (function(x: refinement(v: Integer) where v < n) -> Scope.PathIn[R]) uses File.Read[R]\n  return lambda(x) return path end lambda\n end function\nend implement\n";
+    let ranged_function = "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\nfunction gate[range R: path](path: Scope.PathIn[R], n: Integer) -> (function(x: refinement(v: Integer) where v < n) -> Scope.PathIn[R]) uses File.Read[R]\n return lambda(x) return path end lambda\nend function\n";
     // 呼出し元: 閉じた範囲・開いた範囲・覆わない効果・種類の違う範囲変数。
     let closed = |header: &str, effect: &str, call: &str| {
         format!(
-            "{header}function caller(path: Scope.PathIn[\"/data/**\"], n: Integer) -> (function(x: Integer{{v | v < n}}) -> Scope.PathIn[\"/data/**\"]) uses File.Read[\"{effect}\"]\n return {call}\nend function"
+            "{header}function caller(path: Scope.PathIn[\"/data/**\"], n: Integer) -> (function(x: refinement(v: Integer) where v < n) -> Scope.PathIn[\"/data/**\"]) uses File.Read[\"{effect}\"]\n return {call}\nend function"
         )
     };
     let open = |header: &str, kind: &str, call: &str| {
         format!(
-            "{header}function caller[range S: {kind}](path: Scope.PathIn[S], n: Integer) -> (function(x: Integer{{v | v < n}}) -> Scope.PathIn[S]) uses File.Read[S]\n return {call}\nend function"
+            "{header}function caller[range S: {kind}](path: Scope.PathIn[S], n: Integer) -> (function(x: refinement(v: Integer) where v < n) -> Scope.PathIn[S]) uses File.Read[S]\n return {call}\nend function"
         )
     };
     let id_call = "Paths.id(t: (), path: path, n: n)";
     let gate_call = "gate(n: n, path: path)";
     let marker = "trait Marker[T]\n function mark(t: T) -> T\nend trait\n";
     let dictionary_function = format!(
-        "{marker}function gate[T: Marker](t: T, n: Integer) -> function(x: Integer{{v | v < n}}) -> Unit\n return lambda(x) () end lambda\nend function\n"
+        "{marker}function gate[T: Marker](t: T, n: Integer) -> function(x: refinement(v: Integer) where v < n) -> Unit\n return lambda(x) () end lambda\nend function\n"
     );
     let dictionary_operation = format!(
-        "{marker}effect Source\n function fetch[T: Marker](t: T, n: Integer) -> (function(x: Integer{{v | v < n}}) -> Unit)\nend effect\n"
+        "{marker}effect Source\n function fetch[T: Marker](t: T, n: Integer) -> (function(x: refinement(v: Integer) where v < n) -> Unit)\nend effect\n"
     );
     let ordered =
         "function ordered(flag: Boolean, value: Unit) -> Boolean\n return flag\nend function\n";
-    let need = "function need(n: Integer, x: Integer{v | v < n}) -> Unit\n ()\nend function\n";
+    let need = "function need(n: Integer, x: refinement(v: Integer) where v < n) -> Unit\n ()\nend function\n";
     let identity = "function identity(value: Unit) -> Unit\n return value\nend function\n";
     let resume = |argument: &str| {
         format!(
@@ -3007,7 +3006,7 @@ fn value_call_heads_follow_lean_entry() {
         // 呼出し元の制約の辞書でメソッドを選ぶ。
         (
             "method chosen by the caller's dictionary",
-            format!("{method}function caller[T: Gate](t: T, n: Integer) -> function(x: Integer{{v | v < n}}) -> Unit\n return Gate.gate(t: t, n: n, m: n)\nend function"),
+            format!("{method}function caller[T: Gate](t: T, n: Integer) -> function(x: refinement(v: Integer) where v < n) -> Unit\n return Gate.gate(t: t, n: n, m: n)\nend function"),
             Expect::Accept,
         ),
         // Lean: callValues? = none なので E_CallDirect（CallHeadTy.meth）。Exprs.argPlan は
@@ -3086,31 +3085,31 @@ fn value_call_heads_follow_lean_entry() {
         // 辞書は公開の引数の位置に入らない。
         (
             "dictionary function uses the original value",
-            format!("{dictionary_function}function caller[T: Marker](t: T, n: Integer) -> function(x: Integer{{v | v < n}}) -> Unit\n return gate(t: t, n: n)\nend function"),
+            format!("{dictionary_function}function caller[T: Marker](t: T, n: Integer) -> function(x: refinement(v: Integer) where v < n) -> Unit\n return gate(t: t, n: n)\nend function"),
             Expect::Accept,
         ),
         // Lean: dictMaterials 0（辞書の誤り）。表層では実装の無い型の辞書を断る。
         (
             "dictionary function without an instance",
-            format!("{dictionary_function}function caller(n: Integer) -> function(x: Integer{{v | v < n}}) -> Unit\n return gate(t: true, n: n)\nend function"),
+            format!("{dictionary_function}function caller(n: Integer) -> function(x: refinement(v: Integer) where v < n) -> Unit\n return gate(t: true, n: n)\nend function"),
             Expect::Reject(C::E0705),
         ),
         // Lean: ValueCallEntryExamples.acceptedOperation 1 / CallHeadTy.opDictsRanges。
         (
             "dictionary operation uses the original value",
-            format!("{dictionary_operation}function caller[T: Marker](t: T, n: Integer) -> (function(x: Integer{{v | v < n}}) -> Unit) uses Source\n return fetch(t: t, n: n)\nend function"),
+            format!("{dictionary_operation}function caller[T: Marker](t: T, n: Integer) -> (function(x: refinement(v: Integer) where v < n) -> Unit) uses Source\n return fetch(t: t, n: n)\nend function"),
             Expect::Accept,
         ),
         // Lean: acceptedOperation 0（辞書の誤り）。
         (
             "dictionary operation without an instance",
-            format!("{dictionary_operation}function caller(n: Integer) -> (function(x: Integer{{v | v < n}}) -> Unit) uses Source\n return fetch(t: true, n: n)\nend function"),
+            format!("{dictionary_operation}function caller(n: Integer) -> (function(x: refinement(v: Integer) where v < n) -> Unit) uses Source\n return fetch(t: true, n: n)\nend function"),
             Expect::Reject(C::E0705),
         ),
         // Lean: E_CallDirectValues の Eff.Covers。操作の効果を値の経路でも検査する。
         (
             "dictionary operation effect is not declared",
-            format!("{dictionary_operation}function caller[T: Marker](t: T, n: Integer) -> (function(x: Integer{{v | v < n}}) -> Unit)\n return fetch(t: t, n: n)\nend function"),
+            format!("{dictionary_operation}function caller[T: Marker](t: T, n: Integer) -> (function(x: refinement(v: Integer) where v < n) -> Unit)\n return fetch(t: t, n: n)\nend function"),
             Expect::Reject(C::E0501),
         ),
         // Lean: ValueCallEntryExamples.legacy の E_PipeCallDirect。
@@ -3209,7 +3208,7 @@ fn same_component() -> Vec<u8> {
 /// mixedExternal の externalCall と同じ並び）。
 fn external_same_caller(prelude: &str, ranges: &str, parameters: &str, second: &str) -> String {
     format!(
-        "import Benitoite.Unofficial.Scope\n@external(\"wasm\", \"same.wasm\", \"same\")\nfunction same(x: Integer, y: Integer{{v | v = x}}) -> Unit\n{prelude}function caller{ranges}({parameters}other: Integer, x: Integer) -> Unit\n same(y: {second}, x: x)\nend function"
+        "import Benitoite.Unofficial.Scope\n@external(\"wasm\", \"same.wasm\", \"same\")\nfunction same(x: Integer, y: refinement(v: Integer) where v = x) -> Unit\n{prelude}function caller{ranges}({parameters}other: Integer, x: Integer) -> Unit\n same(y: {second}, x: x)\nend function"
     )
 }
 // Lean の ValueCallEntryExamples と CheckedRangeEntryExamples の、値と値でない引数が
@@ -3230,27 +3229,27 @@ fn mixed_calls_follow_lean_entry() {
         "{marker}function identity[T: Marker](value: T) -> T\n return value\nend function\n"
     );
     let dictionary_function = format!(
-        "{marker}function gate[T: Marker](t: T, n: Integer) -> function(x: Integer{{v | v < n}}) -> Unit\n return lambda(x) () end lambda\nend function\n"
+        "{marker}function gate[T: Marker](t: T, n: Integer) -> function(x: refinement(v: Integer) where v < n) -> Unit\n return lambda(x) () end lambda\nend function\n"
     );
     // メソッドの範囲パラメータ R は引数・結果・効果に同じ列で現れる。値でない t と、
     // 値の path・n を混ぜる（Lean の mixedMethod は値の path と値でない flag）。
-    let ranged_method = "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\ntrait Paths[T]\n function id[range R: path](t: T, path: Scope.PathIn[R], n: Integer) -> (function(x: Integer{v | v < n}) -> Scope.PathIn[R]) uses File.Read[R]\nend trait\nimplement Paths[Unit]\n function id[range R: path](t: Unit, path: Scope.PathIn[R], n: Integer) -> (function(x: Integer{v | v < n}) -> Scope.PathIn[R]) uses File.Read[R]\n  return lambda(x) return path end lambda\n end function\nend implement\n";
+    let ranged_method = "import Benitoite.Unofficial.Scope\nimport Benitoite.Unofficial.IO.File\ntrait Paths[T]\n function id[range R: path](t: T, path: Scope.PathIn[R], n: Integer) -> (function(x: refinement(v: Integer) where v < n) -> Scope.PathIn[R]) uses File.Read[R]\nend trait\nimplement Paths[Unit]\n function id[range R: path](t: Unit, path: Scope.PathIn[R], n: Integer) -> (function(x: refinement(v: Integer) where v < n) -> Scope.PathIn[R]) uses File.Read[R]\n  return lambda(x) return path end lambda\n end function\nend implement\n";
     let mixed_id = "Paths.id(t: if true then () else () end if, path: path, n: n)";
     let closed = |effect: &str| {
         format!(
-            "{ranged_method}function caller(path: Scope.PathIn[\"/data/**\"], n: Integer) -> (function(x: Integer{{v | v < n}}) -> Scope.PathIn[\"/data/**\"]) uses File.Read[\"{effect}\"]\n return {mixed_id}\nend function"
+            "{ranged_method}function caller(path: Scope.PathIn[\"/data/**\"], n: Integer) -> (function(x: refinement(v: Integer) where v < n) -> Scope.PathIn[\"/data/**\"]) uses File.Read[\"{effect}\"]\n return {mixed_id}\nend function"
         )
     };
     let open = |kind: &str| {
         format!(
-            "{ranged_method}function caller[range S: {kind}](path: Scope.PathIn[S], n: Integer) -> (function(x: Integer{{v | v < n}}) -> Scope.PathIn[S]) uses File.Read[S]\n return {mixed_id}\nend function"
+            "{ranged_method}function caller[range S: {kind}](path: Scope.PathIn[S], n: Integer) -> (function(x: refinement(v: Integer) where v < n) -> Scope.PathIn[S]) uses File.Read[S]\n return {mixed_id}\nend function"
         )
     };
     // Lean の higherOrder の usesArgument: 後の引数 f の関数の引数型が、前の値の引数 x の
     // スロットを参照する（反変の位置）。
     let higher_order = |x: &str, f: &str| {
         format!(
-            "function consume(x: Integer, f: function(value: Integer{{v | v = x}}) -> Unit) -> Unit\n ()\nend function\nfunction caller(x: Integer, f: function(value: Integer{{v | v = x}}) -> Unit) -> Unit\n consume(x: {x}, f: {f})\nend function"
+            "function consume(x: Integer, f: function(value: refinement(v: Integer) where v = x) -> Unit) -> Unit\n ()\nend function\nfunction caller(x: Integer, f: function(value: refinement(v: Integer) where v = x) -> Unit) -> Unit\n consume(x: {x}, f: {f})\nend function"
         )
     };
     // CheckedRangeEntryExamples の lengthDef・lengthOtherCheckedDef・indexWrongDirectDef と
@@ -3259,7 +3258,7 @@ fn mixed_calls_follow_lean_entry() {
     // 宣言を持つ標準のソースで確かめる。
     let length = |argument: &str| {
         format!(
-            "effect Source\n function fetch(n: Integer) -> List[Integer]{{ys | List.length(ys) = n}}\nend effect\nfunction requireLength(n: Integer, xs: List[Integer]{{ys | List.length(ys) = n}}) -> Unit\n ()\nend function\nfunction caller(k: Integer, other: Integer) -> Unit uses Source\n requireLength(n: k, xs: {argument})\nend function"
+            "effect Source\n function fetch(n: Integer) -> refinement(ys: List[Integer]) where List.length(ys) = n\nend effect\nfunction requireLength(n: Integer, xs: refinement(ys: List[Integer]) where List.length(ys) = n) -> Unit\n ()\nend function\nfunction caller(k: Integer, other: Integer) -> Unit uses Source\n requireLength(n: k, xs: {argument})\nend function"
         )
     };
     let rows: Vec<(&str, String, Expect)> = vec![
@@ -3310,7 +3309,7 @@ fn mixed_calls_follow_lean_entry() {
         (
             "dictionary function keeps the value argument original",
             format!(
-                "{dictionary_function}function caller(n: Integer) -> function(x: Integer{{v | v < n}}) -> Unit\n return gate(t: if true then () else () end if, n: n)\nend function"
+                "{dictionary_function}function caller(n: Integer) -> function(x: refinement(v: Integer) where v < n) -> Unit\n return gate(t: if true then () else () end if, n: n)\nend function"
             ),
             Expect::Accept,
         ),
@@ -3318,7 +3317,7 @@ fn mixed_calls_follow_lean_entry() {
         (
             "dictionary function without an instance",
             format!(
-                "{dictionary_function}function caller(n: Integer) -> function(x: Integer{{v | v < n}}) -> Unit\n return gate(t: if true then true else true end if, n: n)\nend function"
+                "{dictionary_function}function caller(n: Integer) -> function(x: refinement(v: Integer) where v < n) -> Unit\n return gate(t: if true then true else true end if, n: n)\nend function"
             ),
             Expect::Reject(C::E0705),
         ),
@@ -3403,8 +3402,7 @@ fn mixed_calls_follow_lean_entry() {
     // 値の x は元の値のまま後続の篩の依存先に使う。y の等号は sameValue の宣言した
     // 結果型から得る（欄の関係を追加の仮定として補わない）。
     let component = same_component();
-    let same_value =
-        "function sameValue(x: Integer) -> Integer{r | r = x}\n return x\nend function\n";
+    let same_value = "function sameValue(x: Integer) -> refinement(r: Integer) where r = x\n return x\nend function\n";
     let closed_same = external_same_caller(same_value, "", "", "sameValue(x)");
     let closed_other = external_same_caller(same_value, "", "", "sameValue(other)");
     let open_same = external_same_caller(
@@ -3493,7 +3491,7 @@ fn float_classification_branches_follow_lean_rows() {
             ("()", "need(x)")
         };
         let source = format!(
-            "function need(x: {module}{{v | {module}.{predicate}(v)}}) -> Unit\n ()\nend function\n@proofSteps(1000000)\nfunction f(x: {module}) -> Unit\n if {module}.{predicate}(x) then\n  {yes}\n else\n  {no}\n end if\nend function"
+            "function need(x: refinement(v: {module}) where {module}.{predicate}(v)) -> Unit\n ()\nend function\n@proofSteps(1000000)\nfunction f(x: {module}) -> Unit\n if {module}.{predicate}(x) then\n  {yes}\n else\n  {no}\n end if\nend function"
         );
         run_rows("float classification", &[(label, &source, expected)]);
     }
@@ -3503,13 +3501,13 @@ fn float_classification_branches_follow_lean_rows() {
             (
                 // Lean: Entry.result / E_If は偽の枝へ not finite の事実を渡す。
                 "false branch uses the negative fact",
-                "function need(x: Float{v | not Float.isFinite(v)}) -> Unit\n ()\nend function\nfunction f(x: Float) -> Unit\n if Float.isFinite(x) then\n  ()\n else\n  need(x)\n end if\nend function",
+                "function need(x: refinement(v: Float) where not Float.isFinite(v)) -> Unit\n ()\nend function\nfunction f(x: Float) -> Unit\n if Float.isFinite(x) then\n  ()\n else\n  need(x)\n end if\nend function",
                 Expect::Accept,
             ),
             (
                 // Lean: Entry.result / E_If は真の枝で not finite を証明しない。
                 "true branch cannot use the negative fact",
-                "function need(x: Float{v | not Float.isFinite(v)}) -> Unit\n ()\nend function\n@proofSteps(1000000)\nfunction f(x: Float) -> Unit\n if Float.isFinite(x) then\n  need(x)\n else\n  ()\n end if\nend function",
+                "function need(x: refinement(v: Float) where not Float.isFinite(v)) -> Unit\n ()\nend function\n@proofSteps(1000000)\nfunction f(x: Float) -> Unit\n if Float.isFinite(x) then\n  need(x)\n else\n  ()\n end if\nend function",
                 Expect::Reject(C::E0474),
             ),
         ],
@@ -3521,7 +3519,7 @@ fn float_classification_branches_follow_lean_rows() {
         // Lean: TelClosure.apply / Ty.LeQ の反変。引数の篩が外側の x を参照する。
         // finite(x) が真でも y は任意の Float なので、narrow を渡せない。
         let source = format!(
-            "function apply(x: Float, f: function(y: Float{{v | Float.isFinite(x)}}) -> Unit) -> Unit\n ()\nend function\nfunction broad(y: Float) -> Unit\n ()\nend function\nfunction narrow(y: Float{{v | Float.isFinite(v)}}) -> Unit\n ()\nend function\n@proofSteps(1000000)\nfunction caller(x: Float) -> Unit\n if Float.isFinite(x) then\n  apply(x: x, f: {callback})\n else\n  ()\n end if\nend function"
+            "function apply(x: Float, f: function(y: refinement(v: Float) where Float.isFinite(x)) -> Unit) -> Unit\n ()\nend function\nfunction broad(y: Float) -> Unit\n ()\nend function\nfunction narrow(y: refinement(v: Float) where Float.isFinite(v)) -> Unit\n ()\nend function\n@proofSteps(1000000)\nfunction caller(x: Float) -> Unit\n if Float.isFinite(x) then\n  apply(x: x, f: {callback})\n else\n  ()\n end if\nend function"
         );
         run_rows(
             "float classification contravariance",
@@ -3538,7 +3536,7 @@ fn map_set_list_conversion_contracts() {
             (
                 // StandardCollectionPrecision.signature _ true false / predicate。
                 "map toList length equals size",
-                r#"function convert(m: Map[String, Integer]) -> List[Pair[String, Integer]]{r | List.length(r) = Map.size(m)}
+                r#"function convert(m: Map[String, Integer]) -> refinement(r: List[Pair[String, Integer]]) where List.length(r) = Map.size(m)
   return Map.toList(m: m)
 end function"#,
                 Expect::Accept,
@@ -3546,7 +3544,7 @@ end function"#,
             (
                 // StandardCollectionPrecision.signature _ true true / predicate（上限だけ）。
                 "map fromList size need not equal length",
-                r#"function convert(pairs: List[Pair[String, Integer]]) -> Map[String, Integer]{r | Map.size(r) = List.length(pairs)}
+                r#"function convert(pairs: List[Pair[String, Integer]]) -> refinement(r: Map[String, Integer]) where Map.size(r) = List.length(pairs)
   return Map.fromList(pairs: pairs)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -3554,7 +3552,7 @@ end function"#,
             (
                 // StandardCollectionPrecision.signature _ false false / predicate。
                 "set toList length equals size",
-                r#"function convert(s: Set[Integer]) -> List[Integer]{r | List.length(r) = Set.size(s)}
+                r#"function convert(s: Set[Integer]) -> refinement(r: List[Integer]) where List.length(r) = Set.size(s)
   return Set.toList(s: s)
 end function"#,
                 Expect::Accept,
@@ -3562,7 +3560,7 @@ end function"#,
             (
                 // StandardCollectionPrecision.signature _ false true / predicate（重複は縮約）。
                 "set fromList size need not equal length",
-                r#"function convert(xs: List[Integer]) -> Set[Integer]{r | Set.size(r) = List.length(xs)}
+                r#"function convert(xs: List[Integer]) -> refinement(r: Set[Integer]) where Set.size(r) = List.length(xs)
   return Set.fromList(xs: xs)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -3570,7 +3568,7 @@ end function"#,
             (
                 // StandardCollectionPrecision.signature _ true true / predicate。
                 "map fromList preserves upper bound",
-                r#"function convert(pairs: List[Pair[String, Integer]]) -> Map[String, Integer]{r | Map.size(r) <= List.length(pairs)}
+                r#"function convert(pairs: List[Pair[String, Integer]]) -> refinement(r: Map[String, Integer]) where Map.size(r) <= List.length(pairs)
   return Map.fromList(pairs: pairs)
 end function"#,
                 Expect::Accept,
@@ -3578,7 +3576,7 @@ end function"#,
             (
                 // StandardCollectionPrecision.signature _ false true / predicate。
                 "set fromList preserves upper bound",
-                r#"function convert(xs: List[Integer]) -> Set[Integer]{r | Set.size(r) <= List.length(xs)}
+                r#"function convert(xs: List[Integer]) -> refinement(r: Set[Integer]) where Set.size(r) <= List.length(xs)
   return Set.fromList(xs: xs)
 end function"#,
                 Expect::Accept,
@@ -3586,7 +3584,7 @@ end function"#,
             (
                 // StandardCollectionPrecision.predicate / Ty.LeQ。逆変の引数の篩も m を参照する。
                 "toList satisfies a dependent callback parameter",
-                r#"function use(m: Map[String, Integer], f: function(xs: List[Pair[String, Integer]]{r | List.length(r) = Map.size(m)}) -> Unit) -> Unit
+                r#"function use(m: Map[String, Integer], f: function(xs: refinement(r: List[Pair[String, Integer]]) where List.length(r) = Map.size(m)) -> Unit) -> Unit
   f(xs: Map.toList(m: m))
 end function"#,
                 Expect::Accept,
@@ -3594,7 +3592,7 @@ end function"#,
             (
                 // StandardCollectionPrecision.predicate / Ty.LeQ。期待する引数の篩を結果の事実にしない。
                 "toList does not acquire a stronger callback requirement",
-                r#"function use(m: Map[String, Integer], f: function(xs: List[Pair[String, Integer]]{r | List.length(r) = Map.size(m) + 1}) -> Unit) -> Unit
+                r#"function use(m: Map[String, Integer], f: function(xs: refinement(r: List[Pair[String, Integer]]) where List.length(r) = Map.size(m) + 1) -> Unit) -> Unit
   f(xs: Map.toList(m: m))
 end function"#,
                 Expect::Reject(C::E0474),
@@ -3611,7 +3609,7 @@ fn map_set_from_list_type_argument_inference() {
             (
                 // Ty.LeQ / StandardCollectionPrecision.signature。期待型から要素の篩を作らない。
                 "map fromList does not strengthen value elements",
-                r#"function need(m: Map[String, Integer{v | 0 < v}]) -> Unit
+                r#"function need(m: Map[String, refinement(v: Integer) where 0 < v]) -> Unit
   ()
 end function
 function use(pairs: List[Pair[String, Integer]]) -> Unit
@@ -3656,7 +3654,7 @@ fn list_head_tail_append_precise_results() {
                 // StandardHeadTail.headPredicate / CheckInfer.inferExprFuel の .matchE（照合対象の型を
                 // 文脈へ置く）。None の腕で入力の長さが 0 と分かる。
                 "head None branch knows the list is empty",
-                r#"function empty(xs: List[Integer]{v | List.length(v) = 0}) -> Unit
+                r#"function empty(xs: refinement(v: List[Integer]) where List.length(v) = 0) -> Unit
   ()
 end function
 function use(xs: List[Integer]) -> Unit
@@ -3670,7 +3668,7 @@ end function"#,
             (
                 // StandardHeadTail.tailPredicate / someField。Some の欄の長さは入力より 1 小さい。
                 "tail Some field is one shorter",
-                r#"function remaining(xs: List[Integer], ys: List[Integer]{v | List.length(v) = List.length(xs) - 1}) -> Unit
+                r#"function remaining(xs: List[Integer], ys: refinement(v: List[Integer]) where List.length(v) = List.length(xs) - 1) -> Unit
   ()
 end function
 function use(xs: List[Integer]) -> Unit
@@ -3685,7 +3683,7 @@ end function"#,
                 // StandardHeadTail.appendPredicate / CheckInfer.closeCallResult（値の引数を置き換える）。
                 // 長さは元より 1 大きいので非空である。
                 "append result is nonempty",
-                r#"function need(xs: List[Integer]{v | 0 < List.length(v)}) -> Unit
+                r#"function need(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Unit
   ()
 end function
 function use(xs: List[Integer]) -> Unit
@@ -3696,7 +3694,7 @@ end function"#,
             (
                 // StandardHeadTail.appendPredicate。増分は 1 だけで、2 要素以上は言わない。
                 "append result does not have two elements",
-                r#"function need(xs: List[Integer]{v | 1 < List.length(v)}) -> Unit
+                r#"function need(xs: refinement(v: List[Integer]) where 1 < List.length(v)) -> Unit
   ()
 end function
 function use(xs: List[Integer]) -> Unit
@@ -3707,7 +3705,7 @@ end function"#,
             (
                 // StandardHeadTail.headPredicate。None の腕では長さが 0 なので非空を要求できない。
                 "head None branch cannot pass the list as nonempty",
-                r#"function need(xs: List[Integer]{v | 0 < List.length(v)}) -> Unit
+                r#"function need(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Unit
   ()
 end function
 function use(xs: List[Integer]) -> Unit
@@ -3722,7 +3720,7 @@ end function"#,
                 // StandardHeadTail.headPredicate は None の腕だけを制約する。Some の腕に非空の事実は
                 // 無いので、非空を引数に要する関数値へ渡せない（期待型の篩を出どころへ入れない）。
                 "head Some branch does not prove nonempty for a refined callback",
-                r#"function use(xs: List[Integer], k: function(xs: List[Integer]{v | 0 < List.length(v)}) -> Integer) -> Integer
+                r#"function use(xs: List[Integer], k: function(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Integer) -> Integer
   return match List.head(xs) with
     case Option.None -> 0
     case Option.Some(_) -> k(xs: xs)
@@ -3737,7 +3735,7 @@ end function"#,
                 r#"function count(xs: List[Integer]) -> Integer
   return List.length(xs: xs)
 end function
-function run(k: function(xs: List[Integer]{v | 0 < List.length(v)}) -> Integer) -> Integer
+function run(k: function(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Integer) -> Integer
   return 0
 end function
 function use(xs: List[Integer]) -> Integer
@@ -3754,7 +3752,7 @@ end function"#,
                 r#"function run(k: function(xs: List[Integer]) -> Integer) -> Integer
   return 0
 end function
-function use(xs: List[Integer], k: function(xs: List[Integer]{v | 0 < List.length(v)}) -> Integer) -> Integer
+function use(xs: List[Integer], k: function(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Integer) -> Integer
   return match List.head(xs) with
     case Option.None -> run(k: k)
     case Option.Some(_) -> 0
@@ -3766,10 +3764,10 @@ end function"#,
                 // Ty.LeQ の反変と StandardHeadTail.headPredicate。引数の位置の篩が別の引数
                 // xs を参照し、None の腕の事実 L(xs) = 0 の下で {L(v) = L(xs)} は {L(v) = 0} に含まれる。
                 "head None fact discharges a slot-referencing callback parameter",
-                r#"function zero(ys: List[Integer]{v | List.length(v) = 0}) -> Integer
+                r#"function zero(ys: refinement(v: List[Integer]) where List.length(v) = 0) -> Integer
   return 0
 end function
-function applyTo(xs: List[Integer], k: function(ys: List[Integer]{v | List.length(v) = List.length(xs)}) -> Integer) -> Integer
+function applyTo(xs: List[Integer], k: function(ys: refinement(v: List[Integer]) where List.length(v) = List.length(xs)) -> Integer) -> Integer
   return k(ys: xs)
 end function
 function use(xs: List[Integer]) -> Integer
@@ -3783,10 +3781,10 @@ end function"#,
             (
                 // 同上の対照。Some の腕には L(xs) = 0 が無いので、同じ関数値を渡せない。
                 "head Some branch cannot discharge a slot-referencing callback parameter",
-                r#"function zero(ys: List[Integer]{v | List.length(v) = 0}) -> Integer
+                r#"function zero(ys: refinement(v: List[Integer]) where List.length(v) = 0) -> Integer
   return 0
 end function
-function applyTo(xs: List[Integer], k: function(ys: List[Integer]{v | List.length(v) = List.length(xs)}) -> Integer) -> Integer
+function applyTo(xs: List[Integer], k: function(ys: refinement(v: List[Integer]) where List.length(v) = List.length(xs)) -> Integer) -> Integer
   return k(ys: xs)
 end function
 function use(xs: List[Integer]) -> Integer
@@ -3823,7 +3821,7 @@ end function"#,
                 // #guard rejected appendNonvalueJson。CheckInfer.closeCallResult / outerType: 値でない
                 // 引数のスロットを参照する層は呼び出しの外で落ちる。
                 "append with a non-value argument loses the length relation",
-                r#"function probe(xs: List[Integer]) -> List[Integer]{r | List.length(r) = List.length(xs) + 1}
+                r#"function probe(xs: List[Integer]) -> refinement(r: List[Integer]) where List.length(r) = List.length(xs) + 1
   bind ys <- List.append(xs: block xs end block, x: 1)
   return ys
 end function"#,
@@ -3841,8 +3839,8 @@ end function"#,
             (
                 // #guard accepted appendValueJson。全ての引数が値なら依存列を置き換えて層を残す。
                 "append with value arguments keeps the length relation",
-                r#"function probe(xs: List[Integer]) -> List[Integer]{r | List.length(r) = List.length(xs) + 1}
-  bind ys: List[Integer]{v | List.length(v) = List.length(xs) + 1} <- List.append(xs: xs, x: 1)
+                r#"function probe(xs: List[Integer]) -> refinement(r: List[Integer]) where List.length(r) = List.length(xs) + 1
+  bind ys: refinement(v: List[Integer]) where List.length(v) = List.length(xs) + 1 <- List.append(xs: xs, x: 1)
   return ys
 end function"#,
                 Expect::Accept,
@@ -3851,7 +3849,7 @@ end function"#,
                 // #guard rejected tailAppendJson。内側の append は値の引数なので置き換えるが、
                 // 外側の tail の引数は値でないので、その結果の層は落ちる（closeCallResult / outerType）。
                 "tail of a non-value append cannot relate to xs",
-                r#"function same(xs: List[Integer], ys: List[Integer]{v | List.length(v) = List.length(xs)}) -> Unit
+                r#"function same(xs: List[Integer], ys: refinement(v: List[Integer]) where List.length(v) = List.length(xs)) -> Unit
   ()
 end function
 function probe(xs: List[Integer]) -> Unit
@@ -3871,7 +3869,7 @@ end function"#,
   match t with
     case Option.None -> ()
     case Option.Some(ys) ->
-      bind zs: List[Integer]{v | List.length(v) = List.length(xs)} <- ys
+      bind zs: refinement(v: List[Integer]) where List.length(v) = List.length(xs) <- ys
       ()
   end match
 end function"#,
@@ -3898,7 +3896,7 @@ end function"#,
                 // Lean は same 呼び出しの代わりに篩付き bind u を置くため、同じ入力ではない。
                 // 処理系側では証明書を入力に与えずに検査する。
                 "local append then tail relates to xs",
-                r#"function same(xs: List[Integer], ys: List[Integer]{v | List.length(v) = List.length(xs)}) -> Unit
+                r#"function same(xs: List[Integer], ys: refinement(v: List[Integer]) where List.length(v) = List.length(xs)) -> Unit
   ()
 end function
 function probe(xs: List[Integer]) -> Unit
@@ -3927,7 +3925,7 @@ fn list_map_filter_precise_results() {
                 // #guard checkProgramAccepted mapJson（CheckInfer の E_CallDirectValues）。全ての引数が
                 // 値なら tel の結果 L(r) = L(xs) へ値を代入し、結果型で長さの等号を使える。
                 "map result has the length of xs",
-                r#"function probe(xs: List[Integer], f: function(value: Integer) -> Integer) -> List[Integer]{r | List.length(r) = List.length(xs)}
+                r#"function probe(xs: List[Integer], f: function(value: Integer) -> Integer) -> refinement(r: List[Integer]) where List.length(r) = List.length(xs)
   return List.map(xs: xs, f: f)
 end function"#,
                 Expect::Accept,
@@ -3935,7 +3933,7 @@ end function"#,
             (
                 // #guard claimRejected mapBeyondJson。長さが 1 多い要求は tel から出ない。
                 "map result is not one longer than xs",
-                r#"function probe(xs: List[Integer], f: function(value: Integer) -> Integer) -> List[Integer]{r | List.length(r) = List.length(xs) + 1}
+                r#"function probe(xs: List[Integer], f: function(value: Integer) -> Integer) -> refinement(r: List[Integer]) where List.length(r) = List.length(xs) + 1
   return List.map(xs: xs, f: f)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -3943,7 +3941,7 @@ end function"#,
             (
                 // publicTel true（b104）の結果は L(r) <= L(xs) だけで、等号を要求すると断る。
                 "filter result is not required to keep the length",
-                r#"function probe(xs: List[Integer], p: function(value: Integer) -> Boolean) -> List[Integer]{r | List.length(r) = List.length(xs)}
+                r#"function probe(xs: List[Integer], p: function(value: Integer) -> Boolean) -> refinement(r: List[Integer]) where List.length(r) = List.length(xs)
   return List.filter(xs: xs, p: p)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -3951,7 +3949,7 @@ end function"#,
             (
                 // publicTel true（b104）。mapJson と同じ E_CallDirectValues の経路で ≤ を使う。
                 "filter result is at most as long as xs",
-                r#"function probe(xs: List[Integer], p: function(value: Integer) -> Boolean) -> List[Integer]{r | List.length(r) <= List.length(xs)}
+                r#"function probe(xs: List[Integer], p: function(value: Integer) -> Boolean) -> refinement(r: List[Integer]) where List.length(r) <= List.length(xs)
   return List.filter(xs: xs, p: p)
 end function"#,
                 Expect::Accept,
@@ -3962,7 +3960,7 @@ end function"#,
                 // （長さ+1の対照は rejected mapReturnLocalBeyondJson）。
                 // lengthMapLocalCertJson は局所の List.length を返す別の入力である。
                 "map result bound to a local keeps the length",
-                r#"function probe(xs: List[Integer], f: function(value: Integer) -> Integer) -> List[Integer]{r | List.length(r) = List.length(xs)}
+                r#"function probe(xs: List[Integer], f: function(value: Integer) -> Integer) -> refinement(r: List[Integer]) where List.length(r) = List.length(xs)
   bind ys <- List.map(xs: xs, f: f)
   return ys
 end function"#,
@@ -3972,7 +3970,7 @@ end function"#,
                 // 引数の位置（反変の位置）の篩が別の引数 xs を参照する関数 k へ、map の結果を渡す。
                 // 引数の型 L(v) = L(xs) は map の結果の L(r) = L(xs) と同じ述語である。
                 "map result fits an argument that refers to xs",
-                r#"function probe(xs: List[Integer], f: function(value: Integer) -> Integer, k: function(ys: List[Integer]{v | List.length(v) = List.length(xs)}) -> Integer) -> Integer
+                r#"function probe(xs: List[Integer], f: function(value: Integer) -> Integer, k: function(ys: refinement(v: List[Integer]) where List.length(v) = List.length(xs)) -> Integer) -> Integer
   return k(ys: List.map(xs: xs, f: f))
 end function"#,
                 Expect::Accept,
@@ -3980,7 +3978,7 @@ end function"#,
             (
                 // 同上の filter。L(r) <= L(xs) から L(r) = L(xs) は出ない。
                 "filter result does not fit an argument that requires the length of xs",
-                r#"function probe(xs: List[Integer], p: function(value: Integer) -> Boolean, k: function(ys: List[Integer]{v | List.length(v) = List.length(xs)}) -> Integer) -> Integer
+                r#"function probe(xs: List[Integer], p: function(value: Integer) -> Boolean, k: function(ys: refinement(v: List[Integer]) where List.length(v) = List.length(xs)) -> Integer) -> Integer
   return k(ys: List.filter(xs: xs, p: p))
 end function"#,
                 Expect::Reject(C::E0474),
@@ -4001,7 +3999,7 @@ end function"#,
                 // `List.map(…)` を隠れた束縛へ出す（設計書 02-05「Hoisting non-value
                 // arguments」）。出した局所は長さの関係を持ち、層が呼び出しの外へ残る。
                 "length of a hoisted map relates to xs",
-                r#"function probe(xs: List[Integer], f: function(value: Integer) -> Integer) -> Integer{v | v = List.length(xs)}
+                r#"function probe(xs: List[Integer], f: function(value: Integer) -> Integer) -> refinement(v: Integer) where v = List.length(xs)
   bind n <- List.length(xs: List.map(xs: xs, f: f))
   return n
 end function"#,
@@ -4013,7 +4011,7 @@ end function"#,
                 // 出さない位置（結果型が引数を読まない呼び出しの引数）では、値でない引数を
                 // 参照する層を外へ持ち出さないため、長さの精密化後も断る。
                 "length of a non-value map cannot relate to xs",
-                r#"function probe(xs: List[Integer], f: function(value: Integer) -> Integer, k: function(n: Integer{v | v = List.length(xs)}) -> Integer) -> Integer
+                r#"function probe(xs: List[Integer], f: function(value: Integer) -> Integer, k: function(n: refinement(v: Integer) where v = List.length(xs)) -> Integer) -> Integer
   return k(n: List.length(xs: List.map(xs: xs, f: f)))
 end function"#,
                 Expect::Reject(C::E0474),
@@ -4023,9 +4021,9 @@ end function"#,
                 // lengthMapLocalJson は証明書が無いため拒否する。処理系は解き手で含意を示す。
                 // 処理系側では証明書を入力に与えずに検査する。
                 "length of a local map relates to xs with a proof",
-                r#"function probe(xs: List[Integer], f: function(value: Integer) -> Integer) -> Integer{v | v = List.length(xs)}
-  bind m: List[Integer]{v | List.length(v) = List.length(xs)} <- List.map(xs: xs, f: f)
-  bind n: Integer{v | v = List.length(m)} <- List.length(xs: m)
+                r#"function probe(xs: List[Integer], f: function(value: Integer) -> Integer) -> refinement(v: Integer) where v = List.length(xs)
+  bind m: refinement(v: List[Integer]) where List.length(v) = List.length(xs) <- List.map(xs: xs, f: f)
+  bind n: refinement(v: Integer) where v = List.length(m) <- List.length(xs: m)
   return n
 end function"#,
                 Expect::Accept,
@@ -4052,7 +4050,7 @@ end function"#,
                 "bound prepend result is nonempty",
                 r#"import Benitoite.Unofficial.NonEmptyList
 function use(rest: List[Integer], h: Integer) -> Integer
-  bind ys: List[Integer]{v | List.length(v) = List.length(rest) + 1} <- List.prepend(xs: rest, x: h)
+  bind ys: refinement(v: List[Integer]) where List.length(v) = List.length(rest) + 1 <- List.prepend(xs: rest, x: h)
   return NonEmptyList.head(value: ys)
 end function"#,
                 Expect::Accept,
@@ -4062,7 +4060,7 @@ end function"#,
                 "prepend input does not become nonempty",
                 r#"import Benitoite.Unofficial.NonEmptyList
 function use(rest: List[Integer], h: Integer) -> Integer
-  bind ys: List[Integer]{v | List.length(v) = List.length(rest) + 1} <- List.prepend(xs: rest, x: h)
+  bind ys: refinement(v: List[Integer]) where List.length(v) = List.length(rest) + 1 <- List.prepend(xs: rest, x: h)
   return NonEmptyList.head(value: rest)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -4070,7 +4068,7 @@ end function"#,
             (
                 // Lean: ListLengthRelationEntryExamples.reverseDef false / reverseSignature (b)。
                 "reverse preserves length",
-                r#"function same(xs: List[Integer]) -> List[Integer]{v | List.length(v) = List.length(xs)}
+                r#"function same(xs: List[Integer]) -> refinement(v: List[Integer]) where List.length(v) = List.length(xs)
   return List.reverse(xs: xs)
 end function"#,
                 Expect::Accept,
@@ -4078,7 +4076,7 @@ end function"#,
             (
                 // Lean: ListLengthRelationEntryExamples.reverseDef true / reverseSignature (b 対照)。
                 "reverse does not add an element",
-                r#"function same(xs: List[Integer]) -> List[Integer]{v | List.length(v) = List.length(xs) + 1}
+                r#"function same(xs: List[Integer]) -> refinement(v: List[Integer]) where List.length(v) = List.length(xs) + 1
   return List.reverse(xs: xs)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -4086,7 +4084,7 @@ end function"#,
             (
                 // Lean: ListLengthRelationEntryExamples.concatenateDef false / concatenateSignature (c)。
                 "concatenate length is the sum",
-                r#"function joined(xs: List[Integer], ys: List[Integer]) -> List[Integer]{v | List.length(v) = List.length(xs) + List.length(ys)}
+                r#"function joined(xs: List[Integer], ys: List[Integer]) -> refinement(v: List[Integer]) where List.length(v) = List.length(xs) + List.length(ys)
   return List.concatenate(xs: xs, ys: ys)
 end function"#,
                 Expect::Accept,
@@ -4094,7 +4092,7 @@ end function"#,
             (
                 // Lean: ListLengthRelationEntryExamples.concatenateDef true / concatenateSignature (c 対照)。
                 "concatenate length is not one more than the sum",
-                r#"function joined(xs: List[Integer], ys: List[Integer]) -> List[Integer]{v | List.length(v) = List.length(xs) + List.length(ys) + 1}
+                r#"function joined(xs: List[Integer], ys: List[Integer]) -> refinement(v: List[Integer]) where List.length(v) = List.length(xs) + List.length(ys) + 1
   return List.concatenate(xs: xs, ys: ys)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -4102,7 +4100,7 @@ end function"#,
             (
                 // Lean: ListLengthRelationEntryExamples.isEmptyDef false true / isEmptySignature (d)。
                 "isEmpty is true for length zero",
-                r#"function empty(xs: List[Integer]{v | List.length(v) = 0}) -> Boolean{r | r = true}
+                r#"function empty(xs: refinement(v: List[Integer]) where List.length(v) = 0) -> refinement(r: Boolean) where r = true
   return List.isEmpty(xs: xs)
 end function"#,
                 Expect::Accept,
@@ -4110,7 +4108,7 @@ end function"#,
             (
                 // Lean: ListLengthRelationEntryExamples.isEmptyNotTrueDef / isEmptySignature (d 否定)。
                 "isEmpty is not true for a nonempty list",
-                r#"function empty(xs: List[Integer]{v | 0 < List.length(v)}) -> Boolean{r | not (r = true)}
+                r#"function empty(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> refinement(r: Boolean) where not (r = true)
   return List.isEmpty(xs: xs)
 end function"#,
                 Expect::Accept,
@@ -4119,7 +4117,7 @@ end function"#,
                 // Lean: ListLengthRelationEntryExamples.isEmptyDef true false (d 境界)。
                 // 核は not (r = true) から r = false を導かないため、拒否を保つ。
                 "not true does not prove equal to false",
-                r#"function empty(xs: List[Integer]{v | 0 < List.length(v)}) -> Boolean{r | r = false}
+                r#"function empty(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> refinement(r: Boolean) where r = false
   return List.isEmpty(xs: xs)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -4127,7 +4125,7 @@ end function"#,
             (
                 // Lean: ListLengthRelationEntryExamples.isEmptyDef true true / isEmptySignature (d 対照)。
                 "isEmpty cannot be true for a nonempty list",
-                r#"function empty(xs: List[Integer]{v | 0 < List.length(v)}) -> Boolean{r | r = true}
+                r#"function empty(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> refinement(r: Boolean) where r = true
   return List.isEmpty(xs: xs)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -4135,7 +4133,7 @@ end function"#,
             (
                 // Lean: ListLengthRelationEntryExamples.isEmptyDef false false / isEmptySignature (d 対照2)。
                 "isEmpty cannot be false for length zero",
-                r#"function empty(xs: List[Integer]{v | List.length(v) = 0}) -> Boolean{r | r = false}
+                r#"function empty(xs: refinement(v: List[Integer]) where List.length(v) = 0) -> refinement(r: Boolean) where r = false
   return List.isEmpty(xs: xs)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -4143,7 +4141,7 @@ end function"#,
             (
                 // Lean: ListLengthRelationEntryExamples.consumerDef false / reverseSignature (e)。
                 "reverse result satisfies the callback length",
-                r#"function consume(xs: List[Integer], f: function(value: List[Integer]{v | List.length(v) = List.length(xs)}) -> Integer) -> Integer
+                r#"function consume(xs: List[Integer], f: function(value: refinement(v: List[Integer]) where List.length(v) = List.length(xs)) -> Integer) -> Integer
   return f(value: List.reverse(xs: xs))
 end function"#,
                 Expect::Accept,
@@ -4151,7 +4149,7 @@ end function"#,
             (
                 // Lean: ListLengthRelationEntryExamples.consumerDef true / reverseSignature (e 対照)。
                 "callback cannot require one more element",
-                r#"function consume(xs: List[Integer], f: function(value: List[Integer]{v | List.length(v) = List.length(xs) + 1}) -> Integer) -> Integer
+                r#"function consume(xs: List[Integer], f: function(value: refinement(v: List[Integer]) where List.length(v) = List.length(xs) + 1) -> Integer) -> Integer
   return f(value: List.reverse(xs: xs))
 end function"#,
                 Expect::Reject(C::E0474),
@@ -4159,7 +4157,7 @@ end function"#,
             (
                 // Lean: ListLengthRelationEntryExamples.nonemptyConsumerDef false / prependSignature (f)。
                 "prepend result satisfies a nonempty callback",
-                r#"function consume(xs: List[Integer], h: Integer, f: function(value: List[Integer]{v | 0 < List.length(v)}) -> Integer) -> Integer
+                r#"function consume(xs: List[Integer], h: Integer, f: function(value: refinement(v: List[Integer]) where 0 < List.length(v)) -> Integer) -> Integer
   return f(value: List.prepend(xs: xs, x: h))
 end function"#,
                 Expect::Accept,
@@ -4167,7 +4165,7 @@ end function"#,
             (
                 // Lean: ListLengthRelationEntryExamples.nonemptyConsumerDef true / prependSignature (f 対照)。
                 "callback requirement does not refine the input",
-                r#"function consume(xs: List[Integer], h: Integer, f: function(value: List[Integer]{v | 0 < List.length(v)}) -> Integer) -> Integer
+                r#"function consume(xs: List[Integer], h: Integer, f: function(value: refinement(v: List[Integer]) where 0 < List.length(v)) -> Integer) -> Integer
   return f(value: xs)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -4183,7 +4181,7 @@ fn list_length_precise_result_positions() {
             (
                 // StandardListLengthResponse.signature: r = L(xs)。
                 "length result equals the measure of its value argument",
-                r#"function probe(xs: List[Integer]) -> Integer{n | n = List.length(xs)}
+                r#"function probe(xs: List[Integer]) -> refinement(n: Integer) where n = List.length(xs)
   return List.length(xs)
 end function"#,
                 Expect::Accept,
@@ -4191,7 +4189,7 @@ end function"#,
             (
                 // 同じ signature は長さを一つ増やす主張を保証しない。
                 "length result is not one larger",
-                r#"function probe(xs: List[Integer]) -> Integer{n | n = List.length(xs) + 1}
+                r#"function probe(xs: List[Integer]) -> refinement(n: Integer) where n = List.length(xs) + 1
   return List.length(xs)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -4222,10 +4220,10 @@ end function"#,
                 // Lean: DependentValueMergeEntryExamples.lengthApply の #guard
                 // "(1) List.length を依存する関数型の引数へ渡す形の受理（証明書なし）" と "(1) 受理（証明書あり）"。
                 "length value fits a dependent function parameter",
-                r#"function apply(g: function(xs: List[Integer]) -> Integer{r | r = List.length(xs)}, ys: List[Integer]) -> Integer{v | v = List.length(ys)}
+                r#"function apply(g: function(xs: List[Integer]) -> refinement(r: Integer) where r = List.length(xs), ys: List[Integer]) -> refinement(v: Integer) where v = List.length(ys)
   return g(xs: ys)
 end function
-function probe(ys: List[Integer]) -> Integer{v | v = List.length(ys)}
+function probe(ys: List[Integer]) -> refinement(v: Integer) where v = List.length(ys)
   return apply(g: List.length, ys: ys)
 end function"#,
                 Expect::Accept,
@@ -4234,13 +4232,13 @@ end function"#,
                 // Lean: DependentValueMergeEntryExamples の #guard
                 // "(1 利用者) 同じ結果の篩を持つ利用者の関数の受理（証明書なし）"（exactDef）。
                 "user function with the same result refinement fits a dependent function parameter",
-                r#"function apply(g: function(xs: List[Integer]) -> Integer{r | r = List.length(xs)}, ys: List[Integer]) -> Integer{v | v = List.length(ys)}
+                r#"function apply(g: function(xs: List[Integer]) -> refinement(r: Integer) where r = List.length(xs), ys: List[Integer]) -> refinement(v: Integer) where v = List.length(ys)
   return g(xs: ys)
 end function
-function exact(xs: List[Integer]) -> Integer{r | r = List.length(xs)}
+function exact(xs: List[Integer]) -> refinement(r: Integer) where r = List.length(xs)
   return List.length(xs: xs)
 end function
-function probe(ys: List[Integer]) -> Integer{v | v = List.length(ys)}
+function probe(ys: List[Integer]) -> refinement(v: Integer) where v = List.length(ys)
   return apply(g: exact, ys: ys)
 end function"#,
                 Expect::Accept,
@@ -4249,13 +4247,13 @@ end function"#,
                 // Lean: DependentValueMergeEntryExamples の #guard
                 // "(1 篩なし) 結果に篩の無い関数の値の拒否"（plainDef）。
                 "function value without a result refinement does not fit a dependent function parameter",
-                r#"function apply(g: function(xs: List[Integer]) -> Integer{r | r = List.length(xs)}, ys: List[Integer]) -> Integer{v | v = List.length(ys)}
+                r#"function apply(g: function(xs: List[Integer]) -> refinement(r: Integer) where r = List.length(xs), ys: List[Integer]) -> refinement(v: Integer) where v = List.length(ys)
   return g(xs: ys)
 end function
 function plain(xs: List[Integer]) -> Integer
   return 0
 end function
-function probe(ys: List[Integer]) -> Integer{v | v = List.length(ys)}
+function probe(ys: List[Integer]) -> refinement(v: Integer) where v = List.length(ys)
   return apply(g: plain, ys: ys)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -4265,7 +4263,7 @@ end function"#,
                 // "(1 合わない) 結果の篩が List.length(xs) + 1 の関数型の位置へ List.length を渡す形の拒否"
                 // （applyBeyondDef・probeBeyondDef）。
                 "length value does not fit a parameter expecting one more",
-                r#"function apply(g: function(xs: List[Integer]) -> Integer{r | r = List.length(xs) + 1}, ys: List[Integer]) -> Integer{v | v = List.length(ys) + 1}
+                r#"function apply(g: function(xs: List[Integer]) -> refinement(r: Integer) where r = List.length(xs) + 1, ys: List[Integer]) -> refinement(v: Integer) where v = List.length(ys) + 1
   return g(xs: ys)
 end function
 function probe(ys: List[Integer]) -> Integer
@@ -4304,7 +4302,7 @@ end function"#,
 // 同じ本体の字面を利用者の定義に写し、処理系の篩の検査が受理し、本体の誤りを断ることを確かめる。
 // 非公開の組込み `List.getFront` は利用者から呼べないので、篩の無い同じ形の関数の引数 `get` で
 // 置き換える。`getFront` の署名も添字の篩を持たないので、篩の義務は標準の本体と同じである。
-const LIST_FROM_BODIES: &str = r#"function copyMapFrom[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E, get: function(xs: List[T], index: Integer) -> T, n: Integer{k | k = List.length(xs)}, i: Integer{k | k <= n}, acc: List[U]{a | List.length(a) = i}) -> List[U]{r | List.length(r) = List.length(xs)} uses E
+const LIST_FROM_BODIES: &str = r#"function copyMapFrom[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E, get: function(xs: List[T], index: Integer) -> T, n: refinement(k: Integer) where k = List.length(xs), i: refinement(k: Integer) where k <= n, acc: refinement(a: List[U]) where List.length(a) = i) -> refinement(r: List[U]) where List.length(r) = List.length(xs) uses E
   return if i < n then
     bind x <- get(xs: xs, index: i)
     bind y <- f(x)
@@ -4314,7 +4312,7 @@ const LIST_FROM_BODIES: &str = r#"function copyMapFrom[T, U, effect E](xs: List[
   end if
 end function
 
-function copyFilterFrom[T, effect E](xs: List[T], p: function(value: T) -> Boolean uses E, get: function(xs: List[T], index: Integer) -> T, n: Integer{k | k = List.length(xs)}, i: Integer{k | k <= n}, acc: List[T]{a | List.length(a) <= i}) -> List[T]{r | List.length(r) <= List.length(xs)} uses E
+function copyFilterFrom[T, effect E](xs: List[T], p: function(value: T) -> Boolean uses E, get: function(xs: List[T], index: Integer) -> T, n: refinement(k: Integer) where k = List.length(xs), i: refinement(k: Integer) where k <= n, acc: refinement(a: List[T]) where List.length(a) <= i) -> refinement(r: List[T]) where List.length(r) <= List.length(xs) uses E
   return if i < n then
     bind x <- get(xs: xs, index: i)
     bind keep <- p(x)
@@ -4338,7 +4336,7 @@ fn list_map_filter_bodies_check_as_user_definitions() {
     let public = |start: &str| {
         format!(
             "{LIST_FROM_BODIES}
-function copyMap[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E, get: function(xs: List[T], index: Integer) -> T) -> List[U]{{r | List.length(r) = List.length(xs)}} uses E
+function copyMap[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E, get: function(xs: List[T], index: Integer) -> T) -> refinement(r: List[U]) where List.length(r) = List.length(xs) uses E
   return copyMapFrom(xs: xs, f: f, get: get, n: List.length(xs: xs), i: {start}, acc: [])
 end function"
         )
@@ -4347,7 +4345,7 @@ end function"
     // （型変数の要素のリストのリテラルを篩付きの引数へ直接渡す形は、別の不具合で内部の誤りになる）。
     let seeded = format!(
         "{LIST_FROM_BODIES}
-function copyMapSeeded[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E, get: function(xs: List[T], index: Integer) -> T, seed: U) -> List[U]{{r | List.length(r) = List.length(xs)}} uses E
+function copyMapSeeded[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E, get: function(xs: List[T], index: Integer) -> T, seed: U) -> refinement(r: List[U]) where List.length(r) = List.length(xs) uses E
   bind start: List[U] <- [seed]
   return copyMapFrom(xs: xs, f: f, get: get, n: List.length(xs: xs), i: 0, acc: start)
 end function"
@@ -4465,7 +4463,7 @@ function probe(v: Integer, other: Integer) -> Unit
       match Range.checkInteger(minimum: 0, maximum: 9, value: other) with
         case Result.Ok(c2) ->
           bind low <- Range.minimum(c1)
-          bind n: Integer{q | low <= q} <- Range.value(c2)
+          bind n: refinement(q: Integer) where low <= q <- Range.value(c2)
           ()
         case Result.Error(_) -> ()
       end match
@@ -4483,7 +4481,7 @@ function probe(v: Integer) -> Boolean
   return match Range.checkInteger(minimum: 0, maximum: 9, value: v) with
     case Result.Ok(c) ->
       bind low <- Range.minimum(c)
-      bind n: Integer{q | low <= q} <- Range.value(c)
+      bind n: refinement(q: Integer) where low <= q <- Range.value(c)
       low <= n
     case Result.Error(_) -> false
   end match
@@ -4498,7 +4496,7 @@ function probe(v: Integer) -> Unit
   match Range.checkInteger(minimum: 0, maximum: 9, value: v) with
     case Result.Ok(c) ->
       bind low <- Range.minimum(c)
-      bind n: Integer{q | q < low} <- Range.value(c)
+      bind n: refinement(q: Integer) where q < low <- Range.value(c)
       ()
     case Result.Error(_) -> ()
   end match
@@ -4518,7 +4516,7 @@ fn map_set_higher_precise_results() {
             // Lean: MapSetHigherEntryExamples (a)。accepted / proofRejected の #guard。
             (
                 "(a)",
-                r#"function probe(m: Map[Integer, Integer], f: function(key: Integer, value: Integer) -> Integer) -> Map[Integer, Integer]{r | Map.size(r) = Map.size(m)}
+                r#"function probe(m: Map[Integer, Integer], f: function(key: Integer, value: Integer) -> Integer) -> refinement(r: Map[Integer, Integer]) where Map.size(r) = Map.size(m)
   return Map.map(m: m, f: f)
 end function"#,
                 Expect::Accept,
@@ -4526,7 +4524,7 @@ end function"#,
             // Lean: MapSetHigherEntryExamples (a 上限)。accepted / proofRejected の #guard。
             (
                 "(a 上限)",
-                r#"function probe(m: Map[Integer, Integer], f: function(key: Integer, value: Integer) -> Integer) -> Map[Integer, Integer]{r | Map.size(r) <= Map.size(m)}
+                r#"function probe(m: Map[Integer, Integer], f: function(key: Integer, value: Integer) -> Integer) -> refinement(r: Map[Integer, Integer]) where Map.size(r) <= Map.size(m)
   return Map.map(m: m, f: f)
 end function"#,
                 Expect::Accept,
@@ -4534,7 +4532,7 @@ end function"#,
             // Lean: MapSetHigherEntryExamples (b)。accepted / proofRejected の #guard。
             (
                 "(b)",
-                r#"function probe(m: Map[Integer, Integer], p: function(key: Integer, value: Integer) -> Boolean) -> Map[Integer, Integer]{r | Map.size(r) <= Map.size(m)}
+                r#"function probe(m: Map[Integer, Integer], p: function(key: Integer, value: Integer) -> Boolean) -> refinement(r: Map[Integer, Integer]) where Map.size(r) <= Map.size(m)
   return Map.filter(m: m, p: p)
 end function"#,
                 Expect::Accept,
@@ -4542,7 +4540,7 @@ end function"#,
             // Lean: MapSetHigherEntryExamples (b 対照)。accepted / proofRejected の #guard。
             (
                 "(b 対照)",
-                r#"function probe(m: Map[Integer, Integer], p: function(key: Integer, value: Integer) -> Boolean) -> Map[Integer, Integer]{r | Map.size(r) = Map.size(m)}
+                r#"function probe(m: Map[Integer, Integer], p: function(key: Integer, value: Integer) -> Boolean) -> refinement(r: Map[Integer, Integer]) where Map.size(r) = Map.size(m)
   return Map.filter(m: m, p: p)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -4550,7 +4548,7 @@ end function"#,
             // Lean: MapSetHigherEntryExamples (c)。accepted / proofRejected の #guard。
             (
                 "(c)",
-                r#"function probe(s: Set[Integer], f: function(value: Integer) -> Integer) -> Set[Integer]{r | Set.size(r) <= Set.size(s)}
+                r#"function probe(s: Set[Integer], f: function(value: Integer) -> Integer) -> refinement(r: Set[Integer]) where Set.size(r) <= Set.size(s)
   return Set.map(s: s, f: f)
 end function"#,
                 Expect::Accept,
@@ -4558,7 +4556,7 @@ end function"#,
             // Lean: MapSetHigherEntryExamples (c 対照)。accepted / proofRejected の #guard。
             (
                 "(c 対照)",
-                r#"function probe(s: Set[Integer], f: function(value: Integer) -> Integer) -> Set[Integer]{r | Set.size(r) = Set.size(s)}
+                r#"function probe(s: Set[Integer], f: function(value: Integer) -> Integer) -> refinement(r: Set[Integer]) where Set.size(r) = Set.size(s)
   return Set.map(s: s, f: f)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -4566,7 +4564,7 @@ end function"#,
             // Lean: MapSetHigherEntryExamples (d)。accepted / proofRejected の #guard。
             (
                 "(d)",
-                r#"function probe(s: Set[Integer], p: function(value: Integer) -> Boolean) -> Set[Integer]{r | Set.size(r) <= Set.size(s)}
+                r#"function probe(s: Set[Integer], p: function(value: Integer) -> Boolean) -> refinement(r: Set[Integer]) where Set.size(r) <= Set.size(s)
   return Set.filter(s: s, p: p)
 end function"#,
                 Expect::Accept,
@@ -4574,7 +4572,7 @@ end function"#,
             // Lean: MapSetHigherEntryExamples (d 対照)。accepted / proofRejected の #guard。
             (
                 "(d 対照)",
-                r#"function probe(s: Set[Integer], p: function(value: Integer) -> Boolean) -> Set[Integer]{r | Set.size(r) = Set.size(s)}
+                r#"function probe(s: Set[Integer], p: function(value: Integer) -> Boolean) -> refinement(r: Set[Integer]) where Set.size(r) = Set.size(s)
   return Set.filter(s: s, p: p)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -4590,7 +4588,7 @@ end function"#,
             // Lean: MapSetHigherEntryExamples (e)。accepted / proofRejected の #guard。
             (
                 "(e)",
-                r#"function probe(m: Map[Integer, Integer], f: function(key: Integer, value: Integer{v | 0 <= v}) -> Integer) -> Map[Integer, Integer]
+                r#"function probe(m: Map[Integer, Integer], f: function(key: Integer, value: refinement(v: Integer) where 0 <= v) -> Integer) -> Map[Integer, Integer]
   return Map.map(m: m, f: f)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -4598,7 +4596,7 @@ end function"#,
             // Lean: MapSetHigherEntryExamples (e2)。accepted / proofRejected の #guard。
             (
                 "(e2)",
-                r#"function probe(m: Map[Integer, Integer], f: function(key: Integer, value: Integer{v | v <= Map.size(m)}) -> Integer) -> Map[Integer, Integer]
+                r#"function probe(m: Map[Integer, Integer], f: function(key: Integer, value: refinement(v: Integer) where v <= Map.size(m)) -> Integer) -> Map[Integer, Integer]
   return Map.map(m: m, f: f)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -4613,21 +4611,21 @@ fn map_set_higher_bodies_check_as_user_definitions() {
     let rows = [
         (
             "Map.filter / b109",
-            "function copy[K: key, V, effect E](m: Map[K, V], p: function(key: K, value: V) -> Boolean uses E) -> Map[K, V]{r | Map.size(r) <= Map.size(m)} uses E",
+            "function copy[K: key, V, effect E](m: Map[K, V], p: function(key: K, value: V) -> Boolean uses E) -> refinement(r: Map[K, V]) where Map.size(r) <= Map.size(m) uses E",
             "bind pairs <- Map.toList(m)\n  bind selected <- List.filter(xs: pairs, p: lambda(value)\n    bind key <- Pair.first(value)\n    bind element <- Pair.second(value)\n    return p(key: key, value: element)\n  end lambda)",
             "Map[K, V]",
             "Map.fromList(selected)",
         ),
         (
             "Set.map / b110",
-            "function copy[T: key, U: key, effect E](s: Set[T], f: function(value: T) -> U uses E) -> Set[U]{r | Set.size(r) <= Set.size(s)} uses E",
+            "function copy[T: key, U: key, effect E](s: Set[T], f: function(value: T) -> U uses E) -> refinement(r: Set[U]) where Set.size(r) <= Set.size(s) uses E",
             "bind xs <- Set.toList(s)\n  bind values <- List.map(xs: xs, f: f)",
             "Set[U]",
             "Set.fromList(values)",
         ),
         (
             "Set.filter / b111",
-            "function copy[T: key, effect E](s: Set[T], p: function(value: T) -> Boolean uses E) -> Set[T]{r | Set.size(r) <= Set.size(s)} uses E",
+            "function copy[T: key, effect E](s: Set[T], p: function(value: T) -> Boolean uses E) -> refinement(r: Set[T]) where Set.size(r) <= Set.size(s) uses E",
             "bind xs <- Set.toList(s)\n  bind selected <- List.filter(xs: xs, p: p)",
             "Set[T]",
             "Set.fromList(selected)",
@@ -4790,7 +4788,7 @@ fn range_public_projection_annotations_follow_lean_entry() {
                     format!("return Range.{name}(c)")
                 };
                 let source = format!(
-                    "import Benitoite.Unofficial.Range\nfunction v(c: Range.{owner}) -> {ty}{{r | {predicate}}}\n  {body}\nend function"
+                    "import Benitoite.Unofficial.Range\nfunction v(c: Range.{owner}) -> refinement(r: {ty}) where {predicate}\n  {body}\nend function"
                 );
                 let label = format!("{name}/{} strict={strict}", if bound { "B" } else { "E" });
                 run_rows(
@@ -4812,7 +4810,7 @@ fn range_public_projection_annotations_follow_lean_entry() {
 // 関門: 逆変の引数でも同じ検査済みの値の事実だけを利用する。
 #[test]
 fn range_public_projection_parameters_follow_lean_entry() {
-    let header = "import Benitoite.Unofficial.Range\nfunction f(c: Range.CheckedInteger, x: Integer{v | Range.minimum(c) <= v}) -> Unit\n  return ()\nend function\n";
+    let header = "import Benitoite.Unofficial.Range\nfunction f(c: Range.CheckedInteger, x: refinement(v: Integer) where Range.minimum(c) <= v) -> Unit\n  return ()\nend function\n";
     for (label, body, expected) in [
         // Lean: lowerDef / lowerValueDef。
         (
@@ -4844,7 +4842,7 @@ fn range_public_projection_parameters_follow_lean_entry() {
             // Lean: projectionTermOf rangeDecls "Range.get" (.var 0) = none。
             (
                 "get is outside the table",
-                "import Benitoite.Unofficial.Range\nfunction e(c: Range.CheckedIndex[Integer]) -> Integer{r | r = Range.get(c)}\n  return Range.get(c)\nend function",
+                "import Benitoite.Unofficial.Range\nfunction e(c: Range.CheckedIndex[Integer]) -> refinement(r: Integer) where r = Range.get(c)\n  return Range.get(c)\nend function",
                 Expect::Reject(C::E0469),
             ),
             // Lean: elementDef true（結果の篩の無い対照）。
@@ -4859,7 +4857,7 @@ fn range_public_projection_parameters_follow_lean_entry() {
 // 関門: 成功の篩を、欄の公開の観測を含む利用者の注釈へ渡す。
 #[test]
 fn range_checked_annotations_follow_lean_entry() {
-    let require = "import Benitoite.Unofficial.Range\nfunction requireLength(c: Range.CheckedLength[Integer], xs: List[Integer]{ys | List.length(ys) = Range.checkedLength(c)}) -> Unit\n  ()\nend function\n";
+    let require = "import Benitoite.Unofficial.Range\nfunction requireLength(c: Range.CheckedLength[Integer], xs: refinement(ys: List[Integer]) where List.length(ys) = Range.checkedLength(c)) -> Unit\n  ()\nend function\n";
     for (label, body, expected) in [
         // Lean: CheckedRangeEntryExamples.requireLength / lengthDef。
         (
@@ -4900,7 +4898,7 @@ fn range_checked_annotations_follow_lean_entry() {
         ),
     ] {
         let source = format!(
-            "import Benitoite.Unofficial.Range\nfunction {label}(v: Integer) -> Unit\n  match Range.checkInteger(minimum: 0, maximum: 9, value: v) with\n    case Result.Ok(c) ->\n      bind d: Range.CheckedInteger{{q | {predicate}}} <- c\n      ()\n    case Result.Error(_) -> ()\n  end match\nend function"
+            "import Benitoite.Unofficial.Range\nfunction {label}(v: Integer) -> Unit\n  match Range.checkInteger(minimum: 0, maximum: 9, value: v) with\n    case Result.Ok(c) ->\n      bind d: refinement(q: Range.CheckedInteger) where {predicate} <- c\n      ()\n    case Result.Error(_) -> ()\n  end match\nend function"
         );
         run_rows("checked integer annotations", &[(label, &source, expected)]);
     }
@@ -5111,7 +5109,7 @@ fn and_condition_boundaries_follow_lean_entry() {
         ),
     ] {
         let source = format!(
-            "function nonneg(k: Integer{{v | 0 <= v}}) -> Integer\n  return 0\nend function\nfunction take(g: function(xs: List[Integer], i: Integer) -> Integer) -> Integer\n  return 0\nend function\nfunction plain(xs: List[Integer], i: Integer) -> Integer\n  return 0\nend function\nfunction probe(xs: List[Integer], i: Integer) -> Integer\n  bind n <- List.length(xs: xs)\n  return if {condition} then {yes} else {no} end if\nend function"
+            "function nonneg(k: refinement(v: Integer) where 0 <= v) -> Integer\n  return 0\nend function\nfunction take(g: function(xs: List[Integer], i: Integer) -> Integer) -> Integer\n  return 0\nend function\nfunction plain(xs: List[Integer], i: Integer) -> Integer\n  return 0\nend function\nfunction probe(xs: List[Integer], i: Integer) -> Integer\n  bind n <- List.length(xs: xs)\n  return if {condition} then {yes} else {no} end if\nend function"
         );
         run_rows("and condition boundaries", &[(label, &source, expected)]);
     }
@@ -5136,7 +5134,7 @@ fn range_get_from_calls_follow_lean_entry() {
         // Lean: SafeGetEntryExamples.getFromEmptyDef。
         (
             "empty",
-            ", ys: List[Integer]{v | List.length(v) = 0}",
+            ", ys: refinement(v: List[Integer]) where List.length(v) = 0",
             "Range.getFrom(checked: c, ys: ys)",
             Expect::Reject(C::E0474),
         ),
@@ -5193,14 +5191,14 @@ fn list_literal_lengths_follow_lean_entry() {
         ("empty overclaim", "", "[]", 1, Expect::Reject(C::E0474)),
     ] {
         let source = format!(
-            "function use({parameters}) -> Unit\n  bind a: List[Integer]{{v | List.length(v) = {length}}} <- {literal}\n  ()\nend function"
+            "function use({parameters}) -> Unit\n  bind a: refinement(v: List[Integer]) where List.length(v) = {length} <- {literal}\n  ()\nend function"
         );
         run_rows("literal length", &[(label, &source, expected)]);
     }
     for (length, expected) in [(3, Expect::Accept), (4, Expect::Reject(C::E0474))] {
         // Lean: ListLiteralEntryExamples.appendLiteralDef (lengthIs 3/4)。
         let source = format!(
-            "function use() -> Unit\n  bind a: List[Integer]{{v | List.length(v) = {length}}} <- List.append(xs: [1, 2], x: 1)\n  ()\nend function"
+            "function use() -> Unit\n  bind a: refinement(v: List[Integer]) where List.length(v) = {length} <- List.append(xs: [1, 2], x: 1)\n  ()\nend function"
         );
         run_rows("append literal", &[("exact result", &source, expected)]);
     }
@@ -5247,7 +5245,7 @@ fn list_literal_arguments_follow_lean_entry() {
             ""
         };
         let source = format!(
-            "function same(xs: List[Integer], ys: List[Integer]{{v | List.length(v) = List.length(xs){extra}}}) -> Unit\n  ()\nend function\nfunction use(xs: List[Integer]{{v | List.length(v) = {length}}}{parameters}) -> Unit\n  same(xs: xs, ys: {literal})\nend function"
+            "function same(xs: List[Integer], ys: refinement(v: List[Integer]) where List.length(v) = List.length(xs){extra}) -> Unit\n  ()\nend function\nfunction use(xs: refinement(v: List[Integer]) where List.length(v) = {length}{parameters}) -> Unit\n  same(xs: xs, ys: {literal})\nend function"
         );
         run_rows("literal argument", &[(label, &source, expected)]);
     }
@@ -5258,7 +5256,7 @@ fn list_literal_arguments_follow_lean_entry() {
     ] {
         // Lean: ListLiteralEntryExamples.takesCallDef。
         let source = format!(
-            "function takes(xs: List[Integer]{{v | List.length(v) = 2}}) -> Unit\n  ()\nend function\nfunction use() -> Unit\n  takes(xs: {literal})\nend function"
+            "function takes(xs: refinement(v: List[Integer]) where List.length(v) = 2) -> Unit\n  ()\nend function\nfunction use() -> Unit\n  takes(xs: {literal})\nend function"
         );
         run_rows("single literal argument", &[(literal, &source, expected)]);
     }
@@ -5269,7 +5267,7 @@ fn list_literal_arguments_follow_lean_entry() {
     ] {
         // Lean: ListLiteralEntryExamples.literalLocalArgumentDef と sameDef。
         let source = format!(
-            "function same(xs: List[Integer], ys: List[Integer]{{v | List.length(v) = List.length(xs){extra}}}) -> Unit\n  ()\nend function\nfunction use(xs: List[Integer]{{v | List.length(v) = {length}}}) -> Unit\n  bind ys: List[Integer]{{v | List.length(v) = 2}} <- [1, 2]\n  same(xs: xs, ys: ys)\nend function"
+            "function same(xs: List[Integer], ys: refinement(v: List[Integer]) where List.length(v) = List.length(xs){extra}) -> Unit\n  ()\nend function\nfunction use(xs: refinement(v: List[Integer]) where List.length(v) = {length}) -> Unit\n  bind ys: refinement(v: List[Integer]) where List.length(v) = 2 <- [1, 2]\n  same(xs: xs, ys: ys)\nend function"
         );
         run_rows("bound literal argument", &[("bound", &source, expected)]);
     }
@@ -5284,7 +5282,7 @@ fn parenthesized_values_follow_lean_entry() {
         ("k", "k", Expect::Reject(C::E0474)),
     ] {
         let source = format!(
-            "function need(n: Integer, x: Integer{{v | v < n}}) -> Unit\n  ()\nend function\nfunction use(k: Integer) -> Unit\n  need(n: {n}, x: {x})\nend function"
+            "function need(n: Integer, x: refinement(v: Integer) where v < n) -> Unit\n  ()\nend function\nfunction use(k: Integer) -> Unit\n  need(n: {n}, x: {x})\nend function"
         );
         run_rows("parenthesized argument", &[(n, &source, expected)]);
     }
@@ -5296,7 +5294,7 @@ fn parenthesized_values_follow_lean_entry() {
         ("block 5 end block", Expect::Reject(C::E0474)),
     ] {
         let source = format!(
-            "function needPositive(n: Integer{{v | 0 < v}}) -> Unit\n  ()\nend function\nfunction use() -> Unit\n  bind y <- {value}\n  needPositive(n: y)\nend function"
+            "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction use() -> Unit\n  bind y <- {value}\n  needPositive(n: y)\nend function"
         );
         run_rows("parenthesized binding", &[(value, &source, expected)]);
     }
@@ -5320,7 +5318,7 @@ fn range_get_from_projection_rows_follow_lean_entry() {
         // Lean: CheckedRangeEntryExamples.indexWrongDef。
         (
             "bound empty",
-            "bind ys: List[Integer]{v | List.length(v) = 0} <- []\nbind _: Integer <- Range.getFrom(checked: c, ys: ys)\n()",
+            "bind ys: refinement(v: List[Integer]) where List.length(v) = 0 <- []\nbind _: Integer <- Range.getFrom(checked: c, ys: ys)\n()",
             Expect::Reject(C::E0474),
         ),
         // Lean: CheckedRangeEntryExamples.indexWrongDirectDef。
@@ -5436,7 +5434,7 @@ end match)]]"#,
         ),
         (
             "a spread still checks its element refinement",
-            "bind xs: List[Integer{v | v = 3}] <- [List.length([-6, 19, -27]), ..[-24, -1]]",
+            "bind xs: List[refinement(v: Integer) where v = 3] <- [List.length([-6, 19, -27]), ..[-24, -1]]",
             Expect::Reject(C::E0474),
         ),
     ] {
@@ -5573,7 +5571,7 @@ end function",
             "function exercise() -> List[List[Integer]]
  bind x1 <- List.append(xs: [0], x: 1)
  bind final <- x1
- bind out: List[List[Integer]{r | List.length(r) = 3}] <- [final]
+ bind out: List[refinement(r: List[Integer]) where List.length(r) = 3] <- [final]
  return out
 end function",
             // 基の版でも既定の歩数を超えて E0475 になる（反例は示せない）。
@@ -5711,7 +5709,7 @@ fn expected_branch_merges_preserve_checking_boundaries() {
                 // Rules.E_CallDirectValues / Ty.rawBind.fn / LeQ の反変。
                 // n のスロットを読む引数の篩を、期待型の合流でも広げない。
                 "expected merge rejects a weaker callback precondition",
-                "function gate(n: Integer) -> function(x: Integer{v | v < n}) -> Unit\n  return lambda(x) () end lambda\nend function\nfunction f(b: Boolean, n: Integer) -> Option[function(x: Integer{v | v < n + 1}) -> Unit]\n  return if b then Option.None else Option.Some(gate(n)) end if\nend function",
+                "function gate(n: Integer) -> function(x: refinement(v: Integer) where v < n) -> Unit\n  return lambda(x) () end lambda\nend function\nfunction f(b: Boolean, n: Integer) -> Option[function(x: refinement(v: Integer) where v < n + 1) -> Unit]\n  return if b then Option.None else Option.Some(gate(n)) end if\nend function",
                 Expect::Reject(C::E0474),
             ),
         ],
@@ -5719,7 +5717,7 @@ fn expected_branch_merges_preserve_checking_boundaries() {
 
     // Lean の E_Match は、照合する値が局所の変数なら、新しい値をその変数との関係付きで束縛する
     // （NonEmptyListEntryExamples.outerMatchDef false）。腕の事実が外側の values にも成り立つ。
-    let source = r#"function refined(values: List[Integer]) -> Result[List[Integer]{v | 0 < List.length(v)}, String]
+    let source = r#"function refined(values: List[Integer]) -> Result[refinement(v: List[Integer]) where 0 < List.length(v), String]
   return match values with
     case [] -> Result.Error("empty")
     case [first, ..rest] -> Result.Ok(values)
@@ -5739,15 +5737,14 @@ end function"#;
 // expected_branch_merges_preserve_checking_boundaries に置き、ここは残りの行と探り・対照を置く。
 #[test]
 fn expected_branch_rows_follow_lean_entry() {
-    let nonneg = "function expression(x: Integer) -> Integer{v | 0 <= v}\n";
-    let need = "function need(k: Integer{v | 0 <= v}) -> Integer\n  return k\nend function\n";
-    let need2 =
-        "function need2(n: Integer, k: Integer{v | v < n}) -> Integer\n  return k\nend function\n";
+    let nonneg = "function expression(x: Integer) -> refinement(v: Integer) where 0 <= v\n";
+    let need = "function need(k: refinement(v: Integer) where 0 <= v) -> Integer\n  return k\nend function\n";
+    let need2 = "function need2(n: Integer, k: refinement(v: Integer) where v < n) -> Integer\n  return k\nend function\n";
     let at_head = "function probe(xs: List[Integer], i: Integer) -> Integer\n  bind n <- List.length(xs: xs)\n";
     let ne_head = "import Benitoite.Unofficial.NonEmptyList\n";
     let lambda = |body: &str| {
         format!(
-            "function f(x: Integer) -> Integer\n  bind g <- lambda(y: Integer) -> Integer{{v | 0 <= v}}\n    return {body}\n  end lambda\n  return g(y: x)\nend function"
+            "function f(x: Integer) -> Integer\n  bind g <- lambda(y: Integer) -> refinement(v: Integer) where 0 <= v\n    return {body}\n  end lambda\n  return g(y: x)\nend function"
         )
     };
     let rows: Vec<(&str, String, Expect)> = vec![
@@ -5775,13 +5772,13 @@ fn expected_branch_rows_follow_lean_entry() {
         // ifNoFactDef。#guard「条件から非負の事実を得られない if を拒否」。
         (
             "if condition without nonnegative facts",
-            "function f(b: Boolean, x: Integer) -> Integer{v | 0 <= v}\n  return if b then x else 0 end if\nend function".to_owned(),
+            "function f(b: Boolean, x: Integer) -> refinement(v: Integer) where 0 <= v\n  return if b then x else 0 end if\nend function".to_owned(),
             Expect::Reject(C::E0474),
         ),
         // matchNoFactDef。#guard「非負と分からない値を返す match を拒否」。
         (
             "match without nonnegative facts",
-            "function f(x: Integer) -> Integer{v | 0 <= v}\n  return match x with\n    case 0 -> 0\n    case k -> k\n  end match\nend function".to_owned(),
+            "function f(x: Integer) -> refinement(v: Integer) where 0 <= v\n  return match x with\n    case 0 -> 0\n    case k -> k\n  end match\nend function".to_owned(),
             Expect::Reject(C::E0474),
         ),
         // annotatedElseIfDef ints。#guard「(B 束縛 対照) xs: List[Integer] の拒否」。
@@ -5878,7 +5875,7 @@ fn expected_branch_rows_follow_lean_entry() {
         (
             "annotated binding before the argument",
             format!(
-                "{need}function f(x: Integer) -> Integer\n  bind t: Integer{{v | 0 <= v}} <- if x >= 0 then x else 0 end if\n  return need(k: t)\nend function"
+                "{need}function f(x: Integer) -> Integer\n  bind t: refinement(v: Integer) where 0 <= v <- if x >= 0 then x else 0 end if\n  return need(k: t)\nend function"
             ),
             Expect::Accept,
         ),
@@ -5941,7 +5938,7 @@ fn bytes_string_length_relations_follow_lean_entry() {
             (
                 // Lean: BytesLengthEntryExamples.charactersMaterial "String.characterCount" (#guard)。
                 "character count follows its measure",
-                r#"function count(s: String{v | String.characterCount(v) = 3}) -> Integer{r | r = 3}
+                r#"function count(s: refinement(v: String) where String.characterCount(v) = 3) -> refinement(r: Integer) where r = 3
   return String.characterCount(s: s)
 end function"#,
                 Expect::Accept,
@@ -5949,7 +5946,7 @@ end function"#,
             (
                 // Lean: BytesLengthEntryExamples.charactersMaterial "String.byteLength" (#guard)。
                 "character count does not determine byte length",
-                r#"function count(s: String{v | String.characterCount(v) = 3}) -> Integer{r | r = 3}
+                r#"function count(s: refinement(v: String) where String.characterCount(v) = 3) -> refinement(r: Integer) where r = 3
   return String.byteLength(s: s)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -5957,7 +5954,7 @@ end function"#,
             (
                 // Lean: BytesLengthEntryExamples.stringBytesMaterial "String.byteLength" (#guard)。
                 "byte length follows its measure",
-                r#"function count(s: String{v | String.byteLength(v) = 4}) -> Integer{r | r = 4}
+                r#"function count(s: refinement(v: String) where String.byteLength(v) = 4) -> refinement(r: Integer) where r = 4
   return String.byteLength(s: s)
 end function"#,
                 Expect::Accept,
@@ -5965,7 +5962,7 @@ end function"#,
             (
                 // Lean: BytesLengthEntryExamples.stringBytesMaterial "String.characterCount" (#guard)。
                 "byte length does not determine character count",
-                r#"function count(s: String{v | String.byteLength(v) = 4}) -> Integer{r | r = 4}
+                r#"function count(s: refinement(v: String) where String.byteLength(v) = 4) -> refinement(r: Integer) where r = 4
   return String.characterCount(s: s)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -5973,7 +5970,7 @@ end function"#,
             (
                 // Lean: BytesLengthEntryExamples.literalStringMaterial (#guard)。
                 "UTF-8 bytes are not scalar values",
-                r#"function count() -> Integer{r | r = 3}
+                r#"function count() -> refinement(r: Integer) where r = 3
   return String.byteLength(s: "aéc")
 end function"#,
                 Expect::Reject(C::E0474),
@@ -5981,7 +5978,7 @@ end function"#,
             (
                 // Lean: BytesLengthEntryExamples.countConsumerMaterial "String.characterCount" (#guard)。
                 "characterCount at the callback argument",
-                r#"function consume(s: String, f: function(value: Integer{r | r = String.characterCount(s)}) -> Integer) -> Integer
+                r#"function consume(s: String, f: function(value: refinement(r: Integer) where r = String.characterCount(s)) -> Integer) -> Integer
   return f(value: String.characterCount(s: s))
 end function"#,
                 Expect::Accept,
@@ -5989,7 +5986,7 @@ end function"#,
             (
                 // Lean: BytesLengthEntryExamples.countConsumerMaterial "String.byteLength" (#guard)。
                 "byteLength at the callback argument",
-                r#"function consume(s: String, f: function(value: Integer{r | r = String.characterCount(s)}) -> Integer) -> Integer
+                r#"function consume(s: String, f: function(value: refinement(r: Integer) where r = String.characterCount(s)) -> Integer) -> Integer
   return f(value: String.byteLength(s: s))
 end function"#,
                 Expect::Reject(C::E0474),
@@ -5997,7 +5994,7 @@ end function"#,
             (
                 // Lean: BytesLengthEntryExamples.bytesLengthMaterial 2 (#guard)。
                 "bytes length claim 2",
-                r#"function size(b: Bytes{v | Bytes.length(v) = 2}) -> Integer{r | r = 2}
+                r#"function size(b: refinement(v: Bytes) where Bytes.length(v) = 2) -> refinement(r: Integer) where r = 2
   return Bytes.length(b: b)
 end function"#,
                 Expect::Accept,
@@ -6005,7 +6002,7 @@ end function"#,
             (
                 // Lean: BytesLengthEntryExamples.bytesLengthMaterial 3 (#guard)。
                 "bytes length claim 3",
-                r#"function size(b: Bytes{v | Bytes.length(v) = 2}) -> Integer{r | r = 3}
+                r#"function size(b: refinement(v: Bytes) where Bytes.length(v) = 2) -> refinement(r: Integer) where r = 3
   return Bytes.length(b: b)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -6013,7 +6010,7 @@ end function"#,
             (
                 // Lean: BytesLengthEntryExamples.fromListMaterial 3 (#guard)。
                 "fromList length claim 3",
-                r#"function make(bs: List[Byte]{v | List.length(v) = 3}) -> Bytes{r | Bytes.length(r) = 3}
+                r#"function make(bs: refinement(v: List[Byte]) where List.length(v) = 3) -> refinement(r: Bytes) where Bytes.length(r) = 3
   return Bytes.fromList(bs: bs)
 end function"#,
                 Expect::Accept,
@@ -6021,7 +6018,7 @@ end function"#,
             (
                 // Lean: BytesLengthEntryExamples.fromListMaterial 4 (#guard)。
                 "fromList length claim 4",
-                r#"function make(bs: List[Byte]{v | List.length(v) = 3}) -> Bytes{r | Bytes.length(r) = 4}
+                r#"function make(bs: refinement(v: List[Byte]) where List.length(v) = 3) -> refinement(r: Bytes) where Bytes.length(r) = 4
   return Bytes.fromList(bs: bs)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -6029,7 +6026,7 @@ end function"#,
             (
                 // Lean: BytesLengthEntryExamples.literalListMaterial (#guard)。
                 "fromList rejects a wrong literal length",
-                r#"function make() -> Bytes{r | Bytes.length(r) = 2}
+                r#"function make() -> refinement(r: Bytes) where Bytes.length(r) = 2
   return Bytes.fromList(bs: [1, 2, 3])
 end function"#,
                 Expect::Reject(C::E0474),
@@ -6037,7 +6034,7 @@ end function"#,
             (
                 // Lean: BytesLengthEntryExamples.fromListConsumerMaterial false (#guard)。
                 "fromList callback refers to bs",
-                r#"function consume(bs: List[Byte], cs: List[Byte], f: function(value: Bytes{r | Bytes.length(r) = List.length(bs)}) -> Integer) -> Integer
+                r#"function consume(bs: List[Byte], cs: List[Byte], f: function(value: refinement(r: Bytes) where Bytes.length(r) = List.length(bs)) -> Integer) -> Integer
   return f(value: Bytes.fromList(bs: bs))
 end function"#,
                 Expect::Accept,
@@ -6045,7 +6042,7 @@ end function"#,
             (
                 // Lean: BytesLengthEntryExamples.fromListConsumerMaterial true (#guard)。
                 "fromList callback refers to cs",
-                r#"function consume(bs: List[Byte], cs: List[Byte], f: function(value: Bytes{r | Bytes.length(r) = List.length(cs)}) -> Integer) -> Integer
+                r#"function consume(bs: List[Byte], cs: List[Byte], f: function(value: refinement(r: Bytes) where Bytes.length(r) = List.length(cs)) -> Integer) -> Integer
   return f(value: Bytes.fromList(bs: bs))
 end function"#,
                 Expect::Reject(C::E0474),
@@ -6053,7 +6050,7 @@ end function"#,
             (
                 // Lean: BytesLengthEntryExamples.toListMaterial 2 (#guard)。
                 "toList length claim 2",
-                r#"function bytes(b: Bytes{v | Bytes.length(v) = 2}) -> List[Byte]{r | List.length(r) = 2}
+                r#"function bytes(b: refinement(v: Bytes) where Bytes.length(v) = 2) -> refinement(r: List[Byte]) where List.length(r) = 2
   return Bytes.toList(b: b)
 end function"#,
                 Expect::Accept,
@@ -6061,7 +6058,7 @@ end function"#,
             (
                 // Lean: BytesLengthEntryExamples.toListMaterial 3 (#guard)。
                 "toList length claim 3",
-                r#"function bytes(b: Bytes{v | Bytes.length(v) = 2}) -> List[Byte]{r | List.length(r) = 3}
+                r#"function bytes(b: refinement(v: Bytes) where Bytes.length(v) = 2) -> refinement(r: List[Byte]) where List.length(r) = 3
   return Bytes.toList(b: b)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -6114,7 +6111,7 @@ end function"#,
                 // 型引数の明示の構文が無いため、同じ型の raise を関数の引数で受ける。
                 "an explicitly refined failure does not fit a base failure",
                 r#"import Benitoite.Unofficial.Failure
-function translated(raise: function(error: Integer{r | r = 3}) -> Integer uses Failure.Fail[Integer{r | r = 3}]) -> Integer uses Failure.Fail[Integer]
+function translated(raise: function(error: refinement(r: Integer) where r = 3) -> Integer uses Failure.Fail[refinement(r: Integer) where r = 3]) -> Integer uses Failure.Fail[Integer]
   return raise(3)
 end function"#,
                 Expect::Reject(C::E0514),
@@ -6123,7 +6120,7 @@ end function"#,
                 // Lean: FailurePreciseEntryExamples の #guard (accepts (closedMaterial threeTy threeTy)) (f)。
                 "the same explicitly refined failure type is accepted",
                 r#"import Benitoite.Unofficial.Failure
-function translated(raise: function(error: Integer{r | r = 3}) -> Integer uses Failure.Fail[Integer{r | r = 3}]) -> Integer uses Failure.Fail[Integer{r | r = 3}]
+function translated(raise: function(error: refinement(r: Integer) where r = 3) -> Integer uses Failure.Fail[refinement(r: Integer) where r = 3]) -> Integer uses Failure.Fail[refinement(r: Integer) where r = 3]
   return raise(3)
 end function"#,
                 Expect::Accept,
@@ -6132,7 +6129,7 @@ end function"#,
                 // Lean: FailurePreciseEntryExamples の #guard (rejects (closedMaterial threeTy intTy)) (g)。
                 "a base failure does not fit a refined failure",
                 r#"import Benitoite.Unofficial.Failure
-function translated(raise: function(error: Integer) -> Integer uses Failure.Fail[Integer]) -> Integer uses Failure.Fail[Integer{r | r = 3}]
+function translated(raise: function(error: Integer) -> Integer uses Failure.Fail[Integer]) -> Integer uses Failure.Fail[refinement(r: Integer) where r = 3]
   return raise(3)
 end function"#,
                 Expect::Reject(C::E0514),
@@ -6142,7 +6139,7 @@ end function"#,
                 // 効果の期待型から、推論する E の出どころへ篩を入れない。
                 "the declared effect does not refine an inferred failure type",
                 r#"import Benitoite.Unofficial.Failure
-function translated() -> Integer uses Failure.Fail[Integer{r | r = 3}]
+function translated() -> Integer uses Failure.Fail[refinement(r: Integer) where r = 3]
   return Failure.raise(3)
 end function"#,
                 Expect::Reject(C::E0514),
@@ -6161,7 +6158,7 @@ fn characters_in_branches_follow_lean_rows() {
                 // 「(a) 真の枝で篩付きの引数へ渡す形の受理（証明書なし）」(charactersTrueDef)。
                 "true branch argument",
                 r#"import Benitoite.String
-function need(text: String{v | String.charactersIn(text: v, minimum: 'a', maximum: 'z')}) -> Unit
+function need(text: refinement(v: String) where String.charactersIn(text: v, minimum: 'a', maximum: 'z')) -> Unit
   ()
 end function
 function probe(s: String) -> Unit
@@ -6178,7 +6175,7 @@ end function"#,
                 // 「(b) 偽の枝で渡す形の拒否」(charactersFalseDef)。
                 "false branch argument",
                 r#"import Benitoite.String
-function need(text: String{v | String.charactersIn(text: v, minimum: 'a', maximum: 'z')}) -> Unit
+function need(text: refinement(v: String) where String.charactersIn(text: v, minimum: 'a', maximum: 'z')) -> Unit
   ()
 end function
 function probe(s: String) -> Unit
@@ -6195,7 +6192,7 @@ end function"#,
                 // 「(c) 端がリテラルでない形の拒否」(charactersDynamicDef)。
                 "dynamic minimum",
                 r#"import Benitoite.String
-function need(text: String{v | String.charactersIn(text: v, minimum: 'a', maximum: 'z')}) -> Unit
+function need(text: refinement(v: String) where String.charactersIn(text: v, minimum: 'a', maximum: 'z')) -> Unit
   ()
 end function
 function probe(s: String, m: Character) -> Unit
@@ -6214,7 +6211,7 @@ end function"#,
                 r#"import Benitoite.String
 function probe(s: String) -> Unit
   if String.charactersIn(text: s, minimum: 'a', maximum: 'z') then
-    bind t: String{v | String.charactersIn(text: v, minimum: 'a', maximum: 'z')} <- s
+    bind t: refinement(v: String) where String.charactersIn(text: v, minimum: 'a', maximum: 'z') <- s
     ()
   else
     ()
@@ -6231,7 +6228,7 @@ function probe(s: String) -> Unit
   if String.charactersIn(text: s, minimum: 'a', maximum: 'z') then
     ()
   else
-    bind t: String{v | String.charactersIn(text: v, minimum: 'a', maximum: 'z')} <- s
+    bind t: refinement(v: String) where String.charactersIn(text: v, minimum: 'a', maximum: 'z') <- s
     ()
   end if
 end function"#,
@@ -6242,7 +6239,7 @@ end function"#,
                 // 「(a 範囲違い) 'a'..'z' の事実から 'a'..'y' を導かない」(charactersNarrowNeed)。
                 "narrower range",
                 r#"import Benitoite.String
-function need(text: String{v | String.charactersIn(text: v, minimum: 'a', maximum: 'y')}) -> Unit
+function need(text: refinement(v: String) where String.charactersIn(text: v, minimum: 'a', maximum: 'y')) -> Unit
   ()
 end function
 function probe(s: String) -> Unit
@@ -6259,10 +6256,10 @@ end function"#,
                 // 外側の s の事実から、関数の独立した引数 y の所属を導かない。
                 "outer slot in contravariant argument",
                 r#"import Benitoite.String
-function apply(s: String, f: function(y: String{v | String.charactersIn(text: s, minimum: 'a', maximum: 'z')}) -> Unit) -> Unit
+function apply(s: String, f: function(y: refinement(v: String) where String.charactersIn(text: s, minimum: 'a', maximum: 'z')) -> Unit) -> Unit
   ()
 end function
-function narrow(y: String{v | String.charactersIn(text: v, minimum: 'a', maximum: 'z')}) -> Unit
+function narrow(y: refinement(v: String) where String.charactersIn(text: v, minimum: 'a', maximum: 'z')) -> Unit
   ()
 end function
 function probe(s: String) -> Unit
@@ -6288,7 +6285,7 @@ fn scope_matches_branches_follow_lean_rows() {
                 // 「(p) 真の枝の受理（証明書なし）」(pathTrueDef)。
                 "path true",
                 r#"import Benitoite.Unofficial.Scope
-function need(path: String{q | Scope.pathMatches(pattern: "/data/**", path: q)}) -> Unit
+function need(path: refinement(q: String) where Scope.pathMatches(pattern: "/data/**", path: q)) -> Unit
   ()
 end function
 function probe(s: String) -> Unit
@@ -6305,7 +6302,7 @@ end function"#,
                 // 「(p 偽) 偽の枝の拒否」(pathFalseDef)。
                 "path false",
                 r#"import Benitoite.Unofficial.Scope
-function need(path: String{q | Scope.pathMatches(pattern: "/data/**", path: q)}) -> Unit
+function need(path: refinement(q: String) where Scope.pathMatches(pattern: "/data/**", path: q)) -> Unit
   ()
 end function
 function probe(s: String) -> Unit
@@ -6322,7 +6319,7 @@ end function"#,
                 // 「(p 相対) 拒否」(pathRelativeDef)。
                 "path relative",
                 r#"import Benitoite.Unofficial.Scope
-function need(path: String{q | Scope.pathMatches(pattern: "/data/**", path: q)}) -> Unit
+function need(path: refinement(q: String) where Scope.pathMatches(pattern: "/data/**", path: q)) -> Unit
   ()
 end function
 function probe(s: String) -> Unit
@@ -6339,7 +6336,7 @@ end function"#,
                 // 「(p 局所) 拒否」(pathDynamicDef)。
                 "path local",
                 r#"import Benitoite.Unofficial.Scope
-function need(path: String{q | Scope.pathMatches(pattern: "/data/**", path: q)}) -> Unit
+function need(path: refinement(q: String) where Scope.pathMatches(pattern: "/data/**", path: q)) -> Unit
   ()
 end function
 function probe(s: String, pattern: String) -> Unit
@@ -6356,7 +6353,7 @@ end function"#,
                 // 「(h) 真の枝の受理（証明書なし）」(hostTrueDef)。
                 "host true",
                 r#"import Benitoite.Unofficial.Scope
-function need(host: String{q | Scope.hostMatches(pattern: "example.com", host: q)}) -> Unit
+function need(host: refinement(q: String) where Scope.hostMatches(pattern: "example.com", host: q)) -> Unit
   ()
 end function
 function probe(s: String) -> Unit
@@ -6373,7 +6370,7 @@ end function"#,
                 // 「(h 偽) 偽の枝の拒否」(hostFalseDef)。
                 "host false",
                 r#"import Benitoite.Unofficial.Scope
-function need(host: String{q | Scope.hostMatches(pattern: "example.com", host: q)}) -> Unit
+function need(host: refinement(q: String) where Scope.hostMatches(pattern: "example.com", host: q)) -> Unit
   ()
 end function
 function probe(s: String) -> Unit
@@ -6390,7 +6387,7 @@ end function"#,
                 // 「(h 局所) 拒否」(hostDynamicDef)。
                 "host local",
                 r#"import Benitoite.Unofficial.Scope
-function need(host: String{q | Scope.hostMatches(pattern: "example.com", host: q)}) -> Unit
+function need(host: refinement(q: String) where Scope.hostMatches(pattern: "example.com", host: q)) -> Unit
   ()
 end function
 function probe(s: String, pattern: String) -> Unit
@@ -6407,10 +6404,10 @@ end function"#,
                 // 外側の s の事実から、独立した引数 y の所属を導かない。
                 "path outer slot in contravariant argument",
                 r#"import Benitoite.Unofficial.Scope
-function apply(s: String, f: function(y: String{q | Scope.pathMatches(pattern: "/data/**", path: s)}) -> Unit) -> Unit
+function apply(s: String, f: function(y: refinement(q: String) where Scope.pathMatches(pattern: "/data/**", path: s)) -> Unit) -> Unit
   ()
 end function
-function narrow(y: String{q | Scope.pathMatches(pattern: "/data/**", path: q)}) -> Unit
+function narrow(y: refinement(q: String) where Scope.pathMatches(pattern: "/data/**", path: q)) -> Unit
   ()
 end function
 function probe(s: String) -> Unit
@@ -6427,10 +6424,10 @@ end function"#,
                 // 外側の s の事実から、独立した引数 y の所属を導かない。
                 "host outer slot in contravariant argument",
                 r#"import Benitoite.Unofficial.Scope
-function apply(s: String, f: function(y: String{q | Scope.hostMatches(pattern: "example.com", host: s)}) -> Unit) -> Unit
+function apply(s: String, f: function(y: refinement(q: String) where Scope.hostMatches(pattern: "example.com", host: s)) -> Unit) -> Unit
   ()
 end function
-function narrow(y: String{q | Scope.hostMatches(pattern: "example.com", host: q)}) -> Unit
+function narrow(y: refinement(q: String) where Scope.hostMatches(pattern: "example.com", host: q)) -> Unit
   ()
 end function
 function probe(s: String) -> Unit
@@ -6455,7 +6452,7 @@ fn from_characters_conversion_follows_lean_rows() {
             (
                 // Lean: Surface.PredicateBranchEntryExamples.literalMake（証明書ありの受理）。
                 "literalMake characterCount",
-                r#"function make() -> String{s | String.characterCount(s) = 3}
+                r#"function make() -> refinement(s: String) where String.characterCount(s) = 3
   return String.fromCharacters(cs: ['a', 'é', 'c'])
 end function"#,
                 Expect::Accept,
@@ -6463,7 +6460,7 @@ end function"#,
             (
                 // Lean: Surface.PredicateBranchEntryExamples.makeDef true（proofRejected の拒否）。
                 "literalMake byteLength",
-                r#"function make() -> String{s | String.byteLength(s) = 3}
+                r#"function make() -> refinement(s: String) where String.byteLength(s) = 3
   return String.fromCharacters(cs: ['a', 'é', 'c'])
 end function"#,
                 Expect::Reject(C::E0474),
@@ -6471,7 +6468,7 @@ end function"#,
             (
                 // Lean: Surface.PredicateBranchEntryExamples.parameterMake（証明書ありの受理）。
                 "parameterMake characterCount",
-                r#"function make(cs: List[Character]{v | List.length(v) = 3}) -> String{s | String.characterCount(s) = 3}
+                r#"function make(cs: refinement(v: List[Character]) where List.length(v) = 3) -> refinement(s: String) where String.characterCount(s) = 3
   return String.fromCharacters(cs: cs)
 end function"#,
                 Expect::Accept,
@@ -6479,7 +6476,7 @@ end function"#,
             (
                 // Lean: Surface.PredicateBranchEntryExamples.makeDef true（proofRejected の拒否）。
                 "parameterMake byteLength",
-                r#"function make(cs: List[Character]{v | List.length(v) = 3}) -> String{s | String.byteLength(s) = 3}
+                r#"function make(cs: refinement(v: List[Character]) where List.length(v) = 3) -> refinement(s: String) where String.byteLength(s) = 3
   return String.fromCharacters(cs: cs)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -6487,7 +6484,7 @@ end function"#,
             (
                 // Lean: Surface.PredicateBranchEntryExamples.literalUse（証明書ありの受理）。
                 "literalUse characterCount",
-                r#"function need(text: String{s | String.characterCount(s) = 3}) -> Unit
+                r#"function need(text: refinement(s: String) where String.characterCount(s) = 3) -> Unit
   return ()
 end function
 function use() -> Unit
@@ -6498,7 +6495,7 @@ end function"#,
             (
                 // Lean: Surface.PredicateBranchEntryExamples.countNeed true / useDef（proofRejected の拒否）。
                 "literalUse byteLength",
-                r#"function need(text: String{s | String.byteLength(s) = 3}) -> Unit
+                r#"function need(text: refinement(s: String) where String.byteLength(s) = 3) -> Unit
   return ()
 end function
 function use() -> Unit
@@ -6509,10 +6506,10 @@ end function"#,
             (
                 // Lean: Surface.PredicateBranchEntryExamples.parameterUse（証明書ありの受理）。
                 "parameterUse characterCount",
-                r#"function need(text: String{s | String.characterCount(s) = 3}) -> Unit
+                r#"function need(text: refinement(s: String) where String.characterCount(s) = 3) -> Unit
   return ()
 end function
-function use(cs: List[Character]{v | List.length(v) = 3}) -> Unit
+function use(cs: refinement(v: List[Character]) where List.length(v) = 3) -> Unit
   return need(text: String.fromCharacters(cs: cs))
 end function"#,
                 Expect::Accept,
@@ -6520,10 +6517,10 @@ end function"#,
             (
                 // Lean: Surface.PredicateBranchEntryExamples.countNeed true / useDef（proofRejected の拒否）。
                 "parameterUse byteLength",
-                r#"function need(text: String{s | String.byteLength(s) = 3}) -> Unit
+                r#"function need(text: refinement(s: String) where String.byteLength(s) = 3) -> Unit
   return ()
 end function
-function use(cs: List[Character]{v | List.length(v) = 3}) -> Unit
+function use(cs: refinement(v: List[Character]) where List.length(v) = 3) -> Unit
   return need(text: String.fromCharacters(cs: cs))
 end function"#,
                 Expect::Reject(C::E0474),
@@ -6531,7 +6528,7 @@ end function"#,
             (
                 // Lean: Surface.FromCharactersEntryExamples.consumerMaterial false（受理）。
                 "contravariant slot characterCount",
-                r#"function consume(cs: List[Character], f: function(value: String{r | String.characterCount(r) = List.length(cs)}) -> Integer) -> Integer
+                r#"function consume(cs: List[Character], f: function(value: refinement(r: String) where String.characterCount(r) = List.length(cs)) -> Integer) -> Integer
   return f(value: String.fromCharacters(cs: cs))
 end function"#,
                 Expect::Accept,
@@ -6539,7 +6536,7 @@ end function"#,
             (
                 // Lean: Surface.FromCharactersEntryExamples.consumerMaterial true（拒否）。
                 "contravariant slot byteLength",
-                r#"function consume(cs: List[Character], f: function(value: String{r | String.byteLength(r) = List.length(cs)}) -> Integer) -> Integer
+                r#"function consume(cs: List[Character], f: function(value: refinement(r: String) where String.byteLength(r) = List.length(cs)) -> Integer) -> Integer
   return f(value: String.fromCharacters(cs: cs))
 end function"#,
                 Expect::Reject(C::E0474),
@@ -6600,13 +6597,13 @@ end function"#,
         ),
         (
             "need-empty",
-            r#"function need[U](xs: List[Integer], acc: List[U]{a | List.length(a) = 1}) -> Unit
+            r#"function need[U](xs: List[Integer], acc: refinement(a: List[U]) where List.length(a) = 1) -> Unit
  ()
 end function
 function main() -> Unit
  need(xs: [1], acc: [])
 end function"#,
-            r#"function need[U](xs: List[Integer], acc: List[U]{a | List.length(a) = 1}) -> Unit
+            r#"function need[U](xs: List[Integer], acc: refinement(a: List[U]) where List.length(a) = 1) -> Unit
  ()
 end function
 function main() -> Unit
@@ -6624,7 +6621,7 @@ end record
 function main() -> Unit
  ()
 end function
-function f(n: Integer{v | 0 < v}) -> Unit
+function f(n: refinement(v: Integer) where 0 < v) -> Unit
  bind g <- lambda(x)
  bind z <- P(a: n)
  ()
@@ -6637,7 +6634,7 @@ end record
 function main() -> Unit
  ()
 end function
-function f(n: Integer{v | 0 < v}) -> Unit
+function f(n: refinement(v: Integer) where 0 < v) -> Unit
  bind g <- lambda(x: Integer)
  bind z <- P(a: n)
  ()
@@ -6683,7 +6680,7 @@ end function"#,
         (
             "phantom_param",
             r#"record Phantom[A]
-  tag: Integer{v | 0 < v}
+  tag: refinement(v: Integer) where 0 < v
 end record
 function f() -> Unit
   bind x <- Phantom(tag: 1)
@@ -6693,7 +6690,7 @@ function main() -> Unit
   ()
 end function"#,
             r#"record Phantom[A]
-  tag: Integer{v | 0 < v}
+  tag: refinement(v: Integer) where 0 < v
 end record
 function f() -> Unit
   bind x: Phantom[Integer] <- Phantom(tag: 1)
@@ -6774,7 +6771,7 @@ fn map_size_relations_match_lean_entry() {
             (
                 // Lean: StandardMapSizeRelations.sizeSignature; MapSizeRelationEntryExamples a。
                 "a",
-                r#"function count(m: Map[Integer, Integer]) -> Integer{r | r = Map.size(m)}
+                r#"function count(m: Map[Integer, Integer]) -> refinement(r: Integer) where r = Map.size(m)
   return Map.size(m: m)
 end function"#,
                 Expect::Accept,
@@ -6782,7 +6779,7 @@ end function"#,
             (
                 // Lean: StandardMapSizeRelations.sizeSignature; MapSizeRelationEntryExamples a control。
                 "a control",
-                r#"function count(m: Map[Integer, Integer]) -> Integer{r | r = Map.size(m) + 1}
+                r#"function count(m: Map[Integer, Integer]) -> refinement(r: Integer) where r = Map.size(m) + 1
   return Map.size(m: m)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -6790,7 +6787,7 @@ end function"#,
             (
                 // Lean: StandardMapSizeRelations.keysSignature; MapSizeRelationEntryExamples b。
                 "b",
-                r#"function ks(m: Map[Integer, Integer]) -> List[Integer]{v | List.length(v) = Map.size(m)}
+                r#"function ks(m: Map[Integer, Integer]) -> refinement(v: List[Integer]) where List.length(v) = Map.size(m)
   return Map.keys(m: m)
 end function"#,
                 Expect::Accept,
@@ -6798,7 +6795,7 @@ end function"#,
             (
                 // Lean: StandardMapSizeRelations.keysSignature; MapSizeRelationEntryExamples b control。
                 "b control",
-                r#"function ks(m: Map[Integer, Integer]) -> List[Integer]{v | List.length(v) = Map.size(m) + 1}
+                r#"function ks(m: Map[Integer, Integer]) -> refinement(v: List[Integer]) where List.length(v) = Map.size(m) + 1
   return Map.keys(m: m)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -6806,7 +6803,7 @@ end function"#,
             (
                 // Lean: StandardMapSizeRelations.valuesSignature; MapSizeRelationEntryExamples c。
                 "c",
-                r#"function vs(m: Map[Integer, Integer]) -> List[Integer]{v | List.length(v) = Map.size(m)}
+                r#"function vs(m: Map[Integer, Integer]) -> refinement(v: List[Integer]) where List.length(v) = Map.size(m)
   return Map.values(m: m)
 end function"#,
                 Expect::Accept,
@@ -6814,7 +6811,7 @@ end function"#,
             (
                 // Lean: StandardMapSizeRelations.valuesSignature; MapSizeRelationEntryExamples c control。
                 "c control",
-                r#"function vs(m: Map[Integer, Integer]) -> List[Integer]{v | List.length(v) = Map.size(m) + 1}
+                r#"function vs(m: Map[Integer, Integer]) -> refinement(v: List[Integer]) where List.length(v) = Map.size(m) + 1
   return Map.values(m: m)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -6822,7 +6819,7 @@ end function"#,
             (
                 // Lean: StandardMapSizeRelations.setSignature; MapSizeRelationEntryExamples d。
                 "d",
-                r#"function put(m: Map[Integer, Integer], k: Integer, x: Integer) -> Map[Integer, Integer]{r | Map.size(r) = Map.size(m) or Map.size(r) = Map.size(m) + 1}
+                r#"function put(m: Map[Integer, Integer], k: Integer, x: Integer) -> refinement(r: Map[Integer, Integer]) where Map.size(r) = Map.size(m) or Map.size(r) = Map.size(m) + 1
   return Map.set(m: m, k: k, value: x)
 end function"#,
                 Expect::Accept,
@@ -6830,7 +6827,7 @@ end function"#,
             (
                 // Lean: StandardMapSizeRelations.setSignature; MapSizeRelationEntryExamples d bounds。
                 "d bounds",
-                r#"function put(m: Map[Integer, Integer], k: Integer, x: Integer) -> Map[Integer, Integer]{r | Map.size(m) <= Map.size(r) and Map.size(r) <= Map.size(m) + 1}
+                r#"function put(m: Map[Integer, Integer], k: Integer, x: Integer) -> refinement(r: Map[Integer, Integer]) where Map.size(m) <= Map.size(r) and Map.size(r) <= Map.size(m) + 1
   return Map.set(m: m, k: k, value: x)
 end function"#,
                 Expect::Accept,
@@ -6838,7 +6835,7 @@ end function"#,
             (
                 // Lean: StandardMapSizeRelations.setSignature; MapSizeRelationEntryExamples d control。
                 "d control",
-                r#"function put(m: Map[Integer, Integer], k: Integer, x: Integer) -> Map[Integer, Integer]{r | Map.size(r) = Map.size(m) + 1}
+                r#"function put(m: Map[Integer, Integer], k: Integer, x: Integer) -> refinement(r: Map[Integer, Integer]) where Map.size(r) = Map.size(m) + 1
   return Map.set(m: m, k: k, value: x)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -6846,7 +6843,7 @@ end function"#,
             (
                 // Lean: StandardMapSizeRelations.setSignature; MapSizeRelationEntryExamples d control2。
                 "d control2",
-                r#"function put(m: Map[Integer, Integer], k: Integer, x: Integer) -> Map[Integer, Integer]{r | Map.size(r) = Map.size(m)}
+                r#"function put(m: Map[Integer, Integer], k: Integer, x: Integer) -> refinement(r: Map[Integer, Integer]) where Map.size(r) = Map.size(m)
   return Map.set(m: m, k: k, value: x)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -6854,7 +6851,7 @@ end function"#,
             (
                 // Lean: StandardMapSizeRelations.removeSignature; MapSizeRelationEntryExamples e。
                 "e",
-                r#"function drop(m: Map[Integer, Integer], k: Integer) -> Map[Integer, Integer]{r | Map.size(r) <= Map.size(m)}
+                r#"function drop(m: Map[Integer, Integer], k: Integer) -> refinement(r: Map[Integer, Integer]) where Map.size(r) <= Map.size(m)
   return Map.remove(m: m, k: k)
 end function"#,
                 Expect::Accept,
@@ -6862,7 +6859,7 @@ end function"#,
             (
                 // Lean: StandardMapSizeRelations.removeSignature; MapSizeRelationEntryExamples e lower。
                 "e lower",
-                r#"function drop(m: Map[Integer, Integer], k: Integer) -> Map[Integer, Integer]{r | Map.size(m) - 1 <= Map.size(r)}
+                r#"function drop(m: Map[Integer, Integer], k: Integer) -> refinement(r: Map[Integer, Integer]) where Map.size(m) - 1 <= Map.size(r)
   return Map.remove(m: m, k: k)
 end function"#,
                 Expect::Accept,
@@ -6870,7 +6867,7 @@ end function"#,
             (
                 // Lean: StandardMapSizeRelations.removeSignature; MapSizeRelationEntryExamples e control。
                 "e control",
-                r#"function drop(m: Map[Integer, Integer], k: Integer) -> Map[Integer, Integer]{r | Map.size(r) = Map.size(m) - 1}
+                r#"function drop(m: Map[Integer, Integer], k: Integer) -> refinement(r: Map[Integer, Integer]) where Map.size(r) = Map.size(m) - 1
   return Map.remove(m: m, k: k)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -6879,7 +6876,7 @@ end function"#,
                 // Lean: StandardMapSizeRelations.keysSignature / StandardSafe.publicHeadTel; MapSizeRelationEntryExamples f。
                 "f",
                 r#"import Benitoite.Unofficial.NonEmptyList
-function first(m: Map[Integer, Integer]{v | 0 < Map.size(v)}) -> Integer
+function first(m: refinement(v: Map[Integer, Integer]) where 0 < Map.size(v)) -> Integer
   return NonEmptyList.head(value: Map.keys(m: m))
 end function"#,
                 Expect::Accept,
@@ -6896,7 +6893,7 @@ end function"#,
             (
                 // Lean: StandardMapSizeRelations.valuesSignature; MapSizeRelationEntryExamples g。
                 "g",
-                r#"function consume(m: Map[Integer, Integer], f: function(value: List[Integer]{v | List.length(v) = Map.size(m)}) -> Integer) -> Integer
+                r#"function consume(m: Map[Integer, Integer], f: function(value: refinement(v: List[Integer]) where List.length(v) = Map.size(m)) -> Integer) -> Integer
   return f(value: Map.values(m: m))
 end function"#,
                 Expect::Accept,
@@ -6904,7 +6901,7 @@ end function"#,
             (
                 // Lean: StandardMapSizeRelations.valuesSignature; MapSizeRelationEntryExamples g control。
                 "g control",
-                r#"function consume(m: Map[Integer, Integer], f: function(value: List[Integer]{v | List.length(v) = Map.size(m) + 1}) -> Integer) -> Integer
+                r#"function consume(m: Map[Integer, Integer], f: function(value: refinement(v: List[Integer]) where List.length(v) = Map.size(m) + 1) -> Integer) -> Integer
   return f(value: Map.values(m: m))
 end function"#,
                 Expect::Reject(C::E0474),
@@ -6912,7 +6909,7 @@ end function"#,
             (
                 // Lean: StandardMapSizeRelations.setSignature; MapSizeRelationEntryExamples h。
                 "h",
-                r#"function grow(m: Map[Integer, Integer], k: Integer, x: Integer, f: function(value: Map[Integer, Integer]{v | Map.size(v) <= Map.size(m) + 1}) -> Integer) -> Integer
+                r#"function grow(m: Map[Integer, Integer], k: Integer, x: Integer, f: function(value: refinement(v: Map[Integer, Integer]) where Map.size(v) <= Map.size(m) + 1) -> Integer) -> Integer
   return f(value: Map.set(m: m, k: k, value: x))
 end function"#,
                 Expect::Accept,
@@ -6920,7 +6917,7 @@ end function"#,
             (
                 // Lean: StandardMapSizeRelations.setSignature; MapSizeRelationEntryExamples h control。
                 "h control",
-                r#"function grow(m: Map[Integer, Integer], k: Integer, x: Integer, f: function(value: Map[Integer, Integer]{v | Map.size(v) = Map.size(m) + 1}) -> Integer) -> Integer
+                r#"function grow(m: Map[Integer, Integer], k: Integer, x: Integer, f: function(value: refinement(v: Map[Integer, Integer]) where Map.size(v) = Map.size(m) + 1) -> Integer) -> Integer
   return f(value: Map.set(m: m, k: k, value: x))
 end function"#,
                 Expect::Reject(C::E0474),
@@ -6938,7 +6935,7 @@ fn set_size_relations_match_lean_entry() {
             (
                 // Lean: StandardSetSizeRelations.sizeSignature; SetSizeRelationEntryExamples a。
                 "a",
-                r#"function count(s: Set[Integer]) -> Integer{r | r = Set.size(s)}
+                r#"function count(s: Set[Integer]) -> refinement(r: Integer) where r = Set.size(s)
   return Set.size(s: s)
 end function"#,
                 Expect::Accept,
@@ -6946,7 +6943,7 @@ end function"#,
             (
                 // Lean: StandardSetSizeRelations.sizeSignature; SetSizeRelationEntryExamples a control。
                 "a control",
-                r#"function count(s: Set[Integer]) -> Integer{r | r = Set.size(s) + 1}
+                r#"function count(s: Set[Integer]) -> refinement(r: Integer) where r = Set.size(s) + 1
   return Set.size(s: s)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -6954,7 +6951,7 @@ end function"#,
             (
                 // Lean: StandardSetSizeRelations.addSignature; SetSizeRelationEntryExamples b。
                 "b",
-                r#"function put(s: Set[Integer], x: Integer) -> Set[Integer]{r | Set.size(r) = Set.size(s) or Set.size(r) = Set.size(s) + 1}
+                r#"function put(s: Set[Integer], x: Integer) -> refinement(r: Set[Integer]) where Set.size(r) = Set.size(s) or Set.size(r) = Set.size(s) + 1
   return Set.add(s: s, x: x)
 end function"#,
                 Expect::Accept,
@@ -6962,7 +6959,7 @@ end function"#,
             (
                 // Lean: StandardSetSizeRelations.addSignature; SetSizeRelationEntryExamples b bounds。
                 "b bounds",
-                r#"function put(s: Set[Integer], x: Integer) -> Set[Integer]{r | Set.size(s) <= Set.size(r) and Set.size(r) <= Set.size(s) + 1}
+                r#"function put(s: Set[Integer], x: Integer) -> refinement(r: Set[Integer]) where Set.size(s) <= Set.size(r) and Set.size(r) <= Set.size(s) + 1
   return Set.add(s: s, x: x)
 end function"#,
                 Expect::Accept,
@@ -6970,7 +6967,7 @@ end function"#,
             (
                 // Lean: StandardSetSizeRelations.addSignature; SetSizeRelationEntryExamples b control。
                 "b control",
-                r#"function put(s: Set[Integer], x: Integer) -> Set[Integer]{r | Set.size(r) = Set.size(s) + 1}
+                r#"function put(s: Set[Integer], x: Integer) -> refinement(r: Set[Integer]) where Set.size(r) = Set.size(s) + 1
   return Set.add(s: s, x: x)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -6978,7 +6975,7 @@ end function"#,
             (
                 // Lean: StandardSetSizeRelations.addSignature; SetSizeRelationEntryExamples b control2。
                 "b control2",
-                r#"function put(s: Set[Integer], x: Integer) -> Set[Integer]{r | Set.size(r) = Set.size(s)}
+                r#"function put(s: Set[Integer], x: Integer) -> refinement(r: Set[Integer]) where Set.size(r) = Set.size(s)
   return Set.add(s: s, x: x)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -6986,7 +6983,7 @@ end function"#,
             (
                 // Lean: StandardSetSizeRelations.removeSignature; SetSizeRelationEntryExamples c。
                 "c",
-                r#"function drop(s: Set[Integer], x: Integer) -> Set[Integer]{r | Set.size(r) <= Set.size(s)}
+                r#"function drop(s: Set[Integer], x: Integer) -> refinement(r: Set[Integer]) where Set.size(r) <= Set.size(s)
   return Set.remove(s: s, x: x)
 end function"#,
                 Expect::Accept,
@@ -6994,7 +6991,7 @@ end function"#,
             (
                 // Lean: StandardSetSizeRelations.removeSignature; SetSizeRelationEntryExamples c lower。
                 "c lower",
-                r#"function drop(s: Set[Integer], x: Integer) -> Set[Integer]{r | Set.size(s) - 1 <= Set.size(r)}
+                r#"function drop(s: Set[Integer], x: Integer) -> refinement(r: Set[Integer]) where Set.size(s) - 1 <= Set.size(r)
   return Set.remove(s: s, x: x)
 end function"#,
                 Expect::Accept,
@@ -7002,7 +6999,7 @@ end function"#,
             (
                 // Lean: StandardSetSizeRelations.removeSignature; SetSizeRelationEntryExamples c control。
                 "c control",
-                r#"function drop(s: Set[Integer], x: Integer) -> Set[Integer]{r | Set.size(r) = Set.size(s) - 1}
+                r#"function drop(s: Set[Integer], x: Integer) -> refinement(r: Set[Integer]) where Set.size(r) = Set.size(s) - 1
   return Set.remove(s: s, x: x)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -7010,7 +7007,7 @@ end function"#,
             (
                 // Lean: StandardSetSizeRelations.unionSignature; SetSizeRelationEntryExamples d。
                 "d",
-                r#"function join(a: Set[Integer], b: Set[Integer]) -> Set[Integer]{r | Set.size(r) <= Set.size(a) + Set.size(b)}
+                r#"function join(a: Set[Integer], b: Set[Integer]) -> refinement(r: Set[Integer]) where Set.size(r) <= Set.size(a) + Set.size(b)
   return Set.union(a: a, b: b)
 end function"#,
                 Expect::Accept,
@@ -7018,7 +7015,7 @@ end function"#,
             (
                 // Lean: StandardSetSizeRelations.unionSignature; SetSizeRelationEntryExamples d lower。
                 "d lower",
-                r#"function join(a: Set[Integer], b: Set[Integer]) -> Set[Integer]{r | Set.size(a) <= Set.size(r) and Set.size(b) <= Set.size(r)}
+                r#"function join(a: Set[Integer], b: Set[Integer]) -> refinement(r: Set[Integer]) where Set.size(a) <= Set.size(r) and Set.size(b) <= Set.size(r)
   return Set.union(a: a, b: b)
 end function"#,
                 Expect::Accept,
@@ -7026,7 +7023,7 @@ end function"#,
             (
                 // Lean: StandardSetSizeRelations.unionSignature; SetSizeRelationEntryExamples d full。
                 "d full",
-                r#"function join(a: Set[Integer], b: Set[Integer]) -> Set[Integer]{r | Set.size(a) <= Set.size(r) and Set.size(b) <= Set.size(r) and Set.size(r) <= Set.size(a) + Set.size(b)}
+                r#"function join(a: Set[Integer], b: Set[Integer]) -> refinement(r: Set[Integer]) where Set.size(a) <= Set.size(r) and Set.size(b) <= Set.size(r) and Set.size(r) <= Set.size(a) + Set.size(b)
   return Set.union(a: a, b: b)
 end function"#,
                 Expect::Accept,
@@ -7034,7 +7031,7 @@ end function"#,
             (
                 // Lean: StandardSetSizeRelations.unionSignature; SetSizeRelationEntryExamples d control。
                 "d control",
-                r#"function join(a: Set[Integer], b: Set[Integer]) -> Set[Integer]{r | Set.size(r) = Set.size(a) + Set.size(b)}
+                r#"function join(a: Set[Integer], b: Set[Integer]) -> refinement(r: Set[Integer]) where Set.size(r) = Set.size(a) + Set.size(b)
   return Set.union(a: a, b: b)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -7042,7 +7039,7 @@ end function"#,
             (
                 // Lean: StandardSetSizeRelations.intersectionSignature; SetSizeRelationEntryExamples e。
                 "e",
-                r#"function meet(a: Set[Integer], b: Set[Integer]) -> Set[Integer]{r | Set.size(r) <= Set.size(a) and Set.size(r) <= Set.size(b)}
+                r#"function meet(a: Set[Integer], b: Set[Integer]) -> refinement(r: Set[Integer]) where Set.size(r) <= Set.size(a) and Set.size(r) <= Set.size(b)
   return Set.intersection(a: a, b: b)
 end function"#,
                 Expect::Accept,
@@ -7050,7 +7047,7 @@ end function"#,
             (
                 // Lean: StandardSetSizeRelations.intersectionSignature; SetSizeRelationEntryExamples e right。
                 "e right",
-                r#"function meet(a: Set[Integer], b: Set[Integer]) -> Set[Integer]{r | Set.size(r) <= Set.size(b)}
+                r#"function meet(a: Set[Integer], b: Set[Integer]) -> refinement(r: Set[Integer]) where Set.size(r) <= Set.size(b)
   return Set.intersection(a: a, b: b)
 end function"#,
                 Expect::Accept,
@@ -7058,7 +7055,7 @@ end function"#,
             (
                 // Lean: StandardSetSizeRelations.intersectionSignature; SetSizeRelationEntryExamples e control。
                 "e control",
-                r#"function meet(a: Set[Integer], b: Set[Integer]) -> Set[Integer]{r | Set.size(r) = Set.size(a)}
+                r#"function meet(a: Set[Integer], b: Set[Integer]) -> refinement(r: Set[Integer]) where Set.size(r) = Set.size(a)
   return Set.intersection(a: a, b: b)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -7066,7 +7063,7 @@ end function"#,
             (
                 // Lean: StandardSetSizeRelations.differenceSignature; SetSizeRelationEntryExamples f。
                 "f",
-                r#"function minus(a: Set[Integer], b: Set[Integer]) -> Set[Integer]{r | Set.size(r) <= Set.size(a)}
+                r#"function minus(a: Set[Integer], b: Set[Integer]) -> refinement(r: Set[Integer]) where Set.size(r) <= Set.size(a)
   return Set.difference(a: a, b: b)
 end function"#,
                 Expect::Accept,
@@ -7074,7 +7071,7 @@ end function"#,
             (
                 // Lean: StandardSetSizeRelations.differenceSignature; SetSizeRelationEntryExamples f control。
                 "f control",
-                r#"function minus(a: Set[Integer], b: Set[Integer]) -> Set[Integer]{r | Set.size(r) <= Set.size(b)}
+                r#"function minus(a: Set[Integer], b: Set[Integer]) -> refinement(r: Set[Integer]) where Set.size(r) <= Set.size(b)
   return Set.difference(a: a, b: b)
 end function"#,
                 Expect::Reject(C::E0474),
@@ -7082,7 +7079,7 @@ end function"#,
             (
                 // Lean: StandardSetSizeRelations.sizeSignature / StandardSetSizeRelations.addSignature; SetSizeRelationEntryExamples g。
                 "g",
-                r#"function grown(s: Set[Integer], x: Integer) -> Integer{v | v <= Set.size(s) + 1}
+                r#"function grown(s: Set[Integer], x: Integer) -> refinement(v: Integer) where v <= Set.size(s) + 1
   return Set.size(s: Set.add(s: s, x: x))
 end function"#,
                 Expect::Accept,
@@ -7090,7 +7087,7 @@ end function"#,
             (
                 // Lean: StandardSetSizeRelations.sizeSignature / StandardSetSizeRelations.addSignature; SetSizeRelationEntryExamples g control。
                 "g control",
-                r#"function grown(s: Set[Integer], x: Integer) -> Integer{v | v <= Set.size(s)}
+                r#"function grown(s: Set[Integer], x: Integer) -> refinement(v: Integer) where v <= Set.size(s)
   return Set.size(s: Set.add(s: s, x: x))
 end function"#,
                 Expect::Reject(C::E0474),
@@ -7098,7 +7095,7 @@ end function"#,
             (
                 // Lean: StandardSetSizeRelations.unionSignature; SetSizeRelationEntryExamples h。
                 "h",
-                r#"function joinTo(a: Set[Integer], b: Set[Integer], f: function(value: Set[Integer]{v | Set.size(a) <= Set.size(v)}) -> Integer) -> Integer
+                r#"function joinTo(a: Set[Integer], b: Set[Integer], f: function(value: refinement(v: Set[Integer]) where Set.size(a) <= Set.size(v)) -> Integer) -> Integer
   return f(value: Set.union(a: a, b: b))
 end function"#,
                 Expect::Accept,
@@ -7106,7 +7103,7 @@ end function"#,
             (
                 // Lean: StandardSetSizeRelations.unionSignature; SetSizeRelationEntryExamples h control。
                 "h control",
-                r#"function joinTo(a: Set[Integer], b: Set[Integer], f: function(value: Set[Integer]{v | Set.size(v) = Set.size(a) + Set.size(b)}) -> Integer) -> Integer
+                r#"function joinTo(a: Set[Integer], b: Set[Integer], f: function(value: refinement(v: Set[Integer]) where Set.size(v) = Set.size(a) + Set.size(b)) -> Integer) -> Integer
   return f(value: Set.union(a: a, b: b))
 end function"#,
                 Expect::Reject(C::E0474),
@@ -7114,7 +7111,7 @@ end function"#,
             (
                 // Lean: StandardSetSizeRelations.addSignature; SetSizeRelationEntryExamples i。
                 "i",
-                r#"function grow(s: Set[Integer], x: Integer, f: function(value: Set[Integer]{v | Set.size(v) <= Set.size(s) + 1}) -> Integer) -> Integer
+                r#"function grow(s: Set[Integer], x: Integer, f: function(value: refinement(v: Set[Integer]) where Set.size(v) <= Set.size(s) + 1) -> Integer) -> Integer
   return f(value: Set.add(s: s, x: x))
 end function"#,
                 Expect::Accept,
@@ -7122,7 +7119,7 @@ end function"#,
             (
                 // Lean: StandardSetSizeRelations.addSignature; SetSizeRelationEntryExamples i control。
                 "i control",
-                r#"function grow(s: Set[Integer], x: Integer, f: function(value: Set[Integer]{v | Set.size(v) = Set.size(s) + 1}) -> Integer) -> Integer
+                r#"function grow(s: Set[Integer], x: Integer, f: function(value: refinement(v: Set[Integer]) where Set.size(v) = Set.size(s) + 1) -> Integer) -> Integer
   return f(value: Set.add(s: s, x: x))
 end function"#,
                 Expect::Reject(C::E0474),
@@ -7137,66 +7134,66 @@ end function"#,
 // `E_If`・`E_Match` の枝のブロックを期待の型へ写し、`E_Binary` の演算子の関係が束縛を読む。
 #[test]
 fn branch_tail_operators_keep_call_result_refinements() {
-    let other = "function other(n: Integer) -> Integer{v | 0 <= v}\n  return if n <= 0 then 0 else n end if\nend function\n";
+    let other = "function other(n: Integer) -> refinement(v: Integer) where 0 <= v\n  return if n <= 0 then 0 else n end if\nend function\n";
     let rows: [(&str, &str, Expect); 12] = [
         (
             "if branch adds two call results",
-            "function f(b: Boolean) -> Integer{v | 0 <= v}\n  return if b then other(n: 1) + other(n: 2) else 0 end if\nend function",
+            "function f(b: Boolean) -> refinement(v: Integer) where 0 <= v\n  return if b then other(n: 1) + other(n: 2) else 0 end if\nend function",
             Expect::Accept,
         ),
         (
             "else if branch adds a parameter and a call result",
-            "function f(first: Integer{v | 0 <= v}, k: Integer) -> Integer{v | 0 <= v}\n  return if k = 0 then 0 else if k = 1 then first + other(n: 1) else other(n: 2) - 0 end if\nend function",
+            "function f(first: refinement(v: Integer) where 0 <= v, k: Integer) -> refinement(v: Integer) where 0 <= v\n  return if k = 0 then 0 else if k = 1 then first + other(n: 1) else other(n: 2) - 0 end if\nend function",
             Expect::Accept,
         ),
         (
             "annotated binding of an if with a call in the operator",
-            "function f(first: Integer{v | 0 <= v}, b: Boolean) -> Integer{v | 0 <= v}\n  bind r: Integer{v | 0 <= v} <- if b then 0 else first + other(n: 1) end if\n  return r\nend function",
+            "function f(first: refinement(v: Integer) where 0 <= v, b: Boolean) -> refinement(v: Integer) where 0 <= v\n  bind r: refinement(v: Integer) where 0 <= v <- if b then 0 else first + other(n: 1) end if\n  return r\nend function",
             Expect::Accept,
         ),
         (
             "nested if in a branch tail",
-            "function f(b: Boolean, c: Boolean) -> Integer{v | 0 <= v}\n  return if b then 0 else (if c then other(n: 1) + other(n: 2) else 0 end if) end if\nend function",
+            "function f(b: Boolean, c: Boolean) -> refinement(v: Integer) where 0 <= v\n  return if b then 0 else (if c then other(n: 1) + other(n: 2) else 0 end if) end if\nend function",
             Expect::Accept,
         ),
         (
             "match arm with a nested operator",
-            "function f(xs: List[Integer{v | 0 <= v}]) -> Integer{v | 0 <= v}\n  return match xs with\n    case [] -> 0\n    case [first, ..rest] -> first + (other(n: 1) + 1)\n  end match\nend function",
+            "function f(xs: List[refinement(v: Integer) where 0 <= v]) -> refinement(v: Integer) where 0 <= v\n  return match xs with\n    case [] -> 0\n    case [first, ..rest] -> first + (other(n: 1) + 1)\n  end match\nend function",
             Expect::Accept,
         ),
         (
             "match arm negates a call result",
-            "function f(k: Integer) -> Integer{v | v <= 0}\n  return match k with\n    case 0 -> 0\n    case _ -> -other(n: 1)\n  end match\nend function",
+            "function f(k: Integer) -> refinement(v: Integer) where v <= 0\n  return match k with\n    case 0 -> 0\n    case _ -> -other(n: 1)\n  end match\nend function",
             Expect::Accept,
         ),
         (
             "recursive call in a match arm",
-            "function total(xs: List[Integer{v | 0 <= v}]) -> Integer{v | 0 <= v}\n  return match xs with\n    case [] -> 0\n    case [first, ..rest] -> first + total(xs: rest)\n  end match\nend function",
+            "function total(xs: List[refinement(v: Integer) where 0 <= v]) -> refinement(v: Integer) where 0 <= v\n  return match xs with\n    case [] -> 0\n    case [first, ..rest] -> first + total(xs: rest)\n  end match\nend function",
             Expect::Accept,
         ),
         (
             "binding written in the if branch",
-            "function f(first: Integer{v | 0 <= v}) -> Integer{v | 0 <= v}\n  return if first > 0 then\n    bind t <- other(n: 1)\n    first + t\n  else\n    0\n  end if\nend function",
+            "function f(first: refinement(v: Integer) where 0 <= v) -> refinement(v: Integer) where 0 <= v\n  return if first > 0 then\n    bind t <- other(n: 1)\n    first + t\n  else\n    0\n  end if\nend function",
             Expect::Accept,
         ),
         (
             "binding written in the match arm",
-            "function total(xs: List[Integer{v | 0 <= v}]) -> Integer{v | 0 <= v}\n  return match xs with\n    case [] -> 0\n    case [first, ..rest] ->\n      bind t <- total(xs: rest)\n      first + t\n  end match\nend function",
+            "function total(xs: List[refinement(v: Integer) where 0 <= v]) -> refinement(v: Integer) where 0 <= v\n  return match xs with\n    case [] -> 0\n    case [first, ..rest] ->\n      bind t <- total(xs: rest)\n      first + t\n  end match\nend function",
             Expect::Accept,
         ),
         (
             "if branch sum does not reach a stronger bound",
-            "function f(b: Boolean) -> Integer{v | 1 <= v}\n  return if b then other(n: 1) + other(n: 2) else 1 end if\nend function",
+            "function f(b: Boolean) -> refinement(v: Integer) where 1 <= v\n  return if b then other(n: 1) + other(n: 2) else 1 end if\nend function",
             Expect::Reject(C::E0474),
         ),
         (
             "match arm negation does not reach a stronger bound",
-            "function f(k: Integer) -> Integer{v | v <= -1}\n  return match k with\n    case 0 -> -1\n    case _ -> -other(n: 1)\n  end match\nend function",
+            "function f(k: Integer) -> refinement(v: Integer) where v <= -1\n  return match k with\n    case 0 -> -1\n    case _ -> -other(n: 1)\n  end match\nend function",
             Expect::Reject(C::E0474),
         ),
         (
             "binding in the if branch does not reach a stronger bound",
-            "function f(first: Integer{v | 0 <= v}) -> Integer{v | 1 <= v}\n  return if first > 0 then\n    bind t <- other(n: 1)\n    first + t - 1\n  else\n    1\n  end if\nend function",
+            "function f(first: refinement(v: Integer) where 0 <= v) -> refinement(v: Integer) where 1 <= v\n  return if first > 0 then\n    bind t <- other(n: 1)\n    first + t - 1\n  else\n    1\n  end if\nend function",
             Expect::Reject(C::E0474),
         ),
     ];
@@ -7215,36 +7212,36 @@ fn branch_tail_operators_keep_call_result_refinements() {
 // 篩を強めない。
 #[test]
 fn branch_tail_contexts_keep_their_bounds() {
-    let header = "function other(n: Integer) -> Integer{v | 0 <= v}\n  return if n <= 0 then 0 else n end if\nend function\nfunction witness(n: Integer) -> Integer{v | 0 <= n}\n  return if n < 0 then witness(n: n) else 0 end if\nend function\nfunction need(x: Integer{v | 0 <= v}) -> Unit\n  ()\nend function\n";
+    let header = "function other(n: Integer) -> refinement(v: Integer) where 0 <= v\n  return if n <= 0 then 0 else n end if\nend function\nfunction witness(n: Integer) -> refinement(v: Integer) where 0 <= n\n  return if n < 0 then witness(n: n) else 0 end if\nend function\nfunction need(x: refinement(v: Integer) where 0 <= v) -> Unit\n  ()\nend function\n";
     let rows: [(&str, &str, Expect); 6] = [
         (
             "if branch ending in a binding",
-            "function f(n: Integer, b: Boolean) -> Unit{u | 0 <= n}\n  return if b then\n    bind t <- witness(n: n)\n  else\n    bind s <- witness(n: n)\n  end if\nend function",
+            "function f(n: Integer, b: Boolean) -> refinement(u: Unit) where 0 <= n\n  return if b then\n    bind t <- witness(n: n)\n  else\n    bind s <- witness(n: n)\n  end if\nend function",
             Expect::Reject(C::E0474),
         ),
         (
             "match arm ending in a binding",
-            "function f(n: Integer, k: Integer) -> Unit{u | 0 <= n}\n  return match k with\n    case 0 ->\n      bind t <- witness(n: n)\n    case _ ->\n      bind s <- witness(n: n)\n  end match\nend function",
+            "function f(n: Integer, k: Integer) -> refinement(u: Unit) where 0 <= n\n  return match k with\n    case 0 ->\n      bind t <- witness(n: n)\n    case _ ->\n      bind s <- witness(n: n)\n  end match\nend function",
             Expect::Reject(C::E0474),
         ),
         (
             "binding in a match arm does not reach a stronger bound",
-            "function f(k: Integer) -> Integer{v | 1 <= v}\n  return match k with\n    case 0 -> 1\n    case _ ->\n      bind t <- other(n: 1)\n      t\n  end match\nend function",
+            "function f(k: Integer) -> refinement(v: Integer) where 1 <= v\n  return match k with\n    case 0 -> 1\n    case _ ->\n      bind t <- other(n: 1)\n      t\n  end match\nend function",
             Expect::Reject(C::E0474),
         ),
         (
             "binding and parameter in a match arm do not reach a stronger bound",
-            "function f(k: Integer, first: Integer{v | 0 <= v}) -> Integer{v | 1 <= v}\n  return match k with\n    case 0 -> 1\n    case _ ->\n      bind t <- other(n: 1)\n      first + t\n  end match\nend function",
+            "function f(k: Integer, first: refinement(v: Integer) where 0 <= v) -> refinement(v: Integer) where 1 <= v\n  return match k with\n    case 0 -> 1\n    case _ ->\n      bind t <- other(n: 1)\n      first + t\n  end match\nend function",
             Expect::Reject(C::E0474),
         ),
         (
             "unannotated if binding passed to a refined parameter",
-            "function f(first: Integer{v | 0 <= v}, b: Boolean) -> Unit\n  bind r <- if b then 0 else first + other(n: 1) end if\n  need(x: r)\nend function",
+            "function f(first: refinement(v: Integer) where 0 <= v, b: Boolean) -> Unit\n  bind r <- if b then 0 else first + other(n: 1) end if\n  need(x: r)\nend function",
             Expect::Reject(C::E0474),
         ),
         (
             "unannotated match binding passed to a refined parameter",
-            "function f(xs: List[Integer{v | 0 <= v}]) -> Unit\n  bind r <- match xs with\n    case [] -> 0\n    case [first, ..rest] -> first + other(n: 1)\n  end match\n  need(x: r)\nend function",
+            "function f(xs: List[refinement(v: Integer) where 0 <= v]) -> Unit\n  bind r <- match xs with\n    case [] -> 0\n    case [first, ..rest] -> first + other(n: 1)\n  end match\n  need(x: r)\nend function",
             Expect::Reject(C::E0474),
         ),
     ];
@@ -7261,21 +7258,21 @@ fn branch_tail_contexts_keep_their_bounds() {
 // 歩数を使い、基の版でも `return` の形は E0475 になる。既定の上限で走らせる。
 #[test]
 fn branch_tail_list_arm_flips_exceed_the_default_steps() {
-    let other = "function other(n: Integer) -> Integer{v | 0 <= v}\n  return if n <= 0 then 0 else n end if\nend function\n";
+    let other = "function other(n: Integer) -> refinement(v: Integer) where 0 <= v\n  return if n <= 0 then 0 else n end if\nend function\n";
     let rows: [(&str, &str, Expect); 3] = [
         (
             "list arm nested operator does not reach a stronger bound",
-            "function f(xs: List[Integer{v | 0 <= v}]) -> Integer{v | 2 <= v}\n  return match xs with\n    case [] -> 2\n    case [first, ..rest] -> first + (other(n: 1) + 1)\n  end match\nend function",
+            "function f(xs: List[refinement(v: Integer) where 0 <= v]) -> refinement(v: Integer) where 2 <= v\n  return match xs with\n    case [] -> 2\n    case [first, ..rest] -> first + (other(n: 1) + 1)\n  end match\nend function",
             Expect::Reject(C::E0475),
         ),
         (
             "list arm call result does not reach a stronger bound",
-            "function f(xs: List[Integer{v | 0 <= v}]) -> Integer{v | 1 <= v}\n  return match xs with\n    case [] -> 1\n    case [first, ..rest] -> first + other(n: 1)\n  end match\nend function",
+            "function f(xs: List[refinement(v: Integer) where 0 <= v]) -> refinement(v: Integer) where 1 <= v\n  return match xs with\n    case [] -> 1\n    case [first, ..rest] -> first + other(n: 1)\n  end match\nend function",
             Expect::Reject(C::E0475),
         ),
         (
             "binding in a list arm does not reach a stronger bound",
-            "function f(xs: List[Integer{v | 0 <= v}]) -> Integer{v | 1 <= v}\n  return match xs with\n    case [] -> 1\n    case [first, ..rest] ->\n      bind t <- other(n: 1)\n      first + t\n  end match\nend function",
+            "function f(xs: List[refinement(v: Integer) where 0 <= v]) -> refinement(v: Integer) where 1 <= v\n  return match xs with\n    case [] -> 1\n    case [first, ..rest] ->\n      bind t <- other(n: 1)\n      first + t\n  end match\nend function",
             Expect::Reject(C::E0475),
         ),
     ];
@@ -7318,17 +7315,17 @@ fn widening_conversions_keep_earlier_acceptance() {
             ),
             (
                 "converted value as a divisor",
-                "function ratio(x: Byte{v | 1 <= v}) -> Integer\n  bind n <- Byte.toInteger(x)\n  return 100 div n\nend function",
+                "function ratio(x: refinement(v: Byte) where 1 <= v) -> Integer\n  bind n <- Byte.toInteger(x)\n  return 100 div n\nend function",
                 Expect::Accept,
             ),
             (
                 "user function with the same name has no precise result",
-                "function toInteger(b: Byte) -> Integer\n  return 0\nend function\nfunction wrong(x: Byte{v | v = 5}) -> Integer{v | v = 5}\n  return toInteger(x)\nend function",
+                "function toInteger(b: Byte) -> Integer\n  return 0\nend function\nfunction wrong(x: refinement(v: Byte) where v = 5) -> refinement(v: Integer) where v = 5\n  return toInteger(x)\nend function",
                 Expect::Reject(C::E0474),
             ),
             (
                 "standard wrapper through an import alias keeps the precise result",
-                "import Benitoite.UnsignedInteger8 as U\nfunction viaAlias(x: UnsignedInteger8{v | v = 5}) -> Integer{v | v = 5}\n  return U.toInteger(x)\nend function",
+                "import Benitoite.UnsignedInteger8 as U\nfunction viaAlias(x: refinement(v: UnsignedInteger8) where v = 5) -> refinement(v: Integer) where v = 5\n  return U.toInteger(x)\nend function",
                 Expect::Accept,
             ),
         ],
@@ -7339,7 +7336,7 @@ fn widening_conversions_keep_earlier_acceptance() {
         &[("Convert.bnt", module.as_slice())],
         &[(
             "function with the same name in another module has no precise result",
-            "import Convert\nfunction wrong(x: Byte{v | v = 5}) -> Integer{v | v = 5}\n  return Convert.toInteger(x)\nend function",
+            "import Convert\nfunction wrong(x: refinement(v: Byte) where v = 5) -> refinement(v: Integer) where v = 5\n  return Convert.toInteger(x)\nend function",
             Expect::Reject(C::E0474),
         )],
     );

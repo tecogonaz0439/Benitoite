@@ -1,0 +1,15 @@
+error[E0401]: mismatched types
+  --> Lib/Shared.bnt:2:10
+   |
+ 2 |   return "one"
+   |          ^^^^^ expected `Integer`, found `String`
+   |
+  ::: Lib/Shared.bnt:1:29
+   |
+ 1 | public function shared() -> Integer
+   |                             ------- expected because of this
+   |
+   = note: the returned value must match the declared return type
+
+note: 4 of 4 programs stopped before the last stage (earliest: `typecheck`), so diagnostics of later stages are missing
+diagnostics: 1 error, 0 warnings

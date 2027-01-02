@@ -925,6 +925,7 @@ fn first_release_keywords_and_identifiers() {
         ("or", K::KwOr),
         ("public", K::KwPublic),
         ("record", K::KwRecord),
+        ("refinement", K::KwRefinement),
         ("resume", K::KwResume),
         ("return", K::KwReturn),
         ("shadow", K::KwShadow),
@@ -1508,4 +1509,111 @@ fn width_literal_values_and_separate_minus() {
     assert_clean_kinds("-128s8", &[K::Minus, K::IntLit, K::Eof]);
     assert_clean_kinds("-0.0f32", &[K::Minus, K::FloatLit, K::Eof]);
     assert_clean_kinds("1s64..5s64", &[K::IntLit, K::DotDot, K::IntLit, K::Eof]);
+}
+
+#[test]
+fn names_follow_the_lexer_and_the_parser() {
+    // 予約語の字面は、字句解析の予約語の逆
+    for kind in [
+        K::KwAnd,
+        K::KwRecord,
+        K::KwRefinement,
+        K::KwDie,
+        K::KwWith,
+        K::KwBlock,
+    ] {
+        let word = keyword_text(kind).unwrap();
+        assert_eq!(keyword(word), Some(kind), "{word}");
+    }
+    assert_eq!(keyword_text(K::LowerIdent), None);
+    for word in [
+        "and",
+        "bind",
+        "case",
+        "const",
+        "data",
+        "die",
+        "div",
+        "do",
+        "effect",
+        "else",
+        "end",
+        "false",
+        "function",
+        "handle",
+        "if",
+        "implement",
+        "import",
+        "lambda",
+        "block",
+        "lazy",
+        "match",
+        "mod",
+        "not",
+        "or",
+        "public",
+        "record",
+        "refinement",
+        "resume",
+        "return",
+        "shadow",
+        "then",
+        "trait",
+        "true",
+        "try",
+        "type",
+        "uses",
+        "with",
+    ] {
+        assert_eq!(keyword(word).and_then(keyword_text), Some(word), "{word}");
+    }
+    let lexed: Vec<&str> = ["and", "record", "die", "match", "true", "uses"]
+        .into_iter()
+        .filter(|word| keyword(word).is_some())
+        .collect();
+    assert_eq!(lexed.len(), 6);
+    assert_eq!(check_name("taxRate", NamePlace::Lower), Ok(()));
+    assert_eq!(check_name("_rest", NamePlace::Lower), Ok(()));
+    assert_eq!(check_name("Round", NamePlace::Upper), Ok(()));
+    assert_eq!(check_name("left", NamePlace::Field), Ok(()));
+    // `record` は小文字の名前の位置で通り、欄では通らない。`die` はどこでも通らない
+    assert_eq!(check_name("record", NamePlace::Lower), Ok(()));
+    assert_eq!(
+        check_name("record", NamePlace::Field),
+        Err(NameProblem::Keyword("record"))
+    );
+    for place in [NamePlace::Lower, NamePlace::Field, NamePlace::Upper] {
+        assert_eq!(check_name("die", place), Err(NameProblem::Keyword("die")));
+        assert_eq!(
+            check_name("match", place),
+            Err(NameProblem::Keyword("match"))
+        );
+        assert_eq!(check_name("_", place), Err(NameProblem::NotIdentifier));
+        assert_eq!(check_name("", place), Err(NameProblem::NotIdentifier));
+        assert_eq!(check_name("1st", place), Err(NameProblem::NotIdentifier));
+        assert_eq!(
+            check_name("tax-rate", place),
+            Err(NameProblem::NotIdentifier)
+        );
+        assert_eq!(
+            check_name("caf\u{e9}", place),
+            Err(NameProblem::NotIdentifier)
+        );
+    }
+    assert_eq!(
+        check_name("TaxRate", NamePlace::Lower),
+        Err(NameProblem::WrongCase)
+    );
+    assert_eq!(
+        check_name("Left", NamePlace::Field),
+        Err(NameProblem::WrongCase)
+    );
+    assert_eq!(
+        check_name("round", NamePlace::Upper),
+        Err(NameProblem::WrongCase)
+    );
+    // 構文解析器が予約語を名前として読むのは、小文字の名前を求める位置の `record` だけ
+    assert!(keyword_is_name(K::KwRecord, K::LowerIdent));
+    assert!(!keyword_is_name(K::KwRecord, K::UpperIdent));
+    assert!(!keyword_is_name(K::KwDie, K::LowerIdent));
 }

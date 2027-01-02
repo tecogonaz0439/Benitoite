@@ -1,0 +1,108 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideEffects",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declared": {
+        "bounds": [
+          {
+            "name": "Console.Write",
+            "scope": {
+              "kind": "all"
+            }
+          }
+        ],
+        "expanded": [
+          "Console.Write"
+        ],
+        "fileUses": []
+      },
+      "effects": [],
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [
+          "Console.Write"
+        ],
+        "file": "main.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 15,
+            "line": 10,
+            "offset": 203
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 10,
+            "offset": 198
+          }
+        },
+        "module": null,
+        "name": "shout",
+        "opaque": false,
+        "position": "main.bnt:10:10",
+        "qualifiedName": "shout",
+        "signature": "function shout() -> Unit uses Console.Write",
+        "visibility": "private"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "shout",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [
+        "Console.Write"
+      ],
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 15,
+          "line": 10,
+          "offset": 203
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 10,
+          "offset": 198
+        }
+      },
+      "module": null,
+      "name": "shout",
+      "opaque": false,
+      "position": "main.bnt:10:10",
+      "qualifiedName": "shout",
+      "signature": "function shout() -> Unit uses Console.Write",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

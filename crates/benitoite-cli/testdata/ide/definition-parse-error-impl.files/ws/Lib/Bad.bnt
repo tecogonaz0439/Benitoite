@@ -1,0 +1,13 @@
+public record Box
+  value: Integer
+end record
+
+implement Show[Box]
+  function show(x: Box) -> String
+    return "box"
+  end function
+end implement
+
+public function broken(x: refinement(v: Integer) where 0 <= v) -> Integer
+  return x +
+end function

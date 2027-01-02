@@ -1,0 +1,12 @@
+function mixed  main.bnt:52:10
+  declared: Console.Write
+
+  Console.Write
+    main.bnt:53:3  Loud.loud  (trait method)
+      constraint: main.bnt:52:38  (the implementation depends on the caller)
+        53 |   Loud.loud(value: value)
+           |   ^^^^^^^^^
+    main.bnt:54:3  Speak.speak  (trait method)
+      constraint: main.bnt:52:30  (the implementation depends on the caller)
+        54 |   Speak.speak(value: value)
+           |   ^^^^^^^^^^^

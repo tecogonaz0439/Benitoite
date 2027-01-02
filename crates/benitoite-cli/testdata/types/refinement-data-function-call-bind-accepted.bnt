@@ -2,14 +2,14 @@ data Gen[T]
   Gen(function(seed: Integer) -> T)
 end data
 
-function pick(m: Gen[Integer{x | 0 < x}]) -> Integer{x | 0 < x}
+function pick(m: Gen[refinement(x: Integer) where 0 < x]) -> refinement(x: Integer) where 0 < x
   bind Gen.Gen(g) <- m
-  bind w: Integer{x | 0 < x} <- g(seed: 5)
+  bind w: refinement(x: Integer) where 0 < x <- g(seed: 5)
   return w
 end function
 
 function main() -> Unit
-  bind m: Gen[Integer{x | 0 < x}] <- Gen.Gen(lambda(seed: Integer) -> Integer{x | 0 < x}
+  bind m: Gen[refinement(x: Integer) where 0 < x] <- Gen.Gen(lambda(seed: Integer) -> refinement(x: Integer) where 0 < x
     return 7
   end lambda)
   bind _ <- pick(m: m)

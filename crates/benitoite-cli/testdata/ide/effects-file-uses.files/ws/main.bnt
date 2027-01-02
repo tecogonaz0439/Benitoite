@@ -1,0 +1,7 @@
+import Benitoite.Unofficial.IO.Console
+import Benitoite.Unofficial.IO.File
+import Lib.Store
+
+function main() -> Unit uses File.Read["/data/**"], Console.Write
+  Store.report()
+end function

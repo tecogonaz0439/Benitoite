@@ -13,6 +13,7 @@ pub const HAND_WRITTEN: &[&str] = &[
     "references/idioms.md",
     "references/inspection.md",
     "references/language-comparison.md",
+    "references/navigation.md",
 ];
 /// ライセンス文（リポジトリの根）。両方があるときだけ一覧に加える。
 pub const LICENSES: &[&str] = &["LICENSE-MIT", "LICENSE-APACHE"];

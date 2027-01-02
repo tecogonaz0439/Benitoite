@@ -1,0 +1,84 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [
+        "the parameter names of a function type are the names that callers and lambdas use"
+      ],
+      "kind": "unrenamable",
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 4,
+          "offset": 90
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 28,
+          "line": 4,
+          "offset": 89
+        }
+      },
+      "message": "`n` cannot be renamed because it is part of a function contract",
+      "position": "main.bnt:4:28",
+      "reason": "functionContract",
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:4:28",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "main.bnt",
+      "kind": "local",
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 4,
+          "offset": 90
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 28,
+          "line": 4,
+          "offset": 89
+        }
+      },
+      "module": null,
+      "name": "n",
+      "opaque": false,
+      "position": "main.bnt:4:28",
+      "qualifiedName": "n",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

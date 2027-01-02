@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::base::{BindingId, IdGen, ModuleId, NodeId, NodeMap, SourceTable, Span};
+use crate::base::{BindingId, IdGen, ModuleId, NodeId, SourceTable, Span};
 use crate::diag::{DiagBuilder, DiagCode, Diagnostic, ReportKind, Severity};
 use crate::modules::{ModuleKind, ModuleTable};
 use crate::syntax::ast::*;
@@ -37,7 +37,8 @@ pub(super) struct Resolver<'a> {
         BTreeMap<ModuleId, BTreeMap<BindingId, super::imports::PendingAlias>>,
     pub(super) prelude: Names,
     pub(super) members: BTreeMap<BindingId, Names>,
-    pub(super) contexts: NodeMap<Ctx>,
+    pub(super) contexts: BTreeMap<NodeId, Ctx>,
+    pub(super) bodies_walked: bool,
     pub(super) declaration_result: Option<super::walk::DeclarationResult>,
     pub(super) insertion: BTreeMap<BindingId, Span>,
     pub(super) parent: BTreeMap<BindingId, NodeId>,
@@ -68,7 +69,8 @@ impl<'a> Resolver<'a> {
             pending_aliases: BTreeMap::new(),
             prelude: Names::new(),
             members: BTreeMap::new(),
-            contexts: NodeMap::new(),
+            contexts: BTreeMap::new(),
+            bodies_walked: false,
             declaration_result: None,
             insertion: BTreeMap::new(),
             parent: BTreeMap::new(),

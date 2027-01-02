@@ -202,14 +202,13 @@ fn syntax_repairs_remove_the_original_code_when_reparsed() {
         // ラムダの結果型の直後の丸括弧を本体として読んだ形。括弧で囲むと値引数になる。
         (
             DiagCode::E0213,
-            "type B(n: Integer) = Integer{i | i < n}\nfunction f() -> Unit\n bind g <- lambda(n: Integer) -> B(n)\n return 0\n end lambda\nend function",
+            "type B(n: Integer) = refinement(i: Integer) where i < n\nfunction f() -> Unit\n bind g <- lambda(n: Integer) -> B(n)\n return 0\n end lambda\nend function",
         ),
         (
             DiagCode::E0201,
-            "type B(n: Integer) = Integer{i | i < n}\nfunction f() -> Unit\n bind g <- lambda(n: Integer) -> B(n) n\nend function",
+            "type B(n: Integer) = refinement(i: Integer) where i < n\nfunction f() -> Unit\n bind g <- lambda(n: Integer) -> B(n) n\nend function",
         ),
         // 束縛名の後に比較が続く篩は、束縛名と `|` を補う。
-        (DiagCode::E0201, "type P = Integer{x > 0}"),
         (
             DiagCode::E0215,
             "function f(x: Integer) -> Integer\n return match x\n with\n case _ -> 1\n end match\nend function",

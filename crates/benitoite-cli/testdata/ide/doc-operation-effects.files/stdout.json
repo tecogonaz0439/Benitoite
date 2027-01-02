@@ -1,0 +1,104 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideDoc",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 2,
+    "truncated": false
+  },
+  "results": [
+    {
+      "members": null,
+      "module": null,
+      "query": "Console.writeLine",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Writes `text` and a line feed to standard output.",
+        "effects": [
+          "Console.Write"
+        ],
+        "file": "Benitoite/IO/Console.bnt",
+        "kind": "operation",
+        "location": {
+          "end": {
+            "column": 21,
+            "line": 8,
+            "offset": 284
+          },
+          "file": "Benitoite/IO/Console.bnt",
+          "label": "",
+          "start": {
+            "column": 12,
+            "line": 8,
+            "offset": 275
+          }
+        },
+        "module": "Benitoite.Unofficial.IO.Console",
+        "name": "writeLine",
+        "opaque": false,
+        "position": "Benitoite/IO/Console.bnt:8:12",
+        "qualifiedName": "Benitoite.Unofficial.IO.Console.writeLine",
+        "signature": "function writeLine(text: String) -> Unit",
+        "visibility": "public"
+      }
+    },
+    {
+      "members": null,
+      "module": null,
+      "query": "Lib.Geo.Tick.tick",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Counts one tick.",
+        "effects": [
+          "Lib.Geo.Tick"
+        ],
+        "file": "Lib/Geo.bnt",
+        "kind": "operation",
+        "location": {
+          "end": {
+            "column": 16,
+            "line": 24,
+            "offset": 417
+          },
+          "file": "Lib/Geo.bnt",
+          "label": "",
+          "start": {
+            "column": 12,
+            "line": 24,
+            "offset": 413
+          }
+        },
+        "module": "Lib.Geo",
+        "name": "tick",
+        "opaque": false,
+        "position": "Lib/Geo.bnt:24:12",
+        "qualifiedName": "Lib.Geo.Tick.tick",
+        "signature": "function tick() -> Unit",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

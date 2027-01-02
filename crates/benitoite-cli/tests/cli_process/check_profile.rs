@@ -8,9 +8,9 @@ use serde_json::{Value, json};
 use std::path::Path;
 
 // 入口は篩型の定数二つと篩型の関数を持ち、依存のパッケージの篩型の関数を呼ぶ。
-const MAIN: &str = "import Kit.Helper\nconst base: Integer{v | 10 < v} = 20\nconst positive: Integer{v | 0 < v and 1 < v and 2 < v} = base\nfunction shift(x: Integer{v | v > 0}) -> Integer{v | v > 1}\n  return x + 1\nend function\nfunction main() -> Unit\n  bind _ <- Helper.bump(positive)\n  bind _ <- shift(base)\nend function\n";
+const MAIN: &str = "import Kit.Helper\nconst base: refinement(v: Integer) where 10 < v end refinement = 20\nconst positive: refinement(v: Integer) where 0 < v and 1 < v and 2 < v end refinement = base\nfunction shift(x: refinement(v: Integer) where v > 0) -> refinement(v: Integer) where v > 1\n  return x + 1\nend function\nfunction main() -> Unit\n  bind _ <- Helper.bump(positive)\n  bind _ <- shift(base)\nend function\n";
 // 篩の義務が証明できない入口（E0474）。
-const BROKEN: &str = "function shrink(x: Integer{v | v > 0}) -> Integer{v | v > 1}\n  return x\nend function\nfunction main() -> Unit\n  bind _ <- shrink(3)\nend function\n";
+const BROKEN: &str = "function shrink(x: refinement(v: Integer) where v > 0) -> refinement(v: Integer) where v > 1\n  return x\nend function\nfunction main() -> Unit\n  bind _ <- shrink(3)\nend function\n";
 
 fn project() -> TestDirectory {
     let directory = TestDirectory::new();
@@ -25,7 +25,7 @@ fn project() -> TestDirectory {
     );
     directory.write(
         "kit/Helper.bnt",
-        "public function bump(x: Integer{v | v > 0}) -> Integer{v | v > 1}\n return x + 1\nend function\n",
+        "public function bump(x: refinement(v: Integer) where v > 0) -> refinement(v: Integer) where v > 1\n return x + 1\nend function\n",
     );
     directory.write("main.bnt", MAIN);
     directory
@@ -288,7 +288,7 @@ function main() -> Unit
   bind _ <- shift(3)
   return ()
 end function
-function shift(x: Integer{v | v > 0}) -> Integer{v | v > 1}
+function shift(x: refinement(v: Integer) where v > 0) -> refinement(v: Integer) where v > 1
   return x + 1
 end function
 ";
@@ -358,7 +358,7 @@ fn reached_standard_library_bodies_have_library_rows_with_their_leaves() {
 
 // 実装の中の関数（メソッド）が篩型の関数を呼ぶ入口。
 const METHOD: &str = "\
-function positive(x: Integer{v | v > 0}) -> Integer
+function positive(x: refinement(v: Integer) where v > 0) -> Integer
   return x
 end function
 trait Probe[T]
@@ -424,8 +424,11 @@ fn implementation_methods_have_method_rows_with_their_steps() {
 // and lambda parameters」）。
 #[test]
 fn bodies_checked_again_with_candidate_predicates_keep_one_row() {
-    let text = "function needPos(n: Integer{v | 0 < v}) -> Unit\n  return ()\nend function\nfunction pick(c: Boolean) -> Integer\n  bind y <- if c then 1 else 2 end if\n  needPos(n: y)\n  return y\nend function\nfunction main() -> Unit\n  bind _ <- pick(true)\nend function\n";
-    let annotated = text.replace("bind y <- ", "bind y: Integer{v | 0 < v} <- ");
+    let text = "function needPos(n: refinement(v: Integer) where 0 < v) -> Unit\n  return ()\nend function\nfunction pick(c: Boolean) -> Integer\n  bind y <- if c then 1 else 2 end if\n  needPos(n: y)\n  return y\nend function\nfunction main() -> Unit\n  bind _ <- pick(true)\nend function\n";
+    let annotated = text.replace(
+        "bind y <- ",
+        "bind y: refinement(v: Integer) where 0 < v <- ",
+    );
     for (source, retried) in [(text.to_string(), true), (annotated, false)] {
         let directory = script("main.bnt", &source);
         let output = check_in(

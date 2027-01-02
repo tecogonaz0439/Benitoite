@@ -1,0 +1,111 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideSearchType",
+  "messages": [],
+  "page": {
+    "limit": 3,
+    "offset": 0,
+    "total": 2,
+    "truncated": false
+  },
+  "results": [
+    {
+      "match": {
+        "kind": "exact",
+        "reordered": false,
+        "substitution": []
+      },
+      "score": 2203318222848,
+      "signature": "public function cheapest[T](xs: List[T]) -> Option[T]",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Returns the first price.",
+        "effects": [],
+        "file": "Lib/Price.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 25,
+            "line": 17,
+            "offset": 485
+          },
+          "file": "Lib/Price.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 17,
+            "offset": 477
+          }
+        },
+        "module": "Lib.Price",
+        "name": "cheapest",
+        "opaque": false,
+        "position": "Lib/Price.bnt:17:17",
+        "qualifiedName": "Lib.Price.cheapest",
+        "signature": "public function cheapest[T](xs: List[T]) -> Option[T]",
+        "visibility": "public"
+      }
+    },
+    {
+      "match": {
+        "kind": "exact",
+        "reordered": false,
+        "substitution": []
+      },
+      "score": 2203318222848,
+      "signature": "public function head[T](xs: List[T]) -> Option[T]",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Returns the first element, or `Option.None` when the list is empty.",
+        "effects": [],
+        "file": "Benitoite/List.bnt",
+        "kind": "builtinFunction",
+        "location": {
+          "end": {
+            "column": 21,
+            "line": 20,
+            "offset": 798
+          },
+          "file": "Benitoite/List.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 20,
+            "offset": 794
+          }
+        },
+        "module": "Benitoite.List",
+        "name": "head",
+        "opaque": false,
+        "position": "Benitoite/List.bnt:20:17",
+        "qualifiedName": "Benitoite.List.head",
+        "signature": "public function head[T](xs: List[T]) -> Option[T]",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "function[T](List[T]) -> Option[T]",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

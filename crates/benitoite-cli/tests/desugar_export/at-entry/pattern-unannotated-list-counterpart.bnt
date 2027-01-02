@@ -1,4 +1,4 @@
-type Pattern = String{p | String.isPattern(p)}
+type Pattern = refinement(p: String) where String.isPattern(p)
 const annotated: Pattern = "[0-9]" + "+"
 
 function many(ps: List[Pattern]) -> Unit

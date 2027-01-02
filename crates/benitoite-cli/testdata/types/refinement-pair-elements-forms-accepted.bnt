@@ -1,0 +1,37 @@
+// spec: 01-06 Refinement types
+import Benitoite.Pair as P
+
+type Inner = refinement(p: Pair[Pair[Integer, Integer], Integer]) where Pair.second(Pair.first(p)) < Pair.second(p)
+type Aliased = refinement(p: Pair[Integer, Integer]) where P.first(p) <= P.second(p)
+type Small = refinement(p: Pair[Integer8, Integer]) where Pair.first(p) = 1s8
+type Commented = refinement(p: Pair[Integer, Integer]) where // the first element is at most the second
+    Pair.first(p) <= Pair.second(p)
+end refinement
+
+function inner(p: Inner) -> refinement(g: Integer) where 0 < g
+  match p with
+    case Pair(Pair(_, b), c) -> return c - b
+  end match
+end function
+
+function aliased(p: Aliased) -> refinement(g: Integer) where 0 <= g
+  match p with
+    case Pair(a, b) -> return b - a
+  end match
+end function
+
+function small(p: Small) -> refinement(v: Integer8) where v = 1s8
+  match p with
+    case Pair(a, _) -> return a
+  end match
+end function
+
+function commented(p: Commented) -> refinement(g: Integer) where 0 <= g
+  match p with
+    case Pair(a, b) -> return b - a
+  end match
+end function
+
+function main() -> Unit
+  ()
+end function

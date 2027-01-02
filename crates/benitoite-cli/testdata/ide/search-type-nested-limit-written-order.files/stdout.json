@@ -1,0 +1,74 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideSearchType",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "match": {
+        "kind": "exact",
+        "reordered": false,
+        "substitution": []
+      },
+      "score": 2203318222848,
+      "signature": "public function five(f: function(a: Integer, b: String, c: Boolean, d: List[Integer], e: Option[Integer]) -> Unit) -> Unit",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Takes a callback of five parameters.",
+        "effects": [],
+        "file": "Lib/T.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 21,
+            "line": 29,
+            "offset": 581
+          },
+          "file": "Lib/T.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 29,
+            "offset": 577
+          }
+        },
+        "module": "Lib.T",
+        "name": "five",
+        "opaque": false,
+        "position": "Lib/T.bnt:29:17",
+        "qualifiedName": "Lib.T.five",
+        "signature": "public function five(f: function(a: Integer, b: String, c: Boolean, d: List[Integer], e: Option[Integer]) -> Unit) -> Unit",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "function(function(Integer, String, Boolean, List[Integer], Option[Integer]) -> Unit) -> Unit",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

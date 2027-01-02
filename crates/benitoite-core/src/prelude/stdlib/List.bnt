@@ -9,11 +9,11 @@
 
 /// Returns the number of elements.
 @builtin("List.length")
-public function length[T](xs: List[T]) -> Integer{r | r = List.length(xs)}
+public function length[T](xs: List[T]) -> refinement(r: Integer) where r = List.length(xs)
 
 /// Returns whether the list has no elements.
 @builtin("List.isEmpty")
-public function isEmpty[T](xs: List[T]) -> Boolean{r | (r = true and List.length(xs) = 0) or (not (r = true) and not (List.length(xs) = 0))}
+public function isEmpty[T](xs: List[T]) -> refinement(r: Boolean) where (r = true and List.length(xs) = 0) or (not (r = true) and not (List.length(xs) = 0))
 
 /// Returns the first element, or `Option.None` when the list is empty.
 @builtin("List.head")
@@ -32,19 +32,19 @@ function getFront[T](xs: List[T], index: Integer) -> T
 
 /// Returns the list with `x` added at the front.
 @builtin("List.prepend")
-public function prepend[T](xs: List[T], x: T) -> List[T]{r | List.length(r) = List.length(xs) + 1}
+public function prepend[T](xs: List[T], x: T) -> refinement(r: List[T]) where List.length(r) = List.length(xs) + 1
 
 /// Returns the list with `x` added at the end.
 @builtin("List.append")
-public function append[T](xs: List[T], x: T) -> List[T]{r | List.length(r) = List.length(xs) + 1}
+public function append[T](xs: List[T], x: T) -> refinement(r: List[T]) where List.length(r) = List.length(xs) + 1
 
 /// Returns the elements of `xs` followed by the elements of `ys`.
 @builtin("List.concatenate")
-public function concatenate[T](xs: List[T], ys: List[T]) -> List[T]{r | List.length(r) = List.length(xs) + List.length(ys)}
+public function concatenate[T](xs: List[T], ys: List[T]) -> refinement(r: List[T]) where List.length(r) = List.length(xs) + List.length(ys)
 
 /// Returns the elements in reverse order.
 @builtin("List.reverse")
-public function reverse[T](xs: List[T]) -> List[T]{r | List.length(r) = List.length(xs)}
+public function reverse[T](xs: List[T]) -> refinement(r: List[T]) where List.length(r) = List.length(xs)
 
 /// Returns the first `n` elements.
 @builtin("List.take")
@@ -67,11 +67,11 @@ public function contains[T: equality](xs: List[T], x: T) -> Boolean
 public function sort[T: ordered](xs: List[T]) -> List[T]
 
 /// Returns the list of `f` applied to each element.
-public function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> List[U]{r | List.length(r) = List.length(xs)} uses E
+public function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> refinement(r: List[U]) where List.length(r) = List.length(xs) uses E
   return mapFrom(xs: xs, f: f, n: length(xs: xs), i: 0, acc: [])
 end function
 
-function mapFrom[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E, n: Integer{k | k = List.length(xs)}, i: Integer{k | k <= n}, acc: List[U]{a | List.length(a) = i}) -> List[U]{r | List.length(r) = List.length(xs)} uses E
+function mapFrom[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E, n: refinement(k: Integer) where k = List.length(xs), i: refinement(k: Integer) where k <= n, acc: refinement(a: List[U]) where List.length(a) = i) -> refinement(r: List[U]) where List.length(r) = List.length(xs) uses E
   return if i < n then
     bind x <- getFront(xs: xs, index: i)
     bind y <- f(x)
@@ -82,11 +82,11 @@ function mapFrom[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E,
 end function
 
 /// Returns the elements for which `p` returns `true`, in order.
-public function filter[T, effect E](xs: List[T], p: function(value: T) -> Boolean uses E) -> List[T]{r | List.length(r) <= List.length(xs)} uses E
+public function filter[T, effect E](xs: List[T], p: function(value: T) -> Boolean uses E) -> refinement(r: List[T]) where List.length(r) <= List.length(xs) uses E
   return filterFrom(xs: xs, p: p, n: length(xs: xs), i: 0, acc: [])
 end function
 
-function filterFrom[T, effect E](xs: List[T], p: function(value: T) -> Boolean uses E, n: Integer{k | k = List.length(xs)}, i: Integer{k | k <= n}, acc: List[T]{a | List.length(a) <= i}) -> List[T]{r | List.length(r) <= List.length(xs)} uses E
+function filterFrom[T, effect E](xs: List[T], p: function(value: T) -> Boolean uses E, n: refinement(k: Integer) where k = List.length(xs), i: refinement(k: Integer) where k <= n, acc: refinement(a: List[T]) where List.length(a) <= i) -> refinement(r: List[T]) where List.length(r) <= List.length(xs) uses E
   return if i < n then
     bind x <- getFront(xs: xs, index: i)
     bind keep <- p(x)
@@ -168,6 +168,6 @@ function findFrom[T, effect E](xs: List[T], p: function(value: T) -> Boolean use
 end function
 
 /// Returns the element at a statically checked zero-based index.
-public function at[T](xs: List[T], i: Integer{k | 0 <= k and k < List.length(xs)}) -> T
+public function at[T](xs: List[T], i: refinement(k: Integer) where 0 <= k and k < List.length(xs)) -> T
   return getFront(xs: xs, index: i)
 end function

@@ -40,7 +40,7 @@ Integer literals in `@proofSteps(n)` preserve their original lexeme including un
 | Position | Example |
 |---|---|
 | After `(` or `[`, and before `)` or `]` | `f(x)`, `[1, 2]`, `()` |
-| Before and after refinement `{`, and before `}` | `Integer{p \| 1 <= p}` |
+| Before `(` of the head of a refinement type | `refinement(p: Integer) where 1 <= p` |
 | Before `(` opening type-alias value parameters or type value arguments | `type Window[T](n: Integer)`, `Bounded(List.length(xs))` |
 | Before `,` | `f(a: a, b: b)` |
 | Before `:` | `x: Integer`, `bind n: Integer <- 0` |
@@ -53,7 +53,7 @@ Integer literals in `@proofSteps(n)` preserve their original lexeme including un
 
 Everywhere outside the table, one space is inserted: around binary operators (including `=`, `->`, `<-`, `|>`, `&`, `and`, `or`, `div`, `mod`), after `,` and `:`, and around keywords. A single space is also placed before `(` or `[` opening parenthesized expressions, list literals, list patterns, `()` values, or parenthesized types (`return (x)`, `not (a or b)`, `case [x, ..rest] ->`, `else (if b then 1 end if)`). Immediately after `(`, `[`, or unary `-`, however, the table rule takes precedence (`f((a))`, `-(x)`). Because `not` is a keyword, one space follows it.
 
-A single space is placed before and after `|` separating the binder name and predicate in a refinement. Range parameters place one space between `range` and the name and after `:`, as in `[range R: path]`. When writing a value-parameterized alias as a lambda return type in `-> (Bounded(n))`, the outer parentheses form a parenthesized type, so one space precedes `(`.
+In a refinement type, the `(` and `)` of the head sit flush against the binder and the base, one space follows `:` after the binder, and one space is placed before and after `where`, as around keywords (`refinement(p: Integer) where 1 <= p`). Range parameters place one space between `range` and the name and after `:`, as in `[range R: path]`. When writing a value-parameterized alias as a lambda return type in `-> (Bounded(n))`, the outer parentheses form a parenthesized type, so one space precedes `(`.
 
 `<-` columns across consecutive binding statements are not aligned. Regardless of differing lengths of `bind`/`shadow` or left-hand names, one space precedes `<-`. Aligning them would change whitespace on neighboring lines whenever one name changed, widening diffs (the same reason trailing-comment columns are not aligned).
 
@@ -77,10 +77,11 @@ To determine line levels, opening, separator, and closing tokens for each constr
 |---|---|---|---|
 | Function declarations (with body), algebraic data type / record / type class / implementation / effect declarations | `function`, `data`, `record`, `trait`, `implement`, `effect` | Lines starting with `end` | Body statements, constructors, fields, methods, operations, and function declaration lines inside implementations |
 | Terminated `lambda`, `with`, `lazy` | Same keyword | Lines starting with `end` | Body statement lines, and 2nd and subsequent binding lines of `with` |
+| Long-form refinement types | `refinement` | Lines starting with `end` | Predicate lines |
 | `if` | `if` (excluding `if` immediately after `else`) | Lines starting with `else` or `end` | Branch statement lines |
 | `match` | `match` | Lines starting with `end` | Branch lines starting with `case` (branch body statement lines are one level deeper than their `case` line) |
 | `handle` | `handle` | Lines starting with `with` (opening the clause list) or `end` | Body statement lines, and clause lines starting with `case` (clause body statement lines are one level deeper than their `case` line) |
-| Parentheses, brackets, refinements | `(`, `[`, refinement `{` | Lines starting with the matching closing token | Element lines inside brackets, or refinement predicate lines |
+| Parentheses, brackets | `(`, `[` | Lines starting with the matching closing token | Element lines inside brackets |
 
 Function, algebraic data type, record, type class, implementation, and effect declarations are not counted as block openers by the line-break separator rule ("Line breaks as separators" in [Lexical structure](../01-spec/01-01-lexical.md)), but are treated as opening tokens for indentation. The `with` opening `match` branches or `handle` clauses and guard `if` in branches are not opening tokens. Because `match`'s `with` is written on the same line as `match <target>` ("Pattern matching" in [Syntax](../01-spec/01-02-syntax.md)), it never starts a line.
 
@@ -88,7 +89,7 @@ The single statement of a short lambda body is not given block-indentation or bl
 
 A line's indentation level is determined by applying the following rules in order:
 
-1. If the line's first token is a closing token (`end`, `)`, `]`, refinement `}`), `else` of `if`, or `with` opening `handle` clauses, the level equals that of its construct's opening line.
+1. If the line's first token is a closing token (`end`, `)`, `]`), `else` of `if`, or `with` opening `handle` clauses, the level equals that of its construct's opening line.
 2. If the line's first token is `case` for a `match` branch or `handle` clause, the level is one deeper than the `match` or `handle` opening line.
 3. If the line's first token is the first token of a sequence item, the level follows the table above for its enclosing construct. Sequence items are statements, top-level declarations with their attributes and `import` declarations, constructors/fields/methods/operations/function declarations inside declarations, `with` bindings, and elements inside brackets (arguments, list elements, field arguments, pattern elements, type arguments, scope arguments, etc.). Statements in an `if` branch are one level deeper than the `if` or `else` line starting that branch; statements in a `match` branch or `handle` clause body are one level deeper than their `case` line.
 4. Any line matching none of the above is a continuation line, indented one level deeper than the starting line of the innermost sequence item containing its first token. Under this rule, `match` branches and `handle` clauses also count as sequence items (continuation lines of a branch or clause header are one level deeper than its `case` line). Multiple continuation lines of a single item share the same level.
@@ -115,6 +116,15 @@ end lambda)
 
 Body statements of `lambda` are one level deeper than the line opening `lambda`. Because `end lambda)` starts with `end`, it sits at the same level as the line opening `lambda`.
 
+In the same way, the predicate lines of a long-form refinement type are one level deeper than the line opening `refinement`, and `end refinement` sits at the same level as that line. By rule 4, a continuation line of the predicate is one level deeper than the first line of the predicate:
+
+```text
+type Window[T](n: Integer) = refinement(xs: List[T]) where
+  List.length(xs) = n
+    and 0 < n
+end refinement
+```
+
 File-header items also sit at level 0, with fields of `dependency` and `package` indented one level deeper than their opening line and `end` at the same level as the opening line.
 
 ### Comments
@@ -125,7 +135,7 @@ Indent an implementation method’s `@proofSteps` and its preceding documentatio
 
 [Provisional] Comments written on the same line after code (trailing comments) remain on that line separated from the preceding token by one space. Trailing-comment columns on consecutive lines are not aligned, because changing one line would alter whitespace on neighboring lines and widen diffs.
 
-[Provisional] Comment-only lines sit at the same level as the next code line (skipping comment-only and blank lines). However, if that code line starts with a closing token (`end`, `)`, `]`, refinement `}`), the comment sits at the interior level of the closing construct (one level deeper than its opening line). Lines starting with `else`, or `with` opening `handle` clauses, also place preceding comments at the interior level when the preceding branch or body has no statements. Rationale: In a branch or body consisting solely of comments, the comments belong to its interior. If no code line follows, the level is 0. Under this rule, a comment before `else` after a non-empty branch aligns with `else`, and a comment before `end if` aligns with branch statements.
+[Provisional] Comment-only lines sit at the same level as the next code line (skipping comment-only and blank lines). However, if that code line starts with a closing token (`end`, `)`, `]`), the comment sits at the interior level of the closing construct (one level deeper than its opening line). Lines starting with `else`, or `with` opening `handle` clauses, also place preceding comments at the interior level when the preceding branch or body has no statements. Rationale: In a branch or body consisting solely of comments, the comments belong to its interior. If no code line follows, the level is 0. Under this rule, a comment before `else` after a non-empty branch aligns with `else`, and a comment before `end if` aligns with branch statements.
 
 [Provisional] Documentation comments (`///`, `//!`) are indented as comment-only lines by the same rules. Because `///` lines immediately precede the declaration they document ("Documentation comments (first release)" in [Syntax](../01-spec/01-02-syntax.md)) and the formatter does not move lines, attachment to declarations is preserved. Blank-line rules (next section) never insert blank lines between `///` lines and declarations or attributes. `//!` lines stay at the top of the file (immediately after any shebang line).
 
@@ -137,8 +147,8 @@ Indent an implementation method’s `@proofSteps` and its preceding documentatio
 - Place exactly one blank line between the last line of a top-level declaration (including `import` declarations) and the next line: insert one if absent, and collapse two or more into one. Place none if no line follows (end of file).
 - However, when an `import` declaration follows an `import` declaration, or a constant declaration follows a constant declaration, preserve author-placed blank lines collapsed to at most one, without inserting one if absent. The same applies when comment-only lines appear between the two declarations.
 - Remove blank lines between attribute lines and their declaration.
-- Inside blocks, brackets, and refinements, preserve author-placed blank lines collapsed to at most one.
-- Remove blank lines before the first line inside a construct (the line after its opening line, counting comment-only lines) and before lines starting with a closing token, `else`, or `with` opening `handle` clauses. Construct interiors are blocks, branch/clause bodies, declaration interiors, brackets, and refinements. Before `case` lines of `match` branches and `handle` clauses, preserve blank lines collapsed to at most one.
+- Inside blocks, brackets, and long-form refinement predicates, preserve author-placed blank lines collapsed to at most one.
+- Remove blank lines before the first line inside a construct (the line after its opening line, counting comment-only lines) and before lines starting with a closing token, `else`, or `with` opening `handle` clauses. Construct interiors are blocks, branch/clause bodies, declaration interiors, brackets, and long-form refinement predicates. Before `case` lines of `match` branches and `handle` clauses, preserve blank lines collapsed to at most one.
 - Remove leading blank lines at the start of the file. Preserve blank lines after shebang and `//!` lines collapsed to at most one.
 - Remove trailing blank lines at the end of the file.
 

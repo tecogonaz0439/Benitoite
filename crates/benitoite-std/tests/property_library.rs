@@ -219,11 +219,11 @@ fn check_refined_shape(source: &str) -> Vec<benitoite_core::diag::Diagnostic> {
         unofficial: false,
         text: r#"
 @builtin("List.append")
-public function append[T](xs: List[T], x: T) -> List[T]{r | List.length(r) = List.length(xs) + 1}
+public function append[T](xs: List[T], x: T) -> refinement(r: List[T]) where List.length(r) = List.length(xs) + 1
 @builtin("List.length")
-public function length[T](xs: List[T]) -> Integer{n | n = List.length(xs)}
+public function length[T](xs: List[T]) -> refinement(n: Integer) where n = List.length(xs)
 @builtin("String.fromCharacters")
-public function fromCharacters(cs: List[Character]) -> String{r | String.characterCount(r) = List.length(cs)}
+public function fromCharacters(cs: List[Character]) -> refinement(r: String) where String.characterCount(r) = List.length(cs)
 "#,
     });
     let mut ids = benitoite_core::base::IdGen::new();
@@ -272,9 +272,9 @@ import Benitoite.Unofficial.Refinement
 import Benitoite.PropertyShapeContracts
 
 "#;
-    let integer_body = r#"public function integer(low: Integer, high: Integer) -> Result[Property.Gen[Integer{x | low <= x and x <= high}], String]
+    let integer_body = r#"public function integer(low: Integer, high: Integer) -> Result[Property.Gen[refinement(x: Integer) where low <= x and x <= high], String]
   if low <= high then
-    bind gen: Property.Gen[Integer{x | low <= x and x <= high}] <- Property.Gen(run: lambda(generator: Random.Generator, size: Integer) -> Pair[Integer{x | low <= x and x <= high}, Random.Generator]
+    bind gen: Property.Gen[refinement(x: Integer) where low <= x and x <= high] <- Property.Gen(run: lambda(generator: Random.Generator, size: Integer) -> Pair[refinement(x: Integer) where low <= x and x <= high, Random.Generator]
       if low = high then
         return Pair(low, generator)
       end if
@@ -297,7 +297,7 @@ import Benitoite.PropertyShapeContracts
 end function
 
 "#;
-    let list_body = r#"function listFrom[T](element: Property.Gen[T], generator: Random.Generator, size: Integer, n: Integer, k: Integer, acc: List[T]{a | List.length(a) = k}) -> Pair[List[T]{xs | List.length(xs) = n}, Random.Generator]
+    let list_body = r#"function listFrom[T](element: Property.Gen[T], generator: Random.Generator, size: Integer, n: Integer, k: Integer, acc: refinement(a: List[T]) where List.length(a) = k) -> Pair[refinement(xs: List[T]) where List.length(xs) = n, Random.Generator]
   if k <= n then
     if n <= k then
       return Pair(acc, generator)
@@ -308,16 +308,16 @@ end function
   return listFrom(element: element, generator: Pair.second(pair), size: size, n: n, k: k + 1, acc: PropertyShapeContracts.append(xs: acc, x: Pair.first(pair)))
 end function
 
-public function listOfLength[T](element: Property.Gen[T], minimum: Integer, maximum: Integer) -> Result[Property.Gen[List[T]{xs | minimum <= List.length(xs) and List.length(xs) <= maximum}], String]
+public function listOfLength[T](element: Property.Gen[T], minimum: Integer, maximum: Integer) -> Result[Property.Gen[refinement(xs: List[T]) where minimum <= List.length(xs) and List.length(xs) <= maximum], String]
   if 0 <= minimum then
     if minimum <= maximum then
-      bind lengths: Result[Property.Gen[Integer{x | minimum <= x and x <= maximum}], String] <- integer(low: minimum, high: maximum)
+      bind lengths: Result[Property.Gen[refinement(x: Integer) where minimum <= x and x <= maximum], String] <- integer(low: minimum, high: maximum)
       match lengths with
         case Result.Error(message) -> return Result.Error(message)
         case Result.Ok(Property.Gen(run: runLength)) ->
-          bind gen: Property.Gen[List[T]{xs | minimum <= List.length(xs) and List.length(xs) <= maximum}] <- Property.Gen(run: lambda(generator: Random.Generator, size: Integer) -> Pair[List[T]{xs | minimum <= List.length(xs) and List.length(xs) <= maximum}, Random.Generator]
+          bind gen: Property.Gen[refinement(xs: List[T]) where minimum <= List.length(xs) and List.length(xs) <= maximum] <- Property.Gen(run: lambda(generator: Random.Generator, size: Integer) -> Pair[refinement(xs: List[T]) where minimum <= List.length(xs) and List.length(xs) <= maximum, Random.Generator]
             bind Pair(n, next) <- runLength(generator: generator, size: size)
-            bind empty: List[T]{xs | List.length(xs) = 0} <- []
+            bind empty: refinement(xs: List[T]) where List.length(xs) = 0 <- []
             return listFrom(element: element, generator: next, size: size, n: n, k: 0, acc: empty)
           end lambda)
           return Result.Ok(gen)
@@ -328,14 +328,14 @@ public function listOfLength[T](element: Property.Gen[T], minimum: Integer, maxi
 end function
 
 "#;
-    let string_body = r#"public function stringOfLength(minimum: Integer, maximum: Integer) -> Result[Property.Gen[String{s | minimum <= String.characterCount(s) and String.characterCount(s) <= maximum}], String]
-  bind lists: Result[Property.Gen[List[Character]{xs | minimum <= List.length(xs) and List.length(xs) <= maximum}], String] <- listOfLength(element: Property.constant('a'), minimum: minimum, maximum: maximum)
+    let string_body = r#"public function stringOfLength(minimum: Integer, maximum: Integer) -> Result[Property.Gen[refinement(s: String) where minimum <= String.characterCount(s) and String.characterCount(s) <= maximum], String]
+  bind lists: Result[Property.Gen[refinement(xs: List[Character]) where minimum <= List.length(xs) and List.length(xs) <= maximum], String] <- listOfLength(element: Property.constant('a'), minimum: minimum, maximum: maximum)
   match lists with
     case Result.Error(message) -> return Result.Error(message)
     case Result.Ok(Property.Gen(run: run)) ->
-      bind gen: Property.Gen[String{s | minimum <= String.characterCount(s) and String.characterCount(s) <= maximum}] <- Property.Gen(run: lambda(generator: Random.Generator, size: Integer) -> Pair[String{s | minimum <= String.characterCount(s) and String.characterCount(s) <= maximum}, Random.Generator]
+      bind gen: Property.Gen[refinement(s: String) where minimum <= String.characterCount(s) and String.characterCount(s) <= maximum] <- Property.Gen(run: lambda(generator: Random.Generator, size: Integer) -> Pair[refinement(s: String) where minimum <= String.characterCount(s) and String.characterCount(s) <= maximum, Random.Generator]
         bind Pair(cs, next) <- run(generator: generator, size: size)
-        bind result: String{s | minimum <= String.characterCount(s) and String.characterCount(s) <= maximum} <- PropertyShapeContracts.fromCharacters(cs: cs)
+        bind result: refinement(s: String) where minimum <= String.characterCount(s) and String.characterCount(s) <= maximum <- PropertyShapeContracts.fromCharacters(cs: cs)
         return Pair(result, next)
       end lambda)
       return Result.Ok(gen)
@@ -361,40 +361,40 @@ function refineShrinker[A, B](base: Property.Shrinker[A], narrow: function(value
   end lambda)
 end function
 
-function narrow(value: Integer) -> Result[Integer{x | 0 <= x}, Refinement.CheckError]
+function narrow(value: Integer) -> Result[refinement(x: Integer) where 0 <= x, Refinement.CheckError]
   return Refinement.check(value: value)
 end function
-function widen(value: Integer{x | 0 <= x}) -> Integer
+function widen(value: refinement(x: Integer) where 0 <= x) -> Integer
   return value
 end function
-function adapted() -> Property.Shrinker[Integer{x | 0 <= x}]
+function adapted() -> Property.Shrinker[refinement(x: Integer) where 0 <= x]
   return refineShrinker(base: Property.shrinkInteger(), narrow: narrow, widen: widen)
 end function
-function intervalShrinker(base: Property.Shrinker[Integer], minimum: Integer, maximum: Integer) -> Property.Shrinker[Integer{x | minimum <= x and x <= maximum}]
-  bind narrow: function(value: Integer) -> Result[Integer{x | minimum <= x and x <= maximum}, Refinement.CheckError] <- lambda(value: Integer) -> Result[Integer{x | minimum <= x and x <= maximum}, Refinement.CheckError]
+function intervalShrinker(base: Property.Shrinker[Integer], minimum: Integer, maximum: Integer) -> Property.Shrinker[refinement(x: Integer) where minimum <= x and x <= maximum]
+  bind narrow: function(value: Integer) -> Result[refinement(x: Integer) where minimum <= x and x <= maximum, Refinement.CheckError] <- lambda(value: Integer) -> Result[refinement(x: Integer) where minimum <= x and x <= maximum, Refinement.CheckError]
     return Refinement.check(value: value)
   end lambda
-  bind widen: function(value: Integer{x | minimum <= x and x <= maximum}) -> Integer <- lambda(value: Integer{x | minimum <= x and x <= maximum}) -> Integer
+  bind widen: function(value: refinement(x: Integer) where minimum <= x and x <= maximum) -> Integer <- lambda(value: refinement(x: Integer) where minimum <= x and x <= maximum) -> Integer
     return value
   end lambda
   return refineShrinker(base: base, narrow: narrow, widen: widen)
 end function
 
-function listShrinker[T](base: Property.Shrinker[List[T]], minimum: Integer, maximum: Integer) -> Property.Shrinker[List[T]{xs | minimum <= List.length(xs) and List.length(xs) <= maximum}]
-  bind narrow: function(value: List[T]) -> Result[List[T]{xs | minimum <= List.length(xs) and List.length(xs) <= maximum}, Refinement.CheckError] <- lambda(value: List[T]) -> Result[List[T]{xs | minimum <= List.length(xs) and List.length(xs) <= maximum}, Refinement.CheckError]
+function listShrinker[T](base: Property.Shrinker[List[T]], minimum: Integer, maximum: Integer) -> Property.Shrinker[refinement(xs: List[T]) where minimum <= List.length(xs) and List.length(xs) <= maximum]
+  bind narrow: function(value: List[T]) -> Result[refinement(xs: List[T]) where minimum <= List.length(xs) and List.length(xs) <= maximum, Refinement.CheckError] <- lambda(value: List[T]) -> Result[refinement(xs: List[T]) where minimum <= List.length(xs) and List.length(xs) <= maximum, Refinement.CheckError]
     return Refinement.check(value: value)
   end lambda
-  bind widen: function(value: List[T]{xs | minimum <= List.length(xs) and List.length(xs) <= maximum}) -> List[T] <- lambda(value: List[T]{xs | minimum <= List.length(xs) and List.length(xs) <= maximum}) -> List[T]
+  bind widen: function(value: refinement(xs: List[T]) where minimum <= List.length(xs) and List.length(xs) <= maximum) -> List[T] <- lambda(value: refinement(xs: List[T]) where minimum <= List.length(xs) and List.length(xs) <= maximum) -> List[T]
     return value
   end lambda
   return refineShrinker(base: base, narrow: narrow, widen: widen)
 end function
 
-function stringShrinker(base: Property.Shrinker[String], minimum: Integer, maximum: Integer) -> Property.Shrinker[String{s | minimum <= String.characterCount(s) and String.characterCount(s) <= maximum}]
-  bind narrow: function(value: String) -> Result[String{s | minimum <= String.characterCount(s) and String.characterCount(s) <= maximum}, Refinement.CheckError] <- lambda(value: String) -> Result[String{s | minimum <= String.characterCount(s) and String.characterCount(s) <= maximum}, Refinement.CheckError]
+function stringShrinker(base: Property.Shrinker[String], minimum: Integer, maximum: Integer) -> Property.Shrinker[refinement(s: String) where minimum <= String.characterCount(s) and String.characterCount(s) <= maximum]
+  bind narrow: function(value: String) -> Result[refinement(s: String) where minimum <= String.characterCount(s) and String.characterCount(s) <= maximum, Refinement.CheckError] <- lambda(value: String) -> Result[refinement(s: String) where minimum <= String.characterCount(s) and String.characterCount(s) <= maximum, Refinement.CheckError]
     return Refinement.check(value: value)
   end lambda
-  bind widen: function(value: String{s | minimum <= String.characterCount(s) and String.characterCount(s) <= maximum}) -> String <- lambda(value: String{s | minimum <= String.characterCount(s) and String.characterCount(s) <= maximum}) -> String
+  bind widen: function(value: refinement(s: String) where minimum <= String.characterCount(s) and String.characterCount(s) <= maximum) -> String <- lambda(value: refinement(s: String) where minimum <= String.characterCount(s) and String.characterCount(s) <= maximum) -> String
     return value
   end lambda
   return refineShrinker(base: base, narrow: narrow, widen: widen)
@@ -415,14 +415,14 @@ end function
     let adapter = format!("{imports}{adapter_body}");
     let append_step = format!(
         r#"{imports}
-function step[T](k: Integer, acc: List[T]{{a | List.length(a) = k}}, value: T) -> List[T]{{xs | List.length(xs) = k + 1}}
+function step[T](k: Integer, acc: refinement(a: List[T]) where List.length(a) = k, value: T) -> refinement(xs: List[T]) where List.length(xs) = k + 1
   return PropertyShapeContracts.append(xs: acc, x: value)
 end function
 "#
     );
     let character_conversion = format!(
         r#"{imports}
-function convert(minimum: Integer, maximum: Integer, cs: List[Character]{{xs | minimum <= List.length(xs) and List.length(xs) <= maximum}}) -> String{{s | minimum <= String.characterCount(s) and String.characterCount(s) <= maximum}}
+function convert(minimum: Integer, maximum: Integer, cs: refinement(xs: List[Character]) where minimum <= List.length(xs) and List.length(xs) <= maximum) -> refinement(s: String) where minimum <= String.characterCount(s) and String.characterCount(s) <= maximum
   return PropertyShapeContracts.fromCharacters(cs: cs)
 end function
 "#
@@ -432,18 +432,18 @@ end function
     let seeded_list = list_body
         .replace(
             "public function listOfLength[T](element:",
-            "function listOfLengthFromEmpty[T](empty: List[T]{xs | List.length(xs) = 0}, element:",
+            "function listOfLengthFromEmpty[T](empty: refinement(xs: List[T]) where List.length(xs) = 0, element:",
         )
         .replace(
-            "            bind empty: List[T]{xs | List.length(xs) = 0} <- []\n",
+            "            bind empty: refinement(xs: List[T]) where List.length(xs) = 0 <- []\n",
             "",
         );
     let seeded_string = string_body
-        .replace("public function stringOfLength(minimum:", "function stringOfLengthFromEmpty(empty: List[Character]{xs | List.length(xs) = 0}, minimum:")
+        .replace("public function stringOfLength(minimum:", "function stringOfLengthFromEmpty(empty: refinement(xs: List[Character]) where List.length(xs) = 0, minimum:")
         .replace("listOfLength(element:", "listOfLengthFromEmpty(empty: empty, element:");
     let length_observation = format!(
         r#"{imports}
-function measure[T](xs: List[T]) -> Integer{{n | n = List.length(xs)}}
+function measure[T](xs: List[T]) -> refinement(n: Integer) where n = List.length(xs)
   return PropertyShapeContracts.length(xs: xs)
 end function
 "#
@@ -454,7 +454,7 @@ end function
             "scalar clamp",
             format!(
                 r#"{imports}
-function clamp(low: Integer, high: Integer{{h | low <= h}}, r: Integer) -> Integer{{x | low <= x and x <= high}}
+function clamp(low: Integer, high: refinement(h: Integer) where low <= h, r: Integer) -> refinement(x: Integer) where low <= x and x <= high
   if low <= r then
     if r <= high then
       return r
@@ -505,7 +505,7 @@ end function
             "conjunction condition",
             format!(
                 r#"{imports}
-function conjunction(low: Integer, high: Integer{{h | low <= h}}, x: Integer) -> Integer{{v | low <= v and v <= high}}
+function conjunction(low: Integer, high: refinement(h: Integer) where low <= h, x: Integer) -> refinement(v: Integer) where low <= v and v <= high
   if low <= x and x <= high then
     return x
   end if
@@ -521,7 +521,7 @@ end function
             "if expression",
             format!(
                 r#"{imports}
-function expression(x: Integer) -> Integer{{v | 0 <= v}}
+function expression(x: Integer) -> refinement(v: Integer) where 0 <= v
   return if x >= 0 then x else 0 end if
 end function
 "#
@@ -534,7 +534,7 @@ end function
             "else if expression",
             format!(
                 r#"{imports}
-function expression(x: Integer) -> Integer{{v | 0 <= v}}
+function expression(x: Integer) -> refinement(v: Integer) where 0 <= v
   return if x >= 0 then x else if x < 0 then 0 else 0 end if
 end function
 "#
@@ -546,7 +546,7 @@ end function
             "positive early return",
             format!(
                 r#"{imports}
-function positive(x: Integer) -> Integer{{v | 0 <= v}}
+function positive(x: Integer) -> refinement(v: Integer) where 0 <= v
   if x >= 0 then
     return x
   end if
@@ -562,7 +562,7 @@ end function
             "negative fact after early return",
             format!(
                 r#"{imports}
-function negative(x: Integer) -> Integer{{v | 0 <= v}}
+function negative(x: Integer) -> refinement(v: Integer) where 0 <= v
   if x < 0 then
     return 0
   end if
@@ -577,7 +577,7 @@ end function
             "no negative fact without an early return",
             format!(
                 r#"{imports}
-function negative(x: Integer) -> Integer{{v | 0 <= v}}
+function negative(x: Integer) -> refinement(v: Integer) where 0 <= v
   if x < 0 then
     ()
   end if
@@ -618,7 +618,7 @@ end function
         (
             "Gen covariance",
             format!(
-                "{imports}\nfunction old(gen: Property.Gen[Integer]) -> Unit\n  return ()\nend function\nfunction use(gen: Property.Gen[Integer{{x | 0 <= x}}]) -> Unit\n  return old(gen: gen)\nend function\n"
+                "{imports}\nfunction old(gen: Property.Gen[Integer]) -> Unit\n  return ()\nend function\nfunction use(gen: Property.Gen[refinement(x: Integer) where 0 <= x]) -> Unit\n  return old(gen: gen)\nend function\n"
             ),
             Accept,
         ),
@@ -626,7 +626,7 @@ end function
         (
             "Shrinker invariance",
             format!(
-                "{imports}\nfunction old(shrinker: Property.Shrinker[Integer]) -> Unit\n  return ()\nend function\nfunction use(shrinker: Property.Shrinker[Integer{{x | 0 <= x}}]) -> Unit\n  return old(shrinker: shrinker)\nend function\n"
+                "{imports}\nfunction old(shrinker: Property.Shrinker[Integer]) -> Unit\n  return ()\nend function\nfunction use(shrinker: Property.Shrinker[refinement(x: Integer) where 0 <= x]) -> Unit\n  return old(shrinker: shrinker)\nend function\n"
             ),
             Reject(C::E0401),
         ),
@@ -638,7 +638,7 @@ end function
 function old(shrinker: Property.Shrinker[Integer]) -> Unit
   return ()
 end function
-function use(minimum: Integer, shrinker: Property.Shrinker[Integer{{x | minimum <= x}}]) -> Unit
+function use(minimum: Integer, shrinker: Property.Shrinker[refinement(x: Integer) where minimum <= x]) -> Unit
   return old(shrinker: shrinker)
 end function
 "#
@@ -771,8 +771,8 @@ fn refine_shrinker_skips_failing_candidates() {
         "import Benitoite.Unofficial.Refinement\n{}\n{}",
         script(
             r#"
-  bind start: Integer{x | 0 <= x} <- 8
-  bind shrinker: Property.Shrinker[Integer{x | 0 <= x}] <- Property.refineShrinker(base: Property.Shrinker(candidates: lambda(value: Integer)
+  bind start: refinement(x: Integer) where 0 <= x <- 8
+  bind shrinker: Property.Shrinker[refinement(x: Integer) where 0 <= x] <- Property.refineShrinker(base: Property.Shrinker(candidates: lambda(value: Integer)
     return Property.ShrinkStep.Skip(lambda()
       return Property.ShrinkStep.Yield(-1, lambda()
         return Property.ShrinkStep.Yield(4, lambda() return Property.ShrinkStep.Done end lambda)
@@ -795,7 +795,7 @@ fn refine_shrinker_skips_failing_candidates() {
       case _ -> false
     end match
   end lambda), message: "rejected candidate consumes work without a property trial")
-  bind endless: Property.Shrinker[Integer{x | 0 <= x}] <- Property.refineShrinker(base: Property.Shrinker(candidates: lambda(value: Integer) return rejectedForever() end lambda), narrow: narrowNonnegative, widen: widenNonnegative)
+  bind endless: Property.Shrinker[refinement(x: Integer) where 0 <= x] <- Property.refineShrinker(base: Property.Shrinker(candidates: lambda(value: Integer) return rejectedForever() end lambda), narrow: narrowNonnegative, widen: widenNonnegative)
   return expect(condition: match Property.check(config: Property.Config(..config, maxShrinkWork: 7), gen: Property.constant(start), shrinker: endless, property: nonnegativeProperty) with
     case Result.Error(Property.CheckFailure.Falsified(failure)) ->
       Property.Counterexample.shrinkWork(failure) = 7 and Property.Counterexample.shrinks(failure) = 0
@@ -805,19 +805,19 @@ fn refine_shrinker_skips_failing_candidates() {
 "#,
         ),
         r#"
-function narrowNonnegative(value: Integer) -> Result[Integer{x | 0 <= x}, Refinement.CheckError]
+function narrowNonnegative(value: Integer) -> Result[refinement(x: Integer) where 0 <= x, Refinement.CheckError]
   return Refinement.check(value: value)
 end function
-function widenNonnegative(value: Integer{x | 0 <= x}) -> Integer
+function widenNonnegative(value: refinement(x: Integer) where 0 <= x) -> Integer
   return value
 end function
-function nonnegativeProperty(value: Integer{x | 0 <= x}) -> Result[Unit, String]
+function nonnegativeProperty(value: refinement(x: Integer) where 0 <= x) -> Result[Unit, String]
   if value < 0 then
     return Result.Error(Integer.toString(1 div 0))
   end if
   return if value = 8 then Result.Error("original") else Result.Ok(()) end if
 end function
-function refinedTrace(steps: Property.ShrinkStep[Integer{x | 0 <= x}]) -> String
+function refinedTrace(steps: Property.ShrinkStep[refinement(x: Integer) where 0 <= x]) -> String
   return match steps with
     case Property.ShrinkStep.Done -> "D"
     case Property.ShrinkStep.Skip(next) -> "S;" + refinedTrace(next())
@@ -838,18 +838,18 @@ fn bounded_shrinkers_keep_refinements() {
         "import Benitoite.Unofficial.Refinement\n{}\n{}",
         script(
             r#"
-  bind positive: Integer{x | 3 <= x and x <= 12} <- 12
-  bind negative: Integer{x | -12 <= x and x <= -3} <- -12
+  bind positive: refinement(x: Integer) where 3 <= x and x <= 12 <- 12
+  bind negative: refinement(x: Integer) where -12 <= x and x <= -3 <- -12
   bind integers <- Property.refineShrinker(base: Property.shrinkInteger(), narrow: narrowPositive, widen: widenPositive)
   bind negatives <- Property.refineShrinker(base: Property.shrinkInteger(), narrow: narrowNegative, widen: widenNegative)
   bind positiveValues <- collect(steps: Property.Shrinker.candidates(integers)(positive), acc: [])
   bind negativeValues <- collect(steps: Property.Shrinker.candidates(negatives)(negative), acc: [])
   try expect(condition: positiveValues = [6, 3] and negativeValues = [-6, -3], message: "zero rejected and signed endpoints retained")
-  bind listStart: List[Integer]{xs | 2 <= List.length(xs) and List.length(xs) <= 3} <- [8, 4, 2]
+  bind listStart: refinement(xs: List[Integer]) where 2 <= List.length(xs) and List.length(xs) <= 3 <- [8, 4, 2]
   bind lists <- Property.refineShrinker(base: Property.shrinkList(Property.shrinkInteger()), narrow: narrowList, widen: widenList)
   bind listValues <- collect(steps: Property.Shrinker.candidates(lists)(listStart), acc: [])
   try expect(condition: not List.isEmpty(listValues) and List.all(xs: listValues, p: lambda(value) return 2 <= List.length(value) and List.length(value) <= 3 end lambda), message: "every list candidate keeps length bounds")
-  bind textStart: String{s | 2 <= String.characterCount(s) and String.characterCount(s) <= 3} <- "é😀a"
+  bind textStart: refinement(s: String) where 2 <= String.characterCount(s) and String.characterCount(s) <= 3 <- "é😀a"
   bind texts <- Property.refineShrinker(base: Property.shrinkString(), narrow: narrowText, widen: widenText)
   bind textValues <- collect(steps: Property.Shrinker.candidates(texts)(textStart), acc: [])
   try expect(condition: not List.isEmpty(textValues) and List.all(xs: textValues, p: lambda(value) return 2 <= String.characterCount(value) and String.characterCount(value) <= 3 end lambda), message: "every Unicode candidate keeps character bounds")
@@ -862,31 +862,31 @@ fn bounded_shrinkers_keep_refinements() {
 "#,
         ),
         r#"
-function positiveProperty(value: Integer{x | 3 <= x and x <= 12}) -> Result[Unit, String]
+function positiveProperty(value: refinement(x: Integer) where 3 <= x and x <= 12) -> Result[Unit, String]
   return Result.Error("original")
 end function
-function narrowPositive(value: Integer) -> Result[Integer{x | 3 <= x and x <= 12}, Refinement.CheckError]
+function narrowPositive(value: Integer) -> Result[refinement(x: Integer) where 3 <= x and x <= 12, Refinement.CheckError]
   return Refinement.check(value: value)
 end function
-function widenPositive(value: Integer{x | 3 <= x and x <= 12}) -> Integer
+function widenPositive(value: refinement(x: Integer) where 3 <= x and x <= 12) -> Integer
   return value
 end function
-function narrowNegative(value: Integer) -> Result[Integer{x | -12 <= x and x <= -3}, Refinement.CheckError]
+function narrowNegative(value: Integer) -> Result[refinement(x: Integer) where -12 <= x and x <= -3, Refinement.CheckError]
   return Refinement.check(value: value)
 end function
-function widenNegative(value: Integer{x | -12 <= x and x <= -3}) -> Integer
+function widenNegative(value: refinement(x: Integer) where -12 <= x and x <= -3) -> Integer
   return value
 end function
-function narrowList(value: List[Integer]) -> Result[List[Integer]{xs | 2 <= List.length(xs) and List.length(xs) <= 3}, Refinement.CheckError]
+function narrowList(value: List[Integer]) -> Result[refinement(xs: List[Integer]) where 2 <= List.length(xs) and List.length(xs) <= 3, Refinement.CheckError]
   return Refinement.check(value: value)
 end function
-function widenList(value: List[Integer]{xs | 2 <= List.length(xs) and List.length(xs) <= 3}) -> List[Integer]
+function widenList(value: refinement(xs: List[Integer]) where 2 <= List.length(xs) and List.length(xs) <= 3) -> List[Integer]
   return value
 end function
-function narrowText(value: String) -> Result[String{s | 2 <= String.characterCount(s) and String.characterCount(s) <= 3}, Refinement.CheckError]
+function narrowText(value: String) -> Result[refinement(s: String) where 2 <= String.characterCount(s) and String.characterCount(s) <= 3, Refinement.CheckError]
   return Refinement.check(value: value)
 end function
-function widenText(value: String{s | 2 <= String.characterCount(s) and String.characterCount(s) <= 3}) -> String
+function widenText(value: refinement(s: String) where 2 <= String.characterCount(s) and String.characterCount(s) <= 3) -> String
   return value
 end function
 "#,
@@ -927,7 +927,7 @@ record Span
   low: Integer
   high: Integer
 end record
-type Window = Span{s | Span.low(s) <= Span.high(s)}
+type Window = refinement(s: Span) where Span.low(s) <= Span.high(s)
 function narrowWindow(value: Span) -> Result[Window, Refinement.CheckError]
   return Refinement.check(value: value)
 end function

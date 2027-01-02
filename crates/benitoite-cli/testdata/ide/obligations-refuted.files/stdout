@@ -1,0 +1,7 @@
+Lib/Sale.bnt:4:31  refuted  argument `price` of `withTax`
+  requires: 0 <= v
+  known:    v = price - cut, 2 that refer to call arguments or unnamed values
+  counterexample: v = -1, price = -9223372036854775808, cut = -9223372036854775807
+Lib/Sale.bnt:4:50  proved  argument `rate` of `withTax`
+  requires: 0 <= r and r <= 100
+  known:    r = 10, 2 that refer to call arguments or unnamed values

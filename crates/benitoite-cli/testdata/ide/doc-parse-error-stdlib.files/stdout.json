@@ -1,0 +1,110 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0201",
+      "helps": [],
+      "kind": "check",
+      "message": "expected an expression, found `function`",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 19,
+          "line": 24,
+          "offset": 550
+        },
+        "file": "main.bnt",
+        "label": "unexpected `function`",
+        "start": {
+          "column": 11,
+          "line": 24,
+          "offset": 542
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    },
+    {
+      "code": "E0201",
+      "helps": [],
+      "kind": "check",
+      "message": "expected a declaration, found `return`",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 9,
+          "line": 27,
+          "offset": 651
+        },
+        "file": "main.bnt",
+        "label": "unexpected `return`",
+        "start": {
+          "column": 3,
+          "line": 27,
+          "offset": 645
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideDoc",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "members": null,
+      "module": null,
+      "query": "List.map",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Returns the list of `f` applied to each element.",
+        "effects": null,
+        "file": "Benitoite/List.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 20,
+            "line": 70,
+            "offset": 2877
+          },
+          "file": "Benitoite/List.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 70,
+            "offset": 2874
+          }
+        },
+        "module": "Benitoite.List",
+        "name": "map",
+        "opaque": false,
+        "position": "Benitoite/List.bnt:70:17",
+        "qualifiedName": "Benitoite.List.map",
+        "signature": "public function map[T, U, effect E](xs: List[T], f: function(value: T) -> U uses E) -> refinement(r: List[U]) where List.length(r) = List.length(xs) uses E",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "parse",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "parse"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

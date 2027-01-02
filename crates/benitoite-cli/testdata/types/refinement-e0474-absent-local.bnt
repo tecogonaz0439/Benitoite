@@ -1,11 +1,11 @@
 function main() -> Unit
   bind h <- if true then
     bind n <- 5
-    lambda(x: Integer{v | n < v}) -> Unit
+    lambda(x: refinement(v: Integer) where n < v) -> Unit
       ()
     end lambda
   else
-    lambda(x: Integer{v | 0 < v}) -> Unit
+    lambda(x: refinement(v: Integer) where 0 < v) -> Unit
       ()
     end lambda
   end if

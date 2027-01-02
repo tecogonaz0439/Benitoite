@@ -1,0 +1,200 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0401",
+      "helps": [
+        {
+          "edits": [],
+          "message": "convert the value with `Integer.toString`, or use string interpolation such as `\"${x}\"`"
+        }
+      ],
+      "kind": "check",
+      "message": "mismatched types",
+      "notes": [
+        "both operands of `+` must have the same type"
+      ],
+      "primary": {
+        "end": {
+          "column": 20,
+          "line": 6,
+          "offset": 139
+        },
+        "file": "tools/report.bnt",
+        "label": "expected `Integer`, found `String`",
+        "start": {
+          "column": 17,
+          "line": 6,
+          "offset": 136
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideEffects",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declared": {
+        "bounds": [
+          {
+            "name": "Console.Write",
+            "scope": {
+              "kind": "all"
+            }
+          }
+        ],
+        "expanded": [
+          "Console.Write"
+        ],
+        "fileUses": []
+      },
+      "effects": [
+        {
+          "effect": "Console.Write",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": "Greets.",
+                "effects": [
+                  "Console.Write"
+                ],
+                "file": "Lib/Shared.bnt",
+                "kind": "function",
+                "location": {
+                  "end": {
+                    "column": 22,
+                    "line": 4,
+                    "offset": 73
+                  },
+                  "file": "Lib/Shared.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 17,
+                    "line": 4,
+                    "offset": 68
+                  }
+                },
+                "module": "Lib.Shared",
+                "name": "greet",
+                "opaque": false,
+                "position": "Lib/Shared.bnt:4:17",
+                "qualifiedName": "Lib.Shared.greet",
+                "signature": "public function greet() -> Unit uses Console.Write",
+                "visibility": "public"
+              },
+              "children": null,
+              "handledBy": null,
+              "kind": "call",
+              "location": {
+                "end": {
+                  "column": 17,
+                  "line": 5,
+                  "offset": 119
+                },
+                "file": "tools/report.bnt",
+                "label": "",
+                "start": {
+                  "column": 3,
+                  "line": 5,
+                  "offset": 105
+                }
+              },
+              "position": "tools/report.bnt:5:3"
+            }
+          ]
+        }
+      ],
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [
+          "Console.Write"
+        ],
+        "file": "tools/report.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 16,
+            "line": 4,
+            "offset": 73
+          },
+          "file": "tools/report.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 4,
+            "offset": 67
+          }
+        },
+        "module": null,
+        "name": "report",
+        "opaque": false,
+        "position": "tools/report.bnt:4:10",
+        "qualifiedName": "report",
+        "signature": "function report() -> Unit uses Console.Write",
+        "visibility": "private"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "tools/report.bnt:4:10",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [
+        "Console.Write"
+      ],
+      "file": "tools/report.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 16,
+          "line": 4,
+          "offset": 73
+        },
+        "file": "tools/report.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 4,
+          "offset": 67
+        }
+      },
+      "module": null,
+      "name": "report",
+      "opaque": false,
+      "position": "tools/report.bnt:4:10",
+      "qualifiedName": "report",
+      "signature": "function report() -> Unit uses Console.Write",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tools/report.bnt",
+        "stage": "typecheck"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

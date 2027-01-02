@@ -36,7 +36,7 @@ The grammar is written in the following notation:
 
 Rules written without `...` in those sections replace the rule of the same name. The complete grammar is collected in "Full first-release grammar" below.
 
-`LowerIdent` and `UpperIdent` exclude the 35 keywords of [Lexical structure](01-01-lexical.md). `die` is a keyword and can be used only as the failure action of `try`; it cannot be used as a name or standalone expression. `fn`, `pub`, `impl`, and `mut` are ordinary identifiers and cannot be used as abbreviations for declaration or lambda keywords.
+`LowerIdent` and `UpperIdent` exclude the 37 keywords of [Lexical structure](01-01-lexical.md). `die` is a keyword and can be used only as the failure action of `try`; it cannot be used as a name or standalone expression. `fn`, `pub`, `impl`, and `mut` are ordinary identifiers and cannot be used as abbreviations for declaration or lambda keywords.
 
 List-like constructs use the following two helper rules. Elements inside parentheses or square brackets are comma-separated and allow a trailing comma. Elements inside blocks (statements, constructors in type declarations, record fields, and so on) are separated by line breaks.
 
@@ -69,13 +69,14 @@ ValueParams = "(" CommaList(Param) ")" .
 Variant     = UpperIdent [ "(" CommaList(Type) ")" ] .
 
 (* Types *)
-Type        = ( UpperIdent [ TypeArgs ] [ TypeValueArgs ] | OtherType ) [ Refinement ] .
+Type        = UpperIdent [ TypeArgs ] [ TypeValueArgs ] | OtherType | RefinedType .
 TypeArgs    = "[" Type { "," Type } [ "," ] "]" .
 OtherType   = "function" "(" CommaList(NamedType) ")" "->" Type [ Uses ]
             | "(" Type ")" .
 TypeValueArgs = "(" CommaList(TypeValueArg) ")" .
 TypeValueArg  = [ LowerIdent ":" ] Expr .
-Refinement    = "{" LowerIdent "|" Expr "}" .
+RefinedType = "refinement" "(" LowerIdent ":" Type ")" "where" Expr [ "end" "refinement" ] .
+              (* "where" is the lowercase identifier where; "Refinement types" specifies where Expr ends *)
 
 (* Statement sequences and statements *)
 Body        = LineList(Stmt) .
@@ -116,7 +117,7 @@ Arm         = "case" Pattern "->" ArmBody .
 ArmBody     = Stmt { NL Stmt } .
 Lambda      = LambdaHeader ( Body "end" "lambda" | ShortBody ) .
 LambdaHeader = "lambda" "(" CommaList(LambdaParam) ")" [ "->" LambdaResult [ Uses ] ] .
-LambdaResult = ( UpperIdent [ TypeArgs ] | OtherType ) [ Refinement ] .
+LambdaResult = UpperIdent [ TypeArgs ] | OtherType | RefinedType .
 ShortBody   = Stmt . (* Keep the entire lambda on one physical line, leaving outer delimiters *)
 LambdaParam = LowerIdent [ ":" Type ] .
 
@@ -131,7 +132,7 @@ Pattern     = "_"
             | UpperIdent [ "." UpperIdent ] [ "(" CommaList(Pattern) ")" ] .
 ```
 
-Value arguments follow the bracketed type arguments, or the type name if it has no type arguments. As in calls, positional and named arguments must not be mixed, and two or more arguments must all be named. A partial-application placeholder `_` is not allowed as a direct value argument. A refinement binder is a lowercase identifier. The predicate has the syntax of `Expr`. The [Type system](01-06-type-system.md) specifies which predicates are allowed.
+Value arguments follow the bracketed type arguments, or the type name if it has no type arguments. As in calls, positional and named arguments must not be mixed, and two or more arguments must all be named. A partial-application placeholder `_` is not allowed as a direct value argument. A refinement binder is a lowercase identifier. The predicate has the syntax of `Expr`. The [Type system](01-06-type-system.md) specifies which predicates are allowed. The long and short forms of a refinement type and where its predicate ends are specified in "Refinement types" below.
 
 Each `UpperIdent` in `Uses` is either an effect name or an effect variable declared with `effect` in the function's type parameter list. Effect names are specified in [Effects](01-07-effects.md). Type parameters of type declarations cannot carry `effect`. Rules for effect variables are specified in [Type system](01-06-type-system.md).
 
@@ -321,6 +322,42 @@ A lowercase identifier in a pattern binds a new variable, and an uppercase ident
 
 [Decision] Function declarations, built-ins, lambdas, local function values, type class methods, effect operations, and external functions match arguments by the names of their function types. Direct construction and patterns of data constructors are positional; naming arguments in direct construction is E0456. Record construction, update, and patterns follow field rules, and `..base` cannot be used to spread function arguments. Attributes, handler-clause parameter bindings, and `resume` use their own dedicated syntax.
 
+### Refinement types
+
+[Decision] A refinement type is written `refinement(x: T) where p` (`RefinedType` in "Grammar"). `refinement` is a keyword. `where` is not a keyword: it has this meaning only after the head `refinement(x: T)` and can be used as a name elsewhere ("Keywords" in [Lexical structure](01-01-lexical.md)). The base `T` can be any type, including a refinement type and a function type; a function type needs no parentheses as the base. The binder, the predicate, and the positions where a refinement type can be written are specified in "Refinement types" in [Type system](01-06-type-system.md).
+
+[Decision] A refinement type has a long form and a short form, distinguished by the line on which the predicate starts.
+
+- Long form: `where` ends its line, the predicate starts on the next line, and `end refinement` closes the type. Line breaks inside the predicate do not separate statements ("Line breaks as separators" in [Lexical structure](01-01-lexical.md)). A long form without `end refinement` is E0214.
+- Short form: the predicate starts on the line of `where` and ends at the end of that physical line. `end refinement` on the same line also closes it. The predicate also ends before a token that cannot continue an expression, such as `,`, `)`, `]`, `<-`, `uses`, and `return`. Continuing a short-form predicate on the next line, or closing it with `end refinement` at the start of the next line, is E0264, with a suggestion to use the long form.
+
+```text
+type Percent = refinement(p: Integer) where 0 <= p and p <= 100
+
+type Window[T](n: Integer) = refinement(xs: List[T]) where
+  List.length(xs) = n
+    and 0 < n
+end refinement
+
+function clamp(x: refinement(v: Integer) where 0 <= v, limit: Integer) -> refinement(r: Integer) where r <= limit
+  bind y: refinement(z: Integer) where z <= x <- x
+  if y <= limit then
+    return y
+  end if
+  return limit
+end function
+```
+
+In the last example, the predicate of the parameter `x` ends before `,`, and the predicate in the binding ends before `<-`. The predicate of the return type ends at the end of the line. A refinement type can also be enclosed in parentheses, as in `(refinement(x: T) where p)`, which ends the predicate at `)` ("Grammar" above). A base can itself be a refinement type, as in `refinement(k: refinement(m: Integer) where m < 10) where 0 < k`, a type argument can be one, as in `refinement(xs: List[refinement(a: Integer) where 0 < a]) where 0 < List.length(xs)`, and a function type can be the base without parentheses, as in `refinement(f: function(x: Integer) -> Integer) where true`.
+
+[Decision] The ends of a short-form predicate in the result type of a lambda and before `=` in a constant declaration are specified in "Lambdas" and "Constants (first release)" in this chapter.
+
+[Decision] The following forms from other languages or earlier versions are rejected, and the diagnostic shows the Benitoite form:
+
+- A refinement in braces after a type, such as `Integer{x | 0 < x}`, is E0263, reported once for the whole braces. A `{` after a type is read as a refinement only when a value starts right after it on the same line and a `|` or a comparison operator appears outside parentheses before the closing `}`; a brace block such as `function main() -> Unit { () }` is E0212 ("Blocks and statements" above). After a result type (the type after `->`), a `{` written after a space is also the brace of a body in other languages, so only a `|` makes it a refinement: `function f(x: Integer) -> Boolean { x > 0 }` is E0212, while `-> Integer{x > 0}` and `-> Integer {r | 0 < r}` are E0263.
+- `where` after a type without `refinement`, such as `Integer where 0 < x`, is E0266. Constraints of type parameters, such as `T where T: Show`, are written in the brackets of the type parameters ("Type classes (first release)" below).
+- A range shorthand in a predicate, such as `x in 0..10`, is E0201, with a suggestion to join comparisons with `and`, as in `0 <= x and x < 10`.
+
 ### Lambdas
 
 [Decision] A lambda (anonymous function) writes `lambda` followed by a parameter list and body. The delimited form closes with `end lambda`. The short form can omit the closing delimiter when the entire lambda fits on a single physical line and the body is a single statement. `function` is used for function declarations and function types. Unlike function declarations, parameter types and return types can be omitted and are inferred when omitted. Return types follow `->` as in function declarations. `uses` can be written only after an explicit return type; if `uses` is omitted, effects are inferred from the body ([Type system](01-06-type-system.md)). The body returns a value with `return` just as in function declarations.
@@ -355,6 +392,18 @@ The two-line form that writes the body on the header line and puts `end lambda` 
 [Decision] The single-line condition of the short form applies from the start of `lambda` to the end of the body's last token. It counts LF and CRLF, line breaks inside strings, comments, interpolations, and type annotations, and line breaks discarded as whitespace. A trailing line comment and the line break after it lie outside the body. The body expression parses with ordinary precedence, consuming inner calls, lists, types, and blocks while leaving outer commas, closing brackets, branch boundaries, block boundaries, end-of-line, and EOF untouched. In `lambda(x) return x + 1 |> increment`, the pipe belongs to the body. Calling a lambda directly is written `(lambda(x) return x + 1)(3)`. A single-line closed `if` or single-branch `match` can also be written as a single expression; a multi-branch `match` still requires line breaks between branches.
 
 Short lambdas are type-checked as ordinary statements. No implicit return is added; `return` and `try` targets, end-of-body `Unit` handling, and restrictions on `resume`, guards, and `lazy` are preserved. A separate line following a valid short lambda is an outer statement. To add another statement to the body, first move the body start to the next line and add `end lambda`. A short-form candidate crossing a line break is E0254, and juxtaposing two statements on the same line produces the usual statement-separation diagnostic.
+
+[Decision] When the result type of a lambda ends with a short-form refinement type ("Refinement types" above), its predicate ends at `uses`, `return`, the end of the line, or `end refinement` on the same line. When a token that is not an operator follows a complete expression of the predicate on the same line, the predicate ends before that token, and the refinement type is E0265. When `uses`, `return`, or `end refinement` appears later on the same line, however, the predicate extends up to it, and a call written with a space before `(` is part of the predicate. To start a short body right after such a result type, begin it with `return`, or enclose the type in parentheses or close it with `end refinement`.
+
+```text
+bind keep <- lambda(x: refinement(v: Integer) where 0 < v) -> refinement(r: Integer) where 0 < r return x
+bind nonNegative <- lambda(x: Integer) -> refinement(r: Integer) where 0 <= r
+  if x < 0 then
+    return 0
+  end if
+  return x
+end lambda
+```
 
 [Decision] In direct nesting where either the outer or inner lambda is short, the entire inner lambda must be enclosed in parentheses. Direct nesting means an outer expression statement's `return`, operator, or similar contains a bare lambda without an independent delimiter such as parentheses, call arguments, or a binding statement separating them. Bare nesting is allowed when both lambdas are delimited. Violations are E0256 with a suggestion to parenthesize the inner lambda. Rationale: To make unambiguous by parentheses which lambda a closing delimiter belongs to.
 
@@ -454,9 +503,9 @@ Visibility  = "public" [ "(" "package" ")" ] .
 TopItem     = ImportDecl | [ Visibility ] ( FnDecl | DataDecl | AliasDecl ) .
 ImportDecl  = "import" UpperIdent { "." UpperIdent } [ "as" UpperIdent ] .
 
-Type        = ( NamedTypeBase | OtherType ) [ Refinement ] .
+Type        = NamedTypeBase | OtherType | RefinedType .
 NamedTypeBase = QualUpper ( ScopeArgs | [ TypeArgs ] [ TypeValueArgs ] ) .
-LambdaResult = ( QualUpper [ TypeArgs | ScopeArgs ] | OtherType ) [ Refinement ] .
+LambdaResult = QualUpper [ TypeArgs | ScopeArgs ] | OtherType | RefinedType .
 ScopeArgs   = "[" ScopeArg { "," ScopeArg } [ "," ] "]" .
 ScopeArg    = UpperIdent | StringLit | EndpointArg .
 QualUpper   = UpperIdent { "." UpperIdent } .
@@ -894,6 +943,13 @@ const statusNames: Map[Integer, String] = Map.fromList([Pair(200, "OK"), Pair(40
 ```
 
 - Type annotations cannot be omitted. Constants take no type parameters.
+- When the type ends with a short-form refinement type ("Refinement types" above), `=` and the value cannot follow it directly. In `const limit: refinement(v: Integer) where 0 < v = 10`, the predicate could also read `=` and the value, so this form is E0265. Enclose the type in parentheses, or close it with `end refinement`. Inside a predicate closed with `end refinement` or ended by `uses`, `=` is an equality comparison.
+
+```text
+const limit: (refinement(v: Integer) where 0 < v) = 10
+const answer: refinement(v: Integer) where v = 42 end refinement = 42
+```
+
 - The expression on the right of `=` must be a constant expression. Allowed in constant expressions are: literals of basic types (including `Decimal`), names of other constants, constructor applications, record construction, list literals, `Pair` and `Triple` construction, basic-type operators (arithmetic, comparison, logical, `div`, `mod`), string interpolation embedding only constant expressions, and calls to `Map.fromList`, `Set.fromList`, `Map.empty()`, and `Set.empty()` (with constant-expression arguments only). Other function calls, lambdas, `if`, `match`, `block`, `lazy`, `with`, `handle`, and `try` cannot appear. Writing a non-constant expression is an error, and the diagnostic suggests writing a zero-argument function instead.
 - Duplicate keys in a constant expression's `Map.fromList` argument or duplicate elements in `Set.fromList` are errors. There is no literal syntax for `Map` or `Set`.
 - Constants are referenced by name. Calling a constant as a function (`maxRetries()`) is a type error, and the diagnostic suggests removing the parentheses.
@@ -914,10 +970,11 @@ ValueParams = "(" CommaList(Param) ")" .
 ```text
 type UserId = Integer
 type Validator[T] = function(value: T) -> Result[T, String]
-type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}
+type Bounded(n: Integer) = refinement(i: Integer) where 0 <= i and i < n
 ```
 
 - `type` is used only for type aliases; algebraic data types are declared with `data`. Listing constructors after `type Name` without `=` (`type Shape ... end type`) is a syntax error, and the diagnostic suggests `data`.
+- The right-hand side can be a refinement type in either form ("Refinement types" above). A short-form predicate ends at the end of the line, so write a predicate spanning lines in the long form.
 - An alias can be used only in type positions; qualifying constructors or functions through an alias (`UserId.toString`) is not allowed.
 - Alias typing rules (prohibition of recursion, type parameters, visibility) are specified in "Type aliases (first release)" in [Type system](01-06-type-system.md).
 - When an LLM writes syntax from another language (Haskell/OCaml `type T = A | B`, Elm `type alias`, Kotlin/Swift `typealias`), diagnostics suggest the Benitoite syntax. Because `|` in `type T = A | B` is a rejected symbol ("Operators and delimiters" in [Lexical structure](01-01-lexical.md)), the diagnostic shows listing constructors one per line in a `data` declaration.
@@ -1039,13 +1096,14 @@ EffectDecl  = "effect" UpperIdent LineList(OpSig) "end" "effect" .
 OpSig       = "function" LowerIdent [ FnTypeParams ] "(" CommaList(Param) ")" "->" Type .
 
 (* Types *)
-Type        = ( NamedTypeBase | OtherType ) [ Refinement ] .
+Type        = NamedTypeBase | OtherType | RefinedType .
 NamedTypeBase = QualUpper ( ScopeArgs | [ TypeArgs ] [ TypeValueArgs ] ) .
 OtherType   = "function" "(" CommaList(NamedType) ")" "->" Type [ Uses ]
             | "(" Type ")" .
 TypeValueArgs = "(" CommaList(TypeValueArg) ")" .
 TypeValueArg  = [ LowerIdent ":" ] Expr .
-Refinement    = "{" LowerIdent "|" Expr "}" .
+RefinedType = "refinement" "(" LowerIdent ":" Type ")" "where" Expr [ "end" "refinement" ] .
+              (* "where" is the lowercase identifier where; "Refinement types" specifies where Expr ends *)
 ScopeArgs   = "[" ScopeArg { "," ScopeArg } [ "," ] "]" .
 ScopeArg    = UpperIdent | StringLit | EndpointArg .
 QualUpper   = UpperIdent { "." UpperIdent } .
@@ -1107,7 +1165,7 @@ Arm         = "case" Pattern { "," Pattern } [ "if" Expr ] "->" ArmBody .
 ArmBody     = Stmt { NL Stmt } .
 Lambda      = LambdaHeader ( Body "end" "lambda" | ShortBody ) .
 LambdaHeader = "lambda" "(" CommaList(LambdaParam) ")" [ "->" LambdaResult [ Uses ] ] .
-LambdaResult = ( QualUpper [ TypeArgs | ScopeArgs ] | OtherType ) [ Refinement ] .
+LambdaResult = QualUpper [ TypeArgs | ScopeArgs ] | OtherType | RefinedType .
 ShortBody   = Stmt . (* Keep the entire lambda on one physical line, leaving outer delimiters *)
 LambdaParam = LowerIdent [ ":" Type ] .
 WithExpr    = "with" WithBind { "," WithBind } "do" Body "end" "with" .
@@ -1156,6 +1214,7 @@ Rules not determined by this grammar alone are listed below; each either rejects
 | `uses` and effect variables on operation declarations, valid positions for `resume`, duplicate operation clauses, and effect/operation name collisions | "Effect declarations and handlers (first release)" in this chapter |
 | Attribute names, allowed target declarations, per-attribute arguments, and duplicate attributes | "Attributes (first release)" in this chapter |
 | Restricting constant right-hand sides to constant expressions | "Constants (first release)" in this chapter |
+| Where the predicate of a refinement type ends (long and short forms, lambda result types, and before `=` of a constant) | "Refinement types", "Lambdas", and "Constants (first release)" in this chapter |
 | Valid positions for documentation comments | "Documentation comments (first release)" in this chapter |
 | Requiring at least one field in a record declaration (syntax error) | "Records (first release)" in this chapter |
 | Parsing guard `if`, binding variables in alternatives, matching range endpoint kinds, and `..` count in list patterns | "Pattern extensions (first release)" in this chapter, [Algebraic data types and pattern matching](01-05-data-types.md) |

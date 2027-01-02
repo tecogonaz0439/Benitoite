@@ -1,0 +1,26 @@
+/// A word.
+public record Word
+  text: String
+end record
+
+/// A hidden token.
+@opaque
+public data Token
+  Token(String)
+end data
+
+/// A hidden key.
+@opaque
+public record Key
+  id: Integer
+end record
+
+/// Counts the letters of a word.
+public function letters(word: Word) -> Integer
+  return String.byteLength(Word.text(word))
+end function
+
+/// Reads a token.
+public function token(text: String) -> Token
+  return Token(text)
+end function

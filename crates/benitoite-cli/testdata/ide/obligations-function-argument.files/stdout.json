@@ -1,0 +1,159 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0474",
+      "helps": [
+        {
+          "edits": [],
+          "message": "check the value at runtime with `Refinement.check` and handle the failure"
+        },
+        {
+          "edits": [],
+          "message": "state the needed fact in an annotation where the value is bound"
+        }
+      ],
+      "kind": "check",
+      "message": "the refinement condition is not satisfied",
+      "notes": [
+        "the destination requires `0 <= v`",
+        "required by argument `price` of `withTax`",
+        "known facts: `v = price - cut`, 2 that refer to call arguments or unnamed values",
+        "counterexample: v = -1, price = -9223372036854775808, cut = -9223372036854775807"
+      ],
+      "primary": {
+        "end": {
+          "column": 42,
+          "line": 4,
+          "offset": 118
+        },
+        "file": "Lib/Sale.bnt",
+        "label": "",
+        "start": {
+          "column": 31,
+          "line": 4,
+          "offset": 107
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideObligations",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 2,
+    "truncated": false
+  },
+  "results": [
+    {
+      "counterexample": null,
+      "enclosing": "Lib.Sale.useApply",
+      "kind": "argument",
+      "known": [
+        "1 that refer to call arguments or unnamed values"
+      ],
+      "location": {
+        "end": {
+          "column": 27,
+          "line": 16,
+          "offset": 523
+        },
+        "file": "Lib/Sale.bnt",
+        "label": "",
+        "start": {
+          "column": 19,
+          "line": 16,
+          "offset": 515
+        }
+      },
+      "position": "Lib/Sale.bnt:16:19",
+      "requires": "function(x: refinement(v: Integer) where 1 <= v) -> refinement(r: Integer) where 0 <= r",
+      "variants": [],
+      "verdict": "proved"
+    },
+    {
+      "counterexample": null,
+      "enclosing": "Lib.Sale.useApply",
+      "kind": "argument",
+      "known": [
+        "v = 3",
+        "1 that refer to call arguments or unnamed values"
+      ],
+      "location": {
+        "end": {
+          "column": 33,
+          "line": 16,
+          "offset": 529
+        },
+        "file": "Lib/Sale.bnt",
+        "label": "",
+        "start": {
+          "column": 32,
+          "line": 16,
+          "offset": 528
+        }
+      },
+      "position": "Lib/Sale.bnt:16:32",
+      "requires": "1 <= v",
+      "variants": [],
+      "verdict": "proved"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "Lib.Sale.useApply",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [],
+      "file": "Lib/Sale.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 15,
+          "offset": 483
+        },
+        "file": "Lib/Sale.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 15,
+          "offset": 475
+        }
+      },
+      "module": "Lib.Sale",
+      "name": "useApply",
+      "opaque": false,
+      "position": "Lib/Sale.bnt:15:10",
+      "qualifiedName": "Lib.Sale.useApply",
+      "signature": "function useApply() -> Integer",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "typecheck"
+      },
+      {
+        "path": "tools/tight.bnt",
+        "stage": "parse"
+      },
+      {
+        "path": null,
+        "stage": "typecheck"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

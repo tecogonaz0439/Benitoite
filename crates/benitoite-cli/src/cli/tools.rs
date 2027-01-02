@@ -1,6 +1,6 @@
 //! CLI の補助のコマンド（設計書 06-01「Subcommand behavior」）。
 
-//! `test`・`fmt`・`skill`・`package` と `--licenses` の入口。
+//! `test`・`fmt`・`skill`・`package`・`ide` と `--licenses` の入口。
 
 use std::ffi::OsString;
 
@@ -55,6 +55,9 @@ pub fn run_tool(tool: ToolCommand, args: Vec<OsString>, env: CliEnv) -> u8 {
         ToolCommand::Skill => run_body(skill::text::STAGE_SKILL, DiagFormat::Text, env, |env| {
             skill::run_skill_cli(args, env)
         }),
+        ToolCommand::Ide => run_body(ide::text::STAGE_IDE, DiagFormat::Text, env, |env| {
+            ide::run_ide_cli(args, env)
+        }),
     }
 }
 
@@ -91,6 +94,7 @@ pub fn print_licenses(env: &CliEnv) -> u8 {
 pub mod args;
 pub mod doc_examples;
 pub mod formatter;
+pub mod ide;
 
 pub mod test_runner;
 

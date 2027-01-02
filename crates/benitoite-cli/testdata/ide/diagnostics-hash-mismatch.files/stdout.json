@@ -1,0 +1,78 @@
+{
+  "complete": false,
+  "diagnostics": [],
+  "kind": "ideDiagnostics",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "code": "E0919",
+      "entries": [
+        null,
+        "main.bnt"
+      ],
+      "fileKey": "package.bnt",
+      "helps": [],
+      "kind": "check",
+      "message": "the contents of the dependency `Textkit` do not match its `hash`",
+      "notes": [
+        "expected: sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "computed: sha256:3fe610a9df2522ade8b7cc55014db713edbd745aa4cb8974b350285ccfe8b865",
+        "package: `Textkit`",
+        "if the change is intended, write the computed hash",
+        "`ide` did not read the module files of the workspace (2 files)"
+      ],
+      "primary": {
+        "end": {
+          "column": 81,
+          "line": 3,
+          "offset": 121
+        },
+        "file": "package.bnt",
+        "label": "",
+        "start": {
+          "column": 8,
+          "line": 3,
+          "offset": 48
+        }
+      },
+      "relocatedFrom": null,
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "parse",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "parse"
+      },
+      {
+        "path": null,
+        "stage": "parse"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": [
+      {
+        "path": "Lib/A.bnt",
+        "reason": "dependencyHashMismatch"
+      },
+      {
+        "path": "Lib/B.bnt",
+        "reason": "dependencyHashMismatch"
+      }
+    ]
+  }
+}

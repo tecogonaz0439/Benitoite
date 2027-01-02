@@ -9,6 +9,8 @@
 //! （設計書 07-03「Background」）。
 // テストの失敗は panic で表す（AGENTS.md「実装の規約」の「`#[allow]` を書いてよい箇所」）。
 
+#[path = "cli_process/body_resolution.rs"]
+mod body_resolution;
 #[path = "cli_process/check_profile.rs"]
 mod check_profile;
 #[cfg(all(unix, feature = "formal-exchange"))]
@@ -34,6 +36,8 @@ mod scoped_diagnostics;
 mod scoped_reports;
 #[path = "cli_process/source_paths.rs"]
 mod source_paths;
+#[path = "cli_process/stage_stack.rs"]
+mod stage_stack;
 #[path = "cli_process/test_profile.rs"]
 mod test_profile;
 #[path = "cli_process/test_reports.rs"]
@@ -2379,7 +2383,7 @@ fn cli_process_contracts() {
                     "dirty": env!("BENITOITE_EMBEDDED_DIRTY_PROVENANCE")
                 }
             },
-            "formats": { "version": [1], "diagnostics": [1], "testResults": [1, 2], "checkReport": [1], "testCheckReport": [1, 2], "effectLimit": [1], "loaderEnvironment": [1], "skillList": [1], "skillDocument": [1], "sourcePaths": [1], "importRoot": [1], "httpProxy": [1], "runProfile": [1], "checkProfile": [1] },
+            "formats": { "version": [1], "diagnostics": [1], "testResults": [1, 2], "checkReport": [1], "testCheckReport": [1, 2], "effectLimit": [1], "loaderEnvironment": [1], "skillList": [1], "skillDocument": [1], "sourcePaths": [1], "importRoot": [1], "httpProxy": [1], "runProfile": [1], "checkProfile": [1], "ideOutline": [1], "ideDefinition": [1], "ideReferences": [1], "ideHover": [1], "ideDoc": [1], "ideDiagnostics": [1], "ideEffects": [1], "ideObligations": [1], "ideSearchType": [1], "ideRename": [1] },
             "loaderEnvironment": {
                 "schemaVersion": 1,
                 "mode": "always",
@@ -4227,11 +4231,11 @@ fn branch_tail_hoisting_keeps_call_order() {
     let script = directory.write(
         "order.bnt",
         r#"import Benitoite.Unofficial.IO.Console
-function note(label: String, n: Integer{v | 0 <= v}) -> Integer{v | 0 <= v} uses Console.Write
+function note(label: String, n: refinement(v: Integer) where 0 <= v) -> refinement(v: Integer) where 0 <= v uses Console.Write
   Console.writeLine(label)
   return n
 end function
-function f(b: Boolean, c: Boolean) -> Integer{v | 0 <= v} uses Console.Write
+function f(b: Boolean, c: Boolean) -> refinement(v: Integer) where 0 <= v uses Console.Write
   return if b then
     note(label: "a", n: 1) + note(label: "b", n: 2)
   else if c then
@@ -4240,7 +4244,7 @@ function f(b: Boolean, c: Boolean) -> Integer{v | 0 <= v} uses Console.Write
     (if b then note(label: "x", n: 9) else note(label: "d", n: 4) + (note(label: "e", n: 5) + note(label: "f", n: 6)) end if)
   end if
 end function
-function g(xs: List[Integer{v | 0 <= v}]) -> Integer{v | 0 <= v} uses Console.Write
+function g(xs: List[refinement(v: Integer) where 0 <= v]) -> refinement(v: Integer) where 0 <= v uses Console.Write
   return match xs with
     case [] -> note(label: "g", n: 7)
     case [first, ..rest] -> first + (note(label: "i", n: 1) + note(label: "j", n: 2))
@@ -4274,7 +4278,7 @@ fn branch_tail_hoisting_keeps_conditional_evaluation() {
         "conditional.bnt",
         r#"import Benitoite.Unofficial.IO.Console
 
-function note(label: String, n: Integer{v | 0 <= v}) -> Integer{v | 0 <= v} uses Console.Write
+function note(label: String, n: refinement(v: Integer) where 0 <= v) -> refinement(v: Integer) where 0 <= v uses Console.Write
   Console.writeLine(label)
   return n
 end function
@@ -4287,21 +4291,21 @@ end function
 function orRight(c: Boolean, k: Integer) -> Boolean
   return if c then true or boom(k: k) else true end if
 end function
-function parsePos(n: Integer) -> Result[Integer{v | 0 <= v}, String] uses Console.Write
+function parsePos(n: Integer) -> Result[refinement(v: Integer) where 0 <= v, String] uses Console.Write
   Console.writeLine("parse")
   return if n < 0 then Result.Error("negative") else Result.Ok(n) end if
 end function
-function early(b: Boolean, n: Integer) -> Result[Integer{v | 0 <= v}, String] uses Console.Write
-  bind s: Integer{v | 0 <= v} <- if b then (try parsePos(n: n) or return) + note(label: "right", n: 1) else 0 end if
+function early(b: Boolean, n: Integer) -> Result[refinement(v: Integer) where 0 <= v, String] uses Console.Write
+  bind s: refinement(v: Integer) where 0 <= v <- if b then (try parsePos(n: n) or return) + note(label: "right", n: 1) else 0 end if
   return Result.Ok(s)
 end function
-function guarded(k: Integer) -> Integer{v | 0 <= v} uses Console.Write
+function guarded(k: Integer) -> refinement(v: Integer) where 0 <= v uses Console.Write
   return match k with
     case x if x > 10 -> note(label: "big", n: 1) + note(label: "big2", n: 1)
     case _ -> note(label: "small", n: 2) + note(label: "small2", n: 3)
   end match
 end function
-function show(r: Result[Integer{v | 0 <= v}, String]) -> String
+function show(r: Result[refinement(v: Integer) where 0 <= v, String]) -> String
   return match r with
     case Result.Ok(v) -> Integer.toString(v)
     case Result.Error(e) -> e

@@ -83,6 +83,7 @@ benitoite skill install|uninstall [--user | --project] [--agent <name>]...
 benitoite skill list [--format=text|json]
 benitoite skill show [--format=text|json] <logical-name>
 benitoite package add|update|move ...
+benitoite ide <operation> [options] [arguments...]
 benitoite --help
 benitoite --version
 benitoite --version=json
@@ -97,6 +98,7 @@ benitoite --licenses
 | `fmt` | Rewrites the given files, or all `.bnt` files under the given directories, in the standard layout. See [Formatting](#17-formatting). |
 | `skill` | Installs or removes the bundled Agent Skill, or lists and retrieves its embedded documents without installing them. See [Installing Benitoite](install.md#3-install-the-agent-skill). |
 | `package` | Experimental. Adds, updates, or moves local dependency declarations. See [The package commands](#the-package-commands). |
+| `ide` | Answers questions about the code of a directory without running it, and renames names with a checked diff. See [Exploring code with `ide`](#exploring-code-with-ide). |
 | `--help` | Prints the usage. |
 | `--version` | Prints the version of `benitoite` on the first line (`benitoite 0.0.15`) and the Unicode version used by character functions on the second line (`Unicode 17.0.0`). |
 | `--version=json` | Prints version, build, and supported-format information as one JSON object. It must be the first argument and accepts no following arguments. |
@@ -216,7 +218,17 @@ Use `benitoite --version=json` to discover the formats that an executable suppor
     "importRoot": [1],
     "httpProxy": [1],
     "runProfile": [1],
-    "checkProfile": [1]
+    "checkProfile": [1],
+    "ideOutline": [1],
+    "ideDefinition": [1],
+    "ideReferences": [1],
+    "ideHover": [1],
+    "ideDoc": [1],
+    "ideDiagnostics": [1],
+    "ideEffects": [1],
+    "ideObligations": [1],
+    "ideSearchType": [1],
+    "ideRename": [1]
   },
   "loaderEnvironment": {
     "schemaVersion": 1,
@@ -233,7 +245,7 @@ Use `benitoite --version=json` to discover the formats that an executable suppor
 
 `build.commit` is a full lowercase hexadecimal Git object ID or `null`. `build.dirty` is a boolean or `null`; `null` means unknown, not a clean tree. Dirty state is not collected automatically: an unspecified build input gives `provenance.dirty: "notCollected"`. An explicit build input, including an explicit unknown value, gives `"environment"`. Commit provenance is `"environment"`, `"git"`, or `"unknown"`. These are values embedded at build time, not observations of the runtime environment. See [Build information](install.md#build-information) for inputs, monitoring limits, and when to rebuild.
 
-`diagnostics: [1]` and version 1 of `testResults` refer to the existing JSON Lines formats, including `kind: "die"`, `code: null`, and test `failure.die`. Those lines have no added `schemaVersion` or initial version record. `checkReport` and `testCheckReport` describe the single-object reports below. `effectLimit` versions the option syntax, set comparison, and `E0512` contract; it is not an output object. `loaderEnvironment` describes the [explicit environment restriction](#io-and-network-behavior). `skillList` and `skillDocument` describe [embedded Skill queries](install.md#read-the-skill-without-installing-it). `sourcePaths` means that a module under the root directory is shown as the root's display name joined with the module's path relative to the root, so within one invocation the same module has the same display path from every entry point that shares that root. `importRoot` means that `check`, `test`, `test --check`, and `run` accept `--root=<directory>` and treat the file as a project entry rooted there; the root's `package.bnt`, the `project` entry form, and display paths built from the `--root` text apply. `httpProxy` means that `run` and executing `test` accept `--http-proxy=<URL>` and send every HTTP client connection through that proxy, as described in [section 2](#2-the-command-line). `runProfile` and `checkProfile` describe the run and check profiles written by `--profiler-output` ([Profiling](#profiling)); version 1 also covers the `--profiler-` options and folded stacks.
+`diagnostics: [1]` and version 1 of `testResults` refer to the existing JSON Lines formats, including `kind: "die"`, `code: null`, and test `failure.die`. Those lines have no added `schemaVersion` or initial version record. `checkReport` and `testCheckReport` describe the single-object reports below. `effectLimit` versions the option syntax, set comparison, and `E0512` contract; it is not an output object. `loaderEnvironment` describes the [explicit environment restriction](#io-and-network-behavior). `skillList` and `skillDocument` describe [embedded Skill queries](install.md#read-the-skill-without-installing-it). `sourcePaths` means that a module under the root directory is shown as the root's display name joined with the module's path relative to the root, so within one invocation the same module has the same display path from every entry point that shares that root. `importRoot` means that `check`, `test`, `test --check`, and `run` accept `--root=<directory>` and treat the file as a project entry rooted there; the root's `package.bnt`, the `project` entry form, and display paths built from the `--root` text apply. `httpProxy` means that `run` and executing `test` accept `--http-proxy=<URL>` and send every HTTP client connection through that proxy, as described in [section 2](#2-the-command-line). `runProfile` and `checkProfile` describe the run and check profiles written by `--profiler-output` ([Profiling](#profiling)); version 1 also covers the `--profiler-` options and folded stacks. The `ide` format names describe the JSON reports of the `benitoite ide` operations ([Exploring code with `ide`](#exploring-code-with-ide)).
 
 Removing fields or changing their types, required presence, or meaning changes the corresponding format version, as does adding a classification that requires a new interpretation of success. An optional field that can be ignored without changing the meaning may be added within the same format version. Treat unknown formats, statuses, and effect names as unsupported, not as success or an empty effect set.
 
@@ -366,6 +378,92 @@ The newly checked declared upper bound must be a subset of the supplied set; ext
 `run` compiles the same checked program whose contract was compared. With an effect limit, `test` prepares every entry, compares every selected test's contract (including `Assert.Check`), and finishes compilation and execution preparation for all entries before any test starts. If any entry fails preparation, none run. See [Tests](#16-tests) for the resulting summary. Without the option, executing tests retain their usual per-file preparation and execution.
 
 This is a static contract comparison. It neither fixes the source after inspection nor restricts operations at runtime. Changes that keep `File.Write` but alter its path or contents, or keep `Process.Run` but change the command, still fit the same set. Different test entries may also observe different dependency contents if files change between preparations; there is no single snapshot of all inputs. Use the harness or OS sandbox to restrict actual operations and resources.
+
+### Exploring code with `ide`
+
+`benitoite ide <operation>` answers questions about the code under a directory (the *workspace*, `--root=<dir>`, default: the working directory) without running it. It reads every `.bnt` file there as `test` collects them, checks module files (`Lib/Price.bnt`, named `Lib.Price`) together and every other file as its own entry, and does not require `main`. Only `rename --apply` writes files.
+
+| Operation | Answer |
+|---|---|
+| `outline [<path>\|<module>\|<dir>]...` | Top-level declarations, one per line (`--references` adds reference counts) |
+| `doc [<query>...]` | Signatures and doc comments of modules and declarations; `''` lists modules, `*` globs search names |
+| `definition <target>` | The declaration with its doc comment |
+| `references <target>` | Every use of a binding, with its role and enclosing declaration |
+| `hover <target>` | Kind, type, effects, and doc comment at a position |
+| `diagnostics [<path>...]` | Diagnostics of the whole workspace, including files without `main` |
+| `effects [<target>]` | Where each effect of a function comes from, with the implementation or the constraint that a type-class method call uses (`--effect=<name>`, `--depth=<n>`) |
+| `obligations <target>` | Refinement obligations with facts and verdicts (`--failed`) |
+| `search-type '<query>'` | Functions, methods, effect operations, and constructors whose type matches a function type such as `function[T](List[T]) -> Option[T]`, in any argument order, with aliases expanded and `_` matching any type (`--scope=workspace\|all`, `--pure`) |
+| `rename <target> <new-name>` | A checked diff that renames a binding; `--apply --expect=<previewId>` writes it |
+
+A target is a position (`Lib/Price.bnt:9:17` or `Lib/Price.bnt:9`) or a name (`Lib.Price.total`, `Price.total`, `List.map`, `Shape.Circle`, `Describe[Integer].describe`, or a top-level name such as `total`). Local bindings are targeted by position. Every result carries a `path:line:column` position that can be passed as the next target. With `--format=json`, each operation writes one JSON object whose `kind` is the format name listed in `formats` (`ideOutline` and so on), with `status` (`ok`, `queryError`, `checkError`, `usageError`, or `internalError`), `complete`, `stage`, `results`, `diagnostics`, and `messages`. When a program stops at an error, the answer is partial and `complete` is `false`: an empty partial answer does not mean that a name is unused. Errors of `ide` itself, such as `notFound` or `unrenamable`, are not diagnostic codes; they are reported as `error(<kind>): ...` and in `messages`. The exit status is 0 for `ok`, 2 for query, check, and usage errors and for a write failure, 3 for an internal error, and 1 when writing standard output fails.
+
+`rename` rewrites the declaration, every use, and the argument labels of calls, checks the rewritten workspace in memory, and compares what each name refers to before and after. It refuses bindings whose names are part of a contract, such as lambda parameters, parameters of type-class methods, and functions inside `implement`. Mentions in comments and strings are listed, not rewritten. Without `--apply` it writes nothing; `--apply` writes only when the workspace has no errors and both checks pass, and `--expect` refuses the rename when the edits differ from the preview:
+
+The example uses a workspace with two files. `main.bnt`:
+
+```text
+import Benitoite.Unofficial.IO.Console
+import Lib.Price
+
+function main() -> Unit uses Console.Write
+  bind total <- Price.total(prices: [120, 80], rate: 10)
+  Console.writeLine("total: ${total}")
+end function
+```
+
+`Lib/Price.bnt`:
+
+```text
+//! Price calculations.
+
+/// Adds tax to a price. `rate` is a percentage.
+public function withTax(price: refinement(v: Integer) where 0 <= v, rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
+  return price + price * rate div 100
+end function
+
+/// Sums prices after tax.
+public function total(prices: List[refinement(v: Integer) where 0 <= v], rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
+  return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: rate))
+end function
+```
+
+```text
+$ benitoite ide references Lib.Price.withTax
+1 reference to function `Lib.Price.withTax` (declared at Lib/Price.bnt:4:17)
+
+Lib/Price.bnt:10:79  in Lib.Price.total  (call)
+  10 |   return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: rate))
+     |                                                                               ^^^^^^^
+$ benitoite ide rename Lib/Price.bnt:9:74 taxRate
+--- a/Lib/Price.bnt
++++ b/Lib/Price.bnt
+@@ -6,6 +6,6 @@
+ end function
+
+ /// Sums prices after tax.
+-public function total(prices: List[refinement(v: Integer) where 0 <= v], rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
+-  return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: rate))
++public function total(prices: List[refinement(v: Integer) where 0 <= v], taxRate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
++  return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: taxRate))
+ end function
+--- a/main.bnt
++++ b/main.bnt
+@@ -2,6 +2,6 @@
+ import Lib.Price
+
+ function main() -> Unit uses Console.Write
+-  bind total <- Price.total(prices: [120, 80], rate: 10)
++  bind total <- Price.total(prices: [120, 80], taxRate: 10)
+   Console.writeLine("total: ${total}")
+ end function
+= 3 edits in 2 files; check after rename: ok; references preserved: ok
+= 1 mention in comments and strings left unchanged: Lib/Price.bnt:3:27
+= warning(publicRenamed): renamed a parameter of the `public` function `Lib.Price.total`; users outside the workspace are not checked
+= not applied (run again with --apply --expect=sha256:7d14c6742c95f2c2a17112b2253797cd958551cc451c1d317efa8fa5997ce4c7)
+```
+
+The guarantee covers the workspace that `ide` read: after renaming a `public` name, update users in other workspaces. Before writing, `rename` reads every file again and stops if any file was added, removed, or changed; it writes through temporary files and restores replaced files if a later replacement fails.
 
 ## 3. Program structure
 
@@ -1060,14 +1158,35 @@ Not Found
 
 ### Refinement types
 
-A *refinement type* attaches a predicate to any type: `Integer{v | 0 <= v}` is the type of integers satisfying `0 <= v`. The name after `{` is the *binder*: a lowercase name for the value being described. A refinement type can appear wherever a type can appear: in a parameter or return type, inside a type argument such as `List[Integer{v | 0 < v}]`, in a field type, and in a binding annotation. The predicate may refer to the binder, to earlier parameters of the enclosing function type, and to value arguments of an enclosing type alias. The binder must not have the same name as a parameter it would shadow; choose a different binder name in that case. A refinement type cannot, however, be written as the target type of an `implement` declaration (E0479).
+A *refinement type* attaches a predicate to any type: `refinement(v: Integer) where 0 <= v` is the type of integers satisfying `0 <= v`. Inside the parentheses after `refinement`, the name before `:` is the *binder*, a lowercase name for the value being described, and the type after `:` is the base type. The predicate follows `where`. A refinement type can appear wherever a type can appear: in a parameter or return type, inside a type argument such as `List[refinement(v: Integer) where 0 < v]`, in a field type, and in a binding annotation. The predicate may refer to the binder, to earlier parameters of the enclosing function type, and to value arguments of an enclosing type alias. The binder must not have the same name as a parameter it would shadow; choose a different binder name in that case. A refinement type cannot, however, be written as the target type of an `implement` declaration (E0479).
+
+A refinement type has two forms. In the short form, the predicate starts on the line of `where` and ends at the end of that line; it also ends before `,`, `)`, `]`, `<-`, `uses`, or `return`, so it can be written inside a parameter list or before the arrow of a binding. In the long form, `where` ends its line, the predicate follows on the next lines, and `end refinement` closes the type. A short-form predicate cannot continue on the next line (E0264); use the long form instead:
+
+```benitoite check
+type Window = refinement(xs: List[Integer]) where
+  0 < List.length(xs)
+    and List.length(xs) <= 10
+end refinement
+
+function size(xs: Window) -> refinement(n: Integer) where 0 < n and n <= 10
+  return List.length(xs)
+end function
+
+function main() -> Unit
+  bind _ <- size([1, 2, 3])
+end function
+```
+
+A refinement type can also be written in parentheses, as in `(refinement(v: Integer) where 0 < v)`, and its base can be another refinement type or a function type. When a constant's type ends with a short-form refinement type, enclose the type in parentheses or close it with `end refinement` before `=`: `const limit: (refinement(v: Integer) where 0 < v) = 10`. Without them the predicate would also read `=` and the value (E0265). In the result type of a lambda, a short-form predicate ends at `uses`, `return`, or the end of the line, so start a short body after it with `return`, as in `lambda(x: refinement(v: Integer) where 0 < v) -> refinement(r: Integer) where 0 < r return x`.
+
+`where` is not a keyword and can be used as a name elsewhere. Braces do not write refinement types: `Integer{v | 0 <= v}` is E0263, and `Integer where 0 <= v` without `refinement` is E0266.
 
 A type alias can take value arguments, and its predicate can use them:
 
 ```benitoite check
-type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}
+type Bounded(n: Integer) = refinement(i: Integer) where 0 <= i and i < n
 
-function next(i: Bounded(10)) -> Integer{v | 1 <= v and v <= 10}
+function next(i: Bounded(10)) -> refinement(v: Integer) where 1 <= v and v <= 10
   return i + 1
 end function
 
@@ -1079,11 +1198,11 @@ end function
 Later parameter types may refer to earlier parameters, and a result type may refer to all parameters:
 
 ```benitoite check
-function pick(xs: List[Integer], i: Integer{k | 0 <= k and k < List.length(xs)}) -> Integer
+function pick(xs: List[Integer], i: refinement(k: Integer) where 0 <= k and k < List.length(xs)) -> Integer
   return List.at(xs: xs, i: i)
 end function
 
-function max(a: Integer, b: Integer) -> Integer{r | a <= r and b <= r and (r = a or r = b)}
+function max(a: Integer, b: Integer) -> refinement(r: Integer) where a <= r and b <= r and (r = a or r = b)
   return if a >= b then a else b end if
 end function
 
@@ -1093,7 +1212,7 @@ function main() -> Unit
 end function
 ```
 
-A refined value can be used wherever its base type is expected, and wherever a weaker refinement is expected when the checker can prove the implication: an `Integer{v | v < 10}` can be passed to an `Integer{w | w <= 10}` position, and a `List[Integer{v | 0 < v}]` can be passed to a `List[Integer]` position. The reverse direction is not automatic: a plain `Integer` does not become `Integer{v | 0 < v}` without a proof or a runtime check (see [Fixing E0474 and E0475](#fixing-e0474-and-e0475) below). In invariant type-argument positions such as `Set` elements, `Map` keys, and `Reference` contents, the two types must instead be the same including the refinement; forgetting is not accepted there in either direction.
+A refined value can be used wherever its base type is expected, and wherever a weaker refinement is expected when the checker can prove the implication: a value of type `refinement(v: Integer) where v < 10` can be passed to a `refinement(w: Integer) where w <= 10` position, and a `List[refinement(v: Integer) where 0 < v]` can be passed to a `List[Integer]` position. The reverse direction is not automatic: a plain `Integer` does not become `refinement(v: Integer) where 0 < v` without a proof or a runtime check (see [Fixing E0474 and E0475](#fixing-e0474-and-e0475) below). In invariant type-argument positions such as `Set` elements, `Map` keys, and `Reference` contents, the two types must instead be the same including the refinement; forgetting is not accepted there in either direction.
 
 #### Predicates you can write
 
@@ -1101,9 +1220,9 @@ A predicate is built from comparisons and logic over *terms*. A term can be:
 
 - the binder or another visible value variable (an earlier parameter, an alias value argument, or an earlier record field; see below);
 - a literal: an integer of any width, a floating-point or decimal literal, a character, a string, `true` or `false`, or `()`;
-- a field projection: a record accessor such as `Span.low(s)`, possibly chained, and the nine `Range` projections (`minimum`, `maximum`, `value`, `lengthMinimum`, `lengthMaximum`, `checkedLength`, `lengthValues`, `indexValue`, `indexValues`) read as observations of the corresponding fields;
+- a field projection: a record accessor such as `Span.low(s)`, possibly chained, and the nine `Range` projections (`minimum`, `maximum`, `value`, `lengthMinimum`, `lengthMaximum`, `checkedLength`, `lengthValues`, `indexValue`, `indexValues`) read as observations of the corresponding fields, and the tuple projections `Pair.first`, `Pair.second`, `Triple.first`, `Triple.second`, and `Triple.third`, as in `refinement(p: Pair[Integer, Integer]) where Pair.first(p) <= Pair.second(p)`. The tuple projections are terms only inside predicates: in a function body, `Pair.first(p)` is an ordinary call whose result does not know the refinement of `p`, so use a `match` arm such as `case Pair(a, b) -> ...` to work with the related elements;
 - a *measure* applied to a variable or a chain of field projections (see the table below);
-- integer arithmetic over terms: `+`, `-` (binary and unary), `*` only when one side is an integer literal, as in `2 * v` or `v * 2`, and `div`/`mod` only when the divisor is a closed constant integer expression (integer literals of any width, unary minus, `+`, `-`, `*`, and constant `div`/`mod`, evaluated without overflow to a nonzero integer). A zero, overflowing, or non-constant divisor is rejected with E0469. For example `Integer{v | v mod 2 = 0}` is accepted.
+- integer arithmetic over terms: `+`, `-` (binary and unary), `*` only when one side is an integer literal, as in `2 * v` or `v * 2`, and `div`/`mod` only when the divisor is a closed constant integer expression (integer literals of any width, unary minus, `+`, `-`, `*`, and constant `div`/`mod`, evaluated without overflow to a nonzero integer). A zero, overflowing, or non-constant divisor is rejected with E0469. For example `refinement(v: Integer) where v mod 2 = 0` is accepted.
 
 Comparisons (`=`, `<>`, `<`, `<=`, `>`, `>=`) combine terms, subject to the type of the operands:
 
@@ -1144,12 +1263,12 @@ data Shape
   Square(Float)
 end data
 
-type CircleOnly = Shape{s | Shape.isCircle(s)}
-type Lowercase = String{t | String.charactersIn(text: t, minimum: 'a', maximum: 'z')}
-type DataPath = String{p | Scope.pathMatches(pattern: "/data/**", path: p)}
-type ShortText = String{t | 1 <= String.characterCount(t) and String.byteLength(t) <= 64}
-type Finite = Float{y | Float.isFinite(y)}
-type Digits = String{t | String.matches(text: t, pattern: "[0-9]+")}
+type CircleOnly = refinement(s: Shape) where Shape.isCircle(s)
+type Lowercase = refinement(t: String) where String.charactersIn(text: t, minimum: 'a', maximum: 'z')
+type DataPath = refinement(p: String) where Scope.pathMatches(pattern: "/data/**", path: p)
+type ShortText = refinement(t: String) where 1 <= String.characterCount(t) and String.byteLength(t) <= 64
+type Finite = refinement(y: Float) where Float.isFinite(y)
+type Digits = refinement(t: String) where String.matches(text: t, pattern: "[0-9]+")
 
 function main() -> Unit
   bind c: CircleOnly <- Shape.Circle(1.0)
@@ -1229,7 +1348,7 @@ A value passed as `pattern` must be known to be a valid pattern. Four forms prov
 
 ```benitoite check
 const date: String = "[0-9]{4}-[0-9]{2}-[0-9]{2}"
-type Date = String{t | String.matches(text: t, pattern: date)}
+type Date = refinement(t: String) where String.matches(text: t, pattern: date)
 
 function takeDate(d: Date) -> Unit
   ()
@@ -1241,10 +1360,10 @@ function main() -> Unit
 end function
 ```
 
-- A value of type `String{p | String.isPattern(p)}`, such as a parameter or a constant with that type. Passing a valid string literal to that type is proved by checking the literal.
+- A value of type `refinement(p: String) where String.isPattern(p)`, such as a parameter or a constant with that type. Passing a valid string literal to that type is proved by checking the literal.
 
 ```benitoite check
-type Pattern = String{p | String.isPattern(p)}
+type Pattern = refinement(p: String) where String.isPattern(p)
 
 function matchesAny(text: String, pattern: Pattern) -> Boolean
   return String.matches(text: text, pattern: pattern)
@@ -1271,7 +1390,7 @@ function main() -> Unit
 end function
 ```
 
-- The `Result.Ok` value of `String.parsePattern`, which checks the pattern and returns either `Result.Ok` with a value of type `String{p | String.isPattern(p)}` or `Result.Error` with a `String.PatternError` whose fields are `position` (characters from 0) and `reason` (a `String.PatternErrorReason`). Because `String.PatternErrorReason` is extensible, a `match` on it outside the standard library needs a final variable or `_` branch.
+- The `Result.Ok` value of `String.parsePattern`, which checks the pattern and returns either `Result.Ok` with a value of type `refinement(p: String) where String.isPattern(p)` or `Result.Error` with a `String.PatternError` whose fields are `position` (characters from 0) and `reason` (a `String.PatternErrorReason`). Because `String.PatternErrorReason` is extensible, a `match` on it outside the standard library needs a final variable or `_` branch.
 
 ```benitoite check
 import Benitoite.Unofficial.IO.Console
@@ -1303,10 +1422,10 @@ function main() -> Unit uses Console.Write
 end function
 ```
 
-At positions whose destination type is decided later—list elements, type arguments of generic calls, an unannotated `bind`, and an `if` written directly as an argument—an unannotated constant and a literal concatenation or interpolation cannot be used as a pattern (E0482). Give the constant the type `String{p | String.isPattern(p)}` to use it there:
+At positions whose destination type is decided later—list elements, type arguments of generic calls, an unannotated `bind`, and an `if` written directly as an argument—an unannotated constant and a literal concatenation or interpolation cannot be used as a pattern (E0482). Give the constant the type `refinement(p: String) where String.isPattern(p)` to use it there:
 
 ```benitoite error
-type Pattern = String{p | String.isPattern(p)}
+type Pattern = refinement(p: String) where String.isPattern(p)
 const plain: String = "[0-9]+"
 function many(ps: List[Pattern]) -> Unit
   ()
@@ -1321,7 +1440,7 @@ error[E0482]: invalid regular expression pattern: cannot prove that the pattern 
 ```
 
 ```benitoite check
-type Pattern = String{p | String.isPattern(p)}
+type Pattern = refinement(p: String) where String.isPattern(p)
 const pattern: Pattern = "[0-9]+"
 function many(ps: List[Pattern]) -> Unit
   ()
@@ -1331,10 +1450,10 @@ function main() -> Unit
 end function
 ```
 
-Inside a type predicate, a variable may be used as a pattern only when the type written at that position already establishes `String.isPattern` for it, such as a parameter declared as `String{v | String.isPattern(v)}`. A plain `String` parameter used as the pattern of `String.matches` in a later parameter type is rejected with E0482:
+Inside a type predicate, a variable may be used as a pattern only when the type written at that position already establishes `String.isPattern` for it, such as a parameter declared as `refinement(v: String) where String.isPattern(v)`. A plain `String` parameter used as the pattern of `String.matches` in a later parameter type is rejected with E0482:
 
 ```benitoite check
-function f(p: String{v | String.isPattern(v)}, s: String{t | String.matches(text: t, pattern: p)}) -> Unit
+function f(p: refinement(v: String) where String.isPattern(v), s: refinement(t: String) where String.matches(text: t, pattern: p)) -> Unit
   ()
 end function
 function main() -> Unit
@@ -1343,7 +1462,7 @@ end function
 ```
 
 ```benitoite error
-function bad(p: String, s: String{t | String.matches(text: t, pattern: p)}) -> Unit
+function bad(p: String, s: refinement(t: String) where String.matches(text: t, pattern: p)) -> Unit
   ()
 end function
 function main() -> Unit
@@ -1410,11 +1529,11 @@ end function
 error[E0482]: invalid regular expression pattern: cannot prove that the pattern value is valid
 ```
 
-- A constant name cannot be passed as a value argument of a type alias, such as using `Of(digits)` for `type Of(p: Pattern) = String{s | String.matches(text: s, pattern: p)}`. This is E0469, and the same rule applies to integer constants.
+- A constant name cannot be passed as a value argument of a type alias, such as using `Of(digits)` for `type Of(p: Pattern) = refinement(s: String) where String.matches(text: s, pattern: p)`. This is E0469, and the same rule applies to integer constants.
 
 ```benitoite error
-type Pattern = String{p | String.isPattern(p)}
-type Of(p: Pattern) = String{s | String.matches(text: s, pattern: p)}
+type Pattern = refinement(p: String) where String.isPattern(p)
+type Of(p: Pattern) = refinement(s: String) where String.matches(text: s, pattern: p)
 const digits: String = "[0-9]+"
 function main() -> Unit
   bind x: Of(digits) <- "123"
@@ -1433,12 +1552,12 @@ In a record declaration, the top-level refinement of a field may refer to earlie
 ```benitoite check
 record Span
   low: Integer
-  high: Integer{h | low <= h}
+  high: refinement(h: Integer) where low <= h
 end record
 
-type ValidSpan = Span{s | Span.low(s) <= Span.high(s)}
+type ValidSpan = refinement(s: Span) where Span.low(s) <= Span.high(s)
 
-function width(s: ValidSpan) -> Integer{r | 0 <= r}
+function width(s: ValidSpan) -> refinement(r: Integer) where 0 <= r
   return Span.high(s) - Span.low(s)
 end function
 
@@ -1447,7 +1566,7 @@ function main() -> Unit
 end function
 ```
 
-A field refinement cannot refer to its own or a later field (E0343), and a refinement nested inside a field's type, such as inside `List[...]`, cannot refer to an earlier field at all (E0480); put the condition in the field's top-level refinement instead. The fields of a data constructor cannot refer to each other: in `data Ordered / Ordered(Integer{v | 0 < v}, Integer{w | v < w}) / end data`, the name `v` is not in scope in the second field type. To relate constructor data, put the fields in a record instead and write the condition there over the record's field projections, as with `ValidSpan` above. A constructor test such as `Shape.isCircle(s)` says which constructor a value is, but it cannot read a constructor's positional field, so it cannot relate the fields of a constructor value.
+A field refinement cannot refer to its own or a later field (E0343), and a refinement nested inside a field's type, such as inside `List[...]`, cannot refer to an earlier field at all (E0480); put the condition in the field's top-level refinement instead. The fields of a data constructor cannot refer to each other: in `data Ordered / Ordered(refinement(v: Integer) where 0 < v, refinement(w: Integer) where v < w) / end data`, the name `v` is not in scope in the second field type. To relate constructor data, put the fields in a record instead and write the condition there over the record's field projections, as with `ValidSpan` above. A constructor test such as `Shape.isCircle(s)` says which constructor a value is, but it cannot read a constructor's positional field, so it cannot relate the fields of a constructor value.
 
 #### Static checking, runtime checking, and the step limit
 
@@ -1465,7 +1584,7 @@ The proof search for each obligation has its own step budget. The default limit 
 import Benitoite.Unofficial.IO.Console
 import Benitoite.Unofficial.Refinement
 
-type Port = Integer{p | 1 <= p and p <= 65535}
+type Port = refinement(p: Integer) where 1 <= p and p <= 65535
 
 function toPort(n: Integer) -> Result[Port, Refinement.CheckError]
   return Refinement.check(n)
@@ -1489,14 +1608,14 @@ end function
 invalid
 ```
 
-`check[T, U](value: T)` returns `Result[U, Refinement.CheckError]`. `U` is determined from the expected type (a return type or a binding annotation); when it cannot be determined uniquely, the call is rejected (E0407), so annotate the result. `U` must be `T` with an outer refinement added, or `T` itself; the input is checked against the base type `T`, so a value with a stronger refinement can be forgotten and then checked. At runtime the outer predicate is evaluated on the actual value (with any captured values substituted): `true` gives `Result.Ok` holding the same value, and `false` or an unevaluable predicate gives `Result.Error` holding a `CheckError` that displays the expected type. A runtime check is not removed because the checker could also prove the condition statically. Only the outermost predicate is evaluated: `check` cannot introduce a refinement inside the type, such as turning a `List[Integer]` into a `List[Integer{v | 0 < v}]`. For elements, check each element with `Refinement.check`, handle any failure, and collect the checked elements.
+`check[T, U](value: T)` returns `Result[U, Refinement.CheckError]`. `U` is determined from the expected type (a return type or a binding annotation); when it cannot be determined uniquely, the call is rejected (E0407), so annotate the result. `U` must be `T` with an outer refinement added, or `T` itself; the input is checked against the base type `T`, so a value with a stronger refinement can be forgotten and then checked. At runtime the outer predicate is evaluated on the actual value (with any captured values substituted): `true` gives `Result.Ok` holding the same value, and `false` or an unevaluable predicate gives `Result.Error` holding a `CheckError` that displays the expected type. A runtime check is not removed because the checker could also prove the condition statically. Only the outermost predicate is evaluated: `check` cannot introduce a refinement inside the type, such as turning a `List[Integer]` into a `List[refinement(v: Integer) where 0 < v]`. For elements, check each element with `Refinement.check`, handle any failure, and collect the checked elements.
 
 #### Refined joins and inferred types
 
-When the ordinary join rule for an unannotated `if`, `else if`, or `match` yields only a base type, the checker can still keep a refinement when candidate predicates are visible at the join position and every returning branch proves them under its branch facts. Candidates come from four sources: the enclosing function's parameter and result signatures, annotations in the body, the argument types of called functions, and constructor argument types, including refinements nested inside those types. Only refinements written where the inferred or joined value flows to or from are candidates: a candidate is used at a join or inference position only when its origin is on the value flow from or into that position, and signature refinements follow the same rule. An unrelated line such as `needSmall(n: 3)` or a refinement on an unused parameter is therefore not a candidate. Conditions and guards are not part of the flow, and flows through `Reference` cells or effects are not followed. Refinements declared on record fields, call result types, and checker-made relation types are not candidates either; if the needed refinement is not on a flow path, write it in an annotation. The value flow also includes the following. When a call's declared parameter types share a type argument, a refinement written in the type of one argument is on the flow of the other: in `Reference.set(reference: q, value: y)`, a refinement written in the type of `q` applies to `y`. When a function value is called, the arguments flow to its parameters, whether the function is a lambda, a partial application, a name bound to either, or the result of an `if` or `block`. `ListBuilder.append` and `ListBuilder.appendAll` send the added values into the builder. A call written as `y |> need` also contributes the called function's parameter types. A candidate must have the branches' common base type (including type arguments and ranges) and may read only locals visible at the join position. To use a record field's refinement or a called function's result refinement in a candidate join, state it in an annotation on the value (for example, `bind y: Integer{v | 0 <= v and v <= 10} <- ...`). A branch that ends on every path through blocks, parentheses, nested `if`/`else`, or `match` arms with `return` or a direct `Failure.raise` does not count as returning and is skipped. The accepted predicates are conjoined into the join type. In particular, an `if` or `match` passed directly as a function argument receives a refined type even though the ordinary join would forget the refinements:
+When the ordinary join rule for an unannotated `if`, `else if`, or `match` yields only a base type, the checker can still keep a refinement when candidate predicates are visible at the join position and every returning branch proves them under its branch facts. Candidates come from four sources: the enclosing function's parameter and result signatures, annotations in the body, the argument types of called functions, and constructor argument types, including refinements nested inside those types. Only refinements written where the inferred or joined value flows to or from are candidates: a candidate is used at a join or inference position only when its origin is on the value flow from or into that position, and signature refinements follow the same rule. An unrelated line such as `needSmall(n: 3)` or a refinement on an unused parameter is therefore not a candidate. Conditions and guards are not part of the flow, and flows through `Reference` cells or effects are not followed. Refinements declared on record fields, call result types, and checker-made relation types are not candidates either; if the needed refinement is not on a flow path, write it in an annotation. The value flow also includes the following. When a call's declared parameter types share a type argument, a refinement written in the type of one argument is on the flow of the other: in `Reference.set(reference: q, value: y)`, a refinement written in the type of `q` applies to `y`. When a function value is called, the arguments flow to its parameters, whether the function is a lambda, a partial application, a name bound to either, or the result of an `if` or `block`. `ListBuilder.append` and `ListBuilder.appendAll` send the added values into the builder. A call written as `y |> need` also contributes the called function's parameter types. A candidate must have the branches' common base type (including type arguments and ranges) and may read only locals visible at the join position. To use a record field's refinement or a called function's result refinement in a candidate join, state it in an annotation on the value (for example, `bind y: refinement(v: Integer) where 0 <= v and v <= 10 <- ...`). A branch that ends on every path through blocks, parentheses, nested `if`/`else`, or `match` arms with `return` or a direct `Failure.raise` does not count as returning and is skipped. The accepted predicates are conjoined into the join type. In particular, an `if` or `match` passed directly as a function argument receives a refined type even though the ordinary join would forget the refinements:
 
 ```benitoite check
-function needPositive(n: Integer{v | 0 < v}) -> Unit
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 
@@ -1516,7 +1635,7 @@ end function
 When a function body does not pass ordinary checking, the checker can also infer refinement types for call type arguments whose base type is fixed while their refinement layer is open and for unannotated lambda parameters without an expected type. It starts from the candidate predicates visible at each position, narrowed by the same value-flow rule including function signatures, checks base matching, visibility of free locals, and formation, and weakens the conjunction through repeated checking until the remaining obligations hold. Inferred types are written as ordinary type annotations in the exchange document and checked by the same annotation rules as user-written annotations. For example, `List.fold` needs no explicit type arguments or lambda parameter annotations here:
 
 ```benitoite check
-function sumPositive(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
+function sumPositive(xs: List[refinement(v: Integer) where 0 < v]) -> refinement(v: Integer) where 0 <= v
   return List.fold(xs: xs, initial: 0,
     f: lambda(acc, value) return acc + value end lambda)
 end function
@@ -1529,11 +1648,11 @@ end function
 If the body still fails after inference, the report keeps the pre-inference E0474 and adds `inference_attempt` notes for inference positions that have candidates, in source order and at most eight positions per diagnostic. Each note gives the position and its source line, the tried candidates, and the outcome: `none could be shown`, `could not show ...; the rest were not used because a condition in the body could not be shown`, or `not used because a condition in the body could not be shown`; if inference stopped at its proof step limit, the note ends with `stopped at the proof step limit of ...` (after any `could not show ...; `). Positions without candidates are omitted, long candidate lists are shortened with a remaining count, and leftover positions are summarized as `inference was also tried at N more positions` (`position` for one):
 
 ```benitoite error
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   ()
 end function
 
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 11 - acc end lambda)
   needSmall(n: r)
   return r
@@ -1556,10 +1675,10 @@ The notes describe each inference position (a call type argument or an unannotat
 An unrelated line such as `needSmall(n: 3)` does not make `v <= 10` a candidate. If the refinement is needed on a path with no candidate, state it in an annotation:
 
 ```benitoite error
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+function f(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   needSmall(n: 3)
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
@@ -1577,12 +1696,12 @@ error[E0474]: the refinement condition is not satisfied
 ```
 
 ```benitoite check
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+function f(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   needSmall(n: 3)
-  bind r: Integer{v | 0 <= v and v <= 10} <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  bind r: refinement(v: Integer) where 0 <= v and v <= 10 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
 end function
 function main() -> Unit
@@ -1593,7 +1712,7 @@ end function
 Not every type is inferred. Top-level function signatures are never inferred. Annotated parameters of lambdas are not inference positions; write the refined parameter type in the lambda annotation. Type arguments with a default base layer (for example, invariant type arguments such as the contents of `Reference.new`, which default to the base type), type arguments constrained by a type class, type arguments of `@external` functions, and type arguments of `Failure.raise` are not inferred. Already determined type arguments stay fixed while inference runs. For example, this lambda body is rejected with E0474 and no `inference_attempt` note because the annotated parameter is not inferred:
 
 ```benitoite error
-function needPositive(n: Integer{v | 0 < v}) -> Unit
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 
@@ -1625,7 +1744,7 @@ E0474 means the known facts do not prove the destination predicate. The usual fi
 Establish the fact where the value is used. After an `if` without `else` whose branch reaches `return` on every path, the following statements of the same block know the negation of the condition: after `if x <= 0 then return () end if`, the checker keeps `0 < x`, so this is accepted:
 
 ```benitoite check
-function needPositive(n: Integer{v | 0 < v}) -> Unit
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 
@@ -1646,7 +1765,7 @@ The paths are followed through the last statement of each block: the branch may 
 ```benitoite check
 import Benitoite.Unofficial.NonEmptyList
 
-function needPositive(n: Integer{v | 0 < v}) -> Unit
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 
@@ -1675,7 +1794,7 @@ end function
 A branch that does not always end passes no fact to the following statements, so this is rejected:
 
 ```benitoite error
-function needPositive(n: Integer{v | 0 < v}) -> Unit
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 
@@ -1700,7 +1819,7 @@ error[E0474]: the refinement condition is not satisfied
 Move the use into the branch whose condition proves it:
 
 ```benitoite check
-function needPositive(n: Integer{v | 0 < v}) -> Unit
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 
@@ -1734,8 +1853,8 @@ end function
 State the needed type in an annotation where the value is bound when you want to name the refined type explicitly or when candidate joins do not select it. The checker checks each branch of the right-hand side against the annotation instead of using the join result:
 
 ```benitoite check
-function pickOne(c: Boolean) -> Integer{v | 0 < v}
-  bind y: Integer{v | 0 < v} <- if c then 1 else 2 end if
+function pickOne(c: Boolean) -> refinement(v: Integer) where 0 < v
+  bind y: refinement(v: Integer) where 0 < v <- if c then 1 else 2 end if
   return y
 end function
 
@@ -1747,11 +1866,11 @@ end function
 Weaken the destination when the stronger condition is not needed. A source refinement that implies a weaker destination is accepted, as is forgetting to the base type:
 
 ```benitoite check
-function needNonNegative(n: Integer{v | 0 <= v}) -> Unit
+function needNonNegative(n: refinement(v: Integer) where 0 <= v) -> Unit
   ()
 end function
 
-function f(x: Integer{v | 0 < v}) -> Unit
+function f(x: refinement(v: Integer) where 0 < v) -> Unit
   needNonNegative(x)
 end function
 
@@ -1763,7 +1882,7 @@ end function
 An element refinement is not implied by the element type alone, so returning a plain `List[Integer]` where positive elements are required is rejected; check each element with `Refinement.check` and collect the successes instead:
 
 ```benitoite error
-function requirePositive(xs: List[Integer]) -> List[Integer{x | 0 < x}]
+function requirePositive(xs: List[Integer]) -> List[refinement(x: Integer) where 0 < x]
   return xs
 end function
 
@@ -1785,7 +1904,7 @@ Checking each element and collecting the successes keeps the values that pass an
 import Benitoite.Unofficial.IO.Console
 import Benitoite.Unofficial.Refinement
 
-type Positive = Integer{x | 0 < x}
+type Positive = refinement(x: Integer) where 0 < x
 
 function checkOne(n: Integer) -> Result[Positive, Refinement.CheckError]
   return Refinement.check(n)
@@ -1815,9 +1934,9 @@ When the value is only known at runtime, use `Refinement.check` as shown above a
 E0475 means the proof search exhausted the per-query step budget before deciding. This shape, with four disjunctive parameter refinements feeding one sum, exhausts the default budget:
 
 ```benitoite error
-function inherited(x1: Integer{v | v = 0 or v = 1}, x2: Integer{v | v = 0 or v = 2},
-                   x3: Integer{v | v = 0 or v = 3}, x4: Integer{v | v = 0 or v = 4},
-                   s: Integer{v | v = x1 + x2 + x3 + x4}) -> Integer{v | v <= 10}
+function inherited(x1: refinement(v: Integer) where v = 0 or v = 1, x2: refinement(v: Integer) where v = 0 or v = 2,
+                   x3: refinement(v: Integer) where v = 0 or v = 3, x4: refinement(v: Integer) where v = 0 or v = 4,
+                   s: refinement(v: Integer) where v = x1 + x2 + x3 + x4) -> refinement(v: Integer) where v <= 10
   return s
 end function
 
@@ -1836,9 +1955,9 @@ Raise the budget for the enclosing function or method, state an intermediate fac
 
 ```benitoite check
 @proofSteps(1000000)
-function inherited(x1: Integer{v | v = 0 or v = 1}, x2: Integer{v | v = 0 or v = 2},
-                   x3: Integer{v | v = 0 or v = 3}, x4: Integer{v | v = 0 or v = 4},
-                   s: Integer{v | v = x1 + x2 + x3 + x4}) -> Integer{v | v <= 10}
+function inherited(x1: refinement(v: Integer) where v = 0 or v = 1, x2: refinement(v: Integer) where v = 0 or v = 2,
+                   x3: refinement(v: Integer) where v = 0 or v = 3, x4: refinement(v: Integer) where v = 0 or v = 4,
+                   s: refinement(v: Integer) where v = x1 + x2 + x3 + x4) -> refinement(v: Integer) where v <= 10
   return s
 end function
 
@@ -3362,7 +3481,7 @@ OutOfRange(0, 10, 11)
 
 ### Checked lengths, indices, and nonempty lists
 
-Import `Benitoite.Unofficial.Range` and `Benitoite.Unofficial.NonEmptyList` explicitly. The Range wrappers `CheckedLength[T]` and `CheckedIndex[T]` are opaque: use public checks and projections, not constructors, updates, patterns, or automatic field accessors (E0340). `NonEmptyList[T]` is not a wrapper: it is a public alias for the refined list type `List[T]{xs | 0 < List.length(xs)}`, so it has no constructor or fields. Invalid constant inputs return ordinary Result.Error.
+Import `Benitoite.Unofficial.Range` and `Benitoite.Unofficial.NonEmptyList` explicitly. The Range wrappers `CheckedLength[T]` and `CheckedIndex[T]` are opaque: use public checks and projections, not constructors, updates, patterns, or automatic field accessors (E0340). `NonEmptyList[T]` is not a wrapper: it is a public alias for the refined list type `refinement(xs: List[T]) where 0 < List.length(xs)`, so it has no constructor or fields. Invalid constant inputs return ordinary Result.Error.
 
 | Check | Successful wrapper and projections | Failure, in priority order |
 |---|---|---|

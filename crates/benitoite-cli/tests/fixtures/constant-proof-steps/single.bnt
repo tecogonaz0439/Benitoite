@@ -1,5 +1,5 @@
-const base: Integer{v | 10 < v} = 20
-const positive: Integer{v | 0 < v and 1 < v and 2 < v} = base
+const base: refinement(v: Integer) where 10 < v end refinement = 20
+const positive: refinement(v: Integer) where 0 < v and 1 < v and 2 < v end refinement = base
 
 @proofSteps(1)
 function value() -> Integer

@@ -224,9 +224,16 @@ pub fn append<'e>(
     // 追加は右端だけを変え、最初の葉を縮めないので、先頭のずれをそのまま保つ。
     let (mut root, tail, skip) = parts(ctx, list, old_len)?;
     let tail = if tail.size < 32 {
-        let mut items = rrb::elements(ctx, tail)?;
-        items.push(x);
-        rrb::leaf(ctx, &items)?
+        #[cfg(feature = "heap-safe")]
+        {
+            rrb::append_leaf(ctx, tail, x)?
+        }
+        #[cfg(not(feature = "heap-safe"))]
+        {
+            let mut items = rrb::elements(ctx, tail)?;
+            items.push(x);
+            rrb::leaf(ctx, &items)?
+        }
     } else {
         root = Some(rrb::push_leaf(ctx, root, tail)?);
         rrb::leaf(ctx, &[x])?
@@ -792,6 +799,102 @@ mod tests {
         assert!(heap.take_fault().is_none());
     }
 
+    // 先頭がずれたまま、末尾を満たしてから根に移す。各時点の版を後から調べる
+    // （設計書 03-06「Internal representation of List」）。
+    #[test]
+    fn shifted_tail_append_preserves_previous_versions() {
+        let mut heap = Heap::new(HeapConfig::default());
+        heap.epoch(|ctx| {
+            let values: Vec<_> = (0..31).map(Value::Int).collect();
+            let original = from_values(ctx, &values, "list").unwrap();
+            let shifted = tail(ctx, original).unwrap().unwrap();
+            let full = append(ctx, shifted, Value::Int(31), "append").unwrap();
+            let next = append(ctx, full, Value::Int(32), "append").unwrap();
+            for (list, end, size) in [(shifted, 31, 31), (full, 32, 32), (next, 33, 1)] {
+                let (_, leaf, skip) = parts(ctx, list, len(ctx, list).unwrap()).unwrap();
+                assert_eq!((leaf.size, skip), (size, 1));
+                assert_eq!(ints(ctx, list), (1..end).collect::<Vec<_>>());
+                assert_valid_tree(ctx, list);
+            }
+            assert_eq!(ints(ctx, original), (0..31).collect::<Vec<_>>());
+            assert_valid_tree(ctx, original);
+        });
+    }
+
+    // 根の先頭を最大 1023 要素隠したまま、満杯の末尾を既存の根に加える。
+    // 根の大きさと先頭のずれを各版で確かめる（設計書 03-06「Internal representation of List」）。
+    #[cfg(feature = "heap-safe")]
+    #[test]
+    fn rooted_shifted_tail_append_keeps_the_root_and_previous_versions() {
+        let mut heap = Heap::new(HeapConfig::default());
+        heap.epoch(|ctx| {
+            for (count, start, size, shift) in
+                [(63, 1, 32, 0), (63, 31, 32, 0), (1055, 1023, 1024, 5)]
+            {
+                let values: Vec<_> = (0..i64::from(count)).map(Value::Int).collect();
+                let original = from_values(ctx, &values, "list").unwrap();
+                let shifted = if start == 1 {
+                    tail(ctx, original).unwrap().unwrap()
+                } else {
+                    slice(ctx, original, start, count).unwrap()
+                };
+                let full = append(ctx, shifted, Value::Int(i64::from(count)), "append").unwrap();
+                let next = append(ctx, full, Value::Int(i64::from(count + 1)), "append").unwrap();
+                for (list, end, root_size, root_shift, leaf_size) in [
+                    (shifted, count, size, shift, 31),
+                    (full, count + 1, size, shift, 32),
+                    (next, count + 2, size + 32, shift + 5, 1),
+                ] {
+                    let length = len(ctx, list).unwrap();
+                    let (root, leaf, skip) = parts(ctx, list, length).unwrap();
+                    let root = root.unwrap();
+                    assert_eq!(
+                        (root.size, root.shift, leaf.size, skip),
+                        (root_size, root_shift, leaf_size, start)
+                    );
+                    let boundary = root_size - start;
+                    for i in [0, boundary - 1, boundary, length - 1] {
+                        assert_eq!(
+                            get(ctx, list, i).unwrap().unwrap().as_int(),
+                            Some(i64::from(start + i))
+                        );
+                    }
+                    assert_eq!(
+                        ints(ctx, list),
+                        (i64::from(start)..i64::from(end)).collect::<Vec<_>>()
+                    );
+                    assert_valid_tree(ctx, list);
+                }
+                assert_eq!(
+                    ints(ctx, original),
+                    (0..i64::from(count)).collect::<Vec<_>>()
+                );
+                assert_valid_tree(ctx, original);
+            }
+        });
+    }
+
+    // 通常の追加では呼び出し前に除かれる入力を、葉の検査に直接渡す
+    // （設計書 03-06「Internal representation of List」）。
+    #[cfg(feature = "heap-safe")]
+    #[test]
+    fn append_leaf_rejects_wrong_role_size_and_full_leaf() {
+        let mut heap = Heap::new(HeapConfig::default());
+        heap.epoch(|ctx| {
+            let one = rrb::leaf(ctx, &[Value::Unit]).unwrap();
+            let value = ctx
+                .alloc_fields(FieldsKind::ListNode, 1, &[Value::Unit])
+                .unwrap();
+            let full = rrb::leaf(ctx, &[Value::Unit; rrb::WIDTH]).unwrap();
+            for tree in [Tree { value, ..one }, Tree { size: 2, ..one }, full] {
+                assert_eq!(
+                    rrb::append_leaf(ctx, tree, Value::Unit).err(),
+                    Some(invalid_list())
+                );
+            }
+        });
+    }
+
     // 関門: 葉の要素の読み出しが、末尾の葉の大きさの境で順と旧値を保ち、役割か欄の数が
     // 親の示す大きさと合わない葉を、要素を返さずに同じ停止で断る。既存の無作為の試験は、
     // 末尾の葉が 1・31・32 要素のときの追加を必ずは通らず、壊れた葉の値も作らない。
@@ -801,7 +904,9 @@ mod tests {
     fn leaf_reads_keep_order_at_tail_boundaries_and_reject_mismatched_leaves() {
         let mut heap = Heap::new(HeapConfig::default());
         heap.epoch(|ctx| {
-            for n in [0_i64, 1, 2, 31, 32, 33, 63, 64, 65, 1055, 1056, 1057] {
+            for n in [
+                0_i64, 1, 2, 31, 32, 33, 63, 64, 65, 1023, 1024, 1025, 1055, 1056, 1057,
+            ] {
                 let values: Vec<_> = (0..n).map(Value::Int).collect();
                 let list = from_values(ctx, &values, "list").unwrap();
                 let appended = append(ctx, list, Value::Int(-1), "append").unwrap();
@@ -810,6 +915,30 @@ mod tests {
                 model.push(-1);
                 assert_eq!(ints(ctx, appended), model, "after {n}");
                 assert_valid_tree(ctx, appended);
+            }
+            #[cfg(feature = "heap-safe")]
+            {
+                // 要素数が合っていても、末尾が葉でなければ追加できない。
+                let bad = ctx
+                    .alloc_fields(FieldsKind::ListNode, 1, &[Value::Unit])
+                    .unwrap();
+                let list = ctx
+                    .alloc_fields(
+                        FieldsKind::ListNode,
+                        rrb::HEAD,
+                        &[
+                            Value::Int(1),
+                            Value::Int(0),
+                            Value::Unit,
+                            bad,
+                            Value::Int(0),
+                        ],
+                    )
+                    .unwrap();
+                assert_eq!(
+                    append(ctx, list, Value::Unit, "append").unwrap_err(),
+                    invalid_list()
+                );
             }
             // 長さ 33・ずれ 0 の頭は、根に大きさ 32 の葉を、末尾に 1 要素の葉を持つ。
             // タグは「シフト量 << 2 | 役割」で、葉は 3、厳密な内部ノードは 1。

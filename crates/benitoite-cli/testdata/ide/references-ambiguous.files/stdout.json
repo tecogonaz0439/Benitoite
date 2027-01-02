@@ -1,0 +1,82 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideReferences",
+  "messages": [
+    {
+      "help": [],
+      "kind": "ambiguous",
+      "location": null,
+      "message": "`unused` names more than one declaration",
+      "position": null,
+      "related": [
+        {
+          "label": "function `Lib.Price.unused`",
+          "location": {
+            "end": {
+              "column": 23,
+              "line": 14,
+              "offset": 584
+            },
+            "file": "Lib/Price.bnt",
+            "label": "function `Lib.Price.unused`",
+            "start": {
+              "column": 17,
+              "line": 14,
+              "offset": 578
+            }
+          },
+          "position": "Lib/Price.bnt:14:17"
+        },
+        {
+          "label": "function `Lib.Shapes.unused`",
+          "location": {
+            "end": {
+              "column": 23,
+              "line": 14,
+              "offset": 270
+            },
+            "file": "Lib/Shapes.bnt",
+            "label": "function `Lib.Shapes.unused`",
+            "start": {
+              "column": 17,
+              "line": 14,
+              "offset": 264
+            }
+          },
+          "position": "Lib/Shapes.bnt:14:17"
+        }
+      ],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "unused",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

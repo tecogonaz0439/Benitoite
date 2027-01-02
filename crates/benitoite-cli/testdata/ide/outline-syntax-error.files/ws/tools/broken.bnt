@@ -1,0 +1,9 @@
+import Lib.Price
+
+function fine() -> Integer
+  return Price.total(prices: [1], rate: 1)
+end function
+
+function broken( -> Integer
+  return 1
+end function

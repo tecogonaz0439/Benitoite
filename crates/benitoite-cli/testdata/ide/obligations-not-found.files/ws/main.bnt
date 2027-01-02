@@ -1,0 +1,20 @@
+import Benitoite.Unofficial.IO.Console
+import Lib.Price
+
+function keep(x: Integer) -> refinement(r: Integer) where r = x
+  return x
+end function
+
+function three() -> Integer
+  return 3
+end function
+
+function hidden() -> Integer
+  bind y: refinement(v: Integer) where 0 <= v <- keep(x: three())
+  return y
+end function
+
+function main() -> Unit uses Console.Write
+  bind total <- Price.total(prices: [120, 80], rate: 10)
+  Console.writeLine("total: ${total}")
+end function

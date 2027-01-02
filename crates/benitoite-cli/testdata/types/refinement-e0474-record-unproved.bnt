@@ -2,7 +2,7 @@ record Span
   low: Integer
   high: Integer
 end record
-type Window = Span{s | Span.low(s) <= Span.high(s)}
+type Window = refinement(s: Span) where Span.low(s) <= Span.high(s)
 function make(a: Integer, b: Integer) -> Window
   return Span(low: a, high: b)
 end function

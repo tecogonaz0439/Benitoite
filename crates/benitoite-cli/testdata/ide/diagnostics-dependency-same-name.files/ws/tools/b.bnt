@@ -1,0 +1,10 @@
+dependency Money
+  path "vendor/two"
+end dependency
+
+import Money.Calc
+
+function main() -> Unit
+  bind _ <- Calc.total()
+  ()
+end function

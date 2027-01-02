@@ -285,12 +285,22 @@ fn exhausted_heap_refuses_allocation_and_slot_reads() {
         core.take_fault().unwrap().kind,
         HeapFaultKind::CorruptHeader
     );
-    assert!(core.alloc_str(Epoch::new(), "refused").is_err());
-    assert_eq!(
-        core.take_fault().unwrap().kind,
-        HeapFaultKind::CorruptHeader
-    );
-    assert!(core.object_ids().is_empty());
+    let before = core.stats();
+    let stop = core.alloc_str(Epoch::new(), "refused").unwrap_err();
+    let fault = core.take_fault().unwrap();
+    assert_eq!(fault.kind, HeapFaultKind::CorruptHeader);
+    assert!(core.take_fault().is_none());
+    for capacity in [7, 128] {
+        let mut text = String::with_capacity(capacity);
+        text.push_str("refused");
+        assert_eq!(text.len() == text.capacity(), capacity == 7);
+        let result = core.alloc_str_owned(Epoch::new(), text);
+        assert_eq!(result.unwrap_err(), stop);
+        assert_eq!(core.take_fault().unwrap(), fault);
+        assert!(core.take_fault().is_none());
+        assert!(core.object_ids().is_empty());
+        assert_eq!(core.stats(), before);
+    }
     assert!(matches!(
         core.slot_load(&foreign, Epoch::new()),
         Value::Unit
@@ -336,6 +346,254 @@ fn repeated_reuse_of_one_index_rejects_every_older_generation() {
     });
 }
 
+// 一つの欄を親に直接置いても、前後の長さと同じ読み方、課金、再使用の条件を守る（O2・O9）。
+#[test]
+fn single_field_uses_the_same_length_charge_and_reuse_rules() {
+    let mut core = HeapCore::new(HeapConfig::default());
+    for items in [&[][..], &[Value::Int(1)], &[Value::Int(1), Value::Int(2)]] {
+        let len = u32::try_from(items.len()).unwrap();
+        let before = core.current_bytes;
+        let parent = core
+            .alloc_fields(Epoch::new(), FieldsKind::Ctor, 7, items)
+            .unwrap();
+        let charge = charged_capacity(ObjKind::Fields(FieldsKind::Ctor), len).unwrap();
+        assert_eq!(core.current_bytes - before, u64::try_from(charge).unwrap());
+        let object = core.object(parent).unwrap();
+        assert_eq!(object.len, len);
+        assert_eq!(
+            matches!(object.payload, super::Payload::Field1(_)),
+            len == 1
+        );
+        assert!(
+            core.reuse_ctor(Epoch::new(), parent, 8, items)
+                .unwrap()
+                .is_none()
+        );
+        assert!(
+            core.reuse_ctor(Epoch::new(), parent, 8, &[Value::Unit; 3])
+                .is_err()
+        );
+        let slot = core.slot_new_slot(parent);
+        for i in [0, 1, 2, u32::MAX] {
+            let expected = items
+                .get(usize::try_from(i).unwrap())
+                .and_then(|v| v.as_int());
+            assert_eq!(
+                core.slot_field(&slot, Epoch::new(), FieldsKind::Ctor, i)
+                    .unwrap()
+                    .and_then(|v| v.as_int()),
+                expected
+            );
+        }
+        core.slot_release(&slot);
+    }
+    assert!(core.take_fault().is_none());
+}
+
+// 一要素の葉や一つの捕捉値を根にする。印付けで欄を見落とすと子だけが消える（H5）。
+#[test]
+fn single_field_retains_a_child_only_while_rooted() {
+    for kind in [
+        FieldsKind::ListNode,
+        FieldsKind::Func,
+        FieldsKind::Ctor,
+        FieldsKind::Dict,
+        FieldsKind::IoError,
+        FieldsKind::NetworkError,
+    ] {
+        let mut heap = Heap::new(HeapConfig::default());
+        let root = heap.epoch(|ctx| {
+            let child = ctx.alloc_str("child", "test").unwrap();
+            let parent = ctx.alloc_fields(kind, 1, &[child]).unwrap();
+            ctx.new_slot(parent)
+        });
+        heap.collect(&root);
+        assert_eq!(heap.object_ids().len(), 2);
+        assert_eq!(heap.verify(&root), Ok(()));
+        heap.epoch(|ctx| {
+            let parent = ctx.load(&root);
+            assert_eq!(ctx.fields_header(parent), Some((kind, 1)));
+            let child = ctx.field(parent, 0).unwrap();
+            assert_eq!(ctx.str(child), Some("child"));
+            assert!(ctx.field(parent, 1).is_none());
+            ctx.discard(root);
+        });
+        heap.collect(&RootStack::new());
+        assert!(heap.object_ids().is_empty());
+        assert!(heap.take_fault().is_none());
+    }
+}
+
+// 子の添字を使い直しても、欄の読み、印付け、根からの検査と全対象の検査で世代を照合する（H4・H5）。
+#[test]
+fn single_field_rejects_an_old_child_generation() {
+    let mut heap = Heap::new(HeapConfig::default());
+    let (root, old) = heap.epoch(|ctx| {
+        let child = ctx.alloc_str("old", "test").unwrap();
+        let parent = ctx.alloc_fields(FieldsKind::Func, 3, &[child]).unwrap();
+        (ctx.new_slot(parent), ctx.new_slot(child))
+    });
+    heap.free_object(old.raw().0.as_obj().unwrap()).unwrap();
+    heap.epoch(|ctx| {
+        let new = ctx
+            .alloc_str("new", "test")
+            .unwrap()
+            .as_obj()
+            .unwrap()
+            .addr();
+        assert_eq!(new.index, addr_of(&old).index);
+        assert_ne!(new.generation, addr_of(&old).generation);
+        assert!(ctx.load_field(&root, FieldsKind::Ctor, 0).is_none());
+        assert!(matches!(
+            ctx.load_field(&root, FieldsKind::Func, 1),
+            Some(None)
+        ));
+        assert!(ctx.take_fault_in_epoch().is_none());
+        assert!(matches!(
+            ctx.load_field(&root, FieldsKind::Func, 0),
+            Some(None)
+        ));
+        assert_eq!(
+            ctx.take_fault_in_epoch().unwrap().kind,
+            HeapFaultKind::StaleReference
+        );
+        assert!(ctx.field(ctx.load(&root), 0).is_none());
+    });
+    stale_fault(&mut heap);
+    #[cfg(feature = "heap-verify")]
+    {
+        assert_eq!(
+            heap.verify(&root).unwrap_err().kind,
+            HeapFaultKind::ReachableFreed
+        );
+        assert_eq!(
+            heap.verify(&RootStack::new()).unwrap_err().kind,
+            HeapFaultKind::StaleReference
+        );
+    }
+    heap.collect(&root);
+    // 検証器を使うときは印付けの前に根からの検査で止まる。
+    #[cfg(feature = "heap-verify")]
+    assert_eq!(
+        heap.take_fault().unwrap().kind,
+        HeapFaultKind::ReachableFreed
+    );
+    #[cfg(not(feature = "heap-verify"))]
+    stale_fault(&mut heap);
+    assert_eq!(heap.object_ids().len(), 2);
+    heap.epoch(|ctx| {
+        ctx.discard(old);
+        ctx.discard(root);
+    });
+}
+
+// 親に置いた欄でも、壊れた種類や長さを検査で拒む（O2）。
+#[cfg(feature = "heap-verify")]
+#[test]
+fn single_field_verify_rejects_boxed_singleton() {
+    let mut core = HeapCore::new(HeapConfig::default());
+    let hosts = super::HostStore::new();
+    // 入口の振り分けを通さず、頭の長さだけは正しい不正な表現を作る（O2）。
+    core.alloc_fields_boxed(Epoch::new(), FieldsKind::Ctor, 0, &[Value::Unit])
+        .unwrap();
+    assert_eq!(
+        core.verify(&hosts, &RootStack::new()).unwrap_err().kind,
+        HeapFaultKind::CorruptHeader
+    );
+}
+
+#[cfg(feature = "heap-verify")]
+#[test]
+fn single_field_verify_rejects_corrupt_headers() {
+    let mut core = HeapCore::new(HeapConfig::default());
+    let hosts = super::HostStore::new();
+    let kind = FieldsKind::Ctor;
+    let parent = core
+        .alloc_fields(Epoch::new(), kind, 0, &[Value::Unit])
+        .unwrap();
+    for (k, len) in [
+        (ObjKind::Str, 1),
+        (ObjKind::Fields(kind), 0),
+        (ObjKind::Fields(kind), 2),
+    ] {
+        let object = core
+            .objects
+            .get_mut(parent.as_obj().unwrap().addr())
+            .unwrap();
+        object.kind = k;
+        object.len = len;
+        assert_eq!(
+            core.verify(&hosts, &RootStack::new()).unwrap_err().kind,
+            HeapFaultKind::CorruptHeader
+        );
+    }
+}
+
+// 同じ添字に同種の親があっても、欄を読む前にヒープの番号と世代を照合する（H4・H9）。
+#[test]
+fn slot_field_checks_the_parent_heap_and_generation() {
+    fn parent(core: &mut HeapCore, n: i64) -> Slot {
+        let value = core
+            .alloc_fields(Epoch::new(), FieldsKind::Ctor, 0, &[Value::Int(n)])
+            .unwrap();
+        core.slot_new_slot(value)
+    }
+
+    let mut live = HeapCore::new(HeapConfig::default());
+    let mut other = HeapCore::new(HeapConfig::default());
+    let mut gone = HeapCore::with_heap_no(HeapConfig::default(), None);
+    assert!(gone.take_fault().is_some());
+    let immediate = live.slot_new_slot(Value::Int(7));
+    let old = parent(&mut live, 1);
+    let foreign = parent(&mut other, 2);
+    assert_eq!(addr_of(&old), addr_of(&foreign));
+    for (core, slot, expected) in [
+        (&live, &immediate, None),
+        (&gone, &immediate, None),
+        (&live, &foreign, Some(HeapFaultKind::ForeignHeap)),
+        (&gone, &foreign, Some(HeapFaultKind::CorruptHeader)),
+    ] {
+        assert!(
+            core.slot_field(slot, Epoch::new(), FieldsKind::Ctor, 0)
+                .is_none()
+        );
+        let fault = core.take_fault_in_epoch();
+        assert_eq!(fault.as_ref().map(|f| f.kind), expected);
+        if expected == Some(HeapFaultKind::CorruptHeader) {
+            assert!(
+                fault
+                    .unwrap()
+                    .detail
+                    .contains("heap number space is exhausted")
+            );
+        }
+        assert!(core.take_fault_in_epoch().is_none());
+    }
+
+    live.free_object(&mut super::HostStore::new(), addr_of(&old))
+        .unwrap();
+    let new = parent(&mut live, 3);
+    assert_eq!(addr_of(&old).index, addr_of(&new).index);
+    assert_ne!(addr_of(&old).generation, addr_of(&new).generation);
+    assert!(
+        live.slot_field(&old, Epoch::new(), FieldsKind::Ctor, 0)
+            .is_none()
+    );
+    assert_eq!(
+        live.take_fault_in_epoch().unwrap().kind,
+        HeapFaultKind::StaleReference
+    );
+    assert!(live.take_fault_in_epoch().is_none());
+    assert!(matches!(
+        live.slot_field(&new, Epoch::new(), FieldsKind::Ctor, 0),
+        Some(Some(Value::Int(3)))
+    ));
+    assert!(live.take_fault_in_epoch().is_none());
+    live.slot_release(&old);
+    live.slot_release(&new);
+    other.slot_release(&foreign);
+}
+
 // 関門（H4・H5）: 回収の退行や直接の解放で子だけが解放されても、field は古い子を返さない。
 #[test]
 fn field_rejects_a_child_freed_directly() {
@@ -348,7 +606,18 @@ fn field_rejects_a_child_freed_directly() {
         (ctx.new_slot(parent), ctx.new_slot(child))
     });
     heap.free_object(child.raw().0.as_obj().unwrap()).unwrap();
+    // 種類が違えば古い子を読まない。範囲外と古い子は同じ Some(None) でも不具合の有無が違う。
     heap.epoch(|ctx| {
+        assert!(ctx.load_field(&parent, FieldsKind::Func, 1).is_none());
+        assert!(ctx.take_fault_in_epoch().is_none());
+        for (index, expected) in [(2, None), (1, Some(HeapFaultKind::StaleReference))] {
+            assert!(matches!(
+                ctx.load_field(&parent, FieldsKind::Ctor, index),
+                Some(None)
+            ));
+            assert_eq!(ctx.take_fault_in_epoch().map(|f| f.kind), expected);
+            assert!(ctx.take_fault_in_epoch().is_none());
+        }
         let parent = ctx.load(&parent);
         assert!(matches!(ctx.field(parent, 0), Some(Value::Int(7))));
         assert!(ctx.field(parent, 1).is_none());
@@ -358,6 +627,53 @@ fn field_rejects_a_child_freed_directly() {
         ctx.discard(parent);
         ctx.discard(child);
     });
+}
+
+// 先頭を隠した末尾でも、旧要素を読み終えてから追加する子を検査する。
+// どちらの検査で止まっても、葉も頭も増やさない（設計書 03-06「Internal representation of List」）。
+#[test]
+fn append_checks_old_leaf_elements_before_the_new_child() {
+    use crate::runtime::{Stop, list};
+    for (index, stale_x) in [
+        (Some(0), false),
+        (Some(30), false),
+        (None, true),
+        (Some(30), true),
+    ] {
+        let mut heap = Heap::new(HeapConfig::default());
+        let (list, child) = heap.epoch(|ctx| {
+            let child = ctx.alloc_str("child", "test").unwrap();
+            let mut items = [Value::Unit; 31];
+            if let Some(i) = index {
+                items[i] = child;
+            }
+            let list = list::from_values(ctx, &items, "test").unwrap();
+            let tail = list::tail(ctx, list).unwrap().unwrap();
+            (ctx.new_slot(tail), ctx.new_slot(child))
+        });
+        heap.free_object(child.raw().0.as_obj().unwrap()).unwrap();
+        let before = heap.stats().allocations;
+        heap.epoch(|ctx| {
+            let tail = ctx.load(&list);
+            let x = if stale_x {
+                super::retime(child.raw().0, Epoch::new())
+            } else {
+                Value::Unit
+            };
+            let message = if index.is_some() {
+                "invalid persistent list value or node"
+            } else {
+                "field refers to an invalid object"
+            };
+            let stop = list::append(ctx, tail, x, "test").unwrap_err();
+            assert_eq!(stop, Stop::Internal(message.into()));
+            ctx.discard(list);
+            ctx.discard(child);
+        });
+        stale_fault(&mut heap);
+        assert!(heap.take_fault().is_none());
+        assert_eq!(heap.stats().allocations, before);
+    }
 }
 
 // 古い根で回収を止めた後に、正しい根で回収し直すと、ごみを解放し、生存対象と統計が正しい。
@@ -666,6 +982,156 @@ fn stale_string_slot(heap: &mut Heap) -> Slot {
     heap.collect(&RootStack::new());
     assert!(heap.object_ids().is_empty());
     slot
+}
+
+// 型違いでも左右の古い鍵を検出し、空の木でも挿入前に拒む。通常の Slot の読み出しでは
+// 比較の前に古い参照を検出するため、回収前の値を直接比較へ渡す（設計書 02-09「Memory management」）。
+#[test]
+fn stale_key_fault_precedes_invalid_key_stop() {
+    use crate::runtime::{Stop, map};
+    let mut heap = Heap::new(HeapConfig::default());
+    let old = stale_string_slot(&mut heap);
+    let invalid = Stop::Internal("invalid ordered collection or key".into());
+    heap.epoch(|ctx| {
+        let text = ctx.alloc_str("old", "test").unwrap();
+        let cell = ctx.alloc_cell(Value::Unit);
+        let ctor = ctx.alloc_fields(FieldsKind::Ctor, 0, &[text]).unwrap();
+        let stale = super::retime(old.raw().0, Epoch::new());
+        assert!(ctx.take_fault_in_epoch().is_none());
+        for other in [Value::Int(0), text, Value::Float(0.0), cell, ctor, stale] {
+            for (a, b) in [(other, stale), (stale, other)] {
+                let result = map::compare_keys(ctx, a, b);
+                let fault = ctx.take_fault_in_epoch().unwrap();
+                assert_eq!(fault.kind, HeapFaultKind::StaleReference);
+                assert!(ctx.take_fault_in_epoch().is_none());
+                assert_eq!(result, Err(invalid.clone()));
+            }
+        }
+    });
+    let before = heap.stats().allocations;
+    heap.epoch(|ctx| {
+        let stale = super::retime(old.raw().0, Epoch::new());
+        let result = map::map_insert(ctx, Value::EmptyMap, stale, Value::Unit, "test");
+        assert_eq!(result.unwrap_err(), invalid);
+    });
+    stale_fault(&mut heap);
+    assert!(heap.take_fault().is_none());
+    assert_eq!(heap.stats().allocations, before);
+    heap.epoch(|ctx| ctx.discard(old));
+}
+
+// 親は生きたまま第 2 欄だけを古くする。複合鍵の欄を作業列に積む時点で
+// 左右のどちらでも古い子を検出する（H4・H5）。
+#[test]
+fn stale_second_field_of_a_composite_key_is_rejected_on_either_side() {
+    use crate::runtime::{Stop, map};
+    let mut heap = Heap::new(HeapConfig::default());
+    let (child, a, b) = heap.epoch(|ctx| {
+        let old = ctx.alloc_str("text", "test").unwrap();
+        let text = ctx.alloc_str("text", "test").unwrap();
+        let a = ctx
+            .alloc_fields(FieldsKind::Ctor, 0, &[Value::Int(1), old])
+            .unwrap();
+        let b = ctx
+            .alloc_fields(FieldsKind::Ctor, 0, &[Value::Int(1), text])
+            .unwrap();
+        assert_eq!(map::compare_keys(ctx, a, b), Ok(std::cmp::Ordering::Equal));
+        (ctx.new_slot(old), ctx.new_slot(a), ctx.new_slot(b))
+    });
+    heap.free_object(child.raw().0.as_obj().unwrap()).unwrap();
+    heap.epoch(|ctx| {
+        let (x, y) = (ctx.load(&a), ctx.load(&b));
+        assert!(ctx.take_fault_in_epoch().is_none());
+        for (left, right) in [(x, y), (y, x)] {
+            assert_eq!(
+                map::compare_keys(ctx, left, right),
+                Err(Stop::Internal("invalid ordered collection or key".into()))
+            );
+            assert_eq!(
+                ctx.take_fault_in_epoch().unwrap().kind,
+                HeapFaultKind::StaleReference
+            );
+            assert!(ctx.take_fault_in_epoch().is_none());
+        }
+        ctx.discard(vec![child, a, b]);
+    });
+}
+
+// 第 2 欄の 1 欄構成子は生かし、作業列から取り出して比べるときにだけ
+// 古い孫を検出する。第 1 欄で順序が決まるときは孫を読まない（H4・H5）。
+#[test]
+fn stale_grandchild_in_a_pending_key_is_rejected_on_either_side() {
+    use crate::runtime::{Stop, map};
+    use std::cmp::Ordering;
+
+    let mut heap = Heap::new(HeapConfig::default());
+    let (child, a, b, different) = heap.epoch(|ctx| {
+        let old = ctx.alloc_str("text", "test").unwrap();
+        let text = ctx.alloc_str("text", "test").unwrap();
+        let inner_old = ctx.alloc_fields(FieldsKind::Ctor, 0, &[old]).unwrap();
+        let inner_live = ctx.alloc_fields(FieldsKind::Ctor, 0, &[text]).unwrap();
+        let mut pair = |first, second| {
+            ctx.alloc_fields(FieldsKind::Ctor, 0, &[Value::Int(first), second])
+                .unwrap()
+        };
+        let a = pair(1, inner_old);
+        let b = pair(1, inner_live);
+        let different = pair(2, inner_live);
+        assert_eq!(map::compare_keys(ctx, a, b), Ok(Ordering::Equal));
+        (
+            ctx.new_slot(old),
+            ctx.new_slot(a),
+            ctx.new_slot(b),
+            ctx.new_slot(different),
+        )
+    });
+    heap.free_object(child.raw().0.as_obj().unwrap()).unwrap();
+    heap.epoch(|ctx| {
+        let (x, y, z) = (ctx.load(&a), ctx.load(&b), ctx.load(&different));
+        assert_eq!(map::compare_keys(ctx, x, z), Ok(Ordering::Less));
+        assert_eq!(map::compare_keys(ctx, z, x), Ok(Ordering::Greater));
+        assert!(ctx.take_fault_in_epoch().is_none());
+        for (left, right) in [(x, y), (y, x)] {
+            assert_eq!(
+                map::compare_keys(ctx, left, right),
+                Err(Stop::Internal("invalid ordered collection or key".into()))
+            );
+            assert_eq!(
+                ctx.take_fault_in_epoch().unwrap().kind,
+                HeapFaultKind::StaleReference
+            );
+            assert!(ctx.take_fault_in_epoch().is_none());
+        }
+        ctx.discard(vec![child, a, b, different]);
+    });
+}
+
+// 同じ木同士でも、解放済みの鍵を読まずに等しいと判定してはならない。
+#[test]
+fn equality_detects_a_freed_map_or_set_key() {
+    use crate::runtime::{Stop, equal::values_equal, map};
+    let mut heap = Heap::new(HeapConfig::default());
+    let (key, trees) = heap.epoch(|ctx| {
+        let key = ctx.alloc_str("key", "test").unwrap();
+        let map = map::map_insert(ctx, Value::EmptyMap, key, Value::Unit, "test").unwrap();
+        let set = map::set_insert(ctx, Value::EmptySet, key, "test").unwrap();
+        (ctx.new_slot(key), [ctx.new_slot(map), ctx.new_slot(set)])
+    });
+    heap.free_object(key.raw().0.as_obj().unwrap()).unwrap();
+    heap.epoch(|ctx| {
+        for tree in trees {
+            let value = ctx.load(&tree);
+            assert!(matches!(
+                values_equal(ctx, value, value),
+                Err(Stop::Internal(_))
+            ));
+            let fault = ctx.take_fault_in_epoch().unwrap();
+            assert_eq!(fault.kind, HeapFaultKind::StaleReference);
+            assert!(ctx.take_fault_in_epoch().is_none());
+            ctx.discard(tree);
+        }
+        ctx.discard(key);
+    });
 }
 
 // alloc_str_concat は一つ目の引数が文字列でなければ二つ目を読まない。二つ目が古い対象でも不具合を記録せず、

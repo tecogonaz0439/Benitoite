@@ -1,7 +1,7 @@
-function needOne[T](acc: List[T]{a | List.length(a) = 1}) -> Unit
+function needOne[T](acc: refinement(a: List[T]) where List.length(a) = 1) -> Unit
   return ()
 end function
-function same[T](xs: List[T]) -> List[T]{r | List.length(r) = List.length(xs)}
+function same[T](xs: List[T]) -> refinement(r: List[T]) where List.length(r) = List.length(xs)
   return xs
 end function
 function probe[U](seed: U) -> Unit

@@ -112,6 +112,8 @@ Because desugaring and code generation receive only programs that passed type ch
 
 The format for writing runtime errors to standard error is also defined in [Diagnostics engine](02-10-diagnostics.md) ([Evaluation semantics](../01-spec/01-08-evaluation.md)).
 
+[Decision] The code exploration check used by `benitoite ide` ("`ide` command line" in [CLI](../06-tooling/06-01-cli.md)) follows the same stage progression, but when it stops at an error it keeps the outputs of the stages it reached: the syntax trees recovered by the parser with their comments, the name resolution output, and the type checking output, together with the last stage reached. Only a program without errors proceeds to desugaring, as in other checks. After name resolution it also builds a pre-expansion index of the names in the syntax trees (name ranges, the nodes they belong to, and the segment of a qualified name), because the expansions after name resolution rewrite the trees. `check`, `run`, and `test` build none of these tables. Rationale: Answering questions about a program that is being edited requires the tables of the stages that succeeded, while ordinary checks need not pay for them.
+
 ### Compiled program and per-run state
 
 [Decision] The external function table holds only the qualified function name, component display path, loaded bytes, export name, type conversion table, and argument count. Wasmtime's `Engine`, `Component`, and `Store` live solely in per-run state. Rationale: To allow sharing a compiled program across multiple runs and threads while preventing Wasm state from mixing across runs.

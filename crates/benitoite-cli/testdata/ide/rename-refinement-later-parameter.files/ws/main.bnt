@@ -1,0 +1,7 @@
+function clamp(limit: Integer, x: refinement(v: Integer) where v <= limit) -> Integer
+  return x
+end function
+
+function main() -> Unit
+  bind a <- clamp(limit: 3, x: 2)
+end function

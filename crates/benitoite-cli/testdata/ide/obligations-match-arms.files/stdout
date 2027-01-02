@@ -1,0 +1,9 @@
+main.bnt:38:22  proved  argument `x` of `need`
+  requires: 0 <= v
+  known:    v = r, (true = true and 0 <= r) or (not (true = true) and not (0 <= r)), 5 that refer to call arguments or unnamed values
+main.bnt:40:22  unproved  argument `x` of `need`
+  requires: 0 <= v
+  known:    v = 0 - r, 5 that refer to call arguments or unnamed values
+main.bnt:42:22  unproved  argument `x` of `need`
+  requires: 0 <= v
+  known:    v = w, 6 that refer to call arguments or unnamed values

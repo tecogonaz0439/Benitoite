@@ -1,0 +1,16 @@
+//! Price calculations.
+
+/// Adds tax to a price. `rate` is a percentage.
+public function withTax(price: refinement(v: Integer) where 0 <= v, rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
+  return price + price * rate div 100
+end function
+
+/// Sums prices after tax.
+public function total(prices: List[refinement(v: Integer) where 0 <= v], rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
+  return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: rate))
+end function
+
+/// A price with its tax rate.
+public data Tagged
+  Tagged(Integer, Integer)
+end data

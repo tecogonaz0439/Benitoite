@@ -1,4 +1,4 @@
-function need(xs: List[Integer], k: Integer{v | v = List.length(xs)}) -> Unit
+function need(xs: List[Integer], k: refinement(v: Integer) where v = List.length(xs)) -> Unit
  ()
 end function
 function main() -> Unit

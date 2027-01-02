@@ -1,6 +1,6 @@
 // spec: 01-06 Type aliases (first release)
-type Window[T](n: Integer) = List[T]{xs | List.length(xs) = n}
-function f(limit: Integer, xs: Window[Integer{x | x <= limit}](3)) -> Unit
+type Window[T](n: Integer) = refinement(xs: List[T]) where List.length(xs) = n
+function f(limit: Integer, xs: Window[refinement(x: Integer) where x <= limit](3)) -> Unit
   ()
 end function
 function main() -> Unit

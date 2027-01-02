@@ -1,0 +1,153 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideReferences",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 3,
+    "truncated": false
+  },
+  "results": [
+    {
+      "count": 1,
+      "enclosing": null,
+      "file": "Lib/Fx.bnt",
+      "inTest": false,
+      "references": [
+        {
+          "enclosing": null,
+          "entries": [
+            null
+          ],
+          "inTest": false,
+          "location": {
+            "end": {
+              "column": 19,
+              "line": 4,
+              "offset": 40
+            },
+            "file": "Lib/Fx.bnt",
+            "label": "",
+            "start": {
+              "column": 15,
+              "line": 4,
+              "offset": 36
+            }
+          },
+          "position": "Lib/Fx.bnt:4:15",
+          "role": "declaration"
+        }
+      ]
+    },
+    {
+      "count": 1,
+      "enclosing": null,
+      "file": "Lib/Fx.bnt",
+      "inTest": false,
+      "references": [
+        {
+          "enclosing": null,
+          "entries": [
+            null
+          ],
+          "inTest": false,
+          "location": {
+            "end": {
+              "column": 10,
+              "line": 1,
+              "offset": 9
+            },
+            "file": "Lib/Fx.bnt",
+            "label": "",
+            "start": {
+              "column": 6,
+              "line": 1,
+              "offset": 5
+            }
+          },
+          "position": "Lib/Fx.bnt:1:6",
+          "role": "uses"
+        }
+      ]
+    },
+    {
+      "count": 1,
+      "enclosing": "Lib.Fx.run",
+      "file": "Lib/Fx.bnt",
+      "inTest": false,
+      "references": [
+        {
+          "enclosing": "Lib.Fx.run",
+          "entries": [
+            null
+          ],
+          "inTest": false,
+          "location": {
+            "end": {
+              "column": 40,
+              "line": 8,
+              "offset": 118
+            },
+            "file": "Lib/Fx.bnt",
+            "label": "",
+            "start": {
+              "column": 36,
+              "line": 8,
+              "offset": 114
+            }
+          },
+          "position": "Lib/Fx.bnt:8:36",
+          "role": "uses"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "Lib.Fx.Tick",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Ticks.",
+      "effects": null,
+      "file": "Lib/Fx.bnt",
+      "kind": "effect",
+      "location": {
+        "end": {
+          "column": 19,
+          "line": 4,
+          "offset": 40
+        },
+        "file": "Lib/Fx.bnt",
+        "label": "",
+        "start": {
+          "column": 15,
+          "line": 4,
+          "offset": 36
+        }
+      },
+      "module": "Lib.Fx",
+      "name": "Tick",
+      "opaque": false,
+      "position": "Lib/Fx.bnt:4:15",
+      "qualifiedName": "Lib.Fx.Tick",
+      "signature": "public effect Tick\n  function tick() -> Unit\nend effect",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

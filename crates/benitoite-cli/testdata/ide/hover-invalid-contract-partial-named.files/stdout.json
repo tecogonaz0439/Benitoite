@@ -1,0 +1,95 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0450",
+      "helps": [],
+      "kind": "check",
+      "message": "named and positional arguments cannot be mixed",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 21,
+          "line": 6,
+          "offset": 121
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 20,
+          "line": 6,
+          "offset": 120
+        }
+      },
+      "secondary": [
+        {
+          "end": {
+            "column": 18,
+            "line": 6,
+            "offset": 118
+          },
+          "file": "main.bnt",
+          "label": "the first argument uses the other form",
+          "start": {
+            "column": 17,
+            "line": 6,
+            "offset": 117
+          }
+        }
+      ],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideHover",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "doc": null,
+      "effects": null,
+      "expression": {
+        "location": {
+          "end": {
+            "column": 25,
+            "line": 6,
+            "offset": 125
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 13,
+            "line": 6,
+            "offset": 113
+          }
+        },
+        "position": "main.bnt:6:13",
+        "syntax": "call"
+      },
+      "predicate": null,
+      "symbol": null,
+      "type": null,
+      "typeArguments": [],
+      "typeKnown": false,
+      "unknownKind": "invalidContract"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:6:16",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "typecheck"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

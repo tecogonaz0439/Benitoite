@@ -885,7 +885,7 @@ fn effect_coverage_uses_one_same_named_atom() {
             );
             // 機械の値は data に置く。範囲だけを持つので、効果の名前を付けて旧の補足欄と同じ
             // 表示に戻して比べる。
-            let Some(benitoite_core::diag::data::DiagData::Scope(data)) = ds[0].data.as_ref()
+            let Some(benitoite_core::diag::data::DiagData::Scope(data)) = ds[0].data.as_deref()
             else {
                 panic!("{source}\n{ds:?}");
             };

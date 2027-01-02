@@ -1,4 +1,4 @@
-type Window[T](n: Integer, m: Integer{k | k <= n}) = List[T]{xs | List.length(xs) = n}
+type Window[T](n: Integer, m: refinement(k: Integer) where k <= n) = refinement(xs: List[T]) where List.length(xs) = n
 
 function main() -> Unit
   return ()

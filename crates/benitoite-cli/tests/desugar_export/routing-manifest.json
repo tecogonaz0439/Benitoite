@@ -8671,6 +8671,49 @@
   },
   {
     "group": "golden",
+    "name": "testdata/packages/e0601-missing-arms",
+    "version": 29,
+    "excluded": [
+      "Some(E0601)",
+      "Some(E0601)",
+      "Some(E0601)",
+      "Some(E0601)",
+      "Some(E0601)",
+      "Some(E0601)",
+      "Some(E0601)",
+      "Some(E0601)",
+      "Some(E0601)",
+      "Some(E0601)",
+      "Some(E0601)",
+      "Some(E0601)",
+      "Some(E0601)",
+      "Some(E0601)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/packages/e0601-arm-names",
+    "version": 29,
+    "excluded": [
+      "Some(E0601)",
+      "Some(E0601)",
+      "Some(E0601)",
+      "Some(E0601)",
+      "Some(E0601)",
+      "Some(E0601)",
+      "Some(E0601)",
+      "Some(E0601)",
+      "Some(E0601)",
+      "Some(E0601)",
+      "Some(E0601)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
     "name": "testdata/syntax/d6c-extensible-arguments.bnt",
     "version": 29,
     "excluded": [
@@ -23420,6 +23463,19 @@
   },
   {
     "group": "golden",
+    "name": "testdata/warnings/range-joins.bnt",
+    "version": 29,
+    "excluded": [],
+    "scopes": {
+      "inScope": 9
+    },
+    "coverage": {
+      "matches": 10,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
     "name": "testdata/warnings/skill-local-intervals.bnt",
     "version": 29,
     "excluded": [],
@@ -24296,7 +24352,8 @@
     "name": "testdata/syntax/refinement-diag-brace-block-after-result-type.bnt",
     "version": 29,
     "excluded": [
-      "Some(E0201)"
+      "Some(E0212)",
+      "Some(E0212)"
     ],
     "scopes": {},
     "coverage": null
@@ -24350,8 +24407,8 @@
     "name": "testdata/syntax/refinement-diag-missing-binder.bnt",
     "version": 29,
     "excluded": [
-      "Some(E0201)",
-      "Some(E0201)"
+      "Some(E0263)",
+      "Some(E0263)"
     ],
     "scopes": {},
     "coverage": null
@@ -26568,5 +26625,98 @@
     ],
     "scopes": {},
     "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/fmt/refinement-keyword-multi-line.bnt",
+    "version": 29,
+    "excluded": [
+      "Some(E0474)",
+      "Some(E0414)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/fmt/refinement-keyword-single-line.bnt",
+    "version": 29,
+    "excluded": [
+      "Some(E0301)",
+      "Some(E0303)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-pair-elements-accepted.bnt",
+    "version": 29,
+    "excluded": [],
+    "scopes": {
+      "accessor": 2,
+      "inScope": 6
+    },
+    "coverage": {
+      "matches": 3,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-pair-elements-body-call-rejected.bnt",
+    "version": 29,
+    "excluded": [
+      "Some(E0474)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-pair-elements-run.bnt",
+    "version": 29,
+    "excluded": [],
+    "scopes": {
+      "inScope": 7
+    },
+    "coverage": {
+      "matches": 0,
+      "bindings": 0
+    }
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-pair-elements-user-function-rejected.bnt",
+    "version": 29,
+    "excluded": [
+      "Some(E0469)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-pair-elements-width-rejected.bnt",
+    "version": 29,
+    "excluded": [
+      "Some(E0401)",
+      "Some(E0401)"
+    ],
+    "scopes": {},
+    "coverage": null
+  },
+  {
+    "group": "golden",
+    "name": "testdata/types/refinement-pair-elements-forms-accepted.bnt",
+    "version": 29,
+    "excluded": [],
+    "scopes": {
+      "inScope": 5
+    },
+    "coverage": {
+      "matches": 4,
+      "bindings": 0
+    }
   }
 ]

@@ -94,9 +94,9 @@ diag_codes! {
         [escape: "to include it in a value, write the escape `{escape}` in a string or character literal"]
         "Bidirectional control characters and a byte order mark after the start of the file are not allowed anywhere, even in literals, comments, and the shebang line.";
     E0105 Check "unexpected symbol `{symbol}`" "not a valid token"
-        [bar: "`|` is written only inside a refinement type",
-         bar_help: "in a refinement type, write `|` between the bound name and the condition, such as `Integer{x | 0 < x}`; for a logical or, write `or`"]
-        "This symbol is not part of the language. `|` is written only inside a refinement type, between the bound name and the condition.";
+        [bar: "`|` is not part of the language",
+         bar_help: "write a refinement type as `refinement(x: Integer) where 0 < x`; for a logical or, write `or`"]
+        "This symbol is not part of the language. A refinement type is written `refinement(x: T) where condition`, without `|`.";
     E0106 Check "semicolons are not used" "remove this `;`"
         [newline: "separate statements with a newline"]
         fix [newline]
@@ -190,12 +190,9 @@ diag_codes! {
          return_value_line: "start the return value on the same physical line as `return`",
          die_action: "use `try value or die` or `try value or die(message)` to exit on failure",
          type_arguments: "call functions without type arguments, such as `Map.empty()`; write the type on the binding, such as `bind m: Map[String, Integer] <- Map.empty()`, and use `List.get` to read list elements",
-         brace_block: "if `{` starts a block, remove the braces: start the body on the next line and close it with `end` and the construct name, such as `end function`",
-         refinement_form: "a refinement type names the value before `|`, such as `Integer{x | 0 < x}`",
-         binder: "name the value before the condition with `{name} |`",
          interval: "write the bounds as comparisons joined by `and`, such as `0 <= x and x < 10`",
          lambda_value_args: "to pass value arguments to `{name}` in the result type of a lambda, put the type in parentheses, such as `-> ({name}(...))`; without them `(...)` starts the lambda body"]
-        fix [type_arguments, binder, lambda_value_args]
+        fix [type_arguments, lambda_value_args]
         "The parser found a token that cannot appear here.";
     E0202 Check "comparison operators cannot be chained" "second comparison"
         [and: "write the comparisons separately, such as `a < b and b < c`"]
@@ -258,8 +255,6 @@ diag_codes! {
         "A line break after the value of `match` ends the expression, so `with` must follow on the same line.";
     E0216 Check "`{word}` is a keyword and cannot be used as a name" "keyword used as a name"
         [rename: "choose another name",
-         refinement_form: "a refinement type names the value before `|`, such as `Integer{x | 0 < x}`",
-         brace_block: "if `{` starts a block, remove the braces: start the body on the next line and close it with `end` and the construct name, such as `end function`",
          renamed: "`{old}` was renamed to `{new}` in 0.0.1",
          alias: "use `{new}`"]
         fix [renamed, alias]
@@ -456,6 +451,26 @@ diag_codes! {
          alternate: "`#` requires `b`, `o`, `x`, or `X`"]
         fix [empty, whitespace, minus, fixed]
         "After a complete expression, the colon starts a static format. Its syntax, bounds, and flag combinations are checked separately from compatibility with the expression's type.";
+
+    E0263 Check "refinement types are written `refinement(name: Type) where condition`" "braces do not write a refinement type"
+        [brace_block: "if `{` starts a block, remove the braces: start the body on the next line and close it with `end` and the construct name, such as `end function`"]
+        "A refinement type names the value and its base type in parentheses after `refinement` and writes the condition after `where`, such as `refinement(x: Integer) where 0 <= x`. Braces do not write refinement types.";
+
+    E0264 Check "a refinement type without `end refinement` must fit on one physical line" ""
+        [crossed: "the condition continues on another physical line",
+         end: "to write the condition on several lines, end the line after `where`, start the condition on the next line, and close the type with `end refinement`"]
+        "A refinement type whose condition starts on the line of `where` ends at the end of that physical line. A condition written on several lines starts on the line after `where` and is closed with `end refinement`.";
+
+    E0265 Check "enclose the refinement type in parentheses or close it with `end refinement`" ""
+        [value: "without parentheses or `end refinement`, the condition also reads `=` and the value",
+         end: "close the type with `end refinement` before `=`",
+         lambda: "in the result type of a lambda, the condition ends at `uses`, `return`, a same-line `end refinement`, or the end of the line"]
+        "A refinement type without `end refinement` ends at the end of its physical line or before `,`, `)`, `]`, `<-`, `uses`, or `return`. Where other text follows on the same line, such as `=` and the value of a `const` declaration, enclose the type in parentheses or close it with `end refinement`.";
+
+    E0266 Check "a refinement type starts with `refinement`" "`where` without `refinement`"
+        [form: "write the type as `refinement(x: {base}) where condition`",
+         constraint: "declare constraints of type parameters in brackets, such as `function render[T: Trait.Show](value: T) -> String`"]
+        "`where` follows the parenthesized name and base type of a refinement type, such as `refinement(x: Integer) where 0 <= x`. Constraints of type parameters are declared in the brackets of the type parameters.";
 
     // ---- E03: 名前、import、公開 ----
     E0301 Check "cannot find `{name}` in this scope" "not found"
@@ -955,7 +970,7 @@ diag_codes! {
 
     E0469 Check "this expression cannot be used in a refinement type ({reason})" ""
         [relative_path: "write an absolute pattern such as `/data/**`, or check a relative pattern against the path bases at runtime with `Scope.checkPathInAt(bases: Process.pathBases(), pattern: ..., path: ...)`"]
-        "A refinement predicate may use variables, literals, arithmetic that the type can hold (including `div` and `mod` by a closed constant nonzero integer expression that evaluates without overflow), registered measures, public field projections, the constructor tests generated for data types, the `Float` and `Float32` classification tests such as `Float.isNaN`, `String.charactersIn`, `Scope.pathMatches`, and `Scope.hostMatches`. Division by zero, a non-constant divisor, `/`, a product of two variables, other calls, conditionals, matches, and lambdas are rejected. List patterns and list accesses use the internal logical functions `listAt` and `listSlice` and list observation equality; these internal names are not written in predicates.";
+        "A refinement predicate may use variables, literals, arithmetic that the type can hold (including `div` and `mod` by a closed constant nonzero integer expression that evaluates without overflow), registered measures, public field projections (including the `Pair` and `Triple` element projections), the constructor tests generated for data types, the `Float` and `Float32` classification tests such as `Float.isNaN`, `String.charactersIn`, `Scope.pathMatches`, and `Scope.hostMatches`. Division by zero, a non-constant divisor, `/`, a product of two variables, other calls, conditionals, matches, and lambdas are rejected. List patterns and list accesses use the internal logical functions `listAt` and `listSlice` and list observation equality; these internal names are not written in predicates.";
     E0470 Check "a measure takes only a variable or a field of variables" "not a variable or a field"
         []
         "The argument of a measure in a refinement predicate must be a variable or a chain of public field projections. Measures and function calls cannot be nested inside a measure.";
@@ -992,6 +1007,7 @@ diag_codes! {
          check: "check the value at runtime with `Refinement.check` and handle the failure",
          check_elements: "check each list element at runtime with `Refinement.check`, handle any failures, and collect the checked elements",
          annotate: "state the needed fact in an annotation where the value is bound",
+         projection_match: "a call such as `{function}` in the body does not carry the refinement's facts about the element; take the value apart with a `match` arm such as `{pattern}` to use them",
          inference_attempt: "inference at {position}: tried {candidates}; {outcome}",
          inference_attempt_none_shown: "none could be shown",
          inference_attempt_partial: "could not show {failed}; the rest were not used because a condition in the body could not be shown",
@@ -1049,8 +1065,8 @@ diag_codes! {
          help_size: "reduce repetition counts or split the pattern",
          help_depth: "reduce the nesting of groups",
          help_repeat: "keep the repetition count at most 1,000",
-         help_unknown: "give the value the type `String{p | String.isPattern(p)}`, use it in the branch of `if String.isPattern(p)`, or check it with `String.parsePattern`",
-         help_const_type: "write `String{p | String.isPattern(p)}` as the constant's type",
+         help_unknown: "give the value the type `refinement(p: String) where String.isPattern(p)`, use it in the branch of `if String.isPattern(p)`, or check it with `String.parsePattern`",
+         help_const_type: "write `(refinement(p: String) where String.isPattern(p))` as the constant's type",
          help_order: "write the `String.isPattern` condition before `String.matches`"]
         fix [help_nested, help_dialect_digit, help_dialect_word, help_dialect_space, help_dialect_anchors]
         "A regular expression pattern passed to String.matches or required by a predicate must use the supported dialect and be valid. Matching is always over the whole text. A literal invalid pattern is rejected before execution; a variable pattern is accepted when its type proves String.isPattern or when a branch fact or earlier condition establishes it. String.isPattern reports false and String.parsePattern returns Result.Error at runtime rather than producing a diagnostic.";
@@ -1211,7 +1227,11 @@ diag_codes! {
 
     // ---- E06: パターン ----
     E0601 Check "`match` does not cover every value" "`{witness}` is not matched"
-        [add_arm: "add a branch `case {witness} ->`, or `case _ ->`",
+        [add_arm: "add a branch `case {arm} ->`, or `case _ ->`",
+         add_wild: "add a branch `case _ ->`",
+         add_arms: "add the branches {arms}, or `case _ ->`",
+         add_arms_wild: "add the branches {arms}",
+         add_some: "add branches such as {arms}; `case _ ->` matches the remaining values",
          future: "add an unguarded variable or `_` pattern to cover future values of `{future_ty}`",
          extensible_decl: "this type permits future shapes outside its package"]
         r"Every possible value must be matched by some branch. Character ranges can cover all Unicode scalars without a catch-all. For a match containing only 'a', the missing-character witness is '\u{0}'. Integer ranges still need a catch-all.";

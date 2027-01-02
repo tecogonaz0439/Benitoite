@@ -2,7 +2,7 @@
 // 各関数の形は formal/Benitoite/Exchange/UserRefinedEntryExamples.lean の同名の入力に揃える。
 
 // summaryJson: 篩付きの別名を header に書き、引数の篩で受けた値を型引数を通して返す。
-type NonEmpty = List[Integer]{v | 0 < List.length(v)}
+type NonEmpty = refinement(v: List[Integer]) where 0 < List.length(v)
 
 function probe(xs: NonEmpty) -> NonEmpty
   bind ys <- id(value: xs)
@@ -14,7 +14,7 @@ function id[T](value: T) -> T
 end function
 
 // localJson: 引数を参照する結果の篩を持つ関数を、局所の変数で呼ぶ。
-function localResult(x: Integer) -> Integer{r | r = x}
+function localResult(x: Integer) -> refinement(r: Integer) where r = x
   bind y <- same(n: x)
   return y
 end function
@@ -28,13 +28,13 @@ function nonvalueResult(x: Integer) -> Integer
   return y
 end function
 
-function same(n: Integer) -> Integer{r | r = n}
+function same(n: Integer) -> refinement(r: Integer) where r = n
   return n
 end function
 
 // clampRefinedJson: 比較の枝の事実で結果の篩を示す。
-function clamp(low: Integer, high: Integer{h | low <= h}, r: Integer)
-  -> Integer{x | low <= x and x <= high}
+function clamp(low: Integer, high: refinement(h: Integer) where low <= h, r: Integer)
+  -> refinement(x: Integer) where low <= x and x <= high
   if low <= r then
     if r <= high then
       return r

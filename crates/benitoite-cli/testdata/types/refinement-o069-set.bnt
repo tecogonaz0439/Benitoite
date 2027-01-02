@@ -1,4 +1,4 @@
-function take(s: Set[Integer{v | 0 < v}]) -> Unit
+function take(s: Set[refinement(v: Integer) where 0 < v]) -> Unit
   ()
 end function
 function main() -> Unit

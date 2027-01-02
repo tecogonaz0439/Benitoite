@@ -1,0 +1,252 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0474",
+      "helps": [
+        {
+          "edits": [],
+          "message": "check the value at runtime with `Refinement.check` and handle the failure"
+        },
+        {
+          "edits": [],
+          "message": "state the needed fact in an annotation where the value is bound"
+        }
+      ],
+      "kind": "check",
+      "message": "the refinement condition is not satisfied",
+      "notes": [
+        "the destination requires `0 <= v`",
+        "required by argument `x` of `need`",
+        "known facts: `v = 0 - r`, 5 that refer to call arguments or unnamed values",
+        "the known facts do not imply the condition; no counterexample was confirmed (a key of the candidate cannot be realized)",
+        "building concrete values for some terms of the condition is not supported, so a counterexample cannot be confirmed"
+      ],
+      "primary": {
+        "end": {
+          "column": 27,
+          "line": 40,
+          "offset": 1297
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 22,
+          "line": 40,
+          "offset": 1292
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    },
+    {
+      "code": "E0474",
+      "helps": [
+        {
+          "edits": [],
+          "message": "check the value at runtime with `Refinement.check` and handle the failure"
+        },
+        {
+          "edits": [],
+          "message": "state the needed fact in an annotation where the value is bound"
+        }
+      ],
+      "kind": "check",
+      "message": "the refinement condition is not satisfied",
+      "notes": [
+        "the destination requires `0 <= v`",
+        "required by argument `x` of `need`",
+        "known facts: `v = w`, 6 that refer to call arguments or unnamed values",
+        "the known facts do not imply the condition; no counterexample was confirmed (a key of the candidate cannot be realized)",
+        "building concrete values for some terms of the condition is not supported, so a counterexample cannot be confirmed"
+      ],
+      "primary": {
+        "end": {
+          "column": 23,
+          "line": 42,
+          "offset": 1349
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 22,
+          "line": 42,
+          "offset": 1348
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    },
+    {
+      "code": "E0481",
+      "helps": [
+        {
+          "edits": [],
+          "message": "split the condition with an explicit `if` or `match` so that each branch needs smaller coefficients"
+        },
+        {
+          "edits": [],
+          "message": "use smaller constants or move the large arithmetic out of the refinement"
+        }
+      ],
+      "kind": "check",
+      "message": "the refinement condition needs a coefficient outside the supported range",
+      "notes": [
+        "coefficients are limited to signed 128-bit integers",
+        "used 6203 of 100000 proof steps for this proof query (limit: the default; counting: proof-steps-v1)"
+      ],
+      "primary": {
+        "end": {
+          "column": 11,
+          "line": 66,
+          "offset": 2063
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 66,
+          "offset": 2062
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideObligations",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 3,
+    "truncated": false
+  },
+  "results": [
+    {
+      "counterexample": null,
+      "enclosing": "pick",
+      "kind": "branch",
+      "known": [
+        "v = 1"
+      ],
+      "location": {
+        "end": {
+          "column": 27,
+          "line": 9,
+          "offset": 300
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 26,
+          "line": 9,
+          "offset": 299
+        }
+      },
+      "position": "main.bnt:9:26",
+      "requires": "0 <= v",
+      "variants": [],
+      "verdict": "proved"
+    },
+    {
+      "counterexample": null,
+      "enclosing": "pick",
+      "kind": "branch",
+      "known": [
+        "v = 2"
+      ],
+      "location": {
+        "end": {
+          "column": 34,
+          "line": 9,
+          "offset": 307
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 33,
+          "line": 9,
+          "offset": 306
+        }
+      },
+      "position": "main.bnt:9:33",
+      "requires": "0 <= v",
+      "variants": [],
+      "verdict": "proved"
+    },
+    {
+      "counterexample": null,
+      "enclosing": "pick",
+      "kind": "argument",
+      "known": [
+        "v = y",
+        "0 <= y",
+        "2 that refer to call arguments or unnamed values"
+      ],
+      "location": {
+        "end": {
+          "column": 19,
+          "line": 10,
+          "offset": 333
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 18,
+          "line": 10,
+          "offset": 332
+        }
+      },
+      "position": "main.bnt:10:18",
+      "requires": "0 <= v",
+      "variants": [],
+      "verdict": "proved"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "pick",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [],
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 14,
+          "line": 8,
+          "offset": 247
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 8,
+          "offset": 243
+        }
+      },
+      "module": null,
+      "name": "pick",
+      "opaque": false,
+      "position": "main.bnt:8:10",
+      "qualifiedName": "pick",
+      "signature": "function pick(flag: Boolean) -> Integer",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "typecheck"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

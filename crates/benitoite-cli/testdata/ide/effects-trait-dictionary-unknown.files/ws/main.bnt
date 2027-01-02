@@ -1,0 +1,19 @@
+import Benitoite.Unofficial.IO.Console
+
+trait Speak[T]
+  function speak(value: T) -> Unit uses Console.Write
+end trait
+
+implement Speak[Integer]
+  function speak(value: Integer) -> Unit uses Console.Write
+    Console.writeLine("${value}")
+  end function
+end implement
+
+function missingImplementation() -> Unit uses Console.Write
+  Speak.speak(value: "s")
+end function
+
+function main() -> Unit
+  return ()
+end function

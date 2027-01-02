@@ -1,0 +1,15 @@
+error[E0401]: mismatched types
+  --> Lib/Price.bnt:9:10
+   |
+ 9 |   return "text"
+   |          ^^^^^^ expected `Integer`, found `String`
+   |
+  ::: Lib/Price.bnt:8:29
+   |
+ 8 | public function broken() -> Integer
+   |                             ------- expected because of this
+   |
+   = note: the returned value must match the declared return type
+
+note: 1 program stopped before the last stage (earliest: `typecheck`), so diagnostics of later stages are missing
+diagnostics: 1 error, 0 warnings

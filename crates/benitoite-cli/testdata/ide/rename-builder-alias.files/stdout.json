@@ -1,0 +1,96 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "Text",
+          "before": "SB",
+          "end": 36,
+          "start": 34
+        },
+        {
+          "after": "Text",
+          "before": "SB",
+          "end": 85,
+          "start": 83
+        },
+        {
+          "after": "Text",
+          "before": "SB",
+          "end": 91,
+          "start": 89
+        },
+        {
+          "after": "Text",
+          "before": "SB",
+          "end": 102,
+          "start": 100
+        }
+      ],
+      "file": "main.bnt",
+      "newSourceSha256": "6f3898d642ad20e2cc561f51d17f61b1cb056cd43de4be49679b2ac69a86011f",
+      "sourceSha256": "38a9049cc5145a6e6284f8354d229258e9cd5031c32b1ebf5768e5bcba8288b1"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:d6ab04b0caa2e22e2078c00adc8b6278465ddba0c4223eee9db3d808b1f80873",
+    "publicRenamed": false,
+    "untouchedMentions": [],
+    "verification": {
+      "postCheck": "ok",
+      "preCheck": "ok",
+      "referencesPreserved": "ok"
+    }
+  },
+  "target": {
+    "input": "main.bnt:1:35",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "main.bnt",
+      "kind": "module",
+      "location": {
+        "end": {
+          "column": 37,
+          "line": 1,
+          "offset": 36
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 35,
+          "line": 1,
+          "offset": 34
+        }
+      },
+      "module": null,
+      "name": "SB",
+      "opaque": false,
+      "position": "main.bnt:1:35",
+      "qualifiedName": "SB",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

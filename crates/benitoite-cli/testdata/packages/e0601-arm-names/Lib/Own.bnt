@@ -1,0 +1,12 @@
+data Log
+  Entry
+end data
+
+public function rank(level: Benitoite.Log.Level) -> Integer
+  bind own <- match Log.Entry with
+    case Log.Entry -> 0
+  end match
+  return match level with
+    case Benitoite.Log.Level.Info -> own
+  end match
+end function

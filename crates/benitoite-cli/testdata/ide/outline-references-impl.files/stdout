@@ -1,0 +1,12 @@
+Lib/Geo.bnt (module Lib.Geo)
+   1 | public trait Area[T]  [3 references]
+   2 |   function area(x: T) -> Integer  [3 references]
+   5 | public data Sq  [2 references]
+   6 |   Sq(Integer)  [2 references]
+   9 | public data Tri  [2 references]
+  10 |   Tri(Integer)  [1 reference]
+  13 | implement Area[Sq]
+  14 |   function area(x: Sq) -> Integer  [0 references]
+  21 | implement Area[Tri]
+  22 |   function area(x: Tri) -> Integer  [0 references]
+  30 | public function twice(n: Integer) -> Integer  [7 references]

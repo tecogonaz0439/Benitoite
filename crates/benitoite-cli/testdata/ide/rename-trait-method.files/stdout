@@ -1,0 +1,30 @@
+--- a/Lib/Fx.bnt
++++ b/Lib/Fx.bnt
+@@ -11,11 +11,11 @@
+ end function
+ 
+ public trait Speak[T]
+-  function speak(value: T) -> Unit uses Console.Write
++  function talk(value: T) -> Unit uses Console.Write
+ end trait
+ 
+ implement Speak[Integer]
+-  function speak(value: Integer) -> Unit uses Console.Write
++  function talk(value: Integer) -> Unit uses Console.Write
+     Console.writeLine("${value}")
+   end function
+ end implement
+--- a/main.bnt
++++ b/main.bnt
+@@ -23,7 +23,7 @@
+ function piped() -> Integer uses Console.Write
+   "hi" |> Console.writeLine
+   bind a <- 1 |> logged
+-  3 |> Fx.Speak.speak
++  3 |> Fx.Speak.talk
+   bind b <- 2 |> add(x: _, y: 1)
+   bind c <- 4 |> (logged)
+   return a + b + c
+= 3 edits in 2 files; check after rename: ok; references preserved: ok
+= warning(publicRenamed): renamed the `public` declaration `Lib.Fx.Speak.speak`; users outside the workspace are not checked
+= not applied (run again with --apply --expect=sha256:c1ec80dbc87db725656cdadb7ca8bbd0e27d6c4ca765665658cbe3309e5268d1)

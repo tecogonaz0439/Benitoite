@@ -1,7 +1,7 @@
-const threshold: Integer{v | 1 < v} = 3
+const threshold: refinement(v: Integer) where 1 < v end refinement = 3
 const label: String = "threshold"
 
-function readThreshold() -> Integer{v | 1 < v}
+function readThreshold() -> refinement(v: Integer) where 1 < v
   return threshold
 end function
 

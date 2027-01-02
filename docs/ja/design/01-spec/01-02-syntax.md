@@ -1,6 +1,6 @@
 # 構文
 
-> この文書は、[英語版](../../../design/01-spec/01-02-syntax.md)（`docs/design/01-spec/01-02-syntax.md`）の日本語の訳である。訳の元: 英語版 `docs/design/01-spec/01-02-syntax.md`（blob `03ad14392b92f55ec1956939c67593c50adf268b`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/01-spec/01-02-syntax.md)（`docs/design/01-spec/01-02-syntax.md`）の日本語の訳である。訳の元: 英語版 `docs/design/01-spec/01-02-syntax.md`（blob `a030ea942ab93b31618ab51edb76d0da73b60279`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -38,7 +38,7 @@
 
 それらの節で `...` を含まずに書いた規則は、同じ名前の規則を置き換える。文法の全体は、後述の「初回リリース版の文法の全体」にまとめる。
 
-`LowerIdent` と `UpperIdent` は、[字句構造](01-01-lexical.md)の 35 のキーワードを含まない。`die` はキーワードであり、`try` の失敗時の処置（failure action）にだけ使える。名前や単独の式には使えない。`fn`・`pub`・`impl`・`mut` は通常の識別子（identifier）であり、宣言やラムダ（lambda）のキーワードの省略形としては使えない。
+`LowerIdent` と `UpperIdent` は、[字句構造](01-01-lexical.md)の 37 のキーワードを含まない。`die` はキーワードであり、`try` の失敗時の処置（failure action）にだけ使える。名前や単独の式には使えない。`fn`・`pub`・`impl`・`mut` は通常の識別子（identifier）であり、宣言やラムダ（lambda）のキーワードの省略形としては使えない。
 
 リスト状の構文には、次の二つの補助規則を使う。丸括弧・角括弧の中の要素はコンマで区切り、末尾のコンマを許す。ブロックの中の要素（文、型の宣言の構成子、レコードのフィールドなど）は改行で区切る。
 
@@ -71,13 +71,14 @@ ValueParams = "(" CommaList(Param) ")" .
 Variant     = UpperIdent [ "(" CommaList(Type) ")" ] .
 
 (* 型 *)
-Type        = ( UpperIdent [ TypeArgs ] [ TypeValueArgs ] | OtherType ) [ Refinement ] .
+Type        = UpperIdent [ TypeArgs ] [ TypeValueArgs ] | OtherType | RefinedType .
 TypeArgs    = "[" Type { "," Type } [ "," ] "]" .
 OtherType   = "function" "(" CommaList(NamedType) ")" "->" Type [ Uses ]
             | "(" Type ")" .
 TypeValueArgs = "(" CommaList(TypeValueArg) ")" .
 TypeValueArg  = [ LowerIdent ":" ] Expr .
-Refinement    = "{" LowerIdent "|" Expr "}" .
+RefinedType = "refinement" "(" LowerIdent ":" Type ")" "where" Expr [ "end" "refinement" ] .
+              (* "where" は小文字の識別子 where。Expr の終わりは「篩型」で定める *)
 
 (* 文の並びと文 *)
 Body        = LineList(Stmt) .
@@ -118,7 +119,7 @@ Arm         = "case" Pattern "->" ArmBody .
 ArmBody     = Stmt { NL Stmt } .
 Lambda      = LambdaHeader ( Body "end" "lambda" | ShortBody ) .
 LambdaHeader = "lambda" "(" CommaList(LambdaParam) ")" [ "->" LambdaResult [ Uses ] ] .
-LambdaResult = ( UpperIdent [ TypeArgs ] | OtherType ) [ Refinement ] .
+LambdaResult = UpperIdent [ TypeArgs ] | OtherType | RefinedType .
 ShortBody   = Stmt . (* ラムダ全体を同じ物理行に収め、外側の区切りを残す *)
 LambdaParam = LowerIdent [ ":" Type ] .
 
@@ -133,7 +134,7 @@ Pattern     = "_"
             | UpperIdent [ "." UpperIdent ] [ "(" CommaList(Pattern) ")" ] .
 ```
 
-型名への値引数は型引数の後に書く。型引数がなければ、型名の直後に書く。呼び出し（call）と同じく、位置指定と名前指定を混ぜてはならず、二つ以上の引数はすべて名前で指定しなければならない。値引数には部分適用（partial application）のプレースホルダ（placeholder） `_` をそのまま書けない。篩（refinement）の束縛名は小文字で始まる識別子（identifier）である。述語は構文上は `Expr` であり、許される述語の形は[型システム](01-06-type-system.md)で定める。
+型名への値引数は型引数の後に書く。型引数がなければ、型名の直後に書く。呼び出し（call）と同じく、位置指定と名前指定を混ぜてはならず、二つ以上の引数はすべて名前で指定しなければならない。値引数には部分適用（partial application）のプレースホルダ（placeholder） `_` をそのまま書けない。篩（refinement）の束縛名は小文字で始まる識別子（identifier）である。述語は構文上は `Expr` であり、許される述語の形は[型システム](01-06-type-system.md)で定める。篩型（refinement type）の長い形と短い形、述語の終わりは、後述の「篩型」で定める。
 
 `Uses` に書く `UpperIdent` は、エフェクト（effect）の名前か、関数の型パラメータ（type parameter）の並びで `effect` を付けて宣言したエフェクト変数（effect variable）である。エフェクト（effect）の名前は[エフェクト](01-07-effects.md)で定める。型の宣言の型パラメータ（type parameter）には `effect` を付けられない。エフェクト変数（effect variable）の規則は[型システム](01-06-type-system.md)で定める。
 
@@ -323,6 +324,42 @@ end match
 
 【決定】関数の宣言、組み込み、ラムダ（lambda）、局所の関数値、型クラス（type class）のメソッド、エフェクト（effect）の操作、外部の関数（external function）は、関数型の名前で対応付ける。データ構成子（data constructor）の直接の構築とパターンは位置指定であり、直接の構築に名前を付けると E0456 となる。レコード（record）の構築・更新・パターンはフィールドの規則に従い、関数の引数の展開に `..base` は使えない。属性（attribute）、ハンドラ（handler）の節の引数束縛、`resume` はそれぞれの専用の構文を使う。
 
+### 篩型
+
+【決定】篩型（refinement type）は `refinement(x: T) where p` と書く（「文法」の `RefinedType`）。`refinement` はキーワードである。`where` はキーワードではなく、頭 `refinement(x: T)` の後でだけこの意味を持ち、ほかの位置では名前として使える（[字句構造](01-01-lexical.md)の「キーワード」）。基の型 `T` には、篩型と関数の型を含むどの型も書ける。関数の型を基にするときも括弧は要らない。束縛名、述語、篩型を書ける位置は、[型システム](01-06-type-system.md)の「篩型」で定める。
+
+【決定】篩型には長い形と短い形があり、述語を始める行で区別する。
+
+- 長い形: `where` で行を終え、次の行から述語を書き、`end refinement` で型を閉じる。述語の中の改行は文を区切らない（[字句構造](01-01-lexical.md)の「改行による区切り」）。`end refinement` の無い長い形は E0214 とする。
+- 短い形: 述語を `where` の行で始め、その物理行の終わりで閉じる。同じ行の `end refinement` でも閉じられる。述語は、式を続けない字句（token）、例えば `,`・`)`・`]`・`<-`・`uses`・`return` の前でも終わる。短い形の述語を次の行へ続ける形と、次の行の始めの `end refinement` で閉じる形は E0264 とし、長い形を使う修正案（suggestion）を示す。
+
+```text
+type Percent = refinement(p: Integer) where 0 <= p and p <= 100
+
+type Window[T](n: Integer) = refinement(xs: List[T]) where
+  List.length(xs) = n
+    and 0 < n
+end refinement
+
+function clamp(x: refinement(v: Integer) where 0 <= v, limit: Integer) -> refinement(r: Integer) where r <= limit
+  bind y: refinement(z: Integer) where z <= x <- x
+  if y <= limit then
+    return y
+  end if
+  return limit
+end function
+```
+
+最後の例では、引数 `x` の述語は `,` の前で終わり、束縛の述語は `<-` の前で終わる。戻り値の型の述語は行の終わりで終わる。篩型は `(refinement(x: T) where p)` のように括弧で囲むこともでき、このとき述語は `)` で終わる（前述の「文法」）。基の型を篩型にすることもでき（`refinement(k: refinement(m: Integer) where m < 10) where 0 < k`）、型引数を篩型にすることもでき（`refinement(xs: List[refinement(a: Integer) where 0 < a]) where 0 < List.length(xs)`）、関数の型は括弧なしで基にできる（`refinement(f: function(x: Integer) -> Integer) where true`）。
+
+【決定】ラムダ（lambda）の結果型と、定数（constant）の宣言の `=` の前での短い形の述語の終わりは、本章の「ラムダ」と「定数（初回リリース版）」で定める。
+
+【決定】他の言語や前の版の次の書き方は拒否し、診断（diagnostic）で Benitoite の書き方を示す。
+
+- 型の後に波括弧で書いた篩（`Integer{x | 0 < x}`）は E0263 とし、波括弧の全体に一つだけ報告する。型の後の `{` を篩と読むのは、同じ行で `{` の直後に値が始まり、閉じの `}` までの括弧の外に `|` か比べの演算子があるときだけである。`function main() -> Unit { () }` のような波括弧のブロックは E0212 とする（前述の「ブロックと文」）。結果の型（`->` の後の型）の後に空白を置いて書いた `{` は、他の言語の本体の波括弧でもあるので、`|` があるときだけ篩と読む。`function f(x: Integer) -> Boolean { x > 0 }` は E0212 であり、`-> Integer{x > 0}` と `-> Integer {r | 0 < r}` は E0263 である。
+- `refinement` を書かずに型の後に続けた `where`（`Integer where 0 < x`）は E0266 とする。`T where T: Show` のような型パラメータ（type parameter）の制約は、型パラメータの角括弧の中に書く（後述の「型クラス（初回リリース版）」）。
+- 述語の中の区間の略記（`x in 0..10`）は E0201 とし、`0 <= x and x < 10` のように比べを `and` でつなぐ修正案（suggestion）を示す。
+
 ### ラムダ
 
 【決定】ラムダ（lambda。無名関数）は、`lambda` の後に引数の並びと本体を書く。終端付きの形は `end lambda` で閉じる。短い形は、ラムダ（lambda）全体を一物理行に収め、本体を一文に限るときに終端を省略できる。`function` は、関数の宣言と関数の型に使う。関数の宣言と違い、引数の型と戻り値の型は省略でき、省略すると推論する。戻り値の型は、関数の宣言と同じく `->` の後に書く。`uses` は、戻り値の型を書いたときだけ、その後に書ける。`uses` を書かなければ、エフェクト（effect）を本体から推論する（[型システム](01-06-type-system.md)）。本体は、関数の宣言と同じく `return` で値を返す。
@@ -357,6 +394,18 @@ end lambda
 【決定】短い形の一行条件は、`lambda` の先頭から本体の最後の字句（token）の末尾までに適用する。LF と CRLF、文字列・コメント・補間・型注釈内の改行、空白として捨てた改行も数える。末尾の行コメントと、その後の改行は本体の外側である。本体の式は通常の優先順位で読み、内側の呼び出し・リスト・型・ブロックを消費し、外側のコンマ・閉じ括弧・分岐境界・ブロック境界・行末・EOF を残す。`lambda(x) return x + 1 |> increment` のパイプ（pipe）は本体に入る。ラムダ（lambda）自体の呼び出しは `(lambda(x) return x + 1)(3)` とする。一行で閉じた `if` や、一分岐の `match` も一つの式として書ける。複数分岐の `match` は、従来どおり分岐の間に改行が必要である。
 
 短い形も通常の文として型検査する。暗黙の戻り値は加えず、`return`・`try` の作用先、Unit の本体の終わりの扱い、`resume`・ガード（guard）・`lazy` の制限を維持する。正常な短い形の後の独立した行は外側の文である。本体に文を追加するときは、先に本体の開始を次の行へ移し、終端を付ける。改行を越える省略候補は E0254、同じ行の二文の並置は従来の文の区切りの診断（diagnostic）になる。
+
+【決定】ラムダ（lambda）の結果型が短い形の篩型（前述の「篩型」）で終わるとき、その述語は `uses`・`return`・行の終わり・同じ行の `end refinement` で終わる。述語の式が完結した後に、演算子でない字句（token）が同じ行に続くときは、述語はその字句の前で終わり、その篩型を E0265 とする。ただし、同じ行の後ろに `uses`・`return`・`end refinement` があれば、述語はそこまで続き、`(` の前に空白を置いた呼び出しも述語の一部になる。このような結果型の直後に短い本体を始めるときは、本体を `return` で始めるか、型を括弧で囲むか `end refinement` で閉じる。
+
+```text
+bind keep <- lambda(x: refinement(v: Integer) where 0 < v) -> refinement(r: Integer) where 0 < r return x
+bind nonNegative <- lambda(x: Integer) -> refinement(r: Integer) where 0 <= r
+  if x < 0 then
+    return 0
+  end if
+  return x
+end lambda
+```
 
 【決定】直接の入れ子で外側か内側が短い形なら、内側のラムダ（lambda）全体を括弧で囲まなければならない。直接の入れ子は、外側の式文の `return`・演算などに裸のラムダ（lambda）が含まれ、括弧・呼び出しの引数・束縛文などの独立した区切りで隔てられていない形である。両方が終端付きなら裸の入れ子を認める。違反は E0256 とし、内側へ括弧を付ける修正案（suggestion）を示す。理由: 終端の属するラムダ（lambda）を、括弧によって明示するためである。
 
@@ -456,9 +505,9 @@ Visibility  = "public" [ "(" "package" ")" ] .
 TopItem     = ImportDecl | [ Visibility ] ( FnDecl | DataDecl | AliasDecl ) .
 ImportDecl  = "import" UpperIdent { "." UpperIdent } [ "as" UpperIdent ] .
 
-Type        = ( NamedTypeBase | OtherType ) [ Refinement ] .
+Type        = NamedTypeBase | OtherType | RefinedType .
 NamedTypeBase = QualUpper ( ScopeArgs | [ TypeArgs ] [ TypeValueArgs ] ) .
-LambdaResult = ( QualUpper [ TypeArgs | ScopeArgs ] | OtherType ) [ Refinement ] .
+LambdaResult = QualUpper [ TypeArgs | ScopeArgs ] | OtherType | RefinedType .
 ScopeArgs   = "[" ScopeArg { "," ScopeArg } [ "," ] "]" .
 ScopeArg    = UpperIdent | StringLit | EndpointArg .
 QualUpper   = UpperIdent { "." UpperIdent } .
@@ -896,6 +945,13 @@ const statusNames: Map[Integer, String] = Map.fromList([Pair(200, "OK"), Pair(40
 ```
 
 - 型の注釈は省略できない。定数（constant）は型パラメータ（type parameter）を持たない。
+- 型が短い形の篩型（前述の「篩型」）で終わるときは、その直後に `=` と値を続けられない。`const limit: refinement(v: Integer) where 0 < v = 10` では、述語が `=` と値までを読むとも読めるので、この形を E0265 とする。型を括弧で囲むか、`end refinement` で閉じる。`end refinement` で閉じた述語と `uses` で終わった述語の中の `=` は、等しさの比べである。
+
+```text
+const limit: (refinement(v: Integer) where 0 < v) = 10
+const answer: refinement(v: Integer) where v = 42 end refinement = 42
+```
+
 - `=` の右辺の式は、定数式（constant expression）でなければならない。定数式（constant expression）に書けるのは、基本型（`Decimal` を含む）のリテラル、ほかの定数（constant）の名前、構成子（constructor）の適用、レコード（record）の構築、リストのリテラル、`Pair`・`Triple` の構築、基本型の演算子（算術、比較、論理、`div`・`mod`）、定数式（constant expression）だけを埋め込んだ文字列補間（string interpolation）、`Map.fromList`・`Set.fromList`・`Map.empty()`・`Set.empty()` の呼び出し（引数は定数式に限る）である。それら以外の関数の呼び出し、ラムダ（lambda）、`if`、`match`、`block`、`lazy`、`with`、`handle`、`try` は書けない。定数式（constant expression）でない式を書くと誤りとし、診断（diagnostic）は、引数のない関数として書く方法を修正案（suggestion）として示す。
 - 定数式（constant expression）の `Map.fromList` の引数に同じ鍵の組が二つ以上あるとき、`Set.fromList` の引数に同じ要素が二つ以上あるときは誤りとする。`Map` と `Set` のリテラルの構文はない。
 - 定数（constant）は、名前で参照する。関数として呼ぶ書き方（`maxRetries()`）は型の誤りになり、診断（diagnostic）は括弧を外す書き方を示す。
@@ -916,10 +972,11 @@ ValueParams = "(" CommaList(Param) ")" .
 ```text
 type UserId = Integer
 type Validator[T] = function(value: T) -> Result[T, String]
-type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}
+type Bounded(n: Integer) = refinement(i: Integer) where 0 <= i and i < n
 ```
 
 - `type` は型の別名（type alias）だけに使う。代数的データ型（algebraic data type）は `data` で宣言する。`type 名前` の後に `=` を書かずに構成子（constructor）を並べたとき（`type Shape … end type`）は、構文エラーとし、診断（diagnostic）は `data` と書く修正案（suggestion）を示す。
+- 右辺には、どちらの形の篩型（前述の「篩型」）も書ける。短い形の述語は行の終わりで終わるので、複数の行にわたる述語は長い形で書く。
 - 別名は、型を書く位置でだけ使える。別名で修飾して構成子（constructor）や関数を参照すること（`UserId.toString`）はできない。
 - 別名の型付けの規則（再帰の禁止、型パラメータ、公開）は[型システム](01-06-type-system.md)の「型の別名（初回リリース版）」で定める。
 - LLM が他の言語の形（Haskell や OCaml の `type T = A | B`、Elm の `type alias`、Kotlin や Swift の `typealias`）で書いたときは、Benitoite の書き方を修正案（suggestion）として示す。`type T = A | B` の `|` は字句（token）として受け付けない記号である（[字句構造](01-01-lexical.md)の「演算子と区切り記号」）ので、診断（diagnostic）は、`data` の宣言に構成子（constructor）を一行に一つずつ並べる書き方を示す。
@@ -1041,13 +1098,14 @@ EffectDecl  = "effect" UpperIdent LineList(OpSig) "end" "effect" .
 OpSig       = "function" LowerIdent [ FnTypeParams ] "(" CommaList(Param) ")" "->" Type .
 
 (* 型 *)
-Type        = ( NamedTypeBase | OtherType ) [ Refinement ] .
+Type        = NamedTypeBase | OtherType | RefinedType .
 NamedTypeBase = QualUpper ( ScopeArgs | [ TypeArgs ] [ TypeValueArgs ] ) .
 OtherType   = "function" "(" CommaList(NamedType) ")" "->" Type [ Uses ]
             | "(" Type ")" .
 TypeValueArgs = "(" CommaList(TypeValueArg) ")" .
 TypeValueArg  = [ LowerIdent ":" ] Expr .
-Refinement    = "{" LowerIdent "|" Expr "}" .
+RefinedType = "refinement" "(" LowerIdent ":" Type ")" "where" Expr [ "end" "refinement" ] .
+              (* "where" は小文字の識別子 where。Expr の終わりは「篩型」で定める *)
 ScopeArgs   = "[" ScopeArg { "," ScopeArg } [ "," ] "]" .
 ScopeArg    = UpperIdent | StringLit | EndpointArg .
 QualUpper   = UpperIdent { "." UpperIdent } .
@@ -1109,7 +1167,7 @@ Arm         = "case" Pattern { "," Pattern } [ "if" Expr ] "->" ArmBody .
 ArmBody     = Stmt { NL Stmt } .
 Lambda      = LambdaHeader ( Body "end" "lambda" | ShortBody ) .
 LambdaHeader = "lambda" "(" CommaList(LambdaParam) ")" [ "->" LambdaResult [ Uses ] ] .
-LambdaResult = ( QualUpper [ TypeArgs | ScopeArgs ] | OtherType ) [ Refinement ] .
+LambdaResult = QualUpper [ TypeArgs | ScopeArgs ] | OtherType | RefinedType .
 ShortBody   = Stmt . (* ラムダ全体を同じ物理行に収め、外側の区切りを残す *)
 LambdaParam = LowerIdent [ ":" Type ] .
 WithExpr    = "with" WithBind { "," WithBind } "do" Body "end" "with" .
@@ -1158,6 +1216,7 @@ ListPatElem = Pattern | ".." [ LowerIdent ] .
 | 操作の宣言の `uses` とエフェクト変数（effect variable）、`resume` を書く位置、同じ操作の節の重複、エフェクト（effect）と操作の名前の衝突 | 本章の「エフェクトの宣言とハンドラ（初回リリース版）」 |
 | 属性（attribute）の名前、属性（attribute）を付けられる宣言、属性（attribute）ごとの引数、同じ属性（attribute）の重複 | 本章の「属性（初回リリース版）」 |
 | 定数（constant）の右辺を定数式（constant expression）に限ること | 本章の「定数（初回リリース版）」 |
+| 篩型の述語の終わり（長い形と短い形、ラムダ（lambda）の結果型、定数（constant）の `=` の前） | 本章の「篩型」「ラムダ」「定数（初回リリース版）」 |
 | ドキュメントコメント（documentation comment）を書ける位置 | 本章の「ドキュメントコメント（初回リリース版）」 |
 | レコード（record）の宣言にフィールドが一つ以上あること（構文エラー） | 本章の「レコード（初回リリース版）」 |
 | ガード（guard）の `if` の読み方、選択肢（alternative）の変数の束縛、範囲の両端の種類、リストのパターン（list pattern）の `..` の数 | 本章の「パターンの拡張（初回リリース版）」、[代数的データ型とパターンマッチ](01-05-data-types.md) |

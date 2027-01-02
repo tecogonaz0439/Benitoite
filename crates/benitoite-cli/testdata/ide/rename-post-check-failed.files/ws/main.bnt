@@ -1,0 +1,14 @@
+import Benitoite.Unofficial.IO.Console
+
+function first() -> Integer
+  return 1
+end function
+
+function second() -> Integer
+  return 2
+end function
+
+function main() -> Unit uses Console.Write
+  // first is written here, and "first" here.
+  Console.writeLine("${first()} ${second()}")
+end function

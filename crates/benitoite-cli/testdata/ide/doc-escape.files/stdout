@@ -1,0 +1,7 @@
+module Lib.Esc  (Lib/Esc.bnt)
+  Escapes \u{1B}[31m in the module description.
+
+  function Lib.Esc.bell  (public, Lib/Esc.bnt:5:17)
+    public function bell() -> Integer
+    Rings \u{1B}[31m red\u{7} and goes on.
+    Second line.

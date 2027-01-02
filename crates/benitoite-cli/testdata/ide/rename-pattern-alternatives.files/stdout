@@ -1,0 +1,13 @@
+--- a/Lib/Shapes.bnt
++++ b/Lib/Shapes.bnt
+@@ -6,7 +6,7 @@
+ 
+ public function area(shape: Shape) -> Float
+   return match shape with
+-    case Shape.Circle(r), Shape.Square(r) -> r * r
++    case Shape.Circle(side), Shape.Square(side) -> side * side
+   end match
+ end function
+ 
+= 4 edits in 1 file; check after rename: ok; references preserved: ok
+= not applied (run again with --apply --expect=sha256:aa4ada45a55a42224a3b8474bd29ed14a82a0dab6876a850f34f11035b1fe0f2)

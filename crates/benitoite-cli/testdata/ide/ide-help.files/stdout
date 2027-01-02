@@ -1,0 +1,23 @@
+Usage:
+  benitoite ide outline [<path>|<module>|<dir>]... [--references]
+  benitoite ide definition <target> [--context=<n>] [--full]
+  benitoite ide references <target> [--include-declaration] [--group-by=declaration]
+  benitoite ide hover <target>
+  benitoite ide doc [<query>...] [--brief]
+  benitoite ide diagnostics [<path>...]
+  benitoite ide effects [<target>] [--effect=<name>] [--depth=<n>]
+  benitoite ide obligations <target> [--failed]
+  benitoite ide search-type '<query>' [--scope=workspace|all] [--pure]
+  benitoite ide rename <target> <new-name> [--apply] [--expect=<preview-id>]
+
+<target> is a position (path:line:column or path:line) or a name (Lib.Price.total, List.map).
+<query> is a function type such as 'function[T](List[T]) -> Option[T]'; parameter names may be left out, `_` matches any type, and `uses` narrows the results by effects.
+The workspace is the `.bnt` files under the root, collected as `benitoite test` collects a directory.
+`ide` does not run the program; only `rename --apply` writes files.
+`benitoite ide <operation> --help` shows the options of one operation.
+
+Options:
+  --root=<dir>              workspace root (default: the working directory)
+  --format=text|json        output format (default: text)
+  --limit=<n>               (references, doc, diagnostics, obligations, search-type) results to show (default: 100)
+  --offset=<n>              (references, doc, diagnostics, obligations, search-type) results to skip (default: 0)

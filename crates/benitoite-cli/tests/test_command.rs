@@ -2721,7 +2721,7 @@ fn doc_check_uses_the_same_proof_override_as_its_entry() {
         "suite/package.bnt",
         "limits\nproof-steps \"1\"\nend limits\n",
     );
-    let proof = "function shift(x: Integer{v | v > 0}) -> Integer{v | v > 1}\n  return x + 1\nend function\n";
+    let proof = "function shift(x: refinement(v: Integer) where v > 0) -> refinement(v: Integer) where v > 1\n  return x + 1\nend function\n";
     let source = documentation(
         " test",
         &format!("{proof}@test\nfunction inline() -> Unit\nend function\n"),
@@ -3313,7 +3313,7 @@ fn doc_inherits_headers_and_directory_root_without_recursing_into_imported_docs(
     assert_eq!(out.exit, 0, "{} {}", out.stdout, out.stderr);
     assert_eq!(json_lines(&out).last().unwrap()["passed"], 1);
 
-    let proof = "@proofSteps(1)\nfunction requirePositive(x: Integer) -> Integer{v | 0 < v}\n  return x\nend function\n";
+    let proof = "@proofSteps(1)\nfunction requirePositive(x: Integer) -> refinement(v: Integer) where 0 < v\n  return x\nend function\n";
     let dependency = proof.replace(
         "function requirePositive",
         "public function requirePositive",

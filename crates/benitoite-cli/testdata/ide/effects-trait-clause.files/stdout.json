@@ -1,0 +1,253 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideEffects",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declared": {
+        "bounds": [
+          {
+            "name": "Console.Write",
+            "scope": {
+              "kind": "all"
+            }
+          }
+        ],
+        "expanded": [
+          "Console.Write"
+        ],
+        "fileUses": []
+      },
+      "effects": [
+        {
+          "effect": "Console.Write",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": null,
+                "effects": [
+                  "Console.Write"
+                ],
+                "file": "main.bnt",
+                "kind": "method",
+                "location": {
+                  "end": {
+                    "column": 17,
+                    "line": 4,
+                    "offset": 71
+                  },
+                  "file": "main.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 12,
+                    "line": 4,
+                    "offset": 66
+                  }
+                },
+                "module": null,
+                "name": "speak",
+                "opaque": false,
+                "position": "main.bnt:4:12",
+                "qualifiedName": "Speak.speak",
+                "signature": "function speak(value: T) -> Unit uses Console.Write",
+                "visibility": "private"
+              },
+              "children": null,
+              "dictionary": {
+                "constraint": {
+                  "location": {
+                    "end": {
+                      "column": 24,
+                      "line": 14,
+                      "offset": 303
+                    },
+                    "file": "main.bnt",
+                    "label": "",
+                    "start": {
+                      "column": 19,
+                      "line": 14,
+                      "offset": 298
+                    }
+                  },
+                  "position": "main.bnt:14:19"
+                },
+                "source": "constraint"
+              },
+              "handledBy": null,
+              "kind": "traitConstraint",
+              "location": {
+                "end": {
+                  "column": 32,
+                  "line": 24,
+                  "offset": 516
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 7,
+                  "line": 24,
+                  "offset": 491
+                }
+              },
+              "position": "main.bnt:24:7"
+            }
+          ]
+        },
+        {
+          "effect": "Say",
+          "escapes": false,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": null,
+                "effects": [
+                  "Say"
+                ],
+                "file": "main.bnt",
+                "kind": "function",
+                "location": {
+                  "end": {
+                    "column": 14,
+                    "line": 17,
+                    "offset": 348
+                  },
+                  "file": "main.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 10,
+                    "line": 17,
+                    "offset": 344
+                  }
+                },
+                "module": null,
+                "name": "talk",
+                "opaque": false,
+                "position": "main.bnt:17:10",
+                "qualifiedName": "talk",
+                "signature": "function talk() -> Unit uses Say",
+                "visibility": "private"
+              },
+              "children": null,
+              "handledBy": {
+                "location": {
+                  "end": {
+                    "column": 13,
+                    "line": 26,
+                    "offset": 546
+                  },
+                  "file": "main.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 3,
+                    "line": 22,
+                    "offset": 443
+                  }
+                },
+                "position": "main.bnt:22:3"
+              },
+              "kind": "call",
+              "location": {
+                "end": {
+                  "column": 16,
+                  "line": 22,
+                  "offset": 456
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 10,
+                  "line": 22,
+                  "offset": 450
+                }
+              },
+              "position": "main.bnt:22:10"
+            }
+          ]
+        }
+      ],
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [
+          "Console.Write"
+        ],
+        "file": "main.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 14,
+            "line": 21,
+            "offset": 411
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 21,
+            "offset": 407
+          }
+        },
+        "module": null,
+        "name": "main",
+        "opaque": false,
+        "position": "main.bnt:21:10",
+        "qualifiedName": "main",
+        "signature": "function main() -> Unit uses Console.Write",
+        "visibility": "private"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [
+        "Console.Write"
+      ],
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 14,
+          "line": 21,
+          "offset": 411
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 21,
+          "offset": 407
+        }
+      },
+      "module": null,
+      "name": "main",
+      "opaque": false,
+      "position": "main.bnt:21:10",
+      "qualifiedName": "main",
+      "signature": "function main() -> Unit uses Console.Write",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

@@ -35,6 +35,8 @@ mod program;
 mod range_budget;
 #[path = "desugar_export/range_sources.rs"]
 mod range_sources;
+#[path = "desugar_export/refinement_forms.rs"]
+mod refinement_forms;
 #[path = "desugar_export/result_annotations.rs"]
 mod result_annotations;
 #[path = "desugar_export/scope_tables.rs"]
@@ -64,7 +66,7 @@ fn exports_pattern_constants_for_type_predicates() {
         r#"
 const base: String = "[0-9]"
 const digits: String = base + "+"
-type ConstantDigits = String{s | String.matches(text: s, pattern: digits)}
+type ConstantDigits = refinement(s: String) where String.matches(text: s, pattern: digits)
 record Holder
   value: ConstantDigits
 end record
@@ -114,32 +116,32 @@ fn exports_pattern_constants_in_value_arguments_and_declaration_types() {
 const digits: String = "[0-9]"
 const plus: String = digits + "+"
 const tagged: String = "v${digits}"
-type Pattern = String{p | String.isPattern(p)}
-type Of(p: Pattern) = String{s | String.matches(text: s, pattern: p)}
-type CheckedPattern(p: String{s | String.matches(text: s, pattern: plus)}) = String{s | String.matches(text: s, pattern: plus)}
-function functionType(x: String{s | String.matches(text: s, pattern: plus)}) -> String{s | String.matches(text: s, pattern: plus)}
+type Pattern = refinement(p: String) where String.isPattern(p)
+type Of(p: Pattern) = refinement(s: String) where String.matches(text: s, pattern: p)
+type CheckedPattern(p: refinement(s: String) where String.matches(text: s, pattern: plus)) = refinement(s: String) where String.matches(text: s, pattern: plus)
+function functionType(x: refinement(s: String) where String.matches(text: s, pattern: plus)) -> refinement(s: String) where String.matches(text: s, pattern: plus)
   return x
 end function
 function lambdaType() -> Unit
-  bind f <- lambda(x: String{s | String.matches(text: s, pattern: tagged)}) -> (String{s | String.matches(text: s, pattern: tagged)})
+  bind f <- lambda(x: refinement(s: String) where String.matches(text: s, pattern: tagged)) -> (refinement(s: String) where String.matches(text: s, pattern: tagged))
     return x
   end lambda
   bind _ <- f(x: "v1")
   ()
 end function
 effect Probe
-  function ask(x: String{s | String.matches(text: s, pattern: tagged)}) -> String{s | String.matches(text: s, pattern: tagged)}
+  function ask(x: refinement(s: String) where String.matches(text: s, pattern: tagged)) -> refinement(s: String) where String.matches(text: s, pattern: tagged)
 end effect
 trait ProbeTrait[T]
-  function check(value: T, x: String{s | String.matches(text: s, pattern: tagged)}) -> String{s | String.matches(text: s, pattern: tagged)}
+  function check(value: T, x: refinement(s: String) where String.matches(text: s, pattern: tagged)) -> refinement(s: String) where String.matches(text: s, pattern: tagged)
 end trait
-function aliasValueArgument(x: Of("[0-9]+")) -> String{s | String.matches(text: s, pattern: "[0-9]+")}
+function aliasValueArgument(x: Of("[0-9]+")) -> refinement(s: String) where String.matches(text: s, pattern: "[0-9]+")
   return x
 end function
-function aliasValueArgumentChecked(x: CheckedPattern("[0-9]+")) -> String{s | String.matches(text: s, pattern: plus)}
+function aliasValueArgumentChecked(x: CheckedPattern("[0-9]+")) -> refinement(s: String) where String.matches(text: s, pattern: plus)
   return x
 end function
-function keep(pattern: Pattern, text: String{s | String.matches(text: s, pattern: pattern)}) -> Unit
+function keep(pattern: Pattern, text: refinement(s: String) where String.matches(text: s, pattern: pattern)) -> Unit
   ()
 end function
 function main() -> Unit
@@ -547,7 +549,7 @@ function make(start: Integer) -> Option[Cell] uses State
 @external("wasm", "x.wasm", "bnt:test/counter@0.1.0#[method]cell.get")
 function get(self: Alias) -> Integer uses State
 @external("wasm", "x.wasm", "bnt:test/counter@0.1.0#[static]cell.count")
-function count() -> Integer{x | 0 <= x}
+function count() -> refinement(x: Integer) where 0 <= x
 function probe(c: Cell) -> Integer uses State
   return get(c)
 end function
@@ -1878,8 +1880,8 @@ fn export_rejection_diagnostics_match_check() {
             "testdata/types/refinement-width-implicit-rejected.bnt",
             "testdata/types/refinement-width-implicit-rejected.bnt",
             "E0401",
-            39,
-            44,
+            56,
+            61,
         ),
         (
             "testdata/packages/dependency-root-overlap",
@@ -2879,7 +2881,7 @@ fn constant_proof_steps_follow_the_declaration_through_export() {
         dir.join("main.bnt"),
         original.replace(
             "function value()",
-            r#"const nested: Integer{v | 0 < v} = Values.positive
+            r#"const nested: refinement(v: Integer) where 0 < v end refinement = Values.positive
 
 trait Fetch[T]
   function fetch(value: T) -> Integer
@@ -3053,11 +3055,11 @@ function value()"#,
         source
             .replace(
                 "fetch(value: T) -> Integer",
-                "fetch(value: T) -> Integer{v | -1 < v}",
+                "fetch(value: T) -> refinement(v: Integer) where -1 < v",
             )
             .replace(
                 "fetch(value: Unit) -> Integer",
-                "fetch(value: Unit) -> Integer{v | -1 < v}",
+                "fetch(value: Unit) -> refinement(v: Integer) where -1 < v",
             ),
     )
     .unwrap();
@@ -3068,7 +3070,7 @@ function value()"#,
 // 関門: UserRefinedEntryExamples.summaryJson の guard と同じ header・let・型引数を出す。
 #[test]
 fn export_accepts_refined_type_in_user_positions() {
-    let source = "type NonEmpty = List[Integer]{v | 0 < List.length(v)}\n\
+    let source = "type NonEmpty = refinement(v: List[Integer]) where 0 < List.length(v)\n\
         function probe(xs: NonEmpty) -> NonEmpty\n\
           bind ys <- id(value: xs)\n return ys\nend function\n\
         function id[T](value: T) -> T\n return value\nend function\n";
@@ -3105,7 +3107,7 @@ fn export_accepts_refined_type_in_user_positions() {
         source
             .replace(
                 "return ys",
-                "bind empty: List[Integer]{v | List.length(v) = 0} <- ys\n return ys",
+                "bind empty: refinement(v: List[Integer]) where List.length(v) = 0 <- ys\n return ys",
             )
             .as_bytes(),
         CheckOptions {
@@ -3123,7 +3125,7 @@ fn export_accepts_refined_type_in_user_positions() {
     // RefinedJson.encodeTy は算術の形の利用者の述語も保持する。生成した算術結果だけを
     // 基の型で読む例外が、宣言・明示の束縛・型引数へ及ばないことを同じ境界で確かめる。
     let arithmetic = refined_user_definitions(
-        "function probe(x: Integer, y: Integer{v | v = x + 1}) -> Integer{v | v = x + 1}\n bind z: Integer{v | v = x + 1} <- y\n bind result <- id(value: z)\n return result\nend function\nfunction id[T](value: T) -> T\n return value\nend function\n",
+        "function probe(x: Integer, y: refinement(v: Integer) where v = x + 1) -> refinement(v: Integer) where v = x + 1\n bind z: refinement(v: Integer) where v = x + 1 <- y\n bind result <- id(value: z)\n return result\nend function\nfunction id[T](value: T) -> T\n return value\nend function\n",
     );
     let surface = &arithmetic[0]["scope"]["inScope"]["surface"];
     let expected = json!({"refined":{"base":{"base":{"name":"Integer"}},"predicate":{"eq":{"left":{"var":{"index":0}},"right":{"add":{"left":{"var":{"index":2}},"right":{"integer":{"value":1}}}}}}}});
@@ -3206,15 +3208,15 @@ fn join_fields(value: &Value, count: &mut usize) {
 fn destination_join_guides_follow_visible_locals() {
     for (source, expected_guides) in [
         (
-            "function need(n: Integer, k: Integer{v | v <= n}) -> Unit\n  ()\nend function\nfunction f(c: Boolean, n: Integer{v | 2 <= v}) -> Unit\n  need(n: n, k: if c then 1 else 2 end if)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function need(n: Integer, k: refinement(v: Integer) where v <= n) -> Unit\n  ()\nend function\nfunction f(c: Boolean, n: refinement(v: Integer) where 2 <= v) -> Unit\n  need(n: n, k: if c then 1 else 2 end if)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             1usize,
         ),
         (
-            "function need(n: Integer, k: Integer{v | v <= n}) -> Unit\n  ()\nend function\nfunction f(c: Boolean) -> Unit\n  bind n <- 5\n  need(n: n, k: if c then 1 else 2 end if)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function need(n: Integer, k: refinement(v: Integer) where v <= n) -> Unit\n  ()\nend function\nfunction f(c: Boolean) -> Unit\n  bind n <- 5\n  need(n: n, k: if c then 1 else 2 end if)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             1,
         ),
         (
-            "function g() -> Integer{v | 2 <= v}\n  return 2\nend function\nfunction need(n: Integer, k: Integer{v | v <= n}) -> Unit\n  ()\nend function\nfunction f(c: Boolean) -> Unit\n  need(n: g(), k: if c then 1 else 2 end if)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+            "function g() -> refinement(v: Integer) where 2 <= v\n  return 2\nend function\nfunction need(n: Integer, k: refinement(v: Integer) where v <= n) -> Unit\n  ()\nend function\nfunction f(c: Boolean) -> Unit\n  need(n: g(), k: if c then 1 else 2 end if)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
             0,
         ),
     ] {
@@ -3243,7 +3245,7 @@ fn destination_join_guides_follow_visible_locals() {
 
 #[test]
 fn literal_call_argument_gets_automatic_join_guide() {
-    let source = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(c: Boolean) -> Unit\n  needPositive(n: if c then 1 else 2 end if)\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let source = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction f(c: Boolean) -> Unit\n  needPositive(n: if c then 1 else 2 end if)\nend function\nfunction main() -> Unit\n  ()\nend function\n";
     let checked = pipeline::check_text(
         "literal-call.bnt",
         source.as_bytes(),
@@ -3259,7 +3261,7 @@ fn literal_call_argument_gets_automatic_join_guide() {
 
 #[test]
 fn candidate_join_guides_are_exported_with_join_fields() {
-    let source = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\n\nrecord PosBox\n  value: Integer{v | 0 < v}\nend record\n\nrecord PosPair\n  left: Integer\n  right: Integer{v | 0 < v}\nend record\n\nfunction clampPos(x: Integer) -> Integer{v | 0 < v}\n  return if x > 0 then x else 1 end if\nend function\n\nfunction pickOne(c: Boolean) -> Integer\n  bind y <- if c then 1 else 2 end if\n  needPositive(n: y)\n  return y\nend function\n\nfunction branchCtx(x: Integer) -> Integer\n  bind y <- if x > 0 then x else 1 end if\n  needPositive(n: y)\n  return y\nend function\n\nfunction ctorPos(x: Integer) -> PosBox\n  return PosBox(value: if x > 0 then x else 1 end if)\nend function\n\nfunction recordPos(x: Integer) -> PosPair\n  return PosPair(left: 1, right: if x > 0 then x else 1 end if)\nend function\n\nfunction takeList(xs: List[Integer{v | 0 < v}]) -> Unit\n  ()\nend function\n\nfunction listPos(x: Integer) -> Unit\n  bind xs <- [1, if x > 0 then x else 1 end if]\n  takeList(xs: xs)\n  ()\nend function\n\nfunction pipePos(x: Integer) -> Unit\n  if x > 0 then x else 1 end if |> needPositive()\n  ()\nend function\n\nfunction chain(x: Integer) -> Integer\n  bind y <- if x > 0 then x else if x = 0 then 1 else 2 end if\n  needPositive(n: y)\n  return y\nend function\n\nfunction main() -> Unit\n  bind _ <- clampPos(x: 5)\n  bind _ <- pickOne(c: true)\n  bind _ <- branchCtx(x: 5)\n  bind _ <- ctorPos(x: 5)\n  bind _ <- recordPos(x: 5)\n  listPos(x: 5)\n  pipePos(x: 5)\n  bind _ <- chain(x: 5)\n  ()\nend function\n";
+    let source = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\n\nrecord PosBox\n  value: refinement(v: Integer) where 0 < v\nend record\n\nrecord PosPair\n  left: Integer\n  right: refinement(v: Integer) where 0 < v\nend record\n\nfunction clampPos(x: Integer) -> refinement(v: Integer) where 0 < v\n  return if x > 0 then x else 1 end if\nend function\n\nfunction pickOne(c: Boolean) -> Integer\n  bind y <- if c then 1 else 2 end if\n  needPositive(n: y)\n  return y\nend function\n\nfunction branchCtx(x: Integer) -> Integer\n  bind y <- if x > 0 then x else 1 end if\n  needPositive(n: y)\n  return y\nend function\n\nfunction ctorPos(x: Integer) -> PosBox\n  return PosBox(value: if x > 0 then x else 1 end if)\nend function\n\nfunction recordPos(x: Integer) -> PosPair\n  return PosPair(left: 1, right: if x > 0 then x else 1 end if)\nend function\n\nfunction takeList(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  ()\nend function\n\nfunction listPos(x: Integer) -> Unit\n  bind xs <- [1, if x > 0 then x else 1 end if]\n  takeList(xs: xs)\n  ()\nend function\n\nfunction pipePos(x: Integer) -> Unit\n  if x > 0 then x else 1 end if |> needPositive()\n  ()\nend function\n\nfunction chain(x: Integer) -> Integer\n  bind y <- if x > 0 then x else if x = 0 then 1 else 2 end if\n  needPositive(n: y)\n  return y\nend function\n\nfunction main() -> Unit\n  bind _ <- clampPos(x: 5)\n  bind _ <- pickOne(c: true)\n  bind _ <- branchCtx(x: 5)\n  bind _ <- ctorPos(x: 5)\n  bind _ <- recordPos(x: 5)\n  listPos(x: 5)\n  pipePos(x: 5)\n  bind _ <- chain(x: 5)\n  ()\nend function\n";
     let definitions = refined_user_definitions(source);
     let mut count = 0;
     join_fields(&Value::Array(definitions), &mut count);
@@ -3268,7 +3270,7 @@ fn candidate_join_guides_are_exported_with_join_fields() {
     // 内側・外側の 2 箇所に join が入る。
     assert_eq!(count, 8);
     let clamp = refined_user_definitions(
-        "function clampPos(x: Integer) -> Integer{v | 0 < v}\n  return if x > 0 then x else 1 end if\nend function\n",
+        "function clampPos(x: Integer) -> refinement(v: Integer) where 0 < v\n  return if x > 0 then x else 1 end if\nend function\n",
     );
     let mut clamp_count = 0;
     join_fields(&Value::Array(clamp), &mut clamp_count);
@@ -3277,7 +3279,7 @@ fn candidate_join_guides_are_exported_with_join_fields() {
 
 #[test]
 fn failure_raise_join_exports_join_guide_and_result_type() {
-    let source = "import Benitoite.Unofficial.Failure\nfunction needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction raiseJoin(c: Boolean, x: Integer{v | 0 < v}) -> Integer uses Failure.Fail[String]\n  bind y <- if c then x else Failure.raise(error: \"bad\") end if\n  needPositive(n: y)\n  return y\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let source = "import Benitoite.Unofficial.Failure\nfunction needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction raiseJoin(c: Boolean, x: refinement(v: Integer) where 0 < v) -> Integer uses Failure.Fail[String]\n  bind y <- if c then x else Failure.raise(error: \"bad\") end if\n  needPositive(n: y)\n  return y\nend function\nfunction main() -> Unit\n  ()\nend function\n";
     let definitions = refined_user_definitions(source);
     let text = Value::Array(definitions).to_string();
     let mut count = 0;
@@ -3292,7 +3294,7 @@ fn failure_raise_join_exports_join_guide_and_result_type() {
 
 #[test]
 fn accepted_join_program_keeps_baseline_queries() {
-    let source = "function needOr(a: Integer, k: Integer, b: Integer{v | v >= k or v = a}) -> Unit\n  return ()\nend function\n@proofSteps(25000)\nfunction wasAccepted(c: Boolean, p: Integer{v | 0 < v}, x0: Integer, x: Integer, w: Unit{u | x = x0 or x = x0 + 1 or x = x0 + 2 or x = x0 + 3}) -> Unit\n  bind y <- if c then 1 else 2 end if\n  needOr(a: y, k: x0, b: x)\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let source = "function needOr(a: Integer, k: Integer, b: refinement(v: Integer) where v >= k or v = a) -> Unit\n  return ()\nend function\n@proofSteps(25000)\nfunction wasAccepted(c: Boolean, p: refinement(v: Integer) where 0 < v, x0: Integer, x: Integer, w: refinement(u: Unit) where x = x0 or x = x0 + 1 or x = x0 + 2 or x = x0 + 3) -> Unit\n  bind y <- if c then 1 else 2 end if\n  needOr(a: y, k: x0, b: x)\nend function\nfunction main() -> Unit\n  ()\nend function\n";
     let checked = pipeline::check_text(
         "accepted-join.bnt",
         source.as_bytes(),
@@ -3316,11 +3318,11 @@ fn accepted_join_program_keeps_baseline_queries() {
 #[test]
 fn reference_class_and_mixed_data_rows() {
     for source in [
-        "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction useRef(r: Reference[Integer]) -> Unit uses State\n  return ()\nend function\nfunction now(c: Boolean, x: Integer{v | 0 < v}) -> Unit uses State\n  bind y <- if c then x else 1 end if\n  needPositive(n: y)\n  bind r <- Reference.new(value: y)\n  useRef(r: r)\nend function\nfunction main() -> Unit uses State\n  now(c: true, x: 5)\nend function\n",
-        "trait Show[T]\n  function show(x: T) -> String\nend trait\nimplement Show[Integer]\n  function show(x: Integer) -> String\n    return \"int\"\n  end function\nend implement\nfunction needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction genericShow[T: Show](value: T) -> String\n  return Show.show(x: value)\nend function\nfunction pickOne(c: Boolean) -> Integer\n  bind y <- if c then 1 else 2 end if\n  needPositive(n: y)\n  return y\nend function\nfunction main() -> Unit\n  bind _ <- genericShow(value: 1)\n  bind _ <- pickOne(c: true)\n  ()\nend function\n",
-        "function need2(a: Integer, k: Integer{v | 0 <= v}) -> Integer\n  return k\nend function\nfunction need3(a: Integer, k: Integer{v | 0 <= v}, m: Integer{v | v = 0}) -> Integer\n  return m\nend function\nfunction f1(x: Integer) -> Integer\n  return need2(a: x, k: if x >= 0 then x else 0 end if)\nend function\nfunction f2(x: Integer) -> Integer\n  return need3(a: x, k: if x >= 0 then x else 0 end if, m: if x >= 0 then 0 else 0 end if)\nend function\nfunction main() -> Unit\n  bind _ <- f1(x: 5)\n  bind _ <- f2(x: 5)\n  ()\nend function\n",
-        "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(c: Boolean) -> Unit\n  needPositive(n: if c then 1 else 2 end if)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
-        "function isNonneg(k: Integer{v | 0 <= v}) -> Boolean\n  return true\nend function\nfunction andRight(x: Integer, y: Integer, c: Boolean) -> Integer\n  if 0 <= x and 0 <= y and isNonneg(k: if c then x else y end if) then\n    return 1\n  end if\n  return 0\nend function\nfunction orRight(x: Integer, y: Integer, c: Boolean) -> Integer\n  if 0 <= x or 0 <= y and isNonneg(k: if c then 1 else 2 end if) then\n    return 1\n  end if\n  return 0\nend function\nfunction main() -> Unit\n  bind _ <- andRight(x: 5, y: 2, c: true)\n  bind _ <- orRight(x: 5, y: 2, c: true)\n  ()\nend function\n",
+        "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction useRef(r: Reference[Integer]) -> Unit uses State\n  return ()\nend function\nfunction now(c: Boolean, x: refinement(v: Integer) where 0 < v) -> Unit uses State\n  bind y <- if c then x else 1 end if\n  needPositive(n: y)\n  bind r <- Reference.new(value: y)\n  useRef(r: r)\nend function\nfunction main() -> Unit uses State\n  now(c: true, x: 5)\nend function\n",
+        "trait Show[T]\n  function show(x: T) -> String\nend trait\nimplement Show[Integer]\n  function show(x: Integer) -> String\n    return \"int\"\n  end function\nend implement\nfunction needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction genericShow[T: Show](value: T) -> String\n  return Show.show(x: value)\nend function\nfunction pickOne(c: Boolean) -> Integer\n  bind y <- if c then 1 else 2 end if\n  needPositive(n: y)\n  return y\nend function\nfunction main() -> Unit\n  bind _ <- genericShow(value: 1)\n  bind _ <- pickOne(c: true)\n  ()\nend function\n",
+        "function need2(a: Integer, k: refinement(v: Integer) where 0 <= v) -> Integer\n  return k\nend function\nfunction need3(a: Integer, k: refinement(v: Integer) where 0 <= v, m: refinement(v: Integer) where v = 0) -> Integer\n  return m\nend function\nfunction f1(x: Integer) -> Integer\n  return need2(a: x, k: if x >= 0 then x else 0 end if)\nend function\nfunction f2(x: Integer) -> Integer\n  return need3(a: x, k: if x >= 0 then x else 0 end if, m: if x >= 0 then 0 else 0 end if)\nend function\nfunction main() -> Unit\n  bind _ <- f1(x: 5)\n  bind _ <- f2(x: 5)\n  ()\nend function\n",
+        "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction f(c: Boolean) -> Unit\n  needPositive(n: if c then 1 else 2 end if)\nend function\nfunction main() -> Unit\n  ()\nend function\n",
+        "function isNonneg(k: refinement(v: Integer) where 0 <= v) -> Boolean\n  return true\nend function\nfunction andRight(x: Integer, y: Integer, c: Boolean) -> Integer\n  if 0 <= x and 0 <= y and isNonneg(k: if c then x else y end if) then\n    return 1\n  end if\n  return 0\nend function\nfunction orRight(x: Integer, y: Integer, c: Boolean) -> Integer\n  if 0 <= x or 0 <= y and isNonneg(k: if c then 1 else 2 end if) then\n    return 1\n  end if\n  return 0\nend function\nfunction main() -> Unit\n  bind _ <- andRight(x: 5, y: 2, c: true)\n  bind _ <- orRight(x: 5, y: 2, c: true)\n  ()\nend function\n",
     ] {
         let checked = pipeline::check_text(
             "accepted.bnt",
@@ -3337,7 +3339,7 @@ fn reference_class_and_mixed_data_rows() {
             checked.diagnostics
         );
     }
-    let mixed = "data Color\n  Red\n  Green\nend data\ndata Shape\n  Circle(Integer)\n  Square(Integer)\nend data\nfunction needRed(c: Color{v | Color.isRed(v)}) -> Unit\n  ()\nend function\nfunction needShape(s: Shape{v | not Shape.isCircle(v)}) -> Unit\n  ()\nend function\nfunction mixed(flag: Boolean, s: Shape{v | not Shape.isCircle(v)}) -> Unit\n  needShape(s: s)\n  bind c <- if flag then Color.Red else Color.Green end if\n  needRed(c: c)\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let mixed = "data Color\n  Red\n  Green\nend data\ndata Shape\n  Circle(Integer)\n  Square(Integer)\nend data\nfunction needRed(c: refinement(v: Color) where Color.isRed(v)) -> Unit\n  ()\nend function\nfunction needShape(s: refinement(v: Shape) where not Shape.isCircle(v)) -> Unit\n  ()\nend function\nfunction mixed(flag: Boolean, s: refinement(v: Shape) where not Shape.isCircle(v)) -> Unit\n  needShape(s: s)\n  bind c <- if flag then Color.Red else Color.Green end if\n  needRed(c: c)\nend function\nfunction main() -> Unit\n  ()\nend function\n";
     let checked = pipeline::check_text(
         "mixed-data.bnt",
         mixed.as_bytes(),
@@ -3408,7 +3410,7 @@ fn export_refined_call_results_follow_lean_closing() {
         // E_CallDirectValues / localJson: 元の局所に置換する一層、除去0。
         (
             "localJson",
-            "function probe(x: Integer) -> Integer{r | r = x}\n bind y <- same(n: x)\n return y\nend function\n",
+            "function probe(x: Integer) -> refinement(r: Integer) where r = x\n bind y <- same(n: x)\n return y\nend function\n",
         ),
         // 値でない引数を隠れた束縛へ出す（設計書 02-05「Hoisting non-value arguments」）。
         // 出した局所は値なので localJson と同じ一層が残る（nonvalueHoistedJson）。
@@ -3424,7 +3426,7 @@ fn export_refined_call_results_follow_lean_closing() {
         ),
     ] {
         let source = format!(
-            "{source}function same(n: Integer) -> Integer{{r | r = n}}\n return n\nend function\n"
+            "{source}function same(n: Integer) -> refinement(r: Integer) where r = n\n return n\nend function\n"
         );
         let actual = refined_user_definitions(&source);
         assert_user_surfaces(&actual, &lean_user_refined_json(name));
@@ -3447,7 +3449,7 @@ fn export_refined_call_results_follow_lean_closing() {
     // CheckOuterValues.slots / simultaneousImage: 値と非値の引数が混ざる旧分岐でも、
     // 元の局所を読む層は残り、後の型引数では一つ増えた文脈の番号へ写る。
     let mixed = refined_user_definitions(
-        "function probe(x: Integer) -> Unit\n bind a <- same(n: x, flag: block true end block)\n bind b <- id(value: a)\n ()\nend function\nfunction same(n: Integer, flag: Boolean) -> Integer{r | r = n}\n return n\nend function\nfunction id[T](value: T) -> T\n return value\nend function\n",
+        "function probe(x: Integer) -> Unit\n bind a <- same(n: x, flag: block true end block)\n bind b <- id(value: a)\n ()\nend function\nfunction same(n: Integer, flag: Boolean) -> refinement(r: Integer) where r = n\n return n\nend function\nfunction id[T](value: T) -> T\n return value\nend function\n",
     );
     let body = &mixed[0]["scope"]["inScope"]["surface"]["body"];
     let mut expected = json!({"refined":{"base":{"base":{"name":"Integer"}},"predicate":{"eq":{"left":{"var":{"index":0}},"right":{"var":{"index":1}}}}}});
@@ -3471,7 +3473,7 @@ fn export_refined_call_results_follow_lean_closing() {
          function boxed(x: Integer) -> Box[Integer]\n return Box(value: same(n: x))\nend function\n\
          function paired(x: Integer) -> Integer\n return keep(v: Pair.second(Pair(same(n: x), 1)))\nend function\n\
          function opaque(x: Integer) -> Integer\n return keep(v: List.length(xs: [same(n: block\n x\n end block)]))\nend function\n\
-         function same(n: Integer) -> Integer{r | r = n}\n return n\nend function\n\
+         function same(n: Integer) -> refinement(r: Integer) where r = n\n return n\nend function\n\
          function keep(v: Integer) -> Integer\n return v\nend function\n",
     );
     let inner = |name: &str| -> Value {
@@ -3524,7 +3526,7 @@ fn export_refined_call_results_follow_lean_closing() {
         assert_eq!(actual, expected, "{position}");
     }
     // localBeyondJson の拒否: 元の引数より小さいとする主張は示せない。
-    let bad = pipeline::check_text("local-beyond", b"function probe(x: Integer) -> Integer{r | r < x}\n bind y <- same(n: x)\n return y\nend function\nfunction same(n: Integer) -> Integer{r | r = n}\n return n\nend function\n", CheckOptions { require_main: false, deny_warnings: false });
+    let bad = pipeline::check_text("local-beyond", b"function probe(x: Integer) -> refinement(r: Integer) where r < x\n bind y <- same(n: x)\n return y\nend function\nfunction same(n: Integer) -> refinement(r: Integer) where r = n\n return n\nend function\n", CheckOptions { require_main: false, deny_warnings: false });
     assert!(bad.program.is_none());
     assert!(
         bad.diagnostics
@@ -3558,15 +3560,15 @@ fn project_tail_returns(value: &mut Value) {
 const HOISTED_EXAMPLES: [(&str, &str); 3] = [
     (
         "hoistedBindJson",
-        "function probe(seed: Integer) -> Integer\n bind m <- same(n: same(n: seed))\n return m\nend function\nfunction same(n: Integer) -> Integer{r | r = n}\n return n\nend function\n",
+        "function probe(seed: Integer) -> Integer\n bind m <- same(n: same(n: seed))\n return m\nend function\nfunction same(n: Integer) -> refinement(r: Integer) where r = n\n return n\nend function\n",
     ),
     (
         "hoistedContraJson",
-        "function probe(seed: Integer) -> Integer\n bind f <- contra(n: same(n: seed))\n return 0\nend function\nfunction contra(n: Integer) -> function(x: Integer{v | v = n}) -> Integer\n return lambda(x: Integer{v | v = n}) -> Integer\n return x\n end lambda\nend function\nfunction same(n: Integer) -> Integer{r | r = n}\n return n\nend function\n",
+        "function probe(seed: Integer) -> Integer\n bind f <- contra(n: same(n: seed))\n return 0\nend function\nfunction contra(n: Integer) -> function(x: refinement(v: Integer) where v = n) -> Integer\n return lambda(x: refinement(v: Integer) where v = n) -> Integer\n return x\n end lambda\nend function\nfunction same(n: Integer) -> refinement(r: Integer) where r = n\n return n\nend function\n",
     ),
     (
         "hoistedReturnOpJson",
-        "function probe(seed: Integer) -> Integer\n return same(n: same(n: seed)) + 1\nend function\nfunction same(n: Integer) -> Integer{r | r = n}\n return n\nend function\n",
+        "function probe(seed: Integer) -> Integer\n return same(n: same(n: seed)) + 1\nend function\nfunction same(n: Integer) -> refinement(r: Integer) where r = n\n return n\nend function\n",
     ),
 ];
 
@@ -3657,7 +3659,7 @@ fn export_refined_comparisons_match_lean_json() {
             .unwrap();
         assert_eq!(entry["name"], name);
     }
-    let source = "function probe(low: Integer, high: Integer{h | low <= h}, r: Integer)\n -> Integer{x | low <= x and x <= high}\n if low <= r then\n if r <= high then\n return r\n end if\n return high\n end if\n return low\nend function\n";
+    let source = "function probe(low: Integer, high: refinement(h: Integer) where low <= h, r: Integer)\n -> refinement(x: Integer) where low <= x and x <= high\n if low <= r then\n if r <= high then\n return r\n end if\n return high\n end if\n return low\nend function\n";
     let expected = lean_user_refined_json("clampRefinedJson");
     let actual = refined_user_definitions(source);
     assert_user_surfaces(&actual, &expected);
@@ -3724,7 +3726,7 @@ fn export_refined_comparisons_match_lean_json() {
     // 比較の枝で示した結果を H・E・T に通す。CheckInfer の tel の番号に従い、
     // got を一つ束縛した後の型引数では low/high がそれぞれ4/3になる。
     let usage = format!(
-        "{}\nfunction use(low: Integer, high: Integer{{h | low <= h}}, r: Integer) -> Integer{{x | low <= x and x <= high}}\n bind got <- clamp(low: low, high: high, r: r)\n bind same <- id(value: got)\n return same\nend function\nfunction id[T](value: T) -> T\n return value\nend function\n",
+        "{}\nfunction use(low: Integer, high: refinement(h: Integer) where low <= h, r: Integer) -> refinement(x: Integer) where low <= x and x <= high\n bind got <- clamp(low: low, high: high, r: r)\n bind same <- id(value: got)\n return same\nend function\nfunction id[T](value: T) -> T\n return value\nend function\n",
         source.replace("function probe(", "function clamp(")
     );
     let all = refined_user_definitions(&usage);
@@ -4199,7 +4201,7 @@ fn export_refined_positions_are_covered() {
             "summaryBeyondJson",
             PositionExpect::Rejected {
                 from: "function probe(xs: NonEmpty) -> NonEmpty",
-                to: "function probe(xs: NonEmpty) -> List[Integer]{v | List.length(v) = 0}",
+                to: "function probe(xs: NonEmpty) -> refinement(v: List[Integer]) where List.length(v) = 0",
             },
         ),
         (
@@ -4207,8 +4209,8 @@ fn export_refined_positions_are_covered() {
             // #guard rejected localBeyondJson: 結果の篩を lt (var 0) (var 0) にする。
             "localBeyondJson",
             PositionExpect::Rejected {
-                from: "function localResult(x: Integer) -> Integer{r | r = x}",
-                to: "function localResult(x: Integer) -> Integer{r | r < r}",
+                from: "function localResult(x: Integer) -> refinement(r: Integer) where r = x",
+                to: "function localResult(x: Integer) -> refinement(r: Integer) where r < r",
             },
         ),
         (
@@ -4218,7 +4220,7 @@ fn export_refined_positions_are_covered() {
             "nonvalueBeyondJson",
             PositionExpect::Rejected {
                 from: "function nonvalueResult(x: Integer) -> Integer\n",
-                to: "function nonvalueResult(x: Integer) -> Integer{r | r < r}\n",
+                to: "function nonvalueResult(x: Integer) -> refinement(r: Integer) where r < r\n",
             },
         ),
         (
@@ -4440,8 +4442,8 @@ fn equality_selection_type_matches_core_type_argument() {
         (
             export_declaration_fixture(
                 "refined-equality-positions",
-                "type Pos = Integer{v | 0 < v}
-type Length[T] = List[T]{xs | 0 < List.length(xs)}
+                "type Pos = refinement(v: Integer) where 0 < v
+type Length[T] = refinement(xs: List[T]) where 0 < List.length(xs)
 function sets(a: Set[Pos], b: Set[Pos]) -> Boolean
   return a = b
 end function
@@ -4633,8 +4635,8 @@ fn export_refined_record_fields_and_accessor_results() {
     let input = export_declaration_fixture(
         "record",
         "record Span
-  low: Integer{l | 0 <= l}
-  high: Integer{h | low <= h}
+  low: refinement(l: Integer) where 0 <= l
+  high: refinement(h: Integer) where low <= h
   ratio: Float
 end record
 record Box[T]
@@ -4701,11 +4703,11 @@ end record
 #[test]
 fn export_alias_declarations_preserve_value_and_type_binders() {
     let source = "import Benitoite.Unofficial.Scope
-type CountIntegers(xs: List[Integer]) = Integer{r | List.length(xs) = r}
-type CountStrings(xs: List[String]) = Integer{r | List.length(xs) = r}
-type Window[T](upper: Integer, lower: Integer) = List[T]{xs | lower <= List.length(xs) and List.length(xs) <= upper}
+type CountIntegers(xs: List[Integer]) = refinement(r: Integer) where List.length(xs) = r
+type CountStrings(xs: List[String]) = refinement(r: Integer) where List.length(xs) = r
+type Window[T](upper: Integer, lower: Integer) = refinement(xs: List[T]) where lower <= List.length(xs) and List.length(xs) <= upper
 type Selection[range R: path, T] = function(value: Scope.PathIn[R]) -> T
-function probe(limit: Integer, xs: Window[Integer{x | x <= 7}](upper: 3, lower: 1)) -> Unit
+function probe(limit: Integer, xs: Window[refinement(x: Integer) where x <= 7](upper: 3, lower: 1)) -> Unit
   ()
 end function
 ";
@@ -5300,9 +5302,9 @@ fn export_checked_records_match_lean_types() {
 
     for source in [
         // InternalContracts.checkedLengthType / userBeyondJson: length < 0 は導けない。
-        "function probe(value: Range.CheckedLength[Integer]) -> Unit\n bind kept: Range.CheckedLength[Integer]{r | Range.checkedLength(r) < 0} <- value\n return ()\nend function\n",
+        "function probe(value: Range.CheckedLength[Integer]) -> Unit\n bind kept: refinement(r: Range.CheckedLength[Integer]) where Range.checkedLength(r) < 0 <- value\n return ()\nend function\n",
         // InternalContracts.checkInteger / okBeyondJson: value < minimum は導けない。
-        "function probe(v: Integer) -> Unit\n return match Range.checkInteger(minimum: 0, maximum: 9, value: v) with\n case Result.Ok(c) ->\n bind kept: Range.CheckedInteger{r | Range.value(r) < Range.minimum(r)} <- c\n ()\n case Result.Error(_) -> ()\n end match\nend function\n",
+        "function probe(v: Integer) -> Unit\n return match Range.checkInteger(minimum: 0, maximum: 9, value: v) with\n case Result.Ok(c) ->\n bind kept: refinement(r: Range.CheckedInteger) where Range.value(r) < Range.minimum(r) <- c\n ()\n case Result.Error(_) -> ()\n end match\nend function\n",
     ] {
         let rejected = pipeline::check_text(
             "checked-rejected",
@@ -5556,12 +5558,12 @@ fn export_pipe_left_operand_closes_call_result() {
 fn list_pattern_facts_accept_and_reject_like_lean() {
     let accepted = [
         // 前の変数と後ろの変数（`fieldRelation` の整数等号と `listAt` の前後の添字）。
-        "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(xs: List[Integer{v | 0 < v}]) -> Unit\n  match xs with\n  case [a, b] ->\n    needPositive(n: a)\n    needPositive(n: b)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction f(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  match xs with\n  case [a, b] ->\n    needPositive(n: a)\n    needPositive(n: b)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
         // 残りの束縛（`obsEq .list` と `listSlice`）と、後ろの `back` 添字。
-        "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(xs: List[Integer{v | 0 < v}]) -> Unit\n  match xs with\n  case [first, ..rest] ->\n    needPositive(n: first)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
-        "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(xs: List[Integer{v | 0 < v}]) -> Unit\n  match xs with\n  case [..init, last] ->\n    needPositive(n: last)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction f(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  match xs with\n  case [first, ..rest] ->\n    needPositive(n: first)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction f(xs: List[refinement(v: Integer) where 0 < v]) -> Unit\n  match xs with\n  case [..init, last] ->\n    needPositive(n: last)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
         // NaN の Float 要素でも `floatFieldRelation` は NaN 同士を含み受理する。
-        "function needNaN(x: Float{v | Float.isNaN(v)}) -> Unit\n  ()\nend function\nfunction f(xs: List[Float{v | Float.isNaN(v)}]) -> Unit\n  match xs with\n  case [a, ..rest] ->\n    needNaN(x: a)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
+        "function needNaN(x: refinement(v: Float) where Float.isNaN(v)) -> Unit\n  ()\nend function\nfunction f(xs: List[refinement(v: Float) where Float.isNaN(v)]) -> Unit\n  match xs with\n  case [a, ..rest] ->\n    needNaN(x: a)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function",
     ];
     for source in accepted {
         let checked = pipeline::check_text(
@@ -5574,7 +5576,7 @@ fn list_pattern_facts_accept_and_reject_like_lean() {
         );
         assert_eq!(checked.error_count(), 0, "{:?}", checked.diagnostics);
     }
-    let rejected = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(xs: List[Integer]) -> Unit\n  match xs with\n  case [a, b] ->\n    needPositive(n: a)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let rejected = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction f(xs: List[Integer]) -> Unit\n  match xs with\n  case [a, b] ->\n    needPositive(n: a)\n  case _ ->\n    ()\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
     let checked = pipeline::check_text(
         "list-facts-rejected.bnt",
         rejected.as_bytes(),
@@ -5592,7 +5594,7 @@ fn list_pattern_facts_accept_and_reject_like_lean() {
         checked.diagnostics
     );
     // 前後が空の `[..rest]` も受理する。
-    let pure_rest = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction f(xs: List[Integer]) -> Unit\n  match xs with\n  case [..rest] ->\n    needPositive(n: 1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let pure_rest = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction f(xs: List[Integer]) -> Unit\n  match xs with\n  case [..rest] ->\n    needPositive(n: 1)\n  end match\nend function\nfunction main() -> Unit\n  ()\nend function";
     let checked = pipeline::check_text(
         "list-facts-pure-rest.bnt",
         pure_rest.as_bytes(),
@@ -5666,7 +5668,7 @@ fn list_relation_and_accessor_measure_accept_like_lean() {
         walk(predicate, &mut length, &mut obs);
         (length, obs)
     }
-    let binding = "function needLength(xs: List[Integer]{v | List.length(v) = 2}) -> Unit\n  ()\nend function\nfunction f(xs: List[Integer]{v | List.length(v) = 2}) -> Unit\n  bind ys <- xs\n  needLength(xs: ys)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let binding = "function needLength(xs: refinement(v: List[Integer]) where List.length(v) = 2) -> Unit\n  ()\nend function\nfunction f(xs: refinement(v: List[Integer]) where List.length(v) = 2) -> Unit\n  bind ys <- xs\n  needLength(xs: ys)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let checked = pipeline::check_text(
         "list-relation-bind.bnt",
         binding.as_bytes(),
@@ -5693,7 +5695,7 @@ fn list_relation_and_accessor_measure_accept_like_lean() {
     }
     assert!(length_seen, "length relation missing: {outcomes:#?}");
     assert!(obs_seen, "obsEq list relation missing: {outcomes:#?}");
-    let accessor = "record ListBag\n  items: List[Integer]\nend record\nfunction needSameLength(a: List[Integer], b: List[Integer]{v | List.length(v) = List.length(a)}) -> Unit\n  ()\nend function\nfunction f(b: ListBag) -> Unit\n  bind ys <- ListBag.items(b)\n  needSameLength(a: ListBag.items(b), b: ys)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
+    let accessor = "record ListBag\n  items: List[Integer]\nend record\nfunction needSameLength(a: List[Integer], b: refinement(v: List[Integer]) where List.length(v) = List.length(a)) -> Unit\n  ()\nend function\nfunction f(b: ListBag) -> Unit\n  bind ys <- ListBag.items(b)\n  needSameLength(a: ListBag.items(b), b: ys)\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function";
     let checked = pipeline::check_text(
         "list-relation-accessor.bnt",
         accessor.as_bytes(),
@@ -5829,7 +5831,7 @@ fn inference_fun_name_types(definitions: &Value, arity: usize) -> Vec<Vec<Vec<Va
 
 #[test]
 fn inference_writes_join_accumulator_types_to_corpus() {
-    let sum_positive = "function sumPositive(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}\n  return List.fold(xs: xs, initial: 0,\n    f: lambda(acc, value) return acc + value end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let sum_positive = "function sumPositive(xs: List[refinement(v: Integer) where 0 < v]) -> refinement(v: Integer) where 0 <= v\n  return List.fold(xs: xs, initial: 0,\n    f: lambda(acc, value) return acc + value end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function\n";
     let definitions = Value::Array(refined_user_definitions(sum_positive));
     let fold_types = inference_fun_name_types(&definitions, 2);
     assert!(
@@ -5857,7 +5859,7 @@ fn inference_writes_join_accumulator_types_to_corpus() {
         "{lambdas:?}"
     );
 
-    let flip = "function needSmall(n: Integer{v | v <= 10}) -> Unit\n  return ()\nend function\nfunction flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let flip = "function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit\n  return ()\nend function\nfunction flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function\n";
     let definitions = Value::Array(refined_user_definitions(flip));
     let fold_types = inference_fun_name_types(&definitions, 2);
     assert!(
@@ -5884,7 +5886,7 @@ fn inference_writes_join_accumulator_types_to_corpus() {
 
 #[test]
 fn inference_lambda_result_relation_is_writable() {
-    let source = "function needPos(n: Integer{v | 0 < v}) -> Unit\n  return ()\nend function\nfunction acceptInt(n: Integer) -> Unit\n  return ()\nend function\nfunction f() -> Unit\n  bind g <- lambda(value)\n    acceptInt(n: value)\n    needPos(n: value)\n    return value + value\n  end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let source = "function needPos(n: refinement(v: Integer) where 0 < v) -> Unit\n  return ()\nend function\nfunction acceptInt(n: Integer) -> Unit\n  return ()\nend function\nfunction f() -> Unit\n  bind g <- lambda(value)\n    acceptInt(n: value)\n    needPos(n: value)\n    return value + value\n  end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n";
     let definitions = Value::Array(refined_user_definitions(source));
     let mut lambdas = Vec::new();
     collect_inference_json(&definitions, "lam", &mut lambdas);
@@ -5897,7 +5899,7 @@ fn inference_lambda_result_relation_is_writable() {
 
 #[test]
 fn inference_works_in_range_parameterized_function() {
-    let source = "import Benitoite.Unofficial.Scope\nfunction sumPositive[range R: path](p: Scope.PathIn[R], xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}\n  return List.fold(xs: xs, initial: 0,\n    f: lambda(acc, value) return acc + value end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let source = "import Benitoite.Unofficial.Scope\nfunction sumPositive[range R: path](p: Scope.PathIn[R], xs: List[refinement(v: Integer) where 0 < v]) -> refinement(v: Integer) where 0 <= v\n  return List.fold(xs: xs, initial: 0,\n    f: lambda(acc, value) return acc + value end lambda)\nend function\nfunction main() -> Unit\n  ()\nend function\n";
     let definitions = Value::Array(refined_user_definitions(source));
     let fold_types = inference_fun_name_types(&definitions, 2);
     assert!(
@@ -5915,7 +5917,7 @@ fn inference_works_in_range_parameterized_function() {
 
 #[test]
 fn inference_removes_only_unprovable_conjunct_per_position() {
-    let flip_with_extra = "function needSmall(n: Integer{v | v <= 10}) -> Unit\n  return ()\nend function\nfunction needTiny(n: Integer{v | v <= 5}) -> Unit\n  return ()\nend function\nfunction flipWithExtra(xs: List[Integer], k: Integer{v | v <= 5}) -> Integer{v | 0 <= v}\n  needTiny(n: k)\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let flip_with_extra = "function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit\n  return ()\nend function\nfunction needTiny(n: refinement(v: Integer) where v <= 5) -> Unit\n  return ()\nend function\nfunction flipWithExtra(xs: List[Integer], k: refinement(v: Integer) where v <= 5) -> refinement(v: Integer) where 0 <= v\n  needTiny(n: k)\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function\n";
     let definitions = Value::Array(refined_user_definitions(flip_with_extra));
     let fold_types = inference_fun_name_types(&definitions, 2);
     assert!(
@@ -5940,7 +5942,7 @@ fn inference_removes_only_unprovable_conjunct_per_position() {
         "{lambdas:?}"
     );
 
-    let two_folds = "function twoFolds(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}\n  bind a <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\n  bind b <- List.fold(xs: xs, initial: -1, f: lambda(acc, value) return acc - 1 end lambda)\n  return a\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let two_folds = "function twoFolds(xs: List[refinement(v: Integer) where 0 < v]) -> refinement(v: Integer) where 0 <= v\n  bind a <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return acc + value end lambda)\n  bind b <- List.fold(xs: xs, initial: -1, f: lambda(acc, value) return acc - 1 end lambda)\n  return a\nend function\nfunction main() -> Unit\n  ()\nend function\n";
     let definitions = Value::Array(refined_user_definitions(two_folds));
     let fold_types = inference_fun_name_types(&definitions, 2);
     assert!(
@@ -5956,7 +5958,7 @@ fn inference_removes_only_unprovable_conjunct_per_position() {
 
 #[test]
 fn inference_handles_unannotated_and_nested_lambdas() {
-    let lambda_infer = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  return ()\nend function\nfunction make() -> Unit\n  bind g <- lambda(x)\n    needPositive(n: x)\n    ()\n  end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let lambda_infer = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  return ()\nend function\nfunction make() -> Unit\n  bind g <- lambda(x)\n    needPositive(n: x)\n    ()\n  end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n";
     let definitions = Value::Array(refined_user_definitions(lambda_infer));
     let lambdas = inference_lambda_params(&definitions, &["x"]);
     assert!(
@@ -5968,7 +5970,7 @@ fn inference_handles_unannotated_and_nested_lambdas() {
         "{lambdas:?}"
     );
 
-    let nested = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  return ()\nend function\nfunction make() -> Unit\n  bind f <- lambda(x)\n    bind g <- lambda(y)\n      needPositive(n: y)\n      ()\n    end lambda\n    needPositive(n: x)\n    ()\n  end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let nested = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  return ()\nend function\nfunction make() -> Unit\n  bind f <- lambda(x)\n    bind g <- lambda(y)\n      needPositive(n: y)\n      ()\n    end lambda\n    needPositive(n: x)\n    ()\n  end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n";
     let definitions = Value::Array(refined_user_definitions(nested));
     for name in ["x", "y"] {
         let lambdas = inference_lambda_params(&definitions, &[name]);
@@ -5982,7 +5984,7 @@ fn inference_handles_unannotated_and_nested_lambdas() {
         );
     }
 
-    let annotated = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  return ()\nend function\nfunction make() -> Unit\n  bind g <- lambda(x: Integer)\n    needPositive(n: x)\n    ()\n  end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let annotated = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  return ()\nend function\nfunction make() -> Unit\n  bind g <- lambda(x: Integer)\n    needPositive(n: x)\n    ()\n  end lambda\n  ()\nend function\nfunction main() -> Unit\n  ()\nend function\n";
     let checked = pipeline::check_text(
         "annotated-lambda.bnt",
         annotated.as_bytes(),
@@ -6005,7 +6007,7 @@ fn inference_handles_unannotated_and_nested_lambdas() {
         checked.diagnostics[0].notes
     );
 
-    let reject = "function needSmall(n: Integer{v | v <= 10}) -> Unit\n  return ()\nend function\nfunction flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 11 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function\n";
+    let reject = "function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit\n  return ()\nend function\nfunction flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 11 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\nfunction main() -> Unit\n  ()\nend function\n";
     let checked = pipeline::check_text(
         "flip-reject.bnt",
         reject.as_bytes(),
@@ -6087,10 +6089,10 @@ fn condition_rows(report: &Value, symbol: &str) -> Vec<Value> {
 
 #[test]
 fn accepted_body_queries_match_standalone_beside_an_inference_body() {
-    let accepted = "function use(f: function(value: Integer{v | 0 <= v}) -> Integer) -> Integer\n  return f(value: 1)\nend function\nfunction accepted() -> Integer\n  return use(f: lambda(value) return value + 1 end lambda)\nend function\n";
-    let refined = "function useRefined(f: function(value: Integer) -> Integer{v | v = v}) -> Integer{v | v = v}\n  return f(value: 1)\nend function\nfunction acceptedRefined() -> Integer{v | v = v}\n  return useRefined(f: lambda(value) return value + 0 end lambda)\nend function\n";
+    let accepted = "function use(f: function(value: refinement(v: Integer) where 0 <= v) -> Integer) -> Integer\n  return f(value: 1)\nend function\nfunction accepted() -> Integer\n  return use(f: lambda(value) return value + 1 end lambda)\nend function\n";
+    let refined = "function useRefined(f: function(value: Integer) -> refinement(v: Integer) where v = v) -> refinement(v: Integer) where v = v\n  return f(value: 1)\nend function\nfunction acceptedRefined() -> refinement(v: Integer) where v = v\n  return useRefined(f: lambda(value) return value + 0 end lambda)\nend function\n";
     let standalone = format!("{accepted}{refined}function main() -> Unit\n  ()\nend function\n");
-    let inference = "function needSmall(n: Integer{v | v <= 10}) -> Unit\n  return ()\nend function\nfunction flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\n";
+    let inference = "function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit\n  return ()\nend function\nfunction flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\n";
     let mixed =
         format!("{accepted}{refined}{inference}function main() -> Unit\n  ()\nend function\n");
     let temp = test_temp_directory("inference-mixed");
@@ -6112,9 +6114,9 @@ fn accepted_body_queries_match_standalone_beside_an_inference_body() {
 
 #[test]
 fn passing_body_queries_match_standalone_beside_discarded_and_inferred_bodies() {
-    let passing = "function needPos(n: Integer{v | 0 < v}) -> Unit\n  return ()\nend function\nfunction passing(c: Boolean) -> Integer\n  needPos(n: if c then 1 else 2 end if)\n  return 0\nend function\n";
-    let discarded = "function head(xs: List[Integer]{v | 0 < List.length(v)}) -> Integer\n  return 0\nend function\nfunction bad() -> Unit\n  bind f <- lambda(xs) -> Integer\n    match xs with\n    case [] -> ()\n    case _ -> ()\n    end match\n    bind a <- head(xs: xs)\n    return a\n  end lambda\n  ()\nend function\n";
-    let inferred = "function needSmall(n: Integer{v | v <= 10}) -> Unit\n  return ()\nend function\nfunction flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\n";
+    let passing = "function needPos(n: refinement(v: Integer) where 0 < v) -> Unit\n  return ()\nend function\nfunction passing(c: Boolean) -> Integer\n  needPos(n: if c then 1 else 2 end if)\n  return 0\nend function\n";
+    let discarded = "function head(xs: refinement(v: List[Integer]) where 0 < List.length(v)) -> Integer\n  return 0\nend function\nfunction bad() -> Unit\n  bind f <- lambda(xs) -> Integer\n    match xs with\n    case [] -> ()\n    case _ -> ()\n    end match\n    bind a <- head(xs: xs)\n    return a\n  end lambda\n  ()\nend function\n";
+    let inferred = "function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit\n  return ()\nend function\nfunction flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\n";
     let main = "function main() -> Unit\n  ()\nend function\n";
     let temp = test_temp_directory("passing-mixed");
     let standalone_path = temp.0.join("standalone.bnt");
@@ -6152,9 +6154,9 @@ fn passing_body_queries_match_standalone_beside_discarded_and_inferred_bodies() 
 
 #[test]
 fn candidate_queries_are_marked_only_in_development_attempts() {
-    let flip = "function needSmall(n: Integer{v | v <= 10}) -> Unit\n  return ()\nend function\nfunction flip(xs: List[Integer]) -> Integer{v | 0 <= v}\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\n";
-    let pick = "function needPositive(n: Integer{v | 0 < v}) -> Unit\n  ()\nend function\nfunction pickOne(c: Boolean) -> Unit\n  bind y <- if c then 1 else 2 end if\n  needPositive(n: y)\nend function\n";
-    let baseline = "function needOr(a: Integer, k: Integer, b: Integer{v | v >= k or v = a}) -> Unit\n  return ()\nend function\n@proofSteps(25000)\nfunction wasAccepted(c: Boolean, p: Integer{v | 0 < v}, x0: Integer, x: Integer, w: Unit{u | x = x0 or x = x0 + 1 or x = x0 + 2 or x = x0 + 3}) -> Unit\n  bind y <- if c then 1 else 2 end if\n  needOr(a: y, k: x0, b: x)\nend function\n";
+    let flip = "function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit\n  return ()\nend function\nfunction flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v\n  bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)\n  needSmall(n: r)\n  return r\nend function\n";
+    let pick = "function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit\n  ()\nend function\nfunction pickOne(c: Boolean) -> Unit\n  bind y <- if c then 1 else 2 end if\n  needPositive(n: y)\nend function\n";
+    let baseline = "function needOr(a: Integer, k: Integer, b: refinement(v: Integer) where v >= k or v = a) -> Unit\n  return ()\nend function\n@proofSteps(25000)\nfunction wasAccepted(c: Boolean, p: refinement(v: Integer) where 0 < v, x0: Integer, x: Integer, w: refinement(u: Unit) where x = x0 or x = x0 + 1 or x = x0 + 2 or x = x0 + 3) -> Unit\n  bind y <- if c then 1 else 2 end if\n  needOr(a: y, k: x0, b: x)\nend function\n";
     let main = "function main() -> Unit\n  ()\nend function\n";
     let temp = test_temp_directory("candidate-queries");
     for (name, source, marked_expected, expected_work_queries, expected_conditions) in [

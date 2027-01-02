@@ -1,0 +1,102 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideHover",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "doc": "Gives the area.",
+      "effects": [],
+      "expression": null,
+      "predicate": null,
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Gives the area.",
+        "effects": [],
+        "file": "Lib/Geo.bnt",
+        "kind": "method",
+        "location": {
+          "end": {
+            "column": 16,
+            "line": 6,
+            "offset": 103
+          },
+          "file": "Lib/Geo.bnt",
+          "label": "",
+          "start": {
+            "column": 12,
+            "line": 6,
+            "offset": 99
+          }
+        },
+        "module": "Lib.Geo",
+        "name": "area",
+        "opaque": false,
+        "position": "Lib/Geo.bnt:6:12",
+        "qualifiedName": "Lib.Geo.Area.area",
+        "signature": "function area(x: T) -> Integer",
+        "visibility": "public"
+      },
+      "type": "function(x: Sq) -> Integer",
+      "typeArguments": [
+        {
+          "parameter": "T",
+          "type": "Sq"
+        }
+      ],
+      "typeKnown": true,
+      "unknownKind": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:7:22",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Gives the area.",
+      "effects": [],
+      "file": "Lib/Geo.bnt",
+      "kind": "method",
+      "location": {
+        "end": {
+          "column": 16,
+          "line": 6,
+          "offset": 103
+        },
+        "file": "Lib/Geo.bnt",
+        "label": "",
+        "start": {
+          "column": 12,
+          "line": 6,
+          "offset": 99
+        }
+      },
+      "module": "Lib.Geo",
+      "name": "area",
+      "opaque": false,
+      "position": "Lib/Geo.bnt:6:12",
+      "qualifiedName": "Lib.Geo.Area.area",
+      "signature": "function area(x: T) -> Integer",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

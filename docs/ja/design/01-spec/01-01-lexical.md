@@ -1,6 +1,6 @@
 # 字句構造
 
-> この文書は、[英語版](../../../design/01-spec/01-01-lexical.md)（`docs/design/01-spec/01-01-lexical.md`）の日本語の訳である。訳の元: 英語版 `docs/design/01-spec/01-01-lexical.md`（blob `19a956f2dd6ac2968cf90bab488269835afd1849`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/01-spec/01-01-lexical.md)（`docs/design/01-spec/01-01-lexical.md`）の日本語の訳である。訳の元: 英語版 `docs/design/01-spec/01-01-lexical.md`（blob `e9c9baa1270e9fbfe80d7bed0ba1933d7329e3ed`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -82,17 +82,17 @@ end function
 
 ### キーワード
 
-【決定】次の 36 の語はキーワードである。`record` 以外は識別子（identifier）として使えない。キーワードでない予約語はない（[字句解析器と構文解析器](../02-impl/02-03-frontend.md)の「字句」）。
+【決定】次の 37 の語はキーワードである。`record` 以外は識別子（identifier）として使えない。キーワードでない予約語はない（[字句解析器と構文解析器](../02-impl/02-03-frontend.md)の「字句」）。
 
 ```text
 and  bind  block  case  data  die  div  effect  else  end  false  function  if  lambda  match
 mod  not  or  return  shadow  then  true  type  uses  with
-const  do  handle  implement  import  lazy  public  record  resume  trait  try
+const  do  handle  implement  import  lazy  public  record  refinement  resume  trait  try
 ```
 
 【決定】`record` は、名前を要求する位置では小文字の名前としても使える。パラメータ名、引数のラベル、値への参照、束縛の名前を同じように扱う。レコード（record）の欄名には使えず、宣言・構築・更新・パターンのいずれでも拒否する。宣言を始める位置ではレコード宣言（record declaration）を表す。理由: `Log.emit(record: ...)` の明示的な契約名を通常の関数型と呼び出しで使うためである。
 
-`effect` は、エフェクト変数（effect variable）の宣言と、エフェクト（effect）の宣言に使う。`end` はブロックを閉じるのに、`lambda` はラムダ（lambda）に、`then` は `if` に、`match`・`with`・`case` はパターンで分岐する式に、`bind`・`shadow` は局所の束縛の文（binding statement）に、`data` は代数的データ型（algebraic data type）の宣言に、`type` は型の別名（type alias）の宣言に、`and`・`or`・`not` は論理演算子に、`div`・`mod` は整数の除算と剰余の演算子に、`return` は関数とラムダ（lambda）の本体から値を返すのに使う。`with` は、リソーススコープ（resource scope）にも使う。`handle` と `resume` は、利用者が定義するエフェクト（effect）とハンドラ（handler）の構文に使う。`block` はブロック式（block expression）に、`lazy` は明示遅延（explicit laziness）に、`do` はリソーススコープ（resource scope）の `with` の束縛の並びと本体を区切るのに使う。`trait` と `implement` は型クラス（type class）とその実装に、`try` は `Result.Error` と `Option.None` を呼び出し元へ返す構文に、`record` はレコード（record）の宣言に、`const` は定数（constant）の宣言に、`import` と `public` はモジュール（module）の取り込みと公開に使う。
+`effect` は、エフェクト変数（effect variable）の宣言と、エフェクト（effect）の宣言に使う。`end` はブロックを閉じるのに、`lambda` はラムダ（lambda）に、`then` は `if` に、`match`・`with`・`case` はパターンで分岐する式に、`bind`・`shadow` は局所の束縛の文（binding statement）に、`data` は代数的データ型（algebraic data type）の宣言に、`type` は型の別名（type alias）の宣言に、`and`・`or`・`not` は論理演算子に、`div`・`mod` は整数の除算と剰余の演算子に、`return` は関数とラムダ（lambda）の本体から値を返すのに使う。`with` は、リソーススコープ（resource scope）にも使う。`handle` と `resume` は、利用者が定義するエフェクト（effect）とハンドラ（handler）の構文に使う。`block` はブロック式（block expression）に、`lazy` は明示遅延（explicit laziness）に、`do` はリソーススコープ（resource scope）の `with` の束縛の並びと本体を区切るのに使う。`trait` と `implement` は型クラス（type class）とその実装に、`try` は `Result.Error` と `Option.None` を呼び出し元へ返す構文に、`record` はレコード（record）の宣言に、`refinement` は篩型（refinement type。`refinement(x: T) where p`）に、`const` は定数（constant）の宣言に、`import` と `public` はモジュール（module）の取り込みと公開に使う。
 
 【方針】キーワード `function`・`public`・`implement` の省略形（`fn`・`pub`・`impl`）と `mut` は予約しない。キーワードは省略しない語にする。
 
@@ -106,7 +106,7 @@ const  do  handle  implement  import  lazy  public  record  resume  trait  try
 
 【決定】属性（attribute）の名前は `@` の後の小文字識別子として読み、キーワードにはしない。`external`・`test`・`deprecated`・`builtin`・`extensible` は属性（attribute）の位置でだけ特別に扱う（[構文](01-02-syntax.md)の「属性（初回リリース版）」）。`extensible` は普通の識別子（identifier）としても使える。引数なしの `@extensible` は、`data` とレコード（record）の宣言に付けられる。
 
-【方針】他の言語の制御構文に当たる語（`for`・`while`・`loop`・`break`・`continue`）と、`where`・`switch` は予約しない。`as` も予約しない（import の宣言の中でだけ意味を持つ）。`switch` を予約しないのは、パターンで分岐する式のキーワードを `match` にしたからである。
+【方針】他の言語の制御構文に当たる語（`for`・`while`・`loop`・`break`・`continue`）と、`where`・`switch` は予約しない。`as` も予約しない（import の宣言の中でだけ意味を持つ）。`switch` を予約しないのは、パターンで分岐する式のキーワードを `match` にしたからである。`where` は、篩型（refinement type）の頭 `refinement(x: T)` の後でだけ意味を持ち（[構文](01-02-syntax.md)の「篩型」）、ほかの位置では名前として使える。
 
 【決定】`async`・`await`・`spawn`・`select` は予約しない。並行処理は `Task.await`・`TaskGroup.spawn`・`Task.race` などの関数とリソーススコープ（resource scope）で書く。これらの語も普通の名前として使える。
 
@@ -267,7 +267,7 @@ bind digits <- r"\d+"
 
 `=` は、等しいの比較演算子と、`with` の束縛・定数（constant）の宣言・型の別名（type alias）の宣言に使う。`<-` は、局所の束縛の文（binding statement。`bind x <- e`、`shadow x <- e`）の矢印である。最も長く一致する字句（token）を取り出す規則（前述の「字句の種類」）により、`x <-1` は `x`・`<-`・`1` の並びであり、`x < -1` とは読まない。`x` と `-1` を比べるときは、`<` と `-` の間に空白を置く。`->` は、関数の型と、関数の宣言とラムダ（lambda）の戻り値の型の前と、`match` と `handle` の分岐のパターンと本体の間に使う。論理演算子は、キーワードの `and`・`or`・`not` である。整数の除算と剰余の演算子は、キーワードの `div`・`mod` である。
 
-上に挙げていない記号（`|` 単独、`%`、`;`、`#`、`?`、`~`、`^`、`` ` `` など）と、`{`・`}`・`==`・`!=`・`&&`・`||`・`!`・`=>` を文字列リテラル・文字リテラル・コメントの外に書くと、誤りとする。これらは字句として受け付けない記号であり、示す修正案が記号の置かれた文脈で変わるので、字句解析器ではなく構文解析器が報告する（[字句解析器と構文解析器](../02-impl/02-03-frontend.md)の「字句の誤り」）。他の言語の書き方を持ち込んだ誤りには、次の修正案を示す。`;` には文を改行で区切ること、`{`・`}` にはブロックを `end` と構文の名前で閉じること、`==`・`!=` には `=`・`<>`、`&&`・`||`・`!` には `and`・`or`・`not`、`%` には `mod`、`=>` には `match` の分岐を `case パターン ->` と書くこと、`?` には前置の `try` を使うこと。
+上に挙げていない記号（`|` 単独、`%`、`;`、`#`、`?`、`~`、`^`、`` ` `` など）と、`{`・`}`・`==`・`!=`・`&&`・`||`・`!`・`=>` を文字列リテラル・文字リテラル・コメントの外に書くと、誤りとする。これらは字句として受け付けない記号であり、示す修正案が記号の置かれた文脈で変わるので、字句解析器ではなく構文解析器が報告する（[字句解析器と構文解析器](../02-impl/02-03-frontend.md)の「字句の誤り」）。他の言語の書き方を持ち込んだ誤りには、次の修正案を示す。`;` には文を改行で区切ること、`{`・`}` にはブロックを `end` と構文の名前で閉じること（型の後に `T{x | p}` と書いた篩には `refinement(x: T) where p` と書くこと）、`==`・`!=` には `=`・`<>`、`&&`・`||`・`!` には `and`・`or`・`not`、`%` には `mod`、`=>` には `match` の分岐を `case パターン ->` と書くこと、`?` には前置の `try` を使うこと。
 
 次の記号もある。`..` はレコード（record）の構築とパターンに使う。`&` は型パラメータ（type parameter）の複数の型クラスの制約（type class constraint）をつなぐのに使う。
 
@@ -288,6 +288,7 @@ bind digits <- r"\d+"
 開いている括弧とブロックは、次のように数える。
 
 - 丸括弧 `(` と角括弧 `[` は、対応する閉じ括弧で閉じる。
+- 篩型（refinement type）の頭 `refinement(x: T)` の丸括弧は、丸括弧として数える。頭の `)` と同じ行に `where` が続き、`where` で行が終わるときは、`where` が長い形の述語を開く。この開きは `end refinement` で閉じる。短い形の述語（`where` の行で始まる述語）は何も開かず、その物理行の終わりで終わる（[構文](01-02-syntax.md)の「篩型」）。
 - キーワード `lambda`・`if`・`match`・`with`・`block`・`lazy`・`handle` は、ブロックを開く。ブロックは、`end` とその語（`end lambda`・`end if` など）で閉じる。短いラムダ（lambda）の開きは、前述の境界で閉じる。ただし、`else` の直後の `if` は、同じ `if` の続きなので、新しいブロックを開かない。
 - 改行とコメントを除いて次に現れる字句（token）が `case` である `with` は、`match` と `handle` の分岐の並びの始まりであり、新しいブロックを開かない。それ以外の `with` は、リソーススコープ（resource scope）であり、ブロックを開く（[構文](01-02-syntax.md)の「リソーススコープ（初回リリース版）」）。
 - `match` と `handle` の分岐の `case` の後、分岐の `->` までに現れる `if` はガード（guard。[構文](01-02-syntax.md)の「パターンの拡張（初回リリース版）」）であり、ブロックを開かない。
@@ -295,7 +296,7 @@ bind digits <- r"\d+"
 
 【決定】`return` の直後の物理改行は、以下の規則に優先して NEWLINE にする。括弧内でも、次の字句（token）が演算子でも同じであり、行末のコメント・空行・コメントだけの行を挟んでも値を次行から読み始めない。連続する NEWLINE は一つにまとめる。値を取らない処置 `or return` もこの規則で終わる。`or` の前後は下記の演算子の規則で継続する。理由: 値を必須とする `return` の書き始めを一通りに読み、値の欠落を実行前に報告するためである。
 
-1. 開いている括弧とブロックのうち最も内側のものが `(` または `[` であれば、改行は空白として扱う。最も内側のものがキーワードで開いたブロックであれば、括弧の外と同じく、以下の規則で判定する。
+1. 開いている括弧とブロックのうち最も内側のものが `(`・`[`・長い形の篩型の述語のどれかであれば、改行は空白として扱う。最も内側のものがキーワードで開いたブロックであれば、括弧の外と同じく、以下の規則で判定する。
 2. 改行の直前の字句（token）が、式や文の終わりになりえない字句（token）であれば、改行は空白として扱う。該当する字句（token）は、二項演算子（`+ - * / div mod = <> < <= > >= and or |>`）、`not`、`->`、`<-`、`:`、`,`、`.`、開き括弧（`(`、`[`）、`&`、キーワード `bind`・`block`・`case`・`const`・`data`・`do`・`effect`・`else`・`function`・`handle`・`if`・`implement`・`import`・`lambda`・`lazy`・`match`・`public`・`shadow`・`then`・`trait`・`try`・`type`・`uses`・`with` である。ただし、`end` の直後のキーワード（`end if`・`end function` などの構文の名前）は、ブロックの終わりなので、この規則の字句（token）に含めない。
    `record` は値の名前にもなるため、この規則の字句（token）に含めない。レコード宣言（record declaration）では、`record` と型名の間に NEWLINE を置いてよい（[構文](01-02-syntax.md)の `RecordDecl`）。値の名前として使うときは、次の行が大文字識別子で始まる場合も文の区切りを保つ（規則 1・3 による継続は除く）。
 3. 改行の直後の字句（token）が、式の始まりになりえない継続（continuation）の字句（token）であれば、改行は空白として扱う。該当する字句（token）は、`-` を除く二項演算子（`+ * / div mod = <> < <= > >= and or |>`）、`.`、`->`、`<-`、キーワード `then`・`else`・`do` である。`with` は、リソーススコープ（resource scope）の始まりとして式の始まりになりうるので、この規則の字句（token）に含めない。

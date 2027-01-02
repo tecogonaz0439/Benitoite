@@ -181,6 +181,8 @@ Implementations (`implement`) have no name and create no binding. Functions insi
 
 Name-use sites are expression names, named types, effect names in `uses` lists, constructor and record patterns, field names in record construction and patterns, operation names in `handle` clauses, type class names in constraints, `implement`, and superclasses, module names in `import` declarations, and function-declaration name nodes inside implementations. Qualified names determine the binding denoted by each segment and record the final segment's binding in the reference table.
 
+[Decision] For the code exploration check ("Stage progression when errors are found" in [Pipeline](02-01-pipeline.md)), name resolution also records a per-segment reference table: for a qualified name, the binding of each segment before the last (the `Shape` of `Shape.Circle`, the `Price` of `Price.total`) and the first segment of a builder's qualified name (the `SB` of `SB.append`), keyed by the node and the segment number. `refs` keeps only the binding of the last segment. The other tables and diagnostics are the same as those of ordinary name resolution, and ordinary checks do not build this table.
+
 ### Resolution procedure
 
 [Decision] Name resolution operates on the entire program as a single unit, first collecting top-level declarations of all modules to build export tables and then resolving bodies.

@@ -1,0 +1,97 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [],
+      "kind": "unrenamable",
+      "location": {
+        "end": {
+          "column": 6,
+          "line": 2,
+          "offset": 17
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 3,
+          "line": 2,
+          "offset": 14
+        }
+      },
+      "message": "`low` cannot be renamed because the record constructor is used as a value, where the field names are the parameter names of a function type",
+      "position": "main.bnt:2:3",
+      "reason": "constructorValue",
+      "related": [
+        {
+          "label": "the record constructor is used as a value",
+          "location": {
+            "end": {
+              "column": 18,
+              "line": 19,
+              "offset": 395
+            },
+            "file": "main.bnt",
+            "label": "the record constructor is used as a value",
+            "start": {
+              "column": 14,
+              "line": 19,
+              "offset": 391
+            }
+          },
+          "position": "main.bnt:19:14"
+        }
+      ],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:2:3",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "main.bnt",
+      "kind": "field",
+      "location": {
+        "end": {
+          "column": 6,
+          "line": 2,
+          "offset": 17
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 3,
+          "line": 2,
+          "offset": 14
+        }
+      },
+      "module": null,
+      "name": "low",
+      "opaque": false,
+      "position": "main.bnt:2:3",
+      "qualifiedName": "Span.low",
+      "signature": "low: Integer",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

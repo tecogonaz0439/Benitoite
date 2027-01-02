@@ -1,4 +1,4 @@
-function need(n: Integer{v | v >= 74}) -> Integer
+function need(n: refinement(v: Integer) where v >= 74) -> Integer
   return n
 end function
 

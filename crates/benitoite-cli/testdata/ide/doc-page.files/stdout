@@ -1,0 +1,5 @@
+function Lib.Price.withTax  (public, Lib/Price.bnt:4:17)
+  public function withTax(price: refinement(v: Integer) where 0 <= v, rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
+  Adds tax to a price. `rate` is a percentage.
+
+showing 1 of 3 results; write `--offset=2` for the rest

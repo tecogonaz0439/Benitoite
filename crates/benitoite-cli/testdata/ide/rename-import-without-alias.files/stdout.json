@@ -1,0 +1,88 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [
+        "write `import Lib.Price as Price` with `as`, then rename the alias `Price` to `Cost`"
+      ],
+      "kind": "unrenamable",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 2,
+          "offset": 55
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 12,
+          "line": 2,
+          "offset": 50
+        }
+      },
+      "message": "`Price` is the last segment of the module path in the `import`, so renaming it would move the file",
+      "position": "main.bnt:2:12",
+      "reason": "importWithoutAlias",
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:2:12",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "main.bnt",
+      "kind": "module",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 2,
+          "offset": 55
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 12,
+          "line": 2,
+          "offset": 50
+        }
+      },
+      "module": null,
+      "name": "Price",
+      "opaque": false,
+      "position": "main.bnt:2:12",
+      "qualifiedName": "Price",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tests/shapes_test.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 4,
+    "root": ".",
+    "skipped": []
+  }
+}

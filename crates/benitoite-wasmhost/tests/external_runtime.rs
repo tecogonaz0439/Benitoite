@@ -170,7 +170,7 @@ fn refinement_is_checked_on_every_route() {
  @external("wasm", "wasm/x.wasm", "bnt:test/counter@0.1.0#[constructor]cell")
  function newCell(start: Integer) -> Cell uses State
  @external("wasm", "wasm/x.wasm", "bnt:test/counter@0.1.0#[method]cell.get")
- function receive(self: Cell) -> Integer{{x | {predicate}}} uses State
+ function receive(self: Cell) -> refinement(x: Integer) where {predicate} uses State
  function main() -> Unit uses State
    bind cell <- newCell(-1)
    bind _ <- receive(cell)
@@ -193,7 +193,7 @@ fn refinement_is_checked_on_every_route() {
                 };
                 (
                     format!(
-                        "@external(\"wasm\", \"wasm/x.wasm\", \"add\")\nfunction receive({params}) -> Integer{{x | {predicate}}}\nfunction main() -> Unit\n bind _ <- receive({args})\n ()\nend function\n"
+                        "@external(\"wasm\", \"wasm/x.wasm\", \"add\")\nfunction receive({params}) -> refinement(x: Integer) where {predicate}\nfunction main() -> Unit\n bind _ <- receive({args})\n ()\nend function\n"
                     ),
                     wat::parse_str(wat).unwrap(),
                 )

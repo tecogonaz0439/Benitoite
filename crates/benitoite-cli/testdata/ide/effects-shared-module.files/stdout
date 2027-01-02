@@ -1,0 +1,7 @@
+function Lib.Shared.greet  Lib/Shared.bnt:4:17
+  declared: Console.Write
+
+  Console.Write
+    Lib/Shared.bnt:5:3  Benitoite.Unofficial.IO.Console.writeLine  (operation of Console.Write)
+         5 |   Console.writeLine("hello")
+           |   ^^^^^^^^^^^^^^^^^

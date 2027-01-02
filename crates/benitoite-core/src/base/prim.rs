@@ -184,7 +184,7 @@ pub fn cmp_key_atom(a: KeyAtom<'_>, b: KeyAtom<'_>) -> Option<Ordering> {
         (KeyAtom::Byte(a), KeyAtom::Byte(b)) => Some(a.cmp(&b)),
         (KeyAtom::Character(a), KeyAtom::Character(b)) => Some(a.cmp(&b)),
         (KeyAtom::Decimal(a), KeyAtom::Decimal(b)) => Some(a.cmp_num(b)),
-        (KeyAtom::String(a), KeyAtom::String(b)) => Some(a.chars().cmp(b.chars())),
+        (KeyAtom::String(a), KeyAtom::String(b)) => Some(a.cmp(b)),
         (KeyAtom::Bytes(a), KeyAtom::Bytes(b)) => Some(a.cmp(b)),
         _ => None,
     }
@@ -214,6 +214,43 @@ mod tests {
             assert_eq!(super::float32_to_text(value), expected);
         }
     }
+    // UTF-8 の各幅の境と、片方が接頭辞のときもスカラー値の辞書式順序を保つ
+    // （設計書 03-06「Map and Set (first release)」）。
+    #[test]
+    fn string_key_order_matches_scalar_order() {
+        let suffixes = [
+            "",
+            "\0",
+            "\0a",
+            "a",
+            "aa",
+            "e\u{301}",
+            "é",
+            "\u{7f}",
+            "\u{80}",
+            "\u{7ff}",
+            "\u{800}",
+            "京",
+            "\u{d7ff}",
+            "\u{e000}",
+            "\u{ffff}",
+            "\u{10000}",
+            "🙂",
+            "\u{10ffff}",
+        ];
+        for prefix in [String::new(), "京都🙂a".repeat(64)] {
+            let words: Vec<_> = suffixes.iter().map(|s| format!("{prefix}{s}")).collect();
+            for a in &words {
+                for b in &words {
+                    assert_eq!(
+                        cmp_key_atom(K::String(a), K::String(b)),
+                        Some(a.chars().cmp(b.chars()))
+                    );
+                }
+            }
+        }
+    }
+
     #[test]
     fn key_leaf_order_and_type_boundary() {
         assert_eq!(cmp_key_atom(K::Integer(-1), K::Integer(0)), Some(Less));

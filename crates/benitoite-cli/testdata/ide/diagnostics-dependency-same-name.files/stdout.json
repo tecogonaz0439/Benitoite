@@ -1,0 +1,124 @@
+{
+  "complete": false,
+  "diagnostics": [],
+  "kind": "ideDiagnostics",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 2,
+    "truncated": false
+  },
+  "results": [
+    {
+      "code": "E0401",
+      "entries": [
+        "tools/a.bnt"
+      ],
+      "fileKey": "dep:Money#1/Calc.bnt",
+      "helps": [],
+      "kind": "check",
+      "message": "mismatched types",
+      "notes": [
+        "the returned value must match the declared return type"
+      ],
+      "primary": {
+        "end": {
+          "column": 15,
+          "line": 2,
+          "offset": 49
+        },
+        "file": "vendor/one/Calc.bnt",
+        "label": "expected `Integer`, found `String`",
+        "start": {
+          "column": 10,
+          "line": 2,
+          "offset": 44
+        }
+      },
+      "relocatedFrom": null,
+      "secondary": [
+        {
+          "end": {
+            "column": 35,
+            "line": 1,
+            "offset": 34
+          },
+          "file": "vendor/one/Calc.bnt",
+          "label": "expected because of this",
+          "start": {
+            "column": 28,
+            "line": 1,
+            "offset": 27
+          }
+        }
+      ],
+      "severity": "error"
+    },
+    {
+      "code": "E0401",
+      "entries": [
+        "tools/b.bnt"
+      ],
+      "fileKey": "dep:Money#2/Calc.bnt",
+      "helps": [],
+      "kind": "check",
+      "message": "mismatched types",
+      "notes": [
+        "the returned value must match the declared return type"
+      ],
+      "primary": {
+        "end": {
+          "column": 15,
+          "line": 2,
+          "offset": 49
+        },
+        "file": "vendor/two/Calc.bnt",
+        "label": "expected `Integer`, found `String`",
+        "start": {
+          "column": 10,
+          "line": 2,
+          "offset": 44
+        }
+      },
+      "relocatedFrom": null,
+      "secondary": [
+        {
+          "end": {
+            "column": 35,
+            "line": 1,
+            "offset": 34
+          },
+          "file": "vendor/two/Calc.bnt",
+          "label": "expected because of this",
+          "start": {
+            "column": 28,
+            "line": 1,
+            "offset": 27
+          }
+        }
+      ],
+      "severity": "error"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "tools/a.bnt",
+        "stage": "typecheck"
+      },
+      {
+        "path": "tools/b.bnt",
+        "stage": "typecheck"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

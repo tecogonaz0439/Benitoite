@@ -3,11 +3,11 @@ record Box[T]
 end record
 
 function use() -> Integer
-  bind b: Box[Integer{x | 0 < x}] <- Box(run: lambda(size: Integer) -> Integer{x | 0 < x}
+  bind b: Box[refinement(x: Integer) where 0 < x] <- Box(run: lambda(size: Integer) -> refinement(x: Integer) where 0 < x
     return 1
   end lambda)
   bind Box(run: f) <- b
-  bind w: Integer{x | 0 < x} <- f(size: 1)
+  bind w: refinement(x: Integer) where 0 < x <- f(size: 1)
   return w
 end function
 

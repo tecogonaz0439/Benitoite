@@ -1,0 +1,110 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E0201",
+      "helps": [],
+      "kind": "check",
+      "message": "expected an expression, found `function`",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 19,
+          "line": 24,
+          "offset": 550
+        },
+        "file": "main.bnt",
+        "label": "unexpected `function`",
+        "start": {
+          "column": 11,
+          "line": 24,
+          "offset": 542
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    },
+    {
+      "code": "E0201",
+      "helps": [],
+      "kind": "check",
+      "message": "expected a declaration, found `return`",
+      "notes": [],
+      "primary": {
+        "end": {
+          "column": 9,
+          "line": 27,
+          "offset": 651
+        },
+        "file": "main.bnt",
+        "label": "unexpected `return`",
+        "start": {
+          "column": 3,
+          "line": 27,
+          "offset": 645
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideDoc",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "members": null,
+      "module": null,
+      "query": "Regex.compile",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Builds a regular expression. Returns the reason as `Result.Error` when the syntax is wrong.",
+        "effects": null,
+        "file": "Benitoite/Regex.bnt",
+        "kind": "builtinFunction",
+        "location": {
+          "end": {
+            "column": 24,
+            "line": 6,
+            "offset": 541
+          },
+          "file": "Benitoite/Regex.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 6,
+            "offset": 534
+          }
+        },
+        "module": "Benitoite.Unofficial.Regex",
+        "name": "compile",
+        "opaque": false,
+        "position": "Benitoite/Regex.bnt:6:17",
+        "qualifiedName": "Benitoite.Unofficial.Regex.compile",
+        "signature": "public function compile(source: String) -> Result[Pattern, String]",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "parse",
+  "status": "ok",
+  "summary": null,
+  "target": null,
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "parse"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

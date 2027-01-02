@@ -230,9 +230,7 @@ struct TermContext<'a, 'd> {
 
 impl TermContext<'_, '_> {
     fn field_type(&self, reference: &FieldRef) -> Option<&Ty> {
-        let adt = self.adts.get(reference.owner)?;
-        let ctor = adt.ctors.first()?;
-        ctor.fields.get(usize::try_from(reference.position).ok()?)
+        super::refine_projections::field_declared_type(self.adts, reference)
     }
 }
 
@@ -340,33 +338,39 @@ impl super::refine_lower::TermNames for TermContext<'_, '_> {
         let BindingKind::Field { record, index } = info.kind else {
             return None;
         };
-        let adt = self.adts.get(record)?;
-        let ctor = adt.ctors.first()?;
-        let field = ctor.fields.get(usize::try_from(index).ok()?)?;
-        let args = receiver
-            .and_then(|receiver| self.nominal(receiver))
-            .filter(|(owner, _)| *owner == record)
-            .map(|(_, args)| args)
-            .unwrap_or_default();
-        let substituted = field.subst(&args.into_iter().map(TypeArg::Ty).collect::<Vec<_>>(), &[]);
-        Some(FieldRef {
-            owner: record,
-            constructor: record,
-            position: index,
-            result: sort_of_ty(&substituted)?,
-        })
+        super::refine_projections::constructor_field(
+            self.adts,
+            self.resolved,
+            record,
+            index,
+            receiver.and_then(|receiver| self.nominal(receiver)),
+        )
+    }
+
+    fn data_field(
+        &self,
+        constructor: BindingId,
+        position: u32,
+        receiver: &Term,
+    ) -> Option<FieldRef> {
+        super::refine_projections::constructor_field(
+            self.adts,
+            self.resolved,
+            constructor,
+            position,
+            self.nominal(receiver),
+        )
     }
 
     fn nominal(&self, term: &Term) -> Option<(BindingId, Vec<Ty>)> {
         let ty = if let Term::Var(variable) = term {
             self.values.type_of(variable)?.clone()
         } else if let Term::Field(reference, receiver) = term {
-            let field = self.field_type(reference)?.clone();
-            let args = self
-                .nominal(receiver)
-                .map(|(_, args)| args)
-                .unwrap_or_default();
-            field.subst(&args.into_iter().map(TypeArg::Ty).collect::<Vec<_>>(), &[])
+            super::refine_projections::substitute_receiver(
+                self.field_type(reference)?,
+                reference.owner,
+                self.nominal(receiver),
+            )
         } else {
             return None;
         };
@@ -388,8 +392,12 @@ impl super::refine_lower::TermNames for TermContext<'_, '_> {
         self.values.width(variable)
     }
 
-    fn field_integer_width(&self, reference: &FieldRef) -> Option<B> {
-        self.field_type(reference).and_then(width_of_ty)
+    fn field_integer_width(&self, reference: &FieldRef, receiver: &Term) -> Option<B> {
+        width_of_ty(&super::refine_projections::substitute_receiver(
+            self.field_type(reference)?,
+            reference.owner,
+            self.nominal(receiver),
+        ))
     }
 }
 
@@ -751,6 +759,11 @@ pub(super) struct Decls<'a> {
     pub modules: &'a ModuleTable,
     pub proof_limits: Option<&'a crate::pipeline::ProofLimits>,
     pub record_attempts: bool,
+    /// コードの探索の検査（`benitoite ide`）か。真なら、本体の検査の終わりに型の決まらなかった式の表を作る
+    pub ide: bool,
+    /// コードの探索の検査だけ: 最後の `parameters` が型の制約（`Scheme::class_constraints`）を積んだ順の、
+    /// 制約に書いた型クラスの名前の位置。ほかの検査では空のまま
+    pub ide_constraint_spans: Vec<Span>,
     /// 本体ごとの時間を記録する（設計書 02-05「Check profiling」）。`None` なら時計を読まない
     pub timer: Option<&'a crate::pipeline::check_profile::CheckTimer<'a>>,
     /// 候補の結合を試す本体の束縛（候補の探査の回でだけ渡す）。
@@ -911,6 +924,8 @@ impl<'a> Decls<'a> {
             modules,
             proof_limits: None,
             record_attempts: false,
+            ide: false,
+            ide_constraint_spans: Vec::new(),
             timer: None,
             candidate_bindings: std::collections::HashSet::new(),
             candidate_probe: false,
@@ -981,6 +996,9 @@ impl Decls<'_> {
         mut s: Scheme,
         allowed: bool,
     ) -> (Scope, Scheme) {
+        if self.ide {
+            self.ide_constraint_spans.clear();
+        }
         for p in params {
             let Some(id) = self.binding(p.id) else {
                 continue;
@@ -1026,6 +1044,9 @@ impl Decls<'_> {
                                 if let Some(class) = self.reference(c.id) {
                                     s.class_constraints
                                         .push(ClassConstraint { param: i, class });
+                                    if self.ide {
+                                        self.ide_constraint_spans.push(c.span);
+                                    }
                                 }
                             }
                         }
@@ -3013,8 +3034,17 @@ impl Decls<'_> {
         }
     }
 
-    pub fn signature(&mut self, f: &FnDecl, scope: Scope, s: Scheme) -> Scheme {
-        self.signature_with_file(f, scope, s, None)
+    /// 関数の署名。`outer_spans` は、コードの探索の検査で制約の位置を控えるときの、`s` が先に持つ型の制約
+    /// （囲む実装の制約）の位置である。型クラスのメソッドは、自己の型クラスの制約を位置なしで先に置くので
+    /// `None` を渡し、控えない。
+    pub fn signature(
+        &mut self,
+        f: &FnDecl,
+        scope: Scope,
+        s: Scheme,
+        outer_spans: Option<&[Span]>,
+    ) -> Scheme {
+        self.signature_with_file(f, scope, s, None, outer_spans)
     }
     fn signature_with_file(
         &mut self,
@@ -3022,9 +3052,25 @@ impl Decls<'_> {
         scope: Scope,
         s: Scheme,
         file: Option<&EffectiveEffects>,
+        outer_spans: Option<&[Span]>,
     ) -> Scheme {
         let before_aliases = self.invalid_alias_uses;
         let (scope, mut s) = self.parameters(&f.type_params, scope, s, true);
+        // 制約の位置は、囲む実装の制約の位置に続けて積む。制約の無い関数は控えない
+        if self.ide
+            && let Some(outer_spans) = outer_spans
+            && let Some(id) = self.binding(f.id)
+        {
+            let spans: Vec<Span> = outer_spans
+                .iter()
+                .chain(&self.ide_constraint_spans)
+                .copied()
+                .collect();
+            debug_assert_eq!(spans.len(), s.class_constraints.len());
+            if !spans.is_empty() {
+                self.out.ide_class_constraint_spans.insert(id, spans);
+            }
+        }
         // 利用者の関数・メソッド・操作の範囲パラメータを、宣言の束縛を鍵にして
         // 一つの表へ載せる。呼び出しごとの具体化はこの表の種類の列を使う。
         if !scope.ranges.is_empty()
@@ -3445,7 +3491,11 @@ impl Decls<'_> {
         }]
     }
 
-    fn projection_hint(&mut self, ty: &TypeExpr, seen: &mut BTreeSet<BindingId>) -> Option<Ty> {
+    pub(super) fn projection_hint(
+        &mut self,
+        ty: &TypeExpr,
+        seen: &mut BTreeSet<BindingId>,
+    ) -> Option<Ty> {
         match ty {
             TypeExpr::Paren(paren) => self.projection_hint(&paren.inner, seen),
             TypeExpr::Refined(refined) => self.projection_hint(&refined.base, seen),
@@ -3639,6 +3689,7 @@ pub(super) struct BodyCheckOptions<'a> {
     pub(super) bodies: super::StdlibBodies,
     pub(super) limits: Option<&'a crate::pipeline::ProofLimits>,
     pub(super) record_attempts: bool,
+    pub(super) ide: bool,
     pub(super) timer: Option<&'a crate::pipeline::check_profile::CheckTimer<'a>>,
     pub(super) candidate_bindings: Vec<BindingId>,
     pub(super) candidate_probe: bool,
@@ -3663,6 +3714,7 @@ pub(super) fn check_recorded(
         bodies,
         limits,
         record_attempts,
+        ide,
         timer,
         candidate_bindings,
         candidate_probe,
@@ -3677,7 +3729,7 @@ pub(super) fn check_recorded(
     // （設計書 02-05「Check profiling」）。
     use crate::pipeline::check_profile::{CheckStage, CheckTimer};
     let started = timer.map(CheckTimer::now);
-    let mut d = declaration_context(modules, asts, sources, resolved, require_main);
+    let mut d = declaration_context(modules, asts, sources, resolved, require_main, ide);
     d.timer = timer;
     if d.type_limit
         || d.diagnostics
@@ -3792,8 +3844,11 @@ fn declaration_context<'a>(
     sources: &'a SourceTable,
     resolved: &'a ResolveOutput,
     require_main: bool,
+    ide: bool,
 ) -> Decls<'a> {
     let mut d = Decls::new(modules, asts, sources, resolved);
+    // コードの探索の検査では、宣言の段で型クラスの制約の位置の表も作る
+    d.ide = ide;
     failure_declarations(&mut d);
     check_declarations(&mut d, require_main);
     d
@@ -3807,7 +3862,7 @@ pub(crate) fn declarations(
     sources: &SourceTable,
     resolved: &ResolveOutput,
 ) -> (TypeckOutput, Vec<Diagnostic>) {
-    let mut d = declaration_context(modules, asts, sources, resolved, false);
+    let mut d = declaration_context(modules, asts, sources, resolved, false, false);
     d.out.alias_types = std::mem::take(&mut d.alias_types);
     finish_output(d)
 }
@@ -3911,11 +3966,11 @@ fn check_declarations(d: &mut Decls<'_>, require_main: bool) {
             }
             // 別名と record の欄の型は互いを参照できる。欄の型と篩を変換する
             // 前に、射影を解決するための欄の並び・型パラメータ・欄の sort の
-            // 手掛かりだけを置く。本物の欄の型は check_record が上書きする。
+            // 手掛かりだけを置く。本物の欄の型は check_record・check_data が上書きする。
             let ctors = match &top.item {
                 Item::Record(record) => d.projection_ctors(binding, record),
-                Item::Data(_)
-                | Item::Alias(_)
+                Item::Data(data) => d.projection_data_ctors(data),
+                Item::Alias(_)
                 | Item::Fn(_)
                 | Item::Const(_)
                 | Item::ExternalType(_)
@@ -4028,6 +4083,7 @@ fn check_declarations(d: &mut Decls<'_>, require_main: bool) {
                         Scope::default(),
                         scheme(vec![], unit()),
                         Some(&file),
+                        Some(&[]),
                     );
                     let s = precise_builtin_signature(d, binding, s);
                     d.out.decl_types.insert(binding, s);
@@ -4096,7 +4152,12 @@ fn check_declarations(d: &mut Decls<'_>, require_main: bool) {
                                 uses: None,
                                 body: None,
                             };
-                            let mut s = d.signature(&f, Scope::default(), scheme(vec![], unit()));
+                            let mut s = d.signature(
+                                &f,
+                                Scope::default(),
+                                scheme(vec![], unit()),
+                                Some(&[]),
+                            );
                             s.effects.insert_name(name.clone());
                             d.out.decl_types.insert(id, s);
                             ops.push(id);
@@ -4234,7 +4295,7 @@ fn precise_builtin_signature(d: &mut Decls<'_>, binding: BindingId, declared: Sc
 const UNSIGNED_INTEGER8_TO_INTEGER: &str = "Benitoite.UnsignedInteger8.toInteger";
 
 /// 幅を広げる変換を包む標準の関数に、包む組込みと同じ精密な結果の署名を与える。宣言の文面には
-/// `Integer{v | v = b}` を書けない（E0401）ので、`precise_builtin_signature` と同じく、篩を外した基が
+/// `refinement(v: Integer) where v = b` を書けない（E0401）ので、`precise_builtin_signature` と同じく、篩を外した基が
 /// 宣言と一致することを確かめてから使う。本体の `return Byte.toInteger(b)` は精密な
 /// `Byte.toInteger` の結果で、この結果の篩を満たす。
 fn precise_wrapper_signature(d: &mut Decls<'_>, binding: BindingId, declared: Scheme) -> Scheme {
@@ -4261,7 +4322,7 @@ fn precise_wrapper_signature(d: &mut Decls<'_>, binding: BindingId, declared: Sc
 /// 実装の対象に篩型を書いた宣言を E0479 で断る（設計書 02-05「Implementation checks」）。
 ///
 /// 対象は辞書の選択の鍵になる型であり、`SatAll` が読む正規化した型と、不変の
-/// 辞書の対象の下で `implement Show[Integer]` が `Show[Integer{v | 0 < v}]` の
+/// 辞書の対象の下で `implement Show[Integer]` が `Show[refinement(v: Integer) where 0 < v]` の
 /// 辞書として選ばれることを確かめていない。この形を断って、処理系が受理した比較対象を
 /// Lean の実入口でも受理するという P1 を保つ（設計書 07-04「Scope of the formalization with refinements」）。
 ///

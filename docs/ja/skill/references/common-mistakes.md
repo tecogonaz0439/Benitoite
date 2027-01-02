@@ -1,6 +1,6 @@
 # Benitoite でよくある誤り
 
-> この文書は、[英語版](../../../../crates/benitoite-cli/skill/references/common-mistakes.md)（`crates/benitoite-cli/skill/references/common-mistakes.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/references/common-mistakes.md`（blob `a4a95adb159f7759213e13c1426ba7bb10335c6d`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../../../crates/benitoite-cli/skill/references/common-mistakes.md)（`crates/benitoite-cli/skill/references/common-mistakes.md`）の日本語の訳である。訳の元: 英語版 `crates/benitoite-cli/skill/references/common-mistakes.md`（blob `4be299c3e9544daf1f4a154a102e824b3406966f`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 <!--
 このファイルのコードの例の検査の方法（tests/skill_examples.rs）:
@@ -149,6 +149,32 @@ end function
 
 ```output
 hi
+```
+
+波括弧では篩型も書かない。`refinement` の後の括弧に束縛名と基の型を書き、`where` の後に述語を書く。
+
+```benitoite error
+function needPositive(n: Integer{v | 0 < v}) -> Integer
+  return n
+end function
+
+function main() -> Unit
+  bind _ <- needPositive(1)
+end function
+```
+
+```diagnostic
+error[E0263]: refinement types are written `refinement(name: Type) where condition`
+```
+
+```benitoite check
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Integer
+  return n
+end function
+
+function main() -> Unit
+  bind _ <- needPositive(1)
+end function
 ```
 
 ## C の流儀の演算子
@@ -467,7 +493,7 @@ end function
 
 ## キーワードを名前に使う
 
-次の 36 語はキーワードである。`and`、`bind`、`block`、`case`、`const`、`data`、`die`、`div`、`do`、`effect`、`else`、`end`、`false`、`function`、`handle`、`if`、`implement`、`import`、`lambda`、`lazy`、`match`、`mod`、`not`、`or`、`public`、`record`、`resume`、`return`、`shadow`、`then`、`trait`、`true`、`try`、`type`、`uses`、`with`。`record` は、引数、引数のラベル、束縛、値の参照など、小文字の名前を要する位置でも使える。宣言の位置では引き続きレコードの宣言を始める。他のキーワードには別の名前を選ぶ。この制限は、引数のラベル、フィールド、取り込みの別名、ドットの後の名前にも適用する。`die` は失敗時の処置 `try value or die` と `try value or die(message)` としてだけ受理する。単独の `die` の式は拒否する。`Die`、`died`、`dieLater` は通常の識別子である。
+次の 37 語はキーワードである。`and`、`bind`、`block`、`case`、`const`、`data`、`die`、`div`、`do`、`effect`、`else`、`end`、`false`、`function`、`handle`、`if`、`implement`、`import`、`lambda`、`lazy`、`match`、`mod`、`not`、`or`、`public`、`record`、`refinement`、`resume`、`return`、`shadow`、`then`、`trait`、`true`、`try`、`type`、`uses`、`with`。`record` は、引数、引数のラベル、束縛、値の参照など、小文字の名前を要する位置でも使える。宣言の位置では引き続きレコードの宣言を始める。他のキーワードには別の名前を選ぶ。この制限は、引数のラベル、フィールド、取り込みの別名、ドットの後の名前にも適用する。`die` は失敗時の処置 `try value or die` と `try value or die(message)` としてだけ受理する。単独の `die` の式は拒否する。`Die`、`died`、`dieLater` は通常の識別子である。
 
 `fn`、`pub`、`impl`、`mut` は通常の名前であり、構文の略記ではない。宣言には `function`、`public`、`implement`、無名関数には `lambda` を使う。`for`、`while`、`loop`、`break`、`continue`、`switch`、`where`、`async`、`await`、`spawn`、`select` も予約語ではない。繰り返しには `List.map`、`List.fold`、`List.forEach` などのコレクションの関数、並行処理には `Task.await`、`TaskGroup.spawn`、`Task.race` などの API を使う。
 
@@ -616,7 +642,7 @@ has digits
 行き先の型が後で決まる位置（リストの要素など）では、値が正しいパターンでも、注釈の無い定数をパターンに使えない。定数に篩付きの型を書く:
 
 ```benitoite error
-type Pattern = String{p | String.isPattern(p)}
+type Pattern = refinement(p: String) where String.isPattern(p)
 const plain: String = "[0-9]+"
 function many(ps: List[Pattern]) -> Unit
   ()
@@ -631,7 +657,7 @@ error[E0482]: invalid regular expression pattern: cannot prove that the pattern 
 ```
 
 ```benitoite check
-type Pattern = String{p | String.isPattern(p)}
+type Pattern = refinement(p: String) where String.isPattern(p)
 const pattern: Pattern = "[0-9]+"
 function many(ps: List[Pattern]) -> Unit
   ()

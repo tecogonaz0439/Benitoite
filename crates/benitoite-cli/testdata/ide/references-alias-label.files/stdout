@@ -1,0 +1,9 @@
+2 references to local `n` (declared at Lib/Bound.bnt:1:21)
+
+Lib/Bound.bnt:1:79  in Lib.Bound.Bounded  (predicate)
+   1 | public type Bounded(n: Integer) = refinement(i: Integer) where 0 <= i and i < n
+     |                                                                               ^
+
+main.bnt:3:32  in pick  (label)
+   3 | function pick(x: Bound.Bounded(n: 5)) -> Integer
+     |                                ^

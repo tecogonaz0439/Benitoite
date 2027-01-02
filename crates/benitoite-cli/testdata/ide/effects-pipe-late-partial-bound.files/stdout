@@ -1,0 +1,12 @@
+function Lib.Late.lateBind  Lib/Late.bnt:22:17
+  declared: Console.Write, Lib.Late.Num
+
+  Console.Write
+    Lib/Late.bnt:24:3  h  (call)
+        24 |   h(1)
+           |   ^
+
+  Lib.Late.Num
+    Lib/Late.bnt:24:3  h  (call)
+        24 |   h(1)
+           |   ^

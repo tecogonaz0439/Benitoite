@@ -1,0 +1,6 @@
+import Lib.Mine as M
+
+function main() -> Unit
+  bind a <- M.size(xs: [1])
+  bind b <- List.length(xs: [1, 2])
+end function

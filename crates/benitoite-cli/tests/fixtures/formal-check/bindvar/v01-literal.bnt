@@ -1,12 +1,12 @@
-function need(n: Integer{v | 0 < v}) -> Unit
+function need(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 
-function needNeg(n: Integer{v | v < 0}) -> Unit
+function needNeg(n: refinement(v: Integer) where v < 0) -> Unit
   ()
 end function
 
-function needTrue(b: Boolean{v | v = true}) -> Unit
+function needTrue(b: refinement(v: Boolean) where v = true) -> Unit
   ()
 end function
 

@@ -248,6 +248,33 @@ pub fn render_one_text(diag: &Diagnostic, sources: &SourceTable, opts: TextOptio
     output
 }
 
+/// 一件の診断を、ソースの抜粋を描かずに文章の形式にする。見出し、主の位置（`file:line:column`）の行、
+/// 注記と案内の文だけを書き、副の位置と置き換えは描かない。ソースを読まずに位置だけを示す診断
+/// （`benitoite ide` が仮の入口の `import` の行からファイルの先頭へ移した診断。読めないファイルや大きすぎる
+/// ファイルの誤りを含む）に使う。`render_one_text` と同じ字下げと色にそろえる（02-10「Text format」）。
+pub fn render_one_text_location_only(
+    diag: &Diagnostic,
+    (file, line, column): (&str, u32, u32),
+    opts: TextOptions,
+) -> String {
+    let gutter_width = 2;
+    let mut output = String::new();
+    append_header(&mut output, diag, opts);
+    output.push('\n');
+    push_spaces(&mut output, gutter_width);
+    push_colored(&mut output, "-->", BLUE_BOLD, opts.color);
+    output.push(' ');
+    append_location(&mut output, file, line, column);
+    output.push('\n');
+    for note in &diag.notes {
+        append_tagged_line(&mut output, "note", note, gutter_width, opts);
+    }
+    for help in &diag.helps {
+        append_tagged_line(&mut output, "help", &help.message, gutter_width, opts);
+    }
+    output
+}
+
 /// 一件の診断・報告を、JSON のオブジェクト一つの一行にする（末尾に改行を付けない）。
 pub fn render_json_line(diag: &Diagnostic, sources: &SourceTable) -> String {
     let mut output = String::new();
@@ -308,9 +335,9 @@ pub fn render_json_line(diag: &Diagnostic, sources: &SourceTable) -> String {
         output.push_str("]}");
     }
     output.push(']');
-    if let Some(data) = diag.data.as_ref() {
+    if let Some(data) = diag.data.as_deref() {
         output.push_str(",\"data\":");
-        append_json_data(&mut output, data);
+        append_json_data(&mut output, data, sources);
     }
     if let Some(trace) = diag.trace.as_ref() {
         output.push(',');
@@ -1034,8 +1061,45 @@ fn append_json_position(output: &mut String, source: &Source, offset: BytePos) {
 
 /// 機械向けの値の欄 `data`（設計書 02-10「JSON format」）。欄は常に全て書き、値の無い欄は
 /// `null` とする。読み手が欄の有無と値の有無を区別しなくて済むようにするためである。
-fn append_json_data(output: &mut String, data: &DiagData) {
+fn append_json_data(output: &mut String, data: &DiagData, sources: &SourceTable) {
     match data {
+        DiagData::MissingArms(arms) => {
+            output.push_str("{\"missingArms\":{\"insertAt\":");
+            match sources.get(arms.insert_at.file) {
+                Some(source) => {
+                    output.push_str("{\"file\":");
+                    push_json_string(output, source.name());
+                    output.push(',');
+                    let mut position = String::new();
+                    append_json_position(&mut position, source, arms.insert_at.start);
+                    // `{"line":..}` の中身を、ファイルの欄と同じ一つの物に並べる
+                    output.push_str(position.trim_start_matches('{'));
+                }
+                None => output.push_str("null"),
+            }
+            output.push_str(",\"indent\":");
+            push_json_string(output, &arms.indent);
+            output.push_str(",\"lineEnding\":");
+            push_json_string(output, &arms.line_ending);
+            output.push_str(",\"newLineBefore\":");
+            output.push_str(if arms.new_line_before {
+                "true"
+            } else {
+                "false"
+            });
+            output.push_str(",\"resultType\":");
+            append_json_optional_string(output, arms.result_type.as_deref());
+            output.push_str(",\"patterns\":[");
+            for (index, pattern) in arms.patterns.iter().enumerate() {
+                if index > 0 {
+                    output.push(',');
+                }
+                push_json_string(output, pattern);
+            }
+            output.push_str("],\"complete\":");
+            output.push_str(if arms.complete { "true" } else { "false" });
+            output.push_str("}}");
+        }
         DiagData::Scope(scope) => {
             output.push_str("{\"scope\":{\"role\":");
             push_json_string(output, scope.role.name());

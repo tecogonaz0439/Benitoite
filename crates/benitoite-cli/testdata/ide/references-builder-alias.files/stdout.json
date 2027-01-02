@@ -1,0 +1,129 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideReferences",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 3,
+    "truncated": false
+  },
+  "results": [
+    {
+      "enclosing": "main",
+      "entries": [
+        "main.bnt"
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 13,
+          "line": 4,
+          "offset": 85
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 11,
+          "line": 4,
+          "offset": 83
+        }
+      },
+      "position": "main.bnt:4:11",
+      "role": "type"
+    },
+    {
+      "enclosing": "main",
+      "entries": [
+        "main.bnt"
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 19,
+          "line": 4,
+          "offset": 91
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 4,
+          "offset": 89
+        }
+      },
+      "position": "main.bnt:4:17",
+      "role": "value"
+    },
+    {
+      "enclosing": "main",
+      "entries": [
+        "main.bnt"
+      ],
+      "inTest": false,
+      "location": {
+        "end": {
+          "column": 5,
+          "line": 5,
+          "offset": 102
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 3,
+          "line": 5,
+          "offset": 100
+        }
+      },
+      "position": "main.bnt:5:3",
+      "role": "value"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:1:35",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "main.bnt",
+      "kind": "module",
+      "location": {
+        "end": {
+          "column": 37,
+          "line": 1,
+          "offset": 36
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 35,
+          "line": 1,
+          "offset": 34
+        }
+      },
+      "module": null,
+      "name": "SB",
+      "opaque": false,
+      "position": "main.bnt:1:35",
+      "qualifiedName": "SB",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

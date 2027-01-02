@@ -1,6 +1,6 @@
 # Benitoite 言語リファレンス
 
-> この文書は、[英語版](../../reference/benitoite.md)（`docs/reference/benitoite.md`）の日本語の訳である。訳の元: 英語版 `docs/reference/benitoite.md`（blob `f558cebe5f00982eed56d16a4325212b54e0797e`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
+> この文書は、[英語版](../../reference/benitoite.md)（`docs/reference/benitoite.md`）の日本語の訳である。訳の元: 英語版 `docs/reference/benitoite.md`（blob `54e9f69f406cbb339b620ad3ef9d12b1f3f3f509`）。英語版を正とし、食い違うときは英語版に従う。この訳は設計者が読むためのものであり、エージェントが使うためのものではない（同梱の Agent Skill には含めない）。
 
 <!--
 このファイルのコードの例の検査の方法（crates/benitoite-cli/tests/reference_examples.rs）:
@@ -86,6 +86,7 @@ benitoite skill install|uninstall [--user | --project] [--agent <name>]...
 benitoite skill list [--format=text|json]
 benitoite skill show [--format=text|json] <logical-name>
 benitoite package add|update|move ...
+benitoite ide <operation> [options] [arguments...]
 benitoite --help
 benitoite --version
 benitoite --version=json
@@ -100,6 +101,7 @@ benitoite --licenses
 | `fmt` | 指定したファイル、または指定したディレクトリの下のすべての `.bnt` ファイルを、標準の配置に書き換える。[17. 整形](#17-整形)を参照する。 |
 | `skill` | 同梱の Agent Skill をインストール・削除する。または、インストールせずに埋め込み文書の一覧を取得し、本文を取り出す。[Benitoite のインストール](install.md#3-agent-skill-をインストールする)を参照する。 |
 | `package` | 実験的な機能。局所の依存の宣言を追加・更新・移動する。[パッケージのコマンド](#パッケージのコマンド)を参照する。 |
+| `ide` | ディレクトリのコードについての問いに、それを実行せずに答え、検査した差分で名前を変える。[`ide` でコードを調べる](#ide-でコードを調べる)を参照する。 |
 | `--help` | 使い方を出力する。 |
 | `--version` | 1 行目に `benitoite` の版（`benitoite 0.0.15`）を、2 行目に文字の関数が使う Unicode の版（`Unicode 17.0.0`）を出力する。 |
 | `--version=json` | 版・ビルド・対応する形式の情報を一つの JSON オブジェクトとして出力する。最初の引数でなければならず、後続の引数は受け付けない。 |
@@ -219,7 +221,17 @@ benitoite run --profiler-output=p.folded --profiler-format=folded main.bnt
     "importRoot": [1],
     "httpProxy": [1],
     "runProfile": [1],
-    "checkProfile": [1]
+    "checkProfile": [1],
+    "ideOutline": [1],
+    "ideDefinition": [1],
+    "ideReferences": [1],
+    "ideHover": [1],
+    "ideDoc": [1],
+    "ideDiagnostics": [1],
+    "ideEffects": [1],
+    "ideObligations": [1],
+    "ideSearchType": [1],
+    "ideRename": [1]
   },
   "loaderEnvironment": {
     "schemaVersion": 1,
@@ -236,7 +248,7 @@ benitoite run --profiler-output=p.folded --profiler-format=folded main.bnt
 
 `build.commit` は、Git オブジェクト ID の小文字の十六進文字列（省略しないもの）か `null` である。`build.dirty` は真偽値か `null` であり、`null` は不明を意味する。作業ツリーに変更がないという意味ではない。dirty の状態は自動では採取しない。ビルドの入力を省くと `provenance.dirty: "notCollected"` になる。不明を明示した場合を含め、入力を明示すると `"environment"` になる。コミットの由来は `"environment"`、`"git"`、`"unknown"` のいずれかである。これらはビルド時に埋め込んだ値であり、実行時の環境を観測した値ではない。入力・監視の限界・再ビルドの条件は、[ビルド情報](install.md#ビルド情報)を参照する。
 
-`diagnostics: [1]` と `testResults` の版 1 は、`kind: "die"`、`code: null`、テストの `failure.die` を含む既存の JSON Lines 形式を指す。これらの行に `schemaVersion` や最初の版の行は追加しない。`checkReport` と `testCheckReport` は、後述する単一オブジェクトの報告を表す。`effectLimit` は、オプションの構文・集合の比較・`E0512` の契約の版であり、出力オブジェクトではない。`loaderEnvironment` は[明示した環境変数の制約](#io-とネットワークの振る舞い)を表す。`skillList` と `skillDocument` は、[埋め込み Skill の問い合わせ](install.md#インストールせずに-skill-を読む)を表す。`sourcePaths` は、ルートディレクトリ（root directory）の下のモジュール（module）を、ルートディレクトリの表示名にルートディレクトリからの相対パスをつないだパスで示し、一回の起動の中では、同じルートディレクトリを持つどの入口（entry point）から取り込んでも、同じモジュール（module）が同じ表示のパス（display path）になることを表す。`importRoot` は、`check`・`test`・`test --check`・`run` が `--root=<ディレクトリ>` を受け付け、ファイルを、そのディレクトリをルートディレクトリ（root directory）とするプロジェクトの入口（project entry）として扱うことを表す。ルートディレクトリの `package.bnt`、`project` の入口の形（entry form）、`--root` に書いた文字列から作る表示のパス（display path）を使う。`httpProxy` は、`run` と実行する `test` が `--http-proxy=<URL>` を受け付け、すべての HTTP のクライアントの接続をその proxy に通すことを表す。詳細は[第 2 節](#2-コマンドライン)で定める。`runProfile` と `checkProfile` は、`--profiler-output` が書く実行のプロファイルと検査のプロファイルを表す（[プロファイリング](#プロファイリング)）。版 1 は `--profiler-` のオプションと folded stacks も含む。
+`diagnostics: [1]` と `testResults` の版 1 は、`kind: "die"`、`code: null`、テストの `failure.die` を含む既存の JSON Lines 形式を指す。これらの行に `schemaVersion` や最初の版の行は追加しない。`checkReport` と `testCheckReport` は、後述する単一オブジェクトの報告を表す。`effectLimit` は、オプションの構文・集合の比較・`E0512` の契約の版であり、出力オブジェクトではない。`loaderEnvironment` は[明示した環境変数の制約](#io-とネットワークの振る舞い)を表す。`skillList` と `skillDocument` は、[埋め込み Skill の問い合わせ](install.md#インストールせずに-skill-を読む)を表す。`sourcePaths` は、ルートディレクトリ（root directory）の下のモジュール（module）を、ルートディレクトリの表示名にルートディレクトリからの相対パスをつないだパスで示し、一回の起動の中では、同じルートディレクトリを持つどの入口（entry point）から取り込んでも、同じモジュール（module）が同じ表示のパス（display path）になることを表す。`importRoot` は、`check`・`test`・`test --check`・`run` が `--root=<ディレクトリ>` を受け付け、ファイルを、そのディレクトリをルートディレクトリ（root directory）とするプロジェクトの入口（project entry）として扱うことを表す。ルートディレクトリの `package.bnt`、`project` の入口の形（entry form）、`--root` に書いた文字列から作る表示のパス（display path）を使う。`httpProxy` は、`run` と実行する `test` が `--http-proxy=<URL>` を受け付け、すべての HTTP のクライアントの接続をその proxy に通すことを表す。詳細は[第 2 節](#2-コマンドライン)で定める。`runProfile` と `checkProfile` は、`--profiler-output` が書く実行のプロファイルと検査のプロファイルを表す（[プロファイリング](#プロファイリング)）。版 1 は `--profiler-` のオプションと folded stacks も含む。`ide` の形式の名前は、`benitoite ide` の操作の JSON の報告を表す（[`ide` でコードを調べる](#ide-でコードを調べる)）。
 
 欄の削除、型・必須性・意味の変更、成功を判断するために新たな解釈を要する分類の追加では、該当する形式の版が変わる。無視しても意味が変わらない任意の欄は、同じ形式の版の中で追加されることがある。未知の形式・状態・エフェクト名は未対応として扱い、成功や空のエフェクト集合とは扱わない。
 
@@ -369,6 +381,92 @@ benitoite --allow-effects= pure.bnt
 `run` は、契約を比較したものと同じ検査済みプログラムをコンパイルする。エフェクトの上限を指定した `test` は、すべての入口を準備し、選んだすべてのテストの契約（`Assert.Check` を含む）を比較し、すべての入口のコンパイルと実行準備を終えてから、テストを開始する。一つでも準備に失敗すれば、どのテストも実行しない。その場合の集計は[テスト](#16-テスト)を参照する。このオプションがなければ、従来どおりファイルごとに準備して実行する。
 
 これは静的な契約の比較である。検査後のソースを固定せず、実行時の操作も制限しない。`File.Write` を保ってパスや内容を変える変更や、`Process.Run` を保ってコマンドを変える変更は、同じ集合に収まる。入口を準備する間にファイルが変われば、テストの入口ごとに異なる依存の内容を読むこともある。すべての入力を一つのスナップショットにするわけではない。実際の操作と資源の制限には、ハーネスか OS のサンドボックスを使う。
+
+### `ide` でコードを調べる
+
+`benitoite ide <operation>` は、ディレクトリ（*ワークスペース*。`--root=<dir>`、既定は作業ディレクトリ）の下のコードについての問いに、それを実行せずに答える。そこの `.bnt` のファイルを `test` と同じく全て集め、モジュールのファイル（`Lib/Price.bnt`。名前は `Lib.Price`）をまとめて、ほかの各ファイルをそれぞれの入口として検査し、`main` を求めない。ファイルを書くのは `rename --apply` だけである。
+
+| 操作 | 答え |
+|---|---|
+| `outline [<path>\|<module>\|<dir>]...` | トップレベルの宣言を一宣言一行で（`--references` で参照の数を加える） |
+| `doc [<query>...]` | モジュールと宣言のシグネチャとドキュメントコメント。`''` はモジュールの一覧、`*` のグロブは名前を探す |
+| `definition <target>` | 宣言とそのドキュメントコメント |
+| `references <target>` | 束縛を使う全ての所と、使い方と、囲む宣言 |
+| `hover <target>` | 位置の種類・型・エフェクト・ドキュメントコメント |
+| `diagnostics [<path>...]` | `main` の無いファイルを含む、ワークスペースの全体の診断 |
+| `effects [<target>]` | 関数の各エフェクトがどこから入るか。型クラスのメソッドの呼び出しには、使う実装か制約も示す（`--effect=<name>`、`--depth=<n>`） |
+| `obligations <target>` | 篩の義務と、事実と判定（`--failed`） |
+| `search-type '<query>'` | 型が `function[T](List[T]) -> Option[T]` のような関数の型に合う関数・メソッド・エフェクトの操作・構成子。引数の順は問わず、別名は展開し、`_` はどの型にも合う（`--scope=workspace\|all`、`--pure`） |
+| `rename <target> <new-name>` | 束縛の名前を変える、検査した差分。`--apply --expect=<previewId>` で書く |
+
+対象は、位置（`Lib/Price.bnt:9:17` か `Lib/Price.bnt:9`）か名前（`Lib.Price.total`、`Price.total`、`List.map`、`Shape.Circle`、`Describe[Integer].describe`、または `total` のようなトップレベルの名前）である。局所の束縛は位置で指す。全ての結果は `path:line:column` の位置を持ち、それを次の対象に渡せる。`--format=json` では、各操作が一つの JSON オブジェクトを書く。その `kind` は `formats` に並ぶ形式の名前（`ideOutline` など）で、`status`（`ok`・`queryError`・`checkError`・`usageError`・`internalError`）、`complete`、`stage`、`results`、`diagnostics`、`messages` を持つ。プログラムが誤りで止まると、答えは不完全になり、`complete` は `false` になる。空の不完全な答えは、名前が使われていないことを意味しない。`notFound` や `unrenamable` のような `ide` 自身の誤りは診断の符号でなく、`error(<kind>): ...` と `messages` で示す。終了状態は、`ok` なら 0、問い合わせ・検査・使い方の誤りと書き込みの失敗なら 2、内部の誤りなら 3、標準出力への書き込みに失敗したら 1 である。
+
+`rename` は、宣言・全ての使用・呼び出しの引数のラベルを書き換え、書き換えたワークスペースをメモリの上で検査し、各名前の指す先を前後で比べる。ラムダの引数、型クラスのメソッドの引数、`implement` の中の関数のように、名前が契約の一部である束縛は拒む。コメントと文字列の中の綴りは、書き換えずに並べる。`--apply` が無ければ何も書かない。`--apply` は、ワークスペースに誤りが無く、二つの検査が通ったときだけ書き、`--expect` は、編集が示した差分と違えば名前の変更を拒む。
+
+例は、二つのファイルのワークスペースを使う。`main.bnt`:
+
+```text
+import Benitoite.Unofficial.IO.Console
+import Lib.Price
+
+function main() -> Unit uses Console.Write
+  bind total <- Price.total(prices: [120, 80], rate: 10)
+  Console.writeLine("total: ${total}")
+end function
+```
+
+`Lib/Price.bnt`:
+
+```text
+//! Price calculations.
+
+/// Adds tax to a price. `rate` is a percentage.
+public function withTax(price: refinement(v: Integer) where 0 <= v, rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
+  return price + price * rate div 100
+end function
+
+/// Sums prices after tax.
+public function total(prices: List[refinement(v: Integer) where 0 <= v], rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
+  return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: rate))
+end function
+```
+
+```text
+$ benitoite ide references Lib.Price.withTax
+1 reference to function `Lib.Price.withTax` (declared at Lib/Price.bnt:4:17)
+
+Lib/Price.bnt:10:79  in Lib.Price.total  (call)
+  10 |   return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: rate))
+     |                                                                               ^^^^^^^
+$ benitoite ide rename Lib/Price.bnt:9:74 taxRate
+--- a/Lib/Price.bnt
++++ b/Lib/Price.bnt
+@@ -6,6 +6,6 @@
+ end function
+
+ /// Sums prices after tax.
+-public function total(prices: List[refinement(v: Integer) where 0 <= v], rate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
+-  return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: rate))
++public function total(prices: List[refinement(v: Integer) where 0 <= v], taxRate: refinement(r: Integer) where 0 <= r and r <= 100) -> Integer
++  return List.fold(xs: prices, initial: 0, f: lambda(acc, value) return acc + withTax(price: value, rate: taxRate))
+ end function
+--- a/main.bnt
++++ b/main.bnt
+@@ -2,6 +2,6 @@
+ import Lib.Price
+
+ function main() -> Unit uses Console.Write
+-  bind total <- Price.total(prices: [120, 80], rate: 10)
++  bind total <- Price.total(prices: [120, 80], taxRate: 10)
+   Console.writeLine("total: ${total}")
+ end function
+= 3 edits in 2 files; check after rename: ok; references preserved: ok
+= 1 mention in comments and strings left unchanged: Lib/Price.bnt:3:27
+= warning(publicRenamed): renamed a parameter of the `public` function `Lib.Price.total`; users outside the workspace are not checked
+= not applied (run again with --apply --expect=sha256:7d14c6742c95f2c2a17112b2253797cd958551cc451c1d317efa8fa5997ce4c7)
+```
+
+保証の範囲は、`ide` が読んだワークスペースである。`public` の名前を変えたら、ほかのワークスペースの利用者を直す。書く前に、`rename` は全てのファイルを読み直し、足された・消えた・変わったファイルがあれば止まる。一時ファイルを通して書き、後の置き換えに失敗したら、置き換えたファイルを元に戻す。
 
 ## 3. プログラムの構造
 
@@ -1038,14 +1136,35 @@ Not Found
 
 ### 篩型
 
-篩型（refinement type）は、任意の型に述語を付ける。`Integer{v | 0 <= v}` は、`0 <= v` を満たす整数の型である。`{` の後の名前が束縛名（binder）であり、説明する値への小文字の名前である。篩型は、型を書ける場所であればどこにでも現れる。パラメータ（parameter）と戻り値の型、型引数の内側（`List[Integer{v | 0 < v}]` など）、欄の型、束縛の注釈である。述語は、束縛名と、関数型の前のパラメータと、囲む型の別名の値引数を参照できる。束縛名が影になるパラメータと同じ名前のときは、別の束縛名を選ぶ。ただし、`implement` 宣言の対象の型には書けない（E0479）。
+篩型（refinement type）は、任意の型に述語を付ける。`refinement(v: Integer) where 0 <= v` は、`0 <= v` を満たす整数の型である。`refinement` の後の括弧の中で、`:` の前の名前が束縛名（binder）であり、説明する値への小文字の名前である。`:` の後の型が基の型である。述語は `where` の後に書く。篩型は、型を書ける場所であればどこにでも現れる。パラメータ（parameter）と戻り値の型、型引数の内側（`List[refinement(v: Integer) where 0 < v]` など）、欄の型、束縛の注釈である。述語は、束縛名と、関数型の前のパラメータと、囲む型の別名の値引数を参照できる。束縛名が影になるパラメータと同じ名前のときは、別の束縛名を選ぶ。ただし、`implement` 宣言の対象の型には書けない（E0479）。
+
+篩型には二つの形がある。短い形では、述語を `where` の行で始め、その行の終わりで閉じる。述語は `,`・`)`・`]`・`<-`・`uses`・`return` の前でも終わるので、引数の並びの中や、束縛の矢印の前にも書ける。長い形では、`where` で行を終え、次の行から述語を書き、`end refinement` で型を閉じる。短い形の述語は次の行へ続けられない（E0264）。そのときは長い形を使う。
+
+```benitoite check
+type Window = refinement(xs: List[Integer]) where
+  0 < List.length(xs)
+    and List.length(xs) <= 10
+end refinement
+
+function size(xs: Window) -> refinement(n: Integer) where 0 < n and n <= 10
+  return List.length(xs)
+end function
+
+function main() -> Unit
+  bind _ <- size([1, 2, 3])
+end function
+```
+
+篩型は `(refinement(v: Integer) where 0 < v)` のように括弧で囲んでも書け、基の型には別の篩型や関数の型も書ける。定数（constant）の型が短い形の篩型で終わるときは、`=` の前で型を括弧で囲むか `end refinement` で閉じる（`const limit: (refinement(v: Integer) where 0 < v) = 10`）。どちらも無いと、述語が `=` と値までを読むとも読めるので E0265 になる。ラムダ（lambda）の結果型では、短い形の述語は `uses`・`return`・行の終わりで終わるので、その後の短い本体は `return` で始める（`lambda(x: refinement(v: Integer) where 0 < v) -> refinement(r: Integer) where 0 < r return x`）。
+
+`where` はキーワードではなく、ほかの位置では名前として使える。波括弧では篩型を書けない。`Integer{v | 0 <= v}` は E0263 になり、`refinement` を書かない `Integer where 0 <= v` は E0266 になる。
 
 型の別名は値引数を取れ、その述語は値引数を使える。
 
 ```benitoite check
-type Bounded(n: Integer) = Integer{i | 0 <= i and i < n}
+type Bounded(n: Integer) = refinement(i: Integer) where 0 <= i and i < n
 
-function next(i: Bounded(10)) -> Integer{v | 1 <= v and v <= 10}
+function next(i: Bounded(10)) -> refinement(v: Integer) where 1 <= v and v <= 10
   return i + 1
 end function
 
@@ -1057,11 +1176,11 @@ end function
 後のパラメータの型は前のパラメータを参照でき、結果の型はすべてのパラメータを参照できる。
 
 ```benitoite check
-function pick(xs: List[Integer], i: Integer{k | 0 <= k and k < List.length(xs)}) -> Integer
+function pick(xs: List[Integer], i: refinement(k: Integer) where 0 <= k and k < List.length(xs)) -> Integer
   return List.at(xs: xs, i: i)
 end function
 
-function max(a: Integer, b: Integer) -> Integer{r | a <= r and b <= r and (r = a or r = b)}
+function max(a: Integer, b: Integer) -> refinement(r: Integer) where a <= r and b <= r and (r = a or r = b)
   return if a >= b then a else b end if
 end function
 
@@ -1071,7 +1190,7 @@ function main() -> Unit
 end function
 ```
 
-篩付きの値は、基の型が期待される場所であればどこでも使え、検査器が含意を示せる弱い篩が期待される場所でも使える。`Integer{v | v < 10}` は `Integer{w | w <= 10}` の位置へ渡せ、`List[Integer{v | 0 < v}]` は `List[Integer]` の位置へ渡せる。逆の向きは自動ではない。ふつうの `Integer` は、証明か実行時の検査なしに `Integer{v | 0 < v}` にはならない（後述の「E0474 と E0475 の直し方」）。`Set` の要素・`Map` の鍵・`Reference` の中身のような不変の型引数の位置では、篩を含めて同じ型でなければならず、どちらの向きの忘却も受理しない。
+篩付きの値は、基の型が期待される場所であればどこでも使え、検査器が含意を示せる弱い篩が期待される場所でも使える。`refinement(v: Integer) where v < 10` の値は `refinement(w: Integer) where w <= 10` の位置へ渡せ、`List[refinement(v: Integer) where 0 < v]` は `List[Integer]` の位置へ渡せる。逆の向きは自動ではない。ふつうの `Integer` は、証明か実行時の検査なしに `refinement(v: Integer) where 0 < v` にはならない（後述の「E0474 と E0475 の直し方」）。`Set` の要素・`Map` の鍵・`Reference` の中身のような不変の型引数の位置では、篩を含めて同じ型でなければならず、どちらの向きの忘却も受理しない。
 
 #### 書ける述語
 
@@ -1079,9 +1198,9 @@ end function
 
 - 束縛名と、見えているほかの値の変数（前のパラメータ、型の別名の値引数、後述する前のレコードの欄）。
 - リテラル: 任意の幅の整数、浮動小数点数か10進のリテラル、文字、文字列、`true`・`false`、`()`。
-- 欄の射影: レコードのアクセサ（`Span.low(s)` など。連鎖できる）と、9個の `Range` の射影（`minimum`・`maximum`・`value`・`lengthMinimum`・`lengthMaximum`・`checkedLength`・`lengthValues`・`indexValue`・`indexValues`）を対応する欄の観測として読むもの。
+- 欄の射影: レコードのアクセサ（`Span.low(s)` など。連鎖できる）と、9個の `Range` の射影（`minimum`・`maximum`・`value`・`lengthMinimum`・`lengthMaximum`・`checkedLength`・`lengthValues`・`indexValue`・`indexValues`）を対応する欄の観測として読むものと、組の取り出し `Pair.first`・`Pair.second`・`Triple.first`・`Triple.second`・`Triple.third`（例: `refinement(p: Pair[Integer, Integer]) where Pair.first(p) <= Pair.second(p)`）。組の取り出しが項になるのは述語の中だけである。関数の本体の `Pair.first(p)` は通常の呼び出しであり、その結果は `p` の篩を知らない。関係する要素を本体で使うときは、`case Pair(a, b) -> ...` のような `match` の腕で分ける。
 - 変数か欄の射影の連鎖に適用した *measure*（下の表）。
-- 項どうしの整数の算術: `+`・`-`（二項と単項）、一方が整数リテラルの場合の `*`（`2 * v`・`v * 2` など）、および除数が閉じた整数の定数式（任意の幅の整数リテラル、単項の `-`、`+`・`-`・`*`、定数の `div`・`mod` を、あふれずに 0 でない整数へ評価したもの）である場合の `div`・`mod`。0・あふれる・定数でない除数は E0469 で拒否する。例えば `Integer{v | v mod 2 = 0}` は受理する。
+- 項どうしの整数の算術: `+`・`-`（二項と単項）、一方が整数リテラルの場合の `*`（`2 * v`・`v * 2` など）、および除数が閉じた整数の定数式（任意の幅の整数リテラル、単項の `-`、`+`・`-`・`*`、定数の `div`・`mod` を、あふれずに 0 でない整数へ評価したもの）である場合の `div`・`mod`。0・あふれる・定数でない除数は E0469 で拒否する。例えば `refinement(v: Integer) where v mod 2 = 0` は受理する。
 
 比較（`=`・`<>`・`<`・`<=`・`>`・`>=`）は項を組み合わせる。許す比較は被演算子の型で決まる。
 
@@ -1122,12 +1241,12 @@ data Shape
   Square(Float)
 end data
 
-type CircleOnly = Shape{s | Shape.isCircle(s)}
-type Lowercase = String{t | String.charactersIn(text: t, minimum: 'a', maximum: 'z')}
-type DataPath = String{p | Scope.pathMatches(pattern: "/data/**", path: p)}
-type ShortText = String{t | 1 <= String.characterCount(t) and String.byteLength(t) <= 64}
-type Finite = Float{y | Float.isFinite(y)}
-type Digits = String{t | String.matches(text: t, pattern: "[0-9]+")}
+type CircleOnly = refinement(s: Shape) where Shape.isCircle(s)
+type Lowercase = refinement(t: String) where String.charactersIn(text: t, minimum: 'a', maximum: 'z')
+type DataPath = refinement(p: String) where Scope.pathMatches(pattern: "/data/**", path: p)
+type ShortText = refinement(t: String) where 1 <= String.characterCount(t) and String.byteLength(t) <= 64
+type Finite = refinement(y: Float) where Float.isFinite(y)
+type Digits = refinement(t: String) where String.matches(text: t, pattern: "[0-9]+")
 
 function main() -> Unit
   bind c: CircleOnly <- Shape.Circle(1.0)
@@ -1207,7 +1326,7 @@ end function
 
 ```benitoite check
 const date: String = "[0-9]{4}-[0-9]{2}-[0-9]{2}"
-type Date = String{t | String.matches(text: t, pattern: date)}
+type Date = refinement(t: String) where String.matches(text: t, pattern: date)
 
 function takeDate(d: Date) -> Unit
   ()
@@ -1219,10 +1338,10 @@ function main() -> Unit
 end function
 ```
 
-- 型 `String{p | String.isPattern(p)}` の値。その型の引数や定数などである。正しい文字列リテラルをその型へ渡すことは、リテラルを確かめて示される。
+- 型 `refinement(p: String) where String.isPattern(p)` の値。その型の引数や定数などである。正しい文字列リテラルをその型へ渡すことは、リテラルを確かめて示される。
 
 ```benitoite check
-type Pattern = String{p | String.isPattern(p)}
+type Pattern = refinement(p: String) where String.isPattern(p)
 
 function matchesAny(text: String, pattern: Pattern) -> Boolean
   return String.matches(text: text, pattern: pattern)
@@ -1249,7 +1368,7 @@ function main() -> Unit
 end function
 ```
 
-- `String.parsePattern` の `Result.Ok` の値。パターンを調べ、`String{p | String.isPattern(p)}` の型を持つ `Result.Ok` か、位置 `position`（0 から数えた文字の位置）と理由 `reason`（`String.PatternErrorReason`）の欄を持つ `String.PatternError` を入れた `Result.Error` を返す。`String.PatternErrorReason` は拡張可能なので、標準ライブラリの外の `match` には最後に変数か `_` の枝が要る。
+- `String.parsePattern` の `Result.Ok` の値。パターンを調べ、`refinement(p: String) where String.isPattern(p)` の型を持つ `Result.Ok` か、位置 `position`（0 から数えた文字の位置）と理由 `reason`（`String.PatternErrorReason`）の欄を持つ `String.PatternError` を入れた `Result.Error` を返す。`String.PatternErrorReason` は拡張可能なので、標準ライブラリの外の `match` には最後に変数か `_` の枝が要る。
 
 ```benitoite check
 import Benitoite.Unofficial.IO.Console
@@ -1281,10 +1400,10 @@ function main() -> Unit uses Console.Write
 end function
 ```
 
-行き先の型が後で決まる位置（リストの要素、総称の呼び出しの型引数、注釈の無い `bind`、引数に直接書いた `if`）では、注釈の無い定数と、その場の連結・補間をパターンに使えない（E0482）。そこで使うには、定数に型 `String{p | String.isPattern(p)}` を書く。
+行き先の型が後で決まる位置（リストの要素、総称の呼び出しの型引数、注釈の無い `bind`、引数に直接書いた `if`）では、注釈の無い定数と、その場の連結・補間をパターンに使えない（E0482）。そこで使うには、定数に型 `refinement(p: String) where String.isPattern(p)` を書く。
 
 ```benitoite error
-type Pattern = String{p | String.isPattern(p)}
+type Pattern = refinement(p: String) where String.isPattern(p)
 const plain: String = "[0-9]+"
 function many(ps: List[Pattern]) -> Unit
   ()
@@ -1299,7 +1418,7 @@ error[E0482]: invalid regular expression pattern: cannot prove that the pattern 
 ```
 
 ```benitoite check
-type Pattern = String{p | String.isPattern(p)}
+type Pattern = refinement(p: String) where String.isPattern(p)
 const pattern: Pattern = "[0-9]+"
 function many(ps: List[Pattern]) -> Unit
   ()
@@ -1309,10 +1428,10 @@ function main() -> Unit
 end function
 ```
 
-型の述語の中では、変数をパターンに使えるのは、その位置に書いた型が既にその変数の `String.isPattern` を示すときだけである。たとえば `String{v | String.isPattern(v)}` と宣言した引数はそうである。`String.matches` のパターンに素の `String` の引数を使う後の引数の型は、E0482 で拒否する。
+型の述語の中では、変数をパターンに使えるのは、その位置に書いた型が既にその変数の `String.isPattern` を示すときだけである。たとえば `refinement(v: String) where String.isPattern(v)` と宣言した引数はそうである。`String.matches` のパターンに素の `String` の引数を使う後の引数の型は、E0482 で拒否する。
 
 ```benitoite check
-function f(p: String{v | String.isPattern(v)}, s: String{t | String.matches(text: t, pattern: p)}) -> Unit
+function f(p: refinement(v: String) where String.isPattern(v), s: refinement(t: String) where String.matches(text: t, pattern: p)) -> Unit
   ()
 end function
 function main() -> Unit
@@ -1321,7 +1440,7 @@ end function
 ```
 
 ```benitoite error
-function bad(p: String, s: String{t | String.matches(text: t, pattern: p)}) -> Unit
+function bad(p: String, s: refinement(t: String) where String.matches(text: t, pattern: p)) -> Unit
   ()
 end function
 function main() -> Unit
@@ -1388,11 +1507,11 @@ end function
 error[E0482]: invalid regular expression pattern: cannot prove that the pattern value is valid
 ```
 
-- 型の別名の値の引数へ定数の名前を渡す形（`type Of(p: Pattern) = String{s | String.matches(text: s, pattern: p)}` に `Of(digits)` と書く形）は E0469 で拒否する。整数の定数でも同じ規則である。
+- 型の別名の値の引数へ定数の名前を渡す形（`type Of(p: Pattern) = refinement(s: String) where String.matches(text: s, pattern: p)` に `Of(digits)` と書く形）は E0469 で拒否する。整数の定数でも同じ規則である。
 
 ```benitoite error
-type Pattern = String{p | String.isPattern(p)}
-type Of(p: Pattern) = String{s | String.matches(text: s, pattern: p)}
+type Pattern = refinement(p: String) where String.isPattern(p)
+type Of(p: Pattern) = refinement(s: String) where String.matches(text: s, pattern: p)
 const digits: String = "[0-9]+"
 function main() -> Unit
   bind x: Of(digits) <- "123"
@@ -1411,12 +1530,12 @@ error[E0469]: this expression cannot be used in a refinement type (a constant)
 ```benitoite check
 record Span
   low: Integer
-  high: Integer{h | low <= h}
+  high: refinement(h: Integer) where low <= h
 end record
 
-type ValidSpan = Span{s | Span.low(s) <= Span.high(s)}
+type ValidSpan = refinement(s: Span) where Span.low(s) <= Span.high(s)
 
-function width(s: ValidSpan) -> Integer{r | 0 <= r}
+function width(s: ValidSpan) -> refinement(r: Integer) where 0 <= r
   return Span.high(s) - Span.low(s)
 end function
 
@@ -1425,7 +1544,7 @@ function main() -> Unit
 end function
 ```
 
-欄の篩は、その欄自身と後の欄を参照できない（E0343）。欄の型の内側の篩（`List[...]` の内側など）は、前の欄をまったく参照できない（E0480）。条件は欄の頂上の篩に書く。データ型の構成子の欄は互いに参照できない。`data Ordered / Ordered(Integer{v | 0 < v}, Integer{w | v < w}) / end data` では、`v` は2番目の欄の型の有効範囲にない。構成子のデータどうしの関係は、欄をレコードにまとめ、上記の `ValidSpan` のようにレコードの欄の射影で条件を書く。構成子の検査（`Shape.isCircle(s)` など）は、どの構成子かを示すだけで、構成子の位置の欄を読めないため、構成子の値の欄どうしの関係は書けない。
+欄の篩は、その欄自身と後の欄を参照できない（E0343）。欄の型の内側の篩（`List[...]` の内側など）は、前の欄をまったく参照できない（E0480）。条件は欄の頂上の篩に書く。データ型の構成子の欄は互いに参照できない。`data Ordered / Ordered(refinement(v: Integer) where 0 < v, refinement(w: Integer) where v < w) / end data` では、`v` は2番目の欄の型の有効範囲にない。構成子のデータどうしの関係は、欄をレコードにまとめ、上記の `ValidSpan` のようにレコードの欄の射影で条件を書く。構成子の検査（`Shape.isCircle(s)` など）は、どの構成子かを示すだけで、構成子の位置の欄を読めないため、構成子の値の欄どうしの関係は書けない。
 
 #### 静的な検査・実行時の検査・steps の上限
 
@@ -1443,7 +1562,7 @@ end function
 import Benitoite.Unofficial.IO.Console
 import Benitoite.Unofficial.Refinement
 
-type Port = Integer{p | 1 <= p and p <= 65535}
+type Port = refinement(p: Integer) where 1 <= p and p <= 65535
 
 function toPort(n: Integer) -> Result[Port, Refinement.CheckError]
   return Refinement.check(n)
@@ -1467,14 +1586,14 @@ end function
 invalid
 ```
 
-`check[T, U](value: T)` は `Result[U, Refinement.CheckError]` を返す。`U` は期待型（戻り値の型か束縛の注釈）から決める。一意に決まらなければ呼び出しは拒否する（E0407）。結果に注釈を付ける。`U` は、外側の篩を足した `T` か、`T` そのものでなければならない。入力は基の型 `T` に対して検査する。そのため、より強い篩を持つ値は忘却してから検査できる。実行時には、実際の値（捕捉した値があれば置換して）に外側の述語を評価する。`true` なら同じ値を入れた `Result.Ok` を返し、`false` か評価不能なら、期待型を表示する `CheckError` を入れた `Result.Error` を返す。検査器が静的にも示せる条件であっても、実行時の検査は消去しない。評価するのは最も外側の述語だけである。`check` は型の内側の篩を作れない。たとえば `List[Integer]` を `List[Integer{v | 0 < v}]` にはできない。要素については、要素ごとに `Refinement.check` で検査し、失敗を処理して、検査済みの要素を集める。
+`check[T, U](value: T)` は `Result[U, Refinement.CheckError]` を返す。`U` は期待型（戻り値の型か束縛の注釈）から決める。一意に決まらなければ呼び出しは拒否する（E0407）。結果に注釈を付ける。`U` は、外側の篩を足した `T` か、`T` そのものでなければならない。入力は基の型 `T` に対して検査する。そのため、より強い篩を持つ値は忘却してから検査できる。実行時には、実際の値（捕捉した値があれば置換して）に外側の述語を評価する。`true` なら同じ値を入れた `Result.Ok` を返し、`false` か評価不能なら、期待型を表示する `CheckError` を入れた `Result.Error` を返す。検査器が静的にも示せる条件であっても、実行時の検査は消去しない。評価するのは最も外側の述語だけである。`check` は型の内側の篩を作れない。たとえば `List[Integer]` を `List[refinement(v: Integer) where 0 < v]` にはできない。要素については、要素ごとに `Refinement.check` で検査し、失敗を処理して、検査済みの要素を集める。
 
 #### 篩付きの合流と型の推論
 
-注釈の無い `if`・`else if`・`match` の通常の合流の規則が基の型だけを返すときでも、合流の位置で候補の述語が見え、戻る枝がそれぞれその枝の事実の下で候補を示せれば、検査器は篩付きの型を保てる。候補は、囲む関数の引数と結果の署名、本体の注釈、呼び出す関数の引数の型、構成子の引数の型の四つから得る（型の内側の篩も含む）。候補になるのは、推論する値又は合流する値が流れる先か、流れ込む元に書いた篩だけである。合流と推論の位置では、由来がその位置から流れる先か、その位置へ流れ込む元にある候補だけを使い、署名の篩にも同じ規則を当てる。そのため、`needSmall(n: 3)` のような無関係な行や、使わない引数の篩は候補にならない。条件とガードは流れに含めず、`Reference` のセルやエフェクトをまたぐ流れも辿らない。レコードの欄に宣言した篩、呼出しの結果の型の篩、処理系が作る関係の型も候補にしない。必要な篩が流れの経路に無いときは、注釈に書く。値の流れには、次のものも含む。宣言の引数の型が同じ型引数を含む呼出しでは、`Reference.set(reference: q, value: y)` の `q` の型に書いた篩が、`y` の流れる先の篩になる。関数の値を呼ぶ式では、ラムダ・部分適用・それらを束縛した名前・`if` や `block` の結果のどれでも、引数が呼ばれる関数の引数へ流れる。`ListBuilder.append` と `ListBuilder.appendAll` では、追加する値が構築器へ流れる。`y |> need` の形の呼出しも、呼び出す関数の引数の型を候補にする。候補は、枝の共通の基の型（型引数と範囲を含む）を持ち、合流の位置で見える局所だけを読み、形成の検査を通らなければならない。レコードの欄の篩または呼び出す関数の結果の篩を候補の合流に使うときは、値の注釈に書く（例: `bind y: Integer{v | 0 <= v and v <= 10} <- ...`）。ブロック・括弧・入れ子の `if`・`else`・`match` の腕を通る全ての経路が `return` 又は `Failure.raise` の直接の呼び出しで終わる枝は、戻らない枝として除く。受け入れた述語は連言にして合流の型とする。特に、関数の引数として直接渡した `if` や `match` は、通常の合流が篩を忘れる形でも篩付きの型を受け取る:
+注釈の無い `if`・`else if`・`match` の通常の合流の規則が基の型だけを返すときでも、合流の位置で候補の述語が見え、戻る枝がそれぞれその枝の事実の下で候補を示せれば、検査器は篩付きの型を保てる。候補は、囲む関数の引数と結果の署名、本体の注釈、呼び出す関数の引数の型、構成子の引数の型の四つから得る（型の内側の篩も含む）。候補になるのは、推論する値又は合流する値が流れる先か、流れ込む元に書いた篩だけである。合流と推論の位置では、由来がその位置から流れる先か、その位置へ流れ込む元にある候補だけを使い、署名の篩にも同じ規則を当てる。そのため、`needSmall(n: 3)` のような無関係な行や、使わない引数の篩は候補にならない。条件とガードは流れに含めず、`Reference` のセルやエフェクトをまたぐ流れも辿らない。レコードの欄に宣言した篩、呼出しの結果の型の篩、処理系が作る関係の型も候補にしない。必要な篩が流れの経路に無いときは、注釈に書く。値の流れには、次のものも含む。宣言の引数の型が同じ型引数を含む呼出しでは、`Reference.set(reference: q, value: y)` の `q` の型に書いた篩が、`y` の流れる先の篩になる。関数の値を呼ぶ式では、ラムダ・部分適用・それらを束縛した名前・`if` や `block` の結果のどれでも、引数が呼ばれる関数の引数へ流れる。`ListBuilder.append` と `ListBuilder.appendAll` では、追加する値が構築器へ流れる。`y |> need` の形の呼出しも、呼び出す関数の引数の型を候補にする。候補は、枝の共通の基の型（型引数と範囲を含む）を持ち、合流の位置で見える局所だけを読み、形成の検査を通らなければならない。レコードの欄の篩または呼び出す関数の結果の篩を候補の合流に使うときは、値の注釈に書く（例: `bind y: refinement(v: Integer) where 0 <= v and v <= 10 <- ...`）。ブロック・括弧・入れ子の `if`・`else`・`match` の腕を通る全ての経路が `return` 又は `Failure.raise` の直接の呼び出しで終わる枝は、戻らない枝として除く。受け入れた述語は連言にして合流の型とする。特に、関数の引数として直接渡した `if` や `match` は、通常の合流が篩を忘れる形でも篩付きの型を受け取る:
 
 ```benitoite check
-function needPositive(n: Integer{v | 0 < v}) -> Unit
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 
@@ -1494,7 +1613,7 @@ end function
 関数の本体が通常の検査で通らないとき、検査器は、核の型が確定して篩の層が未確定の呼び出しの型引数と、期待の型の無い注釈の無いラムダの引数に、篩型を推論できる。各位置で見える候補の述語を署名も含めた同じ流れの規則で絞り、核の一致・自由な局所の見える範囲・形成を確かめ、残りの義務が成り立つまで繰り返し検査して連言を弱める。推論した型は交換の文書に通常の型注釈として書き、利用者の注釈と同じ注釈の規則で確かめる。たとえば、次の `List.fold` には明示の型引数もラムダの引数の注釈も要らない:
 
 ```benitoite check
-function sumPositive(xs: List[Integer{v | 0 < v}]) -> Integer{v | 0 <= v}
+function sumPositive(xs: List[refinement(v: Integer) where 0 < v]) -> refinement(v: Integer) where 0 <= v
   return List.fold(xs: xs, initial: 0,
     f: lambda(acc, value) return acc + value end lambda)
 end function
@@ -1507,11 +1626,11 @@ end function
 推論の後も本体が通らないときは、報告は推論の前の E0474 のまま、候補を持つ推論の位置の `inference_attempt` の注記をソースの順に一診断あたり 8 件まで加える。各注記は位置と行、試した候補、結果（`none could be shown`、`could not show …; the rest were not used because a condition in the body could not be shown`、`not used because a condition in the body could not be shown` のいずれか）を示し、証明の手数の上限で打ち切ったときは示せなかった候補があれば `could not show …; ` を前に置いて `stopped at the proof step limit of …` で終える。候補の無い位置は書かず、候補の一覧が長いときは残りの数を示し、残りの位置は `inference was also tried at N more positions`（1 件なら `position`）にまとめる:
 
 ```benitoite error
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   ()
 end function
 
-function flip(xs: List[Integer]) -> Integer{v | 0 <= v}
+function flip(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 11 - acc end lambda)
   needSmall(n: r)
   return r
@@ -1534,10 +1653,10 @@ error[E0474]: the refinement condition is not satisfied
 `needSmall(n: 3)` のような無関係な行は `v <= 10` を候補にしない。必要な篩が候補の無い経路にあるときは、注釈に書く:
 
 ```benitoite error
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+function f(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   needSmall(n: 3)
   bind r <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
@@ -1555,12 +1674,12 @@ error[E0474]: the refinement condition is not satisfied
 ```
 
 ```benitoite check
-function needSmall(n: Integer{v | v <= 10}) -> Unit
+function needSmall(n: refinement(v: Integer) where v <= 10) -> Unit
   return ()
 end function
-function f(xs: List[Integer]) -> Integer{v | 0 <= v}
+function f(xs: List[Integer]) -> refinement(v: Integer) where 0 <= v
   needSmall(n: 3)
-  bind r: Integer{v | 0 <= v and v <= 10} <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
+  bind r: refinement(v: Integer) where 0 <= v and v <= 10 <- List.fold(xs: xs, initial: 0, f: lambda(acc, value) return 10 - acc end lambda)
   return r
 end function
 function main() -> Unit
@@ -1571,7 +1690,7 @@ end function
 すべての型を推論するわけではない。最上位の関数の署名は推論しない。ラムダの注釈の付いた引数は推論の位置ではない。注釈に篩付きのパラメータの型を書く。既定の基の層を持つ型引数（例えば `Reference.new` の内容のような不変の型引数は基の型へ既定化される）、型クラスで制約された型引数、`@external` の関数の型引数、`Failure.raise` の型引数は推論しない。最初の解で決まった型引数は推論の間固定する。例えば、次のラムダの本体は、注釈の付いた引数を推論しないため、`inference_attempt` の注記を付けずに E0474 で拒否する:
 
 ```benitoite error
-function needPositive(n: Integer{v | 0 < v}) -> Unit
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 
@@ -1603,7 +1722,7 @@ E0474 は、既知の事実が行き先の述語を示せないことを意味�
 事実は、値を使う場所で確立する。else の無い `if` の枝が全ての経路で `return` に着くとき、同じブロックの後ろの文は条件の否定を知る。`if x <= 0 then return () end if` の後に、検査器はその後の文について `0 < x` を保つ。そのため次は受理する。
 
 ```benitoite check
-function needPositive(n: Integer{v | 0 < v}) -> Unit
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 
@@ -1624,7 +1743,7 @@ end function
 ```benitoite check
 import Benitoite.Unofficial.NonEmptyList
 
-function needPositive(n: Integer{v | 0 < v}) -> Unit
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 
@@ -1653,7 +1772,7 @@ end function
 必ず終わるとは限らない枝は、後ろの文へ事実を渡さない。そのため次は拒否する。
 
 ```benitoite error
-function needPositive(n: Integer{v | 0 < v}) -> Unit
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 
@@ -1678,7 +1797,7 @@ error[E0474]: the refinement condition is not satisfied
 使う側を、その条件が示す枝の中へ移す。
 
 ```benitoite check
-function needPositive(n: Integer{v | 0 < v}) -> Unit
+function needPositive(n: refinement(v: Integer) where 0 < v) -> Unit
   ()
 end function
 
@@ -1712,8 +1831,8 @@ end function
 必要な型を、値を束縛する場所の注釈で述べる。篩付きの型を明示したいときや、候補の結合がその型を選ばないときに使う。検査器は合流の結果ではなく、右辺の各枝を注釈の型に対して検査する。
 
 ```benitoite check
-function pickOne(c: Boolean) -> Integer{v | 0 < v}
-  bind y: Integer{v | 0 < v} <- if c then 1 else 2 end if
+function pickOne(c: Boolean) -> refinement(v: Integer) where 0 < v
+  bind y: refinement(v: Integer) where 0 < v <- if c then 1 else 2 end if
   return y
 end function
 
@@ -1725,11 +1844,11 @@ end function
 より強い条件が要らないときは行き先を弱める。出どころの篩が行き先の弱い述語を含意すれば受理し、基の型への忘却も受理する。
 
 ```benitoite check
-function needNonNegative(n: Integer{v | 0 <= v}) -> Unit
+function needNonNegative(n: refinement(v: Integer) where 0 <= v) -> Unit
   ()
 end function
 
-function f(x: Integer{v | 0 < v}) -> Unit
+function f(x: refinement(v: Integer) where 0 < v) -> Unit
   needNonNegative(x)
 end function
 
@@ -1741,7 +1860,7 @@ end function
 要素の型だけから要素の篩は含意されない。そのため、ふつうの `List[Integer]` を正の要素が要求される戻り値として返すと拒否する。代わりに、要素ごとに `Refinement.check` で検査し、成功を集める。
 
 ```benitoite error
-function requirePositive(xs: List[Integer]) -> List[Integer{x | 0 < x}]
+function requirePositive(xs: List[Integer]) -> List[refinement(x: Integer) where 0 < x]
   return xs
 end function
 
@@ -1763,7 +1882,7 @@ error[E0474]: the refinement condition is not satisfied
 import Benitoite.Unofficial.IO.Console
 import Benitoite.Unofficial.Refinement
 
-type Positive = Integer{x | 0 < x}
+type Positive = refinement(x: Integer) where 0 < x
 
 function checkOne(n: Integer) -> Result[Positive, Refinement.CheckError]
   return Refinement.check(n)
@@ -1793,9 +1912,9 @@ end function
 E0475 は、判定の前に証明の探索が照会ごとの steps の予算を使い切ったことを意味する。4つの選言のパラメータの篩が一つの和へ流れる次の形は、既定の予算を使い切る。
 
 ```benitoite error
-function inherited(x1: Integer{v | v = 0 or v = 1}, x2: Integer{v | v = 0 or v = 2},
-                   x3: Integer{v | v = 0 or v = 3}, x4: Integer{v | v = 0 or v = 4},
-                   s: Integer{v | v = x1 + x2 + x3 + x4}) -> Integer{v | v <= 10}
+function inherited(x1: refinement(v: Integer) where v = 0 or v = 1, x2: refinement(v: Integer) where v = 0 or v = 2,
+                   x3: refinement(v: Integer) where v = 0 or v = 3, x4: refinement(v: Integer) where v = 0 or v = 4,
+                   s: refinement(v: Integer) where v = x1 + x2 + x3 + x4) -> refinement(v: Integer) where v <= 10
   return s
 end function
 
@@ -1814,9 +1933,9 @@ error[E0475]: the refinement condition could not be decided within the proof ste
 
 ```benitoite check
 @proofSteps(1000000)
-function inherited(x1: Integer{v | v = 0 or v = 1}, x2: Integer{v | v = 0 or v = 2},
-                   x3: Integer{v | v = 0 or v = 3}, x4: Integer{v | v = 0 or v = 4},
-                   s: Integer{v | v = x1 + x2 + x3 + x4}) -> Integer{v | v <= 10}
+function inherited(x1: refinement(v: Integer) where v = 0 or v = 1, x2: refinement(v: Integer) where v = 0 or v = 2,
+                   x3: refinement(v: Integer) where v = 0 or v = 3, x4: refinement(v: Integer) where v = 0 or v = 4,
+                   s: refinement(v: Integer) where v = x1 + x2 + x3 + x4) -> refinement(v: Integer) where v <= 10
   return s
 end function
 
@@ -3226,7 +3345,7 @@ OutOfRange(0, 10, 11)
 
 ### 検査済みの長さ・添字・非空リスト
 
-Benitoite.Unofficial.Range と Benitoite.Unofficial.NonEmptyList を明示的に取り込む。Range の包む型 CheckedLength[T] と CheckedIndex[T] は不透明であり、公開の検査関数と射影を使う。外部からの構築・更新・パターン・自動アクセサは E0340 となる。`NonEmptyList[T]` は包む型ではなく、篩型のリスト `List[T]{xs | 0 < List.length(xs)}` の公開の別名であるため、構成子もフィールドも持たない。不正な定数入力も通常の Result.Error を返す。
+Benitoite.Unofficial.Range と Benitoite.Unofficial.NonEmptyList を明示的に取り込む。Range の包む型 CheckedLength[T] と CheckedIndex[T] は不透明であり、公開の検査関数と射影を使う。外部からの構築・更新・パターン・自動アクセサは E0340 となる。`NonEmptyList[T]` は包む型ではなく、篩型のリスト `refinement(xs: List[T]) where 0 < List.length(xs)` の公開の別名であるため、構成子もフィールドも持たない。不正な定数入力も通常の Result.Error を返す。
 
 | 検査 | 成功値と射影（各射影の引数名は、Range の射影が checked、NonEmptyList の射影が value） | 失敗の優先順 |
 |---|---|---|

@@ -1,0 +1,83 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideSearchType",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 1,
+    "truncated": false
+  },
+  "results": [
+    {
+      "match": {
+        "kind": "instantiated",
+        "reordered": false,
+        "substitution": [
+          {
+            "type": "A",
+            "variable": "T"
+          },
+          {
+            "type": "A",
+            "variable": "U"
+          }
+        ]
+      },
+      "score": 1103806595072,
+      "signature": "public function first[T, U](a: T, b: U) -> T",
+      "symbol": {
+        "derivedFrom": null,
+        "doc": "Gives the first of a pair.",
+        "effects": [],
+        "file": "Lib/Kit.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 22,
+            "line": 51,
+            "offset": 1031
+          },
+          "file": "Lib/Kit.bnt",
+          "label": "",
+          "start": {
+            "column": 17,
+            "line": 51,
+            "offset": 1026
+          }
+        },
+        "module": "Lib.Kit",
+        "name": "first",
+        "opaque": false,
+        "position": "Lib/Kit.bnt:51:17",
+        "qualifiedName": "Lib.Kit.first",
+        "signature": "public function first[T, U](a: T, b: U) -> T",
+        "visibility": "public"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "function[A](A, A) -> A",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

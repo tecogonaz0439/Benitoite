@@ -1,0 +1,84 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [
+        "keep the parameter name; add `bind item <- value` at the start of the body of each implementation"
+      ],
+      "kind": "unrenamable",
+      "location": {
+        "end": {
+          "column": 23,
+          "line": 14,
+          "offset": 238
+        },
+        "file": "Lib/Fx.bnt",
+        "label": "",
+        "start": {
+          "column": 18,
+          "line": 14,
+          "offset": 233
+        }
+      },
+      "message": "`value` cannot be renamed because the implementations of a trait method follow the parameter names that the trait declares",
+      "position": "Lib/Fx.bnt:14:18",
+      "reason": "traitParameter",
+      "related": [],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "Lib/Fx.bnt:14:18",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Fx.bnt",
+      "kind": "local",
+      "location": {
+        "end": {
+          "column": 23,
+          "line": 14,
+          "offset": 238
+        },
+        "file": "Lib/Fx.bnt",
+        "label": "",
+        "start": {
+          "column": 18,
+          "line": 14,
+          "offset": 233
+        }
+      },
+      "module": null,
+      "name": "value",
+      "opaque": false,
+      "position": "Lib/Fx.bnt:14:18",
+      "qualifiedName": "value",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

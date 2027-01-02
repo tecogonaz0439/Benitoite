@@ -79,10 +79,10 @@ Benitoite の主な変更はすべてこのファイルに記録する。版は[
 ### 篩型を付けた標準のシグネチャと検査
 
 - 長さと大きさの結果を標準の関数に持たせ、呼び出し側が事実として使えるようにする。対象は `List.length`、`isEmpty`、`prepend`、`append`、`concatenate`、`reverse`、`map`、`filter`、`Map` と `Set` の `fromList`、`toList`、`set`/`add`、`remove`、`size`、`keys`、`values`、`union`、`intersection`、`difference`、`map`、`filter`、`Bytes.fromList`、`toList`、`length`、`String.byteLength`、`characterCount`、`fromCharacters` である。`List.head` と `List.tail` の結果は、空でないリストが `Some` を返し、tail が一要素短いことも記録する。
-- `Range.CheckedInteger`、`CheckedLength`、`CheckedIndex` はフィールドの条件を保持し、九つの Range の射影は検査したフィールドに結び付いた結果を返す。これらの射影は篩型の中に書ける。例えば `Integer{v | Range.minimum(c) <= v}` である。
+- `Range.CheckedInteger`、`CheckedLength`、`CheckedIndex` はフィールドの条件を保持し、九つの Range の射影は検査したフィールドに結び付いた結果を返す。これらの射影は篩型の中に書ける。例えば `refinement(v: Integer) where Range.minimum(c) <= v` である。
 - `List.at(xs, i)` と `Range.getFrom(checked, ys)` を加える。検査器が添字の範囲内への所属か、リストが検査済みの長さを持つことを証明できるときは、`Option` を付けずに要素を返す。
 - `Float.isFinite`、`isInfinite`、`isPositiveInfinity`、`isNegativeInfinity`、`isPositiveZero`、`isNegativeZero`、`Float32` では `isInfinite` を除く同じ関数、`String.charactersIn`、`Scope.pathMatches`、`Scope.hostMatches` を加える。局所の値かリテラルへの直接の呼び出しで、`charactersIn` には文字の境界のリテラル、`pathMatches` と `hostMatches` には絶対パターンのリテラルを渡すと、分類か所属を真の分岐の事実として与える。
-- `NonEmptyList[T]` は不透明なレコードではなく、`List[T]{xs | 0 < List.length(xs)}` の公開の別名になった。長さが正であることを証明したリストはそのまま使え、`fromList` は同じリストを返す。等値、キーの順序、`Trait.Show`（例えば `[3, 4]`）、Assert の失敗の出力、変性は List のもの（共変）になり、内部の `first`/`rest` フィールド名はなくなった。`NonEmptyList.map` は同じ長さの空でないリストを返す。
+- `NonEmptyList[T]` は不透明なレコードではなく、`refinement(xs: List[T]) where 0 < List.length(xs)` の公開の別名になった。長さが正であることを証明したリストはそのまま使え、`fromList` は同じリストを返す。等値、キーの順序、`Trait.Show`（例えば `[3, 4]`）、Assert の失敗の出力、変性は List のもの（共変）になり、内部の `first`/`rest` フィールド名はなくなった。`NonEmptyList.map` は同じ長さの空でないリストを返す。
 - `Property.listOfLength`、`Property.stringOfLength`、`Property.refineShrinker` を加え、`Property.integer` に境界内の値の生成器を与える。
 - `if` と `else if` の真の分岐で、`and` の両方のオペランドの事実を使う。戻り値と注釈付きの束縛の位置で、篩型にした期待する型を `if` と `match` の分岐へ渡す。呼び出しの引数で、値のリストのリテラルを値として扱う。依存する呼び出しのシグネチャを具体化するときは、値の引数の元の値を保つ。
 - 反変のパラメータと共変の結果を持つ対応する高階の契約、および共変のコレクションの位置と境界付きの範囲のパラメータを通した対応する篩型を受け付ける。関数のパラメータの名前と順序、失敗型の不変性、マップのキー・集合の要素・参照などの不変の位置は、引き続き受け入れを制約する。広い範囲の値は、注釈を付けても狭い値にはならない。

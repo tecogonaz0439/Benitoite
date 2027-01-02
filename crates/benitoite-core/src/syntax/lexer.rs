@@ -977,6 +977,7 @@ pub fn keyword(word: &str) -> Option<TokenKind> {
         "or" => TokenKind::KwOr,
         "public" => TokenKind::KwPublic,
         "record" => TokenKind::KwRecord,
+        "refinement" => TokenKind::KwRefinement,
         "resume" => TokenKind::KwResume,
         "return" => TokenKind::KwReturn,
         "shadow" => TokenKind::KwShadow,
@@ -989,6 +990,150 @@ pub fn keyword(word: &str) -> Option<TokenKind> {
         "with" => TokenKind::KwWith,
         _ => return None,
     })
+}
+
+/// 予約語の字句 `keyword` を、`expected` の種類の名前を求める位置で名前として受け付けるか。
+/// `record` だけが小文字の名前を求める位置で名前になる（設計書 01-01「Keywords」）。構文解析器と
+/// 名前の変更の新しい名前の判定（[`check_name`]）が同じ決まりを使う。
+pub fn keyword_is_name(keyword: TokenKind, expected: TokenKind) -> bool {
+    keyword == TokenKind::KwRecord && expected == TokenKind::LowerIdent
+}
+
+/// 名前を書く位置の種類（新しい名前の判定に使う）。
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum NamePlace {
+    /// 小文字の名前（引数・ラベル・束縛・関数・定数・メソッド・操作）
+    Lower,
+    /// レコードの欄の名前。引数のラベルの並びの位置で `(record: ...)` を欄の並びとして読むので、
+    /// `record` を使えない
+    Field,
+    /// 大文字の名前（型・構成子・型クラス・エフェクト・モジュールの別名・型パラメータ）
+    Upper,
+}
+
+/// 名前として使えない理由。
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub enum NameProblem {
+    /// 識別子の字句でない（空、ASCII の英字・数字・`_` の外の文字、数字で始まる、`_` だけ）
+    NotIdentifier,
+    /// 大文字と小文字の決まりに合わない
+    WrongCase,
+    /// 予約語
+    Keyword(&'static str),
+}
+
+/// `word` を `place` の名前として書けるかを、字句解析と構文解析器の決まりで判定する
+/// （設計書 01-01「Identifiers」「Keywords」）。
+pub fn check_name(word: &str, place: NamePlace) -> Result<(), NameProblem> {
+    let bytes = word.as_bytes();
+    let Some(first) = bytes.first() else {
+        return Err(NameProblem::NotIdentifier);
+    };
+    if !matches!(first, b'a'..=b'z' | b'A'..=b'Z' | b'_')
+        || !bytes.iter().copied().all(is_ident_byte)
+        || word == "_"
+    {
+        return Err(NameProblem::NotIdentifier);
+    }
+    if let Some(kind) = keyword(word) {
+        let expected = match place {
+            NamePlace::Lower => TokenKind::LowerIdent,
+            NamePlace::Field | NamePlace::Upper => TokenKind::UpperIdent,
+        };
+        if !keyword_is_name(kind, expected) {
+            return Err(NameProblem::Keyword(keyword_text(kind).unwrap_or_default()));
+        }
+        return Ok(());
+    }
+    let upper = first.is_ascii_uppercase();
+    match (place, upper) {
+        (NamePlace::Upper, true) | (NamePlace::Lower | NamePlace::Field, false) => Ok(()),
+        (NamePlace::Upper, false) | (NamePlace::Lower | NamePlace::Field, true) => {
+            Err(NameProblem::WrongCase)
+        }
+    }
+}
+
+/// 予約語の字句の字面。予約語でない字句は `None`（[`keyword`] の逆）。
+pub fn keyword_text(kind: TokenKind) -> Option<&'static str> {
+    match kind {
+        TokenKind::KwAnd => Some("and"),
+        TokenKind::KwBind => Some("bind"),
+        TokenKind::KwCase => Some("case"),
+        TokenKind::KwConst => Some("const"),
+        TokenKind::KwData => Some("data"),
+        TokenKind::KwDie => Some("die"),
+        TokenKind::KwDiv => Some("div"),
+        TokenKind::KwDo => Some("do"),
+        TokenKind::KwEffect => Some("effect"),
+        TokenKind::KwElse => Some("else"),
+        TokenKind::KwEnd => Some("end"),
+        TokenKind::KwFalse => Some("false"),
+        TokenKind::KwFunction => Some("function"),
+        TokenKind::KwHandle => Some("handle"),
+        TokenKind::KwIf => Some("if"),
+        TokenKind::KwImplement => Some("implement"),
+        TokenKind::KwImport => Some("import"),
+        TokenKind::KwLambda => Some("lambda"),
+        TokenKind::KwBlock => Some("block"),
+        TokenKind::KwLazy => Some("lazy"),
+        TokenKind::KwMatch => Some("match"),
+        TokenKind::KwMod => Some("mod"),
+        TokenKind::KwNot => Some("not"),
+        TokenKind::KwOr => Some("or"),
+        TokenKind::KwPublic => Some("public"),
+        TokenKind::KwRecord => Some("record"),
+        TokenKind::KwRefinement => Some("refinement"),
+        TokenKind::KwResume => Some("resume"),
+        TokenKind::KwReturn => Some("return"),
+        TokenKind::KwShadow => Some("shadow"),
+        TokenKind::KwThen => Some("then"),
+        TokenKind::KwTrait => Some("trait"),
+        TokenKind::KwTrue => Some("true"),
+        TokenKind::KwTry => Some("try"),
+        TokenKind::KwType => Some("type"),
+        TokenKind::KwUses => Some("uses"),
+        TokenKind::KwWith => Some("with"),
+        TokenKind::LowerIdent
+        | TokenKind::UpperIdent
+        | TokenKind::IntLit
+        | TokenKind::FloatLit
+        | TokenKind::DecimalLit
+        | TokenKind::StringLit
+        | TokenKind::StrStart
+        | TokenKind::StrMid
+        | TokenKind::StrEnd
+        | TokenKind::CharLit
+        | TokenKind::Plus
+        | TokenKind::Minus
+        | TokenKind::Star
+        | TokenKind::Slash
+        | TokenKind::Eq
+        | TokenKind::NotEq
+        | TokenKind::Lt
+        | TokenKind::Le
+        | TokenKind::Gt
+        | TokenKind::Ge
+        | TokenKind::PipeGt
+        | TokenKind::Arrow
+        | TokenKind::LeftArrow
+        | TokenKind::Colon
+        | TokenKind::Comma
+        | TokenKind::Dot
+        | TokenKind::DotDot
+        | TokenKind::Amp
+        | TokenKind::At
+        | TokenKind::LParen
+        | TokenKind::RParen
+        | TokenKind::LBracket
+        | TokenKind::RBracket
+        | TokenKind::Underscore
+        | TokenKind::LineBreak
+        | TokenKind::Newline
+        | TokenKind::Error
+        | TokenKind::BadSymbol
+        | TokenKind::Eof => None,
+    }
 }
 
 // ---- 数値の塊の分類 ----

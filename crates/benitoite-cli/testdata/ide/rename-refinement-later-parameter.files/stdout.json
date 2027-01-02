@@ -1,0 +1,90 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideRename",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "edits": [
+        {
+          "after": "bound",
+          "before": "limit",
+          "end": 20,
+          "start": 15
+        },
+        {
+          "after": "bound",
+          "before": "limit",
+          "end": 73,
+          "start": 68
+        },
+        {
+          "after": "bound",
+          "before": "limit",
+          "end": 158,
+          "start": 153
+        }
+      ],
+      "file": "main.bnt",
+      "newSourceSha256": "2a184c6a601335cd54df55d372c90a5ff7b97e9e487d444a3b8fd18bcfbbf80f",
+      "sourceSha256": "a8c6c6cf830911b9a9d739fc715b3a28adfa877c78f08dff4199b03ec2b41286"
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": {
+    "applied": false,
+    "previewId": "sha256:877ead25aa68df41517776ded6a7e094b38facb9a0f2bf362486f322369ce0cf",
+    "publicRenamed": false,
+    "untouchedMentions": [],
+    "verification": {
+      "postCheck": "ok",
+      "preCheck": "ok",
+      "referencesPreserved": "ok"
+    }
+  },
+  "target": {
+    "input": "main.bnt:1:16",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "main.bnt",
+      "kind": "local",
+      "location": {
+        "end": {
+          "column": 21,
+          "line": 1,
+          "offset": 20
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 16,
+          "line": 1,
+          "offset": 15
+        }
+      },
+      "module": null,
+      "name": "limit",
+      "opaque": false,
+      "position": "main.bnt:1:16",
+      "qualifiedName": "limit",
+      "signature": null,
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}

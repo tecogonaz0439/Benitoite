@@ -2,7 +2,7 @@ function bindBoolean(p: String, t: String) -> Unit
   bind ok <- String.isPattern(p)
   if ok then
     if String.matches(text: t, pattern: p) then
-      bind s: String{x | String.matches(text: x, pattern: p)} <- t
+      bind s: refinement(x: String) where String.matches(text: x, pattern: p) <- t
       ()
     else ()
     end if
@@ -15,7 +15,7 @@ function bindAlias(p: String, t: String) -> Unit
   if String.isPattern(p) then
     bind q <- p
     if String.matches(text: t, pattern: q) then
-      bind s: String{x | String.matches(text: x, pattern: q)} <- t
+      bind s: refinement(x: String) where String.matches(text: x, pattern: q) <- t
       ()
     else ()
     end if
@@ -26,9 +26,9 @@ end function
 
 function bindAnnotated(p: String, t: String) -> Unit
   if String.isPattern(p) then
-    bind q: String{v | String.isPattern(v)} <- p
+    bind q: refinement(v: String) where String.isPattern(v) <- p
     if String.matches(text: t, pattern: q) then
-      bind s: String{x | String.matches(text: x, pattern: q)} <- t
+      bind s: refinement(x: String) where String.matches(text: x, pattern: q) <- t
       ()
     else ()
     end if
@@ -41,7 +41,7 @@ function guard(p: String, t: String, n: Integer) -> Unit
   match n with
     case k if String.isPattern(p) ->
       if String.matches(text: t, pattern: p) then
-        bind s: String{x | String.matches(text: x, pattern: p)} <- t
+        bind s: refinement(x: String) where String.matches(text: x, pattern: p) <- t
         ()
       else ()
       end if
@@ -49,11 +49,11 @@ function guard(p: String, t: String, n: Integer) -> Unit
   end match
 end function
 
-function listElement(ps: List[String{v | String.isPattern(v)}], t: String) -> Unit
+function listElement(ps: List[refinement(v: String) where String.isPattern(v)], t: String) -> Unit
   match ps with
     case [p, ..rest] ->
       if String.matches(text: t, pattern: p) then
-        bind s: String{x | String.matches(text: x, pattern: p)} <- t
+        bind s: refinement(x: String) where String.matches(text: x, pattern: p) <- t
         ()
       else ()
       end if
@@ -64,7 +64,7 @@ end function
 function tryParse(a: String, t: String) -> Result[Unit, String.PatternError]
   bind p <- try String.parsePattern(a)
   if String.matches(text: t, pattern: p) then
-    bind s: String{x | String.matches(text: x, pattern: p)} <- t
+    bind s: refinement(x: String) where String.matches(text: x, pattern: p) <- t
     ()
   else ()
   end if

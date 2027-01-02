@@ -693,7 +693,7 @@ fn refined_values_follow_lean_type_adapter() {
     // 同じ本体を篩の有無だけで比べる。区間の結果は篩の述語に依存しない。
     // 六幅の整数の戻り値は公開の `returned`（Integer64 の成分）に現れないので、
     // 六幅の対応は上の `IntKind::of_type` の直接の比較で確かめる。
-    let source = "function refined_param(n: Integer{v | 7 = v}) -> Integer\n return n\nend function\nfunction plain_param(n: Integer) -> Integer\n return n\nend function\nfunction refined_literal() -> Integer{v | 7 = v}\n return 7\nend function\nfunction plain_literal() -> Integer\n return 7\nend function\nfunction refined_neg(n: Integer{v | 0 < v}) -> Integer\n return -n\nend function\nfunction plain_neg(n: Integer) -> Integer\n return -n\nend function\nfunction main() -> Unit\n ()\nend function";
+    let source = "function refined_param(n: refinement(v: Integer) where 7 = v) -> Integer\n return n\nend function\nfunction plain_param(n: Integer) -> Integer\n return n\nend function\nfunction refined_literal() -> refinement(v: Integer) where 7 = v\n return 7\nend function\nfunction plain_literal() -> Integer\n return 7\nend function\nfunction refined_neg(n: refinement(v: Integer) where 0 < v) -> Integer\n return -n\nend function\nfunction plain_neg(n: Integer) -> Integer\n return -n\nend function\nfunction main() -> Unit\n ()\nend function";
     let (_, _, output, diagnostics) = check_files(&[("main.bnt", source)], false);
     assert!(
         diagnostics.iter().all(|diagnostic| !diagnostic.is_error()),
@@ -730,7 +730,7 @@ fn refined_values_follow_lean_type_adapter() {
     // 区間で `m` が 7 と分かっても、篩の義務は受理しない。ただし定数の除算の
     // `14 div 2` には商の関係が付くので、`refined_div` はその関係で受理され、
     // 区間の結果を狭めない `refined_result` だけが E0474 のままである。
-    let rejected = "function refined_div(n: Integer) -> Integer{v | 7 = v}\n bind m <- 14 div 2\n return m\nend function\nfunction refined_result(n: Integer) -> Integer{v | 7 = v}\n return n\nend function\nfunction main() -> Unit\n ()\nend function";
+    let rejected = "function refined_div(n: Integer) -> refinement(v: Integer) where 7 = v\n bind m <- 14 div 2\n return m\nend function\nfunction refined_result(n: Integer) -> refinement(v: Integer) where 7 = v\n return n\nend function\nfunction main() -> Unit\n ()\nend function";
     let (_, _, _, diagnostics) = check_files(&[("main.bnt", rejected)], false);
     let codes: Vec<_> = diagnostics
         .iter()

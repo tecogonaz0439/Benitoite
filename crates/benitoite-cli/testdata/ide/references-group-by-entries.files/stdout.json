@@ -1,0 +1,265 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideReferences",
+  "messages": [],
+  "page": {
+    "limit": 100,
+    "offset": 0,
+    "total": 4,
+    "truncated": false
+  },
+  "results": [
+    {
+      "count": 1,
+      "enclosing": "Lib.Geo.Area[Sq].area",
+      "file": "Lib/Geo.bnt",
+      "inTest": false,
+      "references": [
+        {
+          "enclosing": "Lib.Geo.Area[Sq].area",
+          "entries": [
+            "main.bnt",
+            "tools/x.bnt",
+            null
+          ],
+          "inTest": false,
+          "location": {
+            "end": {
+              "column": 26,
+              "line": 16,
+              "offset": 247
+            },
+            "file": "Lib/Geo.bnt",
+            "label": "",
+            "start": {
+              "column": 21,
+              "line": 16,
+              "offset": 242
+            }
+          },
+          "position": "Lib/Geo.bnt:16:21",
+          "role": "call"
+        }
+      ]
+    },
+    {
+      "count": 1,
+      "enclosing": "Lib.Geo.Area[Tri].area",
+      "file": "Lib/Geo.bnt",
+      "inTest": false,
+      "references": [
+        {
+          "enclosing": "Lib.Geo.Area[Tri].area",
+          "entries": [
+            "main.bnt",
+            "tools/x.bnt",
+            null
+          ],
+          "inTest": false,
+          "location": {
+            "end": {
+              "column": 27,
+              "line": 24,
+              "offset": 407
+            },
+            "file": "Lib/Geo.bnt",
+            "label": "",
+            "start": {
+              "column": 22,
+              "line": 24,
+              "offset": 402
+            }
+          },
+          "position": "Lib/Geo.bnt:24:22",
+          "role": "call"
+        }
+      ]
+    },
+    {
+      "count": 4,
+      "enclosing": "main",
+      "file": "main.bnt",
+      "inTest": false,
+      "references": [
+        {
+          "enclosing": "main",
+          "entries": [
+            "main.bnt"
+          ],
+          "inTest": false,
+          "location": {
+            "end": {
+              "column": 22,
+              "line": 4,
+              "offset": 61
+            },
+            "file": "main.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 4,
+              "offset": 56
+            }
+          },
+          "position": "main.bnt:4:17",
+          "role": "call"
+        },
+        {
+          "enclosing": "main",
+          "entries": [
+            "main.bnt"
+          ],
+          "inTest": false,
+          "location": {
+            "end": {
+              "column": 27,
+              "line": 5,
+              "offset": 94
+            },
+            "file": "main.bnt",
+            "label": "",
+            "start": {
+              "column": 22,
+              "line": 5,
+              "offset": 89
+            }
+          },
+          "position": "main.bnt:5:22",
+          "role": "call"
+        },
+        {
+          "enclosing": "main",
+          "entries": [
+            "main.bnt"
+          ],
+          "inTest": false,
+          "location": {
+            "end": {
+              "column": 22,
+              "line": 6,
+              "offset": 116
+            },
+            "file": "main.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 6,
+              "offset": 111
+            }
+          },
+          "position": "main.bnt:6:17",
+          "role": "call"
+        },
+        {
+          "enclosing": "main",
+          "entries": [
+            "main.bnt"
+          ],
+          "inTest": false,
+          "location": {
+            "end": {
+              "column": 24,
+              "line": 10,
+              "offset": 217
+            },
+            "file": "main.bnt",
+            "label": "",
+            "start": {
+              "column": 19,
+              "line": 10,
+              "offset": 212
+            }
+          },
+          "position": "main.bnt:10:19",
+          "role": "call"
+        }
+      ]
+    },
+    {
+      "count": 1,
+      "enclosing": "main",
+      "file": "tools/x.bnt",
+      "inTest": false,
+      "references": [
+        {
+          "enclosing": "main",
+          "entries": [
+            "tools/x.bnt"
+          ],
+          "inTest": false,
+          "location": {
+            "end": {
+              "column": 22,
+              "line": 4,
+              "offset": 61
+            },
+            "file": "tools/x.bnt",
+            "label": "",
+            "start": {
+              "column": 17,
+              "line": 4,
+              "offset": 56
+            }
+          },
+          "position": "tools/x.bnt:4:17",
+          "role": "call"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "Lib.Geo.twice",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": "Doubles a number.",
+      "effects": [],
+      "file": "Lib/Geo.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 22,
+          "line": 30,
+          "offset": 501
+        },
+        "file": "Lib/Geo.bnt",
+        "label": "",
+        "start": {
+          "column": 17,
+          "line": 30,
+          "offset": 496
+        }
+      },
+      "module": "Lib.Geo",
+      "name": "twice",
+      "opaque": false,
+      "position": "Lib/Geo.bnt:30:17",
+      "qualifiedName": "Lib.Geo.twice",
+      "signature": "public function twice(n: Integer) -> Integer",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": "tools/x.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 3,
+    "root": ".",
+    "skipped": []
+  }
+}

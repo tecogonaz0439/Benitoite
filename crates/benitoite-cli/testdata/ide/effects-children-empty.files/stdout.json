@@ -1,0 +1,327 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideEffects",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declared": {
+        "bounds": [
+          {
+            "name": "Console.Write",
+            "scope": {
+              "kind": "all"
+            }
+          }
+        ],
+        "expanded": [
+          "Console.Write",
+          "Lib.Fx.Tick"
+        ],
+        "fileUses": []
+      },
+      "effects": [
+        {
+          "effect": "Console.Write",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": null,
+                "effects": [
+                  "Console.Write"
+                ],
+                "file": "main.bnt",
+                "kind": "function",
+                "location": {
+                  "end": {
+                    "column": 15,
+                    "line": 37,
+                    "offset": 787
+                  },
+                  "file": "main.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 10,
+                    "line": 37,
+                    "offset": 782
+                  }
+                },
+                "module": null,
+                "name": "noisy",
+                "opaque": false,
+                "position": "main.bnt:37:10",
+                "qualifiedName": "noisy",
+                "signature": "function noisy() -> Unit uses Console.Write",
+                "visibility": "private"
+              },
+              "children": [],
+              "handledBy": null,
+              "kind": "call",
+              "location": {
+                "end": {
+                  "column": 10,
+                  "line": 41,
+                  "offset": 894
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 3,
+                  "line": 41,
+                  "offset": 887
+                }
+              },
+              "position": "main.bnt:41:3"
+            },
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": "Handles every tick but declares one.",
+                "effects": [
+                  "Console.Write",
+                  "Lib.Fx.Tick"
+                ],
+                "file": "Lib/Fx.bnt",
+                "kind": "function",
+                "location": {
+                  "end": {
+                    "column": 24,
+                    "line": 24,
+                    "offset": 494
+                  },
+                  "file": "Lib/Fx.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 17,
+                    "line": 24,
+                    "offset": 487
+                  }
+                },
+                "module": "Lib.Fx",
+                "name": "partial",
+                "opaque": false,
+                "position": "Lib/Fx.bnt:24:17",
+                "qualifiedName": "Lib.Fx.partial",
+                "signature": "public function partial() -> Unit uses Tick, Console.Write",
+                "visibility": "public"
+              },
+              "children": [
+                {
+                  "callee": {
+                    "derivedFrom": null,
+                    "doc": "Writes `text` and a line feed to standard output.",
+                    "effects": [
+                      "Console.Write"
+                    ],
+                    "file": "Benitoite/IO/Console.bnt",
+                    "kind": "operation",
+                    "location": {
+                      "end": {
+                        "column": 21,
+                        "line": 8,
+                        "offset": 284
+                      },
+                      "file": "Benitoite/IO/Console.bnt",
+                      "label": "",
+                      "start": {
+                        "column": 12,
+                        "line": 8,
+                        "offset": 275
+                      }
+                    },
+                    "module": "Benitoite.Unofficial.IO.Console",
+                    "name": "writeLine",
+                    "opaque": false,
+                    "position": "Benitoite/IO/Console.bnt:8:12",
+                    "qualifiedName": "Benitoite.Unofficial.IO.Console.writeLine",
+                    "signature": "function writeLine(text: String) -> Unit",
+                    "visibility": "public"
+                  },
+                  "children": null,
+                  "handledBy": null,
+                  "kind": "operation",
+                  "location": {
+                    "end": {
+                      "column": 25,
+                      "line": 28,
+                      "offset": 617
+                    },
+                    "file": "Lib/Fx.bnt",
+                    "label": "",
+                    "start": {
+                      "column": 3,
+                      "line": 28,
+                      "offset": 595
+                    }
+                  },
+                  "position": "Lib/Fx.bnt:28:3"
+                }
+              ],
+              "handledBy": null,
+              "kind": "call",
+              "location": {
+                "end": {
+                  "column": 15,
+                  "line": 42,
+                  "offset": 909
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 3,
+                  "line": 42,
+                  "offset": 897
+                }
+              },
+              "position": "main.bnt:42:3"
+            }
+          ]
+        },
+        {
+          "effect": "Lib.Fx.Tick",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": "Handles every tick but declares one.",
+                "effects": [
+                  "Console.Write",
+                  "Lib.Fx.Tick"
+                ],
+                "file": "Lib/Fx.bnt",
+                "kind": "function",
+                "location": {
+                  "end": {
+                    "column": 24,
+                    "line": 24,
+                    "offset": 494
+                  },
+                  "file": "Lib/Fx.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 17,
+                    "line": 24,
+                    "offset": 487
+                  }
+                },
+                "module": "Lib.Fx",
+                "name": "partial",
+                "opaque": false,
+                "position": "Lib/Fx.bnt:24:17",
+                "qualifiedName": "Lib.Fx.partial",
+                "signature": "public function partial() -> Unit uses Tick, Console.Write",
+                "visibility": "public"
+              },
+              "children": [],
+              "handledBy": null,
+              "kind": "call",
+              "location": {
+                "end": {
+                  "column": 15,
+                  "line": 42,
+                  "offset": 909
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 3,
+                  "line": 42,
+                  "offset": 897
+                }
+              },
+              "position": "main.bnt:42:3"
+            }
+          ]
+        }
+      ],
+      "symbol": {
+        "derivedFrom": null,
+        "doc": null,
+        "effects": [
+          "Console.Write",
+          "Lib.Fx.Tick"
+        ],
+        "file": "main.bnt",
+        "kind": "function",
+        "location": {
+          "end": {
+            "column": 16,
+            "line": 40,
+            "offset": 846
+          },
+          "file": "main.bnt",
+          "label": "",
+          "start": {
+            "column": 10,
+            "line": 40,
+            "offset": 840
+          }
+        },
+        "module": null,
+        "name": "caller",
+        "opaque": false,
+        "position": "main.bnt:40:10",
+        "qualifiedName": "caller",
+        "signature": "function caller() -> Unit uses Console.Write, Fx.Tick",
+        "visibility": "private"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "caller",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": [
+        "Console.Write",
+        "Lib.Fx.Tick"
+      ],
+      "file": "main.bnt",
+      "kind": "function",
+      "location": {
+        "end": {
+          "column": 16,
+          "line": 40,
+          "offset": 846
+        },
+        "file": "main.bnt",
+        "label": "",
+        "start": {
+          "column": 10,
+          "line": 40,
+          "offset": 840
+        }
+      },
+      "module": null,
+      "name": "caller",
+      "opaque": false,
+      "position": "main.bnt:40:10",
+      "qualifiedName": "caller",
+      "signature": "function caller() -> Unit uses Console.Write, Fx.Tick",
+      "visibility": "private"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      },
+      {
+        "path": null,
+        "stage": "checked"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

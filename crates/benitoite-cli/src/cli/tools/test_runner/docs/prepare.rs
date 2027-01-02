@@ -9,9 +9,9 @@ use benitoite_core::modules::settings::ConfigSnapshot;
 use benitoite_core::syntax::{lexer, newline, parser};
 
 pub(super) fn prepare_examples(
+    stack: &pipeline::stage::StageStack<'_>,
     entry: &EntrySpec,
-    ordinary: &mut CheckResult,
-    config_snapshot: Option<&ConfigSnapshot>,
+    (ordinary, config_snapshot): (&mut CheckResult, Option<&ConfigSnapshot>),
     check: &TestCheck,
     prepare_mode: PrepareMode<'_>,
     mut run_input: Option<&mut EntryInput<'_>>,
@@ -107,7 +107,8 @@ pub(super) fn prepare_examples(
         let mut request = check.request(false);
         request.options.require_main = require_main;
         request.clock = clock;
-        let (mut checked, details) = pipeline::check_with_details(
+        let (mut checked, details) = pipeline::stage::check_with_details(
+            stack,
             &input.entry,
             &input,
             request,
@@ -243,6 +244,7 @@ pub(super) fn prepare_examples(
                     &checked,
                     run_input.as_deref_mut(),
                     super::super::CompileChecks {
+                        stack,
                         allowed,
                         preflight: preflight.map(|_| &details.proof_step_aliases),
                         clock,

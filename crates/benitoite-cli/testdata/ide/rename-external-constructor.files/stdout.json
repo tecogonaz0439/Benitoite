@@ -1,0 +1,152 @@
+{
+  "complete": false,
+  "diagnostics": [
+    {
+      "code": "E1001",
+      "helps": [],
+      "kind": "check",
+      "message": "cannot read the component `wasm/x.wasm`",
+      "notes": [
+        "no such file"
+      ],
+      "primary": {
+        "end": {
+          "column": 32,
+          "line": 20,
+          "offset": 239
+        },
+        "file": "Lib/Native.bnt",
+        "label": "",
+        "start": {
+          "column": 19,
+          "line": 20,
+          "offset": 226
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    },
+    {
+      "code": "E1001",
+      "helps": [],
+      "kind": "check",
+      "message": "cannot read the component `wasm/x.wasm`",
+      "notes": [
+        "no such file"
+      ],
+      "primary": {
+        "end": {
+          "column": 32,
+          "line": 23,
+          "offset": 324
+        },
+        "file": "Lib/Native.bnt",
+        "label": "",
+        "start": {
+          "column": 19,
+          "line": 23,
+          "offset": 311
+        }
+      },
+      "secondary": [],
+      "severity": "error"
+    }
+  ],
+  "kind": "ideRename",
+  "messages": [
+    {
+      "help": [],
+      "kind": "unrenamable",
+      "location": {
+        "end": {
+          "column": 7,
+          "line": 12,
+          "offset": 141
+        },
+        "file": "Lib/Native.bnt",
+        "label": "",
+        "start": {
+          "column": 3,
+          "line": 12,
+          "offset": 137
+        }
+      },
+      "message": "`Fast` cannot be renamed because its type reaches an external function, whose field and constructor names are matched with the component",
+      "position": "Lib/Native.bnt:12:3",
+      "reason": "external",
+      "related": [
+        {
+          "label": "the external function",
+          "location": {
+            "end": {
+              "column": 20,
+              "line": 24,
+              "offset": 352
+            },
+            "file": "Lib/Native.bnt",
+            "label": "the external function",
+            "start": {
+              "column": 17,
+              "line": 24,
+              "offset": 349
+            }
+          },
+          "position": "Lib/Native.bnt:24:17"
+        }
+      ],
+      "severity": "error"
+    }
+  ],
+  "page": null,
+  "results": [],
+  "schemaVersion": 1,
+  "stage": "typecheck",
+  "status": "queryError",
+  "summary": null,
+  "target": {
+    "input": "Lib.Native.Mode.Fast",
+    "symbol": {
+      "derivedFrom": null,
+      "doc": null,
+      "effects": null,
+      "file": "Lib/Native.bnt",
+      "kind": "constructor",
+      "location": {
+        "end": {
+          "column": 7,
+          "line": 12,
+          "offset": 141
+        },
+        "file": "Lib/Native.bnt",
+        "label": "",
+        "start": {
+          "column": 3,
+          "line": 12,
+          "offset": 137
+        }
+      },
+      "module": "Lib.Native",
+      "name": "Fast",
+      "opaque": false,
+      "position": "Lib/Native.bnt:12:3",
+      "qualifiedName": "Lib.Native.Mode.Fast",
+      "signature": "Fast",
+      "visibility": "public"
+    }
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "typecheck"
+      },
+      {
+        "path": null,
+        "stage": "typecheck"
+      }
+    ],
+    "files": 2,
+    "root": ".",
+    "skipped": []
+  }
+}

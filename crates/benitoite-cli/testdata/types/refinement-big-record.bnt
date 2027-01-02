@@ -9,39 +9,39 @@ record Big
   f7: Integer
 end record
 
-function get0(b: Big) -> Integer{r | r = Big.f0(b)}
+function get0(b: Big) -> refinement(r: Integer) where r = Big.f0(b)
   return Big.f0(b)
 end function
 
-function get1(b: Big) -> Integer{r | r = Big.f1(b)}
+function get1(b: Big) -> refinement(r: Integer) where r = Big.f1(b)
   return Big.f1(b)
 end function
 
-function get2(b: Big) -> Integer{r | r = Big.f2(b)}
+function get2(b: Big) -> refinement(r: Integer) where r = Big.f2(b)
   return Big.f2(b)
 end function
 
-function get3(b: Big) -> Integer{r | r = Big.f3(b)}
+function get3(b: Big) -> refinement(r: Integer) where r = Big.f3(b)
   return Big.f3(b)
 end function
 
-function get4(b: Big) -> Integer{r | r = Big.f4(b)}
+function get4(b: Big) -> refinement(r: Integer) where r = Big.f4(b)
   return Big.f4(b)
 end function
 
-function get5(b: Big) -> Integer{r | r = Big.f5(b)}
+function get5(b: Big) -> refinement(r: Integer) where r = Big.f5(b)
   return Big.f5(b)
 end function
 
-function get6(b: Big) -> Integer{r | r = Big.f6(b)}
+function get6(b: Big) -> refinement(r: Integer) where r = Big.f6(b)
   return Big.f6(b)
 end function
 
-function get7(b: Big) -> Integer{r | r = Big.f7(b)}
+function get7(b: Big) -> refinement(r: Integer) where r = Big.f7(b)
   return Big.f7(b)
 end function
 
-function many(b: Big) -> Integer{r | r = Big.f0(b) + Big.f7(b)}
+function many(b: Big) -> refinement(r: Integer) where r = Big.f0(b) + Big.f7(b)
   bind c <- b
   bind d <- c
   bind e <- d

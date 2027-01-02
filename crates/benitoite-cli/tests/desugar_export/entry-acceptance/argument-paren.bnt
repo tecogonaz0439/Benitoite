@@ -1,4 +1,4 @@
-function need(n: Integer, x: Integer{v | v < n}) -> Unit
+function need(n: Integer, x: refinement(v: Integer) where v < n) -> Unit
   ()
 end function
 function use(k: Integer) -> Unit

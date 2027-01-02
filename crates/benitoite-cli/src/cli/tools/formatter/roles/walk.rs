@@ -14,7 +14,9 @@ use benitoite_core::syntax::ast::{
     Module, Name, OpSig, Param, Pattern, RecordDecl, RecordExpr, ScopeArgKind, ScopeArgs, Stmt,
     TopDecl, TraitDecl, TypeExpr, TypeParamDecl, TypeParamKind, UnOp, WithExpr,
 };
-use benitoite_core::syntax::token::{Token, TokenKind, TokenValue};
+use benitoite_core::syntax::token::{Token, TokenKind};
+
+mod refinement;
 
 /// 行の最初の字句の段の決め方（06-03「Indentation」の規則 1〜3）。添字は字句の列の添字である。
 #[derive(Clone, Copy, Debug)]
@@ -184,14 +186,6 @@ impl<'a> Walker<'a> {
     /// 名前の字句の添字。
     fn name(&self, name: &Name) -> Option<usize> {
         self.at(name.span.start)
-    }
-
-    /// 字句が指定の `BadSymbol` の記号か。篩の `{`・`}` は字句解析器が `BadSymbol` として
-    /// 渡すので、字面で見分ける。
-    fn symbol(&self, index: usize, symbol: &str) -> bool {
-        self.tokens
-            .get(index)
-            .is_some_and(|token| matches!(&token.value, TokenValue::Symbol(text) if text == symbol))
     }
 
     /// 名前の並び（修飾した名前）の最後の段の字句の添字。
@@ -742,33 +736,9 @@ impl<'a> Walker<'a> {
                 }
                 self.ty(&t.inner);
             }
+            // 古い形 `基{束縛名 | 述語}` は構文の誤り（E0263）であり、整形器に届かない。
             TypeExpr::Refined(t) => {
-                self.ty(&t.base);
-                let Some(open) = self.last(t.base.span()).and_then(|last| self.next(last)) else {
-                    return;
-                };
-                if !self.symbol(open, "{") {
-                    return;
-                }
-                // `基{` と `{束縛名` は元の字面どおりに密着させる。
-                Self::mark(&mut self.tight_before, open);
-                if let Some(binder) = self.name(&t.binder) {
-                    Self::mark(&mut self.tight_before, binder);
-                }
-                self.element(t.pred.span(), Place::Deeper(open));
-                self.expr(&t.pred);
-                if let Some(close) = self.last(t.span)
-                    && self.symbol(close, "}")
-                {
-                    // `述語}` も密着させる。
-                    Self::mark(&mut self.tight_before, close);
-                    // 改行の判定は篩の `{` を `(` と同じ開きとして積み、中の改行を文の区切りにしない
-                    // （`syntax::newline`、02-03「Processing flow」の工程 2）。字下げ・空の行・コメントの段も
-                    // 丸括弧と同じにし、行の始めの `}` を `{` の行と同じ段に置く（06-03「Indentation」の表の
-                    // 丸括弧・角括弧の行、06-03「Blank lines」「Comments」）。
-                    self.closer(close, open);
-                    self.content(open, close);
-                }
+                self.keyword_refinement(t);
             }
             TypeExpr::Error(_) => {}
         }

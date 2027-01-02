@@ -1,0 +1,123 @@
+{
+  "complete": true,
+  "diagnostics": [],
+  "kind": "ideEffects",
+  "messages": [],
+  "page": null,
+  "results": [
+    {
+      "declared": {
+        "bounds": [
+          {
+            "name": "Console.Write",
+            "scope": {
+              "kind": "all"
+            }
+          }
+        ],
+        "expanded": [
+          "Console.Write"
+        ],
+        "fileUses": []
+      },
+      "effects": [
+        {
+          "effect": "Console.Write",
+          "escapes": true,
+          "origins": [
+            {
+              "callee": {
+                "derivedFrom": null,
+                "doc": null,
+                "effects": [
+                  "Console.Write"
+                ],
+                "file": "main.bnt",
+                "kind": "method",
+                "location": {
+                  "end": {
+                    "column": 17,
+                    "line": 4,
+                    "offset": 71
+                  },
+                  "file": "main.bnt",
+                  "label": "",
+                  "start": {
+                    "column": 12,
+                    "line": 4,
+                    "offset": 66
+                  }
+                },
+                "module": null,
+                "name": "speak",
+                "opaque": false,
+                "position": "main.bnt:4:12",
+                "qualifiedName": "Speak.speak",
+                "signature": "function speak(value: T) -> Unit uses Console.Write",
+                "visibility": "private"
+              },
+              "children": null,
+              "dictionary": {
+                "constraint": {
+                  "location": {
+                    "end": {
+                      "column": 27,
+                      "line": 57,
+                      "offset": 1627
+                    },
+                    "file": "main.bnt",
+                    "label": "",
+                    "start": {
+                      "column": 22,
+                      "line": 57,
+                      "offset": 1622
+                    }
+                  },
+                  "position": "main.bnt:57:22"
+                },
+                "source": "constraint"
+              },
+              "handledBy": null,
+              "kind": "traitConstraint",
+              "location": {
+                "end": {
+                  "column": 54,
+                  "line": 58,
+                  "offset": 1719
+                },
+                "file": "main.bnt",
+                "label": "",
+                "start": {
+                  "column": 29,
+                  "line": 58,
+                  "offset": 1694
+                }
+              },
+              "position": "main.bnt:58:29"
+            }
+          ]
+        }
+      ],
+      "symbol": null
+    }
+  ],
+  "schemaVersion": 1,
+  "stage": "checked",
+  "status": "ok",
+  "summary": null,
+  "target": {
+    "input": "main.bnt:58:13",
+    "symbol": null
+  },
+  "workspace": {
+    "entries": [
+      {
+        "path": "main.bnt",
+        "stage": "checked"
+      }
+    ],
+    "files": 1,
+    "root": ".",
+    "skipped": []
+  }
+}
