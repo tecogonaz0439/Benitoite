@@ -11,7 +11,7 @@
 //! まで述語として読む。
 
 use super::Cursor;
-use crate::syntax::token::{Token, TokenKind as K, is_where};
+use crate::syntax::token::{Token, TokenKind as K, TokenValue, is_where};
 
 /// 一番外の短い形の述語の式の形。
 #[derive(Clone, Copy, PartialEq)]
@@ -247,7 +247,7 @@ fn step(shape: Shape, previous: Option<&&Token>, t: &Token) -> Option<Shape> {
                 && previous.is_some_and(|previous| previous.span.end == t.span.start)
             {
                 Some(Shape::Operator)
-            } else if t.kind == K::BadSymbol {
+            } else if t.kind == K::BadSymbol && !is_open_brace(t) {
                 Some(Shape::Lost)
             } else {
                 None
@@ -255,6 +255,12 @@ fn step(shape: Shape, previous: Option<&&Token>, t: &Token) -> Option<Shape> {
         }
         Shape::Lost => Some(Shape::Lost),
     }
+}
+
+// 波括弧の開き `{` か。値の後の `{` は式を続けないので、述語はその前で終わる（他の言語の波括弧の
+// ブロック `where true { () }`）。ほかの受け付けない記号（`&&` など）は式の形を追えなくする。
+fn is_open_brace(t: &Token) -> bool {
+    matches!(&t.value, TokenValue::Symbol(symbol) if symbol == "{")
 }
 
 // 式の値を始める字句か（`parser::refinement::starts_operand` と同じ）。

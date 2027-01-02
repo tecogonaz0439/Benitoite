@@ -1,7 +1,7 @@
 //! AST を作らずラムダの見出しと終端候補を調べる（設計書 02-03「Lambda boundary scan」）。
 //! 生の改行と NEWLINE を同じように除いて読み、キーには開始位置を使う。
 
-use super::token::{Token, TokenKind as K, TokenValue, brace_refinement_ahead};
+use super::token::{Token, TokenKind as K, TokenValue, brace_after_result, brace_refinement_ahead};
 use crate::base::BytePos;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -369,9 +369,11 @@ impl Cursor<'_> {
     fn brace_refinement(&self) -> bool {
         self.symbol("{")
             && self.ts.get(self.pos).is_some_and(|open| {
+                let before = self.ts.get(..self.pos).unwrap_or_default();
                 brace_refinement_ahead(
                     open,
                     self.ts.iter().skip(self.pos.saturating_add(1)).copied(),
+                    brace_after_result(open, before.iter().rev().copied()),
                 )
             })
     }
@@ -453,6 +455,19 @@ impl Cursor<'_> {
                 if self.kind() == Some(K::KwRefinement) {
                     if !self.refinement_type() {
                         return false;
+                    }
+                    // `end refinement` で閉じた篩型の後は、名前の型の後と同じく読む
+                    // （構文解析器の `parser::types` と同じ）。
+                    let closed = self
+                        .pos
+                        .checked_sub(1)
+                        .and_then(|i| self.ts.get(i))
+                        .is_some_and(|t| t.kind == K::KwRefinement);
+                    if closed {
+                        if self.brace_refinement() && !self.refinement() {
+                            return false;
+                        }
+                        self.where_condition();
                     }
                     break;
                 }

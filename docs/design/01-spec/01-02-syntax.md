@@ -354,7 +354,7 @@ In the last example, the predicate of the parameter `x` ends before `,`, and the
 
 [Decision] The following forms from other languages or earlier versions are rejected, and the diagnostic shows the Benitoite form:
 
-- A refinement in braces after a type, such as `Integer{x | 0 < x}`, is E0263, reported once for the whole braces. A `{` after a type is read as a refinement only when a value starts right after it on the same line and a `|` or a comparison operator appears outside parentheses before the closing `}`; a brace block such as `function main() -> Unit { () }` is E0212 ("Blocks and statements" above).
+- A refinement in braces after a type, such as `Integer{x | 0 < x}`, is E0263, reported once for the whole braces. A `{` after a type is read as a refinement only when a value starts right after it on the same line and a `|` or a comparison operator appears outside parentheses before the closing `}`; a brace block such as `function main() -> Unit { () }` is E0212 ("Blocks and statements" above). After a result type (the type after `->`), a `{` written after a space is also the brace of a body in other languages, so only a `|` makes it a refinement: `function f(x: Integer) -> Boolean { x > 0 }` is E0212, while `-> Integer{x > 0}` and `-> Integer {r | 0 < r}` are E0263.
 - `where` after a type without `refinement`, such as `Integer where 0 < x`, is E0266. Constraints of type parameters, such as `T where T: Show`, are written in the brackets of the type parameters ("Type classes (first release)" below).
 - A range shorthand in a predicate, such as `x in 0..10`, is E0201, with a suggestion to join comparisons with `and`, as in `0 <= x and x < 10`.
 

@@ -1,6 +1,6 @@
 use super::super::lambda_bounds::Bounds;
 use super::super::token::{
-    Token, TokenKind, TokenValue, brace_refinement_ahead, with_starts_clause,
+    Token, TokenKind, TokenValue, brace_after_result, brace_refinement_ahead, with_starts_clause,
 };
 use super::refinement;
 
@@ -212,7 +212,7 @@ pub fn resolve_newlines(tokens: Vec<Token>) -> Vec<Token> {
                 // 開きにする。直後が改行か `}` ならブロックの `{` として開きにしない。
                 // ここで決めるのは改行を読み飛ばす範囲だけで、篩としての受理は構文解析器が
                 // 決める（02-03「Type parsing」）。
-                if refinement_brace_ahead(output.last(), &token, input.as_slice()) {
+                if refinement_brace_ahead(&output, &token, input.as_slice()) {
                     depth = depth.saturating_add(1);
                     stack.push(Opening {
                         refinement_brace: true,
@@ -341,16 +341,21 @@ fn is_keyword(kind: TokenKind) -> bool {
 }
 
 /// 篩の開き `{` を、構文解析器が篩として読む形のときだけ開きにする。篩は型の直後に
-/// だけ書けるので、直前が型を終えうる字句（名前の型・`]`・`)`）のときに限る。`{` の後の形は
+/// だけ書けるので、直前が型を終えうる字句（名前の型・`]`・`)`・`end refinement` の `refinement`）の
+/// ときに限る。`{` の後の形は
 /// 構文解析器と同じ判定（`token::brace_refinement_ahead`）で見る。篩と読まない `{` は、型注釈の
 /// 後のブロックである。
-fn refinement_brace_ahead(previous: Option<&Token>, open: &Token, rest: &[Token]) -> bool {
-    previous.is_some_and(|token| {
+fn refinement_brace_ahead(output: &[Token], open: &Token, rest: &[Token]) -> bool {
+    output.last().is_some_and(|token| {
         matches!(
             token.kind,
-            TokenKind::UpperIdent | TokenKind::KwDie | TokenKind::RParen | TokenKind::RBracket
+            TokenKind::UpperIdent
+                | TokenKind::KwDie
+                | TokenKind::RParen
+                | TokenKind::RBracket
+                | TokenKind::KwRefinement
         )
-    }) && brace_refinement_ahead(open, rest)
+    }) && brace_refinement_ahead(open, rest, brace_after_result(open, output.iter().rev()))
 }
 
 /// 行の始めの字句が、式の続きでなく文か宣言を始めるか。篩の述語は式なので、最も内側の

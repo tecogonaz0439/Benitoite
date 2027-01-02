@@ -1,6 +1,6 @@
 # 診断エンジン
 
-> この文書は、[英語版](../../../design/02-impl/02-10-diagnostics.md)（`docs/design/02-impl/02-10-diagnostics.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-10-diagnostics.md`（blob `b060048d784ef1ba20acb5cadaa42ec1a3c7d718`）。英語版を正とし、食い違うときは英語版に従う。
+> この文書は、[英語版](../../../design/02-impl/02-10-diagnostics.md)（`docs/design/02-impl/02-10-diagnostics.md`）の日本語の訳である。訳の元: 英語版 `docs/design/02-impl/02-10-diagnostics.md`（blob `f690d5af44c6e37662ff0d34d399a5ac1d1e4d71`）。英語版を正とし、食い違うときは英語版に従う。
 
 ## 目的と範囲
 
@@ -593,6 +593,6 @@ E0930 の主位置は設定ファイル（settings file）の文字列リテラ�
 
 【決定】E0264 は、短い形の条件が後の物理行へ続く形を報告する。主位置は `refinement`、関連位置は後の行の字句（token）であり、`where` で行を終え `end refinement` で型を閉じる長い形を案内する。`end refinement` の無い長い形は E0214 を報告する。
 
-【決定】E0265 は、条件が終わりえない位置で、短い形の篩型の後に同じ行で別の字句が続く形を報告する。`const` の宣言の `=` と値、またはラムダ（lambda）の結果型で、完結した条件の後に続く `uses`・`return` 以外の字句である。主位置は篩型である。定数では、`=` を関連位置とし、型を括弧で囲むか `end refinement` で閉じるよう案内し、ラムダでは、条件が `uses`・`return`・行の終わりで終わることを示す。
+【決定】E0265 は、条件が終わりえない位置で、短い形の篩型の後に同じ行で別の字句が続く形を報告する。`const` の宣言の `=` と値、またはラムダ（lambda）の結果型で、完結した条件の後に続く `uses`・`return` 以外の字句である。主位置は篩型である。定数では、`=` を関連位置とし、型を括弧で囲むか `end refinement` で閉じるよう案内し、ラムダでは、条件が `uses`・`return`・同じ行の `end refinement`・行の終わりで終わることを示す。
 
 【決定】E0266 は、`refinement` を書かずに型の後に続けた `where` を報告する。主位置は `where` であり、基の型を入れた `refinement(x: T) where condition` の形を案内する。条件が `T where T: Ord` のような型パラメータの制約のときは、型パラメータの角括弧の中に書くよう案内する。

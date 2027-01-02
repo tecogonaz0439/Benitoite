@@ -305,3 +305,7 @@ fn brace_form_is_reported_once_after_the_transition() {
 mod recovery;
 
 mod boundaries;
+
+mod braces;
+
+mod constant_values;

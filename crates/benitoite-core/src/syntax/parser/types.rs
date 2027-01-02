@@ -34,7 +34,13 @@ pub(super) fn parse_type_in(
         TokenKind::LParen => parse_paren(p, depth)?,
         TokenKind::KwFunction => parse_fn(p, depth, in_list)?,
         TokenKind::UpperIdent | TokenKind::KwDie => parse_named(p, depth, read_value_args)?,
-        TokenKind::KwRefinement => return refinement::parse_refinement(p, depth),
+        TokenKind::KwRefinement => {
+            let refined = refinement::parse_refinement(p, depth)?;
+            if !refinement::closed_by_end(p) {
+                return Ok(refined);
+            }
+            refined
+        }
         TokenKind::LowerIdent
         | TokenKind::IntLit
         | TokenKind::FloatLit

@@ -464,7 +464,7 @@ diag_codes! {
     E0265 Check "enclose the refinement type in parentheses or close it with `end refinement`" ""
         [value: "without parentheses or `end refinement`, the condition also reads `=` and the value",
          end: "close the type with `end refinement` before `=`",
-         lambda: "in the result type of a lambda, the condition ends at `uses`, `return`, or the end of the line"]
+         lambda: "in the result type of a lambda, the condition ends at `uses`, `return`, a same-line `end refinement`, or the end of the line"]
         "A refinement type without `end refinement` ends at the end of its physical line or before `,`, `)`, `]`, `<-`, `uses`, or `return`. Where other text follows on the same line, such as `=` and the value of a `const` declaration, enclose the type in parentheses or close it with `end refinement`.";
 
     E0266 Check "a refinement type starts with `refinement`" "`where` without `refinement`"

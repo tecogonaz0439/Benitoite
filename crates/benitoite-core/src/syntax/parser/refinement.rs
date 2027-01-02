@@ -18,7 +18,7 @@ use super::{Fail, PResult, Parser, child, exprs, text, types};
 use crate::base::{BytePos, Span};
 use crate::diag::{DiagBuilder, DiagCode};
 use crate::syntax::ast::{Expr, RefinedType, TypeExpr};
-use crate::syntax::token::{TokenKind, brace_refinement_ahead, is_where};
+use crate::syntax::token::{TokenKind, brace_after_result, brace_refinement_ahead, is_where};
 
 mod value;
 pub(super) use value::const_value_at;
@@ -273,7 +273,8 @@ fn starts_operand(kind: TokenKind) -> bool {
 }
 
 // `where` から、同じ行で括弧・文字列の外の `,`・`)`・`]`・`<-`・`uses`・`return`・`end` の前までを、
-// 報告を重ねずに読み飛ばす。`const` の型では `=` の前でも止め、値を読めるようにする。
+// 報告を重ねずに読み飛ばす。補間の終わり（`}${` と `}"`）の前でも止め、文字列を読み続けられるように
+// する。`const` の型では `=` の前でも止め、値を読めるようにする。
 fn skip_condition(p: &mut Parser) {
     let line = p.peek().start_line;
     let mut nesting = 0_usize;
@@ -299,7 +300,8 @@ fn skip_condition(p: &mut Parser) {
         } else if closes
             || matches!(
                 kind,
-                TokenKind::Comma
+                TokenKind::StrMid
+                    | TokenKind::Comma
                     | TokenKind::LeftArrow
                     | TokenKind::KwUses
                     | TokenKind::KwReturn
@@ -396,11 +398,25 @@ fn ends_short_result(kind: TokenKind) -> bool {
     )
 }
 
+/// 今読んだ篩型が `end refinement` で閉じたか。閉じた篩型の後の `{` と `where` は、名前の型の後と
+/// 同じく読む（`types::with_refinement`）。閉じていない短い形では、述語の式がその前で終わっている。
+pub(super) fn closed_by_end(p: &Parser) -> bool {
+    p.pos
+        .checked_sub(1)
+        .and_then(|i| p.tokens.get(i))
+        .is_some_and(|t| t.kind == TokenKind::KwRefinement)
+}
+
 /// 型の後の `{` が古い形の篩を書こうとしたものか（`token::brace_refinement_ahead`）。
 pub(super) fn brace_intent(p: &Parser) -> bool {
     p.symbol("{")
         && p.tokens.get(p.pos).is_some_and(|open| {
-            brace_refinement_ahead(open, p.tokens.get(p.pos.saturating_add(1)..).unwrap_or(&[]))
+            let before = p.tokens.get(..p.pos).unwrap_or_default().iter().rev();
+            brace_refinement_ahead(
+                open,
+                p.tokens.get(p.pos.saturating_add(1)..).unwrap_or(&[]),
+                brace_after_result(open, before),
+            )
         })
 }
 

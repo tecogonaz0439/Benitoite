@@ -267,10 +267,13 @@ fn legacy_clause_head(tokens: &[Token]) -> bool {
 /// （直後が改行・`}`・キーワード・`(` など）は、他の言語の波括弧のブロック
 /// （`function main() -> Unit { () }`）である（設計書 01-02「Refinement types」）。`rest` は `{` の後の
 /// 字句の並びであり、改行の判定の前と後のどちらの列でもよい（行の番号で同じ行かを見る）。
+/// `result` は、`{` が結果の型の後に空白を置いて書いたものか（`brace_after_result`）。その `{` は
+/// 他の言語の本体の波括弧でもあるので（`-> Boolean { x > 0 }`）、比べでなく `|` だけで篩と読む。
 /// 構文解析器・改行の判定・ラムダの境目の先読みが、この一つの判定を共に使う。
 pub(crate) fn brace_refinement_ahead<'a>(
     open: &Token,
     rest: impl IntoIterator<Item = &'a Token>,
+    result: bool,
 ) -> bool {
     let line = open.end_line;
     let mut rest = rest.into_iter().peekable();
@@ -307,6 +310,10 @@ pub(crate) fn brace_refinement_ahead<'a>(
             ""
         };
         let outside = nesting == 0 && braces == 0;
+        // 補間の中の `{` では、補間の終わり（`}${` と `}"`）が波括弧の区間も終える。
+        if nesting == 0 && matches!(t.kind, TokenKind::StrMid | TokenKind::StrEnd) {
+            return false;
+        }
         if matches!(
             t.kind,
             TokenKind::LParen | TokenKind::LBracket | TokenKind::StrStart
@@ -319,15 +326,16 @@ pub(crate) fn brace_refinement_ahead<'a>(
             nesting = nesting.saturating_sub(1);
         } else if outside
             && (symbol == "|"
-                || matches!(
-                    t.kind,
-                    TokenKind::Eq
-                        | TokenKind::NotEq
-                        | TokenKind::Lt
-                        | TokenKind::Le
-                        | TokenKind::Gt
-                        | TokenKind::Ge
-                ))
+                || !result
+                    && matches!(
+                        t.kind,
+                        TokenKind::Eq
+                            | TokenKind::NotEq
+                            | TokenKind::Lt
+                            | TokenKind::Le
+                            | TokenKind::Gt
+                            | TokenKind::Ge
+                    ))
         {
             return true;
         } else if symbol == "{" {
@@ -337,6 +345,43 @@ pub(crate) fn brace_refinement_ahead<'a>(
                 return false;
             };
             braces = inner;
+        }
+    }
+    false
+}
+
+/// `{`（`open`）が、関数やラムダの結果の型（`->` の後の型）の後に空白を置いて書いたものか。`before` は
+/// `{` の前の字句を近い方から並べたもの。型の名前・`.`・角括弧と丸括弧の組を遡り、`->` に届けば
+/// 結果の型である。型に付けて書いた `{`（`-> Integer{x > 0}`）は古い形の篩の書き方なので含めない。
+pub(crate) fn brace_after_result<'a>(
+    open: &Token,
+    before: impl IntoIterator<Item = &'a Token>,
+) -> bool {
+    let mut before = before.into_iter().peekable();
+    if before
+        .peek()
+        .is_none_or(|last| last.span.end >= open.span.start)
+    {
+        return false;
+    }
+    let mut depth = 0_usize;
+    for t in before {
+        if matches!(t.kind, TokenKind::RBracket | TokenKind::RParen) {
+            depth = depth.saturating_add(1);
+        } else if matches!(t.kind, TokenKind::LBracket | TokenKind::LParen) {
+            let Some(outer) = depth.checked_sub(1) else {
+                return false;
+            };
+            depth = outer;
+        } else if depth == 0 && t.kind == TokenKind::Arrow {
+            return true;
+        } else if depth == 0
+            && !matches!(
+                t.kind,
+                TokenKind::UpperIdent | TokenKind::Dot | TokenKind::KwDie
+            )
+        {
+            return false;
         }
     }
     false
